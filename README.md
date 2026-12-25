@@ -1,8 +1,16 @@
-<img src="assets/banner.jpg" alt="A humanoid robot releases a swift made of sheet metal below a spiral duct. On the concrete wall: Ilgın Bek, Mauersegler Lüftungstechnik, Air is just the beginning." width="100%">
+<img src="assets/banner.jpg" alt="A humanoid robot lets a mechanical swift fly from its open hand. Real swifts circle over the mountains behind it. Carved into the stone wall: Ilgın Bek, Mauersegler Robotics, and one line in Hittite cuneiform." width="100%">
+
+<p align="center"><sub>The line in the stone is Hittite cuneiform: <em>Air was just the beginning.</em></sub></p>
 
 **English** · [Deutsch](README.de.md) · [Türkçe](README.tr.md)
 
-I'm Ilgın. I run Mauersegler Lüftungstechnik in Germany. We install ventilation in restaurant kitchens and clean the smoke from charcoal grills. We also wrote the software we plan our projects with. A few iPhone apps and a children's game followed. Next come humanoid robots and new AI products.
+I'm Ilgın. I run a ventilation company in Germany. We install ventilation in restaurant kitchens and clean the smoke from charcoal grills. We also wrote the software we plan our projects with. A few iPhone apps and a children's game followed. Mauersegler Robotics is what comes next: humanoid robots and new AI products.
+
+## Soon
+
+<img src="assets/soon.jpg" alt="A humanoid robot at dusk looks down at its closed fist. Warm light escapes between the fingers. The word Soon is carved into the stone wall." width="100%">
+
+I'm working on something small. It fits in a closed hand, and that's all I'm saying for now. Follow me here if you want to see it first.
 
 ## Free from here on
 

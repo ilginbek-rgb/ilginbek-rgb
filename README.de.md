@@ -1,8 +1,16 @@
-<img src="assets/banner.jpg" alt="Ein humanoider Roboter lässt unter einem Wickelfalzrohr einen Mauersegler aus Blech frei. An der Betonwand steht: Ilgın Bek, Mauersegler Lüftungstechnik, Air is just the beginning." width="100%">
+<img src="assets/banner.jpg" alt="Ein humanoider Roboter lässt einen mechanischen Mauersegler aus der offenen Hand fliegen. Dahinter kreisen echte Mauersegler über den Bergen. In die Steinwand gemeißelt: Ilgın Bek, Mauersegler Robotics und eine Zeile in hethitischer Keilschrift." width="100%">
+
+<p align="center"><sub>Die Zeile im Stein ist hethitische Keilschrift: <em>Luft war nur der Anfang.</em></sub></p>
 
 [English](README.md) · **Deutsch** · [Türkçe](README.tr.md)
 
-Ich bin Ilgın und leite Mauersegler Lüftungstechnik. Wir bauen Lüftungen in Restaurantküchen ein und reinigen den Rauch von Holzkohlegrills. Das Programm, mit dem wir unsere Projekte planen, haben wir selbst geschrieben. Danach kamen ein paar iPhone-Apps und ein Kinderspiel dazu. Als Nächstes sind humanoide Roboter und neue KI-Produkte dran.
+Ich bin Ilgın und leite eine Lüftungsfirma in Deutschland. Wir bauen Lüftungen in Restaurantküchen ein und reinigen den Rauch von Holzkohlegrills. Das Programm, mit dem wir unsere Projekte planen, haben wir selbst geschrieben. Danach kamen ein paar iPhone-Apps und ein Kinderspiel dazu. Mit Mauersegler Robotics geht es jetzt weiter: humanoide Roboter und neue KI-Produkte.
+
+## Bald
+
+<img src="assets/soon.jpg" alt="Ein humanoider Roboter blickt in der Dämmerung auf seine geschlossene Faust. Zwischen den Fingern dringt warmes Licht heraus. In die Steinwand ist das Wort Soon gemeißelt." width="100%">
+
+Ich arbeite an etwas Kleinem. Es passt in eine geschlossene Hand, mehr verrate ich noch nicht. Wer es zuerst sehen will, folgt mir hier.
 
 ## Ab jetzt kostenlos
 

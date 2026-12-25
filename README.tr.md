@@ -1,8 +1,16 @@
-<img src="assets/banner.jpg" alt="İnsansı bir robot, spiral havalandırma kanalının altında sacdan yapılmış bir ebabili uçuruyor. Beton duvarda Ilgın Bek, Mauersegler Lüftungstechnik ve Air is just the beginning yazıyor." width="100%">
+<img src="assets/banner.jpg" alt="İnsansı bir robot açık avucundan metal bir ebabil uçuruyor. Arkada gerçek ebabiller dağların üzerinde dönüyor. Taş duvara Ilgın Bek, Mauersegler Robotics ve Hitit çivi yazısıyla bir satır kazınmış." width="100%">
+
+<p align="center"><sub>Taştaki satır Hitit çivi yazısı: <em>Hava sadece bir başlangıçtı.</em></sub></p>
 
 [English](README.md) · [Deutsch](README.de.md) · **Türkçe**
 
-Ben Ilgın. Almanya'da Mauersegler Lüftungstechnik'i yönetiyorum. Restoran mutfaklarına havalandırma kuruyor, mangal dumanını temizliyoruz. Projelerimizi çizdiğimiz programı da kendimiz yazdık. Ardından birkaç iPhone uygulaması ve bir çocuk oyunu geldi. Sırada insansı robotlar ve yeni nesil yapay zekâ ürünleri var.
+Ben Ilgın. Almanya'da bir havalandırma firması yönetiyorum. Restoran mutfaklarına havalandırma kuruyor, mangal dumanını temizliyoruz. Projelerimizi çizdiğimiz programı da kendimiz yazdık. Ardından birkaç iPhone uygulaması ve bir çocuk oyunu geldi. Şimdi sıra Mauersegler Robotics'te: insansı robotlar ve yeni nesil yapay zekâ ürünleri.
+
+## Yakında
+
+<img src="assets/soon.jpg" alt="İnsansı bir robot alacakaranlıkta kapalı avucuna bakıyor. Parmaklarının arasından sıcak bir ışık sızıyor. Taş duvara Soon yazısı kazınmış." width="100%">
+
+Küçük bir şey üzerinde çalışıyorum. Kapalı bir avuca sığıyor, şimdilik bu kadarını söyleyeyim. İlk siz görmek isterseniz beni buradan takip edin.
 
 ## Bundan sonrası ücretsiz
 
