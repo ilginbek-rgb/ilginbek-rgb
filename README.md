@@ -1,36 +1,56 @@
-<img src="assets/banner.jpg" alt="A humanoid robot lets a mechanical swift fly from its open hand. Real swifts circle over the mountains behind it. Carved into the stone wall: Ilgın Bek, Mauersegler Robotics, and one line in Hittite cuneiform." width="100%">
+<img src="assets/banner.jpg" alt="A robot, half stone statue and half bronze machine, holds out its open hand and a petrol blue swift flies just above it. More swifts circle over the mountains behind. Ilgın Bek is carved into the stone wall, with Mauersegler Robotics in copper circuit traces and a line of Hittite cuneiform below." width="100%">
 
 <p align="center"><sub>The line in the stone is Hittite cuneiform: <em>Air was just the beginning.</em></sub></p>
 
 **English** · [Deutsch](README.de.md) · [Türkçe](README.tr.md)
 
-I'm Ilgın. I run a ventilation company in Germany. We install ventilation in restaurant kitchens and clean the smoke from charcoal grills. We also wrote the software we plan our projects with. A few iPhone apps and a children's game followed. Mauersegler Robotics is what comes next: humanoid robots and new AI products.
+I'm Ilgın. Air is my trade. Up to now I've worked with mechanical things, ventilation most of all. My company in Germany installs ventilation in restaurant kitchens and cleans the smoke from charcoal grills.
 
-## Soon
+Smoke is an old problem. The Hittite god Telipinu once lost his temper and walked out, and after that smoke filled the house and the logs choked in the hearth. A goddess sent a bee to find him. We use a hood and a fan. It's less poetic than a bee, but the smoke leaves.
 
-<img src="assets/soon.jpg" alt="A humanoid robot at dusk looks down at its closed fist. Warm light escapes between the fingers. The word Soon is carved into the stone wall." width="100%">
+<img src="assets/sun-disc.jpg" alt="A robot hand holds up a bronze sun disc over the Anatolian plateau at sunset. The inside of the disc is made of fan blades and small birds sit around the rim." width="100%">
 
-I'm working on something small. It fits in a closed hand, and that's all I'm saying for now. Follow me here if you want to see it first.
+<p align="center"><sub>Inspired by the bronze sun discs of Anatolia. The blades are fan blades.</sub></p>
 
-## Free from here on
+I like how air behaves. It goes where the pressure sends it and it keeps its word. I can't say the same for people, and I'm slowly giving up on them. In 1906 Osman Hamdi Bey painted a man trying to train tortoises. Spend some time on a building site and you'll recognise him.
 
-I'll share the robots and AI products here, from the first sketch to the prototype. Everything new I put on this page will be free, and you get the source code with it.
+Robots moved into the space that left. It turns out they belong to my trade. About two thousand years ago Hero of Alexandria designed mechanical birds that sang when water pushed air through their pipes. The word "robot" came from a painter. In 1920 Karel Čapek needed a name for the artificial workers in his play and asked his brother Josef, who answered without leaving his canvas. It goes back to the Czech word for forced labour. I won't tell you how the play ends, but it doesn't go well for the humans.
 
-## What costs money
+Mauersegler Robotics is the name I've given all this. The robots I want to build are humanoid. Someone who had given up completely would probably have picked another shape.
 
-Only what is already on sale: MauerseglerCAD, three apps and Segi. Their code stays closed.
+<h2><img src="assets/soon-en.jpg" alt="Soon. The robot of stone and bronze looks down at its closed fist at dusk, warm light escaping between the fingers." width="100%"></h2>
+
+I'm working on something small. It fits in a closed hand. The robot isn't telling, and neither am I. Follow me here if you want to see it first.
+
+<h2><img src="assets/free-en.jpg" alt="Free from here on" width="100%"></h2>
+
+<img src="assets/scribe.jpg" alt="A robot writes cuneiform on a clay tablet at a stone table. Halfway across the tablet the signs turn into copper circuit traces. More tablets are stacked on the shelves." width="100%">
+
+About 25,000 clay tablets survive from the Hittite archives at Hattusa. The state is gone and its notes are still here.
+
+In 1206, in Diyarbakır, al-Jazari wrote down some fifty machines he had built, with instructions for making them. One is a boat carrying a mechanical band. Today we'd call that open source.
+
+I'll share the robots and AI products here too, from the first sketch to the prototype. Everything new I put on this page will be free, and you get the source code with it.
+
+<h2><img src="assets/paid-en.jpg" alt="What costs money" width="100%"></h2>
+
+One of Hero's machines ran on coins: drop one in and it poured you holy water. Mine that run on money are MauerseglerCAD, three apps and Segi. Their code stays closed.
 
 ### MauerseglerCAD
 
-<p align="center"><a href="https://www.mauersegler-ing.de/software/mauerseglercad/"><img src="https://www.mauersegler-ing.de/plates/cad-night-model-1600.webp" alt="3D model from MauerseglerCAD: charcoal grill with hood, double-wall flue, ductwork and air terminals" width="760"></a></p>
+<a href="https://www.mauersegler-ing.de/software/mauerseglercad/"><img src="assets/kitchen.jpg" alt="Stone relief of a restaurant kitchen with a charcoal grill, hood, duct, fan and chimney. A robot hand is chiselling the last corner." width="100%"></a>
 
 We plan our own projects with it. You draw the building and place the hoods and ducts. The program works out airflow, pressure loss and noise, then writes the technical report and the shop drawings.
 
-With the MCP package you can hand that work to Claude. Describe the project in one prompt, and it draws the building, places the equipment, routes the ducts, runs the calculation and exports the drawings.
+With the MCP package you can hand that work to Claude. Describe the project in one prompt, and it draws the building, places the equipment, routes the ducts, runs the calculation and exports the drawings. The chess automaton that amazed the court in Vienna in 1770, known as the Turk, had a person hiding inside. This one is empty. I checked.
+
+<p align="center"><a href="https://www.mauersegler-ing.de/software/mauerseglercad/"><img src="https://www.mauersegler-ing.de/plates/cad-night-model-1600.webp" alt="3D model from MauerseglerCAD: charcoal grill with hood, double-wall flue, ductwork and air terminals" width="760"></a></p>
 
 Windows 10 and 11 · English, German, Turkish · [Features and packages](https://www.mauersegler-ing.de/software/mauerseglercad/)
 
 ### Apps for iPhone and iPad
+
+<a href="https://apps.apple.com/de/app/3d-raumplaner/id6837194365"><img src="assets/tablet-1.jpg" alt="Clay tablet with a floor plan: 3D-Raumplaner on the App Store" width="36.2%"></a><a href="https://apps.apple.com/de/app/mauersegler-airtools/id6837251778"><img src="assets/tablet-2.jpg" alt="Clay tablet with a duct and a fan: AirTools on the App Store" width="27.7%"></a><a href="https://apps.apple.com/de/app/mauersegler-akustisch/id6837236766"><img src="assets/tablet-3.jpg" alt="Clay tablet with an ear and sound waves: Akustisch on the App Store" width="36%"></a>
 
 You pay once per app. No subscription, no ads, and you don't need an account.
 
@@ -42,10 +62,18 @@ You pay once per app. No subscription, no ads, and you don't need an account.
 
 ### Segi
 
-I made Segi for my son, because I was tired of the constant ads in children's games. This one has none, and there is nothing to buy inside it. Segi is a young swift who can't fly yet. He races across an island in a nest on wheels to get back to his family. Parents can set how long the game may be played each day.
+<a href="https://www.mauersegler-ing.de/segi/"><img src="assets/segi.jpg" alt="Stone relief: a young swift rides in its nest on wheels, two adult swifts fly ahead." width="100%"></a>
+
+I made Segi for my son, because I was tired of the constant ads in children's games. This one has none, and there is nothing to buy inside it. Mauersegler is German for swift, a bird that can stay in the air for ten months without landing, as measured in 2016. Segi is a young one and can't fly yet. He races across an island in a nest on wheels to get back to his family. Parents can set how long the game may be played each day.
 
 iPhone and iPad · 12 languages · [About the game](https://www.mauersegler-ing.de/segi/)
 
 ---
 
+<img src="assets/procession.jpg" alt="Stone relief: twelve robots in pointed hats walk in single file, like the twelve gods at Yazılıkaya." width="100%">
+
+At Yazılıkaya, next to Hattusa, twelve gods have been walking in the same line for more than three thousand years. Mine haven't set off yet.
+
 [Website](https://www.mauersegler-ing.de/) · [LinkedIn](https://www.linkedin.com/company/mauersegler-lueftungstechnik) · [Contact](https://www.mauersegler-ing.de/kontakt/) · [Legal notice](https://www.mauersegler-ing.de/impressum/)
+
+<sub>I made the scenes on this page with AI. The MauerseglerCAD model is the program's own picture.</sub>
