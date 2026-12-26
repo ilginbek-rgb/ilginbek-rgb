@@ -1,4 +1,7 @@
-<img src="assets/banner.jpg" alt="Ein Roboter, halb Steinstatue und halb Bronzemaschine, hält die offene Hand hin, darüber fliegt ein petrolblauer Mauersegler. Weitere Mauersegler kreisen über den Bergen. In die Steinmauer ist Ilgın Bek gemeißelt, darunter stehen Mauersegler Robotics aus kupfernen Leiterbahnen und eine Zeile hethitischer Keilschrift." width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner.jpg">
+  <img src="assets/banner.webp" alt="Ein Roboter, halb Steinstatue und halb Bronzemaschine, hält die offene Hand hin, darüber fliegt ein petrolblauer Mauersegler. Weitere Mauersegler kreisen über den Bergen. In die Steinmauer ist Ilgın Bek gemeißelt, darunter stehen Mauersegler Robotics aus kupfernen Leiterbahnen und eine Zeile hethitischer Keilschrift." width="100%">
+</picture>
 
 <p align="center"><sub>Die Zeile im Stein ist hethitische Keilschrift: <em>Luft war nur der Anfang.</em></sub></p>
 

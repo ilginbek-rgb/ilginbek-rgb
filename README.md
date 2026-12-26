@@ -1,4 +1,7 @@
-<img src="assets/banner.jpg" alt="A robot, half stone statue and half bronze machine, holds out its open hand and a petrol blue swift flies just above it. More swifts circle over the mountains behind. Ilgın Bek is carved into the stone wall, with Mauersegler Robotics in copper circuit traces and a line of Hittite cuneiform below." width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner.jpg">
+  <img src="assets/banner.webp" alt="A robot, half stone statue and half bronze machine, holds out its open hand and a petrol blue swift flies just above it. More swifts circle over the mountains behind. Ilgın Bek is carved into the stone wall, with Mauersegler Robotics in copper circuit traces and a line of Hittite cuneiform below." width="100%">
+</picture>
 
 <p align="center"><sub>The line in the stone is Hittite cuneiform: <em>Air was just the beginning.</em></sub></p>
 

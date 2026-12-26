@@ -1,4 +1,7 @@
-<img src="assets/banner.jpg" alt="Yarısı taş heykel, yarısı tunç makine bir robot elini açmış, avucunun üstünde petrol mavisi bir ebabil uçuyor. Arkada başka ebabiller dağların üzerinde dönüyor. Taş duvara Ilgın Bek kazınmış, altında bakır devre yollarıyla Mauersegler Robotics ve Hitit çivi yazısıyla bir satır var." width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner.jpg">
+  <img src="assets/banner.webp" alt="Yarısı taş heykel, yarısı tunç makine bir robot elini açmış, avucunun üstünde petrol mavisi bir ebabil uçuyor. Arkada başka ebabiller dağların üzerinde dönüyor. Taş duvara Ilgın Bek kazınmış, altında bakır devre yollarıyla Mauersegler Robotics ve Hitit çivi yazısıyla bir satır var." width="100%">
+</picture>
 
 <p align="center"><sub>Taştaki satır Hitit çivi yazısı: <em>Hava sadece bir başlangıçtı.</em></sub></p>
 
