@@ -49,7 +49,7 @@ Now there is a nest between them and no rule sends them there. Both have a repro
 
 Hero of Alexandria's birds sang when water pushed air into a pipe. Mine answer each other.
 
-▶ [One-minute film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4)
+▶ [One-minute film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [The steps so far](jako-juli/README.md)
 
 <h2><img src="assets/paid-en.jpg" alt="What costs money" width="100%"></h2>
 
