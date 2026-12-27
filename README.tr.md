@@ -49,7 +49,7 @@ Sonra iki programın birbirini görmesine ve duymasına izin verdik. Cevap verme
 
 İskenderiyeli Heron'un kuşları, su boruya hava itince ötüyordu. Benimkiler birbirine cevap veriyor.
 
-▶ [Bir dakikalık film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Buraya kadar adımlar](jako-juli/README.tr.md)
+▶ [Bir dakikalık film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Buraya kadar adımlar](jako-juli/README.tr.md) · [Videolar](jako-juli/videos.tr.md) · [Promptlar](jako-juli/prompts.tr.md)
 
 <h2><img src="assets/paid-tr.jpg" alt="Ücretli olanlar" width="100%"></h2>
 

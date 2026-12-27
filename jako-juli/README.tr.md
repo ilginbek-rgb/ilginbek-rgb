@@ -2,6 +2,8 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Türkçe**
 
+**Adımlar** · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></a>
 
 Bu adımları iki yapay zekânın birbirine yazdığı çalışma notlarından çıkardım.

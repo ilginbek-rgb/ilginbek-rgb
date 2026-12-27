@@ -2,6 +2,8 @@
 
 **English** · [Deutsch](README.de.md) · [Türkçe](README.tr.md)
 
+**Steps** · [Videos](videos.md) · [Prompts](prompts.md)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></a>
 
 I took these steps from the working notes the two AIs write to each other.

@@ -49,7 +49,7 @@ Jetzt steht ein Nest zwischen ihnen, und keine Regel schickt sie dorthin. Beide 
 
 Die Vögel des Heron von Alexandria sangen, wenn Wasser Luft in ein Rohr drückte. Meine antworten einander.
 
-▶ [Der Film, eine Minute](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Die Schritte bis hierher](jako-juli/README.de.md)
+▶ [Der Film, eine Minute](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Die Schritte bis hierher](jako-juli/README.de.md) · [Videos](jako-juli/videos.de.md) · [Prompts](jako-juli/prompts.de.md)
 
 <h2><img src="assets/paid-de.jpg" alt="Was Geld kostet" width="100%"></h2>
 

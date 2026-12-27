@@ -2,6 +2,8 @@
 
 [English](README.md) · **Deutsch** · [Türkçe](README.tr.md)
 
+**Schritte** · [Videos](videos.de.md) · [Prompts](prompts.de.md)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></a>
 
 Diese Schritte habe ich aus den Arbeitsnotizen genommen, die sich die beiden KIs gegenseitig schreiben.
