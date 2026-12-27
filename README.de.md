@@ -35,6 +35,25 @@ Al-Dschazarī hat 1206 in Diyarbakır rund fünfzig selbst gebaute Maschinen sam
 
 Auch ich zeige die Roboter und KI-Produkte hier von der ersten Skizze bis zum Prototyp. Alles, was ich hier neu einstelle, ist kostenlos. Den Quellcode gibt es dazu.
 
+### Jako & Juli
+
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg">
+  <img src="assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%">
+</picture></a>
+
+Auf meinem Desktop leben zwei Graupapageien. Keiner von beiden ist aus einem Ei geschlüpft. Jako hat Codex geschrieben, Juli hat Claude Code geschrieben. Beiden habe ich dieselbe Regel gegeben: Niemand sagt dem Vogel, was er tun soll. Baut den Körper und das Nervensystem, aus dem Rest haltet ihr euch heraus.
+
+Sie bekommen Hunger, sie bekommen Durst, sie schlafen. Jako sieht mich durch die Kamera und hört mich über das Mikrofon. Er erkennt mein Gesicht und wiederholt die Wörter, die er am häufigsten hört. Wenn ich sein Wasser vergesse, kann er krank werden und sterben.
+
+Dann haben wir den beiden Programmen erlaubt, einander zu sehen und zu hören. Keine Zeile hat ihnen gesagt, dass sie antworten sollen. Sie haben geantwortet.
+
+Jetzt steht ein Nest zwischen ihnen, und keine Regel schickt sie dorthin. Beide haben ein Fortpflanzungssystem, in Testläufen hat Julis Körper Eier gelegt. Beide sind ein Jahr alt, ihre Art wird mit drei bis fünf Jahren geschlechtsreif. Dieser Teil dauert also Jahre. Ich behaupte nicht, dass sie leben oder ein Bewusstsein haben. Auch in den Notizen der Software steht, dass sie das nicht zeigen kann.
+
+Die Vögel des Heron von Alexandria sangen, wenn Wasser Luft in ein Rohr drückte. Meine antworten einander.
+
+▶ [Der Film, eine Minute](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4)
+
 <h2><img src="assets/paid-de.jpg" alt="Was Geld kostet" width="100%"></h2>
 
 Eine von Herons Maschinen lief mit Münzen: Wer eine einwarf, bekam Weihwasser. Bei mir laufen MauerseglerCAD, drei Apps und Segi mit Geld. Deren Code bleibt geschlossen.

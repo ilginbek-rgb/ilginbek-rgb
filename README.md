@@ -35,6 +35,25 @@ In 1206, in Diyarbakır, al-Jazari wrote down some fifty machines he had built, 
 
 I'll share the robots and AI products here too, from the first sketch to the prototype. Everything new I put on this page will be free, and you get the source code with it.
 
+### Jako & Juli
+
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg">
+  <img src="assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%">
+</picture></a>
+
+Two African grey parrots live on my desktop. Neither of them hatched. Codex wrote Jako and Claude Code wrote Juli. I gave both the same rule: nobody tells the bird what to do. Build the body and the nervous system and stay out of the rest.
+
+They get hungry, they get thirsty, they sleep. Jako sees me through the camera and hears me through the microphone. He knows my face and repeats the words he hears most. If I forget his water he can fall ill and die.
+
+Then we let the two programs see and hear each other. No line told them to answer. They did.
+
+Now there is a nest between them and no rule sends them there. Both have a reproductive system, and in test runs Juli's body laid eggs. Both are one year old and their species matures between three and five. So this part will take years. I'm not saying they are alive or conscious. The software's own notes say it can't show that either.
+
+Hero of Alexandria's birds sang when water pushed air into a pipe. Mine answer each other.
+
+▶ [One-minute film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4)
+
 <h2><img src="assets/paid-en.jpg" alt="What costs money" width="100%"></h2>
 
 One of Hero's machines ran on coins: drop one in and it poured you holy water. Mine that run on money are MauerseglerCAD, three apps and Segi. Their code stays closed.

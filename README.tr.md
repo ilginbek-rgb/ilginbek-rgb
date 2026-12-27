@@ -35,6 +35,25 @@ Cezerî 1206'da, Diyarbakır'da, kendi yaptığı elli kadar makineyi yapım tar
 
 Ben de robotları ve yapay zekâ ürünlerini ilk çizimden prototipe kadar burada paylaşacağım. Bu sayfaya yeni koyduğum her şey ücretsiz olacak, kaynak kodu da yanında duracak.
 
+### Jako ve Juli
+
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg">
+  <img src="assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%">
+</picture></a>
+
+Masaüstümde iki jako papağanı yaşıyor. İkisi de yumurtadan çıkmadı. Jako'yu Codex yazdı, Juli'yi Claude Code. İkisine de aynı kuralı koydum: kuşa ne yapacağını söylemek yok. Bedeni ve sinir sistemini kur, gerisine karışma.
+
+Acıkıyorlar, susuyorlar, uyuyorlar. Jako beni kameradan görüyor, mikrofondan duyuyor. Yüzümü tanıyor, en çok duyduğu kelimeleri tekrar ediyor. Suyunu unutursam hastalanıp ölebilir.
+
+Sonra iki programın birbirini görmesine ve duymasına izin verdik. Cevap vermelerini söyleyen bir satır yoktu. Verdiler.
+
+Şimdi aralarında bir yuva var ve onları oraya gönderen bir kural yok. İkisinin de üreme sistemi var; denemelerde Juli'nin bedeni yumurtladı. İkisi de bir yaşında, türleri üç ile beş yaş arasında olgunlaşıyor. Yani bu kısım yıllar sürecek. Canlı ya da bilinçli olduklarını söylemiyorum; yazılımın kendi notları da bunu gösteremeyeceğini yazıyor.
+
+İskenderiyeli Heron'un kuşları, su boruya hava itince ötüyordu. Benimkiler birbirine cevap veriyor.
+
+▶ [Bir dakikalık film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4)
+
 <h2><img src="assets/paid-tr.jpg" alt="Ücretli olanlar" width="100%"></h2>
 
 Heron'un bir makinesi parayla çalışıyordu: Bozukluğu atana kutsal su veriyordu. Benim parayla çalışanlarım MauerseglerCAD, üç uygulama ve Segi. Bunların kodu kapalı kalıyor.
