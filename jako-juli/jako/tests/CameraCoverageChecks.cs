@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        // Times are relative to the onset of a synthetic utterance. A null
+        // delivery is different from a camera frame containing no objects.
+        const double CoverageOrigin=1000.25;
+        static void CoverageFrame(Bird b,double time,bool objectSeen=false,double delay=0,double? stamp=null){
+            At(b,CoverageOrigin+time);
+            var objects=objectSeen?new[]{new RoomItem{Class=41,X=.15}}:new RoomItem[0];
+            CameraView(b,objects,delay,TimeSpan.FromSeconds(stamp??(20+time-delay)));
+        }
+        static Bird CoverageTrial(Action<Bird> frames,bool initial=true,bool slow=false){
+            var b=Fresh();var scenes=b.Attention.Language;
+            for(int i=0;i<40;i++)TrendWord(b,i%2==0?'x':'y',i%2==0,100+20*i);
+            At(b,CoverageOrigin);
+            if(initial)CoverageFrame(b,0);
+            var item=scenes.Begin(b,"s",false,true);
+            var tokens=new List<HeardWord>{Symbol('x')};
+            if(!slow)scenes.Recognized(b,item,tokens);
+            scenes.Mark(b,Surrounding.Water);scenes.Mark(b,Surrounding.OtherBird);
+            frames(b);
+            At(b,CoverageOrigin+10);
+            if(slow)scenes.Recognized(b,item,tokens);
+            scenes.Tick(b);return b;
+        }
+        static bool CoverageResult(Bird b,int trials,int hits){
+            var memory=b.Mind.Language;var pool=memory.ReceptivePool;
+            var unit=memory.Lookup(Symbol('x').Key).Receptive;var link=TrendLink(b);
+            return unit.Trials[0]==21&&unit.Trials[1]==1&&unit.Trials[2]==trials&&
+                pool.Windows[0]==41&&pool.Windows[1]==1&&pool.Windows[2]==20+trials&&
+                pool.Present[TrendCue]==hits&&pool.Present[1]==1&&pool.Present[4]==1&&
+                link.Hits==hits&&link.Probes==trials-1&&Near(link.Trend.Rate,hits==trials?1:.875);
+        }
+        static void CameraCoverageChecks(string dir){
+            var empty=CoverageTrial(b=>{for(int i=1;i<=6;i++)CoverageFrame(b,i);});
+            var visible=CoverageTrial(b=>{for(int i=1;i<=6;i++)CoverageFrame(b,i,true);});
+            Check(CoverageResult(empty,21,20)&&CoverageResult(visible,21,21),
+                "Güncel boş kareler de doğrulanan nesne de birer görsel deneme, altı kare tek karşılaşma");
+            var missing=CoverageTrial(b=>{});
+            var late=CoverageTrial(b=>{CoverageFrame(b,5);CoverageFrame(b,6);});
+            var duplicate=CoverageTrial(b=>{for(int i=1;i<=6;i++)CoverageFrame(b,i,false,0,20);});
+            var inactive=CoverageTrial(b=>{for(int i=1;i<=6;i++)CoverageFrame(b,i);},false);
+            Check(new[]{missing,late,duplicate,inactive}.All(b=>CoverageResult(b,20,20)),
+                "Kopuk, tekrarlanan ve başlangıçta eksik görüntü görsel bağı zayıflatmıyor, olay ve ekran ölçümü korunuyor");
+            var lost=CoverageTrial(b=>{CoverageFrame(b,1,true);CoverageFrame(b,2,true);});
+            var broken=CoverageTrial(b=>{CoverageFrame(b,1);CoverageFrame(b,4.125,true);CoverageFrame(b,5,true);});
+            Check(CoverageResult(lost,20,20)&&CoverageResult(broken,20,20)&&
+                lost.Mind.Language.Lookup(Symbol('x').Key).Scenes[TrendCue]>missing.Mind.Language.Lookup(Symbol('x').Key).Scenes[TrendCue],
+                "Kesinti öncesi ve sonrasındaki olumlu görüntü de sınama dışı, asıl konuşma bağlamı korunuyor");
+            var exact=CoverageTrial(b=>CoverageFrame(b,3));
+            var early=CoverageTrial(b=>CoverageFrame(b,2.875));
+            var gap=CoverageTrial(b=>CoverageFrame(b,3.125));
+            Check(CoverageResult(exact,21,20)&&CoverageResult(early,20,20)&&CoverageResult(gap,20,20),
+                "Üç saniye sınırı iki uçta da kesirli yakalama zamanıyla ölçülüyor");
+            var within=CoverageTrial(b=>CoverageFrame(b,5.375,false,2.375));
+            var expired=CoverageTrial(b=>CoverageFrame(b,5.5,false,2.5));
+            var stale=CoverageTrial(b=>CoverageFrame(b,4,false,2));
+            Check(CoverageResult(within,21,20)&&CoverageResult(expired,20,20)&&CoverageResult(stale,20,20),
+                "Teslim saati yakalama yerine geçmiyor, 2,5 saniyede süresi dolan kare kanıt olmuyor");
+            var restarted=CoverageTrial(b=>{
+                CoverageFrame(b,3);b.Attention.Language.NewCameraSeries(b.ObservationTime);
+                CoverageFrame(b,4,false,0,0);CoverageFrame(b,5,false,0,1);
+            });
+            var finished=CoverageTrial(b=>{
+                CoverageFrame(b,3);At(b,CoverageOrigin+6.125);b.Attention.Language.NewCameraSeries(b.ObservationTime);
+            },true,true);
+            Check(CoverageResult(restarted,20,20)&&CoverageResult(finished,21,20),
+                "Kamera saati sıfırlanınca açık gözlem iptal oluyor, bitmiş ve çözüm bekleyen gözlem korunuyor");
+            Action<Bird> delayed=b=>{
+                CoverageFrame(b,2);CoverageFrame(b,4,true);
+                At(b,CoverageOrigin+7);b.Attention.Language.Tick(b);
+                CoverageFrame(b,7.25,true,1.5);
+            };
+            var quick=CoverageTrial(delayed);var slow=CoverageTrial(delayed,true,true);
+            var edge=CoverageTrial(b=>{CoverageFrame(b,2);CoverageFrame(b,4,true);CoverageFrame(b,6,true,.25);});
+            Check(CoverageResult(quick,21,21)&&CoverageResult(slow,21,21)&&CoverageResult(edge,21,21),
+                "Altıncı saniyeden önce yakalanan geç onay hızlı ve yavaş çözülen sözcüklere aynı kanıtı veriyor");
+            var pair=Fresh();var context=pair.Attention.Language;
+            CoverageFrame(pair,-1,true);CoverageFrame(pair,0,true);
+            var first=context.Begin(pair,"a");context.NewCameraSeries(pair.ObservationTime);
+            var blind=context.Begin(pair,"b");CoverageFrame(pair,1);
+            var second=context.Begin(pair,"c");CoverageFrame(pair,3);CoverageFrame(pair,5);
+            At(pair,CoverageOrigin+10);
+            context.Recognized(pair,second,new List<HeardWord>{Symbol('z')});
+            context.Recognized(pair,blind,new List<HeardWord>{Symbol('y')});
+            context.Recognized(pair,first,new List<HeardWord>{Symbol('x')});context.Tick(pair);
+            var m=pair.Mind.Language;
+            Check(m.ReceptivePool.Windows[0]==3&&m.ReceptivePool.Windows[2]==1&&m.ReceptivePool.Present[TrendCue]==0&&
+                m.Lookup(Symbol('z').Key).Receptive.Trials[2]==1&&(blind.Sensors&ReceptiveMemory.Camera)==0,
+                "İç içe konuşmalardan yalnız yeni diziyi gören ölçülüyor, eski görüntü ve zaman damgası taşınmıyor");
+            CameraDeliveryChecks(dir);
+        }
+        static void CameraDeliveryChecks(string dir){
+            int hits=0,empty=0,misses=0,unknown=0,wrong=0;
+            foreach(bool slow in new[]{false,true})foreach(bool visible in new[]{false,true})
+            for(int n=0;n<20;n++){
+                double delay=.125*n;
+                var result=CoverageTrial(b=>{
+                    for(int i=1;i<=4;i++){
+                        CoverageFrame(b,1.25*i+delay,visible&&i>=3,delay);
+                        b.Attention.Language.Tick(b);
+                    }
+                },true,slow);
+                if(CoverageResult(result,20,20))unknown++;
+                else if(CoverageResult(result,21,21)){if(visible)hits++;else wrong++;}
+                else if(CoverageResult(result,21,20)){if(!visible)empty++;else misses++;}
+                else wrong++;
+            }
+            Check(hits==40&&empty==40&&misses==0&&unknown==0&&wrong==0,
+                "80 teslim dizisinde olumlu "+hits+", boş "+empty+", yanlış yokluk "+misses+", ölçülemeyen "+unknown+", diğer hata "+wrong);
+            int correct=0;
+            foreach(bool slow in new[]{false,true})
+            foreach(double capture in new[]{5.999,6,6.001})
+            foreach(double delivery in new[]{8.499,8.5,8.501}){
+                var result=CoverageTrial(b=>{
+                    CoverageFrame(b,2);CoverageFrame(b,4,true);
+                    At(b,CoverageOrigin+7);b.Attention.Language.Tick(b);
+                    CoverageFrame(b,delivery,true,Math.Round(delivery-capture,3));
+                },true,slow);
+                bool valid=capture<=6&&Math.Round(delivery-capture,3)<2.5;
+                if(CoverageResult(result,21,valid?21:20))correct++;
+            }
+            Check(correct==18,"Yakalama sınırı dahil, 2,5 saniye teslim sınırı hariç, 18 sınır koşulunda gelecekten görüntü sızmıyor");
+            var earlyReset=CoverageTrial(b=>{
+                CoverageFrame(b,2);CoverageFrame(b,4,true);
+                At(b,CoverageOrigin+5.999);b.Attention.Language.NewCameraSeries(b.ObservationTime);
+            });
+            var frozen=CoverageTrial(b=>{
+                CoverageFrame(b,2);CoverageFrame(b,4);
+                At(b,CoverageOrigin+6);b.Attention.Language.NewCameraSeries(b.ObservationTime);
+                CoverageFrame(b,6.125,true,1,0);CoverageFrame(b,6.25,true,.5,1);
+            });
+            Check(CoverageResult(earlyReset,20,20)&&CoverageResult(frozen,21,20),
+                "Sınırdan bir milisaniye önce sıfırlama ölçümü iptal ediyor, sınırda kapanan ölçüme yeni dizi eklenmiyor");
+            var outOfOrder=CoverageTrial(b=>{
+                CoverageFrame(b,2);CoverageFrame(b,4,true);
+                CoverageFrame(b,6.125);CoverageFrame(b,6.5,true,1);
+            });
+            Check(CoverageResult(outOfOrder,21,20),
+                "Daha yeni kareden sonra teslim edilen eski kare sıralı görüntü geçmişini değiştirmiyor");
+            var during=Fresh();var scenes=during.Attention.Language;
+            CoverageFrame(during,0);var item=scenes.Begin(during,"s",false,true);
+            scenes.Recognized(during,item,new List<HeardWord>{Symbol('x')});
+            CoverageFrame(during,2);CoverageFrame(during,4,true);
+            At(during,CoverageOrigin+7);scenes.Tick(during);
+            var storage=new Store(Path.Combine(dir,"gorsel-bekleme"));storage.Save(during);
+            var saved=Store.Read(storage.FileName);
+            var previous=saved.Mind.Language.Lookup(Symbol('x').Key);
+            At(saved,CoverageOrigin+10);saved.Attention.Language.Tick(saved);
+            Check(previous.Voice.Heard==1&&previous.Receptive.Trials.SequenceEqual(new long[]{1,1,0})&&
+                saved.Mind.Language.ReceptivePool.Windows.SequenceEqual(new long[]{1,1,0}),
+                "Görsel kanıt beklerken kayıt geçerli, sözcük ve ekran zamanında işlendi, yükleme eksik görüntüyü yokluk saymıyor");
+            CoverageFrame(during,8.375,true,2.375);
+            At(during,CoverageOrigin+8.5);scenes.Tick(during);scenes.Tick(during);
+            storage.Save(during);var restored=Store.Read(storage.FileName);
+            var word=restored.Mind.Language.Lookup(Symbol('x').Key);
+            Check(word.Voice.Heard==1&&word.Receptive.Trials.SequenceEqual(new long[]{1,1,1})&&
+                word.Receptive.Links.Single(l=>l.Cue==TrendCue).Hits==1,
+                "Geciken kanıt tek görsel denemeyle kayda geçiyor, aynı sözcük ve olay yeniden yazılmıyor");
+            CameraOverlapChecks();
+            SerialCameraCadence();
+            CameraSamplingStudy();
+        }
+        // Approximate RoomVision's single worker. A busy detector cannot
+        // start another inference every 1.25 s when its own work takes longer.
+        static void SerialCameraCadence(){
+            int correct=0,empty=0,wrong=0,single=0,unseen=0,unsupported=0,unknown=0;
+            foreach(bool slow in new[]{false,true})foreach(bool visible in new[]{false,true})
+            for(int n=0;n<20;n++){
+                double delay=.125*n;int observed=0;
+                var result=CoverageTrial(b=>{
+                    double next=1.25;
+                    for(int tick=1;tick<=32;tick++){
+                        double t=Math.Round(tick*.22,3);
+                        if(t+1e-9<next)continue;
+                        next=t+Math.Max(1.25,delay);
+                        bool shown=visible&&t>=3.75;
+                        if(shown&&t<=6)observed++;
+                        CoverageFrame(b,t+delay,shown,delay);b.Attention.Language.Tick(b);
+                    }
+                },true,slow);
+                if(!visible){if(CoverageResult(result,21,20))empty++;else wrong++;}
+                else if(observed>=2){if(CoverageResult(result,21,21))correct++;else wrong++;}
+                else{
+                    if(observed==1)single++;else unseen++;
+                    if(CoverageResult(result,20,20))unknown++;
+                    else if(CoverageResult(result,21,20))unsupported++;
+                    else wrong++;
+                }
+            }
+            Check(correct==26&&empty==40&&wrong==0&&single==10&&unseen==4,
+                "Tek işleyicide iki karede görülen "+correct+" nesne ve "+empty+" boş dizi doğru, tek kare "+single+
+                ", örneklenmeyen "+unseen+", yokluk sayılan "+unsupported+", belirsiz "+unknown);
+        }
+        static void CameraOverlapChecks(){
+            foreach(bool reverse in new[]{false,true}){
+                var b=Fresh();var scenes=b.Attention.Language;
+                CoverageFrame(b,0);var first=scenes.Begin(b,"a");
+                if(!reverse)scenes.Recognized(b,first,new List<HeardWord>{Symbol('x')});
+                CoverageFrame(b,1);var second=scenes.Begin(b,"b");
+                scenes.Recognized(b,second,new List<HeardWord>{Symbol('y')});
+                var repeated=scenes.Begin(b,"c");
+                scenes.Recognized(b,repeated,new List<HeardWord>{Symbol('y'),Symbol('z')});
+                CoverageFrame(b,3);CoverageFrame(b,5,true);
+                At(b,CoverageOrigin+7);scenes.Tick(b);
+                CoverageFrame(b,8.125,true,1.625);
+                At(b,CoverageOrigin+10);
+                if(reverse)scenes.Recognized(b,first,new List<HeardWord>{Symbol('x')});
+                scenes.Tick(b);scenes.Tick(b);
+                var m=b.Mind.Language;
+                Check(m.ReceptivePool.Windows.SequenceEqual(new long[]{2,0,2})&&m.ReceptivePool.Present[TrendCue]==1&&
+                    !m.Lookup(Symbol('x').Key).Receptive.Links.Any(l=>l.Cue==TrendCue)&&
+                    m.Lookup(Symbol('y').Key).Receptive.Links.Single(l=>l.Cue==TrendCue).Hits==1&&
+                    m.Lookup(Symbol('z').Key).Voice.Heard==1&&m.Lookup(Symbol('z').Key).Receptive.Trials.Sum()==0,
+                    "6,5 saniyedeki doğrulama yalnız ikinci pencereye giriyor, kısmi tekrar ek oy almıyor · "+(reverse?"ters sıra":"normal sıra"));
+            }
+            var cleared=CoverageTrial(b=>{
+                CoverageFrame(b,2);CoverageFrame(b,4,true);
+                At(b,CoverageOrigin+7);b.Attention.Language.Tick(b);b.Attention.Language.Clear();
+                CoverageFrame(b,7.25,true,1.5);
+            });
+            Check(CoverageResult(cleared,20,20),"Algı oturumu temizlenince bekleyen kamera ölçümü sonraki oturuma taşınmıyor");
+        }
+    }
+}

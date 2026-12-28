@@ -1,0 +1,102 @@
+[
+  {
+    "path": "konusma/libgcc_s_seh-1.dll",
+    "sha256": "201BF8A54EBB490F93EA4BEB20740A483BF67036B90B5720F32D0C746A72D1E9"
+  },
+  {
+    "path": "konusma/libstdc++-6.dll",
+    "sha256": "A1D96A848A567D7657E152CFE92E2FD62DA412968CC11EC8BDB04BF20EBC5747"
+  },
+  {
+    "path": "konusma/libvosk.dll",
+    "sha256": "9331C2F6A32CF77141AF27C9750E79532718F51BBC2E3CEA3C60F14CA4251E4E"
+  },
+  {
+    "path": "konusma/libwinpthread-1.dll",
+    "sha256": "92CAEB8A4EA281C674003462A233F3B445B685B0A6F93EB11254FEDA2DDA9CDE"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/disambig_tid.int",
+    "sha256": "FEF531486C5F4899FA68D6EF75C6D6DECB57ADFA371021E601B3D45CC5E29F4E"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/final.mdl",
+    "sha256": "229B73463581B05A60609E5E54D3C6BB84973A37C5055218D2C587E85B2DBFD8"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/Gr.fst",
+    "sha256": "B0611E9818DCDAEA7E51F13ED6EE0ABF0A7865EA65E0A4A54B8286E200C759F0"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/HCLr.fst",
+    "sha256": "5191CC99A52B8F79A783A612FFBCBCAE6E640EE171C1C500FCCDD98F03CB17C8"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/final.dubm",
+    "sha256": "9E86190477F50741674B4C57269FCAFC3F6B26B7F3CC7DC1C6C172EF1297BA04"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/final.ie",
+    "sha256": "952CABF753B82D2D2686F473AC4F60776D65120F198A90CBBD469A39F9D0B9D5"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/final.mat",
+    "sha256": "F9527F42CFA22BACC8134177B8D77078D7C2B850C187809C5238D6BFD3665A2E"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/global_cmvn.stats",
+    "sha256": "8DED5E19B6CA89744C8CC5002EA3DE55910FCA18B15BEC0BE4BADBB4E973575F"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/online_cmvn.conf",
+    "sha256": "A2F3571754B64297CB7EFB2E7CA3DF61995C5A45FCBB97188F90613552BB2DFE"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/ivector/splice.conf",
+    "sha256": "9F0C5F7C82D18EAF25D8BCE470EFA9F7741F88411FE428774BC0A9BB69A24756"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/mfcc.conf",
+    "sha256": "42B1450E80757F2702BD640FF6C0AA4B3809610754F883BAC6FD26EEA2699107"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/README",
+    "sha256": "4B76B761E390454DF561F0C9FC47116F32F5D0AE041010697DBC019407F24050"
+  },
+  {
+    "path": "konusma/vosk-model-small-tr-0.3/word_boundary.int",
+    "sha256": "876FEF2AB58A0AEDC814FB7032FD6A1D3EC3B58825DFCBA0657F542D2423B5E2"
+  },
+  {
+    "path": "konusma/vosk-model-spk-0.4/final.ext.raw",
+    "sha256": "D30354474AC719B3CFCE58186463302B988CF22CE3AFEE7237A2DA862C4A91D1"
+  },
+  {
+    "path": "konusma/vosk-model-spk-0.4/mean.vec",
+    "sha256": "3BC5DFA9479C3AAACF4F45C155E9BD4772785449112566FAC23578C09E93BCD7"
+  },
+  {
+    "path": "konusma/vosk-model-spk-0.4/mfcc.conf",
+    "sha256": "86F4DF625B950B81B68864FDEFABF26AA65079F84EA20F40E7F9E7CCBB9C456C"
+  },
+  {
+    "path": "konusma/vosk-model-spk-0.4/README.txt",
+    "sha256": "DF0A2AB600C337475B65FD4D6F29A1B9B18E09FC0211B5A7A4820DCE82D4E23A"
+  },
+  {
+    "path": "konusma/vosk-model-spk-0.4/transform.mat",
+    "sha256": "FAB14481FB27C41DF0F1825AFE18530E4F6D128DBB2C239EE86D8D7096E22C33"
+  },
+  {
+    "path": "mobilenetv2-12.onnx",
+    "sha256": "C0C3F76D93FA3FD6580652A45618618A220FCED18BABF65774ED169DE0432AD5"
+  },
+  {
+    "path": "nanodet.onnx",
+    "sha256": "4B82DA9944B88577175EE23A459DCE2E26E6E4BE573DEF65B1055DC2D9720186"
+  },
+  {
+    "path": "sface.onnx",
+    "sha256": "0BA9FBFA01B5270C96627C4EF784DA859931E02F04419C829E83484087C34E79"
+  }
+]

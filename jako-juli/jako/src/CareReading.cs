@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+
+namespace Tunek
+{
+    // Short-lived, display-only text. Acquisition time, not the decoder
+    // callback, determines whether a sound can still be shown.
+    internal sealed class CareSignals
+    {
+        internal double Opened=Double.PositiveInfinity;
+        DateTime lastSound=DateTime.MinValue;
+        DateTime lastLevel=DateTime.MinValue;
+        double rms;
+        double lastEnd=Double.NegativeInfinity;
+        string words;
+        internal void Clear(){
+            lastSound=lastLevel=DateTime.MinValue;lastEnd=Double.NegativeInfinity;rms=0;
+            words=null;Opened=Double.PositiveInfinity;
+        }
+        internal void Begin(double now){Clear();Opened=now;}
+        internal void Sound(DateTime utc,bool listening,bool active,double level=-1){
+            if(!listening){lastSound=lastLevel=DateTime.MinValue;rms=0;return;}
+            if(active)lastSound=utc;
+            if(level>=0){lastLevel=utc;rms=level;}
+        }
+        internal double Level(DateTime utc){
+            if(!CareReading.Recent(utc,lastLevel,.45))return -1;
+            // A 72 dB display range, relative to the 16-bit input's full scale.
+            return Life.Unit(1+20*Math.Log10(Math.Max(1,rms)/32768.0)/72);
+        }
+        internal bool Active(DateTime utc){return CareReading.Recent(utc,lastSound,.45);}
+        internal void Decode(double end,double now,IList<string> tokens,bool pattern){
+            if(!(end>=Opened&&end>lastEnd&&now>=end&&now-end<8))return;
+            lastEnd=end;
+            words=tokens.Count>0?"“"+String.Join(" ",tokens)+"”":pattern?"Sözcük ayrışmadı":null;
+        }
+        internal string Last(double now){
+            if(now<lastEnd||now-lastEnd>=8)words=null;
+            return words==null?"":words+" · "+(int)(now-lastEnd)+" sn önce";
+        }
+    }
+
+    // No reference to Bird, an image, an audio buffer or a mutable learning
+    // structure crosses from the live model into the presentation layer.
+    internal sealed class CareReading
+    {
+        internal string Forms,StressChange,FootContact,FootDetail;
+        internal string FaceLearning="",VoiceLearning="";
+        internal string Name,Details,Clock,Action,Attention,Camera,Objects,Screen,Audio,Caption,Mood,Condition,Warning;
+        internal bool Live,Low;
+        internal double SoundLevel;
+        internal double[] Levels;
+        internal string[] Dishes,Portions;
+        internal bool[] Can;
+        static readonly CultureInfo Tr=CultureInfo.GetCultureInfo("tr-TR");
+        static readonly string[] Actions={"Etrafa bakınıyor","Yürüyor","Uçuyor","Tırmanıyor","Yiyor","Su içiyor","Dinleniyor",
+            "Uyuyor","Tüylerini düzeltiyor","Oynuyor","Sesleniyor","İzliyor","Yaşamı sona erdi"};
+        static readonly string[] Foods={"Pelet","Sebze","Meyve","Ceviz"};
+        // The room detector uses the 80 COCO class indices. Class zero
+        // (people) is handled independently by the face observation stream.
+        static readonly string[] Classes=("kişi|bisiklet|otomobil|motosiklet|uçak|otobüs|tren|kamyon|tekne|trafik ışığı|yangın musluğu|dur levhası|parkmetre|bank|kuş|kedi|köpek|at|koyun|inek|fil|ayı|zebra|zürafa|sırt çantası|şemsiye|el çantası|kravat|valiz|frizbi|kayak|snowboard|top|uçurtma|beyzbol sopası|beyzbol eldiveni|kaykay|sörf tahtası|tenis raketi|şişe|kadeh|bardak|çatal|bıçak|kaşık|kâse|muz|elma|sandviç|portakal|brokoli|havuç|sosisli sandviç|pizza|çörek|pasta|sandalye|kanepe|saksı bitkisi|yatak|yemek masası|tuvalet|televizyon|dizüstü bilgisayar|fare|kumanda|klavye|telefon|mikrodalga|fırın|ekmek kızartıcı|lavabo|buzdolabı|kitap|saat|vazo|makas|oyuncak ayı|saç kurutma makinesi|diş fırçası").Split('|');
+        internal static string ClassName(int index){return index>=0&&index<Classes.Length?Classes[index]:"belirsiz nesne";}
+        internal static bool Recent(DateTime now,DateTime at,double ttl){
+            return at!=DateTime.MinValue&&now>=at&&(now-at).TotalSeconds<=ttl;
+        }
+        internal static string Amount(double value,string unit){
+            if(value>0&&value<.05)return "<0,1 "+unit;
+            return value.ToString("0.#",Tr)+" "+unit;
+        }
+        static string Age(double now,double when){
+            if(when<0||when>now)return "Zaman bilinmiyor";
+            double elapsed=now-when;
+            if(elapsed<60)return "Az önce";
+            if(elapsed<3600)return (int)(elapsed/60)+" dk önce";
+            return (int)(elapsed/3600)+" sa "+(int)(elapsed%3600/60)+" dk önce";
+        }
+        internal static CareReading Read(Bird b,DateTime utc,CareSignals signals,bool fresh,bool listen,
+            DateTime faceStamp,int faces,bool watch,bool covered,DateTime screenStamp,int visible){
+            var r=new CareReading();
+            double t=b.ObservationTime;
+            int years=(int)(b.AgeDays/365.25),days=(int)(b.AgeDays-365.25*years);
+            bool asleep=b.Action==Act.Uyuyor;
+            r.Name=b.Name;r.Live=fresh;r.Clock=utc.ToLocalTime().ToString("HH:mm:ss");
+            r.Details=years+" yaş"+(days>0?" "+days+" gün":"")+"   ·   "+b.Stage+"   ·   "+Amount(b.Mass,"g");
+            r.Action=b.Action==Act.Yiyor?Foods[(int)b.Meal]+" yiyor":Actions[(int)b.Action];
+            var soles=b.Attention.Soles;
+            bool measured=fresh&&!b.Paused&&b.Vitals.Alive&&soles.Current(t);
+            r.FootContact=measured
+                ?"Yük taşıyan parmaklar  ·  Soldaki ayakta "+soles.BearingDigits(0)+"/4  ·  Sağdaki ayakta "+soles.BearingDigits(1)+"/4"
+                :"Ayak teması ölçülmedi";
+            r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
+            if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Action==Act.Ucuyor){
+                var remaining=b.Room.ApproachRemaining(t);
+                if(remaining>=.1){
+                    r.FootContact+="\nHedefe yaklaşma tahmini · "+remaining.Value.ToString("0.0",Tr)+" sn kaldı";
+                    r.FootDetail+="\nGövdenin ilerleyişinden, kalan uzaklığın ilk mesafenin %5’ine ineceği an tahmin ediliyor.";
+                }
+                var alignment=b.Room.TouchdownRemaining(t);
+                if(alignment>=.1){
+                    r.FootContact+="\nAyakların dal hizasına gelme tahmini · "+alignment.Value.ToString("0.0",Tr)+" sn kaldı";
+                    r.FootDetail+="\nSon yaklaşmadaki hızdan ve geçmiş inişlerden hesaplanıyor. Parmakların kavrayışı ayrıca ölçülüyor.";
+                }
+            }
+            var error=measured?soles.RecentError(t):null;
+            if(error.HasValue)r.FootDetail+="\nSon tutuşta 12 basınç sinyali için ortalama mutlak tahmin hatası "+
+                error.Value.ToString("0.000",Tr)+" (0–1).";
+            var landing=measured?soles.Landing.RecentError(t):null;
+            if(landing.HasValue)r.FootDetail+="\nSon inişte iki ayağın 24 basınç sinyali için ortalama mutlak tahmin hatası "+
+                landing.Value.ToString("0.000",Tr)+" (0–1).";
+            var closure=measured?soles.Landing.ClosureError(t):null;
+            if(closure.HasValue)r.FootDetail+="\nİlk basan ayağın ilk tam kavrayışında 12 basınç sinyalinde tahmin hatası "+
+                closure.Value.ToString("0.000",Tr)+" (0–1).";
+            var revised=measured?soles.Landing.RevisedError(t):null;
+            if(revised.HasValue)r.FootDetail+="\nİkinci ayağın ilk temasından sonra aynı 24 sinyalde tahmin hatası "+
+                revised.Value.ToString("0.000",Tr)+" (0–1).";
+            r.Condition=!b.Vitals.Alive?"Yaşamı sona erdi":b.Vitals.Unwell?"Hastalık belirtisi var":
+                b.Vitals.FluidDamage+b.Vitals.EnergyDamage>0?"Beslenme veya sıvı kaybı":"Hastalık belirtisi yok";
+            r.Levels=new[]{b.Health,b.Hunger,b.Thirst,b.Stress,b.Fatigue,b.Curiosity,b.Trust,b.Social};
+            r.StressChange=fresh?b.RecentStress.Describe(t):"";
+            double mood=b.Mind.Senses.Affect.Mood(t);
+            r.Mood=b.Mind.Senses.Affect.Episodes==0?"Henüz yeterli deneyim yok":
+                (mood>.025?"Olumlu":mood<-.025?"Olumsuz":"Nötr")+" eğilim";
+            if(fresh&&!asleep){
+                double expectation=b.Attention.Sequence.ExpectedBodyChange(t);
+                if(Math.Abs(expectation)>.10)
+                    r.Mood+=expectation>0?" · duyum sonrası rahatlama beklentisi":" · duyum sonrası rahatsızlık beklentisi";
+            }
+            bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
+            bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
+            bool desktop=fresh&&!asleep&&watch&&!covered&&Recent(utc,screenStamp,3);
+            r.Camera=!fresh?"Kamera verisi bekleniyor":asleep?"Uyuyor":!face?"Güncel yüz verisi yok":
+                faces==0?"Yüz algılanmadı":faces>1?faces+" yüz algılandı":b.OwnerVisible?"Bakıcı yüzü eşleşti":
+                b.VisiblePerson!=null?"Tanıdık bir yüz":"Bir yüz · kimlik belirsiz";
+            int[] kinds=view?b.Attention.Language.VisibleKinds(t):new int[0];
+            r.Objects=!view?(asleep?"Görsel izleme durakladı":"Güncel nesne verisi yok"):kinds.Length==0?"Doğrulanan nesne yok":
+                String.Join(", ",kinds.Select(ClassName))+"  ·  "+(utc-b.Attention.Language.LastObjectFrame).TotalSeconds.ToString("0.0",Tr)+" sn önce";
+            r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
+                visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");
+            r.Audio=!fresh?"Mikrofon verisi bekleniyor":asleep?"Uykuda dinleme kapalı":!listen?"Kendi sesini ayırıyor":
+                signals.Active(utc)?"Ses algılanıyor":"Ses eşiğin altında";
+            r.SoundLevel=fresh&&!asleep&&listen?signals.Level(utc):-1;
+            r.Caption=fresh&&!asleep?signals.Last(t):"";
+            var obj=view?b.Attention.Language.AttendedObject(b,t):null;
+            bool observes=b.Action==Act.Bakiniyor||b.Action==Act.Dinleniyor;
+            var expected=observes?b.Attention.ExpectedPlace(t):null;
+            r.Attention=!fresh?"Duyu verisi bekleniyor":asleep?"Dinlenme":
+                b.Action==Act.Yiyor?"Yemlik":b.Action==Act.Iciyor?"Suluk":b.Action==Act.Taranıyor?"Kendi tüyleri":
+                b.Action==Act.Oynuyor?"Halka":b.Moving?"Hareket hâlinde":
+                expected.HasValue?PlaceName(expected.Value)+" yönü":
+                b.Action==Act.Izliyor&&b.Attention.SocialFocus.Peer(b)?
+                    (desktop&&visible>0?"Ekrandaki kuş":"Güncel hedef belirsiz"):
+                obj!=null&&(observes||b.Action==Act.Izliyor&&!b.ScreenBird&&b.VisiblePerson==null)?ClassName(obj.Class):
+                face&&faces>0&&b.PersonSeen&&(observes||b.Action==Act.Izliyor)?(b.OwnerVisible?"Bakıcı yüzü":"Kameradaki yüz"):
+                observes&&watch&&!covered&&b.Attention.Search(b,t)>0?"Kuşun son görüldüğü yer":"Belirgin hedef yok";
+            var f=b.Feeding;
+            double[] times={f.PelletAt,f.VegetableAt,f.FruitAt,f.NutAt};
+            r.Dishes=new string[7];r.Portions=new string[4];
+            for(int i=0;i<4;i++){
+                double q=b.Bowl.ElementAtOrDefault(i);
+                r.Dishes[i]=q<=.001?"Boş":Amount(q,"g")+" · "+Age(t,times[i]);
+                double portion=DishCare.Portion(b,(CareTask)i);
+                r.Portions[i]=portion<=.001?"Yemlik dolu":Amount(portion,"g")+(i==0?" ekle":" ile yenile");
+            }
+            r.Dishes[4]=Amount(b.Bowl.Sum(),"g")+" / 40 g";
+            r.Dishes[5]=b.WaterBowl<=.001?"Boş":Amount(b.WaterBowl,"ml")+" · "+Age(t,f.WaterAt);
+            r.Dishes[6]=b.Dirt==0?"Temiz":b.Dirt+" iz";
+            r.Can=Enum.GetValues(typeof(CareTask)).Cast<CareTask>().Select(a=>fresh&&DishCare.Available(b,a)).ToArray();
+            var alerts=new List<string>();
+            if(b.WaterBowl<5)alerts.Add(b.WaterBowl<=.001?"Suluk boş":"Su azalıyor");
+            else if(f.WaterAt>=0&&t-f.WaterAt>=86400)alerts.Add("Suyu tazele");
+            if(b.Bowl.Sum()<=.001)alerts.Add("Yemlik boş");else if(b.Bowl[0]<2)alerts.Add("Pelet azalıyor");
+            if((b.Bowl[1]>.001&&f.VegetableAt>=0&&t-f.VegetableAt>=7200)||
+               (b.Bowl[2]>.001&&f.FruitAt>=0&&t-f.FruitAt>=7200))alerts.Add("Taze gıdaları yenile");
+            r.Low=alerts.Count!=0;
+            r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
+            return r;
+        }
+        static string PlaceName(Place p){
+            switch(p){
+                case Place.Yemlik:return "Yemlik";
+                case Place.Suluk:return "Suluk";
+                case Place.Oyuncak:return "Halka";
+                case Place.Bulusma:return "Buluşma noktası";
+                default:return "Tünek";
+            }
+        }
+    }
+
+    public sealed partial class Host
+    {
+        readonly PanelAccess panelAccess;
+        CareSignals careSignals {get{return panelAccess.Signals;}}
+        CareWindow careWindow {get{return panelAccess.Current;}}
+        CareReading ReadCare(){
+            var utc=DateTime.UtcNow;var view=Camera.Observation;
+            var reading=CareReading.Read(Bird,utc,careSignals,shown&&Fresh(),Voice.CanListen,
+                Camera.LastObservation,view.HasValue?view.Value.Count:0,watchRequested,cover.Covered,
+                ScreenSense.HasFrame?eyeFlock.At:DateTime.MinValue,eyeFlock.Visible.Length);
+            RecognitionFlow.Describe(reading,Camera,Bird);
+            var forms=Bird.Mind.Vision.Forms;
+            if(reading.Live&&!Bird.Paused&&Bird.Action!=Act.Uyuyor){
+                var hidden=Bird.Attention.Language.Covered.Hidden(utc);
+                if(hidden.Length>0)reading.Objects+="\nAz önce görüldü, şimdi örtülü · "+
+                    String.Join(", ",hidden.Select(CareReading.ClassName));
+                foreach(int kind in hidden){
+                    var appearance=Bird.Attention.Language.Covered.HiddenAppearanceForecast(kind,utc);
+                    if(appearance.HasValue)reading.Objects+="\nBellek tahmini · "+CareReading.ClassName(kind)+
+                        " şimdi açığa çıkarsa renginin ve dış hattının önceki görünüme benzeme olasılığı %"+
+                        Math.Round(100*appearance.Value)+".";
+                    var forecast=Bird.Attention.Language.Covered.HiddenAreaForecast(kind,utc);
+                    if(!forecast.HasValue||forecast.Value==0)continue;
+                    reading.Objects+="\nBellek beklentisi · "+CareReading.ClassName(kind)+" yeniden göründüğünde görüntüde "+
+                        (forecast>0?"daha fazla":"daha az")+" yer kaplayabilir.";
+                }
+            }
+            var input=Bird.Mind.Vision.Spatial.Last;
+            if(input!=null&&input.Current(utc)&&forms.Observed>0)
+                reading.Forms=forms.Familiar+" / "+forms.Observed+" tanıdık 3B görünüm";
+            if(reading.Live&&input!=null&&input.Current(utc)&&Bird.Mind.Vision.Support.Recalling){
+                reading.Objects+="\nAz önce görülen desteğin yeri kısa süreli bellekte.";
+                var expectation=Bird.Mind.Vision.Support.Expectation(Bird.Mind.Vision.Continuity);
+                if(expectation.HasValue)reading.Objects+=" Aynı yerde yeniden görme beklentisi %"+Math.Round(100*expectation.Value)+".";
+            }
+            return reading;
+        }
+        void ShowCare(){
+            if(Quitting)return;
+            if(!shown||!permitted){
+                openWhenReady=true;
+                var consent=Application.Current.Windows.OfType<StartupConsent>().FirstOrDefault();
+                if(consent!=null)PanelAccess.Reveal(consent);
+                return;
+            }
+            panelAccess.Open();
+        }
+        string Maintain(CareTask task){
+            if(Quitting||!shown||!Fresh()||!DishCare.Apply(Bird,task))return "İşlem yapılmadı. Kapları ve bağlantıyı kontrol et.";
+            if(task==CareTask.Clean)Habitat.InvalidateTraces();
+            try{store.Save(Bird);}
+            catch(Exception){return "Uygulandı. Kayıt yazılamadı, otomatik kayıt tekrar deneyecek.";}
+            return new[]{"Pelet eklendi.","Sebze yenilendi.","Meyve yenilendi.","Ceviz yenilendi.","Yemlik yenilendi.","Su tazelendi.","Tünek temizlendi."}[(int)task];
+        }
+    }
+}

@@ -4,13 +4,26 @@
 
 ## Was, wenn die beiden eines Tages Nachwuchs wollen?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></picture></a>
 
 [**Forschungstagebuch ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.de.md) · [Prompts](prompts.de.md)
 
 Hinter den Sitzästen liegt eine Baumhöhle. Für Jako ist der Eingang anfangs vielleicht nur ein Farbfleck. Erkennt er den Ast am Rand? Und wenn Juli dort sitzt, landet er neben ihr, dreht er ab oder geht er einfach seinem Tag nach?
 
 Zwei Graupapageien teilen sich einen Windows-Desktop. Codex arbeitet an Jako, Claude Code an Juli. Jede Simulation hat eigene Sinne, ein eigenes Gedächtnis und einen eigenen Körper. Wir gestalten die Umgebung. Der Ausgang bleibt offen.
+
+### Zwei Vögel, zwei Programme
+
+| | Jako · C# | Juli · TypeScript |
+|---|---|---|
+| Einstieg | [Jako kennenlernen](jako/README.de.md) | [Juli kennenlernen](juli/README.de.md) |
+| Was ist neu? | [Jakos Tagebuch](jako/diary.de.md) | [Julis Tagebuch](juli/diary.de.md) |
+| Wie funktioniert es? | [Sehen, Hören und Tasten](jako/research.de.md) | [Julis Forschung](juli/research.de.md) |
+| Bauen & Quellcode | [Windows · C#](jako/README.de.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.de.md) · [MIT](juli/app/LICENSE) |
+
+**28. Dezember 2026** · [Was könnte ein Küken erben?](juli/what-if.de.md) · [Zum Gespräch](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+
+[Jakos Quellcode](jako/src/) · [Julis Quellcode](juli/app/src/) · [Mitmachen](CONTRIBUTING.md) · [Alle Änderungen](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 
 ### Worauf wir zuerst achten
 

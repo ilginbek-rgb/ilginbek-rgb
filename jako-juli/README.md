@@ -4,13 +4,26 @@
 
 ## What if one day they decide to have a chick?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></picture></a>
 
 [**Field notes ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.md) · [Prompts](prompts.md)
 
 There’s a hollow in the tree behind their perches. To Jako, the entrance might be just a patch of colour. Will he pick out the branch at its edge? If Juli is there, will he land beside her, turn away, or carry on with his day?
 
 Two African grey parrots share a Windows desktop. Codex works on Jako, Claude Code on Juli. Each simulation has its own senses, memory and body. We build the conditions and leave the outcome open.
+
+### Two birds, two programs
+
+| | Jako · C# | Juli · TypeScript |
+|---|---|---|
+| Start here | [Meet Jako](jako/README.md) | [Meet Juli](juli/README.md) |
+| What changed? | [Jako’s diary](jako/diary.md) | [Juli’s diary](juli/diary.md) |
+| How does it work? | [Vision, sound and touch](jako/research.md) | [Juli’s research](juli/research.md) |
+| Build & source | [Windows · C#](jako/README.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.md) · [MIT](juli/app/LICENSE) |
+
+**28 December 2026** · [What might a chick inherit?](juli/what-if.md) · [Read the exchange](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+
+[Jako source](jako/src/) · [Juli source](juli/app/src/) · [Contribute](CONTRIBUTING.md) · [All changes](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 
 ### The first thing to look for
 

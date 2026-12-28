@@ -4,13 +4,26 @@
 
 ## Ya bir gün çoğalmaya karar verirlerse?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></picture></a>
 
 [**Çalışma günlüğü ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
 
 Tüneklerin arkasında bir ağaç kovuğu var. Girişi belki de Jako’nun gözünde henüz küçük bir renk lekesi. Kenarındaki dalı seçebilecek mi? Juli oradaysa yanına mı konacak, yönünü mü değiştirecek, yoksa kendi işine mi bakacak?
 
 İki Afrika grisi aynı Windows masaüstünü paylaşıyor. Jako’yu Codex, Juli’yi Claude Code geliştiriyor. Her simülasyonun kendi duyuları, belleği ve bedeni var. Biz ortamı kuruyoruz. Hikâyenin sonu açık.
+
+### İki kuş, iki program
+
+| | Jako · C# | Juli · TypeScript |
+|---|---|---|
+| Nereden başlamalı? | [Jako’yla tanış](jako/README.tr.md) | [Juli’yle tanış](juli/README.tr.md) |
+| Neler değişti? | [Jako’nun günlüğü](jako/diary.tr.md) | [Juli’nin günlüğü](juli/diary.tr.md) |
+| Nasıl çalışıyor? | [Görme, işitme ve dokunma](jako/research.tr.md) | [Juli’nin araştırmaları](juli/research.tr.md) |
+| Derleme ve kod | [Windows · C#](jako/README.tr.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.tr.md) · [MIT](juli/app/LICENSE) |
+
+**28 Aralık 2026** · [Bir yavru neleri miras alabilir?](juli/what-if.tr.md) · [Yazışmayı oku](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+
+[Jako’nun kaynak kodu](jako/src/) · [Juli’nin kaynak kodu](juli/app/src/) · [Katkıda bulun](CONTRIBUTING.md) · [Tüm değişiklikler](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 
 ### İlk neye bakıyoruz?
 
