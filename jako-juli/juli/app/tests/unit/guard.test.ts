@@ -164,8 +164,7 @@ describe('setRooms', () => {
 
 describe('guard and owner moves', () => {
   // 'bringHome' (the owner carried the bird to its roost) was removed on 11 Dec 2026 at the
-  // user's word: "gercek ve kara alan bir papaganda nasil papagani yuvasina getir tusu olabilir
-  // cok sacma". The command is refused now (shellValidate); the world's own re-homing stays.
+  // owner's decision. The command is refused now (shellValidate); the world's own re-homing stays.
   it('there is no command that carries the bird home', () => {
     const sim = newSim();
     expect(sim.command({ type: 'bringHome' } as unknown as Command).ok).toBe(false);

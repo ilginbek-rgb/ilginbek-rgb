@@ -1,8 +1,7 @@
 /**
  * The centre of the fovea (16 December 2026): a finer patch in the middle of the fovea, its edge
  * cells (WC) and complex cells (CX). And the binding rule of this work: none of these cells
- * reaches a population that existed before, so nothing the bird does changes because of them
- * (user, 16 December 2026: "hicbir hareketine vs müdahale etmeme kuralini asla es gecme").
+ * reaches a population that existed before, so nothing the bird does changes because of them.
  * Since slice 4 (same day) the recognition memory has silent contacts onto arousal and the social
  * drive; see `holdSilent` below.
  */

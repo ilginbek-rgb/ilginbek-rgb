@@ -3,8 +3,7 @@
  * names, the feathers there stand up, the skull stays out of the body and nothing jumps.
  *
  * The bands were written down on 22 December 2026 before the first run. Until that day the beak
- * stood up to 16 mm in front of the breast, whichever part the bird was busy with (user: "gaga
- * ile tüy arasında boşluk görünüyor").
+ * stood up to 16 mm in front of the breast, whichever part the bird was busy with.
  *
  * Changed after the first runs, with the bands as they were: whether the tip is under the surface
  * is now worked out from the whole surface (winding number). The first version asked the one

@@ -43,7 +43,7 @@ describe('shell: IPC argument validation', () => {
       'cleanAll',
       [],
       { type: 'format-disk' },
-      // Removed 11 Dec 2026 (user: a real bird has no "bring it home" button).
+      // Removed 11 Dec 2026 (a real bird has no "bring it home" button).
       { type: 'bringHome' },
       { type: 'setName', name: 5 },
       { type: 'setName', name: 'x'.repeat(201) },

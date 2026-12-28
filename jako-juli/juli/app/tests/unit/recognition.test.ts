@@ -6,8 +6,7 @@
  * another person, and a bird that saw nobody prefers nobody: the difference comes from learning.
  * And the binding rule: none of these cells reaches a cell that existed before them but through
  * contacts that are silent at birth (slice 4, see `holdSilent`), so while they are silent nothing
- * the bird does changes because of them (user, 16 December 2026: "hicbir hareketine vs müdahale
- * etmeme kuralini asla es gecme").
+ * the bird does changes because of them.
  */
 import { describe, expect, it } from 'vitest';
 import { NeuralBrain, POPULATIONS } from '../../src/core/neuro/circuit';
