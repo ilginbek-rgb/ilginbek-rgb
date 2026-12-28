@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Same totals, opposite histories
+
+Suppose a sound used to go with a visible change and now it rarely does. Reverse that history and the totals stay the same. Should the next prediction also be the same?
+
+In an offline comparison, the old estimate ended at **0.492** in both cases. With recent evidence included, the estimate ended at **0.761** when the link emerged and **0.053** when it faded. A single missing match left the forecast unchanged in a separate check.
+
+[See the two histories](research.md#when-a-pattern-changes) and the cases where the extra estimate cost accuracy. These numbers come from synthetic inputs. We left the running session and Jako’s choices alone. All 4,006 Windows checks passed.
+
 ## 28 December 2026 · Does a word need its usual neighbours?
 
 Imagine hearing “red” only in “red ball”. What would you expect when you first hear “red cup”? A model can do well by remembering a familiar phrase. We wanted to see how much of its prediction survives a change of company.

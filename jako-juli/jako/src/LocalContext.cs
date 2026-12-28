@@ -112,16 +112,69 @@ namespace Tunek
     // companion numbers or sentence patterns are part of these totals.
     public sealed class ContextTransfer
     {
+        // Same word and cue, one presentation order. Score the two fits on
+        // the next independent pair before either one sees its outcome.
+        public sealed class RecentFit
+        {
+            const double Keep=1-1.0/ReceptiveTrend.Span;
+            [XmlAttribute] public long Count;
+            [XmlAttribute] public double Energy,Cross,Gap,GapSecond;
+            // Bound the fit where almost no predictive signal was measured.
+            internal double Scale {get{return Life.Unit(Cross/Math.Max(1,Energy));}}
+            static double Mass(long n,double factor){return (1-Math.Pow(factor,n))/(1-factor);}
+            internal double Mix(double lifetime){
+                if(Count<4||Gap<=0)return lifetime;
+                long scores=Count-1;
+                double supported=OutcomeCalibration.PairedAdvantage(
+                    Mass(scores,Keep),Mass(scores,Keep*Keep),Gap,GapSecond);
+                // Only the share of the measured advantage left after the
+                // paired error allowance can displace the lifetime fit.
+                return lifetime+Life.Unit(supported/Gap)*(Scale-lifetime);
+            }
+            internal void Observe(double prediction,double outcome,double lifetime){
+                if(Count>0){
+                    double a=lifetime*prediction-outcome,b=Scale*prediction-outcome;
+                    double gap=a*a-b*b;
+                    Gap=Keep*Gap+gap;
+                    GapSecond=Keep*GapSecond+gap*gap;
+                }
+                Energy=Keep*Energy+prediction*prediction;
+                Cross=Keep*Cross+prediction*outcome;
+                Count++;
+            }
+            internal bool Valid(TransferOrder all){
+                if(Count<1||Count>all.Count)return false;
+                double mass=Mass(Count,Keep),scores=Mass(Count-1,Keep);
+                // Each outcome has magnitude at most one. Recent evidence
+                // and the remaining lifetime evidence must both be feasible.
+                double rest=all.Energy-Energy,missing=all.Count-mass;
+                if(!(Energy>=0&&Energy<=mass+1e-10&&rest>=-1e-10&&rest<=missing+1e-10))return false;
+                double residual=all.Cross-Cross;
+                // Two attenuations of the same prediction can differ in
+                // squared error by at most three. The first pair has no score.
+                return Cross*Cross<=mass*Energy+1e-10&&
+                    residual*residual<=Math.Max(0,rest)*missing+1e-9*Math.Max(1,all.Count)&&
+                    GapSecond>=0&&GapSecond<=9*scores+1e-10&&Gap*Gap<=scores*GapSecond+1e-10&&
+                    (Count!=1||Gap==0&&GapSecond==0)&&(Count!=2||Math.Abs(Gap*Gap-GapSecond)<1e-10);
+            }
+        }
         public sealed class TransferOrder
         {
             [XmlAttribute] public long Count;
             [XmlAttribute] public double Energy,Cross,Gain;
+            public RecentFit Recent;
+            internal double AdaptiveScale {get{return Recent==null?Scale:Recent.Mix(Scale);}}
             // Ridge fit through zero. Weak evidence may attenuate the
             // original forecast, never reverse it or increase its magnitude.
             internal double Scale {get{return Life.Unit(Cross/(1+Energy));}}
             internal void Observe(double prediction,double outcome,TransferOrder opposite){
+                // Gain keeps its original lifetime meaning across upgrades.
                 double adjusted=opposite.Scale*prediction;
                 Gain+=adjusted*(2*outcome-adjusted);
+                if(prediction!=0){
+                    if(Recent==null)Recent=new RecentFit();
+                    Recent.Observe(prediction,outcome,Scale);
+                }
                 Energy+=prediction*prediction;
                 Cross+=prediction*outcome;
                 Count++;
@@ -130,7 +183,8 @@ namespace Tunek
                 if(Count<0||Count>limit||!(Energy>=0&&Energy<=Count))return false;
                 double bound=Math.Sqrt(Count*Energy);
                 return Math.Abs(Cross)<=bound+1e-10&&Gain>=-2*bound-Energy-1e-10&&
-                    Gain<=Count&&Gain<=2*bound+1e-10&&(Energy>0||Cross==0&&Gain==0);
+                    Gain<=Count&&Gain<=2*bound+1e-10&&(Energy>0||Cross==0&&Gain==0)&&
+                    (Recent==null||Recent.Valid(this));
             }
         }
         public TransferOrder First=new TransferOrder(),Second=new TransferOrder();
@@ -141,7 +195,7 @@ namespace Tunek
         internal double? Forecast(bool earlier,double prediction){
             if(First.Count<LocalContext.Minimum||Second.Count<LocalContext.Minimum||
                First.Energy==0||Second.Energy==0)return null;
-            return (earlier?Second:First).Scale*prediction;
+            return (earlier?Second:First).AdaptiveScale*prediction;
         }
         internal bool Valid(MatchedContext ordered){
             if(ordered==null||!ordered.Pairs.BothOrders||First==null||Second==null)return false;

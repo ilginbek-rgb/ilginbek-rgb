@@ -14,13 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich ein Muster ändert
+
+Ein Wort kann vertraut sein, obwohl alle Begleitwörter neu sind. Im [vorigen Vergleich](#wörter-in-neuer-umgebung) ging es darum, wie gut sich eine Vorhersage übertragen lässt. Jetzt fragen wir, **welche Rolle die zeitliche Reihenfolge der Erfahrungen spielt**. Die Unterscheidung zwischen Übung und Übertragung in [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) gab den Anstoß. Die Berechnung haben wir selbst gewählt.
+
+![Zwei Verläufe mit identischen Summen. Die jüngsten Erfahrungen heben eine Vorhersage auf 0,761 und senken die andere auf 0,053.](transfer-change.svg)
+
+**So liest man die Grafik** · Waagerecht steht die Zahl künstlicher Paare seit dem Wechsel. Senkrecht steht der vorhergesagte Unterschied im Auftreten eines Signals mit und ohne ein bestimmtes Wort. Die gestrichelte Linie gewichtet alle früheren Paare gleich. Die durchgezogene Linie kann zusätzlich jüngste Erfahrungen nutzen. Links trat nach 96 Paaren erstmals ein Unterschied auf. Rechts fiel er nach 96 Paaren weg. Am Ende gab es auf beiden Seiten 96 Einsen und 96 Nullen. Null bedeutet, dass bei der Messung kein Unterschied vorlag.
+
+**Wie das Modell lernt** · [Das Modell](src/LocalContext.cs#L109-L207) behält die Gesamtsummen. Liegt bei einem geeigneten Paar eine Vorhersage ungleich null vor, sinkt das Gewicht bisheriger Erfahrungen in der neuen Schätzung auf sieben Achtel. Beide Schätzungen werden bewertet, bevor das Ergebnis in die Berechnung eingeht. [Die Streuung der Fehlerdifferenzen](src/OutcomeForecast.cs#L39-L47) begrenzt den Einfluss kurzer Erfolgsserien. Die Schätzung für eine Reihenfolge beruht weiter auf der umgekehrten Reihenfolge. Beim Laden älterer Daten beginnt diese neue Messreihe leer.
+
+| Künstlicher Verlauf nach den ersten 96 Paaren | Fehler mit Gesamtsummen | Neuer Fehler |
+|---|---:|---:|
+| Unterschied tritt auf | 0,50807 | 0,19417 |
+| Unterschied fällt weg | 0,44715 | 0,13690 |
+| Eine Ausnahme | 0,04625 | 0,04625 |
+| Unterschied fehlt 16 Paare lang und kehrt zurück | 0,14000 | 0,13022 |
+
+Die Tabelle zeigt den mittleren quadratischen Fehler bei den nächsten 96 Paaren. Die Ausgangsvorhersage blieb bei 0,8. Jede Schätzung wurde vor dem Ergebnis abgelesen. **Ein Nachteil** zeigte sich bei kurzen Folgen mit gleichbleibender Wahrscheinlichkeit. Bei 50 % stieg der Fehler über alle 4.096 möglichen Folgen aus der früheren Prüfung von 0,29879 auf 0,29943. Trat der Unterschied jedes Mal auf, sank er von 0,07186 auf 0,06516. Die feste Vorhersage von 0,8 schnitt dort mit 0,04000 weiterhin besser ab.
+
+Mit `.\build.ps1 -Test` laufen die [Prüfungen](tests/ContextTransferChecks.cs#L95-L199). Der Befehl `powershell.exe -NoProfile -File .\tests\Measure-ContextTransfer.ps1 -Change` liefert die [Daten zur Grafik](tests/Measure-ContextTransfer.ps1). Ohne `-Change` werden die Fälle mit gleichbleibender Wahrscheinlichkeit berechnet.
+
 ## Wörter in neuer Umgebung
 
-Im Beispiel haben „roter Ball“ und „roter Becher“ ein Wort gemeinsam. Im [Offline-Test](tests/ContextTransferChecks.cs#L13-L79) verwenden wir künstliche Symbole. Zuerst vergleichen wir `X A` mit `A`. Sobald das Modell diesen Vergleich in beiden Reihenfolgen kennt, prüfen wir, wie gut die Vorhersage für `B` und `X B` gilt. Der Zielwert ist die Differenz im Auftreten eines Signals mit und ohne `X`. Sie reicht von −1 bis +1.
+Im Beispiel haben „roter Ball“ und „roter Becher“ ein Wort gemeinsam. Im [Offline-Test](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/ContextTransferChecks.cs#L13-L79) verwenden wir künstliche Symbole. Zuerst vergleichen wir `X A` mit `A`. Sobald das Modell diesen Vergleich in beiden Reihenfolgen kennt, prüfen wir, wie gut die Vorhersage für `B` und `X B` gilt. Der Zielwert ist die Differenz im Auftreten eines Signals mit und ohne `X`. Sie reicht von −1 bis +1.
 
 **Wann ist die Umgebung neu?** Alle Begleitwörter müssen in diesen beiden Zeitfenstern [zum ersten und zweiten Mal unabhängig voneinander erfasst werden](src/ReceptiveMemory.cs#L18-L58). Nach dem Entfernen von `X` müssen Reihenfolge und Anzahl der übrigen Wörter übereinstimmen. Maßgeblich sind die Zähler bei der Tonverarbeitung. Ein verspätetes Kamerabild kann sie nicht nachträglich ändern. Die strenge Regel lässt unter Umständen nur wenige Beispiele zu. Eine neue Anordnung bekannter Wörter fällt heraus.
 
-**Was lernt das Modell?** [Für jede Reihenfolge](src/LocalContext.cs#L109-L158) lernt es aus früheren Paaren der umgekehrten Reihenfolge, wie stark es die Vorhersage abschwächen sollte. Der Faktor ist die Summe der Produkte aus Vorhersage und Ergebnis, geteilt durch eins plus die Summe der quadrierten Vorhersagen und begrenzt auf [0, 1]. [Die ursprüngliche Vorhersage](src/ReceptiveMemory.cs#L405-L443) bleibt erhalten. Für die zusätzliche Schätzung braucht es je Reihenfolge drei geeignete Paare und mindestens eine Vorhersage ungleich null. Diese Gedächtnisspur speichert je Reihenfolge vier Summen. Sie enthält weder Wortfolgen noch Listen der Begleitwörter oder Tonaufnahmen.
+**Was lernt das Modell?** [Für jede Reihenfolge](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/src/LocalContext.cs#L109-L158) lernt es aus früheren Paaren der umgekehrten Reihenfolge, wie stark es die Vorhersage abschwächen sollte. Der Faktor ist die Summe der Produkte aus Vorhersage und Ergebnis, geteilt durch eins plus die Summe der quadrierten Vorhersagen und begrenzt auf [0, 1]. [Die ursprüngliche Vorhersage](src/ReceptiveMemory.cs#L405-L443) bleibt erhalten. Für die zusätzliche Schätzung braucht es je Reihenfolge drei geeignete Paare und mindestens eine Vorhersage ungleich null. Diese Gedächtnisspur speichert je Reihenfolge vier Summen. Sie enthält weder Wortfolgen noch Listen der Begleitwörter oder Tonaufnahmen.
 
 | Mittlerer quadratischer Fehler bei den nächsten 10 neuen Paaren | Ursprünglich | Angepasst |
 |---|---:|---:|
@@ -29,7 +50,7 @@ Im Beispiel haben „roter Ball“ und „roter Becher“ ein Wort gemeinsam. Im
 
 Kleinere Werte sind besser. Die ersten sechs von 16 neuen Paaren lieferten die Grundlage. Jede weitere Vorhersage wurde vor dem ersten Zeitfenster des jeweiligen Paares abgelesen. Die Anpassung half, als der alte Zusammenhang wegfiel, und kostete Genauigkeit, als er bestehen blieb. Ein getrennter Vergleich mit der [vorigen Fassung](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/92f1bacb3608c7f457c96099a906b1053fa89dd9) ergab nach 202 künstlichen Zeitfenstern identische gespeicherte Sprachdaten, sobald wir die vier neuen Datensätze mit den Summen aus dem Vergleich herausnahmen.
 
-**Wann hilft die Vorsicht?** Die [Sensitivitätsanalyse](tests/Measure-ContextTransfer.ps1) hält die ursprüngliche Vorhersage bei 0,8 fest. Mögliche Ergebnisse sind 0 und 1. Sie berechnet alle 4.096 Folgen aus zwölf Paaren mit wechselnder Reihenfolge und gewichtet die letzten sechs Fehler mit der Wahrscheinlichkeit der jeweiligen Folge. Dabei gelten die Ergebnisse als unabhängig.
+**Wann hilft die Vorsicht?** Die [Sensitivitätsanalyse](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/Measure-ContextTransfer.ps1) hält die ursprüngliche Vorhersage bei 0,8 fest. Mögliche Ergebnisse sind 0 und 1. Sie berechnet alle 4.096 Folgen aus zwölf Paaren mit wechselnder Reihenfolge und gewichtet die letzten sechs Fehler mit der Wahrscheinlichkeit der jeweiligen Folge. Dabei gelten die Ergebnisse als unabhängig.
 
 | Wahrscheinlichkeit für 1 | Ursprünglicher Fehler | Angepasster Fehler |
 |---:|---:|---:|

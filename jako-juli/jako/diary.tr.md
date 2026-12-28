@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Aynı toplam, iki farklı geçmiş
+
+Bir sesle birlikte eskiden sık sık gördüğün bir değişikliğin artık pek görülmediğini düşün. Olayları ters sıraya koyduğunda toplamlar aynı kalır. Peki bir sonraki tahmin de aynı mı kalmalı?
+
+Çevrimdışı karşılaştırmada eski tahmin her iki durumda da **0,492** oldu. Yakın geçmişi de hesaba kattığımızda tahmin, ilişki oluşurken **0,761**, zayıflarken **0,053** oldu. Ayrı bir kontrolde beklenen işaretin tek seferlik yokluğu tahmini değiştirmedi.
+
+[İki geçmişin grafiğini](research.tr.md#bir-ilişki-değiştiğinde) ve yeni hesabın hatayı artırdığı örnekleri yayımladık. Bu değerler yapay girdilerden geliyor. Canlı oturuma ve Jako’nun kararlarına dokunmadık. Windows’ta 4.006 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Bir sözcüğün yanındakiler değişirse ne olur?
 
 “Kırmızı” sözcüğünü hep “kırmızı top” içinde duyduğunu düşün. İlk kez “kırmızı fincan” duyduğunda ne beklersin? Bir model tanıdık bir kalıbı hatırlayarak iyi sonuç alabilir. Yanındaki sözcükler değişince bu tahminin ne kadarının geçerli kaldığını merak ettik.

@@ -14,13 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir ilişki değiştiğinde
+
+Bir sözcük tanıdık olabilir, yanındaki sözcüklerin hepsi yeni olabilir. [Önceki karşılaştırmada](#yeni-sözcüklerle-birlikte) tahminin bu yeni bağlama ne kadar taşındığına baktık. Şimdi **deneyimlerin sırasının sonucu nasıl değiştirdiğini** inceliyoruz. Bu soruyu sorarken [*The Alex Studies* kitabının 1. bölümünde](https://ereader.perlego.com/1/book/1812692/7) alıştırmayla yeni duruma aktarımın ayrı ele alınmasından yararlandık. Hesap yöntemini biz seçtik.
+
+![Toplamları aynı iki geçmiş. Yakın geçmiş bir tahmini 0,761’e yükseltirken diğerini 0,053’e indiriyor.](transfer-change.svg)
+
+**Grafiği nasıl okumalı?** Yatay eksen değişimden sonraki yapay çiftlerin sayısını gösteriyor. Dikey eksen, bir işaretin sözcük varken ve yokken görülmesi arasındaki tahmini fark. Kesik çizgi geçmişteki tüm çiftlere aynı ağırlığı veriyor. Düz çizgi yakın geçmişi de kullanabiliyor. Solda ilk 96 çiftte fark yoktu, ardından fark ortaya çıktı. Sağda tam tersi oldu. İki tarafta da sonunda 96 tane bir ve 96 tane sıfır vardı. Sıfır, ölçüm yapıldığını ve fark bulunmadığını gösteriyor.
+
+**Nasıl öğreniyor?** [Model](src/LocalContext.cs#L109-L207) eski toplamları koruyor. İkinci hesap, sıfırdan farklı tahmin içeren her uygun çiftte eski kanıtların ağırlığını önceki değerinin 7/8’ine indiriyor. İki tahmini de sonucu öğrenmeden önce puanlıyor. [Hata farklarının değişkenliği](src/OutcomeForecast.cs#L39-L47), art arda gelen birkaç başarının etkisini sınırlıyor. Her sunuş sırasının tahmini yine ters sıradaki deneyimlere dayanıyor. Eski kayıt açıldığında yakın geçmişin bu bölümü boş başlıyor.
+
+| İlk 96 çiftten sonraki yapay dizi | Tüm geçmişle hata | Yeni hata |
+|---|---:|---:|
+| Fark ortaya çıkıyor | 0,50807 | 0,19417 |
+| Fark ortadan kalkıyor | 0,44715 | 0,13690 |
+| Tek istisna | 0,04625 | 0,04625 |
+| Fark 16 çift boyunca kaybolup geri geliyor | 0,14000 | 0,13022 |
+
+Tabloda sonraki 96 çiftin ortalama karesel hatası var. Başlangıç tahminini 0,8’de sabit tuttuk. Her tahmini sonuç gelmeden okuduk. **Yöntemin zayıf yanı** kısa ve olasılığı sabit dizilerde görüldü. Önceki kontroldeki 4.096 olası dizide fark görülme olasılığı %50 iken hata 0,29879’dan 0,29943’e çıktı. Her seferinde fark olduğunda 0,07186’dan 0,06516’ya indi. Bu son durumda 0,8’lik sabit tahmin 0,04000 hatayla hâlâ daha iyiydi.
+
+[Kontrolleri](tests/ContextTransferChecks.cs#L95-L199) çalıştırmak için `.\build.ps1 -Test` komutunu kullan. [Grafik verileri](tests/Measure-ContextTransfer.ps1) için `powershell.exe -NoProfile -File .\tests\Measure-ContextTransfer.ps1 -Change` komutunu çalıştır. Sabit olasılıklı örnekler için `-Change` seçeneğini kaldır.
+
 ## Yeni sözcüklerle birlikte
 
-“Kırmızı top” ile “kırmızı fincan” örneğinde bir sözcük ortak. [Çevrimdışı kontrolde](tests/ContextTransferChecks.cs#L13-L79) yapay simgeler kullandık. Önce `X A` ile `A` karşılaştırılıyor. Model bu ikisini her iki sırada da gördükten sonra tahmininin `B` ve `X B` için ne kadar geçerli kaldığına bakıyoruz. Ölçtüğümüz değer, işaretin `X` varken ve yokken görülmesi arasındaki fark. −1 ile +1 arasında değişiyor.
+“Kırmızı top” ile “kırmızı fincan” örneğinde bir sözcük ortak. [Çevrimdışı kontrolde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/ContextTransferChecks.cs#L13-L79) yapay simgeler kullandık. Önce `X A` ile `A` karşılaştırılıyor. Model bu ikisini her iki sırada da gördükten sonra tahmininin `B` ve `X B` için ne kadar geçerli kaldığına bakıyoruz. Ölçtüğümüz değer, işaretin `X` varken ve yokken görülmesi arasındaki fark. −1 ile +1 arasında değişiyor.
 
 **Ne zaman yeni sayılıyor?** Model, eşlik eden her sözcüğü bu iki zaman aralığında [ilk ve ikinci kez bağımsız olarak duymuş](src/ReceptiveMemory.cs#L18-L58) olmalı. `X` çıkarıldığında kalan sözcüklerin sırası ve tekrar sayıları aynı olmalı. Model, her sözcüğü kaç kez duyduğunu ses işlendiği anda belirliyor. Geciken kamera sonucu bu sayıları sonradan değiştiremiyor. Bu katı koşullar altında çok az örnek birikebilir. Bilinen sözcüklerin farklı sırayla söylenmesi bu ölçüme girmiyor.
 
-**Model ne öğreniyor?** [Her sıra için](src/LocalContext.cs#L109-L158) tahmini ne kadar azaltacağını daha önce ters sırada aldığı sonuçlardan öğreniyor. Katsayıyı bulmak için tahmin ile sonucun çarpımlarını topluyoruz. Bu toplamı, tahminlerin kareleri toplamının bir fazlasına bölüp sonucu 0 ile 1 arasında tutuyoruz. [Önceki tahmin](src/ReceptiveMemory.cs#L405-L443) korunuyor. İkinci tahmin için her iki sırada da en az üç uygun çift ve sıfırdan farklı en az bir tahmin gerekiyor. Bu bellek izi her sıra için dört toplam saklıyor. Cümle, eşlikçi listesi veya ses kaydı tutmuyor.
+**Model ne öğreniyor?** [Her sıra için](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/src/LocalContext.cs#L109-L158) tahmini ne kadar azaltacağını daha önce ters sırada aldığı sonuçlardan öğreniyor. Katsayıyı bulmak için tahmin ile sonucun çarpımlarını topluyoruz. Bu toplamı, tahminlerin kareleri toplamının bir fazlasına bölüp sonucu 0 ile 1 arasında tutuyoruz. [Önceki tahmin](src/ReceptiveMemory.cs#L405-L443) korunuyor. İkinci tahmin için her iki sırada da en az üç uygun çift ve sıfırdan farklı en az bir tahmin gerekiyor. Bu bellek izi her sıra için dört toplam saklıyor. Cümle, eşlikçi listesi veya ses kaydı tutmuyor.
 
 | Sonraki 10 yeni çiftte ortalama karesel hata | Önceki tahmin | Uyarlanmış tahmin |
 |---|---:|---:|
@@ -29,7 +50,7 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 Düşük değer daha iyi. 16 yeni çiftin ilk altısı hesap için dayanak sağladı. Sonraki her çiftin tahminini o çiftin ilk sözcükleri gelmeden okuduk. Uyarlama eski ilişki bozulduğunda işe yaradı, ilişki sürdüğünde tahmini zayıflattı. Ayrıca 202 yapay konuşma aralığını [önceki sürümle](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/92f1bacb3608c7f457c96099a906b1053fa89dd9) karşılaştırdık. Dört yeni özet kaydını karşılaştırmanın dışında tuttuğumuzda kaydedilen dil belleği iki sürümde de aynıydı.
 
-**Temkinli olmak ne zaman işe yarıyor?** [Duyarlılık analizinde](tests/Measure-ContextTransfer.ps1) ilk tahmini 0,8’de sabit tuttuk. Olası sonuçlar 0 ve 1. Sunuş sırasını her çiftte değiştirerek 12 çift için mümkün olan 4.096 dizinin tamamını hesapladık. Sonuçların birbirinden bağımsız olduğunu varsayarak son altı hatayı her dizinin gerçekleşme olasılığına göre ağırlıklandırdık.
+**Temkinli olmak ne zaman işe yarıyor?** [Duyarlılık analizinde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/Measure-ContextTransfer.ps1) ilk tahmini 0,8’de sabit tuttuk. Olası sonuçlar 0 ve 1. Sunuş sırasını her çiftte değiştirerek 12 çift için mümkün olan 4.096 dizinin tamamını hesapladık. Sonuçların birbirinden bağımsız olduğunu varsayarak son altı hatayı her dizinin gerçekleşme olasılığına göre ağırlıklandırdık.
 
 | Sonucun 1 olma olasılığı | Önceki hata | Uyarlanmış hata |
 |---:|---:|---:|

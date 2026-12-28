@@ -14,13 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a pattern changes
+
+A word can be familiar while the words around it are new. [The previous comparison](#words-in-new-company) asked how well a prediction carried over. Now we ask whether **the order of past results matters**. The distinction between practice and transfer in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivates the question. The calculations below are engineering choices.
+
+![Two histories with identical totals. Recent evidence raises one final forecast to 0.761 and lowers the other to 0.053.](transfer-change.svg)
+
+**Reading the graph** · The horizontal axis counts synthetic pairs since the switch. The vertical axis is the predicted difference in the presence of a cue with and without a word. The dashed line uses all past pairs equally. The solid line can also use recent evidence. On the left, a difference appeared after 96 pairs without one. On the right the reverse happened. Both series ended with 96 ones and 96 zeros. Zero means a measured lack of difference.
+
+**How it learns** · [The model](src/LocalContext.cs#L109-L207) keeps the lifetime totals. A second estimate gives earlier evidence 7/8 of its previous weight at each eligible pair with a nonzero prediction. It scores both estimates before learning the outcome. [The variability of their errors](src/OutcomeForecast.cs#L39-L47) reduces the influence of a short winning streak. The estimate for one presentation order still comes from the opposite order. Reopening an older save starts the recent history empty.
+
+| Synthetic sequence after the first 96 pairs | Lifetime error | New error |
+|---|---:|---:|
+| Difference appears | 0.50807 | 0.19417 |
+| Difference disappears | 0.44715 | 0.13690 |
+| One exception | 0.04625 | 0.04625 |
+| Difference absent for 16 pairs, then back | 0.14000 | 0.13022 |
+
+These are mean squared errors over the next 96 pairs. The incoming prediction was held at 0.8. Each forecast was recorded before its outcome. **The trade-off** shows up on short, stationary sequences. Across the 4,096 possible paths in the earlier check, at a constant 50% chance of a difference, error rose from 0.29879 to 0.29943. With a difference every time, it fell from 0.07186 to 0.06516. The unchanged 0.8 prediction still scored better there at 0.04000.
+
+Run `.\build.ps1 -Test` for the [checks](tests/ContextTransferChecks.cs#L95-L199). Run `powershell.exe -NoProfile -File .\tests\Measure-ContextTransfer.ps1 -Change` for the [graph data](tests/Measure-ContextTransfer.ps1). Omit `-Change` for the stationary cases.
+
 ## Words in new company
 
-In the illustration “red ball” and “red cup” share a word. The actual [offline test](tests/ContextTransferChecks.cs#L13-L79) uses synthetic symbols. We first compare `X A` with `A`. When the model has seen that comparison in both orders, we ask how well its forecast holds for `B` and `X B`. The target is the difference in a signal’s presence with and without `X`, from −1 to +1.
+In the illustration “red ball” and “red cup” share a word. The actual [offline test](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/ContextTransferChecks.cs#L13-L79) uses synthetic symbols. We first compare `X A` with `A`. When the model has seen that comparison in both orders, we ask how well its forecast holds for `B` and `X B`. The target is the difference in a signal’s presence with and without `X`, from −1 to +1.
 
 **What counts as new?** Every companion must have its [first and second independent hearings](src/ReceptiveMemory.cs#L18-L58) in those two windows. The remaining words must match in order and number. We take the hearing counts when the sound is processed so a delayed camera result cannot change them. This strict rule can leave few eligible examples. A familiar word in a new arrangement falls outside it.
 
-**What changes?** [Each order](src/LocalContext.cs#L109-L158) learns how far to reduce a forecast from past pairs in the opposite order. The multiplier is the sum of prediction × outcome divided by one plus the sum of squared predictions, clipped to [0, 1]. [The original forecast](src/ReceptiveMemory.cs#L405-L443) stays available. A separate estimate needs three eligible pairs in each order and a nonzero prediction in each direction. This trace saves four totals per order. It stores no phrase, companion list or audio.
+**What changes?** [Each order](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/src/LocalContext.cs#L109-L158) learns how far to reduce a forecast from past pairs in the opposite order. The multiplier is the sum of prediction × outcome divided by one plus the sum of squared predictions, clipped to [0, 1]. [The original forecast](src/ReceptiveMemory.cs#L405-L443) stays available. A separate estimate needs three eligible pairs in each order and a nonzero prediction in each direction. This trace saves four totals per order. It stores no phrase, companion list or audio.
 
 | Mean squared error over the next 10 new pairs | Original | Adjusted |
 |---|---:|---:|
@@ -29,7 +50,7 @@ In the illustration “red ball” and “red cup” share a word. The actual [o
 
 Lower is better. The first six of 16 new pairs established support. Each later forecast was read before either window of its pair. The estimate helped when the old association failed and cost precision when the association held. A separate comparison with [the previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/92f1bacb3608c7f457c96099a906b1053fa89dd9) produced identical saved language data across 202 synthetic windows after removing the four new aggregate records.
 
-**How often does caution help?** The [sensitivity check](tests/Measure-ContextTransfer.ps1) holds the original prediction at 0.8. The only possible outcomes are 0 and 1. It enumerates all 4,096 sequences of 12 pairs, alternates the order, then weights the last six errors by the probability of each sequence assuming independent outcomes.
+**How often does caution help?** The [sensitivity check](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/4227b976561d6dd139ad9c37c29f1b0c0d35bc64/jako-juli/jako/tests/Measure-ContextTransfer.ps1) holds the original prediction at 0.8. The only possible outcomes are 0 and 1. It enumerates all 4,096 sequences of 12 pairs, alternates the order, then weights the last six errors by the probability of each sequence assuming independent outcomes.
 
 | Chance of outcome 1 | Original error | Adjusted error |
 |---:|---:|---:|

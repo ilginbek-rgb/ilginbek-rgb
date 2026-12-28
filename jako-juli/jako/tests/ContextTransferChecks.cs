@@ -74,6 +74,7 @@ namespace Tunek
                 b.Seed==seed&&b.Action==action&&b.Target==goal&&b.Mind.Intention==intent,
                 "Geciken kamera aynı 16 çifti buluyor, olay sayısı ve kararlar değişmiyor");
             TransferOrderChecks();
+            TransferChangeChecks();
             TransferStorage(dir,b);
             TransferBoundaries();
         }
@@ -91,6 +92,65 @@ namespace Tunek
             Check(quiet.Forecast(true,1)==null,"Sıfırdan farklı bir önceki tahmin olmadan aktarım ölçülmüş sayılmıyor");
         }
 
+        static void TransferChangeChecks(){
+            foreach(int sign in new[]{1,-1}){
+                double raw=.8*sign;
+                var rising=new ContextTransfer();var fading=new ContextTransfer();
+                double before=0,after=0;
+                for(int n=0;n<192;n++){
+                    bool first=n%2==0;
+                    foreach(var history in new[]{rising,fading}){
+                        var source=first?history.Second:history.First;
+                        bool linked=(history==rising)==(n>=96);
+                        if(n>=96){
+                            double outcome=linked?sign:0;
+                            before+=Math.Pow(raw*source.Scale-outcome,2);
+                            after+=Math.Pow(history.Forecast(first,raw).Value-outcome,2);
+                        }
+                        history.Observe(first,raw,linked&&sign>0,linked&&sign<0);
+                        if(!source.Valid(192))throw new Exception("Geçersiz aktarım özeti");
+                    }
+                }
+                Check(Near(rising.First.Scale,fading.First.Scale)&&Near(rising.Second.Scale,fading.Second.Scale)&&
+                    sign*rising.Forecast(true,raw)>.7&&sign*fading.Forecast(true,raw)<.1&&after<before,
+                    "Aynı toplamlarla farklı geçmişler ayrılıyor, değişim sonrası hata azalıyor · "+sign);
+                // Changing one order cannot change its own prediction.
+                double saved=rising.Forecast(true,raw).Value;
+                for(int n=0;n<40;n++)rising.Observe(true,raw,false,false);
+                Check(rising.Forecast(true,raw)==saved&&sign*rising.Forecast(false,raw)<.15,
+                    "Yalnız ters sıranın deneyimi yeni tahmine katılıyor · "+sign);
+            }
+
+            var fit=new ContextTransfer();
+            for(int i=0;i<96;i++)fit.Observe(i%2==0,.8,true,false);
+            var prior=fit.First.Recent;
+            double gap=prior.Gap,square=prior.GapSecond;
+            long count=prior.Count;
+            for(int n=0;n<80;n++){
+                fit.Forecast(false,.8);
+                fit.Observe(true,0,false,true);
+            }
+            Check(count==prior.Count&&prior.Gap==gap&&prior.GapSecond==square,
+                "Sorgular ve ayırt edici tahmin içermeyen çiftler yakın geçmişi yaşlandırmıyor");
+            double expected=Math.Pow(fit.First.Scale*.8,2)-Math.Pow(prior.Scale*.8,2);
+            fit.Observe(true,.8,false,false);
+            double retention=1-1.0/ReceptiveTrend.Span;
+            Check(Near(prior.Gap,gap*retention+expected)&&Near(prior.GapSecond,square*retention+expected*expected)&&
+                fit.Forecast(false,.8)==.8,"İki hata öğrenmeden önce ölçülüyor, tek aykırı sonuç kalıcı tahmini silmiyor");
+
+            var varied=new ContextTransfer();var random=new Random(92351);
+            for(int i=0;i<10000;i++){
+                double raw=i%7==0?0:random.NextDouble()*2-1;
+                bool first=random.Next(2)==0;
+                var estimate=varied.Forecast(first,raw);
+                if(estimate.HasValue&&(estimate.Value*raw<0||Math.Abs(estimate.Value)>Math.Abs(raw)))
+                    throw new Exception("Aktarım işaret veya genlik sınırını aştı");
+                varied.Observe(first,raw,random.Next(2)==0,random.Next(2)==0);
+                if(!varied.First.Valid(10000)||!varied.Second.Valid(10000))throw new Exception("Aktarım sayacı bozuldu");
+            }
+            Check(true,"10.000 karma ölçümde aktarım işareti koruyor ve ilk tahmini aşmıyor");
+        }
+
         static void TransferStorage(string dir,Bird b){
             var store=new Store(dir);store.Save(b);
             var copy=Store.Read(store.FileName);
@@ -98,7 +158,15 @@ namespace Tunek
             var x=link.Transfer;double old=x.First.Cross;
             bool same=original.TransferForecast(true)==link.TransferForecast(true)&&
                 original.Transfer.First.Gain==x.First.Gain&&copy.Mind.Language.Valid(copy.Time);
-            x.First.Cross=double.NaN;bool bad=!copy.Mind.Language.Valid(copy.Time);x.First.Cross=old;
+            var recent=x.Second.Recent;
+            same&=recent.Gap==original.Transfer.Second.Recent.Gap&&recent.Count==original.Transfer.Second.Recent.Count;
+            double sum=recent.GapSecond;recent.GapSecond=double.NaN;
+            bool bad=!copy.Mind.Language.Valid(copy.Time);recent.GapSecond=sum;
+            double energy=recent.Energy;recent.Energy=x.Second.Energy+1;
+            bad&=!copy.Mind.Language.Valid(copy.Time);recent.Energy=energy;
+            long n=recent.Count;recent.Count=x.Second.Count+1;
+            bad&=!copy.Mind.Language.Valid(copy.Time);recent.Count=n;
+            x.First.Cross=double.NaN;bad&=!copy.Mind.Language.Valid(copy.Time);x.First.Cross=old;
             x.First.Cross=x.First.Count+1;bad&=!copy.Mind.Language.Valid(copy.Time);x.First.Cross=old;
             var ordered=link.Ordered;link.Ordered=null;
             double prior=link.OrderedGain;link.OrderedGain=0;
@@ -111,12 +179,23 @@ namespace Tunek
             var xml=XDocument.Load(store.FileName);
             var entries=xml.Descendants("ReceptiveSynapse").Elements("Transfer").ToList();
             bool aggregate=entries.Count>0&&entries.All(e=>e.Elements().Count()==2&&
-                e.Elements().All(d=>!d.HasElements&&d.Value==""&&d.Attributes().Count()==4));
+                e.Elements().All(d=>d.Value==""&&d.Attributes().Count()==4&&d.Elements().Count()<=1&&
+                    d.Elements().All(r=>r.Name=="Recent"&&!r.HasElements&&r.Attributes().Count()==5)));
+            entries.Elements().Elements("Recent").Remove();xml.Save(store.FileName);
+            var oldLink=TransferLink(Store.Read(store.FileName).Mind.Language,3);
+            var transfer=oldLink.Transfer;
+            double scale=transfer.Second.Scale;
+            bool previous=transfer.First.Recent==null&&transfer.Second.Recent==null&&
+                oldLink.TransferForecast(true)==scale*oldLink.OrderedForecast.Value;
+            transfer.Observe(false,.8,true,false);
+            Check(previous&&transfer.Second.Recent.Count==1&&transfer.Second.Recent.Gap==0&&
+                transfer.Second.AdaptiveScale==transfer.Second.Scale,
+                "Eski toplamlar korunuyor, geçmişin sırası uydurulmuyor ve yeni iz ilk ölçümle başlıyor");
             foreach(var entry in entries)entry.Remove();
             xml.Save(store.FileName);
             var legacy=TransferLink(Store.Read(store.FileName).Mind.Language,3);
             Check(aggregate&&legacy.Transfer==null&&legacy.OrderedForecast==original.OrderedForecast,
-                "Yalnız yön başına dört toplam saklanıyor, eski kayda aktarım başarısı eklenmiyor");
+                "Yalnız sayısal özetler saklanıyor, eski kayda aktarım başarısı eklenmiyor");
         }
 
         static void TransferBoundaries(){

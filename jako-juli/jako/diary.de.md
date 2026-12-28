@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Gleiche Summen, umgekehrter Verlauf
+
+Stell dir vor, auf einen Laut folgte früher oft eine sichtbare Veränderung und heute kaum noch. Kehrt man den Verlauf um, bleiben die Summen gleich. Soll dann auch die nächste Vorhersage gleich ausfallen?
+
+Im Offline-Vergleich endete die bisherige Schätzung in beiden Fällen bei **0,492**. Mit den jüngsten Erfahrungen lag der Endwert bei **0,761**, wenn der Zusammenhang entstand, und bei **0,053**, wenn er nachließ. In einer gesonderten Prüfung blieb die Vorhersage bei einem einzelnen Ausbleiben des Signals unverändert.
+
+[Die beiden Verläufe](research.de.md#wenn-sich-ein-muster-ändert) zeigen wir zusammen mit den Fällen, in denen die neue Schätzung schlechter abschnitt. Alle Eingaben waren künstlich. Die laufende Sitzung und Jakos Entscheidungen blieben unberührt. Alle 4.006 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Braucht ein Wort seine gewohnten Nachbarn?
 
 Stell dir vor, du hörst „roter“ immer nur in „roter Ball“. Was erwartest du beim ersten „roter Becher“? Ein Modell kann mit einer vertrauten Wortfolge gut abschneiden. Uns interessiert, wie viel von seiner Vorhersage bei neuen Begleitwörtern Bestand hat.
