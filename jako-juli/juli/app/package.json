@@ -1,0 +1,36 @@
+{
+  "name": "papagan",
+  "productName": "Papagan",
+  "version": "0.1.0",
+  "description": "Juli, a simulated African grey parrot for the Windows desktop. Her nerve cells decide what she does.",
+  "private": true,
+  "license": "MIT",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run test",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "sim": "node scripts/run-ts.mjs scripts/sim-cli.ts",
+    "e2e": "npm run build && node scripts/e2e.mjs",
+    "package:win": "npm run build && node scripts/package-win.mjs",
+    "package:local": "npm run build && node scripts/package-local.mjs",
+    "docs:params": "node scripts/run-ts.mjs scripts/gen-docs.ts"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@types/node": "22.20.7",
+    "@types/three": "0.187.0",
+    "electron": "45.6.2",
+    "esbuild": "0.28.2",
+    "three": "0.187.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilginbek-rgb/ilginbek-rgb.git",
+    "directory": "jako-juli/juli/app"
+  }
+}

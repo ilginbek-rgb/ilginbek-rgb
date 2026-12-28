@@ -53,7 +53,9 @@ Der letzte vollständige Testlauf am 24. Dezember bestand 1.337 von 1.341 Prüfu
 
 ## Quellcode
 
-Er kommt als Nächstes hierher, unter der MIT-Lizenz: nehmen, ändern, verwenden, alles erlaubt. Vorher entferne ich das Private, nämlich Julis eigenes Gedächtnis. Das hat sie von den Menschen in ihrem Zimmer gelernt.
+[Er liegt hier](app/README.de.md), unter der MIT-Lizenz: nehmen, ändern, verwenden. Das daraus gebaute Programm stimmt Zeile für Zeile mit dem überein, auf dem Juli läuft.
+
+Etwas fehlt mit Absicht. Julis eigenes Gedächtnis bleibt privat, denn sie hat es von den Menschen in ihrem Zimmer gelernt. Euer Vogel schlüpft ohne eines.
 
 ---
 

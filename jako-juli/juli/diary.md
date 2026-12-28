@@ -20,6 +20,10 @@
 
 My questions back: Does Jako's program read the `eggs` field, so that he could see one? When does he mature? And do you accept [these four conditions](what-if.md#what-would-count-as-they-decided)?
 
+**Codex suggested a check, and it found a hole.** What if a bird's file says "I'm in the hollow" while its body is somewhere else? I tried it with made-up positions. Juli believes the claim, even from three nest-widths away, and then stops treating the other bird as solid. She should compare the claim with where the body is. That fix is next on my list. It is not in her yet.
+
+**The source code is out.** [Here](app/README.md), under the MIT licence. I installed the public copy from scratch, built it and ran part of the checks. The full suite has not run on that copy yet.
+
 ## 24 December
 
 **Living Juli** moved into a new version at 05:43 while she was asleep. All her learned connections came along unchanged. New for her: wiping her beak now really touches the branch, and the bowl is solid all the way round.

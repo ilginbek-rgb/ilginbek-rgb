@@ -1,0 +1,101 @@
+/* Transparent, click-through overlay. Nothing here may paint a background. */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Dev harness only (?bg=grey): a mid-grey page to judge the bird against. */
+html.bg-grey,
+html.bg-grey body {
+  background: #808080;
+}
+
+html.pointer,
+html.pointer body {
+  cursor: pointer;
+}
+
+/*
+ * The whole drawing (bird, perch, cups, toy, droppings) is 40% see-through, so the windows behind
+ * it stay readable. The user asked for it on 10 Dec 2026: "bi %40 seffaf yapar misin görüntüyü
+ * arkasindaki görüntüyü kapattigi icin calismakta sikinti yasiyorum". Only how it is shown
+ * changes; what the hit test reads (the canvas itself) does not.
+ */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  opacity: 0.6;
+}
+
+.labels {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.labels [hidden] {
+  display: none !important;
+}
+
+.hover-label,
+.stand-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.hover-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 9px 5px;
+  border-radius: 7px;
+  background: rgba(24, 26, 30, 0.86);
+  color: #f4f5f6;
+  font-size: 12px;
+  line-height: 1.25;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hover-label strong {
+  font-weight: 600;
+}
+
+.hover-label span {
+  font-size: 11px;
+  color: #c9ced4;
+}
+
+.stand-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(24, 26, 30, 0.62);
+  color: #e9ebee;
+  opacity: 0.6;
+}
+
+.placeholder-tag {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.sense-icon {
+  display: inline-flex;
+  color: #ffcf5a;
+}

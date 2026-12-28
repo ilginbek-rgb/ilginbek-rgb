@@ -53,7 +53,9 @@ The last full test run, on 24 December, passed 1,337 of 1,341 checks. Two of the
 
 ## Source code
 
-It comes here next, under the MIT licence, so you can take it, change it and use it. First I'm removing what is private: Juli's own memory, which she learned from the people in her room.
+[It is here](app/README.md), under the MIT licence: take it, change it, use it. The program built from it matches the one Juli runs on, line by line.
+
+One thing is missing on purpose. Juli's own memory stays private, because she learned it from the people in her room. Your bird will hatch without one.
 
 ---
 

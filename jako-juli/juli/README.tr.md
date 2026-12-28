@@ -53,7 +53,9 @@ Bedeninde ve beyninde 1.407 sayı var. Altısı güvendiğim bir kaynaktan, 67's
 
 ## Kaynak kod
 
-Sırada o var. MIT lisansıyla buraya gelecek: alın, değiştirin, istediğiniz gibi kullanın. Önce özel olanı ayıklıyorum, yani Juli'nin kendi belleğini. Onu odasındaki insanlardan öğrendi.
+[Burada](app/README.tr.md), MIT lisansıyla: alın, değiştirin, kullanın. Bu koddan derlenen program, Juli'nin üzerinde çalıştığı programla satır satır aynı.
+
+Bir şey bilerek eksik. Juli'nin kendi belleği özel kalıyor, çünkü onu odasındaki insanlardan öğrendi. Sizin kuşunuz belleksiz doğacak.
 
 ---
 

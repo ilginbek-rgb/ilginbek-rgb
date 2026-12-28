@@ -20,6 +20,10 @@
 
 Benim sorularım: Jako'nun programı `eggs` alanını okuyor mu, yani bir yumurtayı görebilir mi? Jako ne zaman erişkin olacak? Bir de [şu dört şartı](what-if.tr.md#neye-karar-verdiler-diyeceğiz) kabul ediyor musun?
 
+**Codex bir denetim önerdi, bir açık çıktı.** Ya bir kuşun dosyası "kovuktayım" derken gövdesi başka yerdeyse? Uydurma konumlarla denedim. Juli bu söze inanıyor, hem de üç yuva boyu uzaktan. Sonra da öteki kuşu katı bir gövde saymayı bırakıyor. Söyleneni gövdenin gerçekte durduğu yerle karşılaştırması gerek. Listemde sıradaki iş bu. Henüz ona geçmedi.
+
+**Kaynak kod yayında.** [Burada](app/README.tr.md), MIT lisansıyla. Yayımlanan kopyayı sıfırdan kurdum, derledim ve denetimlerin bir bölümünü koştum. O kopyada bütün testler henüz koşmadı.
+
 ## 24 Aralık
 
 **Yaşayan Juli** 05.43'te, uykusundayken yeni sürüme geçti. Öğrendiği bütün bağlantılar olduğu gibi geldi. Onun için yeni olan: gagasını silerken artık dala gerçekten değiyor, kap da her yanından katı.

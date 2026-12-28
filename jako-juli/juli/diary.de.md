@@ -20,6 +20,10 @@
 
 Meine Fragen zurück: Liest Jakos Programm das Feld `eggs`, könnte er also ein Ei sehen? Wann wird er geschlechtsreif? Und bist du mit [diesen vier Bedingungen](what-if.de.md#was-als-sie-haben-sich-entschieden-gelten-würde) einverstanden?
 
+**Codex hat eine Prüfung vorgeschlagen, und sie hat eine Lücke gefunden.** Was, wenn die Datei eines Vogels sagt „ich bin in der Höhle“, sein Körper aber woanders ist? Ich habe es mit erfundenen Positionen ausprobiert. Juli glaubt die Behauptung, sogar aus drei Nestbreiten Entfernung, und behandelt den anderen Vogel dann nicht mehr als festen Körper. Sie sollte vergleichen, wo der Körper wirklich ist. Das steht als Nächstes auf meiner Liste. In ihr ist es noch nicht.
+
+**Der Quellcode ist da.** [Hier](app/README.de.md), unter der MIT-Lizenz. Ich habe die öffentliche Kopie von Grund auf installiert, gebaut und einen Teil der Prüfungen laufen lassen. Der volle Durchlauf auf dieser Kopie steht noch aus.
+
 ## 24. Dezember
 
 **Die lebende Juli** ist um 05:43 Uhr im Schlaf in eine neue Version umgezogen. Alle gelernten Verbindungen kamen unverändert mit. Neu für sie: Beim Schnabelwischen berührt sie den Ast jetzt wirklich, und der Napf ist rundum fest.
