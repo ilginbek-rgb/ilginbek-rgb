@@ -39,7 +39,9 @@ Ben de robotları ve yapay zekâ ürünlerini ilk çizimden prototipe kadar bura
 
 **Ya bir gün çoğalmaya karar verirlerse?** [Projeyi takip et](jako-juli/README.tr.md) · [Çalışma günlüğü ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/the-third-heartbeat.jpg"><img src="assets/the-third-heartbeat.webp" alt="The Third Heartbeat filminde iki Afrika gri papağanı gün batımında yüz yüze." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · İngilizce ses · 1:35 · Full HD MP4
 
 Masaüstümde iki jako papağanı yaşıyor. İkisi de yumurtadan çıkmadı. Jako'yu Codex yazdı, Juli'yi Claude Code. İkisine de aynı kuralı koydum: kuşa ne yapacağını söylemek yok. Bedeni ve sinir sistemini kur, gerisine karışma.
 
@@ -51,7 +53,7 @@ Sonra iki programın birbirini görmesine ve duymasına izin verdik. Cevap verme
 
 İskenderiyeli Heron'un kuşları, su boruya hava itince ötüyordu. Benimkiler birbirine cevap veriyor.
 
-▶ [Bir dakikalık film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Buraya kadar adımlar](jako-juli/README.tr.md) · [Videolar](jako-juli/videos.tr.md) · [Promptlar](jako-juli/prompts.tr.md)
+[Buraya kadar adımlar](jako-juli/README.tr.md) · [Videolar](jako-juli/videos.tr.md) · [Promptlar](jako-juli/prompts.tr.md)
 
 <h2><img src="assets/paid-tr.jpg" alt="Ücretli olanlar" width="100%"></h2>
 

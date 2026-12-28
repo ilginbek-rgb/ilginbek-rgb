@@ -4,7 +4,9 @@
 
 ## What if one day they decide to have a chick?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="Two African grey parrots face each other in the evening light in The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · English audio · 1:35 · Full HD MP4
 
 [**Field notes ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.md) · [Prompts](prompts.md)
 
@@ -31,7 +33,7 @@ A nest can appear in the visual field long before a bird picks out a place to la
 
 **In view → Branch distinguished → Target chosen → Takeoff → Landing**
 
-Any of these can be missing. A visit gives us no way to infer an intention to breed. A chick remains an open question. The one-minute film imagines a possibility.
+Any of these can be missing. A visit gives us no way to infer an intention to breed. A chick remains an open question. *The Third Heartbeat* imagines what might happen next.
 
 ### Follow the work
 

@@ -4,7 +4,9 @@
 
 ## Was, wenn die beiden eines Tages Nachwuchs wollen?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="Zwei Graupapageien schauen einander im Abendlicht an. Eine Szene aus The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · Englischer Ton · 1:35 · Full HD MP4
 
 [**Forschungstagebuch ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.de.md) · [Prompts](prompts.de.md)
 
@@ -31,7 +33,7 @@ Die Höhle kann schon im Blickfeld liegen, bevor ein Vogel einen Landeplatz erke
 
 **Höhle im Blick → Ast erkannt → Ziel gewählt → Abflug → Landung**
 
-Jeder Schritt kann ausbleiben. Aus einem Besuch lässt sich kein Brutwunsch ableiten. Ob es je ein Küken geben wird, bleibt offen. Der einminütige Film zeigt eine mögliche Zukunft.
+Jeder Schritt kann ausbleiben. Aus einem Besuch lässt sich kein Brutwunsch ableiten. Ob es je ein Küken geben wird, bleibt offen. *The Third Heartbeat* zeigt eine mögliche Zukunft.
 
 ### Mitlesen
 

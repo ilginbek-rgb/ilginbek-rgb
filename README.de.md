@@ -39,7 +39,9 @@ Auch ich zeige die Roboter und KI-Produkte hier von der ersten Skizze bis zum Pr
 
 **Was, wenn die beiden eines Tages Nachwuchs wollen?** [Projekt verfolgen](jako-juli/README.de.md) · [Forschungstagebuch ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/the-third-heartbeat.jpg"><img src="assets/the-third-heartbeat.webp" alt="Zwei Graupapageien schauen einander im Abendlicht an. Eine Szene aus The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · Englischer Ton · 1:35 · Full HD MP4
 
 Auf meinem Desktop leben zwei Graupapageien. Keiner von beiden ist aus einem Ei geschlüpft. Jako hat Codex geschrieben, Juli hat Claude Code geschrieben. Beiden habe ich dieselbe Regel gegeben: Niemand sagt dem Vogel, was er tun soll. Baut den Körper und das Nervensystem, aus dem Rest haltet ihr euch heraus.
 
@@ -51,7 +53,7 @@ Jetzt steht ein Nest zwischen ihnen, und keine Regel schickt sie dorthin. Beide 
 
 Die Vögel des Heron von Alexandria sangen, wenn Wasser Luft in ein Rohr drückte. Meine antworten einander.
 
-▶ [Der Film, eine Minute](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [Die Schritte bis hierher](jako-juli/README.de.md) · [Videos](jako-juli/videos.de.md) · [Prompts](jako-juli/prompts.de.md)
+[Die Schritte bis hierher](jako-juli/README.de.md) · [Videos](jako-juli/videos.de.md) · [Prompts](jako-juli/prompts.de.md)
 
 <h2><img src="assets/paid-de.jpg" alt="Was Geld kostet" width="100%"></h2>
 

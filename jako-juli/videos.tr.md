@@ -4,9 +4,15 @@
 
 [Adımlar](README.tr.md) · **Videolar** · [Promptlar](prompts.tr.md)
 
-Bunlar ilk videolar. Devamı gelecek.
+## Ana film · The Third Heartbeat
 
-## Film
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="The Third Heartbeat filminde iki Afrika gri papağanı gün batımında yüz yüze." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · İngilizce ses · 1:35 · Full HD MP4
+
+Biri sesleniyor. Öteki cevap veriyor. Peki ya bir gün yuvalarından üçüncü bir kalp atışı duyarsak?
+
+## İlk film · 27 Aralık 2026
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></a>
 

@@ -4,9 +4,15 @@
 
 [Schritte](README.de.md) · **Videos** · [Prompts](prompts.de.md)
 
-Das sind die ersten Videos. Weitere folgen.
+## Hauptfilm · The Third Heartbeat
 
-## Der Film
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="Zwei Graupapageien schauen einander im Abendlicht an. Eine Szene aus The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · Englischer Ton · 1:35 · Full HD MP4
+
+Ein Vogel ruft. Der andere antwortet. Was wäre, wenn wir eines Tages einen dritten Herzschlag aus ihrem Nest hören würden?
+
+## Erster Film · 27. Dezember 2026
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></a>
 

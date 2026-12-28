@@ -4,7 +4,9 @@
 
 ## Ya bir gün çoğalmaya karar verirlerse?
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/jako-juli.jpg"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="The Third Heartbeat filminde iki Afrika gri papağanı gün batımında yüz yüze." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · İngilizce ses · 1:35 · Full HD MP4
 
 [**Çalışma günlüğü ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
 
@@ -31,7 +33,7 @@ Yuva çoktan görüş alanına girmiş olabilir. Üzerine konulabilecek bir dal�
 
 **Yuvayı görme → Dalı ayırt etme → Hedef seçme → Havalanma → Konma**
 
-Dizinin herhangi bir adımı eksik kalabilir. Tek bir ziyaretten üreme isteği çıkaramayız. Bir gün yavruları olup olmayacağını bilmiyoruz. Bir dakikalık film bu ihtimali hayal ediyor.
+Dizinin herhangi bir adımı eksik kalabilir. Tek bir ziyaretten üreme isteği çıkaramayız. Bir gün yavruları olup olmayacağını bilmiyoruz. *The Third Heartbeat* bu ihtimali hayal ediyor.
 
 ### Çalışmayı takip et
 

@@ -4,9 +4,15 @@
 
 [Steps](README.md) · **Videos** · [Prompts](prompts.md)
 
-These are the first videos. More will follow.
+## Featured film · The Third Heartbeat
 
-## The film
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/the-third-heartbeat.jpg"><img src="../assets/the-third-heartbeat.webp" alt="Two African grey parrots face each other in the evening light in The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · English audio · 1:35 · Full HD MP4
+
+One bird calls. The other answers. What would it mean if, one day, a third heartbeat came from their nest?
+
+## First film · 27 December 2026
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></a>
 

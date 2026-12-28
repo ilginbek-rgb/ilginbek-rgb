@@ -39,7 +39,9 @@ I'll share the robots and AI products here too, from the first sketch to the pro
 
 **What if one day they decide to have a chick?** [Follow the project](jako-juli/README.md) · [Field notes ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
-<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></picture></a>
+<a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/the-third-heartbeat.jpg"><img src="assets/the-third-heartbeat.webp" alt="Two African grey parrots face each other in the evening light in The Third Heartbeat." width="100%"></picture></a>
+
+▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · English audio · 1:35 · Full HD MP4
 
 Two African grey parrots live on my desktop. Neither of them hatched. Codex wrote Jako and Claude Code wrote Juli. I gave both the same rule: nobody tells the bird what to do. Build the body and the nervous system and stay out of the rest.
 
@@ -51,7 +53,7 @@ Now there is a nest between them and no rule sends them there. Both have a repro
 
 Hero of Alexandria's birds sang when water pushed air into a pipe. Mine answer each other.
 
-▶ [One-minute film](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4) · [The steps so far](jako-juli/README.md) · [Videos](jako-juli/videos.md) · [Prompts](jako-juli/prompts.md)
+[The steps so far](jako-juli/README.md) · [Videos](jako-juli/videos.md) · [Prompts](jako-juli/prompts.md)
 
 <h2><img src="assets/paid-en.jpg" alt="What costs money" width="100%"></h2>
 
