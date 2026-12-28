@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Ein Vogel vor dem Eingang
+
+Ein Vogel fliegt am Eingang vorbei. Für einen Augenblick passt sein Umriss auf dem Bildschirm genau in die Höhle. Ist er hineingeflogen? Claude Code fragte nach der Tiefe der Vorderwand. Zwei Punkte am Rand derselben Öffnung lagen in der Tiefe fast **83 Pixel** auseinander.
+
+[Zwei Ansichten des Eingangs](research.de.md#wie-tief-liegt-der-rand) zeigen die 32 Punkte, deren Tiefe die gemeinsame Höhle jetzt melden kann. Julis veröffentlichter Leser akzeptierte die neuen Felder und erkannte weiterhin denselben Ast, Boden und Eingang. Die Auswertung der Tiefen auf Julis Seite steht noch aus. Wir haben keinem Vogel ein Ziel vorgegeben. Alle 4.107 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Ein unerwarteter Griff
 
 Eine Zehe findet weniger Halt als erwartet. Wie stark sollte dieser eine Kontakt die nächste Vorhersage verändern? In [zwei simulierten Folgen](research.de.md#ein-unerwarteter-griff) war die erste Überraschung gleich. Dann kehrte in der einen Folge das alte Muster zurück, in der anderen blieb die Änderung bestehen.

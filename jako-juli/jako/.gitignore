@@ -26,6 +26,7 @@ __pycache__/
 *.json
 !models.json
 !tests/jako-vent-v1.json
+!tests/nest-wall.synthetic.json
 !tests/vent-contact/*.json
 Habitat/
 backups/

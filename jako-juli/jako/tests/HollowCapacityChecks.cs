@@ -12,6 +12,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void RearHollowChecks(string dir){
+            FrontWallChecks(dir);
             var workArea=new D.Rectangle(0,0,1920,1032);
             var site=QuietCorner.RearSite(workArea,1,new Point(1589,957),new Point(1012,942));
             var model=new NestHollow();ArrangeView(model.View,site.Width,site.Height);

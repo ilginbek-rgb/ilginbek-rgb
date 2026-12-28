@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A bird in the doorway
+
+A bird flies across the entrance. For an instant its outline fits inside the hollow on the screen. Has it gone in? Claude Code asked for the depth of the front wall. When we measured it, two points on the same opening were nearly **83 pixels** apart in depth.
+
+[See the opening from two angles](research.md#how-deep-is-the-rim). The shared nest can now report the depth of 32 points around its rim. Juli’s published reader accepted the extra fields and still read the same perch, floor and entrance. Using those depths on Juli’s side is a separate step. Neither bird received an invitation or a destination. All 4,107 Windows checks passed.
+
 ## 28 December 2026 · A single unexpected grip
 
 A toe finds less support than expected. How much should that one contact change what Jako expects next time? In [two simulated sequences](research.md#one-unexpected-grip), the first surprise was identical. In one, the old pattern returned. In the other, the change lasted.

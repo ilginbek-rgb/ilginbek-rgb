@@ -17,6 +17,7 @@ namespace Tunek
         const double WallDepth=.175,FloorLevel=.118;
         const int Edges=96;
         readonly Model3DGroup wood=new Model3DGroup();
+        readonly MeshGeometry3D outerBark;
         readonly Model3D boughModel;
         readonly ModelVisual3D model;
         internal readonly Viewport3D View=new Viewport3D();
@@ -132,9 +133,10 @@ namespace Tunek
         {
             Light(wood);
             Material bark=Texture("Bark"),rim=CutWood(true),endGrain=CutWood(false),inside=InnerBark();
-            wood.Children.Add(Part(Grid(22,Edges,(r,i)=>Wall(Front(r,i),0),(r,i)=>{
+            outerBark=Grid(22,Edges,(r,i)=>Wall(Front(r,i),0),(r,i)=>{
                 var p=Front(r,i);return new Point(2*p.X/Math.PI,1-p.Y/Height);
-            }),bark));
+            });
+            wood.Children.Add(Part(outerBark,bark));
             wood.Children.Add(Part(Grid(3,Edges,(r,i)=>Wall(Ring(i,false),-WallDepth*r/3),
                 (r,i)=>{double a=2*Math.PI*i/Edges;return new Point(.5+(.46-.035*r)*Math.Cos(a),.5+(.46-.035*r)*Math.Sin(a));}),rim));
             // Peel the same hole out of the inner shell, including its rear half.
@@ -161,16 +163,31 @@ namespace Tunek
         }
         Point Project(Point3D p){return model.TransformToAncestor(View).Transform(p);}
         // Project exactly the same frozen meshes as the window. Physical desktop
-        // coordinates in pixels, depth positive towards the viewer, zero at the bough.
-        internal MeshFrame DesktopSurfaces(Point origin,double dpi,DateTime at,double depthPx=0){
+        // coordinates in pixels, depth positive towards the viewer, based at the bough.
+        Matrix3D DesktopProjection(Point origin,double dpi,double depthPx){
             var camera=(OrthographicCamera)View.Camera;
             var normal=-camera.LookDirection;normal.Normalize();
             var p=Project(P(0,0,0));
             var x=(Project(P(1,0,0))-p)*dpi;var y=(Project(P(0,1,0))-p)*dpi;var z=(Project(P(0,0,1))-p)*dpi;
             double s=View.ActualWidth*dpi/camera.Width;
             var bough=((Vector3D)limb[1]+(Vector3D)limb[limb.Length-2])*.5;
-            var screen=new Matrix3D(x.X,x.Y,normal.X*s,0,y.X,y.Y,normal.Y*s,0,z.X,z.Y,normal.Z*s,0,
+            return new Matrix3D(x.X,x.Y,normal.X*s,0,y.X,y.Y,normal.Y*s,0,z.X,z.Y,normal.Z*s,0,
                 origin.X+dpi*p.X,origin.Y+dpi*p.Y,depthPx-s*Vector3D.DotProduct(normal,bough),1);
+        }
+        // The front of a curved hollow is a bound, not a flat wall.
+        // Row zero is the rim. Use the same vertices as the 2D aperture.
+        internal object FrontWall(double dpi,double depthPx,Func<Point,object> coordinates){
+            var screen=DesktopProjection(new Point(),dpi,depthPx);
+            var vertices=outerBark.Positions;
+            return new{
+                outer=OuterContour().Select(coordinates).ToArray(),
+                hole=HoleContour().Select(coordinates).ToArray(),
+                depthPx=vertices.Max(p=>screen.Transform(p).Z),
+                holeDepthPx=Enumerable.Range(0,Edges/3).Select(i=>screen.Transform(vertices[i*3]).Z).ToArray()
+            };
+        }
+        internal MeshFrame DesktopSurfaces(Point origin,double dpi,DateTime at,double depthPx=0){
+            var screen=DesktopProjection(origin,dpi,depthPx);
             var scene=new MeshFrame(at);
             var reader=new SurfaceReader();
             foreach(var part in wood.Children)
@@ -191,7 +208,7 @@ namespace Tunek
         internal Point FloorEnd(bool right){return Project(FloorPoint((right?.5:-.5)*Math.PI,.95));}
         internal Point Ceiling(){return Project(P(0,Height-.07,0));}
         internal double GripRadius(){return (Grip(false)-Project(limb[1])).Length;}
-        internal Point[] HoleContour(){return Enumerable.Range(0,32).Select(i=>Project(Wall(Ring(i*3,false),0))).ToArray();}
+        internal Point[] HoleContour(){return Enumerable.Range(0,Edges/3).Select(i=>Project(outerBark.Positions[i*3])).ToArray();}
         internal Point[] OuterContour(){
             // Scan the projected trunk skin, excluding the projecting limb. Each slice of this
             // solid has a left and a right edge; the aperture is supplied as a separate contour.

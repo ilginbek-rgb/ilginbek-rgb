@@ -21,6 +21,8 @@ namespace Tunek
         Drawing.Rectangle placement;
         string topology;
         object silhouette;
+        Rect wallView;
+        double wallScale;
         internal RoomWindow Window {get{return window;}}
         internal bool Placed {get{return !placement.IsEmpty;}}
         bool covered;
@@ -55,14 +57,19 @@ namespace Tunek
             }
             if(hollow.View.ActualWidth<2)return;
             var a=hollow.View.PointToScreen(hollow.Grip(false));var b=hollow.View.PointToScreen(hollow.Grip(true));
-            if(silhouette==null)silhouette=new{outer=hollow.OuterContour().Select(Coordinates).ToArray(),hole=hollow.HoleContour().Select(Coordinates).ToArray()};
             var floor0=hollow.View.PointToScreen(hollow.FloorEnd(false));var floor1=hollow.View.PointToScreen(hollow.FloorEnd(true));
             var rim0=hollow.View.PointToScreen(hollow.EntranceRim(false));var rim1=hollow.View.PointToScreen(hollow.EntranceRim(true));
             var aperture=hollow.Opening();var tl=hollow.View.PointToScreen(aperture.TopLeft);var br=hollow.View.PointToScreen(aperture.BottomRight);
             var dpi=PresentationSource.FromVisual(window).CompositionTarget.TransformToDevice.M11;
             var origin=hollow.View.PointToScreen(new Point());
+            double boughDepth=-320*dpi;
+            var view=new Rect(origin,new Size(hollow.View.ActualWidth*dpi,hollow.View.ActualHeight*dpi));
+            if(silhouette==null||wallView!=view||wallScale!=dpi){
+                silhouette=hollow.FrontWall(dpi,boughDepth,Coordinates);
+                wallView=view;wallScale=dpi;
+            }
             var data=new{version=1,id="shared-hollow-v1",session=session,utcMs=NeighbourHabitat.Milliseconds(utc),
-                depthPx=-320*dpi,projection=new{x=origin.X,y=origin.Y,width=hollow.View.ActualWidth*dpi,height=hollow.View.ActualHeight*dpi},
+                depthPx=boughDepth,projection=new{x=view.X,y=view.Y,width=view.Width,height=view.Height},
                 body=Bounds(hollow.Outline()),entrance=Bounds(aperture),floor=Coordinates(hollow.Floor()),frontWall=silhouette,
                 entranceRim=new{x0=rim0.X,y0=rim0.Y,x1=rim1.X,y1=rim1.Y},
                 entranceShape=new{cx=(tl.X+br.X)*.5,cy=(tl.Y+br.Y)*.5,rx=(br.X-tl.X)*.5,ry=(br.Y-tl.Y)*.5},

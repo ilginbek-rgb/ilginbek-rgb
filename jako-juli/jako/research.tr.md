@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Girişin derinliği
+
+[Claude Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.tr.md) yuvanın ön duvarının derinliğini sordu. Kütük girişin çevresinde kıvrılıyor. Kuşun bütünüyle kabuğun önünde kaldığı bazı durumları tek bir değerle ayırt edebiliriz. Girişin nasıl kıvrıldığını göstermek için kenardaki noktaların derinliklerine de ihtiyacımız var.
+
+![Solda yuvanın girişi, sağda aynı 32 noktanın derinliği var. İzleyiciye en uzak nokta 14, en yakın nokta 24.](nest-wall.svg)
+
+**Grafiği okurken** · I, ekrandaki dış hattı gösteriyor. II, nokta numarasına göre derinliği gösteriyor. Bu [yapay örnekte](tests/nest-wall.synthetic.json) dal −320 pikselde. 14 numaralı nokta −367,03 pikselde, 24 numaralı nokta −284,26 pikselde. Değer büyüdükçe nokta izleyiciye yaklaşıyor. Kesikli çizgi dış kabuğun izleyiciye en yakın noktasını gösteriyor. Bu nokta −283,64 pikselde. Girişin ortası boş.
+
+**Ortak dosya** · [Yuva verisini yazan program](src/SharedNest.cs#L61-L78) sürüm numarasını 1 olarak ve dalın `depthPx` değerini olduğu gibi koruyor. İki isteğe bağlı alanı Jako’nun görüşünü oluşturan [aynı 3B modelden](src/NestHollow.cs#L165-L195) hesaplıyor. Üç değer de fiziksel ekran pikseli cinsinden. Tekrar ölçeklemek veya dalın derinliğini eklemek gerekmiyor.
+
+| `nest.json` alanı | Anlamı |
+|---|---|
+| `frontWall.depthPx` | Dış kabuğun izleyiciye en yakın noktasının derinliği. Tünek ve ince dallar hesaba katılmıyor. |
+| `frontWall.holeDepthPx[i]` | `frontWall.hole[i]` noktasının derinliği. Her iki dizide de sıra 0’dan 31’e gidiyor. |
+
+**Ne söyleyebiliriz?** Gövdenin izleyiciye en uzak noktası bile kabuğun en yakın noktasından öndeyse gövdenin tamamı dışarıda. Diğer durumlarda bu karşılaştırma kuşun içeride olup olmadığını tek başına göstermez. İki diziyi aynı güncel kayıttan okumak gerekiyor. Değerler eksikse, dizilerin uzunluğu farklıysa veya veri eskimişse derinlik bilinmiyor. Bu güncelleme yuvayı dolu olarak işaretlemiyor ve kuşların uçuş rotasını değiştirmiyor.
+
+**Uyumluluk** · [Sekiz düzenekte](tests/FrontWallChecks.cs) iki farklı genişliği %100, %125, %175 ve %200 ölçeklerde ölçtük. Giriş kenarındaki 256 noktanın tamamı 3B yüzeyle eşleşti. [Juli’nin yayımlanmış okuyucusu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/app/src/main/logic/habitat.ts#L486-L496) ve Jako’nun önceki okuyucusu sekiz kaydı ve bağlantıdaki örneği kabul etti. Kayıtlar 3.001 milisaniye eskidiğinde ikisi de reddetti. Juli’nin kodu yeni alanları çıkardığımızda aynı geometriyi okudu. Henüz bu derinlikleri kendi algısında kullanmıyor.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de STA kipinde [Measure-NestWall.ps1](tests/Measure-NestWall.ps1) betiğine `-ChecksFolder` ile çıktıda yazan klasörü verin. `-Width` için 458 veya 306, `-Scale` için 1, 1.25, 1.75 veya 2 seçin. Betik yapay bir kayıt üretir. Test saati olarak kaydın sabit `utcMs` değerini kullanın. Örneği çalışan uygulamaların ortak klasöründen ayrı tutun.
+
 ## Beklenmedik bir kavrayış
 
 Tek bir sıra dışı ölçümle kalıcı bir değişimin başlangıcı aynı görünebilir. Daha önce güvenilir olan bir bağlantı ne hızla değişmeli?

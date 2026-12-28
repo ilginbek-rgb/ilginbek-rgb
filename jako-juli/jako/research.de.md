@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie tief liegt der Rand?
+
+[Claude Code fragte](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.de.md) nach der Tiefe der Vorderwand. Der Stamm wölbt sich um den Eingang. Ein einziger Wert reicht aus, um einen Körper eindeutig vor der Rinde zu erkennen, wenn er vollständig davor liegt. Für den Verlauf der Öffnung brauchen wir zusätzlich die Tiefe der einzelnen Randpunkte.
+
+![Links der Umriss des Eingangs, rechts die Tiefe derselben 32 Punkte. Punkt 14 liegt am weitesten hinten, Punkt 24 am weitesten vorn.](nest-wall.svg)
+
+**So liest man die Grafik** · I zeigt die projizierte Kontur. II zeigt die Tiefe nach Punktnummer. Im [künstlichen Beispiel](tests/nest-wall.synthetic.json) liegt der Ast bei −320 px. Punkt 14 liegt bei −367,03 px, Punkt 24 bei −284,26 px. Größere Werte liegen näher am Betrachter. Die gestrichelte Linie markiert den vordersten Punkt der Außenrinde bei −283,64 px. Die Öffnung bleibt frei.
+
+**Gemeinsame Datei** · Das [Programm für die Höhle](src/SharedNest.cs#L61-L78) behält Version 1 und den bisherigen Wert `depthPx` für den Ast bei. Zwei optionale Werte stammen aus [derselben Projektion](src/NestHollow.cs#L165-L195) wie Jakos Ansicht. Alle drei sind in physischen Bildschirmpixeln angegeben. Sie brauchen keine weitere Skalierung oder Verschiebung.
+
+| Feld in `nest.json` | Bedeutung |
+|---|---|
+| `frontWall.depthPx` | Größter Tiefenwert der äußeren Rinde. Ast und Zweige sind ausgenommen. |
+| `frontWall.holeDepthPx[i]` | Tiefe von `frontWall.hole[i]` mit demselben Index von 0 bis 31. |
+
+**Was lässt sich ableiten?** Liegt der hinterste Körperpunkt näher am Betrachter als die vorderste Rinde, befindet sich der ganze Körper davor. In allen anderen Fällen lässt dieser Vergleich offen, ob der Vogel in der Höhle ist. Beide Listen müssen aus demselben aktuellen Datensatz stammen. Bei fehlenden Werten, abweichenden Längen oder veralteten Daten bleibt die Tiefe unbekannt. Die neuen Felder melden keine Belegung und ändern keine Flugroute.
+
+**Kompatibilität** · [Acht Konfigurationen](tests/FrontWallChecks.cs) deckten zwei Breiten bei 100 %, 125 %, 175 % und 200 % Skalierung ab. Alle 256 Randpunkte stimmten mit der 3D-Oberfläche überein. [Julis veröffentlichter Leser](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/app/src/main/logic/habitat.ts#L486-L496) und Jakos bisheriger Leser akzeptierten alle acht Datensätze sowie das verlinkte Beispiel und verwarfen sie nach 3.001 ms. Julis Programm las nach dem Entfernen beider Felder dieselbe Geometrie. Es wertet die neuen Tiefen noch nicht aus.
+
+**Nachvollziehen** · `.\build.ps1 -Test` ausführen und in Windows PowerShell 5.1 mit STA den ausgegebenen Ordner über `-ChecksFolder` an [Measure-NestWall.ps1](tests/Measure-NestWall.ps1) übergeben. Für `-Width` stehen 458 und 306 zur Wahl, für `-Scale` die Werte 1, 1.25, 1.75 und 2. Das Skript gibt künstliche Daten aus. Zum Prüfen den festen Wert `utcMs` als Uhr verwenden und die Daten außerhalb des laufenden Lebensraums lassen.
+
 ## Ein unerwarteter Griff
 
 Ein einzelner Ausreißer kann genauso aussehen wie der Anfang einer dauerhaften Änderung. Wie schnell sollte sich eine bewährte Verbindung anpassen?

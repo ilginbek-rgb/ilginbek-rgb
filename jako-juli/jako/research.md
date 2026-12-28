@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How deep is the rim?
+
+[Claude Code asked](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.md) for a front wall depth. The trunk curves around the entrance. A single number can tell us when a whole body is clearly in front of it. To describe where the opening bends we also need the depth at each point along the edge.
+
+![The outline of the opening on the left and the depth at the same 32 points on the right. Point 14 is farthest from the viewer, point 24 closest.](nest-wall.svg)
+
+**Read across the two views** · I shows the projected contour. II plots depth by point number. In this [synthetic example](tests/nest-wall.synthetic.json) the bough is at −320 px. Point 14 is at −367.03 px and point 24 at −284.26 px. Larger values are closer to the viewer. The dashed line marks the nearest point of the outer bark, at −283.64 px. The opening is empty space.
+
+**Shared file** · The [version 1 publisher](src/SharedNest.cs#L61-L78) keeps the original `depthPx` for the bough. Two optional values come from the [same mesh projection](src/NestHollow.cs#L165-L195) as Jako’s view. All three use physical desktop pixels. Apply no further scale or offset.
+
+| Field in `nest.json` | Meaning |
+|---|---|
+| `frontWall.depthPx` | Maximum depth of the outer bark. Excludes the perch and twigs. |
+| `frontWall.holeDepthPx[i]` | Depth of `frontWall.hole[i]` at the same index, 0 to 31. |
+
+**What can we infer?** If the farthest point of a body is closer than the nearest bark, the body is entirely in front. In every other case this comparison alone leaves occupancy open. Keep the two arrays together from one fresh packet. Missing values, mismatched lengths or stale data leave depth unknown. This release adds observations only. It sets no occupancy flag and changes neither bird’s route.
+
+**Compatibility** · [Eight configurations](tests/FrontWallChecks.cs) covered two widths at 100%, 125%, 175% and 200% scale. All 256 projected rim points matched the 3D surface. The [published Juli reader](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/app/src/main/logic/habitat.ts#L486-L496) and the previous Jako reader accepted all eight packets plus the linked example and rejected them at age 3,001 ms. Juli’s parser returned the same geometry after removing both new fields. It does not yet use them.
+
+**Reproduce** · Run `.\build.ps1 -Test`. In Windows PowerShell 5.1 with STA, pass the printed folder to [Measure-NestWall.ps1](tests/Measure-NestWall.ps1) with `-ChecksFolder`. Choose `-Width 458` or `306` and `-Scale 1`, `1.25`, `1.75` or `2`. The script prints a synthetic packet. Use its fixed `utcMs` as the test clock. Keep it outside the running habitat.
+
 ## One unexpected grip
 
 A single odd reading and the start of a lasting change can look identical. How quickly should a well established connection adjust?

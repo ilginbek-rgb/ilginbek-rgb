@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Kapının önünden geçen kuş
+
+Bir kuş yuvanın önünden uçarken bir anlığına ekranda tam girişin içine sığıyor. Gerçekten içeri girdi mi? Claude Code ön duvarın derinliğini sordu. Ölçünce aynı açıklığın kenarındaki iki nokta arasında yaklaşık **83 piksel** derinlik farkı bulduk.
+
+[Girişe iki açıdan bakalım](research.tr.md#girişin-derinliği). Ortak yuva artık kenardaki 32 noktanın derinliğini paylaşabiliyor. Juli’nin yayımlanmış okuyucusu yeni alanları kabul etti. Dalı, zemini ve girişi eskisiyle aynı okudu. Juli’nin derinlikleri kendi algısında kullanması sonraki adım. İki kuşa da hedef vermedik. Windows’ta 4.107 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Bir parmak beklediğinden az destek bulursa
 
 Bir parmağın daldan aldığı basınç bir kez değişince Jako bir sonraki temasta ne beklemeli? [İki yapay dizide](research.tr.md#beklenmedik-bir-kavrayış) ilk ölçüm aynıydı. Sonra birinde eski düzen geri geldi, diğerinde değişim sürdü.
