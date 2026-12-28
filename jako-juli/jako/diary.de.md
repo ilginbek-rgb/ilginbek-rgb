@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Der Gegenstand rechts
+
+In einer künstlichen Szene sah der Gegenstand rechts nach dem Aufdecken immer gleich aus. Links hatte er sich meistens verändert. Lag das an der Seite? Links dauerte die Verdeckung meist 650 Millisekunden, rechts nie genau so lange. Alle Veränderungen traten bei 650 Millisekunden auf.
+
+[Zwei Zeitachsen](research.de.md#warum-die-rechte-seite-verlässlich-wirkte) zeigen, wie wir die Hinweise in Jakos visuellem Gedächtnis trennen. Wo die Zeit allein das Ergebnis erklären konnte, entfielen 1.140 Vorhersagen anhand von Ort, Größe oder Umriss. In den Vergleichsfällen blieben alle 5.184 Vorhersagen erhalten. Die laufende Sitzung blieb unberührt. Alle 4.074 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Eine Lücke in der Mitte
 
 Zwei Gegenstände verschwinden hinter einem Schirm. Einer taucht nach 0,4 oder 2,4 Sekunden auf, der andere nach 0,9 oder 4,1 Sekunden. Nehmen wir an, der erste sieht jedes Mal gleich aus, der andere jedes Mal anders. Worauf beruht die Vorhersage? Sowohl die Farbe als auch die Dauer könnten das Ergebnis erklären.

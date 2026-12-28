@@ -80,6 +80,7 @@ namespace Tunek
             parallel.NewCameraSeries(control.ObservationTime);
             Check(!visit(86,true,false).HasValue&&memory.RevealTimings.Count==1,
                 "Kamera dizisi değişince konum belleği ayrılıyor, genel örtülme geçmişi kalıyor");
+            GeometryClockChecks();
             PlaceEvidenceChecks();
             SizePlaceEvidence();
             TransferAcrossSizes();

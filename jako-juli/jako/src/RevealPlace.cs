@@ -62,6 +62,9 @@ namespace Tunek
             internal int Count,Hits;
             internal double Time,TimeSquares,HitTime;
             double min=1,max,surprise;
+            // Temporary, bounded by the same 48 returns as the trial.
+            // A group with a single duration needs no extra storage.
+            double[] clocks;
             PairedForecastScore higher=new PairedForecastScore(),lower=new PairedForecastScore();
             internal double Surprise(bool match){
                 if(Count<6)return 0;
@@ -76,13 +79,18 @@ namespace Tunek
                 // expire. An unrelated region cannot reset all distant sites.
                 surprise=Surprise(item.Match);
                 if(local&&item.Boundary||surprise>2){
-                    Count=Hits=0;min=1;max=surprise=0;
+                    Count=Hits=0;min=1;max=surprise=0;clocks=null;
                     Time=TimeSquares=HitTime=0;
                     higher=new PairedForecastScore();lower=new PairedForecastScore();
                     // This outcome ended the old run. Its prediction
                     // cannot validate the new relationship.
                     test=new Evidence();
                 }
+                if(clocks==null&&Count>0&&item.Clock!=min){
+                    clocks=new double[HistoryLimit];
+                    for(int i=0;i<Count;i++)clocks[i]=min;
+                }
+                if(clocks!=null)clocks[Count]=item.Clock;
                 Count++;
                 Time+=item.Clock;TimeSquares+=item.Clock*item.Clock;
                 if(item.Match){Hits++;HitTime+=item.Clock;}
@@ -91,7 +99,42 @@ namespace Tunek
                 lower.Record(test.Direction<0?(double?)test.Gain:null);
             }
             internal bool Covers(double x){return Count>=4&&min<=x&&x<=max;}
-            internal bool SingleTime {get{return min==max;}}
+            double ClockAt(int index){return clocks==null?min:clocks[index];}
+            internal double DurationImbalance(Group other){
+                if(clocks==null&&other.clocks==null)return min==other.min?0:1;
+                if(clocks!=null)Array.Sort(clocks,0,Count);
+                if(other.clocks!=null)Array.Sort(other.clocks,0,other.Count);
+                int a=0,b=0,low=0,high=0,total=Count*other.Count;
+                // Largest difference in proportions over any time interval.
+                // Pool ties and use the same integer denominator for both sides.
+                while(a<Count||b<other.Count){
+                    double t=b==other.Count||a<Count&&ClockAt(a)<other.ClockAt(b)?
+                        ClockAt(a):other.ClockAt(b);
+                    while(a<Count&&ClockAt(a)<=t)a++;
+                    while(b<other.Count&&other.ClockAt(b)<=t)b++;
+                    int d=a*other.Count-b*Count;
+                    low=Math.Min(low,d);high=Math.Max(high,d);
+                }
+                // Alternating bands can hide from a single interval. Match
+                // as much of each distribution as possible in time order.
+                // Never reuse a matched share. The tolerance is one time
+                // scale from the timing curve (sqrt of its .0004 ridge).
+                const double tolerance=.02+1e-12; // Include equality after subtraction.
+                int left=other.Count,right=Count,paired=0;
+                a=b=0;
+                while(a<Count&&b<other.Count){
+                    double gap=ClockAt(a)-other.ClockAt(b);
+                    if(gap < -tolerance)left=0;
+                    else if(gap > tolerance)right=0;
+                    else{
+                        int take=Math.Min(left,right);
+                        paired+=take;left-=take;right-=take;
+                    }
+                    if(left==0){a++;left=other.Count;}
+                    if(right==0){b++;right=Count;}
+                }
+                return (double)Math.Max(high-low,total-paired)/total;
+            }
             internal PairedForecastScore Test(int direction){return direction>0?higher:lower;}
             internal double Mean {get{return (1.0+Hits)/(2+Count);}}
             internal double Uncertainty {get{return Mean*(1-Mean)/(Count+3);}}
@@ -196,35 +239,7 @@ namespace Tunek
                 // return, using all transitions, including repeated shapes.
                 double flip=(1.0+switches)/(count+1);
                 comparison.Sequence=previous?1-flip:flip;
-                if(near.SingleTime&&other.SingleTime)return comparison;
-                // Equal mean times can still hide a short-or-long vs middle
-                // duration effect. Require a residual beyond what any single
-                // interval of cover times (or its complement) could explain.
-                double gap=Math.Abs(near.Mean-other.Mean)-DurationImbalance(clock,near.Count,other.Count);
-                return gap>2*Math.Sqrt(near.Uncertainty+other.Uncertainty)?comparison:new Comparison();
-            }
-            double DurationImbalance(double clock,int a,int b){
-                // Only the samples after each group's most recent break
-                // contributed to its prediction. Count those from the end.
-                var left=new double[a];var right=new double[b];
-                for(int i=outlines.Count-1;i>=0&&(a>0||b>0);i--){
-                    var member=outlines[i];double t=member.Item.Clock;
-                    if(Math.Abs(t-clock)>.12)continue;
-                    if(member.Side>0){if(a>0)left[--a]=t;}
-                    else if(b>0)right[--b]=t;
-                }
-                Array.Sort(left);Array.Sort(right);
-                // The range of the cumulative difference is the largest
-                // difference of proportions in any interval. Pool ties.
-                double min=0,max=0;
-                while(a<left.Length||b<right.Length){
-                    double t=b==right.Length||a<left.Length&&left[a]<right[b]?left[a]:right[b];
-                    while(a<left.Length&&left[a]<=t)a++;
-                    while(b<right.Length&&right[b]<=t)b++;
-                    double d=(double)a/left.Length-(double)b/right.Length;
-                    min=Math.Min(min,d);max=Math.Max(max,d);
-                }
-                return max-min;
+                return comparison;
             }
             Comparison Compare(double clock,bool bySize,out Group near){
                 near=new Group();var far=new Group();
@@ -246,8 +261,11 @@ namespace Tunek
                 double slope=spread>1e-10?(near.HitTime+far.HitTime-mean*time)/spread:0;
                 int sign=Math.Sign(delta);
                 double explained=slope*(near.Time/near.Count-far.Time/far.Count);
-                double separation=Math.Abs(delta)-Math.Max(0,sign*explained);
-                if(separation<=2*Math.Sqrt(near.Uncertainty+far.Uncertainty))return new Comparison();
+                double remaining=Math.Abs(delta)-2*Math.Sqrt(near.Uncertainty+far.Uncertainty);
+                // Place, size and outline face the same timing alternatives.
+                // These bounds explain the same difference, so do not add them.
+                if(remaining<=Math.Max(0,sign*explained)||remaining<=near.DurationImbalance(far))
+                    return new Comparison();
                 var a=near.Test(sign);var b=far.Test(-sign);
                 bool repeated=a.Useful&&b.Useful;
                 return new Comparison{

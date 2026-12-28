@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sağ taraf neden güvenilir göründü?
+
+[*The Alex Studies*’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) gözden kaybolan bir nesne hakkında hangi çıkarımların yapılabildiğini ele alıyor. Biz Jako’nun görsel eşleşme tahminini inceledik. İki konum, boyut ya da dış hat arasında görünen farkı, nesnenin örtülü kaldığı süre açıklayabilir mi?
+
+![İlk grafikte A’nın görünümü 650 milisaniyede 40 kez değişiyor. B bu sürede hiç görünmüyor. İkinci grafikte süre uzadıkça eşleşme ve değişim sırayla geliyor.](geometry-clock.svg)
+
+**Satırları okurken** A ve B iki konumu, görünen iki boyutu veya iki farklı dış hattı temsil ediyor. Her seferinde bir özelliği değiştirdik. = işareti görünümün aynı kaldığını, ≠ işareti değiştiğini gösteriyor. Çarpan o süredeki dönüş sayısını veriyor. Süreleri milisaniyeye yuvarladık. Her örneği sonuçları ters çevirerek de tekrarladık.
+
+| Süre dağılımı | Konum | Boyut | Dış hat |
+|---|---:|---:|---:|
+| I · Ortadaki sürede yoğunlaşma | 198 → 0 | 198 → 0 | 0 → 0 |
+| II · Uzayan sürelerde sırayla değişen sonuç | 288 → 0 | 288 → 0 | 168 → 0 |
+| A ve B için aynı üç süre | 576 → 576 | 576 → 576 | 576 → 576 |
+| Ortadaki sürede küçük kaymalar | 576 → 576 | 576 → 576 | 576 → 576 |
+| Tek sabit süre | 576 → 576 | 576 → 576 | 576 → 576 |
+
+Her hücrede o özelliğe dayanan tahminlerin [önceki](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/653bcb7aba25a158ba73866ab3d9311af3c39bf5) ve yeni sayısı var. Doğru bir tahminin birden çok açıklaması olabilir. İlk iki örnekte model artık varsa diğer kanıtlara başvuruyor. Son üç satırda bütün olasılıklar aynı kaldı.
+
+**Hesaplama** · [Karşılaştırma](src/RevealPlace.cs#L251-L274), eşleşme oranlarındaki farkın ne kadarını sürenin açıklayabileceğini ölçüyor. İlk örnekte A ve B’nin ortalamaları modelin logaritmik zaman ölçeğinde aynı. Olası bütün süre aralıklarındaki gözlemler sayılınca ortadaki yoğunluk ortaya çıkıyor. İkinci örnekte tek aralık yetmiyor. [İkinci kontrol](src/RevealPlace.cs#L102-L137) iki dağılımdaki payları süre sırasına göre eşleştiriyor. Her pay yalnız bir kez kullanılıyor. Bu ölçekte 0,02 tolerans, 650 milisaniye civarında yaklaşık 85 milisaniyeye karşılık geliyor. Bu ayar daha küçük zaman farklarını kaçırabilir. İki kontrol de var olan geçici bellekteki en fazla 48 dönüşü kullanıyor. Kalıcı kayda yeni bilgi eklenmiyor.
+
+**Tekrarlamak için** · [Yapay diziyi](tests/GeometryClockFixture.cs) 12 farklı konumdan başlattık ve hangi sonucun eşleşme olduğunu ters çevirdik. Her dizide 96 dönüşün son 24’ünde, sonuç belli olmadan önceki tahmini değerlendirdik. Böylece her hücrede sürüm başına birbiriyle ilişkili 576 ölçüm elde ettik. [Ayrı bir kontrol](tests/GeometryClockChecks.cs) süreler değiştiğinde ve bir konum diğerinin iki katı sıklıkta göründüğünde modelin yeniden öğrenmesini izliyor. Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de [`.\tests\Measure-GeometryClock.ps1`](tests/Measure-GeometryClock.ps1) betiğine `-ChecksFolder` ile kontrollerin sonunda yazılan test klasörünü verin. Önceki sürüm için derlemeden önce test klasörüne yalnızca yapay diziyi üreten dosyayı ekleyin. Aynı betiği yeni bir işlemde çalıştırın. Bütün girdileri yazılımda ürettik.
+
 ## Renk mi süre mi?
 
 [*The Alex Studies*’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) gözden kaybolan nesnelerle ilgili bir soruya ilham verdi. Bir nesne tekrar göründüğünde önceki görünümüyle eşleşeceğini tahmin etmek için renk ne zaman işe yarar? Model aynı konumdaki biçimi ve rengi karşılaştırıyor. Nesnenin yerine aynı görünümde bir başkası konsa o da eşleşebilir.

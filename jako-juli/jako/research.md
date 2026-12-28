@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Why the right side looked reliable
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) asks what can be inferred when an object goes out of sight. Our narrower question concerns Jako’s prediction of a visual match. Could the time under cover explain an apparent difference between two places, sizes or outlines?
+
+![In I, A changes on 40 returns at 650 ms. B never appears at that delay. In II, matches and mismatches alternate as the delay increases.](geometry-clock.svg)
+
+**Read across each row.** A and B stand for two locations, two apparent sizes or two outlines. We varied one feature at a time. The symbols = and ≠ mean a visual match and a mismatch. The multiplier counts returns at each delay, rounded here to milliseconds. We also ran each example with the outcomes reversed.
+
+| Schedule | Place | Size | Outline |
+|---|---:|---:|---:|
+| I · Frequent middle delay | 198 → 0 | 198 → 0 | 0 → 0 |
+| II · Alternating outcomes by delay | 288 → 0 | 288 → 0 | 168 → 0 |
+| Same three delays for A and B | 576 → 576 | 576 → 576 | 576 → 576 |
+| Small shifts in the middle delay | 576 → 576 | 576 → 576 | 576 → 576 |
+| One fixed delay | 576 → 576 | 576 → 576 | 576 → 576 |
+
+Each cell counts forecasts using that feature, [before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/653bcb7aba25a158ba73866ab3d9311af3c39bf5) and after. A forecast can be right for more than one reason. In I and II the model now leaves the question to other available evidence. In the last three rows all probabilities stayed unchanged.
+
+**What changed.** The [comparison](src/RevealPlace.cs#L251-L274) checks how much of a difference in match rates could come from the timing of the covers. I has the same average on the model’s logarithmic clock for A and B. Counting observations inside each possible interval exposes the concentration in the middle. II defeats a single interval. The [second check](src/RevealPlace.cs#L102-L137) pairs the two distributions in time order, without counting any share twice. It uses a tolerance of 0.02 on that clock, about 85 ms near 650 ms. This design choice can miss finer timing differences. Both checks use the existing temporary history of at most 48 returns. No new information enters a save.
+
+**Reproduce.** The [fixture](tests/GeometryClockFixture.cs) rotates a 12-item sequence through all starting positions and swaps which outcome counts as a match. We score the final 24 of 96 returns in each run, before the result is known. Each cell therefore contains 576 related readings per build. [A separate check](tests/GeometryClockChecks.cs) follows recovery when the timing changes and one site appears twice as often. Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 pass its output directory to [`.\tests\Measure-GeometryClock.ps1`](tests/Measure-GeometryClock.ps1) with `-ChecksFolder`. For the earlier build, add only the fixture to its test folder before compiling and run the same script in a fresh process. These are software checks on synthetic inputs.
+
 ## Colour or time?
 
 [Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) motivated a question about objects that go out of sight. How could a model tell whether colour helps it anticipate a match after a cover? Our test asks whether the outline and colour will match at this location. An identical replacement could also match.

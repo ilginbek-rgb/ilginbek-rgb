@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · The object on the right
+
+In a synthetic scene the object on the right looked the same every time it came back. The one on the left usually changed. Did the side matter? The cover on the left lasted 650 milliseconds most of the time. On the right it lasted either 508 or 805 milliseconds. Every change happened at 650 milliseconds.
+
+[Two timelines](research.md#why-the-right-side-looked-reliable) show how we separated these clues in Jako’s visual memory. Where time alone could explain the result, the updated model withheld 1,140 predictions based on position, size or outline. It retained all 5,184 predictions in the comparison cases. We left the live session untouched. All 4,074 Windows checks passed.
+
 ## 28 December 2026 · A gap in the middle
 
 Imagine two objects that disappear behind a screen. One comes back after 0.4 or 2.4 seconds. The other comes back after 0.9 or 4.1 seconds. Suppose the first always looks the same on return and the other always looks different. What helped us predict the match? Colour and time both fit the story.

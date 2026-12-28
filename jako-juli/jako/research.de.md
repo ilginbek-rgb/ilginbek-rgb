@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Warum die rechte Seite verlässlich wirkte
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) behandelt die Frage, was sich über ein verdecktes Objekt erschließen lässt. Uns interessiert ein Teilaspekt von Jakos Vorhersage. Kann die Dauer der Verdeckung einen scheinbaren Unterschied zwischen zwei Orten, Größen oder Umrissen erklären?
+
+![In I verändert sich A bei 650 ms 40-mal. B kommt bei dieser Dauer nie vor. In II wechseln sich mit zunehmender Dauer Übereinstimmung und Abweichung ab.](geometry-clock.svg)
+
+**Die Zeilen lesen.** A und B stehen für zwei Orte, zwei sichtbare Größen oder zwei Umrisse. Wir variierten jeweils ein Merkmal. Die Zeichen = und ≠ bedeuten, dass das Aussehen gleich blieb oder sich änderte. Der Faktor gibt die Anzahl der Beobachtungen pro Dauer an. Die Zeiten sind auf Millisekunden gerundet. Wir wiederholten jedes Beispiel mit vertauschten Ergebnissen.
+
+| Zeitverteilung | Ort | Größe | Umriss |
+|---|---:|---:|---:|
+| I · Häufung in der Mitte | 198 → 0 | 198 → 0 | 0 → 0 |
+| II · Wechselnde Ergebnisse nach Dauer | 288 → 0 | 288 → 0 | 168 → 0 |
+| Dieselben drei Zeiten für A und B | 576 → 576 | 576 → 576 | 576 → 576 |
+| Leicht versetzte mittlere Dauer | 576 → 576 | 576 → 576 | 576 → 576 |
+| Eine feste Dauer | 576 → 576 | 576 → 576 | 576 → 576 |
+
+Jede Zelle zählt die Vorhersagen anhand des jeweiligen Merkmals [vor](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/653bcb7aba25a158ba73866ab3d9311af3c39bf5) und nach der Änderung. Eine richtige Vorhersage kann mehrere Erklärungen haben. In I und II bleiben dem Modell jetzt andere verfügbare Hinweise. In den letzten drei Zeilen blieben alle Wahrscheinlichkeiten unverändert.
+
+**Berechnung.** Der [Vergleich](src/RevealPlace.cs#L251-L274) prüft, welchen Unterschied in den Trefferquoten die Zeitverteilung erklären könnte. In I haben A und B auf der logarithmischen Zeitskala des Modells denselben Mittelwert. Das Zählen der Beobachtungen in allen möglichen Zeitintervallen zeigt die Häufung in der Mitte. In II reicht ein einzelnes Intervall dafür nicht aus. Die [zweite Prüfung](src/RevealPlace.cs#L102-L137) ordnet die Anteile beider Verteilungen in zeitlicher Reihenfolge einander zu. Jeder Anteil zählt nur einmal. Die Toleranz von 0,02 auf dieser Skala entspricht bei 650 ms etwa 85 ms. Bei dieser Einstellung können feinere Zeitunterschiede verloren gehen. Beide Prüfungen nutzen die vorhandenen, vorübergehend gehaltenen Daten aus höchstens 48 Beobachtungen. Der Speicherstand enthält keine zusätzlichen Daten.
+
+**Nachvollziehen.** Die [Testfolge](tests/GeometryClockFixture.cs) beginnt nacheinander an allen zwölf möglichen Positionen. Wir tauschen auch die beiden Ergebnisse. Bei jedem Durchlauf werten wir für die letzten 24 von 96 Beobachtungen die Vorhersage vor dem Aufdecken aus. So ergeben sich pro Zelle und Version 576 zusammenhängende Messwerte. Eine [weitere Prüfung](tests/GeometryClockChecks.cs) untersucht das Umlernen, wenn sich die Zeiten ändern und ein Ort doppelt so häufig vorkommt. In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-GeometryClock.ps1`](tests/Measure-GeometryClock.ps1) mit `-ChecksFolder` und dem ausgegebenen Testverzeichnis starten. Für die vorige Version vor dem Kompilieren nur die verlinkte Datei mit der Testfolge zum Testordner hinzufügen. Das gleiche Skript in einem neuen Prozess ausführen. Alle Eingaben sind künstlich erzeugt.
+
 ## Farbe oder Zeit?
 
 [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) regte eine Frage zu verdeckten Gegenständen an. Wann hilft die Farbe, eine Übereinstimmung beim Wiederauftauchen vorherzusagen? Unser Modell vergleicht Umriss und Farbe am selben Ort. Ein gleich aussehender Ersatz könnte ebenfalls übereinstimmen.

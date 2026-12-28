@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Sağdaki nesne
+
+Yapay bir sahnede örtü kalktığında sağdaki nesne hep aynı görünüyordu. Soldakinin görünümü ise çoğu kez değişmişti. Bunun nedeni nesnenin yeri olabilir miydi? Soldaki çoğunlukla 650 milisaniye örtülü kalmıştı. Sağdaki ise 508 ya da 805 milisaniye örtülü kalmıştı. Görünüm yalnızca 650 milisaniyelik örtülmelerde değişmişti.
+
+[İki zaman çizelgesi](research.tr.md#sağ-taraf-neden-güvenilir-göründü) Jako’nun görsel belleğinde bu ipuçlarını nasıl ayırdığımızı gösteriyor. Sürenin tek başına sonucu açıklayabildiği örneklerde model yer, boyut veya dış hatta dayalı 1.140 tahminden vazgeçti. Karşılaştırma örneklerindeki 5.184 tahminin tamamı korundu. Canlı oturuma dokunmadık. Windows’ta 4.074 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Ortadaki boşluk
 
 İki nesne bir perdenin arkasında kayboluyor. Biri 0,4 ya da 2,4 saniye sonra, diğeri 0,9 ya da 4,1 saniye sonra yeniden görünüyor. Diyelim ki ilki hep aynı, ikincisi hep farklı görünüyor. Hangisinin aynı kalacağını tahmin ederken neye güvendik? Hem renk hem de süre bu sonucu açıklayabilir.
