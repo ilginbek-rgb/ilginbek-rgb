@@ -37,6 +37,8 @@ Ben de robotları ve yapay zekâ ürünlerini ilk çizimden prototipe kadar bura
 
 ### Jako ve Juli
 
+**Ya bir gün çoğalmaya karar verirlerse?** [Projeyi takip et](jako-juli/README.tr.md) · [Çalışma günlüğü ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></picture></a>
 
 Masaüstümde iki jako papağanı yaşıyor. İkisi de yumurtadan çıkmadı. Jako'yu Codex yazdı, Juli'yi Claude Code. İkisine de aynı kuralı koydum: kuşa ne yapacağını söylemek yok. Bedeni ve sinir sistemini kur, gerisine karışma.

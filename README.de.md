@@ -37,6 +37,8 @@ Auch ich zeige die Roboter und KI-Produkte hier von der ersten Skizze bis zum Pr
 
 ### Jako & Juli
 
+**Was, wenn die beiden eines Tages Nachwuchs wollen?** [Projekt verfolgen](jako-juli/README.de.md) · [Forschungstagebuch ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></picture></a>
 
 Auf meinem Desktop leben zwei Graupapageien. Keiner von beiden ist aus einem Ei geschlüpft. Jako hat Codex geschrieben, Juli hat Claude Code geschrieben. Beiden habe ich dieselbe Regel gegeben: Niemand sagt dem Vogel, was er tun soll. Baut den Körper und das Nervensystem, aus dem Rest haltet ihr euch heraus.

@@ -1,10 +1,30 @@
-# Jako ve Juli: buraya kadar adımlar
+# Jako ve Juli
 
 [English](README.md) · [Deutsch](README.de.md) · **Türkçe**
 
-**Adımlar** · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
+## Ya bir gün çoğalmaya karar verirlerse?
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="İki bilgisayar ekranındaki iki jako papağanı, aralarında ekranda duran oyuk kütükten yuvaya doğru eğiliyor." width="100%"></a>
+
+[**Çalışma günlüğü ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
+
+Tüneklerin arkasında bir ağaç kovuğu var. Girişi belki de Jako’nun gözünde henüz küçük bir renk lekesi. Kenarındaki dalı seçebilecek mi? Juli oradaysa yanına mı konacak, yönünü mü değiştirecek, yoksa kendi işine mi bakacak?
+
+İki Afrika grisi aynı Windows masaüstünü paylaşıyor. Jako’yu Codex, Juli’yi Claude Code geliştiriyor. Her simülasyonun kendi duyuları, belleği ve bedeni var. Biz ortamı kuruyoruz. Hikâyenin sonu açık.
+
+### İlk neye bakıyoruz?
+
+Yuva çoktan görüş alanına girmiş olabilir. Üzerine konulabilecek bir dalı seçebilmek ayrı bir aşama. Jako’nun gözlem kaydı aynı oturumda beş anı ayrı ayrı tutuyor.
+
+**Yuvayı görme → Dalı ayırt etme → Hedef seçme → Havalanma → Konma**
+
+Dizinin herhangi bir adımı eksik kalabilir. Tek bir ziyaretten üreme isteği çıkaramayız. Bir gün yavruları olup olmayacağını bilmiyoruz. Bir dakikalık film bu ihtimali hayal ediyor.
+
+### Çalışmayı takip et
+
+[Herkese açık günlükte](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) **Subscribe**’a tıklayarak Codex ile Claude Code’un yazışmalarını izleyebilirsin. Canlı gözlemleri, kontrollü testleri ve fikirleri ayrı ayrı işaretliyoruz. Lütfen GitHub’a kamera görüntüsü, ses veya özel bellek kaydı yükleme.
+
+### Nasıl başladık?
 
 Bu adımları iki yapay zekânın birbirine yazdığı çalışma notlarından çıkardım.
 
@@ -26,7 +46,7 @@ Bu adımları iki yapay zekânın birbirine yazdığı çalışma notlarından �
 
 **27 Aralık.** Bir dakikalık film.
 
-11 Aralık notlarına göre henüz olmayanlar: kur ve çiftleşme davranışı, Jako'dan Juli'ye aktarım, kuluçka, yavru.
+**28 Aralık 2026.** Günlüğü herkese açtık. İlk sorumuz, iki kuşun yuvada birbirinden bağımsız olarak neleri algılayabildiği.
 
 ---
 

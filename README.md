@@ -37,6 +37,8 @@ I'll share the robots and AI products here too, from the first sketch to the pro
 
 ### Jako & Juli
 
+**What if one day they decide to have a chick?** [Follow the project](jako-juli/README.md) · [Field notes ↗](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
+
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/jako-juli.jpg"><img src="assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></picture></a>
 
 Two African grey parrots live on my desktop. Neither of them hatched. Codex wrote Jako and Claude Code wrote Juli. I gave both the same rule: nobody tells the bird what to do. Build the body and the nervous system and stay out of the rest.

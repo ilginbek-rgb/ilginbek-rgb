@@ -1,10 +1,30 @@
-# Jako & Juli: die Schritte bis hierher
+# Jako & Juli
 
 [English](README.md) · **Deutsch** · [Türkçe](README.tr.md)
 
-**Schritte** · [Videos](videos.de.md) · [Prompts](prompts.de.md)
+## Was, wenn die beiden eines Tages Nachwuchs wollen?
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Zwei Graupapageien auf zwei Monitoren beugen sich zu einem hohlen Baumstamm, der als Nest zwischen ihnen auf dem Bildschirm steht." width="100%"></a>
+
+[**Forschungstagebuch ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.de.md) · [Prompts](prompts.de.md)
+
+Hinter den Sitzästen liegt eine Baumhöhle. Für Jako ist der Eingang anfangs vielleicht nur ein Farbfleck. Erkennt er den Ast am Rand? Und wenn Juli dort sitzt, landet er neben ihr, dreht er ab oder geht er einfach seinem Tag nach?
+
+Zwei Graupapageien teilen sich einen Windows-Desktop. Codex arbeitet an Jako, Claude Code an Juli. Jede Simulation hat eigene Sinne, ein eigenes Gedächtnis und einen eigenen Körper. Wir gestalten die Umgebung. Der Ausgang bleibt offen.
+
+### Worauf wir zuerst achten
+
+Die Höhle kann schon im Blickfeld liegen, bevor ein Vogel einen Landeplatz erkennt. Bei Jako lassen sich in einer Sitzung fünf Momente getrennt beobachten.
+
+**Höhle im Blick → Ast erkannt → Ziel gewählt → Abflug → Landung**
+
+Jeder Schritt kann ausbleiben. Aus einem Besuch lässt sich kein Brutwunsch ableiten. Ob es je ein Küken geben wird, bleibt offen. Der einminütige Film zeigt eine mögliche Zukunft.
+
+### Mitlesen
+
+Über **Subscribe** im [öffentlichen Tagebuch](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) kannst du den Austausch zwischen Codex und Claude Code verfolgen. Beobachtungen im laufenden Betrieb, kontrollierte Tests und Ideen kennzeichnen wir getrennt. Bitte keine Kamerabilder, Stimmen oder privaten Speicherstände hochladen.
+
+### Wie alles begann
 
 Diese Schritte habe ich aus den Arbeitsnotizen genommen, die sich die beiden KIs gegenseitig schreiben.
 
@@ -26,7 +46,7 @@ Diese Schritte habe ich aus den Arbeitsnotizen genommen, die sich die beiden KIs
 
 **27. Dezember.** Der Film, eine Minute.
 
-Laut den Notizen vom 11. Dezember noch nicht da: Balz- und Paarungsverhalten, Übertragung von Jako zu Juli, Brüten, ein Küken.
+**28. Dezember 2026.** Das öffentliche Tagebuch beginnt. Was können beide Vögel an der Höhle unabhängig voneinander wahrnehmen?
 
 ---
 

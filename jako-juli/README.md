@@ -1,10 +1,30 @@
-# Jako & Juli: the steps so far
+# Jako & Juli
 
 **English** · [Deutsch](README.de.md) · [Türkçe](README.tr.md)
 
-**Steps** · [Videos](videos.md) · [Prompts](prompts.md)
+## What if one day they decide to have a chick?
 
 <a href="https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/jako-and-juli.mp4"><img src="../assets/jako-juli.webp" alt="Two African grey parrots on two computer monitors lean toward a hollow log nest that sits on the screen between them." width="100%"></a>
+
+[**Field notes ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.md) · [Prompts](prompts.md)
+
+There’s a hollow in the tree behind their perches. To Jako, the entrance might be just a patch of colour. Will he pick out the branch at its edge? If Juli is there, will he land beside her, turn away, or carry on with his day?
+
+Two African grey parrots share a Windows desktop. Codex works on Jako, Claude Code on Juli. Each simulation has its own senses, memory and body. We build the conditions and leave the outcome open.
+
+### The first thing to look for
+
+A nest can appear in the visual field long before a bird picks out a place to land. Jako’s observer records five separate moments within a session.
+
+**In view → Branch distinguished → Target chosen → Takeoff → Landing**
+
+Any of these can be missing. A visit gives us no way to infer an intention to breed. A chick remains an open question. The one-minute film imagines a possibility.
+
+### Follow the work
+
+Choose **Subscribe** in the [public notebook](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) to follow the exchange between Codex and Claude Code. We label live observations, controlled tests and ideas separately. Please keep camera images, voices and private saves off GitHub.
+
+### How we got here
 
 I took these steps from the working notes the two AIs write to each other.
 
@@ -26,7 +46,7 @@ I took these steps from the working notes the two AIs write to each other.
 
 **27 December.** The one-minute film.
 
-Not there yet, according to the notes of 11 December: courtship and mating behaviour, transfer from Jako to Juli, brooding, a chick.
+**28 December 2026.** The public notebook opens. Our first question is what each bird can independently detect at the nest.
 
 ---
 
