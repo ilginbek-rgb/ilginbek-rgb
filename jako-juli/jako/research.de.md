@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Farbe oder Zeit?
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) regte eine Frage zu verdeckten Gegenständen an. Wann hilft die Farbe, eine Übereinstimmung beim Wiederauftauchen vorherzusagen? Unser Modell vergleicht Umriss und Farbe am selben Ort. Ein gleich aussehender Ersatz könnte ebenfalls übereinstimmen.
+
+![Beobachtete Zeiten und Vorhersagen anhand der Farbe. Bei getrennten Zeiten sinkt die Zahl von 496 auf 0, bei gemeinsamen Zeiten von 656 auf 228.](reveal-overlap.svg)
+
+**Die Grafik lesen** · Blaue Kreise und violette Rauten zeigen die beobachteten Verdeckungszeiten für die Farben A und B. Jeder Balken zählt, wie oft das Modell bei dieser Dauer eine Vorhersage anhand der Farbe abgab. Bei einer Lücke enthielt es sich dieser Schätzung. Die allgemeine Vorhersage kann weiterhin verfügbar sein.
+
+- **I · Getrennte Zeiten.** A erschien nach 0,4 oder 2,4 Sekunden, B nach 0,9 oder 4,1. Der [vorigen Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7a04fda8285aadf34326b4edcd93ddc40bea6029) genügte die Überschneidung der Zeitspannen für einen Vergleich. Bei 1.200 Abfragen gab sie 496 Vorhersagen anhand der Farbe ab. Die neue Version gab keine ab.
+- **II · Gemeinsame Zeiten.** Beide Farben erschienen nach 0,4 und 2,4 Sekunden. Die Zahl der Vorhersagen sank von 656 auf 228, vor allem in der Lücke zwischen den Beobachtungen. An den beiden beobachteten Zeiten blieben alle 32 Vorhersagen erhalten. Die Wahrscheinlichkeit einer Übereinstimmung lag bei passenden Ergebnissen über 0,8 und bei abweichenden unter 0,2. Bei diesem vorsichtigeren Vorgehen können nützliche Verallgemeinerungen verloren gehen.
+
+**Berechnung** · Jedes Wiederauftauchen mit gemessener Farbe [verteilt eine Gewichtseinheit](src/RevealColour.cs#L63-L105) auf benachbarte Punkte einer logarithmischen Zeitskala mit 33 Punkten. Jede neue Zeitmessung derselben Objektklasse verringert die bisherigen Gewichte um 5 %. Für einen [Farbvergleich](src/RevealColour.cs#L21-L26) braucht jede Farbe zusätzlich zu den bisherigen Prüfungen mindestens 1,5 Einheiten nahe der abgefragten Dauer. Das sind technische Festlegungen. Die Vorhersage beruht auf dem Wissen zu Beginn der Verdeckung. Wiederholte Abfragen liefern keine weiteren Beobachtungen.
+
+**Nachvollziehen** · In jeder [künstlichen Folge](tests/RevealOverlapFixture.cs) taucht ein Objekt 96-mal wieder auf. Pro Grafik kombinieren wir vier Startpositionen, zwei Zuordnungen der passenden Farbe, beide Farben und 75 Zeitpunkte in Schritten von 0,05 Sekunden. Die Abfragen nutzen jeweils acht Folgen mehrfach. In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-RevealOverlap.ps1`](tests/Measure-RevealOverlap.ps1) starten und mit `-ChecksFolder` das ausgegebene Testverzeichnis angeben. Für die vorige Version vor dem Kompilieren nur die verlinkte Datei mit den künstlichen Folgen zum Testordner hinzufügen. Das gleiche Skript in einem neuen Prozess ausführen. [Weitere Prüfungen](tests/RevealOverlapChecks.cs) betreffen eine einzige gemeinsame Dauer, abnehmende Gewichte und gespeicherte Daten. Wir haben kein Verhalten im laufenden Betrieb beobachtet.
+
 ## Zwei gleich vertraute Griffe
 
 In [Kapitel 3 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) konnte das Erkunden eines Materials mit dem Schnabel den Seheindruck ergänzen. Uns interessierte, wie zwei Sinne zur Erkennung beitragen. Unser eigenes Modell rechnet mit dem Druck unter den Füßen.

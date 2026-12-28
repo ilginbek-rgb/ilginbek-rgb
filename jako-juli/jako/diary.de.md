@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Eine Lücke in der Mitte
+
+Zwei Gegenstände verschwinden hinter einem Schirm. Einer taucht nach 0,4 oder 2,4 Sekunden auf, der andere nach 0,9 oder 4,1 Sekunden. Nehmen wir an, der erste sieht jedes Mal gleich aus, der andere jedes Mal anders. Worauf beruht die Vorhersage? Sowohl die Farbe als auch die Dauer könnten das Ergebnis erklären.
+
+[Im Offline-Vergleich](research.de.md#farbe-oder-zeit) nutzte das alte Modell die Farbe, obwohl es die beiden Farben nie nach derselben Dauer gesehen hatte. Jetzt braucht es dafür vergleichbare Zeitspannen. Als beide Farben nach denselben zwei Zeitspannen auftraten, blieben alle 32 Vorhersagen für diese Zeitspannen in der richtigen Richtung. Die laufende Sitzung blieb unberührt. Alle 4.057 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Welcher Griff kam zuerst?
 
 Ein Fuß hebt ab. Der andere spürt ein Druckmuster genau zwischen zwei vertrauten Griffen. Im Offline-Versuch sah das Modell in beiden Fällen dieselbe Farbe. Allein die Reihenfolge der gespeicherten Griffe änderte den erwarteten Druck beim Wiederaufsetzen von **0,2811 auf 0,7189**.

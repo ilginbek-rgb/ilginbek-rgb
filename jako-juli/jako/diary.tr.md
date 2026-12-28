@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Ortadaki boşluk
+
+İki nesne bir perdenin arkasında kayboluyor. Biri 0,4 ya da 2,4 saniye sonra, diğeri 0,9 ya da 4,1 saniye sonra yeniden görünüyor. Diyelim ki ilki hep aynı, ikincisi hep farklı görünüyor. Hangisinin aynı kalacağını tahmin ederken neye güvendik? Hem renk hem de süre bu sonucu açıklayabilir.
+
+[Çevrimdışı karşılaştırmada](research.tr.md#renk-mi-süre-mi) eski model, iki rengi aynı süre sonunda hiç gözlemlememiş olsa bile renge ağırlık veriyordu. Artık renkleri kıyaslamak için birbirine yakın sürelerde gözlem gerekiyor. Her iki rengi de aynı iki sürenin ardından gösterdiğimizde bu sürelerdeki 32 tahminin tamamı doğru yönde kaldı. Canlı oturuma dokunmadık. Windows’ta 4.057 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Önce hangi tutuş kaydedildi?
 
 Bir ayak kalktığında diğerinin hissettiği basınç, tanıdık iki tutuşun tam ortasındaysa ne olur? Çevrimdışı örneğimizde renk de basınç da aynı kaldı. Sadece iki kaydın yerini değiştirince havadaki ayağın tekrar dala değdiğinde hissedeceği basınca ilişkin tahmin **0,2811’den 0,7189’a** çıktı.

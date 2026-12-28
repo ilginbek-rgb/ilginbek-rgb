@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="542" viewBox="0 0 1120 542" role="img" aria-labelledby="title description">
+  <title id="title">Colour and time · Farbe und Zeit · Renk ve süre</title>
+  <desc id="description">Predictions by cover duration. Vorhersagen nach Verdeckungsdauer. Örtülme süresine göre tahminler. I 496 → 0. II 656 → 228.</desc>
+  <rect width="1120" height="542" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#dbebf1">
+    <rect x="16" y="18" width="1088" height="246" rx="12" fill="#193745"/>
+    <text x="41" y="58" text-anchor="start" font-size="24" fill="#ffffff" font-weight="600">I</text>
+    <text x="115" y="57" text-anchor="middle" font-size="19" fill="#9acbff" font-weight="600">A</text>
+    <circle cx="93" cy="50" r="7" fill="#9acbff"/>
+    <text x="176" y="57" text-anchor="middle" font-size="19" fill="#dfa8ff" font-weight="600">B</text>
+    <path d="M154 42l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <text x="1034" y="59" text-anchor="middle" font-size="17" fill="#a4bdc9" font-weight="600">n / 1200</text>
+    <path d="M260 66v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="260" y="49" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">0.4 s</text>
+    <path d="M350 66v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="350" y="49" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">0.9 s</text>
+    <path d="M620 66v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="620" y="49" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">2.4 s</text>
+    <path d="M926 66v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="926" y="49" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">4.1 s</text>
+    <path d="M260 74h666M260 95h666" stroke="#365867"/>
+    <circle cx="260" cy="74" r="7" fill="#9acbff"/>
+    <path d="M350 87l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <circle cx="620" cy="74" r="7" fill="#9acbff"/>
+    <path d="M926 87l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <text x="41" y="154" text-anchor="start" font-size="17" fill="#d7e7ed" font-weight="400">Before · Vorher · Önce</text>
+    <text x="1034" y="158" text-anchor="middle" font-size="30" fill="#ffc177" font-weight="600">496</text>
+    <path d="M255 121h676M255 169h676" stroke="#43616b"/>
+    <text x="240" y="127" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">16</text>
+    <text x="240" y="173" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">0</text>
+    <g id="staggered-before" fill="#ffc177">
+      <rect x="347" y="121" width="6" height="48" rx="2"/>
+      <rect x="356" y="121" width="6" height="48" rx="2"/>
+      <rect x="365" y="121" width="6" height="48" rx="2"/>
+      <rect x="374" y="121" width="6" height="48" rx="2"/>
+      <rect x="383" y="121" width="6" height="48" rx="2"/>
+      <rect x="392" y="121" width="6" height="48" rx="2"/>
+      <rect x="401" y="121" width="6" height="48" rx="2"/>
+      <rect x="410" y="121" width="6" height="48" rx="2"/>
+      <rect x="419" y="121" width="6" height="48" rx="2"/>
+      <rect x="428" y="121" width="6" height="48" rx="2"/>
+      <rect x="437" y="121" width="6" height="48" rx="2"/>
+      <rect x="446" y="121" width="6" height="48" rx="2"/>
+      <rect x="455" y="121" width="6" height="48" rx="2"/>
+      <rect x="464" y="121" width="6" height="48" rx="2"/>
+      <rect x="473" y="121" width="6" height="48" rx="2"/>
+      <rect x="482" y="121" width="6" height="48" rx="2"/>
+      <rect x="491" y="121" width="6" height="48" rx="2"/>
+      <rect x="500" y="121" width="6" height="48" rx="2"/>
+      <rect x="509" y="121" width="6" height="48" rx="2"/>
+      <rect x="518" y="121" width="6" height="48" rx="2"/>
+      <rect x="527" y="121" width="6" height="48" rx="2"/>
+      <rect x="536" y="121" width="6" height="48" rx="2"/>
+      <rect x="545" y="121" width="6" height="48" rx="2"/>
+      <rect x="554" y="121" width="6" height="48" rx="2"/>
+      <rect x="563" y="121" width="6" height="48" rx="2"/>
+      <rect x="572" y="121" width="6" height="48" rx="2"/>
+      <rect x="581" y="121" width="6" height="48" rx="2"/>
+      <rect x="590" y="121" width="6" height="48" rx="2"/>
+      <rect x="599" y="121" width="6" height="48" rx="2"/>
+      <rect x="608" y="121" width="6" height="48" rx="2"/>
+      <rect x="617" y="121" width="6" height="48" rx="2"/>
+    </g>
+    <text x="41" y="224" text-anchor="start" font-size="17" fill="#d7e7ed" font-weight="400">After · Nachher · Sonra</text>
+    <text x="1034" y="228" text-anchor="middle" font-size="30" fill="#60e3d3" font-weight="600">0</text>
+    <path d="M255 191h676M255 239h676" stroke="#43616b"/>
+    <text x="240" y="197" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">16</text>
+    <text x="240" y="243" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">0</text>
+    <g id="staggered-after" fill="#60e3d3">
+    </g>
+    <rect x="16" y="278" width="1088" height="246" rx="12" fill="#193745"/>
+    <text x="41" y="318" text-anchor="start" font-size="24" fill="#ffffff" font-weight="600">II</text>
+    <text x="115" y="317" text-anchor="middle" font-size="19" fill="#9acbff" font-weight="600">A</text>
+    <circle cx="93" cy="310" r="7" fill="#9acbff"/>
+    <text x="176" y="317" text-anchor="middle" font-size="19" fill="#dfa8ff" font-weight="600">B</text>
+    <path d="M154 302l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <text x="1034" y="319" text-anchor="middle" font-size="17" fill="#a4bdc9" font-weight="600">n / 1200</text>
+    <path d="M260 326v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="260" y="309" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">0.4 s</text>
+    <path d="M350 326v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="350" y="309" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">0.9 s</text>
+    <path d="M620 326v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="620" y="309" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">2.4 s</text>
+    <path d="M926 326v172" stroke="#41606c" stroke-dasharray="3 5"/>
+    <text x="926" y="309" text-anchor="middle" font-size="18" fill="#d7e7ed" font-weight="600">4.1 s</text>
+    <path d="M260 334h666M260 355h666" stroke="#365867"/>
+    <circle cx="260" cy="334" r="7" fill="#9acbff"/>
+    <path d="M260 347l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <circle cx="620" cy="334" r="7" fill="#9acbff"/>
+    <path d="M620 347l8 8 -8 8 -8 -8Z" fill="#dfa8ff"/>
+    <text x="41" y="414" text-anchor="start" font-size="17" fill="#d7e7ed" font-weight="400">Before · Vorher · Önce</text>
+    <text x="1034" y="418" text-anchor="middle" font-size="30" fill="#ffc177" font-weight="600">656</text>
+    <path d="M255 381h676M255 429h676" stroke="#43616b"/>
+    <text x="240" y="387" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">16</text>
+    <text x="240" y="433" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">0</text>
+    <g id="shared-before" fill="#ffc177">
+      <rect x="257" y="381" width="6" height="48" rx="2"/>
+      <rect x="266" y="381" width="6" height="48" rx="2"/>
+      <rect x="275" y="381" width="6" height="48" rx="2"/>
+      <rect x="284" y="381" width="6" height="48" rx="2"/>
+      <rect x="293" y="381" width="6" height="48" rx="2"/>
+      <rect x="302" y="381" width="6" height="48" rx="2"/>
+      <rect x="311" y="381" width="6" height="48" rx="2"/>
+      <rect x="320" y="381" width="6" height="48" rx="2"/>
+      <rect x="329" y="381" width="6" height="48" rx="2"/>
+      <rect x="338" y="381" width="6" height="48" rx="2"/>
+      <rect x="347" y="381" width="6" height="48" rx="2"/>
+      <rect x="356" y="381" width="6" height="48" rx="2"/>
+      <rect x="365" y="381" width="6" height="48" rx="2"/>
+      <rect x="374" y="381" width="6" height="48" rx="2"/>
+      <rect x="383" y="381" width="6" height="48" rx="2"/>
+      <rect x="392" y="381" width="6" height="48" rx="2"/>
+      <rect x="401" y="381" width="6" height="48" rx="2"/>
+      <rect x="410" y="381" width="6" height="48" rx="2"/>
+      <rect x="419" y="381" width="6" height="48" rx="2"/>
+      <rect x="428" y="381" width="6" height="48" rx="2"/>
+      <rect x="437" y="381" width="6" height="48" rx="2"/>
+      <rect x="446" y="381" width="6" height="48" rx="2"/>
+      <rect x="455" y="381" width="6" height="48" rx="2"/>
+      <rect x="464" y="381" width="6" height="48" rx="2"/>
+      <rect x="473" y="381" width="6" height="48" rx="2"/>
+      <rect x="482" y="381" width="6" height="48" rx="2"/>
+      <rect x="491" y="381" width="6" height="48" rx="2"/>
+      <rect x="500" y="381" width="6" height="48" rx="2"/>
+      <rect x="509" y="381" width="6" height="48" rx="2"/>
+      <rect x="518" y="381" width="6" height="48" rx="2"/>
+      <rect x="527" y="381" width="6" height="48" rx="2"/>
+      <rect x="536" y="381" width="6" height="48" rx="2"/>
+      <rect x="545" y="381" width="6" height="48" rx="2"/>
+      <rect x="554" y="381" width="6" height="48" rx="2"/>
+      <rect x="563" y="381" width="6" height="48" rx="2"/>
+      <rect x="572" y="381" width="6" height="48" rx="2"/>
+      <rect x="581" y="381" width="6" height="48" rx="2"/>
+      <rect x="590" y="381" width="6" height="48" rx="2"/>
+      <rect x="599" y="381" width="6" height="48" rx="2"/>
+      <rect x="608" y="381" width="6" height="48" rx="2"/>
+      <rect x="617" y="381" width="6" height="48" rx="2"/>
+    </g>
+    <text x="41" y="484" text-anchor="start" font-size="17" fill="#d7e7ed" font-weight="400">After · Nachher · Sonra</text>
+    <text x="1034" y="488" text-anchor="middle" font-size="30" fill="#60e3d3" font-weight="600">228</text>
+    <path d="M255 451h676M255 499h676" stroke="#43616b"/>
+    <text x="240" y="457" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">16</text>
+    <text x="240" y="503" text-anchor="end" font-size="14" fill="#a4bdc9" font-weight="400">0</text>
+    <g id="shared-after" fill="#60e3d3">
+      <rect x="257" y="451" width="6" height="48" rx="2"/>
+      <rect x="266" y="451" width="6" height="48" rx="2"/>
+      <rect x="275" y="451" width="6" height="48" rx="2"/>
+      <rect x="284" y="451" width="6" height="48" rx="2"/>
+      <rect x="293" y="487" width="6" height="12" rx="2"/>
+      <rect x="536" y="451" width="6" height="48" rx="2"/>
+      <rect x="545" y="451" width="6" height="48" rx="2"/>
+      <rect x="554" y="451" width="6" height="48" rx="2"/>
+      <rect x="563" y="451" width="6" height="48" rx="2"/>
+      <rect x="572" y="451" width="6" height="48" rx="2"/>
+      <rect x="581" y="451" width="6" height="48" rx="2"/>
+      <rect x="590" y="451" width="6" height="48" rx="2"/>
+      <rect x="599" y="451" width="6" height="48" rx="2"/>
+      <rect x="608" y="451" width="6" height="48" rx="2"/>
+      <rect x="617" y="451" width="6" height="48" rx="2"/>
+    </g>
+  </g>
+</svg>

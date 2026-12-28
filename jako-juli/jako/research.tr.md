@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Renk mi süre mi?
+
+[*The Alex Studies*’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) gözden kaybolan nesnelerle ilgili bir soruya ilham verdi. Bir nesne tekrar göründüğünde önceki görünümüyle eşleşeceğini tahmin etmek için renk ne zaman işe yarar? Model aynı konumdaki biçimi ve rengi karşılaştırıyor. Nesnenin yerine aynı görünümde bir başkası konsa o da eşleşebilir.
+
+![Gözlenen süreler ve renge dayalı tahminler. Süreler ayrıyken tahmin sayısı 496’dan sıfıra, iki renk için de aynıyken 656’dan 228’e indi.](reveal-overlap.svg)
+
+**Grafiği okurken** · Mavi daireler ve mor baklavalar A ve B renkleri için gözlenen örtülme sürelerini gösteriyor. Her çubuk, modelin o sürede kaç kez renge dayalı tahmin ürettiğini gösteriyor. Boşluk olduğunda model bu tahmini vermiyor. Genel tahmin hâlâ kullanılabilir.
+
+- **I · Farklı süreler.** A rengi 0,4 veya 2,4 saniye, B rengi 0,9 veya 4,1 saniye sonra göründü. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7a04fda8285aadf34326b4edcd93ddc40bea6029) süre aralıklarının kesişmesini kıyaslama için yeterli sayıyordu. 1.200 sorguda 496 kez renge dayalı tahmin verdi. Yeni sürümde bu sayı sıfıra indi.
+- **II · Ortak süreler.** İki renk de 0,4 ve 2,4 saniye sonra göründü. Model özellikle ortadaki boşlukta tahminden kaçındığı için sayı 656’dan 228’e indi. Gözlenen iki sürede 32 tahminin tamamı korundu. Eşleşme olasılığı, görünüm aynı kaldığında 0,8’in üstünde, değiştiğinde 0,2’nin altındaydı. Bu daha temkinli yaklaşım, ölçümler arasında yararlı olabilecek bazı genellemeleri de kaçırabilir.
+
+**Hesaplama** · Rengi ölçülen her dönüş, logaritmik zaman ölçeğindeki 33 noktadan [iki komşu noktaya bir birim ağırlık dağıtıyor](src/RevealColour.cs#L63-L105). Aynı nesne sınıfında süresi ölçülen her yeni dönüş, önceki ağırlıkları %5 azaltıyor. [Renkleri kıyaslamak](src/RevealColour.cs#L21-L26) için önceki kontrollerin yanında her iki rengin de ilgili süre yakınında en az 1,5 birim ağırlığı olması gerekiyor. Bu değerler birer tasarım tercihi. Tahmin, örtülme başladığında elde olan bilgiye dayanıyor. Örtü dururken aynı tahmini tekrar okumak yeni kanıt eklemiyor.
+
+**Tekrarlamak için** · Her [yapay dizide](tests/RevealOverlapFixture.cs) 96 dönüş var. Her grafikte dört farklı başlangıç, eşleşen rengin iki farklı seçimi, her iki renk ve 0,05 saniye arayla 75 süre kullanıldı. Bu sorgular her grafik için sekiz ayrı diziyi tekrar kullanıyor. Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de [`.\tests\Measure-RevealOverlap.ps1`](tests/Measure-RevealOverlap.ps1) betiğine `-ChecksFolder` ile kontrollerin sonunda yazılan test klasörünü verin. Önceki sürümü karşılaştırmak için derlemeden önce test klasörüne yalnızca yapay diziyi üreten dosyayı ekleyin. Aynı betiği yeni bir işlemde çalıştırın. [Ek kontroller](tests/RevealOverlapChecks.cs) tek ortak süreyi, sönümlenen ağırlıkları ve bellek kaydını kapsıyor. Canlı oturumda davranış gözlemi yapmadık.
+
 ## Aynı hissi veren iki tutuş
 
 [*The Alex Studies*’in 3. bölümünde](https://ereader.perlego.com/1/book/1812692/9) bir malzemeyi gagayla incelemek, görmenin sağladığı bilgiye katkıda bulunabiliyordu. Biz buradan yola çıkarak iki duyunun tanımaya nasıl katkı sağladığını sorduk. Ayak altındaki basınçla çalışan hesaplama bize ait.

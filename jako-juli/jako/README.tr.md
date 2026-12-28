@@ -41,6 +41,7 @@ $env:JAKO_CAMERA_NAME = 'Integrated Camera'
 - **Bakım.** Windows bildirim alanındaki papağan simgesinden yem ve suyu sen yenilersin. Sonraki açılışta geçen süre hesaba katılır. Uzun süre aç veya susuz kalırsa simülasyondaki kuş ölebilir.
 - **Mahremiyet.** Kayıtlar, öğrenilen sözcükler, isteğe bağlı korumalı yüz ve ses özellikleri ile ortak ortam dosyaları `%LOCALAPPDATA%\Tunek` altında tutulur. Bu klasörü paylaşma. Aynı Windows hesabındaki kopyalar aynı belleği kullanır. Yeni bir birey için ayrı Windows hesabı kullan.
 - **Kayıt uyumluluğu.** Güncellemeden önce özel kaydını yedekle. Bu sürüm eski ses izlerini okuyabilir. Bir kuş için altıdan fazla çağrı örüntüsü veya on ikiden fazla ortam sesi örüntüsü biriktiğinde önceki sürümler kaydı açamayabilir. [Ses belleğinde ne değişti?](research.tr.md#ses-kimden-geldi)
+- **Renk ve süre.** Eski kayıtlardaki toplamlar korunuyor. Jako’nun [benzer sürelerde renkleri karşılaştırması](research.tr.md#renk-mi-süre-mi) için yeni gözlemler gerekiyor. Önceki sürümle tekrar kaydedersen yeni süre ayrıntıları silinir.
 
 ## İsteğe bağlı öğrenme modülü
 

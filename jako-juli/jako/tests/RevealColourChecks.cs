@@ -8,6 +8,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void RevealColourChecks(string dir){
+            RevealOverlapChecks(Path.Combine(dir,"ortak-sure"));
             var bird=Fresh();var learned=bird.Mind.Vision.Continuity;
             var seed=bird.Seed;var decision=bird.Action;var intention=bird.Mind.Intention;
             var items=new[]{CoverItem(41,0,1),CoverItem(41,2,1)};

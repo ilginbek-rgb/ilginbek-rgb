@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Colour or time?
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) motivated a question about objects that go out of sight. How could a model tell whether colour helps it anticipate a match after a cover? Our test asks whether the outline and colour will match at this location. An identical replacement could also match.
+
+![Training delays and colour-based predictions. With separate delays the number of predictions falls from 496 to 0. With shared delays it falls from 656 to 228, concentrated near the observations.](reveal-overlap.svg)
+
+**Reading the figure** · Blue circles and violet diamonds mark the delays observed for colours A and B. Each bar counts how often the model offered a prediction based on colour at that delay. A blank means it withheld that estimate. The general estimate may still be available.
+
+- **I · Separate delays.** A occurred after 0.4 or 2.4 seconds, B after 0.9 or 4.1. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7a04fda8285aadf34326b4edcd93ddc40bea6029) treated the overlap of the two ranges as evidence for comparison. Across 1,200 queries it made 496 colour-based predictions. The new version made none.
+- **II · Shared delays.** Both colours occurred after 0.4 and 2.4 seconds. Predictions fell from 656 to 228, mostly because the model now abstains in the gap. At the two trained delays it retained all 32 predictions. Each probability was above 0.8 for a match or below 0.2 for a mismatch. This more cautious approach can miss useful generalisations between observations.
+
+**Inside the model** · Each completed return with a measured colour [adds one unit](src/RevealColour.cs#L63-L105), divided between neighbouring points on a 33-point logarithmic time scale. Each new timed return in that class discounts previous weights by 5%. [Comparing two colours](src/RevealColour.cs#L21-L26) requires at least 1.5 units near the queried delay for each colour, alongside the existing checks. These are engineering choices. The estimate uses the evidence available when the cover began. Repeated readings during the cover add nothing.
+
+**Reproduce** · Each [synthetic history](tests/RevealOverlapFixture.cs) has 96 returns. Each panel covers four starting positions in the sequence, two assignments of the matching colour, both colours and 75 delays in steps of 0.05 seconds. These are repeated queries of eight histories per panel. Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-RevealOverlap.ps1`](tests/Measure-RevealOverlap.ps1) with `-ChecksFolder` set to the resulting test directory. For the earlier build, add only the fixture to its test folder before compiling. Run the same script in a fresh process. [Additional checks](tests/RevealOverlapChecks.cs) cover one shared delay, fading evidence and saved memory. We made no observations of live behaviour.
+
 ## When two grips feel alike
 
 In [chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9), exploring a material with the beak could add information beyond sight. We borrowed the question of how two senses contribute to recognition. Our model uses pressure under the feet. Its calculations are our own.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A gap in the middle
+
+Imagine two objects that disappear behind a screen. One comes back after 0.4 or 2.4 seconds. The other comes back after 0.9 or 4.1 seconds. Suppose the first always looks the same on return and the other always looks different. What helped us predict the match? Colour and time both fit the story.
+
+In [an offline comparison](research.md#colour-or-time), the old model used colour even though the two colours had never been observed after the same delay. It now waits for comparable delays. Where both colours shared the same two delays, all 32 predictions at those delays kept the correct direction. The live session stayed untouched. All 4,057 Windows checks passed.
+
 ## 28 December 2026 · Which grip came first?
 
 A foot lifts. The other foot feels a pressure pattern halfway between two familiar grips. In our offline example, the same patch of colour led to two very different predictions for the returning foot. Swapping the order of the stored grips was enough to change the pressure estimate from **0.2811 to 0.7189**.

@@ -11,14 +11,18 @@ namespace Tunek
     {
         internal int Channel;
         internal RevealPrediction Curve;
+        internal double[] Durations;
         internal struct Comparison {
             internal double Min,Max;
             internal bool DifferentLevel;
+            internal double[] Durations;
         }
         internal List<Comparison> Others;
         internal bool Comparable(double x,bool level=false){
-            if(Others!=null)foreach(var other in Others)
-                if(x>=other.Min&&x<=other.Max&&(!level||other.DifferentLevel))return true;
+            if(Others==null||!RevealColour.Nearby(Durations,x))return false;
+            foreach(var other in Others)
+                if(x>=other.Min&&x<=other.Max&&(!level||other.DifferentLevel)&&
+                    RevealColour.Nearby(other.Durations,x))return true;
             return false;
         }
         // Channel zero is missing. Alternate strong single responses and
@@ -56,19 +60,61 @@ namespace Tunek
         // This mass uses the parent clock. The conditional curve advances
         // only on that colour's own independent returns.
         [XmlAttribute] public double Recent;
+        // Two ranges can overlap even when neither colour has been seen
+        // at the other's durations. Split one return across adjacent points
+        // on the existing log clock. Only decayed mass survives, no events.
+        const int Steps=32;
+        [XmlAttribute] public double[] Durations;
+        internal void Discount(double factor){
+            Recent*=factor;
+            if(Durations!=null)for(int i=0;i<Durations.Length;i++)Durations[i]*=factor;
+        }
+        internal void Returned(double x){
+            Recent++;
+            if(Durations==null)Durations=new double[Steps+1];
+            double t=Steps*x;
+            int lo=Math.Min(Steps-1,(int)t);
+            double fraction=t-lo;
+            Durations[lo]+=1-fraction;
+            Durations[lo+1]+=fraction;
+        }
+        internal static bool Nearby(double[] weights,double x){
+            if(weights==null||!(x>=0&&x<=1))return false;
+            double t=Steps*x,sum=0;
+            // Flat within one step so an observation exactly at the query
+            // always contributes its full mass, even between two points.
+            for(int i=Math.Max(0,(int)t-1);i<=Math.Min(Steps,(int)t+2);i++)
+                sum+=weights[i]*Life.Unit(2-Math.Abs(t-i));
+            return sum>=1.5;
+        }
+        internal double[] Freeze(){
+            return Durations==null?null:(double[])Durations.Clone();
+        }
+        bool ValidDurations(){
+            // Earlier saves contain only the range and the first moments.
+            if(Durations==null)return true;
+            if(Durations.Length!=Steps+1)return false;
+            double sum=0;
+            for(int i=0;i<=Steps;i++){
+                double w=Durations[i];
+                if(!(w>=0)||w>0&&(i<Math.Floor(Min*Steps)||i>Math.Ceiling(Max*Steps)))return false;
+                sum+=w;
+            }
+            return sum<=Recent+1e-9;
+        }
         public PairedForecastScore Level=new PairedForecastScore();
         [XmlAttribute] public double Surprise;
         bool DiscountChange(ColourPrediction before,double x,bool matched){
             double? p=before.Estimate(x)??before.Curve.Estimate(x)??before.Level(x);
             Surprise*=.90;
-            if(!p.HasValue||before.Curve.Mass<6)return false;
+            if(!p.HasValue||before.Curve.Mass<6||!Nearby(before.Durations,x))return false;
             // Accumulate log evidence for uncertainty over the old curve.
             // Clip each term so a single contrary outcome cannot restart it.
             double probability=matched?p.Value:1-p.Value;
             Surprise=Math.Max(0,Surprise+Math.Min(1,Math.Log(.5/probability)));
             if(Surprise<=2)return false;
             Surprise=0;
-            Mass*=.08;Recent*=.08;
+            Mass*=.08;Discount(.08);
             Earlier=new PairedForecastScore();Later=new PairedForecastScore();Level=new PairedForecastScore();
             return true;
         }
@@ -93,7 +139,7 @@ namespace Tunek
         }
         internal bool ValidContext(RevealTiming parent){
             return Channel>=1&&Channel<=2*Appearance.Hues&&Recent>=0&&Recent<=Mass+1e-9&&
-                Surprise>=0&&Surprise<=2&&ValidCurve(parent.Mass)&&Min>=parent.Min&&Max<=parent.Max&&ValidSide(Level,Mass);
+                Surprise>=0&&Surprise<=2&&ValidDurations()&&ValidCurve(parent.Mass)&&Min>=parent.Min&&Max<=parent.Max&&ValidSide(Level,Mass);
         }
     }
 
@@ -107,6 +153,7 @@ namespace Tunek
             var context=Contexts.Find(c=>c.Channel==channel);
             if(context==null)return result;
             result.Curve=context.Snapshot();
+            result.Durations=context.Freeze();
             // Separate evidence is needed for variation within a class.
             // A constant colour cannot authorize its own special case.
             if(context.Recent>=2)foreach(var other in Contexts){
@@ -114,13 +161,14 @@ namespace Tunek
                 if(result.Others==null)result.Others=new List<ColourPrediction.Comparison>();
                 double range=2.5*Math.Sqrt(other.Variance+.0004);
                 result.Others.Add(new ColourPrediction.Comparison{
+                    Durations=other.Freeze(),
                     Min=Math.Max(other.Min,other.Time-range),Max=Math.Min(other.Max,other.Time+range),
                     DifferentLevel=context.Level.Useful&&other.Level.Useful&&(other.Mean-Mean)*(context.Mean-Mean)<0});
             }
             return result;
         }
         internal void LearnColour(ColourPrediction before,RevealPrediction pooled,double x,double general,bool matched){
-            if(Contexts!=null)foreach(var group in Contexts)group.Recent*=.95;
+            if(Contexts!=null)foreach(var group in Contexts)group.Discount(.95);
             if(before.Channel==0)return;
             if(Contexts==null)Contexts=new List<RevealColour>();
             var context=Contexts.Find(c=>c.Channel==before.Channel);
@@ -129,7 +177,7 @@ namespace Tunek
                 Contexts.Add(context);
             }
             context.Compare(before,pooled,x,general,matched);
-            context.Recent++;
+            context.Returned(x);
         }
         bool ValidColours(){
             return Contexts==null||Contexts.Count<=2*Appearance.Hues&&

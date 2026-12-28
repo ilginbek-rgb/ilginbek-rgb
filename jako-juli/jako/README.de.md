@@ -41,6 +41,7 @@ $env:JAKO_CAMERA_NAME = 'Integrated Camera'
 - **Pflege.** Über das Papageiensymbol im Infobereich von Windows Wasser und Futter von Hand auffüllen. Beim nächsten Start zählt die verstrichene Zeit mit. Ein langer Mangel kann das Leben des simulierten Vogels beenden.
 - **Privatsphäre.** Speicherstände, gelernte Wörter, optionale geschützte Gesichts- und Stimmmerkmale sowie die Umgebung liegen unter `%LOCALAPPDATA%\Tunek`. Diesen Ordner privat halten. Kopien unter demselben Windows-Konto teilen den Speicherstand. Für ein neues Individuum ein eigenes Windows-Konto verwenden.
 - **Speicherstände.** Vor dem Update eine private Sicherung anlegen. Diese Version kann ältere Rufmuster lesen. Bei mehr als sechs Rufmustern eines Vogels oder zwölf Mustern aus der Umgebung können frühere Versionen den Speicherstand ablehnen. [Änderung am Klanggedächtnis](research.de.md#wer-hat-den-laut-erzeugt)
+- **Farbe und Zeit.** Die Summen aus älteren Speicherständen bleiben erhalten. Für den [Vergleich von Farben bei ähnlicher Dauer](research.de.md#farbe-oder-zeit) braucht Jako neue Beobachtungen. Beim erneuten Speichern mit der vorigen Version gehen die neuen Zeitangaben verloren.
 
 ## Optionales Lernmodul
 
