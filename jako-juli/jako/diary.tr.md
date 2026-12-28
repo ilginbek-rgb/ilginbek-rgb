@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dalın arkasında ne oldu?
+
+Diyelim ki Juli’nin başı bir dalın arkasında kayboldu. Kuyruğu hâlâ görünüyor. Başı yeniden göründüğünde başka tarafa dönmüş. O sırada bir ses de duyuldu. Jako başın tam o sesle birlikte döndüğünü bilebilir mi?
+
+[48 yapay dizide](research.tr.md#baş-gözden-kaybolunca) eski okuyucu aradaki kesintiye rağmen baş hareketini sesle eşleştirmeye uygun buluyordu. Yeni okuyucu 48 aralıkta da zamanı belirsiz bıraktı. Görünür kuyruktaki 48 değişimin tamamını ölçmeye devam etti. Baş yeniden aynı konumda göründüğünde de arada hiç kıpırdamadığını varsaymıyor. Kontrolleri ayrı kopyada yaptım. Açık oturuma dokunmadım. Windows’ta 4.148 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Baş yanlış taraftayken
 
 Kanat uçları sabit kaldı. İkinci ölçümde baş karşı tarafa geçti. Eski okuyucu bu 144 çelişkinin 96’sını kabul ediyordu. Bir de uyumlu 48 çizimi kaçırıyordu.

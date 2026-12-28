@@ -14,6 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the head disappears
+
+A visitor’s pale feathers are on the left in one image and on the right in the next. Between those images a branch hides the head. Could the change tell us **when** the head moved, perhaps in time with a call?
+
+![The head is covered during the second display of A. No head cells stay visible from A to B. All 72 are available from B to C.](held-plumage.svg)
+
+The diagram shows the actual 12 × 18 pigment grid from a synthetic example. Each letter is a new source image. The eye sees A twice. Orange strokes mark cells with no measurement. The upper six rows represent the head region. These regions come from the shape of the grid and can differ from anatomical boundaries.
+
+- **A → B.** The observer’s view changes at 200 ms, before a new image arrives. All 72 head cells lose sight of the feathers. At 250 ms, the light and dark patches have traded sides. A narrow obstruction in B covers two body rows. That leaves 120 of 144 body cells available for comparison.
+- **B → C.** The next pair of images again has 72 head cells in common. Jako can measure the change immediately. The earlier gap stays unknown.
+
+### What the gap used to teach
+
+At first, repeated displays added no observations. They also failed to record that part of the view had disappeared. The [new reader](src/EyeSurfaces.cs#L281-L305) lets a repeated display withdraw evidence. The [motion estimate](src/Flock.cs#L224-L241) keeps separate records of missing cells for consecutive captures and for the longer posture comparison. One can resume while the other still spans the gap.
+
+| Synthetic measurements | [Before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/ef8b15bfdc984d0dc6c55522c8052c7ce6d81f0b) | After |
+|---|---:|---:|
+| Head change counted as timing evidence across a cover | 48 / 48 | 0 / 48 |
+| Head change with continuous visibility | 48 / 48 | 48 / 48 |
+| Visible tail change with the head covered | 48 / 48 | 48 / 48 |
+| Head memory updated across a cover, including apparent stillness | 144 / 144 | 0 / 144 |
+
+We started a test memory with eight measurements and a head movement estimate of 0.600. When the head looked the same before and after the cover, the old reader counted a ninth measurement of zero. That lowered the estimate to 0.533. The new reader kept 0.600. Both versions recorded the ninth body measurement.
+
+The distinction between an absent property and missing evidence draws on [chapter 6](https://ereader.perlego.com/1/book/1812692/12) of *The Alex Studies*. [Chapter 10](https://ereader.perlego.com/1/book/1812692/16) informs the separate treatment of continuity and visibility. We measured the visual input available to a sound association. No sound was played and no speaker was identified.
+
+**Reproduce the 288 sequences** · Run `.\build.ps1 -Test`. In Windows PowerShell 5.1 pass the printed folder to [Measure-HeldPlumage.ps1](tests/Measure-HeldPlumage.ps1) with `-ChecksFolder`. Add `-Grid` for the diagram data. For the baseline, copy only [HeldPlumageFixture.cs](tests/HeldPlumageFixture.cs) into the older test folder before building and run the same script in a separate process.
+
+The sweep combines three projections, one or two sources, 1, 2, 4 or 8 repeated displays, an early or late slot, cover present or absent, and three changes. Some settings are deliberately identical controls. The counts describe the software on these inputs. They cannot estimate how often a bird would move. [Extra checks](tests/HeldPlumageChecks.cs) cover complete loss of one source and the first visible interval after a gap.
+
 ## Same wings, different head
 
 In a drawing of Juli at the hollow, the head is on the right. A second report puts it on the left. The tips of the wings still span the same rectangle. Could the wrong head position pass as a match? It did in **96 of 144** synthetic cases.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was geschah hinter dem Ast?
+
+Stell dir vor, Julis Kopf verschwindet hinter einem Ast. Ihr Schwanz bleibt sichtbar. Als der Kopf wieder auftaucht, sieht er anders aus. Dazwischen war ein Laut zu hören. Wie genau könnte Jako die Bewegung zeitlich einordnen?
+
+In [48 künstlichen Bildfolgen](research.de.md#wenn-der-kopf-verschwindet) nutzte der bisherige Leser diesen Unterschied als zeitlichen Hinweis für die Zuordnung eines Lauts. Der neue Leser ließ alle 48 Zeiträume offen. Er erfasste weiterhin alle 48 Änderungen am sichtbaren Schwanz. Auch ein unverändertes Bild des Kopfes vor und nach der Lücke gilt jetzt nicht mehr als Beleg für Ruhe. Die Prüfung lief offline. Die offene Sitzung blieb unverändert. Alle 4.148 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Der Kopf auf der falschen Seite
 
 Die Flügelspitzen blieben an ihrem Platz, während die gemeldete Kopfposition auf die andere Seite wechselte. Der bisherige Leser akzeptierte 96 dieser 144 Widersprüche. Zugleich verwarf er 48 passende Zeichnungen.

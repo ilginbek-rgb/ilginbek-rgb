@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · What happened behind the branch?
+
+Imagine Juli’s head disappearing behind a branch while her tail stays in view. When she comes back into view, her head looks different. A sound fell in the gap. How much could Jako know about the timing?
+
+In [48 artificial sequences](research.md#when-the-head-disappears), the old reader treated that difference as evidence for matching movement to sound. The new reader left all 48 intervals open. It still measured all 48 changes of the visible tail. Even an unchanged head on either side of the gap no longer teaches Jako that the head stayed still. We checked the source offline and left the running session alone. All 4,148 Windows checks passed.
+
 ## 28 December 2026 · A head on the wrong side
 
 The wing tips stayed still while the reported head moved across the frame. The old reader accepted 96 of those 144 mismatches. It also missed 48 drawings that actually fit.

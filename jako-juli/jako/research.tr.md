@@ -14,6 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Baş gözden kaybolunca
+
+Bir kuşun açık renkli tüyleri ilk görüntüde solda, bir sonrakinde sağda. Arada bir dal başını örtüyor. Kuşun **ne zaman** hareket ettiğini, örneğin tam bir ses duyulduğu sırada başını çevirip çevirmediğini buradan anlayabilir miyiz?
+
+![A ikinci kez gösterildiğinde baş örtülüyor. A ile B arasında baş bölgesinin hiçbir hücresi sürekli görünür kalmıyor. B ile C arasında 72 hücre de yeniden ölçülebiliyor.](held-plumage.svg)
+
+Çizimde yapay bir örnekten ölçtüğümüz 12 × 18 hücrelik renk haritası var. Her harf kaynaktan gelen ayrı bir görüntüyü gösteriyor. Göz A’yı iki kez görüyor. Turuncu çizgiler ölçüm alınamayan hücreler. Üstteki altı sıra baş bölgesi sayılıyor. Bu sınır her duruşta kuşun anatomisiyle tam örtüşmeyebilir.
+
+- **A → B.** Henüz yeni görüntü gelmeden, 200. milisaniyede görüş değişiyor. Baş bölgesindeki 72 hücrenin tamamında tüyler gözden kayboluyor. 250. milisaniyede açık ve koyu bölgeler yer değiştirmiş. B’de ince bir şerit gövdenin iki sırasını örtüyor. Gövdedeki 144 hücrenin 120’si hâlâ karşılaştırılabiliyor.
+- **B → C.** Sonraki iki görüntüde baş bölgesindeki 72 hücre de açık. Jako yeni değişimi hemen ölçebiliyor. Önceki aralıkta ne olduğu belirsiz kalıyor.
+
+### Görmediği aralıkta ne öğreniyordu?
+
+Jako aynı görüntüyü daha önce de yalnızca bir kez sayıyordu. Fakat arada görüşün kısmen kapandığı bilgisi de kayboluyordu. [Yeni okuyucu](src/EyeSurfaces.cs#L281-L305) aynı görüntü tekrar gösterilirken örtülen hücreleri karşılaştırmadan çıkarıyor. [Hareket hesabı](src/Flock.cs#L224-L241) art arda gelen iki görüntüyle daha uzun süreli duruş karşılaştırmasını ayrı tutuyor. Kısa aralıkta ölçüm yeniden başlayabiliyor. Uzun aralık hâlâ kesintiyi içeriyorsa o bölgede öğrenme bekliyor.
+
+| Yapay görüntülerde ölçülen | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/ef8b15bfdc984d0dc6c55522c8052c7ce6d81f0b) | Şimdi |
+|---|---:|---:|
+| Baş örtülmesine rağmen sesin zamanıyla eşleştirilebilen hareket | 48 / 48 | 0 / 48 |
+| Baş sürekli görünürken ölçülen değişim | 48 / 48 | 48 / 48 |
+| Baş örtülüyken ölçülen görünür kuyruk değişimi | 48 / 48 | 48 / 48 |
+| Görüşteki kesintiye rağmen baş hareketi belleğinin güncellenmesi | 144 / 144 | 0 / 144 |
+
+Deneme belleğinde başlangıçta sekiz ölçüm vardı. Baş hareketi için kayıtlı değer 0,600’dü. Baş, örtülmeden önce ve yeniden göründüğünde aynıysa eski okuyucu dokuzuncu ölçüme sıfır yazıyor, böylece değer 0,533’e düşüyordu. Yeni sürümde 0,600’de kaldı. Gövde için iki sürüm de dokuzuncu ölçümü aldı.
+
+*The Alex Studies* kitabının [6. bölümü](https://ereader.perlego.com/1/book/1812692/12) bir özelliğin yokluğuyla yeterli bilginin olmayışını ayırmaya, [10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ise görünürlükle sürekliliği ayrı değerlendirmeye yol gösterdi. Burada sesle eşleştirmeye hangi görsel bilginin ulaşabildiğini ölçtük. Ses çalmadık ve sesin sahibini belirlemedik.
+
+**288 diziyi tekrarlamak için** · `.\build.ps1 -Test` komutunun verdiği klasörü Windows PowerShell 5.1’de [Measure-HeldPlumage.ps1](tests/Measure-HeldPlumage.ps1) betiğine `-ChecksFolder` ile ver. Çizimdeki veriler için `-Grid` ekle. Karşılaştırmada önceki sürümün test klasörüne derlemeden önce yalnızca [HeldPlumageFixture.cs](tests/HeldPlumageFixture.cs) dosyasını kopyala. Aynı betiği ayrı bir işlemde çalıştır.
+
+Üç görüntüleme biçimini, bir ya da iki kaynağı, 1, 2, 4 veya 8 tekrar çizimi, erken veya geç bir anı, açık veya örtülü görüşü ve üç değişim durumunu birleştirdik. Bazı kontrol dizileri bilerek aynı tutuldu. Bu sayılar yazılımı ölçüyor. Bir kuşun ne sıklıkta hareket ettiğini göstermiyor. [Ek kontroller](tests/HeldPlumageChecks.cs) kaynaklardan birinin tamamen kaybolmasını ve kesintiden sonraki ilk açık aralığı da kapsıyor.
+
 ## Kanatlar aynı, baş nerede?
 
 Kovuk girişindeki çizimde Juli’nin başı sağda. İkinci ölçüm başı solda gösteriyor. Kanat uçları aynı yerde kaldığı için kuşu çevreleyen dikdörtgen hiç değişmiyor. Eski okuyucu bu çelişkiyi **144 yapay örneğin 96’sında** kaçırdı.

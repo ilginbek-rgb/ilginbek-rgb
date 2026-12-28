@@ -290,8 +290,8 @@ namespace Tunek
             Predicate<ParrotSight> repeated=s=>s.CapturedUtc<=(s.MeshSample?lastMesh:lastCrop);
             bool fresh=items.Any(s=>!repeated(s));
             if(!fresh){
-                var remaining=Visible.Where(t=>items.Any(i=>i.CapturedUtc==t.Sight.CapturedUtc&&
-                    i.MeshSample==t.Sight.MeshSample&&(i.MeshSample||i.Bounds==t.Sight.Bounds))).ToArray();
+                tracker.Retain(items);
+                var remaining=tracker.Visible;
                 if(remaining.Length!=Visible.Length||Count!=items.Count)At=frame.At;
                 Visible=remaining;Count=items.Count;return;
             }

@@ -221,6 +221,24 @@ namespace Tunek
                     shared|=Colour|(i<RetinalMotion.Cells/3?Head:Body);
             available&=shared;
         }
+        // A held source can be seen through a different opening on a
+        // later render. It may withdraw evidence but cannot supply a new
+        // pose. The short comparison starts at Sight, the slower one at
+        // measurement. These intervals need separate visibility masks.
+        bool[] hiddenSinceSight;
+        internal void RetainView(ParrotSight view){
+            if(view.Surface==null||Sight.Surface==null)return;
+            if(hiddenSinceSight==null)hiddenSinceSight=new bool[RetinalMotion.Cells];
+            view.Surface.ExcludeMissing(hiddenSinceSight);
+            InterruptRegions(measurement??Sight,view);
+        }
+        internal double StepMotion(ParrotSight next){
+            // There is no visual interval across a lost retinal track.
+            bool gap=Misses!=0&&(Sight.Surface!=null||next.Surface!=null);
+            double value=gap?0:ParrotSight.MotionBetween(Sight,next,hiddenSinceSight);
+            if(hiddenSinceSight!=null)Array.Clear(hiddenSinceSight,0,hiddenSinceSight.Length);
+            return value;
+        }
         double measurementAt;
         const double SamplePeriod=.20,MotionThreshold=.05;
         // A standalone detector sample is instantaneous. A tracker pair
@@ -325,6 +343,21 @@ namespace Tunek
             if(distance>1.7+.35*track.Misses||color>.79)return double.PositiveInfinity;
             return distance+.95*color+.27*Math.Abs(Math.Log((double)next.Bounds.Height/old.Bounds.Height));
         }
+        static bool SameCapture(PeerTrack track,ParrotSight item){
+            return track.Misses==0&&track.Sight.CapturedUtc==item.CapturedUtc&&
+                track.Sight.MeshSample==item.MeshSample&&(item.MeshSample||track.Sight.Bounds==item.Bounds);
+        }
+        // When every source is held there are no new tracks or sample
+        // times. A sight lost while a second one remains must still break
+        // continuity. More renders cannot turn that loss into more misses.
+        internal void Retain(IList<ParrotSight> items){
+            foreach(var track in tracks){
+                if(track.Misses!=0)continue;
+                var item=items.FirstOrDefault(s=>SameCapture(track,s));
+                if(item==null)track.Misses=1;
+                else track.RetainView(item);
+            }
+        }
         public void Update(IList<ParrotSight> items,double now,Predicate<ParrotSight> repeat=null)
         {
             var used=new HashSet<int>();var matched=new HashSet<PeerTrack>();
@@ -333,10 +366,8 @@ namespace Tunek
             if(repeat!=null)for(int i=0;i<items.Count;i++){
                 var item=items[i];if(!repeat(item))continue;
                 used.Add(i);
-                var retained=tracks.FirstOrDefault(t=>!matched.Contains(t)&&t.Misses==0&&
-                    t.Sight.CapturedUtc==item.CapturedUtc&&t.Sight.MeshSample==item.MeshSample&&
-                    (item.MeshSample||t.Sight.Bounds==item.Bounds));
-                if(retained!=null)matched.Add(retained);
+                var retained=tracks.FirstOrDefault(t=>!matched.Contains(t)&&SameCapture(t,item));
+                if(retained!=null){retained.RetainView(item);matched.Add(retained);}
             }
             var pairs=(from t in tracks where !matched.Contains(t) from i in Enumerable.Range(0,items.Count)
                        where !used.Contains(i)
@@ -345,7 +376,7 @@ namespace Tunek
                 var t=pair.Track;if(matched.Contains(t)||used.Contains(pair.Index))continue;
                 matched.Add(t);used.Add(pair.Index);var item=items[pair.Index];var a=t.Sight.Centre;var b=item.Centre;
                 t.VX=.5*t.VX+.5*(b.X-a.X);t.VY=.5*t.VY+.5*(b.Y-a.Y);
-                t.Motion=ParrotSight.MotionBetween(t.Sight,item);
+                t.Motion=t.StepMotion(item);
                 t.Sample(item,now);t.LastSample=now;
                 bool reacquired=t.Hits>=2&&t.Misses==1&&pair.Cost<.50;
                 t.Hits=t.Misses==0||reacquired?Math.Min(10000,t.Hits+1):1;t.Misses=0;t.Sight=item;

@@ -58,6 +58,7 @@ namespace Tunek
             RegionalMotionChecks(dir);
             RegionalCallChecks();
             PeerPigmentChecks();
+            HeldPlumageChecks();
             CallRepertoireChecks(dir);
         }
 

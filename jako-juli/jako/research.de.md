@@ -14,6 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Kopf verschwindet
+
+Auf dem ersten Bild liegen die hellen Federn eines Besuchers links, auf dem nächsten rechts. Dazwischen verdeckt ein Ast den Kopf. Lässt sich daraus schließen, **wann** sich der Kopf bewegte, vielleicht genau während eines Rufs?
+
+![Beim zweiten Anzeigen von A ist der Kopf verdeckt. Von A bis B bleibt keine Zelle im Kopfbereich durchgehend sichtbar. Von B bis C sind es alle 72.](held-plumage.svg)
+
+Die Grafik zeigt das gemessene Farbraster eines künstlichen Beispiels mit 12 × 18 Zellen. Jeder Buchstabe steht für ein neues Ausgangsbild. Das Auge sieht A zweimal. Orange Striche kennzeichnen fehlende Messwerte. Die oberen sechs Reihen bilden den Kopfbereich im Raster. Seine Grenzen können von der Anatomie abweichen.
+
+- **A → B.** Nach 200 ms ändert sich die Sicht, bevor ein neues Bild eintrifft. Alle 72 Zellen im Kopfbereich verlieren den Blick auf die Federn. Nach 250 ms haben die hellen und dunklen Flächen die Seiten getauscht. In B verdeckt ein schmaler Streifen zwei Reihen am Rumpf. Dort bleiben 120 von 144 Zellen auswertbar.
+- **B → C.** Beim nächsten Bildpaar haben wieder 72 Zellen im Kopfbereich freie Sicht. Jako kann die Änderung sofort messen. Die frühere Lücke bleibt offen.
+
+### Was Jako aus der Lücke lernte
+
+Schon bisher zählte Jako dasselbe Bild nur einmal. Dabei ging auch die Information verloren, dass ein Teil der Sicht verdeckt war. Der [neue Leser](src/EyeSurfaces.cs#L281-L305) kann bei einer Wiederholung Messwerte aus dem Vergleich nehmen. Die [Bewegungsschätzung](src/Flock.cs#L224-L241) erfasst fehlende Zellen getrennt für aufeinanderfolgende Bilder und für den längeren Haltungsvergleich. Der kurze Vergleich kann schon wieder funktionieren, während der längere noch die Lücke umfasst.
+
+| Messungen mit künstlichen Bildern | [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/ef8b15bfdc984d0dc6c55522c8052c7ce6d81f0b) | Jetzt |
+|---|---:|---:|
+| Kopfbewegung trotz Verdeckung als zeitlicher Hinweis gewertet | 48 / 48 | 0 / 48 |
+| Kopfbewegung bei durchgehend freier Sicht erkannt | 48 / 48 | 48 / 48 |
+| Sichtbare Schwanzbewegung bei verdecktem Kopf erkannt | 48 / 48 | 48 / 48 |
+| Gedächtnis für Kopfbewegungen trotz Lücke aktualisiert, auch bei scheinbarer Ruhe | 144 / 144 | 0 / 144 |
+
+Das Testgedächtnis begann mit acht Messungen und einem Schätzwert von 0,600 für die Kopfbewegung. Sah der Kopf vor und nach der Verdeckung gleich aus, zählte der alte Leser eine neunte Messung mit dem Wert null. Dadurch sank der Schätzwert auf 0,533. Jetzt blieb er bei 0,600. Für den Rumpf kam in beiden Versionen die neunte Messung hinzu.
+
+[Kapitel 6](https://ereader.perlego.com/1/book/1812692/12) von *The Alex Studies* regt dazu an, ein fehlendes Merkmal von fehlender Information zu unterscheiden. Aus [Kapitel 10](https://ereader.perlego.com/1/book/1812692/16) stammt die Frage, wie Sichtbarkeit und Fortbestand auseinanderzuhalten sind. Wir haben gemessen, welche visuellen Hinweise für eine Lautzuordnung verfügbar sind. Wir spielten keinen Laut ab und bestimmten keine Rufquelle.
+
+**288 Folgen nachvollziehen** · Zuerst `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-HeldPlumage.ps1](tests/Measure-HeldPlumage.ps1) übergeben. Mit `-Grid` erscheinen die Daten der Grafik. Vor dem Kompilieren der älteren Version nur [HeldPlumageFixture.cs](tests/HeldPlumageFixture.cs) in deren Testordner kopieren. Dasselbe Skript in einem eigenen Prozess ausführen.
+
+Wir kombinierten drei Projektionen, eine oder zwei Quellen, 1, 2, 4 oder 8 Wiederholungen, einen frühen oder späten Zeitpunkt, freie oder verdeckte Sicht und drei Bildfolgen. Manche Kontrollfälle sind absichtlich gleich. Die Zahlen beschreiben die Software. Sie sagen nichts über die Häufigkeit solcher Bewegungen bei Tieren aus. [Weitere Prüfungen](tests/HeldPlumageChecks.cs) behandeln den vollständigen Ausfall einer Quelle und das erste sichtbare Intervall nach einer Lücke.
+
 ## Gleiche Flügel, andere Kopfposition
 
 Auf einer Zeichnung am Eingang der Höhle ist Julis Kopf rechts. Eine zweite Meldung verortet ihn links. Die Flügelspitzen spannen immer noch dasselbe Rechteck auf. Konnte der Widerspruch unbemerkt bleiben? Das geschah in **96 von 144** künstlichen Fällen.
