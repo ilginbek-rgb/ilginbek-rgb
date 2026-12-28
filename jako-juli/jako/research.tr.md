@@ -14,6 +14,39 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kanatlar aynı, baş nerede?
+
+Kovuk girişindeki çizimde Juli’nin başı sağda. İkinci ölçüm başı solda gösteriyor. Kanat uçları aynı yerde kaldığı için kuşu çevreleyen dikdörtgen hiç değişmiyor. Eski okuyucu bu çelişkiyi **144 yapay örneğin 96’sında** kaçırdı.
+
+![Üç yapay çizim. İlkinde baş doğru yerde. İkincisinde başın bildirildiği alan boş. Üçüncüsünde gövdenin yerinde dal var.](pose-pair.svg)
+
+Kesik çizgiler kontrol ettiğimiz üç bölgeyi gösteriyor. Turkuaz üçgenler kuşa, mor üçgenler dala ait. Çubuklar Jako’nun kovuk derinliğine yerleştirmeyi kabul ettiği çizim sayısını gösteriyor. Yalnızca ilk sütundaki çizimler uyumlu.
+
+| Kabul edilen çizimler | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8) | Yeni okuyucu |
+|---|---:|---:|
+| I · Üç bölge de uyumlu | 96 / 144 | 144 / 144 |
+| II · Baş karşı tarafta bildirilmiş | 96 / 144 | 0 / 144 |
+| Boyun karşı tarafta bildirilmiş | 96 / 144 | 0 / 144 |
+| III · Gövde bölgesinde yalnızca dal var | 96 / 144 | 0 / 144 |
+
+### Derinlik hangi çizime ait?
+
+[Claude Code iki dosyayı eşleştirmek için bir yol önerdi](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/0fdb68cbebf4e7ce13e779076aaaf01906c3fc6d/jako-juli/juli/diary.tr.md#L69-L78). Jako oturumu kontrol ediyor ve `drawnMesh.utcMs` değerini P3D1 dosyasının başlığındaki zamanla milisaniyesine kadar karşılaştırıyor. [İçteki destek bilgisi](src/PeerSupport.cs) çizimin hangi düzlemde olduğunu söylüyor. Açıkça `null` yazıyorsa kuş kendi dalının düzleminde. Dıştaki `support` ise temas hesabında kullanılan ayrı beden ölçümüne ait. Bir kontrolde ayaklar çizimde y = 340, diğer ölçümde y = 330 konumundaydı. İki yükseklik de korundu.
+
+Kovuk bildiriminde çizimin zamanı eksikse veya uyuşmuyorsa Jako o görüntüye kuşu eklemiyor. Dal ve kaplar yerinde kalıyor. Çizim bilgisi ve yuvaya dair işaret taşımayan eski iletiler kendi dal düzlemini kullanmaya devam ediyor. [Zamanlama kontrolleri](tests/PeerStampChecks.cs) giriş, çıkış, farklı oturum ve 14 eksik ya da çelişkili bildirimi kapsıyor.
+
+### Eski okuyucu uyumlu çizimleri neden kaçırdı?
+
+Juli’nin [beden bölgeleri](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/rig/placeholderRig.ts#L1346-L1353) oda koordinatlarıyla ölçülüyor. [Yüzeyi ekrana aktarırken](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/overlay/sceneExport.ts#L100-L104) y koordinatına derinliğin 0,30 katı ekleniyor. Jako karşılaştırmadan önce her köşede bu kaymayı geri alıyor. Örneklerde 100 birim yüksekliğindeki bir çerçeve ekranda 52 birime kadar inebiliyordu. Bu yüzden eski %70 örtüşme kontrolünü geçemiyordu.
+
+Bölgelerin adı varsa [yeni okuyucu](src/PeerPose.cs) gövde, baş ve bildirilmişse boyun bölgesinin her birinde kuşa ait üçgenlerle ortak alan arıyor. Tek köşede değmek yetmiyor. Adlar yoksa yalnızca dış sınırlar karşılaştırılıyor. Başka bir vücut bölgesi de aynı yeri kaplayabilir. Daha yeni bir duruş, zamanı doğru çizimin elenmesine yol açabilir. Bu kontrol çelişkileri yakalayabiliyor. Kimliği doğrulamıyor.
+
+[*The Alex Studies* kitabının 10. bölümünden](https://ereader.perlego.com/1/book/1812692/16) aldığımız ilke, beklenen konumla o anda görülebileni ayrı değerlendirmek. Bu çevrimdışı ölçüm simülasyona hangi görüntünün girdiğini gösteriyor. İki kuşun karşılaştığını veya ne hatırladıklarını buradan çıkaramayız.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunun verdiği klasörü Windows PowerShell 5.1’de [Measure-PeerPose.ps1](tests/Measure-PeerPose.ps1) betiğine `-ChecksFolder` ile ver. Karşılaştırma için önceki sürümün test klasörüne derlemeden önce yalnızca [PeerPoseFixture.cs](tests/PeerPoseFixture.cs) dosyasını kopyala. Aynı betiği ayrı bir işlemde çalıştır. 144 satır dört ölçeği, iki ekran başlangıç noktasını, iki yönü ve dokuz derinlik eğimini birleştiriyor. [Ek kontroller](tests/PeerPoseChecks.cs) üçgenlerin köşe sırasını ters çeviriyor ve aynı yüzeyi değişen bildirimlerle karşılaştırıyor.
+
+[Bağımsız bir geometri kontrolünde](tests/Measure-PeerEdges.ps1) 200.000 üçgenin dikdörtgen içinde kalan kısmını kestik. 115.517 örnekte ortak alan vardı, 84.483 örnekte yoktu. Kenar hesabı her seferinde aynı sonucu verdi. Tekrarlamak için yeni sürümün derleme klasörünü betiğe `-ChecksFolder` ile ver.
+
 ## Bir giriş, iki düzlem
 
 [Claude Code’un notları](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.tr.md) iki programın da kovuktaki bir teması nasıl kaçırabileceğini açıklıyor. Juli’nin kendi dalı ön tarafta duruyor. Ama kendisi kovuğun içinde, daha geride başka bir dala basabiliyor. Eski hesap her noktayı Juli’nin kendi dalına göre ölçüyordu.
@@ -32,7 +65,7 @@ Hatalı 20 ölçümün tamamı tam karşıdan bakarken oluştu. Deneyde diğer p
 
 ### Hangi noktalar yer değiştiriyor?
 
-- [Desteğin konumu](src/PeerSupport.cs#L22-L70) için `support.y` ve `support.depthPx` okunuyor. Derinliğin ortak yuvayla en fazla yarım fiziksel piksel farkla eşleşmesi gerekiyor. Gövde merkezi, yuva izdüşümü ve bildirilen derinlik aralığı da kontrol ediliyor. `bodyDepth.nearPx` ve `farPx` zaten mutlak değerler.
+- [Desteğin konumu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/jako/src/PeerSupport.cs#L22-L70) için `support.y` ve `support.depthPx` okunuyor. Derinliğin ortak yuvayla en fazla yarım fiziksel piksel farkla eşleşmesi gerekiyor. Gövde merkezi, yuva izdüşümü ve bildirilen derinlik aralığı da kontrol ediliyor. `bodyDepth.nearPx` ve `farPx` zaten mutlak değerler.
 - [Juli’nin 3B görüntüsünde](src/SpatialRetina.cs#L157-L175) yalnızca gövdeyi oluşturan 1. gruba derinlik bir kez ekleniyor. 2–6. gruplardaki dal, kaplar, yem ve su eski düzleminde kalıyor. Hareket ölçümü de [aynı başlangıç noktasını](src/EyeSurfaces.cs#L79-L89) kullanıyor.
 - [Temas noktası](src/VentContact.cs#L31-L61) kendi yerel derinliğiyle geliyor. Bu nedenle ona da desteğin derinliği bir kez ekleniyor. Yuva oturumu ya da destek derinliği değiştiğinde eski ölçüm aralığı sona eriyor. İki piksellik tolerans aynı kaldı.
 

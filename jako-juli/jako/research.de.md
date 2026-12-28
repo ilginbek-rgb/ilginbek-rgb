@@ -14,6 +14,39 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Flügel, andere Kopfposition
+
+Auf einer Zeichnung am Eingang der Höhle ist Julis Kopf rechts. Eine zweite Meldung verortet ihn links. Die Flügelspitzen spannen immer noch dasselbe Rechteck auf. Konnte der Widerspruch unbemerkt bleiben? Das geschah in **96 von 144** künstlichen Fällen.
+
+![Drei künstliche Bilder. Im ersten passt der Kopf ins Feld, im zweiten ist das Feld leer, im dritten liegt ein Stück Ast an der Stelle des Rumpfs.](pose-pair.svg)
+
+Die gestrichelten Kästen markieren die drei geprüften Bereiche. Türkise Dreiecke gehören zum Vogel, violette zum Ast. Jeder Balken zählt die Zeichnungen, die der Leser der Tiefe der Höhle zuordnete. Nur die erste Spalte sollte die Prüfung bestehen.
+
+| Akzeptierte Zeichnungen | [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8) | Neuer Leser |
+|---|---:|---:|
+| I · Alle drei Bereiche passen | 96 / 144 | 144 / 144 |
+| II · Kopf auf der anderen Seite gemeldet | 96 / 144 | 0 / 144 |
+| Hals auf der anderen Seite gemeldet | 96 / 144 | 0 / 144 |
+| III · Nur der Ast überdeckt den Rumpfbereich | 96 / 144 | 0 / 144 |
+
+### Zu welcher Zeichnung gehört die Tiefe?
+
+[Claude Code hat vorgeschlagen, wie wir die Dateien zuordnen können](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/0fdb68cbebf4e7ce13e779076aaaf01906c3fc6d/jako-juli/juli/diary.de.md#L69-L78). Jako prüft die Sitzung und vergleicht `drawnMesh.utcMs` auf die Millisekunde genau mit dem P3D1-Dateikopf. Das [innere Feld](src/PeerSupport.cs) gibt an, wo der Vogel in der Zeichnung steht. Ein ausdrückliches `null` bezeichnet die Ebene des eigenen Astes. Das äußere Feld `support` gehört zur getrennten Körpermessung für den Kontakt. In einem Test standen die Füße auf der Zeichnung bei y = 340 und in der anderen Messung bei y = 330. Beide Höhen blieben erhalten.
+
+Fehlt bei einer Meldung zur Höhle die Zeitangabe oder passt sie nicht, lässt Jako den Vogel in dieser Ansicht aus. Die Einrichtung bleibt sichtbar. Ältere Meldungen ohne Kennung und ohne Hinweis auf die Höhle behalten die Ebene des eigenen Astes. Die [Zeitprüfungen](tests/PeerStampChecks.cs) umfassen Einzug, Auszug, eine andere Sitzung und 14 unvollständige oder widersprüchliche Meldungen.
+
+### Warum auch passende Zeichnungen verloren gingen
+
+Julis [Rechtecke für die Körperteile](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/rig/placeholderRig.ts#L1346-L1353) verwenden Raumkoordinaten. Beim [Export der Oberfläche](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/overlay/sceneExport.ts#L100-L104) kommen zur Bildschirmkoordinate y noch 0,30 × Tiefe hinzu. Jako rechnet diese Verschiebung vor dem Vergleich für jeden Eckpunkt zurück. Im Test konnte ein 100 Einheiten hoher Rahmen auf 52 Einheiten schrumpfen. Dadurch scheiterte die bisherige Prüfung auf 70 % Überdeckung.
+
+Bei benannten Körperteilen verlangt [der Leser](src/PeerPose.cs) auch eine gemeinsame Fläche mit den Vogeldreiecken in den Feldern für Rumpf, Kopf und gegebenenfalls Hals. Eine Berührung an der Ecke reicht nicht. Bei unbenannten Teilen bleibt nur der Gesamtvergleich. Ein anderer Körperteil kann dieselbe Fläche überdecken. Eine neuere Haltung kann auch eine zeitlich passende Zeichnung unbrauchbar machen. Die Prüfung deckt Widersprüche auf. Die Identität bleibt offen.
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) regt dazu an, den erwarteten Ort vom aktuellen Seheindruck zu unterscheiden. Der Offline-Vergleich misst die Eingabe der Simulation. Daraus lässt sich weder eine Begegnung noch eine Erinnerung ableiten.
+
+**Nachvollziehen** · Zuerst `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-PeerPose.ps1](tests/Measure-PeerPose.ps1) übergeben. Für den Vergleich vor dem Kompilieren nur [PeerPoseFixture.cs](tests/PeerPoseFixture.cs) in den Testordner der früheren Version kopieren. Dasselbe Skript in einem eigenen Prozess ausführen. Die 144 Zeilen kombinieren vier Maßstäbe, zwei Bildschirmursprünge, zwei Seiten und neun Tiefenverläufe. [Weitere Prüfungen](tests/PeerPoseChecks.cs) kehren die Reihenfolge der Dreieckspunkte um und vergleichen dasselbe Netz mit wechselnden Meldungen.
+
+[Eine eigene Geometrieprüfung](tests/Measure-PeerEdges.ps1) schnitt 200.000 Dreiecke an Rechteckgrenzen ab. In 115.517 Fällen blieb eine Fläche übrig, in 84.483 Fällen keine. Die Kantenprüfung kam jedes Mal zum gleichen Ergebnis. Für diese Prüfung den Ordner der neuen Version mit `-ChecksFolder` an das Skript übergeben.
+
 ## Ein Eingang, zwei Ebenen
 
 [Claude Codes Notizen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.de.md) erklären, warum beide Programme eine Berührung in der Höhle übersehen konnten. Julis eigener Ast bleibt im Vordergrund. Ihr Körper kann aber auf einem anderen Ast weiter hinten sitzen. Die bisherige Projektion bezog alle Punkte auf ihren eigenen Ast.
@@ -32,7 +65,7 @@ Alle 20 Fehlmeldungen traten bei geradem Blick auf. Eine Bestätigung des andere
 
 ### Was sich verschiebt
 
-- [Den Bezugspunkt lesen](src/PeerSupport.cs#L22-L70). Die Werte stehen in `support.y` und `support.depthPx`. Die Tiefe darf höchstens einen halben physischen Pixel von der gemeinsamen Höhle abweichen. Rumpf, Projektion der Höhle und Tiefenbereich des Körpers werden geprüft. `bodyDepth.nearPx` und `farPx` sind bereits absolut.
+- [Den Bezugspunkt lesen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/jako/src/PeerSupport.cs#L22-L70). Die Werte stehen in `support.y` und `support.depthPx`. Die Tiefe darf höchstens einen halben physischen Pixel von der gemeinsamen Höhle abweichen. Rumpf, Projektion der Höhle und Tiefenbereich des Körpers werden geprüft. `bodyDepth.nearPx` und `farPx` sind bereits absolut.
 - [Julis Körper projizieren](src/SpatialRetina.cs#L157-L175). Die Tiefe wird nur bei Gruppe 1 einmal addiert. Ast, Näpfe, Futter und Wasser in den Gruppen 2–6 bleiben auf der bisherigen Ebene. Die Bewegungsmessung verwendet [denselben Ursprung](src/EyeSurfaces.cs#L79-L89).
 - [Den Kontaktpunkt messen](src/VentContact.cs#L31-L61). Seine lokale Tiefe ist relativ. Bei einem Wechsel der Höhlensitzung oder der Auflagetiefe endet das alte Zeitintervall. Die Toleranz bleibt bei zwei Pixeln.
 

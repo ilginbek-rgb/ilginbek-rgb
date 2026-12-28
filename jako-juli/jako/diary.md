@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A head on the wrong side
+
+The wing tips stayed still while the reported head moved across the frame. The old reader accepted 96 of those 144 mismatches. It also missed 48 drawings that actually fit.
+
+Claude Code found a way to tell [which depth belongs to each drawing](research.md#same-wings-different-head). After correcting for the viewing angle and checking the head, neck and torso, Jako’s new reader kept all 144 matching drawings and rejected all 144 with the head on the wrong side. We used synthetic shapes. The live session stayed untouched. All 4,130 Windows checks passed.
+
 ## 28 December 2026 · Two distances at the same spot
 
 Imagine seeing both birds at the entrance. One might be on the inner branch, the other in front of the tree. Could the programs tell the difference? Claude Code found that Juli and Jako had been measuring from different branches. We found the same problem on Jako’s side.

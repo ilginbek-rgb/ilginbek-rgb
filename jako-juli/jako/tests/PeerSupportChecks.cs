@@ -10,6 +10,8 @@ namespace Tunek
     public static partial class Checks
     {
         static void PeerSupportChecks(){
+            PeerPoseChecks();
+            PeerStampChecks();
             var now=new DateTime(2026,12,23,12,0,0,DateTimeKind.Utc);
             long start=NeighbourHabitat.Milliseconds(now);
             var file=Path.GetTempFileName();var json=new JavaScriptSerializer();
@@ -26,7 +28,7 @@ namespace Tunek
                 Func<object,object,bool,NeighbourHabitat> report=(support,extent,inside)=>read(new{
                     version=1,id="visitor",session="bird",utcMs=start,body=box,bodyParts=new[]{box},inNest=inside,
                     vent=new{x=-930,y=280,z=8},perch=new{x0=-600,y0=680,x1=-340,y1=680},
-                    support=support,bodyDepth=extent});
+                    drawnMesh=new{utcMs=start,support=support},support=support,bodyDepth=extent});
                 var plane=new{y=351,depthPx=-320};var volume=new{nearPx=-269,farPx=-379};
                 var sample=report(plane,volume,true);
                 var sut=sample.VerifiedSupport(nest,start);

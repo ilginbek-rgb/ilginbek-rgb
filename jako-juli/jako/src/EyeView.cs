@@ -40,9 +40,10 @@ namespace Tunek
         }
         // Juli uses an oblique projection y_screen = y_room + .30*z.
         // Align the perch origins, then undo that shear in her local space.
+        internal const double JuliSlant=.30;
         internal Vector3D FromJuli(Point3D p,double perchY,double depthPx=0){
             var origin=FromDesktop(new Point3D(p.X,perchY,depthPx));
-            return origin+new Vector3D(0,perchY-p.Y+.30*p.Z,p.Z)/PixelsPerUnit;
+            return origin+new Vector3D(0,perchY-p.Y+JuliSlant*p.Z,p.Z)/PixelsPerUnit;
         }
         internal Vector3D Shift;
         internal EyePose(Point3D a,Point3D b,Vector3D top,double elevation,double closure){

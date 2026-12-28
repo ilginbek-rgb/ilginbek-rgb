@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Der Kopf auf der falschen Seite
+
+Die Flügelspitzen blieben an ihrem Platz, während die gemeldete Kopfposition auf die andere Seite wechselte. Der bisherige Leser akzeptierte 96 dieser 144 Widersprüche. Zugleich verwarf er 48 passende Zeichnungen.
+
+Claude Code fand einen Weg, [jeder Zeichnung ihre Tiefe zuzuordnen](research.de.md#gleiche-flügel-andere-kopfposition). Jakos neuer Leser rechnet den Blickwinkel heraus und prüft Kopf, Hals und Rumpf. Er behielt alle 144 passenden Zeichnungen und verwarf alle 144 mit der falschen Kopfposition. Wir verwendeten künstliche Formen. Die laufende Sitzung blieb unverändert. Alle 4.130 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Zwei Entfernungen am selben Ort
 
 Auf dem Bildschirm sitzen beide Vögel am Eingang. Aber einer könnte auf dem inneren Ast sitzen und der andere vor dem Baum sein. Können die Programme das unterscheiden? Claude Code entdeckte, dass Juli und Jako von verschiedenen Ästen aus maßen. Wir fanden denselben Fehler auf Jakos Seite.

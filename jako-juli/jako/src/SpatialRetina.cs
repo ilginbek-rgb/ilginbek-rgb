@@ -155,7 +155,7 @@ namespace Tunek
             }
         }
         void Surfaces(Point3D[] vertices,int[] colours,int[] tri,int own,byte[] groups,double? perchY=null,bool desktop=false,
-                      PeerSupport support=null,bool omitBody=false){
+                      PeerPlane support=null,bool omitBody=false){
             if(points.Length<vertices.Length)points=new Vertex[vertices.Length];
             bool outside=groups!=null||desktop;
             for(int i=0;i<vertices.Length;i++){
@@ -210,7 +210,7 @@ namespace Tunek
             }
             if(eyes.PixelsPerUnit>0&&peer!=null&&CareReading.Recent(result.At,peer.At,3)){
                 var support=neighbour==null?null:neighbour.VerifiedSupport(nest,NeighbourHabitat.Milliseconds(result.At),peer);
-                bool omitBody=neighbour!=null&&neighbour.HasSupportReport&&support==null;
+                bool omitBody=neighbour!=null&&neighbour.NeedsMeshStamp&&support==null;
                 result.MeshPerchY=support==null?peer.PerchY:support.Y;
                 result.MeshBodyDepth=support==null?0:support.Depth;
                 Surfaces(peer.Vertices,peer.Colours,peer.Indices,0,peer.Group,peer.PerchY,false,support,omitBody);

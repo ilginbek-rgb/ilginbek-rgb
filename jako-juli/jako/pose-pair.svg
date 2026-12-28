@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="470" viewBox="0 0 1140 470" role="img" aria-labelledby="title description">
+  <title id="title">Same frame · Gleicher Rahmen · Aynı çerçeve</title>
+  <desc id="description">144 × 3. P3D1 + bodyParts. I · 96 → 144. II · 96 → 0. III · 96 → 0.</desc>
+  <rect width="1140" height="470" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#ecf4f4">
+    <rect x="43" y="29" width="25" height="16" fill="#74d9d4"/>
+    <text x="133" y="44" font-size="20" fill="#e9f4f3" >P3D1 · 1</text>
+    <rect x="236" y="29" width="25" height="16" fill="#938dc2"/>
+    <text x="326" y="44" font-size="20" fill="#e9f4f3" >P3D1 · 2</text>
+    <rect x="434" y="29" width="25" height="16" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <text x="526" y="44" font-size="20" fill="#ffcc8f" >bodyParts</text>
+    <text x="1093" y="44" font-size="20" fill="#b8cbd3" text-anchor="end">200 × 100   ·   n = 144</text>
+    <path d="M39 70 L1101 70" stroke="#3a5560" stroke-width="1"/>
+    <text x="202" y="112" font-size="22" fill="#fff" font-weight="600">I    ·    =</text>
+    <rect x="50" y="144" width="304" height="152" fill="#0b1c28" stroke="#7995a3" stroke-width="1.25"/>
+    <rect x="270.4" y="144" width="60.8" height="42.56" fill="#74d9d4"/>
+    <path d="M270.4 144 L331.2 186.56" stroke="#306575" stroke-width="1"/>
+    <rect x="270.4" y="144" width="60.8" height="42.56" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="238.48" y="197.2" width="47.12" height="22.8" fill="#74d9d4"/>
+    <path d="M238.48 197.2 L285.6 220" stroke="#306575" stroke-width="1"/>
+    <rect x="238.48" y="197.2" width="47.12" height="22.8" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="147.28" y="230.64" width="109.44" height="44.08" fill="#74d9d4"/>
+    <path d="M147.28 230.64 L256.72 274.72" stroke="#306575" stroke-width="1"/>
+    <rect x="147.28" y="230.64" width="109.44" height="44.08" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="188.32" y="279.28" width="27.36" height="4.56" fill="#74d9d4"/>
+    <path d="M188.32 279.28 L215.68 283.84" stroke="#306575" stroke-width="1"/>
+    <rect x="50" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M50 242.8 L132.08 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="271.92" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M271.92 242.8 L354 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="168.56" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M168.56 288.4 L189.84 296" stroke="#306575" stroke-width="1"/>
+    <rect x="214.16" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M214.16 288.4 L235.44 296" stroke="#306575" stroke-width="1"/>
+    <text x="50" y="354" font-size="18" fill="#b8cbd3" text-anchor="start">b725f5c</text>
+    <rect x="164" y="342" width="112" height="10" fill="#2c4553" rx="4"/>
+    <rect x="164" y="342" width="74.667" height="10" fill="#b8cbd3" rx="4"/>
+    <text x="346" y="356" font-size="24" fill="#b8cbd3" text-anchor="end" font-weight="600">96</text>
+    <text x="50" y="401" font-size="18" fill="#74d9d4" text-anchor="start">drawnMesh</text>
+    <rect x="164" y="389" width="112" height="10" fill="#2c4553" rx="4"/>
+    <rect x="164" y="389" width="112" height="10" fill="#74d9d4" rx="4"/>
+    <text x="346" y="403" font-size="24" fill="#74d9d4" text-anchor="end" font-weight="600">144</text>
+    <path d="M386 91 L386 432" stroke="#3a5560" stroke-width="1"/>
+    <text x="570" y="112" font-size="22" fill="#fff" font-weight="600">II    ·    head</text>
+    <rect x="418" y="144" width="304" height="152" fill="#0b1c28" stroke="#7995a3" stroke-width="1.25"/>
+    <rect x="638.4" y="144" width="60.8" height="42.56" fill="#74d9d4"/>
+    <path d="M638.4 144 L699.2 186.56" stroke="#306575" stroke-width="1"/>
+    <rect x="440.8" y="144" width="60.8" height="42.56" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="606.48" y="197.2" width="47.12" height="22.8" fill="#74d9d4"/>
+    <path d="M606.48 197.2 L653.6 220" stroke="#306575" stroke-width="1"/>
+    <rect x="606.48" y="197.2" width="47.12" height="22.8" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="515.28" y="230.64" width="109.44" height="44.08" fill="#74d9d4"/>
+    <path d="M515.28 230.64 L624.72 274.72" stroke="#306575" stroke-width="1"/>
+    <rect x="515.28" y="230.64" width="109.44" height="44.08" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="556.32" y="279.28" width="27.36" height="4.56" fill="#74d9d4"/>
+    <path d="M556.32 279.28 L583.68 283.84" stroke="#306575" stroke-width="1"/>
+    <rect x="418" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M418 242.8 L500.08 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="639.92" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M639.92 242.8 L722 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="536.56" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M536.56 288.4 L557.84 296" stroke="#306575" stroke-width="1"/>
+    <rect x="582.16" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M582.16 288.4 L603.44 296" stroke="#306575" stroke-width="1"/>
+    <text x="418" y="354" font-size="18" fill="#b8cbd3" text-anchor="start">b725f5c</text>
+    <rect x="532" y="342" width="112" height="10" fill="#2c4553" rx="4"/>
+    <rect x="532" y="342" width="74.667" height="10" fill="#b8cbd3" rx="4"/>
+    <text x="714" y="356" font-size="24" fill="#b8cbd3" text-anchor="end" font-weight="600">96</text>
+    <text x="418" y="401" font-size="18" fill="#74d9d4" text-anchor="start">drawnMesh</text>
+    <rect x="532" y="389" width="112" height="10" fill="#2c4553" rx="4"/>
+    <text x="714" y="403" font-size="24" fill="#74d9d4" text-anchor="end" font-weight="600">0</text>
+    <path d="M754 91 L754 432" stroke="#3a5560" stroke-width="1"/>
+    <text x="938" y="112" font-size="22" fill="#fff" font-weight="600">III    ·    body</text>
+    <rect x="786" y="144" width="304" height="152" fill="#0b1c28" stroke="#7995a3" stroke-width="1.25"/>
+    <rect x="1006.4" y="144" width="60.8" height="42.56" fill="#74d9d4"/>
+    <path d="M1006.4 144 L1067.2 186.56" stroke="#306575" stroke-width="1"/>
+    <rect x="1006.4" y="144" width="60.8" height="42.56" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="974.48" y="197.2" width="47.12" height="22.8" fill="#74d9d4"/>
+    <path d="M974.48 197.2 L1021.6 220" stroke="#306575" stroke-width="1"/>
+    <rect x="974.48" y="197.2" width="47.12" height="22.8" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="883.28" y="230.64" width="109.44" height="44.08" fill="#938dc2"/>
+    <path d="M883.28 230.64 L992.72 274.72" stroke="#306575" stroke-width="1"/>
+    <rect x="883.28" y="230.64" width="109.44" height="44.08" fill="none" stroke="#ffcc8f" stroke-width="2.3" stroke-dasharray="6 4"/>
+    <rect x="924.32" y="279.28" width="27.36" height="4.56" fill="#74d9d4"/>
+    <path d="M924.32 279.28 L951.68 283.84" stroke="#306575" stroke-width="1"/>
+    <rect x="786" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M786 242.8 L868.08 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="1007.92" y="242.8" width="82.08" height="34.96" fill="#74d9d4"/>
+    <path d="M1007.92 242.8 L1090 277.76" stroke="#306575" stroke-width="1"/>
+    <rect x="904.56" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M904.56 288.4 L925.84 296" stroke="#306575" stroke-width="1"/>
+    <rect x="950.16" y="288.4" width="21.28" height="7.6" fill="#74d9d4"/>
+    <path d="M950.16 288.4 L971.44 296" stroke="#306575" stroke-width="1"/>
+    <text x="786" y="354" font-size="18" fill="#b8cbd3" text-anchor="start">b725f5c</text>
+    <rect x="900" y="342" width="112" height="10" fill="#2c4553" rx="4"/>
+    <rect x="900" y="342" width="74.667" height="10" fill="#b8cbd3" rx="4"/>
+    <text x="1082" y="356" font-size="24" fill="#b8cbd3" text-anchor="end" font-weight="600">96</text>
+    <text x="786" y="401" font-size="18" fill="#74d9d4" text-anchor="start">drawnMesh</text>
+    <rect x="900" y="389" width="112" height="10" fill="#2c4553" rx="4"/>
+    <text x="1082" y="403" font-size="24" fill="#74d9d4" text-anchor="end" font-weight="600">0</text>
+  </g>
+</svg>

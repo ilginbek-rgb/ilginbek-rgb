@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Baş yanlış taraftayken
+
+Kanat uçları sabit kaldı. İkinci ölçümde baş karşı tarafa geçti. Eski okuyucu bu 144 çelişkinin 96’sını kabul ediyordu. Bir de uyumlu 48 çizimi kaçırıyordu.
+
+Claude Code [her çizime kendi derinliğini vermenin yolunu](research.tr.md#kanatlar-aynı-baş-nerede) buldu. Jako’nun yeni okuyucusu bakış açısından kaynaklanan kaymayı giderip baş, boyun ve gövdeyi kontrol ediyor. Yapay şekillerle yaptığımız karşılaştırmada uyumlu 144 çizimin tamamını korudu. Başın yanlış tarafta bildirildiği 144 çizimi de eledi. Açık oturuma dokunmadık. Windows’ta 4.130 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Ekranda yan yana, peki ya kovukta?
 
 İki kuş da girişte görünüyor. Biri iç daldaysa, öteki ağacın önündeyse aralarındaki mesafeyi anlayabilir miyiz? Claude Code iki programın farklı dalları başlangıç noktası aldığını fark etti. Jako tarafında da aynı sorunu bulduk.

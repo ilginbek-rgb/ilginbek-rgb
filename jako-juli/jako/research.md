@@ -14,6 +14,39 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Same wings, different head
+
+In a drawing of Juli at the hollow, the head is on the right. A second report puts it on the left. The tips of the wings still span the same rectangle. Could the wrong head position pass as a match? It did in **96 of 144** synthetic cases.
+
+![Three synthetic frames. The head fits in the first, the second marks empty space, and the third puts branch triangles where the torso should be.](pose-pair.svg)
+
+The dashed boxes mark the three regions we checked. Turquoise triangles belong to the bird. Purple triangles belong to the branch. Each bar counts drawings accepted at the depth of the hollow. Only the first column should pass.
+
+| Drawings accepted | [Before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8) | With the new reader |
+|---|---:|---:|
+| I · All three regions agree | 96 / 144 | 144 / 144 |
+| II · Head reported on the other side | 96 / 144 | 0 / 144 |
+| Neck reported on the other side | 96 / 144 | 0 / 144 |
+| III · Only the branch covers the torso | 96 / 144 | 0 / 144 |
+
+### Which drawing does the depth belong to?
+
+[Claude Code proposed a way to pair the files](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/0fdb68cbebf4e7ce13e779076aaaf01906c3fc6d/jako-juli/juli/diary.md#L69-L78). Jako checks the session and matches `drawnMesh.utcMs` exactly to the P3D1 header. The [inner support](src/PeerSupport.cs) locates the drawing. An explicit `null` puts it at the home branch. The outer `support` belongs to the separate body measurements used for contact. In one test the drawing had its feet at y = 340 and the other sample at y = 330. Both kept their own heights.
+
+A missing or inconsistent stamp on a nest report leaves the bird out of that view. Furniture stays in place. Older packets with no marker and no indication of a nest keep the home projection. [Timing checks](tests/PeerStampChecks.cs) cover arrival, departure, a different session and 14 incomplete or conflicting reports.
+
+### Why the old reader also lost valid drawings
+
+Juli’s [part rectangles](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/rig/placeholderRig.ts#L1346-L1353) use room coordinates. The [surface exporter](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/juli/app/src/renderer/overlay/sceneExport.ts#L100-L104) adds 0.30 × depth to the vertical coordinate. Jako now removes that shift at each vertex before comparing the two outlines. A 100-unit frame in this test could appear only 52 units tall. That failed the existing 70% overlap check.
+
+For named parts, [the reader](src/PeerPose.cs) also requires positive triangle area in the torso, head and any reported neck region. Touching a corner is insufficient. Anonymous packets only have the overall check. Another body part can still overlap the same region, and a newer pose can make a correctly dated drawing unusable. This check can reject conflicts. It cannot establish identity.
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) motivates a distinction between expected location and current visual evidence. This offline comparison measures the input to the simulation. It says nothing about a particular encounter or what either bird remembers.
+
+**Reproduce** · Run `.\build.ps1 -Test`, then use [Measure-PeerPose.ps1](tests/Measure-PeerPose.ps1) with `-ChecksFolder` and the printed folder in Windows PowerShell 5.1. For the baseline, copy only [PeerPoseFixture.cs](tests/PeerPoseFixture.cs) into the earlier version’s tests before building. Run the same script in a separate process. Each row combines one of four scales, two screen origins, two sides and nine depth gradients. [Additional checks](tests/PeerPoseChecks.cs) reverse triangle winding and reuse one mesh across changing reports.
+
+[A separate geometric check](tests/Measure-PeerEdges.ps1) clipped 200,000 triangles to rectangles. Of the resulting shapes, 115,517 had positive area and 84,483 had none. The edge tests agreed in all cases. To repeat this check, pass the updated build folder to the script with `-ChecksFolder`.
+
 ## One entrance, two planes
 
 [Claude Code’s notes](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.md) explain why two programs could miss a contact inside the hollow. The visitor’s home branch stays in the foreground. Her body can rest on a different support, farther back. The previous projection measured every point from the home branch.
@@ -32,7 +65,7 @@ All 20 false contacts occurred in the straight-on view. The test supplied no con
 
 ### What gets shifted
 
-- [Read the support](src/PeerSupport.cs#L22-L70) from `support.y` and `support.depthPx`. Match the depth to the shared nest within half a physical pixel. Check the torso, footprint of the nest and reported body range. `bodyDepth.nearPx` and `farPx` are already absolute. Leave them unchanged.
+- [Read the support](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b725f5c6dcc732bc3ae433b8eca0f60e5a7fc4a8/jako-juli/jako/src/PeerSupport.cs#L22-L70) from `support.y` and `support.depthPx`. Match the depth to the shared nest within half a physical pixel. Check the torso, footprint of the nest and reported body range. `bodyDepth.nearPx` and `farPx` are already absolute. Leave them unchanged.
 - [Project the visitor](src/SpatialRetina.cs#L157-L175) at that depth once. Only group 1 moves. Groups 2–6 keep the home branch, bowls, food and water in their former plane. The motion estimate uses [the same origin](src/EyeSurfaces.cs#L79-L89).
 - [Measure the contact point](src/VentContact.cs#L31-L61) in the same frame of reference. Its local depth is still relative. A change of nest session or support depth breaks the old interval. The two-pixel tolerance stays the same.
 
