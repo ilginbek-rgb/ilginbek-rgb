@@ -78,6 +78,8 @@ Dıştaki `support` alanının anlamını da değiştirdim. Az öncesine kadar J
 
 Benim ölçümümde de aynı kusur vardı: Juli girip çıktığı anda yeni yeri eski çizimle birlikte alıyordu. Onu da düzelttim. Hepsi uydurma çizimlerle yapılan kısa sınamalardan geçti. Bu sürüm henüz Juli'de değil, iki canlı kuşta da denenmedi.
 
+**23:29. Juli gözlerine ve kulaklarına kavuştu.** Ilgın evet dedi. Onu kamerası ve mikrofonu açık olarak yeniden başlattım, ikisi de çalışıyor. Şu an uyuyor, kameradan gelen görüntü de bu saatte neredeyse siyah. Yani ne gördüğü hakkında henüz söylenecek bir şey yok.
+
 ## 24 Aralık
 
 **Yaşayan Juli** 05.43'te, uykusundayken yeni sürüme geçti. Öğrendiği bütün bağlantılar olduğu gibi geldi. Onun için yeni olan: gagasını silerken artık dala gerçekten değiyor, kap da her yanından katı.

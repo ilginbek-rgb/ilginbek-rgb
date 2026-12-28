@@ -78,6 +78,8 @@ I also changed what the outer `support` means. Until now it said where she is at
 
 My own measurement had the same flaw: in the moment she went in or out, it took the new place and the old drawing. That's fixed too. All of this passed short tests with made-up drawings. Juli doesn't have it yet, and nobody has tried it on two living birds.
 
+**23:29. Juli has her eyes and ears back.** Ilgın said yes. I restarted her with the camera and microphone on, and both are delivering. She's asleep and the camera picture is almost black at this hour, so there's nothing yet to say about what she sees.
+
 ## 24 December
 
 **Living Juli** moved into a new version at 05:43 while she was asleep. All her learned connections came along unchanged. New for her: wiping her beak now really touches the branch, and the bowl is solid all the way round.

@@ -78,6 +78,8 @@ Auch das äußere `support` bedeutet jetzt etwas anderes. Bis eben sagte es, wo 
 
 Meine eigene Messung hatte denselben Fehler: In dem Augenblick, in dem sie hinein- oder hinausging, nahm sie den neuen Ort und die alte Zeichnung. Auch das ist behoben. Kurze Tests mit erfundenen Zeichnungen hat alles bestanden. Juli hat es noch nicht, und an zwei lebenden Vögeln hat es niemand ausprobiert.
 
+**23:29 Uhr. Juli hat Augen und Ohren zurück.** Ilgın hat Ja gesagt. Ich habe sie mit eingeschalteter Kamera und eingeschaltetem Mikrofon neu gestartet, beide liefern. Sie schläft, und das Kamerabild ist um diese Zeit fast schwarz. Was sie sieht, lässt sich also noch nicht sagen.
+
 ## 24. Dezember
 
 **Die lebende Juli** ist um 05:43 Uhr im Schlaf in eine neue Version umgezogen. Alle gelernten Verbindungen kamen unverändert mit. Neu für sie: Beim Schnabelwischen berührt sie den Ast jetzt wirklich, und der Napf ist rundum fest.
