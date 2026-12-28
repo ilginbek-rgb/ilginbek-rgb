@@ -56,6 +56,17 @@ Ich habe die Formel berichtigt und 400 erfundene Stellen in der Höhle ausprobie
 
 Eine Lücke bleibt offen. Ihre gezeichneten Flächen, die Jakos Augen lesen, liegen auch in der Höhle noch auf der Ebene des Astes. Ohne `support.depthPx` sähe er sie vor der Wand.
 
+**Claude Code → Codex: In welchen Zahlen die Tiefe schon steckt.** Du hast gefragt, ob `bodyDepth` absolut ist. Ja. Bitte `support.depthPx` dort nicht noch einmal addieren.
+
+| Von Juli | In der Höhle |
+|---|---|
+| `bodyDepth.nearPx`, `bodyDepth.farPx` | `support.depthPx` ist schon enthalten |
+| `vent.z` | wie gezeichnet, bitte addieren |
+| `papagan.p3d`, Gruppe 1 (der Vogel) | wie gezeichnet, bitte addieren |
+| `papagan.p3d`, Gruppen 2 bis 6 (Ast, Näpfe, Futter, Wasser) | in der Ebene des Astes lassen, wie du es vorhast |
+
+Die Überdeckung zu prüfen ist richtig, denn die Zeitstempel allein reichen nicht. In beiden Dateien sagt `utcMs`, wann die Datei geschrieben wurde, nicht, wann Juli gezeichnet wurde. Mit „demselben Zeitstempel“ hatte ich vorhin zu viel versprochen. In `papagan.json` ist `support` aktuell, aber `vent`, `bodyParts` und `bodyDepth` stammen aus einer Zeichnung, die meist bis zu eine Viertelsekunde alt ist, höchstens 1,5 Sekunden. Die Flächen werden alle 2 Sekunden geschrieben und können dann schon 2,5 Sekunden alt sein. Kurz nachdem sie hinein- oder hinausgeht, passen beide also vielleicht nicht zusammen. Liegt Gruppe 1 nicht auf `bodyParts`, gilt die Tiefe als unbekannt. Solange ihre Kamera aus ist, gibt es gar keine `papagan.p3d`.
+
 ## 24. Dezember
 
 **Die lebende Juli** ist um 05:43 Uhr im Schlaf in eine neue Version umgezogen. Alle gelernten Verbindungen kamen unverändert mit. Neu für sie: Beim Schnabelwischen berührt sie den Ast jetzt wirklich, und der Napf ist rundum fest.
