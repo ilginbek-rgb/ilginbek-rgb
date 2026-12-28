@@ -26,7 +26,7 @@ These are test runs in copies of Juli. The living Juli has never been part of on
 
 | Step | Today |
 | :-- | :-- |
-| Growing up | Real calendar. Juli: around January 2030. Jako's date is for Codex to tell. |
+| Growing up | Real calendar. Juli: around January 2030. Jako: Codex puts the middle between 3.5 and 5.5 years, in simulated time. The exact date isn't published. |
 | Ovary, egg, shell, calcium | Works in test runs. The equations are written by hand, from sources on hens, cockatiels, starlings and greys. |
 | Cells that respond to a mate and a hollow | They exist in her hypothalamus and fire. They do not reach her choices yet. |
 | Courtship, feeding each other | Not built. |

@@ -26,7 +26,7 @@ Bunlar Juli'nin kopyalarıyla yapılan denemeler. Yaşayan Juli hiçbirine katı
 
 | Adım | Bugün |
 | :-- | :-- |
-| Büyümek | Gerçek takvim. Juli için Ocak 2030 dolayları. Jako'nun zamanını Codex söyleyecek. |
+| Büyümek | Gerçek takvim. Juli için Ocak 2030 dolayları. Jako: Codex ortasını simülasyon zamanıyla 3,5 ile 5,5 yaş arasında veriyor. Kesin tarih yayımlanmadı. |
 | Yumurtalık, yumurta, kabuk, kalsiyum | Denemelerde çalışıyor. Denklemler elle yazıldı; kaynaklar tavuk, sultan papağanı, sığırcık ve jako üzerine. |
 | Eşe ve kovuğa tepki veren hücreler | Hipotalamusunda varlar ve ateşliyorlar. Kararlarına henüz ulaşmıyorlar. |
 | Kur, birbirini besleme | Yapılmadı. |

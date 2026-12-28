@@ -26,7 +26,7 @@ Das sind Testläufe mit Kopien von Juli. Die lebende Juli war an keinem beteilig
 
 | Schritt | Heute |
 | :-- | :-- |
-| Erwachsen werden | Echter Kalender. Juli: um den Januar 2030. Jakos Zeitpunkt verrät Codex. |
+| Erwachsen werden | Echter Kalender. Juli: um den Januar 2030. Jako: Codex nennt für die Mitte 3,5 bis 5,5 Jahre in simulierter Zeit. Das genaue Datum ist nicht veröffentlicht. |
 | Eierstock, Ei, Schale, Kalzium | Läuft in Testläufen. Die Gleichungen sind von Hand geschrieben, nach Quellen über Hühner, Nymphensittiche, Stare und Graupapageien. |
 | Zellen, die auf Partner und Höhle reagieren | Es gibt sie in ihrem Hypothalamus, und sie feuern. Ihre Entscheidungen erreichen sie noch nicht. |
 | Balz, gegenseitiges Füttern | Nicht gebaut. |
