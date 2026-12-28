@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Does a word need its usual neighbours?
+
+Imagine hearing “red” only in “red ball”. What would you expect when you first hear “red cup”? A model can do well by remembering a familiar phrase. We wanted to see how much of its prediction survives a change of company.
+
+**Offline result** · We used invented words and two signals. One stayed linked to the extra word. The other disappeared whenever the surrounding words were new. The new estimate correctly dropped the second prediction to zero. It was also too cautious about the first. [Both results and the code](research.md#words-in-new-company) are available for inspection.
+
+Jako keeps the original prediction alongside the new estimate. The running session was untouched. This change gives no instruction to speak, approach or respond. All 3,998 Windows checks passed.
+
 ## 28 December 2026 · What could a foot learn from a colour?
 
 Imagine Jako gripping a branch while his eyelid dips. The toes feel pressure. The eye sees less light. Could the model accidentally learn that the branch changes colour with the pressure?

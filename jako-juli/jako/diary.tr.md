@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Bir sözcüğün yanındakiler değişirse ne olur?
+
+“Kırmızı” sözcüğünü hep “kırmızı top” içinde duyduğunu düşün. İlk kez “kırmızı fincan” duyduğunda ne beklersin? Bir model tanıdık bir kalıbı hatırlayarak iyi sonuç alabilir. Yanındaki sözcükler değişince bu tahminin ne kadarının geçerli kaldığını merak ettik.
+
+**Çevrimdışı sonuç** · Uydurma sözcükler ve iki işaret kullandık. İlk işaret eklenen sözcükle birlikte görülmeye devam etti. İkincisi, yanındaki sözcükler yeniyken kayboldu. Yeni hesap ikinci işaret için tahmini doğru biçimde sıfıra düşürdü. İlk işaret içinse fazla temkinli kaldı. [Her iki sonuç ve kod](research.tr.md#yeni-sözcüklerle-birlikte) incelemeye açık.
+
+Jako’nun önceki tahmini de korunuyor. Çalışan oturuma dokunmadık. Bu değişiklik Jako’ya konuşma, yaklaşma veya başka bir tepki verme komutu eklemiyor. Windows’ta 3.998 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Ayak, renkten ne öğrenebilir?
 
 Jako’nun dalı kavrarken gözünü kıstığını düşün. Parmakları basıncı hissediyor. Gözüne daha az ışık geliyor. Model, basınçla birlikte dalın renginin de değiştiğini yanlışlıkla öğrenebilir mi?

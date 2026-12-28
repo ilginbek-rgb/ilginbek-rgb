@@ -106,6 +106,52 @@ namespace Tunek
         }
     }
 
+    // Does an existing word/cue contrast survive a complete change of
+    // companions? Each order learns an attenuation from the other order.
+    // The target is the signed cue difference, in [-1,1]. No speech,
+    // companion numbers or sentence patterns are part of these totals.
+    public sealed class ContextTransfer
+    {
+        public sealed class TransferOrder
+        {
+            [XmlAttribute] public long Count;
+            [XmlAttribute] public double Energy,Cross,Gain;
+            // Ridge fit through zero. Weak evidence may attenuate the
+            // original forecast, never reverse it or increase its magnitude.
+            internal double Scale {get{return Life.Unit(Cross/(1+Energy));}}
+            internal void Observe(double prediction,double outcome,TransferOrder opposite){
+                double adjusted=opposite.Scale*prediction;
+                Gain+=adjusted*(2*outcome-adjusted);
+                Energy+=prediction*prediction;
+                Cross+=prediction*outcome;
+                Count++;
+            }
+            internal bool Valid(long limit){
+                if(Count<0||Count>limit||!(Energy>=0&&Energy<=Count))return false;
+                double bound=Math.Sqrt(Count*Energy);
+                return Math.Abs(Cross)<=bound+1e-10&&Gain>=-2*bound-Energy-1e-10&&
+                    Gain<=Count&&Gain<=2*bound+1e-10&&(Energy>0||Cross==0&&Gain==0);
+            }
+        }
+        public TransferOrder First=new TransferOrder(),Second=new TransferOrder();
+        internal void Observe(bool earlier,double prediction,bool seen,bool background){
+            (earlier?First:Second).Observe(prediction,(seen?1:0)-(background?1:0),earlier?Second:First);
+        }
+        // Keep a lack of support distinct from evidence for no transfer.
+        internal double? Forecast(bool earlier,double prediction){
+            if(First.Count<LocalContext.Minimum||Second.Count<LocalContext.Minimum||
+               First.Energy==0||Second.Energy==0)return null;
+            return (earlier?Second:First).Scale*prediction;
+        }
+        internal bool Valid(MatchedContext ordered){
+            if(ordered==null||!ordered.Pairs.BothOrders||First==null||Second==null)return false;
+            return First.Valid(ordered.Pairs.First.Count-LocalContext.Minimum)&&
+                Second.Valid(ordered.Pairs.Second.Count-LocalContext.Minimum)&&
+                First.Count+Second.Count>0&&First.Count+Second.Count<=ordered.Probes&&
+                (First.Energy>0||Second.Gain==0)&&(Second.Energy>0||First.Gain==0);
+        }
+    }
+
     // Transient state belongs to one sensor band. Do not retain tokens,
     // camera frames or any part of an unfinished comparison in the save.
     internal sealed class ContextWindow
@@ -114,6 +160,7 @@ namespace Tunek
         readonly List<WordExperience> eligible=new List<WordExperience>();
         readonly sbyte[] previous=new sbyte[LanguageMemory.Dimensions];
         int[] sequence;
+        int? firstExcept;
         bool incomplete;
         string session;
         int series;
@@ -121,7 +168,7 @@ namespace Tunek
         const double Lifetime=120;
         internal void Clear(){
             heard.Clear();eligible.Clear();Array.Clear(previous,0,previous.Length);
-            session=null;sequence=null;incomplete=false;last=used=double.NegativeInfinity;
+            session=null;sequence=null;firstExcept=null;incomplete=false;last=used=double.NegativeInfinity;
         }
         // Removing the one extra occurrence must recover every other
         // token in order, including repeats. No hash or stored phrase.
@@ -135,8 +182,15 @@ namespace Tunek
             }
             return matched==shorter.Length;
         }
-        void Compare(WordExperience word,bool earlier,bool matched,int[] current,int band,double[] scene,HashSet<int> uncertain){
-            bool ordered=matched&&SingleInsertion(earlier?sequence:current,earlier?current:sequence,word.Voice.Number);
+        void Compare(WordExperience word,bool earlier,bool matched,ReceptiveWindow current,int band,double[] scene,HashSet<int> uncertain){
+            int id=word.Voice.Number;
+            var shorter=earlier?current.Sequence:sequence;
+            bool ordered=matched&&SingleInsertion(earlier?sequence:current.Sequence,shorter,id);
+            // The familiar word must be the sole addition. Every other
+            // type has its first independent hearing in the first window
+            // and its second in the next, whichever contains the addition.
+            bool newCompany=ordered&&shorter.Length>0&&firstExcept==(earlier?id:0)&&
+                current.SecondExcept==(earlier?0:id);
             foreach(var link in word.Receptive.Links){
                 int k=link.Cue;
                 if(ReceptiveMemory.Band(k)!=band||previous[k]<0||
@@ -152,7 +206,7 @@ namespace Tunek
                     if(link.Matched==null)link.Matched=new MatchedContext();
                     // The ordered subset competes with the type-matched
                     // estimate before the latter receives this outcome.
-                    if(ordered)link.ObserveOrdered(earlier,seen,background);
+                    if(ordered)link.ObserveOrdered(earlier,seen,background,newCompany);
                     link.Matched.Observe(link.Local,earlier,seen,background);
                 }
                 link.Local.Observe(earlier,seen,background);
@@ -181,14 +235,14 @@ namespace Tunek
                     (heard.Count==current.Count+1&&current.IsSubsetOf(heard)||
                      current.Count==heard.Count+1&&heard.IsSubsetOf(current));
                 if(!w.Incomplete)foreach(var word in eligible)
-                    if(!current.Contains(word.Voice.Number))Compare(word,true,matched,w.Sequence,band,scene,uncertain);
+                    if(!current.Contains(word.Voice.Number))Compare(word,true,matched,w,band,scene,uncertain);
                 if(!incomplete)foreach(var word in w.Active)
-                    if(!heard.Contains(word.Voice.Number))Compare(word,false,matched,w.Sequence,band,scene,uncertain);
+                    if(!heard.Contains(word.Voice.Number))Compare(word,false,matched,w,band,scene,uncertain);
                 Clear();session=w.Session;series=w.Series;used=last=w.At;
                 return;
             }
             // In a burst keep only the latest unpaired opportunity.
-            eligible.Clear();heard.Clear();sequence=w.Sequence;incomplete=w.Incomplete;
+            eligible.Clear();heard.Clear();sequence=w.Sequence;firstExcept=w.FirstExcept;incomplete=w.Incomplete;
             foreach(var word in w.Active){eligible.Add(word);heard.Add(word.Voice.Number);}
             foreach(var word in w.Repeated)heard.Add(word.Voice.Number);
             for(int i=0;i<scene.Length;i++)if(ReceptiveMemory.Band(i)==band)

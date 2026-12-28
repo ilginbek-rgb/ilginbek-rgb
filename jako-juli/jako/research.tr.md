@@ -14,6 +14,33 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yeni sözcüklerle birlikte
+
+“Kırmızı top” ile “kırmızı fincan” örneğinde bir sözcük ortak. [Çevrimdışı kontrolde](tests/ContextTransferChecks.cs#L13-L79) yapay simgeler kullandık. Önce `X A` ile `A` karşılaştırılıyor. Model bu ikisini her iki sırada da gördükten sonra tahmininin `B` ve `X B` için ne kadar geçerli kaldığına bakıyoruz. Ölçtüğümüz değer, işaretin `X` varken ve yokken görülmesi arasındaki fark. −1 ile +1 arasında değişiyor.
+
+**Ne zaman yeni sayılıyor?** Model, eşlik eden her sözcüğü bu iki zaman aralığında [ilk ve ikinci kez bağımsız olarak duymuş](src/ReceptiveMemory.cs#L18-L58) olmalı. `X` çıkarıldığında kalan sözcüklerin sırası ve tekrar sayıları aynı olmalı. Model, her sözcüğü kaç kez duyduğunu ses işlendiği anda belirliyor. Geciken kamera sonucu bu sayıları sonradan değiştiremiyor. Bu katı koşullar altında çok az örnek birikebilir. Bilinen sözcüklerin farklı sırayla söylenmesi bu ölçüme girmiyor.
+
+**Model ne öğreniyor?** [Her sıra için](src/LocalContext.cs#L109-L158) tahmini ne kadar azaltacağını daha önce ters sırada aldığı sonuçlardan öğreniyor. Katsayıyı bulmak için tahmin ile sonucun çarpımlarını topluyoruz. Bu toplamı, tahminlerin kareleri toplamının bir fazlasına bölüp sonucu 0 ile 1 arasında tutuyoruz. [Önceki tahmin](src/ReceptiveMemory.cs#L405-L443) korunuyor. İkinci tahmin için her iki sırada da en az üç uygun çift ve sıfırdan farklı en az bir tahmin gerekiyor. Bu bellek izi her sıra için dört toplam saklıyor. Cümle, eşlikçi listesi veya ses kaydı tutmuyor.
+
+| Sonraki 10 yeni çiftte ortalama karesel hata | Önceki tahmin | Uyarlanmış tahmin |
+|---|---:|---:|
+| İşaret X ile birlikte görülmeye devam etti | 0,00306 | 0,02760 |
+| İşaret tanıdık kalıba bağlıydı | 0,65748 | 0,00000 |
+
+Düşük değer daha iyi. 16 yeni çiftin ilk altısı hesap için dayanak sağladı. Sonraki her çiftin tahminini o çiftin ilk sözcükleri gelmeden okuduk. Uyarlama eski ilişki bozulduğunda işe yaradı, ilişki sürdüğünde tahmini zayıflattı. Ayrıca 202 yapay konuşma aralığını [önceki sürümle](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/92f1bacb3608c7f457c96099a906b1053fa89dd9) karşılaştırdık. Dört yeni özet kaydını karşılaştırmanın dışında tuttuğumuzda kaydedilen dil belleği iki sürümde de aynıydı.
+
+**Temkinli olmak ne zaman işe yarıyor?** [Duyarlılık analizinde](tests/Measure-ContextTransfer.ps1) ilk tahmini 0,8’de sabit tuttuk. Olası sonuçlar 0 ve 1. Sunuş sırasını her çiftte değiştirerek 12 çift için mümkün olan 4.096 dizinin tamamını hesapladık. Sonuçların birbirinden bağımsız olduğunu varsayarak son altı hatayı her dizinin gerçekleşme olasılığına göre ağırlıklandırdık.
+
+| Sonucun 1 olma olasılığı | Önceki hata | Uyarlanmış hata |
+|---:|---:|---:|
+| %0 | 0,64 | 0,00000 |
+| %25 | 0,49 | 0,21511 |
+| %50 | 0,34 | 0,29879 |
+| %75 | 0,19 | 0,25104 |
+| %100 | 0,04 | 0,07186 |
+
+Önce `.\build.ps1 -Test`, ardından `powershell.exe -NoProfile -File .\tests\Measure-ContextTransfer.ps1` komutunu çalıştır. İlk kullanım ile alıştırmayı ayrı değerlendirme fikrinde *The Alex Studies* kitabının [1. bölümünden](https://ereader.perlego.com/1/book/1812692/7) ve [2. bölümünden](https://ereader.perlego.com/1/book/1812692/8) yararlandık. Bu yazılım kontrolleri bir kuşun sözcüğü anladığını göstermiyor.
+
 ## Renk ve kavrama
 
 [*The Alex Studies* kitabının 3. bölümü](https://ereader.perlego.com/1/book/1812692/9), bir hayvanın bir malzemeye bakarak neyi ayırt edebildiği ve ona dokunarak ne öğrendiği sorusunu gündeme getiriyor. Bu ayrımdan yola çıkarak modelin iki duyudan aldığı bilgileri kontrol ettik. Basınç değerlerini, renk eşiklerini ve göz kapağı açıklıklarını biz belirledik.

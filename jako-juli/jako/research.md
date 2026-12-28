@@ -14,6 +14,33 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Words in new company
+
+In the illustration “red ball” and “red cup” share a word. The actual [offline test](tests/ContextTransferChecks.cs#L13-L79) uses synthetic symbols. We first compare `X A` with `A`. When the model has seen that comparison in both orders, we ask how well its forecast holds for `B` and `X B`. The target is the difference in a signal’s presence with and without `X`, from −1 to +1.
+
+**What counts as new?** Every companion must have its [first and second independent hearings](src/ReceptiveMemory.cs#L18-L58) in those two windows. The remaining words must match in order and number. We take the hearing counts when the sound is processed so a delayed camera result cannot change them. This strict rule can leave few eligible examples. A familiar word in a new arrangement falls outside it.
+
+**What changes?** [Each order](src/LocalContext.cs#L109-L158) learns how far to reduce a forecast from past pairs in the opposite order. The multiplier is the sum of prediction × outcome divided by one plus the sum of squared predictions, clipped to [0, 1]. [The original forecast](src/ReceptiveMemory.cs#L405-L443) stays available. A separate estimate needs three eligible pairs in each order and a nonzero prediction in each direction. This trace saves four totals per order. It stores no phrase, companion list or audio.
+
+| Mean squared error over the next 10 new pairs | Original | Adjusted |
+|---|---:|---:|
+| Signal stayed with X | 0.00306 | 0.02760 |
+| Signal depended on the familiar phrase | 0.65748 | 0.00000 |
+
+Lower is better. The first six of 16 new pairs established support. Each later forecast was read before either window of its pair. The estimate helped when the old association failed and cost precision when the association held. A separate comparison with [the previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/92f1bacb3608c7f457c96099a906b1053fa89dd9) produced identical saved language data across 202 synthetic windows after removing the four new aggregate records.
+
+**How often does caution help?** The [sensitivity check](tests/Measure-ContextTransfer.ps1) holds the original prediction at 0.8. The only possible outcomes are 0 and 1. It enumerates all 4,096 sequences of 12 pairs, alternates the order, then weights the last six errors by the probability of each sequence assuming independent outcomes.
+
+| Chance of outcome 1 | Original error | Adjusted error |
+|---:|---:|---:|
+| 0% | 0.64 | 0.00000 |
+| 25% | 0.49 | 0.21511 |
+| 50% | 0.34 | 0.29879 |
+| 75% | 0.19 | 0.25104 |
+| 100% | 0.04 | 0.07186 |
+
+Run `.\build.ps1 -Test`, then `powershell.exe -NoProfile -File .\tests\Measure-ContextTransfer.ps1`. The distinction between first use and practice draws on [chapter 1](https://ereader.perlego.com/1/book/1812692/7) and [chapter 2](https://ereader.perlego.com/1/book/1812692/8) of *The Alex Studies*. These software checks cannot establish whether a bird understands a word.
+
 ## Colour and grip
 
 [Chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) raises a question about what an animal can tell by looking at a material and what it can learn by touching it. We used that distinction to check two inputs to the model. The pressure values, colour thresholds and lid settings are engineering choices.

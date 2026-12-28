@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Braucht ein Wort seine gewohnten Nachbarn?
+
+Stell dir vor, du hörst „roter“ immer nur in „roter Ball“. Was erwartest du beim ersten „roter Becher“? Ein Modell kann mit einer vertrauten Wortfolge gut abschneiden. Uns interessiert, wie viel von seiner Vorhersage bei neuen Begleitwörtern Bestand hat.
+
+**Ergebnis im Offline-Test** · Wir verwendeten erfundene Wörter und zwei Signale. Eines blieb mit dem zusätzlichen Wort verbunden. Das andere verschwand, sobald die Begleitwörter neu waren. Die neue Schätzung senkte die zweite Vorhersage zutreffend auf null. Beim ersten Signal war sie zu vorsichtig. [Beide Ergebnisse und der Code](research.de.md#wörter-in-neuer-umgebung) sind einsehbar.
+
+Jako behält die ursprüngliche Vorhersage neben der neuen Schätzung. Die laufende Sitzung blieb unberührt. Die Änderung gibt weder eine Äußerung noch eine Annäherung oder eine andere Reaktion vor. Alle 3.998 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Was kann ein Fuß aus einer Farbe lernen?
 
 Stell dir vor, Jako umklammert einen Ast und blinzelt. Die Zehen spüren Druck. Das Auge erhält weniger Licht. Kann das Modell dabei irrtümlich lernen, dass sich mit dem Druck auch die Farbe des Astes ändert?

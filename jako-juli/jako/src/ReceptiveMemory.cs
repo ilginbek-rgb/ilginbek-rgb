@@ -15,11 +15,28 @@ namespace Tunek
         internal int[] Sequence {get;private set;}
         internal bool Incomplete {get;private set;}
 
+        // Snapshot the hearing counts here. By the time the camera result
+        // arrives a companion may already have occurred in another clip.
+        // Zero means all words qualify, a negative number is the sole
+        // exception, and null means this cannot be a new companion set.
+        internal int? FirstExcept {get;private set;}
+        internal int? SecondExcept {get;private set;}
+        int? Except(int count){
+            if(Repeated.Count!=0||Active.Count==0)return null;
+            int exception=0;
+            foreach(var word in Active){
+                if(word.Voice.Heard==count)continue;
+                if(exception!=0||word.Voice.Number>=0)return null;
+                exception=word.Voice.Number;
+            }
+            return exception;
+        }
+
         // Read order and multiplicity from the original decoded tokens
         // instead of the grouped types. Only transient word numbers travel with
         // delayed observations. Never infer order from decoder arrival.
         internal void RecordSequence(LanguageMemory memory,IList<HeardWord> tokens,WordClock? clock,double now){
-            Sequence=null;
+            Sequence=null;FirstExcept=SecondExcept=null;
             // Missing types and unknown timing are distinct. An untimed
             // but complete list still tells us which companions were heard.
             Incomplete=false;
@@ -37,6 +54,7 @@ namespace Tunek
                 last=to;
             }
             Sequence=ids;
+            FirstExcept=Except(1);SecondExcept=Except(2);
         }
 
         internal void RecordCompany(double[] scene,int available){
@@ -384,6 +402,11 @@ namespace Tunek
         public CueReliability Reliability;
         public LocalContext Local;
         public MatchedContext Matched,Ordered;
+        public ContextTransfer Transfer;
+        internal double? TransferForecast(bool earlier){
+            double? prediction=OrderedForecast;
+            return Transfer==null||!prediction.HasValue?null:Transfer.Forecast(earlier,prediction.Value);
+        }
         // Difference predicted when only this decoded word varies. Missing
         // support must remain distinguishable from a measured zero contrast.
         [System.Xml.Serialization.XmlIgnore] public double? MatchedContrast {get{
@@ -397,13 +420,18 @@ namespace Tunek
         }}
         [System.Xml.Serialization.XmlAttribute] public double OrderedGain;
         public bool ShouldSerializeOrderedGain(){return Ordered!=null&&Ordered.Probes>0;}
-        internal void ObserveOrdered(bool earlier,bool seen,bool background){
+        internal void ObserveOrdered(bool earlier,bool seen,bool background,bool newCompany){
             if(Ordered==null)Ordered=new MatchedContext();
             // Compare both complete forecasts, not just the two components
             // used to fit the narrower one. A loss is evidence too.
             if(Ordered.Pairs.BothOrders){
                 double outcome=(seen?1:0)-(background?1:0);
-                double a=MatchedForecast.Value-outcome,b=OrderedForecast.Value-outcome;
+                double forecast=OrderedForecast.Value;
+                if(newCompany){
+                    if(Transfer==null)Transfer=new ContextTransfer();
+                    Transfer.Observe(earlier,forecast,seen,background);
+                }
+                double a=MatchedForecast.Value-outcome,b=forecast-outcome;
                 OrderedGain+=(a*a-b*b-OrderedGain)/(Ordered.Probes+1);
             }
             Ordered.Observe(Matched.Pairs,earlier,seen,background);
@@ -531,6 +559,7 @@ namespace Tunek
                    link.Matched!=null&&!link.Matched.Valid(link.Local,link.Hits,Trials[b],present-link.Hits,Windows(pool,b)-Trials[b])||
                    link.Ordered!=null&&(link.Matched==null||link.Ordered.Probes>link.Matched.Probes||
                        !link.Ordered.Valid(link.Matched.Pairs,link.Hits,Trials[b],present-link.Hits,Windows(pool,b)-Trials[b]))||
+                   link.Transfer!=null&&!link.Transfer.Valid(link.Ordered)||
                    !(link.OrderedGain>=-4&&link.OrderedGain<=4)||!link.ShouldSerializeOrderedGain()&&link.OrderedGain!=0||
                    link.CameraGain!=null&&(b!=2||link.CameraGain.Unresolved>Trials[b]-link.Hits||
                        !link.CameraGain.Valid(link.Probes))||

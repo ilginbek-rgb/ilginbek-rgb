@@ -75,6 +75,7 @@ namespace Tunek
             Check(syn.Local!=null&&syn.Local.Second.WithOnly==1,"Kesintiden sonraki ilk uygun çift doğru yönde tek kez sayılıyor");
             MatchedContextChecks(Path.Combine(dir,"matched"));
             OrderedContextChecks(Path.Combine(dir,"ordered"));
+            ContextTransferChecks(Path.Combine(dir,"transfer"));
         }
 
         static HeardWord[] OrderedTokens(string sentence){
