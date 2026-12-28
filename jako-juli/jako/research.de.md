@@ -14,9 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Ruf in drei Teilen
+
+Wie stark darf ein Laut variieren und trotzdem eine ähnliche Spur hinterlassen? Die akustischen Vergleiche in [Kapitel 15 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) gaben den Anstoß zu dieser Frage. Wir variierten die Dauer künstlicher Töne. Das [Modell](src/PeerRecognition.cs#L28-L79) erfasst für jedes Drittel eines Rufs zwölf Frequenzbänder. Liegt ein Zeitfenster auf einer Grenze, verteilt sich sein Beitrag jetzt anteilig. Bei der Prüfung, ob der Laut einen klaren Ton hat, zählt dieses Fenster weiterhin nur einmal.
+
+![Abstand zwischen zwei um 10 ms verschieden langen Testtönen. Die alte orange Kurve verläuft bei allen 42 Längen im Zickzack über der neuen türkisen Kurve.](call-timing.svg)
+
+**Grafik lesen** · Die waagerechte Achse zeigt die längere Dauer in Millisekunden. Jeder Punkt mittelt zwölf Vergleiche mit demselben, um 10 ms kürzeren Frequenzverlauf. Kleinere Werte bedeuten ähnlichere Spuren. Orange Quadrate zeigen die [frühere Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/78bc9126a70b8a2439437093a683a99e14b67de6), türkisfarbene Kreise die neue.
+
+- **Dauer** · Der Abstand sank bei allen 504 Vergleichen. Der größte Abstand fiel von 0,0712 auf 0,0170.
+- **Richtung** · Bei 252 Vergleichen gleich langer steigender und fallender Töne stieg der kleinste Abstand von 0,6503 auf 0,6686. Beide Versionen trennten die Richtungen bereits an der [Schwelle von 0,36](src/PeerRecognition.cs#L101-L118). Die Messwerte wurden stabiler.
+- **Gedächtnis** · Jedes Muster umfasst weiterhin 36 Byte. Gespeicherte Spuren bleiben unverändert. Beim direkten Vergleich der Versionen änderte sich bei 336 von 516 künstlichen Tönen mindestens ein Byte. Alle 516 blieben innerhalb eines Abstands von 0,36 zur früheren Spur. Echte Rufe nahe der Schwelle können anders ausfallen.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 für jede Version [`.\tests\Measure-CallTiming.ps1`](tests/Measure-CallTiming.ps1) in einem neuen Prozess starten und mit `-BuildFolder` das jeweilige Verzeichnis angeben. Für den Versionsvergleich mit identischen Eingaben auch den zweiten Ordner mit `-CompareFolder` angeben. Das Skript erzeugt in drei Frequenzbereichen lineare und quadratische Verläufe in beiden Richtungen. Es spielt keinen Ton ab. [Weitere Prüfungen](tests/CallPhaseChecks.cs) decken alle Längen von 7 bis 250 berücksichtigten Zeitfenstern ab.
+
 ## Wer hat den Laut erzeugt?
 
-Derselbe Laut in einer anderen Umgebung kann die vermutete Quelle infrage stellen. [Kapitel 2 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) gab den Anstoß, den Kontext zu variieren. Hier prüfen wir nur den [Wert für einen bestimmten Vogel](src/PeerRecognition.cs#L350-L355). Das Modell zieht von der Übereinstimmung mit diesem Vogel den stärksten Vergleichswert aus dem Raum oder von einem anderen Vogel ab.
+Derselbe Laut in einer anderen Umgebung kann die vermutete Quelle infrage stellen. [Kapitel 2 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) gab den Anstoß, den Kontext zu variieren. Hier prüfen wir nur den [Wert für einen bestimmten Vogel](src/PeerRecognition.cs#L370-L375). Das Modell zieht von der Übereinstimmung mit diesem Vogel den stärksten Vergleichswert aus dem Raum oder von einem anderen Vogel ab.
 
 ![In A fiel der frühere Wert nach sechs weiteren Rufen von eins auf null. In B stieg er nach zwölf weiteren Raumgeräuschen von null auf eins. Beide korrigierten Werte bleiben konstant.](call-retention.svg)
 
@@ -25,7 +39,7 @@ Derselbe Laut in einer anderen Umgebung kann die vermutete Quelle infrage stelle
 - **A** · Nur ein Vogel war mit dem Laut verbunden. Sechs weitere Rufe desselben Vogels verdrängten früher die erste Spur.
 - **B** · Der Laut war aus dem Raum ebenso vertraut. Zwölf weitere Raumgeräusche löschten früher diesen Hinweis.
 
-[Verschiedene Muster](src/PeerRecognition.cs#L81-L116) bleiben jetzt nebeneinander erhalten. Wiederholungen eines Musters beim selben Besuch zählen weiterhin nur einmal. Neue Hinweise aus dem Raum oder von anderen Vögeln können den Wert senken. Mehr Muster brauchen Speicherplatz und Suchzeit. Bei [verspäteten Messungen](src/AmbientTimeline.cs#L25-L31) lassen sich unveränderte Einträge erneut verwenden.
+[Verschiedene Muster](src/PeerRecognition.cs#L101-L136) bleiben jetzt nebeneinander erhalten. Wiederholungen eines Musters beim selben Besuch zählen weiterhin nur einmal. Neue Hinweise aus dem Raum oder von anderen Vögeln können den Wert senken. Mehr Muster brauchen Speicherplatz und Suchzeit. Bei [verspäteten Messungen](src/AmbientTimeline.cs#L25-L31) lassen sich unveränderte Einträge erneut verwenden.
 
 **Offline nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1) starten. Für die orangefarbenen Punkte dasselbe Skript in einem neuen Prozess mit `-BuildFolder` und dem Ordner der früheren Version aufrufen. [Eine zweite Prüfung](tests/CallRepertoireChecks.cs) nutzte 144 bewusst unterschiedliche künstliche Muster in beiden Reihenfolgen. Als ein Teil der Energie ins benachbarte Frequenzband wechselte, ergab sich bei allen 144 der erwartete niedrigere Wert. Die Prüfung beginnt nach der Klanganalyse. Die Erkennungsrate für echte Rufe bleibt offen.
 

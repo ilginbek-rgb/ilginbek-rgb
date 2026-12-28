@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="436" viewBox="0 0 1000 436" role="img" aria-labelledby="title description">
+  <title id="title">Jako · n = 504 · Δt = 10 ms</title>
+  <desc id="description">Mean distance between sound patterns 10 ms apart in duration. Mittlerer Abstand von Klangmustern bei 10 ms Längenunterschied. Aralarında 10 ms süre farkı olan ses örüntülerinin ortalama uzaklığı. 0.0228 → 0.0038.</desc>
+  <rect width="1000" height="436" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#c2d7de" font-size="17" text-anchor="middle">
+    <text x="88" y="46" font-weight="600" font-size="21" fill="#ffffff" text-anchor="start">Δt = 10 ms</text>
+    <text x="241" y="46" text-anchor="start">n = 504</text>
+    <rect x="598" y="32" width="12" height="12" fill="#f6b96b"/>
+    <text x="680" y="46" font-weight="600" font-size="23" fill="#f6b96b">0.0228</text>
+    <text x="773" y="46" font-size="24">→</text>
+    <circle cx="829" cy="38" r="7" fill="#61e3dc"/>
+    <text x="901" y="46" font-weight="600" font-size="23" fill="#61e3dc">0.0038</text>
+    <path d="M90 364H951" stroke="#395562"/><text x="65" y="370" text-anchor="end">0.00</text>
+    <path d="M90 316H951" stroke="#395562"/><text x="65" y="322" text-anchor="end">0.01</text>
+    <path d="M90 268H951" stroke="#395562"/><text x="65" y="274" text-anchor="end">0.02</text>
+    <path d="M90 220H951" stroke="#395562"/><text x="65" y="226" text-anchor="end">0.03</text>
+    <path d="M90 172H951" stroke="#395562"/><text x="65" y="178" text-anchor="end">0.04</text>
+    <path d="M90 124H951" stroke="#395562"/><text x="65" y="130" text-anchor="end">0.05</text>
+    <path d="M90 76H951" stroke="#395562"/><text x="65" y="82" text-anchor="end">0.06</text>
+    <path d="M90 76V364" stroke="#304753"/><text x="90" y="399">190</text>
+    <path d="M195 76V364" stroke="#304753"/><text x="195" y="399">240</text>
+    <path d="M321 76V364" stroke="#304753"/><text x="321" y="399">300</text>
+    <path d="M447 76V364" stroke="#304753"/><text x="447" y="399">360</text>
+    <path d="M573 76V364" stroke="#304753"/><text x="573" y="399">420</text>
+    <path d="M699 76V364" stroke="#304753"/><text x="699" y="399">480</text>
+    <path d="M825 76V364" stroke="#304753"/><text x="825" y="399">540</text>
+    <path d="M951 76V364" stroke="#304753"/><text x="951" y="399">600 ms</text>
+    <g fill="#f6b96b">
+      <polyline fill="none" stroke="#f6b96b" stroke-width="2.7" stroke-linejoin="round" points="90,117.73 111,237.2 132,154.85 153,151.45 174,248.97 195,179.95 216,177.59 237,267.53 258,200.08 279,198.51 300,275.63 321,216.03 342,211.58 363,275.9 384,228.31 405,226.48 426,287.4 447,242.43 468,238.25 489,297.07 510,249.49 531,248.18 552,301.25 573,257.86 594,257.33 615,306.22 636,267.53 657,263.61 678,310.41 699,272.24 720,271.97 741,316.68 762,279.56 783,278.25 804,316.42 825,281.12 846,280.86 867,321.12 888,285.83 909,285.31 930,320.34 951,289.75"/>
+      <rect x="86.5" y="114.23" width="7" height="7"/><rect x="107.5" y="233.7" width="7" height="7"/><rect x="128.5" y="151.35" width="7" height="7"/><rect x="149.5" y="147.95" width="7" height="7"/><rect x="170.5" y="245.47" width="7" height="7"/><rect x="191.5" y="176.45" width="7" height="7"/><rect x="212.5" y="174.09" width="7" height="7"/><rect x="233.5" y="264.03" width="7" height="7"/><rect x="254.5" y="196.58" width="7" height="7"/><rect x="275.5" y="195.01" width="7" height="7"/><rect x="296.5" y="272.13" width="7" height="7"/><rect x="317.5" y="212.53" width="7" height="7"/><rect x="338.5" y="208.08" width="7" height="7"/><rect x="359.5" y="272.4" width="7" height="7"/><rect x="380.5" y="224.81" width="7" height="7"/><rect x="401.5" y="222.98" width="7" height="7"/><rect x="422.5" y="283.9" width="7" height="7"/><rect x="443.5" y="238.93" width="7" height="7"/><rect x="464.5" y="234.75" width="7" height="7"/><rect x="485.5" y="293.57" width="7" height="7"/><rect x="506.5" y="245.99" width="7" height="7"/><rect x="527.5" y="244.68" width="7" height="7"/><rect x="548.5" y="297.75" width="7" height="7"/><rect x="569.5" y="254.36" width="7" height="7"/><rect x="590.5" y="253.83" width="7" height="7"/><rect x="611.5" y="302.72" width="7" height="7"/><rect x="632.5" y="264.03" width="7" height="7"/><rect x="653.5" y="260.11" width="7" height="7"/><rect x="674.5" y="306.91" width="7" height="7"/><rect x="695.5" y="268.74" width="7" height="7"/><rect x="716.5" y="268.47" width="7" height="7"/><rect x="737.5" y="313.18" width="7" height="7"/><rect x="758.5" y="276.06" width="7" height="7"/><rect x="779.5" y="274.75" width="7" height="7"/><rect x="800.5" y="312.92" width="7" height="7"/><rect x="821.5" y="277.62" width="7" height="7"/><rect x="842.5" y="277.36" width="7" height="7"/><rect x="863.5" y="317.62" width="7" height="7"/><rect x="884.5" y="282.33" width="7" height="7"/><rect x="905.5" y="281.81" width="7" height="7"/><rect x="926.5" y="316.84" width="7" height="7"/><rect x="947.5" y="286.25" width="7" height="7"/>
+    </g>
+    <g fill="#61e3dc">
+      <polyline fill="none" stroke="#61e3dc" stroke-width="2.7" stroke-linejoin="round" points="90,324.52 111,320.08 132,315.37 153,329.49 174,331.84 195,330.54 216,338.12 237,336.81 258,338.9 279,341.78 300,342.3 321,338.64 342,342.04 363,344.39 384,343.08 405,343.87 426,350.41 447,345.44 468,345.96 489,348.31 510,348.84 531,350.67 552,349.62 573,349.62 594,350.93 615,351.71 636,352.24 657,353.02 678,353.54 699,354.59 720,356.68 741,354.07 762,350.93 783,353.28 804,356.16 825,356.16 846,356.16 867,356.16 888,356.42 909,354.33 930,355.11 951,354.33"/>
+      <circle cx="90" cy="324.52" r="3.6"/><circle cx="111" cy="320.08" r="3.6"/><circle cx="132" cy="315.37" r="3.6"/><circle cx="153" cy="329.49" r="3.6"/><circle cx="174" cy="331.84" r="3.6"/><circle cx="195" cy="330.54" r="3.6"/><circle cx="216" cy="338.12" r="3.6"/><circle cx="237" cy="336.81" r="3.6"/><circle cx="258" cy="338.9" r="3.6"/><circle cx="279" cy="341.78" r="3.6"/><circle cx="300" cy="342.3" r="3.6"/><circle cx="321" cy="338.64" r="3.6"/><circle cx="342" cy="342.04" r="3.6"/><circle cx="363" cy="344.39" r="3.6"/><circle cx="384" cy="343.08" r="3.6"/><circle cx="405" cy="343.87" r="3.6"/><circle cx="426" cy="350.41" r="3.6"/><circle cx="447" cy="345.44" r="3.6"/><circle cx="468" cy="345.96" r="3.6"/><circle cx="489" cy="348.31" r="3.6"/><circle cx="510" cy="348.84" r="3.6"/><circle cx="531" cy="350.67" r="3.6"/><circle cx="552" cy="349.62" r="3.6"/><circle cx="573" cy="349.62" r="3.6"/><circle cx="594" cy="350.93" r="3.6"/><circle cx="615" cy="351.71" r="3.6"/><circle cx="636" cy="352.24" r="3.6"/><circle cx="657" cy="353.02" r="3.6"/><circle cx="678" cy="353.54" r="3.6"/><circle cx="699" cy="354.59" r="3.6"/><circle cx="720" cy="356.68" r="3.6"/><circle cx="741" cy="354.07" r="3.6"/><circle cx="762" cy="350.93" r="3.6"/><circle cx="783" cy="353.28" r="3.6"/><circle cx="804" cy="356.16" r="3.6"/><circle cx="825" cy="356.16" r="3.6"/><circle cx="846" cy="356.16" r="3.6"/><circle cx="867" cy="356.16" r="3.6"/><circle cx="888" cy="356.42" r="3.6"/><circle cx="909" cy="354.33" r="3.6"/><circle cx="930" cy="355.11" r="3.6"/><circle cx="951" cy="354.33" r="3.6"/>
+    </g>
+  </g>
+</svg>

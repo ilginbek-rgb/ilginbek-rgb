@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Zehn Millisekunden länger
+
+Klingt ein ansteigender Pfiff noch vertraut, wenn er etwas länger dauert? Bei der Aufteilung in Drittel fanden wir eine Unregelmäßigkeit. Von sieben gleich langen Zeitfenstern bekam das erste Drittel drei, das letzte nur zwei. Überlappt ein Fenster die Grenze, trägt es jetzt entsprechend seiner Dauer zu beiden Seiten bei.
+
+Bei [504 Offline-Vergleichen](research.de.md#ein-ruf-in-drei-teilen) sank der mittlere Abstand zwischen zwei Varianten desselben Testtons **von 0,0228 auf 0,0038**. Steigende und fallende Tonverläufe blieben unterscheidbar. Wir ließen die laufende Sitzung unberührt. Ob Jako Julis Stimme erkennt, bleibt offen. Alle 4.034 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Ein Laut, den auch der Raum kennt
 
 Kann ein vertrauter Laut plötzlich wie das unverwechselbare Merkmal eines Vogels wirken, obwohl dieser keinen weiteren Ruf von sich gibt? Genau diesen Fehler konnten wir nachstellen. Nach zwölf anderen Geräuschen verlor Jakos altes Modell die erste Spur aus dem Raum. Der Vogel bekam daraufhin die höchstmögliche Punktzahl für den gemeinsamen Laut.

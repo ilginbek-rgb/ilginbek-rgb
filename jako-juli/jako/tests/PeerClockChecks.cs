@@ -35,6 +35,7 @@ namespace Tunek
             RoomCaptureEdges();
             AmbientCoverageChecks();
             AmbientOrderChecks();
+            CallPhaseChecks();
             PeerClockBreaks();
             PeerReplayIntervals();
             CurrentPeerVoice();

@@ -27,8 +27,19 @@ namespace Tunek
 
         internal static byte[] Describe(short[] audio,byte[] features)
         {
-            if(features==null||audio.Length>Acoustics.Rate*2.5)return null;
-            var spectrum=WordVoice.Encode(audio,features);
+            if(audio==null||features==null||audio.Length>Acoustics.Rate*2.5)return null;
+            return FromSpectrum(WordVoice.Encode(audio,features));
+        }
+
+        // Integer weights make pooling independent of summation order. Even
+        // 250 frames x 48 bins x 3 ticks at full scale fit comfortably in a long.
+        const int RelativeRange=75;
+        static readonly long[] levelWeight=Enumerable.Range(0,RelativeRange+1)
+            .Select(i=>(long)Math.Round(1e9*Math.Pow(10,-i*84.0/(255*20)))).ToArray();
+
+        internal static byte[] FromSpectrum(byte[] spectrum)
+        {
+            if(spectrum==null||spectrum.Length%WordVoice.Width!=0)return null;
             int width=WordVoice.Width,frames=spectrum.Length/width;
             var peaks=new int[frames];int peak=0;
             for(int f=0;f<frames;f++){
@@ -38,23 +49,32 @@ namespace Tunek
             if(peak<85)return null;
             var voiced=Enumerable.Range(0,frames).Where(f=>peaks[f]>=peak-55).ToArray();
             if(voiced.Length<7)return null;
-            var sums=new double[Bands*Phases];int tonal=0;
+            var sums=new long[Bands*Phases];int tonal=0;
             for(int i=0;i<voiced.Length;i++){
-                int f=voiced[i],phase=i*Phases/voiced.Length,bright=0,dominant=0;
+                // One frame spans three ticks, so each third lasts exactly
+                // voiced.Length ticks. A boundary frame contributes on both
+                // sides in proportion to overlap but counts only once below.
+                int start=i*Phases,phase=start/voiced.Length;
+                int left=Math.Min(Phases,(phase+1)*voiced.Length-start);
+                int f=voiced[i],bright=0,dominant=0;
                 for(int k=0;k<width-1;k++){
                     int relative=spectrum[f*width+1+k]-peaks[f];
                     if(relative==0)dominant=k;
                     if(relative>-30)bright++;
-                    if(relative>=-75)sums[phase*Bands+k/4]+=Math.Pow(10,relative*84.0/(255*20));
+                    if(relative < -RelativeRange)continue;
+                    int slot=phase*Bands+k/4;
+                    long weight=levelWeight[-relative];
+                    sums[slot]+=left*weight;
+                    if(left<Phases)sums[slot+Bands]+=(Phases-left)*weight;
                 }
                 if(bright<=13&&dominant>=7)tonal++;
             }
             if(tonal<voiced.Length*.45)return null;
             var shape=new byte[sums.Length];
             for(int p=0;p<Phases;p++){
-                int at=p*Bands;double total=0;
+                int at=p*Bands;long total=0;
                 for(int b=0;b<Bands;b++)total+=sums[at+b];
-                for(int b=0;b<Bands;b++)shape[at+b]=(byte)Math.Round(255*sums[at+b]/total);
+                for(int b=0;b<Bands;b++)shape[at+b]=(byte)Math.Round(255.0*sums[at+b]/total);
             }
             return shape;
         }

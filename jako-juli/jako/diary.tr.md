@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · On milisaniye daha uzun
+
+Giderek incelen bir ıslık biraz daha uzun sürse yine tanıdık gelir mi? Modelin sesi üçe bölerken yaptığı bir hatayı bulduk. Eşit uzunlukta yedi pencerenin üçünü ilk bölüme, yalnız ikisini son bölüme veriyordu. Artık sınırı aşan pencerenin her bölüme düşen süresini ayrı hesaplıyor.
+
+[504 çevrimdışı karşılaştırmada](research.tr.md#bir-çağrının-üç-bölümü) aynı test sesinin iki sürümü arasındaki ortalama uzaklık **0,0228’den 0,0038’e** düştü. İncelen ve kalınlaşan sesler birbirinden ayırt edilebilir kaldı. Canlı oturuma dokunmadık. Bu ölçüm Jako’nun Juli’yi sesinden tanıyıp tanımadığını göstermiyor. Windows’ta 4.034 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Odada da duyulan bir ses
 
 Bir kuş yeniden ses çıkarmadığı hâlde, tanıdık bir ses birden yalnız ona özgü görünebilir mi? Eski modelde tam olarak bu oldu. Jako’nun belleği birbiriyle ilgisiz on iki ortam sesinden sonra ilk sesin odada da duyulduğunu unuttu. Böylece ortak bir ses, o kuşa özgü olabileceğini gösteren en yüksek puanı aldı.

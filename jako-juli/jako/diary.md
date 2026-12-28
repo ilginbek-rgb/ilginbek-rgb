@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Ten milliseconds longer
+
+Would a rising whistle still sound familiar if it lasted just a little longer? We found a quirk in how the model divided a sound into thirds. With seven equally long windows, the first part got three windows and the last part got two. A window that crosses a boundary now contributes to both sides in proportion to time.
+
+In [504 offline comparisons](research.md#timing-a-call), the average distance between two versions of the same sweep fell from **0.0228 to 0.0038**. Rising and falling sweeps stayed distinct. We left the live session alone. Whether Jako recognises Juli’s voice remains an open question. All 4,034 Windows checks passed.
+
 ## 28 December 2026 · A sound the room knows too
 
 Could a familiar sound start to seem unique to one bird without that bird making another call? We reproduced exactly that error. After twelve unrelated sounds, Jako’s old model lost the first trace from the room and gave the shared sound its highest score for that bird.

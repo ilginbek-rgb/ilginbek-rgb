@@ -14,9 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir çağrının üç bölümü
+
+Bir ses ne kadar değişirse bellekte hâlâ benzer bir iz bırakır? Bu soruyu [*The Alex Studies* kitabının 15. bölümündeki](https://ereader.perlego.com/1/book/1812692/21) akustik karşılaştırmalardan yola çıkarak sorduk. Yapay seslerin süresini değiştirdik. [Model](src/PeerRecognition.cs#L28-L79) çağrıyı üç bölüme ayırıyor ve her bölüm için 12 frekans bandını ölçüyor. Artık sınırı aşan pencerenin katkısını iki bölüme süresi oranında paylaştırıyor. Seste belirgin bir ton olup olmadığını hesaplarken o pencereyi yine yalnızca bir kez sayıyor.
+
+![Süreleri 10 ms farklı iki test sesi arasındaki uzaklık. Önceki sürümün turuncu çizgisi 42 sürenin tamamında yeni turkuaz çizginin üzerinde zikzak çiziyor.](call-timing.svg)
+
+**Grafiği okurken** · Yatay eksen uzun olan sesin süresini milisaniye cinsinden gösteriyor. Her nokta, aynı frekans değişimini 10 ms daha kısa sürede tamamlayan seslerle yapılan 12 karşılaştırmanın ortalaması. Değer küçüldükçe izler birbirine benziyor. Turuncu kareler [önceki sürüme](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/78bc9126a70b8a2439437093a683a99e14b67de6), turkuaz daireler yeni sürüme ait.
+
+- **Süre** · 504 karşılaştırmanın hepsinde uzaklık azaldı. En büyük uzaklık 0,0712’den 0,0170’e düştü.
+- **Yön** · Süreleri eşit, biri incelen diğeri kalınlaşan sesler arasındaki 252 karşılaştırmada en küçük uzaklık 0,6503’ten 0,6686’ya yükseldi. Her iki sürüm de [0,36 eşiğinde](src/PeerRecognition.cs#L101-L118) bu sesleri zaten ayırabiliyordu. Ölçümler daha tutarlı hâle geldi.
+- **Bellek** · Örüntü başına 36 baytlık biçimi ve kayıtlı izleri koruduk. İki sürüme aynı 516 yapay sesi verdiğimizde 336 sesin izinde en az bir bayt değişti. 516 sesin tamamında eski izle yeni iz arasındaki uzaklık 0,36’nın altında kaldı. Eşiğe yakın gerçek çağrılarda sonuç farklı olabilir.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` çalıştırın. Windows PowerShell 5.1’de her sürüm için ayrı bir işlemde [`.\tests\Measure-CallTiming.ps1`](tests/Measure-CallTiming.ps1) betiğine `-BuildFolder` ile derleme klasörünü verin. Aynı girdiyi iki sürümde karşılaştırmak için diğer klasörü de `-CompareFolder` ile belirtin. Betik üç frekans aralığında doğrusal ve karesel değişen test seslerini iki yönde üretiyor. Ses çalmıyor. [Ek kontroller](tests/CallPhaseChecks.cs) 7 ile 250 arasında geçerli pencere içeren tüm uzunlukları kapsıyor.
+
 ## Ses kimden geldi?
 
-Aynı sesi başka bir ortamda duymak, sesin kaynağı hakkındaki tahminimizi değiştirebilir. [*The Alex Studies* kitabının 2. bölümünden](https://ereader.perlego.com/1/book/1812692/8) yola çıkarak bağlamı değiştirdik. Burada yalnızca [sesin bir kuşa ne kadar özgü göründüğünü](src/PeerRecognition.cs#L350-L355) ölçüyoruz. Model o kuşun eşleşme puanından, ortamın ve diğer kuşların eşleşme puanları arasındaki en yüksek değeri çıkarıyor.
+Aynı sesi başka bir ortamda duymak, sesin kaynağı hakkındaki tahminimizi değiştirebilir. [*The Alex Studies* kitabının 2. bölümünden](https://ereader.perlego.com/1/book/1812692/8) yola çıkarak bağlamı değiştirdik. Burada yalnızca [sesin bir kuşa ne kadar özgü göründüğünü](src/PeerRecognition.cs#L370-L375) ölçüyoruz. Model o kuşun eşleşme puanından, ortamın ve diğer kuşların eşleşme puanları arasındaki en yüksek değeri çıkarıyor.
 
 ![A panelinde eski puan altı yeni çağrıyla birden sıfıra düşüyor. B panelinde on iki yeni ortam sesiyle sıfırdan bire çıkıyor. Düzeltmeden sonra iki puan da sabit kalıyor.](call-retention.svg)
 
@@ -25,7 +39,7 @@ Aynı sesi başka bir ortamda duymak, sesin kaynağı hakkındaki tahminimizi de
 - **A** · İlk sesi yalnız bir kuşla ilişkilendirdik. Eskiden aynı kuşun altı farklı çağrısı daha eklenince ilk iz siliniyordu.
 - **B** · İlk ses ortamdan da aynı ölçüde tanıdıktı. Eskiden on iki farklı ortam sesi daha eklenince bu kanıt siliniyordu.
 
-[Farklı örüntüler](src/PeerRecognition.cs#L81-L116) artık birlikte saklanıyor. Bir ziyaret boyunca aynı örüntünün tekrarları yine bir kez sayılıyor. Ortamdan veya başka bir kuştan gelen yeni kanıt puanı düşürebiliyor. Örüntü sayısı arttıkça daha fazla depolama alanı ve arama süresi gerekiyor. [Geciken ölçümler](src/AmbientTimeline.cs#L25-L31) işlenirken değişmeyen kayıtlar yeniden kullanılabiliyor.
+[Farklı örüntüler](src/PeerRecognition.cs#L101-L136) artık birlikte saklanıyor. Bir ziyaret boyunca aynı örüntünün tekrarları yine bir kez sayılıyor. Ortamdan veya başka bir kuştan gelen yeni kanıt puanı düşürebiliyor. Örüntü sayısı arttıkça daha fazla depolama alanı ve arama süresi gerekiyor. [Geciken ölçümler](src/AmbientTimeline.cs#L25-L31) işlenirken değişmeyen kayıtlar yeniden kullanılabiliyor.
 
 **Çevrimdışı tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test`, ardından Windows PowerShell 5.1’de [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1) çalıştırın. Turuncu noktalar için aynı betiği yeni bir işlemde `-BuildFolder` ile önceki derlemenin klasörünü vererek çalıştırın. [İkinci kontrolde](tests/CallRepertoireChecks.cs) birbirinden kolayca ayrılacak şekilde hazırlanan 144 yapay örüntüyü hem düz hem ters sırada sunduk. Enerjinin bir kısmı komşu frekans bandına kaydığında 144’ünün de puanı beklendiği ölçüde düştü. Kontrol ses çözümlemesinden sonraki aşamada başlıyor. Gerçek çağrıları tanıma oranını bu sonuçtan çıkaramayız.
 
