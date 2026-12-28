@@ -119,7 +119,8 @@ namespace Tunek
         }
         internal void Learn(GripTone tone,double[] baseline,double[] alternative,double[] actual){
             double u=tone.RedGreen-RedGreen,v=tone.BlueYellow-BlueYellow,power=u*u+v*v;
-            if(Sightings>0&&power>1e-6){
+            // A replacement trace cannot inherit a pending comparison.
+            if(alternative!=null&&Sightings>0&&power>1e-6){
                 double first=0,second=0;
                 for(int k=0;k<GripMemory.Pads;k++){
                     double a=actual[k]-baseline[k],b=actual[k]-alternative[k];

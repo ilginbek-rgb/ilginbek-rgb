@@ -89,6 +89,7 @@ namespace Tunek
 
         static void GripSequenceChecks(){
             IndependentSequenceCredit();
+            GripAmbiguityChecks();
             var b=Fresh();var soles=b.Attention.Soles;var pose=new BirdMotion();
             var a=pose.Feet[0];var z=pose.Feet[1];var map=b.Mind.Travel.Grips[1];
             a.X=-.105;z.X=.105;a.Grip=z.Grip=1;a.Load=z.Load=.5;

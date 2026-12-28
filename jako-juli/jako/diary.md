@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Which grip came first?
+
+A foot lifts. The other foot feels a pressure pattern halfway between two familiar grips. In our offline example, the same patch of colour led to two very different predictions for the returning foot. Swapping the order of the stored grips was enough to change the pressure estimate from **0.2811 to 0.7189**.
+
+[Both orders now give 0.5000](research.md#when-two-grips-feel-alike) in this symmetric example. As one grip becomes easier to distinguish, its learned colour association carries more weight. The live session stayed untouched. All 4,048 Windows checks passed.
+
 ## 28 December 2026 · Ten milliseconds longer
 
 Would a rising whistle still sound familiar if it lasted just a little longer? We found a quirk in how the model divided a sound into thirds. With seven equally long windows, the first part got three windows and the last part got two. A window that crosses a boundary now contributes to both sides in proportion to time.

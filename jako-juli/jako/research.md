@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two grips feel alike
+
+In [chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9), exploring a material with the beak could add information beyond sight. We borrowed the question of how two senses contribute to recognition. Our model uses pressure under the feet. Its calculations are our own.
+
+We gave two stored grips opposite associations with the same colour. For each new input we measured the expected pressure on the first of twelve pads **before** the foot touched down. In the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/a8b872ea60efaf63addb8228148488e64f82c1a7), a tie let the first grip in the list supply the colour correction and learn from the contact.
+
+![As the pressure pattern moves from A to B, the old orange prediction jumps at the midpoint. The teal curve now passes through 0.5.](grip-ambiguity.svg)
+
+**Reading the graph** · A and B are pressure patterns on the supporting foot. The vertical axis shows the predicted pressure per unit load on the returning foot. At the midpoint the two orange squares show the effect of reversing the list. Teal shows the new estimate. The value 0.5 comes from the symmetry of this example. The two endpoints retain their distinct predictions. The plot shows 41 evenly spaced inputs for one foot. The checks include two more inputs at ±0.0001 from the midpoint.
+
+**How it works** · The [pressure model](src/GripMemory.cs#L7-L27) still combines nearby readings. It scales the colour correction by 1 − d₁/d₂, where d₁ and d₂ are the two smallest squared distances. If there is no second match, the edge of the local range supplies d₂. A tie removes that correction. Neither tied record learns from this contact. The [same rule](src/GripSequence.cs#L30-L68) applies when the previous touch helps distinguish grips.
+
+**Check the result** · We varied the supporting pressure or the previous touch at 43 points, on both feet, in both storage orders. Across 172 pairs of predictions, reversing the order changed four results before and zero afterwards. These synthetic checks measure sensory predictions only. How Jako lands in a live session remains open.
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-GripAmbiguity.ps1`](tests/Measure-GripAmbiguity.ps1) with `-ChecksFolder` pointing to the test directory printed at completion. To measure the previous version, add just [the fixture](tests/GripAmbiguityChecks.cs) to its tests before building. Run the same script in a fresh process for each build.
+
 ## Timing a call
 
 How much can a sound vary and still leave a similar trace? The acoustic comparisons in [chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) motivated this question. We varied duration in generated tones. The [model](src/PeerRecognition.cs#L28-L79) keeps 12 frequency bands for each third of a call. It now divides the contribution of a window that straddles a boundary. That window still counts only once when deciding whether the signal is tonal.

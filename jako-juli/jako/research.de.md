@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei gleich vertraute Griffe
+
+In [Kapitel 3 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) konnte das Erkunden eines Materials mit dem Schnabel den Seheindruck ergänzen. Uns interessierte, wie zwei Sinne zur Erkennung beitragen. Unser eigenes Modell rechnet mit dem Druck unter den Füßen.
+
+Zwei gespeicherte Griffe verbanden dieselbe Farbe mit entgegengesetzten Druckänderungen. Bei jeder neuen Eingabe erfassten wir den erwarteten Druck am ersten von zwölf Messpunkten **vor** dem Aufsetzen. Bei gleichem Abstand gab in der [vorigen Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/a8b872ea60efaf63addb8228148488e64f82c1a7) der erste Eintrag den Ausschlag. Er lieferte die Farbkorrektur und lernte aus dem Kontakt.
+
+![Zwischen den Druckmustern A und B springt die alte orange Kurve in der Mitte. Die neue türkisfarbene Kurve verläuft dort durch 0,5.](grip-ambiguity.svg)
+
+**Die Grafik lesen** · A und B sind Druckmuster am tragenden Fuß. Die senkrechte Achse zeigt den erwarteten Druck je Lasteinheit am zurückkehrenden Fuß. Die beiden orangefarbenen Quadrate in der Mitte zeigen, was eine Umkehr der Reihenfolge bewirkte. Türkis zeigt die neue Schätzung. Die 0,5 ergeben sich aus der Symmetrie des Beispiels. An den Endpunkten bleiben die beiden unterschiedlichen Vorhersagen erhalten. Die Grafik zeigt 41 gleichmäßig verteilte Eingaben für einen Fuß. Zwei weitere Messungen liegen bei ±0,0001 um die Mitte.
+
+**Berechnung** · Das [Druckmodell](src/GripMemory.cs#L7-L27) kombiniert weiterhin benachbarte Messwerte. Es gewichtet die Farbkorrektur mit 1 − d₁/d₂. Dabei sind d₁ und d₂ die zwei kleinsten quadrierten Abstände. Fehlt ein zweiter Treffer, bestimmt der Rand des lokalen Bereichs d₂. Bei Gleichstand entfällt die Korrektur. Keiner der beiden Einträge lernt aus diesem Kontakt. [Dieselbe Regel](src/GripSequence.cs#L30-L68) gilt, wenn auch die vorherige Berührung zum Erkennen des Griffs beiträgt.
+
+**Ergebnis** · Wir variierten den Druck am tragenden Fuß oder beim vorigen Kontakt an jeweils 43 Punkten, für beide Füße und in beiden Reihenfolgen. Von 172 Vorhersagepaaren änderten sich durch Umordnen vorher vier, jetzt keines. Wir prüften ausschließlich sensorische Vorhersagen mit künstlichen Daten. Wie Jako im laufenden Betrieb landet, bleibt offen.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-GripAmbiguity.ps1`](tests/Measure-GripAmbiguity.ps1) starten und mit `-ChecksFolder` das am Ende ausgegebene Testverzeichnis angeben. Für die vorige Version vor dem Kompilieren nur [die Testdatei](tests/GripAmbiguityChecks.cs) im Testordner ergänzen. Das gleiche Skript für jede Version in einem neuen Prozess ausführen.
+
 ## Ein Ruf in drei Teilen
 
 Wie stark darf ein Laut variieren und trotzdem eine ähnliche Spur hinterlassen? Die akustischen Vergleiche in [Kapitel 15 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) gaben den Anstoß zu dieser Frage. Wir variierten die Dauer künstlicher Töne. Das [Modell](src/PeerRecognition.cs#L28-L79) erfasst für jedes Drittel eines Rufs zwölf Frequenzbänder. Liegt ein Zeitfenster auf einer Grenze, verteilt sich sein Beitrag jetzt anteilig. Bei der Prüfung, ob der Laut einen klaren Ton hat, zählt dieses Fenster weiterhin nur einmal.

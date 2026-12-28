@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Önce hangi tutuş kaydedildi?
+
+Bir ayak kalktığında diğerinin hissettiği basınç, tanıdık iki tutuşun tam ortasındaysa ne olur? Çevrimdışı örneğimizde renk de basınç da aynı kaldı. Sadece iki kaydın yerini değiştirince havadaki ayağın tekrar dala değdiğinde hissedeceği basınca ilişkin tahmin **0,2811’den 0,7189’a** çıktı.
+
+Bu simetrik örnekte [iki sıra da artık 0,5000 sonucunu veriyor](research.tr.md#aynı-hissi-veren-iki-tutuş). Tutuşlardan biri belirginleştikçe o tutuşla öğrenilen renk bağlantısı daha çok ağırlık kazanıyor. Canlı oturuma dokunmadık. Windows’ta 4.048 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · On milisaniye daha uzun
 
 Giderek incelen bir ıslık biraz daha uzun sürse yine tanıdık gelir mi? Modelin sesi üçe bölerken yaptığı bir hatayı bulduk. Eşit uzunlukta yedi pencerenin üçünü ilk bölüme, yalnız ikisini son bölüme veriyordu. Artık sınırı aşan pencerenin her bölüme düşen süresini ayrı hesaplıyor.

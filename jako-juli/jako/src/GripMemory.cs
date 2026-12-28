@@ -4,6 +4,28 @@ using System.Linq;
 
 namespace Tunek
 {
+    // A pressure mixture can use several neighbours. Colour predictions
+    // and updates of one particular history need a unique match as well.
+    internal struct GripMatch<T> where T:class
+    {
+        readonly double limit;
+        double first,second;
+        T closest;
+        internal GripMatch(double mergeSquared){
+            limit=first=second=mergeSquared;closest=null;
+        }
+        internal void Consider(T item,double distanceSquared){
+            if(distanceSquared<first){
+                second=first;first=distanceSquared;closest=item;
+            }else if(distanceSquared<second)second=distanceSquared;
+        }
+        // Allow for roundoff when adding the squared pad differences.
+        internal bool Ambiguous {get{return second<limit&&second-first<=limit*1e-12;}}
+        internal T Unique {get{return Ambiguous?null:closest;}}
+        // Fade at the boundary with a rival or with the edge of the field.
+        internal double Separation {get{return Unique==null?0:1-first/second;}}
+    }
+
     // One directed association per receiving foot. Inputs and outputs are
     // pad pressures per unit of foot load, with no station or object labels.
     public sealed class GripMemory
@@ -56,15 +78,15 @@ namespace Tunek
         // Unrelated contacts cannot pull the local mean across surfaces.
         // Older records have aggregate statistics only. Retain their prior
         // in proportion to the number of transfers without a local field.
-        bool Context(double[] cue,double trust,double[] deviation,double[] shift,out Field nearest){
-            double mass=0,peak=0,best=MergeSquared;
+        bool Context(double[] cue,double trust,double[] deviation,double[] shift,out GripMatch<Field> match){
+            double mass=0,peak=0;
             long unlocalised=Transfers;
-            nearest=null;
+            match=new GripMatch<Field>(MergeSquared);
             if(shift!=null)Array.Clear(shift,0,Pads);
             foreach(var field in Fields){
                 unlocalised-=field.Samples;
                 double distance=field.DistanceSquared(cue);
-                if(distance<best){best=distance;nearest=field;}
+                match.Consider(field,distance);
                 if(distance>=RangeSquared)continue;
                 double proximity=1-distance/RangeSquared;
                 peak=Math.Max(peak,proximity*proximity);
@@ -89,16 +111,16 @@ namespace Tunek
             return Forecast(cue,expected,out linked);
         }
         internal bool Forecast(double[] cue,double[] expected,out bool linked){
-            Field field;
-            return Forecast(cue,expected,out linked,out field);
+            GripMatch<Field> match;
+            return Forecast(cue,expected,out linked,out match);
         }
-        internal bool Forecast(double[] cue,double[] expected,out bool linked,out Field field){
-            field=null;
+        internal bool Forecast(double[] cue,double[] expected,out bool linked,out GripMatch<Field> match){
+            match=default(GripMatch<Field>);
             linked=false;
             if(Transfers==0)return false;
             double trust=Familiarity(cue);
             var deviation=new double[Pads];
-            linked=Context(cue,trust,deviation,expected,out field);
+            linked=Context(cue,trust,deviation,expected,out match);
             for(int j=0;j<Pads;j++){
                 double adjust=-deviation[j];
                 for(int i=0;i<Pads;i++)adjust+=Weights[j*Pads+i]*deviation[i];
@@ -116,7 +138,15 @@ namespace Tunek
         internal double Learn(double[] cue,double[] expected,double[] observed,out Field nearest){
             double power=.01,error=0,trust=Familiarity(cue);
             var deviation=new double[Pads];
-            Context(cue,trust,deviation,null,out nearest);
+            GripMatch<Field> match;
+            Context(cue,trust,deviation,null,out match);
+            nearest=match.Unique;
+            // Keep the measured error but never let list order train a
+            // neighbour or turn this contact into a legacy observation.
+            if(match.Ambiguous){
+                for(int j=0;j<Pads;j++)error+=Math.Abs(observed[j]-expected[j]);
+                return error/Pads;
+            }
             for(int i=0;i<Pads;i++)power+=deviation[i]*deviation[i];
             if(Transfers>0)for(int j=0;j<Pads;j++){
                 double residual=observed[j]-expected[j];
@@ -179,6 +209,7 @@ namespace Tunek
         GripSequence scored;
         readonly double[] baseline=new double[GripMemory.Pads],joint=new double[GripMemory.Pads];
         GripContext candidate;
+        GripColour predictedColour;
         GripTone? tone;
         LandingSupport support;
         DateTime consumed;
@@ -202,7 +233,7 @@ namespace Tunek
             seenMeshes.Add(sample);
             return true;
         }
-        internal void Clear(){armed=pending=predicted=recent=false;scored=null;tone=null;candidate=null;weight=0;}
+        internal void Clear(){armed=pending=predicted=recent=false;scored=null;tone=null;candidate=null;predictedColour=null;weight=0;}
         double Combined(int pad){return baseline[pad]+weight*(joint[pad]-baseline[pad]);}
         internal double? Expected(int pad){return pending&&predicted?(double?)Combined(pad):null;}
 
@@ -246,16 +277,16 @@ namespace Tunek
                 memory.Learn(cue,forecast,contact,out field);
                 if(tone.HasValue&&field!=null){
                     if(field.Colour==null)field.Colour=new GripColour();
-                    field.Colour.Learn(tone.Value,forecast,alternative,contact);
+                    field.Colour.Learn(tone.Value,forecast,field.Colour==predictedColour?alternative:null,contact);
                 }
                 if(recent&&field!=null){
                     var group=GripSequence.Learn(memory.Sequences,previous,cue,reference,individual,contact,scored);
-                    if(tone.HasValue){
+                    if(tone.HasValue&&group!=null){
                         if(group.Context==null)group.Context=new GripContext();
                         group.Context.Learn(tone.Value,baseline,candidate==group.Context?joint:null,contact);
                     }
                 }
-                scored=null;tone=null;candidate=null;weight=0;
+                scored=null;tone=null;candidate=null;predictedColour=null;weight=0;
                 return predicted?(double?)(error/GripMemory.Pads):null;
             }
             if(!Bearing(opposite)||pending&&!Read(signals,1-index,opposite.Load,contact)){
@@ -272,24 +303,28 @@ namespace Tunek
                 started=now;pending=true;
                 // No nearby evidence means the current foot is only a
                 // reference. Never report that baseline as a learned hit.
-                GripMemory.Field field;
-                memory.Forecast(cue,forecast,out predicted,out field);
+                GripMatch<GripMemory.Field> match;
+                memory.Forecast(cue,forecast,out predicted,out match);
+                var field=match.Unique;
                 var frame=bird.Mind.Vision.Spatial.Last;
                 GripTone colour;DateTime meshAt;
                 double colourWeight=0;
-                tone=null;
+                tone=null;predictedColour=null;
                 if(frame!=null&&frame.At>consumed&&
                     GripTone.Read(frame,utc,bird.Room,opposite,1-index,out colour,out meshAt)&&
                     (meshAt==DateTime.MinValue||ConsumeMesh(frame.MeshSession,meshAt,utc))){
                     consumed=frame.At;tone=colour;
-                    if(field!=null&&field.Colour!=null)
-                        colourWeight=field.Colour.Predict(colour,forecast,alternative);
+                    if(field!=null&&field.Colour!=null){
+                        predictedColour=field.Colour;
+                        colourWeight=match.Separation*predictedColour.Predict(colour,forecast,alternative);
+                    }
                 }
                 for(int k=0;k<GripMemory.Pads;k++)
                     reference[k]=forecast[k]+colourWeight*(alternative[k]-forecast[k]);
                 double influence=0;
-                GripSequence group=null;
-                if(recent)GripSequence.Predict(memory.Sequences,previous,cue,sequence,out influence,out group);
+                var pair=default(GripMatch<GripSequence>);
+                if(recent)GripSequence.Predict(memory.Sequences,previous,cue,sequence,out influence,out pair);
+                var group=pair.Unique;
                 if(!predicted)influence=0;
                 // Compare the closest field's own pre-contact estimate with
                 // the pressure/colour reference, even while its weight is zero.
@@ -299,7 +334,10 @@ namespace Tunek
                     baseline[k]=reference[k]+influence*(sequence[k]-reference[k]);
                 weight=0;candidate=null;
                 if(predicted&&tone.HasValue&&group!=null&&group.Context!=null&&
-                    group.Context.Forecast(tone.Value,joint,out weight))candidate=group.Context;
+                    group.Context.Forecast(tone.Value,joint,out weight)){
+                    candidate=group.Context;
+                    weight*=pair.Separation;
+                }
             }
             return null;
         }

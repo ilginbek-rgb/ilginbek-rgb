@@ -25,22 +25,20 @@ namespace Tunek
 
         internal static bool Predict(List<GripSequence> groups,double[] previous,double[] support,
                                      double[] estimate,out double influence){
-            GripSequence nearest;
-            return Predict(groups,previous,support,estimate,out influence,out nearest);
+            GripMatch<GripSequence> match;
+            return Predict(groups,previous,support,estimate,out influence,out match);
         }
         internal static bool Predict(List<GripSequence> groups,double[] previous,double[] support,
-                                     double[] estimate,out double influence,out GripSequence nearest){
+                                     double[] estimate,out double influence,out GripMatch<GripSequence> match){
             double votes=0,correction=0,best=Range;
-            nearest=null;
+            match=new GripMatch<GripSequence>(Merge);
             influence=0;
             Array.Clear(estimate,0,Pads);
             foreach(var group in groups){
                 double distance=group.Distance(previous,support);
                 if(distance>=Range)continue;
-                if(distance<best){
-                    best=distance;
-                    if(distance<Merge)nearest=group;
-                }
+                best=Math.Min(best,distance);
+                match.Consider(group,distance);
                 double close=1-distance/Range;
                 double weight=close*close*close*Math.Min(8,group.Samples);
                 // Mix each field's own correction to the pressure/colour
@@ -63,12 +61,10 @@ namespace Tunek
 
         internal static GripSequence Learn(List<GripSequence> groups,double[] previous,double[] support,
                                    double[] reference,double[] individual,double[] actual,GripSequence predicted){
-            GripSequence nearest=null;
-            double best=Merge;
-            foreach(var group in groups){
-                double distance=group.Distance(previous,support);
-                if(distance<best){nearest=group;best=distance;}
-            }
+            var match=new GripMatch<GripSequence>(Merge);
+            foreach(var group in groups)match.Consider(group,group.Distance(previous,support));
+            if(match.Ambiguous)return null;
+            var nearest=match.Unique;
             if(nearest==null){
                 nearest=new GripSequence();
                 groups.Add(nearest);

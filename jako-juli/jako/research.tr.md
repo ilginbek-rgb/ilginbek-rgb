@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı hissi veren iki tutuş
+
+[*The Alex Studies*’in 3. bölümünde](https://ereader.perlego.com/1/book/1812692/9) bir malzemeyi gagayla incelemek, görmenin sağladığı bilgiye katkıda bulunabiliyordu. Biz buradan yola çıkarak iki duyunun tanımaya nasıl katkı sağladığını sorduk. Ayak altındaki basınçla çalışan hesaplama bize ait.
+
+İki tutuş kaydında aynı renk, birbirine zıt basınç değişimleriyle eşleşti. Her yeni girdide ayağın on iki ölçüm noktasından ilkinde beklenen basıncı **temastan önce** ölçtük. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/a8b872ea60efaf63addb8228148488e64f82c1a7) iki tutuş eşit uzaklıktaysa listedeki ilk kayıt hem rengin tahmine katkısını belirliyor hem de temastan öğreniyordu.
+
+![A ve B basınç örüntülerinin ortasında eski turuncu tahmin aniden sıçrıyor. Yeni turkuaz eğri bu noktada 0,5’ten geçiyor.](grip-ambiguity.svg)
+
+**Grafiği okurken** · A ve B, yükü taşıyan ayaktaki iki basınç örüntüsü. Dikey eksen tekrar dala basacak ayakta birim yük başına beklenen basıncı gösteriyor. Ortadaki iki turuncu kare kayıt sırasını ters çevirmenin etkisini, turkuaz çizgi yeni tahmini gösteriyor. Ortadaki 0,5 değeri bu örneğin simetrisinden geliyor. İki uçtaki farklı tahminler korunuyor. Grafik bir ayak için eşit aralıklı 41 ölçümü gösteriyor. Ayrıca orta noktanın iki yanında 0,0001 uzaklıkta iki ölçüm daha yaptık.
+
+**Hesaplama** · [Basınç modeli](src/GripMemory.cs#L7-L27) yakın ölçümleri birlikte değerlendiriyor. Rengin tahmine katkısını 1 − d₁/d₂ ile çarpıyor. Burada d₁ ve d₂ en küçük iki uzaklığın karesi. İkinci eşleşme yoksa d₂ için yerel aralığın sınırı kullanılıyor. Eşitlikte bu katkı sıfırlanıyor ve iki kayıttan hiçbiri bu temastan öğrenmiyor. Önceki temasın da tutuşu ayırt etmeye yardım ettiği durumlarda [aynı kural](src/GripSequence.cs#L30-L68) geçerli.
+
+**Sonuç** · Yükü taşıyan ayaktaki basıncı veya önceki temasın basıncını 43 noktada değiştirdik. Her iki ayağı ve iki kayıt sırasını da denedik. 172 tahmin çiftinden dördünde sıralama sonucu değiştiriyordu. Düzeltmeden sonra bu sayı sıfıra indi. Yapay verilerle sadece duyusal tahmini ölçtük. Jako’nun canlı oturumda dala nasıl konduğu hâlâ ayrı bir soru.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de [`.\tests\Measure-GripAmbiguity.ps1`](tests/Measure-GripAmbiguity.ps1) betiğine `-ChecksFolder` ile kontrollerin sonunda yazılan test klasörünü verin. Önceki sürümü karşılaştırmak için derlemeden önce test klasörüne yalnızca [bu dosyayı](tests/GripAmbiguityChecks.cs) ekleyin. Her sürüm için aynı betiği yeni bir işlemde çalıştırın.
+
 ## Bir çağrının üç bölümü
 
 Bir ses ne kadar değişirse bellekte hâlâ benzer bir iz bırakır? Bu soruyu [*The Alex Studies* kitabının 15. bölümündeki](https://ereader.perlego.com/1/book/1812692/21) akustik karşılaştırmalardan yola çıkarak sorduk. Yapay seslerin süresini değiştirdik. [Model](src/PeerRecognition.cs#L28-L79) çağrıyı üç bölüme ayırıyor ve her bölüm için 12 frekans bandını ölçüyor. Artık sınırı aşan pencerenin katkısını iki bölüme süresi oranında paylaştırıyor. Seste belirgin bir ton olup olmadığını hesaplarken o pencereyi yine yalnızca bir kez sayıyor.

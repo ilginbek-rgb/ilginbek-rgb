@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Welcher Griff kam zuerst?
+
+Ein Fuß hebt ab. Der andere spürt ein Druckmuster genau zwischen zwei vertrauten Griffen. Im Offline-Versuch sah das Modell in beiden Fällen dieselbe Farbe. Allein die Reihenfolge der gespeicherten Griffe änderte den erwarteten Druck beim Wiederaufsetzen von **0,2811 auf 0,7189**.
+
+[Beide Reihenfolgen ergeben jetzt 0,5000](research.de.md#zwei-gleich-vertraute-griffe) in diesem symmetrischen Beispiel. Je deutlicher ein Griff erkennbar ist, desto mehr Gewicht bekommt seine erlernte Farbverknüpfung. Die laufende Sitzung blieb unberührt. Alle 4.048 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Zehn Millisekunden länger
 
 Klingt ein ansteigender Pfiff noch vertraut, wenn er etwas länger dauert? Bei der Aufteilung in Drittel fanden wir eine Unregelmäßigkeit. Von sieben gleich langen Zeitfenstern bekam das erste Drittel drei, das letzte nur zwei. Überlappt ein Fenster die Grenze, trägt es jetzt entsprechend seiner Dauer zu beiden Seiten bei.

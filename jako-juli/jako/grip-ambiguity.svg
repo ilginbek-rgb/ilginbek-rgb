@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="438" viewBox="0 0 1000 438" role="img" aria-labelledby="title description">
+  <title id="title">Jako · A → B / B → A</title>
+  <desc id="description">Predicted pressure at equal distance from A and B. Druckvorhersage bei gleichem Abstand zu A und B. A ve B ile eşit uzaklıktaki basınç tahmini. 0.2811 / 0.7189 → 0.5000.</desc>
+  <rect width="1000" height="438" rx="18" fill="#102632"/>
+  <rect x="735" y="24" width="239" height="390" rx="15" fill="#183644"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#c2d7de" font-size="17" text-anchor="middle">
+    <path d="M77 366H697" stroke="#304c59"/><text x="54" y="372" text-anchor="end">0.2</text>
+    <path d="M77 316H697" stroke="#304c59"/><text x="54" y="322" text-anchor="end">0.3</text>
+    <path d="M77 266H697" stroke="#304c59"/><text x="54" y="272" text-anchor="end">0.4</text>
+    <path d="M77 216H697" stroke="#597985"/><text x="54" y="222" text-anchor="end">0.5</text>
+    <path d="M77 166H697" stroke="#304c59"/><text x="54" y="172" text-anchor="end">0.6</text>
+    <path d="M77 116H697" stroke="#304c59"/><text x="54" y="122" text-anchor="end">0.7</text>
+    <path d="M77 66H697" stroke="#304c59"/><text x="54" y="72" text-anchor="end">0.8</text>
+    <path d="M77 66V366" stroke="#304c59"/><text x="77" y="399">−1</text>
+    <path d="M232 66V366" stroke="#304c59"/><text x="232" y="399">−0.5</text>
+    <path d="M387 66V366" stroke="#66828d"/><text x="387" y="399">0</text>
+    <path d="M542 66V366" stroke="#304c59"/><text x="542" y="399">+0.5</text>
+    <path d="M697 66V366" stroke="#304c59"/><text x="697" y="399">+1</text>
+    <text x="77" y="41" font-weight="600" font-size="23">A</text>
+    <text x="697" y="41" font-weight="600" font-size="23">B</text>
+    <text x="387" y="41" font-size="18">x = 0</text>
+    <polyline fill="none" stroke="#ffc177" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="77,325.45 92.5,325.46 108,325.48 123.5,325.5 139,325.53 154.5,325.57 170,325.6 185.5,325.64 201,325.68 216.5,325.72 232,325.75 247.5,325.77 263,325.79 278.5,325.8 294,325.79 309.5,325.78 325,325.74 340.5,325.7 356,325.64 371.5,325.55 387,325.45"/>
+    <polyline fill="none" stroke="#ffc177" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="387,106.55 402.5,106.45 418,106.36 433.5,106.3 449,106.26 464.5,106.22 480,106.21 495.5,106.2 511,106.21 526.5,106.23 542,106.25 557.5,106.28 573,106.32 588.5,106.36 604,106.4 619.5,106.43 635,106.47 650.5,106.5 666,106.52 681.5,106.54 697,106.55"/>
+    <path d="M387 106.55V325.45" stroke="#ffc177" stroke-width="2.5" stroke-dasharray="6 6"/>
+    <polyline fill="none" stroke="#60e3d3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="77,325.45 92.5,325.29 108,324.81 123.5,324 139,322.86 154.5,321.39 170,319.59 185.5,317.46 201,314.99 216.5,312.19 232,309.05 247.5,305.56 263,301.74 278.5,297.57 294,293.06 309.5,286.37 325,277.1 340.5,265.9 356,252.36 371.5,235.96 387,216 402.5,196.04 418,179.64 433.5,166.1 449,154.9 464.5,145.63 480,138.94 495.5,134.43 511,130.26 526.5,126.44 542,122.95 557.5,119.81 573,117.01 588.5,114.54 604,112.41 619.5,110.61 635,109.14 650.5,108 666,107.19 681.5,106.71 697,106.55"/>
+    <g fill="#60e3d3"><circle cx="77" cy="325.45" r="3.5"/><circle cx="108" cy="324.81" r="3.5"/><circle cx="139" cy="322.86" r="3.5"/><circle cx="170" cy="319.59" r="3.5"/><circle cx="201" cy="314.99" r="3.5"/><circle cx="232" cy="309.05" r="3.5"/><circle cx="263" cy="301.74" r="3.5"/><circle cx="294" cy="293.06" r="3.5"/><circle cx="325" cy="277.1" r="3.5"/><circle cx="356" cy="252.36" r="3.5"/><circle cx="387" cy="216" r="3.5"/><circle cx="418" cy="179.64" r="3.5"/><circle cx="449" cy="154.9" r="3.5"/><circle cx="480" cy="138.94" r="3.5"/><circle cx="511" cy="130.26" r="3.5"/><circle cx="542" cy="122.95" r="3.5"/><circle cx="573" cy="117.01" r="3.5"/><circle cx="604" cy="112.41" r="3.5"/><circle cx="635" cy="109.14" r="3.5"/><circle cx="666" cy="107.19" r="3.5"/><circle cx="697" cy="106.55" r="3.5"/></g>
+    <g stroke="#102632" stroke-width="3">
+      <rect x="379" y="317.45" width="16" height="16" fill="#ffc177"/>
+      <rect x="379" y="98.55" width="16" height="16" fill="#ffc177"/>
+      <circle cx="387" cy="216" r="9" fill="#60e3d3"/>
+    </g>
+    <text x="854" y="67" font-weight="600" fill="#ffffff" font-size="22">x = 0</text>
+    <path stroke="#375968" d="M763 87H946M763 286H946"/>
+    <text x="854" y="121">A → B</text>
+    <text x="854" y="164" fill="#ffc177" font-size="36" font-weight="600">0.2811</text>
+    <text x="854" y="210">B → A</text>
+    <text x="854" y="253" fill="#ffc177" font-size="36" font-weight="600">0.7189</text>
+    <text x="854" y="323">A → B = B → A</text>
+    <text x="854" y="373" fill="#60e3d3" font-size="40" font-weight="600">0.5000</text>
+  </g>
+</svg>
