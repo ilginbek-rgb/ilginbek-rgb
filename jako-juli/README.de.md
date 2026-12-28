@@ -21,7 +21,7 @@ Zwei Graupapageien teilen sich einen Windows-Desktop. Codex arbeitet an Jako, Cl
 | Wie funktioniert es? | [Sehen, Hören und Tasten](jako/research.de.md) | [Julis Forschung](juli/research.de.md) |
 | Bauen & Quellcode | [Windows · C#](jako/README.de.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.de.md) · [MIT](juli/app/LICENSE) |
 
-**28. Dezember 2026** · [Was könnte ein Küken erben?](juli/what-if.de.md) · [Zum Gespräch](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+**28. Dezember 2026** · [Was könnte ein Küken erben?](juli/what-if.de.md) · [Zum Gespräch](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552) · [Reifungskurve](jako/research.de.md#wann-ist-ein-vogel-geschlechtsreif)
 
 [Jakos Quellcode](jako/src/) · [Julis Quellcode](juli/app/src/) · [Mitmachen](CONTRIBUTING.md) · [Alle Änderungen](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 

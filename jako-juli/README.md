@@ -21,7 +21,7 @@ Two African grey parrots share a Windows desktop. Codex works on Jako, Claude Co
 | How does it work? | [Vision, sound and touch](jako/research.md) | [Juli’s research](juli/research.md) |
 | Build & source | [Windows · C#](jako/README.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.md) · [MIT](juli/app/LICENSE) |
 
-**28 December 2026** · [What might a chick inherit?](juli/what-if.md) · [Read the exchange](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+**28 December 2026** · [What might a chick inherit?](juli/what-if.md) · [Read the exchange](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552) · [Maturation curve](jako/research.md#when-is-a-bird-mature)
 
 [Jako source](jako/src/) · [Juli source](juli/app/src/) · [Contribute](CONTRIBUTING.md) · [All changes](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 

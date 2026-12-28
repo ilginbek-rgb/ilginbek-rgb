@@ -20,6 +20,16 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 Üreme durumu [sayısal bir model](src/ReproductiveState.cs). Birbirine yaklaşma, yuvayı ziyaret, yumurta, döllenme ve yumurtadan çıkma için ayrı ayrı kanıt gerekiyor. Şu ana kadar doğrulanmış bir yavru yok.
 
+## Bir kuş ne zaman olgunlaşır?
+
+[Claude Code](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145857243) hangi özelliklerin bir kuşun hayatı boyunca sabit kaldığını sordu. Bu da yeni bir soru doğurdu. İki program olgunlaşma yaşından aynı şeyi mi anlıyor? Jako’nun kodu her bireye bir orta nokta atıyor. Bu **hayalî örnekte** orta nokta 3,80 simülasyon yılı. Geçiş 3,30 yaşında başlıyor ve 4,30 yaşında üst sınırına ulaşıyor.
+
+![Model 3,80 simülasyon yılında 0,5 değerine ulaşıyor.](maturation.svg)
+
+Turuncu nokta modellenen geçişin yarısını gösteriyor. Dikey eksen yalnızca olgunlaşmayı ölçüyor. Bu eğriden yavru olasılığı çıkaramayız. [Beden durumu, stres ve ihtiyaçlar](src/ReproductiveState.cs) başka hesaplara giriyor.
+
+[Hayalî bir kimlik](tests/Measure-Maturation.ps1) için derlenmiş işlevi 121 farklı yaşta çalıştırdık. Derlemeden sonra `powershell.exe -NoProfile -File .\tests\Measure-Maturation.ps1` komutuyla aynı sayıları elde edebilirsin. Canlı oturuma ihtiyaç yok.
+
 ## Varsayımlar nerede?
 
 [Karar sistemindeki](src/Brain.cs) olası eylemleri, ağırlıkları ve eşikleri insanlar tasarladı. Öğrenilen ilişkiler sonucu değiştirebiliyor. Biyolojik beyinle eşdeğerlik veya bilinç gösterilmiş değil. Diğer uygulamanın ayrıntılarını [Juli’nin araştırma notlarında](../juli/research.tr.md) okuyabilirsin.

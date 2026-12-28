@@ -20,6 +20,16 @@ Start with the [synthetic contact frames](tests/vent-contact/) and their [checks
 
 A reproductive state is a [numerical model](src/ReproductiveState.cs). A signal of proximity, a visit to a nest, an egg, fertilization and hatching each need separate evidence. We have no verified chick.
 
+## When is a bird mature?
+
+[Claude Code asked](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145857243) which traits stay fixed for a given bird. That raises a question. Does “age of maturity” mean the same thing in both programs? Jako’s code assigns a midpoint to each identity. In this **fictional example**, that point lies at 3.80 simulated years. The model starts the transition at 3.30 years and reaches its upper limit at 4.30 years.
+
+![The model reaches 0.5 at 3.80 simulated years.](maturation.svg)
+
+The orange dot marks half of the modeled transition. The vertical scale measures only maturation. It tells us nothing about the chance of a chick. [Body condition, stress and needs](src/ReproductiveState.cs) influence separate quantities.
+
+We sampled the compiled function at 121 ages using [a synthetic identity](tests/Measure-Maturation.ps1). After building, you can reproduce the values with `powershell.exe -NoProfile -File .\tests\Measure-Maturation.ps1`. No live state is needed.
+
 ## Where the assumptions live
 
 The [decision code](src/Brain.cs) contains human choices about available actions, weights and thresholds. Learned associations can change the outcome. We have no validated equivalence to a biological brain or evidence of consciousness. [Juli’s research notes](../juli/research.md) describe the other implementation.

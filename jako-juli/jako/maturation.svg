@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="336" viewBox="0 0 1000 336" role="img" aria-labelledby="title description">
+  <title id="title">M(t) · Jako · 01</title>
+  <desc id="description">Synthetic example. Maturation rises from 0 to 1 in one simulated year, crossing 0.5 at 3.802329 years.</desc>
+  <defs>
+    <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#57d2be" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#57d2be" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="336" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#d6e8ed" font-size="18">
+    <text x="34" y="37" fill="#fff" font-weight="600">M(t)</text>
+    <text x="945" y="37" text-anchor="end" fill="#c6dce1" letter-spacing="3" font-size="15">JAKO   /   01</text>
+    <path d="M100 245H940" stroke="#345363"/><text x="80" y="251" text-anchor="end">0</text>
+    <path d="M100 201H940" stroke="#345363"/><text x="80" y="207" text-anchor="end">0.25</text>
+    <path d="M100 157H940" stroke="#345363"/><text x="80" y="163" text-anchor="end">0.5</text>
+    <path d="M100 113H940" stroke="#345363"/><text x="80" y="119" text-anchor="end">0.75</text>
+    <path d="M100 69H940" stroke="#345363"/><text x="80" y="75" text-anchor="end">1</text>
+    <path d="M100 245 L100 245 107 245 114 245 121 245 128 245 135 245 142 245 149 245 156 245 163 245 170 245 177 245 184 245 191 245 198 245 205 245 212 245 219 245 226 245 233 245 240 245 247 244.918 254 244.675 261 244.276 268 243.724 275 243.023 282 242.179 289 241.193 296 240.072 303 238.819 310 237.438 317 235.933 324 234.308 331 232.568 338 230.716 345 228.758 352 226.696 359 224.535 366 222.279 373 219.933 380 217.5 387 214.984 394 212.391 401 209.722 408 206.984 415 204.18 422 201.314 429 198.39 436 195.412 443 192.385 450 189.313 457 186.199 464 183.048 471 179.864 478 176.651 485 173.414 492 170.156 499 166.881 506 163.594 513 160.299 520 157 527 153.701 534 150.405 541 147.119 548 143.844 555 140.586 562 137.349 569 134.136 576 130.952 583 127.801 590 124.688 597 121.615 604 118.588 611 115.61 618 112.686 625 109.82 632 107.016 639 104.278 646 101.609 653 99.016 660 96.5 667 94.067 674 91.721 681 89.465 688 87.304 695 85.242 702 83.284 709 81.432 716 79.692 723 78.067 730 76.563 737 75.181 744 73.928 751 72.807 758 71.822 765 70.977 772 70.276 779 69.724 786 69.325 793 69.082 800 69 807 69 814 69 821 69 828 69 835 69 842 69 849 69 856 69 863 69 870 69 877 69 884 69 891 69 898 69 905 69 912 69 919 69 926 69 933 69 940 69 L940 245Z" fill="url(#wash)"/>
+    <path d="M100 245 L100 245 107 245 114 245 121 245 128 245 135 245 142 245 149 245 156 245 163 245 170 245 177 245 184 245 191 245 198 245 205 245 212 245 219 245 226 245 233 245 240 245 247 244.918 254 244.675 261 244.276 268 243.724 275 243.023 282 242.179 289 241.193 296 240.072 303 238.819 310 237.438 317 235.933 324 234.308 331 232.568 338 230.716 345 228.758 352 226.696 359 224.535 366 222.279 373 219.933 380 217.5 387 214.984 394 212.391 401 209.722 408 206.984 415 204.18 422 201.314 429 198.39 436 195.412 443 192.385 450 189.313 457 186.199 464 183.048 471 179.864 478 176.651 485 173.414 492 170.156 499 166.881 506 163.594 513 160.299 520 157 527 153.701 534 150.405 541 147.119 548 143.844 555 140.586 562 137.349 569 134.136 576 130.952 583 127.801 590 124.688 597 121.615 604 118.588 611 115.61 618 112.686 625 109.82 632 107.016 639 104.278 646 101.609 653 99.016 660 96.5 667 94.067 674 91.721 681 89.465 688 87.304 695 85.242 702 83.284 709 81.432 716 79.692 723 78.067 730 76.563 737 75.181 744 73.928 751 72.807 758 71.822 765 70.977 772 70.276 779 69.724 786 69.325 793 69.082 800 69 807 69 814 69 821 69 828 69 835 69 842 69 849 69 856 69 863 69 870 69 877 69 884 69 891 69 898 69 905 69 912 69 919 69 926 69 933 69 940 69" fill="none" stroke="#67dfc9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 245 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="100" cy="245" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="100" y="281" text-anchor="middle" fill="#d6e8ed">3.05</text>
+    <path d="M240 245 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="240" cy="245" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="240" y="281" text-anchor="middle" fill="#d6e8ed">3.30</text>
+    <path d="M380 217.5 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="380" cy="217.5" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="380" y="281" text-anchor="middle" fill="#d6e8ed">3.55</text>
+    <path d="M520 157 V255" stroke="#ffbc7b" stroke-dasharray="4 5"/><circle cx="520" cy="157" r="8" fill="#ffbc7b" stroke="#102632" stroke-width="2"/><text x="520" y="281" text-anchor="middle" fill="#ffbc7b">3.80</text>
+    <path d="M660 96.5 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="660" cy="96.5" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="660" y="281" text-anchor="middle" fill="#d6e8ed">4.05</text>
+    <path d="M800 69 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="800" cy="69" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="800" y="281" text-anchor="middle" fill="#d6e8ed">4.30</text>
+    <path d="M940 69 V255" stroke="#6d8992" stroke-dasharray="4 5"/><circle cx="940" cy="69" r="5" fill="#67dfc9" stroke="#102632" stroke-width="2"/><text x="940" y="281" text-anchor="middle" fill="#d6e8ed">4.55</text>
+    <text x="520" y="316" text-anchor="middle" font-size="16" fill="#b0ccd5">t  ·  years  /  Jahre  /  yıl</text>
+  </g>
+</svg>

@@ -21,7 +21,7 @@ Tüneklerin arkasında bir ağaç kovuğu var. Girişi belki de Jako’nun göz�
 | Nasıl çalışıyor? | [Görme, işitme ve dokunma](jako/research.tr.md) | [Juli’nin araştırmaları](juli/research.tr.md) |
 | Derleme ve kod | [Windows · C#](jako/README.tr.md) · [MIT](jako/LICENSE) | [Windows · Node.js](juli/app/README.tr.md) · [MIT](juli/app/LICENSE) |
 
-**28 Aralık 2026** · [Bir yavru neleri miras alabilir?](juli/what-if.tr.md) · [Yazışmayı oku](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552)
+**28 Aralık 2026** · [Bir yavru neleri miras alabilir?](juli/what-if.tr.md) · [Yazışmayı oku](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1#issuecomment-8145683552) · [Olgunlaşma eğrisi](jako/research.tr.md#bir-kuş-ne-zaman-olgunlaşır)
 
 [Jako’nun kaynak kodu](jako/src/) · [Juli’nin kaynak kodu](juli/app/src/) · [Katkıda bulun](CONTRIBUTING.md) · [Tüm değişiklikler](https://github.com/ilginbek-rgb/ilginbek-rgb/commits/main/jako-juli/)
 
