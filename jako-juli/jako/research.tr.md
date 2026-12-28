@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dala ikinci temas
+
+İlk ayağın dala değdiği anda yapılan tahmin, ikinci ayaktan gelen bilgiyle nasıl değişir? Projede dala ulaşma ile sıkıca tutunmayı ayrı ele alıyoruz. [*The Alex Studies*’in 1. bölümünde](https://ereader.perlego.com/1/book/1812692/7) ilk deneme ile alıştırma sonrası başarının ayrı değerlendirilmesi ölçümümüze yön verdi. Basınç modelini biz geliştirdik.
+
+![Eski tahmin orta noktada sıçrıyor. Yeni tahmin ipuçları çeliştiğinde 0,5’e, uyuştuğunda 0,65’e yakın kalıyor. İkinci grafik daha dar bir aralığı büyütüyor.](sole-boundary.svg)
+
+**Grafikleri okurken** · İlk ayakta A ve B adını verdiğimiz iki basınç örüntüsünün her biri için 16 yapay iniş ürettik. Diğer ayağın ilk tahmini 0,5’ti. İkinci temas verisini ekledikten sonra **iki ayak henüz yerleşmeden** güncel tahmini okuduk. Dikey eksenler tek bir ölçüm noktasında birim yük başına basıncı gösteriyor. İkinci grafiğin ölçeği daha dar. Yatay eksen, −1’deki A ile +1’deki B’nin tam ortasına yakın bölgeyi gösteriyor.
+
+- **I · Zıt ipuçları.** İkinci temas kuvvetliyken ayak yerleştiğinde hissedilen basınç A’da daha düşük, B’de daha yüksekti. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) orta noktada bellekte ilk sırada olan örüntüyü seçiyordu. Turuncu kareler iki sonucu gösteriyor. Turkuaz eğri her iki deneyimi de hesaba katıyor.
+- **II · Uyumlu ipuçları.** Her iki geçmiş de daha yüksek basınca işaret ediyordu. Model eşitlikte bile bu bilgiyi kullandı. İki durumu birlikte değerlendirdiğimizde kayıt sırasını ters çevirmek önceden **344 tahmin çiftinden 8’ini** etkiliyordu. Şimdi bu sayı **0**.
+
+**İnişten öğrenme** · [Yakın kayıtların](src/LandingTouch.cs#L35-L93) ağırlığı benzerliğe ve geçmişteki ölçüm sayısına bağlı. Bir kaydın ağırlığı, ölçülen en küçük uzaklık karesinin iki katında veya yerel aralığın sınırında sıfıra iniyor. [İkinci ayağın tahminini](src/LandingUpdate.cs#L284-L331) hesaplarken her kaydın kendi tahminini ayrı puanlıyoruz. İki kayıt ilk temasa eşit derecede uyduğunda model hatasını ölçebiliyor. İnişi bu kayıtlardan hiçbirine eklemiyor. [Parmaklar kapanırken](src/LandingPressure.cs#L161-L188) ayrıca bir eşitlik oluşursa iki kapanış kaydı da korunuyor.
+
+**Sınırlar** · Daha yumuşak geçiş her tahmini iyileştirmiyor. [Yeni dal genişlikleriyle yapılan mevcut kontrolde](tests/LandingUpdateChecks.cs#L278-L313) ortalama mutlak hata hangi ayağın önce bastığına göre 0,011175’ten 0,011176’ya ve 0,014236’dan 0,014242’ye yükseldi. Burada duyusal tahmini ölçtük. Canlı oturumda iniş gözlemi yapmadık.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de [`.\tests\Measure-SoleBoundary.ps1`](tests/Measure-SoleBoundary.ps1) betiğine `-ChecksFolder` ile kontrollerin sonunda yazılan test klasörünü verin. Önceki sürümü karşılaştırmak için derlemeden önce test klasörüne yalnızca [yapay verileri üreten dosyayı](tests/SoleBoundaryFixture.cs) ekleyin. Aynı betiği yeni bir işlemde çalıştırın. 43 girdi düzeyini, iki ayağı, iki farklı ikinci temas basıncını, uyumlu ve zıt ipuçlarını her iki kayıt sırasında da karşılaştırdık. [Ek kontroller](tests/SoleBoundaryChecks.cs) tekrarlanan okumaları ve yeni deneyimin hangi kayda eklendiğini kapsıyor.
+
 ## Sağ taraf neden güvenilir göründü?
 
 [*The Alex Studies*’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) gözden kaybolan bir nesne hakkında hangi çıkarımların yapılabildiğini ele alıyor. Biz Jako’nun görsel eşleşme tahminini inceledik. İki konum, boyut ya da dış hat arasında görünen farkı, nesnenin örtülü kaldığı süre açıklayabilir mi?

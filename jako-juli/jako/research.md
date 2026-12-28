@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The second foot
+
+Can a second contact improve a prediction made at the first one? The project’s landing work separates reaching the branch from a settled grip. The distinction between first-trial performance and later practice in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) informed our measurement. The pressure model is our own.
+
+![The earlier prediction jumps at the midpoint. The new estimate stays close to 0.5 when the signals conflict and near 0.65 when they agree. The second panel magnifies a smaller range.](sole-boundary.svg)
+
+**Reading the plots** · We generated 16 landings for each of two first-foot pressure patterns, A and B. The first estimate for the other foot was 0.5. We then supplied a second contact and read the revised prediction **before the feet settled**. The vertical axes show pressure per unit load on one pad. Panel II uses a narrower scale. The horizontal axis zooms in on the midpoint between A at −1 and B at +1.
+
+- **I · Opposite effects.** A stronger second contact had preceded lower settled pressure in A and higher pressure in B. At zero, the [earlier build](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) used whichever pattern came first in memory. The orange squares mark its two answers. The teal estimate combines both.
+- **II · Agreement.** Both histories suggested higher pressure. The model kept that information even at a tie. Across both cases, reversing the records changed **8 of 344** paired forecasts before the update and **0 of 344** afterwards.
+
+**Learning from a landing** · [Nearby records](src/LandingTouch.cs#L35-L93) contribute in proportion to their support and similarity. A rival’s contribution fades to zero at twice the smallest squared distance or the edge of the local range. The [second-foot estimate](src/LandingUpdate.cs#L284-L331) keeps each record’s own prediction separate for scoring. If two first contacts fit equally well, the model can still measure its error. Neither record receives the landing. A separate [tie during toe closure](src/LandingPressure.cs#L161-L188) also leaves both closure records intact.
+
+**Limits** · Smoother estimates need not improve every forecast. In the [existing test on unseen branch widths](tests/LandingUpdateChecks.cs#L278-L313), mean absolute errors for the two leading feet rose slightly, from 0.011175 to 0.011176 and from 0.014236 to 0.014242. These are sensory measurements. We did not observe a live landing.
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-SoleBoundary.ps1`](tests/Measure-SoleBoundary.ps1) with `-ChecksFolder` pointing to the test directory printed at completion. For the earlier build add just the [synthetic fixture](tests/SoleBoundaryFixture.cs) to its test folder before compiling. Run the same script in a fresh process. The comparison covers 43 input levels, both feet, two second-contact strengths, agreement and disagreement, each in both storage orders. [Further checks](tests/SoleBoundaryChecks.cs) cover repeated readings and credit for learning.
+
 ## Why the right side looked reliable
 
 [Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) asks what can be inferred when an object goes out of sight. Our narrower question concerns Jako’s prediction of a visual match. Could the time under cover explain an apparent difference between two places, sizes or outlines?

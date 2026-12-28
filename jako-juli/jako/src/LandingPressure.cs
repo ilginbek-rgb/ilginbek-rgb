@@ -93,10 +93,11 @@ namespace Tunek
         LandingPressure.Pattern nearest;
         readonly DigitTrial digits=new DigitTrial();
         LandingTouch owner;
-        bool comparable,active,captured;
+        LandingPressure source;
+        bool comparable,active,captured,ambiguous;
         int offset;
         internal double? Expected(int pad){return active?(double?)estimate[pad]:null;}
-        internal void Clear(){digits.Clear();owner=null;nearest=null;comparable=active=captured=false;}
+        internal void Clear(){digits.Clear();owner=null;source=null;nearest=null;comparable=active=captured=ambiguous=false;}
         internal static double Error(double[] prediction,double[] observed){
             double error=0;
             for(int i=0;i<GripMemory.Pads;i++)error+=Math.Abs(prediction[i]-observed[i]);
@@ -106,7 +107,7 @@ namespace Tunek
                             bool matched,double[] expected){
             Clear();
             offset=lead*GripMemory.Pads;
-            owner=map;
+            owner=map;source=map.Pressure;
             // Compare closures at a common flexion using only values
             // observed before the first full grip, regardless of frame rate.
             for(int d=0;d<4;d++){
@@ -114,12 +115,13 @@ namespace Tunek
                 cue[4+d]=change[d];
             }
             if(map.Pressure==null)return;
-            double mass=0,best=Merge;
+            double mass=0;
+            var match=new GripMatch<LandingPressure.Pattern>(Merge);
             if(matched)Array.Copy(expected,offset,baseline,0,baseline.Length);
             Array.Clear(estimate,0,estimate.Length);
             foreach(var pattern in map.Pressure.Patterns){
                 double distance=pattern.Distance(cue);
-                if(distance<best){nearest=pattern;best=distance;}
+                match.Consider(pattern,distance);
                 if(!matched||distance>=Range)continue;
                 double near=1-distance/Range;
                 double weight=near*near*near*Math.Min(8,pattern.Samples);
@@ -133,6 +135,8 @@ namespace Tunek
                 for(int i=0;i<estimate.Length;i++)
                     estimate[i]+=trusted*(pattern.FirstGrip[i]-baseline[i]);
             }
+            nearest=match.Unique;
+            ambiguous=match.Ambiguous;
             if(!matched)return;
             // Score only the pattern that will receive this observation.
             // Freeze its own prediction before any of the means can change.
@@ -156,10 +160,11 @@ namespace Tunek
             }
             captured=sum>0;
         }
-        internal double? Finish(LandingTouch map,out bool learned){
+        internal double? Finish(LandingTouch map,out bool learned,bool eligible=true){
             // A new pattern can be learned before it has any prediction
             // to score. Neither a forecast nor a partial cue proves closure.
-            learned=captured&&owner==map&&map.Contacts<long.MaxValue;
+            learned=captured&&eligible&&!ambiguous&&owner==map&&map.Pressure==source&&
+                (nearest==null||source.Patterns.Contains(nearest))&&map.Contacts<long.MaxValue;
             if(!captured){Clear();return null;}
             double? result=active?(double?)Error(estimate,observed):null;
             if(learned){

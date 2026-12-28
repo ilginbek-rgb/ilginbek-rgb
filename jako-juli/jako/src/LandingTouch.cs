@@ -32,23 +32,37 @@ namespace Tunek
             return sum/4;
         }
         const double Merge=.009*.009;
-        internal bool Forecast(double[] initial,double flexion,double[] expected,out LandingField familiar){
+        internal bool Forecast(double[] initial,double flexion,double[] expected,out LandingField familiar,
+                               LandingRevision revision=null){
+            if(revision!=null)revision.Clear();
             Array.Clear(expected,0,24);
             const double range=.025*.025;
-            double mass=0,best=range;familiar=null;
+            double mass=0,best=range;
+            var match=new GripMatch<LandingField>(Merge);
             foreach(var field in Fields){
                 double distance=Distance(field,initial,flexion);
-                if(distance<best){best=distance;familiar=field;}
+                best=Math.Min(best,distance);
+                match.Consider(field,distance);
             }
-            if(familiar==null)return false;
-            // The nearest field still gates recall and revision. Outside
+            familiar=match.Unique;
+            if(best>=range)return false;
+            // The nearest distance still gates recall. Outside
             // the familiar region subtract only the excess distance before
             // normalizing. Two marginal matches can otherwise divide by
             // almost zero and trade the entire load for a tiny cue change.
-            if(best>=Merge)familiar=null;
             double shift=Math.Max(0,best-Merge);
             foreach(var field in Fields){
                 double distance=Distance(field,initial,flexion);
+                if(revision!=null&&distance<Merge){
+                    // Keep close rivals, fading to zero at twice the best
+                    // squared distance and at the edge of the local field.
+                    // The floor matches GripMatch's tolerance at the centre.
+                    // Use the same 32-pair horizon as LandingUpdate.Learn.
+                    double local=1-distance/Merge;
+                    double relative=Life.Unit(2-distance/Math.Max(best,Merge*1e-12));
+                    double support=field.Update==null?1:Math.Min(32,field.Update.Pairs);
+                    if(relative>0)revision.Include(field,local*local*support*relative*relative);
+                }
                 double near=1-(distance-shift)/range;
                 if(near<=0)continue;
                 double weight=near*near*near*Math.Min(8,field.Samples);
@@ -59,14 +73,16 @@ namespace Tunek
             for(int i=0;i<24;i++)expected[i]=Life.Unit(expected[i]/mass);
             return true;
         }
-        internal void Learn(double[] initial,double flexion,double[] settled,double[] change,
-                            LandingRevision revision,double[] expected){
-            if(Contacts==long.MaxValue)return;
-            LandingField nearest=null;double best=Merge;
-            foreach(var field in Fields){
-                double d=Distance(field,initial,flexion);
-                if(d<best){nearest=field;best=d;}
-            }
+        internal double? Learn(double[] initial,double flexion,double[] settled,double[] change,
+                               LandingRevision revision,double[] expected,PressureTrial pressure){
+            var match=new GripMatch<LandingField>(Merge);
+            foreach(var field in Fields)match.Consider(field,Distance(field,initial,flexion));
+            // A closure belongs to one recorded landing. Keep the error on
+            // a tie, without crediting a field or orphaning a closure.
+            bool closed;
+            var error=pressure.Finish(this,out closed,!match.Ambiguous);
+            if(match.Ambiguous||Contacts==long.MaxValue)return error;
+            var nearest=match.Unique;
             if(nearest==null){nearest=new LandingField();Fields.Add(nearest);}
             else revision.Learn(nearest,expected,settled);
             double rate=1.0/(1+Math.Min(15,nearest.Samples));
@@ -74,10 +90,11 @@ namespace Tunek
             nearest.Flexion+=rate*(flexion-nearest.Flexion);
             for(int i=0;i<24;i++)nearest.Settled[i]+=rate*(settled[i]-nearest.Settled[i]);
             nearest.Samples++;Contacts++;
-            if(change==null)return;
+            if(!closed)return error;
             double gain=1.0/(1+Math.Min(31,Closures));
             for(int i=0;i<4;i++)Sensitivity[i]+=gain*(change[i]-Sensitivity[i]);
             Closures++;
+            return error;
         }
         static bool Signals(double[] values,int count){
             return values!=null&&values.Length==count&&values.All(v=>v>=0&&v<=1);
@@ -248,9 +265,7 @@ namespace Tunek
                 // A slope measured during flexion is provisional. Use the
                 // same uninterrupted grip for both pressure and sensitivity.
                 // The initial contact still predicts the eventual two soles.
-                bool closed;
-                closureError=pressure.Finish(maps[lead],out closed);
-                maps[lead].Learn(initial,flexion,settled,closed?change:null,revision,expected);
+                closureError=maps[lead].Learn(initial,flexion,settled,change,revision,expected,pressure);
                 revision.Clear();
                 return false;
             }
@@ -271,7 +286,7 @@ namespace Tunek
                 lead=index;flexion=lastFlexion=foot.Grip;support=new LandingSupport(foot);closing=true;
                 pressureAt=now;stable=true;
                 LandingTouch.LandingField familiar;
-                matched=maps[lead].Forecast(initial,flexion,expected,out familiar);
+                matched=maps[lead].Forecast(initial,flexion,expected,out familiar,revision);
                 revision.Begin(familiar,1-lead,pose.Feet[1-lead]);
             }
             return true;

@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Der zweite Fuß
+
+Wie verändert der zweite Kontakt eine Vorhersage vom ersten Aufsetzen? Im Projekt unterscheiden wir das Erreichen des Astes vom festen Griff. Die Unterscheidung zwischen dem ersten Versuch und der Leistung nach weiterer Übung in [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) regte unsere Messung an. Das Druckmodell haben wir selbst entwickelt.
+
+![Die frühere Vorhersage springt in der Mitte. Die neue Schätzung bleibt bei Widerspruch nahe 0,5 und bei Übereinstimmung nahe 0,65. Die zweite Grafik vergrößert einen kleineren Bereich.](sole-boundary.svg)
+
+**Die Grafiken lesen** · Für zwei Druckmuster A und B am ersten Fuß erzeugten wir je 16 künstliche Landungen. Die erste Schätzung für den anderen Fuß lag bei 0,5. Dann erfassten wir den zweiten Kontakt und lasen die neue Vorhersage ab, **bevor beide Füße festen Halt hatten**. Die senkrechten Achsen zeigen den Druck je Lasteinheit an einem Messpunkt. Grafik II hat eine feinere Skala. Die waagerechte Achse zeigt den Bereich um die Mitte zwischen A bei −1 und B bei +1.
+
+- **I · Gegenläufige Hinweise.** Auf einen stärkeren zweiten Kontakt folgte in A ein niedrigerer Enddruck, in B ein höherer. In der Mitte verwendete die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) das zuerst gespeicherte Muster. Die orangefarbenen Quadrate markieren die beiden Ergebnisse. Die türkisfarbene Kurve berücksichtigt beide Erfahrungen.
+- **II · Übereinstimmung.** Beide Muster deuteten auf höheren Druck hin. Das Modell nutzte diese Information auch bei Gleichstand. Über beide Fälle hinweg änderte ein Vertauschen der Einträge vorher **8 von 344** Vorhersagepaaren, danach **0 von 344**.
+
+**Aus einer Landung lernen** · [Benachbarte Einträge](src/LandingTouch.cs#L35-L93) erhalten Gewicht nach Ähnlichkeit und bisheriger Erfahrung. Beim Doppelten des kleinsten quadrierten Abstands oder am Rand des lokalen Bereichs fällt das Gewicht eines anderen Eintrags auf null. Für die [Schätzung am zweiten Fuß](src/LandingUpdate.cs#L284-L331) bleibt jede einzelne Vorhersage getrennt auswertbar. Bei gleich gut passenden ersten Kontakten misst das Modell weiterhin seinen Fehler. Es schreibt die Landung keinem der beiden Einträge zu. Bei einem eigenen [Gleichstand beim Schließen der Zehen](src/LandingPressure.cs#L161-L188) bleiben die zugehörigen Einträge ebenfalls unverändert.
+
+**Grenzen** · Ein glatterer Verlauf macht einzelne Vorhersagen nicht automatisch genauer. Beim [bestehenden Test mit neuen Astbreiten](tests/LandingUpdateChecks.cs#L278-L313) stieg der mittlere absolute Fehler je nach führendem Fuß leicht, von 0,011175 auf 0,011176 und von 0,014236 auf 0,014242. Wir haben die Druckschätzungen gemessen. Eine Landung im laufenden Betrieb haben wir nicht beobachtet.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-SoleBoundary.ps1`](tests/Measure-SoleBoundary.ps1) mit `-ChecksFolder` und dem ausgegebenen Testverzeichnis starten. Für die vorige Version vor dem Kompilieren nur die [Datei mit den künstlichen Daten](tests/SoleBoundaryFixture.cs) zum Testordner hinzufügen. Das gleiche Skript in einem neuen Prozess ausführen. Wir vergleichen 43 Eingangswerte, beide Füße, zwei Druckstärken beim zweiten Kontakt sowie gegenläufige und übereinstimmende Hinweise in beiden Reihenfolgen der gespeicherten Einträge. [Weitere Prüfungen](tests/SoleBoundaryChecks.cs) betreffen wiederholtes Ablesen und die Zuordnung neuer Erfahrungen.
+
 ## Warum die rechte Seite verlässlich wirkte
 
 [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) behandelt die Frage, was sich über ein verdecktes Objekt erschließen lässt. Uns interessiert ein Teilaspekt von Jakos Vorhersage. Kann die Dauer der Verdeckung einen scheinbaren Unterschied zwischen zwei Orten, Größen oder Umrissen erklären?

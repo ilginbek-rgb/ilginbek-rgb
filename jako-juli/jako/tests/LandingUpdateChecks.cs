@@ -42,6 +42,7 @@ namespace Tunek
 
         static void LandingUpdateChecks(string dir){
             PadConfidenceChecks(System.IO.Path.Combine(dir,"basinc-guveni"));
+            SoleBoundaryChecks();
             FlexionEvidenceChecks();
             for(int side=0;side<2;side++){
                 TrailingFlexionChecks(System.IO.Path.Combine(dir,"ikinci-ayak-"+side),side);

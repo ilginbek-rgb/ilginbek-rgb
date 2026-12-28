@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Serialization;
 
@@ -230,16 +231,27 @@ namespace Tunek
         readonly double[] cue=new double[4],candidate=new double[LandingUpdate.Pads];
         readonly double[] weights=new double[LandingUpdate.Pads];
         readonly TrailingFlexion.Trial trial=new TrailingFlexion.Trial();
+        struct Vote {
+            internal LandingTouch.LandingField Field;
+            internal double Weight;
+        }
+        readonly List<Vote> votes=new List<Vote>();
+        readonly double[] correction=new double[LandingUpdate.Pads];
         LandingTouch.LandingField field;
+        LandingUpdate scored;
         LandingSupport support;
         int offset;
         double previousGrip;
         bool pending,observed,active;
         internal bool Active {get{return observed&&active;}}
-        internal void Clear(){field=null;observed=pending=active=false;trial.Measured=0;}
+        internal void Clear(){
+            votes.Clear();field=null;scored=null;observed=pending=active=false;trial.Measured=0;
+        }
+        internal void Include(LandingTouch.LandingField entry,double weight){
+            votes.Add(new Vote{Field=entry,Weight=weight});
+        }
         internal void Begin(LandingTouch.LandingField familiar,int foot,FootPose other){
-            Clear();
-            if(familiar==null||other.Grip>=.2)return;
+            if(votes.Count==0||other.Grip>=.2){Clear();return;}
             field=familiar;offset=foot*LandingUpdate.Pads;previousGrip=other.Grip;pending=true;
         }
         internal void Observe(FootPose other,double[] signals,double[] slope,double[] first){
@@ -271,24 +283,46 @@ namespace Tunek
             if(!(sum>0))return;
             support=new LandingSupport(other);
             observed=true;trial.Grip=other.Grip;
-            if(field.Update==null){
+            Array.Clear(correction,0,correction.Length);
+            // Keep the unique learner's raw trial separate from the mixture.
+            // Evaluate it last so the scratch values used for scoring are its own.
+            double mass=0,local=0;
+            foreach(var vote in votes){
+                mass+=vote.Weight;
+                if(vote.Field==field)local=vote.Weight;
+                else Accumulate(vote.Field.Update,vote.Weight,first);
+            }
+            if(field!=null){
+                scored=field.Update;
+                Accumulate(scored,local,first);
+            }
+            // A weak match fades into the first-touch prediction. A field
+            // with no tested update contributes only the original estimate.
+            for(int i=0;i<correction.Length;i++){
+                correction[i]/=Math.Max(1,mass);
+                if(Math.Abs(correction[i])>1e-12)active=true;
+            }
+        }
+        void Accumulate(LandingUpdate update,double weight,double[] first){
+            trial.Measured=0;
+            if(update==null){
                 Array.Copy(first,offset,candidate,0,LandingUpdate.Pads);
                 return;
             }
-            active=field.Update.Predict(cue,first,offset,candidate,weights);
-            if(field.Update.Flexion!=null)field.Update.Flexion.Predict(trial);
+            update.Predict(cue,first,offset,candidate,weights);
+            if(update.Flexion!=null)update.Flexion.Predict(trial);
             for(int i=0;i<LandingUpdate.Pads;i++){
                 double original=first[offset+i];
                 trial.Previous[i]=original+weights[i]*(candidate[i]-original);
-                if(trial.Estimate(i)!=original)active=true;
+                correction[i]+=weight*(trial.Estimate(i)-original);
             }
         }
         internal double Estimate(int k,double original){
             int i=k-offset;
-            return Active&&i>=0&&i<LandingUpdate.Pads?trial.Estimate(i):original;
+            return Active&&i>=0&&i<LandingUpdate.Pads?Life.Unit(original+correction[i]):original;
         }
         internal void Learn(LandingTouch.LandingField target,double[] first,double[] settled){
-            if(!observed||target!=field)return;
+            if(!observed||target!=field||target.Update!=scored)return;
             if(target.Update==null)target.Update=new LandingUpdate();
             if(target.Update.Flexion==null)target.Update.Flexion=new TrailingFlexion();
             target.Update.Flexion.Learn(trial,first,offset,settled);

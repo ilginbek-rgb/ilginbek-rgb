@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Wenn der zweite Fuß aufsetzt
+
+Ein Fuß hat den Ast erreicht. Die Zehen des anderen Fußes beginnen sich zu schließen. Welchen Druck werden sie spüren, sobald beide Füße Halt finden? In einem Offline-Beispiel änderte allein die Reihenfolge zweier gleich gut passender Erinnerungen die Vorhersage von **0,3282 auf 0,6572**.
+
+[Zwei Messreihen](research.de.md#der-zweite-fuß) zeigen, warum beide Erfahrungen zählen. Bei gegenläufigen Hinweisen lag die neue Schätzung in beiden Reihenfolgen bei 0,4927. Sprachen beide für mehr Druck, blieb die Schätzung mit 0,6489 hoch. Geändert hat sich die Verarbeitung der Berührung. Flugbahn und laufende Sitzung blieben unberührt. Alle 4.098 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Der Gegenstand rechts
 
 In einer künstlichen Szene sah der Gegenstand rechts nach dem Aufdecken immer gleich aus. Links hatte er sich meistens verändert. Lag das an der Seite? Links dauerte die Verdeckung meist 650 Millisekunden, rechts nie genau so lange. Alle Veränderungen traten bei 650 Millisekunden auf.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · When the second foot touches down
+
+One foot has found the branch. As the other toes begin to close, how much pressure should they expect once both feet settle? In one offline example, simply reversing two equally close landing memories changed that prediction from **0.3282 to 0.6572**.
+
+[Two sets of pressure readings](research.md#the-second-foot) show why keeping both memories matters. Where they disagreed, the new estimate was 0.4927 in either order. Where both pointed upwards, it stayed high at 0.6489. We changed how the model interprets touch. We left the flight path and the live session alone. All 4,098 Windows checks passed.
+
 ## 28 December 2026 · The object on the right
 
 In a synthetic scene the object on the right looked the same every time it came back. The one on the left usually changed. Did the side matter? The cover on the left lasted 650 milliseconds most of the time. On the right it lasted either 508 or 805 milliseconds. Every change happened at 650 milliseconds.
