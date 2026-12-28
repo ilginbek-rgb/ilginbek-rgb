@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## İki gri tonu, tek ekran değeri
+
+Modelde yarı kapalı bir göz kapağı ışığı yarıya indiriyor. Ekrandaki değerleri yuvarlarken küçük bir fark kaybolabiliyor. Bu örnekte kırmızı, yeşil ve mavi kanalların değerleri birbirine eşit.
+
+| Başlangıçtaki gri tonu | Kapak etkisinden sonra | Ekran | Tanıma için geri hesaplanan |
+|---|---|---|---|
+| 127 | 63,5 | 64 | 127 |
+| 128 | 64,0 | 64 | 128 |
+
+Bu tonlar [iki renk sınıfının sınırında](src/Flock.cs#L40-L44). Ekrandaki 64 değerini 0,5’e bölmek iki durumda da 128 verirdi. [Retina](src/SpatialRetina.cs), göz kısılınca görünen 3B yüzeylerin her renk kanalı için iki ek bit tutuyor. [Şekil tanıma](src/EyeSurfaces.cs), bu bilgiyi ve göz kapağının açıklığını kullanarak tonu hesaplıyor. Ek bilgi o kareyle sınırlı. Kamera görüntüsü, ekrandaki parlaklık ve hareket seçme kuralları aynı kaldı.
+
+**Yalnızca bir şekil kaybolduğunda** · [Bellek](src/FormMemory.cs) görünümleri iki yönde eşleştiriyor. Öğrenme sırasını bekleyen bir şeklin, aynı ölçüm her çizildiğinde ayırt edilebilir kalması gerekiyor. Görünür kalan şekil öğrenmeye katkı sağlayabilirken örtülen şekil iki yeni ölçüm bekliyor. Birbirinin aynı görünen şekiller hâlâ tek görünümde birleşebilir. Bu kontrol, nesnenin bireysel kimliğini kanıtlamıyor.
+
+**Nasıl denetlenir?** · `.\build.ps1 -Test` komutuyla çalıştırabilirsin. [Renk örnekleri](tests/EyeRecognitionChecks.cs#L641-L679) 12 renk, beş göz kapağı konumu ve iki kaynağı birleştiriyor. [İkili örneklerde](tests/EyeRecognitionChecks.cs#L680-L719) kaynak, sıra, önceki aşinalık, görünümdeki küçük değişiklikler ve dört görünürlük dizisi farklılaştırılıyor. Girdilerin tamamı yapay.
+
+Renk, şekil ve saklanan nesnelerle ilgili sorular için *The Alex Studies* kitabının [4. bölümünden](https://ereader.perlego.com/1/book/1812692/10) ve [10. bölümünden](https://ereader.perlego.com/1/book/1812692/16) yararlandık. Ölçüm hassasiyetini ve zaman aralıklarını biz seçtik.
+
 ## Şu an görünmeyen bir şekil tanıdık olabilir
 
 Bir kanadın kabı örttüğünü düşün. Kabın görünümü bellekte kalırken görünen şekil sayısı sıfıra düşebilir. Arada kabın eski bir görüntüsü ulaşırsa, yalnızca teslim sırasına bakmak bunu ikinci bir karşılaşma gibi gösterebilir.

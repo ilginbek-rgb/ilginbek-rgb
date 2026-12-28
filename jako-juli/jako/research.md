@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two greys, one display value
+
+An eyelid halfway down halves the simulated light. Rounding for display can then erase a small difference. In this example the three RGB channels have the same value.
+
+| Original grey | After the lid | Display | Recovered for recognition |
+|---|---|---|---|
+| 127 | 63.5 | 64 | 127 |
+| 128 | 64.0 | 64 | 128 |
+
+These greys fall on opposite sides of a [colour bin boundary](src/Flock.cs#L40-L44). Dividing the displayed 64 by 0.5 alone would give 128 in both cases. [The retina](src/SpatialRetina.cs) keeps two extra bits per colour channel for visible 3D surfaces during a partial blink. [The form reader](src/EyeSurfaces.cs) uses them and the lid opening to estimate the shade. They last only for the current frame. The camera image, display brightness and the rules for choosing actions are unchanged.
+
+**When only one form disappears** · [The memory](src/FormMemory.cs) matches appearances in both directions. A form waiting for a learning update must remain distinguishable on redraws of the same capture. Another visible form can still learn while the interrupted one waits for two fresh measurements. Identical appearances can still merge. These tests cannot establish the identity of an individual object.
+
+**How to check** · Run `.\build.ps1 -Test`. [The colour cases](tests/EyeRecognitionChecks.cs#L641-L679) combine 12 colours, five lid positions and two sources. [The paired cases](tests/EyeRecognitionChecks.cs#L680-L719) vary source, order, previous familiarity, small changes in appearance and four visibility sequences. All inputs are synthetic.
+
+The questions about colour and form, and what remains when an object is hidden, draw on [chapter 4](https://ereader.perlego.com/1/book/1812692/10) and [chapter 10](https://ereader.perlego.com/1/book/1812692/16) of *The Alex Studies*. The numeric precision and timing are our engineering choices.
+
 ## Why a hidden form can still be familiar
 
 Suppose a bowl vanishes behind a wing. Its pattern can stay in memory while its visible count drops to zero. A delayed image of the bowl may arrive during the gap. If we use the delivery order, we can accidentally count old evidence as a second encounter.

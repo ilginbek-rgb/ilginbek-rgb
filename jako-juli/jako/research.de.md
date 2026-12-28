@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Grautöne, ein Anzeigewert
+
+Ein halb geschlossenes Lid halbiert im Modell das Licht. Beim Runden für die Anzeige kann ein kleiner Unterschied verloren gehen. In diesem Beispiel haben alle drei RGB-Kanäle denselben Wert.
+
+| Grauton | Nach dem Lid | Anzeige | Für die Erkennung rekonstruiert |
+|---|---|---|---|
+| 127 | 63,5 | 64 | 127 |
+| 128 | 64,0 | 64 | 128 |
+
+Die beiden Grautöne liegen an einer [Grenze zwischen Farbklassen](src/Flock.cs#L40-L44). Würden wir allein den Anzeigewert 64 durch 0,5 teilen, erhielten wir beide Male 128. [Die Netzhaut](src/SpatialRetina.cs) behält beim Blinzeln für sichtbare 3D-Flächen zwei zusätzliche Bits je Farbkanal. [Die Formerkennung](src/EyeSurfaces.cs) nutzt diese Bits und die Lidöffnung zur Schätzung des Farbtons. Die Zusatzwerte gelten nur für das aktuelle Bild. Kamerabild, Anzeigehelligkeit und die Regeln für die Wahl einer Handlung bleiben unverändert.
+
+**Wenn nur eine Form verschwindet** · [Das Gedächtnis](src/FormMemory.cs) vergleicht die Zuordnung in beiden Richtungen. Eine Form muss bis zum nächsten Lernschritt bei jeder Darstellung derselben Aufnahme unterscheidbar bleiben. Die andere sichtbare Form kann weiter zum Lernen beitragen, während für die verdeckte zwei neue Messungen nötig sind. Gleich aussehende Formen können weiterhin zusammenfallen. Die Identität eines bestimmten Gegenstands lässt sich damit nicht belegen.
+
+**Nachprüfen** · `.\build.ps1 -Test` führt die Tests aus. [Die Farbfälle](tests/EyeRecognitionChecks.cs#L641-L679) kombinieren zwölf Farben, fünf Lidstellungen und zwei Quellen. [Die Paarfälle](tests/EyeRecognitionChecks.cs#L680-L719) variieren Quelle, Reihenfolge, Vertrautheit, kleine Änderungen des Erscheinungsbilds und vier Sichtbarkeitsfolgen. Alle Eingaben sind künstlich erzeugt.
+
+Die Fragen zu Farbe und Form sowie zu verdeckten Gegenständen greifen [Kapitel 4](https://ereader.perlego.com/1/book/1812692/10) und [Kapitel 10](https://ereader.perlego.com/1/book/1812692/16) aus *The Alex Studies* auf. Messgenauigkeit und Zeitabstände sind technische Entscheidungen.
+
 ## Vertraut, auch wenn gerade verdeckt
 
 Ein Flügel verdeckt einen Napf. Sein Muster kann im Gedächtnis bleiben, während die Zahl sichtbarer Formen auf null fällt. Trifft jetzt ein älteres Bild ein, könnte die Reihenfolge der Zustellung fälschlich wie eine zweite Begegnung wirken.

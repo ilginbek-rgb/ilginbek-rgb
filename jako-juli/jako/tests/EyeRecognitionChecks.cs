@@ -638,7 +638,88 @@ namespace Tunek
             Check(paths==24,"24 dizide örtü, kapanan göz ve eksik veri hemen ayrılıyor, aynı görüntü yeni iz eklemiyor");
         }
 
+        static void FormLightStability(DateTime at){
+            int paths=0;
+            foreach(bool remote in new[]{false,true}){
+                Func<double,double,int,SpatialFrame> view=(seconds,closure,rgb)=>{
+                    var t=at.AddSeconds(seconds);var eye=EyeSample(0,0,closure);
+                    var block=EyeBlock(t,.08,3);
+                    for(int i=0;i<4;i++)block.Parts[0].Colours[i]=rgb;
+                    string session=new string('a',32);
+                    var mesh=remote?SceneWire.Decode(SceneWire.Encode(block,eye,session),session,t):null;
+                    var frame=new SpatialRetina(eye,t).Observe(new RetinalField(144,80,RetinalAim.Centre,t),
+                        remote?null:block,mesh,null);
+                    var original=(byte[])frame.Bgr.Clone();
+                    frame.Evidence=EyeEvidence.Read(frame);
+                    if(!original.SequenceEqual(frame.Bgr))throw new Exception("Biçim belleği retina girdisini değiştirdi");
+                    return frame;
+                };
+                foreach(int colour in new[]{0x3f3f3f,0x404040,0x7f7f7f,0x808080,0xbfbfbf,0xc0c0c0,0x939393,0xc8c8c8,0xff8822,0x369448,0x374bc6,0x9d8080})
+                foreach(double closure in new[]{.12,.32,.40,.50,.55}){
+                    var open=view(0,0,colour);var dim=view(.5,closure,colour);
+                    var before=open.Evidence.Forms.Single();var after=dim.Evidence.Forms.Single();
+                    if(before.External!=remote||after.External!=remote||
+                        VisualUnit.Distance(before.Values,after.Values)>1e-10||
+                        dim.Bgr.SequenceEqual(open.Bgr))throw new Exception("Göz kapağı sabit yüzeyin rengini değiştirdi");
+                    var memory=new FormMemory();
+                    memory.Observe(open,10);memory.Observe(dim,10.5);
+                    memory.Observe(view(26,closure,colour),36);memory.Observe(view(26.5,0,colour),36.5);
+                    memory.Observe(view(27,closure,colour),37);
+                    if(memory.Patterns.Count!=1||memory.Patterns[0].Pattern.Visits!=2||memory.Familiar!=1||
+                        !memory.Valid(37))throw new Exception("Kısık gözde aynı yüzey ayrı bir iz oluşturdu");
+                    paths++;
+                }
+                var bright=view(0,.5,0xc8c8c8);var dark=view(1,0,0x646464);
+                var a=bright.Evidence.Forms.Single().Values;var b=dark.Evidence.Forms.Single().Values;
+                if(VisualUnit.Distance(a,b)<1||view(2,.551,0xc8c8c8).Evidence.Forms.Count!=0)
+                    throw new Exception("Gerçek koyulaşma kayboldu veya kapalı göz biçim üretti");
+            }
+            Check(paths==120,"120 yerel ve paylaşılan yüzeyde göz kapağı etkisi renkten ayrılıyor, retina karanlık kalıyor");
+        }
+
+        static void FormPartialCover(DateTime at){
+            int paths=0;
+            foreach(bool remote in new[]{false,true})foreach(bool reverse in new[]{false,true})
+            foreach(bool known in new[]{false,true})foreach(double drift in new[]{0.0,.02})
+            foreach(string gap in new[]{"clear","first","between","changed"}){
+                var memory=new FormMemory();
+                Func<int,double,double[]> code=(bin,d)=>{
+                    var c=new double[18];c[bin]=1;c[13]=.4+d;return c;
+                };
+                if(known)memory.Patterns.Add(new LearnedForm{Last=1,Pattern=new VisualUnit{Centre=code(2,0),Visits=2}});
+                Action<int,int,int,double> show=(render,capture,bin,d)=>{
+                    var t=at.AddMilliseconds(capture);
+                    var f=new SpatialFrame(EyeSample(0),at.AddMilliseconds(render)){
+                        CameraAt=t,MeshAt=t,MeshSession="example",Evidence=new EyeEvidence()};
+                    foreach(int part in reverse?new[]{bin,6}:new[]{6,bin})if(part!=0)
+                        f.Evidence.Forms.Add(new EyeEvidence.Sample{Values=code(part,d),External=remote});
+                    memory.Observe(f,100+.001*render);
+                };
+                show(0,0,2,0);
+                show(125,125,gap=="first"?0:2,0);
+                show(250,125,gap=="between"?0:gap=="changed"?3:2,drift);
+                show(375,125,2,0);
+                show(500,125,2,drift);
+                bool clear=gap=="clear";
+                Func<int> visits=()=>memory.Patterns.Where(p=>p.Pattern.Centre[2]==1).Sum(p=>p.Pattern.Visits);
+                int initial=known?2:0;
+                if(memory.Observed!=2||memory.Familiar!=(known?1:0)||visits()!=initial+(clear?1:0)||
+                    !Near(memory.Patterns.Single(p=>p.Pattern.Centre[6]==1).Last,100.125))
+                    throw new Exception("Yandaki yüzeyin sürekliliği örtülen biçime aktarıldı");
+                show(1000,1000,2,0);
+                if(visits()!=initial+(clear?1:0))throw new Exception("Yeniden çizilen eksik ölçüm yeni bir çift başlattı");
+                show(1500,1500,2,0);
+                if(memory.Patterns.Count!=2||visits()!=initial+1||
+                    !Near(memory.Patterns.Single(p=>p.Pattern.Centre[2]==1).Last,clear?100.125:101.5))
+                    throw new Exception("Örtülen yüzey yeni bir çiftle toparlanamadı");
+                paths++;
+            }
+            Check(paths==64,"64 çoklu görünümde örtülen biçim iki yeni ölçüm bekliyor, açık kalan yüzey kendi ölçümünü koruyor");
+        }
+
         static void EyeFormChecks(string dir,DateTime at){
+            FormLightStability(at);
+            FormPartialCover(at);
             FormInterleavedCaptures(at);
             FormVisibilityBetweenScores(at);
             FormCaptureTimes(at);

@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Ein Blinzeln und zwei Näpfe
+
+Stell dir vor, Jako sieht zwei Näpfe. Sein Augenlid senkt sich, ein Flügel verdeckt nur einen Napf. Welche Eindrücke kann er noch zum Lernen nutzen?
+
+**Offline-Test** · In der vorherigen Fassung fanden wir zwei Fehler. Ein Blinzeln konnte eine vertraute Farbe neu erscheinen lassen. Verschwand eine Form, konnte die zweite sichtbare Form dafür sorgen, dass eine Wiederholung der ersten zu früh zählte.
+
+Die Ansicht wird beim Blinzeln weiterhin dunkler. Die Erkennung berücksichtigt jetzt den Einfluss des simulierten Lids auf die Farbe. Für jede unterscheidbare Form wird die Folge der Beobachtungen einzeln geprüft. [120 Farbfälle und 64 Fälle mit zwei Formen](research.de.md#zwei-grautöne-ein-anzeigewert) bestanden in einer getrennten Kopie. Die Näpfe veranschaulichen das Problem. Wir haben keine Begegnung im laufenden Betrieb beobachtet und Jakos Entscheidungen unverändert gelassen. In der Windows-Prüfung bestanden alle 3.979 Tests einschließlich dieser beiden Gruppen.
+
 ## 28. Dezember 2026 · Der Napf verschwindet
 
 **Technischer Test** · Kann ein älteres Bild eine Form doppelt bestätigen? In einer getrennten Kopie konnten wir zwei Fehler nachstellen. Eine verspätete Aufnahme konnte ein neues Muster bestätigen. Eine verschwundene Form blieb in der Anzeige bis zum nächsten Lernschritt sichtbar. [Die Änderung und 48 künstliche Fälle](research.de.md#vertraut-auch-wenn-gerade-verdeckt) trennen diese Zeitabläufe. Die laufende Simulation blieb unberührt. Die getrennte Windows-Kopie bestand 3.977 Prüfungen einschließlich der beiden neuen Gruppen. In einem zusätzlichen Lauf mit 480 Bildern blieben die Besuchszahlen bei Bildraten von 2 bis 20 Hz gleich.

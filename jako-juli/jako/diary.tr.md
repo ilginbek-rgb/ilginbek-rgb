@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Bir göz kırpışı, iki kap
+
+Jako’nun iki kaba baktığını düşün. Göz kapağı biraz kapanıyor. Bir kanat yalnızca bir kabı örtüyor. Hangi görüntüler hâlâ öğrenmeye katkı sağlayabilir?
+
+**Çevrimdışı kontrol** · Önceki sürümde iki hata bulduk. Göz kapağı kısmen kapanınca tanıdık bir renk yeniymiş gibi görünebiliyordu. Bir şekil kaybolduğunda yanındaki şeklin görünür kalması, ilk şeklin yeniden çizilince erken sayılmasına yol açabiliyordu.
+
+Görüş penceresi göz kısılınca hâlâ kararıyor. Tanıma sistemi artık rengin ne kadarını göz kapağının değiştirdiğini hesaba katıyor. Ayırt edilebilen her şeklin ölçümlerini ayrı izliyor. Ayrı kopyada [120 renk ve 64 çift şekil örneği](research.tr.md#iki-gri-tonu-tek-ekran-değeri) geçti. Kaplar bir örnek. Bu sahneyi canlı oturumda gözlemlemedik. Jako’nun kararlarına dokunmadık. Bu iki grubu da içeren Windows testinde 3.979 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Kap gözden kaybolunca
 
 **Teknik kontrol** · Eski bir görüntü bir biçimi iki kez doğrulayabilir mi? Ayrı bir kopyada iki hata bulduk. Gecikmiş bir ölçüm yeni bir örüntüyü doğrulayabiliyordu. Kaybolan bir şekil sonraki öğrenme adımına kadar panelde görünür sayılabiliyordu. [Düzeltme ve 48 yapay örnek](research.tr.md#şu-an-görünmeyen-bir-şekil-tanıdık-olabilir) bu iki zamanlamayı ayırıyor. Canlı oturuma dokunmadık. Ayrı Windows kopyası iki yeni grup dâhil 3.977 kontrolden geçti. Ek olarak 480 karede saniyede 2 ile 20 arasında değişen çizim hızlarında karşılaşma sayıları aynı kaldı.

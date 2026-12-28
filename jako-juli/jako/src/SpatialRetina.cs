@@ -9,6 +9,10 @@ namespace Tunek
     {
         internal const int W=320,H=180;
         internal readonly byte[] Bgr=new byte[W*H*4],Source=new byte[W*H];
+        // Two fractional bits per attenuated channel for visible form pixels.
+        // This frame-local precision resolves neighbouring 8-bit shades that
+        // otherwise collapse to a single display value during a partial blink.
+        internal byte[] LidFractions;
         internal readonly float[] Distance=new float[W*H];
         internal readonly int[] Pixels=new int[16];
         internal readonly DateTime At;
@@ -205,8 +209,28 @@ namespace Tunek
             if(local!=null&&eyes.PixelsPerUnit>0)result.ResidentGrip=PerchSight.Resident(result);
             double open=Math.Max(0,1-eyes.Closure);
             for(int i=0;i<result.Source.Length;i++){
-                result.Pixels[SurfaceGroup(result.Source[i])]++;
-                if(open<1)for(int j=0;j<3;j++)result.Bgr[i*4+j]=Channel(result.Bgr[i*4+j]*open);
+                int tag=SurfaceGroup(result.Source[i]);
+                result.Pixels[tag]++;
+                if(open>=1)continue;
+                // Keep sublevels only for depth winners eligible for form
+                // recognition. No camera pixels or hidden surfaces are copied.
+                bool form=eyes.Closure<=.55&&EyeSurface.IsForm(tag);
+                int fractions=0;
+                for(int j=0;j<3;j++){
+                    int p=i*4+j;
+                    double intensity=result.Bgr[p]*open;
+                    byte rounded=Channel(intensity);
+                    result.Bgr[p]=rounded;
+                    if(form){
+                        // Divide the rounding interval [-.5,.5) into quarters.
+                        int sub=Math.Min(3,(int)((intensity-rounded+.5)*4));
+                        fractions|=sub<<(2*j);
+                    }
+                }
+                if(form){
+                    if(result.LidFractions==null)result.LidFractions=new byte[W*H];
+                    result.LidFractions[i]=(byte)fractions;
+                }
             }
             return result;
         }

@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A blink and two bowls
+
+Imagine Jako looking at two bowls. His eyelid dips, and a wing hides just one bowl. Which impressions are still worth learning from?
+
+**Offline test** · We found two errors in the previous build. A partial blink could make a familiar colour look new. And when one form vanished, another form that stayed visible could let a redraw of the first one count too soon.
+
+The eye still darkens in the viewer. For recognition, the model now accounts for the simulated eyelid’s effect on colour. Each distinguishable form also has to keep its own chain of observations. [120 colour cases and 64 two-form cases](research.md#two-greys-one-display-value) passed in an isolated copy. The bowls are an illustration. We did not observe a live encounter or change Jako’s decisions. The Windows suite passed all 3,979 checks, including these two groups.
+
 ## 28 December 2026 · A bowl goes out of sight
 
 **Technical test** · Can an older picture make a familiar shape count twice? We reproduced two problems in an isolated copy. A late capture could confirm a new pattern. A shape that had disappeared could remain on the panel until the next learning update. [The fix and 48 synthetic cases](research.md#why-a-hidden-form-can-still-be-familiar) separate these clocks. No live bird took part. The isolated Windows build passed 3,977 checks, including the two new groups. In a separate 480-frame run, changing the redraw rate from 2 to 20 Hz preserved the visit counts.
