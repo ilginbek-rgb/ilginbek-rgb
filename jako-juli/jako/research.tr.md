@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Göz kısılırken tüy renkleri
+
+Hangi özellik değişti? Bu soruyu [*The Alex Studies* kitabının 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) yola çıkarak sorduk. Önce desen sabitken göze ulaşan ışığı, ardından desenin kendisini değiştirdik. Izgara ve eşik değerleri simülasyona ait.
+
+[Retina](src/SpatialRetina.cs#L229-L253), göz kısılırken görünen her 3B tüy noktasında renk kanalı başına iki bitlik kesir bilgisini koruyor. Hem [12 × 18 hücreli ızgara](src/EyeSurfaces.cs#L63-L119) hem de [genel renk dağılımı](src/EyeSurfaces.cs#L210-L237) ölçümleri birleştirmeden önce bu bilgiyi kullanıyor. Görünürlük için hâlâ göze ulaşan ışığın kontrastı gerekiyor. Örtülü yüzeylere, kamera piksellerine ve 2B görüntü kesitlerine ek veri yazılmıyor.
+
+**Kaç karşılaştırmada en az bir hücre renk sınıfı değiştirdi?** Her renk grubunda 64 yapay görüntüyü göz kapağının dört konumunda, göz açıkken elde edilen görüntüyle karşılaştırdık. Işığı azalan her kareyi kesir bilgisini kullanarak ve kullanmadan iki kez okuduk. Kırmızı kanala eklediğimiz iki değer [gri ile renk arasındaki eşiğin](src/Flock.cs#L40-L44) iki yanını sınadı.
+
+| Ölçüm | Gri | Kırmızı kanal +28 | Kırmızı kanal +29 | Toplam |
+|---|---:|---:|---:|---:|
+| Yalnızca yuvarlanmış değerler | 3 / 256 | 89 / 256 | 76 / 256 | 168 / 768 |
+| Kesir bilgisiyle | 0 / 256 | 0 / 256 | 0 / 256 | 0 / 768 |
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` çalıştırın. Windows PowerShell 5.1’de `.\tests\Measure-PeerPigment.ps1 -ChecksFolder <klasör>` komutuna son satırda çıkan klasörü girin. [Karşılaştırma](tests/Measure-PeerPigment.ps1) için [dört yapay şerit](tests/PeerPigmentChecks.cs) kullandık. Bu sayılar seçtiğimiz renklerin yuvarlamadan ne kadar etkilendiğini gösteriyor. Jako’nun bir kuşu doğru tanıma oranını bu ölçümden çıkaramayız.
+
 ## Bir ilişki değiştiğinde
 
 Bir sözcük tanıdık olabilir, yanındaki sözcüklerin hepsi yeni olabilir. [Önceki karşılaştırmada](#yeni-sözcüklerle-birlikte) tahminin bu yeni bağlama ne kadar taşındığına baktık. Şimdi **deneyimlerin sırasının sonucu nasıl değiştirdiğini** inceliyoruz. Bu soruyu sorarken [*The Alex Studies* kitabının 1. bölümünde](https://ereader.perlego.com/1/book/1812692/7) alıştırmayla yeni duruma aktarımın ayrı ele alınmasından yararlandık. Hesap yöntemini biz seçtik.

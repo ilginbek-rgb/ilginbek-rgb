@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Jako gözünü kısınca tüylerin rengi değişiyor muydu?
+
+Tüy desenini dört gri şeritle temsil ettik. Şeritleri sabit tutup modelde göz kapağını yarıya indirdik. Azalan ışığı yuvarlayınca **216 hücrenin 162’si** başka bir renk sınıfına geçti. Hassasiyeti artırınca **216 hücrenin tamamı** ilk sınıfını korudu. Şeritlerden birini kırmızıya çevirdiğimizde ağ bu farkı hâlâ algıladı.
+
+Gözün sırayla açık ve yarı kapalı olduğu sekiz ayrı görüntüde artık sekiz renk ölçümü de aynı izde birikiyor. [Daha geniş karşılaştırmanın sonuçları](research.tr.md#göz-kısılırken-tüy-renkleri) çevrimdışı ölçümlere dayanıyor. Jako’nun canlı bir karşılaşmada Juli’yi tanıyıp tanımadığı hâlâ açık bir soru. Windows’ta 4.017 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Aynı toplam, iki farklı geçmiş
 
 Bir sesle birlikte eskiden sık sık gördüğün bir değişikliğin artık pek görülmediğini düşün. Olayları ters sıraya koyduğunda toplamlar aynı kalır. Peki bir sonraki tahmin de aynı mı kalmalı?

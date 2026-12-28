@@ -62,8 +62,13 @@ namespace Tunek
         }
         internal RetinalMotion(SpatialFrame frame,Rectangle body,List<int> visible){
             var eye=frame.Eyes;
-            double scale=eye.PixelsPerUnit,open=1-eye.Closure;
-            if(!(scale>0&&open>0))return;
+            double scale=eye.PixelsPerUnit,aperture=1-eye.Closure;
+            if(!(scale>0&&aperture>0))return;
+            // Split gives each silhouette a single source. Correct 3D
+            // samples before pooling. Crops keep the original gain and
+            // rounding allowance on the pooled measurements.
+            bool precise=frame.HasSublevels(visible[0]);
+            double open=precise?1:aperture;
             rounding=.5/open;
             double x=body.Left+.5*body.Width,y=body.Top+.5*body.Height;
             Vector3D centre,right,down;
@@ -93,7 +98,9 @@ namespace Tunek
                 double row=.5*Rows+Vector3D.DotProduct(offset,down);
                 if(!(col>=0&&col<Columns&&row>=0&&row<Rows))continue;
                 int i=(int)row*Columns+(int)col,p=4*k;
-                double r=frame.Bgr[p+2],g=frame.Bgr[p+1],b=frame.Bgr[p];
+                double r=precise?frame.SurfaceChannel(k,2,aperture):frame.Bgr[p+2];
+                double g=precise?frame.SurfaceChannel(k,1,aperture):frame.Bgr[p+1];
+                double b=precise?frame.SurfaceChannel(k,0,aperture):frame.Bgr[p];
                 cells[i].Count++;
                 cells[i].Light.Add(.299*r+.587*g+.114*b);
                 cells[i].RedGreen.Add(r-g);
@@ -213,8 +220,8 @@ namespace Tunek
                 // Undo only the known eyelid attenuation for pigment. Keep
                 // the contrast test on the light that reached the retina.
                 int r=f.Bgr[p+2],g=f.Bgr[p+1],b=f.Bgr[p];
-                var c=Color.FromArgb(Math.Min(255,(int)(r/open+.5)),Math.Min(255,(int)(g/open+.5)),
-                    Math.Min(255,(int)(b/open+.5)));
+                var c=Color.FromArgb(f.SurfaceChannel(k,2,open),f.SurfaceChannel(k,1,open),
+                    f.SurfaceChannel(k,0,open));
                 double u=(k%SpatialFrame.W+.5-x0)/w,v=(k/SpatialFrame.W+.5-y0)/h;
                 double weight=1/(1+9*((u-.5)*(u-.5)+(v-.5)*(v-.5)));
                 colours[ParrotSight.PigmentBin(c)]+=weight;total+=weight;

@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Plumage during a blink
+
+Which property changed? [Chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) inspired that question. Here we vary the light reaching an unchanged pattern, then change the pattern itself. The grid and thresholds belong to the simulation.
+
+The [retina](src/SpatialRetina.cs#L229-L253) keeps two fractional bits per channel for each visible 3D plumage sample during a partial blink. The [12 × 18 grid](src/EyeSurfaces.cs#L63-L119) and [overall colour estimate](src/EyeSurfaces.cs#L210-L237) use this precision before pooling. Visibility still depends on the dimmed contrast. Hidden surfaces, camera pixels and 2D crops get no extra samples.
+
+**How often did at least one cell change colour group?** For each colour group we compared 64 synthetic views at four lid positions with their open-eye references. We read each dimmed frame twice, once with the extra bits and once without. The two red offsets test either side of the [colour threshold](src/Flock.cs#L40-L44).
+
+| Reading | Grey | Red channel +28 | Red channel +29 | Total |
+|---|---:|---:|---:|---:|
+| Rounded light alone | 3 / 256 | 89 / 256 | 76 / 256 | 168 / 768 |
+| With fractional bits | 0 / 256 | 0 / 256 | 0 / 256 | 0 / 768 |
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1, run `.\tests\Measure-PeerPigment.ps1 -ChecksFolder <folder>` with the directory printed at the end. The [comparison](tests/Measure-PeerPigment.ps1) uses [four synthetic stripes](tests/PeerPigmentChecks.cs). These counts measure sensitivity to rounding on selected colours. They cannot estimate how often a bird is identified correctly.
+
 ## When a pattern changes
 
 A word can be familiar while the words around it are new. [The previous comparison](#words-in-new-company) asked how well a prediction carried over. Now we ask whether **the order of past results matters**. The distinction between practice and transfer in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivates the question. The calculations below are engineering choices.

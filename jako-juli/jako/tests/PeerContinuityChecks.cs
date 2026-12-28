@@ -57,6 +57,7 @@ namespace Tunek
             PartialIdentityChecks();
             RegionalMotionChecks(dir);
             RegionalCallChecks();
+            PeerPigmentChecks();
         }
 
         static ParrotSight TimedView(ParrotSight source,int ms){

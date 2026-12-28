@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Did the feathers change when Jako blinked?
+
+Four grey stripes stood in for a patch of plumage. We held them still and closed the model’s eyelid halfway. Rounding the dimmer light moved **162 of 216 cells** into a different colour group. With the extra precision, **all 216** kept their original group. Changing one stripe to red still registered.
+
+Across eight fresh views with the lid alternately open and half closed, the tracker now keeps all eight colour samples together. [See the wider comparison](research.md#plumage-during-a-blink). These are offline measurements. Whether Jako recognises Juli in a live encounter remains an open question. All 4,017 Windows checks passed.
+
 ## 28 December 2026 · Same totals, opposite histories
 
 Suppose a sound used to go with a visible change and now it rarely does. Reverse that history and the totals stay the same. Should the next prediction also be the same?

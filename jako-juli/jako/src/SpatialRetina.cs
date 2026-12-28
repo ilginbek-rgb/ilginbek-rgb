@@ -9,7 +9,7 @@ namespace Tunek
     {
         internal const int W=320,H=180;
         internal readonly byte[] Bgr=new byte[W*H*4],Source=new byte[W*H];
-        // Two fractional bits per attenuated channel for visible form pixels.
+        // Two fractional bits per attenuated channel for visible 3D surfaces.
         // This frame-local precision resolves neighbouring 8-bit shades that
         // otherwise collapse to a single display value during a partial blink.
         internal byte[] LidFractions;
@@ -51,18 +51,24 @@ namespace Tunek
         }
         internal readonly System.Collections.Generic.List<ParrotSight> Regions=new System.Collections.Generic.List<ParrotSight>();
         internal SpatialFrame(EyePose pose,DateTime now){Eyes=pose;At=now;}
-        // Call only for visible 3D surfaces after checking the lid aperture.
+        // Use only after checking the lid aperture. 2D crops have no sublevels.
         internal int SurfaceChannel(int k,int channel,double open){
             // Only undo the known eyelid gain. Do not normalize the scene
             // lighting or change the retinal signal used for contrast.
             double light=Bgr[4*k+channel];
             if(open==1)return (int)light;
-            if(LidFractions!=null){
+            if(HasSublevels(k)){
                 int sub=(LidFractions[k]>>(2*channel))&3;
                 // The midpoint error is at most 1/8 before gain correction.
                 light+=(sub-1.5)*.25;
             }
             return Math.Min(255,(int)(light/open+.5));
+        }
+        // All six fractional bits can legitimately be zero. Mark each
+        // measured pixel separately, including in mixed 2D and 3D frames.
+        internal const byte SublevelFlag=1<<6;
+        internal bool HasSublevels(int k){
+            return LidFractions!=null&&(LidFractions[k]&SublevelFlag)!=0;
         }
         internal bool SameRoomGrid(SpatialFrame other){
             return other!=null&&RoomWidth>0&&RoomHeight>0&&RoomWidth==other.RoomWidth&&RoomHeight==other.RoomHeight;
@@ -225,24 +231,24 @@ namespace Tunek
                 int tag=SurfaceGroup(result.Source[i]);
                 result.Pixels[tag]++;
                 if(open>=1)continue;
-                // Keep sublevels only for depth winners eligible for form
-                // recognition. No camera pixels or hidden surfaces are copied.
-                bool form=eyes.Closure<=.55&&EyeSurface.IsForm(tag);
+                // Only visible 3D forms and plumage qualify. Camera light,
+                // screen crops and occluded pixels get no extra precision.
+                bool precise=eyes.Closure<=.55&&(tag==8||EyeSurface.IsForm(tag));
                 int fractions=0;
                 for(int j=0;j<3;j++){
                     int p=i*4+j;
                     double intensity=result.Bgr[p]*open;
                     byte rounded=Channel(intensity);
                     result.Bgr[p]=rounded;
-                    if(form){
+                    if(precise){
                         // Divide the rounding interval [-.5,.5) into quarters.
                         int sub=Math.Min(3,(int)((intensity-rounded+.5)*4));
                         fractions|=sub<<(2*j);
                     }
                 }
-                if(form){
+                if(precise){
                     if(result.LidFractions==null)result.LidFractions=new byte[W*H];
-                    result.LidFractions[i]=(byte)fractions;
+                    result.LidFractions[i]=(byte)(fractions|SpatialFrame.SublevelFlag);
                 }
             }
             return result;

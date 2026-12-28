@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gefieder beim Blinzeln
+
+Welche Eigenschaft hat sich verändert? [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) gab den Anstoß zu dieser Frage. Zuerst variieren wir das Licht bei gleichbleibendem Muster, dann das Muster selbst. Raster und Schwellenwerte gehören zur Simulation.
+
+Bei teilweise geschlossenem Lid behält die [Netzhaut](src/SpatialRetina.cs#L229-L253) für jeden sichtbaren Punkt des 3D-Gefieders zwei Nachkommabits je Farbkanal. Das [Raster aus 12 × 18 Zellen](src/EyeSurfaces.cs#L63-L119) und die [Farbverteilung](src/EyeSurfaces.cs#L210-L237) nutzen diese Genauigkeit vor der Mittelung. Für die Sichtbarkeit zählt weiterhin der abgeschwächte Kontrast. Verdeckte Flächen, Kamerapixel und 2D-Ausschnitte erhalten keine zusätzlichen Messwerte.
+
+**Wie oft wechselte mindestens eine Zelle die Farbklasse?** Pro Farbgruppe vergleichen wir 64 künstliche Ansichten bei vier Lidstellungen mit der jeweiligen Aufnahme bei offenem Auge. Jede abgedunkelte Aufnahme wird zweimal ausgewertet, mit und ohne Zusatzbits. Die beiden Rotwerte liegen an der [Schwelle zwischen Grau und Farbe](src/Flock.cs#L40-L44).
+
+| Messung | Grau | Rotkanal +28 | Rotkanal +29 | Gesamt |
+|---|---:|---:|---:|---:|
+| Nur gerundete Werte | 3 / 256 | 89 / 256 | 76 / 256 | 168 / 768 |
+| Mit Nachkommabits | 0 / 256 | 0 / 256 | 0 / 256 | 0 / 768 |
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 bei `.\tests\Measure-PeerPigment.ps1 -ChecksFolder <Ordner>` den am Ende ausgegebenen Ordner einsetzen. Der [Vergleich](tests/Measure-PeerPigment.ps1) nutzt [vier künstliche Streifen](tests/PeerPigmentChecks.cs). Die Zahlen zeigen, wie empfindlich die gewählten Farben auf Rundung reagieren. Die Erkennungsrate für einzelne Vögel bleibt offen.
+
 ## Wenn sich ein Muster ändert
 
 Ein Wort kann vertraut sein, obwohl alle Begleitwörter neu sind. Im [vorigen Vergleich](#wörter-in-neuer-umgebung) ging es darum, wie gut sich eine Vorhersage übertragen lässt. Jetzt fragen wir, **welche Rolle die zeitliche Reihenfolge der Erfahrungen spielt**. Die Unterscheidung zwischen Übung und Übertragung in [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) gab den Anstoß. Die Berechnung haben wir selbst gewählt.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Ändert sich das Gefieder beim Blinzeln?
+
+Vier graue Streifen standen für einen Ausschnitt des Gefieders. Wir hielten das Muster still und schlossen das Lid im Modell zur Hälfte. Durch die Rundung des schwächeren Lichts wechselten **162 von 216 Zellen** die Farbklasse. Mit der höheren Genauigkeit behielten **alle 216** ihre Klasse. Als wir einen Streifen rot färbten, erfasste das Modell die Änderung weiterhin.
+
+Bei acht neuen Aufnahmen mit abwechselnd offenem und halb geschlossenem Lid bleiben jetzt alle acht Farbmessungen in derselben Reihe. [Zum größeren Vergleich](research.de.md#gefieder-beim-blinzeln). Wir haben offline gemessen. Ob Jako Juli bei einer Begegnung wiedererkennt, bleibt offen. Alle 4.017 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Gleiche Summen, umgekehrter Verlauf
 
 Stell dir vor, auf einen Laut folgte früher oft eine sichtbare Veränderung und heute kaum noch. Kehrt man den Verlauf um, bleiben die Summen gleich. Soll dann auch die nächste Vorhersage gleich ausfallen?
