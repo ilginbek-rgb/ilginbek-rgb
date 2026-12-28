@@ -80,7 +80,7 @@ namespace Tunek
                 down=new Vector3D(0,-1,0);
             }else if(frame.MeshPerchY.HasValue){
                 if(!(Math.Abs(eye.ScreenRight.X)>1e-6))return;
-                centre=eye.FromJuli(new Point3D(x,y,0),frame.MeshPerchY.Value);
+                centre=eye.FromJuli(new Point3D(x,y,0),frame.MeshPerchY.Value,frame.MeshBodyDepth);
                 right=new Vector3D(1/eye.ScreenRight.X,0,0);
                 down=new Vector3D((eye.ScreenRight.Y-.30*eye.ScreenRight.Z)/eye.ScreenRight.X,-1,.30);
             }else{

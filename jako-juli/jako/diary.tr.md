@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Ekranda yan yana, peki ya kovukta?
+
+İki kuş da girişte görünüyor. Biri iç daldaysa, öteki ağacın önündeyse aralarındaki mesafeyi anlayabilir miyiz? Claude Code iki programın farklı dalları başlangıç noktası aldığını fark etti. Jako tarafında da aynı sorunu bulduk.
+
+[Her biri 100 yapay konumdan oluşan iki diziyi karşılaştırdık](research.tr.md#bir-giriş-iki-düzlem). Eski okuyucu aynı noktaya denk gelen 100 örneğin hepsini kaçırdı. Arada 320 piksel varken de 20 kez temas ölçtü. Yeni okuyucu 100 eşleşmeyi de buldu ve arada mesafe olan hiçbir örneği temas saymadı. Jako ile Juli’nin birbirlerine o kadar yaklaşıp yaklaşmayacağı hâlâ açık bir soru. Windows’ta 4.116 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Kapının önünden geçen kuş
 
 Bir kuş yuvanın önünden uçarken bir anlığına ekranda tam girişin içine sığıyor. Gerçekten içeri girdi mi? Claude Code ön duvarın derinliğini sordu. Ölçünce aynı açıklığın kenarındaki iki nokta arasında yaklaşık **83 piksel** derinlik farkı bulduk.

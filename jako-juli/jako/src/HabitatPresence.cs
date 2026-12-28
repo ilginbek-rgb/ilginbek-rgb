@@ -51,7 +51,7 @@ namespace Tunek
             if(!bird.WaterBook.Dirty&&bird.WaterBook.Pending.Count>0)data["took"]=bird.WaterBook.Wire();
             if(vent.HasValue&&SceneWire.Valid(vent.Value))
                 data["vent"]=new{x=vent.Value.X,y=vent.Value.Y,z=vent.Value.Z};
-            Contact.Observe(session,bird.Room.ContactSample,NeighbourHabitat.Milliseconds(utc),vent,eyes);
+            Contact.Observe(session,bird.Room.ContactSample,NeighbourHabitat.Milliseconds(utc),vent,eyes,bird.Room.Nest);
             if(Contact.Local!=null)data["ventContact"]=Contact.Local.Wire();
             string temp=file+"."+session+".tmp";
             try{

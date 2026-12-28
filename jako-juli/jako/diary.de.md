@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Zwei Entfernungen am selben Ort
+
+Auf dem Bildschirm sitzen beide Vögel am Eingang. Aber einer könnte auf dem inneren Ast sitzen und der andere vor dem Baum sein. Können die Programme das unterscheiden? Claude Code entdeckte, dass Juli und Jako von verschiedenen Ästen aus maßen. Wir fanden denselben Fehler auf Jakos Seite.
+
+Wir [verglichen zwei Reihen mit je 100 künstlichen Positionen](research.de.md#ein-eingang-zwei-ebenen). Früher übersah Jakos Programm alle 100 übereinstimmenden Punkte. Bei 320 Pixeln Abstand meldete es zudem 20 lokale Kontakte. Jetzt erkennt es alle 100 Übereinstimmungen und keinen Kontakt über die Lücke. Ob die Vögel einander je so nahe kommen, bleibt offen. Alle 4.116 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Ein Vogel vor dem Eingang
 
 Ein Vogel fliegt am Eingang vorbei. Für einen Augenblick passt sein Umriss auf dem Bildschirm genau in die Höhle. Ist er hineingeflogen? Claude Code fragte nach der Tiefe der Vorderwand. Zwei Punkte am Rand derselben Öffnung lagen in der Tiefe fast **83 Pixel** auseinander.

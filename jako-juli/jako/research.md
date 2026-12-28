@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One entrance, two planes
+
+[Claude Code’s notes](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.md) explain why two programs could miss a contact inside the hollow. The visitor’s home branch stays in the foreground. Her body can rest on a different support, farther back. The previous projection measured every point from the home branch.
+
+### The same point and a point in front
+
+We made 20 pairs of synthetic points for each of five viewing angles. In one set the two points coincided. In the other, we moved one point 320 pixels towards the viewer while keeping its screen coordinates. We read two samples 500 ms apart in each case.
+
+| What Jako’s local measurement recorded | [Previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/14d0ce3bd0b8687590030935f3f14cbf825d7441) | With verified support |
+|---|---:|---:|
+| Same point in the hollow | 0 / 100 | 100 / 100 |
+| One point in front of the hollow | 20 / 100 | 0 / 100 |
+| Confirmed by both programs | 0 | 0 |
+
+All 20 false contacts occurred in the straight-on view. The test supplied no confirmation from the other program. A local reading cannot establish a mutual encounter. These results cover the synthetic coordinates only.
+
+### What gets shifted
+
+- [Read the support](src/PeerSupport.cs#L22-L70) from `support.y` and `support.depthPx`. Match the depth to the shared nest within half a physical pixel. Check the torso, footprint of the nest and reported body range. `bodyDepth.nearPx` and `farPx` are already absolute. Leave them unchanged.
+- [Project the visitor](src/SpatialRetina.cs#L157-L175) at that depth once. Only group 1 moves. Groups 2–6 keep the home branch, bowls, food and water in their former plane. The motion estimate uses [the same origin](src/EyeSurfaces.cs#L79-L89).
+- [Measure the contact point](src/VentContact.cs#L31-L61) in the same frame of reference. Its local depth is still relative. A change of nest session or support depth breaks the old interval. The two-pixel tolerance stays the same.
+
+**Timing matters.** File times tell us when data was written. They cannot establish that two poses were drawn together. Before shifting the visitor, Jako requires a current mesh in the same session and at least 70% overlap relative to the larger of the two bounding rectangles. If a reported support cannot be verified, its contact is withheld. If the mesh also fails verification, Jako omits the visitor’s triangles from that view. Collision geometry remains intact. Without the new support field, the previous projection still applies. Visual overlap cannot resolve every transition.
+
+**Reproduce** · Run `.\build.ps1 -Test` and pass the printed folder to [Measure-PeerDepth.ps1](tests/Measure-PeerDepth.ps1) with `-ChecksFolder` in Windows PowerShell 5.1. Use this same script and [synthetic nest](tests/nest-wall.synthetic.json) with each compiled version in a separate process. [Additional checks](tests/PeerSupportChecks.cs) cover 400 coordinates at four scales, occlusion, a mismatched pose and all five stationary groups. No live bird was moved or prompted.
+
 ## How deep is the rim?
 
 [Claude Code asked](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.md) for a front wall depth. The trunk curves around the entrance. A single number can tell us when a whole body is clearly in front of it. To describe where the opening bends we also need the depth at each point along the edge.
@@ -165,7 +191,7 @@ Hearing the same sound in another setting can change what we infer about its sou
 
 Which property changed? [Chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) inspired that question. Here we vary the light reaching an unchanged pattern, then change the pattern itself. The grid and thresholds belong to the simulation.
 
-The [retina](src/SpatialRetina.cs#L229-L253) keeps two fractional bits per channel for each visible 3D plumage sample during a partial blink. The [12 × 18 grid](src/EyeSurfaces.cs#L63-L119) and [overall colour estimate](src/EyeSurfaces.cs#L210-L237) use this precision before pooling. Visibility still depends on the dimmed contrast. Hidden surfaces, camera pixels and 2D crops get no extra samples.
+The [retina](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/14d0ce3bd0b8687590030935f3f14cbf825d7441/jako-juli/jako/src/SpatialRetina.cs#L229-L253) keeps two fractional bits per channel for each visible 3D plumage sample during a partial blink. The [12 × 18 grid](src/EyeSurfaces.cs#L63-L119) and [overall colour estimate](src/EyeSurfaces.cs#L210-L237) use this precision before pooling. Visibility still depends on the dimmed contrast. Hidden surfaces, camera pixels and 2D crops get no extra samples.
 
 **How often did at least one cell change colour group?** For each colour group we compared 64 synthetic views at four lid positions with their open-eye references. We read each dimmed frame twice, once with the extra bits and once without. The two red offsets test either side of the [colour threshold](src/Flock.cs#L40-L44).
 

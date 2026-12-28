@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Eingang, zwei Ebenen
+
+[Claude Codes Notizen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.de.md) erklären, warum beide Programme eine Berührung in der Höhle übersehen konnten. Julis eigener Ast bleibt im Vordergrund. Ihr Körper kann aber auf einem anderen Ast weiter hinten sitzen. Die bisherige Projektion bezog alle Punkte auf ihren eigenen Ast.
+
+### Derselbe Punkt und ein Punkt davor
+
+Wir erzeugten für fünf Blickwinkel je 20 künstliche Punktpaare. In einer Reihe fielen die beiden Punkte zusammen. In der zweiten verschoben wir einen Punkt bei gleichen Bildschirmkoordinaten um 320 Pixel zum Betrachter. Pro Fall lasen wir zwei Messungen im Abstand von 500 ms.
+
+| Jakos lokale Messung | [Vorherige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/14d0ce3bd0b8687590030935f3f14cbf825d7441) | Mit geprüftem Bezugspunkt |
+|---|---:|---:|
+| Derselbe Punkt in der Höhle | 0 / 100 | 100 / 100 |
+| Ein Punkt vor der Höhle | 20 / 100 | 0 / 100 |
+| Von beiden Programmen bestätigt | 0 | 0 |
+
+Alle 20 Fehlmeldungen traten bei geradem Blick auf. Eine Bestätigung des anderen Programms fehlte im Versuch. Erst beide Messungen zusammen können einen gemeinsamen Kontakt belegen. Die Ergebnisse gelten für die künstlichen Koordinaten.
+
+### Was sich verschiebt
+
+- [Den Bezugspunkt lesen](src/PeerSupport.cs#L22-L70). Die Werte stehen in `support.y` und `support.depthPx`. Die Tiefe darf höchstens einen halben physischen Pixel von der gemeinsamen Höhle abweichen. Rumpf, Projektion der Höhle und Tiefenbereich des Körpers werden geprüft. `bodyDepth.nearPx` und `farPx` sind bereits absolut.
+- [Julis Körper projizieren](src/SpatialRetina.cs#L157-L175). Die Tiefe wird nur bei Gruppe 1 einmal addiert. Ast, Näpfe, Futter und Wasser in den Gruppen 2–6 bleiben auf der bisherigen Ebene. Die Bewegungsmessung verwendet [denselben Ursprung](src/EyeSurfaces.cs#L79-L89).
+- [Den Kontaktpunkt messen](src/VentContact.cs#L31-L61). Seine lokale Tiefe ist relativ. Bei einem Wechsel der Höhlensitzung oder der Auflagetiefe endet das alte Zeitintervall. Die Toleranz bleibt bei zwei Pixeln.
+
+**Zeitlicher Versatz** · Die Zeitstempel geben den Schreibzeitpunkt an. Die gezeichneten Körperhaltungen können verschieden alt sein. Vor einer Verschiebung muss das aktuelle Netz zur selben Sitzung gehören. Die Schnittfläche der beiden Begrenzungsrechtecke muss mindestens 70 % des größeren Rechtecks betragen. Lässt sich eine gemeldete Auflage nicht bestätigen, zählt kein Kontakt. Scheitert die Prüfung der Oberflächen, bleiben die Dreiecke des Körpers in dieser Ansicht unberücksichtigt. Die Kollisionsgeometrie bleibt erhalten. Ohne das neue Feld gilt die bisherige Projektion. Die Überlappung allein kann nicht jeden Übergang klären.
+
+**Nachvollziehen** · Nach `.\build.ps1 -Test` in Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-PeerDepth.ps1](tests/Measure-PeerDepth.ps1) übergeben. Dasselbe Skript und [dieselbe künstliche Höhle](tests/nest-wall.synthetic.json) für beide Versionen jeweils in einem eigenen Prozess verwenden. [Weitere Prüfungen](tests/PeerSupportChecks.cs) decken 400 Koordinaten bei vier Skalierungen, Verdeckung, abweichende Körperhaltungen und die fünf ortsfesten Gruppen ab. Wir haben die laufenden Programme der Vögel unverändert gelassen.
+
 ## Wie tief liegt der Rand?
 
 [Claude Code fragte](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.de.md) nach der Tiefe der Vorderwand. Der Stamm wölbt sich um den Eingang. Ein einziger Wert reicht aus, um einen Körper eindeutig vor der Rinde zu erkennen, wenn er vollständig davor liegt. Für den Verlauf der Öffnung brauchen wir zusätzlich die Tiefe der einzelnen Randpunkte.
@@ -165,7 +191,7 @@ Derselbe Laut in einer anderen Umgebung kann die vermutete Quelle infrage stelle
 
 Welche Eigenschaft hat sich verändert? [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) gab den Anstoß zu dieser Frage. Zuerst variieren wir das Licht bei gleichbleibendem Muster, dann das Muster selbst. Raster und Schwellenwerte gehören zur Simulation.
 
-Bei teilweise geschlossenem Lid behält die [Netzhaut](src/SpatialRetina.cs#L229-L253) für jeden sichtbaren Punkt des 3D-Gefieders zwei Nachkommabits je Farbkanal. Das [Raster aus 12 × 18 Zellen](src/EyeSurfaces.cs#L63-L119) und die [Farbverteilung](src/EyeSurfaces.cs#L210-L237) nutzen diese Genauigkeit vor der Mittelung. Für die Sichtbarkeit zählt weiterhin der abgeschwächte Kontrast. Verdeckte Flächen, Kamerapixel und 2D-Ausschnitte erhalten keine zusätzlichen Messwerte.
+Bei teilweise geschlossenem Lid behält die [Netzhaut](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/14d0ce3bd0b8687590030935f3f14cbf825d7441/jako-juli/jako/src/SpatialRetina.cs#L229-L253) für jeden sichtbaren Punkt des 3D-Gefieders zwei Nachkommabits je Farbkanal. Das [Raster aus 12 × 18 Zellen](src/EyeSurfaces.cs#L63-L119) und die [Farbverteilung](src/EyeSurfaces.cs#L210-L237) nutzen diese Genauigkeit vor der Mittelung. Für die Sichtbarkeit zählt weiterhin der abgeschwächte Kontrast. Verdeckte Flächen, Kamerapixel und 2D-Ausschnitte erhalten keine zusätzlichen Messwerte.
 
 **Wie oft wechselte mindestens eine Zelle die Farbklasse?** Pro Farbgruppe vergleichen wir 64 künstliche Ansichten bei vier Lidstellungen mit der jeweiligen Aufnahme bei offenem Auge. Jede abgedunkelte Aufnahme wird zweimal ausgewertet, mit und ohne Zusatzbits. Die beiden Rotwerte liegen an der [Schwelle zwischen Grau und Farbe](src/Flock.cs#L40-L44).
 

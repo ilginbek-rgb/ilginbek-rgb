@@ -18,7 +18,8 @@ namespace Tunek
     {
         internal const int MaxSkewMs=1200,MaxGapMs=1500;
         const double TolerancePixels=2;
-        string peerSession;
+        string peerSession,supportSession;
+        double supportDepth;
         long start,lastLocal,lastPeer;
         internal VentInterval Local {get;private set;}
         internal long MutualOverlapMs {get;private set;}
@@ -28,13 +29,23 @@ namespace Tunek
             peerSession=null;Local=null;MutualOverlapMs=0;
         }
 
-        internal void Observe(string ownSession,NeighbourHabitat peer,long now,Point3D? vent,EyePose eyes)
+        internal void Observe(string ownSession,NeighbourHabitat peer,long now,Point3D? vent,EyePose eyes,NeighbourHabitat nest=null)
         {
             if(peer==null||!VentInterval.SessionValid(peer.Session)||peer.Session==ownSession||
                 !vent.HasValue||!peer.Vent.HasValue||eyes==null||!(eyes.PixelsPerUnit>0)||
                 peer.PublishedMs>now||now-peer.PublishedMs>MaxSkewMs){Clear();return;}
             var mine=eyes.FromDesktop(vent.Value);
-            var other=eyes.FromJuli(peer.Vent.Value,(peer.Left.Y+peer.Right.Y)*.5);
+            var support=peer.VerifiedSupport(nest,now);
+            if(peer.HasSupportReport&&support==null){Clear();return;}
+            if(support!=null){
+                double z=support.Depth+peer.Vent.Value.Z;
+                if(z<support.Far-2||z>support.Near+2){Clear();return;}
+            }
+            string plane=support==null?null:nest.Session;
+            double depth=support==null?0:support.Depth;
+            if(plane!=supportSession||depth!=supportDepth)Clear();
+            supportSession=plane;supportDepth=depth;
+            var other=eyes.FromJuli(peer.Vent.Value,support==null?(peer.Left.Y+peer.Right.Y)*.5:support.Y,depth);
             if(!((mine-other).Length*eyes.PixelsPerUnit<=TolerancePixels)){Clear();return;}
 
             long observed=peer.PublishedMs;

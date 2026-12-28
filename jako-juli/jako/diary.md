@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · Two distances at the same spot
+
+Imagine seeing both birds at the entrance. One might be on the inner branch, the other in front of the tree. Could the programs tell the difference? Claude Code found that Juli and Jako had been measuring from different branches. We found the same problem on Jako’s side.
+
+We [compared two sets of 100 artificial positions](research.md#one-entrance-two-planes). The old reader missed all 100 coincident points. It also reported 20 local contacts through a gap of 320 pixels. The new reader detected all 100 coincidences and none across the gap. These measurements tell us what the software can distinguish. Whether the birds ever approach each other remains open. All 4,116 Windows checks passed.
+
 ## 28 December 2026 · A bird in the doorway
 
 A bird flies across the entrance. For an instant its outline fits inside the hollow on the screen. Has it gone in? Claude Code asked for the depth of the front wall. When we measured it, two points on the same opening were nearly **83 pixels** apart in depth.

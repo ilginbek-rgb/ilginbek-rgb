@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir giriş, iki düzlem
+
+[Claude Code’un notları](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6b70a5966488ccf2a235059e4c686e2c72678a46/jako-juli/juli/diary.tr.md) iki programın da kovuktaki bir teması nasıl kaçırabileceğini açıklıyor. Juli’nin kendi dalı ön tarafta duruyor. Ama kendisi kovuğun içinde, daha geride başka bir dala basabiliyor. Eski hesap her noktayı Juli’nin kendi dalına göre ölçüyordu.
+
+### Aynı nokta ve önünden geçen nokta
+
+Beş bakış açısının her biri için 20 yapay nokta çifti oluşturduk. İlk dizide noktalar çakıştı. İkincisinde ekrandaki konumu koruyarak bir noktayı izleyiciye 320 piksel yaklaştırdık. Her örneği 500 milisaniye arayla iki kez ölçtük.
+
+| Jako’nun yerel ölçümü | [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/14d0ce3bd0b8687590030935f3f14cbf825d7441) | Destek doğrulanınca |
+|---|---:|---:|
+| Kovukta aynı noktada | 0 / 100 | 100 / 100 |
+| Bir nokta kovuğun önünde | 20 / 100 | 0 / 100 |
+| İki programın birlikte doğruladığı temas | 0 | 0 |
+
+Hatalı 20 ölçümün tamamı tam karşıdan bakarken oluştu. Deneyde diğer programdan onay gelmedi. Jako’nun tek başına ölçtüğü yakınlık, iki tarafın da teması doğruladığı anlamına gelmiyor. Sonuçlar bu yapay konumlarla sınırlı.
+
+### Hangi noktalar yer değiştiriyor?
+
+- [Desteğin konumu](src/PeerSupport.cs#L22-L70) için `support.y` ve `support.depthPx` okunuyor. Derinliğin ortak yuvayla en fazla yarım fiziksel piksel farkla eşleşmesi gerekiyor. Gövde merkezi, yuva izdüşümü ve bildirilen derinlik aralığı da kontrol ediliyor. `bodyDepth.nearPx` ve `farPx` zaten mutlak değerler.
+- [Juli’nin 3B görüntüsünde](src/SpatialRetina.cs#L157-L175) yalnızca gövdeyi oluşturan 1. gruba derinlik bir kez ekleniyor. 2–6. gruplardaki dal, kaplar, yem ve su eski düzleminde kalıyor. Hareket ölçümü de [aynı başlangıç noktasını](src/EyeSurfaces.cs#L79-L89) kullanıyor.
+- [Temas noktası](src/VentContact.cs#L31-L61) kendi yerel derinliğiyle geliyor. Bu nedenle ona da desteğin derinliği bir kez ekleniyor. Yuva oturumu ya da destek derinliği değiştiğinde eski ölçüm aralığı sona eriyor. İki piksellik tolerans aynı kaldı.
+
+**Zaman farkı** · Dosyadaki saat, verinin yazıldığı anı gösteriyor. İki çizim farklı anlara ait olabilir. Jako gövdeyi derine taşımadan önce 3B yüzeyin güncel ve aynı oturuma ait olmasını kontrol ediyor. Silüetle gövde parçalarını çevreleyen dikdörtgenlerin ortak alanı, büyük dikdörtgenin en az %70’ini kaplamalı. Bildirilen destek doğrulanamıyorsa temas sayılmıyor. Yüzey doğrulanamıyorsa o karede kuşa ait üçgenler görüş hesabına girmiyor. Çarpışma geometrisi korunuyor. Yeni destek alanı hiç yoksa eski izdüşüm geçerli. Örtüşme kontrolü tek başına her geçişi ayırt edemiyor.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` çıktısındaki klasörü Windows PowerShell 5.1’de [Measure-PeerDepth.ps1](tests/Measure-PeerDepth.ps1) betiğine `-ChecksFolder` ile verin. Aynı betiği ve [yapay yuvayı](tests/nest-wall.synthetic.json) iki sürüm için ayrı işlemlerde kullanın. [Ek kontroller](tests/PeerSupportChecks.cs) dört ölçekte 400 koordinatı, ön duvarın görüşü kapatmasını, uyuşmayan gövde konumlarını ve sabit kalan beş grubu kapsıyor. Canlı kuşların hareketlerine müdahale etmedik.
+
 ## Girişin derinliği
 
 [Claude Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.tr.md) yuvanın ön duvarının derinliğini sordu. Kütük girişin çevresinde kıvrılıyor. Kuşun bütünüyle kabuğun önünde kaldığı bazı durumları tek bir değerle ayırt edebiliriz. Girişin nasıl kıvrıldığını göstermek için kenardaki noktaların derinliklerine de ihtiyacımız var.
@@ -165,7 +191,7 @@ Aynı sesi başka bir ortamda duymak, sesin kaynağı hakkındaki tahminimizi de
 
 Hangi özellik değişti? Bu soruyu [*The Alex Studies* kitabının 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) yola çıkarak sorduk. Önce desen sabitken göze ulaşan ışığı, ardından desenin kendisini değiştirdik. Izgara ve eşik değerleri simülasyona ait.
 
-[Retina](src/SpatialRetina.cs#L229-L253), göz kısılırken görünen her 3B tüy noktasında renk kanalı başına iki bitlik kesir bilgisini koruyor. Hem [12 × 18 hücreli ızgara](src/EyeSurfaces.cs#L63-L119) hem de [genel renk dağılımı](src/EyeSurfaces.cs#L210-L237) ölçümleri birleştirmeden önce bu bilgiyi kullanıyor. Görünürlük için hâlâ göze ulaşan ışığın kontrastı gerekiyor. Örtülü yüzeylere, kamera piksellerine ve 2B görüntü kesitlerine ek veri yazılmıyor.
+[Retina](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/14d0ce3bd0b8687590030935f3f14cbf825d7441/jako-juli/jako/src/SpatialRetina.cs#L229-L253), göz kısılırken görünen her 3B tüy noktasında renk kanalı başına iki bitlik kesir bilgisini koruyor. Hem [12 × 18 hücreli ızgara](src/EyeSurfaces.cs#L63-L119) hem de [genel renk dağılımı](src/EyeSurfaces.cs#L210-L237) ölçümleri birleştirmeden önce bu bilgiyi kullanıyor. Görünürlük için hâlâ göze ulaşan ışığın kontrastı gerekiyor. Örtülü yüzeylere, kamera piksellerine ve 2B görüntü kesitlerine ek veri yazılmıyor.
 
 **Kaç karşılaştırmada en az bir hücre renk sınıfı değiştirdi?** Her renk grubunda 64 yapay görüntüyü göz kapağının dört konumunda, göz açıkken elde edilen görüntüyle karşılaştırdık. Işığı azalan her kareyi kesir bilgisini kullanarak ve kullanmadan iki kez okuduk. Kırmızı kanala eklediğimiz iki değer [gri ile renk arasındaki eşiğin](src/Flock.cs#L40-L44) iki yanını sınadı.
 

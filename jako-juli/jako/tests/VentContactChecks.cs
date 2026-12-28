@@ -8,6 +8,7 @@ namespace Tunek
     {
         static void VentContactChecks()
         {
+            PeerSupportChecks();
             string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"vent-contact");
             var start=new DateTime(2026,12,11,17,0,0,DateTimeKind.Utc);
             var eyes=EyeSample(0);

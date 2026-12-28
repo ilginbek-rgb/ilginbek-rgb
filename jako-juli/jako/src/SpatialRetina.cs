@@ -25,6 +25,7 @@ namespace Tunek
         internal bool HasMesh;
         internal string MeshSession;
         internal double? MeshPerchY;
+        internal double MeshBodyDepth;
         internal PerchSight[] Supports=new PerchSight[0];
         internal double[] ResidentGrip;
         internal int ResidentPatch=-1;
@@ -153,16 +154,20 @@ namespace Tunek
                 }
             }
         }
-        void Surfaces(Point3D[] vertices,int[] colours,int[] tri,int own,byte[] groups,double? perchY=null,bool desktop=false){
+        void Surfaces(Point3D[] vertices,int[] colours,int[] tri,int own,byte[] groups,double? perchY=null,bool desktop=false,
+                      PeerSupport support=null,bool omitBody=false){
             if(points.Length<vertices.Length)points=new Vertex[vertices.Length];
             bool outside=groups!=null||desktop;
             for(int i=0;i<vertices.Length;i++){
-                var d=!outside?vertices[i]-eyes.Origin:perchY.HasValue?
+                var d=support!=null&&groups!=null&&groups[i]==1?
+                    eyes.FromJuli(vertices[i],support.Y,support.Depth):!outside?vertices[i]-eyes.Origin:perchY.HasValue?
                     eyes.FromJuli(vertices[i],perchY.Value):eyes.FromDesktop(vertices[i]);
                 points[i]=Local(d,colours[i]);
             }
             for(int j=0;j<tri.Length;j+=3){
-                int i=tri[j];var a=points[i];var b=points[tri[j+1]];var c=points[tri[j+2]];
+                int i=tri[j];
+                if(omitBody&&groups[i]==1)continue;
+                var a=points[i];var b=points[tri[j+1]];var c=points[tri[j+2]];
                 Clip(a,b,c,(byte)(groups!=null?7+groups[i]:own));
             }
         }
@@ -204,8 +209,12 @@ namespace Tunek
                     Surfaces(part.Points,part.Colours,part.Indices,part.Kind==NestBough?NestBough:15,null,null,true);
             }
             if(eyes.PixelsPerUnit>0&&peer!=null&&CareReading.Recent(result.At,peer.At,3)){
-                result.MeshPerchY=peer.PerchY;
-                Surfaces(peer.Vertices,peer.Colours,peer.Indices,0,peer.Group,peer.PerchY);result.MeshAt=result.PeerAt=peer.At;result.HasMesh=true;result.MeshSession=peer.Session;
+                var support=neighbour==null?null:neighbour.VerifiedSupport(nest,NeighbourHabitat.Milliseconds(result.At),peer);
+                bool omitBody=neighbour!=null&&neighbour.HasSupportReport&&support==null;
+                result.MeshPerchY=support==null?peer.PerchY:support.Y;
+                result.MeshBodyDepth=support==null?0:support.Depth;
+                Surfaces(peer.Vertices,peer.Colours,peer.Indices,0,peer.Group,peer.PerchY,false,support,omitBody);
+                result.MeshAt=result.PeerAt=peer.At;result.HasMesh=true;result.MeshSession=peer.Session;
             }
             if(eyes.PixelsPerUnit>0&&alternatives!=null)foreach(var item in alternatives){
                 if(!CareReading.Recent(result.At,item.At,3))continue;

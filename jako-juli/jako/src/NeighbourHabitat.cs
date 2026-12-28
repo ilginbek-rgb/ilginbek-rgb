@@ -226,10 +226,12 @@ namespace Tunek
                 }
                 WaterBowl water=null;
                 try{water=ReadWater(data,id,self);}catch(FormatException){}catch(OverflowException){}
-                return new NeighbourHabitat{Body=body,bodyParts=parts,wingMask=wings,plantedMask=planted,Feet=feet,PublishedMs=(long)stamp,Left=left,Right=right,Session=session,Scale=scale,Radius=radius,Water=water,
+                var sample=new NeighbourHabitat{Body=body,bodyParts=parts,wingMask=wings,plantedMask=planted,Feet=feet,PublishedMs=(long)stamp,Left=left,Right=right,Session=session,Scale=scale,Radius=radius,Water=water,
                     DepthPx=depth,Projection=projection,trunkIndex=torso,cranialMask=cranial,
                     Vent=vent,Contact=vent.HasValue?ReadContact(data,session,stamp):null,
                     Opacity=opacity,Hollow=Fields(data,"entranceShape")!=null,Fixtures=FixturesIn(data)};
+                sample.ReadSupport(data);
+                return sample;
             }catch(FileNotFoundException){return null;}catch(DirectoryNotFoundException){return null;}
             catch(IOException){
                 if(previous!=null){
