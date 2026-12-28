@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Who made that sound?
+
+Hearing the same sound in another setting can change what we infer about its source. [Chapter 2 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) prompted us to vary the context. Here we test only the model’s [score for a particular bird](src/PeerRecognition.cs#L350-L355). We start with the match for this bird, then subtract the strongest competing match in the room or among other birds.
+
+![In A the previous score fell from one to zero after six unrelated calls. In B it rose from zero to one after twelve unrelated room sounds. Both corrected scores stay constant.](call-retention.svg)
+
+**Reading the figure** · Follow the first sound as other sounds accumulate from left to right. The vertical scale shows how specific the first sound appears to be, from 0 to 1. Orange dots show the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/76ded6a95a8e128f831de58034cda1e5bcc637cb). Teal rings show the new version.
+
+- **A** · Only one bird was associated with the sound. Six more calls from that bird used to displace it.
+- **B** · The sound was equally familiar from the room. Twelve more room sounds used to erase that evidence.
+
+[Distinct patterns](src/PeerRecognition.cs#L81-L116) now coexist. A repeat within one visit still counts once for that pattern. New evidence from the room or another bird can still lower the score. More patterns cost storage and search time. [Late arrivals](src/AmbientTimeline.cs#L25-L31) can reuse unchanged entries during replay.
+
+**Try it offline** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1). To reproduce the orange dots, run the same script in a fresh process with `-BuildFolder` pointing to the earlier build. [A second check](tests/CallRepertoireChecks.cs) used 144 deliberately distinct synthetic patterns in both orders. All 144 produced the expected lower score when some energy shifted to a neighbouring band. The test starts after sound analysis. It gives no recognition rate for real calls.
+
 ## Plumage during a blink
 
 Which property changed? [Chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) inspired that question. Here we vary the light reaching an unchanged pattern, then change the pattern itself. The grid and thresholds belong to the simulation.

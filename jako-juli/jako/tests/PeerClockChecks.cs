@@ -135,7 +135,7 @@ namespace Tunek
                 var visible=new[]{track};var call=SyntheticCallBand(4);
                 var peer=new PlumageMemory{Colors=track.Sight.Colors};
                 b.Mind.Peers.Known.Add(peer);
-                for(int visit=1;visit<=3;visit++)PeerCall.Record(peer.Calls,call,visit,6);
+                for(int visit=1;visit<=3;visit++)PeerCall.Record(peer.Calls,call,visit);
                 At(b,onset-1);f.Attend(b,visible);
                 At(b,onset);b.Action=Act.Sesleniyor;f.BeginAction(b,SocialCircuit.Call);
                 At(b,onset+1);if(!delayed)f.Attend(b,visible);
@@ -311,7 +311,7 @@ namespace Tunek
                 var b=SocialSubject();b.PersonSeen=true;var f=b.Attention.Flock;var track=TrainingPartner();
                 var peer=new PlumageMemory{Colors=track.Sight.Colors,Background=.2};track.Motion=.2;
                 var call=SyntheticCallBand(4);var visible=new[]{track};b.Mind.Peers.Known.Add(peer);
-                for(int visit=0;visit<3;visit++)PeerCall.Record(peer.Calls,call,visit,6);
+                for(int visit=0;visit<3;visit++)PeerCall.Record(peer.Calls,call,visit);
                 double evidence=b.Mind.Peers.VoiceEvidence(peer,call);
                 At(b,98);f.Attend(b,visible);At(b,100);f.Attend(b,visible);
                 f.Heard(b,f.Listening(b,new WordClock(100,0,0,.25)),call);
@@ -324,7 +324,7 @@ namespace Tunek
                 var b=SocialSubject();var f=b.Attention.Flock;var track=TrainingPartner();track.Motion=0;
                 var peer=new PlumageMemory{Colors=track.Sight.Colors};b.Mind.Peers.Known.Add(peer);
                 var shape=SyntheticCallBand(4);var visible=new[]{track};
-                for(int visit=0;visit<3;visit++)PeerCall.Record(peer.Calls,shape,visit,6);
+                for(int visit=0;visit<3;visit++)PeerCall.Record(peer.Calls,shape,visit);
                 At(b,100);f.Attend(b,visible);f.BeginAction(b,SocialCircuit.Call);
                 At(b,105);f.Attend(b,visible);
                 At(b,106);f.Heard(b,f.Listening(b,new WordClock(106,0,106-ends,.75)),shape);
@@ -347,8 +347,8 @@ namespace Tunek
                 b.Mind.Peers.Known.Add(peer);
                 var a=SyntheticCallBand(2);var z=SyntheticCallBand(7);
                 for(int visit=68;visit<=70;visit++){
-                    if(strongFirst||visit>68)PeerCall.Record(peer.Calls,a,visit,6);
-                    if(!strongFirst||visit>68)PeerCall.Record(peer.Calls,z,visit,6);
+                    if(strongFirst||visit>68)PeerCall.Record(peer.Calls,a,visit);
+                    if(!strongFirst||visit>68)PeerCall.Record(peer.Calls,z,visit);
                 }
                 PeerListening first=null,second=null;
                 Action<PeerListening,byte[]> hear=(clip,sound)=>{
@@ -398,7 +398,7 @@ namespace Tunek
                 b.Mind.Peers.Known.Add(peer);
                 var sound=SyntheticCallBand(5);
                 int votes=cause=="new"?0:cause=="weak"?1:3;
-                for(int i=0;i<votes;i++)PeerCall.Record(peer.Calls,sound,71-votes+i,6);
+                for(int i=0;i<votes;i++)PeerCall.Record(peer.Calls,sound,71-votes+i);
                 Action<int> view=t=>{
                     At(b,t);track.Sight.CapturedUtc=CameraEpoch.AddSeconds(t);
                     for(int i=0;i<=repeats;i++)f.Attend(b,visible,1,null,0,track.Sight.CapturedUtc);
@@ -755,7 +755,7 @@ namespace Tunek
                 var second=new PlumageMemory{Colors=new double[10]};second.Colors[6]=1;
                 b.Mind.Peers.Known.Add(first);b.Mind.Peers.Known.Add(second);
                 var shape=SyntheticCallBand(4);
-                if(cause=="ambient")for(int v=1;v<=3;v++)PeerCall.Record(b.Mind.Peers.Ambient,shape,v,12);
+                if(cause=="ambient")for(int v=1;v<=3;v++)PeerCall.Record(b.Mind.Peers.Ambient,shape,v);
                 Action<double,double> screen=(t,x)=>{
                     At(b,100+t);track.Motion=x;track.Sight.CapturedUtc=CameraEpoch.AddSeconds(t);
                     var visible=cause=="missing"&&t==1.1?new PeerTrack[0]:new[]{track};
@@ -834,7 +834,7 @@ namespace Tunek
                     f.Attend(b,visible,1,null,0,origin.AddSeconds(second));
                 };
                 var sound=SyntheticCallBand(4);
-                if(cause=="ambient")for(int i=1;i<=3;i++)PeerCall.Record(b.Mind.Peers.Ambient,sound,i,12);
+                if(cause=="ambient")for(int i=1;i<=3;i++)PeerCall.Record(b.Mind.Peers.Ambient,sound,i);
                 view(99);view(100);
                 f.Heard(b,f.Listening(b,new WordClock(100,0,0,.25)),sound);
                 if(peer.Calls.Count!=0)throw new Exception("Hareketten önce ses bağı oluştu");
@@ -913,8 +913,8 @@ namespace Tunek
                 b.Mind.Peers.Known.Add(known);b.PersonSeen=shared;
                 var older=SyntheticCallBand(2);var newer=SyntheticCallBand(7);
                 for(int visit=1;visit<=3;visit++){
-                    if(visit<3)PeerCall.Record(known.Calls,older,visit,6);
-                    PeerCall.Record(known.Calls,newer,visit,6);
+                    if(visit<3)PeerCall.Record(known.Calls,older,visit);
+                    PeerCall.Record(known.Calls,newer,visit);
                 }
                 At(b,100);f.Attend(b,visible);
                 At(b,105);if(!defer)f.Attend(b,visible);
@@ -950,7 +950,7 @@ namespace Tunek
                 var peer=new PlumageMemory{Colors=track.Sight.Colors};
                 var sound=SyntheticCallBand(4);var visible=new[]{track};b.Mind.Peers.Known.Add(peer);
                 int prior=mode=="known"?3:0;
-                for(int v=1;v<=prior;v++)PeerCall.Record(peer.Calls,sound,v,6);
+                for(int v=1;v<=prior;v++)PeerCall.Record(peer.Calls,sound,v);
                 using(var camera=new CameraSense())using(var ear=new Hearing()){
                     const double life=2000003.015;
                     Action<double,int> room=(t,count)=>{

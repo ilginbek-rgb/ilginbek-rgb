@@ -70,12 +70,12 @@ namespace Tunek
             Check(overlap&&!f.PeerDuring(b,new WordClock(b.ObservationTime,0,.28,3)),"Konuşma sürerken çıkan kuş yalnızca örtüşen zaman aralığında hesaba katılıyor");
             var known=b.Mind.Peers.Known.First();var call=new byte[PeerCall.Bands*PeerCall.Phases];
             for(int i=0;i<PeerCall.Phases;i++)call[PeerCall.Bands*i+5]=255;
-            for(int i=0;i<3;i++)PeerCall.Record(known.Calls,call,10+i,6);
+            for(int i=0;i<3;i++)PeerCall.Record(known.Calls,call,10+i);
             var voice=SpeechAxis(0);int seed=b.Seed;var action=b.Action;
             for(int i=1;i<=3;i++)binding.Receive(b,VariedUtterance(b,p,60+35*i,i),voice,true,call);
             Check(p.Speaker.Encounters==0&&known.Calls.Single().Votes==3&&b.Mind.Peers.CallOverlap(call),
                 "Tanınan kuş çağrısıyla çakışma bakıcı sesi öğretmiyor ve kuşun oy sayısını değiştirmiyor");
-            for(int i=0;i<3;i++)PeerCall.Record(b.Mind.Peers.Ambient,call,20+i,12);
+            for(int i=0;i<3;i++)PeerCall.Record(b.Mind.Peers.Ambient,call,20+i);
             Check(!b.Mind.Peers.CallOverlap(call),"Ortamda da aynı sıklıkta duyulan ses kuşa özgü sayılmıyor");
             for(int i=1;i<=3;i++)binding.Receive(b,VariedUtterance(b,p,170+35*i,i),voice,false);
             for(int i=1;i<=3;i++)binding.Receive(b,VariedUtterance(b,p,280+35*i,i),SpeechAxis(0,0,92),true);

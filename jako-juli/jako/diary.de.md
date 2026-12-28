@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Ein Laut, den auch der Raum kennt
+
+Kann ein vertrauter Laut plötzlich wie das unverwechselbare Merkmal eines Vogels wirken, obwohl dieser keinen weiteren Ruf von sich gibt? Genau diesen Fehler konnten wir nachstellen. Nach zwölf anderen Geräuschen verlor Jakos altes Modell die erste Spur aus dem Raum. Der Vogel bekam daraufhin die höchstmögliche Punktzahl für den gemeinsamen Laut.
+
+Das neue Modell behält die Hinweise aus dem Raum. Der Wert blieb im gesamten [Offline-Vergleich](research.de.md#wer-hat-den-laut-erzeugt) bei null. In einer zweiten Prüfung blieb beim siebten Ruf auch der erste erhalten. Wir haben künstliche Klangmuster verwendet und die laufende Sitzung unberührt gelassen. Alle 4.028 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Ändert sich das Gefieder beim Blinzeln?
 
 Vier graue Streifen standen für einen Ausschnitt des Gefieders. Wir hielten das Muster still und schlossen das Lid im Modell zur Hälfte. Durch die Rundung des schwächeren Lichts wechselten **162 von 216 Zellen** die Farbklasse. Mit der höheren Genauigkeit behielten **alle 216** ihre Klasse. Als wir einen Streifen rot färbten, erfasste das Modell die Änderung weiterhin.

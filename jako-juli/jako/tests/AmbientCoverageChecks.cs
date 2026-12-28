@@ -38,7 +38,7 @@ namespace Tunek
             }
             Check(orders==24,"Dört kesitin 24 teslim sırasında alıcı aynı ortam ağırlığını ve son zamanı koruyor");
             var memory=new PeerMemory();var peer=new PlumageMemory();memory.Known.Add(peer);
-            PeerCall.Record(peer.Calls,shape,1,6);PeerCall.Record(peer.Calls,shape,52,6);
+            PeerCall.Record(peer.Calls,shape,1);PeerCall.Record(peer.Calls,shape,52);
             foreach(double t in new[]{90.2,89.2,90.7,89.7})PeerCall.RecordAmbient(memory.Ambient,shape,t);
             Check(memory.CallOverlap(shape)&&Near(memory.VoiceEvidence(peer,shape),(1-1.5/45)/3),
                 "Kısa bir ortam kümesi iki bağımsız ziyarette duyulan çağrı izini bastırmıyor");
@@ -55,7 +55,7 @@ namespace Tunek
                 var sounds=new List<PeerCall>();
                 foreach(var item in a.Select(t=>new{t=t,arrival=t+8*rng.NextDouble()}).OrderBy(e=>e.arrival))
                     PeerCall.RecordAmbient(sounds,shape,item.t);
-                if(sounds.Single().Coverage.Samples!=expected||!PeerCall.Valid(sounds,12,true))
+                if(sounds.Single().Coverage.Samples!=expected||!PeerCall.Valid(sounds,true))
                     throw new Exception("Gecikmiş ortam birleşimi "+run);
                 compared+=a.Length;
             }
@@ -69,10 +69,10 @@ namespace Tunek
             var calls=new List<PeerCall>();
             var reference=ShiftedCall(80);
             var changed=ShiftedCall(81);
-            PeerCall.Record(calls,reference,1,6);
+            PeerCall.Record(calls,reference,1);
             var call=calls.Single();
-            Check(call.VisitMean==null&&PeerCall.Valid(calls,6),"Önceki çağrı biçimi tek başına geçerli bir ziyaret izi");
-            PeerCall.Record(calls,changed,2,6);
+            Check(call.VisitMean==null&&PeerCall.Valid(calls),"Önceki çağrı biçimi tek başına geçerli bir ziyaret izi");
+            PeerCall.Record(calls,changed,2);
             Check(call.Shape.SequenceEqual(reference)&&call.VisitMean[2]==80.25,
                 "Tek ziyarette bir basamaktan küçük tayf değişikliği kesirli olarak korunuyor");
             var serializer=new XmlSerializer(typeof(PeerCall));var xml=new StringWriter();
@@ -80,19 +80,19 @@ namespace Tunek
             var restored=new List<PeerCall>{(PeerCall)serializer.Deserialize(new StringReader(xml.ToString()))};
             foreach(var list in new[]{calls,restored}){
                 for(int visit=3;visit<=8;visit++){
-                    PeerCall.Record(list,changed,visit,6);
-                    PeerCall.Record(list,reference,visit,6);
-                    PeerCall.Record(list,reference,visit-1,6);
+                    PeerCall.Record(list,changed,visit);
+                    PeerCall.Record(list,reference,visit);
+                    PeerCall.Record(list,reference,visit-1);
                 }
             }
             Check(call.Votes==8&&restored[0].Votes==8&&call.Shape.SequenceEqual(changed)&&
                 restored[0].Shape.SequenceEqual(changed)&&call.VisitMean.SequenceEqual(restored[0].VisitMean),
                 "İki banttaki zıt değişim bağımsız ziyaretlerle birikiyor, eski ve yinelenen ziyaretler izi oynatmıyor");
-            for(int visit=9;visit<=16;visit++)PeerCall.Record(restored,reference,visit,6);
-            Check(restored[0].Shape.SequenceEqual(reference)&&PeerCall.Valid(restored,6)&&PeerCall.Valid(calls,6),
+            for(int visit=9;visit<=16;visit++)PeerCall.Record(restored,reference,visit);
+            Check(restored[0].Shape.SequenceEqual(reference)&&PeerCall.Valid(restored)&&PeerCall.Valid(calls),
                 "Sonraki karşılaşmalar önceki yöndeki tayf öğrenmesini tersine çevirebiliyor");
             var copy=restored[0].Snapshot();copy.VisitMean[1]=double.NaN;
-            Check(!PeerCall.Valid(new List<PeerCall>{copy},6)&&PeerCall.Valid(restored,6),
+            Check(!PeerCall.Valid(new List<PeerCall>{copy})&&PeerCall.Valid(restored),
                 "Geçersiz kesirli ses kaydı reddediliyor ve kopyadaki değişim asıl belleğe geçmiyor");
         }
 
@@ -109,7 +109,7 @@ namespace Tunek
                     values[bin]=(byte)(128+shift);values[bin+1]=(byte)(127-shift);return values;
                 };
                 Action<List<PeerCall>,byte[],double> hear=(list,input,at)=>{
-                    if(ambient)PeerCall.RecordAmbient(list,input,at);else PeerCall.Record(list,input,at,6);
+                    if(ambient)PeerCall.RecordAmbient(list,input,at);else PeerCall.Record(list,input,at);
                 };
                 Func<int,PeerCall> learn=shift=>{
                     var list=new List<PeerCall>();hear(list,shape(0),45);hear(list,shape(shift),90);
@@ -126,7 +126,7 @@ namespace Tunek
                 if(!Near(PeerCall.Evidence(listOrder,inputShape),expected))throw new Exception("Çağrı ipucunun gücü ölçülen tayfla uyuşmadı");
                 hear(listOrder,inputShape,135);
                 if(listOrder.Count!=2||low.Strength!=(sign<0?3:2)||high.Strength!=(sign>0?3:2)||
-                    !PeerCall.Valid(listOrder,ambient?12:6,ambient))throw new Exception("Yakın ya da ayırt edilemeyen çağrıda yanlış iz güçlendi");
+                    !PeerCall.Valid(listOrder,ambient))throw new Exception("Yakın ya da ayırt edilemeyen çağrıda yanlış iz güçlendi");
                 cases++;
             }
             Check(cases==36,"36 çağrı dizisinde öğrenilmiş ince tayf farkı en yakın izi ayırıyor, eşit kanıt listedeki ilk izi güçlendirmiyor");
@@ -154,21 +154,21 @@ namespace Tunek
                 "Örtülü ya da bozuk ses şablonu sürüklemiyor, farklı biçimin kendi zamanı var");
             for(int i=1;i<=105;i++)PeerCall.RecordAmbient(dense,shifted,180+45*i);
             PeerCall.RecordAmbient(dense,shape,180+45*106);
-            Check(c.Strength==100&&c.Shape[2]==60&&PeerCall.Valid(dense,12,true),
+            Check(c.Strength==100&&c.Shape[2]==60&&PeerCall.Valid(dense,true),
                 "Doygun ortam izi biçim değişikliğini izlemeyi sürdürüyor");
             var visitor=new List<PeerCall>();
-            foreach(double visit in new[]{101.5,101.5,110.25})PeerCall.Record(visitor,shape,visit,6);
+            foreach(double visit in new[]{101.5,101.5,110.25})PeerCall.Record(visitor,shape,visit);
             Check(visitor.Single().Coverage==null&&visitor[0].Votes==2&&visitor[0].LastVote==110.25&&
-                PeerCall.Valid(visitor,6)&&!PeerCall.Valid(dense,6),"Bireysel ziyaret sayımı ortam sürelerinden ayrı kalıyor");
+                PeerCall.Valid(visitor)&&!PeerCall.Valid(dense),"Bireysel ziyaret sayımı ortam sürelerinden ayrı kalıyor");
         }
 
         static void AmbientPersistence(byte[] shape){
             var serializer=new XmlSerializer(typeof(PeerCall));
             var sounds=new List<PeerCall>();
-            PeerCall.Record(sounds,shape,0,12);PeerCall.Record(sounds,shape,1,12);
+            PeerCall.Record(sounds,shape,0);PeerCall.Record(sounds,shape,1);
             var xml=new StringWriter();serializer.Serialize(xml,sounds[0]);
             sounds[0]=(PeerCall)serializer.Deserialize(new StringReader(xml.ToString()));
-            Check(!xml.ToString().Contains("Coverage")&&sounds[0].Strength==2&&PeerCall.Valid(sounds,12,true),
+            Check(!xml.ToString().Contains("Coverage")&&sounds[0].Strength==2&&PeerCall.Valid(sounds,true),
                 "Eski ortam kaydı ek zaman verisi olmadan aynı ağırlıkta okunuyor");
             PeerCall.RecordAmbient(sounds,shape,44);
             bool olderIgnored=sounds[0].Coverage==null;
@@ -186,12 +186,12 @@ namespace Tunek
             }
             var c=copy[0];var coverage=c.Coverage;
             Check(Near(c.Strength,3+12.5/45)&&c.Strength==sounds[0].Strength&&c.Shape.SequenceEqual(sounds[0].Shape)&&
-                coverage.Mean.SequenceEqual(sounds[0].Coverage.Mean)&&PeerCall.Valid(copy,12,true),
+                coverage.Mean.SequenceEqual(sounds[0].Coverage.Mean)&&PeerCall.Valid(copy,true),
                 "Yeniden okunan geç kesit önceki aralığın sonuna kadar katkı yapıyor, kesirli şablon korunuyor");
-            long total=coverage.Samples;coverage.Samples=0;bool rejected=!PeerCall.Valid(copy,12,true);
-            coverage.Samples=total;coverage.PriorEnd=coverage.From+1;rejected&=!PeerCall.Valid(copy,12,true);
-            coverage.PriorEnd=0;coverage.Mean[0]=double.NaN;rejected&=!PeerCall.Valid(copy,12,true);
-            coverage.Mean[0]=17;rejected&=!PeerCall.Valid(copy,12,true);
+            long total=coverage.Samples;coverage.Samples=0;bool rejected=!PeerCall.Valid(copy,true);
+            coverage.Samples=total;coverage.PriorEnd=coverage.From+1;rejected&=!PeerCall.Valid(copy,true);
+            coverage.PriorEnd=0;coverage.Mean[0]=double.NaN;rejected&=!PeerCall.Valid(copy,true);
+            coverage.Mean[0]=17;rejected&=!PeerCall.Valid(copy,true);
             Check(rejected,"Bozuk aralık, toplam ve görünür şablonla tutarsız kesirli iz reddediliyor");
         }
     }

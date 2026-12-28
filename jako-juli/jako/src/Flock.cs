@@ -563,7 +563,7 @@ namespace Tunek
                 // passive activity or a response in the subsequent interval.
                 if(eligible&&motionPeer==peer&&!SharedDuring(exposure,true)&&
                     motionTimes.Any(m=>MatchesMotion(exposure,m)))
-                    PeerCall.Record(peer.Calls,sound,peer.VisitStart,6);
+                    PeerCall.Record(peer.Calls,sound,peer.VisitStart);
                 return;
             }
             // Freeze the independently known strength before this clip can
@@ -577,7 +577,7 @@ namespace Tunek
             if(RememberCurrentVoice(exposure,sound))seen[solo]=peer;
             if(eligible){
                 if(motionPeer==peer&&motionTimes.Any(m=>MatchesMotion(exposure,m)))
-                    PeerCall.Record(peer.Calls,sound,peer.VisitStart,6);
+                    PeerCall.Record(peer.Calls,sound,peer.VisitStart);
                 else{
                     // A fast decoder may finish before the matching movement.
                     // Retain the descriptor only, without replaying recognition
@@ -675,7 +675,7 @@ namespace Tunek
                 if(clip.AwaitingMotion==null)continue;
                 if(!shared&&peer==clip.AwaitingMotion&&VisualClock.By(motionSince,clip.Start)&&!SharedDuring(clip,false)){
                     if(!moved||!MatchesMotion(clip,movement))continue;
-                    PeerCall.Record(peer.Calls,clip.Sound,peer.VisitStart,6);
+                    PeerCall.Record(peer.Calls,clip.Sound,peer.VisitStart);
                 }
                 clip.Sound=null;clip.AwaitingMotion=null;
             }

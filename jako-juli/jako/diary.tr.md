@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Odada da duyulan bir ses
+
+Bir kuş yeniden ses çıkarmadığı hâlde, tanıdık bir ses birden yalnız ona özgü görünebilir mi? Eski modelde tam olarak bu oldu. Jako’nun belleği birbiriyle ilgisiz on iki ortam sesinden sonra ilk sesin odada da duyulduğunu unuttu. Böylece ortak bir ses, o kuşa özgü olabileceğini gösteren en yüksek puanı aldı.
+
+Yeni model odadan gelen kanıtı korudu. [Çevrimdışı karşılaştırma](research.tr.md#ses-kimden-geldi) boyunca puan sıfırda kaldı. Ayrı bir kontrolde yedinci çağrı eklendiğinde ilk çağrı da bellekte kaldı. Yapay ses örüntüleri kullandık. Canlı oturuma dokunmadık. Windows’ta 4.028 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Jako gözünü kısınca tüylerin rengi değişiyor muydu?
 
 Tüy desenini dört gri şeritle temsil ettik. Şeritleri sabit tutup modelde göz kapağını yarıya indirdik. Azalan ışığı yuvarlayınca **216 hücrenin 162’si** başka bir renk sınıfına geçti. Hassasiyeti artırınca **216 hücrenin tamamı** ilk sınıfını korudu. Şeritlerden birini kırmızıya çevirdiğimizde ağ bu farkı hâlâ algıladı.

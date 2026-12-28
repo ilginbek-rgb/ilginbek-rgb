@@ -67,29 +67,40 @@ namespace Tunek
         }
         internal static double Evidence(List<PeerCall> sounds,byte[] shape)
         {
-            if(shape==null)return 0;
+            if(shape==null||shape.Length!=Bands*Phases)return 0;
             double best=0;
-            foreach(var sound in sounds)best=Math.Max(best,Math.Min(1,sound.Strength/3)*Math.Max(0,1-sound.Distance(shape)/.42));
+            foreach(var sound in sounds){
+                // Even a perfect spectral match cannot exceed this weight.
+                double ceiling=Math.Min(1,sound.Strength/3);
+                if(ceiling<=best)continue;
+                best=Math.Max(best,ceiling*Math.Max(0,1-sound.Distance(shape)/.42));
+                if(best==1)break;
+            }
             return best;
         }
-        static PeerCall Nearest(List<PeerCall> sounds,byte[] shape,int limit)
+        static PeerCall Nearest(List<PeerCall> sounds,byte[] shape,bool copyOnWrite=false)
         {
-            PeerCall closest=null;double best=double.PositiveInfinity,second=double.PositiveInfinity;
-            foreach(var sound in sounds){
-                double distance=sound.Distance(shape);
-                if(distance<best){second=best;best=distance;closest=sound;}
+            int closest=-1;
+            double best=double.PositiveInfinity,second=double.PositiveInfinity;
+            for(int i=0;i<sounds.Count;i++){
+                double distance=sounds[i].Distance(shape);
+                if(distance<best){second=best;best=distance;closest=i;}
                 else second=Math.Min(second,distance);
             }
+            // A new family provides no evidence against any older one.
+            // Dropping a room match here could make a shared sound seem unique.
             if(best>.36){
-                if(sounds.Count>=limit)sounds.Remove(sounds.OrderBy(s=>s.Strength).ThenBy(s=>s.LastVote).First());
-                closest=new PeerCall{Shape=(byte[])shape.Clone()};sounds.Add(closest);
-            }else if(second-best<=1e-14)return null; // Same measured distance within floating-point summation error.
-            return closest;
+                var added=new PeerCall{Shape=(byte[])shape.Clone()};
+                sounds.Add(added);return added;
+            }
+            if(second-best<=1e-14)return null; // Indistinguishable within summation error.
+            if(copyOnWrite)sounds[closest]=sounds[closest].Snapshot();
+            return sounds[closest];
         }
-        internal static void Record(List<PeerCall> sounds,byte[] shape,double vote,int limit)
+        internal static void Record(List<PeerCall> sounds,byte[] shape,double vote)
         {
             if(!(vote>=0&&vote<=1e12)||shape==null||shape.Length!=Bands*Phases)return;
-            var closest=Nearest(sounds,shape,limit);
+            var closest=Nearest(sounds,shape);
             if(closest==null||vote<=closest.LastVote)return;
             closest.LastVote=vote;closest.Votes=Math.Min(100,closest.Votes+1);
             if(closest.VisitMean==null){
@@ -101,10 +112,10 @@ namespace Tunek
                 closest.Shape[i]=AmbientCoverage.Rounded(closest.VisitMean[i]);
             }
         }
-        internal static void RecordAmbient(List<PeerCall> sounds,byte[] shape,double at){
+        internal static void RecordAmbient(List<PeerCall> sounds,byte[] shape,double at,bool copyOnWrite=false){
             if(!(at>=0&&at<=1e12)||shape==null||shape.Length!=Bands*Phases)return;
             long t=(long)Math.Round(at*Acoustics.Rate);
-            var sound=Nearest(sounds,shape,12);
+            var sound=Nearest(sounds,shape,copyOnWrite);
             if(sound==null)return;
             if(sound.Coverage==null){
                 // Old saves retain only the index of the last 45 s bucket.
@@ -126,8 +137,8 @@ namespace Tunek
                 sound.Shape[i]=AmbientCoverage.Rounded(coverage.Mean[i]);
             }
         }
-        internal static bool Valid(List<PeerCall> sounds,int limit,bool ambient=false){
-            return sounds!=null&&sounds.Count<=limit&&sounds.All(s=>s!=null&&s.Shape!=null&&s.Shape.Length==Bands*Phases
+        internal static bool Valid(List<PeerCall> sounds,bool ambient=false){
+            return sounds!=null&&sounds.All(s=>s!=null&&s.Shape!=null&&s.Shape.Length==Bands*Phases
                 &&s.Votes>=1&&s.Votes<=100&&s.LastVote>=0&&s.LastVote<=1e12
                 &&(s.VisitMean==null||!ambient&&AmbientCoverage.ValidMean(s.VisitMean,s.Shape))
                 &&(s.Coverage==null||ambient&&s.Coverage.Valid(s)));
@@ -321,7 +332,7 @@ namespace Tunek
                 &&(RegionSamples==null||RegionSamples.Length==3&&RegionSamples.All(n=>n>=0&&n<=MotionSamples))
                 &&Movement!=null&&Movement.Length==6&&Movement.All(x=>x>=0&&x<=1)
                 &&ActionSynapses!=null&&ActionSynapses.Length==2&&ActionSynapses.All(x=>Math.Abs(x)<=1.5)
-                &&VisitStart>=-1000&&VisitStart<=LastSeen&&LastSeen<=1e12&&PeerCall.Valid(Calls,6);
+                &&VisitStart>=-1000&&VisitStart<=LastSeen&&LastSeen<=1e12&&PeerCall.Valid(Calls);
         }
     }
     public sealed class PeerMemory
@@ -392,6 +403,6 @@ namespace Tunek
             if(track.Sight.CapturedUtc!=DateTime.MinValue&&!track.ConsistentColour)return null;
             var learned=new PlumageMemory{Colors=(double[])pigment.Clone()};Known.Add(learned);return learned;
         }
-        public bool Valid(){return Known!=null&&Known.All(p=>p!=null&&p.Valid())&&PeerCall.Valid(Ambient,12,true)&&Circuit!=null&&Circuit.Valid();}
+        public bool Valid(){return Known!=null&&Known.All(p=>p!=null&&p.Valid())&&PeerCall.Valid(Ambient,true)&&Circuit!=null&&Circuit.Valid();}
     }
 }

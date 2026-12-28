@@ -40,6 +40,7 @@ $env:JAKO_CAMERA_NAME = 'Integrated Camera'
 - **Freigabe der Umgebung.** Das erste Kästchen ist anfangs aktiviert. Es erlaubt die Desktop-Wahrnehmung und den lokalen 3D-Austausch. Zum Abschalten das Häkchen entfernen. Gesichter, Stimme und Besucher werden gesondert abgefragt. Nur mit Zustimmung der betroffenen Personen aktivieren.
 - **Pflege.** Über das Papageiensymbol im Infobereich von Windows Wasser und Futter von Hand auffüllen. Beim nächsten Start zählt die verstrichene Zeit mit. Ein langer Mangel kann das Leben des simulierten Vogels beenden.
 - **Privatsphäre.** Speicherstände, gelernte Wörter, optionale geschützte Gesichts- und Stimmmerkmale sowie die Umgebung liegen unter `%LOCALAPPDATA%\Tunek`. Diesen Ordner privat halten. Kopien unter demselben Windows-Konto teilen den Speicherstand. Für ein neues Individuum ein eigenes Windows-Konto verwenden.
+- **Speicherstände.** Vor dem Update eine private Sicherung anlegen. Diese Version kann ältere Rufmuster lesen. Bei mehr als sechs Rufmustern eines Vogels oder zwölf Mustern aus der Umgebung können frühere Versionen den Speicherstand ablehnen. [Änderung am Klanggedächtnis](research.de.md#wer-hat-den-laut-erzeugt)
 
 ## Optionales Lernmodul
 

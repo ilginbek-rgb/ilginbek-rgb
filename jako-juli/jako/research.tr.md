@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ses kimden geldi?
+
+Aynı sesi başka bir ortamda duymak, sesin kaynağı hakkındaki tahminimizi değiştirebilir. [*The Alex Studies* kitabının 2. bölümünden](https://ereader.perlego.com/1/book/1812692/8) yola çıkarak bağlamı değiştirdik. Burada yalnızca [sesin bir kuşa ne kadar özgü göründüğünü](src/PeerRecognition.cs#L350-L355) ölçüyoruz. Model o kuşun eşleşme puanından, ortamın ve diğer kuşların eşleşme puanları arasındaki en yüksek değeri çıkarıyor.
+
+![A panelinde eski puan altı yeni çağrıyla birden sıfıra düşüyor. B panelinde on iki yeni ortam sesiyle sıfırdan bire çıkıyor. Düzeltmeden sonra iki puan da sabit kalıyor.](call-retention.svg)
+
+**Grafiği okurken** · Soldan sağa doğru başka sesler ekleniyor. Dikey eksen ilk sesin kuşa ne kadar özgü göründüğünü 0 ile 1 arasında gösteriyor. Turuncu noktalar [önceki sürüme](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/76ded6a95a8e128f831de58034cda1e5bcc637cb), turkuaz halkalar yeni sürüme ait.
+
+- **A** · İlk sesi yalnız bir kuşla ilişkilendirdik. Eskiden aynı kuşun altı farklı çağrısı daha eklenince ilk iz siliniyordu.
+- **B** · İlk ses ortamdan da aynı ölçüde tanıdıktı. Eskiden on iki farklı ortam sesi daha eklenince bu kanıt siliniyordu.
+
+[Farklı örüntüler](src/PeerRecognition.cs#L81-L116) artık birlikte saklanıyor. Bir ziyaret boyunca aynı örüntünün tekrarları yine bir kez sayılıyor. Ortamdan veya başka bir kuştan gelen yeni kanıt puanı düşürebiliyor. Örüntü sayısı arttıkça daha fazla depolama alanı ve arama süresi gerekiyor. [Geciken ölçümler](src/AmbientTimeline.cs#L25-L31) işlenirken değişmeyen kayıtlar yeniden kullanılabiliyor.
+
+**Çevrimdışı tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test`, ardından Windows PowerShell 5.1’de [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1) çalıştırın. Turuncu noktalar için aynı betiği yeni bir işlemde `-BuildFolder` ile önceki derlemenin klasörünü vererek çalıştırın. [İkinci kontrolde](tests/CallRepertoireChecks.cs) birbirinden kolayca ayrılacak şekilde hazırlanan 144 yapay örüntüyü hem düz hem ters sırada sunduk. Enerjinin bir kısmı komşu frekans bandına kaydığında 144’ünün de puanı beklendiği ölçüde düştü. Kontrol ses çözümlemesinden sonraki aşamada başlıyor. Gerçek çağrıları tanıma oranını bu sonuçtan çıkaramayız.
+
 ## Göz kısılırken tüy renkleri
 
 Hangi özellik değişti? Bu soruyu [*The Alex Studies* kitabının 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) yola çıkarak sorduk. Önce desen sabitken göze ulaşan ışığı, ardından desenin kendisini değiştirdik. Izgara ve eşik değerleri simülasyona ait.

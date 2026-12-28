@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320" viewBox="0 0 1000 320" role="img" aria-labelledby="title description">
+  <title id="title">Jako · A / B</title>
+  <desc id="description">After six unrelated calls the old score dropped. After twelve unrelated room sounds it rose. Both corrected scores stay constant. Früher fiel der Wert bei sechs weiteren Rufen und stieg bei zwölf weiteren Raumgeräuschen. Beide Werte bleiben jetzt konstant. Eskiden altı yeni çağrıda puan düştü, on iki yeni ortam sesinde yükseldi. Şimdi iki puan da sabit kalıyor.</desc>
+  <rect width="1000" height="320" rx="18" fill="#102632"/>
+  <path d="M500 26V294" stroke="#385361"/>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="20" text-anchor="middle" fill="#c2d7de">
+    <g transform="translate(0 0)">
+      <text x="250" y="46" font-size="26" font-weight="600" fill="#ffffff">A</text>
+      <path d="M58 92H442M58 245H442" stroke="#537280" stroke-width="2"/>
+      <path d="M58 92V245M154 92V245M250 92V245M346 92V245M442 92V245" stroke="#354d5b"/>
+      <text x="31" y="99">1</text><text x="31" y="252">0</text>
+      <polyline fill="none" stroke="#61e3dc" stroke-width="8" points="58,92 82,92 82,92 106,92 106,92 130,92 130,92 154,92 154,92 178,92 178,92 202,92 202,92 226,92 226,92 250,92 250,92 274,92 274,92 298,92 298,92 322,92 322,92 346,92 346,92 370,92 370,92 394,92 394,92 418,92 418,92 442,92 442,92"/>
+      <polyline fill="none" stroke="#f6b96b" stroke-width="3" stroke-dasharray="7 6" points="58,92 82,92 82,92 106,92 106,92 130,92 130,92 154,92 154,92 178,92 178,92 202,92 202,245 226,245 226,245 250,245 250,245 274,245 274,245 298,245 298,245 322,245 322,245 346,245 346,245 370,245 370,245 394,245 394,245 418,245 418,245 442,245 442,245"/>
+      <g fill="#102632" stroke="#61e3dc" stroke-width="2">
+        <circle cx="58" cy="92" r="6"/><circle cx="82" cy="92" r="6"/><circle cx="106" cy="92" r="6"/><circle cx="130" cy="92" r="6"/><circle cx="154" cy="92" r="6"/><circle cx="178" cy="92" r="6"/><circle cx="202" cy="92" r="6"/><circle cx="226" cy="92" r="6"/><circle cx="250" cy="92" r="6"/><circle cx="274" cy="92" r="6"/><circle cx="298" cy="92" r="6"/><circle cx="322" cy="92" r="6"/><circle cx="346" cy="92" r="6"/><circle cx="370" cy="92" r="6"/><circle cx="394" cy="92" r="6"/><circle cx="418" cy="92" r="6"/><circle cx="442" cy="92" r="6"/>
+      </g>
+      <g fill="#f6b96b">
+        <circle cx="58" cy="92" r="3"/><circle cx="82" cy="92" r="3"/><circle cx="106" cy="92" r="3"/><circle cx="130" cy="92" r="3"/><circle cx="154" cy="92" r="3"/><circle cx="178" cy="92" r="3"/><circle cx="202" cy="245" r="3"/><circle cx="226" cy="245" r="3"/><circle cx="250" cy="245" r="3"/><circle cx="274" cy="245" r="3"/><circle cx="298" cy="245" r="3"/><circle cx="322" cy="245" r="3"/><circle cx="346" cy="245" r="3"/><circle cx="370" cy="245" r="3"/><circle cx="394" cy="245" r="3"/><circle cx="418" cy="245" r="3"/><circle cx="442" cy="245" r="3"/>
+      </g>
+      <g font-size="18">
+        <text x="58" y="286">0</text><text x="154" y="286">4</text><text x="250" y="286">8</text><text x="346" y="286">12</text><text x="442" y="286">16</text>
+      </g>
+      <rect x="180" y="148" width="44" height="40" rx="12" fill="#f6b96b"/>
+      <text x="202" y="175" font-weight="700" fill="#102632">6</text>
+    </g>
+    <g transform="translate(500 0)">
+      <text x="250" y="46" font-size="26" font-weight="600" fill="#ffffff">B</text>
+      <path d="M58 92H442M58 245H442" stroke="#537280" stroke-width="2"/>
+      <path d="M58 92V245M154 92V245M250 92V245M346 92V245M442 92V245" stroke="#354d5b"/>
+      <text x="31" y="99">1</text><text x="31" y="252">0</text>
+      <polyline fill="none" stroke="#61e3dc" stroke-width="8" points="58,245 82,245 82,245 106,245 106,245 130,245 130,245 154,245 154,245 178,245 178,245 202,245 202,245 226,245 226,245 250,245 250,245 274,245 274,245 298,245 298,245 322,245 322,245 346,245 346,245 370,245 370,245 394,245 394,245 418,245 418,245 442,245 442,245"/>
+      <polyline fill="none" stroke="#f6b96b" stroke-width="3" stroke-dasharray="7 6" points="58,245 82,245 82,245 106,245 106,245 130,245 130,245 154,245 154,245 178,245 178,245 202,245 202,245 226,245 226,245 250,245 250,245 274,245 274,245 298,245 298,245 322,245 322,245 346,245 346,92 370,92 370,92 394,92 394,92 418,92 418,92 442,92 442,92"/>
+      <g fill="#102632" stroke="#61e3dc" stroke-width="2">
+        <circle cx="58" cy="245" r="6"/><circle cx="82" cy="245" r="6"/><circle cx="106" cy="245" r="6"/><circle cx="130" cy="245" r="6"/><circle cx="154" cy="245" r="6"/><circle cx="178" cy="245" r="6"/><circle cx="202" cy="245" r="6"/><circle cx="226" cy="245" r="6"/><circle cx="250" cy="245" r="6"/><circle cx="274" cy="245" r="6"/><circle cx="298" cy="245" r="6"/><circle cx="322" cy="245" r="6"/><circle cx="346" cy="245" r="6"/><circle cx="370" cy="245" r="6"/><circle cx="394" cy="245" r="6"/><circle cx="418" cy="245" r="6"/><circle cx="442" cy="245" r="6"/>
+      </g>
+      <g fill="#f6b96b">
+        <circle cx="58" cy="245" r="3"/><circle cx="82" cy="245" r="3"/><circle cx="106" cy="245" r="3"/><circle cx="130" cy="245" r="3"/><circle cx="154" cy="245" r="3"/><circle cx="178" cy="245" r="3"/><circle cx="202" cy="245" r="3"/><circle cx="226" cy="245" r="3"/><circle cx="250" cy="245" r="3"/><circle cx="274" cy="245" r="3"/><circle cx="298" cy="245" r="3"/><circle cx="322" cy="245" r="3"/><circle cx="346" cy="92" r="3"/><circle cx="370" cy="92" r="3"/><circle cx="394" cy="92" r="3"/><circle cx="418" cy="92" r="3"/><circle cx="442" cy="92" r="3"/>
+      </g>
+      <g font-size="18">
+        <text x="58" y="286">0</text><text x="154" y="286">4</text><text x="250" y="286">8</text><text x="346" y="286">12</text><text x="442" y="286">16</text>
+      </g>
+      <rect x="324" y="148" width="44" height="40" rx="12" fill="#f6b96b"/>
+      <text x="346" y="175" font-weight="700" fill="#102632">12</text>
+    </g>
+  </g>
+</svg>

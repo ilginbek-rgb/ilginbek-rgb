@@ -40,6 +40,7 @@ $env:JAKO_CAMERA_NAME = 'Integrated Camera'
 - **Sharing.** The first checkbox enables desktop perception and local 3D exchange. It starts checked. Uncheck it to keep desktop sharing off. Face, voice and visitor memory are separate options. Only enable them with consent from the people involved.
 - **Care.** Open the parrot icon in the Windows notification area. Food and water are replenished manually. Time away counts when the save is reopened. Prolonged deprivation can end the simulated bird’s life.
 - **Privacy.** Saves, learned words, optional protected face and voice features and local habitat files live under `%LOCALAPPDATA%\Tunek`. Keep that directory private. Checkouts under the same Windows account share the save. Use a separate Windows account for a new individual.
+- **Save compatibility.** Back up your private save before updating. This version reads older call memories. Once a save has more than six distinct call patterns for one bird or twelve ambient patterns, earlier builds can reject it. [How sound memory changed](research.md#who-made-that-sound)
 
 ## Optional learning worker
 

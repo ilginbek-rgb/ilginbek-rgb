@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A sound the room knows too
+
+Could a familiar sound start to seem unique to one bird without that bird making another call? We reproduced exactly that error. After twelve unrelated sounds, Jako’s old model lost the first trace from the room and gave the shared sound its highest score for that bird.
+
+The new model keeps the competing evidence. The score stayed at zero throughout the [offline comparison](research.md#who-made-that-sound). In a second check, adding a seventh call left the first one intact. We used synthetic sound patterns and left the live session alone. All 4,028 Windows checks passed.
+
 ## 28 December 2026 · Did the feathers change when Jako blinked?
 
 Four grey stripes stood in for a patch of plumage. We held them still and closed the model’s eyelid halfway. Rounding the dimmer light moved **162 of 216 cells** into a different colour group. With the extra precision, **all 216** kept their original group. Changing one stripe to red still registered.

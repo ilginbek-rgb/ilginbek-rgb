@@ -58,6 +58,7 @@ namespace Tunek
             RegionalMotionChecks(dir);
             RegionalCallChecks();
             PeerPigmentChecks();
+            CallRepertoireChecks(dir);
         }
 
         static ParrotSight TimedView(ParrotSight source,int ms){
@@ -142,7 +143,7 @@ namespace Tunek
                     var quiet=new PlumageMemory{Encounters=5,VisitStart=70,LastSeen=99,MotionSamples=5,Colors=(double[])active.Colors.Clone()};
                     mem.Known.AddRange(reverse?new[]{quiet,active}:new[]{active,quiet});
                     var sound=SyntheticCallBand(4);PeerListening clip=null;
-                    if(path=="call")for(int i=1;i<=3;i++)PeerCall.Record(active.Calls,sound,i,6);
+                    if(path=="call")for(int i=1;i<=3;i++)PeerCall.Record(active.Calls,sound,i);
                     for(int n=0;n<=hz*5;n++){
                         int span=hz/5,p=n/span;
                         bool lost=path=="hidden"||path=="call"||path=="return"&&p<8;

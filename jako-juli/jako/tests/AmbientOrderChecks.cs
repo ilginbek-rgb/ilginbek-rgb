@@ -22,7 +22,7 @@ namespace Tunek
             return shape;
         }
         static bool SameAmbient(List<PeerCall> actual,List<PeerCall> expected){
-            if(actual.Count!=expected.Count||!PeerCall.Valid(actual,12,true))return false;
+            if(actual.Count!=expected.Count||!PeerCall.Valid(actual,true))return false;
             for(int i=0;i<actual.Count;i++){
                 var x=actual[i];var y=expected[i];
                 if(x.LastVote!=y.LastVote||x.Strength!=y.Strength||!x.Shape.SequenceEqual(y.Shape))return false;
@@ -81,7 +81,7 @@ namespace Tunek
         static void AmbientCompetitors(){
             var rng=new Random(715);int matches=0,positive=0;
             var known=new PlumageMemory();
-            PeerCall.Record(known.Calls,ShiftedCall(0),1,6);PeerCall.Record(known.Calls,ShiftedCall(0),2,6);
+            PeerCall.Record(known.Calls,ShiftedCall(0),1);PeerCall.Record(known.Calls,ShiftedCall(0),2);
             for(int run=0;run<2048;run++){
                 var expected=new PeerMemory();var actual=new PeerMemory();var timeline=new AmbientTimeline();
                 expected.Known.Add(known);actual.Known.Add(known);
@@ -158,8 +158,8 @@ namespace Tunek
             timeline.Observe(actual,SyntheticCallBand(0),99.5,100);
             PeerCall.RecordAmbient(expected,SyntheticCallBand(0),100);
             PeerCall.RecordAmbient(expected,other,101);
-            Check(SameAmbient(actual,expected)&&actual.Count==12&&actual[0].Votes==2,
-                "Geç gelen ses en zayıf ortam izini değiştirince doğru iz korunuyor");
+            Check(SameAmbient(actual,expected)&&actual.Count==13&&actual[0].Votes==2&&actual.Last().Shape.SequenceEqual(other),
+                "Geciken ilk ses kendi izini güçlendiriyor ve on üçüncü ses diğer izleri silmiyor");
             var serializer=new XmlSerializer(typeof(PeerMemory));var xml=new StringWriter();
             serializer.Serialize(xml,memory);
             var restored=(PeerMemory)serializer.Deserialize(new StringReader(xml.ToString()));

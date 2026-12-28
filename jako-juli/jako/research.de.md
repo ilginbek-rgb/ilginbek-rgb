@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wer hat den Laut erzeugt?
+
+Derselbe Laut in einer anderen Umgebung kann die vermutete Quelle infrage stellen. [Kapitel 2 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) gab den Anstoß, den Kontext zu variieren. Hier prüfen wir nur den [Wert für einen bestimmten Vogel](src/PeerRecognition.cs#L350-L355). Das Modell zieht von der Übereinstimmung mit diesem Vogel den stärksten Vergleichswert aus dem Raum oder von einem anderen Vogel ab.
+
+![In A fiel der frühere Wert nach sechs weiteren Rufen von eins auf null. In B stieg er nach zwölf weiteren Raumgeräuschen von null auf eins. Beide korrigierten Werte bleiben konstant.](call-retention.svg)
+
+**Grafik lesen** · Von links nach rechts kommen weitere Laute hinzu. Die senkrechte Achse zeigt von 0 bis 1, wie spezifisch der erste Laut für den Vogel erscheint. Orange Punkte zeigen die [frühere Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/76ded6a95a8e128f831de58034cda1e5bcc637cb), türkisfarbene Ringe die neue.
+
+- **A** · Nur ein Vogel war mit dem Laut verbunden. Sechs weitere Rufe desselben Vogels verdrängten früher die erste Spur.
+- **B** · Der Laut war aus dem Raum ebenso vertraut. Zwölf weitere Raumgeräusche löschten früher diesen Hinweis.
+
+[Verschiedene Muster](src/PeerRecognition.cs#L81-L116) bleiben jetzt nebeneinander erhalten. Wiederholungen eines Musters beim selben Besuch zählen weiterhin nur einmal. Neue Hinweise aus dem Raum oder von anderen Vögeln können den Wert senken. Mehr Muster brauchen Speicherplatz und Suchzeit. Bei [verspäteten Messungen](src/AmbientTimeline.cs#L25-L31) lassen sich unveränderte Einträge erneut verwenden.
+
+**Offline nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1) starten. Für die orangefarbenen Punkte dasselbe Skript in einem neuen Prozess mit `-BuildFolder` und dem Ordner der früheren Version aufrufen. [Eine zweite Prüfung](tests/CallRepertoireChecks.cs) nutzte 144 bewusst unterschiedliche künstliche Muster in beiden Reihenfolgen. Als ein Teil der Energie ins benachbarte Frequenzband wechselte, ergab sich bei allen 144 der erwartete niedrigere Wert. Die Prüfung beginnt nach der Klanganalyse. Die Erkennungsrate für echte Rufe bleibt offen.
+
 ## Gefieder beim Blinzeln
 
 Welche Eigenschaft hat sich verändert? [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) gab den Anstoß zu dieser Frage. Zuerst variieren wir das Licht bei gleichbleibendem Muster, dann das Muster selbst. Raster und Schwellenwerte gehören zur Simulation.
