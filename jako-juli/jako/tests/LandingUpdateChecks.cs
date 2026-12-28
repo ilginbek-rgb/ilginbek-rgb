@@ -43,6 +43,7 @@ namespace Tunek
         static void LandingUpdateChecks(string dir){
             PadConfidenceChecks(System.IO.Path.Combine(dir,"basinc-guveni"));
             SoleBoundaryChecks();
+            PadStepChecks();
             FlexionEvidenceChecks();
             for(int side=0;side<2;side++){
                 TrailingFlexionChecks(System.IO.Path.Combine(dir,"ikinci-ayak-"+side),side);
@@ -276,38 +277,16 @@ namespace Tunek
         }
 
         static void AssessSecondFoot(int side,bool independent){
-            const int train=230,test=480;
-            var r=new ClosingRig(side);var b=r.State;var travel=b.Mind.Travel;var maps=travel.Touchdowns;
-            var rng=new Random(215396);double before=0,after=0;int forecasts=0,changed=0;
-            long learned=0;
-            for(int n=0;n<train+test;n++){
-                // Train on two widths. All test widths lie between them.
-                Func<double> width=()=>n<train?(rng.Next(2)==0?.002:.070):.002+rng.NextDouble()*.068;
-                r.Edge(width());double shift=rng.NextDouble();
-                int hz=LandingRates[n%LandingRates.Length];
-                b.Attention.Soles.Clear();
-                for(int i=0;i<=hz+1;i++){
-                    double phase=(i+shift)/hz;if(phase<.74)continue;
-                    double a=AviaryGeometry.Smooth(.865,.94,phase);
-                    double z=AviaryGeometry.Smooth(.887,.962,phase);
-                    if(z==1){
-                        // Decouple the closing signal from the final width
-                        // in the control. Never train on a scored example.
-                        if(independent)r.Edge(width());
-                        if(n>=train)travel.Touchdowns=new[]{new LandingTouch(),new LandingTouch()};
-                    }
-                    r.Read(a,z,hz);travel.Touchdowns=maps;
-                    if(z==1)break;
-                }
-                if(n<train){learned=r.Pairs;continue;}
-                var early=r.Trace.RecentError(r.Now);var updated=r.Trace.RevisedError(r.Now);
-                if(!early.HasValue)continue;
-                before+=early.Value;after+=updated??early.Value;
-                forecasts++;if(updated.HasValue)changed++;
+            long learned;
+            var rows=MeasureLandingWidths(side,independent,215396,out learned);
+            int forecasts=0,changed=0;double before=0,after=0;
+            for(int i=0;i<rows.GetLength(0);i++){
+                forecasts+=(int)rows[i,1];changed+=(int)rows[i,2];
+                before+=rows[i,3];after+=rows[i,4];
             }
             Console.WriteLine("    İkinci temas · {0} · bağımsız {1} · {2} çift · {3}/{4} güncelleme · {5:F6} → {6:F6}",
                 side,independent,learned,changed,forecasts,before/forecasts,after/forecasts);
-            Check(learned==r.Pairs&&learned>120&&forecasts>420&&travel.Valid()&&
+            Check(learned>120&&forecasts>420&&
                 (independent?after>=before*.95&&after<=before*1.05:changed>240&&after<before*.80),
                 (side==0?"Sol":"Sağ")+" ayak önde · "+(independent?"bağımsız ikinci ipucu belirgin kazanç sağlamıyor":
                     "yeni dal uçlarında ikinci temas son basınç hatasını azaltıyor"));

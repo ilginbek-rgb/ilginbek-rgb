@@ -14,6 +14,33 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Beklenmedik bir kavrayış
+
+Tek bir sıra dışı ölçümle kalıcı bir değişimin başlangıcı aynı görünebilir. Daha önce güvenilir olan bir bağlantı ne hızla değişmeli?
+
+![Tek ters örnekte bağlantı ağırlığı sabit öğrenme hızıyla 0,348’e, yeni yöntemle 0,720’ye iniyor. Değişim sürünce bağlantı üçüncü ve sekizinci temasta yön değiştiriyor.](pad-step.svg)
+
+**Grafikleri okurken** · Model 128 yapay temasta bir ilişki öğrendi. Bir noktadaki basınç ilk temasta yüksekse ayak dala yerleştiğinde de yüksek oluyordu. Dikey eksen öğrenilen bağlantının ağırlığını, yatay eksen sonraki 24 teması gösteriyor. Turuncu eğri sabit hızla, turkuaz eğri değişen hızla öğrenilen ağırlığı gösteriyor.
+
+- **I · Tek istisna.** İlişki bir kez tersine döndü. Yaklaşık 0,80 olan bağlantı ağırlığı eski modelde 0,348’e, yeni modelde 0,720’ye indi. Daha küçük olan sapmanın etkisi daha uzun sürdü.
+- **II · Kalıcı değişim.** Bağlantı üçüncü temas yerine sekizinci temasta yön değiştirdi. Ters yönde 129 örnekten sonra yeni ağırlık −0,7998 oldu.
+
+**Ne değişti?** İkinci ayağın on iki basınç noktasının [her biri kendi hızında öğreniyor](src/LandingUpdate.cs#L23-L45). Bir bağlantı geçmişte tahmin hatasını güvenilir biçimde düşürdüyse daha küçük adımlarla değişiyor. Bu avantaj kaybolduğunda öğrenme hızı tekrar 0,3’e çıkıyor. [Öğrenme hızını](src/LandingUpdate.cs#L204-L219) o anki teması puanlamadan önce hesaplıyoruz. Hareket ve karar mekanizmalarına dokunmadık.
+
+**Dal ucuna yeni uzaklıklar** · Model iki uzaklıkta öğrendi. Aradaki uzaklıklarla yapılan ölçümler belleğe eklenmedi. İlk örnekte benzer temasları birlikte değerlendirmek hatayı biraz artırmıştı. 16 yeni dizide 24 basınç noktası için ortalama mutlak hata [birleştirmeden önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) 0,0148641, [birleştirdikten sonra](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/cc090bfd3d7eadf60eed8ef287002d04d02b09ab) 0,0148292 çıktı. Bu yüzden birleştirmeyi koruduk.
+
+| İlk basan ayak | Tahmin | Sabit hız | Uyarlanan hız |
+|---|---:|---:|---:|
+| Sol | 7.384 | 0,0131717 | 0,0123801 |
+| Sağ | 7.384 | 0,0164868 | 0,0155592 |
+| İkisi birlikte | 14.768 | 0,0148292 | 0,0139696 |
+
+Ortalama hata **%5,8** azaldı. İki ayağı birlikte değerlendirdiğimizde 16 dizinin her birinde hata düştü. 15.360 test temasının 592’sinde ilk tahmin oluşmadı. İkinci tahmin yoksa ilkini kullandık. 16 Hz’de 1.328 tahminden yalnızca 86’sı, 60 Hz’de 1.920 tahminin tamamı değişti. Son uzaklığı bağımsız olarak yeniden seçtiğimizde her iki model de 14.776 kontrol tahminini aynen korudu. Daha önce geliştirmede kullandığımız 215396 numaralı dizide hâlâ 60 gereksiz düzeltme vardı ve kontrol hatası biraz arttı. Bu çevrimdışı ölçümden uçuşun doğallığına ilişkin sonuç çıkaramayız.
+
+**Juli ile karşılaştırma** · Juli’nin yayımlanmış kodu [planlı inişte](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/juli/app/src/core/world/travel.ts#L1683-L1690) ayaklar destek bulduktan sonra `landed` işaretini koyuyor. [Diğer alçalma yolunda](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/juli/app/src/core/world/travel.ts#L1647-L1656) da ulaşılan yüzeyi aynı `onLanded` çağrısıyla bildiriyor. [Claude Code’un testi](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/app/scripts/landing-count.ts) bu bildirimi sayıyor. [Juli’nin günlüğüne](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.tr.md) göre altı farklı zaman adımında tamamlanan her uçuş için bir iniş kaydedildi. Juli henüz ayak altı basıncını ölçmüyor. İniş sayılarını karşılaştırabiliriz, basınç ölçümlerini ayrı tutuyoruz.
+
+**Tekrarlamak için** · [Test düzeneği](tests/LandingWidthFixture.cs#L26-L55) artık simülasyonun kavramayı tamamlanmış saydığı karede test temasını öğrenmeden ayırıyor. Tam eşitliği beklemek, kapanmaya çok yakın bazı örneklerin öğrenme verisine girmesine yol açıyordu. Temas, kapanış ve çift sayılarının sabit kaldığını kontrol ediyoruz. `.\build.ps1 -Test` sonrasında yazılan klasörü Windows PowerShell 5.1’de `-ChecksFolder` ile [grafik betiğine](tests/Measure-PadResponse.ps1) ve [uzaklık betiğine](tests/Measure-LandingWidth.ps1) verin. Uzaklık betiğini `-Seeds (4301..4316) -Summary` ile çalıştırın. `Independent = False` satırlarındaki `RevisedMAE` sütununu okuyun. Örnekleme hızlarını ayrı görmek için `-Summary` seçeneğini kaldırın. Eski sürümlerde derlemeden önce test klasörüne yalnız [LandingWidthFixture.cs](tests/LandingWidthFixture.cs) dosyasını kopyalayın. Her sürümü ayrı bir işlemde ölçün.
+
 ## Dala ikinci temas
 
 İlk ayağın dala değdiği anda yapılan tahmin, ikinci ayaktan gelen bilgiyle nasıl değişir? Projede dala ulaşma ile sıkıca tutunmayı ayrı ele alıyoruz. [*The Alex Studies*’in 1. bölümünde](https://ereader.perlego.com/1/book/1812692/7) ilk deneme ile alıştırma sonrası başarının ayrı değerlendirilmesi ölçümümüze yön verdi. Basınç modelini biz geliştirdik.
@@ -25,9 +52,9 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 - **I · Zıt ipuçları.** İkinci temas kuvvetliyken ayak yerleştiğinde hissedilen basınç A’da daha düşük, B’de daha yüksekti. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) orta noktada bellekte ilk sırada olan örüntüyü seçiyordu. Turuncu kareler iki sonucu gösteriyor. Turkuaz eğri her iki deneyimi de hesaba katıyor.
 - **II · Uyumlu ipuçları.** Her iki geçmiş de daha yüksek basınca işaret ediyordu. Model eşitlikte bile bu bilgiyi kullandı. İki durumu birlikte değerlendirdiğimizde kayıt sırasını ters çevirmek önceden **344 tahmin çiftinden 8’ini** etkiliyordu. Şimdi bu sayı **0**.
 
-**İnişten öğrenme** · [Yakın kayıtların](src/LandingTouch.cs#L35-L93) ağırlığı benzerliğe ve geçmişteki ölçüm sayısına bağlı. Bir kaydın ağırlığı, ölçülen en küçük uzaklık karesinin iki katında veya yerel aralığın sınırında sıfıra iniyor. [İkinci ayağın tahminini](src/LandingUpdate.cs#L284-L331) hesaplarken her kaydın kendi tahminini ayrı puanlıyoruz. İki kayıt ilk temasa eşit derecede uyduğunda model hatasını ölçebiliyor. İnişi bu kayıtlardan hiçbirine eklemiyor. [Parmaklar kapanırken](src/LandingPressure.cs#L161-L188) ayrıca bir eşitlik oluşursa iki kapanış kaydı da korunuyor.
+**İnişten öğrenme** · [Yakın kayıtların](src/LandingTouch.cs#L35-L93) ağırlığı benzerliğe ve geçmişteki ölçüm sayısına bağlı. Bir kaydın ağırlığı, ölçülen en küçük uzaklık karesinin iki katında veya yerel aralığın sınırında sıfıra iniyor. [İkinci ayağın tahminini](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/jako/src/LandingUpdate.cs#L284-L331) hesaplarken her kaydın kendi tahminini ayrı puanlıyoruz. İki kayıt ilk temasa eşit derecede uyduğunda model hatasını ölçebiliyor. İnişi bu kayıtlardan hiçbirine eklemiyor. [Parmaklar kapanırken](src/LandingPressure.cs#L161-L188) ayrıca bir eşitlik oluşursa iki kapanış kaydı da korunuyor.
 
-**Sınırlar** · Daha yumuşak geçiş her tahmini iyileştirmiyor. [Yeni dal genişlikleriyle yapılan mevcut kontrolde](tests/LandingUpdateChecks.cs#L278-L313) ortalama mutlak hata hangi ayağın önce bastığına göre 0,011175’ten 0,011176’ya ve 0,014236’dan 0,014242’ye yükseldi. Burada duyusal tahmini ölçtük. Canlı oturumda iniş gözlemi yapmadık.
+**Sınırlar** · Daha yumuşak geçiş her tahmini iyileştirmiyor. [Yeni dal genişlikleriyle yapılan mevcut kontrolde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/jako/tests/LandingUpdateChecks.cs#L278-L313) ortalama mutlak hata hangi ayağın önce bastığına göre 0,011175’ten 0,011176’ya ve 0,014236’dan 0,014242’ye yükseldi. Burada duyusal tahmini ölçtük. Canlı oturumda iniş gözlemi yapmadık.
 
 **Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Windows PowerShell 5.1’de [`.\tests\Measure-SoleBoundary.ps1`](tests/Measure-SoleBoundary.ps1) betiğine `-ChecksFolder` ile kontrollerin sonunda yazılan test klasörünü verin. Önceki sürümü karşılaştırmak için derlemeden önce test klasörüne yalnızca [yapay verileri üreten dosyayı](tests/SoleBoundaryFixture.cs) ekleyin. Aynı betiği yeni bir işlemde çalıştırın. 43 girdi düzeyini, iki ayağı, iki farklı ikinci temas basıncını, uyumlu ve zıt ipuçlarını her iki kayıt sırasında da karşılaştırdık. [Ek kontroller](tests/SoleBoundaryChecks.cs) tekrarlanan okumaları ve yeni deneyimin hangi kayda eklendiğini kapsıyor.
 

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Bir parmak beklediğinden az destek bulursa
+
+Bir parmağın daldan aldığı basınç bir kez değişince Jako bir sonraki temasta ne beklemeli? [İki yapay dizide](research.tr.md#beklenmedik-bir-kavrayış) ilk ölçüm aynıydı. Sonra birinde eski düzen geri geldi, diğerinde değişim sürdü.
+
+Yeni model tek bir aykırı ölçümden sonra öğrendiği ilişkiyi daha iyi korudu. Değişim kalıcı olduğunda bağlantının yönü eskiden **üçüncü**, şimdi **sekizinci** temasta değişti. Daha önce denemediğimiz dal ucu mesafelerinde ortalama basınç hatası **%5,8** azaldı. Jako ve Juli’nin açık oturumlarına dokunmadık. Windows’ta 4.106 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · İkinci ayak dala değdiğinde
 
 Bir ayak dala tutundu. Diğer ayağın parmakları kapanmaya başlıyor. İki ayak da yerleştiğinde hissedilecek basıncı bu anda öngörebilir miyiz? Çevrimdışı bir örnekte, ilk temasa eşit derecede benzeyen iki iniş kaydının sırasını değiştirmek tahmini **0,3282’den 0,6572’ye** çıkarıyordu.

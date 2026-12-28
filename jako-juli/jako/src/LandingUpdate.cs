@@ -35,6 +35,14 @@ namespace Tunek
             double supported=Math.Max(lower,Math.Min(upper,shared));
             return shared+Life.Unit(Count/8.0)*(supported-shared);
         }
+        // Use the conservative pad estimate before scoring the present
+        // contact. Repeated savings reduce the step, while loss of that
+        // advantage restores the original rate even in a very old map.
+        internal double Step(int i){
+            if(Count==0)return .3;
+            double evidence=Weight(i,0);
+            return .3/Math.Sqrt(1+Math.Min(31,Count)*evidence);
+        }
         internal bool Valid(LandingUpdate whole){
             if(Count<1||Count>whole.Pairs||FirstLoss==null||UpdatedLoss==null||GainMoment==null||
                 FirstLoss.Length!=LandingUpdate.Pads||UpdatedLoss.Length!=LandingUpdate.Pads||
@@ -199,11 +207,12 @@ namespace Tunek
             for(int d=0;d<4;d++)power+=cue[d]*cue[d];
             for(int i=0;i<Pads;i++){
                 double a=settled[offset+i]-first[offset+i],b=settled[offset+i]-candidate[i];
+                double step=Confidence.Step(i);
                 Confidence.Score(i,a*a,b*b);
                 original+=a*a;updated+=b*b;
                 for(int d=0;d<4;d++){
                     int k=4*i+d;
-                    Links[k]=Math.Max(-2,Math.Min(2,Links[k]+.3*b*cue[d]/power));
+                    Links[k]=Math.Max(-2,Math.Min(2,Links[k]+step*b*cue[d]/power));
                 }
             }
             double rate=1.0/(1+Math.Min(31,Pairs));

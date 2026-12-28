@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Ein unerwarteter Griff
+
+Eine Zehe findet weniger Halt als erwartet. Wie stark sollte dieser eine Kontakt die nächste Vorhersage verändern? In [zwei simulierten Folgen](research.de.md#ein-unerwarteter-griff) war die erste Überraschung gleich. Dann kehrte in der einen Folge das alte Muster zurück, in der anderen blieb die Änderung bestehen.
+
+Nach einem einzelnen Ausreißer behielt das neue Modell mehr vom Gelernten. Bei einer dauerhaften Umkehr wechselte die Verbindung beim **achten** statt beim **dritten** Kontakt das Vorzeichen. Bei neuen Abständen zum Astende sank der mittlere Druckfehler um **5,8 %**. Wir haben die laufenden Programme beider Vögel unverändert gelassen. Alle 4.106 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Wenn der zweite Fuß aufsetzt
 
 Ein Fuß hat den Ast erreicht. Die Zehen des anderen Fußes beginnen sich zu schließen. Welchen Druck werden sie spüren, sobald beide Füße Halt finden? In einem Offline-Beispiel änderte allein die Reihenfolge zweier gleich gut passender Erinnerungen die Vorhersage von **0,3282 auf 0,6572**.

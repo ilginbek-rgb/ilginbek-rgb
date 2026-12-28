@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · A single unexpected grip
+
+A toe finds less support than expected. How much should that one contact change what Jako expects next time? In [two simulated sequences](research.md#one-unexpected-grip), the first surprise was identical. In one, the old pattern returned. In the other, the change lasted.
+
+The new model held on to more of what it had learned after one surprise. When the evidence kept pointing the other way, the connection switched sign on contact **eight**, up from **three**. On previously unseen distances to the end of a branch, mean pressure error fell **5.8%**. We left both running applications untouched. All 4,106 Windows checks passed.
+
 ## 28 December 2026 · When the second foot touches down
 
 One foot has found the branch. As the other toes begin to close, how much pressure should they expect once both feet settle? In one offline example, simply reversing two equally close landing memories changed that prediction from **0.3282 to 0.6572**.

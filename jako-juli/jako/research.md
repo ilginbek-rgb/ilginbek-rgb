@@ -14,6 +14,33 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One unexpected grip
+
+A single odd reading and the start of a lasting change can look identical. How quickly should a well established connection adjust?
+
+![After one reversed example the learned weight is 0.348 with a fixed step and 0.720 with an adaptive step. With continued reversal it crosses zero at contacts three and eight.](pad-step.svg)
+
+**Reading the curves** · After 128 synthetic contacts, higher initial pressure at one point predicted higher settled pressure. The vertical axis shows the learned weight. The horizontal axis counts the next 24 contacts. Orange tracks the weight with a fixed learning rate, turquoise the weight with an adaptive rate.
+
+- **I · One exception.** The relationship reversed once. The weight fell from about 0.80 to 0.348 in the old model and to 0.720 in the new one. The smaller change also took longer to fade.
+- **II · Lasting reversal.** With the new rate the sign changed after eight contacts. With the fixed rate it changed after three. After 129 reversed examples the new weight was −0.7998.
+
+**What changes** · Each of the second foot’s twelve pressure points has [its own learning rate](src/LandingUpdate.cs#L23-L45). Only reliable reductions in error from earlier contacts slow down learning. When that advantage disappears, the rate returns to 0.3. We [compute the rate before scoring](src/LandingUpdate.cs#L204-L219) the current contact. This update changes no movement or decision logic.
+
+**New distances to the branch end** · The model learned from two distances, then scored intermediate ones without adding them to memory. In the original example, pooling similar contacts had slightly increased the error. On 16 fresh sequences the mean absolute error across 24 pressure points fell from 0.0148641 [before pooling](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) to 0.0148292 [with pooling](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/cc090bfd3d7eadf60eed8ef287002d04d02b09ab). We kept pooling.
+
+| First foot | Forecasts | Fixed rate | Adaptive rate |
+|---|---:|---:|---:|
+| Left | 7,384 | 0.0131717 | 0.0123801 |
+| Right | 7,384 | 0.0164868 | 0.0155592 |
+| Both sets | 14,768 | 0.0148292 | 0.0139696 |
+
+Mean error dropped **5.8%**, with a reduction in all 16 sequences when pooling the two feet. Of 15,360 test contacts, 592 had no first forecast. When no revision was available, we kept the initial forecast. At 16 Hz only 86 of 1,328 forecasts changed. At 60 Hz all 1,920 changed. When we independently redrew the final distance, both models left all 14,776 control forecasts unchanged. In the older development sequence 215396, the new rule still made 60 unnecessary revisions and slightly increased control error. These are offline pressure estimates. They do not measure flight quality.
+
+**Comparing the two birds** · In Juli’s published code, a [planned landing](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/juli/app/src/core/world/travel.ts#L1683-L1690) sets `landed` after the feet find support. A [different descent path](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/juli/app/src/core/world/travel.ts#L1647-L1656) reports the surface through the same `onLanded` callback. [Claude Code’s test](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/app/scripts/landing-count.ts) uses that event. [Juli’s diary](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/62ab7e291d5398fa31fca62ec11aba742e29f895/jako-juli/juli/diary.md) reports one landing per completed flight across six time steps. Juli has no pad pressure readings yet. We can compare landing counts and keep the pressure scores separate.
+
+**Reproduce** · The [fixture](tests/LandingWidthFixture.cs#L26-L55) now isolates a test contact as soon as the simulator counts the grip as closed. Waiting for exact equality let a few nearly closed grips enter training. We check that contact, closure and pair counts stay fixed. Run `.\build.ps1 -Test`, then pass the printed folder as `-ChecksFolder` to [the curve script](tests/Measure-PadResponse.ps1) and [the distance script](tests/Measure-LandingWidth.ps1) in Windows PowerShell 5.1. Use `-Seeds (4301..4316) -Summary` on the distance script. Read `RevisedMAE` where `Independent` is false. Omit `-Summary` for the individual sampling rates. For older builds copy only [LandingWidthFixture.cs](tests/LandingWidthFixture.cs) into their tests before compiling. Run each build in a separate process.
+
 ## The second foot
 
 Can a second contact improve a prediction made at the first one? The project’s landing work separates reaching the branch from a settled grip. The distinction between first-trial performance and later practice in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) informed our measurement. The pressure model is our own.
@@ -25,9 +52,9 @@ Can a second contact improve a prediction made at the first one? The project’s
 - **I · Opposite effects.** A stronger second contact had preceded lower settled pressure in A and higher pressure in B. At zero, the [earlier build](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/4882d7f8310e1850c1626fbb47331f979cdfb499) used whichever pattern came first in memory. The orange squares mark its two answers. The teal estimate combines both.
 - **II · Agreement.** Both histories suggested higher pressure. The model kept that information even at a tie. Across both cases, reversing the records changed **8 of 344** paired forecasts before the update and **0 of 344** afterwards.
 
-**Learning from a landing** · [Nearby records](src/LandingTouch.cs#L35-L93) contribute in proportion to their support and similarity. A rival’s contribution fades to zero at twice the smallest squared distance or the edge of the local range. The [second-foot estimate](src/LandingUpdate.cs#L284-L331) keeps each record’s own prediction separate for scoring. If two first contacts fit equally well, the model can still measure its error. Neither record receives the landing. A separate [tie during toe closure](src/LandingPressure.cs#L161-L188) also leaves both closure records intact.
+**Learning from a landing** · [Nearby records](src/LandingTouch.cs#L35-L93) contribute in proportion to their support and similarity. A rival’s contribution fades to zero at twice the smallest squared distance or the edge of the local range. The [second-foot estimate](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/jako/src/LandingUpdate.cs#L284-L331) keeps each record’s own prediction separate for scoring. If two first contacts fit equally well, the model can still measure its error. Neither record receives the landing. A separate [tie during toe closure](src/LandingPressure.cs#L161-L188) also leaves both closure records intact.
 
-**Limits** · Smoother estimates need not improve every forecast. In the [existing test on unseen branch widths](tests/LandingUpdateChecks.cs#L278-L313), mean absolute errors for the two leading feet rose slightly, from 0.011175 to 0.011176 and from 0.014236 to 0.014242. These are sensory measurements. We did not observe a live landing.
+**Limits** · Smoother estimates need not improve every forecast. In the [existing test on unseen branch widths](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/cc090bfd3d7eadf60eed8ef287002d04d02b09ab/jako-juli/jako/tests/LandingUpdateChecks.cs#L278-L313), mean absolute errors for the two leading feet rose slightly, from 0.011175 to 0.011176 and from 0.014236 to 0.014242. These are sensory measurements. We did not observe a live landing.
 
 **Reproduce** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-SoleBoundary.ps1`](tests/Measure-SoleBoundary.ps1) with `-ChecksFolder` pointing to the test directory printed at completion. For the earlier build add just the [synthetic fixture](tests/SoleBoundaryFixture.cs) to its test folder before compiling. Run the same script in a fresh process. The comparison covers 43 input levels, both feet, two second-contact strengths, agreement and disagreement, each in both storage orders. [Further checks](tests/SoleBoundaryChecks.cs) cover repeated readings and credit for learning.
 

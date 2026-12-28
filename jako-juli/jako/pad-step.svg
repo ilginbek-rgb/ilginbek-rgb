@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="494" viewBox="0 0 1152 494" role="img" aria-labelledby="title description">
+  <title id="title">One contact or a lasting change · Ein Kontakt oder ein dauerhafter Wechsel · Tek temas ya da kalıcı değişim</title>
+  <desc id="description">I · One reversal. Ein Gegenbeispiel. Tek ters örnek. II · Repeated reversal. Wiederholte Gegenbeispiele. Tekrarlanan ters örnekler. 3 → 8.</desc>
+  <rect x="0" y="0" width="1152" height="494" rx="20" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#d9e8ee" font-size="18" text-anchor="middle">
+    <path d="M576 28 L576 404" stroke="#36515f" stroke-width="1"/>
+    <text x="312" y="52" font-size="24" font-weight="600">I    ·    − + + + + + …</text>
+    <path d="M80 111.6 L544 111.6" stroke="#34505f" stroke-width="1"/>
+    <text x="67" y="117.6" text-anchor="end">0.8</text>
+    <path d="M80 174.8 L544 174.8" stroke="#34505f" stroke-width="1"/>
+    <text x="67" y="180.8" text-anchor="end">0.4</text>
+    <path d="M80 238 L544 238" stroke="#75909b" stroke-width="1"/>
+    <text x="67" y="244" text-anchor="end">0</text>
+    <path d="M80 301.2 L544 301.2" stroke="#34505f" stroke-width="1"/>
+    <text x="67" y="307.2" text-anchor="end">−0.4</text>
+    <path d="M80 364.4 L544 364.4" stroke="#34505f" stroke-width="1"/>
+    <text x="67" y="370.4" text-anchor="end">−0.8</text>
+    <path d="M80 364.4 L80 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="80" y="395">0</text>
+    <path d="M157.33 364.4 L157.33 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="157.33" y="395">4</text>
+    <path d="M234.67 364.4 L234.67 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="234.67" y="395">8</text>
+    <path d="M312 364.4 L312 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="312" y="395">12</text>
+    <path d="M389.33 364.4 L389.33 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="389.33" y="395">16</text>
+    <path d="M466.67 364.4 L466.67 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="466.67" y="395">20</text>
+    <path d="M544 364.4 L544 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="544" y="395">24</text>
+    <polyline points="80,111.6 99.33,182.98 118.67,162.82 138,148.36 157.33,137.98 176.67,130.53 196,125.19 215.33,121.35 234.67,118.6 254,116.62 273.33,115.2 292.67,114.19 312,113.46 331.33,112.93 350.67,112.56 370,112.29 389.33,112.09 408.67,111.95 428,111.85 447.33,111.78 466.67,111.73 486,111.69 505.33,111.67 524.67,111.65 544,111.63" fill="none" stroke="#ffc37a" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+    <rect x="93.33" y="176.98" width="12" height="12" fill="#ffc37a" stroke="#102632" stroke-width="2"/>
+    <text x="143.32999999999998" y="211.98" font-size="20" font-weight="600" fill="#ffc37a">0.348</text>
+    <polyline points="80,111.62 99.33,124.27 118.67,123.58 138,122.92 157.33,122.31 176.67,121.73 196,121.18 215.33,120.66 234.67,120.18 254,119.72 273.33,119.28 292.67,118.87 312,118.49 331.33,118.12 350.67,117.78 370,117.45 389.33,117.14 408.67,116.85 428,116.58 447.33,116.31 466.67,116.07 486,115.83 505.33,115.61 524.67,115.4 544,115.21" fill="none" stroke="#6ae8d7" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="99.33" cy="124.27" r="6.5" fill="#6ae8d7" stroke="#102632" stroke-width="2"/>
+    <text x="143.32999999999998" y="108.27" font-size="20" font-weight="600" fill="#6ae8d7">0.720</text>
+    <text x="868" y="52" font-size="24" font-weight="600">II    ·    − − − − − − …</text>
+    <path d="M636 111.6 L1100 111.6" stroke="#34505f" stroke-width="1"/>
+    <text x="623" y="117.6" text-anchor="end">0.8</text>
+    <path d="M636 174.8 L1100 174.8" stroke="#34505f" stroke-width="1"/>
+    <text x="623" y="180.8" text-anchor="end">0.4</text>
+    <path d="M636 238 L1100 238" stroke="#75909b" stroke-width="1"/>
+    <text x="623" y="244" text-anchor="end">0</text>
+    <path d="M636 301.2 L1100 301.2" stroke="#34505f" stroke-width="1"/>
+    <text x="623" y="307.2" text-anchor="end">−0.4</text>
+    <path d="M636 364.4 L1100 364.4" stroke="#34505f" stroke-width="1"/>
+    <text x="623" y="370.4" text-anchor="end">−0.8</text>
+    <path d="M636 364.4 L636 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="636" y="395">0</text>
+    <path d="M713.33 364.4 L713.33 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="713.33" y="395">4</text>
+    <path d="M790.67 364.4 L790.67 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="790.67" y="395">8</text>
+    <path d="M868 364.4 L868 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="868" y="395">12</text>
+    <path d="M945.33 364.4 L945.33 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="945.33" y="395">16</text>
+    <path d="M1022.67 364.4 L1022.67 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="1022.67" y="395">20</text>
+    <path d="M1100 364.4 L1100 370.4" stroke="#7896a4" stroke-width="1"/>
+    <text x="1100" y="395">24</text>
+    <polyline points="636,111.6 655.33,182.98 674.67,234.2 694,270.96 713.33,297.35 732.67,316.28 752,329.87 771.33,339.62 790.67,346.61 810,351.64 829.33,355.24 848.67,357.83 868,359.68 887.33,361.01 906.67,361.97 926,362.66 945.33,363.15 964.67,363.5 984,363.76 1003.33,363.94 1022.67,364.07 1042,364.16 1061.33,364.23 1080.67,364.28 1100,364.31" fill="none" stroke="#ffc37a" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+    <rect x="688" y="264.96" width="12" height="12" fill="#ffc37a" stroke="#102632" stroke-width="2"/>
+    <text x="720" y="274.96" font-size="20" font-weight="600" fill="#ffc37a">3</text>
+    <polyline points="636,111.62 655.33,124.27 674.67,137.4 694,151.36 713.33,166.53 732.67,183.34 752,202.35 771.33,224.13 790.67,248.68 810,273.62 829.33,293.85 848.67,307.83 868,317.46 887.33,324.45 906.67,329.77 926,333.97 945.33,337.39 964.67,340.23 984,342.63 1003.33,344.69 1022.67,346.47 1042,348.03 1061.33,349.4 1080.67,350.62 1100,351.71" fill="none" stroke="#6ae8d7" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="790.67" cy="248.68" r="6.5" fill="#6ae8d7" stroke="#102632" stroke-width="2"/>
+    <text x="816.67" y="252.68" font-size="20" font-weight="600" fill="#6ae8d7">8</text>
+    <path d="M36 418 L1116 418" stroke="#36515f" stroke-width="1"/>
+    <rect x="60" y="448" width="12" height="12" fill="#ffc37a" stroke="#102632" stroke-width="2"/>
+    <text x="91" y="461" text-anchor="start" fill="#ffc37a" font-weight="600">Fixed · Fest · Sabit</text>
+    <circle cx="335" cy="454" r="6.5" fill="#6ae8d7" stroke="#102632" stroke-width="2"/>
+    <text x="359" y="461" text-anchor="start" fill="#6ae8d7" font-weight="600">Adaptive · Adaptiv · Uyarlamalı</text>
+    <text x="1086" y="461" text-anchor="end">x  ·  Contacts / Kontakte / Temaslar</text>
+  </g>
+</svg>
