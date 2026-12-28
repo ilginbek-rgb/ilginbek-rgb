@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 December 2026 · What could a foot learn from a colour?
+
+Imagine Jako gripping a branch while his eyelid dips. The toes feel pressure. The eye sees less light. Could the model accidentally learn that the branch changes colour with the pressure?
+
+**Offline result** · Yes. We kept each of 64 synthetic branches a single colour, varied the lid opening and alternated the pressure on the foot pads. Image rounding triggered 460 unnecessary comparisons in the previous model. It changed the connections between colour and pressure for 60 of the 64 colours. With the fix, both counts fell to **zero**. When we alternated two actual colours, the learner still compared them on all 11 opportunities.
+
+[How we counted](research.md#colour-and-grip) · We also tested a shared branch with a colour gradient. These measurements came from a separate build. We left the running birds and their choices alone. All 3,987 Windows checks passed.
+
 ## 28 December 2026 · A blink and two bowls
 
 Imagine Jako looking at two bowls. His eyelid dips, and a wing hides just one bowl. Which impressions are still worth learning from?

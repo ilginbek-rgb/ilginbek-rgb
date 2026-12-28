@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="288" viewBox="0 0 1000 288" role="img" aria-labelledby="title description">
+  <title id="title">RGB · 236c563 · 460 / 704</title>
+  <desc id="description">False comparisons per constant colour in the previous model. All four greys scored zero. Fehlerhafte Vergleiche je konstanter Farbe im früheren Modell. Alle vier Grautöne ergaben null. Önceki modelde her sabit renk için hatalı karşılaştırma sayısı. Dört gri tonda da sonuç sıfır.</desc>
+  <rect width="1000" height="288" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#d6e8ed" font-size="16">
+    <g transform="translate(9 0)">
+      <text x="138" y="33" fill="#84e0cf" font-size="21" font-weight="bold">R = 32</text>
+      <text x="22" y="40">B →</text><text x="22" y="65">G ↓</text>
+      <text x="69" y="64">32</text><text x="22" y="106">32</text>
+      <text x="115" y="64">96</text><text x="22" y="154">96</text>
+      <text x="161" y="64">160</text><text x="22" y="202">160</text>
+      <text x="207" y="64">224</text><text x="22" y="250">224</text>
+      <g font-size="21" font-weight="bold">
+        <rect x="48" y="78" width="42" height="44" rx="5" fill="#202020"/><text x="69" y="107" fill="#ffffff">0</text>
+        <rect x="94" y="78" width="42" height="44" rx="5" fill="#202060"/><text x="115" y="107" fill="#ffffff">9</text>
+        <rect x="140" y="78" width="42" height="44" rx="5" fill="#2020A0"/><text x="161" y="107" fill="#ffffff">9</text>
+        <rect x="186" y="78" width="42" height="44" rx="5" fill="#2020E0"/><text x="207" y="107" fill="#ffffff">8</text>
+        <rect x="48" y="126" width="42" height="44" rx="5" fill="#206020"/><text x="69" y="155" fill="#ffffff">9</text>
+        <rect x="94" y="126" width="42" height="44" rx="5" fill="#206060"/><text x="115" y="155" fill="#ffffff">9</text>
+        <rect x="140" y="126" width="42" height="44" rx="5" fill="#2060A0"/><text x="161" y="155" fill="#ffffff">9</text>
+        <rect x="186" y="126" width="42" height="44" rx="5" fill="#2060E0"/><text x="207" y="155" fill="#ffffff">9</text>
+        <rect x="48" y="174" width="42" height="44" rx="5" fill="#20A020"/><text x="69" y="203" fill="#000000">9</text>
+        <rect x="94" y="174" width="42" height="44" rx="5" fill="#20A060"/><text x="115" y="203" fill="#000000">9</text>
+        <rect x="140" y="174" width="42" height="44" rx="5" fill="#20A0A0"/><text x="161" y="203" fill="#000000">8</text>
+        <rect x="186" y="174" width="42" height="44" rx="5" fill="#20A0E0"/><text x="207" y="203" fill="#000000">9</text>
+        <rect x="48" y="222" width="42" height="44" rx="5" fill="#20E020"/><text x="69" y="251" fill="#000000">8</text>
+        <rect x="94" y="222" width="42" height="44" rx="5" fill="#20E060"/><text x="115" y="251" fill="#000000">9</text>
+        <rect x="140" y="222" width="42" height="44" rx="5" fill="#20E0A0"/><text x="161" y="251" fill="#000000">9</text>
+        <rect x="186" y="222" width="42" height="44" rx="5" fill="#20E0E0"/><text x="207" y="251" fill="#000000">6</text>
+      </g>
+    </g>
+    <g transform="translate(255 0)">
+      <text x="138" y="33" fill="#84e0cf" font-size="21" font-weight="bold">R = 96</text>
+      <text x="22" y="40">B →</text><text x="22" y="65">G ↓</text>
+      <text x="69" y="64">32</text><text x="22" y="106">32</text>
+      <text x="115" y="64">96</text><text x="22" y="154">96</text>
+      <text x="161" y="64">160</text><text x="22" y="202">160</text>
+      <text x="207" y="64">224</text><text x="22" y="250">224</text>
+      <g font-size="21" font-weight="bold">
+        <rect x="48" y="78" width="42" height="44" rx="5" fill="#602020"/><text x="69" y="107" fill="#ffffff">9</text>
+        <rect x="94" y="78" width="42" height="44" rx="5" fill="#602060"/><text x="115" y="107" fill="#ffffff">9</text>
+        <rect x="140" y="78" width="42" height="44" rx="5" fill="#6020A0"/><text x="161" y="107" fill="#ffffff">9</text>
+        <rect x="186" y="78" width="42" height="44" rx="5" fill="#6020E0"/><text x="207" y="107" fill="#ffffff">9</text>
+        <rect x="48" y="126" width="42" height="44" rx="5" fill="#606020"/><text x="69" y="155" fill="#ffffff">9</text>
+        <rect x="94" y="126" width="42" height="44" rx="5" fill="#606060"/><text x="115" y="155" fill="#ffffff">0</text>
+        <rect x="140" y="126" width="42" height="44" rx="5" fill="#6060A0"/><text x="161" y="155" fill="#ffffff">8</text>
+        <rect x="186" y="126" width="42" height="44" rx="5" fill="#6060E0"/><text x="207" y="155" fill="#ffffff">9</text>
+        <rect x="48" y="174" width="42" height="44" rx="5" fill="#60A020"/><text x="69" y="203" fill="#000000">9</text>
+        <rect x="94" y="174" width="42" height="44" rx="5" fill="#60A060"/><text x="115" y="203" fill="#000000">8</text>
+        <rect x="140" y="174" width="42" height="44" rx="5" fill="#60A0A0"/><text x="161" y="203" fill="#000000">6</text>
+        <rect x="186" y="174" width="42" height="44" rx="5" fill="#60A0E0"/><text x="207" y="203" fill="#000000">8</text>
+        <rect x="48" y="222" width="42" height="44" rx="5" fill="#60E020"/><text x="69" y="251" fill="#000000">9</text>
+        <rect x="94" y="222" width="42" height="44" rx="5" fill="#60E060"/><text x="115" y="251" fill="#000000">9</text>
+        <rect x="140" y="222" width="42" height="44" rx="5" fill="#60E0A0"/><text x="161" y="251" fill="#000000">8</text>
+        <rect x="186" y="222" width="42" height="44" rx="5" fill="#60E0E0"/><text x="207" y="251" fill="#000000">8</text>
+      </g>
+    </g>
+    <g transform="translate(501 0)">
+      <text x="138" y="33" fill="#84e0cf" font-size="21" font-weight="bold">R = 160</text>
+      <text x="22" y="40">B →</text><text x="22" y="65">G ↓</text>
+      <text x="69" y="64">32</text><text x="22" y="106">32</text>
+      <text x="115" y="64">96</text><text x="22" y="154">96</text>
+      <text x="161" y="64">160</text><text x="22" y="202">160</text>
+      <text x="207" y="64">224</text><text x="22" y="250">224</text>
+      <g font-size="21" font-weight="bold">
+        <rect x="48" y="78" width="42" height="44" rx="5" fill="#A02020"/><text x="69" y="107" fill="#ffffff">9</text>
+        <rect x="94" y="78" width="42" height="44" rx="5" fill="#A02060"/><text x="115" y="107" fill="#ffffff">9</text>
+        <rect x="140" y="78" width="42" height="44" rx="5" fill="#A020A0"/><text x="161" y="107" fill="#ffffff">8</text>
+        <rect x="186" y="78" width="42" height="44" rx="5" fill="#A020E0"/><text x="207" y="107" fill="#ffffff">9</text>
+        <rect x="48" y="126" width="42" height="44" rx="5" fill="#A06020"/><text x="69" y="155" fill="#ffffff">9</text>
+        <rect x="94" y="126" width="42" height="44" rx="5" fill="#A06060"/><text x="115" y="155" fill="#ffffff">8</text>
+        <rect x="140" y="126" width="42" height="44" rx="5" fill="#A060A0"/><text x="161" y="155" fill="#000000">6</text>
+        <rect x="186" y="126" width="42" height="44" rx="5" fill="#A060E0"/><text x="207" y="155" fill="#000000">8</text>
+        <rect x="48" y="174" width="42" height="44" rx="5" fill="#A0A020"/><text x="69" y="203" fill="#000000">8</text>
+        <rect x="94" y="174" width="42" height="44" rx="5" fill="#A0A060"/><text x="115" y="203" fill="#000000">5</text>
+        <rect x="140" y="174" width="42" height="44" rx="5" fill="#A0A0A0"/><text x="161" y="203" fill="#000000">0</text>
+        <rect x="186" y="174" width="42" height="44" rx="5" fill="#A0A0E0"/><text x="207" y="203" fill="#000000">2</text>
+        <rect x="48" y="222" width="42" height="44" rx="5" fill="#A0E020"/><text x="69" y="251" fill="#000000">9</text>
+        <rect x="94" y="222" width="42" height="44" rx="5" fill="#A0E060"/><text x="115" y="251" fill="#000000">8</text>
+        <rect x="140" y="222" width="42" height="44" rx="5" fill="#A0E0A0"/><text x="161" y="251" fill="#000000">3</text>
+        <rect x="186" y="222" width="42" height="44" rx="5" fill="#A0E0E0"/><text x="207" y="251" fill="#000000">2</text>
+      </g>
+    </g>
+    <g transform="translate(747 0)">
+      <text x="138" y="33" fill="#84e0cf" font-size="21" font-weight="bold">R = 224</text>
+      <text x="22" y="40">B →</text><text x="22" y="65">G ↓</text>
+      <text x="69" y="64">32</text><text x="22" y="106">32</text>
+      <text x="115" y="64">96</text><text x="22" y="154">96</text>
+      <text x="161" y="64">160</text><text x="22" y="202">160</text>
+      <text x="207" y="64">224</text><text x="22" y="250">224</text>
+      <g font-size="21" font-weight="bold">
+        <rect x="48" y="78" width="42" height="44" rx="5" fill="#E02020"/><text x="69" y="107" fill="#ffffff">8</text>
+        <rect x="94" y="78" width="42" height="44" rx="5" fill="#E02060"/><text x="115" y="107" fill="#ffffff">9</text>
+        <rect x="140" y="78" width="42" height="44" rx="5" fill="#E020A0"/><text x="161" y="107" fill="#000000">9</text>
+        <rect x="186" y="78" width="42" height="44" rx="5" fill="#E020E0"/><text x="207" y="107" fill="#000000">6</text>
+        <rect x="48" y="126" width="42" height="44" rx="5" fill="#E06020"/><text x="69" y="155" fill="#000000">9</text>
+        <rect x="94" y="126" width="42" height="44" rx="5" fill="#E06060"/><text x="115" y="155" fill="#000000">9</text>
+        <rect x="140" y="126" width="42" height="44" rx="5" fill="#E060A0"/><text x="161" y="155" fill="#000000">8</text>
+        <rect x="186" y="126" width="42" height="44" rx="5" fill="#E060E0"/><text x="207" y="155" fill="#000000">8</text>
+        <rect x="48" y="174" width="42" height="44" rx="5" fill="#E0A020"/><text x="69" y="203" fill="#000000">9</text>
+        <rect x="94" y="174" width="42" height="44" rx="5" fill="#E0A060"/><text x="115" y="203" fill="#000000">8</text>
+        <rect x="140" y="174" width="42" height="44" rx="5" fill="#E0A0A0"/><text x="161" y="203" fill="#000000">3</text>
+        <rect x="186" y="174" width="42" height="44" rx="5" fill="#E0A0E0"/><text x="207" y="203" fill="#000000">2</text>
+        <rect x="48" y="222" width="42" height="44" rx="5" fill="#E0E020"/><text x="69" y="251" fill="#000000">6</text>
+        <rect x="94" y="222" width="42" height="44" rx="5" fill="#E0E060"/><text x="115" y="251" fill="#000000">6</text>
+        <rect x="140" y="222" width="42" height="44" rx="5" fill="#E0E0A0"/><text x="161" y="251" fill="#000000">1</text>
+        <rect x="186" y="222" width="42" height="44" rx="5" fill="#E0E0E0"/><text x="207" y="251" fill="#000000">0</text>
+      </g>
+    </g>
+  </g>
+</svg>

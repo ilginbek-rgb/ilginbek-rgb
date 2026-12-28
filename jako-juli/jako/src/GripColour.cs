@@ -64,13 +64,21 @@ namespace Tunek
                         Consider(frame,run.ColourPatch,tag,ref patch,ref best);
             }
             if(!ValidPatch(frame,patch,tag))return false;
+            // Test illumination on the light received. For colour ratios, undo
+            // the lid gain per pixel before pooling. Without the fractional
+            // samples the common gain cancels in the ratios, so avoid rounding twice.
+            double open=frame.LidFractions==null?1:1-eyes.Closure;
+            int light=0;
             double red=0,green=0,blue=0;
             foreach(int offset in Cross){
-                int p=4*(patch+offset);
-                red+=frame.Bgr[p+2];green+=frame.Bgr[p+1];blue+=frame.Bgr[p];
+                int k=patch+offset,p=4*k;
+                light+=frame.Bgr[p]+frame.Bgr[p+1]+frame.Bgr[p+2];
+                red+=frame.SurfaceChannel(k,2,open);
+                green+=frame.SurfaceChannel(k,1,open);
+                blue+=frame.SurfaceChannel(k,0,open);
             }
+            if(light<12*Cross.Length)return false;
             double sum=red+green+blue;
-            if(sum<12*Cross.Length)return false;
             tone.RedGreen=(red-green)/sum;
             tone.BlueYellow=(blue-.5*(red+green))/sum;
             if(tag==9)meshAt=frame.MeshAt;

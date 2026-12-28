@@ -62,8 +62,11 @@ namespace Tunek
             return f.HasMesh&&!string.IsNullOrEmpty(f.MeshSession)&&CareReading.Recent(f.At,f.MeshAt,3);
         }
         static Vector3D Colour(SpatialFrame f,int k){
+            double open=1-f.Eyes.Closure;
+            if(f.LidFractions!=null)
+                return new Vector3D(f.SurfaceChannel(k,0,open),f.SurfaceChannel(k,1,open),f.SurfaceChannel(k,2,open))/255;
             int p=k*4;
-            return new Vector3D(f.Bgr[p],f.Bgr[p+1],f.Bgr[p+2])/(255*(1-f.Eyes.Closure));
+            return new Vector3D(f.Bgr[p],f.Bgr[p+1],f.Bgr[p+2])/(255*open);
         }
         static double DepthError(EyePose eyes,double z){
             return Math.Max(2.5/eyes.PixelsPerUnit,1.5*z/SpatialRetina.Focal);

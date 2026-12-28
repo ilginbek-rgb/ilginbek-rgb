@@ -22,7 +22,77 @@ namespace Tunek
             return new SpatialRetina(eyes,at).Observe(new RetinalField(32,18,RetinalAim.Centre,at),mesh,null,null);
         }
 
+        static GripColour GripBlinkSeries(DateTime at,int evenColour,int oddColour){
+            var foot=new FootPose{X=-.105,Grip=1,Load=1};
+            var room=new RoomTravel();var field=new GripColour();
+            var baseline=Enumerable.Repeat(.5,GripMemory.Pads).ToArray();
+            var predicted=new double[GripMemory.Pads];var actual=new double[GripMemory.Pads];
+            for(int step=0;step<12;step++){
+                var stamp=at.AddMilliseconds(500*step);
+                bool odd=step%2==1;
+                for(int pad=0;pad<actual.Length;pad++)actual[pad]=(pad%2==1)==odd?.65:.35;
+                var frame=GripSurfaceView(stamp,foot.Palm,odd?oddColour:evenColour,false,step/20.0);
+                GripTone tone;
+                if(!GripTone.Read(frame,stamp,room,foot,0,out tone))throw new Exception("Görünür dal ölçülemedi");
+                field.Predict(tone,baseline,predicted);
+                field.Learn(tone,baseline,predicted,actual);
+            }
+            return field;
+        }
+
+        static void GripBlinkEvidence(DateTime at){
+            // A grey-only grid would miss the error. The same rounding in all
+            // three channels always leaves the two colour contrasts at zero.
+            int[] levels={32,96,160,224};
+            int affected=0;long comparisons=0;
+            foreach(int r in levels)foreach(int g in levels)foreach(int b in levels){
+                int rgb=(r<<16)|(g<<8)|b;
+                var field=GripBlinkSeries(at,rgb,rgb);
+                comparisons+=field.Compared;
+                if(field.Sightings!=12||!field.Valid(12)||field.Variation!=0||field.Links.Any(v=>v!=0))affected++;
+            }
+            var changing=GripBlinkSeries(at,0xA5532D,0x2D53A5);
+            Console.WriteLine("    64 sabit renk / dönüşümlü iki renk için karşılaştırma {0} / {1}",comparisons,changing.Compared);
+            Check(comparisons==0&&affected==0,
+                "64 sabit renkte 12 göz kapağı açıklığı sahte renk ve basınç ilişkisi oluşturmuyor");
+            Check(changing.Compared==11&&changing.Variation>0&&changing.Links.Any(v=>v!=0),
+                "Aynı açıklıklarda gerçekten değişen dal rengi dokunma belleğine ulaşıyor");
+            var foot=new FootPose{X=-.105,Grip=1,Load=1};var room=new RoomTravel();
+            GripTone sample;
+            Func<int,double,bool> visible=(rgb,closure)=>GripTone.Read(
+                GripSurfaceView(at,foot.Palm,rgb,false,closure),at,room,foot,0,out sample);
+            Check(visible(0x060606,0)&&!visible(0x060606,.5)&&visible(0x070707,.5)&&!visible(0xFFFFFF,.56),
+                "Renk düzeltmesi alınan ışığın alt sınırını veya göz kapanma sınırını aşamıyor");
+            SharedBlinkEvidence(at);
+        }
+
+        static void SharedBlinkEvidence(DateTime at){
+            var foot=new FootPose{Grip=1,Load=1,RemoteWeight=1,RemoteRadius=.085};
+            var centre=EyeSample(0).Desktop;
+            var peer=new NeighbourHabitat{Session="peer",Radius=6,Opacity=1,
+                Left=centre+new System.Windows.Vector(-40,0),Right=centre+new System.Windows.Vector(40,0)};
+            var room=new RoomTravel{Abroad=true,Peer=peer};
+            double x=peer.Left.X,y=peer.Left.Y;
+            var mesh=new WireScene{Session=peer.Session,At=at,PerchY=y,
+                Vertices=new[]{new Point3D(x,y,0),new Point3D(x+80,y,0),
+                    new Point3D(x+80,y+12,0),new Point3D(x,y+12,0)},
+                Group=new byte[]{2,2,2,2},Indices=new int[]{0,1,2,0,2,3},
+                Colours=new[]{0x6F371D,0xCE884D,0x684B26,0xE09A62}};
+            Func<double,SpatialFrame> render=closed=>{
+                var eye=EyeSample(0,0,closed);eye.EyeDepth=-1;eye.LeftPalm=foot.Palm;
+                return new SpatialRetina(eye,at).Observe(new RetinalField(32,18,RetinalAim.Centre,at),null,mesh,null,null,peer);
+            };
+            var clear=render(0);var dim=render(.55);
+            int k=clear.Supports.Single().ColourPatch;
+            GripTone a,b;DateTime source;
+            Check(k>=0&&clear.Bgr[4*k+2]!=clear.Bgr[4*(k+SpatialFrame.W)+2]&&
+                GripTone.Read(clear,at,room,foot,0,out a)&&GripTone.Read(dim,at,room,foot,0,out b,out source)&&
+                source==at&&a.RedGreen==b.RedGreen&&a.BlueYellow==b.BlueYellow,
+                "Ortak dalın farklı tonlardaki beş noktası kısık gözde de aynı renk oranlarını ve kaynak zamanını veriyor");
+        }
+
         static void GripSightChecks(string dir){
+            GripBlinkEvidence(CameraEpoch);
             var b=Fresh();var foot=new FootPose{X=-.105,Grip=1,Load=1};
             var at=CameraEpoch;var frame=GripSurfaceView(at,foot.Palm,0xCA6633);
             var dim=GripSurfaceView(at,foot.Palm,0xCA6633,false,.4);

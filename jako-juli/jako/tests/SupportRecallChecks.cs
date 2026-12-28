@@ -17,7 +17,25 @@ namespace Tunek
             }
             return frame;
         }
+        static void SupportBlinkEvidence(DateTime at){
+            // The colour-distance threshold is 51/255. At 46% transmission,
+            // red 162 rounds to 75. Dividing 75 by .46 puts it above 163.
+            var palm=new FootPose{X=-.105,Grip=1,Load=1}.Palm;
+            foreach(int red in new[]{162,164})foreach(bool blinkFirst in new[]{false,true}){
+                var memory=new ObjectContinuity();var trace=new SupportRecall();
+                Action<double,int,bool,double> see=(time,r,covered,closed)=>trace.Observe(
+                    GripSurfaceView(at.AddSeconds(time),palm,(r<<16)|0x6432,covered,closed),memory);
+                see(0,112,false,0);see(.25,112,false,0);see(.5,112,true,0);
+                see(1.1,red,false,blinkFirst?.54:0);
+                if(!trace.Recalling||memory.Supports.Count!=0)throw new Exception("İlk bakış doğrulama için yeterli sayıldı");
+                see(1.4,red,false,blinkFirst?0:.54);
+                Check(!trace.Recalling&&memory.Supports.Count==1&&Near(memory.Supports.Single().Matches,red==162?1:0),
+                    "Örtü kalkınca iki bakış renk eşiğinin aynı yanında kalıyor · "+red+" / "+blinkFirst);
+            }
+        }
+
         static void SupportRecallChecks(string dir){
+            SupportBlinkEvidence(CameraEpoch);
             SupportContextChecks(dir);
             ThinSupportChecks();
             TexturedSupportChecks();

@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Renk ve kavrama
+
+[*The Alex Studies* kitabının 3. bölümü](https://ereader.perlego.com/1/book/1812692/9), bir hayvanın bir malzemeye bakarak neyi ayırt edebildiği ve ona dokunarak ne öğrendiği sorusunu gündeme getiriyor. Bu ayrımdan yola çıkarak modelin iki duyudan aldığı bilgileri kontrol ettik. Basınç değerlerini, renk eşiklerini ve göz kapağı açıklıklarını biz belirledik.
+
+[Kavrama modeli](src/GripColour.cs) yalnızca basınca dayanan tahminle rengi de kullanan tahmini karşılaştırıyor. İlk ölçüm bir başlangıç değeri veriyor. Sonraki renk ölçümü, o ana kadarki ortalamadan yeterince farklıysa karşılaştırma yapılıyor. Bu işlem renk ile basınç arasındaki bağlantıları değiştirebilir. Tahminin iyileşip iyileşmediğini ayrıca ölçmek gerekir.
+
+| Yapay girdi | Olası karşılaştırma | [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/236c563a3424d5b03ab734ad07abb3e9ea0f7d33) | Düzeltme sonrası |
+|---|---:|---:|---:|
+| 64 renk, her biri sabit tutularak 12 ölçüm | 704 | 460 | 0 |
+| Sırayla değişen iki renk, toplam 12 ölçüm | 11 | 11 | 11 |
+
+![64 sabit renkte hatalı karşılaştırma sayıları. Yalnızca dört gri tonda sonuç sıfır.](grip-colours.svg)
+
+Her karede **önceki** modelin o renk sabitken kaç kez karşılaştırma yaptığı yazıyor. Her grupta kırmızı değeri sabit. Yeşil yukarıdan aşağıya, mavi soldan sağa artıyor. Düzeltmeden sonra bütün karelerde sonuç sıfır.
+
+**Tekrarlamak için** · Windows’ta `.\build.ps1 -Test` komutunu çalıştır. [Renk kontrolünde](tests/GripColourChecks.cs#L25-L68) kırmızı, yeşil ve mavi için 32, 96, 160 ve 224 değerlerinin bütün birleşimleri kullanılıyor. Göz kapağı beşer puanlık adımlarla %0’dan %55’e kadar kapanıyor. Komşu basınç noktalarının değerleri 0,35 ile 0,65 arasında sırayla değişiyor. Yalnızca dört gri tonu kullansaydık hatayı kaçıracaktık. Gri tonlarda yuvarlama üç kanalı da eşit etkiliyor.
+
+[Görünen beş noktada](src/GripColour.cs#L67-L85) artık şekil tanımayla aynı [renk hesabı](src/SpatialRetina.cs#L54-L66) kullanılıyor. Işığın yeterli olup olmadığına hâlâ göze ulaşan miktarla bakılıyor. [Ortak dalda](tests/GripColourChecks.cs#L69-L92) renk oranları ve kaynağın ölçüm zamanı korunuyor. [Dalın önündeki örtü kalktığında](tests/SupportRecallChecks.cs#L20-L35) iki ölçüm de renk eşiğinin aynı tarafında kalıyor. Gözün ilk ya da ikinci bakışta kısılması sonucu değiştirmiyor.
+
 ## İki gri tonu, tek ekran değeri
 
 Modelde yarı kapalı bir göz kapağı ışığı yarıya indiriyor. Ekrandaki değerleri yuvarlarken küçük bir fark kaybolabiliyor. Bu örnekte kırmızı, yeşil ve mavi kanalların değerleri birbirine eşit.

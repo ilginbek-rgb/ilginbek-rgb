@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Farbe und Griff
+
+[Kapitel 3 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) wirft die Frage auf, was ein Tier beim Betrachten eines Materials erkennt und was es durch Berührung erfährt. Diese Unterscheidung brachte uns dazu, zwei Eingänge des Modells zu prüfen. Die Druckwerte, Farbschwellen und Lidöffnungen haben wir selbst festgelegt.
+
+[Das Modell](src/GripColour.cs) vergleicht eine Druckvorhersage mit einer zweiten, die auch die Farbe einbezieht. Die erste Messung liefert einen Ausgangswert. Ein Vergleich erfolgt, sobald ein späterer Farbwert hinreichend vom laufenden Mittelwert abweicht. Dabei können sich die Verbindungen zwischen Farbe und Druck ändern. Ob dadurch die Vorhersage besser wird, ist eine eigene Frage.
+
+| Künstliche Eingabe | Mögliche Vergleiche | [Vorher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/236c563a3424d5b03ab734ad07abb3e9ea0f7d33) | Nachher |
+|---|---:|---:|---:|
+| 64 Farben, jeweils 12 Messungen bei gleichbleibender Farbe | 704 | 460 | 0 |
+| Zwei Farben im Wechsel über 12 Messungen | 11 | 11 | 11 |
+
+![Fehlerhafte Vergleiche bei 64 konstanten Farben. Nur die vier Grautöne ergeben null.](grip-colours.svg)
+
+Die Zahl in jedem Feld gibt an, wie oft das **frühere** Modell bei gleichbleibender Farbe einen Vergleich auslöste. Der Rotwert ist innerhalb jedes Blocks konstant. Grün nimmt nach unten zu, Blau nach rechts. Nach der Korrektur steht jedes Feld bei null.
+
+**Nachprüfen** · Unter Windows `.\build.ps1 -Test` ausführen. Der [Farbtest](tests/GripColourChecks.cs#L25-L68) kombiniert alle Werte aus 32, 96, 160 und 224 für Rot, Grün und Blau. Das Lid schließt sich in Schritten von fünf Prozentpunkten von 0 % bis 55 %. Der Druck auf benachbarte Ballen wechselt zwischen 0,35 und 0,65. Die vier Grautöne allein hätten den Fehler verdeckt, weil die Rundung alle drei Kanäle gleich betrifft.
+
+[Fünf sichtbare Punkte](src/GripColour.cs#L67-L85) nutzen jetzt dieselbe [Farbschätzung](src/SpatialRetina.cs#L54-L66) wie die Formerkennung. Für die Mindesthelligkeit zählt weiterhin das empfangene Licht. Auf einem [gemeinsamen Ast](tests/GripColourChecks.cs#L69-L92) bleiben Farbverhältnisse und Aufnahmezeit erhalten. Nach einer [kurzen Verdeckung](tests/SupportRecallChecks.cs#L20-L35) liegen beide Messungen auf derselben Seite der Farbschwelle, egal bei welcher Messung das Lid teilweise geschlossen ist.
+
 ## Zwei Grautöne, ein Anzeigewert
 
 Ein halb geschlossenes Lid halbiert im Modell das Licht. Beim Runden für die Anzeige kann ein kleiner Unterschied verloren gehen. In diesem Beispiel haben alle drei RGB-Kanäle denselben Wert.

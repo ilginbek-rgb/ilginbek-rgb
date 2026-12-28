@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28 Aralık 2026 · Ayak, renkten ne öğrenebilir?
+
+Jako’nun dalı kavrarken gözünü kıstığını düşün. Parmakları basıncı hissediyor. Gözüne daha az ışık geliyor. Model, basınçla birlikte dalın renginin de değiştiğini yanlışlıkla öğrenebilir mi?
+
+**Çevrimdışı sonuç** · Evet. Yapay ortamda 64 dalın her birinin rengini sabit tuttuk. Göz kapağının açıklığını değiştirdik ve ayak tabanındaki basıncı sırayla artırıp azalttık. Görüntüdeki yuvarlama hatası eski sürümde 460 gereksiz karşılaştırmaya yol açtı. 64 rengin 60’ında renk ile basınç arasındaki bağlantılar bu yüzden değişti. Düzeltmeden sonra her iki sayı da **sıfıra** indi. İki rengi gerçekten sırayla gösterdiğimizde ise 11 karşılaştırmanın tamamı korundu.
+
+[Nasıl saydık?](research.tr.md#renk-ve-kavrama) · Rengi bir uçtan diğerine değişen ortak bir dalı da kontrol ettik. Bütün ölçümler ayrı bir kopyada yapıldı. Çalışan kuşlara ve kararlarına dokunmadık. Windows’ta 3.987 kontrolün tamamı geçti.
+
 ## 28 Aralık 2026 · Bir göz kırpışı, iki kap
 
 Jako’nun iki kaba baktığını düşün. Göz kapağı biraz kapanıyor. Bir kanat yalnızca bir kabı örtüyor. Hangi görüntüler hâlâ öğrenmeye katkı sağlayabilir?

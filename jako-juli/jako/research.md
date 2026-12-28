@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Colour and grip
+
+[Chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) raises a question about what an animal can tell by looking at a material and what it can learn by touching it. We used that distinction to check two inputs to the model. The pressure values, colour thresholds and lid settings are engineering choices.
+
+[The grip learner](src/GripColour.cs) compares a pressure forecast with a forecast that also uses colour. The first reading sets a reference. A later colour must differ enough from the running average to trigger a comparison. A comparison can update the connections between colour and pressure. It does not show that the forecast improved.
+
+| Synthetic input | Possible comparisons | [Previous source](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/236c563a3424d5b03ab734ad07abb3e9ea0f7d33) | Corrected |
+|---|---:|---:|---:|
+| 64 colours, each held fixed for 12 readings | 704 | 460 | 0 |
+| Two colours alternating over 12 readings | 11 | 11 | 11 |
+
+![False comparisons for 64 constant colours. The only four zeros are the greys.](grip-colours.svg)
+
+Each tile shows how many times the **previous** learner ran a comparison for a colour that stayed constant. Red is fixed within a panel. Green increases down the rows and blue across the columns. With the correction every tile reads zero.
+
+**Reproduce** · Run `.\build.ps1 -Test` on Windows. The [colour grid](tests/GripColourChecks.cs#L25-L68) uses every combination of 32, 96, 160 and 224 for red, green and blue. Lid closure increases from 0% to 55% in five-point steps. Adjacent pressure pads alternate between 0.35 and 0.65. The four greys alone would have missed the error because rounding affects all three channels equally.
+
+[Five visible points](src/GripColour.cs#L67-L85) now use the same [colour estimate](src/SpatialRetina.cs#L54-L66) as form recognition. The minimum light requirement still applies to the received signal. A [shared branch](tests/GripColourChecks.cs#L69-L92) keeps its colour ratios and source time. After a [temporary cover](tests/SupportRecallChecks.cs#L20-L35), two views agree on which side of the colour threshold a sample falls, regardless of which view has a partly closed lid.
+
 ## Two greys, one display value
 
 An eyelid halfway down halves the simulated light. Rounding for display can then erase a small difference. In this example the three RGB channels have the same value.

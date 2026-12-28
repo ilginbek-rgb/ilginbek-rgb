@@ -51,6 +51,19 @@ namespace Tunek
         }
         internal readonly System.Collections.Generic.List<ParrotSight> Regions=new System.Collections.Generic.List<ParrotSight>();
         internal SpatialFrame(EyePose pose,DateTime now){Eyes=pose;At=now;}
+        // Call only for visible 3D surfaces after checking the lid aperture.
+        internal int SurfaceChannel(int k,int channel,double open){
+            // Only undo the known eyelid gain. Do not normalize the scene
+            // lighting or change the retinal signal used for contrast.
+            double light=Bgr[4*k+channel];
+            if(open==1)return (int)light;
+            if(LidFractions!=null){
+                int sub=(LidFractions[k]>>(2*channel))&3;
+                // The midpoint error is at most 1/8 before gain correction.
+                light+=(sub-1.5)*.25;
+            }
+            return Math.Min(255,(int)(light/open+.5));
+        }
         internal bool SameRoomGrid(SpatialFrame other){
             return other!=null&&RoomWidth>0&&RoomHeight>0&&RoomWidth==other.RoomWidth&&RoomHeight==other.RoomHeight;
         }

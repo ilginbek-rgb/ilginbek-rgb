@@ -183,18 +183,6 @@ namespace Tunek
         internal static bool IsForm(int tag){
             return tag>=2&&tag<=6||tag>=9&&tag<=13||tag==15;
         }
-        static int FormChannel(SpatialFrame f,int k,int channel,double open){
-            // Only undo the known eyelid gain. Do not normalize the scene
-            // lighting or change the retinal signal used for contrast.
-            double light=f.Bgr[4*k+channel];
-            if(open==1)return (int)light;
-            if(f.LidFractions!=null){
-                int sub=(f.LidFractions[k]>>(2*channel))&3;
-                // The midpoint error is at most 1/8 before gain correction.
-                light+=(sub-1.5)*.25;
-            }
-            return Math.Min(255,(int)(light/open+.5));
-        }
         // Normalized colour distribution, silhouette density, elongation and
         // spatial moments. It is never necessary to store the raster or the mask.
         internal double[] Features(SpatialFrame f){
@@ -204,7 +192,7 @@ namespace Tunek
             if(!(open>0&&open<=1))return null;
             var code=new double[18];
             foreach(int k in points){
-                int r=FormChannel(f,k,2,open),g=FormChannel(f,k,1,open),b=FormChannel(f,k,0,open);
+                int r=f.SurfaceChannel(k,2,open),g=f.SurfaceChannel(k,1,open),b=f.SurfaceChannel(k,0,open);
                 code[ParrotSight.PigmentBin(Color.FromArgb(r,g,b))]++;
                 code[10]+=r/255.0;code[11]+=g/255.0;code[12]+=b/255.0;
                 double u=(k%SpatialFrame.W+.5-x0)/w,v=(k/SpatialFrame.W+.5-y0)/h;

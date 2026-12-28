@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 28. Dezember 2026 · Was kann ein Fuß aus einer Farbe lernen?
+
+Stell dir vor, Jako umklammert einen Ast und blinzelt. Die Zehen spüren Druck. Das Auge erhält weniger Licht. Kann das Modell dabei irrtümlich lernen, dass sich mit dem Druck auch die Farbe des Astes ändert?
+
+**Ergebnis im Offline-Test** · Ja. Jeder der 64 künstlichen Äste behielt seine Farbe. Wir variierten die Lidöffnung und ließen den Druck auf die Zehenballen abwechselnd steigen und sinken. Rundungsfehler im Bild lösten in der alten Version 460 unnötige Vergleiche aus. Bei 60 der 64 Farben änderten sich dadurch die Verbindungen zwischen Farbe und Druck. Nach der Korrektur lagen beide Zahlen bei **null**. Wechselten wir tatsächlich zwischen zwei Farben, blieben alle 11 möglichen Vergleiche erhalten.
+
+[So haben wir gezählt](research.de.md#farbe-und-griff) · Wir prüften auch einen gemeinsam genutzten Ast mit Farbverlauf. Alle Messungen stammen aus einer separaten Testversion. Die laufenden Programme und die Entscheidungen der beiden Vögel blieben unberührt. Alle 3.987 Windows-Prüfungen waren erfolgreich.
+
 ## 28. Dezember 2026 · Ein Blinzeln und zwei Näpfe
 
 Stell dir vor, Jako sieht zwei Näpfe. Sein Augenlid senkt sich, ein Flügel verdeckt nur einen Napf. Welche Eindrücke kann er noch zum Lernen nutzen?
