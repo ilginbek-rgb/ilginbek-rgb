@@ -565,7 +565,82 @@ namespace Tunek
             }
             Check(true,"Kamera veya 3B kaynağından yaşam başlangıcını önceleyen görüntü gelince iz ancak iki yeni ölçümle kuruluyor");
         }
+        // Render time and acquisition time can diverge independently for
+        // the local view and a neighbour mesh. Exercise both clock orders.
+        static void FormInterleavedCaptures(DateTime at){
+            int paths=0;
+            foreach(bool external in new[]{false,true})
+            foreach(int ageMs in new[]{1,40,120,240})
+            foreach(int cadenceMs in new[]{50,75,125}){
+                var memory=new FormMemory();
+                Action<int,int> show=(delivery,capture)=>{
+                    var t=at.AddMilliseconds(delivery);
+                    var sample=at.AddMilliseconds(capture);
+                    var f=new SpatialFrame(EyeSample(0),t){CameraAt=external?t:sample,
+                        MeshAt=external?sample:t,MeshSession="example",Evidence=new EyeEvidence()};
+                    foreach(bool mesh in new[]{false,true}){
+                        var code=new double[18];code[mesh?2:6]=1;
+                        f.Evidence.Forms.Add(new EyeEvidence.Sample{Values=code,External=mesh});
+                    }
+                    memory.Observe(f,100+.001*delivery);
+                };
+                show(0,0);
+                for(int ms=cadenceMs;ms<300;ms+=cadenceMs)show(ms,ms);
+                show(360,360);
+                show(500,360-ageMs);
+                // Only the stream which supplied fresh evidence can learn.
+                if(memory.Patterns.Count!=1||memory.Observed!=1||
+                    memory.Patterns[0].Pattern.Centre[external?6:2]!=1)
+                    throw new Exception("Ara ölçümden eski görüntü bir biçimi doğruladı");
+                show(1000,1000);
+                if(memory.Patterns.Count!=1)throw new Exception("Geç gelen kare yeni bir çift başlattı");
+                show(1500,1500);
+                if(memory.Patterns.Count!=2||memory.Patterns.Any(p=>p.Pattern.Visits!=1)||
+                    !Near(memory.Patterns.Single(p=>p.Pattern.Centre[external?2:6]==1).Last,101.5))
+                    throw new Exception("İki yeni ölçümle toparlanma başarısız");
+                paths++;
+            }
+            Check(paths==24,"24 akışta geç gelen ölçüm biçim öğrenemiyor, diğer kaynağın iki yeni örneği korunuyor");
+        }
+
+        static void FormVisibilityBetweenScores(DateTime at){
+            int paths=0;
+            foreach(bool external in new[]{false,true})
+            foreach(int gapMs in new[]{50,125,300})
+            foreach(string state in new[]{"visible","covered","closed","missing"}){
+                var memory=new FormMemory();
+                var code=new double[18];code[3]=1;
+                memory.Patterns.Add(new LearnedForm{Last=1,Pattern=new VisualUnit{Centre=code,Visits=2}});
+                Action<int,int,string> show=(delivery,capture,kind)=>{
+                    var t=at.AddMilliseconds(delivery);
+                    var stamp=at.AddMilliseconds(capture);
+                    var f=new SpatialFrame(EyeSample(0,0,kind=="closed"?1:0),t){
+                        CameraAt=stamp,MeshAt=stamp,MeshSession="example",Evidence=new EyeEvidence()};
+                    if(kind=="missing")f.Evidence=null;
+                    else if(kind!="covered")f.Evidence.Forms.Add(new EyeEvidence.Sample{Values=code,External=external});
+                    memory.Observe(f,100+.001*delivery);
+                };
+                show(0,0,"visible");
+                show(gapMs,gapMs,state);
+                var p=memory.Patterns[0];bool clear=state=="visible";
+                if(memory.Observed!=(clear?1:0)||memory.Familiar!=memory.Observed||p.Pattern.Visits!=2)
+                    throw new Exception("Kaybolan biçim yeni görüntüde hâlâ görünür sayıldı");
+                show(500,gapMs,"visible");
+                if(p.Pattern.Visits!=(clear?3:2)||memory.Familiar!=1)
+                    throw new Exception("Görünür bir ara çekim kayboldu veya örtülü bir örnek öğrenildi");
+                show(1000,1000,"visible");
+                if(p.Pattern.Visits!=(clear?3:2))throw new Exception("Örtülen görüntü yeni bir ölçüm olarak yeniden kullanıldı");
+                show(1500,1500,"visible");
+                if(p.Pattern.Visits!=3||!Near(p.Last,clear?100+.001*gapMs:101.5))
+                    throw new Exception("Yeniden görülen biçimin zamanı yanlış");
+                paths++;
+            }
+            Check(paths==24,"24 dizide örtü, kapanan göz ve eksik veri hemen ayrılıyor, aynı görüntü yeni iz eklemiyor");
+        }
+
         static void EyeFormChecks(string dir,DateTime at){
+            FormInterleavedCaptures(at);
+            FormVisibilityBetweenScores(at);
             FormCaptureTimes(at);
             FormCaptureContinuity(at);
             NovelFormVisit(at);

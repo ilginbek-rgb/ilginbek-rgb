@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Şu an görünmeyen bir şekil tanıdık olabilir
+
+Bir kanadın kabı örttüğünü düşün. Kabın görünümü bellekte kalırken görünen şekil sayısı sıfıra düşebilir. Arada kabın eski bir görüntüsü ulaşırsa, yalnızca teslim sırasına bakmak bunu ikinci bir karşılaşma gibi gösterebilir.
+
+[*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16), bellekte kalan nesneyle o anda görüleni ayrı ele almamıza ilham verdi. Buradaki zamanlama kuralını bir mühendislik tercihi olarak belirledik. Bu kontrol, bir papağanın saklı nesneleri ne kadar anladığını ölçmüyor.
+
+[FormMemory](src/FormMemory.cs), yerel görünüm ve paylaşılan 3B görünüm için son geçerli ölçüm zamanını ayrı izliyor. Kabul edilen her karede görünen biçimleri sayıyor. Öğrenmenin kendi aralığı korunuyor. Kesintisiz görünen bir ölçüm bir kez katkı sağlayabiliyor. Bir kaynaktaki bütün şekiller kaybolursa veya gözler kapanırsa eski kare yeniden çizildiğinde yeni bir ölçüm çifti başlatamıyor.
+
+| Yapay dizi | Neyi kontrol ettik? |
+|---|---|
+| Yerel kaynaktan eski bir ölçüm geç geliyor, paylaşılan görünüm güncel kalıyor. Sonra tersi oluyor. | Sırasını koruyan kaynak hâlâ bir biçimi doğrulayabiliyor. |
+| İki öğrenme adımı arasında şekil örtülüyor, gözler kapanıyor veya veri eksiliyor. | Görünen şekil sayısı hemen sıfırlanıyor. Öğrenilmiş örüntü korunuyor. |
+| Yeniden görünürken eski kare çiziliyor. | Aşinalık gösterilebiliyor. Örüntüyü güncellemek için iki yeni ölçüm gerekiyor. |
+
+[48 örneği](tests/EyeRecognitionChecks.cs#L570-L640) `.\build.ps1 -Test` çalıştırıyor. Sayaçlar görünüme dayanıyor. Geri gelenin aynı nesne olduğunu tek başlarına gösteremezler.
+
 ## Bir test bize ne söyleyebilir?
 
 [Yapay temas örneklerinde](tests/vent-contact/) iki sayısal gövde baştan hizalandı. [Denetimler](tests/VentContactChecks.cs) sayesinde programların zaman ölçümlerini karşılaştırabiliyoruz. Olağan bir oturumda kuşların birbirine yaklaşıp yaklaşmayacağı hâlâ açık bir soru.

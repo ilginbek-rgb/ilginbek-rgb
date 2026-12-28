@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Vertraut, auch wenn gerade verdeckt
+
+Ein Flügel verdeckt einen Napf. Sein Muster kann im Gedächtnis bleiben, während die Zahl sichtbarer Formen auf null fällt. Trifft jetzt ein älteres Bild ein, könnte die Reihenfolge der Zustellung fälschlich wie eine zweite Begegnung wirken.
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) gab den Anstoß, Erinnerung und aktuelle Sichtung getrennt zu behandeln. Die Zeitregel ist eine technische Entscheidung. Was ein Papagei von verdeckten Gegenständen versteht, lässt sich damit nicht messen.
+
+[FormMemory](src/FormMemory.cs) verfolgt den neuesten gültigen Aufnahmezeitpunkt für die lokale Ansicht und die geteilte 3D-Ansicht getrennt. Bei jedem angenommenen Bild zählt es sichtbare Formen. Das Lernen behält seinen eigenen Takt. Eine durchgehend sichtbare Aufnahme kann einmal beitragen. Verschwinden alle Formen einer Quelle oder schließen sich die Augen, kann ein altes Bild kein neues Messpaar beginnen.
+
+| Künstliche Folge | Was wir prüfen |
+|---|---|
+| Ein lokales Bild trifft verspätet ein, die 3D-Ansicht läuft weiter. Dann umgekehrt. | Die zeitlich korrekte Quelle kann weiterhin eine Form bestätigen. |
+| Zwischen zwei Lernschritten ist die Form verdeckt, die Augen sind zu oder die Daten fehlen. | Der Sichtbarkeitszähler fällt sofort auf null. Das Muster bleibt erhalten. |
+| Beim Wiederauftauchen wird das alte Bild erneut gezeichnet. | Vertrautheit lässt sich anzeigen. Änderungen am Muster brauchen zwei frische Messungen. |
+
+[Die 48 Fälle](tests/EyeRecognitionChecks.cs#L570-L640) laufen mit `.\build.ps1 -Test`. Die Zähler beziehen sich auf das Erscheinungsbild. Ob derselbe Gegenstand zurückgekehrt ist, bleibt offen.
+
 ## Was ein Test aussagen kann
 
 Die [künstlichen Kontaktbilder](tests/vent-contact/) und die [zugehörigen Tests](tests/VentContactChecks.cs) richten zwei simulierte Körper gezielt aufeinander aus. Damit lassen sich Zeitmessungen der Programme vergleichen. Ob sich die Vögel im normalen Betrieb von sich aus nähern, bleibt offen.

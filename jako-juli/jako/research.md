@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Why a hidden form can still be familiar
+
+Suppose a bowl vanishes behind a wing. Its pattern can stay in memory while its visible count drops to zero. A delayed image of the bowl may arrive during the gap. If we use the delivery order, we can accidentally count old evidence as a second encounter.
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) motivated us to separate a remembered object from a current sighting. The timing rule here is an engineering choice. It does not measure a parrot’s understanding of hidden objects.
+
+[FormMemory](src/FormMemory.cs) tracks the latest valid acquisition time separately for the local and shared 3D views. It counts visible forms on every accepted render. Learning still runs on its own schedule. A continuously visible sample can contribute once. If a source loses all forms or the eyes close, replaying its old capture cannot start a new pair.
+
+| Synthetic sequence | What to check |
+|---|---|
+| A local capture arrives out of order while the shared view advances, then the reverse | The stream in order can still confirm a form. |
+| A form is covered, the eyes close or evidence is missing between learning updates | The visible count clears immediately. The stored pattern survives. |
+| The original capture is redrawn on return | Familiarity can be reported. Updating the pattern takes two fresh measurements. |
+
+[Run the 48 cases](tests/EyeRecognitionChecks.cs#L570-L640) as part of `.\build.ps1 -Test`. The counters refer to appearances. They cannot establish that a returning object is the same individual.
+
 ## What a test can tell us
 
 Start with the [synthetic contact frames](tests/vent-contact/) and their [checks](tests/VentContactChecks.cs). These fixtures deliberately align two simulated bodies. They let us compare timing across programs. They say nothing about whether either bird would approach the other in an ordinary session.

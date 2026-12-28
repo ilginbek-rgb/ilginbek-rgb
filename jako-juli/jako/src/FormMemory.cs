@@ -44,10 +44,21 @@ namespace Tunek
         }
         readonly List<Candidate> previous=new List<Candidate>();
         DateTime received,checkedAt,lastRoom,lastMesh;
+        // A later render can carry an older capture. Follow both acquisition
+        // clocks even between learning samples. A held but continuously visible
+        // capture may still contribute once at the next evaluation.
+        DateTime newestRoom,newestMesh;
+        static bool CurrentCapture(ref DateTime newest,DateTime stamp,DateTime render,double now){
+            if(stamp<newest||!CareReading.Recent(render,stamp,3)||
+                !VisualClock.By((render-stamp).TotalSeconds,now))return false;
+            newest=stamp;
+            return true;
+        }
         internal int Familiar {get;private set;}
         internal int Observed {get;private set;}
         internal void Break(){
             previous.Clear();Familiar=Observed=0;checkedAt=DateTime.MinValue;
+            lastRoom=newestRoom;lastMesh=newestMesh;
         }
         int Match(double[] code){
             int winner=Novel;
@@ -106,23 +117,25 @@ namespace Tunek
             if(frame==null){Break();return;}
             if(frame.At<=received||!(now>=0&&now<=1e12))return;
             received=frame.At;
+            bool room=CurrentCapture(ref newestRoom,frame.CameraAt,frame.At,now);
+            bool mesh=CurrentCapture(ref newestMesh,frame.MeshAt,frame.At,now);
             if(frame.Eyes.Closure>.55||frame.Evidence==null){Break();return;}
             bool evaluate=(frame.At-checkedAt).TotalSeconds>=.42;
-            if(evaluate){checkedAt=frame.At;Familiar=Observed=0;}
-            else if(previous.Count==0)return;
+            if(evaluate)checkedAt=frame.At;
+            Familiar=Observed=0;
+            bool roomVisible=false,meshVisible=false;
             previous.RemoveAll(p=>!CareReading.Recent(frame.At,p.Delivered,3));
             var surfaces=new List<Candidate>();
             foreach(var sample in frame.Evidence.Forms){
                 bool external=sample.External;
+                if(!(external?mesh:room))continue;
+                if(external)meshVisible=true;else roomVisible=true;
                 var stamp=external?frame.MeshAt:frame.CameraAt;
                 // A publisher restart interrupts a pair of capture samples.
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
                 var code=sample.Values;
-                DateTime watermark=external?lastMesh:lastRoom;
-                if(stamp<watermark||!CareReading.Recent(frame.At,stamp,3))continue;
                 double lag=(frame.At-stamp).TotalSeconds;
-                if(!VisualClock.By(lag,now))continue;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.SequenceEqual(code));
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Sample=stamp,Delivered=frame.At,
@@ -148,17 +161,16 @@ namespace Tunek
                 var watermark=surface.External?lastMesh:lastRoom;
                 var link=backward[i];Candidate prior=null;
                 if(link.Clear&&forward[link.Index].Clear&&forward[link.Index].Index==i)prior=previous[link.Index];
-                int match=Novel;
-                if(evaluate){
-                    match=Match(code);
-                    Observed+=surface.Copies;
-                    if(match>=0&&Patterns[match].Pattern.Visits>=2)Familiar+=surface.Copies;
-                }
+                // Report current visibility on every render. The slower
+                // learning clock controls only the write to long-term memory.
+                int match=Match(code);
+                Observed+=surface.Copies;
+                if(match>=0&&Patterns[match].Pattern.Visits>=2)Familiar+=surface.Copies;
                 // Intervening renders can disprove continuity. They cannot
                 // start a candidate, move its capture time or count a visit.
                 if(!evaluate||stamp==watermark){
                     if(prior==null||evaluate&&prior.Sample!=stamp)continue;
-                    if(link.First==0||Patterns.Count==0||AgreedMean(prior.Appearance,code,evaluate?match:Match(code))!=null)
+                    if(link.First==0||Patterns.Count==0||AgreedMean(prior.Appearance,code,match)!=null)
                         current.Add(prior);
                     continue;
                 }
@@ -177,10 +189,10 @@ namespace Tunek
             }
             if(measurements.Any(m=>m.Match==Novel))
                 Recruit(measurements.Where(m=>m.Match==Novel).ToList());
-            if(evaluate){
-                if(frame.CameraAt>lastRoom&&CareReading.Recent(frame.At,frame.CameraAt,3))lastRoom=frame.CameraAt;
-                if(frame.MeshAt>lastMesh&&CareReading.Recent(frame.At,frame.MeshAt,3))lastMesh=frame.MeshAt;
-            }
+            // A gap retires that source's pending sample, even if it fell
+            // between evaluation ticks. A redraw cannot reopen the pair.
+            if(evaluate||!roomVisible)lastRoom=newestRoom;
+            if(evaluate||!meshVisible)lastMesh=newestMesh;
             previous.Clear();previous.AddRange(current);
         }
         internal bool Valid(double now){
