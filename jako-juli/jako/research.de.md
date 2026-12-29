@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Tempo bei der letzten Korrektur
+
+Nach 1,75 s eines zweisekündigen Anflugs wanderte der Griffpunkt seitlich um ein Pixel. Wir multiplizierten die Vorwärtsgeschwindigkeit mit der Restzeit und teilten durch die verbleibende Strecke in Flugrichtung. Bei 400 px/s Anfangstempo und konstanter Tiefe ergab das Mittel über 25 ms einen Wert von 2,911. Die aktuelle Tangente ergab 2,697. Die rechnerische Grenze bleibt 2,8.
+
+Bei einer bereits laufenden seitlichen Korrektur kann der [Planer](src/RoomTravel.cs) jetzt die [Obergrenze der momentanen Geschwindigkeit](src/GripClock.cs) prüfen, wenn der Mittelwert zu hoch liegt. Er berücksichtigt die Flugrichtung und die gesamte räumliche Bewegung, auch beidseits der Stützstellen der Tiefenkurve. Die Grenzen für Abstand und Weglänge bleiben erhalten.
+
+Eine [unabhängige Messung über 0,1 Mikrosekunden](tests/ReturnedRailChecks.cs) stimmte bei allen 18 Fällen mit der Berechnung überein. Vier erforderten eine neue Planung. In einem Fall lagen 2,79993 in Flugrichtung unter der Grenze, räumlich aber 2,80032 darüber. [Ausgabe mit `-Braking`](tests/Measure-SupportEdge.ps1). Bei den [72 zuvor unterbrochenen Anflügen](#wenn-der-griffpunkt-seitlich-wandert) blieb der Fehler in Flugrichtung unter 0,00000001 px.
+
+[Versuche mit Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchten den Anflug auf eine schwingende Stange. Die Grenze von 2,8 stammt aus unserer Bewegungsrechnung. Messungen aus der laufenden Sitzung liegen für diese Änderung noch nicht vor.
+
+## Zwei teilweise sichtbare Objekte
+
+Zwei Objekte derselben Klasse blieben trotz verdeckter Ränder erkennbar. Als beide ganz verschwanden, hatte die [Wortvorhersage](src/SightForecast.cs) ihre Umrisse bereits verloren. Ein einzelnes späteres Bild galt als Bestätigung. Jetzt hält die Vorhersage vorübergehend bis zu zwei Rechtecke fest. Ein Blick zurück stellt ein verschwundenes Objekt vor der nächsten Aufnahme nicht wieder her.
+
+Von [160 bisher als frühe Treffer gewerteten Folgen](tests/MemberLossChecks.cs) bleiben jetzt 64 unbewertet. Bei 32 weiteren ist der Beginn trotz Bestätigung ungewiss. Bei vier weiteren Prüfungen verdeckten wir zweimal dieselbe Seite oder wechselten die Seite. Nur ein durchgehend sichtbares Objekt behielt seinen Nachweis. [Ausgabe mit `-Clipped`](tests/Measure-SightForecast.ps1).
+
+[Kapitel 10 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) und [Versuche mit verdeckten Objekten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) regen dazu an, Sichtbarkeit und Erinnerung zu trennen. Die Prüfungen betreffen die Belege für eine Wortverknüpfung. Sie messen kein Sprachverständnis.
+
 ## Wenn der Griffpunkt seitlich wandert
 
 Siebenmal verschob sich der Griffpunkt im Abstand von 250 ms abwechselnd vor und zurück, jeweils um 1 px in Flugrichtung und 0,01 px quer dazu. Bei 400 px/s und gleichbleibender Tiefe lag die erwartete Position nach 1,5 s bei 725,458 px. Die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) erreichte 713,331 px. Der größte Fehler in Flugrichtung betrug 13,092 px.

@@ -131,16 +131,35 @@ namespace Tunek
             }
             return true;
         }
-        bool Entry(){
+        double ArcSlope(){
             double f=fraction;
-            double slope=f>.5?f*f*(2*(3-rate)+3*(rate-2)*f):
+            return f>.5?f*f*(2*(3-rate)+3*(rate-2)*f):
                 f*f*f*(3*(16-5*rate)-f*(3-rate)*(48-40*f));
+        }
+        // A 25 ms secant can overstate the current speed late in braking.
+        // Each added correction has zero initial derivative. Thus the
+        // new segment starts on the previous curve's tangent. Bound both
+        // one-sided derivatives even at a depth interpolation knot.
+        internal bool BoundedTangent(double chordSquared){
+            double slope=ArcSlope(),z=0;
+            if(depth!=null){
+                double scale;
+                double u=depth.Position(ArcGap(fraction),out scale);
+                slope*=depth.MaxScale;
+                z=depth.Tangent(u)*slope;
+            }
+            double along=length*slope+3*a+4*b+5*c;
+            return along>0&&along<=2.8*span&&
+                along*along+SideSlope*SideSlope+z*z<=2.8*2.8*chordSquared;
+        }
+        bool Entry(){
+            double slope=ArcSlope();
             double scale=1;
             if(depth!=null){
                 // Between knots both tests are linear in the projection
                 // scale. Check its extrema rather than a sampled speed.
                 if(!Forward(length*depth.MinScale)||!Forward(length*depth.MaxScale))return false;
-                double u=depth.Position(ArcGap(f),out scale);
+                double u=depth.Position(ArcGap(fraction),out scale);
                 DepthSlope=depth.Tangent(u)*scale*slope;
             }else if(!Forward(length))return false;
             EntryRate=(length*scale*slope+3*a+4*b+5*c)/span;

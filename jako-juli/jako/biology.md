@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two possible water ranges
+
+Suppose we know the oxygen used across two intervals of flight. How much water evaporated beyond what metabolism produced? The [calculation](src/FlightWork.cs) can now return two separate ranges. A value between them may be impossible.
+
+Using the [previous example](#one-total-for-two-steps), set evaporation to 0.5 mg/kg per step and metabolic water production to 0.5 and 1 mg per mL of oxygen. At exactly 2 mL/kg total oxygen, the two possible paths give the following results.
+
+| Middle energy in J/kg | Oxygen by step in mL/kg | Evaporation minus production in mg/kg |
+|---:|:---:|---:|
+| 1 | 0.5 + 1.5 | −0.5 |
+| 3 | 1 + 1 | −0.75 |
+
+A negative value means production exceeded evaporation. Other gains and losses lie outside this balance. If oxygen can range from 1.875 to 2 mL/kg, the possible results run from −0.75 to −0.5625 and from −0.5 to −0.4375 mg/kg. The [heat and water model](src/HeatWaterBalance.cs) keeps that gap.
+
+[Independent enumeration](tests/CoolingPairChecks.cs) agreed on 17,280 synthetic cases. Of 7,020 feasible cases, 168 had two disjoint ranges. [Export with `-WaterGap`](tests/Measure-Oxygen.ps1). [Tucker measured respiration and evaporation in flying budgerigars](https://doi.org/10.1242/jeb.48.1.67). We used deliberately simple coefficients for this calculation. They cannot estimate hydration in an African grey.
+
 ## One total for two steps
 
 The previous example kept energy per unit of oxygen constant. Now the two intervals may differ. Even with a fixed start and end, **where the climb happens** changes the total.

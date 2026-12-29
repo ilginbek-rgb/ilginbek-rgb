@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei mögliche Wasserbereiche
+
+Angenommen, wir kennen den Sauerstoffverbrauch über zwei Flugabschnitte. Wie viel Wasser verdunstete über die Stoffwechselproduktion hinaus? Die [Berechnung](src/FlightWork.cs) kann jetzt zwei getrennte Bereiche liefern. Ein Wert dazwischen kann unmöglich sein.
+
+Im [vorigen Beispiel](#eine-summe-für-zwei-schritte) setzen wir pro Abschnitt 0,5 mg/kg Verdunstung an. Je mL Sauerstoff entstehen im ersten Abschnitt 0,5 mg und im zweiten 1 mg Wasser. Bei insgesamt genau 2 mL/kg Sauerstoff ergeben sich zwei Möglichkeiten.
+
+| Zwischenenergie in J/kg | Sauerstoff je Abschnitt in mL/kg | Verdunstung minus Produktion in mg/kg |
+|---:|:---:|---:|
+| 1 | 0,5 + 1,5 | −0,5 |
+| 3 | 1 + 1 | −0,75 |
+
+Ein negativer Wert bedeutet, dass mehr Wasser entstand als verdunstete. Andere Zu- und Abflüsse bleiben unberücksichtigt. Bei einem Sauerstoffbereich von 1,875 bis 2 mL/kg liegen die Ergebnisse zwischen −0,75 und −0,5625 sowie zwischen −0,5 und −0,4375 mg/kg. Die [Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) erhält diese Lücke.
+
+Eine [unabhängige Auswertung](tests/CoolingPairChecks.cs) stimmte in 17.280 künstlichen Fällen überein. Unter 7.020 Fällen mit einer Lösung gab es 168 mit zwei getrennten Bereichen. [Ausgabe mit `-WaterGap`](tests/Measure-Oxygen.ps1). [Tucker untersuchte Atmung und Verdunstung bei fliegenden Wellensittichen](https://doi.org/10.1242/jeb.48.1.67). Unsere vereinfachten Rechenwerte erlauben keine Aussage über den Wasserhaushalt eines Graupapageis.
+
 ## Eine Summe für zwei Schritte
 
 Im vorigen Beispiel blieb der Energieertrag je Milliliter Sauerstoff konstant. Jetzt kann er sich von einem Abschnitt zum nächsten ändern. Selbst bei gleichem Anfang und Ende hängt die Summe davon ab, **wann der Anstieg stattfindet**.

@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Su dengesinde iki ayrı aralık
+
+İki uçuş bölümünde kullanılan toplam oksijeni bildiğimizi düşünelim. Buharlaşan su ile metabolizmanın ürettiği su arasında ne kadar fark var? [Yeni hesap](src/FlightWork.cs) iki ayrı aralık verebiliyor. Arada kalan bir değer fiziksel varsayımlarla çelişebiliyor.
+
+[Önceki örnekte](#oksijen-tüketiminde-iki-adımın-toplamı) her adımda 0,5 mg/kg su buharlaşsın. Bir mililitre oksijen başına ilk adımda 0,5 mg, ikinci adımda 1 mg su üretildiğini varsayalım. Toplam oksijen tam 2 mL/kg olduğunda iki olasılık kalıyor.
+
+| Ara enerji, J/kg | Adım başına oksijen, mL/kg | Buharlaşma eksi üretim, mg/kg |
+|---:|:---:|---:|
+| 1 | 0,5 + 1,5 | −0,5 |
+| 3 | 1 + 1 | −0,75 |
+
+Eksi değer, metabolizmanın buharlaşandan daha fazla su ürettiğini gösteriyor. Diğer su giriş ve çıkışları bu hesabın dışında. Toplam oksijen 1,875 ile 2 mL/kg arasındaysa sonuçlar −0,75 ile −0,5625 veya −0,5 ile −0,4375 mg/kg arasında kalıyor. [Isı ve su hesabı](src/HeatWaterBalance.cs) bu aralıklar arasındaki boşluğu koruyor.
+
+[Bağımsız tarama](tests/CoolingPairChecks.cs) 17.280 yapay durumda aynı sonucu verdi. Çözümü olan 7.020 durumun 168’inde iki ayrı aralık çıktı. [`-WaterGap` ile sonuçları görüntüleyebilirsin](tests/Measure-Oxygen.ps1). [Tucker, uçan muhabbet kuşlarında solunumu ve buharlaşmayı inceledi](https://doi.org/10.1242/jeb.48.1.67). Bu örnekte hesabı kolay izlemek için basit katsayılar seçtik. Bunlardan bir Afrika grisinin vücudundaki su miktarını çıkaramayız.
+
 ## Oksijen tüketiminde iki adımın toplamı
 
 Önceki örnekte bir mililitre oksijen başına elde edilen enerji sabitti. Şimdi iki adımda farklı değerler kullanabiliyoruz. Başlangıç ve bitiş aynı kalsa bile **enerjinin hangi adımda arttığı** toplamı değiştiriyor.

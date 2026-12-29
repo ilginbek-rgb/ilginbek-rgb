@@ -220,24 +220,34 @@ namespace Tunek
                 VisualClock.By(at,capture+LanguageScenes.SightLifetime);
             AwaitingOpening=!Active;
         }
-        // Keep the first interruption of an unconfirmed run. An image
-        // sampled before it may still be in the decoder. Other classes,
-        // including a surviving member of a pair, keep their history.
-        // An unconfirmed track is discarded on partial occlusion. Keep
-        // just the last member's rectangle until another capture arrives.
-        // Gaze alone can remove this support, never confirm the forecast.
+        // A partial view may discard an unconfirmed track even when
+        // both members still have enough visible area. Keep their bounds
+        // only until a new capture or the loss of the last member.
+        static RoomItem RectangleOnly(RoomItem item){
+            return new RoomItem{Class=item.Class,Bounds=item.Bounds};
+        }
         internal void RetainBounds(int kind,RoomItem member){
-            if(Active&&kind>0&&kind<Kinds&&pending[kind].Previous&&!pending[kind].Confirmed&&
-                !pending[kind].LostAt.HasValue&&member.Twins==null)
-                pending[kind].Remaining=new RoomItem{Class=kind,Bounds=member.Bounds};
+            if(!Active||kind<1||kind>=Kinds||!pending[kind].Previous||pending[kind].Confirmed||
+                pending[kind].LostAt.HasValue)return;
+            var bounds=RectangleOnly(member);
+            if(member.Twins!=null)
+                bounds.Twins=new[]{RectangleOnly(member.Twins[0]),RectangleOnly(member.Twins[1])};
+            pending[kind].Remaining=bounds;
         }
         internal void Restrict(SpatialFrame frame,double when){
             if(!Active||!SensoryTrace.Finite(when)||when<through)return;
             for(int k=1;k<Kinds;k++){
                 var member=pending[k].Remaining;
-                if(member!=null&&EyeRoom.VisiblePart(frame,member)==null)Withdraw(k,when);
+                if(member==null)continue;
+                // Shrink the previous set. A gaze update cannot restore
+                // a hidden sibling or supply the second camera detection.
+                var visible=EyeRoom.VisiblePart(frame,member);
+                if(visible==null)Withdraw(k,when);
+                else pending[k].Remaining=visible;
             }
         }
+        // A frame sampled before the first interruption may still be
+        // in the decoder. Keep that boundary until it can be compared.
         internal void Withdraw(int kind,double when){
             if(!Active||kind<1||kind>=Kinds||!pending[kind].Previous||pending[kind].Confirmed||
                 pending[kind].LostAt.HasValue||!SensoryTrace.Finite(when)||when<through)return;

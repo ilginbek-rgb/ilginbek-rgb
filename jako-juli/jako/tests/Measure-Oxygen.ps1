@@ -1,11 +1,26 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope,[switch]$Pair,[switch]$HeatWork,[switch]$LinkedAir,[switch]$TotalAir)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope,[switch]$Pair,[switch]$HeatWork,[switch]$LinkedAir,[switch]$TotalAir,[switch]$WaterGap)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope,$Pair,$HeatWork,$LinkedAir,$TotalAir | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope,$Pair,$HeatWork,$LinkedAir,$TotalAir,$WaterGap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($WaterGap) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('WaterGapRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            FirstWaterMgPerMl = .5
+            SecondWaterMgPerMl = $row[0]
+            MinTotalMlPerKg = $row[1]
+            MaxTotalMlPerKg = $row[2]
+            Component = [int]$row[3]
+            MinNetMgPerKg = $row[4]
+            MaxNetMgPerKg = $row[5]
+        }
+    }
+    return
+}
 if ($TotalAir) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('TotalAirRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

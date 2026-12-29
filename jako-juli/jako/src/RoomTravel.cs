@@ -1554,7 +1554,8 @@ namespace Tunek
             if(!(length>=1&&shift.Length<=1.5))return;
             Vector axis=direct.Clock.Lateral?direct.Clock.Axis:line/length;
             double distance=Vector.Multiply(axis,chord);
-            if(!(distance>=1&&Vector.Multiply(axis,measured)*remaining<=2.8*distance))return;
+            if(!(distance>=1&&SensoryTrace.Finite(measured.LengthSquared)&&SensoryTrace.Finite(direct.DepthSpeed)))return;
+            bool within=Vector.Multiply(axis,measured)*remaining<=2.8*distance;
             bool spatial=direct.Depth!=toDepth;
             if(spatial&&direct.Arc==null&&!direct.Clock.HasDepth)return;
             var next=direct.Clock.Redirect(axis,shift,chord,length,direct.Rate,
@@ -1568,9 +1569,13 @@ namespace Tunek
                 // Only the forward and depth coordinates are monotone.
                 // Reserve travel even if the lateral shift cancels out.
                 if(!(distance+Math.Abs(dz)+next.SideTravelBound<=remaining*RevisionPixelsPerSecond&&
-                    (measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining<=2.8*2.8*chord2&&
                     slope2<=2.8*2.8*chord2))return;
+                within&=(measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining<=2.8*2.8*chord2;
+                // Only an already tracked lateral path can replace the
+                // historical speed sample with a bounded current tangent.
+                if(!within&&direct.Clock.Lateral&&next.Lateral)within=next.BoundedTangent(chord2);
             }
+            if(!within)return;
             // A different clock can bring the same path position
             // to a different height. Check the corrected sweep as well.
             // Roll back to the just-planned trajectory if it is too close.

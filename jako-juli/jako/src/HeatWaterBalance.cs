@@ -268,6 +268,10 @@ namespace Tunek
                 return WorkRange(OxygenMl,DryAndStorageJ,WaterNetMg,EnergyJPerMl,WaterMgPerMl,LatentJPerMg,
                     new Limits(EvaporationMg,EvaporationMg),DryAndStorageJ);
             }
+            internal double WaterYield {get{return WaterMgPerMl;}}
+            internal double NetWater(double oxygenMl){
+                return Finite(EvaporationMg-Finite(WaterMgPerMl*oxygenMl)).Value;
+            }
             // Called only for work compatible with the measured bounds.
             internal double Volume(double work){
                 double heat=Finite(DryAndStorageJ+Finite(LatentJPerMg*EvaporationMg)).Value;

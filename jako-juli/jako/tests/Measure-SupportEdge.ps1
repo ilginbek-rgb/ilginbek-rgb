@@ -1,9 +1,27 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Braking) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BrakeTangentRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            LastAlongPx = $row[0]
+            LastAcrossPx = $row[1]
+            MeanAlongRatio = $row[2]
+            MeanSpatialRatio = $row[3]
+            CurrentAlongRatio = $row[4]
+            CurrentSpatialRatio = $row[5]
+            Continued = [bool]$row[6]
+            InitialPxPerSec = $row[7]
+            WithDepth = [bool]$row[8]
+            DirectionX = [int]$row[9]
+        }
+    }
+    return
+}
 if ($Lateral) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('LateralGripRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

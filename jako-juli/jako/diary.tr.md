@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Son çeyrek saniye
+
+Yalnızca yana kayan tünek, 72 örnekte frenlemeyi neden hâlâ kesiyordu? [Hız denetimi](research.tr.md#son-düzeltme-anındaki-hız) önceki 25 milisaniyeye bakıyordu. Kuş yavaşlarken anlık hız sınırın altına inse bile ortalama hâlâ yüksek çıkabiliyor. Artık 72 yaklaşmada da frenleme süresi korunuyor. Ayrı bir hesapta sınırı zorlayan dört değişiklikte yolun yeniden hesaplanması gerekti.
+
+[Aynı anda kaybolan iki nesnenin sözcük tahminine etkisini](research.tr.md#kısmen-görünen-iki-nesne) ve [oksijen ölçümünden su kaybı hakkında ne çıkarabileceğimizi](biology.tr.md#su-dengesinde-iki-ayrı-aralık) de inceledik. Açık oturumdaki kuşlara uyaran veya komut vermedik.
+
 ## 29 Aralık 2026 · Pikselin yüzde biri
 
 Uçuş doğrultusunda hareket eden kavrama noktasını bir de yana doğru 0,01 piksel kaydırdık. 1,5 saniye sonra kuş, olması gereken yerin neredeyse 12 piksel gerisinde kaldı. Jako’nun [uçuş hesabı](research.tr.md#kavrama-noktası-yana-kayınca) her küçük yön değişikliğinde frenlemeyi baştan başlatıyordu. İki ekseni ayrı hesaplayınca bu örnekte beklenen konuma ulaştık.

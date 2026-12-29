@@ -154,27 +154,91 @@ namespace Tunek
             }
             return result;
         }
-        // The middle reading is shared. With fixed losses the total
-        // oxygen is piecewise linear in that reading. The only internal
-        // corners are where one of the positive energy increments vanishes.
-        internal static Limits? TotalOxygen(double start,Limits middle,double end,
+        // The middle reading is shared. Oxygen and water are both
+        // piecewise linear there. A finite oxygen ceiling at each step
+        // bounds the rise from the start and the rise needed at the end.
+        struct Exchange {
+            internal double Oxygen,Water;
+            internal Exchange(double x,double y,HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
+                Oxygen=Checked(x+y);
+                Water=Checked(first.NetWater(x)+second.NetWater(y));
+            }
+            internal double WaterAt(double oxygen,Exchange other){
+                if(oxygen==Oxygen)return Water;
+                if(oxygen==other.Oxygen)return other.Water;
+                double t=(oxygen-Oxygen)/(other.Oxygen-Oxygen);
+                return Checked((1-t)*Water+t*other.Water);
+            }
+        }
+        static Exchange[] Corners(double start,Limits middle,double end,
             HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
             var levels=new[]{new Limits(start,start),middle,new Limits(end,end)};
             var ranges=ReconcileWork(levels,new[]{first.Work(),second.Work()});
             if(ranges==null)return null;
-            // Each finite oxygen ceiling limits the rise from the fixed
-            // start and the rise needed to reach the fixed end.
             double low=ranges[1].Low.Value,high=ranges[1].High.Value;
-            double min=double.PositiveInfinity,max=double.NegativeInfinity;
-            foreach(double m in new[]{low,high,start,end}){
-                if(m<low||m>high)continue;
+            var cuts=new[]{low,Math.Min(start,end),Math.Max(start,end),high};
+            var points=new Exchange[cuts.Length];
+            for(int i=0;i<cuts.Length;i++){
+                double m=Math.Max(low,Math.Min(high,cuts[i]));
                 double x=first.Volume(Math.Max(0,Checked(m-start)));
                 double y=second.Volume(Math.Max(0,Checked(end-m)));
-                double total=Checked(x+y);
-                min=Math.Min(min,total);
-                max=Math.Max(max,total);
+                points[i]=new Exchange(x,y,first,second);
             }
+            return points;
+        }
+        internal static Limits? TotalOxygen(double start,Limits middle,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
+            var points=Corners(start,middle,end,first,second);
+            if(points==null)return null;
+            double min=double.PositiveInfinity,max=double.NegativeInfinity;
+            foreach(var p in points){min=Math.Min(min,p.Oxygen);max=Math.Max(max,p.Oxygen);}
             return new Limits(min,max);
+        }
+        // A lower bound on total oxygen can cut out the middle of
+        // the path. Only merge water ranges that really meet. Empty
+        // means incompatible, not zero evaporative loss.
+        internal static Limits[] TotalWater(double start,Limits middle,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second,Limits oxygenMl){
+            oxygenMl.Nonnegative();
+            // If both steps have the same yield, water depends only
+            // on total oxygen. Evaluate the shared endpoints once to
+            // avoid introducing a rounding gap between equivalent paths.
+            if(first.WaterYield==second.WaterYield){
+                var possible=TotalOxygen(start,middle,end,first,second);
+                if(!possible.HasValue)return new Limits[0];
+                var allowed=possible.Value.Common(oxygenMl);
+                if(!allowed.HasValue)return new Limits[0];
+                double lo=allowed.Value.Low.Value*.5,hi=allowed.Value.High.Value*.5;
+                return new[]{new Limits(Checked(first.NetWater(hi)+second.NetWater(hi)),
+                    Checked(first.NetWater(lo)+second.NetWater(lo)))};
+            }
+            var points=Corners(start,middle,end,first,second);
+            if(points==null)return new Limits[0];
+            var parts=new Limits[3];
+            int count=0;
+            for(int i=1;i<points.Length;i++){
+                var a=points[i-1];var b=points[i];
+                var allowed=oxygenMl.Common(new Limits(Math.Min(a.Oxygen,b.Oxygen),Math.Max(a.Oxygen,b.Oxygen)));
+                if(!allowed.HasValue)continue;
+                double x=a.Water,y=b.Water;
+                // At fixed oxygen the entire segment can still span
+                // distinct net water values if the yields differ.
+                if(a.Oxygen!=b.Oxygen){
+                    x=a.WaterAt(allowed.Value.Low.Value,b);
+                    y=a.WaterAt(allowed.Value.High.Value,b);
+                }
+                parts[count++]=new Limits(Math.Min(x,y),Math.Max(x,y));
+            }
+            Array.Sort(parts,0,count,System.Collections.Generic.Comparer<Limits>.Create(
+                (a,b)=>a.Low.Value.CompareTo(b.Low.Value)));
+            int n=0;
+            for(int i=0;i<count;i++){
+                var part=parts[i];
+                if(n==0||part.Low>parts[n-1].High)parts[n++]=part;
+                else if(part.High>parts[n-1].High)parts[n-1]=new Limits(parts[n-1].Low,part.High);
+            }
+            Array.Resize(ref parts,n);
+            return parts;
         }
         // Minimum for this edge alone, using reconciled neighbouring
         // samples. Do not sum these minima as a whole-flight budget.

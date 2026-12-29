@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Speed at the last correction
+
+At 1.75 s in a two-second approach, a grip moved sideways by one pixel. We divided forward speed times remaining time by remaining forward distance. At an entry speed of 400 px/s and constant depth the 25 ms average gave 2.911. The current tangent gave 2.697. The numerical limit remains 2.8.
+
+On an already tracked lateral correction the [planner](src/RoomTravel.cs) can now use a [bound on the current tangent](src/GripClock.cs) when the average is too high. It checks the forward and full spatial ratios, including both sides of depth interpolation knots. Clearance and travel limits still apply.
+
+[An independent difference over 0.1 microseconds](tests/ReturnedRailChecks.cs) agreed with all 18 decisions. Four required replanning. In one, 2.79993 passed along the path but 2.80032 exceeded the spatial limit. [Export with `-Braking`](tests/Measure-SupportEdge.ps1). Across the [72 previously interrupted cases](#when-the-grip-moves-sideways), the forward error against the reference stayed below 0.00000001 px.
+
+[Experiments with lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) measured how birds approach a swinging perch. Our 2.8 limit belongs to the motion calculation. We have no live landing measurements for this change.
+
+## Two partly visible objects
+
+Both objects in one class were still recognisable after their edges disappeared. When both vanished next, the [word forecast](src/SightForecast.cs) had already lost their outlines. It counted a single later glimpse as confirmation. The forecast now keeps up to two temporary rectangles. Looking back cannot restore a lost member before the next capture.
+
+Of [160 sequences](tests/MemberLossChecks.cs) previously scored as early hits, 64 are now unscored and 32 confirmed with uncertain onset. In four further checks we hid one side and then either repeated the same mask or switched sides. Only a member continuously in view retained its evidence. [Export with `-Clipped`](tests/Measure-SightForecast.ps1).
+
+[Chapter 10 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) and [work with grey parrots on hidden objects](https://pubmed.ncbi.nlm.nih.gov/9090138/) inform the distinction between visibility and memory. Our checks concern the evidence for a word association. They do not measure understanding.
+
 ## When the grip moves sideways
 
 We repeated seven alternating shifts, 250 ms apart. Each moved the grip 1 px along the approach and 0.01 px across it. At 400 px/s with constant depth, the expected forward coordinate at 1.5 s was 725.458 px. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) reached 713.331 px. Peak forward error against the intended correction was 13.092 px.

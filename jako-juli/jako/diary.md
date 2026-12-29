@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · The last quarter second
+
+Why did a sideways shift still interrupt braking in 72 simulated approaches? The [speed check](research.md#speed-at-the-last-correction) was looking back 25 milliseconds. At the end of a flight that can put the average above the limit even as the bird slows below it. All 72 approaches now keep their timing. Four deliberately difficult changes in a separate check still required a new plan.
+
+We also checked [what a word can predict when two objects disappear together](research.md#two-partly-visible-objects) and [what oxygen measurements can tell us about water loss](biology.md#two-possible-water-ranges). The running birds received no stimuli or new instructions.
+
 ## 29 December 2026 · A hundredth of a pixel
 
 We added 0.01 px of sideways movement to a grip already shifting along the flight line. At 1.5 seconds the forward position fell almost 12 pixels behind the intended correction. Jako’s [flight calculation](research.md#when-the-grip-moves-sideways) had restarted braking every time the line changed direction. Keeping the two components separate brought the example back to the intended position.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Die letzte Viertelsekunde
+
+Warum unterbrach ein seitlicher Versatz bei 72 Modellanflügen noch die Bremsung? Die [Geschwindigkeitsprüfung](research.de.md#tempo-bei-der-letzten-korrektur) blickte 25 Millisekunden zurück. Beim Bremsen kann der Mittelwert noch über der Grenze liegen, obwohl das aktuelle Tempo längst darunter liegt. Alle 72 Anflüge behalten jetzt ihren Zeitverlauf. Bei vier besonders schwierigen Änderungen in einer eigenen Prüfung blieb eine neue Planung nötig.
+
+Wir untersuchten auch, [was ein Wort beim Verschwinden zweier Objekte vorhersagen kann](research.de.md#zwei-teilweise-sichtbare-objekte) und [was eine Sauerstoffmessung über den Wasserverlust aussagt](biology.de.md#zwei-mögliche-wasserbereiche). Die Vögel erhielten in der laufenden Sitzung weder Reize noch Anweisungen.
+
 ## 29. Dezember 2026 · Ein Hundertstel Pixel
 
 Wir verschoben den Griffpunkt zusätzlich zur Bewegung in Flugrichtung um 0,01 px zur Seite. Nach 1,5 Sekunden fehlten in Flugrichtung fast zwölf Pixel. Jakos [Flugberechnung](research.de.md#wenn-der-griffpunkt-seitlich-wandert) hatte bei jeder kleinen Richtungsänderung die Bremsung neu angesetzt. Seit wir beide Komponenten getrennt berechnen, erreicht das Modell im Beispiel die erwartete Position.

@@ -199,7 +199,9 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] LastTwinRows(){
+        static double[][] LastTwinRows(){return TwinCoverRows(false);}
+        static double[][] ClippedTwinRows(){return TwinCoverRows(true);}
+        static double[][] TwinCoverRows(bool clipped){
             var rows=new List<double[]>();
             foreach(int kind in new[]{41,63,64,79})foreach(bool reverse in new[]{false,true})
             foreach(bool neighbour in new[]{false,true})foreach(bool again in new[]{false,true})
@@ -211,7 +213,8 @@ namespace Tunek
                 var word=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
                 s.Recognized(b,word,new List<HeardWord>{TimedSymbol('x',.1,.7)});
                 var mid=CoverItem(kind,1,1);mid.Bounds=new D.Rectangle(110,80,20,20);
-                var left=CoverItem(kind,0,1);left.Bounds=new D.Rectangle(69,80,16,20);
+                var left=CoverItem(kind,0,1);left.Bounds=new D.Rectangle(clipped?74:69,80,16,20);
+                if(clipped)mid.Bounds=new D.Rectangle(150,80,16,20);
                 var right=CoverItem(48,1,1);right.Bounds=new D.Rectangle(185,76,26,28);
                 var pair=CoverItem(kind,0,1);pair.Twins=reverse?new[]{mid,left}:new[]{left,mid};
                 pair.Bounds=D.Rectangle.Union(left.Bounds,mid.Bounds);
@@ -226,8 +229,9 @@ namespace Tunek
                 var stamp=CameraEpoch.AddSeconds(101.375);
                 var field=new RetinalField(240,180,RetinalAim.Centre,stamp);
                 var wide=new SpatialRetina(EyeSample(0),stamp).Observe(field,EyeBlock(stamp,.21,3),null,null);
-                if(EyeRoom.VisiblePart(small,pair)==null||EyeRoom.VisiblePart(small,pair).Twins!=null||
-                    EyeRoom.VisiblePart(small,left)==null||EyeRoom.VisiblePart(wide,left)!=null||
+                var partial=EyeRoom.VisiblePart(small,pair);
+                if(partial==null||partial==pair||(partial.Twins!=null)!=clipped||
+                    EyeRoom.VisiblePart(small,left)==null||EyeRoom.VisiblePart(wide,pair)!=null||
                     EyeRoom.VisiblePart(wide,right)==null)throw new Exception("Twin geometry");
                 At(b,101.25);s.RestrictSight(small,b);
                 At(b,101.375);s.RestrictSight(mode==0?small:wide,b);
@@ -242,14 +246,53 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Hide each side in turn. At least one rectangle is visible in
+        // every individual view, but no member survives both masks.
+        static SpatialFrame SideMask(double at,double shift){
+            var stamp=CameraEpoch.AddSeconds(at);
+            var field=new RetinalField(240,180,RetinalAim.Centre,stamp);
+            var block=EyeBlock(stamp,.13,3);
+            var points=block.Parts[0].Points;
+            for(int i=0;i<points.Length;i++)points[i].X+=shift;
+            return new SpatialRetina(EyeSample(0),stamp).Observe(field,block,null,null);
+        }
+        static void AlternatingCoverChecks(){
+            var left=CoverItem(41,0,1);left.Bounds=new D.Rectangle(74,80,16,20);
+            var right=CoverItem(41,1,1);right.Bounds=new D.Rectangle(150,80,16,20);
+            var pair=CoverItem(41,0,1);pair.Twins=new[]{left,right};
+            pair.Bounds=D.Rectangle.Union(left.Bounds,right.Bounds);
+            int withheld=0,kept=0;
+            foreach(double shift in new[]{.10,-.10})foreach(bool swap in new[]{false,true}){
+                var a=SideMask(101.3,shift);var b=SideMask(101.4,swap?-shift:shift);
+                var p=EyeRoom.VisiblePart(a,pair);var q=EyeRoom.VisiblePart(b,pair);
+                if(p==null||q==null||p.Twins!=null||q.Twins!=null||(p.Bounds==q.Bounds)==swap)
+                    throw new Exception("Alternating geometry");
+                var f=new SightForecast();
+                f.Start(-1,99,99.8,100,99.9,new int[0]);
+                f.Frame(101,new[]{pair},false);
+                f.RetainBounds(41,EyeRoom.VisiblePart(MemberFrame(101.25,true),pair));
+                f.Restrict(a,101.3);f.Restrict(b,101.4);
+                f.Frame(102,new[]{left},false);
+                for(int i=103;i<=106;i++)f.Frame(i,new RoomItem[0],false);
+                if(f.Completed!=1||f.Trials(41)!=(swap?0:1))throw new Exception("Alternating masks");
+                if(f.Trials(41)==0)withheld++;else kept++;
+            }
+            Check(withheld==2&&kept==2,"Bakışla gizlenen eş, yeni kamera karesi olmadan öbür eşin yerini alamıyor");
+        }
         static void LastTwinChecks(){
-            var rows=LastTwinRows();
+            AlternatingCoverChecks();
+            CheckTwinCover(LastTwinRows(),false);
+            CheckTwinCover(ClippedTwinRows(),true);
+        }
+        static void CheckTwinCover(double[][] rows,bool clipped){
             foreach(var r in rows){
                 int mode=(int)r[1],hit=mode==1||mode==4?0:1,uncertain=mode==2?1:0;
                 if(r[5]!=1||r[6]!=hit||r[7]!=hit||r[8]!=1||r[9]!=r[3]||
                     r[10]!=hit-uncertain+r[3]||r[11]!=uncertain)throw new Exception("Last member "+String.Join(",",r));
             }
-            Check(rows.Length==160,"160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
+            Check(rows.Length==160,clipped?
+                "160 dizide kısmen görünen iki nesne de kaybolunca aradaki kesinti korunuyor":
+                "160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
         }
         static void MemberLossChecks(){
             LastTwinChecks();

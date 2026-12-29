@@ -203,7 +203,74 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] WaterGapRows(){
+            var rows=new List<double[]>();
+            var air=new Limits(0,2);var free=new Limits();
+            var first=new HeatWaterBalance.FixedCooling(air,free,1,.5,4,.5,2);
+            foreach(double yield in new[]{1.0,.5}){
+                var second=new HeatWaterBalance.FixedCooling(air,free,1,.5,2,yield,2);
+                foreach(var oxygen in new[]{new Limits(1.75,2),new Limits(1.875,2),new Limits(2,2)}){
+                    var parts=FlightWork.TotalWater(1,new Limits(0,3),2,first,second,oxygen);
+                    for(int i=0;i<parts.Length;i++)
+                        rows.Add(new[]{yield,oxygen.Low.Value,oxygen.High.Value,(double)i+1,
+                            parts[i].Low.Value,parts[i].High.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void WaterGapChecks(){
+            var example=WaterGapRows();
+            Check(example.Length==8&&example[1][4]==-.75&&example[1][5]==-.5625&&
+                example[2][4]==-.5&&example[2][5]==-.4375&&example[3][4]==-.75&&example[4][4]==-.5,
+                "Aynı oksijen aralığında iki ayrı net su aralığı kalabiliyor, aradaki boşluk korunuyor");
+            // Integer local endpoints. Slopes of total oxygen are
+            // multiples of 1/4 with magnitude at most 1/2. Every cut by
+            // the following bands lies on a half step. Water endpoints
+            // are multiples of 1/16. Mark every 1/32 to test gaps too.
+            var free=new Limits();var air=new Limits(0,2);
+            int total=0,fit=0,split=0;
+            foreach(double one in new[]{0.0,.5,1})foreach(double two in new[]{0.0,.5,1})
+            foreach(var oxygen in new[]{new Limits(2,2.25),new Limits(1.75,2.25),new Limits(2,2)})
+            foreach(int e in new[]{2,4})foreach(int f in new[]{2,4})
+            for(int start=0;start<=3;start++)for(int end=0;end<=3;end++)
+            for(int a=0;a<=3;a++)for(int b=a;b<=3;b++){
+                var marked=new bool[129];
+                int prior=-1;
+                for(int k=2*a;k<=2*b;k++){
+                    double x=(2.0+Math.Max(0,k*.5-start))/e,y=(2.0+Math.Max(0,end-k*.5))/f;
+                    if(x>2||y>2||x+y<oxygen.Low||x+y>oxygen.High){prior=-1;continue;}
+                    int index=(int)(32*(4-one*x-two*y));
+                    if(prior<0)prior=index;
+                    for(int j=Math.Min(index,prior);j<=Math.Max(index,prior);j++)marked[j]=true;
+                    prior=index;
+                }
+                var first=new HeatWaterBalance.FixedCooling(air,free,1,.5,e,one,2);
+                var second=new HeatWaterBalance.FixedCooling(air,free,1,.5,f,two,2);
+                var parts=FlightWork.TotalWater(start,new Limits(a,b),end,first,second,oxygen);
+                int run=0;
+                for(int i=0;i<marked.Length;i++){
+                    if(!marked[i])continue;
+                    int last=i;
+                    while(last+1<marked.Length&&marked[last+1])last++;
+                    if(run>=parts.Length||!Near(parts[run].Low.Value,i/32.0-3)||
+                        !Near(parts[run].High.Value,last/32.0-3))throw new Exception("Net water endpoint "+total);
+                    run++;i=last;
+                }
+                if(run!=parts.Length)throw new Exception("Extra water range "+total);
+                if(run>0)fit++;if(run>1)split++;total++;
+            }
+            Check(total==17280&&fit==7020&&split==168,
+                "17.280 örnekte iki adımın ısı, su ve oksijen hesabı bağımsız taramayla aynı, 168 ayrık sonuç var");
+            var fixedStep=FixedStep(4,new Limits(.5,1),new Limits(-.5,0));
+            var open=FlightWork.TotalWater(1,free,2,fixedStep,fixedStep,free);
+            var zero=new Limits(0,0);
+            Check(open.Length==1&&open[0].Low==-.5&&open[0].High==-.25&&
+                FlightWork.TotalWater(1,free,2,fixedStep,fixedStep,zero).Length==0&&
+                FlightWork.TotalWater(1,new Limits(4,5),2,fixedStep,fixedStep,free).Length==0,
+                "Açık oksijen sınırı, sıfır tüketim ve ulaşılamayan ara enerji ayrılıyor");
+        }
         static void TotalAirChecks(){
+            WaterGapChecks();
             var example=TotalAirRows();
             Check(example[0][6]==1.75&&example[0][7]==2.5&&example[2][5]==1.75&&example[4][6]==1.5&&
                 example[4][7]==2&&example[5][5]==example[6][5],

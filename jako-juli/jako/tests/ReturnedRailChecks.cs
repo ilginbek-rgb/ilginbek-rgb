@@ -45,6 +45,32 @@ namespace Tunek
                 if(mode==2)expected+=axis*(i%2==1?1:-1);
                 var normal=new Vector(-axis.Y,axis.X);
                 if(mode>=6&&mode<=8)expected+=(i%2==1?1:-1)*(mode==6?normal:axis*(mode==7?.75:1)+normal*.01);
+                // Vary the seventh report around the speed guard. Estimate
+                // the incoming tangent independently of the clock formula.
+                double[] probe=null;
+                if(mode>=11&&mode<=14){
+                    expected+=(i%2==1?1:-1)*normal;
+                    if(i==7){
+                        if(mode==12)expected-=axis*.47;
+                        if(mode==13)expected-=axis*.50;
+                        if(mode==14)expected-=axis*.474+normal*.65;
+                        var chord=expected-pos;
+                        double z=toDepth-priorZ,along=Vector.Multiply(axis,chord);
+                        double length=Math.Sqrt(chord.LengthSquared+z*z);
+                        probe=new double[10];
+                        probe[0]=Vector.Multiply(expected-goal,axis);
+                        probe[1]=Vector.Multiply(expected-goal,normal);
+                        for(int k=0;k<2;k++){
+                            double dt=k==0?.025:1e-7;
+                            double u=AirProgress(phase-dt/LegSeconds(b));
+                            var step=pos-OnPath(goal,u);
+                            double dz=priorZ-DepthAt(u);
+                            probe[2+2*k]=.25*Vector.Multiply(axis,step)/(dt*along);
+                            probe[3+2*k]=.25*Math.Sqrt(step.LengthSquared+dz*dz)/(dt*length);
+                        }
+                        probe[7]=speed;probe[8]=depth?1:0;probe[9]=side;
+                    }
+                }
                 if(mode==9)expected+=normal*1.51;
                 if(mode==10)expected+=axis*.75+normal*1.31;
                 for(int pass=0;pass<=count;pass++){
@@ -79,9 +105,11 @@ namespace Tunek
                         throw new Exception("New solid lost when endpoint returned");
                     return new[]{(double)crossings.Count};
                 }
-                // The final pure transverse change exceeds the existing
-                // measured-speed guard. Mixed shifts leave enough room.
-                if(mode>=6&&mode<=8&&gripClock.Lateral!=(mode!=6||i<7))
+                if(probe!=null){
+                    probe[6]=gripClock.Lateral?1:0;
+                    return probe;
+                }
+                if(mode>=6&&mode<=8&&!gripClock.Lateral)
                     throw new Exception("Lateral speed guard "+i);
                 var now=OnPath(goal,AirProgress(phase));
                 if((now-pos).Length>1e-8||Math.Abs(DepthAt(AirProgress(phase))-priorZ)>1e-8)
@@ -254,20 +282,43 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] BrakeTangentRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1}){
+                foreach(bool depth in new[]{false,true})foreach(double speed in new[]{250.0,400,475}){
+                    var b=Fresh();
+                    rows.Add(b.Room.ReturnedRail(b,side,speed,11,0,depth));
+                }
+                for(int mode=12;mode<=14;mode++){
+                    var b=Fresh();
+                    rows.Add(b.Room.ReturnedRail(b,side,400,mode,0,false));
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BrakeTangentChecks(){
+            var rows=BrakeTangentRows();
+            int retained=0,both=0,full=0;
+            foreach(var r in rows){
+                if(!(r[2]>2.8&&r[3]>2.8))throw new Exception("Expected the mean to exceed the limit");
+                if(r[4]<=2.8&&r[5]<=2.8)retained++;
+                else if(r[4]>2.8&&r[5]>2.8)both++;
+                else if(r[4]<2.8&&r[5]>2.8)full++;
+                if((r[6]==1)!=(r[4]<=2.8&&r[5]<=2.8))throw new Exception("BrakeTangent guard "+String.Join(",",r));
+            }
+            Check(rows.Length==18&&retained==14&&both==2&&full==2,
+                "18 frenleme örneğinde ortalama hız sınırı aşıyor, anlık hız 14 geçişe izin veriyor ve dördünü eliyor");
+        }
         static void LateralGripChecks(){
+            BrakeTangentChecks();
             var rows=LateralGripRows();
-            int replanned=0;
             foreach(var r in rows){
                 if(!Near(r[13],800+r[5]))throw new Exception("Lateral endpoint");
-                if(r[5]==0){
-                    if(!(r[9]<.12&&r[10]<.43&&r[11]<.05&&r[12]<.12))
-                        throw new Exception("Replanned lateral timing "+String.Join(",",r));
-                    replanned++;
-                }else if(!(Near(r[9],r[5])&&r[10]<1e-8&&r[11]<1e-8&&r[12]<1e-8))
+                if(!(Near(r[9],r[5])&&r[10]<1e-8&&r[11]<1e-8&&r[12]<1e-8))
                     throw new Exception("Lateral timing "+String.Join(",",r));
             }
-            Check(rows.Length==216&&replanned==72,
-                "144 yaklaşmada iki eksenli düzeltme frenlemeyi koruyor, 72 salt yanal dizide son adımda hız sınırı geçerli");
+            Check(rows.Length==216,
+                "144 iki eksenli ve 72 salt yanal düzeltmede konum, derinlik ve frenleme süresi korunuyor");
         }
         static void SlopedGripChecks(){
             LateralGripChecks();

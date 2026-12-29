@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son düzeltme anındaki hız
+
+İki saniyelik yaklaşmanın 1,75’inci saniyesinde kavrama noktası yana bir piksel kaydı. İleri hızı kalan süreyle çarpıp ileride kalan mesafeye böldük. Başlangıç hızı 400 piksel/s ve derinlik sabitken son 25 milisaniyenin ortalamasıyla oran 2,911 çıktı. Aynı andaki hızla 2,697 oldu. Hesaptaki sınır hâlâ 2,8.
+
+Yanal düzeltmesi zaten sürmekte olan bir yaklaşmada ortalama yüksek çıkarsa [uçuş motoru](src/RoomTravel.cs) artık [anlık hızın üst sınırını](src/GripClock.cs) hesaplayabiliyor. Hem ileri hareketi hem de üç boyutlu hareketin tamamını denetliyor. Derinlik eğrisindeki parçaların birleştiği noktaların iki tarafını da hesaba katıyor. Engel ve yol uzunluğu denetimleri korunuyor.
+
+[0,1 mikrosaniyelik bağımsız konum farkı hesabı](tests/ReturnedRailChecks.cs) 18 durumda da aynı sonucu verdi. Dördünde yolun yeniden hesaplanması gerekti. Bir örnekte ileri eksendeki 2,79993 sınırın altında kalırken üç boyutlu oran 2,80032 ile sınırı aştı. [`-Braking` ile sonuçları görüntüleyebilirsin](tests/Measure-SupportEdge.ps1). [Önceden kesintiye uğrayan 72 yaklaşmada](#kavrama-noktası-yana-kayınca) ileri eksendeki hata 0,00000001 pikselin altında kaldı.
+
+[Sevda papağanlarıyla yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan bir tüneğe yaklaşmayı ölçtü. Buradaki 2,8 sınırı hareket hesabımıza ait. Bu değişiklikle henüz canlı oturumda bir iniş ölçmedik.
+
+## Kısmen görünen iki nesne
+
+Aynı sınıftaki iki nesnenin kenarları kapandı ama ikisi de hâlâ seçilebiliyordu. İkisi tamamen kaybolduğunda [sözcük tahmini](src/SightForecast.cs) konumlarını çoktan unutmuştu. Sonraki tek bir görüntüyü doğrulama saydı. Artık tahmin için geçici olarak iki dikdörtgen saklanabiliyor. Bakışın geri dönmesi, yeni kare gelmeden kaybolan nesneyi yeniden görünür saydırmıyor.
+
+[Önceden erken isabet sayılan 160 dizinin](tests/MemberLossChecks.cs) 64’üne artık puan verilmiyor. 32’sinde doğrulama var ama başlangıç belirsiz. Dört ayrı kontrolde bir tarafı kapattıktan sonra ya aynı tarafı tekrar kapattık ya da taraf değiştirdik. Yalnızca kesintisiz görünen nesneye ait kanıt korundu. [`-Clipped` ile sonuçları görüntüleyebilirsin](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesnelerle yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/) görüş ile belleği ayrı ele almamıza dayanak oldu. Bu kontroller bir sözcük bağlantısına hangi görüntülerin kanıt sağladığını ölçüyor. Sözcüğün anlaşıldığını göstermiyor.
+
 ## Kavrama noktası yana kayınca
 
 Kavrama noktasını 250 milisaniye arayla yedi kez ileri ve geri kaydırdık. Her seferinde uçuş doğrultusunda 1 piksel, yana doğru 0,01 piksel hareket etti. Başlangıç hızı 400 piksel/s ve derinlik sabitken 1,5 saniye sonra beklenen ileri konum 725,458 pikseldi. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) 713,331 piksele ulaştı. Uçuş boyunca beklenen konumdan ileri eksendeki en büyük sapma 13,092 piksel oldu.
