@@ -36,6 +36,21 @@ namespace Tunek
         internal double? WaterChangeMg {
             get{return Finite(GainMg-OtherLossMg-EvaporatedMg);}
         }
+        // Equivalent change of the whole mass at a fixed heat capacity.
+        // Never substitute a surface or core temperature for this average.
+        internal double? MeanChangeK(double? capacityJPerKgK){
+            ValidateCapacity(capacityJPerKgK);
+            return Finite(StoredJ/capacityJPerKgK);
+        }
+        internal static double? HeatPerKg(double? changeK,double? capacityJPerKgK){
+            ValidateCapacity(capacityJPerKgK);
+            Validate(changeK,"changeK",true);
+            return Finite(changeK*capacityJPerKgK);
+        }
+        static void ValidateCapacity(double? capacityJPerKgK){
+            Validate(capacityJPerKgK,"capacityJPerKgK");
+            if(capacityJPerKgK==0)throw new ArgumentOutOfRangeException("capacityJPerKgK");
+        }
         internal HeatWaterBalance(){
             MetabolicJ=WorkOutJ=DryOutJ=EvaporativeJ=0;
             EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;

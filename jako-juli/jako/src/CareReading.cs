@@ -117,8 +117,8 @@ namespace Tunek
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
                     if(pads.Sequence(0).Scored>0||pads.Sequence(1).Scored>0){
-                        r.FootDetail+="\n125 ms içinde diğer parmaklarda artış · Ortalama tahmin hatası (0 en iyi)";
-                        r.FootDetail+="\nGenel / ilk parmaklara göre / yakın geçmiş · Bu oturum";
+                        r.FootDetail+="\nİlk ölçümden sonraki 125 ms · Ortalama tahmin hatası (0 en iyi)";
+                        r.FootDetail+="\nDiğer parmaklarda artış · Genel / ilk grup / yakın geçmiş · Bu oturum";
                         r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0))+"    Sağ  "+SequenceLine(pads.Sequence(1));
                     }
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";

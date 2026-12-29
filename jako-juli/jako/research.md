@@ -14,11 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a forecast can start
+
+A pulse can have an early simulated time and still require a later pressure reading for its calculation. In the [pressure fixture](tests/ToeBoundaryChecks.cs) the first two toes rose to 0.72 and 0.50 between 250 and 350 ms. Both builds placed their first rising pulses at 291 and 299 ms. At 474 ms the previous build had already completed one event with toe 1 as the leader and toes 2 and 3 as followers. The new build waited until 475 ms. Toes 1 and 2 started the forecast together. Toe 3 was the only follower.
+
+The [relay](src/PlantarAfferents.cs) marks the last grid tick reconstructed from each input. A forecast uses the rising toes in that opening sample and scores only the next 125 grid ticks. An interrupted group supplies no outcome. Sampling frequency still matters because it changes what is already known when the forecast starts.
+
+We varied the sample interval from 1 to 125 ms across six settings, tested nine lags and swept every integer sampling phase. Of 2,799 synthetic pairs, 655 belonged to one input, 1,480 fell inside the forecast and 664 came later. These counts describe the chosen grid. With 50 ms samples and a 25 ms lag, 25 phases grouped the pulses and 25 separated them. The 120 earlier events with one tick per sample kept identical scores.
+
+[The Alex Studies, chapter 1](https://ereader.perlego.com/1/book/1812692/7) motivates keeping first responses distinct from later learning. We apply that distinction to data availability. This calculation tests the timing of the model alone. Run [Measure-ToeBoundary.ps1](tests/Measure-ToeBoundary.ps1) with `-ChecksFolder` pointing to the test build. Add `-Ramps` to see the two onset times and digit masks.
+
+## When precision changes the ranking
+
+We reused the [moving branch](research.md#entry-speed-on-a-moving-branch) with horizontal motion at 40 Hz. Each comparison kept the current endpoint and tangent exact. We estimated incoming speed from positions 25 ms apart using either the last two or a quadratic through the last three. The table gives the largest change in the upper edge of the body box compared with the analytic speed.
+
+| Positions used for speed | Two positions | Three positions |
+|---|---:|---:|
+| Full precision | 0.11292 px | 0.01542 px |
+| Rounded to pixels | 0.50003 px | 0.84919 px |
+
+The three-point formula amplifies some rounding errors. The same reversal appeared with a fixed branch and with vertical motion. The [1,140 comparisons](tests/Measure-SpeedEstimate.ps1) cover 95 times, three geometries, two precision levels and two estimators. This experiment runs only in the test assembly. It does not establish how the running app samples position.
+
 ## Which toes follow
 
-For each foot the [predictor](src/ToeSequence.cs) waits for 250 ms without rising pulses. The first rising pulse starts a group that includes every toe firing in that millisecond. For every other toe it estimates whether a rising pulse will arrive in the next 125 ms. A second spike from the same toe adds no evidence. With four leaders there is nothing to predict. A gap cancels an unfinished observation. The session keeps completed counts in memory.
+For each foot the [predictor](src/ToeSequence.cs) waits for 250 ms without rising pulses. All toes with a rising pulse in the opening pressure sample form one group. For every other toe it estimates whether a rising pulse will arrive in the next 125 ms. A second spike from the same toe adds no evidence. With four leaders there is nothing to predict. A gap cancels an unfinished observation. The session keeps completed counts in memory.
 
-All three estimates use (hits + 1) / (eligible observations + 2). The first pools observations for that toe across starting groups. The second keeps groups separate. The third gives earlier observations in the same group half their weight after four further matching events. We freeze the estimates at onset, score the mean squared error over eligible toes, then update the counts. A new group contributes its first example only to learning. The [panel](src/CareReading.cs#L116-L125) averages equally over scored events. Smaller is better.
+All three estimates use (hits + 1) / (eligible observations + 2). The first pools observations for that toe across starting groups. The second keeps groups separate. The third gives earlier observations in the same group half their weight after four further matching events. We freeze the estimates at the end of the opening sample, score the mean squared error over eligible toes, then update the counts. A new group contributes its first example only to learning. The [panel](src/CareReading.cs#L116-L125) averages equally over scored events. Smaller is better.
 
 | Artificial sequence | Pooled | By starting group | Recent |
 |---|---:|---:|---:|
@@ -28,7 +49,7 @@ All three estimates use (hits + 1) / (eligible observations + 2). The first pool
 
 The [control](tests/ToeSequenceChecks.cs) alternates leaders 1 and 2. Toes 3 and 4 follow respectively after 100 ms, with the mapping changed as shown. Each series has 40 events, 38 scored. The balanced case shows the cost of retaining an unhelpful distinction. In a separate pressure test, reading each sample five times preserved the same three scores at 1, 10, 25 and 50 ms steps. The millisecond grid interpolates between measured endpoints. These times belong to the simulation.
 
-Look just at events 21–40 after the reversal. The recent estimate scored 0.18578, ahead of the long history at 0.32723 but behind pooling at 0.17349. The full-series average hides this cost. The score concerns a reconstructed pulse stream. A measured frame can bound both the first pulse and a later one.
+Look just at events 21–40 after the reversal. The recent estimate scored 0.18578, ahead of the long history at 0.32723 but behind pooling at 0.17349. The full-series average hides this cost. The score concerns a reconstructed pulse stream. A single input can contain more than one reconstructed rise. These rises now belong to the same starting group.
 
 The first-response comparisons in [*The Alex Studies*, chapter 1](https://ereader.perlego.com/1/book/1812692/7) informed the ordering of scoring and learning. The task here assesses sensory prediction alone. [Export the three series](tests/Measure-ToeSequence.ps1) with `-ChecksFolder` pointing to the test build.
 

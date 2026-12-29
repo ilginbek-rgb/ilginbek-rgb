@@ -27,3 +27,7 @@ resting_metabolic_power,Eolophus roseicapilla,7,4,4 birds,before panting onset a
 evaporative_heat_loss,Eolophus roseicapilla,7,4,4 birds,before panting onset at stable air temperature,1.26,W,whole bird,mean,0.64,SD,methods_and_results,Table 2 footnote c,https://doi.org/10.1242/jeb.168930
 resting_metabolic_power,Eolophus roseicapilla,7,4,4 birds,after panting onset at stable air temperature,2.50,W,whole bird,mean,0.44,SD,methods_and_results,Table 2 footnote c,https://doi.org/10.1242/jeb.168930
 evaporative_heat_loss,Eolophus roseicapilla,7,4,4 birds,after panting onset at stable air temperature,2.51,W,whole bird,mean,0.98,SD,methods_and_results,Table 2 footnote c,https://doi.org/10.1242/jeb.168930
+minimum_response_latency,Columba livia,13,NA,8 tactile units,electrical stimulation of trigeminal receptive fields,0.6,ms,unit,mean,,,results_checked,p 848,https://doi.org/10.1037/h0077169
+body_mass,Galerida cristata,6,6,6 birds,crested lark study group,33,g,whole bird,mean,1.3,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/
+temperature_change_rate,Galerida cristata,6,6,6 birds,air at 45 C,0.5,K/h,body temperature,mean,0.18,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/
+heat_storage_rate,Galerida cristata,6,6,6 birds,air at 45 C,59,J/h,whole bird,estimated mean,19.9,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/

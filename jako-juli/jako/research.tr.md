@@ -14,11 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tahmin ne zaman başlıyor
+
+Bir atımın simülasyondaki zamanı erken olsa da onu hesaplamak için daha geç gelen bir ölçüm gerekebilir. [Basınç örneğinde](tests/ToeBoundaryChecks.cs) ilk iki parmağın yükü 250 ile 350 ms arasında 0,72 ve 0,50’ye çıktı. İki sürüm de ilk artış atımlarını 291 ve 299 ms olarak hesapladı. Önceki sürüm 474. milisaniyede olayı çoktan tamamlamıştı. İlk parmağı 2. ve 3. parmak izliyordu. Yeni sürüm 475. milisaniyeye kadar bekledi. İlk iki parmağı birlikte başlangıç grubuna aldı. Yalnız 3. parmak onları izledi.
+
+[Aktarım devresi](src/PlantarAfferents.cs) her ölçümle hesaplanan son zaman adımını işaretliyor. İlk ölçümde artış atımı veren parmaklar birlikte tahmine giriyor. Yalnızca sonraki 125 adım puanlanıyor. Ölçüm yarıda kesilirse sonuç üretilmiyor. Örnekleme aralığı, tahmin başlarken eldeki bilgiyi hâlâ etkiliyor.
+
+1 ile 125 ms arasında altı örnekleme aralığını ve dokuz gecikmeyi her tam milisaniyelik başlangıç kaymasında inceledik. 2.799 yapay çiftin 655’i aynı ölçümdeydi, 1.480’i tahmin aralığında, 664’ü daha sonraydı. Bunlar seçilen örneklere ait sayılar. 50 ms örnekleme ve 25 ms gecikmede 25 başlangıçta iki atım birleşti, diğer 25’inde ayrıldı. Her ölçümün tek adım olduğu önceki 120 olayın puanları aynı kaldı.
+
+[*The Alex Studies* kitabının 1. bölümü](https://ereader.perlego.com/1/book/1812692/7) ilk yanıtı sonraki öğrenmeden ayırmaya esin verdi. Burada bu ayrımı verinin geliş zamanına uyguladık. Yalnızca modelin zamanlamasını ölçtük. [Measure-ToeBoundary.ps1](tests/Measure-ToeBoundary.ps1) için test klasörünü `-ChecksFolder` ile verin. `-Ramps` seçeneği ilk atım sürelerini ve parmak gruplarını gösterir.
+
+## Konum hassasiyeti sıralamayı değiştirince
+
+[Yatayda hareket eden dalı](research.tr.md#hareketli-dala-yaklaşma-hızı) 40 Hz ile yeniden inceledik. Her karşılaştırmada dalın uç konumunu ve teğeti tam hassasiyetle koruduk. Giriş hızını 25 ms arayla alınan iki konumdan veya üç konumdan geçen bir parabolden hesapladık. Tabloda analitik hızla hesaplanan gövde çerçevesinin üst kenarına göre en büyük fark var.
+
+| Hız hesabındaki konumlar | İki konum | Üç konum |
+|---|---:|---:|
+| Tam hassasiyet | 0,11292 piksel | 0,01542 piksel |
+| Piksele yuvarlanmış | 0,50003 piksel | 0,84919 piksel |
+
+Üç noktalı hesap bazı yuvarlama hatalarını büyütüyor. Sabit ve düşeyde hareketli dalda da sıralama tersine döndü. [1.140 karşılaştırma](tests/Measure-SpeedEstimate.ps1) 95 zamanı, üç geometriyi, iki hassasiyet düzeyini ve iki hız hesabını kapsıyor. Bu hesap yalnızca test derlemesinde çalışıyor. Açık uygulamanın gerçek konum hassasiyetini belirlemiyor.
+
 ## Hangi parmaklar izliyor
 
-[Tahmin devresi](src/ToeSequence.cs) her ayakta 250 ms boyunca artış atımı olmamasını bekliyor. Sonraki ilk artışta aynı milisaniyede atım üreten parmaklar tek grup sayılıyor. Geri kalan her parmak için önümüzdeki 125 ms içinde artış atımı gelme olasılığı hesaplanıyor. Aynı parmağın yinelenen atımları tek gözlem. Dört parmak birlikte başlarsa tahmin edilecek parmak kalmıyor. Ölçüm kesilirse yarım olay iptal ediliyor. Tamamlanmış gözlemlerin sayıları oturum boyunca korunuyor.
+[Tahmin devresi](src/ToeSequence.cs) her ayakta 250 ms boyunca artış atımı olmamasını bekliyor. İlk artışı içeren basınç ölçümünde artış atımı veren parmaklar tek grup sayılıyor. Geri kalan her parmak için önümüzdeki 125 ms içinde artış atımı gelme olasılığı hesaplanıyor. Aynı parmağın yinelenen atımları tek gözlem. Dört parmak birlikte başlarsa tahmin edilecek parmak kalmıyor. Ölçüm kesilirse yarım olay iptal ediliyor. Tamamlanmış gözlemlerin sayıları oturum boyunca korunuyor.
 
-Üç hesapta da (atım görülen olay + 1) / (değerlendirilebilir olay + 2) oranını kullanıyoruz. Birincisi her parmağın tüm başlangıç gruplarını birleştiriyor. İkincisi grupları ayırıyor. Üçüncüsünde aynı gruptan dört yeni olay tamamlanınca eski gözlemin ağırlığı yarıya iniyor. İlk atımda tahminleri sabitliyoruz. Sonrasında diğer parmakların hata karelerinin ortalamasını alıp en son sayaçları güncelliyoruz. Yeni bir grubun ilk örneği sadece öğrenmeye katılıyor. [Gösterge](src/CareReading.cs#L116-L125) puanlanan olayları eşit ağırlıkla ortalıyor. Hatanın düşük olması daha isabetli bir tahmini gösteriyor.
+Üç hesapta da (atım görülen olay + 1) / (değerlendirilebilir olay + 2) oranını kullanıyoruz. Birincisi her parmağın tüm başlangıç gruplarını birleştiriyor. İkincisi grupları ayırıyor. Üçüncüsünde aynı gruptan dört yeni olay tamamlanınca eski gözlemin ağırlığı yarıya iniyor. İlk ölçümün sonunda tahminleri sabitliyoruz. Sonrasında diğer parmakların hata karelerinin ortalamasını alıp en son sayaçları güncelliyoruz. Yeni bir grubun ilk örneği sadece öğrenmeye katılıyor. [Gösterge](src/CareReading.cs#L116-L125) puanlanan olayları eşit ağırlıkla ortalıyor. Hatanın düşük olması daha isabetli bir tahmini gösteriyor.
 
 | Yapay sıra | Genel | Başlangıç grubuna göre | Yakın geçmiş ağırlıklı |
 |---|---:|---:|---:|
@@ -28,7 +49,7 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 [Karşılaştırmada](tests/ToeSequenceChecks.cs) 1. ve 2. parmaklar sırayla başlıyor. 100 ms sonra sırasıyla 3. veya 4. parmak geliyor. Eşleşme tablodaki gibi değişiyor. Her dizide 40 olayın 38’i puanlandı. Son satır, bilgi sağlamayan bir ayrımın hatayı büyütebildiğini gösteriyor. Ayrı bir basınç kontrolünde 1, 10, 25 ve 50 ms aralıklı her örneği beş kez okumak aynı üç puanı verdi. Milisaniyelik değerler iki ölçüm arasından hesaplanıyor. Süreler simülasyona ait.
 
-Sadece tersine dönüşten sonraki 21–40. olaylara bakınca yakın geçmişin hatası 0,18578 oldu. Bu değer tüm geçmişi kullanan 0,32723’ten iyi, genel hesabın 0,17349 değerinden kötü. Dizinin ortalaması bu farkı gizliyor. Puan, ölçümler arasında hesaplanan atımlara ait. Aynı kare hem ilk hem sonraki atımın hesabında kullanılabilir.
+Sadece tersine dönüşten sonraki 21–40. olaylara bakınca yakın geçmişin hatası 0,18578 oldu. Bu değer tüm geçmişi kullanan 0,32723’ten iyi, genel hesabın 0,17349 değerinden kötü. Dizinin ortalaması bu farkı gizliyor. Puan, ölçümler arasında hesaplanan atımlara ait. Aynı ölçümden hesaplanan birden çok artış atımı artık aynı başlangıç grubunda yer alıyor.
 
 [*The Alex Studies* kitabının 1. bölümündeki](https://ereader.perlego.com/1/book/1812692/7) ilk yanıt karşılaştırmaları, puanlama ve öğrenmenin sırasına esin verdi. Burada yalnızca duyu sinyalinin tahminini ölçüyoruz. [Üç diziyi çıkarmak](tests/Measure-ToeSequence.ps1) için derlenen test klasörü `-ChecksFolder` ile veriliyor.
 

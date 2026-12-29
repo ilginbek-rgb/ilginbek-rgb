@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Geç kalmış bir tahmin
+
+Yapay basınç kaydında iki parmağın ilk atımları 291. ve 299. milisaniyedeydi. İkisini de ancak 350. milisaniyedeki ölçümle hesaplayabildik. Önceki sürüm ikinci parmağı ilkinden sonra gelen bir sonuç sayıyordu. [Yeni hesap](research.tr.md#tahmin-ne-zaman-başlıyor) ikisini birlikte başlangıç bilgisi olarak alıyor. Yalnızca üçüncü parmak daha sonra gelen yanıt sayıldı.
+
+Ayrı hesaplarda [aynı sıcaklık artışına](biology.tr.md#aynı-ısınma-farklı-su-kaybı) farklı su kayıpları eşlik etti. Konumları piksele yuvarlamak da [iki hız tahmininin](research.tr.md#konum-hassasiyeti-sıralamayı-değiştirince) başarı sırasını tersine çevirdi. Açık kaynak sürümü ayrı kopyada 180 teknik kontrolden geçti. Çalışan oturuma ve hareket kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Önce hangi parmağın yük aldığı önemli mi?
 
 [Duyu modelinde](research.tr.md#hangi-parmaklar-izliyor) aynı iki başlangıcı üç farklı sırayla eşleştirdik. Sıra sabitken ilk parmağı hesaba katmak ortalama tahmin hatasını 0,184’ten 0,018’e indirdi. Eşleşme iki olayda bir değiştiğinde daha basit tahmin kazandı. Ayak göstergesinde her ayağın hatası ayrı görünüyor. Yalnızca tamamlanan gözlemler sayılıyor.

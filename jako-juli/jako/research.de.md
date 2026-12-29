@@ -14,11 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ab wann eine Vorhersage möglich ist
+
+Die Berechnung eines frühen Impulses kann eine spätere Druckmessung erfordern. Im [Druckbeispiel](tests/ToeBoundaryChecks.cs) stieg die Last der ersten beiden Zehen zwischen 250 und 350 ms auf 0,72 und 0,50. Beide Fassungen berechneten die ersten Anstiegsimpulse bei 291 und 299 ms. Bei 474 ms hatte die vorige Version den Fall bereits abgeschlossen. Auf Zehe 1 folgten dort Zehen 2 und 3. Die neue Fassung wartete bis 475 ms. Zehen 1 und 2 bildeten die Anfangsgruppe. Nur Zehe 3 folgte.
+
+Das [Relais](src/PlantarAfferents.cs) kennzeichnet den letzten aus jeder Messung berechneten Zeitschritt. Die Vorhersage verwendet alle Zehen mit Anstiegsimpuls in der ersten Messung und bewertet erst die folgenden 125 Schritte. Eine unterbrochene Gruppe liefert kein Ergebnis. Der Abtastabstand bestimmt weiterhin, welche Informationen beim Start bereits vorliegen.
+
+Wir verglichen sechs Abtastabstände zwischen 1 und 125 ms und neun Verzögerungen über alle ganzzahligen Abtastphasen. Von 2.799 künstlichen Paaren gehörten 655 zum selben Eingang, 1.480 lagen im Vorhersagefenster und 664 danach. Die Häufigkeiten gelten für dieses Raster. Bei 50 ms Abtastabstand und 25 ms Verzögerung gehörten die Impulse in 25 Phasen zusammen und in 25 zu verschiedenen Messungen. Für die bisherigen 120 Ereignisse mit einem Schritt pro Messung blieben alle Bewertungen gleich.
+
+[*The Alex Studies*, Kapitel 1](https://ereader.perlego.com/1/book/1812692/7) regte die Trennung von erster Antwort und späterem Lernen an. Hier übertragen wir den Gedanken auf die Verfügbarkeit der Messungen und prüfen allein das Zeitverhalten des Modells. [Measure-ToeBoundary.ps1](tests/Measure-ToeBoundary.ps1) erhält den Testordner über `-ChecksFolder`. Mit `-Ramps` zeigt es die beiden Zeitpunkte und die Zehenmasken.
+
+## Wenn die Genauigkeit die Rangfolge ändert
+
+Für den [horizontal bewegten Ast](research.de.md#anfluggeschwindigkeit-am-bewegten-ast) nutzten wir 40 Hz. Der aktuelle Endpunkt und die Tangente blieben exakt. Für die Geschwindigkeit verwendeten wir zwei Positionen im Abstand von 25 ms oder eine Parabel durch drei Positionen. Die Tabelle zeigt die maximale Änderung der Oberkante des Körperrahmens gegenüber der analytischen Geschwindigkeit.
+
+| Positionen zur Schätzung | Zwei Positionen | Drei Positionen |
+|---|---:|---:|
+| Volle Genauigkeit | 0,11292 px | 0,01542 px |
+| Auf Pixel gerundet | 0,50003 px | 0,84919 px |
+
+Die Dreipunktformel verstärkt manche Rundungsfehler. Auch am festen und am vertikal bewegten Ast kehrte sich die Reihenfolge um. Die [1.140 Vergleiche](tests/Measure-SpeedEstimate.ps1) umfassen 95 Zeitpunkte, drei Geometrien, zwei Genauigkeitsstufen und zwei Schätzverfahren. Die Rechnung läuft nur im Testprogramm. Die tatsächliche Positionsauflösung der laufenden Anwendung bleibt offen.
+
 ## Welche Zehen folgen
 
-Die [Vorhersage](src/ToeSequence.cs) wartet je Fuß auf 250 ms ohne Anstiegsimpulse. Alle Zehen, die beim nächsten Anstieg in derselben Millisekunde feuern, bilden eine Gruppe. Für jede übrige Zehe schätzen wir die Wahrscheinlichkeit eines Anstiegsimpulses in den folgenden 125 ms. Wiederholte Impulse zählen nur einmal. Beginnen alle vier Zehen gemeinsam, bleibt keine Vorhersage. Eine Messlücke verwirft den offenen Fall. Abgeschlossene Beobachtungen bleiben für diese Sitzung erhalten.
+Die [Vorhersage](src/ToeSequence.cs) wartet je Fuß auf 250 ms ohne Anstiegsimpulse. Alle Zehen mit Anstiegsimpuls in der ersten Druckmessung bilden eine Gruppe. Für jede übrige Zehe schätzen wir die Wahrscheinlichkeit eines Anstiegsimpulses in den folgenden 125 ms. Wiederholte Impulse zählen nur einmal. Beginnen alle vier Zehen gemeinsam, bleibt keine Vorhersage. Eine Messlücke verwirft den offenen Fall. Abgeschlossene Beobachtungen bleiben für diese Sitzung erhalten.
 
-Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). Die erste fasst je Zehe alle Anfangsgruppen zusammen. Die zweite trennt die Gruppen. Bei der dritten halbiert sich das Gewicht einer früheren Beobachtung nach vier weiteren passenden Ereignissen. Wir halten die Vorhersagen beim ersten Impuls fest, berechnen den mittleren quadratischen Fehler über die übrigen Zehen und aktualisieren erst danach die Zähler. Das erste Beispiel einer Gruppe dient nur zum Lernen. Die [Anzeige](src/CareReading.cs#L116-L125) gewichtet jedes bewertete Ereignis gleich. Kleinere Fehler sind besser.
+Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). Die erste fasst je Zehe alle Anfangsgruppen zusammen. Die zweite trennt die Gruppen. Bei der dritten halbiert sich das Gewicht einer früheren Beobachtung nach vier weiteren passenden Ereignissen. Wir halten die Vorhersagen am Ende der ersten Messung fest, berechnen den mittleren quadratischen Fehler über die übrigen Zehen und aktualisieren erst danach die Zähler. Das erste Beispiel einer Gruppe dient nur zum Lernen. Die [Anzeige](src/CareReading.cs#L116-L125) gewichtet jedes bewertete Ereignis gleich. Kleinere Fehler sind besser.
 
 | Künstliche Folge | Zusammen | Nach Anfangsgruppe | Jüngere Ereignisse stärker gewichtet |
 |---|---:|---:|---:|
@@ -28,7 +49,7 @@ Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). 
 
 In der [Kontrolle](tests/ToeSequenceChecks.cs) beginnen abwechselnd Zehen 1 und 2. Nach 100 ms folgt jeweils Zehe 3 oder 4. Die Zuordnung wechselt wie angegeben. Jede Reihe umfasst 40 Ereignisse, davon 38 bewertet. Die letzte Reihe zeigt, wie eine Aufteilung ohne Vorhersagewert die Fehler erhöht. Im separaten Drucktest blieben die drei Bewertungen bei 1, 10, 25 und 50 ms Abtastabstand auch nach fünffachem Einlesen jedes Werts gleich. Das Millisekundenraster interpoliert zwischen Messungen. Die Zeitwerte gehören zur Simulation.
 
-Betrachtet man nur die Ereignisse 21–40 nach dem Wechsel, erzielt die jüngere Geschichte 0,18578. Das ist besser als 0,32723 mit der gesamten Vorgeschichte, aber schlechter als 0,17349 beim Zusammenfassen. Der Gesamtdurchschnitt verdeckt diesen Nachteil. Die Bewertung gilt für rekonstruierte Impulse. Ein Messwert kann in die Berechnung des ersten und eines späteren Impulses eingehen.
+Betrachtet man nur die Ereignisse 21–40 nach dem Wechsel, erzielt die jüngere Geschichte 0,18578. Das ist besser als 0,32723 mit der gesamten Vorgeschichte, aber schlechter als 0,17349 beim Zusammenfassen. Der Gesamtdurchschnitt verdeckt diesen Nachteil. Die Bewertung gilt für rekonstruierte Impulse. Mehrere aus derselben Messung rekonstruierte Anstiegsimpulse gehören jetzt zur selben Anfangsgruppe.
 
 Die Auswertung erster Antworten in [*The Alex Studies*, Kapitel 1](https://ereader.perlego.com/1/book/1812692/7) regte die Reihenfolge von Bewertung und Lernen an. Hier messen wir allein die Vorhersage von Sinnesignalen. Der [Export](tests/Measure-ToeSequence.ps1) erhält den Testordner über `-ChecksFolder`.
 

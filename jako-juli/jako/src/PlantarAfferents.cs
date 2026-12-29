@@ -121,7 +121,7 @@ namespace Tunek
                 while(ElapsedMs<end){
                     double at=(ElapsedMs+1)*Step;
                     double part=Life.Unit((at-(previous-start))/(now-previous));
-                    Advance(pressure,part);
+                    Advance(pressure,part,ElapsedMs+1==end);
                     ElapsedMs++;
                 }
             }
@@ -131,7 +131,7 @@ namespace Tunek
         void Send(int index,double current){
             terminals[index].Advance(sensors[index].StepCurrent(current));
         }
-        void Advance(double[] pressure,double part){
+        void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             for(int i=0;i<2*Channels;i++){
                 int mask=history[slot+i];
@@ -166,7 +166,7 @@ namespace Tunek
                 }
             }
             // Read only the finished millisecond, after all simultaneous spikes.
-            for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1]);
+            for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
         }
     }
 }

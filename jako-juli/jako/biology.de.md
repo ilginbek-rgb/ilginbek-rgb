@@ -10,6 +10,12 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Gleiche Erwärmung, unterschiedlicher Wasserverlust
+
+In zwei künstlichen Zeiträumen von je 12,5 s speichert das Modell 262,5 J/kg. Im zweiten sinkt die trockene Wärmeabgabe um 12 W/kg und die Verdunstung steigt um 5 mg/(kg s). Bei 2,4 J/mg gleichen sich beide Änderungen in der Wärmebilanz aus. Der Körper verliert dennoch 62,5 mg/kg mehr Wasser. Fehlt der trockene Wärmeaustausch, bleibt die Wasserbilanz erhalten und die Wärmespeicherung offen. Die [Rechnung](body-evidence.md) trennt die für Haubenlerchen angenommene Wärmekapazität von den künstlichen Flüssen. Daraus leiten wir keine Temperatur für Graupapageien ab.
+
+**Zeitmessung.** [Zeigler und Miller](https://doi.org/10.1037/h0077169) fanden bei acht elektrisch gereizten taktilen Einheiten im Trigeminussystem von Tauben eine mittlere minimale Latenz von 0,6 ms. Messort und Art der Reizung begrenzen die Übertragbarkeit. Für Papageienzehen ergibt sich daraus kein Zeitparameter. Entscheidend für die [Vorhersage](src/ToeSequence.cs#L53-L82) ist der Eingang der Messung im Programm. Das Raster von 1 ms kann 0,6 ms nicht auflösen.
+
 ## Wie viel Wasser die Wärme abführt
 
 [McWhorter und Kollegen](https://doi.org/10.1242/jeb.168930) untersuchten Ruhestoffwechsel und Verdunstung bei *Psephotellus varius* und Rosakakadus vor und nach Beginn des Hechelns. Die [Rechnung](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) verwendet ihre Umrechnung von 2,406 J pro mg Wasser und unser Beispielintervall von 60 Sekunden. Beim Rosakakadu entsprechen durchschnittlich 2,51 W Kühlleistung etwa 62,59 mg Wasser in diesem Zeitraum. Das mittlere Körpergewicht bezieht sich auf sieben Tiere, der Leistungsvergleich auf vier. Wir blieben bei Werten pro Vogel. Gespeicherte Wärme und Nettowasseränderung bleiben offen. Mit einer passenden Masse kann das [Modell](src/RestingExchange.cs) die Leistungen auf ein Kilogramm umrechnen.

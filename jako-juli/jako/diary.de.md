@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Eine verspätete Vorhersage
+
+Zwei Zehen erzeugten in einer künstlichen Druckfolge bei 291 und 299 ms ihren ersten Impuls. Beide Zeitpunkte wurden erst mit derselben Messung bei 350 ms bekannt. Die vorige Fassung wertete den zweiten Impuls als Folge des ersten. Die [neue Vorhersage](research.de.md#ab-wann-eine-vorhersage-möglich-ist) verwendet beide Zehen gemeinsam als Eingang. Nur die dritte Zehe zählte als spätere Antwort.
+
+Bei [gleicher Erwärmung](biology.de.md#gleiche-erwärmung-unterschiedlicher-wasserverlust) ergaben sich verschiedene Wasserverluste. Das Runden auf ganze Pixel kehrte außerdem die Rangfolge [zweier Geschwindigkeitsschätzungen](research.de.md#wenn-die-genauigkeit-die-rangfolge-ändert) um. Die öffentliche Fassung bestand 180 gezielte Prüfungen in einer separaten Kopie. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 29. Dezember 2026 · Was verrät die erste Zehe über die nächste?
 
 Im [Sinnesmodell](research.de.md#welche-zehen-folgen) kombinierten wir dieselben beiden Anfangsmuster mit drei verschiedenen Folgen. Bei fester Zuordnung sank der mittlere Vorhersagefehler von 0,184 auf 0,018, wenn die erste Zehe bekannt war. Wechselte die Zuordnung alle zwei Ereignisse, schnitt die einfachere Schätzung besser ab. Die Fußanzeige meldet die Fehler je Fuß. Nur vollständige Beobachtungen zählen.

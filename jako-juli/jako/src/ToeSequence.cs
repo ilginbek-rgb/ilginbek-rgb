@@ -32,22 +32,28 @@ namespace Tunek
             }
         }
         // Row 0 counts all events in which this digit was eligible.
-        // Rows 1..14 preserve simultaneous leaders as a single input.
+        // Rows 1..14 group leaders known from the same pressure observation.
         readonly Evidence[] evidence=new Evidence[15*4];
         readonly double[] pooled=new double[4],byLead=new double[4],recent=new double[4];
-        int quiet,remaining,lead,followed;
+        int quiet,remaining,lead,followed,opening;
         bool score;
         Loss average;
         internal long Completed {get;private set;}
         internal long Scored {get;private set;}
         internal Loss? Last {get;private set;}
+        internal int LastLead {get;private set;}
+        internal int LastFollowers {get;private set;}
         internal Loss? Mean {get{return Scored==0?(Loss?)null:average;}}
         internal void Interrupt(){
             // A gap supplies neither a positive nor a negative example.
-            quiet=remaining=lead=followed=0;
+            quiet=remaining=lead=followed=opening=0;
+            LastLead=LastFollowers=0;
             Last=null;
         }
-        internal void Tick(int rising){
+        // Interpolated ticks up to a pressure sample share its endpoint.
+        // Freeze at its last grid tick. No part of that same sample can
+        // supply an outcome, even when it contains several distinct rises.
+        internal void Tick(int rising,bool endOfSample=true){
             if(rising<0||rising>15)throw new ArgumentOutOfRangeException("rising");
             bool ready=quiet==QuietMs;
             quiet=rising==0?Math.Min(QuietMs,quiet+1):0;
@@ -56,8 +62,12 @@ namespace Tunek
                 if(--remaining==0)Complete();
                 return;
             }
-            if(!ready||rising==0||rising==15)return;
-            lead=rising;followed=0;remaining=HorizonMs;
+            if(opening==0&&!ready)return;
+            opening|=rising;
+            if(opening==0||!endOfSample)return;
+            lead=opening;opening=0;
+            if(lead==15)return;
+            followed=0;remaining=HorizonMs;
             score=true;
             for(int d=0;d<4;d++){
                 if((lead&(1<<d))!=0)continue;
@@ -70,8 +80,9 @@ namespace Tunek
         }
         static double Square(double x){return x*x;}
         void Complete(){
-            // Score the forecasts made at the first pulse. Repeated spikes
-            // on a digit are one binary observation, regardless of amplitude.
+            // Repeated spikes on one digit count once. Leaders are never targets.
+            LastLead=lead;
+            LastFollowers=followed&~lead;
             int n=0;
             var loss=new Loss();
             for(int d=0;d<4;d++){

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A prediction that came too late
+
+Two toes first fired at 291 and 299 ms in a synthetic pressure trace. Both times became available when the same measurement arrived at 350 ms. The previous build included the second toe in the outcome it was learning to predict. The [updated predictor](research.md#when-a-forecast-can-start) groups both as inputs. Only the third toe qualified as a later response.
+
+In separate calculations, [equal warming](biology.md#equal-warming-different-water-loss) concealed different water losses. Rounding positions to pixels also reversed the ranking of [two speed estimates](research.md#when-precision-changes-the-ranking). The public source passed 180 focused checks in isolation. We left the running session and movement decisions untouched.
+
 ## 29 December 2026 · Does the first toe tell us what comes next?
 
 We gave the [sensory model](research.md#which-toes-follow) the same two starting patterns with three different follow-up sequences. When the rule stayed fixed, remembering the first toe cut the mean prediction error from 0.184 to 0.018. When the rule changed every two events, the simpler estimate won. The foot panel reports the errors for each foot separately. Only complete observations count.

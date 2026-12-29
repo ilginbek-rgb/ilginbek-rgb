@@ -10,6 +10,12 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Equal warming, different water loss
+
+In two artificial 12.5 s intervals the model stores 262.5 J/kg. In the second, dry heat loss falls by 12 W/kg while evaporation increases by 5 mg/(kg s). At 2.4 J/mg the changes cancel in the heat budget. The body still loses an extra 62.5 mg/kg of water. Remove the dry heat measurement and the water result survives while heat storage becomes unknown. The [calculation and evidence](body-evidence.md) distinguish a constant heat capacity assumed in a crested lark study from the synthetic flows. No African grey temperature is inferred.
+
+**Timing.** [Zeigler and Miller](https://doi.org/10.1037/h0077169) reported a mean minimum latency of 0.6 ms in eight electrically stimulated tactile units in the pigeon trigeminal system. The unit count, stimulation method and sensory site matter. This observation supplies no parameter for a parrot toe. Our [prediction boundary](src/ToeSequence.cs#L53-L82) concerns when a measurement becomes available to the program. The 1 ms grid cannot resolve a 0.6 ms interval.
+
 ## How much water carries the heat
 
 [McWhorter and colleagues](https://doi.org/10.1242/jeb.168930) measured resting metabolism and evaporation around the onset of panting in mulga parrots and galahs. The [calculation](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) uses their conversion of 2.406 J per mg of water and our example interval of 60 seconds. A galah group mean of 2.51 W of evaporative cooling corresponds to about 62.59 mg in that interval. The study-wide mean body mass covers seven birds. The power comparison covers four. We kept whole-bird units and left stored heat and net water change unknown. The [model](src/RestingExchange.cs) can convert powers to mass-specific rates when a matching mass is supplied.

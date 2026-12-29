@@ -10,6 +10,12 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı ısınma, farklı su kaybı
+
+12,5 saniyelik iki yapay örnekte model 262,5 J/kg ısı depoluyor. İkinci örnekte buharlaşma dışındaki ısı kaybı 12 W/kg azalırken buharlaşma 5 mg/(kg s) artıyor. 2,4 J/mg katsayısıyla bu iki değişim ısı hesabında birbirini dengeliyor. Buna rağmen vücut 62,5 mg/kg daha fazla su kaybediyor. Buharlaşma dışındaki ısı alışverişi eksikse su hesabı korunuyor, depolanan ısı belirsiz kalıyor. [Hesapta](body-evidence.md) tepeli toygar çalışmasındaki özgül ısı varsayımını yapay akışlardan ayrı tuttuk. Bu verilerden Afrika grisi için sıcaklık çıkarmıyoruz.
+
+**Zamanlama.** [Zeigler ve Miller](https://doi.org/10.1037/h0077169), güvercinlerin trigeminal sinir sisteminde elektrikle uyarılan sekiz dokunma biriminde en kısa yanıt sürelerinin ortalamasını 0,6 ms olarak bildirdi. Ölçüm yeri ve uyarı biçimi farklı olduğundan bu sayıyı papağan parmağına aktarmadık. [Tahminin başlangıcını](src/ToeSequence.cs#L53-L82) ölçümün programa ulaştığı an belirliyor. 1 ms’lik ızgara 0,6 ms’lik aralığı ayırt edemez.
+
 ## Buharlaşan su ve ısı
 
 [McWhorter ve arkadaşları](https://doi.org/10.1242/jeb.168930), iki papağan türünde hızlı soluma başlamadan hemen önce ve başladıktan sonra dinlenme metabolizmasını ve buharlaşmayı inceledi. [Hesapta](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) makalenin 2,406 J/mg dönüşüm katsayısını ve örnek olarak seçtiğimiz 60 saniyeyi kullandık. Pembe kakadularda ortalama 2,51 W soğutma gücü bu süre içinde yaklaşık 62,59 mg suya karşılık geliyor. Vücut kütlesi ortalaması yedi kuştan, güç karşılaştırması dört kuştan geliyor. Kuş başına değerleri koruduk. Depolanan ısı ve net su değişimi belirsiz kaldı. Aynı ölçüme ait kütle biliniyorsa [model](src/RestingExchange.cs) kilogram başına değerlere geçebiliyor.

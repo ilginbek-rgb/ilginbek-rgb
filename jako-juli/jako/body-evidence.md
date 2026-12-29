@@ -19,6 +19,26 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Melopsittacus undulatus* | Seven males at rest overnight, 28 repeated measurements per temperature across four humidity conditions. The study measured total evaporation. An iterative model estimated a 30% cutaneous share at 20 °C and 53% at 30 °C, assuming saturated exhaled air. | [Eto et al., methods and §3a](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) |
 | *Zenaida asiatica mearnsii* | Fourteen doves, seven per acclimation group and five from each group at each temperature. The nominal 45 °C air temperature averaged 45.9 °C. The table keeps each mean and its published 95% confidence interval half-width separate. | [McKechnie & Wolf, methods and Fig. 1A–C](https://doi.org/10.1242/jeb.00757) |
 | *Psephotellus varius*, *Eolophus roseicapilla* | The study included 17 mulga parrots and 7 galahs. The before/after comparison at stable air temperature reports metabolic and evaporative powers for 10 and 4 birds respectively. Each power is a whole-bird mean ± SD. | [McWhorter et al. 2018, methods and Table 2, note c](https://doi.org/10.1242/jeb.168930) |
+| *Columba livia* | Eight tactile units from a trigeminal recording study in 13 pigeons. The minimum latency averaged 0.6 ms under electrical stimulation. The number of birds contributing those eight units is unspecified. | [Zeigler & Miller 1975, p. 848](https://doi.org/10.1037/h0077169) |
+| *Galerida cristata* | Six crested larks, mean mass 33 ± 1.3 g. At 45 °C, the authors reported a rise of 0.5 ± 0.18 K/h and estimated 59 ± 19.9 J/h stored per bird. Here ± denotes SD. These are the authors’ own observations within a review. | [Tieleman & Williams 1999, p. 89](https://pure.rug.nl/ws/files/62402849/The_Role_of_Hyperthermia_in_the_Water_Economy_of_Desert_Birds.pdf#page=4) |
+
+## Heat storage · Wärmespeicherung · Isı depolama
+
+[Equations](src/HeatWaterBalance.cs) · [Checks](tests/HeatStorageChecks.cs) · [Export](tests/Measure-HeatStorage.ps1) · [CSV](body-evidence.csv)
+
+**EN** · At fixed specific heat, the equivalent mean temperature change is stored heat per kg divided by specific heat. The [lark calculation](https://pubmed.ncbi.nlm.nih.gov/9882607/) assumed 3.35 J/(g K) and used core temperature as a proxy for the whole animal. Multiplying the rounded means gives 33 × 3.35 × 0.5 = 55.275 J/h. The authors report 59 J/h. We preserve both numbers. Individual data would be needed to resolve the difference. The export takes an explicit `-CapacityJPerKgK` parameter. Use 3350 for the comparison below.
+
+**DE** · Bei konstanter spezifischer Wärmekapazität ergibt die gespeicherte Wärme pro kg geteilt durch diese Kapazität die rechnerische mittlere Temperaturänderung. Die [Lerchenstudie](https://pubmed.ncbi.nlm.nih.gov/9882607/) nahm 3,35 J/(g K) an und verwendete die Kerntemperatur als Näherung für den ganzen Körper. Aus den gerundeten Mittelwerten folgen 33 × 3,35 × 0,5 = 55,275 J/h. Die Autoren nennen 59 J/h. Ohne Einzeldaten bleibt die Ursache der Abweichung offen. Für die Beispiele unten erhält der Export den Parameter `-CapacityJPerKgK 3350`.
+
+**TR** · Özgül ısı sabitse kilogram başına depolanan ısıyı özgül ısıya bölerek eşdeğer ortalama sıcaklık değişimini buluruz. [Tepeli toygar hesabında](https://pubmed.ncbi.nlm.nih.gov/9882607/) araştırmacılar 3,35 J/(g K) varsaydı ve iç sıcaklığı tüm vücudun ortalaması için kullandı. Yuvarlanmış ortalamaların çarpımı 33 × 3,35 × 0,5 = 55,275 J/saat veriyor. Yazarların bildirdiği değer 59 J/saat. Bireysel veriler olmadan farkın nedenini belirleyemiyoruz. Aşağıdaki örnekler için hesap betiğine `-CapacityJPerKgK 3350` veriliyor.
+
+| Synthetic interval | Stored J/kg | Equivalent change K | Net water mg/kg |
+|---|---:|---:|---:|
+| A | 262.5 | +0.07836 | −56.25 |
+| B | −21 | −0.00627 | +40.50 |
+| A followed by B | 241.5 | +0.07209 | −15.75 |
+| A with lower dry heat loss and higher evaporation | 262.5 | +0.07836 | −118.75 |
+| Last example with unknown dry heat loss | — | — | −118.75 |
 
 ## Whole birds · Ganze Vögel · Kuş başına değerler
 

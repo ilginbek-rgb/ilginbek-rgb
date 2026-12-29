@@ -522,6 +522,9 @@ namespace Tunek
             PlantarRangeChecks();
             DigitWindowChecks();
             ToeSequenceChecks();
+            ToeBoundaryChecks();
+            HeatStorageChecks();
+            SpeedEstimateChecks();
             RestingExchangeChecks();
             EvaporationChecks();
             MissingPadChecks();
