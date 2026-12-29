@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wie hoch reicht der Körper?
+
+Ein Flügel streift fast einen Ast. Für die Kollisionsprüfung zählt, wie hoch der Körper genau an dieser Stelle reicht. Sogar auf einer geraden Flugbahn ordnete die frühere Berechnung zwei benachbarten Positionen manchmal dieselbe Zeit zu.
+
+[Wir verglichen die Vorhersage mit einer genaueren Rechnung](research.de.md#wann-der-körper-den-ast-erreicht). Die größte Abweichung an der Oberkante des Körpers sank in 144 künstlichen Fällen von 0,07604 px auf unter 0,00000001 px. Der ursprüngliche Fehler war klein. Er allein erklärt keinen auffälligen Sprung neben Juli. Die laufende Sitzung und Jakos Entscheidungen blieben unberührt. Alle 4.206 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Ein Sprung zwischen zwei Punkten
 
 Bei Punkt 283 eines Testflugs zeichnete das Programm Jako mit zwei unterschiedlichen Geschwindigkeiten. Es wechselte vom Mittelwert des vorigen Abschnitts direkt zum Mittelwert des nächsten.

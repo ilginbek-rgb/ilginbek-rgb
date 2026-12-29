@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Where is the top of the body?
+
+Imagine a wing passing under a branch. The clearance check needs to know how high the body will be when it reaches the branch. Even on a straight path, the old clock sometimes gave two nearby positions the same time.
+
+[We compared the forecast with a more precise calculation](research.md#when-the-body-reaches-the-branch). The largest error in the top of the body was 0.07604 px. It fell below 0.00000001 px on the same 144 synthetic cases. The original error was small. It cannot by itself explain a conspicuous jump beside Juli. We left the live session and Jako’s decisions alone. All 4,206 Windows checks passed.
+
 ## 29 December 2026 · A jump between two points
 
 At point 283 of a test flight, the drawing code had two answers for how fast Jako was moving. It used the average speed of the segment that just ended, then switched to the average of the next one.

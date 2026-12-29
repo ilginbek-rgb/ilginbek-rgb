@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="594" viewBox="0 0 1240 594" role="img" aria-labelledby="title description">
+  <title id="title">Body height error and computing time · Höhenfehler und Rechenzeit · Yükseklik hatası ve hesap süresi</title>
+  <desc id="description">Across eight synthetic flight clocks the largest error in the top of the body falls from 0.07604 px to under 0.00000001 px. Inverse timing is faster for turns, slower for six other clocks. Whiskers cover seven batches.</desc>
+  <rect width="1240" height="594" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="20">
+    <text x="38" y="47" text-anchor="start" font-weight="600" font-size="22">n = 144</text>
+    <circle cx="260" cy="40" r="7" fill="#ffc184"/>
+    <text x="278" y="47" text-anchor="start" font-weight="600" font-size="22" fill="#ffc184">Before · Vorher · Önce</text>
+    <circle cx="590" cy="40" r="7" fill="#74e9d8"/>
+    <text x="608" y="47" text-anchor="start" font-weight="600" font-size="22" fill="#74e9d8">Now · Jetzt · Şimdi</text>
+    <text x="1202" y="47" font-weight="600" font-size="22" text-anchor="end">80 / 512</text>
+    <path d="M38 78 L1202 78" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="122" font-size="18" fill="#bcd3de" text-anchor="start">Clock</text>
+    <text x="428" y="122" font-weight="600" font-size="22">Height error · Höhenfehler · Yükseklik hatası</text>
+    <text x="944" y="122" font-weight="600" font-size="22">Compute time · Rechenzeit · Hesap süresi</text>
+    <path d="M206 172 L206 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="206" y="157" font-size="18" fill="#bcd3de">0</text>
+    <path d="M296 172 L296 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="296" y="157" font-size="18" fill="#bcd3de">0.02</text>
+    <path d="M386 172 L386 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="386" y="157" font-size="18" fill="#bcd3de">0.04</text>
+    <path d="M476 172 L476 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="476" y="157" font-size="18" fill="#bcd3de">0.06</text>
+    <path d="M566 172 L566 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="566" y="157" font-size="18" fill="#bcd3de">0.08</text>
+    <text x="625" y="157" font-size="18" fill="#bcd3de">px</text>
+    <path d="M732 172 L732 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="732" y="157" font-size="18" fill="#bcd3de">0</text>
+    <path d="M867 172 L867 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="867" y="157" font-size="18" fill="#bcd3de">100</text>
+    <path d="M1002 172 L1002 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="1002" y="157" font-size="18" fill="#bcd3de">200</text>
+    <path d="M1137 172 L1137 563" fill="none" stroke="#2f4957" stroke-width="1" stroke-linecap="round"/>
+    <text x="1137" y="157" font-size="18" fill="#bcd3de">300</text>
+    <text x="1182" y="157" font-size="18" fill="#bcd3de">µs</text>
+    <path d="M684 103 L684 563" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="202" text-anchor="start" font-family="Consolas,monospace">launch</text>
+    <path d="M206 196 L391.602 196" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="391.602" cy="196" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="196" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="202" font-size="18" fill="#ffc184">0.04124</text>
+    <path d="M841.14 190 L858.3 190" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M841.14 187 L841.14 193" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M858.3 187 L858.3 193" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="854.68" cy="190" r="5" fill="#ffc184"/>
+    <path d="M843.85 202 L875.13 202" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M843.85 199 L843.85 205" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M875.13 199 L875.13 205" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="859.61" cy="202" r="5" fill="#74e9d8"/>
+    <path d="M38 221 L1202 221" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="251" text-anchor="start" font-family="Consolas,monospace">reduced</text>
+    <path d="M206 245 L391.602 245" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="391.602" cy="245" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="245" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="251" font-size="18" fill="#ffc184">0.04124</text>
+    <path d="M842.08 239 L905.4 239" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M842.08 236 L842.08 242" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M905.4 236 L905.4 242" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="882.46" cy="239" r="5" fill="#ffc184"/>
+    <path d="M860.53 251 L877.02 251" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M860.53 248 L860.53 254" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M877.02 248 L877.02 254" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="865.04" cy="251" r="5" fill="#74e9d8"/>
+    <path d="M38 270 L1202 270" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="300" text-anchor="start" font-family="Consolas,monospace">turn</text>
+    <path d="M206 294 L206.001 294" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="206.001" cy="294" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="294" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="300" font-size="18" fill="#ffc184">&lt; 10⁻⁶</text>
+    <path d="M1055.21 288 L1149.94 288" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M1055.21 285 L1055.21 291" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M1149.94 285 L1149.94 291" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="1104.45" cy="288" r="5" fill="#ffc184"/>
+    <path d="M858.67 300 L880.94 300" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M858.67 297 L858.67 303" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M880.94 297 L880.94 303" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="866.96" cy="300" r="5" fill="#74e9d8"/>
+    <path d="M38 319 L1202 319" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="349" text-anchor="start" font-family="Consolas,monospace">resume0</text>
+    <path d="M206 343 L319.967 343" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="319.967" cy="343" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="343" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="349" font-size="18" fill="#ffc184">0.02533</text>
+    <path d="M828.42 337 L841.93 337" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M828.42 334 L828.42 340" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M841.93 334 L841.93 340" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="832.69" cy="337" r="5" fill="#ffc184"/>
+    <path d="M829.04 349 L849.39 349" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M829.04 346 L829.04 352" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M849.39 346 L849.39 352" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="844.63" cy="349" r="5" fill="#74e9d8"/>
+    <path d="M38 368 L1202 368" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="398" text-anchor="start" font-family="Consolas,monospace">resume1.4</text>
+    <path d="M206 392 L316.143 392" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="316.143" cy="392" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="392" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="398" font-size="18" fill="#ffc184">0.02448</text>
+    <path d="M800.63 386 L834.52 386" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M800.63 383 L800.63 389" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M834.52 383 L834.52 389" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="804.33" cy="386" r="5" fill="#ffc184"/>
+    <path d="M820.99 398 L837.16 398" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M820.99 395 L820.99 401" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M837.16 395 L837.16 401" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="828.39" cy="398" r="5" fill="#74e9d8"/>
+    <path d="M38 417 L1202 417" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="447" text-anchor="start" font-family="Consolas,monospace">resume2.8</text>
+    <path d="M206 441 L304.944 441" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="304.944" cy="441" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="441" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="447" font-size="18" fill="#ffc184">0.02199</text>
+    <path d="M805.08 435 L826.51 435" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M805.08 432 L805.08 438" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M826.51 432 L826.51 438" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="817.24" cy="435" r="5" fill="#ffc184"/>
+    <path d="M831.25 447 L844.53 447" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M831.25 444 L831.25 450" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M844.53 444 L844.53 450" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="840.72" cy="447" r="5" fill="#74e9d8"/>
+    <path d="M38 466 L1202 466" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="496" text-anchor="start" font-family="Consolas,monospace">reopen</text>
+    <path d="M206 490 L483.565 490" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="483.565" cy="490" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="490" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="496" font-size="18" fill="#ffc184">0.06168</text>
+    <path d="M846.96 484 L897.15 484" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M846.96 481 L846.96 487" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M897.15 481 L897.15 487" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="870.03" cy="484" r="5" fill="#ffc184"/>
+    <path d="M877.77 496 L902.2 496" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M877.77 493 L877.77 499" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M902.2 493 L902.2 499" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="886.18" cy="496" r="5" fill="#74e9d8"/>
+    <path d="M38 515 L1202 515" fill="none" stroke="#253e4b" stroke-width="1" stroke-linecap="round"/>
+    <text x="39" y="545" text-anchor="start" font-family="Consolas,monospace">folded</text>
+    <path d="M206 539 L548.184 539" fill="none" stroke="#ffc184" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="548.184" cy="539" r="5.8" fill="#ffc184"/>
+    <circle cx="206" cy="539" r="4.2" fill="#74e9d8"/>
+    <text x="625" y="545" font-size="18" fill="#ffc184">0.07604</text>
+    <path d="M824.14 533 L858.22 533" fill="none" stroke="#ffc184" stroke-width="2" stroke-linecap="round"/>
+    <path d="M824.14 530 L824.14 536" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M858.22 530 L858.22 536" fill="none" stroke="#ffc184" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="835.5" cy="533" r="5" fill="#ffc184"/>
+    <path d="M837.49 545 L873.35 545" fill="none" stroke="#74e9d8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M837.49 542 L837.49 548" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M873.35 542 L873.35 548" fill="none" stroke="#74e9d8" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="844.95" cy="545" r="5" fill="#74e9d8"/>
+  </g>
+</svg>

@@ -14,6 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Gövde dalın hizasına geldiğinde
+
+Çizim kodu belli bir anda gövdenin nerede olacağını hesaplıyor. [Engel denetimi](src/RoomTravel.cs#L1839-L1844) tersinden soruyor. Gövde buraya ne zaman gelecek? Böylece uçuş eğrisi üzerinde tam o andaki yüksekliği buluyor.
+
+[Eski hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) dönüşe özel süre ayrılan yollarda zaman aralığını 30, diğerlerinde 12 kez ikiye bölüyordu. On iki adımda yalnızca 4.096 farklı an seçilebiliyordu. Yolun başlangıcı bile kalkıştan biraz sonrasına denk geliyordu. [Yeni hesap](src/RoomTravel.cs#L2306-L2341) başlangıç ve bitiş anlarını aynen koruyor. Önce uçuşun hangi yarısında olduğumuzu buluyor. Ardından üç mesafe ve zaman çiftinden ikinci dereceden bir eğriyle tahmin yapıyor. Sonuç aralığın dışına çıkacaksa orta noktayı kullanıyor. Çok düşük hızlarda aralığı tekrar ikiye bölebiliyor.
+
+![En büyük yükseklik hatası kanatlar kapalıyken 0,07604 pikseldi. Dönüşte 513 ters hesap için ortanca süre 276 mikrosaniyeden 100 mikrosaniyeye indi.](flight-forecast.svg)
+
+[*The Alex Studies* kitabının 5. bölümünde](https://ereader.perlego.com/1/book/1812692/11) iki nesnenin bir özellikte benzerken başka bir özellikte farklı olabilmesi ele alınıyor. Bu ayrımdan yola çıkarak yol boyunca alınan mesafeyi ve dikey boşluğu ayrı ölçtük. En büyük hatalar farklı koşullarda ortaya çıktı. Yalnızca geometriyi hesapladık. Kuşları kullanmadık, öğrenme deneyi yapmadık.
+
+| 144 yapay örnekte en büyük hata | Önce | Şimdi |
+|---|---:|---:|
+| Konumdan zamana ve tekrar konuma dönüşte yol boyunca mesafe | 0,54989 px | 10⁻⁸ px’ten az |
+| [80 aralıklı taramada](src/RoomTravel.cs#L1855-L1865) gövdenin üst sınırı | 0,07604 px | 10⁻⁸ px’ten az |
+| [512 aralıklı taramada](src/RoomTravel.cs#L2076-L2085) gövdenin üst sınırı | 0,07547 px | 10⁻⁸ px’ten az |
+
+[Karşılaştırmada](tests/ProjectionFixture.cs#L11-L55) düz yol, tırmanış ve derinliğin de değiştiği tepeli bir yol kullandık. Her yolu iki yönde, üç ölçekte ve sekiz ayrı hız eğrisiyle hesapladık. Grafikte sırasıyla normal ve daha zayıf itiş, dönüş, rota değişikliğinden sonra üç farklı giriş hızı, kısmen ve tamamen kapalı kanatlar yer alıyor. En büyük mesafe hatası giriş hızı katsayısı 2,8 iken yolun başında oluştu. Yükseklik için aynı dikdörtgenin aynı konumdaki üst kenarını [52 adımlı bir hesapla](tests/ProjectionFixture.cs#L57-L84) karşılaştırdık. İki hesap da aynı uçuş modelini kullanıyor. Aralarındaki en büyük fark kanatlar tamamen kapalıyken ortaya çıktı.
+
+**Hesap süresi** · Soldaki turuncu sayılar önceki hesapta yüksekliğin ne kadar saptığını gösteriyor. Yeni değerlerin tümü sıfır çizgisinin kalınlığı içinde kalıyor. Sağdaki noktalar tepeli yolda 513 ters hesap içeren bir taramanın ortanca süresini gösteriyor. Çizgiler ısınma turundan sonraki yedi serinin en küçük ve en büyük değerlerini birleştiriyor. Her seride 80 tarama var. Bu bilgisayarda dönüşte ortanca süre 276 µs’den 100 µs’ye indi. Sekiz koşulun altısında ise süre uzadı. Ölçüm yalnızca bu hesap adımını kapsıyor.
+
+[Ayrı bir dar geçişin](tests/FlightRecoveryChecks.cs#L3071-L3079) orta bölümünde en yüksek ivme 1.392,40’tan 1.392,91 px/s²’ye çıktı. Hedef seçimi ve temas kurallarını koruduk. Karşılaştırma boyunca hız eğrisini sabit tuttuk. [Dal hareket ettiğinde](src/RoomTravel.cs#L1495-L1504) giriş hızı tahminden sonra hâlâ değişebiliyor.
+
+**Giriş hızı değişirse ne olur?** 1.232 piksel uzunluğunda düz bir yolda gövdeyi temsil eden dikdörtgenin yüksekliğini 176 piksel, başlangıç evresini 0,31 aldık. Yolun %70’inde giriş hızı katsayısı 0 iken 67,81 piksel, 1,4 iken 76,36 piksel yükselme hesapladık. Aradaki 8,55 piksel, iki farklı hızla yapılan tahminlerin farkı. Bu karşılaştırmada canlı uçuşu gözlemlemedik.
+
+![Aynı düz yolun 81 noktasında iki ayrı yükselme hesabı.](entry-rates.svg)
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` çalıştırın. Windows PowerShell 5.1’de çıktıdaki klasörü [Measure-Projection.ps1](tests/Measure-Projection.ps1) betiğine `-ChecksFolder` ile verin. Süreler için `-Timing` ekleyin. `-EntryRates` seçeneğini ayrı çalıştırın. İlk iki hız için yatay eksende `Position`, dikey eksende `-176 - TopPx` kullanın. Önceki sürümü derlemeden önce test klasörüne yalnızca [ProjectionFixture.cs](tests/ProjectionFixture.cs) dosyasını kopyalayın. Her sürüm için ayrı bir süreç açın.
+
 ## Ara noktalardaki hız
 
 Jako iki uçuşta da aynı noktalara aynı sürede ulaşsa bile aradaki hareket farklı görünebilir. [Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700) her bölümün ortalama dönüş maliyeti o bölümdeki hızı belirliyordu. Maliyet hızla değiştiğinde iki bölümün birleştiği yerde hız bir anda değişebiliyordu.
@@ -22,7 +50,7 @@ Jako iki uçuşta da aynı noktalara aynı sürede ulaşsa bile aradaki hareket 
 
 Grafikte sağa doğru iki tepe aşan yapay bir uçuşun 283. noktasına yakından bakıyoruz. Ölçek 176, göreli gövde boyu 1,9. Yatay eksende sıfır birleşme anını, bir birim ise komşu iki zaman aralığının daha kısa olanını gösteriyor. Dikey eksendeki hız için havada geçen süreyi ve yolun toplam uzunluğunu birer birim kabul ettik.
 
-Artık [her ara noktada tek bir hız](src/FlightPace.cs#L70-L81) hesaplıyoruz. O noktadaki dönüş maliyetinden elde ettiğimiz hızları [ikinci dereceden rasyonel bir eğriyle](src/FlightPace.cs#L83-L99) birleştiriyoruz. Böylece konum bölüm sınırlarını aşmıyor. [Çizim kodu](src/RoomTravel.cs#L2696-L2709) zamandan konumu buluyor. [Engel denetimi](src/RoomTravel.cs#L2295-L2320) aynı eğriyi ters yönde kullanıyor ve bu dönüşlerde zaman aralığını 12 yerine 30 kez ikiye bölüyor. Yol, ara noktalardan geçiş zamanları, ilk itiş ve son yaklaşma hızları korunuyor. Hedef seçimi ve davranış kurallarına dokunmadık.
+Artık [her ara noktada tek bir hız](src/FlightPace.cs#L70-L81) hesaplıyoruz. O noktadaki dönüş maliyetinden elde ettiğimiz hızları [ikinci dereceden rasyonel bir eğriyle](src/FlightPace.cs#L83-L99) birleştiriyoruz. Böylece konum bölüm sınırlarını aşmıyor. [Çizim kodu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2696-L2709) zamandan konumu buluyor. [Engel denetimi](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2295-L2320) aynı eğriyi ters yönde kullanıyor ve bu dönüşlerde zaman aralığını 12 yerine 30 kez ikiye bölüyor. Yol, ara noktalardan geçiş zamanları, ilk itiş ve son yaklaşma hızları korunuyor. Hedef seçimi ve davranış kurallarına dokunmadık.
 
 | Yapay karşılaştırmada en büyük fark | Önce | Şimdi |
 |---|---:|---:|

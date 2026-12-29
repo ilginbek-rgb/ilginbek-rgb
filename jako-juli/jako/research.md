@@ -14,6 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the body reaches the branch
+
+The renderer asks where the body will be at a given moment. The [clearance check](src/RoomTravel.cs#L1839-L1844) asks the reverse question. When will the body be here? It needs the answer to use the right height on the flight arc.
+
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) the search halved the time interval 30 times for timed turns and 12 times for other paths. Twelve steps left just 4,096 possible answers. Even the start of the path got a time slightly after departure. [The new search](src/RoomTravel.cs#L2306-L2341) keeps both endpoints exact and selects the half of the flight that contains the requested position. Three distance and time samples give a quadratic estimate. If the estimate would leave the interval, the search uses its midpoint. Bisection remains available at very low speeds.
+
+![The largest height error was 0.07604 px with folded wings. The median time for 513 inverse calculations on a timed turn dropped from 276 to 100 microseconds.](flight-forecast.svg)
+
+[Chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) treats similarity along one dimension separately from differences along another. That distinction inspired a measurement choice here. We kept distance along the path separate from vertical clearance. The largest errors came from different conditions. This is a geometry check, with no bird or learning trial.
+
+| Maximum error across 144 synthetic cases | Before | Now |
+|---|---:|---:|
+| Position converted to time and back along the path | 0.54989 px | < 10⁻⁸ px |
+| Top of the body in the [80-interval sweep](src/RoomTravel.cs#L1855-L1865) | 0.07604 px | < 10⁻⁸ px |
+| Top of the body in the [512-interval sweep](src/RoomTravel.cs#L2076-L2085) | 0.07547 px | < 10⁻⁸ px |
+
+[The fixture](tests/ProjectionFixture.cs#L11-L55) combines a straight path, a climb and a crest with depth, in two directions and at three scales. Each uses eight timing curves. The rows cover a normal push, a reduced push, a timed turn, three entry speeds after a route change, then partly and fully folded wings. The largest distance error occurred at the start with an entry rate of 2.8. For height we compared the top of the same rectangle at the same position with a [52-step reference calculation](tests/ProjectionFixture.cs#L57-L84). Both use the same underlying flight model. They disagreed most with the wings folded.
+
+**Cost** · On the left, orange numbers show the old maximum height errors. All new values fall within the width of the zero line. On the right each dot is the median time per sweep of 513 inverse calculations on the crest. Lines span seven batches of 80 sweeps after warm-up. On this machine the median fell from 276 to 100 µs for the timed turn and rose in six of eight conditions. The benchmark covers only this calculation.
+
+In the [separate narrow passage](tests/FlightRecoveryChecks.cs#L3071-L3079) peak midflight acceleration rose slightly from 1,392.40 to 1,392.91 px/s². We kept target selection and contact rules unchanged. The comparison assumes a fixed speed curve. A [moving support](src/RoomTravel.cs#L1495-L1504) can still change the entry speed after the forecast.
+
+**What if the entry speed changes?** On a straight 1,232 px route we held the box height at 176 px and the starting phase at 0.31. At 70% of the route the predicted lift was 67.81 px with entry rate 0 and 76.36 px with rate 1.4. The 8.55 px difference comes from changing the input. It measures how much the timing can matter. No jump was observed in a live flight as part of this comparison.
+
+![Two independent lift estimates at 81 positions on the same straight route.](entry-rates.svg)
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate checkout. In Windows PowerShell 5.1 pass its output folder to [Measure-Projection.ps1](tests/Measure-Projection.ps1) via `-ChecksFolder`. Use `-Timing` for the timing panel. Run `-EntryRates` separately and plot `-176 - TopPx` against `Position` for the first two rates. For the previous build copy only [ProjectionFixture.cs](tests/ProjectionFixture.cs) into its tests before compiling. Start a fresh process for each build.
+
 ## Speed between samples
 
 Two paths can pass through the same points at exactly the same times and still look different in motion. In the [earlier projection](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700), the speed along each segment depended on the segment’s average cost. When the cost changed quickly, the speed could jump at the join.
@@ -22,7 +50,7 @@ Two paths can pass through the same points at exactly the same times and still l
 
 The chart zooms in on join 283 of a synthetic double crest, moving right at scale 176 with relative height 1.9. Zero marks the join. Time runs in units of the shorter neighbouring interval. The vertical axis measures the fraction of total path length covered per unit of airborne time, with the entire airborne phase set to one.
 
-We now [compute one speed at each interior point](src/FlightPace.cs#L70-L81) from the local cost of the turn. A [rational quadratic curve](src/FlightPace.cs#L83-L99) connects consecutive points without overshoot. [Drawing](src/RoomTravel.cs#L2696-L2709) maps time to position. [Clearance checks](src/RoomTravel.cs#L2295-L2320) invert the same curve and use 30 instead of 12 bisections on timed turns. The path, times at the joins, initial push and final approach rates stay fixed. No target or action rule changed.
+We now [compute one speed at each interior point](src/FlightPace.cs#L70-L81) from the local cost of the turn. A [rational quadratic curve](src/FlightPace.cs#L83-L99) connects consecutive points without overshoot. [Drawing](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2696-L2709) maps time to position. [Clearance checks](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2295-L2320) invert the same curve and use 30 instead of 12 bisections on timed turns. The path, times at the joins, initial push and final approach rates stay fixed. No target or action rule changed.
 
 | Largest discrepancy in a synthetic comparison | Before | Now |
 |---|---:|---:|

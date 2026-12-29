@@ -2305,18 +2305,39 @@ namespace Tunek
         }
         double TimeAtDistance(double u){
             double length=TravelClock[PathSegments];
-            if(length<.01)return u;
-            // On a timed turn the obstacle sweep must resolve the same
-            // subsegment as the forward projection, including its ends.
-            if(turnTime!=null&&(u==0||u==1))return u;
-            double distance=SamplePath(TravelClock,u)/length;
-            double a=0,b=1;
-            int iterations=turnTime==null?12:30;
-            for(int i=0;i<iterations;i++){
-                double mid=(a+b)*.5;
-                if(DistanceAtTime(mid)<distance)a=mid;else b=mid;
+            if(length<.01||u==0||u==1)return u;
+            double target=SamplePath(TravelClock,u)/length;
+            // Split once at the junction of the launch and braking curves.
+            double centre=DistanceAtTime(.5);
+            if(target==centre)return .5;
+            double lo=target<centre?0:.5,hi=lo+.5;
+            double fa=(lo==0?0:centre)-target,fb=(hi==1?1:centre)-target;
+            // ab and bt are slopes of time with respect to distance.
+            double ab=.5/(fb-fa),t=lo-fa*ab;
+            // Invert the same progress curve used for drawing. Three recent
+            // (distance, time) pairs give an inverse quadratic estimate.
+            // Keep a separate bracket, even if all three are on one side.
+            double b=hi;
+            const double tolerance=2e-15;
+            for(int i=0;i<10;i++){
+                double f=DistanceAtTime(t)-target;
+                if(Math.Abs(f)<=tolerance)return t;
+                if(f<0)lo=t;else hi=t;
+                if(f==fa||f==fb)break;
+                double bt=(t-b)/(f-fb);
+                double next=t-f*(bt-fb*(bt-ab)/(f-fa));
+                ab=bt;fa=fb;b=t;fb=f;
+                t=next>lo&&next<hi?next:(lo+hi)*.5;
             }
-            return (a+b)*.5;
+            // Near zero speed the inverse can be very steep. Bisection
+            // still converges when two samples round to the same distance.
+            for(int i=0;i<40;i++){
+                double mid=(lo+hi)*.5;
+                double f=DistanceAtTime(mid)-target;
+                if(Math.Abs(f)<=tolerance)return mid;
+                if(f<0)lo=mid;else hi=mid;
+            }
+            return (lo+hi)*.5;
         }
         // In fractions of airborne time and path length the release term
         // r*(1-smoothstep(2t))*t*(1-t)^2 loses 3r of acceleration at t=.5.

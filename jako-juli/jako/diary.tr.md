@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dalın altından geçerken
+
+Jako’nun bir dalın altından geçtiğini düşünelim. Arada ne kadar boşluk kalacağını hesaplamak için tam o sırada gövdesinin ne kadar yükseleceğini bilmek gerekiyor. Eski hesap düz bir yolda bile birbirine yakın iki konuma bazen aynı zamanı veriyordu.
+
+[Tahmini daha hassas bir hesapla karşılaştırdık](research.tr.md#gövde-dalın-hizasına-geldiğinde). 144 yapay örnekte gövdenin üst sınırındaki en büyük hata 0,07604 pikselden 0,00000001 pikselin altına indi. İlk hata da küçüktü. Bu bulgu tek başına Juli’nin yanındaki belirgin sıçramayı açıklamıyor. Canlı oturuma ve Jako’nun kararlarına dokunmadık. Windows’ta 4.206 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · İki nokta arasındaki sıçrama
 
 Bir deneme uçuşunun 283. noktasında çizim kodu Jako için iki ayrı hız hesaplıyordu. Biten bölümün ortalama hızından bir sonraki bölümün ortalama hızına bir anda geçiyordu.

@@ -14,6 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann der Körper den Ast erreicht
+
+Die Darstellung berechnet aus der Zeit die Position. Die [Kollisionsprüfung](src/RoomTravel.cs#L1839-L1844) fragt umgekehrt. Wann erreicht der Körper diese Stelle? Erst dann kann sie die passende Höhe auf der Flugbahn bestimmen.
+
+[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) halbierte die Suche das Zeitintervall bei Kurven mit eigener Zeitberechnung 30 Mal, sonst 12 Mal. Zwölf Schritte ließen nur 4.096 mögliche Antworten zu. Selbst der Startpunkt lag zeitlich etwas nach dem Abflug. [Die neue Suche](src/RoomTravel.cs#L2306-L2341) übernimmt beide Endpunkte exakt und beginnt in der passenden Flughälfte. Drei Wertepaare aus Strecke und Zeit liefern eine quadratische Schätzung. Würde sie das Intervall verlassen, nimmt die Suche dessen Mitte. Bei sehr geringem Tempo kann sie das Intervall weiter halbieren.
+
+![Die größte Höhenabweichung betrug bei angelegten Flügeln 0,07604 px. In der Kurve sank der Median für 513 Umkehrrechnungen von 276 auf 100 Mikrosekunden.](flight-forecast.svg)
+
+[Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) unterscheidet Ähnlichkeit in einem Merkmal von Unterschieden in einem anderen. Das gab uns die Idee, den Weg entlang der Bahn und den Abstand in der Höhe getrennt auszuwerten. Die größten Fehler traten unter verschiedenen Bedingungen auf. Wir prüften ausschließlich Geometrie, ohne Vogel und ohne Lernversuch.
+
+| Größter Fehler in 144 künstlichen Fällen | Vorher | Jetzt |
+|---|---:|---:|
+| Strecke nach Umrechnung der Position in Zeit und zurück | 0,54989 px | < 10⁻⁸ px |
+| Körperoberkante bei der [Prüfung mit 80 Intervallen](src/RoomTravel.cs#L1855-L1865) | 0,07604 px | < 10⁻⁸ px |
+| Körperoberkante bei der [Prüfung mit 512 Intervallen](src/RoomTravel.cs#L2076-L2085) | 0,07547 px | < 10⁻⁸ px |
+
+[Der Vergleich](tests/ProjectionFixture.cs#L11-L55) kombiniert eine Gerade, einen Anstieg und eine Kuppe mit Tiefenbewegung in zwei Richtungen und drei Maßstäben. Für jede Bahn gibt es acht Zeitverläufe. Die Zeilen zeigen einen normalen und einen schwächeren Abstoß, eine Kurve mit eigener Zeitberechnung, drei Anfangsgeschwindigkeiten nach einem Kurswechsel sowie teilweise und ganz angelegte Flügel. Der größte Streckenfehler trat beim Start mit der Anfangsrate 2,8 auf. Für die Höhe verglichen wir die Oberkante desselben Rechtecks an derselben Stelle mit einer [Referenzrechnung in 52 Schritten](tests/ProjectionFixture.cs#L57-L84). Beide Rechnungen verwenden dasselbe Flugmodell. Bei angelegten Flügeln wichen sie am stärksten voneinander ab.
+
+**Rechenaufwand** · Links zeigen die orangefarbenen Zahlen die früheren maximalen Höhenfehler. Alle neuen Werte liegen innerhalb der Breite der Nulllinie. Rechts zeigen die Punkte den Median pro Durchgang mit 513 Umkehrrechnungen auf der Kuppe. Die Linien reichen vom kleinsten bis zum größten Wert aus sieben Serien zu je 80 Durchgängen nach dem Aufwärmen. Auf diesem Rechner sank der Median in der Kurve von 276 auf 100 µs. Bei sechs von acht Verläufen stieg er. Die Messung erfasst ausschließlich die Rechenzeit für diesen Schritt.
+
+Im [separaten Engpass](tests/FlightRecoveryChecks.cs#L3071-L3079) stieg die Spitzenbeschleunigung im Mittelteil leicht von 1.392,40 auf 1.392,91 px/s². Zielwahl und Kontaktregeln blieben unverändert. Der Vergleich setzt einen festen Geschwindigkeitsverlauf voraus. Bei einem [beweglichen Ast](src/RoomTravel.cs#L1495-L1504) kann sich die Anfangsgeschwindigkeit nach der Vorhersage noch ändern.
+
+**Was verändert die Anfangsgeschwindigkeit?** Auf einer 1.232 px langen Geraden hielten wir die Höhe des Rechtecks bei 176 px und die Startphase bei 0,31. Bei 70 % der Strecke betrug die berechnete Anhebung 67,81 px mit der Anfangsrate 0 und 76,36 px mit der Rate 1,4. Die Differenz von 8,55 px ergibt sich aus den unterschiedlichen Eingaben. Sie zeigt, wie stark sich das Timing auswirken kann. Einen laufenden Flug haben wir dabei nicht beobachtet.
+
+![Zwei getrennte Höhenberechnungen an 81 Stellen auf derselben Geraden.](entry-rates.svg)
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-Projection.ps1](tests/Measure-Projection.ps1) übergeben. Für die Laufzeiten `-Timing` verwenden. `-EntryRates` getrennt ausführen und für die ersten zwei Raten `-176 - TopPx` über `Position` auftragen. Vor dem Kompilieren der früheren Version nur [ProjectionFixture.cs](tests/ProjectionFixture.cs) in deren Testordner kopieren. Für jede Version einen neuen Prozess starten.
+
 ## Tempo zwischen zwei Messpunkten
 
 Selbst wenn Jako jeden Punkt einer Flugbahn zur selben Zeit erreicht, kann die Bewegung dazwischen anders aussehen. [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700) bestimmte der mittlere Aufwand eines Abschnitts das Tempo auf diesem Abschnitt. Bei stark wechselndem Aufwand konnte das Tempo am Übergang springen.
@@ -22,7 +50,7 @@ Selbst wenn Jako jeden Punkt einer Flugbahn zur selben Zeit erreicht, kann die B
 
 Die Grafik vergrößert den Übergang 283 auf einer künstlichen Bahn mit zwei Kuppen nach rechts, bei Maßstab 176 und relativer Höhe 1,9. Die Null markiert den Übergang. Eine Zeiteinheit entspricht dem kürzeren der beiden benachbarten Intervalle. Die senkrechte Achse zeigt den Anteil der Gesamtstrecke pro Einheit der Flugzeit. Dabei entspricht die gesamte Zeit in der Luft einer Einheit.
 
-Jetzt ergibt sich [an jedem inneren Punkt ein gemeinsames Tempo](src/FlightPace.cs#L70-L81) aus dem örtlichen Aufwand der Kurve. Eine [gebrochenrationale Funktion zweiten Grades](src/FlightPace.cs#L83-L99) verbindet die Punkte ohne Überschwingen. Die [Darstellung](src/RoomTravel.cs#L2696-L2709) berechnet aus der Zeit die Position. Die [Hindernisprüfung](src/RoomTravel.cs#L2295-L2320) kehrt dieselbe Rechnung um und halbiert das Zeitintervall bei diesen Kurven 30 statt 12 Mal. Bahn und Durchgangszeiten sowie das Tempo bei Abstoß und Endanflug bleiben erhalten. Die Regeln zur Zielwahl und zum Verhalten blieben unverändert.
+Jetzt ergibt sich [an jedem inneren Punkt ein gemeinsames Tempo](src/FlightPace.cs#L70-L81) aus dem örtlichen Aufwand der Kurve. Eine [gebrochenrationale Funktion zweiten Grades](src/FlightPace.cs#L83-L99) verbindet die Punkte ohne Überschwingen. Die [Darstellung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2696-L2709) berechnet aus der Zeit die Position. Die [Hindernisprüfung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2295-L2320) kehrt dieselbe Rechnung um und halbiert das Zeitintervall bei diesen Kurven 30 statt 12 Mal. Bahn und Durchgangszeiten sowie das Tempo bei Abstoß und Endanflug bleiben erhalten. Die Regeln zur Zielwahl und zum Verhalten blieben unverändert.
 
 | Größte Abweichung im künstlichen Vergleich | Vorher | Jetzt |
 |---|---:|---:|
