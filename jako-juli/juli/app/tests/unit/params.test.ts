@@ -40,7 +40,6 @@ describe('parameter registry', () => {
     const shared = [
       'sleep.onsetPropensity',
       'sleep.wakePropensity',
-      'sleep.wakeStressImpulse',
       'drink.startThirst',
       'drink.stopThirst',
       'drink.sipMl',

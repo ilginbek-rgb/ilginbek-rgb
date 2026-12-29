@@ -74,8 +74,6 @@ export const BEHAVIOUR_PARAMS: ParamDef[] = [
 
   /* ---- startle ---- */
   v('startle.flinchS', 0.35, 's', 'İrkilme anındaki ani çömelme süresi.'),
-  v('startle.freezeMinS', 3, 's', 'İrkilme sonrası hareketsiz bekleyişin en kısa süresi.'),
-  v('startle.freezeMaxS', 7, 's', 'İrkilme sonrası hareketsiz bekleyişin en uzun süresi.'),
 
   /* ---- comfort micro-behaviours ---- */
   v('micro.tailWagS', 0.8, 's', 'Kuyruk sallamanın süresi.'),

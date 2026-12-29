@@ -37,6 +37,9 @@ import type { FeetCircuit } from '../neuro/feet';
 import type { MorselCircuit } from '../neuro/morsel';
 import type { StretchCircuit, StretchUse } from '../neuro/stretch';
 import type { RouseCircuit } from '../neuro/rouse';
+import type { FreezeCircuit } from '../neuro/freeze';
+import type { GaitCircuit } from '../neuro/gait';
+import type { SpotCircuit } from '../neuro/spot';
 import { bodyDishevel, flapParts, rouseParts, stretchParts, tuckParts, wagTail } from '../bio/plumage';
 
 /** The eating phases the motor circuit carries out (the foot phases are its working phase; the pause between morsels too). */
@@ -44,7 +47,8 @@ const EAT_MOTOR = ['reach', 'grasp', 'process', 'processFootL', 'processFootR', 
 import { aliveInSight } from '../neuro/voice';
 import type { PlaceCircuit } from '../neuro/place';
 import { bowlFields, bowlsGone, bowlsSeen, companyOf, facingToBowl, fieldAt, fieldReach, fieldThreat, flightFrom, lookAround, openSpots, reachSpots, spotsAtBowls } from '../world/sight';
-import type { BowlSeen, Sight } from '../world/sight';
+import type { BowlSeen, Sight, Spot } from '../world/sight';
+import { spotSenses } from '../world/spotSight';
 import type { PlaceSignals } from '../neuro/place';
 import { BANDS } from '../neuro/cochlea';
 import { nearBoxesWay, nearBoxView, nearEmpty, nearEye, nearOver, nearView, nearWay } from '../neuro/near';
@@ -55,7 +59,7 @@ import type { Rng } from '../rng';
 import type { BeakReach, BehaviourInfo, BioSignals, BioState, HopView, PoseChannels, PreenContact, SimEvent, SimState, VocalKind, WingBeat } from '../types';
 import { poseAlong, ventFrom } from '../body/vent';
 import { wingBeat } from '../world/travelPose';
-import type { TravelHooks } from '../world/travel';
+import type { GaitChooser, TravelHooks } from '../world/travel';
 import { flightPower, heldByContact, hopView, retarget, wayVelocity } from '../world/travel';
 import {
   advanceTravel,
@@ -93,7 +97,6 @@ const TRACE_TAU_S = P('arb.traceTauMin') * 60;
 const VOID_MIN_FILL = P('void.minFillG');
 /** Half the time the speed of the vent is read over, s; numerical (sayısal). */
 const VENT_RATE_DT_S = 1e-4;
-const WAKE_IMPULSE = P('sleep.wakeStressImpulse');
 const VOCAL_JITTER = P('vocal.durJitter');
 const NEAR_FRAME_MS = P('near.frameMs');
 const NEAR_STILL_MS = P('near.stillS') * 1000;
@@ -104,6 +107,8 @@ const ORIENT_AT = P('orient.arousalAt');
 /** The novelty cells take in what is seen at least this often while the bird is awake (17 Dec 2026). */
 const EAR_GAP_MS = P('orient.gapS') * 1000;
 const HPA_GAIN = P('hpa.gain');
+const HPA_FEAR = P('hpa.fearGain');
+const STRESS_TAU_S = P('stress.decayTauMin') * 60;
 const SELF_TAIL_S = P('cd.tailS');
 /** Behaviours a sound can make the bird stop for a moment (a meal or a drink is not dropped for it). */
 const ORIENT_FROM: ReadonlySet<BehaviourId> = new Set<BehaviourId>(['perchIdle', 'rest', 'preen', 'explore']);
@@ -154,7 +159,13 @@ export interface BrainDeps {
   stretch: StretchCircuit;
   /** The part of the neural brain that sets off rouses and tail wags. */
   rouse: RouseCircuit;
+  /** The part of the neural brain that keeps a frightened bird still. */
+  freeze: FreezeCircuit;
   feet: FeetCircuit;
+  /** The part of the neural brain that selects how the body goes: on foot, by a hop, on the wing. */
+  gait: GaitCircuit;
+  /** The part of the neural brain that selects which place to stand of the chosen field the feet take. */
+  spot: SpotCircuit;
 }
 
 export class Brain implements Ctx {
@@ -180,7 +191,10 @@ export class Brain implements Ctx {
   readonly morsel: MorselCircuit;
   readonly stretch: StretchCircuit;
   readonly rouse: RouseCircuit;
+  readonly freeze: FreezeCircuit;
   readonly feet: FeetCircuit;
+  readonly gait: GaitCircuit;
+  readonly spot: SpotCircuit;
   /** The simulation steps coarsely (fast-forward, time the app was closed): the motor circuit then goes by what it has measured of itself. */
   coarse = false;
   /**
@@ -215,7 +229,10 @@ export class Brain implements Ctx {
     this.morsel = deps.morsel;
     this.stretch = deps.stretch;
     this.rouse = deps.rouse;
+    this.freeze = deps.freeze;
     this.feet = deps.feet;
+    this.gait = deps.gait;
+    this.spot = deps.spot;
     this.world.canReach = (x, y, facing) => this.canReach(x, y, facing);
     this.world.reachFrom = (stand, to) => this.reachFrom(stand, to);
     this.simTimeMs = simTimeMs;
@@ -315,7 +332,11 @@ export class Brain implements Ctx {
     const to = world.freeTarget(target);
     if (to === null && !flee) return this.balk();
     let goal = to ?? target;
-    let legs = flee ? planFlight(goal) : planRoute(world, goal, this.rng);
+    const route = flee ? planFlight(goal) : planRoute(world, goal, this.gaitOf);
+    // Its gait cells came out for no way (neuro/gait.ts): it does not set out. What it was doing ends
+    // where it stands and the channels race again, as before a place that is taken.
+    if (route === null) return this.balk();
+    let legs = route;
     // What is solid is solid for a startled bird too: its escape is flown along a way the room
     // allows, like every other flight. A way that leads into a bowl or a branch is not flown.
     if (!this.wayClear(legs)) {
@@ -335,6 +356,17 @@ export class Brain implements Ctx {
     this.applyMeta();
     if (st.voidWanted) this.tryDefecate();
   }
+
+  /**
+   * Which of the ways the body can go its gait cells come out for (neuro/gait.ts): what drives them is
+   * how strongly the running channel fired at the last decision, the arousal, and how long the way on
+   * foot is against the body's own length. null: for none.
+   */
+  private readonly gaitOf: GaitChooser = (can, afootM) => {
+    const channel = this.runningChannel();
+    const command = channel === null ? 0 : (this.decision.channelFiring()[CHANNELS.indexOf(channel)] ?? 0);
+    return this.gait.choose({ can, afootLen: (afootM * this.world.dipPerM) / this.world.lengthDip, command, arousal: this.st.arousal }, this.rng);
+  };
 
   /** True when the first leg of the way passes nothing solid (through the air: over it). */
   private wayClear(legs: readonly Leg[]): boolean {
@@ -476,8 +508,8 @@ export class Brain implements Ctx {
    * air (braked to rest) or on foot, or held by what it touches coming down. The place circuit races again, one race after another (each lasts `place.episodeMs`; one
    * begins in each such stretch of sim time the step crosses into). Only the race says where: a
    * field that comes out clearly on top other than the one the bird heads to is where it goes now,
-   * a place in it to which the way lies open from where it is (a dice, as in `choosePlace`; at a bowl
-   * when it went to eat or drink, as in `feedingPlace`). In the air it flies there (travel.ts
+   * a place in it to which the way lies open from where it is (which of them, its landing cells race
+   * for, as in `choosePlace`; at a bowl when it went to eat or drink, as in `feedingPlace`). In the air it flies there (travel.ts
    * `retarget`); on foot it goes there as to any goal. A bird coming down that is held up by what it
    * touches pushes off from it to the winner, the same place again included; one coming down in free
    * air cannot: it has no store left and nothing to push off from. Before (18 Dec 2026) a bird held
@@ -512,7 +544,8 @@ export class Brain implements Ctx {
     if (open.length === 0) return;
     const at = kind ? spotsAtBowls(world, open, seen, kind) : [];
     const from = at.length > 0 ? at : open;
-    const spot = from[this.rng.int(from.length)] as { surfaceId: string; u: number };
+    const spot = this.spotOf(sight, from, true);
+    if (spot === null) return;
     const facing = at.length > 0 && kind ? facingToBowl(world, spot, seen, kind) : null;
     const target: Target = facing === null ? { surfaceId: spot.surfaceId, u: spot.u } : { surfaceId: spot.surfaceId, u: spot.u, facing, exact: true };
     if (air || tr.sinking === true) {
@@ -598,8 +631,8 @@ export class Brain implements Ctx {
     // the wall and out through the hole onto its rim.
     if (world.inHollow(here, bird.mode)) {
       const rim = world.geo.surfaces.find((f) => f.hollow === 'entrance');
-      const out = rim ? planRoute(world, { surfaceId: rim.id, u: 0.5 }, this.rng) : [];
-      if (out.length > 0) return leave(out);
+      const out = rim ? planRoute(world, { surfaceId: rim.id, u: 0.5 }, this.gaitOf) : null;
+      if (out !== null && out.length > 0) return leave(out);
       return;
     }
     // Standing, it leaves the way a bird does whose way before it is closed: to its own perch, else
@@ -678,7 +711,7 @@ export class Brain implements Ctx {
   }
 
   holds(taste: Taste | null = null, paced = false): boolean {
-    if (paced && !this.decision.due(this.simTimeMs, this.bio.asleep)) return true;
+    if (paced && !this.decision.due(this.simTimeMs, this.bio.asleep, this.st.arousal)) return true;
     this.refreshSignals();
     const running = this.runningChannel();
     const next = this.decision.decide(this.drives(), running, true, this.simTimeMs, taste);
@@ -755,7 +788,8 @@ export class Brain implements Ctx {
    * Where to go to eat (drink): the place circuit races as for any choice (`choosePlace`), with
    * what the eyes see of food and water and the body's need in it. Of the places to stand seen in
    * the field that wins, the feet take one from which the beak gets into a bowl of that kind with
-   * something seen in it, if there is one (body geometry), else any (a dice, as in choosePlace).
+   * something seen in it, if there is one (body geometry), else any; which of them, the landing
+   * cells race for (as in choosePlace).
    * At such a place it stands turned to that bowl, at that very place (the beak reaches it only
    * from there). Null when the race sends the bird nowhere.
    *
@@ -776,7 +810,11 @@ export class Brain implements Ctx {
     }
     const at = spotsAtBowls(this.world, spots, wanted, kind);
     const from = at.length > 0 ? at : spots;
-    const spot = from[this.rng.int(from.length)] as { surfaceId: string; u: number };
+    const spot = this.spotOf(sight, from);
+    if (spot === null) {
+      this.place.forget();
+      return null;
+    }
     const facing = at.length > 0 ? facingToBowl(this.world, spot, wanted, kind) : null;
     return facing === null ? { surfaceId: spot.surfaceId, u: spot.u } : { surfaceId: spot.surfaceId, u: spot.u, facing, exact: true };
   }
@@ -789,9 +827,25 @@ export class Brain implements Ctx {
       this.place.forget();
       return null;
     }
-    // Which of the spots seen in that field the feet take is not the circuit's business.
-    const spot = spots[this.rng.int(spots.length)] as { surfaceId: string; u: number };
+    // Which of the places seen in that field the feet take: the landing cells race (`spotOf`).
+    const spot = this.spotOf(sight, spots);
+    if (spot === null) {
+      this.place.forget();
+      return null;
+    }
     return { surfaceId: spot.surfaceId, u: spot.u };
+  }
+
+  /**
+   * Which of `places` (places to stand of the field the place circuit chose) the feet take: the landing
+   * cells race (neuro/spot.ts) on what the eye gives of each of them (world/spotSight.ts: the free room
+   * seen round it, how near it is, whether the way to it is seen open; `open` true: the caller has asked
+   * the room, the way to all of them is open). Null when none came out in front: the bird does not go
+   * now. Until 24 Dec 2026 a dice (`rng.int`).
+   */
+  private spotOf(sight: Sight, places: readonly Spot[], open: boolean | null = null): Spot | null {
+    const i = this.spot.choose(spotSenses(this.world, sight, places, open), this.rng);
+    return i < 0 ? null : (places[i] as Spot);
   }
 
   arrived(): void {
@@ -805,18 +859,28 @@ export class Brain implements Ctx {
     // from where it is now (optics, world/sight.ts openSpots: the point goTo's flight starts
     // from). None open: it does not fly.
     const field = this.place.goal;
-    const spots = field < 0 ? [] : openSpots(this.world, lookAround(this.world).spots[field] ?? []);
+    const sight = lookAround(this.world);
+    const spots = field < 0 ? [] : openSpots(this.world, sight.spots[field] ?? []);
     if (spots.length === 0) {
       this.place.forget();
       return null;
     }
-    // Which of those the feet take is not the circuit's business (a dice, as in `choosePlace`).
-    const spot = spots[this.rng.int(spots.length)] as { surfaceId: string; u: number };
+    // Which of those the feet take: the landing cells race, in this same step (as in `choosePlace`).
+    const spot = this.spotOf(sight, spots, true);
+    if (spot === null) {
+      this.place.forget();
+      return null;
+    }
     return { surfaceId: spot.surfaceId, u: spot.u };
   }
 
   gazeHeld(): boolean {
     return this.gaze.held(this.eyeNow(), this.world.state.bird.facing, this.simTimeMs, this.world.lengthDip);
+  }
+
+  frozen(): boolean {
+    const goneMs = this.senseLive() ? 0 : this.simTimeMs - Math.max(this.st.heardAtMs, this.st.livedAtMs);
+    return this.freeze.holds(this.simTimeMs, this.neuro.fearAfter(goneMs), this.bio.stress);
   }
 
   gazeAt(hold = false): void {
@@ -1341,6 +1405,8 @@ export class Brain implements Ctx {
     };
     if (this.neuro.awake && gapS * 1000 > EAR_GAP_MS) this.neuro.rest(gapS, lightAt, body);
     else if (!this.neuro.awake && gapS > 0) this.neuro.wakeUp(gapS, lightAt, body);
+    // The strain of the fear that faded in the gap has worn off since like any other.
+    if (gapS > 0) applyStressImpulse(this.bio, HPA_FEAR * this.neuro.takeFear() * Math.exp(-gapS / STRESS_TAU_S));
     this.st.livedAtMs = this.simTimeMs;
   }
 
@@ -1369,7 +1435,7 @@ export class Brain implements Ctx {
     this.gaze.see(this.neuro.nearSpikes(), cam.left, cam.right, this.eyeNow(), this.simTimeMs, this.world.lengthDip, this.neuro.nearLight());
     st.arousal = out.arousal;
     // Arousal drives the stress axis for as long as it lasts.
-    applyStressImpulse(this.bio, HPA_GAIN * out.arousal * dtS);
+    applyStressImpulse(this.bio, HPA_GAIN * out.arousal * dtS + HPA_FEAR * this.neuro.takeFear());
     // The side whose gaze cells are ahead right now: where the head turns to if the bird looks up.
     this.gazeSide = out.gaze;
     let startled = false;
@@ -1428,15 +1494,19 @@ export class Brain implements Ctx {
     return !this.senseLive();
   }
 
-  /** Stress impulse plus, unless the bird is airborne or mid-reflex, the startle behaviour. */
+  /**
+   * Unless the bird is airborne or mid-reflex, the startle behaviour. `impulse`: how strongly the startle cells fired;
+   * it reaches the alarm cells of the escape race. A sleeping bird wakes when its sleep channel no longer holds against the
+   * arousal of that moment (neuro/decide.ts), and sleeps on when it does. The stress of the body rises with the fear
+   * itself, for as long as it lasts (`liveThrough`), not with this number.
+   */
   startleNow(impulse: number, flee: boolean): void {
     const st = this.st;
     const wasAsleep = this.bio.asleep;
-    applyStressImpulse(this.bio, impulse);
     st.stats.startles += 1;
     if (st.travel && isAirborne(st.travel)) return;
     if (st.micro[0].id === DEFECATE && st.micro[0].held !== 0) return;
-    if (wasAsleep && impulse <= WAKE_IMPULSE) return;
+    if (wasAsleep && this.holds()) return;
     this.leaveCurrent();
     this.startBehaviour('startle', flee ? 1 : 0);
     if (flee) {

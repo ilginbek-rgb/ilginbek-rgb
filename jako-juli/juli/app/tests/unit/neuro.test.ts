@@ -465,7 +465,10 @@ describe('neural brain: the circuit', () => {
     const back = new NeuralBrain(9, saved);
     expect(back.readout().arousalGain).toBe(a.readout().arousalGain);
     expect(back.readout().livedS).toBe(a.readout().livedS);
-    expect(back.readout().arousal).toBe(0);
+    // What it felt when it was saved is in the save too (behaviour.neuro.levels, schema 29, 24 Dec 2026): the
+    // arousal comes back as it was, not as none. Until then this line expected 0.
+    expect(a.readout().arousal).toBeGreaterThan(0);
+    expect(back.readout().arousal).toBe(a.readout().arousal);
     // A save from another bird does not fit this wiring: the brain starts as its seed wires it.
     const other = new NeuralBrain(10, saved);
     expect(other.readout().arousalGain).toBe(1);

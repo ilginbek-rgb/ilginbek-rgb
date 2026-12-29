@@ -10,6 +10,7 @@ import { chooseTurn, headingGoal, turnLeft } from './bodyYaw';
 import { P } from '../params';
 import { followS, shedLag, standOn } from './footing';
 import type { Rng } from '../rng';
+import type { Gait } from '../neuro/gait';
 import type { HopView } from '../types';
 import type { Leg, LegKind, Target, Travel } from './types';
 import { SURFACE } from './types';
@@ -69,11 +70,6 @@ const ANAEROBIC_HOVER_S = P('flight.anaerobicHoverS');
 const SINK_MPS = P('flight.sinkMps');
 /** A rest of a flight phase shorter than this is flown in one step, braking or not, s. */
 const PHASE_REST_S = 1e-3;
-const CLIMB_PROB = P('route.climbProb');
-const DESCEND_CLIMB_PROB = P('route.descendClimbProb');
-const GROUND_FLY_M = P('route.groundFlyM');
-const GROUND_FLY_PROB = P('route.groundFlyProb');
-const GROUND_HOP_PROB = P('route.groundHopProb');
 const POLE_SIDE = P('world.poleSideLen');
 const BEAR_AT = P('feet.bearAt');
 
@@ -139,6 +135,13 @@ function leg(kind: LegKind, sb: string, ub: number): Leg {
   return { kind, sb, ub };
 }
 
+/**
+ * Which of the ways the body can go the bird takes: its brain's choice (neuro/gait.ts). `can` is the
+ * body's part (a hop the legs can take, a way on foot that exists; the air is always there), `afootM`
+ * how long the way on foot is, in metres (Infinity: none). null: it does not set out.
+ */
+export type GaitChooser = (can: Readonly<Record<Gait, boolean>>, afootM: number) => Gait | null;
+
 /** Spot on the main perch right beside the pole, on the side of room x `towardX`. */
 function poleSideU(world: World, towardX: number): number {
   const side = towardX < world.geo.standX ? -1 : 1;
@@ -146,19 +149,23 @@ function poleSideU(world: World, towardX: number): number {
 }
 
 /**
- * Route from the bird's place to a target. Same surface: sidestep / walk / hop / climb.
- * Ground <-> main perch: by air, or by one hop where the legs can do it; where the perch stands on
- * a pole, by the pole (walk, climb, hop, sidestep) or by air, chosen with the seeded stream.
- * Everything else: one flight.
+ * Route from the bird's place to a target; null when the bird does not set out (its gait cells came
+ * out for no way). Where the body can go more than one way, `gait` says which: along the ground on
+ * foot, by a hop where the legs can do it, or by air; between the ground and the main perch by air,
+ * by one hop where the legs can do it, or, where the perch stands on a pole, by the pole (walk,
+ * climb, hop, sidestep). Until 24 Dec 2026 these were drawn with the seeded stream (route.climbProb,
+ * route.descendClimbProb, route.groundFlyM, route.groundFlyProb, route.groundHopProb). Where the body
+ * leaves one way only nothing is asked: along a branch it sidles, on the pole it climbs, everything
+ * else is one flight.
  */
-export function planRoute(world: World, to: Target, rng: Rng): Leg[] {
+export function planRoute(world: World, to: Target, gait: GaitChooser): Leg[] | null {
   const bird = world.state.bird;
   const from = bird.surfaceId;
   const legs: Leg[] = [];
   const direct = leg('fly', to.surfaceId, to.u);
   if (from === null) return [direct];
-  const hole = routeThroughHole(world, from, to, rng);
-  if (hole) return hole;
+  const hole = routeThroughHole(world, from, to, gait);
+  if (hole !== undefined) return hole;
   const dest = world.point(to.surfaceId, to.u);
   const dist = Math.hypot(dest.x - bird.x, dest.y - bird.y);
   const eps = ARRIVE_EPS * world.lengthDip;
@@ -167,10 +174,9 @@ export function planRoute(world: World, to: Target, rng: Rng): Leg[] {
     if (dist < eps) return legs;
     if (from === SURFACE.pole) return [leg('climb', from, to.u)];
     if (from !== SURFACE.ground) return [leg('sidestep', from, to.u)];
-    const metres = dist / world.dipPerM;
-    if (metres > GROUND_FLY_M && rng.next() < GROUND_FLY_PROB) return [direct];
-    if (world.legsReach(to) && rng.next() < GROUND_HOP_PROB) return [leg('hop', from, to.u)];
-    return [leg('walk', from, to.u)];
+    const way = gait({ step: true, hop: world.legsReach(to), wing: true }, dist / world.dipPerM);
+    if (way === null) return null;
+    return [way === 'wing' ? direct : leg(way === 'hop' ? 'hop' : 'walk', from, to.u)];
   }
 
   const poleBaseU = world.uAt(SURFACE.ground, world.geo.standX);
@@ -185,26 +191,32 @@ export function planRoute(world: World, to: Target, rng: Rng): Leg[] {
     legs.push(to.surfaceId === SURFACE.perch ? leg('sidestep', SURFACE.perch, to.u) : direct);
     return legs;
   }
-  const pole = world.surface(SURFACE.pole) !== undefined;
-  if (pole && from === SURFACE.ground && to.surfaceId === SURFACE.perch && rng.next() < CLIMB_PROB) {
+  // Between the ground and the main perch: by the pole where there is one (the way on foot), by one
+  // hop where the legs can take the gap (up with their push, down with their landing; hop.ts), by air.
+  const poleSurface = world.surface(SURFACE.pole);
+  const up = from === SURFACE.ground && to.surfaceId === SURFACE.perch;
+  const down = from === SURFACE.perch && to.surfaceId === SURFACE.ground;
+  const afoot = poleSurface !== undefined && (up || down);
+  const hop = (from === SURFACE.perch || from === SURFACE.ground) && (to.surfaceId === SURFACE.perch || to.surfaceId === SURFACE.ground) && world.legsReach(to);
+  if (!afoot && !hop) return [direct];
+  // The way on foot: to the pole, along it, and on to the place.
+  const afootDip = afoot && poleSurface ? Math.abs(bird.x - world.geo.standX) + Math.hypot(poleSurface.x1 - poleSurface.x0, poleSurface.y1 - poleSurface.y0) + Math.abs(dest.x - world.geo.standX) : Infinity;
+  const way = gait({ step: afoot, hop, wing: true }, afootDip / world.dipPerM);
+  if (way === null) return null;
+  if (way === 'wing') return [direct];
+  if (way === 'hop') return [leg('hop', to.surfaceId, to.u)];
+  if (up) {
     if (Math.abs(bird.x - world.geo.standX) > eps) legs.push(leg('walk', SURFACE.ground, poleBaseU));
     legs.push(leg('climb', SURFACE.pole, 0));
     legs.push(leg('hop', SURFACE.perch, poleSideU(world, dest.x)));
     legs.push(leg('sidestep', SURFACE.perch, to.u));
     return legs;
   }
-  if (pole && from === SURFACE.perch && to.surfaceId === SURFACE.ground && rng.next() < DESCEND_CLIMB_PROB) {
-    legs.push(leg('sidestep', SURFACE.perch, poleSideU(world, bird.x)));
-    legs.push(leg('hop', SURFACE.pole, 0));
-    legs.push(leg('climb', SURFACE.pole, 1));
-    legs.push(leg('walk', SURFACE.ground, to.u));
-    return legs;
-  }
-  // A gap the legs can take is jumped, not flown: up with their push, down with their landing (hop.ts).
-  if ((from === SURFACE.perch || from === SURFACE.ground) && (to.surfaceId === SURFACE.perch || to.surfaceId === SURFACE.ground) && world.legsReach(to)) {
-    return [leg('hop', to.surfaceId, to.u)];
-  }
-  return [direct];
+  legs.push(leg('sidestep', SURFACE.perch, poleSideU(world, bird.x)));
+  legs.push(leg('hop', SURFACE.pole, 0));
+  legs.push(leg('climb', SURFACE.pole, 1));
+  legs.push(leg('walk', SURFACE.ground, to.u));
+  return legs;
 }
 
 /**
@@ -215,12 +227,13 @@ export function planRoute(world: World, to: Target, rng: Rng): Leg[] {
  * there on as from any branch. Inside it walks on the floor, climbs the wall, and hops between the
  * floor and the branch. The pieces meet where they touch (the wall's top is on the rim, its foot
  * on the floor), so each move onto the next one is a step, not a jump. Empty (it stays) when the
- * hollow is not all there.
+ * hollow is not all there. undefined when neither end is inside it; null when the way to the rim is
+ * one the bird does not set out on (`planRoute`).
  */
-function routeThroughHole(world: World, from: string, to: Target, rng: Rng): Leg[] | null {
+function routeThroughHole(world: World, from: string, to: Target, gait: GaitChooser): Leg[] | null | undefined {
   const fromIn = world.hollowSurface(from);
   const toIn = world.hollowSurface(to.surfaceId);
-  if (!fromIn && !toIn) return null;
+  if (!fromIn && !toIn) return undefined;
   const surfaces = world.geo.surfaces;
   const rim = surfaces.find((s) => s.hollow === 'entrance');
   const wall = surfaces.find((s) => s.hollow === 'wall');
@@ -262,7 +275,8 @@ function routeThroughHole(world: World, from: string, to: Target, rng: Rng): Leg
   // From the room: onto the rim (as onto any branch), then in: up onto the branch from the rim in
   // front of the place, or down the wall.
   const at = onBough ? world.uAt(rim.id, dest.x) : rimU;
-  const legs: Leg[] = from === rim.id ? [leg('sidestep', rim.id, at)] : planRoute(world, { surfaceId: rim.id, u: at }, rng);
+  const legs = from === rim.id ? [leg('sidestep', rim.id, at)] : planRoute(world, { surfaceId: rim.id, u: at }, gait);
+  if (legs === null) return null;
   if (onBough) return [...legs, leg('hop', to.surfaceId, to.u)];
   if (to.surfaceId === wall.id) return [...legs, leg('climb', wall.id, to.u)];
   return [...legs, leg('climb', wall.id, 1), ...fromFloor()];
@@ -1387,14 +1401,52 @@ export function beginSinking(world: World, hooks: TravelHooks, from: Travel | nu
 }
 
 /**
+ * A step of the look for what the body itself comes onto straight below it, DIP. Numerical (sayısal): a body
+ * that has come onto something solid stays in it for as far down as the body is tall, so a step shorter
+ * than a body is tall passes nothing over; where it begins is then found between two steps.
+ */
+const CLEAR_LOOK_DIP = 8;
+/** The body is on what it has come onto once it is this near it, DIP. Numerical (sayısal). */
+const CONTACT_DIP = 1e-3;
+
+/**
+ * How far the body in the air can come straight down from where it is before it would be further inside
+ * something solid than it is (`World.deeper`), DIP: the first thing the body itself comes onto, whatever its
+ * feet are over. Infinity when there is none within `far`.
+ */
+function clearBelow(world: World, here: { x: number; y: number; mode: 'flying'; on: null }, far: number): number {
+  const at = (d: number): { x: number; y: number; mode: 'flying'; on: null } => ({ x: here.x, y: here.y + d, mode: 'flying', on: null });
+  let lo = 0;
+  let hi = 0;
+  let met = false;
+  while (hi < far) {
+    hi = Math.min(far, hi + CLEAR_LOOK_DIP);
+    if (world.deeper(here, at(hi))) {
+      met = true;
+      break;
+    }
+    lo = hi;
+  }
+  if (!met) return Number.POSITIVE_INFINITY;
+  for (let i = 0; i < 24 && hi - lo > CONTACT_DIP / 4; i++) {
+    const mid = (lo + hi) / 2;
+    if (world.deeper(here, at(mid))) hi = mid;
+    else lo = mid;
+  }
+  return lo;
+}
+
+/**
  * `h` seconds of coming down, until its feet meet the top of what is under them. Its velocity does not
  * change at once (§198): from what it had when it began to sink it comes, at the brake's rate, to straight
- * down at `flight.sinkMps`, and to rest on what is under its feet. The world pushes the body as it goes
- * (§130): inside something solid (that came onto it) it is pushed the shortest way out, at the sinking
- * speed; grazing an edge on its way down, it is pushed past it the shortest way, aside (§199). Anything
- * else it touches on its way down holds it: a contact (§157 (b′)). A step that would take the body further
- * into anything solid is not made (`World.deeper`); held, it stays where it is for that time (`heldS`).
- * All it is moved in one step, by itself and by the world, is one step's way (§202).
+ * down at `flight.sinkMps`, and to rest on the first thing under it: what is under its feet, or what the
+ * body itself comes onto before that (a branch's end under a wing, the side of a cup; 24 Dec 2026). The
+ * world pushes the body as it goes (§130): inside something solid (that came onto it) it is pushed the
+ * shortest way out, at the sinking speed; grazing an edge on its way down, it is pushed past it the shortest
+ * way, aside (§199), gathering that speed at the brake's rate from the velocity it has. Anything else it
+ * touches on its way down holds it: a contact (§157 (b′)). A step that would take the body further into
+ * anything solid is not made (`World.deeper`); held, it stays where it is for that time (`heldS`). What the
+ * travel keeps as its velocity (`svx`, `svy`) is how the body went in the step.
  */
 function sink(world: World, tr: Travel, h: number): void {
   const bird = world.state.bird;
@@ -1417,9 +1469,35 @@ function sink(world: World, tr: Travel, h: number): void {
   let svx = tr.svx ?? 0;
   let svy = tr.svy ?? SINK_MPS;
   const below = world.supportUnder(bird.x, feet, Number.POSITIVE_INFINITY);
-  const wantY = below ? Math.min(SINK_MPS, Math.sqrt((2 * FLARE_DECEL_MPS2 * Math.max(0, below.y - feet)) / dpm)) : SINK_MPS;
+  const toFeet = below ? Math.max(0, below.y - feet) : Number.POSITIVE_INFINITY;
+  // What the body itself comes onto straight below it before its feet come onto anything: looked for as far
+  // as it needs to come to rest from the speed it may have after this step. It comes to rest on that by the
+  // same rule; until 24 Dec 2026 it met it at the sinking speed and lost all its velocity in that step.
+  const fast = Math.max(svy, Math.min(SINK_MPS, Math.max(0, svy) + BRAKE_MPS2 * h));
+  const clear = clearBelow(world, here, Math.min(toFeet, ((fast * fast) / (2 * FLARE_DECEL_MPS2)) * dpm + v + CLEAR_LOOK_DIP));
+  // Found, it lies before its feet's support: a body that has come onto something is in it from there on down.
+  const bodyFirst = clear < toFeet;
+  let wantX = 0;
+  let wantY = below ? Math.min(SINK_MPS, Math.sqrt((2 * FLARE_DECEL_MPS2 * toFeet) / dpm)) : SINK_MPS;
+  // On what it came onto: where the shortest way out of it, from one step of sinking lower (the minimum
+  // translation, §199), is to the side, the world pushes the body out that way; the push gathers speed at the
+  // brake's rate and no more than it can lose again within that way. What it still has aside once past the
+  // edge goes at the brake's rate, as all its velocity does. Any other way out (up: it lies on top of
+  // it) is a contact, and the world only holds it there; no other way is looked for (§157 (b′), §146: "no
+  // search for a way"). Where it goes from a contact is the bird's choice (brain.ts onTheWay).
+  let aside: { depth: number; dx: number } | null = null;
+  if (bodyFirst) {
+    wantY = Math.min(wantY, Math.sqrt((2 * FLARE_DECEL_MPS2 * clear) / dpm));
+    if (clear <= CONTACT_DIP) {
+      const out = world.shortestOut({ x: bird.x, y: bird.y + v, mode: 'flying', on: null });
+      if (out !== null && out.dx !== 0 && out.depth > 0) {
+        aside = { depth: out.depth, dx: out.dx };
+        wantX = out.dx * Math.min(SINK_MPS, stopsIn(out.depth / dpm, h));
+      }
+    }
+  }
   {
-    let ex = -svx;
+    let ex = wantX - svx;
     let ey = wantY - svy;
     const e = Math.hypot(ex, ey);
     const most = BRAKE_MPS2 * h;
@@ -1430,13 +1508,15 @@ function sink(world: World, tr: Travel, h: number): void {
     svx += ex;
     svy += ey;
   }
+  // No step goes past what the body comes onto, nor farther aside than out of what it grazes.
+  if (bodyFirst && svy * h * dpm > clear) svy = clear / (h * dpm);
+  if (aside !== null && svx * aside.dx * h * dpm > aside.depth) svx = (aside.dx * aside.depth) / (h * dpm);
   const vx = svx * h * dpm;
   const vy = svy * h * dpm;
   // How far the body goes in this step, all told: as far as its velocity carries it, and never less than
-  // the world moves a body (`flight.sinkMps`: a body at rest is still let down, slid or pushed). What the
-  // world adds in the step (a push past an edge, a slide over the end of a rim) comes out of this, so that
-  // coming down and moving aside together are one step, not one of each (§202: before, the two added up
-  // to as much as 1.41 steps).
+  // the world moves a body (`flight.sinkMps`: a body at rest is still let down or slid). What the world
+  // adds in the step (a slide over the end of a rim) comes out of this, so that coming down and moving aside
+  // together are one step, not one of each (§202: before, the two added up to as much as 1.41 steps).
   const room = Math.max(Math.hypot(vx, vy), v);
   const nx = bird.x + vx;
   // The first surface under its feet: below them it comes down onto it; a little above them (it stopped in
@@ -1451,7 +1531,8 @@ function sink(world: World, tr: Travel, h: number): void {
   const down = { x, y, mode: 'flying' as const, on: null };
   if (!world.deeper(here, down)) {
     const used = Math.hypot(x - bird.x, y - bird.y);
-    tr.heldS = 0;
+    // On what it came onto with no way aside, and at rest: held there, a contact.
+    tr.heldS = used > 0 || under ? 0 : (tr.heldS ?? 0) + h;
     bird.x = x;
     bird.y = y;
     tr.svx = rise || under ? 0 : svx;
@@ -1459,34 +1540,19 @@ function sink(world: World, tr: Travel, h: number): void {
     if (under && !rise) touchDown(world, tr, under, h, Math.max(0, room - used));
     return;
   }
+  // Something is beside it on the way: what it has aside would take it into it (what is straight below it
+  // was looked at). The part of the step straight down is made alone, and what it had aside ends there.
+  const straight = { x: bird.x, y: bird.y + vy, mode: 'flying' as const, on: null };
+  if (vx !== 0 && vy > 0 && world.supportUnder(bird.x, bird.y, feet + vy) === null && !world.deeper(here, straight)) {
+    tr.heldS = 0;
+    bird.y = straight.y;
+    tr.svx = 0;
+    tr.svy = svy;
+    return;
+  }
+  // No part of the step is open: a contact. It has stopped.
   tr.svx = 0;
   tr.svy = 0;
-  // Something is beside it on the way down: the body one step lower would be in it. Where the shortest
-  // way out of it (the minimum translation) is to the side and takes the body into nothing else, the
-  // world pushes it out that way as it comes down (§199): a body that only grazes an edge slides past
-  // it, aside first and down by what is left of the step; a side way longer than the step takes as many
-  // steps as it needs, at the sinking speed, before the body comes lower (§202). Any other way out (up: it
-  // lies on top of it) or one into something else is a contact, and the world only holds it there; no
-  // other way is looked for (§157 (b′), §146: "no search for a way"). Where it goes from a
-  // contact is the bird's choice (brain.ts onTheWay).
-  const out = world.shortestOut(down);
-  if (out !== null && out.dx !== 0 && out.depth > 0) {
-    const aside = Math.min(out.depth, room);
-    const sx = bird.x + out.dx * aside;
-    const fall = aside < out.depth ? 0 : Math.min(Math.max(0, y - bird.y), Math.sqrt(Math.max(0, room * room - aside * aside)));
-    const sy = bird.y + fall;
-    const side = { x: sx, y: sy, mode: 'flying' as const, on: null };
-    if (!world.deeper(here, side)) {
-      const below2 = world.supportUnder(sx, bird.y, feet + fall);
-      // Its feet coming down onto a surface on the way stand on it (not one above them: it is beside that).
-      const land = below2 !== null && below2.y - ch >= bird.y;
-      tr.heldS = 0;
-      bird.x = sx;
-      bird.y = land ? below2.y - ch : sy;
-      if (land) touchDown(world, tr, below2, h, Math.max(0, room - Math.hypot(sx - here.x, bird.y - here.y)));
-      return;
-    }
-  }
   tr.heldS = (tr.heldS ?? 0) + h;
 }
 

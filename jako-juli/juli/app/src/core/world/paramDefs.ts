@@ -166,11 +166,6 @@ export const WORLD_PARAMS: ParamDef[] = [
   v('flight.speedSamples', 1024, 'nokta', 'Uçuş yolunun hızının yolun kıvrımlarından hesaplandığı nokta sayısı (§198): en dar kıvrımı da yakalayacak sıklıkta; sayısal çözünürlük, kuşun davranışı değil. Kıvrımda gövdeyi yana çeken ivme (v²·κ) ile yol boyunca hızlanma ya da frenleme birlikte kanatların en büyük ivmesini aşmaz.'),
 
   /* ---- route choice ---- */
-  v('route.climbProb', 0.6, 'olasılık', 'Zeminden ana tüneğe çıkarken uçmak yerine direğe tırmanma olasılığı.'),
-  v('route.descendClimbProb', 0.3, 'olasılık', 'Ana tünekten zemine inerken uçmak yerine direkten inme olasılığı.'),
-  v('route.groundFlyM', 1.5, 'm', 'Zeminde bu mesafeden uzun yolu kuş uçarak da gidebilir.'),
-  v('route.groundFlyProb', 0.5, 'olasılık', 'Zeminde uzun yolu yürümek yerine uçma olasılığı.'),
-  v('route.groundHopProb', 0.5, 'olasılık', 'Zeminde bacakların bir sıçrayışta alabildiği mesafeyi yürümek yerine sıçrama olasılığı.'),
 
   /* ---- pose ---- */
   v('pose.smoothTauS', 0.09, 's', 'Duruş kanallarının hedefe yaklaşma zaman sabiti (evre geçişlerinde sıçrama olmasın diye).'),

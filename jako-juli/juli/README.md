@@ -12,7 +12,7 @@ I build her body and her nervous system. I don't tell her what to do.
 
 ## What decides
 
-Fourteen thousand two hundred and seventy-five simulated nerve cells, joined by 384,406 synapses. I counted them on 28 December 2026 in a freshly created bird. Each cell charges, fires and rests. When Juli chooses something, one group of cells has out-fired the others.
+Fourteen thousand eight hundred and seven simulated nerve cells, joined by 389,156 synapses. I counted them on 29 December 2026 in a freshly created bird. Each cell charges, fires and rests. When Juli chooses something, one group of cells has out-fired the others.
 
 | Circuit | Cells | What they settle |
 | :-- | --: | :-- |
@@ -46,10 +46,9 @@ The body and brain have 1,407 numbers in them. Six come from a source I trust, 6
 
 - She doesn't reliably tell her person from someone else. The cells that should remember a face also answer to other faces.
 - When she preens, the beak still looks as if it lies on the feathers instead of going in between them.
-- Hungry, she sometimes leaves a meal after one to three bites. I found the cause: the code cut the meal short, not her brain. The fix is waiting in a copy.
 - She has never been compared with a living grey under the same conditions. Nobody has measured whether she is a good model of one.
 
-The last full test run, on 29 December, passed 1,362 of 1,366 checks. Two of the four failures were time limits on a busy computer, and one is a rhythm in biting that varies too little. I left those three red. The fourth was the check’s own blind spot, which I have since corrected. The check about the meal above passed this time. I doubt that it will every time.
+The last full test run, on 29 December, passed 1,421 of 1,424 checks. Two of the three failures are time limits on a busy computer, and one is a rhythm in biting that varies too little. I left all three red.
 
 ## Source code
 

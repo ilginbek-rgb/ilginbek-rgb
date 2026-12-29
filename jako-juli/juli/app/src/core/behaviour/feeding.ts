@@ -156,6 +156,21 @@ function searchAfterEmpty(c: Ctx): void {
 }
 
 /**
+ * The beak no longer gets into the bowl from where the bird stands. Whether the meal (the drink) is
+ * over is the decision circuit's to say, not the body's (24 Dec 2026, §315: until then it ended here
+ * with the eating cells in full fire, 12 of 52 hungry meals after one to three bites): while its
+ * channel holds, the place circuit races again and the feet go where it sends the bird; sent
+ * nowhere, or to where it stands, there is nothing more to get.
+ */
+function elsewhere(c: Ctx, kind: 'food' | 'water'): void {
+  if (!c.holds()) return c.finish();
+  const to = c.feedingPlace(kind);
+  const bird = c.world.state.bird;
+  if (!to || (to.surfaceId === bird.surfaceId && Math.abs(to.u - bird.u) < 1e-6)) return c.finish();
+  c.goTo(to);
+}
+
+/**
  * True when a bowl of this kind lies under the bird's beak where it stands (perched on a branch,
  * its own or another's, the bowl ahead within reach; `world.beakBowl`), whoever's bowl it is.
  * Food and water are taken only with the beak in them: a bird that has not come to stand at a
@@ -248,10 +263,10 @@ export const eat: BehaviourDef = {
       case 'processFootR':
       case 'swallow':
       case 'pause': {
-        // The beak gets to nothing from where the bird stands (§172): the eating ends here.
+        // The beak gets to nothing from where the bird stands (§172).
         if (c.motor.nothingThere() && c.st.heldG <= 0) {
           c.motor.stop();
-          return c.finish();
+          return elsewhere(c, 'food');
         }
         // The beak has closed on a morsel at the food: which one is the morsel circuit's choice; it leaves the bowl now.
         if (c.motor.takeGrasp()) {
@@ -267,7 +282,10 @@ export const eat: BehaviourDef = {
           const p = c.motor.phase() ?? 'reach';
           if (c.st.heldG <= 0) {
             // Nothing in the beak: not at the bowl any more, or the beak closed on nothing; then it reaches again.
-            if (!atBowl(c, 'food')) return c.finish();
+            if (!atBowl(c, 'food')) {
+              c.motor.stop();
+              return elsewhere(c, 'food');
+            }
             if (cur.phase === 'pause') {
               // Between morsels the circuit starts the next reach once the swallowed morsel's
               // afferents have faded (neuro/motor.ts); an empty bowl is looked into instead.
@@ -477,11 +495,10 @@ export const drink: BehaviourDef = {
           if (!c.holds('water')) return c.finish();
         }
         const left = c.world.beakBowl('water');
-        if (!left) return c.finish();
-        // The beak gets to no water from where the bird stands (§172): the drinking ends here.
-        if (c.motor.nothingThere()) {
+        // The beak gets to no water from where the bird stands (§172).
+        if (!left || c.motor.nothingThere()) {
           c.motor.stop();
-          return c.finish();
+          return elsewhere(c, 'water');
         }
         const next = c.motor.phase() ?? cur.phase;
         if (cur.phase === 'lap' && next !== 'lap' && ml <= EPS && left.amount <= EPS) {

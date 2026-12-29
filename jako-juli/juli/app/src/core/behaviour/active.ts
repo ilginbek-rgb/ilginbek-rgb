@@ -40,8 +40,8 @@ const GROUND_STROLL_LEN = P('explore.groundStrollLen');
 const GROUND_MARGIN = P('explore.groundMarginFrac');
 
 const FLINCH_S = P('startle.flinchS');
-const FREEZE_MIN_S = P('startle.freezeMinS');
-const FREEZE_MAX_S = P('startle.freezeMaxS');
+/** How often a frozen bird's freezing cells are looked at, s (numerical). */
+const FREEZE_ASK_S = P('freeze.askS');
 
 function settle(c: Ctx): void {
   c.phase('settle', c.rng.uniform(SETTLE_MIN_S, SETTLE_MAX_S));
@@ -255,9 +255,14 @@ export const startle: BehaviourDef = {
       const target = c.escapeTarget();
       if (target) return c.goTo(target, true);
     }
-    if (cur.phase === 'freeze') return c.finish();
+    if (cur.phase === 'freeze') {
+      // It stays still for as long as the cells that hold it still fire (neuro/freeze.ts).
+      if (!c.frozen()) return c.finish();
+      cur.dur = cur.t + FREEZE_ASK_S;
+      return;
+    }
     c.gazeAt();
-    return c.phase('freeze', c.rng.uniform(FREEZE_MIN_S, FREEZE_MAX_S));
+    return c.phase('freeze', FREEZE_ASK_S);
   },
   pose(c, p) {
     const cur = c.st.cur;

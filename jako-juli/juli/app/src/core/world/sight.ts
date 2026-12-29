@@ -480,14 +480,32 @@ export function bowlsGone(world: World, sight: Sight, seen: readonly BowlSeen[])
  * Of the places to stand of `spots`, those from which the beak gets into a bowl of this kind
  * that is in sight (`seen`: something seen in it, or the bowl itself, empty or not); body
  * geometry. Where to go is the place circuit's choice; at a bowl seen there the feet go to it.
+ *
+ * Those from which it gets down to the bed of the bowl, when there are any (24 Dec 2026, §315): the
+ * bird stands over the bowl. At the two ends of its reach the beak got to the food only as high as
+ * it lay then, and after a few bites, the food a little lower, it got to nothing.
  */
 export function spotsAtBowls(world: World, spots: readonly Spot[], seen: readonly BowlSeen[], kind: 'food' | 'water'): Spot[] {
   const bowls = seen.filter((b) => b.bowl.kind === kind && (b.seen > 0 || b.rim));
-  return spots.filter((spot) => {
-    if (world.surface(spot.surfaceId)?.kind !== 'perch') return false;
+  const near: Spot[] = [];
+  const over: Spot[] = [];
+  for (const spot of spots) {
+    if (world.surface(spot.surfaceId)?.kind !== 'perch') continue;
     const p = world.point(spot.surfaceId, spot.u);
-    return bowls.some((b) => world.beakAhead(p.x, p.y, 1, b.bowl) !== null || world.beakAhead(p.x, p.y, -1, b.bowl) !== null);
-  });
+    let gets = false;
+    let down = false;
+    for (const b of bowls) {
+      for (const facing of [1, -1] as const) {
+        if (world.beakAhead(p.x, p.y, facing, b.bowl) === null) continue;
+        gets = true;
+        // To the bed of the bowl too, not only to the top of what is in it now.
+        if (world.beakAhead(p.x, p.y, facing, { ...b.bowl, contentY: null, heap: 0 }) !== null) down = true;
+      }
+    }
+    if (gets) near.push(spot);
+    if (down) over.push(spot);
+  }
+  return over.length > 0 ? over : near;
 }
 
 /**

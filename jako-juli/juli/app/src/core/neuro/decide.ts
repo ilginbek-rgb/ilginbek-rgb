@@ -33,9 +33,10 @@
  * holds the eating channel up and ends when the stretch cells of the filling crop silence it;
  * drinking ends when the quench cells do the same to the drinking channel; the bird wakes when
  * its remaining sleep pressure no longer holds the sleep channel up against the wake cells in
- * the light of the morning. Hunger, or a noise that keeps it aroused, ends the night earlier
- * once it is light; in the dark nothing does: sleep sustains itself, and the darkness cells hold
- * the sleep channel up and hold eating and drinking back.
+ * the light of the morning. Hunger ends the night earlier once it is light; in the dark sleep
+ * sustains itself, and the darkness cells hold the sleep channel up and hold eating and drinking
+ * back. What ends it at any hour is arousal: the arousal cells silence the sleep channel (24 Dec
+ * 2026; until then a startle stronger than a fixed number woke the bird, and arousal hardly did).
  *
  * Time: the circuit is not simulated continuously. Each time the body asks (every few seconds
  * while an action runs, once a minute while the bird sleeps, after every bite and every sip,
@@ -167,6 +168,9 @@ const isNoGo = (key: string): boolean => NOGO.has(key);
 const DRIFT_STEP_MS = 60_000;
 const EVERY_MS = P('dec.everyS') * 1000;
 const EVERY_ASLEEP_MS = P('dec.asleepEveryS') * 1000;
+const EVERY_AROUSED_MS = P('dec.arousedEveryS') * 1000;
+/** The arousal at which the first of the arousal cells (ARO) fires. */
+const AROUSED_AT = P('orient.arousalAt');
 
 /** A sense that is either on or off. */
 const flag = (key: string, read: Sense['read']): Sense => ({ key, at: 0.5, gain: 2 * (SENSE_MAX - 1), read });
@@ -311,6 +315,10 @@ const INNATE: Array<{ sense: string; channel: Channel; current: number; late?: b
   { sense: 'ILL', channel: 'sleep', current: P('dec.w.ill.sleep'), late: true },
   { sense: 'CUR', channel: 'explore', current: P('dec.w.curiosity.explore') },
   { sense: 'STR', channel: 'explore', current: -P('dec.w.stress.explore') },
+  // A frightened bird does not fall asleep: strain holds the sleep channel back until it has worn off (24 Dec 2026; drawing nothing).
+  { sense: 'STR', channel: 'sleep', current: -P('dec.w.stress.sleep') },
+  // It watches what is around it instead.
+  { sense: 'STR', channel: 'perchIdle', current: P('dec.w.stress.idle'), late: true },
   { sense: 'PLU', channel: 'preen', current: P('dec.w.plumage.preen') },
   { sense: 'ARO', channel: 'perchIdle', current: P('dec.w.arousal.idle') },
   { sense: 'ARO', channel: 'sleep', current: -P('dec.w.arousal.sleep') },
@@ -665,10 +673,12 @@ export class DecisionCircuit {
 
   /**
    * true once enough time has passed since the last episode for the action in progress to be
-   * questioned again (a sleeping brain is looked in on less often).
+   * questioned again (a sleeping brain is looked in on less often, unless its arousal cells
+   * fire: arousal fades within seconds).
    */
-  due(simTimeMs: number, asleep = false): boolean {
-    return !Number.isFinite(this.lastMs) || simTimeMs - this.lastMs >= (asleep ? EVERY_ASLEEP_MS : EVERY_MS) - 1e-6;
+  due(simTimeMs: number, asleep = false, arousal = 0): boolean {
+    const every = !asleep ? EVERY_MS : arousal > AROUSED_AT ? EVERY_AROUSED_MS : EVERY_ASLEEP_MS;
+    return !Number.isFinite(this.lastMs) || simTimeMs - this.lastMs >= every - 1e-6;
   }
 
   /** true when `channel` fired enough in the last episode to count as active. */

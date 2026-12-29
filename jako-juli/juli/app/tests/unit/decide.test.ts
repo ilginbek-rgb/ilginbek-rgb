@@ -814,8 +814,21 @@ describe('the bird that lives by the circuit', () => {
   it('watches, preens, rests and explores for as long as the circuit holds the channel: every spell ends on a question to it, resting with a stir, preening with its last stroke', () => {
     const sim = Simulation.createNew({ seed: 51, nowRealMs: CLI_EPOCH_MS, rooms: CLI_ROOMS, tzOffsetMin: 0, name: 'Deneme' });
     // The test listens at the two doors through which a program reaches the circuit; it changes nothing.
-    type Inner = { st: { cur: { id: string; phase: string } }; holds(...a: unknown[]): boolean; finish(): void };
+    type Inner = { st: { cur: { id: string; phase: string } }; holds(...a: unknown[]): boolean; finish(): void; gait: { choose(...a: unknown[]): unknown } };
     const brain = (sim as unknown as { brain: Inner }).brain;
+    // A third door since the gait cells choose how the body goes (neuro/gait.ts, 24 Dec 2026): asked for a way,
+    // they may come out for none, and the spell ends where the bird stands. That end too is a circuit's answer.
+    const choose = brain.gait.choose.bind(brain.gait);
+    const noWay: Record<string, number> = {};
+    let ways = 0;
+    brain.gait.choose = (...a: unknown[]): unknown => {
+      const way = choose(...a);
+      if (counting) {
+        ways += 1;
+        if (way === null) noWay[brain.st.cur.id] = (noWay[brain.st.cur.id] ?? 0) + 1;
+      }
+      return way;
+    };
     const holds = brain.holds.bind(brain);
     const finish = brain.finish.bind(brain);
     const QUIET = ['perchIdle', 'preen', 'rest', 'explore'];
@@ -867,8 +880,10 @@ describe('the bird that lives by the circuit', () => {
 
     for (const id of QUIET) {
       expect((runs[id] ?? []).length, id).toBeGreaterThanOrEqual(20);
-      // No spell ends unasked: the program ends it only after the circuit has let its channel go.
-      expect(Math.abs(sum(finishedIn[id]) - (letGo[id] ?? 0)), id).toBeLessThanOrEqual(1);
+      // No spell ends unasked: the program ends it only after the circuit has let its channel go, or after the
+      // gait cells came out for no way to go (seed 51, two days: 10 of the 64 ends of exploring).
+      expect(Math.abs(sum(finishedIn[id]) - (letGo[id] ?? 0) - (noWay[id] ?? 0)), id).toBeLessThanOrEqual(1);
+      expect(finishedIn[id]?.['balk'] ?? 0, id).toBeLessThanOrEqual((noWay[id] ?? 0) + 1);
     }
     // The bird comes out of a rest by stirring, and out of preening after its last stroke: a rouse is no
     // longer the end of every bout by rule; it comes when the feathers are out of place (neuro/rouse.ts, 23 Dec 2026).

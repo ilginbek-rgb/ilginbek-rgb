@@ -92,7 +92,7 @@ export const NEURO_PARAMS: ParamDef[] = [
   v('st.spread', 0.1, 'akım', 'İrkilme hücreleri arasındaki bireysel eşik farkı (±).'),
   v('an.st.use', 0.15, 'oran', 'Bu sinapsın her ateşlemede tükettiği kaynak oranı (refleksin kısa süreli alışması).'),
   v('an.st.recoverMs', 10000, 'ms', 'Bu sinapsın kaynaklarının geri dolma zaman sabiti.'),
-  v('hab.rate', 0.0004, '1/güncelleme', 'Refleksin uzun süreli alışma hızı: lif ile irkilme hücresi birlikte etkin olduğunda sinapsın, birlikte etkinlik izinin birim değeri başına zayıflaması.'),
+  v('hab.rate', 0.0002, '1/güncelleme', 'Refleksin uzun süreli alışma hızı: lif ile irkilme hücresi birlikte etkin olduğunda sinapsın, birlikte etkinlik izinin birim değeri başına zayıflaması.'),
   v('hab.baseline', 1.2, '0..1+', 'Önem sinyali bu düzeyin altındayken kullanılan refleks sinapsı zayıflar; 1 üstünde olduğu için her kullanım zayıflatır, önemli bulunan (güçlü) irkilme daha az.'),
   v('hab.minGain', 0.3, 'çarpan', 'Alışmış bir refleks sinapsının doğuştan ağırlığına göre inebileceği en düşük değer (refleks tümüyle kaybolmaz).'),
   v('hab.eligTauMs', 200, 'ms', 'Refleks sinapsında birlikte etkinlik izinin sönme zaman sabiti (alışma, uyaranın hemen ardında olur).'),
@@ -103,12 +103,12 @@ export const NEURO_PARAMS: ParamDef[] = [
   v('st.startleAt', 8, 'ateşleme', 'Pencere içinde bu kadar ateşleme irkilme hareketini başlatır.'),
   v('st.fleeAt', 30, 'ateşleme', 'Pencere içinde bu kadar ateşleme kaçma hareketini başlatır.'),
   v('st.fullAt', 45, 'ateşleme', 'Bu kadar ateşleme en güçlü irkilme sayılır.'),
-  v('st.impulseMin', 0.2, '0..1', 'En zayıf irkilmenin bedene verdiği ani stres.'),
-  v('st.impulseMax', 0.55, '0..1', 'En güçlü irkilmenin bedene verdiği ani stres.'),
+  v('st.impulseMin', 0.2, '0..1', 'En zayıf irkilmenin okunan gücü (kaçış yarışının alarm hücrelerine ve uykudan uyanmaya gider).'),
+  v('st.impulseMax', 0.55, '0..1', 'En güçlü irkilmenin okunan gücü (kaçış yarışının alarm hücrelerine ve uykudan uyanmaya gider).'),
 
   /* ---- significance signal, amygdala-like (SAL) ---- */
   v('sal.cells', 10, 'adet', 'Önem sinyali üreten hücre sayısı.'),
-  v('st.sal.w', 2, 'akım', 'İrkilme hücresinden önem hücresine sinaps ağırlığı.'),
+  v('st.sal.w', 0.6, 'akım', 'İrkilme hücresinden önem hücresine sinaps ağırlığı. 2 iken tek bir irkilme hücresinin tek ateşlemesi bütün önem hücrelerini ateşletiyordu; 0,6 iken birkaçının birlikte ateşlemesi gerekir (24 Aralık 2026, tohum 971 ve 972 ile seçildi).'),
   v('sal.perBurst', 5, 'ateşleme', 'Hücre başına bu kadar ateşleme önem sinyalini 1 artırır.'),
   v('sal.tauMs', 4000, 'ms', 'Önem sinyalinin sönme zaman sabiti.'),
   v('sal.amg.w', 0, 'akım', 'Yer devresinin amigdala benzeri hücreleri (AMG) kuşun çevresinde tam ateşlerken önem hücrelerine verilen akım. 0: bağlantı kapalı (17 Aralık 2026). Yeni şeyi ilk bakışta gören dilimle birlikte 1,5 olarak denendi; dilimin B3 ve B5 bantları tutmadığı için dilim girmeden kapatıldı (TEST-SONUCLARI §89). Kod yolu bir sonraki dilim için duruyor; 0 iken önem hücrelerine hiçbir şey ulaşmaz. Bağlantının anatomik dayanağı arkopallium/TnA (Saint-Dizier ve ark. 2009).'),
@@ -254,6 +254,8 @@ export const NEURO_PARAMS: ParamDef[] = [
   v('orient.tiltRad', 0.32, 'rad', 'Dinlerken başın yana eğilme açısı (tek gözle bakış).'),
   v('orient.pitchRad', 0.18, 'rad', 'Dinlerken başın yukarı kalkma açısı.'),
   v('hpa.gain', 0.02, '1/s', 'Uyarılma düzeyi tamken bedenin stres düzeyinin saniyede artma miktarı.'),
+  v('hpa.fearFrom', 0.2, '0..1', 'Korku (önem vericisi) ancak bu düzeyin üstündeyken bedenin gerilimini yükseltir: stres ekseninin eşiği irkilmeninkinden yüksektir.'),
+  v('hpa.fearGain', 0.5, '1/s', 'Korkunun eşiği (hpa.fearFrom) aşan her birimi için bedenin stres düzeyinin saniyede artma miktarı: gerilimi, irkilmenin kendisi değil, ardından kalan korku sürdükçe yükseltir.'),
 
   /* ---- the order of sounds (sequence cells) ---- */
   v('seq.exc', 240, 'adet', 'Ses sırası alanındaki uyarıcı hücre sayısı.'),
@@ -291,7 +293,7 @@ export const NEURO_PARAMS: ParamDef[] = [
   v('near.thingContrast', 0.4, '0..1', 'Öbür kuşun kaplarının kapladığı yönün ışığındaki değişim oranı (16 Aralık 2026). Varsayım (V).'),
   v('tn.st.p', 0.3, 'olasılık', 'Kuşun çevresini gören bir tektum hücresinin bir irkilme hücresine bağlanma olasılığı.'),
   v('tn.st.w', 1.6, 'akım', 'Bu bağlantının doğuştan ağırlığı. Ayar (varsayım, 10 Aralık 2026, altı kuşta ölçüldü): imleci hiç görmemiş kuş, imleç gözünün çeyrek boy yakınından geçerse irkilir, yalnız başının üstünden geçerse kaçar; yarım boy ve ötesinden geçen imleç irkiltmez. Eski elle yazılmış kural 2 boya kadar irkiltiyordu.'),
-  v('tn.st.habRate', 0.008, '1/güncelleme', 'Bu bağlantının uzun süreli alışma hızı (ses refleksindekiyle aynı kural, kendi hızıyla: çevredeki şeyi gören hücreler sesteki liflerden çok daha az ve kısa ateşler; ses refleksinin hızı burada yüzlerce geçişte bile alıştırmıyordu). Ayar (varsayım, 10 Aralık 2026): imleç 30 saniyede bir başının çeyrek boy yakınından geçerse hiç görmemiş kuş 15-40 dakika irkilir, sonra irkilmez; birkaç gün görmeyince yeniden irkilir. Gerçek jako için ölçülmüş bir değer bilmiyorum.'),
+  v('tn.st.habRate', 0.004, '1/güncelleme', 'Bu bağlantının uzun süreli alışma hızı (ses refleksindekiyle aynı kural, kendi hızıyla: çevredeki şeyi gören hücreler sesteki liflerden çok daha az ve kısa ateşler; ses refleksinin hızı burada yüzlerce geçişte bile alıştırmıyordu). Ayar (varsayım, 10 Aralık 2026): imleç 30 saniyede bir başının çeyrek boy yakınından geçerse hiç görmemiş kuş 15-40 dakika irkilir, sonra irkilmez; birkaç gün görmeyince yeniden irkilir. Gerçek jako için ölçülmüş bir değer bilmiyorum.'),
 
   /* ---- the finer eye (11 December 2026): fovea, colour, edges, motion, shape memory ----
    * Added after everything else (FG, CO, WS, MD, VM, VMI), so a brain wired before keeps every

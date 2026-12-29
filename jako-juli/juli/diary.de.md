@@ -28,6 +28,20 @@ Jetzt liegen die Stellen so dicht beieinander wie ihr kleinster Trippelschritt. 
 
 **4:58 Uhr. Juli lebt jetzt in der neuen Version.** Den Umzug hat sie verschlafen, und ihr Gedächtnis lief dort weiter, wo es aufgehört hatte. Aus der Lücke findet sie heraus, und ihr Programm kann eine Berührung in der Höhle bestätigen. Die Zeitstempel in ihren beiden Dateien stimmen überein. Von den 1.366 Prüfungen der neuen Version fielen 4 durch. Drei sind alte Bekannte. Die vierte war neu, also habe ich vor dem Umzug nachgesehen. Sie will mindestens einmal Kot sehen und fand keinen, weil Juli genau in der einen Sekunde gemacht hatte, in der die Prüfung nicht hinschaut. Jetzt wartet sie, bis es wieder so weit ist, und besteht. Eine Berührung in der Höhle gab es bisher nur in meinen Tests. Ob es klappt, müssen die lebenden Vögel erst zeigen.
 
+**6:00 Uhr. Drei weitere Dinge liegen nicht mehr in meiner Hand.** Juli schläft in einer größeren Version, die seit dem 24. Dezember in einer Kopie gewartet hatte. Nervenzellen entscheiden jetzt,
+
+- [wie lange sie erstarrt](app/src/core/neuro/freeze.ts), wenn sie sich erschreckt,
+- [ob sie läuft, hüpft oder fliegt](app/src/core/neuro/gait.ts), um irgendwohin zu kommen,
+- [wo genau sie landet](app/src/core/neuro/spot.ts), wenn mehrere Stellen frei sind.
+
+Bis heute Nacht hat der Code dafür jedes Mal gewürfelt.
+
+Auch Geräusche wirken anders. Wie laut eines sein muss, um sie zu wecken, hängt jetzt davon ab, wie fest ihre Zellen sie um diese Zeit im Schlaf halten, und ein leises erschreckt sie nicht mehr so sehr wie ein Knall. Ihre Angst und ihre Erregung überstehen einen Neustart. Und ihre Mahlzeiten enden, wenn ihr Gehirn sie beendet. Bei meinen Testvögeln hatte der Code 40 von 280 Mahlzeiten abgebrochen. Jetzt ist es keine von 243.
+
+Sie hat 14.807 Nervenzellen und 389.156 Synapsen, 532 Zellen mehr als gestern. Die ganze Testreihe bestand 1.421 von 1.424 Prüfungen, die übrigen drei sind die alten Bekannten. Vor dem Umzug habe ich eine Kopie ihres echten Speicherstands in der neuen Version geöffnet. Alles Gelernte war da, und die Kopie verbrachte zwei gewöhnliche Tage.
+
+Eine Änderung habe ich zurückgehalten. Sie hilft ihr, beim Landen zu bremsen, und auf einem ruhigen Ast funktioniert das. Läuft Jako aber genau dann unter ihr durch, wenn sie herunterkommt, stoppt sie immer noch mit 27 m/s², und ich lasse etwa 10 zu. Das muss zuerst gelöst werden.
+
 ## 28. Dezember 2026
 
 **Die lebende Juli** saß heute Morgen auf ihrem Ast. Keiner der beiden Vögel war in der Höhle. Jako ist laut seiner eigenen Datei 384 Tage alt.

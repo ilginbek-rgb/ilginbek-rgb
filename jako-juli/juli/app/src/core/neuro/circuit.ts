@@ -110,6 +110,9 @@ const NA_PER_SPIKE = 1 / (P('lc.cells') * P('na.perBurst'));
 const NA_DECAY = Math.exp(-1 / P('na.tauMs'));
 const SAL_PER_SPIKE = 1 / (P('sal.cells') * P('sal.perBurst'));
 const SAL_DECAY = Math.exp(-1 / P('sal.tauMs'));
+const SAL_TAU_S = P('sal.tauMs') / 1000;
+/** The stress axis answers to fear above this level only: it has a higher threshold than the startle. */
+const AXIS_FROM = P('hpa.fearFrom');
 /** Current a fully firing group of the place circuit's amygdala-like cells gives the significance cells (17 Dec 2026). */
 const SAL_AMG_W = P('sal.amg.w');
 /** Dopamine from the reward cells of the decision circuit: its level here and how it fades. */
@@ -370,7 +373,7 @@ export interface BodySignals {
 
 /** What the brain tells the body after a stretch of listening. */
 export interface NeuralOutput {
-  /** > 0: the startle cells fired as a group; the value is the stress impulse. */
+  /** > 0: the startle cells fired as a group; the value is how strongly (0..1). */
   startle: number;
   flee: boolean;
   /** The call generator fired as a group. */
@@ -411,6 +414,8 @@ export interface NeuroState {
   vc?: { cells: number[][]; burst: number; high: boolean };
   /** The waking cells of the whistle and chatter generators (absent before 16 December 2026: then rested). */
   va?: { cells: number[][] };
+  /** The levels of the significance and the arousal transmitter, 0..1 (schema 29; absent before: none left). */
+  levels?: { fear: number; arousal: number };
 }
 
 function populations(): PopSpec[] {
@@ -1102,6 +1107,8 @@ export class NeuralBrain {
   private readonly rng: Rng;
   private arousal = 0;
   private significance = 0;
+  /** Fear above the threshold of the stress axis lived through since it was last taken (`takeFear`): level times seconds. */
+  private fearS = 0;
   /** Dopamine reaching this circuit (relative to rest: > 0 a burst, < 0 a pause). */
   private dopamine = 0;
   /** Level of the reply transmitter (0..1); momentary, not saved. */
@@ -1283,6 +1290,9 @@ export class NeuralBrain {
         if (g && typeof g.burst === 'number' && Number.isFinite(g.burst) && typeof g.high === 'boolean' && this.net.importCells(k, g.cells)) this.play[k] = { burst: g.burst, high: g.high };
       }
       if (saved.va) this.net.importCells('VA', saved.va.cells);
+      const level = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? clamp01(x) : 0);
+      this.significance = level(saved.levels?.fear);
+      this.arousal = level(saved.levels?.arousal);
     }
     this.rng = rng;
   }
@@ -1567,7 +1577,10 @@ export class NeuralBrain {
       this.dopamine *= DA_DECAY;
       // A finite store of transmitter: the fuller the level, the less a further spike adds.
       this.arousal = this.arousal * NA_DECAY + (net.now[LC] as number) * NA_PER_SPIKE * (1 - this.arousal);
-      this.significance = Math.min(1, this.significance * SAL_DECAY + (net.now[SAL] as number) * SAL_PER_SPIKE);
+      // The same finite store for the significance transmitter (24 Dec 2026). Added up without it, the level was full
+      // after 50 spikes: a faint startle frightened as much as the loudest.
+      this.significance = this.significance * SAL_DECAY + (net.now[SAL] as number) * SAL_PER_SPIKE * (1 - this.significance);
+      if (this.significance > AXIS_FROM) this.fearS += (this.significance - AXIS_FROM) / 1000;
       this.stBurst = this.stBurst * ST_DECAY + (net.now[ST] as number);
       this.dmBurst = this.dmBurst * DM_DECAY + (net.now[DM] as number);
       this.hsBurst = this.hsBurst * HS_DECAY + (net.now[HS] as number);
@@ -1918,7 +1931,10 @@ export class NeuralBrain {
       this.wakeThrough(dtS, lightAt);
     }
     this.arousal *= Math.pow(NA_DECAY, ms);
-    this.significance *= Math.pow(SAL_DECAY, ms);
+    const faded = this.significance * Math.pow(SAL_DECAY, ms);
+    const end = Math.max(faded, AXIS_FROM);
+    if (this.significance > end) this.fearS += SAL_TAU_S * (this.significance - end - AXIS_FROM * Math.log(this.significance / end));
+    this.significance = faded;
     this.dopamine *= Math.pow(DA_DECAY, ms);
     this.stBurst = 0;
     this.stHigh = false;
@@ -1965,6 +1981,18 @@ export class NeuralBrain {
     return this.significance;
   }
 
+  /** The same, `ms` after the brain last lived through anything: fear fades also while no sense delivers. */
+  fearAfter(ms: number): number {
+    return this.significance * Math.pow(SAL_DECAY, Math.max(0, ms));
+  }
+
+  /** The fear above the threshold of the stress axis lived through since the last call, level times seconds: it drives the body's stress. */
+  takeFear(): number {
+    const x = this.fearS;
+    this.fearS = 0;
+    return x;
+  }
+
   readout(): { arousal: number; significance: number; arousalGain: number; sightGain: number; reflexGain: number; nearReflexGain: number; seeing: boolean; rates: Record<string, number>; cells: number; synapses: number; livedS: number } {
     let synapses = 0;
     for (const p of projections()) synapses += this.net.synapses(p.key);
@@ -1986,6 +2014,6 @@ export class NeuralBrain {
   /** null for a brain that has not lived yet (it is fully implied by the seed). */
   exportState(): NeuroState | null {
     if (!this.awake) return null;
-    return { livedS: this.livedS, rng: this.rng.getState(), weights: this.net.exportWeights(), hs: { cells: this.net.exportCells('HS'), burst: this.hsBurst, high: this.hsHigh }, pg: { cells: this.net.exportCells('PG'), burst: this.pgBurst, high: this.pgHigh }, vw: { cells: this.net.exportCells('VW'), ...this.play.VW }, vc: { cells: this.net.exportCells('VC'), ...this.play.VC }, va: { cells: this.net.exportCells('VA') } };
+    return { livedS: this.livedS, rng: this.rng.getState(), weights: this.net.exportWeights(), hs: { cells: this.net.exportCells('HS'), burst: this.hsBurst, high: this.hsHigh }, pg: { cells: this.net.exportCells('PG'), burst: this.pgBurst, high: this.pgHigh }, vw: { cells: this.net.exportCells('VW'), ...this.play.VW }, vc: { cells: this.net.exportCells('VC'), ...this.play.VC }, va: { cells: this.net.exportCells('VA') }, levels: { fear: this.significance, arousal: this.arousal } };
   }
 }

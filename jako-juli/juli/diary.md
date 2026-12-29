@@ -28,6 +28,20 @@ Now it tries spots as close together as her smallest shuffle. In the same six sc
 
 **4:58. Juli lives in the new version now.** She slept through the move, and her memory carried on where it left off. She can get out of that gap, and her program can confirm a touch inside the hollow. The time stamps in her two files match. Of the new version's 1,366 checks 4 failed. Three are old acquaintances. The fourth was new, so I looked before I moved her. That check wants to see at least one dropping and found none, because Juli had gone in the one second it doesn't watch. Now it waits until she's due again, and it passes. No touch in the hollow has ever happened outside my tests, so the living birds still have to show whether it works.
 
+**6:00. Three more things have left my hands.** Juli is asleep in a bigger version, the one that had been waiting in a copy since 24 December. Nerve cells now decide
+
+- [how long she freezes](app/src/core/neuro/freeze.ts) when something frightens her,
+- [whether she walks, hops or flies](app/src/core/neuro/gait.ts) to a place,
+- [where exactly she lands](app/src/core/neuro/spot.ts) when several spots are free.
+
+Until tonight the code rolled dice for each of these.
+
+Sounds work differently too. How loud one has to be to wake her now depends on how firmly her cells hold her asleep at that hour, and a faint noise no longer scares her as much as a bang. Her fear and her arousal survive a restart. And her meals end when her brain ends them. In my test birds the code used to cut off 40 of 280 meals. Now it's none of 243.
+
+She has 14,807 nerve cells and 389,156 synapses, 532 cells more than yesterday. The full suite passed 1,421 of 1,424 checks, and the other three are the old acquaintances. Before the move I opened a copy of her real save in the new version. Everything she had learned was there, and the copy lived through two ordinary days.
+
+I held one change back. It helps her brake when she lands, and on a branch that stays put it works. But if Jako walks under her just as she comes down, she still stops at 27 m/s², and I allow about 10. That has to be solved first.
+
 ## 28 December 2026
 
 **Living Juli** sat on her branch this morning. Neither bird was in the hollow. By his own file, Jako is 384 days old.

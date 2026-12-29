@@ -5,7 +5,7 @@
  * pass 2 body lengths away, which only the far trace (the change of light) keeps, also with the
  * ear and the camera open, as the living bird has them (fix round 2: the retina of the
  * surroundings of a loaded brain starts from the view the gaze circuit kept). The neural
- * brain's momentary readouts (significance, firing rates) are not saved: the snapshot test names
+ * brain's momentary readouts (firing rates) are not saved (the significance level is, since schema 29): the snapshot test names
  * them and asks that they come back once the brain has listened again (spec amendment A13).
  *
  * tests/fixtures/schema6Save.json is a real schema-6 save, written in memory by the code of the
@@ -257,6 +257,10 @@ describe('schema 7: the gaze circuit in the save file', () => {
     // Their waking cells likewise (16 Dec 2026).
     expect(v6.behaviour.neuro.va).toBeUndefined();
     delete neuro.va;
+    // The levels of the significance and the arousal transmitter likewise (24 Dec 2026, schema 29): none left.
+    expect(v6.behaviour.neuro.levels).toBeUndefined();
+    expect(neuro.levels).toEqual({ fear: 0, arousal: 0 });
+    delete neuro.levels;
     expect(canonicalJson(neuro)).toBe(canonicalJson(v6.behaviour.neuro));
     // The decision circuit as it was saved. Since 11 Dec 2026 it also has the surprise cells'
     // learned expectation (`ACT>PE`, `ACT>PE+`): silent for a bird that never had it.
@@ -518,8 +522,8 @@ function livedOn(): Pass {
 }
 
 /**
- * The neural brain's momentary readouts (NeuralBrain.readout: the significance signal and the
- * firing rates of the last half second). They are worked out while the brain lives through sound
+ * The neural brain's momentary readouts (NeuralBrain.readout: the
+ * firing rates of the last half second; the significance level is saved since 24 Dec 2026, schema 29). They are worked out while the brain lives through sound
  * or a view and are not part of the save (the same in the main tree): a restored bird shows 0 for
  * them until its brain has lived again (spec amendment A13). The rate of the contact call's cells
  * (DM) is one of them, as every region's rate is (sim/simulation.ts: one row per population, the
@@ -527,7 +531,7 @@ function livedOn(): Pass {
  * foreign-bowl and motor changes, whose DM was silent at that moment (16 Dec 2026: 0.1-2.4 Hz in
  * the birds of seeds 3, 7, 13 then).
  */
-const MOMENTARY = ['brain.significance', 'brain.rate.ST', 'brain.rate.SAL', 'brain.rate.SOC', 'brain.rate.DM', 'brain.rate.CD', 'brain.rate.RN', 'brain.rate.TN', 'brain.rate.HS', 'brain.rate.VW', 'brain.rate.VC', 'brain.rate.VA'];
+const MOMENTARY = ['brain.rate.ST', 'brain.rate.SAL', 'brain.rate.SOC', 'brain.rate.DM', 'brain.rate.CD', 'brain.rate.RN', 'brain.rate.TN', 'brain.rate.HS', 'brain.rate.VW', 'brain.rate.VC', 'brain.rate.VA'];
 /**
  * Momentary readouts of cells that fire only now and then (they are often 0): the generators of
  * head shakes, whistles and chatter, and the contact call's cells (DM: 0 at 0.3 s after the pass
@@ -535,7 +539,7 @@ const MOMENTARY = ['brain.significance', 'brain.rate.ST', 'brain.rate.SAL', 'bra
  */
 const RARE = new Set(['brain.rate.HS', 'brain.rate.DM', 'brain.rate.VW', 'brain.rate.VC']);
 /** Momentary readouts of the startle: live once something startled the bird. */
-const STARTLE = new Set(['brain.significance', 'brain.rate.ST', 'brain.rate.SAL']);
+const STARTLE = new Set(['brain.rate.ST', 'brain.rate.SAL']);
 const rowValue = (s: Snapshot, key: string): unknown => s.vitals.find((v) => v.key === key)?.value;
 
 /**
@@ -583,16 +587,16 @@ describe('a bird saved right after a pointer pass', () => {
     );
   });
 
-  it('restore right after a pointer pass: the snapshot is identical but for the 12 momentary readouts of the neural brain, which are not saved and are live again once it has listened (after that the two birds are not asserted equal)', () => {
+  it('restore right after a pointer pass: the snapshot is identical but for the 11 momentary firing rates of the neural brain, which are not saved and are live again once it has listened (after that the two birds are not asserted equal)', () => {
     const p = livedOn();
     const differs = snapshotDiff(p.original.snapshot, p.restored.snapshot);
     measured.push(`pointer pass, 120 s after the cut: snapshot rows that differ (uninterrupted -> restored): ${differs.length === 0 ? 'none' : differs.join('; ')}`);
     // Exactly the momentary readouts differ; every other row, and the rest of the snapshot, is identical.
     // (A readout that is 0 at that moment in the uninterrupted bird as well does not differ: the
-    // generators of head shakes, whistles and chatter fire only now and then, and the significance
-    // signal is 0 once nothing has mattered for a while.)
+    // generators of head shakes, whistles and chatter fire only now and then.)
     const keys = differs.map((d) => d.slice(0, d.indexOf(':')));
-    expect(keys.length).toBeGreaterThan(0);
+    // The fear left in the brain is saved (24 Dec 2026, schema 29): that row is the same in both birds.
+    expect(rowValue(p.restored.snapshot, 'brain.significance')).toBe(rowValue(p.original.snapshot, 'brain.significance'));
     for (const k of keys) expect(MOMENTARY).toContain(k);
     for (const key of MOMENTARY) expect(rowValue(p.restored.snapshot, key)).toBe(0);
     // The ear opened after the restore and the brain living through a pass again: they are live.

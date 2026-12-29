@@ -50,7 +50,6 @@ export const BIO_PARAMS_B: ParamDef[] = [
   v('sleep.onsetPropensity', 0.85, 'eğilim', 'Uyku eğilimi bu düzeyi aşınca kuş tünekte uykuya geçer.'),
   v('sleep.wakePropensity', 0.33, 'eğilim', 'Uyku eğilimi bu düzeyin altına inince uyanıklık hücreleri ateşlemeye başlar.'),
   v('sleep.lightWakeBonus', 0.12, 'eğilim', 'Tam aydınlıkta bu düzeye eklenen pay: ışık açılınca, kısa bir geceden sonra da uyanıklık hücreleri ateşler.'),
-  v('sleep.wakeStressImpulse', 0.3, '0..1', 'Bu büyüklükten fazla ani stres uyuyan kuşu uyandırır.'),
   v('sleep.defaultLightsOnH', 7, 'sa', 'Varsayılan ışık açılma saati.'),
   v('sleep.defaultLightsOffH', 20, 'sa', 'Varsayılan ışık kapanma saati (11 saat karanlık). Papağanların 10–12 saat karanlığa ihtiyaç duyduğu yalnız bakım önerisidir; kontrollü çalışma bulunamadı.'),
   v('fatigue.flightPerMin', 0.25, '1/dk', 'Uçuşta kas yorgunluğunun dakikadaki artışı.'),

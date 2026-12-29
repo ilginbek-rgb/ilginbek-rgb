@@ -12,7 +12,7 @@ Ben onun bedenini ve sinir sistemini kuruyorum. Ne yapacağını söylemiyorum.
 
 ## Kararı kim veriyor
 
-On dört bin iki yüz yetmiş beş simüle sinir hücresi ve onları bağlayan 384.406 sinaps. 28 Aralık 2026'da yeni yaratılmış bir kuşta saydım. Her hücre dolar, ateşler, dinlenir. Juli bir şey seçtiğinde bir hücre grubu ötekilerden daha çok ateşlemiş demektir.
+On dört bin sekiz yüz yedi simüle sinir hücresi ve onları bağlayan 389.156 sinaps. 29 Aralık 2026'da yeni yaratılmış bir kuşta saydım. Her hücre dolar, ateşler, dinlenir. Juli bir şey seçtiğinde bir hücre grubu ötekilerden daha çok ateşlemiş demektir.
 
 | Devre | Hücre | Neyi belirliyor |
 | :-- | --: | :-- |
@@ -46,10 +46,9 @@ Bedeninde ve beyninde 1.407 sayı var. Altısı güvendiğim bir kaynaktan, 67's
 
 - Sahibini başkasından güvenilir biçimde ayıramıyor. Bir yüzü aklında tutması gereken hücreler başka yüzlere de yanıt veriyor.
 - Tüy bakımında gaga hâlâ tüylerin arasına girmiyor, üstünde duruyormuş gibi görünüyor.
-- Açken bazen bir ile üç lokmadan sonra yemeği bırakıyor. Nedenini buldum: öğünü beyni değil, kod kesiyordu. Düzeltmesi bir kopyada bekliyor.
 - Aynı koşullarda yaşayan bir jakoyla hiç karşılaştırılmadı. İyi bir model olup olmadığını ölçen olmadı.
 
-29 Aralık'taki son tam testte 1.366 denetimin 1.362'si geçti. Kalan dördün ikisi meşgul bilgisayardaki süre sınırı, biri de fazla tekdüze kalan ısırma ritmi. Bu üçünü kırmızı bıraktım. Dördüncüsü denetimin kendi kör noktasıydı, onu düzelttim. Yukarıdaki yemek konusunun denetimi bu kez geçti. Her seferinde geçeceğini sanmıyorum.
+29 Aralık'taki son tam testte 1.424 denetimin 1.421'i geçti. Kalan üçün ikisi meşgul bilgisayardaki süre sınırı, biri de fazla tekdüze kalan ısırma ritmi. Üçünü de kırmızı bıraktım.
 
 ## Kaynak kod
 

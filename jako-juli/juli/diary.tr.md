@@ -28,6 +28,20 @@ Artık noktaların arası onun en küçük kıpırdanışı kadar. Aynı altı s
 
 **04:58. Juli artık yeni sürümde yaşıyor.** Taşınırken uyuyordu, belleği de kaldığı yerden sürdü. O aralıktan artık çıkabiliyor, programı da kovuktaki bir dokunuşu doğrulayabiliyor. İki dosyasındaki zaman damgaları birbirini tutuyor. Yeni sürümün 1.366 sınamasından 4'ü kaldı. Üçü eski tanıdık. Dördüncüsü yeniydi, bu yüzden onu taşımadan önce baktım. Bu sınama en az bir kez dışkılama görmek istiyor, ama görememiş. Çünkü Juli tam da sınamanın bakmadığı o bir saniyede yapmış. Artık yeniden zamanı gelene kadar bekliyor ve geçiyor. Kovukta dokunma bugüne kadar yalnızca testlerimde oldu. İşe yarayıp yaramadığını yaşayan kuşlar gösterecek.
 
+**06:00. Üç şey daha elimden çıktı.** Juli daha büyük bir sürümde uyuyor. Bu sürüm 24 Aralık'tan beri bir kopyada bekliyordu. Artık şunlara sinir hücreleri karar veriyor:
+
+- korkunca [ne kadar donup kalacağına](app/src/core/neuro/freeze.ts),
+- bir yere [yürüyerek mi, sekerek mi, uçarak mı](app/src/core/neuro/gait.ts) gideceğine,
+- birkaç yer boşken [tam nereye konacağına](app/src/core/neuro/spot.ts).
+
+Bu geceye kadar kod bunların her biri için zar atıyordu.
+
+Sesler de artık başka türlü işliyor. Onu uyandırmak için bir sesin ne kadar güçlü olması gerektiği, hücrelerinin o saatte onu uykuda ne kadar sıkı tuttuğuna bağlı. Hafif bir ses de onu artık bir patlama kadar korkutmuyor. Korkusu ve uyarılmışlığı yeniden başlatmadan sonra da sürüyor. Öğünleri ise beyni bitirince bitiyor. Deneme kuşlarımda kod 280 öğünün 40'ını yarıda kesiyordu. Şimdi 243 öğünün hiçbirini kesmiyor.
+
+14.807 sinir hücresi ve 389.156 sinapsı var, dünden 532 hücre fazla. Bütün testlerde 1.424 sınamanın 1.421'i geçti, kalan üçü eski tanıdıklar. Taşımadan önce gerçek kaydının bir kopyasını yeni sürümde açtım. Öğrendiği her şey yerindeydi, kopya da iki sıradan gün geçirdi.
+
+Bir değişikliği ise beklettim. İnerken fren yapmasına yardım ediyor ve kıpırdamayan bir dalda işe yarıyor. Ama Juli tam inerken Jako altına yürürse hâlâ 27 m/s² ile duruyor. Benim izin verdiğim sınır yaklaşık 10. Önce bunun çözülmesi gerek.
+
 ## 28 Aralık 2026
 
 **Yaşayan Juli** bu sabah dalındaydı. İki kuş da kovukta değildi. Jako kendi dosyasına göre 384 günlük.

@@ -121,7 +121,12 @@ function withinCavity(x: number, y: number, cavity: { x: number; y: number; widt
 
 /** Runs a route to its end in steps of 1/120 s; checks every step. Returns the kinds of its legs. */
 function walkRoute(world: World, to: Target, seed = 3, cavity = CAVITY): string[] {
-  const legs = planRoute(world, to, new Rng(seed));
+  // Inside the hollow and through its hole the body leaves one way only: its gait cells are not asked.
+  const legs = planRoute(world, to, () => {
+    throw new Error(`a way the body leaves open was not expected here (seed ${seed})`);
+  });
+  expect(legs).not.toBeNull();
+  if (legs === null) return [];
   const kinds = legs.map((l) => l.kind);
   const tr = beginTravel(world, legs, 0, hooks());
   expect(tr).not.toBeNull();

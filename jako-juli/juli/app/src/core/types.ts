@@ -937,7 +937,7 @@ export interface CommandResult {
 /* Persistence                                                         */
 /* ------------------------------------------------------------------ */
 
-export const SCHEMA_VERSION = 28;
+export const SCHEMA_VERSION = 29;
 
 export type Sex = 'female' | 'male';
 

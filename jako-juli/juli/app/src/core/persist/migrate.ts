@@ -253,6 +253,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: 25, note: 'world.places holds where the places to stand another program draws were; absent, a bird saved on one of them is put on its own perch as at every load before, so nothing is added', up: v25ToV26 },
   { from: 26, note: 'world.bird.lag: how far the body is from where it stands over its feet while it comes after wood that moved; absent, it is over them, so nothing is added', up: v26ToV27 },
   { from: 27, note: 'a rouse and a tail wag are set off by cells that feel how far the feathers are out of place: bio.plumage may gain dishevel (eight parts) and tailDishevel, behaviour may gain rouse (the circuit, neuro/rouse.ts); absent, every feather is in its place and the circuit wires itself from the seed, so nothing is added.', up: v27ToV28 },
+  { from: 28, note: 'the fear and the arousal left in the neural brain outlast a save (behaviour.neuro.levels); absent, none is left, so nothing is added', up: (s) => s },
 ];
 
 /**

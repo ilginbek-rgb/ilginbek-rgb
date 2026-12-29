@@ -12,7 +12,7 @@ Ich baue ihren Körper und ihr Nervensystem. Was sie tun soll, sage ich ihr nich
 
 ## Was entscheidet
 
-Vierzehntausendzweihundertfünfundsiebzig simulierte Nervenzellen, verbunden durch 384.406 Synapsen. Gezählt habe ich sie am 28. Dezember 2026 an einem frisch erzeugten Vogel. Jede Zelle lädt sich auf, feuert und ruht. Wenn Juli etwas wählt, hat eine Zellgruppe die anderen überstimmt.
+Vierzehntausendachthundertsieben simulierte Nervenzellen, verbunden durch 389.156 Synapsen. Gezählt habe ich sie am 29. Dezember 2026 an einem frisch erzeugten Vogel. Jede Zelle lädt sich auf, feuert und ruht. Wenn Juli etwas wählt, hat eine Zellgruppe die anderen überstimmt.
 
 | Schaltkreis | Zellen | Was sie klären |
 | :-- | --: | :-- |
@@ -46,10 +46,9 @@ In Körper und Gehirn stecken 1.407 Zahlen. Sechs stammen aus einer Quelle, der 
 
 - Sie unterscheidet ihren Menschen nicht zuverlässig von anderen. Die Zellen, die sich ein Gesicht merken sollen, reagieren auch auf fremde Gesichter.
 - Beim Putzen sieht es immer noch so aus, als läge der Schnabel auf den Federn, statt dazwischenzufahren.
-- Hungrig bricht sie eine Mahlzeit manchmal nach ein bis drei Bissen ab. Den Grund habe ich gefunden: Der Code hat das Fressen beendet, nicht ihr Gehirn. Die Korrektur wartet in einer Kopie.
 - Mit einem lebenden Graupapagei wurde sie nie unter gleichen Bedingungen verglichen. Ob sie ein gutes Modell ist, hat niemand gemessen.
 
-Der letzte vollständige Testlauf am 29. Dezember bestand 1.362 von 1.366 Prüfungen. Zwei der vier Fehler sind Zeitgrenzen auf einem ausgelasteten Rechner, einer ist ein Rhythmus beim Beißen, der zu wenig schwankt. Diese drei habe ich rot gelassen. Der vierte war ein blinder Fleck der Prüfung selbst, den ich inzwischen behoben habe. Die Prüfung zur Mahlzeit von oben hat diesmal bestanden. Dass sie das jedes Mal tut, bezweifle ich.
+Der letzte vollständige Testlauf am 29. Dezember bestand 1.421 von 1.424 Prüfungen. Zwei der drei Fehler sind Zeitgrenzen auf einem ausgelasteten Rechner, einer ist ein Rhythmus beim Beißen, der zu wenig schwankt. Ich habe alle drei rot gelassen.
 
 ## Quellcode
 

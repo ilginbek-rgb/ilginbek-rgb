@@ -9,7 +9,10 @@ import { Rng } from '../../src/core/rng';
 import type { Dropping, RoomSpec } from '../../src/core/types';
 import { addFood, cleanAll, cleanDropping, emptyFoodCup, refillWater } from '../../src/core/world/containers';
 import { buildGeometry, defaultLayout, primaryRoom, sanitizeRooms, standLayout } from '../../src/core/world/layout';
+import { GAITS } from '../../src/core/neuro/gait';
+import type { Gait } from '../../src/core/neuro/gait';
 import { planRoute } from '../../src/core/world/travel';
+import type { GaitChooser } from '../../src/core/world/travel';
 import { PROP, SURFACE } from '../../src/core/world/types';
 import { World, createWorldState } from '../../src/core/world/world';
 
@@ -192,7 +195,10 @@ describe('places and routes', () => {
   });
 
   // Until 22 Dec 2026 the bird hopped every gap of under 0.3 m (`route.gapHopM`), whatever it asked of the legs.
-  it('between the low perch and the ground the bird hops where its legs can do it and flies where they cannot', () => {
+  // Until 24 Dec 2026 the planner drew lots between the ways the body can go; now the bird's gait cells
+  // choose (neuro/gait.ts, tests/unit/gait.test.ts). What is the body's is tested here: which ways it
+  // offers, and that the legs of the route are those of the way chosen.
+  it('between the low perch and the ground the body offers a hop where its legs can do it, and only the air where they cannot', () => {
     const world = newWorld();
     const rng = new Rng(3);
     const kindFor = (to: { surfaceId: string; u: number }): string => {
@@ -200,6 +206,11 @@ describe('places and routes', () => {
       const bird = world.state.bird;
       const hop = world.hopOf(bird.x, bird.y, dest.x, dest.y, bird.surfaceId, to.surfaceId);
       return Math.max(hop.push.peak, hop.land.peak) <= P('hop.legPeakBw') ? 'hop' : 'fly';
+    };
+    const asked: { can: Record<Gait, boolean>; afootM: number }[] = [];
+    const answer = (way: Gait | null): GaitChooser => (can, afootM) => {
+      asked.push({ can: { ...can }, afootM });
+      return way;
     };
     const seen = new Set<string>();
     for (let i = 0; i < 200; i++) {
@@ -210,30 +221,45 @@ describe('places and routes', () => {
       const near = perch && ground ? (perch.x0 + (perch.x1 - perch.x0) * rng.next()) / (ground.x1 - ground.x0) : 0.5;
       const down = { surfaceId: 'ground', u: i % 2 === 0 ? near : rng.next() };
       const wantDown = kindFor(down);
-      expect(planRoute(world, down, rng).map((l) => l.kind)).toEqual([wantDown]);
+      // The hanging perch has no pole: no way on foot. Where the legs cannot take it only the air is left, and nothing is asked.
+      asked.length = 0;
+      expect(planRoute(world, down, answer('hop'))?.map((l) => l.kind)).toEqual([wantDown]);
+      expect(asked.map((a) => a.can)).toEqual(wantDown === 'hop' ? [{ step: false, hop: true, wing: true }] : []);
       seen.add(wantDown);
       world.placeBird('ground', i % 2 === 0 ? near : rng.next());
       const wantUp = kindFor(world.spot('home'));
-      expect(planRoute(world, world.spot('home'), rng).map((l) => l.kind)).toEqual([wantUp]);
+      asked.length = 0;
+      expect(planRoute(world, world.spot('home'), answer('hop'))?.map((l) => l.kind)).toEqual([wantUp]);
+      expect(asked.map((a) => a.can)).toEqual(wantUp === 'hop' ? [{ step: false, hop: true, wing: true }] : []);
       seen.add(wantUp);
     }
     // The low perch is 0.139 m above the ground: up it would take 6 times its weight, so it flies.
     expect([...seen].sort()).toEqual(['fly']);
-    // Along the ground the legs take it 0.238 m far; there it hops or walks, and beyond it never hops.
+    // Along the ground the legs take it 0.238 m far: up to there a hop is offered beside the walk and
+    // the flight, beyond it never; the way on foot is as long as the way.
     const ground = world.surface('ground') as { x0: number; x1: number };
-    const kinds = (metres: number): string[] => {
-      const out = new Set<string>();
-      for (let i = 0; i < 40; i++) {
-        world.placeBird('ground', 0.4);
-        const to = { surfaceId: 'ground', u: 0.4 + (metres * world.dipPerM) / (ground.x1 - ground.x0) };
-        expect(kindFor(to)).toBe(metres < 0.238 ? 'hop' : 'fly');
-        for (const l of planRoute(world, to, rng)) out.add(l.kind);
+    const offered = (metres: number): Record<Gait, boolean> => {
+      world.placeBird('ground', 0.4);
+      const to = { surfaceId: 'ground', u: 0.4 + (metres * world.dipPerM) / (ground.x1 - ground.x0) };
+      expect(kindFor(to)).toBe(metres < 0.238 ? 'hop' : 'fly');
+      const kinds: Record<Gait, string> = { step: 'walk', hop: 'hop', wing: 'fly' };
+      let can: Record<Gait, boolean> | null = null;
+      for (const way of GAITS) {
+        asked.length = 0;
+        const legs = planRoute(world, to, answer(way));
+        expect(asked.length).toBe(1);
+        expect((asked[0] as { afootM: number }).afootM).toBeCloseTo(metres, 6);
+        can = (asked[0] as { can: Record<Gait, boolean> }).can;
+        // The route is that of the way chosen.
+        expect(legs?.map((l) => l.kind)).toEqual([kinds[way]]);
       }
-      return [...out].sort();
+      // Its gait cells came out for no way: it does not set out.
+      expect(planRoute(world, to, answer(null))).toBeNull();
+      return can as Record<Gait, boolean>;
     };
-    expect(kinds(0.1)).toEqual(['hop', 'walk']);
-    expect(kinds(0.23)).toEqual(['hop', 'walk']);
-    expect(kinds(0.245)).toEqual(['walk']);
+    expect(offered(0.1)).toEqual({ step: true, hop: true, wing: true });
+    expect(offered(0.23)).toEqual({ step: true, hop: true, wing: true });
+    expect(offered(0.245)).toEqual({ step: true, hop: false, wing: true });
   });
 
   const routeKinds = (world: World): string[] => {
@@ -245,7 +271,13 @@ describe('places and routes', () => {
       const to = ids[rng.int(ids.length)] as string;
       world.placeBird(from, rng.next());
       const target = { surfaceId: to, u: rng.next() };
-      const legs = planRoute(world, target, rng);
+      // Any of the ways the body offers, drawn here in place of the gait cells.
+      const legs = planRoute(world, target, (can) => {
+        const ways = GAITS.filter((g) => can[g]);
+        return ways[rng.int(ways.length)] as Gait;
+      });
+      expect(legs).not.toBeNull();
+      if (legs === null) continue;
       for (const leg of legs) kinds.add(leg.kind);
       const last = legs[legs.length - 1];
       if (last) {

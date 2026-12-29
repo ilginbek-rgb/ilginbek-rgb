@@ -318,6 +318,8 @@ export interface Ctx {
   gazeAt(hold?: boolean): void;
   /** true while the posture group that turned the head still holds it (after `gazeAt(true)`). */
   gazeHeld(): boolean;
+  /** true while the cells that hold a frightened bird still go on firing (neuro/freeze.ts). */
+  frozen(): boolean;
   /** The motor circuit that carries out the action in progress (neuro/motor.ts). */
   readonly motor: MotorCircuit;
   /** The circuit that chooses the morsel (neuro/morsel.ts). */

@@ -26,6 +26,9 @@ import { MORSEL_PARAMS } from './neuro/morselParams';
 import { MOTOR_PARAMS } from './neuro/motorParams';
 import { STRETCH_PARAMS } from './neuro/stretchParams';
 import { ROUSE_PARAMS } from './neuro/rouseParams';
+import { FREEZE_PARAMS } from './neuro/freezeParams';
+import { GAIT_PARAMS } from './neuro/gaitParams';
+import { SPOT_PARAMS } from './neuro/spotParams';
 import { BODY_PARAMS } from './body/bodyParams';
 
 const REGISTRY = new Map<string, ParamDef>();
@@ -73,3 +76,6 @@ registerParams(MOTOR_PARAMS);
 registerParams(BODY_PARAMS);
 registerParams(STRETCH_PARAMS);
 registerParams(ROUSE_PARAMS);
+registerParams(FREEZE_PARAMS);
+registerParams(GAIT_PARAMS);
+registerParams(SPOT_PARAMS);

@@ -30,6 +30,9 @@ import { FeetCircuit } from '../neuro/feet';
 import { MorselCircuit } from '../neuro/morsel';
 import { StretchCircuit } from '../neuro/stretch';
 import { RouseCircuit } from '../neuro/rouse';
+import { FreezeCircuit } from '../neuro/freeze';
+import { GaitCircuit } from '../neuro/gait';
+import { SpotCircuit } from '../neuro/spot';
 import { PLUMAGE_PARTS } from '../bio/plumage';
 import { MotorCircuit } from '../neuro/motor';
 import type { HypoInput } from '../neuro/hypo';
@@ -201,7 +204,12 @@ export class Simulation implements ISimulation {
         morsel: this.morsel,
         stretch: this.stretch,
         rouse: this.rouse,
+        freeze: new FreezeCircuit(state.identity.seed),
         feet: this.feet,
+        // Wired from the seed; nothing of it is kept in a save (neuro/gait.ts).
+        gait: new GaitCircuit(state.identity.seed),
+        // As the gait circuit: wired from the seed, nothing of it in a save (neuro/spot.ts).
+        spot: new SpotCircuit(state.identity.seed),
       },
       state.simTimeMs,
     );

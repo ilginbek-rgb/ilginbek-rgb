@@ -28,8 +28,8 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 |---|---|
 | K | 3 |
 | K-zayıf | 51 |
-| V | 1326 |
-| toplam | 1380 |
+| V | 1381 |
+| toplam | 1435 |
 
 ## Önek gruplarına göre sayılar
 
@@ -44,7 +44,7 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `curiosity` | Merak dürtüsü | 1 | 0 | 0 | 1 |
 | `cx` | cx | 2 | 0 | 0 | 2 |
 | `da` | da | 3 | 0 | 0 | 3 |
-| `dec` | dec | 99 | 0 | 0 | 99 |
+| `dec` | dec | 102 | 0 | 0 | 102 |
 | `dev` | Gelişim (12 aydan sonra) | 3 | 0 | 0 | 3 |
 | `diet` | Diyet kalitesi | 6 | 0 | 3 | 3 |
 | `dm` | dm | 8 | 0 | 0 | 8 |
@@ -70,14 +70,16 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `fm` | fm | 7 | 0 | 0 | 7 |
 | `fmi` | fmi | 3 | 0 | 0 | 3 |
 | `fn` | fn | 1 | 0 | 0 | 1 |
+| `freeze` | freeze | 11 | 0 | 0 | 11 |
 | `fx` | fx | 3 | 0 | 0 | 3 |
+| `gait` | gait | 29 | 0 | 0 | 29 |
 | `gaze` | gaze | 43 | 0 | 0 | 43 |
 | `gut` | Sindirim kanalı | 17 | 0 | 0 | 17 |
 | `gz` | gz | 5 | 0 | 0 | 5 |
 | `hab` | hab | 5 | 0 | 0 | 5 |
 | `health` | Sağlık | 17 | 0 | 2 | 15 |
 | `hop` | Sıçrama (bacaklar) | 3 | 0 | 0 | 3 |
-| `hpa` | hpa | 1 | 0 | 0 | 1 |
+| `hpa` | hpa | 3 | 0 | 0 | 3 |
 | `hs` | hs | 10 | 0 | 0 | 10 |
 | `hunger` | Açlık ve tokluk | 12 | 0 | 0 | 12 |
 | `hypo` | hypo | 31 | 0 | 0 | 31 |
@@ -113,19 +115,19 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `rg` | rg | 9 | 0 | 0 | 9 |
 | `rm` | rm | 33 | 0 | 0 | 33 |
 | `rouse` | rouse | 16 | 0 | 0 | 16 |
-| `route` | Yol seçimi | 5 | 0 | 0 | 5 |
 | `sal` | sal | 5 | 0 | 0 | 5 |
 | `sd` | sd | 2 | 0 | 0 | 2 |
 | `search` | Yem/su arama | 7 | 0 | 0 | 7 |
 | `seq` | seq | 11 | 0 | 0 | 11 |
 | `sim` | Simülasyon adımları | 9 | 0 | 0 | 9 |
-| `sleep` | Uyku (fizyoloji) | 13 | 0 | 0 | 13 |
+| `sleep` | Uyku (fizyoloji) | 12 | 0 | 0 | 12 |
 | `sleepb` | Uyku (davranış) | 6 | 0 | 0 | 6 |
 | `soc` | soc | 10 | 0 | 0 | 10 |
 | `social` | Sosyal ihtiyaç | 2 | 0 | 0 | 2 |
+| `spot` | spot | 18 | 0 | 0 | 18 |
 | `st` | st | 12 | 0 | 0 | 12 |
 | `stage` | Yaşam evreleri | 3 | 0 | 0 | 3 |
-| `startle` | İrkilme | 3 | 0 | 0 | 3 |
+| `startle` | İrkilme | 1 | 0 | 0 | 1 |
 | `stress` | Stres | 7 | 0 | 0 | 7 |
 | `stretch` | stretch | 26 | 0 | 0 | 26 |
 | `taste` | Doğuştan tat tercihi | 5 | 0 | 0 | 5 |
@@ -304,6 +306,7 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | anahtar | değer | birim | anlam | durum | kaynak |
 |---|---|---|---|---|---|
 | `dec.arousalGain` | 2 | akım | Uyarılma hücrelerine, işitme devresinin uyarılma düzeyinin eşiği aştığı birim başına verilen akım. | V | simülasyon varsayımı |
+| `dec.arousedEveryS` | 1 | s | Uyuyan kuşta, uyarılma hücreleri ateşlerken devrenin sorulma aralığı (sayısal; uyarılma birkaç saniyede söner). | V | simülasyon varsayımı |
 | `dec.asleepEveryS` | 60 | s | Uyuyan kuşta devrenin sorulma aralığı (uyanma kararı bu sıklıkta verilir). | V | simülasyon varsayımı |
 | `dec.channelCells` | 6 | adet | Her eylem kanalındaki hücre sayısı. | V | simülasyon varsayımı |
 | `dec.channelRestCurrent` | 0,6 | akım | Eylem kanalı hücrelerinin dinlenim akımı (eşiğin altında). | V | simülasyon varsayımı |
@@ -364,7 +367,7 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `dec.tonic.preen` | 0,33 | akım | Tüy bakımı kanalının sürekli akımı. | V | simülasyon varsayımı |
 | `dec.tonic.rest` | 0,41 | akım | Dinlenme kanalının sürekli akımı. | V | simülasyon varsayımı |
 | `dec.w.arousal.idle` | 0,6 | akım | Uyarılma tam etkinken çevreyi izleme kanalına ilettiği akım (tetikte kalma). | V | simülasyon varsayımı |
-| `dec.w.arousal.sleep` | 0,6 | akım | Uyarılma tam etkinken uyku kanalından çektiği akım. | V | simülasyon varsayımı |
+| `dec.w.arousal.sleep` | 6,5 | akım | Uyarılma tam etkinken uyku kanalından çektiği akım: sesin uyandırdığı uyarılma çekirdeği uykuyu tutan hücreleri susturur. Memelide locus coeruleus uyarılınca hayvan saniyeler içinde uyanır ve sesle uyanma olasılığı artar (Carter ve ark. 2010, Hayat ve ark. 2020: yalnız arama özetinde görüldü, okunmadı). Kuşta okunmuş sayı yok; değer varsayım (V). | V | simülasyon varsayımı |
 | `dec.w.curiosity.explore` | 0,9 | akım | Merak tam etkinken keşif kanalına ilettiği akım (keşfetme ve cesaret özellikleriyle çarpılır). | V | simülasyon varsayımı |
 | `dec.w.dark.drink` | 2,5 | akım | Karanlık tam etkinken içme kanalından çektiği akım. | V | simülasyon varsayımı |
 | `dec.w.dark.eat` | 2,5 | akım | Karanlık tam etkinken yeme kanalından çektiği akım (kuş karanlıkta yem aramaz). | V | simülasyon varsayımı |
@@ -393,6 +396,8 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `dec.w.sight.eat` | 0,35 | akım | Kapta görülen yem tam görülürken "yem görülüyor" hücrelerinin yeme kanalına ilettiği akım (kabın kimin olduğuna bakılmaz). Bu hücrelerin görmeye duyarlılığını açlık nöronları (ARC) ayarlar (dec.sightGain, dec.need.cellGain): görülen yemin etkisi ihtiyaçla sürekli ölçeklenir. Öğrenen bir bağ: tat ödülüyle büyür (yaşayan kuşta ilk günde doğuştanın yaklaşık 1,28 katına), boşa çıkınca küçülür. Doğuştan bağın gücü varsayım: papağanlarda yeme yönelik doğuştan bir yönelimin ölçüsünü bulamadım. Ölçüldü (16 Aralık 2026 akşam, 12 beyin x 25 an, tokluk 0,2; yem görülmüyor / görülüyor): açlık 0,1–0,18'de 0 / 0; 0,2'de %0,7 / %12; 0,22'de %40 / %82; 0,25'te %99,7 / %100; 0,3'te %100 / %100. Eğri dik: dikliği yeme kanalının kendi kararından (açlık hücreleri) gelir; görme hücrelerinin ateşi açlıkla düzgün artar ama 0,18'in altında kanalı tek başına kazandıramaz. Görme tek başına ateşletirken (çarpım yokken) tok kuş günde 9–14 kez eşiğin altında yemeye başlıyor, 14 günde 12–16 g alıyordu; çarpımla günde 29,5 g, 14 günde +2,8 g. | V | simülasyon varsayımı |
 | `dec.w.sleep.sleep` | 3,6 | akım | Uyku baskısı tam etkinken uyku kanalına ilettiği akım. | V | simülasyon varsayımı |
 | `dec.w.stress.explore` | 1 | akım | Stres tam etkinken keşif kanalından çektiği akım. | V | simülasyon varsayımı |
+| `dec.w.stress.idle` | 2 | akım | Gerilim hücreleri tam etkinken çevreyi izleme kanalına ilettiği akım: korkmuş kuş çevresini kollar (sonradan eklendi, öğrenmez). | V | simülasyon varsayımı |
+| `dec.w.stress.sleep` | 5 | akım | Gerilim hücreleri tam etkinken uyku kanalından çektiği akım: korkmuş kuş, gerilimi inene dek uyuyamaz. | V | simülasyon varsayımı |
 | `dec.w.taste.da` | 0,5 | akım | Tat, tam etkinken ödül hücrelerine ilettiği akım. | V | simülasyon varsayımı |
 | `dec.w.taste.eat` | 3,3 | akım | Az önce yutulan lokmanın tadının yeme kanalına ilettiği akım (iştah yedikçe açılır): öğünü sürdüren sinyal. | V | simülasyon varsayımı |
 | `dec.w.thirst.drink` | 2,8 | akım | Susuzluk tam etkinken içme kanalına ilettiği akım. | V | simülasyon varsayımı |
@@ -712,6 +717,22 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 |---|---|---|---|---|---|
 | `fn.cells` | 8 | adet | Öğrenme kapısı hücrelerinin sayısı (FN, T3a). Model varsayımı. | V | simülasyon varsayımı |
 
+## `freeze` — freeze
+
+| anahtar | değer | birim | anlam | durum | kaynak |
+|---|---|---|---|---|---|
+| `freeze.askS` | 0,25 | s | Donmuş kuşta donmayı tutan hücrelerin hâlâ ateşleyip ateşlemediğine kaç saniyede bir bakıldığı (sayısal). | V | simülasyon varsayımı |
+| `freeze.boundSpikes` | 5 | ateşleme | Donmanın sürmesi için hücrelerin bir bakışın ikinci yarısında ulaşması gereken ateşleme sayısı. | V | simülasyon varsayımı |
+| `freeze.cells` | 10 | adet | Donma devresinde korkuyu duyan grubun ve donmayı tutan grubun hücre sayısı. | V | simülasyon varsayımı |
+| `freeze.episodeMs` | 100 | ms | Donmayı tutan hücrelerin her bakışta kaç milisaniye çalıştırıldığı. | V | simülasyon varsayımı |
+| `freeze.rest` | 0,65 | akım | Donmayı tutan hücrelerin dinlenim akımı (eşiğin altında: korku yoksa susarlar). | V | simülasyon varsayımı |
+| `freeze.senseBase` | 0,8 | akım | Korku yokken korkuyu duyan hücrelere gelen taban akım (eşiğin altında). | V | simülasyon varsayımı |
+| `freeze.senseGain` | 2 | akım | Korku tamken korkuyu duyan hücrelere tabanın üstüne eklenen akım. | V | simülasyon varsayımı |
+| `freeze.w.fear` | 0,6 | akım | Korkuyu duyan hücreler tam etkinken donmayı tutan hücrelere ilettiği akım. | V | simülasyon varsayımı |
+| `freeze.w.stress` | 0,1 | akım | Beden gerilimi tamken donmayı tutan hücrelere eklenen akım: gergin kuş daha uzun donar. | V | simülasyon varsayımı |
+| `freeze.wander` | 0,08 | akım | Donmayı tutan hücrelere düşen, yavaşça gezinen arka plan akımının sapması. | V | simülasyon varsayımı |
+| `freeze.wanderTauS` | 3 | s | Donmayı tutan hücrelerin arka plan akımının gezinme süresi. | V | simülasyon varsayımı |
+
 ## `fx` — fx
 
 | anahtar | değer | birim | anlam | durum | kaynak |
@@ -719,6 +740,40 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `fx.fd.w` | 3 | akım | Renk karesinin değişim hücresinden (karenin kendi tonu ya da parlaklığı uyum sağladığı değerden rg.thr kadar uzaklaşınca ateşler; rg.range, rg.adaptTauMs retina hücresininki), satırında ya da sütununda fi.reach kadar uzaktaki karelerin o yandaki yan hücresine yavaş sinaps ağırlığı: tek bir karenin değişimi yan hücresini ateşletir. Sinaps her ateşlemede tükenir (fm.fig.use, fm.fig.recoverMs). Model varsayımı. | V | simülasyon varsayımı |
 | `fx.poolLn` | 0,12 | ln | Renk karelerinin değişim hücrelerinin bölücü havuzunun yarı doyum değeri (17 Aralık; kamera gürültüsü). Her karenin uyum sağladığı değerden uzaklaşması, karşılığı sqrt(1 + havuz / bu değerin karesi) ile bölünür. Havuz, foveanın bütün renk karelerinin bu uzaklaşmasının karelerinin ortalamasıdır, her ölçü (kırmızı-yeşil, mavi-sarı, parlaklık) için ayrı. Değer hücrelerin eşiği rg.thr ile aynıdır: bütün karelerin birden aynı kadar değişmesi (kameranın beyaz dengesi ya da pozlaması oynadı), ne kadar büyük olursa olsun eşiği geçmez. Birkaç karenin değişmesi (duvarın önünde dönen bir baş) geçer. Bölücü biçim, baykuş optik tektumundaki bütüncül bölücü baskıya dayanır (Mysore, Asadollahi ve Knudsen 2010, J Neurosci 30:1727; alanın dışındaki uyaran yanıtı böler, eğim 0,50). Değer varsayımdır. | V | simülasyon varsayımı |
 | `fx.poolTauMs` | 100 | ms | Bu havuzun yakın geçmişi unutma zaman sabiti: havuz bir artışı hemen izler, düşüşü bu süreyle izler. Gerçek retinada kontrast uyumunun hızlı bölümüne karşılık gelir. Baccus ve Meister 2002 (Neuron 36:909–919; makalenin tamamı okundu; kaplan semenderi ve tavşan retinası, kuş değil; kontrast W/M 0,05 ile 0,35 arasında, her 30 saniyede değişiyor) şunu buldu: kontrast arttıktan sonra gangliyon hücrelerinin duyarlılığı 0,1 saniyeden kısa sürede düşüyor, yavaş bölümü yaklaşık 10 saniye sürüyor. Uyum konilerde yok; bipolar, amakrin ve gangliyon hücrelerinde. Kontrastın artışına uyum, azalışına uyumdan hızlı. 100 ms o "0,1 saniyeden kısa" sınırının kendisidir. Papağanın retinasına aktarılması varsayımdır; yavaş bölüm burada yok. | V | simülasyon varsayımı |
+
+## `gait` — gait
+
+| anahtar | değer | birim | anlam | durum | kaynak |
+|---|---|---|---|---|---|
+| `gait.bias.hop` | -0,27 | akım | Sıçrama hücrelerini sürekli tutan akım: adım hücrelerinden zor ateşlerler. | V | simülasyon varsayımı |
+| `gait.bias.wing` | -1,79 | akım | Kanat hücrelerini sürekli tutan akım: en zor onlar ateşler. | V | simülasyon varsayımı |
+| `gait.boundSpikes` | 12 | ateşleme | Yarışı, bu kadar ateşlemeye ilk ulaşan havuz kazanır; süre içinde hiçbiri ulaşamazsa ya da ikisi aynı anda ulaşırsa kuş yola çıkmaz (yer devresindeki kural). | V | simülasyon varsayımı |
+| `gait.cannot` | 3 | akım | Gövdenin o an yapamadığı biçimin hücrelerini tutan akım (bacağın yetmediği sıçrama, ayakla yolu olmayan hedef). | V | simülasyon varsayımı |
+| `gait.cellNoise` | 0,05 | akım | Sürüş, adım, sıçrama ve kanat hücrelerinin zar gürültüsü (milisaniye başına sapma); hücreleri eşzamanlı ateşlemekten çıkarır. | V | simülasyon varsayımı |
+| `gait.cellSpread` | 0,04 | akım | Sürüş, adım, sıçrama ve kanat hücreleri arasındaki bireysel eşik farkı (±). | V | simülasyon varsayımı |
+| `gait.cells` | 6 | adet | Gidiş devresinde komut, uyarılmışlık, sürüş, adım, sıçrama ve kanat gruplarının her birindeki hücre sayısı. | V | simülasyon varsayımı |
+| `gait.driveCells` | 24 | adet | İnen sürüş hücrelerinin sayısı. Az hücre hep birlikte ateşler: sürüş havuzlara kesik kesik ulaşır, hangi biçimin çıkacağı sürüşün gücüne değil vuruların denk geldiği ana bağlı kalır. | V | simülasyon varsayımı |
+| `gait.driveRest` | 0,85 | akım | İnen sürüş hücrelerinin dinlenim akımı (eşiğin altında). | V | simülasyon varsayımı |
+| `gait.episodeMs` | 100 | ms | Adım, sıçrama ve kanat hücrelerinin bir yarışının en uzun süresi. | V | simülasyon varsayımı |
+| `gait.farFieldLen` | 4 | beden boyu | Büyük alanlı yer hücrelerinin alan genişliği: birkaç adımlık yolu odanın öbür ucundaki hedeften ayırır. Varsayım (V): mesafeye bağımlılığın uzak ölçeği budur, ölçüm yok. | V | simülasyon varsayımı |
+| `gait.fieldLen` | 0,4 | beden boyu | Gidiş devresindeki küçük alanlı yer hücrelerinin alan genişliği (çan eğrisinin sapması), ayakla gidilen yol boyunca. Hedef bundan çok yakınsa hedefin kodu bedenin kendi yerinin koduyla örtüşür ve sürüşe bir şey katmaz; birkaç katı uzaktaysa hiç örtüşmez. Varsayım (V): mesafeye bağımlılığın yakın ölçeği budur, ölçüm yok. | V | simülasyon varsayımı |
+| `gait.go` | 1,15 | akım | Yola çıkma komutunun adım, sıçrama ve kanat hücrelerinin üçüne de verdiği akım (eşiğin üstünde: sürüş olmadan da adım hücreleri ateşler, kuş yürür). | V | simülasyon varsayımı |
+| `gait.mapBase` | 0,8 | akım | Alanının dışındaki bir yer hücresine gelen taban akım (eşiğin altında). | V | simülasyon varsayımı |
+| `gait.mapBehindFields` | 2 | alan genişliği | Yer hücresi dizisinin bedenin arkasına ve en uzak hedefin ötesine taşan kısmı, alan genişliği biriminde. Dizinin ucundan bu kadar içeride kalan yerden uzaktaki her hedef aynı yerde görülür (ayakla gidilemeyen yer de). | V | simülasyon varsayımı |
+| `gait.mapCells` | 33 | adet | Ayakla gidilen yol boyunca dizili yer hücresi sayısı (bedenin yeri ve hedefin yeri için ayrı ayrı). | V | simülasyon varsayımı |
+| `gait.mapGain` | 1 | akım | Alanının tam ortasındaki bir yer hücresine tabanın üstüne eklenen akım. | V | simülasyon varsayımı |
+| `gait.mapStepFields` | 0,25 | alan genişliği | Komşu iki yer hücresinin alan merkezleri arasındaki uzaklık, alan genişliği biriminde. | V | simülasyon varsayımı |
+| `gait.settleMs` | 40 | ms | Hedef seçildikten sonra, üç havuz serbest bırakılmadan önce sürüş hücrelerinin duyulardan gelenle yerine oturduğu süre. | V | simülasyon varsayımı |
+| `gait.w.arousal` | 0,6 | akım | Tam uyarılmışken uyarılmışlık hücrelerinin sürüş hücrelerine verdiği akım; bu hücreler uyarılmışlık oranında ateşler. | V | simülasyon varsayımı |
+| `gait.w.command` | 0,14 | akım | Karar devresinin süren kanalı tam ateşlemişken komut hücrelerinin sürüş hücrelerine verdiği akım; komut hücreleri kanalın ateşlediği oranda ateşler. | V | simülasyon varsayımı |
+| `gait.w.farPlace` | 0,6 | akım | Hedefin yeri bedenin yeriyle hiç örtüşmezken hedefin büyük alanlı yer hücrelerinin sürüş hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `gait.w.hold` | 2 | akım | Bedenin yerini taşıyan hücre tam ateşlerken aynı noktanın hedef hücresini baskıladığı akım: hedef bedenin olduğu yerdeyse hedef hücresi susar. | V | simülasyon varsayımı |
+| `gait.w.hop` | 0,8 | akım | Sürüş hücreleri tam ateşlerken sıçrama hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `gait.w.place` | 0,33 | akım | Hedefin yeri bedenin yeriyle hiç örtüşmezken hedefin küçük alanlı yer hücrelerinin sürüş hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `gait.w.step` | 0,1 | akım | Sürüş hücreleri tam ateşlerken adım hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `gait.w.wing` | 2,18 | akım | Sürüş hücreleri tam ateşlerken kanat hücrelerine verdiği akım. Sıra (adım en az, kanat en çok) Steeves ve ark. 1987 özetindeki eşik sırasından; sayılar varsayım. | V | simülasyon varsayımı |
+| `gait.wander` | 0,08 | akım | Adım, sıçrama ve kanat hücrelerine düşen, her yarışta yeniden çekilen arka plan akımının sapması. | V | simülasyon varsayımı |
+| `gait.warmMs` | 40 | ms | Bir gidiş yarışından önce bedenin kendi yerini taşıyan hücrelerin tek başına ateşlediği süre: kuş zaten orada duruyordu, hedef yeni seçildi. | V | simülasyon varsayımı |
 
 ## `gaze` — gaze
 
@@ -807,7 +862,7 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `hab.baseline` | 1,2 | 0..1+ | Önem sinyali bu düzeyin altındayken kullanılan refleks sinapsı zayıflar; 1 üstünde olduğu için her kullanım zayıflatır, önemli bulunan (güçlü) irkilme daha az. | V | simülasyon varsayımı |
 | `hab.eligTauMs` | 200 | ms | Refleks sinapsında birlikte etkinlik izinin sönme zaman sabiti (alışma, uyaranın hemen ardında olur). | V | simülasyon varsayımı |
 | `hab.minGain` | 0,3 | çarpan | Alışmış bir refleks sinapsının doğuştan ağırlığına göre inebileceği en düşük değer (refleks tümüyle kaybolmaz). | V | simülasyon varsayımı |
-| `hab.rate` | 0,0004 | 1/güncelleme | Refleksin uzun süreli alışma hızı: lif ile irkilme hücresi birlikte etkin olduğunda sinapsın, birlikte etkinlik izinin birim değeri başına zayıflaması. | V | simülasyon varsayımı |
+| `hab.rate` | 0,0002 | 1/güncelleme | Refleksin uzun süreli alışma hızı: lif ile irkilme hücresi birlikte etkin olduğunda sinapsın, birlikte etkinlik izinin birim değeri başına zayıflaması. | V | simülasyon varsayımı |
 | `hab.recoverDays` | 10 | gün | Alışmış refleks sinapsının doğuştan ağırlığına geri dönme zaman sabiti (kendiliğinden geri gelme). | V | simülasyon varsayımı |
 
 ## `health` — Sağlık
@@ -844,6 +899,8 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 
 | anahtar | değer | birim | anlam | durum | kaynak |
 |---|---|---|---|---|---|
+| `hpa.fearFrom` | 0,2 | 0..1 | Korku (önem vericisi) ancak bu düzeyin üstündeyken bedenin gerilimini yükseltir: stres ekseninin eşiği irkilmeninkinden yüksektir. | V | simülasyon varsayımı |
+| `hpa.fearGain` | 0,5 | 1/s | Korkunun eşiği (hpa.fearFrom) aşan her birimi için bedenin stres düzeyinin saniyede artma miktarı: gerilimi, irkilmenin kendisi değil, ardından kalan korku sürdükçe yükseltir. | V | simülasyon varsayımı |
 | `hpa.gain` | 0,02 | 1/s | Uyarılma düzeyi tamken bedenin stres düzeyinin saniyede artma miktarı. | V | simülasyon varsayımı |
 
 ## `hs` — hs
@@ -1521,16 +1578,6 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `rouse.wander` | 0,06 | akım | Silkinme ve kuyruk sallama hücrelerine düşen, yavaşça gezinen arka plan akımının sapması. | V | simülasyon varsayımı |
 | `rouse.wanderTauS` | 60 | s | Silkinme ve kuyruk sallama hücrelerinin arka plan akımının gezinme zaman sabiti. | V | simülasyon varsayımı |
 
-## `route` — Yol seçimi
-
-| anahtar | değer | birim | anlam | durum | kaynak |
-|---|---|---|---|---|---|
-| `route.climbProb` | 0,6 | olasılık | Zeminden ana tüneğe çıkarken uçmak yerine direğe tırmanma olasılığı. | V | simülasyon varsayımı |
-| `route.descendClimbProb` | 0,3 | olasılık | Ana tünekten zemine inerken uçmak yerine direkten inme olasılığı. | V | simülasyon varsayımı |
-| `route.groundFlyM` | 1,5 | m | Zeminde bu mesafeden uzun yolu kuş uçarak da gidebilir. | V | simülasyon varsayımı |
-| `route.groundFlyProb` | 0,5 | olasılık | Zeminde uzun yolu yürümek yerine uçma olasılığı. | V | simülasyon varsayımı |
-| `route.groundHopProb` | 0,5 | olasılık | Zeminde bacakların bir sıçrayışta alabildiği mesafeyi yürümek yerine sıçrama olasılığı. | V | simülasyon varsayımı |
-
 ## `sal` — sal
 
 | anahtar | değer | birim | anlam | durum | kaynak |
@@ -1606,7 +1653,6 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `sleep.tauSleepH` | 8,6 | sa | Uykuda uyku baskısının sıfıra inme zaman sabiti. | V | simülasyon varsayımı |
 | `sleep.tauWakeH` | 13,5 | sa | Uyanıkken uyku baskısının 1’e yaklaşma zaman sabiti. | V | simülasyon varsayımı |
 | `sleep.wakePropensity` | 0,33 | eğilim | Uyku eğilimi bu düzeyin altına inince uyanıklık hücreleri ateşlemeye başlar. | V | simülasyon varsayımı |
-| `sleep.wakeStressImpulse` | 0,3 | 0..1 | Bu büyüklükten fazla ani stres uyuyan kuşu uyandırır. | V | simülasyon varsayımı |
 
 ## `sleepb` — Uyku (davranış)
 
@@ -1641,6 +1687,29 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `social.companyTauMin` | 30 | dk | Yakınında başka bir kuş varken sosyal ihtiyacın sönme zaman sabiti (tam yakınlıkta). | V | simülasyon varsayımı |
 | `social.riseTauH` | 4 | sa | Uyanıkken etkileşim olmadan sosyal ihtiyacın 1’e yaklaşma zaman sabiti. | V | simülasyon varsayımı |
 
+## `spot` — spot
+
+| anahtar | değer | birim | anlam | durum | kaynak |
+|---|---|---|---|---|---|
+| `spot.boundSpikes` | 8 | ateşleme | Yarışı, bu kadar ateşlemeye ilk ulaşan ve o an tek başına önde olan yerin hücreleri kazanır; süre içinde öne geçen olmazsa yer seçilmez, kuş o an gitmez. | V | simülasyon varsayımı |
+| `spot.cellNoise` | 0,05 | akım | İniş hücrelerinin zar gürültüsü (milisaniye başına sapma). | V | simülasyon varsayımı |
+| `spot.cells` | 4 | adet | Bir durma yerinin iniş hücresi sayısı (yarışan grup). | V | simülasyon varsayımı |
+| `spot.episodeMs` | 120 | ms | İniş hücrelerinin bir yarışının en uzun süresi. | V | simülasyon varsayımı |
+| `spot.go` | 1,15 | akım | Gitme komutunun her yerin iniş hücrelerine verdiği akım (eşiğin üstünde: duyular olmadan da her yerin hücreleri ateşler; duyular yalnız hangisinin önce varacağını değiştirir). | V | simülasyon varsayımı |
+| `spot.hold` | 3 | akım | Gitme komutuna dek iniş hücrelerini tutan akım; yer görülmeyen yuvaları hep tutar. | V | simülasyon varsayımı |
+| `spot.nearLen` | 2 | beden boyu | Yakınlık hücreleri bu uzaklıktaki bir yer için yarı hızda ateşler: yer göze 1 / (1 + uzaklık / bu) kadar büyük görünür. | V | simülasyon varsayımı |
+| `spot.roomLen` | 0,3 | beden boyu | Bir yerin çevresindeki boş durma yerini taşıyan hücrelerin alıcı alanının genişliği (çan eğrisinin sapması), yüzey boyunca. Dalın ucundaki ya da bir bedenin yanındaki yerin alanının bir kısmı boş kalır: hücreleri daha az ateşler. | V | simülasyon varsayımı |
+| `spot.senseCells` | 2 | adet | Bir durma yerinin üç duyusunun (çevresindeki boş yer, yakınlık, yolun açıklığı) her birini taşıyan hücre sayısı. | V | simülasyon varsayımı |
+| `spot.settleMs` | 30 | ms | Duyu hücrelerinin, iniş hücreleri serbest bırakılmadan önce ateşlediği süre. | V | simülasyon varsayımı |
+| `spot.slots` | 32 | adet | İniş devresinin bir bakışta taşıdığı durma yeri sayısı. Seçilen alanda bundan çok yer görülürse eşit aralıkla seyreltilir (elle: gözün bir bakışta aldığı yer sayısı). | V | simülasyon varsayımı |
+| `spot.w.fromInh` | 0,05 | akım | Ortak baskılayıcı hücreden iniş hücresine sinaps ağırlığı (yerler birbirini tutar). | V | simülasyon varsayımı |
+| `spot.w.near` | 0,2 | akım | Kuşun tam dibindeki bir yerin yakınlık hücrelerinin o yerin iniş hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `spot.w.open` | 0,15 | akım | Yolu açık görülen bir yerin hücrelerinin o yerin iniş hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `spot.w.room` | 0,2 | akım | Çevresi tümüyle boş görülen bir yerin boş yer hücrelerinin o yerin iniş hücrelerine verdiği akım. | V | simülasyon varsayımı |
+| `spot.w.self` | 0,05 | akım | Aynı yerin iniş hücreleri arasındaki sinaps ağırlığı. | V | simülasyon varsayımı |
+| `spot.w.toInh` | 0,05 | akım | İniş hücresinden ortak baskılayıcı hücreye sinaps ağırlığı. | V | simülasyon varsayımı |
+| `spot.wander` | 0,06 | akım | Her yerin iniş hücrelerine düşen, her yarışta yeniden çekilen arka plan akımının sapması. | V | simülasyon varsayımı |
+
 ## `st` — st
 
 | anahtar | değer | birim | anlam | durum | kaynak |
@@ -1650,9 +1719,9 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | `st.cells` | 12 | adet | İrkilme devresindeki hücre sayısı. | V | simülasyon varsayımı |
 | `st.fleeAt` | 30 | ateşleme | Pencere içinde bu kadar ateşleme kaçma hareketini başlatır. | V | simülasyon varsayımı |
 | `st.fullAt` | 45 | ateşleme | Bu kadar ateşleme en güçlü irkilme sayılır. | V | simülasyon varsayımı |
-| `st.impulseMax` | 0,55 | 0..1 | En güçlü irkilmenin bedene verdiği ani stres. | V | simülasyon varsayımı |
-| `st.impulseMin` | 0,2 | 0..1 | En zayıf irkilmenin bedene verdiği ani stres. | V | simülasyon varsayımı |
-| `st.sal.w` | 2 | akım | İrkilme hücresinden önem hücresine sinaps ağırlığı. | V | simülasyon varsayımı |
+| `st.impulseMax` | 0,55 | 0..1 | En güçlü irkilmenin okunan gücü (kaçış yarışının alarm hücrelerine ve uykudan uyanmaya gider). | V | simülasyon varsayımı |
+| `st.impulseMin` | 0,2 | 0..1 | En zayıf irkilmenin okunan gücü (kaçış yarışının alarm hücrelerine ve uykudan uyanmaya gider). | V | simülasyon varsayımı |
+| `st.sal.w` | 0,6 | akım | İrkilme hücresinden önem hücresine sinaps ağırlığı. 2 iken tek bir irkilme hücresinin tek ateşlemesi bütün önem hücrelerini ateşletiyordu; 0,6 iken birkaçının birlikte ateşlemesi gerekir (24 Aralık 2026, tohum 971 ve 972 ile seçildi). | V | simülasyon varsayımı |
 | `st.spread` | 0,1 | akım | İrkilme hücreleri arasındaki bireysel eşik farkı (±). | V | simülasyon varsayımı |
 | `st.startleAt` | 8 | ateşleme | Pencere içinde bu kadar ateşleme irkilme hareketini başlatır. | V | simülasyon varsayımı |
 | `st.stressGain` | 0,4 | akım | Bedenin stres düzeyi tamken irkilme hücrelerine eklenen akım. | V | simülasyon varsayımı |
@@ -1671,8 +1740,6 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 | anahtar | değer | birim | anlam | durum | kaynak |
 |---|---|---|---|---|---|
 | `startle.flinchS` | 0,35 | s | İrkilme anındaki ani çömelme süresi. | V | simülasyon varsayımı |
-| `startle.freezeMaxS` | 7 | s | İrkilme sonrası hareketsiz bekleyişin en uzun süresi. | V | simülasyon varsayımı |
-| `startle.freezeMinS` | 3 | s | İrkilme sonrası hareketsiz bekleyişin en kısa süresi. | V | simülasyon varsayımı |
 
 ## `stress` — Stres
 
@@ -1758,7 +1825,7 @@ Simülasyonun kullandığı her sayısal sabit bir parametre kayıt defterinde (
 
 | anahtar | değer | birim | anlam | durum | kaynak |
 |---|---|---|---|---|---|
-| `tn.st.habRate` | 0,008 | 1/güncelleme | Bu bağlantının uzun süreli alışma hızı (ses refleksindekiyle aynı kural, kendi hızıyla: çevredeki şeyi gören hücreler sesteki liflerden çok daha az ve kısa ateşler; ses refleksinin hızı burada yüzlerce geçişte bile alıştırmıyordu). Ayar (varsayım, 10 Aralık 2026): imleç 30 saniyede bir başının çeyrek boy yakınından geçerse hiç görmemiş kuş 15-40 dakika irkilir, sonra irkilmez; birkaç gün görmeyince yeniden irkilir. Gerçek jako için ölçülmüş bir değer bilmiyorum. | V | simülasyon varsayımı |
+| `tn.st.habRate` | 0,004 | 1/güncelleme | Bu bağlantının uzun süreli alışma hızı (ses refleksindekiyle aynı kural, kendi hızıyla: çevredeki şeyi gören hücreler sesteki liflerden çok daha az ve kısa ateşler; ses refleksinin hızı burada yüzlerce geçişte bile alıştırmıyordu). Ayar (varsayım, 10 Aralık 2026): imleç 30 saniyede bir başının çeyrek boy yakınından geçerse hiç görmemiş kuş 15-40 dakika irkilir, sonra irkilmez; birkaç gün görmeyince yeniden irkilir. Gerçek jako için ölçülmüş bir değer bilmiyorum. | V | simülasyon varsayımı |
 | `tn.st.p` | 0,3 | olasılık | Kuşun çevresini gören bir tektum hücresinin bir irkilme hücresine bağlanma olasılığı. | V | simülasyon varsayımı |
 | `tn.st.w` | 1,6 | akım | Bu bağlantının doğuştan ağırlığı. Ayar (varsayım, 10 Aralık 2026, altı kuşta ölçüldü): imleci hiç görmemiş kuş, imleç gözünün çeyrek boy yakınından geçerse irkilir, yalnız başının üstünden geçerse kaçar; yarım boy ve ötesinden geçen imleç irkiltmez. Eski elle yazılmış kural 2 boya kadar irkiltiyordu. | V | simülasyon varsayımı |
 
