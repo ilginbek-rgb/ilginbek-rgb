@@ -199,6 +199,7 @@ namespace Tunek
             Set(stressChange,r.StressChange);Set(footContact,r.FootContact);
             if(!Equals(footContact.ToolTip,r.FootDetail))footContact.ToolTip=r.FootDetail;
             Set(sense[0],"Dikkati · "+r.Attention);Set(sense[1],r.Camera);Set(sense[2],r.Objects);Set(sense[3],r.Screen);Set(sense[4],r.Audio);
+            if(!Equals(sense[2].ToolTip,r.ObjectDetail))sense[2].ToolTip=r.ObjectDetail;
             Set(sense[5],String.IsNullOrEmpty(r.Caption)?"Yakın zamanda sözcük ayırt edilmedi":r.Caption);
             Set(faceLearning,r.FaceLearning);Set(voiceLearning,r.VoiceLearning);
             var volume=Math.Max(0,r.SoundLevel);

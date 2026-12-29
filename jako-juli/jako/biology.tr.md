@@ -10,6 +10,12 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Su nereden geliyor
+
+Yapay bir zaman aralığında içilen sudan 3,75 mg/kg, yemin neminden 1,25 mg/kg, oksitlenme yoluyla da 6,675 mg/kg su geliyor. Kayıp 70 mg/kg olunca net değişim −58,325 mg/kg. Hiç su içilmediğini biliyorsak sonuç −62,075 mg/kg oluyor. İçilen miktarı bilmiyorsak toplamı hesaplayamıyoruz. Enerji akışlarıyla buharlaşmayı sabit tuttuğumuz için üç hesapta da depolanan ısı 262,5 J/kg.
+
+Oksitlenen her gramdan ne kadar su çıkacağına ilişkin varsayımlar [gece papağanı modelinden](https://doi.org/10.1186/s40665-016-0027-y) geliyor. [Beş örnekteki](body-evidence.md) hızları hesap için biz seçtik. Afrika grisine özgü bir ölçümümüz yok. Aynı suyu iki kez saymamak için hesap ya toplamı ya da tek tek kaynakları kabul ediyor. Jako’nun susuzluk düzeyi, yem seçimi ve su içme kararı değişmedi.
+
 ## Aynı ısınma, farklı su kaybı
 
 12,5 saniyelik iki yapay örnekte model 262,5 J/kg ısı depoluyor. İkinci örnekte buharlaşma dışındaki ısı kaybı 12 W/kg azalırken buharlaşma 5 mg/(kg s) artıyor. 2,4 J/mg katsayısıyla bu iki değişim ısı hesabında birbirini dengeliyor. Buna rağmen vücut 62,5 mg/kg daha fazla su kaybediyor. Buharlaşma dışındaki ısı alışverişi eksikse su hesabı korunuyor, depolanan ısı belirsiz kalıyor. [Hesapta](body-evidence.md) tepeli toygar çalışmasındaki özgül ısı varsayımını yapay akışlardan ayrı tuttuk. Bu verilerden Afrika grisi için sıcaklık çıkarmıyoruz.

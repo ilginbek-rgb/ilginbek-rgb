@@ -10,6 +10,12 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Woher das Wasser kommt
+
+In einem künstlichen Zeitfenster stammen 3,75 mg/kg aus Trinkwasser, 1,25 mg/kg aus der Feuchtigkeit des Futters und 6,675 mg/kg aus der Oxidation. Bei 70 mg/kg Verlust ergibt sich ein Saldo von −58,325 mg/kg. Ohne Trinken sinkt er auf −62,075 mg/kg. Fehlt die Messung der Trinkmenge, bleibt der Saldo offen. Bei unveränderten Energieflüssen und gleicher Verdunstung speichert der Körper in allen drei Rechnungen 262,5 J/kg Wärme.
+
+Das [Modell für den Nachtsittich](https://doi.org/10.1186/s40665-016-0027-y) liefert Annahmen zur Wasserausbeute je Gramm oxidierter Substanz. Die Raten in den [fünf Beispielen](body-evidence.md) sind frei gewählt. Für Graupapageien fehlt hier eine Kalibrierung. Die Rechnung akzeptiert entweder die Gesamtmenge oder die einzelnen Quellen und verhindert Doppelzählung. Trinken, Futterwahl und Durst bleiben unverändert.
+
 ## Gleiche Erwärmung, unterschiedlicher Wasserverlust
 
 In zwei künstlichen Zeiträumen von je 12,5 s speichert das Modell 262,5 J/kg. Im zweiten sinkt die trockene Wärmeabgabe um 12 W/kg und die Verdunstung steigt um 5 mg/(kg s). Bei 2,4 J/mg gleichen sich beide Änderungen in der Wärmebilanz aus. Der Körper verliert dennoch 62,5 mg/kg mehr Wasser. Fehlt der trockene Wärmeaustausch, bleibt die Wasserbilanz erhalten und die Wärmespeicherung offen. Die [Rechnung](body-evidence.md) trennt die für Haubenlerchen angenommene Wärmekapazität von den künstlichen Flüssen. Daraus leiten wir keine Temperatur für Graupapageien ab.

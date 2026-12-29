@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static readonly RoomItem[] NoClass=new RoomItem[0];
+        static RoomItem[] OneClass(int kind=41){return new[]{new RoomItem{Class=kind,X=.15}};}
+        static void SightExample(SightForecast model,int word,double time,bool present){
+            model.Start(word,time-1,time,time,new int[0]);
+            var scene=present?OneClass():NoClass;
+            model.Frame(time+2,scene,false);
+            model.Frame(time+4,scene,false);
+            model.Frame(time+6,NoClass,false);
+        }
+        // Three prescribed sequences. The learner never sees a series name.
+        static double?[][] SightForecastRows(){
+            var rows=new List<double?[]>();
+            for(int series=0;series<3;series++){
+                var m=new SightForecast();
+                for(int i=0;i<40;i++){
+                    int word=-1-i%2;
+                    bool swap=series==1?i>=20:series==2&&(i/2)%2==1;
+                    bool hit=(word==-1)^swap;
+                    long before=m.Scored;
+                    double pool=before*m.PooledError,own=before*m.WordError;
+                    SightExample(m,word,20+15*i,hit);
+                    if(m.Completed!=i+1||m.Trials(41)!=i+1||m.Scored!=Math.Max(0,i-1))
+                        throw new Exception("Unexpected evidence count");
+                    rows.Add(new double?[]{series,i+1,-word,hit?1:0,
+                        m.Scored==before?(double?)null:m.Scored*m.PooledError-pool,
+                        m.Scored==before?(double?)null:m.Scored*m.WordError-own});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void SightForecastChecks(string dir){
+            var rows=SightForecastRows();
+            double[] expected={.018338464085,.273488,.283852};
+            for(int series=0;series<3;series++){
+                double pool=0,own=0;
+                for(int i=0;i<40;i++){
+                    var row=rows[40*series+i];
+                    if(i<2){
+                        if(row[4].HasValue||row[5].HasValue)throw new Exception("First observation scored");
+                        continue;
+                    }
+                    pool+=row[4].Value;own+=row[5].Value;
+                }
+                Check(Math.Abs(pool/38-.266133)<1e-6&&Math.Abs(own/38-expected[series])<1e-6,
+                    "Geçmişe dayalı sözcük karşılaştırması, yapay dizi "+(series+1));
+            }
+            var m=new SightForecast();
+            var cup=OneClass();
+            m.Start(-1,18,20,19,new[]{41});
+            m.Frame(21,cup,false);m.Frame(23,cup,false);m.Frame(26,NoClass,false);
+            Check(m.Completed==1&&m.Trials(41)==0&&m.Trials(42)==1,
+                "Sözcük çözüldüğünde görünen sınıf sonraki başarılara veya hatalara eklenmiyor");
+            m.Start(-2,29,30,29,new int[0]);
+            m.Frame(30,cup,false);m.Frame(32,cup,false);m.Frame(33,cup,false);m.Frame(36,cup,false);
+            Check(m.Completed==2&&m.Trials(41)==0,"Geç gelen açılış karesi görünür sınıfı tahminden çıkarıyor");
+            m.Start(-1,39,40,40,new int[0]);
+            m.Frame(41,cup,false);m.Frame(41,cup,false);m.Frame(43,NoClass,false);m.Frame(46,cup,false);
+            Check(m.Completed==3&&m.Trials(41)==0&&m.Hits(41)==0,
+                "Tekrarlanan veya aralıklı tekil görüntüler sınıfı doğrulamıyor, yokluk da sayılmıyor");
+            m.Start(-2,49,50,50,new int[0]);
+            m.Frame(52,new[]{cup[0],cup[0]},false);m.Frame(54,NoClass,false);m.Frame(56,NoClass,false);
+            Check(m.Trials(41)==0&&m.Trials(42)==4,"Tek karede aynı sınıf iki kez görünse bile tek gözlem sayılıyor");
+            m.Start(-2,59,60,60,new int[0]);
+            m.Frame(61,cup,false);m.Frame(62,cup,false);m.Frame(64,NoClass,true);m.Frame(66,cup,false);
+            m.Start(-2,69,70,70,new int[0]);m.Frame(73.0001,cup,false);m.Frame(76,cup,false);
+            m.Start(-1,79,80,80,new int[0]);m.Frame(83,cup,false);m.Expire(88.5);
+            Check(!m.Active&&m.Completed==4&&m.Hits(41)==0,"Belirsiz alan, ölçüm boşluğu ve tek kare yarım örneği iptal ediyor");
+            m.Start(-1,89,90,90,new int[0]);
+            m.Start(-2,90,91,91,new int[0]);
+            m.Frame(93,cup,false);m.Frame(96,cup,false);
+            m.Start(-2,96,98,98,new int[0]);bool clip=!m.Active;
+            m.Start(-2,97,98,96,new int[0]);
+            Check(clip&&!m.Active&&m.Trials(41)==1&&m.Hits(41)==1&&m.Scored==0,
+                "İlk sözcüğün aralığını paylaşan ses veya kamera kaydı ikinci örnek oluşturmuyor");
+            SightExample(m,-2,110,false);
+            m.Start(-1,119,120,120,new int[0]);
+            m.Frame(121,cup,false);m.Frame(123,cup,false);
+            bool waiting=m.Completed==6&&m.Scored==0;
+            m.Expire(128.499);waiting&=m.Scored==0;
+            m.Expire(128.5);
+            Check(waiting&&m.Scored==1&&Near(m.PooledError,.25)&&Near(m.WordError,1.0/9),
+                "İlk iki örnekten kurulan tahmin yeni görüntü öğrenilmeden önce ve bir kez puanlanıyor");
+            m.Clear();
+            Check(!m.Active&&m.Scored==0&&m.Completed==0&&m.Trials(41)==0&&m.Hits(41)==0,
+                "Oturum kapanınca geçici sözcük ve sınıf sayaçları temizleniyor");
+            SightIntegrationChecks();
+            var bird=Fresh();
+            var transient=bird.Attention.Language.LaterObjects;
+            SightExample(transient,-1,20,true);
+            SightExample(transient,-2,40,false);
+            SightExample(transient,-1,60,true);
+            transient.Start(-2,79,80,80,new int[0]);
+            var store=new Store(System.IO.Path.Combine(dir,"nesne-tahmini"));
+            store.Save(bird);
+            var restored=Store.Read(store.FileName).Attention.Language.LaterObjects;
+            Check(transient.Scored==1&&transient.Active&&!restored.Active&&restored.Completed==0&&
+                restored.Scored==0&&restored.Trials(41)==0&&!System.IO.File.ReadAllText(store.FileName).Contains("LaterObjects"),
+                "Tahminin geçici sözcük ve sınıf sayaçlarıyla açık gözlemi kayıt dosyasına taşınmıyor");
+        }
+
+        static void SightIntegrationChecks(){
+            var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+            TrendWord(b,'x',true,20);TrendWord(b,'y',false,40);
+            for(int i=0;i<3;i++){
+                double t=100+20*i;
+                At(b,t);CameraView(b,NoClass);
+                var e=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                s.Recognized(b,e,new List<HeardWord>{TimedSymbol(i==1?'y':'x',.1,.7)});
+                if(!m.Active)throw new Exception("Timed known word was ignored");
+                for(int j=1;j<=6;j++){
+                    At(b,t+j);
+                    CameraView(b,i==1?NoClass:OneClass());
+                }
+            }
+            Check(m.Completed==3&&m.Hits(41)==2&&m.Scored==1&&Near(m.WordError,1.0/9),
+                "Kamera ve ses saatleri gerçek giriş yolunda aynı üç yapay örneği veriyor");
+            var stamp=s.LastObjectFrame;var input=new CareSignals();
+            var action=b.Action;var seed=b.Seed;var target=b.Target;
+            Func<bool,string> read=fresh=>CareReading.Read(b,stamp,input,fresh,false,stamp,0,false,false,stamp,0).ObjectDetail;
+            string detail=read(true);
+            Check(detail!=null&&detail.Contains("1 karşılaştırma")&&detail==read(true)&&read(false)==null&&
+                b.Seed==seed&&b.Action==action&&b.Target==target&&m.Scored==1,
+                "Nesne açıklaması sayıları gösteriyor, tekrar okuma karar veya yeni örnek üretmiyor");
+            for(int i=0;i<5;i++){
+                double t=180+i*20;
+                At(b,t);CameraView(b,NoClass);
+                var e=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                var token=TimedSymbol(i==0?'z':'x',.1,.7);
+                if(i==1)token.OmittedEnds=new[]{double.NaN};
+                var list=new List<HeardWord>{token};
+                if(i==2)list.Add(TimedSymbol('y',.75,.95));
+                if(i==3)token.Start=double.NaN;
+                if(i==4)s.NewCameraSeries(t);
+                s.Recognized(b,e,list);
+                if(m.Active)throw new Exception("Ineligible cue accepted");
+            }
+            Check(m.Completed==3&&m.Scored==1,
+                "Bilinmeyen, eksik, çok sözcüklü, zamansız veya kamera değişimini aşan ses tahmin açmıyor");
+            At(b,300);CameraView(b,NoClass);
+            var active=s.Begin(b,"t",clock:new WordClock(300,0,0,1));
+            s.Recognized(b,active,new List<HeardWord>{TimedSymbol('x',.1,.7)});
+            bool open=m.Active;
+            s.NewCameraSeries(300);
+            Check(open&&!m.Active&&m.Scored==1,"Kamera dizisi değişince açık karşılaştırma iptal ediliyor");
+            s.Clear();
+            Check(m.Scored==0,"Dil oturumu temizlenince nesne tahminleri de temizleniyor");
+        }
+    }
+}

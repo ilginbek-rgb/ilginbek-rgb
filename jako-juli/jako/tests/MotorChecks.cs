@@ -523,6 +523,7 @@ namespace Tunek
             DigitWindowChecks();
             ToeSequenceChecks();
             ToeBoundaryChecks();
+            MetabolicWaterChecks();
             HeatStorageChecks();
             SpeedEstimateChecks();
             RestingExchangeChecks();

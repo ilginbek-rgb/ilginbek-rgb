@@ -21,6 +21,17 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Psephotellus varius*, *Eolophus roseicapilla* | The study included 17 mulga parrots and 7 galahs. The before/after comparison at stable air temperature reports metabolic and evaporative powers for 10 and 4 birds respectively. Each power is a whole-bird mean ± SD. | [McWhorter et al. 2018, methods and Table 2, note c](https://doi.org/10.1242/jeb.168930) |
 | *Columba livia* | Eight tactile units from a trigeminal recording study in 13 pigeons. The minimum latency averaged 0.6 ms under electrical stimulation. The number of birds contributing those eight units is unspecified. | [Zeigler & Miller 1975, p. 848](https://doi.org/10.1037/h0077169) |
 | *Galerida cristata* | Six crested larks, mean mass 33 ± 1.3 g. At 45 °C, the authors reported a rise of 0.5 ± 0.18 K/h and estimated 59 ± 19.9 J/h stored per bird. Here ± denotes SD. These are the authors’ own observations within a review. | [Tieleman & Williams 1999, p. 89](https://pure.rug.nl/ws/files/62402849/The_Role_of_Hyperthermia_in_the_Water_Economy_of_Desert_Birds.pdf#page=4) |
+| *Pezoporus occidentalis* | The water budget model assumes 0.40, 1.07 and 0.56 g of water per g of protein, lipid and carbohydrate oxidised, respectively. These coefficients were inputs to a model. | [Night parrot study, water budget methods](https://doi.org/10.1186/s40665-016-0027-y) |
+
+## Water sources · Wasserquellen · Su kaynakları
+
+[Balance](src/HeatWaterBalance.cs) · [Examples](tests/MetabolicWaterChecks.cs) · [Export](tests/Measure-WaterSources.ps1)
+
+The five examples share a synthetic 12.5 s interval. Oxidation rates in mg/(kg s) are 0.10 for protein, 0.20 for lipid and 0.50 for carbohydrate. Multiplying each rate by the corresponding yield and adding gives 0.534 mg/(kg s). We specify energy separately. The calculation cannot infer these rates from a food portion.
+
+Die fünf Beispiele nutzen dasselbe künstliche Zeitfenster von 12,5 s. Pro kg Körpermasse und Sekunde werden im Rechenbeispiel 0,10 mg Protein, 0,20 mg Fett und 0,50 mg Kohlenhydrate oxidiert. Mit den jeweiligen Faktoren ergibt das 0,534 mg Wasser pro kg und Sekunde. Die Energie wird separat vorgegeben. Aus einer Futterportion lassen sich diese Raten nicht ableiten.
+
+Beş örnekte de aynı yapay 12,5 saniyelik aralığı kullandık. Modelde vücut ağırlığının kilogramı başına saniyede 0,10 mg protein, 0,20 mg yağ ve 0,50 mg karbonhidrat oksitleniyor. Her hızı ilgili katsayıyla çarpıp toplayınca saniyede 0,534 mg/kg su elde ediliyor. Enerji girdisi ayrı veriliyor. Bu hızları yem porsiyonundan çıkaramayız.
 
 ## Heat storage · Wärmespeicherung · Isı depolama
 

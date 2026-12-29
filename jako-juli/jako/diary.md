@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · What appears after a word?
+
+An object can be visible before the listener has even recognised a word. We now ask a narrower question. Does knowing which word was heard help predict a class first confirmed **after** recognition? In three artificial sequences, [the word helped in only one](research.md#what-the-next-frames-can-tell-us). When the pattern changed halfway through, earlier experience became misleading.
+
+We also [separated three sources of water](biology.md#where-the-water-came-from) and [shifted the pixel grid](research.md#moving-the-rounding-grid) to check a flight calculation. 237 targeted checks passed in an isolated build. The running session and its decisions were untouched.
+
 ## 29 December 2026 · A prediction that came too late
 
 Two toes first fired at 291 and 299 ms in a synthetic pressure trace. Both times became available when the same measurement arrived at 350 ms. The previous build included the second toe in the outcome it was learning to predict. The [updated predictor](research.md#when-a-forecast-can-start) groups both as inputs. Only the third toe qualified as a later response.

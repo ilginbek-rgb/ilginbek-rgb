@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What the next frames can tell us
+
+Chapter 2 of [The Alex Studies](https://ereader.perlego.com/1/book/1812692/8) draws attention to the setting and roles of speakers. In [one trained African grey](https://doi.org/10.1017/S014271640000045X), a prefix distinguished requesting from labelling. Our question concerns listening. A pattern in the camera stream might reflect the speaker’s routine or other words heard during the interval. It cannot establish meaning or intent.
+
+The [session memory](src/SightForecast.cs) starts when a single familiar, timed word is decoded. It sets aside classes already present and freezes two probabilities for each eligible class. One uses all earlier eligible windows and one uses only that word. Each estimate is (hits + 1) / (windows + 2). Scoring needs at least one earlier confirmation of that class and prior windows both with this word and with other words. Counts change only after scoring.
+
+Over the next six seconds the same detector class must appear in two consecutive frames. Isolated detections count neither way. A camera switch, an ambiguous field or a gap over three seconds invalidates the observation. The [Objects tooltip](src/CareReading.cs) shows aggregate errors while the view is fresh. This comparison saves no images, sound or word counts and issues no commands.
+
+[Three artificial series](tests/Measure-SightForecast.ps1) alternate X and Y for 40 events each. The first two supply history. Lower mean squared probability error is better.
+
+| Pattern | Pooled, 38 scores | By word, 38 scores | By word, final 20 |
+|---|---:|---:|---:|
+| Class follows X | 0.2661 | 0.0183 | 0.0040 |
+| Switch to Y after 20 | 0.2661 | 0.2735 | 0.4888 |
+| Each word followed half the time | 0.2661 | 0.2839 | 0.2656 |
+
+The final 20 pooled errors average 0.2582 in each series. The reversal exposes a cost of retaining the full history. These are synthetic inputs, with one class scored per event.
+
+## Moving the rounding grid
+
+We repeated the [horizontal branch calculation](research.md#when-precision-changes-the-ranking) at 40 Hz, shifting the rounding grid by (j + 0.5) / 16 pixels for j = 0…15. Only the positions used to estimate speed were rounded. The endpoint and geometry stayed exact.
+
+Across 95 times per offset, estimates from two positions had lower speed error at all 16 offsets. The mean absolute shift of the projected upper body edge ranged from 0.121 to 0.159 px with two positions and 0.203 to 0.287 px with three, compared with analytic speed. The [export](tests/Measure-SpeedEstimate.ps1) with `-PhaseSweep` covers 3,040 comparisons. This one trajectory cannot tell us how a running window samples motion. Flight control is unchanged.
+
 ## When a forecast can start
 
 A pulse can have an early simulated time and still require a later pressure reading for its calculation. In the [pressure fixture](tests/ToeBoundaryChecks.cs) the first two toes rose to 0.72 and 0.50 between 250 and 350 ms. Both builds placed their first rising pulses at 291 and 299 ms. At 474 ms the previous build had already completed one event with toe 1 as the leader and toes 2 and 3 as followers. The new build waited until 475 ms. Toes 1 and 2 started the forecast together. Toe 3 was the only follower.

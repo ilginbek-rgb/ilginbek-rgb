@@ -47,7 +47,7 @@ namespace Tunek
     // structure crosses from the live model into the presentation layer.
     internal sealed class CareReading
     {
-        internal string Forms,StressChange,FootContact,FootDetail;
+        internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail;
         internal string FaceLearning="",VoiceLearning="";
         internal string Name,Details,Clock,Action,Attention,Camera,Objects,Screen,Audio,Caption,Mood,Condition,Warning;
         internal bool Live,Low;
@@ -157,6 +157,14 @@ namespace Tunek
             int[] kinds=view?b.Attention.Language.VisibleKinds(t):new int[0];
             r.Objects=!view?(asleep?"Görsel izleme durakladı":"Güncel nesne verisi yok"):kinds.Length==0?"Doğrulanan nesne yok":
                 String.Join(", ",kinds.Select(ClassName))+"  ·  "+(utc-b.Attention.Language.LastObjectFrame).TotalSeconds.ToString("0.0",Tr)+" sn önce";
+            if(view){
+                var after=b.Attention.Language.LaterObjects;
+                r.ObjectDetail=r.Objects+"\nBu oturumda tek sözcük çözüldükten sonraki 6 saniye · "+after.Completed+" gözlem"+
+                    "\nBaşlangıçta görünmeyen nesne sınıfları iki ardışık karede doğrulanır.";
+                if(after.Scored>0)r.ObjectDetail+=string.Format(Tr,
+                    "\n{0} karşılaştırma · Ortalama karesel hata (0 en iyi)\nGenel {1:0.000} · Sözcüğe göre {2:0.000}",
+                    after.Scored,after.PooledError,after.WordError);
+            }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");
             r.Audio=!fresh?"Mikrofon verisi bekleniyor":asleep?"Uykuda dinleme kapalı":!listen?"Kendi sesini ayırıyor":

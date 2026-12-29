@@ -503,7 +503,9 @@ namespace Tunek
     internal sealed class LanguageScenes
     {
         internal const double Window=6;
-        const double SightLifetime=3,OutcomeWindow=8,DeliveryLimit=2.5;
+        internal const double SightLifetime=3,DeliveryLimit=2.5;
+        const double OutcomeWindow=8;
+        internal readonly SightForecast LaterObjects=new SightForecast();
         static double CameraWeight(double at,double from){
             double age=at-from;
             if(age<=Window)return Weight(age);
@@ -750,6 +752,7 @@ namespace Tunek
             ResetCameraEvidence(now);
         }
         void ResetCameraEvidence(double now){
+            LaterObjects.Interrupt();
             Covered.Clear();views.Clear();
             CameraSeries++;
             lastFieldUnresolved=contestedExample=false;
@@ -784,6 +787,7 @@ namespace Tunek
             // Both captures contribute to the appearance. A partly visible or
             // ambiguous object can still be a possible referent for the word.
             bool unresolved=items.Length>0&&items[0].FieldHasUnresolvedObjects;
+            LaterObjects.Frame(captured,items,unresolved);
             contestedExample=unresolved||lastFieldUnresolved;
             lastFieldUnresolved=unresolved;
             Covered.Sample(items,sampled,bird.Mind.Vision.Continuity);
@@ -1389,6 +1393,20 @@ namespace Tunek
         Place? prediction;
         internal Place? Expected(double time){return time>=decodedAt&&time<=predictionUntil?prediction:null;}
         internal double Alert(double time){return time<decodedAt?0:interest*Math.Exp(-(time-attentionAt)/1.15);}
+        void ForecastLaterObjects(LanguageMemory memory,SpeechEpisode item,double now){
+            LaterObjects.Expire(now);
+            if(item.Tokens.Count!=1||!item.Clock.HasValue||item.OpeningSeries!=CameraSeries||
+                lastFieldUnresolved||lastCapture<seriesStart)return;
+            var token=item.Tokens[0];
+            var clock=item.Clock.Value;
+            double first,end;
+            if(token.IncompleteSequence||!clock.TryClip(out first,out end)||!VisualClock.By(end,now)||
+                !(clock.EndOf(token)>=0&&Math.Round(token.End*Acoustics.Rate)>Math.Round(token.Start*Acoustics.Rate))||
+                token.CoreEndSample.HasValue&&token.CoreEndSample.Value<Math.Round(token.End*Acoustics.Rate))return;
+            var known=memory.Lookup(token.Key);
+            if(known==null||WordClock.Interval(clock.EndOf(token),known.LastEvidence)<WordExperience.RepeatInterval)return;
+            LaterObjects.Start(known.Voice.Number,first,now,lastCapture,tracks.Keys);
+        }
         public void Recognized(Bird bird,SpeechEpisode item,List<HeardWord> tokens)
         {
             if(!Contains(item)||item.Tokens!=null||bird.Action==Act.Uyuyor||bird.Paused)return;
@@ -1398,6 +1416,7 @@ namespace Tunek
             // A receptive expectation, independent of the image and motor pathways.
             item.PairExpectation=PairPrediction.From(bird.Mind.Language,tokens);
             if(now-item.At>3||item.Order<attendedOrder)return;
+            ForecastLaterObjects(bird.Mind.Language,item,now);
             if(item.RecallEligible&&item.RecallSession==bird.Attention.Recall.Session)
                 bird.Attention.Recall.Cue(bird,item.At,item.SoundEnd,tokens.Select(t=>bird.Mind.Language.Lookup(t.Key))
                     .Where(w=>w!=null).Select(w=>w.Voice.Number).Distinct().ToArray());
@@ -1429,6 +1448,7 @@ namespace Tunek
             Bind(bird,item,bird.Mind.Language,now);
         }
         public void Clear(){
+            LaterObjects.Clear();
             Covered.Clear();views.Clear();
             roomWidth=roomHeight=0;firstGridCapture=DateTime.MinValue;
             CameraSeries++;
@@ -1562,6 +1582,7 @@ namespace Tunek
         {
             Answer(bird,-1);
             double now=bird.ObservationTime;
+            LaterObjects.Expire(now);
             if(bird.Action==Act.Oynuyor)last[(int)Surrounding.Play]=now;
             // Begin snapshots objects already present. Later confirmations
             // contribute once in See, at capture time. Polling the same track

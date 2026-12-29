@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sonraki kareler ne anlatıyor
+
+[The Alex Studies’in ikinci bölümü](https://ereader.perlego.com/1/book/1812692/8) ortamın ve konuşanların rollerine dikkat çekiyor. [Bir Afrika grisiyle yapılan çalışmada](https://doi.org/10.1017/S014271640000045X) kuş, nesnenin adından önce bir sözcük daha söyleyerek o nesneyi istemekle adını söylemeyi ayırt edebildi. Biz burada dinleme tarafına bakıyoruz. Görüntüdeki düzen, konuşanın alışkanlığından veya arada duyulan başka sözlerden de kaynaklanabilir. Bu ölçümden anlam ya da niyet çıkaramayız.
+
+[Oturum belleği](src/SightForecast.cs), zaman bilgisi geçerli tek bir tanıdık sözcük ayırt edildiğinde gözleme başlıyor. O anda görünen sınıfları dışarıda bırakıyor. Kalan her uygun sınıf için iki olasılığı baştan hesaplıyor. Biri önceki tüm geçerli aralıklara, diğeri yalnız o sözcüğün geçtiği aralıklara dayanıyor. İkisinin de hesabı (doğrulama sayısı + 1) / (aralık sayısı + 2). Hatanın ölçülmesi için sınıfın daha önce en az bir kez doğrulanması ve hem o sözcükle hem başka sözcüklerle gözlem yapılmış olması gerekiyor. Sayaçlar hata ölçüldükten sonra değişiyor.
+
+Sonraki altı saniyede aynı sınıfın art arda iki karede görünmesi gerekiyor. Tek tük görünen sınıfları var ya da yok saymıyoruz. Kamera değişimi, belirsiz görüntü alanı veya üç saniyeyi aşan boşluk gözlemi geçersiz kılıyor. Görüntü güncelken [Nesneler satırının açıklamasında](src/CareReading.cs) ortalama hatalar görülüyor. Bu karşılaştırma görüntü, ses ya da sözcük sayaçlarını kalıcı olarak saklamıyor ve komut üretmiyor.
+
+[Üç yapay dizide](tests/Measure-SightForecast.ps1) X ve Y sırayla 40 kez geliyor. İlk iki olay geçmişi oluşturuyor. Ortalama karesel hata ne kadar küçükse tahmin o kadar iyi.
+
+| Düzen | Genel, 38 ölçüm | Sözcüğe göre, 38 ölçüm | Sözcüğe göre, son 20 |
+|---|---:|---:|---:|
+| Sınıf X’i izliyor | 0,2661 | 0,0183 | 0,0040 |
+| İlk 20’den sonra Y’yi izliyor | 0,2661 | 0,2735 | 0,4888 |
+| İki sözcükte de yarı yarıya | 0,2661 | 0,2839 | 0,2656 |
+
+Son 20 olayda sözcük ayrımı yapmayan tahminin hatası üç dizide de 0,2582. Düzen tersine dönünce önceki eşleşmelerin etkisi sürüyor. Bu yapay verilerde her olayda tek bir sınıfı puanladık.
+
+## Piksel ızgarası kayınca
+
+[Yatay hareket eden dal](research.tr.md#konum-hassasiyeti-sıralamayı-değiştirince) hesabını 40 Hz’de tekrarladık. Izgarayı j = 0…15 için (j + 0,5) / 16 piksel kaydırdık. Yalnız hız tahmininde kullanılan konumları yuvarladık. Uç nokta ve geometri aynı hassasiyette kaldı.
+
+Her kaymada 95 anı karşılaştırdık. İki konumdan hesaplanan hızın hatası 16 kaymanın tamamında daha düşüktü. Analitik hızla hesaplanan izdüşüme göre gövdenin üst kenarındaki ortalama mutlak sapma iki konumla 0,121–0,159 piksel, üç konumla 0,203–0,287 piksel çıktı. [Ölçüm betiği](tests/Measure-SpeedEstimate.ps1) `-PhaseSweep` ile 3.040 karşılaştırmayı özetliyor. Bu tek yörüngeden açık pencerenin hareketi nasıl örneklediğini çıkaramayız. Uçuş denetimine dokunmadık.
+
 ## Tahmin ne zaman başlıyor
 
 Bir atımın simülasyondaki zamanı erken olsa da onu hesaplamak için daha geç gelen bir ölçüm gerekebilir. [Basınç örneğinde](tests/ToeBoundaryChecks.cs) ilk iki parmağın yükü 250 ile 350 ms arasında 0,72 ve 0,50’ye çıktı. İki sürüm de ilk artış atımlarını 291 ve 299 ms olarak hesapladı. Önceki sürüm 474. milisaniyede olayı çoktan tamamlamıştı. İlk parmağı 2. ve 3. parmak izliyordu. Yeni sürüm 475. milisaniyeye kadar bekledi. İlk iki parmağı birlikte başlangıç grubuna aldı. Yalnız 3. parmak onları izledi.

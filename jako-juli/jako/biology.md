@@ -10,6 +10,12 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the water came from
+
+In one synthetic interval, drinking contributes 3.75 mg/kg, moisture in food 1.25 mg/kg and oxidation 6.675 mg/kg. Against a loss of 70 mg/kg, the balance is −58.325 mg/kg. Setting drinking to zero gives −62.075 mg/kg. Leaving it unmeasured leaves the balance unknown. All three cases store 262.5 J/kg because the energy flows and evaporation are held fixed.
+
+The [night parrot model](https://doi.org/10.1186/s40665-016-0027-y) supplies assumptions about water yield per gram oxidised. The [five examples](body-evidence.md) supply their own rates. There is no African grey calibration here. The calculation accepts either total gain or separate sources and rejects double counting. It leaves drinking, food choice and thirst unchanged.
+
 ## Equal warming, different water loss
 
 In two artificial 12.5 s intervals the model stores 262.5 J/kg. In the second, dry heat loss falls by 12 W/kg while evaporation increases by 5 mg/(kg s). At 2.4 J/mg the changes cancel in the heat budget. The body still loses an extra 62.5 mg/kg of water. Remove the dry heat measurement and the water result survives while heat storage becomes unknown. The [calculation and evidence](body-evidence.md) distinguish a constant heat capacity assumed in a crested lark study from the synthetic flows. No African grey temperature is inferred.

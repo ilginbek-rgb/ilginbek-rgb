@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Bir sözcükten sonra ne görünüyor?
+
+Jako sözcüğü ayırt ettiğinde nesne çoktan görüntüye girmiş olabilir. Peki duyduğu sözcük, daha sonra ilk kez doğrulanacak bir nesne sınıfını öngörmesine yardım ediyor mu? Üç yapay dizinin [yalnızca birinde sözcüğü hesaba katmak işe yaradı](research.tr.md#sonraki-kareler-ne-anlatıyor). Eşleşme yarı yolda tersine döndüğünde eski deneyim tahmini zorlaştırdı.
+
+Ayrıca [üç su kaynağını ayrı hesapladık](biology.tr.md#su-nereden-geliyor) ve uçuş hesabında [piksel ızgarasını kaydırdık](research.tr.md#piksel-ızgarası-kayınca). Ayrı kopyada 237 teknik kontrol geçti. Açık oturuma ve Jako’nun kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Geç kalmış bir tahmin
 
 Yapay basınç kaydında iki parmağın ilk atımları 291. ve 299. milisaniyedeydi. İkisini de ancak 350. milisaniyedeki ölçümle hesaplayabildik. Önceki sürüm ikinci parmağı ilkinden sonra gelen bir sonuç sayıyordu. [Yeni hesap](research.tr.md#tahmin-ne-zaman-başlıyor) ikisini birlikte başlangıç bilgisi olarak alıyor. Yalnızca üçüncü parmak daha sonra gelen yanıt sayıldı.

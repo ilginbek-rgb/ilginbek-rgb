@@ -11,6 +11,7 @@ namespace Tunek
         {
             LocalContextChecks(Path.Combine(dir,"nearby"));
             CameraCoverageChecks(dir);
+            SightForecastChecks(dir);
             CameraGainChecks(dir);
             LateContextChecks();
             CameraDeadlineChecks();

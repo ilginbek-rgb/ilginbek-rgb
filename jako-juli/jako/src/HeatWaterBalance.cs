@@ -14,7 +14,12 @@ namespace Tunek
         internal double? SkinMgPerSec {get;set;}
         internal double? RespiratoryMgPerSec {get;set;}
         internal double? OtherLossMgPerSec {get;set;}
+        // Use either total gain or its three parts. Food water is moisture
+        // already present in the food, separate from metabolic production.
         internal double? GainMgPerSec {get;set;}
+        internal double? DrinkingMgPerSec {get;set;}
+        internal double? FoodWaterMgPerSec {get;set;}
+        internal double? MetabolicWaterMgPerSec {get;set;}
         internal double? LatentJPerMg {get;set;}
 
         internal static double FromMgPerGramHour(double value){
@@ -30,6 +35,7 @@ namespace Tunek
         internal readonly double? MetabolicJ, WorkOutJ, DryOutJ, EvaporativeJ;
         internal readonly double? EvaporatedMg, OtherLossMg, GainMg;
         internal readonly double? SkinMg, RespiratoryMg;
+        internal readonly double? DrinkingMg, FoodWaterMg, MetabolicWaterMg;
         internal double? StoredJ {
             get{return Finite(MetabolicJ-WorkOutJ-DryOutJ-EvaporativeJ);}
         }
@@ -54,6 +60,7 @@ namespace Tunek
         internal HeatWaterBalance(){
             MetabolicJ=WorkOutJ=DryOutJ=EvaporativeJ=0;
             EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;
+            DrinkingMg=FoodWaterMg=MetabolicWaterMg=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -64,6 +71,13 @@ namespace Tunek
             if(rate.HasValue&&(double.IsNaN(rate.Value)||double.IsInfinity(rate.Value)||(!signed&&rate.Value<0)))
                 throw new ArgumentOutOfRangeException(field);
         }
+        // Oxidised substrate rate in mg/(s kg) times a specified mass yield.
+        // This calculation does not infer oxidation from the contents of a bowl.
+        internal static double? WaterFromSubstrate(double? oxidisedMgPerSec,double? waterYield){
+            Validate(oxidisedMgPerSec,"oxidisedMgPerSec");
+            Validate(waterYield,"waterYield");
+            return oxidisedMgPerSec==0?0:Finite(oxidisedMgPerSec*waterYield);
+        }
         internal HeatWaterBalance Add(double seconds,BodyFlux flux){
             Validate(seconds,"seconds");
             if(seconds<=0||Seconds+seconds<=Seconds)throw new ArgumentOutOfRangeException("seconds");
@@ -71,6 +85,12 @@ namespace Tunek
             Validate(flux.WorkOutW,"WorkOutW");
             Validate(flux.DryOutW,"DryOutW",true);
             Validate(flux.GainMgPerSec,"GainMgPerSec");
+            Validate(flux.DrinkingMgPerSec,"DrinkingMgPerSec");
+            Validate(flux.FoodWaterMgPerSec,"FoodWaterMgPerSec");
+            Validate(flux.MetabolicWaterMgPerSec,"MetabolicWaterMgPerSec");
+            if(flux.GainMgPerSec.HasValue&&(flux.DrinkingMgPerSec.HasValue||
+                flux.FoodWaterMgPerSec.HasValue||flux.MetabolicWaterMgPerSec.HasValue))
+                throw new ArgumentException("Supply water gain once, as a total or by source.");
             Validate(flux.OtherLossMgPerSec,"OtherLossMgPerSec");
             Validate(flux.EvaporationMgPerSec,"EvaporationMgPerSec");
             Validate(flux.SkinMgPerSec,"SkinMgPerSec");
@@ -87,7 +107,14 @@ namespace Tunek
             MetabolicJ=Finite(prior.MetabolicJ+dt*f.MetabolicW);
             WorkOutJ=Finite(prior.WorkOutJ+dt*f.WorkOutW);
             DryOutJ=Finite(prior.DryOutJ+dt*f.DryOutW);
-            GainMg=Finite(prior.GainMg+dt*f.GainMgPerSec);
+            double? drink=Finite(f.GainMgPerSec==0?0:dt*f.DrinkingMgPerSec);
+            double? moisture=Finite(f.GainMgPerSec==0?0:dt*f.FoodWaterMgPerSec);
+            double? metabolic=Finite(f.GainMgPerSec==0?0:dt*f.MetabolicWaterMgPerSec);
+            DrinkingMg=Finite(prior.DrinkingMg+drink);
+            FoodWaterMg=Finite(prior.FoodWaterMg+moisture);
+            MetabolicWaterMg=Finite(prior.MetabolicWaterMg+metabolic);
+            double? gain=Finite(f.GainMgPerSec.HasValue?dt*f.GainMgPerSec:drink+moisture+metabolic);
+            GainMg=Finite(prior.GainMg+gain);
             OtherLossMg=Finite(prior.OtherLossMg+dt*f.OtherLossMgPerSec);
             // The very same water term cools the bird. Apply the coefficient
             // inside this interval, before summing across different conditions.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was erscheint nach einem Wort?
+
+Ein Gegenstand kann schon sichtbar sein, bevor das Wort erkannt wird. Hilft das gehörte Wort dabei, eine erst später bestätigte Objektklasse vorherzusagen? In drei künstlichen Reihen [half das Wort nur einmal](research.de.md#was-die-nächsten-bilder-zeigen). Als sich die Zuordnung auf halber Strecke umkehrte, führte die bisherige Erfahrung in die Irre.
+
+Außerdem haben wir [drei Wasserquellen getrennt](biology.de.md#woher-das-wasser-kommt) und für die Flugberechnung [das Pixelraster verschoben](research.de.md#ein-verschobenes-pixelraster). In einer separaten Kopie bestanden 237 gezielte Prüfungen. Die laufende Sitzung und Jakos Entscheidungen blieben unberührt.
+
 ## 29. Dezember 2026 · Eine verspätete Vorhersage
 
 Zwei Zehen erzeugten in einer künstlichen Druckfolge bei 291 und 299 ms ihren ersten Impuls. Beide Zeitpunkte wurden erst mit derselben Messung bei 350 ms bekannt. Die vorige Fassung wertete den zweiten Impuls als Folge des ersten. Die [neue Vorhersage](research.de.md#ab-wann-eine-vorhersage-möglich-ist) verwendet beide Zehen gemeinsam als Eingang. Nur die dritte Zehe zählte als spätere Antwort.

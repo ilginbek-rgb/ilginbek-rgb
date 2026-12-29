@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die nächsten Bilder zeigen
+
+Kapitel 2 von [The Alex Studies](https://ereader.perlego.com/1/book/1812692/8) beschreibt, welche Rolle Situation und Gesprächspartner spielen. [Ein trainierter Graupapagei](https://doi.org/10.1017/S014271640000045X) konnte mit einem vorangestellten Wort eine Bitte vom Benennen unterscheiden. Wir untersuchen das Zuhören. Ein Bildmuster könnte auch durch Gewohnheiten der sprechenden Person oder weitere Wörter im selben Zeitraum entstehen. Bedeutung und Absicht bleiben offen.
+
+Der [Sitzungsspeicher](src/SightForecast.cs) beginnt beim Erkennen eines einzelnen bekannten Wortes mit gültiger Zeitangabe. Bereits sichtbare Klassen scheiden aus. Für jede geeignete Klasse stehen zwei Wahrscheinlichkeiten vorab fest. Die eine nutzt alle bisherigen gültigen Zeitfenster, die andere nur solche mit diesem Wort. Beide rechnen mit (Treffer + 1) / (Fenster + 2). Die Klasse muss zuvor mindestens einmal bestätigt worden sein. Außerdem muss es frühere Beobachtungen mit diesem und mit anderen Wörtern geben. Erst nach der Bewertung ändern sich die Zähler.
+
+In den nächsten sechs Sekunden muss dieselbe Klasse in zwei aufeinanderfolgenden Bildern auftauchen. Einzelne Sichtungen zählen weder als Treffer noch als Fehlschlag. Ein Kamerawechsel, ein unklarer Bildbereich oder eine Lücke über drei Sekunden machen die Beobachtung ungültig. Der [Hinweis im Feld für Objekte](src/CareReading.cs) zeigt bei aktuellem Bild die mittleren Fehler. Der Vergleich speichert weder Bilder noch Ton oder Wortzähler dauerhaft und gibt keine Befehle.
+
+In [drei künstlichen Reihen](tests/Measure-SightForecast.ps1) wechseln sich X und Y je 40 Ereignisse lang ab. Die ersten beiden bilden die Vorgeschichte. Ein kleinerer mittlerer quadratischer Fehler ist besser.
+
+| Muster | Gesamt, 38 Werte | Je Wort, 38 Werte | Je Wort, letzte 20 |
+|---|---:|---:|---:|
+| Klasse folgt auf X | 0,2661 | 0,0183 | 0,0040 |
+| Nach 20 folgt sie auf Y | 0,2661 | 0,2735 | 0,4888 |
+| Bei beiden Wörtern in der Hälfte der Fälle | 0,2661 | 0,2839 | 0,2656 |
+
+Über die letzten 20 Ereignisse beträgt der Fehler ohne Unterscheidung der Wörter jeweils 0,2582. Nach der Umkehr belastet die alte Zuordnung die Vorhersage. In diesen künstlichen Daten wird pro Ereignis nur eine Klasse bewertet.
+
+## Ein verschobenes Pixelraster
+
+Für den [horizontal bewegten Ast](research.de.md#wenn-die-genauigkeit-die-rangfolge-ändert) haben wir bei 40 Hz das Raster um (j + 0,5) / 16 Pixel für j = 0…15 verschoben. Nur die Positionen zur Geschwindigkeitsschätzung wurden gerundet. Endpunkt und Geometrie blieben exakt.
+
+Bei 95 Zeitpunkten je Versatz lag der Geschwindigkeitsfehler mit zwei Positionen in allen 16 Fällen niedriger. Gegenüber der analytischen Geschwindigkeit verschob sich die projizierte Körperoberkante im Betragsmittel um 0,121 bis 0,159 px bei zwei und um 0,203 bis 0,287 px bei drei Positionen. Der [Export](tests/Measure-SpeedEstimate.ps1) mit `-PhaseSweep` umfasst 3.040 Vergleiche. Diese einzelne Bahn lässt offen, wie das laufende Fenster die Bewegung erfasst. Die Flugsteuerung blieb unverändert.
+
 ## Ab wann eine Vorhersage möglich ist
 
 Die Berechnung eines frühen Impulses kann eine spätere Druckmessung erfordern. Im [Druckbeispiel](tests/ToeBoundaryChecks.cs) stieg die Last der ersten beiden Zehen zwischen 250 und 350 ms auf 0,72 und 0,50. Beide Fassungen berechneten die ersten Anstiegsimpulse bei 291 und 299 ms. Bei 474 ms hatte die vorige Version den Fall bereits abgeschlossen. Auf Zehe 1 folgten dort Zehen 2 und 3. Die neue Fassung wartete bis 475 ms. Zehen 1 und 2 bildeten die Anfangsgruppe. Nur Zehe 3 folgte.

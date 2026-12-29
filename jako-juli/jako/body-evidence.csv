@@ -31,3 +31,6 @@ minimum_response_latency,Columba livia,13,NA,8 tactile units,electrical stimulat
 body_mass,Galerida cristata,6,6,6 birds,crested lark study group,33,g,whole bird,mean,1.3,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/
 temperature_change_rate,Galerida cristata,6,6,6 birds,air at 45 C,0.5,K/h,body temperature,mean,0.18,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/
 heat_storage_rate,Galerida cristata,6,6,6 birds,air at 45 C,59,J/h,whole bird,estimated mean,19.9,SD,authors_data_in_review,p 89,https://pubmed.ncbi.nlm.nih.gov/9882607/
+metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,protein,0.40,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
+metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,lipid,1.07,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
+metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,carbohydrate,0.56,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
