@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Hundertstel Pixel
+
+Wir verschoben den Griffpunkt zusätzlich zur Bewegung in Flugrichtung um 0,01 px zur Seite. Nach 1,5 Sekunden fehlten in Flugrichtung fast zwölf Pixel. Jakos [Flugberechnung](research.de.md#wenn-der-griffpunkt-seitlich-wandert) hatte bei jeder kleinen Richtungsänderung die Bremsung neu angesetzt. Seit wir beide Komponenten getrennt berechnen, erreicht das Modell im Beispiel die erwartete Position.
+
+Auch beim Sehen gab es eine Lücke. [Zwei Objekte verschwanden nacheinander](research.de.md#das-letzte-sichtbare-objekt), doch die Wortvorhersage erfasste nur den ersten Verlust. Die [Sauerstoffbilanz](biology.de.md#eine-summe-für-zwei-schritte) grenzt nun den Gesamtverbrauch für zwei Flugabschnitte ein. Alle Rechnungen liefen getrennt von der aktiven Sitzung. Die Entscheidungen der Vögel blieben unberührt.
+
 ## 29. Dezember 2026 · Ein schräger Anflug
 
 Wir haben eine 800 Pixel lange Strecke gedreht. Wenn sich der Landepunkt entlang dieser Linie um nur ein Pixel verschob, konnte der Vogel mehr als zwölf Pixel hinter der Referenz zurückbleiben. Nach der Korrektur beträgt der größte Abstand in diesem Beispiel ein Pixel. Die [Flugbahnen](research.de.md#bremsen-im-schrägen-anflug) stammen aus einem getrennten Modell. Wie sich ein Anflug neben Juli damit entwickelt, ist noch offen.

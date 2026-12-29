@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One total for two steps
+
+The previous example kept energy per unit of oxygen constant. Now the two intervals may differ. Even with a fixed start and end, **where the climb happens** changes the total.
+
+| Middle energy in J/kg | First step in mL/kg | Second step in mL/kg | Total in mL/kg |
+|---:|---:|---:|---:|
+| 0 | 0.50 | 2 | 2.50 |
+| 1 | 0.50 | 1.5 | 2 |
+| 2 | 0.75 | 1 | 1.75 |
+| 3 | 1 | 1 | 2 |
+
+Mechanical energy starts at 1 and ends at 2 J/kg. Each step uses 2 J/kg for heat transfer and storage including evaporation. We chose 4 and 2 J/mL for easy arithmetic. Adding the two independent oxygen ranges gives 1.5 to 3 mL/kg. Sharing the middle energy narrows this to **1.75 to 2.5**. The minimum occurs inside the interval.
+
+The [solver](src/FlightWork.cs) checks the reachable ends and both points where a rise becomes a fall. The [heat and water constraints](src/HeatWaterBalance.cs) assume fixed evaporation and fixed dry heat exchange plus storage per step. [Enumeration](tests/CoolingPairChecks.cs) agreed on 144,000 synthetic cases, including 29,650 feasible pairs. [Export with `-TotalAir`](tests/Measure-Oxygen.ps1).
+
+[Wind tunnel measurements in budgerigars](https://pubmed.ncbi.nlm.nih.gov/17740104/) found oxygen use could extend into recovery. [Two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) also changed evaporative loss under heat. Our calculation omits delayed oxygen use and assumes known losses. It provides no species-specific estimate for Jako.
+
 ## Oxygen across two steps
 
 At one end of the example, the first step uses 1.875 mL of oxygen per kg and the next uses 2. At the other end the values switch. Both steps allow either value on its own. Using 2 twice would require two different mechanical energies at the same instant.

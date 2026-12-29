@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Pikselin yüzde biri
+
+Uçuş doğrultusunda hareket eden kavrama noktasını bir de yana doğru 0,01 piksel kaydırdık. 1,5 saniye sonra kuş, olması gereken yerin neredeyse 12 piksel gerisinde kaldı. Jako’nun [uçuş hesabı](research.tr.md#kavrama-noktası-yana-kayınca) her küçük yön değişikliğinde frenlemeyi baştan başlatıyordu. İki ekseni ayrı hesaplayınca bu örnekte beklenen konuma ulaştık.
+
+Görsel bellekte de bir eksik bulduk. [İki nesne sırayla kaybolunca](research.tr.md#son-görünen-nesne) sözcük tahmini ikinci kaybı kaçırıyordu. [Oksijen hesabı](biology.tr.md#oksijen-tüketiminde-iki-adımın-toplamı) artık iki uçuş bölümünün toplam tüketim aralığını veriyor. Hesapları ayrı bir kopyada yaptık. Açık oturuma ve kuşların kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Çapraz yaklaşma
 
 800 piksellik bir uçuş yolunu çapraz çevirdiğimizde bir hata ortaya çıktı. Kavrama noktası uçuş doğrultusunda yalnızca bir piksel kayınca kuş, sabit hedefe giden kuşun 12 pikselden fazla gerisine düşebiliyordu. Düzeltmeden sonra aynı örnekte en büyük fark bir piksel oldu. [Uçuş izlerini](research.tr.md#çapraz-yaklaşmada-frenleme) ayrı bir modelde ölçtük. Bu değişikliğin Juli’nin yanındaki gerçek bir yaklaşmaya etkisini henüz gözlemlemedik.

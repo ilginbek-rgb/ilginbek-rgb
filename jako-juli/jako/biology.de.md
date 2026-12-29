@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Summe für zwei Schritte
+
+Im vorigen Beispiel blieb der Energieertrag je Milliliter Sauerstoff konstant. Jetzt kann er sich von einem Abschnitt zum nächsten ändern. Selbst bei gleichem Anfang und Ende hängt die Summe davon ab, **wann der Anstieg stattfindet**.
+
+| Zwischenenergie in J/kg | Erster Schritt in mL/kg | Zweiter Schritt in mL/kg | Summe in mL/kg |
+|---:|---:|---:|---:|
+| 0 | 0,50 | 2 | 2,50 |
+| 1 | 0,50 | 1,5 | 2 |
+| 2 | 0,75 | 1 | 1,75 |
+| 3 | 1 | 1 | 2 |
+
+Die mechanische Energie steigt insgesamt von 1 auf 2 J/kg. Pro Schritt entfallen 2 J/kg auf Wärmeaustausch und Speicherung einschließlich Verdunstung. Für ein einfaches Rechenbeispiel wählten wir 4 und 2 J/mL. Addiert man die einzelnen Sauerstoffbereiche, ergibt sich ein Bereich von 1,5 bis 3 mL/kg. Mit einer gemeinsamen Zwischenenergie bleiben **1,75 bis 2,5**. Das Minimum liegt im Inneren.
+
+Die [Berechnung](src/FlightWork.cs) prüft beide erreichbaren Grenzen und die zwei möglichen Übergänge zwischen Anstieg und Abfall. In der [Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) sind Verdunstung sowie die Summe aus trockenem Wärmeaustausch und Speicherung pro Schritt fest. Die [vollständige Auswertung](tests/CoolingPairChecks.cs) stimmte in 144.000 künstlichen Fällen überein, darunter 29.650 mit einer Lösung. [Ausgabe mit `-TotalAir`](tests/Measure-Oxygen.ps1).
+
+[Windkanalversuche mit Wellensittichen](https://pubmed.ncbi.nlm.nih.gov/17740104/) zeigten, dass ein Teil des Sauerstoffbedarfs erst nach dem Flug gedeckt wurde. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) veränderten bei Hitze ihre Wasserverdunstung. Hier bleiben die Verluste vorgegeben, und die Sauerstoffaufnahme erfolgt ohne Verzögerung. Daraus ergibt sich kein artspezifischer Wert für Jako.
+
 ## Sauerstoff in zwei Schritten
 
 Am einen Ende des Beispiels verbraucht der erste Schritt 1,875 mL Sauerstoff pro kg und der zweite 2. Am anderen Ende vertauschen sich die Werte. Beide Schritte lassen für sich genommen beide Werte zu. Zweimal 2 würde aber zur selben Zeit zwei unterschiedliche mechanische Energien voraussetzen.

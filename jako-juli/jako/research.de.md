@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Griffpunkt seitlich wandert
+
+Siebenmal verschob sich der Griffpunkt im Abstand von 250 ms abwechselnd vor und zurück, jeweils um 1 px in Flugrichtung und 0,01 px quer dazu. Bei 400 px/s und gleichbleibender Tiefe lag die erwartete Position nach 1,5 s bei 725,458 px. Die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) erreichte 713,331 px. Der größte Fehler in Flugrichtung betrug 13,092 px.
+
+Die [neue Berechnung](src/GripClock.cs) behält die ursprünglichen Achsen bei. Jede seitliche Korrektur beginnt und endet ohne zusätzliche Geschwindigkeit oder Beschleunigung. Die [Planung](src/RoomTravel.cs) berücksichtigt den seitlichen Weg auch dann, wenn zwei Änderungen einander aufheben. Sie prüft den benötigten Raum erneut. Fehlt der Abstand oder wird die Geschwindigkeitsgrenze überschritten, bleibt der reguläre Plan bestehen.
+
+Bei [144 Anflügen mit Bewegung auf beiden Achsen](tests/ReturnedRailChecks.cs) lagen die größten Fehler in Flugrichtung bisher zwischen 11,446 und 22,849 px. Jetzt weichen beide Koordinaten um weniger als 0,00000001 px von der unabhängig berechneten Summe ab. In 72 rein seitlichen Fällen erforderte die Geschwindigkeitsprüfung beim siebten Schritt eine neue Planung. Der größte Fehler in Flugrichtung blieb unter 0,12 px. [Ausgabe mit `-Lateral`](tests/Measure-SupportEdge.ps1).
+
+[Rosenköpfchen passten ihren Anflug an eine schwingende Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Wir prüften die Stetigkeit der Bewegung in künstlicher Geometrie. Ziel und Landezeit blieben den Vögeln überlassen.
+
+## Das letzte sichtbare Objekt
+
+Zwei Objekte derselben Klasse waren einmal zu sehen. Erst verschwand das eine, dann das andere. Weil die Bildverfolgung das unbestätigte Paar bereits verworfen hatte, entging der [Wortvorhersage](src/SightForecast.cs) der zweite Verlust. Ein späteres Bild galt als Fortsetzung der Beobachtung.
+
+Bis zur nächsten gültigen Aufnahme oder bis zum Verlust der Sicht merkt sich die Vorhersage für diese Klasse nur das verbliebene Rechteck. Eine Drehung kann die Beobachtung unterbrechen, aber keine neue erzeugen. Von [160 bisher als frühe Treffer gewerteten Folgen](tests/MemberLossChecks.cs) bleiben jetzt 64 unbewertet. Bei 32 weiteren folgt die Bestätigung später mit ungewissem Beginn. Alle 80 Treffer einer unabhängigen Klasse bleiben erhalten. [Ausgabe mit `-LastTwin`](tests/Measure-SightForecast.ps1).
+
+[Kapitel 10 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) und [Versuche mit verdeckten Objekten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) regen dazu an, aktuelle Sicht und Erinnerung zu trennen. Die Zählung beschreibt die verfügbaren Beobachtungen. Sie belegt keine Objektpermanenz.
+
 ## Bremsen im schrägen Anflug
 
 Die gerade Strecke umfasst 640 Pixel in der Waagerechten und 480 in der Senkrechten. Alle 250 ms verschiebt sich der Landepunkt um ein Pixel entlang dieser Linie, siebenmal in wechselnder Richtung. Bei 400 px/s und gleichbleibender Tiefe erreicht die Referenz mit festem Ziel nach 1,5 s den Punkt (580 | −435). [Die bisherige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) erreichte (570,67 | −428,00). Die [neue Berechnung](src/RoomTravel.cs) ergibt (580,37 | −435,27).

@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Oksijen tüketiminde iki adımın toplamı
+
+Önceki örnekte bir mililitre oksijen başına elde edilen enerji sabitti. Şimdi iki adımda farklı değerler kullanabiliyoruz. Başlangıç ve bitiş aynı kalsa bile **enerjinin hangi adımda arttığı** toplamı değiştiriyor.
+
+| Ara enerji, J/kg | Birinci adım, mL/kg | İkinci adım, mL/kg | Toplam, mL/kg |
+|---:|---:|---:|---:|
+| 0 | 0,50 | 2 | 2,50 |
+| 1 | 0,50 | 1,5 | 2 |
+| 2 | 0,75 | 1 | 1,75 |
+| 3 | 1 | 1 | 2 |
+
+Mekanik enerji başlangıçta 1, sonda 2 J/kg. Her adımda buharlaşma dahil ısı alışverişi ve depolanan ısının toplamı 2 J/kg. Hesap kolay izlenebilsin diye 4 ve 2 J/mL değerlerini seçtik. İki bağımsız oksijen aralığını topladığımızda 1,5 ile 3 mL/kg arasında bir sonuç çıkıyor. Ortak ara enerjiyi hesaba katınca aralık **1,75 ile 2,5** arasına daralıyor. En düşük değer tablonun ortasında.
+
+[Hesap](src/FlightWork.cs) erişilebilir iki sınırı ve enerji artışının düşüşe dönüşebileceği iki noktayı inceliyor. [Isı ve su dengesinde](src/HeatWaterBalance.cs) her adımın buharlaşma miktarı ile kuru ısı alışverişi ve depolamanın toplamı sabit. [Tam tarama](tests/CoolingPairChecks.cs) 144.000 yapay durumda aynı sonucu verdi. Bunların 29.650’sinde çözüm vardı. [`-TotalAir` ile tabloyu açabilirsin](tests/Measure-Oxygen.ps1).
+
+[Muhabbet kuşlarıyla yapılan rüzgâr tüneli çalışmasında](https://pubmed.ncbi.nlm.nih.gov/17740104/) oksijen gereksiniminin bir kısmı uçuştan sonra karşılandı. [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcağa bağlı olarak buharlaşmayla su kaybı değişti. Bu örnekte oksijen alımındaki gecikmeyi hesaba katmıyoruz ve kayıpları biliniyor kabul ediyoruz. Jako’ya özgü bir tüketim değeri çıkaramayız.
+
 ## Ardışık iki adımda oksijen
 
 Örneğin bir ucunda ilk adımda kilogram başına 1,875 mL, ikinci adımda 2 mL oksijen harcanıyor. Diğer uçta bu değerler yer değiştiriyor. İki adım da tek başına her iki değere izin veriyor. İkisinde birden 2 mL kullanmak ise aynı anda iki farklı mekanik enerji değeri gerektiriyor.

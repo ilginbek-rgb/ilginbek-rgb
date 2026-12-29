@@ -111,6 +111,7 @@ namespace Tunek
             internal Prediction Occurrence,Timing;
             internal bool? Early;
             internal double? LostAt;
+            internal RoomItem Remaining;
             internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
         }
         readonly Counts[] all=new Counts[Kinds];
@@ -222,9 +223,25 @@ namespace Tunek
         // Keep the first interruption of an unconfirmed run. An image
         // sampled before it may still be in the decoder. Other classes,
         // including a surviving member of a pair, keep their history.
+        // An unconfirmed track is discarded on partial occlusion. Keep
+        // just the last member's rectangle until another capture arrives.
+        // Gaze alone can remove this support, never confirm the forecast.
+        internal void RetainBounds(int kind,RoomItem member){
+            if(Active&&kind>0&&kind<Kinds&&pending[kind].Previous&&!pending[kind].Confirmed&&
+                !pending[kind].LostAt.HasValue&&member.Twins==null)
+                pending[kind].Remaining=new RoomItem{Class=kind,Bounds=member.Bounds};
+        }
+        internal void Restrict(SpatialFrame frame,double when){
+            if(!Active||!SensoryTrace.Finite(when)||when<through)return;
+            for(int k=1;k<Kinds;k++){
+                var member=pending[k].Remaining;
+                if(member!=null&&EyeRoom.VisiblePart(frame,member)==null)Withdraw(k,when);
+            }
+        }
         internal void Withdraw(int kind,double when){
             if(!Active||kind<1||kind>=Kinds||!pending[kind].Previous||pending[kind].Confirmed||
                 pending[kind].LostAt.HasValue||!SensoryTrace.Finite(when)||when<through)return;
+            pending[kind].Remaining=null;
             pending[kind].LostAt=when;
         }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
@@ -250,6 +267,7 @@ namespace Tunek
             frames++;
             for(int k=1;k<Kinds;k++){
                 pending[k].Seen=false;
+                pending[k].Remaining=null;
                 if(!pending[k].LostAt.HasValue||!VisualClock.By(pending[k].LostAt.Value,captured))continue;
                 pending[k].LostAt=null;
                 if(pending[k].Confirmed)continue;

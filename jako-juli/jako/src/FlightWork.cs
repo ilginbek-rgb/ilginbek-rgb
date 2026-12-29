@@ -154,6 +154,28 @@ namespace Tunek
             }
             return result;
         }
+        // The middle reading is shared. With fixed losses the total
+        // oxygen is piecewise linear in that reading. The only internal
+        // corners are where one of the positive energy increments vanishes.
+        internal static Limits? TotalOxygen(double start,Limits middle,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
+            var levels=new[]{new Limits(start,start),middle,new Limits(end,end)};
+            var ranges=ReconcileWork(levels,new[]{first.Work(),second.Work()});
+            if(ranges==null)return null;
+            // Each finite oxygen ceiling limits the rise from the fixed
+            // start and the rise needed to reach the fixed end.
+            double low=ranges[1].Low.Value,high=ranges[1].High.Value;
+            double min=double.PositiveInfinity,max=double.NegativeInfinity;
+            foreach(double m in new[]{low,high,start,end}){
+                if(m<low||m>high)continue;
+                double x=first.Volume(Math.Max(0,Checked(m-start)));
+                double y=second.Volume(Math.Max(0,Checked(end-m)));
+                double total=Checked(x+y);
+                min=Math.Min(min,total);
+                max=Math.Max(max,total);
+            }
+            return new Limits(min,max);
+        }
         // Minimum for this edge alone, using reconciled neighbouring
         // samples. Do not sum these minima as a whole-flight budget.
         internal static double StepMinimum(Limits from,Limits to){

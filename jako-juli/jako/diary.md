@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A hundredth of a pixel
+
+We added 0.01 px of sideways movement to a grip already shifting along the flight line. At 1.5 seconds the forward position fell almost 12 pixels behind the intended correction. Jako’s [flight calculation](research.md#when-the-grip-moves-sideways) had restarted braking every time the line changed direction. Keeping the two components separate brought the example back to the intended position.
+
+We also found a way for [two objects to vanish in stages](research.md#the-last-visible-member) without the word forecast noticing the second loss. The [oxygen calculation](biology.md#one-total-for-two-steps) now bounds the total across both steps of a flight example. These results come from isolated calculations. The running session and both birds’ choices stayed untouched.
+
 ## 29 December 2026 · A diagonal approach
 
 Turning an 800 px approach into a diagonal exposed a fault. A grip that moved just one pixel along the flight line could make the bird fall more than 12 pixels behind the reference. After the change, the largest difference in that example is one pixel. [The flight traces](research.md#braking-on-a-diagonal) come from an isolated model. We have yet to measure an actual approach beside Juli with this change.

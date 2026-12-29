@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the grip moves sideways
+
+We repeated seven alternating shifts, 250 ms apart. Each moved the grip 1 px along the approach and 0.01 px across it. At 400 px/s with constant depth, the expected forward coordinate at 1.5 s was 725.458 px. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) reached 713.331 px. Peak forward error against the intended correction was 13.092 px.
+
+The [new calculation](src/GripClock.cs) keeps the original axes and adds each sideways change gradually, with zero added speed and acceleration at both ends. The [planner](src/RoomTravel.cs) budgets for sideways travel even when two shifts cancel out. It checks the swept space again and keeps the ordinary plan if clearance or speed limits rule out the correction.
+
+Across [144 mixed approaches](tests/ReturnedRailChecks.cs) the previous peak forward errors ranged from 11.446 to 22.849 px. Both revised coordinates matched an independent sum of corrections within 0.00000001 px. In 72 purely lateral cases the speed check required replanning on the seventh change. Peak forward error stayed below 0.12 px. [Export with `-Lateral`](tests/Measure-SupportEdge.ps1).
+
+[Lovebirds adjusted their approach to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). We checked motion continuity in synthetic geometry. No landing time or destination was selected for either bird.
+
+## The last visible member
+
+Two objects from the same class appeared once. The first disappeared, then the second. The visual tracker had already dropped its unconfirmed pair, so the [word forecast](src/SightForecast.cs) missed the second loss. A later glimpse counted as a continuous observation.
+
+The forecast now holds only the remaining rectangle for that class until the next accepted frame or loss of visibility. A turn can withdraw support without creating another sighting. Of [160 sequences](tests/MemberLossChecks.cs) previously scored as early hits, 64 now remain unscored and 32 are confirmed later with uncertain onset. All 80 hits for an unrelated class remain. [Export with `-LastTwin`](tests/Measure-SightForecast.ps1).
+
+[Chapter 10 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) and [grey parrot research on hidden objects](https://pubmed.ncbi.nlm.nih.gov/9090138/) motivate keeping current visibility and memory separate. These counts measure the available evidence. They cannot establish object permanence.
+
 ## Braking on a diagonal
 
 A straight approach spans 640 pixels horizontally and 480 vertically. Every 250 ms the grip shifts one pixel along that line, alternating direction seven times. At 400 px/s with constant depth the stationary reference reaches (580, −435) at 1.5 s. [The previous code](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) reached (570.67, −428.00). The [revised planner](src/RoomTravel.cs) reaches (580.37, −435.27).

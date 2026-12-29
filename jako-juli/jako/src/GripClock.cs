@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 
 namespace Tunek
 {
@@ -45,6 +46,42 @@ namespace Tunek
     {
         double length,rate,fraction,a,b,c,span;
         GripDepth depth;
+        // Keep the original basis when the new chord points elsewhere.
+        // This is the distance still to travel across the approach line.
+        double sideA,sideB,sideC;
+        internal Vector Axis {get;private set;}
+        internal bool Lateral {get{return sideA!=0||sideB!=0||sideC!=0;}}
+        internal bool Projected {get{return HasDepth||Lateral;}}
+        internal double SideSlope {get{return 3*sideA+4*sideB+5*sideC;}}
+        double SideGap(double d){return d*d*d*(sideA+d*(sideB+d*sideC));}
+        internal Vector Offset(double u,double time){
+            // The straight chord already includes u times the net shift.
+            return new Vector(-Axis.Y,Axis.X)*((1-u)*SideGap(1)-SideGap(1-time));
+        }
+        internal double SideTravelBound {
+            get {
+                // In the quadratic Bernstein basis, Q'(d)/d² has these
+                // three coefficients. Integrate their absolute values
+                // with weights d²(1-d)², 2d³(1-d), d⁴ to cover reversals.
+                return Math.Abs(3*sideA)/30+Math.Abs(3*sideA+2*sideB)/10+Math.Abs(SideSlope)/5;
+            }
+        }
+        internal GripClock Redirect(Vector axis,Vector shift,Vector chord,double lengthBefore,
+            double rateBefore,double fractionLeft,GripDepth profile){
+            double across=Vector.CrossProduct(axis,shift);
+            if(!Lateral&&Math.Abs(across)<1e-10)across=0;
+            var next=Shift(lengthBefore,rateBefore,fractionLeft,Vector.Multiply(axis,shift),
+                Vector.Multiply(axis,chord),profile);
+            if(!next.Active)return next;
+            double f=fractionLeft,f3=f*f*f;
+            next.Axis=axis;
+            next.sideA=sideA*f3+10*across;
+            next.sideB=sideB*f3*f-15*across;
+            next.sideC=sideC*f3*f*f+6*across;
+            if(!(Math.Abs(next.SideGap(1)-Vector.CrossProduct(axis,chord))<=1e-8))
+                return default(GripClock);
+            return next;
+        }
         internal bool HasDepth {get{return depth!=null;}}
         internal double DepthSlope {get;private set;}
         internal bool Active {get{return span>0;}}

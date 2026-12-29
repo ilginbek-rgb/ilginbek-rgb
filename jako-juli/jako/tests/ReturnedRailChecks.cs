@@ -43,8 +43,10 @@ namespace Tunek
                 double stroke=StrokeTurns(b,phase);
                 var expected=goal;
                 if(mode==2)expected+=axis*(i%2==1?1:-1);
-                if(mode==6)expected+=new Vector(-axis.Y,axis.X);
-                if(mode==7)expected+=axis*.75+new Vector(-axis.Y,axis.X)*.01;
+                var normal=new Vector(-axis.Y,axis.X);
+                if(mode>=6&&mode<=8)expected+=(i%2==1?1:-1)*(mode==6?normal:axis*(mode==7?.75:1)+normal*.01);
+                if(mode==9)expected+=normal*1.51;
+                if(mode==10)expected+=axis*.75+normal*1.31;
                 for(int pass=0;pass<=count;pass++){
                     var reported=pass==count?expected:goal+axis*(pass==0?1:-1)+new Vector(0,mode==1?.5:0);
                     Peer.Left=reported-new Vector(100,0);Peer.Right=reported+new Vector(100,0);
@@ -77,10 +79,14 @@ namespace Tunek
                         throw new Exception("New solid lost when endpoint returned");
                     return new[]{(double)crossings.Count};
                 }
+                // The final pure transverse change exceeds the existing
+                // measured-speed guard. Mixed shifts leave enough room.
+                if(mode>=6&&mode<=8&&gripClock.Lateral!=(mode!=6||i<7))
+                    throw new Exception("Lateral speed guard "+i);
                 var now=OnPath(goal,AirProgress(phase));
                 if((now-pos).Length>1e-8||Math.Abs(DepthAt(AirProgress(phase))-priorZ)>1e-8)
                     throw new Exception("Discontinuous report");
-                if(mode==6||mode==7){
+                if(mode==9||mode==10){
                     if(gripClock.Active||routeStart!=phase)throw new Exception("Cross-track correction reused the clock");
                     return new[]{entryRate};
                 }
@@ -212,7 +218,59 @@ namespace Tunek
             }
             Check(rows.Length==72,"72 yaklaşmada yol dışındaki yüzeyler frenlemeyi sıfırlamıyor, dar aralıkta koruma payı geçerli kalıyor");
         }
+        // Compare both screen coordinates against independently summed
+        // changes. The reference does not use the movement clock's inverse.
+        static double[][] LateralGripRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1})
+            foreach(int slope in new[]{0,-1,1})
+            foreach(double speed in new[]{250.0,400,475})
+            foreach(bool depth in new[]{false,true}){
+                var b=Fresh();var control=b.Room.ReturnedRail(b,side,speed,0,0,depth,false,0,slope);
+                foreach(int scene in new[]{0,3})foreach(int mode in new[]{6,7,8}){
+                    var c=Fresh();
+                    var moved=c.Room.ReturnedRail(c,side,speed,mode,scene==0?0:2,depth,false,scene,slope);
+                    double along=mode==6?0:mode==7?.75:1,across=mode==6?1:.01;
+                    double x=slope==0?side:.8*side,y=.6*slope;
+                    double peak=0,lateral=0,z=0,error=0,previous=0;
+                    for(int j=1;j<=175;j++){
+                        int p=13+3*(j-1);
+                        double t=.25+.01*j,step=0;
+                        for(int i=1;i<=7&&.25*i<=t;i++)
+                            step+=(i%2==1?1:-1)*EndCorrection((t-.25*i)/(2-.25*i));
+                        double dx=side*(moved[p]-control[p]),dy=moved[p+1]-control[p+1];
+                        double distance=x*side*moved[p]+y*moved[p+1];
+                        if(!(distance>previous))throw new Exception("Retreat on lateral correction");
+                        previous=distance;
+                        peak=Math.Max(peak,Math.Abs(x*dx+y*dy));
+                        lateral=Math.Max(lateral,Math.Abs(x*dy-y*dx-across*step));
+                        error=Math.Max(error,Math.Abs(x*dx+y*dy-along*step));
+                        z=Math.Max(z,Math.Abs(moved[p+2]-control[p+2]));
+                    }
+                    int at=13+3*124;
+                    rows.Add(new[]{(double)side,slope,speed,depth?1:0,scene,along,across,moved[at]*side,
+                        moved[at+1],peak,lateral,z,error,previous});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void LateralGripChecks(){
+            var rows=LateralGripRows();
+            int replanned=0;
+            foreach(var r in rows){
+                if(!Near(r[13],800+r[5]))throw new Exception("Lateral endpoint");
+                if(r[5]==0){
+                    if(!(r[9]<.12&&r[10]<.43&&r[11]<.05&&r[12]<.12))
+                        throw new Exception("Replanned lateral timing "+String.Join(",",r));
+                    replanned++;
+                }else if(!(Near(r[9],r[5])&&r[10]<1e-8&&r[11]<1e-8&&r[12]<1e-8))
+                    throw new Exception("Lateral timing "+String.Join(",",r));
+            }
+            Check(rows.Length==216&&replanned==72,
+                "144 yaklaşmada iki eksenli düzeltme frenlemeyi koruyor, 72 salt yanal dizide son adımda hız sınırı geçerli");
+        }
         static void SlopedGripChecks(){
+            LateralGripChecks();
             var rows=SlopedGripRows();
             foreach(var r in rows){
                 if(!(Near(r[7],1)&&r[8]<1e-8&&r[9]<1e-8&&r[10]<1e-8&&Near(r[11],801)))
@@ -222,12 +280,12 @@ namespace Tunek
             }
             int controls=0;
             foreach(int side in new[]{1,-1})foreach(int slope in new[]{1,-1})
-            foreach(bool depth in new[]{false,true})foreach(int mode in new[]{6,7}){
+            foreach(bool depth in new[]{false,true})foreach(int mode in new[]{9,10}){
                 var b=Fresh();b.Room.ReturnedRail(b,side,400,mode,0,depth,false,3,slope);
                 controls++;
             }
             Check(rows.Length==48&&controls==16,
-                "48 eğik yaklaşmada yalnız yol doğrultusundaki kayma taşınıyor, 16 yanal değişimde yol yeniden hesaplanıyor");
+                "48 eğik yaklaşmada boyuna kayma taşınıyor, 16 büyük yanal değişimde yol yeniden hesaplanıyor");
         }
         static void ReturnedRailChecks(){
             SlopedGripChecks();

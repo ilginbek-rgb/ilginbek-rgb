@@ -1330,7 +1330,9 @@ namespace Tunek
             // The target may be on either side of the projected local station.
             // The foot reaches forward by at most half the stance width and
             // stays on the measured contact as the remaining gap closes.
-            double dx=(FlightGoal(bird).X-departure.X)*(1-AirProgress(leg))/pixelsPerUnit;
+            var goal=FlightGoal(bird);
+            double u=AirProgress(leg);
+            double dx=(gripClock.Lateral?goal.X-OnPath(goal,u).X:(goal.X-departure.X)*(1-u))/pixelsPerUnit;
             reachAhead=FlightPath.FootOffset*Math.Tanh(dx/FlightPath.FootOffset);
             if(footTurn<0)return;
             // A change of route does not instantaneously reverse a folded
@@ -1545,44 +1547,40 @@ namespace Tunek
                 direct.EndDepth!=toDepth||
                 !direct.Swept||!plannedSolids.SequenceEqual(direct.Solids)||
                 turnTime!=null||crossings.Count!=0||Blocked)return;
-            // Project onto the old leg in screen space. A lateral change
-            // needs its own tangent and stays with the clearance planner.
-            Vector line=direct.Goal-direct.Start,shift=point-direct.Goal;
+            // Once the path curves, keep the same reference axes. A new
+            // chord would inject lateral velocity at every observation.
+            Vector line=direct.Goal-direct.Start,shift=point-direct.Goal,chord=point-departure;
             double length=line.Length;
             if(!(length>=1&&shift.Length<=1.5))return;
-            Vector axis=line/length;
-            double distance=Vector.Multiply(axis,point-departure);
-            if(!(Math.Abs(Vector.CrossProduct(axis,shift))<=1e-9&&
-                Math.Abs(Vector.CrossProduct(axis,departure-direct.Start))<=1e-8&&
-                distance>=1&&Vector.Multiply(axis,measured)*remaining<=2.8*distance))return;
+            Vector axis=direct.Clock.Lateral?direct.Clock.Axis:line/length;
+            double distance=Vector.Multiply(axis,chord);
+            if(!(distance>=1&&Vector.Multiply(axis,measured)*remaining<=2.8*distance))return;
             bool spatial=direct.Depth!=toDepth;
-            double dz=toDepth-fromDepth,chord2=distance*distance+dz*dz;
-            if(spatial){
-                if(direct.Arc==null&&!direct.Clock.HasDepth)return;
-                // Both coordinates advance monotonically. Their summed
-                // travel bounds the new arc even between sampled positions.
-                if(distance+Math.Abs(dz)>remaining*RevisionPixelsPerSecond||
-                    (measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining>2.8*2.8*chord2)return;
-            }
-            var next=direct.Clock.Shift(length,direct.Rate,
-                (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),
-                Vector.Multiply(axis,shift),distance,direct.Arc);
+            if(spatial&&direct.Arc==null&&!direct.Clock.HasDepth)return;
+            var next=direct.Clock.Redirect(axis,shift,chord,length,direct.Rate,
+                (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),direct.Arc);
             if(!next.Active)return;
-            if(spatial){
+            if(next.Projected){
+                double dz=toDepth-fromDepth,chord2=chord.LengthSquared+dz*dz;
                 double along=next.EntryRate*distance;
-                if(!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8&&
-                    along*along+next.DepthSlope*next.DepthSlope<=2.8*2.8*chord2))return;
+                double slope2=along*along+next.SideSlope*next.SideSlope+next.DepthSlope*next.DepthSlope;
+                if(spatial&&!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8))return;
+                // Only the forward and depth coordinates are monotone.
+                // Reserve travel even if the lateral shift cancels out.
+                if(!(distance+Math.Abs(dz)+next.SideTravelBound<=remaining*RevisionPixelsPerSecond&&
+                    (measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining<=2.8*2.8*chord2&&
+                    slope2<=2.8*2.8*chord2))return;
             }
             // A different clock can bring the same path position
             // to a different height. Check the corrected sweep as well.
             // Roll back to the just-planned trajectory if it is too close.
             double plannedRate=entryRate;
             gripClock=next;entryRate=next.EntryRate;
-            if(spatial)IntegratePath(point);
+            if(next.Projected)IntegratePath(point);
             if(pathLength[PathSegments]>remaining*RevisionPixelsPerSecond||
                 plannedSolids.Length!=0&&!ClearSweep(point,phase,.5)){
                 gripClock=default(GripClock);entryRate=plannedRate;
-                if(spatial)IntegratePath(point);
+                if(next.Projected)IntegratePath(point);
             }
         }
         internal void CheckSupport(Bird b){
@@ -2039,6 +2037,7 @@ namespace Tunek
                 if(age<0)return new Vector();
                 if(age<window){
                     double u=AirProgress(phase);
+                    if(gripClock.Lateral)return (OnPath(goal,u)-departure)/age;
                     var displacement=(goal-departure)*u;
                     displacement.Y-=Loft(u);
                     return displacement/age;
@@ -2540,10 +2539,10 @@ namespace Tunek
         }
         double TimeAtDistance(double u){
             double length=TravelClock[PathSegments];
-            if(length<.01||u==0||u==1)return u;
-            // A depth correction already maps time to horizontal
-            // progress through the original 3D arc.
-            double target=gripClock.HasDepth?u:SamplePath(TravelClock,u)/length;
+            if(!gripClock.Projected&&length<.01||u==0||u==1)return u;
+            // Projected progress is measured on the original approach
+            // axis, independent of the arc table being integrated.
+            double target=gripClock.Projected?u:SamplePath(TravelClock,u)/length;
             // Split once at the junction of the launch and braking curves.
             double centre=DistanceAtTime(.5);
             if(target==centre)return .5;
@@ -2856,6 +2855,7 @@ namespace Tunek
             for(int i=1;i<pathLength.Length;i++){
                 double u=Knot(i);
                 var p=departure+(arrival-departure)*u;p.Y-=pathRise[i];
+                if(gripClock.Lateral)p+=gripClock.Offset(u,TimeAtDistance(u));
                 double z=DepthAt(u),dz=z-previousDepth;
                 previousDepth=z;
                 if(arc!=null)arc[i]=new Point3D(p.X-departure.X,p.Y-departure.Y,z-fromDepth);
@@ -2962,7 +2962,8 @@ namespace Tunek
             return crossings.Count==0?0:SamplePath(pathRise,u);
         }
         Point OnPath(Point arrival,double u){
-            var p=departure+(arrival-departure)*u;p.Y-=Loft(u);return p;
+            var p=departure+(arrival-departure)*u;p.Y-=Loft(u);
+            return gripClock.Lateral?p+gripClock.Offset(u,TimeAtDistance(u)):p;
         }
         double AirProgress(double progress){
             double push=Math.Max(PushOff,routeStart);
@@ -2970,7 +2971,7 @@ namespace Tunek
             var clock=TravelClock;
             int last=clock.Length-1;
             if(time==0||time==1||clock[last]<.01)return time;
-            if(gripClock.HasDepth)return gripClock.Progress(time);
+            if(gripClock.Projected)return gripClock.Progress(time);
             double distance=clock[last]*DistanceAtTime(time);
             int i=Array.BinarySearch(clock,distance);
             if(i>=0)return Knot(i);

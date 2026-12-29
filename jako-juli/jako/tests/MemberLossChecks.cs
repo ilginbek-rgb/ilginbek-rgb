@@ -199,7 +199,60 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] LastTwinRows(){
+            var rows=new List<double[]>();
+            foreach(int kind in new[]{41,63,64,79})foreach(bool reverse in new[]{false,true})
+            foreach(bool neighbour in new[]{false,true})foreach(bool again in new[]{false,true})
+            for(int mode=0;mode<5;mode++){
+                var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+                TrendWord(b,'x',true,20);
+                At(b,99.8);CameraView(b,NoClass);
+                At(b,100);
+                var word=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
+                s.Recognized(b,word,new List<HeardWord>{TimedSymbol('x',.1,.7)});
+                var mid=CoverItem(kind,1,1);mid.Bounds=new D.Rectangle(110,80,20,20);
+                var left=CoverItem(kind,0,1);left.Bounds=new D.Rectangle(69,80,16,20);
+                var right=CoverItem(48,1,1);right.Bounds=new D.Rectangle(185,76,26,28);
+                var pair=CoverItem(kind,0,1);pair.Twins=reverse?new[]{mid,left}:new[]{left,mid};
+                pair.Bounds=D.Rectangle.Union(left.Bounds,mid.Bounds);
+                Action<double,double,RoomItem> view=(when,delay,item)=>{
+                    var items=new List<RoomItem>();
+                    if(item!=null)items.Add(item);
+                    if(neighbour&&when<=102)items.Add(right);
+                    At(b,when);CameraView(b,items.ToArray(),delay);
+                };
+                view(101,0,pair);
+                var small=MemberFrame(101.25,true);
+                var stamp=CameraEpoch.AddSeconds(101.375);
+                var field=new RetinalField(240,180,RetinalAim.Centre,stamp);
+                var wide=new SpatialRetina(EyeSample(0),stamp).Observe(field,EyeBlock(stamp,.21,3),null,null);
+                if(EyeRoom.VisiblePart(small,pair)==null||EyeRoom.VisiblePart(small,pair).Twins!=null||
+                    EyeRoom.VisiblePart(small,left)==null||EyeRoom.VisiblePart(wide,left)!=null||
+                    EyeRoom.VisiblePart(wide,right)==null)throw new Exception("Twin geometry");
+                At(b,101.25);s.RestrictSight(small,b);
+                At(b,101.375);s.RestrictSight(mode==0?small:wide,b);
+                if(again){At(b,101.4375);s.RestrictSight(mode==0?small:wide,b);}
+                At(b,101.5);s.RestrictSight(MemberFrame(101.5,false),b);
+                if(mode>=3)view(101.875,mode==3?.501:.5,left);
+                view(102,0,mode>=3?null:left);
+                view(103,0,mode==2?left:null);
+                for(int j=104;j<=106;j++)view(j,0,null);
+                rows.Add(new[]{(double)kind,mode,reverse?1:0,neighbour?1:0,again?1:0,m.Completed,
+                    m.Trials(kind),m.Hits(kind),m.Trials(48),m.Hits(48),m.EarlyCount,m.UncertainCount});
+            }
+            return rows.ToArray();
+        }
+        static void LastTwinChecks(){
+            var rows=LastTwinRows();
+            foreach(var r in rows){
+                int mode=(int)r[1],hit=mode==1||mode==4?0:1,uncertain=mode==2?1:0;
+                if(r[5]!=1||r[6]!=hit||r[7]!=hit||r[8]!=1||r[9]!=r[3]||
+                    r[10]!=hit-uncertain+r[3]||r[11]!=uncertain)throw new Exception("Last member "+String.Join(",",r));
+            }
+            Check(rows.Length==160,"160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
+        }
         static void MemberLossChecks(){
+            LastTwinChecks();
             var gaps=ForecastGapRows();
             int withheld=0,ambiguous=0;
             foreach(var r in gaps){

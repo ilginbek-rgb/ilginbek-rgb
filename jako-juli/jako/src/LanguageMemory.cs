@@ -730,6 +730,7 @@ namespace Tunek
             }
             if(bird.Paused||bird.Action==Act.Uyuyor)Covered.Clear();
             else Covered.View(frame);
+            LaterObjects.Restrict(frame,bird.ObservationTime);
             if(tracks.Count==0)return;
             List<int> lost=null;
             foreach(var pair in tracks){
@@ -747,6 +748,7 @@ namespace Tunek
                     Covered.ObserveCover(track.Previous,track.Item,frame,bird.Mind.Vision.Continuity);
                 viewIdentity=null;
                 if(visible==null||!fresh){
+                    if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
                     continue;

@@ -186,7 +186,57 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.FixedCooling FixedStep(double yield,Limits air,Limits net){
+            return new HeatWaterBalance.FixedCooling(air,net,1,.5,yield,1,2);
+        }
+        static double[][] TotalAirRows(){
+            var rows=new List<double[]>();
+            var first=FixedStep(4,new Limits(.5,1),new Limits(-.5,0));
+            var second=FixedStep(2,new Limits(1,2),new Limits(-1.5,-.5));
+            foreach(int start in new[]{1,2}){
+                int end=3-start;
+                var total=FlightWork.TotalOxygen(start,new Limits(0,3),end,first,second).Value;
+                for(int m=0;m<=3;m++){
+                    double x=first.Volume(Math.Max(0,m-start)),y=second.Volume(Math.Max(0,end-m));
+                    rows.Add(new[]{(double)start,m,end,x,y,x+y,total.Low.Value,total.High.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TotalAirChecks(){
+            var example=TotalAirRows();
+            Check(example[0][6]==1.75&&example[0][7]==2.5&&example[2][5]==1.75&&example[4][6]==1.5&&
+                example[4][7]==2&&example[5][5]==example[6][5],
+                "Oksijen toplamı ara enerjiye bağlı, en düşük değer uçta veya içeride olabiliyor");
+            // Half-unit oxygen limits and yields 2 or 4 put all energy
+            // corners on integer readings. Scan every reading directly.
+            var bounds=new List<Limits>();
+            for(int i=0;i<=4;i++)for(int j=i;j<=4;j++)bounds.Add(new Limits(i*.5,j*.5));
+            int checkedPairs=0,fit=0;
+            foreach(var air in bounds)foreach(var other in bounds)
+            foreach(int e in new[]{2,4})foreach(int f in new[]{2,4})
+            for(int start=0;start<=3;start++)for(int end=0;end<=3;end++)
+            for(int a=0;a<=3;a++)for(int b=a;b<=3;b++){
+                double min=10,max=-1;
+                for(int m=a;m<=b;m++){
+                    double x=(2.0+Math.Max(0,m-start))/e,y=(2.0+Math.Max(0,end-m))/f;
+                    if(x<air.Low||x>air.High||y<other.Low||y>other.High||.5-x< -1||.5-x>0||.5-y< -1.5||.5-y>-.5)continue;
+                    min=Math.Min(min,x+y);max=Math.Max(max,x+y);
+                }
+                var answer=FlightWork.TotalOxygen(start,new Limits(a,b),end,
+                    FixedStep(e,air,new Limits(-1,0)),FixedStep(f,other,new Limits(-1.5,-.5)));
+                if(answer.HasValue!=(max>=0)||answer.HasValue&&(answer.Value.Low!=min||answer.Value.High!=max))
+                    throw new Exception("Total oxygen "+checkedPairs);
+                checkedPairs++;if(answer.HasValue)fit++;
+            }
+            var one=FixedStep(4,new Limits(.5,1),new Limits(-.5,0));
+            var two=FixedStep(2,new Limits(1,2),new Limits(-1.5,-.5));
+            var open=FlightWork.TotalOxygen(1,new Limits(),2,one,two).Value;
+            Check(checkedPairs==144000&&fit>0&&open.Low==1.75&&open.High==2.5,
+                "144.000 ikilide ortak oksijen sınırları tam taramayla aynı, uyumlu örnek sayısı "+fit);
+        }
         static void LinkedAirChecks(){
+            TotalAirChecks();
             var r=LinkedAirRows();
             Check(r.Length==9&&r[0][3]==r[0][5]&&r[0][4]==r[0][8]&&r[8][3]==r[8][6]&&r[8][4]==r[8][7]&&
                 r[4][3]==1.9375&&r[4][4]==1.9375&&r[0][5]+r[0][7]<3.875&&r[0][6]+r[0][8]>3.875,

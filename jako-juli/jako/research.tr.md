@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kavrama noktası yana kayınca
+
+Kavrama noktasını 250 milisaniye arayla yedi kez ileri ve geri kaydırdık. Her seferinde uçuş doğrultusunda 1 piksel, yana doğru 0,01 piksel hareket etti. Başlangıç hızı 400 piksel/s ve derinlik sabitken 1,5 saniye sonra beklenen ileri konum 725,458 pikseldi. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/0473cadefefedc260d3e50113d87977011494f85/jako-juli/jako) 713,331 piksele ulaştı. Uçuş boyunca beklenen konumdan ileri eksendeki en büyük sapma 13,092 piksel oldu.
+
+[Yeni hesap](src/GripClock.cs) ilk yaklaşmanın eksenlerini koruyor. Yanal düzeltmenin başında ve sonunda ek hız ve ivme sıfır. [Uçuş motoru](src/RoomTravel.cs) iki kayma birbirini götürse bile yana kat edilen yolu hesaba katıyor. Gövdenin geçeceği alanı yeniden denetliyor. Boşluk yetersizse veya hız sınırı aşılırsa olağan yol hesabını koruyor.
+
+[İki eksende birden kayma olan 144 yaklaşmada](tests/ReturnedRailChecks.cs) önceki sürümün ileri eksendeki en büyük hataları 11,446 ile 22,849 piksel arasında değişti. Yeni konumlar her iki eksende de bağımsız hesaplanan düzeltme toplamından 0,00000001 pikselden az saptı. Yalnız yana kayma olan 72 örneğin yedinci adımında hız denetimi yolun yeniden hesaplanmasını gerektirdi. İleri eksendeki en büyük hata 0,12 pikselin altında kaldı. [`-Lateral` ile sonuçları görüntüleyebilirsin](tests/Measure-SupportEdge.ps1).
+
+[Sevda papağanları sallanan tüneğe göre yaklaşmalarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). Biz yapay geometride hareketin sürekliliğini inceledik. İki kuş için de hedef veya konma zamanı belirlemedik.
+
+## Son görünen nesne
+
+Aynı sınıftaki iki nesne bir kez göründü. Önce biri, sonra diğeri kayboldu. Görüntü takibi henüz doğrulanmamış çifti bıraktığı için [sözcük tahmini](src/SightForecast.cs) ikinci kaybı kaçırdı. Daha sonraki tek bir kareyi ilk gözlemin devamı saydı.
+
+Tahmin hesabı artık bir sonraki geçerli kareye veya görüş kaybına kadar sadece kalan nesnenin dikdörtgenini tutuyor. Bakışın değişmesi gözlemi kesebiliyor ama yeni bir gözlem oluşturmuyor. [Önceden erken isabet sayılan 160 dizinin](tests/MemberLossChecks.cs) 64’üne artık puan verilmiyor. 32’sinde doğrulama daha sonra geliyor ve başlangıç belirsiz kalıyor. Başka bir sınıfın 80 isabeti de korundu. [`-LastTwin` ile sonuçları görüntüleyebilirsin](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesnelerle yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/) anlık görüş ile belleği ayrı ele almamıza dayanak oldu. Bu sayılar eldeki gözlemleri ölçüyor. Nesne sürekliliğinin öğrenildiğini göstermiyor.
+
 ## Çapraz yaklaşmada frenleme
 
 Düz bir uçuş yolunun yatay bileşeni 640, dikey bileşeni 480 piksel. Kavrama noktası 250 milisaniyede bir, sırayla ileri ve geri olmak üzere yedi kez birer piksel kayıyor. Başlangıç hızı 400 piksel/s ve derinlik sabitken hedefi oynamayan örnek 1,5 saniyede (580 | −435) noktasına varıyor. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) hareketli hedefte konum (570,67 | −428,00) idi. [Yeni hesapta](src/RoomTravel.cs) (580,37 | −435,27) oldu.

@@ -253,6 +253,27 @@ namespace Tunek
                 latentJPerMg,evaporationMg,high);
             return result.HasValue?(Limits?)result.Value.PossibleOxygenMl:null;
         }
+        // Per reference kg over one interval. The fixed dry exchange
+        // plus storage can be signed. Water lost by evaporation is fixed.
+        internal struct FixedCooling {
+            readonly Limits OxygenMl,WaterNetMg;
+            readonly double DryAndStorageJ,EvaporationMg,EnergyJPerMl,WaterMgPerMl,LatentJPerMg;
+            internal FixedCooling(Limits oxygenMl,Limits waterNetMg,double dryAndStorageJ,double evaporationMg,
+                double energyJPerMl,double waterMgPerMl,double latentJPerMg){
+                OxygenMl=oxygenMl;WaterNetMg=waterNetMg;DryAndStorageJ=dryAndStorageJ;
+                EvaporationMg=evaporationMg;EnergyJPerMl=energyJPerMl;
+                WaterMgPerMl=waterMgPerMl;LatentJPerMg=latentJPerMg;
+            }
+            internal Limits? Work(){
+                return WorkRange(OxygenMl,DryAndStorageJ,WaterNetMg,EnergyJPerMl,WaterMgPerMl,LatentJPerMg,
+                    new Limits(EvaporationMg,EvaporationMg),DryAndStorageJ);
+            }
+            // Called only for work compatible with the measured bounds.
+            internal double Volume(double work){
+                double heat=Finite(DryAndStorageJ+Finite(LatentJPerMg*EvaporationMg)).Value;
+                return Math.Max(0,Finite(Finite(work+heat)/EnergyJPerMl).Value);
+            }
+        }
         internal struct AerobicAllocation {
             internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
             internal Limits PossibleOxygenMl;
