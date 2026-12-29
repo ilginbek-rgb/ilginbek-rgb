@@ -1,9 +1,45 @@
-# Static pellet fixture. Each index counts 10 ms from the start of
-# this series. Empty fields denote missing or split visits.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+# Static pellet fixture. Default indices count 10 ms. With -Lift use
+# the indicated rate and the integrated neck. Empty fields are missing.
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Lift,[switch]$Inclination)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if ($Inclination) {
+    if ($Lift) { throw 'Choose one comparison.' }
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BillInclinationRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Fill = $row[0]
+            Start = $row[1]
+            FirstSampleMs = [int]$row[2]
+            InsideSamples = [int]$row[3]
+            BetweenSamples = [int]$row[4]
+            InsideMedianDegrees = $row[5]
+            BetweenMedianDegrees = $row[6]
+            DifferenceDegrees = $row[7]
+        }
+    }
+    return
+}
+if ($Lift) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BillLiftRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Hz = [int]$row[0]
+            Fill = $row[1]
+            Start = $row[2]
+            ReturnNumber = [int]$row[3]
+            TrunkChangeDegrees = $row[4]
+            RisePctBowlDiameter = $row[5]
+            PelvisPctBowlDiameter = $row[6]
+            RotationPctBowlDiameter = $row[7]
+            NeckPctBowlDiameter = $row[8]
+            UpdatedMean = $row[9]
+            ErrorAgainstPriorMean = $(if ($row[3] -gt 1) { $row[10] })
+        }
+    }
+    return
+}
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('MealWindowRows', [Reflection.BindingFlags]'Static,NonPublic')
 foreach ($row in $probe.Invoke($null, @())) {
     [pscustomobject]@{

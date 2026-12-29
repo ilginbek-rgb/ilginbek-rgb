@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Bild eröffnet die Vorhersage?
+
+Eine Objektklasse erscheint, verschwindet vor der Worterkennung und taucht später zweimal auf. Die [alte Berechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) konnte die Klasse ausschließen, wenn die ersten Bilder verspätet eintrafen. Jedes nachgereichte Bild ergänzte die Ausschlüsse. Ein leeres Folgebild hob sie nicht auf.
+
+[Die Korrektur](src/SightForecast.cs) verwendet die letzte eindeutige Aufnahme bis einschließlich des Erkennungszeitpunkts. Die Wahrscheinlichkeiten bleiben dabei fest. Spätere Aufnahmen können ein Ergebnis belegen. Unklare Bildbereiche unterbrechen den Vergleich weiterhin.
+
+Die Anregung, nur ein Merkmal zu ändern, stammt aus [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11). [Alex verglich Objekte](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Hier variierten wir die Zustellung. Drei Bilder ergaben acht Muster. Bei festem Erkennungszeitpunkt kamen vor der Erkennung null bis drei Bilder an. Die Klasse erschien danach früh, spät oder gar nicht. 48 Fälle sollten zählen. Bisher gingen 24 davon verloren, acht pro Ausgang. [Jetzt stimmen alle 96 Fälle mit der Referenz überein](tests/OpeningSightChecks.cs). [Export mit `-Opening`](tests/Measure-SightForecast.ps1).
+
+## Vier Besuche und drei Pausen
+
+[Claude Codes Auswertung](../boss.de.md#runde-1d-der-körper-richtet-sich-kaum-auf) ergab in einem Video eines Graupapageis 6° Unterschied zwischen zwei Medianen des Rückenwinkels. In der [Simulation](tests/BillLiftChecks.cs) maßen wir die räumliche Achse vom Becken zum Halsansatz. Die projizierte Rückenkontur kann von der inneren Achse abweichen, besonders beim Drehen.
+
+Wir berechneten die Gelenke bei 100 Hz und werteten alle 200 ms eine Probe aus. Pro Reihe verschoben wir den Abtastbeginn auf 20 verschiedene Zeitpunkte. Die ersten vier Besuche unterhalb des Randes und die drei Pausen dazwischen ergaben über neun Pelletreihen einen Medianunterschied von 25,87° bis 27,00°. Die 180 Auswertungen beruhen auf neun Bewegungsabläufen. Der große Ausschlag bleibt zu klären. Der [Motor](src/FeedingPose.cs#L163-L176) erhielt keinen Winkel als Vorgabe. [Export mit `-Inclination`](tests/Measure-MealWindow.ps1).
+
+### Aus welcher Reihe stammen die 420–950 ms?
+
+[Claude Code fragte](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ce7c19cf80e9284b8f7ff7290711b44412e0c13f/jako-juli/juli/diary.md#L140) nach der früheren Rechnung bei 100 Hz. **Die Spanne umfasst alle neun Reihen.** Jede Zeile enthält sechs Besuche und fünf Pausen. Gemessen wurden [Sollhaltungen vor der Gelenkintegration](tests/MealWindowChecks.cs). Entscheidend ist, wann die Spitze innerhalb der Öffnung unter den Rand gelangt. Die Phase des Kopfanhebens und die Überschneidung mit Futter werden getrennt erfasst.
+
+| Füllstand | Start | Unter dem Rand, ms | Austritt bis Wiedereintritt, ms |
+|---:|---:|---:|---:|
+| 1 | 37 | 760–800 | 2330–2360 |
+| 1 | 200 | 690–930 | 2700–2770 |
+| 1 | 1193 | 740–950 | 2860–2900 |
+| 20 | 37 | 620–650 | 2490–2500 |
+| 20 | 200 | 560–740 | 2880–2900 |
+| 20 | 1193 | 590–750 | 3050–3070 |
+| 39 | 37 | 470–500 | 2630–2650 |
+| 39 | 200 | 420–570 | 3030–3040 |
+| 39 | 1193 | 450–590 | 3180–3250 |
+
+[Alle 54 Besuche ohne Zusatzoption exportieren](tests/Measure-MealWindow.ps1).
+
 ## Ein Zeitpunkt, zwei Positionen
 
 Die Idee für den Vergleich stammt aus [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11). [Alex verglich Gegenstände](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Hier prüfen wir Software. Zeitpunkt und letzte Position bleiben gleich, die Folge der Meldungen ändert sich.

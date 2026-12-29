@@ -40,6 +40,35 @@ namespace Tunek
                 upper=next.Low.Value;
             return next.Common(new Limits(null,upper));
         }
+        // Offline reconstruction. Independent budgets, no constraint on
+        // energy lost. Tighten upper endpoints forward and lower endpoints
+        // backward. Each surviving value extends to both a prefix and a
+        // suffix, though different steps may need different witnesses.
+        internal static Limits[] Reconcile(Limits[] samples,double?[] ceilings){
+            if(samples==null||ceilings==null||samples.Length==0||ceilings.Length!=samples.Length-1)
+                throw new ArgumentException("Expected one ceiling between successive samples");
+            var ranges=(Limits[])samples.Clone();
+            for(int i=1;i<ranges.Length;i++){
+                var allowed=Reachable(ranges[i-1],ranges[i],ceilings[i-1]);
+                if(!allowed.HasValue)return null;
+                ranges[i]=allowed.Value;
+            }
+            for(int i=ranges.Length-2;i>=0;i--){
+                if(!ranges[i+1].Low.HasValue)continue;
+                double lower=Checked(ranges[i+1].Low.Value-ceilings[i].Value);
+                // The forward pass already admitted any boundary ties.
+                if(lower>ranges[i].High)lower=ranges[i].High.Value;
+                if(!ranges[i].Low.HasValue||lower>ranges[i].Low)
+                    ranges[i]=new Limits(lower,ranges[i].High);
+            }
+            return ranges;
+        }
+        // Minimum for this edge alone, using reconciled neighbouring
+        // samples. Do not sum these minima as a whole-flight budget.
+        internal static double StepMinimum(Limits from,Limits to){
+            if(!from.High.HasValue||!to.Low.HasValue)return 0;
+            return Math.Max(0,Checked(to.Low.Value-from.High.Value));
+        }
         // Speed magnitude in m/s, height in m above a common reference.
         // At minimum cost keep the highest attainable energy. An increase
         // paid for earlier could save at most that same increase later.

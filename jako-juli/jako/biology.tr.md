@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yükselişin üç bileşeni
+
+**Bulgular.** [Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve sinirleri inceledi. [Hareketli bir platformdaki güvercinleri inceleyen araştırmacılar](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) baş ve gövde hareketlerini ayrı ayrı ölçtü. Bu iki çalışmadan yem yerken gövdenin hangi açıda duracağını veya boynun yükselişteki payını çıkaramıyoruz.
+
+**Model.** [Yeni ölçüm](src/BillLift.cs) başın konumundaki düzeltmeleri de içeren [son duruşu](src/Plumage.cs) kullanıyor. Gaga yemle kesişirken üst gaga ucunun en alçak, sonraki temassız aralıkta en yüksek örneğini alıyor. Yeni bir kesişme gözlemi tamamlıyor. [Panel](src/CareReading.cs) yükselişi ve önceki yükselişlerin ortalamasından farkını gösteriyor. Ortalama bu karşılaştırmadan sonra güncelleniyor. İlk yükselişte tahmin hatası yok. Bu oturum belleği eklemleri yönetmiyor.
+
+Ucun yüksekliği, leğen kemiğinin yüksekliği ile u · r toplamı. Burada u gövde koordinatlarında dikey yönü, r ise leğen kemiğinden uca uzanan vektörü gösteriyor. Yükseklik değişimi leğen kemiğinin dikey yer değiştirmesi, Δu · ortalama(r) ve ortalama(u) · Δr toplamına tam olarak eşit. Böylece önce gövdeyi ve önce boynu hareket ettirerek yapılan iki hesabın ortalamasını alıyoruz. Son terim başın gövdeye göre konumundaki düzeltmeleri de içeriyor. Bu işaretli mesafelerden kas kuvvetini çıkaramayız.
+
+25 ve 100 Hz’deki [90 yapay dönüşte](tests/BillLiftChecks.cs) leğen kemiği ve gövde dönüşü birlikte yükselişin %51,0–58,9’unu açıkladı. En alçak ve en yüksek noktalar arasında modelin ileri ekseninin eğimi yaklaşık 30° değişti. [Medyan karşılaştırması](research.tr.md#dört-ziyaret-ve-üç-ara) farklı anları örnekliyor. [Verileri `-Lift` ile çıkar](tests/Measure-MealWindow.ps1).
+
+### Soğuma bir sonraki adıma bağlıysa
+
+[İkinci yapay uçuş örneğinde](#enerji-geç-gelirse-ne-olur) ilk aralığın sonunda enerji en çok 2,5 J/kg olabiliyor. Son hıza ulaşmak için ikinci aralığın başında en az 1,5 J/kg gerekiyor. [Geriye doğru hesap](src/FlightWork.cs) artık yalnızca yolun tamamıyla uyumlu enerji değerlerini tutuyor. Hesap ayrı çalışıyor. Aralıkların bütçeleri birbirinden bağımsız, kaybolan enerji geri kazanılmıyor. Mekanik karşılaştırmaya [Pasifik papağancıkları üzerine çalışma](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) esin verdi. Dönüşüm katsayıları örnek değerler.
+
+| Aralık | Bu aralıkta gereken en az iş, J/kg | Uyumlu buharlaşma, mg/kg |
+|---|---:|---:|
+| Birinci | 1 | 0–0,5 |
+| İkinci | 2 | 1,5–2 |
+
+1 ile 2’yi toplamak gerçekte gereken 4 J/kg değerinin altında kalır. İki alt sınır farklı ara hızlar gerektiriyor. Aynı nedenle önce 0,5 ardından 1,5 mg/kg buharlaşma birlikte gerçekleşemez. [34.992 dizinin bağımsız taraması](tests/FlightEnvelopeChecks.cs) · [Verileri `-Envelope` ile çıkar](tests/Measure-Oxygen.ps1).
+
 ## Yem yüzeyi değişince ne kalıyor
 
 [Lessner ve arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve sinirleri inceledi. Bu anatomi çalışması duyusal uyum süresini vermiyor. [Modeldeki](src/BillAdaptation.cs) 40 ms zaman sabiti bir varsayım.

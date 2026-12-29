@@ -146,7 +146,7 @@ namespace Tunek
             var scene=new AviaryScene();
             var sense=b.Attention.Bill;
             var seed=b.Seed;var intention=b.Mind.Intention;
-            for(int i=0;i<80;i++){
+            for(int i=0;i<250;i++){
                 double age=i/25.0;
                 b.Elapsed=(int)age;At(b,200+age);
                 scene.Pose(b);scene.SenseFeathers(b);
@@ -157,7 +157,11 @@ namespace Tunek
             Check(readout.BillDetail.Contains("Gaga yüzey")&&readout.BillDetail.Contains("iki örnek arasında")&&
                 readout.BillDetail.Contains("kap çapı")&&sense.PeakClearance>0,
                 "Panelde gaga yüzeyinin gözlendiği zaman aralığı da görünüyor");
+            var lift=sense.Lift;
             for(int i=0;i<5;i++)scene.SenseFeathers(b);
+            Check(lift.Count>=2&&sense.Lift.Count==lift.Count&&lift.Expected==sense.Lift.Expected&&
+                readout.BillDetail.Contains("Son gaga yükselişi")&&readout.BillDetail.Contains("ortalamasından farkı"),
+                "Sahnedeki son gövde ve baş duruşu panelde, tekrar gözlem yükseliş belleğini değiştirmiyor");
             Check(sense.LastPatch.HasValue&&sense.PatchNow.HasValue,
                 "Sahnedeki son gaga yüzeyi ayrı bir zaman işareti bırakıyor");
             Check(last.HasValue&&sense.LastCrossing==last&&sense.Current(b.ObservationTime)&&
@@ -173,13 +177,14 @@ namespace Tunek
             model.Root.Transform=new TranslateTransform3D(shift);
             var neck=new Vector3D(-.003,.009,.004);
             model.LoadNeck(neck,m);
-            Check((model.SceneHook-(FeedingPose.Tip(m)+shift+neck)).Length<1e-10,
+            Check((model.SceneHook-(FeedingPose.Tip(m)+shift+neck)).Length<1e-10&&Near(model.Posture.Height,model.SceneHook.Y),
                 "Son boyun düzeltmesi ve sahne kayması yemle aynı uzayda bir kez uygulanıyor");
         }
         static void BillSenseChecks(){
             BillPatchChecks();
             BillPieceChecks();
             MealWindowChecks();
+            BillLiftChecks();
             BillTransferChecks();
             BillSceneChecks();
             var a=new Point3D();var b=new Point3D(2,0,0);var c=new Point3D(0,2,0);

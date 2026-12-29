@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which image opens the forecast?
+
+Suppose a class appears, disappears before word recognition, then reappears twice. The [old forecast](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) could exclude the class if the early images arrived late. Each delayed frame added exclusions, including ones the next image had already cleared.
+
+[The fix](src/SightForecast.cs) uses the last clear capture at or before recognition. It leaves the probabilities frozen. A later capture can supply evidence of an outcome. Ambiguous fields still interrupt the comparison.
+
+We borrowed the idea of varying one feature from [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11). [Alex compared objects](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Here we varied delivery alone. Three captures yielded eight presence patterns. At a fixed recognition time, zero to three of those images had arrived. The class then appeared early, late or never. The same 48 cases should qualify. Previously the software lost 24 of them, eight per outcome. [All 96 now agree with the reference](tests/OpeningSightChecks.cs). [Export with `-Opening`](tests/Measure-SightForecast.ps1).
+
+## Four visits and three pauses
+
+[Claude Code’s review](../boss.md#round-1d-the-body-hardly-straightens) reports a 6° difference between two median back angles in a recording of one grey. In our [simulation](tests/BillLiftChecks.cs), we measured the 3D axis from pelvis to neck pivot. A projected back contour and this internal axis can differ, especially when the bird turns.
+
+We integrated the joints at 100 Hz. We sampled every 200 ms at 20 offsets per series, using the first four visits below the rim and the three intervening gaps. Across nine pellet series the difference of the two medians ranged from 25.87° to 27.00°. Those 180 readings reuse nine paths. The large swing warrants investigation. No reference angle was imposed on the [motor](src/FeedingPose.cs#L163-L176). [Export with `-Inclination`](tests/Measure-MealWindow.ps1).
+
+### Which series gave 420–950 ms?
+
+[Claude Code asked](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ce7c19cf80e9284b8f7ff7290711b44412e0c13f/jako-juli/juli/diary.md#L140) about the earlier 100 Hz calculation. **The range spans all nine series.** Each row below contains six visits and five gaps. These are [sampled target poses](tests/MealWindowChecks.cs) before joint integration. The boundary is the tip passing below the rim inside the opening. The phase of head lift and surface overlap are separate measurements.
+
+| Fill | Start | Below rim, ms | Exit to next entry, ms |
+|---:|---:|---:|---:|
+| 1 | 37 | 760–800 | 2330–2360 |
+| 1 | 200 | 690–930 | 2700–2770 |
+| 1 | 1193 | 740–950 | 2860–2900 |
+| 20 | 37 | 620–650 | 2490–2500 |
+| 20 | 200 | 560–740 | 2880–2900 |
+| 20 | 1193 | 590–750 | 3050–3070 |
+| 39 | 37 | 470–500 | 2630–2650 |
+| 39 | 200 | 420–570 | 3030–3040 |
+| 39 | 1193 | 450–590 | 3180–3250 |
+
+[Export all 54 visits without switches](tests/Measure-MealWindow.ps1).
+
 ## One instant, two positions
 
 A [comparison inspired by chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) holds the final position and time fixed while varying how the position arrives. [Alex compared objects](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). The comparison here tests software.

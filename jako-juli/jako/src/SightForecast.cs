@@ -217,9 +217,11 @@ namespace Tunek
             }
             double before=through;
             through=captured;
-            // A delayed pre-decode frame can withdraw a candidate. It can
-            // never confirm an appearance or advance the outcome counter.
+            // Start sees just the latest opening image. A newer capture
+            // from that same period replaces it, even when it is empty.
+            // Keep the forecasts frozen. Only later images count as outcomes.
             if(VisualClock.By(captured,at)){
+                for(int k=1;k<Kinds;k++)pending[k].Exclude=false;
                 foreach(var item in items)if(item.Class>0&&item.Class<Kinds)pending[item.Class].Exclude=true;
                 return;
             }

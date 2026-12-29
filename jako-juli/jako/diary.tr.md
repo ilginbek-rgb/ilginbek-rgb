@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gaganın yükselişinde boynun payı ne kadar?
+
+Jako’nun gagası yeme değdikten sonra kabın çapından daha fazla yükseldi. [Ayrı model hesaplarında](biology.tr.md#yükselişin-üç-bileşeni) boynun bu yükselişteki payı yarıdan azdı. Kabın neredeyse boş olduğu durumla dolu olduğu durum arasındaki farkın büyük kısmı ise boyun hareketinden kaynaklandı.
+
+![Ortalama yükseliş kap çapının %153,6, %142,4 ve %136,7’siydi. Boynun payı sırasıyla 73,7, 63,2 ve 57,9 yüzde puandı.](bill-lift.svg)
+
+**A** leğen kemiğinin dikey hareketini, **B** gövde dönüşünü, **C** gaga ucunun gövdeye göre hareketini gösteriyor. Her satır 100 Hz’de ölçülen 15 dönüşün ortalaması. Modeldeki doluluk değerleri sırayla 1, 20 ve 39. Toplamları yuvarlamadan önce hesapladık.
+
+[Duruş karşılaştırması](research.tr.md#dört-ziyaret-ve-üç-ara) modelin iki ziyaret arasında ne kadar doğrulduğunu gösteriyor. Yem yerken aynı hareket hâlâ tekrarlanıyor. Ayrıca [sözcüklerle sonradan görülen nesnelerin ilişkilendirilmesinde bir hatayı düzelttik](research.tr.md#tahmini-hangi-görüntü-başlatıyor). Çalışan iki kuşa da uyaran göndermedik.
+
 ## 29 Aralık 2026 · Konmadan hemen önce geriye sıçrama
 
 Dalın konumu 800 pikselden 798,25’e değişti. Konum tek seferde iletildiğinde model ileri gitmeyi sürdürdü. Aynı anda önce 799, ardından 798,25 bildirilince 1,74 piksel geriye sıçradı. [Düzelttiğimiz hesapta](research.tr.md#aynı-anda-iki-konum) iki durumda da yaklaşma kesintisiz sürdü. Bunu ayrı bir geometri hesabında gördük. Juli’nin böyle bir dizi gönderdiğine dair elimizde kanıt yok.

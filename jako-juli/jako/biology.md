@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three parts of a lift
+
+**Evidence.** [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined bill papillae and nerves in two African greys. A [study of pigeons on a moving platform](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) measured head and body movement separately. Neither study supplies a feeding angle or a fraction of lift to assign to the neck.
+
+**Model.** The [new trace](src/BillLift.cs) reads the [final posture](src/Plumage.cs), including any correction to the skull. It compares the lowest sampled upper tip during food overlap with the highest tip during the following clear interval. The next overlap closes one observation. The [panel](src/CareReading.cs) reports the rise and its difference from the mean of previous completed rises. Only then does the mean update. The first rise has no prediction error. This session memory cannot move a joint.
+
+Write tip height as pelvis height plus u · r, where u expresses vertical in trunk coordinates and r points from the pelvis to the tip. The height change splits exactly into pelvis displacement, Δu · mean(r) and mean(u) · Δr. This averages the two orders of changing the trunk and neck. The last term includes corrections to the head relative to the trunk. These signed displacements measure no muscle force.
+
+Across [90 synthetic returns](tests/BillLiftChecks.cs) at 25 and 100 Hz, pelvis and rotation together contributed 51.0–58.9% of tip rise. The model’s forward axis changed by about 30° between the two extreme heights. The [median comparison](research.md#four-visits-and-three-pauses) samples other instants. [Export with `-Lift`](tests/Measure-MealWindow.ps1).
+
+### When cooling depends on the next step
+
+In the [second synthetic flight example](#can-work-be-paid-for-too-late), the first interval can reach at most 2.5 J/kg at the middle point. To reach the final speed the second needs at least 1.5 J/kg there. A [backward calculation](src/FlightWork.cs) now retains only energies compatible with the complete path. This is an offline calculation with independent budgets and no energy recovery. The [Pacific parrotlet study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) motivates the mechanical comparison. The conversion factors are illustrative.
+
+| Interval | Minimum work in this interval, J/kg | Compatible evaporation, mg/kg |
+|---|---:|---:|
+| First | 1 | 0–0.5 |
+| Second | 2 | 1.5–2 |
+
+Adding 1 and 2 would understate the actual 4 J/kg. Each minimum needs a different middle speed. Likewise, 0.5 followed by 1.5 mg/kg cannot occur together. [Independent enumeration of 34,992 sequences](tests/FlightEnvelopeChecks.cs) · [Export with `-Envelope`](tests/Measure-Oxygen.ps1).
+
 ## What survives a change of surface
 
 [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined papillae and nerves in the beaks of two African greys. That anatomical study supplies no adaptation time. The 40 ms constant in [our sensory model](src/BillAdaptation.cs) remains an assumption.

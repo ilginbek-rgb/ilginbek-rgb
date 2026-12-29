@@ -60,11 +60,13 @@ namespace Tunek
             internal BillContact? Contact;
             internal BillAdaptation? Adaptation;
             internal BillPauses Pauses;
+            internal BillLift Lift;
             internal BillPieces Common;
             internal double Since;
-            internal void Next(double time,object fill,bool? overlap,double? clearance,BillContact? contact){
+            internal void Next(double time,object fill,bool? overlap,double? clearance,BillContact? contact,BillPosture? posture){
                 Adaptation=BillAdaptation.Next(Adaptation,time-At,overlap,contact,Fill!=fill);
                 Pauses.Observe(At,time,Overlap,overlap,Fill!=fill);
+                Lift.Observe(Overlap,overlap,Fill!=fill,posture);
                 // Only a piece present in every measured sample survives.
                 // Co-occurrence on two neighbours cannot bridge a switch.
                 if(overlap==true&&contact.HasValue&&contact.Value.Any){
@@ -89,6 +91,7 @@ namespace Tunek
             }
         }
         Sample priorPatch,currentPatch;
+        internal BillLift Lift {get{return currentPatch.Lift;}}
         internal BillPauses Pauses {get{return currentPatch.Pauses;}}
         internal BillContact? Contact {get{return currentPatch.Contact;}}
         internal BillAdaptation? Adaptation {get{return currentPatch.Adaptation;}}
@@ -113,7 +116,7 @@ namespace Tunek
             return Measured&&now>=stamp&&CameraTimeline.WithinGap(now,stamp,MaxStep);
         }
         internal void Observe(double now,Point3D hook,PerchFurniture home,double intake=0,bool? patch=null,
-            double? clearance=null,BillContact? contact=null){
+            double? clearance=null,BillContact? contact=null,BillPosture? posture=null){
             if(!SensoryTrace.Finite(now)||now<0||!SensoryTrace.Finite(intake)||intake<0||!SensoryTrace.Finite(hook.X)||
                 !SensoryTrace.Finite(hook.Y)||!SensoryTrace.Finite(hook.Z)||home==null){
                 Clear();return;
@@ -132,7 +135,7 @@ namespace Tunek
             // A second pass at this timestamp replaces just this sample.
             if(now!=stamp)priorPatch=currentPatch;
             currentPatch=priorPatch;
-            currentPatch.Next(now,home.FoodEpoch,patch,clearance,contact);
+            currentPatch.Next(now,home.FoodEpoch,patch,clearance,contact,posture);
             // A new fill starts a fresh segment without erasing a crossing
             // witnessed on the old surface before that fill changed.
             if(epoch!=home.FoodEpoch){epoch=null;Measured=false;}

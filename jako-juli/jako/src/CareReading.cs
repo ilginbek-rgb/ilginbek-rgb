@@ -277,6 +277,15 @@ namespace Tunek
         }
         static string BillLines(BillSense bill){
             string line=bill.Contact.HasValue?ContactLine(bill):"";
+            var lift=bill.Lift;
+            if(lift.Count>0){
+                const double units=100/(2*PerchFurniture.RimRadius);
+                line+=string.Format(Tr,"\nSon gaga yükselişi · kap çapının %{0:0.0} kadarı (gövde açısı değişimi {1:0.0}°)"+
+                    "\nKap çapına göre yüzde · leğen kemiği {2:0.0} · gövde dönüşü {3:0.0} · boyun {4:0.0}",
+                    lift.Rise*units,lift.Angle,lift.Base*units,lift.Rotation*units,lift.Neck*units);
+                if(lift.Error.HasValue)line+=string.Format(Tr,
+                    "\nÖnceki yükselişlerin ortalamasından farkı · {0:+0.0;-0.0;0.0} puan",lift.Error.Value*units);
+            }
             var gaps=bill.Pauses;
             if(gaps.Count>0){
                 line+=string.Format(Tr,"\nGaga ile yem yüzeyi arasında son temassız süre · yaklaşık {0:0}–{1:0} ms ({2} tam ara)",

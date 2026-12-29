@@ -1,14 +1,29 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Opening) {
+        [pscustomobject]@{
+            Outcome = @('Early','Late','Absent')[[int]$row[0]]
+            FirstPresent = [bool]([int]$row[1] -band 1)
+            SecondPresent = [bool]([int]$row[1] -band 2)
+            LastPresent = [bool]([int]$row[1] -band 4)
+            DeliveredBeforeDecode = [int]$row[2]
+            Trials = [int]$row[3]
+            Hits = [int]$row[4]
+            Early = [int]$row[5]
+            Late = [int]$row[6]
+            Uncertain = [int]$row[7]
+        }
+        continue
+    }
     if ($Delay) {
         [pscustomobject]@{
             Series = @('DecodeReference','WordEnd','WordEndChangedOnset')[[int]$row[0]]

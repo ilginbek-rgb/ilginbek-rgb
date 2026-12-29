@@ -122,6 +122,13 @@ namespace Tunek
         internal Point3D Hook {get{return neckTransform.Matrix.Transform(FeedingPose.Hook);}}
         // Same coordinate frame as the furniture, after any head correction.
         internal Point3D SceneHook {get{return Root.Transform.Transform(torsoTransform.Transform(Hook));}}
+        internal BillPosture Posture {
+            get{
+                var body=torsoTransform.Matrix;
+                body.Append(Root.Transform.Value);
+                return new BillPosture(body,Hook);
+            }
+        }
         internal Matrix3D SceneSkull {
             get{
                 var pose=neckTransform.Matrix;pose.Append(torsoTransform.Matrix);pose.Append(Root.Transform.Value);

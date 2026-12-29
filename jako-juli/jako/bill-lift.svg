@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="288" viewBox="0 0 880 288" role="img" aria-labelledby="name">
+  <title id="name">Upper bill rise in percent of bowl diameter. Pelvis, trunk rotation and neck motion at three fill levels. 100 Hz, 15 returns per level.</title>
+  <rect width="880" height="288" rx="18" fill="#152630"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" font-size="16" fill="#ecf1f3">
+    <text x="54" y="36" font-weight="bold">100 Hz</text>
+    <text x="54" y="270">n = 15</text>
+    <path d="M116 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="116" y="270" fill="#c6d6dd">0%</text>
+    <path d="M222.25 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="222.25" y="270" fill="#c6d6dd">25%</text>
+    <path d="M328.5 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="328.5" y="270" fill="#c6d6dd">50%</text>
+    <path d="M434.75 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="434.75" y="270" fill="#c6d6dd">75%</text>
+    <path d="M541 52v190" stroke="#99b4c4" stroke-opacity=".8" stroke-dasharray="4 4"/>
+    <text x="541" y="270" fill="#c6d6dd">100%</text>
+    <path d="M647.25 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="647.25" y="270" fill="#c6d6dd">125%</text>
+    <path d="M753.5 52v190" stroke="#99b4c4" stroke-opacity=".25" stroke-dasharray="0"/>
+    <text x="753.5" y="270" fill="#c6d6dd">150%</text>
+    <text x="54" y="89" font-size="20" font-weight="bold">1</text>
+    <path d="M116 66H125.87v34H116Z" fill="#f3a75c"/>
+    <path d="M125.87 66H455.68v34H125.87Z" fill="#79d8d0"/>
+    <path d="M455.68 66H768.95v34H455.68Z" fill="#a3bdff"/>
+    <text x="290.77" y="89" fill="#101e2b" font-weight="bold">77.6</text>
+    <text x="612.31" y="89" fill="#101e2b" font-weight="bold">73.7</text>
+    <text x="778.95" y="89" text-anchor="start" font-weight="bold">153.6%</text>
+    <text x="54" y="153" font-size="20" font-weight="bold">20</text>
+    <path d="M116 130H125.87v34H116Z" fill="#f3a75c"/>
+    <path d="M125.87 130H452.47v34H125.87Z" fill="#79d8d0"/>
+    <path d="M452.47 130H721.22v34H452.47Z" fill="#a3bdff"/>
+    <text x="289.17" y="153" fill="#101e2b" font-weight="bold">76.8</text>
+    <text x="586.85" y="153" fill="#101e2b" font-weight="bold">63.2</text>
+    <text x="731.22" y="153" text-anchor="start" font-weight="bold">142.4%</text>
+    <text x="54" y="217" font-size="20" font-weight="bold">39</text>
+    <path d="M116 194H125.87v34H116Z" fill="#f3a75c"/>
+    <path d="M125.87 194H450.84v34H125.87Z" fill="#79d8d0"/>
+    <path d="M450.84 194H696.85v34H450.84Z" fill="#a3bdff"/>
+    <text x="288.36" y="217" fill="#101e2b" font-weight="bold">76.5</text>
+    <text x="573.85" y="217" fill="#101e2b" font-weight="bold">57.9</text>
+    <text x="706.85" y="217" text-anchor="start" font-weight="bold">136.7%</text>
+    <path d="M121 60V40" fill="none" stroke="#f3a75c" stroke-width="1.5"/>
+    <text x="121" y="31" font-weight="bold" fill="#f3a75c">A · 2.3</text>
+    <text x="286" y="36" font-weight="bold" fill="#79d8d0">B</text>
+    <text x="598" y="36" font-weight="bold" fill="#a3bdff">C</text>
+    <text x="809" y="36" font-weight="bold" fill="#c6d6dd">Σ</text>
+  </g>
+</svg>

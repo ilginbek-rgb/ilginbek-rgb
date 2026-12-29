@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wie viel hebt der Hals?
+
+Nach dem Futterkontakt hob sich Jakos Schnabel um mehr als einen Napfdurchmesser. In den [separaten Modellrechnungen](biology.de.md#drei-anteile-am-anheben) entfiel weniger als die Hälfte davon auf den Hals. Den größten Teil des Unterschieds zwischen fast leerem und vollem Napf erklärte die Halsbewegung.
+
+![Mittlerer Anstieg um 153,6 %, 142,4 % und 136,7 % des Napfdurchmessers. Davon entfielen 73,7, 63,2 und 57,9 Prozentpunkte auf den Hals.](bill-lift.svg)
+
+**A** zeigt die Höhenänderung des Beckens, **B** die Rumpfdrehung und **C** die Bewegung der Schnabelspitze relativ zum Rumpf. Jede Zeile mittelt 15 Rückkehrbewegungen bei 100 Hz. Die Füllstände im Modell sind 1, 20 und 39. Für die Summe gelten die ungerundeten Werte.
+
+Der [Haltungsvergleich](research.de.md#vier-besuche-und-drei-pausen) zeigt, wie weit sich das Modell zwischen zwei Besuchen aufrichtet. Die Bewegung wiederholt sich weiterhin. Wir haben auch [einen Fehler beim Verknüpfen von Wörtern mit späteren Sichtungen behoben](research.de.md#welches-bild-eröffnet-die-vorhersage). Beide laufenden Anwendungen blieben unberührt.
+
 ## 29. Dezember 2026 · Ein Ruck vor der Landung
 
 Ein Ast bewegte sich von 800 auf 798,25 Pixel. Bei einer einzigen Meldung flog das Modell weiter vorwärts. Kamen zum selben Zeitpunkt erst 799 und dann 798,25 an, sprang es um 1,74 Pixel zurück. Die [korrigierte Berechnung](research.de.md#ein-zeitpunkt-zwei-positionen) erhält in beiden Fällen den Anflug. Das ließ sich an der Geometrie nachweisen. Ob Juli solche Meldungen gesendet hat, wissen wir nicht.

@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Anteile am Anheben
+
+**Befunde.** [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und Nerven in den Schnäbeln zweier Graupapageien. Eine [Studie mit Tauben auf einer bewegten Plattform](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) erfasste Kopf und Rumpf getrennt. Beide Studien lassen den Winkel beim Fressen und den Anteil des Halses am Anheben offen.
+
+**Modell.** Die [neue Messung](src/BillLift.cs) verwendet die [endgültige Haltung](src/Plumage.cs) einschließlich etwaiger Kopfkorrekturen. Sie vergleicht den tiefsten Messpunkt der Oberschnabelspitze während der Überschneidung mit dem Futter mit dem höchsten Punkt in der anschließenden Pause. Die nächste Überschneidung schließt eine Beobachtung ab. Die [Anzeige](src/CareReading.cs) meldet die Höhenänderung und ihre Abweichung vom bisherigen Mittel. Erst nach diesem Vergleich ändert sich das Mittel. Beim ersten Anheben gibt es noch keinen Vorhersagefehler. Dieser Sitzungsspeicher steuert kein Gelenk.
+
+Die Spitzenhöhe ist die Beckenhöhe plus u · r. Dabei ist u die Vertikale in Rumpfkoordinaten und r der Vektor vom Becken zur Spitze. Die Höhenänderung ist genau die Summe aus Beckenverschiebung, Δu · Mittel(r) und Mittel(u) · Δr. Damit gehen beide Reihenfolgen der Rumpf- und Halsbewegung gleich ein. Der letzte Term enthält Kopfkorrekturen relativ zum Rumpf. Aus diesen vorzeichenbehafteten Weganteilen lässt sich keine Muskelkraft ablesen.
+
+Bei [90 simulierten Rückkehrbewegungen](tests/BillLiftChecks.cs) mit 25 und 100 Hz trugen Becken und Rumpfdrehung zusammen 51,0–58,9 % zum Anstieg bei. Die Längsachse des Modells änderte ihre Neigung zwischen den beiden Extrempunkten um rund 30°. Der [Medianvergleich](research.de.md#vier-besuche-und-drei-pausen) verwendet andere Zeitpunkte. [Export mit `-Lift`](tests/Measure-MealWindow.ps1).
+
+### Wenn die Kühlung vom nächsten Abschnitt abhängt
+
+Im [zweiten synthetischen Flugbeispiel](#kann-energie-zu-spät-verfügbar-sein) erreicht der erste Abschnitt am Übergang höchstens 2,5 J/kg. Für die Endgeschwindigkeit braucht der zweite dort mindestens 1,5 J/kg. Die [Rückwärtsrechnung](src/FlightWork.cs) behält nur Energien, die zum gesamten Weg passen. Die Rechnung läuft separat mit unabhängigen Budgets ohne Energierückgewinnung. Die [Studie an Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) gab den Anstoß zum mechanischen Vergleich. Die Umrechnungsfaktoren sind Beispielwerte.
+
+| Abschnitt | Mindestarbeit in diesem Abschnitt, J/kg | Mögliche Verdunstung, mg/kg |
+|---|---:|---:|
+| Erster | 1 | 0–0,5 |
+| Zweiter | 2 | 1,5–2 |
+
+Die Summe 1 + 2 unterschätzt die nötigen 4 J/kg. Die beiden Minima setzen unterschiedliche Zwischengeschwindigkeiten voraus. Ebenso wenig können 0,5 und anschließend 1,5 mg/kg zusammen auftreten. [Unabhängige Prüfung von 34.992 Folgen](tests/FlightEnvelopeChecks.cs) · [Export mit `-Envelope`](tests/Measure-Oxygen.ps1).
+
 ## Was beim Wechsel der Oberfläche erhalten bleibt
 
 [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und Nerven in den Schnäbeln zweier Graupapageien. Diese anatomische Studie liefert keine Adaptationszeit. Die Zeitkonstante von 40 ms im [sensorischen Modell](src/BillAdaptation.cs) ist eine Annahme.

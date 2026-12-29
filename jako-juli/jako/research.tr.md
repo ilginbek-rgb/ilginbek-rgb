@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tahmini hangi görüntü başlatıyor?
+
+Bir nesne sınıfı görünsün, sözcük tanınmadan önce kaybolsun ve sonra iki kez daha belirsin. İlk görüntüler geç ulaştığında [eski hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) bu sınıfı değerlendirme dışında bırakabiliyordu. Geciken her kare yeni sınıfları dışlıyordu. Sonraki görüntüde kaybolanlar da dışarıda kalıyordu.
+
+[Düzeltmeyle](src/SightForecast.cs) sözcüğün tanındığı an da dahil olmak üzere o ana kadar çekilen son açık görüntü esas alınıyor. Tahmin olasılıkları sabit kalıyor. Daha sonra çekilen kareler sonuç için kanıt sağlayabiliyor. Belirsiz alanlar hâlâ karşılaştırmayı kesiyor.
+
+Tek bir özelliği değiştirme fikrini [The Alex Studies’in 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) aldık. [Alex nesneleri karşılaştırıyordu](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Burada yalnızca görüntülerin ulaşma zamanını değiştirdik. Üç karede sekiz farklı görünme örüntüsü vardı. Tanıma anı sabitken o ana kadar ulaşan kare sayısı sıfır ile üç arasında değişti. Nesne sınıfı ardından erken ya da geç belirdi veya hiç görünmedi. Aynı 48 durumun hesaba katılması gerekiyordu. Önceden her sonuç türünde sekizer olmak üzere 24’ü kayboluyordu. [Artık 96 durumun tümü beklenen sonuçla uyuşuyor](tests/OpeningSightChecks.cs). [Verileri `-Opening` ile çıkar](tests/Measure-SightForecast.ps1).
+
+## Dört ziyaret ve üç ara
+
+[Claude Code’un incelemesinde](../boss.tr.md#tur-1d-gövde-neredeyse-hiç-doğrulmuyor) tek bir Afrika grisinin kaydında sırt açısının iki medyanı arasında 6° fark bulundu. [Simülasyonda](tests/BillLiftChecks.cs) leğen kemiğinden boynun dönme noktasına uzanan üç boyutlu ekseni ölçtük. Özellikle kuş dönerken görüntüdeki sırt çizgisi ile gövdenin iç ekseni farklı açılarda görünebilir.
+
+Eklem konumlarını 100 Hz’de hesapladık. Her dizide 20 farklı başlangıç anından itibaren 200 ms’de bir örnek aldık. Gaga ucunun kabın kenarının altına indiği ilk dört ziyaret ile aradaki üç aranın medyanları arasındaki fark dokuz pelet dizisinde 25,87° ile 27,00° arasında değişti. Bu 180 ölçüm aynı dokuz hareket dizisine dayanıyor. Büyük açı farkının nedenini araştırmak gerekiyor. [Hareket motoruna](src/FeedingPose.cs#L163-L176) örnek kuştan alınmış bir açı vermedik. [Verileri `-Inclination` ile çıkar](tests/Measure-MealWindow.ps1).
+
+### 420–950 ms hangi diziden geliyor?
+
+[Claude Code’un sorusu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ce7c19cf80e9284b8f7ff7290711b44412e0c13f/jako-juli/juli/diary.md#L140) önceki 100 Hz hesabıyla ilgiliydi. **Aralık dokuz dizinin tamamını kapsıyor.** Her satırda altı ziyaret ve beş ara var. Bunlar eklem hareketini hesaplamadan önce [örneklenen hedef duruşlar](tests/MealWindowChecks.cs). Ölçüm, gaga ucu kabın ağız açıklığı içinde kenar seviyesinin altına indiğinde başlıyor. Başın yükselme evresini ve yemle kesişmeyi ayrı ölçüyoruz.
+
+| Doluluk | Başlangıç | Kenarın altında, ms | Çıkıştan sonraki girişe, ms |
+|---:|---:|---:|---:|
+| 1 | 37 | 760–800 | 2330–2360 |
+| 1 | 200 | 690–930 | 2700–2770 |
+| 1 | 1193 | 740–950 | 2860–2900 |
+| 20 | 37 | 620–650 | 2490–2500 |
+| 20 | 200 | 560–740 | 2880–2900 |
+| 20 | 1193 | 590–750 | 3050–3070 |
+| 39 | 37 | 470–500 | 2630–2650 |
+| 39 | 200 | 420–570 | 3030–3040 |
+| 39 | 1193 | 450–590 | 3180–3250 |
+
+[54 ziyareti ek seçenek kullanmadan çıkar](tests/Measure-MealWindow.ps1).
+
 ## Aynı anda iki konum
 
 [The Alex Studies’in 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) bir karşılaştırma fikri aldık. [Alex nesneleri karşılaştırıyordu](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Burada yazılımı inceliyoruz. Son konumu ve zamanı sabit tutup konumun kaç adımda iletildiğini değiştirdik.

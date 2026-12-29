@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · How much of the lift comes from the neck?
+
+After contact with the food, Jako’s bill rose by more than a bowl diameter. In the [separate model runs](biology.md#three-parts-of-a-lift), the neck accounted for less than half of that rise. Most of the difference between a nearly empty bowl and a full one came from the neck.
+
+![Mean rise was 153.6%, 142.4% and 136.7% of bowl diameter. The neck contributed 73.7, 63.2 and 57.9 percentage points.](bill-lift.svg)
+
+**A** is the vertical shift of the pelvis, **B** trunk rotation and **C** movement of the tip relative to the trunk. Each row averages 15 returns at 100 Hz. The rows use model fill levels 1, 20 and 39. Totals use unrounded values.
+
+The [posture comparison](research.md#four-visits-and-three-pauses) shows how much the model straightens between visits. The feeding motion still repeats. We also [fixed an error in the association between words and later sightings](research.md#which-image-opens-the-forecast). No input went to either running bird.
+
 ## 29 December 2026 · A backward step before landing
 
 A perch at 800 pixels moved to 798.25. With one report the model kept moving forward. With two reports at the same instant, first 799 and then 798.25, it jumped back 1.74 pixels. The [corrected calculation](research.md#one-instant-two-positions) preserves the approach in both cases. We reproduced this in geometry alone. We have no evidence that Juli sent such a sequence.

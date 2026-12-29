@@ -171,6 +171,7 @@ namespace Tunek
             Check(m.PairCompared==1&&Near(m.PairSequenceError,.25),"Oturum sıfırlanınca eski ikili geçiş saklanmıyor");
         }
         static void SightForecastChecks(string dir){
+            OpeningSightChecks();
             SightControlChecks();
             SightPairChecks();
             MatchedSightChecks();
