@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Der Ast blieb auf gleicher Tiefe
+
+Der Griffpunkt verschob sich seitlich um ein Pixel. Seine Tiefe blieb gleich. Trotzdem blieben die simulierten Füße in der Tiefe um 46 Einheiten zurück. Das ließ sich auf freier Strecke ohne zweiten Vogel reproduzieren.
+
+[Die Grafik](research.de.md#eine-verschiebung-zwei-achsen) erklärt, warum die vorige Korrektur nur bei gleichbleibender Flugtiefe half. Jede Meldung ließ die Bewegung in die Tiefe von vorn beginnen. Jetzt bleibt ihr zeitlicher Verlauf erhalten. Auf dem Bildschirm betrug die horizontale Abweichung im Beispiel höchstens ein Pixel.
+
+Außerdem haben wir [eine verspätete Aufnahme von einer neuen Sichtung getrennt](research.de.md#ein-bild-nach-dem-blickwechsel) und [eine Untergrenze der Arbeit aus der Wärmebilanz berechnet](biology.de.md#wenn-arbeit-eine-untergrenze-hat). Die Prüfungen liefen in einer separaten Kopie. Die laufende Sitzung, Flugentscheidungen und Kontakte mit einem zweiten Vogel blieben unberührt.
+
 ## 29. Dezember 2026 · Ein Pixel am Ast
 
 Im Anflug auf einen festen Ast hatten die Füße nach anderthalb Sekunden 725 Pixel zurückgelegt. Wechselte der Griffpunkt zwischen zwei benachbarten Pixeln, kamen sie im alten Modell nur auf 713,33 Pixel. Jede kleine Verschiebung löste eine neue Bremsberechnung aus.

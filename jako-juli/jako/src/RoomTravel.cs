@@ -89,6 +89,7 @@ namespace Tunek
         // support, never to the body of a visitor on a different branch.
         double fromDepth,toDepth;
         double DepthAt(double u){
+            if(gripClock.HasDepth&&u>0&&u<1)return gripClock.DepthAtTime(TimeAtDistance(u));
             return fromDepth+(toDepth-fromDepth)*AviaryGeometry.Smooth(0,1,u);
         }
         internal double Depth(Bird bird){
@@ -1474,6 +1475,8 @@ namespace Tunek
             internal double Scale,Height,PartsAt;
             internal FlightTimingTrace Timing;
             internal GripClock Clock;
+            internal GripDepth Arc;
+            internal double DepthSpeed;
             internal LandingReachTrace ReachTrace;
             internal string Session;
         }
@@ -1511,21 +1514,47 @@ namespace Tunek
             MeasurePath(point);
             return true;
         }
+        void CaptureApproachDepth(double phase,double seconds){
+            if(direct.Valid&&fromDepth!=toDepth&&routeStart>0&&routeStart>=PushOff&&
+                phase>routeStart&&departure.Y==lastSupport.Y&&Math.Abs(lastSupport.X-departure.X)>=1){
+                // Take this sample before the clearance planner changes
+                // the arc. Repeated reports at this instant share it.
+                double window=Math.Min(.025,(phase-routeStart)*seconds);
+                direct.DepthSpeed=(DepthAt(AirProgress(phase))-
+                    DepthAt(AirProgress(phase-window/seconds)))/window;
+                if(!gripClock.HasDepth)direct.Arc=new GripDepth(pathLength,fromDepth,toDepth);
+            }
+        }
         void ContinueGripClock(Point point,double phase,double remaining,Vector measured){
             // Only a straight, previously revised, level leg has the
             // reference clock used here. Always run the clearance planner
             // first. Keep its solution on a turn, load or uncertain bound.
             if(!direct.Valid||direct.Begin<=0||direct.Begin<PushOff||direct.Turn<0||
-                direct.Depth!=toDepth||direct.Start.Y!=direct.Goal.Y||point.Y!=direct.Goal.Y||
+                direct.EndDepth!=toDepth||direct.Start.Y!=direct.Goal.Y||point.Y!=direct.Goal.Y||
                 plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||Blocked)return;
             double sign=Math.Sign(direct.Goal.X-direct.Start.X);
             double distance=sign*(point.X-departure.X);
             if(!(distance>=1&&sign*measured.X*remaining<=2.8*distance))return;
+            bool spatial=direct.Depth!=toDepth;
+            double dz=toDepth-fromDepth,chord2=distance*distance+dz*dz;
+            if(spatial){
+                if(direct.Arc==null&&!direct.Clock.HasDepth)return;
+                // Both coordinates advance monotonically. Their summed
+                // travel bounds the new arc even between sampled positions.
+                if(distance+Math.Abs(dz)>remaining*RevisionPixelsPerSecond||
+                    (measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining>2.8*2.8*chord2)return;
+            }
             var next=direct.Clock.Shift(Math.Abs(direct.Goal.X-direct.Start.X),direct.Rate,
                 (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),
-                sign*(point.X-direct.Goal.X),distance);
+                sign*(point.X-direct.Goal.X),distance,direct.Arc);
             if(!next.Active)return;
+            if(spatial){
+                double dx=next.EntryRate*distance;
+                if(!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8&&
+                    dx*dx+next.DepthSlope*next.DepthSlope<=2.8*2.8*chord2))return;
+            }
             gripClock=next;entryRate=next.EntryRate;
+            if(spatial)IntegratePath(point);
         }
         internal void CheckSupport(Bird b){
             if(!(Abroad&&!Travelling||Travelling&&outbound))return;
@@ -1585,6 +1614,7 @@ namespace Tunek
                             // change either the velocity or the foot pose.
                             if(same&&phase!=routeStart)to=supportOffset;
                             var oldGoal=HomeAnchor(perchStation)+to;
+                            if(airborne)CaptureApproachDepth(phase,seconds);
                             var velocity=RevisionSpeed(oldGoal,phase,seconds);
                             ContinueFeet(b,phase,phase);
                             fromDepth=Depth(b);
@@ -2482,7 +2512,9 @@ namespace Tunek
         double TimeAtDistance(double u){
             double length=TravelClock[PathSegments];
             if(length<.01||u==0||u==1)return u;
-            double target=SamplePath(TravelClock,u)/length;
+            // A depth correction already maps time to horizontal
+            // progress through the original 3D arc.
+            double target=gripClock.HasDepth?u:SamplePath(TravelClock,u)/length;
             // Split once at the junction of the launch and braking curves.
             double centre=DistanceAtTime(.5);
             if(target==centre)return .5;
@@ -2791,11 +2823,13 @@ namespace Tunek
         void IntegratePath(Point arrival,double turnHeight=0){
             var arc=turnHeight>0?new Point3D[pathLength.Length]:null;
             var previousPoint=departure;
+            double previousDepth=fromDepth;
             for(int i=1;i<pathLength.Length;i++){
                 double u=Knot(i);
                 var p=departure+(arrival-departure)*u;p.Y-=pathRise[i];
-                double dz=DepthAt(u)-DepthAt(Knot(i-1));
-                if(arc!=null)arc[i]=new Point3D(p.X-departure.X,p.Y-departure.Y,DepthAt(u)-fromDepth);
+                double z=DepthAt(u),dz=z-previousDepth;
+                previousDepth=z;
+                if(arc!=null)arc[i]=new Point3D(p.X-departure.X,p.Y-departure.Y,z-fromDepth);
                 pathLength[i]=pathLength[i-1]+Math.Sqrt((p-previousPoint).LengthSquared+dz*dz);
                 previousPoint=p;
             }
@@ -2907,6 +2941,7 @@ namespace Tunek
             var clock=TravelClock;
             int last=clock.Length-1;
             if(time==0||time==1||clock[last]<.01)return time;
+            if(gripClock.HasDepth)return gripClock.Progress(time);
             double distance=clock[last]*DistanceAtTime(time);
             int i=Array.BinarySearch(clock,distance);
             if(i>=0)return Knot(i);

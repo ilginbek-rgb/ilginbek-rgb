@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn Arbeit eine Untergrenze hat
+
+Wir nehmen an, dass in zwei Abschnitten jeweils 2 mL/kg Sauerstoff verbraucht werden. Sind die Verdunstung und die mögliche Abgabe oder Speicherung von Wärme bekannt, kann auch **zu wenig Arbeit** Energie in der Bilanz offenlassen. Die [Berechnung](src/HeatWaterBalance.cs) liefert jetzt beide Grenzen des möglichen Arbeitsbereichs.
+
+| Modellwerte pro kg | Erster Abschnitt | Zweiter Abschnitt |
+|---|---:|---:|
+| Bereitgestellte Energie, J | 8 | 8 |
+| Verdunstung, mg | 0,25 | 2 |
+| Verdunstungskühlung, J | 0,5 | 4 |
+| Trockene Wärmeabgabe + Speicherung, J | 6–6,25 | 1–1,25 |
+| Arbeit, J | 1,25–1,5 | 2,75–3 |
+
+Hier fließt die gesamte Arbeit in einen Anstieg der mechanischen Energie von 0,5 auf 4,5 J/kg. Die beiden Mindestwerte ergeben zusammen bereits 4. In der Mitte passt nur **1,75 J/kg**. Weitere Flugkosten könnten das Ergebnis verändern.
+
+Eine [unabhängige Rechnung](tests/CoolingPairChecks.cs) ergab in 41.041 von 99.476 möglichen Modellfällen eine positive Untergrenze. Bei 81 Kombinationen der beiden Wärmeobergrenzen im Beispiel erlaubten 45 eine gemeinsame Zwischenenergie. In neun Fällen war sie eindeutig. [Ausgabe mit `-HeatWork`](tests/Measure-Oxygen.ps1).
+
+[Messungen der Verdunstungskühlung bei Vielfarbensittichen und Rosakakadus](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivieren die gemeinsame Betrachtung von Wasser und Energie. Die Zahlen im Beispiel sind Modellannahmen. Daraus entsteht kein Flugzwang.
+
 ## Wohin die überschüssige Energie geht
 
 Im ersten Abschnitt des [bisherigen Beispiels](#ein-flug-mehrere-sauerstoffwerte) waren 1 J/kg Arbeit und 0,25 mg/kg Verdunstung vorgegeben. Mehrere Sauerstoffmengen passten dazu, weil die Summe aus trockener Wärmeabgabe und Wärmespeicherung steigen durfte. Jetzt lässt sich bei gleicher Arbeit eine Obergrenze für diese Summe angeben.

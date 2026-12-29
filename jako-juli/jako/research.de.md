@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Eine Verschiebung, zwei Achsen
+
+![Bisher betrug der Rückstand bis zu 19,684 Pixel in Flugrichtung und 46,043 Einheiten in der Tiefe. Jetzt folgt die Tiefe dem ursprünglichen Verlauf.](grip-depth.svg)
+
+**A** zeigt die [bisherige Berechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/9d00197fff923d96816c11531133710e89a6fcc8/jako-juli/jako). **B** behält den ursprünglichen dreidimensionalen Weg als Bezug bei. Beide Kurven zeigen die Abweichung vom Anflug auf einen festen Griffpunkt. Bei 400 px/s lag A in der Tiefe nach 1.110 ms am weitesten zurück, horizontal nach 1.610 ms. Die beiden Maxima lagen eine halbe Sekunde auseinander.
+
+Der Griffpunkt wechselt alle 250 ms zwischen 800 und 801 px bei einer festen Tiefe von 150 Einheiten. Die [Zeitberechnung](src/GripClock.cs) ordnet jedem Zeitpunkt die ursprüngliche Position auf der Bahn zu und ergänzt die horizontale Korrektur getrennt. Der [Flugplaner](src/RoomTravel.cs) misst die neue Bahn und prüft Eingangsgeschwindigkeit und Restzeit. Das gilt nur für kleine Verschiebungen auf einer bereits neu berechneten, freien Strecke ohne Höhenänderung. Bei Hindernissen oder Kontakt bleibt das bisherige Verfahren aktiv.
+
+An [2.100 Positionen](tests/ReturnedRailChecks.cs) bei drei Geschwindigkeiten, beiden horizontalen Richtungen und beiden Tiefenrichtungen stimmte die horizontale Bewegung mit einer unabhängigen Summe der Korrekturen überein. Die Tiefe wich um weniger als 0,00000001 Einheiten vom festen Zielverlauf ab. [Ausgabe mit `-Return`](tests/Measure-SupportEdge.ps1), Auswahl `AlternatingGrip` mit `WithDepth`. Die beiden Spalten mit `VsFixed` geben die Maxima getrennt an.
+
+[Landungen von Rosenköpfchen auf einer schwingenden Stange](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) liefern einen Vergleich für Anflug und Bremsung. Die Testwerte sind synthetisch. Die Ursache eines konkreten Flugproblems in der Nähe eines zweiten Vogels bleibt offen.
+
+## Ein Bild nach dem Blickwechsel
+
+Zwei Objekte waren zusammen sichtbar. Eines verschwand aus dem Blickfeld, während eine frühere Aufnahme noch verarbeitet wurde. Sie traf erst nach der Rückkehr des Blicks ein. Zählt sie als erste neue Sichtung?
+
+Der [Wortspeicher](src/LanguageMemory.cs) prüft nun den Aufnahmezeitpunkt. Ein älteres Bild kann weiterhin Hinweise auf eine Objektklasse liefern. Es kann die Lücke nicht überbrücken. In [96 Folgen](tests/MemberLossChecks.cs) sank die Zahl der Wortzuordnungen zu Paaren von 80 auf 64. Alle 16 entfallenen Zuordnungen hingen vom verspäteten Bild ab. Jedes Wort wurde weiterhin einmal gezählt. [Ausgabe mit `-TurnDelay`](tests/Measure-SightForecast.ps1).
+
+[Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) behandelt Vergleiche. [Die Studie zur Objektpermanenz bei einem Graupapagei](https://pubmed.ncbi.nlm.nih.gov/9090138/) untersucht das Fortbestehen verdeckter Objekte. Die Zeitregel ist eine technische Annahme.
+
 ## Die verbleibende Bremszeit
 
 Sieben Meldungen verschieben den bereits gewählten Griffpunkt alle 250 ms zwischen 800 und 801 px. Wir messen die größte Abweichung vom gleichen Anflug auf einen festen Punkt bei 800 px. Jede Zeile umfasst beide Richtungen mit 175 Messpunkten pro Anflug.

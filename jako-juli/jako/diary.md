@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · The branch never moved backwards
+
+The grip shifted one pixel sideways. It stayed at the same depth. Yet the simulated feet fell 46 units behind in depth. We reproduced that discrepancy on an empty path, with no second bird present.
+
+[The graph](research.md#one-shift-two-axes) shows why the earlier fix only helped on a flat route. Each update had started the journey into depth again. The new calculation keeps the original motion into depth. In this example the remaining difference along the screen was at most one pixel.
+
+We also [separated a late image from a new sighting](research.md#an-image-that-arrived-after-the-turn) and found [a case where the heat balance requires a minimum amount of work](biology.md#when-work-has-a-lower-bound). These are results from an isolated build. The live session, flight choices and contact with another bird remain untested here.
+
 ## 29 December 2026 · A branch moves one pixel
 
 On the way to a stationary branch, the feet had travelled 725 pixels after a second and a half. When the grip alternated between two neighbouring pixels, the old calculation put them at 713.33. Each little update started the braking calculation over again.

@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When work has a lower bound
+
+Suppose oxygen use is fixed at 2 mL/kg in each of two intervals. If we know how much water evaporates and how much heat can leave or remain in the body, even **too little work** can leave energy unaccounted for. The [calculation](src/HeatWaterBalance.cs) now returns both ends of the compatible work interval.
+
+| Synthetic quantities per kg | First interval | Second interval |
+|---|---:|---:|
+| Energy supplied, J | 8 | 8 |
+| Evaporation, mg | 0.25 | 2 |
+| Evaporative cooling, J | 0.5 | 4 |
+| Dry heat loss + storage, J | 6–6.25 | 1–1.25 |
+| Work, J | 1.25–1.5 | 2.75–3 |
+
+Here we assign all work to a rise in mechanical energy from 0.5 to 4.5 J/kg. The two minimum amounts already add to 4. Only **1.75 J/kg** fits in the middle. Other costs of flight could change this result.
+
+An [independent scan](tests/CoolingPairChecks.cs) found a positive lower bound in 41,041 of 99,476 feasible synthetic cases. Varying the two upper heat limits in this example gave 45 compatible pairs out of 81, nine with a unique middle energy. [Export with `-HeatWork`](tests/Measure-Oxygen.ps1).
+
+[Evaporative cooling measurements in mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate tracking water and energy together. These example coefficients are model assumptions. They impose no flight requirement on a bird.
+
 ## Where the surplus can go
 
 One path in the [previous calculation](#one-flight-several-oxygen-values) required 1 J/kg of work and 0.25 mg/kg of evaporation in the first interval. How could two oxygen volumes fit? Dry heat loss plus heat storage was free to increase. Now we can test a specified upper limit on their sum while holding work fixed.

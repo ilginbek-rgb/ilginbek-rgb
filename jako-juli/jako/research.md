@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One shift, two axes
+
+![In the previous code, a one-pixel grip shift led to separate lags of 19.684 pixels forward and 46.043 units in depth. The revised trajectory follows the original depth.](grip-depth.svg)
+
+**A** uses the [previous engine](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/9d00197fff923d96816c11531133710e89a6fcc8/jako-juli/jako). **B** keeps the original three-dimensional path as a reference. Both curves show differences from an approach to a fixed grip. At 400 px/s, A fell furthest behind in depth at 1,110 ms and horizontally at 1,610 ms. Those peaks occurred half a second apart.
+
+The grip alternates between 800 and 801 px every 250 ms, at a constant depth of 150 units. The [clock](src/GripClock.cs) retains the mapping from travel time to the original path and adds the horizontal correction separately. The [planner](src/RoomTravel.cs) measures the adjusted path and checks both incoming velocity and time remaining. This calculation applies only to small shifts on a clear, level, previously revised leg. Obstacles and contact still use the existing planner.
+
+Across [2,100 positions](tests/ReturnedRailChecks.cs) at three speeds, both horizontal directions and both directions in depth, horizontal motion matched an independent sum of corrections and depth matched the stationary reference within 0.00000001 units. [Export with `-Return`](tests/Measure-SupportEdge.ps1) and select `AlternatingGrip` and `WithDepth`. The two `VsFixed` columns give the separate peak deviations.
+
+[Lovebirds on moving perches](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) provide a comparison for the timing of approach and braking. The test distances and speeds are synthetic. This does not establish the cause of any particular flight near another bird.
+
+## An image that arrived after the turn
+
+Two objects appeared together. One disappeared from view while an earlier image was still being processed. That image reached the decoder after the gaze returned. Could it serve as the first fresh look?
+
+The [word memory](src/LanguageMemory.cs) now uses the capture time to answer that question. An older image can still contribute local class evidence. It cannot bridge the interruption. In [96 sequences](tests/MemberLossChecks.cs), pair associations fell from 80 to 64. All 16 removed associations depended on the delayed image. Every word was still counted once. [Export with `-TurnDelay`](tests/Measure-SightForecast.ps1).
+
+[Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) concerns comparisons. [Object permanence in one grey parrot](https://pubmed.ncbi.nlm.nih.gov/9090138/) concerns persistence of hidden objects. Neither establishes the timing rule used here.
+
 ## Keeping the braking time
 
 Seven reports move an already chosen grip between 800 and 801 px, one update every 250 ms. We measured the largest departure from an otherwise identical approach to a fixed grip at 800 px. Each row covers both directions, with 175 samples per approach.

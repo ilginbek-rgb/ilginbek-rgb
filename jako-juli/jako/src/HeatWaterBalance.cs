@@ -206,6 +206,39 @@ namespace Tunek
                 energyJPerMl,waterMgPerMl,latentJPerMg,evaporationMg);
             return choice.HasValue?(double?)choice.Value.CeilingJ:null;
         }
+        // Project both balances onto work. With only a lower heat bound
+        // every admissible oxygen volume can dissipate unused capacity.
+        // This gives all volumes able to supply SOME nonnegative work.
+        // A finite upper heat bound can then make zero work infeasible.
+        internal static Limits? WorkRange(Limits oxygenMl,double dryAndStorageMinJ,Limits waterNetMg,
+            double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg,double? dryAndStorageMaxJ){
+            Validate(dryAndStorageMaxJ,"dryAndStorageMaxJ",true);
+            if(dryAndStorageMaxJ<dryAndStorageMinJ)throw new ArgumentOutOfRangeException("dryAndStorageMaxJ");
+            var possible=AllocateWork(0,oxygenMl,dryAndStorageMinJ,waterNetMg,
+                energyJPerMl,waterMgPerMl,latentJPerMg,evaporationMg);
+            if(!possible.HasValue)return null;
+            double high=possible.Value.CeilingJ;
+            double? cap=evaporationMg.High,water=waterNetMg.High;
+            if(!dryAndStorageMaxJ.HasValue||!cap.HasValue&&!water.HasValue)return new Limits(0,high);
+
+            // Minimize eV - L min(cap, bV + water) - maxHeat. Before
+            // the kink the slope is e-Lb. After it the slope is e>0.
+            // Every intermediate work value is feasible by convexity.
+            var volume=possible.Value.PossibleOxygenMl;
+            double v=volume.Low.Value,e=energyJPerMl,b=waterMgPerMl,L=latentJPerMg;
+            if(water.HasValue&&e<Finite(L*b).Value){
+                double limit=volume.High.Value;
+                if(cap.HasValue)limit=Math.Min(limit,Finite(cap-water).Value/b);
+                v=Math.Max(v,limit);
+            }
+            double loss=water.HasValue?Finite(b*v+water).Value:cap.Value;
+            if(cap.HasValue)loss=Math.Min(loss,cap.Value);
+            double gain=Finite(e*v).Value,cooling=Finite(L*loss).Value;
+            double low=Finite(gain-cooling-dryAndStorageMaxJ).Value;
+            double scale=Math.Max(Math.Max(gain,Math.Abs(cooling)),Math.Abs(dryAndStorageMaxJ.Value));
+            if(low<=16*2.2204460492503131e-16*scale)low=0;
+            return new Limits(Math.Min(low,high),high);
+        }
         internal struct AerobicAllocation {
             internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
             internal Limits PossibleOxygenMl;

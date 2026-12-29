@@ -65,7 +65,64 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A camera observation starts before an intervening occlusion
+        // and reaches the object decoder after the gaze has returned.
+        static double[][] TurnDelayRows(){
+            var rows=new List<double[]>();
+            using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
+                var left=new BirdDetector.Proposal{Class=41,Bounds=new D.Rectangle(42,40,36,36)};
+                var middle=new BirdDetector.Proposal{Class=48,Bounds=new D.Rectangle(100,70,40,40)};
+                draw.Clear(D.Color.WhiteSmoke);draw.FillRectangle(D.Brushes.ForestGreen,left.Bounds);
+                draw.FillRectangle(D.Brushes.Crimson,middle.Bounds);
+                foreach(bool reversed in new[]{false,true})
+                foreach(bool slow in new[]{false,true})
+                foreach(bool turn in new[]{false,true})
+                foreach(bool late in new[]{false,true})
+                foreach(bool second in new[]{false,true})
+                for(int token=0;token<3;token++){
+                    var b=Fresh();var s=b.Attention.Language;
+                    var boxes=reversed?new[]{middle,left}:new[]{left,middle};
+                    Action<double,double> capture=(at,delay)=>{
+                        var start=MemberFrame(at,false);
+                        var end=MemberFrame(at+delay,false);
+                        var measured=RoomItem.MeasureField(boxes,image,EyeRoom.From(start));
+                        At(b,at+delay);s.See(b,EyeRoom.AtDelivery(end,measured),start.CameraAt,end.CameraAt,null);
+                    };
+                    capture(101,.125);
+                    At(b,101.25);s.RestrictSight(MemberFrame(101.25,turn),b);
+                    At(b,101.5);s.RestrictSight(MemberFrame(101.5,false),b);
+                    if(late)capture(101.1875,.375);
+                    capture(102,.125);
+                    if(second)capture(103,.125);
+                    double when=second?103.5:102.5;
+                    At(b,when);
+                    var episode=token==2?s.Begin(b,"m"):s.Begin(b,"m",clock:new WordClock(when,0,0,when-101));
+                    var speech=new List<HeardWord>{token==2?Symbol('x'):
+                        token==0?TimedSymbol('x',.26,.375):TimedSymbol('x',1.2,1.4)};
+                    if(!slow)s.Recognized(b,episode,speech);
+                    int visible=s.VisibleKinds(when).Length;
+                    At(b,when+10);if(slow)s.Recognized(b,episode,speech);s.Tick(b);
+                    var learned=Learned(b,'x');
+                    rows.Add(new[]{turn?1.0:0,late?1:0,second?1:0,token,reversed?1:0,slow?1:0,visible,
+                        episode.Comparison==null?0:1,learned.Voice.Heard,learned.Concepts.Mass,
+                        learned.PairLink==null?0:1,episode.Camera.Incomplete?1:0});
+                }
+            }
+            return rows.ToArray();
+        }
         static void MemberLossChecks(){
+            var turns=TurnDelayRows();
+            int acceptedTurns=0;
+            foreach(var r in turns){
+                bool turn=r[0]==1,late=r[1]==1,second=r[2]==1;
+                bool compared=!turn||second,learnedPair=!turn||second&&r[3]!=0;
+                if(r[6]!=(turn&&!second&&!late?1:2)||r[7]!=(compared?1:0)||r[8]!=1||
+                    r[9]!=(learnedPair?1:0)||r[10]!=(learnedPair?1:0)||r[11]!=0)
+                    throw new Exception("Delayed pair "+String.Join(",",r));
+                if(learnedPair)acceptedTurns++;
+            }
+            Check(turns.Length==96&&acceptedTurns==64,
+                "96 dizide geç ulaşan görüntü dönüşten sonraki görünüme eklenmiyor, iki yeni kare sonraki sözcüğü destekliyor");
             var rows=MemberLossRows();
             int counted=0;
             foreach(var r in rows){

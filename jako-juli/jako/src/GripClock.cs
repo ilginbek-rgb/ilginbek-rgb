@@ -2,11 +2,51 @@ using System;
 
 namespace Tunek
 {
+    // The original 3D arc is read-only. Retargeting can rebuild the
+    // planner's length table without changing this reference.
+    internal sealed class GripDepth
+    {
+        readonly double[] arc;
+        readonly double origin,delta;
+        internal readonly double MinScale,MaxScale;
+        internal GripDepth(double[] lengths,double from,double to){
+            arc=(double[])lengths.Clone();
+            origin=from;delta=to-from;
+            MinScale=double.PositiveInfinity;
+            for(int i=1;i<arc.Length;i++){
+                double scale=Scale(i);
+                MinScale=Math.Min(MinScale,scale);
+                MaxScale=Math.Max(MaxScale,scale);
+            }
+        }
+        double Knot(int i){
+            double t=i/(double)(arc.Length-1);
+            return t*t*(3-2*t);
+        }
+        // du/ds on the same piecewise arc as the original flight,
+        // for s measured in fractions of the total spatial distance.
+        double Scale(int i){
+            return arc[arc.Length-1]*(Knot(i)-Knot(i-1))/(arc[i]-arc[i-1]);
+        }
+        internal double Position(double gap,out double scale){
+            double distance=arc[arc.Length-1]*Life.Unit(1-gap);
+            int i=Array.BinarySearch(arc,distance);
+            i=i<0?~i:Math.Min(arc.Length-1,i+1);
+            scale=Scale(i);
+            return AviaryGeometry.Mix(Knot(i-1),Knot(i),(distance-arc[i-1])/(arc[i]-arc[i-1]));
+        }
+        internal double At(double u){return origin+delta*u*u*(3-2*u);}
+        internal double Tangent(double u){return 6*delta*u*(1-u);}
+    }
+
     // Continuation of an already revised, level, unobstructed approach.
     // The chosen grip, elapsed time and touchdown time are external inputs.
     internal struct GripClock
     {
         double length,rate,fraction,a,b,c,span;
+        GripDepth depth;
+        internal bool HasDepth {get{return depth!=null;}}
+        internal double DepthSlope {get;private set;}
         internal bool Active {get{return span>0;}}
         internal double EntryRate {get;private set;}
 
@@ -14,10 +54,17 @@ namespace Tunek
         // the original two-part clock and add only the remaining distance
         // from the changes in endpoint. Each change starts and ends with
         // zero added velocity and acceleration.
+        double ArcGap(double x){
+            return x>=.5?x*x*(3-rate+(rate-2)*x):
+                x*x*x*(16-5*rate-(3-rate)*x*(12-8*x));
+        }
+        internal double DepthAtTime(double time){
+            double scale;
+            return depth.At(depth.Position(ArcGap((1-time)*fraction),out scale));
+        }
         double Gap(double d){
-            double x=d*fraction;
-            double prior=x>=.5?length*x*x*(3-rate+(rate-2)*x):
-                length*x*x*x*(16-5*rate-(3-rate)*x*(12-8*x));
+            double scale,gap=ArcGap(d*fraction);
+            double prior=length*(depth==null?gap:1-depth.Position(gap,out scale));
             return prior+d*d*d*(a+d*(b+c*d));
         }
         internal double Progress(double time){
@@ -29,28 +76,41 @@ namespace Tunek
             double x=-q/(2*r);
             return x>low&&x<high?Math.Min(end,p+x*(q+r*x)):end;
         }
-        bool Forward(){
-            double f=fraction,s=length*f*f*f;
+        bool Forward(double projected){
+            double f=fraction,s=projected*f*f*f;
             double A=a+s*(16-5*rate),B=b-12*s*f*(3-rate),C=c+8*s*f*f*(3-rate);
             // During braking, the speed divided by d² and the magnitude
             // of deceleration divided by d are both quadratic. Checking
             // the interval between samples matters near touchdown.
             double end=Math.Min(1,.5/f);
             if(!(Minimum(3*A,4*B,5*C,0,end)>0&&Minimum(6*A,12*B,20*C,0,end)>=0))return false;
-            double slope=3*A+4*B+5*C;
+
             if(f>.5){
                 // On the earlier part, bound the two velocity terms
                 // separately. An inconclusive lower bound falls back to
                 // the ordinary measured approach.
-                double baseMin=length*f*Math.Min(rate,1.5-.25*rate);
+                double baseMin=projected*f*Math.Min(rate,1.5-.25*rate);
                 if(!(baseMin+Math.Min(0,Minimum(3*a,4*b,5*c,end,1))>0))return false;
-                slope=length*f*f*(2*(3-rate)+3*(rate-2)*f)+3*a+4*b+5*c;
             }
-            EntryRate=slope/span;
+            return true;
+        }
+        bool Entry(){
+            double f=fraction;
+            double slope=f>.5?f*f*(2*(3-rate)+3*(rate-2)*f):
+                f*f*f*(3*(16-5*rate)-f*(3-rate)*(48-40*f));
+            double scale=1;
+            if(depth!=null){
+                // Between knots both tests are linear in the projection
+                // scale. Check its extrema rather than a sampled speed.
+                if(!Forward(length*depth.MinScale)||!Forward(length*depth.MaxScale))return false;
+                double u=depth.Position(ArcGap(f),out scale);
+                DepthSlope=depth.Tangent(u)*scale*slope;
+            }else if(!Forward(length))return false;
+            EntryRate=(length*scale*slope+3*a+4*b+5*c)/span;
             return EntryRate>0&&EntryRate<=2.8;
         }
         internal GripClock Shift(double previousLength,double previousRate,double remainingFraction,
-            double change,double distance){
+            double change,double distance,GripDepth profile=null){
             if(!(previousLength>0&&previousRate>=0&&previousRate<=2.8&&remainingFraction>0&&
                 remainingFraction<1&&distance>=1&&Math.Abs(change)<=1.5))return default(GripClock);
             double f=remainingFraction,f3=f*f*f;
@@ -58,11 +118,11 @@ namespace Tunek
             // Rebase three coefficients instead of keeping a report list.
             var next=new GripClock{
                 length=Active?length:previousLength,rate=Active?rate:previousRate,
-                fraction=Active?fraction*f:f,
+                fraction=Active?fraction*f:f,depth=Active?depth:profile,
                 a=a*f3+10*change,b=b*f3*f-15*change,c=c*f3*f*f+6*change
             };
             next.span=next.Gap(1);
-            if(!(Math.Abs(next.span-distance)<=1e-8&&next.Forward()))return default(GripClock);
+            if(!(Math.Abs(next.span-distance)<=1e-8&&next.Entry()))return default(GripClock);
             return next;
         }
     }

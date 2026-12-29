@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir kayma, iki eksen
+
+![Önceki hesapta en büyük gecikme ileri yönde 19,684 piksel, derinlikte 46,043 birimdi. Yeni hesapta derinlik sabit hedefe giden uçuşla örtüşüyor.](grip-depth.svg)
+
+**A** [önceki motorun](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/9d00197fff923d96816c11531133710e89a6fcc8/jako-juli/jako) hesabı. **B** ilk üç boyutlu yolu temel alıyor. İki eğri de sabit bir kavrama noktasına yaklaşmadan farkı gösteriyor. Giriş hızı 400 piksel/sn iken A en çok derinlikte 1.110 ms'de, yatayda 1.610 ms'de geride kaldı. İki tepe arasında yarım saniye var.
+
+Kavrama noktası 150 birim derinlikte sabit kalırken her 250 ms'de 800 ile 801 piksel arasında gidip geliyor. [Zaman hesabı](src/GripClock.cs) ilk yolun her anına karşılık gelen konumu koruyup yatay düzeltmeyi ayrıca ekliyor. [Uçuş motoru](src/RoomTravel.cs) düzeltilen yolu ölçüyor, giriş hızına ve kalan süreye bakıyor. Bu yöntem yalnız daha önce yeniden hesaplanmış, yüksekliği değişmeyen engelsiz uçuş bölümündeki küçük kaymalarda geçerli. Engel veya temas varsa önceki yöntem kullanılıyor.
+
+Üç giriş hızında, yatayda iki yönde ve derinliğin hem arttığı hem azaldığı uçuşlarda [2.100 konumu](tests/ReturnedRailChecks.cs) inceledik. Yatay hareket bağımsız hesaplanan düzeltmelerin toplamıyla uyumluydu. Derinlik sabit hedefe giden uçuştan 0,00000001 birimden az saptı. [`-Return` çıktısında](tests/Measure-SupportEdge.ps1) `WithDepth` açık olan `AlternatingGrip` satırlarına bakılabilir. Adında `VsFixed` geçen iki sütun en büyük sapmaları ayrı ayrı veriyor.
+
+[Hareketli dala konan sevda papağanları](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) yaklaşma ve frenleme zamanlaması için karşılaştırma sağlıyor. Buradaki hız ve mesafeler yapay. Bu ölçüm, ikinci kuşun yakınındaki belirli bir uçuş sorununun nedenini tek başına göstermiyor.
+
+## Bakış döndükten sonra gelen kare
+
+İki nesne birlikte görünüyordu. Daha önce alınan bir kare hâlâ işlenirken nesnelerden biri gözden kayboldu. Kare ancak bakış geri döndükten sonra ulaştı. Bu, dönüşten sonraki ilk gözlem sayılabilir mi?
+
+[Sözcük belleği](src/LanguageMemory.cs) artık karenin alındığı zamanı denetliyor. Eski görüntü bir nesnenin sınıfını doğrulamaya katkıda bulunabiliyor. Ancak kesintiyi kapatamıyor. [96 dizide](tests/MemberLossChecks.cs) sözcüklerin nesne çiftleriyle eşleşme sayısı 80'den 64'e indi. Çıkan 16 eşleşmenin tamamı geç gelen kareye dayanıyordu. Duyulan her sözcük yine bir kez sayıldı. [Çıktı için `-TurnDelay`](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies'in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) karşılaştırmayı, [bir Afrika grisinde nesne sürekliliği çalışması](https://pubmed.ncbi.nlm.nih.gov/9090138/) ise gözden kaybolan nesnenin varlığını sürdürmesini ele alıyor. Buradaki zamanlama kuralı teknik bir tercih.
+
 ## Frenleme için kalan süre
 
 Önceden seçilen kavrama noktası 250 ms arayla gelen yedi bildirimde 800 ile 801 piksel arasında değişti. Aynı uçuşun 800 pikselde sabit bir dala yönelen hâlinden en büyük sapmayı ölçtük. Her satır iki yönü kapsıyor. Her yaklaşmada 175 konum ölçüldü.

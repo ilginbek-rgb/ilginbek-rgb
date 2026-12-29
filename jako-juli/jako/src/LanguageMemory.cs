@@ -728,6 +728,7 @@ namespace Tunek
                 // The turn removed evidence between captures. The first
                 // clear view afterwards cannot pair with the pre-turn view.
                 missingMember=partialWordField=true;
+                lastWithdrawal=bird.ObservationTime;
                 bool fresh=frame!=null&&track.Visible(bird.ObservationTime)&&
                     CareReading.Recent(frame.At,lastFrame,SightLifetime)&&!bird.Paused&&bird.Action!=Act.Uyuyor;
                 if(fresh&&track.Previous!=null)
@@ -762,6 +763,7 @@ namespace Tunek
         // Unique referents require two complete views. A local object or
         // class can remain valid when another member has disappeared.
         bool missingMember,partialWordField;
+        double lastWithdrawal=Double.NegativeInfinity;
         double lastCapture=Double.NegativeInfinity;
         double lastVisualOutcome=Double.NegativeInfinity;
         double seriesStart=Double.PositiveInfinity;
@@ -777,6 +779,7 @@ namespace Tunek
             LaterObjects.Interrupt();
             Covered.Clear();views.Clear();
             CameraSeries++;
+            lastWithdrawal=Double.NegativeInfinity;
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             recentContexts.Clear();
@@ -806,7 +809,11 @@ namespace Tunek
             if(captured<seriesStart||!VisualClock.By(captured,lastCapture+SightLifetime))seriesStart=captured;
             bool unresolved=observation.Unresolved;
             openingIncomplete=unresolved||observation.LostAtDelivery;
-            bool missing=openingIncomplete||observation.LostMember;
+            // A capture still in the decoder when the gaze lost a member
+            // can confirm a local class. It cannot count as a fresh view
+            // of the set after the interruption or bridge a word across it.
+            bool missing=openingIncomplete||observation.LostMember||
+                !VisualClock.By(lastWithdrawal,captured);
             partialWordField=missingMember||missing;
             missingMember=missing;
             // Only distinct accepted captures can bridge a gap. Measure the
@@ -1491,6 +1498,7 @@ namespace Tunek
         }
         public void Clear(){
             LaterObjects.Clear();
+            lastWithdrawal=Double.NegativeInfinity;
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             Covered.Clear();views.Clear();

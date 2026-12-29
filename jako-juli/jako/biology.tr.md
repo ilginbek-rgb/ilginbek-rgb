@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yapılan işin alt sınırı
+
+İki zaman aralığında da oksijen tüketimini 2 mL/kg olarak sabitleyelim. Buharlaşan su ile vücuttan çıkabilecek veya vücutta depolanabilecek ısıyı biliyorsak **gereğinden az iş** yapıldığında da enerjinin bir kısmı açıklanamayabilir. [Hesap](src/HeatWaterBalance.cs) artık bu koşullara uyan iş miktarının iki sınırını da veriyor.
+
+| Kilogram başına model değerleri | İlk aralık | İkinci aralık |
+|---|---:|---:|
+| Sağlanan enerji, J | 8 | 8 |
+| Buharlaşma, mg | 0,25 | 2 |
+| Buharlaşmayla kaybedilen ısı, J | 0,5 | 4 |
+| Kuru ısı kaybı + depolanan ısı, J | 6–6,25 | 1–1,25 |
+| İş, J | 1,25–1,5 | 2,75–3 |
+
+Bu örnekte işin tamamı mekanik enerjiyi 0,5'ten 4,5 J/kg'a yükseltiyor. İki alt sınırın toplamı zaten 4. Dolayısıyla ara noktada yalnız **1,75 J/kg** mümkün. Uçuşun diğer enerji maliyetleri hesaba katıldığında sonuç değişebilir.
+
+[Bağımsız taramada](tests/CoolingPairChecks.cs) denge kurulabilen 99.476 yapay örneğin 41.041'inde işin alt sınırı sıfırdan büyüktü. Tablodaki iki ısı üst sınırını değiştirince 81 birleşimin 45'inde ortak bir ara enerji bulundu. Dokuzunda tek bir değer mümkündü. [Çıktı için `-HeatWork`](tests/Measure-Oxygen.ps1).
+
+[Avustralya'da iki papağan türünün buharlaşmayla soğumasına ilişkin ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) su ve enerjiyi birlikte izleme gerekçesini destekliyor. Örnekteki sayılar model varsayımı. Bu hesap kuşa uçma zorunluluğu getirmiyor.
+
 ## Artan enerji nereye gider?
 
 [Önceki örneğin](#bir-uçuş-birden-fazla-oksijen-değeri) ilk bölümünde iş 1 J/kg, buharlaşma 0,25 mg/kg idi. Birden fazla oksijen miktarı bu koşullara uyuyordu. Çünkü kuru yolla verilen ısı ile vücutta depolanan ısının toplamı artabiliyordu. Şimdi yapılan işi sabit tutup bu toplama bir üst sınır koyabiliyoruz.

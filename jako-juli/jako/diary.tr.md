@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dal geriye gitmedi
+
+Kavrama noktası yana bir piksel kaydı. Derinliği aynı kaldı. Buna rağmen simülasyondaki ayaklar derinlik yönünde 46 birim geride kaldı. Bu farkı ikinci bir kuşun bulunmadığı boş bir uçuş yolunda da ölçtük.
+
+[Grafikte](research.tr.md#bir-kayma-iki-eksen) önceki düzeltmenin neden yalnız derinlik değişmeyen uçuşta işe yaradığı görülüyor. Her bildirimde motor derinlik hareketini baştan başlatıyordu. Artık o hareketin zamanlaması korunuyor. Bu örnekte ekrandaki yatay sapma en fazla bir piksel oldu.
+
+Ayrıca [geç ulaşan bir kareyi yeni bir karşılaşmadan ayırdık](research.tr.md#bakış-döndükten-sonra-gelen-kare) ve [ısı dengesinin yapılan işe alt sınır getirdiği bir örneği](biology.tr.md#yapılan-işin-alt-sınırı) hesapladık. Çalışma ayrı bir kopyada yürütüldü. Canlı oturuma, uçuş kararlarına ve diğer kuşla temasa müdahale edilmedi.
+
 ## 29 Aralık 2026 · Dal bir piksel oynayınca
 
 Sabit bir dala yaklaşırken ayaklar bir buçuk saniyede 725 piksel yol almıştı. Kavrama noktası yan yana iki piksel arasında gidip gelince eski hesapta bu mesafe 713,33 piksele düştü. Her küçük kaymada motor frenlemeyi baştan hesaplıyordu.

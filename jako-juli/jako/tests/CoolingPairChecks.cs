@@ -63,7 +63,56 @@ namespace Tunek
             rows.Add(CoolingPair(new Limits(.25,.5),new Limits(1.5,1.75)));
             return rows.ToArray();
         }
+        static double?[][] HeatWorkRows(){
+            var rows=new List<double?[]>();
+            var air=new Limits(2,2);
+            // Fixed oxygen, evaporation and endpoint energies. The middle
+            // energy lies between .5 and 4.5, so both increments are positive
+            // or zero. Only for this example do we equate them to work.
+            for(int i=0;i<=8;i++)for(int j=0;j<=8;j++){
+                double first=6+i/16.0,second=1+j/16.0;
+                var a=HeatWaterBalance.WorkRange(air,6,new Limits(-1.75,-1.75),4,1,2,new Limits(.25,.25),first).Value;
+                var b=HeatWaterBalance.WorkRange(air,1,new Limits(0,0),4,1,2,new Limits(2,2),second).Value;
+                var left=new Limits(.5+a.Low,.5+a.High);
+                var right=new Limits(4.5-b.High,4.5-b.Low);
+                var mid=left.Common(right);
+                rows.Add(new double?[]{first,second,a.Low,a.High,b.Low,b.High,
+                    mid.HasValue?mid.Value.Low:null,mid.HasValue?mid.Value.High:null});
+            }
+            return rows.ToArray();
+        }
+        static void HeatWorkChecks(){
+            var rows=HeatWorkRows();
+            int fit=0,single=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                double? first=null,last=null;
+                for(int k=8;k<=72;k++){
+                    double m=k/16.0;
+                    double d1=8-.5-(m-.5),d2=8-4-(4.5-m);
+                    if(d1<6||d2<1||d1>r[0]||d2>r[1])continue;
+                    if(!first.HasValue)first=m;
+                    last=m;
+                }
+                if(r[6]!=first||r[7]!=last)throw new Exception("Middle energy "+i);
+                if(first.HasValue){fit++;if(first==last)single++;}
+            }
+            var example=rows[40];
+            Check(rows.Length==81&&fit==45&&single==9&&example[2]==1.25&&example[3]==1.5&&
+                example[4]==2.75&&example[5]==3&&example[6]==1.75&&example[7]==1.75,
+                "Sabit oksijende 81 ısı çiftinin 45'inde ortak ara enerji var, dokuzunda tek değer kalıyor");
+            var air=new Limits(0,2);var loss=new Limits(0,1);var free=new Limits();
+            var kink=HeatWaterBalance.WorkRange(air,-1,new Limits(-3,-2),1,2,1,loss,0).Value;
+            var fixedAir=new Limits(1,1);
+            Check(kink.Low==.5&&kink.High==2.5&&
+                HeatWaterBalance.WorkRange(fixedAir,0,free,4,0,2,free,1).Value.Low==0&&
+                HeatWaterBalance.WorkRange(fixedAir,0,free,4,0,2,loss,1).Value.Low==1&&
+                HeatWaterBalance.WorkRange(fixedAir,0,loss,4,0,2,free,1).Value.Low==1&&
+                HeatWaterBalance.WorkRange(fixedAir,0,loss,4,0,2,loss,null).Value.Low==0,
+                "En küçük iş iç noktada oluşabiliyor, açık su veya ısı üst sınırları doğru ayrılıyor");
+        }
         static void CoolingPairChecks(){
+            HeatWorkChecks();
             var rows=CoolingPairRows();
             int possible=0;
             for(int i=0;i<121;i++){
@@ -132,19 +181,32 @@ namespace Tunek
             var bounds=new List<Limits>();var nets=new List<Limits>();
             for(int i=0;i<=3;i++)for(int j=i;j<=3;j++)bounds.Add(new Limits(i,j));
             for(int i=-3;i<=2;i++)for(int j=i;j<=2;j++)nets.Add(new Limits(i,j));
-            int total=0,found=0,capped=0,unique=0,raised=0,lowered=0;
+            int total=0,found=0,positive=0,capped=0,unique=0,raised=0,lowered=0;
             foreach(var oxygen in bounds)foreach(var loss in bounds)foreach(var net in nets)
             foreach(int energy in new[]{1,2,4,6})for(int w=0;w<=2;w++)
             for(int latent=1;latent<=3;latent++)foreach(int dry in new[]{-1,0,3}){
-                double? best=null;
+                double? best=null,least=null;
                 for(double v=oxygen.Low.Value;v<=oxygen.High;v+=.5)
                 for(double e=loss.Low.Value;e<=loss.High;e+=.5){
                     double water=e-w*v,work=energy*v-latent*e-dry;
-                    if(water>=net.Low&&water<=net.High&&work>=0)best=Math.Max(best??0,work);
+                    if(water<net.Low||water>net.High)continue;
+                    // Scan all water-compatible corners, including negative
+                    // work, before clipping the projected range to zero.
+                    least=Math.Min(least??double.PositiveInfinity,work-1);
+                    if(work>=0)best=Math.Max(best??0,work);
                 }
                 var answer=HeatWaterBalance.WorkCeiling(oxygen,dry,net,energy,w,latent,loss);
                 if(answer!=best)throw new Exception("Cooling bound "+total);
+                var range=HeatWaterBalance.WorkRange(oxygen,dry,net,energy,w,latent,loss,dry+1);
+                if(range.HasValue!=best.HasValue)throw new Exception("Work existence "+total);
                 if(best.HasValue){
+                    double begin=Math.Max(0,least.Value);
+                    if(!Near(range.Value.Low.Value,begin)||!Near(range.Value.High.Value,best.Value)||
+                        !HeatWaterBalance.AllocateWork(begin,oxygen,dry,net,energy,w,latent,loss,dry+1).HasValue||
+                        !HeatWaterBalance.AllocateWork(best.Value,oxygen,dry,net,energy,w,latent,loss,dry+1).HasValue||
+                        begin>0&&HeatWaterBalance.AllocateWork(begin-1e-7,oxygen,dry,net,energy,w,latent,loss,dry+1).HasValue)
+                        throw new Exception("Work endpoints "+total);
+                    if(begin>0)positive++;
                     double request=.5*best.Value;
                     var match=HeatWaterBalance.AllocateWork(request,oxygen,dry,net,energy,w,latent,loss);
                     if(!match.HasValue)throw new Exception("Missing feasible work "+total);
@@ -199,6 +261,7 @@ namespace Tunek
                 }
                 total++;
             }
+            Check(positive==41041,"99.476 uyumlu aralığın 41.041 tanesinde pozitif bir iş alt sınırı gerekiyor");
             Check(capped==76584&&unique==27183&&raised==255&&lowered==28108,
                 "Isı üst sınırıyla 76.584 çözüm kalıyor, 27.183 çözümde tek oksijen değeri var");
             Check(total==226800&&found==99476,
