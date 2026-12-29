@@ -13,6 +13,10 @@
  * - The contact is mutual when each program's stretch names the other's session and the two
  *   stretches overlap by a positive time.
  *
+ * Inside the shared nest hollow (28 Dec 2026) both birds stand on a support behind the plane of the
+ * room. Each vent is then measured from that support: its height, and its depth (`depthPx`), which
+ * Jako's published vent already contains and this bird's does not (its drawing does not move back).
+ *
  * Mutual contact is a geometry only. This bird's body feels it through the skin of its vent (the
  * hypothalamus, hypo.ts: receptors that adapt, synapses that tire) for as long as it goes on; no
  * sperm passes by it alone: that needs the male's ejaculation and her open cloaca, which neither
@@ -31,23 +35,30 @@ export const PEER_TILT_DEG = 21;
 /** Share of this bird's depth that shows as height in its own projection (agreed). */
 export const OWN_DEPTH_DROP = 0.3;
 
-/** A vent in a frame both programs can compare: x right, `down` from the branch, depth. */
+/** A vent in a frame both programs can compare: x right, `down` from the support, depth (0: the plane of the room). */
 export interface CommonVent {
   x: number;
   down: number;
   depth: number;
 }
 
-/** This bird's vent in the common frame; `perchMidY` the middle of its branch, physical px. */
-export function ownCommon(v: Vent, perchMidY: number): CommonVent {
-  return { x: v.x, down: v.y - perchMidY - OWN_DEPTH_DROP * v.z, depth: v.z };
+/**
+ * This bird's vent in the common frame; `anchorY` the middle height of what it stands on (its branch,
+ * or a place inside the hollow), physical px; `depthPx` how deep that lies (0 on its own branch).
+ */
+export function ownCommon(v: Vent, anchorY: number, depthPx = 0): CommonVent {
+  return { x: v.x, down: v.y - anchorY - OWN_DEPTH_DROP * v.z, depth: v.z + depthPx };
 }
 
-/** The neighbour's vent turned out of its program's tilted view into the common frame. */
-export function peerCommon(v: Vent, perchMidY: number): CommonVent {
+/**
+ * The neighbour's vent turned out of its program's tilted view into the common frame. Its program moves
+ * it back along its line of sight by the depth of its support (`depthPx` of its file), so that is taken off before the turn.
+ */
+export function peerCommon(v: Vent, anchorY: number, depthPx = 0): CommonVent {
   const t = (PEER_TILT_DEG * Math.PI) / 180;
-  const dy = v.y - perchMidY;
-  return { x: v.x, down: Math.cos(t) * dy - Math.sin(t) * v.z, depth: Math.sin(t) * dy + Math.cos(t) * v.z };
+  const dy = v.y - anchorY;
+  const z = v.z - depthPx;
+  return { x: v.x, down: Math.cos(t) * dy - Math.sin(t) * z, depth: Math.sin(t) * dy + Math.cos(t) * z + depthPx };
 }
 
 export function ventDistance(a: CommonVent, b: CommonVent): number {
@@ -71,9 +82,9 @@ export class VentContactTracker {
 
   /**
    * One look at the neighbour: `localMs` this program's clock, `own` this bird's vent (null in
-   * flight), `perchMidY` the middle of this bird's branch (physical px).
+   * flight), `anchorY` and `depthPx` the height and depth of what this bird stands on (physical px).
    */
-  sample(localMs: number, own: Vent | null, neighbour: NeighbourBird | null, perchMidY: number): void {
+  sample(localMs: number, own: Vent | null, neighbour: NeighbourBird | null, anchorY: number, depthPx = 0): void {
     const peer = neighbour?.vent;
     if (!neighbour || !peer || !own) return this.cut();
     if (this.stretch && this.stretch.peerSession !== neighbour.session) this.cut();
@@ -87,7 +98,7 @@ export class VentContactTracker {
       // Too long since the last counted sample, on either clock.
       if (localMs - this.lastLocalMs > SAMPLE_GAP_MAX_MS || neighbour.utcMs - this.lastPeerMs > SAMPLE_GAP_MAX_MS) this.cut();
     }
-    if (ventDistance(ownCommon(own, perchMidY), peerCommon(peer, perchMidY)) > VENT_CONTACT_PX) return this.cut();
+    if (ventDistance(ownCommon(own, anchorY, depthPx), peerCommon(peer, anchorY, neighbour.depthPx ?? 0)) > VENT_CONTACT_PX) return this.cut();
     if (!this.stretch) this.stretch = { peerSession: neighbour.session, fromUtcMs: localMs, toUtcMs: neighbour.utcMs };
     else this.stretch.toUtcMs = neighbour.utcMs;
     this.lastLocalMs = localMs;

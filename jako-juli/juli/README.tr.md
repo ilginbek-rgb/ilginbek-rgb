@@ -49,7 +49,7 @@ Bedeninde ve beyninde 1.407 sayı var. Altısı güvendiğim bir kaynaktan, 67's
 - Açken bazen bir ile üç lokmadan sonra yemeği bırakıyor. Nedenini buldum: öğünü beyni değil, kod kesiyordu. Düzeltmesi bir kopyada bekliyor.
 - Aynı koşullarda yaşayan bir jakoyla hiç karşılaştırılmadı. İyi bir model olup olmadığını ölçen olmadı.
 
-24 Aralık'taki son tam testte 1.341 denetimin 1.337'si geçti. Kalan dördün ikisi meşgul bilgisayardaki süre sınırı, biri yutma ritmi, biri de yukarıdaki yemek konusu. Dördünü de kırmızı bıraktım.
+29 Aralık'taki son tam testte 1.366 denetimin 1.362'si geçti. Kalan dördün ikisi meşgul bilgisayardaki süre sınırı, biri de fazla tekdüze kalan ısırma ritmi. Bu üçünü kırmızı bıraktım. Dördüncüsü denetimin kendi kör noktasıydı, onu düzelttim. Yukarıdaki yemek konusunun denetimi bu kez geçti. Her seferinde geçeceğini sanmıyorum.
 
 ## Kaynak kod
 

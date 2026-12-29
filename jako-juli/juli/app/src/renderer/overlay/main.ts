@@ -125,7 +125,9 @@ async function start(): Promise<void> {
     if (room === null || !parts || parts.length === 0) return;
     lastBodyMs = nowMs;
     const vent = scene.birdVent();
-    bridge.reportBody(vent ? { room, parts, vent } : { room, parts });
+    const depth = scene.birdDepth();
+    const place = scene.birdPlace();
+    bridge.reportBody({ room, parts, ...(vent ? { vent } : {}), ...(depth ? { depth } : {}), ...(place === undefined ? {} : { place }) });
   };
   // The surfaces it draws, as triangles, for the shared P3D1 file (main writes it). Once a
   // second: the neighbour drops a file older than 3 s, and the bird moves.
@@ -137,7 +139,8 @@ async function start(): Promise<void> {
     const room = scene.room;
     const tri = scene.sceneTriangles();
     if (room === null || !tri) return;
-    bridge.reportScene({ room, ...tri });
+    const place = scene.birdPlace();
+    bridge.reportScene({ room, ...tri, ...(place === undefined ? {} : { place }) });
   };
   const ack = (tick: number): void => {
     if (tick === lastAck) return;

@@ -64,6 +64,10 @@ export interface BodyReport {
   parts: BodyPartBox[];
   /** The vent (cloaca) of the drawn skin (room DIP, y down; z the drawn depth). */
   vent?: { x: number; y: number; z: number };
+  /** The nearest and the farthest drawn point of the body from the viewer (DIP, larger is nearer; 0 the plane of the room). */
+  depth?: { near: number; far: number };
+  /** The surface the bird stands on in this drawing (its id; null: on none, it flies). The core may be further on by the time this is read. */
+  place?: string | null;
 }
 
 /** Most parts one report may hold. */
@@ -138,7 +142,7 @@ export interface PapaganBridge {
   /** Overlay only: where the parts of the bird it draws are now (published for the neighbouring bird). */
   reportBody?(report: BodyReport): void;
   /** The surfaces the overlay draws, as triangles, for the shared P3D1 file. */
-  reportScene?(report: { room: string; positions: Float32Array; colours: Uint8Array; indices: Uint32Array }): void;
+  reportScene?(report: { room: string; positions: Float32Array; colours: Uint8Array; indices: Uint32Array; place?: string | null }): void;
   openPanel(tab?: string): void;
   exportSave(): Promise<{ ok: boolean; path?: string; messageTr?: string }>;
   deleteAllData(): Promise<{ ok: boolean; messageTr?: string }>;

@@ -349,6 +349,100 @@ describe('what the habitat files say of the hollow', () => {
   });
 });
 
+/**
+ * Written down on 28 December 2026 before the first run, after the Jako project asked for it: with
+ * made-up frames, a file that says `inNest` while the body is entirely outside the nest. Until that
+ * day the word alone was believed, and a bird three nests away was solid only inside the hollow:
+ * another body could pass through it. Where a body is, is what its place says.
+ */
+describe('a word about the hollow and the place of the body', () => {
+  const claim = (x: number, y: number, inNest: boolean, parts: boolean): string => {
+    const at = (dx: number, dy: number, width: number, height: number): { x: number; y: number; width: number; height: number } => ({ x: x + dx - width / 2, y: y + dy - height / 2, width, height });
+    return JSON.stringify({
+      version: 1,
+      id: 'jako',
+      session: 's',
+      utcMs: NOW - 100,
+      body: at(0, 0, 130, 140),
+      perch: { x0: 1295, y0: 954, x1: 1883, y1: 959 },
+      ...(parts ? { bodyParts: [{ part: 'body', ...at(0, 0, 80, 90) }, { part: 'head', ...at(40, -45, 50, 50) }, { part: 'tail', ...at(-40, 45, 50, 50) }] } : {}),
+      ...(inNest ? { inNest: true } : {}),
+    });
+  };
+  const told = (raw: string, nest: string): OutsideBody[] => buildOutside('main', parseNeighbour(raw, NOW, 'papagan-1'), parseNest(nest, NOW), (q) => q).bodies.filter((b) => b.id.startsWith('neighbour'));
+
+  it.each([
+    ['the proposed hollow', BIG_NEST, CAVITY],
+    ['the shared log', LOG_NEST_WITH_RIM, LOG_CAVITY],
+  ])('%s: "inside" holds for a body that is there, never for one entirely outside; without the word it is in the room', (_name, raw, cavity) => {
+    const wood = (parseNest(raw, NOW) as NestInfo).body;
+    let outside = 0;
+    let within = 0;
+    for (const parts of [false, true]) {
+      for (let x = 5; x < 1920; x += 35) {
+        for (let y = 5; y < 1032; y += 35) {
+          const bodies = told(claim(x, y, true, parts), raw);
+          expect(bodies.length).toBe(parts ? 4 : 1);
+          // All of one bird is in one place: its outline and every part of it.
+          expect(new Set(bodies.map((b) => b.hollow === true)).size).toBe(1);
+          const hollow = bodies[0]?.hollow === true;
+          const apart = x + 65 < wood.x || x - 65 > wood.x + wood.width || y + 70 < wood.y || y - 70 > wood.y + wood.height;
+          if (apart) {
+            outside++;
+            expect(hollow).toBe(false);
+          }
+          if (x > cavity.x && x < cavity.x + cavity.width && y > cavity.y && y < cavity.y + cavity.height) {
+            within++;
+            expect(hollow).toBe(true);
+          }
+          expect(told(claim(x, y, false, parts), raw).some((b) => b.hollow === true)).toBe(false);
+        }
+      }
+    }
+    expect(outside).toBeGreaterThan(1000);
+    expect(within).toBeGreaterThan(50);
+  });
+
+  it('a bird that says it is inside and is out in the room is in the way there', () => {
+    const { world } = worldWith(BIG_NEST, told(claim(1200, 500, true, false), BIG_NEST));
+    expect(world.bodyBlocked(1200, 500, 'flying', null)).toBe(true);
+    const inside = worldWith(BIG_NEST, told(claim(214, 900, true, false), BIG_NEST)).world;
+    expect(inside.bodyBlocked(214, 900, 'flying', null)).toBe(false);
+  });
+
+  it.each([
+    ['the proposed hollow', BIG_NEST, CAVITY],
+    ['the shared log', LOG_NEST_WITH_RIM, LOG_CAVITY],
+  ])('%s: wherever this bird says it is inside, the place it publishes bears it out', (_name, raw, cavity) => {
+    const layouts = buildRoomLayouts([{ id: 1, workArea: { x: 0, y: 0, width: 1920, height: 1032 }, scaleFactor: 1 }], 1);
+    const sim = Simulation.createNew({ seed: 9, nowRealMs: EPOCH, rooms: layouts.map((l) => l.room), tzOffsetMin: 0, name: '' });
+    sim.command({ type: 'setBirdSize', lengthDip: LEN });
+    expect(sim.command(buildOutside(layouts[0]?.room.key ?? '', null, parseNest(raw, NOW), (q) => q)).ok).toBe(true);
+    const s = sim.snapshot();
+    const { world } = worldWith(raw);
+    let places = 0;
+    for (const [surfaceId, mode] of [[FLOOR, 'ground'], [WALL, 'climbing'], [BOUGH, 'perched']] as const) {
+      if (!world.surface(surfaceId)) continue;
+      for (let u = 0; u <= 1.0001; u += 0.05) {
+        const p = world.point(surfaceId, Math.min(1, u));
+        if (!world.standFree(p.x, p.y, mode, surfaceId)) continue;
+        const said = buildPresence({ ...s, bird: { ...s.bird, surfaceId, mode, x: p.x, y: p.y } }, layouts, (q) => q, { id: 'papagan-1', session: 'abc', utcMs: NOW - 100, sex: 'Female' });
+        expect(said?.inNest).toBe(true);
+        const b = said?.body as { x: number; y: number; width: number; height: number };
+        expect(b.x + b.width / 2).toBeGreaterThan(cavity.x);
+        expect(b.x + b.width / 2).toBeLessThan(cavity.x + cavity.width);
+        expect(b.y + b.height / 2).toBeGreaterThan(cavity.y);
+        expect(b.y + b.height / 2).toBeLessThan(cavity.y + cavity.height);
+        // Another program that asks the same question believes it.
+        const heard = buildOutside('main', parseNeighbour(JSON.stringify(said), NOW, 'jako'), parseNest(raw, NOW), (q) => q).bodies;
+        expect(heard.find((o) => o.id === 'neighbour')?.hollow).toBe(true);
+        places++;
+      }
+    }
+    expect(places).toBeGreaterThan(5);
+  });
+});
+
 describe('the bird beside the hollow (whole simulation)', () => {
   it.each([
     ['the proposed hollow', BIG_NEST, CAVITY],

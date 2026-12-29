@@ -2,7 +2,7 @@ import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { evalAssert, getPath, parseScenario } from '../../src/main/logic/e2eScenario';
 import { crc32, drawParrotIcon, encodePng, parrotIconPng } from '../../src/main/logic/icon';
-import { defaultSettings, parseSettings, serializeSettings } from '../../src/main/logic/settings';
+import { chooseSettings, defaultSettings, parseSettings, serializeSettings } from '../../src/main/logic/settings';
 
 describe('shell: code-drawn icon', () => {
   it('is a valid RGBA PNG with correct CRCs and a visible, partly transparent parrot', () => {
@@ -60,6 +60,22 @@ describe('shell: settings file', () => {
     expect(parseSettings(JSON.stringify({ ui: { cameraName: 7 } })).ui.cameraName).toBe('');
     expect(parseSettings(JSON.stringify({ ui: { cameraName: 'x'.repeat(81) } })).ui.cameraName).toBe('');
     expect(parseSettings(JSON.stringify({ ui: { camera: 'on' } })).ui.camera).toBe(false);
+  });
+
+  it('reads the copy when the file was lost, and says so; a camera switched off stays off', () => {
+    const on = serializeSettings({ ...defaultSettings(), ui: { ...defaultSettings().ui, microphone: true, camera: true, cameraName: 'Kamera' } });
+    const off = serializeSettings(defaultSettings());
+    // What a crash can leave behind: no file, an empty one, one full of zeros, half of one.
+    for (const broken of [null, '', '\0'.repeat(211), on.slice(0, 60), '[]', 'null']) {
+      const r = chooseSettings(broken, on);
+      expect([r.from, r.lost, r.settings.ui.microphone, r.settings.ui.camera, r.settings.ui.cameraName]).toEqual(['copy', true, true, true, 'Kamera']);
+    }
+    expect(chooseSettings(off, on)).toEqual({ settings: defaultSettings(), from: 'file', lost: false });
+    expect(chooseSettings(null, off).settings.ui.camera).toBe(false);
+    // Nothing was ever written: defaults, and nothing was lost. Something unreadable: defaults, and it is said.
+    expect(chooseSettings(null, null)).toEqual({ settings: defaultSettings(), from: 'defaults', lost: false });
+    expect(chooseSettings('\0\0', null)).toEqual({ settings: defaultSettings(), from: 'defaults', lost: true });
+    expect(chooseSettings('\0\0', '{')).toEqual({ settings: defaultSettings(), from: 'defaults', lost: true });
   });
 });
 

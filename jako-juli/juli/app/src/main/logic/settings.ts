@@ -27,17 +27,35 @@ function clampSize(v: unknown, min: number, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(PANEL_MAX, Math.max(min, v))) : fallback;
 }
 
+/** The file's contents as an object; null when there is no file, or what is in it cannot be read. */
+function readObject(text: string | null): object | null {
+  if (text === null) return null;
+  try {
+    const raw: unknown = JSON.parse(text);
+    return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The settings from the file or, when it is missing or cannot be read, from its copy (28 December
+ * 2026: after a Windows crash the bird started without its camera and its microphone, and nothing
+ * said so). `from` says which it was; `lost` is true when there was something to read and it
+ * could not be read, or the file is gone and only its copy is left. The copy is written before the
+ * file, so it never holds an older choice: a camera switched off stays off.
+ */
+export function chooseSettings(file: string | null, copy: string | null): { settings: AppSettings; from: 'file' | 'copy' | 'defaults'; lost: boolean } {
+  if (readObject(file)) return { settings: parseSettings(file), from: 'file', lost: false };
+  if (readObject(copy)) return { settings: parseSettings(copy), from: 'copy', lost: true };
+  return { settings: defaultSettings(), from: 'defaults', lost: file !== null || copy !== null };
+}
+
 /** Parses the file text; anything missing or malformed falls back to the default. Never throws. */
 export function parseSettings(text: string | null): AppSettings {
   const d = defaultSettings();
-  if (text === null) return d;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return d;
-  }
-  if (typeof raw !== 'object' || raw === null) return d;
+  const raw = readObject(text);
+  if (raw === null) return d;
   const r = raw as { ui?: Record<string, unknown>; panel?: Record<string, unknown>; homeDisplay?: unknown };
   const ui = r.ui ?? {};
   const panel = r.panel ?? {};

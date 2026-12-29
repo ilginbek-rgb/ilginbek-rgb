@@ -34,6 +34,9 @@ describe('the P3D1 file', () => {
 
   it('refuses a report with an index past the vertices, an unknown group, a value that is not finite or plain arrays', () => {
     expect(validSceneReport(report())).not.toBeNull();
+    expect(validSceneReport(report())).not.toHaveProperty('place');
+    for (const place of ['stand-perch', null]) expect(validSceneReport({ ...report(), place })?.place).toBe(place);
+    for (const place of ['', 7, 'x'.repeat(201)]) expect(validSceneReport({ ...report(), place })).toBeNull();
     expect(validSceneReport({ ...report(), indices: Uint32Array.from([0, 1, 3]) })).toBeNull();
     expect(validSceneReport({ ...report(), colours: Uint8Array.from([255, 0, 0, 7, 0, 255, 0, 3, 0, 0, 255, 6]) })).toBeNull();
     expect(validSceneReport({ ...report(), positions: Float32Array.from([Number.NaN, 20, 0, 30, 20, 5, 10, 40, -5]) })).toBeNull();

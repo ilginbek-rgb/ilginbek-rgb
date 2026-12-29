@@ -17,9 +17,9 @@ import type { NeighbourView, RoomMesh } from './logic/neighbourView';
 import { HabitatFiles } from './habitat';
 import { SimHost } from './host';
 import type { StartInfo } from './host';
-import { Beat, BODY_PARTS_FRESH_MS, buildOutside, buildPresence, HABITAT_PUBLISH_MS, HABITAT_READ_MS, HABITAT_STALE_MS, noAnswer, ownVentAt, parseNeighbour, parseNest, stillSeen } from './logic/habitat';
+import { Beat, BODY_PARTS_FRESH_MS, buildOutside, buildPresence, HABITAT_PUBLISH_MS, HABITAT_READ_MS, HABITAT_STALE_MS, noAnswer, ownVentAt, parseNeighbour, parseNest, stillSeen, supportIn } from './logic/habitat';
 import { MutualContactMeter, VentContactTracker } from './logic/mating';
-import type { NeighbourBird, NestInfo, OutsideCommand } from './logic/habitat';
+import type { NeighbourBird, NestInfo, OutsideCommand, Presence as HabitatFile } from './logic/habitat';
 import { parrotIconPng } from './logic/icon';
 import { HOST_TICK_MS } from './logic/hostClock';
 import { Presence } from './logic/onTop';
@@ -27,7 +27,7 @@ import { LogFile } from './logfile';
 import { GazeTrace } from './logic/gazeTrace';
 import type { DisplayLike, RoomLayout } from './logic/rooms';
 import { buildRoomLayouts, fallbackLayout, homeDisplayFromRequest, homeDisplayId, layoutsDiffer, nextRoomKey, roomsOf } from './logic/rooms';
-import { defaultSettings, parseSettings, serializeSettings } from './logic/settings';
+import { chooseSettings, defaultSettings, serializeSettings } from './logic/settings';
 import type { AppSettings } from './logic/settings';
 import type { PanelTab } from './logic/validate';
 import { registerIpc } from './ipc';
@@ -135,7 +135,11 @@ export class Shell {
 
   constructor(readonly cfg: ShellConfig) {
     this.logFile = cfg.e2e ? null : new LogFile(path.join(cfg.dataDir, 'log'));
-    this.settings = parseSettings(this.readText(this.settingsPath));
+    const read = chooseSettings(this.readText(this.settingsPath), this.readText(this.settingsCopyPath));
+    this.settings = read.settings;
+    this.log(`settings from ${read.from}${read.lost ? ' (settings.json is missing or cannot be read)' : ''}: microphone ${this.settings.ui.microphone ? 'on' : 'off'}, camera ${this.settings.ui.camera ? 'on' : 'off'}`);
+    // Both files again, so that one lost file does not wait for the next change of a setting.
+    if (read.lost || (read.from === 'file' && !existsSync(this.settingsCopyPath))) this.saveSettings();
   }
 
   log(msg: string): void {
@@ -148,6 +152,11 @@ export class Shell {
     return path.join(this.cfg.dataDir, 'settings.json');
   }
 
+  /** The same settings once more, read only when settings.json is missing or cannot be read. */
+  private get settingsCopyPath(): string {
+    return path.join(this.cfg.dataDir, 'settings.copy.json');
+  }
+
   private readText(file: string): string | null {
     try {
       return existsSync(file) ? readFileSync(file, 'utf8') : null;
@@ -157,10 +166,14 @@ export class Shell {
   }
 
   private saveSettings(): void {
-    try {
-      atomicWriteFileSync(this.settingsPath, serializeSettings(this.settings));
-    } catch (err) {
-      this.log(`settings not saved: ${String(err)}`);
+    const text = serializeSettings(this.settings);
+    // The copy first: whichever of the two is left after a crash, the copy is never the older one.
+    for (const file of [this.settingsCopyPath, this.settingsPath]) {
+      try {
+        atomicWriteFileSync(file, text);
+      } catch (err) {
+        this.log(`${path.basename(file)} not saved: ${String(err)}`);
+      }
     }
   }
 
@@ -408,6 +421,8 @@ export class Shell {
     this.lastScene = { report, atMono: performance.now() };
   }
 
+  private drawnMesh: HabitatFile['drawnMesh'] | null = null;
+
   /**
    * Writes the drawn surfaces as the shared P3D1 file (sceneFile.ts) while the report is fresh
    * and the bird may see the room (the agreed rule: no camera, no file); takes it away otherwise.
@@ -418,6 +433,7 @@ export class Shell {
     const layout = fresh ? this.layouts.find((l) => l.room.key === fresh.room) : undefined;
     if (!fresh || !layout || !this.settings.ui.camera || !/^[0-9a-f]{32}$/i.test(this.habitatSession)) {
       this.habitat.publishFile('papagan.p3d', null);
+      this.drawnMesh = null;
       this.lastSceneWriteMono = -Infinity;
       return;
     }
@@ -431,7 +447,13 @@ export class Shell {
     const b = toPhysical({ x: layout.bounds.x + 100, y: layout.bounds.y + 100 });
     const sx = (b.x - a.x) / 100;
     const sy = (b.y - a.y) / 100;
-    this.habitat.publishFile('papagan.p3d', encodeP3D(fresh, { ox: a.x, oy: a.y, sx, sy, sz: (sx + sy) / 2 }, Date.now(), this.habitatSession));
+    const utcMs = Date.now();
+    // Not written this time (the neighbour may be reading it): the last file is still there, and so is what papagan.json says of it.
+    if (!this.habitat.publishFile('papagan.p3d', encodeP3D(fresh, { ox: a.x, oy: a.y, sx, sy, sz: (sx + sy) / 2 }, utcMs, this.habitatSession))) return;
+    // What the bird stands on in just these surfaces, for papagan.json (their time stamp names them).
+    const s = this.lastSnapshot;
+    const support = s && fresh.place !== undefined && s.bird.room === fresh.room ? supportIn(s, this.layouts, toPhysical, fresh.place, this.lastNest?.depthPx) : undefined;
+    this.drawnMesh = support === undefined ? null : { utcMs, support };
   }
 
   /** Writes what can be seen of this bird from outside for the neighbouring bird's program. */
@@ -443,7 +465,7 @@ export class Shell {
     // The parts are taken only while their report is fresh; an old one would put them where the bird was.
     const body = this.lastBody && performance.now() - this.lastBody.atMono <= BODY_PARTS_FRESH_MS ? this.lastBody.report : null;
     this.showSceneInHabitat();
-    return this.habitat.publish(s ? buildPresence(s, this.layouts, toPhysical, { id: this.habitatId, session: this.habitatSession, utcMs: Date.now(), sex: this.habitatSex, ventContact: this.ventTracker.current, books: this.books.fields() }, body) : null);
+    return this.habitat.publish(s ? buildPresence(s, this.layouts, toPhysical, { id: this.habitatId, session: this.habitatSession, utcMs: Date.now(), sex: this.habitatSex, ventContact: this.ventTracker.current, books: this.books.fields(), nestDepthPx: this.lastNest?.depthPx, drawnMesh: this.drawnMesh }, body) : null);
   }
 
   /**
@@ -619,8 +641,8 @@ export class Shell {
   private measureVentContact(s: Snapshot, neighbour: ReturnType<typeof parseNeighbour>, now: number): void {
     const toPhysical = (p: { x: number; y: number }): { x: number; y: number } => (process.platform === 'win32' ? screen.dipToScreenPoint(p) : p);
     const body = this.lastBody && performance.now() - this.lastBody.atMono <= BODY_PARTS_FRESH_MS ? this.lastBody.report : null;
-    const own = ownVentAt(s, this.layouts, toPhysical, body);
-    this.ventTracker.sample(now, own?.vent ?? null, neighbour, own?.perchMidY ?? 0);
+    const own = ownVentAt(s, this.layouts, toPhysical, body, this.lastNest?.depthPx);
+    this.ventTracker.sample(now, own?.vent ?? null, neighbour, own?.anchorY ?? 0, own?.depthPx ?? 0);
     if (neighbour?.sex !== 'Male') return;
     const seconds = this.ventMutual.grown(this.ventTracker.current, this.habitatSession, neighbour);
     if (seconds === null) return;
@@ -698,11 +720,13 @@ export class Shell {
     if (!r.ok) return r;
     const problems: string[] = [];
     this.settings = defaultSettings();
-    try {
-      if (existsSync(this.settingsPath)) unlinkSync(this.settingsPath);
-    } catch (err) {
-      this.log(`settings.json not deleted: ${String(err)}`);
-      problems.push('ayar dosyası');
+    for (const file of [this.settingsCopyPath, this.settingsPath]) {
+      try {
+        if (existsSync(file)) unlinkSync(file);
+      } catch (err) {
+        this.log(`${path.basename(file)} not deleted: ${String(err)}`);
+        problems.push('ayar dosyası');
+      }
     }
     try {
       await session.defaultSession.clearStorageData();
@@ -747,6 +771,8 @@ export class Shell {
   setUiSettings(patch: Partial<UiSettings>): UiSettings {
     const next = { ...this.settings.ui, ...patch };
     if (next.muted !== this.settings.ui.muted || next.droppingDetail !== this.settings.ui.droppingDetail || next.microphone !== this.settings.ui.microphone || next.camera !== this.settings.ui.camera || next.cameraName !== this.settings.ui.cameraName) {
+      if (next.microphone !== this.settings.ui.microphone) this.log(`microphone switched ${next.microphone ? 'on' : 'off'} by the user`);
+      if (next.camera !== this.settings.ui.camera) this.log(`camera switched ${next.camera ? 'on' : 'off'} by the user`);
       this.settings.ui = next;
       this.saveSettings();
       this.overlays.send(IPC.settings, this.uiOut());

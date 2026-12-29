@@ -64,10 +64,10 @@ export function juliVentSamples(): VentSample[] {
     const own = ownVentAt(s, layouts, (q) => q, drawn);
     if (!own) throw new Error('no vent');
     const his = jakoSampleAt(at);
-    tracker.sample(at, own.vent, his, own.perchMidY);
+    tracker.sample(at, own.vent, his, own.anchorY);
     const presence = buildPresence(s, layouts, (q) => q, { id: JULI_TEST_ID, session: JULI_TEST_SESSION, utcMs: at, sex: 'Female', ventContact: tracker.current }, drawn);
     if (!presence) throw new Error('nothing published');
-    const distancePx = his.vent ? ventDistance(ownCommon(own.vent, own.perchMidY), peerCommon(his.vent, own.perchMidY)) : Infinity;
+    const distancePx = his.vent ? ventDistance(ownCommon(own.vent, own.anchorY), peerCommon(his.vent, own.anchorY)) : Infinity;
     out.push({ file: `juli-vent-t${k}.json`, presence, distancePx });
   }
   return out;

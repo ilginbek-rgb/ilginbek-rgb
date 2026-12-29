@@ -113,7 +113,7 @@ export function validateBackupFile(raw: unknown): Checked<string> {
  */
 export function validateBodyReport(raw: unknown): BodyReport | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  const { room, parts, vent } = raw as { room?: unknown; parts?: unknown; vent?: unknown };
+  const { room, parts, vent, depth, place } = raw as { room?: unknown; parts?: unknown; vent?: unknown; depth?: unknown; place?: unknown };
   if (typeof room !== 'string' || room.length === 0 || room.length > 200) return null;
   if (!Array.isArray(parts) || parts.length === 0 || parts.length > BODY_REPORT_MAX) return null;
   const out: BodyPartBox[] = [];
@@ -125,11 +125,24 @@ export function validateBodyReport(raw: unknown): BodyReport | null {
     if (!fine(x, 1e5) || !fine(y, 1e5) || !fine(width, 4000) || !fine(height, 4000) || !(width > 0) || !(height > 0)) return null;
     out.push({ part: part as BodyPartName, x, y, width, height });
   }
-  if (vent === undefined) return { room, parts: out };
-  if (typeof vent !== 'object' || vent === null) return null;
-  const { x, y, z } = vent as { x?: unknown; y?: unknown; z?: unknown };
-  if (!fine(x, 1e5) || !fine(y, 1e5) || !fine(z, 1e5)) return null;
-  return { room, parts: out, vent: { x, y, z } };
+  const report: BodyReport = { room, parts: out };
+  if (vent !== undefined) {
+    if (typeof vent !== 'object' || vent === null) return null;
+    const { x, y, z } = vent as { x?: unknown; y?: unknown; z?: unknown };
+    if (!fine(x, 1e5) || !fine(y, 1e5) || !fine(z, 1e5)) return null;
+    report.vent = { x, y, z };
+  }
+  if (depth !== undefined) {
+    if (typeof depth !== 'object' || depth === null) return null;
+    const { near, far } = depth as { near?: unknown; far?: unknown };
+    if (!fine(near, 1e5) || !fine(far, 1e5) || far > near) return null;
+    report.depth = { near, far };
+  }
+  if (place !== undefined) {
+    if (place !== null && (typeof place !== 'string' || place.length === 0 || place.length > 200)) return null;
+    report.place = place;
+  }
+  return report;
 }
 
 export function validateTick(raw: unknown): number | null {

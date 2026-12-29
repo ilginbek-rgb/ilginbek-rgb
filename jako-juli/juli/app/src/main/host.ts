@@ -284,7 +284,7 @@ export class SimHost {
         }
         shares.push(share);
         this.eyeLast = f.cells;
-        this.camera.add(f.cells, f.colour);
+        this.camera.add(f.cells, f.colour, f);
       }
     }
     const under = this.untold ? this.sim.snapshot().bird.surfaceId : null;

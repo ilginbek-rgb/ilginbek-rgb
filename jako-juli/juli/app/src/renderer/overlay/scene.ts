@@ -287,6 +287,7 @@ export class OverlayScene {
 
   private draw(snapshot: Snapshot, bird: Snapshot['bird'], dtS: number): void {
     const here = bird.room === this.roomKey;
+    this.drawnPlace = here ? (bird.mode === 'flying' ? null : (bird.surfaceId ?? null)) : undefined;
     if (here) {
       const surface = bird.surfaceId ? snapshot.surfaces.find((f) => f.id === bird.surfaceId) : undefined;
       this.rig.setPerchRadius?.(surface ? surface.radiusDip : 0);
@@ -338,6 +339,18 @@ export class OverlayScene {
     const s = this.latest();
     if (!s || s.bird.room !== this.roomKey || !this.rig.object3d.visible || !this.rig.partBoxes) return undefined;
     return this.rig.partBoxes();
+  }
+
+  private drawnPlace: string | null | undefined;
+
+  /** The surface the bird stands on as last drawn (null: on none, it flies); undefined when it is not drawn here. */
+  birdPlace(): string | null | undefined {
+    return this.drawnPlace;
+  }
+
+  /** How near to and far from the viewer the drawn bird reaches (room DIP, larger is nearer), as of the last birdParts. */
+  birdDepth(): { near: number; far: number } | undefined {
+    return this.rig.bodyDepth?.() ?? undefined;
   }
 
   /** The vent of the drawn bird (room DIP), when it is drawn in this window. */

@@ -210,6 +210,13 @@ describe('what an overlay reports of the drawn bird', () => {
   it('takes named parts with finite coordinates and refuses anything else', () => {
     const good = { room: 'r1', parts: [{ part: 'body', x: 10, y: 20, width: 5, height: 6 }, { part: 'wing', x: 12, y: 8, width: 30, height: 3 }] };
     expect(validateBodyReport(good)).toEqual(good);
+    // How near and far the drawn body reaches: taken with or without a vent; far may not be nearer than near.
+    const { vent: _vent, ...plain } = { vent: undefined, ...(good as object) } as Record<string, unknown>;
+    for (const r of [good, plain]) expect(validateBodyReport({ ...(r as object), depth: { near: 20, far: -31.5, more: 1 } })).toEqual({ ...(r as object), depth: { near: 20, far: -31.5 } });
+    for (const depth of [null, 5, {}, { near: 1 }, { near: 1, far: 2 }, { near: Infinity, far: 0 }, { near: 0, far: Number.NaN }]) expect(validateBodyReport({ ...(good as object), depth })).toBeNull();
+    // What the drawn bird stands on: a surface's id, or null in the air.
+    for (const place of ['out:nest-floor', null]) expect(validateBodyReport({ ...good, place })).toEqual({ ...good, place });
+    for (const place of ['', 5, {}, 'x'.repeat(201)]) expect(validateBodyReport({ ...good, place })).toBeNull();
     // Extra fields are not carried on.
     expect(validateBodyReport({ room: 'r1', parts: [{ part: 'tail', x: 1, y: 2, width: 3, height: 4, evil: 'x' }] })).toEqual({ room: 'r1', parts: [{ part: 'tail', x: 1, y: 2, width: 3, height: 4 }] });
     const box = { x: 1, y: 2, width: 3, height: 4 };

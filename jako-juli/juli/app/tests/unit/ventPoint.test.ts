@@ -3,7 +3,7 @@
  * side (the lowest vertex the skin shares between the body's bone and the tail's), read as the
  * skeleton bends the skin.
  */
-import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, Uint16BufferAttribute } from 'three';
+import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, SkinnedMesh, Uint16BufferAttribute, Vector3 } from 'three';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -63,6 +63,48 @@ function posed(k: BirdKinematics, source: SkinSource | null): PlaceholderBirdRig
   rig.object3d.updateWorldMatrix(true, true);
   return rig;
 }
+
+describe('how near and how far the drawn body reaches', () => {
+  // The first band (28 Dec 2026: "less deep than the trunk is high") did not hold: 110.4 DIP against 109.6. It took the
+  // bird to be drawn from the side; it is drawn turned, its head towards the viewer (up to +51 DIP) and its tail away
+  // (down to -59). The check now compares with every vertex of the posed skin instead (TEST-SONUCLARI §334).
+  it('is what every vertex of the posed skin says, holds the vent and lies on both sides of the plane it stands in', () => {
+    const source = realSkin();
+    for (const facing of [1, -1] as const) {
+      const rig = posed(kin(facing), source);
+      const body = rig.partBoxes().find((b) => b.part === 'body');
+      const depth = rig.bodyDepth();
+      const vent = rig.ventPoint();
+      expect(body && depth && vent).toBeTruthy();
+      if (!body || !depth || !vent) return;
+      expect(vent.z).toBeLessThanOrEqual(depth.near);
+      expect(vent.z).toBeGreaterThanOrEqual(depth.far);
+      expect(depth.near).toBeGreaterThan(0);
+      expect(depth.far).toBeLessThan(0);
+      const v = new Vector3();
+      let near = -Infinity;
+      let far = Infinity;
+      rig.object3d.traverseVisible((o) => {
+        if (!(o instanceof SkinnedMesh)) return;
+        for (let i = 0; i < o.geometry.getAttribute('position').count; i++) {
+          o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+          near = Math.max(near, v.z);
+          far = Math.min(far, v.z);
+        }
+      });
+      // Every few vertices are read (under a DIP); the legs do not reach farther than the skin here.
+      expect(Math.abs(depth.near - near)).toBeLessThan(1);
+      expect(Math.abs(depth.far - far)).toBeLessThan(1);
+      measured.push(`facing ${facing}: drawn body from ${depth.far.toFixed(1)} to ${depth.near.toFixed(1)} DIP in depth, trunk ${body.width.toFixed(0)} x ${body.height.toFixed(0)} DIP, vent z ${vent.z.toFixed(1)}`);
+    }
+  });
+
+  it('is not said without the model', () => {
+    const rig = posed(kin(1), null);
+    rig.partBoxes();
+    expect(rig.bodyDepth()).toBeNull();
+  });
+});
 
 describe('the vent of the drawn skin', () => {
   it('lies on the belly line where the tail\'s share of the skin passes one half', () => {

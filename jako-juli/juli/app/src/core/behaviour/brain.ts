@@ -118,6 +118,8 @@ const RACE_MS = P('place.episodeMs');
 const LAND_TRIES = P('world.landTries');
 const COMPANY_TAU_S = P('social.companyTauMin') * 60;
 const FREE_STEPS = P('world.freeSpotSteps');
+/** Nearer than this to where it is, the body does not move at all (world/travel.ts). */
+const ARRIVE_EPS = P('move.arriveEpsLen');
 /** Phase of any behaviour whose way or place another body has taken: the bird stays where it is. */
 const BALK = 'balk';
 /** Upper bound of boundary events handled in one step before the step is abandoned. */
@@ -348,6 +350,25 @@ export class Brain implements Ctx {
   }
 
   /**
+   * How far aside on the surface it stands on a way is looked for, nearest first, in parts of that
+   * surface's length: near the feet in the smallest move the body makes at all (`move.arriveEpsLen`),
+   * farther off in `world.freeSpotSteps` parts of the surface. The parts alone grow with the surface
+   * (40 DIP on a floor 1920 wide): the room between a bowl and another bird was narrower than one of
+   * them, and a bird in it stood there for a day with the air open three steps away (29 Dec 2026).
+   */
+  private asides(here: string): number[] {
+    const a = this.world.point(here, 0);
+    const b = this.world.point(here, 1);
+    const fine = (ARRIVE_EPS * this.world.lengthDip) / Math.max(EPS, Math.hypot(b.x - a.x, b.y - a.y));
+    const part = 1 / FREE_STEPS;
+    const out: number[] = [];
+    if (fine < part) for (let i = 1; i <= FREE_STEPS; i++) out.push(i * fine);
+    const near = out[out.length - 1] ?? 0;
+    for (let i = 1; i <= FREE_STEPS; i++) if (i * part > near) out.push(i * part);
+    return out;
+  }
+
+  /**
    * A way past the bodies in between, as the room allows it: straight over them by air; to
    * another free place on the wanted surface (unless only the very place will do), on foot
    * when that place is within reach on foot, else by air; a few
@@ -382,16 +403,17 @@ export class Brain implements Ctx {
       }
     }
     if (here === null || !s || s.kind === 'pole') return null;
-    let best: { steps: number; u: number } | null = null;
+    const asides = this.asides(here);
+    let best: { off: number; u: number } | null = null;
     for (const dir of [-1, 1]) {
-      for (let i = 1; i <= FREE_STEPS; i++) {
-        const u = bird.u + (dir * i) / FREE_STEPS;
+      for (const off of asides) {
+        const u = bird.u + dir * off;
         if (u < 0 || u > 1) break;
         const p = world.point(here, u);
         // The steps aside are over as soon as a body stands in that direction too.
         if (!world.standFree(p.x, p.y, bird.mode, here)) break;
         if (!world.flightClear(p.x, p.y - ch, goal)) continue;
-        if (best === null || i < best.steps) best = { steps: i, u };
+        if (best === null || off < best.off) best = { off, u };
         break;
       }
     }
@@ -421,9 +443,9 @@ export class Brain implements Ctx {
       for (const t of lands) if (world.flightClear(bird.x, y0, t)) return { goal, legs: [...planFlight(t), ...rest] };
     }
     // A few steps aside first, then by air to one of those places.
-    for (let i = 1; i <= FREE_STEPS; i++) {
+    for (const off of asides) {
       for (const dir of [-1, 1]) {
-        const u = bird.u + (dir * i) / FREE_STEPS;
+        const u = bird.u + dir * off;
         if (u < 0 || u > 1) continue;
         const p = world.point(here, u);
         if (!world.standFree(p.x, p.y, bird.mode, here) || !world.walkClear(bird.x, bird.y, p.x, p.y, here)) continue;
@@ -557,9 +579,9 @@ export class Brain implements Ctx {
     };
     if (s.kind !== 'pole') {
       const through = [here, ...wood];
-      for (let i = 1; i <= FREE_STEPS; i++) {
-        for (const d of [-i, i]) {
-          const u = bird.u + d / FREE_STEPS;
+      for (const off of this.asides(here)) {
+        for (const d of [-off, off]) {
+          const u = bird.u + d;
           if (u < 0 || u > 1) continue;
           const p = world.point(here, u);
           if (!world.standFree(p.x, p.y, bird.mode, here) || !world.walkClear(bird.x, bird.y, p.x, p.y, through)) continue;

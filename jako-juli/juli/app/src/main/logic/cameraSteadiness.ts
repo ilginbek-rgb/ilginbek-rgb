@@ -13,29 +13,113 @@
  *   around that shift (noise, compression, or something moving in the room);
  * - the colour squares of the fovea (they move with the head): the same for their light, the
  *   shift of their mean hue (white balance) and the sd of their hue around it, and the share of
- *   squares whose light or hue moved by more than the change cells' threshold (`rg.thr`).
+ *   squares whose light or hue moved by more than the change cells' threshold (`rg.thr`);
+ * - the fovea's fine squares and the squares of its centre (29 December 2026, notebook §333:
+ *   the dark floor is to be chosen from the noise of the squares it matters for, and those are
+ *   the smallest ones), only over two frames between which the fovea did not move (its aim the
+ *   same): the sd of their light around its shift, as above; and, for the dim squares (light
+ *   below `DIM` in both frames), the sd of the change of their light itself, linear, with no
+ *   floor, and the share of them whose light changed at all. The eye rounds the light it sends
+ *   (renderer/overlay/eye.ts, 0.001); a noise smaller than one step shows only in that share
+ *   (for a noise of sd s much smaller than the step q, about 1.13 s / q of the squares change).
+ *   Squares the picture does not reach (`NO_LIGHT`) are left out.
  * The log line gives the median and the 90th percentile of each over the frames of the line.
  */
 import { P } from '../../core/params';
+import { lit } from '../../core/neuro/retina';
 
 const FLOOR = P('eye.darkFloor');
 const THR = P('rg.thr');
 const ln = (x: number | undefined): number => Math.log(FLOOR + Math.min(1, Math.max(0, x ?? 0)));
+/** Light below which a fine square counts as dim (linear, 0..1): dusk and a dim lamp, where the floor decides. */
+export const DIM = 0.05;
+/** Two aims closer than this are the same: the fovea did not move. */
+const SAME_AIM = 1e-4;
 
 const NAMES = ['viewShift', 'view', 'lightShift', 'light', 'hueShift', 'hue', 'over'] as const;
 type Name = (typeof NAMES)[number];
+
+/** The fine squares' part of a frame: the fovea's fine squares, its centre's squares, where the fovea was aimed. */
+export interface FineFrame {
+  fovea?: readonly number[];
+  centre?: readonly number[];
+  aim?: readonly number[];
+}
+
+/** One grid of fine squares (the fovea's, or its centre's): the last frame, and the numbers of the still pairs since the last line. */
+class FineGrid {
+  private last: readonly number[] | null = null;
+  private lastAim: readonly number[] | undefined = undefined;
+  light: number[] = [];
+  dim: number[] = [];
+  changed: number[] = [];
+
+  add(now: readonly number[] | undefined, aim: readonly number[] | undefined): void {
+    const before = this.last;
+    const beforeAim = this.lastAim;
+    this.last = now ?? null;
+    this.lastAim = aim;
+    if (!now || !before || before.length !== now.length || !sameAim(aim, beforeAim)) return;
+    const a: number[] = [];
+    const b: number[] = [];
+    const dimNow: number[] = [];
+    const dimBefore: number[] = [];
+    let moved = 0;
+    for (let i = 0; i < now.length; i++) {
+      const x = now[i] as number;
+      const y = before[i] as number;
+      if (!lit(x) || !lit(y)) continue;
+      a.push(ln(x));
+      b.push(ln(y));
+      if (x < DIM && y < DIM) {
+        dimNow.push(x);
+        dimBefore.push(y);
+        if (x !== y) moved += 1;
+      }
+    }
+    if (a.length === 0) return;
+    this.light.push(spread(a, b).sd);
+    if (dimNow.length > 0) {
+      this.dim.push(spread(dimNow, dimBefore).sd);
+      this.changed.push(moved / dimNow.length);
+    }
+  }
+
+  /** The numbers since the last call, and a fresh start (the last frame is kept). */
+  take(): { light: number[]; dim: number[]; changed: number[] } {
+    const out = { light: this.light, dim: this.dim, changed: this.changed };
+    this.light = [];
+    this.dim = [];
+    this.changed = [];
+    return out;
+  }
+}
+
+const sameAim = (a: readonly number[] | undefined, b: readonly number[] | undefined): boolean => {
+  if (a === undefined || b === undefined) return a === b;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (Math.abs((a[i] as number) - (b[i] as number)) > SAME_AIM) return false;
+  return true;
+};
 
 export class CameraSteadiness {
   private view: Float64Array | null = null;
   private colour: Float64Array | null = null;
   private pairs: Record<Name, number[]> = CameraSteadiness.empty();
+  private readonly fineGrid = new FineGrid();
+  private readonly centreGrid = new FineGrid();
 
   private static empty(): Record<Name, number[]> {
     return { viewShift: [], view: [], lightShift: [], light: [], hueShift: [], hue: [], over: [] };
   }
 
-  /** One frame as the eye hands it over: the coarse squares' light, and the colour squares' red, green and blue (when sent). */
-  add(cells: readonly number[], colour?: readonly number[]): void {
+  /**
+   * One frame as the eye hands it over: the coarse squares' light, the colour squares' red, green
+   * and blue, and the fine squares with the fovea's aim (each when sent).
+   */
+  add(cells: readonly number[], colour?: readonly number[], fine?: FineFrame): void {
+    this.fineGrid.add(fine?.fovea, fine?.aim);
+    this.centreGrid.add(fine?.centre, fine?.aim);
     const view = Float64Array.from(cells, (c) => ln(c));
     const last = this.view;
     if (last && last.length === view.length && view.length > 0) {
@@ -82,12 +166,19 @@ export class CameraSteadiness {
   line(): string | null {
     const p = this.pairs;
     this.pairs = CameraSteadiness.empty();
+    const fovea = this.fineGrid.take();
+    const centre = this.centreGrid.take();
     if (p.viewShift.length === 0) return null;
     const q = (a: number[], d: number): string => (a.length === 0 ? '?' : `${quantile(a, 0.5).toFixed(d)} / ${quantile(a, 0.9).toFixed(d)}`);
     const pc = (a: number[]): string => (a.length === 0 ? '?' : `${Math.round(100 * quantile(a, 0.5))}% / ${Math.round(100 * quantile(a, 0.9))}%`);
+    const pc1 = (a: number[]): string => (a.length === 0 ? '?' : `${(100 * quantile(a, 0.5)).toFixed(1)}% / ${(100 * quantile(a, 0.9)).toFixed(1)}%`);
+    const grid = (name: string, g: { light: number[]; dim: number[]; changed: number[] }): string =>
+      `; ${name}, ${g.light.length} still pairs: light ${q(g.light, 3)}, dim squares (below ${DIM}) linear ${q(g.dim, 4)}, dim squares changed ${pc1(g.changed)}`;
     return (
       `camera: ${p.viewShift.length} frame pairs, frame to frame (median / 90th percentile, ln): view light shift ${q(p.viewShift, 3)}, view squares ${q(p.view, 3)}` +
-      `, fovea colour squares: light shift ${q(p.lightShift, 3)}, light ${q(p.light, 3)}, hue shift ${q(p.hueShift, 3)}, hue ${q(p.hue, 3)}, past the change threshold ${pc(p.over)}`
+      `, fovea colour squares: light shift ${q(p.lightShift, 3)}, light ${q(p.light, 3)}, hue shift ${q(p.hueShift, 3)}, hue ${q(p.hue, 3)}, past the change threshold ${pc(p.over)}` +
+      grid('fovea fine squares', fovea) +
+      grid('centre squares', centre)
     );
   }
 }

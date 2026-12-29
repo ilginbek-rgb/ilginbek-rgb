@@ -144,9 +144,19 @@ describe('no arbitrary jumps at the motion tick', () => {
     for (let window = 0; window < WINDOWS; window++) {
       const id = wanted[window % wanted.length];
       const ready = window === WINDOWS - 1 ? due : () => sim.snapshot().behaviour.id === id;
-      for (let guard = 0; guard < 43_200 && !ready(); guard++) sim.advanceSim(2, { coarse: true });
-      // The first fine bio step also settles the time left over from the coarse stretch.
-      sim.advanceSim(1);
+      let opened = false;
+      for (let guard = 0; guard < 43_200 && !opened; guard++) {
+        if (!ready()) {
+          sim.advanceSim(2, { coarse: true });
+          continue;
+        }
+        // The first fine bio step also settles the time left over from the coarse stretch.
+        sim.advanceSim(1);
+        // That second goes unwatched. On 29 Dec 2026 the bird voided in it (urge 0.000 when the
+        // window opened), so a window meant for a dropping opens only if it is still due after it.
+        opened = window < WINDOWS - 1 || ready();
+      }
+      expect(opened).toBe(true);
       let prevSnap = sim.snapshot();
       let prevBio = sim.getState().bio;
       const length = prevSnap.bird.lengthDip;

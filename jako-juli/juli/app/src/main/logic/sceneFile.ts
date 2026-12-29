@@ -29,6 +29,8 @@ export interface SceneReport {
   positions: Float32Array;
   colours: Uint8Array;
   indices: Uint32Array;
+  /** The surface the bird stands on in this drawing (its id; null: on none). Not part of the P3D1 file. */
+  place?: string | null;
 }
 
 /** Room DIP to physical pixels on the room's display: x' = ox + sx * x, y' = oy + sy * y; z' = sz * z. */
@@ -57,7 +59,9 @@ export function validSceneReport(raw: unknown): SceneReport | null {
     const g = colours[i] as number;
     if (g < 1 || g > 6) return null;
   }
-  return { room: r.room, positions, colours, indices };
+  const { place } = r;
+  if (place !== undefined && place !== null && (typeof place !== 'string' || place.length === 0 || place.length > 200)) return null;
+  return { room: r.room, positions, colours, indices, ...(place === undefined ? {} : { place }) };
 }
 
 /** The file's bytes for `report` drawn at `utcMs`, in the session `session` (32 hex characters). */

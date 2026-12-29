@@ -53,6 +53,8 @@ export interface BirdRig {
   partBoxes?(): PartBox[];
   /** The vent (cloaca) of the drawn skin, room DIP (y down, z depth); null without the model. */
   ventPoint?(): { x: number; y: number; z: number } | null;
+  /** The nearest and farthest drawn point of the body from the viewer, as of the last partBoxes (room DIP, larger is nearer). */
+  bodyDepth?(): { near: number; far: number } | null;
   /** Radius of the surface under the feet in DIP (0 = flat). Drives the toe wrap. */
   setPerchRadius?(dip: number): void;
   /**

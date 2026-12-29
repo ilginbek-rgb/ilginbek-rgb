@@ -49,7 +49,7 @@ In Körper und Gehirn stecken 1.407 Zahlen. Sechs stammen aus einer Quelle, der 
 - Hungrig bricht sie eine Mahlzeit manchmal nach ein bis drei Bissen ab. Den Grund habe ich gefunden: Der Code hat das Fressen beendet, nicht ihr Gehirn. Die Korrektur wartet in einer Kopie.
 - Mit einem lebenden Graupapagei wurde sie nie unter gleichen Bedingungen verglichen. Ob sie ein gutes Modell ist, hat niemand gemessen.
 
-Der letzte vollständige Testlauf am 24. Dezember bestand 1.337 von 1.341 Prüfungen. Zwei der vier Fehler sind Zeitgrenzen auf einem ausgelasteten Rechner, einer betrifft den Rhythmus beim Schlucken, einer die Mahlzeit von oben. Ich habe alle vier rot gelassen.
+Der letzte vollständige Testlauf am 29. Dezember bestand 1.362 von 1.366 Prüfungen. Zwei der vier Fehler sind Zeitgrenzen auf einem ausgelasteten Rechner, einer ist ein Rhythmus beim Beißen, der zu wenig schwankt. Diese drei habe ich rot gelassen. Der vierte war ein blinder Fleck der Prüfung selbst, den ich inzwischen behoben habe. Die Prüfung zur Mahlzeit von oben hat diesmal bestanden. Dass sie das jedes Mal tut, bezweifle ich.
 
 ## Quellcode
 

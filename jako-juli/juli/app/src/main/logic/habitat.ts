@@ -53,6 +53,10 @@ export interface PresenceMeta {
   ventContact?: VentContact | null;
   /** This bird's books of the bowls (took.ts): what it took from others' bowls, what it took off its own. */
   books?: { took: TookEntry[]; tookApplied: TookApplied[] } | null;
+  /** How deep the inside of the shared nest hollow lies (`depthPx` of its file), when it is known. */
+  nestDepthPx?: number;
+  /** What was under the bird in the surfaces last written to papagan.p3d (`drawnMesh`); null when it is not known or there is no file. */
+  drawnMesh?: Presence['drawnMesh'] | null;
 }
 
 /** A vent point: physical px, x right, y down; z the drawn depth (its program's own projection). */
@@ -105,7 +109,27 @@ export interface Presence {
    * it is not. Where it is, not what it wants there.
    */
   inNest?: true;
-  /** Where the vent (cloaca) is: the point of the drawn skin where body and tail meet on the belly side. Absent while the drawing has not said. */
+  /**
+   * What the bird stands on inside the hollow: the middle height of it, and how deep it lies behind the plane of the
+   * room (the hollow's own `depthPx`, negative away from the viewer). Only while it is in there and the hollow's file
+   * says how deep: then heights are measured from here and not from `perch` (28 Dec 2026). It is what the bird stands on
+   * in the drawing that `vent`, `bodyParts` and `bodyDepth` come from, so just after it goes in or out it can differ from
+   * `inNest`, which is now.
+   */
+  support?: { y: number; depthPx: number };
+  /**
+   * The same for the surfaces in papagan.p3d, which are drawn at another time: `utcMs` is the time stamp in that file's
+   * header (with the session it names the one file this is about), `support` what the bird stands on in it, null when that
+   * lies in the plane of the room. Absent, or another `utcMs` than the file at hand: not known (28 Dec 2026).
+   */
+  drawnMesh?: { utcMs: number; support: { y: number; depthPx: number } | null };
+  /**
+   * How near to the viewer and how far from it the drawn body reaches (physical px on the axis of the hollow's
+   * `depthPx`, larger is nearer), at the time of this file. The legs and open wings by the boxes round them, so it
+   * may say a little too much; the skin is read at every few points (to well under a DIP). Absent while the drawing or the depth of the hollow is not known.
+   */
+  bodyDepth?: { nearPx: number; farPx: number };
+  /** Where the vent (cloaca) is: the point of the drawn skin where body and tail meet on the belly side, z as drawn (without `support.depthPx`). Absent while the drawing has not said. */
   vent?: Vent;
   /** The last vent contact this bird's program measured itself (see VentContact). */
   ventContact?: VentContact;
@@ -156,12 +180,40 @@ export function drawnVent(drawn: BodyReport | null, room: string, at: (x: number
   return { x: p.x, y: p.y, z: drawn.vent.z * scaleFactor };
 }
 
+type Surface = Snapshot['surfaces'][number];
+const inHollow = (f: Surface | undefined): f is Surface => f?.hollow === 'floor' || f?.hollow === 'wall' || f?.hollow === 'bough';
+
+/** The place inside the shared nest hollow this bird is on now, or null when it is not in there. */
+function placeInHollow(s: Snapshot): Surface | null {
+  if (s.bird.mode === 'flying') return null;
+  const on = s.surfaces.find((f) => f.id === s.bird.surfaceId);
+  return inHollow(on) ? on : null;
+}
+
 /**
- * This bird's vent as drawn and the middle height of its branch, physical px (for measuring vent
- * contact), or null when its room has no display, it has no branch or the drawing has not said
- * where the vent is.
+ * What the bird stands on inside the hollow in a drawing of it (`place`: the surface the drawing says, null for none; when
+ * it does not say, the one the core has now): its middle height and depth, physical px. Null: it is not in the hollow
+ * there, but in the plane of the room. Undefined: not known (that surface is gone, or the hollow's depth is not known).
  */
-export function ownVentAt(s: Snapshot, layouts: readonly RoomLayout[], toPhysical: PointMap, drawn: BodyReport | null): { vent: Vent; perchMidY: number } | null {
+export function supportIn(s: Snapshot, layouts: readonly RoomLayout[], toPhysical: PointMap, place: string | null | undefined, nestDepthPx?: number): { y: number; depthPx: number } | null | undefined {
+  const layout = layouts.find((l) => l.room.key === s.bird.room);
+  if (!layout) return undefined;
+  if (place === null) return null;
+  const on = place === undefined ? placeInHollow(s) : s.surfaces.find((f) => f.id === place);
+  if (place !== undefined && !on) return undefined;
+  if (!on || !inHollow(on)) return null;
+  if (nestDepthPx === undefined) return undefined;
+  const y = (px: number, py: number): number => toPhysical({ x: layout.bounds.x + px, y: layout.bounds.y + py }).y;
+  return { y: (y(on.x0, on.y0) + y(on.x1, on.y1)) / 2, depthPx: nestDepthPx };
+}
+
+/**
+ * This bird's vent as drawn, the middle height of what it stands on and how deep that lies, physical px
+ * (for measuring vent contact), or null when its room has no display, it has no branch or the drawing
+ * has not said where the vent is. On its branch and in flight: the branch, depth 0. Drawn inside the hollow:
+ * the place it is on there, `nestDepthPx` deep; null when that is not known (nothing can be measured then).
+ */
+export function ownVentAt(s: Snapshot, layouts: readonly RoomLayout[], toPhysical: PointMap, drawn: BodyReport | null, nestDepthPx?: number): { vent: Vent; anchorY: number; depthPx: number } | null {
   const layout = layouts.find((l) => l.room.key === s.bird.room);
   if (!layout) return null;
   const perch = s.surfaces.find((f) => f.id === SURFACE.perch && f.room === s.bird.room) ?? s.surfaces.find((f) => f.kind === 'perch' && f.room === s.bird.room);
@@ -169,7 +221,9 @@ export function ownVentAt(s: Snapshot, layouts: readonly RoomLayout[], toPhysica
   const at = (x: number, y: number): Point => toPhysical({ x: layout.bounds.x + x, y: layout.bounds.y + y });
   const vent = drawnVent(drawn, s.bird.room, at, layout.scaleFactor);
   if (!vent) return null;
-  return { vent, perchMidY: (at(perch.x0, perch.y0).y + at(perch.x1, perch.y1).y) / 2 };
+  const support = supportIn(s, layouts, toPhysical, drawn?.place, nestDepthPx);
+  if (support === undefined) return null;
+  return { vent, anchorY: support?.y ?? (at(perch.x0, perch.y0).y + at(perch.x1, perch.y1).y) / 2, depthPx: support?.depthPx ?? 0 };
 }
 
 /** How the bird is held, in the words the neighbour's file uses where they fit. */
@@ -233,11 +287,15 @@ export function buildPresence(s: Snapshot, layouts: readonly RoomLayout[], toPhy
   const eggH = eggLen * P('repro.eggWidthOfLength');
   const eggs = (s.eggs ?? []).filter((e) => e.room === s.bird.room).map((e) => outwardBox(at(e.x - eggLen / 2, e.y - eggH), at(e.x + eggLen / 2, e.y)));
   if (eggs.length > 0) out.eggs = eggs;
-  const on = s.surfaces.find((f) => f.id === s.bird.surfaceId);
-  if (s.bird.mode !== 'flying' && (on?.hollow === 'floor' || on?.hollow === 'wall' || on?.hollow === 'bough')) out.inNest = true;
+  if (placeInHollow(s)) out.inNest = true;
+  const support = supportIn(s, layouts, toPhysical, drawn && drawn.room === s.bird.room ? drawn.place : undefined, meta.nestDepthPx);
+  if (support) out.support = support;
+  if (meta.drawnMesh) out.drawnMesh = { ...meta.drawnMesh };
   // The parts only from the window that draws the bird's room.
   if (drawn && drawn.room === s.bird.room && drawn.parts.length > 0) {
     out.bodyParts = drawn.parts.map((c) => ({ part: c.part, ...outwardBox(at(c.x, c.y), at(c.x + c.width, c.y + c.height)) }));
+    const deep = support?.depthPx ?? 0;
+    if (drawn.depth && support !== undefined) out.bodyDepth = { nearPx: deep + drawn.depth.near * layout.scaleFactor, farPx: deep + drawn.depth.far * layout.scaleFactor };
   }
   return out;
 }
@@ -311,15 +369,20 @@ export interface NeighbourBird {
    * then these are solid and `body` is only what is seen of it. Absent when the file gives none.
    */
   bodyParts?: Array<{ part: BodyPartName } & Box>;
-  /** True when its file says it is inside the shared nest hollow (`inNest`). */
+  /** True when its file says it is inside the shared nest hollow (`inNest`); see `insideNest`. */
   inNest?: boolean;
   /** Its sex, as its file says it. */
   sex?: 'Female' | 'Male';
   /** Its vent point (`vent`), in its own program's projection (z its depth). */
   vent?: Vent;
+  /** How deep what it stands on lies behind the plane of the room (`depthPx`, negative away from the viewer); its vent's z contains it. */
+  depthPx?: number;
   /** The last vent contact its own program measured (`ventContact`). */
   ventContact?: VentContact;
 }
+
+/** Largest depth a file may give, physical px (Jako's program reads up to the same). */
+const DEPTH_MAX = 4096;
 
 /** Parts of a neighbour's body taken from its file at most. */
 export const NEIGHBOUR_PARTS_MAX = 10;
@@ -376,6 +439,8 @@ export function parseNeighbour(raw: string, nowMs: number, ownId: string): Neigh
   if (v.sex === 'Female' || v.sex === 'Male') out.sex = v.sex;
   const vent = ventFields(v.vent);
   if (vent) out.vent = vent;
+  const depthPx = num(v.depthPx, DEPTH_MAX);
+  if (depthPx !== null) out.depthPx = depthPx;
   const contact = contactFields(v.ventContact);
   if (contact) out.ventContact = contact;
   const took = tookOf(v.took);
@@ -428,6 +493,8 @@ export interface NestInfo {
   perch: Segment;
   /** Null when the file does not say enough of the inside (then the hollow is only seen from outside). */
   inside: NestInside | null;
+  /** How deep its inside lies behind the plane of the room (`depthPx`, negative away from the viewer); absent when it does not say. */
+  depthPx?: number;
 }
 
 /**
@@ -492,7 +559,8 @@ export function parseNest(raw: string, nowMs: number): NestInfo | null {
   const fx = isFields(v.floor) ? num(v.floor.x, COORD_MAX) : null;
   const fy = isFields(v.floor) ? num(v.floor.y, COORD_MAX) : null;
   if (!body || !entrance || !perch || fx === null || fy === null) return null;
-  return { id: v.id as string, session: v.session as string, utcMs: v.utcMs as number, body, entrance, floor: { x: fx, y: fy }, perch, inside: insideOf(v, entrance) };
+  const depthPx = num(v.depthPx, DEPTH_MAX);
+  return { id: v.id as string, session: v.session as string, utcMs: v.utcMs as number, body, entrance, floor: { x: fx, y: fy }, perch, inside: insideOf(v, entrance), ...(depthPx === null ? {} : { depthPx }) };
 }
 
 /**
@@ -579,6 +647,22 @@ export interface BowlContents {
 }
 
 /**
+ * True when a neighbour is inside the hollow: its file says so (`inNest`) and its trunk is there,
+ * the middle of it between the hollow's walls, over its floor and under its roof. The word alone is
+ * not enough (28 Dec 2026): both programs draw the same nest file but each says `inNest` of itself,
+ * so where the body is remains the only thing the other can see for itself. In front of the hollow
+ * (the twig, the hole) a body has the same place on the screen and is in the room: there the word decides.
+ */
+export function insideNest(neighbour: NeighbourBird, nest: NestInfo | null): boolean {
+  if (neighbour.inNest !== true || !nest?.inside) return false;
+  const { cavity } = nest.inside;
+  const trunk = neighbour.bodyParts?.find((p) => p.part === 'body') ?? neighbour.body;
+  const x = trunk.x + trunk.width / 2;
+  const y = trunk.y + trunk.height / 2;
+  return x > cavity.x && x < cavity.x + cavity.width && y > cavity.y && y < cavity.y + cavity.height;
+}
+
+/**
  * What is around the bird, in the DIP of its room: the neighbour's body and its bowls (solid),
  * its branch, the twig in front of the nest, and the nest hollow. `toRoom` maps a physical
  * desktop point into the room. The nest hangs just behind the plane the birds move in (the twig
@@ -586,8 +670,8 @@ export interface BowlContents {
  * hole opens into that plane; the rim of the hole is a place to stand, and from it the inner face
  * of the front wall leads down to the floor of the cavity. Inside, the cavity's walls (left,
  * right, the roof and the wood under the floor, as far out as the nest's outline) are solid; they
- * are given as `hollow` things, solid only for a body that is inside too. A neighbour whose file
- * says it is inside (`inNest`) is inside: its body is then solid only there.
+ * are given as `hollow` things, solid only for a body that is inside too. A neighbour that is
+ * inside (`insideNest`) is solid only there.
  */
 export function buildOutside(room: string, neighbour: NeighbourBird | null, nest: NestInfo | null, toRoom: PointMap, contents: BowlContents | null = null): OutsideCommand {
   const out: OutsideCommand = { type: 'outside', room, bodies: [], perches: [], bowls: [] };
@@ -601,7 +685,7 @@ export function buildOutside(room: string, neighbour: NeighbourBird | null, nest
     const b = toRoom({ x: box.x + box.width, y: box.y + box.height });
     return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
   };
-  const inNest = neighbour?.inNest === true && nest?.inside != null;
+  const inNest = neighbour !== null && insideNest(neighbour, nest);
   if (neighbour) {
     // With its parts given, the whole outline is what is seen of the neighbour and only the parts
     // are solid (the empty corners of the outline are not); without them the outline is both.

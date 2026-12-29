@@ -296,6 +296,8 @@ class PlaceholderRig implements BirdRig {
   /** The beak in the bird's own plumage (needs the model: the code-built stand-in has no feathers to go into). */
   private preen: Preen | null = null;
   private partOfVertex: Uint8Array | null = null;
+  /** How near to and far from the viewer the drawn body reached at the last partBoxes. */
+  private drawnDepth: { near: number; far: number } | null = null;
   /** Where on the skin the vent lies (see ventPoint), found once in the model's resting shape. */
   private ventVertex: { count: number; at: { a: number; b: number; f: number } | null } | null = null;
   private readonly skinTint = new Color(1, 1, 1);
@@ -1329,6 +1331,7 @@ class PlaceholderRig implements BirdRig {
    */
   partBoxes(): PartBox[] {
     const mesh = this.skinMesh;
+    this.drawnDepth = null;
     if (!mesh || !this.object3d.visible) {
       return this.hitProxies().map((c) => ({ part: c.part ?? 'body', x: c.x - c.r, y: c.y - c.r, width: 2 * c.r, height: 2 * c.r }));
     }
@@ -1338,7 +1341,10 @@ class PlaceholderRig implements BirdRig {
     this.object3d.updateMatrixWorld(true);
     const parts = this.vertexParts(mesh);
     const boxes = new Map<string, Box3>();
-    const grow = (key: string, x: number, y: number): void => {
+    const depth = { near: -Infinity, far: Infinity };
+    const grow = (key: string, x: number, y: number, z: number): void => {
+      depth.near = Math.max(depth.near, z);
+      depth.far = Math.min(depth.far, z);
       let b = boxes.get(key);
       if (!b) boxes.set(key, (b = new Box3()));
       b.expandByPoint(v2.set(x, y, 0));
@@ -1349,7 +1355,7 @@ class PlaceholderRig implements BirdRig {
     for (let i = 0; i < n; i += stride) {
       const part = PART_OF_SKIN_BONE[parts[i] as number] ?? 'body';
       mesh.getVertexPosition(i, v1).applyMatrix4(mesh.matrixWorld);
-      grow(part, v1.x, -v1.y);
+      grow(part, v1.x, -v1.y, v1.z);
     }
     const meshesOf = (root: Object3D, key: string): void => {
       root.traverseVisible((o) => {
@@ -1359,8 +1365,8 @@ class PlaceholderRig implements BirdRig {
         if (!g.boundingBox) return;
         const b = PART_BOX.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
         if (b.isEmpty()) return;
-        grow(key, b.min.x, -b.min.y);
-        grow(key, b.max.x, -b.max.y);
+        grow(key, b.min.x, -b.min.y, b.min.z);
+        grow(key, b.max.x, -b.max.y, b.max.z);
       });
     };
     meshesOf(this.sk.legs.L.thigh, 'foot:L');
@@ -1374,7 +1380,13 @@ class PlaceholderRig implements BirdRig {
       if (b.isEmpty()) continue;
       out.push({ part: key.split(':')[0] as PartBox['part'], x: b.min.x, y: b.min.y, width: b.max.x - b.min.x, height: b.max.y - b.min.y });
     }
+    if (depth.near >= depth.far) this.drawnDepth = depth;
     return out;
+  }
+
+  /** The nearest and farthest drawn point from the viewer, as of the last partBoxes (room DIP, larger is nearer); null without the model. */
+  bodyDepth(): { near: number; far: number } | null {
+    return this.drawnDepth;
   }
 
   /**
@@ -1480,6 +1492,7 @@ export type PlaceholderBirdRig = BirdRig & {
   attachSkin(skin: SkinSource): void;
   restTail(things: readonly RestBox[], dtS: number): void;
   partBoxes(): PartBox[];
+  bodyDepth(): { near: number; far: number } | null;
   ventPoint(): { x: number; y: number; z: number } | null;
   readonly tailRestLift: number;
 };
