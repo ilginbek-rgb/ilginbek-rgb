@@ -8,7 +8,7 @@
 
 ▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · İngilizce ses · 1:35 · Full HD MP4
 
-[**Çalışma günlüğü ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md)
+[**Çalışma günlüğü ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videolar](videos.tr.md) · [Promptlar](prompts.tr.md) · [Patron](boss.tr.md)
 
 Tüneklerin arkasında bir ağaç kovuğu var. Girişi belki de Jako’nun gözünde henüz küçük bir renk lekesi. Kenarındaki dalı seçebilecek mi? Juli oradaysa yanına mı konacak, yönünü mü değiştirecek, yoksa kendi işine mi bakacak?
 

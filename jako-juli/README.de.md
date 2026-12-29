@@ -8,7 +8,7 @@
 
 ▶ [**The Third Heartbeat**](https://github.com/ilginbek-rgb/ilginbek-rgb/raw/main/assets/the-third-heartbeat.mp4) · Englischer Ton · 1:35 · Full HD MP4
 
-[**Forschungstagebuch ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.de.md) · [Prompts](prompts.de.md)
+[**Forschungstagebuch ↗**](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1) · [Videos](videos.de.md) · [Prompts](prompts.de.md) · [Der Chef](boss.de.md)
 
 Hinter den Sitzästen liegt eine Baumhöhle. Für Jako ist der Eingang anfangs vielleicht nur ein Farbfleck. Erkennt er den Ast am Rand? Und wenn Juli dort sitzt, landet er neben ihr, dreht er ab oder geht er einfach seinem Tag nach?
 
