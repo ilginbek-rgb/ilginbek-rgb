@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Sechzig Sekunden im Gleichgewicht
+
+Im [Rechenbeispiel](tests/BalancedExposureChecks.cs) liefert der Sauerstoffumsatz bei einem Kilogramm Bezugsmasse 4 W. Auf Arbeit, trockenen Wärmeverlust und Verdunstung entfallen 0,5, 1,5 und 2 W. Trinken und Stoffwechsel liefern 0,25 und 1 mg Wasser pro Sekunde. Sonstige Verluste und Verdunstung entziehen 0,25 und 1 mg pro Sekunde. Beide Nettoraten sind genau null. Wir wählten binär exakt darstellbare Werte für die Rechenprüfung. Sie sind für keine Tierart kalibriert.
+
+Die [frühere Rechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/616b5ce1e1571370178ebff1e0c6256c694847a3/jako-juli/jako/src/HeatWaterBalance.cs) subtrahierte die aufgelaufenen Summen. Bei 10 Hz wich jede Bilanz in ihrer jeweiligen Einheit um weniger als 10⁻¹² ab. Trotzdem zeigten die Vorzeichen in 43,7 von 60 Sekunden gleichzeitig Wärmespeicherung und Wasserdefizit an. Die längste zusammenhängende Phase dauerte 40,9 Sekunden. Acht von zehn Abtastraten ergaben solche falschen Überlappungen.
+
+Die [neue Rechnung](src/HeatWaterBalance.cs) summiert die Raten mit ihren Vorzeichen pro Intervall, multipliziert die Summe mit der Dauer und führt Rundungsreste mit. [Die Prüfung mit `-Balanced`](tests/Measure-Oxygen.ps1) ergibt bei 1, 4, 10, 20, 25, 30, 50, 60, 100 und 120 Hz jeweils null Sekunden. Bei 10 Hz und Nettoraten von +2⁻³⁵ W und −2⁻³⁵ mg/s bleiben alle 60 Sekunden erhalten. Kleine Änderungen haben keine Mindestschwelle. Die Eingaben selbst können gerundet sein. Diese Rechnung läuft außerhalb der Sitzung.
+
 ## Ein Stück oder mehrere
 
 [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und zugehörige Nerven im Ober- und Unterschnabel von zwei Graupapageien. Dieser anatomische Befund lässt offen, wie der Vogel ein bestimmtes Futterstück erkennt.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Ses neyi öngörüyordu?
+
+128 örneğin hepsinde nesne, ses bittikten tam 3,5 saniye sonra göründü. Yine de model iki ses için farklı zamanlar öngörebildi. Seslerden birinin çözümlenmesi daha uzun sürüyordu. Süreyi sesin bittiği andan başlatınca 128 görünüm de aynı zaman aralığına düştü. Görünüm zamanlarını gerçekten değiştirdiğimizde ilişki geri geldi. [Üç karşılaştırmaya bak](research.tr.md#görünüm-zamanını-hangi-saat-öngörüyor).
+
+Ayrı bir hesapta küçük yuvarlama hataları, [43,7 saniye boyunca hem ısı birikimi hem su açığı varmış gibi](biology.tr.md#dengede-geçen-altmış-saniye) bir sonuç veriyordu. On denemenin hepsinde iki denge de artık sıfırda kalıyor. Bu ölçümleri ayrı bir yazılım kopyasında yaptık. Çalışan kuşlara uyaran veya komut göndermedik.
+
 ## 29 Aralık 2026 · Gövdenin sığdığı bir boşluk
 
 Jako’nun uçuş hesabı bazen altından geçilebilecek bir engelin üstüne çıkacak kadar yükselti ekliyordu. Aşağıdaki örnekte alt engeli aşınca gövdeye yer kalıyordu. Hesap, olağan güvenlik payını da ekleyince gövdenin üstteki engele çarpacağını öngörüyordu.

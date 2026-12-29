@@ -218,7 +218,7 @@ namespace Tunek
                     after.PairCompared,after.PairWordError,after.PairSingleError,after.PairSequenceError);
                 if(after.EarlyCount+after.LateCount+after.UncertainCount>0)
                     r.ObjectDetail+=string.Format(Tr,
-                        "\nDoğrulanan sınıfların ilk görünümü · İlk 3 sn {0} · Son 3 sn {1} · Belirsiz {2}",
+                        "\nSözcüğün bitiminden sonra ilk görünüm · İlk 3 sn {0} · Sonraki 3 sn {1} · Belirsiz {2}",
                         after.EarlyCount,after.LateCount,after.UncertainCount);
                 if(after.TimedCount>0)r.ObjectDetail+=string.Format(Tr,
                     "\nSon iki zamanlama aynıyken {0} karşılaştırmada hata\nSözcükle {1:0.000} · Sözcüksüz {2:0.000}",

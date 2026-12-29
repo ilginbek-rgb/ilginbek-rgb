@@ -8,7 +8,7 @@ namespace Tunek
         // The class always occurs. Only its onset and the assignment of
         // identifiers change. A separate check omits the midpoint.
         static void TimedSight(SightForecast m,int word,double t,bool early,int hz){
-            m.Start(word,t-1,t,t,new int[0]);
+            m.Start(word,t-1,t,t,t,new int[0]);
             var scene=OneClass();
             for(int i=1;i<=6*hz;i++){
                 double dt=(double)i/hz;
@@ -74,23 +74,23 @@ namespace Tunek
             }
             var m=new SightForecast();
             var scene=OneClass();
-            m.Start(-1,19,20,20,new int[0]);
+            m.Start(-1,19,20,20,20,new int[0]);
             m.Frame(23,scene,false);m.Frame(25,scene,false);m.Frame(26,NoClass,false);
             Check(m.EarlyCount==1&&m.LateCount==0,"Üçüncü saniyedeki ilk kare daha sonra doğrulansa da erken sayılıyor");
-            m.Start(-2,39,40,40,new int[0]);
+            m.Start(-2,39,40,40,40,new int[0]);
             m.Frame(43,NoClass,false);m.Frame(44,scene,false);m.Frame(46,scene,false);
             Check(m.LateCount==1,"Orta noktadaki yokluk geç görünümü destekliyor");
-            m.Start(-2,59,60,60,new int[0]);
+            m.Start(-2,59,60,60,60,new int[0]);
             m.Frame(62,NoClass,false);m.Frame(64,scene,false);m.Frame(66,scene,false);
-            m.Start(-2,79,80,80,new int[0]);
+            m.Start(-2,79,80,80,80,new int[0]);
             m.Frame(81,scene,false);m.Frame(83,NoClass,false);m.Frame(84,scene,false);m.Frame(86,scene,false);
             Check(m.Hits(41)==4&&m.UncertainCount==2&&m.EarlyCount==1&&m.LateCount==1,
                 "Ortayı aşan boşluk ve tekil ilk görüntü zamanı belirsiz bırakıyor, sınıf doğrulaması korunuyor");
-            m.Start(-1,99,100,100,new[]{41});
+            m.Start(-1,99,100,100,100,new[]{41});
             m.Frame(101,scene,false);m.Frame(103,scene,false);m.Frame(106,NoClass,false);
-            m.Start(-1,119,120,120,new int[0]);
+            m.Start(-1,119,120,120,120,new int[0]);
             m.Frame(122,scene,false);m.Frame(122,scene,false);m.Frame(123,NoClass,false);m.Frame(126,NoClass,false);
-            m.Start(-1,139,140,140,new int[0]);
+            m.Start(-1,139,140,140,140,new int[0]);
             m.Frame(142,scene,false);m.Frame(144,scene,false);m.Frame(146,NoClass,true);
             Check(m.Hits(41)==4&&m.UncertainCount==2&&m.EarlyCount==1&&m.LateCount==1,
                 "Başlangıçta görünen veya tek karede kalan sınıf ve kesilen deneme zaman verisi sağlamıyor");
@@ -104,7 +104,7 @@ namespace Tunek
                 if(cause==0)m.Interrupt();
                 if(cause==1)SightExample(m,-1,t,false);
                 if(cause==2){
-                    m.Start(-1,t-1,t,t,new int[0]);
+                    m.Start(-1,t-1,t,t,t,new int[0]);
                     m.Frame(t+2,NoClass,false);m.Frame(t+4,scene,false);m.Frame(t+6,scene,false);
                 }
                 TimedSight(m,-1,t+20,true,1);TimedSight(m,-1,t+40,true,1);

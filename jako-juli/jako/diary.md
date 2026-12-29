@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · What did the sound predict?
+
+An object appeared exactly 3.5 seconds after each of 128 sounds. The model still predicted different arrival times for the two sound labels. One label took longer to decode. Measuring from the end of the sound put all 128 sightings in the same time interval. The association returned when we actually changed the arrival times. [See the three comparisons](research.md#which-clock-predicts-the-sighting).
+
+In a separate calculation, tiny rounding errors added up to [43.7 seconds of apparent overlap](biology.md#sixty-seconds-in-balance) between heat storage and water deficit. Both balances now stay at zero in all ten runs. These are isolated software checks. The running birds received no stimuli or commands.
+
 ## 29 December 2026 · A gap the size of a bird
 
 Jako’s flight planner sometimes sent a revised route over a beam even though there was room underneath. In the example below, clearing the lower obstacle left room for the bird. Adding the usual safety margin pushed the projected body into the beam.

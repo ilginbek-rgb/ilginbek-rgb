@@ -28,7 +28,8 @@ namespace Tunek
                 "Kütleye göre dönüşüm eksik ısı ve su akışlarını sıfır saymıyor");
             f.WorkOutW=0;f.DryOutW=-1;f.GainMgPerSec=1;f.OtherLossMgPerSec=.5;
             var known=new HeatWaterBalance().Add(30,f);
-            Check(known.StoredJ==246&&known.WaterChangeMg==-45,
+            // 30 * (13 - 2 * 2.4) can fall one binary64 step below 246.
+            Check(Math.Abs(known.StoredJ.Value-246)<=Math.Pow(2,-45)&&known.WaterChangeMg==-45,
                 "Tek aralıkta bilinen ek akışlar enerji ve su dengesini tamamlıyor");
             int invalid=0;
             foreach(double bad in new[]{double.NaN,double.NegativeInfinity,double.PositiveInfinity,-1,0}){

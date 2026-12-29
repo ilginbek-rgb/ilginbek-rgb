@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Görünüm zamanını hangi saat öngörüyor
+
+[Alex’in nesne özelliklerini karşılaştırdığı çalışmadan](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) esinlenerek görsel bir özelliği sabit tuttuk. Süreleri ve gecikmeleri yazılımı sınamak için seçtik. [Yapay dizilerde](tests/AcousticTimingChecks.cs) 128 sesin her birinden sonra aynı nesne sınıfı göründü. A sesinin çözülmesi 0,9 saniye, B sesinin çözülmesi 0,1 saniye sürdü. İlk iki dizide yalnızca süreyi başlattığımız an değişti.
+
+| Başlangıç | A / B bittikten sonra ilk tespit | Erken / geç | Ses bilgisiyle / ses bilgisi olmadan ortalama karesel hata |
+|---|---|---|---|
+| Çözümleme anı | 3,5 / 3,5 sn | 64 / 64 | 0,0278 / 0,2500 |
+| Sözcüğün sonu | 3,5 / 3,5 sn | 0 / 128 | 0,0278 / 0,0100 |
+| Sözcüğün sonu | 2 / 3,5 sn | 64 / 64 | 0,0278 / 0,2500 |
+
+Sayılar tüm diziyi kapsıyor. Hatalar son 16 tahmine ait. Her tahmini sonucu öğrenmeden önce puanladık. Düşük hata daha iyi. [Her dizinin sekiz bölümünü `-Delay` ile dışa aktar](tests/Measure-SightForecast.ps1).
+
+[Nesnenin görünüp görünmediği](src/SightForecast.cs) hâlâ çözümlemeden sonraki altı saniyede izleniyor. [Ses akışının zaman bilgisi](src/LanguageMemory.cs) erken ve geç ayrımını artık sözcüğün bitiminden üç saniye sonrasına yerleştiriyor. Çözümleme bu sınıra yetişemezse veya doğrulayan ikinci kare sözcük bittikten altı saniyeden daha geç gelirse görünüm sayılıyor ama zamanı belirsiz kalıyor. Yalnızca çözümleme sonrası kareler doğrulama sağlayabiliyor. Bu yüzden daha erken olaylar hâlâ gözden kaçabilir. Bu oturum belleği hareket komutu üretmiyor.
+
 ## Üst engelin altında kalan boşluk
 
 [Giriş hızı düzeltmesinden](#giriş-hızı-ve-engel-mesafesi) sonra düzene ikinci bir engel ekledik. [Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) alt engeli aşarken gövdenin izdüşüm yüksekliğinin %28’i kadar ek pay bırakıyordu. Bu pay üstteki engele ulaştığında hesap ikinci engelin de üzerine çıkabiliyordu. Aradaki geçidi değerlendirmeden rota uzuyordu.
@@ -53,7 +67,7 @@ Dört yem türünün eşit olduğu kapta, en derin noktada bütün taneleri say�
 
 [Alex nesnelerin özelliklerini karşılaştırıyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [The Alex Studies’in 5. bölümündeki](https://ereader.perlego.com/1/book/1812692/11) karşılaştırma yaklaşımından yararlanıp nesne sınıfını ve görülme sayısını sabit tuttuk, zamanı değiştirdik. Bu yazılım karşılaştırması sözcüğün anlaşıldığını göstermez ve bir papağanın tepki süresini ölçmez.
 
-[Oturum belleği](src/SightForecast.cs) tanıdık tek bir sözcük çözüldükten sonraki altı saniyeyi izliyor. Başlangıçta görünmeyen bir sınıfı iki ardışık kare doğruluyor. İlk kare üçüncü saniye dolana kadar geldiyse görünüm erken sayılıyor. Geç saymak için üçüncü saniyede veya sonrasında, ilk tespitten önce sınıfın hâlâ görünmediği bir kare gerekiyor. Sınırı aşan boşluk veya daha önceki tekil bir görüntü varsa sınıf doğrulansa bile zaman belirsiz kalabiliyor. Görünmeme, belirsizlik ve değerlendirme dışı kalan örnekler zamanlama dizisini kesiyor.
+[Oturum belleği](src/SightForecast.cs) tanıdık tek bir sözcük çözüldükten sonraki altı saniyeyi izliyor. Başlangıçta görünmeyen bir sınıfı iki ardışık kare doğruluyor. İlk kare [sözcük bittikten sonraki](#görünüm-zamanını-hangi-saat-öngörüyor) üçüncü saniye dolana kadar geldiyse görünüm erken sayılıyor. Geç saymak için üçüncü saniyede veya sonrasında, ilk tespitten önce sınıfın hâlâ görünmediği bir kare gerekiyor. Sınırı aşan boşluk veya daha önceki tekil bir görüntü varsa sınıf doğrulansa bile zaman belirsiz kalabiliyor. Görünmeme, belirsizlik ve değerlendirme dışı kalan örnekler zamanlama dizisini kesiyor.
 
 Önceki iki zamanlama aynıyken sesin kimliğini kullanan tahmini bütün sesleri birleştiren tahminle karşılaştırıyoruz. İkisi de aynı geçmişten, o bağlamda ses başına en fazla dört örnekten yararlanıyor. Her tahmine bir erken ve bir geç sayımı ekliyoruz. Puan için aynı bağlamda hem o sesin hem başka bir sesin geçmişi olmalı. [Nesneler satırının açıklamasında](src/CareReading.cs) erken, geç ve belirsiz sayılarıyla varsa tahmin hataları görünüyor.
 

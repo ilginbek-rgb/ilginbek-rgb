@@ -74,11 +74,34 @@ namespace Tunek
                 else{From=ratio;To=1;Area=.5*b*(dt*(right/(left+right)));}
             }
         }
+        // Subtracting separately accumulated gross totals can turn roundoff
+        // into seconds of strict overlap. Sum signed rates before integrating.
+        // Carry the small residual across intervals (Neumaier summation).
+        struct BalanceSum {
+            double total,correction;
+            internal double Amount {get{return Finite(total+correction).Value;}}
+            internal void Add(double x){
+                double next=Finite(total+x).Value;
+                double remainder=Math.Abs(total)>=Math.Abs(x)?(total-next)+x:(x-next)+total;
+                correction=Finite(correction+remainder).Value;
+                total=next;
+            }
+            internal static BalanceSum? Advance(BalanceSum? prior,double dt,params double?[] terms){
+                if(!prior.HasValue)return null;
+                foreach(var term in terms)if(!term.HasValue)return null;
+                var rate=new BalanceSum();
+                foreach(var term in terms)rate.Add(term.Value);
+                var result=prior.Value;
+                result.Add(Finite(dt*rate.Amount).Value);
+                return result;
+            }
+        }
+        readonly BalanceSum? heatNet,waterNet;
         internal double? StoredJ {
-            get{return Finite(MetabolicJ-WorkOutJ-DryOutJ-EvaporativeJ);}
+            get{return heatNet.HasValue?(double?)heatNet.Value.Amount:null;}
         }
         internal double? WaterChangeMg {
-            get{return Finite(GainMg-OtherLossMg-EvaporatedMg);}
+            get{return waterNet.HasValue?(double?)waterNet.Value.Amount:null;}
         }
         // Equivalent change of the whole mass at a fixed heat capacity.
         // Never substitute a surface or core temperature for this average.
@@ -96,6 +119,7 @@ namespace Tunek
             if(capacityJPerKgK==0)throw new ArgumentOutOfRangeException("capacityJPerKgK");
         }
         internal HeatWaterBalance(){
+            heatNet=waterNet=new BalanceSum();
             MetabolicJ=WorkOutJ=DryOutJ=EvaporativeJ=0;
             EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;
             DrinkingMg=FoodWaterMg=MetabolicWaterMg=0;
@@ -306,6 +330,15 @@ namespace Tunek
             EvaporatedMg=Finite(prior.EvaporatedMg+mass);
             bool dry=f.EvaporationMgPerSec==0||(f.SkinMgPerSec==0&&f.RespiratoryMgPerSec==0);
             EvaporativeJ=Finite(prior.EvaporativeJ+(dry?0:mass*f.LatentJPerMg));
+
+            double? lossRate=f.EvaporationMgPerSec??(f.SkinMgPerSec+f.RespiratoryMgPerSec);
+            heatNet=BalanceSum.Advance(prior.heatNet,dt,f.MetabolicW,-f.WorkOutW,-f.DryOutW,
+                dry?0:-lossRate*f.LatentJPerMg);
+            // Keep each measured source separate until the signed sum.
+            waterNet=BalanceSum.Advance(prior.waterNet,dt,-f.OtherLossMgPerSec,
+                -(f.EvaporationMgPerSec??f.SkinMgPerSec),f.EvaporationMgPerSec.HasValue?0:-f.RespiratoryMgPerSec,
+                f.GainMgPerSec??f.DrinkingMgPerSec,f.GainMgPerSec.HasValue?0:f.FoodWaterMgPerSec,
+                f.GainMgPerSec.HasValue?0:f.MetabolicWaterMgPerSec);
 
             // A missing channel makes its extremum unknown for the whole
             // trace. The other balance can still supply an exact extremum.

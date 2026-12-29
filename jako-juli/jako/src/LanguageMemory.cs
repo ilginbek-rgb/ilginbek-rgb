@@ -1405,7 +1405,7 @@ namespace Tunek
                 token.CoreEndSample.HasValue&&token.CoreEndSample.Value<Math.Round(token.End*Acoustics.Rate))return;
             var known=memory.Lookup(token.Key);
             if(known==null||WordClock.Interval(clock.EndOf(token),known.LastEvidence)<WordExperience.RepeatInterval)return;
-            LaterObjects.Start(known.Voice.Number,first,now,lastCapture,tracks.Keys);
+            LaterObjects.Start(known.Voice.Number,first,clock.CapturedAt(token.End),now,lastCapture,tracks.Keys);
         }
         public void Recognized(Bird bird,SpeechEpisode item,List<HeardWord> tokens)
         {

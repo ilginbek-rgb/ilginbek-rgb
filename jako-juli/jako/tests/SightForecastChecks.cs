@@ -8,7 +8,7 @@ namespace Tunek
         static readonly RoomItem[] NoClass=new RoomItem[0];
         static RoomItem[] OneClass(int kind=41){return new[]{new RoomItem{Class=kind,X=.15}};}
         static void SightExample(SightForecast model,int word,double time,bool present){
-            model.Start(word,time-1,time,time,new int[0]);
+            model.Start(word,time-1,time,time,time,new int[0]);
             var scene=present?OneClass():NoClass;
             model.Frame(time+2,scene,false);
             model.Frame(time+4,scene,false);
@@ -77,7 +77,7 @@ namespace Tunek
             }
             var m=new SightForecast();
             SightExample(m,-1,20,true);SightExample(m,-2,40,false);
-            m.Start(-1,59,60,60,new[]{41});
+            m.Start(-1,59,60,60,60,new[]{41});
             m.Frame(62,OneClass(),false);m.Frame(64,OneClass(),false);m.Frame(66,OneClass(),false);
             SightExample(m,-1,80,true);
             Check(m.Compared==0&&m.Scored==1&&m.Trials(41)==3,
@@ -85,7 +85,7 @@ namespace Tunek
             SightExample(m,-2,100,false);
             Check(m.Compared==1&&Near(m.SequenceError,1.0/9)&&Near(m.ShortWordError,1.0/9)&&
                 Near(m.ShortPoolError,.36),"İlk karşılaştırmada yalnız geçerli geçmiş kullanılıyor");
-            m.Start(-1,119,120,120,new int[0]);m.Frame(124,OneClass(),false);
+            m.Start(-1,119,120,120,120,new int[0]);m.Frame(124,OneClass(),false);
             SightExample(m,-1,140,true);
             Check(m.Compared==1&&m.Scored==3,"Kesilen görüntü dizisinde önceki sınıf sonucuyla karşılaştırma yapılmıyor");
             m.Clear();
@@ -158,11 +158,11 @@ namespace Tunek
             Check(m.PairCompared==2&&Near(m.PairSequenceError,(.25+1.0/9)/2)&&
                 Near(m.PairSingleError,(.25+1.0/9)/2)&&Near(m.PairWordError,(1.0/9+1.0/25)/2),
                 "Kesintiden önceki geçerli geçişler saklanıyor, üç hata aynı örneklerden hesaplanıyor");
-            m.Start(-2,139,140,140,new int[0]);
+            m.Start(-2,139,140,140,140,new int[0]);
             m.Frame(142,NoClass,false);m.Frame(144,OneClass(),false);m.Frame(146,NoClass,false);
             SightExample(m,-1,160,true);SightExample(m,-2,180,false);
             Check(m.PairCompared==2&&m.Compared==4,"Tek karelik görünüm iki sonuçlu geçmişi kesiyor");
-            m.Start(-1,199,200,200,new[]{41});
+            m.Start(-1,199,200,200,200,new[]{41});
             m.Frame(202,NoClass,false);m.Frame(204,NoClass,false);m.Frame(206,NoClass,false);
             SightExample(m,-2,220,false);SightExample(m,-1,240,true);
             Check(m.PairCompared==2&&m.Compared==5,"Başta görünen sınıfa ait geçmiş boşluğun ötesine bağlanmıyor");
@@ -175,6 +175,7 @@ namespace Tunek
             SightPairChecks();
             MatchedSightChecks();
             TimedSightChecks();
+            AcousticTimingChecks();
             var rows=SightForecastRows();
             double[] expected={.018338464085,.273488,.283852};
             for(int series=0;series<3;series++){
@@ -192,34 +193,34 @@ namespace Tunek
             }
             var m=new SightForecast();
             var cup=OneClass();
-            m.Start(-1,18,20,19,new[]{41});
+            m.Start(-1,18,20,20,19,new[]{41});
             m.Frame(21,cup,false);m.Frame(23,cup,false);m.Frame(26,NoClass,false);
             Check(m.Completed==1&&m.Trials(41)==0&&m.Trials(42)==1,
                 "Sözcük çözüldüğünde görünen sınıf sonraki başarılara veya hatalara eklenmiyor");
-            m.Start(-2,29,30,29,new int[0]);
+            m.Start(-2,29,30,30,29,new int[0]);
             m.Frame(30,cup,false);m.Frame(32,cup,false);m.Frame(33,cup,false);m.Frame(36,cup,false);
             Check(m.Completed==2&&m.Trials(41)==0,"Geç gelen açılış karesi görünür sınıfı tahminden çıkarıyor");
-            m.Start(-1,39,40,40,new int[0]);
+            m.Start(-1,39,40,40,40,new int[0]);
             m.Frame(41,cup,false);m.Frame(41,cup,false);m.Frame(43,NoClass,false);m.Frame(46,cup,false);
             Check(m.Completed==3&&m.Trials(41)==0&&m.Hits(41)==0,
                 "Tekrarlanan veya aralıklı tekil görüntüler sınıfı doğrulamıyor, yokluk da sayılmıyor");
-            m.Start(-2,49,50,50,new int[0]);
+            m.Start(-2,49,50,50,50,new int[0]);
             m.Frame(52,new[]{cup[0],cup[0]},false);m.Frame(54,NoClass,false);m.Frame(56,NoClass,false);
             Check(m.Trials(41)==0&&m.Trials(42)==4,"Tek karede aynı sınıf iki kez görünse bile tek gözlem sayılıyor");
-            m.Start(-2,59,60,60,new int[0]);
+            m.Start(-2,59,60,60,60,new int[0]);
             m.Frame(61,cup,false);m.Frame(62,cup,false);m.Frame(64,NoClass,true);m.Frame(66,cup,false);
-            m.Start(-2,69,70,70,new int[0]);m.Frame(73.0001,cup,false);m.Frame(76,cup,false);
-            m.Start(-1,79,80,80,new int[0]);m.Frame(83,cup,false);m.Expire(88.5);
+            m.Start(-2,69,70,70,70,new int[0]);m.Frame(73.0001,cup,false);m.Frame(76,cup,false);
+            m.Start(-1,79,80,80,80,new int[0]);m.Frame(83,cup,false);m.Expire(88.5);
             Check(!m.Active&&m.Completed==4&&m.Hits(41)==0,"Belirsiz alan, ölçüm boşluğu ve tek kare yarım örneği iptal ediyor");
-            m.Start(-1,89,90,90,new int[0]);
-            m.Start(-2,90,91,91,new int[0]);
+            m.Start(-1,89,90,90,90,new int[0]);
+            m.Start(-2,90,91,91,91,new int[0]);
             m.Frame(93,cup,false);m.Frame(96,cup,false);
-            m.Start(-2,96,98,98,new int[0]);bool clip=!m.Active;
-            m.Start(-2,97,98,96,new int[0]);
+            m.Start(-2,96,98,98,98,new int[0]);bool clip=!m.Active;
+            m.Start(-2,97,98,98,96,new int[0]);
             Check(clip&&!m.Active&&m.Trials(41)==1&&m.Hits(41)==1&&m.Scored==0,
                 "İlk sözcüğün aralığını paylaşan ses veya kamera kaydı ikinci örnek oluşturmuyor");
             SightExample(m,-2,110,false);
-            m.Start(-1,119,120,120,new int[0]);
+            m.Start(-1,119,120,120,120,new int[0]);
             m.Frame(121,cup,false);m.Frame(123,cup,false);
             bool waiting=m.Completed==6&&m.Scored==0;
             m.Expire(128.499);waiting&=m.Scored==0;
@@ -235,7 +236,7 @@ namespace Tunek
             SightExample(transient,-1,20,true);
             SightExample(transient,-2,40,false);
             SightExample(transient,-1,60,true);
-            transient.Start(-2,79,80,80,new int[0]);
+            transient.Start(-2,79,80,80,80,new int[0]);
             var store=new Store(System.IO.Path.Combine(dir,"nesne-tahmini"));
             store.Save(bird);
             var restored=Store.Read(store.FileName).Attention.Language.LaterObjects;

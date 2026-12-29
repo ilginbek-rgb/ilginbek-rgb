@@ -1,14 +1,28 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Delay) {
+        [pscustomobject]@{
+            Series = @('DecodeReference','WordEnd','WordEndChangedOnset')[[int]$row[0]]
+            Block = [int]$row[1]
+            TotalConfirmed = [int]$row[2]
+            TotalEarly = [int]$row[3]
+            TotalLate = [int]$row[4]
+            TotalUncertain = [int]$row[5]
+            BlockScored = [int]$row[6]
+            BlockWithKey = $row[7]
+            BlockWithoutKey = $row[8]
+        }
+        continue
+    }
     if ($Timing) {
         [pscustomobject]@{
             Series = @('Stable','AlternatingBlocks','Reversal')[[int]$row[0]]

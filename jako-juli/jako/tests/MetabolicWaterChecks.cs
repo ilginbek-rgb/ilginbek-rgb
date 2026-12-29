@@ -122,6 +122,7 @@ namespace Tunek
         static void BalanceAreaChecks(){
             OverlapChecks();
             JointRunChecks();
+            BalancedExposureChecks();
             var expected=new[]{48,108,0,0,108,12,84,90};
             var times=new[]{8,12,0,0,12,4,12,12};
             var rows=BalanceAreaRows();

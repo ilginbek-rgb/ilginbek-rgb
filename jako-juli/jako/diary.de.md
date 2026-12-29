@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was ließ sich aus dem Laut vorhersagen?
+
+In allen 128 Beispielen erschien das Objekt genau 3,5 Sekunden nach dem Ende des Lauts. Trotzdem konnte das Modell für die beiden Laute unterschiedliche Zeitpunkte vorhersagen. Die Erkennung eines Lauts dauerte länger. Als wir vom Lautende an maßen, fielen alle 128 Sichtungen in dasselbe Zeitfenster. Der Zusammenhang kehrte zurück, als wir den Zeitpunkt des Erscheinens tatsächlich änderten. [Die drei Vergleiche](research.de.md#welche-uhr-sagt-die-sichtung-voraus).
+
+In einer getrennten Rechnung täuschten kleine Rundungsfehler [43,7 Sekunden mit gleichzeitiger Wärmespeicherung und Wasserdefizit](biology.de.md#sechzig-sekunden-im-gleichgewicht) vor. Jetzt bleiben beide Bilanzen in allen zehn Durchläufen bei null. Diese Prüfungen liefen in einer separaten Kopie. Die laufenden Vögel erhielten weder Reize noch Befehle.
+
 ## 29. Dezember 2026 · Platz für einen Vogel
 
 Die Flugplanung führte Jako manchmal über einen Balken, obwohl er darunter hindurchgepasst hätte. Im Beispiel unten blieb nach dem Anstieg über das untere Hindernis genug Platz für den Körper. Erst der übliche Sicherheitszuschlag führte rechnerisch zu einer Überschneidung mit dem Balken.

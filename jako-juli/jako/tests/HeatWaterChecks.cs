@@ -144,8 +144,9 @@ namespace Tunek
             var first=empty.Add(12.5,a);
             var second=empty.Add(7.5,b);
             var both=first.Add(7.5,b);
+            // 7.5 * (20 - 9.5 * 2.4) can differ from -21 by two binary64 steps.
             Check(first.StoredJ==262.5&&first.WaterChangeMg==-56.25&&
-                second.StoredJ==-21&&second.WaterChangeMg==40.5&&empty.Seconds==0,
+                Math.Abs(second.StoredJ.Value+21)<=Math.Pow(2,-47)&&second.WaterChangeMg==40.5&&empty.Seconds==0,
                 "Sıcak çevreden ısı kazanımı ve su artışı işaretlerini koruyor");
             Check(both.Seconds==20&&both.MetabolicJ==1120&&both.WorkOutJ==175&&
                 both.DryOutJ==382.5&&both.EvaporativeJ==321&&both.StoredJ==241.5&&

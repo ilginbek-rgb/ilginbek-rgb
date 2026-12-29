@@ -119,6 +119,8 @@ namespace Tunek
         readonly Counts[] matched=new Counts[4*Kinds],timed=new Counts[4*Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
         double at,through,end,lastEnd=double.NegativeInfinity;
+        double timingMiddle,timingEnd;
+        bool timingOpen;
         int word,frames;
         internal bool Active {get;private set;}
         internal long Completed {get;private set;}
@@ -170,13 +172,19 @@ namespace Tunek
             Completed=Scored=0;PooledError=WordError=0;
             lastEnd=double.NegativeInfinity;
         }
-        internal void Start(int number,double clipStart,double decoded,double capture,IEnumerable<int> visible){
+        internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
             // A new trial needs distinct sound and opening image evidence.
             if(Active||number>=0||!SensoryTrace.Finite(decoded)||!SensoryTrace.Finite(capture)||
                 !(clipStart>=0&&clipStart<=decoded&&capture>=0&&capture<=decoded)||
                 !VisualClock.By(decoded,capture+LanguageScenes.SightLifetime)||
                 VisualClock.By(clipStart,lastEnd)||VisualClock.By(capture,lastEnd))return;
             at=decoded;through=capture;end=decoded+LanguageScenes.Window;
+            // Occurrence stays prospective from decode. Date onset from
+            // the sound so that decoder latency cannot move the midpoint.
+            timingMiddle=acousticEnd+LanguageScenes.Window*.5;
+            timingEnd=acousticEnd+LanguageScenes.Window;
+            timingOpen=SensoryTrace.Finite(acousticEnd)&&VisualClock.By(clipStart,acousticEnd)&&
+                VisualClock.By(acousticEnd,decoded)&&!VisualClock.By(timingMiddle,decoded);
             word=number;Active=true;
             foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
             History[] prior;
@@ -216,13 +224,15 @@ namespace Tunek
                 return;
             }
             frames++;
-            double middle=at+LanguageScenes.Window*.5;
             for(int k=1;k<Kinds;k++)pending[k].Seen=false;
             foreach(var item in items){
                 int k=item.Class;
                 if(k<1||k>=Kinds)continue;
                 pending[k].Seen=true;
-                if(pending[k].Previous)pending[k].Confirmed=true;
+                if(pending[k].Previous&&!pending[k].Confirmed){
+                    pending[k].Confirmed=true;
+                    if(!VisualClock.By(captured,timingEnd))pending[k].Early=null;
+                }
             }
             for(int k=1;k<Kinds;k++){
                 // Time the first frame of the first pair, not the later
@@ -230,8 +240,10 @@ namespace Tunek
                 // past the midpoint. A lone earlier sighting leaves the
                 // onset unresolved even if another pair confirms the class.
                 if(pending[k].Seen&&!pending[k].EverSeen){
-                    if(VisualClock.By(captured,middle))pending[k].Early=true;
-                    else if(VisualClock.By(middle,before))pending[k].Early=false;
+                    if(timingOpen){
+                        if(VisualClock.By(captured,timingMiddle))pending[k].Early=true;
+                        else if(VisualClock.By(timingMiddle,before))pending[k].Early=false;
+                    }
                     pending[k].EverSeen=true;
                 }
                 if(!pending[k].Seen&&!pending[k].Confirmed)pending[k].Early=null;

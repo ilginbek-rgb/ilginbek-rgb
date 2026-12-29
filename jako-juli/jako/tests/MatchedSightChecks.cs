@@ -81,7 +81,7 @@ namespace Tunek
             SightExample(model,-1,740,true);
             Check(gap&&model.MatchedCount==before+1,
                 "Kesintinin ötesinden iki sonuç taşınmıyor, aynı bağlam yeniden oluşunca geçmiş korunuyor");
-            model.Start(-1,759,760,760,new[]{41});
+            model.Start(-1,759,760,760,760,new[]{41});
             model.Frame(762,OneClass(),false);model.Frame(764,OneClass(),false);model.Frame(766,NoClass,false);
             SightExample(model,-1,780,true);SightExample(model,-2,800,false);
             Check(model.MatchedCount==before+1,"Başlangıçta görünen nesne sonraki iki sonuçlu karşılaştırmaya sızmıyor");

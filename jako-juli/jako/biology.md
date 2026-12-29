@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Sixty seconds in balance
+
+For a reference mass of one kilogram, the [synthetic input](tests/BalancedExposureChecks.cs) supplies 4 W from an oxygen flow of 1 mL/s. Work, dry heat loss and evaporation account for 0.5, 1.5 and 2 W. Drinking and metabolic water supply 0.25 and 1 mg/s. Other losses and evaporation remove 0.25 and 1 mg/s. Both net rates are exactly zero. We chose these binary fractions for arithmetic checks. They carry no species calibration.
+
+The [previous calculation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/616b5ce1e1571370178ebff1e0c6256c694847a3/jako-juli/jako/src/HeatWaterBalance.cs) subtracted cumulative totals. At 10 Hz each balance drifted by less than 10⁻¹² in its own units, yet the signs indicated simultaneous heat storage and water deficit for 43.7 of 60 seconds. The longest stretch lasted 40.9 seconds. Eight of ten rates produced some false overlap.
+
+The [new calculation](src/HeatWaterBalance.cs) sums signed rates within each interval, multiplies by its duration and carries rounding residuals across intervals. [Run with `-Balanced`](tests/Measure-Oxygen.ps1) to check 1, 4, 10, 20, 25, 30, 50, 60, 100 and 120 Hz. All ten return zero overlap. At 10 Hz, changing the two net rates to +2⁻³⁵ W and −2⁻³⁵ mg/s preserves the full 60 seconds. There is no cutoff for small changes. Input rounding remains possible. This calculation runs offline.
+
 ## One piece or several
 
 [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined papillae and associated nerves in the upper and lower bills of two grey parrots. This anatomical evidence does not tell us how a bird recognises a particular piece of food.

@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which clock predicts the sighting
+
+[Comparing attributes in Alex’s study](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) inspired a control where we kept one visual attribute fixed. The clocks and delays here are software choices. In the [synthetic sequences](tests/AcousticTimingChecks.cs), one detector class appeared after each of 128 sounds. A took 0.9 seconds to decode and B took 0.1. In the first two runs only the time reference changed.
+
+| Reference | First detection after A / B ended | Early / late | Mean squared error with / without sound label |
+|---|---|---|---|
+| Decode | 3.5 / 3.5 s | 64 / 64 | 0.0278 / 0.2500 |
+| Word end | 3.5 / 3.5 s | 0 / 128 | 0.0278 / 0.0100 |
+| Word end | 2 / 3.5 s | 64 / 64 | 0.0278 / 0.2500 |
+
+Counts span each full run. Errors cover the last 16 forecasts, scored before learning each outcome. Lower is better. [Export the eight blocks per run with `-Delay`](tests/Measure-SightForecast.ps1).
+
+[Occurrence](src/SightForecast.cs) still uses six seconds after decoding. For timing, the [audio clock](src/LanguageMemory.cs) now puts the boundary between early and late three seconds after the word ends. If decoding has already reached that boundary, or the second confirming frame comes more than six seconds after the word, the sighting counts with unknown timing. Only post-decode frames can confirm a sighting. Delays can still hide earlier events. This session memory has no motor output.
+
 ## Room below a beam
 
 After the [entry speed correction](#incoming-speed-and-obstacle-clearance), we added a second obstacle to the geometry. The [earlier calculation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) added 28% of the projected height above a post. If that movement reached the underside of a beam, it could add another climb over the entire beam. A feasible path through the opening went unexamined.
@@ -53,7 +67,7 @@ In a local timing check at full depth, counting all pieces raised the median tim
 
 [Alex compared attributes of objects](https://pubmed.ncbi.nlm.nih.gov/16812572/). We took a design idea from [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and held the detector class and its frequency fixed while changing its timing. This is a software comparison. It cannot establish comprehension or measure a parrot’s response time.
 
-The [session memory](src/SightForecast.cs) follows six seconds after decoding one familiar word. For an initially absent class, two consecutive captures confirm a sighting. The first frame of the pair determines whether the class was detected by second three. For a late label we require a frame at or after second three in which the class was still absent before the first detection. A gap across the boundary or an earlier isolated detection can leave timing unknown even when the class is confirmed. A missing, uncertain or excluded sighting breaks the timing sequence.
+The [session memory](src/SightForecast.cs) follows six seconds after decoding one familiar word. For an initially absent class, two consecutive captures confirm a sighting. The first frame of the pair determines whether the class was detected by second three [after the word ended](#which-clock-predicts-the-sighting). For a late label we require a frame at or after second three in which the class was still absent before the first detection. A gap across the boundary or an earlier isolated detection can leave timing unknown even when the class is confirmed. A missing, uncertain or excluded sighting breaks the timing sequence.
 
 With the previous two timing labels held fixed, we compare estimates with and without the sound identifier. Both use the same earlier events, up to four per identifier in that context, with one extra early and one extra late count per estimate. Scoring requires evidence for this identifier and at least one other. The [Objects tooltip](src/CareReading.cs) shows early, late and uncertain counts and the errors when available.
 

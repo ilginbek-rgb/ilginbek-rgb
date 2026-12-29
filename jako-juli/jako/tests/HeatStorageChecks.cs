@@ -27,7 +27,7 @@ namespace Tunek
         }
         static void HeatStorageChecks(){
             var rows=HeatStorageRows(3350);
-            Check(rows[0][1]==262.5&&rows[1][1]==-21&&rows[2][1]==241.5&&
+            Check(rows[0][1]==262.5&&Math.Abs(rows[1][1].Value+21)<=Math.Pow(2,-47)&&rows[2][1]==241.5&&
                 Math.Abs(rows[0][2].Value+rows[1][2].Value-rows[2][2].Value)<1e-12&&
                 Math.Abs(rows[2][2].Value-.072089552238806)<1e-12&&rows[2][3]==-15.75,
                 "Sabit özgül ısıda ısı artışı ve azalışı birikiyor, net su değişimi ayrı kalıyor");

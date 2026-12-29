@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Uhr sagt die Sichtung voraus
+
+Angeregt durch [Alex’ Vergleich von Objekteigenschaften](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) hielten wir ein visuelles Merkmal konstant. Die Zeitfenster und Verzögerungen wählten wir für die Softwareprüfung. In den [synthetischen Folgen](tests/AcousticTimingChecks.cs) erschien nach jedem der 128 Laute dieselbe Objektklasse. Für die Erkennung von A brauchte das System 0,9 Sekunden, für B 0,1. In den ersten beiden Durchläufen änderte sich nur der Zeitbezug.
+
+| Zeitbezug | Erste Sichtung nach Ende von A / B | Früh / spät | Mittlerer quadratischer Fehler mit / ohne Lautkennung |
+|---|---|---|---|
+| Erkennung | 3,5 / 3,5 s | 64 / 64 | 0,0278 / 0,2500 |
+| Wortende | 3,5 / 3,5 s | 0 / 128 | 0,0278 / 0,0100 |
+| Wortende | 2 / 3,5 s | 64 / 64 | 0,0278 / 0,2500 |
+
+Die Häufigkeiten gelten für den gesamten Durchlauf. Die Fehler beziehen sich auf die letzten 16 Vorhersagen. Jede wurde vor dem Lernen des Ergebnisses bewertet. Kleinere Fehler sind besser. [Mit `-Delay` alle acht Blöcke je Durchlauf exportieren](tests/Measure-SightForecast.ps1).
+
+[Ob eine Klasse erscheint](src/SightForecast.cs), prüft das Modell weiterhin sechs Sekunden lang ab der Worterkennung. Die [Audiozeit](src/LanguageMemory.cs) legt die Grenze zwischen früh und spät jetzt auf drei Sekunden nach Wortende. Ist die Grenze bei Erkennung bereits erreicht oder kommt das zweite bestätigende Bild später als sechs Sekunden nach Wortende, zählt die Sichtung mit unklarem Zeitpunkt. Nur Bilder nach der Erkennung können eine Sichtung bestätigen. Frühere Ereignisse können daher weiterhin entgehen. Dieses Sitzungsgedächtnis gibt keine Bewegungsbefehle.
+
 ## Platz unter dem Balken
 
 Nach der [Korrektur der Anfluggeschwindigkeit](#anfluggeschwindigkeit-und-abstand-zum-hindernis) ergänzten wir ein zweites Hindernis. Die [frühere Rechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) schlug über dem Pfosten 28 % der projizierten Körperhöhe auf. Wenn dieser Zuschlag bis an die Unterseite eines Balkens reichte, konnte die Planung einen weiteren Anstieg über den ganzen Balken vorsehen. Der Durchlass blieb ungeprüft.
@@ -53,7 +67,7 @@ Beim Gemisch aus vier gleichen Anteilen stieg der Zeitbedarf für Überschneidun
 
 [Alex verglich Eigenschaften von Gegenständen](https://pubmed.ncbi.nlm.nih.gov/16812572/). Angeregt durch [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) hielten wir die erkannte Klasse und ihre Häufigkeit konstant und änderten den Zeitpunkt. Dieser Softwarevergleich liefert keinen Nachweis für Sprachverständnis und misst keine Reaktionszeit eines Papageis.
 
-Das [Sitzungsgedächtnis](src/SightForecast.cs) beobachtet sechs Sekunden nach der Erkennung eines einzelnen vertrauten Wortes. Zwei aufeinanderfolgende Aufnahmen bestätigen eine anfangs fehlende Klasse. Liegt die erste Aufnahme spätestens bei Sekunde drei, gilt die Sichtung als früh. Für eine späte Sichtung muss die Klasse bei oder nach Sekunde drei vor der ersten Erkennung noch nachweislich fehlen. Eine Lücke über diesen Zeitpunkt hinweg oder eine frühere einzelne Erkennung kann die Zuordnung offenlassen. Bei ausbleibender, unklarer oder ausgeschlossener Sichtung reißt die zeitliche Folge ab.
+Das [Sitzungsgedächtnis](src/SightForecast.cs) beobachtet sechs Sekunden nach der Erkennung eines einzelnen vertrauten Wortes. Zwei aufeinanderfolgende Aufnahmen bestätigen eine anfangs fehlende Klasse. Liegt die erste Aufnahme spätestens drei Sekunden [nach Wortende](#welche-uhr-sagt-die-sichtung-voraus), gilt die Sichtung als früh. Für eine späte Sichtung muss die Klasse bei oder nach Sekunde drei vor der ersten Erkennung noch nachweislich fehlen. Eine Lücke über diesen Zeitpunkt hinweg oder eine frühere einzelne Erkennung kann die Zuordnung offenlassen. Bei ausbleibender, unklarer oder ausgeschlossener Sichtung reißt die zeitliche Folge ab.
 
 Für dieselben zwei vorangegangenen Zeitkategorien vergleichen wir Vorhersagen mit und ohne Unterscheidung der Laute. Beide nutzen dieselben früheren Ereignisse, bis zu vier pro Laut in diesem Kontext. Wir ergänzen jede Schätzung um je eine frühe und eine späte Beobachtung. Für eine Wertung brauchen wir frühere Daten zu diesem und mindestens einem anderen Laut. Der [Hinweistext in der Objektzeile](src/CareReading.cs) zeigt die Zahl der frühen, späten und unklaren Sichtungen sowie verfügbare Fehlerwerte.
 

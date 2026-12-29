@@ -1,11 +1,27 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Shared,$Overlap,$Order,$Area,$Runs | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Balanced) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BalancedExposureRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Hz = [int]$row[0]
+            Intervals = [int]$row[1]
+            MaxAbsHeatJPerKg = $row[2]
+            MaxAbsWaterMgPerKg = $row[3]
+            JointSeconds = $row[4]
+            LongestJointSeconds = $row[5]
+            HeatAreaJsPerKg = $row[6]
+            WaterAreaMgsPerKg = $row[7]
+        }
+    }
+    return
+}
 if ($Runs) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('JointRunRows', [Reflection.BindingFlags]'Static,NonPublic')
     $i=0

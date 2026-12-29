@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Dengede geçen altmış saniye
+
+[Sayısal örnekte](tests/BalancedExposureChecks.cs) bir kilogramlık referans kütle için oksijen akışından 4 W güç elde ediyoruz. İş, kuru ısı kaybı ve buharlaşma sırasıyla 0,5, 1,5 ve 2 W götürüyor. İçme ve metabolizma saniyede 0,25 ve 1 mg su sağlıyor. Diğer kayıplar ve buharlaşma saniyede 0,25 ve 1 mg su götürüyor. İki net hız da tam sıfır. Bu değerleri ikili sistemde tam gösterilebildikleri için seçtik. Herhangi bir türe ait ölçüm kullanmadık.
+
+[Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/616b5ce1e1571370178ebff1e0c6256c694847a3/jako-juli/jako/src/HeatWaterBalance.cs) birikmiş toplamları birbirinden çıkarıyordu. 10 Hz’de iki dengedeki sapma da kendi biriminde 10⁻¹²’den küçüktü. Yine de sayıların işaretlerine bakınca 60 saniyenin 43,7’sinde ısı birikimiyle su açığı birlikte görünüyordu. En uzun kesintisiz süre 40,9 saniyeydi. On örnekleme hızının sekizinde böyle bir hata görüldü.
+
+[Yeni hesap](src/HeatWaterBalance.cs) her aralıkta yönlerine göre akış hızlarını topluyor, sonucu süreyle çarpıyor ve yuvarlamadan kalan farkı koruyor. [Ölçümü `-Balanced` ile çalıştır](tests/Measure-Oxygen.ps1). 1, 4, 10, 20, 25, 30, 50, 60, 100 ve 120 Hz’de ortak süre sıfır. 10 Hz’de net hızları +2⁻³⁵ W ve −2⁻³⁵ mg/s yapınca 60 saniyenin tamamı ölçülüyor. Küçük farkları silen bir eşik yok. Girdiler yine de yuvarlanabilir. Bu hesap canlı oturumdan bağımsız.
+
 ## Tek tane mi birkaç tane mi
 
 [Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin üst ve alt gagasındaki papillaları ve bunlarla ilişkili sinirleri inceledi. Bu anatomik veriler bir kuşun belirli bir yem tanesini nasıl ayırt ettiğini açıklamıyor.
