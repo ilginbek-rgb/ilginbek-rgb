@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Gaganın yeme değdiği bölge
+
+[Lessner ve ekibi](https://doi.org/10.2460/ajvr.23.03.0059) Afrika grilerinin gagasındaki kesici kenarlar boyunca papillalar gözlemledi. Bir nokta bu bölgenin çok azını kapsıyor. [Modelde](src/BillPatch.cs) 144 sabit ve 437 hareketli üçgeni izliyoruz. Üç köşenin de başlangıçta [gaga sınırları](src/HeadContact.cs) içinde olması gerekiyor. Aynı üçgenler daha sonra çeneyi, düzeltilmiş boyun konumunu ve gövdeyi izliyor. Bu sayılar çizim geometrisine ait. Alıcıların sayısı ya da duyarlılığı hakkında bilgi vermiyor.
+
+[Algılayıcı](src/BillSense.cs) iki örnek arasında gaga ucunun geçtiği yolu ve her örnekte gaga yüzeyinin yemle kesişip kesişmediğini ayrı tutuyor. Kesişme olmayan son örnek ile kesişme gördüğümüz ilk örnek arasına bir başlangıç aralığı koyuyoruz. Aynı durum sürdükçe bu aralık değişmiyor. Kap doluluğu değişirse, ölçüm eksikse veya ara 100 ms’yi aşarsa kesintinin iki yanından başlangıç zamanı çıkarmıyoruz.
+
+[Bakım paneli](src/CareReading.cs) iki ölçümü de kursağa aktarımdan ayrı gösteriyor. Aktarımla yalnızca o sırada zaten elde bulunan ölçümler karşılaştırılıyor. Bu algılayıcı hareketi veya aktarımı yönetmiyor. Yüzeylerden basıncı ya da yutmayı çıkaramıyoruz.
+
 ## Üst gagada bir nokta
 
 [Lessner ve ekibi](https://doi.org/10.2460/ajvr.23.03.0059) Afrika grilerinin üst ve alt gagasının kesici kenarlarında sinir içeren papillalar tanımladı. [Anatomi bulguları](body-evidence.md) gaganın kendisini incelemek için dayanak sağlıyor. Kuşun nasıl tepki vereceğini göstermiyor.

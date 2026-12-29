@@ -14,6 +14,18 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Messungen derselben Bewegung
+
+Wir haben [dieselben 156 Wege](tests/BillSenseChecks.cs) verglichen. Kieferöffnung und Lage der Futterstücke waren für beide Verfahren gleich. Der erste Sensor verfolgt die Strecke eines Punktes zwischen zwei Bildern. Der [zweite Sensor](src/BillPatch.cs) prüft in jedem Bild die ausgewählten Schnabeldreiecke. Berührungen an Ecken und Kanten zählen. Entartete Dreiecke und der Napf bleiben außen vor. Sehr kurze Überschneidungen zwischen zwei Bildern können unentdeckt bleiben.
+
+| Messungen pro Sekunde | Beide | Nur Fläche | Nur Punkt | Keines | Erste Überschneidung bis zur vollen Tiefe |
+|---|---:|---:|---:|---:|---:|
+| 25 | 121 | 35 | 0 | 0 | 120–240 ms |
+| 50 | 121 | 35 | 0 | 0 | 120–260 ms |
+| 100 | 121 | 35 | 0 | 0 | 120–260 ms |
+
+Die Messung endet beim ersten Erreichen der vollen Tiefe, vor der abschließenden Korrektur der Haltung in der Szene. Bei 25 Hz übertrug eine [unabhängige Rechnung](tests/BillPatchChecks.cs) das Futter in Weltkoordinaten. In allen 156 ersten positiven Bildern durchstieß eine Kante das Innere eines Dreiecks. Das bestätigt die Durchdringung der Modellflächen. Die Zeitspannen liegen zwischen zwei erfassten Haltungen. Sie belegen weder eine Nervenlaufzeit noch Festhalten oder Fressen. Für den [Export](tests/Measure-BillSense.ps1) verweist `-ChecksFolder` auf die separate Testversion.
+
 ## Im Napf
 
 Die [bisherige Prüfung](tests/CognitiveChecks.cs) zeigte, ob die Spitze den geplanten Punkt erreicht. Geht das auch ohne Futterkontakt? Bei gleichen Annäherungen prüften wir die Dreiecke jeder Füllung. Der Gedanke, ein Merkmal konstant zu halten, stammt aus unserer Lektüre von [The Alex Studies, Kapitel 5](https://ereader.perlego.com/1/book/1812692/11). [Alex verglich Gegenstände](https://doi.org/10.1901/jeab.1988.50-553). Hier prüfen wir Geometrie.

@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the bill meets food
+
+[Lessner and colleagues](https://doi.org/10.2460/ajvr.23.03.0059) found papillae along the cutting edges of grey parrot bills. A single landmark covers very little of that region. In the [model](src/BillPatch.cs) we follow 144 rigid and 437 flexible triangles. All three vertices must lie inside the existing [bill boundary](src/HeadContact.cs) at rest. The same triangles then follow the moving jaw, corrected neck and trunk. These counts describe the graphics mesh. They tell us nothing about the number or sensitivity of receptors.
+
+[Two clocks](src/BillSense.cs) now tell us when the point crossed a surface between samples and when the sampled bill itself overlapped food. An observation without overlap followed by one with overlap bounds the start of a run. Repeated positives preserve that interval. A changed fill, a missing observation or a gap over 100 ms prevents us from dating the start across that break.
+
+The [care panel](src/CareReading.cs) shows both observations separately from the transfer into the crop. Only evidence already available at the transfer can accompany it. The sensor has no control over transfer or movement. Neither pressure nor swallowing can be inferred from these surfaces.
+
 ## One point on the upper bill
 
 [Lessner and colleagues](https://doi.org/10.2460/ajvr.23.03.0059) described innervated papillae along the cutting edges of both mandibles in grey parrots. Their [anatomical measurements](body-evidence.md) motivate looking at the bill itself. They cannot tell us how a bird would respond.

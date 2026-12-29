@@ -14,6 +14,18 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı hareketin iki ölçümü
+
+[Aynı 156 yaklaşmayı](tests/BillSenseChecks.cs) iki yöntemle karşılaştırdık. Çenenin açıklığı ve yem parçalarının konumu iki ölçümde de aynıydı. İlk algılayıcı tek bir noktanın iki örnek arasında izlediği yolu denetliyor. [İkincisi](src/BillPatch.cs) her örnekte seçili gaga üçgenlerini inceliyor. Kenar ve köşe teması sayılıyor. Alanı sıfır olan üçgenler ve kabın kendisi kapsam dışında. İki örnek arasındaki çok kısa kesişmeler gözden kaçabilir.
+
+| Saniyedeki örnek | İkisi de | Yalnız yüzey | Yalnız nokta | Hiçbiri | İlk kesişmeden en derin konuma kadar |
+|---|---:|---:|---:|---:|---:|
+| 25 | 121 | 35 | 0 | 0 | 120–240 ms |
+| 50 | 121 | 35 | 0 | 0 | 120–260 ms |
+| 100 | 121 | 35 | 0 | 0 | 120–260 ms |
+
+Ölçüm ilk tam derinlikte bitiyor. Bu karşılaştırmada sahnedeki son duruş düzeltmeleri yok. 25 Hz’de [bağımsız bir hesap](tests/BillPatchChecks.cs) yemi dünya koordinatlarına taşıdı. 156 yaklaşmanın her birinde ilk kesişme anında bir kenarın bir üçgenin içinden geçtiğini doğruladı. Dolayısıyla model yüzeyleri birbirinin içine girmişti. Süreler iki örneklenmiş konum arasındaki farkı gösteriyor. Sinir iletim süresi, kesintisiz kavrama veya başarılı beslenme hakkında sonuç vermiyor. [Ölçümleri çıkarmak](tests/Measure-BillSense.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin.
+
 ## Kabın içinde
 
 [Önceki kontrol](tests/CognitiveChecks.cs) gaganın hedeflenen noktaya ulaştığını gösterebiliyordu. Gaga o noktaya yeme değmeden ulaşabilir mi? Yaklaşma yollarını sabit tutup her dolulukta yemin üçgenlerini inceledik. Karşılaştırmada bir özelliği sabit tutma fikri [The Alex Studies’in 5. bölümüne](https://ereader.perlego.com/1/book/1812692/11) dayanıyor. [Alex nesneleri karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). Burada geometriyi ölçüyoruz.

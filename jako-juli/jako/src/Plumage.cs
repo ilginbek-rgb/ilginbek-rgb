@@ -36,6 +36,7 @@ namespace Tunek
         bool wingsInMotion;
         readonly ScaleTransform3D morsel=new ScaleTransform3D();
         double lastGape=-1;
+        internal readonly BillPatch Bill;
         public Plumage(){
             var d=GreyMesh.Data;
             for(int i=0;i<d.Faces.Length;i+=3){
@@ -53,6 +54,7 @@ namespace Tunek
                 else patch=fixedBody;
                 patch.Add(f);patch.Add(g);patch.Add(h);
             }
+            Bill=new BillPatch(fixedHead.Mesh,jaw.Mesh);
             body.Children.Add(Part(fixedBody.Mesh,d.Feather));head.Children.Add(Part(fixedHead.Mesh,d.Feather));
             head.Children.Add(new GeometryModel3D(jaw.Mesh,d.Feather){BackMaterial=d.Feather});
             body.Children.Add(new GeometryModel3D(skin.Mesh,d.Feather){BackMaterial=d.Feather});
@@ -120,6 +122,18 @@ namespace Tunek
         internal Point3D Hook {get{return neckTransform.Matrix.Transform(FeedingPose.Hook);}}
         // Same coordinate frame as the furniture, after any head correction.
         internal Point3D SceneHook {get{return Root.Transform.Transform(torsoTransform.Transform(Hook));}}
+        internal Matrix3D SceneSkull {
+            get{
+                var pose=neckTransform.Matrix;pose.Append(torsoTransform.Matrix);pose.Append(Root.Transform.Value);
+                return pose;
+            }
+        }
+        internal void PoseJaw(double gape){
+            if(gape!=lastGape){
+                var mandible=Matrix3D.Identity;mandible.RotateAt(new Quaternion(V(1,0,0),gape),P(0,1.04,.60));
+                jaw.Flex(mandible,SkinPatch.JawWeight);lastGape=gape;
+            }
+        }
         internal void LoadNeck(Vector3D worldShift,BirdMotion m){
             var inverse=torsoTransform.Matrix;inverse.Invert();
             var headPose=neckTransform.Matrix;headPose.Translate(inverse.Transform(worldShift));
@@ -282,11 +296,7 @@ namespace Tunek
         public void Pose(Bird s,BirdMotion m,Vector3D eyeDirection){
             FreeWings=3;
             if(s.Action!=Act.Ucuyor){extension[0]=extension[1]=1;lastFlightFrame=double.NegativeInfinity;}
-            var neck=FeedingPose.Neck;
-            var tilt=Matrix3D.Identity;tilt.RotateAt(new Quaternion(V(1,0,0),m.HeadTilt),neck);
-            tilt.RotateAt(new Quaternion(V(0,0,1),m.HeadRoll),neck);
-            tilt.RotateAt(new Quaternion(V(0,1,0),m.HeadTurn),neck);
-            tilt.Translate(V(0,0,m.HeadReach));
+            var tilt=FeedingPose.HeadTransform(m);
             neckTransform.Matrix=tilt;
             foreach(var eye in eyes)eye.Pose(m.EyeX,m.EyeY,m.Blink,m.Pupil);
             var tailRotation=Matrix3D.Identity;tailRotation.RotateAt(new Quaternion(V(1,0,0),m.Tail),P(0,.15,-.38));
@@ -300,13 +310,9 @@ namespace Tunek
             if(m.Spread>0||wingsInMotion)foldedWings.Pose(neckBend,tailRotation,m.Spread,0);
             wingsInMotion=m.Spread>0;
             double time=s.ObservationTime;
-            double gape=m.Gape;
             double size=m.Carry>0&&s.Action==Act.Yiyor&&(s.Bowl[(int)s.Meal]>0||s.Crop[(int)s.Meal]>.001)?.020*m.Carry:0;
             if(morsel.ScaleX!=size){morsel.ScaleX=size;morsel.ScaleY=size*.76;morsel.ScaleZ=size*.83;}
-            if(gape!=lastGape){
-                var mandible=Matrix3D.Identity;mandible.RotateAt(new Quaternion(V(1,0,0),gape),P(0,1.04,.60));
-                jaw.Flex(mandible,SkinPatch.JawWeight);lastGape=gape;
-            }
+            PoseJaw(m.Gape);
             for(int i=0;i<wings.Length;i++){
                 wings[i].Update(m,s.Mind.Feathers);
                 if(wings[i].Released!=null){

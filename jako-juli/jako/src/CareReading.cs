@@ -92,11 +92,22 @@ namespace Tunek
                     "Üst gaga ucu · Kendi yem yüzeyiyle son kesişme {0:0.00} sn önce\nİki ölçüm arası {1:0.0} ms. Kesişme, yutma kanıtı değildir.",
                     t-bill.LastCrossing.Value,1000*bill.LastInterval.Value):
                     "Üst gaga ucu · Bu ölçüm dizisinde kendi yem yüzeyiyle kesişme saptanmadı.";
+                if(bill.PatchNow.HasValue){
+                    r.BillDetail+=bill.PatchNow.Value?"\nSon örnekte gaga yüzeyi yemle kesişiyor.":
+                        bill.LastPatch.HasValue?string.Format(Tr,"\nGaga yüzeyinde son kesişme {0:0.00} sn önce.",t-bill.LastPatch.Value):
+                        "\nÖrneklenen gaga yüzeyinde henüz kesişme görülmedi.";
+                    if(bill.PatchStartBy.HasValue)r.BillDetail+=string.Format(Tr,
+                        " Son dizinin başlangıcı {0:0}–{1:0} ms önceki iki örnek arasında.",
+                        1000*(t-bill.PatchStartBy.Value),1000*(t-bill.PatchStartAfter.Value));
+                }
                 if(bill.TransferAt.HasValue){
                     r.BillDetail+=string.Format(Tr,"\nKursağa son aktarım {0:0.00} sn önce.",t-bill.TransferAt.Value);
                     r.BillDetail+=bill.TransferLag.HasValue?string.Format(Tr,
-                        " Aynı saniyede, aktarımdan {0:0} ms önce kesişme ölçüldü.",1000*bill.TransferLag.Value):
-                        " O saniyede kesişme doğrulanamadı.";
+                        " Gaga ucunda aktarımdan {0:0} ms önce kesişme ölçüldü.",1000*bill.TransferLag.Value):
+                        " O saniyede gaga ucunda kesişme doğrulanamadı.";
+                    if(bill.PatchNow.HasValue)r.BillDetail+=bill.PatchLag.HasValue?string.Format(Tr,
+                        " Gaga yüzeyinde {0:0} ms önce kesişme görüldü.",1000*bill.PatchLag.Value):
+                        " O saniyede gaga yüzeyinde kesişme doğrulanamadı.";
                 }
             }
             var soles=b.Attention.Soles;

@@ -144,7 +144,8 @@ namespace Tunek
             s.Attention.Soles.Observe(s,motion);
             if(s.Paused||!s.Vitals.Alive||s.Room.Abroad||s.Room.Blocked||s.Room.Travelling)
                 s.Attention.Bill.Clear();
-            else s.Attention.Bill.Observe(s.ObservationTime,bird.SceneHook,furniture,s.Eaten);
+            else s.Attention.Bill.Observe(s.ObservationTime,bird.SceneHook,furniture,s.Eaten,
+                furniture.BillOverlap(bird.Bill,bird.SceneSkull));
             s.Room.FeelWings(s,motion.Spread,motion.FreeStroke?bird.FreeWings:0,motion.BodyLead,
                 motion.WingPitch,motion.Yaw);
             if(!s.Paused)s.Mind.Feathers.Contact.Observe(s.ObservationTime,

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was dem Messpunkt entging
+
+Bei der kleinsten Walnussfüllung traf der Messpunkt an der Schnabelspitze in drei von dreizehn Anläufen auf Futter. Auf denselben Wegen schnitt eine [größere Schnabelfläche](biology.de.md#wo-der-schnabel-das-futter-berührt) das Futter in allen dreizehn Fällen. Über alle Füllstände und Futtersorten erklärt das [alle 35 bisherigen Fehlstellen](research.de.md#zwei-messungen-derselben-bewegung).
+
+Bei 100 Hz lag die erste beobachtete Überschneidung 120–260 ms vor der tiefsten Haltung. Die Flächen können einander durchdringen. Wir müssen noch klären, wie sich eine leichte Berührung davon unterscheiden lässt. In der separaten Version bestanden 371 gezielte Prüfungen. Die laufende Sitzung und Jakos Bewegungsablauf blieben unverändert.
+
 ## 29. Dezember 2026 · Erreichte der Schnabel das Futter?
 
 Alle 156 künstlichen Annäherungen erreichten die vorgesehene Tiefe. Der [Messpunkt am Oberschnabel](biology.de.md#ein-punkt-am-oberschnabel) traf bei 121 davon auf eine Futterfläche. Bei wenigen Walnussstücken waren es nur 3 von 13. Die [gleichen Wege](research.de.md#im-napf) ergaben bei drei Abtastraten dieselben Treffer.

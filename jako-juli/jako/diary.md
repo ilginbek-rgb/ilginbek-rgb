@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · What the point missed
+
+At the lowest walnut fill, the point at the hook crossed food in three of thirteen approaches. On those same paths, a [larger part of the bill](biology.md#where-the-bill-meets-food) intersected food in all thirteen. Across all fills and foods, that accounts for [all 35 previous misses](research.md#two-views-of-the-same-dip).
+
+There is a second finding. At 100 Hz, the first observed overlap came 120–260 ms before the deepest pose. The meshes can pass through each other. We still need to distinguish light contact from penetration. The separate build passed 371 targeted checks. The running session and the timing of Jako’s actions stayed unchanged.
+
 ## 29 December 2026 · Did the bill reach the food?
 
 All 156 synthetic approaches reached the requested depth. The [upper bill landmark](biology.md#one-point-on-the-upper-bill) met a food surface in 121 of them. With a low fill of walnut pieces the count was just 3 of 13. Repeating the [same paths](research.md#inside-the-bowl) at three sampling rates gave the same answers.

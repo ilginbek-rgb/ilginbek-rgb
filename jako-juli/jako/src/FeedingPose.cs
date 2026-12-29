@@ -9,14 +9,18 @@ namespace Tunek
         // Hook of the upper mandible, measured in the coordinate system of the bundled mesh.
         internal static readonly Point3D Hook=new Point3D(0,.875,.794);
         static readonly Vector3D Right=new Vector3D(1,0,0),Up=new Vector3D(0,1,0);
-        internal static Point3D LocalTip(BirdMotion motion)
+        internal static Matrix3D HeadTransform(BirdMotion motion)
         {
             var neck=Matrix3D.Identity;
             neck.RotateAt(new Quaternion(Right,motion.HeadTilt),Neck);
             neck.RotateAt(new Quaternion(new Vector3D(0,0,1),motion.HeadRoll),Neck);
             neck.RotateAt(new Quaternion(Up,motion.HeadTurn),Neck);
             neck.Translate(new Vector3D(0,0,motion.HeadReach));
-            return neck.Transform(Hook);
+            return neck;
+        }
+        internal static Point3D LocalTip(BirdMotion motion)
+        {
+            return HeadTransform(motion).Transform(Hook);
         }
         // Estimate how far a forward bend about the pelvis would draw
         // the hips behind the planted feet. Share larger bends with the

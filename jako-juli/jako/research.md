@@ -14,6 +14,18 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two views of the same dip
+
+We repeated [the same 156 paths](#inside-the-bowl) without changing the jaw opening or the position of a single food item between measurements. The original sensor checks a segment swept by one point. The [second sensor](src/BillPatch.cs) checks the selected bill triangles at each sampled pose. Edge and corner contact count. Collapsed triangles and the bowl itself do not. A brief intersection between samples can still escape the second sensor.
+
+| Samples per second | Both methods | Surface only | Point only | Neither | First surface observation to first full depth |
+|---|---:|---:|---:|---:|---:|
+| 25 | 121 | 35 | 0 | 0 | 120–240 ms |
+| 50 | 121 | 35 | 0 | 0 | 120–260 ms |
+| 100 | 121 | 35 | 0 | 0 | 120–260 ms |
+
+The [fixture](tests/BillSenseChecks.cs) stops each approach at full depth, before final scene corrections. At 25 Hz an [independent calculation](tests/BillPatchChecks.cs) transformed food into world coordinates. In all 156 first positive samples an edge passed through the interior of a triangle. This confirms actual mesh penetration in the fixture. The time ranges compare two sampled poses. They cannot establish sensory latency, a sustained grip or successful eating. [Export the paired results](tests/Measure-BillSense.ps1) with `-ChecksFolder` pointing to the separate test build.
+
 ## Inside the bowl
 
 The [earlier check](tests/CognitiveChecks.cs) could establish that the hook reached a planned point. Could it reach that point without meeting food? We kept the approaches fixed and checked the triangles of each fill. Holding one part of a comparison fixed follows our reading of [The Alex Studies, chapter 5](https://ereader.perlego.com/1/book/1812692/11). [Alex compared objects](https://doi.org/10.1901/jeab.1988.50-553). This is a geometry check.

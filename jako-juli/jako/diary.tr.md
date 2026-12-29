@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Tek noktanın kaçırdığı temas
+
+En az ceviz bulunan kapta, gaga ucundaki nokta 13 yaklaşmanın üçünde yemle kesişmişti. Aynı 13 yaklaşmanın hepsinde [gaganın daha geniş bir bölümü](biology.tr.md#gaganın-yeme-değdiği-bölge) yemin içine girdi. Tüm yem çeşitlerini ve dolulukları bir arada değerlendirdiğimizde [önceki 35 eksik ölçümün](research.tr.md#aynı-hareketin-iki-ölçümü) tamamını böyle açıklayabildik.
+
+Saniyede 100 örnek aldığımızda ilk kesişmeyi gaga en alt konumuna gelmeden 120–260 ms önce gördük. Modelde yüzeyler birbirinin içinden geçebiliyor. Hafif bir dokunuşu bu durumdan ayırmamız gerekiyor. Ayrı derlemede 371 teknik kontrol geçti. Açık oturum ve Jako’nun hareket zamanlaması değişmedi.
+
 ## 29 Aralık 2026 · Gaga yeme değdi mi?
 
 156 yapay yaklaşmanın tamamı hedef derinliğe ulaştı. [Üst gagadaki ölçüm noktası](biology.tr.md#üst-gagada-bir-nokta) bunların 121’inde yem yüzeyiyle kesişti. Kapta az ceviz varken sonuç 13’te 3 oldu. [Aynı yolları](research.tr.md#kabın-içinde) üç örnekleme hızında tekrarladığımızda sonuç değişmedi.

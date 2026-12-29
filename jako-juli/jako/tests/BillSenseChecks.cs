@@ -42,32 +42,50 @@ namespace Tunek
         static double[][] BillSweepRows(){
             var rows=new List<double[]>();
             var home=new PerchFurniture();
+            var model=new Plumage();
             foreach(int type in new[]{0,1,2,3})
             foreach(double amount in new[]{1.0,20,39})
             foreach(int hz in new[]{25,50,100}){
-                int dips=0,crossed=0,mask=0;
+                int dips=0,crossed=0,mask=0,patchMask=0,verified=0;
+                int minLead=int.MaxValue,maxLead=0;
                 foreach(int onset in new[]{37,200,1193}){
                     var b=Fresh();b.Action=Act.Yiyor;b.Station=b.Target=Place.Yemlik;b.Duration=18;
                     b.Bowl=new double[4];b.Bowl[type]=amount;b.Meal=(Food)type;
                     var motion=new BirdMotion();var sense=b.Attention.Bill;
                     home.Update(b,motion);
                     bool measuring=false;
+                    int first=-1;
                     for(int i=0;i<15*hz;i++){
                         double age=i/(double)hz;
                         b.Elapsed=(int)age;b.Time=onset+b.Elapsed;b.Fraction=age-b.Elapsed;
                         motion.Sample(b,onset+age,true);
-                        if(motion.Dip==0){sense.Clear();measuring=true;}
+                        if(motion.Dip==0){sense.Clear();measuring=true;first=-1;}
                         if(!measuring)continue;
-                        sense.Observe(onset+age,FeedingPose.Tip(motion),home);
+                        model.PoseJaw(motion.Gape);
+                        var pose=FeedingPose.HeadTransform(motion);pose.Append(FeedingPose.BodyTransform(motion));
+                        sense.Observe(onset+age,FeedingPose.Tip(motion),home,0,home.BillOverlap(model.Bill,pose));
+                        if(sense.PatchNow==true&&first<0){
+                            first=i;
+                            if(!sense.PatchStartAfter.HasValue||!sense.PatchStartBy.HasValue||
+                                !Near(sense.PatchStartAfter.Value,onset+(i-1)/(double)hz)||
+                                !Near(sense.PatchStartBy.Value,onset+age))
+                                throw new Exception("Bill onset interval");
+                            if(hz==25&&home.PiercingReference(model.Bill,pose))verified++;
+                        }
                         if(motion.Dip==1){
+                            if(first>=0){
+                                minLead=Math.Min(minLead,i-first);
+                                maxLead=Math.Max(maxLead,i-first);
+                            }
                             if(sense.LastCrossing.HasValue){mask|=1<<dips;crossed++;}
+                            if(sense.LastPatch.HasValue)patchMask|=1<<dips;
                             dips++;
                             measuring=false;
                         }
                     }
                     if(b.Bowl[type]!=amount||b.Eaten!=0)throw new Exception("Intake changed");
                 }
-                rows.Add(new[]{(double)type,amount,hz,dips,crossed,mask});
+                rows.Add(new[]{(double)type,amount,hz,dips,crossed,mask,patchMask,verified,minLead,maxLead});
             }
             return rows.ToArray();
         }
@@ -115,13 +133,19 @@ namespace Tunek
                 scene.Pose(b);scene.SenseFeathers(b);
             }
             var last=sense.LastCrossing;
+            var at=DateTime.UtcNow;
+            var readout=CareReading.Read(b,at,new CareSignals(),true,false,at,0,false,false,at,0);
+            Check(readout.BillDetail.Contains("Gaga yüzey")&&readout.BillDetail.Contains("iki örnek arasında"),
+                "Panelde gaga yüzeyinin gözlendiği zaman aralığı da görünüyor");
             for(int i=0;i<5;i++)scene.SenseFeathers(b);
+            Check(sense.LastPatch.HasValue&&sense.PatchNow.HasValue,
+                "Sahnedeki son gaga yüzeyi ayrı bir zaman işareti bırakıyor");
             Check(last.HasValue&&sense.LastCrossing==last&&sense.Current(b.ObservationTime)&&
                 b.Eaten==0&&b.Bowl[1]==20&&b.Action==Act.Yiyor&&b.Target==Place.Yemlik&&
                 b.Seed==seed&&b.Mind.Intention==intention,
                 "Çizilmiş modelden okunan gaga izi tekrarlı okumada sabit, kursak ve kararlar değişmiyor");
             b.Time++;scene.SenseFeathers(b);
-            Check(!sense.Measured&&!sense.LastCrossing.HasValue,"Bir önceki duruşun gagası yeni ölçüm sayılmıyor");
+            Check(!sense.Measured&&!sense.LastCrossing.HasValue&&!sense.LastPatch.HasValue&&!sense.PatchNow.HasValue,"Bir önceki duruşun gagası yeni ölçüm sayılmıyor");
             var model=new Plumage();var m=new BirdMotion();
             m.Sample(b,b.ObservationTime,true);
             model.Pose(b,m,new Vector3D(0,0,1));
@@ -133,6 +157,7 @@ namespace Tunek
                 "Son boyun düzeltmesi ve sahne kayması yemle aynı uzayda bir kez uygulanıyor");
         }
         static void BillSenseChecks(){
+            BillPatchChecks();
             BillTransferChecks();
             BillSceneChecks();
             var a=new Point3D();var b=new Point3D(2,0,0);var c=new Point3D(0,2,0);
@@ -212,6 +237,13 @@ namespace Tunek
             int stable=0;
             for(int j=0;j<rows.Length;j+=3)
                 if(rows[j][5]==rows[j+1][5]&&rows[j][5]==rows[j+2][5])stable++;
+            int complete=0,verified=0;
+            foreach(var row in rows){
+                if(row[6]==8191&&row[8]>=0&&row[9]>=row[8])complete++;
+                verified+=(int)row[7];
+            }
+            Check(complete==36&&verified==156,
+                "156 yaklaşmada gaga yüzeyi üç hızda da kesişiyor, ilk 25 Hz örneğinde bağımsız kenar testi de doğruluyor");
             Check(stable==12,"Her yem ve dolulukta aynı 13 yaklaşma üç ölçüm hızında da aynı sonucu veriyor");
             Console.WriteLine("    Gaga · {0} iniş, {1} yüzey kesişimi",total,crossed);
             Check(rows.Length==36&&total==468&&crossed==363,

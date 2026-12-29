@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo der Schnabel das Futter berührt
+
+[Lessner und Kollegen](https://doi.org/10.2460/ajvr.23.03.0059) beschrieben Papillen entlang der Schneidkanten des Graupapageienschnabels. Ein einziger Punkt erfasst nur einen kleinen Teil dieses Bereichs. Im [Modell](src/BillPatch.cs) verfolgen wir 144 starre und 437 bewegliche Dreiecke. In Ruhe müssen alle drei Ecken innerhalb der [Schnabelgrenze](src/HeadContact.cs) liegen. Dieselben Dreiecke folgen dann dem Kiefer, dem korrigierten Hals und dem Rumpf. Diese Zahlen beschreiben das Modellgitter. Zahl und Empfindlichkeit der Rezeptoren bleiben offen.
+
+Der [Sensor](src/BillSense.cs) trennt den Durchtritt der Spitze zwischen zwei Messungen von der Überschneidung der Flächen in einem Einzelbild. Auf die letzte Beobachtung ohne Überschneidung folgt die erste mit Überschneidung. Der Beginn liegt dazwischen. Weitere Treffer lassen dieses Zeitfenster unverändert. Bei neuem Füllstand, fehlender Beobachtung oder einer Lücke von über 100 ms bleibt der Beginn über diese Unterbrechung hinweg unbekannt.
+
+Die [Pflegeansicht](src/CareReading.cs) zeigt beide Messungen getrennt vom Futterübertritt in den Kropf. Dafür zählen nur bereits vorliegende Beobachtungen. Der Sensor steuert weder Futteraufnahme noch Bewegung. Aus den Flächen lassen sich weder Druck noch Schlucken ableiten.
+
 ## Ein Punkt am Oberschnabel
 
 [Lessner und Kollegen](https://doi.org/10.2460/ajvr.23.03.0059) beschrieben bei Graupapageien innervierte Papillen entlang der Schneidkanten von Ober- und Unterschnabel. Diese [anatomischen Befunde](body-evidence.md) begründen die Beobachtung am Schnabel. Wie der Vogel reagieren würde, bleibt offen.
