@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gövdenin sığdığı bir boşluk
+
+Jako’nun uçuş hesabı bazen altından geçilebilecek bir engelin üstüne çıkacak kadar yükselti ekliyordu. Aşağıdaki örnekte alt engeli aşınca gövdeye yer kalıyordu. Hesap, olağan güvenlik payını da ekleyince gövdenin üstteki engele çarpacağını öngörüyordu.
+
+![Turuncu kesik çizgi üst engeli aşıyor. Yeşil çizgi aralıktan geçerek aynı noktaya ulaşıyor.](support-gap.svg)
+
+**A** önceki rota. Uzunluğu kalan sürede izin verilen mesafeyi aşıyordu. **B** aynı hedef ve süreyle boşluktan geçiyor. Kutular geçidin ortasına yakın bir anda gövdenin kapladığı alanı, çizgiler gövde merkezinin izlediği yolu gösteriyor.
+
+[648 yapay geçişte](research.tr.md#üst-engelin-altında-kalan-boşluk) mesafe sınırını aşan rota sayısı 26’dan sıfıra indi. Ayrı derlemede 443 teknik kontrol geçti. Açık oturuma ve uçuş kararlarına dokunmadık. Görsel hesaplanmış rotaları gösteriyor. Juli yanındaki sıçramaların bu hatadan kaynaklandığını canlı gözlemle henüz doğrulamadık.
+
 ## 29 Aralık 2026 · Gaga aynı taneye mi değiyor?
 
 Gaga yemlerin üzerinde ilerlerken temas sinyali hiç kesilmeyebilir. Buna rağmen altındaki tanelerin hepsi değişebilir. Ayrı tanelerle yapılan **130 yapay yaklaşmanın 13’ünde** ilk temastan en derin noktaya kadar her örnekte gagaya değen tek bir ortak tane yoktu.

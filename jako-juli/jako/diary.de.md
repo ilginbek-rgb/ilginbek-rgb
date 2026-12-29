@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Platz für einen Vogel
+
+Die Flugplanung führte Jako manchmal über einen Balken, obwohl er darunter hindurchgepasst hätte. Im Beispiel unten blieb nach dem Anstieg über das untere Hindernis genug Platz für den Körper. Erst der übliche Sicherheitszuschlag führte rechnerisch zu einer Überschneidung mit dem Balken.
+
+![Die gestrichelte orange Bahn führt über den Balken. Die grüne Bahn erreicht dasselbe Ziel durch die Öffnung.](support-gap.svg)
+
+**A** zeigt die frühere Bahn. Sie war für die verbleibende Zeit zu lang. **B** passt bei gleichem Ziel und gleicher Zeit durch die Öffnung. Die Rechtecke zeigen den Platzbedarf nahe der Mitte des Durchlasses. Die Linien verfolgen die Körpermitte.
+
+Bei [648 künstlichen Durchflügen](research.de.md#platz-unter-dem-balken) sank die Zahl der zu langen Bahnen von 26 auf null. Die separate Testversion bestand 443 gezielte Prüfungen. Die laufende Sitzung und die Flugentscheidungen blieben unverändert. Die Abbildung zeigt berechnete Bahnen. Ob dieser Fehler die Sprünge neben Juli erklärt, ist am laufenden Programm noch ungeklärt.
+
 ## 29. Dezember 2026 · Blieb dasselbe Stück in Kontakt?
 
 Ein Schnabel kann über das Futter gleiten, während das Kontaktsignal ohne Pause anhält. Dabei können sämtliche berührten Stücke wechseln. Bei **13 von 130** simulierten Bewegungen mit einzelnen Futterstücken berührte kein einziges Stück den Schnabel in jeder Aufnahme vom ersten Kontakt bis zum tiefsten Punkt.

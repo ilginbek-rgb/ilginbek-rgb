@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A gap the size of a bird
+
+Jako’s flight planner sometimes sent a revised route over a beam even though there was room underneath. In the example below, clearing the lower obstacle left room for the bird. Adding the usual safety margin pushed the projected body into the beam.
+
+![A dashed orange path climbs over a beam. A shorter solid green path fits through the opening to the same endpoint.](support-gap.svg)
+
+**A** is the earlier plan. Its length exceeded the distance allowed in the remaining time. **B** fits through the opening with the same destination and time. The boxes show the projected body near the middle of the opening. The lines trace its centre.
+
+In [648 artificial passages](research.md#room-below-a-beam) the number of paths exceeding the distance limit fell from 26 to zero. The separate build passed 443 targeted checks. We left the running session and all flight choices alone. The illustration shows computed paths. We have no live evidence yet tying this error to an encounter with Juli.
+
 ## 29 December 2026 · Did the same piece stay in contact?
 
 A bill can cross a pile of food without a single break in the contact signal. The pieces under it can change completely. In **13 of 130** simulated dips among separate pieces, no one piece touched the bill in every sampled frame from first contact to full depth.

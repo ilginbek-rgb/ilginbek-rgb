@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Platz unter dem Balken
+
+Nach der [Korrektur der Anfluggeschwindigkeit](#anfluggeschwindigkeit-und-abstand-zum-hindernis) ergänzten wir ein zweites Hindernis. Die [frühere Rechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) schlug über dem Pfosten 28 % der projizierten Körperhöhe auf. Wenn dieser Zuschlag bis an die Unterseite eines Balkens reichte, konnte die Planung einen weiteren Anstieg über den ganzen Balken vorsehen. Der Durchlass blieb ungeprüft.
+
+Wenn bei einer Korrektur im Flug allein der Zuschlag diesen Konflikt auslöst, prüft [RoomTravel](src/RoomTravel.cs) jetzt zuerst die Öffnung. Die Software passt eine Kurve zwischen die Flächen ein und prüft Krümmung, Länge und den Platzbedarf entlang der gesamten Bahn. Bei einer engen Öffnung kann der zweite Versuch den Zuschlag für die Anpassung auf einen Pixel senken. Die abschließende Prüfung behält auf jeder Seite einen halben Pixel Reserve. Scheitert die Anpassung, läuft die ursprüngliche Suche weiter.
+
+| Dieselben 648 Fälle | Bisher | Jetzt |
+|---|---:|---:|
+| Durch die Öffnung | 458 | 648 |
+| Über den Balken | 190 | 0 |
+| Länger als die zulässigen 1.134 px | 26 | 0 |
+| Längste geplante Bahn | 1.165,80 px | 839,45 px |
+
+Bei den 190 früheren Umwegen betrug der größte zusätzliche Anstieg zuvor 262,05 bis 303,74 px und jetzt 7,45 bis 20,92 px. In 32 anderen Fällen stieg er um weniger als einen Pixel. Das [Bild](diary.de.md) zeigt einen horizontal bewegten Ast bei 450 px/s Anfluggeschwindigkeit. Der Pfosten nach einem Viertel der Strecke ragt 8 px in die direkte Bahn hinein. Nach oben bleiben 48 px. Die zulässige Länge ergibt sich aus 2,1 s × 540 px/s. Eine zu lange Bahn hätte vor dem Ende der gezeigten Strecke eine Ausweichreaktion ausgelöst.
+
+Der [Versuchsaufbau](tests/WindowChecks.cs) kombiniert 176 px Körperhöhe, drei Astzustände, zwei Richtungen, drei Geschwindigkeiten und drei Positionen der 44 px breiten Hindernisse. Der Pfosten ragt 1 oder 8 px hinein. Nach oben bleiben 12, 24, 36, 48, 55 oder 80 px. Die Prüfung mit 512 Intervallen und eine separate Kantenberechnung mit 2.048 Intervallen stimmten bei den neuen Durchflügen überein. Bei 4 px zu wenig Platz führten alle 18 Kontrollbahnen über den Balken. Bei 16 simulierten Astverschiebungen blieben Griffpunkt, Flügelschlagphase und Fußreichweite erhalten.
+
+Für den [Export](tests/Measure-Window.ps1) geben Sie mit `-ChecksFolder` das separate Testverzeichnis an. `-Profile` liefert die Daten der Abbildung. Für die frühere Reihe kompilieren Sie dieselben Tests mit dem [vorigen Quellstand](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src) und exportieren in einem eigenen Prozess. Die Rechtecke und festen Hindernisse erlauben keine Aussage über die Häufigkeit des Fehlers neben einem bewegten Vogel.
+
 ## Futterstücke beim Eintauchen verfolgen
 
 Wir hielten Bewegungsbahnen und Füllstände konstant und änderten die erfassten Informationen. Bei 25 Messungen pro Sekunde betrafen 26 der 156 Bewegungen mit einer Futtersorte allein die zusammenhängende Pelletschicht. Die Tabelle zeigt die übrigen 130. Am tiefsten Punkt überschnitten sich bei allen 130 beide Schnabelbereiche mit Futter.

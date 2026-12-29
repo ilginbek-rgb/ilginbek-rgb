@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Üst engelin altında kalan boşluk
+
+[Giriş hızı düzeltmesinden](#giriş-hızı-ve-engel-mesafesi) sonra düzene ikinci bir engel ekledik. [Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) alt engeli aşarken gövdenin izdüşüm yüksekliğinin %28’i kadar ek pay bırakıyordu. Bu pay üstteki engele ulaştığında hesap ikinci engelin de üzerine çıkabiliyordu. Aradaki geçidi değerlendirmeden rota uzuyordu.
+
+[Uçuş motoru](src/RoomTravel.cs) havadayken rota yeniden hesaplandığında çakışmayı yalnızca bu ek pay yaratıyorsa önce aralığı deniyor. Eğriyi iki yüzeyin arasına yerleştirip dönüşü, uzunluğu ve yol boyunca gövdenin kapladığı alanı kontrol ediyor. Dar geçitte ikinci deneme eğriyi yerleştirme payını bir piksele indirebiliyor. Son kontrolde her yönde yarım piksel ek pay korunuyor. Eğri sığmazsa önceki arama devam ediyor.
+
+| Aynı 648 örnek | Önceki hesap | Yeni hesap |
+|---|---:|---:|
+| Aralıktan geçen rota | 458 | 648 |
+| Üst engeli aşan rota | 190 | 0 |
+| 1.134 piksel sınırını aşan rota | 26 | 0 |
+| En uzun rota | 1.165,80 px | 839,45 px |
+
+Önceden üst engeli aşan 190 rotada en yüksek ek yükselme 262,05–303,74 pikselden 7,45–20,92 piksele indi. Diğer 32 örnekte yükselme bir pikselden az arttı. [Görseldeki örnekte](diary.tr.md) dal yatay hareket ediyor. Giriş hızı 450 piksel/sn. Yolun dörtte birindeki alt engel doğrudan geçiş alanına 8 piksel giriyor. Üstte 48 piksel boşluk var. Mesafe sınırı 2,1 sn × 540 piksel/sn. Fazla uzun rota, çizimdeki yolu tamamlamadan toparlanma sürecini başlatırdı.
+
+[Yapay düzende](tests/WindowChecks.cs) gövde yüksekliği 176 piksel. Dal için üç durum, iki yön, üç hız ve 44 piksel genişliğindeki engeller için üç konum kullandık. Alt engelin 1 ve 8 piksellik girişini 12, 24, 36, 48, 55 ve 80 piksellik üst boşluklarla birleştirdik. Yeni geçişlerde 512 aralıklı tarama ile 2.048 aralıklı ayrı kenar hesabı uyuştu. Geçidi gövdeden 4 piksel dar yaptığımız 18 örnekte de rota üstten geçti. Dalın kaydığı 16 örnekte seçilen tutuş noktası, kanat evresi ve ayak uzanımı korundu.
+
+[Verileri almak](tests/Measure-Window.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. Çizim verileri için `-Profile` ekleyin. Önceki seri için aynı testleri [önceki kaynakla](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src) derleyip ayrı bir işlemde dışa aktarın. Bu düzende gövde dikdörtgenle temsil ediliyor ve engeller sabit. Sonuçlar hareket eden bir kuşun yanında sorunun ne sıklıkta yaşandığını göstermez.
+
 ## Gaga yeme inerken taneleri izlemek
 
 [Yaklaşma yollarını ve dolulukları](#aynı-hareketin-iki-ölçümü) sabit tuttuk, hangi bilgiyi sakladığımızı değiştirdik. Saniyede 25 örnekte, tek gıda türü içeren 156 yaklaşmanın 26’sında yalnızca pelet tabakası vardı. Tablodaki diğer 130 yaklaşmanın tamamında en derin noktada gaganın iki bölgesi de yemle kesişti.

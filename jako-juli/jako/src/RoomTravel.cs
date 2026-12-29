@@ -1497,7 +1497,7 @@ namespace Tunek
                             fromDepth=Depth(b);
                             departure=homeFeet+displayed;routeStart=phase;
                             ReplanClearance(point,velocity,remaining);
-                            if(pathLength[pathLength.Length-1]>remaining*540){Recover(b);return;}
+                            if(pathLength[pathLength.Length-1]>remaining*RevisionPixelsPerSecond){Recover(b);return;}
                             timing=null;reachTrace=null;
                         }
                     }
@@ -1769,7 +1769,7 @@ namespace Tunek
             if(Nest!=null&&!Nest.BehindRails&&!Nest.Body.IsEmpty&&Nest.Session!=supportSession&&
                 (launchSupport==null||Nest.Session!=launchSupport.Session))yield return Nest.Body;
         }
-        const double LiftMargin=.28, RampPower=.40;
+        const double LiftMargin=.28, RampPower=.40, RevisionPixelsPerSecond=540;
         struct Overflight {internal double First,Last,Height,Bend,MaxStretch,ClimbPower,ApproachSpan,EntryLift,ExitLift,SampleSpan;}
         static void SubtractSurface(List<Rect> pieces,Rect known){
             for(int i=pieces.Count-1;i>=0;i--){
@@ -1892,9 +1892,20 @@ namespace Tunek
                     shapes[i]=UnraisedBody(arrival,body,turnShift,push,i/(double)segments);
                 var prior=pass==1?crossings.ToArray():null;
                 crossings.Clear();
-                FindCrossings(arrival,body,shapes);
+                bool reserveHit=FindCrossings(arrival,body,shapes);
                 if(pass==0){
                     if(crossings.Count==0)return;
+                    // If only the added clearance reached the underside of
+                    // a second solid, check the gap on the direct clock.
+                    // A revised leg keeps its original time and speed limit.
+                    if(reserveHit&&incoming.HasValue&&!FreshLaunch){
+                        double run=Math.Abs(arrival.X-departure.X);
+                        if(run>0&&body.Height>0&&
+                            TryCorridor(arrival,push,run,new double[pathRise.Length],false,narrow:true)&&
+                            pathLength[PathSegments]<=incoming.Value.Seconds*RevisionPixelsPerSecond)return;
+                    }
+                    // Restore the original first arc and its own clock
+                    // after any failed attempt, including an overlong fit.
                     MeasurePath(arrival);
                     continue;
                 }
@@ -2088,8 +2099,10 @@ namespace Tunek
         }
         // Adjacent lower bodies can form one crossing. A single peak for
         // both loses the opening over the shorter one. Fit the local bounds
-        // only after the simpler paths failed, keeping both grips fixed.
-        bool TryCorridor(Point arrival,double push,double run,double[] floor,bool fullPad,HashSet<Rect> over=null){
+        // after simpler paths fail, or before committing a revised leg
+        // to an extra climb caused by padding alone. Keep both grips fixed.
+        bool TryCorridor(Point arrival,double push,double run,double[] floor,bool fullPad,
+            HashSet<Rect> over=null,bool narrow=false){
             var body=LaunchBody();
             double shift=TurnShift(arrival,body),pad=LiftMargin*body.Height;
             // Crossing over a suspended piece can require lifting the
@@ -2105,7 +2118,10 @@ namespace Tunek
             // if the first sweep clips an edge. Keep the final half pixel
             // guard independent of the fitting allowance.
             for(int pass=0;pass<2;pass++){
-                double padding=Math.Max(1,((pass==0||fullPad) ? .125 : .25)*pad);
+                // The tight retry uses the existing one-pixel minimum for
+                // fitting. Never relax the half-pixel verification sweep.
+                double padding=narrow&&pass>0?1:Math.Max(1,((pass==0||fullPad) ? .125 : .25)*pad);
+                bool feasible=true;
                 liftedCeiling=false;
                 for(int i=1;i<PathSegments;i++){
                     var span=UnraisedBody(arrival,body,shift,push,i/(double)PathSegments);
@@ -2122,8 +2138,12 @@ namespace Tunek
                         }
                         low=Math.Max(low,span.Bottom-solid.Top+padding);
                     }
-                    if(high<low)return false;
+                    if(high<low){feasible=false;break;}
                     floor[i]=low;ceiling[i]=high;
+                }
+                if(!feasible){
+                    if(narrow&&pass==0)continue;
+                    return false;
                 }
                 if(!spline.Fit(floor,ceiling))break;
                 for(int i=1;i<=PathSegments;i++)pathRise[i]=spline.At(Knot(i)*PathSegments);
@@ -2417,14 +2437,19 @@ namespace Tunek
             double gap=1-time,v=launch?0:entryRate;
             return 1-gap*gap*gap*(16-5*v-(3-v)*gap*(12-8*gap))+blend;
         }
-        double ExtraLift(Rect pose){
+        double ExtraLift(Rect pose,ref bool reserveHit){
             var raised=pose;
             // Several touching strips may be the same solid. Continue up only
             // while the displaced body actually overlaps another surface.
             for(int i=0;i<plannedSolids.Length;i++){
                 double top=double.PositiveInfinity;
-                foreach(var solid in plannedSolids)
-                    if(NeighbourHabitat.Penetrates(raised,solid))top=Math.Min(top,solid.Top);
+                foreach(var solid in plannedSolids){
+                    if(!NeighbourHabitat.Penetrates(raised,solid))continue;
+                    // Removing the last pad would leave at least half a
+                    // pixel on both sides. The full sweep still has to fit.
+                    if(i>0&&solid.Bottom<=raised.Top+LiftMargin*pose.Height-1)reserveHit=true;
+                    top=Math.Min(top,solid.Top);
+                }
                 if(double.IsPositiveInfinity(top))break;
                 raised.Offset(0,top-raised.Bottom-LiftMargin*pose.Height);
             }
@@ -2458,7 +2483,8 @@ namespace Tunek
             get{return launchParts!=null&&launchParts.Length==BodyProjection.PartCount&&
                 !launchParts[0].IsEmpty&&!launchParts[BodyProjection.Feet].IsEmpty;}
         }
-        void FindCrossings(Point arrival,Rect body,Rect[] shapes){
+        bool FindCrossings(Point arrival,Rect body,Rect[] shapes){
+            bool reserveHit=false;
             var cross=new Overflight();
             int segments=shapes.Length-1;
             // A tangent at the grip can return 0.9999999999999998
@@ -2475,7 +2501,7 @@ namespace Tunek
             double slack=ArticulatedLaunch?LiftMargin*body.Height+Math.Max(0,body.Bottom):0;
             for(int i=1;i<=segments;i++){
                 var from=shapes[i-1];var to=shapes[i];
-                double lift=i<segments?ExtraLift(shapes[i]):0;
+                double lift=i<segments?ExtraLift(shapes[i],ref reserveHit):0;
                 if(lift>0){
                     double u=i/(double)segments;
                     if(cross.Height==0){
@@ -2498,7 +2524,7 @@ namespace Tunek
                         !NeighbourHabitat.ContactTime(to,from,solid,out reverse))continue;
                     double exit=1-reverse;
                     var span=Rect.Union(FlightShapeAt(from,to,enter),FlightShapeAt(from,to,exit));
-                    double extra=ExtraLift(span);
+                    double extra=ExtraLift(span,ref reserveHit);
                     if(extra<=0)continue;
                     double first=(i-1+enter)/segments,last=(i-1+exit)/segments;
                     double middle=(first+last)*.5;
@@ -2506,6 +2532,7 @@ namespace Tunek
                         Height=extra,EntryLift=extra,ExitLift=extra},body.Height,distance,slack);
                 }
             }
+            return reserveHit;
         }
         static Rect FlightShapeAt(Rect from,Rect to,double t){
             return new Rect(from.TopLeft+(to.TopLeft-from.TopLeft)*t,from.BottomRight+(to.BottomRight-from.BottomRight)*t);

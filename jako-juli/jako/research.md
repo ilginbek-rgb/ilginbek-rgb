@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Room below a beam
+
+After the [entry speed correction](#incoming-speed-and-obstacle-clearance), we added a second obstacle to the geometry. The [earlier calculation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src/RoomTravel.cs#L2420-L2431) added 28% of the projected height above a post. If that movement reached the underside of a beam, it could add another climb over the entire beam. A feasible path through the opening went unexamined.
+
+During an airborne revision, [RoomTravel](src/RoomTravel.cs) now tries the opening first when the extra margin alone causes this conflict. It fits the curve between the two surfaces and checks the turn, length and motion along the whole path. A narrow retry can reduce the fitting margin to one pixel. The final sweep retains an extra half pixel on each side. If the fit fails, the original search continues.
+
+| 648 paired cases | Earlier | Revised |
+|---|---:|---:|
+| Through the opening | 458 | 648 |
+| Over the beam | 190 | 0 |
+| Longer than the 1,134 px allowance | 26 | 0 |
+| Maximum planned length | 1,165.80 px | 839.45 px |
+
+For the 190 former detours, peak added height ranged from 262.05 to 303.74 px before and 7.45 to 20.92 px after. In 32 other cases the peak rose by less than one pixel. The [illustrated case](diary.md) has a horizontally moving support, 450 px/s incoming speed, the post at one quarter of the distance, 8 px intrusion and 48 px overhead clearance. The allowance is 2.1 s × 540 px/s. An overlong plan would trigger recovery before completing the path shown.
+
+The [fixture](tests/WindowChecks.cs) uses a projected height of 176 px, three support conditions, two directions, three speeds and three positions for the 44 px wide obstacles. We crossed post intrusions of 1 and 8 px with headroom of 12, 24, 36, 48, 55 and 80 px. The 512-interval sweep and a separate edge calculation at 2,048 intervals agreed on the revised passages. With an opening 4 px too small, all 18 controls went above it. In 16 simulated branch shifts the chosen grip, wing phase and foot reach remained continuous.
+
+[Export](tests/Measure-Window.ps1) with `-ChecksFolder` pointing to an isolated build of the tests. Use `-Profile` for the plotted outlines. For the earlier series, compile the same tests against [the previous source](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/6e71f740089932930c9986a5a1eb8d33dc5601c3/jako-juli/jako/src) and export in a separate process. These are projected rectangles and fixed obstacles. The counts give no frequency estimate for a moving neighbour.
+
 ## Following pieces through a dip
 
 We held the [approaches and fill levels](#two-views-of-the-same-dip) fixed and changed which evidence we kept. At 25 samples per second, 26 of the 156 single-food approaches involved only the continuous pellet bed. The table covers the other 130. At full depth both bill groups intersected food in every one.

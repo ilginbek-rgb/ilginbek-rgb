@@ -21,7 +21,7 @@ namespace Tunek
             foldedAtFeet=new Rect(-BoxSide/2,-BoxSide,BoxSide,BoxSide);
             IntegratePath(end);
         }
-        // Lowest screen point of the direct silhouette over an X strip.
+        // Bottom or top of the swept silhouette over an X strip.
         // Clip each linear segment at the two side edges in time, not
         // just at the frames whose centres fall within the strip.
         static bool StripHalf(double start,double finish,ref double a,ref double b){
@@ -30,7 +30,7 @@ namespace Tunek
             if(finish<0)b=Math.Min(b,start/(start-finish));
             return a<=b;
         }
-        double StripEdge(Point end,double centre,double width,int count){
+        double StripEdge(Point end,double centre,double width,int count,bool top=false){
             var prior=ForecastBody(end,routeStart);
             double edge=double.NegativeInfinity;
             for(int i=1;i<=count;i++){
@@ -38,13 +38,14 @@ namespace Tunek
                 double a=0,b=1;
                 if(StripHalf(prior.Right-centre+width/2,current.Right-centre+width/2,ref a,ref b)&&
                     StripHalf(centre+width/2-prior.Left,centre+width/2-current.Left,ref a,ref b)){
-                    double dy=current.Bottom-prior.Bottom;
-                    edge=Math.Max(edge,prior.Bottom+dy*(dy<0?a:b));
+                    double y=top?-prior.Top:prior.Bottom;
+                    double dy=(top?-current.Top:current.Bottom)-y;
+                    edge=Math.Max(edge,y+dy*(dy<0?a:b));
                 }
                 prior=current;
             }
             if(!SensoryTrace.Finite(edge))throw new Exception("Missing strip");
-            return edge;
+            return top?-edge:edge;
         }
         // Reference for the previous ordering. The entry velocity was
         // projected onto the path only after clearance had been planned.
@@ -71,7 +72,7 @@ namespace Tunek
         }
         // Use the ordinary support update with a synthetic frame. No life
         // tick, choices, sensor readings, live window or shared files.
-        internal bool ShiftedGrip(Bird b,int side,bool vertical,int step,double gap){
+        internal bool ShiftedGrip(Bird b,int side,bool vertical,int step,double gap,bool covered=false){
             var original=new Point(side*1100,0);
             ApproachSetup(original,0,side);
             b.Action=Act.Ucuyor;b.Station=Place.Tunek;b.Target=Place.Suluk;
@@ -93,7 +94,12 @@ namespace Tunek
             control.entryRate=control.ReferenceRate(arrival,velocity,remaining);
             double y=control.StripEdge(arrival,x,44,4*PathSegments);
             var solid=new Rect(x-22,y+gap,44,BoxSide);
-            Peer=new NeighbourHabitat{Session=supportSession,Body=Rect.Empty,Scale=1,Fixtures=new[]{solid},
+            var fixtures=new[]{solid};
+            if(covered){
+                double top=control.StripEdge(arrival,x,44,4*PathSegments,true);
+                fixtures=new[]{solid,new Rect(x-22,top-28,44,12)};
+            }
+            Peer=new NeighbourHabitat{Session=supportSession,Body=Rect.Empty,Scale=1,Fixtures=fixtures,
                 Left=arrival-new Vector(100,0),Right=arrival+new Vector(100,0)};
             var seed=b.Seed;var intent=b.Mind.Intention;
             double turns=StrokeTurns(b,phase);
@@ -108,6 +114,8 @@ namespace Tunek
                 b.Target!=Place.Suluk||b.Action!=Act.Ucuyor||b.Duration!=5||
                 Math.Abs(entryRate-ReferenceRate(arrival,velocity,remaining))>1e-8)
                 throw new Exception("Inconsistent support revision "+side+" / "+vertical+" / "+step+" / "+gap);
+            if(covered&&(!ClearSweep(arrival,phase,.5)||
+                StripEdge(arrival,x,44,4*PathSegments,true)<=fixtures[1].Bottom))return false;
             return (pathRise.Max()>0)==(gap<0);
         }
         internal bool RevisionLimits(){
@@ -160,6 +168,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void SupportEdgeChecks(){
+            WindowChecks();
             var rows=SupportEdgeRows();
             int clear=0,rise=0,staleRise=0,staleHit=0;
             double max=0,uncertainty=0;
