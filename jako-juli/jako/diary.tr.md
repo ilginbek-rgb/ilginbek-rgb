@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Havada geriye bir adım
+
+Jako’nun kavrayacağı dal hâlâ önündeydi. Peki neden geriye gitti? Dal bir piksel kaydığında eski hesap, uçuşun çoktan ekrana çizilen kısmını da kaydırıyordu. Ayaklar dala yaklaştıkça bu etki büyüyordu.
+
+![Ayrı uçuş hesabında eski A eğrisi 10 milisaniyede 0,441 piksel geriye, yeni B eğrisi 0,451 piksel ileriye gidiyor. İkisi de 150 milisaniyede aynı noktaya ulaşıyor.](fine-rail.svg)
+
+[Grafikteki örnekte](research.tr.md#dal-iki-kez-kayınca) **A** ve **B** ilk konum bilgisini 250 milisaniye önce aldı. İçi boş dairelerin farklı yüksekliklerden başlamasının nedeni bu. İkinci bilgi sıfır anında geliyor. Dolu noktalar 10 milisaniye sonraki konumu gösteriyor.
+
+Her değişiklik için tek konum bildirimi alan 72 ayrı yaklaşımın 12’sinde kısa bir geri kayma vardı. Düzeltmeden sonra hiçbirinde görülmedi. [Uçuş hesabı](src/RoomTravel.cs) Jako’nun seçtiği kavrama noktasını koruyor. Canlı oturumda iki kuş yan yana geldiğinde gördüğümüz takılmanın bu hatadan kaynaklandığını henüz doğrulamadık.
+
+Ayrıca [görüntüdeki bilgi kaybını boş bir görüş alanından ayırdık](research.tr.md#ne-kayboldu) ve [bir uçuşun baştan sona enerji maliyetini inceledik](biology.tr.md#bütün-aralıklardan-geçen-tek-bir-uçuş). İki kuşun da açık oturumuna dokunmadık.
+
 ## 29 Aralık 2026 · Jako gereğinden fazla mı doğruluyor?
 
 Sırt çizgisi, gövdenin iç eksenine göre daha yatay görünüyor. Dokuz model dizisinde Jako’nun yandan görülen sırt eğimi kaba iki ziyaret arasında **17,47–18,27°** arttı. Aynı karelerde leğen kemiğinden boyun köküne uzanan eksende artış **26,39–27,00°** oldu. Daha küçük değer bile aralarda gövdenin ne kadar doğrulduğunu araştırmak için bir neden.

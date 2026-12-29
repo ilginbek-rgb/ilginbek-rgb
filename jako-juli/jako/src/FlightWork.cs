@@ -63,6 +63,27 @@ namespace Tunek
             }
             return ranges;
         }
+        // A single least-work trajectory through the compatible intervals.
+        // Start as high as allowed. At each step retain that level unless
+        // forced down by an upper bound or up by the next lower bound.
+        // The backward pass has already reserved any necessary early rise.
+        // A higher voluntary rise now can save at most its own cost later.
+        // If the initial upper end is unknown, the largest required lower
+        // end suffices. No unbounded speed is chosen or inferred.
+        internal static double[] LeastWorkPath(Limits[] samples,double?[] ceilings){
+            var range=Reconcile(samples,ceilings);
+            if(range==null)return null;
+            var path=new double[range.Length];
+            if(range[0].High.HasValue)path[0]=range[0].High.Value;
+            else foreach(var point in range)path[0]=Math.Max(path[0],point.Low??0);
+            for(int i=1;i<path.Length;i++){
+                double level=path[i-1];
+                if(level<range[i].Low)level=range[i].Low.Value;
+                if(level>range[i].High)level=range[i].High.Value;
+                path[i]=level;
+            }
+            return path;
+        }
         // Minimum for this edge alone, using reconciled neighbouring
         // samples. Do not sum these minima as a whole-flight budget.
         internal static double StepMinimum(Limits from,Limits to){

@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Flug durch alle Abschnitte
+
+Im [Beispiel mit zwei Kühlungsabschnitten](#passen-zwei-schätzungen-der-kühlung-zusammen) braucht der erste Abschnitt mindestens 1 J/kg und der zweite mindestens 2 J/kg. Jedes Minimum setzt eine andere Geschwindigkeit zum selben Zeitpunkt voraus. Welche Folge verbindet die beiden Endpunkte?
+
+Die [neue Rechnung](src/FlightWork.cs) grenzt die Energie an jedem Zeitpunkt von beiden Seiten ein und bestimmt dann einen durchgehenden Verlauf. Bei endlicher Obergrenze beginnt sie mit der höchstmöglichen Energie. Sie behält das Niveau bei, bis eine Grenze eine Änderung erzwingt. Die Rückwärtsrechnung sichert den nötigen Anstieg bis zum Ziel. Ohne Energierückgewinnung kann zusätzliche Arbeit später höchstens ihren eigenen Betrag einsparen.
+
+| Verdunstungsverluste der beiden Abschnitte, mg/kg | Eine mögliche Energiefolge, J/kg | Positive Arbeit, J/kg |
+|---|---|---|
+| 0–0,5 und 1,5–2 | 0,5 → 1,5 → 4,5 | 1 + 3 |
+| 0,25–0,5 und 1,5–1,75 | 0,5 → 2 → 4,5 | 1,5 + 2,5 |
+
+Die Summe bleibt bei 4 J/kg. Die engeren Grenzen für den Wasserverlust verlagern 0,5 J/kg Arbeit in den ersten Abschnitt. Eine [unabhängige vollständige Suche](tests/FlightEnvelopeChecks.cs) prüfte in 34.992 Fällen, ob ein Flug möglich war und wie viel Arbeit bis zu jedem Punkt mindestens nötig war, um das Ziel noch erreichen zu können. [Export der Kühlungspaare mit `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) und [mechanische Messungen bei Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) geben Anlass, die Grenzen getrennt zu betrachten. Die Werte stammen aus einem separaten Punktmassenmodell. Bildschirmabstände und Live-Messungen gehen nicht in die Rechnung ein.
+
 ## Wenn sich zwei Fehler aufheben
 
 In einer simulierten Mahlzeit stieg der Schnabel fast genauso weit wie im Mittel der beiden vorherigen Durchgänge. Zur Höhe trug die Rumpfdrehung mehr bei und die Bewegung relativ zum Rumpf weniger. Das [Körpergedächtnis](src/BillLift.cs) vergleicht jeden Anteil mit seinem bisherigen Mittel, bevor sich alle drei Mittelwerte gemeinsam ändern. Jede Rückkehr zählt einmal. Die [Anzeige](src/CareReading.cs) zeigt, wie weit sich gegenläufige Abweichungen aufheben.

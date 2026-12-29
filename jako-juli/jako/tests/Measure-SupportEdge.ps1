@@ -1,10 +1,31 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if (@($Rail,$Packet,$Fine | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Fine) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('FineRailRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Direction = [int]$row[0]
+            StepPx = $row[1]
+            InitialPxPerSec = $row[2]
+            Axis = @('Forward','Down')[[int]$row[3]]
+            ProvisionalReport = [bool]$row[4]
+            ForwardAtSecondPollPx = $row[5]
+            GripForwardPx = $row[6]
+            IncomingPxPerSec = $row[7]
+            JumpAtSecondPollPx = $row[8]
+            ForwardAfter10MsPx = $row[9]
+            LargestJumpPx = $row[10]
+            PhaseDifference = $row[11]
+            RevisedPxPerSec = $row[12]
+        }
+    }
+    return
+}
 if ($Packet) {
-    if ($Rail) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('RailPacketRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
         [pscustomobject]@{

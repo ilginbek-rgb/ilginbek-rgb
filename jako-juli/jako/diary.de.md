@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Schritt zurück im Flug
+
+Der Griffpunkt lag noch vor dem Vogel. Warum bewegte er sich rückwärts? Bei jeder Verschiebung des Astes um einen Pixel änderte die bisherige Rechnung auch den schon gezeichneten Teil der Flugbahn. Kurz vor dem Aufsetzen war der Effekt am größten.
+
+![In der getrennten Rechnung geht die alte Bahn A in 10 ms um 0,441 Pixel zurück. Die neue Bahn B führt 0,451 Pixel nach vorn. Beide erreichen nach 150 ms denselben Griffpunkt.](fine-rail.svg)
+
+In [diesem Beispiel](research.de.md#zwei-kleine-verschiebungen) erhielten **A** und **B** die erste Meldung bereits 250 ms vorher. Deshalb beginnen die offenen Kreise auf unterschiedlicher Höhe. Die zweite Meldung kommt zum Zeitpunkt null. Die ausgefüllten Punkte zeigen die Position 10 ms später.
+
+Bei 72 getrennten Anflügen mit jeweils einer Meldung pro Änderung gab es zuvor 12 kurze Rückwärtsbewegungen. Nach der Korrektur gab es keine. Die [Flugberechnung](src/RoomTravel.cs) behält den gewählten Griffpunkt bei. Ob genau dieser Fehler bei einer Begegnung der beiden Vögel auftrat, haben wir im laufenden Betrieb nicht beobachtet.
+
+Wir haben außerdem [fehlende Bildinformationen von einem leeren Sichtfeld getrennt](research.de.md#was-ist-verschwunden) und [den Energiebedarf einer ganzen Flugbahn geprüft](biology.de.md#ein-flug-durch-alle-abschnitte). Beide laufenden Vögel blieben unberührt.
+
 ## 29. Dezember 2026 · Richtet sich Jako zu weit auf?
 
 Der Rücken wirkt flacher, als die innere Körperachse vermuten lässt. In neun Modellreihen stieg die Neigung der Rückenlinie zwischen den Besuchen am Napf um **17,47–18,27°**. Für die Achse vom Becken zum Halsansatz ergaben dieselben Bilder **26,39–27,00°**. Auch der kleinere Wert wirft die Frage auf, wie weit sich der Körper in den Pausen aufrichtet.

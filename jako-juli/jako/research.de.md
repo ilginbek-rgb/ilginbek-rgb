@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei kleine Verschiebungen
+
+[Bhagavatula und Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchten Rosenköpfchen bei der Landung auf einer schwingenden Stange. Hier ging es um einen Geometriefehler nach der Festlegung von Griffpunkt und Landezeit. Wir übernahmen aus der Studie keine Vorgaben für die Wahl oder den Zeitpunkt der Landung.
+
+Die [frühere Rechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/de8f173d93fb1b28134b4bc2dffed8487a1c3277/jako-juli/jako/src/RoomTravel.cs#L1495-L1525) konnte den Endpunkt ändern, ohne den Startpunkt neu zu setzen. Beim zurückgelegten Anteil u verschiebt sich so die aktuelle Position um das u-Fache der Endpunktänderung. Im [Diagramm](fine-rail.svg) bewegte sich der Ast von 800 über 799 auf 798 Pixel. 150 ms vor dem Aufsetzen zog die zweite Änderung die alte Position sofort um 0,996 px zurück.
+
+[Die Korrektur](src/RoomTravel.cs) beginnt den neuen Abschnitt an der gezeichneten Position und projiziert die Anfluggeschwindigkeit auf die neue Bahn. Die vorherigen 25 ms ergaben hier 66,30 px/s. Die bestehende Bremsgrenze ließ zu Beginn 47,97 px/s zu. In den ersten 10 ms kam der Vogel 0,451 px voran. Die Phasen von Füßen und Flügeln liefen auf derselben Zeitachse weiter.
+
+Die [144 getrennten Anflüge](tests/FineRailChecks.cs) umfassen beide Richtungen, drei Ausgangsgeschwindigkeiten und horizontale sowie vertikale Verschiebungen um ±0,25, ±1 und ±1,5 px, mit und ohne vorläufige Meldung. Die Position blieb bei jeder Aktualisierung erhalten. Bei belastetem Kontakt oder zu wenig Zeit für einen neuen Abschnitt gilt weiter die bisherige Toleranz. Die Prüfung der letzten Millisekunde bestätigt nur, dass eine kleine Verschiebung allein keine Umkehr auslöst. Die Stetigkeit in dieser Millisekunde bleibt offen. [Export mit `-Fine`](tests/Measure-SupportEdge.ps1).
+
+## Was ist verschwunden?
+
+[Kapitel 10 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) und eine [Studie zur Objektpermanenz bei einem Graupapagei](https://pubmed.ncbi.nlm.nih.gov/9090138/) gaben den Anstoß zu einer engeren Frage. Enthielt das letzte akzeptierte Bild das Objekt schon, als das Wort erkannt wurde?
+
+Wenn zwei Zuordnungen für dieselbe Fläche einander widersprachen, konnten beide entfallen. Zurück blieb eine scheinbar leere Liste. Auch zwischen Aufnahme und Auswertung konnte ein Objekt verschwinden. Das [Sichtfeld](src/RoomVision.cs) behält die Unsicherheit jetzt selbst dann, wenn kein Kandidat übrig bleibt. Ein [Verlust bei der Übergabe](src/EyeRoom.cs) verhindert, dass die Wortvorhersage dieses Bild als Beleg für Abwesenheit wertet. Verschwindet eine Spur erst durch späteres Wegsehen, schließt die [gespeicherte Klassenmenge](src/LanguageMemory.cs) ein bereits erfasstes Objekt weiterhin als Neuerscheinung aus. Ein verdecktes Objekt wird dadurch nicht wieder sichtbar.
+
+In [72 synthetischen Fällen](tests/FieldOpeningChecks.cs) zählte die alte Rechnung 64 Versuche mit 32 Treffern. Jetzt zählen entsprechend der Szenenfolge 32 Versuche mit 16 Treffern. Die Trefferquote lag beide Male bei der Hälfte. Allein an ihr wäre der Fehler nicht aufgefallen. Geprüft wurde die Verarbeitung der Beobachtungen. Das Verständnis eines Tieres lässt sich daraus nicht ableiten. [Export mit `-Field`](tests/Measure-SightForecast.ps1).
+
 ## Der Rücken im Profil
 
 Bei [einem gefilmten Graupapagei](../boss.de.md#runde-1d-der-körper-richtet-sich-kaum-auf) unterschieden sich die Mediane des Rückenwinkels mit dem Schnabel im Napf und in den Pausen um 6°. Zur Kontrolle unserer Messpunkte projizierten wir das [bewegte Modell](src/Plumage.cs) aus drei festen Richtungen. Wir berechneten die Gelenke bei 100 Hz und erfassten die Oberfläche ab Zeitpunkt null bei 5 Hz. Pro Pelletreihe gingen die ersten vier Besuche und drei Pausen ein, insgesamt neun Reihen.

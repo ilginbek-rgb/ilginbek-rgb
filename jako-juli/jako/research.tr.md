@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dal iki kez kayınca
+
+[Bhagavatula ve Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan bir tüneğe konan şeftali yüzlü sevda papağanlarını inceledi. Bizim ele aldığımız geometri hatası, kavrama noktası ve iniş zamanı belirlendikten sonra ortaya çıkıyordu. Çalışmadan iniş yeri veya zamanı için bir kural almadık.
+
+[Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/de8f173d93fb1b28134b4bc2dffed8487a1c3277/jako-juli/jako/src/RoomTravel.cs#L1495-L1525) başlangıcı sabit tutup bitiş noktasını değiştirebiliyordu. Yolun u kadarı geçilmişse o anki konum da bitişteki değişimin u katı kadar kayıyordu. [Grafikte](fine-rail.svg) dal 800 pikselden 799’a, sonra 798’e kaydı. Temasa 150 milisaniye kala ikinci değişiklik eski konumu bir anda 0,996 piksel geri çekti.
+
+[Düzeltmeyle](src/RoomTravel.cs) yeni uçuş parçası ekrandaki konumdan başlıyor. Hesap, giriş hızının yeni yol doğrultusundaki bileşenini alıyor. Bu örnekte önceki 25 milisaniyeden hesaplanan hız 66,30 piksel/s idi. Mevcut frenleme sınırı girişte 47,97 piksel/s hıza izin verdi. Kuş ilk 10 milisaniyede 0,451 piksel ilerledi. Ayak ve kanat hareketleri aynı zaman çizgisinde kesintisiz sürdü.
+
+[144 ayrı yaklaşımda](tests/FineRailChecks.cs) iki yönü, üç giriş hızını ve yatay veya dikey ±0,25, ±1 ve ±1,5 piksellik kaymaları, ön bildirimle ve ön bildirimsiz inceledik. Güncelleme anında hepsinde konum korundu. Ayak yük taşıyorsa veya yeni bir uçuş parçası için süre yetmiyorsa önceki tolerans geçerli. Son milisaniye kontrolü yalnızca küçük bir kaymanın tek başına geri dönüşe zorlamadığını gösteriyor. O milisaniyede hareketin kesintisizliği hâlâ açık bir soru. [Verileri `-Fine` ile dışa aktar](tests/Measure-SupportEdge.ps1).
+
+## Ne kayboldu?
+
+[The Alex Studies’in 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [bir Afrika grisinde nesne sürekliliği çalışması](https://pubmed.ncbi.nlm.nih.gov/9090138/) yazılımda şu soruyu ele almamıza yol açtı. Sözcük algılandığında son kabul edilen görüntüde nesne zaten var mıydı?
+
+Aynı bölge için iki çelişkili tanım da elenince geriye boş bir liste kalabiliyordu. Ayrıca görüntünün alındığı an ile işlendiği an arasında bir nesne gözden kaybolabiliyordu. [Görsel ağ](src/RoomVision.cs) artık geriye hiçbir aday kalmadığında da belirsizliği koruyor. [Aktarım sırasında kayıp varsa](src/EyeRoom.cs) sözcükle ilgili tahmin o kareyi nesnenin yokluğuna kanıt saymıyor. Daha sonra başka yöne bakınca nesnenin izi silinse bile [son görüntüdeki sınıfların kaydı](src/LanguageMemory.cs) o nesnenin yeni belirmiş sayılmasını önlüyor. Böylece örtülen nesneyi yeniden görüş alanına eklemiyoruz.
+
+[72 yapay örnekte](tests/FieldOpeningChecks.cs) eski hesap 64 karşılaştırma ve 32 isabet saydı. Düzeltmeyle sahnelerin geçmişine uygun olarak 32 karşılaştırma ve 16 isabet kaldı. İki durumda da isabet oranı yarı yarıyaydı. Yalnızca orana bakınca hata görünmüyordu. Bu örnekler yazılımın kanıtı nasıl değerlendirdiğini sınar. Hayvanın kavrayışını ölçmez. [Verileri `-Field` ile dışa aktar](tests/Measure-SightForecast.ps1).
+
 ## Yandan görülen sırt çizgisi
 
 [Kayda alınan tek bir Afrika grisinde](../boss.tr.md#tur-1d-gövde-neredeyse-hiç-doğrulmuyor) gaga kaptayken ve iki ziyaret arasındayken ölçülen sırt açılarının medyanları arasında 6° fark vardı. Ölçüm noktası seçiminin etkisini incelemek için [hareketli modeli](src/Plumage.cs) üç sabit yönden inceledik. Eklem konumlarını 100 Hz’de hesaplayıp yüzeyi sıfırıncı andan başlayarak 5 Hz’de örnekledik. Dokuz pelet dizisinin her birinde ilk dört ziyareti ve üç arayı kullandık.

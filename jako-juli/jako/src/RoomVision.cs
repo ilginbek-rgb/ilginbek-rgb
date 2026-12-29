@@ -9,6 +9,18 @@ using Windows.Graphics.Imaging;
 
 namespace Tunek
 {
+    // A field can be unresolved even after every candidate has been
+    // removed. Keep that fact outside the array of identifiable objects.
+    internal struct RoomObservation
+    {
+        internal readonly RoomItem[] Items;
+        internal readonly bool Unresolved,LostAtDelivery;
+        internal RoomObservation(RoomItem[] items,bool unresolved=false,bool lostAtDelivery=false){
+            Items=items;LostAtDelivery=lostAtDelivery;
+            Unresolved=unresolved||items.Length>0&&items[0].FieldHasUnresolvedObjects;
+        }
+    }
+
     internal sealed class RoomItem
     {
         public int Class;public double X,Y;
@@ -186,11 +198,16 @@ namespace Tunek
             if(uncertain.Count>0)unresolved=uncertain.ToArray();
             return clear.ToArray();
         }
+        // Array-only geometry checks can inspect the surviving members.
+        // The asynchronous path below always retains the field metadata.
         public static RoomItem[] Locate(BirdDetector detector,Bitmap image,EyeRoom room=null)
         {
             return MeasureProposals(detector.Room(image),image,room);
         }
         internal static RoomItem[] MeasureProposals(BirdDetector.Proposal[] candidates,Bitmap image,EyeRoom room){
+            return MeasureField(candidates,image,room).Items;
+        }
+        internal static RoomObservation MeasureField(BirdDetector.Proposal[] candidates,Bitmap image,EyeRoom room){
             const int appearanceBudget=8;
             Rectangle[] unresolved;
             var boxes=EyeProposals(candidates,room,out unresolved);
@@ -210,7 +227,7 @@ namespace Tunek
                 }
                 items[i].MotionDirection=room.Field.LocalDirection(box.Bounds,competing);
             }
-            return items;
+            return new RoomObservation(items,unresolved!=null);
         }
     }
 
@@ -238,16 +255,16 @@ namespace Tunek
                 }
             }
         }
-        internal void Offer(EyeRoom room,Action<RoomItem[]> publish)
+        internal void Offer(EyeRoom room,Action<RoomObservation> publish)
         {
             var at=room.Input.CameraAt;
             lock(gate){if(stopped||busy||at<next)return;busy=true;next=at.AddSeconds(SamplePeriod);}
             Task.Run(delegate{
                 try{
                     if(detector==null)detector=new BirdDetector(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"assets"),false);
-                    RoomItem[] items;
-                    using(var image=room.Field.ForObjects())items=RoomItem.Locate(detector,image,room);
-                    if((DateTime.UtcNow-at).TotalSeconds<2.5)publish(items);
+                    RoomObservation field;
+                    using(var image=room.Field.ForObjects())field=RoomItem.MeasureField(detector.Room(image),image,room);
+                    if((DateTime.UtcNow-at).TotalSeconds<2.5)publish(field);
                 }catch(Exception){lock(gate)next=DateTime.UtcNow.AddSeconds(20);}
                 finally{Finish();}
             });

@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A step backwards in midair
+
+The grip was still ahead. Why did the bird move backwards? Each time the perch shifted by one pixel, the old calculation moved part of the flight that had already been drawn. The effect grew near touchdown.
+
+![In the isolated approach the previous path A moves back 0.441 pixels over 10 ms. The revised path B moves forward 0.451 pixels. Both reach the same grip at 150 ms.](fine-rail.svg)
+
+In [this example](research.md#two-small-shifts), **A** and **B** both received a first update 250 ms earlier. That is why the open circles start at different heights. The second update arrives at zero. The solid dots show position 10 ms later.
+
+In 72 separate approaches with one report per update, 12 briefly moved backwards before the correction. None did afterwards. The [flight calculation](src/RoomTravel.cs) keeps the chosen grip. We have no live observation tying this particular fault to a meeting between the birds.
+
+We also [separated a lost image from an empty view](research.md#what-disappeared) and [checked the energy cost of an entire route](biology.md#one-flight-through-all-the-intervals). Both running birds were left alone.
+
 ## 29 December 2026 · Does Jako straighten up too far?
 
 The back looks flatter than the internal axis suggests. In nine model runs the side profile rose by **17.47–18.27°** between visits to the bowl. The same frames gave **26.39–27.00°** along the axis from pelvis to neck. Even the smaller figure leaves a question about how far the body rises during the pauses.

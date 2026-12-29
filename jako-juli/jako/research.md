@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two small shifts
+
+[Bhagavatula and Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) measured lovebirds landing on a swinging perch. Here we addressed a geometry error after the grip and landing time were already fixed. We used no landing preference or timing rule from that study.
+
+An [older approach](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/de8f173d93fb1b28134b4bc2dffed8487a1c3277/jako-juli/jako/src/RoomTravel.cs#L1495-L1525) could change its endpoint without updating the start. At fraction u along the path this shifts the current position by u times the change in endpoint. In the [plotted example](fine-rail.svg), the perch moved from 800 to 799 to 798 pixels. With 150 ms left the second change immediately pulled the old position back by 0.996 px.
+
+[The correction](src/RoomTravel.cs) starts the revised segment at the displayed position and projects incoming velocity onto the new path. Here the preceding 25 ms gave 66.30 px/s. The existing braking limit allowed 47.97 px/s on entry. The first 10 ms then carried the bird 0.451 px forwards. The foot and wing phases continued on the same clock.
+
+[144 isolated approaches](tests/FineRailChecks.cs) cover both directions, three incoming speeds, horizontal and vertical shifts of ±0.25, ±1 and ±1.5 px, with and without a provisional report. All retained position at the update. A loaded contact or insufficient time for a new segment still uses the previous tolerance. For example, the last millisecond check verifies that a tiny update alone does not force a return. It does not establish a smooth path in that millisecond. [Export with `-Fine`](tests/Measure-SupportEdge.ps1).
+
+## What disappeared?
+
+[Chapter 10 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/16) and a [study of object permanence in one grey](https://pubmed.ncbi.nlm.nih.gov/9090138/) prompted a narrower software question. When a word arrives, did the latest accepted image already contain the object?
+
+Two conflicting descriptions of the same patch could both be dropped, leaving an apparently empty list. A candidate could also vanish between acquisition and delivery. The [visual field](src/RoomVision.cs) now retains uncertainty even with no surviving candidates. A [loss at delivery](src/EyeRoom.cs) prevents the word forecast from treating that frame as proof of absence. If a later turn removes a track after a clear image, the [stored membership of that image](src/LanguageMemory.cs) still excludes the object from new appearances. It never restores a hidden object to current sight.
+
+Across [72 synthetic cases](tests/FieldOpeningChecks.cs), the earlier calculation counted 64 trials, including 32 hits. The corrected calculation retained 32 trials, including 16 hits, exactly as specified by the scene history. The old and new hit rates are both one half. That percentage alone hid the error. These cases test evidence handling. They do not measure an animal’s understanding. [Export with `-Field`](tests/Measure-SightForecast.ps1).
+
 ## The back in profile
 
 [One filmed African grey](../boss.md#round-1d-the-body-hardly-straightens) showed a 6° difference between median back angles with the bill inside the bowl and between visits. To check our choice of landmarks, we projected the [posed model](src/Plumage.cs) from three fixed directions. The joints ran at 100 Hz. The surface was sampled at 5 Hz, starting at time zero. We used the first four visits and three pauses in each of nine pellet runs.

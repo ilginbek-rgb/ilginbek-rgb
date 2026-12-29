@@ -142,9 +142,9 @@ namespace Tunek
             };
             ScreenSense.SupportGeometry=()=>new[]{Bird.Room.Peer,Bird.Room.Nest};
             Bird.Speed=1;Bird.Paused=false;Camera.State=()=>Bird;
-            Camera.ObjectsSeen=(items,sampled,cameraTime)=>{
+            Camera.ObjectsSeen=(observation,sampled,cameraTime)=>{
                 var delivered=DateTime.UtcNow;
-                if(shown&&Fresh())Bird.Attention.Language.See(Bird,items,sampled,delivered,cameraTime);
+                if(shown&&Fresh())Bird.Attention.Language.See(Bird,observation,sampled,delivered,cameraTime);
             };
             Camera.AcceptRecognition=()=>!starting&&Fresh();
             Habitat=new Habitat{ScreenSlot=Bird.ScreenSlot};

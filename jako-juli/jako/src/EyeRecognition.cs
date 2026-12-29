@@ -66,12 +66,12 @@ namespace Tunek
                     result.Contrast=result.Reference=Double.NaN;
                 previousRoom=result.Room;
                 var sampled=frame.CameraAt;
-                vision.Offer(result.Room,items=>{
+                vision.Offer(result.Room,field=>{
                     var app=System.Windows.Application.Current;
                     if(app!=null&&!app.Dispatcher.HasShutdownStarted)app.Dispatcher.BeginInvoke(new Action(delegate{
                         if(token==epoch&&generation==viewGeneration&&Active&&observing==objectSession&&ObjectsSeen!=null&&
                             CanLocate(frame,latest,DateTime.UtcNow))
-                            ObjectsSeen(EyeRoom.AtDelivery(latest,items),sampled,frame.CameraTime);
+                            ObjectsSeen(EyeRoom.AtDelivery(latest,field),sampled,frame.CameraTime);
                     }));
                 });
                 ApplyView(bird,result,profiles&&ProfilesAllowed,voice&&VoiceAllowed);

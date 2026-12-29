@@ -1499,7 +1499,15 @@ namespace Tunek
                         // replan even a small final change of tangent matters.
                         bool edited=same&&shift.LengthSquared>0&&(phase==routeStart||
                             (point-(HomeAnchor(perchStation)+supportOffset)).Length>1.5);
-                        if(!carried&&(edited||shift.Length>1.5||NewObstruction(b,point,phase))){
+                        // A small moving endpoint also changes the position
+                        // already drawn by u * shift. Rebase it on that pose
+                        // while the same grip is reachable in the time left.
+                        // Preserve the load solver and its existing tolerance
+                        // at contact, including sub-frame registration noise.
+                        bool fine=airborne&&!Blocked&&!occupied&&double.IsNegativeInfinity(contactAt)&&
+                            shift.LengthSquared>1e-14&&
+                            shift.LengthSquared<=1.5*1.5&&CanReviseGrip(b,point,phase);
+                        if(!carried&&(edited||fine||shift.Length>1.5||NewObstruction(b,point,phase))){
                             double seconds=LegSeconds(b);
                             double remaining=seconds*(FlightPath.Contact-phase);
                             if(remaining<=0){Recover(b);return;}
@@ -1528,6 +1536,17 @@ namespace Tunek
             }
             // A withdrawn support cannot receive a landing. Recover onto the resident branch.
             Recover(b);
+        }
+        bool CanReviseGrip(Bird b,Point point,double phase){
+            double seconds=LegSeconds(b);
+            double remain=FlightPath.Contact-phase;
+            // Do not turn a tiny correction into a failed flight when
+            // there is no time for another independent segment. Include
+            // depth in this preliminary bound. The planned curve still
+            // goes through the full obstacle and length checks.
+            if(remain<.0001||remain*seconds*RevisionPixelsPerSecond<=1.5)return false;
+            double distance=(point-(homeFeet+displayed)).Length+Math.Abs(toDepth-Depth(b));
+            return distance<=remain*seconds*RevisionPixelsPerSecond;
         }
         internal bool FitsAt(Point point,bool left,Rect[] solids){
             double ratio=ProjectionRatio(Travelling?launchScale:layoutScale);

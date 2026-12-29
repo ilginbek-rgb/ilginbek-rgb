@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One flight through all the intervals
+
+In the [two cooling intervals](#can-two-cooling-estimates-coexist), the first interval can require as little as 1 J/kg and the second as little as 2 J/kg. Each minimum assumes a different speed at the same instant. What sequence can actually connect the endpoints?
+
+The [new calculation](src/FlightWork.cs) traces one path after restricting the energy at each instant from both directions. It starts at the highest allowed energy when bounded and keeps that level until an upper or lower limit forces a change. The backward pass reserves any rise needed to finish. With no recovery, extra work now could save at most its own cost later.
+
+| Evaporative losses in the two intervals, mg/kg | One compatible energy sequence, J/kg | Positive work, J/kg |
+|---|---|---|
+| 0–0.5 and 1.5–2 | 0.5 → 1.5 → 4.5 | 1 + 3 |
+| 0.25–0.5 and 1.5–1.75 | 0.5 → 2 → 4.5 | 1.5 + 2.5 |
+
+The total stays at 4 J/kg. Narrowing the water loss range brings 0.5 J/kg of work forward. An [independent enumeration](tests/FlightEnvelopeChecks.cs) checked feasibility and minimum cumulative work at each point among paths that can finish, across 34,992 cases. [Export the cooling pairs with `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Evaporative cooling in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) and [mechanical measurements in Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) motivate separate constraints. These example values come from an offline point mass model. The calculation uses no screen distances or live measurements.
+
 ## When two errors cancel
 
 In one synthetic meal, the bill rose almost exactly as far as on the previous two returns. Yet the rotation of the trunk contributed more and movement relative to the trunk contributed less. The [body trace](src/BillLift.cs) now compares each component with its own mean before updating all three together. One return adds one observation. The [panel](src/CareReading.cs) shows how much the opposite differences cancel.

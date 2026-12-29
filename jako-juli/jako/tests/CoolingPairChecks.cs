@@ -16,8 +16,11 @@ namespace Tunek
             var a=HeatWaterBalance.WorkCeiling(oxygen,6,new Limits(-2,1),4,1,2,first);
             var b=HeatWaterBalance.WorkCeiling(oxygen,1,level,4,1,2,second);
             var middle=FlightWork.Reconcile(samples,new[]{a,b});
+            var path=FlightWork.LeastWorkPath(samples,new[]{a,b});
             return new double?[]{first.Low,first.High,second.Low,second.High,a,b,
-                middle==null?null:middle[1].Low,middle==null?null:middle[1].High};
+                middle==null?null:middle[1].Low,middle==null?null:middle[1].High,
+                path==null?(double?)null:Math.Max(0,path[1]-path[0]),
+                path==null?(double?)null:Math.Max(0,path[2]-path[1])};
         }
         static double?[][] CoolingPairRows(){
             var rows=new List<double?[]>();
@@ -38,9 +41,14 @@ namespace Tunek
                     ok!=r[6].HasValue||ok!=r[7].HasValue||
                     ok&&(!Near(r[6].Value,5.5-2*r[2].Value)||!Near(r[7].Value,2.5-2*r[0].Value)))
                     throw new Exception("Cooling pair "+i);
+                if(ok!=r[8].HasValue||ok!=r[9].HasValue||
+                    ok&&(!Near(r[8].Value+r[9].Value,4)||!Near(r[8].Value,5-2*r[2].Value)))
+                    throw new Exception("Coupled work "+i);
                 if(ok)possible++;
             }
             Check(possible==66,"121 buharlaşma çiftinden 66 tanesi iki aralığın ortak hızına izin veriyor");
+            var both=CoolingPair(new Limits(0,.5),new Limits(1.5,2));
+            Check(both[8]==1&&both[9]==3,"Ayrı iş sınırları bir ve iki iken tek yol önce bir sonra üç birim iş gerektiriyor");
             var corner=rows[121];
             Check(corner[6]==2&&corner[7]==2&&corner[4]==1.5&&corner[5]==2.5,
                 "İki buharlaşma aralığı daralınca tek ortak ara enerji kalıyor");

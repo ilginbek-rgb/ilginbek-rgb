@@ -648,6 +648,10 @@ namespace Tunek
             internal void Add(int kind){
                 if(kind<64)Low|=1UL<<kind;else High|=1UL<<(kind-64);
             }
+            internal IEnumerable<int> Kinds(){
+                for(int k=1;k<LanguageMemory.Dimensions-LanguageMemory.ObjectStart;k++)
+                    if(((k<64?Low:High)&(1UL<<(k%64)))!=0)yield return k;
+            }
         }
         readonly Queue<ViewStamp> views=new Queue<ViewStamp>();
         void RecordView(double captured,bool unresolved){
@@ -739,7 +743,7 @@ namespace Tunek
         DateTime firstGridCapture=DateTime.MinValue;
         int roomWidth,roomHeight;
         TimeSpan? lastCameraTime;
-        bool lastFieldUnresolved,contestedExample;
+        bool lastFieldUnresolved,contestedExample,openingIncomplete;
         double lastCapture=Double.NegativeInfinity;
         double lastVisualOutcome=Double.NegativeInfinity;
         double seriesStart=Double.PositiveInfinity;
@@ -755,7 +759,7 @@ namespace Tunek
             LaterObjects.Interrupt();
             Covered.Clear();views.Clear();
             CameraSeries++;
-            lastFieldUnresolved=contestedExample=false;
+            openingIncomplete=lastFieldUnresolved=contestedExample=false;
             recentContexts.Clear();
             comparisons=new VisualHistory();viewIdentity=null;
             // Keep the delivery watermark and auditory history. An object from
@@ -770,6 +774,11 @@ namespace Tunek
         }
         public void See(Bird bird,RoomItem[] items,DateTime sampled,DateTime delivered,TimeSpan? cameraTime)
         {
+            if(items!=null)See(bird,new RoomObservation(items),sampled,delivered,cameraTime);
+        }
+        internal void See(Bird bird,RoomObservation observation,DateTime sampled,DateTime delivered,TimeSpan? cameraTime)
+        {
+            var items=observation.Items;
             if(bird.Action==Act.Uyuyor||bird.Paused||items==null||sampled<=lastFrame||sampled<firstGridCapture)return;
             double delay=(delivered-sampled).TotalSeconds;
             if(delay<0||delay>=DeliveryLimit||cameraTime.HasValue&&lastCameraTime.HasValue&&cameraTime.Value<=lastCameraTime.Value)return;
@@ -786,8 +795,9 @@ namespace Tunek
             lastCapture=captured;lastFrame=sampled;if(cameraTime.HasValue)lastCameraTime=cameraTime;
             // Both captures contribute to the appearance. A partly visible or
             // ambiguous object can still be a possible referent for the word.
-            bool unresolved=items.Length>0&&items[0].FieldHasUnresolvedObjects;
-            LaterObjects.Frame(captured,items,unresolved);
+            bool unresolved=observation.Unresolved;
+            openingIncomplete=unresolved||observation.LostAtDelivery;
+            LaterObjects.Frame(captured,items,openingIncomplete);
             contestedExample=unresolved||lastFieldUnresolved;
             lastFieldUnresolved=unresolved;
             Covered.Sample(items,sampled,bird.Mind.Vision.Continuity);
@@ -1404,9 +1414,11 @@ namespace Tunek
                 token.CoreEndSample.HasValue&&token.CoreEndSample.Value<Math.Round(token.End*Acoustics.Rate))return;
             var known=memory.Lookup(token.Key);
             if(known==null||WordClock.Interval(clock.EndOf(token),known.LastEvidence)<WordExperience.RepeatInterval)return;
-            // No usable frame yet is different from a clear view of an empty field.
-            LaterObjects.Start(known.Voice.Number,first,clock.CapturedAt(token.End),now,lastCapture,
-                lastFieldUnresolved||lastCapture<seriesStart?null:tracks.Keys);
+            // Turning away can retire a track without a new camera sample.
+            // Use the accepted capture for exclusion only. Do not revive the
+            // object or count a sighting when sight is restricted.
+            var opening=openingIncomplete||lastCapture<seriesStart||views.Count==0?null:views.Last().Kinds();
+            LaterObjects.Start(known.Voice.Number,first,clock.CapturedAt(token.End),now,lastCapture,opening);
         }
         public void Recognized(Bird bird,SpeechEpisode item,List<HeardWord> tokens)
         {
@@ -1450,6 +1462,7 @@ namespace Tunek
         }
         public void Clear(){
             LaterObjects.Clear();
+            openingIncomplete=lastFieldUnresolved=contestedExample=false;
             Covered.Clear();views.Clear();
             roomWidth=roomHeight=0;firstGridCapture=DateTime.MinValue;
             CameraSeries++;

@@ -45,7 +45,7 @@ namespace Tunek
                 for(int i=0;i<4;i++){samples[i]=all[k%6];k/=6;}
                 for(int i=0;i<3;i++){work[i]=k%3;k/=3;}
                 var min=new[]{3,3,3,3};var max=new[]{-1,-1,-1,-1};var floors=new[]{3,3,3};
-                var e=new int[4];
+                var e=new int[4];var prefix=new[]{0,99,99,99};
                 for(int code=0;code<81;code++){
                     int bits=code;bool ok=true;
                     for(int i=0;i<4;i++){
@@ -54,15 +54,24 @@ namespace Tunek
                             i>0&&e[i]-e[i-1]>work[i-1]){ok=false;break;}
                     }
                     if(!ok)continue;
+                    int sum=0;
                     for(int i=0;i<4;i++){
+                        if(i>0)sum+=Math.Max(0,e[i]-e[i-1]);
+                        prefix[i]=Math.Min(prefix[i],sum);
                         min[i]=Math.Min(min[i],e[i]);max[i]=Math.Max(max[i],e[i]);
                         if(i>0)floors[i-1]=Math.Min(floors[i-1],Math.Max(0,e[i]-e[i-1]));
                     }
                 }
                 var answer=FlightWork.Reconcile(samples,work);
                 if((answer==null)!=(max[0]<0))throw new Exception("Sequence feasibility "+n);
+                var path=FlightWork.LeastWorkPath(samples,work);
+                if((path==null)!=(answer==null))throw new Exception("Path feasibility "+n);
                 if(answer==null){impossible++;continue;}
+                double cumulative=0;
                 for(int i=0;i<4;i++){
+                    if(i>0)cumulative+=Math.Max(0,path[i]-path[i-1]);
+                    if(path[i]<samples[i].Low||path[i]>samples[i].High||i>0&&path[i]-path[i-1]>work[i-1]||
+                        cumulative!=prefix[i])throw new Exception("Least prefix work "+n);
                     if(answer[i].Low!=min[i]||answer[i].High!=max[i]||
                         i>0&&FlightWork.StepMinimum(answer[i-1],answer[i])!=floors[i-1])
                         throw new Exception("Energy envelope "+n);
@@ -71,7 +80,10 @@ namespace Tunek
             }
             Check(impossible>0&&passed>0&&passed+impossible==34992,
                 "34.992 dizide tüm enerji uçları, olanaksız yollar ve her aralığın iş alt sınırı tam taramayla aynı");
+            Check(passed>0&&impossible>0,"Aynı yolun her noktasına kadar harcanan en az iş, tamamlanabilen dizilerin taramasıyla aynı");
             var uncertain=new[]{new Limits(null,2),new Limits(),new Limits(3,null)};
+            var choice=FlightWork.LeastWorkPath(new[]{new Limits(),new Limits(null,1),new Limits(4,null)},new double?[]{0,3});
+            Check(choice[0]==4&&choice[1]==1&&choice[2]==4,"İlk enerji sınırsızken sonlu bir tanık seçiliyor, kaybedilen enerji geri kullanılmıyor");
             var narrowed=FlightWork.Reconcile(uncertain,new double?[]{1,1});
             Check(narrowed[0].Low==1&&narrowed[1].Low==2&&narrowed[1].High==3&&
                 narrowed[2].High==4&&!uncertain[0].Low.HasValue&&!uncertain[1].High.HasValue&&

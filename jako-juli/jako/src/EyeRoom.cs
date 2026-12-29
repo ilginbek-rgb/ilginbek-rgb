@@ -201,6 +201,10 @@ namespace Tunek
             return first??second;
         }
         internal static RoomItem[] AtDelivery(SpatialFrame frame,RoomItem[] measured){
+            return AtDelivery(frame,new RoomObservation(measured)).Items;
+        }
+        internal static RoomObservation AtDelivery(SpatialFrame frame,RoomObservation observation){
+            var measured=observation.Items;
             var visible=new System.Collections.Generic.List<RoomItem>();
             var acquired=measured.Select(i=>i.UnresolvedBounds).Where(bounds=>bounds!=null).Distinct().ToArray();
             var lost=new System.Collections.Generic.List<Rectangle>();
@@ -219,7 +223,11 @@ namespace Tunek
                     acquired.SelectMany(b=>b).Concat(lost).Distinct().ToArray();
                 for(int i=0;i<visible.Count;i++)visible[i]=visible[i].WithUnresolvedField(bounds);
             }
-            return visible.ToArray();
+            // A whole candidate can disappear after capture. Do not mark
+            // an invisible patch as a local competitor, but do not use
+            // this delivery to prove absence in the original image either.
+            return new RoomObservation(visible.ToArray(),observation.Unresolved||acquired.Length>0||lost.Count>0,
+                observation.LostAtDelivery||visible.Count<measured.Length);
         }
         static bool EntirelyUnseen(SpatialFrame frame,Rectangle box){
             if(frame==null)return true;

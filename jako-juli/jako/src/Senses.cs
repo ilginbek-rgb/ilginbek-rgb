@@ -53,7 +53,7 @@ namespace Tunek
                 else if(objectSession==null)objectSession=new Retina();
             }
         }
-        internal Action<RoomItem[],DateTime,TimeSpan?> ObjectsSeen;
+        internal Action<RoomObservation,DateTime,TimeSpan?> ObjectsSeen;
         RoomVision room;
         public Func<bool> AcceptRecognition;
         readonly object inference=new object();

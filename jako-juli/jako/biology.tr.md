@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bütün aralıklardan geçen tek bir uçuş
+
+[İki soğuma aralığı örneğinde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/de8f173d93fb1b28134b4bc2dffed8487a1c3277/jako-juli/jako/biology.tr.md#L26) ilk aralık en az 1 J/kg, ikincisi en az 2 J/kg iş gerektiriyor. Ancak bu iki alt sınır, aralıkların birleştiği anda iki farklı hız varsayıyor. Başlangıç ve bitişi hangi enerji değerleriyle birleştirebiliriz?
+
+[Yeni hesap](src/FlightWork.cs) her andaki enerji aralığını iki yönden daraltıp tek bir yol çıkarıyor. Üst sınır sonluysa izin verilen en yüksek enerjiyle başlıyor. Bir alt veya üst sınır değişim gerektirene kadar bu düzeyi koruyor. Geriye doğru hesap, sona ulaşmak için gereken artışı hesaba katıyor. Enerji geri kazanımı yoksa erken yapılan ek iş ileride en fazla kendi miktarı kadar iş tasarrufu sağlayabiliyor.
+
+| İki aralıkta buharlaşmayla kaybedilen su, mg/kg | Uyumlu bir enerji dizisi, J/kg | Pozitif iş, J/kg |
+|---|---|---|
+| 0–0,5 ve 1,5–2 | 0,5 → 1,5 → 4,5 | 1 + 3 |
+| 0,25–0,5 ve 1,5–1,75 | 0,5 → 2 → 4,5 | 1,5 + 2,5 |
+
+Toplam 4 J/kg kalıyor. Su kaybı aralığı daralınca ilk aralığa 0,5 J/kg iş kayıyor. [Bağımsız bir hesap](tests/FlightEnvelopeChecks.cs) 34.992 durumda uçuşun mümkün olup olmadığını ve sona ulaşabilen yollar arasında her noktaya kadar gereken en düşük toplam işi denetledi. [Soğuma çiftlerini `-Pair` ile dışa aktar](tests/Measure-Oxygen.ps1).
+
+[İki Avustralya papağanı türünde buharlaşma yoluyla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ve [Pasifik papağancıklarında uçuş mekaniği ölçümleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) bu sınırlara ayrı ayrı bakmamıza dayanak sağlıyor. Örnek değerler çevrimdışı bir noktasal kütle modelinden geliyor. Hesapta ekran mesafesi veya canlı ölçüm kullanılmadı.
+
 ## Farklar birbirini dengelediğinde
 
 Yapay bir öğünde gaga, önceki iki dönüşün ortalamasına çok yakın bir yüksekliğe çıktı. Bu kez gövde dönüşünün payı artmış, gövdeye göre hareketin payı azalmıştı. [Beden belleği](src/BillLift.cs) artık üç ortalamayı birlikte güncellemeden önce her bileşeni kendi geçmiş ortalamasıyla karşılaştırıyor. Her dönüş bir kez sayılıyor. [Panel](src/CareReading.cs) zıt yönlü farkların ne kadarının birbirini dengelediğini gösteriyor.

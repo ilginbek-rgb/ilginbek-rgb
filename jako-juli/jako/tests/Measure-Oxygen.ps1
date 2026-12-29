@@ -19,6 +19,8 @@ if ($Pair) {
             Feasible = $null -ne $row[6]
             MiddleMinJPerKg = $row[6]
             MiddleMaxJPerKg = $row[7]
+            FirstWorkOnPathJPerKg = $row[8]
+            SecondWorkOnPathJPerKg = $row[9]
         }
     }
     return
