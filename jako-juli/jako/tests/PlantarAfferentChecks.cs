@@ -6,6 +6,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void PlantarAfferentChecks(){
+            ReleaseChecks();
             var rows=PlantarSweep();
             Check(rows.Length==112&&rows.GroupBy(x=>x[2]).All(g=>g.Count()==16&&
                 g.All(r=>r[8]==0&&Enumerable.Range(4,8).All(k=>Math.Abs(g.First()[k]-r[k])<1e-8))),
@@ -42,6 +43,14 @@ namespace Tunek
                         trace.Transmission(j,2)!=0)throw new Exception("False input or crosstalk");
                 }
                 if(trace.Pulses(i/12,0)==0||trace.Pulses(1-i/12,0)>0)throw new Exception("Wrong foot");
+                for(int channel=0;channel<PlantarAfferents.Channels;channel++){
+                    var local=trace.ReleaseAt(.25,i/12,channel).Value;
+                    var remote=trace.ReleaseAt(.25,1-i/12,channel).Value;
+                    bool on=channel!=1&&channel!=2;
+                    if(remote.Arrivals!=0||remote.RelayPulses!=0||remote.Mean.HasValue||
+                        on!=(local.Arrivals>0)||on!=local.Mean.HasValue||
+                        (on&&!(local.Mean>0&&local.Mean<1)))throw new Exception("Release channel crossover");
+                }
                 load[i]=0;
             }
             Check(trace.Ready(.375)&&!trace.Ready(.37501),
@@ -78,12 +87,15 @@ namespace Tunek
             Func<bool,string> read=fresh=>CareReading.Read(b,utc,inputs,fresh,false,utc,0,false,false,utc,0).FootDetail;
             for(int i=0;i<=10;i++){At(b,4+i/20.0);soles.Observe(b,m,utc);}
             var units=soles.Afferents;int spikes=units.Pulses(0,0);
-            bool visible=read(true).Contains("Sürekli bası")&&read(true).Contains("Düşük eşik")&&
+            var paired=units.ReleaseAt(4.5,0,0).Value;
+            bool visible=read(true).Contains("Kısa süreli sinaps")&&!read(false).Contains("Kısa süreli sinaps")&&
+                read(true).Contains("Sürekli bası")&&read(true).Contains("Düşük eşik")&&
                 read(true).Contains("Parmak 1–4")&&read(true).Contains("İlk artış atımı")&&
                 !read(false).Contains("Parmak 1–4")&&!read(false).Contains("İlk artış atımı")&&
                 read(true).Contains("Yüksek eşik")&&!read(false).Contains("Sürekli bası")&&!read(false).Contains("Yüksek eşik");
             for(int i=0;i<32;i++){soles.Observe(b,m,utc);read(true);}
             Check(visible&&spikes>0&&spikes==units.Pulses(0,0)&&units.ElapsedMs==500&&
+                paired.Arrivals>0&&units.ReleaseAt(4.5,0,0).Value.Sum==paired.Sum&&
                 b.Seed==seed&&b.Mind.Intention==intention&&b.Action==action&&b.Target==target,
                 "Gerçek modelde bası duyusu salt okunuyor, panelin yenilenmesi atım, karar veya hedef üretmiyor");
             bool blank=!read(true).Contains("Ortalama tahmin hatası");

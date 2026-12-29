@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Altı atımın arası değişince
+
+Aynı altı atım 10 veya 40 milisaniye arayla geldiğinde yeni [duyu karşılaştırmasında](research.tr.md#atım-aralığı-iletimi-nasıl-etkiliyor) farklı sonuçlar veriyor. Her temas noktasındaki sinapsın kendi yakın geçmişi var. Bu hesabın civcivlerin işitme sisteminde ölçülen bir özelliği neden açıklayamadığını da belgeledik.
+
+İki ayrı hesapta da zamanlama önemli. [Aynı sonuca ulaşan iki su bilançosundan](biology.tr.md#son-toplamın-gizlediği-fark) birinde ara kayıp daha büyük. [Hız tahmini](research.tr.md#hız-tahmini-ne-zaman-yetişiyor) ise veri anında ulaşsa bile geride kalabiliyor. Ayrı kopyada 272 teknik kontrol geçti. Açık oturuma ve hareket kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Sözcüğün mü yoksa sıranın mı etkisi var?
 
 İlk hesapta gözden kaçabilecek bir ipucu bulduk. X ve Y sırayla geldiğinde, son 20 olayda bir önceki görüntünün sonucu da sözcük kadar iyi tahmin sağlıyor. [Sırayı değiştirince](research.tr.md#sözcük-mü-sıra-mı) iki tahminin hataları birbirinden ayrıldı. Oturumun tüm geçmişini kullanan hesap yerinde duruyor.

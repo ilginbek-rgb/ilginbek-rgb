@@ -114,6 +114,8 @@ namespace Tunek
                     r.FootDetail+="\nDüşük eşik  "+pads.Pulses(0,PlantarAfferents.Sensitive)+" / "+pads.Pulses(1,PlantarAfferents.Sensitive)+
                         "    Yüksek eşik  "+pads.Pulses(0,PlantarAfferents.Resistant)+" / "+pads.Pulses(1,PlantarAfferents.Resistant);
                     r.FootDetail+="\nEşik grupları aynı yükü ayrı ayrı ölçer. Atımlar toplanmaz.";
+                    r.FootDetail+="\nSürekli bası · Kısa süreli sinaps zayıflaması modeli (ilk iletim 1,000)";
+                    r.FootDetail+="\nSol  "+ReleaseLine(pads,t,0)+"    Sağ  "+ReleaseLine(pads,t,1);
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
                     if(pads.Sequence(0).Scored>0||pads.Sequence(1).Scored>0){
@@ -215,6 +217,13 @@ namespace Tunek
             if(!loss.HasValue)return "–";
             return string.Format(Tr,"{0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,sequence.Scored);
+        }
+        static string ReleaseLine(PlantarAfferents pads,double now,int foot){
+            var window=pads.ReleaseAt(now,foot,0);
+            if(!window.HasValue)return "–";
+            var sample=window.Value;
+            string mean=sample.Mean.HasValue?sample.Mean.Value.ToString("0.000",Tr):"–";
+            return sample.Arrivals+" giriş, "+mean+" ortalama, "+sample.RelayPulses+" çıkış";
         }
         static string DigitLine(PlantarAfferents pads,double now,int foot,bool rising){
             string[] values=new string[4];

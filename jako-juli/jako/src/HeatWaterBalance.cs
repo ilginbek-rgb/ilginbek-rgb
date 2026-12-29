@@ -36,6 +36,10 @@ namespace Tunek
         internal readonly double? EvaporatedMg, OtherLossMg, GainMg;
         internal readonly double? SkinMg, RespiratoryMg;
         internal readonly double? DrinkingMg, FoodWaterMg, MetabolicWaterMg;
+        // Extrema of cumulative changes relative to the starting point.
+        // Rates are constant within an interval. Include zero at time zero
+        // and keep the first boundary in case of an exact tie.
+        internal readonly double? PeakStoredJ, PeakStoredAt, LowWaterMg, LowWaterAt;
         internal double? StoredJ {
             get{return Finite(MetabolicJ-WorkOutJ-DryOutJ-EvaporativeJ);}
         }
@@ -61,6 +65,7 @@ namespace Tunek
             MetabolicJ=WorkOutJ=DryOutJ=EvaporativeJ=0;
             EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;
             DrinkingMg=FoodWaterMg=MetabolicWaterMg=0;
+            PeakStoredJ=PeakStoredAt=LowWaterMg=LowWaterAt=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -143,6 +148,20 @@ namespace Tunek
             EvaporatedMg=Finite(prior.EvaporatedMg+mass);
             bool dry=f.EvaporationMgPerSec==0||(f.SkinMgPerSec==0&&f.RespiratoryMgPerSec==0);
             EvaporativeJ=Finite(prior.EvaporativeJ+(dry?0:mass*f.LatentJPerMg));
+
+            // A missing channel makes its extremum unknown for the whole
+            // trace. The other balance can still supply an exact extremum.
+            var heat=StoredJ;var water=WaterChangeMg;
+            if(heat.HasValue&&prior.PeakStoredJ.HasValue){
+                bool higher=heat>prior.PeakStoredJ;
+                PeakStoredJ=higher?heat:prior.PeakStoredJ;
+                PeakStoredAt=higher?Seconds:prior.PeakStoredAt;
+            }
+            if(water.HasValue&&prior.LowWaterMg.HasValue){
+                bool lower=water<prior.LowWaterMg;
+                LowWaterMg=lower?water:prior.LowWaterMg;
+                LowWaterAt=lower?Seconds:prior.LowWaterAt;
+            }
         }
     }
 }

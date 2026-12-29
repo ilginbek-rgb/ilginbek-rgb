@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How spacing affects transmission
+
+The same number of inputs can arrive with different timing. [Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) suggested the comparison design of holding one feature fixed. The physiology question comes from [chick auditory synapses](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/). Neither source sets a time constant for a grey parrot’s foot.
+
+In the [parallel calculation](src/PlantarAfferents.cs), each terminal starts with a weight of 1. Each arrival contributes the current weight and uses 25% of what remains available. The deficit decays exponentially with a time constant of 80 ms. Both numbers are assumptions. The two paths share arrival times and have separate relay cells. The foot tooltip shows the count, mean weight and relay output for sustained pressure over 250 ms. With no arrivals the mean stays blank. Reading the panel leaves both paths unchanged.
+
+| Six artificial arrivals | Mean weight | Sixth weight | Next arrival after 250 ms |
+|---|---:|---:|---:|
+| 10 ms apart | 0.6421 | 0.4304 | 0.9702 |
+| 40 ms apart | 0.8061 | 0.7272 | 0.9800 |
+| Two groups of three, 10 ms within groups, 160 ms between | 0.7794 | 0.6022 | 0.9759 |
+
+There is a clear limit. After trains of ten pulses at 200 and 50 Hz, the model gives 0.765 and 0.829 respectively after 100 ms. Its curves never cross because both deficits decay at the same rate. The selected chick auditory responses reversed order between 50 and 100 ms. [Export the six-pulse rows](tests/Measure-Release.ps1) or add `-Recovery` for the separate ten-pulse comparisons. No result feeds movement or attention.
+
+### Sharing the order check with Juli
+
+[Juli’s auditory comparison](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/597ac2276996bbb6e5611efcc2d2cd254d2a67d0/jako-juli/juli/diary.md#L93-L95) measures active cells. The [shared CSV](tests/sight-order.csv) contains only X and Y in four orders. Each column after the event index is a separate 40-event series. The first two reproduce the Jako sequences. The other two swap X and Y. [Verify the columns](tests/Check-SightOrder.ps1) with the same `-ChecksFolder` as the export.
+
+Each project can generate its own artificial signals. Keep event numbers and order names outside the learner. Compare responses to repeats of X with responses to X and Y on separate examples. The count 30 out of 31 describes coverage in one direction. For symmetric overlap we also need the size of the first set. Two empty sets give no evidence of discrimination. No recording or memory data need to cross between projects.
+
+## When the speed estimate catches up
+
+In the [100 ms speed change](research.md#speed-changes-after-a-forecast), we now estimate velocity from the last two positions received, 25 ms apart. Both projections use the same current geometry. Even immediate delivery leaves a speed error of 8.125 px/s during the ramp because the estimate averages over the preceding interval.
+
+| Delivery delay | Largest projected upper edge shift on the horizontal branch | First matching sample after the ramp, measured from forecast |
+|---|---:|---:|
+| 0 ms | 0.152 px | 125 ms |
+| 25 ms | 0.454 px | 150 ms |
+| 50 ms | 0.752 px | 175 ms |
+
+[Export 972 comparisons](tests/Measure-PostForecast.ps1) with `-Sampled`. They include fixed and vertically moving branches. The calculation isolates speed estimation. It cannot attribute a jump in the running app to this cause.
+
 ## Word or sequence
 
 In the [first comparison](research.md#what-the-next-frames-can-tell-us), X and Y alternated. A detector class followed X. That allowed a shortcut. After seeing the class, predict absence next time. We changed the order to XYYX repeated, keeping the count of each symbol and its link to the class fixed. [Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and [Pepperberg’s study with Alex](https://doi.org/10.1901/jeab.1988.50-553) motivated varying one feature at a time. Alex compared object pairs. Our calculation tests a possible confound in artificial sequences.

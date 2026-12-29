@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Six pulses with different spacing
+
+Six arrivals, separated by 10 ms or 40 ms, produce different responses in a new [comparison of sensory signals](research.md#how-spacing-affects-transmission). The model remembers how recently each simulated contact point was active. It also misses a feature observed in chick hearing. We documented where the comparison breaks down.
+
+Timing matters in two other calculations. [Identical final balances](biology.md#what-the-final-balance-hides) can conceal an earlier loss of water. [A speed estimate](research.md#when-the-speed-estimate-catches-up) can lag even with instant delivery. The isolated build passed 272 targeted checks. The running session and movement decisions were untouched.
+
 ## 29 December 2026 · A clue hiding in the order
 
 We found a shortcut in our earlier question about words and objects. When X and Y alternate, the previous visual outcome predicts the next one just as well as the word in the final 20 events. [Changing the order](research.md#word-or-sequence) separated those two predictions. The new comparison keeps Jako’s full session history intact.

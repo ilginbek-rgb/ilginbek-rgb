@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Atım aralığı iletimi nasıl etkiliyor
+
+Atım sayısını sabit tuttuk, aralarındaki süreyi değiştirdik. Karşılaştırmada bir özelliği sabit tutma fikri [The Alex Studies’in beşinci bölümünden](https://ereader.perlego.com/1/book/1812692/11), fizyoloji sorusu ise [civcivlerin işitme sinapsları üzerine bir çalışmadan](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) geldi. Bu kaynaklar Afrika grisinin ayağına özgü bir toparlanma süresi vermiyor.
+
+[Paralel hesapta](src/PlantarAfferents.cs) her sinir ucunun başlangıç ağırlığı 1. Ulaşan her atım o andaki ağırlıkla iletiliyor ve mevcut miktarın %25’ini tüketiyor. Eksilen payın 80 ms zaman sabitiyle üstel olarak azaldığını varsaydık. İki sayı da model tercihi. İki yol aynı atımları aynı anda alıyor, ayrı aktarım hücreleri kullanıyor. Ayak teması açıklamasında sürekli bası için son 250 ms’deki giriş sayısı, ortalama ağırlık ve çıkış sayısı yer alıyor. Giriş yoksa ortalama boş kalıyor. Paneli okumak iki yolu da değiştirmiyor.
+
+| Altı yapay atım | Ortalama ağırlık | Altıncı atım | 250 ms sonra gelen atım |
+|---|---:|---:|---:|
+| Araları 10 ms | 0,6421 | 0,4304 | 0,9702 |
+| Araları 40 ms | 0,8061 | 0,7272 | 0,9800 |
+| İki üçlü grup, grup içinde 10 ms, arada 160 ms | 0,7794 | 0,6022 | 0,9759 |
+
+200 ve 50 Hz’de onar atımdan 100 ms sonra model sırasıyla 0,765 ve 0,829 veriyor. Eksilen paylar aynı hızla azaldığı için iki eğri kesişemiyor. Civcivlerin seçili işitme kayıtlarında ise sıralama 50 ile 100 ms arasında tersine dönmüş. [Ölçüm betiği](tests/Measure-Release.ps1) altılı dizileri, `-Recovery` seçeneğiyle ayrı onlu karşılaştırmaları veriyor. Sonuçlar hareket veya dikkat seçimine aktarılmıyor.
+
+### Juli ile ortak sıra karşılaştırması
+
+[Juli’nin işitme karşılaştırması](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/597ac2276996bbb6e5611efcc2d2cd254d2a67d0/jako-juli/juli/diary.md#L93-L95) etkinleşen hücreleri sayıyor. [Ortak CSV](tests/sight-order.csv) yalnızca X ve Y simgelerinin dört sıralamasını içeriyor. Olay numarasından sonraki her sütun 40 olaylık ayrı bir dizi. İlk iki sütunda Jako’nun dizileri var. Diğer ikisinde X ile Y yer değiştiriyor. [Sütun denetimi](tests/Check-SightOrder.ps1) ölçüm betiğiyle aynı `-ChecksFolder` parametresini kullanıyor.
+
+Her proje kendi yapay sinyallerini üretebilir. Olay numarasıyla sıra adı öğrenme sisteminin dışında kalmalı. Ayrı örneklerde iki X’e verilen yanıtlarla X ve Y’ye verilen yanıtlar karşılaştırılabilir. 31 hücrenin 30’unun ortak olması tek yöndeki örtüşmeyi gösteriyor. Simetrik örtüşme için ilk kümenin büyüklüğü de gerekiyor. İki küme de boşsa ses ayrımı hakkında bilgi yok. Projeler arasında kayıt veya bellek verisi aktarılması gerekmiyor.
+
+## Hız tahmini ne zaman yetişiyor
+
+[100 ms süren hız değişiminde](research.tr.md#tahminden-sonra-hız-değişince) artık 25 ms arayla ölçülüp o ana kadar ulaşmış son iki konumdan hızı hesaplıyoruz. İki izdüşümde de aynı güncel geometriyi kullanıyoruz. Veri anında ulaşsa bile önceki aralığın ortalamasını aldığımız için değişim sırasında saniyede 8,125 piksel hız hatası oluşuyor.
+
+| İletim gecikmesi | Yatay hareket eden dalda gövdenin üst kenarının izdüşümünde en büyük sapma | Hız değişiminden sonraki ilk eşleşme, tahmin anından itibaren |
+|---|---:|---:|
+| 0 ms | 0,152 piksel | 125 ms |
+| 25 ms | 0,454 piksel | 150 ms |
+| 50 ms | 0,752 piksel | 175 ms |
+
+[Ölçüm betiği](tests/Measure-PostForecast.ps1) `-Sampled` ile sabit ve dikey hareket eden dalları da kapsayan 972 karşılaştırma veriyor. Burada yalnız hız tahmininin etkisini ayırdık. Açık uygulamadaki bir takılmanın nedenini bu hesaptan çıkaramayız.
+
 ## Sözcük mü sıra mı
 
 [İlk karşılaştırmada](research.tr.md#sonraki-kareler-ne-anlatıyor) X ve Y sırayla geliyordu. Nesne sınıfı X’ten sonra görünüyordu. Dolayısıyla bir önceki sonucu bilmek yetiyordu. Sınıf göründüyse bir sonraki olayda görünmeyecekti. Bu kez XYYX dizisini tekrarladık. Her simgenin sayısı ve nesneyle eşleşmesi aynı kaldı. Tek bir özelliği değiştirirken diğerlerini sabit tutma fikrini [The Alex Studies’in beşinci bölümünden](https://ereader.perlego.com/1/book/1812692/11) ve [Pepperberg’in Alex’le yaptığı çalışmadan](https://doi.org/10.1901/jeab.1988.50-553) aldık. Alex nesne çiftlerini karşılaştırıyordu. Biz yapay veride sıranın tahmini nasıl etkilediğini ölçtük.

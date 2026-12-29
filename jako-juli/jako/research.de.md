@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie der Abstand die Übertragung beeinflusst
+
+Die Zahl der Eingänge bleibt gleich, der zeitliche Abstand ändert sich. [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) regte an, beim Vergleich ein Merkmal konstant zu halten. Die physiologische Frage stammt aus einer [Studie zum Hörsystem von Küken](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/). Aus beiden Quellen lässt sich keine Zeitkonstante für den Fuß eines Graupapageis ableiten.
+
+In der [parallelen Rechnung](src/PlantarAfferents.cs) beginnt jede Endigung mit dem Gewicht 1. Jeder eintreffende Impuls trägt das aktuelle Gewicht bei und verbraucht 25 % des verfügbaren Anteils. Das Defizit klingt exponentiell mit einer Zeitkonstante von 80 ms ab. Beide Werte sind Annahmen. Die beiden Wege teilen sich die Eingangszeiten und haben getrennte Relaiszellen. Der Hinweis zum Fußkontakt zeigt für anhaltenden Druck über 250 ms die Anzahl der Eingänge, ihr mittleres Gewicht und die Zahl der Ausgangsimpulse. Ohne Eingang bleibt der Mittelwert leer. Ablesen verändert keinen der beiden Wege.
+
+| Sechs künstliche Impulse | Mittelwert | Sechster Impuls | Nächster Impuls nach 250 ms |
+|---|---:|---:|---:|
+| Abstand 10 ms | 0,6421 | 0,4304 | 0,9702 |
+| Abstand 40 ms | 0,8061 | 0,7272 | 0,9800 |
+| Zwei Dreiergruppen, innen 10 ms, dazwischen 160 ms | 0,7794 | 0,6022 | 0,9759 |
+
+Nach je zehn Impulsen mit 200 und 50 Hz ergibt das Modell nach 100 ms die Werte 0,765 und 0,829. Seine Kurven können sich bei gleicher Abklingrate nicht kreuzen. Bei den ausgewählten Hörsynapsen der Küken kehrte sich die Reihenfolge zwischen 50 und 100 ms um. Der [Export](tests/Measure-Release.ps1) liefert die Sechsergruppen und mit `-Recovery` die getrennten Zehnervergleiche. Bewegung und Aufmerksamkeit erhalten daraus keine Vorgaben.
+
+### Gemeinsamer Vergleich mit Juli
+
+[Julis Hörvergleich](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/597ac2276996bbb6e5611efcc2d2cd254d2a67d0/jako-juli/juli/diary.md#L93-L95) erfasst aktive Zellen. Die [gemeinsame CSV](tests/sight-order.csv) enthält nur X und Y in vier Folgen. Jede Spalte nach der Ereignisnummer ist eine eigene Reihe mit 40 Ereignissen. Die ersten beiden entsprechen Jakos Folgen. Die anderen beiden vertauschen X und Y. Die [Spaltenprüfung](tests/Check-SightOrder.ps1) verwendet denselben Parameter `-ChecksFolder` wie der Export.
+
+Jedes Projekt kann eigene künstliche Signale erzeugen. Ereignisnummer und Reihenname bleiben außerhalb des Lernsystems. An getrennten Beispielen lassen sich die Antworten auf zwei X mit den Antworten auf X und Y vergleichen. Die Angabe 30 von 31 beschreibt die Überdeckung in einer Richtung. Für die symmetrische Überlappung fehlt noch die Größe der ersten Menge. Zwei leere Mengen geben keinen Hinweis auf Unterscheidung. Aufnahmen und Speicherdaten bleiben beim jeweiligen Projekt.
+
+## Wann die Geschwindigkeitsschätzung aufholt
+
+Bei der [Tempoänderung über 100 ms](research.de.md#tempoänderung-nach-der-prognose) nehmen wir die letzten beiden empfangenen Positionen im Abstand von 25 ms. Beide Projektionen verwenden die gleiche aktuelle Geometrie. Selbst bei sofortiger Übermittlung beträgt der Geschwindigkeitsfehler während der Änderung 8,125 px/s, weil die Rechnung über das vorherige Intervall mittelt.
+
+| Verzögerung | Größte Verschiebung der projizierten Körperoberkante beim horizontal bewegten Ast | Erste Übereinstimmung nach der Änderung, ab Prognose |
+|---|---:|---:|
+| 0 ms | 0,152 px | 125 ms |
+| 25 ms | 0,454 px | 150 ms |
+| 50 ms | 0,752 px | 175 ms |
+
+Die [972 Vergleiche](tests/Measure-PostForecast.ps1) mit `-Sampled` umfassen auch feste und vertikal bewegte Äste. Die Rechnung isoliert den Einfluss der Geschwindigkeitsschätzung. Die Ursache eines Rucklers im laufenden Programm bleibt offen.
+
 ## Wort oder Reihenfolge
 
 Im [ersten Vergleich](research.de.md#was-die-nächsten-bilder-zeigen) wechselten sich X und Y ab. Auf X folgte eine Objektklasse. Schon das letzte Ergebnis half daher weiter. War die Klasse zu sehen, blieb sie beim nächsten Mal aus. Wir wiederholten nun XYYX und ließen die Häufigkeiten und die Zuordnung zur Klasse unverändert. [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) und [Pepperbergs Studie mit Alex](https://doi.org/10.1901/jeab.1988.50-553) regten an, gezielt ein Merkmal zu variieren. Alex verglich Objektpaare. Hier prüfen wir den Einfluss der Reihenfolge in künstlichen Daten.

@@ -32,14 +32,26 @@ namespace Tunek
                 return true;
             }
         }
+        // Parallel comparison only. The deficit is local to one terminal.
+        // 25% use and 80 ms recovery are numerical assumptions. A delayed
+        // arrival consumes a fraction of what remained, after the time step.
+        const double Use=.25;
+        static readonly double Unrecovered=Math.Exp(-Step/.080);
         internal struct Synapse
         {
-            internal double Conductance;
+            internal double Conductance,WeightedConductance;
+            double deficit;
             int pending;
-            internal void Advance(bool pulse){
+            internal double Advance(bool pulse){
                 pending=(pending<<1)|(pulse?1:0);
-                Conductance=Conductance*Retain+(pending>>DelayMs);
+                int arrived=pending>>DelayMs;
                 pending&=(1<<DelayMs)-1;
+                Conductance=Conductance*Retain+arrived;
+                deficit*=Unrecovered;
+                double weight=arrived*(1-deficit);
+                deficit+=Use*weight;
+                WeightedConductance=WeightedConductance*Retain+weight;
+                return weight;
             }
         }
 
@@ -49,6 +61,28 @@ namespace Tunek
         readonly double[] anchor=new double[Pads],strain=new double[Pads],reference=new double[Pads];
         readonly Cell[] sensors=new Cell[Pads*Channels],relay=new Cell[Pads/3*Channels];
         readonly Synapse[] terminals=new Synapse[Pads*Channels];
+        readonly Cell[] weightedRelay=new Cell[Pads/3*Channels];
+        internal struct ReleaseWindow
+        {
+            internal int Arrivals,RelayPulses;
+            internal double Sum;
+            internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
+        }
+        // Keep each completed millisecond separate. Reading a window cannot
+        // deplete a terminal or carry roundoff through hours of evictions.
+        readonly ReleaseWindow[] releases=new ReleaseWindow[WindowMs*2*Channels];
+        internal ReleaseWindow? ReleaseAt(double now,int foot,int channel){
+            if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
+            if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
+            if(!Ready(now))return null;
+            var whole=new ReleaseWindow();
+            for(int i=foot*Channels+channel;i<releases.Length;i+=2*Channels){
+                whole.Arrivals+=releases[i].Arrivals;
+                whole.Sum+=releases[i].Sum;
+                whole.RelayPulses+=releases[i].RelayPulses;
+            }
+            return whole;
+        }
         // Four independent relay bits per foot and channel. Each relay can
         // fire at most once in a millisecond, including simultaneous events.
         const int Toes=4;
@@ -100,6 +134,8 @@ namespace Tunek
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
             Array.Clear(history,0,history.Length);
+            Array.Clear(weightedRelay,0,weightedRelay.Length);
+            Array.Clear(releases,0,releases.Length);
         }
         internal void Observe(double now,double[] pressure){
             if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
@@ -128,12 +164,18 @@ namespace Tunek
             // Same-time pose corrections replace only the next interval's anchor.
             Array.Copy(pressure,anchor,Pads);previous=now;
         }
-        void Send(int index,double current){
-            terminals[index].Advance(sensors[index].StepCurrent(current));
+        void Send(int index,double current,int slot){
+            double weight=terminals[index].Advance(sensors[index].StepCurrent(current));
+            if(weight==0)return;
+            int foot=index/(GripMemory.Pads*Channels);
+            int k=slot+foot*Channels+index%Channels;
+            releases[k].Arrivals++;
+            releases[k].Sum+=weight;
         }
         void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             for(int i=0;i<2*Channels;i++){
+                releases[slot+i]=default(ReleaseWindow);
                 int mask=history[slot+i];
                 if(mask==0)continue;
                 for(int d=0;d<Toes;d++)
@@ -145,21 +187,24 @@ namespace Tunek
                 strain[i]+=Skin*(level-strain[i]);
                 reference[i]+=Adapt*(strain[i]-reference[i]);
                 double change=strain[i]-reference[i];
-                Send(i*Channels,6*strain[i]);
-                Send(i*Channels+1,12*Math.Max(0,change));
-                Send(i*Channels+2,12*Math.Max(0,-change));
+                Send(i*Channels,6*strain[i],slot);
+                Send(i*Channels+1,12*Math.Max(0,change),slot);
+                Send(i*Channels+2,12*Math.Max(0,-change),slot);
                 // Steady input above 1/gain can reach threshold. A broad
                 // overlap keeps a load observable as one population saturates.
-                Send(i*Channels+Sensitive,24*strain[i]);
-                Send(i*Channels+Resistant,2.25*strain[i]);
+                Send(i*Channels+Sensitive,24*strain[i],slot);
+                Send(i*Channels+Resistant,2.25*strain[i],slot);
             }
             for(int digit=0;digit<Pads/3;digit++){
                 for(int c=0;c<Channels;c++){
                     int k=3*digit*Channels+c;
                     double drive=terminals[k].Conductance+terminals[k+Channels].Conductance+
                         terminals[k+2*Channels].Conductance;
-                    if(!relay[digit*Channels+c].StepCurrent(drive))continue;
                     int channel=(digit/Toes)*Channels+c;
+                    double weighted=terminals[k].WeightedConductance+terminals[k+Channels].WeightedConductance+
+                        terminals[k+2*Channels].WeightedConductance;
+                    if(weightedRelay[digit*Channels+c].StepCurrent(weighted))releases[slot+channel].RelayPulses++;
+                    if(!relay[digit*Channels+c].StepCurrent(drive))continue;
                     int toe=digit%Toes;
                     digitTotals[channel*Toes+toe]++;
                     history[slot+channel]|=(byte)(1<<toe);

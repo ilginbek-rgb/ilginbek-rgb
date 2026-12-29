@@ -10,6 +10,19 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What the final balance hides
+
+The [balance](src/HeatWaterBalance.cs) now retains the highest cumulative heat storage and the lowest cumulative water change relative to the starting point. It records the first time each is reached. The calculation includes the start at zero and assumes constant rates within each interval. Missing heat data leave the heat peak unknown while the water minimum can remain measurable.
+
+We used the [Dune Lark conversion assumptions](body-evidence.md) from [Williams 1999](https://doi.org/10.2307/1370011). The two artificial intervals last 12.5 s each. A uses 10 mL O₂/kg with no drinking. B uses 5 mL O₂/kg and adds 10 mg/kg of drinking water. Each loses 10 mg/kg to evaporation and 150 J/kg through dry heat transfer.
+
+| Order | Highest stored heat | Lowest water change |
+|---|---:|---:|
+| A then B | +26.53 J/kg at 12.5 s | −4.72 mg/kg at 12.5 s |
+| B then A | 0 J/kg at the start | −2.08 mg/kg at 25 s |
+
+Both end at 301.2 J/kg of metabolic energy, −47.34 J/kg of stored heat and −2.08 mg/kg of water change. [Export the boundaries](tests/Measure-Oxygen.ps1) with `-Order`. The timing and rates are synthetic. No thirst or feeding setting changes.
+
 ## Energy and water from oxygen
 
 The [accounting code](src/HeatWaterBalance.cs) can now derive energy and metabolic water from the same amount of oxygen. It rejects a second source for either estimate. If the water conversion is missing, the heat calculation still works. If evaporation is missing, both net balances stay open.

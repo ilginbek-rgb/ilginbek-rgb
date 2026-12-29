@@ -23,6 +23,17 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Galerida cristata* | Six crested larks, mean mass 33 ± 1.3 g. At 45 °C, the authors reported a rise of 0.5 ± 0.18 K/h and estimated 59 ± 19.9 J/h stored per bird. Here ± denotes SD. These are the authors’ own observations within a review. | [Tieleman & Williams 1999, p. 89](https://pure.rug.nl/ws/files/62402849/The_Role_of_Hyperthermia_in_the_Water_Economy_of_Desert_Birds.pdf#page=4) |
 | *Pezoporus occidentalis* | The water budget model assumes 0.40, 1.07 and 0.56 g of water per g of protein, lipid and carbohydrate oxidised, respectively. These coefficients were inputs to a model. | [Night parrot study, water budget methods](https://doi.org/10.1186/s40665-016-0027-y) |
 | Dune Lark | Williams studied 12 birds at nocturnal rest. Conversion factors used in the paper are model inputs. | [Methods, pp. 433–434](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) |
+| *Gallus gallus domesticus* | In selected auditory recordings from the chick nucleus angularis, recovery after a 200 Hz train had fitted components of 43.5 ms and 4.7 s. The two values belong to the same fit. | [MacLeod & Horiuchi, §3.1 and Fig. 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) |
+
+## Synaptic recovery · Synaptische Erholung · Sinaptik toparlanma
+
+[Model](src/PlantarAfferents.cs) · [Checks](tests/ReleaseChecks.cs) · [Export](tests/Measure-Release.ps1) · [Study](https://doi.org/10.1007/s00422-011-0428-8)
+
+After ten inputs at 200 Hz the measured responses initially lagged those at 50 Hz, then overtook them between 50 and 100 ms of recovery. The selected recordings were from the auditory brainstem. They supply no timing calibration for the sole of a grey parrot. Our parallel comparison assumes 25% use and one recovery time of 80 ms. Both are engineering choices. The two model curves cannot cross.
+
+Nach zehn Impulsen bei 200 Hz lagen die gemessenen Antworten zunächst unter denen bei 50 Hz. Zwischen 50 und 100 ms Erholung kehrte sich die Reihenfolge um. Aus den ausgewählten Messungen im auditorischen Hirnstamm lässt sich keine Zeitkonstante für die Fußsohle eines Graupapageis ableiten. Im Vergleichsmodell setzen wir 25 % Verbrauch und eine einzige Erholungszeit von 80 ms an. Damit können sich die beiden Kurven nicht kreuzen.
+
+200 Hz’de on atımdan sonra ölçülen yanıtlar başlangıçta 50 Hz’dekilerin altında kaldı. Toparlanmanın 50 ile 100. milisaniyeleri arasında sıralama tersine döndü. Beyin sapının işitme bölgesinden seçilen bu ölçümler Afrika grisinin ayak tabanındaki süreleri vermiyor. Karşılaştırma modelinde her atımda kalan miktarın %25’inin kullanıldığını ve tek bir 80 ms zaman sabitini varsaydık. Bu hesapta iki eğri kesişemiyor.
 
 ## Oxygen · Sauerstoff · Oksijen
 

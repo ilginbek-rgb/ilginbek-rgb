@@ -53,7 +53,47 @@ namespace Tunek
             })rows.Add(new double?[]{r.MetabolicJ,r.MetabolicWaterMg,r.EvaporatedMg,r.EvaporativeJ,r.StoredJ,r.WaterChangeMg});
             return rows.ToArray();
         }
+        static double?[][] BalanceOrderRows(double energy,double yieldMg,double latent){
+            var empty=new HeatWaterBalance();
+            var a=OxygenLosses(latent);var b=a;b.DrinkingMgPerSec=.8;
+            var first=empty.AddOxygen(12.5,a,.8,energy,yieldMg);
+            var second=empty.AddOxygen(12.5,b,.4,energy,yieldMg);
+            var rows=new List<double?[]>();
+            foreach(var r in new[]{first,first.AddOxygen(12.5,b,.4,energy,yieldMg),
+                second,second.AddOxygen(12.5,a,.8,energy,yieldMg)})
+                rows.Add(new double?[]{r.Seconds,r.MetabolicJ,r.StoredJ,r.PeakStoredJ,r.PeakStoredAt,
+                    r.WaterChangeMg,r.LowWaterMg,r.LowWaterAt});
+            return rows.ToArray();
+        }
+        static void BalanceOrderChecks(){
+            var rows=BalanceOrderRows(20.08,.528,2.427);
+            var ab=rows[1];var ba=rows[3];
+            Check(ab[1]==ba[1]&&Near(ab[2].Value,-47.34)&&ab[2]==ba[2]&&
+                Near(ab[5].Value,-2.08)&&ab[5]==ba[5],"Aynı iki akışın sırası değişse de son enerji, ısı ve su dengeleri aynı");
+            Check(Near(ab[3].Value,26.53)&&ab[4]==12.5&&Near(ab[6].Value,-4.72)&&ab[7]==12.5&&
+                ba[3]==0&&ba[4]==0&&Near(ba[6].Value,-2.08)&&ba[7]==25,
+                "İlk aralıkta biriken ısı ve su kaybı son toplamlardan ayrı izleniyor");
+            var a=OxygenLosses(2.427);var b=a;b.DrinkingMgPerSec=.8;
+            var empty=new HeatWaterBalance();
+            var divided=empty;
+            for(int i=0;i<50;i++)divided=divided.AddOxygen(.5,i<25?a:b,i<25?.8:.4,20.08,.528);
+            Check(Near(divided.PeakStoredJ.Value,ab[3].Value)&&divided.PeakStoredAt==ab[4]&&
+                Near(divided.LowWaterMg.Value,ab[6].Value)&&divided.LowWaterAt==ab[7],
+                "Sabit akışı elli aralığa bölmek uç değerleri ve zamanlarını değiştirmiyor");
+            var idle=new BodyFlux{MetabolicW=0,DryOutW=0,WorkOutW=0,EvaporationMgPerSec=0,
+                OtherLossMgPerSec=0,GainMgPerSec=0};
+            var plateau=empty.AddOxygen(12.5,a,.8,20.08,.528).Add(3,idle);
+            Check(plateau.PeakStoredAt==12.5&&plateau.LowWaterAt==12.5,"Sabit dönemde uç değerin ilk anı korunuyor");
+            var heat=a;heat.DryOutW=null;
+            var water=a;water.FoodWaterMgPerSec=null;
+            var gap1=plateau.AddOxygen(2,heat,.8,20.08,.528).Add(1,idle);
+            var gap2=plateau.AddOxygen(2,water,.8,20.08,.528).Add(1,idle);
+            Check(gap1.PeakStoredJ==null&&gap1.PeakStoredAt==null&&gap1.LowWaterAt==17.5&&
+                gap2.LowWaterMg==null&&gap2.LowWaterAt==null&&gap2.PeakStoredAt==17.5,
+                "Ölçümü eksik dengede eski uç değer kullanılmıyor, diğer denge korunuyor");
+        }
         static void OxygenChecks(){
+            BalanceOrderChecks();
             var rows=OxygenRows(20.08,.528,2.427);
             var a=rows[0];var b=rows[1];var c=rows[6];
             Check(Near(a[0].Value,200.8)&&Near(a[1].Value,5.28)&&a[2]==10&&Near(a[3].Value,24.27)&&

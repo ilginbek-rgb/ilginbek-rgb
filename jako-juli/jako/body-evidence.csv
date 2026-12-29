@@ -37,3 +37,5 @@ metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,carbohydrate,0.
 oxygen_energy,Dune Lark,12,NA,conversion factor,postabsorptive rest,20.08,J/mL,oxygen,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011
 oxygen_water,Dune Lark,12,NA,conversion factor,fat catabolism,0.528,mg/mL,oxygen,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011
 evaporative_heat,Dune Lark,12,NA,conversion factor,total evaporation,2.427,J/mg,water,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011
+synaptic_recovery_fast,Gallus gallus domesticus,NA,NA,selected auditory recordings,nucleus angularis after 200 Hz,43.5,ms,EPSC recovery,fitted time constant,,,primary_results,section 3.1 Fig 2,https://doi.org/10.1007/s00422-011-0428-8
+synaptic_recovery_slow,Gallus gallus domesticus,NA,NA,selected auditory recordings,nucleus angularis after 200 Hz,4700,ms,EPSC recovery,fitted time constant,,,primary_results,section 3.1 Fig 2,https://doi.org/10.1007/s00422-011-0428-8

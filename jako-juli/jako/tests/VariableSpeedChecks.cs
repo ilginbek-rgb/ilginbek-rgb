@@ -27,6 +27,23 @@ namespace Tunek
             var r=CompareEntry(40,axis,t,(Point)span,SweepSpeed*projection,(SweepSpeed+dv)*projection);
             return new[]{(double)axis,start,elapsed,change,SweepSpeed+dv,extra,span.X,span.Y,r[5],r[6],r[8],r[9]};
         }
+        // Displacement in the approach frame, with zero acceleration until
+        // the forecast has been issued. No future samples in the estimate.
+        static double RampPosition(int tick,int change){
+            double t=tick/40.0;
+            return SweepSpeed*t+(t<=0?0:change*(t<.1?5*t*t:t-.05));
+        }
+        internal double[] ArrivalSlice(int axis,int startTick,int waitTicks,int change,int lag){
+            double elapsed=waitTicks/40.0,t=(startTick+waitTicks)/40.0;
+            int k=waitTicks-lag;
+            double observed=40*(RampPosition(k,change)-RampPosition(k-1,change));
+            double current=SweepSpeed+change*Math.Min(1,elapsed/.1);
+            var span=ToSupport(axis,t);
+            span.X+=SweepSpeed*elapsed-RampPosition(waitTicks,change);
+            double projection=(SweepSeconds-t)*span.X/span.LengthSquared;
+            var r=CompareEntry(40,axis,t,(Point)span,observed*projection,current*projection);
+            return new[]{(double)axis,startTick/40.0,elapsed,change,lag*25,observed,current,r[8],r[9]};
+        }
         internal double[] SpeedSlice(int hz,int axis,int tick,int estimator,double amplitude){
             double t=tick/(double)hz,x=IncomingX(t,amplitude);
             var span=ToSupport(axis,t);
@@ -61,7 +78,35 @@ namespace Tunek
                 rows.Add(new RoomTravel().AfterForecast(axis,start,ticks,change));
             return rows.ToArray();
         }
+        static double[][] ArrivalSpeedRows(){
+            var rows=new List<double[]>();
+            for(int axis=0;axis<3;axis++)
+            foreach(int start in new[]{24,32,40,48})
+            foreach(int change in new[]{-65,0,65})
+            for(int lag=0;lag<=2;lag++)
+            for(int ticks=0;ticks<=8;ticks++)
+                rows.Add(new RoomTravel().ArrivalSlice(axis,start,ticks,change,lag));
+            return rows.ToArray();
+        }
+        static void ArrivalSpeedChecks(){
+            var rows=ArrivalSpeedRows();
+            int exact=0,stale=0;
+            bool matched=true;
+            foreach(var r in rows){
+                int ms=(int)Math.Round(r[2]*1000);
+                double change=r[3],lag=r[4];
+                double expected=385+change*Math.Max(0,Math.Min(1,(ms-lag-12.5)/100));
+                matched&=Near(r[5],expected)&&Near(r[6],385+change*Math.Min(1,ms/100.0));
+                if(change==0||ms==0||ms>=125+lag){
+                    if(Near(r[5],r[6])&&r[7]<1e-8)exact++;
+                }else if(!Near(r[5],r[6])&&r[7]>1e-8&&r[8]>0)stale++;
+            }
+            Check(matched&&rows.Length==972,"Giriş hızı yalnızca ulaşmış iki konumdan hesaplanıyor");
+            Check(exact==612&&stale==360,
+                "Hız değişimi bitince son 25 ms aralığı da yeni hızda geçtiğinde izdüşüm farkı kapanıyor");
+        }
         static void PostForecastChecks(){
+            ArrivalSpeedChecks();
             var rows=PostForecastRows();
             int same=0,changed=0;
             bool valid=true;

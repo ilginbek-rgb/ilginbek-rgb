@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Sechs Impulse mit unterschiedlichem Abstand
+
+Sechs Impulse im Abstand von 10 oder 40 ms führen im neuen [Vergleich der Sinnessignale](research.de.md#wie-der-abstand-die-übertragung-beeinflusst) zu unterschiedlichen Antworten. Jede simulierte Kontaktstelle hat eine eigene Vorgeschichte. Eine Eigenschaft des Hörsystems von Küken kann die Rechnung allerdings nicht abbilden. Diese Grenze haben wir dokumentiert.
+
+Auch bei zwei anderen Rechnungen zählt der Zeitpunkt. [Gleiche Endwerte](biology.de.md#was-die-endbilanz-verbirgt) können einen früheren Wasserverlust verdecken. [Eine Geschwindigkeitsschätzung](research.de.md#wann-die-geschwindigkeitsschätzung-aufholt) kann selbst bei sofortiger Übermittlung hinterherhinken. In der separaten Kopie bestanden 272 gezielte Prüfungen. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 29. Dezember 2026 · Ein Hinweis in der Reihenfolge
 
 In der ersten Rechnung zu Wörtern und Gegenständen gab es eine Abkürzung. Wenn sich X und Y abwechseln, sagt das letzte Bildergebnis in den letzten 20 Fällen genauso viel voraus wie das Wort. Erst [eine andere Reihenfolge](research.de.md#wort-oder-reihenfolge) trennt beide Vorhersagen. Die bisherige Auswertung der gesamten Sitzung bleibt erhalten.

@@ -10,6 +10,19 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son toplamın gizlediği fark
+
+[Denge hesabı](src/HeatWaterBalance.cs) artık başlangıca göre depolanan ısının en yüksek değerini, su değişiminin en düşük değerini ve bu değerlere ilk ulaşılan anları tutuyor. Başlangıçtaki sıfırı da hesaba katıyoruz. Her aralıkta akış hızlarını sabit varsayıyoruz. Isı verisi eksikse en yüksek ısıyı bilemiyoruz ama suyun en düşük değeri hâlâ hesaplanabiliyor.
+
+[Katsayıları](body-evidence.md) Williams’ın [1999 tarihli çalışmasından](https://doi.org/10.2307/1370011) aldık. İki yapay aralık da 12,5 saniye sürüyor. A’da oksijen tüketimi 10 mL/kg, içilen su sıfır. B’de oksijen tüketimi 5 mL/kg, içilen su 10 mg/kg. Her iki aralıkta da buharlaşmayla 10 mg/kg su ve kuru ısı aktarımıyla 150 J/kg enerji kaybediliyor.
+
+| Sıra | Depolanan ısının en yüksek değeri | Su değişiminin en düşük değeri |
+|---|---:|---:|
+| Önce A sonra B | 12,5 saniyede +26,53 J/kg | 12,5 saniyede −4,72 mg/kg |
+| Önce B sonra A | Başlangıçta 0 J/kg | 25 saniyede −2,08 mg/kg |
+
+İki sırada da sonunda metabolik enerji 301,2 J/kg, depolanan ısı −47,34 J/kg ve su değişimi −2,08 mg/kg. [Ölçüm betiği](tests/Measure-Oxygen.ps1) `-Order` ile aralık sonlarını gösteriyor. Zamanlar ve akışlar yapay. Jako’nun susuzluk ve beslenme düzeni değişmedi.
+
 ## Oksijenden enerji ve su hesabı
 
 [Denge hesabı](src/HeatWaterBalance.cs) aynı oksijen tüketiminden hem enerji hem metabolik su üretimini çıkarabiliyor. Aynı üretim ikinci kez girilirse hesabı reddediyor. Su katsayısı eksikse ısı hesabı yine yapılabiliyor. Buharlaşmayı bilmiyorsak iki net sonuç da belirsiz kalıyor.

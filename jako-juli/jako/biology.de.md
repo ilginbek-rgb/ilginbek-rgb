@@ -10,6 +10,19 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was die Endbilanz verbirgt
+
+Die [Bilanz](src/HeatWaterBalance.cs) hält jetzt den höchsten Stand der gespeicherten Wärme und den niedrigsten Stand der Wasserbilanz relativ zum Anfang fest. Sie erfasst jeweils den ersten Zeitpunkt. Der Startwert null zählt mit. Innerhalb jedes Abschnitts gelten konstante Raten. Bei fehlenden Wärmedaten kann der tiefste Wasserstand weiterhin bestimmbar sein.
+
+Die [Umrechnungsfaktoren für Dünenlerchen](body-evidence.md) stammen aus [Williams 1999](https://doi.org/10.2307/1370011). Die beiden künstlichen Abschnitte dauern je 12,5 s. A verbraucht 10 mL O₂/kg ohne Trinkwasser. B verbraucht 5 mL O₂/kg und erhält 10 mg/kg Trinkwasser. Jeder Abschnitt verliert 10 mg/kg durch Verdunstung und 150 J/kg durch trockene Wärmeabgabe.
+
+| Reihenfolge | Höchste Wärmespeicherung | Niedrigste Wasserbilanz |
+|---|---:|---:|
+| A vor B | +26,53 J/kg bei 12,5 s | −4,72 mg/kg bei 12,5 s |
+| B vor A | 0 J/kg zu Beginn | −2,08 mg/kg bei 25 s |
+
+Beide enden bei 301,2 J/kg Stoffwechselenergie, −47,34 J/kg gespeicherter Wärme und −2,08 mg/kg Wasseränderung. Der [Export](tests/Measure-Oxygen.ps1) mit `-Order` zeigt alle Abschnittsgrenzen. Zeiten und Raten sind frei gewählt. Durst und Futteraufnahme bleiben unverändert.
+
 ## Energie und Wasser aus Sauerstoff
 
 Die [Bilanz](src/HeatWaterBalance.cs) kann Energie und Stoffwechselwasser aus demselben Sauerstoffverbrauch ableiten. Doppelte Angaben zur Produktion weist sie zurück. Fehlt der Faktor für Wasser, bleibt die Wärmerechnung möglich. Fehlt die Verdunstung, bleiben beide Nettowerte offen.
