@@ -14,6 +14,17 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two recovery models
+
+[Run the comparison](tests/Measure-Release.ps1) with `-Recovery`. Each row starts fresh. Ten pulses arrive 5 or 20 ms apart, followed by one probe. The values below are relative weights for that probe. The first pulse has weight 1.
+
+| Gap | Fixed, 5 ms | Fixed, 20 ms | Activity, 5 ms | Activity, 20 ms |
+|---|---:|---:|---:|---:|
+| 50 ms | 0.56072 | 0.67974 | 0.77821 | 0.77903 |
+| 75 ms | 0.67861 | 0.76569 | 0.85333 | 0.84498 |
+
+For a gap of d ms and activity A just after the previous arrival, the deficit is multiplied by `exp(-(d + g × 40 × A × (1 − exp(−d/40))) / 80)`. The illustrative gain g is 0.25. We selected it to explore a crossover. At zero gain, [the tests](tests/ReleaseChecks.cs) recover the fixed model. An independent sum over the individual arrivals verifies the integral. Both curves rise monotonically with the gap, so this model still misses the temporary peak described in the [auditory study](https://pubmed.ncbi.nlm.nih.gov/21409439/).
+
 ## How spacing affects transmission
 
 The same number of inputs can arrive with different timing. [Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) suggested the comparison design of holding one feature fixed. The physiology question comes from [chick auditory synapses](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/). Neither source sets a time constant for a grey parrot’s foot.

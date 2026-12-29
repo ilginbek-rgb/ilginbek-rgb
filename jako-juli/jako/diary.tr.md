@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · İki toparlanma eğrisi kesiştiğinde
+
+On yapay atımın ardından, sık atımları izleyen ilk sinyal başlangıçta daha zayıf. [İkinci hesapta](biology.tr.md#bir-atım-dizisinden-sonra-toparlanma) 50 ve 75 ms arasındaki [ölçümlerde](research.tr.md#toparlanma-için-iki-model) sıralama tersine dönüyor. Örnek değerleri bu değişimi incelemek için seçtik. Ayrı derlemede 273 teknik kontrol geçti. Bu karşılaştırma hareketleri ve kararları yönetmiyor.
+
 ## 29 Aralık 2026 · Altı atımın arası değişince
 
 Aynı altı atım 10 veya 40 milisaniye arayla geldiğinde yeni [duyu karşılaştırmasında](research.tr.md#atım-aralığı-iletimi-nasıl-etkiliyor) farklı sonuçlar veriyor. Her temas noktasındaki sinapsın kendi yakın geçmişi var. Bu hesabın civcivlerin işitme sisteminde ölçülen bir özelliği neden açıklayamadığını da belgeledik.

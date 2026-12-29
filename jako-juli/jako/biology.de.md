@@ -10,6 +10,12 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Erholung nach einer Impulsfolge
+
+Können kurz zuvor eingetroffene Impulse die Erholung einer Verbindung beschleunigen? [MacLeod und Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) beobachteten sich kreuzende Erholungskurven im Hörsystem von Hühnerembryonen. Das gab den Anstoß für eine Frage zum simulierten Drucksensor. Messwerte vom Fuß eines Graupapageis fehlen hier.
+
+In der [zweiten Rechnung](src/PlantarAfferents.cs) erhöht jeder Impuls die Aktivität an seiner eigenen Endigung erst **nach** der Übertragung um eins. Sie klingt mit einer Zeitkonstante von 40 ms ab und beschleunigt dabei die Erholung. Beide Modelle erhalten dieselben Impulse. Benachbarte Endigungen erholen sich unabhängig voneinander. Die Anzeige nennt beide mittleren Gewichte über 250 ms. Die Zahl der Ausgangsimpulse stammt allein aus dem Modell mit fester Erholungsrate.
+
 ## Was die Endbilanz verbirgt
 
 Die [Bilanz](src/HeatWaterBalance.cs) hält jetzt den höchsten Stand der gespeicherten Wärme und den niedrigsten Stand der Wasserbilanz relativ zum Anfang fest. Sie erfasst jeweils den ersten Zeitpunkt. Der Startwert null zählt mit. Innerhalb jedes Abschnitts gelten konstante Raten. Bei fehlenden Wärmedaten kann der tiefste Wasserstand weiterhin bestimmbar sein.

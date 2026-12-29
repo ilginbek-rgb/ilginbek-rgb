@@ -14,6 +14,17 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Modelle der Erholung
+
+[Vergleich abrufen](tests/Measure-Release.ps1) mit `-Recovery`. Für jede Zeile beginnt die Rechnung von vorn. Auf zehn Impulse im Abstand von 5 oder 20 ms folgt ein einzelner Testimpuls. Dessen relatives Gewicht steht in der Tabelle. Der erste Impuls hat das Gewicht 1.
+
+| Pause | Fest, 5 ms | Fest, 20 ms | Aktivität, 5 ms | Aktivität, 20 ms |
+|---|---:|---:|---:|---:|
+| 50 ms | 0,56072 | 0,67974 | 0,77821 | 0,77903 |
+| 75 ms | 0,67861 | 0,76569 | 0,85333 | 0,84498 |
+
+Bei einer Pause von d ms und der Aktivität A unmittelbar nach dem letzten Impuls wird das Defizit mit `exp(-(d + g × 40 × A × (1 − exp(−d/40))) / 80)` multipliziert. Für das Beispiel haben wir g = 0,25 gewählt, um eine Kreuzung zu untersuchen. Bei g = 0 bestätigen die [Prüfungen](tests/ReleaseChecks.cs) die feste Rate. Eine unabhängige Summe über alle Einzelimpulse überprüft das Integral. Beide Kurven steigen monoton. Das vorübergehende Maximum aus der [Studie zum Hörsystem](https://pubmed.ncbi.nlm.nih.gov/21409439/) fehlt weiterhin.
+
 ## Wie der Abstand die Übertragung beeinflusst
 
 Die Zahl der Eingänge bleibt gleich, der zeitliche Abstand ändert sich. [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) regte an, beim Vergleich ein Merkmal konstant zu halten. Die physiologische Frage stammt aus einer [Studie zum Hörsystem von Küken](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/). Aus beiden Quellen lässt sich keine Zeitkonstante für den Fuß eines Graupapageis ableiten.

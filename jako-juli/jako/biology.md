@@ -10,6 +10,12 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Recovery after a burst
+
+Can recent arrivals change how quickly a connection recovers? [MacLeod and Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) measured a reversal in the order of recovery curves in chick auditory tissue. We use that observation to ask a question about a simulated pressure sensor. There is no calibration here for a grey parrot's foot.
+
+In the [alternative calculation](src/PlantarAfferents.cs), every arrival adds one unit of activity to its own terminal **after** transmission. That activity decays over 40 ms and speeds recovery while it lasts. The comparison shares the same events with the fixed model. A quiet terminal gains nothing from a neighbour's activity. The panel reports both mean weights over 250 ms. Only the fixed model contributes to the displayed relay count.
+
 ## What the final balance hides
 
 The [balance](src/HeatWaterBalance.cs) now retains the highest cumulative heat storage and the lowest cumulative water change relative to the starting point. It records the first time each is reached. The calculation includes the start at zero and assumes constant rates within each interval. Missing heat data leave the heat peak unknown while the water minimum can remain measurable.

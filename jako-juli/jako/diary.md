@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · When two recovery curves cross
+
+After ten synthetic pulses, a denser train initially leaves the next signal weaker. In a [second calculation](biology.md#recovery-after-a-burst) the order reverses between [two measurements](research.md#two-recovery-models), 50 and 75 ms after the train. We chose the example parameters to explore that reversal. The isolated build passed 273 targeted checks. The comparison has no route to a movement or a choice.
+
 ## 29 December 2026 · Six pulses with different spacing
 
 Six arrivals, separated by 10 ms or 40 ms, produce different responses in a new [comparison of sensory signals](research.md#how-spacing-affects-transmission). The model remembers how recently each simulated contact point was active. It also misses a feature observed in chick hearing. We documented where the comparison breaks down.

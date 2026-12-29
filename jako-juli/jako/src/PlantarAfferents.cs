@@ -61,11 +61,37 @@ namespace Tunek
         readonly double[] anchor=new double[Pads],strain=new double[Pads],reference=new double[Pads];
         readonly Cell[] sensors=new Cell[Pads*Channels],relay=new Cell[Pads/3*Channels];
         readonly Synapse[] terminals=new Synapse[Pads*Channels];
+        // Second recovery hypothesis, observed at the same delayed arrivals.
+        // Activity decays between arrivals. Integrate its effect before the
+        // new event contributes. No look-ahead or dependence on UI cadence.
+        internal struct ActivityRecovery
+        {
+            internal const double ExampleGain=.25;
+            const double RecoveryMs=80,ActivityMs=40;
+            long previousMs;
+            double deficit,activity;
+            internal double Receive(long atMs,double gain){
+                if(atMs<0||(activity>0&&atMs<=previousMs))throw new ArgumentOutOfRangeException("atMs");
+                if(!SensoryTrace.Finite(gain)||gain<0)throw new ArgumentOutOfRangeException("gain");
+                double dt=atMs-previousMs;
+                double left=Math.Exp(-dt/ActivityMs);
+                // Integral of activity over the elapsed interval in ms.
+                double area=activity*ActivityMs*(1-left);
+                deficit*=Math.Exp(-(dt+gain*area)/RecoveryMs);
+                double weight=1-deficit;
+                deficit+=Use*weight;
+                activity=activity*left+1;
+                previousMs=atMs;
+                return weight;
+            }
+        }
+        readonly ActivityRecovery[] recent=new ActivityRecovery[Pads*Channels];
         readonly Cell[] weightedRelay=new Cell[Pads/3*Channels];
         internal struct ReleaseWindow
         {
             internal int Arrivals,RelayPulses;
-            internal double Sum;
+            internal double Sum,ActivitySum;
+            internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
         }
         // Keep each completed millisecond separate. Reading a window cannot
@@ -79,6 +105,7 @@ namespace Tunek
             for(int i=foot*Channels+channel;i<releases.Length;i+=2*Channels){
                 whole.Arrivals+=releases[i].Arrivals;
                 whole.Sum+=releases[i].Sum;
+                whole.ActivitySum+=releases[i].ActivitySum;
                 whole.RelayPulses+=releases[i].RelayPulses;
             }
             return whole;
@@ -135,6 +162,7 @@ namespace Tunek
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
             Array.Clear(history,0,history.Length);
             Array.Clear(weightedRelay,0,weightedRelay.Length);
+            Array.Clear(recent,0,recent.Length);
             Array.Clear(releases,0,releases.Length);
         }
         internal void Observe(double now,double[] pressure){
@@ -171,6 +199,7 @@ namespace Tunek
             int k=slot+foot*Channels+index%Channels;
             releases[k].Arrivals++;
             releases[k].Sum+=weight;
+            releases[k].ActivitySum+=recent[index].Receive(ElapsedMs+1,ActivityRecovery.ExampleGain);
         }
         void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;

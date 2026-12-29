@@ -10,6 +10,12 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir atım dizisinden sonra toparlanma
+
+Yakın geçmişte gelen atımlar bir bağlantının toparlanmasını hızlandırabilir mi? [MacLeod ve Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) tavuk embriyosunun işitme sisteminde kesişen toparlanma eğrileri gözledi. Bu bulgudan yola çıkarak benzer bir soruyu simülasyondaki basınç algılayıcısı için sorduk. Afrika grisinin ayağına özgü bir ölçümümüz yok.
+
+[İkinci hesapta](src/PlantarAfferents.cs) her atım, kendi sinir ucundaki etkinliği **iletimden sonra** bir birim artırıyor. Etkinlik 40 ms zaman sabitiyle sönüyor ve sürdüğü sürece toparlanmayı hızlandırıyor. İki model aynı atımları alıyor. Komşu sinir uçları birbirinden bağımsız toparlanıyor. Panel son 250 ms için iki ortalama ağırlığı gösteriyor. Çıkış atımı sayısı yalnızca sabit hızlı modelden geliyor.
+
 ## Son toplamın gizlediği fark
 
 [Denge hesabı](src/HeatWaterBalance.cs) artık başlangıca göre depolanan ısının en yüksek değerini, su değişiminin en düşük değerini ve bu değerlere ilk ulaşılan anları tutuyor. Başlangıçtaki sıfırı da hesaba katıyoruz. Her aralıkta akış hızlarını sabit varsayıyoruz. Isı verisi eksikse en yüksek ısıyı bilemiyoruz ama suyun en düşük değeri hâlâ hesaplanabiliyor.

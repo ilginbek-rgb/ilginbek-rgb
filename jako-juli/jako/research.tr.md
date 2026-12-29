@@ -14,6 +14,17 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Toparlanma için iki model
+
+[Karşılaştırmayı](tests/Measure-Release.ps1) `-Recovery` seçeneğiyle çalıştırabilirsin. Her satır temiz bir başlangıçla hesaplanıyor. 5 veya 20 ms arayla gelen on atımı tek bir ölçüm atımı izliyor. Tablo bu son atımın göreli ağırlığını gösteriyor. İlk atımın ağırlığı 1.
+
+| Ara | Sabit, 5 ms | Sabit, 20 ms | Etkinliğe bağlı, 5 ms | Etkinliğe bağlı, 20 ms |
+|---|---:|---:|---:|---:|
+| 50 ms | 0,56072 | 0,67974 | 0,77821 | 0,77903 |
+| 75 ms | 0,67861 | 0,76569 | 0,85333 | 0,84498 |
+
+Son atımın hemen sonrasındaki etkinlik A, ara d ms ise kalan açık `exp(-(d + g × 40 × A × (1 − exp(−d/40))) / 80)` ile çarpılıyor. Kesişmeyi incelemek için örnekte g = 0,25 seçtik. [Kontroller](tests/ReleaseChecks.cs) g = 0 iken sabit modelin sonucunu doğruluyor. Her geçmiş atımın etkisini ayrı ayrı toplayarak integrali denetledik. İki eğri de ara uzadıkça sürekli yükseliyor. [İşitme çalışmasında](https://pubmed.ncbi.nlm.nih.gov/21409439/) görülen geçici tepe bu modelde hâlâ yok.
+
 ## Atım aralığı iletimi nasıl etkiliyor
 
 Atım sayısını sabit tuttuk, aralarındaki süreyi değiştirdik. Karşılaştırmada bir özelliği sabit tutma fikri [The Alex Studies’in beşinci bölümünden](https://ereader.perlego.com/1/book/1812692/11), fizyoloji sorusu ise [civcivlerin işitme sinapsları üzerine bir çalışmadan](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) geldi. Bu kaynaklar Afrika grisinin ayağına özgü bir toparlanma süresi vermiyor.

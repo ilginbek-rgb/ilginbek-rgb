@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wenn sich zwei Erholungskurven kreuzen
+
+Nach zehn künstlichen Impulsen schwächt die dichtere Folge das nächste Signal zunächst stärker. In einer [zweiten Rechnung](biology.de.md#erholung-nach-einer-impulsfolge) kehrt sich die Reihenfolge zwischen den [Messpunkten](research.de.md#zwei-modelle-der-erholung) bei 50 und 75 ms um. Die Beispielwerte wurden gewählt, um diesen Wechsel zu untersuchen. Die separate Version bestand 273 gezielte Prüfungen. Die Rechnung steuert weder Bewegung noch Entscheidungen.
+
 ## 29. Dezember 2026 · Sechs Impulse mit unterschiedlichem Abstand
 
 Sechs Impulse im Abstand von 10 oder 40 ms führen im neuen [Vergleich der Sinnessignale](research.de.md#wie-der-abstand-die-übertragung-beeinflusst) zu unterschiedlichen Antworten. Jede simulierte Kontaktstelle hat eine eigene Vorgeschichte. Eine Eigenschaft des Hörsystems von Küken kann die Rechnung allerdings nicht abbilden. Diese Grenze haben wir dokumentiert.

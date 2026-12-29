@@ -14,6 +14,8 @@ foreach ($row in $probe.Invoke($null, @())) {
             GapMs = [int]$row[1]
             Tenth = $row[2]
             Next = $row[3]
+            ActivityTenth = $row[4]
+            ActivityNext = $row[5]
         }
     } else {
         [pscustomobject]@{
