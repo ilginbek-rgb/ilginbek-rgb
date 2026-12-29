@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the water went
+
+In [eight greys](body-evidence.md), the P15 mean was 52 mL drunk per day. The 74.3% moisture of collected droppings is a fraction. Neither number measures evaporation from skin or breath. Water that leaves a tray cannot cool the bird through evaporation from its body.
+
+The [heat calculation](src/HeatWaterBalance.cs) takes an upper limit on metabolic energy and subtracts lower limits on external work, dry heat loss and stored heat change. Dividing by a positive lower limit on heat per mass evaporated gives a ceiling on evaporated mass. A missing limit stays unknown. Contradictory inputs raise an error.
+
+[Run with `-Bounds`](tests/Measure-HeatWater.ps1). We use 490 g as a mass reference and 2.4 J/mg as a conversion used by [Cooper et al. for two other parrots](https://doi.org/10.1242/jeb.229930). Assume a whole bird averaging 2 W over a day, no external work and zero net heat storage. The power is hypothetical. At least 1 W lost through dry heat exchange would cap evaporation at 36 g/day. With only a zero lower limit on dry loss, the ceiling rises to 72. At 20 and 40 g/day the required dry losses are 1.444 and 0.889 W respectively. The same calculation works for both. An independent constraint on dry exchange and metabolic power over that day would help distinguish them. A short resting measurement cannot stand in for the whole day.
+
+[Run with `-Overlap`](tests/Measure-Oxygen.ps1) to isolate timing. In two synthetic eight-second traces, stored heat rises above baseline by 2 J/kg each second for three seconds then falls at the same rate. The water deficit rises by 2 mg/kg each second for two seconds then falls at the same rate. Delaying the deficit by one second preserves both full areas (18 J·s/kg and 8 mg·s/kg) and four seconds of overlap. The heat area during those four seconds rises from 14 to 16 J·s/kg. We integrate only the part between both crossings. These accounting examples have no link to thirst or feeding decisions.
+
 ## Two inputs to one toe
 
 [Alex compared attributes of object pairs](https://doi.org/10.1901/jeab.1988.50-553). We borrowed one design principle from [chapter 5](https://ereader.perlego.com/1/book/1812692/11) and held some features fixed while varying another. Here the question is how simulated touch signals combine.

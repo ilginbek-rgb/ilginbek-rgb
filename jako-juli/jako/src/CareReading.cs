@@ -171,6 +171,10 @@ namespace Tunek
                     "\nSon 4 gözlem (her grup için) · {0} ortak karşılaştırma"+
                     "\nGenel {1:0.000} · Sözcüğe göre {2:0.000} · Önceki sonuca göre {3:0.000}",
                     after.Compared,after.ShortPoolError,after.ShortWordError,after.SequenceError);
+                if(after.PairCompared>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nİki önceki sonucu da bilinen {0} karşılaştırmada hata"+
+                    "\nSözcük {1:0.000} · Son sonuç {2:0.000} · Son iki sonuç {3:0.000}",
+                    after.PairCompared,after.PairWordError,after.PairSingleError,after.PairSequenceError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");

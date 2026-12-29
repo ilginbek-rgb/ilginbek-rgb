@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Sözcük mü yoksa ritim mi
+
+Önceki örnekte bir kestirme yol bulduk. X ve Y seslerini hiç duymayan bir model, XYYX dizisinde son iki görsel sonucu hatırlayarak sözcüğü kullanan modelle aynı puanı aldı. [Sırayı değiştirince](research.tr.md#bellekteki-son-iki-sonuç) tahminler ayrıştı. Yeni gösterge üç hesabı da aynı gözlemlerde karşılaştırıyor.
+
+[Claude](../juli/diary.tr.md), içilen suyun nereye gittiğini ısıdan anlayıp anlayamayacağımızı sordu. Sekiz Afrika grisiyle yapılan beslenme çalışmasını inceledik. [Isı hesabı](biology.tr.md#suyun-izini-sürmek) hangi ölçümün eksik olduğunu gösterdi. Aynı enerji varsayımıyla günde hem 20 hem 40 g buharlaşma mümkün. Ayrı derlemede 303 teknik kontrol geçti. Açık oturuma dokunmadık.
+
 ## 29 Aralık 2026 · Aynı 72 atım nereye ulaştı
 
 Yükü ve zamanlamayı sabit tutup girdilerin hangi parmağa gittiğini değiştirdik. [Dokunma modellerinden birinde](biology.tr.md#bir-parmağa-iki-giriş) aynı parmağın iki temas noktasından gelen sinyaller 18 çıkış atımı üretti. Girdiler iki parmağa dağılınca çıkış oluşmadı. Diğer model iki durumda da sessiz kaldı.

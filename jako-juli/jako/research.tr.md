@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bellekteki son iki sonuç
+
+Bir sözcüğü hiç kullanmadan aynı isabetle tahmin yapılabilir mi? Tekrarlanan XYYX dizisinde evet. Önceki iki sonucun her birleşiminden sonra hep aynı sonuç geliyor. XXXYXYYY tekrarlandığında döngü sınırları da hesaba katılırsa sekiz olası üçlünün her biri sekiz adımda bir kez görülüyor. Her ikilinin ardından iki sonuç da eşit sıklıkla geliyor. Bu örneği ses sonucu kesin belirleyecek şekilde kurduk. Daha uzun bir geçmiş de bu diziyi çözebilir.
+
+[The Alex Studies’in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) ve [Pepperberg’in çalışması](https://doi.org/10.1901/jeab.1988.50-553) tek bir özelliği değiştirerek karşılaştırma fikrine kaynak oldu. Alex nesneleri karşılaştırıyordu. Biz yapay girdinin sırasını değiştiriyoruz. Görsel sınıf yalnız X’ten sonra doğrulanıyor.
+
+| 21–40. olaylarda ortalama karesel hata | Şimdiki ses | Son sonuç | Son iki sonuç |
+|---|---:|---:|---:|
+| XY | 0,0278 | 0,0278 | 0,0278 |
+| XYYX | 0,0278 | 0,2500 | 0,0278 |
+| XXXYXYYY | 0,0278 | 0,2500 | 0,2500 |
+| XXYXZXZYXX | 0,0278 | 0,3056 | 0,2468 |
+
+[160 olayın tamamını `-Pairs` ile al](tests/Measure-SightForecast.ps1). [Oturum içindeki hesap](src/SightForecast.cs) her grup için son dört geçerli sonucu kullanıyor. Olasılığı hesaplarken sayımlara bir olumlu ve bir olumsuz örnek ekleniyor. Tahminler yeni sonuç görülmeden sabitleniyor. Kesinti ya da kapsam dışı kalan sınıf, o sınıfın dizisini kesiyor. Yeniden ortak puan vermek için önce art arda iki geçerli sonuç gerekiyor. Kesinti önceki geçiş sayılarını silmiyor. Oturum sıfırlanınca tüm sayımlar temizleniyor. [Panel](src/CareReading.cs) üç hata ortalamasını oturumdaki aynı olaylar üzerinden gösteriyor. Bu puanlar anlamayı kanıtlamıyor ve hiçbir tepkiyi yönlendirmiyor.
+
 ## Üçüncü konum ne zaman yardım ediyor
 
 [Ayrı geometri hesabı](tests/VariableSpeedChecks.cs) aynı hareketli veya sabit dal üzerinde iki tahmini karşılaştırıyor. İlki ulaşan son iki konumu kullanıyor. İkincisi art arda gelen iki 25 ms’lik ortalamadan ivme çıkarıp son aralığın ortasından bugüne uzatıyor. Gerçek hızı iki tahminciye de vermiyoruz.

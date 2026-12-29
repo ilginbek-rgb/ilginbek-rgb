@@ -106,8 +106,73 @@ namespace Tunek
                 Near(m.ShortWordError,1.0/36)&&Near(m.WordError,1.0/(34*34)),
                 "Kısa karşılaştırmada sözcük başına son dört örnek kullanılırken tam geçmiş korunuyor");
         }
+        // Separate export so the original symbol-only exchange stays stable.
+        static double?[][] SightPairRows(){
+            var rows=new List<double?[]>();
+            int series=0;
+            foreach(string cycle in new[]{"XY","XYYX","XXXYXYYY","XXYXZXZYXX"}){
+                var m=new SightForecast();
+                for(int i=0;i<40;i++){
+                    int key=1+cycle[i%cycle.Length]-'X';
+                    long n=m.PairCompared;
+                    double word=n*m.PairWordError,single=n*m.PairSingleError,pair=n*m.PairSequenceError;
+                    SightExample(m,-key,20+i*15,key==1);
+                    if(m.PairCompared!=m.Compared||m.PairCompared<n||m.PairCompared>n+1)
+                        throw new Exception("Unmatched order controls");
+                    rows.Add(new double?[]{series,i+1,key,key==1?1:0,
+                        n==m.PairCompared?(double?)null:m.PairCompared*m.PairWordError-word,
+                        n==m.PairCompared?(double?)null:m.PairCompared*m.PairSingleError-single,
+                        n==m.PairCompared?(double?)null:m.PairCompared*m.PairSequenceError-pair});
+                }
+                series++;
+            }
+            return rows.ToArray();
+        }
+        static void SightPairChecks(){
+            var rows=SightPairRows();
+            double[] one={1.0/36,.25,.25,11.0/36};
+            double[] two={1.0/36,1.0/36,.25,5923.0/24000};
+            for(int j=0;j<4;j++){
+                double word=0,single=0,pair=0;
+                for(int i=0;i<40;i++){
+                    var row=rows[40*j+i];
+                    // Repeated X can score on event four of XXYXZXZYXX.
+                    // Z appears for the first time on event five.
+                    bool eligible=j<2?i>=2:j==2?i>=4:i==3||i>=5;
+                    for(int k=4;k<=6;k++)
+                        if(row[k].HasValue!=eligible)throw new Exception("Pair score eligibility");
+                    if(i<20)continue;
+                    word+=row[4].Value;single+=row[5].Value;pair+=row[6].Value;
+                }
+                Check(Near(word/20,1.0/36)&&Near(single/20,one[j])&&Near(pair/20,two[j]),
+                    "Sözcük ile son bir ve iki sonuç aynı 20 olayda karşılaştırılıyor, dizi "+(j+1));
+            }
+            var m=new SightForecast();
+            SightExample(m,-1,20,true);SightExample(m,-2,40,false);SightExample(m,-1,60,true);
+            Check(m.PairCompared==1&&Near(m.PairSequenceError,.25)&&Near(m.PairWordError,1.0/9),
+                "İlk ikilinin ardından tahmin yalnız geçmişten puan alıyor");
+            m.Interrupt();
+            SightExample(m,-1,80,true);SightExample(m,-2,100,false);
+            Check(m.Compared==2&&m.PairCompared==1,"Kesintiden sonraki ilk iki örnek geçmiş ikiliye eklenmiyor");
+            SightExample(m,-1,120,true);
+            Check(m.PairCompared==2&&Near(m.PairSequenceError,(.25+1.0/9)/2)&&
+                Near(m.PairSingleError,(.25+1.0/9)/2)&&Near(m.PairWordError,(1.0/9+1.0/25)/2),
+                "Kesintiden önceki geçerli geçişler saklanıyor, üç hata aynı örneklerden hesaplanıyor");
+            m.Start(-2,139,140,140,new int[0]);
+            m.Frame(142,NoClass,false);m.Frame(144,OneClass(),false);m.Frame(146,NoClass,false);
+            SightExample(m,-1,160,true);SightExample(m,-2,180,false);
+            Check(m.PairCompared==2&&m.Compared==4,"Tek karelik görünüm iki sonuçlu geçmişi kesiyor");
+            m.Start(-1,199,200,200,new[]{41});
+            m.Frame(202,NoClass,false);m.Frame(204,NoClass,false);m.Frame(206,NoClass,false);
+            SightExample(m,-2,220,false);SightExample(m,-1,240,true);
+            Check(m.PairCompared==2&&m.Compared==5,"Başta görünen sınıfa ait geçmiş boşluğun ötesine bağlanmıyor");
+            m.Clear();
+            SightExample(m,-1,20,true);SightExample(m,-2,40,false);SightExample(m,-1,60,true);
+            Check(m.PairCompared==1&&Near(m.PairSequenceError,.25),"Oturum sıfırlanınca eski ikili geçiş saklanmıyor");
+        }
         static void SightForecastChecks(string dir){
             SightControlChecks();
+            SightPairChecks();
             var rows=SightForecastRows();
             double[] expected={.018338464085,.273488,.283852};
             for(int series=0;series<3;series++){
@@ -172,7 +237,8 @@ namespace Tunek
             var store=new Store(System.IO.Path.Combine(dir,"nesne-tahmini"));
             store.Save(bird);
             var restored=Store.Read(store.FileName).Attention.Language.LaterObjects;
-            Check(transient.Scored==1&&transient.Active&&!restored.Active&&restored.Compared==0&&restored.Completed==0&&
+            Check(transient.PairCompared==1&&restored.PairCompared==0&&
+                transient.Scored==1&&transient.Active&&!restored.Active&&restored.Compared==0&&restored.Completed==0&&
                 restored.Scored==0&&restored.Trials(41)==0&&!System.IO.File.ReadAllText(store.FileName).Contains("LaterObjects"),
                 "Tahminin geçici sözcük ve sınıf sayaçlarıyla açık gözlemi kayıt dosyasına taşınmıyor");
         }
@@ -197,7 +263,8 @@ namespace Tunek
             var action=b.Action;var seed=b.Seed;var target=b.Target;
             Func<bool,string> read=fresh=>CareReading.Read(b,stamp,input,fresh,false,stamp,0,false,false,stamp,0).ObjectDetail;
             string detail=read(true);
-            Check(detail!=null&&detail.Contains("1 karşılaştırma")&&detail.Contains("1 ortak karşılaştırma")&&detail==read(true)&&read(false)==null&&
+            Check(detail!=null&&detail.Contains("1 karşılaştırma")&&detail.Contains("1 ortak karşılaştırma")&&
+                detail.Contains("Son iki sonuç")&&detail==read(true)&&read(false)==null&&
                 b.Seed==seed&&b.Action==action&&b.Target==target&&m.Scored==1,
                 "Nesne açıklaması sayıları gösteriyor, tekrar okuma karar veya yeni örnek üretmiyor");
             for(int i=0;i<5;i++){

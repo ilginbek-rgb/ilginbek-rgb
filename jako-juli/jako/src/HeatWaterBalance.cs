@@ -43,10 +43,22 @@ namespace Tunek
         // Integrals above the initial heat and below the initial water balance.
         // Neither the baseline nor a duration is a physiological threshold.
         internal readonly double? HeatAreaJs, WaterAreaMgs, JointSeconds;
+        // Integrate each balance only while both signs hold. Preserve units.
+        internal readonly double? JointHeatAreaJs, JointWaterAreaMgs;
         struct PositiveSpan {
             internal readonly double From,To,Area;
+            readonly double startHeight,endHeight;
+            internal double AreaInside(double from,double to,double dt){
+                if(to<=from)return 0;
+                if(from==From&&to==To)return Area;
+                // For a linear span its mean is its value at the midpoint.
+                double fraction=((from-From)+.5*(to-from))/(To-From);
+                fraction=Math.Max(0,Math.Min(1,fraction));
+                return dt*(to-from)*(startHeight*(1-fraction)+endHeight*fraction);
+            }
             internal PositiveSpan(double a,double b,double dt){
                 From=To=Area=0;
+                startHeight=Math.Max(0,a);endHeight=Math.Max(0,b);
                 if(a<=0&&b<=0)return;
                 if(a>=0&&b>=0){
                     To=1;Area=dt*(.5*a+.5*b);return;
@@ -86,6 +98,7 @@ namespace Tunek
             DrinkingMg=FoodWaterMg=MetabolicWaterMg=0;
             PeakStoredJ=PeakStoredAt=LowWaterMg=LowWaterAt=0;
             HeatAreaJs=WaterAreaMgs=JointSeconds=0;
+            JointHeatAreaJs=JointWaterAreaMgs=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -95,6 +108,21 @@ namespace Tunek
         static void Validate(double? rate,string field,bool signed=false){
             if(rate.HasValue&&(double.IsNaN(rate.Value)||double.IsInfinity(rate.Value)||(!signed&&rate.Value<0)))
                 throw new ArgumentOutOfRangeException(field);
+        }
+        // All energies in J/kg over the same interval. A lower limit for
+        // dry loss or storage can be negative. Neither defaults to zero.
+        // Latent heat is constant here, or a positive lower bound throughout.
+        internal static double? EvaporationCeilingMg(double? metabolicMaxJ,double? workMinJ,
+            double? dryMinJ,double? storedMinJ,double? latentMinJPerMg){
+            Validate(metabolicMaxJ,"metabolicMaxJ");
+            Validate(workMinJ,"workMinJ");
+            Validate(dryMinJ,"dryMinJ",true);
+            Validate(storedMinJ,"storedMinJ",true);
+            Validate(latentMinJPerMg,"latentMinJPerMg");
+            if(latentMinJPerMg==0)throw new ArgumentOutOfRangeException("latentMinJPerMg");
+            double? available=Finite(metabolicMaxJ-workMinJ-dryMinJ-storedMinJ);
+            if(available<0)throw new ArgumentException("Heat limits rule out even zero evaporation.");
+            return Finite(available/latentMinJPerMg);
         }
         // Oxidised substrate rate in mg/(s kg) times a specified mass yield.
         // This calculation does not infer oxidation from the contents of a bowl.
@@ -182,8 +210,10 @@ namespace Tunek
                 WaterAreaMgs=Finite(prior.WaterAreaMgs+w.Area);
             }
             if(HeatAreaJs.HasValue&&WaterAreaMgs.HasValue){
-                double overlap=Math.Max(0,Math.Min(h.To,w.To)-Math.Max(h.From,w.From));
-                JointSeconds=Finite(prior.JointSeconds+dt*overlap);
+                double from=Math.Max(h.From,w.From),to=Math.Min(h.To,w.To);
+                JointSeconds=Finite(prior.JointSeconds+dt*Math.Max(0,to-from));
+                JointHeatAreaJs=Finite(prior.JointHeatAreaJs+h.AreaInside(from,to,dt));
+                JointWaterAreaMgs=Finite(prior.JointWaterAreaMgs+w.AreaInside(from,to,dt));
             }
             if(heat.HasValue&&prior.PeakStoredJ.HasValue){
                 bool higher=heat>prior.PeakStoredJ;

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Rhythmus klingt wie ein Wort
+
+Unser bisheriges Beispiel lässt eine Abkürzung zu. Bei XYYX erzielt ein Modell allein mit den letzten zwei Sehergebnissen denselben Wert wie das Modell mit dem Wort. Eine [andere Reihenfolge](research.de.md#die-letzten-zwei-ergebnisse) trennt die Vorhersagen. Die neue Anzeige vergleicht alle drei Verfahren an denselben Beobachtungen.
+
+[Claude fragte](../juli/diary.de.md), ob sich der Verbleib des Trinkwassers aus der Wärmebilanz ableiten lässt. Wir haben die Fütterungsstudie mit acht Graupapageien geprüft. [Die Rechnung](biology.de.md#wo-das-wasser-bleibt) zeigt, welche Messung fehlt. Zum selben angenommenen Energieumsatz passen sowohl 20 als auch 40 g Verdunstung am Tag. Die separate Version bestand 303 gezielte Prüfungen. Die laufende Sitzung blieb unverändert.
+
 ## 29. Dezember 2026 · Wohin dieselben 72 Impulse gelangen
 
 Bei gleicher Last und gleichem Zeitverlauf änderten wir die Zuordnung zu den Zehen. In einem [Modell des Tastsinns](biology.de.md#zwei-eingänge-an-einer-zehe) erzeugten zwei Kontaktflächen an einer Zehe 18 Ausgangsimpulse. Auf zwei Zehen verteilt blieben sie unter der Schwelle. Das zweite Modell blieb in beiden Fällen stumm.

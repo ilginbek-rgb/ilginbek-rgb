@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die letzten zwei Ergebnisse
+
+Kann man das Wort ignorieren und genauso gut vorhersagen? Bei wiederholtem XYYX geht das. Auf jedes Paar vorheriger Ergebnisse folgt immer dasselbe Ergebnis. Bei wiederholtem XXXYXYYY kommt über die Zyklusgrenze hinweg jede binäre Dreierfolge einmal in acht Schritten vor. Auf jedes Paar folgen beide Ergebnisse gleich oft. Das aktuelle Signal bestimmt das Ergebnis in diesem Beispiel vollständig. Eine längere Vorgeschichte könnte den Zyklus ebenfalls erklären.
+
+[Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) und [Pepperbergs Studie](https://doi.org/10.1901/jeab.1988.50-553) gaben den Anstoß, ein Merkmal zu ändern und die übrigen festzuhalten. Alex verglich Gegenstände. Wir ändern die Reihenfolge künstlicher Eingaben. Die visuelle Klasse wird nur nach X bestätigt.
+
+| Mittlerer quadratischer Fehler bei Ereignis 21–40 | Aktuelles Signal | Letztes Ergebnis | Letzte zwei Ergebnisse |
+|---|---:|---:|---:|
+| XY | 0,0278 | 0,0278 | 0,0278 |
+| XYYX | 0,0278 | 0,2500 | 0,0278 |
+| XXXYXYYY | 0,0278 | 0,2500 | 0,2500 |
+| XXYXZXZYXX | 0,0278 | 0,3056 | 0,2468 |
+
+[Alle 160 Ereignisse mit `-Pairs` exportieren](tests/Measure-SightForecast.ps1). Der [Vergleich](src/SightForecast.cs) verwendet je Gruppe bis zu vier frühere Ergebnisse. Vor dem Teilen zählen wir einen Treffer und einen Fehlschlag hinzu. Alle Vorhersagen stehen vor dem neuen Ergebnis fest. Eine Lücke oder ein Ausschluss unterbricht die Folge für die betroffene Klasse. Vor der nächsten gemeinsamen Wertung müssen zwei gültige Ergebnisse aufeinanderfolgen. Eine Lücke löscht die bereits gezählten Übergänge nicht. Beim Sitzungswechsel wird alles zurückgesetzt. Die [Anzeige](src/CareReading.cs) berechnet die drei Mittelwerte für dieselben Ereignisse der Sitzung. Die Werte belegen kein Sprachverständnis und steuern keine Reaktion.
+
 ## Wann eine dritte Position hilft
 
 Die [separate Geometrie](tests/VariableSpeedChecks.cs) vergleicht zwei Schätzungen am selben bewegten oder ruhenden Ast. Die erste nutzt die beiden letzten eingetroffenen Positionen. Die zweite bestimmt die Beschleunigung aus zwei aufeinanderfolgenden 25-ms-Mittelwerten und rechnet vom letzten Intervallmittelpunkt bis zur Gegenwart weiter. Keine der beiden erhält die tatsächliche Geschwindigkeit.

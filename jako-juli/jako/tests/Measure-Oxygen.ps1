@@ -1,10 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-# Synthetic fluxes. The conversion assumptions come from one study.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area)
+# Synthetic fluxes. Only the default and -Order use the study coefficients.
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if ($Overlap) {
+    if ($Order -or $Area) { throw 'Choose one comparison.' }
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('OverlapRows', [Reflection.BindingFlags]'Static,NonPublic')
+    $i=0
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            HeatProfile = @('Wide','Wide','Early','Late')[$i]
+            DeficitProfile = @('Early','Late','Wide','Wide')[$i]
+            MetabolicJPerKg = $row[0]
+            EvaporatedMgPerKg = $row[1]
+            HeatAreaJsPerKg = $row[2]
+            WaterAreaMgsPerKg = $row[3]
+            JointSeconds = $row[4]
+            JointHeatAreaJsPerKg = $row[5]
+            JointWaterAreaMgsPerKg = $row[6]
+        }
+        $i++
+    }
+    return
+}
 if ($Area) {
     if ($Order) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BalanceAreaRows', [Reflection.BindingFlags]'Static,NonPublic')

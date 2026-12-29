@@ -85,7 +85,42 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Synthetic oxygen factors and piecewise constant rates. Drive both
+        // balances from one evaporation rate, varying dry loss and intake.
+        static double?[][] OverlapRows(){
+            int[] wide={0,2,4,6,4,2,0,0,0},early={0,2,4,2,0,0,0,0,0},late={0,0,2,4,2,0,0,0,0};
+            var rows=new List<double?[]>();
+            foreach(bool swap in new[]{false,true}){
+                foreach(int[] narrow in new[]{early,late}){
+                    var heat=swap?narrow:wide;
+                    var deficit=swap?wide:narrow;
+                    var x=new HeatWaterBalance();
+                    for(int i=1;i<heat.Length;i++){
+                        var flow=new BodyFlux{WorkOutW=1,DryOutW=3-(heat[i]-heat[i-1]),
+                            EvaporationMgPerSec=3,LatentJPerMg=2,DrinkingMgPerSec=2.5-(deficit[i]-deficit[i-1]),
+                            OtherLossMgPerSec=0,FoodWaterMgPerSec=0};
+                        x=x.AddOxygen(1,flow,.5,20,1);
+                        if(x.StoredJ!=heat[i]||x.WaterChangeMg!=-deficit[i])
+                            throw new Exception("Interval balance mismatch");
+                    }
+                    rows.Add(new[]{x.MetabolicJ,x.EvaporatedMg,x.HeatAreaJs,x.WaterAreaMgs,
+                        x.JointSeconds,x.JointHeatAreaJs,x.JointWaterAreaMgs});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void OverlapChecks(){
+            var rows=OverlapRows();
+            for(int i=0;i<4;i++){
+                var r=rows[i];
+                int common=i%2==0?14:16;
+                Check(r[0]==80&&r[1]==24&&r[2]==(i<2?18:8)&&r[3]==(i<2?8:18)&&
+                    r[4]==4&&r[5]==(i<2?common:8)&&r[6]==(i<2?8:common),
+                    "Aynı süre içinde ısı ve su açığının ayrı alanları hesaplanıyor, dizi "+(i+1));
+            }
+        }
         static void BalanceAreaChecks(){
+            OverlapChecks();
             var expected=new[]{48,108,0,0,108,12,84,90};
             var times=new[]{8,12,0,0,12,4,12,12};
             var rows=BalanceAreaRows();
@@ -107,14 +142,24 @@ namespace Tunek
             var split=new HeatWaterBalance().Add(2,zero).Add(1,a).Add(4,b);
             Check(split.JointSeconds==2&&Near(split.HeatAreaJs.Value,4.5)&&Near(split.WaterAreaMgs.Value,6),
                 "Ayrı işaret geçişlerinde yalnız örtüşen iki saniye sayılıyor");
+            Check(split.JointHeatAreaJs==2&&split.JointWaterAreaMgs==2,
+                "İki uçta birlikte pozitif olmayan bakiyelerin aradaki ortak alanı bulunuyor");
+            var slicedSplit=new HeatWaterBalance().Add(2,zero).Add(1,a);
+            for(int i=0;i<32;i++)slicedSplit=slicedSplit.Add(.125,b);
+            Check(slicedSplit.JointHeatAreaJs==split.JointHeatAreaJs&&
+                slicedSplit.JointWaterAreaMgs==split.JointWaterAreaMgs,
+                "İki işaret geçişini içeren aralığı bölmek ortak alanları değiştirmiyor");
             var plateau=split.Add(3,zero);
-            Check(plateau.JointSeconds==2&&Near(plateau.HeatAreaJs.Value,13.5)&&Near(plateau.WaterAreaMgs.Value,6),
+            Check(plateau.JointSeconds==2&&plateau.JointHeatAreaJs==2&&plateau.JointWaterAreaMgs==2&&
+                Near(plateau.HeatAreaJs.Value,13.5)&&Near(plateau.WaterAreaMgs.Value,6),
                 "Sabit pozitif ısı bakiyesi alan kazandırıyor, su açığı kapandıktan sonra ortak süre uzamıyor");
             var u=a;u.WorkOutW=null;
             var v=a;v.GainMgPerSec=null;
             var heat=new HeatWaterBalance().Add(1,u).Add(4,b);
             var water=new HeatWaterBalance().Add(1,v).Add(4,b);
-            Check(heat.HeatAreaJs==null&&heat.JointSeconds==null&&heat.WaterAreaMgs==6&&
+            Check(heat.JointHeatAreaJs==null&&heat.JointWaterAreaMgs==null&&
+                water.JointHeatAreaJs==null&&water.JointWaterAreaMgs==null&&
+                heat.HeatAreaJs==null&&heat.JointSeconds==null&&heat.WaterAreaMgs==6&&
                 water.WaterAreaMgs==null&&water.JointSeconds==null&&water.HeatAreaJs==4.5,
                 "Eksik ölçüm yalnız ilgili alanı ve birlikte geçen süreyi belirsiz kılıyor");
         }

@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Suyun izini sürmek
+
+[Sekiz Afrika grisi](body-evidence.md) P15 yemiyle günde ortalama 52 mL su içti. Toplanan dışkıdaki %74,3 su bir oran. İki ölçüm de deriden ve solunumdan ne kadar su kaybedildiğini göstermiyor. Dışkı tepside kururken buharlaşan su kuşun vücudundan ısı çekmiyor.
+
+[Isı hesabı](src/HeatWaterBalance.cs) metabolik enerjinin üst sınırından dış iş, kuru ısı kaybı ve depolanan ısı değişiminin alt sınırlarını çıkarıyor. Kalanı, birim su kütlesini buharlaştırmak için gereken ısının pozitif alt sınırına bölünce buharlaşma için bir üst sınır elde ediyoruz. Eksik veri varsa sonuç bilinmiyor. Çelişen girdiler hata veriyor.
+
+[`-Bounds` ile hesapla](tests/Measure-HeatWater.ps1). Referans kütle 490 g. [Cooper ve ekibinin iki başka papağan türünde](https://doi.org/10.1242/jeb.229930) kullandığı dönüşüm 2,4 J/mg. Kuşun tamamı için günlük ortalama gücü 2 W, dış işi ve net ısı depolamasını sıfır varsaydık. Bu güç bir ölçüm değil. Kuru yolla en az 1 W kaybediliyorsa buharlaşma en fazla 36 g/gün olur. Alt sınırı sıfıra indirirsek üst sınır 72 g/güne çıkar. Günde 20 ve 40 g buharlaşma için gereken kuru ısı kaybı sırasıyla 1,444 ve 0,889 W. İkisi de dengeyi sağlıyor. Ayırmak için aynı güne ait metabolik güç ve kuru ısı alışverişi verisi gerekir. Kısa bir dinlenme ölçümü tüm günü temsil edemez.
+
+[`-Overlap` ile zamanlamayı karşılaştır](tests/Measure-Oxygen.ps1). Sekiz saniyelik iki yapay örnekte depolanan ısı üç saniye boyunca saniyede 2 J/kg artıp aynı hızla azalıyor. Su açığı iki saniye boyunca saniyede 2 mg/kg artıp aynı hızla azalıyor. Su açığını bir saniye geciktirince toplam alanlar (18 J·s/kg ve 8 mg·s/kg) ve dört saniyelik ortak süre korunuyor. O dört saniyedeki ısı alanı 14’ten 16 J·s/kg’a çıkıyor. Her iki koşulun da sağlandığı kısmı ayrı hesaplıyoruz. Bu hesaplar susama ve beslenme kararlarını etkilemiyor.
+
 ## Bir parmağa iki giriş
 
 [Alex nesne çiftlerinin özelliklerini karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). [Beşinci bölümden](https://ereader.perlego.com/1/book/1812692/11) bazı özellikleri sabit tutup diğerini değiştirme fikrini aldık. Burada simülasyondaki dokunma sinyallerinin nasıl birleştiğine baktık.

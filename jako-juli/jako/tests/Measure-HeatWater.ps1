@@ -2,7 +2,8 @@
 # Body mass is the common denominator. Blank means unknown.
 param(
     [Parameter(Mandatory=$true)][string]$ChecksFolder,
-    [double]$LatentJPerMg = 2.4
+    [double]$LatentJPerMg = 2.4,
+    [switch]$Bounds
 )
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -27,12 +28,37 @@ function Read-WaterRate($row) {
     return [double]::Parse($row.value, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture)
 }
 
+$table = Import-Csv -LiteralPath (Join-Path $PSScriptRoot '../body-evidence.csv')
+if ($Bounds) {
+    $m = @($table | Where-Object {
+        $_.quantity -eq 'body_mass' -and $_.species -eq 'Psittacus erithacus' -and
+        $_.source -eq 'https://backoffice.biblio.ugent.be/download/1919373/1919759' -and $_.statistic -eq 'mean'
+    })
+    if ($m.Count -ne 1 -or $m[0].unit -cne 'g' -or $m[0].basis -ne 'whole bird') {
+        throw 'Expected a unique mass in grams.'
+    }
+    $kg = [double]::Parse($m[0].value,[Globalization.CultureInfo]::InvariantCulture)/1000
+    $ceilingMethod = $type.GetMethod('HeatCeilingRows',$flags)
+    foreach ($r in $ceilingMethod.Invoke($null,@($kg,$LatentJPerMg))) {
+        [pscustomobject]@{
+            Case = if ($null -eq $r[3]) { 'Assumed limits' } else { 'Assumed evaporation' }
+            ReferenceKg = $kg
+            LatentJPerMg = $LatentJPerMg
+            MetabolicW = $r[0]
+            MinimumDryW = $r[1]
+            MaximumGramsPerDay = $r[2]
+            AssumedGramsPerDay = $r[3]
+            CoolingW = $r[4]
+            RequiredDryW = $r[5]
+        }
+    }
+    return
+}
 $i = 0
 foreach ($r in $examples.Invoke($null,@())) {
     New-BalanceRow @('A','B','A+B')[$i] $r 2.4 $null
     $i++
 }
-$table = Import-Csv -LiteralPath (Join-Path $PSScriptRoot '../body-evidence.csv')
 foreach ($row in $table) {
     if ($row.quantity -ne 'evaporative_water_loss' -or $row.species -ne 'Melopsittacus undulatus') { continue }
     # For resting rates, 1200 s is a comparison window, not a reported experimental duration.

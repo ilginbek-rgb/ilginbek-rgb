@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two outcomes in memory
+
+Can a predictor ignore the word and still do as well? In XYYX repeated it can. Every pair of previous outcomes has only one possible successor. In XXXYXYYY repeated, every binary triple occurs once per eight positions across cycle boundaries. Each pair is followed equally often by either outcome over a full cycle. The cue still predicts the outcome perfectly by construction. A longer history could also do so.
+
+[Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and [Pepperberg’s object comparisons](https://doi.org/10.1901/jeab.1988.50-553) motivated holding features constant while changing one. Alex compared objects. Here we change order in synthetic input, with a detector class confirmed after X alone.
+
+| Mean squared error on events 21–40 | Current cue | Previous outcome | Last two outcomes |
+|---|---:|---:|---:|
+| XY | 0.0278 | 0.0278 | 0.0278 |
+| XYYX | 0.0278 | 0.2500 | 0.0278 |
+| XXXYXYYY | 0.0278 | 0.2500 | 0.2500 |
+| XXYXZXZYXX | 0.0278 | 0.3056 | 0.2468 |
+
+[Export all 160 events with `-Pairs`](tests/Measure-SightForecast.ps1). The [session comparison](src/SightForecast.cs) estimates each probability from up to four previous results for its key, adding one hit and one miss before division. Predictions freeze before observing the result. A gap or an excluded class breaks the sequence for that class. Two consecutive valid outcomes must precede the next shared score. A gap preserves previously counted transitions. Resetting the session clears all counts. The [panel](src/CareReading.cs) reports the three means across that common subset for the session. These scores cannot show comprehension and never direct a response.
+
 ## When a third position helps
 
 The [isolated geometry](tests/VariableSpeedChecks.cs) compares two estimates on the same moving or fixed support. The first uses the last two delivered positions. The second takes the change between consecutive 25 ms averages as acceleration and projects from the latest midpoint to now. Neither receives the true speed.

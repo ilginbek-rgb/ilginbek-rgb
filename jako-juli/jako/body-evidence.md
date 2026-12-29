@@ -2,6 +2,37 @@
 
 [English](biology.md) · [Deutsch](biology.de.md) · [Türkçe](biology.tr.md) · [CSV](body-evidence.csv)
 
+## African grey parrots · Graupapageien · Afrika gri papağanları
+
+[Kalmar, Werquin & Janssens, Methods and Table 2](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) · [CSV](body-evidence.csv) · [Heat limits](tests/Measure-HeatWater.ps1)
+
+| Diet · Futter · Yem | mL/d | % |
+|---|---:|---:|
+| P15 | 52 | 74.3 |
+| P19 | 51 | 74.4 |
+| Seeds · Saaten · Tohum | 31 | 71.6 |
+
+**EN** · The same eight adult greys (mean 490 g) received each diet. Daily drinking and moisture in collected droppings were measured over four days per diet at 19.5–21.1 °C and 53.8–62.2% relative humidity. Table 2 gives one SEM per row, 3 mL/d and 0.5 percentage points. The moisture fraction alone cannot give daily excreted water mass. The study does not separate evaporation from the bird and drying after excretion.
+
+**DE** · Dieselben acht erwachsenen Graupapageien (im Mittel 490 g) erhielten alle drei Futtersorten. Die tägliche Trinkmenge und der Wasseranteil im gesammelten Kot wurden je Futter an vier Tagen bei 19,5–21,1 °C und 53,8–62,2 % relativer Feuchte bestimmt. Tabelle 2 nennt je Zeile einen Standardfehler von 3 mL/Tag bzw. 0,5 Prozentpunkten. Aus dem Anteil allein folgt keine tägliche Wassermasse. Die Studie trennt die Verdunstung am Vogel und die Trocknung nach der Ausscheidung nicht.
+
+**TR** · Aynı sekiz yetişkin Afrika grisi (ortalama 490 g) her üç yemi de aldı. Günlük içme miktarı ve toplanan dışkıdaki su oranı her yem için dört gün boyunca 19,5–21,1 °C ve %53,8–62,2 bağıl nemde ölçüldü. Tablo 2 her satır için tek standart hata veriyor. Bunlar sırasıyla 3 mL/gün ve 0,5 yüzde puanı. Oran tek başına günlük dışkı suyunun kütlesini vermez. Çalışma kuştan buharlaşan su ile dışkının sonradan kurumasını ayırmıyor.
+
+## Comparative estimates · Vergleichswerte · Karşılaştırmalı tahminler
+
+[Cooper et al., methods and results, pp. 3–5](https://www.une.edu.au/staff-profiles/ers/fgeiser/Cooper-Withers-Koertner-Geiser_Water-loss-parrots_jeb229930_JEB2020.pdf#page=3) · [Juli’s question](../juli/diary.md) · [Heat balance](biology.md#where-the-water-went)
+
+| Species · Art · Tür | Air °C | Birds | Skin % ± SEM | Exhaled °C ± SEM |
+|---|---:|---:|---:|---:|
+| *Psephotus haematonotus* | 20 | 8 | 41 ± 4.5 | 29.5 ± 1.20 |
+| *Platycercus eximius* | 20 | 6 | 42 ± 3.9 | 28.5 ± 1.29 |
+
+**EN** · Skin share of total evaporation and exhaled air temperature are model estimates pooled across five humidities. Neither sets a limit for greys. At the paper’s assumed 2.4 J/mg, Juli’s example of 21 g/day implies 0.583 W of cooling averaged over the day (21,000 × 2.4 / 86,400). Changing the split at fixed total leaves that power unchanged.
+
+**DE** · Der Anteil der Haut an der Verdunstung und die Temperatur der ausgeatmeten Luft sind Modellwerte über fünf Luftfeuchten. Sie setzen Graupapageien keine Grenzen. Mit den angenommenen 2,4 J/mg der Studie entsprechen Julis 21 g/Tag einer Kühlleistung von 0,583 W im Tagesmittel. Bei gleicher Gesamtmasse ändert die Aufteilung daran nichts.
+
+**TR** · Derinin toplam buharlaşmadaki payı ve verilen havanın sıcaklığı, beş nem koşulu için modelden elde edilen ortalamalar. Afrika grileri için sınır oluşturmuyorlar. Çalışmadaki 2,4 J/mg varsayımıyla Juli’nin 21 g/gün örneği günde ortalama 0,583 W soğutma sağlıyor. Toplam su miktarı sabitken dağılım değişse de bu güç değişmiyor.
+
 ## Oxygen and evaporation
 
 [Main text, §3a–b](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) · [Supplementary Table 1](https://doi.org/10.6084/m9.figshare.5576827.v1) · [Calculation](tests/Measure-Evaporation.ps1)

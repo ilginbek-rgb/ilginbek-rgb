@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo das Wasser bleibt
+
+[Acht Graupapageien](body-evidence.md) tranken bei P15 im Mittel 52 mL pro Tag. Der Wassergehalt der gesammelten Ausscheidungen betrug 74,3 %. Aus diesen beiden Größen lässt sich die Verdunstung über Haut und Atmung nicht bestimmen. Wasser, das erst auf der Auffangschale verdunstet, entzieht dem Körper dabei keine Verdunstungswärme.
+
+Die [Wärmebilanz](src/HeatWaterBalance.cs) zieht von einer Obergrenze für die Stoffwechselenergie die Untergrenzen für äußere Arbeit, trockenen Wärmeverlust und Änderung der gespeicherten Wärme ab. Teilen durch eine positive Untergrenze der Verdampfungswärme pro Masse ergibt eine Obergrenze für die verdunstete Masse. Fehlt eine Grenze, bleibt das Ergebnis offen. Widersprüche lösen einen Fehler aus.
+
+[Mit `-Bounds` nachrechnen](tests/Measure-HeatWater.ps1). Als Bezugsmasse dienen 490 g. Den Faktor von 2,4 J/mg verwendeten [Cooper und Kollegen bei zwei anderen Papageienarten](https://doi.org/10.1242/jeb.229930). Wir nehmen für den ganzen Vogel im Tagesmittel 2 W an, ohne äußere Arbeit oder Nettoänderung des Wärmespeichers. Die Leistung ist hypothetisch. Geht mindestens 1 W trocken verloren, können höchstens 36 g am Tag verdunsten. Bei einer Untergrenze von null steigt das Maximum auf 72 g. Für 20 und 40 g am Tag wären 1,444 bzw. 0,889 W trockener Wärmeverlust nötig. Beide Rechnungen gehen auf. Um sie zu unterscheiden, bräuchten wir unabhängige Angaben zum trockenen Wärmeaustausch und zur Stoffwechselleistung am selben Tag. Eine kurze Ruhemessung steht nicht für einen ganzen Tag.
+
+[Mit `-Overlap` die Zeitverläufe vergleichen](tests/Measure-Oxygen.ps1). In zwei künstlichen Verläufen von acht Sekunden steigt die gespeicherte Wärme drei Sekunden lang um 2 J/kg pro Sekunde, dann fällt sie ebenso schnell. Das Wasserdefizit steigt zwei Sekunden lang um 2 mg/kg pro Sekunde und sinkt ebenso schnell. Beginnt das Defizit eine Sekunde später, bleiben beide Gesamtflächen (18 J·s/kg und 8 mg·s/kg) und die vier Sekunden Überlappung gleich. Die Wärmefläche während dieser vier Sekunden steigt von 14 auf 16 J·s/kg. Wir integrieren nur den Abschnitt, in dem beide Bedingungen gelten. Diese Rechnungen beeinflussen weder Durst noch Futterwahl.
+
 ## Zwei Eingänge an einer Zehe
 
 [Alex verglich Merkmale von Objektpaaren](https://doi.org/10.1901/jeab.1988.50-553). Aus [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) übernehmen wir die Idee, einige Merkmale konstant zu halten und ein anderes zu verändern. Hier untersuchen wir, wie simulierte Berührungssignale zusammenwirken.

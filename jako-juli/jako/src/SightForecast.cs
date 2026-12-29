@@ -35,13 +35,28 @@ namespace Tunek
         }
         struct Sequence
         {
-            internal bool? Last;
+            internal bool? Older,Last;
             internal Recent AfterHit,AfterMiss;
+            Recent missMiss,missHit,hitMiss,hitHit;
+            internal void Break(){Older=Last=null;}
+            internal double PairProbability {
+                get{
+                    if(Older==true)return Last==true?hitHit.Probability:hitMiss.Probability;
+                    return Last==true?missHit.Probability:missMiss.Probability;
+                }
+            }
             internal double Probability {get{return Last==true?AfterHit.Probability:AfterMiss.Probability;}}
             internal void Add(bool hit){
+                // The two predecessors must come from one uninterrupted run.
+                // Keep learned transitions across a gap, never a partial key.
+                if(Older==true){
+                    if(Last==true)hitHit.Add(hit);else hitMiss.Add(hit);
+                }else if(Older==false){
+                    if(Last==true)missHit.Add(hit);else missMiss.Add(hit);
+                }
                 if(Last==true)AfterHit.Add(hit);
                 if(Last==false)AfterMiss.Add(hit);
-                Last=hit;
+                Older=Last;Last=hit;
             }
         }
         struct Counts
@@ -54,8 +69,8 @@ namespace Tunek
         {
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
-            internal bool Compare;
-            internal double ShortPool,ShortWord,PreviousOutcome;
+            internal bool Compare,ComparePair;
+            internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
         }
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
@@ -74,10 +89,15 @@ namespace Tunek
         internal double ShortPoolError {get;private set;}
         internal double ShortWordError {get;private set;}
         internal double SequenceError {get;private set;}
+        // Match all three estimates again on the subset with two predecessors.
+        internal long PairCompared {get;private set;}
+        internal double PairWordError {get;private set;}
+        internal double PairSingleError {get;private set;}
+        internal double PairSequenceError {get;private set;}
         internal long Trials(int kind){return all[kind].Trials;}
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
-            for(int k=1;k<Kinds;k++)sequence[k].Last=null;
+            for(int k=1;k<Kinds;k++)sequence[k].Break();
             CloseWindow();
         }
         void CloseWindow(){
@@ -88,6 +108,7 @@ namespace Tunek
             Interrupt();
             Array.Clear(sequence,0,sequence.Length);Array.Clear(shortPool,0,shortPool.Length);
             Compared=0;ShortPoolError=ShortWordError=SequenceError=0;
+            PairCompared=0;PairWordError=PairSingleError=PairSequenceError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
             lastEnd=double.NegativeInfinity;
@@ -114,6 +135,9 @@ namespace Tunek
                 pending[k].ShortPool=shortPool[k].Probability;
                 pending[k].ShortWord=prior[k].Tail.Probability;
                 pending[k].PreviousOutcome=sequence[k].Probability;
+                if(!sequence[k].Older.HasValue)continue;
+                pending[k].ComparePair=true;
+                pending[k].PreviousPair=sequence[k].PairProbability;
             }
         }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
@@ -161,7 +185,7 @@ namespace Tunek
             for(int k=1;k<Kinds;k++){
                 var p=pending[k];
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
-                    sequence[k].Last=null;
+                    sequence[k].Break();
                     continue;
                 }
                 if(p.Test){
@@ -174,6 +198,12 @@ namespace Tunek
                     ShortPoolError+=(Loss(p.ShortPool,p.Confirmed)-ShortPoolError)/Compared;
                     ShortWordError+=(Loss(p.ShortWord,p.Confirmed)-ShortWordError)/Compared;
                     SequenceError+=(Loss(p.PreviousOutcome,p.Confirmed)-SequenceError)/Compared;
+                }
+                if(p.ComparePair){
+                    PairCompared++;
+                    PairWordError+=(Loss(p.ShortWord,p.Confirmed)-PairWordError)/PairCompared;
+                    PairSingleError+=(Loss(p.PreviousOutcome,p.Confirmed)-PairSingleError)/PairCompared;
+                    PairSequenceError+=(Loss(p.PreviousPair,p.Confirmed)-PairSequenceError)/PairCompared;
                 }
                 sequence[k].Add(p.Confirmed);
                 own[k].Add(p.Confirmed,ref shortPool[k]);

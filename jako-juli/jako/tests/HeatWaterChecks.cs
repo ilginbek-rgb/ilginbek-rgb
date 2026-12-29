@@ -27,7 +27,53 @@ namespace Tunek
             var flux=new BodyFlux{EvaporationMgPerSec=BodyFlux.FromMgPerGramHour(rate),LatentJPerMg=latent};
             return HeatTerms(new HeatWaterBalance().Add(seconds,flux));
         }
+        // Whole-bird daily examples. The mass sets the unit conversion
+        // only. Power limits are independent assumptions, never inferred
+        // from drinking or from the water fraction of collected excreta.
+        static double?[][] HeatCeilingRows(double kg,double latent){
+            if(!(kg>0)||double.IsInfinity(kg))throw new ArgumentOutOfRangeException("kg");
+            double scale=86400/kg;
+            var rows=new System.Collections.Generic.List<double?[]>();
+            foreach(double? dry in new double?[]{null,0,1,1.5}){
+                double? upper=HeatWaterBalance.EvaporationCeilingMg(2*scale,0,dry*scale,0,latent);
+                rows.Add(new double?[]{2,dry,upper*kg/1000,null,null,null});
+            }
+            foreach(double grams in new[]{20.0,40.0}){
+                double rate=grams*1000/86400;
+                double watts=rate*latent;
+                var forward=new HeatWaterBalance().Add(86400,new BodyFlux{MetabolicW=2/kg,WorkOutW=0,
+                    DryOutW=(2-watts)/kg,EvaporationMgPerSec=rate/kg,LatentJPerMg=latent});
+                rows.Add(new double?[]{2,null,null,forward.EvaporatedMg*kg/1000,
+                    forward.EvaporativeJ/scale,forward.DryOutJ/scale});
+            }
+            return rows.ToArray();
+        }
+        static void HeatCeilingChecks(){
+            var rows=HeatCeilingRows(.49,2.4);
+            Check(rows[0][2]==null&&Near(rows[1][2].Value,72)&&Near(rows[2][2].Value,36)&&
+                Near(rows[3][2].Value,18),"Isı sınırı kuru kayıp alt sınırına bağlı, bilinmeyen kayıp sıfır sayılmıyor");
+            Check(Near(rows[4][3].Value,20)&&Near(rows[4][4].Value,5.0/9)&&Near(rows[4][5].Value,13.0/9)&&
+                Near(rows[5][3].Value,40)&&Near(rows[5][4].Value,10.0/9)&&Near(rows[5][5].Value,8.0/9),
+                "Aynı metabolik güç iki farklı buharlaşma miktarıyla dengelenebiliyor");
+            var x=new HeatWaterBalance().Add(7.5,FluxB());
+            var exact=HeatWaterBalance.EvaporationCeilingMg(x.MetabolicJ,x.WorkOutJ,x.DryOutJ,x.StoredJ,2.4);
+            Check(Near(exact.Value,x.EvaporatedMg.Value)&&
+                HeatWaterBalance.EvaporationCeilingMg(3,1,2,0,2)==0,
+                "Kuru ısı kazanımı ve depolanan ısıdaki azalma ters hesapta korunuyor");
+            Check(HeatWaterBalance.EvaporationCeilingMg(null,0,0,0,2)==null&&
+                HeatWaterBalance.EvaporationCeilingMg(2,null,0,0,2)==null&&
+                HeatWaterBalance.EvaporationCeilingMg(2,0,0,null,2)==null&&
+                HeatWaterBalance.EvaporationCeilingMg(2,0,0,0,null)==null,
+                "Eksik güç, iş, depolama veya dönüşüm bilgisiyle üst sınır verilmiyor");
+            int invalid=0;
+            try{HeatWaterBalance.EvaporationCeilingMg(2,1,2,0,2);}catch(ArgumentException){invalid++;}
+            try{HeatWaterBalance.EvaporationCeilingMg(2,1,0,0,0);}catch(ArgumentOutOfRangeException){invalid++;}
+            try{HeatWaterBalance.EvaporationCeilingMg(2,1,double.NaN,0,2);}catch(ArgumentOutOfRangeException){invalid++;}
+            try{HeatWaterBalance.EvaporationCeilingMg(double.MaxValue,0,0,0,.1);}catch(OverflowException){invalid++;}
+            Check(invalid==4,"Tutarsız, geçersiz veya taşan üst sınır sıfıra yuvarlanmadan reddediliyor");
+        }
         static void HeatWaterChecks(){
+            HeatCeilingChecks();
             var empty=new HeatWaterBalance();
             var a=FluxA();var b=FluxB();
             var first=empty.Add(12.5,a);
