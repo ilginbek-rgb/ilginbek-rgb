@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A quieter call
+
+If Juli were to call more softly, would Jako connect that sound with one heard before? We found a problem in the way the model listens. As a tone faded, channels that registered zero could collectively outweigh the tone itself.
+
+We corrected that calculation. In [216 synthetic comparisons](research.md#a-familiar-sound-at-a-lower-level), 77 quieter signals matched the louder reference more closely. The other 139 scores held steady. Whether Jako recognises Juli’s actual voice remains an open question. The work stayed in a separate copy. All 4,153 Windows checks passed.
+
 ## 29 December 2026 · What happened behind the branch?
 
 Imagine Juli’s head disappearing behind a branch while her tail stays in view. When she comes back into view, her head looks different. A sound fell in the gap. How much could Jako know about the timing?

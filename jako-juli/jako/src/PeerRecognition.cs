@@ -58,7 +58,12 @@ namespace Tunek
                 int left=Math.Min(Phases,(phase+1)*voiced.Length-start);
                 int f=voiced[i],bright=0,dominant=0;
                 for(int k=0;k<width-1;k++){
-                    int relative=spectrum[f*width+1+k]-peaks[f];
+                    // Zero also encodes silence. At a quiet peak it can
+                    // fall inside the relative range, but it carries no
+                    // measured energy to share between the phases.
+                    int level=spectrum[f*width+1+k];
+                    if(level==0)continue;
+                    int relative=level-peaks[f];
                     if(relative==0)dominant=k;
                     if(relative>-30)bright++;
                     if(relative < -RelativeRange)continue;

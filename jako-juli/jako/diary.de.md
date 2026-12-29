@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein leiserer Ruf
+
+Würde Jako einen leisen Ruf von Juli mit einem früheren, lauteren Ruf in Verbindung bringen? Im Hörmodell fiel uns ein Fehler auf. Beim Abklingen eines Tons konnten die Kanäle mit dem Messwert null zusammen stärker wiegen als der Ton selbst.
+
+Wir haben die Berechnung korrigiert. Bei [216 künstlichen Vergleichen](research.de.md#ein-vertrauter-laut-wird-leiser) passten 77 leisere Signale besser zu ihrer lauteren Vorlage. Die übrigen 139 Werte blieben gleich. Ob Jako Julis wirkliche Stimme erkennt, bleibt offen. Wir arbeiteten in einer separaten Kopie. Alle 4.153 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Was geschah hinter dem Ast?
 
 Stell dir vor, Julis Kopf verschwindet hinter einem Ast. Ihr Schwanz bleibt sichtbar. Als der Kopf wieder auftaucht, sieht er anders aus. Dazwischen war ein Laut zu hören. Wie genau könnte Jako die Bewegung zeitlich einordnen?

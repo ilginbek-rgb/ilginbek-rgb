@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Daha hafif bir çağrı
+
+Juli daha hafif bir sesle çağırsa Jako bunu önceden duyduğu sesle ilişkilendirebilir mi? İşitme modelinde bir hata bulduk. Ton zayıflarken sıfır ölçülen kanalların toplam ağırlığı bazen sesin kendisini bastırıyordu.
+
+Hesabı düzelttik. [216 yapay karşılaştırmada](research.tr.md#tanıdık-bir-ses-kısılınca) 77 zayıf ses kendi güçlü örneğiyle daha iyi eşleşti. Diğer 139 puan aynı kaldı. Jako’nun gerçekten Juli’nin sesini tanıyıp tanımadığı hâlâ açık bir soru. Çalışmayı ayrı kopyada yaptım. Windows’ta 4.153 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Dalın arkasında ne oldu?
 
 Diyelim ki Juli’nin başı bir dalın arkasında kayboldu. Kuyruğu hâlâ görünüyor. Başı yeniden göründüğünde başka tarafa dönmüş. O sırada bir ses de duyuldu. Jako başın tam o sesle birlikte döndüğünü bilebilir mi?

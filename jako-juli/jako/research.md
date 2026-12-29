@@ -14,6 +14,42 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A familiar sound at a lower level
+
+Would a quiet sound still resemble the louder one Jako heard earlier? We generated 216 short tones in memory. For each tone we multiplied every sample by four, stored that louder pattern over three simulated visits, then compared the original with it. The average [match score](src/PeerRecognition.cs#L93-L105) rose from **0.876 to 0.996**. This score measures similarity in the model. It is not a recognition rate.
+
+![Match scores for twelve frequencies. Orange squares show the previous mean and turquoise circles the new mean. The largest differences are at higher frequencies.](call-floor.svg)
+
+Each mark is the mean of 18 comparisons. The vertical line spans their minimum and maximum. The axis shows 0.4 to 1.0. At 6,000 Hz one score rose from 0.496 to 1.000. At 1,000 Hz all 18 stayed the same.
+
+### Where the extra energy came from
+
+Jako’s [encoder](src/WordVoice.cs#L82-L91) stores 48 frequency levels in each time window. Zero includes silence and levels too low to resolve. When the peak was quiet, the old reader gave every zero a small positive weight. In a window with a single measured tone, the other 47 channels could outweigh it.
+
+The [updated reader](src/PeerRecognition.cs#L40-L84) skips zero before calculating the relative weights. The first positive code still counts within the existing range. The detection thresholds and sound output code stay unchanged.
+
+| Synthetic comparison | [Before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/28cc0880bcf1e169ae76754b3e435d5f85047fef) | After |
+|---|---:|---:|
+| Mean distance between the same waveform at two levels | 0.05226 | 0.00157 |
+| Greatest distance in those pairs | 0.21176 | 0.00784 |
+| Same waveform split into separate patterns | 0 / 216 | 0 / 216 |
+| Frequencies 3,000 Hz apart grouped together | 0 / 216 | 0 / 216 |
+
+Distance decreased in 77 pairs and stayed the same in 139. Both versions already grouped these tones correctly at the [0.36 boundary](src/PeerRecognition.cs#L106-L124). Replaying a visit gave no additional vote.
+
+### A harder case at the coding floor
+
+In a second check we supplied nine spectral windows directly. Each third contained a single band. The last two thirds were 55 codes quieter than the first. We varied their level from 30 to 121 with ten starting bands.
+
+- At levels 30–75, the old reader split all 460 quieter variants from their louder references. It also merged all 460 pairs with the final bands in opposite order. The new reader kept the variants together and the two orders separate.
+- At levels 76–121, both readers handled all 460 cases correctly.
+
+**Earlier memories.** For all 432 waveforms in the first check, the distance between old and new 36-byte traces stayed below 0.212. In the sparse check, an old trace can still lie beyond the match boundary. The missing detail cannot be recovered from the pooled values. Existing memories were left intact.
+
+The question draws on [chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21), which examines measurable features of vocal sounds. The tests concern input to auditory memory. They do not establish that Jako recognises a particular caller. No microphone, playback or live session was used.
+
+**Reproduce** · Run `.\build.ps1 -Test` and give the printed folder to [Measure-CallFloor.ps1](tests/Measure-CallFloor.ps1) with `-ChecksFolder` in Windows PowerShell 5.1. The default sweep uses spectra. Add `-Gain` for the 240 ms waveforms. For comparison, copy only [CallFloorFixture.cs](tests/CallFloorFixture.cs) into the previous version’s tests before building it. Pass its test folder with `-Gain -CompareFolder` for the graph columns `BeforeThreeVisits` and `ThreeVisits`. [Additional checks](tests/CallFloorChecks.cs) cover 3,721 pairs of spectral levels.
+
 ## When the head disappears
 
 A visitor’s pale feathers are on the left in one image and on the right in the next. Between those images a branch hides the head. Could the change tell us **when** the head moved, perhaps in time with a call?
@@ -223,21 +259,21 @@ We gave two stored grips opposite associations with the same colour. For each ne
 
 ## Timing a call
 
-How much can a sound vary and still leave a similar trace? The acoustic comparisons in [chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) motivated this question. We varied duration in generated tones. The [model](src/PeerRecognition.cs#L28-L79) keeps 12 frequency bands for each third of a call. It now divides the contribution of a window that straddles a boundary. That window still counts only once when deciding whether the signal is tonal.
+How much can a sound vary and still leave a similar trace? The acoustic comparisons in [chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) motivated this question. We varied duration in generated tones. The [model](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/28cc0880bcf1e169ae76754b3e435d5f85047fef/jako-juli/jako/src/PeerRecognition.cs#L28-L79) keeps 12 frequency bands for each third of a call. It now divides the contribution of a window that straddles a boundary. That window still counts only once when deciding whether the signal is tonal.
 
 ![Distance between two sweeps differing in duration by 10 ms. The old orange curve zigzags above the new teal curve across all 42 durations.](call-timing.svg)
 
 **Reading the graph** · The horizontal axis gives the longer duration in milliseconds. Each point averages 12 comparisons against the same frequency sweep 10 ms shorter. Lower values mean more similar traces. Orange squares show the [previous build](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/78bc9126a70b8a2439437093a683a99e14b67de6). Teal circles show the new one.
 
 - **Duration** · The distance fell in all 504 comparisons. The largest distance fell from 0.0712 to 0.0170.
-- **Direction** · In 252 comparisons of rising and falling tones of equal duration, the smallest distance went from 0.6503 to 0.6686. Both builds already separated these directions at the [0.36 threshold](src/PeerRecognition.cs#L101-L118). The improvement concerns the stability of the measurements.
+- **Direction** · In 252 comparisons of rising and falling tones of equal duration, the smallest distance went from 0.6503 to 0.6686. Both builds already separated these directions at the [0.36 threshold](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/28cc0880bcf1e169ae76754b3e435d5f85047fef/jako-juli/jako/src/PeerRecognition.cs#L101-L118). The improvement concerns the stability of the measurements.
 - **Memory** · The format stays at 36 bytes per pattern. Existing traces are left as recorded. In a separate comparison between builds, 336 of 516 synthetic tones changed at least one byte. All 516 stayed within 0.36 of their previous trace. Real calls near a boundary may behave differently.
 
 **Reproduce** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-CallTiming.ps1`](tests/Measure-CallTiming.ps1) once per build in a fresh process, passing the build directory with `-BuildFolder`. To compare identical inputs across versions, also pass the other directory with `-CompareFolder`. The script generates three frequency ranges with linear and quadratic sweeps, each in both directions. No audio is played. [Independent checks](tests/CallPhaseChecks.cs) cover every length from 7 to 250 eligible windows.
 
 ## Who made that sound?
 
-Hearing the same sound in another setting can change what we infer about its source. [Chapter 2 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) prompted us to vary the context. Here we test only the model’s [score for a particular bird](src/PeerRecognition.cs#L370-L375). We start with the match for this bird, then subtract the strongest competing match in the room or among other birds.
+Hearing the same sound in another setting can change what we infer about its source. [Chapter 2 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) prompted us to vary the context. Here we test only the model’s [score for a particular bird](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/28cc0880bcf1e169ae76754b3e435d5f85047fef/jako-juli/jako/src/PeerRecognition.cs#L370-L375). We start with the match for this bird, then subtract the strongest competing match in the room or among other birds.
 
 ![In A the previous score fell from one to zero after six unrelated calls. In B it rose from zero to one after twelve unrelated room sounds. Both corrected scores stay constant.](call-retention.svg)
 
@@ -246,7 +282,7 @@ Hearing the same sound in another setting can change what we infer about its sou
 - **A** · Only one bird was associated with the sound. Six more calls from that bird used to displace it.
 - **B** · The sound was equally familiar from the room. Twelve more room sounds used to erase that evidence.
 
-[Distinct patterns](src/PeerRecognition.cs#L101-L136) now coexist. A repeat within one visit still counts once for that pattern. New evidence from the room or another bird can still lower the score. More patterns cost storage and search time. [Late arrivals](src/AmbientTimeline.cs#L25-L31) can reuse unchanged entries during replay.
+[Distinct patterns](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/28cc0880bcf1e169ae76754b3e435d5f85047fef/jako-juli/jako/src/PeerRecognition.cs#L101-L136) now coexist. A repeat within one visit still counts once for that pattern. New evidence from the room or another bird can still lower the score. More patterns cost storage and search time. [Late arrivals](src/AmbientTimeline.cs#L25-L31) can reuse unchanged entries during replay.
 
 **Try it offline** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 run [`.\tests\Measure-CallRetention.ps1`](tests/Measure-CallRetention.ps1). To reproduce the orange dots, run the same script in a fresh process with `-BuildFolder` pointing to the earlier build. [A second check](tests/CallRepertoireChecks.cs) used 144 deliberately distinct synthetic patterns in both orders. All 144 produced the expected lower score when some energy shifted to a neighbouring band. The test starts after sound analysis. It gives no recognition rate for real calls.
 
