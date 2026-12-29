@@ -87,8 +87,27 @@ namespace Tunek
         {
             var mean=Coverage==null?VisitMean:Coverage.Mean;
             double sum=0;
-            for(int i=0;i<Shape.Length;i++)sum+=Math.Abs((mean==null?Shape[i]:mean[i])-shape[i]);
-            return sum/(2*255*Phases);
+            // Rounding each band separately can change the total of a
+            // third. Give each third equal weight using its actual mass.
+            // Cross products keep equal proportions exact for byte codes.
+            for(int start=0;start<Bands*Phases;start+=Bands){
+                double a=0,b=0;
+                for(int i=start;i<start+Bands;i++){
+                    a+=mean==null?Shape[i]:mean[i];
+                    b+=shape[i];
+                }
+                // The encoder always measures every third. Guard against
+                // an empty third in a stored array without dividing by zero.
+                if(a==0||b==0){
+                    if(a!=b)sum+=1;
+                    continue;
+                }
+                double difference=0;
+                for(int i=start;i<start+Bands;i++)
+                    difference+=Math.Abs((mean==null?Shape[i]:mean[i])*b-shape[i]*a);
+                sum+=difference/(2*a*b);
+            }
+            return Math.Min(1,sum/Phases);
         }
         internal static double Evidence(List<PeerCall> sounds,byte[] shape)
         {
@@ -114,11 +133,12 @@ namespace Tunek
             }
             // A new family provides no evidence against any older one.
             // Dropping a room match here could make a shared sound seem unique.
-            if(best>.36){
+            const double tolerance=1e-14; // Roundoff when averaging three fractions.
+            if(best>.36+tolerance){
                 var added=new PeerCall{Shape=(byte[])shape.Clone()};
                 sounds.Add(added);return added;
             }
-            if(second-best<=1e-14)return null; // Indistinguishable within summation error.
+            if(second-best<=tolerance)return null;
             if(copyOnWrite)sounds[closest]=sounds[closest].Snapshot();
             return sounds[closest];
         }

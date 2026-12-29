@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A sound between two calls
+
+Suppose Juli gives a call that resembles two sounds Jako has heard before. Which memory gets stronger if the new sound fits both equally well?
+
+One extra unit from rounding used to tip the balance. In [1,080 deliberately ambiguous comparisons](research.md#when-a-sound-fits-two-memories), the previous code strengthened one memory every time. The new comparison left both alone. When we changed a single frequency band in one third of the sound, the closer memory still gained one vote in all 6,480 cases. We used synthetic inputs in a separate build and left the running birds undisturbed. All 4,160 Windows checks passed.
+
 ## 29 December 2026 · A quieter call
 
 If Juli were to call more softly, would Jako connect that sound with one heard before? We found a problem in the way the model listens. As a tone faded, channels that registered zero could collectively outweigh the tone itself.

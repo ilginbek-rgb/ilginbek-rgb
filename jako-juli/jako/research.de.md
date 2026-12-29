@@ -14,9 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein Laut zu zwei Erinnerungen passt
+
+Ein neuer Laut **Q** hat drei gleich starke Frequenzbänder. Zwei davon teilt er mit **A**, zwei mit **B**. Im Beispiel decken beide Erinnerungen jeweils zwei Drittel von Q ab. Je kleiner der Abstand, desto besser passt der Laut.
+
+![Nach dem Runden ergibt A die Summe 256, Q und B jeweils 255. Die Abstände von 0,33529 und 0,33333 betragen jetzt beide ein Drittel.](call-balance.svg)
+
+Jako teilt jeden Laut in drei Zeitabschnitte. Pro Abschnitt verteilt er 255 Einheiten auf zwölf Bänder und rundet jeden Wert einzeln. Zwei gleich starke Bänder erhalten jeweils 128 Einheiten. Die frühere Rechnung teilte trotzdem durch 255. So bekam B einen Vorsprung. Die [neue Berechnung](src/PeerRecognition.cs#L86-L111) teilt jeden Wert durch die tatsächliche Summe seines Abschnitts. Sie misst den Anteil ohne Überlappung und mittelt die drei Abstände. Damit greift bei Gleichstand die [bestehende Regel](src/PeerRecognition.cs#L125-L144), beide Spuren unverändert zu lassen.
+
+| Künstliche Signale | [Vorher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/91f00edd88ad67e94e9e9937a7526f255a9f5a7f) | Jetzt |
+|---|---:|---:|
+| Gleichstände, bei denen A stärker wurde | 280 | 0 |
+| Gleichstände, bei denen B stärker wurde | 800 | 0 |
+| Kleine Unterschiede, bei denen nur die nähere Spur einmal stärker wurde | 6.480 / 6.480 | 6.480 / 6.480 |
+| Abstände über 1 in einer eigenen Reihe von 1.000 Paaren | 86 | 0 |
+
+Wir [variierten die Bandzahl](tests/CallBalanceFixture.cs#L44-L75) in jedem Drittel von drei bis fünf, verschoben die Frequenzen und vertauschten die Reihenfolge der Vorlagen. Wir prüften Erinnerungen an Besucher und Umgebungsgeräusche getrennt. Zur Kontrolle senkten wir in einem einzigen Drittel ein Band um eine Stufe. Die doppelte Vorlage derselben Beobachtung zählte nur einmal.
+
+**Was änderte sich bei den [216 früheren Tonpaaren](tests/CallFloorFixture.cs#L43-L75)?** Alle 432 Muster blieben in beiden Versionen bytegenau gleich. Bei 17 Paaren sank der Abstand, bei 14 stieg er und bei 185 blieb er gleich. Kein Paar wechselte die Gruppe. [Kapitel 15 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) regte die Frage nach messbaren Lautunterschieden an. Ob Jako Julis Stimme erkennt, bleibt offen.
+
+**Nachvollziehen** · Nach `.\build.ps1 -Test` in Windows PowerShell 5.1 den Ausgabeordner mit `-ChecksFolder` an [Measure-CallBalance.ps1](tests/Measure-CallBalance.ps1) übergeben. Mit `-Choice` die Speichervergleiche ausgeben. Vor dem Kompilieren der früheren Version nur [CallBalanceFixture.cs](tests/CallBalanceFixture.cs) in deren Testordner kopieren. Für jede Version einen eigenen PowerShell-Prozess verwenden. [Weitere Prüfungen](tests/CallBalanceChecks.cs) erfassen ungerundete Mittelwerte und die Grenze zwischen Gruppen.
+
+Mit der [archivierten Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako) lässt sich die folgende Grafik zum leiseren Ruf reproduzieren.
+
 ## Ein vertrauter Laut wird leiser
 
-Wie gut passt ein leiser Laut zum früher gehörten, lauteren Muster? Wir erzeugten 216 kurze Töne im Arbeitsspeicher. Für jeden Ton vervierfachten wir alle Abtastwerte. Wir speicherten dieses lautere Muster über drei simulierte Begegnungen und verglichen es dann mit dem Original. Der mittlere [Ähnlichkeitswert](src/PeerRecognition.cs#L93-L105) stieg von **0,876 auf 0,996**. Eine Erkennungsquote lässt sich daraus nicht ableiten.
+Wie gut passt ein leiser Laut zum früher gehörten, lauteren Muster? Wir erzeugten 216 kurze Töne im Arbeitsspeicher. Für jeden Ton vervierfachten wir alle Abtastwerte. Wir speicherten dieses lautere Muster über drei simulierte Begegnungen und verglichen es dann mit dem Original. Der mittlere [Ähnlichkeitswert](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L93-L105) stieg von **0,876 auf 0,996**. Eine Erkennungsquote lässt sich daraus nicht ableiten.
 
 ![Ähnlichkeitswerte bei zwölf Frequenzen. Orange Quadrate zeigen die alten Mittelwerte, türkisfarbene Kreise die neuen. Die größten Unterschiede liegen bei hohen Frequenzen.](call-floor.svg)
 
@@ -26,7 +49,7 @@ Jedes Symbol steht für den Mittelwert aus 18 Vergleichen. Die senkrechte Linie 
 
 Jakos [Kodierung](src/WordVoice.cs#L82-L91) hält für jedes Zeitfenster die Pegel von 48 Frequenzkanälen fest. Null umfasst Stille und Signale unter der Auflösungsgrenze. Bei einem schwachen Spitzenwert gab der bisherige Leser jeder Null ein kleines positives Gewicht. In einem Fenster mit nur einem gemessenen Ton konnten die übrigen 47 Kanäle zusammen mehr wiegen als dieser Ton.
 
-Der [neue Leser](src/PeerRecognition.cs#L40-L84) überspringt Nullen vor der Berechnung der relativen Gewichte. Der erste positive Wert zählt im bisherigen Bereich weiterhin. Erkennungsschwellen und Tonausgabe bleiben unverändert.
+Der [neue Leser](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L40-L84) überspringt Nullen vor der Berechnung der relativen Gewichte. Der erste positive Wert zählt im bisherigen Bereich weiterhin. Erkennungsschwellen und Tonausgabe bleiben unverändert.
 
 | Künstliche Signale | [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/28cc0880bcf1e169ae76754b3e435d5f85047fef) | Jetzt |
 |---|---:|---:|
@@ -35,7 +58,7 @@ Der [neue Leser](src/PeerRecognition.cs#L40-L84) überspringt Nullen vor der Ber
 | Dieselbe Wellenform in zwei Gruppen aufgeteilt | 0 / 216 | 0 / 216 |
 | Frequenzen mit 3.000 Hz Abstand zusammengefasst | 0 / 216 | 0 / 216 |
 
-Bei 77 Paaren sank der Abstand, bei 139 blieb er gleich. An der [Grenze von 0,36](src/PeerRecognition.cs#L106-L124) ordneten bereits beide Versionen die Töne richtig zu. Dieselbe Begegnung noch einmal einzulesen erhöhte das Gewicht nicht.
+Bei 77 Paaren sank der Abstand, bei 139 blieb er gleich. An der [Grenze von 0,36](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L106-L124) ordneten bereits beide Versionen die Töne richtig zu. Dieselbe Begegnung noch einmal einzulesen erhöhte das Gewicht nicht.
 
 ### Ein schwierigerer Fall an der Auflösungsgrenze
 

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Ruf zwischen zwei Erinnerungen
+
+Angenommen, Juli ruft und der Laut ähnelt zwei früheren Rufen gleich stark. Welche Erinnerung festigt sich dann bei Jako?
+
+Bisher gab ein einziger Rundungsschritt den Ausschlag. Bei [1.080 bewusst mehrdeutigen Vergleichen](research.de.md#wenn-ein-laut-zu-zwei-erinnerungen-passt) verstärkte die alte Version jedes Mal eine der beiden Erinnerungen. Die neue ließ beide unverändert. Senkten wir in einem Drittel des Lauts ein Frequenzband um eine Stufe, bekam die näher liegende Spur in allen 6.480 Fällen genau eine Stimme. Wir haben die künstlichen Signale in einer separaten Kopie geprüft. Die laufende Sitzung blieb unberührt. Alle 4.160 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Ein leiserer Ruf
 
 Würde Jako einen leisen Ruf von Juli mit einem früheren, lauteren Ruf in Verbindung bringen? Im Hörmodell fiel uns ein Fehler auf. Beim Abklingen eines Tons konnten die Kanäle mit dem Messwert null zusammen stärker wiegen als der Ton selbst.

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="438" viewBox="0 0 1120 438" role="img" aria-labelledby="title description">
+  <title id="title">Two equal matches · Zwei gleich gute Treffer · Eşit iki eşleşme</title>
+  <desc id="description">A = (128,128,0,0). Q = (85,85,85,0). B = (0,85,85,85). d(A,Q) = d(B,Q) = 1/3.</desc>
+  <rect width="1120" height="438" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="21">
+    <text x="296" y="41" font-weight="600">Bands · Bänder · Bantlar</text>
+    <text x="589" y="57" font-size="26">Σ</text>
+    <text x="783" y="41" font-size="19" fill="#ffbd78">Before · Vorher · Önce</text>
+    <text x="989" y="41" font-size="19" fill="#74e9d8">Now · Jetzt · Şimdi</text>
+    <text x="147" y="72" fill="#bdd2db" font-size="17">2</text>
+    <text x="248" y="72" fill="#bdd2db" font-size="17">3</text>
+    <text x="349" y="72" fill="#bdd2db" font-size="17">4</text>
+    <text x="450" y="72" fill="#bdd2db" font-size="17">5</text>
+    <text x="783" y="72" fill="#bdd2db" font-size="17">d( · , Q )</text>
+    <text x="989" y="72" fill="#bdd2db" font-size="17">d( · , Q )</text>
+    <path d="M38 88 L1082 88" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M518 17 L518 388" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M657 17 L657 388" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <text x="61" y="145" font-size="28" font-weight="600" fill="#edf6f6">A</text>
+    <rect x="111" y="108" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="111" y="109" width="72" height="56" rx="4" fill="#c0d8e6"/>
+    <text x="147" y="155" font-size="20" font-weight="600" fill="#102632">128</text>
+    <rect x="212" y="108" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="212" y="109" width="72" height="56" rx="4" fill="#c0d8e6"/>
+    <text x="248" y="155" font-size="20" font-weight="600" fill="#102632">128</text>
+    <rect x="313" y="108" width="72" height="57" rx="4" fill="#1c3745"/>
+    <text x="349" y="155" font-size="20" font-weight="600" fill="#7e9ca9">0</text>
+    <rect x="414" y="108" width="72" height="57" rx="4" fill="#1c3745"/>
+    <text x="450" y="155" font-size="20" font-weight="600" fill="#7e9ca9">0</text>
+    <text x="589" y="145" font-size="25">256</text>
+    <text x="783" y="145" font-size="25" fill="#ffbd78">0.33529</text>
+    <text x="989" y="145" font-size="25" fill="#74e9d8">0.33333</text>
+    <path d="M38 187 L1082 187" fill="none" stroke="#304d5b" stroke-width="1"/>
+    <text x="61" y="243" font-size="28" font-weight="600" fill="#74e9d8">Q</text>
+    <rect x="111" y="206" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="111" y="225.8125" width="72" height="37.1875" rx="4" fill="#74e9d8"/>
+    <text x="147" y="253" font-size="20" font-weight="600" fill="#102632">85</text>
+    <rect x="212" y="206" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="212" y="225.8125" width="72" height="37.1875" rx="4" fill="#74e9d8"/>
+    <text x="248" y="253" font-size="20" font-weight="600" fill="#102632">85</text>
+    <rect x="313" y="206" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="313" y="225.8125" width="72" height="37.1875" rx="4" fill="#74e9d8"/>
+    <text x="349" y="253" font-size="20" font-weight="600" fill="#102632">85</text>
+    <rect x="414" y="206" width="72" height="57" rx="4" fill="#1c3745"/>
+    <text x="450" y="253" font-size="20" font-weight="600" fill="#7e9ca9">0</text>
+    <text x="589" y="243" font-size="25">255</text>
+    <text x="783" y="243" font-size="25" fill="#bdd2db">0.00000</text>
+    <text x="989" y="243" font-size="25" fill="#bdd2db">0.00000</text>
+    <path d="M38 285 L1082 285" fill="none" stroke="#304d5b" stroke-width="1"/>
+    <text x="61" y="341" font-size="28" font-weight="600" fill="#edf6f6">B</text>
+    <rect x="111" y="304" width="72" height="57" rx="4" fill="#1c3745"/>
+    <text x="147" y="351" font-size="20" font-weight="600" fill="#7e9ca9">0</text>
+    <rect x="212" y="304" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="212" y="323.8125" width="72" height="37.1875" rx="4" fill="#c0d8e6"/>
+    <text x="248" y="351" font-size="20" font-weight="600" fill="#102632">85</text>
+    <rect x="313" y="304" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="313" y="323.8125" width="72" height="37.1875" rx="4" fill="#c0d8e6"/>
+    <text x="349" y="351" font-size="20" font-weight="600" fill="#102632">85</text>
+    <rect x="414" y="304" width="72" height="57" rx="4" fill="#1c3745"/>
+    <rect x="414" y="323.8125" width="72" height="37.1875" rx="4" fill="#c0d8e6"/>
+    <text x="450" y="351" font-size="20" font-weight="600" fill="#102632">85</text>
+    <text x="589" y="341" font-size="25">255</text>
+    <text x="783" y="341" font-size="25" fill="#ffbd78">0.33333</text>
+    <text x="989" y="341" font-size="25" fill="#74e9d8">0.33333</text>
+    <path d="M38 383 L1082 383" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <text x="57" y="418" font-weight="600" fill="#74e9d8">Q</text>
+    <text x="281" y="418" font-size="19" fill="#bdd2db">New sound · Neuer Laut · Yeni ses</text>
+    <text x="783" y="418" font-size="19" font-weight="600" fill="#ffbd78">d(A,Q) &gt; d(B,Q)</text>
+    <text x="989" y="418" font-size="19" font-weight="600" fill="#74e9d8">d(A,Q) = d(B,Q)</text>
+  </g>
+</svg>

@@ -14,9 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir ses iki ize de uyduğunda
+
+Yeni sesin (**Q**) eşit güçte üç frekans bandı var. Bunların ikisi **A** ile, ikisi de **B** ile ortak. Aşağıdaki örnekte iki iz de yeni sesin üçte ikisini karşılıyor. Uzaklık küçüldükçe benzerlik artıyor.
+
+![Yuvarlamadan sonra A’nın toplamı 256, Q ve B’nin toplamı 255. Önceden 0,33529 ve 0,33333 olan uzaklıkların ikisi de artık üçte bir.](call-balance.svg)
+
+Jako her sesi üç eşit zaman dilimine ayırıyor. Her dilimde 255 birimi on iki banda dağıtıp her bandı ayrı ayrı yuvarlıyor. İki eşit banda 128’er birim düşüyor. Eski hesap toplamı yine 255 kabul ettiği için B daha yakın çıkıyordu. [Yeni hesap](src/PeerRecognition.cs#L86-L111) her bandın değerini kendi dilimindeki gerçek toplama bölüyor. Örtüşmeyen payı bulup üç dilimin ortalamasını alıyor. Böylece [eşitlik durumunda iki izi de koruyan kural](src/PeerRecognition.cs#L125-L144) bu örneklerde de işliyor.
+
+| Yapay örnekler | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/91f00edd88ad67e94e9e9937a7526f255a9f5a7f) | Şimdi |
+|---|---:|---:|
+| Eşitlikte A’nın güçlendiği örnekler | 280 | 0 |
+| Eşitlikte B’nin güçlendiği örnekler | 800 | 0 |
+| Küçük bir fark varken yalnızca yakın izin bir kez güçlendiği örnekler | 6.480 / 6.480 | 6.480 / 6.480 |
+| Ayrı bir karşılaştırmada uzaklığın 1’i aştığı çiftler | 86 / 1.000 | 0 / 1.000 |
+
+Her dilimde [üç ile beş arasında bant kullandık](tests/CallBalanceFixture.cs#L44-L75). Frekansları kaydırdık, örnekleri belleğe ters sırayla da verdik. Karşılaşmalarda ve ortam seslerinde tutulan izleri ayrı ayrı inceledik. Kontrol için tek bir dilimde bir bandı bir basamak kıstık. Aynı gözlemi ikinci kez verdiğimizde iz fazladan güçlenmedi.
+
+**Önceki [216 ton çiftinde](tests/CallFloorFixture.cs#L43-L75) ne değişti?** İki sürümün ürettiği 432 ses izinin her baytı aynı kaldı. 17 çiftte uzaklık azaldı, 14 çiftte arttı, 185 çiftte değişmedi. Hiçbir çiftin grubu değişmedi. [*The Alex Studies* kitabının 15. bölümünden](https://ereader.perlego.com/1/book/1812692/21) yola çıkarak sesler arasındaki ölçülebilir farkları inceledik. Bu sonuçlar Jako’nun Juli’yi sesinden tanıyıp tanımadığını göstermiyor.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunun verdiği klasörü Windows PowerShell 5.1’de [Measure-CallBalance.ps1](tests/Measure-CallBalance.ps1) betiğine `-ChecksFolder` ile ver. Bellek karşılaştırmaları için `-Choice` ekle. Önceki sürümü derlemeden önce test klasörüne yalnızca [CallBalanceFixture.cs](tests/CallBalanceFixture.cs) dosyasını kopyala. Her sürüm için ayrı bir PowerShell işlemi kullan. [Ek kontroller](tests/CallBalanceChecks.cs) kesirli ortalamaları ve gruplama sınırını kapsıyor.
+
+Aşağıdaki kısık ses grafiğini yeniden üretmek için [o ölçümün yapıldığı sürümü](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako) kullan.
+
 ## Tanıdık bir ses kısılınca
 
-Jako daha önce yüksek sesle duyduğu bir çağrının daha hafif hâlini ne kadar benzer bulur? Bilgisayarın belleğinde 216 kısa ton ürettik. Her tonun genliğini dört katına çıkardık. Bu güçlü örüntüyü üç ayrı yapay karşılaşmada belleğe verdik. Ardından aynı tonun ilk hâliyle karşılaştırdık. Ortalama [benzerlik puanı](src/PeerRecognition.cs#L93-L105) **0,876’dan 0,996’ya** çıktı. Bu puandan bir tanıma yüzdesi çıkaramayız.
+Jako daha önce yüksek sesle duyduğu bir çağrının daha hafif hâlini ne kadar benzer bulur? Bilgisayarın belleğinde 216 kısa ton ürettik. Her tonun genliğini dört katına çıkardık. Bu güçlü örüntüyü üç ayrı yapay karşılaşmada belleğe verdik. Ardından aynı tonun ilk hâliyle karşılaştırdık. Ortalama [benzerlik puanı](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L93-L105) **0,876’dan 0,996’ya** çıktı. Bu puandan bir tanıma yüzdesi çıkaramayız.
 
 ![On iki frekansta benzerlik puanları. Turuncu kareler eski ortalamayı, turkuaz daireler yeni ortalamayı gösteriyor. En büyük farklar yüksek frekanslarda.](call-floor.svg)
 
@@ -26,7 +49,7 @@ Her işaret 18 karşılaştırmanın ortalaması. Dikey çizgi o gruptaki en dü
 
 Jako’nun [ses kodlayıcısı](src/WordVoice.cs#L82-L91) her kısa zaman aralığında 48 frekans kanalının seviyesini ölçüyor. Sıfır, hem sessizliği hem de ayırt edilemeyecek kadar düşük seviyeleri kapsıyor. En güçlü kanal da zayıfsa eski okuyucu her sıfıra küçük bir ağırlık veriyordu. Tek bir tonun ölçüldüğü aralıkta diğer 47 kanalın toplamı o tonu bastırabiliyordu.
 
-[Yeni okuyucu](src/PeerRecognition.cs#L40-L84) göreli ağırlıkları hesaplamadan önce sıfırları atlıyor. Mevcut aralık içindeki en küçük pozitif değer hâlâ hesaba katılıyor. Algılama eşikleri ve ses üretimi aynı kaldı.
+[Yeni okuyucu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L40-L84) göreli ağırlıkları hesaplamadan önce sıfırları atlıyor. Mevcut aralık içindeki en küçük pozitif değer hâlâ hesaba katılıyor. Algılama eşikleri ve ses üretimi aynı kaldı.
 
 | Yapay seslerde karşılaştırma | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/28cc0880bcf1e169ae76754b3e435d5f85047fef) | Şimdi |
 |---|---:|---:|
@@ -35,7 +58,7 @@ Jako’nun [ses kodlayıcısı](src/WordVoice.cs#L82-L91) her kısa zaman aralı
 | Aynı dalga biçimini ayrı gruplara ayırma | 0 / 216 | 0 / 216 |
 | Aralarında 3.000 Hz olan tonları aynı gruba alma | 0 / 216 | 0 / 216 |
 
-77 çiftte uzaklık azaldı, 139 çiftte aynı kaldı. [0,36 sınırında](src/PeerRecognition.cs#L106-L124) iki sürüm de bu tonları doğru grupluyordu. Aynı karşılaşmayı tekrar okutmak belleğe ek ağırlık kazandırmadı.
+77 çiftte uzaklık azaldı, 139 çiftte aynı kaldı. [0,36 sınırında](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L106-L124) iki sürüm de bu tonları doğru grupluyordu. Aynı karşılaşmayı tekrar okutmak belleğe ek ağırlık kazandırmadı.
 
 ### Ölçüm sınırında daha zor bir örnek
 

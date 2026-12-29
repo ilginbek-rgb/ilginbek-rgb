@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · İki çağrının arasında
+
+Diyelim ki Juli seslendi. Bu ses, Jako’nun daha önce duyduğu iki ayrı çağrıya da aynı ölçüde benziyor. Hangisi belleğinde güçlenir?
+
+Eskiden yuvarlamadan kaynaklanan tek bir basamak bile sonucu değiştiriyordu. [İki çağrıya da eşit uzaklıktaki 1.080 örnekte](research.tr.md#bir-ses-iki-ize-de-uyduğunda) eski hesap her seferinde bir izi güçlendirdi. Yeni hesap ikisini de olduğu gibi bıraktı. Sesin yalnızca bir bölümünde tek bir bandı bir basamak kıstığımız 6.480 örnekte ise daha yakın iz birer kez güçlendi. Yapay ses verilerini ayrı bir kopyada inceledik. Açık oturuma dokunmadık. Windows’ta 4.160 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Daha hafif bir çağrı
 
 Juli daha hafif bir sesle çağırsa Jako bunu önceden duyduğu sesle ilişkilendirebilir mi? İşitme modelinde bir hata bulduk. Ton zayıflarken sıfır ölçülen kanalların toplam ağırlığı bazen sesin kendisini bastırıyordu.

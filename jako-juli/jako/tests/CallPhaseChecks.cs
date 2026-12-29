@@ -32,6 +32,7 @@ namespace Tunek
 
         static void CallPhaseChecks(){
             CallFloorChecks();
+            CallBalanceChecks();
             var seven=PhasePattern(new[]{8,8,16,16,16,24,24});
             var expected=new byte[PeerCall.Bands*PeerCall.Phases];
             expected[2]=219;expected[4]=36;

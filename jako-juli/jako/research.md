@@ -14,9 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a sound fits two memories
+
+A new sound **Q** has three equally strong frequency bands. It shares two with **A** and two with **B**. In the example below, each memory accounts for two thirds of Q. A smaller distance means a closer match.
+
+![A totals 256 after rounding. Q and B each total 255. The old distances were 0.33529 and 0.33333. Both are now one third.](call-balance.svg)
+
+Jako’s encoder divides each sound into thirds. In each third it spreads 255 units across twelve bands, then rounds each band separately. Two equal bands get 128 each. The old comparison still divided by 255, giving B an advantage. The [new calculation](src/PeerRecognition.cs#L86-L111) divides each band by its own third’s actual total. It measures the fraction that does not overlap, then averages the three distances. The [existing rule for ties](src/PeerRecognition.cs#L125-L144) can now leave both memories unchanged.
+
+| Synthetic inputs | [Earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/91f00edd88ad67e94e9e9937a7526f255a9f5a7f) | Current code |
+|---|---:|---:|
+| Equal matches that strengthened A | 280 | 0 |
+| Equal matches that strengthened B | 800 | 0 |
+| Slightly different matches that strengthened only the closer memory once | 6,480 / 6,480 | 6,480 / 6,480 |
+| Distances above 1 in a separate set of 1,000 pairs | 86 | 0 |
+
+We [varied the number of bands](tests/CallBalanceFixture.cs#L44-L75) in each third from three to five. We shifted their frequencies, reversed the order of the stored examples and checked both visitor and background memories. For the controls we lowered a single band by one code in just one third. Presenting the same observation twice carried no extra weight.
+
+**What changed in the previous [216 tone pairs](tests/CallFloorFixture.cs#L43-L75)?** All 432 stored patterns remained byte for byte identical across builds. Distances fell for 17 pairs, rose for 14 and held steady for 185. No pair changed groups. This checks acoustic distinctions, a question informed by [chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21). The tests cannot tell us whether Jako recognises Juli’s voice.
+
+**Reproduce** · Run `.\build.ps1 -Test`. Pass the output folder to [Measure-CallBalance.ps1](tests/Measure-CallBalance.ps1) with `-ChecksFolder` in Windows PowerShell 5.1. Add `-Choice` for the memory comparisons. For a baseline, copy only [CallBalanceFixture.cs](tests/CallBalanceFixture.cs) into the earlier version’s tests before building it. Use a separate PowerShell process for each build. [Further checks](tests/CallBalanceChecks.cs) cover fractional averages and the grouping boundary.
+
+The [archived build](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako) reproduces the quieter-call graph below.
+
 ## A familiar sound at a lower level
 
-Would a quiet sound still resemble the louder one Jako heard earlier? We generated 216 short tones in memory. For each tone we multiplied every sample by four, stored that louder pattern over three simulated visits, then compared the original with it. The average [match score](src/PeerRecognition.cs#L93-L105) rose from **0.876 to 0.996**. This score measures similarity in the model. It is not a recognition rate.
+Would a quiet sound still resemble the louder one Jako heard earlier? We generated 216 short tones in memory. For each tone we multiplied every sample by four, stored that louder pattern over three simulated visits, then compared the original with it. The average [match score](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L93-L105) rose from **0.876 to 0.996**. This score measures similarity in the model. It is not a recognition rate.
 
 ![Match scores for twelve frequencies. Orange squares show the previous mean and turquoise circles the new mean. The largest differences are at higher frequencies.](call-floor.svg)
 
@@ -26,7 +49,7 @@ Each mark is the mean of 18 comparisons. The vertical line spans their minimum a
 
 Jako’s [encoder](src/WordVoice.cs#L82-L91) stores 48 frequency levels in each time window. Zero includes silence and levels too low to resolve. When the peak was quiet, the old reader gave every zero a small positive weight. In a window with a single measured tone, the other 47 channels could outweigh it.
 
-The [updated reader](src/PeerRecognition.cs#L40-L84) skips zero before calculating the relative weights. The first positive code still counts within the existing range. The detection thresholds and sound output code stay unchanged.
+The [updated reader](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L40-L84) skips zero before calculating the relative weights. The first positive code still counts within the existing range. The detection thresholds and sound output code stay unchanged.
 
 | Synthetic comparison | [Before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/28cc0880bcf1e169ae76754b3e435d5f85047fef) | After |
 |---|---:|---:|
@@ -35,7 +58,7 @@ The [updated reader](src/PeerRecognition.cs#L40-L84) skips zero before calculati
 | Same waveform split into separate patterns | 0 / 216 | 0 / 216 |
 | Frequencies 3,000 Hz apart grouped together | 0 / 216 | 0 / 216 |
 
-Distance decreased in 77 pairs and stayed the same in 139. Both versions already grouped these tones correctly at the [0.36 boundary](src/PeerRecognition.cs#L106-L124). Replaying a visit gave no additional vote.
+Distance decreased in 77 pairs and stayed the same in 139. Both versions already grouped these tones correctly at the [0.36 boundary](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/91f00edd88ad67e94e9e9937a7526f255a9f5a7f/jako-juli/jako/src/PeerRecognition.cs#L106-L124). Replaying a visit gave no additional vote.
 
 ### A harder case at the coding floor
 
