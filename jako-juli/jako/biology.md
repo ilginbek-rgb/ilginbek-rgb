@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The deficit before the final reading
+
+How much water could the model have lost before the balance returned to zero? The [two-step calculation](src/FlightWork.cs) tracks evaporation minus metabolic water production. With losses W₁ and W₂ in successive steps, the largest deficit at the three boundaries is max(0, W₁, W₁ + W₂). With a constant rate within each step, the maximum over the full interval also occurs at a boundary. Without that assumption, an unmeasured peak could be larger.
+
+In this example mechanical energy goes from 0 to 2 J/kg. Each step releases 4 J per mL of oxygen, with 1.5 mL/kg consumed in total. Evaporation costs 2 J/mg. The steps evaporate 0.5 and 0.75 mg/kg, produce 0.5 and 1 mg of water per mL of oxygen and account for 1 and 0.5 J/kg in combined dry heat transfer and heat storage.
+
+| Intermediate energy (J/kg) | First loss (mg/kg) | Final net loss (mg/kg) | Peak (mg/kg) |
+|---:|---:|---:|---:|
+| 0 | 0.25 | 0 | 0.25 |
+| 1 | 0.125 | 0.125 | 0.125 |
+| 2 | 0 | 0.25 | 0.25 |
+
+Checking just the two extreme energies misses the smallest possible peak. It occurs where the second step changes from a net gain to a net loss. Across [51,840 constructed cases](tests/CoolingPairChecks.cs), 1,381 allowed a positive first deficit and a nonpositive final loss on the same path. In 65 cases the possible peaks fell into two separate ranges. [Export the example with `-Peak`](tests/Measure-Oxygen.ps1).
+
+[Wind tunnel measurements in budgerigars](https://doi.org/10.1242/jeb.48.1.67) and [cooling measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate tracking both flows. The coefficients are illustrative. This partial balance cannot establish hydration or thirst in an African grey.
+
 ## Two possible speed ranges
 
 A missing speed sample leaves a question. Can a bird be moving at 1.1 m/s between the two steps? The answer depends on how accurately we know its height.

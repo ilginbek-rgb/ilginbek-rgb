@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Tanıdık bir sahneye dönüş
+
+Bir sesin ardından hep aynı nesne beliriyordu. Başka bir sahnede bu ilişki tersine döndü. İlk sahne geri geldiğinde [hangi deneyim bir sonraki görüntüyü daha iyi öngörür](research.tr.md#eski-sahne-geri-gelince)? Jako’nun gözlem paneli artık iki beklentiyi de aynı ilk sonuçla karşılaştırıyor. İkisi de daha isabetli çıkabilir.
+
+Ayrıca [yavaşlarken derinlik yönündeki hızın neden düştüğünü](research.tr.md#bulunduğu-derinlikteki-hız) ve [son bilançoda görünmeyen bir su açığını](biology.tr.md#son-ölçümden-önceki-su-açığı) inceledik. Üç sonuç da ayrı bir kopyada yapay verilerle elde edildi. Canlı oturumdaki kuşlara komut veya uyaran vermedik.
+
 ## 30 Aralık 2026 · Değişimden sonraki ilk tahmin
 
 Bir sesin ardından hep aynı nesne beliriyor. Peki sahne değişince ses hâlâ işe yarıyor mu? [Gözlem panelindeki yeni karşılaştırma](research.tr.md#sahne-değişince-ilk-tahmin) bu değişimden sonraki ilk tahminin hatasını ölçüyor. Yapay örneklerde ilişki sürüyorsa daha çok deneyim hatayı azalttı. İlişki tersine döndüğünde aynı deneyim hatayı büyüttü.

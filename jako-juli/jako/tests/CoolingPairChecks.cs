@@ -324,7 +324,52 @@ namespace Tunek
                 gap.Length==2&&gap[0].High<gap[1].Low&&MiddleSpeed(new Limits(2.500001/9.81,null)).Length==0,
                 "Açık yükseklik sınırı, küçük hız boşluğu ve erişilemeyen kot sıfır hızdan ayrılıyor");
         }
+        static double[][] PeakRows(){
+            var rows=new List<double[]>();
+            var air=new Limits(0,2);var free=new Limits();
+            var first=new HeatWaterBalance.FixedCooling(air,free,1,.5,4,.5,2);
+            var second=new HeatWaterBalance.FixedCooling(air,free,.5,.75,4,1,2);
+            for(int i=0;i<=4;i++)for(int j=i;j<=4;j++){
+                double lo=i/16.0,hi=j/16.0;
+                var bands=FlightWork.PeakDeficit(0,new Limits(0,2),2,first,second,
+                    new Limits(1.5,1.5),new Limits(lo,hi));
+                if(bands.Length!=1)throw new Exception("Continuous deficit expected");
+                rows.Add(new[]{lo,hi,bands[0].Low.Value,bands[0].High.Value});
+            }
+            return rows.ToArray();
+        }
+        static void PeakChecks(){
+            var rows=PeakRows();
+            int interior=0;
+            foreach(var r in rows){
+                double lo=.25,hi=0;
+                for(int k=(int)(16*r[0]);k<=16*r[1];k++){
+                    double value=Math.Max(k,4-k)/16.0;
+                    lo=Math.Min(lo,value);hi=Math.Max(hi,value);
+                }
+                if(!Near(lo,r[2])||!Near(hi,r[3]))throw new Exception("Prefix maximum");
+                if(lo<Math.Min(.25-r[0],r[1]))interior++;
+            }
+            Check(rows.Length==15&&interior==4&&rows[0][3]==.25&&rows[4][2]==.125,
+                "15 su aralığında dört en düşük tepe içeride, son denge sıfırken ilk adımda açık kalabiliyor");
+        }
+        // On this grid cumulative losses are multiples of 1/96. Mark the
+        // intervening half steps too, so adjacent but separated ranges
+        // cannot be mistaken for one continuous solution.
+        static void VerifyPeaks(bool[] marks,Limits[] peaks){
+            int index=0;
+            for(int i=0;i<marks.Length;i++){
+                if(!marks[i])continue;
+                int last=i;
+                while(last+1<marks.Length&&marks[last+1])last++;
+                if(index>=peaks.Length||!Near(peaks[index].Low.Value,i/192.0)||
+                    !Near(peaks[index].High.Value,last/192.0))throw new Exception("Deficit gap "+i+"/"+last);
+                index++;i=last;
+            }
+            if(index!=peaks.Length)throw new Exception("Extra deficit band");
+        }
         static void InferredEnergyChecks(){
+            PeakChecks();
             MiddleSpeedChecks();
             RoundedEnergyChecks();
             var rows=InferredEnergyRows();
@@ -336,7 +381,7 @@ namespace Tunek
             // quarter-unit cuts all breakpoints lie on a 1/12 grid.
             // Compare every run using integers in units of 1/96.
             var free=new Limits();var air=new Limits(0,2);
-            int total=0,fit=0,split=0,separate=0;
+            int total=0,fit=0,split=0,separate=0,peakGaps=0,early=0;
             foreach(double one in new[]{0.0,.5,1})foreach(double two in new[]{0.0,.5,1})
             foreach(var oxygen in new[]{new Limits(2,2.25),new Limits(1.75,2.25),new Limits(2,2)})
             foreach(var water in new[]{new Limits(-.5,.5),new Limits(-1,-.5),new Limits(-.75,-.75)})
@@ -347,7 +392,9 @@ namespace Tunek
                 var second=new HeatWaterBalance.FixedCooling(air,free,1,.5,f,two,2);
                 var parts=FlightWork.EnergyFromTotals(start,new Limits(a,b),end,first,second,oxygen,water);
                 int run=0,begin=-1;
-                bool anyAir=false,anyWater=false;
+                bool anyAir=false,anyWater=false,hidden=false;
+                int previous=-1;
+                var marks=new bool[97];
                 for(int k=12*a;k<=12*b+1;k++){
                     int x=8*(24+Math.Max(0,k-12*start))/e,y=8*(24+Math.Max(0,12*end-k))/f;
                     int w=96-(int)(one*x+two*y);
@@ -355,16 +402,31 @@ namespace Tunek
                     bool gas=local&&x+y>=96*oxygen.Low&&x+y<=96*oxygen.High;
                     bool wet=local&&w>=96*water.Low&&w<=96*water.High;
                     anyAir|=gas;anyWater|=wet;
-                    if(gas&&wet){if(begin<0)begin=k;continue;}
+                    if(gas&&wet){
+                        if(begin<0)begin=k;
+                        int peak=Math.Max(0,Math.Max(w,48-(int)(one*x)));
+                        if(peak>0&&w<=0)hidden=true;
+                        if(previous<0)previous=peak;
+                        for(int j=2*Math.Min(peak,previous);j<=2*Math.Max(peak,previous);j++)marks[j]=true;
+                        previous=peak;
+                        continue;
+                    }
+                    previous=-1;
                     if(begin<0)continue;
                     if(run>=parts.Length||!Near(parts[run].Low.Value,begin/12.0)||
                         !Near(parts[run].High.Value,(k-1)/12.0))throw new Exception("Joint energy "+total);
                     run++;begin=-1;
                 }
                 if(run!=parts.Length)throw new Exception("Extra energy range "+total);
+                var peaks=FlightWork.PeakDeficit(start,new Limits(a,b),end,first,second,oxygen,water);
+                VerifyPeaks(marks,peaks);
+                if(hidden)early++;
+                if(peaks.Length>1)peakGaps++;
                 if(run>0)fit++;if(run>1)split++;if(anyAir&&anyWater)separate++;
                 total++;
             }
+            Check(peakGaps==65&&early==1381,
+                "65 durumda tepe açıkları iki aralığa ayrılıyor, 1.381 durumda son toplam önceki açığı gizleyebiliyor");
             Check(total==51840&&fit==7784&&split==230&&separate==8808,
                 "51.840 örnekte iki toplam aynı yola bağlanınca ayrı hesapların kabul ettiği 1.024 tutarsız eşleşme eleniyor");
             var p=new HeatWaterBalance.FixedCooling(air,free,1,.5,2,1,2);

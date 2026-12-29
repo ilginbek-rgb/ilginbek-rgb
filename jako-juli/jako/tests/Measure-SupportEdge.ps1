@@ -1,14 +1,14 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($Braking -or $Along -or $Burst) {
-    $method = if ($Burst) { 'BurstRows' } elseif ($Along) { 'AlongBrakingRows' } else { 'BrakeTangentRows' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Braking -or $Along -or $Burst -or $DepthGuard) {
+    $method = if ($DepthGuard) { 'DepthGuardRows' } elseif ($Burst) { 'BurstRows' } elseif ($Along) { 'AlongBrakingRows' } else { 'BrakeTangentRows' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
-        [pscustomobject]@{
+        $fields = [ordered]@{
             LastAlongPx = $row[0]
             LastAcrossPx = $row[1]
             MeanAlongRatio = $row[2]
@@ -23,8 +23,14 @@ if ($Braking -or $Along -or $Burst) {
             ForwardBeforePxPerSec = $row[11]
             ForwardAfterPxPerSec = $row[12]
             ReportSeconds = $row[13]
-            Sequence = if ($Burst) { if ($row[14] -eq 17) { 'LateFourth' } else { 'Five' } } else { 'Uniform' }
+            Sequence = if ($DepthGuard) { 'Depth' } elseif ($Burst) { if ($row[14] -eq 17) { 'LateFourth' } else { 'Five' } } else { 'Uniform' }
         }
+        if ($DepthGuard) {
+            $fields['Returning'] = [bool]$row[14]
+            $fields['DepthBeforePxPerSec'] = $row[15]
+            $fields['DepthAfterPxPerSec'] = $row[16]
+        }
+        [pscustomobject]$fields
     }
     return
 }

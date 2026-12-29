@@ -29,11 +29,19 @@ namespace Tunek
         double Scale(int i){
             return arc[arc.Length-1]*(Knot(i)-Knot(i-1))/(arc[i]-arc[i-1]);
         }
-        internal double Position(double gap,out double scale){
+        internal double Position(double gap,out double scale,bool boundTangent=false){
             double distance=arc[arc.Length-1]*Life.Unit(1-gap);
             int i=Array.BinarySearch(arc,distance);
             i=i<0?~i:Math.Min(arc.Length-1,i+1);
             scale=Scale(i);
+            if(boundTangent){
+                // Only segments touching the sample can set its tangent.
+                // Include both one-sided slopes at a knot, even if timing
+                // roundoff put the sample just to one side of it.
+                double margin=1e-9+64*2.2204460492503131e-16*arc[arc.Length-1];
+                for(int j=i-1;j>0&&distance-arc[j]<=margin;j--)scale=Math.Max(scale,Scale(j));
+                for(int j=i+1;j<arc.Length&&arc[j-1]-distance<=margin;j++)scale=Math.Max(scale,Scale(j));
+            }
             return AviaryGeometry.Mix(Knot(i-1),Knot(i),(distance-arc[i-1])/(arc[i]-arc[i-1]));
         }
         internal double At(double u){return origin+delta*u*u*(3-2*u);}
@@ -144,8 +152,8 @@ namespace Tunek
             double slope=ArcSlope(),z=0;
             if(depth!=null){
                 double scale;
-                double u=depth.Position(ArcGap(fraction),out scale);
-                slope*=depth.MaxScale;
+                double u=depth.Position(ArcGap(fraction),out scale,true);
+                slope*=scale;
                 z=depth.Tangent(u)*slope;
             }
             double along=length*slope+3*a+4*b+5*c;

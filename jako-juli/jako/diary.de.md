@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Zurück in einer vertrauten Szene
+
+Ein Laut kündigte einen Gegenstand an. In einer anderen Szene kehrte sich der Zusammenhang um. Wenn die erste Szene zurückkehrt, [welche Erfahrung sagt die nächste Sichtung besser voraus](research.de.md#wenn-die-erste-szene-zurückkehrt)? Jakos Beobachtungsansicht vergleicht beide Erwartungen am selben ersten Ergebnis. Beide können besser abschneiden.
+
+Außerdem fanden wir [einen Geschwindigkeitseinbruch in der Tiefe](research.de.md#die-geschwindigkeit-in-der-aktuellen-tiefe) und ein [Wasserdefizit, das in der Schlussbilanz verschwindet](biology.de.md#das-defizit-vor-der-letzten-messung). Alle drei Ergebnisse stammen aus einer separaten Version mit künstlichen Eingaben. Die Vögel in der laufenden Sitzung erhielten weder Befehle noch Reize.
+
 ## 30. Dezember 2026 · Die erste Vorhersage nach einem Wechsel
 
 Auf einen Laut folgt zuverlässig ein Gegenstand. Dann ändert sich die Szene. Hilft der Laut noch? Ein [neuer Vergleich in der Beobachtungsansicht](research.de.md#die-erste-vorhersage-in-einer-anderen-szene) misst den Fehler bei der ersten Vorhersage nach dem Wechsel. In den künstlichen Beispielen half mehr Übung, solange der Zusammenhang bestehen blieb. Kehrte er sich um, wuchs der Fehler.

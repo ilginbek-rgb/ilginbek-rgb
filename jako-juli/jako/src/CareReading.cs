@@ -227,6 +227,10 @@ namespace Tunek
                     "\nBaşlangıç sınıfı değiştikten sonraki ilk tahmin · {0} karşılaştırma"+
                     "\nSözcükle {1:0.000} · Sözcüksüz {2:0.000}",
                     after.Changes,after.ChangeWordError,after.ChangePoolError);
+                if(after.Returns>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nÖnceki nesne sınıfı geri geldiğinde · {0} karşılaştırma"+
+                    "\nAynı sınıftaki hata {1:0.000} · Son dizideki hata {2:0.000}",
+                    after.Returns,after.ReturningError,after.RecentError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");

@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the first scene returns
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [the relative size study with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) ask how experience transfers when the comparison changes. Here we test a narrower prediction about what appears after a word.
+
+Suppose two words each occur four times when class A is visible. The target follows the first word every time and the other word never. In B, two examples per word show the reverse. When A returns and the first word is heard, the [session memory](src/SightForecast.cs) has already calculated two probabilities for the target, 5/6 from A and 1/4 from B.
+
+| First result back in A | Squared error using A | Squared error using B |
+|---|---:|---:|
+| Target appears | 0.0278 | 0.5625 |
+| Target stays absent | 0.6944 | 0.0625 |
+
+The [panel](src/CareReading.cs) compares only predictions made for the same return. A single opening class identifies each scene. A gap in visual evidence, an intervening third opening class or a word missing from either run prevents the comparison. A delayed image taken by the end of decoding can still correct the opening. The outcome contributes to the new run only after scoring.
+
+[512 synthetic sequences](tests/SightForecastChecks.cs) vary the amount and order of evidence, which word predicted the target, the new outcome and the image delay. [Export with `-Return`](tests/Measure-SightForecast.ps1). This checks prediction across contexts. It cannot demonstrate understanding of a word.
+
+## The speed at the current depth
+
+A moving grip shifted back 0.489 px with 250 ms left in a two-second approach. The speed estimate used the steepest conversion between distance and position anywhere along the route. That pushed the three-dimensional ratio from 2.79974 to 2.80023, just above the 2.8 limit. Replanning almost erased the depth speed of 2.629 px/s.
+
+The [new calculation](src/GripClock.cs) uses the interval containing the current position. At a join it checks the larger of the two slopes. The entire route still has to pass the forward motion and clearance checks. With a 0.491 px shift, the spatial ratio really does exceed the limit even though the forward ratio passes.
+
+Of [216 synthetic corrections](tests/ReturnedRailChecks.cs), 72 already kept their timing, 72 more now do and 72 still require replanning. Among the recovered cases the largest change in depth speed fell from 3.520 to less than 0.000007 px/s. [Export with `-DepthGuard`](tests/Measure-SupportEdge.ps1). [Lovebirds adjust their approaches to swinging perches](https://pubmed.ncbi.nlm.nih.gov/40260591/). The threshold and distances here belong to the simulation.
+
 ## The first forecast in a different scene
 
 [Alex transferred a relative size judgement to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) informed a narrower question here. When a different object class is visible at the start, does a word still help predict which other class will appear within six seconds?

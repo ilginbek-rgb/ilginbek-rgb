@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Das Defizit vor der letzten Messung
+
+Wie viel Wasser könnte das Modell verloren haben, bevor die Bilanz wieder ausgeglichen war? Die [Berechnung für zwei Abschnitte](src/FlightWork.cs) zieht das Stoffwechselwasser von der Verdunstung ab. Bei den Verlusten W₁ und W₂ ist das größte Defizit an den drei Messpunkten max(0, W₁, W₁ + W₂). Bei konstanten Raten innerhalb jedes Abschnitts liegt auch das Gesamtmaximum an einem Messpunkt. Andernfalls kann eine höhere Spitze unbemerkt bleiben.
+
+Die mechanische Energie steigt im Beispiel von 0 auf 2 J/kg. Beide Abschnitte liefern 4 J pro mL Sauerstoff. Insgesamt werden 1,5 mL/kg verbraucht. Die Verdunstung kostet 2 J/mg. Im ersten und zweiten Abschnitt verdunsten 0,5 bzw. 0,75 mg/kg Wasser. Pro mL Sauerstoff entstehen 0,5 bzw. 1 mg Wasser. Trockener Wärmeaustausch und Wärmespeicherung ergeben zusammen 1 bzw. 0,5 J/kg.
+
+| Energie am Übergang (J/kg) | Erster Verlust (mg/kg) | Nettoverlust am Ende (mg/kg) | Spitze (mg/kg) |
+|---:|---:|---:|---:|
+| 0 | 0,25 | 0 | 0,25 |
+| 1 | 0,125 | 0,125 | 0,125 |
+| 2 | 0 | 0,25 | 0,25 |
+
+Wer nur die beiden äußeren Energiewerte prüft, übersieht die kleinste mögliche Spitze. Sie liegt dort, wo der zweite Abschnitt von einem Nettogewinn zu einem Nettoverlust wechselt. Von [51.840 künstlichen Fällen](tests/CoolingPairChecks.cs) ließen 1.381 ein anfängliches Defizit bei ausgeglichener oder positiver Wasserbilanz am Ende desselben Fluges zu. In 65 Fällen blieben zwei getrennte Bereiche für die Spitze. [Beispiel mit `-Peak` exportieren](tests/Measure-Oxygen.ps1).
+
+Als Vergleich dienen [Windkanalmessungen an Wellensittichen](https://doi.org/10.1242/jeb.48.1.67) und [Untersuchungen zur Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Koeffizienten dienen dem Rechenbeispiel. Aus dieser Teilbilanz lassen sich Wasserhaushalt und Durst eines Graupapageis nicht bestimmen.
+
 ## Zwei mögliche Geschwindigkeitsbereiche
 
 Könnte der Vogel zwischen zwei Flugabschnitten mit 1,1 m/s unterwegs sein? Die Antwort hängt davon ab, wie genau wir seine Höhe kennen.

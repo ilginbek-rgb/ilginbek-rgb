@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Back in a familiar scene
+
+A sound once predicted an object. In a different scene the association reversed. When the original scene comes back, [which experience predicts the next sighting](research.md#when-the-first-scene-returns)? Jako’s observation panel now compares the two histories on the same first outcome. Either one can do better.
+
+We also found a [drop in depth speed during braking](research.md#the-speed-at-the-current-depth) and a [water deficit that disappears from the final balance](biology.md#the-deficit-before-the-final-reading). All three results come from an isolated build with synthetic inputs. The running birds received no commands or stimuli.
+
 ## 30 December 2026 · The first prediction after a change
 
 A sound reliably precedes an object. Then the scene changes. Is the sound still useful? A [new comparison in the observation panel](research.md#the-first-forecast-in-a-different-scene) measures the error on the first prediction after that change. In the synthetic examples, more practice helped when the association held and made the error larger when it reversed.

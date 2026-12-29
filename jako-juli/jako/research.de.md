@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die erste Szene zurückkehrt
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und die [Studie zum Größenvergleich mit Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) behandeln die Übertragung von Erfahrungen auf neue Vergleiche. Hier prüfen wir die engere Frage, was nach einem Wort sichtbar wird.
+
+Während Klasse A sichtbar ist, kommen zwei Wörter je viermal vor. Auf das erste folgt jedes Mal das Zielobjekt, auf das zweite nie. In B zeigen zwei Beispiele pro Wort die umgekehrte Zuordnung. Wenn A zurückkehrt und das erste Wort zu hören ist, hat das [Sitzungsgedächtnis](src/SightForecast.cs) bereits zwei Wahrscheinlichkeiten für das Ziel berechnet, 5/6 aus A und 1/4 aus B.
+
+| Erstes Ergebnis nach der Rückkehr zu A | Quadratischer Fehler mit A | Quadratischer Fehler mit B |
+|---|---:|---:|
+| Ziel erscheint | 0,0278 | 0,5625 |
+| Ziel bleibt aus | 0,6944 | 0,0625 |
+
+Die [Beobachtungsansicht](src/CareReading.cs) vergleicht nur Vorhersagen für dieselbe Rückkehr. Eine einzelne Klasse im Ausgangsbild kennzeichnet die jeweilige Szene. Bei einer Beobachtungslücke, einer dritten Klasse dazwischen oder einem fehlenden Wort in einer der beiden Reihen entfällt der Vergleich. Ein verspätetes Bild vom Zeitpunkt der Worterkennung oder davor kann das Ausgangsbild noch korrigieren. Erst nach der Bewertung zählt das Ergebnis zur neuen Reihe.
+
+[512 künstliche Folgen](tests/SightForecastChecks.cs) variieren Anzahl und Reihenfolge der Beispiele, die Wortzuordnung, das neue Ergebnis und die Bildverzögerung. [Export mit `-Return`](tests/Measure-SightForecast.ps1). Der Vergleich prüft Vorhersagen beim Kontextwechsel. Er belegt kein Wortverständnis.
+
+## Die Geschwindigkeit in der aktuellen Tiefe
+
+250 ms vor dem Ende eines zweisekündigen Anflugs verschob sich der Griffpunkt um 0,489 px zurück. Die Geschwindigkeitsprüfung verwendete die größte Steigung der Umrechnung von Weglänge in Position auf der gesamten Strecke. Dadurch stieg das räumliche Verhältnis von 2,79974 auf 2,80023, knapp über die Grenze von 2,8. Die Neuplanung ließ die Tiefengeschwindigkeit von 2,629 px/s fast auf null fallen.
+
+Die [neue Berechnung](src/GripClock.cs) verwendet das Intervall der aktuellen Position. An einer Grenze prüft sie die größere der beiden Steigungen. Vorwärtsbewegung und Hindernisabstand werden weiter entlang der gesamten Strecke geprüft. Bei einer Verschiebung um 0,491 px überschreitet das räumliche Verhältnis tatsächlich die Grenze, obwohl die Vorwärtsbewegung allein sie einhält.
+
+Von [216 künstlichen Korrekturen](tests/ReturnedRailChecks.cs) behielten 72 bereits ihren Zeitverlauf, weitere 72 tun es jetzt ebenfalls und 72 erfordern weiter eine Neuplanung. Bei den hinzugekommenen Fällen sank die größte Änderung der Tiefengeschwindigkeit von 3,520 auf unter 0,000007 px/s. [Export mit `-DepthGuard`](tests/Measure-SupportEdge.ps1). [Rosenköpfchen passen den Anflug an eine schwingende Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die Grenze und die Abstände stammen aus der Simulation.
+
 ## Die erste Vorhersage in einer anderen Szene
 
 [Alex übertrug einen Größenvergleich auf neue Situationen](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) gab den Anstoß zu einer engeren Frage. Wenn zu Beginn eine andere Objektklasse sichtbar ist, hilft ein Wort dann noch vorherzusagen, welche weitere Klasse innerhalb von sechs Sekunden erscheint?

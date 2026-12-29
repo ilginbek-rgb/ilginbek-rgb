@@ -29,8 +29,8 @@ namespace Tunek
         }
         struct History
         {
-            internal Counts Total,Local;
-            internal long Run;
+            internal Counts Total,Local,PreviousLocal;
+            internal long Run,PreviousRun;
             internal Recent Tail;
             internal Conditional Occurrence,Timing;
         }
@@ -39,7 +39,7 @@ namespace Tunek
             internal bool Valid;
             internal double WithKey,WithoutKey;
         }
-        // Keep only the current run of one opening class per target.
+        // Keep the current and preceding run of one opening class per target.
         // A word can miss a whole run, so identify runs by the first
         // completed trial, even if a previous scene returns.
         struct OpeningRun
@@ -47,17 +47,22 @@ namespace Tunek
             internal int Kind;
             internal long Start;
             internal Counts All;
-            internal Prediction BeforeChange(History history){
+            internal Prediction BeforeChange(long run,Counts local){
                 // Require a contrast both between sounds and between outcomes.
-                if(Kind==0||All.Hits==0||All.Hits==All.Trials||Start!=history.Run||
-                    history.Local.Trials==All.Trials)return default(Prediction);
-                return new Prediction{Valid=true,WithKey=history.Local.Probability,WithoutKey=All.Probability};
+                if(Kind==0||All.Hits==0||All.Hits==All.Trials||Start!=run||
+                    local.Trials==All.Trials)return default(Prediction);
+                return new Prediction{Valid=true,WithKey=local.Probability,WithoutKey=All.Probability};
             }
             internal void Add(int kind,long index,bool hit,ref History h){
                 if(kind!=Kind){
                     Kind=kind;Start=index;All=default(Counts);
                 }
-                if(h.Run!=Start){h.Run=Start;h.Local=default(Counts);}
+                if(h.Run!=Start){
+                    // Rotate only the word heard here. Compare both stamps
+                    // later to exclude words absent for a whole intervening run.
+                    h.PreviousRun=h.Run;h.PreviousLocal=h.Local;
+                    h.Run=Start;h.Local=default(Counts);
+                }
                 All.Add(hit);h.Local.Add(hit);
             }
         }
@@ -131,7 +136,7 @@ namespace Tunek
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
             internal bool Compare,ComparePair;
-            internal Prediction Occurrence,Timing,Change;
+            internal Prediction Occurrence,Timing,Change,Earlier;
             internal bool? Early;
             internal double? LostAt;
             internal RoomItem Remaining;
@@ -140,7 +145,7 @@ namespace Tunek
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
         readonly Sequence[] sequence=new Sequence[Kinds];
-        readonly OpeningRun[] runs=new OpeningRun[Kinds];
+        readonly OpeningRun[] runs=new OpeningRun[Kinds],priorRuns=new OpeningRun[Kinds];
         readonly Counts[] shortPool=new Counts[Kinds];
         readonly Counts[] matched=new Counts[4*Kinds],timed=new Counts[4*Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
@@ -176,6 +181,9 @@ namespace Tunek
         internal long Changes {get;private set;}
         internal double ChangeWordError {get;private set;}
         internal double ChangePoolError {get;private set;}
+        internal long Returns {get;private set;}
+        internal double ReturningError {get;private set;}
+        internal double RecentError {get;private set;}
         internal long TimedCount {get;private set;}
         internal double TimedWithKeyError {get;private set;}
         internal double TimedWithoutKeyError {get;private set;}
@@ -183,7 +191,7 @@ namespace Tunek
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
             for(int k=1;k<Kinds;k++)sequence[k].Break();
-            Array.Clear(runs,0,runs.Length);
+            Array.Clear(runs,0,runs.Length);Array.Clear(priorRuns,0,priorRuns.Length);
             CloseWindow();
         }
         void CloseWindow(){
@@ -201,7 +209,7 @@ namespace Tunek
             MatchedCount=0;WithKeyError=WithoutKeyError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
-            Changes=0;ChangeWordError=ChangePoolError=0;
+            Changes=Returns=0;ChangeWordError=ChangePoolError=ReturningError=RecentError=0;
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
@@ -228,7 +236,9 @@ namespace Tunek
             // Eligibility and all probabilities are fixed before the outcome.
             for(int k=1;k<Kinds;k++){
                 if(all[k].Hits==0||prior[k].Total.Trials==0||prior[k].Total.Trials>=all[k].Trials)continue;
-                pending[k].Change=runs[k].BeforeChange(prior[k]);
+                pending[k].Change=runs[k].BeforeChange(prior[k].Run,prior[k].Local);
+                if(pending[k].Change.Valid)
+                    pending[k].Earlier=priorRuns[k].BeforeChange(prior[k].PreviousRun,prior[k].PreviousLocal);
                 pending[k].Timing=prior[k].Timing.Compare(sequence[k].Timings.Context,timed,k);
                 pending[k].Test=true;
                 pending[k].Pooled=all[k].Probability;
@@ -359,14 +369,22 @@ namespace Tunek
             return kind;
         }
         void CompareChange(int k,int opening,Candidate p,ref History h){
-            if(opening==0){runs[k]=default(OpeningRun);return;}
+            if(opening==0){runs[k]=priorRuns[k]=default(OpeningRun);return;}
             // The final opening can arrive after decode. Only use it to
             // select the comparison that was frozen before the outcome.
             if(p.Change.Valid&&opening!=runs[k].Kind){
                 Changes++;
                 ChangeWordError+=(Loss(p.Change.WithKey,p.Confirmed)-ChangeWordError)/Changes;
                 ChangePoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-ChangePoolError)/Changes;
+                // Both estimates were made before seeing this outcome. Use
+                // exactly the same A-B-A returns in the two error averages.
+                if(p.Earlier.Valid&&opening==priorRuns[k].Kind){
+                    Returns++;
+                    ReturningError+=(Loss(p.Earlier.WithKey,p.Confirmed)-ReturningError)/Returns;
+                    RecentError+=(Loss(p.Change.WithKey,p.Confirmed)-RecentError)/Returns;
+                }
             }
+            if(opening!=runs[k].Kind)priorRuns[k]=runs[k];
             runs[k].Add(opening,Completed+1,p.Confirmed,ref h);
         }
         void Finish(){
@@ -380,7 +398,7 @@ namespace Tunek
                 var p=pending[k];
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
                     sequence[k].Break();
-                    runs[k]=default(OpeningRun);
+                    runs[k]=priorRuns[k]=default(OpeningRun);
                     continue;
                 }
                 CompareChange(k,opening,p,ref own[k]);

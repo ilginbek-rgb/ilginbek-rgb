@@ -296,8 +296,85 @@ namespace Tunek
                 b.Seed==seed&&b.Action==action&&b.Target==target&&m.Changes==1&&
                 Near(m.ChangeWordError,1.0/9)&&Near(m.ChangePoolError,.25),
                 "İlk yeni sahneye ait sözcük ve genel hata aynı gözlemi kullanıyor, panel yeni kanıt eklemiyor");
+            for(int i=3;i<5;i++){
+                double t=100+i*20;
+                At(b,t);CameraView(b,OneClass(i==3?75:8));
+                var e=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                s.Recognized(b,e,new List<HeardWord>{TimedSymbol(i==3?'y':'x',.1,.7)});
+                for(int j=1;j<=6;j++){At(b,t+j);CameraView(b,NoClass);}
+            }
+            stamp=s.LastObjectFrame;
+            detail=read(true);
+            Check(detail!=null&&detail.Contains("geri geldiğinde · 1 karşılaştırma")&&detail==read(true)&&
+                read(false)==null&&m.Returns==1&&Near(m.ReturningError,4.0/9)&&Near(m.RecentError,4.0/9)&&
+                b.Seed==seed&&b.Action==action&&b.Target==target,
+                "Geri gelen sınıfın iki hatası yalnız güncel panelde gösteriliyor, tekrar okuma etkisiz");
+        }
+        static double[][] ReturnedOpeningRows(){
+            var rows=new List<double[]>();
+            foreach(int n in new[]{1,2,4,8})foreach(int count in new[]{1,2,4,8})
+            foreach(bool reverse in new[]{false,true})foreach(bool order in new[]{false,true})
+            foreach(int key in new[]{-1,-2})foreach(bool hit in new[]{false,true})
+            foreach(bool late in new[]{false,true}){
+                var m=TrainedOpening(n,8,reverse,order);
+                for(int j=0;j<2*count;j++){
+                    bool first=(j%2==0)^order;
+                    OpeningRunExample(m,first?-1:-2,300+15*j,new[]{75},first^reverse?0:2);
+                }
+                bool previous=(key==-1)^reverse;
+                if(m.Returns!=0)throw new Exception("Premature return");
+                OpeningRunExample(m,key,600,new[]{late?75:8},hit?2:0,late?8:0);
+                if(m.Returns!=1||m.Changes!=2)throw new Exception("First return");
+                rows.Add(new[]{(double)n,count,reverse?1:0,order?1:0,-key,hit?1:0,late?1:0,
+                    previous==hit?1:0,m.ReturningError,m.RecentError});
+                OpeningRunExample(m,key,620,new[]{8},hit?0:2);
+                if(m.Returns!=1)throw new Exception("Duplicate return");
+            }
+            return rows.ToArray();
+        }
+        static void ReturnedOpeningChecks(){
+            var rows=ReturnedOpeningRows();
+            foreach(var r in rows){
+                double a=(r[7]==1?1:r[0]+1)/(r[0]+2);
+                double b=(r[7]==1?r[1]+1:1)/(r[1]+2);
+                if(!Near(a*a,r[8])||!Near(b*b,r[9]))throw new Exception("Return loss");
+            }
+            Check(rows.Length==512,
+                "512 dizide sınıf geri gelince iki eski beklenti aynı ilk görünümle sınanıyor, geç kare sonucu değiştirmiyor");
+            int accepted=0;
+            for(int mode=0;mode<10;mode++){
+                var m=TrainedOpening(2,8,false,false);
+                OpeningRunExample(m,mode==8?-3:-1,100,new[]{75},0);
+                OpeningRunExample(m,-2,120,new[]{75},2);
+                if(mode==0)m.Interrupt();
+                if(mode==1)OpeningRunExample(m,-1,140,new int[0],0);
+                if(mode==2)OpeningRunExample(m,-1,140,new[]{8,75},0);
+                if(mode==3)OpeningRunExample(m,-1,140,new[]{8},1);
+                if(mode==4)OpeningRunExample(m,-1,140,new[]{41},2);
+                if(mode==5)OpeningRunExample(m,-1,140,new[]{33},0);
+                if(mode==6)OpeningRunExample(m,-1,140,new[]{8},2,75);
+                if(mode==7){
+                    m.Start(-1,139,140,140,140,new[]{8});
+                    m.Frame(141,null,true);
+                }
+                if(mode==9){
+                    OpeningRunExample(m,-3,140,new[]{8},2);
+                    OpeningRunExample(m,-2,160,new[]{8},0);
+                    OpeningRunExample(m,-1,180,new[]{75},0);
+                    OpeningRunExample(m,-4,200,new[]{75},2);
+                }
+                // Case 6 is still in the second scene after the replacement.
+                if(m.Returns!=0)throw new Exception("Unusable return "+mode);
+                OpeningRunExample(m,-1,220,new[]{8},2);
+                if(m.Returns!=(mode==6?1:0))throw new Exception("Stale scene "+mode);
+                if(m.Returns==1)accepted++;
+                m.Clear();
+                if(m.Returns!=0||m.ReturningError!=0||m.RecentError!=0)throw new Exception("Session end");
+            }
+            Check(accepted==1,"Eksik görünüm, üçüncü bağlam veya atlanan sözcük eski diziyi yeniden kullanmıyor");
         }
         static void ChangedOpeningChecks(){
+            ReturnedOpeningChecks();
             ChangedOpeningDisplay();
             var rows=ChangedOpeningRows();
             foreach(var r in rows){
@@ -325,6 +402,8 @@ namespace Tunek
             OpeningRunExample(run,-1,140,new[]{8},0);
             Check(run.Changes==2&&Near(run.ChangeWordError,(9.0/16+1.0/9)/2)&&Near(run.ChangePoolError,.25),
                 "İlk sonuç yalnız sonraki açılış için öğreniliyor, geri gelen sınıf eski diziyi canlandırmıyor");
+            Check(run.Returns==1&&Near(run.ReturningError,9.0/16)&&Near(run.RecentError,1.0/9),
+                "İlk sınıf geri gelse de sözcük ilişkisi dönmeyebilir, iki geçmiş ayrı puanlanıyor");
             run.Clear();
             Check(run.Changes==0&&run.ChangeWordError==0&&run.ChangePoolError==0,
                 "Oturum bitince değişen açılışların karşılaştırması temizleniyor");

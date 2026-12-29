@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski sahne geri gelince
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) deneyimin yeni karşılaştırmalara nasıl taşındığını ele alıyor. Burada sözcükten sonra neyin görüneceğiyle ilgili daha dar bir tahmini inceliyoruz.
+
+Başlangıçta A sınıfı görünürken iki sözcük dörder kez duyuluyor. İlk sözcükten sonra hedef nesne her seferinde beliriyor, ikinciden sonra hiç belirmiyor. B sınıfında ise sözcük başına iki örnek tam tersini gösteriyor. A geri geldiğinde ilk sözcük duyulursa [oturum belleğinde](src/SightForecast.cs) hedefin belirmesi için iki olasılık hazır. A’daki geçmiş 5/6, B’deki son deneyim 1/4 olasılık veriyor.
+
+| A’ya dönüşte ilk sonuç | A geçmişiyle karesel hata | B geçmişiyle karesel hata |
+|---|---:|---:|
+| Hedef belirdi | 0,0278 | 0,5625 |
+| Hedef görünmedi | 0,6944 | 0,0625 |
+
+[Panel](src/CareReading.cs) yalnızca aynı dönüş için yapılan tahminleri karşılaştırıyor. Her sahneyi başlangıç görüntüsündeki tek nesne sınıfıyla ayırıyoruz. Görsel kanıt kesilirse, araya üçüncü bir sınıf girerse veya sözcük iki diziden birinde hiç duyulmazsa karşılaştırma yapılmıyor. Sözcük çözülene kadar alınan bir kare geç ulaşsa da başlangıç sınıfını düzeltebiliyor. Sonuç ancak puanlamadan sonra yeni dizinin parçası oluyor.
+
+[512 yapay dizide](tests/SightForecastChecks.cs) örnek sayısını, sırasını, hedefle ilişkili sözcüğü, yeni sonucu ve görüntü gecikmesini değiştirdik. [Verileri `-Return` ile çıkar](tests/Measure-SightForecast.ps1). Bu karşılaştırma bağlam değiştiğinde tahminin ne kadar isabetli olduğunu gösterir. Sözcüğün anlaşıldığını kanıtlamaz.
+
+## Bulunduğu derinlikteki hız
+
+İki saniyelik yaklaşmanın bitmesine 250 milisaniye kala kavrama noktası 0,489 piksel geriye kaydı. Hız denetimi, yol uzunluğunu konuma çevirirken güzergâhın tamamındaki en dik eğimi kullanıyordu. Bu yüzden üç boyutlu hız oranı 2,79974’ten 2,80023’e çıktı ve 2,8 sınırını geçti. Yol yeniden hesaplanınca derinlik yönündeki hız 2,629 piksel/saniyeden neredeyse sıfıra düştü.
+
+[Yeni hesap](src/GripClock.cs) kuşun bulunduğu aralığı kullanıyor. İki aralığın birleştiği noktada her iki eğimin büyüğünü denetliyor. İleri hareket ve engel açıklığı hâlâ yol boyunca kontrol ediliyor. Kayma 0,491 piksel olduğunda yalnızca ileri hız uygun görünüyor ama üç boyutlu hız gerçekten sınırı aşıyor.
+
+[216 yapay düzeltmenin](tests/ReturnedRailChecks.cs) 72’sinde zamanlama zaten korunuyordu. Şimdi 72 örnek daha bu gruba katıldı. Kalan 72’sinde yolun yeniden hesaplanması gerekiyor. Düzeltilen örneklerde derinlik hızındaki en büyük sıçrama 3,520 piksel/saniyeden 0,000007’nin altına indi. [Verileri `-DepthGuard` ile çıkar](tests/Measure-SupportEdge.ps1). [Sevda papağanları sallanan bir tüneğe yaklaşırken uçuşlarını ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Buradaki sınır ve uzaklıklar simülasyona ait.
+
 ## Sahne değişince ilk tahmin
 
 [Alex göreli büyüklük karşılaştırmasını yeni durumlara taşıyabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). *The Alex Studies* kitabının [9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) daha dar bir soru çıkardık. Başlangıçta başka bir nesne sınıfı görünüyorsa duyulan sözcük, altı saniye içinde hangi yeni sınıfın belireceğini tahmin etmeye hâlâ yardımcı oluyor mu?

@@ -1,11 +1,23 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope,[switch]$Pair,[switch]$HeatWork,[switch]$LinkedAir,[switch]$TotalAir,[switch]$WaterGap,[switch]$Middle,[switch]$Speed)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope,[switch]$Pair,[switch]$HeatWork,[switch]$LinkedAir,[switch]$TotalAir,[switch]$WaterGap,[switch]$Middle,[switch]$Speed,[switch]$Peak)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope,$Pair,$HeatWork,$LinkedAir,$TotalAir,$WaterGap,$Middle,$Speed | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope,$Pair,$HeatWork,$LinkedAir,$TotalAir,$WaterGap,$Middle,$Speed,$Peak | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Peak) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('PeakRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            MinFinalNetMgPerKg = $row[0]
+            MaxFinalNetMgPerKg = $row[1]
+            MinPeakMgPerKg = $row[2]
+            MaxPeakMgPerKg = $row[3]
+        }
+    }
+    return
+}
 if ($Speed) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('MiddleSpeedRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

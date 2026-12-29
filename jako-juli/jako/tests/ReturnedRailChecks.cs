@@ -32,7 +32,7 @@ namespace Tunek
             double first=0,advance=0,atSix=0;
             var samples=new List<double>();
             var times=mode==16?new[]{1.750,1.763,1.794,1.801,1.817}:
-                mode==17?new[]{1.750,1.763,1.794,1.822}:null;
+                mode==17?new[]{1.750,1.763,1.794,1.822}:mode==18?new[]{1.75}:null;
             for(int i=1;i<=(times==null?7:times.Length);i++){
                 double age=times==null?.25*i:times[i-1];
                 b.Elapsed=2+(int)(.325+age);b.Fraction=.325+age-(b.Elapsed-2);
@@ -50,7 +50,7 @@ namespace Tunek
                 // Vary the seventh report around the speed guard. Estimate
                 // the incoming tangent independently of the clock formula.
                 double[] probe=null;
-                if(mode>=11&&mode<=17){
+                if(mode>=11&&mode<=18){
                     expected+=(i%2==1?1:-1)*(mode>=15?axis*alongStep:normal);
                     if(i==7||times!=null){
                         if(mode==12)expected-=axis*.47;
@@ -59,7 +59,7 @@ namespace Tunek
                         var chord=expected-pos;
                         double z=toDepth-priorZ,along=Vector.Multiply(axis,chord);
                         double length=Math.Sqrt(chord.LengthSquared+z*z);
-                        probe=new double[15];
+                        probe=new double[17];
                         probe[13]=age;probe[14]=mode;
                         probe[10]=slope;
                         probe[0]=Vector.Multiply(expected-goal,axis);
@@ -69,7 +69,7 @@ namespace Tunek
                             double u=AirProgress(phase-dt/LegSeconds(b));
                             var step=pos-OnPath(goal,u);
                             double dz=priorZ-DepthAt(u);
-                            if(k==1)probe[11]=Vector.Multiply(axis,step)/dt;
+                            if(k==1){probe[11]=Vector.Multiply(axis,step)/dt;probe[15]=dz/dt;}
                             probe[2+2*k]=(2-age)*Vector.Multiply(axis,step)/(dt*along);
                             probe[3+2*k]=(2-age)*Math.Sqrt(step.LengthSquared+dz*dz)/(dt*length);
                         }
@@ -114,6 +114,7 @@ namespace Tunek
                     probe[6]=gripClock.Active?1:0;
                     var u=AirProgress(phase+1e-7/LegSeconds(b));
                     probe[12]=Vector.Multiply(axis,OnPath(goal,u)-pos)/1e-7;
+                    if(mode==18)probe[16]=(DepthAt(u)-priorZ)/1e-7;
                     if(times==null)return probe;
                     burst.Add(probe);
                     if((OnPath(goal,AirProgress(phase))-pos).Length>1e-8||
@@ -327,6 +328,22 @@ namespace Tunek
             Check(rows.Length==18&&retained==14&&both==2&&full==2,
                 "18 frenleme örneğinde ortalama hız sınırı aşıyor, anlık hız 14 geçişe izin veriyor ve dördünü eliyor");
         }
+        // Three nearby shifts at each entry speed. Both the delayed
+        // secant and the derivative from a different arc segment can
+        // overestimate the incoming speed at this depth.
+        static double[][] DepthGuardRows(){
+            var rows=new List<double[]>();
+            double[] speed={250,325,400,475,525,560};
+            double[] shift={-.598,-.544,-.489,-.434,-.398,-.3725};
+            for(int j=0;j<speed.Length;j++)foreach(double offset in new[]{.01,0,-.01})
+            foreach(int side in new[]{-1,1})foreach(int slope in new[]{0,1,-1})foreach(bool back in new[]{false,true}){
+                var b=Fresh();
+                b.Room.ReturnedRail(b,side,speed[j],18,slope==0?0:2,true,back,slope==0?0:3,
+                    slope,shift[j]+(j==2&&offset<0?-.002:offset),rows);
+                rows[rows.Count-1][14]=back?1:0;
+            }
+            return rows.ToArray();
+        }
         static double[][] BurstRows(){
             var rows=new List<double[]>();
             foreach(int side in new[]{1,-1})foreach(int slope in new[]{0,1,-1})
@@ -341,7 +358,37 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void DepthGuardChecks(){
+            var rows=DepthGuardRows();
+            int retained=0,spatial=0;
+            foreach(var r in rows){
+                bool admit=r[4]<=2.8&&r[5]<=2.8;
+                if(!(r[2]>2.8&&r[3]>2.8&&admit==(r[6]==1)))
+                    throw new Exception("Depth limit "+String.Join(",",r));
+                if(admit){
+                    if(!(Math.Abs(r[11]-r[12])<.001&&Math.Abs(r[15]-r[16])<.001&&
+                        Math.Sign(r[15])==(r[14]==0?1:-1)))throw new Exception("Depth velocity");
+                    retained++;
+                }else if(r[4]<=2.8)spatial++;
+            }
+            Check(rows.Length==216&&retained==144&&spatial>=12,
+                "Derinlik değişirken 216 düzeltmenin 144 tanesinde hız korunuyor, ileri hız tek başına yeterli sayılmıyor");
+            var arc=new GripDepth(new[]{0.0,5,12,16,24},0,150);
+            double[] knots={5,12,16},scales={.75,8.25/7,8.25/4,3.75/8};
+            int checks=0;
+            foreach(double dx in new[]{-1e-6,-1e-10,0,1e-10,1e-6}){
+                for(int i=0;i<knots.Length;i++){
+                    double a,b,gap=1-(knots[i]+dx)/24;
+                    double u=arc.Position(gap,out a),v=arc.Position(gap,out b,true);
+                    double expected=Math.Abs(dx)<1e-9?Math.Max(scales[i],scales[i+1]):scales[dx<0?i:i+1];
+                    if(u!=v||!Near(b,expected)||b<a)throw new Exception("Arc edge "+i);
+                    checks++;
+                }
+            }
+            Check(checks==15,"Derinlik tablosunun düğümünde iki yandaki hız denetleniyor ve örnek konumu değişmiyor");
+        }
         static void BurstChecks(){
+            DepthGuardChecks();
             var rows=BurstRows();
             int retained=0;
             foreach(var r in rows){

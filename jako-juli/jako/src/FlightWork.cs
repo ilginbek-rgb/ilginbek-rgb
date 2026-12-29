@@ -158,10 +158,11 @@ namespace Tunek
         // piecewise linear there. A finite oxygen ceiling at each step
         // bounds the rise from the start and the rise needed at the end.
         struct Exchange {
-            internal double Level,Oxygen,Water,WaterScale;
+            internal double Level,Oxygen,Water,WaterScale,FirstWater,SecondWater;
             internal Exchange(double level,double x,double y,HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
                 Level=level;Oxygen=Checked(x+y);
-                Water=Checked(first.NetWater(x)+second.NetWater(y));
+                FirstWater=first.NetWater(x);SecondWater=second.NetWater(y);
+                Water=Checked(FirstWater+SecondWater);
                 WaterScale=Math.Max(Math.Abs(Water),Math.Max(first.NetWater(0),second.NetWater(0)));
             }
             internal double WaterAt(double oxygen,Exchange other){
@@ -297,6 +298,42 @@ namespace Tunek
             }
             return energies;
         }
+        // Water lost relative to the start, measured at the two step
+        // boundaries. This also covers the interior if rates are constant
+        // within each step. No claim about unmeasured within-step peaks.
+        static double PeakAt(Exchange a,Exchange b,double t){
+            double first=LevelAt(a.FirstWater,b.FirstWater,t);
+            double total=LevelAt(a.Water,b.Water,t);
+            return Math.Max(0,Math.Max(first,total));
+        }
+        internal static Limits[] PeakDeficit(double start,Limits middle,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second,
+            Limits oxygenMl,Limits netWaterMg){
+            oxygenMl.Nonnegative();
+            var points=Corners(start,middle,end,first,second);
+            if(points==null)return new Limits[0];
+            var parts=new Limits[points.Length-1];
+            int count=0;
+            for(int i=1;i<points.Length;i++){
+                var a=points[i-1];var b=points[i];
+                var allowed=JointFractions(a,b,oxygenMl,netWaterMg);
+                if(!allowed.HasValue)continue;
+                double left=allowed.Value.Low.Value,right=allowed.Value.High.Value;
+                double x=PeakAt(a,b,left),y=PeakAt(a,b,right);
+                double low=Math.Min(x,y);
+                // Before clamping to zero, the larger of two affine
+                // deficits can have an interior minimum where the second
+                // step changes sign. Its maximum is at an endpoint.
+                if(a.SecondWater<0&&b.SecondWater>0||a.SecondWater>0&&b.SecondWater<0){
+                    double scale=Math.Max(Math.Abs(a.SecondWater),Math.Abs(b.SecondWater));
+                    double s=a.SecondWater/scale;
+                    double cross=s/(s-b.SecondWater/scale);
+                    if(cross>left&&cross<right)low=Math.Min(low,PeakAt(a,b,cross));
+                }
+                parts[count++]=new Limits(low,Math.Max(x,y));
+            }
+            return MergeWater(parts,count);
+        }
         // A lower bound on total oxygen can cut out the middle of
         // the path. Only merge water ranges that really meet. Empty
         // means incompatible, not zero evaporative loss.
@@ -332,6 +369,9 @@ namespace Tunek
                 }
                 parts[count++]=new Limits(Math.Min(x,y),Math.Max(x,y));
             }
+            return MergeWater(parts,count);
+        }
+        static Limits[] MergeWater(Limits[] parts,int count){
             Array.Sort(parts,0,count,System.Collections.Generic.Comparer<Limits>.Create(
                 (a,b)=>a.Low.Value.CompareTo(b.Low.Value)));
             int n=0;

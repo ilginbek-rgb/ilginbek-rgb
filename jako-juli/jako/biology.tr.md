@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son ölçümden önceki su açığı
+
+Modelin su dengesi yeniden sıfıra gelene kadar ne kadar açık oluşmuş olabilir? [İki adımlı hesap](src/FlightWork.cs) buharlaşan sudan metabolizmanın ürettiği suyu çıkarıyor. İlk ve ikinci adımın kayıpları W₁ ve W₂ ise üç ölçüm noktasındaki en büyük açık max(0, W₁, W₁ + W₂) olur. Her adımda kayıp hızı sabitse en büyük açık bu noktalardan birinde gerçekleşir. Hız değişiyorsa arada daha yüksek bir değer gözden kaçabilir.
+
+Örnekte mekanik enerji 0’dan 2 J/kg’a çıkıyor. Toplam oksijen tüketimi 1,5 mL/kg. Her iki adımda da bir mL oksijenden 4 J enerji elde ediliyor. Buharlaşma için suyun miligramı başına 2 J gerekiyor. Sırasıyla 0,5 ve 0,75 mg/kg su buharlaşıyor. Bir mL oksijen başına 0,5 ve 1 mg su üretiliyor. Kuru ısı aktarımı ile ısı depolamanın toplamı ilk adımda 1, ikincide 0,5 J/kg.
+
+| Ara enerji (J/kg) | İlk kayıp (mg/kg) | Sondaki net kayıp (mg/kg) | En büyük açık (mg/kg) |
+|---:|---:|---:|---:|
+| 0 | 0,25 | 0 | 0,25 |
+| 1 | 0,125 | 0,125 | 0,125 |
+| 2 | 0 | 0,25 | 0,25 |
+
+Yalnızca iki uç enerji değerine bakarsak en düşük tepeyi kaçırırız. Bu değer, ikinci adımda net su kazanımının kayba dönüştüğü noktada ortaya çıkıyor. [51.840 yapay örneğin](tests/CoolingPairChecks.cs) 1.381’inde aynı uçuşta önce açık oluşması ve sonunda net kaybın sıfır veya altında kalması mümkündü. 65 örnekte olası tepe değerleri iki ayrı aralığa düştü. [Örneği `-Peak` ile çıkar](tests/Measure-Oxygen.ps1).
+
+[Muhabbet kuşlarıyla yapılan rüzgâr tüneli çalışması](https://doi.org/10.1242/jeb.48.1.67) ve [iki Avustralya papağanı türündeki soğuma ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) karşılaştırma sağlıyor. Katsayıları örnek için seçtik. Bu kısmi dengeden bir Afrika grisinin vücudundaki su miktarını veya susama hissini çıkaramayız.
+
 ## Olası iki hız aralığı
 
 Kuş iki uçuş adımı arasında saniyede 1,1 metre hızla gidiyor olabilir mi? Yanıt, yüksekliğini ne kadar kesin bildiğimize bağlı.
