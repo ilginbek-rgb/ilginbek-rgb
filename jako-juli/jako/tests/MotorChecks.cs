@@ -521,10 +521,13 @@ namespace Tunek
             PlantarAfferentChecks();
             PlantarRangeChecks();
             DigitWindowChecks();
+            ToeSequenceChecks();
+            RestingExchangeChecks();
             EvaporationChecks();
             MissingPadChecks();
             HeatWaterChecks();
             MovingSupportChecks();
+            VariableSpeedChecks();
             RestingBalanceChecks();
             GripPredictionChecks(Path.Combine(dir,"tutus"));
             WalkingGripRelease();

@@ -10,6 +10,12 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How much water carries the heat
+
+[McWhorter and colleagues](https://doi.org/10.1242/jeb.168930) measured resting metabolism and evaporation around the onset of panting in mulga parrots and galahs. The [calculation](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) uses their conversion of 2.406 J per mg of water and our example interval of 60 seconds. A galah group mean of 2.51 W of evaporative cooling corresponds to about 62.59 mg in that interval. The study-wide mean body mass covers seven birds. The power comparison covers four. We kept whole-bird units and left stored heat and net water change unknown. The [model](src/RestingExchange.cs) can convert powers to mass-specific rates when a matching mass is supplied.
+
+**Sensory timing.** In [Bengalese finch recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003256/), peak auditory responses depended on the interval between syllables. Figure 3 covers six transitions at 27 sites in three birds. The use of ordered events in our [toe predictor](src/ToeSequence.cs) is an analogy across senses. The study gives no tactile timing parameter for African greys. The quiet interval, forecast horizon and memory weights are engineering choices.
+
 ## Where the water went
 
 Two birds could lose the same amount of water by evaporation while losing different proportions through the skin. In our [calculation](src/HeatWaterBalance.cs), a measured total can stand alone. A positive total leaves both components unknown. If we have only the skin measurement, that term survives and the total stays unknown. Supplying the total and either component together raises an error. This prevents a second subtraction from the heat and water budgets.

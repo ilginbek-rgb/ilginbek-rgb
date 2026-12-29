@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static void QuietTicks(ToeSequence memory,int ticks){
+            for(int i=0;i<ticks;i++)memory.Tick(0);
+        }
+        static void ToeEvent(ToeSequence memory,int lead,int hits,int delay){
+            QuietTicks(memory,250);
+            memory.Tick(lead);
+            for(int i=1;i<=125;i++)memory.Tick(i==delay?hits:0);
+        }
+        static double?[][] ToeSequenceRows(){
+            var rows=new List<double?[]>();
+            for(int series=0;series<3;series++){
+                var memory=new ToeSequence();
+                for(int i=0;i<40;i++){
+                    int lead=1<<(i%2);
+                    bool flip=series==1?i>=20:series==2&&(i/2)%2==1;
+                    int hits=((lead==1)^flip)?4:8;
+                    ToeEvent(memory,lead,hits,100);
+                    var score=memory.Last;
+                    rows.Add(new double?[]{series,i+1,lead,hits,score.HasValue?score.Value.Pooled:(double?)null,
+                        score.HasValue?score.Value.ByLead:(double?)null,score.HasValue?score.Value.Recent:(double?)null});
+                }
+                if(memory.Completed!=40||memory.Scored!=38)throw new Exception("Unexpected evidence count");
+            }
+            return rows.ToArray();
+        }
+        static bool NearToe(double actual,double expected){return Math.Abs(actual-expected)<1e-10;}
+        // Test the whole chain from pressure ramps to relay cells and scores.
+        static PlantarAfferents ToeRamps(int step,int repeat){
+            var a=new PlantarAfferents();
+            var loads=new double[PlantarAfferents.Pads];
+            for(int ms=0;ms<=4000;ms+=step){
+                int phase=ms%1000;
+                SetDigitLoad(loads,0,0,.72*Math.Max(0,1-Math.Abs(phase-300)/50.0));
+                SetDigitLoad(loads,0,2,.72*Math.Max(0,1-Math.Abs(phase-400)/50.0));
+                for(int i=0;i<repeat;i++)a.Observe(ms/1000.0,loads);
+            }
+            return a;
+        }
+        static void ToeSequenceChecks(){
+            var a=new ToeSequence();
+            QuietTicks(a,249);a.Tick(1);QuietTicks(a,125);
+            Check(a.Completed==0&&!a.Mean.HasValue,"Yetersiz sessizlik ilk olayı ve ölçülmeyen puanı üretmiyor");
+            a.Interrupt();QuietTicks(a,250);a.Tick(3);QuietTicks(a,124);
+            bool before=a.Completed==0;
+            a.Tick(4);
+            Check(before&&a.Completed==1&&!a.Last.HasValue&&a.Scored==0,
+                "İlk eşzamanlı parmak grubu 125 ms tamamlanmadan öğrenilmiyor ve kendini puanlamıyor");
+            QuietTicks(a,250);a.Tick(3);
+            for(int i=1;i<=125;i++)a.Tick(7);
+            Check(a.Scored==1&&NearToe(a.Last.Value.ByLead,1.0/9)&&NearToe(a.Last.Value.Pooled,1.0/9),
+                "İlk atımdan 125 ms sonraki sinyal geçerli, yinelemeler ve öncülerin tekrarları tek örneğe dönüşüyor");
+            ToeEvent(a,15,0,50);
+            Check(a.Completed==2&&a.Scored==1,"Dört parmak aynı anda başlayınca izlenecek başka parmak kalmıyor");
+            ToeEvent(a,5,0,1);
+            Check(a.Completed==3&&a.Scored==1&&!a.Last.HasValue,
+                "Farklı öncü grubu önceki tek parmağın veya eşzamanlı grubun puanını devralmıyor");
+            var b=new ToeSequence();
+            ToeEvent(b,7,0,10);b.Tick(8);
+            ToeEvent(b,7,8,1);
+            Check(b.Scored==1&&NearToe(b.Last.Value.ByLead,4.0/9),
+                "126. milisaniyedeki atım dışarıda kalıyor, ilk milisaniyedeki atım içeride");
+            QuietTicks(b,250);b.Tick(7);b.Tick(8);QuietTicks(b,123);b.Interrupt();
+            QuietTicks(b,250);b.Tick(7);QuietTicks(b,125);
+            Check(b.Completed==3&&b.Scored==2&&NearToe(b.Last.Value.ByLead,.25),
+                "Kesilen tahmin sayılmıyor, daha önce tamamlanan iki örneğin bilgisi kalıyor");
+            var rows=ToeSequenceRows();
+            var means=new double[3,3];
+            bool complete=rows.Length==120;
+            foreach(var r in rows){
+                for(int k=0;k<3;k++){
+                    complete&=r[4+k].HasValue==(r[1]>2);
+                    if(r[4+k].HasValue)means[(int)r[0].Value,k]+=r[4+k].Value/38;
+                }
+            }
+            Check(complete&&NearToe(means[0,0],.183534519461488)&&NearToe(means[0,1],.0183384640846931)&&
+                NearToe(means[0,2],.0294553035270763),"Kararlı sırada öncüye göre tahminlerin hatası ayak ortalamasından düşük");
+            Check(NearToe(means[1,0],means[0,0])&&NearToe(means[1,1],.188437932011895)&&
+                NearToe(means[1,2],.118343161731741),"Sıra tersine döndüğünde yakın örnekler daha hızlı uyum sağlıyor");
+            Check(NearToe(means[2,0],means[0,0])&&NearToe(means[2,1],.195347365575378)&&
+                NearToe(means[2,2],.209833651757556),"Dengeli karşı örnekte ilk parmağa göre ayırmak hata payını artırabiliyor");
+            bool ramps=true;
+            foreach(int step in new[]{1,10,25,50})foreach(int repeat in new[]{1,5}){
+                var pads=ToeRamps(step,repeat);
+                var stream=pads.Sequence(0);
+                ramps&=stream.Completed==4&&stream.Scored==3&&pads.Sequence(1).Completed==0&&
+                    stream.Mean.HasValue&&NearToe(stream.Mean.Value.ByLead,(1.0/9+1.0/16+1.0/25)/3);
+            }
+            Check(ramps,"Basınçtan atıma dört örnekleme aralığı ve aynı kareyi beş kez okuma üç tahmini değiştirmiyor");
+            var g=ToeRamps(50,1);
+            var input=new double[PlantarAfferents.Pads];
+            g.Observe(4.1,input);g.Observe(4.2,input);
+            SetDigitLoad(input,0,0,.72);
+            g.Observe(4.25,input);
+            g.Observe(4.5,input);
+            g.Observe(4.6,input);g.Observe(4.7,input);g.Observe(4.8,input);
+            Check(g.Sequence(0).Completed==4&&g.Sequence(0).Scored==3&&!g.Sequence(0).Last.HasValue,
+                "Gerçek aktarım dizisindeki ölçüm boşluğu yarım olayı ve anlık puanı temizliyor");
+        }
+    }
+}

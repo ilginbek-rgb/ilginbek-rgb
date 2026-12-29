@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Does the first toe tell us what comes next?
+
+We gave the [sensory model](research.md#which-toes-follow) the same two starting patterns with three different follow-up sequences. When the rule stayed fixed, remembering the first toe cut the mean prediction error from 0.184 to 0.018. When the rule changed every two events, the simpler estimate won. The foot panel reports the errors for each foot separately. Only complete observations count.
+
+We also checked [whole-bird cooling](biology.md#how-much-water-carries-the-heat) against a study of two Australian parrots and [varying entry speed](research.md#entry-speed-on-a-moving-branch) in isolated geometry. The public build passed 166 technical checks. The running session and all movement decisions stayed untouched.
+
 ## 29 December 2026 · Which toe felt the load first?
 
 Two toes took the same load a tenth of a second apart. We swapped them. All five counts for the foot stayed exactly the same. In the new [quarter-second record](research.md#two-toes-one-total), the first rising pulse on toe 1 moved from 30 to 130 ms. The foot panel now shows the sustained count and the first rising pulse for each toe. These are synthetic inputs. We did not observe a landing.

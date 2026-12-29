@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which toes follow
+
+For each foot the [predictor](src/ToeSequence.cs) waits for 250 ms without rising pulses. The first rising pulse starts a group that includes every toe firing in that millisecond. For every other toe it estimates whether a rising pulse will arrive in the next 125 ms. A second spike from the same toe adds no evidence. With four leaders there is nothing to predict. A gap cancels an unfinished observation. The session keeps completed counts in memory.
+
+All three estimates use (hits + 1) / (eligible observations + 2). The first pools observations for that toe across starting groups. The second keeps groups separate. The third gives earlier observations in the same group half their weight after four further matching events. We freeze the estimates at onset, score the mean squared error over eligible toes, then update the counts. A new group contributes its first example only to learning. The [panel](src/CareReading.cs#L116-L125) averages equally over scored events. Smaller is better.
+
+| Artificial sequence | Pooled | By starting group | Recent |
+|---|---:|---:|---:|
+| Stable | 0.18353 | 0.01834 | 0.02946 |
+| Reversed after 20 | 0.18353 | 0.18844 | 0.11834 |
+| Reversed every two | 0.18353 | 0.19535 | 0.20983 |
+
+The [control](tests/ToeSequenceChecks.cs) alternates leaders 1 and 2. Toes 3 and 4 follow respectively after 100 ms, with the mapping changed as shown. Each series has 40 events, 38 scored. The balanced case shows the cost of retaining an unhelpful distinction. In a separate pressure test, reading each sample five times preserved the same three scores at 1, 10, 25 and 50 ms steps. The millisecond grid interpolates between measured endpoints. These times belong to the simulation.
+
+Look just at events 21–40 after the reversal. The recent estimate scored 0.18578, ahead of the long history at 0.32723 but behind pooling at 0.17349. The full-series average hides this cost. The score concerns a reconstructed pulse stream. A measured frame can bound both the first pulse and a later one.
+
+The first-response comparisons in [*The Alex Studies*, chapter 1](https://ereader.perlego.com/1/book/1812692/7) informed the ordering of scoring and learning. The task here assesses sensory prediction alone. [Export the three series](tests/Measure-ToeSequence.ps1) with `-ChecksFolder` pointing to the test build.
+
+## Entry speed on a moving branch
+
+The [geometry check](tests/VariableSpeedChecks.cs) keeps the current endpoint and tangent fixed within each comparison. Horizontal speed follows 385 + 65 cos(2πt / 0.8) px/s. We integrate it for position, then compare the exact speed with the previous sample and a 25 ms backward average. With 8 px horizontal branch motion the largest changes in the upper edge of the body box were 0.82853, 0.44497 and 0.22581 px for the previous sample at 10, 20 and 40 Hz. The 25 ms average gave 0.11292 px at all three rates in this sweep.
+
+The [1,008 rows](tests/Measure-VariableSpeed.ps1) also cover a fixed endpoint and vertical branch motion. Each compares 81 positions. This measures a projection error under prescribed motion. It cannot explain a jump in the running app on its own. No route or flight controls changed.
+
 ## Two toes, one total
 
 A foot can report 36 rising pulses while hiding which toe responded first. We raised three simulated pads on each of two toes from 0 to 0.72 over 50 ms, starting at 250 and 350 ms. Swapping the loads left every foot total unchanged in the interval (250, 500] ms.
@@ -24,7 +48,7 @@ A foot can report 36 rising pulses while hiding which toe responded first. We ra
 | Rising pulses | 19 | 17 | 36 |
 | First rising pulse, ms from window start | 30 | 130 | 30 |
 
-The [relay history](src/PlantarAfferents.cs#L52-L89) now preserves four toe bits in each millisecond per foot and channel. The [foot tooltip](src/CareReading.cs#L107-L121) shows the first rising pulse still in the window. It can change as older spikes expire. It gives no absolute time of physical contact. A dash means no rising pulse. A gap requires a new complete window.
+The [relay history](src/PlantarAfferents.cs#L52-L91) now preserves four toe bits in each millisecond per foot and channel. The [foot tooltip](src/CareReading.cs#L107-L126) shows the first rising pulse still in the window. It can change as older spikes expire. It gives no absolute time of physical contact. A dash means no rising pulse. A gap requires a new complete window.
 
 The [checks](tests/DigitWindowChecks.cs) cover 24 ordered placements at 1, 10 and 50 ms sampling intervals. Two brief loads 50 ms apart also gave equal rising counts while preserving their timing difference. [Export the 40 rows](tests/Measure-DigitWindow.ps1) with the same `-ChecksFolder` as the other probes. All 196 prior pressure rows and 1,233 branch geometry rows matched the previous build byte for byte.
 
@@ -52,7 +76,7 @@ We kept the original sustained channel and added a more sensitive and a less sen
 
 ## A load and its change
 
-[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L121).
+[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L126).
 
 ![One digit, three channels and seven quarter-second windows.](plantar.svg)
 

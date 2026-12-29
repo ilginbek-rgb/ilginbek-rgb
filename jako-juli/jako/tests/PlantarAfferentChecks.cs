@@ -86,6 +86,14 @@ namespace Tunek
             Check(visible&&spikes>0&&spikes==units.Pulses(0,0)&&units.ElapsedMs==500&&
                 b.Seed==seed&&b.Mind.Intention==intention&&b.Action==action&&b.Target==target,
                 "Gerçek modelde bası duyusu salt okunuyor, panelin yenilenmesi atım, karar veya hedef üretmiyor");
+            bool blank=!read(true).Contains("Ortalama tahmin hatası");
+            ToeEvent(units.Sequence(0),3,4,50);
+            ToeEvent(units.Sequence(0),3,4,50);
+            string shown=read(true);
+            Check(blank&&shown.Contains("Ortalama tahmin hatası")&&shown.Contains("1 olay")&&shown==read(true)&&
+                !read(false).Contains("Ortalama tahmin hatası")&&units.Sequence(0).Scored==1&&
+                b.Seed==seed&&b.Mind.Intention==intention&&b.Action==action&&b.Target==target,
+                "Sıra tahmini yalnızca puanlanan olaydan sonra görünüyor ve yeniden okumak kanıt eklemiyor");
             b.Room.Blocked=true;At(b,4.55);soles.Observe(b,m,utc);
             bool lost=!units.Ready(4.55)&&units.ElapsedMs==0&&units.Pulses(0,0)==0;
             foreach(var f in m.Feet)f.Load=0;

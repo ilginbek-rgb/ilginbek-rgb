@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi parmaklar izliyor
+
+[Tahmin devresi](src/ToeSequence.cs) her ayakta 250 ms boyunca artış atımı olmamasını bekliyor. Sonraki ilk artışta aynı milisaniyede atım üreten parmaklar tek grup sayılıyor. Geri kalan her parmak için önümüzdeki 125 ms içinde artış atımı gelme olasılığı hesaplanıyor. Aynı parmağın yinelenen atımları tek gözlem. Dört parmak birlikte başlarsa tahmin edilecek parmak kalmıyor. Ölçüm kesilirse yarım olay iptal ediliyor. Tamamlanmış gözlemlerin sayıları oturum boyunca korunuyor.
+
+Üç hesapta da (atım görülen olay + 1) / (değerlendirilebilir olay + 2) oranını kullanıyoruz. Birincisi her parmağın tüm başlangıç gruplarını birleştiriyor. İkincisi grupları ayırıyor. Üçüncüsünde aynı gruptan dört yeni olay tamamlanınca eski gözlemin ağırlığı yarıya iniyor. İlk atımda tahminleri sabitliyoruz. Sonrasında diğer parmakların hata karelerinin ortalamasını alıp en son sayaçları güncelliyoruz. Yeni bir grubun ilk örneği sadece öğrenmeye katılıyor. [Gösterge](src/CareReading.cs#L116-L125) puanlanan olayları eşit ağırlıkla ortalıyor. Hatanın düşük olması daha isabetli bir tahmini gösteriyor.
+
+| Yapay sıra | Genel | Başlangıç grubuna göre | Yakın geçmiş ağırlıklı |
+|---|---:|---:|---:|
+| Sabit | 0,18353 | 0,01834 | 0,02946 |
+| 20. olaydan sonra ters | 0,18353 | 0,18844 | 0,11834 |
+| İki olayda bir ters | 0,18353 | 0,19535 | 0,20983 |
+
+[Karşılaştırmada](tests/ToeSequenceChecks.cs) 1. ve 2. parmaklar sırayla başlıyor. 100 ms sonra sırasıyla 3. veya 4. parmak geliyor. Eşleşme tablodaki gibi değişiyor. Her dizide 40 olayın 38’i puanlandı. Son satır, bilgi sağlamayan bir ayrımın hatayı büyütebildiğini gösteriyor. Ayrı bir basınç kontrolünde 1, 10, 25 ve 50 ms aralıklı her örneği beş kez okumak aynı üç puanı verdi. Milisaniyelik değerler iki ölçüm arasından hesaplanıyor. Süreler simülasyona ait.
+
+Sadece tersine dönüşten sonraki 21–40. olaylara bakınca yakın geçmişin hatası 0,18578 oldu. Bu değer tüm geçmişi kullanan 0,32723’ten iyi, genel hesabın 0,17349 değerinden kötü. Dizinin ortalaması bu farkı gizliyor. Puan, ölçümler arasında hesaplanan atımlara ait. Aynı kare hem ilk hem sonraki atımın hesabında kullanılabilir.
+
+[*The Alex Studies* kitabının 1. bölümündeki](https://ereader.perlego.com/1/book/1812692/7) ilk yanıt karşılaştırmaları, puanlama ve öğrenmenin sırasına esin verdi. Burada yalnızca duyu sinyalinin tahminini ölçüyoruz. [Üç diziyi çıkarmak](tests/Measure-ToeSequence.ps1) için derlenen test klasörü `-ChecksFolder` ile veriliyor.
+
+## Hareketli dala yaklaşma hızı
+
+[Geometri kontrolünde](tests/VariableSpeedChecks.cs) her karşılaştırmada dalın güncel konumu ve yolun teğeti sabit. Yatay hız 385 + 65 cos(2πt / 0,8) px/s ifadesini izliyor. Konumu hızın integralinden hesapladık. Anlık hızı önceki örnekle ve son 25 ms’nin ortalamasıyla karşılaştırdık. Yatayda 8 piksel salınan dalda önceki örneği kullanınca gövde çerçevesinin üst kenarında 10, 20 ve 40 Hz için en fazla 0,82853, 0,44497 ve 0,22581 piksel fark oluştu. Bu taramada 25 ms ortalamasıyla üçünde de en büyük fark 0,11292 pikseldi.
+
+[1.008 satırlık ölçüm](tests/Measure-VariableSpeed.ps1) sabit dal ve düşey salınımı da içeriyor. Her satır 81 konumu karşılaştırıyor. Bu değerler önceden belirlenmiş hareketteki izdüşüm farkını gösteriyor. Ekrandaki sıçramanın nedenini tek başına açıklamıyor. Rota ve uçuş denetimi değişmedi.
+
 ## Aynı toplam iki parmak
 
 Bir ayağın 36 artış atımı üretmesi, hangi parmağın önce tepki verdiğini göstermiyor. İki parmağın üçer basınç noktasındaki yapay yükü 50 ms içinde 0’dan 0,72’ye yükselttik. Artışlar 250. ve 350. milisaniyelerde başladı. Parmakların sırasını değiştirince (250, 500] ms aralığındaki ayak toplamları aynı kaldı.
@@ -24,7 +48,7 @@ Bir ayağın 36 artış atımı üretmesi, hangi parmağın önce tepki verdiği
 | Artış atımları | 19 | 17 | 36 |
 | Aralığın başından ilk artış atımına kadar geçen süre (ms) | 30 | 130 | 30 |
 
-[Atım belleği](src/PlantarAfferents.cs#L52-L89) artık her milisaniyede her ayak ve kanal için dört parmağı dört ayrı bitte tutuyor. [Ayak göstergesi](src/CareReading.cs#L107-L121) geçerli aralıktaki ilk artış atımını gösteriyor. En eski atım aralıktan çıkınca bu değer değişebilir. Fiziksel temasın tam başlangıcı bu ölçümden anlaşılamaz. Çizgi, o aralıkta artış atımı olmadığını gösteriyor. Ölçüm kesilirse yeni bir tam aralık bekleniyor.
+[Atım belleği](src/PlantarAfferents.cs#L52-L91) artık her milisaniyede her ayak ve kanal için dört parmağı dört ayrı bitte tutuyor. [Ayak göstergesi](src/CareReading.cs#L107-L126) geçerli aralıktaki ilk artış atımını gösteriyor. En eski atım aralıktan çıkınca bu değer değişebilir. Fiziksel temasın tam başlangıcı bu ölçümden anlaşılamaz. Çizgi, o aralıkta artış atımı olmadığını gösteriyor. Ölçüm kesilirse yeni bir tam aralık bekleniyor.
 
 [Kontroller](tests/DigitWindowChecks.cs) 24 farklı yerleşimi 1, 10 ve 50 ms örnekleme aralıklarında kapsıyor. İki kısa yükte artış atımlarının sayısı eşitken bile aralarındaki 50 ms fark okunabildi. [40 satırlık ölçümü](tests/Measure-DigitWindow.ps1) almak için diğer hesaplarla aynı `-ChecksFolder` parametresi kullanılıyor. Önceki 196 basınç ve 1.233 dal geometrisi satırının her baytı önceki sürümle aynı kaldı.
 
@@ -52,7 +76,7 @@ Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup e
 
 ## Yük ve yük değişimi
 
-[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L121) görebilirsin.
+[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L126) görebilirsin.
 
 ![Bir parmak, üç kanal ve her biri çeyrek saniye süren yedi pencere.](plantar.svg)
 

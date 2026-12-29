@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was verrät die erste Zehe über die nächste?
+
+Im [Sinnesmodell](research.de.md#welche-zehen-folgen) kombinierten wir dieselben beiden Anfangsmuster mit drei verschiedenen Folgen. Bei fester Zuordnung sank der mittlere Vorhersagefehler von 0,184 auf 0,018, wenn die erste Zehe bekannt war. Wechselte die Zuordnung alle zwei Ereignisse, schnitt die einfachere Schätzung besser ab. Die Fußanzeige meldet die Fehler je Fuß. Nur vollständige Beobachtungen zählen.
+
+Außerdem verglichen wir die [Kühlung pro Vogel](biology.de.md#wie-viel-wasser-die-wärme-abführt) mit einer Studie an zwei australischen Papageienarten und untersuchten [wechselnde Anfluggeschwindigkeiten](research.de.md#anfluggeschwindigkeit-am-bewegten-ast) in isolierter Geometrie. Die öffentliche Fassung bestand 166 technische Prüfungen. Die laufende Sitzung und alle Bewegungsentscheidungen blieben unberührt.
+
 ## 29. Dezember 2026 · Welche Zehe spürte die Last zuerst?
 
 Zwei Zehen wurden im Abstand einer Zehntelsekunde gleich belastet. Wir vertauschten die Reihenfolge. Alle fünf Impulszahlen für den Fuß blieben gleich. Im neuen [Zeitfenster](research.de.md#zwei-zehen-eine-summe) verschob sich der erste Anstiegsimpuls an Zehe 1 von 30 auf 130 ms. Die Fußanzeige zeigt jetzt für jede Zehe die Zahl der Dauerimpulse und den Zeitpunkt des ersten Anstiegsimpulses. Das Beispiel beruht auf künstlichen Lasten. Eine Landung haben wir dabei nicht beobachtet.

@@ -10,6 +10,12 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie viel Wasser die Wärme abführt
+
+[McWhorter und Kollegen](https://doi.org/10.1242/jeb.168930) untersuchten Ruhestoffwechsel und Verdunstung bei *Psephotellus varius* und Rosakakadus vor und nach Beginn des Hechelns. Die [Rechnung](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) verwendet ihre Umrechnung von 2,406 J pro mg Wasser und unser Beispielintervall von 60 Sekunden. Beim Rosakakadu entsprechen durchschnittlich 2,51 W Kühlleistung etwa 62,59 mg Wasser in diesem Zeitraum. Das mittlere Körpergewicht bezieht sich auf sieben Tiere, der Leistungsvergleich auf vier. Wir blieben bei Werten pro Vogel. Gespeicherte Wärme und Nettowasseränderung bleiben offen. Mit einer passenden Masse kann das [Modell](src/RestingExchange.cs) die Leistungen auf ein Kilogramm umrechnen.
+
+**Zeitliche Abfolge.** In [Ableitungen bei Japanischen Mövchen](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003256/) hing das Maximum der Hörantwort vom zeitlichen Abstand zwischen Silben ab. Abbildung 3 umfasst sechs Übergänge an 27 Messstellen in drei Vögeln. Die zeitliche Ordnung in unserem [Zehenmodell](src/ToeSequence.cs) ist eine Analogie zwischen Sinnen. Die Studie liefert keine Zeitparameter für den Tastsinn von Graupapageien. Ruhezeit, Vorhersagefenster und Gewichtung haben wir für das Modell gewählt.
+
 ## Wo das Wasser bleibt
 
 Bei gleicher Gesamtverdunstung können die Anteile von Haut und Atmung verschieden sein. In der [Rechnung](src/HeatWaterBalance.cs) genügt eine gemessene Gesamtrate. Bei positivem Wert bleiben beide Anteile unbekannt. Liegt allein die Messung der Haut vor, bleibt sie erhalten und die Summe offen. Wer den Gesamtwert und zugleich eine Teilrate einträgt, erhält eine Fehlermeldung. So geht derselbe Verlust nur einmal in die Wärmebilanz und die Wasserbilanz ein.

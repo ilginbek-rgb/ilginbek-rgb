@@ -54,6 +54,8 @@ namespace Tunek
         const int Toes=4;
         readonly byte[] history=new byte[WindowMs*2*Channels];
         readonly int[] digitTotals=new int[2*Channels*Toes];
+        readonly ToeSequence[] sequences={new ToeSequence(),new ToeSequence()};
+        internal ToeSequence Sequence(int foot){return sequences[foot];}
         double start,previous;
         bool valid;
         internal long ElapsedMs {get;private set;}
@@ -93,6 +95,7 @@ namespace Tunek
         internal void Clear(){
             if(!valid)return;
             valid=false;ElapsedMs=0;
+            foreach(var sequence in sequences)sequence.Interrupt();
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
@@ -162,6 +165,8 @@ namespace Tunek
                     history[slot+channel]|=(byte)(1<<toe);
                 }
             }
+            // Read only the finished millisecond, after all simultaneous spikes.
+            for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1]);
         }
     }
 }

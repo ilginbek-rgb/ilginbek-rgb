@@ -17,21 +17,23 @@ namespace Tunek
             return SweepSpeed*(SweepSeconds-time)*span.X/span.LengthSquared;
         }
         internal double[] SupportSlice(int hz,int axis,int tick){
-            const double scale=176;
             double t=tick/(double)hz;
             var span=ToSupport(axis,t);
-            var end=(Point)span;
+            // The previous rate comes from the same analytic track one tick
+            // earlier. No sampling delay is applied to the endpoint itself.
+            double oldTime=(tick-1)/(double)hz;
+            double prior=ProjectedEntry(ToSupport(axis,oldTime),oldTime);
+            double updated=ProjectedEntry(span,t);
+            return CompareEntry(hz,axis,t,(Point)span,prior,updated);
+        }
+        double[] CompareEntry(int hz,int axis,double t,Point end,double prior,double updated){
+            const double scale=176;
             ProjectionCase(0,3,1,scale);
             projectedRise=scale;
             localFlight=new FlightPath(new FlightPlan{From=Place.Tunek,To=Place.Suluk,Mass=380},7);
             routeStart=.31+(FlightPath.Contact-.31)*(t/SweepSeconds);
             IntegratePath(end,0);
             var box=new Rect(-scale/2,-scale,scale,scale);
-            // The previous rate comes from the same analytic track one tick
-            // earlier. No sampling delay is applied to the endpoint itself.
-            double oldTime=(tick-1)/(double)hz;
-            double prior=ProjectedEntry(ToSupport(axis,oldTime),oldTime);
-            double updated=ProjectedEntry(span,t);
             double peak=0,where=0,total=0;
             for(int i=0;i<=80;i++){
                 double u=i/80.0;
@@ -39,7 +41,7 @@ namespace Tunek
                 double before=UnraisedBody(end,box,0,routeStart,u).Top;
                 entryRate=updated;
                 double delta=Math.Abs(UnraisedBody(end,box,0,routeStart,u).Top-before);
-                if(!SensoryTrace.Finite(delta)||((axis==0||i==0||i==80)&&delta>1e-8))
+                if(!SensoryTrace.Finite(delta)||((i==0||i==80)&&delta>1e-8))
                     throw new Exception("Invalid control or endpoint");
                 if(delta>peak){peak=delta;where=u;}
                 total+=delta;

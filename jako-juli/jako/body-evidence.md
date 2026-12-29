@@ -18,6 +18,24 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Melopsittacus undulatus* | Two birds. At 35 km/h and 18–20 °C measured evaporative loss and calculated net loss were 20.4 and 11 mg per gram of body mass per hour. | [Tucker, abstract](https://doi.org/10.1242/jeb.48.1.67) |
 | *Melopsittacus undulatus* | Seven males at rest overnight, 28 repeated measurements per temperature across four humidity conditions. The study measured total evaporation. An iterative model estimated a 30% cutaneous share at 20 °C and 53% at 30 °C, assuming saturated exhaled air. | [Eto et al., methods and §3a](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) |
 | *Zenaida asiatica mearnsii* | Fourteen doves, seven per acclimation group and five from each group at each temperature. The nominal 45 °C air temperature averaged 45.9 °C. The table keeps each mean and its published 95% confidence interval half-width separate. | [McKechnie & Wolf, methods and Fig. 1A–C](https://doi.org/10.1242/jeb.00757) |
+| *Psephotellus varius*, *Eolophus roseicapilla* | The study included 17 mulga parrots and 7 galahs. The before/after comparison at stable air temperature reports metabolic and evaporative powers for 10 and 4 birds respectively. Each power is a whole-bird mean ± SD. | [McWhorter et al. 2018, methods and Table 2, note c](https://doi.org/10.1242/jeb.168930) |
+
+## Whole birds · Ganze Vögel · Kuş başına değerler
+
+[Source values and SD](body-evidence.csv) · [Calculation](src/RestingExchange.cs) · [Checks](tests/RestingExchangeChecks.cs) · [Export](tests/Measure-RestingExchange.ps1)
+
+| Species | Panting onset | Resting W | Evaporative W | Metabolic J | Cooling J | Evaporated mg |
+|---|---|---:|---:|---:|---:|---:|
+| *P. varius* | Before | 0.65 | 0.32 | 39.0 | 19.2 | 7.98 |
+| *P. varius* | After | 0.73 | 0.55 | 43.8 | 33.0 | 13.72 |
+| *E. roseicapilla* | Before | 2.32 | 1.26 | 139.2 | 75.6 | 31.42 |
+| *E. roseicapilla* | After | 2.50 | 2.51 | 150.0 | 150.6 | 62.59 |
+
+**EN** · We multiply each rounded mean power by an illustrative 60 seconds. Dividing cooling by 2.406 J/mg reverses the [authors’ conversion](https://doi.org/10.1242/jeb.168930). This recovers approximate water loss from the same observation. It gives no independent measurement. The last row gives 2.51 ÷ 2.50 = 1.004. The published mean of individual ratios is 0.98. Averaging before division can change the result. Dry heat exchange, other water losses and gains remain open.
+
+**DE** · Wir multiplizieren die gerundeten mittleren Leistungen mit beispielhaften 60 Sekunden. Die Division der Verdunstungswärme durch 2,406 J/mg kehrt die [Umrechnung der Autoren](https://doi.org/10.1242/jeb.168930) um. Die so geschätzte Wassermenge stammt aus derselben Messung. In der letzten Zeile ergibt 2,51 ÷ 2,50 den Wert 1,004. Das publizierte Mittel der Einzelquotienten beträgt 0,98. Die Reihenfolge von Mittelwertbildung und Division ist wichtig. Trockener Wärmeaustausch, weitere Wasserverluste und Wasserzufuhr bleiben offen.
+
+**TR** · Yuvarlanmış ortalama güçleri örnek olarak 60 saniye ile çarptık. Buharlaşmayla taşınan ısıyı 2,406 J/mg değerine bölerek [makaledeki dönüşümü](https://doi.org/10.1242/jeb.168930) tersine çevirdik. Yaklaşık su kaybı aynı ölçümden türedi. Son satırda 2,51 ÷ 2,50 işlemi 1,004 veriyor. Araştırmacıların kuş başına hesaplanan oranlar için bildirdiği ortalama 0,98. Önce ortalama almak sonucu değiştirebiliyor. Buharlaşma dışındaki ısı alışverişi, diğer su kayıpları ve su alımı belirsiz.
 
 ## Skin and breathing · Haut und Atmung · Deri ve solunum
 

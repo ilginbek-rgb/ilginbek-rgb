@@ -10,6 +10,12 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Buharlaşan su ve ısı
+
+[McWhorter ve arkadaşları](https://doi.org/10.1242/jeb.168930), iki papağan türünde hızlı soluma başlamadan hemen önce ve başladıktan sonra dinlenme metabolizmasını ve buharlaşmayı inceledi. [Hesapta](body-evidence.md#whole-birds--ganze-vögel--kuş-başına-değerler) makalenin 2,406 J/mg dönüşüm katsayısını ve örnek olarak seçtiğimiz 60 saniyeyi kullandık. Pembe kakadularda ortalama 2,51 W soğutma gücü bu süre içinde yaklaşık 62,59 mg suya karşılık geliyor. Vücut kütlesi ortalaması yedi kuştan, güç karşılaştırması dört kuştan geliyor. Kuş başına değerleri koruduk. Depolanan ısı ve net su değişimi belirsiz kaldı. Aynı ölçüme ait kütle biliniyorsa [model](src/RestingExchange.cs) kilogram başına değerlere geçebiliyor.
+
+**Duyusal zamanlama.** [Bengal ispinozlarında yapılan bir çalışmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003256/) işitsel yanıtın zirvesi heceler arasındaki süreyle ilişkiliydi. Üçüncü şekilde üç kuştan 27 kayıt noktası ve altı geçiş inceleniyor. [Parmak tahmininde](src/ToeSequence.cs) olay sırasını dikkate almak farklı duyular arasında kurduğumuz bir benzetme. Çalışma Afrika grilerinin dokunma zamanlamasını vermiyor. Sessizlik süresini, tahmin aralığını ve geçmişin ağırlığını model için seçtik.
+
 ## Su hangi yoldan kayboluyor
 
 İki kuş aynı miktarda su buharlaştırsa bile derinin payı farklı olabilir. [Hesap](src/HeatWaterBalance.cs) yalnızca toplam ölçümle çalışabiliyor. Toplam sıfırdan büyükse iki yolun payı bilinmiyor. Sadece deriden kayıp ölçülmüşse o değer korunuyor, toplam belirsiz kalıyor. Toplamla birlikte bir bileşen daha girilirse hesap hata veriyor. Böylece aynı kaybı ısı ve su dengesinden iki kez düşmüyoruz.

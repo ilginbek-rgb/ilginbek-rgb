@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Önce hangi parmağın yük aldığı önemli mi?
+
+[Duyu modelinde](research.tr.md#hangi-parmaklar-izliyor) aynı iki başlangıcı üç farklı sırayla eşleştirdik. Sıra sabitken ilk parmağı hesaba katmak ortalama tahmin hatasını 0,184’ten 0,018’e indirdi. Eşleşme iki olayda bir değiştiğinde daha basit tahmin kazandı. Ayak göstergesinde her ayağın hatası ayrı görünüyor. Yalnızca tamamlanan gözlemler sayılıyor.
+
+Ayrıca iki Avustralya papağanı türündeki [buharlaşmayla soğumayı](biology.tr.md#buharlaşan-su-ve-ısı) inceledik. [Değişken yaklaşma hızının](research.tr.md#hareketli-dala-yaklaşma-hızı) etkisini ayrı bir geometri hesabında ölçtük. Açık kaynak sürümü 166 teknik kontrolden geçti. Çalışan oturuma ve hareket kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Yük önce hangi parmağa bindi?
 
 İki parmağa saniyenin onda biri arayla aynı yükü verdik. Sırayı değiştirince ayağın beş kanalındaki toplamların hiçbiri değişmedi. Yeni [çeyrek saniyelik kayıtta](research.tr.md#aynı-toplam-iki-parmak) ise birinci parmağın ilk artış atımı 30. milisaniyeden 130. milisaniyeye geçti. Ayak göstergesinin açıklamasında artık her parmağın sürekli bası atımlarını ve ilk artış zamanını ayrı ayrı görebiliyoruz. Bu örnekte yapay yükler kullandık. Canlı bir iniş gözlemi yapmadık.

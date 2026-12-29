@@ -116,6 +116,11 @@ namespace Tunek
                     r.FootDetail+="\nEşik grupları aynı yükü ayrı ayrı ölçer. Atımlar toplanmaz.";
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
+                    if(pads.Sequence(0).Scored>0||pads.Sequence(1).Scored>0){
+                        r.FootDetail+="\n125 ms içinde diğer parmaklarda artış · Ortalama tahmin hatası (0 en iyi)";
+                        r.FootDetail+="\nGenel / ilk parmaklara göre / yakın geçmiş · Bu oturum";
+                        r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0))+"    Sağ  "+SequenceLine(pads.Sequence(1));
+                    }
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }
@@ -192,6 +197,12 @@ namespace Tunek
             r.Low=alerts.Count!=0;
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
+        }
+        static string SequenceLine(ToeSequence sequence){
+            var loss=sequence.Mean;
+            if(!loss.HasValue)return "–";
+            return string.Format(Tr,"{0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
+                loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,sequence.Scored);
         }
         static string DigitLine(PlantarAfferents pads,double now,int foot,bool rising){
             string[] values=new string[4];

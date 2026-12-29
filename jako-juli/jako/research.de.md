@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Zehen folgen
+
+Die [Vorhersage](src/ToeSequence.cs) wartet je Fuß auf 250 ms ohne Anstiegsimpulse. Alle Zehen, die beim nächsten Anstieg in derselben Millisekunde feuern, bilden eine Gruppe. Für jede übrige Zehe schätzen wir die Wahrscheinlichkeit eines Anstiegsimpulses in den folgenden 125 ms. Wiederholte Impulse zählen nur einmal. Beginnen alle vier Zehen gemeinsam, bleibt keine Vorhersage. Eine Messlücke verwirft den offenen Fall. Abgeschlossene Beobachtungen bleiben für diese Sitzung erhalten.
+
+Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). Die erste fasst je Zehe alle Anfangsgruppen zusammen. Die zweite trennt die Gruppen. Bei der dritten halbiert sich das Gewicht einer früheren Beobachtung nach vier weiteren passenden Ereignissen. Wir halten die Vorhersagen beim ersten Impuls fest, berechnen den mittleren quadratischen Fehler über die übrigen Zehen und aktualisieren erst danach die Zähler. Das erste Beispiel einer Gruppe dient nur zum Lernen. Die [Anzeige](src/CareReading.cs#L116-L125) gewichtet jedes bewertete Ereignis gleich. Kleinere Fehler sind besser.
+
+| Künstliche Folge | Zusammen | Nach Anfangsgruppe | Jüngere Ereignisse stärker gewichtet |
+|---|---:|---:|---:|
+| Stabile Zuordnung | 0,18353 | 0,01834 | 0,02946 |
+| Wechsel nach 20 | 0,18353 | 0,18844 | 0,11834 |
+| Wechsel alle zwei | 0,18353 | 0,19535 | 0,20983 |
+
+In der [Kontrolle](tests/ToeSequenceChecks.cs) beginnen abwechselnd Zehen 1 und 2. Nach 100 ms folgt jeweils Zehe 3 oder 4. Die Zuordnung wechselt wie angegeben. Jede Reihe umfasst 40 Ereignisse, davon 38 bewertet. Die letzte Reihe zeigt, wie eine Aufteilung ohne Vorhersagewert die Fehler erhöht. Im separaten Drucktest blieben die drei Bewertungen bei 1, 10, 25 und 50 ms Abtastabstand auch nach fünffachem Einlesen jedes Werts gleich. Das Millisekundenraster interpoliert zwischen Messungen. Die Zeitwerte gehören zur Simulation.
+
+Betrachtet man nur die Ereignisse 21–40 nach dem Wechsel, erzielt die jüngere Geschichte 0,18578. Das ist besser als 0,32723 mit der gesamten Vorgeschichte, aber schlechter als 0,17349 beim Zusammenfassen. Der Gesamtdurchschnitt verdeckt diesen Nachteil. Die Bewertung gilt für rekonstruierte Impulse. Ein Messwert kann in die Berechnung des ersten und eines späteren Impulses eingehen.
+
+Die Auswertung erster Antworten in [*The Alex Studies*, Kapitel 1](https://ereader.perlego.com/1/book/1812692/7) regte die Reihenfolge von Bewertung und Lernen an. Hier messen wir allein die Vorhersage von Sinnesignalen. Der [Export](tests/Measure-ToeSequence.ps1) erhält den Testordner über `-ChecksFolder`.
+
+## Anfluggeschwindigkeit am bewegten Ast
+
+Die [Geometrieprüfung](tests/VariableSpeedChecks.cs) hält Endpunkt und Tangente innerhalb jedes Vergleichs fest. Die horizontale Geschwindigkeit folgt 385 + 65 cos(2πt / 0,8) px/s. Wir integrieren sie für die Position und vergleichen den exakten Wert mit dem vorigen Messwert und einem rückblickenden Mittel über 25 ms. Bei 8 px horizontaler Astbewegung änderte sich die Oberkante des Körperrahmens mit dem vorigen Messwert um höchstens 0,82853, 0,44497 und 0,22581 px bei 10, 20 und 40 Hz. Beim 25-ms-Mittel waren es hier jeweils 0,11292 px.
+
+Die [1.008 Zeilen](tests/Measure-VariableSpeed.ps1) umfassen auch einen festen Endpunkt und vertikale Astbewegung. Jede Zeile vergleicht 81 Positionen. Die Werte beschreiben einen Projektionsfehler bei vorgegebener Bewegung. Allein erklären sie keinen Sprung in der laufenden Anwendung. Flugweg und Steuerung blieben unverändert.
+
 ## Zwei Zehen, eine Summe
 
 36 Anstiegsimpulse am Fuß lassen offen, welche Zehe zuerst reagierte. An je drei Druckstellen zweier Zehen stieg die künstliche Last innerhalb von 50 ms von 0 auf 0,72. Die Anstiege begannen bei 250 und 350 ms. Nach Vertauschen der Zehen blieb im Zeitfenster (250, 500] ms jede Summe für den Fuß gleich.
@@ -24,7 +48,7 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Anstiegsimpulse | 19 | 17 | 36 |
 | Erster Anstiegsimpuls in ms ab Fensterbeginn | 30 | 130 | 30 |
 
-Der [Speicher](src/PlantarAfferents.cs#L52-L89) hält pro Millisekunde, Fuß und Kanal vier einzelne Bits für die Zehen fest. Die [Fußanzeige](src/CareReading.cs#L107-L121) zeigt den ersten Anstiegsimpuls im aktuellen Fenster. Wenn der älteste Impuls herausfällt, kann der Wert wechseln. Der tatsächliche Kontaktbeginn bleibt offen. Ein Strich bedeutet, dass es keinen Anstiegsimpuls gab. Nach einer Messlücke warten wir auf ein vollständiges Fenster.
+Der [Speicher](src/PlantarAfferents.cs#L52-L91) hält pro Millisekunde, Fuß und Kanal vier einzelne Bits für die Zehen fest. Die [Fußanzeige](src/CareReading.cs#L107-L126) zeigt den ersten Anstiegsimpuls im aktuellen Fenster. Wenn der älteste Impuls herausfällt, kann der Wert wechseln. Der tatsächliche Kontaktbeginn bleibt offen. Ein Strich bedeutet, dass es keinen Anstiegsimpuls gab. Nach einer Messlücke warten wir auf ein vollständiges Fenster.
 
 Die [Prüfungen](tests/DigitWindowChecks.cs) umfassen 24 Anordnungen bei 1, 10 und 50 ms Abtastabstand. Bei zwei kurzen Reizen im Abstand von 50 ms blieben die Anstiegsimpulse gleich zahlreich und ihr zeitlicher Abstand messbar. Der [Export für 40 Zeilen](tests/Measure-DigitWindow.ps1) verwendet denselben Parameter `-ChecksFolder` wie die anderen Messungen. Die bisherigen 196 Druckzeilen und 1.233 Geometriezeilen stimmten bytegenau mit der vorigen Fassung überein.
 
@@ -52,7 +76,7 @@ Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwe
 
 ## Last und Lastwechsel
 
-[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L121).
+[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L126).
 
 ![Eine Zehe, drei Kanäle und sieben Zeitfenster von je einer Viertelsekunde.](plantar.svg)
 
