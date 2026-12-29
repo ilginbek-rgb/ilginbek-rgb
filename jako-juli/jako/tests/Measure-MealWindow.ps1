@@ -1,11 +1,28 @@
 # Static pellet fixture. Default indices count 10 ms. With -Lift use
 # the indicated rate and the integrated neck. Empty fields are missing.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Lift,[switch]$Inclination)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Lift,[switch]$Inclination,[switch]$Profile)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if (@($Lift,$Inclination,$Profile | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Profile) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BackProfileRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Fill = $row[0]
+            Start = $row[1]
+            TimeMs = [int]$row[2]
+            ViewDegrees = [int]$row[3]
+            Visit = [int]$row[4]
+            Inside = [bool]$row[5]
+            AxisDegrees = $row[6]
+            ProfileDegrees = $row[7]
+            ShortProfileDegrees = $row[8]
+        }
+    }
+    return
+}
 if ($Inclination) {
-    if ($Lift) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BillInclinationRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
         [pscustomobject]@{
@@ -36,6 +53,10 @@ if ($Lift) {
             NeckPctBowlDiameter = $row[8]
             UpdatedMean = $row[9]
             ErrorAgainstPriorMean = $(if ($row[3] -gt 1) { $row[10] })
+            PelvisError = $(if ($row[3] -gt 1) { $row[11] })
+            RotationError = $(if ($row[3] -gt 1) { $row[12] })
+            NeckError = $(if ($row[3] -gt 1) { $row[13] })
+            CancelledError = $(if ($row[3] -gt 1) { $row[14] })
         }
     }
     return

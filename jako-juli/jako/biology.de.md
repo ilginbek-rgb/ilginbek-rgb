@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn sich zwei Fehler aufheben
+
+In einer simulierten Mahlzeit stieg der Schnabel fast genauso weit wie im Mittel der beiden vorherigen Durchgänge. Zur Höhe trug die Rumpfdrehung mehr bei und die Bewegung relativ zum Rumpf weniger. Das [Körpergedächtnis](src/BillLift.cs) vergleicht jeden Anteil mit seinem bisherigen Mittel, bevor sich alle drei Mittelwerte gemeinsam ändern. Jede Rückkehr zählt einmal. Die [Anzeige](src/CareReading.cs) zeigt, wie weit sich gegenläufige Abweichungen aufheben.
+
+| Abweichung vom bisherigen Mittel | Prozentpunkte des Napfdurchmessers |
+|---|---:|
+| Becken | +0,0001 |
+| Rumpfdrehung | +2,4654 |
+| Hals einschließlich Kopfkorrekturen | −2,4882 |
+| Gesamt | −0,0227 |
+
+Dieser Ausgleich war der größte von 72 Vergleichen. Er trat bei 100 Hz, Füllstand 1 und Start 1193 bei der dritten Rückkehr auf. Die betragsmäßig kleinere Summe der positiven und negativen Abweichungen lag bei 2,4655 Punkten. [Export mit `-Lift`](tests/Measure-MealWindow.ps1). [Getrennte Messungen von Kopf und Rumpf bei Tauben](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) gaben den Anstoß zur Unterscheidung. Die Mittelwertbildung ist eine Modellannahme. Sie misst keine Muskelkräfte und gibt keine Bewegung vor.
+
+### Passen zwei Schätzungen der Kühlung zusammen?
+
+Im [vorigen Beispiel](#wenn-die-kühlung-vom-nächsten-abschnitt-abhängt) hatten zwei Flugabschnitte jeweils einen möglichen Verdunstungsbereich. Jetzt lässt sich die Verdunstung [für jeden Abschnitt](src/HeatWaterBalance.cs) zusätzlich eingrenzen. Der Sauerstoffverbrauch muss zum gemessenen Verlust und zur Wasserbilanz passen. Die Energiebilanz muss Verdunstungskühlung, trockenen Wärmeaustausch, Wärmespeicherung und mechanische Arbeit gemeinsam erfassen.
+
+Bei Verlusten X und Y in mg/kg liegen die Arbeitsgrenzen im Beispiel bei 2 − 2X und 2Y − 1 J/kg. Die gemeinsame Energie am Übergang muss zwischen 5,5 − 2Y und 2,5 − 2X J/kg liegen. Y − X muss also mindestens 1,5 mg/kg betragen. Von 121 Paaren in Schritten von 0,05 mg/kg erfüllen 66 diese Bedingung. Bei X von 0,25 bis 0,50 und Y von 1,50 bis 1,75 bleibt nur das Paar (0,25 und 1,75) übrig. Damit liegt die Energie am Übergang bei 2 J/kg.
+
+Eine [unabhängige Rastersuche](tests/CoolingPairChecks.cs) ergab in allen 226.800 Kombinationen aus Grenzen und Koeffizienten dasselbe Ergebnis. [Export mit `-Pair`](tests/Measure-Oxygen.ps1). Gemessen wurden [Kühlung bei zwei australischen Papageienarten in Ruhe](https://pubmed.ncbi.nlm.nih.gov/29440360/) und [Flugmechanik bei vier Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/). Alle Zahlen in dieser getrennten Rechnung sind Beispielwerte. Hier wurde kein Flug eines Graupapageis vermessen.
+
 ## Drei Anteile am Anheben
 
 **Befunde.** [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und Nerven in den Schnäbeln zweier Graupapageien. Eine [Studie mit Tauben auf einer bewegten Plattform](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) erfasste Kopf und Rumpf getrennt. Beide Studien lassen den Winkel beim Fressen und den Anteil des Halses am Anheben offen.

@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Der Rücken im Profil
+
+Bei [einem gefilmten Graupapagei](../boss.de.md#runde-1d-der-körper-richtet-sich-kaum-auf) unterschieden sich die Mediane des Rückenwinkels mit dem Schnabel im Napf und in den Pausen um 6°. Zur Kontrolle unserer Messpunkte projizierten wir das [bewegte Modell](src/Plumage.cs) aus drei festen Richtungen. Wir berechneten die Gelenke bei 100 Hz und erfassten die Oberfläche ab Zeitpunkt null bei 5 Hz. Pro Pelletreihe gingen die ersten vier Besuche und drei Pausen ein, insgesamt neun Reihen.
+
+Die [Profilberechnung](tests/BackProfileChecks.cs) projiziert Rumpf und angelegte Flügel orthografisch. An 15 gleichmäßig verteilten Punkten von 15 % bis 85 % der projizierten Becken-Hals-Achse sucht sie die äußerste Dreieckskante auf der Rückenseite und passt eine Gerade an. Die mittlere Ansicht blickt quer zur Linie vom Ast zum Napf. Separate Kopf- und Schwanzmodelle, Beine und Napf bleiben außen vor. Die Rechnung berücksichtigt weder Pixelrundung noch Verdeckung vor der Kamera. Die Tabelle zeigt die Unterschiede der Mediane je Reihe.
+
+| Ansicht | Rückenprofil | Kürzerer Abschnitt von 25 % bis 75 % |
+|---|---:|---:|
+| −30° | 15,64–16,74° | 14,05–15,50° |
+| Seite | 17,47–18,27° | 16,30–16,99° |
+| +30° | 15,53–16,15° | 14,07–14,82° |
+
+In der Seitenansicht lag der Median beim Eintauchen bei 19,33–20,17°, dazwischen bei 37,39–37,69°. Im Film waren es 19° und 25°. Besonders die Pausen verdienen einen genaueren Blick. Ein einzelnes Video mit anderen Messpunkten und unbekanntem Kamerawinkel liefert keinen Sollwinkel. [Export mit `-Profile`](tests/Measure-MealWindow.ps1).
+
+## Ein unklares erstes Bild
+
+Nach einer unklaren Form folgt ein eindeutig leeres Bild. Beide Aufnahmen entstanden vor der Worterkennung. Kam das leere Bild erst kurz danach an, konnte die [alte Berechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57d5bcbd6541dc56853c7355e5df71a47ebff248/jako-juli/jako/src/LanguageMemory.cs#L1396-L1408) das Wort verwerfen. [Kapitel 6 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) und [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) behandeln das Fehlen einer Gemeinsamkeit oder eines Unterschieds. Hier trennen wir eine beobachtete Abwesenheit von fehlenden Beobachtungen.
+
+[Bei der Worterkennung](src/SightForecast.cs) werden die Wahrscheinlichkeiten festgehalten. Für den Beginn darf ein bis dahin aufgenommenes Bild noch eintreffen. Die bisherige Liefergrenze von weniger als 2,5 Sekunden gilt weiter. Das jüngste dieser Bilder muss eindeutig sein. Eine spätere Aufnahme kann die Lücke nicht schließen. Ein Kamerawechsel bricht den Vergleich ab.
+
+Wir [variierten drei Bilder](tests/UnclearOpeningChecks.cs) mit den Zuständen leer, vorhanden und unklar, vier Lieferzeitpunkten relativ zur Erkennung und drei Ausgängen. Mit einem früheren klaren Bild zählte der alte Code 69 von 108 gültigen Fällen. Ohne dieses Bild waren es 57. Jetzt zählen in beiden Gruppen dieselben 108, darunter 72 bestätigte Sichtungen. Alle 648 Fälle stimmen mit der Referenz überein. Das prüft die Auswahl der Beobachtungen. Das Wortverständnis bleibt offen. [Export mit `-Unclear`](tests/Measure-SightForecast.ps1).
+
 ## Welches Bild eröffnet die Vorhersage?
 
 Eine Objektklasse erscheint, verschwindet vor der Worterkennung und taucht später zweimal auf. Die [alte Berechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) konnte die Klasse ausschließen, wenn die ersten Bilder verspätet eintrafen. Jedes nachgereichte Bild ergänzte die Ausschlüsse. Ein leeres Folgebild hob sie nicht auf.

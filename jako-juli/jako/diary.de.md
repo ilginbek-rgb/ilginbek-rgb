@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Richtet sich Jako zu weit auf?
+
+Der Rücken wirkt flacher, als die innere Körperachse vermuten lässt. In neun Modellreihen stieg die Neigung der Rückenlinie zwischen den Besuchen am Napf um **17,47–18,27°**. Für die Achse vom Becken zum Halsansatz ergaben dieselben Bilder **26,39–27,00°**. Auch der kleinere Wert wirft die Frage auf, wie weit sich der Körper in den Pausen aufrichtet.
+
+![Die gestrichelte Linie A zeigt die Achse, die durchgezogene Linie B das Rückenprofil. Vier Punktgruppen markieren die Besuche. Beide Kurven steigen in den drei Pausen.](back-profile.svg)
+
+**A** zeigt die innere Achse und **B** die an den Umriss angepasste Gerade. Jeder Punkt steht für eine Messung mit der Schnabelspitze unterhalb des Randes. Die Daten stammen aus dem [Modell mit Füllstand 20 und Start 37](research.de.md#der-rücken-im-profil). Wir haben keinen der beiden laufenden Vögel gefilmt. Bewegung und zeitlicher Ablauf blieben unverändert.
+
+Jakos [Körpergedächtnis](biology.de.md#wenn-sich-zwei-fehler-aufheben) kann nun zwei Wege unterscheiden, den Schnabel gleich hoch zu heben. Auch [gültige Wortbeobachtungen](research.de.md#ein-unklares-erstes-bild), die zuvor durch ein unklares erstes Bild verloren gingen, zählen jetzt mit.
+
 ## 29. Dezember 2026 · Wie viel hebt der Hals?
 
 Nach dem Futterkontakt hob sich Jakos Schnabel um mehr als einen Napfdurchmesser. In den [separaten Modellrechnungen](biology.de.md#drei-anteile-am-anheben) entfiel weniger als die Hälfte davon auf den Hals. Den größten Teil des Unterschieds zwischen fast leerem und vollem Napf erklärte die Halsbewegung.

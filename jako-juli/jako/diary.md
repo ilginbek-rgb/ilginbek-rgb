@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Does Jako straighten up too far?
+
+The back looks flatter than the internal axis suggests. In nine model runs the side profile rose by **17.47–18.27°** between visits to the bowl. The same frames gave **26.39–27.00°** along the axis from pelvis to neck. Even the smaller figure leaves a question about how far the body rises during the pauses.
+
+![Dashed line A shows the axis, solid line B the back profile. Four groups of dots mark the visits. Both curves rise in each of the three pauses.](back-profile.svg)
+
+**A** is the internal axis, **B** the fitted outline. Each dot marks one sample with the tip below the rim. This is the [model at fill 20 and start 37](research.md#the-back-in-profile), with no video of either running bird. We left the movement and its timing unchanged.
+
+Jako’s [body memory](biology.md#when-two-errors-cancel) can now distinguish two ways of lifting the bill to the same height. We also [recovered valid word observations](research.md#an-unclear-opening) lost when an ambiguous image arrived first.
+
 ## 29 December 2026 · How much of the lift comes from the neck?
 
 After contact with the food, Jako’s bill rose by more than a bowl diameter. In the [separate model runs](biology.md#three-parts-of-a-lift), the neck accounted for less than half of that rise. Most of the difference between a nearly empty bowl and a full one came from the neck.

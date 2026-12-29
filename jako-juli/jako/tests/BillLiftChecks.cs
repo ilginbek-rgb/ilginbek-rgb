@@ -41,13 +41,22 @@ namespace Tunek
                     sense.Observe(b.ObservationTime,tip,home,0,on,null,detail,p);
                     var lift=sense.Lift;
                     if(lift.Count==count)continue;
+                    if(count==0&&(lift.PartError.HasValue||lift.Cancelled.HasValue))throw new Exception("Untrained movement");
+                    if(count>0){
+                        var e=lift.PartError.Value;
+                        if(!Near(e.X+e.Y+e.Z,lift.Error.Value)||
+                            !Near(Math.Abs(lift.Error.Value)+2*lift.Cancelled.Value,Math.Abs(e.X)+Math.Abs(e.Y)+Math.Abs(e.Z)))
+                            throw new Exception("Component residuals");
+                    }
                     if(!on||lift.Count!=count+1||!Near(lift.Rise,lift.Base+lift.Rotation+lift.Neck)||
                         lift.Error.HasValue!=(count>0)||count>0&&!Near(lift.Error.Value,lift.Rise-sum/count))
                         throw new Exception("Posture memory");
                     sum+=lift.Rise;count++;
                     rows.Add(new[]{(double)hz,amount,onset,count,lift.Angle,lift.Rise*scale,
                         lift.Base*scale,lift.Rotation*scale,lift.Neck*scale,
-                        lift.Expected*scale,lift.Error.GetValueOrDefault()*scale});
+                        lift.Expected*scale,lift.Error.GetValueOrDefault()*scale,
+                        lift.PartError.GetValueOrDefault().X*scale,lift.PartError.GetValueOrDefault().Y*scale,
+                        lift.PartError.GetValueOrDefault().Z*scale,lift.Cancelled.GetValueOrDefault()*scale});
                 }
                 if(count!=5||b.Seed!=seed||b.Mind.Intention!=intent||b.Action!=Act.Yiyor||
                     b.Station!=Place.Yemlik||b.Target!=Place.Yemlik||b.Eaten!=0||b.Bowl[0]!=amount)
@@ -96,12 +105,31 @@ namespace Tunek
             return rows.ToArray();
         }
         static void BillLiftChecks(){
+            BackProfileChecks();
             var angles=BillInclinationRows();
             foreach(var r in angles)if(!(r[3]>=4&&r[4]>=1&&Math.Abs(r[6]-r[5]-r[7])<1e-10))
                 throw new Exception("Posture sample accounting");
             Check(angles.Length==180,"Dokuz duruş dizisinde saat 20 kez kaydırılıyor, her seferinde dört ziyaret ve üç ara ölçülüyor");
             var rows=BillLiftRows();
             Check(rows.Length==90,"90 dönüşte en yüksek noktadaki gaga hareketi üç katkının toplamı, tahmin önceden sabit");
+
+            // Equal rises, first by translation and then by motion relative
+            // to the trunk. One scalar average misses the full change.
+            var test=new BillLift();var up=new Vector3D(0,1,0);
+            var tr=Matrix3D.Identity;tr.Translate(up);
+            var neutral=new BillPosture(Matrix3D.Identity,FeedingPose.Pelvis);
+            test.Observe(false,true,false,neutral);
+            test.Observe(true,false,false,new BillPosture(tr,FeedingPose.Pelvis));
+            test.Observe(false,true,false,neutral);
+            test.Observe(true,false,false,new BillPosture(Matrix3D.Identity,FeedingPose.Pelvis+up));
+            test.Observe(false,true,false,neutral);
+            Check(test.Count==2&&Near(test.Error.Value,0)&&Near(test.Cancelled.Value,1)&&
+                Near(test.PartError.Value.X,-1)&&Near(test.PartError.Value.Z,1),
+                "Aynı yükselişte leğen kemiğinin yerini boyun alınca toplam hata sıfır, bileşenler farklı");
+            test.Observe(true,false,false,new BillPosture(tr,FeedingPose.Pelvis));
+            test.Observe(false,true,false,neutral);
+            Check(Near(test.Cancelled.Value,.5)&&Near(test.PartError.Value.X,.5)&&Near(test.PartError.Value.Z,-.5),
+                "Üçüncü gözlem yalnız önceki iki hareketi kullanıyor");
 
             // Independent counterfactuals. Change each transform first,
             // then take the mean of the two orders.
@@ -148,7 +176,7 @@ namespace Tunek
             var last=sense.Lift;
             Check(initial&&replaced&&first.Count==1&&!first.Error.HasValue&&Near(first.Rise,6)&&
                 last.Count==2&&Near(last.Error.Value,-4)&&Near(last.Expected,4)&&Near(last.Neck,2)&&
-                Near(last.Base,0)&&Near(last.Rotation,0),
+                Near(last.Base,0)&&Near(last.Rotation,0)&&Near(last.PartError.Value.Z,-4)&&Near(last.Cancelled.Value,0),
                 "İlk eksik temas sayılmıyor, aynı andaki düzeltme doruğu ve öğrenmeyi iki kez işlemiyor");
             pose(.12,3,false);bird.Bowl[0]=18;scene.Update(bird,m);
             pose(.13,4,false);pose(.14,1,true);

@@ -284,7 +284,9 @@ namespace Tunek
                     "\nKap çapına göre yüzde · leğen kemiği {2:0.0} · gövde dönüşü {3:0.0} · boyun {4:0.0}",
                     lift.Rise*units,lift.Angle,lift.Base*units,lift.Rotation*units,lift.Neck*units);
                 if(lift.Error.HasValue)line+=string.Format(Tr,
-                    "\nÖnceki yükselişlerin ortalamasından farkı · {0:+0.0;-0.0;0.0} puan",lift.Error.Value*units);
+                    "\nÖnceki yükselişlerin ortalamasından farkı · {0:+0.0;-0.0;0.0} puan"+
+                    "\nBirbirini dengeleyen hareket farkları · kap çapının %{1:0.0} kadarı",
+                    lift.Error.Value*units,lift.Cancelled.Value*units);
             }
             var gaps=bill.Pauses;
             if(gaps.Count>0){

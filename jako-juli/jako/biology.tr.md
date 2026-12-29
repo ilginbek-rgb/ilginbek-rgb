@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Farklar birbirini dengelediğinde
+
+Yapay bir öğünde gaga, önceki iki dönüşün ortalamasına çok yakın bir yüksekliğe çıktı. Bu kez gövde dönüşünün payı artmış, gövdeye göre hareketin payı azalmıştı. [Beden belleği](src/BillLift.cs) artık üç ortalamayı birlikte güncellemeden önce her bileşeni kendi geçmiş ortalamasıyla karşılaştırıyor. Her dönüş bir kez sayılıyor. [Panel](src/CareReading.cs) zıt yönlü farkların ne kadarının birbirini dengelediğini gösteriyor.
+
+| Önceki ortalamadan fark | Kap çapına göre yüzde puan |
+|---|---:|
+| Leğen kemiği | +0,0001 |
+| Gövde dönüşü | +2,4654 |
+| Baş düzeltmeleri dahil boyun | −2,4882 |
+| Toplam | −0,0227 |
+
+Bu örnek, 72 karşılaştırmada farkların birbirini en çok dengelediği andı. 100 Hz’de, doluluk 1 ve başlangıç 1193 olan dizinin üçüncü dönüşünde görüldü. Pozitif ve negatif farkları ayrı topladık. Mutlak değerce küçük olan toplam 2,4655 puandı. [Verileri `-Lift` ile çıkar](tests/Measure-MealWindow.ps1). [Güvercinlerde baş ve gövdenin ayrı ölçülmesi](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) bu ayrıma esin verdi. Ortalama alma kuralı bir model varsayımı. Kas kuvvetini ölçmüyor ve hareket komutu vermiyor.
+
+### İki soğuma tahmini birlikte mümkün mü?
+
+[Önceki örnekte](#soğuma-bir-sonraki-adıma-bağlıysa) iki uçuş aralığı için ayrı buharlaşma sınırları vardı. Artık [her aralığa](src/HeatWaterBalance.cs) buharlaşma için ölçüm sınırı da verilebiliyor. Oksijen tüketimi hem ölçülen kayıpla hem su dengesiyle uyumlu olmalı. Enerji hesabı buharlaşmayla soğumayı, kuru ısı alışverişini, depolanan ısıyı ve mekanik işi birlikte kapsıyor.
+
+Kayıplar mg/kg cinsinden X ve Y olduğunda bu örnekte iki iş tavanı 2 − 2X ve 2Y − 1 J/kg. Ortak ara enerji 5,5 − 2Y ile 2,5 − 2X J/kg arasında olmalı. Bu yüzden Y − X en az 1,5 mg/kg olmalı. 0,05 mg/kg adımlarla kurulan 121 çiftin 66’sı uyumlu. X’i 0,25–0,50 ve Y’yi 1,50–1,75 ile sınırladığımızda yalnızca X = 0,25 ve Y = 1,75 kalıyor. Bu durumda ara enerji 2 J/kg.
+
+[Bağımsız tarama](tests/CoolingPairChecks.cs) 226.800 sınır ve katsayı birleşiminin tamamında aynı sonucu verdi. [Çiftleri `-Pair` ile çıkar](tests/Measure-Oxygen.ps1). Araştırmacılar [iki Avustralya papağanı türünde dinlenme sırasında soğumayı](https://pubmed.ncbi.nlm.nih.gov/29440360/) ve [dört Pasifik papağancığında uçuş mekaniğini](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) ölçtü. Bu ayrı hesaptaki bütün sayılar örnek değerler. Burada bir Afrika grisinin uçuşunu ölçmedik.
+
 ## Yükselişin üç bileşeni
 
 **Bulgular.** [Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve sinirleri inceledi. [Hareketli bir platformdaki güvercinleri inceleyen araştırmacılar](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) baş ve gövde hareketlerini ayrı ayrı ölçtü. Bu iki çalışmadan yem yerken gövdenin hangi açıda duracağını veya boynun yükselişteki payını çıkaramıyoruz.

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="322" viewBox="0 0 880 322" role="img" aria-labelledby="name">
+  <title id="name">Model posture at 5 Hz. The internal body axis A and the side profile B rise between visits. Dots mark samples with the bill below the rim.</title>
+  <rect width="880" height="322" rx="14" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" font-size="16" fill="#263641">
+    <g font-weight="bold" font-size="19">
+      <path d="M66 27h39" stroke="#ad4426" stroke-dasharray="7 4" stroke-width="3"/><text x="116" y="34" fill="#ad4426">A</text>
+      <path d="M165 27h39" stroke="#00665e" stroke-width="3"/><text x="215" y="34" fill="#00665e">B</text>
+      <text x="827" y="34" text-anchor="end">5 Hz</text>
+    </g>
+    <path d="M64 260H829" fill="none" stroke="#d8d9d4"/><text x="50" y="265" text-anchor="end">10°</text>
+    <path d="M64 218.5H829" fill="none" stroke="#d8d9d4"/><text x="50" y="223.5" text-anchor="end">20°</text>
+    <path d="M64 177H829" fill="none" stroke="#d8d9d4"/><text x="50" y="182" text-anchor="end">30°</text>
+    <path d="M64 135.5H829" fill="none" stroke="#d8d9d4"/><text x="50" y="140.5" text-anchor="end">40°</text>
+    <path d="M64 94H829" fill="none" stroke="#d8d9d4"/><text x="50" y="99" text-anchor="end">50°</text>
+    <path d="M64 52.5H829" fill="none" stroke="#d8d9d4"/><text x="50" y="57.5" text-anchor="end">60°</text>
+    <text x="79" y="301" text-anchor="middle">1 s</text>
+    <text x="154" y="301" text-anchor="middle">2 s</text>
+    <text x="229" y="301" text-anchor="middle">3 s</text>
+    <text x="304" y="301" text-anchor="middle">4 s</text>
+    <text x="379" y="301" text-anchor="middle">5 s</text>
+    <text x="454" y="301" text-anchor="middle">6 s</text>
+    <text x="529" y="301" text-anchor="middle">7 s</text>
+    <text x="604" y="301" text-anchor="middle">8 s</text>
+    <text x="679" y="301" text-anchor="middle">9 s</text>
+    <text x="754" y="301" text-anchor="middle">10 s</text>
+    <g fill="none" stroke-linejoin="round" stroke-width="3">
+      <polyline stroke="#ad4426" stroke-dasharray="7 4" points="79,201.39 94,201.39 109,195.19 124,161.4 139,118.02 154,85.24 169,76.92 184,81.62 199,89.33 214,89.34 229,89.34 244,89.34 259,104.39 274,140.87 289,177.68 304,199.32 319,201.39 334,201.39 349,187.58 364,147.83 379,104.95 394,80.3 409,77.15 424,86.6 439,89.33 454,89.34 469,89.34 484,92.17 499,118.88 514,156.46 529,187.8 544,201.27 559,201.39 574,200.85 589,176.98 604,132.1 619,91.59 634,77.28 649,80.47 664,89.3 679,89.34 694,89.34 709,89.34 724,101.01 739,133.54 754,169.05 769,194.53 784,201.39 799,201.39 814,197.04"/>
+      <polyline stroke="#00665e" points="79,225.27 94,225.02 109,219.28 124,191.67 139,159.77 154,141.89 169,140.12 184,142.96 199,145.53 214,145.28 229,145.01 244,144.9 259,155.1 274,178.16 289,203.22 304,218.89 319,219.87 334,219.69 349,208.07 364,176.94 379,149.66 394,140.56 409,140.19 424,144.66 439,145.05 454,144.93 469,144.73 484,147.25 499,165.11 514,190.37 529,212.88 544,222.46 559,222.27 574,221.72 589,201.95 604,167.2 619,143.7 634,139.58 649,141.97 664,145.08 679,144.85 694,144.87 709,145 724,153.21 739,173.29 754,197.18 769,215.79 784,220.39 799,220.39 814,216.66"/>
+    </g>
+    <circle cx="79" cy="272" r="4" fill="#263641"/>
+    <circle cx="94" cy="272" r="4" fill="#263641"/>
+    <circle cx="109" cy="272" r="4" fill="#263641"/>
+    <circle cx="304" cy="272" r="4" fill="#263641"/>
+    <circle cx="319" cy="272" r="4" fill="#263641"/>
+    <circle cx="334" cy="272" r="4" fill="#263641"/>
+    <circle cx="544" cy="272" r="4" fill="#263641"/>
+    <circle cx="559" cy="272" r="4" fill="#263641"/>
+    <circle cx="574" cy="272" r="4" fill="#263641"/>
+    <circle cx="769" cy="272" r="4" fill="#263641"/>
+    <circle cx="784" cy="272" r="4" fill="#263641"/>
+    <circle cx="799" cy="272" r="4" fill="#263641"/>
+    <circle cx="814" cy="272" r="4" fill="#263641"/>
+  </g>
+</svg>

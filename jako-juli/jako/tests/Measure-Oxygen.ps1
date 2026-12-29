@@ -1,11 +1,28 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work,[switch]$Budget,[switch]$Envelope,[switch]$Pair)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work,$Budget,$Envelope,$Pair | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Pair) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('CoolingPairRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            FirstMinMgPerKg = $row[0]
+            FirstMaxMgPerKg = $row[1]
+            SecondMinMgPerKg = $row[2]
+            SecondMaxMgPerKg = $row[3]
+            FirstWorkCeilingJPerKg = $row[4]
+            SecondWorkCeilingJPerKg = $row[5]
+            Feasible = $null -ne $row[6]
+            MiddleMinJPerKg = $row[6]
+            MiddleMaxJPerKg = $row[7]
+        }
+    }
+    return
+}
 if ($Envelope) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('FlightEnvelopeRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

@@ -28,6 +28,7 @@ namespace Tunek
         }
         static void FlightBudgetChecks(){
             FlightEnvelopeChecks();
+            CoolingPairChecks();
             var rows=FlightBudgetRows();
             Check(rows[0][1]==2&&rows[0][2]==1&&rows[0][3]==5&&rows[0][4]==2.5&&rows[0][5]==3.5&&
                 rows[0][6]==0&&rows[1][1]==2&&rows[1][2]==3&&rows[1][3]==5&&rows[1][6]==1,

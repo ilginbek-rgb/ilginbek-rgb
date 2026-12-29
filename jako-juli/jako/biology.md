@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When two errors cancel
+
+In one synthetic meal, the bill rose almost exactly as far as on the previous two returns. Yet the rotation of the trunk contributed more and movement relative to the trunk contributed less. The [body trace](src/BillLift.cs) now compares each component with its own mean before updating all three together. One return adds one observation. The [panel](src/CareReading.cs) shows how much the opposite differences cancel.
+
+| Difference from the previous mean | Percentage points of bowl diameter |
+|---|---:|
+| Pelvis | +0.0001 |
+| Trunk rotation | +2.4654 |
+| Neck including head corrections | −2.4882 |
+| Total | −0.0227 |
+
+This was the largest cancellation among 72 comparisons, at 100 Hz, fill 1, start 1193, third return. The smaller of the positive and negative sums, taken in magnitude, was 2.4655 points. [Export with `-Lift`](tests/Measure-MealWindow.ps1). [Separate measurements of head and body in pigeons](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) motivated the distinction. The averaging rule is a model assumption. It estimates no muscle force and sends no motor command.
+
+### Can two cooling estimates coexist?
+
+The [earlier example](#when-cooling-depends-on-the-next-step) gave separate evaporation ranges for two flight intervals. Now [each interval](src/HeatWaterBalance.cs) can also take a bound on evaporation. Oxygen must allow both the measured loss and the water balance. The energy budget must cover evaporative cooling, dry heat exchange, heat storage and mechanical work.
+
+With losses X and Y in mg/kg, the two work ceilings in this example are 2 − 2X and 2Y − 1 J/kg. The shared intermediate energy must lie between 5.5 − 2Y and 2.5 − 2X J/kg. Therefore Y − X must reach 1.5 mg/kg. Of 121 pairs spaced by 0.05 mg/kg, 66 qualify. Restrict X to 0.25–0.50 and Y to 1.50–1.75 and only (0.25, 1.75) remains. It fixes the middle energy at 2 J/kg.
+
+An [independent grid search](tests/CoolingPairChecks.cs) agreed for all 226,800 sets of interval bounds and coefficients. [Export the pairs with `-Pair`](tests/Measure-Oxygen.ps1). Studies measured [cooling in two Australian parrots at rest](https://pubmed.ncbi.nlm.nih.gov/29440360/) and [flight mechanics in four Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/). All numbers in this offline example are illustrative. No flight in an African grey was measured here.
+
 ## Three parts of a lift
 
 **Evidence.** [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined bill papillae and nerves in two African greys. A [study of pigeons on a moving platform](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full) measured head and body movement separately. Neither study supplies a feeding angle or a fraction of lift to assign to the neck.

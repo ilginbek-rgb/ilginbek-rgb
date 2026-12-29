@@ -4,6 +4,16 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Jako gereğinden fazla mı doğruluyor?
+
+Sırt çizgisi, gövdenin iç eksenine göre daha yatay görünüyor. Dokuz model dizisinde Jako’nun yandan görülen sırt eğimi kaba iki ziyaret arasında **17,47–18,27°** arttı. Aynı karelerde leğen kemiğinden boyun köküne uzanan eksende artış **26,39–27,00°** oldu. Daha küçük değer bile aralarda gövdenin ne kadar doğrulduğunu araştırmak için bir neden.
+
+![Kesikli A çizgisi iç ekseni, kesintisiz B çizgisi sırt profilini gösteriyor. Dört nokta grubu ziyaretleri işaretliyor. Üç arada da iki eğri birlikte yükseliyor.](back-profile.svg)
+
+**A** iç ekseni, **B** sırtın dış çizgisine uydurulan doğruyu gösteriyor. Her nokta, gaga ucunun kap kenarının altında kaldığı bir örnek. Veriler [doluluk 20 ve başlangıç 37 ile hesaplanan modelden](research.tr.md#yandan-görülen-sırt-çizgisi) geliyor. Çalışan kuşları filme almadık. Hareketi ve zamanlamasını değiştirmedik.
+
+Jako’nun [beden belleği](biology.tr.md#farklar-birbirini-dengelediğinde) artık gaganın aynı yüksekliğe iki farklı yoldan çıkmasını ayırt edebiliyor. İlk görüntü belirsiz olduğunda kaybolan [geçerli sözcük gözlemlerini](research.tr.md#ilk-görüntü-belirsizse) de hesaba katabiliyor.
+
 ## 29 Aralık 2026 · Gaganın yükselişinde boynun payı ne kadar?
 
 Jako’nun gagası yeme değdikten sonra kabın çapından daha fazla yükseldi. [Ayrı model hesaplarında](biology.tr.md#yükselişin-üç-bileşeni) boynun bu yükselişteki payı yarıdan azdı. Kabın neredeyse boş olduğu durumla dolu olduğu durum arasındaki farkın büyük kısmı ise boyun hareketinden kaynaklandı.

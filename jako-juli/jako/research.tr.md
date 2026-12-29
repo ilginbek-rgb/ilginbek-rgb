@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yandan görülen sırt çizgisi
+
+[Kayda alınan tek bir Afrika grisinde](../boss.tr.md#tur-1d-gövde-neredeyse-hiç-doğrulmuyor) gaga kaptayken ve iki ziyaret arasındayken ölçülen sırt açılarının medyanları arasında 6° fark vardı. Ölçüm noktası seçiminin etkisini incelemek için [hareketli modeli](src/Plumage.cs) üç sabit yönden inceledik. Eklem konumlarını 100 Hz’de hesaplayıp yüzeyi sıfırıncı andan başlayarak 5 Hz’de örnekledik. Dokuz pelet dizisinin her birinde ilk dört ziyareti ve üç arayı kullandık.
+
+[Profil hesabı](tests/BackProfileChecks.cs) gövde ile kapalı kanatların paralel izdüşümünü alıyor. Görüntüdeki leğen kemiği ve boyun kökü arasındaki eksenin %15’inden %85’ine kadar eşit aralıklı 15 noktada sırt tarafındaki en dış üçgen kenarını buluyor. Bu noktalara bir doğru uyduruyor. Orta bakış yönü, daldan kaba uzanan çizgiye dik. Ayrı baş ve kuyruk yüzeyleri, bacaklar ve kap hesaba girmiyor. Piksele yuvarlama ve kamera önündeki örtülmeler de hesaba katılmıyor. Tabloda her dizinin kendi içindeki medyan farkları var.
+
+| Bakış yönü | Sırt profili | %25 ile %75 arasındaki kısa kesit |
+|---|---:|---:|
+| −30° | 15,64–16,74° | 14,05–15,50° |
+| Yan | 17,47–18,27° | 16,30–16,99° |
+| +30° | 15,53–16,15° | 14,07–14,82° |
+
+Yandan görünümde medyan, gaga kaptayken 19,33–20,17°, aralarda 37,39–37,69° idi. Filmde bu değerler 19° ve 25° olarak okunmuştu. Özellikle araları daha yakından incelemek gerekiyor. Ölçüm noktaları farklı, kamera açısı bilinmeyen tek bir video hedef açı belirlemek için yeterli değil. [Verileri `-Profile` ile çıkar](tests/Measure-MealWindow.ps1).
+
+## İlk görüntü belirsizse
+
+Belirsiz bir şeklin ardından boş olduğu açıkça görülen bir alan düşünelim. İki görüntü de sözcük tanınmadan önce alınmış olsun. Boş görüntü hemen sonrasında ulaşırsa [önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57d5bcbd6541dc56853c7355e5df71a47ebff248/jako-juli/jako/src/LanguageMemory.cs#L1396-L1408) sözcüğü değerlendirme dışında bırakabiliyordu. [The Alex Studies’in 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) ve [Pepperberg’in Alex ile yaptığı çalışma](https://pubmed.ncbi.nlm.nih.gov/16812572/) iki nesnede ortak veya farklı bir özelliğin bulunmamasını ele alıyor. Burada daha dar bir ayrım yapıyoruz. Bir nesnenin görünmediğini gözlemlemek ile gözlemin eksik kalmasını ayırıyoruz.
+
+[Sözcük tanındığında](src/SightForecast.cs) olasılıklar sabitleniyor. O ana kadar çekilen bir kare hâlâ yoldaysa beklenebiliyor. Görüntünün 2,5 saniyeden kısa sürede ulaşması gerekiyor. Bu karelerin en yenisi açık olmalı. Tanımadan sonra çekilen görüntü boşluğu dolduramıyor. Kamera değişimi karşılaştırmayı iptal ediyor.
+
+[Üç kareyi](tests/UnclearOpeningChecks.cs) boş, nesne var veya belirsiz olacak şekilde değiştirip dört farklı teslim düzeni ve üç sonuçla karşılaştırdık. Öncesinde açık bir kare varsa eski kod 108 geçerli durumdan 69’unu, yoksa 57’sini sayıyordu. Şimdi iki grupta da aynı 108 durum sayılıyor. Bunların 72’sinde nesnenin belirdiği doğrulandı. 648 durumun tümü beklenen sonuçla uyuşuyor. Bu sayılar hangi gözlemlerin hesaba katıldığını ölçüyor. Sözcüğün anlaşılıp anlaşılmadığı sorusu açık. [Verileri `-Unclear` ile çıkar](tests/Measure-SightForecast.ps1).
+
 ## Tahmini hangi görüntü başlatıyor?
 
 Bir nesne sınıfı görünsün, sözcük tanınmadan önce kaybolsun ve sonra iki kez daha belirsin. İlk görüntüler geç ulaştığında [eski hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) bu sınıfı değerlendirme dışında bırakabiliyordu. Geciken her kare yeni sınıfları dışlıyordu. Sonraki görüntüde kaybolanlar da dışarıda kalıyordu.

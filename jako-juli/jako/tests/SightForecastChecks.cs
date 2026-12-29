@@ -172,6 +172,7 @@ namespace Tunek
         }
         static void SightForecastChecks(string dir){
             OpeningSightChecks();
+            UnclearOpeningChecks();
             SightControlChecks();
             SightPairChecks();
             MatchedSightChecks();

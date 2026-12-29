@@ -1395,8 +1395,7 @@ namespace Tunek
         internal double Alert(double time){return time<decodedAt?0:interest*Math.Exp(-(time-attentionAt)/1.15);}
         void ForecastLaterObjects(LanguageMemory memory,SpeechEpisode item,double now){
             LaterObjects.Expire(now);
-            if(item.Tokens.Count!=1||!item.Clock.HasValue||item.OpeningSeries!=CameraSeries||
-                lastFieldUnresolved||lastCapture<seriesStart)return;
+            if(item.Tokens.Count!=1||!item.Clock.HasValue||item.OpeningSeries!=CameraSeries)return;
             var token=item.Tokens[0];
             var clock=item.Clock.Value;
             double first,end;
@@ -1405,7 +1404,9 @@ namespace Tunek
                 token.CoreEndSample.HasValue&&token.CoreEndSample.Value<Math.Round(token.End*Acoustics.Rate))return;
             var known=memory.Lookup(token.Key);
             if(known==null||WordClock.Interval(clock.EndOf(token),known.LastEvidence)<WordExperience.RepeatInterval)return;
-            LaterObjects.Start(known.Voice.Number,first,clock.CapturedAt(token.End),now,lastCapture,tracks.Keys);
+            // No usable frame yet is different from a clear view of an empty field.
+            LaterObjects.Start(known.Voice.Number,first,clock.CapturedAt(token.End),now,lastCapture,
+                lastFieldUnresolved||lastCapture<seriesStart?null:tracks.Keys);
         }
         public void Recognized(Bird bird,SpeechEpisode item,List<HeardWord> tokens)
         {

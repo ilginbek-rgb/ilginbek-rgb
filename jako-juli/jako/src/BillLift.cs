@@ -37,6 +37,18 @@ namespace Tunek
         internal double Angle {get;private set;}
         internal double Expected {get;private set;}
         internal double? Error {get;private set;}
+        Vector3D meanParts;
+        internal Vector3D? PartError {get;private set;}
+        // Opposite errors can cancel at the hook. Report the smaller of
+        // their positive and negative sums in the same units as tip height.
+        internal double? Cancelled {
+            get{
+                if(!PartError.HasValue)return null;
+                var e=PartError.Value;
+                return Math.Min(Math.Max(e.X,0)+Math.Max(e.Y,0)+Math.Max(e.Z,0),
+                    Math.Max(-e.X,0)+Math.Max(-e.Y,0)+Math.Max(-e.Z,0));
+            }
+        }
 
         void Finish(){
             // The product rule with endpoint means is exact even if
@@ -48,9 +60,14 @@ namespace Tunek
             Rise=high.Height-low.Height;
             // Evaluate the old estimate first. More frames in the same
             // run can refine the extrema but cannot add training examples.
-            if(Count>0)Error=Rise-Expected;
+            var parts=new Vector3D(Base,Rotation,Neck);
+            if(Count>0){
+                Error=Rise-Expected;
+                PartError=parts-meanParts;
+            }
             if(Count<int.MaxValue)Count++;
             Expected+=(Rise-Expected)/Count;
+            meanParts+=(parts-meanParts)/Count;
         }
         internal void Observe(bool? before,bool? hit,bool replaced,BillPosture? posture){
             if(!posture.HasValue||!posture.Value.Valid||!before.HasValue||!hit.HasValue){

@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The back in profile
+
+[One filmed African grey](../boss.md#round-1d-the-body-hardly-straightens) showed a 6° difference between median back angles with the bill inside the bowl and between visits. To check our choice of landmarks, we projected the [posed model](src/Plumage.cs) from three fixed directions. The joints ran at 100 Hz. The surface was sampled at 5 Hz, starting at time zero. We used the first four visits and three pauses in each of nine pellet runs.
+
+The [profile calculation](tests/BackProfileChecks.cs) projects the torso and folded wings orthographically. At 15 equally spaced points from 15% to 85% of the projected pelvis-to-neck axis, it finds the outermost triangle edge on the back side and fits a straight line. The central view looks across the line from perch to dish. Separate head and tail meshes, the legs and the dish are excluded. There is no pixel rounding or camera occlusion. The angles below are differences of medians within each run.
+
+| View | Back profile | Shorter fit from 25% to 75% |
+|---|---:|---:|
+| −30° | 15.64–16.74° | 14.05–15.50° |
+| Side | 17.47–18.27° | 16.30–16.99° |
+| +30° | 15.53–16.15° | 14.07–14.82° |
+
+In the side view the median was 19.33–20.17° inside and 37.39–37.69° between visits. In the film the corresponding readings were 19° and 25°. The pauses deserve closer study. One video with different landmarks and an unknown camera angle cannot set a target. [Export with `-Profile`](tests/Measure-MealWindow.ps1).
+
+## An unclear opening
+
+Imagine an ambiguous shape followed by a clear empty view, both captured before a word was recognized. If the empty image arrived just afterwards, the [previous calculation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57d5bcbd6541dc56853c7355e5df71a47ebff248/jako-juli/jako/src/LanguageMemory.cs#L1396-L1408) could discard the word. [Chapter 6 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) and [Pepperberg’s study of Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) concern the absence of a shared or differing attribute. Here we apply a narrower distinction between an observed absence and missing evidence.
+
+[At recognition](src/SightForecast.cs), probabilities are frozen. An opening may await a frame captured by that instant, subject to the existing delivery limit of less than 2.5 seconds. The latest such frame must be clear. A later capture cannot fill the gap. A camera change cancels the comparison.
+
+We [varied three images](tests/UnclearOpeningChecks.cs) among empty, present and ambiguous, four delivery splits and three outcomes. With an earlier clear frame the previous code counted 69 of 108 eligible trials. Without that frame it counted 57. Both groups now count the same 108, including 72 confirmed appearances. All 648 cases match the reference. These counts measure eligibility. Word comprehension remains untested. [Export with `-Unclear`](tests/Measure-SightForecast.ps1).
+
 ## Which image opens the forecast?
 
 Suppose a class appears, disappears before word recognition, then reappears twice. The [old forecast](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/295b1e53f964cc990f88dd5a20552eaf1c6b3709/jako-juli/jako/src/SightForecast.cs#L210-L225) could exclude the class if the early images arrived late. Each delayed frame added exclusions, including ones the next image had already cleared.

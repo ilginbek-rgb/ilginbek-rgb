@@ -198,9 +198,11 @@ namespace Tunek
         // coefficients and signed terms have the same units as in
         // SharedEvaporation. Require a finite oxygen ceiling and a lower
         // bound on dry exchange plus storage. Null means no solution.
+        // Optional evaporation bounds apply to the loss itself. Net water
+        // excludes metabolic production, so it cannot be clipped directly.
         internal static double? WorkCeiling(Limits oxygenMl,double dryAndStorageMinJ,Limits waterNetMg,
-            double energyJPerMl,double waterMgPerMl,double latentJPerMg){
-            oxygenMl.Nonnegative();
+            double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg=default(Limits)){
+            oxygenMl.Nonnegative();evaporationMg.Nonnegative();
             Validate(dryAndStorageMinJ,"dryAndStorageMinJ",true);
             Validate(energyJPerMl,"energyJPerMl");Validate(waterMgPerMl,"waterMgPerMl");
             Validate(latentJPerMg,"latentJPerMg");
@@ -209,21 +211,33 @@ namespace Tunek
             const double rounding=16*2.2204460492503131e-16;
             double e=energyJPerMl,w=waterMgPerMl,L=latentJPerMg;
             double lo=oxygenMl.Low??0,hi=oxygenMl.High.Value;
-            double produced=Finite(w*hi).Value;
-            // At least one choice of net water must allow evaporation >= 0.
-            if(waterNetMg.High<0){
-                double need=-waterNetMg.High.Value;
-                if(w==0||need-produced>rounding*need)return null;
-                lo=Math.Max(lo,Math.Min(hi,need/w));
+            double floor=evaporationMg.Low??0;
+            // Retain exactly those V for which wV + [net water] intersects
+            // the measured evaporation interval. Handle zero yield separately.
+            if(w==0){
+                if(waterNetMg.High<floor||waterNetMg.Low>evaporationMg.High)return null;
+            }else{
+                double top=Finite(w*hi).Value;
+                if(waterNetMg.High<floor){
+                    double need=Finite(floor-waterNetMg.High).Value;
+                    if(need-top>rounding*Math.Max(floor,need))return null;
+                    lo=Math.Max(lo,Math.Min(hi,need/w));
+                }
+                if(evaporationMg.High.HasValue&&waterNetMg.Low.HasValue){
+                    double room=Finite(evaporationMg.High-waterNetMg.Low).Value;
+                    double used=w*lo;
+                    if(used-room>rounding*Math.Max(used,evaporationMg.High.Value))return null;
+                    hi=Math.Max(lo,Math.Min(hi,room/w));
+                }
             }
-            // At each V choose the least evaporation compatible with water.
-            // Work increases up to the kink. Beyond it the slope is e-L*w.
+            // At each V choose the least compatible evaporation. Work
+            // increases up to the kink. Beyond it the slope is e-L*w.
             double v=hi;
             if(waterNetMg.Low.HasValue&&e<Finite(L*w).Value){
-                double threshold=-waterNetMg.Low.Value;
-                if(threshold<produced)v=threshold<=0?lo:Math.Min(hi,Math.Max(lo,threshold/w));
+                double threshold=Finite(floor-waterNetMg.Low).Value;
+                v=Math.Max(lo,Math.Min(hi,threshold/w));
             }
-            double loss=Math.Max(0,Finite(w*v+waterNetMg.Low)??0);
+            double loss=Math.Max(floor,Finite(w*v+waterNetMg.Low)??floor);
             double gain=Finite(e*v).Value,cooling=Finite(L*loss).Value;
             double result=Finite(gain-cooling-dryAndStorageMinJ).Value;
             // Keep a zero-work tie at the precision of the energy terms.

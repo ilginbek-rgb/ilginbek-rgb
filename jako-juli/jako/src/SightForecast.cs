@@ -123,6 +123,7 @@ namespace Tunek
         bool timingOpen;
         int word,frames;
         internal bool Active {get;private set;}
+        internal bool AwaitingOpening {get;private set;}
         internal long Completed {get;private set;}
         internal long Scored {get;private set;}
         internal double PooledError {get;private set;}
@@ -156,7 +157,7 @@ namespace Tunek
             CloseWindow();
         }
         void CloseWindow(){
-            Active=false;word=frames=0;
+            Active=AwaitingOpening=false;word=frames=0;
             Array.Clear(pending,0,pending.Length);
         }
         internal void Clear(){
@@ -173,20 +174,24 @@ namespace Tunek
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
-            // A new trial needs distinct sound and opening image evidence.
-            if(Active||number>=0||!SensoryTrace.Finite(decoded)||!SensoryTrace.Finite(capture)||
-                !(clipStart>=0&&clipStart<=decoded&&capture>=0&&capture<=decoded)||
-                !VisualClock.By(decoded,capture+LanguageScenes.SightLifetime)||
-                VisualClock.By(clipStart,lastEnd)||VisualClock.By(capture,lastEnd))return;
-            at=decoded;through=capture;end=decoded+LanguageScenes.Window;
+            // Freeze the sound forecast now. A frame taken before decode can
+            // still be in transit. A clear empty field is evidence. Missing
+            // and unresolved fields leave the opening undecided.
+            if(number>=0||!SensoryTrace.Finite(decoded)||!(clipStart>=0&&clipStart<=decoded)||
+                VisualClock.By(clipStart,lastEnd)||!(capture>=0&&capture<=decoded||
+                    capture==double.NegativeInfinity&&visible==null))return;
+            if(AwaitingOpening)Expire(decoded);
+            if(Active||AwaitingOpening)return;
+            at=decoded;end=decoded+LanguageScenes.Window;
             // Occurrence stays prospective from decode. Date onset from
             // the sound so that decoder latency cannot move the midpoint.
             timingMiddle=acousticEnd+LanguageScenes.Window*.5;
             timingEnd=acousticEnd+LanguageScenes.Window;
             timingOpen=SensoryTrace.Finite(acousticEnd)&&VisualClock.By(clipStart,acousticEnd)&&
                 VisualClock.By(acousticEnd,decoded)&&!VisualClock.By(timingMiddle,decoded);
-            word=number;Active=true;
-            foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
+            word=number;
+            SetOpening(capture,visible!=null);
+            if(Active)foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
             History[] prior;
             if(!learned.TryGetValue(number,out prior))return;
             // Eligibility and all probabilities are fixed before the outcome.
@@ -207,8 +212,24 @@ namespace Tunek
                 pending[k].Occurrence=prior[k].Occurrence.Compare(sequence[k].Outcomes.Context,matched,k);
             }
         }
+        void SetOpening(double capture,bool clear){
+            through=capture;
+            Active=clear&&capture>=0&&!VisualClock.By(capture,lastEnd)&&
+                VisualClock.By(at,capture+LanguageScenes.SightLifetime);
+            AwaitingOpening=!Active;
+        }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
-            if(!Active||!SensoryTrace.Finite(captured)||captured<=through)return;
+            if((!Active&&!AwaitingOpening)||!SensoryTrace.Finite(captured)||captured<=through)return;
+            // Captures arrive in increasing order and have passed the
+            // exclusive camera delay limit. An earlier ambiguity may be
+            // superseded only by a newer image taken no later than decode.
+            if(VisualClock.By(captured,at)){
+                SetOpening(captured,!unresolved&&items!=null);
+                for(int k=1;k<Kinds;k++)pending[k].Exclude=false;
+                if(Active)foreach(var item in items)if(item.Class>0&&item.Class<Kinds)pending[item.Class].Exclude=true;
+                return;
+            }
+            if(AwaitingOpening){Interrupt();return;}
             if(!VisualClock.By(captured,end)){
                 Finish();return;
             }
@@ -217,14 +238,6 @@ namespace Tunek
             }
             double before=through;
             through=captured;
-            // Start sees just the latest opening image. A newer capture
-            // from that same period replaces it, even when it is empty.
-            // Keep the forecasts frozen. Only later images count as outcomes.
-            if(VisualClock.By(captured,at)){
-                for(int k=1;k<Kinds;k++)pending[k].Exclude=false;
-                foreach(var item in items)if(item.Class>0&&item.Class<Kinds)pending[item.Class].Exclude=true;
-                return;
-            }
             frames++;
             for(int k=1;k<Kinds;k++)pending[k].Seen=false;
             foreach(var item in items){
@@ -254,7 +267,8 @@ namespace Tunek
             if(captured>=end)Finish();
         }
         internal void Expire(double now){
-            if(Active&&now>=end+LanguageScenes.DeliveryLimit)Finish();
+            if(AwaitingOpening&&now>=at+LanguageScenes.DeliveryLimit)Interrupt();
+            else if(Active&&now>=end+LanguageScenes.DeliveryLimit)Finish();
         }
         static double Loss(double probability,bool hit){
             double error=probability-(hit?1:0);
