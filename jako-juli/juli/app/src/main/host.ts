@@ -14,6 +14,7 @@ import type { GazeTrace } from './logic/gazeTrace';
 import type { BackupInfo } from '../shared/ipc';
 import { AutosaveThrottle, AUTOSAVE_DEFAULTS } from './logic/autosave';
 import { CameraSteadiness } from './logic/cameraSteadiness';
+import { RatePeaks } from './logic/ratePeaks';
 import type { AutosaveOptions } from './logic/autosave';
 import { closedTimeMs, MIN_OFFLINE_MS, planDelta, snapshotIntervalMs } from './logic/hostClock';
 import { isImportantCommand } from './logic/validate';
@@ -286,6 +287,7 @@ export class SimHost {
         this.eyeLast = f.cells;
         this.camera.add(f.cells, f.colour, f);
       }
+      this.eyePeaks.add((key) => this.sim.regionRate(key));
     }
     const under = this.untold ? this.sim.snapshot().bird.surfaceId : null;
     const r = this.sim.command(cmd);
@@ -385,6 +387,8 @@ export class SimHost {
   private eyeLast: number[] | null = null;
   /** How unsteady the camera's picture is from frame to frame (numbers for the eye line only). */
   private readonly camera = new CameraSteadiness();
+  /** The highest rates of the cells that answer to a change of the picture (for the eye line only). */
+  private readonly eyePeaks = new RatePeaks([['RG', 'retina'], ['TE', 'tectum'], ['VE', 'visual memory'], ['FG', 'fovea'], ['MD', 'motion']]);
 
   /** One line on what the bird's eye is doing, for the log; null while the camera is off. Numbers only. */
   eyeLine(): string | null {
@@ -410,7 +414,8 @@ export class SimHost {
     const camera = this.camera.line();
     this.eyeFrames = 0;
     this.eyeChange = 0;
-    return camera === null ? line : `${line}; ${camera}`;
+    const peaks = this.eyePeaks.line();
+    return camera === null ? `${line}; ${peaks}` : `${line}; ${peaks}; ${camera}`;
   }
 
   setRooms(rooms: RoomSpec[]): SimEvent[] {

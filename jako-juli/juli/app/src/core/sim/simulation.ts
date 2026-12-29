@@ -812,6 +812,11 @@ export class Simulation implements ISimulation {
     };
   }
 
+  /** Mean firing of the cells of region `key` over about the last half second, Hz (for the log). */
+  regionRate(key: string): number {
+    return this.neuro.regionRate(key);
+  }
+
   /**
    * What reaches the senses this moment and how their first cells answer, for the panel to
    * watch. A momentary reading like the brain's firing rates: not saved, empty again after a
