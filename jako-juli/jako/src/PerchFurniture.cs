@@ -7,7 +7,7 @@ using System.Windows.Media.Media3D;
 
 namespace Tunek
 {
-    sealed class PerchFurniture:AviaryGeometry
+    sealed partial class PerchFurniture:AviaryGeometry
     {
         public readonly Model3DGroup Root=new Model3DGroup();
         static readonly Material bark=Texture("Bark"),steel=Texture("Steel",.36,88),wall=Texture("DishSteel",.26,90),lip=ColorMaterial("#CBCBC5",.65,98),
@@ -229,12 +229,15 @@ namespace Tunek
             // An empty bowl exposes its metal interior, including from underneath.
             if(fill<.0001)Root.Children.Remove(surface);else if(!Root.Children.Contains(surface))Root.Children.Add(surface);
             double mass=s.Bowl[0]+s.Bowl[1]+s.Bowl[2]+s.Nuts;
+            double oldHeight=foodLevel.OffsetY,oldScale=bedSize.ScaleX;
             foodLevel.OffsetY=Contents(s,false).Y-.012;
             double foodRadius=Width*(.158+.067*Math.Sqrt(Clamp(mass/40)));
             bedSize.ScaleX=bedSize.ScaleZ=foodRadius/.201;
             bool grainBed=s.Bowl[0]>=4&&s.Bowl[0]>=mass*.55;
             bool changed=grainBed!=hadBed;hadBed=grainBed;var counts=new int[4];
             for(int i=0;i<s.Bowl.Length;i++){counts[i]=mass<=.001?0:Math.Min(168,(int)Math.Ceiling((i==0&&grainBed?0:168)*Math.Min(1,Math.Sqrt(mass/10))*s.Bowl[i]/mass));if(counts[i]!=last[i])changed=true;}
+            // Never sweep a bill between two different sets of food surfaces.
+            if(changed||oldHeight!=foodLevel.OffsetY||oldScale!=bedSize.ScaleX)FoodEpoch=new object();
             if(changed){
                 food.Children.Clear();if(grainBed)food.Children.Add(bed);
                 for(int k=0;k<counts.Length;k++){for(int i=0;i<counts[k];i++)food.Children.Add(pieces[k][i*168/counts[k]]);last[k]=counts[k];}

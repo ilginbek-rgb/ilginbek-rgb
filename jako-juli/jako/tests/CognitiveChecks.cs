@@ -165,6 +165,7 @@ namespace Tunek
         }
         static void FeedingContact()
         {
+            BillSenseChecks();
             LoadedBendChecks();
             LiquidContactChecks();
             GrainApproachChecks();

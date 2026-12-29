@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Inside the bowl
+
+The [earlier check](tests/CognitiveChecks.cs) could establish that the hook reached a planned point. Could it reach that point without meeting food? We kept the approaches fixed and checked the triangles of each fill. Holding one part of a comparison fixed follows our reading of [The Alex Studies, chapter 5](https://ereader.perlego.com/1/book/1812692/11). [Alex compared objects](https://doi.org/10.1901/jeab.1988.50-553). This is a geometry check.
+
+Each cell counts approaches with a crossing by the first full dip, out of 13. Column headings are model fill units. The fixture samples prescribed motion before the final neck corrections. A separate scene check verifies that the corrected pose reaches the sensor.
+
+| Food | 1 | 20 | 39 |
+|---|---:|---:|---:|
+| Pellet | 8 | 10 | 9 |
+| Vegetable | 7 | 13 | 13 |
+| Fruit | 6 | 13 | 13 |
+| Walnut | 3 | 13 | 13 |
+
+[Export](tests/Measure-BillSense.ps1) with `-ChecksFolder` pointing to the separate test build. The same 121 of 156 paths registered a crossing at 25, 50 and 100 Hz. The three rates repeat the same cases. [An independent vertical intersection check](tests/BillSenseChecks.cs) agreed for all 48 cuts. A point can miss a piece that another part of the bill touches. None of these counts estimates how often a meal succeeds.
+
 ## Between two positions
 
 Two synthetic approaches share the entire earlier track, start at 385 px/s and reach the same position after a gap of duration T. Inside the gap we add or subtract 162.5 t²(t/T − 1) pixels, with times in seconds. The displacement vanishes at both ends. The final speeds differ by 325 T px/s. Both accelerations stay within ±650 px/s².

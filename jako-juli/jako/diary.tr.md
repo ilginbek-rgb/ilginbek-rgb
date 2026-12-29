@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gaga yeme değdi mi?
+
+156 yapay yaklaşmanın tamamı hedef derinliğe ulaştı. [Üst gagadaki ölçüm noktası](biology.tr.md#üst-gagada-bir-nokta) bunların 121’inde yem yüzeyiyle kesişti. Kapta az ceviz varken sonuç 13’te 3 oldu. [Aynı yolları](research.tr.md#kabın-içinde) üç örnekleme hızında tekrarladığımızda sonuç değişmedi.
+
+Yeni kaynak, bu noktanın yem yüzeyiyle ne zaman kesiştiğini ve kursağa aktarılan miktarın ne zaman arttığını ayrı ayrı kaydediyor. Başın kalkmasını ve yem aktarımını hâlâ mevcut hareket döngüsü yönetiyor. Canlı oturumda temas sonucu almadık. Ayrı derlemede 355 teknik kontrol geçti. Açık oturuma dokunmadık.
+
 ## 29 Aralık 2026 · Aynı parmak farklı zamanda
 
 Üçüncü parmak 40 yapay temasın hepsinde sinyal verdi. Yalnız kaç kez sinyal verdiğine bakınca dizinin ortasındaki değişim görünmüyordu. [Zamanlama karşılaştırması](biology.tr.md#her-parmakta-basıncın-ilk-artışı) bu farkı ortaya çıkardı. Hata değerleri yakın geçmişe ağırlık vermenin hangi durumda yarar sağladığını da gösteriyor.

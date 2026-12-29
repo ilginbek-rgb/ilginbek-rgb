@@ -136,12 +136,15 @@ namespace Tunek
             // The projected layout may already have the new timestamp
             // while the mesh still belongs to the previous observation.
             if(poseAt!=s.ObservationTime||poseOwner!=s.Id){
-                s.Attention.Soles.Clear();
+                s.Attention.Soles.Clear();s.Attention.Bill.Clear();
                 if(!s.Paused)s.Mind.Feathers.Contact.BeginTracking();
                 return;
             }
             if(s.DrinkingAway)s.Room.WaterContact(s,motion);
             s.Attention.Soles.Observe(s,motion);
+            if(s.Paused||!s.Vitals.Alive||s.Room.Abroad||s.Room.Blocked||s.Room.Travelling)
+                s.Attention.Bill.Clear();
+            else s.Attention.Bill.Observe(s.ObservationTime,bird.SceneHook,furniture,s.Eaten);
             s.Room.FeelWings(s,motion.Spread,motion.FreeStroke?bird.FreeWings:0,motion.BodyLead,
                 motion.WingPitch,motion.Yaw);
             if(!s.Paused)s.Mind.Feathers.Contact.Observe(s.ObservationTime,

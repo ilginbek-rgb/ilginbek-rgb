@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Erreichte der Schnabel das Futter?
+
+Alle 156 künstlichen Annäherungen erreichten die vorgesehene Tiefe. Der [Messpunkt am Oberschnabel](biology.de.md#ein-punkt-am-oberschnabel) traf bei 121 davon auf eine Futterfläche. Bei wenigen Walnussstücken waren es nur 3 von 13. Die [gleichen Wege](research.de.md#im-napf) ergaben bei drei Abtastraten dieselben Treffer.
+
+Der neue Quellcode erfasst den Schnitt mit der Futterfläche und die Zunahme der in den Kropf übertragenen Menge getrennt. Der bisherige Bewegungszyklus steuert weiter das Anheben des Kopfes und die Futterübertragung. Es liegt kein Ergebnis aus der laufenden Sitzung vor. Die separate Version bestand 355 gezielte Prüfungen. Die laufende Sitzung blieb unverändert.
+
 ## 29. Dezember 2026 · Dieselbe Zehe zu einer anderen Zeit
 
 Die dritte Zehe meldete sich bei allen 40 simulierten Kontakten. Wer nur die Antworten zählte, übersah den Wechsel in der Mitte der Reihe. Der [Zeitvergleich](biology.de.md#der-erste-impuls-jeder-zehe) erfasste ihn. Die Fehler zeigen auch, wann es hilft, jüngere Erfahrungen stärker zu gewichten.

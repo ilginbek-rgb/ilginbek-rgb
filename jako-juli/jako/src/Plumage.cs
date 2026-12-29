@@ -118,6 +118,8 @@ namespace Tunek
             projection.Add(jaw.Mesh,skull,BodyProjection.Head,null,contour);
         }
         internal Point3D Hook {get{return neckTransform.Matrix.Transform(FeedingPose.Hook);}}
+        // Same coordinate frame as the furniture, after any head correction.
+        internal Point3D SceneHook {get{return Root.Transform.Transform(torsoTransform.Transform(Hook));}}
         internal void LoadNeck(Vector3D worldShift,BirdMotion m){
             var inverse=torsoTransform.Matrix;inverse.Invert();
             var headPose=neckTransform.Matrix;headPose.Translate(inverse.Transform(worldShift));

@@ -196,6 +196,7 @@ namespace Tunek
         void Refresh(object sender,EventArgs e){
             var r=read();Set(name,r.Name);Set(details,r.Details);Set(clock,(r.Live?"●  Canlı    ":"Veri bekleniyor    ")+r.Clock);
             Set(condition,r.Condition);Set(mood,"Ruh hâli · "+r.Mood);Set(action,r.Action);
+            if(!Equals(action.ToolTip,r.BillDetail))action.ToolTip=r.BillDetail;
             Set(stressChange,r.StressChange);Set(footContact,r.FootContact);
             if(!Equals(footContact.ToolTip,r.FootDetail))footContact.ToolTip=r.FootDetail;
             Set(sense[0],"Dikkati · "+r.Attention);Set(sense[1],r.Camera);Set(sense[2],r.Objects);Set(sense[3],r.Screen);Set(sense[4],r.Audio);

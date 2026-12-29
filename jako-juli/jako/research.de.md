@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Im Napf
+
+Die [bisherige Prüfung](tests/CognitiveChecks.cs) zeigte, ob die Spitze den geplanten Punkt erreicht. Geht das auch ohne Futterkontakt? Bei gleichen Annäherungen prüften wir die Dreiecke jeder Füllung. Der Gedanke, ein Merkmal konstant zu halten, stammt aus unserer Lektüre von [The Alex Studies, Kapitel 5](https://ereader.perlego.com/1/book/1812692/11). [Alex verglich Gegenstände](https://doi.org/10.1901/jeab.1988.50-553). Hier prüfen wir Geometrie.
+
+Jede Zelle zählt, bei wie vielen von 13 Annäherungen bis zum ersten vollständigen Absenken ein Schnitt vorlag. Die Spalten geben die Füllung in Modelleinheiten an. Für die Tabelle wurde die vorgegebene Bewegung vor der letzten Halskorrektur abgetastet. Eine separate Szenenprüfung bestätigt, dass die korrigierte Haltung den Sensor erreicht.
+
+| Futter | 1 | 20 | 39 |
+|---|---:|---:|---:|
+| Pellet | 8 | 10 | 9 |
+| Gemüse | 7 | 13 | 13 |
+| Obst | 6 | 13 | 13 |
+| Walnuss | 3 | 13 | 13 |
+
+Für den [Export](tests/Measure-BillSense.ps1) mit `-ChecksFolder` den Ordner der separaten Testversion angeben. Bei 25, 50 und 100 Hz ergaben dieselben 121 von 156 Wegen einen Schnitt. Die drei Raten wiederholen dieselben Fälle. Eine [unabhängige senkrechte Prüfung](tests/BillSenseChecks.cs) stimmte in allen 48 Schnitten überein. Ein einzelner Punkt kann ein Stück verfehlen, das ein anderer Teil des Schnabels berührt. Die Zahlen erlauben keine Aussage zur Erfolgsquote bei einer Mahlzeit.
+
 ## Zwischen zwei Positionen
 
 Zwei künstliche Anflüge haben denselben bisherigen Verlauf, beginnen mit 385 px/s und erreichen nach einer Lücke der Dauer T dieselbe Position. Dazwischen addieren bzw. subtrahieren wir 162,5 t²(t/T − 1) Pixel bei Zeiten in Sekunden. An beiden Enden verschwindet dieser Zusatz. Die Endgeschwindigkeiten unterscheiden sich um 325 T px/s. Beide Beschleunigungen bleiben innerhalb von ±650 px/s².

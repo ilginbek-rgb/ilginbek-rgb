@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Did the bill reach the food?
+
+All 156 synthetic approaches reached the requested depth. The [upper bill landmark](biology.md#one-point-on-the-upper-bill) met a food surface in 121 of them. With a low fill of walnut pieces the count was just 3 of 13. Repeating the [same paths](research.md#inside-the-bowl) at three sampling rates gave the same answers.
+
+The new source records when this point crosses a food triangle and when the crop counter increases. The existing cycle still controls the head lift and food transfer. We have no live contact result. The separate build passed 355 targeted checks and the running session remained unchanged.
+
 ## 29 December 2026 · The same toe at a different time
 
 The third toe responded in all 40 simulated contacts. Counting how often it responded missed a change halfway through. The [timing comparison](biology.md#the-first-rise-on-each-toe) picked it up. Its errors also show when recent experience helps and when it hurts.

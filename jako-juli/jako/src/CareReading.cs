@@ -47,7 +47,7 @@ namespace Tunek
     // structure crosses from the live model into the presentation layer.
     internal sealed class CareReading
     {
-        internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail;
+        internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail,BillDetail;
         internal string FaceLearning="",VoiceLearning="";
         internal string Name,Details,Clock,Action,Attention,Camera,Objects,Screen,Audio,Caption,Mood,Condition,Warning;
         internal bool Live,Low;
@@ -86,6 +86,19 @@ namespace Tunek
             r.Name=b.Name;r.Live=fresh;r.Clock=utc.ToLocalTime().ToString("HH:mm:ss");
             r.Details=years+" yaş"+(days>0?" "+days+" gün":"")+"   ·   "+b.Stage+"   ·   "+Amount(b.Mass,"g");
             r.Action=b.Action==Act.Yiyor?Foods[(int)b.Meal]+" yiyor":Actions[(int)b.Action];
+            var bill=b.Attention.Bill;
+            if(fresh&&!b.Paused&&b.Vitals.Alive&&bill.Current(t)){
+                r.BillDetail=bill.LastCrossing.HasValue?string.Format(Tr,
+                    "Üst gaga ucu · Kendi yem yüzeyiyle son kesişme {0:0.00} sn önce\nİki ölçüm arası {1:0.0} ms. Kesişme, yutma kanıtı değildir.",
+                    t-bill.LastCrossing.Value,1000*bill.LastInterval.Value):
+                    "Üst gaga ucu · Bu ölçüm dizisinde kendi yem yüzeyiyle kesişme saptanmadı.";
+                if(bill.TransferAt.HasValue){
+                    r.BillDetail+=string.Format(Tr,"\nKursağa son aktarım {0:0.00} sn önce.",t-bill.TransferAt.Value);
+                    r.BillDetail+=bill.TransferLag.HasValue?string.Format(Tr,
+                        " Aynı saniyede, aktarımdan {0:0} ms önce kesişme ölçüldü.",1000*bill.TransferLag.Value):
+                        " O saniyede kesişme doğrulanamadı.";
+                }
+            }
             var soles=b.Attention.Soles;
             bool measured=fresh&&!b.Paused&&b.Vitals.Alive&&soles.Current(t);
             r.FootContact=measured

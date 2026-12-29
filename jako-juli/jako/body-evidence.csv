@@ -1,5 +1,7 @@
 quantity,species,animals_in_study,animals_in_result,observations,condition,value,unit,basis,statistic,uncertainty,uncertainty_type,source_scope,location,source
 brain_neurons,Psittacus erithacus,2,2,2 brains,whole brain,1565.93,million neurons,brain,mean,,,supplement_checked,S1,https://doi.org/10.1073/pnas.1517131113
+beak_papilla_length,Psittacus erithacus,2,1,1 imaged specimen,along cutting edges,1,mm,dermal papilla,range minimum,,,full_text,Results p 2,https://doi.org/10.2460/ajvr.23.03.0059
+beak_papilla_length,Psittacus erithacus,2,1,1 imaged specimen,along cutting edges,4,mm,dermal papilla,range maximum,,,full_text,Results p 2,https://doi.org/10.2460/ajvr.23.03.0059
 body_mass,Psittacus erithacus,8,8,8 adults,crossover group,490,g,whole bird,mean,8,unspecified,full_text,Methods,https://backoffice.biblio.ugent.be/download/1919373/1919759
 drinking_water,Psittacus erithacus,8,8,4 days per bird,P15,52,mL/d,whole bird,mean,3,table SEM,table_checked,Table 2,https://backoffice.biblio.ugent.be/download/1919373/1919759
 excreta_moisture,Psittacus erithacus,8,8,4 days per bird,P15,74.3,%,collected excreta,mean,0.5,table SEM,table_checked,Table 2,https://backoffice.biblio.ugent.be/download/1919373/1919759

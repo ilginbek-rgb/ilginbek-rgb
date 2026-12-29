@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One point on the upper bill
+
+[Lessner and colleagues](https://doi.org/10.2460/ajvr.23.03.0059) described innervated papillae along the cutting edges of both mandibles in grey parrots. Their [anatomical measurements](body-evidence.md) motivate looking at the bill itself. They cannot tell us how a bird would respond.
+
+The [sensor](src/BillSense.cs) follows a single [landmark](src/Plumage.cs) after the neck, trunk and final position corrections. Between successive poses it checks a straight segment against the triangles of the food actually in the home bowl. A surface edge counts once, a slide along the surface contributes no new crossing. The probe ignores steel and any grain drawn in the bill. A change of fill starts a fresh segment. A gap over 100 ms interrupts the record. These are engineering choices.
+
+In this build, hover over the current action in the care panel to see the [latest crossing and sampling interval](src/CareReading.cs). When the cumulative amount delivered to the crop rises, the sensor checks for a crossing already observed in the one second ending at that tick. A later observation cannot fill the gap. This comparison does not imply grasp, swallowing, nutrient absorption or a force measurement. [The motor cycle](src/FeedingPose.cs) and [intake calculation](src/Life.cs) still run independently of this signal.
+
 ## The first rise on each toe
 
 [Johansson and Birznieks](https://doi.org/10.1038/nn1177) found that the relative timing of the first impulses in human fingertip afferents carried information about force direction and contact shape. Our example uses simulated relay spikes in a foot. We have no corresponding timing measurements for African greys. The 1 ms clock and 125 ms horizon are model choices.

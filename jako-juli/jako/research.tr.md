@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kabın içinde
+
+[Önceki kontrol](tests/CognitiveChecks.cs) gaganın hedeflenen noktaya ulaştığını gösterebiliyordu. Gaga o noktaya yeme değmeden ulaşabilir mi? Yaklaşma yollarını sabit tutup her dolulukta yemin üçgenlerini inceledik. Karşılaştırmada bir özelliği sabit tutma fikri [The Alex Studies’in 5. bölümüne](https://ereader.perlego.com/1/book/1812692/11) dayanıyor. [Alex nesneleri karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). Burada geometriyi ölçüyoruz.
+
+Her hücre 13 yaklaşmanın kaçında ilk tam eğilmeye kadar kesişme görüldüğünü gösteriyor. Sütunlar modelin doluluk birimleri. Tablo için son boyun düzeltmeleri öncesindeki hareketleri örnekledik. Düzeltilmiş duruşun algılayıcıya ulaştığını ayrıca sahnede kontrol ettik.
+
+| Yem | 1 | 20 | 39 |
+|---|---:|---:|---:|
+| Pelet | 8 | 10 | 9 |
+| Sebze | 7 | 13 | 13 |
+| Meyve | 6 | 13 | 13 |
+| Ceviz | 3 | 13 | 13 |
+
+[Verileri almak için](tests/Measure-BillSense.ps1) `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirt. 25, 50 ve 100 Hz’de aynı 156 yolun aynı 121’inde kesişme görüldü. Üç hız aynı örnekleri tekrarlıyor. [Bağımsız dikey kesit hesabı](tests/BillSenseChecks.cs) 48 kesitin tamamında aynı sonucu verdi. Ölçüm noktası bir taneyi kaçırsa bile gaganın başka bir yeri taneye değebilir. Bu sayılar gerçek bir öğünün başarı oranını vermiyor.
+
 ## Konumlar arasındaki hız
 
 İki yapay yaklaşmanın geçmişi aynı. İkisi de 385 px/s hızla başlayıp T saniye sonra aynı konuma ulaşıyor. Arada birinin konumuna 162,5 t²(t/T − 1) piksel ekliyor, diğerinden çıkarıyoruz. Zamanlar saniye cinsinden. İki uçta ek yer değiştirme sıfırken son hızlar arasındaki fark 325 T px/s. İvmeler ±650 px/s² içinde kalıyor.

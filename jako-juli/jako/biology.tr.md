@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Üst gagada bir nokta
+
+[Lessner ve ekibi](https://doi.org/10.2460/ajvr.23.03.0059) Afrika grilerinin üst ve alt gagasının kesici kenarlarında sinir içeren papillalar tanımladı. [Anatomi bulguları](body-evidence.md) gaganın kendisini incelemek için dayanak sağlıyor. Kuşun nasıl tepki vereceğini göstermiyor.
+
+[Algılayıcı](src/BillSense.cs) boyun, gövde ve son konum düzeltmelerinden sonra [tek bir noktayı](src/Plumage.cs) izliyor. İki duruş arasındaki düz çizgiyi kendi kabında bulunan yemin üçgenleriyle karşılaştırıyor. Ortak kenar bir kez sayılıyor. Yüzey boyunca kaymak yeni bir kesişme oluşturmuyor. Çelik kap ve gagada çizilen tane hesaba katılmıyor. Doluluk değiştiğinde yeni bir çizgi başlıyor. 100 ms üzerindeki boşluk kaydı kesiyor. Bunlar model tercihleri.
+
+Bu sürümde bakım panelinde güncel eylemin üzerine gelince [son kesişme ve ölçüm aralığı](src/CareReading.cs) görünüyor. Kursağa aktarılan toplam miktar arttığında, o adımda biten bir saniyede daha önce ölçülmüş bir kesişme olup olmadığına bakılıyor. Sonradan gelen sinyal geriye dönük kanıt sayılmıyor. Kesişme tek başına kavrama, yutma, besin emilimi ya da kuvvet ölçümü anlamına gelmiyor. [Hareket döngüsü](src/FeedingPose.cs) ve [yem aktarımı](src/Life.cs) bu sinyalden bağımsız çalışıyor.
+
 ## Her parmakta basıncın ilk artışı
 
 [Johansson ve Birznieks](https://doi.org/10.1038/nn1177) insan parmak ucundaki duyu sinirlerinin ilk atımları arasındaki zaman farklarının kuvvet yönü ve temas yüzeyinin şekli hakkında bilgi taşıdığını gösterdi. Bizim örneğimiz ayaktaki aktarım hücrelerinin yapay atımlarını kullanıyor. Afrika grileri için karşılık gelen zaman ölçümleri elimizde yok. 1 ms adım ve 125 ms tahmin süresi model tercihleri.

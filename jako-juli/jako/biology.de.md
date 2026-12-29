@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Punkt am Oberschnabel
+
+[Lessner und Kollegen](https://doi.org/10.2460/ajvr.23.03.0059) beschrieben bei Graupapageien innervierte Papillen entlang der Schneidkanten von Ober- und Unterschnabel. Diese [anatomischen Befunde](body-evidence.md) begründen die Beobachtung am Schnabel. Wie der Vogel reagieren würde, bleibt offen.
+
+Der [Sensor](src/BillSense.cs) verfolgt einen einzigen [Messpunkt](src/Plumage.cs) nach den Korrekturen von Hals, Rumpf und Position. Er prüft die gerade Strecke zwischen zwei Haltungen an den Dreiecken des Futters im eigenen Napf. Eine gemeinsame Kante zählt einmal. Gleiten entlang der Fläche erzeugt keinen weiteren Schnitt. Der Stahlnapf und das am Schnabel gezeichnete Korn bleiben außen vor. Mit einer neuen Füllung beginnt eine neue Strecke. Eine Lücke von mehr als 100 ms unterbricht die Messreihe. Das sind Modellannahmen.
+
+In dieser Version zeigt das Pflegefenster beim Überfahren der aktuellen Tätigkeit den [letzten Schnitt und den Messabstand](src/CareReading.cs). Steigt die insgesamt in den Kropf übertragene Menge, prüft der Sensor, ob während der gerade abgeschlossenen Sekunde bereits ein Schnitt erfasst wurde. Spätere Beobachtungen zählen nicht rückwirkend. Das belegt weder Greifen noch Schlucken, Nährstoffaufnahme oder eine bestimmte Kraft. [Bewegungszyklus](src/FeedingPose.cs) und [Futterübertragung](src/Life.cs) laufen unabhängig von diesem Signal.
+
 ## Der erste Impuls jeder Zehe
 
 [Johansson und Birznieks](https://doi.org/10.1038/nn1177) fanden in menschlichen Fingerkuppen einen Zusammenhang zwischen der zeitlichen Abfolge der ersten Nervenimpulse, der Kraftrichtung und der Form der Kontaktfläche. Unser Beispiel verwendet simulierte Impulse von Schaltzellen im Fuß. Für Graupapageien fehlen uns entsprechende Zeitmessungen. Die Schritte von 1 ms und das Zeitfenster von 125 ms sind Modellannahmen.

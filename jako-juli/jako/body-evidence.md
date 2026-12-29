@@ -2,6 +2,16 @@
 
 [English](biology.md) · [Deutsch](biology.de.md) · [Türkçe](biology.tr.md) · [CSV](body-evidence.csv)
 
+## Beak · Schnabel · Gaga
+
+[Lessner et al. 2023, pp. 1–2 and Fig. 2](https://doi.org/10.2460/ajvr.23.03.0059) · [Abstract](https://pubmed.ncbi.nlm.nih.gov/37253450/) · [Data](body-evidence.csv) · [Model](src/BillSense.cs)
+
+**EN** · Two grey parrots were examined after death. The 1–4 mm range describes dermal papilla length along the cutting edges in the imaged specimen. Lower beak histology came from the other specimen. The authors observed Herbst corpuscles. The study supplies no force threshold, processing delay or radius for our point probe.
+
+**DE** · Zwei Graupapageien wurden nach ihrem Tod untersucht. Die 1–4 mm bezeichnen die Länge der dermalen Papillen entlang der Schneidkanten beim bildgebend untersuchten Tier. Die Gewebeschnitte des Unterschnabels stammen vom zweiten Tier. Das Team fand Herbst-Körperchen. Kraftschwelle, Verarbeitungszeit und Radius unseres Messpunkts lassen sich daraus nicht ableiten.
+
+**TR** · Ölümden sonra iki Afrika grisi incelendi. Görüntülenen örnekte gaganın kesici kenarları boyunca deri papillalarının uzunluğu 1–4 mm arasındaydı. Alt gaga doku kesitleri ikinci örneğe aitti. Araştırmacılar Herbst cisimcikleri gözledi. Bu bulgular modeldeki ölçüm noktası için kuvvet eşiği, işlem süresi ya da yarıçap vermiyor.
+
 ## African grey parrots · Graupapageien · Afrika gri papağanları
 
 [Kalmar, Werquin & Janssens, Methods and Table 2](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) · [CSV](body-evidence.csv) · [Heat limits](tests/Measure-HeatWater.ps1)
