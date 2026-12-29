@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Stück oder mehrere
+
+[Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und zugehörige Nerven im Ober- und Unterschnabel von zwei Graupapageien. Dieser anatomische Befund lässt offen, wie der Vogel ein bestimmtes Futterstück erkennt.
+
+Das [Modell](src/Plumage.cs) teilt die Dreiecke am Schnabel in eine feste und eine bei [Kieferbewegung](src/GreyMesh.cs) verformbare Gruppe. Beide berühren sich an einer Naht. Dort kann ein Stück beide Gruppen schneiden, ohne zwischen den Kiefern zu liegen. Der [Sensor](src/BillPatch.cs) zählt die Überschneidungen für jedes sichtbare Stück getrennt. Die zusammenhängende Pelletschicht erhält ein eigenes Signal. Kopien desselben Netzes an verschiedenen Positionen gelten als unterschiedliche Stücke.
+
+Das [Kurzzeitgedächtnis](src/BillSense.cs) behält die Stücke, die in jeder Aufnahme der laufenden Reihe mindestens eine Gruppe schneiden. Eine zweite Messung zum selben Zeitpunkt ersetzt die erste. Eine Trennung, ein geänderter Füllstand, fehlende Details oder eine Lücke über 100 ms unterbrechen den Vergleich. Die [Anzeige](src/CareReading.cs) nennt die Zeitspanne und die Zahl der verbliebenen Stücke. Ein einzelnes Stück lässt sich noch nicht vom Napf bis zum Kropf verfolgen.
+
 ## Sechs Sekunden in zwei Mustern
 
 In der [Bilanz](src/HeatWaterBalance.cs) verfolgen wir zwei Änderungen gegenüber dem Anfangswert. Wie lange liegen gleichzeitig die gespeicherte Wärme über und das Körperwasser unter dem jeweiligen Ausgangswert? Die Gesamtdauer kann eine Unterbrechung verbergen. Wir erfassen jetzt auch die Dauer des laufenden Abschnitts und die des bisher längsten.

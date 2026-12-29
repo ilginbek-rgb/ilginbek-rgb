@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gaga aynı taneye mi değiyor?
+
+Gaga yemlerin üzerinde ilerlerken temas sinyali hiç kesilmeyebilir. Buna rağmen altındaki tanelerin hepsi değişebilir. Ayrı tanelerle yapılan **130 yapay yaklaşmanın 13’ünde** ilk temastan en derin noktaya kadar her örnekte gagaya değen tek bir ortak tane yoktu.
+
+Jako’nun [gaga duyusu](biology.tr.md#tek-tane-mi-birkaç-tane-mi) bu farkı artık izliyor. [Karşılaştırma](research.tr.md#gaga-yeme-inerken-taneleri-izlemek) gaganın iki bölgesinde kesişme görmenin kavramayı kanıtlamaya neden yetmediğini gösteriyor. Ayrı derlemede 435 teknik kontrol geçti. Açık oturuma, yeme kararlarına ve kursak hesabına dokunmadık.
+
 ## 29 Aralık 2026 · Aynı nesne iki farklı zamanda görünürse
 
 İki sesin ardından da aynı nesne görünsün. Bazen iki saniye, bazen dört saniye sonra. Nesnenin görüneceğini bilmek **ne zaman** görüneceğini tahmin etmeye yetmiyor. Jako’nun [oturum belleği](research.tr.md#nesne-ne-zaman-görünüyor) artık bu farkı da öğrenebiliyor. Yapay dizide ses, zaman tahminini iyileştirdi. Eşleşme tersine dönünce eski bağlantı bir süre tahmini zorlaştırdı.

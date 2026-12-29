@@ -178,6 +178,7 @@ namespace Tunek
         }
         static void BillSenseChecks(){
             BillPatchChecks();
+            BillPieceChecks();
             BillTransferChecks();
             BillSceneChecks();
             var a=new Point3D();var b=new Point3D(2,0,0);var c=new Point3D(0,2,0);

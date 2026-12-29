@@ -145,9 +145,9 @@ namespace Tunek
             if(s.Paused||!s.Vitals.Alive||s.Room.Abroad||s.Room.Blocked||s.Room.Travelling)
                 s.Attention.Bill.Clear();
             else{
-                double? distance;
-                bool overlap=furniture.SampleBill(bird.Bill,bird.SceneSkull,out distance);
-                s.Attention.Bill.Observe(s.ObservationTime,bird.SceneHook,furniture,s.Eaten,overlap,distance);
+                double? distance;BillContact contact;
+                bool overlap=furniture.SampleBill(bird.Bill,bird.SceneSkull,out distance,out contact);
+                s.Attention.Bill.Observe(s.ObservationTime,bird.SceneHook,furniture,s.Eaten,overlap,distance,contact);
             }
             s.Room.FeelWings(s,motion.Spread,motion.FreeStroke?bird.FreeWings:0,motion.BodyLead,
                 motion.WingPitch,motion.Yaw);

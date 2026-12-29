@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One piece or several
+
+[Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined papillae and associated nerves in the upper and lower bills of two grey parrots. This anatomical evidence does not tell us how a bird recognises a particular piece of food.
+
+The [model](src/Plumage.cs) divides bill triangles into a fixed group and one affected by [jaw movement](src/GreyMesh.cs). The groups meet along a seam. A piece can intersect both near that seam without being between opposing jaws. The [sensor](src/BillPatch.cs) therefore counts intersections per visible piece. The textured pellet bed has a separate signal. Instances of the same mesh at different positions count separately.
+
+The [short memory](src/BillSense.cs) retains the set of pieces intersecting either group at every sample of the current run. A second reading at the same time replaces the first. Separation, a new fill, missing detail or a gap over 100 ms interrupts the comparison. The [panel](src/CareReading.cs) reports the sample span and remaining count. The model still cannot follow a particular piece from the bowl to the crop.
+
 ## Six seconds in two patterns
 
 In the [balance calculation](src/HeatWaterBalance.cs) we follow two changes from the start of a trace. How long do positive stored heat and a drop in body water persist together? We now keep the current continuous duration and the longest so far. The earlier total can hide a break.

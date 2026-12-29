@@ -77,6 +77,17 @@ namespace Tunek
             if(elapsed<3600)return (int)(elapsed/60)+" dk önce";
             return (int)(elapsed/3600)+" sa "+(int)(elapsed%3600/60)+" dk önce";
         }
+        static string ContactLine(BillSense bill){
+            var c=bill.Contact.Value;
+            string line=c.Bed==BillParts.None?"":"\nGaga pelet tabakasıyla kesişiyor. Tabaka tek parça sayılmıyor.";
+            if(c.FixedPieces+c.FlexiblePieces==0)return line;
+            line+=string.Format(Tr,"\nGagayla kesişen taneler · Sabit bölüm {0} · Esneyen bölüm {1} · İkisiyle de {2}",
+                c.FixedPieces,c.FlexiblePieces,c.SharedPieces);
+            if(bill.SampleSpan>0&&bill.CommonPieces.HasValue)
+                line+=string.Format(Tr,"\nSon {0:0} ms boyunca her örnekte görülen ortak tane sayısı {1}.",
+                    1000*bill.SampleSpan.Value,bill.CommonPieces.Value);
+            return line+" Kesişme kavramayı kanıtlamaz.";
+        }
         internal static CareReading Read(Bird b,DateTime utc,CareSignals signals,bool fresh,bool listen,
             DateTime faceStamp,int faces,bool watch,bool covered,DateTime screenStamp,int visible){
             var r=new CareReading();
@@ -103,6 +114,7 @@ namespace Tunek
                         "\nGaga yüzeyini yemden yukarı doğru ayırma mesafesi (son dizide en yüksek) · %{0:0.0} kap çapı.",
                         100*bill.PeakClearance.Value/(2*PerchFurniture.RimRadius));
                 }
+                if(bill.Contact.HasValue)r.BillDetail+=ContactLine(bill);
                 if(bill.TransferAt.HasValue){
                     r.BillDetail+=string.Format(Tr,"\nKursağa son aktarım {0:0.00} sn önce.",t-bill.TransferAt.Value);
                     r.BillDetail+=bill.TransferLag.HasValue?string.Format(Tr,

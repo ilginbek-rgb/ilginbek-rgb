@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek tane mi birkaç tane mi
+
+[Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin üst ve alt gagasındaki papillaları ve bunlarla ilişkili sinirleri inceledi. Bu anatomik veriler bir kuşun belirli bir yem tanesini nasıl ayırt ettiğini açıklamıyor.
+
+[Modeldeki](src/Plumage.cs) gaga üçgenlerinin bir bölümü sabit, bir bölümü [çene hareketiyle](src/GreyMesh.cs) esniyor. İki bölge birleşim çizgisinde birbirine değiyor. Bir tane, çenelerin arasında kalmadan bu çizgide iki bölgeyle de kesişebilir. [Gaga duyusu](src/BillPatch.cs) kesişmeleri görünür her tane için ayrı sayıyor. Pelet tabakasını ayrıca izliyor. Aynı üç boyutlu şeklin farklı konumlardaki kopyaları ayrı taneler sayılıyor.
+
+[Kısa süreli bellek](src/BillSense.cs) ölçüm dizisinin her örneğinde gaganın en az bir bölgesiyle kesişmiş taneleri tutuyor. Aynı andaki ikinci okuma ilkini düzeltiyor. Ayrılma, doluluğun değişmesi, ayrıntı eksikliği veya 100 milisaniyeyi aşan boşluk karşılaştırmayı kesiyor. [Panelde](src/CareReading.cs) örneklerin kapsadığı süre ve kalan ortak tane sayısı görünüyor. Belirli bir taneyi kaptan kursağa kadar henüz izleyemiyoruz.
+
 ## Altı saniyenin iki farklı dağılımı
 
 [Bedensel dengeleri hesaplarken](src/HeatWaterBalance.cs) başlangıca göre vücutta biriken ısı pozitifken vücut suyunun başlangıç düzeyinin altında kaldığı süreyi izliyoruz. Toplam süre aradaki kesintileri gizleyebiliyor. Artık devam eden kesintisiz süreyi ve şimdiye kadarki en uzun süreyi de tutuyoruz.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Did the same piece stay in contact?
+
+A bill can cross a pile of food without a single break in the contact signal. The pieces under it can change completely. In **13 of 130** simulated dips among separate pieces, no one piece touched the bill in every sampled frame from first contact to full depth.
+
+Jako’s [bill sensor](biology.md#one-piece-or-several) now keeps track of that distinction. [The comparison](research.md#following-pieces-through-a-dip) also shows why seeing two regions touch food cannot establish a grasp. The separate public build passed 435 targeted checks. The running session, feeding decisions and crop accounting stayed unchanged.
+
 ## 29 December 2026 · The same object, two different delays
 
 Imagine hearing two different sounds. The same object appears after both, sometimes after two seconds, sometimes after four. Knowing that the object will appear tells you little about **when** to expect it. Jako’s [session memory](research.md#when-an-object-appears) now compares those delays. In a synthetic sequence a reliable sound helped, then briefly made predictions worse when its timing reversed.

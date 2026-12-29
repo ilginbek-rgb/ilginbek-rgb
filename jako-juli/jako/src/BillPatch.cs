@@ -53,6 +53,56 @@ namespace Tunek
         }
     }
 
+    // Render groups, not anatomical labels. A bulk bed is one surface,
+    // never a single identifiable morsel. Piece slots are one-based and
+    // have meaning only within the same furniture and fill generation.
+    [Flags]
+    internal enum BillParts { None=0, Fixed=1, Flexible=2, Both=3 }
+
+    // The bowl draws at most 168 weighted slots plus one rounding
+    // increment per food group. If that layout ever outgrows this set,
+    // withhold the continuity estimate rather than alias two pieces.
+    internal struct BillPieces
+    {
+        ulong first,second,third;
+        bool incomplete;
+        internal void Include(int index){
+            if(index<1||index>192){incomplete=true;return;}
+            ulong bit=1UL<<((index-1)%64);
+            if(index<=64)first|=bit;
+            else if(index<=128)second|=bit;
+            else third|=bit;
+        }
+        internal void Retain(BillPieces next){
+            first&=next.first;second&=next.second;third&=next.third;
+            incomplete|=next.incomplete;
+        }
+        static int Bits(ulong word){
+            int n=0;
+            while(word!=0){word&=word-1;n++;}
+            return n;
+        }
+        internal int? Count {
+            get{return incomplete?(int?)null:Bits(first)+Bits(second)+Bits(third);}
+        }
+    }
+
+    internal struct BillContact
+    {
+        internal BillParts Bed;
+        internal int FixedPieces,FlexiblePieces,SharedPieces;
+        internal BillPieces Pieces;
+        internal bool Any {get{return Bed!=BillParts.None||FixedPieces>0||FlexiblePieces>0;}}
+        internal void Include(int index,BillParts parts){
+            if(parts==BillParts.None)return;
+            if(index==0){Bed=parts;return;}
+            Pieces.Include(index);
+            if((parts&BillParts.Fixed)!=0)FixedPieces++;
+            if((parts&BillParts.Flexible)!=0)FlexiblePieces++;
+            if(parts==BillParts.Both)SharedPieces++;
+        }
+    }
+
     // Retain triangles entirely inside the bill mask at rest. The mask
     // stays attached to the same material as the jaw changes shape.
     internal sealed class BillPatch
@@ -110,13 +160,22 @@ namespace Tunek
             }
         }
         internal BillFace Face(int i){return faces[i];}
-        internal bool Meets(Rect3D piece,Matrix3D inverse,BillSurface surface){
-            for(int i=0;i<faces.Length;i++){
+        bool Meets(Rect3D piece,Matrix3D inverse,BillSurface surface,int from,int end){
+            for(int i=from;i<end;i++){
                 if(!BillFace.Near(faces[i].Bounds,piece))continue;
                 var f=faces[i];
                 if(surface.Meets(new BillFace(inverse.Transform(f.A),inverse.Transform(f.B),inverse.Transform(f.C))))return true;
             }
             return false;
+        }
+        internal BillParts Groups(Rect3D piece,Matrix3D inverse,BillSurface surface,bool detail){
+            var parts=BillParts.None;
+            if(Meets(piece,inverse,surface,0,RigidCount)){
+                parts=BillParts.Fixed;
+                if(!detail)return parts;
+            }
+            if(Meets(piece,inverse,surface,RigidCount,faces.Length))parts|=BillParts.Flexible;
+            return parts;
         }
     }
 
@@ -138,20 +197,30 @@ namespace Tunek
         // Test a conservative box around both head meshes before visiting
         // any bill vertex. This also covers a bent jaw and a displaced neck.
         internal bool BillOverlap(BillPatch patch,Matrix3D pose){
+            BillContact unused;
+            return BillOverlap(patch,pose,false,out unused);
+        }
+        internal bool BillOverlap(BillPatch patch,Matrix3D pose,bool detail,out BillContact contacts){
+            contacts=new BillContact();
             if(food.Children.Count==0)return false;
             if(!BillFace.Near(patch.Envelope(pose),food.Bounds))return false;
             var level=foodLevel.Value;level.Invert();pose.Append(level);
             patch.Place(pose);
+            int slot=0;
             foreach(var part in food.Children){
+                if(part!=bed)slot++;
                 Rect3D box=part.Bounds;
                 if(!BillFace.Near(patch.Bounds,box))continue;
                 var piece=part==bed?(GeometryModel3D)bed.Children[0]:(GeometryModel3D)part;
                 var inverse=piece.Transform.Value;
                 if(part==bed)inverse.Append(bedSize.Value);
                 inverse.Invert();
-                if(patch.Meets(box,inverse,SurfaceOf(piece)))return true;
+                var groups=patch.Groups(box,inverse,SurfaceOf(piece),detail);
+                if(groups==BillParts.None)continue;
+                if(!detail)return true;
+                contacts.Include(part==bed?0:slot,groups);
             }
-            return false;
+            return contacts.Any;
         }
     }
 }

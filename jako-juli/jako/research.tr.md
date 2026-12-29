@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Gaga yeme inerken taneleri izlemek
+
+[Yaklaşma yollarını ve dolulukları](#aynı-hareketin-iki-ölçümü) sabit tuttuk, hangi bilgiyi sakladığımızı değiştirdik. Saniyede 25 örnekte, tek gıda türü içeren 156 yaklaşmanın 26’sında yalnızca pelet tabakası vardı. Tablodaki diğer 130 yaklaşmanın tamamında en derin noktada gaganın iki bölgesi de yemle kesişti.
+
+| Aynı karede iki bölgeyle de kesişen taneler | İlk kesişme | En derin nokta |
+|---|---:|---:|
+| Yok | 62 | 8 |
+| Bir | 29 | 7 |
+| En az iki | 39 | 115 |
+
+En derin noktada ortak tane bulunmayan sekiz durumda iki bölge komşu tanelere değiyordu. Ayrıca iki duruş arasındaki 120–240 milisaniyede **her örnekte** gaganın **en az bir bölgesine** değen taneleri saydık. 13 yaklaşmada hiçbiri kalmadı. 29’unda bir, 88’inde birden fazla tane kaldı. Karelerin arasında ne olduğunu bilmiyoruz.
+
+[Kontroller](tests/BillPieceChecks.cs) karışık yemlerle 26 ek yaklaşmayı da kapsıyor. 14 farklı kap düzeninin ilk yaklaşmasında bağımsız bir hesap sahnedeki nesneleri tek tek izleyip üçgen kenarlarının kesişmelerini dünya koordinatlarında denetledi. Sayılar uyuştu. [364 satırı dışa aktarmak](tests/Measure-BillPieces.ps1) için `-ChecksFolder` parametresine ayrı test derlemesinin klasörünü verin.
+
+Dört yem türünün eşit olduğu kapta, en derin noktada bütün taneleri sayınca kesişme ve ayırma mesafesi hesabının ortanca süresi bu bilgisayarda 2,03’ten 3,33 ms’ye çıktı. Isınma sonrasında yedi kez 20 çağrı ölçtük. Ölçüm yalnızca geometri hesabını kapsıyor. İki kuşun canlı beslenme görüntüsü hakkında hüküm vermiyor.
+
 ## Nesne ne zaman görünüyor
 
 [Alex nesnelerin özelliklerini karşılaştırıyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [The Alex Studies’in 5. bölümündeki](https://ereader.perlego.com/1/book/1812692/11) karşılaştırma yaklaşımından yararlanıp nesne sınıfını ve görülme sayısını sabit tuttuk, zamanı değiştirdik. Bu yazılım karşılaştırması sözcüğün anlaşıldığını göstermez ve bir papağanın tepki süresini ölçmez.
@@ -264,7 +280,7 @@ Bir atımın simülasyondaki zamanı erken olsa da onu hesaplamak için daha ge�
 
 [Tahmin devresi](src/ToeSequence.cs) her ayakta 250 ms boyunca artış atımı olmamasını bekliyor. İlk artışı içeren basınç ölçümünde artış atımı veren parmaklar tek grup sayılıyor. Geri kalan her parmak için önümüzdeki 125 ms içinde artış atımı gelme olasılığı hesaplanıyor. Aynı parmağın yinelenen atımları tek gözlem. Dört parmak birlikte başlarsa tahmin edilecek parmak kalmıyor. Ölçüm kesilirse yarım olay iptal ediliyor. Tamamlanmış gözlemlerin sayıları oturum boyunca korunuyor.
 
-Üç hesapta da (atım görülen olay + 1) / (değerlendirilebilir olay + 2) oranını kullanıyoruz. Birincisi her parmağın tüm başlangıç gruplarını birleştiriyor. İkincisi grupları ayırıyor. Üçüncüsünde aynı gruptan dört yeni olay tamamlanınca eski gözlemin ağırlığı yarıya iniyor. İlk ölçümün sonunda tahminleri sabitliyoruz. Sonrasında diğer parmakların hata karelerinin ortalamasını alıp en son sayaçları güncelliyoruz. Yeni bir grubun ilk örneği sadece öğrenmeye katılıyor. [Gösterge](src/CareReading.cs#L116-L125) puanlanan olayları eşit ağırlıkla ortalıyor. Hatanın düşük olması daha isabetli bir tahmini gösteriyor.
+Üç hesapta da (atım görülen olay + 1) / (değerlendirilebilir olay + 2) oranını kullanıyoruz. Birincisi her parmağın tüm başlangıç gruplarını birleştiriyor. İkincisi grupları ayırıyor. Üçüncüsünde aynı gruptan dört yeni olay tamamlanınca eski gözlemin ağırlığı yarıya iniyor. İlk ölçümün sonunda tahminleri sabitliyoruz. Sonrasında diğer parmakların hata karelerinin ortalamasını alıp en son sayaçları güncelliyoruz. Yeni bir grubun ilk örneği sadece öğrenmeye katılıyor. [Gösterge](src/CareReading.cs#L158-L167) puanlanan olayları eşit ağırlıkla ortalıyor. Hatanın düşük olması daha isabetli bir tahmini gösteriyor.
 
 | Yapay sıra | Genel | Başlangıç grubuna göre | Yakın geçmiş ağırlıklı |
 |---|---:|---:|---:|
@@ -294,7 +310,7 @@ Bir ayağın 36 artış atımı üretmesi, hangi parmağın önce tepki verdiği
 | Artış atımları | 19 | 17 | 36 |
 | Aralığın başından ilk artış atımına kadar geçen süre (ms) | 30 | 130 | 30 |
 
-[Atım belleği](src/PlantarAfferents.cs#L52-L91) artık her milisaniyede her ayak ve kanal için dört parmağı dört ayrı bitte tutuyor. [Ayak göstergesi](src/CareReading.cs#L107-L126) geçerli aralıktaki ilk artış atımını gösteriyor. En eski atım aralıktan çıkınca bu değer değişebilir. Fiziksel temasın tam başlangıcı bu ölçümden anlaşılamaz. Çizgi, o aralıkta artış atımı olmadığını gösteriyor. Ölçüm kesilirse yeni bir tam aralık bekleniyor.
+[Atım belleği](src/PlantarAfferents.cs#L52-L91) artık her milisaniyede her ayak ve kanal için dört parmağı dört ayrı bitte tutuyor. [Ayak göstergesi](src/CareReading.cs#L147-L170) geçerli aralıktaki ilk artış atımını gösteriyor. En eski atım aralıktan çıkınca bu değer değişebilir. Fiziksel temasın tam başlangıcı bu ölçümden anlaşılamaz. Çizgi, o aralıkta artış atımı olmadığını gösteriyor. Ölçüm kesilirse yeni bir tam aralık bekleniyor.
 
 [Kontroller](tests/DigitWindowChecks.cs) 24 farklı yerleşimi 1, 10 ve 50 ms örnekleme aralıklarında kapsıyor. İki kısa yükte artış atımlarının sayısı eşitken bile aralarındaki 50 ms fark okunabildi. [40 satırlık ölçümü](tests/Measure-DigitWindow.ps1) almak için diğer hesaplarla aynı `-ChecksFolder` parametresi kullanılıyor. Önceki 196 basınç ve 1.233 dal geometrisi satırının her baytı önceki sürümle aynı kaldı.
 
@@ -322,7 +338,7 @@ Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup e
 
 ## Yük ve yük değişimi
 
-[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L126) görebilirsin.
+[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L147-L170) görebilirsin.
 
 ![Bir parmak, üç kanal ve her biri çeyrek saniye süren yedi pencere.](plantar.svg)
 

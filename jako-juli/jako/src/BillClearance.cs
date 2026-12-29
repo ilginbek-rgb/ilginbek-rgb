@@ -134,7 +134,11 @@ namespace Tunek
         // The intersection query already placed the patch into the food
         // group's local space. Reuse it before any other pose is sampled.
         internal bool SampleBill(BillPatch patch,Matrix3D pose,out double? distance){
-            bool overlap=BillOverlap(patch,pose);
+            BillContact unused;
+            return SampleBill(patch,pose,out distance,out unused);
+        }
+        internal bool SampleBill(BillPatch patch,Matrix3D pose,out double? distance,out BillContact contacts){
+            bool overlap=BillOverlap(patch,pose,true,out contacts);
             distance=overlap?(double?)PlacedClearance(patch):null;
             return overlap;
         }

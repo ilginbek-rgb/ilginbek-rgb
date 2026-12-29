@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Futterstücke beim Eintauchen verfolgen
+
+Wir hielten Bewegungsbahnen und Füllstände konstant und änderten die erfassten Informationen. Bei 25 Messungen pro Sekunde betrafen 26 der 156 Bewegungen mit einer Futtersorte allein die zusammenhängende Pelletschicht. Die Tabelle zeigt die übrigen 130. Am tiefsten Punkt überschnitten sich bei allen 130 beide Schnabelbereiche mit Futter.
+
+| Stücke, die im selben Bild beide Bereiche schneiden | Erster Kontakt | Tiefster Punkt |
+|---|---:|---:|
+| Keines | 62 | 8 |
+| Eines | 29 | 7 |
+| Mindestens zwei | 39 | 115 |
+
+In den acht Fällen ohne gemeinsames Stück am tiefsten Punkt berührten die beiden Bereiche unterschiedliche Nachbarstücke. Zusätzlich zählten wir die Stücke, die über die 120–240 ms zwischen diesen Positionen in **jeder Aufnahme** mindestens einen Bereich berührten. Bei 13 Bewegungen blieb keines, bei 29 eines und bei 88 mehr als eines. Über die Zeit zwischen den Bildern können wir keine Aussage treffen.
+
+Die [Prüfungen](tests/BillPieceChecks.cs) umfassen auch 26 Bewegungen bei Mischfutter. Bei der ersten Bewegung in jeder der 14 Napfkonfigurationen verfolgte eine unabhängige Rechnung die einzelnen Szenenobjekte anhand von Kantenschnitten in Weltkoordinaten. Die Anzahlen stimmten überein. Für den [Export der 364 Zeilen](tests/Measure-BillPieces.ps1) geben Sie mit `-ChecksFolder` das separate Testverzeichnis an.
+
+Beim Gemisch aus vier gleichen Anteilen stieg der Zeitbedarf für Überschneidung und Abstand am tiefsten Punkt durch die vollständige Zählung auf diesem Rechner im Median von 2,03 auf 3,33 ms. Nach dem Aufwärmen maßen wir sieben Gruppen zu je 20 Aufrufen. Die Messung betrifft nur die Geometrie. Eine Beurteilung der laufenden Darstellung beider Vögel steht aus.
+
 ## Wann ein Gegenstand erscheint
 
 [Alex verglich Eigenschaften von Gegenständen](https://pubmed.ncbi.nlm.nih.gov/16812572/). Angeregt durch [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) hielten wir die erkannte Klasse und ihre Häufigkeit konstant und änderten den Zeitpunkt. Dieser Softwarevergleich liefert keinen Nachweis für Sprachverständnis und misst keine Reaktionszeit eines Papageis.
@@ -264,7 +280,7 @@ Die Dreipunktformel verstärkt manche Rundungsfehler. Auch am festen und am vert
 
 Die [Vorhersage](src/ToeSequence.cs) wartet je Fuß auf 250 ms ohne Anstiegsimpulse. Alle Zehen mit Anstiegsimpuls in der ersten Druckmessung bilden eine Gruppe. Für jede übrige Zehe schätzen wir die Wahrscheinlichkeit eines Anstiegsimpulses in den folgenden 125 ms. Wiederholte Impulse zählen nur einmal. Beginnen alle vier Zehen gemeinsam, bleibt keine Vorhersage. Eine Messlücke verwirft den offenen Fall. Abgeschlossene Beobachtungen bleiben für diese Sitzung erhalten.
 
-Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). Die erste fasst je Zehe alle Anfangsgruppen zusammen. Die zweite trennt die Gruppen. Bei der dritten halbiert sich das Gewicht einer früheren Beobachtung nach vier weiteren passenden Ereignissen. Wir halten die Vorhersagen am Ende der ersten Messung fest, berechnen den mittleren quadratischen Fehler über die übrigen Zehen und aktualisieren erst danach die Zähler. Das erste Beispiel einer Gruppe dient nur zum Lernen. Die [Anzeige](src/CareReading.cs#L116-L125) gewichtet jedes bewertete Ereignis gleich. Kleinere Fehler sind besser.
+Alle drei Schätzungen verwenden (Treffer + 1) / (mögliche Beobachtungen + 2). Die erste fasst je Zehe alle Anfangsgruppen zusammen. Die zweite trennt die Gruppen. Bei der dritten halbiert sich das Gewicht einer früheren Beobachtung nach vier weiteren passenden Ereignissen. Wir halten die Vorhersagen am Ende der ersten Messung fest, berechnen den mittleren quadratischen Fehler über die übrigen Zehen und aktualisieren erst danach die Zähler. Das erste Beispiel einer Gruppe dient nur zum Lernen. Die [Anzeige](src/CareReading.cs#L158-L167) gewichtet jedes bewertete Ereignis gleich. Kleinere Fehler sind besser.
 
 | Künstliche Folge | Zusammen | Nach Anfangsgruppe | Jüngere Ereignisse stärker gewichtet |
 |---|---:|---:|---:|
@@ -294,7 +310,7 @@ Die [1.008 Zeilen](tests/Measure-VariableSpeed.ps1) umfassen auch einen festen E
 | Anstiegsimpulse | 19 | 17 | 36 |
 | Erster Anstiegsimpuls in ms ab Fensterbeginn | 30 | 130 | 30 |
 
-Der [Speicher](src/PlantarAfferents.cs#L52-L91) hält pro Millisekunde, Fuß und Kanal vier einzelne Bits für die Zehen fest. Die [Fußanzeige](src/CareReading.cs#L107-L126) zeigt den ersten Anstiegsimpuls im aktuellen Fenster. Wenn der älteste Impuls herausfällt, kann der Wert wechseln. Der tatsächliche Kontaktbeginn bleibt offen. Ein Strich bedeutet, dass es keinen Anstiegsimpuls gab. Nach einer Messlücke warten wir auf ein vollständiges Fenster.
+Der [Speicher](src/PlantarAfferents.cs#L52-L91) hält pro Millisekunde, Fuß und Kanal vier einzelne Bits für die Zehen fest. Die [Fußanzeige](src/CareReading.cs#L147-L170) zeigt den ersten Anstiegsimpuls im aktuellen Fenster. Wenn der älteste Impuls herausfällt, kann der Wert wechseln. Der tatsächliche Kontaktbeginn bleibt offen. Ein Strich bedeutet, dass es keinen Anstiegsimpuls gab. Nach einer Messlücke warten wir auf ein vollständiges Fenster.
 
 Die [Prüfungen](tests/DigitWindowChecks.cs) umfassen 24 Anordnungen bei 1, 10 und 50 ms Abtastabstand. Bei zwei kurzen Reizen im Abstand von 50 ms blieben die Anstiegsimpulse gleich zahlreich und ihr zeitlicher Abstand messbar. Der [Export für 40 Zeilen](tests/Measure-DigitWindow.ps1) verwendet denselben Parameter `-ChecksFolder` wie die anderen Messungen. Die bisherigen 196 Druckzeilen und 1.233 Geometriezeilen stimmten bytegenau mit der vorigen Fassung überein.
 
@@ -322,7 +338,7 @@ Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwe
 
 ## Last und Lastwechsel
 
-[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L126).
+[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L147-L170).
 
 ![Eine Zehe, drei Kanäle und sieben Zeitfenster von je einer Viertelsekunde.](plantar.svg)
 

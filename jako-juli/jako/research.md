@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Following pieces through a dip
+
+We held the [approaches and fill levels](#two-views-of-the-same-dip) fixed and changed which evidence we kept. At 25 samples per second, 26 of the 156 single-food approaches involved only the continuous pellet bed. The table covers the other 130. At full depth both bill groups intersected food in every one.
+
+| Pieces intersecting both groups in the same frame | First overlap | Full depth |
+|---|---:|---:|
+| None | 62 | 8 |
+| One | 29 | 7 |
+| Two or more | 39 | 115 |
+
+In the eight cases with no shared piece at full depth, the two groups intersected different neighbours. A separate question is which pieces touched **either** group in **every** sampled frame over the 120–240 ms between these poses. None persisted in 13 approaches, one in 29 and several in 88. We cannot infer what happened between frames.
+
+[Checks](tests/BillPieceChecks.cs) also cover 26 mixed approaches. For the first approach in each of 14 bowl configurations, an independent calculation used edge crossings in world coordinates and tracked actual scene objects. It agreed with the counts. [Export the 364 endpoint rows](tests/Measure-BillPieces.ps1) with `-ChecksFolder` pointing to the separate test build.
+
+In a local timing check at full depth, counting all pieces raised the median time for overlap and clearance from 2.03 to 3.33 ms for the equal mixture. Each median covers seven batches of 20 calls after warm-up. These are isolated geometry timings. There is no live verdict on either bird’s feeding.
+
 ## When an object appears
 
 [Alex compared attributes of objects](https://pubmed.ncbi.nlm.nih.gov/16812572/). We took a design idea from [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and held the detector class and its frequency fixed while changing its timing. This is a software comparison. It cannot establish comprehension or measure a parrot’s response time.
@@ -264,7 +280,7 @@ The three-point formula amplifies some rounding errors. The same reversal appear
 
 For each foot the [predictor](src/ToeSequence.cs) waits for 250 ms without rising pulses. All toes with a rising pulse in the opening pressure sample form one group. For every other toe it estimates whether a rising pulse will arrive in the next 125 ms. A second spike from the same toe adds no evidence. With four leaders there is nothing to predict. A gap cancels an unfinished observation. The session keeps completed counts in memory.
 
-All three estimates use (hits + 1) / (eligible observations + 2). The first pools observations for that toe across starting groups. The second keeps groups separate. The third gives earlier observations in the same group half their weight after four further matching events. We freeze the estimates at the end of the opening sample, score the mean squared error over eligible toes, then update the counts. A new group contributes its first example only to learning. The [panel](src/CareReading.cs#L116-L125) averages equally over scored events. Smaller is better.
+All three estimates use (hits + 1) / (eligible observations + 2). The first pools observations for that toe across starting groups. The second keeps groups separate. The third gives earlier observations in the same group half their weight after four further matching events. We freeze the estimates at the end of the opening sample, score the mean squared error over eligible toes, then update the counts. A new group contributes its first example only to learning. The [panel](src/CareReading.cs#L158-L167) averages equally over scored events. Smaller is better.
 
 | Artificial sequence | Pooled | By starting group | Recent |
 |---|---:|---:|---:|
@@ -294,7 +310,7 @@ A foot can report 36 rising pulses while hiding which toe responded first. We ra
 | Rising pulses | 19 | 17 | 36 |
 | First rising pulse, ms from window start | 30 | 130 | 30 |
 
-The [relay history](src/PlantarAfferents.cs#L52-L91) now preserves four toe bits in each millisecond per foot and channel. The [foot tooltip](src/CareReading.cs#L107-L126) shows the first rising pulse still in the window. It can change as older spikes expire. It gives no absolute time of physical contact. A dash means no rising pulse. A gap requires a new complete window.
+The [relay history](src/PlantarAfferents.cs#L52-L91) now preserves four toe bits in each millisecond per foot and channel. The [foot tooltip](src/CareReading.cs#L147-L170) shows the first rising pulse still in the window. It can change as older spikes expire. It gives no absolute time of physical contact. A dash means no rising pulse. A gap requires a new complete window.
 
 The [checks](tests/DigitWindowChecks.cs) cover 24 ordered placements at 1, 10 and 50 ms sampling intervals. Two brief loads 50 ms apart also gave equal rising counts while preserving their timing difference. [Export the 40 rows](tests/Measure-DigitWindow.ps1) with the same `-ChecksFolder` as the other probes. All 196 prior pressure rows and 1,233 branch geometry rows matched the previous build byte for byte.
 
@@ -322,7 +338,7 @@ We kept the original sustained channel and added a more sensitive and a less sen
 
 ## A load and its change
 
-[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L126).
+[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L147-L170).
 
 ![One digit, three channels and seven quarter-second windows.](plantar.svg)
 

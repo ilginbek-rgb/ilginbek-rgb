@@ -21,7 +21,18 @@ namespace Tunek
             internal double At;
             internal object Fill;
             internal double? Last,Low,High,Peak;
-            internal void Next(double time,object fill,bool? overlap,double? clearance){
+            internal BillContact? Contact;
+            internal BillPieces Common;
+            internal double Since;
+            internal void Next(double time,object fill,bool? overlap,double? clearance,BillContact? contact){
+                // Only a piece present in every measured sample survives.
+                // Co-occurrence on two neighbours cannot bridge a switch.
+                if(overlap==true&&contact.HasValue&&contact.Value.Any){
+                    if(Fill!=fill||!Contact.HasValue){
+                        Common=contact.Value.Pieces;Since=time;
+                    }else Common.Retain(contact.Value.Pieces);
+                    Contact=contact;
+                }else Contact=null;
                 if(overlap==true){
                     Last=time;
                     // Retain one maximum per observed run. A denser stream
@@ -38,6 +49,9 @@ namespace Tunek
             }
         }
         Sample priorPatch,currentPatch;
+        internal BillContact? Contact {get{return currentPatch.Contact;}}
+        internal int? CommonPieces {get{return Contact.HasValue?currentPatch.Common.Count:null;}}
+        internal double? SampleSpan {get{return Contact.HasValue?(double?)(stamp-currentPatch.Since):null;}}
         internal double? LastPatch {get{return currentPatch.Last;}}
         internal double? PatchStartAfter {get{return currentPatch.Low;}}
         internal double? PatchStartBy {get{return currentPatch.High;}}
@@ -56,7 +70,8 @@ namespace Tunek
         internal bool Current(double now){
             return Measured&&now>=stamp&&CameraTimeline.WithinGap(now,stamp,MaxStep);
         }
-        internal void Observe(double now,Point3D hook,PerchFurniture home,double intake=0,bool? patch=null,double? clearance=null){
+        internal void Observe(double now,Point3D hook,PerchFurniture home,double intake=0,bool? patch=null,
+            double? clearance=null,BillContact? contact=null){
             if(!SensoryTrace.Finite(now)||now<0||!SensoryTrace.Finite(intake)||intake<0||!SensoryTrace.Finite(hook.X)||
                 !SensoryTrace.Finite(hook.Y)||!SensoryTrace.Finite(hook.Z)||home==null){
                 Clear();return;
@@ -75,7 +90,7 @@ namespace Tunek
             // A second pass at this timestamp replaces just this sample.
             if(now!=stamp)priorPatch=currentPatch;
             currentPatch=priorPatch;
-            currentPatch.Next(now,home.FoodEpoch,patch,clearance);
+            currentPatch.Next(now,home.FoodEpoch,patch,clearance,contact);
             // A new fill starts a fresh segment without erasing a crossing
             // witnessed on the old surface before that fill changed.
             if(epoch!=home.FoodEpoch){epoch=null;Measured=false;}

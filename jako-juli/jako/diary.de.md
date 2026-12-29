@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Blieb dasselbe Stück in Kontakt?
+
+Ein Schnabel kann über das Futter gleiten, während das Kontaktsignal ohne Pause anhält. Dabei können sämtliche berührten Stücke wechseln. Bei **13 von 130** simulierten Bewegungen mit einzelnen Futterstücken berührte kein einziges Stück den Schnabel in jeder Aufnahme vom ersten Kontakt bis zum tiefsten Punkt.
+
+Jakos [Schnabelsensor](biology.de.md#ein-stück-oder-mehrere) erfasst jetzt diesen Unterschied. Der [Vergleich](research.de.md#futterstücke-beim-eintauchen-verfolgen) zeigt auch, warum Kontakt an zwei Stellen allein keinen Griff belegt. Die separate Testversion bestand 435 gezielte Prüfungen. Die laufende Sitzung, die Futterwahl und die Kropfbilanz blieben unverändert.
+
 ## 29. Dezember 2026 · Ein Gegenstand, zwei Wartezeiten
 
 Nach zwei verschiedenen Lauten erscheint jeweils derselbe Gegenstand, mal nach zwei, mal nach vier Sekunden. Dass er erscheint, verrät wenig über den **Zeitpunkt**. Jakos [Sitzungsgedächtnis](research.de.md#wann-ein-gegenstand-erscheint) kann diesen Unterschied jetzt lernen. In einer künstlichen Folge half ein verlässlicher Laut zunächst. Als sich die Zuordnung umkehrte, verschlechterte er die Vorhersage vorübergehend.
