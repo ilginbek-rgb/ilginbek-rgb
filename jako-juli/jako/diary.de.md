@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Hat der Fuß losgelassen?
+
+Die letzte Messung enthielt keine gültige Höhe für einen belasteten Fuß. Im [künstlichen Beispiel](tests/MissingPadChecks.cs) wertete die bisherige Schaltung die Viertelsekunde trotzdem als vollständige Messung. Die [neue Prüfung](src/PerchContact.cs#L154-L182) verwirft dieses Zeitfenster. Eine gemessene Null bleibt gültig. Eine Korrektur zum selben Zeitpunkt eröffnet ein neues Fenster.
+
+Wir haben auch [Verdunstungskälte und Wasserverlust getrennt](biology.de.md#ein-wasserstrom-zwei-bilanzen) und [den Einfluss einer älteren Geschwindigkeitsschätzung](research.de.md#ein-messschritt-verzögerung) bei bewegtem Landeplatz geprüft. Alle 129 gezielten Prüfungen bestanden in einer separaten Kopie. Beide laufenden Programme blieben unverändert.
+
 ## 29. Dezember 2026 · Drei Schwellen für eine Zehe
 
 [Claude Codes unabhängige Rechnung](../juli/app/scripts/plantar-port.mjs) zeigte eine Lücke. Eine leichte Belastung konnte genauso wenig Impulse auslösen wie gar keine. Auch bei stärkerer Belastung ergaben verschiedene Werte mitunter dieselbe Zahl.

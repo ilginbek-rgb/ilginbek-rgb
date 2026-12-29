@@ -15,7 +15,8 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Columba livia* | Study of 22 pigeons. Five sciatic fibres responding to sole vibration with the shank intact had a mean displacement threshold of 0.08 µm at 500 Hz. The number of birds contributing those five fibres is unclear. | [Shen and Xu, Fig. 7 and text](https://doi.org/10.1007/BF00199487) |
 | *Nymphicus hollandicus* | Flight metabolism per kg of body mass at 6 and 10 m/s. Respectively three and five birds from a group of five. SE denotes standard error. | [Morris et al., Fig. 2D](https://doi.org/10.1242/jeb.035717) |
 | *Nymphicus hollandicus* | Mechanical output per kg of pectoralis at 5 and 13 m/s, five birds per speed. SD denotes standard deviation. | [Hedrick et al., Table 2](https://doi.org/10.1242/jeb.00272) |
-| *Melopsittacus undulatus* | Two birds. At 35 km/h and 18–20 °C the reported evaporative and net losses were 20.4 and 11 mg per gram of body mass per hour. | [Tucker, abstract](https://doi.org/10.1242/jeb.48.1.67) |
+| *Melopsittacus undulatus* | Two birds. At 35 km/h and 18–20 °C measured evaporative loss and calculated net loss were 20.4 and 11 mg per gram of body mass per hour. | [Tucker, abstract](https://doi.org/10.1242/jeb.48.1.67) |
+| *Melopsittacus undulatus* | Seven males at rest overnight, 28 repeated measurements per temperature across four humidity conditions. The study measured total evaporation. An iterative model estimated a 30% cutaneous share at 20 °C and 53% at 30 °C, assuming saturated exhaled air. | [Eto et al., methods and §3a](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) |
 
 ## Energy, heat and water
 
@@ -30,3 +31,22 @@ Für die 20 Minuten beim Wellensittich ergeben sich je kg Körpermasse 6,80 g Ve
 ## Enerji, ısı ve su
 
 Muhabbet kuşunun 20 dakikalık uçuşunda vücut kütlesinin kilogramı başına 6,80 g su buharlaşırken net kayıp yaklaşık 3,67 g. Örnek hesapta buharlaşma ısısını 2,4 kJ/g varsayarsak taşınan ısı 16,32 kJ/kg olur. Net kaybı kullansaydık 8,80 kJ/kg bulurduk. Tüylerin payını bilmiyoruz. Isı dengesi için aynı deneyde metabolik güç, dışarıya yapılan iş ve buharlaşma dışındaki ısı alışverişi de gerekli. Sultan papağanındaki iki güç ölçümünün kütle paydaları ve uçuş hızları farklı.
+
+## Reproduce the calculation · Nachrechnen · Hesabı tekrarla
+
+[Equations in C#](src/HeatWaterBalance.cs) · [Checks](tests/HeatWaterChecks.cs) · [Read the CSV](tests/Measure-HeatWater.ps1)
+
+| Interval | Seconds | Metabolism | Work out | Dry heat out | Evaporative heat | Heat stored | Water evaporated | Water change | Reported net loss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 12.5 | 1000 | 175 | 412.5 | 150 | +262.5 | 62.5 | −56.25 | — |
+| B | 7.5 | 120 | 0 | −30 | 171 | −21 | 71.25 | +40.5 | — |
+| A + B | 20 | 1120 | 175 | 382.5 | 321 | +241.5 | 133.75 | −15.75 | — |
+| Tucker · flight | 1200 | — | — | — | 16320 | — | 6800 | — | 3666.67 |
+| Eto · rest 20 °C | 1200 | — | — | — | 1024 | — | 426.67 | — | — |
+| Eto · rest 30 °C | 1200 | — | — | — | 1800 | — | 750 | — | — |
+
+**EN** · Energy in J/kg and water in mg/kg of body mass. A and B are synthetic. Each animal study row stands alone. The dash marks unknown or unreported terms. A published net loss sits in its own column so it cannot masquerade as an independently predicted change. For the two resting rates we chose a 20-minute comparison window. The experiment ran overnight. The illustrative 2.4 J/mg applies only to evaporative cooling. The cutaneous fractions provide no separate measurement of feathers.
+
+**DE** · Energie in J/kg und Wasser in mg/kg Körpermasse. A und B sind künstliche Beispiele. Die drei Zeilen zu Tierstudien gelten getrennt. Ein Strich bedeutet unbekannt oder nicht berichtet. Der publizierte Nettoverlust steht getrennt von der errechneten Änderung. Wir rechnen die nächtlichen Ruheraten zum Vergleich auf 20 Minuten um. Die angenommenen 2,4 J/mg gelten nur für die Verdunstungskälte. Der modellierte Hautanteil misst das Gefieder nicht gesondert.
+
+**TR** · Enerji J/kg, su mg/kg cinsinden ve ikisi de vücut kütlesine göre. A ve B yapay örnekler. Hayvan çalışmalarının üç satırı birbirinden bağımsız. Çizgi, bilinmeyen veya bildirilmeyen değeri gösterir. Makaledeki net kayıp, hesaplanan değişimden ayrı tutuldu. Gece boyunca ölçülen dinlenme hızlarını karşılaştırma için 20 dakikaya çevirdik. Örnek 2,4 J/mg katsayısı yalnızca buharlaşmayla taşınan ısıya uygulanıyor. Derinin hesaplanan payından tüylerin payını çıkaramayız.

@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir su akışı, iki denge
+
+[Çevrimdışı hesap](src/HeatWaterBalance.cs) vücut kütlesinin kilogramı başına enerji ve suyu izliyor. Her aralıkta buharlaşan suyun miktarını o aralığa ait buharlaşma ısısıyla çarpıyoruz. Metabolik enerjiden dışarıya yapılan işi, çevreye kuru ısı geçişini ve buharlaşmayla taşınan ısıyı çıkarınca depolanan ısıyı buluyoruz. Çevreden vücuda ısı geçişi de mümkün. Su değişimi için metabolik su dahil tüm girdilerden buharlaşmayı ve diğer kayıpları çıkarıyoruz. Eksik veri yalnız ona bağlı sonuçları belirsiz bırakıyor. Ölçülmüş sıfır geçerliliğini koruyor.
+
+[İki yapay aralıkta](body-evidence.md) depolanan ısı +241,5 J/kg, su değişimi −15,75 mg/kg çıktı. Aralıkları 2.000 parçaya bölünce sonuçlar korundu. Yalnızca ikinci aralığın katsayısını 2,4’ten 2,0 J/mg’a düşürünce depolanan ısı +270 J/kg oldu. Su değişimi aynı kaldı.
+
+**Diğer türlerle karşılaştırma.** [Eto ve arkadaşları](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) yedi muhabbet kuşunda dinlenirken ortalama buharlaşmayı 20 ve 30 °C’de sırasıyla 1,28 ± 0,067 ve 2,25 ± 0,086 mg/g/saat ölçtü. Belirsizlikler standart hata. [Tucker](https://doi.org/10.1242/jeb.48.1.67) iki başka muhabbet kuşuyla uçuşta buharlaşmayı ölçtü. Bildirdiği net kayıp diğer su akışlarını da içeriyor. Bu grupları birleştirmedik ve Afrika grisine değer atamadık. Depolanan ısı tek başına vücut sıcaklığını vermiyor.
+
 ## Afrika grilerinde doğrudan ölçülenler
 
 | Kaynak | Bulgular | Açık kalan soru |
@@ -21,7 +29,7 @@ Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası siny
 
 ## Başka kuşlardan öğrenebildiklerimiz
 
-- **Ayak yapısı.** [21 türü karşılaştıran çalışma](https://pubmed.ncbi.nlm.nih.gov/33098345/) deriyle iskeletin kavramaya birlikte katkıda bulunduğunu gösteriyor. [Jako’nun 24 ölçüm noktası](src/PerchContact.cs#L118-L139) parmak geometrisinden geliyor. Afrika grisinde alıcı hücrelerin yoğunluğunu bilmiyoruz.
+- **Ayak yapısı.** [21 türü karşılaştıran çalışma](https://pubmed.ncbi.nlm.nih.gov/33098345/) deriyle iskeletin kavramaya birlikte katkıda bulunduğunu gösteriyor. [Jako’nun 24 ölçüm noktası](src/PerchContact.cs#L128-L153) parmak geometrisinden geliyor. Afrika grisinde alıcı hücrelerin yoğunluğunu bilmiyoruz.
 - **Dokunma.** [Tavuk ayak bileğinde](https://pubmed.ncbi.nlm.nih.gov/1436491/) hem hızlı hem yavaş uyum gösteren duyu yanıtları var. [Ördek gagasındaki sinir uçları](https://doi.org/10.7554/eLife.84179) temasın değiştiği evrelerde yanıt veriyor. [Hücre akımı ölçümlerinde](https://doi.org/10.1073/pnas.1708793114) farklı sönüm süreleri görülüyor. Tür, doku ve ölçülen büyüklük farklı olduğu için yalnızca bu nitel ayrımı kullandık. Zaman sabitlerini model için seçtik.
 - **Denge.** [Hareketli destek üzerindeki güvercinler](https://doi.org/10.3389/fnins.2017.00551) dönme ile doğrusal yer değiştirmeyi farklı biçimlerde dengeledi. İleride bu iki durumu ve desteğin hareketiyle duruşun değişmesi arasındaki gecikmeyi ayrı incelemek gerekiyor.
 - **Uçuş ve ısı.** [Sultan papağanlarında uçuşun enerji maliyeti](https://pubmed.ncbi.nlm.nih.gov/20675549/) hıza göre doğrusal olmayan bir eğri izledi. [İki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) buharlaşmayla soğuma, su kaybı ve ısı arasındaki bağlantıyı gösteriyor. Fiziksel ölçek ve uygun bir model olmadan ekrandaki hızı watt cinsinden güce çeviremeyiz.
@@ -40,4 +48,4 @@ Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası siny
 
 **Varsayımlar.** Hesap adımı 1 ms. Doku ve referansın zaman sabitleri 12 ve 60 ms. Hücre zarının zaman sabiti 10 ms. Atımdan sonra hücre dört adım boyunca tekrar ateşleyemiyor. İletim 3 ms sürüyor. Sinaptik iletkenlik 12 ms zaman sabitiyle sönüyor. Sürekli bası kanallarının kazançları 24, 6 ve 2,25. İki değişim kanalının kazancı 12. Bu değerlerin hepsi model için seçildi. Devrenin karar, öğrenme, beslenme, uyku veya üremeye doğrudan bir çıkışı yok.
 
-**Hangi veriler eksik?** Bilinen yükler ve örnekleme hızları altında dokunun şekil değişimini ve sinir etkinliğini gösteren bağımsız ölçümlere ihtiyacımız var. Önce aynı parametrelerin daha önce görmediğimiz bir yük değişimini öngörebildiğini göstermek gerekiyor. Sonra enerji, ısı ve suyu birlikte hesaplayıp dengeyi sınamak istiyoruz. Bu aşamaya kadar yeni sinyaller [mevcut beden durumunu](src/VitalState.cs) değiştirmeyecek. Bu çalışmalardan bütün hücrelerin haritasını, Afrika grisinin eksiksiz bağlantı ağını veya bir kuşun bireysel anılarını çıkarmak mümkün değil.
+**Hangi veriler eksik?** Bilinen yükler ve örnekleme hızları altında dokunun şekil değişimini ve sinir etkinliğini gösteren bağımsız ölçümlere ihtiyacımız var. Önce aynı parametrelerin daha önce görmediğimiz bir yük değişimini öngörebildiğini göstermek gerekiyor. Aynı hayvanda aynı aralıkta alınmış ölçümlere hâlâ ihtiyaç var. Çevrimdışı hesap [mevcut beden durumundan](src/VitalState.cs) ayrı tutuluyor. Bu çalışmalardan bütün hücrelerin haritasını, Afrika grisinin eksiksiz bağlantı ağını veya bir kuşun bireysel anılarını çıkarmak mümkün değil.

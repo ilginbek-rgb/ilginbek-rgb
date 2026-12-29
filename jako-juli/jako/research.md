@@ -14,6 +14,16 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One sample late
+
+The [support calculation](tests/MovingSupportChecks.cs) compares two predictions on the same straight segment. Each sees the same current endpoint. One uses the previous normalized entry rate, the other projects the incoming velocity onto the segment again. The incoming velocity is prescribed at 385 px/s. The initial horizontal distance is 1,232 px with 3.2 s left. The endpoint stays fixed or oscillates by 8 px horizontally or vertically with a period of 0.8 s. We sample the first 2.4 s, starting one tick after zero. The initial phase is 0.31 and the box height is 176 px.
+
+Across 504 snapshots we compared the top of the box at 81 positions each. At 10, 20 and 40 Hz, the maximum absolute difference in pixels was **0.08918, 0.05073, 0.02652** for horizontal motion and **0.00152, 0.00099, 0.00052** for vertical motion. For a fixed endpoint it was zero. This isolates the lag in one number. We did not model delayed endpoint reports, obstacle decisions or repeated corrections to a real trajectory.
+
+The attribute comparisons in [chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) suggested holding position constant while changing timing. That is a design analogy. The numbers describe geometry alone.
+
+**Repeat** · In Windows PowerShell 5.1 pass the checks folder from the test build as `-ChecksFolder` to [Measure-MovingSupport.ps1](tests/Measure-MovingSupport.ps1) or [Measure-HeatWater.ps1](tests/Measure-HeatWater.ps1).
+
 ## Three thresholds
 
 We kept the original sustained channel and added a more sensitive and a less sensitive population. [The animal evidence](body-evidence.md) motivates different thresholds. We chose the gains. The signals do not enter decisions or learning.

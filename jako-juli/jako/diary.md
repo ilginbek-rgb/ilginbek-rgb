@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Did the foot let go?
+
+The last sample said nothing about the height of a loaded foot. In a [synthetic example](tests/MissingPadChecks.cs), the old circuit still displayed a complete quarter second of contact data. The [new check](src/PerchContact.cs#L154-L182) drops that window. A real zero still counts. Correcting a bad observation starts a fresh window.
+
+We also [separated evaporative cooling from net water loss](biology.md#one-water-flux-two-balances) and [measured the effect of an outdated speed estimate](research.md#one-sample-late) on a moving landing point. We ran 129 focused checks in a separate build. Neither running program changed.
+
 ## 29 December 2026 · Three thresholds for one toe
 
 [Claude Code’s independent check](../juli/app/scripts/plantar-port.mjs) showed a blind spot. A little weight could produce exactly the same silence as none. At stronger loads, quite different inputs could also give the same count.

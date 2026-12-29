@@ -14,6 +14,16 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Messschritt Verzögerung
+
+Die [Rechnung mit bewegtem Ziel](tests/MovingSupportChecks.cs) vergleicht zwei Prognosen auf derselben Geraden zum selben aktuellen Endpunkt. Eine behält den Eingangsfaktor des vorigen Schritts. Die andere projiziert die Anfluggeschwindigkeit erneut auf die aktuelle Richtung. Wir geben 385 Pixel/s vor. Zu Beginn bleiben 1.232 Pixel horizontal und 3,2 Sekunden. Das Ziel ruht oder schwingt horizontal oder vertikal mit 8 Pixeln Amplitude und einer Periode von 0,8 Sekunden. Wir betrachten die ersten 2,4 Sekunden ab dem ersten Schritt nach null. Die Anfangsphase ist 0,31 und der Körperrahmen 176 Pixel hoch.
+
+Für 504 Zeitpunkte verglichen wir die Oberkante an je 81 Positionen. Bei 10, 20 und 40 Hz betrug die größte absolute Differenz horizontal **0,08918, 0,05073, 0,02652** Pixel und vertikal **0,00152, 0,00099, 0,00052** Pixel. Beim festen Ziel war sie null. Wir isolieren die Verzögerung einer einzigen Zahl. Verzögerte Positionsdaten, Entscheidungen über Hindernisse und aufeinander aufbauende Korrekturen einer realen Flugbahn bleiben offen.
+
+Die Merkmalsvergleiche in [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) brachten uns auf die Idee, den Ort gleich zu lassen und die Zeitzuordnung zu ändern. Das ist eine methodische Analogie. Die Zahlen beschreiben nur die Geometrie.
+
+**Wiederholen** · In Windows PowerShell 5.1 den Ordner aus der Testausgabe mit `-ChecksFolder` an [Measure-MovingSupport.ps1](tests/Measure-MovingSupport.ps1) oder [Measure-HeatWater.ps1](tests/Measure-HeatWater.ps1) übergeben.
+
 ## Drei Schwellen
 
 Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwelle. Die Idee stammt aus [Messungen an Vögeln](body-evidence.md). Die Verstärkungen haben wir gewählt. Die Signale fließen weder in Entscheidungen noch ins Lernen ein.

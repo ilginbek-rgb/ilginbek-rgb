@@ -8,4 +8,8 @@ flight_metabolic_power,Nymphicus hollandicus,5,5,5 birds,wind tunnel 10 m/s,138.
 pectoral_mechanical_power,Nymphicus hollandicus,5,5,5 birds,flapping flight 5 m/s,73.5,W/kg,pectoralis mass,mean,10.1,SD,table_checked,Table 2,https://doi.org/10.1242/jeb.00272
 pectoral_mechanical_power,Nymphicus hollandicus,5,5,5 birds,flapping flight 13 m/s,155.6,W/kg,pectoralis mass,mean,29.2,SD,table_checked,Table 2,https://doi.org/10.1242/jeb.00272
 evaporative_water_loss,Melopsittacus undulatus,2,2,2 birds,level flight 35 km/h at 18-20 C for 20 min,20.4,mg/(g h),body mass,reported rate,,,abstract,abstract,https://doi.org/10.1242/jeb.48.1.67
-net_water_loss,Melopsittacus undulatus,2,2,2 birds,level flight 35 km/h at 18-20 C for 20 min,11,mg/(g h),body mass,reported rate,,,abstract,abstract,https://doi.org/10.1242/jeb.48.1.67
+net_water_loss,Melopsittacus undulatus,2,2,2 birds,level flight 35 km/h at 18-20 C for 20 min,11,mg/(g h),body mass,derived net rate,,,abstract,abstract,https://doi.org/10.1242/jeb.48.1.67
+evaporative_water_loss,Melopsittacus undulatus,7,7,28 repeated measures,overnight rest at 20 C pooled humidities,1.28,mg/(g h),body mass,mean,0.067,SEM,methods_and_results,Sec 3a,https://doi.org/10.1098/rspb.2017.1478
+evaporative_water_loss,Melopsittacus undulatus,7,7,28 repeated measures,overnight rest at 30 C pooled humidities,2.25,mg/(g h),body mass,mean,0.086,SEM,methods_and_results,Sec 3a,https://doi.org/10.1098/rspb.2017.1478
+cutaneous_fraction,Melopsittacus undulatus,7,7,28 repeated measures,overnight rest at 20 C pooled humidities,30,percent,total evaporation,model estimate,,,methods_and_results,Sec 3a,https://doi.org/10.1098/rspb.2017.1478
+cutaneous_fraction,Melopsittacus undulatus,7,7,28 repeated measures,overnight rest at 30 C pooled humidities,53,percent,total evaporation,model estimate,,,methods_and_results,Sec 3a,https://doi.org/10.1098/rspb.2017.1478

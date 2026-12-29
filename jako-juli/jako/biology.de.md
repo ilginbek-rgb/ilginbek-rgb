@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Wasserstrom, zwei Bilanzen
+
+Die [getrennte Rechnung](src/HeatWaterBalance.cs) erfasst Energie und Wasser je Kilogramm Körpermasse. Für jedes Intervall multiplizieren wir die verdunstete Wassermasse mit der jeweiligen spezifischen Verdampfungswärme. Von der Stoffwechselenergie ziehen wir die nach außen abgegebene Arbeit, die trockene Wärmeabgabe und die Verdunstungswärme ab. Übrig bleibt die gespeicherte Wärme. Trockene Wärme kann auch von außen zufließen. Die Wasserbilanz enthält alle Zugänge einschließlich Stoffwechselwasser abzüglich Verdunstung und sonstiger Verluste. Fehlt ein Wert, bleiben nur die davon abhängigen Ergebnisse offen. Eine gemessene Null zählt.
+
+Die [zwei künstlichen Intervalle](body-evidence.md) ergeben +241,5 J/kg gespeicherte Wärme und −15,75 mg/kg Wasseränderung. Bei Aufteilung in 2.000 Schritte blieben beide Summen erhalten. Als wir nur im zweiten Intervall den Koeffizienten von 2,4 auf 2,0 J/mg senkten, stieg die gespeicherte Wärme auf +270 J/kg. Die Wasserbilanz blieb gleich.
+
+**Vergleichsdaten.** [Eto und Kollegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) maßen bei sieben ruhenden Wellensittichen bei 20 und 30 °C im Mittel 1,28 ± 0,067 bzw. 2,25 ± 0,086 mg/g/h Verdunstung. Angegeben ist der Standardfehler. [Tucker](https://doi.org/10.1242/jeb.48.1.67) maß die Verdunstung bei zwei anderen Wellensittichen im Flug. Sein Nettoverlust berücksichtigt weitere Wasserflüsse. Wir halten die Gruppen getrennt und übertragen keine Rate auf Graupapageien. Gespeicherte Wärme allein ergibt keine Körpertemperatur.
+
 ## Messungen an Graupapageien
 
 | Quelle | Befund | Offene Frage |
@@ -21,7 +29,7 @@ Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. G
 
 ## Vergleiche mit anderen Vögeln
 
-- **Fuß.** [Ein Vergleich von 21 Arten](https://pubmed.ncbi.nlm.nih.gov/33098345/) beschreibt, wie Haut und Skelett beim Greifen zusammenwirken. Die 24 Messstellen in [Jakos Modell](src/PerchContact.cs#L118-L139) folgen der Zehengeometrie. Die Rezeptordichte beim Graupapagei bleibt offen.
+- **Fuß.** [Ein Vergleich von 21 Arten](https://pubmed.ncbi.nlm.nih.gov/33098345/) beschreibt, wie Haut und Skelett beim Greifen zusammenwirken. Die 24 Messstellen in [Jakos Modell](src/PerchContact.cs#L128-L153) folgen der Zehengeometrie. Die Rezeptordichte beim Graupapagei bleibt offen.
 - **Berührung.** [Am Sprunggelenk des Huhns](https://pubmed.ncbi.nlm.nih.gov/1436491/) kommen schnell und langsam adaptierende Antworten vor. [Nervenendigungen im Entenschnabel](https://doi.org/10.7554/eLife.84179) reagieren auf die dynamischen Phasen einer Berührung. [Messungen von Zellströmen](https://doi.org/10.1073/pnas.1708793114) zeigen unterschiedliche Zeitverläufe. Wir übernehmen die qualitative Unterscheidung. Gewebe, Tierart und Messgröße unterscheiden sich, deshalb bleiben die Zeitkonstanten Modellannahmen.
 - **Gleichgewicht.** [Tauben auf einer bewegten Unterlage](https://doi.org/10.3389/fnins.2017.00551) glichen Drehungen und Verschiebungen unterschiedlich aus. Beide Fälle sollten wir getrennt prüfen, einschließlich der Verzögerung bis zur Haltungsänderung.
 - **Flug und Wärme.** Der [Energieumsatz fliegender Nymphensittiche](https://pubmed.ncbi.nlm.nih.gov/20675549/) hing nichtlinear vom Tempo ab. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) zeigen den Zusammenhang zwischen Verdunstungskühlung, Wasserverlust und Wärme. Für eine Leistung in Watt fehlen bei Bildschirmbewegungen der physikalische Maßstab und ein passendes Modell.
@@ -40,4 +48,4 @@ Oben verläuft eine künstliche normierte Last an drei Polstern einer Zehe. In j
 
 **Annahmen.** Der Zeitschritt beträgt 1 ms. Die Zeitkonstanten für Gewebe und Referenz liegen bei 12 und 60 ms, für die Membran bei 10 ms. Nach einem Impuls folgen vier refraktäre Schritte. Die Übertragung dauert 3 ms. Die synaptische Leitfähigkeit klingt mit einer Zeitkonstante von 12 ms ab. Die Verstärkungen betragen 24, 6 und 2,25 für Dauerlast und 12 für beide Änderungsrichtungen. Alle Werte sind Modellannahmen. Dieser Schaltkreis hat keinen direkten Ausgang zu Verhalten, Lernen, Fressen, Schlaf oder Fortpflanzung.
 
-**Was fehlt?** Zur Kalibrierung benötigen wir unabhängige Messungen von Gewebeverformung und Nervenaktivität bei bekannten Lasten und Abtastraten. Zuerst muss dasselbe Modell einen neuen Lastverlauf vorhersagen. Als Nächstes sollen Energie, Wärme und Wasser gemeinsam bilanziert werden, bevor neue Signale den [bestehenden Körperzustand](src/VitalState.cs) beeinflussen. Die Studien liefern keine vollständige Zellkarte, kein vollständiges Konnektom und keine individuellen Erinnerungen.
+**Was fehlt?** Zur Kalibrierung benötigen wir unabhängige Messungen von Gewebeverformung und Nervenaktivität bei bekannten Lasten und Abtastraten. Zuerst muss dasselbe Modell einen neuen Lastverlauf vorhersagen. Wir brauchen weiterhin Messungen am selben Tier im selben Intervall. Die getrennte Rechnung hat keine Verbindung zum [bestehenden Körperzustand](src/VitalState.cs). Die Studien liefern keine vollständige Zellkarte, kein vollständiges Konnektom und keine individuellen Erinnerungen.

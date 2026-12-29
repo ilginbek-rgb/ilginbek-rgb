@@ -119,13 +119,25 @@ namespace Tunek
             Observe(bird,pose,DateTime.UtcNow);
         }
         internal static double ReadPads(FootPose f,double[] target,int offset){
+            bool valid;
+            return SamplePads(f,target,offset,out valid);
+        }
+        static bool Measured(Point3D p){
+            return SensoryTrace.Finite(p.X)&&SensoryTrace.Finite(p.Y)&&SensoryTrace.Finite(p.Z);
+        }
+        static double SamplePads(FootPose f,double[] target,int offset,out bool valid){
             var palm=f.Palm;
+            // A non-finite separation can fail the overlap test just like
+            // open air. Keep the provenance of the existing pad calculation.
+            valid=Measured(palm)&&SensoryTrace.Finite(f.X)&&SensoryTrace.Finite(f.Grip)&&
+                SensoryTrace.Finite(f.Suspension)&&SensoryTrace.Finite(f.RemoteWeight);
             double front=0,back=0,total=0;
             for(int d=0;d<4;d++){
                 int k=offset+3*d;
                 var first=f.Toe(d,FootPose.FirstJoint);
                 var second=f.Toe(d,FootPose.SecondJoint);
                 var last=f.Toe(d,FootPose.LastJoint);
+                valid=valid&&Measured(first)&&Measured(second)&&Measured(last);
                 double a,b,c;
                 target[k]=f.PadSignal(palm,first,FootPose.DigitRadius,out a);
                 target[k+1]=f.PadSignal(first,second,FootPose.MiddleRadius,out b);
@@ -155,13 +167,19 @@ namespace Tunek
             closure.Advance(bird,pose,Landing,stamp,now);
             stamp=now;
             Array.Clear(signals,0,signals.Length);
+            bool measured=true;
             for(int i=0;i<2;i++){
                 var f=pose.Feet[i];
                 palmX[i]=double.NaN;
+                if(!(f.Load>=0&&f.Load<=1)||(f.Load>0&&!SensoryTrace.Finite(f.Lift)))measured=false;
                 if(f.Load<=0||f.Lift>0)continue;
-                palmX[i]=ReadPads(f,signals,i*GripMemory.Pads);
+                bool valid;
+                palmX[i]=SamplePads(f,signals,i*GripMemory.Pads,out valid);
+                measured=measured&&valid;
             }
-            Afferents.Observe(now,signals);
+            // Only the read-only neural stream needs this continuity flag.
+            if(measured)Afferents.Observe(now,signals);
+            else Afferents.Clear();
             // Corrected geometry can refresh the display at the same instant.
             // It cannot supply an extra step or score its own prediction.
             if(repeated)return;

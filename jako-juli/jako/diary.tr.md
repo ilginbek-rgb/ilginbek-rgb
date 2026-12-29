@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Ayak dalı bıraktı mı?
+
+Son ölçümde yük taşıyan ayağın yüksekliği belirsizdi. [Yapay örnekte](tests/MissingPadChecks.cs) eski devre yine de çeyrek saniyelik temas kaydını eksiksiz saydı. [Yeni kontrol](src/PerchContact.cs#L154-L182) bu aralığı geçersiz sayıyor. Ölçülmüş sıfır hâlâ geçerli. Bozuk ölçümü aynı anda düzeltirsek yeni bir aralık başlıyor.
+
+Ayrıca [buharlaşmayla soğumayı net su kaybından ayırdık](biology.tr.md#bir-su-akışı-iki-denge) ve [konma noktası hareket ederken eski hız bilgisinin etkisini ölçtük](research.tr.md#bir-örnek-gecikme). Ayrı derlemede bu konulara yönelik 129 kontrol geçti. Çalışan iki uygulamaya da dokunmadık.
+
 ## 29 Aralık 2026 · Bir parmakta üç eşik
 
 [Claude Code’un bağımsız hesabı](../juli/app/scripts/plantar-port.mjs) bir açığı gösterdi. Hafifçe yük binen bir parmakla boşta duran bir parmak aynı sessizliği verebiliyordu. Yük arttığında da farklı değerler bazen aynı atım sayısını üretiyordu.

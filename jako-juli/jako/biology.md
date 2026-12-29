@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One water flux, two balances
+
+The [offline calculation](src/HeatWaterBalance.cs) tracks energy and water per kilogram of body mass. A rate applies for an explicit interval. Multiplying evaporated water by the latent heat for that interval gives evaporative cooling. We subtract exported work, outward dry heat and evaporation from metabolic energy to obtain stored heat. Dry heat can flow inward. Water change equals all gains, including metabolic water, minus evaporation and other losses. If any input is missing, only totals that depend on it become unknown. A measured zero remains usable.
+
+The two [artificial intervals](body-evidence.md) give +241.5 J/kg stored heat and −15.75 mg/kg water change. Dividing them into 2,000 steps preserved both totals. Changing only the second interval’s coefficient from 2.4 to 2.0 J/mg changed stored heat to +270 J/kg and left the water change intact.
+
+**Comparative evidence.** [Eto and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) measured mean resting evaporation of 1.28 ± 0.067 and 2.25 ± 0.086 mg/g/h at 20 and 30 °C in seven budgerigars. The uncertainty is the standard error. [Tucker](https://doi.org/10.1242/jeb.48.1.67) measured evaporation during flight in two other budgerigars. His reported net loss includes other water flows. We do not pool these birds or infer African grey rates. The model cannot infer body temperature from stored heat alone.
+
 ## What has been measured in African greys
 
 | Evidence | What it constrains | What remains unknown |
@@ -21,7 +29,7 @@ Each pad supplies three sustained responses alongside rising and falling signals
 
 ## Comparative evidence and limits
 
-- **Foot structure.** [A comparison across 21 species](https://pubmed.ncbi.nlm.nih.gov/33098345/) describes the joint contribution of the skin and skeleton to grasping. The 24 sampling sites in [Jako’s model](src/PerchContact.cs#L118-L139) come from the geometry of the digits. Receptor density in grey parrot feet remains open.
+- **Foot structure.** [A comparison across 21 species](https://pubmed.ncbi.nlm.nih.gov/33098345/) describes the joint contribution of the skin and skeleton to grasping. The 24 sampling sites in [Jako’s model](src/PerchContact.cs#L128-L153) come from the geometry of the digits. Receptor density in grey parrot feet remains open.
 - **Touch.** [Chicken ankle afferents](https://pubmed.ncbi.nlm.nih.gov/1436491/) include rapidly and slowly adapting responses. [Duck bill terminals](https://doi.org/10.7554/eLife.84179) respond to the changing phases of contact. [Cellular current measurements](https://doi.org/10.1073/pnas.1708793114) distinguish multiple kinetics. Tissue, species and electrical quantity all matter. We used the qualitative distinction and chose our own time constants.
 - **Balance.** [Pigeons on a moving support](https://doi.org/10.3389/fnins.2017.00551) compensated differently for rotations and translations. Compare these separately in the future, including the delay between a support update and a change of pose.
 - **Flight and heat.** [Cockatiel flight power](https://pubmed.ncbi.nlm.nih.gov/20675549/) varied nonlinearly with speed. [Two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) illustrate the coupling between evaporative cooling, water loss and heat. Pixels per second cannot be converted into watts without a physical scale and an appropriate model.
@@ -40,4 +48,4 @@ The top line is a synthetic normalized load on three pads of one digit. The numb
 
 **Assumptions.** The time step is 1 ms. Tissue and reference relaxation times are 12 and 60 ms. Membrane relaxation is 10 ms, followed after a spike by four refractory ticks. Transmission takes 3 ms and synaptic conductance decays with a 12 ms time constant. Gains are 24, 6 and 2.25 for sustained load and 12 for either polarity of change. Each number is a simulation choice. The cells have no direct output to action selection, learning, feeding, sleep or reproduction.
 
-**What would change our confidence?** We need independent measurements of pad deformation and neural activity at known loads and sampling rates. First check whether the same parameters predict an unseen load profile. Next, model energy, heat and water together and check conservation before linking any new signals to [existing physiological state](src/VitalState.cs). A complete cellular map, a grey-specific connectome and individual memories cannot be recovered from these studies.
+**What would change our confidence?** We need independent measurements of pad deformation and neural activity at known loads and sampling rates. First check whether the same parameters predict an unseen load profile. We still need measurements on the same animal over the same interval. The offline calculation remains separate from [existing physiological state](src/VitalState.cs). A complete cellular map, a grey-specific connectome and individual memories cannot be recovered from these studies.

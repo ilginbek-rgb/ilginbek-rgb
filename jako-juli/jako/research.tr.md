@@ -14,6 +14,16 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir örnek gecikme
+
+[Hareketli destek hesabında](tests/MovingSupportChecks.cs) iki tahmin aynı doğru parçasını ve aynı güncel varış noktasını kullanıyor. Biri önceki örneğin giriş oranını koruyor. Diğeri geliş hızını yeni doğrultuya yansıtarak oranı yeniden hesaplıyor. Geliş hızını 385 piksel/sn seçtik. Başlangıçta yatay mesafe 1.232 piksel, kalan süre 3,2 saniye. Hedef sabit kalıyor veya yatay ya da düşey eksende 8 piksel genlikle 0,8 saniyede bir salınım yapıyor. İlk ölçümü sıfırdan bir adım sonra alarak ilk 2,4 saniyeyi örnekledik. Başlangıç evresi 0,31 ve gövde kutusunun yüksekliği 176 piksel.
+
+504 anın her birinde 81 konumda kutunun üst sınırını karşılaştırdık. 10, 20 ve 40 Hz’de en büyük mutlak fark yatay salınımda **0,08918, 0,05073, 0,02652** piksel, düşey salınımda **0,00152, 0,00099, 0,00052** piksel oldu. Sabit hedefte fark sıfırdı. Yalnızca tek bir sayının gecikmesini ayırdık. Konum bilgisinin geç gelmesini, engel kararlarını ve gerçek bir rotada birbirini etkileyen düzeltmeleri ölçmedik.
+
+[*The Alex Studies* kitabının 5. bölümündeki](https://ereader.perlego.com/1/book/1812692/11) özellik karşılaştırmaları, konumu aynı tutup zamanlamayı değiştirme fikrini verdi. Bu bir yöntem benzetmesi. Sayılar yalnızca geometriyi anlatıyor.
+
+**Tekrar** · Windows PowerShell 5.1’de test derlemesinin yazdırdığı klasörü `-ChecksFolder` ile [Measure-MovingSupport.ps1](tests/Measure-MovingSupport.ps1) veya [Measure-HeatWater.ps1](tests/Measure-HeatWater.ps1) dosyasına ver.
+
 ## Üç eşik
 
 Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup ekledik. Farklı eşikler kullanma fikri [hayvanlardaki ölçümlere](body-evidence.md) dayanıyor. Kazançları biz seçtik. Bu sinyaller kararlara veya öğrenmeye aktarılmıyor.
