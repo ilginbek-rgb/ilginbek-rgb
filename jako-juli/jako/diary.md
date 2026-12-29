@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Feet already on the wood
+
+When a neighbour moved during landing, the old solver could start another flight with the feet already on the branch. We reproduced the fault in an isolated scene. The revised solver checks the [actual foothold](research.md#contact-at-the-end-of-a-crossing). Across 30 simulated approaches it retained 27 grips and declined three at the edge. The build passed 226 targeted checks. These are geometry results. They cannot establish how often this happens in a live session.
+
 ## 29 December 2026 · When two recovery curves cross
 
 After ten synthetic pulses, a denser train initially leaves the next signal weaker. In a [second calculation](biology.md#recovery-after-a-burst) the order reverses between [two measurements](research.md#two-recovery-models), 50 and 75 ms after the train. We chose the example parameters to explore that reversal. The isolated build passed 273 targeted checks. The comparison has no route to a movement or a choice.

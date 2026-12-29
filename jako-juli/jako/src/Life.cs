@@ -388,8 +388,10 @@ namespace Tunek
             if(!s.Room.Travelling||!s.Moving)return;
             if(s.Room.Stalled){s.Room.Recover(s);return;}
             if(s.Room.LegProgress(s)<1)return;
-            if(s.Room.Blocked)s.Room.Recover(s);
-            else if(s.Room.Touchdown)FinishMove(s);
+            if(s.Room.Blocked){
+                if(s.Room.RetainResidentGrip(s))Choose(s);
+                else s.Room.Recover(s);
+            }else if(s.Room.Touchdown)FinishMove(s);
         }
         static void FinishMove(Bird s){
             s.Mind.Travel.Arrive(s);s.Station=s.Target;

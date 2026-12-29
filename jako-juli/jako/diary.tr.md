@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Ayaklar zaten daldayken
+
+Komşu kuş iniş sırasında yer değiştirince ayaklar dala ulaşmış olsa bile eski hesap yeni bir uçuş başlatabiliyordu. Sorunu ayrı bir sahnede tekrarladık. Yeni sürüm [ayağın gerçekten bastığı yeri](research.tr.md#uçuş-sonunda-dal-teması) denetliyor. 30 yapay yaklaşmanın 27’sinde tutuş korundu. Dalın ucundaki üç tutuş reddedildi. Derlemede 226 teknik kontrol geçti. Bu sayılar canlı oturumda sorunun ne sıklıkta yaşandığını göstermiyor.
+
 ## 29 Aralık 2026 · İki toparlanma eğrisi kesiştiğinde
 
 On yapay atımın ardından, sık atımları izleyen ilk sinyal başlangıçta daha zayıf. [İkinci hesapta](biology.tr.md#bir-atım-dizisinden-sonra-toparlanma) 50 ve 75 ms arasındaki [ölçümlerde](research.tr.md#toparlanma-için-iki-model) sıralama tersine dönüyor. Örnek değerleri bu değişimi incelemek için seçtik. Ayrı derlemede 273 teknik kontrol geçti. Bu karşılaştırma hareketleri ve kararları yönetmiyor.

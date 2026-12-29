@@ -14,6 +14,14 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Kontakt am Ende des Flugs
+
+Bei einem Schritt prüften wir bereits, ob die Füße an einer tragfähigen Stelle zum Stehen gekommen waren. Beim Überfliegen eines Hindernisses auf demselben Ast entfiel diese Prüfung. War das geplante Ziel inzwischen blockiert, konnte trotz sicherem Halt ein weiterer Flug beginnen.
+
+Die [Kontaktberechnung](src/RoomTravel.cs) vergleicht nach Ablauf des Flugs die zuletzt gemessene Fußfläche mit dem Ast. Sie prüft die korrigierte Haltung und den Raum, den die Bewegung durchquert. Bei einem Fuß in der Luft oder einer Landung auf einem anderen Ast greift diese Prüfung nicht. Eine unterbrochene Strecke liefert keine erfolgreiche Zeitmessung. Nach bestätigtem Kontakt läuft die [übliche Entscheidungsfindung](src/Life.cs) weiter.
+
+Die [Testszene](tests/ReboundChecks.cs) bewegt das Hindernis um 40 bis 120 px. Bei 17, 25 und 60 Hz in beiden Richtungen blieben 27 von 30 Griffen erhalten. Am linken Rand scheiterten alle drei Fälle mit 120 px. Die größte Verschiebung bis zur anschließenden Ruhehaltung betrug bei den bestätigten Griffen 4,60 px. Die Szene enthält keine Näpfe und deckt nur eine Auswahl möglicher Begegnungen ab.
+
 ## Zwei Modelle der Erholung
 
 [Vergleich abrufen](tests/Measure-Release.ps1) mit `-Recovery`. Für jede Zeile beginnt die Rechnung von vorn. Auf zehn Impulse im Abstand von 5 oder 20 ms folgt ein einzelner Testimpuls. Dessen relatives Gewicht steht in der Tabelle. Der erste Impuls hat das Gewicht 1.

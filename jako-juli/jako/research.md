@@ -14,6 +14,14 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Contact at the end of a crossing
+
+During an ordinary step we already checked whether the feet had stopped at a usable point. A flight over an obstacle on the same branch bypassed that check. If the planned endpoint became blocked, recovery could begin even with a usable foothold.
+
+The [contact solver](src/RoomTravel.cs) now checks the last measured foot area against the projected wood after the full flight has elapsed. It checks both the adjusted pose and the space swept by the correction. A foot in the air or an arrival on a different support cannot use this shortcut. An interrupted route provides no successful timing sample. The usual [decision process](src/Life.cs) runs after confirmed contact.
+
+[Replay the moving obstacle](tests/ReboundChecks.cs) at 17, 25 and 60 Hz in both directions. Its travel ranges from 40 to 120 px. Of 30 blocked approaches, 27 retained a measured grip. At the left edge, all three 120 px cases failed the check. The largest displacement to the following resting pose among the accepted cases was 4.60 px. The fixture has no dishes and cannot assess every live encounter.
+
 ## Two recovery models
 
 [Run the comparison](tests/Measure-Release.ps1) with `-Recovery`. Each row starts fresh. Ten pulses arrive 5 or 20 ms apart, followed by one probe. The values below are relative weights for that probe. The first pulse has weight 1.

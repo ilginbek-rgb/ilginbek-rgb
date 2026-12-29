@@ -14,6 +14,14 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Uçuş sonunda dal teması
+
+Bir adımın sonunda ayakların dalda tutunabildiği bir yerde durup durmadığını zaten kontrol ediyorduk. Aynı daldaki bir engelin üzerinden uçulduğunda bu kontrol atlanıyordu. Hedef nokta dolmuşsa ayaklar sağlam basarken bile yeni bir uçuş başlayabiliyordu.
+
+[Temas hesabı](src/RoomTravel.cs) artık uçuş süresi dolunca son ölçülen ayak alanıyla dalın izdüşümünü karşılaştırıyor. Düzeltmenin hem son konumunu hem de geçtiği alanı denetliyor. Ayaklar hâlâ havadaysa veya iniş başka bir dala yapılıyorsa bu yol kullanılamıyor. Yarıda kalan rota başarılı bir zamanlama örneği sayılmıyor. Tutuş doğrulanınca [olağan karar süreci](src/Life.cs) devam ediyor.
+
+[Test sahnesinde](tests/ReboundChecks.cs) engel 40 ila 120 piksel ilerliyor. İki yönde 17, 25 ve 60 Hz ile yapılan 30 yaklaşmanın 27’sinde tutuş korundu. Sol uçta 120 piksellik üç durum da reddedildi. Kabul edilenlerde bir sonraki duruşa geçişte en büyük kayma 4,60 piksel oldu. Bu sahnede kaplar yok. Sonuç bütün canlı karşılaşmalara genellenemez.
+
 ## Toparlanma için iki model
 
 [Karşılaştırmayı](tests/Measure-Release.ps1) `-Recovery` seçeneğiyle çalıştırabilirsin. Her satır temiz bir başlangıçla hesaplanıyor. 5 veya 20 ms arayla gelen on atımı tek bir ölçüm atımı izliyor. Tablo bu son atımın göreli ağırlığını gösteriyor. İlk atımın ağırlığı 1.

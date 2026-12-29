@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Die Füße sind schon auf dem Ast
+
+Bewegte sich ein Nachbar bei der Landung, konnte die bisherige Berechnung trotz Bodenkontakt einen weiteren Flug auslösen. In einer getrennten Szene ließ sich der Fehler nachstellen. Die neue Fassung prüft den [tatsächlichen Halt](research.de.md#kontakt-am-ende-des-flugs). Bei 30 simulierten Anflügen blieben 27 Griffe erhalten. Drei am Rand wurden verworfen. Die Fassung bestand 226 gezielte Prüfungen. Wie oft das im laufenden Betrieb vorkommt, bleibt offen.
+
 ## 29. Dezember 2026 · Wenn sich zwei Erholungskurven kreuzen
 
 Nach zehn künstlichen Impulsen schwächt die dichtere Folge das nächste Signal zunächst stärker. In einer [zweiten Rechnung](biology.de.md#erholung-nach-einer-impulsfolge) kehrt sich die Reihenfolge zwischen den [Messpunkten](research.de.md#zwei-modelle-der-erholung) bei 50 und 75 ms um. Die Beispielwerte wurden gewählt, um diesen Wechsel zu untersuchen. Die separate Version bestand 273 gezielte Prüfungen. Die Rechnung steuert weder Bewegung noch Entscheidungen.

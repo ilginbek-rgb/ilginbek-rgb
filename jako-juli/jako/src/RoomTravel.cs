@@ -1528,10 +1528,16 @@ namespace Tunek
         // Rebase the next pose on that measured grip, never on a free point
         // across the obstacle or on the unreachable end of the original path.
         internal bool RetainResidentGrip(Bird b){
-            if(!Blocked||Travelling||Abroad||!b.Moving||rail==null||rail.Length<2||
+            // A crossing can end on this same piece of wood. The nominal
+            // goal may be obstructed even when the feet have a sound grip.
+            // Never transfer a foreign landing onto the projected home rail.
+            if(!Blocked||!b.Moving||rail==null||rail.Length<2||
                 previousParts==null||previousParts.Length!=BodyProjection.PartCount||parts==null||parts.Length!=previousParts.Length||
-                b.Duration<=0||b.Elapsed<b.Duration)return false;
-            double age=b.Time-lastPartsAt;
+                b.Duration<=0)return false;
+            if(Travelling){
+                if(outbound||b.Action!=Act.Ucuyor||LegProgress(b)<1)return false;
+            }else if(Abroad||b.Elapsed<b.Duration)return false;
+            double age=(Travelling?b.ObservationTime:b.Time)-lastPartsAt;
             if(!(age>=0&&age<=Math.Min(.5,b.Duration*(1-FlightPath.Contact))))return false;
             var feet=previousParts[BodyProjection.Feet];
             var contact=homeFeet+displayed;
@@ -1552,6 +1558,12 @@ namespace Tunek
             // evidence of an unimpeded landing. Keep the existing intention.
             // The verified grip still ends the free stroke.
             if(b.Action==Act.Ucuyor)wingTrace.Interrupt(b.ObservationTime,true);
+            if(Travelling){
+                // End the interrupted crossing without a success sample, motor
+                // reward or a second launch. RestGrip owns the following pose.
+                timing=null;reachTrace=null;Touchdown=false;
+                Arrive(b);ClearLoad();
+            }
             var movement=b.Mind.Travel;
             movement.RestGrip=fraction;movement.GoalGrip=null;movement.Active=-1;movement.Motor.Pending=null;
             b.Attention.Flock.InterruptApproach();
