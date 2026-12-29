@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · How much time does a turn need?
+
+Draw a straight line to a corner. Mark three more points along the line. Should that change how much time Jako allows for the turn?
+
+[The old calculation gave three answers](research.md#one-corner-at-three-resolutions) for three ways of dividing the same approach. The new one gives the same answer to four decimal places. The difference was much smaller on a finely divided path like the ones the room model uses. In a separate narrow passage, peak acceleration rose slightly. We have no evidence yet of a smoother landing near Juli. The live session stayed untouched. All 4,196 Windows checks passed.
+
 ## 29 December 2026 · Did the branch disappear?
 
 Imagine Juli moves in front of a branch. Jako gets one clear look when she moves away. Then the next drawing arrives a moment before its description. By the time the files agree, has he lost track of the branch?

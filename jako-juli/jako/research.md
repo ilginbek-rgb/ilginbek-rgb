@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One corner at three resolutions
+
+The test route turns 90° after one body height. Split the approach into one, four or seven intervals without moving the corner. The horizontal axis shows distance to that point measured from the start. The vertical axis shows the cost per unit distance. The area under the curve sets the timing weight for this first leg. The numbers are in model units.
+
+![Three divisions of one line gave weights of 2.0411, 1.4522 and 1.4954. The integral gives 1.4242 each time.](turn-clock.svg)
+
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) the code joined the sampled costs with straight lines. This spread the turn too far back along a sparsely sampled approach. Three points travel along the path, one at the body centre and one half a body height on each side. Now [each point crossing a corner](src/FlightPace.cs#L44-L69) splits the calculation. Between crossings the slope and bend vary linearly, so we can [integrate their combined cost](src/FlightPace.cs#L10-L36) directly. The original path, target selection and physical clearance checks stay in place.
+
+**How large is the difference?** We checked six synthetic paths, three body heights, both directions, three projection scales and three ways of subdividing each path. We compared the accumulated cost at every original vertex with an [independent midpoint sum](tests/PaceSamplingFixture.cs#L40-L58) using at least 131,072 samples per path. The table shows the largest absolute discrepancy divided by the total reference cost.
+
+| Cases | Before | Now |
+|---|---:|---:|
+| All 324, including deliberately coarse corners | 0.635 | 2.33 × 10⁻¹⁰ |
+| 18 using the [room model’s 512 intervals](src/RoomTravel.cs#L559-L571) on a rounded crest | 2.07 × 10⁻⁵ | 1.67 × 10⁻¹⁰ |
+
+The [corner check](tests/FlightRecoveryChecks.cs#L3053-L3065) used to expect the old endpoint average. It now checks the integral of a flat first half followed by `sqrt(1 + 34 x²)`, with x measured from halfway. In the [narrow passage](tests/FlightRecoveryChecks.cs#L3071-L3079), peak midflight acceleration rose from 1,396.89 to 1,399.04 px/s² across three drawing rates. The median cost of computing a 512-interval clock rose from 54.8 to 75.8 µs on this machine. That includes the measurement call. It does not measure a whole frame.
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) suggested a comparison using relative size. Scaling the path and body together preserved the normalized result. Changing only body height altered the cost of the same turn in depth. The timing formula is an engineering choice.
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate checkout. In Windows PowerShell 5.1, pass the printed folder to [Measure-PaceSampling.ps1](tests/Measure-PaceSampling.ps1) via `-ChecksFolder`. Add `-Timing` for six batches of 500 calls after warm-up. For the earlier build, copy only [PaceSamplingFixture.cs](tests/PaceSamplingFixture.cs) into its tests before compiling. Use a fresh process for each build.
+
 ## A branch between two files
 
 In this synthetic sequence the branch is covered for **800 ms**. At 6400 ms we get the first clear view again. The two diamonds mark a file mismatch and a wait for the next read. At 6800 ms a second independent view confirms the result. The 800 ms interval still lands in the [under-one-second group](src/SupportRecall.cs#L249-L270).

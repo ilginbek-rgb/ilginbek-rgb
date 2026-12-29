@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wie viel Zeit braucht eine Kurve?
+
+Zeichne eine Gerade bis zu einer Ecke. Markiere drei weitere Punkte auf der Geraden. Sollte Jako dadurch mehr oder weniger Zeit für die Kurve einplanen?
+
+[Die bisherige Rechnung lieferte drei Ergebnisse](research.de.md#eine-kurve-in-drei-auflösungen), je nachdem, wie wir dieselbe Strecke unterteilten. Jetzt stimmen alle drei auf vier Nachkommastellen überein. Bei einer fein unterteilten Bahn wie im Raummodell war der Unterschied viel kleiner. In einem separaten engen Durchflug stieg die Spitzenbeschleunigung leicht. Eine sanftere Landung neben Juli ist damit noch offen. Die laufende Sitzung blieb unberührt. Alle 4.196 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Ist der Ast verschwunden?
 
 Stellen wir uns vor, Juli verdeckt einen Ast. Als sie zur Seite tritt, sieht Jako ihn kurz. Dann trifft die nächste Zeichnung etwas früher ein als ihre Beschreibung. Hat Jako den Ast schon aus dem Blick verloren, wenn beide Dateien wieder zusammenpassen?

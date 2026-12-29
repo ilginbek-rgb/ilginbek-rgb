@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Bir dönüş ne kadar sürmeli?
+
+Bir köşeye kadar düz bir çizgi çizelim. Çizginin üzerine üç nokta daha koyalım. Jako’nun dönüşe ayırdığı süre sırf bu yüzden değişmeli mi?
+
+[Aynı yolu üç farklı biçimde böldüğümüzde](research.tr.md#aynı-dönüş-üç-farklı-örnekleme) eski hesap üç ayrı sonuç veriyordu. Şimdi üçü de virgülden sonra dört basamağa kadar aynı. Oda modelindeki gibi sık örneklenen bir yolda fark çok daha küçüktü. Ayrı bir dar geçişte en yüksek ivme biraz arttı. Juli’nin yanında daha yumuşak iniş sağlandığını henüz söyleyemiyoruz. Canlı oturuma dokunmadık. Windows’ta 4.196 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Dal kayboldu mu?
 
 Diyelim ki Juli dalın önünü kapattı. Kenara çekilince Jako dalı bir kez gördü. Ardından yeni çizim, onu tarif eden dosyadan biraz önce geldi. İki dosya yeniden eşleşene kadar Jako dalın izini kaybeder miydi?

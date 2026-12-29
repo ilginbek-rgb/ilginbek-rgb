@@ -3056,7 +3056,11 @@ namespace Tunek
             var reverse=FlightPace.Measure(corner.Reverse().ToArray(),span,1);
             var larger=FlightPace.Measure(corner.Select(p=>new Point3D(3*p.X,3*p.Y,0)).ToArray(),
                 new double[]{0,3,6},3);
-            Check(Near(forward[1],.5*(1+Math.Sqrt(9.5)))&&Enumerable.Range(0,3).All(i=>
+            // First half: constant unit cost. The next half integrates
+            // sqrt(1+34*x*x) from x=0 to .5, with a closed-form primitive.
+            double root=Math.Sqrt(34);
+            double reference=.5+.25*Math.Sqrt(9.5)+Math.Log(.5*root+Math.Sqrt(9.5))/(2*root);
+            Check(Math.Abs(forward[1]-reference)<1e-12&&Enumerable.Range(0,3).All(i=>
                 Near(forward[i]+reverse[2-i],forward[2])&&Near(larger[i],3*forward[i])),
                 "Dönüşte ek süre iki yöne simetrik dağılıyor, görünüm ölçeğiyle birlikte değişiyor");
             corner[2]=new Point3D(double.NaN,0,0);
@@ -3692,6 +3696,7 @@ namespace Tunek
             FlightNeckChecks();
             SuspendedCrossingChecks();
             TurnPaceChecks();
+            PaceSamplingChecks();
             CorridorChecks();
             AsymmetricPassageChecks();
             CurvedPassageChecks();

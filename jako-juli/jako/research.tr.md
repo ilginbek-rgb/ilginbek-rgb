@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı dönüş üç farklı örnekleme
+
+Yapay yol bir gövde boyu ileride 90° dönüyor. Köşeyi sabit tutup yaklaşma bölümünü bir, dört ve yedi aralığa ayırdık. Yatay eksen başlangıçtan köşeye kadar alınan yolu, düşey eksen birim mesafenin maliyetini gösteriyor. Eğrinin altındaki alan, ilk bölümün uçuş süresindeki ağırlığını belirliyor. Sayılar modelin kendi biriminde.
+
+![Aynı doğru üç farklı şekilde bölününce ağırlık 2,0411, 1,4522 ve 1,4954 çıkıyordu. İntegralle üçünde de 1,4242 oldu.](turn-clock.svg)
+
+[Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) ölçülen değerleri düz çizgilerle birleştiriyordu. Noktalar seyrek olduğunda dönüşün etkisi gereğinden erken başlıyordu. Yol üzerinde biri gövde merkezinde, diğerleri yarım gövde boyu önde ve arkada üç nokta ilerliyor. Artık [üçünden biri köşeye vardığında](src/FlightPace.cs#L44-L69) hesabı orada bölüyoruz. Arada eğim ve yön değişimini temsil eden değerler doğrusal değiştiği için [birleşik maliyetin integralini](src/FlightPace.cs#L10-L36) doğrudan alabiliyoruz. Verilen yol, hedef seçimi ve engel kontrolleri korundu.
+
+**Fark ne kadar?** Altı yapay yolu üç gövde boyunda, iki yönde, üç ekran ölçeğinde ve üç farklı bölümlemeyle ölçtük. İlk yolun her köşesine kadar biriken değeri, yol başına en az 131.072 örnek kullanan [bağımsız bir hesapla](tests/PaceSamplingFixture.cs#L40-L58) karşılaştırdık. Tablodaki değer, en büyük mutlak farkın yolun toplam referans değerine oranı.
+
+| Örnekler | Önce | Şimdi |
+|---|---:|---:|
+| Özellikle seyrek çizilen köşeler dahil 324 örnek | 0,635 | 2,33 × 10⁻¹⁰ |
+| Yuvarlak bir yükseltide [oda modelinin 512 aralığını](src/RoomTravel.cs#L559-L571) kullanan 18 örnek | 2,07 × 10⁻⁵ | 1,67 × 10⁻¹⁰ |
+
+[Köşe kontrolü](tests/FlightRecoveryChecks.cs#L3053-L3065) daha önce iki uçtaki değerlerin ortalamasını bekliyordu. Şimdi ilk yarıda sabit değerin, ikinci yarıda ise orta noktadan itibaren `sqrt(1 + 34 x²)` ifadesinin integralini denetliyor. [Dar geçişte](tests/FlightRecoveryChecks.cs#L3071-L3079) üç çizim hızında ölçülen en yüksek orta bölüm ivmesi 1.396,89’dan 1.399,04 px/s²’ye çıktı. Bu bilgisayarda 512 aralığın hesap süresinin ortancası 54,8’den 75,8 µs’ye çıktı. Ölçüm, hesaplama çağrısını içeriyor. Bir karenin tamamını çizme süresini ölçmedik.
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) göreli büyüklüğü karşılaştırma fikrini verdi. Yol ve gövde aynı oranda büyüyünce ölçekten arındırılmış sonuç korundu. Yalnızca gövde boyu değiştiğinde derinliğe doğru yapılan aynı dönüşün maliyeti değişti. Zamanlama formülü bir mühendislik tercihi.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Yazdırılan klasörü Windows PowerShell 5.1’de `-ChecksFolder` ile [Measure-PaceSampling.ps1](tests/Measure-PaceSampling.ps1) betiğine verin. `-Timing` seçeneği ısınmadan sonra 500’er çağrılık altı seri ölçer. Önceki sürümü derlemeden önce test klasörüne yalnız [PaceSamplingFixture.cs](tests/PaceSamplingFixture.cs) dosyasını kopyalayın. Her sürüm için ayrı bir işlem başlatın.
+
 ## Dosyalar arasında dalın izi
 
 Bu yapay dizide dal **800 ms** örtülü kalıyor. Dalı ilk kez 6400. milisaniyede yeniden görüyoruz. İki baklava işareti aradaki beklemeyi gösteriyor. İlkinde dosyaların zamanları uyuşmuyor, ikincisinde henüz yeni okuma yapılmamış. 6800. milisaniyede bağımsız bir görüntü sonucu doğruluyor. Bellek bu 800 ms’yi yine [bir saniyenin altındaki süreler](src/SupportRecall.cs#L249-L270) arasında sayıyor.

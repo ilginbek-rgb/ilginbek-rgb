@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Eine Kurve in drei Auflösungen
+
+Die Teststrecke knickt nach einer Körperhöhe um 90° ab. Wir teilen den Weg zur Ecke in einen, vier oder sieben Abschnitte. Die waagerechte Achse zeigt den Weg vom Start zur Ecke, die senkrechte den Aufwand pro Strecke. Die Fläche unter der Kurve bestimmt das Zeitgewicht für diesen ersten Teil. Die Zahlen sind Modellwerte.
+
+![Drei Unterteilungen derselben Geraden ergaben 2,0411, 1,4522 und 1,4954. Das Integral ergibt jedes Mal 1,4242.](turn-clock.svg)
+
+[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) verband der Code die einzelnen Messwerte durch Geraden. Bei wenigen Punkten begann die Kurve dadurch rechnerisch zu früh. Drei Punkte bewegen sich auf der Bahn, einer in der Körpermitte und je einer eine halbe Körperhöhe davor und dahinter. Jetzt [teilen wir die Rechnung auf](src/FlightPace.cs#L44-L69), sobald einer davon eine Ecke erreicht. Dazwischen ändern sich Steigung und Richtungswechsel linear. Dadurch lässt sich der [gemeinsame Aufwand direkt integrieren](src/FlightPace.cs#L10-L36). Die vorgegebene Bahn, die Zielwahl und die Prüfung auf Hindernisse bleiben erhalten.
+
+**Wie groß ist der Unterschied?** Wir verwendeten sechs künstliche Bahnen, drei Körperhöhen, beide Richtungen, drei Maßstäbe und drei Unterteilungen. An jedem ursprünglichen Eckpunkt verglichen wir den bis dahin berechneten Wert mit einer [unabhängigen Mittelpunktsumme](tests/PaceSamplingFixture.cs#L40-L58) aus mindestens 131.072 Werten je Bahn. Die Tabelle zeigt die größte absolute Abweichung geteilt durch den gesamten Referenzwert.
+
+| Fälle | Vorher | Jetzt |
+|---|---:|---:|
+| Alle 324, einschließlich bewusst grober Kurven | 0,635 | 2,33 × 10⁻¹⁰ |
+| 18 mit den [512 Abschnitten des Raummodells](src/RoomTravel.cs#L559-L571) auf einer runden Kuppe | 2,07 × 10⁻⁵ | 1,67 × 10⁻¹⁰ |
+
+Die [Prüfung an der Ecke](tests/FlightRecoveryChecks.cs#L3053-L3065) erwartete früher den Mittelwert der Endpunkte. Jetzt prüft sie das Integral einer konstanten ersten Hälfte und anschließend von `sqrt(1 + 34 x²)`, wobei x ab der Mitte zählt. Im [engen Durchflug](tests/FlightRecoveryChecks.cs#L3071-L3079) stieg die höchste Beschleunigung im Mittelteil über drei Bildraten von 1.396,89 auf 1.399,04 px/s². Der Median der Rechenzeit für 512 Abschnitte stieg auf diesem Rechner von 54,8 auf 75,8 µs. Das umfasst den Messaufruf. Ein ganzes Bild hat die Messung nicht erfasst.
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) regte einen Vergleich der relativen Größe an. Bei gemeinsamer Skalierung von Bahn und Körper blieb der normierte Wert gleich. Änderte sich nur die Körperhöhe, ergab dieselbe Kurve in die Tiefe einen anderen Wert. Die Formel ist eine technische Modellannahme.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-PaceSampling.ps1](tests/Measure-PaceSampling.ps1) übergeben. Mit `-Timing` folgen nach der Aufwärmphase sechs Serien zu je 500 Aufrufen. Für den älteren Stand vor dem Kompilieren nur [PaceSamplingFixture.cs](tests/PaceSamplingFixture.cs) in dessen Testordner kopieren. Für jede Version einen neuen Prozess starten.
+
 ## Ein Ast zwischen zwei Dateien
 
 In dieser künstlichen Bildfolge bleibt der Ast **800 ms** verdeckt. Bei 6400 ms sehen wir ihn zum ersten Mal wieder. Die beiden Rauten markieren zwei Momente. Erst passen die Dateien zeitlich noch nicht zusammen, dann steht der nächste Lesevorgang aus. Bei 6800 ms bestätigt eine zweite unabhängige Ansicht das Ergebnis. Die 800 ms zählen weiterhin zur [Gruppe unter einer Sekunde](src/SupportRecall.cs#L249-L270).
