@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Bir sözcük ve eksik bir görüntü
+
+Bir sözcüğün ardından defalarca aynı nesne göründü. Bir gün görüntü işleme sistemi boş bir liste gönderdi. Nesne bu kez ortaya çıkmadı mı, yoksa görüntü bilgisi mi kayboldu?
+
+Hazırladığımız örnekte gözlemin iki yarısını birbirine bağlayan tek kare belirsizdi. Sözcükle nesne arasındaki bağın son gözlemlere dayanan puanı **1’den 0,875’e** düşüyordu. [Yeni hesap](research.tr.md#boş-liste-ne-zaman-kanıt-sayılır) böyle bir durumda puanı 1’de tutuyor. Boş olduğu açıkça görülen bir sahnede puan yine 0,875’e düşüyor. Bunlar yapay örnekteki değerler. İki kuşun belleğindeki belirli bir sözcük hakkında sonuç çıkarmadık.
+
+Ayrıca [sabit dala yaklaşırken uçuşun neden geride kaldığını](research.tr.md#yerinden-oynamayan-dal) ve [kullanılmayan enerjinin hesabını](biology.tr.md#kalan-yarım-jul-nereye-gitti) inceledik. Hesapları ayrı bir kopyada yaptık. Kuşlara uyaran vermedik ve oturumlarını yeniden başlatmadık.
+
 ## 29 Aralık 2026 · Havada geriye bir adım
 
 Jako’nun kavrayacağı dal hâlâ önündeydi. Peki neden geriye gitti? Dal bir piksel kaydığında eski hesap, uçuşun çoktan ekrana çizilen kısmını da kaydırıyordu. Ayaklar dala yaklaştıkça bu etki büyüyordu.

@@ -1,14 +1,28 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Coverage) {
+        [pscustomobject]@{
+            Scene = @('Clear','OnlyBridge','Bracketed','Opening','NewOpening','ConfirmedThenLost',
+                'AtEnd','AfterEnd','LostTrack','ClearAfterTurn','LateOpening','LateReplacement')[[int]$row[0]]
+            MissingFrameType = @('Conflict','DeliveryLoss')[[int]$row[1]]
+            DelayedWord = [bool]$row[2]
+            Comparisons = [int]$row[3]
+            Hits = [int]$row[4]
+            RawRate = $row[5]
+            ResolvedRate = $row[6]
+            ContextWeight = $row[7]
+        }
+        continue
+    }
     if ($Field) {
         [pscustomobject]@{
             ObjectClass = [int]$row[0]

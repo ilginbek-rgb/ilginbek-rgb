@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the other half joule goes
+
+A feasible flight now comes with [one set of matching oxygen, water and heat values](src/HeatWaterBalance.cs). In this example the first interval permits 1.5 J/kg of positive work. The path uses 1. Where does the remaining 0.5 go?
+
+| Quantity per kg | First interval | Second interval |
+|---|---:|---:|
+| Oxygen volume, mL | 2 | 2 |
+| Evaporation, mg | 0.25 | 2 |
+| Net water term before metabolic production, mg | −1.75 | 0 |
+| Positive mechanical work, J | 1 | 3 |
+| Evaporative cooling, J | 0.5 | 4 |
+| Dry heat loss plus heat storage, J | 6.5 | 1 |
+
+The illustrative coefficients give 4 J and 1 mg of metabolic water per mL of oxygen, with 2 J of cooling per mg evaporated. Each interval therefore has 8 J/kg to account for. In the first, the combined heat term can rise from its lower bound of 6 to 6.5. We cannot split it between heat lost and heat stored. The signed water term equals evaporation minus metabolic production. It is not a reading of hydration.
+
+Of [66 feasible pairs](tests/CoolingPairChecks.cs) on the grid, 55 left room above the first heat floor. The allocation is one possibility. In the first interval above, 1.875 mL/kg of oxygen with a different water balance would also fit. [Export with `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Cooling in mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) and [flight mechanics in Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) were measured in different experiments. We chose the coefficients for arithmetic checks. They do not estimate the physiology of an African grey.
+
 ## One flight through all the intervals
 
 In the [two cooling intervals](#can-two-cooling-estimates-coexist), the first interval can require as little as 1 J/kg and the second as little as 2 J/kg. Each minimum assumes a different speed at the same instant. What sequence can actually connect the endpoints?

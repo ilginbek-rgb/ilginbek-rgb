@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Kalan yarım jul nereye gitti?
+
+Artık bir uçuş için [birbiriyle uyumlu oksijen, su ve ısı değerleri](src/HeatWaterBalance.cs) de hesaplanabiliyor. Örnekte ilk aralığın pozitif iş sınırı 1,5 J/kg. Uçuş 1 J/kg gerektiriyor. Kalan 0,5 J/kg nereye gitti?
+
+| Kilogram başına değer | İlk aralık | İkinci aralık |
+|---|---:|---:|
+| Oksijen hacmi, mL | 2 | 2 |
+| Buharlaşan su, mg | 0,25 | 2 |
+| Metabolik su hariç net su terimi, mg | −1,75 | 0 |
+| Pozitif mekanik iş, J | 1 | 3 |
+| Buharlaşmayla soğuma, J | 0,5 | 4 |
+| Kuru ısı kaybı ve ısı depolamasının toplamı, J | 6,5 | 1 |
+
+Hesabı sınamak için her mL oksijene 4 J enerji ve 1 mg metabolik su, buharlaşan her mg suya da 2 J soğuma karşılığı verdik. Böylece iki aralığın her birinde 8 J/kg enerjinin hesabını tutuyoruz. İlk aralıkta kuru ısı kaybıyla depolanan ısının toplamı 6 olan alt sınırdan 6,5’e çıkabiliyor. İkisinin ayrı ayrı payını bilmiyoruz. Tablodaki net su terimi buharlaşan sudan metabolik su çıkarılarak bulunuyor. Tek başına susuzluk göstergesi olamaz.
+
+[66 geçerli çiftin](tests/CoolingPairChecks.cs) 55’inde ilk aralığın ısı toplamı alt sınırını aştı. Tablodaki çözüm olasılıklardan biri. İlk aralıkta su dengesi farklı olsaydı 1,875 mL/kg oksijen de yeterli olabilirdi. [Verileri `-Pair` ile dışa aktar](tests/Measure-Oxygen.ps1).
+
+[İki Avustralya papağanı türünde soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ve [Pasifik papağancıklarının uçuş mekaniği](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) ayrı deneylerde ölçüldü. Buradaki örnek katsayılardan Afrika grisinin fizyolojisine ilişkin sayısal bir tahmin çıkaramayız.
+
 ## Bütün aralıklardan geçen tek bir uçuş
 
 [İki soğuma aralığı örneğinde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/de8f173d93fb1b28134b4bc2dffed8487a1c3277/jako-juli/jako/biology.tr.md#L26) ilk aralık en az 1 J/kg, ikincisi en az 2 J/kg iş gerektiriyor. Ancak bu iki alt sınır, aralıkların birleştiği anda iki farklı hız varsayıyor. Başlangıç ve bitişi hangi enerji değerleriyle birleştirebiliriz?

@@ -468,7 +468,7 @@ namespace Tunek
     internal sealed class CameraTrial
     {
         internal double End,Through;
-        internal bool Frozen;
+        internal bool Frozen,Incomplete;
         internal double[] Scene;
         // Class indices only. A confirming pair supersedes isolated sightings.
         internal readonly HashSet<int> Unconfirmed=new HashSet<int>();
@@ -526,6 +526,11 @@ namespace Tunek
                 if(trial.Frozen||trial.Scene==null)return;
                 Array.Clear(trial.Scene,0,trial.Scene.Length);
             }
+            // A newer accepted pre-word capture can replace an uncertain
+            // opening. A turn alone can only withdraw evidence. Never turn
+            // a missing track into an observation of an empty opening.
+            trial.Incomplete=openingIncomplete||views.Count==0||
+                views.Last().Kinds().Any(kind=>!tracks.ContainsKey(kind));
             trial.Unconfirmed.Clear();
             foreach(var pair in tracks){
                 int cue=LanguageMemory.ObjectStart+pair.Key;
@@ -601,7 +606,7 @@ namespace Tunek
                 if(trial.Scene!=null&&!trial.Frozen&&lastCapture<trial.End&&
                     bird.ObservationTime<trial.End+DeliveryLimit)break;
                 settling.Dequeue();
-                if(trial.Scene!=null&&VisualClock.By(trial.End,trial.Through+SightLifetime))
+                if(trial.Scene!=null&&!trial.Incomplete&&VisualClock.By(trial.End,trial.Through+SightLifetime))
                     bird.Mind.Language.ReceptivePool.Observe(trial.Words,trial.Scene,ReceptiveMemory.Camera,trial.Unconfirmed);
             }
         }
@@ -785,18 +790,25 @@ namespace Tunek
             double now=bird.ObservationTime,captured=now-delay;
             if(captured<0||captured<=lastCapture)return;
             if(captured<seriesStart||!VisualClock.By(captured,lastCapture+SightLifetime))seriesStart=captured;
+            bool unresolved=observation.Unresolved;
+            openingIncomplete=unresolved||observation.LostAtDelivery;
             // Only distinct accepted captures can bridge a gap. Measure the
             // same interval for a quick and a slow speech decoder, hit or miss.
             foreach(var trial in CameraTrials()){
                 if(trial.Scene==null||trial.Frozen||!VisualClock.By(captured,trial.End))continue;
                 if(!VisualClock.By(captured,trial.Through+SightLifetime))trial.Scene=null;
-                else trial.Through=captured;
+                else {
+                    trial.Through=captured;
+                    // Camera scoring shares a denominator across classes.
+                    // An unidentified candidate could be any of them. Skip
+                    // this comparison for hits and misses alike, keeping the
+                    // positive speech context and other senses independent.
+                    if(openingIncomplete)trial.Incomplete=true;
+                }
             }
             lastCapture=captured;lastFrame=sampled;if(cameraTime.HasValue)lastCameraTime=cameraTime;
             // Both captures contribute to the appearance. A partly visible or
             // ambiguous object can still be a possible referent for the word.
-            bool unresolved=observation.Unresolved;
-            openingIncomplete=unresolved||observation.LostAtDelivery;
             LaterObjects.Frame(captured,items,openingIncomplete);
             contestedExample=unresolved||lastFieldUnresolved;
             lastFieldUnresolved=unresolved;

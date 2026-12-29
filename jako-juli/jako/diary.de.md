@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Wort und ein fehlendes Bild
+
+Auf ein Wort folgte oft derselbe Gegenstand. Eines Tages liefert die Erkennung eine leere Liste. Blieb der Gegenstand aus oder ging die Bildinformation verloren?
+
+In einem künstlichen Beispiel sank der Wert für die jüngsten Beobachtungen von **1 auf 0,875**. Genau das Bild, das die beiden Hälften der Beobachtung verbinden sollte, war uneindeutig. Der [überarbeitete Vergleich](research.de.md#wann-eine-leere-liste-zählt) lässt den Wert bei 1. Bei freier Sicht auf eine leere Szene fällt er weiterhin auf 0,875. Aus dem Beispiel lässt sich nichts über ein bestimmtes Wort im Gedächtnis der beiden Vögel ableiten.
+
+Außerdem haben wir untersucht, [warum ein Anflug auf ein festes Ziel ins Hintertreffen geriet](research.de.md#der-ast-der-an-seinem-platz-blieb) und [wo die restliche Energie bleibt](biology.de.md#wo-das-halbe-joule-bleibt). Die Rechnungen liefen separat. Beide Vögel blieben ohne Eingriff und ohne Neustart.
+
 ## 29. Dezember 2026 · Ein Schritt zurück im Flug
 
 Der Griffpunkt lag noch vor dem Vogel. Warum bewegte er sich rückwärts? Bei jeder Verschiebung des Astes um einen Pixel änderte die bisherige Rechnung auch den schon gezeichneten Teil der Flugbahn. Kurz vor dem Aufsetzen war der Effekt am größten.

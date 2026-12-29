@@ -112,6 +112,7 @@ namespace Tunek
         static void FollowRailChecks(){
             RailPacketChecks();
             FineRailChecks();
+            ReturnedRailChecks();
             var rows=FollowRailRows();
             int fast=0,slow=0,repeated=0;
             for(int i=0;i<rows.Length;i++){

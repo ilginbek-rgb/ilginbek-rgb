@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A word and a missing picture
+
+A word has been followed by the same object many times. One day the detector returns an empty list. Did the object stay away, or did the picture get lost?
+
+In a synthetic example the word’s recent score fell from **1 to 0.875** when the only image linking the two halves of the observation was inconclusive. The [revised comparison](research.md#when-an-empty-list-counts) leaves that score at 1. A clear view of an empty scene still lowers it to 0.875. These are scores in a controlled example. We learned nothing about a particular word in either running bird’s memory.
+
+We also traced [a flight that fell behind a stationary target](research.md#the-perch-that-stayed-put) and [where unused energy can go](biology.md#where-the-other-half-joule-goes). The work used separate calculations. Neither bird was prompted or restarted.
+
 ## 29 December 2026 · A step backwards in midair
 
 The grip was still ahead. Why did the bird move backwards? Each time the perch shifted by one pixel, the old calculation moved part of the flight that had already been drawn. The effect grew near touchdown.

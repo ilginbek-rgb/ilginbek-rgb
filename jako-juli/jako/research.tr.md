@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Boş liste ne zaman kanıt sayılır?
+
+[Pepperberg’in Alex’le yaptığı çalışmada](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) iki nesne arasında ortak özellik ya da fark bulunmayan örnekler de vardı. [The Alex Studies’in 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) bize yazılımla ilgili bir soru sordurdu. Bir şeyin olmadığını görmekle onu gözlemleme fırsatını kaybetmeyi ayırabiliyor muyuz?
+
+Önceki düzeltme, sonradan belirecek bir nesnenin tahminini kapsıyordu. Sözcükle nesne sınıfı arasındaki bağı altı saniye boyunca ölçen [ayrı bir hesap](src/LanguageMemory.cs) hâlâ eksik görüntüleri puanlıyordu. En basit örnekte başlangıçta ve üçüncü saniyede gelen iki boş liste bütün süreyi kapsıyordu. Oysa ikinci listenin boş olmasının nedeni çelişen iki adayın da elenmesi olabilirdi.
+
+| Yapay görüntü dizisi | Kamera karşılaştırması |
+|---|---|
+| Başlangıç net, 2. ve 4. saniyelerde sahne açıkça boş | Tahminin tutmadığını kaydet |
+| Başlangıçtan sonra yalnızca 3. saniyede çelişki veya aktarım kaybı | Hesaba katma |
+| Aynı kayıp 2. ve 4. saniyelerdeki net görüntülerin arasında | Hesaba katma |
+| Sözcükten önce bakış değişiyor ve son görülen sınıfın izi siliniyor | Hesaba katma |
+| Sözcükten önce daha yeni ve net bir görüntü belirsiz olanın yerini alıyor | Net diziyi değerlendir |
+
+Tüm nesne sınıfları aynı karşılaştırma sayısını kullanıyor. Bu yüzden eksik bir gözlem aralığını tahmin tutsa da tutmasa da karşılaştırmanın dışında bırakıyoruz. Doğrulanmış bir karşılaşma sözcüğün genel bağlamında kalıyor. [48 yapay örnekte](tests/IncompleteCoverageChecks.cs) [önceki kod](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3e2ddd8d6d7ee7b9a04b9e0b87e24d332cdbdb35/jako-juli/jako/src/LanguageMemory.cs#L596-L606) 44 başarısız, 4 başarılı tahmin sayıyordu. Yeni hesapta tahminin tutmadığı 20 net gözlem kaldı. Dört başarılı tahminin her birinin ardından belirsiz bir görüntü gelmişti. [Verileri `-Coverage` ile dışa aktar](tests/Measure-SightForecast.ps1).
+
+## Yerinden oynamayan dal
+
+800 pikseldeki dalın konumu kısa bir an için 801, aynı zaman damgasıyla hemen ardından yeniden 800 olarak bildiriliyor. İki bildirim arasında uçuş süresi geçmiyor. Bunu 250 milisaniyede bir tekrarladığımızda eski hesap her seferinde frenlemeyi baştan başlatıyordu. İki saniyelik bir yaklaşımda 1,5 saniye sonraki konum 725 yerine 712,863 pikseldi. İlk bildirimin ardından geçen 10 milisaniyede fark yalnızca 0,032 pikseldi.
+
+Kavrama noktası değişmez, ayaklar yük taşımaz ve aynı duruşta yol hâlâ açık kalırsa [doğrudan uçuşun](src/RoomTravel.cs) zamanlaması artık korunuyor. [108 geometri ve bildirim birleşiminde](tests/ReturnedRailChecks.cs) düzeltilen her yol 175 ayrı anda kendi karşılaştırma yoluyla eşleşti. Yeni bir engel eklendiğinde açıklık yeniden hesaplandı. [Verileri `-Return` ile dışa aktar](tests/Measure-SupportEdge.ps1).
+
+Dalın son koordinatı ardışık ölçümlerde 801 ve 800 arasında gerçekten değişince aynı yaklaşımda 1,5 saniye sonraki konum 713,331 piksel oldu. Bu kadar küçük bir kaymanın ne kadar frenleme gerektirdiği hâlâ açık bir soru. [Ana uygulama](src/Host.cs#L267-L278) normalde her okumada dalı bir kez kontrol ediyor. Aynı andaki çoklu bildirimler sayısal bir sınır örneğiydi. Bu hesap ve [sallanan bir tüneğe konan sevda papağanlarıyla ilgili araştırma](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes), Juli’nin yanındaki takılmanın nedenini göstermiyor.
+
 ## Dal iki kez kayınca
 
 [Bhagavatula ve Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan bir tüneğe konan şeftali yüzlü sevda papağanlarını inceledi. Bizim ele aldığımız geometri hatası, kavrama noktası ve iniş zamanı belirlendikten sonra ortaya çıkıyordu. Çalışmadan iniş yeri veya zamanı için bir kural almadık.

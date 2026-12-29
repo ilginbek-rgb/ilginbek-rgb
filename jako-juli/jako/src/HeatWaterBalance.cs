@@ -202,6 +202,20 @@ namespace Tunek
         // excludes metabolic production, so it cannot be clipped directly.
         internal static double? WorkCeiling(Limits oxygenMl,double dryAndStorageMinJ,Limits waterNetMg,
             double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg=default(Limits)){
+            var choice=AllocateWork(0,oxygenMl,dryAndStorageMinJ,waterNetMg,
+                energyJPerMl,waterMgPerMl,latentJPerMg,evaporationMg);
+            return choice.HasValue?(double?)choice.Value.CeilingJ:null;
+        }
+        internal struct AerobicAllocation {
+            internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
+        }
+        // One compatible allocation, not an estimate of actual oxygen use.
+        // Use the same oxygen volume and loss that attain the work ceiling.
+        // Dry exchange plus storage is bounded below only. It can absorb
+        // all unused capacity, with neither term individually identified.
+        internal static AerobicAllocation? AllocateWork(double workJ,Limits oxygenMl,double dryAndStorageMinJ,
+            Limits waterNetMg,double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg){
+            Validate(workJ,"workJ");
             oxygenMl.Nonnegative();evaporationMg.Nonnegative();
             Validate(dryAndStorageMinJ,"dryAndStorageMinJ",true);
             Validate(energyJPerMl,"energyJPerMl");Validate(waterMgPerMl,"waterMgPerMl");
@@ -240,10 +254,14 @@ namespace Tunek
             double loss=Math.Max(floor,Finite(w*v+waterNetMg.Low)??floor);
             double gain=Finite(e*v).Value,cooling=Finite(L*loss).Value;
             double result=Finite(gain-cooling-dryAndStorageMinJ).Value;
-            // Keep a zero-work tie at the precision of the energy terms.
-            double scale=Math.Max(Math.Max(gain,cooling),Math.Abs(dryAndStorageMinJ));
-            if(result < -rounding*scale)return null;
-            return Math.Max(0,result);
+            // Keep boundary ties at the scale of the participating terms.
+            double scale=Math.Max(Math.Max(gain,cooling),Math.Max(workJ,Math.Abs(dryAndStorageMinJ)));
+            if(workJ-result>rounding*scale)return null;
+            return new AerobicAllocation{
+                CeilingJ=Math.Max(0,result),OxygenMl=v,EvaporationMg=loss,
+                NetWaterMg=Finite(loss-w*v).Value,
+                DryAndStorageJ=Math.Max(dryAndStorageMinJ,Finite(gain-cooling-workJ).Value)
+            };
         }
         // One aerobic interval. Units per kg are mL oxygen, J for work
         // plus dry loss plus storage, and mg for non-metabolic water

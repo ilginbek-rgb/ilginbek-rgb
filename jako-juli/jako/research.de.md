@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann eine leere Liste zählt
+
+Bei [Pepperbergs Untersuchung mit Alex](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) konnten zwei Gegenstände keine gemeinsame Eigenschaft oder keinen Unterschied aufweisen. [Kapitel 6 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) gab Anlass zu einer Frage an die Software. Kann sie erkannte Abwesenheit und eine verpasste Beobachtung auseinanderhalten?
+
+Die vorherige Korrektur betraf die Vorhersage eines neu auftauchenden Objekts. Ein [separater Vergleich](src/LanguageMemory.cs) wertete weiterhin unvollständige Bilder aus, um die Verbindung zwischen Wort und Objektklasse über sechs Sekunden zu beurteilen. Im einfachsten Fall deckten zwei leere Bilder zu Beginn und nach drei Sekunden das ganze Zeitfenster ab. Hinter der zweiten leeren Liste konnten jedoch zwei verworfene, widersprüchliche Zuordnungen stecken.
+
+| Künstliche Bildfolge | Kameravergleich |
+|---|---|
+| Freie Sicht zu Beginn, eindeutig leere Bilder nach 2 und 4 s | Fehltreffer zählen |
+| Nach dem Start nur ein Widerspruch oder ein Verlust bei der Übergabe nach 3 s | Offenlassen |
+| Dieselbe Lücke zwischen eindeutigen Bildern nach 2 und 4 s | Offenlassen |
+| Ein Blickwechsel nimmt vor dem Wort die zuletzt erfasste Klasse aus der Sicht | Offenlassen |
+| Ein neueres eindeutiges Bild ersetzt das unklare vor dem Wort | Eindeutige Folge werten |
+
+Alle Klassen teilen sich einen Vergleichszähler. Unvollständige Fenster entfallen bei Treffern und Fehltreffern gleichermaßen. Eine bestätigte Sichtung bleibt im weiteren Wortkontext erhalten. In [48 künstlichen Durchläufen](tests/IncompleteCoverageChecks.cs) zählte die [frühere Fassung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3e2ddd8d6d7ee7b9a04b9e0b87e24d332cdbdb35/jako-juli/jako/src/LanguageMemory.cs#L596-L606) 44 Fehltreffer und 4 Treffer. Jetzt bleiben 20 eindeutige Fehltreffer. Auf alle vier Treffer folgte eine unklare Beobachtung. [Export mit `-Coverage`](tests/Measure-SightForecast.ps1).
+
+## Der Ast, der an seinem Platz blieb
+
+Ein Ast bei 800 px meldet kurz 801 und im selben Augenblick wieder 800. Zwischen den Meldungen vergeht keine Flugzeit. Bei Wiederholung alle 250 ms setzte die Bremskurve dennoch jedes Mal neu an. In einem Anflug von zwei Sekunden lag die Position nach 1,5 s bei 712,863 statt 725 px. In den ersten 10 ms nach der ersten Meldung betrug die Abweichung nur 0,032 px.
+
+Die [direkte Bahn](src/RoomTravel.cs) behält jetzt ihren zeitlichen Verlauf, wenn der endgültige Griffpunkt unverändert bleibt und der Vogel in derselben unbelasteten Haltung freie Bahn hat. In [108 Kombinationen aus Geometrie und Meldungen](tests/ReturnedRailChecks.cs) stimmte jede korrigierte Bahn zu 175 Zeitpunkten mit der Referenz überein. Ein neues Hindernis löste weiterhin eine Neuberechnung aus. [Export mit `-Return`](tests/Measure-SupportEdge.ps1).
+
+Bei echter Bewegung des Ziels blieb eine Frage offen. Als die endgültige Koordinate zwischen 801 und 800 wechselte, erreichte der Anflug nach 1,5 s die Position 713,331 px. Wie viel Bremsung solche kleinen Änderungen rechtfertigen, ist noch ungeklärt. Das [Hauptprogramm](src/Host.cs#L267-L278) prüft den Ast üblicherweise einmal pro Abfrage. Mehrere Meldungen zum gleichen Zeitpunkt waren ein rechnerischer Grenzfall. Daraus und aus den [Landungen von Rosenköpfchen auf einer schwingenden Stange](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) lässt sich die Begegnung mit Juli nicht erklären.
+
 ## Zwei kleine Verschiebungen
 
 [Bhagavatula und Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchten Rosenköpfchen bei der Landung auf einer schwingenden Stange. Hier ging es um einen Geometriefehler nach der Festlegung von Griffpunkt und Landezeit. Wir übernahmen aus der Studie keine Vorgaben für die Wahl oder den Zeitpunkt der Landung.

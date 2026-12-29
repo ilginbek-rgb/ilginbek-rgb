@@ -17,10 +17,32 @@ namespace Tunek
             var b=HeatWaterBalance.WorkCeiling(oxygen,1,level,4,1,2,second);
             var middle=FlightWork.Reconcile(samples,new[]{a,b});
             var path=FlightWork.LeastWorkPath(samples,new[]{a,b});
-            return new double?[]{first.Low,first.High,second.Low,second.High,a,b,
-                middle==null?null:middle[1].Low,middle==null?null:middle[1].High,
-                path==null?(double?)null:Math.Max(0,path[1]-path[0]),
-                path==null?(double?)null:Math.Max(0,path[2]-path[1])};
+            var row=new double?[18];
+            row[0]=first.Low;row[1]=first.High;row[2]=second.Low;row[3]=second.High;
+            row[4]=a;row[5]=b;
+            if(path==null){
+                if(middle!=null)throw new Exception("Path missing");
+                return row;
+            }
+            row[6]=middle[1].Low;row[7]=middle[1].High;
+            for(int i=0;i<2;i++){
+                double p=Math.Max(0,path[i+1]-path[i]);
+                var net=i==0?new Limits(-2,1):level;
+                var loss=i==0?first:second;
+                double floor=i==0?6:1;
+                var allocation=HeatWaterBalance.AllocateWork(p,oxygen,floor,net,4,1,2,loss);
+                if(!allocation.HasValue)throw new Exception("Missing allocation");
+                var w=allocation.Value;
+                if(!Near(4*w.OxygenMl,2*w.EvaporationMg+p+w.DryAndStorageJ)||
+                    !Near(w.OxygenMl+w.NetWaterMg,w.EvaporationMg)||w.DryAndStorageJ<floor||
+                    w.EvaporationMg<loss.Low-1e-12||w.EvaporationMg>loss.High+1e-12||
+                    w.NetWaterMg<net.Low-1e-12||w.NetWaterMg>net.High+1e-12)
+                    throw new Exception("Allocation failed");
+                row[8+i]=p;
+                int k=10+i*4;
+                row[k]=w.OxygenMl;row[k+1]=w.EvaporationMg;row[k+2]=w.NetWaterMg;row[k+3]=w.DryAndStorageJ;
+            }
+            return row;
         }
         static double?[][] CoolingPairRows(){
             var rows=new List<double?[]>();
@@ -47,6 +69,12 @@ namespace Tunek
                 if(ok)possible++;
             }
             Check(possible==66,"121 buharlaşma çiftinden 66 tanesi iki aralığın ortak hızına izin veriyor");
+            int spare=0;
+            for(int i=0;i<121;i++)if(rows[i][13]>6+1e-12)spare++;
+            var slack=rows[5*11+10];
+            Check(spare==55&&slack[10]==2&&slack[11]==.25&&slack[12]==-1.75&&slack[13]==6.5&&
+                slack[14]==2&&slack[15]==2&&slack[16]==0&&slack[17]==1,
+                "55 çiftte kullanılmayan iş payı birleşik ısı teriminde kalıyor, iki aralığın su ve enerji hesapları tutuyor");
             var both=CoolingPair(new Limits(0,.5),new Limits(1.5,2));
             Check(both[8]==1&&both[9]==3,"Ayrı iş sınırları bir ve iki iken tek yol önce bir sonra üç birim iş gerektiriyor");
             var corner=rows[121];
@@ -70,7 +98,19 @@ namespace Tunek
                 }
                 var answer=HeatWaterBalance.WorkCeiling(oxygen,dry,net,energy,w,latent,loss);
                 if(answer!=best)throw new Exception("Cooling bound "+total);
-                if(best.HasValue)found++;
+                if(best.HasValue){
+                    double request=.5*best.Value;
+                    var match=HeatWaterBalance.AllocateWork(request,oxygen,dry,net,energy,w,latent,loss);
+                    if(!match.HasValue)throw new Exception("Missing feasible work "+total);
+                    var a=match.Value;
+                    if(a.OxygenMl<oxygen.Low||a.OxygenMl>oxygen.High||a.EvaporationMg<loss.Low||
+                        a.EvaporationMg>loss.High||a.NetWaterMg<net.Low||a.NetWaterMg>net.High||
+                        a.DryAndStorageJ<dry||a.EvaporationMg!=w*a.OxygenMl+a.NetWaterMg||
+                        energy*a.OxygenMl!=request+a.DryAndStorageJ+latent*a.EvaporationMg||
+                        HeatWaterBalance.AllocateWork(best.Value+1e-7,oxygen,dry,net,energy,w,latent,loss).HasValue)
+                        throw new Exception("Work allocation "+total);
+                    found++;
+                }
                 total++;
             }
             Check(total==226800&&found==99476,

@@ -21,6 +21,14 @@ if ($Pair) {
             MiddleMaxJPerKg = $row[7]
             FirstWorkOnPathJPerKg = $row[8]
             SecondWorkOnPathJPerKg = $row[9]
+            FirstOxygenMlPerKg = $row[10]
+            FirstEvaporationMgPerKg = $row[11]
+            FirstNetWaterMgPerKg = $row[12]
+            FirstDryAndStorageJPerKg = $row[13]
+            SecondOxygenMlPerKg = $row[14]
+            SecondEvaporationMgPerKg = $row[15]
+            SecondNetWaterMgPerKg = $row[16]
+            SecondDryAndStorageJPerKg = $row[17]
         }
     }
     return

@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo das halbe Joule bleibt
+
+Für einen möglichen Flug lässt sich jetzt [eine passende Kombination aus Sauerstoff, Wasser und Wärme](src/HeatWaterBalance.cs) angeben. Im ersten Abschnitt sind bis zu 1,5 J/kg positive Arbeit möglich. Der Flug braucht 1 J/kg. Wo bleiben die übrigen 0,5 J/kg?
+
+| Größe pro kg | Erster Abschnitt | Zweiter Abschnitt |
+|---|---:|---:|
+| Sauerstoffvolumen, mL | 2 | 2 |
+| Verdunstung, mg | 0,25 | 2 |
+| Wasserbilanz ohne Stoffwechselwasser, mg | −1,75 | 0 |
+| Positive mechanische Arbeit, J | 1 | 3 |
+| Verdunstungskühlung, J | 0,5 | 4 |
+| Trockene Wärmeabgabe plus Wärmespeicherung, J | 6,5 | 1 |
+
+Das Rechenbeispiel verwendet 4 J und 1 mg Stoffwechselwasser je mL Sauerstoff sowie 2 J Kühlung je mg verdunsteten Wassers. In jedem Abschnitt sind somit 8 J/kg zu verteilen. Im ersten kann die Summe aus trockener Wärmeabgabe und Speicherung von der Untergrenze 6 auf 6,5 steigen. Die beiden Anteile bleiben unbekannt. Der Wasserterm entspricht der Verdunstung abzüglich des Stoffwechselwassers. Daraus allein lässt sich der Flüssigkeitshaushalt des Vogels nicht ablesen.
+
+Bei 55 von [66 möglichen Paaren](tests/CoolingPairChecks.cs) im Raster blieb im ersten Abschnitt Spielraum über der unteren Wärmegrenze. Es gibt mehrere Lösungen. Im ersten Abschnitt oben wären bei einer anderen Wasserbilanz auch 1,875 mL/kg Sauerstoff möglich. [Export mit `-Pair`](tests/Measure-Oxygen.ps1).
+
+Die [Kühlung bei Vielfarbsittichen und Rosakakadus](https://pubmed.ncbi.nlm.nih.gov/29440360/) und die [Flugmechanik bei Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) wurden in verschiedenen Experimenten gemessen. Die Koeffizienten dienen der Rechenprüfung. Sie erlauben keine Schätzung für einen Graupapagei.
+
 ## Ein Flug durch alle Abschnitte
 
 Im [Beispiel mit zwei Kühlungsabschnitten](#passen-zwei-schätzungen-der-kühlung-zusammen) braucht der erste Abschnitt mindestens 1 J/kg und der zweite mindestens 2 J/kg. Jedes Minimum setzt eine andere Geschwindigkeit zum selben Zeitpunkt voraus. Welche Folge verbindet die beiden Endpunkte?

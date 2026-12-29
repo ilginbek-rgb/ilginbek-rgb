@@ -1,9 +1,33 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Return) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('ReturnedRailRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        if ($row[3] -eq 0) { $reference = $row }
+        $peak = 0.0
+        for ($i = 13; $i -lt $row.Length; $i += 3) {
+            $dx = $row[$i] - $reference[$i]
+            $dy = $row[$i+1] - $reference[$i+1]
+            $dz = $row[$i+2] - $reference[$i+2]
+            $peak = [Math]::Max($peak, [Math]::Sqrt($dx*$dx + $dy*$dy + $dz*$dz))
+        }
+        [pscustomobject]@{
+            Direction = [int]$row[0]
+            InitialPxPerSec = $row[1]
+            Scene = @('ForwardReturn','DiagonalReturn','AlternatingGrip')[[int]$row[2]]
+            ProvisionalReports = [int]$row[3]
+            WithDepth = [bool]$row[4]
+            AdvanceOver10MsPx = $row[6]
+            ForwardAt1500MsPx = $row[7]
+            PeakDifferencePx = $peak
+        }
+    }
+    return
+}
 if ($Fine) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('FineRailRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

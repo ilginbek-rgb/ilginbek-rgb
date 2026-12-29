@@ -94,6 +94,7 @@ namespace Tunek
             Check(m.ReceptivePool.Windows[0]==3&&m.ReceptivePool.Windows[2]==1&&m.ReceptivePool.Present[TrendCue]==0&&
                 m.Lookup(Symbol('z').Key).Receptive.Trials[2]==1&&(blind.Sensors&ReceptiveMemory.Camera)==0,
                 "İç içe konuşmalardan yalnız yeni diziyi gören ölçülüyor, eski görüntü ve zaman damgası taşınmıyor");
+            IncompleteCoverageChecks();
             CameraDeliveryChecks(dir);
         }
         static void CameraDeliveryChecks(string dir){

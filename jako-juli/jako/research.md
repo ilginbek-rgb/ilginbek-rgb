@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When an empty list counts
+
+In [Pepperberg’s study with Alex](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553), pairs of objects could lack a shared attribute or a difference. [Chapter 6 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) prompted a question about our evidence. Can the software distinguish observing absence from losing the chance to observe?
+
+The earlier correction covered the forecast of a new appearance. A [separate comparison](src/LanguageMemory.cs) still used incomplete images to score the link between a word and a class over six seconds. In the simplest case, an empty image at the start and one at three seconds covered the whole window. The second image could be two conflicting detections that had both been discarded.
+
+| Synthetic history | Camera comparison |
+|---|---|
+| Clear opening and clear empty views at 2 and 4 s | Count a miss |
+| Only a conflict or a delivery loss at 3 s | Leave open |
+| Same gap between the clear views at 2 and 4 s | Leave open |
+| The latest class drops out when gaze shifts before the word | Leave open |
+| A newer clear opening replaces the uncertain one before the word | Count the clear sequence |
+
+All classes share a comparison count. We exclude an incomplete window whether it contains a hit or a miss. A genuine positive sighting still contributes to the word’s wider context. In [48 synthetic runs](tests/IncompleteCoverageChecks.cs), the [earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3e2ddd8d6d7ee7b9a04b9e0b87e24d332cdbdb35/jako-juli/jako/src/LanguageMemory.cs#L596-L606) scored 44 misses and 4 hits. The new count is 20 clear misses. The four hits all preceded an unresolved observation. [Export with `-Coverage`](tests/Measure-SightForecast.ps1).
+
+## The perch that stayed put
+
+A branch at 800 px briefly reports 801, then 800 again at the same instant. No travel occurred between reports. Repeating this every 250 ms used to restart braking each time. In one two-second approach, position at 1.5 s was 712.863 px instead of 725. The first 10 ms after the first update differed by only 0.032 px.
+
+The [direct path](src/RoomTravel.cs) now retains its original clock when the final grip is unchanged and the same unloaded pose still has a clear route. In [108 geometries and report sequences](tests/ReturnedRailChecks.cs), each corrected path matched its reference at 175 sample times. An added obstacle still forced a new clearance calculation. [Export with `-Return`](tests/Measure-SupportEdge.ps1).
+
+Real movement remains distinct. When the final coordinate alternated between 801 and 800 across polls, the example reached 713.331 px at 1.5 s. How much braking those small changes warrant remains open. [The host](src/Host.cs#L267-L278) normally checks once per poll. Duplicate reports were a numerical stress case. Neither these results nor [landings by lovebirds on a swinging support](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) establish what happened beside Juli.
+
 ## Two small shifts
 
 [Bhagavatula and Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) measured lovebirds landing on a swinging perch. Here we addressed a geometry error after the grip and landing time were already fixed. We used no landing preference or timing rule from that study.

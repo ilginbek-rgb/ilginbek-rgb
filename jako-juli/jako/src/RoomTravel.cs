@@ -1460,6 +1460,55 @@ namespace Tunek
             motion.FitRelease();
             motion.SupportDeflection=supportSpring.Sample(motion,support,cameraUp);
         }
+        // A provisional report can be corrected back to the original
+        // grip before the next physical step. Repeating the velocity
+        // estimate then would keep moving the braking curve on a fixed
+        // perch. Retain only the inputs of a clear, unloaded direct path.
+        // Curves around solids and contact loads never use this shortcut.
+        struct DirectApproach {
+            internal bool Valid;
+            internal Point Goal,Start,Feet;
+            internal Vector Shown,Velocity;
+            internal Vector3D Travel;
+            internal double Begin,Rate,Depth,EndDepth,Turn,Direction,Reach,Lead,Rise,Balance;
+            internal double Scale,Height,PartsAt;
+            internal FlightTimingTrace Timing;
+            internal LandingReachTrace ReachTrace;
+            internal string Session;
+        }
+        DirectApproach direct;
+        bool OriginalGrip(double phase,bool same,Point point,bool occupied,Rect[] solids){
+            if(occupied||Blocked||!double.IsNegativeInfinity(contactAt)||solids.Length!=0||
+                plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||
+                branchScale!=plannedScale||heightScale!=plannedHeightScale){
+                direct.Valid=false;return false;
+            }
+            if(!same){
+                direct=new DirectApproach{
+                    Valid=(OnPath(lastSupport,AirProgress(phase))-(homeFeet+displayed)).LengthSquared<=1e-14,
+                    Goal=lastSupport,Start=departure,Feet=homeFeet,
+                    Shown=displayed,Velocity=revisionVelocity,Travel=carriedTravel,
+                    Begin=routeStart,Rate=entryRate,Depth=fromDepth,EndDepth=toDepth,
+                    Turn=footTurn,Direction=previousDirection,Reach=previousReach,Lead=carriedLead,
+                    Rise=carriedRise,Balance=departingBalance,Timing=timing,ReachTrace=reachTrace,
+                    Scale=branchScale,Height=heightScale,PartsAt=lastPartsAt,Session=supportSession};
+                return false;
+            }
+            if(!direct.Valid)return false;
+            if(direct.Session!=supportSession||direct.Shown!=displayed||direct.Feet!=homeFeet||
+                direct.EndDepth!=toDepth||direct.Scale!=branchScale||direct.Height!=heightScale||
+                direct.PartsAt!=lastPartsAt||(direct.Goal-(HomeAnchor(perchStation)+supportOffset)).LengthSquared>1e-14){
+                direct.Valid=false;return false;
+            }
+            if(phase!=routeStart||point!=direct.Goal||point==lastSupport)return false;
+            departure=direct.Start;revisionVelocity=direct.Velocity;carriedTravel=direct.Travel;
+            routeStart=direct.Begin;entryRate=direct.Rate;fromDepth=direct.Depth;
+            footTurn=direct.Turn;previousDirection=direct.Direction;previousReach=direct.Reach;
+            carriedLead=direct.Lead;carriedRise=direct.Rise;departingBalance=direct.Balance;
+            timing=direct.Timing;reachTrace=direct.ReachTrace;
+            MeasurePath(point);
+            return true;
+        }
         internal void CheckSupport(Bird b){
             if(!(Abroad&&!Travelling||Travelling&&outbound))return;
             var surface=Surface(supportSession);
@@ -1507,7 +1556,8 @@ namespace Tunek
                         bool fine=airborne&&!Blocked&&!occupied&&double.IsNegativeInfinity(contactAt)&&
                             shift.LengthSquared>1e-14&&
                             shift.LengthSquared<=1.5*1.5&&CanReviseGrip(b,point,phase);
-                        if(!carried&&(edited||fine||shift.Length>1.5||NewObstruction(b,point,phase))){
+                        bool restored=airborne&&OriginalGrip(phase,same,point,occupied,solids);
+                        if(!restored&&!carried&&(edited||fine||shift.Length>1.5||NewObstruction(b,point,phase))){
                             double seconds=LegSeconds(b);
                             double remaining=seconds*(FlightPath.Contact-phase);
                             if(remaining<=0){Recover(b);return;}
@@ -4401,7 +4451,7 @@ namespace Tunek
             ForgetWingSweep();
             previousRounding=new Vector();
             flightNeck.Clear();
-            supportPhase=-1;
+            supportPhase=-1;direct=default(DirectApproach);
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();
             hasTail=hadTail=hasMesh=hadMesh=hasTrunk=hadTrunk=hasStride=hadStride=hadFlightHead=hasHeadEdges=hadHeadEdges=false;
