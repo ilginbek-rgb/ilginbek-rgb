@@ -10,6 +10,8 @@ Jako, C# ve WPF ile geliştirilen erkek bir Afrika grisi simülasyonu. Juli ayr�
 
 [Günlüğü oku](diary.tr.md) · [Kaynak kodu incele](src/) · [Testlere bak](tests/) · [Katkıda bulun](../CONTRIBUTING.md)
 
+[Dokudan sinir sinyaline](biology.tr.md) · [Jupyter](plantar.ipynb)
+
 ## Windows’ta derleme
 
 64 bit Windows 10 veya 11, .NET Framework 4.8, WPF, Windows ML, Windows PowerShell 5.1 veya PowerShell 7, Git ve `curl.exe` gerekiyor. Arayüz ve test çıktıları Türkçe. Ayrı bir geliştirme ortamı kurmadan başlayabilirsin. PowerShell’i yeni bir klasörde aç.

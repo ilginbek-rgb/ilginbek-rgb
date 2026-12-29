@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yük ve yük değişimi
+
+[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L116) görebilirsin.
+
+![Bir parmak, üç kanal ve her biri çeyrek saniye süren yedi pencere.](plantar.svg)
+
+**Zamanlama.** Yalnızca iki geçerli ölçümün arasını hesaplıyoruz. Bir milisaniyelik hesap adımından kalan süre sonraki kareye taşınıyor. Aynı zaman damgası ek atım üretmiyor. 125 ms’yi aşan boşluktan sonraki ilk yük başlangıç değerini belirliyor. Böylece ayak yeniden görünür olduğunda sahte bir darbe oluşmuyor.
+
+**Karşılaştırma.** [Hesap örneğinde](tests/PlantarAfferentFixture.cs) yükün yön değiştirdiği anları koruduk. İki ayağı ayrı ayrı 15, 24, 30, 60, 90, 120 ve 144 Hz’de, ayrıca düzensiz aralıklarla örnekledik. [Bağımsız Python hesabı](plantar.ipynb) 112 pencerenin tümünde aynı atım sayılarını verdi. Tek parmağın üç yastığındaki yük eşit olduğundan Python’da tek bir referans hesabı yetiyor. C# her girişi ayrı işliyor. [Ek kontroller](tests/PlantarAfferentChecks.cs) her yastığı, iletim gecikmesini, sıfırlamayı ve salt okunur erişimi ayrı sınıyor.
+
+**Belirsizlik.** Referansın zaman sabitini 30, 60 ve 120 ms seçtiğimizde aynı yük eğrisinde artış kanalı sırasıyla toplam 3, 26 ve 41 atım verdi. Aralarında 50 ms olan iki ölçümün arasına denk gelen 30 ms’lik yük tamamen kayboldu. İç hesap adımının 1 ms olması eksik veriyi geri getirmiyor. Atım sayıları Afrika grisi için henüz kalibre edilmedi.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` çalıştırın. Windows PowerShell 5.1’de çıktı klasörünü [Measure-Plantar.ps1](tests/Measure-Plantar.ps1) betiğine `-ChecksFolder` ile verin. Satırları defterdeki gibi dışa aktarın. Hz sütunundaki 0 düzensiz örneklemeyi gösteriyor.
+
 ## Gövde dalın hizasına geldiğinde
 
 Çizim kodu belli bir anda gövdenin nerede olacağını hesaplıyor. [Engel denetimi](src/RoomTravel.cs#L1839-L1844) tersinden soruyor. Gövde buraya ne zaman gelecek? Böylece uçuş eğrisi üzerinde tam o andaki yüksekliği buluyor.

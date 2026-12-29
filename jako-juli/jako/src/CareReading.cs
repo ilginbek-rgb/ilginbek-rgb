@@ -104,6 +104,16 @@ namespace Tunek
                     r.FootDetail+="\nSon yaklaşmadaki hızdan ve geçmiş inişlerden hesaplanıyor. Parmakların kavrayışı ayrıca ölçülüyor.";
                 }
             }
+            if(measured){
+                var pads=soles.Afferents;
+                if(pads.Ready(t)){
+                    r.FootDetail+="\nDuyu modeli · Son ölçümle biten 250 ms’de aktarım hücrelerinin atımları (sol / sağ)";
+                    r.FootDetail+="\nSürekli bası  "+pads.Pulses(0,0)+" / "+pads.Pulses(1,0)+
+                        "    Artış  "+pads.Pulses(0,1)+" / "+pads.Pulses(1,1)+
+                        "    Azalış  "+pads.Pulses(0,2)+" / "+pads.Pulses(1,2);
+                    r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
+                }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
+            }
             var error=measured?soles.RecentError(t):null;
             if(error.HasValue)r.FootDetail+="\nSon tutuşta 12 basınç sinyali için ortalama mutlak tahmin hatası "+
                 error.Value.ToString("0.000",Tr)+" (0–1).";

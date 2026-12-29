@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Ast unter einer Zehe
+
+Stellen wir uns vor, Jako lässt sich auf einem Ast nieder. Das Holz drückt noch gegen die Zehe, doch der Druck steigt nicht mehr. Kann das Modell diese beiden Dinge auseinanderhalten?
+
+[Drei Signale einer Zehe](biology.de.md) zeigen den Unterschied. Bei gleichbleibender Last zählten wir im Rechenbeispiel in einer Viertelsekunde 36 Impulse für den anhaltenden Druck und keinen für eine Änderung. Beim Entlasten reagierte ein anderer Kanal. Das [Notebook](plantar.ipynb) zeigt auch, wie ein kurzer Kontakt zwischen zwei Messungen verloren gehen kann.
+
+Der neue Schaltkreis steht im Quellcode. Die laufende Sitzung und die Entscheidungen beider Vögel blieben unverändert. Alle 4.217 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Wie hoch reicht der Körper?
 
 Ein Flügel streift fast einen Ast. Für die Kollisionsprüfung zählt, wie hoch der Körper genau an dieser Stelle reicht. Sogar auf einer geraden Flugbahn ordnete die frühere Berechnung zwei benachbarten Positionen manchmal dieselbe Zeit zu.

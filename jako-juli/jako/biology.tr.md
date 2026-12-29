@@ -1,0 +1,39 @@
+# Dokudan sinir sinyaline
+
+[English](biology.md) · [Deutsch](biology.de.md) · **Türkçe**
+
+[← Jako](README.tr.md) · [Günlük](diary.tr.md) · [Sayısal kontroller](research.tr.md#yük-ve-yük-değişimi) · [Jupyter](plantar.ipynb) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
+
+**Bir parmak dal hakkında ne anlatabilir?** Basınç artık artmasa bile parmak hâlâ yük taşıyabilir. Temas geometrisinden bu iki sinyali ve yükün azalmasını ayrı hesaplıyoruz. Sinyaller şimdilik yalnızca izleme paneline gidiyor. Bu küçük devre, doku mekaniği ile duyu hücrelerini birleştiren ilk adım.
+
+## Afrika grilerinde doğrudan ölçülenler
+
+| Kaynak | Bulgular | Açık kalan soru |
+|---|---|---|
+| [Olkowicz ve ark. · S1, S4](https://doi.org/10.1073/pnas.1517131113) | İncelenen iki *Psittacus erithacus* beyninde ortalama kütle 8,827 g, nöron sayısı yaklaşık 1,566 milyardı. Yaklaşık 1,148 milyarı telensefalonda, 387 milyonu beyincikteydi. | Bu sayılardan tek tek sinapsları, hücre tiplerini ve deneyimle gelişmiş bağlantıları çıkaramayız. |
+| [Chakraborty ve ark. · 15–17](https://doi.org/10.1371/journal.pone.0118496) | İncelenen Afrika grisinde ses üretimiyle ilgili NLC ve AAC bölgelerinde çekirdek ve onu çevreleyen kabuk yapısı görüldü. | Bölge sınırları bağlantı güçlerini vermiyor. [Ses üretimi sırasında kaydedilen nöron etkinliği](https://doi.org/10.1038/s41586-025-08695-8) muhabbet kuşlarına ait. |
+| [Nap ve ark.](https://pubmed.ncbi.nlm.nih.gov/18670914/) | EKG çalışmasındaki 45 Afrika grisinden 31’i anestezi altındaydı. Ortanca kalp hızı ölçüm koşuluna göre değişti. | Jako’nun rahatsız edilmeden dinlenirken veya uyurken kalp hızının kaç olması gerektiğini buradan belirleyemeyiz. |
+| [Beekmans ve ark.](https://doi.org/10.1016/j.applanim.2023.105986) | Analize alınan on kuşta yem arama ve işleme süresi kontrol koşulunda günde ortalama 121 dakika, iki görevin birleştiği koşulda 234 dakikaydı. | Süre tek başına alınan enerjiyi göstermiyor. Bu sayılar bir besleme takvimi belirlemiyor. |
+
+## Başka kuşlardan öğrenebildiklerimiz
+
+- **Ayak yapısı.** [21 türü karşılaştıran çalışma](https://pubmed.ncbi.nlm.nih.gov/33098345/) deriyle iskeletin kavramaya birlikte katkıda bulunduğunu gösteriyor. [Jako’nun 24 ölçüm noktası](src/PerchContact.cs#L118-L139) parmak geometrisinden geliyor. Afrika grisinde alıcı hücrelerin yoğunluğunu bilmiyoruz.
+- **Dokunma.** [Tavuk ayak bileğinde](https://pubmed.ncbi.nlm.nih.gov/1436491/) hem hızlı hem yavaş uyum gösteren duyu yanıtları var. [Ördek gagasındaki sinir uçları](https://doi.org/10.7554/eLife.84179) temasın değiştiği evrelerde yanıt veriyor. [Hücre akımı ölçümlerinde](https://doi.org/10.1073/pnas.1708793114) farklı sönüm süreleri görülüyor. Tür, doku ve ölçülen büyüklük farklı olduğu için yalnızca bu nitel ayrımı kullandık. Zaman sabitlerini model için seçtik.
+- **Denge.** [Hareketli destek üzerindeki güvercinler](https://doi.org/10.3389/fnins.2017.00551) dönme ile doğrusal yer değiştirmeyi farklı biçimlerde dengeledi. İleride bu iki durumu ve desteğin hareketiyle duruşun değişmesi arasındaki gecikmeyi ayrı incelemek gerekiyor.
+- **Uçuş ve ısı.** [Sultan papağanlarında uçuşun enerji maliyeti](https://pubmed.ncbi.nlm.nih.gov/20675549/) hıza göre doğrusal olmayan bir eğri izledi. [İki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) buharlaşmayla soğuma, su kaybı ve ısı arasındaki bağlantıyı gösteriyor. Fiziksel ölçek ve uygun bir model olmadan ekrandaki hızı watt cinsinden güce çeviremeyiz.
+- **Uyku.** [Muhabbet kuşu uyku kayıtlarında](https://doi.org/10.1371/journal.pbio.3000929) farklı beyin durumları ayırt edildi. Yalnızca göz kapağına veya hareketsizliğe bakarak bu evreleri saptayamayız.
+
+## Kaynak koddaki ilk devre
+
+![Yük sabit kalırken artış kanalı susuyor. Yük kalkarken azalış kanalı etkinleşiyor.](plantar.svg)
+
+Üstteki çizgi bir parmağın üç yastığına uygulanan, sıfır ile bir arasında değişen yapay yükü gösteriyor. Her sütundaki sayılar üç aktarım hücresinin 250 milisaniyedeki atım sayıları. Değerler [C# hesaplamasından](tests/PlantarAfferentFixture.cs) geliyor. Grafikte canlı kayıt kullanılmadı.
+
+1. [Parmak geometrisi](src/BirdMotion.cs#L160-L185) 24 noktanın her biri için yükü hesaplıyor. Dalın ucunda yalnızca ahşabın üzerine denk gelen kısım hesaba katılıyor. Ölçüm eksikse sinyal kesiliyor. Sıfır ölçüldüğünde yastık üzerindeki yükün kalktığını biliyoruz.
+2. Modelde dokunun şekil değişimi yükü izliyor. Daha yavaş değişen bir referans da dokuyu izliyor. Aralarındaki farkın işareti yükün artmasını ve azalmasını ayırıyor. Sürekli bası kanalı doğrudan doku değişimini alıyor.
+3. [72 duyu hücresi](src/PlantarAfferents.cs) gelen sinyali biriktiriyor, eşiğe ulaştığında atım üretiyor. Kısa bir iletim gecikmesinden sonra sinapsın iletkenliği artıp zamanla sönüyor. 24 aktarım hücresinin her biri aynı parmakta, aynı kanala ait üç yastığın sinyalini alıyor.
+4. Panelde ayak teması satırının üzerine gelince iki ayak için son kesintisiz 250 milisaniyedeki aktarım atımlarını ayrı görebilirsin. Paneli yeniden okumak süreyi ilerletmiyor. 125 milisaniyeyi aşan boşlukta yeni bir ölçüm penceresi gerekiyor.
+
+**Varsayımlar.** Hesap adımı 1 ms. Doku ve referansın zaman sabitleri 12 ve 60 ms. Hücre zarının zaman sabiti 10 ms. Atımdan sonra hücre dört adım boyunca tekrar ateşleyemiyor. İletim 3 ms sürüyor. Sinaptik iletkenlik 12 ms zaman sabitiyle sönüyor. Bası kanalının kazancı 6, iki değişim kanalının kazancı 12. Bu değerlerin hepsi model için seçildi. Devrenin karar, öğrenme, beslenme, uyku veya üremeye doğrudan bir çıkışı yok.
+
+**Hangi veriler eksik?** Bilinen yükler ve örnekleme hızları altında dokunun şekil değişimini ve sinir etkinliğini gösteren bağımsız ölçümlere ihtiyacımız var. Önce aynı parametrelerin daha önce görmediğimiz bir yük değişimini öngörebildiğini göstermek gerekiyor. Sonra enerji, ısı ve suyu birlikte hesaplayıp dengeyi sınamak istiyoruz. Bu aşamaya kadar yeni sinyaller [mevcut beden durumunu](src/VitalState.cs) değiştirmeyecek. Bu çalışmalardan bütün hücrelerin haritasını, Afrika grisinin eksiksiz bağlantı ağını veya bir kuşun bireysel anılarını çıkarmak mümkün değil.

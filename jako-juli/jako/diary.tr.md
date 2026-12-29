@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Bir parmağın altındaki dal
+
+Jako’nun dala yerleştiğini düşünelim. Ahşap hâlâ parmağına basıyor ama basınç artık artmıyor. Model bu ikisini ayırt edebiliyor mu?
+
+[Tek parmaktan gelen üç sinyal](biology.tr.md) aradaki farkı gösterdi. Yapay örnekte yük sabitken çeyrek saniyede sürekli bası için 36 atım saydık. Artış ve azalış kanallarında atım yoktu. Yük kalkarken başka bir kanal etkinleşti. [Araştırma defterinde](plantar.ipynb) kısa bir temasın iki ölçüm arasında nasıl kaybolabildiği de görülebiliyor.
+
+Yeni devre kaynak kodda. Çalışan oturuma ve iki kuşun kararlarına dokunmadık. Windows’ta 4.217 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Dalın altından geçerken
 
 Jako’nun bir dalın altından geçtiğini düşünelim. Arada ne kadar boşluk kalacağını hesaplamak için tam o sırada gövdesinin ne kadar yükseleceğini bilmek gerekiyor. Eski hesap düz bir yolda bile birbirine yakın iki konuma bazen aynı zamanı veriyordu.

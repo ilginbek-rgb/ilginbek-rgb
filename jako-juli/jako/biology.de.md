@@ -1,0 +1,39 @@
+# Vom Gewebe zum Nervensignal
+
+[English](biology.md) · **Deutsch** · [Türkçe](biology.tr.md)
+
+[← Jako](README.de.md) · [Tagebuch](diary.de.md) · [Rechenprüfung](research.de.md#last-und-lastwechsel) · [Jupyter](plantar.ipynb) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
+
+**Was verrät der Fuß über den Ast?** Eine Zehe trägt weiterhin Gewicht, auch wenn ihre Belastung nicht mehr steigt. Wir berechnen jetzt beide Signale aus der Kontaktgeometrie und ein drittes für die Entlastung. Sie enden in einer reinen Anzeige. Dieser erste kleine Schaltkreis verbindet die Mechanik des Gewebes mit sensorischen Zellen.
+
+## Messungen an Graupapageien
+
+| Quelle | Befund | Offene Frage |
+|---|---|---|
+| [Olkowicz et al. · S1, S4](https://doi.org/10.1073/pnas.1517131113) | Zwei Gehirne von *Psittacus erithacus* wogen im Mittel 8,827 g und enthielten rund 1,566 Milliarden Neuronen. Davon entfielen etwa 1,148 Milliarden auf das Endhirn und 387 Millionen auf das Kleinhirn. | Die Größenordnung gibt weder einzelne Synapsen noch Zelltypen oder erlernte Verbindungen vor. |
+| [Chakraborty et al. · 15–17](https://doi.org/10.1371/journal.pone.0118496) | Beim untersuchten Graupapagei zeigten unter anderem die an der Lautbildung beteiligten Regionen NLC und AAC einen Kern und eine umgebende Schale. | Daraus folgen keine synaptischen Gewichte. [Messungen während der Lautbildung bei Wellensittichen](https://doi.org/10.1038/s41586-025-08695-8) betreffen eine andere Art. |
+| [Nap et al.](https://pubmed.ncbi.nlm.nih.gov/18670914/) | Von 45 Graupapageien in der EKG-Studie waren 31 unter Narkose. Der Median der Herzfrequenz hing von den Messbedingungen ab. | Für ungestörte Ruhe oder Schlaf lässt sich daraus kein fester Puls für Jako ableiten. |
+| [Beekmans et al.](https://doi.org/10.1016/j.applanim.2023.105986) | Bei zehn ausgewerteten Tieren stieg die mittlere tägliche Zeit für Nahrungssuche und Bearbeitung von 121 Minuten in der Kontrollbedingung auf 234 Minuten bei kombinierten Aufgaben. | Die Dauer gibt die aufgenommene Energie nicht an. Diese Werte legen keinen Fütterungsplan fest. |
+
+## Vergleiche mit anderen Vögeln
+
+- **Fuß.** [Ein Vergleich von 21 Arten](https://pubmed.ncbi.nlm.nih.gov/33098345/) beschreibt, wie Haut und Skelett beim Greifen zusammenwirken. Die 24 Messstellen in [Jakos Modell](src/PerchContact.cs#L118-L139) folgen der Zehengeometrie. Die Rezeptordichte beim Graupapagei bleibt offen.
+- **Berührung.** [Am Sprunggelenk des Huhns](https://pubmed.ncbi.nlm.nih.gov/1436491/) kommen schnell und langsam adaptierende Antworten vor. [Nervenendigungen im Entenschnabel](https://doi.org/10.7554/eLife.84179) reagieren auf die dynamischen Phasen einer Berührung. [Messungen von Zellströmen](https://doi.org/10.1073/pnas.1708793114) zeigen unterschiedliche Zeitverläufe. Wir übernehmen die qualitative Unterscheidung. Gewebe, Tierart und Messgröße unterscheiden sich, deshalb bleiben die Zeitkonstanten Modellannahmen.
+- **Gleichgewicht.** [Tauben auf einer bewegten Unterlage](https://doi.org/10.3389/fnins.2017.00551) glichen Drehungen und Verschiebungen unterschiedlich aus. Beide Fälle sollten wir getrennt prüfen, einschließlich der Verzögerung bis zur Haltungsänderung.
+- **Flug und Wärme.** Der [Energieumsatz fliegender Nymphensittiche](https://pubmed.ncbi.nlm.nih.gov/20675549/) hing nichtlinear vom Tempo ab. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) zeigen den Zusammenhang zwischen Verdunstungskühlung, Wasserverlust und Wärme. Für eine Leistung in Watt fehlen bei Bildschirmbewegungen der physikalische Maßstab und ein passendes Modell.
+- **Schlaf.** [Schlafmessungen bei Wellensittichen](https://doi.org/10.1371/journal.pbio.3000929) unterscheiden mehrere Hirnzustände. Augenlider und Bewegungspausen reichen für diese Zuordnung allein nicht aus.
+
+## Stand im Quellcode
+
+![Die Last bleibt konstant, während der Anstiegskanal verstummt. Beim Entlasten reagiert der dritte Kanal.](plantar.svg)
+
+Oben verläuft eine künstliche normierte Last an drei Polstern einer Zehe. In jeder 250-ms-Spalte stehen die Impulse dreier nachgeschalteter Zellen. Die Werte stammen aus dem [C#-Vergleich](tests/PlantarAfferentFixture.cs). Die Grafik enthält keine Live-Aufnahme.
+
+1. Die [Geometrie der Zehe](src/BirdMotion.cs#L160-L185) liefert für jede der 24 Stellen eine Last zwischen null und eins. Am Astende zählt nur der Teil über dem Holz. Eine fehlende Messung unterbricht das Signal. Eine gemessene Null entlastet das Polster.
+2. Die simulierte Verformung des Gewebes folgt der Last. Eine langsamere Referenz folgt dieser Verformung. Das Vorzeichen der Differenz trennt Belastung und Entlastung. Der dauerhafte Kanal erhält die Verformung selbst.
+3. [72 sensorische Zellen](src/PlantarAfferents.cs) integrieren ihre Eingänge und feuern an einer Schwelle. Auf eine Verzögerung folgt eine abklingende synaptische Leitfähigkeit. Jede der 24 nachgeschalteten Zellen erhält Signale von drei Polstern derselben Zehe und desselben Kanals.
+4. Der Hinweistext beim Fußkontakt zeigt für jeden Fuß die Impulse der letzten vollständig gemessenen 250 ms. Erneutes Lesen lässt keine Zeit verstreichen. Nach einer Lücke von mehr als 125 ms beginnt ein neues Messfenster.
+
+**Annahmen.** Der Zeitschritt beträgt 1 ms. Die Zeitkonstanten für Gewebe und Referenz liegen bei 12 und 60 ms, für die Membran bei 10 ms. Nach einem Impuls folgen vier refraktäre Schritte. Die Übertragung dauert 3 ms. Die synaptische Leitfähigkeit klingt mit einer Zeitkonstante von 12 ms ab. Die Verstärkung beträgt 6 für die Dauerlast und 12 für beide Änderungsrichtungen. Alle Werte sind Modellannahmen. Dieser Schaltkreis hat keinen direkten Ausgang zu Verhalten, Lernen, Fressen, Schlaf oder Fortpflanzung.
+
+**Was fehlt?** Zur Kalibrierung benötigen wir unabhängige Messungen von Gewebeverformung und Nervenaktivität bei bekannten Lasten und Abtastraten. Zuerst muss dasselbe Modell einen neuen Lastverlauf vorhersagen. Als Nächstes sollen Energie, Wärme und Wasser gemeinsam bilanziert werden, bevor neue Signale den [bestehenden Körperzustand](src/VitalState.cs) beeinflussen. Die Studien liefern keine vollständige Zellkarte, kein vollständiges Konnektom und keine individuellen Erinnerungen.

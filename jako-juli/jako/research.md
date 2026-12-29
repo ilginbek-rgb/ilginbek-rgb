@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A load and its change
+
+[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L116).
+
+![One digit, three channels and seven quarter-second windows.](plantar.svg)
+
+**Timing.** The model interpolates only between two available samples. The 1 ms clock carries fractional time across frames. Repeated timestamps add no spikes. After a gap longer than 125 ms the first new load sets the baseline. This avoids an invented impact when a foot becomes visible again.
+
+**Comparison.** [The fixture](tests/PlantarAfferentFixture.cs) preserves each corner of the ramp at 15, 24, 30, 60, 90, 120 and 144 Hz and in an irregular sequence. The two feet are tested separately. The [independent Python calculation](plantar.ipynb) agreed with all 112 windows. Three equal pads on one digit share a single reference calculation in Python. C# uses three independent inputs. The [additional checks](tests/PlantarAfferentChecks.cs) isolate every pad and cover delay, reset and read-only access.
+
+**Uncertainty.** With a reference time of 30, 60 or 120 ms, rising-channel totals were 3, 26 and 41 pulses over the same ramp. A 30 ms pulse between 50 ms samples vanished entirely. An internal 1 ms step cannot restore missing data. Firing counts remain uncalibrated for African greys.
+
+**Repeat** · Run `.\build.ps1 -Test` in a separate copy. In Windows PowerShell 5.1 pass its output folder to [Measure-Plantar.ps1](tests/Measure-Plantar.ps1) via `-ChecksFolder`. Export the rows as described in the notebook. A value of 0 in the Hz column identifies the irregular schedule.
+
 ## When the body reaches the branch
 
 The renderer asks where the body will be at a given moment. The [clearance check](src/RoomTravel.cs#L1839-L1844) asks the reverse question. When will the body be here? It needs the answer to use the right height on the flight arc.

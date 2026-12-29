@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A branch under one toe
+
+Imagine Jako settling onto a perch. The wood is still pressing against the toe, but the pressure has stopped rising. Can the model tell those two things apart?
+
+[Three signals from one digit](biology.md) show the difference. During a steady quarter second our synthetic example produced 36 relay pulses for sustained pressure and none for either direction of change. When the toe unloaded, a different channel responded. The [notebook](plantar.ipynb) also shows how a short contact can slip between measurements.
+
+This work is in the source. It leaves the running session and both birds’ choices alone. All 4,217 Windows checks passed.
+
 ## 29 December 2026 · Where is the top of the body?
 
 Imagine a wing passing under a branch. The clearance check needs to know how high the body will be when it reaches the branch. Even on a straight path, the old clock sometimes gave two nearby positions the same time.

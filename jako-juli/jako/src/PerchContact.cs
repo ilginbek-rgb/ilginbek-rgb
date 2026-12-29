@@ -81,6 +81,7 @@ namespace Tunek
         readonly double[] palmX=new double[2];
         readonly GripTransfer[] steps={new GripTransfer(),new GripTransfer()};
         readonly LocalClosure closure=new LocalClosure();
+        internal readonly PlantarAfferents Afferents=new PlantarAfferents();
         internal readonly LandingTrace Landing=new LandingTrace();
         internal readonly PosturalSense Posture=new PosturalSense();
         double stamp=double.NegativeInfinity;
@@ -94,7 +95,7 @@ namespace Tunek
         }
         void ClearContacts(){
             stamp=scoredAt=double.NegativeInfinity;
-            Landing.Clear();closure.Clear();
+            Landing.Clear();closure.Clear();Afferents.Clear();
             foreach(var step in steps)step.Clear();
             palmX[0]=palmX[1]=double.NaN;
             Array.Clear(signals,0,signals.Length);
@@ -160,6 +161,7 @@ namespace Tunek
                 if(f.Load<=0||f.Lift>0)continue;
                 palmX[i]=ReadPads(f,signals,i*GripMemory.Pads);
             }
+            Afferents.Observe(now,signals);
             // Corrected geometry can refresh the display at the same instant.
             // It cannot supply an extra step or score its own prediction.
             if(repeated)return;

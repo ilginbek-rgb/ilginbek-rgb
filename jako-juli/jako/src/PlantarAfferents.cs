@@ -1,0 +1,124 @@
+using System;
+
+namespace Tunek
+{
+    // Private to one observation stream. The inputs are simulated pad loads,
+    // not forces in newtons. No anatomical count or measured grey-parrot
+    // membrane constant is implied by these engineering parameters.
+    internal sealed class PlantarAfferents
+    {
+        internal const int Pads=2*GripMemory.Pads,Channels=3,WindowMs=250;
+        internal const int DelayMs=3,DeadMs=4;
+        internal const double Step=.001,MaxGap=.125;
+        static readonly double Skin=1-Math.Exp(-Step/.012);
+        static readonly double Adapt=1-Math.Exp(-Step/.060);
+        static readonly double Leak=1-Math.Exp(-Step/.010);
+        static readonly double Retain=Math.Exp(-Step/.012);
+
+        // Voltage in threshold units. The last three bits of each axon
+        // carry pending pulses. Delay and reset are measured in ms.
+        internal struct Cell
+        {
+            internal double Voltage;
+            internal int Remaining;
+            internal bool StepCurrent(double input){
+                if(Remaining>0){Remaining--;return false;}
+                Voltage+=(input-Voltage)*Leak;
+                if(Voltage<1)return false;
+                Voltage=0;Remaining=DeadMs;
+                return true;
+            }
+        }
+        internal struct Synapse
+        {
+            internal double Conductance;
+            int pending;
+            internal void Advance(bool pulse){
+                pending=(pending<<1)|(pulse?1:0);
+                Conductance=Conductance*Retain+(pending>>DelayMs);
+                pending&=(1<<DelayMs)-1;
+            }
+        }
+
+        // Per pad: deformable tissue and a slower reference for the two
+        // polarities of change. Per digit: three separate relay cells,
+        // each receiving that channel from the three local pads only.
+        readonly double[] anchor=new double[Pads],strain=new double[Pads],reference=new double[Pads];
+        readonly Cell[] sensors=new Cell[Pads*Channels],relay=new Cell[Pads/3*Channels];
+        readonly Synapse[] terminals=new Synapse[Pads*Channels];
+        readonly byte[] history=new byte[WindowMs*2*Channels];
+        readonly int[] totals=new int[2*Channels];
+        double start,previous;
+        bool valid;
+        internal long ElapsedMs {get;private set;}
+        internal double Strain(int site){return strain[site];}
+        internal double Transmission(int site,int channel){return terminals[site*Channels+channel].Conductance;}
+        internal int Pulses(int foot,int channel){return totals[foot*Channels+channel];}
+        internal bool Ready(double now){
+            return valid&&ElapsedMs>=WindowMs&&now>=previous&&now-previous<=MaxGap+SensoryTrace.TimeTolerance;
+        }
+        internal void Clear(){
+            if(!valid)return;
+            valid=false;ElapsedMs=0;
+            Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
+            Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
+            Array.Clear(terminals,0,terminals.Length);Array.Clear(totals,0,totals.Length);
+            Array.Clear(history,0,history.Length);
+        }
+        internal void Observe(double now,double[] pressure){
+            if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
+            for(int i=0;i<Pads;i++)
+                if(!(pressure[i]>=0&&pressure[i]<=1)){Clear();return;}
+            if(valid&&(now<previous||now-previous>MaxGap+SensoryTrace.TimeTolerance))Clear();
+            if(!valid||now==start){
+                // First contact has no measured onset. Initialise its tissue
+                // at equilibrium and wait for an interval before integrating.
+                start=previous=now;valid=true;
+                Array.Copy(pressure,anchor,Pads);
+                Array.Copy(pressure,strain,Pads);Array.Copy(pressure,reference,Pads);
+                return;
+            }
+            if(now>previous){
+                // One grid per continuous stretch, never a new grid per frame.
+                // Reconstruct only intervals already bounded by two samples.
+                long end=(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
+                while(ElapsedMs<end){
+                    double at=(ElapsedMs+1)*Step;
+                    double part=Life.Unit((at-(previous-start))/(now-previous));
+                    Advance(pressure,part);
+                    ElapsedMs++;
+                }
+            }
+            // Same-time pose corrections replace only the next interval's anchor.
+            Array.Copy(pressure,anchor,Pads);previous=now;
+        }
+        void Send(int index,double current){
+            terminals[index].Advance(sensors[index].StepCurrent(current));
+        }
+        void Advance(double[] pressure,double part){
+            int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
+            for(int i=0;i<totals.Length;i++){
+                totals[i]-=history[slot+i];history[slot+i]=0;
+            }
+            for(int i=0;i<Pads;i++){
+                double level=anchor[i]+part*(pressure[i]-anchor[i]);
+                strain[i]+=Skin*(level-strain[i]);
+                reference[i]+=Adapt*(strain[i]-reference[i]);
+                double change=strain[i]-reference[i];
+                Send(i*Channels,6*strain[i]);
+                Send(i*Channels+1,12*Math.Max(0,change));
+                Send(i*Channels+2,12*Math.Max(0,-change));
+            }
+            for(int digit=0;digit<Pads/3;digit++){
+                for(int c=0;c<Channels;c++){
+                    int k=3*digit*Channels+c;
+                    double drive=terminals[k].Conductance+terminals[k+Channels].Conductance+
+                        terminals[k+2*Channels].Conductance;
+                    if(!relay[digit*Channels+c].StepCurrent(drive))continue;
+                    int channel=(digit/4)*Channels+c;
+                    totals[channel]++;history[slot+channel]++;
+                }
+            }
+        }
+    }
+}

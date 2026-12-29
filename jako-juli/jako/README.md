@@ -10,6 +10,8 @@ Jako is a male African grey simulated in C# and WPF. Juli runs in a separate pro
 
 [Read the field notes](diary.md) · [Explore the code](src/) · [Inspect the checks](tests/) · [Contribute](../CONTRIBUTING.md)
 
+[From tissue to neural signals](biology.md) · [Jupyter](plantar.ipynb)
+
 ## Build on Windows
 
 Use 64-bit Windows 10 or 11 with .NET Framework 4.8, WPF, Windows ML, Windows PowerShell 5.1 or PowerShell 7, Git and `curl.exe`. The app and its test output are in Turkish. No separate IDE is required. Run the following in a fresh directory.

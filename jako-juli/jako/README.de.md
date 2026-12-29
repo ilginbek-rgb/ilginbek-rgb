@@ -10,6 +10,8 @@ Jako ist die Simulation eines männlichen Graupapageis in C# und WPF. Juli läuf
 
 [Tagebuch lesen](diary.de.md) · [Quellcode ansehen](src/) · [Tests prüfen](tests/) · [Mitmachen](../CONTRIBUTING.md)
 
+[Vom Gewebe zum Nervensignal](biology.de.md) · [Jupyter](plantar.ipynb)
+
 ## Unter Windows kompilieren
 
 Du brauchst Windows 10 oder 11 mit 64 Bit, .NET Framework 4.8, WPF, Windows ML, Windows PowerShell 5.1 oder PowerShell 7, Git und `curl.exe`. Die Oberfläche und die Testausgabe sind auf Türkisch. Eine eigene Entwicklungsumgebung ist optional. Öffne PowerShell in einem neuen Verzeichnis.

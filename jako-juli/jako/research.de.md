@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Last und Lastwechsel
+
+[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L116).
+
+![Eine Zehe, drei Kanäle und sieben Zeitfenster von je einer Viertelsekunde.](plantar.svg)
+
+**Zeit.** Das Modell interpoliert ausschließlich zwischen zwei vorhandenen Messungen. Der 1-ms-Takt übernimmt Zeitreste aus dem vorigen Bild. Gleiche Zeitstempel erzeugen keine weiteren Impulse. Nach einer Lücke von mehr als 125 ms legt die nächste Messung die Ausgangslast fest. So entsteht beim Wiedererscheinen des Fußes kein erfundener Aufprall.
+
+**Vergleich.** [Die Berechnung](tests/PlantarAfferentFixture.cs) erhält die Knickpunkte der Lastkurve bei 15, 24, 30, 60, 90, 120 und 144 Hz sowie bei unregelmäßiger Abtastung. Wir betrachteten beide Füße getrennt. Die [unabhängige Python-Rechnung](plantar.ipynb) stimmte in allen 112 Zeitfenstern überein. Für drei gleich belastete Polster einer Zehe genügt in Python eine gemeinsame Referenzrechnung. C# führt die Eingänge einzeln. [Weitere Prüfungen](tests/PlantarAfferentChecks.cs) erfassen jedes Polster, die Verzögerung, das Zurücksetzen und den Lesezugriff.
+
+**Unsicherheit.** Mit Referenzzeiten von 30, 60 und 120 ms lieferte der Anstiegskanal bei derselben Lastkurve insgesamt 3, 26 und 41 Impulse. Eine 30 ms kurze Belastung zwischen zwei Messungen im Abstand von 50 ms blieb unentdeckt. Der interne Takt kann fehlende Beobachtungen nicht ersetzen. Die Impulszahlen sind für Graupapageien nicht kalibriert.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-Plantar.ps1](tests/Measure-Plantar.ps1) übergeben. Die Zeilen wie im Notebook beschrieben exportieren. Die Angabe 0 in der Spalte Hz steht für unregelmäßige Abtastung.
+
 ## Wann der Körper den Ast erreicht
 
 Die Darstellung berechnet aus der Zeit die Position. Die [Kollisionsprüfung](src/RoomTravel.cs#L1839-L1844) fragt umgekehrt. Wann erreicht der Körper diese Stelle? Erst dann kann sie die passende Höhe auf der Flugbahn bestimmen.

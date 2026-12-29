@@ -518,6 +518,7 @@ namespace Tunek
             LocalLandingGeometry();
             EndGripChecks();
             PlantarChecks();
+            PlantarAfferentChecks();
             RestingBalanceChecks();
             GripPredictionChecks(Path.Combine(dir,"tutus"));
             WalkingGripRelease();
