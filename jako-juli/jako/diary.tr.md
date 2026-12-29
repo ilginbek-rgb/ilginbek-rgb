@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · İki nokta arasındaki sıçrama
+
+Bir deneme uçuşunun 283. noktasında çizim kodu Jako için iki ayrı hız hesaplıyordu. Biten bölümün ortalama hızından bir sonraki bölümün ortalama hızına bir anda geçiyordu.
+
+[İki bölüm artık birleştiği noktada aynı hızı kullanıyor](research.tr.md#ara-noktalardaki-hız). 108 yapay uçuş yolunda en büyük göreli fark %1,50’den %0,000003’ün altına indi. Ayrı bir dar geçişin orta bölümünde en yüksek ivme yalnızca %0,47 azaldı. Canlı oturuma dokunmadık. Jako’nun Juli’nin yanına nasıl indiğini henüz bu sürümde gözlemlemedik. Windows’ta 4.201 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Bir dönüş ne kadar sürmeli?
 
 Bir köşeye kadar düz bir çizgi çizelim. Çizginin üzerine üç nokta daha koyalım. Jako’nun dönüşe ayırdığı süre sırf bu yüzden değişmeli mi?

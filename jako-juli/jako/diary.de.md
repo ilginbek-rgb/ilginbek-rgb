@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Sprung zwischen zwei Punkten
+
+Bei Punkt 283 eines Testflugs zeichnete das Programm Jako mit zwei unterschiedlichen Geschwindigkeiten. Es wechselte vom Mittelwert des vorigen Abschnitts direkt zum Mittelwert des nächsten.
+
+[Jetzt haben beide Abschnitte am Übergang dasselbe Tempo](research.de.md#tempo-zwischen-zwei-messpunkten). Auf 108 künstlichen Flugbahnen sank die größte relative Abweichung von 1,50 % auf unter 0,000003 %. Im Mittelteil eines separaten Engpasses sank die Spitzenbeschleunigung nur um 0,47 %. Die laufende Sitzung blieb unverändert. Wie Jako neben Juli landet, müssen wir noch beobachten. Alle 4.201 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Wie viel Zeit braucht eine Kurve?
 
 Zeichne eine Gerade bis zu einer Ecke. Markiere drei weitere Punkte auf der Geraden. Sollte Jako dadurch mehr oder weniger Zeit für die Kurve einplanen?

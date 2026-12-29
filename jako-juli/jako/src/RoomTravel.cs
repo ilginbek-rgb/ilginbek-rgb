@@ -558,7 +558,7 @@ namespace Tunek
         double plannedScale;
         const int PathSegments=512;
         readonly double[] pathLength=new double[PathSegments+1];
-        double[] turnTime;
+        double[] turnTime,turnRates;
         internal double LaunchGrade {get;private set;}
         bool FreshLaunch {get{return footTurn<0&&routeStart==0&&PushOff>0;}}
         double[] TravelClock {get{return turnTime??pathLength;}}
@@ -2299,14 +2299,20 @@ namespace Tunek
                 if(Knot(mid)<u)low=mid;else high=mid;
             }
             double fraction=(u-Knot(low))/(Knot(high)-Knot(low));
+            if(turnTime!=null&&values==turnTime)
+                fraction=FlightPace.Within(fraction,high,pathLength,turnTime,turnRates,true);
             return AviaryGeometry.Mix(values[low],values[high],fraction);
         }
         double TimeAtDistance(double u){
             double length=TravelClock[PathSegments];
             if(length<.01)return u;
+            // On a timed turn the obstacle sweep must resolve the same
+            // subsegment as the forward projection, including its ends.
+            if(turnTime!=null&&(u==0||u==1))return u;
             double distance=SamplePath(TravelClock,u)/length;
             double a=0,b=1;
-            for(int i=0;i<12;i++){
+            int iterations=turnTime==null?12:30;
+            for(int i=0;i<iterations;i++){
                 double mid=(a+b)*.5;
                 if(DistanceAtTime(mid)<distance)a=mid;else b=mid;
             }
@@ -2588,7 +2594,8 @@ namespace Tunek
                 pathLength[i]=pathLength[i-1]+Math.Sqrt((p-previousPoint).LengthSquared+dz*dz);
                 previousPoint=p;
             }
-            turnTime=arc==null?null:FlightPace.Measure(arc,pathLength,turnHeight);
+            if(arc!=null&&turnRates==null)turnRates=new double[pathLength.Length];
+            turnTime=arc==null?null:FlightPace.Integrate(arc,pathLength,turnHeight,turnRates);
             // The planted push and the first free segment use the same
             // distance-to-time ratio, including any turn allowance.
             var clock=TravelClock;
@@ -2696,7 +2703,9 @@ namespace Tunek
             int i=Array.BinarySearch(clock,distance);
             if(i>=0)return Knot(i);
             i=~i;
-            return AviaryGeometry.Mix(Knot(i-1),Knot(i),(distance-clock[i-1])/(clock[i]-clock[i-1]));
+            double fraction=(distance-clock[i-1])/(clock[i]-clock[i-1]);
+            if(turnTime!=null)fraction=FlightPace.Within(fraction,i,pathLength,turnTime,turnRates,false);
+            return AviaryGeometry.Mix(Knot(i-1),Knot(i),fraction);
         }
         Vector ResidentShift(Bird bird,double x){
             var shift=restOffset;

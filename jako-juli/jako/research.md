@@ -14,13 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Speed between samples
+
+Two paths can pass through the same points at exactly the same times and still look different in motion. In the [earlier projection](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700), the speed along each segment depended on the segment’s average cost. When the cost changed quickly, the speed could jump at the join.
+
+![A step from 1.57461 to 1.59846 becomes a continuous rise through 1.58648.](turn-speed.svg)
+
+The chart zooms in on join 283 of a synthetic double crest, moving right at scale 176 with relative height 1.9. Zero marks the join. Time runs in units of the shorter neighbouring interval. The vertical axis measures the fraction of total path length covered per unit of airborne time, with the entire airborne phase set to one.
+
+We now [compute one speed at each interior point](src/FlightPace.cs#L70-L81) from the local cost of the turn. A [rational quadratic curve](src/FlightPace.cs#L83-L99) connects consecutive points without overshoot. [Drawing](src/RoomTravel.cs#L2696-L2709) maps time to position. [Clearance checks](src/RoomTravel.cs#L2295-L2320) invert the same curve and use 30 instead of 12 bisections on timed turns. The path, times at the joins, initial push and final approach rates stay fixed. No target or action rule changed.
+
+| Largest discrepancy in a synthetic comparison | Before | Now |
+|---|---:|---:|
+| Speed difference relative to the mean of both sides, 55,188 joins | 1.5033% | < 0.000003% |
+| Distance error after converting position to time and back, 221,292 samples | 0.33024 px | < 0.000002 px |
+
+[Six shapes in both directions](tests/EdgeVelocityFixture.cs#L24-L69), three scales and three relative heights give 108 paths. We estimated speed on each side with three points spaced by 1% of the shorter interval, or 0.1% for the chart. The estimate includes numerical error. The relative size comparisons in [chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) informed the choice of controls. Enlarging body and route together preserved normalized timing. Changing only body height on the double crest gave total weights of 8.63, 9.13 and 10.00. The interpolation is an engineering choice.
+
+Matching speed along a path still allows changes in direction. In a separate [narrow passage at 18, 32 and 55 Hz](tests/FlightRecoveryChecks.cs#L3071-L3079), peak midflight acceleration fell from 1,399.04 to 1,392.40 px/s². Peak upward speed rose from 282.34 to 282.38 px/s. Neither measure covers foot contact.
+
+The extra precision costs time. In a separate benchmark on this machine, the median time to convert 513 positions to flight times rose from 106.6 to 291.3 µs. This measures the inverse calculation alone. We have no frame rate measurement for a live flight.
+
+**Reproduce** · Run `.\build.ps1 -Test` in an isolated copy. In Windows PowerShell 5.1 pass its output folder to [Measure-EdgeVelocity.ps1](tests/Measure-EdgeVelocity.ps1) via `-ChecksFolder`. Add `-Profile` for the chart samples. Use `-Timing` separately for seven batches of 80 sweeps after warm-up. For the earlier build, copy only [EdgeVelocityFixture.cs](tests/EdgeVelocityFixture.cs) into its tests before compiling. Start a fresh process for each build.
+
 ## One corner at three resolutions
 
 The test route turns 90° after one body height. Split the approach into one, four or seven intervals without moving the corner. The horizontal axis shows distance to that point measured from the start. The vertical axis shows the cost per unit distance. The area under the curve sets the timing weight for this first leg. The numbers are in model units.
 
 ![Three divisions of one line gave weights of 2.0411, 1.4522 and 1.4954. The integral gives 1.4242 each time.](turn-clock.svg)
 
-[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) the code joined the sampled costs with straight lines. This spread the turn too far back along a sparsely sampled approach. Three points travel along the path, one at the body centre and one half a body height on each side. Now [each point crossing a corner](src/FlightPace.cs#L44-L69) splits the calculation. Between crossings the slope and bend vary linearly, so we can [integrate their combined cost](src/FlightPace.cs#L10-L36) directly. The original path, target selection and physical clearance checks stay in place.
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) the code joined the sampled costs with straight lines. This spread the turn too far back along a sparsely sampled approach. Three points travel along the path, one at the body centre and one half a body height on each side. Now [each point crossing a corner](src/FlightPace.cs#L49-L74) splits the calculation. Between crossings the slope and bend vary linearly, so we can [integrate their combined cost](src/FlightPace.cs#L10-L36) directly. The original path, target selection and physical clearance checks stay in place.
 
 **How large is the difference?** We checked six synthetic paths, three body heights, both directions, three projection scales and three ways of subdividing each path. We compared the accumulated cost at every original vertex with an [independent midpoint sum](tests/PaceSamplingFixture.cs#L40-L58) using at least 131,072 samples per path. The table shows the largest absolute discrepancy divided by the total reference cost.
 

@@ -3697,6 +3697,7 @@ namespace Tunek
             SuspendedCrossingChecks();
             TurnPaceChecks();
             PaceSamplingChecks();
+            EdgeVelocityChecks();
             CorridorChecks();
             AsymmetricPassageChecks();
             CurvedPassageChecks();

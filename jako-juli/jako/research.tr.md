@@ -14,13 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ara noktalardaki hız
+
+Jako iki uçuşta da aynı noktalara aynı sürede ulaşsa bile aradaki hareket farklı görünebilir. [Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700) her bölümün ortalama dönüş maliyeti o bölümdeki hızı belirliyordu. Maliyet hızla değiştiğinde iki bölümün birleştiği yerde hız bir anda değişebiliyordu.
+
+![Hız önce 1,57461’den 1,59846’ya sıçrıyordu. Şimdi 1,58648’den kesintisiz geçiyor.](turn-speed.svg)
+
+Grafikte sağa doğru iki tepe aşan yapay bir uçuşun 283. noktasına yakından bakıyoruz. Ölçek 176, göreli gövde boyu 1,9. Yatay eksende sıfır birleşme anını, bir birim ise komşu iki zaman aralığının daha kısa olanını gösteriyor. Dikey eksendeki hız için havada geçen süreyi ve yolun toplam uzunluğunu birer birim kabul ettik.
+
+Artık [her ara noktada tek bir hız](src/FlightPace.cs#L70-L81) hesaplıyoruz. O noktadaki dönüş maliyetinden elde ettiğimiz hızları [ikinci dereceden rasyonel bir eğriyle](src/FlightPace.cs#L83-L99) birleştiriyoruz. Böylece konum bölüm sınırlarını aşmıyor. [Çizim kodu](src/RoomTravel.cs#L2696-L2709) zamandan konumu buluyor. [Engel denetimi](src/RoomTravel.cs#L2295-L2320) aynı eğriyi ters yönde kullanıyor ve bu dönüşlerde zaman aralığını 12 yerine 30 kez ikiye bölüyor. Yol, ara noktalardan geçiş zamanları, ilk itiş ve son yaklaşma hızları korunuyor. Hedef seçimi ve davranış kurallarına dokunmadık.
+
+| Yapay karşılaştırmada en büyük fark | Önce | Şimdi |
+|---|---:|---:|
+| 55.188 birleşme noktasında iki hızın farkının ortalamalarına oranı | %1,5033 | %0,000003’ten az |
+| 221.292 örnekte konumdan zamana ve tekrar konuma dönüşte mesafe hatası | 0,33024 px | 0,000002 px’ten az |
+
+[Altı yol biçimini iki yönde](tests/EdgeVelocityFixture.cs#L24-L69), üç ölçekte ve üç göreli gövde boyunda hesaplayarak 108 yol elde ettik. Hızı her iki tarafta üçer noktadan kestirdik. Noktaların arası kısa zaman aralığının %1’i, grafikte ise %0,1’i kadardı. Bu yöntem sayısal ölçüm hatası da içeriyor. [*The Alex Studies* kitabının 9. bölümündeki](https://ereader.perlego.com/1/book/1812692/15) göreli büyüklük karşılaştırmaları, hangi değişkenleri ayrı tutacağımıza fikir verdi. Gövdeyle yolu birlikte büyütünce ölçeğe bölünmüş toplam süre ağırlığı değişmedi. İki tepeli yolda yalnızca gövde boyunu değiştirince 8,63, 9,13 ve 10,00 değerlerini elde ettik. Eğri seçimi bir mühendislik kararı.
+
+Hızın büyüklüğü kesintisiz değişse de yön hâlâ değişebilir. [18, 32 ve 55 Hz’de ayrı bir dar geçişin](tests/FlightRecoveryChecks.cs#L3071-L3079) orta bölümünde en yüksek ivme 1.399,04’ten 1.392,40 px/s²’ye indi. En yüksek yükselme hızı 282,34’ten 282,38 px/s’ye çıktı. Bu ölçümler ayakların dala temasını kapsamıyor.
+
+Daha hassas hesaplama ek süre gerektiriyor. Bu bilgisayarda yaptığımız ayrı ölçümde 513 konumu uçuş zamanına çevirmenin ortanca süresi 106,6 µs’den 291,3 µs’ye çıktı. Burada yalnızca ters hesabı ölçtük. Canlı uçuşta kare hızına etkisini ölçmedik.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` çalıştırın. Windows PowerShell 5.1’de çıktıdaki klasörü [Measure-EdgeVelocity.ps1](tests/Measure-EdgeVelocity.ps1) betiğine `-ChecksFolder` ile verin. Grafik verileri için `-Profile` ekleyin. Süre ölçümü için `-Timing` seçeneğini ayrı çalıştırın. Isınma turundan sonra her biri 80 tarama içeren yedi seri elde edersiniz. Önceki sürümü derlemeden önce test klasörüne yalnızca [EdgeVelocityFixture.cs](tests/EdgeVelocityFixture.cs) dosyasını kopyalayın. Her sürüm için ayrı bir süreç açın.
+
 ## Aynı dönüş üç farklı örnekleme
 
 Yapay yol bir gövde boyu ileride 90° dönüyor. Köşeyi sabit tutup yaklaşma bölümünü bir, dört ve yedi aralığa ayırdık. Yatay eksen başlangıçtan köşeye kadar alınan yolu, düşey eksen birim mesafenin maliyetini gösteriyor. Eğrinin altındaki alan, ilk bölümün uçuş süresindeki ağırlığını belirliyor. Sayılar modelin kendi biriminde.
 
 ![Aynı doğru üç farklı şekilde bölününce ağırlık 2,0411, 1,4522 ve 1,4954 çıkıyordu. İntegralle üçünde de 1,4242 oldu.](turn-clock.svg)
 
-[Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) ölçülen değerleri düz çizgilerle birleştiriyordu. Noktalar seyrek olduğunda dönüşün etkisi gereğinden erken başlıyordu. Yol üzerinde biri gövde merkezinde, diğerleri yarım gövde boyu önde ve arkada üç nokta ilerliyor. Artık [üçünden biri köşeye vardığında](src/FlightPace.cs#L44-L69) hesabı orada bölüyoruz. Arada eğim ve yön değişimini temsil eden değerler doğrusal değiştiği için [birleşik maliyetin integralini](src/FlightPace.cs#L10-L36) doğrudan alabiliyoruz. Verilen yol, hedef seçimi ve engel kontrolleri korundu.
+[Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) ölçülen değerleri düz çizgilerle birleştiriyordu. Noktalar seyrek olduğunda dönüşün etkisi gereğinden erken başlıyordu. Yol üzerinde biri gövde merkezinde, diğerleri yarım gövde boyu önde ve arkada üç nokta ilerliyor. Artık [üçünden biri köşeye vardığında](src/FlightPace.cs#L49-L74) hesabı orada bölüyoruz. Arada eğim ve yön değişimini temsil eden değerler doğrusal değiştiği için [birleşik maliyetin integralini](src/FlightPace.cs#L10-L36) doğrudan alabiliyoruz. Verilen yol, hedef seçimi ve engel kontrolleri korundu.
 
 **Fark ne kadar?** Altı yapay yolu üç gövde boyunda, iki yönde, üç ekran ölçeğinde ve üç farklı bölümlemeyle ölçtük. İlk yolun her köşesine kadar biriken değeri, yol başına en az 131.072 örnek kullanan [bağımsız bir hesapla](tests/PaceSamplingFixture.cs#L40-L58) karşılaştırdık. Tablodaki değer, en büyük mutlak farkın yolun toplam referans değerine oranı.
 

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A jump between two points
+
+At point 283 of a test flight, the drawing code had two answers for how fast Jako was moving. It used the average speed of the segment that just ended, then switched to the average of the next one.
+
+[Both segments now share one speed at the join](research.md#speed-between-samples). Across 108 synthetic paths, the largest relative gap fell from 1.50% to below 0.000003%. Peak acceleration in the middle of a separate narrow passage fell by just 0.47%. We left the live session running, so a landing beside Juli still needs observation. All 4,201 Windows checks passed.
+
 ## 29 December 2026 · How much time does a turn need?
 
 Draw a straight line to a corner. Mark three more points along the line. Should that change how much time Jako allows for the turn?

@@ -14,13 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Tempo zwischen zwei Messpunkten
+
+Selbst wenn Jako jeden Punkt einer Flugbahn zur selben Zeit erreicht, kann die Bewegung dazwischen anders aussehen. [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3b1ae47ddb2c041147f26407235131532b1e31cc/jako-juli/jako/src/RoomTravel.cs#L2689-L2700) bestimmte der mittlere Aufwand eines Abschnitts das Tempo auf diesem Abschnitt. Bei stark wechselndem Aufwand konnte das Tempo am Übergang springen.
+
+![Aus dem Sprung von 1,57461 auf 1,59846 wird ein stetiger Anstieg durch 1,58648.](turn-speed.svg)
+
+Die Grafik vergrößert den Übergang 283 auf einer künstlichen Bahn mit zwei Kuppen nach rechts, bei Maßstab 176 und relativer Höhe 1,9. Die Null markiert den Übergang. Eine Zeiteinheit entspricht dem kürzeren der beiden benachbarten Intervalle. Die senkrechte Achse zeigt den Anteil der Gesamtstrecke pro Einheit der Flugzeit. Dabei entspricht die gesamte Zeit in der Luft einer Einheit.
+
+Jetzt ergibt sich [an jedem inneren Punkt ein gemeinsames Tempo](src/FlightPace.cs#L70-L81) aus dem örtlichen Aufwand der Kurve. Eine [gebrochenrationale Funktion zweiten Grades](src/FlightPace.cs#L83-L99) verbindet die Punkte ohne Überschwingen. Die [Darstellung](src/RoomTravel.cs#L2696-L2709) berechnet aus der Zeit die Position. Die [Hindernisprüfung](src/RoomTravel.cs#L2295-L2320) kehrt dieselbe Rechnung um und halbiert das Zeitintervall bei diesen Kurven 30 statt 12 Mal. Bahn und Durchgangszeiten sowie das Tempo bei Abstoß und Endanflug bleiben erhalten. Die Regeln zur Zielwahl und zum Verhalten blieben unverändert.
+
+| Größte Abweichung im künstlichen Vergleich | Vorher | Jetzt |
+|---|---:|---:|
+| Tempodifferenz relativ zum Mittelwert beider Seiten an 55.188 Übergängen | 1,5033 % | < 0,000003 % |
+| Streckenfehler nach Umrechnung von Position in Zeit und zurück bei 221.292 Messungen | 0,33024 px | < 0,000002 px |
+
+[Sechs Formen in beiden Richtungen](tests/EdgeVelocityFixture.cs#L24-L69), drei Maßstäbe und drei relative Körperhöhen ergeben 108 Bahnen. Für das Tempo auf jeder Seite nutzen wir drei Punkte im Abstand von 1 % des kürzeren Intervalls, für die Grafik 0,1 %. Die Schätzung enthält numerische Fehler. Die Vergleiche relativer Größe in [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) lieferten die Idee für die Kontrollen. Vergrößerten wir Körper und Bahn zusammen, blieb die normierte Zeit gleich. Änderten wir nur die Körperhöhe, ergaben sich auf der Bahn mit zwei Kuppen die Zeitgewichte 8,63, 9,13 und 10,00. Die Interpolation ist eine technische Entscheidung.
+
+Auch bei stetigem Tempo kann die Richtung wechseln. In einem separaten [Engpass bei 18, 32 und 55 Hz](tests/FlightRecoveryChecks.cs#L3071-L3079) sank die Spitzenbeschleunigung im Mittelteil von 1.399,04 auf 1.392,40 px/s². Das höchste Steigtempo nahm von 282,34 auf 282,38 px/s zu. Beide Messungen lassen den Fußkontakt offen.
+
+Die zusätzliche Genauigkeit kostet Rechenzeit. Bei einer separaten Messung auf diesem Rechner stieg die mittlere Dauer (Median) für die Umrechnung von 513 Positionen in Flugzeiten von 106,6 auf 291,3 µs. Wir haben nur die Umkehrrechnung gemessen. Die Bildrate im laufenden Flug bleibt offen.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-EdgeVelocity.ps1](tests/Measure-EdgeVelocity.ps1) übergeben. Mit `-Profile` erhält man die Werte der Grafik. Für sieben Serien mit je 80 Durchläufen nach dem Aufwärmen `-Timing` separat verwenden. Vor dem Kompilieren der früheren Version nur [EdgeVelocityFixture.cs](tests/EdgeVelocityFixture.cs) in deren Testordner kopieren. Für jede Version einen neuen Prozess starten.
+
 ## Eine Kurve in drei Auflösungen
 
 Die Teststrecke knickt nach einer Körperhöhe um 90° ab. Wir teilen den Weg zur Ecke in einen, vier oder sieben Abschnitte. Die waagerechte Achse zeigt den Weg vom Start zur Ecke, die senkrechte den Aufwand pro Strecke. Die Fläche unter der Kurve bestimmt das Zeitgewicht für diesen ersten Teil. Die Zahlen sind Modellwerte.
 
 ![Drei Unterteilungen derselben Geraden ergaben 2,0411, 1,4522 und 1,4954. Das Integral ergibt jedes Mal 1,4242.](turn-clock.svg)
 
-[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) verband der Code die einzelnen Messwerte durch Geraden. Bei wenigen Punkten begann die Kurve dadurch rechnerisch zu früh. Drei Punkte bewegen sich auf der Bahn, einer in der Körpermitte und je einer eine halbe Körperhöhe davor und dahinter. Jetzt [teilen wir die Rechnung auf](src/FlightPace.cs#L44-L69), sobald einer davon eine Ecke erreicht. Dazwischen ändern sich Steigung und Richtungswechsel linear. Dadurch lässt sich der [gemeinsame Aufwand direkt integrieren](src/FlightPace.cs#L10-L36). Die vorgegebene Bahn, die Zielwahl und die Prüfung auf Hindernisse bleiben erhalten.
+[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/f80f135ce654467e2fbcec3d8ad784e491d9a405/jako-juli/jako/src/FlightPace.cs#L17-L38) verband der Code die einzelnen Messwerte durch Geraden. Bei wenigen Punkten begann die Kurve dadurch rechnerisch zu früh. Drei Punkte bewegen sich auf der Bahn, einer in der Körpermitte und je einer eine halbe Körperhöhe davor und dahinter. Jetzt [teilen wir die Rechnung auf](src/FlightPace.cs#L49-L74), sobald einer davon eine Ecke erreicht. Dazwischen ändern sich Steigung und Richtungswechsel linear. Dadurch lässt sich der [gemeinsame Aufwand direkt integrieren](src/FlightPace.cs#L10-L36). Die vorgegebene Bahn, die Zielwahl und die Prüfung auf Hindernisse bleiben erhalten.
 
 **Wie groß ist der Unterschied?** Wir verwendeten sechs künstliche Bahnen, drei Körperhöhen, beide Richtungen, drei Maßstäbe und drei Unterteilungen. An jedem ursprünglichen Eckpunkt verglichen wir den bis dahin berechneten Wert mit einer [unabhängigen Mittelpunktsumme](tests/PaceSamplingFixture.cs#L40-L58) aus mindestens 131.072 Werten je Bahn. Die Tabelle zeigt die größte absolute Abweichung geteilt durch den gesamten Referenzwert.
 
