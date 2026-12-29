@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo das Wasser bleibt
+
+Bei gleicher Gesamtverdunstung können die Anteile von Haut und Atmung verschieden sein. In der [Rechnung](src/HeatWaterBalance.cs) genügt eine gemessene Gesamtrate. Bei positivem Wert bleiben beide Anteile unbekannt. Liegt allein die Messung der Haut vor, bleibt sie erhalten und die Summe offen. Wer den Gesamtwert und zugleich eine Teilrate einträgt, erhält eine Fehlermeldung. So geht derselbe Verlust nur einmal in die Wärmebilanz und die Wasserbilanz ein.
+
+Die [Tabelle](body-evidence.md) unterscheidet modellierte Anteile bei Wellensittichen und korrigierte Kammermessungen bei Weißflügeltauben. Bei der höchsten Lufttemperatur verdunsteten die an Wärme gewöhnten Tauben im Mittel mehr über die Haut und weniger über die Atmung. In der Summe fanden die [Autoren](https://doi.org/10.1242/jeb.00757) dort keinen statistisch signifikanten Gruppenunterschied. Daraus lassen sich weder Kennwerte für Graupapageien noch Verluste über einzelne Federn oder Jakos Durst ableiten.
+
+**Tastsinn.** Bei [Ableitungen im Thalamus von Tauben](https://pubmed.ncbi.nlm.nih.gov/8817267/) reagierten 429 von 459 Einheiten auf somatosensorische Reize. Die kleinsten rezeptiven Felder lagen an den Zehen. Das Abstract nennt keine Anzahl für die Zehen. Die räumliche Ordnung war schwach ausgeprägt. Die [Zeitmessung je Zehe](research.de.md#zwei-zehen-eine-summe), die Zahl der Relaiszellen und die Verzögerungen sind Entscheidungen für das Modell.
+
 ## Ein Wasserstrom, zwei Bilanzen
 
 Die [getrennte Rechnung](src/HeatWaterBalance.cs) erfasst Energie und Wasser je Kilogramm Körpermasse. Für jedes Intervall multiplizieren wir die verdunstete Wassermasse mit der jeweiligen spezifischen Verdampfungswärme. Von der Stoffwechselenergie ziehen wir die nach außen abgegebene Arbeit, die trockene Wärmeabgabe und die Verdunstungswärme ab. Übrig bleibt die gespeicherte Wärme. Trockene Wärme kann auch von außen zufließen. Die Wasserbilanz enthält alle Zugänge einschließlich Stoffwechselwasser abzüglich Verdunstung und sonstiger Verluste. Fehlt ein Wert, bleiben nur die davon abhängigen Ergebnisse offen. Eine gemessene Null zählt.

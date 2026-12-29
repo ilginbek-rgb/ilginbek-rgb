@@ -17,6 +17,24 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Nymphicus hollandicus* | Mechanical output per kg of pectoralis at 5 and 13 m/s, five birds per speed. SD denotes standard deviation. | [Hedrick et al., Table 2](https://doi.org/10.1242/jeb.00272) |
 | *Melopsittacus undulatus* | Two birds. At 35 km/h and 18–20 °C measured evaporative loss and calculated net loss were 20.4 and 11 mg per gram of body mass per hour. | [Tucker, abstract](https://doi.org/10.1242/jeb.48.1.67) |
 | *Melopsittacus undulatus* | Seven males at rest overnight, 28 repeated measurements per temperature across four humidity conditions. The study measured total evaporation. An iterative model estimated a 30% cutaneous share at 20 °C and 53% at 30 °C, assuming saturated exhaled air. | [Eto et al., methods and §3a](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) |
+| *Zenaida asiatica mearnsii* | Fourteen doves, seven per acclimation group and five from each group at each temperature. The nominal 45 °C air temperature averaged 45.9 °C. The table keeps each mean and its published 95% confidence interval half-width separate. | [McKechnie & Wolf, methods and Fig. 1A–C](https://doi.org/10.1242/jeb.00757) |
+
+## Skin and breathing · Haut und Atmung · Deri ve solunum
+
+[Route calculation](src/HeatWaterBalance.cs) · [Checks](tests/EvaporationChecks.cs) · [Reproduce these rows](tests/Measure-Evaporation.ps1) · [Source values](body-evidence.csv)
+
+| Species and condition | Comparison window | Skin (mg/kg) | Respiratory (mg/kg) | Total (mg/kg) | Cooling at 2.4 J/mg (J/kg) |
+|---|---:|---:|---:|---:|---:|
+| *M. undulatus* 20 °C | 1,200 s | 128 | 298.67 | 426.67 | 1,024 |
+| *M. undulatus* 30 °C | 1,200 s | 397.5 | 352.5 | 750 | 1,800 |
+| *Z. a. mearnsii* cool-acclimated | 3,600 s | 7,800 | 8,300 | 16,100 | 38,640 |
+| *Z. a. mearnsii* heat-acclimated | 3,600 s | 15,000 | 4,300 | 19,300 | 46,320 |
+
+**EN** · The budgerigar split uses [modelled skin fractions](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/). The [dove study](https://doi.org/10.1242/jeb.00757) measured vapour in two compartments and corrected for estimated evaporation from the skin of the head and neck. Route means reproduce the rounded totals. The authors found no significant group difference in total evaporation at this temperature. We keep confidence intervals separate. We chose the durations and latent heat for arithmetic comparisons.
+
+**DE** · Für die Wellensittiche verwenden wir [modellierte Hautanteile](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/). Bei den [Tauben](https://doi.org/10.1242/jeb.00757) wurde der Wasserdampf in zwei Kammern gemessen und der geschätzte Beitrag der Haut an Kopf und Hals berücksichtigt. Die Mittelwerte ergeben zusammen die gerundeten Gesamtwerte. Bei dieser Temperatur war der Gruppenunterschied in der Gesamtverdunstung statistisch nicht signifikant. Die Konfidenzintervalle bleiben getrennt. Zeiträume und Verdampfungswärme sind Rechenannahmen.
+
+**TR** · Muhabbet kuşları için [modelin tahmin ettiği deri payını](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) kullandık. [Güvercin çalışmasında](https://doi.org/10.1242/jeb.00757) iki bölmede su buharı ölçüldü. Araştırmacılar baş ve boyun derisinden buharlaşan suyun tahmini katkısını hesaba kattı. İki yolun ortalamaları toplandığında yayımlanan yuvarlatılmış toplamlar elde ediliyor. Bu sıcaklıkta grupların toplam buharlaşma miktarları arasındaki fark istatistiksel olarak anlamlı bulunmadı. Güven aralıklarını ayrı tuttuk. Süreleri ve buharlaşma ısısını karşılaştırma için seçtik.
 
 ## Energy, heat and water
 

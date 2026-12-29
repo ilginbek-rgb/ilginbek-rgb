@@ -520,6 +520,8 @@ namespace Tunek
             PlantarChecks();
             PlantarAfferentChecks();
             PlantarRangeChecks();
+            DigitWindowChecks();
+            EvaporationChecks();
             MissingPadChecks();
             HeatWaterChecks();
             MovingSupportChecks();

@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two toes, one total
+
+A foot can report 36 rising pulses while hiding which toe responded first. We raised three simulated pads on each of two toes from 0 to 0.72 over 50 ms, starting at 250 and 350 ms. Swapping the loads left every foot total unchanged in the interval (250, 500] ms.
+
+| Signal | Earlier toe | Later toe | Whole foot |
+|---|---:|---:|---:|
+| Sustained pulses | 31 | 17 | 48 |
+| Rising pulses | 19 | 17 | 36 |
+| First rising pulse, ms from window start | 30 | 130 | 30 |
+
+The [relay history](src/PlantarAfferents.cs#L52-L89) now preserves four toe bits in each millisecond per foot and channel. The [foot tooltip](src/CareReading.cs#L107-L121) shows the first rising pulse still in the window. It can change as older spikes expire. It gives no absolute time of physical contact. A dash means no rising pulse. A gap requires a new complete window.
+
+The [checks](tests/DigitWindowChecks.cs) cover 24 ordered placements at 1, 10 and 50 ms sampling intervals. Two brief loads 50 ms apart also gave equal rising counts while preserving their timing difference. [Export the 40 rows](tests/Measure-DigitWindow.ps1) with the same `-ChecksFolder` as the other probes. All 196 prior pressure rows and 1,233 branch geometry rows matched the previous build byte for byte.
+
+[Chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) and [Pepperberg’s object pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/) suggest a useful control. Keep one attribute fixed and vary another. Here we held the totals fixed and changed location. This comparison concerns signal retention alone.
+
 ## One sample late
 
 The [support calculation](tests/MovingSupportChecks.cs) compares two predictions on the same straight segment. Each sees the same current endpoint. One uses the previous normalized entry rate, the other projects the incoming velocity onto the segment again. The incoming velocity is prescribed at 385 px/s. The initial horizontal distance is 1,232 px with 3.2 s left. The endpoint stays fixed or oscillates by 8 px horizontally or vertically with a period of 0.8 s. We sample the first 2.4 s, starting one tick after zero. The initial phase is 0.31 and the box height is 176 px.
@@ -36,7 +52,7 @@ We kept the original sustained channel and added a more sensitive and a less sen
 
 ## A load and its change
 
-[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L119).
+[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L121).
 
 ![One digit, three channels and seven quarter-second windows.](plantar.svg)
 

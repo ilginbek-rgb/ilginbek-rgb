@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Su hangi yoldan kayboluyor
+
+İki kuş aynı miktarda su buharlaştırsa bile derinin payı farklı olabilir. [Hesap](src/HeatWaterBalance.cs) yalnızca toplam ölçümle çalışabiliyor. Toplam sıfırdan büyükse iki yolun payı bilinmiyor. Sadece deriden kayıp ölçülmüşse o değer korunuyor, toplam belirsiz kalıyor. Toplamla birlikte bir bileşen daha girilirse hesap hata veriyor. Böylece aynı kaybı ısı ve su dengesinden iki kez düşmüyoruz.
+
+[Tabloda](body-evidence.md) muhabbet kuşlarındaki model tahminini, ak kanatlı güvercinlerde iki bölmeden alınan düzeltilmiş ölçümlerden ayrı tuttuk. En yüksek hava sıcaklığında sıcağa alışmış güvercinler ortalama olarak deriden daha çok, solunumla daha az su kaybetti. [Araştırmacılar](https://doi.org/10.1242/jeb.00757) bu sıcaklıkta toplam buharlaşmada gruplar arasında istatistiksel olarak anlamlı bir fark bulmadı. Bu verilerden Afrika grisine özgü katsayılar, tüylerin ayrı payı veya Jako’nun susuzluk düzeyi çıkarılamaz.
+
+**Dokunma.** [Güvercin talamusunda](https://pubmed.ncbi.nlm.nih.gov/8817267/) kaydedilen 459 birimin 429’u bedensel uyaranlara yanıt verdi. En küçük alıcı alanlar ayak parmaklarındaydı. Özet, parmaklara özgü birim sayısını vermiyor. Beyindeki yerleşim, vücuttaki konumu ancak sınırlı ölçüde yansıtıyordu. [Her parmağın zaman bilgisini saklamak](research.tr.md#aynı-toplam-iki-parmak) bir tasarım tercihi. Aktarım hücrelerinin sayısı ve gecikmeleri model varsayımı.
+
 ## Bir su akışı, iki denge
 
 [Çevrimdışı hesap](src/HeatWaterBalance.cs) vücut kütlesinin kilogramı başına enerji ve suyu izliyor. Her aralıkta buharlaşan suyun miktarını o aralığa ait buharlaşma ısısıyla çarpıyoruz. Metabolik enerjiden dışarıya yapılan işi, çevreye kuru ısı geçişini ve buharlaşmayla taşınan ısıyı çıkarınca depolanan ısıyı buluyoruz. Çevreden vücuda ısı geçişi de mümkün. Su değişimi için metabolik su dahil tüm girdilerden buharlaşmayı ve diğer kayıpları çıkarıyoruz. Eksik veri yalnız ona bağlı sonuçları belirsiz bırakıyor. Ölçülmüş sıfır geçerliliğini koruyor.

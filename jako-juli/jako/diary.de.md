@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Welche Zehe spürte die Last zuerst?
+
+Zwei Zehen wurden im Abstand einer Zehntelsekunde gleich belastet. Wir vertauschten die Reihenfolge. Alle fünf Impulszahlen für den Fuß blieben gleich. Im neuen [Zeitfenster](research.de.md#zwei-zehen-eine-summe) verschob sich der erste Anstiegsimpuls an Zehe 1 von 30 auf 130 ms. Die Fußanzeige zeigt jetzt für jede Zehe die Zahl der Dauerimpulse und den Zeitpunkt des ersten Anstiegsimpulses. Das Beispiel beruht auf künstlichen Lasten. Eine Landung haben wir dabei nicht beobachtet.
+
+Außerdem verglichen wir die Kühlung über [Haut und Atmung](biology.de.md#wo-das-wasser-bleibt) bei zwei anderen Vogelarten. Die öffentliche Fassung bestand 144 gezielte Prüfungen. Flugentscheidungen und laufende Sitzung blieben unverändert.
+
 ## 29. Dezember 2026 · Hat der Fuß losgelassen?
 
 Die letzte Messung enthielt keine gültige Höhe für einen belasteten Fuß. Im [künstlichen Beispiel](tests/MissingPadChecks.cs) wertete die bisherige Schaltung die Viertelsekunde trotzdem als vollständige Messung. Die [neue Prüfung](src/PerchContact.cs#L154-L182) verwirft dieses Zeitfenster. Eine gemessene Null bleibt gültig. Eine Korrektur zum selben Zeitpunkt eröffnet ein neues Fenster.

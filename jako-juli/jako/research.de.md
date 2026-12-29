@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Zehen, eine Summe
+
+36 Anstiegsimpulse am Fuß lassen offen, welche Zehe zuerst reagierte. An je drei Druckstellen zweier Zehen stieg die künstliche Last innerhalb von 50 ms von 0 auf 0,72. Die Anstiege begannen bei 250 und 350 ms. Nach Vertauschen der Zehen blieb im Zeitfenster (250, 500] ms jede Summe für den Fuß gleich.
+
+| Signal | Frühere Zehe | Spätere Zehe | Ganzer Fuß |
+|---|---:|---:|---:|
+| Impulse bei anhaltender Last | 31 | 17 | 48 |
+| Anstiegsimpulse | 19 | 17 | 36 |
+| Erster Anstiegsimpuls in ms ab Fensterbeginn | 30 | 130 | 30 |
+
+Der [Speicher](src/PlantarAfferents.cs#L52-L89) hält pro Millisekunde, Fuß und Kanal vier einzelne Bits für die Zehen fest. Die [Fußanzeige](src/CareReading.cs#L107-L121) zeigt den ersten Anstiegsimpuls im aktuellen Fenster. Wenn der älteste Impuls herausfällt, kann der Wert wechseln. Der tatsächliche Kontaktbeginn bleibt offen. Ein Strich bedeutet, dass es keinen Anstiegsimpuls gab. Nach einer Messlücke warten wir auf ein vollständiges Fenster.
+
+Die [Prüfungen](tests/DigitWindowChecks.cs) umfassen 24 Anordnungen bei 1, 10 und 50 ms Abtastabstand. Bei zwei kurzen Reizen im Abstand von 50 ms blieben die Anstiegsimpulse gleich zahlreich und ihr zeitlicher Abstand messbar. Der [Export für 40 Zeilen](tests/Measure-DigitWindow.ps1) verwendet denselben Parameter `-ChecksFolder` wie die anderen Messungen. Die bisherigen 196 Druckzeilen und 1.233 Geometriezeilen stimmten bytegenau mit der vorigen Fassung überein.
+
+[Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) und [Pepperbergs Objektpaare](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten den Vergleich an. Ein Merkmal bleibt gleich, ein anderes wechselt. Hier blieb bei anderer Position die Summe gleich. Wir prüfen ausschließlich, welche Signale erhalten bleiben.
+
 ## Ein Messschritt Verzögerung
 
 Die [Rechnung mit bewegtem Ziel](tests/MovingSupportChecks.cs) vergleicht zwei Prognosen auf derselben Geraden zum selben aktuellen Endpunkt. Eine behält den Eingangsfaktor des vorigen Schritts. Die andere projiziert die Anfluggeschwindigkeit erneut auf die aktuelle Richtung. Wir geben 385 Pixel/s vor. Zu Beginn bleiben 1.232 Pixel horizontal und 3,2 Sekunden. Das Ziel ruht oder schwingt horizontal oder vertikal mit 8 Pixeln Amplitude und einer Periode von 0,8 Sekunden. Wir betrachten die ersten 2,4 Sekunden ab dem ersten Schritt nach null. Die Anfangsphase ist 0,31 und der Körperrahmen 176 Pixel hoch.
@@ -36,7 +52,7 @@ Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwe
 
 ## Last und Lastwechsel
 
-[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L119).
+[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L121).
 
 ![Eine Zehe, drei Kanäle und sieben Zeitfenster von je einer Viertelsekunde.](plantar.svg)
 

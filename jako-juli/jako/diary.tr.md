@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Yük önce hangi parmağa bindi?
+
+İki parmağa saniyenin onda biri arayla aynı yükü verdik. Sırayı değiştirince ayağın beş kanalındaki toplamların hiçbiri değişmedi. Yeni [çeyrek saniyelik kayıtta](research.tr.md#aynı-toplam-iki-parmak) ise birinci parmağın ilk artış atımı 30. milisaniyeden 130. milisaniyeye geçti. Ayak göstergesinin açıklamasında artık her parmağın sürekli bası atımlarını ve ilk artış zamanını ayrı ayrı görebiliyoruz. Bu örnekte yapay yükler kullandık. Canlı bir iniş gözlemi yapmadık.
+
+İki başka kuş türünde [deri ve solunum yoluyla](biology.tr.md#su-hangi-yoldan-kayboluyor) buharlaşmanın serinlemeye katkısını da karşılaştırdık. Açık kaynak sürümü 144 teknik kontrolden geçti. Uçuş kararları ve çalışan oturum değişmedi.
+
 ## 29 Aralık 2026 · Ayak dalı bıraktı mı?
 
 Son ölçümde yük taşıyan ayağın yüksekliği belirsizdi. [Yapay örnekte](tests/MissingPadChecks.cs) eski devre yine de çeyrek saniyelik temas kaydını eksiksiz saydı. [Yeni kontrol](src/PerchContact.cs#L154-L182) bu aralığı geçersiz sayıyor. Ölçülmüş sıfır hâlâ geçerli. Bozuk ölçümü aynı anda düzeltirsek yeni bir aralık başlıyor.

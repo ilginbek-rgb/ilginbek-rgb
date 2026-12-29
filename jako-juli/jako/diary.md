@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Which toe felt the load first?
+
+Two toes took the same load a tenth of a second apart. We swapped them. All five counts for the foot stayed exactly the same. In the new [quarter-second record](research.md#two-toes-one-total), the first rising pulse on toe 1 moved from 30 to 130 ms. The foot panel now shows the sustained count and the first rising pulse for each toe. These are synthetic inputs. We did not observe a landing.
+
+We also checked how [skin and breathing](biology.md#where-the-water-went) contribute to cooling in two other bird species. The public build passed 144 focused checks. No change to flight decisions or the running session.
+
 ## 29 December 2026 · Did the foot let go?
 
 The last sample said nothing about the height of a loaded foot. In a [synthetic example](tests/MissingPadChecks.cs), the old circuit still displayed a complete quarter second of contact data. The [new check](src/PerchContact.cs#L154-L182) drops that window. A real zero still counts. Correcting a bad observation starts a fresh window.

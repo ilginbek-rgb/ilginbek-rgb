@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı toplam iki parmak
+
+Bir ayağın 36 artış atımı üretmesi, hangi parmağın önce tepki verdiğini göstermiyor. İki parmağın üçer basınç noktasındaki yapay yükü 50 ms içinde 0’dan 0,72’ye yükselttik. Artışlar 250. ve 350. milisaniyelerde başladı. Parmakların sırasını değiştirince (250, 500] ms aralığındaki ayak toplamları aynı kaldı.
+
+| Sinyal | Önce yüklenen parmak | Sonra yüklenen parmak | Bütün ayak |
+|---|---:|---:|---:|
+| Sürekli bası atımları | 31 | 17 | 48 |
+| Artış atımları | 19 | 17 | 36 |
+| Aralığın başından ilk artış atımına kadar geçen süre (ms) | 30 | 130 | 30 |
+
+[Atım belleği](src/PlantarAfferents.cs#L52-L89) artık her milisaniyede her ayak ve kanal için dört parmağı dört ayrı bitte tutuyor. [Ayak göstergesi](src/CareReading.cs#L107-L121) geçerli aralıktaki ilk artış atımını gösteriyor. En eski atım aralıktan çıkınca bu değer değişebilir. Fiziksel temasın tam başlangıcı bu ölçümden anlaşılamaz. Çizgi, o aralıkta artış atımı olmadığını gösteriyor. Ölçüm kesilirse yeni bir tam aralık bekleniyor.
+
+[Kontroller](tests/DigitWindowChecks.cs) 24 farklı yerleşimi 1, 10 ve 50 ms örnekleme aralıklarında kapsıyor. İki kısa yükte artış atımlarının sayısı eşitken bile aralarındaki 50 ms fark okunabildi. [40 satırlık ölçümü](tests/Measure-DigitWindow.ps1) almak için diğer hesaplarla aynı `-ChecksFolder` parametresi kullanılıyor. Önceki 196 basınç ve 1.233 dal geometrisi satırının her baytı önceki sürümle aynı kaldı.
+
+[*The Alex Studies* kitabının 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) ve [Pepperberg’in nesne çiftleri](https://pubmed.ncbi.nlm.nih.gov/16812572/) karşılaştırma yöntemine esin verdi. Bir özellik sabitken diğerini değiştirdik. Burada toplam sabit kaldı, konum değişti. Bu ölçüm yalnızca devrenin hangi sinyalleri koruduğunu gösteriyor.
+
 ## Bir örnek gecikme
 
 [Hareketli destek hesabında](tests/MovingSupportChecks.cs) iki tahmin aynı doğru parçasını ve aynı güncel varış noktasını kullanıyor. Biri önceki örneğin giriş oranını koruyor. Diğeri geliş hızını yeni doğrultuya yansıtarak oranı yeniden hesaplıyor. Geliş hızını 385 piksel/sn seçtik. Başlangıçta yatay mesafe 1.232 piksel, kalan süre 3,2 saniye. Hedef sabit kalıyor veya yatay ya da düşey eksende 8 piksel genlikle 0,8 saniyede bir salınım yapıyor. İlk ölçümü sıfırdan bir adım sonra alarak ilk 2,4 saniyeyi örnekledik. Başlangıç evresi 0,31 ve gövde kutusunun yüksekliği 176 piksel.
@@ -36,7 +52,7 @@ Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup e
 
 ## Yük ve yük değişimi
 
-[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L119) görebilirsin.
+[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L121) görebilirsin.
 
 ![Bir parmak, üç kanal ve her biri çeyrek saniye süren yedi pencere.](plantar.svg)
 

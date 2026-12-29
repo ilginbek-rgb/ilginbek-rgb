@@ -49,14 +49,44 @@ namespace Tunek
         readonly double[] anchor=new double[Pads],strain=new double[Pads],reference=new double[Pads];
         readonly Cell[] sensors=new Cell[Pads*Channels],relay=new Cell[Pads/3*Channels];
         readonly Synapse[] terminals=new Synapse[Pads*Channels];
+        // Four independent relay bits per foot and channel. Each relay can
+        // fire at most once in a millisecond, including simultaneous events.
+        const int Toes=4;
         readonly byte[] history=new byte[WindowMs*2*Channels];
-        readonly int[] totals=new int[2*Channels];
+        readonly int[] digitTotals=new int[2*Channels*Toes];
         double start,previous;
         bool valid;
         internal long ElapsedMs {get;private set;}
         internal double Strain(int site){return strain[site];}
         internal double Transmission(int site,int channel){return terminals[site*Channels+channel].Conductance;}
-        internal int Pulses(int foot,int channel){return totals[foot*Channels+channel];}
+        internal int Pulses(int foot,int channel){
+            int offset=(foot*Channels+channel)*Toes,total=0;
+            for(int d=0;d<Toes;d++)total+=digitTotals[offset+d];
+            return total;
+        }
+        internal struct DigitWindow
+        {
+            internal readonly int Pulses;
+            // Relative to the open left edge of the last completed window.
+            // A quiet relay has zero pulses and no first time.
+            internal readonly int? FirstMs;
+            internal DigitWindow(int pulses,int? firstMs){Pulses=pulses;FirstMs=firstMs;}
+        }
+        internal DigitWindow? DigitAt(double now,int foot,int digit,int channel){
+            if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
+            if(digit<0||digit>=Toes)throw new ArgumentOutOfRangeException("digit");
+            if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
+            if(!Ready(now))return null;
+            int index=foot*Channels+channel;
+            int count=digitTotals[index*Toes+digit];
+            if(count==0)return new DigitWindow(0,null);
+            int oldest=(int)(ElapsedMs%WindowMs);
+            for(int t=0;t<WindowMs;t++){
+                int slot=((oldest+t)%WindowMs)*2*Channels;
+                if((history[slot+index]&(1<<digit))!=0)return new DigitWindow(count,t+1);
+            }
+            throw new InvalidOperationException("Relay history lost a digit pulse.");
+        }
         internal bool Ready(double now){
             return valid&&ElapsedMs>=WindowMs&&now>=previous&&now-previous<=MaxGap+SensoryTrace.TimeTolerance;
         }
@@ -65,7 +95,7 @@ namespace Tunek
             valid=false;ElapsedMs=0;
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
-            Array.Clear(terminals,0,terminals.Length);Array.Clear(totals,0,totals.Length);
+            Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
             Array.Clear(history,0,history.Length);
         }
         internal void Observe(double now,double[] pressure){
@@ -100,8 +130,12 @@ namespace Tunek
         }
         void Advance(double[] pressure,double part){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
-            for(int i=0;i<totals.Length;i++){
-                totals[i]-=history[slot+i];history[slot+i]=0;
+            for(int i=0;i<2*Channels;i++){
+                int mask=history[slot+i];
+                if(mask==0)continue;
+                for(int d=0;d<Toes;d++)
+                    if((mask&(1<<d))!=0)digitTotals[i*Toes+d]--;
+                history[slot+i]=0;
             }
             for(int i=0;i<Pads;i++){
                 double level=anchor[i]+part*(pressure[i]-anchor[i]);
@@ -122,8 +156,10 @@ namespace Tunek
                     double drive=terminals[k].Conductance+terminals[k+Channels].Conductance+
                         terminals[k+2*Channels].Conductance;
                     if(!relay[digit*Channels+c].StepCurrent(drive))continue;
-                    int channel=(digit/4)*Channels+c;
-                    totals[channel]++;history[slot+channel]++;
+                    int channel=(digit/Toes)*Channels+c;
+                    int toe=digit%Toes;
+                    digitTotals[channel*Toes+toe]++;
+                    history[slot+channel]|=(byte)(1<<toe);
                 }
             }
         }

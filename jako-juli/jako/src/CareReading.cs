@@ -114,6 +114,8 @@ namespace Tunek
                     r.FootDetail+="\nDüşük eşik  "+pads.Pulses(0,PlantarAfferents.Sensitive)+" / "+pads.Pulses(1,PlantarAfferents.Sensitive)+
                         "    Yüksek eşik  "+pads.Pulses(0,PlantarAfferents.Resistant)+" / "+pads.Pulses(1,PlantarAfferents.Resistant);
                     r.FootDetail+="\nEşik grupları aynı yükü ayrı ayrı ölçer. Atımlar toplanmaz.";
+                    r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
+                    r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }
@@ -190,6 +192,17 @@ namespace Tunek
             r.Low=alerts.Count!=0;
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
+        }
+        static string DigitLine(PlantarAfferents pads,double now,int foot,bool rising){
+            string[] values=new string[4];
+            for(int d=0;d<values.Length;d++){
+                var sample=pads.DigitAt(now,foot,d,rising?1:0);
+                if(!sample.HasValue)return "ölçüm bekleniyor";
+                var train=sample.Value;
+                values[d]=!rising?train.Pulses.ToString(Tr):
+                    train.FirstMs.HasValue?train.FirstMs.Value.ToString(Tr):"–";
+            }
+            return string.Join(" · ",values);
         }
         static string PlaceName(Place p){
             switch(p){

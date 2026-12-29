@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the water went
+
+Two birds could lose the same amount of water by evaporation while losing different proportions through the skin. In our [calculation](src/HeatWaterBalance.cs), a measured total can stand alone. A positive total leaves both components unknown. If we have only the skin measurement, that term survives and the total stays unknown. Supplying the total and either component together raises an error. This prevents a second subtraction from the heat and water budgets.
+
+The [comparison table](body-evidence.md) distinguishes a modelled split in budgerigars from corrected compartment measurements in white-winged doves. At the highest air temperature the doves acclimated to heat had higher mean skin loss and lower mean respiratory loss. The [authors](https://doi.org/10.1242/jeb.00757) found no significant group difference in the total at that temperature. The examples supply no African grey constants, feather-specific loss or estimate of Jako’s thirst.
+
+**Touch.** In [pigeon thalamus recordings](https://pubmed.ncbi.nlm.nih.gov/8817267/), 429 of 459 units responded to bodily stimuli. The smallest receptive fields were on the toes. The abstract gives no toe-specific count, and the spatial organisation was weak. We kept [local timing](research.md#two-toes-one-total) as an engineering choice. The number of relay cells and their delays remain assumptions.
+
 ## One water flux, two balances
 
 The [offline calculation](src/HeatWaterBalance.cs) tracks energy and water per kilogram of body mass. A rate applies for an explicit interval. Multiplying evaporated water by the latent heat for that interval gives evaporative cooling. We subtract exported work, outward dry heat and evaporation from metabolic energy to obtain stored heat. Dry heat can flow inward. Water change equals all gains, including metabolic water, minus evaporation and other losses. If any input is missing, only totals that depend on it become unknown. A measured zero remains usable.

@@ -9,7 +9,10 @@ namespace Tunek
         internal double? MetabolicW {get;set;}
         internal double? WorkOutW {get;set;}
         internal double? DryOutW {get;set;}
+        // Supply either a total or the two component rates for an interval.
         internal double? EvaporationMgPerSec {get;set;}
+        internal double? SkinMgPerSec {get;set;}
+        internal double? RespiratoryMgPerSec {get;set;}
         internal double? OtherLossMgPerSec {get;set;}
         internal double? GainMgPerSec {get;set;}
         internal double? LatentJPerMg {get;set;}
@@ -26,6 +29,7 @@ namespace Tunek
         internal readonly double Seconds;
         internal readonly double? MetabolicJ, WorkOutJ, DryOutJ, EvaporativeJ;
         internal readonly double? EvaporatedMg, OtherLossMg, GainMg;
+        internal readonly double? SkinMg, RespiratoryMg;
         internal double? StoredJ {
             get{return Finite(MetabolicJ-WorkOutJ-DryOutJ-EvaporativeJ);}
         }
@@ -34,7 +38,7 @@ namespace Tunek
         }
         internal HeatWaterBalance(){
             MetabolicJ=WorkOutJ=DryOutJ=EvaporativeJ=0;
-            EvaporatedMg=OtherLossMg=GainMg=0;
+            EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -54,6 +58,11 @@ namespace Tunek
             Validate(flux.GainMgPerSec,"GainMgPerSec");
             Validate(flux.OtherLossMgPerSec,"OtherLossMgPerSec");
             Validate(flux.EvaporationMgPerSec,"EvaporationMgPerSec");
+            Validate(flux.SkinMgPerSec,"SkinMgPerSec");
+            Validate(flux.RespiratoryMgPerSec,"RespiratoryMgPerSec");
+            if(flux.EvaporationMgPerSec.HasValue&&
+                (flux.SkinMgPerSec.HasValue||flux.RespiratoryMgPerSec.HasValue))
+                throw new ArgumentException("Supply evaporation once, as a total or by route.");
             Validate(flux.LatentJPerMg,"LatentJPerMg");
             if(flux.LatentJPerMg==0)throw new ArgumentOutOfRangeException("LatentJPerMg");
             return new HeatWaterBalance(this,seconds,flux);
@@ -67,9 +76,16 @@ namespace Tunek
             OtherLossMg=Finite(prior.OtherLossMg+dt*f.OtherLossMgPerSec);
             // The very same water term cools the bird. Apply the coefficient
             // inside this interval, before summing across different conditions.
-            double? mass=Finite(dt*f.EvaporationMgPerSec);
+            // An explicit zero total bounds both nonnegative routes at zero.
+            // A positive total gives no information about the split.
+            double? skin=Finite(f.EvaporationMgPerSec==0?0:dt*f.SkinMgPerSec);
+            double? breath=Finite(f.EvaporationMgPerSec==0?0:dt*f.RespiratoryMgPerSec);
+            SkinMg=Finite(prior.SkinMg+skin);
+            RespiratoryMg=Finite(prior.RespiratoryMg+breath);
+            double? mass=Finite(f.EvaporationMgPerSec.HasValue?dt*f.EvaporationMgPerSec:skin+breath);
             EvaporatedMg=Finite(prior.EvaporatedMg+mass);
-            EvaporativeJ=Finite(prior.EvaporativeJ+(f.EvaporationMgPerSec==0?0:mass*f.LatentJPerMg));
+            bool dry=f.EvaporationMgPerSec==0||(f.SkinMgPerSec==0&&f.RespiratoryMgPerSec==0);
+            EvaporativeJ=Finite(prior.EvaporativeJ+(dry?0:mass*f.LatentJPerMg));
         }
     }
 }
