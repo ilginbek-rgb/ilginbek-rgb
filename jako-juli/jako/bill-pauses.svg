@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="920" height="320" role="img" aria-labelledby="name">
+  <title id="name">Five gaps in bill and food overlap. At 25 Hz all bounds touch 3080 ms. At 100 Hz two bounds lie 20 ms apart.</title>
+  <rect width="920" height="320" rx="18" fill="#12232d"/>
+  <g font-family="system-ui, sans-serif" fill="#f3f6f7" text-anchor="middle">
+    <g>
+      <text x="246" y="38" font-weight="bold" font-size="21">25 Hz</text>
+      <rect x="244" width="4" y="70" height="180" fill="#65e1ce" opacity=".18"/>
+      <path d="M78 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="78" y="275" font-size="16" fill="#c8d7dc">3000</text>
+      <path d="M162 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="162" y="275" font-size="16" fill="#c8d7dc">3040</text>
+      <path d="M246 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="246" y="275" font-size="16" fill="#c8d7dc">3080</text>
+      <path d="M330 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="330" y="275" font-size="16" fill="#c8d7dc">3120</text>
+      <path d="M414 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="414" y="275" font-size="16" fill="#c8d7dc">3160</text>
+      <text x="41" y="94" font-size="16">1</text>
+      <path d="M78 88H246M78 81v14M246 81v14" fill="none" stroke="#65e1ce" stroke-width="4"/>
+      <text x="41" y="130" font-size="16">2</text>
+      <path d="M162 124H330M162 117v14M330 117v14" fill="none" stroke="#65e1ce" stroke-width="4"/>
+      <text x="41" y="166" font-size="16">3</text>
+      <path d="M246 160H414M246 153v14M414 153v14" fill="none" stroke="#65e1ce" stroke-width="4"/>
+      <text x="41" y="202" font-size="16">4</text>
+      <path d="M246 196H414M246 189v14M414 189v14" fill="none" stroke="#65e1ce" stroke-width="4"/>
+      <text x="41" y="238" font-size="16">5</text>
+      <path d="M162 232H330M162 225v14M330 225v14" fill="none" stroke="#65e1ce" stroke-width="4"/>
+      <text x="246" y="60" font-size="15" font-weight="bold" fill="#65e1ce">0 ms</text>
+      <text x="246" y="300" font-size="15" fill="#c8d7dc">ms</text>
+    </g>
+    <g>
+      <text x="698" y="38" font-weight="bold" font-size="21">100 Hz</text>
+      <rect x="677" width="42" y="70" height="180" fill="#ffc271" opacity=".18"/>
+      <path d="M530 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="530" y="275" font-size="16" fill="#c8d7dc">3000</text>
+      <path d="M614 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="614" y="275" font-size="16" fill="#c8d7dc">3040</text>
+      <path d="M698 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="698" y="275" font-size="16" fill="#c8d7dc">3080</text>
+      <path d="M782 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="782" y="275" font-size="16" fill="#c8d7dc">3120</text>
+      <path d="M866 70v180" stroke="#90a6b0" stroke-opacity=".33"/>
+      <text x="866" y="275" font-size="16" fill="#c8d7dc">3160</text>
+      <text x="493" y="94" font-size="16">1</text>
+      <path d="M635 88H677M635 81v14M677 81v14" fill="none" stroke="#ffc271" stroke-width="4"/>
+      <text x="493" y="130" font-size="16">2</text>
+      <path d="M656 124H698M656 117v14M698 117v14" fill="none" stroke="#ffc271" stroke-width="4"/>
+      <text x="493" y="166" font-size="16">3</text>
+      <path d="M698 160H740M698 153v14M740 153v14" fill="none" stroke="#ffc271" stroke-width="4"/>
+      <text x="493" y="202" font-size="16">4</text>
+      <path d="M719 196H761M719 189v14M761 189v14" fill="none" stroke="#ffc271" stroke-width="4"/>
+      <text x="493" y="238" font-size="16">5</text>
+      <path d="M698 232H740M698 225v14M740 225v14" fill="none" stroke="#ffc271" stroke-width="4"/>
+      <text x="698" y="60" font-size="15" font-weight="bold" fill="#ffc271">20 ms</text>
+      <text x="698" y="300" font-size="15" fill="#c8d7dc">ms</text>
+    </g>
+  </g>
+</svg>

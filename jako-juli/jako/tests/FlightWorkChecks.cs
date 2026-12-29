@@ -27,6 +27,7 @@ namespace Tunek
             return rows.ToArray();
         }
         static void FlightWorkChecks(){
+            FlightBudgetChecks();
             var rows=FlightWorkRows();
             Check(rows[0][1]==0&&rows[0][3]==9&&rows[0][4]==11&&
                 rows[1][1]==4&&rows[1][3]==9.5&&rows[1][4]==11&&rows[5][1]==rows[1][1],

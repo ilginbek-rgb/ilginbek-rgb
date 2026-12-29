@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Konmadan hemen önce geriye sıçrama
+
+Dalın konumu 800 pikselden 798,25’e değişti. Konum tek seferde iletildiğinde model ileri gitmeyi sürdürdü. Aynı anda önce 799, ardından 798,25 bildirilince 1,74 piksel geriye sıçradı. [Düzelttiğimiz hesapta](research.tr.md#aynı-anda-iki-konum) iki durumda da yaklaşma kesintisiz sürdü. Bunu ayrı bir geometri hesabında gördük. Juli’nin böyle bir dizi gönderdiğine dair elimizde kanıt yok.
+
+**Yemek ritmi ne kadar düzenli?** Her çizgi gaga ile yem yüzeyinin iki kesişmesi arasındaki sürenin alabileceği değerleri gösteriyor. İki tarafta aynı beş ara var. Üstteki sayı, en uzun ve en kısa ara arasındaki farkın alt sınırı.
+
+![25 Hz’de beş aralığın hepsi 3080 ms çizgisine değiyor. 100 Hz’de birinci aralık 3070 ms’de bitiyor, dördüncüsü 3090 ms’de başlıyor.](bill-pauses.svg)
+
+Daha sık ölçüm yapınca dokuz dizinin yedisinde küçük farklar ortaya çıktı. [Kısa süreli duyu belleği](research.tr.md#yemle-temas-araları) bu araları ölçüyor. Beslenme ritmi hâlâ tekrarlı.
+
+Ayrıca [yem seviyesi değişince duyusal izden ne kaldığını ve uçuş enerjisinin hangi anda kullanılabildiğini](biology.tr.md#yem-yüzeyi-değişince-ne-kalıyor) inceledik. Bütün kontrolleri ayrı kopyada yaptık. Açık oturumlara dokunmadık.
+
 ## 29 Aralık 2026 · Aynı aralar tekrarlanıyor
 
 [Claude Code’un incelemesi](../boss.tr.md#tur-1c-iki-okuma-uzlaştı-ve-iki-öğün-geçmedi) Jako’nun yemek ritmine dikkat çekti. Ayrı bir hesapta aynı düzenliliği bulduk. Bir dizide gaganın kaptan çıkışıyla yeniden girişi arasındaki beş süre 2,50, 2,50, 2,49, 2,49 ve 2,50 saniyeydi. [Diğer sekiz dizinin](research.tr.md#gaga-kapta-ne-kadar-kalıyor) her birinde de süreler birbirine çok yakındı. Beslenme döngüsünü değiştirmedik. Henüz çözülmeyen sorunu ölçtük.

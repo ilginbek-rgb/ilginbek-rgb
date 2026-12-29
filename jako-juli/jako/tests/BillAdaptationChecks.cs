@@ -74,6 +74,7 @@ namespace Tunek
 
         static void BillAdaptationChecks(){
             BillEnvelopeChecks();
+            BillChangeChecks();
             var bird=Fresh();var scene=new PerchFurniture();var motion=new BirdMotion();
             bird.Bowl=new double[]{20,0,0,0};scene.Update(bird,motion);
             var sense=bird.Attention.Bill;
@@ -146,9 +147,9 @@ namespace Tunek
             sample(1.52,bed);sample(1.65,loose);var gap=sense.Adaptation.Value;
             sample(1.64,both);var rewind=sense.Adaptation.Value;
             sense.Clear();
-            Check(!fill.Fixed.Changed&&fill.Fixed.Low==-1&&!gap.Fixed.Changed&&!gap.Flexible.Changed&&
+            Check(fill.Fixed.Changed&&fill.Fixed.Low==-1&&fill.Fixed.High==0&&!gap.Fixed.Changed&&!gap.Flexible.Changed&&
                 !rewind.Fixed.Changed&&!sense.Adaptation.HasValue,
-                "Yeni yem, ölçüm arası, saatin geri gitmesi ve sıfırlama eski uyumu kesiyor");
+                "Yem yüzeyi yenilenirken ayrılma gözlenebiliyor, kesinti ve saat dönüşünde uyum sıfırlanıyor");
         }
     }
 }

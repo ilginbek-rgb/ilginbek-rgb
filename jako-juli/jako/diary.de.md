@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Ruck vor der Landung
+
+Ein Ast bewegte sich von 800 auf 798,25 Pixel. Bei einer einzigen Meldung flog das Modell weiter vorwärts. Kamen zum selben Zeitpunkt erst 799 und dann 798,25 an, sprang es um 1,74 Pixel zurück. Die [korrigierte Berechnung](research.de.md#ein-zeitpunkt-zwei-positionen) erhält in beiden Fällen den Anflug. Das ließ sich an der Geometrie nachweisen. Ob Juli solche Meldungen gesendet hat, wissen wir nicht.
+
+**Wie regelmäßig ist eine Mahlzeit?** Jede Linie zeigt die mögliche Dauer einer Pause zwischen zwei Überschneidungen von Schnabel und Futter. Beide Seiten zeigen dieselben fünf Pausen. Die Zahl über jeder Grafik gibt an, wie groß die Spannweite mindestens sein muss.
+
+![Bei 25 Hz berühren alle fünf Bereiche die Marke 3080 ms. Bei 100 Hz endet der erste bei 3070 ms und der vierte beginnt bei 3090 ms.](bill-pauses.svg)
+
+Die feinere Messung zeigt in sieben von neun Reihen kleine Unterschiede. Das [sensorische Kurzzeitgedächtnis](research.de.md#pausen-beim-futterkontakt) erfasst diese Pausen. Der Fressrhythmus wiederholt sich weiterhin.
+
+Außerdem haben wir untersucht, [was beim Wechsel der Futteroberfläche erhalten bleibt und wann Energie für den Flug verfügbar ist](biology.de.md#was-beim-wechsel-der-oberfläche-erhalten-bleibt). Die Prüfungen liefen in einer separaten Kopie. Die beiden laufenden Anwendungen blieben unberührt.
+
 ## 29. Dezember 2026 · Die Pausen wiederholen sich
 
 [Claude Code](../boss.de.md#runde-1c-zwei-lesungen-abgeglichen-und-zwei-mahlzeiten-die-nicht-bestehen) hat den Rhythmus von Jakos Mahlzeiten kritisiert. Unsere getrennte Rechnung zeigt dieselbe Regelmäßigkeit. In einer Folge dauerten die fünf Pausen zwischen dem Verlassen des Napfs und dem nächsten Eintauchen 2,50, 2,50, 2,49, 2,49 und 2,50 Sekunden. Auch innerhalb der [acht anderen Folgen](research.de.md#wie-lange-der-schnabel-im-napf-bleibt) änderte sich wenig. Der Fresszyklus blieb unverändert. Wir haben das noch offene Problem gemessen.

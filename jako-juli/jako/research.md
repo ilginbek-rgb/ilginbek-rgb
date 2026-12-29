@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One instant, two positions
+
+A [comparison inspired by chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) holds the final position and time fixed while varying how the position arrives. [Alex compared objects](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). The comparison here tests software.
+
+With 145 ms to contact, the model was at 797.1513 pixels on a path toward 800. The last report placed the perch at 798.25. In the [earlier calculation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/016fcf83dc3c5444aeceddab0116db883ec8f6cd/jako-juli/jako/src/RoomTravel.cs#L1483-L1511), two small shifts could each fall below the 1.5 pixel threshold. A provisional point behind the bird could also leave the revised speed at zero.
+
+| Reports at the same instant | Old displacement after 10 ms, px | Revised displacement, px |
+|---|---:|---:|
+| 798.25 | +0.199 | +0.199 |
+| 799 → 798.25 | −1.222 | +0.199 |
+| 797 → 798.25 | +0.015 | +0.199 |
+
+[The route calculation](src/RoomTravel.cs#L1495-L1517) now keeps the original approach for that instant. Out of 24 sequences of multiple reports, 16 differed from the four single-report references before the fix. All 24 now agree within 10⁻⁸ in the [checked quantities](tests/RailPacketChecks.cs), including the foot pose and wing phase. [Export with `-Packet`](tests/Measure-SupportEdge.ps1). Isolated small shifts at different times still use the existing threshold.
+
+## Timing food contact
+
+[The sensor](src/BillSense.cs) uses intersections of bill and food surfaces. It never reads the motor phase. Given the last overlap at a, first clear sample at b, last clear sample at c and next overlap at d, the gap lies within [c − b, d − a] under a single transition at each edge. Short events between samples may be missed. The smallest spread consistent with the closed bounds is the largest lower bound minus the smallest upper bound, clipped at zero.
+
+We sampled the [same nine pellet series](tests/MealWindowChecks.cs) at 100 Hz and kept every fourth sample for 25 Hz. Both counted five gaps per series. At 25 Hz the minimum spread was zero in all nine. At 100 Hz it was about 10 ms in three series, 20 ms in four and zero in two. Zero leaves the difference unresolved. The [figure](bill-pauses.svg) uses fill 20 and start 1193. [Export both rates](tests/Measure-MealWindow.ps1).
+
+A change of surface cancels an unfinished gap. A break in observation clears the sequence. The [read-only panel](src/CareReading.cs) reports the latest complete range and the minimum spread in the current sequence. The [earlier rim measure](#how-long-the-bill-stays-in-the-bowl) uses a different boundary.
+
 ## How long the bill stays in the bowl
 
 The [motor](src/FeedingPose.cs#L112-L145) sets a base period from the start time and a trait, then varies the phase slightly with a sine term. Phase 0.41 to 0.62 covers the upward transition. Multiplying a period by 0.21 therefore gives no direct measure of time in the bowl. [Crop transfer](src/Life.cs#L328-L331) follows a separate phase crossing on the same clock.

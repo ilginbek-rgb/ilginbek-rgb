@@ -110,6 +110,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void FollowRailChecks(){
+            RailPacketChecks();
             var rows=FollowRailRows();
             int fast=0,slow=0,repeated=0;
             for(int i=0;i<rows.Length;i++){

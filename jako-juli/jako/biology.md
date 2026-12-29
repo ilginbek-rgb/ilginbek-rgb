@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What survives a change of surface
+
+[Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) examined papillae and nerves in the beaks of two African greys. That anatomical study supplies no adaptation time. The 40 ms constant in [our sensory model](src/BillAdaptation.cs) remains an assumption.
+
+Previously, redrawing the food reset the whole response. Now we discard the identity of the old piece but retain part of the sensory reference. Over an interval Δt, let q = exp(−Δt / 40 ms). For any hidden contact history between zero and one, the new reference lies between qA and qA + 1 − q for a previous value A. This also covers a release followed by recontact between two positive samples.
+
+After 160 ms of observed overlap, a 10 ms interval containing a change of surface leaves an upper response of about 0.235 in [one example](tests/BillChangeChecks.cs). A full reset allowed 1. Neither value measures pressure. Missing observations and scene changes still interrupt the trace.
+
+### Can work be paid for too late?
+
+[Chin and Lentink](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) studied force and movement in Pacific parrotlets. The following **synthetic aerobic calculation** has no species calibration. It ignores fuel reserves, anaerobic contributions and recovery of mechanical energy.
+
+Consider level flight at 1 → [1, 3] → 3 m/s. All quantities refer to one kilogram. Each interval has V = 1–2 mL of oxygen, yielding 4V J and V mg of metabolic water. Evaporation E = V + N must be nonnegative and costs 2E J. N is other net water input after accounting for the change in body water. Minimum dry heat loss plus heat storage is 6 J, then 1 J.
+
+| N in the two intervals, mg | Work ceilings, J | Highest reachable middle energy, J | Lowest required middle energy, J |
+|---|---|---:|---:|
+| [−3, 0] then 1 | 2 then 1 | 2.5 | 3.5 |
+| [−2, 1] then 0 | 2 then 3 | 2.5 | 1.5 |
+
+Pooling both intervals allows 5 J in either case. The acceleration requires 4 J. Only the second row has a possible middle speed. [The calculation](src/HeatWaterBalance.cs) maximizes available work within each interval using the same oxygen for heat and water. [The next step](src/FlightWork.cs) carries forward only reachable mechanical energy. [Export with `-Budget`](tests/Measure-Oxygen.ps1) · [Independent grid checks](tests/FlightBudgetChecks.cs).
+
 ## One speed at the middle sample
 
 [Chin and Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) combined force and motion measurements in four Pacific parrotlets. Their [takeoff model](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) accounts for changes in kinetic and gravitational energy. This comparison supplies no calibration for African grey parrots.

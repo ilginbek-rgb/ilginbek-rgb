@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı anda iki konum
+
+[The Alex Studies’in 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) bir karşılaştırma fikri aldık. [Alex nesneleri karşılaştırıyordu](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Burada yazılımı inceliyoruz. Son konumu ve zamanı sabit tutup konumun kaç adımda iletildiğini değiştirdik.
+
+Temasa 145 ms kala model 797,1513 pikseldeydi ve 800’e doğru gidiyordu. Son bildirim dalı 798,25’e getirdi. [Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/016fcf83dc3c5444aeceddab0116db883ec8f6cd/jako-juli/jako/src/RoomTravel.cs#L1483-L1511) iki küçük değişiklik ayrı ayrı 1,5 piksel eşiğinin altında kalabiliyordu. Kuşun arkasında kalan geçici bir konum da yeni yolun başlangıç hızını sıfırda bırakabiliyordu.
+
+| Aynı andaki bildirimler | 10 ms sonraki eski yer değiştirme, piksel | Düzeltilmiş değer, piksel |
+|---|---:|---:|
+| 798,25 | +0,199 | +0,199 |
+| 799 → 798,25 | −1,222 | +0,199 |
+| 797 → 798,25 | +0,015 | +0,199 |
+
+[Yol hesabı](src/RoomTravel.cs#L1495-L1517) aynı andaki bildirimleri işlerken ilk yaklaşma bilgisini koruyor. Birden çok bildirim içeren 24 dizinin 16’sı daha önce dört tek bildirim örneğindeki karşılığından farklıydı. Artık 24 dizinin tümünde, ayak duruşu ve kanat evresi dahil [ölçülen değerler](tests/RailPacketChecks.cs) 10⁻⁸’den küçük hata payıyla uyuşuyor. [`-Packet` ile sonuçları al](tests/Measure-SupportEdge.ps1). Farklı zamanlarda tek tek gelen küçük kaymalarda mevcut eşik geçerli.
+
+## Yemle temas araları
+
+[Algılayıcı](src/BillSense.cs) gaga ve yem yüzeyinin kesişmelerini hareketin evresini okumadan izliyor. Son kesişme a, ilk ve son temassız örnek b ve c, sonraki kesişme d anında olsun. Her iki sınırda birer geçiş varsayılırsa süre [c − b, d − a] içinde kalır. Örnekler arasındaki kısa olaylar kaçabilir. En büyük alt sınırdan en küçük üst sınırı çıkarınca bulunan pozitif değer, en uzun ve en kısa ara arasındaki farkın alt sınırıdır. Sonuç negatifse alt sınır sıfırdır.
+
+[Aynı dokuz pelet dizisini](tests/MealWindowChecks.cs) 100 Hz’de örnekledik. Her dördüncü örneği tutarak 25 Hz ölçümünü elde ettik. İki ölçümde de dizi başına beş ara sayıldı. 25 Hz’de farkın alt sınırı dokuz dizide de sıfırdı. 100 Hz’de üç dizide yaklaşık 10 ms, dört dizide 20 ms, ikisinde sıfır çıktı. Sıfır sonucu sürelerin eşitliğini kanıtlamıyor. [Çizimde](bill-pauses.svg) doluluk 20, başlangıç 1193. [İki ölçümü dışa aktar](tests/Measure-MealWindow.ps1).
+
+Yem yüzeyi değişirse o sırada tamamlanmamış ara sayılmıyor. Gözlem kesilirse dizi sıfırlanıyor. [İzleme paneli](src/CareReading.cs) son tamamlanan aranın sınırlarını ve dizideki en küçük olası farkı gösteriyor. [Önceki kap ölçümü](#gaga-kapta-ne-kadar-kalıyor) gaga ucunun kap ağzından geçişini esas alıyor.
+
 ## Gaga kapta ne kadar kalıyor
 
 [Hareket motoru](src/FeedingPose.cs#L112-L145) temel süreyi başlangıç anı ve bir bireysel özellikten hesaplıyor. Sinüs terimi evreyi biraz değiştiriyor. Döngünün 0,41 ile 0,62 arasındaki bölümü başın yükselişini kapsıyor. Bu yüzden döngü süresini 0,21 ile çarpmak gaganın kapta kaldığı süreyi doğrudan vermiyor. [Kursağa aktarım](src/Life.cs#L328-L331) aynı saat üzerindeki başka bir evreye bağlı.

@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was beim Wechsel der Oberfläche erhalten bleibt
+
+[Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) untersuchten Papillen und Nerven in den Schnäbeln zweier Graupapageien. Diese anatomische Studie liefert keine Adaptationszeit. Die Zeitkonstante von 40 ms im [sensorischen Modell](src/BillAdaptation.cs) ist eine Annahme.
+
+Bisher löschte der Neuaufbau der Futteroberfläche die gesamte Reaktion. Jetzt verfällt die Zuordnung zum alten Futterstück, während ein Teil des sensorischen Bezugswerts erhalten bleibt. Für Δt gilt q = exp(−Δt / 40 ms). Wenn der unbekannte Eingang zwischen null und eins liegt, liegt der neue Bezugswert zwischen qA und qA + 1 − q. A ist der frühere Wert. Auch eine Unterbrechung mit erneutem Kontakt zwischen zwei positiven Messungen ist damit abgedeckt.
+
+Nach 160 ms beobachteter Überschneidung liegt die Obergrenze des Signals in [einem Beispiel](tests/BillChangeChecks.cs) nach weiteren 10 ms mit Oberflächenwechsel bei etwa 0,235. Beim vollständigen Zurücksetzen war 1 möglich. Beide Werte sind dimensionslos. Fehlende Messungen und Szenenwechsel unterbrechen die Spur weiterhin.
+
+### Kann Energie zu spät verfügbar sein?
+
+[Chin und Lentink](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) untersuchten Kräfte und Bewegungen bei Blaugenick-Sperlingspapageien. Die folgende **synthetische aerobe Rechnung** ist auf keine Art geeicht. Sie lässt Energiereserven, anaerobe Beiträge und die Rückgewinnung mechanischer Energie außer Acht.
+
+Im Horizontalflug beträgt die Geschwindigkeit 1 → [1, 3] → 3 m/s. Alle Angaben gelten pro Kilogramm. In jedem Abschnitt liefern V = 1–2 ml Sauerstoff im Modell 4V J und V mg Stoffwechselwasser. Die Verdunstung E = V + N muss mindestens null betragen und entzieht 2E J. N ist die übrige Nettowasserzufuhr nach Abzug der Änderung des Körperwassers. Die Summe aus trockener Wärmeabgabe und Wärmespeicherung beträgt mindestens 6 J, dann 1 J.
+
+| N in beiden Abschnitten, mg | Höchstmögliche Arbeit, J | Höchste erreichbare Energie am Übergang, J | Mindestens nötige Energie am Übergang, J |
+|---|---|---:|---:|
+| [−3, 0] dann 1 | 2 dann 1 | 2,5 | 3,5 |
+| [−2, 1] dann 0 | 2 dann 3 | 2,5 | 1,5 |
+
+Zusammengefasst erlauben beide Fälle 5 J. Die Beschleunigung braucht 4 J. Nur in der zweiten Zeile ist eine gemeinsame Zwischengeschwindigkeit möglich. [Die Rechnung](src/HeatWaterBalance.cs) verwendet je Abschnitt dieselbe Sauerstoffmenge für Wärme und Wasser. In den [nächsten Schritt](src/FlightWork.cs) geht nur erreichbare mechanische Energie ein. [Export mit `-Budget`](tests/Measure-Oxygen.ps1) · [Unabhängige Prüfung](tests/FlightBudgetChecks.cs).
+
 ## Eine Geschwindigkeit am Zwischenpunkt
 
 [Chin und Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) kombinierten Kraft- und Bewegungsmessungen an vier Sperlingspapageien der Art *Forpus coelestis*. Ihr [Modell des Abflugs](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) berücksichtigt Änderungen der kinetischen und der potenziellen Energie. Diese Studie liefert keine Kalibrierung für Graupapageien.

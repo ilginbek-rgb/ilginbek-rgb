@@ -4,6 +4,42 @@ using System.Windows.Media.Media3D;
 
 namespace Tunek
 {
+    // Short-term timing memory of the sampled bill surface. The two
+    // transitions are bracketed, never interpolated from the motor phase.
+    internal struct BillPauses
+    {
+        double? releasedAfter;
+        double clearBy,largestLow,smallestHigh;
+        internal int Count {get;private set;}
+        internal double Low {get;private set;}
+        internal double High {get;private set;}
+        // Distance separating the two most restrictive intervals. Zero
+        // means a common pause is still possible at this resolution.
+        internal double MinimumSpread {get{return Math.Max(0,largestLow-smallestHigh);}}
+        internal void Observe(double before,double now,bool? prior,bool? hit,bool changedSurface){
+            if(!hit.HasValue||!prior.HasValue){
+                this=new BillPauses();return;
+            }
+            // Do not infer motion across a replacement of the food.
+            // Completed observations belong to the same sensing session.
+            if(changedSurface){releasedAfter=null;return;}
+            if(prior==hit)return;
+            if(hit==false){
+                releasedAfter=before;clearBy=now;return;
+            }
+            if(!releasedAfter.HasValue)return;
+            // Each gap has its own exit and entry. Enlarge the two
+            // differences by the clock precision before comparing them.
+            double margin=2*VisualClock.RoundingAllowance(now);
+            Low=Math.Max(0,before-clearBy-margin);
+            High=now-releasedAfter.Value+margin;
+            largestLow=Math.Max(largestLow,Low);
+            smallestHigh=Count==0?High:Math.Min(smallestHigh,High);
+            if(Count<int.MaxValue)Count++;
+            releasedAfter=null;
+        }
+    }
+
     // A landmark path and a sampled mesh overlap. Neither measures
     // force, classifies food, transfers mass or controls the feeding cycle.
     internal sealed class BillSense
@@ -23,10 +59,12 @@ namespace Tunek
             internal double? Last,Low,High,Peak;
             internal BillContact? Contact;
             internal BillAdaptation? Adaptation;
+            internal BillPauses Pauses;
             internal BillPieces Common;
             internal double Since;
             internal void Next(double time,object fill,bool? overlap,double? clearance,BillContact? contact){
-                Adaptation=BillAdaptation.Next(Fill==fill?Adaptation:null,time-At,overlap,contact);
+                Adaptation=BillAdaptation.Next(Adaptation,time-At,overlap,contact,Fill!=fill);
+                Pauses.Observe(At,time,Overlap,overlap,Fill!=fill);
                 // Only a piece present in every measured sample survives.
                 // Co-occurrence on two neighbours cannot bridge a switch.
                 if(overlap==true&&contact.HasValue&&contact.Value.Any){
@@ -51,6 +89,7 @@ namespace Tunek
             }
         }
         Sample priorPatch,currentPatch;
+        internal BillPauses Pauses {get{return currentPatch.Pauses;}}
         internal BillContact? Contact {get{return currentPatch.Contact;}}
         internal BillAdaptation? Adaptation {get{return currentPatch.Adaptation;}}
         internal int? CommonPieces {get{return Contact.HasValue?currentPatch.Common.Count:null;}}

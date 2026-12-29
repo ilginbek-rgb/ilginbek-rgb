@@ -12,13 +12,20 @@ namespace Tunek
             // A can be anywhere in [0,1] at the start of an observation.
             On=on;Changed=false;Low=on?0:-1;High=on?1:0;
         }
-        internal BillContrast(BillContrast previous,bool on,double q){
+        internal BillContrast(BillContrast previous,bool on,double q,bool changedSurface=false){
             On=on;Changed=previous.Changed||on!=previous.On;
             // Keep R = contact - A directly. During a hold, R decays by q.
             // One switch adds its sign times the remaining decay in [q,1].
             // Taking either endpoint gives the extrema over switch time.
             if(on==previous.On){
                 Low=q*previous.Low;High=q*previous.High;
+                // A redrawn surface can hide release and recontact even
+                // between matching endpoints. Allow any input in [0,1]
+                // for this interval only. The old reference still weighs q.
+                // With differing endpoints the bounds below already do this.
+                if(changedSurface){
+                    if(on)High+=1-q;else Low-=1-q;
+                }
             }else if(on){
                 Low=q*(previous.Low+1);High=1+q*previous.High;
             }else{
@@ -33,24 +40,24 @@ namespace Tunek
     {
         const double ExampleSeconds=.040;
         internal readonly BillContrast Fixed,Flexible;
-        BillAdaptation(BillAdaptation? prior,double dt,bool a,bool b){
+        BillAdaptation(BillAdaptation? prior,double dt,bool a,bool b,bool changedSurface){
             if(prior.HasValue){
                 double q=Math.Exp(-dt/ExampleSeconds);
-                Fixed=new BillContrast(prior.Value.Fixed,a,q);
-                Flexible=new BillContrast(prior.Value.Flexible,b,q);
+                Fixed=new BillContrast(prior.Value.Fixed,a,q,changedSurface);
+                Flexible=new BillContrast(prior.Value.Flexible,b,q,changedSurface);
             }else{
                 Fixed=new BillContrast(a);
                 Flexible=new BillContrast(b);
             }
         }
-        internal static BillAdaptation? Next(BillAdaptation? prior,double dt,bool? overlap,BillContact? detail){
+        internal static BillAdaptation? Next(BillAdaptation? prior,double dt,bool? overlap,BillContact? detail,bool changedSurface){
             var c=detail.GetValueOrDefault();
             // An empty frame can show a release. A positive frame without
             // regional evidence cannot place it on either mesh group.
             if(!overlap.HasValue||overlap.Value!=c.Any)return null;
             bool a=c.FixedPieces>0||(c.Bed&BillParts.Fixed)!=0;
             bool b=c.FlexiblePieces>0||(c.Bed&BillParts.Flexible)!=0;
-            return new BillAdaptation(prior,dt,a,b);
+            return new BillAdaptation(prior,dt,a,b,changedSurface);
         }
     }
 }

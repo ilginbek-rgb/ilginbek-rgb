@@ -194,6 +194,43 @@ namespace Tunek
             if(upper<0)throw new ArgumentException("Water limits rule out even zero evaporation.");
             return new Limits(lower<0?0:lower,upper);
         }
+        // Upper bound on nonnegative work in one aerobic interval. The
+        // coefficients and signed terms have the same units as in
+        // SharedEvaporation. Require a finite oxygen ceiling and a lower
+        // bound on dry exchange plus storage. Null means no solution.
+        internal static double? WorkCeiling(Limits oxygenMl,double dryAndStorageMinJ,Limits waterNetMg,
+            double energyJPerMl,double waterMgPerMl,double latentJPerMg){
+            oxygenMl.Nonnegative();
+            Validate(dryAndStorageMinJ,"dryAndStorageMinJ",true);
+            Validate(energyJPerMl,"energyJPerMl");Validate(waterMgPerMl,"waterMgPerMl");
+            Validate(latentJPerMg,"latentJPerMg");
+            if(!oxygenMl.High.HasValue)throw new ArgumentException("Finite oxygen ceiling required","oxygenMl");
+            if(energyJPerMl==0||latentJPerMg==0)throw new ArgumentOutOfRangeException("conversion");
+            const double rounding=16*2.2204460492503131e-16;
+            double e=energyJPerMl,w=waterMgPerMl,L=latentJPerMg;
+            double lo=oxygenMl.Low??0,hi=oxygenMl.High.Value;
+            double produced=Finite(w*hi).Value;
+            // At least one choice of net water must allow evaporation >= 0.
+            if(waterNetMg.High<0){
+                double need=-waterNetMg.High.Value;
+                if(w==0||need-produced>rounding*need)return null;
+                lo=Math.Max(lo,Math.Min(hi,need/w));
+            }
+            // At each V choose the least evaporation compatible with water.
+            // Work increases up to the kink. Beyond it the slope is e-L*w.
+            double v=hi;
+            if(waterNetMg.Low.HasValue&&e<Finite(L*w).Value){
+                double threshold=-waterNetMg.Low.Value;
+                if(threshold<produced)v=threshold<=0?lo:Math.Min(hi,Math.Max(lo,threshold/w));
+            }
+            double loss=Math.Max(0,Finite(w*v+waterNetMg.Low)??0);
+            double gain=Finite(e*v).Value,cooling=Finite(L*loss).Value;
+            double result=Finite(gain-cooling-dryAndStorageMinJ).Value;
+            // Keep a zero-work tie at the precision of the energy terms.
+            double scale=Math.Max(Math.Max(gain,cooling),Math.Abs(dryAndStorageMinJ));
+            if(result < -rounding*scale)return null;
+            return Math.Max(0,result);
+        }
         // One aerobic interval. Units per kg are mL oxygen, J for work
         // plus dry loss plus storage, and mg for non-metabolic water
         // gain minus other losses minus change in body water. The latter

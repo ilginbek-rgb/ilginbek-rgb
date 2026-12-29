@@ -599,6 +599,10 @@ namespace Tunek
         double plannedHeightScale;
         double routeStart,entryRate;
         Vector revisionVelocity;
+        // A series of support reports may arrive before the flight clock
+        // advances. Keep the route from before the first small adjustment.
+        double supportPhase=-1;
+        Vector supportOffset;
         double legFraction,recoverySeconds,interruptedPhase,liftOffset;
         StrokeClock carriedStroke;
         double strokeStart;
@@ -1289,6 +1293,7 @@ namespace Tunek
             legFraction=recoverySeconds=interruptedPhase=strokeStart=liftOffset=0;
             carriedStroke=default(StrokeClock);
             revisionVelocity=new Vector();
+            supportPhase=-1;
             routeStart=entryRate=0;PlanClearance(arrival);
             // Read only the accepted arc, never a trial sweep. Replanning
             // after toe-off must not rotate the body back to a new push.
@@ -1487,12 +1492,22 @@ namespace Tunek
                                 var next=part;next.Offset(shift);return NeighbourHabitat.Blocks(part,next,s);
                             }));
                         measured&=carried;
-                        if(!carried&&(shift.Length>1.5||NewObstruction(b,point,phase))){
+                        bool airborne=phase>PushOff&&phase<FlightPath.Contact;
+                        bool same=airborne&&phase==supportPhase;
+                        if(!same){supportPhase=phase;supportOffset=to;}
+                        // Several sub-threshold shifts can add up. After a
+                        // replan even a small final change of tangent matters.
+                        bool edited=same&&shift.LengthSquared>0&&(phase==routeStart||
+                            (point-(HomeAnchor(perchStation)+supportOffset)).Length>1.5);
+                        if(!carried&&(edited||shift.Length>1.5||NewObstruction(b,point,phase))){
                             double seconds=LegSeconds(b);
                             double remaining=seconds*(FlightPath.Contact-phase);
                             if(remaining<=0){Recover(b);return;}
                             // Start the revised path at the last displayed position. The
                             // wingbeat and foot phases keep the same clock through this correction.
+                            // A provisional endpoint has had no time to
+                            // change either the velocity or the foot pose.
+                            if(same&&phase!=routeStart)to=supportOffset;
                             var oldGoal=HomeAnchor(perchStation)+to;
                             var velocity=RevisionSpeed(oldGoal,phase,seconds);
                             ContinueFeet(b,phase,phase);
@@ -1624,6 +1639,7 @@ namespace Tunek
             // rather than folding both wings and loading the toes again.
             if(pushing)liftOffset/=1-AviaryGeometry.Smooth(0,.60,oldLeg);
             revisionVelocity=new Vector();
+            supportPhase=-1;
             routeStart=entryRate=0;PlanClearance(HomeAnchor(safe));b.Elapsed=0;
             if(!moving)LaunchGrade=ClearanceGrade(HomeAnchor(safe));
             recoverySeconds=TravelDuration();
@@ -4366,6 +4382,7 @@ namespace Tunek
             ForgetWingSweep();
             previousRounding=new Vector();
             flightNeck.Clear();
+            supportPhase=-1;
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();
             hasTail=hadTail=hasMesh=hadMesh=hasTrunk=hadTrunk=hasStride=hadStride=hadFlightHead=hasHeadEdges=hadHeadEdges=false;

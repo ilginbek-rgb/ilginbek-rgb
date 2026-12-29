@@ -31,6 +31,8 @@ namespace Tunek
                 var motion=new BirdMotion();home.Update(b,motion);
                 int start=-1,dip=0,lastEntry=-1,lastExit=-1;
                 SampleVisit below=new SampleVisit(),food=new SampleVisit(),plateau=new SampleVisit();
+                var fine=new BillPauses();var coarse=new BillPauses();
+                bool? priorFine=null,priorCoarse=null;
                 for(int i=0;i<25*hz&&dip<6;i++){
                     double age=i/(double)hz;
                     b.Elapsed=(int)age;b.Time=onset+b.Elapsed;b.Fraction=age-b.Elapsed;
@@ -41,6 +43,13 @@ namespace Tunek
                     model.PoseJaw(motion.Gape);
                     var pose=FeedingPose.HeadTransform(motion);pose.Append(FeedingPose.BodyTransform(motion));
                     bool touch=home.BillOverlap(model.Bill,pose);
+                    // Independent of the visit, dip, and transfer clocks.
+                    fine.Observe((i-1)/(double)hz,age,priorFine,touch,false);
+                    priorFine=touch;
+                    if(i%4==0){
+                        coarse.Observe((i-4)/(double)hz,age,priorCoarse,touch,false);
+                        priorCoarse=touch;
+                    }
                     if(motion.Dip==0&&(inside||touch))throw new Exception("Overlap between model dips");
                     if(motion.Dip>0&&start<0)start=i;
                     if(start<0)continue;
@@ -49,7 +58,9 @@ namespace Tunek
                     rows.Add(new[]{amount,onset,++dip,start,i,below.Runs,below.Count,food.Runs,food.Count,
                         plateau.Count,below.Runs==1?below.First:-1,below.Runs==1?below.Exit:-1,
                         lastEntry>=0&&below.Runs==1?below.First-lastEntry:-1,
-                        lastExit>=0&&below.Runs==1?below.First-lastExit:-1});
+                        lastExit>=0&&below.Runs==1?below.First-lastExit:-1,
+                        fine.Count,fine.Low,fine.High,fine.MinimumSpread,
+                        coarse.Count,coarse.Low,coarse.High,coarse.MinimumSpread});
                     lastEntry=below.Runs==1?below.First:-1;lastExit=below.Runs==1?below.Exit:-1;
                     start=-1;below=food=plateau=new SampleVisit();
                 }
@@ -66,6 +77,11 @@ namespace Tunek
                 if(r[3]>=r[4]||r[8]>r[4]-r[3]||r[9]>r[4]-r[3]||
                     r[5]==1&&(r[10]<r[3]||r[11]>r[4]||r[11]-r[10]!=r[6]))
                     throw new Exception("Inconsistent visit interval");
+                for(int at=14;at<=18;at+=4){
+                    if(r[at+1]>r[at+2]||r[at+3]<0||r[at]<2&&r[at+3]!=0||
+                        r[2]>1&&(r[at]<rows[i-1][at]||r[at+3]<rows[i-1][at+3]))
+                        throw new Exception("Inconsistent sensory interval");
+                }
                 if(r[2]==1||r[5]!=1||rows[i-1][5]!=1){
                     if(r[12]!=-1||r[13]!=-1)throw new Exception("Unobserved meal gap");
                 }else{

@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Zeitpunkt, zwei Positionen
+
+Die Idee für den Vergleich stammt aus [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11). [Alex verglich Gegenstände](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Hier prüfen wir Software. Zeitpunkt und letzte Position bleiben gleich, die Folge der Meldungen ändert sich.
+
+145 ms vor dem Kontakt lag das Modell bei 797,1513 Pixeln auf dem Weg zu 800. Die letzte Meldung setzte den Ast auf 798,25. In der [früheren Berechnung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/016fcf83dc3c5444aeceddab0116db883ec8f6cd/jako-juli/jako/src/RoomTravel.cs#L1483-L1511) konnten zwei kleine Verschiebungen einzeln unter 1,5 Pixeln bleiben. Ein vorläufiger Punkt hinter dem Vogel konnte die Anfangsgeschwindigkeit der neuen Bahn auf null festlegen.
+
+| Meldungen zum gleichen Zeitpunkt | Weg nach 10 ms vorher, px | Weg nach der Korrektur, px |
+|---|---:|---:|
+| 798,25 | +0,199 | +0,199 |
+| 799 → 798,25 | −1,222 | +0,199 |
+| 797 → 798,25 | +0,015 | +0,199 |
+
+[Die Bahnberechnung](src/RoomTravel.cs#L1495-L1517) behält den ursprünglichen Anflug für diesen Zeitpunkt bei. Von 24 Folgen mit mehreren Meldungen wichen zuvor 16 von den vier Einzelmeldungen ab. Jetzt stimmen alle 24 bei den [geprüften Größen](tests/RailPacketChecks.cs) bis auf weniger als 10⁻⁸ überein, auch bei Fußhaltung und Flügelschlagphase. [Export mit `-Packet`](tests/Measure-SupportEdge.ps1). Die bisherige Schwelle gilt weiterhin für einzelne kleine Verschiebungen zu verschiedenen Zeiten.
+
+## Pausen beim Futterkontakt
+
+[Der Sensor](src/BillSense.cs) erfasst Überschneidungen der Oberflächen von Schnabel und Futter unabhängig von der Bewegungsphase. Die letzte Überschneidung lag bei a, die erste und letzte freie Messung bei b und c, die nächste Überschneidung bei d. Bei einem Wechsel je Rand liegt die Pause innerhalb von [c − b, d − a]. Kurze Ereignisse zwischen Messungen können entgehen. Die kleinste Spannweite ergibt sich aus der höchsten Untergrenze abzüglich der niedrigsten Obergrenze, mindestens jedoch null.
+
+Wir erfassten [dieselben neun Reihen mit Pellets](tests/MealWindowChecks.cs) bei 100 Hz und behielten für 25 Hz jede vierte Messung. Beide Zählungen ergaben je fünf Pausen. Bei 25 Hz lag die kleinste Spannweite in allen neun Reihen bei null. Bei 100 Hz betrug sie in drei Reihen rund 10 ms, in vier rund 20 ms und in zwei null. Bei null bleibt ein Unterschied offen. Die [Grafik](bill-pauses.svg) zeigt Füllstand 20 und Start 1193. [Beide Messraten exportieren](tests/Measure-MealWindow.ps1).
+
+Ein Wechsel der Futteroberfläche verwirft eine laufende Pause. Fehlende Beobachtungen beenden die Reihe. Die [Anzeige](src/CareReading.cs) zeigt den letzten vollständigen Bereich und die kleinste Spannweite der Reihe. Die [frühere Messung am Schalenrand](#wie-lange-der-schnabel-im-napf-bleibt) verwendet eine andere Grenze.
+
 ## Wie lange der Schnabel im Napf bleibt
 
 Die [Bewegungssteuerung](src/FeedingPose.cs#L112-L145) berechnet die Grundperiode aus der Anfangszeit und einer individuellen Eigenschaft. Ein Sinusterm verschiebt die Phase leicht. Die Phase von 0,41 bis 0,62 beschreibt das Anheben des Kopfes. Die Periode mal 0,21 liefert daher keine direkte Messung der Zeit im Napf. Der [Übertrag in den Kropf](src/Life.cs#L328-L331) folgt einem anderen Phasenübergang auf derselben Uhr.

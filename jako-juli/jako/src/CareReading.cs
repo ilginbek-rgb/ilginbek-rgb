@@ -277,6 +277,14 @@ namespace Tunek
         }
         static string BillLines(BillSense bill){
             string line=bill.Contact.HasValue?ContactLine(bill):"";
+            var gaps=bill.Pauses;
+            if(gaps.Count>0){
+                line+=string.Format(Tr,"\nGaga ile yem yüzeyi arasında son temassız süre · yaklaşık {0:0}–{1:0} ms ({2} tam ara)",
+                    gaps.Low*1000,gaps.High*1000,gaps.Count);
+                if(gaps.Count>1)line+=gaps.MinimumSpread>=.001?
+                    string.Format(Tr," · En uzun ve en kısa ara arasında en az {0:0} ms var",Math.Floor(gaps.MinimumSpread*1000)):
+                    " · 1 ms veya daha büyük fark kesin değil";
+            }
             if(!bill.Adaptation.HasValue)return line;
             var a=bill.Adaptation.Value;
             // Hide tails that round to zero only in the tooltip.

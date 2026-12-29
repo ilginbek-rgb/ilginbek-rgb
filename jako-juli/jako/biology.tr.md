@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yem yüzeyi değişince ne kalıyor
+
+[Lessner ve arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve sinirleri inceledi. Bu anatomi çalışması duyusal uyum süresini vermiyor. [Modeldeki](src/BillAdaptation.cs) 40 ms zaman sabiti bir varsayım.
+
+Önceden yem yüzeyi yeniden çizildiğinde duyusal iz tamamen siliniyordu. Şimdi eski taneyle kurulan bağ kesilirken duyusal referansın bir bölümü korunuyor. Δt boyunca q = exp(−Δt / 40 ms) olsun. Gözlenmeyen girdi sıfır ile bir arasında kaldığı sürece eski A değerinden sonraki referans qA ile qA + 1 − q arasında kalır. İki olumlu örnek arasına sığabilecek ayrılma ve yeniden temas da bu hesaba girer.
+
+[Bir örnekte](tests/BillChangeChecks.cs) 160 ms boyunca kesişme gözlendi. Sonraki 10 ms içinde yem yüzeyi değişince sinyalin üst sınırı yaklaşık 0,235 oldu. Tam sıfırlama bu üst sınırı 1’e çıkarıyordu. İki değer de birimsiz. Eksik gözlem veya sahne değişikliği hâlâ izi kesiyor.
+
+### Enerji geç gelirse ne olur?
+
+[Chin ve Lentink](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/) Pasifik papağancıklarının uçuşunda kuvvet ve hareketi inceledi. Aşağıdaki **yapay aerobik hesap** herhangi bir türe göre ayarlanmadı. Enerji depolarını, oksijensiz enerji üretimini ve mekanik enerjinin geri kazanımını kapsamıyor.
+
+Yatay uçuşta hız 1 → [1, 3] → 3 m/sn olsun. Tüm değerler bir kilogram için. Modelde her aralıkta V = 1–2 mL oksijen, 4V J enerji ve V mg metabolik su sağlıyor. Buharlaşma E = V + N sıfırın altına inemiyor ve 2E J ısı götürüyor. N, vücut suyundaki değişim çıkarıldıktan sonra kalan diğer net su girişini gösteriyor. Kuru ısı kaybıyla depolanan ısının toplamı önce en az 6 J, sonra en az 1 J.
+
+| İki aralıkta N, mg | İşin üst sınırları, J | Ara noktada ulaşılabilen en yüksek enerji, J | Ara noktada gereken en düşük enerji, J |
+|---|---|---:|---:|
+| [−3, 0] sonra 1 | 2 sonra 1 | 2,5 | 3,5 |
+| [−2, 1] sonra 0 | 2 sonra 3 | 2,5 | 1,5 |
+
+İki aralığı birleştirince her iki örnekte de 5 J kullanılabilir görünüyor. Hızlanma 4 J gerektiriyor. Yalnızca ikinci satırda her iki aralığa da uyan bir ara hız var. [Hesap](src/HeatWaterBalance.cs) her aralıkta ısı ve su için aynı oksijeni kullanarak yapılabilecek en yüksek işi buluyor. [Sonraki adıma](src/FlightWork.cs) yalnızca ulaşılabilen mekanik enerji aktarılıyor. [`-Budget` ile sonuçları al](tests/Measure-Oxygen.ps1) · [Bağımsız hesap](tests/FlightBudgetChecks.cs).
+
 ## Ara noktada tek hız
 
 [Chin ve Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) *Forpus coelestis* türünden dört papağanda kuvvet ve hareket ölçümlerini bir araya getirdi. [Kalkış modelleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) kinetik enerjiyle yerçekimi potansiyel enerjisindeki değişimleri hesaba katıyor. Bu çalışma Afrika grisine özgü katsayı vermiyor.

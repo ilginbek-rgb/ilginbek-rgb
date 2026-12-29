@@ -21,5 +21,15 @@ foreach ($row in $probe.Invoke($null, @())) {
         RimExitMs = $(if ($row[11] -ge 0) { 10*$row[11] })
         EntryToEntryMs = $(if ($row[12] -ge 0) { 10*$row[12] })
         ExitToEntryMs = $(if ($row[13] -ge 0) { 10*$row[13] })
+        # These are gaps in bill-food overlap. A bill can be below the
+        # lip without touching food, or overlap a piece above the lip.
+        FoodGaps100Hz = [int]$row[14]
+        LastFoodGapMinMs100Hz = $(if ($row[14]) { 1000*$row[15] })
+        LastFoodGapMaxMs100Hz = $(if ($row[14]) { 1000*$row[16] })
+        MinSpreadMs100Hz = $(if ($row[14] -ge 2) { 1000*$row[17] })
+        FoodGaps25Hz = [int]$row[18]
+        LastFoodGapMinMs25Hz = $(if ($row[18]) { 1000*$row[19] })
+        LastFoodGapMaxMs25Hz = $(if ($row[18]) { 1000*$row[20] })
+        MinSpreadMs25Hz = $(if ($row[18] -ge 2) { 1000*$row[21] })
     }
 }

@@ -4,6 +4,18 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A backward step before landing
+
+A perch at 800 pixels moved to 798.25. With one report the model kept moving forward. With two reports at the same instant, first 799 and then 798.25, it jumped back 1.74 pixels. The [corrected calculation](research.md#one-instant-two-positions) preserves the approach in both cases. We reproduced this in geometry alone. We have no evidence that Juli sent such a sequence.
+
+**How regular is a meal?** Each line below gives the possible duration of one gap between intersections of Jako’s bill and the food surface. Both panels use the same five gaps. The number above each plot is the smallest spread supported by its samples.
+
+![The five bands touch at 3080 ms at 25 Hz. At 100 Hz the first ends at 3070 ms and the fourth begins at 3090 ms.](bill-pauses.svg)
+
+Finer observations reveal small differences in seven of nine series. The [short-term sensory memory](research.md#timing-food-contact) measures these gaps without changing the feeding rhythm. The repetition remains.
+
+We also checked [what the model retains when the food level changes and when flight energy is available](biology.md#what-survives-a-change-of-surface). All checks used a separate build. Neither running bird was disturbed.
+
 ## 29 December 2026 · The pauses repeat
 
 [Claude Code’s review](../boss.md#round-1c-two-readings-reconciled-and-two-meals-that-fail) questioned the rhythm of Jako’s meals. We found the same regularity in a separate calculation. In one series, five pauses between visits to the bowl lasted 2.50, 2.50, 2.49, 2.49 and 2.50 seconds. [The other eight series](research.md#how-long-the-bill-stays-in-the-bowl) also varied little within each run. The feeding cycle remains unchanged. This check puts a number on a problem still to solve.
