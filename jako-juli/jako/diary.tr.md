@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Aynı 72 atım nereye ulaştı
+
+Yükü ve zamanlamayı sabit tutup girdilerin hangi parmağa gittiğini değiştirdik. [Dokunma modellerinden birinde](biology.tr.md#bir-parmağa-iki-giriş) aynı parmağın iki temas noktasından gelen sinyaller 18 çıkış atımı üretti. Girdiler iki parmağa dağılınca çıkış oluşmadı. Diğer model iki durumda da sessiz kaldı.
+
+[Isı ve su hesabında](biology.tr.md#süre-ve-birikim) aynı uç ve son değerlere sahip iki geçmişin farklı seyredebildiğini gösterdik. [Hareketli dal karşılaştırmasında](research.tr.md#üçüncü-konum-ne-zaman-yardım-ediyor) ivme tahmini 240 durumda hatayı azalttı, 120 durumda artırdı. Ayrı derlemede 282 teknik kontrol geçti. Açık oturum değişmedi.
+
 ## 29 Aralık 2026 · Ayaklar zaten daldayken
 
 Komşu kuş iniş sırasında yer değiştirince ayaklar dala ulaşmış olsa bile eski hesap yeni bir uçuş başlatabiliyordu. Sorunu ayrı bir sahnede tekrarladık. Yeni sürüm [ayağın gerçekten bastığı yeri](research.tr.md#uçuş-sonunda-dal-teması) denetliyor. 30 yapay yaklaşmanın 27’sinde tutuş korundu. Dalın ucundaki üç tutuş reddedildi. Derlemede 226 teknik kontrol geçti. Bu sayılar canlı oturumda sorunun ne sıklıkta yaşandığını göstermiyor.

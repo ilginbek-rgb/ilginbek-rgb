@@ -14,6 +14,12 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Üçüncü konum ne zaman yardım ediyor
+
+[Ayrı geometri hesabı](tests/VariableSpeedChecks.cs) aynı hareketli veya sabit dal üzerinde iki tahmini karşılaştırıyor. İlki ulaşan son iki konumu kullanıyor. İkincisi art arda gelen iki 25 ms’lik ortalamadan ivme çıkarıp son aralığın ortasından bugüne uzatıyor. Gerçek hızı iki tahminciye de vermiyoruz.
+
+[`-Predict` ile 972 karşılaştırmada](tests/Measure-PostForecast.ps1) üçüncü konum gövdenin üst kenarındaki en büyük izdüşüm hatasını 240 kez azalttı, 120 kez artırdı. 612 sonuç aynı kaldı. Yatay hareketli dalda 50 ms gecikmeyle birinci saniyede 385’ten 450 piksel/sn’ye hızlanma başladı. Yeni tahmin 100 ms sonra 450’ye ulaştı. 150 ms sonra ise son ulaşan konumlar hâlâ hızlanma gösterdiği için 482,5’e çıktı. O anda ilk hesabın hatası 0,149 piksel, ikincininki 0,604 pikseldi. Bu aşım nedeniyle tahminciyi hareket motoruna bağlamadık.
+
 ## Uçuş sonunda dal teması
 
 Bir adımın sonunda ayakların dalda tutunabildiği bir yerde durup durmadığını zaten kontrol ediyorduk. Aynı daldaki bir engelin üzerinden uçulduğunda bu kontrol atlanıyordu. Hedef nokta dolmuşsa ayaklar sağlam basarken bile yeni bir uçuş başlayabiliyordu.

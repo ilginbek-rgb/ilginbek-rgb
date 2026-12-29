@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wohin dieselben 72 Impulse gelangen
+
+Bei gleicher Last und gleichem Zeitverlauf änderten wir die Zuordnung zu den Zehen. In einem [Modell des Tastsinns](biology.de.md#zwei-eingänge-an-einer-zehe) erzeugten zwei Kontaktflächen an einer Zehe 18 Ausgangsimpulse. Auf zwei Zehen verteilt blieben sie unter der Schwelle. Das zweite Modell blieb in beiden Fällen stumm.
+
+Zwei [Wärme- und Wasserverläufe](biology.de.md#dauer-und-verlauf) hatten gleiche Extremwerte und Endbilanzen, aber verschiedene Flächen. In einem [Vergleich am bewegten Ast](research.de.md#wann-eine-dritte-position-hilft) half die geschätzte Beschleunigung in 240 Fällen und vergrößerte den Fehler in 120. Die separate Fassung bestand 282 gezielte Prüfungen. Die laufende Sitzung blieb unverändert.
+
 ## 29. Dezember 2026 · Die Füße sind schon auf dem Ast
 
 Bewegte sich ein Nachbar bei der Landung, konnte die bisherige Berechnung trotz Bodenkontakt einen weiteren Flug auslösen. In einer getrennten Szene ließ sich der Fehler nachstellen. Die neue Fassung prüft den [tatsächlichen Halt](research.de.md#kontakt-am-ende-des-flugs). Bei 30 simulierten Anflügen blieben 27 Griffe erhalten. Drei am Rand wurden verworfen. Die Fassung bestand 226 gezielte Prüfungen. Wie oft das im laufenden Betrieb vorkommt, bleibt offen.

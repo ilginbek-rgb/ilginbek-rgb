@@ -10,11 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two inputs to one toe
+
+[Alex compared attributes of object pairs](https://doi.org/10.1901/jeab.1988.50-553). We borrowed one design principle from [chapter 5](https://ereader.perlego.com/1/book/1812692/11) and held some features fixed while varying another. Here the question is how simulated touch signals combine.
+
+The [fixture](tests/ReleaseChecks.cs) holds two contact points at 0.8 simulation units for one second. In the last 250 ms, the two points deliver 72 pulses with the same timing and weights in both layouts. With activity-dependent recovery, routing both inputs to one toe crosses the relay threshold 18 times. Routing them to different toes leaves both below threshold. With fixed recovery neither layout produces a spike. The same-toe result holds at 10 and 40 samples per second. The panel now reports the two counts separately. No relay in this comparison drives an action. The numbers depend on [chosen thresholds and time constants](src/PlantarAfferents.cs). They cannot establish a parrot’s sensitivity.
+
+## Time above and below baseline
+
+The [offline calculation](src/HeatWaterBalance.cs) measures the area of stored heat above its starting value, the area of water below its starting value and the seconds when both conditions hold. It splits a linear interval at each crossing of zero. Unknown heat leaves water measurable and makes the joint time unknown.
+
+[Run with `-Area`](tests/Measure-Oxygen.ps1). Positive durations below use +3 W/kg of stored heat and −2 mg/(s kg) of water. Negative durations reverse those rates. Both synthetic histories end at zero, peak at +12 J/kg and reach −8 mg/kg. The two conditions overlap for 12 seconds in each.
+
+| Signed durations in seconds | Heat area (J·s/kg) | Water deficit area (mg·s/kg) |
+|---|---:|---:|
+| +4 −2 +2 −4 | 84 | 56 |
+| +4 −1 +1 −1 +1 −4 | 90 | 60 |
+
+The second history stays close to the peak longer. These areas describe the course of the calculation. They have no clinical thresholds. [Budgerigar measurements](body-evidence.md#oxygen-and-evaporation) are kept separate from these chosen rates.
+
 ## Recovery after a burst
 
 Can recent arrivals change how quickly a connection recovers? [MacLeod and Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) measured a reversal in the order of recovery curves in chick auditory tissue. We use that observation to ask a question about a simulated pressure sensor. There is no calibration here for a grey parrot's foot.
 
-In the [alternative calculation](src/PlantarAfferents.cs), every arrival adds one unit of activity to its own terminal **after** transmission. That activity decays over 40 ms and speeds recovery while it lasts. The comparison shares the same events with the fixed model. A quiet terminal gains nothing from a neighbour's activity. The panel reports both mean weights over 250 ms. Only the fixed model contributes to the displayed relay count.
+In the [alternative calculation](src/PlantarAfferents.cs), every arrival adds one unit of activity to its own terminal **after** transmission. That activity decays over 40 ms and speeds recovery while it lasts. The comparison shares the same events with the fixed model. A quiet terminal gains nothing from a neighbour's activity. The panel shows each model’s mean weight and relay count over the last 250 ms.
 
 ## What the final balance hides
 

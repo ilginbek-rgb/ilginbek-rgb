@@ -115,7 +115,7 @@ namespace Tunek
                         "    Yüksek eşik  "+pads.Pulses(0,PlantarAfferents.Resistant)+" / "+pads.Pulses(1,PlantarAfferents.Resistant);
                     r.FootDetail+="\nEşik grupları aynı yükü ayrı ayrı ölçer. Atımlar toplanmaz.";
                     r.FootDetail+="\nSürekli bası · Kısa süreli sinaps zayıflaması modeli (ilk iletim 1,000)";
-                    r.FootDetail+="\nOrtalama ağırlık · Sabit toparlanma / etkinliğe bağlı toparlanma";
+                    r.FootDetail+="\nAğırlık ve çıkış · Sabit toparlanma / etkinliğe bağlı toparlanma";
                     r.FootDetail+="\nSol  "+ReleaseLine(pads,t,0)+"    Sağ  "+ReleaseLine(pads,t,1);
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
@@ -225,7 +225,7 @@ namespace Tunek
             var sample=window.Value;
             string mean=sample.Mean.HasValue?sample.Mean.Value.ToString("0.000",Tr):"–";
             string other=sample.ActivityMean.HasValue?sample.ActivityMean.Value.ToString("0.000",Tr):"–";
-            return sample.Arrivals+" giriş, "+mean+" / "+other+", "+sample.RelayPulses+" sabit model çıkışı";
+            return sample.Arrivals+" giriş, "+mean+" / "+other+" ağırlık, "+sample.RelayPulses+" / "+sample.ActivityPulses+" çıkış";
         }
         static string DigitLine(PlantarAfferents pads,double now,int foot,bool rising){
             string[] values=new string[4];

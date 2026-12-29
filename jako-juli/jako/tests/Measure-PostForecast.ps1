@@ -1,13 +1,29 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Sampled)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Sampled,[switch]$Predict)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-$name = if ($Sampled) { 'ArrivalSpeedRows' } else { 'PostForecastRows' }
+if ($Predict -and $Sampled) { throw 'Choose one comparison.' }
+$name = if ($Predict) { 'TangentRows' } elseif ($Sampled) { 'ArrivalSpeedRows' } else { 'PostForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include VariableSpeedChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Predict) {
+        [pscustomobject]@{
+            Support = @('Fixed','Horizontal','Vertical')[[int]$row[0]]
+            IssueSeconds = $row[1]
+            ElapsedMs = [int]($row[2]*1000)
+            ChangePxPerSec = $row[3]
+            LatencyMs = [int]$row[4]
+            SecantPxPerSec = $row[5]
+            PredictedPxPerSec = $row[6]
+            CurrentPxPerSec = $row[7]
+            SecantPeakPx = $row[8]
+            PredictedPeakPx = $row[9]
+        }
+        continue
+    }
     if ($Sampled) {
         [pscustomobject]@{
             Support = @('Fixed','Horizontal','Vertical')[[int]$row[0]]

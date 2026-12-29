@@ -10,11 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir parmağa iki giriş
+
+[Alex nesne çiftlerinin özelliklerini karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). [Beşinci bölümden](https://ereader.perlego.com/1/book/1812692/11) bazı özellikleri sabit tutup diğerini değiştirme fikrini aldık. Burada simülasyondaki dokunma sinyallerinin nasıl birleştiğine baktık.
+
+[Denemede](tests/ReleaseChecks.cs) iki temas noktasının yükü bir saniye boyunca 0,8 model biriminde kaldı. Son 250 ms içinde iki düzende de aynı zaman ve ağırlıklarla 72 atım ulaştı. Etkinliğe bağlı toparlanma modelinde iki giriş aynı parmağa gidince sonraki hücre eşiği 18 kez aştı. Girişler iki parmağa dağılınca iki hücre de eşiğin altında kaldı. Sabit hızlı model iki düzende de çıkış üretmedi. Aynı parmakta saniyede 10 ve 40 ölçümle sonuç değişmedi. Panel iki çıkış sayısını ayrı gösteriyor. Bu sayılar hareketleri yönetmiyor. [Seçilen eşik ve zaman sabitlerine](src/PlantarAfferents.cs) bağlı bu sonuçlardan gerçek bir papağanın dokunma hassasiyetini çıkaramayız.
+
+## Süre ve birikim
+
+[Ayrı hesap](src/HeatWaterBalance.cs) başlangıç değerinin üstünde kalan ısının ve altında kalan suyun zaman içindeki alanlarını, bir de iki durumun birlikte sürdüğü saniyeleri ölçüyor. Her doğrusal aralığı sıfırı geçtiği yerden bölüyor. Isı bilgisi eksikse su alanı hesaplanabiliyor, ortak süre belirsiz kalıyor.
+
+[Hesabı `-Area` ile çalıştır](tests/Measure-Oxygen.ps1). Artı işaretli sürelerde ısı birikim hızı +3 W/kg, su değişimi −2 mg/(s kg). Eksi işaretli sürelerde iki hızın da yönü tersine dönüyor. İki yapay geçmiş de sıfırda bitiyor. İkisinde de en yüksek ısı değişimi +12 J/kg, en düşük su değişimi −8 mg/kg. İki koşul 12 saniye birlikte sürüyor.
+
+| İşaretli süreler, saniye | Isı alanı (J·s/kg) | Su açığı alanı (mg·s/kg) |
+|---|---:|---:|
+| +4 −2 +2 −4 | 84 | 56 |
+| +4 −1 +1 −1 +1 −4 | 90 | 60 |
+
+İkinci örnek tepeye yakın daha uzun zaman geçiriyor. Alanlar sürecin seyrini anlatıyor, sağlık eşiği vermiyor. [Muhabbet kuşu ölçümlerini](body-evidence.md#oxygen-and-evaporation) bu yapay hızlardan ayrı tutuyoruz.
+
 ## Bir atım dizisinden sonra toparlanma
 
 Yakın geçmişte gelen atımlar bir bağlantının toparlanmasını hızlandırabilir mi? [MacLeod ve Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) tavuk embriyosunun işitme sisteminde kesişen toparlanma eğrileri gözledi. Bu bulgudan yola çıkarak benzer bir soruyu simülasyondaki basınç algılayıcısı için sorduk. Afrika grisinin ayağına özgü bir ölçümümüz yok.
 
-[İkinci hesapta](src/PlantarAfferents.cs) her atım, kendi sinir ucundaki etkinliği **iletimden sonra** bir birim artırıyor. Etkinlik 40 ms zaman sabitiyle sönüyor ve sürdüğü sürece toparlanmayı hızlandırıyor. İki model aynı atımları alıyor. Komşu sinir uçları birbirinden bağımsız toparlanıyor. Panel son 250 ms için iki ortalama ağırlığı gösteriyor. Çıkış atımı sayısı yalnızca sabit hızlı modelden geliyor.
+[İkinci hesapta](src/PlantarAfferents.cs) her atım, kendi sinir ucundaki etkinliği **iletimden sonra** bir birim artırıyor. Etkinlik 40 ms zaman sabitiyle sönüyor ve sürdüğü sürece toparlanmayı hızlandırıyor. İki model aynı atımları alıyor. Komşu sinir uçları birbirinden bağımsız toparlanıyor. Panel son 250 ms için iki modelin ortalama ağırlıklarını ve çıkış sayılarını ayrı gösteriyor.
 
 ## Son toplamın gizlediği fark
 

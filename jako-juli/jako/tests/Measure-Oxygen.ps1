@@ -1,10 +1,29 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The conversion assumptions come from one study.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if ($Area) {
+    if ($Order) { throw 'Choose one comparison.' }
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BalanceAreaRows', [Reflection.BindingFlags]'Static,NonPublic')
+    $i=0
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            SignedSeconds = @('4 -6 2','4 2 -6','-6 4 2','-6 2 4','2 4 -6','2 -6 4','4 -2 2 -4','4 -1 1 -1 1 -4')[$i]
+            StoredJPerKg = $row[0]
+            ChangeMgPerKg = $row[1]
+            PeakJPerKg = $row[2]
+            LowMgPerKg = $row[3]
+            HeatAreaJsPerKg = $row[4]
+            WaterAreaMgsPerKg = $row[5]
+            JointSeconds = $row[6]
+        }
+        $i++
+    }
+    return
+}
 $name = if ($Order) { 'BalanceOrderRows' } else { 'OxygenRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include MetabolicWaterChecks.cs in the test build.' }

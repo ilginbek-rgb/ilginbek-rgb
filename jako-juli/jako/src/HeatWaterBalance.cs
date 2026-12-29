@@ -40,6 +40,25 @@ namespace Tunek
         // Rates are constant within an interval. Include zero at time zero
         // and keep the first boundary in case of an exact tie.
         internal readonly double? PeakStoredJ, PeakStoredAt, LowWaterMg, LowWaterAt;
+        // Integrals above the initial heat and below the initial water balance.
+        // Neither the baseline nor a duration is a physiological threshold.
+        internal readonly double? HeatAreaJs, WaterAreaMgs, JointSeconds;
+        struct PositiveSpan {
+            internal readonly double From,To,Area;
+            internal PositiveSpan(double a,double b,double dt){
+                From=To=Area=0;
+                if(a<=0&&b<=0)return;
+                if(a>=0&&b>=0){
+                    To=1;Area=dt*(.5*a+.5*b);return;
+                }
+                // Scale before division to avoid overflowing a-b.
+                double scale=Math.Max(Math.Abs(a),Math.Abs(b));
+                double left=Math.Abs(a)/scale,right=Math.Abs(b)/scale;
+                double ratio=left/(left+right);
+                if(a>0){To=ratio;Area=.5*a*(dt*ratio);}
+                else{From=ratio;To=1;Area=.5*b*(dt*(right/(left+right)));}
+            }
+        }
         internal double? StoredJ {
             get{return Finite(MetabolicJ-WorkOutJ-DryOutJ-EvaporativeJ);}
         }
@@ -66,6 +85,7 @@ namespace Tunek
             EvaporatedMg=OtherLossMg=GainMg=SkinMg=RespiratoryMg=0;
             DrinkingMg=FoodWaterMg=MetabolicWaterMg=0;
             PeakStoredJ=PeakStoredAt=LowWaterMg=LowWaterAt=0;
+            HeatAreaJs=WaterAreaMgs=JointSeconds=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -152,6 +172,19 @@ namespace Tunek
             // A missing channel makes its extremum unknown for the whole
             // trace. The other balance can still supply an exact extremum.
             var heat=StoredJ;var water=WaterChangeMg;
+            var h=default(PositiveSpan);var w=default(PositiveSpan);
+            if(heat.HasValue&&prior.HeatAreaJs.HasValue){
+                h=new PositiveSpan(prior.StoredJ.Value,heat.Value,dt);
+                HeatAreaJs=Finite(prior.HeatAreaJs+h.Area);
+            }
+            if(water.HasValue&&prior.WaterAreaMgs.HasValue){
+                w=new PositiveSpan(-prior.WaterChangeMg.Value,-water.Value,dt);
+                WaterAreaMgs=Finite(prior.WaterAreaMgs+w.Area);
+            }
+            if(HeatAreaJs.HasValue&&WaterAreaMgs.HasValue){
+                double overlap=Math.Max(0,Math.Min(h.To,w.To)-Math.Max(h.From,w.From));
+                JointSeconds=Finite(prior.JointSeconds+dt*overlap);
+            }
             if(heat.HasValue&&prior.PeakStoredJ.HasValue){
                 bool higher=heat>prior.PeakStoredJ;
                 PeakStoredJ=higher?heat:prior.PeakStoredJ;

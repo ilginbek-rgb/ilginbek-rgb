@@ -107,6 +107,10 @@ namespace Tunek
             var relay=new PlantarAfferents.Cell();
             var weights=new double[1001];var spikes=new int[1001];
             var altWeights=new double[1001];var recent=new PlantarAfferents.ActivityRecovery();
+            var altSpikes=new int[1001];double voltage=0;int ready=0;
+            double twinVoltage=0;int twinReady=0,twinCount=0;
+            // Direct convolution of all past arrivals, followed by a separate
+            // membrane calculation. This does not read the running conductance.
             load[0]=.8;
             trace.Observe(0,load);
             bool exact=true,silent=true;
@@ -114,17 +118,27 @@ namespace Tunek
                 weights[t]=terminal.Advance(source.StepCurrent(4.8));
                 spikes[t]=relay.StepCurrent(terminal.WeightedConductance)?1:0;
                 if(weights[t]>0)altWeights[t]=recent.Receive(t,PlantarAfferents.ActivityRecovery.ExampleGain);
+                double drive=0;
+                for(int j=1;j<=t;j++)if(altWeights[j]!=0)drive+=altWeights[j]*Math.Exp((j-t)/12.0);
+                if(t>=ready){
+                    voltage=drive+(voltage-drive)*Math.Exp(-.1);
+                    if(voltage>=1){altSpikes[t]=1;voltage=0;ready=t+5;}
+                }
+                if(t>=twinReady){
+                    twinVoltage=2*drive+(twinVoltage-2*drive)*Math.Exp(-.1);
+                    if(twinVoltage>=1){if(t>750)twinCount++;twinVoltage=0;twinReady=t+5;}
+                }
                 if(t%25!=0)continue;
                 trace.Observe(t*.001,load);
                 var result=trace.ReleaseAt(t*.001,0,0);
                 if(t<250){exact&=!result.HasValue;continue;}
-                var p=result.Value;int n=0,fired=0;double sum=0,altSum=0;
+                var p=result.Value;int n=0,fired=0,altFired=0;double sum=0,altSum=0;
                 for(int i=t-249;i<=t;i++){
-                    sum+=weights[i];altSum+=altWeights[i];if(weights[i]>0)n++;fired+=spikes[i];
+                    sum+=weights[i];altSum+=altWeights[i];if(weights[i]>0)n++;fired+=spikes[i];altFired+=altSpikes[i];
                 }
                 var blank=trace.ReleaseAt(t*.001,1,0).Value;
-                exact&=n>0&&Near(p.ActivityMean.Value,altSum/n)&&p.Arrivals==n&&Near(p.Mean.Value,sum/n)&&p.RelayPulses==fired;
-                silent&=blank.ActivityMean==null&&blank.Arrivals==0&&blank.Mean==null&&blank.RelayPulses==0;
+                exact&=n>0&&Near(p.ActivityMean.Value,altSum/n)&&p.Arrivals==n&&Near(p.Mean.Value,sum/n)&&p.RelayPulses==fired&&p.ActivityPulses==altFired;
+                silent&=blank.ActivityMean==null&&blank.Arrivals==0&&blank.Mean==null&&blank.RelayPulses==0&&blank.ActivityPulses==0;
             }
             Check(exact&&silent&&trace.ReleaseAt(1,0,0).Value.RelayPulses!=trace.Pulses(0,0),
                 "250 ms halka penceresi her atımı bir kez sayıyor, sessiz ayağın ortalaması yok");
@@ -132,11 +146,29 @@ namespace Tunek
             for(int i=0;i<=40;i++)twin.Observe(i*.025,pair);
             var pairWindow=twin.ReleaseAt(1,0,0).Value;
             var steady=trace.ReleaseAt(1,0,0).Value;
+            Console.WriteLine("    Tek yüzey {0} varış, {1} / {2} çıkış. İki yüzey {3} varış, {4} / {5} çıkış.",
+                steady.Arrivals,steady.RelayPulses,steady.ActivityPulses,
+                pairWindow.Arrivals,pairWindow.RelayPulses,pairWindow.ActivityPulses);
+            Check(pairWindow.ActivityPulses==twinCount&&twinCount==18&&pairWindow.RelayPulses==0&&
+                steady.RelayPulses==0&&steady.ActivityPulses==0,
+                "Aynı parmağın iki girişini alan hücrede etkinliğe bağlı çıkış doğrudan toplamla eşleşiyor");
+            var slower=new PlantarAfferents();
+            for(int i=0;i<=10;i++)slower.Observe(i*.1,pair);
+            var delayed=slower.ReleaseAt(1,0,0).Value;
+            Check(delayed.ActivityPulses==pairWindow.ActivityPulses&&delayed.ActivitySum==pairWindow.ActivitySum&&
+                delayed.RelayPulses==pairWindow.RelayPulses&&delayed.Arrivals==pairWindow.Arrivals,
+                "Sabit yükte iki ayrı toparlanma modeli 10 ve 40 Hz örneklemede aynı sayıları veriyor");
+            var separate=new PlantarAfferents();pair[1]=0;pair[3]=.8;
+            for(int i=0;i<=10;i++)separate.Observe(i*.1,pair);
+            var across=separate.ReleaseAt(1,0,0).Value;
+            Check(across.Arrivals==pairWindow.Arrivals&&Near(across.ActivityMean.Value,pairWindow.ActivityMean.Value)&&
+                across.ActivityPulses==2*steady.ActivityPulses&&across.RelayPulses==2*steady.RelayPulses,
+                "İki parmağa dağılan aynı girişler birbirinin eşiğine eklenmiyor");
             Check(Near(pairWindow.ActivityMean.Value,steady.ActivityMean.Value)&&pairWindow.Arrivals==2*steady.Arrivals&&Near(pairWindow.Mean.Value,steady.Mean.Value),
                 "Aynı parmağın iki ayrı yüzeyi eşzamanlı atım gönderdiğinde biri diğerinin iletimini azaltmıyor");
             for(int i=0;i<5;i++)trace.Observe(1,load);
             var repeat=trace.ReleaseAt(1,0,0).Value;
-            Check(repeat.Arrivals==steady.Arrivals&&repeat.ActivitySum==steady.ActivitySum&&repeat.Sum==steady.Sum&&repeat.RelayPulses==steady.RelayPulses&&
+            Check(repeat.Arrivals==steady.Arrivals&&repeat.ActivitySum==steady.ActivitySum&&repeat.ActivityPulses==steady.ActivityPulses&&repeat.Sum==steady.Sum&&repeat.RelayPulses==steady.RelayPulses&&
                 !trace.ReleaseAt(1.126,0,0).HasValue,"Tekrarlanan ölçüm sinapsı tüketmiyor, süresi geçen ölçüm görünmüyor");
             trace.Observe(2,load);
             trace.Observe(2.125,load);trace.Observe(2.25,load);
@@ -144,7 +176,7 @@ namespace Tunek
             var other=new PlantarAfferents();
             for(int i=0;i<=10;i++)other.Observe(i*.025,load);
             var rebuilt=other.ReleaseAt(.25,0,0).Value;
-            Check(first.ActivitySum==rebuilt.ActivitySum&&first.Sum==rebuilt.Sum&&first.Arrivals==rebuilt.Arrivals&&first.RelayPulses==rebuilt.RelayPulses,
+            Check(first.ActivitySum==rebuilt.ActivitySum&&first.ActivityPulses==rebuilt.ActivityPulses&&first.Sum==rebuilt.Sum&&first.Arrivals==rebuilt.Arrivals&&first.RelayPulses==rebuilt.RelayPulses,
                 "Ölçüm arası açılınca durum temizleniyor ve eşit yükte örnek sıklığı sonucu değiştirmiyor");
         }
     }

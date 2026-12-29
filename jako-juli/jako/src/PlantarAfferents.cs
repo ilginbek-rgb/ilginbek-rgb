@@ -87,9 +87,13 @@ namespace Tunek
         }
         readonly ActivityRecovery[] recent=new ActivityRecovery[Pads*Channels];
         readonly Cell[] weightedRelay=new Cell[Pads/3*Channels];
+        // Same input times and decay as the fixed model. A separate membrane
+        // and refractory period keep the comparison out of the sensory history.
+        readonly double[] activityDrive=new double[Pads*Channels];
+        readonly Cell[] activityRelay=new Cell[Pads/3*Channels];
         internal struct ReleaseWindow
         {
-            internal int Arrivals,RelayPulses;
+            internal int Arrivals,RelayPulses,ActivityPulses;
             internal double Sum,ActivitySum;
             internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
@@ -107,6 +111,7 @@ namespace Tunek
                 whole.Sum+=releases[i].Sum;
                 whole.ActivitySum+=releases[i].ActivitySum;
                 whole.RelayPulses+=releases[i].RelayPulses;
+                whole.ActivityPulses+=releases[i].ActivityPulses;
             }
             return whole;
         }
@@ -163,6 +168,7 @@ namespace Tunek
             Array.Clear(history,0,history.Length);
             Array.Clear(weightedRelay,0,weightedRelay.Length);
             Array.Clear(recent,0,recent.Length);
+            Array.Clear(activityDrive,0,activityDrive.Length);Array.Clear(activityRelay,0,activityRelay.Length);
             Array.Clear(releases,0,releases.Length);
         }
         internal void Observe(double now,double[] pressure){
@@ -194,12 +200,15 @@ namespace Tunek
         }
         void Send(int index,double current,int slot){
             double weight=terminals[index].Advance(sensors[index].StepCurrent(current));
+            activityDrive[index]*=Retain;
             if(weight==0)return;
             int foot=index/(GripMemory.Pads*Channels);
             int k=slot+foot*Channels+index%Channels;
             releases[k].Arrivals++;
             releases[k].Sum+=weight;
-            releases[k].ActivitySum+=recent[index].Receive(ElapsedMs+1,ActivityRecovery.ExampleGain);
+            double response=recent[index].Receive(ElapsedMs+1,ActivityRecovery.ExampleGain);
+            activityDrive[index]+=response;
+            releases[k].ActivitySum+=response;
         }
         void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
@@ -233,6 +242,8 @@ namespace Tunek
                     double weighted=terminals[k].WeightedConductance+terminals[k+Channels].WeightedConductance+
                         terminals[k+2*Channels].WeightedConductance;
                     if(weightedRelay[digit*Channels+c].StepCurrent(weighted))releases[slot+channel].RelayPulses++;
+                    double alternative=activityDrive[k]+activityDrive[k+Channels]+activityDrive[k+2*Channels];
+                    if(activityRelay[digit*Channels+c].StepCurrent(alternative))releases[slot+channel].ActivityPulses++;
                     if(!relay[digit*Channels+c].StepCurrent(drive))continue;
                     int toe=digit%Toes;
                     digitTotals[channel*Toes+toe]++;

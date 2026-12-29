@@ -44,6 +44,21 @@ namespace Tunek
             var r=CompareEntry(40,axis,t,(Point)span,observed*projection,current*projection);
             return new[]{(double)axis,startTick/40.0,elapsed,change,lag*25,observed,current,r[8],r[9]};
         }
+        // Compare a backward secant with a constant-acceleration projection
+        // through the three most recent arrivals. The projection is unaware
+        // of ramp onset, duration, direction and the later true speed.
+        internal double[] TangentSlice(int axis,int startTick,int waitTicks,int change,int lag){
+            var row=ArrivalSlice(axis,startTick,waitTicks,change,lag);
+            int k=waitTicks-lag;
+            double prior=40*(RampPosition(k-1,change)-RampPosition(k-2,change));
+            double estimate=row[5]+(lag+.5)*(row[5]-prior);
+            double elapsed=waitTicks/40.0,t=(startTick+waitTicks)/40.0;
+            var span=ToSupport(axis,t);
+            span.X+=SweepSpeed*elapsed-RampPosition(waitTicks,change);
+            double projection=(SweepSeconds-t)*span.X/span.LengthSquared;
+            var revised=CompareEntry(40,axis,t,(Point)span,estimate*projection,row[6]*projection);
+            return new[]{row[0],row[1],row[2],row[3],row[4],row[5],estimate,row[6],row[7],revised[8]};
+        }
         internal double[] SpeedSlice(int hz,int axis,int tick,int estimator,double amplitude){
             double t=tick/(double)hz,x=IncomingX(t,amplitude);
             var span=ToSupport(axis,t);
@@ -88,7 +103,39 @@ namespace Tunek
                 rows.Add(new RoomTravel().ArrivalSlice(axis,start,ticks,change,lag));
             return rows.ToArray();
         }
+        static double[][] TangentRows(){
+            var rows=new List<double[]>();
+            for(int axis=0;axis<3;axis++)
+            foreach(int start in new[]{24,32,40,48})
+            foreach(int change in new[]{-65,0,65})
+            for(int lag=0;lag<=2;lag++)
+            for(int ticks=0;ticks<=8;ticks++)
+                rows.Add(new RoomTravel().TangentSlice(axis,start,ticks,change,lag));
+            return rows.ToArray();
+        }
+        static void TangentChecks(){
+            var rows=TangentRows();
+            int same=0,better=0,worse=0,unseen=0;
+            foreach(var r in rows){
+                int n=(int)Math.Round(r[2]*40),lag=(int)r[4]/25,k=n-lag;
+                // Secant averages on the two preceding intervals, in ramp units.
+                double last=Math.Max(0,Math.Min(4,k-.5)),prior=Math.Max(0,Math.Min(4,k-1.5));
+                double predicted=385+r[3]*(last+(last-prior)*(lag+.5))/4;
+                if(!Near(predicted,r[6])||!Near(385+r[3]*Math.Min(n,4)/4,r[7]))throw new Exception("Tangent timing");
+                if(k<=0&&r[3]!=0&&n>0){
+                    if(!Near(r[6],385))throw new Exception("Future information");
+                    unseen++;
+                }
+                if(Math.Abs(r[8]-r[9])<1e-8)same++;
+                else if(r[8]>r[9])better++;
+                else worse++;
+            }
+            Console.WriteLine("    Üç konum · azalan {0}, artan {1}, aynı {2}",better,worse,same);
+            Check(rows.Length==972&&unseen==72&&same==612&&better==240&&worse==120,
+                "Hız değişimi henüz ulaşmadan öngörü yok, sabit ivme varsayımı geçişin sonunda hatayı artırabiliyor");
+        }
         static void ArrivalSpeedChecks(){
+            TangentChecks();
             var rows=ArrivalSpeedRows();
             int exact=0,stale=0;
             bool matched=true;

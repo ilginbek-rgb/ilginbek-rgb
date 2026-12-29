@@ -10,11 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Eingänge an einer Zehe
+
+[Alex verglich Merkmale von Objektpaaren](https://doi.org/10.1901/jeab.1988.50-553). Aus [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) übernehmen wir die Idee, einige Merkmale konstant zu halten und ein anderes zu verändern. Hier untersuchen wir, wie simulierte Berührungssignale zusammenwirken.
+
+Im [Versuch](tests/ReleaseChecks.cs) bleibt die Last an zwei Kontaktflächen eine Sekunde lang bei 0,8 Modelleinheiten. In den letzten 250 ms kommen in beiden Anordnungen 72 Impulse mit gleichen Zeiten und Gewichten an. Bei aktivitätsabhängiger Erholung überschreiten beide Eingänge zusammen an einer Zehe 18 Mal die Schwelle der nachgeschalteten Zelle. Auf zwei Zehen verteilt bleiben beide Zellen unter der Schwelle. Bei fester Erholungsrate lösen beide Anordnungen keinen Impuls aus. Das Ergebnis an einer Zehe bleibt bei 10 und 40 Messungen pro Sekunde gleich. Beide Ausgangszahlen sind getrennt ablesbar und steuern keine Handlung. Sie hängen von [gewählten Schwellen und Zeitkonstanten](src/PlantarAfferents.cs) ab. Die Empfindlichkeit eines Papageis lässt sich daraus nicht ableiten.
+
+## Dauer und Verlauf
+
+Die [separate Rechnung](src/HeatWaterBalance.cs) erfasst die Fläche der gespeicherten Wärme oberhalb des Anfangswerts, das Wasserdefizit unterhalb des Anfangswerts und die Dauer, während der beides zutrifft. Sie teilt lineare Abschnitte an den Nulldurchgängen. Fehlt die Wärmebilanz, bleibt die Wasserfläche messbar und die gemeinsame Dauer unbekannt.
+
+[Aufruf mit `-Area`](tests/Measure-Oxygen.ps1). Positive Zeitangaben stehen für +3 W/kg gespeicherte Wärme und −2 mg/(s kg) Wasser. Negative Angaben kehren beide Raten um. Beide künstlichen Verläufe enden bei null, erreichen +12 J/kg und −8 mg/kg und erfüllen beide Bedingungen für 12 Sekunden.
+
+| Zeitabschnitte in Sekunden mit Vorzeichen | Wärmefläche (J·s/kg) | Wasserdefizitfläche (mg·s/kg) |
+|---|---:|---:|
+| +4 −2 +2 −4 | 84 | 56 |
+| +4 −1 +1 −1 +1 −4 | 90 | 60 |
+
+Der zweite Verlauf bleibt länger in der Nähe des Maximums. Die Flächen beschreiben den Verlauf ohne medizinische Bewertung. Die [Messungen an Wellensittichen](body-evidence.md#oxygen-and-evaporation) bleiben von den gewählten Raten getrennt.
+
 ## Erholung nach einer Impulsfolge
 
 Können kurz zuvor eingetroffene Impulse die Erholung einer Verbindung beschleunigen? [MacLeod und Horiuchi](https://pubmed.ncbi.nlm.nih.gov/21409439/) beobachteten sich kreuzende Erholungskurven im Hörsystem von Hühnerembryonen. Das gab den Anstoß für eine Frage zum simulierten Drucksensor. Messwerte vom Fuß eines Graupapageis fehlen hier.
 
-In der [zweiten Rechnung](src/PlantarAfferents.cs) erhöht jeder Impuls die Aktivität an seiner eigenen Endigung erst **nach** der Übertragung um eins. Sie klingt mit einer Zeitkonstante von 40 ms ab und beschleunigt dabei die Erholung. Beide Modelle erhalten dieselben Impulse. Benachbarte Endigungen erholen sich unabhängig voneinander. Die Anzeige nennt beide mittleren Gewichte über 250 ms. Die Zahl der Ausgangsimpulse stammt allein aus dem Modell mit fester Erholungsrate.
+In der [zweiten Rechnung](src/PlantarAfferents.cs) erhöht jeder Impuls die Aktivität an seiner eigenen Endigung erst **nach** der Übertragung um eins. Sie klingt mit einer Zeitkonstante von 40 ms ab und beschleunigt dabei die Erholung. Beide Modelle erhalten dieselben Impulse. Benachbarte Endigungen erholen sich unabhängig voneinander. Die Anzeige nennt für beide Modelle das mittlere Gewicht und die Zahl der Ausgangsimpulse in den letzten 250 ms.
 
 ## Was die Endbilanz verbirgt
 

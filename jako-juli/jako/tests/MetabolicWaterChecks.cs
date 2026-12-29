@@ -65,7 +65,61 @@ namespace Tunek
                     r.WaterChangeMg,r.LowWaterMg,r.LowWaterAt});
             return rows.ToArray();
         }
+        // A and C have the same rates for different lengths. B reverses
+        // both net rates. These exact numbers exercise the integration only.
+        static HeatWaterBalance IntegrateBalance(int[] signedTimes,int steps){
+            var total=new HeatWaterBalance();
+            foreach(int s in signedTimes){
+                var flux=new BodyFlux{MetabolicW=10,WorkOutW=1,DryOutW=s>0?2:8,
+                    EvaporationMgPerSec=2,LatentJPerMg=2,OtherLossMgPerSec=0,GainMgPerSec=s>0?0:4};
+                for(int i=0;i<steps;i++)total=total.Add(Math.Abs(s)/(double)steps,flux);
+            }
+            return total;
+        }
+        static double?[][] BalanceAreaRows(){
+            var rows=new List<double?[]>();
+            foreach(var sequence in new[]{new[]{4,-6,2},new[]{4,2,-6},new[]{-6,4,2},new[]{-6,2,4},
+                new[]{2,4,-6},new[]{2,-6,4},new[]{4,-2,2,-4},new[]{4,-1,1,-1,1,-4}}){
+                var h=IntegrateBalance(sequence,1);
+                rows.Add(new[]{h.StoredJ,h.WaterChangeMg,h.PeakStoredJ,h.LowWaterMg,h.HeatAreaJs,h.WaterAreaMgs,h.JointSeconds});
+            }
+            return rows.ToArray();
+        }
+        static void BalanceAreaChecks(){
+            var expected=new[]{48,108,0,0,108,12,84,90};
+            var times=new[]{8,12,0,0,12,4,12,12};
+            var rows=BalanceAreaRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(r[0]!=0||r[1]!=0||!Near(r[4].Value,expected[i])||
+                    !Near(r[5].Value,expected[i]*2/3.0)||!Near(r[6].Value,times[i]))
+                    throw new Exception("Crossing in interval "+i);
+            }
+            Check(rows[6][2]==rows[7][2]&&rows[6][3]==rows[7][3]&&rows[6][4]!=rows[7][4],
+                "Aynı son ve uç değerlerle bile baz üstündeki ısı ve su açığı alanları ayrılıyor");
+            var sliced=IntegrateBalance(new[]{4,-6,2},16);
+            Check(sliced.HeatAreaJs==48&&sliced.WaterAreaMgs==32&&sliced.JointSeconds==8,
+                "Doğrusal kesişim, aralıklar bölününce süreyi ve alanları koruyor");
+            var zero=new BodyFlux{MetabolicW=0,DryOutW=0,WorkOutW=0,EvaporationMgPerSec=0,
+                OtherLossMgPerSec=0,GainMgPerSec=0};
+            var a=zero;a.DryOutW=1;a.OtherLossMgPerSec=3;
+            var b=zero;b.MetabolicW=1;b.GainMgPerSec=1;
+            var split=new HeatWaterBalance().Add(2,zero).Add(1,a).Add(4,b);
+            Check(split.JointSeconds==2&&Near(split.HeatAreaJs.Value,4.5)&&Near(split.WaterAreaMgs.Value,6),
+                "Ayrı işaret geçişlerinde yalnız örtüşen iki saniye sayılıyor");
+            var plateau=split.Add(3,zero);
+            Check(plateau.JointSeconds==2&&Near(plateau.HeatAreaJs.Value,13.5)&&Near(plateau.WaterAreaMgs.Value,6),
+                "Sabit pozitif ısı bakiyesi alan kazandırıyor, su açığı kapandıktan sonra ortak süre uzamıyor");
+            var u=a;u.WorkOutW=null;
+            var v=a;v.GainMgPerSec=null;
+            var heat=new HeatWaterBalance().Add(1,u).Add(4,b);
+            var water=new HeatWaterBalance().Add(1,v).Add(4,b);
+            Check(heat.HeatAreaJs==null&&heat.JointSeconds==null&&heat.WaterAreaMgs==6&&
+                water.WaterAreaMgs==null&&water.JointSeconds==null&&water.HeatAreaJs==4.5,
+                "Eksik ölçüm yalnız ilgili alanı ve birlikte geçen süreyi belirsiz kılıyor");
+        }
         static void BalanceOrderChecks(){
+            BalanceAreaChecks();
             var rows=BalanceOrderRows(20.08,.528,2.427);
             var ab=rows[1];var ba=rows[3];
             Check(ab[1]==ba[1]&&Near(ab[2].Value,-47.34)&&ab[2]==ba[2]&&

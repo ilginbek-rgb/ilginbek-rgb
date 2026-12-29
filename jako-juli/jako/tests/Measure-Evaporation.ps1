@@ -19,6 +19,10 @@ function Read-RouteValue($records, $quantity) {
         if ($r.unit -ne 'percent' -or $r.basis -ne 'total evaporation' -or $r.statistic -ne 'model estimate') {
             throw 'Unexpected basis for the modelled percentage'
         }
+    } elseif ($quantity -eq 'oxygen_consumption') {
+        if ($r.unit -cne 'mL/(g h)' -or $r.basis -ne 'body mass' -or $r.statistic -ne 'mean') {
+            throw 'Unexpected oxygen units or statistic'
+        }
     } elseif ($r.unit -ne 'mg/(g h)' -or $r.basis -ne 'body mass' -or $r.statistic -ne 'mean') {
         throw 'Unexpected rate units or statistic'
     }
@@ -33,6 +37,13 @@ function Measure-RoutePair($species, $source, $condition, [double]$seconds, [boo
         $_.source_scope -eq 'methods_and_results'
     })
     $total = Read-RouteValue $records 'evaporative_water_loss'
+    $oxygen = $null
+    $ratio = $null
+    if ($estimated) {
+        $oxygen = Read-RouteValue $records 'oxygen_consumption'
+        if ($oxygen -le 0) { throw 'Positive mean oxygen consumption required' }
+        $ratio = $total / $oxygen
+    }
     if ($estimated) {
         $fraction = (Read-RouteValue $records 'cutaneous_fraction') / 100
         if ($fraction -gt 1) { throw 'Invalid percentage' }
@@ -49,6 +60,7 @@ function Measure-RoutePair($species, $source, $condition, [double]$seconds, [boo
         Species = $species; Condition = $condition; Basis = $basis; Seconds = $seconds
         SkinMgPerKg = $m[0]; RespiratoryMgPerKg = $m[1]; EvaporatedMgPerKg = $m[2]
         PublishedRateMgPerGramHour = $total; LatentJPerMg = $LatentJPerMg
+        OxygenMlPerGramHour = $oxygen; RatioOfMeansMgPerMl = $ratio
         EvaporativeJPerKg = $m[3]; StoredJPerKg = $m[4]; WaterChangeMgPerKg = $m[5]
     }
 }

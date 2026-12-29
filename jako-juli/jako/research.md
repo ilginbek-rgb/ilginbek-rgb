@@ -14,6 +14,12 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a third position helps
+
+The [isolated geometry](tests/VariableSpeedChecks.cs) compares two estimates on the same moving or fixed support. The first uses the last two delivered positions. The second takes the change between consecutive 25 ms averages as acceleration and projects from the latest midpoint to now. Neither receives the true speed.
+
+Across [972 comparisons with `-Predict`](tests/Measure-PostForecast.ps1), the three-position estimate reduced the maximum projected top-edge error in 240, increased it in 120 and tied in 612. At 50 ms latency on a horizontally moving branch, with a forecast at 1 s and a ramp from 385 to 450 px/s, the new estimate reaches 450 at 100 ms. At 150 ms it predicts 482.5 because the last delivered samples still show acceleration. The two errors then measure 0.149 px and 0.604 px respectively. This overshoot is why the estimator remains outside the motor controller.
+
 ## Contact at the end of a crossing
 
 During an ordinary step we already checked whether the feet had stopped at a usable point. A flight over an obstacle on the same branch bypassed that check. If the planned endpoint became blocked, recovery could begin even with a usable foothold.

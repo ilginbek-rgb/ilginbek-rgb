@@ -2,6 +2,23 @@
 
 [English](biology.md) · [Deutsch](biology.de.md) · [Türkçe](biology.tr.md) · [CSV](body-evidence.csv)
 
+## Oxygen and evaporation
+
+[Main text, §3a–b](https://pmc.ncbi.nlm.nih.gov/articles/PMC5719167/) · [Supplementary Table 1](https://doi.org/10.6084/m9.figshare.5576827.v1) · [Calculation](tests/Measure-Evaporation.ps1)
+
+| Air °C | Oxygen mL/(g h) ± SEM | Evaporation mg/(g h) ± SEM | Ratio mg/mL |
+|---:|---:|---:|---:|
+| 20 | 2.58 ± 0.050 | 1.28 ± 0.067 | 0.4961 |
+| 30 | 2.29 ± 0.013 | 2.25 ± 0.086 | 0.9825 |
+
+**EN** · Seven male budgerigars, 28 repeated measurements per temperature. The ratio divides the two pooled means in the main text. At 30 °C the four rounded humidity means in the supplement average 2.20 mL/(g h) for oxygen. We retain the reported 2.29 separately. The discrepancy is unresolved. These ratios cannot establish metabolic water production, individual uncertainty or a grey parrot’s water needs.
+
+**DE** · Sieben männliche Wellensittiche, je Temperatur 28 wiederholte Messungen. Der Quotient verwendet die beiden Gesamtmittel des Haupttexts. Bei 30 °C ergeben die vier gerundeten Sauerstoffwerte nach Luftfeuchtigkeit im Anhang im Mittel 2,20 mL/(g h). Wir behalten die publizierten 2,29 getrennt bei. Die Abweichung bleibt ungeklärt. Der Quotient bestimmt weder die Stoffwechselwasserbildung noch die individuelle Unsicherheit oder den Wasserbedarf eines Graupapageis.
+
+**TR** · Yedi erkek muhabbet kuşunda sıcaklık başına 28 tekrarlı ölçüm var. Oran ana metindeki iki toplu ortalamadan hesaplanıyor. 30 °C’de ek tablodaki dört nem grubunun yuvarlanmış oksijen değerleri ortalama 2,20 mL/(g saat) ediyor. Ana metindeki 2,29 değerini ayrı koruduk. Farkın nedeni belirsiz. Bu oran metabolik su üretimini, bireysel belirsizliği veya Afrika grisinin su ihtiyacını vermiyor.
+
+## Evidence table
+
 Each row separates the study sample, the contributors to that result and the structures measured. NA means the source we read did not establish the number. The table records the part we checked. These are comparison data for both projects. Neither program imports them as settings.
 
 Jede Zeile trennt Versuchstiere, Teilstichprobe und gemessene Strukturen. NA bedeutet, dass die geprüfte Quelle die Zahl offenließ. Die Tabelle nennt den gelesenen Abschnitt. Beide Projekte können diese Daten vergleichen. Kein Programm übernimmt sie als Einstellungen.

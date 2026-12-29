@@ -14,6 +14,12 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann eine dritte Position hilft
+
+Die [separate Geometrie](tests/VariableSpeedChecks.cs) vergleicht zwei Schätzungen am selben bewegten oder ruhenden Ast. Die erste nutzt die beiden letzten eingetroffenen Positionen. Die zweite bestimmt die Beschleunigung aus zwei aufeinanderfolgenden 25-ms-Mittelwerten und rechnet vom letzten Intervallmittelpunkt bis zur Gegenwart weiter. Keine der beiden erhält die tatsächliche Geschwindigkeit.
+
+In [972 Vergleichen mit `-Predict`](tests/Measure-PostForecast.ps1) verringerte die dritte Position den maximalen Projektionsfehler der Oberkante 240 Mal und erhöhte ihn 120 Mal. In 612 Fällen blieb er gleich. Beispiel mit 50 ms Verzögerung, horizontal bewegtem Ast und einer Änderung von 385 auf 450 px/s ab Sekunde 1. Nach 100 ms erreicht die neue Schätzung 450. Nach 150 ms liefert sie 482,5, weil die zuletzt eingetroffenen Positionen noch eine Beschleunigung zeigen. Die beiden Fehler betragen dann 0,149 und 0,604 px. Wegen dieses Überschwingens bleibt das Verfahren außerhalb der Bewegungssteuerung.
+
 ## Kontakt am Ende des Flugs
 
 Bei einem Schritt prüften wir bereits, ob die Füße an einer tragfähigen Stelle zum Stehen gekommen waren. Beim Überfliegen eines Hindernisses auf demselben Ast entfiel diese Prüfung. War das geplante Ziel inzwischen blockiert, konnte trotz sicherem Halt ein weiterer Flug beginnen.

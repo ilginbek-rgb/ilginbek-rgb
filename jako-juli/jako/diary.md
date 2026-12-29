@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Where the same 72 pulses land
+
+We held the load and timing fixed and changed which toe received it. In one [model of touch](biology.md#two-inputs-to-one-toe), two contact points on one toe produced 18 output spikes. Splitting them across two toes produced none. The other model stayed silent in both cases. This is a way to distinguish model assumptions.
+
+We also found two [heat and water histories](biology.md#time-above-and-below-baseline) with identical peaks and final balances but different accumulated changes. In a separate [moving branch comparison](research.md#when-a-third-position-helps), estimating acceleration helped in 240 cases and hurt in 120. The isolated build passed 282 targeted checks. No change was made to the running session.
+
 ## 29 December 2026 · Feet already on the wood
 
 When a neighbour moved during landing, the old solver could start another flight with the feet already on the branch. We reproduced the fault in an isolated scene. The revised solver checks the [actual foothold](research.md#contact-at-the-end-of-a-crossing). Across 30 simulated approaches it retained 27 grips and declined three at the edge. The build passed 226 targeted checks. These are geometry results. They cannot establish how often this happens in a live session.
