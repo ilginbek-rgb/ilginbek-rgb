@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The first forecast in a different scene
+
+[Alex transferred a relative size judgement to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) informed a narrower question here. When a different object class is visible at the start, does a word still help predict which other class will appear within six seconds?
+
+The [session memory](src/SightForecast.cs) compares two estimates from the same run of observations. One uses the word and one pools all words. The run needs a single opening class, another word for comparison, and both hits and misses. Predictions freeze before the outcome. A delayed image can still identify the opening if captured before decoding finished. The first eligible outcome after a change is scored once and starts a new run.
+
+| Examples per word | Same association | Reversed association | Pooled |
+|---:|---:|---:|---:|
+| 1 | 0.1111 | 0.4444 | 0.25 |
+| 2 | 0.0625 | 0.5625 | 0.25 |
+| 4 | 0.0278 | 0.6944 | 0.25 |
+| 8 | 0.0100 | 0.8100 | 0.25 |
+
+Lower squared error is better. These are [256 constructed sequences](tests/SightForecastChecks.cs). With eight examples per word the model put 0.9 on the previously reliable outcome. Reversing it exposed that confidence. The [panel](src/CareReading.cs) reports the session comparison only when evidence exists. [Export with `-Change`](tests/Measure-SightForecast.ps1). This measures generalisation of a prediction. It does not show that Jako understands a label.
+
+## A late first shift
+
+The [earlier correction](#half-a-pixel-in-the-direction-of-flight) required an existing record of a small grip shift. A straight flight already revised in the air also has a known braking curve. The [planner](src/RoomTravel.cs) can now check its slope on the first small shift. Launch, turns, loaded contact and obstacle clearance retain their own checks.
+
+At 400 px/s entry speed, the grip first moved 0.1 px after 1.750 s of a two-second approach. Forward speed used to jump from 139.06 to 145.49 px/s. It now stays at 139.06. The next four shifts came 13, 31, 7 and 16 ms apart. Moving the fourth report from 1.801 to 1.822 s raised the ratio above 2.8 and still required replanning.
+
+In [128 simulated reports](tests/ReturnedRailChecks.cs), 126 kept their timing. Across those 126, the largest speed change fell from 7.879 to 0.000105 px/s. The two late controls exceeded the limit in opposite directions of flight. [Export with `-Burst`](tests/Measure-SupportEdge.ps1). [Lovebirds adjust to swinging perches](https://pubmed.ncbi.nlm.nih.gov/40260591/). The times and limits here are model inputs. No live landing was measured.
+
 ## When an earlier sound is still pending
 
 In a [grey parrot study](https://pubmed.ncbi.nlm.nih.gov/8858848/), learning a label depended on the social conditions in which the birds heard it. [Chapter 2](https://ereader.perlego.com/1/book/1812692/8) and [chapter 14](https://ereader.perlego.com/1/book/1812692/20) of *The Alex Studies* inform how we distinguish repeated input from independent evidence. Our ten-second interval is a software choice.

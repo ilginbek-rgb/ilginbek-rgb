@@ -1572,10 +1572,11 @@ namespace Tunek
                     slope2<=2.8*2.8*chord2))return;
                 within&=(measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining<=2.8*2.8*chord2;
             }
-            // The same braking history is available on an axial shift.
-            // Keep the measured guard for a first correction and for
-            // any clock that cannot bound the full incoming tangent.
-            if(!within&&!(direct.Clock.Active&&next.BoundedTangent(chord2)))return;
+            // Even before the first small shift, this straight airborne
+            // revision has the two-part DistanceAtTime curve. Redirect
+            // verified its remaining distance against the displayed pose.
+            // The launch, turns and loaded paths were excluded above.
+            if(!within&&!next.BoundedTangent(chord2))return;
             // A different clock can bring the same path position
             // to a different height. Check the corrected sweep as well.
             // Roll back to the just-planned trajectory if it is too close.

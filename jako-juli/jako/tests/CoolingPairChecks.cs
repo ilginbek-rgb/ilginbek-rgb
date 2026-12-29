@@ -263,7 +263,69 @@ namespace Tunek
                 new Limits(1e-8,1e-8)).Length==0,
                 "6.000 ondalık örnekte bilinen ara enerji korunuyor, ölçülebilir su farkı yuvarlamayla kapanmıyor");
         }
+        static Limits[] MiddleSpeed(Limits height,double shift=0){
+            var air=new Limits(0,2);
+            var first=new HeatWaterBalance.FixedCooling(air,new Limits(-.375,-.125),1,.5,4,1,2);
+            var second=new HeatWaterBalance.FixedCooling(air,new Limits(),1,.5,2,.25,2);
+            return FlightWork.SpeedsFromTotals(1+shift,height,2+shift,first,second,
+                new Limits(1.8125,2.5),new Limits(-.25,.0625));
+        }
+        static double?[][] MiddleSpeedRows(){
+            var rows=new List<double?[]>();
+            for(int a=5;a<=11;a++)for(int b=a;b<=11;b++){
+                double p=a/4.0,q=b/4.0;
+                var bands=MiddleSpeed(new Limits(p/9.81,q/9.81));
+                if(bands.Length==0)rows.Add(new double?[]{p,q,0,null,null});
+                for(int i=0;i<bands.Length;i++)
+                    rows.Add(new double?[]{p,q,i+1,bands[i].Low,bands[i].High});
+            }
+            return rows.ToArray();
+        }
+        // Independent grid in eighths of a joule per kilogram. All endpoints
+        // are quarters here, so even the narrowest gap has a sample.
+        static bool PossibleSpeed(int a,int b,int kinetic){
+            for(int g=2*a;g<=2*b;g++){
+                int m=g+kinetic;
+                int x=2*(16+Math.Max(0,m-8)),y=4*(16+Math.Max(0,16-m));
+                int first=32-x,net=first+32-y/4;
+                if(x<=128&&y<=128&&first>=-24&&first<=-8&&x+y>=116&&x+y<=160&&net>=-16&&net<=4)
+                    return true;
+            }
+            return false;
+        }
+        static void MiddleSpeedChecks(){
+            int valid=0,split=0,rest=0;
+            for(int a=5;a<=11;a++)for(int b=a;b<=11;b++){
+                var bands=MiddleSpeed(new Limits(a/39.24,b/39.24));
+                var lower=MiddleSpeed(new Limits((a-16)/39.24,(b-16)/39.24),-4);
+                int run=0,begin=-1;
+                for(int k=0;k<=11;k++){
+                    if(PossibleSpeed(a,b,k)){if(begin<0)begin=k;continue;}
+                    if(begin<0)continue;
+                    foreach(var trial in new[]{bands,lower}){
+                        if(run>=trial.Length||!Near(trial[run].Low.Value,Math.Sqrt(begin*.25))||
+                            !Near(trial[run].High.Value,Math.Sqrt((k-1)*.25)))
+                            throw new Exception("Speed range "+a+"/"+b+"/"+k);
+                    }
+                    run++;begin=-1;
+                }
+                if(run!=bands.Length||run!=lower.Length)throw new Exception("Extra speed band");
+                if(run>0)valid++;
+                if(run>1)split++;
+                if(run==1&&bands[0].High==0)rest++;
+            }
+            Check(valid==27&&split==6&&rest==2,
+                "28 yükseklik aralığında hız bir kez olanaksız, iki kez yalnız sıfır, altı kez ayrık ve referans kotundan bağımsız");
+            var below=MiddleSpeed(new Limits(null,1.25/9.81));
+            var above=MiddleSpeed(new Limits(1.25/9.81,null));
+            var gap=MiddleSpeed(new Limits(1.25/9.81,(1.75-1e-8)/9.81));
+            Check(below.Length==1&&Near(below[0].Low.Value,Math.Sqrt(.5))&&!below[0].High.HasValue&&
+                above.Length==1&&above[0].Low==0&&Near(above[0].High.Value,Math.Sqrt(2.5))&&
+                gap.Length==2&&gap[0].High<gap[1].Low&&MiddleSpeed(new Limits(2.500001/9.81,null)).Length==0,
+                "Açık yükseklik sınırı, küçük hız boşluğu ve erişilemeyen kot sıfır hızdan ayrılıyor");
+        }
         static void InferredEnergyChecks(){
+            MiddleSpeedChecks();
             RoundedEnergyChecks();
             var rows=InferredEnergyRows();
             Check(rows.Length==8&&rows[5][2]==0&&rows[5][3]==.5&&rows[6][2]==1.5&&

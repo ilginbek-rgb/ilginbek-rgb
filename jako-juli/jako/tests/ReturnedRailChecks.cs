@@ -12,7 +12,7 @@ namespace Tunek
 
         // An airborne geometry only. Compare a stationary support with
         // repeated coordinates corrected before any flight time elapses.
-        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0,double alongStep=0){
+        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0,double alongStep=0,List<double[]> burst=null){
             var axis=slope==0?new Vector(side,0):new Vector(.8*side,.6*slope);
             var goal=new Point()+axis*800;
             ApproachSetup(goal,0,side);
@@ -31,8 +31,10 @@ namespace Tunek
             var seed=b.Seed;var decision=b.Mind.Intention;
             double first=0,advance=0,atSix=0;
             var samples=new List<double>();
-            for(int i=1;i<=7;i++){
-                double age=.25*i;
+            var times=mode==16?new[]{1.750,1.763,1.794,1.801,1.817}:
+                mode==17?new[]{1.750,1.763,1.794,1.822}:null;
+            for(int i=1;i<=(times==null?7:times.Length);i++){
+                double age=times==null?.25*i:times[i-1];
                 b.Elapsed=2+(int)(.325+age);b.Fraction=.325+age-(b.Elapsed-2);
                 double phase=LegProgress(b);
                 var pos=OnPath(goal,AirProgress(phase));
@@ -48,27 +50,28 @@ namespace Tunek
                 // Vary the seventh report around the speed guard. Estimate
                 // the incoming tangent independently of the clock formula.
                 double[] probe=null;
-                if(mode>=11&&mode<=15){
-                    expected+=(i%2==1?1:-1)*(mode==15?axis*alongStep:normal);
-                    if(i==7){
+                if(mode>=11&&mode<=17){
+                    expected+=(i%2==1?1:-1)*(mode>=15?axis*alongStep:normal);
+                    if(i==7||times!=null){
                         if(mode==12)expected-=axis*.47;
                         if(mode==13)expected-=axis*.50;
                         if(mode==14)expected-=axis*.474+normal*.65;
                         var chord=expected-pos;
                         double z=toDepth-priorZ,along=Vector.Multiply(axis,chord);
                         double length=Math.Sqrt(chord.LengthSquared+z*z);
-                        probe=new double[13];
+                        probe=new double[15];
+                        probe[13]=age;probe[14]=mode;
                         probe[10]=slope;
                         probe[0]=Vector.Multiply(expected-goal,axis);
                         probe[1]=Vector.Multiply(expected-goal,normal);
                         for(int k=0;k<2;k++){
-                            double dt=k==0?.025:1e-7;
+                            double dt=k==0?Math.Min(.025,(phase-routeStart)*LegSeconds(b)):1e-7;
                             double u=AirProgress(phase-dt/LegSeconds(b));
                             var step=pos-OnPath(goal,u);
                             double dz=priorZ-DepthAt(u);
                             if(k==1)probe[11]=Vector.Multiply(axis,step)/dt;
-                            probe[2+2*k]=.25*Vector.Multiply(axis,step)/(dt*along);
-                            probe[3+2*k]=.25*Math.Sqrt(step.LengthSquared+dz*dz)/(dt*length);
+                            probe[2+2*k]=(2-age)*Vector.Multiply(axis,step)/(dt*along);
+                            probe[3+2*k]=(2-age)*Math.Sqrt(step.LengthSquared+dz*dz)/(dt*length);
                         }
                         probe[7]=speed;probe[8]=depth?1:0;probe[9]=side;
                     }
@@ -111,7 +114,17 @@ namespace Tunek
                     probe[6]=gripClock.Active?1:0;
                     var u=AirProgress(phase+1e-7/LegSeconds(b));
                     probe[12]=Vector.Multiply(axis,OnPath(goal,u)-pos)/1e-7;
-                    return probe;
+                    if(times==null)return probe;
+                    burst.Add(probe);
+                    if((OnPath(goal,AirProgress(phase))-pos).Length>1e-8||
+                        Math.Abs(DepthAt(AirProgress(phase))-priorZ)>1e-8)
+                        throw new Exception("Jump during late correction");
+                    if(i==times.Length){
+                        if((OnPath(goal,AirProgress(FlightPath.Contact))-goal).Length>1e-8)
+                            throw new Exception("Landing point changed");
+                        return probe;
+                    }
+                    continue;
                 }
                 if(mode==15&&!gripClock.Active)throw new Exception("Early speed guard "+i);
                 if(mode>=6&&mode<=8&&!gripClock.Lateral)
@@ -314,6 +327,35 @@ namespace Tunek
             Check(rows.Length==18&&retained==14&&both==2&&full==2,
                 "18 frenleme örneğinde ortalama hız sınırı aşıyor, anlık hız 14 geçişe izin veriyor ve dördünü eliyor");
         }
+        static double[][] BurstRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1})foreach(int slope in new[]{0,1,-1})
+            foreach(double speed in new[]{250.0,400,475})foreach(bool depth in new[]{false,true}){
+                if(slope!=0&&depth)continue;
+                var b=Fresh();
+                b.Room.ReturnedRail(b,side,speed,16,slope==0?0:2,depth,false,slope==0?0:3,slope,.1,rows);
+            }
+            foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                b.Room.ReturnedRail(b,side,400,17,0,false,false,0,0,.1,rows);
+            }
+            return rows.ToArray();
+        }
+        static void BurstChecks(){
+            var rows=BurstRows();
+            int retained=0;
+            foreach(var r in rows){
+                bool admit=r[4]<=2.8&&r[5]<=2.8;
+                if(!(r[2]>2.8&&r[3]>2.8&&admit==(r[6]==1))||
+                    !admit&&!(r[14]==17&&r[13]==1.822))throw new Exception("Late grip "+String.Join(",",r));
+                if(admit){
+                    if(!(Math.Abs(r[11]-r[12])<.001))throw new Exception("Late forward speed");
+                    retained++;
+                }
+            }
+            Check(rows.Length==128&&retained==126,
+                "Geç başlayan düzensiz dal hareketinde 126 hız korunuyor, iki geçişte gerçek hız sınırı geçiyor");
+        }
         static double[][] AlongBrakingRows(){
             var rows=new List<double[]>();
             foreach(int side in new[]{1,-1})foreach(int slope in new[]{0,1,-1})
@@ -325,6 +367,7 @@ namespace Tunek
             return rows.ToArray();
         }
         static void AlongBrakingChecks(){
+            BurstChecks();
             var rows=AlongBrakingRows();
             int retained=0;
             foreach(var r in rows){

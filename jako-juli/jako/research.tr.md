@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sahne değişince ilk tahmin
+
+[Alex göreli büyüklük karşılaştırmasını yeni durumlara taşıyabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). *The Alex Studies* kitabının [9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) daha dar bir soru çıkardık. Başlangıçta başka bir nesne sınıfı görünüyorsa duyulan sözcük, altı saniye içinde hangi yeni sınıfın belireceğini tahmin etmeye hâlâ yardımcı oluyor mu?
+
+[Oturum belleği](src/SightForecast.cs) aynı gözlem dizisinden iki tahmin çıkarıyor. Biri duyulan sözcüğe dayanıyor, diğeri bütün sözcükleri birlikte değerlendiriyor. Başlangıç görüntüsünde tek sınıf olmalı. Önceki dizide karşılaştırılacak başka bir sözcük bulunmalı ve hedef sınıf bazen belirip bazen görünmemiş olmalı. Tahminler sonuçtan önce sabitleniyor. Sözcük çözülene kadar alınmış bir kare, geç ulaşsa bile başlangıcı belirleyebiliyor. Değişimden sonraki ilk uygun sonuç bir kez puanlanıyor ve yeni diziyi başlatıyor.
+
+| Sözcük başına örnek | İlişki sürerse | İlişki tersine dönerse | Tüm sözcükler birlikte |
+|---:|---:|---:|---:|
+| 1 | 0,1111 | 0,4444 | 0,25 |
+| 2 | 0,0625 | 0,5625 | 0,25 |
+| 4 | 0,0278 | 0,6944 | 0,25 |
+| 8 | 0,0100 | 0,8100 | 0,25 |
+
+Karesel hata ne kadar küçükse tahmin o kadar iyi. [256 yapay dizide](tests/SightForecastChecks.cs) sözcük başına sekiz örnekten sonra model, eskiden hep gerçekleşen sonuca 0,9 olasılık verdi. İlişki tersine dönünce bu güvenin bedeli büyüdü. [Panel](src/CareReading.cs) yeterli veri oluştuğunda oturumdaki karşılaştırmayı gösteriyor. [Verileri `-Change` ile çıkar](tests/Measure-SightForecast.ps1). Bu ölçüm, tahminin başka bir sahnede geçerli olup olmadığını sınar. Sözcüğün anlaşıldığını kanıtlamaz.
+
+## Geç gelen ilk kayma
+
+[Önceki düzeltme](#uçuş-yönünde-yarım-piksel) kavrama noktasının daha önce küçük bir kayma yapmış olmasını gerektiriyordu. Havada yeniden hesaplanmış düz bir yaklaşmanın da yavaşlama eğrisi biliniyor. [Uçuş hesabı](src/RoomTravel.cs) artık ilk küçük kaymada bu eğrinin eğimini kontrol edebiliyor. Kalkış, dönüş, yük taşıyan temas ve engel denetimleri korundu.
+
+İki saniyelik yaklaşmada giriş hızı saniyede 400 pikseldi. Kavrama noktası ilk kez konmaya 250 milisaniye kala 0,1 piksel kaydı. Önceden ileri hız saniyede 139,06 pikselden 145,49’a sıçrıyordu. Şimdi 139,06’da kalıyor. Sonraki dört kayma 13, 31, 7 ve 16 milisaniye arayla geldi. Dördüncü bildirim 1,801 yerine 1,822 saniyede gelince oran 2,8 sınırını geçti ve yol yine hesaplandı.
+
+[128 yapay bildirimin](tests/ReturnedRailChecks.cs) 126’sında zamanlama korundu. Bu 126 örnekte en büyük hız sıçraması 7,879 piksel/saniyeden 0,000105’e düştü. Geç gelen dördüncü bildirim her iki uçuş yönünde de sınırı aştı. [Verileri `-Burst` ile çıkar](tests/Measure-SupportEdge.ps1). [Sevda papağanları sallanan tüneğe yaklaşırken uçuşlarını ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Buradaki süreler ve sınırlar modele ait. Canlı oturumda konma ölçümü yapılmadı.
+
 ## Önceki ses hâlâ sıradayken
 
 [Afrika grileriyle yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/8858848/) kuşların nesne adlarını öğrenmesi sosyal etkileşim koşullarına bağlıydı. *The Alex Studies* kitabının [2. bölümü](https://ereader.perlego.com/1/book/1812692/8) ve [14. bölümü](https://ereader.perlego.com/1/book/1812692/20), tekrarı bağımsız gözlemden ayırırken yol gösterdi. On saniyelik aralığı yazılım için biz seçtik.

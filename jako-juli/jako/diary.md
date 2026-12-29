@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · The first prediction after a change
+
+A sound reliably precedes an object. Then the scene changes. Is the sound still useful? A [new comparison in the observation panel](research.md#the-first-forecast-in-a-different-scene) measures the error on the first prediction after that change. In the synthetic examples, more practice helped when the association held and made the error larger when it reversed.
+
+We also found why a [first shift of just 0.1 px](research.md#a-late-first-shift) could interrupt braking and calculated [which speeds fit a missing measurement](biology.md#two-possible-speed-ranges). The checks used an isolated build. The running session and both birds’ choices were untouched.
+
 ## 30 December 2026 · When a word counts twice
 
 Can a slow audio clip change what Jako learns from the next two? In 72 pairs of synthetic sequences, a delay used to give a repeated word [27 extra chances to predict a visible object class](research.md#when-an-earlier-sound-is-still-pending). Now both runs open 45 forecasts. The timing of the words matters even when the queue is busy.

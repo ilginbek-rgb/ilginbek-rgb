@@ -257,6 +257,46 @@ namespace Tunek
             Array.Resize(ref result,n);
             return result;
         }
+        // Infer the missing intermediate speed from an independent height
+        // interval. Each surviving energy interval projects to kinetic energy
+        // E - g*h. Height may be negative relative to the chosen datum.
+        static double SpeedAt(double kinetic){
+            return kinetic<=double.MaxValue/2?Math.Sqrt(2*kinetic):Math.Sqrt(kinetic)*Math.Sqrt(2);
+        }
+        internal static Limits[] SpeedsFromTotals(double start,Limits height,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second,
+            Limits oxygenMl,Limits netWaterMg){
+            var energies=EnergyFromTotals(start,new Limits(),end,first,second,oxygenMl,netWaterMg);
+            double? floor=Energy(0,height.Low),ceiling=Energy(0,height.High);
+            // The interval can expand enough to close a gap. Keep the
+            // original scale for ties after subtracting the height term.
+            // Compact into the already visited prefix of the array.
+            int n=0;
+            double priorScale=0;
+            foreach(var part in energies){
+                double a=part.Low.Value,b=part.High.Value;
+                double scale=Math.Max(Math.Abs(b),Math.Abs(floor??0));
+                double? upper=null;
+                if(floor.HasValue){
+                    double diff=Checked(b-floor.Value);
+                    if(diff < -ExchangeEpsilon*scale)continue;
+                    upper=Math.Max(0,diff);
+                }
+                double low=ceiling.HasValue?Math.Max(0,Checked(a-ceiling.Value)):0;
+                double tie=ExchangeEpsilon*Math.Max(priorScale,Math.Max(Math.Abs(a),Math.Abs(ceiling??0)));
+                if(n>0&&(!energies[n-1].High.HasValue||low-energies[n-1].High.Value<=tie))
+                    energies[n-1]=new Limits(energies[n-1].Low,upper);
+                else energies[n++]=new Limits(low,upper);
+                priorScale=scale;
+                if(!upper.HasValue)break;
+            }
+            Array.Resize(ref energies,n);
+            for(int i=0;i<n;i++){
+                var k=energies[i];
+                energies[i]=new Limits(SpeedAt(k.Low.Value),k.High.HasValue?(double?)SpeedAt(k.High.Value):null);
+            }
+            return energies;
+        }
         // A lower bound on total oxygen can cut out the middle of
         // the path. Only merge water ranges that really meet. Empty
         // means incompatible, not zero evaporative loss.

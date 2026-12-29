@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Olası iki hız aralığı
+
+Kuş iki uçuş adımı arasında saniyede 1,1 metre hızla gidiyor olabilir mi? Yanıt, yüksekliğini ne kadar kesin bildiğimize bağlı.
+
+[Önceki örnekteki](#aynı-uçuşa-uyan-iki-toplam) ısı, oksijen ve su sınırlarını koruduk. İlk adımda buharlaşan sudan metabolizmanın ürettiği suyu çıkarınca kalan miktarı −0,375 ile −0,125 mg/kg arasında tuttuk. Böylece mekanik enerji için 1,5–1,75 ve 2,25–2,5 J/kg aralıkları kaldı. [Hesap](src/FlightWork.cs) her aralıktan olası yerçekimi potansiyel enerjisini çıkarıyor. Sıfır ve üzerindeki kinetik enerji değerlerinden hızı buluyor. K, kilogram başına joule cinsindeyken v = √(2K).
+
+| Potansiyel enerji (J/kg) | Olası ara hız (m/s) | 1,1 m/s mümkün mü? |
+|---|---|---|
+| 1,25–1,50 | 0–1 veya √1,5–√2,5 | Hayır |
+| 1,25–1,75 | 0–√2,5 | Evet |
+| 2,50 | Yalnızca 0 | Hayır |
+| 2,75 | Çözüm yok | Hayır |
+
+[28 yükseklik aralığının](tests/CoolingPairChecks.cs) altısında iki ayrı hız aralığı kaldı. İkisinde yalnızca sıfır mümkündü, birinde çözüm yoktu. Yüksekliği ölçtüğümüz başlangıç düzlemini değiştirmek sonucu etkilemedi. [Verileri `-Speed` ile çıkar](tests/Measure-Oxygen.ps1).
+
+[Güvercinlerde](https://pubmed.ncbi.nlm.nih.gov/9817828/) kinetik enerji ve konma kuvvetleri, [iki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcak ortamda metabolizma ve buharlaşmayla soğuma incelendi. Buradaki örnek yapay verilerle ve noktasal kütleyle hesaplandı. Aerodinamik enerji giderini kapsamıyor ve uçuş hızını belirlemiyor.
+
 ## Aynı uçuşa uyan iki toplam
 
 Oksijen tüketimi bir uçuş yoluna, su kaybı başka bir yola uyabilir. [Hesap](src/FlightWork.cs) artık iki adım arasındaki hangi enerji değerlerinin her iki gözlemi birlikte açıklayabildiğini buluyor. Olası değerlerin arasındaki boşlukları koruyor.

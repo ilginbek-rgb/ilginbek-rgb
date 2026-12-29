@@ -29,7 +29,8 @@ namespace Tunek
         }
         struct History
         {
-            internal Counts Total;
+            internal Counts Total,Local;
+            internal long Run;
             internal Recent Tail;
             internal Conditional Occurrence,Timing;
         }
@@ -37,6 +38,28 @@ namespace Tunek
         {
             internal bool Valid;
             internal double WithKey,WithoutKey;
+        }
+        // Keep only the current run of one opening class per target.
+        // A word can miss a whole run, so identify runs by the first
+        // completed trial, even if a previous scene returns.
+        struct OpeningRun
+        {
+            internal int Kind;
+            internal long Start;
+            internal Counts All;
+            internal Prediction BeforeChange(History history){
+                // Require a contrast both between sounds and between outcomes.
+                if(Kind==0||All.Hits==0||All.Hits==All.Trials||Start!=history.Run||
+                    history.Local.Trials==All.Trials)return default(Prediction);
+                return new Prediction{Valid=true,WithKey=history.Local.Probability,WithoutKey=All.Probability};
+            }
+            internal void Add(int kind,long index,bool hit,ref History h){
+                if(kind!=Kind){
+                    Kind=kind;Start=index;All=default(Counts);
+                }
+                if(h.Run!=Start){h.Run=Start;h.Local=default(Counts);}
+                All.Add(hit);h.Local.Add(hit);
+            }
         }
         struct Conditional
         {
@@ -108,7 +131,7 @@ namespace Tunek
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
             internal bool Compare,ComparePair;
-            internal Prediction Occurrence,Timing;
+            internal Prediction Occurrence,Timing,Change;
             internal bool? Early;
             internal double? LostAt;
             internal RoomItem Remaining;
@@ -117,6 +140,7 @@ namespace Tunek
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
         readonly Sequence[] sequence=new Sequence[Kinds];
+        readonly OpeningRun[] runs=new OpeningRun[Kinds];
         readonly Counts[] shortPool=new Counts[Kinds];
         readonly Counts[] matched=new Counts[4*Kinds],timed=new Counts[4*Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
@@ -149,6 +173,9 @@ namespace Tunek
         internal long EarlyCount {get;private set;}
         internal long LateCount {get;private set;}
         internal long UncertainCount {get;private set;}
+        internal long Changes {get;private set;}
+        internal double ChangeWordError {get;private set;}
+        internal double ChangePoolError {get;private set;}
         internal long TimedCount {get;private set;}
         internal double TimedWithKeyError {get;private set;}
         internal double TimedWithoutKeyError {get;private set;}
@@ -156,6 +183,7 @@ namespace Tunek
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
             for(int k=1;k<Kinds;k++)sequence[k].Break();
+            Array.Clear(runs,0,runs.Length);
             CloseWindow();
         }
         void CloseWindow(){
@@ -173,6 +201,7 @@ namespace Tunek
             MatchedCount=0;WithKeyError=WithoutKeyError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
+            Changes=0;ChangeWordError=ChangePoolError=0;
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
@@ -199,6 +228,7 @@ namespace Tunek
             // Eligibility and all probabilities are fixed before the outcome.
             for(int k=1;k<Kinds;k++){
                 if(all[k].Hits==0||prior[k].Total.Trials==0||prior[k].Total.Trials>=all[k].Trials)continue;
+                pending[k].Change=runs[k].BeforeChange(prior[k]);
                 pending[k].Timing=prior[k].Timing.Compare(sequence[k].Timings.Context,timed,k);
                 pending[k].Test=true;
                 pending[k].Pooled=all[k].Probability;
@@ -320,18 +350,40 @@ namespace Tunek
             double error=probability-(hit?1:0);
             return error*error;
         }
+        int SingleOpening(){
+            int kind=0;
+            for(int k=1;k<Kinds;k++)if(pending[k].Exclude){
+                if(kind!=0)return 0;
+                kind=k;
+            }
+            return kind;
+        }
+        void CompareChange(int k,int opening,Candidate p,ref History h){
+            if(opening==0){runs[k]=default(OpeningRun);return;}
+            // The final opening can arrive after decode. Only use it to
+            // select the comparison that was frozen before the outcome.
+            if(p.Change.Valid&&opening!=runs[k].Kind){
+                Changes++;
+                ChangeWordError+=(Loss(p.Change.WithKey,p.Confirmed)-ChangeWordError)/Changes;
+                ChangePoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-ChangePoolError)/Changes;
+            }
+            runs[k].Add(opening,Completed+1,p.Confirmed,ref h);
+        }
         void Finish(){
             if(frames<2||!VisualClock.By(end,through+LanguageScenes.SightLifetime)){
                 Interrupt();return;
             }
             History[] own;
             if(!learned.TryGetValue(word,out own))learned.Add(word,own=new History[Kinds]);
+            int opening=SingleOpening();
             for(int k=1;k<Kinds;k++){
                 var p=pending[k];
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
                     sequence[k].Break();
+                    runs[k]=default(OpeningRun);
                     continue;
                 }
+                CompareChange(k,opening,p,ref own[k]);
                 if(p.Test){
                     Scored++;
                     PooledError+=(Loss(p.Pooled,p.Confirmed)-PooledError)/Scored;

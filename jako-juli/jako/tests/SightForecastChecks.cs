@@ -242,7 +242,95 @@ namespace Tunek
             Check(rows.Length==144&&opened==90,
                 "144 dizide önceki sesin çözüm gecikmesi, sözcük tekrarını bağımsız tahmine dönüştürmüyor");
         }
+        // Use the last clear pre-decode frame only to identify the
+        // opening class. No object at the opening is a target hit.
+        static void OpeningRunExample(SightForecast m,int word,double at,int[] kinds,int hits,int late=0){
+            m.Start(word,at-1,at,at,at-.5,kinds);
+            if(late>0)m.Frame(at,OneClass(late),false);
+            m.Frame(at+2,hits>0?OneClass():NoClass,false);
+            m.Frame(at+4,hits>1?OneClass():NoClass,false);
+            m.Frame(at+6,NoClass,false);
+        }
+        static SightForecast TrainedOpening(int n,int anchor,bool reverse,bool order){
+            var m=new SightForecast();
+            for(int j=0;j<2*n;j++){
+                bool first=(j%2==0)^order;
+                OpeningRunExample(m,first?-1:-2,20+15*j,new[]{anchor},first^reverse?2:0);
+            }
+            if(m.Changes!=0)throw new Exception("Unchanged opening");
+            return m;
+        }
+        static double[][] ChangedOpeningRows(){
+            var rows=new List<double[]>();
+            foreach(int n in new[]{1,2,4,8})foreach(int anchor in new[]{8,75})
+            foreach(bool reverse in new[]{false,true})foreach(bool order in new[]{false,true})
+            foreach(int key in new[]{-1,-2})foreach(bool change in new[]{false,true})
+            foreach(bool late in new[]{false,true}){
+                var m=TrainedOpening(n,anchor,reverse,order);
+                int other=83-anchor;
+                bool hit=(key==-1)^reverse^change;
+                OpeningRunExample(m,key,500,new[]{late?anchor:other},hit?2:0,late?other:0);
+                if(m.Changes!=1)throw new Exception("First new context");
+                rows.Add(new[]{(double)n,anchor,order?1:0,reverse?1:0,-key,change?1:0,late?1:0,hit?1:0,
+                    m.ChangeWordError,m.ChangePoolError});
+            }
+            return rows.ToArray();
+        }
+        static void ChangedOpeningDisplay(){
+            var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+            TrendWord(b,'x',true,20);TrendWord(b,'y',false,40);
+            for(int i=0;i<3;i++){
+                double t=100+i*20;
+                At(b,t);CameraView(b,OneClass(i<2?8:75));
+                var e=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                s.Recognized(b,e,new List<HeardWord>{TimedSymbol(i==1?'y':'x',.1,.7)});
+                for(int j=1;j<=6;j++){
+                    At(b,t+j);CameraView(b,i==1?NoClass:OneClass());
+                }
+            }
+            var stamp=s.LastObjectFrame;var input=new CareSignals();
+            var action=b.Action;var seed=b.Seed;var target=b.Target;
+            Func<bool,string> read=fresh=>CareReading.Read(b,stamp,input,fresh,false,stamp,0,false,false,stamp,0).ObjectDetail;
+            string detail=read(true);
+            Check(detail!=null&&detail.Contains("ilk tahmin · 1 karşılaştırma")&&detail==read(true)&&read(false)==null&&
+                b.Seed==seed&&b.Action==action&&b.Target==target&&m.Changes==1&&
+                Near(m.ChangeWordError,1.0/9)&&Near(m.ChangePoolError,.25),
+                "İlk yeni sahneye ait sözcük ve genel hata aynı gözlemi kullanıyor, panel yeni kanıt eklemiyor");
+        }
+        static void ChangedOpeningChecks(){
+            ChangedOpeningDisplay();
+            var rows=ChangedOpeningRows();
+            foreach(var r in rows){
+                double miss=(r[5]==0?1:r[0]+1)/(r[0]+2);
+                if(!Near(miss*miss,r[8])||!Near(.25,r[9]))throw new Exception("Held-out opening loss");
+            }
+            Check(rows.Length==256,
+                "256 dizide açılış sınıfı değişince ilk tahmin eski verilerle sınanıyor, tersine dönen bağ da hesaba katılıyor");
+            for(int mode=0;mode<7;mode++){
+                var m=TrainedOpening(2,8,false,false);
+                if(mode==0)m.Interrupt();
+                if(mode==1)OpeningRunExample(m,-1,100,new int[0],0);
+                if(mode==2)OpeningRunExample(m,-1,100,new[]{8,75},2);
+                if(mode==3)OpeningRunExample(m,-1,100,new[]{75},1);
+                if(mode==4)OpeningRunExample(m,-1,100,new[]{41},2);
+                if(mode==5)OpeningRunExample(m,-1,100,new[]{75},2,8);
+                if(mode==6)OpeningRunExample(m,-3,100,new[]{75},2);
+                if(m.Changes!=0)throw new Exception("Unusable opening "+mode);
+                OpeningRunExample(m,-1,120,new[]{75,75},2);
+                if(m.Changes!=(mode==5?1:0))throw new Exception("Opening reset "+mode);
+            }
+            var run=TrainedOpening(2,8,false,false);
+            OpeningRunExample(run,-1,100,new[]{75},0);
+            OpeningRunExample(run,-2,120,new[]{75},2);
+            OpeningRunExample(run,-1,140,new[]{8},0);
+            Check(run.Changes==2&&Near(run.ChangeWordError,(9.0/16+1.0/9)/2)&&Near(run.ChangePoolError,.25),
+                "İlk sonuç yalnız sonraki açılış için öğreniliyor, geri gelen sınıf eski diziyi canlandırmıyor");
+            run.Clear();
+            Check(run.Changes==0&&run.ChangeWordError==0&&run.ChangePoolError==0,
+                "Oturum bitince değişen açılışların karşılaştırması temizleniyor");
+        }
         static void SightForecastChecks(string dir){
+            ChangedOpeningChecks();
             QueuedWordChecks();
             OpeningSightChecks();
             UnclearOpeningChecks();

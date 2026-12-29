@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Die erste Vorhersage nach einem Wechsel
+
+Auf einen Laut folgt zuverlässig ein Gegenstand. Dann ändert sich die Szene. Hilft der Laut noch? Ein [neuer Vergleich in der Beobachtungsansicht](research.de.md#die-erste-vorhersage-in-einer-anderen-szene) misst den Fehler bei der ersten Vorhersage nach dem Wechsel. In den künstlichen Beispielen half mehr Übung, solange der Zusammenhang bestehen blieb. Kehrte er sich um, wuchs der Fehler.
+
+Wir haben auch geklärt, warum die [erste Verschiebung um 0,1 Pixel](research.de.md#die-erste-verschiebung-kommt-spät) das Bremsen unterbrechen konnte. Und wir haben berechnet, [welche Geschwindigkeiten zu einer Messlücke passen](biology.de.md#zwei-mögliche-geschwindigkeitsbereiche). Alle Prüfungen liefen separat. Die laufende Sitzung und die Entscheidungen beider Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Wenn ein Wort doppelt zählt
 
 Kann eine langsam verarbeitete Tonaufnahme beeinflussen, was Jako aus den nächsten beiden lernt? In 72 Paaren künstlicher Tonfolgen gab eine Verzögerung einem wiederholten Wort bisher [27 zusätzliche Gelegenheiten, eine sichtbare Objektklasse vorherzusagen](research.de.md#wenn-ein-früherer-laut-noch-wartet). Jetzt entstehen in beiden Durchläufen je 45 Vorhersagen.

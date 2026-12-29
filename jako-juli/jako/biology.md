@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two possible speed ranges
+
+A missing speed sample leaves a question. Can a bird be moving at 1.1 m/s between the two steps? The answer depends on how accurately we know its height.
+
+Take the [two-step flight](#one-flight-must-fit-both-totals) with the same heat, oxygen and water limits. Also constrain first-step evaporation minus metabolic production to −0.375 through −0.125 mg/kg. The remaining mechanical energy ranges are 1.5–1.75 and 2.25–2.5 J/kg. The [calculation](src/FlightWork.cs) subtracts the possible gravitational energy from each range and retains nonnegative kinetic energy. It converts each surviving interval using v = √(2K), with K in J/kg.
+
+| Potential energy in J/kg | Possible intermediate speeds in m/s | Is 1.1 possible? |
+|---|---|---|
+| 1.25–1.50 | 0–1 or √1.5–√2.5 | No |
+| 1.25–1.75 | 0–√2.5 | Yes |
+| 2.50 | 0 only | No |
+| 2.75 | No solution | No |
+
+Across [28 height intervals](tests/CoolingPairChecks.cs), six retained a gap, two allowed only zero and one had no solution. Changing the height reference left all results unchanged. [Export with `-Speed`](tests/Measure-Oxygen.ps1).
+
+[Pigeon landing studies](https://pubmed.ncbi.nlm.nih.gov/9817828/) measured kinetic energy and perch forces. [Experiments with mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) measured metabolism and evaporative cooling under heat stress. The numerical example uses synthetic inputs and a point mass. It omits aerodynamic cost and supplies no speed command.
+
 ## One flight must fit both totals
 
 Oxygen use can fit one flight path while water loss fits another. The [calculation](src/FlightWork.cs) now finds which energy levels between two steps explain both observations together. It keeps gaps between possible levels.

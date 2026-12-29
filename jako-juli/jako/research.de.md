@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die erste Vorhersage in einer anderen Szene
+
+[Alex übertrug einen Größenvergleich auf neue Situationen](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) gab den Anstoß zu einer engeren Frage. Wenn zu Beginn eine andere Objektklasse sichtbar ist, hilft ein Wort dann noch vorherzusagen, welche weitere Klasse innerhalb von sechs Sekunden erscheint?
+
+Das [Sitzungsgedächtnis](src/SightForecast.cs) vergleicht zwei Schätzungen aus derselben Beobachtungsreihe. Eine berücksichtigt das Wort, die andere fasst alle Wörter zusammen. Die Reihe braucht eine einzige Objektklasse im Ausgangsbild, ein weiteres Wort zum Vergleich sowie Treffer und Fehlschläge. Die Schätzungen stehen vor dem Ergebnis fest. Ein verspätetes Bild kann das Ausgangsbild noch bestimmen, wenn es vor Abschluss der Worterkennung entstand. Das erste verwertbare Ergebnis nach einem Wechsel zählt einmal und eröffnet die neue Reihe.
+
+| Beispiele pro Wort | Zusammenhang bleibt | Zusammenhang kehrt sich um | Alle Wörter zusammen |
+|---:|---:|---:|---:|
+| 1 | 0,1111 | 0,4444 | 0,25 |
+| 2 | 0,0625 | 0,5625 | 0,25 |
+| 4 | 0,0278 | 0,6944 | 0,25 |
+| 8 | 0,0100 | 0,8100 | 0,25 |
+
+Je kleiner der quadratische Fehler, desto besser. In [256 künstlichen Folgen](tests/SightForecastChecks.cs) setzte das Modell nach acht Beispielen pro Wort die Wahrscheinlichkeit für das bisher zuverlässige Ergebnis auf 0,9. Die Umkehr machte die Folgen dieser Sicherheit sichtbar. Die [Beobachtungsansicht](src/CareReading.cs) zeigt den Vergleich erst bei ausreichenden Daten. [Export mit `-Change`](tests/Measure-SightForecast.ps1). Der Versuch prüft die Übertragbarkeit der Vorhersage. Er belegt kein Wortverständnis.
+
+## Die erste Verschiebung kommt spät
+
+Die [bisherige Korrektur](#ein-halbes-pixel-in-flugrichtung) setzte eine frühere kleine Verschiebung des Griffpunkts voraus. Auch bei einem im Flug neu berechneten geraden Anflug ist die Bremskurve bekannt. Die [Flugplanung](src/RoomTravel.cs) kann ihre Steigung jetzt bei der ersten kleinen Verschiebung prüfen. Für Start, Kurven, belasteten Kontakt und Hindernisse gelten weiterhin die bisherigen Prüfungen.
+
+Bei 400 px/s Anfangsgeschwindigkeit bewegte sich der Griffpunkt erstmals nach 1,750 s eines zweisekündigen Anflugs um 0,1 px. Früher sprang die Vorwärtsgeschwindigkeit von 139,06 auf 145,49 px/s. Jetzt bleibt sie bei 139,06. Die nächsten vier Verschiebungen folgten im Abstand von 13, 31, 7 und 16 ms. Als die vierte Meldung erst nach 1,822 statt 1,801 s kam, überschritt das Verhältnis 2,8. Hier blieb die Neuplanung erforderlich.
+
+Bei [128 simulierten Meldungen](tests/ReturnedRailChecks.cs) blieb in 126 Fällen der Zeitverlauf erhalten. Bei diesen sank der größte Geschwindigkeitssprung von 7,879 auf 0,000105 px/s. Die beiden späten Kontrollfälle überschritten die Grenze in entgegengesetzten Flugrichtungen. [Export mit `-Burst`](tests/Measure-SupportEdge.ps1). [Rosenköpfchen passen den Anflug an eine schwingende Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Zeiten und Grenzwerte stammen hier aus dem Modell. Wir haben keine Landung in der laufenden Sitzung gemessen.
+
 ## Wenn ein früherer Laut noch wartet
 
 In einer [Studie an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) hing das Erlernen von Bezeichnungen von der sozialen Situation ab. [Kapitel 2](https://ereader.perlego.com/1/book/1812692/8) und [Kapitel 14](https://ereader.perlego.com/1/book/1812692/20) aus *The Alex Studies* geben Anhaltspunkte für die Unterscheidung zwischen Wiederholung und unabhängiger Beobachtung. Den Abstand von zehn Sekunden haben wir für die Software gewählt.

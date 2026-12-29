@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei mögliche Geschwindigkeitsbereiche
+
+Könnte der Vogel zwischen zwei Flugabschnitten mit 1,1 m/s unterwegs sein? Die Antwort hängt davon ab, wie genau wir seine Höhe kennen.
+
+Wir übernehmen die Grenzen für Wärme, Sauerstoff und Wasser aus dem [vorigen Beispiel](#ein-flug-muss-zu-beiden-summen-passen). Zusätzlich soll die Verdunstung abzüglich des Stoffwechselwassers im ersten Abschnitt zwischen −0,375 und −0,125 mg/kg liegen. Für die mechanische Energie bleiben 1,5–1,75 und 2,25–2,5 J/kg. Die [Berechnung](src/FlightWork.cs) zieht von jedem Bereich die mögliche Lageenergie ab und behält die nichtnegativen Werte der Bewegungsenergie K in J/kg. Daraus folgt v = √(2K).
+
+| Lageenergie in J/kg | Mögliche Geschwindigkeit in m/s | Sind 1,1 m/s möglich? |
+|---|---|---|
+| 1,25–1,50 | 0–1 oder √1,5–√2,5 | Nein |
+| 1,25–1,75 | 0–√2,5 | Ja |
+| 2,50 | Nur 0 | Nein |
+| 2,75 | Keine Lösung | Nein |
+
+Von [28 Höhenintervallen](tests/CoolingPairChecks.cs) ergaben sechs eine Lücke, zwei ließen nur null zu und eines hatte keine Lösung. Eine Verschiebung der Bezugshöhe änderte kein Ergebnis. [Export mit `-Speed`](tests/Measure-Oxygen.ps1).
+
+[Bei Tauben](https://pubmed.ncbi.nlm.nih.gov/9817828/) wurden Bewegungsenergie und Landekräfte untersucht, [bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) Stoffwechsel und Verdunstungskühlung bei Hitze. Das Rechenbeispiel verwendet künstliche Werte und eine Punktmasse. Es lässt den aerodynamischen Aufwand offen und gibt keine Fluggeschwindigkeit vor.
+
 ## Ein Flug muss zu beiden Summen passen
 
 Der Sauerstoffverbrauch kann zu einem Flugweg passen, der Wasserverlust zu einem anderen. Die [Berechnung](src/FlightWork.cs) ermittelt jetzt, welche Energiewerte zwischen zwei Abschnitten beide Beobachtungen zugleich erklären. Lücken zwischen möglichen Werten bleiben erhalten.

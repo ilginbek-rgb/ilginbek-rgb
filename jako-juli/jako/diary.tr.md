@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Değişimden sonraki ilk tahmin
+
+Bir sesin ardından hep aynı nesne beliriyor. Peki sahne değişince ses hâlâ işe yarıyor mu? [Gözlem panelindeki yeni karşılaştırma](research.tr.md#sahne-değişince-ilk-tahmin) bu değişimden sonraki ilk tahminin hatasını ölçüyor. Yapay örneklerde ilişki sürüyorsa daha çok deneyim hatayı azalttı. İlişki tersine döndüğünde aynı deneyim hatayı büyüttü.
+
+Ayrıca [kavrama noktasının ilk kez 0,1 piksel kaymasının](research.tr.md#geç-gelen-ilk-kayma) yavaşlamayı neden kesintiye uğratabildiğini bulduk. Eksik hız ölçümünün yerine [hangi değerlerin mümkün olduğunu](biology.tr.md#olası-iki-hız-aralığı) hesapladık. Kontroller ayrı kopyada yapıldı. Canlı oturuma ve iki kuşun kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Bir sözcük iki kez sayıldığında
 
 Önceki bir sesin geç çözülmesi, Jako’nun sonraki iki sesten ne öğrenebileceğini değiştirir mi? 72 çift yapay dizide gecikme, tekrarlanan sözcüğe [hangi nesne sınıfının görüneceğini tahmin etmesi için fazladan 27 fırsat](research.tr.md#önceki-ses-hâlâ-sıradayken) veriyordu. Artık gecikme olsa da olmasa da 45 tahmin açılıyor.

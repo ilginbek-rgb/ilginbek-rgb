@@ -223,6 +223,10 @@ namespace Tunek
                 if(after.TimedCount>0)r.ObjectDetail+=string.Format(Tr,
                     "\nSon iki zamanlama aynıyken {0} karşılaştırmada hata\nSözcükle {1:0.000} · Sözcüksüz {2:0.000}",
                     after.TimedCount,after.TimedWithKeyError,after.TimedWithoutKeyError);
+                if(after.Changes>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nBaşlangıç sınıfı değiştikten sonraki ilk tahmin · {0} karşılaştırma"+
+                    "\nSözcükle {1:0.000} · Sözcüksüz {2:0.000}",
+                    after.Changes,after.ChangeWordError,after.ChangePoolError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");
