@@ -14,9 +14,19 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Üç eşik
+
+Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup ekledik. Farklı eşikler kullanma fikri [hayvanlardaki ölçümlere](body-evidence.md) dayanıyor. Kazançları biz seçtik. Bu sinyaller kararlara veya öğrenmeye aktarılmıyor.
+
+[Karşılaştırmada](tests/PlantarRangeChecks.cs) tek parmağın üç yastığına aynı yükü verdik. 0 ile 1 arasında 0,05 adımla 21 ayrı sabit yük denedik. Bir saniyenin ardından art arda dört kez 250 ms ölçtük. İlk aralıkta 0,05 yükte düşük, eski ve yüksek eşikli aktarım hücreleri **11 / 0 / 0** atım verdi. 0,75 yükte **41 / 35 / 27**, 0,90 yükte **41 / 35 / 30** gördük. İki yükün dörder okumalık kümelerinde ortak bir örüntü bulunmasını çakışma saydık. 210 yük çiftinde eski kanal 29, üçlü okuma 3 çakışma verdi. Kalan çiftler 0,10 ile 0,15, 0,75 ile 0,80 ve 0,85 ile 0,90 oldu. Yük artınca atım sayısı düşebiliyor. Sayıları toplamak ayrıntıyı kaybettirir. Bu deney canlı Jako’nun tanıma başarısını ölçmüyor.
+
+**Konma noktasının kayması.** [Ayrı geometri hesabında](tests/Measure-RevisedSupport.ps1) varış noktasını iki eksende de −88, 0 veya +88 piksel kaydırdık. Her iki tahmin aynı yeni doğru parçasını, 176 piksellik gövde kutusunu, 0,31 başlangıç evresini ve kalan 3,2 saniyeyi kullanıyor. Biri eski giriş oranını 1’de tutuyor. Diğeri 385 piksel/sn yatay hızı yeni doğrultuya yansıtıp kalan mesafe ve süreye göre oranlıyor. 729 noktada gövdenin üst sınırındaki en büyük fark 0,5171 piksel oldu. Destek 88 piksel yaklaşmıştı ve ölçüm yolun %73,75’indeydi. Destek kaymadığında fark sıfırdı. Hesap tek bir yer değişimini ayırıyor. Sürekli hareket eden dalı ve engel kararlarını sınamadık.
+
+**Tekrar** · Windows PowerShell 5.1’de [Measure-PlantarRange.ps1](tests/Measure-PlantarRange.ps1) ve [Measure-RevisedSupport.ps1](tests/Measure-RevisedSupport.ps1) dosyalarına `-ChecksFolder` ile kontrol klasörünü ver. Aşağıdaki çizim ilk üç kanalı gösteriyor.
+
 ## Yük ve yük değişimi
 
-[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L116) görebilirsin.
+[Biyolojik bulgular](biology.tr.md) bası ile basıdaki değişimi ayırmamıza fikir verdi. [Yeni devre](src/PlantarAfferents.cs) duruş sistemine ulaşan 24 yastık ölçümünü okuyor. Hareket komutu üretemiyor. Kaynak sürümünde sonuçları [ayak teması satırının açıklamasında](src/CareReading.cs#L107-L119) görebilirsin.
 
 ![Bir parmak, üç kanal ve her biri çeyrek saniye süren yedi pencere.](plantar.svg)
 

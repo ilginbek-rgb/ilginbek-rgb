@@ -1,0 +1,11 @@
+quantity,species,animals_in_study,animals_in_result,observations,condition,value,unit,basis,statistic,uncertainty,uncertainty_type,source_scope,location,source
+brain_neurons,Psittacus erithacus,2,2,2 brains,whole brain,1565.93,million neurons,brain,mean,,,supplement_checked,S1,https://doi.org/10.1073/pnas.1517131113
+mechanical_threshold_min,Gallus gallus domesticus,NA,NA,group IV ankle units,probe on joint capsule,0.6,g as reported,probe load,range minimum,,,abstract,abstract,https://pubmed.ncbi.nlm.nih.gov/1436491/
+mechanical_threshold_max,Gallus gallus domesticus,NA,NA,group IV ankle units,probe on joint capsule,60,g as reported,probe load,range maximum,,,abstract,abstract,https://pubmed.ncbi.nlm.nih.gov/1436491/
+vibration_threshold,Columba livia,22,NA,5 sciatic nerve fibres,intact shank and sole vibration at 500 Hz,0.08,um,displacement,mean,,,full_text,Fig 7 and text,https://doi.org/10.1007/BF00199487
+flight_metabolic_power,Nymphicus hollandicus,5,3,3 birds,wind tunnel 6 m/s,156.9,W/kg,body mass,mean,8.0,SE,figure_checked,Fig 2D,https://doi.org/10.1242/jeb.035717
+flight_metabolic_power,Nymphicus hollandicus,5,5,5 birds,wind tunnel 10 m/s,138.6,W/kg,body mass,mean,8.2,SE,figure_checked,Fig 2D,https://doi.org/10.1242/jeb.035717
+pectoral_mechanical_power,Nymphicus hollandicus,5,5,5 birds,flapping flight 5 m/s,73.5,W/kg,pectoralis mass,mean,10.1,SD,table_checked,Table 2,https://doi.org/10.1242/jeb.00272
+pectoral_mechanical_power,Nymphicus hollandicus,5,5,5 birds,flapping flight 13 m/s,155.6,W/kg,pectoralis mass,mean,29.2,SD,table_checked,Table 2,https://doi.org/10.1242/jeb.00272
+evaporative_water_loss,Melopsittacus undulatus,2,2,2 birds,level flight 35 km/h at 18-20 C for 20 min,20.4,mg/(g h),body mass,reported rate,,,abstract,abstract,https://doi.org/10.1242/jeb.48.1.67
+net_water_loss,Melopsittacus undulatus,2,2,2 birds,level flight 35 km/h at 18-20 C for 20 min,11,mg/(g h),body mass,reported rate,,,abstract,abstract,https://doi.org/10.1242/jeb.48.1.67

@@ -14,9 +14,19 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Three thresholds
+
+We kept the original sustained channel and added a more sensitive and a less sensitive population. [The animal evidence](body-evidence.md) motivates different thresholds. We chose the gains. The signals do not enter decisions or learning.
+
+[The comparison](tests/PlantarRangeChecks.cs) applies 21 constant loads from 0 to 1 in steps of 0.05 to all three pads of one digit. After one second the model reports four successive 250 ms windows. In the first window, a load of 0.05 gave **11 / 0 / 0** spikes in low, original and high threshold relays. At 0.75 the pattern was **41 / 35 / 27**, at 0.90 it was **41 / 35 / 30**. Within a window each load has one pattern. Across windows, call two loads ambiguous if any of their four patterns coincide. Of 210 pairs, 29 overlapped in the original count and 3 in the triplet. Those were 0.10 with 0.15, 0.75 with 0.80 and 0.85 with 0.90. Counts can fall as load rises. Summing them would lose information. These are synthetic distinctions, with no recognition score for a live bird.
+
+**A shift of the landing point.** [A separate geometry calculation](tests/Measure-RevisedSupport.ps1) shifts a target by −88, 0 or +88 px on each axis. At each revised position, both forecasts use the same straight segment, a 176 px box, a starting phase of 0.31 and 3.2 s remaining. One keeps the old entry rate of 1. The other projects the same 385 px/s horizontal velocity onto the new segment and normalizes it by the remaining distance and time. Across 729 positions the largest change in projected body top was 0.5171 px. The support was 88 px nearer at 73.75% of the route. With the endpoint unchanged, both estimates agreed. This isolates a single change of endpoint. A continuously moving branch and obstacle decisions remain untested.
+
+**Repeat** · Pass the test folder to [Measure-PlantarRange.ps1](tests/Measure-PlantarRange.ps1) and [Measure-RevisedSupport.ps1](tests/Measure-RevisedSupport.ps1) with `-ChecksFolder` in Windows PowerShell 5.1. The figure below still describes the original three paths.
+
 ## A load and its change
 
-[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L116).
+[The biological evidence](biology.md) suggested separating pressure from changes in pressure. The [new circuit](src/PlantarAfferents.cs) observes the same 24 pad measurements that reach the posture system. It cannot issue a motor command. The source version shows its output in the [foot-contact tooltip](src/CareReading.cs#L107-L119).
 
 ![One digit, three channels and seven quarter-second windows.](plantar.svg)
 

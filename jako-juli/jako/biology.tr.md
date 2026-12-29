@@ -6,6 +6,10 @@
 
 **Bir parmak dal hakkında ne anlatabilir?** Basınç artık artmasa bile parmak hâlâ yük taşıyabilir. Temas geometrisinden bu iki sinyali ve yükün azalmasını ayrı hesaplıyoruz. Sinyaller şimdilik yalnızca izleme paneline gidiyor. Bu küçük devre, doku mekaniği ile duyu hücrelerini birleştiren ilk adım.
 
+[Ortak ölçümler](body-evidence.md) · [Eşik karşılaştırması](research.tr.md#üç-eşik)
+
+Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
+
 ## Afrika grilerinde doğrudan ölçülenler
 
 | Kaynak | Bulgular | Açık kalan soru |
@@ -31,9 +35,9 @@
 
 1. [Parmak geometrisi](src/BirdMotion.cs#L160-L185) 24 noktanın her biri için yükü hesaplıyor. Dalın ucunda yalnızca ahşabın üzerine denk gelen kısım hesaba katılıyor. Ölçüm eksikse sinyal kesiliyor. Sıfır ölçüldüğünde yastık üzerindeki yükün kalktığını biliyoruz.
 2. Modelde dokunun şekil değişimi yükü izliyor. Daha yavaş değişen bir referans da dokuyu izliyor. Aralarındaki farkın işareti yükün artmasını ve azalmasını ayırıyor. Sürekli bası kanalı doğrudan doku değişimini alıyor.
-3. [72 duyu hücresi](src/PlantarAfferents.cs) gelen sinyali biriktiriyor, eşiğe ulaştığında atım üretiyor. Kısa bir iletim gecikmesinden sonra sinapsın iletkenliği artıp zamanla sönüyor. 24 aktarım hücresinin her biri aynı parmakta, aynı kanala ait üç yastığın sinyalini alıyor.
+3. [120 duyu hücresi](src/PlantarAfferents.cs) gelen sinyali biriktiriyor, eşiğe ulaştığında atım üretiyor. Kısa bir iletim gecikmesinden sonra sinapsın iletkenliği artıp zamanla sönüyor. 40 aktarım hücresinin her biri aynı parmakta, aynı kanala ait üç yastığın sinyalini alıyor.
 4. Panelde ayak teması satırının üzerine gelince iki ayak için son kesintisiz 250 milisaniyedeki aktarım atımlarını ayrı görebilirsin. Paneli yeniden okumak süreyi ilerletmiyor. 125 milisaniyeyi aşan boşlukta yeni bir ölçüm penceresi gerekiyor.
 
-**Varsayımlar.** Hesap adımı 1 ms. Doku ve referansın zaman sabitleri 12 ve 60 ms. Hücre zarının zaman sabiti 10 ms. Atımdan sonra hücre dört adım boyunca tekrar ateşleyemiyor. İletim 3 ms sürüyor. Sinaptik iletkenlik 12 ms zaman sabitiyle sönüyor. Bası kanalının kazancı 6, iki değişim kanalının kazancı 12. Bu değerlerin hepsi model için seçildi. Devrenin karar, öğrenme, beslenme, uyku veya üremeye doğrudan bir çıkışı yok.
+**Varsayımlar.** Hesap adımı 1 ms. Doku ve referansın zaman sabitleri 12 ve 60 ms. Hücre zarının zaman sabiti 10 ms. Atımdan sonra hücre dört adım boyunca tekrar ateşleyemiyor. İletim 3 ms sürüyor. Sinaptik iletkenlik 12 ms zaman sabitiyle sönüyor. Sürekli bası kanallarının kazançları 24, 6 ve 2,25. İki değişim kanalının kazancı 12. Bu değerlerin hepsi model için seçildi. Devrenin karar, öğrenme, beslenme, uyku veya üremeye doğrudan bir çıkışı yok.
 
 **Hangi veriler eksik?** Bilinen yükler ve örnekleme hızları altında dokunun şekil değişimini ve sinir etkinliğini gösteren bağımsız ölçümlere ihtiyacımız var. Önce aynı parametrelerin daha önce görmediğimiz bir yük değişimini öngörebildiğini göstermek gerekiyor. Sonra enerji, ısı ve suyu birlikte hesaplayıp dengeyi sınamak istiyoruz. Bu aşamaya kadar yeni sinyaller [mevcut beden durumunu](src/VitalState.cs) değiştirmeyecek. Bu çalışmalardan bütün hücrelerin haritasını, Afrika grisinin eksiksiz bağlantı ağını veya bir kuşun bireysel anılarını çıkarmak mümkün değil.

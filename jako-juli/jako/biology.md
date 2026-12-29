@@ -6,6 +6,10 @@
 
 **What can Jako’s foot tell him about a branch?** A digit can still be carrying weight after its load has stopped increasing. We now calculate both signals from the contact geometry, plus a third for unloading. They end at a read-only display. This is the first small circuit in a larger effort to connect tissue mechanics, sensory cells and physiology.
 
+[Shared measurements](body-evidence.md) · [Threshold comparison](research.md#three-thresholds)
+
+Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
+
 ## What has been measured in African greys
 
 | Evidence | What it constrains | What remains unknown |
@@ -31,9 +35,9 @@ The top line is a synthetic normalized load on three pads of one digit. The numb
 
 1. For each of 24 sites, [digit geometry](src/BirdMotion.cs#L160-L185) gives a load between zero and one. Where the toe hangs over an edge, only the part above wood counts. A missing measurement breaks the signal. A measured zero explicitly unloads the pad.
 2. A simulated tissue deformation follows that input. A slower reference follows the deformation. The signed difference separates loading from unloading. The sustained channel sees the deformation itself.
-3. [72 sensory cells](src/PlantarAfferents.cs) integrate their inputs and fire at a threshold. A pulse travels through a delay and a decaying synapse. Three pads feed each of the 24 relay cells, separately for each digit and channel.
+3. [120 sensory cells](src/PlantarAfferents.cs) integrate their inputs and fire at a threshold. A pulse travels through a delay and a decaying synapse. Three pads feed each of the 40 relay cells, separately for each digit and channel.
 4. The tooltip for foot contact shows relay counts for the last complete 250 ms of measurements, separately for both feet. A repeated display read adds no time. A gap longer than 125 ms requires a fresh window.
 
-**Assumptions.** The time step is 1 ms. Tissue and reference relaxation times are 12 and 60 ms. Membrane relaxation is 10 ms, followed after a spike by four refractory ticks. Transmission takes 3 ms and synaptic conductance decays with a 12 ms time constant. Gains are 6 for sustained load and 12 for either polarity of change. Each number is a simulation choice. The cells have no direct output to action selection, learning, feeding, sleep or reproduction.
+**Assumptions.** The time step is 1 ms. Tissue and reference relaxation times are 12 and 60 ms. Membrane relaxation is 10 ms, followed after a spike by four refractory ticks. Transmission takes 3 ms and synaptic conductance decays with a 12 ms time constant. Gains are 24, 6 and 2.25 for sustained load and 12 for either polarity of change. Each number is a simulation choice. The cells have no direct output to action selection, learning, feeding, sleep or reproduction.
 
 **What would change our confidence?** We need independent measurements of pad deformation and neural activity at known loads and sampling rates. First check whether the same parameters predict an unseen load profile. Next, model energy, heat and water together and check conservation before linking any new signals to [existing physiological state](src/VitalState.cs). A complete cellular map, a grey-specific connectome and individual memories cannot be recovered from these studies.

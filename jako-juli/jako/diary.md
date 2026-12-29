@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Three thresholds for one toe
+
+[Claude Code’s independent check](../juli/app/scripts/plantar-port.mjs) showed a blind spot. A little weight could produce exactly the same silence as none. At stronger loads, quite different inputs could also give the same count.
+
+We kept the original signal and added two sensitivities at every pad. In [four synthetic windows](research.md#three-thresholds), the old channel gave 9, 9, 9 and 10 distinct counts for 21 loads. The three readings together gave 19, 19, 20 and 19 distinct patterns. Some loads still overlap. The panel reports each group separately. Neither bird received a cue. All 4,223 Windows checks passed in a separate build.
+
 ## 29 December 2026 · A branch under one toe
 
 Imagine Jako settling onto a perch. The wood is still pressing against the toe, but the pressure has stopped rising. Can the model tell those two things apart?

@@ -111,6 +111,9 @@ namespace Tunek
                     r.FootDetail+="\nSürekli bası  "+pads.Pulses(0,0)+" / "+pads.Pulses(1,0)+
                         "    Artış  "+pads.Pulses(0,1)+" / "+pads.Pulses(1,1)+
                         "    Azalış  "+pads.Pulses(0,2)+" / "+pads.Pulses(1,2);
+                    r.FootDetail+="\nDüşük eşik  "+pads.Pulses(0,PlantarAfferents.Sensitive)+" / "+pads.Pulses(1,PlantarAfferents.Sensitive)+
+                        "    Yüksek eşik  "+pads.Pulses(0,PlantarAfferents.Resistant)+" / "+pads.Pulses(1,PlantarAfferents.Resistant);
+                    r.FootDetail+="\nEşik grupları aynı yükü ayrı ayrı ölçer. Atımlar toplanmaz.";
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }

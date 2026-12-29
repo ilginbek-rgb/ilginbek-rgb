@@ -6,6 +6,10 @@
 
 **Was verrät der Fuß über den Ast?** Eine Zehe trägt weiterhin Gewicht, auch wenn ihre Belastung nicht mehr steigt. Wir berechnen jetzt beide Signale aus der Kontaktgeometrie und ein drittes für die Entlastung. Sie enden in einer reinen Anzeige. Dieser erste kleine Schaltkreis verbindet die Mechanik des Gewebes mit sensorischen Zellen.
 
+[Gemeinsame Messwerte](body-evidence.md) · [Vergleich](research.de.md#drei-schwellen)
+
+Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
+
 ## Messungen an Graupapageien
 
 | Quelle | Befund | Offene Frage |
@@ -31,9 +35,9 @@ Oben verläuft eine künstliche normierte Last an drei Polstern einer Zehe. In j
 
 1. Die [Geometrie der Zehe](src/BirdMotion.cs#L160-L185) liefert für jede der 24 Stellen eine Last zwischen null und eins. Am Astende zählt nur der Teil über dem Holz. Eine fehlende Messung unterbricht das Signal. Eine gemessene Null entlastet das Polster.
 2. Die simulierte Verformung des Gewebes folgt der Last. Eine langsamere Referenz folgt dieser Verformung. Das Vorzeichen der Differenz trennt Belastung und Entlastung. Der dauerhafte Kanal erhält die Verformung selbst.
-3. [72 sensorische Zellen](src/PlantarAfferents.cs) integrieren ihre Eingänge und feuern an einer Schwelle. Auf eine Verzögerung folgt eine abklingende synaptische Leitfähigkeit. Jede der 24 nachgeschalteten Zellen erhält Signale von drei Polstern derselben Zehe und desselben Kanals.
+3. [120 sensorische Zellen](src/PlantarAfferents.cs) integrieren ihre Eingänge und feuern an einer Schwelle. Auf eine Verzögerung folgt eine abklingende synaptische Leitfähigkeit. Jede der 40 nachgeschalteten Zellen erhält Signale von drei Polstern derselben Zehe und desselben Kanals.
 4. Der Hinweistext beim Fußkontakt zeigt für jeden Fuß die Impulse der letzten vollständig gemessenen 250 ms. Erneutes Lesen lässt keine Zeit verstreichen. Nach einer Lücke von mehr als 125 ms beginnt ein neues Messfenster.
 
-**Annahmen.** Der Zeitschritt beträgt 1 ms. Die Zeitkonstanten für Gewebe und Referenz liegen bei 12 und 60 ms, für die Membran bei 10 ms. Nach einem Impuls folgen vier refraktäre Schritte. Die Übertragung dauert 3 ms. Die synaptische Leitfähigkeit klingt mit einer Zeitkonstante von 12 ms ab. Die Verstärkung beträgt 6 für die Dauerlast und 12 für beide Änderungsrichtungen. Alle Werte sind Modellannahmen. Dieser Schaltkreis hat keinen direkten Ausgang zu Verhalten, Lernen, Fressen, Schlaf oder Fortpflanzung.
+**Annahmen.** Der Zeitschritt beträgt 1 ms. Die Zeitkonstanten für Gewebe und Referenz liegen bei 12 und 60 ms, für die Membran bei 10 ms. Nach einem Impuls folgen vier refraktäre Schritte. Die Übertragung dauert 3 ms. Die synaptische Leitfähigkeit klingt mit einer Zeitkonstante von 12 ms ab. Die Verstärkungen betragen 24, 6 und 2,25 für Dauerlast und 12 für beide Änderungsrichtungen. Alle Werte sind Modellannahmen. Dieser Schaltkreis hat keinen direkten Ausgang zu Verhalten, Lernen, Fressen, Schlaf oder Fortpflanzung.
 
 **Was fehlt?** Zur Kalibrierung benötigen wir unabhängige Messungen von Gewebeverformung und Nervenaktivität bei bekannten Lasten und Abtastraten. Zuerst muss dasselbe Modell einen neuen Lastverlauf vorhersagen. Als Nächstes sollen Energie, Wärme und Wasser gemeinsam bilanziert werden, bevor neue Signale den [bestehenden Körperzustand](src/VitalState.cs) beeinflussen. Die Studien liefern keine vollständige Zellkarte, kein vollständiges Konnektom und keine individuellen Erinnerungen.

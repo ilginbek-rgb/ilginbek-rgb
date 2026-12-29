@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Bir parmakta üç eşik
+
+[Claude Code’un bağımsız hesabı](../juli/app/scripts/plantar-port.mjs) bir açığı gösterdi. Hafifçe yük binen bir parmakla boşta duran bir parmak aynı sessizliği verebiliyordu. Yük arttığında da farklı değerler bazen aynı atım sayısını üretiyordu.
+
+İlk sinyali koruyup her yastığa iki farklı duyarlılık ekledik. [Dört yapay ölçüm aralığında](research.tr.md#üç-eşik) 21 ayrı yük için eski kanal sırasıyla 9, 9, 9 ve 10 farklı sonuç verdi. Üçlü okumada 19, 19, 20 ve 19 ayrı örüntü gördük. Bazı yükler hâlâ karışıyor. Panel her grubu ayrı gösteriyor. İki kuşa da uyaran vermedik. Ayrı derlemede 4.223 kontrol geçti.
+
 ## 29 Aralık 2026 · Bir parmağın altındaki dal
 
 Jako’nun dala yerleştiğini düşünelim. Ahşap hâlâ parmağına basıyor ama basınç artık artmıyor. Model bu ikisini ayırt edebiliyor mu?

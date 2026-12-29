@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Drei Schwellen für eine Zehe
+
+[Claude Codes unabhängige Rechnung](../juli/app/scripts/plantar-port.mjs) zeigte eine Lücke. Eine leichte Belastung konnte genauso wenig Impulse auslösen wie gar keine. Auch bei stärkerer Belastung ergaben verschiedene Werte mitunter dieselbe Zahl.
+
+Wir behielten das erste Signal bei und ergänzten an jedem Polster zwei Empfindlichkeiten. In [vier simulierten Zeitfenstern](research.de.md#drei-schwellen) lieferte der alte Kanal für 21 Lasten 9, 9, 9 und 10 verschiedene Werte. Mit drei Kanälen ergaben sich 19, 19, 20 und 19 Muster. Manche Lasten bleiben mehrdeutig. Die Anzeige zeigt jede Gruppe einzeln. Beide Vögel blieben ungestört. Im getrennten Testlauf bestanden 4.223 Prüfungen.
+
 ## 29. Dezember 2026 · Ein Ast unter einer Zehe
 
 Stellen wir uns vor, Jako lässt sich auf einem Ast nieder. Das Holz drückt noch gegen die Zehe, doch der Druck steigt nicht mehr. Kann das Modell diese beiden Dinge auseinanderhalten?

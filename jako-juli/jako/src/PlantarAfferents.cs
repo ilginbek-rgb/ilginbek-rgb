@@ -7,7 +7,10 @@ namespace Tunek
     // membrane constant is implied by these engineering parameters.
     internal sealed class PlantarAfferents
     {
-        internal const int Pads=2*GripMemory.Pads,Channels=3,WindowMs=250;
+        internal const int Pads=2*GripMemory.Pads,WindowMs=250;
+        // Indices 0,1,2 retain the original tonic and signed-change paths.
+        // Two additional tonic populations share strain, never membrane state.
+        internal const int Sensitive=3,Resistant=4,Channels=5;
         internal const int DelayMs=3,DeadMs=4;
         internal const double Step=.001,MaxGap=.125;
         static readonly double Skin=1-Math.Exp(-Step/.012);
@@ -41,7 +44,7 @@ namespace Tunek
         }
 
         // Per pad: deformable tissue and a slower reference for the two
-        // polarities of change. Per digit: three separate relay cells,
+        // polarities of change. Per digit: five separate relay cells,
         // each receiving that channel from the three local pads only.
         readonly double[] anchor=new double[Pads],strain=new double[Pads],reference=new double[Pads];
         readonly Cell[] sensors=new Cell[Pads*Channels],relay=new Cell[Pads/3*Channels];
@@ -108,6 +111,10 @@ namespace Tunek
                 Send(i*Channels,6*strain[i]);
                 Send(i*Channels+1,12*Math.Max(0,change));
                 Send(i*Channels+2,12*Math.Max(0,-change));
+                // Steady input above 1/gain can reach threshold. A broad
+                // overlap keeps a load observable as one population saturates.
+                Send(i*Channels+Sensitive,24*strain[i]);
+                Send(i*Channels+Resistant,2.25*strain[i]);
             }
             for(int digit=0;digit<Pads/3;digit++){
                 for(int c=0;c<Channels;c++){

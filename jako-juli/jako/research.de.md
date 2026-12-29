@@ -14,9 +14,19 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Drei Schwellen
+
+Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwelle. Die Idee stammt aus [Messungen an Vögeln](body-evidence.md). Die Verstärkungen haben wir gewählt. Die Signale fließen weder in Entscheidungen noch ins Lernen ein.
+
+[Der Vergleich](tests/PlantarRangeChecks.cs) belastet die drei Polster einer Zehe gleichmäßig mit 21 konstanten Werten von 0 bis 1 in Schritten von 0,05. Nach einer Sekunde folgen vier Zeitfenster von je 250 ms. Bei 0,05 Last feuerten im ersten Fenster die Schaltzellen mit niedriger, bisheriger und hoher Schwelle **11 / 0 / 0** Impulse. Bei 0,75 waren es **41 / 35 / 27**, bei 0,90 **41 / 35 / 30**. Überschneiden sich die vier Muster zweier Lasten mindestens einmal, gilt das Paar als mehrdeutig. Von 210 Paaren blieben mit dem bisherigen Kanal 29 und mit den drei Kanälen 3 mehrdeutig. Es waren 0,10 und 0,15, 0,75 und 0,80 sowie 0,85 und 0,90. Die Impulszahl kann mit steigender Last sinken. Beim Addieren ginge Information verloren. Die Rechnung misst kein Erkennen beim laufenden Vogel.
+
+**Ein verschobener Landeplatz.** [Eine getrennte Geometrieprobe](tests/Measure-RevisedSupport.ps1) verschiebt den Zielpunkt je Achse um −88, 0 oder +88 Pixel. Beide Prognosen nutzen dieselbe neue Gerade, einen 176 Pixel hohen Körperrahmen, Startphase 0,31 und 3,2 s Restzeit. Eine behält den alten Eingangsfaktor 1. Die andere projiziert die horizontale Geschwindigkeit von 385 Pixel/s auf die neue Richtung und normiert sie mit Reststrecke und Restzeit. An 729 Punkten änderte sich die Oberkante um höchstens 0,5171 Pixel. Die Stütze lag 88 Pixel näher, der Messpunkt bei 73,75 % der Strecke. Ohne Verschiebung war die Differenz null. Wir verglichen eine einzelne Verschiebung. Ein fortlaufend bewegter Ast und Entscheidungen über Hindernisse bleiben offen.
+
+**Wiederholen** · In Windows PowerShell 5.1 den Prüfungsordner mit `-ChecksFolder` an [Measure-PlantarRange.ps1](tests/Measure-PlantarRange.ps1) und [Measure-RevisedSupport.ps1](tests/Measure-RevisedSupport.ps1) übergeben. Die folgende Grafik zeigt die ersten drei Kanäle.
+
 ## Last und Lastwechsel
 
-[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L116).
+[Die biologischen Befunde](biology.de.md) legten nahe, Druck und Druckänderung getrennt zu erfassen. Der [neue Schaltkreis](src/PlantarAfferents.cs) liest dieselben 24 Polstersignale wie die Haltungsregelung. Er kann keinen Bewegungsbefehl geben. In der Quellversion erscheinen seine Werte im [Hinweistext zum Fußkontakt](src/CareReading.cs#L107-L119).
 
 ![Eine Zehe, drei Kanäle und sieben Zeitfenster von je einer Viertelsekunde.](plantar.svg)
 
