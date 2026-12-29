@@ -39,7 +39,7 @@ namespace Tunek
         internal double Tangent(double u){return 6*delta*u*(1-u);}
     }
 
-    // Continuation of an already revised, level, unobstructed approach.
+    // Continuation of an already revised, clear, straight approach.
     // The chosen grip, elapsed time and touchdown time are external inputs.
     internal struct GripClock
     {

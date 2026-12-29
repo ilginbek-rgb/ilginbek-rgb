@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Çapraz yaklaşma
+
+800 piksellik bir uçuş yolunu çapraz çevirdiğimizde bir hata ortaya çıktı. Kavrama noktası uçuş doğrultusunda yalnızca bir piksel kayınca kuş, sabit hedefe giden kuşun 12 pikselden fazla gerisine düşebiliyordu. Düzeltmeden sonra aynı örnekte en büyük fark bir piksel oldu. [Uçuş izlerini](research.tr.md#çapraz-yaklaşmada-frenleme) ayrı bir modelde ölçtük. Bu değişikliğin Juli’nin yanındaki gerçek bir yaklaşmaya etkisini henüz gözlemlemedik.
+
+[Görsel tahmin](research.tr.md#bakış-kesilince) artık bir sözcükten sonra araya bakış kesintisi giren iki tekil görüntüyü puanlamıyor. [Oksijen hesabında](biology.tr.md#ardışık-iki-adımda-oksijen) ise tek başına mümkün görünen iki değerin aynı ara enerjiyle bağdaşmadığını gösterebiliyoruz. Açık oturuma ve kuşların kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Dalın yanında bir komşu
 
 İniş noktasının yanına, uçuş yoluna hiç girmeyen katı bir cisim koyduk. Gecikme geri geldi. Önceki motor, sahnede herhangi bir katı cisim varken kavrama noktasındaki küçük kaymalarda frenlemeyi baştan hesaplıyordu. Yolun altındaki bir eşya bile aynı etkiyi yarattı.

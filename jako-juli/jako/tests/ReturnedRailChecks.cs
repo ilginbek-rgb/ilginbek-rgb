@@ -12,8 +12,9 @@ namespace Tunek
 
         // An airborne geometry only. Compare a stationary support with
         // repeated coordinates corrected before any flight time elapses.
-        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0){
-            var goal=new Point(side*800,0);
+        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0){
+            var axis=slope==0?new Vector(side,0):new Vector(.8*side,.6*slope);
+            var goal=new Point()+axis*800;
             ApproachSetup(goal,0,side);
             b.Action=Act.Ucuyor;b.Station=Place.Tunek;b.Target=Place.Suluk;
             b.Duration=5;b.Elapsed=2;b.Fraction=.325;
@@ -24,7 +25,7 @@ namespace Tunek
             var neighbour=new Rect(side*(800+BoxSide+28)-BoxSide/2,-BoxSide,BoxSide,BoxSide);
             if(scene==1||scene==3)Peer.Body=neighbour;
             if(scene==2)Peer.Fixtures=new[]{new Rect(side*400-20,20,40,44)};
-            ReplanClearance(goal,new Vector(side*speed,0),2);
+            ReplanClearance(goal,axis*speed,2);
             if(scene>0&&scene<4&&(plannedSolids.Length!=1||crossings.Count!=0||!ClearSweep(goal,routeStart,.5)))
                 throw new Exception("Test solid intersects initial path");
             var seed=b.Seed;var decision=b.Mind.Intention;
@@ -41,9 +42,11 @@ namespace Tunek
                 double dir,reach;FootApproach(b,phase,out dir,out reach);
                 double stroke=StrokeTurns(b,phase);
                 var expected=goal;
-                if(mode==2)expected.X+=side*(i%2==1?1:-1);
+                if(mode==2)expected+=axis*(i%2==1?1:-1);
+                if(mode==6)expected+=new Vector(-axis.Y,axis.X);
+                if(mode==7)expected+=axis*.75+new Vector(-axis.Y,axis.X)*.01;
                 for(int pass=0;pass<=count;pass++){
-                    var reported=pass==count?expected:goal+new Vector(side*(pass==0?1:-1),mode==1?.5:0);
+                    var reported=pass==count?expected:goal+axis*(pass==0?1:-1)+new Vector(0,mode==1?.5:0);
                     Peer.Left=reported-new Vector(100,0);Peer.Right=reported+new Vector(100,0);
                     if(scene==3)Peer.Body=Rect.Offset(neighbour,0,i%2);
                     if(scene==4)Peer.Fixtures=new[]{GuardStrip(side)};
@@ -77,7 +80,11 @@ namespace Tunek
                 var now=OnPath(goal,AirProgress(phase));
                 if((now-pos).Length>1e-8||Math.Abs(DepthAt(AirProgress(phase))-priorZ)>1e-8)
                     throw new Exception("Discontinuous report");
-                if(depth&&mode==2&&scene==0&&!gripClock.HasDepth)throw new Exception("Missing original arc");
+                if(mode==6||mode==7){
+                    if(gripClock.Active||routeStart!=phase)throw new Exception("Cross-track correction reused the clock");
+                    return new[]{entryRate};
+                }
+                if(depth&&mode==2&&!gripClock.HasDepth)throw new Exception("Missing original arc");
                 var next=OnPath(goal,AirProgress(phase+.010/5));
                 if(i==1){first=next.X*side;advance=(next.X-pos.X)*side;}
                 for(int j=1;j<=25;j++){
@@ -96,6 +103,41 @@ namespace Tunek
 
     public static partial class Checks
     {
+        // Rotate the 800 px case to a 640 by 480 triangle. Compare the
+        // full XY vector with the stationary path plus a separate sum
+        // of endpoint corrections, never with the scalar engine clock.
+        static double[][] SlopedGripRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1})
+            foreach(int slope in new[]{-1,1})
+            foreach(double speed in new[]{250.0,400,475})
+            foreach(bool depth in new[]{false,true}){
+                var b=Fresh();var control=b.Room.ReturnedRail(b,side,speed,0,0,depth,false,0,slope);
+                foreach(int scene in new[]{0,3}){
+                    var c=Fresh();
+                    var moved=c.Room.ReturnedRail(c,side,speed,2,scene==0?0:2,depth,false,scene,slope);
+                    double deviation=0,lateral=0,z=0,error=0,previous=0;
+                    for(int j=1;j<=175;j++){
+                        int p=13+3*(j-1);
+                        double t=.25+.01*j,step=0;
+                        for(int i=1;i<=7&&.25*i<=t;i++)
+                            step+=(i%2==1?1:-1)*EndCorrection((t-.25*i)/(2-.25*i));
+                        double dx=moved[p]-control[p],dy=moved[p+1]-control[p+1];
+                        double distance=.8*moved[p]+slope*.6*moved[p+1];
+                        if(!(distance>previous))throw new Exception("Retreat on slope");
+                        previous=distance;
+                        deviation=Math.Max(deviation,Math.Sqrt(dx*dx+dy*dy));
+                        lateral=Math.Max(lateral,Math.Abs(.8*dy-slope*.6*dx));
+                        error=Math.Max(error,Math.Max(Math.Abs(dx-.8*step),Math.Abs(dy-slope*.6*step)));
+                        z=Math.Max(z,Math.Abs(moved[p+2]-control[p+2]));
+                    }
+                    int at=13+3*124;
+                    rows.Add(new[]{(double)side,slope,speed,depth?1:0,scene,moved[at]*side,moved[at+1],
+                        deviation,lateral,z,error,previous});
+                }
+            }
+            return rows.ToArray();
+        }
         static double[][] OccupiedGripRows(){
             var rows=new List<double[]>();
             foreach(int side in new[]{1,-1})
@@ -170,7 +212,25 @@ namespace Tunek
             }
             Check(rows.Length==72,"72 yaklaşmada yol dışındaki yüzeyler frenlemeyi sıfırlamıyor, dar aralıkta koruma payı geçerli kalıyor");
         }
+        static void SlopedGripChecks(){
+            var rows=SlopedGripRows();
+            foreach(var r in rows){
+                if(!(Near(r[7],1)&&r[8]<1e-8&&r[9]<1e-8&&r[10]<1e-8&&Near(r[11],801)))
+                    throw new Exception("Rotated grip "+String.Join(",",r));
+                if(r[2]==400&&r[3]==0&&(!Near(r[5]*r[0],580.366089179197)||!Near(r[6]*r[1],435.274566884398)))
+                    throw new Exception("Diagonal at 1.5 s");
+            }
+            int controls=0;
+            foreach(int side in new[]{1,-1})foreach(int slope in new[]{1,-1})
+            foreach(bool depth in new[]{false,true})foreach(int mode in new[]{6,7}){
+                var b=Fresh();b.Room.ReturnedRail(b,side,400,mode,0,depth,false,3,slope);
+                controls++;
+            }
+            Check(rows.Length==48&&controls==16,
+                "48 eğik yaklaşmada yalnız yol doğrultusundaki kayma taşınıyor, 16 yanal değişimde yol yeniden hesaplanıyor");
+        }
         static void ReturnedRailChecks(){
+            SlopedGripChecks();
             OccupiedGripChecks();
             DepthContinuationChecks();
             var rows=ReturnedRailRows();

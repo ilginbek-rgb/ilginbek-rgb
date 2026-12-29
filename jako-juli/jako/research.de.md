@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Bremsen im schrägen Anflug
+
+Die gerade Strecke umfasst 640 Pixel in der Waagerechten und 480 in der Senkrechten. Alle 250 ms verschiebt sich der Landepunkt um ein Pixel entlang dieser Linie, siebenmal in wechselnder Richtung. Bei 400 px/s und gleichbleibender Tiefe erreicht die Referenz mit festem Ziel nach 1,5 s den Punkt (580 | −435). [Die bisherige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) erreichte (570,67 | −428,00). Die [neue Berechnung](src/RoomTravel.cs) ergibt (580,37 | −435,27).
+
+Der Planer misst Geschwindigkeit, Reststrecke und Verschiebung entlang der bisherigen Bahn. Die größte Abweichung auf dem Bildschirm sank bei diesem Tempo von 12,545 auf 1 px bei fester Tiefe und von 19,684 auf 1 px bei einer Tiefenänderung um 150 Einheiten. Schon 0,01 px seitlicher Versatz führen weiter zu einer neuen Planung. Beide Prüfungen des freien Raums bleiben erhalten.
+
+Die [48 Durchläufe](tests/ReturnedRailChecks.cs) kombinieren drei Geschwindigkeiten, vier Richtungen und zwei Tiefenverläufe mit einer leeren Szene oder einem bewegten Körper neben der Bahn. Die seitliche Abweichung blieb an 8.400 Messpunkten unter 0,00000001 px. [Ausgabe mit `-Slope`](tests/Measure-SupportEdge.ps1). [Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) passten Tempo und Zeitpunkt der Landung an. Hier prüfen wir die Stetigkeit der Bewegung. Jako bekommt keine Landephase vorgegeben.
+
+## Zwei Blicke mit einer Lücke
+
+Ein Bild nach einem Wort, ein Blick zur Seite und ein Bild nach der Rückkehr galten bisher als Bestätigung. Die [Vorhersage](src/SightForecast.cs) trennt die Bilder nun, sobald die ganze Klasse aus dem Blickfeld gerät. Ein Bild von einer Millisekunde vor der Drehung zählt auch bei späterer Ankunft noch zur ersten Folge. Ein Bild zum Zeitpunkt der Drehung beginnt eine neue Folge.
+
+Von [160 künstlichen Bildfolgen](tests/MemberLossChecks.cs) blieben 48 für diese Klasse unbewertet. In 32 weiteren Fällen wurde die Klasse später bestätigt, der Beginn blieb ungewiss. 80 behielten ihre frühe Bestätigung. Bei einer unabhängigen Klasse blieben alle 80 Treffer in 160 Versuchen erhalten. [Ausgabe mit `-Gap`](tests/Measure-SightForecast.ps1).
+
+[Kapitel 6 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) regt dazu an, zwischen belegter Abwesenheit und fehlender Information zu unterscheiden. [Versuche mit verdeckten Objekten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) untersuchten, was die Tiere nach dem Verschwinden erschließen konnten. Hier erfassen wir lediglich die verfügbare Bildinformation.
+
 ## Neben dem Weg oder im Weg
 
 Der Griffpunkt verschob sich siebenmal im Abstand von 250 ms um ein Pixel. Wir ergänzten einen festen Körper neben dem Landeplatz, einen Gegenstand unter der Bahn oder einen Körper, der sich senkrecht um ein Pixel bewegte. Der Weg blieb jeweils frei. Die Tabelle zeigt die größte Abweichung vom Anflug auf einen festen Griffpunkt bei 400 px/s.

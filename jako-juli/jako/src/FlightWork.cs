@@ -130,6 +130,30 @@ namespace Tunek
             }
             return path;
         }
+        // Project independent interval budgets onto the whole path.
+        // Each candidate pair of adjacent levels within its work band
+        // extends to a prefix and suffix after reconciliation. Endpoints
+        // on different steps may require different middle levels.
+        internal static Limits[] WorkAlongPath(Limits[] samples,Limits?[] work){
+            var range=ReconcileWork(samples,work);
+            if(range==null)return null;
+            var result=new Limits[work.Length];
+            for(int i=0;i<work.Length;i++){
+                var a=range[i];var b=range[i+1];var band=work[i].Value;
+                double low=Math.Max(band.Low??0,StepMinimum(a,b));
+                double? high=band.High;
+                if(a.Low.HasValue&&b.High.HasValue){
+                    double rise=Math.Max(0,Checked(b.High.Value-a.Low.Value));
+                    if(!high.HasValue||rise<high)high=rise;
+                }
+                // An empty path has already been rejected. Retain the
+                // original work endpoint at rounded subtraction ties.
+                if(low>band.High)low=band.High.Value;
+                if(high<low)high=low;
+                result[i]=new Limits(low,high);
+            }
+            return result;
+        }
         // Minimum for this edge alone, using reconciled neighbouring
         // samples. Do not sum these minima as a whole-flight budget.
         internal static double StepMinimum(Limits from,Limits to){

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein schräger Anflug
+
+Wir haben eine 800 Pixel lange Strecke gedreht. Wenn sich der Landepunkt entlang dieser Linie um nur ein Pixel verschob, konnte der Vogel mehr als zwölf Pixel hinter der Referenz zurückbleiben. Nach der Korrektur beträgt der größte Abstand in diesem Beispiel ein Pixel. Die [Flugbahnen](research.de.md#bremsen-im-schrägen-anflug) stammen aus einem getrennten Modell. Wie sich ein Anflug neben Juli damit entwickelt, ist noch offen.
+
+Auch eine Lücke im Blickfeld zählt. Die [Vorhersage nach einem Wort](research.de.md#zwei-blicke-mit-einer-lücke) lässt zwei getrennte Einzelbilder unbewertet. Bei der [Sauerstoffbilanz](biology.de.md#sauerstoff-in-zwei-schritten) kann ein gemeinsamer Energiewert zwei einzeln mögliche Werte als Paar ausschließen. Die laufende Sitzung und die Entscheidungen der Vögel blieben unberührt.
+
 ## 29. Dezember 2026 · Ein Nachbar neben dem Ast
 
 Ein fester Körper stand neben dem Landeplatz. Der gesamte Anflug blieb frei. Trotzdem kam die Verzögerung zurück. Sobald irgendein fester Gegenstand in der Szene war, begann die bisherige Bremsberechnung bei einer kleinen Verschiebung des Griffpunkts von vorn. Ein Gegenstand unter der Flugbahn hatte dieselbe Wirkung.

@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Braking on a diagonal
+
+A straight approach spans 640 pixels horizontally and 480 vertically. Every 250 ms the grip shifts one pixel along that line, alternating direction seven times. At 400 px/s with constant depth the stationary reference reaches (580, −435) at 1.5 s. [The previous code](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) reached (570.67, −428.00). The [revised planner](src/RoomTravel.cs) reaches (580.37, −435.27).
+
+The planner measures speed, remaining distance and grip shift along the previous path. Peak screen deviation at that speed fell from 12.545 to 1 px at constant depth and from 19.684 to 1 px with a 150-unit depth change. A sideways change of just 0.01 px still triggers a fresh plan. Both clearance checks remain in place.
+
+[The 48 runs](tests/ReturnedRailChecks.cs) cover three entry speeds, four directions, two depth profiles and either open space or a moving body clear of the route. Across 8,400 samples, sideways drift stayed below 0.00000001 px. [Export with `-Slope`](tests/Measure-SupportEdge.ps1). [Lovebirds landing on a swinging support](https://pubmed.ncbi.nlm.nih.gov/40260591/) adjusted approach speed and timing. The geometry above tests numerical continuity. It sets no preferred landing phase for Jako.
+
+## Two glimpses with a gap
+
+A single sighting after a word, a turn away and a single sighting on return used to count as confirmation. The [forecast](src/SightForecast.cs) now separates the glimpses when the entire class leaves view. A frame captured one millisecond before the turn still counts even if delivered later. A frame captured at the turn begins a new sequence.
+
+Of [160 synthetic sequences](tests/MemberLossChecks.cs), 48 left the class unscored, 32 confirmed it later with uncertain onset and 80 retained early confirmation. An unrelated class kept all 80 hits in 160 trials. [Export with `-Gap`](tests/Measure-SightForecast.ps1).
+
+[Chapter 6 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) motivates separating evidence of absence from insufficient information. [Work on hidden objects in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) tested what birds could infer after disappearance. These counters only describe the available visual evidence.
+
 ## Beside the route or in the way
 
 The same grip shifted by one pixel every 250 ms, seven times. We added a fixed body beside the landing spot, a fixture below the route or a body that moved vertically by one pixel. In each scene the route remained clear. The table shows peak deviations from the same approach to a stationary grip at 400 px/s.

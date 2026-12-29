@@ -110,6 +110,7 @@ namespace Tunek
             internal bool Compare,ComparePair;
             internal Prediction Occurrence,Timing;
             internal bool? Early;
+            internal double? LostAt;
             internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
         }
         readonly Counts[] all=new Counts[Kinds];
@@ -218,6 +219,14 @@ namespace Tunek
                 VisualClock.By(at,capture+LanguageScenes.SightLifetime);
             AwaitingOpening=!Active;
         }
+        // Keep the first interruption of an unconfirmed run. An image
+        // sampled before it may still be in the decoder. Other classes,
+        // including a surviving member of a pair, keep their history.
+        internal void Withdraw(int kind,double when){
+            if(!Active||kind<1||kind>=Kinds||!pending[kind].Previous||pending[kind].Confirmed||
+                pending[kind].LostAt.HasValue||!SensoryTrace.Finite(when)||when<through)return;
+            pending[kind].LostAt=when;
+        }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
             if((!Active&&!AwaitingOpening)||!SensoryTrace.Finite(captured)||captured<=through)return;
             // Captures arrive in increasing order and have passed the
@@ -239,7 +248,16 @@ namespace Tunek
             double before=through;
             through=captured;
             frames++;
-            for(int k=1;k<Kinds;k++)pending[k].Seen=false;
+            for(int k=1;k<Kinds;k++){
+                pending[k].Seen=false;
+                if(!pending[k].LostAt.HasValue||!VisualClock.By(pending[k].LostAt.Value,captured))continue;
+                pending[k].LostAt=null;
+                if(pending[k].Confirmed)continue;
+                // Retain EverSeen. Separated single views establish
+                // neither an absence nor the exact onset of a later pair.
+                pending[k].Previous=false;
+                pending[k].Early=null;
+            }
             foreach(var item in items){
                 int k=item.Class;
                 if(k<1||k>=Kinds)continue;

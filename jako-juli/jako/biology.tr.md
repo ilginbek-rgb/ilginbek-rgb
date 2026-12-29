@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ardışık iki adımda oksijen
+
+Örneğin bir ucunda ilk adımda kilogram başına 1,875 mL, ikinci adımda 2 mL oksijen harcanıyor. Diğer uçta bu değerler yer değiştiriyor. İki adım da tek başına her iki değere izin veriyor. İkisinde birden 2 mL kullanmak ise aynı anda iki farklı mekanik enerji değeri gerektiriyor.
+
+| Ortak ara enerji, J/kg | Birinci adım, mL/kg | İkinci adım, mL/kg |
+|---:|---:|---:|
+| 1,50 | 1,875 | 2 |
+| 1,75 | 1,9375 | 1,9375 |
+| 2,00 | 2 | 1,875 |
+
+[Yol hesabı](src/FlightWork.cs) her adımda yolun tamamıyla uyumlu iş aralığını buluyor. [Isı ve su dengesi](src/HeatWaterBalance.cs) bu aralıktan olası oksijen miktarlarını çıkarıyor. İşin sınırları ile kuru ısı alışverişi ve depolanan ısının toplamına ait sınırları birbirinden bağımsız kabul ediyoruz. İki oksijen değerinin toplamı yalnızca bu örnekte 3,875 mL/kg olmak zorunda. [`-LinkedAir` ile dokuz örnek çifti görüntüleyebilirsin](tests/Measure-Oxygen.ps1).
+
+[Tam taramada](tests/CoolingPairChecks.cs) çözümü olan 40.096 durumun 31.577’sinde en az bir iş aralığı, 11.283’ünde her ikisi daraldı. Bağımsız bir tamsayı hesabıyla 99.476 durumda oksijen sınırlarını kontrol ettik. Sayılar yapay örneklere ait. [Avustralya’daki iki papağan türüyle yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcakta dinlenme metabolizmasını ve buharlaşmayla su kaybını ölçtü. Bu ölçülerden uçuştaki bir Afrika grisinin katsayıları çıkarılamaz.
+
 ## Birden fazla enerji hesabına uyan tek yol
 
 [Isı ve su dengesi](src/HeatWaterBalance.cs) iş miktarına hem alt hem üst sınır getirebiliyor. [Hareket hesabı](src/FlightWork.cs) artık ardışık ölçümlerde iki sınırı da gözetiyor. Burada yalnız mekanik enerjinin arttığı kısım iş sayılıyor. Alt sınır sıfırsa enerji geri kazanılmadan düşebiliyor. Alt sınır pozitifse enerjinin artması gerekiyor.

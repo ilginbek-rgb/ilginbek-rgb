@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Çapraz yaklaşmada frenleme
+
+Düz bir uçuş yolunun yatay bileşeni 640, dikey bileşeni 480 piksel. Kavrama noktası 250 milisaniyede bir, sırayla ileri ve geri olmak üzere yedi kez birer piksel kayıyor. Başlangıç hızı 400 piksel/s ve derinlik sabitken hedefi oynamayan örnek 1,5 saniyede (580 | −435) noktasına varıyor. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/d26d2dc02548af44ae743d5138edfbbb4dfee5ef/jako-juli/jako) hareketli hedefte konum (570,67 | −428,00) idi. [Yeni hesapta](src/RoomTravel.cs) (580,37 | −435,27) oldu.
+
+Motor artık hızı, kalan mesafeyi ve kavrama noktasının kaymasını önceki yolun doğrultusunda ölçüyor. Bu hızda ekrandaki en büyük sapma sabit derinlikte 12,545’ten 1 piksele, derinlik 150 birim değiştiğinde 19,684’ten 1 piksele indi. Yana doğru 0,01 piksellik bir kaymada bile motor yolu yeniden hesaplıyor. Her iki engel kontrolü de korunuyor.
+
+[48 ayrı hesapta](tests/ReturnedRailChecks.cs) üç giriş hızı, dört yön ve iki derinlik profili kullandık. Yolun yanı ya boştu ya da orada hareketli bir cisim vardı. 8.400 konumda yana sapma 0,00000001 pikselin altında kaldı. [`-Slope` ile sonuçları görüntüleyebilirsin](tests/Measure-SupportEdge.ps1). [Sallanan tüneğe konan sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) hızlarını ve konma zamanlarını ayarladı. Burada hareketin sürekliliğini ölçüyoruz. Jako’ya ne zaman konacağını söylemiyoruz.
+
+## Bakış kesilince
+
+Bir sözcükten sonra nesneyi bir kez görmek, başka tarafa bakmak ve dönünce bir kez daha görmek önceden doğrulama sayılıyordu. Şimdi [tahmin hesabı](src/SightForecast.cs), aynı sınıftaki bütün nesneler görüşten çıkınca iki görüntüyü ayırıyor. Dönüşten bir milisaniye önce alınan kare geç ulaşsa da ilk dizide kalıyor. Tam dönüş anında alınan kare yeni bir dizi başlatıyor.
+
+[160 yapay dizinin](tests/MemberLossChecks.cs) 48’inde ilgili sınıfa puan verilmedi. 32’sinde sınıf daha sonra doğrulandı ama ilk ne zaman göründüğü belirsiz kaldı. 80’inde erken doğrulama korundu. Başka bir sınıfın 160 denemede aldığı 80 isabetin tamamı korundu. [`-Gap` ile sonuçları görüntüleyebilirsin](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies’in 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) yokluğa ilişkin kanıtı eksik bilgiden ayırmamıza esin verdi. [Afrika grilerinde saklanan nesnelerle yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/) kuşların nesne kaybolduktan sonra ne çıkarabildiğini inceledi. Bu sayaçlar yalnızca eldeki görsel bilgiyi ölçüyor.
+
 ## Yolun yanında mı, yolun üzerinde mi?
 
 Kavrama noktası 250 ms arayla yedi kez birer piksel kaydı. Üç ayrı sahnede iniş noktasının yanına sabit bir gövde, uçuş yolunun altına bir eşya veya iniş noktasının yanına dikeyde bir piksel hareket eden bir gövde ekledik. Her üçünde de yol açıktı. Tablo 400 piksel/sn giriş hızında sabit hedefe yaklaşımdan en büyük sapmayı gösteriyor.

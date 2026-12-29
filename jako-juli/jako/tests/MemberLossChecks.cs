@@ -156,7 +156,63 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A forecast needs two sightings of a class. A gaze update is
+        // neither a camera capture nor an observation of an empty room.
+        static double[][] ForecastGapRows(){
+            var rows=new List<double[]>();
+            foreach(int kind in new[]{41,63,64,79})
+            foreach(bool repeat in new[]{false,true})
+            foreach(bool neighbour in new[]{false,true})
+            for(int mode=0;mode<10;mode++){
+                var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+                TrendWord(b,'x',true,20);
+                At(b,99.8);CameraView(b,NoClass);
+                At(b,100);
+                var word=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
+                s.Recognized(b,word,new List<HeardWord>{TimedSymbol('x',.1,.7)});
+                var mid=CoverItem(kind,1,1);mid.Bounds=new D.Rectangle(110,80,20,20);
+                var left=CoverItem(kind,0,1);left.Bounds=new D.Rectangle(42,40,36,36);
+                var right=CoverItem(48,1,1);right.Bounds=new D.Rectangle(155,76,40,40);
+                var first=mid;
+                if(mode==7){
+                    first=CoverItem(kind,0,1);first.Twins=new[]{left,mid};
+                    first.Bounds=D.Rectangle.Union(left.Bounds,mid.Bounds);
+                }
+                Action<double,double,RoomItem> view=(when,delay,item)=>{
+                    var items=new List<RoomItem>();
+                    if(item!=null)items.Add(item);
+                    if(neighbour&&when<=102)items.Add(right);
+                    At(b,when);CameraView(b,items.ToArray(),delay);
+                };
+                view(101,0,first);
+                if(mode==6)view(101.1875,0,mid);
+                At(b,101.25);s.RestrictSight(MemberFrame(101.25,mode!=0),b);
+                if(repeat){At(b,101.375);s.RestrictSight(MemberFrame(101.375,mode!=0),b);}
+                At(b,101.5);s.RestrictSight(MemberFrame(101.5,false),b);
+                if(mode>=3&&mode<=5)view(101.6875,mode==3?.5:.0625,mid);
+                if(mode>=8)view(101.75,mode==8?.5:.501,mid);
+                view(102,0,mode==7?left:mode==5||mode>=8?null:mid);
+                view(103,0,mode==2?mid:null);
+                for(int j=104;j<=106;j++)view(j,0,null);
+                rows.Add(new[]{(double)kind,mode,repeat?1:0,neighbour?1:0,m.Completed,m.Trials(kind),m.Hits(kind),
+                    m.Trials(48),m.Hits(48),m.EarlyCount,m.LateCount,m.UncertainCount});
+            }
+            return rows.ToArray();
+        }
         static void MemberLossChecks(){
+            var gaps=ForecastGapRows();
+            int withheld=0,ambiguous=0;
+            foreach(var r in gaps){
+                int mode=(int)r[1];
+                int seen=mode==1||mode==5||mode==8?0:1;
+                int uncertain=mode==2||mode==4?1:0;
+                if(r[4]!=1||r[5]!=seen||r[6]!=seen||r[7]!=1||r[8]!=r[3]||
+                    r[9]!=r[3]+seen-uncertain||r[10]!=0||r[11]!=uncertain)
+                    throw new Exception("Sight interruption "+String.Join(",",r));
+                withheld+=1-seen;ambiguous+=uncertain;
+            }
+            Check(gaps.Length==160&&withheld==48&&ambiguous==32,
+                "160 dizide bakış kesilince tekil görüntüler birleşmiyor, diğer sınıf ve zamanında alınan kareler korunuyor");
             var twinRows=TwinTurnRows();
             int countedFields=0;
             foreach(var r in twinRows){

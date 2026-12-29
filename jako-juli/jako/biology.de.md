@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Sauerstoff in zwei Schritten
+
+Am einen Ende des Beispiels verbraucht der erste Schritt 1,875 mL Sauerstoff pro kg und der zweite 2. Am anderen Ende vertauschen sich die Werte. Beide Schritte lassen für sich genommen beide Werte zu. Zweimal 2 würde aber zur selben Zeit zwei unterschiedliche mechanische Energien voraussetzen.
+
+| Gemeinsame Energie in J/kg | Erster Schritt in mL/kg | Zweiter Schritt in mL/kg |
+|---:|---:|---:|
+| 1,50 | 1,875 | 2 |
+| 1,75 | 1,9375 | 1,9375 |
+| 2,00 | 2 | 1,875 |
+
+Die [Bahnberechnung](src/FlightWork.cs) ermittelt für jeden Schritt, welche Arbeit mit dem gesamten Verlauf vereinbar ist. Die [Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) liefert daraus den möglichen Sauerstoffbereich. Die Grenzen für Arbeit und für die Summe aus trockenem Wärmeaustausch und Speicherung gelten unabhängig voneinander. Nur in diesem Beispiel beträgt die Summe beider Sauerstoffwerte stets 3,875 mL/kg. [Neun Beispielpaare mit `-LinkedAir` ausgeben](tests/Measure-Oxygen.ps1).
+
+Die [vollständige Auswertung](tests/CoolingPairChecks.cs) ergab in 31.577 von 40.096 möglichen Fällen mindestens ein engeres Arbeitsintervall und in 11.283 Fällen zwei. Eine unabhängige Rechnung mit ganzen Zahlen prüfte die Sauerstoffgrenzen in 99.476 Fällen. Alle Werte sind synthetisch. [Eine Studie an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) untersuchte den Ruhestoffwechsel und die Wasserverdunstung bei Hitze. Daraus lassen sich die Werte für fliegende Graupapageien nicht ableiten.
+
 ## Ein Weg durch mehrere Energiebilanzen
 
 Die [Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) kann eine Unter- und Obergrenze für die Arbeit ergeben. Die [Bahnberechnung](src/FlightWork.cs) berücksichtigt beide Grenzen über mehrere Messungen. Als Arbeit zählt hier der positive Anteil der Änderung der mechanischen Energie. Bei einer Untergrenze von null darf die Energie ohne Rückgewinnung abnehmen. Eine positive Untergrenze verlangt einen Anstieg.

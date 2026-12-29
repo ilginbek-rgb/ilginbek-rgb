@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A diagonal approach
+
+Turning an 800 px approach into a diagonal exposed a fault. A grip that moved just one pixel along the flight line could make the bird fall more than 12 pixels behind the reference. After the change, the largest difference in that example is one pixel. [The flight traces](research.md#braking-on-a-diagonal) come from an isolated model. We have yet to measure an actual approach beside Juli with this change.
+
+A break in the view also matters. [The word forecast](research.md#two-glimpses-with-a-gap) now leaves separated glimpses unscored. In the [oxygen calculation](biology.md#oxygen-across-two-steps), two individually possible values can turn out to be incompatible when the steps share an energy reading. We left the running session and the birds’ choices alone.
+
 ## 29 December 2026 · A neighbour beside the branch
 
 We put a solid block beside the landing spot, clear of the entire approach. That alone brought back the lag. The previous flight code restarted braking on a small change in grip whenever **any** solid was present. A fixture below the route had the same effect.

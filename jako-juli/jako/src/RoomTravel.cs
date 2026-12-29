@@ -1528,7 +1528,7 @@ namespace Tunek
             }
             direct.Swept=true;
             if(fromDepth!=toDepth&&routeStart>0&&routeStart>=PushOff&&
-                phase>routeStart&&departure.Y==lastSupport.Y&&Math.Abs(lastSupport.X-departure.X)>=1){
+                phase>routeStart&&(lastSupport-departure).Length>=1){
                 // Take this sample before the clearance planner changes
                 // the arc. Repeated reports at this instant share it.
                 double window=Math.Min(.025,(phase-routeStart)*seconds);
@@ -1538,16 +1538,23 @@ namespace Tunek
             }
         }
         void ContinueGripClock(Point point,double phase,double remaining,Vector measured){
-            // Only a straight, previously revised, level leg has the
+            // Only a straight, previously revised leg has the
             // reference clock used here. Always run the clearance planner
             // first. Keep its solution on a turn, load or uncertain bound.
             if(!direct.Valid||direct.Begin<=0||direct.Begin<PushOff||direct.Turn<0||
-                direct.EndDepth!=toDepth||direct.Start.Y!=direct.Goal.Y||point.Y!=direct.Goal.Y||
+                direct.EndDepth!=toDepth||
                 !direct.Swept||!plannedSolids.SequenceEqual(direct.Solids)||
                 turnTime!=null||crossings.Count!=0||Blocked)return;
-            double sign=Math.Sign(direct.Goal.X-direct.Start.X);
-            double distance=sign*(point.X-departure.X);
-            if(!(distance>=1&&sign*measured.X*remaining<=2.8*distance))return;
+            // Project onto the old leg in screen space. A lateral change
+            // needs its own tangent and stays with the clearance planner.
+            Vector line=direct.Goal-direct.Start,shift=point-direct.Goal;
+            double length=line.Length;
+            if(!(length>=1&&shift.Length<=1.5))return;
+            Vector axis=line/length;
+            double distance=Vector.Multiply(axis,point-departure);
+            if(!(Math.Abs(Vector.CrossProduct(axis,shift))<=1e-9&&
+                Math.Abs(Vector.CrossProduct(axis,departure-direct.Start))<=1e-8&&
+                distance>=1&&Vector.Multiply(axis,measured)*remaining<=2.8*distance))return;
             bool spatial=direct.Depth!=toDepth;
             double dz=toDepth-fromDepth,chord2=distance*distance+dz*dz;
             if(spatial){
@@ -1557,16 +1564,16 @@ namespace Tunek
                 if(distance+Math.Abs(dz)>remaining*RevisionPixelsPerSecond||
                     (measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining>2.8*2.8*chord2)return;
             }
-            var next=direct.Clock.Shift(Math.Abs(direct.Goal.X-direct.Start.X),direct.Rate,
+            var next=direct.Clock.Shift(length,direct.Rate,
                 (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),
-                sign*(point.X-direct.Goal.X),distance,direct.Arc);
+                Vector.Multiply(axis,shift),distance,direct.Arc);
             if(!next.Active)return;
             if(spatial){
-                double dx=next.EntryRate*distance;
+                double along=next.EntryRate*distance;
                 if(!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8&&
-                    dx*dx+next.DepthSlope*next.DepthSlope<=2.8*2.8*chord2))return;
+                    along*along+next.DepthSlope*next.DepthSlope<=2.8*2.8*chord2))return;
             }
-            // A different clock can bring the same horizontal position
+            // A different clock can bring the same path position
             // to a different height. Check the corrected sweep as well.
             // Roll back to the just-planned trajectory if it is too close.
             double plannedRate=entryRate;

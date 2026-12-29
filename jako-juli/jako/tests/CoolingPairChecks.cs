@@ -91,14 +91,14 @@ namespace Tunek
         static void BandPathChecks(){
             var sets=new List<Limits>();
             for(int i=0;i<4;i++)for(int j=i;j<4;j++)sets.Add(new Limits(i,j));
-            int total=0,fit=0,middle=0,declines=0,unique=0;
+            int total=0,fit=0,middle=0,declines=0,unique=0,narrow=0,both=0;
             foreach(var a in sets)foreach(var b in sets)foreach(var c in sets)
             foreach(var first in sets)foreach(var second in sets){
                 total++;
                 var samples=new[]{a,b,c};
                 var bands=new Limits?[]{first,second};
                 var low=new[]{4,4,4};var high=new[]{-1,-1,-1};
-                int best=7,paths=0;
+                int best=7,paths=0,pMin=4,pMax=-1,qMin=4,qMax=-1;
                 bool requiresDrop=true;
                 for(int i=(int)a.Low.Value;i<=a.High;i++)
                 for(int j=(int)b.Low.Value;j<=b.High;j++){
@@ -108,6 +108,8 @@ namespace Tunek
                         int q=Math.Max(0,k-j);
                         if(q<second.Low||q>second.High)continue;
                         paths++;best=Math.Min(best,p+q);
+                        pMin=Math.Min(pMin,p);pMax=Math.Max(pMax,p);
+                        qMin=Math.Min(qMin,q);qMax=Math.Max(qMax,q);
                         if(i<=j&&j<=k)requiresDrop=false;
                         low[0]=Math.Min(low[0],i);low[1]=Math.Min(low[1],j);low[2]=Math.Min(low[2],k);
                         high[0]=Math.Max(high[0],i);high[1]=Math.Max(high[1],j);high[2]=Math.Max(high[2],k);
@@ -116,7 +118,14 @@ namespace Tunek
                 var answer=FlightWork.ReconcileWork(samples,bands);
                 var path=FlightWork.LeastWorkInRanges(samples,bands);
                 if((answer==null)!=(paths==0)||(path==null)!=(paths==0))throw new Exception("Path existence "+total);
+                var projection=FlightWork.WorkAlongPath(samples,bands);
+                if((projection==null)!=(paths==0))throw new Exception("Projected path "+total);
                 if(paths==0)continue;
+                if(projection[0].Low!=pMin||projection[0].High!=pMax||
+                    projection[1].Low!=qMin||projection[1].High!=qMax)throw new Exception("Step work "+total);
+                bool left=pMin>first.Low||pMax<first.High,right=qMin>second.Low||qMax<second.High;
+                if(left||right)narrow++;
+                if(left&&right)both++;
                 double cost=0;
                 for(int i=0;i<3;i++){
                     if(answer[i].Low!=low[i]||answer[i].High!=high[i]||path[i]<low[i]||path[i]>high[i])
@@ -130,6 +139,8 @@ namespace Tunek
                 fit++;if(paths==1)unique++;if(requiresDrop)declines++;
                 if(low[1]>b.Low||high[1]<b.High)middle++;
             }
+            Check(narrow==31577&&both==11283,
+                "31.577 dizide ortak enerji en az bir iş aralığını, 11.283 dizide ikisini de daraltıyor");
             Check(total==100000&&fit==40096&&unique==9836&&middle==17839&&declines==12456,
                 "100.000 dizide iki yönlü iş hesabı ve en az maliyetli yol tam taramayla aynı, 12.456 yol enerji düşüşü gerektiriyor");
             var free=new Limits();var zero=new Limits(0,0);var one=new Limits(1,1);
@@ -149,8 +160,46 @@ namespace Tunek
                 FlightWork.ReconcileWork(new[]{new Limits(.1,.1),new Limits(.3,.3)},new Limits?[]{new Limits(.2,.2)})!=null,
                 "Açık ölçüm, olanaksız aralık, sıfır iş ve zorunlu küçük artış birbirinden ayrılıyor");
         }
+        // Two adjacent steps share the same intermediate mechanical
+        // energy. The oxygen ranges are projections, not a rectangle of
+        // possible pairs. Show compatible pairs on a 1/16 J/kg grid.
+        static double[][] LinkedAirRows(){
+            var air=new Limits(1,2);var net1=new Limits(-2,1);var net2=new Limits(0,1);
+            var loss1=new Limits(.25,.25);var loss2=new Limits(2,2);
+            var a=HeatWaterBalance.WorkRange(air,6,net1,4,1,2,loss1,6);
+            var b=HeatWaterBalance.WorkRange(air,1,net2,4,1,2,loss2,1);
+            var levels=new[]{new Limits(.5,.5),new Limits(.5,4.5),new Limits(4.5,4.5)};
+            var work=FlightWork.WorkAlongPath(levels,new[]{a,b});
+            if(a.Value.Low!=0||a.Value.High!=1.5||b.Value.Low!=0||b.Value.High!=3||
+                work[0].Low!=1||work[0].High!=1.5||work[1].Low!=2.5||work[1].High!=3)
+                throw new Exception("Path work projections");
+            var u=HeatWaterBalance.OxygenForWorkRange(work[0],air,new Limits(6,6),net1,4,1,2,loss1).Value;
+            var v=HeatWaterBalance.OxygenForWorkRange(work[1],air,new Limits(1,1),net2,4,1,2,loss2).Value;
+            var rows=new List<double[]>();
+            for(int k=24;k<=32;k++){
+                double m=k/16.0,p=m-.5,q=4.5-m;
+                double x=HeatWaterBalance.AllocateWork(p,air,6,net1,4,1,2,loss1,6).Value.OxygenMl;
+                double y=HeatWaterBalance.AllocateWork(q,air,1,net2,4,1,2,loss2,1).Value.OxygenMl;
+                if(4*x!=p+6.5||4*y!=q+5||x+y!=3.875||x<u.Low||x>u.High||y<v.Low||y>v.High)
+                    throw new Exception("Linked oxygen "+k);
+                rows.Add(new[]{m,p,q,x,y,u.Low.Value,u.High.Value,v.Low.Value,v.High.Value});
+            }
+            return rows.ToArray();
+        }
+        static void LinkedAirChecks(){
+            var r=LinkedAirRows();
+            Check(r.Length==9&&r[0][3]==r[0][5]&&r[0][4]==r[0][8]&&r[8][3]==r[8][6]&&r[8][4]==r[8][7]&&
+                r[4][3]==1.9375&&r[4][4]==1.9375&&r[0][5]+r[0][7]<3.875&&r[0][6]+r[0][8]>3.875,
+                "Ortak ara enerji iki oksijen aralığını da daraltıyor, karşılıklı uçlar aynı yolda eşleşiyor");
+            var free=new Limits();var zero=new Limits(0,0);
+            var open=FlightWork.WorkAlongPath(new[]{zero,free},new Limits?[]{free});
+            var air=HeatWaterBalance.OxygenForWorkRange(open[0],new Limits(0,3),new Limits(2,null),free,4,0,2,zero);
+            Check(open[0].Low==0&&!open[0].High.HasValue&&air.Value.Low==.5&&air.Value.High==3,
+                "Açık iş ve ısı üst sınırları oksijenin olası üst değerini gereksiz yere sınırlamıyor");
+        }
         static void HeatWorkChecks(){
             BandPathChecks();
+            LinkedAirChecks();
             var rows=HeatWorkRows();
             int fit=0,single=0;
             for(int i=0;i<rows.Length;i++){
@@ -283,12 +332,19 @@ namespace Tunek
                     // Independent integer oracle. Here request is a multiple
                     // of 1/4, and nonzero constraint slopes have magnitude
                     // 1..6. Every endpoint lies on the 1/(4*60) grid.
-                    int first=-1,last=-1,start=-1,stop=-1;
+                    int first=-1,last=-1,start=-1,stop=-1,airStart=-1,airEnd=-1;
                     int floorMg=(int)(240*loss.Low.Value),topMg=(int)(240*loss.High.Value);
                     int lowWater=(int)(240*net.Low.Value),highWater=(int)(240*net.High.Value);
                     int required=(int)(240*(request+dry));
                     for(int k=(int)(240*oxygen.Low.Value);k<=240*oxygen.High.Value;k++){
                         int evaporation=Math.Max(floorMg,w*k+lowWater);
+                        // Work in [.5,1.25] and heat in [dry,dry+1].
+                        // Test the overlap in latent energy units directly.
+                        if(Math.Max(latent*evaporation,energy*k-240*dry-540)<=
+                            Math.Min(latent*Math.Min(topMg,w*k+highWater),energy*k-240*dry-120)){
+                            if(airStart<0)airStart=k;
+                            airEnd=k;
+                        }
                         if(evaporation>topMg||evaporation>w*k+highWater||energy*k<required+latent*evaporation)continue;
                         if(first<0)first=k;
                         last=k;
@@ -300,6 +356,11 @@ namespace Tunek
                         if(start<0)start=k;
                         stop=k;
                     }
+                    var projected=HeatWaterBalance.OxygenForWorkRange(new Limits(.5,1.25),oxygen,
+                        new Limits(dry,dry+1),net,energy,w,latent,loss);
+                    if(projected.HasValue!=(airStart>=0)||projected.HasValue&&
+                        (!Near(airStart/240.0,projected.Value.Low.Value)||!Near(airEnd/240.0,projected.Value.High.Value)))
+                        throw new Exception("Projected oxygen "+total);
                     var bounded=HeatWaterBalance.AllocateWork(request,oxygen,dry,net,energy,w,latent,loss,dry+1);
                     if(bounded.HasValue!=(start>=0))throw new Exception("Capped feasibility "+total);
                     if(bounded.HasValue){

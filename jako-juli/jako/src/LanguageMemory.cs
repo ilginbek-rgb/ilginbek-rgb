@@ -736,6 +736,7 @@ namespace Tunek
                 var track=pair.Value;
                 var visible=EyeRoom.VisiblePart(frame,track.Item);
                 if(visible==track.Item)continue;
+                if(visible==null)LaterObjects.Withdraw(pair.Key,bird.ObservationTime);
                 // The turn removed evidence between captures. The first
                 // clear view afterwards cannot pair with the pre-turn view.
                 missingMember=partialWordField=true;

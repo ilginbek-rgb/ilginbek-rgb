@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Oxygen across two steps
+
+At one end of the example, the first step uses 1.875 mL of oxygen per kg and the next uses 2. At the other end the values switch. Both steps allow either value on its own. Using 2 twice would require two different mechanical energies at the same instant.
+
+| Shared energy in J/kg | First step in mL/kg | Second step in mL/kg |
+|---:|---:|---:|
+| 1.50 | 1.875 | 2 |
+| 1.75 | 1.9375 | 1.9375 |
+| 2.00 | 2 | 1.875 |
+
+The [path calculation](src/FlightWork.cs) finds the work that each step can contribute to a complete path. The [heat and water balance](src/HeatWaterBalance.cs) then finds its possible oxygen range, assuming independent bounds on work and the sum of dry heat transfer and storage. In this example only, the two oxygen values must add up to 3.875 mL/kg. [Export nine sample pairs with `-LinkedAir`](tests/Measure-Oxygen.ps1).
+
+[Enumeration](tests/CoolingPairChecks.cs) narrowed at least one work interval in 31,577 of 40,096 feasible cases and both in 11,283. A separate integer calculation checked oxygen bounds across 99,476 cases. All numbers here are synthetic. [A study of two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) measured resting metabolism and evaporative water loss in heat. It supplies no calibration for a flying African grey.
+
 ## One path through several budgets
 
 The [heat and water balance](src/HeatWaterBalance.cs) can require both a minimum and a maximum amount of work. The [path calculation](src/FlightWork.cs) now carries these limits across successive measurements. Here work is the positive part of the change in mechanical energy. A zero lower limit allows a drop with no recovered work. A positive lower limit requires a rise.

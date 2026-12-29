@@ -239,6 +239,20 @@ namespace Tunek
             if(low<=16*2.2204460492503131e-16*scale)low=0;
             return new Limits(Math.Min(low,high),high);
         }
+        // At fixed oxygen and loss the heat equation fixes the sum of
+        // work and dry exchange plus storage. Independent intervals fill
+        // their entire sum. Project that sum without pretending either
+        // summand has been measured, or choosing one particular path.
+        internal static Limits? OxygenForWorkRange(Limits workJ,Limits oxygenMl,Limits dryAndStorageJ,
+            Limits waterNetMg,double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg){
+            workJ.Nonnegative();
+            if(!dryAndStorageJ.Low.HasValue)throw new ArgumentException("Heat floor required","dryAndStorageJ");
+            double low=Finite(dryAndStorageJ.Low+(workJ.Low??0)).Value;
+            double? high=Finite(dryAndStorageJ.High+workJ.High);
+            var result=AllocateWork(0,oxygenMl,low,waterNetMg,energyJPerMl,waterMgPerMl,
+                latentJPerMg,evaporationMg,high);
+            return result.HasValue?(Limits?)result.Value.PossibleOxygenMl:null;
+        }
         internal struct AerobicAllocation {
             internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
             internal Limits PossibleOxygenMl;
