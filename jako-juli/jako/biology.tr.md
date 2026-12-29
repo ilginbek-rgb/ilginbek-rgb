@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı uçuşa uyan iki toplam
+
+Oksijen tüketimi bir uçuş yoluna, su kaybı başka bir yola uyabilir. [Hesap](src/FlightWork.cs) artık iki adım arasındaki hangi enerji değerlerinin her iki gözlemi birlikte açıklayabildiğini buluyor. Olası değerlerin arasındaki boşlukları koruyor.
+
+Örnekte başlangıç enerjisi 1, bitiş enerjisi 2 J/kg. Her adımda kuru ısı aktarımı ile depolanan ısının toplamı 1 J/kg. Her adımda 0,5 mg/kg su buharlaşıyor ve bunun için miligram başına 2 J gerekiyor. Bir mL oksijenden ilk adımda 4 J enerji ve 1 mg su, ikinci adımda 2 J enerji ve 0,25 mg su elde ediliyor. Net kaybı hesaplarken buharlaşan sudan metabolizmanın ürettiği suyu çıkarıyoruz.
+
+| İki adımın toplamı | Olası ara enerji değerleri (J/kg) |
+|---|---|
+| Oksijen 1,8125–2,5 mL/kg | 0–1,75 veya 2,25–3 |
+| Net su kaybı −0,25 ile 0,0625 mg/kg arası | 0–0,5 veya 1,5–3 |
+| İkisi birlikte | 0–0,5, 1,5–1,75 veya 2,25–3 |
+
+[Bağımsız hesap](tests/CoolingPairChecks.cs) 51.840 yapay örnekte aynı aralıkları buldu. Ayrı ayrı bakınca 8.808 birleşim mümkün görünüyordu. İkisine birden uyan bir yol 7.784 örnekte vardı. Böylece 1.024 birleşim elendi. 230 örnekte birden fazla enerji aralığı kaldı. Ayrıca 6.000 örnekte toplamlar yuvarlandığında da bilinen enerji değeri korundu. [Verileri `-Middle` ile çıkar](tests/Measure-Oxygen.ps1).
+
+[Uçan muhabbet kuşlarında yapılan ölçümler](https://doi.org/10.1242/jeb.48.1.67) ve [iki Avustralya papağanı türündeki sıcaklık çalışması](https://pubmed.ncbi.nlm.nih.gov/29440360/) karşılaştırma sağlıyor. Buradaki katsayıları hesap örneği için seçtik. Bu kısmi su dengesinden bir Afrika grisinin ne kadar susadığını çıkaramayız.
+
 ## Su dengesinde iki ayrı aralık
 
 İki uçuş bölümünde kullanılan toplam oksijeni bildiğimizi düşünelim. Buharlaşan su ile metabolizmanın ürettiği su arasında ne kadar fark var? [Yeni hesap](src/FlightWork.cs) iki ayrı aralık verebiliyor. Arada kalan bir değer fiziksel varsayımlarla çelişebiliyor.

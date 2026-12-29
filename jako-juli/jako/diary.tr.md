@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir sözcük iki kez sayıldığında
+
+Önceki bir sesin geç çözülmesi, Jako’nun sonraki iki sesten ne öğrenebileceğini değiştirir mi? 72 çift yapay dizide gecikme, tekrarlanan sözcüğe [hangi nesne sınıfının görüneceğini tahmin etmesi için fazladan 27 fırsat](research.tr.md#önceki-ses-hâlâ-sıradayken) veriyordu. Artık gecikme olsa da olmasa da 45 tahmin açılıyor.
+
+Ani bir hız değişiminin kaynağını da [hareketli dala yaklaşırken yavaşlama hesabında](research.tr.md#uçuş-yönünde-yarım-piksel) bulduk. Aynı ölçümlere uyan [üç ayrı enerji aralığını](biology.tr.md#aynı-uçuşa-uyan-iki-toplam) hesapladık. Tüm kontroller ayrı bir kopyada yapıldı. Canlı oturuma dokunmadık.
+
 ## 30 Aralık 2026 · Son çeyrek saniye
 
 Yalnızca yana kayan tünek, 72 örnekte frenlemeyi neden hâlâ kesiyordu? [Hız denetimi](research.tr.md#son-düzeltme-anındaki-hız) önceki 25 milisaniyeye bakıyordu. Kuş yavaşlarken anlık hız sınırın altına inse bile ortalama hâlâ yüksek çıkabiliyor. Artık 72 yaklaşmada da frenleme süresi korunuyor. Ayrı bir hesapta sınırı zorlayan dört değişiklikte yolun yeniden hesaplanması gerekti.

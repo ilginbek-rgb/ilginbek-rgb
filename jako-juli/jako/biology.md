@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One flight must fit both totals
+
+Oxygen use can fit one flight path while water loss fits another. The [calculation](src/FlightWork.cs) now finds which energy levels between two steps explain both observations together. It keeps gaps between possible levels.
+
+In this example, energy starts at 1 and ends at 2 J/kg. Each step accounts for 1 J/kg of dry heat transfer plus heat storage and 0.5 mg/kg of evaporation at 2 J/mg. The steps yield 4 and 2 J per mL of oxygen and produce 1 and 0.25 mg of water per mL, respectively. Net water here means evaporation minus metabolic production.
+
+| Observations over both steps | Possible intermediate energy in J/kg |
+|---|---|
+| Oxygen 1.8125–2.5 mL/kg | 0–1.75 or 2.25–3 |
+| Net water −0.25 to 0.0625 mg/kg | 0–0.5 or 1.5–3 |
+| Both together | 0–0.5, 1.5–1.75 or 2.25–3 |
+
+[Independent enumeration](tests/CoolingPairChecks.cs) agreed in 51,840 synthetic cases. The separate checks accepted 8,808 combinations, of which 7,784 shared a possible path. That rules out 1,024 combinations. In 230 cases more than one energy range survived. Another 6,000 checks recovered known energies from rounded totals. [Export with `-Middle`](tests/Measure-Oxygen.ps1).
+
+[Budgerigar flight measurements](https://doi.org/10.1242/jeb.48.1.67) and [heat exposure studies in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide comparisons. The coefficients above are illustrative. This partial water balance cannot tell us how thirsty an African grey feels.
+
 ## Two possible water ranges
 
 Suppose we know the oxygen used across two intervals of flight. How much water evaporated beyond what metabolism produced? The [calculation](src/FlightWork.cs) can now return two separate ranges. A value between them may be impossible.

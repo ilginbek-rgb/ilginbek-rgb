@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Flug muss zu beiden Summen passen
+
+Der Sauerstoffverbrauch kann zu einem Flugweg passen, der Wasserverlust zu einem anderen. Die [Berechnung](src/FlightWork.cs) ermittelt jetzt, welche Energiewerte zwischen zwei Abschnitten beide Beobachtungen zugleich erklären. Lücken zwischen möglichen Werten bleiben erhalten.
+
+Im Beispiel steigt die Energie von 1 auf 2 J/kg. Trockener Wärmeaustausch und Wärmespeicherung ergeben zusammen in jedem Abschnitt 1 J/kg. Jeweils 0,5 mg/kg Wasser verdunsten bei 2 J/mg. Pro mL Sauerstoff setzen die beiden Abschnitte 4 bzw. 2 J frei und liefern 1 bzw. 0,25 mg Stoffwechselwasser. Als Nettoverlust zählt hier die Verdunstung abzüglich dieser Produktion.
+
+| Beobachtungen über beide Abschnitte | Mögliche Energie am Übergang in J/kg |
+|---|---|
+| Sauerstoff 1,8125–2,5 mL/kg | 0–1,75 oder 2,25–3 |
+| Nettoverlust −0,25 bis 0,0625 mg/kg | 0–0,5 oder 1,5–3 |
+| Beide zusammen | 0–0,5, 1,5–1,75 oder 2,25–3 |
+
+Ein [unabhängiger Vergleich](tests/CoolingPairChecks.cs) ergab in 51.840 künstlichen Fällen dieselben Bereiche. Getrennt geprüft erschienen 8.808 Kombinationen möglich. In 7.784 Fällen gab es einen gemeinsamen Flugweg. Damit schieden 1.024 Kombinationen aus. In 230 Fällen blieben mehrere Energiebereiche übrig. Bei weiteren 6.000 Prüfungen blieben die bekannten Energiewerte trotz gerundeter Summen erhalten. [Export mit `-Middle`](tests/Measure-Oxygen.ps1).
+
+Als Vergleich dienen [Flugmessungen an Wellensittichen](https://doi.org/10.1242/jeb.48.1.67) und [Untersuchungen zur Hitzebelastung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Koeffizienten dienen nur dem Rechenbeispiel. Aus dieser Teilbilanz lässt sich der Durst eines Graupapageis nicht ablesen.
+
 ## Zwei mögliche Wasserbereiche
 
 Angenommen, wir kennen den Sauerstoffverbrauch über zwei Flugabschnitte. Wie viel Wasser verdunstete über die Stoffwechselproduktion hinaus? Die [Berechnung](src/FlightWork.cs) kann jetzt zwei getrennte Bereiche liefern. Ein Wert dazwischen kann unmöglich sein.

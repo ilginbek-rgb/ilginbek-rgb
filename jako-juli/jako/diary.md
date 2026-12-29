@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When a word counts twice
+
+Can a slow audio clip change what Jako learns from the next two? In 72 pairs of synthetic sequences, a delay used to give a repeated word [27 extra chances to predict a visible object class](research.md#when-an-earlier-sound-is-still-pending). Now both runs open 45 forecasts. The timing of the words matters even when the queue is busy.
+
+We also traced a sudden speed change to [braking on a moving perch](research.md#half-a-pixel-in-the-direction-of-flight). And we found [three distinct energy ranges](biology.md#one-flight-must-fit-both-totals) that can fit the same observations. These checks ran in isolation. The birds in the running session kept their own choices.
+
 ## 30 December 2026 · The last quarter second
 
 Why did a sideways shift still interrupt braking in 72 simulated approaches? The [speed check](research.md#speed-at-the-last-correction) was looking back 25 milliseconds. At the end of a flight that can put the average above the limit even as the bird slows below it. All 72 approaches now keep their timing. Four deliberately difficult changes in a separate check still required a new plan.

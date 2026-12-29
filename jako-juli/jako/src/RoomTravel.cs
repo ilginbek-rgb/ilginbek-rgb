@@ -1561,8 +1561,8 @@ namespace Tunek
             var next=direct.Clock.Redirect(axis,shift,chord,length,direct.Rate,
                 (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),direct.Arc);
             if(!next.Active)return;
+            double dz=toDepth-fromDepth,chord2=chord.LengthSquared+dz*dz;
             if(next.Projected){
-                double dz=toDepth-fromDepth,chord2=chord.LengthSquared+dz*dz;
                 double along=next.EntryRate*distance;
                 double slope2=along*along+next.SideSlope*next.SideSlope+next.DepthSlope*next.DepthSlope;
                 if(spatial&&!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8))return;
@@ -1571,11 +1571,11 @@ namespace Tunek
                 if(!(distance+Math.Abs(dz)+next.SideTravelBound<=remaining*RevisionPixelsPerSecond&&
                     slope2<=2.8*2.8*chord2))return;
                 within&=(measured.LengthSquared+direct.DepthSpeed*direct.DepthSpeed)*remaining*remaining<=2.8*2.8*chord2;
-                // Only an already tracked lateral path can replace the
-                // historical speed sample with a bounded current tangent.
-                if(!within&&direct.Clock.Lateral&&next.Lateral)within=next.BoundedTangent(chord2);
             }
-            if(!within)return;
+            // The same braking history is available on an axial shift.
+            // Keep the measured guard for a first correction and for
+            // any clock that cannot bound the full incoming tangent.
+            if(!within&&!(direct.Clock.Active&&next.BoundedTangent(chord2)))return;
             // A different clock can bring the same path position
             // to a different height. Check the corrected sweep as well.
             // Roll back to the just-planned trajectory if it is too close.

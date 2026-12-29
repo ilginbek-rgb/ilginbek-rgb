@@ -196,6 +196,17 @@ namespace Tunek
             }
             return n;
         }
+        // Project already decoded episodes in the same order as Learn.
+        // An older unfinished clip can delay commits but cannot turn a
+        // repeated word into fresh evidence. Unrecognised audio supplies
+        // no key. A repeat also cannot move the next eligible boundary.
+        internal static double PendingEvidence(string key,SpeechEpisode prior,double previous,double now){
+            if(prior.Tokens==null||!prior.Tokens.Any(t=>t.Key==key))return previous;
+            double elapsed;double? clarity;
+            double end=ObservationEnd(prior.Tokens.Where(t=>t.Key==key),prior.Clock,prior.At,
+                now,previous,out elapsed,out clarity);
+            return elapsed>=WordExperience.RepeatInterval?end:previous;
+        }
         // Prefer a complete eligible occurrence over an end alone, then
         // the first eligible end within that tier, regardless of decoding order.
         // Keep rejected occurrences on the audio clock too, so a late batch
@@ -1463,7 +1474,13 @@ namespace Tunek
                 !(clock.EndOf(token)>=0&&Math.Round(token.End*Acoustics.Rate)>Math.Round(token.Start*Acoustics.Rate))||
                 token.CoreEndSample.HasValue&&token.CoreEndSample.Value<Math.Round(token.End*Acoustics.Rate))return;
             var known=memory.Lookup(token.Key);
-            if(known==null||WordClock.Interval(clock.EndOf(token),known.LastEvidence)<WordExperience.RepeatInterval)return;
+            if(known==null)return;
+            double previous=known.LastEvidence;
+            foreach(var prior in pending){
+                if(prior==item)break;
+                previous=LanguageMemory.PendingEvidence(token.Key,prior,previous,now);
+            }
+            if(WordClock.Interval(clock.EndOf(token),previous)<WordExperience.RepeatInterval)return;
             // Turning away can retire a track without a new camera sample.
             // Use the accepted capture for exclusion only. Do not revive the
             // object or count a sighting when sight is restricted.

@@ -170,7 +170,80 @@ namespace Tunek
             SightExample(m,-1,20,true);SightExample(m,-2,40,false);SightExample(m,-1,60,true);
             Check(m.PairCompared==1&&Near(m.PairSequenceError,.25),"Oturum sıfırlanınca eski ikili geçiş saklanmıyor");
         }
+        // A slow unrelated clip can hold recognised episodes in the
+        // commit queue. It must not create another independent exposure.
+        static double[][] QueuedWordRows(){
+            var rows=new List<double[]>();
+            foreach(bool held in new[]{false,true})
+            for(int mode=0;mode<6;mode++)
+            for(int gap=8;gap<=11;gap++)
+            foreach(int offset in new[]{-1,0,1}){
+                var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+                TrendWord(b,'x',true,20);TrendWord(b,'y',false,40);
+                var word=b.Mind.Language.Lookup(Symbol('x').Key);
+                if(held){At(b,98);s.Begin(b,"t");}
+                At(b,99.8);CameraView(b,NoClass);
+                At(b,100);
+                var first=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
+                var tokens=new List<HeardWord>{TimedSymbol(mode==1?'y':'x',.5,.7)};
+                if(mode==2)tokens.Add(TimedSymbol('y',.75,.95));
+                if(mode==3)tokens[0].Start=double.NaN;
+                if(mode==5)tokens.Add(TimedSymbol('x',.1,.2,.6));
+                if(mode==4)s.Discard(first);else s.Recognized(b,first,tokens);
+                for(int j=1;j<gap;j++){
+                    At(b,100+j);CameraView(b,j<=2?OneClass():NoClass);s.Tick(b);
+                }
+                double t=100+gap;
+                At(b,t);
+                var next=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                double last=word.LastEvidence;
+                s.Recognized(b,next,new List<HeardWord>{TimedSymbol('x',.5,.7+offset/(double)Acoustics.Rate)});
+                bool opened=m.Active;
+                if(last!=word.LastEvidence)throw new Exception("Premature word commit");
+                for(int j=1;j<=6;j++){
+                    At(b,t+j);CameraView(b,j<=2?OneClass():NoClass);s.Tick(b);
+                }
+                At(b,122);s.Tick(b);
+                rows.Add(new[]{(double)mode,gap,offset,held?1:0,opened?1:0,m.Completed,
+                    m.Trials(41),m.Hits(41),word.Voice.Heard,word.LastEvidence});
+            }
+            return rows.ToArray();
+        }
+        static void QueuedWordChecks(){
+            var rows=QueuedWordRows();
+            int opened=0;
+            foreach(var r in rows){
+                int mode=(int)r[0];
+                bool prior=mode!=1&&mode!=4;
+                bool fresh=!prior||r[1]>10||r[1]==10&&(r[2]>=0||mode==5);
+                int done=(mode<=1?1:0)+(fresh?1:0);
+                if(r[4]!=(fresh?1:0)||r[5]!=done||r[6]!=done||r[7]!=done||
+                    r[8]!=1+(prior?1:0)+(fresh?1:0))
+                    throw new Exception("Queued word "+String.Join(",",r));
+                if(fresh)opened++;
+            }
+            // A first projection can end before the lexical window
+            // closes. The intermediate repeat must not reset its clock.
+            var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+            TrendWord(b,'x',true,20);
+            At(b,98);s.Begin(b,"t");
+            foreach(int t in new[]{100,103,110}){
+                At(b,t-.2);CameraView(b,NoClass);
+                At(b,t);
+                var item=s.Begin(b,"t",clock:new WordClock(t,0,0,1));
+                s.Recognized(b,item,new List<HeardWord>{TimedSymbol('x',.5,.7)});
+                if(m.Active!=(t!=103))throw new Exception("Repeated acoustic cue "+t);
+                if(t==100)m.Frame(101,null,true);
+            }
+            for(int j=111;j<=116;j++){At(b,j);CameraView(b,OneClass());}
+            At(b,122);s.Tick(b);
+            Check(m.Completed==1&&m.Hits(41)==1&&b.Mind.Language.Lookup(Symbol('x').Key).Voice.Heard==3,
+                "Görüntü kesilince üçüncü saniyedeki tekrar ikinci tahmini açmıyor, onuncu saniye geçerli kalıyor");
+            Check(rows.Length==144&&opened==90,
+                "144 dizide önceki sesin çözüm gecikmesi, sözcük tekrarını bağımsız tahmine dönüştürmüyor");
+        }
         static void SightForecastChecks(string dir){
+            QueuedWordChecks();
             OpeningSightChecks();
             UnclearOpeningChecks();
             FieldOpeningChecks();

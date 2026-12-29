@@ -12,7 +12,7 @@ namespace Tunek
 
         // An airborne geometry only. Compare a stationary support with
         // repeated coordinates corrected before any flight time elapses.
-        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0){
+        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0,double alongStep=0){
             var axis=slope==0?new Vector(side,0):new Vector(.8*side,.6*slope);
             var goal=new Point()+axis*800;
             ApproachSetup(goal,0,side);
@@ -48,8 +48,8 @@ namespace Tunek
                 // Vary the seventh report around the speed guard. Estimate
                 // the incoming tangent independently of the clock formula.
                 double[] probe=null;
-                if(mode>=11&&mode<=14){
-                    expected+=(i%2==1?1:-1)*normal;
+                if(mode>=11&&mode<=15){
+                    expected+=(i%2==1?1:-1)*(mode==15?axis*alongStep:normal);
                     if(i==7){
                         if(mode==12)expected-=axis*.47;
                         if(mode==13)expected-=axis*.50;
@@ -57,7 +57,8 @@ namespace Tunek
                         var chord=expected-pos;
                         double z=toDepth-priorZ,along=Vector.Multiply(axis,chord);
                         double length=Math.Sqrt(chord.LengthSquared+z*z);
-                        probe=new double[10];
+                        probe=new double[13];
+                        probe[10]=slope;
                         probe[0]=Vector.Multiply(expected-goal,axis);
                         probe[1]=Vector.Multiply(expected-goal,normal);
                         for(int k=0;k<2;k++){
@@ -65,6 +66,7 @@ namespace Tunek
                             double u=AirProgress(phase-dt/LegSeconds(b));
                             var step=pos-OnPath(goal,u);
                             double dz=priorZ-DepthAt(u);
+                            if(k==1)probe[11]=Vector.Multiply(axis,step)/dt;
                             probe[2+2*k]=.25*Vector.Multiply(axis,step)/(dt*along);
                             probe[3+2*k]=.25*Math.Sqrt(step.LengthSquared+dz*dz)/(dt*length);
                         }
@@ -106,9 +108,12 @@ namespace Tunek
                     return new[]{(double)crossings.Count};
                 }
                 if(probe!=null){
-                    probe[6]=gripClock.Lateral?1:0;
+                    probe[6]=gripClock.Active?1:0;
+                    var u=AirProgress(phase+1e-7/LegSeconds(b));
+                    probe[12]=Vector.Multiply(axis,OnPath(goal,u)-pos)/1e-7;
                     return probe;
                 }
+                if(mode==15&&!gripClock.Active)throw new Exception("Early speed guard "+i);
                 if(mode>=6&&mode<=8&&!gripClock.Lateral)
                     throw new Exception("Lateral speed guard "+i);
                 var now=OnPath(goal,AirProgress(phase));
@@ -309,7 +314,34 @@ namespace Tunek
             Check(rows.Length==18&&retained==14&&both==2&&full==2,
                 "18 frenleme örneğinde ortalama hız sınırı aşıyor, anlık hız 14 geçişe izin veriyor ve dördünü eliyor");
         }
+        static double[][] AlongBrakingRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1})foreach(int slope in new[]{0,1,-1})
+            foreach(double speed in new[]{250.0,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double h in new[]{.1,-.1,.25,-.25,.4,-.4,.5,-.5}){
+                var b=Fresh();
+                rows.Add(b.Room.ReturnedRail(b,side,speed,15,slope==0?0:2,depth,false,slope==0?0:3,slope,h));
+            }
+            return rows.ToArray();
+        }
+        static void AlongBrakingChecks(){
+            var rows=AlongBrakingRows();
+            int retained=0;
+            foreach(var r in rows){
+                bool admit=r[4]<=2.8&&r[5]<=2.8;
+                if(!(r[2]>2.8&&r[3]>2.8&&admit==(r[6]==1))||
+                    !admit&&!(Near(r[0],-.5)&&r[7]==475&&r[8]==0))
+                    throw new Exception("Along braking ratios "+String.Join(",",r));
+                if(admit){
+                    if(!(Math.Abs(r[11]-r[12])<.001))throw new Exception("Velocity step "+String.Join(",",r));
+                    retained++;
+                }
+            }
+            Check(rows.Length==288&&retained==282,
+                "288 küçük boyuna düzeltmede anlık hız 282 eğriyi koruyor, sınırı aşan altı durumda yeniden hesaplanıyor");
+        }
         static void LateralGripChecks(){
+            AlongBrakingChecks();
             BrakeTangentChecks();
             var rows=LateralGripRows();
             foreach(var r in rows){

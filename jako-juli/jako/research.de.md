@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein früherer Laut noch wartet
+
+In einer [Studie an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) hing das Erlernen von Bezeichnungen von der sozialen Situation ab. [Kapitel 2](https://ereader.perlego.com/1/book/1812692/8) und [Kapitel 14](https://ereader.perlego.com/1/book/1812692/20) aus *The Alex Studies* geben Anhaltspunkte für die Unterscheidung zwischen Wiederholung und unabhängiger Beobachtung. Den Abstand von zehn Sekunden haben wir für die Software gewählt.
+
+Eine ältere Aufnahme konnte das Speichern verzögern. Dann löste ein Wort eine weitere visuelle Vorhersage aus, obwohl es beim Zählen als Wiederholung galt. Das [Sprachgedächtnis](src/LanguageMemory.cs) berücksichtigt jetzt bereits erkannte Wörter in der Reihenfolge der Aufnahme. Noch unbekannte Laute bleiben offen. Eine Wiederholung nach drei Sekunden verschiebt die nächste Möglichkeit bei zehn Sekunden nicht.
+
+[144 künstliche Folgen](tests/SightForecastChecks.cs) unterschieden sich paarweise nur in der Verzögerung. Die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/35f0b96ee19a93571c6f97f191bdfd849f121e15/jako-juli/jako) eröffnete ohne Verzögerung 45 zweite Vorhersagen, mit Verzögerung 72. Jetzt sind es jeweils 45. Wir prüften auch je einen Audioabtastwert vor und nach der Grenze. [Export mit `-Queue`](tests/Measure-SightForecast.ps1). Der Vergleich prüft die zeitliche Zuordnung. Er erlaubt keine Aussage zum Wortverständnis.
+
+## Ein halbes Pixel in Flugrichtung
+
+Eine Viertelsekunde vor der Landung verschob sich der Griffpunkt um 0,5 px nach vorn. Der Mittelwert über 25 ms ergab ein Geschwindigkeitsverhältnis von 2,818, die momentane Steigung nur 2,608. Die [Flugplanung](src/RoomTravel.cs) setzte die Bremsphase neu an und die Vorwärtsgeschwindigkeit sprang von 137,89 auf 148,03 px/s. Mit der geprüften Steigung bleibt sie bei 137,89 px/s. Bei der ersten Korrektur bleibt die Messung erforderlich.
+
+Bisher begann die Planung bei allen [288 simulierten Anflügen](tests/ReturnedRailChecks.cs) erneut. Jetzt behalten 282 ihren Zeitverlauf bei. Bei diesen 282 sank der größte Geschwindigkeitssprung von 11,58 auf 0,000106 px/s. Wir bestimmten die Positionen jeweils 0,1 Mikrosekunden vor und nach der Korrektur. Sechs Fälle überschreiten weiterhin den Grenzwert 2,8. Die Prüfung umfasst die Vorwärtsbewegung, die räumliche Geschwindigkeit und den Abstand zu Hindernissen. [Export mit `-Along`](tests/Measure-SupportEdge.ps1).
+
+[Rosenköpfchen passen den Anflug an eine bewegte Sitzstange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die Grenze stammt aus dem Modell. Messwerte aus der laufenden Sitzung liegen für diese Änderung nicht vor.
+
 ## Tempo bei der letzten Korrektur
 
 Nach 1,75 s eines zweisekündigen Anflugs wanderte der Griffpunkt seitlich um ein Pixel. Wir multiplizierten die Vorwärtsgeschwindigkeit mit der Restzeit und teilten durch die verbleibende Strecke in Flugrichtung. Bei 400 px/s Anfangstempo und konstanter Tiefe ergab das Mittel über 25 ms einen Wert von 2,911. Die aktuelle Tangente ergab 2,697. Die rechnerische Grenze bleibt 2,8.

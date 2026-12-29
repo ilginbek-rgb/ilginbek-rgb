@@ -1,11 +1,12 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($Braking) {
-    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BrakeTangentRows', [Reflection.BindingFlags]'Static,NonPublic')
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Braking -or $Along) {
+    $method = if ($Along) { 'AlongBrakingRows' } else { 'BrakeTangentRows' }
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
         [pscustomobject]@{
             LastAlongPx = $row[0]
@@ -18,6 +19,9 @@ if ($Braking) {
             InitialPxPerSec = $row[7]
             WithDepth = [bool]$row[8]
             DirectionX = [int]$row[9]
+            DirectionY = [int]$row[10]
+            ForwardBeforePxPerSec = $row[11]
+            ForwardAfterPxPerSec = $row[12]
         }
     }
     return

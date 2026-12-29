@@ -218,7 +218,101 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] InferredEnergyRows(){
+            var rows=new List<double[]>();
+            var air=new Limits(0,2);var free=new Limits();
+            var first=new HeatWaterBalance.FixedCooling(air,free,1,.5,4,1,2);
+            var second=new HeatWaterBalance.FixedCooling(air,free,1,.5,2,.25,2);
+            for(int mask=0;mask<=3;mask++){
+                var oxygen=(mask&1)==0?free:new Limits(1.8125,2.5);
+                var water=(mask&2)==0?free:new Limits(-.25,.0625);
+                var possible=FlightWork.EnergyFromTotals(1,new Limits(0,3),2,first,second,oxygen,water);
+                for(int i=0;i<possible.Length;i++)
+                    rows.Add(new[]{(double)mask,i+1,possible[i].Low.Value,possible[i].High.Value});
+            }
+            return rows.ToArray();
+        }
+        static void RoundedEnergyChecks(){
+            // Construct a witness first, then recover it from both
+            // singleton totals, computed in a different arithmetic order.
+            var random=new Random(14542);
+            Func<double> u=()=>random.NextDouble();
+            var air=new Limits(0,12);var net=new Limits(-25,25);
+            int found=0;
+            for(int n=0;n<6000;n++){
+                double a=6*u()-3,b=5*u()-2,m=8*u()-3,d=4*u(),f=4*u(),w=.4*u()+.2,v=.4*u()+.1;
+                double y=u()*5+2,z=u()*4+2,c=1.8+u(),e=1.6+u(),k=u()*1.7,j=n%5==0?k:u()*1.7;
+                double x=(d+c*w+Math.Max(0,m-a))/y,t=(f+e*v+Math.Max(0,b-m))/z;
+                double p=x+t,expected=w+v-k*x-j*t;
+                var first=new HeatWaterBalance.FixedCooling(air,net,d,w,y,k,c);
+                var second=new HeatWaterBalance.FixedCooling(air,net,f,v,z,j,e);
+                var parts=FlightWork.EnergyFromTotals(a,new Limits(-3,5),b,first,second,
+                    new Limits(p,p),new Limits(expected,expected));
+                double last=double.NegativeInfinity;
+                bool contains=false;
+                foreach(var part in parts){
+                    if(!(part.Low>last&&part.High>=part.Low))throw new Exception("Energy interval order");
+                    if(m>=part.Low-1e-10&&m<=part.High+1e-10)contains=true;
+                    last=part.High.Value;
+                }
+                if(contains)found++;
+            }
+            var step=FixedStep(4,air,net);
+            var zero=new Limits(0,0);
+            Check(found==6000&&FlightWork.EnergyFromTotals(0,zero,0,step,step,new Limits(1,1),
+                new Limits(1e-8,1e-8)).Length==0,
+                "6.000 ondalık örnekte bilinen ara enerji korunuyor, ölçülebilir su farkı yuvarlamayla kapanmıyor");
+        }
+        static void InferredEnergyChecks(){
+            RoundedEnergyChecks();
+            var rows=InferredEnergyRows();
+            Check(rows.Length==8&&rows[5][2]==0&&rows[5][3]==.5&&rows[6][2]==1.5&&
+                rows[6][3]==1.75&&rows[7][2]==2.25&&rows[7][3]==3,
+                "Oksijen ve su ayrı boşluklar bırakınca ara enerji üç ayrık aralıkta kalabiliyor");
+            // Work increases in integer units. Oxygen and water slopes
+            // are multiples of 1/8 of magnitude at most 4/8 here. With
+            // quarter-unit cuts all breakpoints lie on a 1/12 grid.
+            // Compare every run using integers in units of 1/96.
+            var free=new Limits();var air=new Limits(0,2);
+            int total=0,fit=0,split=0,separate=0;
+            foreach(double one in new[]{0.0,.5,1})foreach(double two in new[]{0.0,.5,1})
+            foreach(var oxygen in new[]{new Limits(2,2.25),new Limits(1.75,2.25),new Limits(2,2)})
+            foreach(var water in new[]{new Limits(-.5,.5),new Limits(-1,-.5),new Limits(-.75,-.75)})
+            foreach(int e in new[]{2,4})foreach(int f in new[]{2,4})
+            for(int start=0;start<=3;start++)for(int end=0;end<=3;end++)
+            for(int a=0;a<=3;a++)for(int b=a;b<=3;b++){
+                var first=new HeatWaterBalance.FixedCooling(air,free,1,.5,e,one,2);
+                var second=new HeatWaterBalance.FixedCooling(air,free,1,.5,f,two,2);
+                var parts=FlightWork.EnergyFromTotals(start,new Limits(a,b),end,first,second,oxygen,water);
+                int run=0,begin=-1;
+                bool anyAir=false,anyWater=false;
+                for(int k=12*a;k<=12*b+1;k++){
+                    int x=8*(24+Math.Max(0,k-12*start))/e,y=8*(24+Math.Max(0,12*end-k))/f;
+                    int w=96-(int)(one*x+two*y);
+                    bool local=x<=192&&y<=192&&k<=12*b;
+                    bool gas=local&&x+y>=96*oxygen.Low&&x+y<=96*oxygen.High;
+                    bool wet=local&&w>=96*water.Low&&w<=96*water.High;
+                    anyAir|=gas;anyWater|=wet;
+                    if(gas&&wet){if(begin<0)begin=k;continue;}
+                    if(begin<0)continue;
+                    if(run>=parts.Length||!Near(parts[run].Low.Value,begin/12.0)||
+                        !Near(parts[run].High.Value,(k-1)/12.0))throw new Exception("Joint energy "+total);
+                    run++;begin=-1;
+                }
+                if(run!=parts.Length)throw new Exception("Extra energy range "+total);
+                if(run>0)fit++;if(run>1)split++;if(anyAir&&anyWater)separate++;
+                total++;
+            }
+            Check(total==51840&&fit==7784&&split==230&&separate==8808,
+                "51.840 örnekte iki toplam aynı yola bağlanınca ayrı hesapların kabul ettiği 1.024 tutarsız eşleşme eleniyor");
+            var p=new HeatWaterBalance.FixedCooling(air,free,1,.5,2,1,2);
+            var q=new HeatWaterBalance.FixedCooling(air,free,1,.5,4,.5,2);
+            var point=FlightWork.EnergyFromTotals(0,new Limits(0,1),2,p,q,new Limits(2,2.25),new Limits(-.75,-.75));
+            Check(point.Length==1&&Near(point[0].Low.Value,2.0/3)&&point[0].Low==point[0].High,
+                "Tek ortak ara değer üçte iki olunca tam sayı veya yarım adımla tarama gerekmiyor");
+        }
         static void WaterGapChecks(){
+            InferredEnergyChecks();
             var example=WaterGapRows();
             Check(example.Length==8&&example[1][4]==-.75&&example[1][5]==-.5625&&
                 example[2][4]==-.5&&example[2][5]==-.4375&&example[3][4]==-.75&&example[4][4]==-.5,

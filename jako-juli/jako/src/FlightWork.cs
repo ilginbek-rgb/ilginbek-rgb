@@ -158,10 +158,11 @@ namespace Tunek
         // piecewise linear there. A finite oxygen ceiling at each step
         // bounds the rise from the start and the rise needed at the end.
         struct Exchange {
-            internal double Oxygen,Water;
-            internal Exchange(double x,double y,HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
-                Oxygen=Checked(x+y);
+            internal double Level,Oxygen,Water,WaterScale;
+            internal Exchange(double level,double x,double y,HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second){
+                Level=level;Oxygen=Checked(x+y);
                 Water=Checked(first.NetWater(x)+second.NetWater(y));
+                WaterScale=Math.Max(Math.Abs(Water),Math.Max(first.NetWater(0),second.NetWater(0)));
             }
             internal double WaterAt(double oxygen,Exchange other){
                 if(oxygen==Oxygen)return Water;
@@ -182,7 +183,7 @@ namespace Tunek
                 double m=Math.Max(low,Math.Min(high,cuts[i]));
                 double x=first.Volume(Math.Max(0,Checked(m-start)));
                 double y=second.Volume(Math.Max(0,Checked(end-m)));
-                points[i]=new Exchange(x,y,first,second);
+                points[i]=new Exchange(m,x,y,first,second);
             }
             return points;
         }
@@ -193,6 +194,68 @@ namespace Tunek
             double min=double.PositiveInfinity,max=double.NegativeInfinity;
             foreach(var p in points){min=Math.Min(min,p.Oxygen);max=Math.Max(max,p.Oxygen);}
             return new Limits(min,max);
+        }
+        // On one linear section, keep the fractions compatible with
+        // the observed interval. A constant signal either accepts the
+        // entire section or rules it out.
+        const double ExchangeEpsilon=16*2.2204460492503131e-16;
+        static Limits? Fractions(double a,double b,Limits wanted,double tolerance){
+            double low=Math.Min(a,b),high=Math.Max(a,b);
+            if(wanted.Low-high>tolerance||low-wanted.High>tolerance)return null;
+            // Do not divide by a slope indistinguishable from rounding
+            // in the original terms, particularly for a net near zero.
+            if(high-low<=tolerance)return new Limits(0,1);
+            double width=Checked(b-a);
+            double p=(Math.Max(low,Math.Min(high,wanted.Low??low))-a)/width;
+            double q=(Math.Max(low,Math.Min(high,wanted.High??high))-a)/width;
+            return new Limits(Math.Min(p,q),Math.Max(p,q));
+        }
+        static Limits? JointFractions(Exchange a,Exchange b,Limits oxygenMl,Limits netWaterMg){
+            double o=ExchangeEpsilon*Math.Max(a.Oxygen,b.Oxygen);
+            double w=ExchangeEpsilon*Math.Max(a.WaterScale,b.WaterScale);
+            var oxygen=Fractions(a.Oxygen,b.Oxygen,oxygenMl,o);
+            var water=Fractions(a.Water,b.Water,netWaterMg,w);
+            if(!oxygen.HasValue||!water.HasValue)return null;
+            var exact=oxygen.Value.Common(water.Value);
+            if(exact.HasValue)return exact;
+            // Independently rounded totals can put a shared endpoint on
+            // opposite sides of a tie. Use the better resolved boundary.
+            double dx=Math.Abs(b.Oxygen-a.Oxygen),dy=Math.Abs(b.Water-a.Water);
+            if(dx==0||dy==0)return null;
+            bool earlier=oxygen.Value.High<water.Value.Low;
+            double x=(earlier?oxygen.Value.High:oxygen.Value.Low).Value;
+            double y=(earlier?water.Value.Low:water.Value.High).Value;
+            double errorX=o/dx,errorY=w/dy;
+            if(Math.Abs(x-y)>errorX+errorY)return null;
+            double t=errorX<=errorY?x:y;
+            return new Limits(t,t);
+        }
+        static double LevelAt(double a,double b,double fraction){
+            return fraction==0?a:fraction==1?b:Checked(a+fraction*Checked(b-a));
+        }
+        // Both totals must describe the same intermediate energy.
+        // Clip each original section before projecting or merging.
+        // A gap can be present in each of two different observations.
+        internal static Limits[] EnergyFromTotals(double start,Limits middle,double end,
+            HeatWaterBalance.FixedCooling first,HeatWaterBalance.FixedCooling second,
+            Limits oxygenMl,Limits netWaterMg){
+            oxygenMl.Nonnegative();
+            var points=Corners(start,middle,end,first,second);
+            if(points==null)return new Limits[0];
+            var result=new Limits[points.Length-1];
+            int n=0;
+            for(int i=1;i<points.Length;i++){
+                var a=points[i-1];var b=points[i];
+                var both=JointFractions(a,b,oxygenMl,netWaterMg);
+                if(!both.HasValue)continue;
+                double low=LevelAt(a.Level,b.Level,both.Value.Low.Value);
+                double high=LevelAt(a.Level,b.Level,both.Value.High.Value);
+                if(n>0&&low<=result[n-1].High)
+                    result[n-1]=new Limits(result[n-1].Low,Math.Max(result[n-1].High.Value,high));
+                else result[n++]=new Limits(low,high);
+            }
+            Array.Resize(ref result,n);
+            return result;
         }
         // A lower bound on total oxygen can cut out the middle of
         // the path. Only merge water ranges that really meet. Empty

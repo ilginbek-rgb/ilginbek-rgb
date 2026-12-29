@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Önceki ses hâlâ sıradayken
+
+[Afrika grileriyle yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/8858848/) kuşların nesne adlarını öğrenmesi sosyal etkileşim koşullarına bağlıydı. *The Alex Studies* kitabının [2. bölümü](https://ereader.perlego.com/1/book/1812692/8) ve [14. bölümü](https://ereader.perlego.com/1/book/1812692/20), tekrarı bağımsız gözlemden ayırırken yol gösterdi. On saniyelik aralığı yazılım için biz seçtik.
+
+Önceki bir sesin işlenmesi uzayınca bellek kaydı gecikebiliyordu. İkinci kez duyulan sözcük, duyma sayacında tekrar sayıldığı hâlde yeni bir görsel tahmin başlatıyordu. [Sözcük belleği](src/LanguageMemory.cs) artık sırada bekleyen ve çözülmüş sözcükleri duyulma sırasıyla hesaba katıyor. Çözülmemiş sesin içeriğini varsaymıyor. Üçüncü saniyedeki tekrar onuncu saniyedeki yeni fırsatı ertelemiyor.
+
+[144 yapay diziyi](tests/SightForecastChecks.cs) ikişer ikişer karşılaştırdık. Her çiftte yalnızca gecikme değişti. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/35f0b96ee19a93571c6f97f191bdfd849f121e15/jako-juli/jako) gecikme yokken 45, varken 72 kez ikinci tahmin açıldı. Şimdi iki durumda da sayı 45. Sınırın bir ses örneği öncesini ve sonrasını da sınadık. [Verileri `-Queue` ile çıkar](tests/Measure-SightForecast.ps1). Bu sonuç zamanlamayı doğruluyor. Sözcüğün anlaşıldığını göstermiyor.
+
+## Uçuş yönünde yarım piksel
+
+Konmaya çeyrek saniye kala kavrama noktası 0,5 piksel ileri kaydı. Bu örnekte son 25 milisaniyenin ortalamasıyla hız oranı 2,818, o anki eğimle 2,608 çıktı. [Uçuş hesabı](src/RoomTravel.cs) yavaşlamayı baştan planlayınca ileri hız 137,89 piksel/saniyeden 148,03’e sıçrıyordu. Anlık eğimin sınırlar içinde olduğu doğrulandığında hız 137,89’da kalıyor. İlk düzeltmede ölçülen hız hâlâ denetleniyor.
+
+Önceden [288 yapay yaklaşmanın](tests/ReturnedRailChecks.cs) hepsinde plan yenileniyordu. Artık 282’sinde zamanlama korunuyor. Bu 282 örnekte en büyük hız sıçraması 11,58 piksel/saniyeden 0,000106’ya düştü. Hesap için düzeltmeden 0,1 mikrosaniye önceki ve sonraki konumları kullandık. Altı örnekte 2,8 sınırı hâlâ aşılıyor. İleri hız, üç boyutlu hız ve engellere olan uzaklık birlikte denetleniyor. [Verileri `-Along` ile çıkar](tests/Measure-SupportEdge.ps1).
+
+[Sevda papağanları hareketli bir tüneğe yaklaşırken uçuşlarını ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Sayısal sınır modele ait. Bu değişikliğin canlı oturumdaki etkisini ölçmedik.
+
 ## Son düzeltme anındaki hız
 
 İki saniyelik yaklaşmanın 1,75’inci saniyesinde kavrama noktası yana bir piksel kaydı. İleri hızı kalan süreyle çarpıp ileride kalan mesafeye böldük. Başlangıç hızı 400 piksel/s ve derinlik sabitken son 25 milisaniyenin ortalamasıyla oran 2,911 çıktı. Aynı andaki hızla 2,697 oldu. Hesaptaki sınır hâlâ 2,8.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn ein Wort doppelt zählt
+
+Kann eine langsam verarbeitete Tonaufnahme beeinflussen, was Jako aus den nächsten beiden lernt? In 72 Paaren künstlicher Tonfolgen gab eine Verzögerung einem wiederholten Wort bisher [27 zusätzliche Gelegenheiten, eine sichtbare Objektklasse vorherzusagen](research.de.md#wenn-ein-früherer-laut-noch-wartet). Jetzt entstehen in beiden Durchläufen je 45 Vorhersagen.
+
+Einen plötzlichen Geschwindigkeitswechsel konnten wir auf das [Abbremsen vor einem bewegten Ast](research.de.md#ein-halbes-pixel-in-flugrichtung) zurückführen. Außerdem fanden wir [drei getrennte Energiebereiche](biology.de.md#ein-flug-muss-zu-beiden-summen-passen), die zu denselben Beobachtungen passen. Alle Prüfungen liefen separat. Die laufende Sitzung blieb unverändert.
+
 ## 30. Dezember 2026 · Die letzte Viertelsekunde
 
 Warum unterbrach ein seitlicher Versatz bei 72 Modellanflügen noch die Bremsung? Die [Geschwindigkeitsprüfung](research.de.md#tempo-bei-der-letzten-korrektur) blickte 25 Millisekunden zurück. Beim Bremsen kann der Mittelwert noch über der Grenze liegen, obwohl das aktuelle Tempo längst darunter liegt. Alle 72 Anflüge behalten jetzt ihren Zeitverlauf. Bei vier besonders schwierigen Änderungen in einer eigenen Prüfung blieb eine neue Planung nötig.

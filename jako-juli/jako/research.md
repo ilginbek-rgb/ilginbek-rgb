@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When an earlier sound is still pending
+
+In a [grey parrot study](https://pubmed.ncbi.nlm.nih.gov/8858848/), learning a label depended on the social conditions in which the birds heard it. [Chapter 2](https://ereader.perlego.com/1/book/1812692/8) and [chapter 14](https://ereader.perlego.com/1/book/1812692/20) of *The Alex Studies* inform how we distinguish repeated input from independent evidence. Our ten-second interval is a software choice.
+
+An unfinished clip could delay a memory update. A second occurrence then opened a new visual prediction even when the hearing count treated it as a repeat. [Language memory](src/LanguageMemory.cs) now considers earlier words already recognised in the queue, in capture order. It leaves undecoded sounds unknown. A repeat at three seconds leaves the next opportunity at ten seconds intact.
+
+[We paired 144 synthetic sequences](tests/SightForecastChecks.cs), varying only the delay within each pair. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/35f0b96ee19a93571c6f97f191bdfd849f121e15/jako-juli/jako) opened 45 second predictions without the delay and 72 with it. Both now give 45. The checks include one audio sample on either side of the boundary. [Export with `-Queue`](tests/Measure-SightForecast.ps1). This checks timing only. It cannot establish comprehension.
+
+## Half a pixel in the direction of flight
+
+The grip moved forward 0.5 px with 0.25 s left to land. In this example the 25 ms average gave a speed ratio of 2.818, while the current slope gave 2.608. The [planner](src/RoomTravel.cs) restarted braking and forward speed jumped from 137.89 to 148.03 px/s. With a bounded incoming slope it stays at 137.89 px/s. The first correction still needs a measured speed check.
+
+In [288 simulated approaches](tests/ReturnedRailChecks.cs), all previously restarted. Now 282 keep their timing. Across those 282, the largest speed change at the correction fell from 11.58 to 0.000106 px/s. We sampled positions 0.1 microseconds before and after the correction. Six still exceed the 2.8 limit. Both forward and spatial limits apply, along with clearance checks. [Export with `-Along`](tests/Measure-SupportEdge.ps1).
+
+[Lovebirds adjust their approach to a moving perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). The threshold comes from the model. We have no live measurements for this change.
+
 ## Speed at the last correction
 
 At 1.75 s in a two-second approach, a grip moved sideways by one pixel. We divided forward speed times remaining time by remaining forward distance. At an entry speed of 400 px/s and constant depth the 25 ms average gave 2.911. The current tangent gave 2.697. The numerical limit remains 2.8.
