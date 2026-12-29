@@ -34,3 +34,6 @@ heat_storage_rate,Galerida cristata,6,6,6 birds,air at 45 C,59,J/h,whole bird,es
 metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,protein,0.40,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
 metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,lipid,1.07,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
 metabolic_water_yield,Pezoporus occidentalis,NA,NA,assumed yield,carbohydrate,0.56,g/g,oxidised substrate,model assumption,,,model_methods,Water budget model,https://doi.org/10.1186/s40665-016-0027-y
+oxygen_energy,Dune Lark,12,NA,conversion factor,postabsorptive rest,20.08,J/mL,oxygen,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011
+oxygen_water,Dune Lark,12,NA,conversion factor,fat catabolism,0.528,mg/mL,oxygen,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011
+evaporative_heat,Dune Lark,12,NA,conversion factor,total evaporation,2.427,J/mg,water,model assumption,,,methods,p 434,https://doi.org/10.2307/1370011

@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wort oder Reihenfolge
+
+Im [ersten Vergleich](research.de.md#was-die-nächsten-bilder-zeigen) wechselten sich X und Y ab. Auf X folgte eine Objektklasse. Schon das letzte Ergebnis half daher weiter. War die Klasse zu sehen, blieb sie beim nächsten Mal aus. Wir wiederholten nun XYYX und ließen die Häufigkeiten und die Zuordnung zur Klasse unverändert. [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) und [Pepperbergs Studie mit Alex](https://doi.org/10.1901/jeab.1988.50-553) regten an, gezielt ein Merkmal zu variieren. Alex verglich Objektpaare. Hier prüfen wir den Einfluss der Reihenfolge in künstlichen Daten.
+
+Der [Vergleich](src/SightForecast.cs) nimmt bis zu vier frühere gültige Ergebnisse je Wort. Für den Gesamtwert werden diese Zähler vor der Glättung zusammengeführt. Die dritte Schätzung nutzt unabhängig vom Wort die letzten vier Übergänge nach demselben Ergebnis. Ohne Vorgeschichte beginnt jede Schätzung bei ½. Alle drei werden vor dem Lernen an denselben Ereignissen bewertet. Eine Unterbrechung oder der Ausschluss einer Klasse trennt die Verbindung zum vorigen Ergebnis. Die Auswertung der gesamten Sitzung läuft separat weiter.
+
+| Letzte 20 von 40 Ereignissen, mittlerer quadratischer Fehler | Gesamt | Wort | Voriges Ergebnis |
+|---|---:|---:|---:|
+| XY im Wechsel | 0,2500 | 0,0278 | 0,0278 |
+| Wiederholtes XYYX | 0,2500 | 0,0278 | 0,2500 |
+| Umkehr nach 20 Ereignissen | 0,2720 | 0,1667 | 0,0778 |
+| Klasse bei beiden Symbolen gleich oft vorhanden und abwesend | 0,2500 | 0,2500 | 0,2500 |
+
+Kleinere Werte sind besser. Nach der Umkehr liefert das vorige Ergebnis den geringsten Fehler. Auch XYYX folgt einem längeren Rhythmus. Der Unterschied schließt daher nur die Erklärung über einen einzigen Vorgänger aus. Vier ist ein gewählter Vergleichswert. Kein Wort wird gelöscht. Der [Export](tests/Measure-SightForecast.ps1) mit `-Controls` enthält auch eine fünfte Reihe mit drei Symbolen. Der Hinweis im Objektfeld zeigt Mittelwerte der Sitzung für vergleichbare Ereignisse. Kein Wert steuert eine Handlung.
+
+## Tempoänderung nach der Prognose
+
+Alle Bahnen beginnen mit 385 px/s. Erst nach der Prognose ändert sich die Geschwindigkeit innerhalb von 100 ms linear um −65, 0 oder +65 px/s. Wir berechnen den zurückgelegten Weg und projizieren beide Geschwindigkeiten auf dieselbe aktualisierte Geometrie. Beim horizontal bewegten Ast steigt die größte Abweichung der projizierten Körperoberkante über vier Startphasen und beide Richtungen der Geschwindigkeitsänderung von 0,293 px nach 25 ms auf 1,194 px nach 100 ms.
+
+Die [252 Vergleiche](tests/Measure-PostForecast.ps1) umfassen auch feste und vertikal bewegte Äste. Alle 108 Kontrollen ohne Verzögerung oder mit konstanter Geschwindigkeit stimmen überein. Diese separate Rechnung zeigt die Wirkung eines veralteten Geschwindigkeitswerts. Die Ursache eines Rucklers im laufenden Programm bleibt offen.
+
 ## Was die nächsten Bilder zeigen
 
 Kapitel 2 von [The Alex Studies](https://ereader.perlego.com/1/book/1812692/8) beschreibt, welche Rolle Situation und Gesprächspartner spielen. [Ein trainierter Graupapagei](https://doi.org/10.1017/S014271640000045X) konnte mit einem vorangestellten Wort eine Bitte vom Benennen unterscheiden. Wir untersuchen das Zuhören. Ein Bildmuster könnte auch durch Gewohnheiten der sprechenden Person oder weitere Wörter im selben Zeitraum entstehen. Bedeutung und Absicht bleiben offen.

@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Word or sequence
+
+In the [first comparison](research.md#what-the-next-frames-can-tell-us), X and Y alternated. A detector class followed X. That allowed a shortcut. After seeing the class, predict absence next time. We changed the order to XYYX repeated, keeping the count of each symbol and its link to the class fixed. [Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and [Pepperberg’s study with Alex](https://doi.org/10.1901/jeab.1988.50-553) motivated varying one feature at a time. Alex compared object pairs. Our calculation tests a possible confound in artificial sequences.
+
+The [comparison](src/SightForecast.cs) uses up to four previous eligible outcomes per word. The pooled estimate combines their counts before smoothing. The sequence estimate uses up to four previous transitions following the same outcome, regardless of word. Each starts at ½ with no history. We score all three on the same events before updating. An interruption or excluded class breaks the link to the previous outcome. The original full-session estimates continue separately.
+
+| Final 20 events of 40, mean squared error | Pooled | Word | Previous outcome |
+|---|---:|---:|---:|
+| Alternating XY | 0.2500 | 0.0278 | 0.0278 |
+| Repeated XYYX | 0.2500 | 0.0278 | 0.2500 |
+| Association reversed after 20 | 0.2720 | 0.1667 | 0.0778 |
+| Each symbol paired half the time | 0.2500 | 0.2500 | 0.2500 |
+
+Lower is better. The previous outcome wins after reversal. XYYX still has a longer rhythm, so the gap there rules out only this one-step explanation. Four is an engineering choice for comparison. No word is deleted. [Export all five series](tests/Measure-SightForecast.ps1) with `-Controls` for the extra three-symbol case. The Objects tooltip shows session averages across comparable events. No score selects an action.
+
+## Speed changes after a forecast
+
+All tracks start at 385 px/s. Only after the forecast does the speed change linearly by −65, 0 or +65 px/s over 100 ms. We integrate displacement and project the original and updated speeds onto the same new geometry. For a horizontally moving branch, the largest difference in the projected upper body edge across four starting phases and both nonzero changes rises from 0.293 px after 25 ms to 1.194 px after 100 ms.
+
+The [252 comparisons](tests/Measure-PostForecast.ps1) include fixed and vertically moving branches. All 108 zero-delay or constant-speed controls coincide. This measures sensitivity to stale speed in separate geometry. It cannot diagnose a live landing.
+
 ## What the next frames can tell us
 
 Chapter 2 of [The Alex Studies](https://ereader.perlego.com/1/book/1812692/8) draws attention to the setting and roles of speakers. In [one trained African grey](https://doi.org/10.1017/S014271640000045X), a prefix distinguished requesting from labelling. Our question concerns listening. A pattern in the camera stream might reflect the speaker’s routine or other words heard during the interval. It cannot establish meaning or intent.

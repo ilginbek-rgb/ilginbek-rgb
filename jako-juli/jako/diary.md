@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A clue hiding in the order
+
+We found a shortcut in our earlier question about words and objects. When X and Y alternate, the previous visual outcome predicts the next one just as well as the word in the final 20 events. [Changing the order](research.md#word-or-sequence) separated those two predictions. The new comparison keeps Jako’s full session history intact.
+
+We also checked [how oxygen links energy and water](biology.md#energy-and-water-from-oxygen) and [what happens when speed changes after a forecast](research.md#speed-changes-after-a-forecast). An isolated build passed 257 targeted checks. No change was applied to the live session.
+
 ## 29 December 2026 · What appears after a word?
 
 An object can be visible before the listener has even recognised a word. We now ask a narrower question. Does knowing which word was heard help predict a class first confirmed **after** recognition? In three artificial sequences, [the word helped in only one](research.md#what-the-next-frames-can-tell-us). When the pattern changed halfway through, earlier experience became misleading.

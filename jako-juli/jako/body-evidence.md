@@ -22,6 +22,23 @@ Her satırda çalışma grubunu, o sonuca katkı veren hayvan sayısını ve öl
 | *Columba livia* | Eight tactile units from a trigeminal recording study in 13 pigeons. The minimum latency averaged 0.6 ms under electrical stimulation. The number of birds contributing those eight units is unspecified. | [Zeigler & Miller 1975, p. 848](https://doi.org/10.1037/h0077169) |
 | *Galerida cristata* | Six crested larks, mean mass 33 ± 1.3 g. At 45 °C, the authors reported a rise of 0.5 ± 0.18 K/h and estimated 59 ± 19.9 J/h stored per bird. Here ± denotes SD. These are the authors’ own observations within a review. | [Tieleman & Williams 1999, p. 89](https://pure.rug.nl/ws/files/62402849/The_Role_of_Hyperthermia_in_the_Water_Economy_of_Desert_Birds.pdf#page=4) |
 | *Pezoporus occidentalis* | The water budget model assumes 0.40, 1.07 and 0.56 g of water per g of protein, lipid and carbohydrate oxidised, respectively. These coefficients were inputs to a model. | [Night parrot study, water budget methods](https://doi.org/10.1186/s40665-016-0027-y) |
+| Dune Lark | Williams studied 12 birds at nocturnal rest. Conversion factors used in the paper are model inputs. | [Methods, pp. 433–434](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) |
+
+## Oxygen · Sauerstoff · Oksijen
+
+[Equations](src/HeatWaterBalance.cs) · [Examples](tests/MetabolicWaterChecks.cs) · [Export](tests/Measure-Oxygen.ps1) · [Williams 1999](https://doi.org/10.2307/1370011)
+
+| Quantity | Factor | Basis |
+|---|---:|---|
+| Energy | 20.08 J | 1 mL O₂ |
+| Metabolic water | 0.528 mg | 1 mL O₂, fat oxidation |
+| Cooling | 2.427 J | 1 mg water evaporated |
+
+The coefficients come from the same study. The example uses synthetic rates per kg of body mass for 12.5 s. Oxygen consumption is 0.8 mL/s, evaporative loss 0.8 mg/s and dry heat loss 12 W, each per kg. Work, drinking, food moisture and other water losses are explicitly zero. Sharing a source for the two production terms still leaves evaporation independent.
+
+Die Faktoren stammen aus derselben Studie. Das künstliche Beispiel dauert 12,5 s. Pro kg Körpermasse rechnen wir mit 0,8 mL Sauerstoff pro Sekunde, 0,8 mg verdunstetem Wasser pro Sekunde und 12 W trockener Wärmeabgabe. Arbeit, Trinken, Wasser aus Futter und sonstige Wasserverluste sind ausdrücklich null. Die Verdunstung wird getrennt von der Produktion berechnet.
+
+Katsayılar aynı çalışmadan geliyor. Yapay örnek 12,5 saniye sürüyor. Vücut ağırlığının kilogramı başına saniyede 0,8 mL oksijen tüketimi, saniyede 0,8 mg buharlaşma ve 12 W kuru ısı kaybı varsaydık. Dışarıya yapılan işi, içilen suyu, yemin nemini ve diğer su kayıplarını sıfır aldık. Buharlaşmayı üretimden bağımsız hesapladık.
 
 ## Water sources · Wasserquellen · Su kaynakları
 

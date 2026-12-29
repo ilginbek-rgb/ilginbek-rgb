@@ -8,6 +8,42 @@ namespace Tunek
     internal sealed class SightForecast
     {
         const int Kinds=LanguageMemory.Dimensions-LanguageMemory.ObjectStart;
+        // Four outcomes per key form a short comparison. Never remove an
+        // observation from the original full-session word or class counts.
+        struct Recent
+        {
+            byte bits;
+            internal int Size,Hits;
+            internal double Probability {get{return (1.0+Hits)/(2.0+Size);}}
+            internal void Add(bool hit){
+                if(Size==4)Hits-=bits>>3;
+                else Size++;
+                if(hit)Hits++;
+                bits=(byte)(((bits<<1)&15)|(hit?1:0));
+            }
+        }
+        struct History
+        {
+            internal Counts Total;
+            internal Recent Tail;
+            internal void Add(bool hit,ref Counts shortPool){
+                Total.Add(hit);
+                shortPool.Trials-=Tail.Size;shortPool.Hits-=Tail.Hits;
+                Tail.Add(hit);
+                shortPool.Trials+=Tail.Size;shortPool.Hits+=Tail.Hits;
+            }
+        }
+        struct Sequence
+        {
+            internal bool? Last;
+            internal Recent AfterHit,AfterMiss;
+            internal double Probability {get{return Last==true?AfterHit.Probability:AfterMiss.Probability;}}
+            internal void Add(bool hit){
+                if(Last==true)AfterHit.Add(hit);
+                if(Last==false)AfterMiss.Add(hit);
+                Last=hit;
+            }
+        }
         struct Counts
         {
             internal long Trials,Hits;
@@ -18,9 +54,13 @@ namespace Tunek
         {
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
+            internal bool Compare;
+            internal double ShortPool,ShortWord,PreviousOutcome;
         }
         readonly Counts[] all=new Counts[Kinds];
-        readonly Dictionary<int,Counts[]> learned=new Dictionary<int,Counts[]>();
+        readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
+        readonly Sequence[] sequence=new Sequence[Kinds];
+        readonly Counts[] shortPool=new Counts[Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
         double at,through,end,lastEnd=double.NegativeInfinity;
         int word,frames;
@@ -29,14 +69,25 @@ namespace Tunek
         internal long Scored {get;private set;}
         internal double PooledError {get;private set;}
         internal double WordError {get;private set;}
+        // The three controls always score exactly the same observations.
+        internal long Compared {get;private set;}
+        internal double ShortPoolError {get;private set;}
+        internal double ShortWordError {get;private set;}
+        internal double SequenceError {get;private set;}
         internal long Trials(int kind){return all[kind].Trials;}
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
+            for(int k=1;k<Kinds;k++)sequence[k].Last=null;
+            CloseWindow();
+        }
+        void CloseWindow(){
             Active=false;word=frames=0;
             Array.Clear(pending,0,pending.Length);
         }
         internal void Clear(){
             Interrupt();
+            Array.Clear(sequence,0,sequence.Length);Array.Clear(shortPool,0,shortPool.Length);
+            Compared=0;ShortPoolError=ShortWordError=SequenceError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
             lastEnd=double.NegativeInfinity;
@@ -50,14 +101,19 @@ namespace Tunek
             at=decoded;through=capture;end=decoded+LanguageScenes.Window;
             word=number;Active=true;
             foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
-            Counts[] prior;
+            History[] prior;
             if(!learned.TryGetValue(number,out prior))return;
-            // Eligibility and both probabilities are fixed before the outcome.
+            // Eligibility and all probabilities are fixed before the outcome.
             for(int k=1;k<Kinds;k++){
-                if(all[k].Hits==0||prior[k].Trials==0||prior[k].Trials>=all[k].Trials)continue;
+                if(all[k].Hits==0||prior[k].Total.Trials==0||prior[k].Total.Trials>=all[k].Trials)continue;
                 pending[k].Test=true;
                 pending[k].Pooled=all[k].Probability;
-                pending[k].Word=prior[k].Probability;
+                pending[k].Word=prior[k].Total.Probability;
+                if(!sequence[k].Last.HasValue)continue;
+                pending[k].Compare=true;
+                pending[k].ShortPool=shortPool[k].Probability;
+                pending[k].ShortWord=prior[k].Tail.Probability;
+                pending[k].PreviousOutcome=sequence[k].Probability;
             }
         }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
@@ -100,22 +156,32 @@ namespace Tunek
             if(frames<2||!VisualClock.By(end,through+LanguageScenes.SightLifetime)){
                 Interrupt();return;
             }
-            Counts[] own;
-            if(!learned.TryGetValue(word,out own))learned.Add(word,own=new Counts[Kinds]);
+            History[] own;
+            if(!learned.TryGetValue(word,out own))learned.Add(word,own=new History[Kinds]);
             for(int k=1;k<Kinds;k++){
                 var p=pending[k];
-                if(p.Exclude||p.EverSeen&&!p.Confirmed)continue;
+                if(p.Exclude||p.EverSeen&&!p.Confirmed){
+                    sequence[k].Last=null;
+                    continue;
+                }
                 if(p.Test){
                     Scored++;
                     PooledError+=(Loss(p.Pooled,p.Confirmed)-PooledError)/Scored;
                     WordError+=(Loss(p.Word,p.Confirmed)-WordError)/Scored;
                 }
-                own[k].Add(p.Confirmed);
+                if(p.Compare){
+                    Compared++;
+                    ShortPoolError+=(Loss(p.ShortPool,p.Confirmed)-ShortPoolError)/Compared;
+                    ShortWordError+=(Loss(p.ShortWord,p.Confirmed)-ShortWordError)/Compared;
+                    SequenceError+=(Loss(p.PreviousOutcome,p.Confirmed)-SequenceError)/Compared;
+                }
+                sequence[k].Add(p.Confirmed);
+                own[k].Add(p.Confirmed,ref shortPool[k]);
                 all[k].Add(p.Confirmed);
             }
             Completed++;
             lastEnd=end;
-            Interrupt();
+            CloseWindow();
         }
     }
 }

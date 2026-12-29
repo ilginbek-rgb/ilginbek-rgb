@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Hinweis in der Reihenfolge
+
+In der ersten Rechnung zu Wörtern und Gegenständen gab es eine Abkürzung. Wenn sich X und Y abwechseln, sagt das letzte Bildergebnis in den letzten 20 Fällen genauso viel voraus wie das Wort. Erst [eine andere Reihenfolge](research.de.md#wort-oder-reihenfolge) trennt beide Vorhersagen. Die bisherige Auswertung der gesamten Sitzung bleibt erhalten.
+
+Außerdem haben wir [Energie und Wasser gemeinsam berechnet](biology.de.md#energie-und-wasser-aus-sauerstoff) und [eine Geschwindigkeitsänderung nach der Prognose](research.de.md#tempoänderung-nach-der-prognose) untersucht. In einer separaten Kopie bestanden 257 gezielte Prüfungen. Die laufende Sitzung blieb unberührt.
+
 ## 29. Dezember 2026 · Was erscheint nach einem Wort?
 
 Ein Gegenstand kann schon sichtbar sein, bevor das Wort erkannt wird. Hilft das gehörte Wort dabei, eine erst später bestätigte Objektklasse vorherzusagen? In drei künstlichen Reihen [half das Wort nur einmal](research.de.md#was-die-nächsten-bilder-zeigen). Als sich die Zuordnung auf halber Strecke umkehrte, führte die bisherige Erfahrung in die Irre.

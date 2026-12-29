@@ -10,6 +10,12 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Energie und Wasser aus Sauerstoff
+
+Die [Bilanz](src/HeatWaterBalance.cs) kann Energie und Stoffwechselwasser aus demselben Sauerstoffverbrauch ableiten. Doppelte Angaben zur Produktion weist sie zurück. Fehlt der Faktor für Wasser, bleibt die Wärmerechnung möglich. Fehlt die Verdunstung, bleiben beide Nettowerte offen.
+
+[Williams untersuchte Dünenlerchen](https://doi.org/10.2307/1370011) in Ruhe und nahm für die Wasserproduktion Fettabbau an. Im [künstlichen Beispiel](body-evidence.md) ergeben 10 mL O₂/kg insgesamt 200,8 J/kg und 5,28 mg/kg Wasser. Die trockene Wärmeabgabe beträgt 150 J/kg, die Verdunstung entzieht weitere 24,27 J/kg. Der Körper speichert **26,53 J/kg** und verliert dabei **4,72 mg/kg** Wasser. Bei halbem Sauerstoffverbrauch und unveränderten Verlusten ergeben sich −73,87 J/kg und −7,36 mg/kg. Daraus lässt sich kein Bedarf für Graupapageien ableiten. Die [sieben Fälle](tests/Measure-Oxygen.ps1) laufen getrennt von der Verhaltenssteuerung.
+
 ## Woher das Wasser kommt
 
 In einem künstlichen Zeitfenster stammen 3,75 mg/kg aus Trinkwasser, 1,25 mg/kg aus der Feuchtigkeit des Futters und 6,675 mg/kg aus der Oxidation. Bei 70 mg/kg Verlust ergibt sich ein Saldo von −58,325 mg/kg. Ohne Trinken sinkt er auf −62,075 mg/kg. Fehlt die Messung der Trinkmenge, bleibt der Saldo offen. Bei unveränderten Energieflüssen und gleicher Verdunstung speichert der Körper in allen drei Rechnungen 262,5 J/kg Wärme.

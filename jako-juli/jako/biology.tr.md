@@ -10,6 +10,12 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Oksijenden enerji ve su hesabı
+
+[Denge hesabı](src/HeatWaterBalance.cs) aynı oksijen tüketiminden hem enerji hem metabolik su üretimini çıkarabiliyor. Aynı üretim ikinci kez girilirse hesabı reddediyor. Su katsayısı eksikse ısı hesabı yine yapılabiliyor. Buharlaşmayı bilmiyorsak iki net sonuç da belirsiz kalıyor.
+
+[Williams’ın çalışmasında](https://doi.org/10.2307/1370011) dinlenme hâlindeki kuşlar için kullanılan katsayılar arasında yağların parçalanmasına dayalı bir su verimi var. [Yapay örnekte](body-evidence.md) 10 mL/kg oksijen tüketimi 200,8 J/kg enerji ve 5,28 mg/kg su üretimine karşılık geliyor. Kuru ısı kaybı 150 J/kg, buharlaşmayla kaybedilen ısı 24,27 J/kg. Böylece **26,53 J/kg ısı depolanırken 4,72 mg/kg su kaybediliyor**. Kayıplar aynı kalır ve oksijen tüketimi yarıya inerse sonuçlar −73,87 J/kg ve −7,36 mg/kg oluyor. Bu verilerden Afrika grisinin ihtiyacını çıkaramayız. [Yedi örneği](tests/Measure-Oxygen.ps1) karar sisteminden ayrı hesapladık.
+
 ## Su nereden geliyor
 
 Yapay bir zaman aralığında içilen sudan 3,75 mg/kg, yemin neminden 1,25 mg/kg, oksitlenme yoluyla da 6,675 mg/kg su geliyor. Kayıp 70 mg/kg olunca net değişim −58,325 mg/kg. Hiç su içilmediğini biliyorsak sonuç −62,075 mg/kg oluyor. İçilen miktarı bilmiyorsak toplamı hesaplayamıyoruz. Enerji akışlarıyla buharlaşmayı sabit tuttuğumuz için üç hesapta da depolanan ısı 262,5 J/kg.

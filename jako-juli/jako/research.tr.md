@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük mü sıra mı
+
+[İlk karşılaştırmada](research.tr.md#sonraki-kareler-ne-anlatıyor) X ve Y sırayla geliyordu. Nesne sınıfı X’ten sonra görünüyordu. Dolayısıyla bir önceki sonucu bilmek yetiyordu. Sınıf göründüyse bir sonraki olayda görünmeyecekti. Bu kez XYYX dizisini tekrarladık. Her simgenin sayısı ve nesneyle eşleşmesi aynı kaldı. Tek bir özelliği değiştirirken diğerlerini sabit tutma fikrini [The Alex Studies’in beşinci bölümünden](https://ereader.perlego.com/1/book/1812692/11) ve [Pepperberg’in Alex’le yaptığı çalışmadan](https://doi.org/10.1901/jeab.1988.50-553) aldık. Alex nesne çiftlerini karşılaştırıyordu. Biz yapay veride sıranın tahmini nasıl etkilediğini ölçtük.
+
+[Yeni karşılaştırma](src/SightForecast.cs) her sözcük için en son dört geçerli sonucu kullanıyor. Genel tahminde bu sayımlar olasılık hesaplanmadan önce birleştiriliyor. Üçüncü tahmin, sözcüğe bakmadan, aynı sonucu izleyen son dört geçişi kullanıyor. Geçmiş yoksa başlangıç olasılığı ½. Üç hatayı aynı olaylarda, yeni sonucu öğrenmeden önce ölçüyoruz. Görüntü kesilirse ya da sınıf değerlendirme dışında kalırsa önceki sonuçla bağlantı kesiliyor. Oturumun tamamını kullanan hesap ayrı devam ediyor.
+
+| 40 olayın son 20’sinde ortalama karesel hata | Genel | Sözcük | Önceki sonuç |
+|---|---:|---:|---:|
+| XY sırasıyla | 0,2500 | 0,0278 | 0,0278 |
+| Tekrarlanan XYYX | 0,2500 | 0,0278 | 0,2500 |
+| İlk 20’den sonra tersine dönen eşleşme | 0,2720 | 0,1667 | 0,0778 |
+| İki simgede de yarı yarıya | 0,2500 | 0,2500 | 0,2500 |
+
+Küçük hata daha iyi tahmin demek. Eşleşme tersine dönünce en düşük hatayı önceki sonuca bakan hesap verdi. XYYX de daha uzun aralıklarla tekrar ediyor. Dolayısıyla yalnızca bir önceki sonuca dayalı açıklamayı eleyebiliyoruz. Dört, karşılaştırma için seçtiğimiz bir sayı. Hiçbir sözcük silinmiyor. [Ölçüm betiği](tests/Measure-SightForecast.ps1) `-Controls` ile üç simgeli beşinci diziyi de veriyor. Nesneler satırının açıklaması, karşılaştırılabilen olayların oturum ortalamalarını gösteriyor. Bu değerler bir davranış seçmiyor.
+
+## Tahminden sonra hız değişince
+
+Bütün yörüngelerde ilk hız saniyede 385 piksel. Tahmin yapıldıktan sonra hız 100 milisaniyede doğrusal olarak saniyede 65 piksel artıyor, aynı kalıyor veya 65 piksel azalıyor. Alınan yolu hesaplayıp eski ve yeni hızları aynı güncel geometriye yansıtıyoruz. Yatay hareket eden dalda dört başlangıç evresiyle her iki değişim yönünü inceledik. Gövdenin üst kenarının izdüşümündeki en büyük sapma 25 milisaniyede 0,293 pikselken 100 milisaniyede 1,194 piksele çıktı.
+
+[252 karşılaştırmaya](tests/Measure-PostForecast.ps1) sabit ve dikey hareket eden dallar da dâhil. Gecikmenin sıfır veya hızın sabit olduğu 108 kontrolde sonuçlar örtüştü. Bu ayrı hesap, eski hız bilgisinin etkisini gösteriyor. Ekrandaki olası bir takılmanın nedenini tek başına açıklayamıyor.
+
 ## Sonraki kareler ne anlatıyor
 
 [The Alex Studies’in ikinci bölümü](https://ereader.perlego.com/1/book/1812692/8) ortamın ve konuşanların rollerine dikkat çekiyor. [Bir Afrika grisiyle yapılan çalışmada](https://doi.org/10.1017/S014271640000045X) kuş, nesnenin adından önce bir sözcük daha söyleyerek o nesneyi istemekle adını söylemeyi ayırt edebildi. Biz burada dinleme tarafına bakıyoruz. Görüntüdeki düzen, konuşanın alışkanlığından veya arada duyulan başka sözlerden de kaynaklanabilir. Bu ölçümden anlam ya da niyet çıkaramayız.

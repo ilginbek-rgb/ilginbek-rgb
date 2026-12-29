@@ -78,6 +78,21 @@ namespace Tunek
             Validate(waterYield,"waterYield");
             return oxidisedMgPerSec==0?0:Finite(oxidisedMgPerSec*waterYield);
         }
+        // Aerobic comparison. Couple production of energy and metabolic
+        // water to the same oxygen rate, separately from evaporative loss.
+        // Rates use the same reference kg and gas volume basis as the factors.
+        internal HeatWaterBalance AddOxygen(double seconds,BodyFlux flux,double? oxygenMlPerSec,
+            double? energyJPerMl,double? waterMgPerMl){
+            if(flux.MetabolicW.HasValue||flux.MetabolicWaterMgPerSec.HasValue||flux.GainMgPerSec.HasValue)
+                throw new ArgumentException("Supply the two production terms only through oxygen.");
+            Validate(oxygenMlPerSec,"oxygenMlPerSec");
+            Validate(energyJPerMl,"energyJPerMl");
+            Validate(waterMgPerMl,"waterMgPerMl");
+            if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
+            flux.MetabolicW=oxygenMlPerSec==0?0:Finite(oxygenMlPerSec*energyJPerMl);
+            flux.MetabolicWaterMgPerSec=oxygenMlPerSec==0?0:Finite(oxygenMlPerSec*waterMgPerMl);
+            return Add(seconds,flux);
+        }
         internal HeatWaterBalance Add(double seconds,BodyFlux flux){
             Validate(seconds,"seconds");
             if(seconds<=0||Seconds+seconds<=Seconds)throw new ArgumentOutOfRangeException("seconds");

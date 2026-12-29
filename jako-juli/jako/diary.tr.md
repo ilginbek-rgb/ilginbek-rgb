@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Sözcüğün mü yoksa sıranın mı etkisi var?
+
+İlk hesapta gözden kaçabilecek bir ipucu bulduk. X ve Y sırayla geldiğinde, son 20 olayda bir önceki görüntünün sonucu da sözcük kadar iyi tahmin sağlıyor. [Sırayı değiştirince](research.tr.md#sözcük-mü-sıra-mı) iki tahminin hataları birbirinden ayrıldı. Oturumun tüm geçmişini kullanan hesap yerinde duruyor.
+
+Ayrıca [enerjiyle su üretimini birlikte hesapladık](biology.tr.md#oksijenden-enerji-ve-su-hesabı) ve [tahmin sonrasında hız değişirse ne olduğunu](research.tr.md#tahminden-sonra-hız-değişince) inceledik. Ayrı kopyada 257 teknik kontrol geçti. Açık oturuma dokunmadık.
+
 ## 29 Aralık 2026 · Bir sözcükten sonra ne görünüyor?
 
 Jako sözcüğü ayırt ettiğinde nesne çoktan görüntüye girmiş olabilir. Peki duyduğu sözcük, daha sonra ilk kez doğrulanacak bir nesne sınıfını öngörmesine yardım ediyor mu? Üç yapay dizinin [yalnızca birinde sözcüğü hesaba katmak işe yaradı](research.tr.md#sonraki-kareler-ne-anlatıyor). Eşleşme yarı yolda tersine döndüğünde eski deneyim tahmini zorlaştırdı.

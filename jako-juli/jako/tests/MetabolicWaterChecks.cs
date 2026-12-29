@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Tunek
 {
@@ -32,7 +33,59 @@ namespace Tunek
             }
             return rows;
         }
+        static BodyFlux OxygenLosses(double latent){
+            return new BodyFlux{WorkOutW=0,DryOutW=12,EvaporationMgPerSec=.8,
+                LatentJPerMg=latent,OtherLossMgPerSec=0,DrinkingMgPerSec=0,FoodWaterMgPerSec=0};
+        }
+        static double?[][] OxygenRows(double energy,double yieldMg,double latent){
+            var empty=new HeatWaterBalance();
+            var loss=OxygenLosses(latent);
+            var unmeasured=loss;unmeasured.EvaporationMgPerSec=null;
+            var rows=new List<double?[]>();
+            foreach(var r in new[]{
+                empty.AddOxygen(12.5,loss,.8,energy,yieldMg),
+                empty.AddOxygen(12.5,loss,.4,energy,yieldMg),
+                empty.AddOxygen(12.5,loss,null,energy,yieldMg),
+                empty.AddOxygen(12.5,loss,.8,null,yieldMg),
+                empty.AddOxygen(12.5,loss,.8,energy,null),
+                empty.AddOxygen(12.5,unmeasured,.8,energy,yieldMg),
+                empty.AddOxygen(5,loss,.8,energy,yieldMg).AddOxygen(7.5,loss,.4,energy,yieldMg)
+            })rows.Add(new double?[]{r.MetabolicJ,r.MetabolicWaterMg,r.EvaporatedMg,r.EvaporativeJ,r.StoredJ,r.WaterChangeMg});
+            return rows.ToArray();
+        }
+        static void OxygenChecks(){
+            var rows=OxygenRows(20.08,.528,2.427);
+            var a=rows[0];var b=rows[1];var c=rows[6];
+            Check(Near(a[0].Value,200.8)&&Near(a[1].Value,5.28)&&a[2]==10&&Near(a[3].Value,24.27)&&
+                Near(a[4].Value,26.53)&&Near(a[5].Value,-4.72),"Aynı oksijen hesabı hem enerji hem su üretimini besliyor");
+            Check(Near(b[0].Value,100.4)&&Near(b[1].Value,2.64)&&Near(b[4].Value,-73.87)&&Near(b[5].Value,-7.36)&&
+                b[2]==a[2]&&b[3]==a[3],"Oksijen yarıya indiğinde ayrı ölçülen buharlaşma değişmiyor");
+            Check(Near(c[0].Value,140.56)&&Near(c[1].Value,3.696)&&Near(c[4].Value,-33.71)&&Near(c[5].Value,-6.304),
+                "İki aralığın katkısı süreleriyle orantılı toplanıyor");
+            Check(rows[2][4]==null&&rows[2][5]==null&&rows[2][2]==10&&rows[3][4]==null&&rows[3][5]==a[5]&&
+                rows[4][4]==a[4]&&rows[4][5]==null&&rows[5][4]==null&&rows[5][5]==null&&
+                rows[5][0]==a[0]&&rows[5][1]==a[1],"Oksijen, katsayı veya buharlaşma eksikse yalnız buna bağlı toplam belirsiz");
+            var empty=new HeatWaterBalance();var loss=OxygenLosses(2.427);
+            var zero=empty.AddOxygen(1,loss,0,null,null);
+            Check(zero.MetabolicJ==0&&zero.MetabolicWaterMg==0&&zero.EvaporatedMg==.8,
+                "Sıfır oksijenli hesapta yalnız bu yoldan üretim sıfır");
+            int errors=0;
+            foreach(var bad in new[]{-1.0,double.NaN,double.NegativeInfinity,double.PositiveInfinity}){
+                try{empty.AddOxygen(1,loss,bad,20.08,.528);}catch(ArgumentOutOfRangeException){errors++;}
+                try{empty.AddOxygen(1,loss,0,bad,.528);}catch(ArgumentOutOfRangeException){errors++;}
+                try{empty.AddOxygen(1,loss,0,20.08,bad);}catch(ArgumentOutOfRangeException){errors++;}
+            }
+            foreach(var d in new[]{new BodyFlux{GainMgPerSec=0},new BodyFlux{MetabolicW=0},
+                new BodyFlux{MetabolicWaterMgPerSec=0}}){
+                try{empty.AddOxygen(1,d,.8,20.08,.528);}catch(ArgumentException){errors++;}
+            }
+            try{empty.AddOxygen(1,loss,.8,0,.528);}catch(ArgumentOutOfRangeException){errors++;}
+            try{empty.AddOxygen(1,loss,double.MaxValue,2,.528);}catch(OverflowException){errors++;}
+            Check(errors==17&&loss.MetabolicW==null&&loss.MetabolicWaterMgPerSec==null,
+                "İkinci üretim kaynağı, taşma ve geçersiz katsayılar reddediliyor");
+        }
         static void MetabolicWaterChecks(){
+            OxygenChecks();
             var rows=WaterSourceRows(.40,1.07,.56);
             Check(rows[0][0]==3.75&&rows[0][1]==1.25&&Near(rows[0][2].Value,6.675)&&
                 Near(rows[0][3].Value,11.675)&&Near(rows[0][4].Value,-58.325)&&

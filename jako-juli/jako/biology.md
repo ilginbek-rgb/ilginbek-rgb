@@ -10,6 +10,12 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Energy and water from oxygen
+
+The [accounting code](src/HeatWaterBalance.cs) can now derive energy and metabolic water from the same amount of oxygen. It rejects a second source for either estimate. If the water conversion is missing, the heat calculation still works. If evaporation is missing, both net balances stay open.
+
+[Williams’s study of Dune Larks](https://doi.org/10.2307/1370011) used conversion factors for resting birds, including a water yield based on fat oxidation. In our [synthetic example](body-evidence.md), 10 mL O₂/kg gives 200.8 J/kg and 5.28 mg/kg of water. Dry and evaporative cooling remove 150 and 24.27 J/kg. The model stores **26.53 J/kg** while losing **4.72 mg/kg** of water. With half the oxygen and unchanged losses the balances become −73.87 J/kg and −7.36 mg/kg. These figures do not estimate an African grey’s needs. The [seven cases](tests/Measure-Oxygen.ps1) run outside the bird’s decision system.
+
 ## Where the water came from
 
 In one synthetic interval, drinking contributes 3.75 mg/kg, moisture in food 1.25 mg/kg and oxidation 6.675 mg/kg. Against a loss of 70 mg/kg, the balance is −58.325 mg/kg. Setting drinking to zero gives −62.075 mg/kg. Leaving it unmeasured leaves the balance unknown. All three cases store 262.5 J/kg because the energy flows and evaporation are held fixed.
