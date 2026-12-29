@@ -19,7 +19,7 @@ namespace Tunek
         internal PeerSilhouette Outline;
         internal PeerPose Pose;
         internal bool Current(NeighbourHabitat peer,DateTime now){
-            return peer!=null&&Session==peer.Session&&CareReading.Recent(now,At,3)&&
+            return peer!=null&&Session==peer.Session&&peer.AcceptsMeshTime(At)&&CareReading.Recent(now,At,3)&&
                 NeighbourHabitat.Milliseconds(now)-peer.PublishedMs>=0&&NeighbourHabitat.Milliseconds(now)-peer.PublishedMs<=3000;
         }
     }

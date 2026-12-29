@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Juli’nin su kabında bir milisaniye
+
+Juli, dalının ve su kabının şeklini bir dosyada paylaşıyor. İkinci dosya Jako’ya hangi çizimin geçerli olduğunu bildiriyor. Claude Code aradaki kısa süreye dikkat çekti. Jako tam o sırada okursa iki dosya da yeni görünebilir ama farklı anları anlatabilir.
+
+Araya yalnızca bir milisaniye koyduğumuzda bile eski kod su seviyesini ölçüyordu. [Yeni zaman kontrolüyle](research.tr.md#su-hangi-karede) uyuşmayan 192 çiftin hiçbirinden ölçüm çıkmadı. Eşleşen 48 çiftin tamamında ölçüm korundu. Yapay sahneleri ayrı bir kopyada kullandık. Çalışan kuşlara dokunmadık. Windows’ta 4.177 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Başını ne zaman çevirdi?
 
 Diyelim ki sahnenin geri kalanı yenilenirken Juli’nin görüntüsü dondu. Bir sonraki karede Juli başka yöne bakıyor. Jako bu dönüşü arada duyduğu bir sesle ilişkilendirebilir mi?

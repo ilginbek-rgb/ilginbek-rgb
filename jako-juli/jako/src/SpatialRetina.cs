@@ -208,7 +208,8 @@ namespace Tunek
                 foreach(var part in hollow.Parts)
                     Surfaces(part.Points,part.Colours,part.Indices,part.Kind==NestBough?NestBough:15,null,null,true);
             }
-            if(eyes.PixelsPerUnit>0&&peer!=null&&CareReading.Recent(result.At,peer.At,3)){
+            if(eyes.PixelsPerUnit>0&&peer!=null&&CareReading.Recent(result.At,peer.At,3)&&
+                (neighbour==null||neighbour.AcceptsMeshTime(peer.At))){
                 var support=neighbour==null?null:neighbour.VerifiedSupport(nest,NeighbourHabitat.Milliseconds(result.At),peer);
                 bool omitBody=neighbour!=null&&neighbour.NeedsMeshStamp&&support==null;
                 result.MeshPerchY=support==null?peer.PerchY:support.Y;

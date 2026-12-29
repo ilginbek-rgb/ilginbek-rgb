@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Eine Millisekunde an Julis Napf
+
+Juli teilt die Form ihres Astes und ihres Napfs in einer Datei. Eine zweite verrät Jako, welche Zeichnung gerade gilt. Claude Code wies uns auf den kurzen Moment hin, in dem erst eine der beiden Dateien aktualisiert ist. Beide sind noch frisch, zeigen aber unterschiedliche Zeitpunkte.
+
+Schon bei einer Millisekunde Unterschied lieferte der alte Code einen Wasserstand. Mit dem [neuen Zeitvergleich](research.de.md#welches-bild-zeigt-das-wasser) entfiel die Messung bei allen 192 ungleichen Paaren. Bei allen 48 passenden Paaren blieb sie erhalten. Wir verwendeten künstliche Szenen in einer separaten Kopie. Die laufende Sitzung blieb unberührt. Alle 4.177 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Wann hat sich der Kopf gedreht?
 
 Stellen wir uns vor, Julis Bild bleibt stehen, während sich der Rest der Szene verändert. Im nächsten Bild schaut sie in die andere Richtung. Könnte Jako die Drehung mit einem Laut aus der Zwischenzeit verbinden?

@@ -26,13 +26,15 @@ namespace Tunek
         internal PeerSupport Support;
         internal double? FrontDepth;
         internal bool NeedsMeshStamp;
+        bool declaresMesh;
         long? drawnStamp;
         PeerPlane drawnPlane;
 
         // A missing plane and an explicit JSON null mean different things.
         // Set the stamp only after the entire inner record has been checked.
         void ReadMeshStamp(IDictionary<string,object> data){
-            NeedsMeshStamp=data.ContainsKey("drawnMesh")||data.ContainsKey("support")||
+            declaresMesh=data.ContainsKey("drawnMesh");
+            NeedsMeshStamp=declaresMesh||data.ContainsKey("support")||
                 (data.ContainsKey("inNest")&&true.Equals(data["inNest"]));
             try{
                 var map=Fields(data,"drawnMesh");
@@ -47,6 +49,13 @@ namespace Tunek
                 }
                 drawnStamp=(long)stamp;
             }catch(FormatException){}catch(OverflowException){}
+        }
+
+        // The marker names the entire binary file, including the perch
+        // and bowls. An unreadable marker must not look like a legacy
+        // report that never advertised a file time.
+        internal bool AcceptsMeshTime(DateTime at){
+            return !declaresMesh||drawnStamp==Milliseconds(at);
         }
 
         internal void ReadSupport(IDictionary<string,object> data){

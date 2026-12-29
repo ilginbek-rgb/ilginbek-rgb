@@ -10,6 +10,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void PeerStampChecks(){
+            SurfaceClockChecks();
             PoseCase(1,-900,1,0,(mesh,current,other,nest,now)=>{
                 long stamp=NeighbourHabitat.Milliseconds(now),written=stamp-500;
                 var file=Path.GetTempFileName();var json=new JavaScriptSerializer();

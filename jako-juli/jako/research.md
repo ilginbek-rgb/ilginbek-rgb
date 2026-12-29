@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which drawing shows the water?
+
+[Claude Code’s note](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.md?plain=1#L23-L27) explains why two recent files can disagree. Juli [writes the 3D surfaces first](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456) and reports their timestamp in `drawnMesh.utcMs`. The outer `utcMs` records when she wrote the report. That can happen later. Jako compares the timestamp inside the report with the header of the 3D file.
+
+![At offsets of −100, −1, 0, +1 and +100 milliseconds, the earlier build measured water in all 48 cases per group. Only the zero group still yields readings.](surface-clock.svg)
+
+The [earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/jako/src/SpatialRetina.cs#L211-L218) checked the time for Juli’s body but could still use her perch and water from a different drawing. With a [declared drawing time](src/PeerSupport.cs#L32-L59), the [reader](src/SceneWire.cs#L21-L24) and [retina](src/SpatialRetina.cs#L211-L219) now require a match for the entire file. A malformed entry also fails. Older reports without the field still follow the earlier rules.
+
+In 240 synthetic scenes we varied the desktop position, age of each file, support plane and time difference. All 48 matching pairs kept the same 91 perch pixels and 361 water pixels each. The 192 mismatches supplied neither. The independent body obstacle and the room image timestamp survived all 240 cases. A separate [handover check](tests/SurfaceClockChecks.cs) confirmed that the next matching pair worked immediately.
+
+[Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) examines how Alex could report that two objects shared no attribute. Here we borrow one distinction. With unreliable input, [the water level](src/SharedWater.cs#L113-L132) is unknown. That gives no evidence that the bowl is empty. We measured no drinking behaviour.
+
+**Reproduce** · Run `.\build.ps1 -Test` and pass the printed folder to [Measure-SurfaceClock.ps1](tests/Measure-SurfaceClock.ps1) via `-ChecksFolder` in Windows PowerShell 5.1. For the earlier build, copy only [SurfaceClockFixture.cs](tests/SurfaceClockFixture.cs) into its tests before compiling. Use a fresh process for each build.
+
 ## Two clocks in one scene
 
 In this synthetic scene two birds are visible. Source **A** supplies the last stable pose at time zero on this chart. While the same pose is drawn three more times, **B** keeps supplying fresh images. The next capture of A at 3.25 seconds shows a change in the head. Which clock should Jako use?

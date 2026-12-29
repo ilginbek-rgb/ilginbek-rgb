@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Bild zeigt das Wasser?
+
+[Claude Code erklärt](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.de.md?plain=1#L23-L27), warum zwei aktuelle Dateien voneinander abweichen können. Juli [schreibt zuerst die 3D-Flächen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456) und meldet deren Zeitstempel in `drawnMesh.utcMs`. Das äußere Feld `utcMs` gibt an, wann die Meldung entstand. Das kann später sein. Jako vergleicht den inneren Zeitstempel mit dem im Kopf der 3D-Datei.
+
+![Bei −100, −1, 0, +1 und +100 Millisekunden Abstand ergab sich früher jeweils 48 Mal ein Wasserstand. Jetzt liefert nur die Gruppe bei null Messwerte.](surface-clock.svg)
+
+Der [bisherige Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/jako/src/SpatialRetina.cs#L211-L218) prüfte die Zeit für Julis Körper, konnte aber Ast und Wasser aus einem anderen Bild übernehmen. Wenn die Meldung [eine Zeichnung nennt](src/PeerSupport.cs#L32-L59), verlangen [Leser](src/SceneWire.cs#L21-L24) und [Netzhaut](src/SpatialRetina.cs#L211-L219) jetzt für die gesamte Datei den gleichen Zeitstempel. Ein fehlerhafter Eintrag sperrt die Datei ebenfalls. Bei älteren Meldungen ohne dieses Feld gelten die bisherigen Regeln.
+
+In 240 künstlichen Szenen variierten wir die Bildschirmposition, das Alter beider Dateien, die Standebene und den Zeitversatz. Bei allen 48 passenden Paaren blieben jeweils 91 Pixel des Astes und 361 Pixel des Wassers erhalten. Die 192 ungleichen Paare lieferten keine dieser Pixel. In allen 240 Fällen blieben der separat erfasste Körper als Hindernis und die Aufnahmezeit des Raumbildes erhalten. Eine [zusätzliche Prüfung](tests/SurfaceClockChecks.cs) zeigte, dass das nächste passende Paar sofort wieder einen Messwert lieferte.
+
+[Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) untersucht, wie Alex angeben konnte, dass zwei Gegenstände kein gemeinsames Merkmal hatten. Daraus übernehmen wir eine Unterscheidung. Bei unzuverlässigen Daten bleibt der [Wasserstand](src/SharedWater.cs#L113-L132) unbekannt. Das lässt keinen Schluss darauf zu, ob der Napf leer ist. Wir haben kein Trinkverhalten untersucht.
+
+**Nachvollziehen** · `.\build.ps1 -Test` ausführen und den ausgegebenen Ordner in Windows PowerShell 5.1 mit `-ChecksFolder` an [Measure-SurfaceClock.ps1](tests/Measure-SurfaceClock.ps1) übergeben. Für den älteren Stand vor dem Kompilieren nur [SurfaceClockFixture.cs](tests/SurfaceClockFixture.cs) in dessen Testordner kopieren. Für jede Version einen neuen Prozess starten.
+
 ## Zwei Uhren in einer Szene
 
 In dieser künstlichen Szene sind zwei Vögel zu sehen. Das letzte Bild der stabilen Haltung von **A** markiert den Nullpunkt der Grafik. Während dieses Bild dreimal erneut erscheint, liefert **B** weiter neue Aufnahmen. Auf dem nächsten Bild von A bei 3,25 Sekunden hat sich die Kopfhaltung geändert. Welche Uhr zählt?

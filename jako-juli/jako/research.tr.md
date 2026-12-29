@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Su hangi karede?
+
+[Claude Code iki güncel dosyanın nasıl çelişebildiğini anlattı](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.tr.md?plain=1#L23-L27). Juli önce [3B yüzeyleri yazıyor](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456). Çizimin zamanını `drawnMesh.utcMs` alanında bildiriyor. Dıştaki `utcMs` ise bildirimin hazırlandığı anı gösteriyor. Bu an daha geç olabilir. Jako içteki zamanı 3B dosyanın başlığındaki zamanla karşılaştırıyor.
+
+![Eski sürüm −100, −1, 0, +1 ve +100 milisaniye fark olan beş grubun her birinde 48 kez su seviyesi ölçtü. Yeni sürümde yalnızca sıfır fark olan grupta 48 ölçüm var.](surface-clock.svg)
+
+[Eski kod](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/jako/src/SpatialRetina.cs#L211-L218) Juli’nin gövdesi için zamanı denetliyordu ama dalı ve suyu başka bir kareden alabiliyordu. Artık [çizim bilgisi varsa](src/PeerSupport.cs#L32-L59) hem [okuyucu](src/SceneWire.cs#L21-L24) hem de [retina](src/SpatialRetina.cs#L211-L219) dosyanın tamamı için zamanların eşleşmesini arıyor. Bu alan bozuksa dosya o turda kullanılmıyor. Alanı hiç içermeyen eski bildirimlerde önceki kurallar geçerli.
+
+240 yapay sahnede ekran konumunu, iki dosyanın yaşını, kuşun bastığı düzlemi ve zaman farkını değiştirdik. Eşleşen 48 çiftin her birinde dala ait 91 piksel ve suya ait 361 piksel korundu. Uyuşmayan 192 çift bu piksellerin hiçbirini üretmedi. Her sahnede ayrı ölçülen gövde engeli ve oda görüntüsünün çekim zamanı korundu. [Ayrı bir kontrolde](tests/SurfaceClockChecks.cs) eşleşen ilk yeni çift hemen ölçüm verdi.
+
+[*The Alex Studies* kitabının 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) Alex’in iki nesnenin ortak özelliği olmadığını nasıl bildirebildiğini inceliyor. Buradan bir ayrım aldık. Güvenilir görüntü yoksa [su seviyesi](src/SharedWater.cs#L113-L132) bilinmiyor. Bundan kabın boş olduğu sonucu çıkmıyor. Su içme davranışını ölçmedik.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunun yazdırdığı klasörü Windows PowerShell 5.1’de `-ChecksFolder` ile [Measure-SurfaceClock.ps1](tests/Measure-SurfaceClock.ps1) betiğine verin. Eski sürümü derlemeden önce test klasörüne yalnız [SurfaceClockFixture.cs](tests/SurfaceClockFixture.cs) dosyasını kopyalayın. Her sürüm için ayrı bir işlem başlatın.
+
 ## Aynı sahnede iki saat
 
 Bu yapay sahnede iki kuş görünüyor. **A** kaynağında duruşun henüz değişmediği son kareyi grafikte başlangıç kabul ettik. Aynı görüntü üç kez daha çizilirken **B** yeni kareler göndermeye devam ediyor. 3,25 saniye sonra A’dan gelen yeni görüntüde başın duruşu değişmiş. Jako hangi saati kullanmalı?

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="372" viewBox="0 0 1152 372" role="img" aria-labelledby="title description">
+  <title id="title">Water level readings · Wasserstandsmessungen · Su seviyesi ölçümleri</title>
+  <desc id="description">48 synthetic pairs per time difference. Before, all 240 pairs gave a water level. Now only the 48 pairs with identical timestamps do.</desc>
+  <rect width="1152" height="372" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="21">
+    <path d="M46 23 C39 35 31 42 31 51 A15 15 0 0 0 61 51 C61 42 53 35 46 23Z" fill="#74e9d8"/>
+    <text x="83" y="54" text-anchor="start" font-weight="600" font-size="23">Water level readings · Wasserstandsmessungen · Su seviyesi ölçümleri</text>
+    <text x="1114" y="53" text-anchor="end" font-size="18" fill="#bcd3de">n = 240</text>
+    <path d="M33 88 L1119 88" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <text x="36" y="136" text-anchor="start" font-size="18" fill="#bcd3de">P3D1 − drawnMesh.utcMs</text>
+    <text x="36" y="217" text-anchor="start">Before · Vorher · Önce</text>
+    <text x="36" y="308" text-anchor="start" font-weight="600" font-size="23">Now · Jetzt · Şimdi</text>
+    <text x="346" y="137" fill="#bcd3de">−100 ms</text>
+    <text x="346" y="211" font-weight="600" font-size="26" fill="#ffc184">48 / 48</text>
+    <path d="M293 232 L399 232" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M293 232 L399 232" fill="none" stroke="#ffc184" stroke-width="7" stroke-linecap="round"/>
+    <text x="516" y="137" fill="#bcd3de">−1 ms</text>
+    <text x="516" y="211" font-weight="600" font-size="26" fill="#ffc184">48 / 48</text>
+    <path d="M463 232 L569 232" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M463 232 L569 232" fill="none" stroke="#ffc184" stroke-width="7" stroke-linecap="round"/>
+    <rect x="607" y="101" width="158" height="251" rx="14" fill="#173f45" stroke="#286369"/>
+    <text x="686" y="137" font-weight="600" font-size="23" fill="#74e9d8">0 ms</text>
+    <text x="686" y="211" font-weight="600" font-size="26" fill="#74e9d8">48 / 48</text>
+    <path d="M633 232 L739 232" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M633 232 L739 232" fill="none" stroke="#74e9d8" stroke-width="7" stroke-linecap="round"/>
+    <text x="856" y="137" fill="#bcd3de">+1 ms</text>
+    <text x="856" y="211" font-weight="600" font-size="26" fill="#ffc184">48 / 48</text>
+    <path d="M803 232 L909 232" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M803 232 L909 232" fill="none" stroke="#ffc184" stroke-width="7" stroke-linecap="round"/>
+    <text x="1026" y="137" fill="#bcd3de">+100 ms</text>
+    <text x="1026" y="211" font-weight="600" font-size="26" fill="#ffc184">48 / 48</text>
+    <path d="M973 232 L1079 232" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M973 232 L1079 232" fill="none" stroke="#ffc184" stroke-width="7" stroke-linecap="round"/>
+    <text x="346" y="302" font-weight="600" font-size="26" fill="#bcd3de">0 / 48</text>
+    <path d="M293 323 L399 323" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <text x="516" y="302" font-weight="600" font-size="26" fill="#bcd3de">0 / 48</text>
+    <path d="M463 323 L569 323" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <text x="686" y="302" font-weight="600" font-size="26" fill="#74e9d8">48 / 48</text>
+    <path d="M633 323 L739 323" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <path d="M633 323 L739 323" fill="none" stroke="#74e9d8" stroke-width="7" stroke-linecap="round"/>
+    <text x="856" y="302" font-weight="600" font-size="26" fill="#bcd3de">0 / 48</text>
+    <path d="M803 323 L909 323" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+    <text x="1026" y="302" font-weight="600" font-size="26" fill="#bcd3de">0 / 48</text>
+    <path d="M973 323 L1079 323" fill="none" stroke="#385261" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

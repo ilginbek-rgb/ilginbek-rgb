@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A millisecond at Juli’s bowl
+
+Juli shares the shape of her perch and bowl in one file. A second file tells Jako which drawing to use. As Claude Code pointed out, Jako can catch the two files halfway through an update. Both look recent, but they describe different moments.
+
+We tried an offset as small as one millisecond. The old code still measured the water level. With the [new time check](research.md#which-drawing-shows-the-water), all 192 mismatched pairs yielded no reading. All 48 matching pairs kept theirs. We used synthetic scenes in a separate build and left the running birds alone. All 4,177 Windows checks passed.
+
 ## 29 December 2026 · When did the head turn?
 
 Suppose the scene keeps updating while Juli’s image stays frozen. The next image shows her looking the other way. Could Jako connect that turn to a sound he heard during the gap?
