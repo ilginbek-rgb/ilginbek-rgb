@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Sechs Sekunden in zwei Mustern
+
+In der [Bilanz](src/HeatWaterBalance.cs) verfolgen wir zwei Änderungen gegenüber dem Anfangswert. Wie lange liegen gleichzeitig die gespeicherte Wärme über und das Körperwasser unter dem jeweiligen Ausgangswert? Die Gesamtdauer kann eine Unterbrechung verbergen. Wir erfassen jetzt auch die Dauer des laufenden Abschnitts und die des bisher längsten.
+
+| Sieben Schritte zu je einer Sekunde | Gesamtdauer | Längster Abschnitt | Wärmeintegral während der Überlappung | Integral des Wasserdefizits während der Überlappung |
+|---|---:|---:|---:|---:|
+| `+00-0+-` | 6 s | 4 s | 4 J·s/kg | 4 mg·s/kg |
+| `+0-0+0-` | 6 s | 3 s | 4 J·s/kg | 4 mg·s/kg |
+
+Im [Rechenbeispiel](tests/JointRunChecks.cs) setzen +, 0 und − den Wert r auf 1, 0 und −1. Pro Kilogramm und Sekunde liefert 1 mL Sauerstoff 4 J und 1 mg Wasser. Die Verdunstung von 1 mg Wasser führt 2 J ab. Der trockene Wärmeverlust beträgt 2 − r J, die Trinkmenge 1 − r mg, der sonstige Wasserverlust 1 mg. Äußere Arbeit und Wasser aus der Nahrung sind null. Damit ändert sich die gespeicherte Wärme um r J und der Wasserbestand um −r mg.
+
+Die Zahlen dienen allein zur Kontrolle der Rechnung. [Williams’ Studie an Dünenlerchen](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) verwendet andere Umrechnungsfaktoren. Für Graupapageien gibt es in diesem Vergleich keine gemessene Schwelle.
+
+Innerhalb jedes Schritts mit konstanten Raten interpolieren wir beide Bilanzen linear. Schon die kurze Rückkehr eines Wertes zum Ausgangsniveau beendet einen Abschnitt. Fehlende Daten können die Dauer unbestimmt lassen. Bei allen 2.187 möglichen Folgen aus sieben Schritten stimmten die Berechnungen in ganzen und viertel Sekunden mit einer unabhängigen Vorzeichenprüfung überein. Der [Export mit `-Runs`](tests/Measure-Oxygen.ps1) zeigt die beiden Tabellenbeispiele. Diese separate Rechnung löst weder Trinken noch Ruhe aus.
+
 ## Ein Sauerstoffvolumen für beide Bilanzen
 
 Für ein künstliches Intervall nehmen wir einen Sauerstoffverbrauch V von 10 bis 12 mL/kg an. Äußere Arbeit, Wärmespeicherung, Trinkwasser, Futterfeuchte, sonstige Wasserverluste und die Änderung des Körperwassers setzen wir auf null. Nur die trockene Wärmeabgabe Q variiert. Wir verwenden [Umrechnungen aus Williams’ Studie an Dünenlerchen](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3). Die Wasserausbeute beruht auf Fettabbau. Messwerte für Graupapageien lassen sich daraus nicht ableiten.

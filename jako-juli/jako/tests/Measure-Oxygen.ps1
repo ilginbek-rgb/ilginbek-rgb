@@ -1,13 +1,36 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if ($Shared -and ($Overlap -or $Order -or $Area)) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Runs) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('JointRunRows', [Reflection.BindingFlags]'Static,NonPublic')
+    $i=0
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Pattern = @('+00-0+-','+0-0+0-')[[int]($i -ge 7)]
+            Seconds = $row[0]
+            StoredJPerKg = $row[1]
+            ChangeMgPerKg = $row[2]
+            JointSeconds = $row[3]
+            JointHeatAreaJsPerKg = $row[4]
+            JointWaterAreaMgsPerKg = $row[5]
+            CurrentJointSeconds = $row[6]
+            LongestJointSeconds = $row[7]
+            MetabolicJPerKg = $row[8]
+            EvaporatedMgPerKg = $row[9]
+            GainMgPerKg = $row[10]
+            PeakJPerKg = $row[11]
+            LowMgPerKg = $row[12]
+        }
+        $i++
+    }
+    return
+}
 if ($Overlap) {
-    if ($Order -or $Area) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('OverlapRows', [Reflection.BindingFlags]'Static,NonPublic')
     $i=0
     foreach ($row in $probe.Invoke($null, @())) {
@@ -27,7 +50,6 @@ if ($Overlap) {
     return
 }
 if ($Area) {
-    if ($Order) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BalanceAreaRows', [Reflection.BindingFlags]'Static,NonPublic')
     $i=0
     foreach ($row in $probe.Invoke($null, @())) {

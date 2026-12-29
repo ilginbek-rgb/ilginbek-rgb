@@ -45,6 +45,9 @@ namespace Tunek
         internal readonly double? HeatAreaJs, WaterAreaMgs, JointSeconds;
         // Integrate each balance only while both signs hold. Preserve units.
         internal readonly double? JointHeatAreaJs, JointWaterAreaMgs;
+        // Strict overlap. A zero of either balance ends the current run,
+        // even if the next interval departs immediately from that zero.
+        internal readonly double? CurrentJointSeconds,LongestJointSeconds;
         struct PositiveSpan {
             internal readonly double From,To,Area;
             readonly double startHeight,endHeight;
@@ -99,6 +102,7 @@ namespace Tunek
             PeakStoredJ=PeakStoredAt=LowWaterMg=LowWaterAt=0;
             HeatAreaJs=WaterAreaMgs=JointSeconds=0;
             JointHeatAreaJs=JointWaterAreaMgs=0;
+            CurrentJointSeconds=LongestJointSeconds=0;
         }
         static double? Finite(double? value){
             if(value.HasValue&&(double.IsNaN(value.Value)||double.IsInfinity(value.Value)))
@@ -317,7 +321,14 @@ namespace Tunek
             }
             if(HeatAreaJs.HasValue&&WaterAreaMgs.HasValue){
                 double from=Math.Max(h.From,w.From),to=Math.Min(h.To,w.To);
-                JointSeconds=Finite(prior.JointSeconds+dt*Math.Max(0,to-from));
+                double duration=dt*Math.Max(0,to-from);
+                JointSeconds=Finite(prior.JointSeconds+duration);
+                // Both balances are affine over the step. The intersection
+                // is one interval, which can start and end inside this step.
+                // A positive tail guarantees continuity at the shared edge.
+                double run=prior.CurrentJointSeconds.Value+duration;
+                LongestJointSeconds=Finite(Math.Max(prior.LongestJointSeconds.Value,run));
+                CurrentJointSeconds=heat>0&&water<0?run:0;
                 JointHeatAreaJs=Finite(prior.JointHeatAreaJs+h.AreaInside(from,to,dt));
                 JointWaterAreaMgs=Finite(prior.JointWaterAreaMgs+w.AreaInside(from,to,dt));
             }

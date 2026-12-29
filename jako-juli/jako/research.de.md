@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann ein Gegenstand erscheint
+
+[Alex verglich Eigenschaften von Gegenständen](https://pubmed.ncbi.nlm.nih.gov/16812572/). Angeregt durch [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) hielten wir die erkannte Klasse und ihre Häufigkeit konstant und änderten den Zeitpunkt. Dieser Softwarevergleich liefert keinen Nachweis für Sprachverständnis und misst keine Reaktionszeit eines Papageis.
+
+Das [Sitzungsgedächtnis](src/SightForecast.cs) beobachtet sechs Sekunden nach der Erkennung eines einzelnen vertrauten Wortes. Zwei aufeinanderfolgende Aufnahmen bestätigen eine anfangs fehlende Klasse. Liegt die erste Aufnahme spätestens bei Sekunde drei, gilt die Sichtung als früh. Für eine späte Sichtung muss die Klasse bei oder nach Sekunde drei vor der ersten Erkennung noch nachweislich fehlen. Eine Lücke über diesen Zeitpunkt hinweg oder eine frühere einzelne Erkennung kann die Zuordnung offenlassen. Bei ausbleibender, unklarer oder ausgeschlossener Sichtung reißt die zeitliche Folge ab.
+
+Für dieselben zwei vorangegangenen Zeitkategorien vergleichen wir Vorhersagen mit und ohne Unterscheidung der Laute. Beide nutzen dieselben früheren Ereignisse, bis zu vier pro Laut in diesem Kontext. Wir ergänzen jede Schätzung um je eine frühe und eine späte Beobachtung. Für eine Wertung brauchen wir frühere Daten zu diesem und mindestens einem anderen Laut. Der [Hinweistext in der Objektzeile](src/CareReading.cs) zeigt die Zahl der frühen, späten und unklaren Sichtungen sowie verfügbare Fehlerwerte.
+
+Im [Modellversuch](tests/TimedSightChecks.cs) erscheint dieselbe Klasse immer nach zwei oder vier Sekunden. In jeder Reihe waren 117 von 128 Ereignissen vergleichbar. Die Vorhersagen blieben bei einem und vier Bildern pro Sekunde gleich. Die Tabelle zeigt den mittleren quadratischen Fehler für ausgewählte Ereignisse. Kleinere Werte sind besser.
+
+| Zuordnung der Laute | Ereignisse | Getrennt nach Laut | Zusammen |
+|---|---:|---:|---:|
+| Fest | 113–128 | 0,0278 | 0,2500 |
+| Wechsel alle 16 Ereignisse | 113–128 | 0,2500 | 0,2500 |
+| Umkehr nach 64 | 65–80 | 0,5694 | 0,3125 |
+| Dieselbe Umkehr, später | 113–128 | 0,0278 | 0,2500 |
+
+[Alle drei Reihen mit `-Timing` exportieren](tests/Measure-SightForecast.ps1). Der Vergleich erfasst nur zeitlich zuordenbare Sichtungen. Auch ein längerer Rhythmus könnte den Zusammenhang mit dem Laut erklären. Die Werte bleiben in der Sitzung und steuern weder Lautäußerungen noch Bewegung.
+
 ## Anfluggeschwindigkeit und Abstand zum Hindernis
 
 [Bislang](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) prüfte die Flugplanung nach einer Verschiebung des Astes die Hindernisse mit dem alten Geschwindigkeitsfaktor. Die Anfluggeschwindigkeit ging erst danach ein. [RoomTravel](src/RoomTravel.cs) projiziert die über 25 ms geschätzte Geschwindigkeit nun auf die Anfangsrichtung jeder möglichen Bahn, multipliziert sie mit der Restzeit und teilt durch die räumliche Bahnlänge. Erst dann prüft die Software den Platzbedarf der bewegten Silhouette. Der Faktor bleibt zwischen 0 und 2,8. Das gewählte Ziel bleibt erhalten.

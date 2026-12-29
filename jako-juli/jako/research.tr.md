@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Nesne ne zaman görünüyor
+
+[Alex nesnelerin özelliklerini karşılaştırıyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [The Alex Studies’in 5. bölümündeki](https://ereader.perlego.com/1/book/1812692/11) karşılaştırma yaklaşımından yararlanıp nesne sınıfını ve görülme sayısını sabit tuttuk, zamanı değiştirdik. Bu yazılım karşılaştırması sözcüğün anlaşıldığını göstermez ve bir papağanın tepki süresini ölçmez.
+
+[Oturum belleği](src/SightForecast.cs) tanıdık tek bir sözcük çözüldükten sonraki altı saniyeyi izliyor. Başlangıçta görünmeyen bir sınıfı iki ardışık kare doğruluyor. İlk kare üçüncü saniye dolana kadar geldiyse görünüm erken sayılıyor. Geç saymak için üçüncü saniyede veya sonrasında, ilk tespitten önce sınıfın hâlâ görünmediği bir kare gerekiyor. Sınırı aşan boşluk veya daha önceki tekil bir görüntü varsa sınıf doğrulansa bile zaman belirsiz kalabiliyor. Görünmeme, belirsizlik ve değerlendirme dışı kalan örnekler zamanlama dizisini kesiyor.
+
+Önceki iki zamanlama aynıyken sesin kimliğini kullanan tahmini bütün sesleri birleştiren tahminle karşılaştırıyoruz. İkisi de aynı geçmişten, o bağlamda ses başına en fazla dört örnekten yararlanıyor. Her tahmine bir erken ve bir geç sayımı ekliyoruz. Puan için aynı bağlamda hem o sesin hem başka bir sesin geçmişi olmalı. [Nesneler satırının açıklamasında](src/CareReading.cs) erken, geç ve belirsiz sayılarıyla varsa tahmin hataları görünüyor.
+
+[Yapay düzende](tests/TimedSightChecks.cs) aynı sınıf her seferinde ikinci veya dördüncü saniyede beliriyor. Her dizide 128 olayın 117’si karşılaştırılabildi. Saniyede bir ve dört karede tahminler aynı çıktı. Tabloda seçili olayların ortalama karesel hatası var. Küçük değer daha iyi.
+
+| Ses eşleşmesi | Olaylar | Ses ayrımıyla | Sesler birlikte |
+|---|---:|---:|---:|
+| Sabit | 113–128 | 0,0278 | 0,2500 |
+| Her 16 olayda değişiyor | 113–128 | 0,2500 | 0,2500 |
+| 64. olaydan sonra tersine dönüyor | 65–80 | 0,5694 | 0,3125 |
+| Aynı dönüşten bir süre sonra | 113–128 | 0,0278 | 0,2500 |
+
+[Üç diziyi `-Timing` ile dışa aktarabilirsiniz](tests/Measure-SightForecast.ps1). Bu karşılaştırma zamanlaması ayırt edilebilen örneklerle sınırlı. Daha uzun bir ritim de sesle görülen ilişkiyi açıklayabilir. Puanlar oturumda kalıyor. Konuşmayı veya hareketi yönlendirmiyor.
+
 ## Giriş hızı ve engel mesafesi
 
 [Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) dal kayınca engel kontrolü eski hız katsayısıyla yapılıyordu. Jako’nun o andaki hızı ancak daha sonra hesaba katılıyordu. [Uçuş motoru](src/RoomTravel.cs) şimdi son 25 milisaniyedeki hızın her olası rotanın ilk yönüne düşen bileşenini alıyor. Bunu kalan süreyle çarpıp rotanın üç boyutlu uzunluğuna bölüyor. Gövdenin hareket boyunca kaplayacağı alanı bu katsayıyla kontrol ediyor. Katsayının 0 ile 2,8 arasındaki sınırları ve seçilen hedef aynı kaldı.

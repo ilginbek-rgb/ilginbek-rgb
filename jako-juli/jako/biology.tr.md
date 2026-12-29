@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Altı saniyenin iki farklı dağılımı
+
+[Bedensel dengeleri hesaplarken](src/HeatWaterBalance.cs) başlangıca göre vücutta biriken ısı pozitifken vücut suyunun başlangıç düzeyinin altında kaldığı süreyi izliyoruz. Toplam süre aradaki kesintileri gizleyebiliyor. Artık devam eden kesintisiz süreyi ve şimdiye kadarki en uzun süreyi de tutuyoruz.
+
+| Birer saniyelik yedi adım | Toplam örtüşme | En uzun bölüm | Örtüşmede ısı integrali | Örtüşmede su açığı integrali |
+|---|---:|---:|---:|---:|
+| `+00-0+-` | 6 sn | 4 sn | 4 J·sn/kg | 4 mg·sn/kg |
+| `+0-0+0-` | 6 sn | 3 sn | 4 J·sn/kg | 4 mg·sn/kg |
+
+[Bu hesap örneğinde](tests/JointRunChecks.cs) +, 0 ve − işaretleri r için 1, 0 ve −1 anlamına geliyor. Her saniye kilogram başına 1 mL oksijenden 4 J enerji ve 1 mg su elde edildiğini varsaydık. 1 mg su buharlaşırken 2 J ısı taşıyor. Kuru ısı kaybı 2 − r J, içilen su 1 − r mg, diğer su kaybı 1 mg. Dışarıya yapılan iş ve besinle alınan su sıfır. Depolanan ısı r J, vücut suyu −r mg değişiyor.
+
+Sayıları hesap denetimi için seçtik. [Williams’ın Dune Lark çalışmasındaki](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) dönüşüm katsayıları farklı. Burada Afrika grisi için ölçülmüş bir eşik yok.
+
+Her adımda akışları sabit alıp iki dengeyi adım içinde doğrusal hesaplıyoruz. İkisinden biri başlangıç düzeyine bir anlığına dönerse süre kesiliyor. Eksik veri süreyi belirsiz bırakabiliyor. Yedi adımın 2.187 olası dizisinde bir saniyelik ve çeyrek saniyelik hesaplar bağımsız işaret kontrolüyle uyuştu. [`-Runs` seçeneği](tests/Measure-Oxygen.ps1) tablodaki iki örneği veriyor. Bu hesap çevrimdışı çalışıyor. Su içme veya dinlenme kararı üretmiyor.
+
 ## Ortak oksijen hacmi
 
 Yapay bir zaman aralığında oksijen tüketimini (V) 10–12 mL/kg alıyoruz. Dışarıya yapılan işi, ısı depolamayı, içilen suyu, yemden gelen suyu, diğer su kayıplarını ve vücut suyundaki değişimi sıfır varsayıyoruz. Yalnız kuru ısı kaybı (Q) değişiyor. [Williams’ın Dune Lark çalışmasındaki dönüşüm katsayılarını](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) kullanıyoruz. Su üretimi katsayısı yağların parçalanmasına dayanıyor. Bu örnekte Afrika grisine ait bir ölçüm kullanmıyoruz.

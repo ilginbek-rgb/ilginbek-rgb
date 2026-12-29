@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · The same object, two different delays
+
+Imagine hearing two different sounds. The same object appears after both, sometimes after two seconds, sometimes after four. Knowing that the object will appear tells you little about **when** to expect it. Jako’s [session memory](research.md#when-an-object-appears) now compares those delays. In a synthetic sequence a reliable sound helped, then briefly made predictions worse when its timing reversed.
+
+[Heat and water](biology.md#six-seconds-in-two-patterns) raised a related question. Six seconds of overlap can contain one uninterrupted stretch of four seconds or none longer than three. The separate public build passed 427 targeted checks. These measurements have no connection to action selection. We left the running session untouched.
+
 ## 29 December 2026 · Why climb when there is room?
 
 When a branch shifted, Jako could check the gap at one speed and then fly the revised path at another. On a clear path that mismatch added as much as **55.85 pixels of height**. It could also leave too little room above an obstacle.

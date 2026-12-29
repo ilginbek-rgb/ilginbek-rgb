@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Six seconds in two patterns
+
+In the [balance calculation](src/HeatWaterBalance.cs) we follow two changes from the start of a trace. How long do positive stored heat and a drop in body water persist together? We now keep the current continuous duration and the longest so far. The earlier total can hide a break.
+
+| Seven one-second steps | Total overlap | Longest stretch | Heat integral during overlap | Water deficit integral during overlap |
+|---|---:|---:|---:|---:|
+| `+00-0+-` | 6 s | 4 s | 4 J·s/kg | 4 mg·s/kg |
+| `+0-0+0-` | 6 s | 3 s | 4 J·s/kg | 4 mg·s/kg |
+
+In [this arithmetic example](tests/JointRunChecks.cs), +, 0 and − set r to 1, 0 and −1. Per kg each second, 1 mL of oxygen yields 4 J and 1 mg of water. Evaporating 1 mg removes 2 J. Dry heat loss is 2 − r J, drinking supplies 1 − r mg, other water loss is 1 mg. External work and food moisture are zero. Stored heat changes by r J and body water by −r mg.
+
+These round numbers serve only to check the arithmetic. [Williams’s Dune Lark study](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) uses different conversion factors. We have no measured threshold for an African grey here.
+
+We interpolate both balances within each constant-rate step. Even an instant at either starting level ends a stretch. Missing inputs can leave the durations unknown. For all 2,187 seven-step patterns the one-second and quarter-second calculations agreed with an independent sign check. [The export option `-Runs`](tests/Measure-Oxygen.ps1) shows the two examples above. This offline calculation cannot trigger a drink or a rest.
+
 ## One oxygen volume for both balances
 
 Over one synthetic interval, take oxygen consumption V between 10 and 12 mL/kg. Assume no external work, heat storage, drinking, food moisture, other water loss or change in body water. Only dry heat loss Q varies. We use [Williams’s conversion assumptions for Dune Larks](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3), including a water yield based on fat oxidation. These coefficients do not describe a measured African grey.

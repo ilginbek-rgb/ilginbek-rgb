@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Gegenstand, zwei Wartezeiten
+
+Nach zwei verschiedenen Lauten erscheint jeweils derselbe Gegenstand, mal nach zwei, mal nach vier Sekunden. Dass er erscheint, verrät wenig über den **Zeitpunkt**. Jakos [Sitzungsgedächtnis](research.de.md#wann-ein-gegenstand-erscheint) kann diesen Unterschied jetzt lernen. In einer künstlichen Folge half ein verlässlicher Laut zunächst. Als sich die Zuordnung umkehrte, verschlechterte er die Vorhersage vorübergehend.
+
+Auch bei der [Wärme- und Wasserbilanz](biology.de.md#sechs-sekunden-in-zwei-mustern) zählt die zeitliche Verteilung. Bei insgesamt sechs Sekunden Überlappung dauerte der längste Abschnitt einmal vier, einmal drei Sekunden. Die separate Testversion bestand 427 gezielte Prüfungen. Die Messwerte steuern keine Entscheidungen. Die laufende Sitzung blieb unverändert.
+
 ## 29. Dezember 2026 · Warum steigen, wenn der Weg frei ist?
 
 Wenn sich der Ast verschob, konnte Jako den Abstand mit einer Geschwindigkeit prüfen und die neue Bahn mit einer anderen fliegen. Bei freier Bahn führte das zu einem unnötigen Anstieg um bis zu **55,85 Pixel**. In anderen Fällen blieb zu wenig Platz über dem Hindernis.

@@ -204,6 +204,13 @@ namespace Tunek
                     "\nİki önceki sonucu da bilinen {0} karşılaştırmada hata"+
                     "\nSözcük {1:0.000} · Son sonuç {2:0.000} · Son iki sonuç {3:0.000}",
                     after.PairCompared,after.PairWordError,after.PairSingleError,after.PairSequenceError);
+                if(after.EarlyCount+after.LateCount+after.UncertainCount>0)
+                    r.ObjectDetail+=string.Format(Tr,
+                        "\nDoğrulanan sınıfların ilk görünümü · İlk 3 sn {0} · Son 3 sn {1} · Belirsiz {2}",
+                        after.EarlyCount,after.LateCount,after.UncertainCount);
+                if(after.TimedCount>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nSon iki zamanlama aynıyken {0} karşılaştırmada hata\nSözcükle {1:0.000} · Sözcüksüz {2:0.000}",
+                    after.TimedCount,after.TimedWithKeyError,after.TimedWithoutKeyError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");

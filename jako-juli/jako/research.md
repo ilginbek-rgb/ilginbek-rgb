@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When an object appears
+
+[Alex compared attributes of objects](https://pubmed.ncbi.nlm.nih.gov/16812572/). We took a design idea from [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and held the detector class and its frequency fixed while changing its timing. This is a software comparison. It cannot establish comprehension or measure a parrot’s response time.
+
+The [session memory](src/SightForecast.cs) follows six seconds after decoding one familiar word. For an initially absent class, two consecutive captures confirm a sighting. The first frame of the pair determines whether the class was detected by second three. For a late label we require a frame at or after second three in which the class was still absent before the first detection. A gap across the boundary or an earlier isolated detection can leave timing unknown even when the class is confirmed. A missing, uncertain or excluded sighting breaks the timing sequence.
+
+With the previous two timing labels held fixed, we compare estimates with and without the sound identifier. Both use the same earlier events, up to four per identifier in that context, with one extra early and one extra late count per estimate. Scoring requires evidence for this identifier and at least one other. The [Objects tooltip](src/CareReading.cs) shows early, late and uncertain counts and the errors when available.
+
+The [fixture](tests/TimedSightChecks.cs) always shows the same class at second two or four. Each series has 128 events, including 117 matched comparisons. At both one and four frames per second we got the same predictions. The table shows mean squared error over selected events. Lower is better.
+
+| Sound pairing | Events | With sound | Pooled |
+|---|---:|---:|---:|
+| Fixed | 113–128 | 0.0278 | 0.2500 |
+| Switched every 16 | 113–128 | 0.2500 | 0.2500 |
+| Reversed after 64 | 65–80 | 0.5694 | 0.3125 |
+| Same reversal, later | 113–128 | 0.0278 | 0.2500 |
+
+[Export the three series with `-Timing`](tests/Measure-SightForecast.ps1). The comparison only covers sightings with enough timing evidence. A longer rhythm may still explain the sound association. Scores stay in the session and never control speech or motion.
+
 ## Incoming speed and obstacle clearance
 
 [Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504), a revised approach inherited the old speed factor during obstacle checks. Only afterwards did it use the incoming velocity. [RoomTravel](src/RoomTravel.cs) now projects the same 25 ms velocity estimate onto each candidate’s initial direction, scales it by the remaining time and divides by the candidate’s 3D length before checking the moving silhouette. The factor still ranges from 0 to 2.8. The chosen destination stays fixed.

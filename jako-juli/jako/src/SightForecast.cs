@@ -31,14 +31,26 @@ namespace Tunek
         {
             internal Counts Total;
             internal Recent Tail;
+            internal Conditional Occurrence,Timing;
+        }
+        struct Prediction
+        {
+            internal bool Valid;
+            internal double WithKey,WithoutKey;
+        }
+        struct Conditional
+        {
             // Each key retains its own four outcomes per ordered context.
             // No array or context string is allocated per observation.
             Recent mm,mh,hm,hh;
-            internal Recent Given(int pair){
-                return pair==0?mm:pair==1?mh:pair==2?hm:hh;
+            internal Prediction Compare(int pair,Counts[] matched,int k){
+                if(pair<0)return default(Prediction);
+                var specific=pair==0?mm:pair==1?mh:pair==2?hm:hh;
+                var shared=matched[4*k+pair];
+                if(specific.Size==0||specific.Size==shared.Trials)return default(Prediction);
+                return new Prediction{Valid=true,WithKey=specific.Probability,WithoutKey=shared.Probability};
             }
-            internal void Add(bool hit,ref Counts shortPool,int pair,Counts[] matched,int k){
-                Total.Add(hit);Tail.Add(hit,ref shortPool);
+            internal void Add(bool hit,int pair,Counts[] matched,int k){
                 int i=k*4+pair;
                 switch(pair){
                     case 0:mm.Add(hit,ref matched[i]);break;
@@ -48,15 +60,23 @@ namespace Tunek
                 }
             }
         }
-        struct Sequence
+        struct Pair
         {
             internal bool? Older,Last;
-            internal Recent AfterHit,AfterMiss;
-            Recent missMiss,missHit,hitMiss,hitHit;
+            internal void Add(bool hit){Older=Last;Last=hit;}
             internal void Break(){Older=Last=null;}
             internal int Context {
                 get{return !Older.HasValue||!Last.HasValue?-1:(Older.Value?2:0)+(Last.Value?1:0);}
             }
+        }
+        struct Sequence
+        {
+            internal Pair Outcomes,Timings;
+            internal Recent AfterHit,AfterMiss;
+            Recent missMiss,missHit,hitMiss,hitHit;
+            bool? Older {get{return Outcomes.Older;}}
+            internal bool? Last {get{return Outcomes.Last;}}
+            internal void Break(){Outcomes.Break();Timings.Break();}
             internal double PairProbability {
                 get{
                     if(Older==true)return Last==true?hitHit.Probability:hitMiss.Probability;
@@ -74,7 +94,7 @@ namespace Tunek
                 }
                 if(Last==true)AfterHit.Add(hit);
                 if(Last==false)AfterMiss.Add(hit);
-                Older=Last;Last=hit;
+                Outcomes.Add(hit);
             }
         }
         struct Counts
@@ -87,15 +107,16 @@ namespace Tunek
         {
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
-            internal bool Compare,ComparePair,Matched;
-            internal double WithKey,WithoutKey;
+            internal bool Compare,ComparePair;
+            internal Prediction Occurrence,Timing;
+            internal bool? Early;
             internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
         }
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
         readonly Sequence[] sequence=new Sequence[Kinds];
         readonly Counts[] shortPool=new Counts[Kinds];
-        readonly Counts[] matched=new Counts[4*Kinds];
+        readonly Counts[] matched=new Counts[4*Kinds],timed=new Counts[4*Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
         double at,through,end,lastEnd=double.NegativeInfinity;
         int word,frames;
@@ -119,6 +140,13 @@ namespace Tunek
         internal long MatchedCount {get;private set;}
         internal double WithKeyError {get;private set;}
         internal double WithoutKeyError {get;private set;}
+        // Conditional on a confirmed appearance with a resolvable first half.
+        internal long EarlyCount {get;private set;}
+        internal long LateCount {get;private set;}
+        internal long UncertainCount {get;private set;}
+        internal long TimedCount {get;private set;}
+        internal double TimedWithKeyError {get;private set;}
+        internal double TimedWithoutKeyError {get;private set;}
         internal long Trials(int kind){return all[kind].Trials;}
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
@@ -134,7 +162,9 @@ namespace Tunek
             Array.Clear(sequence,0,sequence.Length);Array.Clear(shortPool,0,shortPool.Length);
             Compared=0;ShortPoolError=ShortWordError=SequenceError=0;
             PairCompared=0;PairWordError=PairSingleError=PairSequenceError=0;
-            Array.Clear(matched,0,matched.Length);
+            Array.Clear(matched,0,matched.Length);Array.Clear(timed,0,timed.Length);
+            EarlyCount=LateCount=UncertainCount=TimedCount=0;
+            TimedWithKeyError=TimedWithoutKeyError=0;
             MatchedCount=0;WithKeyError=WithoutKeyError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
@@ -154,6 +184,7 @@ namespace Tunek
             // Eligibility and all probabilities are fixed before the outcome.
             for(int k=1;k<Kinds;k++){
                 if(all[k].Hits==0||prior[k].Total.Trials==0||prior[k].Total.Trials>=all[k].Trials)continue;
+                pending[k].Timing=prior[k].Timing.Compare(sequence[k].Timings.Context,timed,k);
                 pending[k].Test=true;
                 pending[k].Pooled=all[k].Probability;
                 pending[k].Word=prior[k].Total.Probability;
@@ -162,18 +193,10 @@ namespace Tunek
                 pending[k].ShortPool=shortPool[k].Probability;
                 pending[k].ShortWord=prior[k].Tail.Probability;
                 pending[k].PreviousOutcome=sequence[k].Probability;
-                if(!sequence[k].Older.HasValue)continue;
+                if(!sequence[k].Outcomes.Older.HasValue)continue;
                 pending[k].ComparePair=true;
                 pending[k].PreviousPair=sequence[k].PairProbability;
-                int context=sequence[k].Context;
-                var specific=prior[k].Given(context);
-                var shared=matched[4*k+context];
-                // If this key is the only one ever observed here, word
-                // and sequence can make indistinguishable predictions.
-                if(specific.Size==0||specific.Size==shared.Trials)continue;
-                pending[k].Matched=true;
-                pending[k].WithKey=specific.Probability;
-                pending[k].WithoutKey=shared.Probability;
+                pending[k].Occurrence=prior[k].Occurrence.Compare(sequence[k].Outcomes.Context,matched,k);
             }
         }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
@@ -184,6 +207,7 @@ namespace Tunek
             if(unresolved||items==null||!VisualClock.By(captured,through+LanguageScenes.SightLifetime)){
                 Interrupt();return;
             }
+            double before=through;
             through=captured;
             // A delayed pre-decode frame can withdraw a candidate. It can
             // never confirm an appearance or advance the outcome counter.
@@ -192,6 +216,7 @@ namespace Tunek
                 return;
             }
             frames++;
+            double middle=at+LanguageScenes.Window*.5;
             for(int k=1;k<Kinds;k++)pending[k].Seen=false;
             foreach(var item in items){
                 int k=item.Class;
@@ -200,8 +225,17 @@ namespace Tunek
                 if(pending[k].Previous)pending[k].Confirmed=true;
             }
             for(int k=1;k<Kinds;k++){
+                // Time the first frame of the first pair, not the later
+                // confirmation. A late start needs observed absence at or
+                // past the midpoint. A lone earlier sighting leaves the
+                // onset unresolved even if another pair confirms the class.
+                if(pending[k].Seen&&!pending[k].EverSeen){
+                    if(VisualClock.By(captured,middle))pending[k].Early=true;
+                    else if(VisualClock.By(middle,before))pending[k].Early=false;
+                    pending[k].EverSeen=true;
+                }
+                if(!pending[k].Seen&&!pending[k].Confirmed)pending[k].Early=null;
                 pending[k].Previous=pending[k].Seen;
-                if(pending[k].Seen)pending[k].EverSeen=true;
             }
             if(captured>=end)Finish();
         }
@@ -241,13 +275,29 @@ namespace Tunek
                     PairSingleError+=(Loss(p.PreviousOutcome,p.Confirmed)-PairSingleError)/PairCompared;
                     PairSequenceError+=(Loss(p.PreviousPair,p.Confirmed)-PairSequenceError)/PairCompared;
                 }
-                if(p.Matched){
+                if(p.Occurrence.Valid){
                     MatchedCount++;
-                    WithKeyError+=(Loss(p.WithKey,p.Confirmed)-WithKeyError)/MatchedCount;
-                    WithoutKeyError+=(Loss(p.WithoutKey,p.Confirmed)-WithoutKeyError)/MatchedCount;
+                    WithKeyError+=(Loss(p.Occurrence.WithKey,p.Confirmed)-WithKeyError)/MatchedCount;
+                    WithoutKeyError+=(Loss(p.Occurrence.WithoutKey,p.Confirmed)-WithoutKeyError)/MatchedCount;
+                }
+                // A miss still trains occurrence. It has no onset to time.
+                if(p.Confirmed&&p.Early.HasValue){
+                    bool early=p.Early.Value;
+                    if(early)EarlyCount++;else LateCount++;
+                    if(p.Timing.Valid){
+                        TimedCount++;
+                        TimedWithKeyError+=(Loss(p.Timing.WithKey,early)-TimedWithKeyError)/TimedCount;
+                        TimedWithoutKeyError+=(Loss(p.Timing.WithoutKey,early)-TimedWithoutKeyError)/TimedCount;
+                    }
+                    own[k].Timing.Add(early,sequence[k].Timings.Context,timed,k);
+                    sequence[k].Timings.Add(early);
+                }else{
+                    if(p.Confirmed)UncertainCount++;
+                    sequence[k].Timings.Break();
                 }
                 // Read the context before this outcome shifts the sequence.
-                own[k].Add(p.Confirmed,ref shortPool[k],sequence[k].Context,matched,k);
+                own[k].Total.Add(p.Confirmed);own[k].Tail.Add(p.Confirmed,ref shortPool[k]);
+                own[k].Occurrence.Add(p.Confirmed,sequence[k].Outcomes.Context,matched,k);
                 sequence[k].Add(p.Confirmed);
                 all[k].Add(p.Confirmed);
             }

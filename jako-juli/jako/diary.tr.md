@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Aynı nesne iki farklı zamanda görünürse
+
+İki sesin ardından da aynı nesne görünsün. Bazen iki saniye, bazen dört saniye sonra. Nesnenin görüneceğini bilmek **ne zaman** görüneceğini tahmin etmeye yetmiyor. Jako’nun [oturum belleği](research.tr.md#nesne-ne-zaman-görünüyor) artık bu farkı da öğrenebiliyor. Yapay dizide ses, zaman tahminini iyileştirdi. Eşleşme tersine dönünce eski bağlantı bir süre tahmini zorlaştırdı.
+
+[Isı ve su hesabında](biology.tr.md#altı-saniyenin-iki-farklı-dağılımı) da zaman önemli. Toplam altı saniyelik örtüşmenin en uzun kesintisiz bölümü bir örnekte dört, diğerinde üç saniyeydi. Ayrı derlemede 427 teknik kontrol geçti. Bu ölçümler karar mekanizmasına bağlı değil. Açık oturuma dokunmadık.
+
 ## 29 Aralık 2026 · Önü açıkken neden yükselsin?
 
 Dal yer değiştirdiğinde Jako geçişi bir hızla hesaplayıp yeni rotayı başka bir hızla izleyebiliyordu. Bu fark, açık bir geçişte rotaya **55,85 piksel** gereksiz yükseklik ekledi. Bazı geçişlerdeyse engelin üzerinde yeterli boşluk kalmadı.
