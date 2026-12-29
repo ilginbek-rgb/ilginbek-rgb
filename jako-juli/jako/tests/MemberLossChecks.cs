@@ -110,7 +110,63 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Two visible classes can stand for either two or three objects.
+        // The middle object becomes hidden between the second and third images.
+        static double[][] TwinTurnRows(){
+            var rows=new List<double[]>();
+            using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
+                var left=new BirdDetector.Proposal{Class=41,Bounds=new D.Rectangle(42,40,36,36)};
+                var right=new BirdDetector.Proposal{Class=48,Bounds=new D.Rectangle(155,76,40,40)};
+                var middle=new BirdDetector.Proposal{Class=60,Bounds=new D.Rectangle(110,80,20,20)};
+                draw.Clear(D.Color.WhiteSmoke);draw.FillRectangle(D.Brushes.ForestGreen,left.Bounds);
+                draw.FillRectangle(D.Brushes.Crimson,right.Bounds);draw.FillRectangle(D.Brushes.Gold,middle.Bounds);
+                foreach(int kind in new[]{41,73})
+                for(int arrangement=0;arrangement<3;arrangement++)
+                foreach(bool reversed in new[]{false,true})
+                foreach(bool slow in new[]{false,true})
+                foreach(bool repeat in new[]{false,true})
+                foreach(bool early in new[]{false,true}){
+                    var b=Fresh();var s=b.Attention.Language;
+                    left.Class=kind;middle.Class=arrangement==2?kind:60;
+                    var group=BirdDetector.RoomGroup(reversed?new[]{middle,left}:new[]{left,middle});
+                    var boxes=arrangement==0?new[]{left,right}:arrangement==1?
+                        new[]{left,middle,right}:new[]{group,right};
+                    if(reversed)Array.Reverse(boxes);
+                    for(int i=0;i<4;i++){
+                        if(i==2){
+                            At(b,101.25);s.RestrictSight(MemberFrame(101.25,true),b);
+                            if(repeat){At(b,101.5);s.RestrictSight(MemberFrame(101.5,true),b);}
+                        }
+                        double at=100+i;
+                        var start=MemberFrame(at,i>=2);var end=MemberFrame(at+.125,i>=2);
+                        var view=RoomItem.MeasureField(boxes,image,EyeRoom.From(start));
+                        At(b,at+.125);s.See(b,EyeRoom.AtDelivery(end,view),start.CameraAt,end.CameraAt,null);
+                    }
+                    At(b,103.5);
+                    int visible=s.VisibleKinds(103.5).Length;
+                    var episode=s.Begin(b,"m",clock:new WordClock(103.5,0,0,2.5));
+                    var speech=new List<HeardWord>{early?TimedSymbol('x',.26,.375):TimedSymbol('x',1.26,1.375)};
+                    if(!slow)s.Recognized(b,episode,speech);
+                    At(b,113.5);if(slow)s.Recognized(b,episode,speech);s.Tick(b);
+                    var learned=Learned(b,'x');
+                    rows.Add(new[]{(double)arrangement,reversed?1:0,slow?1:0,repeat?1:0,early?1:0,visible,
+                        episode.Field==null?0:1,learned.Voice.Heard,learned.Concepts.Mass,
+                        learned.PairLink==null?0:1,episode.Camera.Incomplete?1:0,kind});
+                }
+            }
+            return rows.ToArray();
+        }
         static void MemberLossChecks(){
+            var twinRows=TwinTurnRows();
+            int countedFields=0;
+            foreach(var r in twinRows){
+                bool eligible=r[0]==0||r[4]==0;
+                if(r[5]!=2||r[6]!=1||r[7]!=1||r[8]!=(eligible?1:0)||r[9]!=(eligible?1:0)||r[10]!=0)
+                    throw new Exception("View multiplicity "+String.Join(",",r));
+                if(eligible)countedFields++;
+            }
+            Check(twinRows.Length==96&&countedFields==64,
+                "96 dizide sınıf listesi aynı kalsa da üç nesnenin görünümü iki nesneye ait sözcük kanıtı olmuyor");
             var turns=TurnDelayRows();
             int acceptedTurns=0;
             foreach(var r in turns){

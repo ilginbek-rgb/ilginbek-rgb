@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Nachbar neben dem Ast
+
+Ein fester Körper stand neben dem Landeplatz. Der gesamte Anflug blieb frei. Trotzdem kam die Verzögerung zurück. Sobald irgendein fester Gegenstand in der Szene war, begann die bisherige Bremsberechnung bei einer kleinen Verschiebung des Griffpunkts von vorn. Ein Gegenstand unter der Flugbahn hatte dieselbe Wirkung.
+
+Die [neue Berechnung](research.de.md#neben-dem-weg-oder-im-weg) prüft den Raum, den der Körper tatsächlich durchquert. Bei einem schmalen Streifen über dem Flugweg hätte die neue Zeitverteilung zu wenig Abstand gelassen. Dort behielt der Planer den sicheren Verlauf bei.
+
+Außerdem berücksichtigt der Wortspeicher [drei Objekte in zwei Klassen](research.de.md#zwei-klassen-drei-objekte). Die [Wärme- und Wasserbilanzen mehrerer Abschnitte](biology.de.md#ein-weg-durch-mehrere-energiebilanzen) müssen jetzt zu einer gemeinsamen mechanischen Bahn passen. Die Prüfungen liefen in einer separaten Kopie. Kein Vogel erhielt eine Aufforderung zum Anflug.
+
 ## 29. Dezember 2026 · Der Ast blieb auf gleicher Tiefe
 
 Der Griffpunkt verschob sich seitlich um ein Pixel. Seine Tiefe blieb gleich. Trotzdem blieben die simulierten Füße in der Tiefe um 46 Einheiten zurück. Das ließ sich auf freier Strecke ohne zweiten Vogel reproduzieren.

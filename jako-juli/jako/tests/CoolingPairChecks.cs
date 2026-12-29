@@ -73,15 +73,84 @@ namespace Tunek
                 double first=6+i/16.0,second=1+j/16.0;
                 var a=HeatWaterBalance.WorkRange(air,6,new Limits(-1.75,-1.75),4,1,2,new Limits(.25,.25),first).Value;
                 var b=HeatWaterBalance.WorkRange(air,1,new Limits(0,0),4,1,2,new Limits(2,2),second).Value;
-                var left=new Limits(.5+a.Low,.5+a.High);
-                var right=new Limits(4.5-b.High,4.5-b.Low);
-                var mid=left.Common(right);
+                var samples=new[]{new Limits(.5,.5),new Limits(.5,4.5),new Limits(4.5,4.5)};
+                var bands=new Limits?[]{a,b};
+                var range=FlightWork.ReconcileWork(samples,bands);
+                var path=FlightWork.LeastWorkInRanges(samples,bands);
+                if(path!=null&&(!HeatWaterBalance.AllocateWork(path[1]-path[0],air,6,new Limits(-1.75,-1.75),4,1,2,new Limits(.25,.25),first).HasValue||
+                    !HeatWaterBalance.AllocateWork(path[2]-path[1],air,1,new Limits(0,0),4,1,2,new Limits(2,2),second).HasValue))
+                    throw new Exception("Incompatible heat on reconstructed path");
                 rows.Add(new double?[]{first,second,a.Low,a.High,b.Low,b.High,
-                    mid.HasValue?mid.Value.Low:null,mid.HasValue?mid.Value.High:null});
+                    range==null?null:range[1].Low,range==null?null:range[1].High,path==null?(double?)null:path[1]});
             }
             return rows.ToArray();
         }
+        // Enumerate all paths in an independent integer grid. With
+        // integral endpoints the extrema and a minimum-work witness
+        // can be reached at integers (only sums and clamps are needed).
+        static void BandPathChecks(){
+            var sets=new List<Limits>();
+            for(int i=0;i<4;i++)for(int j=i;j<4;j++)sets.Add(new Limits(i,j));
+            int total=0,fit=0,middle=0,declines=0,unique=0;
+            foreach(var a in sets)foreach(var b in sets)foreach(var c in sets)
+            foreach(var first in sets)foreach(var second in sets){
+                total++;
+                var samples=new[]{a,b,c};
+                var bands=new Limits?[]{first,second};
+                var low=new[]{4,4,4};var high=new[]{-1,-1,-1};
+                int best=7,paths=0;
+                bool requiresDrop=true;
+                for(int i=(int)a.Low.Value;i<=a.High;i++)
+                for(int j=(int)b.Low.Value;j<=b.High;j++){
+                    int p=Math.Max(0,j-i);
+                    if(p<first.Low||p>first.High)continue;
+                    for(int k=(int)c.Low.Value;k<=c.High;k++){
+                        int q=Math.Max(0,k-j);
+                        if(q<second.Low||q>second.High)continue;
+                        paths++;best=Math.Min(best,p+q);
+                        if(i<=j&&j<=k)requiresDrop=false;
+                        low[0]=Math.Min(low[0],i);low[1]=Math.Min(low[1],j);low[2]=Math.Min(low[2],k);
+                        high[0]=Math.Max(high[0],i);high[1]=Math.Max(high[1],j);high[2]=Math.Max(high[2],k);
+                    }
+                }
+                var answer=FlightWork.ReconcileWork(samples,bands);
+                var path=FlightWork.LeastWorkInRanges(samples,bands);
+                if((answer==null)!=(paths==0)||(path==null)!=(paths==0))throw new Exception("Path existence "+total);
+                if(paths==0)continue;
+                double cost=0;
+                for(int i=0;i<3;i++){
+                    if(answer[i].Low!=low[i]||answer[i].High!=high[i]||path[i]<low[i]||path[i]>high[i])
+                        throw new Exception("Energy range "+total);
+                    if(i==0)continue;
+                    double paid=Math.Max(0,path[i]-path[i-1]);
+                    if(paid<bands[i-1].Value.Low||paid>bands[i-1].Value.High)throw new Exception("Work band "+total);
+                    cost+=paid;
+                }
+                if(cost!=best)throw new Exception("Path work "+total);
+                fit++;if(paths==1)unique++;if(requiresDrop)declines++;
+                if(low[1]>b.Low||high[1]<b.High)middle++;
+            }
+            Check(total==100000&&fit==40096&&unique==9836&&middle==17839&&declines==12456,
+                "100.000 dizide iki yönlü iş hesabı ve en az maliyetli yol tam taramayla aynı, 12.456 yol enerji düşüşü gerektiriyor");
+            var free=new Limits();var zero=new Limits(0,0);var one=new Limits(1,1);
+            var open=FlightWork.ReconcileWork(new[]{new Limits(null,2),free,new Limits(3,null)},
+                new Limits?[]{new Limits(1,2),new Limits(0,1)});
+            var fall=FlightWork.LeastWorkInRanges(new[]{free,new Limits(null,1),new Limits(4,null)},
+                new Limits?[]{zero,new Limits(3,3)});
+            var drop=new[]{new Limits(2,2),one};
+            int invalid=0;
+            try{FlightWork.ReconcileWork(drop,new Limits?[]{new Limits(-1,1)});}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(open[0].Low==0&&open[0].High==2&&open[1].Low==2&&open[1].High==4&&
+                open[2].Low==3&&open[2].High==5&&fall[0]>=1&&fall[1]==1&&fall[2]==4&&invalid==1&&
+                FlightWork.ReconcileWork(drop,new Limits?[]{zero})!=null&&
+                FlightWork.ReconcileWork(drop,new Limits?[]{new Limits(1e-14,null)})==null&&
+                FlightWork.ReconcileWork(drop,new Limits?[]{null})==null&&
+                FlightWork.ReconcileWork(new[]{zero,new Limits(0,1),new Limits(0,1)},new Limits?[]{one,one})==null&&
+                FlightWork.ReconcileWork(new[]{new Limits(.1,.1),new Limits(.3,.3)},new Limits?[]{new Limits(.2,.2)})!=null,
+                "Açık ölçüm, olanaksız aralık, sıfır iş ve zorunlu küçük artış birbirinden ayrılıyor");
+        }
         static void HeatWorkChecks(){
+            BandPathChecks();
             var rows=HeatWorkRows();
             int fit=0,single=0;
             for(int i=0;i<rows.Length;i++){

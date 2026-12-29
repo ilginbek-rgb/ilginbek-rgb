@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Birden fazla enerji hesabına uyan tek yol
+
+[Isı ve su dengesi](src/HeatWaterBalance.cs) iş miktarına hem alt hem üst sınır getirebiliyor. [Hareket hesabı](src/FlightWork.cs) artık ardışık ölçümlerde iki sınırı da gözetiyor. Burada yalnız mekanik enerjinin arttığı kısım iş sayılıyor. Alt sınır sıfırsa enerji geri kazanılmadan düşebiliyor. Alt sınır pozitifse enerjinin artması gerekiyor.
+
+Enerji başlangıçta 0, sonraki iki ölçümde de 0 ile 1 J/kg arasında olsun. Her adım tam 1 J/kg iş gerektirsin. İki adım tek başına mümkün görünüyor. Oysa ilk adımın sonunda ara değer 1, ikinci adımın başında 0 olmak zorunda. İki koşula birden uyan tek bir yol yok.
+
+Hesap önce erişilebilen enerji aralıklarını ileriye taşıyor. Sonra hangi değerlerle sona ulaşılabildiğini geriye doğru denetliyor. [Bağımsız tarama](tests/CoolingPairChecks.cs) üç ölçüm ve iki iş aralığının 100.000 yapay birleşimini kapsadı. Uyumlu 40.096 örneğin 17.839'unda ortadaki ölçümün aralığı daraldı. 12.456'sında en az bir enerji düşüşü gerekti. Hesaplanan yolların toplam işi taramada bulunan en düşük değerle eşleşti. [`-HeatWork` çıktısı](tests/Measure-Oxygen.ps1) önceki örnekteki her uyumlu ısı çifti için artık olası bir ara enerji değeri de veriyor.
+
+[Avustralya'da iki papağan türüyle yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcakta su kaybıyla metabolizma arasındaki ilişkiyi gösteriyor. Örnekteki iş aralıkları yapay. Hesap aerodinamik kayıpları ve kasların enerji maliyetini içermiyor. Uçuş kararı vermiyor.
+
 ## Yapılan işin alt sınırı
 
 İki zaman aralığında da oksijen tüketimini 2 mL/kg olarak sabitleyelim. Buharlaşan su ile vücuttan çıkabilecek veya vücutta depolanabilecek ısıyı biliyorsak **gereğinden az iş** yapıldığında da enerjinin bir kısmı açıklanamayabilir. [Hesap](src/HeatWaterBalance.cs) artık bu koşullara uyan iş miktarının iki sınırını da veriyor.

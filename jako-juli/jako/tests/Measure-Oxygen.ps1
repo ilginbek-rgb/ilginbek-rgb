@@ -18,6 +18,7 @@ if ($HeatWork) {
             SecondMaxWorkJPerKg = $row[5]
             MiddleMinJPerKg = $row[6]
             MiddleMaxJPerKg = $row[7]
+            CompatibleMiddleJPerKg = $row[8]
         }
     }
     return

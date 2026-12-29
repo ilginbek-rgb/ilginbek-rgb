@@ -47,19 +47,57 @@ namespace Tunek
         internal static Limits[] Reconcile(Limits[] samples,double?[] ceilings){
             if(samples==null||ceilings==null||samples.Length==0||ceilings.Length!=samples.Length-1)
                 throw new ArgumentException("Expected one ceiling between successive samples");
+            var work=new Limits?[ceilings.Length];
+            for(int i=0;i<work.Length;i++){
+                if(!ceilings[i].HasValue)return null;
+                if(ceilings[i].Value<0)throw new ArgumentOutOfRangeException("ceilings");
+                work[i]=new Limits(0,ceilings[i]);
+            }
+            return ReconcileWork(samples,work);
+        }
+        // Work here is exactly max(0, E_next - E_previous). If zero
+        // belongs to the band a decline of any size is possible. A
+        // positive floor instead requires an increase of at least that
+        // size. A missing band means the two balances cannot be met.
+        internal static Limits[] ReconcileWork(Limits[] samples,Limits?[] work){
+            if(samples==null||work==null||samples.Length==0||work.Length!=samples.Length-1)
+                throw new ArgumentException("Expected one work interval between successive samples");
             var ranges=(Limits[])samples.Clone();
             for(int i=1;i<ranges.Length;i++){
-                var allowed=Reachable(ranges[i-1],ranges[i],ceilings[i-1]);
+                if(!work[i-1].HasValue)return null;
+                var band=work[i-1].Value;
+                band.Nonnegative();
+                var prior=ranges[i-1];
+                var allowed=band.High.HasValue?Reachable(prior,ranges[i],band.High):ranges[i];
                 if(!allowed.HasValue)return null;
+                if(band.Low>0&&prior.Low.HasValue){
+                    if(allowed.Value.High<=prior.Low)return null;
+                    double lower=Checked(prior.Low.Value+band.Low.Value);
+                    double scale=Math.Max(Math.Abs(prior.Low.Value),band.Low.Value);
+                    if(lower>allowed.Value.High&&lower-allowed.Value.High.Value<=4*2.2204460492503131e-16*scale)
+                        lower=allowed.Value.High.Value;
+                    allowed=allowed.Value.Common(new Limits(lower,null));
+                    if(!allowed.HasValue)return null;
+                }
                 ranges[i]=allowed.Value;
             }
+            // Every surviving level must also be able to reach the next
+            // interval. The forward pass already admitted boundary ties.
             for(int i=ranges.Length-2;i>=0;i--){
-                if(!ranges[i+1].Low.HasValue)continue;
-                double lower=Checked(ranges[i+1].Low.Value-ceilings[i].Value);
-                // The forward pass already admitted any boundary ties.
-                if(lower>ranges[i].High)lower=ranges[i].High.Value;
-                if(!ranges[i].Low.HasValue||lower>ranges[i].Low)
-                    ranges[i]=new Limits(lower,ranges[i].High);
+                var band=work[i].Value;
+                var next=ranges[i+1];
+                double? low=ranges[i].Low,high=ranges[i].High;
+                if(next.Low.HasValue&&band.High.HasValue){
+                    double lower=Checked(next.Low.Value-band.High.Value);
+                    if(lower>high)lower=high.Value;
+                    if(!low.HasValue||lower>low)low=lower;
+                }
+                if(next.High.HasValue&&band.Low>0){
+                    double upper=Checked(next.High.Value-band.Low.Value);
+                    if(upper<low)upper=low.Value;
+                    if(!high.HasValue||upper<high)high=upper;
+                }
+                ranges[i]=new Limits(low,high);
             }
             return ranges;
         }
@@ -71,13 +109,21 @@ namespace Tunek
         // If the initial upper end is unknown, the largest required lower
         // end suffices. No unbounded speed is chosen or inferred.
         internal static double[] LeastWorkPath(Limits[] samples,double?[] ceilings){
-            var range=Reconcile(samples,ceilings);
+            return ChooseLevels(Reconcile(samples,ceilings),null);
+        }
+        internal static double[] LeastWorkInRanges(Limits[] samples,Limits?[] work){
+            return ChooseLevels(ReconcileWork(samples,work),work);
+        }
+        // Subtracting cumulative work floors leaves only positive
+        // increments above those floors to minimize. The same clamping
+        // argument applies after this change of origin.
+        static double[] ChooseLevels(Limits[] range,Limits?[] work){
             if(range==null)return null;
             var path=new double[range.Length];
             if(range[0].High.HasValue)path[0]=range[0].High.Value;
             else foreach(var point in range)path[0]=Math.Max(path[0],point.Low??0);
             for(int i=1;i<path.Length;i++){
-                double level=path[i-1];
+                double level=Checked(path[i-1]+(work==null?0:work[i-1].Value.Low??0));
                 if(level<range[i].Low)level=range[i].Low.Value;
                 if(level>range[i].High)level=range[i].High.Value;
                 path[i]=level;

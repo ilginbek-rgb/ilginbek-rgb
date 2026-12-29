@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yolun yanında mı, yolun üzerinde mi?
+
+Kavrama noktası 250 ms arayla yedi kez birer piksel kaydı. Üç ayrı sahnede iniş noktasının yanına sabit bir gövde, uçuş yolunun altına bir eşya veya iniş noktasının yanına dikeyde bir piksel hareket eden bir gövde ekledik. Her üçünde de yol açıktı. Tablo 400 piksel/sn giriş hızında sabit hedefe yaklaşımdan en büyük sapmayı gösteriyor.
+
+| Eksen | [Önceki motor](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ed38cfbda89d71b39abb66c9eb4f63d3b50ffc18/jako-juli/jako) | Yeni motor |
+|---|---:|---:|
+| Derinlik sabitken yatay | 12,545 piksel | 1 piksel |
+| Derinlik 150 birim değişirken yatay | 19,684 piksel | 1 piksel |
+| Aynı yaklaşmada derinlik | 46,043 birim | 0,00000001 altında |
+
+[Uçuş motoru](src/RoomTravel.cs) ilk yaklaşmayı güncel yüzeylere göre denetliyor, açık yolu hesaplıyor ve yeni zamanlamayla 512 adımda tekrar kontrol ediyor. Aynı ana ait iki bildirim arasında cisimlerin kapladığı alan değişirse önceki çözümü kullanmıyor. Engelin çevresinden dönerken veya temas sırasında bu düzeltme devreye girmiyor. Yolun üzerindeki dört piksel genişliğinde bir şerit iki yönde de yarım piksellik payı tüketecek bir zamanlama değişikliğini engelledi.
+
+[72 birleşimin](tests/ReturnedRailChecks.cs) tamamında katı bir cisim vardı. Hızı, yönü, derinliği, sahneyi ve geçici bildirim sayısını değiştirdik. Her yaklaşmada 175 konumu denetledik. [Çıktı için `-Occupied`](tests/Measure-SupportEdge.ps1). Önceki sonuçları aynı geometriyi eski kaynak koduyla çalıştırarak aldık.
+
+[Dar bir koridorda uçan muhabbet kuşları](https://pubmed.ncbi.nlm.nih.gov/22036184/) görüntünün hareketinden yararlanıyordu. Bizim hesabımız yüzeylerin izdüşümünü denetliyor. Birer dikdörtgenle kurulan bu sahneler, Jako'nun hareketli Juli'nin yanından nasıl geçeceğini tek başına göstermiyor.
+
+## İki sınıf, üç nesne
+
+Yeşil ve altın renkli iki nesne aynı sınıftaydı. Kırmızı nesne ikinci bir sınıftaydı. Altın renkli nesne gözden kaybolduğunda sınıf listesi değişmedi. [Sözcük belleği](src/LanguageMemory.cs) artık her görüntüde hangi sınıfta iki nesne görüldüğünü de birer bitle tutuyor.
+
+[96 dizide](tests/MemberLossChecks.cs) zamanından önce kurulmuş 16 sözcük bağlantısı elendi. Her sözcük yine bir kez duyuldu. İki net görüntüyle desteklenen sonraki sözcüklerin kanıtı korundu. [Çıktı için `-Twins`](tests/Measure-SightForecast.ps1).
+
+[Alex'in nesne gruplarıyla çalışması](https://pubmed.ncbi.nlm.nih.gov/1395498/) ve [The Alex Studies'in 8. bölümü](https://ereader.perlego.com/1/book/1812692/14) olası nesnelerle öğrenilen özellikleri ayrı değerlendirmeye dayanak sağlıyor. Burada kanıtın zamanlamasını ölçtük. Dil anlama becerisi ayrı bir soru.
+
 ## Bir kayma, iki eksen
 
 ![Önceki hesapta en büyük gecikme ileri yönde 19,684 piksel, derinlikte 46,043 birimdi. Yeni hesapta derinlik sabit hedefe giden uçuşla örtüşüyor.](grip-depth.svg)

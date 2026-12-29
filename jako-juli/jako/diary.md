@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A neighbour beside the branch
+
+We put a solid block beside the landing spot, clear of the entire approach. That alone brought back the lag. The previous flight code restarted braking on a small change in grip whenever **any** solid was present. A fixture below the route had the same effect.
+
+The [revised calculation](research.md#beside-the-route-or-in-the-way) checks the space the body actually sweeps. We also placed a narrow strip where the new timing would leave too little clearance. The planner kept its original safe timing there.
+
+In separate work, [three objects no longer count as two](research.md#two-classes-three-objects) when timing a word, and [successive heat and water budgets](biology.md#one-path-through-several-budgets) now have to fit a single mechanical path. These are isolated calculations. No bird was directed to approach or fly.
+
 ## 29 December 2026 · The branch never moved backwards
 
 The grip shifted one pixel sideways. It stayed at the same depth. Yet the simulated feet fell 46 units behind in depth. We reproduced that discrepancy on an empty path, with no second bird present.

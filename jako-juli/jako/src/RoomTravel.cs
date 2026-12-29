@@ -1467,7 +1467,8 @@ namespace Tunek
         // perch. Retain only the inputs of a clear, unloaded direct path.
         // Curves around solids and contact loads never use this shortcut.
         struct DirectApproach {
-            internal bool Valid;
+            internal bool Valid,Swept;
+            internal Rect[] Solids;
             internal Point Goal,Start,Feet;
             internal Vector Shown,Velocity;
             internal Vector3D Travel;
@@ -1483,15 +1484,14 @@ namespace Tunek
         DirectApproach direct;
         GripClock gripClock;
         bool OriginalGrip(double phase,bool same,Point point,bool occupied,Rect[] solids){
-            if(occupied||Blocked||!double.IsNegativeInfinity(contactAt)||solids.Length!=0||
-                plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||
+            if(occupied||Blocked||!double.IsNegativeInfinity(contactAt)||turnTime!=null||crossings.Count!=0||
                 branchScale!=plannedScale||heightScale!=plannedHeightScale){
                 direct.Valid=false;return false;
             }
             if(!same){
                 direct=new DirectApproach{
                     Valid=(OnPath(lastSupport,AirProgress(phase))-(homeFeet+displayed)).LengthSquared<=1e-14,
-                    Goal=lastSupport,Start=departure,Feet=homeFeet,
+                    Goal=lastSupport,Start=departure,Feet=homeFeet,Solids=solids,
                     Shown=displayed,Velocity=revisionVelocity,Travel=carriedTravel,
                     Begin=routeStart,Rate=entryRate,Depth=fromDepth,EndDepth=toDepth,Clock=gripClock,
                     Turn=footTurn,Direction=previousDirection,Reach=previousReach,Lead=carriedLead,
@@ -1500,12 +1500,14 @@ namespace Tunek
                 return false;
             }
             if(!direct.Valid)return false;
-            if(direct.Session!=supportSession||direct.Shown!=displayed||direct.Feet!=homeFeet||
+            if(!solids.SequenceEqual(direct.Solids)||direct.Session!=supportSession||
+                direct.Shown!=displayed||direct.Feet!=homeFeet||
                 direct.EndDepth!=toDepth||direct.Scale!=branchScale||direct.Height!=heightScale||
                 direct.PartsAt!=lastPartsAt||(direct.Goal-(HomeAnchor(perchStation)+supportOffset)).LengthSquared>1e-14){
                 direct.Valid=false;return false;
             }
-            if(phase!=routeStart||point!=direct.Goal||point==lastSupport)return false;
+            if(phase!=routeStart||point!=direct.Goal||point==lastSupport||
+                !direct.Swept||!plannedSolids.SequenceEqual(direct.Solids))return false;
             departure=direct.Start;revisionVelocity=direct.Velocity;carriedTravel=direct.Travel;
             routeStart=direct.Begin;entryRate=direct.Rate;fromDepth=direct.Depth;
             footTurn=direct.Turn;previousDirection=direct.Direction;previousReach=direct.Reach;
@@ -1514,8 +1516,18 @@ namespace Tunek
             MeasurePath(point);
             return true;
         }
-        void CaptureApproachDepth(double phase,double seconds){
-            if(direct.Valid&&fromDepth!=toDepth&&routeStart>0&&routeStart>=PushOff&&
+        void CaptureApproach(double phase,double seconds){
+            if(!direct.Valid||direct.Swept)return;
+            // A neighbour or fixture may have moved since the previous
+            // plan. Test the original clock against this report without
+            // changing the obstacle history used by NewObstruction.
+            if(direct.Solids.Length!=0&&(direct.Begin<=0||direct.Turn<0||
+                !ClearSweep(direct.Goal,phase,.5,snapshot:direct.Solids))){
+                direct.Valid=false;
+                return;
+            }
+            direct.Swept=true;
+            if(fromDepth!=toDepth&&routeStart>0&&routeStart>=PushOff&&
                 phase>routeStart&&departure.Y==lastSupport.Y&&Math.Abs(lastSupport.X-departure.X)>=1){
                 // Take this sample before the clearance planner changes
                 // the arc. Repeated reports at this instant share it.
@@ -1531,7 +1543,8 @@ namespace Tunek
             // first. Keep its solution on a turn, load or uncertain bound.
             if(!direct.Valid||direct.Begin<=0||direct.Begin<PushOff||direct.Turn<0||
                 direct.EndDepth!=toDepth||direct.Start.Y!=direct.Goal.Y||point.Y!=direct.Goal.Y||
-                plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||Blocked)return;
+                !direct.Swept||!plannedSolids.SequenceEqual(direct.Solids)||
+                turnTime!=null||crossings.Count!=0||Blocked)return;
             double sign=Math.Sign(direct.Goal.X-direct.Start.X);
             double distance=sign*(point.X-departure.X);
             if(!(distance>=1&&sign*measured.X*remaining<=2.8*distance))return;
@@ -1553,8 +1566,17 @@ namespace Tunek
                 if(!(Math.Abs(next.DepthAtTime(0)-fromDepth)<=1e-8&&
                     dx*dx+next.DepthSlope*next.DepthSlope<=2.8*2.8*chord2))return;
             }
+            // A different clock can bring the same horizontal position
+            // to a different height. Check the corrected sweep as well.
+            // Roll back to the just-planned trajectory if it is too close.
+            double plannedRate=entryRate;
             gripClock=next;entryRate=next.EntryRate;
             if(spatial)IntegratePath(point);
+            if(pathLength[PathSegments]>remaining*RevisionPixelsPerSecond||
+                plannedSolids.Length!=0&&!ClearSweep(point,phase,.5)){
+                gripClock=default(GripClock);entryRate=plannedRate;
+                if(spatial)IntegratePath(point);
+            }
         }
         internal void CheckSupport(Bird b){
             if(!(Abroad&&!Travelling||Travelling&&outbound))return;
@@ -1614,7 +1636,7 @@ namespace Tunek
                             // change either the velocity or the foot pose.
                             if(same&&phase!=routeStart)to=supportOffset;
                             var oldGoal=HomeAnchor(perchStation)+to;
-                            if(airborne)CaptureApproachDepth(phase,seconds);
+                            if(airborne)CaptureApproach(phase,seconds);
                             var velocity=RevisionSpeed(oldGoal,phase,seconds);
                             ContinueFeet(b,phase,phase);
                             fromDepth=Depth(b);
@@ -2760,7 +2782,7 @@ namespace Tunek
         }
         // A higher path could meet a ceiling or a suspended fixture.
         // Keep the original solution unless the entire revised sweep fits.
-        bool ClearSweep(Point arrival,double push,double padding=0,HashSet<Rect> hits=null){
+        bool ClearSweep(Point arrival,double push,double padding=0,HashSet<Rect> hits=null,Rect[] snapshot=null){
             if(hits!=null)hits.Clear();
             var before=ForecastBody(arrival,push);
             if(padding>0)before.Inflate(padding,padding);
@@ -2768,7 +2790,7 @@ namespace Tunek
                 double phase=push+(FlightPath.Contact-push)*i/PathSegments;
                 var after=ForecastBody(arrival,phase);
                 if(padding>0)after.Inflate(padding,padding);
-                foreach(var solid in plannedSolids){
+                foreach(var solid in snapshot??plannedSolids){
                     if(!NeighbourHabitat.Blocks(before,after,solid))continue;
                     if(hits==null)return false;
                     hits.Add(solid);

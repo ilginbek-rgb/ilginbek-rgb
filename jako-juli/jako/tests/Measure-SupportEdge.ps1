@@ -1,9 +1,27 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Occupied) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('OccupiedGripRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Direction = [int]$row[0]
+            InitialPxPerSec = $row[1]
+            WithDepth = [bool]$row[2]
+            Scene = @('FixedBody','Fixture','MovingBody')[[int]$row[3]-1]
+            ProvisionalReports = [int]$row[4]
+            FixedAt1500MsPx = $row[5]
+            RevisedAt1500MsPx = $row[6]
+            PeakForwardVsFixedPx = $row[7]
+            PeakDepthVsFixed = $row[8]
+            PeakCorrectionErrorPx = $row[9]
+        }
+    }
+    return
+}
 if ($Response) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('GripResponseRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

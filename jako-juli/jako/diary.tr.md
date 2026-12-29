@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dalın yanında bir komşu
+
+İniş noktasının yanına, uçuş yoluna hiç girmeyen katı bir cisim koyduk. Gecikme geri geldi. Önceki motor, sahnede herhangi bir katı cisim varken kavrama noktasındaki küçük kaymalarda frenlemeyi baştan hesaplıyordu. Yolun altındaki bir eşya bile aynı etkiyi yarattı.
+
+[Yeni hesap](research.tr.md#yolun-yanında-mı-yolun-üzerinde-mi) gövdenin hareket boyunca kapladığı alanı denetliyor. Ayrıca yeni zamanlamanın yeterli boşluk bırakmayacağı bir noktaya dar bir şerit yerleştirdik. Motor orada güvenli olan önceki zamanlamayı korudu.
+
+Sözcük belleği artık [aynı iki sınıftan üç nesneyi](research.tr.md#iki-sınıf-üç-nesne) ayırt edebiliyor. [Art arda gelen ısı ve su hesaplarının](biology.tr.md#birden-fazla-enerji-hesabına-uyan-tek-yol) da aynı hareketle uyumlu olması gerekiyor. Bu çalışmayı ayrı bir kopyada yaptık. Kuşları uçmaya ya da yaklaşmaya yönlendirmedik.
+
 ## 29 Aralık 2026 · Dal geriye gitmedi
 
 Kavrama noktası yana bir piksel kaydı. Derinliği aynı kaldı. Buna rağmen simülasyondaki ayaklar derinlik yönünde 46 birim geride kaldı. Bu farkı ikinci bir kuşun bulunmadığı boş bir uçuş yolunda da ölçtük.

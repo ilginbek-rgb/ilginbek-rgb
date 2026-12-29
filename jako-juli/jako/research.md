@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Beside the route or in the way
+
+The same grip shifted by one pixel every 250 ms, seven times. We added a fixed body beside the landing spot, a fixture below the route or a body that moved vertically by one pixel. In each scene the route remained clear. The table shows peak deviations from the same approach to a stationary grip at 400 px/s.
+
+| Axis | [Previous engine](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ed38cfbda89d71b39abb66c9eb4f63d3b50ffc18/jako-juli/jako) | Revised |
+|---|---:|---:|
+| Horizontal, constant depth | 12.545 px | 1 px |
+| Horizontal, depth changes by 150 | 19.684 px | 1 px |
+| Depth, same approach | 46.043 units | below 0.00000001 |
+
+The [planner](src/RoomTravel.cs) checks the original approach against the latest surfaces, plans clearance and checks the adjusted timing again over 512 steps. A change in the occupied space within one instant invalidates the saved approach. The correction stays off during a detour or contact. In both directions a four-pixel-wide overhead strip ruled out a timing change that would spend the half-pixel margin.
+
+All [72 combinations](tests/ReturnedRailChecks.cs) included a solid. We varied speed, direction, depth, scene and the number of provisional reports. Each run checked 175 positions. [Export with `-Occupied`](tests/Measure-SupportEdge.ps1). For the earlier values we ran the same geometry against the previous source.
+
+[Budgerigars in a flight corridor](https://pubmed.ncbi.nlm.nih.gov/22036184/) used visual motion cues. Our clearance calculation uses projected geometry. These rectangles neither reproduce that sensory process nor establish how Jako will pass a moving Juli.
+
+## Two classes, three objects
+
+A green object and a gold object shared a class. A red object belonged to another. When the gold object disappeared, the class list stayed the same. The [word memory](src/LanguageMemory.cs) now also remembers which classes had two visible members at each capture. It stores that distinction as bits.
+
+In [96 sequences](tests/MemberLossChecks.cs) this removed 16 premature word associations. Each word was still heard once. Later words with two clear views retained their evidence. [Export with `-Twins`](tests/Measure-SightForecast.ps1).
+
+[Alex’s work with sets of objects](https://pubmed.ncbi.nlm.nih.gov/1395498/) and [chapter 8 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) motivate checking the candidate objects separately from the features being learned. This test measures when evidence becomes available. Comprehension remains a separate question.
+
 ## One shift, two axes
 
 ![In the previous code, a one-pixel grip shift led to separate lags of 19.684 pixels forward and 46.043 units in depth. The revised trajectory follows the original depth.](grip-depth.svg)

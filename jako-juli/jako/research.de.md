@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Neben dem Weg oder im Weg
+
+Der Griffpunkt verschob sich siebenmal im Abstand von 250 ms um ein Pixel. Wir ergänzten einen festen Körper neben dem Landeplatz, einen Gegenstand unter der Bahn oder einen Körper, der sich senkrecht um ein Pixel bewegte. Der Weg blieb jeweils frei. Die Tabelle zeigt die größte Abweichung vom Anflug auf einen festen Griffpunkt bei 400 px/s.
+
+| Achse | [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ed38cfbda89d71b39abb66c9eb4f63d3b50ffc18/jako-juli/jako) | Jetzt |
+|---|---:|---:|
+| Horizontal bei gleicher Tiefe | 12,545 px | 1 px |
+| Horizontal bei 150 Einheiten Tiefenänderung | 19,684 px | 1 px |
+| Tiefe beim selben Anflug | 46,043 Einheiten | unter 0,00000001 |
+
+Der [Planer](src/RoomTravel.cs) prüft den ursprünglichen Anflug mit den aktuellen Flächen, berechnet den freien Weg und prüft ihn mit dem geänderten Zeitverlauf noch einmal über 512 Schritte. Ändert sich der belegte Raum zwischen zwei Meldungen zum gleichen Zeitpunkt, verwirft er die gespeicherte Lösung. Bei Umwegen und Kontakt bleibt die Korrektur aus. Ein vier Pixel breiter Streifen über der Bahn verhinderte in beiden Richtungen eine Änderung, die den Abstand von einem halben Pixel unterschritten hätte.
+
+Alle [72 Kombinationen](tests/ReturnedRailChecks.cs) enthielten einen festen Körper. Wir variierten Geschwindigkeit, Richtung, Tiefe, Szene und Zahl der vorläufigen Meldungen. Pro Anflug prüften wir 175 Positionen. [Ausgabe mit `-Occupied`](tests/Measure-SupportEdge.ps1). Die früheren Werte stammen aus derselben Geometrie mit dem vorherigen Quellcode.
+
+[Wellensittiche im Flugkorridor](https://pubmed.ncbi.nlm.nih.gov/22036184/) nutzten visuelle Bewegungshinweise. Unsere Rechnung prüft projizierte Flächen. Aus diesen Rechtecken folgt keine Aussage über einen konkreten Vorbeiflug an Juli.
+
+## Zwei Klassen, drei Objekte
+
+Ein grünes und ein goldenes Objekt gehörten derselben Klasse an, ein rotes einer zweiten. Als das goldene verschwand, blieb die Klassenliste gleich. Der [Wortspeicher](src/LanguageMemory.cs) hält jetzt für jede Aufnahme mit einzelnen Bits fest, welche Klassen zwei sichtbare Objekte enthielten.
+
+In [96 Folgen](tests/MemberLossChecks.cs) entfielen 16 verfrühte Wortzuordnungen. Jedes Wort wurde weiterhin einmal gehört. Spätere Wörter behielten ihre Belege aus zwei klaren Aufnahmen. [Ausgabe mit `-Twins`](tests/Measure-SightForecast.ps1).
+
+[Alex’ Arbeit mit Objektgruppen](https://pubmed.ncbi.nlm.nih.gov/1395498/) und [Kapitel 8 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) regen dazu an, die infrage kommenden Objekte und die Merkmale getrennt zu prüfen. Hier geht es um den Zeitpunkt der Beobachtung. Sprachverständnis bleibt eine eigene Frage.
+
 ## Eine Verschiebung, zwei Achsen
 
 ![Bisher betrug der Rückstand bis zu 19,684 Pixel in Flugrichtung und 46,043 Einheiten in der Tiefe. Jetzt folgt die Tiefe dem ursprünglichen Verlauf.](grip-depth.svg)

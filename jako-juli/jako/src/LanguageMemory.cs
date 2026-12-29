@@ -652,11 +652,22 @@ namespace Tunek
         // accepted camera times, never pixels, labels from speech or poses.
         struct ViewStamp {
             internal double At;
-            internal ulong Low,High;
+            internal ulong Low,High,TwinLow,TwinHigh;
             internal int Pair;
             internal bool Incomplete;
-            internal void Add(int kind){
-                if(kind<64)Low|=1UL<<kind;else High|=1UL<<(kind-64);
+            internal void Add(int kind,bool twin){
+                // Class presence survives the loss of one member. A field
+                // for a timed word must also agree on which classes had two.
+                if(kind<64){
+                    Low|=1UL<<kind;
+                    if(twin)TwinLow|=1UL<<kind;
+                }else{
+                    High|=1UL<<(kind-64);
+                    if(twin)TwinHigh|=1UL<<(kind-64);
+                }
+            }
+            internal bool SameField(ViewStamp other){
+                return Low==other.Low&&High==other.High&&TwinLow==other.TwinLow&&TwinHigh==other.TwinHigh;
             }
             internal IEnumerable<int> Kinds(){
                 for(int k=1;k<LanguageMemory.Dimensions-LanguageMemory.ObjectStart;k++)
@@ -668,7 +679,7 @@ namespace Tunek
             var stamp=new ViewStamp{At=captured,Incomplete=incomplete};
             // Exclude already seen classes from future appearances even
             // when a missing twin prevents an exact object comparison.
-            foreach(int kind in tracks.Keys)stamp.Add(kind);
+            foreach(var entry in tracks)stamp.Add(entry.Key,entry.Value.Item.Twins!=null);
             if(!incomplete){
                 RoomItem a=null,b=null;
                 int count=0;
@@ -687,12 +698,12 @@ namespace Tunek
         }
         ViewInterval[] EligibleViews(double since,int pair=0){
             var field=new ViewStamp();
-            if(pair==0)foreach(int kind in tracks.Keys)field.Add(kind);
+            if(pair==0)foreach(var entry in tracks)field.Add(entry.Key,entry.Value.Item.Twins!=null);
             var eligible=new List<ViewInterval>();
             double from=0;int samples=0;
             foreach(var stamp in views){
                 if(stamp.At<since)continue;
-                bool same=!stamp.Incomplete&&(pair!=0?stamp.Pair==pair:stamp.Low==field.Low&&stamp.High==field.High);
+                bool same=!stamp.Incomplete&&(pair!=0?stamp.Pair==pair:stamp.SameField(field));
                 if(same){
                     if(samples++==0)from=stamp.At;
                     continue;

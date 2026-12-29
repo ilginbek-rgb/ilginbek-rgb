@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One path through several budgets
+
+The [heat and water balance](src/HeatWaterBalance.cs) can require both a minimum and a maximum amount of work. The [path calculation](src/FlightWork.cs) now carries these limits across successive measurements. Here work is the positive part of the change in mechanical energy. A zero lower limit allows a drop with no recovered work. A positive lower limit requires a rise.
+
+Consider energies of 0, somewhere between 0 and 1, then somewhere between 0 and 1 J/kg. Each step requires exactly 1 J/kg of work. Each pair looks possible on its own. But the first step needs the middle reading to be 1 and the second needs it to be 0. No single path works.
+
+The solver first carries the reachable energy interval forward, then checks which values can still reach the end. [An independent enumeration](tests/CoolingPairChecks.cs) checked 100,000 synthetic cases with three readings and two work intervals. Of 40,096 feasible cases, 17,839 narrowed the middle reading and 12,456 required at least one drop. The reconstructed paths matched the minimum total work. [Export with `-HeatWork`](tests/Measure-Oxygen.ps1) to see a compatible middle value for each feasible heat pair in the preceding example.
+
+[Measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) relate water loss to metabolism under heat exposure. The work ranges here are synthetic. The model omits aerodynamic and muscular losses and does not choose flights.
+
 ## When work has a lower bound
 
 Suppose oxygen use is fixed at 2 mL/kg in each of two intervals. If we know how much water evaporates and how much heat can leave or remain in the body, even **too little work** can leave energy unaccounted for. The [calculation](src/HeatWaterBalance.cs) now returns both ends of the compatible work interval.

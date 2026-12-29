@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Weg durch mehrere Energiebilanzen
+
+Die [Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) kann eine Unter- und Obergrenze für die Arbeit ergeben. Die [Bahnberechnung](src/FlightWork.cs) berücksichtigt beide Grenzen über mehrere Messungen. Als Arbeit zählt hier der positive Anteil der Änderung der mechanischen Energie. Bei einer Untergrenze von null darf die Energie ohne Rückgewinnung abnehmen. Eine positive Untergrenze verlangt einen Anstieg.
+
+Die Energie beginnt bei 0 und liegt bei beiden folgenden Messungen jeweils zwischen 0 und 1 J/kg. Jeder Schritt erfordert genau 1 J/kg Arbeit. Beide Schritte scheinen einzeln möglich. Der erste braucht jedoch den Zwischenwert 1, der zweite den Zwischenwert 0. Es gibt keinen gemeinsamen Weg.
+
+Die Berechnung ermittelt zunächst die erreichbaren Energien und prüft dann rückwärts, welche davon bis zum Ende führen. Eine [unabhängige Aufzählung](tests/CoolingPairChecks.cs) umfasste 100.000 synthetische Fälle mit drei Messwerten und zwei Arbeitsbereichen. In 17.839 der 40.096 möglichen Fälle wurde der mittlere Bereich enger. 12.456 erforderten mindestens einen Energieabfall. Die berechneten Wege erreichten jeweils die kleinste Gesamtarbeit. [Die Ausgabe mit `-HeatWork`](tests/Measure-Oxygen.ps1) enthält jetzt für jedes mögliche Wärmepaar des vorigen Beispiels einen passenden Zwischenwert.
+
+[Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) verknüpfen Wasserverlust und Stoffwechsel bei Hitze. Die Arbeitsbereiche sind Modellannahmen. Die Rechnung lässt aerodynamische und muskuläre Verluste offen und entscheidet über keinen Flug.
+
 ## Wenn Arbeit eine Untergrenze hat
 
 Wir nehmen an, dass in zwei Abschnitten jeweils 2 mL/kg Sauerstoff verbraucht werden. Sind die Verdunstung und die mögliche Abgabe oder Speicherung von Wärme bekannt, kann auch **zu wenig Arbeit** Energie in der Bilanz offenlassen. Die [Berechnung](src/HeatWaterBalance.cs) liefert jetzt beide Grenzen des möglichen Arbeitsbereichs.
