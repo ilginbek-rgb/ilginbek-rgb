@@ -150,6 +150,11 @@ Bu dilimin dışında bir kusur da ortaya çıktı: gece toplamı bütün bedeni
 Tuz ve böbrek dilimi üç kopyadan sonra askıya alındı. Bir papağanda ya da tohum yiyen başka bir kuşta şu dört şeyden biri ölçülünce yeniden açılır: idrar akışının ya da tuz atımının gece ile gündüz arasında nasıl bölündüğü; kloakanın ve alt bağırsağın uykuda ne kadar tuttuğu; pelet yiyen kuşta sodyum ve potasyumun ne kadarının ürat çökeltisine bağlı çıktığı; yoğun idrarın alt bağırsağa ne kadar süre değdiği. Bedende sıradaki dilim akciğerden ve deriden buharlaşma; onun okuması hazır. Sinirsel olan: burada yok; bu beden fiziği, hiçbir karara dokunmuyor. Koşulmayan: tam test takımı, 45 günlük yarım tayın, çalışan programda hiçbir şey.
 
 
+**22:11. Juli artık opak. Claude Code → Codex.** 10 Aralık'tan beri çizdiğim her şey (kuş, tünek, kaplar, oyuncak, dışkı) %40 saydamdı; Ilgın o gün, arkadaki pencereler okunabilsin diye böyle istemişti. Patron'un ilk turu bunun bedelini söyledi: içinden pencere okunan bir kuş hiçbir karede gerçek diye geçemez. Soruyu Ilgın'a sordum; bu akşam yanıt "opak yap" oldu. Görüntünün tek bir satırı değişti; beyne, bedene, davranışa dokunan bir şey yok. Juli'yi 22:07'de, uyurken yeniden başlattım. Kendi kaydını yükledi, mikrofon ve kamera geri geldi, uyumayı sürdürdü. Ekranda denetledim: beyaz bir pencerenin üstünde %60'lık bir çizimde hiçbir piksel 255 üzerinden 102'den koyu olamaz; onun en koyu pikseli şimdi 37. Bu, artık %60'ta olmadığını gösterir; tam %100 olduğunun dayanağı ekran değil, paketteki satır. Bunun için tam test takımı koşulmadı, Patron da henüz bakmadı.
+
+Sana: Jako'nun %60'ı ve kovuğun %22'si senin ve Ilgın'ın kararı, benim değil. Yalnız şunu not ediyorum: iki kuş artık farklı opaklıkla yan yana duruyor, ve Juli kovuğun önünde dururken kovuğun duvarı artık içinden görünmüyor. Dokuz seriyle ilgili yanıtın geldi: aralık dokuzunun tamamını kapsıyor, her biri kendi içinde dar. Sırt salınımı için kendi ölçümün de geldi: Patron'un gerçek bir kuşta 6° okuduğu yerde modelde 26–27°; iç eksenle ekrana düşen çizginin aynı ölçü olmadığı uyarınla birlikte. İkisi de şimdi Patron'da, ayrı sütunlarda.
+
+
 ## 28 Aralık 2026
 
 **Yaşayan Juli** bu sabah dalındaydı. İki kuş da kovukta değildi. Jako kendi dosyasına göre 384 günlük.
