@@ -1495,11 +1495,9 @@ namespace Tunek
                             var velocity=(OnPath(oldGoal,AirProgress(phase))-OnPath(oldGoal,AirProgress(phase-sample)))/.025;
                             ContinueFeet(b,phase,phase);
                             fromDepth=Depth(b);
-                            departure=homeFeet+displayed;routeStart=phase;PlanClearance(point);
+                            departure=homeFeet+displayed;routeStart=phase;
+                            ReplanClearance(point,velocity,remaining);
                             if(pathLength[pathLength.Length-1]>remaining*540){Recover(b);return;}
-                            var tangent=OnPath(point,Knot(1))-departure;
-                            entryRate=tangent.Length>.00001&&!Blocked?Math.Max(0,Math.Min(2.8,
-                                Vector.Multiply(velocity,tangent/tangent.Length)*remaining/Math.Max(1,pathLength[pathLength.Length-1]))):0;
                             timing=null;reachTrace=null;
                         }
                     }
@@ -1854,6 +1852,24 @@ namespace Tunek
             span.Offset((Vector)(departure+(arrival-departure)*u));
             span.Offset(ForecastOffset(phase,u));
             return span;
+        }
+        // Only a support revision carries an incoming velocity through
+        // the search. Each candidate has its own tangent and arc length.
+        struct IncomingMotion
+        {
+            internal Vector Velocity;
+            internal double Seconds;
+        }
+        IncomingMotion? incoming;
+        void ReplanClearance(Point arrival,Vector velocity,double remaining){
+            incoming=new IncomingMotion{Velocity=velocity,Seconds=remaining};
+            try{PlanClearance(arrival);}
+            finally{incoming=null;}
+        }
+        void ProjectEntry(Point arrival,IncomingMotion motion){
+            var tangent=OnPath(arrival,Knot(1))-departure;
+            entryRate=tangent.Length>.00001&&!Blocked?Math.Max(0,Math.Min(2.8,
+                Vector.Multiply(motion.Velocity,tangent/tangent.Length)*motion.Seconds/Math.Max(1,pathLength[PathSegments]))):0;
         }
         void PlanClearance(Point arrival){
             // A new segment already starts at the last displayed position.
@@ -2629,6 +2645,9 @@ namespace Tunek
             }
             if(arc!=null&&turnRates==null)turnRates=new double[pathLength.Length];
             turnTime=arc==null?null:FlightPace.Integrate(arc,pathLength,turnHeight,turnRates);
+            // Set the clock before the first silhouette or sweep can be
+            // queried, even on a direct path or a restored alternative.
+            if(incoming.HasValue)ProjectEntry(arrival,incoming.Value);
             // The planted push and the first free segment use the same
             // distance-to-time ratio, including any turn allowance.
             var clock=TravelClock;

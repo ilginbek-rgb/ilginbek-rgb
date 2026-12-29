@@ -231,6 +231,7 @@ namespace Tunek
             Check(same==108&&changed==144,"Başlangıç ve sabit hız kontrolleri örtüşüyor, 144 gecikmede yalnız hız farkı ölçülüyor");
         }
         static void VariableSpeedChecks(){
+            SupportEdgeChecks();
             PostForecastChecks();
             var rows=VariableSpeedRows();
             var high=new double[3,3,2];

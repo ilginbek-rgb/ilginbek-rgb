@@ -14,6 +14,19 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Giriş hızı ve engel mesafesi
+
+[Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) dal kayınca engel kontrolü eski hız katsayısıyla yapılıyordu. Jako’nun o andaki hızı ancak daha sonra hesaba katılıyordu. [Uçuş motoru](src/RoomTravel.cs) şimdi son 25 milisaniyedeki hızın her olası rotanın ilk yönüne düşen bileşenini alıyor. Bunu kalan süreyle çarpıp rotanın üç boyutlu uzunluğuna bölüyor. Gövdenin hareket boyunca kaplayacağı alanı bu katsayıyla kontrol ediyor. Katsayının 0 ile 2,8 arasındaki sınırları ve seçilen hedef aynı kaldı.
+
+[Yapay düzende](tests/SupportEdgeChecks.cs) yatay mesafenin dörtte birine, yarısına veya dörtte üçüne 44 piksel genişliğinde bir engel yerleştirdik. Üst kenarı, güncel hızla doğrudan geçişte gövdenin o şeritte ulaştığı en alt noktanın 0,25, 1 veya 4 piksel üstünde ya da altındaydı. Her iki yönde 320, 385 ve 450 piksel/s hızları, 0 ve 1 eski katsayılarıyla karşılaştırdık. Kalan süre 2,1 saniyeydi. Dal sabitti veya yatay ya da dikey salınımından bir konum aldık. Referans taramasını 512 aralıktan 2.048’e çıkardığımızda hesaplanan kenar 0,001 pikselden az değişti.
+
+| Yapay geometri | Önceki sıra | Yeni sıra |
+|---|---:|---:|
+| 324 açık geçişte gereksiz yükselme | 184 | 0 |
+| 324 engelli geçişte son rotanın hâlâ engelle kesişmesi | 24 | 0 |
+
+Dalın 8 piksel kaydığı 16 ek durumda hedef değişmedi, kanat evresinde ve ayağın uzanımında kesinti olmadı. Özellikle dar boşluklar seçtik. Bu sonuçlar başka bir kuşun yanında ne sıklıkta sıçrama olacağını göstermez. [Karşılaştırmayı dışa aktarmak](tests/Measure-SupportEdge.ps1) için `-ChecksFolder` parametresine ayrı derlemedeki `Dogrulama.exe` dosyasının bulunduğu klasörü verin.
+
 ## Aynı görsel geçmişte farklı sesler
 
 [Alex nesneleri karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). [The Alex Studies’in 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) yola çıkarak daha dar bir soru sorduk. Önceki iki görsel sonuç aynıysa sesin kimliğini bilmek tahmini iyileştiriyor mu?
@@ -304,9 +317,9 @@ Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup e
 
 ## Gövde dalın hizasına geldiğinde
 
-Çizim kodu belli bir anda gövdenin nerede olacağını hesaplıyor. [Engel denetimi](src/RoomTravel.cs#L1839-L1844) tersinden soruyor. Gövde buraya ne zaman gelecek? Böylece uçuş eğrisi üzerinde tam o andaki yüksekliği buluyor.
+Çizim kodu belli bir anda gövdenin nerede olacağını hesaplıyor. [Engel denetimi](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1839-L1844) tersinden soruyor. Gövde buraya ne zaman gelecek? Böylece uçuş eğrisi üzerinde tam o andaki yüksekliği buluyor.
 
-[Eski hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) dönüşe özel süre ayrılan yollarda zaman aralığını 30, diğerlerinde 12 kez ikiye bölüyordu. On iki adımda yalnızca 4.096 farklı an seçilebiliyordu. Yolun başlangıcı bile kalkıştan biraz sonrasına denk geliyordu. [Yeni hesap](src/RoomTravel.cs#L2306-L2341) başlangıç ve bitiş anlarını aynen koruyor. Önce uçuşun hangi yarısında olduğumuzu buluyor. Ardından üç mesafe ve zaman çiftinden ikinci dereceden bir eğriyle tahmin yapıyor. Sonuç aralığın dışına çıkacaksa orta noktayı kullanıyor. Çok düşük hızlarda aralığı tekrar ikiye bölebiliyor.
+[Eski hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) dönüşe özel süre ayrılan yollarda zaman aralığını 30, diğerlerinde 12 kez ikiye bölüyordu. On iki adımda yalnızca 4.096 farklı an seçilebiliyordu. Yolun başlangıcı bile kalkıştan biraz sonrasına denk geliyordu. [Yeni hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2306-L2341) başlangıç ve bitiş anlarını aynen koruyor. Önce uçuşun hangi yarısında olduğumuzu buluyor. Ardından üç mesafe ve zaman çiftinden ikinci dereceden bir eğriyle tahmin yapıyor. Sonuç aralığın dışına çıkacaksa orta noktayı kullanıyor. Çok düşük hızlarda aralığı tekrar ikiye bölebiliyor.
 
 ![En büyük yükseklik hatası kanatlar kapalıyken 0,07604 pikseldi. Dönüşte 513 ters hesap için ortanca süre 276 mikrosaniyeden 100 mikrosaniyeye indi.](flight-forecast.svg)
 
@@ -315,14 +328,14 @@ Sürekli bası kanalını koruyup daha hassas ve daha yüksek eşikli iki grup e
 | 144 yapay örnekte en büyük hata | Önce | Şimdi |
 |---|---:|---:|
 | Konumdan zamana ve tekrar konuma dönüşte yol boyunca mesafe | 0,54989 px | 10⁻⁸ px’ten az |
-| [80 aralıklı taramada](src/RoomTravel.cs#L1855-L1865) gövdenin üst sınırı | 0,07604 px | 10⁻⁸ px’ten az |
-| [512 aralıklı taramada](src/RoomTravel.cs#L2076-L2085) gövdenin üst sınırı | 0,07547 px | 10⁻⁸ px’ten az |
+| [80 aralıklı taramada](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1855-L1865) gövdenin üst sınırı | 0,07604 px | 10⁻⁸ px’ten az |
+| [512 aralıklı taramada](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2076-L2085) gövdenin üst sınırı | 0,07547 px | 10⁻⁸ px’ten az |
 
 [Karşılaştırmada](tests/ProjectionFixture.cs#L11-L55) düz yol, tırmanış ve derinliğin de değiştiği tepeli bir yol kullandık. Her yolu iki yönde, üç ölçekte ve sekiz ayrı hız eğrisiyle hesapladık. Grafikte sırasıyla normal ve daha zayıf itiş, dönüş, rota değişikliğinden sonra üç farklı giriş hızı, kısmen ve tamamen kapalı kanatlar yer alıyor. En büyük mesafe hatası giriş hızı katsayısı 2,8 iken yolun başında oluştu. Yükseklik için aynı dikdörtgenin aynı konumdaki üst kenarını [52 adımlı bir hesapla](tests/ProjectionFixture.cs#L57-L84) karşılaştırdık. İki hesap da aynı uçuş modelini kullanıyor. Aralarındaki en büyük fark kanatlar tamamen kapalıyken ortaya çıktı.
 
 **Hesap süresi** · Soldaki turuncu sayılar önceki hesapta yüksekliğin ne kadar saptığını gösteriyor. Yeni değerlerin tümü sıfır çizgisinin kalınlığı içinde kalıyor. Sağdaki noktalar tepeli yolda 513 ters hesap içeren bir taramanın ortanca süresini gösteriyor. Çizgiler ısınma turundan sonraki yedi serinin en küçük ve en büyük değerlerini birleştiriyor. Her seride 80 tarama var. Bu bilgisayarda dönüşte ortanca süre 276 µs’den 100 µs’ye indi. Sekiz koşulun altısında ise süre uzadı. Ölçüm yalnızca bu hesap adımını kapsıyor.
 
-[Ayrı bir dar geçişin](tests/FlightRecoveryChecks.cs#L3071-L3079) orta bölümünde en yüksek ivme 1.392,40’tan 1.392,91 px/s²’ye çıktı. Hedef seçimi ve temas kurallarını koruduk. Karşılaştırma boyunca hız eğrisini sabit tuttuk. [Dal hareket ettiğinde](src/RoomTravel.cs#L1495-L1504) giriş hızı tahminden sonra hâlâ değişebiliyor.
+[Ayrı bir dar geçişin](tests/FlightRecoveryChecks.cs#L3071-L3079) orta bölümünde en yüksek ivme 1.392,40’tan 1.392,91 px/s²’ye çıktı. Hedef seçimi ve temas kurallarını koruduk. Karşılaştırma boyunca hız eğrisini sabit tuttuk. [Dal hareket ettiğinde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) giriş hızı tahminden sonra hâlâ değişebiliyor.
 
 **Giriş hızı değişirse ne olur?** 1.232 piksel uzunluğunda düz bir yolda gövdeyi temsil eden dikdörtgenin yüksekliğini 176 piksel, başlangıç evresini 0,31 aldık. Yolun %70’inde giriş hızı katsayısı 0 iken 67,81 piksel, 1,4 iken 76,36 piksel yükselme hesapladık. Aradaki 8,55 piksel, iki farklı hızla yapılan tahminlerin farkı. Bu karşılaştırmada canlı uçuşu gözlemlemedik.
 

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Warum steigen, wenn der Weg frei ist?
+
+Wenn sich der Ast verschob, konnte Jako den Abstand mit einer Geschwindigkeit prüfen und die neue Bahn mit einer anderen fliegen. Bei freier Bahn führte das zu einem unnötigen Anstieg um bis zu **55,85 Pixel**. In anderen Fällen blieb zu wenig Platz über dem Hindernis.
+
+Mit der [neuen Reihenfolge](research.de.md#anfluggeschwindigkeit-und-abstand-zum-hindernis) blieben alle 324 freien Bahnen ohne zusätzlichen Anstieg. In den übrigen 324 Fällen führte die Bahn über das Hindernis. Die separate Testversion bestand 411 gezielte Prüfungen. Die laufende Sitzung und die Zielwahl blieben unverändert. Ob dieser Fehler die Sprünge neben Juli erklärt, ist noch offen.
+
 ## 29. Dezember 2026 · Was trägt der Laut bei?
 
 Ein Laut und eine regelmäßige Bildfolge können dieselbe Vorhersage liefern. Bei zwei künstlichen Rhythmen gab es **in jeweils 80 Ereignissen keinen einzigen passenden Vergleich**. Auf jedes Paar visueller Ergebnisse folgte immer nur derselbe Laut. Das [neue Gedächtnis](research.de.md#gleiche-vorgeschichte-andere-laute) lässt diese Werte offen. Traten im gleichen Kontext beide Laute auf, half eine stabile Zuordnung. Nach einer Umkehr schadete sie zunächst.

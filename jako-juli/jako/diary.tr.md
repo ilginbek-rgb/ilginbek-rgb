@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Önü açıkken neden yükselsin?
+
+Dal yer değiştirdiğinde Jako geçişi bir hızla hesaplayıp yeni rotayı başka bir hızla izleyebiliyordu. Bu fark, açık bir geçişte rotaya **55,85 piksel** gereksiz yükseklik ekledi. Bazı geçişlerdeyse engelin üzerinde yeterli boşluk kalmadı.
+
+[Hesap sırasını düzelttik](research.tr.md#giriş-hızı-ve-engel-mesafesi). Yapay geometride 324 açık geçişin hiçbirine yükselti eklenmedi. Engelli 324 geçişin tamamında rota engeli aştı. Ayrı derlemede 411 teknik kontrol geçti. Açık oturuma ve hedef seçimine dokunmadık. Juli yanındaki sıçramaların nedeninin bu olup olmadığını henüz bilmiyoruz.
+
 ## 29 Aralık 2026 · Ses ne kadar bilgi katıyor?
 
 Bir ses ve düzenli tekrarlanan görüntüler aynı tahmini verebilir. İki yapay ritmin her birinde **80 olay boyunca karşılaştırılabilir tek örnek çıkmadı**. Önceki iki görsel sonuç aynı olduğunda hep aynı ses geliyordu. [Yeni bellek](research.tr.md#aynı-görsel-geçmişte-farklı-sesler) bu durumda puanı boş bırakıyor. Aynı geçmişte iki ses de duyulduğunda tutarlı eşleşme yarar sağladı. Bağ tersine dönünce eski eşleşme bir süre hatayı artırdı.

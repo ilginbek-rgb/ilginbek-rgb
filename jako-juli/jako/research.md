@@ -14,6 +14,19 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Incoming speed and obstacle clearance
+
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504), a revised approach inherited the old speed factor during obstacle checks. Only afterwards did it use the incoming velocity. [RoomTravel](src/RoomTravel.cs) now projects the same 25 ms velocity estimate onto each candidate’s initial direction, scales it by the remaining time and divides by the candidate’s 3D length before checking the moving silhouette. The factor still ranges from 0 to 2.8. The chosen destination stays fixed.
+
+We [placed a 44 px wide obstacle](tests/SupportEdgeChecks.cs) at a quarter, half or three quarters of the horizontal distance. Its top edge sat 0.25, 1 or 4 px above or below the lowest point of the updated direct flight silhouette over that strip. We paired two prior factors (0 and 1) at 320, 385 and 450 px/s in both directions. Each approach had 2.1 s left. The branch was fixed or sampled during a horizontal or vertical oscillation. Increasing the reference sweep from 512 to 2,048 intervals moved the estimated edge by less than 0.001 px.
+
+| Synthetic geometry | Earlier order | Revised order |
+|---|---:|---:|
+| Unnecessary climbs in 324 open passages | 184 | 0 |
+| Final paths still intersecting the obstacle in 324 obstructed passages | 24 | 0 |
+
+In 16 further cases the branch moved 8 px. The selected target, wing phase and foot reach were continuous across the update. These deliberately narrow gaps reveal errors in this calculation. They cannot tell us how often a jump occurs near another bird. [Export the paired cases](tests/Measure-SupportEdge.ps1) with `-ChecksFolder` pointing to a separate test build containing `Dogrulama.exe`.
+
 ## Holding the last two outcomes fixed
 
 [Alex compared objects](https://doi.org/10.1901/jeab.1988.50-553). Our question, inspired by [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11), is narrower. If the last two visual outcomes are the same, does a sound identifier improve a prediction?
@@ -304,9 +317,9 @@ We kept the original sustained channel and added a more sensitive and a less sen
 
 ## When the body reaches the branch
 
-The renderer asks where the body will be at a given moment. The [clearance check](src/RoomTravel.cs#L1839-L1844) asks the reverse question. When will the body be here? It needs the answer to use the right height on the flight arc.
+The renderer asks where the body will be at a given moment. The [clearance check](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1839-L1844) asks the reverse question. When will the body be here? It needs the answer to use the right height on the flight arc.
 
-[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) the search halved the time interval 30 times for timed turns and 12 times for other paths. Twelve steps left just 4,096 possible answers. Even the start of the path got a time slightly after departure. [The new search](src/RoomTravel.cs#L2306-L2341) keeps both endpoints exact and selects the half of the flight that contains the requested position. Three distance and time samples give a quadratic estimate. If the estimate would leave the interval, the search uses its midpoint. Bisection remains available at very low speeds.
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) the search halved the time interval 30 times for timed turns and 12 times for other paths. Twelve steps left just 4,096 possible answers. Even the start of the path got a time slightly after departure. [The new search](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2306-L2341) keeps both endpoints exact and selects the half of the flight that contains the requested position. Three distance and time samples give a quadratic estimate. If the estimate would leave the interval, the search uses its midpoint. Bisection remains available at very low speeds.
 
 ![The largest height error was 0.07604 px with folded wings. The median time for 513 inverse calculations on a timed turn dropped from 276 to 100 microseconds.](flight-forecast.svg)
 
@@ -315,14 +328,14 @@ The renderer asks where the body will be at a given moment. The [clearance check
 | Maximum error across 144 synthetic cases | Before | Now |
 |---|---:|---:|
 | Position converted to time and back along the path | 0.54989 px | < 10⁻⁸ px |
-| Top of the body in the [80-interval sweep](src/RoomTravel.cs#L1855-L1865) | 0.07604 px | < 10⁻⁸ px |
-| Top of the body in the [512-interval sweep](src/RoomTravel.cs#L2076-L2085) | 0.07547 px | < 10⁻⁸ px |
+| Top of the body in the [80-interval sweep](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1855-L1865) | 0.07604 px | < 10⁻⁸ px |
+| Top of the body in the [512-interval sweep](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2076-L2085) | 0.07547 px | < 10⁻⁸ px |
 
 [The fixture](tests/ProjectionFixture.cs#L11-L55) combines a straight path, a climb and a crest with depth, in two directions and at three scales. Each uses eight timing curves. The rows cover a normal push, a reduced push, a timed turn, three entry speeds after a route change, then partly and fully folded wings. The largest distance error occurred at the start with an entry rate of 2.8. For height we compared the top of the same rectangle at the same position with a [52-step reference calculation](tests/ProjectionFixture.cs#L57-L84). Both use the same underlying flight model. They disagreed most with the wings folded.
 
 **Cost** · On the left, orange numbers show the old maximum height errors. All new values fall within the width of the zero line. On the right each dot is the median time per sweep of 513 inverse calculations on the crest. Lines span seven batches of 80 sweeps after warm-up. On this machine the median fell from 276 to 100 µs for the timed turn and rose in six of eight conditions. The benchmark covers only this calculation.
 
-In the [separate narrow passage](tests/FlightRecoveryChecks.cs#L3071-L3079) peak midflight acceleration rose slightly from 1,392.40 to 1,392.91 px/s². We kept target selection and contact rules unchanged. The comparison assumes a fixed speed curve. A [moving support](src/RoomTravel.cs#L1495-L1504) can still change the entry speed after the forecast.
+In the [separate narrow passage](tests/FlightRecoveryChecks.cs#L3071-L3079) peak midflight acceleration rose slightly from 1,392.40 to 1,392.91 px/s². We kept target selection and contact rules unchanged. The comparison assumes a fixed speed curve. A [moving support](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) can still change the entry speed after the forecast.
 
 **What if the entry speed changes?** On a straight 1,232 px route we held the box height at 176 px and the starting phase at 0.31. At 70% of the route the predicted lift was 67.81 px with entry rate 0 and 76.36 px with rate 1.4. The 8.55 px difference comes from changing the input. It measures how much the timing can matter. No jump was observed in a live flight as part of this comparison.
 

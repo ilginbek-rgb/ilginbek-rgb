@@ -14,6 +14,19 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Anfluggeschwindigkeit und Abstand zum Hindernis
+
+[Bislang](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) prüfte die Flugplanung nach einer Verschiebung des Astes die Hindernisse mit dem alten Geschwindigkeitsfaktor. Die Anfluggeschwindigkeit ging erst danach ein. [RoomTravel](src/RoomTravel.cs) projiziert die über 25 ms geschätzte Geschwindigkeit nun auf die Anfangsrichtung jeder möglichen Bahn, multipliziert sie mit der Restzeit und teilt durch die räumliche Bahnlänge. Erst dann prüft die Software den Platzbedarf der bewegten Silhouette. Der Faktor bleibt zwischen 0 und 2,8. Das gewählte Ziel bleibt erhalten.
+
+Im [Versuchsaufbau](tests/SupportEdgeChecks.cs) stand ein 44 Pixel breites Hindernis bei einem Viertel, der Hälfte oder drei Vierteln der horizontalen Strecke. Seine Oberkante lag 0,25, 1 oder 4 Pixel über oder unter dem tiefsten Punkt der Silhouette beim direkten Überflug mit aktualisierter Geschwindigkeit. Wir verglichen zwei alte Faktoren (0 und 1) bei 320, 385 und 450 Pixeln pro Sekunde in beide Richtungen. Es blieben jeweils 2,1 Sekunden. Der Ast war fest oder befand sich an einer Position aus einer horizontalen oder vertikalen Schwingung. Bei 2.048 statt 512 Intervallen verschob sich die berechnete Referenzkante um weniger als 0,001 Pixel.
+
+| Künstliche Geometrie | Bisherige Reihenfolge | Neue Reihenfolge |
+|---|---:|---:|
+| Unnötige Anstiege bei 324 freien Bahnen | 184 | 0 |
+| Verbleibende Überschneidungen bei 324 Bahnen mit Hindernis | 24 | 0 |
+
+In 16 weiteren Fällen verschob sich der Ast um 8 Pixel. Das gewählte Ziel blieb gleich, Flügelschlag und Fußbewegung liefen ohne Sprung weiter. Die bewusst knappen Abstände sagen nichts über die Häufigkeit von Sprüngen neben einem anderen Vogel aus. Für den [Export der Vergleichsdaten](tests/Measure-SupportEdge.ps1) geben Sie mit `-ChecksFolder` den Ordner der separat erstellten `Dogrulama.exe` an.
+
 ## Gleiche Vorgeschichte, andere Laute
 
 [Alex verglich Gegenstände](https://doi.org/10.1901/jeab.1988.50-553). Aus [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) greifen wir eine engere Frage auf. Verbessert die Lautkennung die Vorhersage, wenn die beiden letzten visuellen Ergebnisse gleich sind?
@@ -304,9 +317,9 @@ Zum bisherigen Dauerkanal kommen zwei Gruppen mit niedrigerer und höherer Schwe
 
 ## Wann der Körper den Ast erreicht
 
-Die Darstellung berechnet aus der Zeit die Position. Die [Kollisionsprüfung](src/RoomTravel.cs#L1839-L1844) fragt umgekehrt. Wann erreicht der Körper diese Stelle? Erst dann kann sie die passende Höhe auf der Flugbahn bestimmen.
+Die Darstellung berechnet aus der Zeit die Position. Die [Kollisionsprüfung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1839-L1844) fragt umgekehrt. Wann erreicht der Körper diese Stelle? Erst dann kann sie die passende Höhe auf der Flugbahn bestimmen.
 
-[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) halbierte die Suche das Zeitintervall bei Kurven mit eigener Zeitberechnung 30 Mal, sonst 12 Mal. Zwölf Schritte ließen nur 4.096 mögliche Antworten zu. Selbst der Startpunkt lag zeitlich etwas nach dem Abflug. [Die neue Suche](src/RoomTravel.cs#L2306-L2341) übernimmt beide Endpunkte exakt und beginnt in der passenden Flughälfte. Drei Wertepaare aus Strecke und Zeit liefern eine quadratische Schätzung. Würde sie das Intervall verlassen, nimmt die Suche dessen Mitte. Bei sehr geringem Tempo kann sie das Intervall weiter halbieren.
+[Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709a5ccf4ec1b15b64dff49f530aeb9ace4160d9/jako-juli/jako/src/RoomTravel.cs#L2306-L2320) halbierte die Suche das Zeitintervall bei Kurven mit eigener Zeitberechnung 30 Mal, sonst 12 Mal. Zwölf Schritte ließen nur 4.096 mögliche Antworten zu. Selbst der Startpunkt lag zeitlich etwas nach dem Abflug. [Die neue Suche](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2306-L2341) übernimmt beide Endpunkte exakt und beginnt in der passenden Flughälfte. Drei Wertepaare aus Strecke und Zeit liefern eine quadratische Schätzung. Würde sie das Intervall verlassen, nimmt die Suche dessen Mitte. Bei sehr geringem Tempo kann sie das Intervall weiter halbieren.
 
 ![Die größte Höhenabweichung betrug bei angelegten Flügeln 0,07604 px. In der Kurve sank der Median für 513 Umkehrrechnungen von 276 auf 100 Mikrosekunden.](flight-forecast.svg)
 
@@ -315,14 +328,14 @@ Die Darstellung berechnet aus der Zeit die Position. Die [Kollisionsprüfung](sr
 | Größter Fehler in 144 künstlichen Fällen | Vorher | Jetzt |
 |---|---:|---:|
 | Strecke nach Umrechnung der Position in Zeit und zurück | 0,54989 px | < 10⁻⁸ px |
-| Körperoberkante bei der [Prüfung mit 80 Intervallen](src/RoomTravel.cs#L1855-L1865) | 0,07604 px | < 10⁻⁸ px |
-| Körperoberkante bei der [Prüfung mit 512 Intervallen](src/RoomTravel.cs#L2076-L2085) | 0,07547 px | < 10⁻⁸ px |
+| Körperoberkante bei der [Prüfung mit 80 Intervallen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1855-L1865) | 0,07604 px | < 10⁻⁸ px |
+| Körperoberkante bei der [Prüfung mit 512 Intervallen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L2076-L2085) | 0,07547 px | < 10⁻⁸ px |
 
 [Der Vergleich](tests/ProjectionFixture.cs#L11-L55) kombiniert eine Gerade, einen Anstieg und eine Kuppe mit Tiefenbewegung in zwei Richtungen und drei Maßstäben. Für jede Bahn gibt es acht Zeitverläufe. Die Zeilen zeigen einen normalen und einen schwächeren Abstoß, eine Kurve mit eigener Zeitberechnung, drei Anfangsgeschwindigkeiten nach einem Kurswechsel sowie teilweise und ganz angelegte Flügel. Der größte Streckenfehler trat beim Start mit der Anfangsrate 2,8 auf. Für die Höhe verglichen wir die Oberkante desselben Rechtecks an derselben Stelle mit einer [Referenzrechnung in 52 Schritten](tests/ProjectionFixture.cs#L57-L84). Beide Rechnungen verwenden dasselbe Flugmodell. Bei angelegten Flügeln wichen sie am stärksten voneinander ab.
 
 **Rechenaufwand** · Links zeigen die orangefarbenen Zahlen die früheren maximalen Höhenfehler. Alle neuen Werte liegen innerhalb der Breite der Nulllinie. Rechts zeigen die Punkte den Median pro Durchgang mit 513 Umkehrrechnungen auf der Kuppe. Die Linien reichen vom kleinsten bis zum größten Wert aus sieben Serien zu je 80 Durchgängen nach dem Aufwärmen. Auf diesem Rechner sank der Median in der Kurve von 276 auf 100 µs. Bei sechs von acht Verläufen stieg er. Die Messung erfasst ausschließlich die Rechenzeit für diesen Schritt.
 
-Im [separaten Engpass](tests/FlightRecoveryChecks.cs#L3071-L3079) stieg die Spitzenbeschleunigung im Mittelteil leicht von 1.392,40 auf 1.392,91 px/s². Zielwahl und Kontaktregeln blieben unverändert. Der Vergleich setzt einen festen Geschwindigkeitsverlauf voraus. Bei einem [beweglichen Ast](src/RoomTravel.cs#L1495-L1504) kann sich die Anfangsgeschwindigkeit nach der Vorhersage noch ändern.
+Im [separaten Engpass](tests/FlightRecoveryChecks.cs#L3071-L3079) stieg die Spitzenbeschleunigung im Mittelteil leicht von 1.392,40 auf 1.392,91 px/s². Zielwahl und Kontaktregeln blieben unverändert. Der Vergleich setzt einen festen Geschwindigkeitsverlauf voraus. Bei einem [beweglichen Ast](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) kann sich die Anfangsgeschwindigkeit nach der Vorhersage noch ändern.
 
 **Was verändert die Anfangsgeschwindigkeit?** Auf einer 1.232 px langen Geraden hielten wir die Höhe des Rechtecks bei 176 px und die Startphase bei 0,31. Bei 70 % der Strecke betrug die berechnete Anhebung 67,81 px mit der Anfangsrate 0 und 76,36 px mit der Rate 1,4. Die Differenz von 8,55 px ergibt sich aus den unterschiedlichen Eingaben. Sie zeigt, wie stark sich das Timing auswirken kann. Einen laufenden Flug haben wir dabei nicht beobachtet.
 

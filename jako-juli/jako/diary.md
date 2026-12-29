@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Why climb when there is room?
+
+When a branch shifted, Jako could check the gap at one speed and then fly the revised path at another. On a clear path that mismatch added as much as **55.85 pixels of height**. It could also leave too little room above an obstacle.
+
+With [the calculation in the new order](research.md#incoming-speed-and-obstacle-clearance), none of the 324 open passages required an added climb and all 324 blocked passages cleared the obstacle in this test. The separate build passed 411 targeted checks. We left the running session and destination choices untouched. We still don’t know whether this explains the jumps near Juli.
+
 ## 29 December 2026 · Does the sound add information?
 
 A sound and a repeating visual sequence can make the same prediction. For two artificial rhythms we found **zero fair comparisons in 80 events each**. Only one sound ever followed each pair of visual outcomes. The [new memory](research.md#holding-the-last-two-outcomes-fixed) leaves these scores blank. Where both sounds occurred in the same context, the association helped when stable and briefly hurt after reversal.
