@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · When did the head turn?
+
+Suppose the scene keeps updating while Juli’s image stays frozen. The next image shows her looking the other way. Could Jako connect that turn to a sound he heard during the gap?
+
+We found that an update elsewhere could keep an old pose in the comparison. Jako now [checks the time of each observation](research.md#two-clocks-in-one-scene). In 216 synthetic sequences with long gaps, the number of changes accepted for timing fell from 132 to zero. The next fresh pair still registered every time. We left the running session untouched. All 4,171 Windows checks passed.
+
 ## 29 December 2026 · A third visitor
 
 Imagine Jako has seen two similar grey birds turn their heads in different ways. A third visitor has only ever shown its back. Until now, the missing head measurements in that third memory could prevent Jako from distinguishing the first two.

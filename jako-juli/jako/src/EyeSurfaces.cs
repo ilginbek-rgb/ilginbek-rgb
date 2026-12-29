@@ -296,7 +296,7 @@ namespace Tunek
                 Visible=remaining;Count=items.Count;return;
             }
             if((frame.At-At).TotalSeconds>ContinuitySeconds)tracker.Clear();
-            tracker.Update(items,frame.At.Ticks/(double)TimeSpan.TicksPerSecond,repeated);
+            tracker.Update(items,frame.At.Ticks/(double)TimeSpan.TicksPerSecond,repeated,ContinuitySeconds);
             foreach(var s in items){
                 if(s.MeshSample){if(s.CapturedUtc>lastMesh)lastMesh=s.CapturedUtc;}
                 else if(s.CapturedUtc>lastCrop)lastCrop=s.CapturedUtc;

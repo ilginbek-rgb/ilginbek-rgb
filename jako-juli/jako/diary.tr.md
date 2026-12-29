@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Başını ne zaman çevirdi?
+
+Diyelim ki sahnenin geri kalanı yenilenirken Juli’nin görüntüsü dondu. Bir sonraki karede Juli başka yöne bakıyor. Jako bu dönüşü arada duyduğu bir sesle ilişkilendirebilir mi?
+
+Başka bir yerdeki güncelleme, Juli’nin eski görüntüsünü de güncel gösterebiliyordu. Artık [her görüntünün kendi çekim zamanı](research.tr.md#aynı-sahnede-iki-saat) hesaba katılıyor. Eski hesap 216 yapay dizinin 132’sinde uzun kesintiyi tek bir hareket aralığı sayıyordu. Yeni hesap bu kesintilerin hiçbirini hareket ölçümünde kullanmadı. Sonraki iki güncel karede ölçüm her seferinde yeniden başladı. Açık oturuma dokunmadık. Windows’ta 4.171 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Üçüncü ziyaretçi
 
 Diyelim ki Jako, tüyleri birbirine benzeyen iki kuşun başını farklı biçimlerde çevirdiğini gördü. Üçüncü bir kuşun ise hep sırtını gördü. Bu son kuşun baş hareketiyle ilgili ölçüm eksik olduğu için ilk ikisi arasındaki farkı da kullanamıyordu.

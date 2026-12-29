@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wann hat sich der Kopf gedreht?
+
+Stellen wir uns vor, Julis Bild bleibt stehen, während sich der Rest der Szene verändert. Im nächsten Bild schaut sie in die andere Richtung. Könnte Jako die Drehung mit einem Laut aus der Zwischenzeit verbinden?
+
+Ein neues Bild an anderer Stelle ließ eine alte Aufnahme von Juli aktuell erscheinen. Jetzt [prüft Jako die Aufnahmezeit jeder Beobachtung](research.de.md#zwei-uhren-in-einer-szene). In 216 künstlichen Bildfolgen mit langen Lücken sank die Zahl der zeitlich zugeordneten Änderungen von 132 auf null. Das nächste frische Bildpaar lieferte jedes Mal wieder eine Messung. Die laufende Sitzung blieb unberührt. Alle 4.171 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Ein dritter Besucher
 
 Zwei ähnlich gefärbte Graupapageien bewegen den Kopf unterschiedlich. Stellen wir uns vor, Jako sieht von einem dritten Vogel immer nur den Rücken. Die fehlenden Messwerte in dieser dritten Erinnerung konnten bisher den Unterschied zwischen den ersten beiden verdecken.

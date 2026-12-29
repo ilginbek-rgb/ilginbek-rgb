@@ -358,7 +358,8 @@ namespace Tunek
                 else track.RetainView(item);
             }
         }
-        public void Update(IList<ParrotSight> items,double now,Predicate<ParrotSight> repeat=null)
+        public void Update(IList<ParrotSight> items,double now,Predicate<ParrotSight> repeat=null,
+            double? captureLimit=null)
         {
             var used=new HashSet<int>();var matched=new HashSet<PeerTrack>();
             // Retain the last measurement of any unchanged input, but do not
@@ -369,8 +370,12 @@ namespace Tunek
                 var retained=tracks.FirstOrDefault(t=>!matched.Contains(t)&&SameCapture(t,item));
                 if(retained!=null){retained.RetainView(item);matched.Add(retained);}
             }
+            // A fresh view elsewhere can keep the scene current while
+            // this track still holds an old pose. Check the two acquisition
+            // times before joining them or computing any displacement.
             var pairs=(from t in tracks where !matched.Contains(t) from i in Enumerable.Range(0,items.Count)
-                       where !used.Contains(i)
+                       where !used.Contains(i)&&(!captureLimit.HasValue||
+                           CareReading.Recent(items[i].CapturedUtc,t.Sight.CapturedUtc,captureLimit.Value))
                        let c=Cost(t,items[i]) where !Double.IsInfinity(c) orderby c select new {Track=t,Index=i,Cost=c}).ToArray();
             foreach(var pair in pairs){
                 var t=pair.Track;if(matched.Contains(t)||used.Contains(pair.Index))continue;

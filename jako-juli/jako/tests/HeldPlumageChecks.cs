@@ -24,6 +24,7 @@ namespace Tunek
             Check(rows.All(r=>r[18]==7&&(r[17]>.05)==(r[5]!=0)),
                 "İlk açık aralıkta baş hareketi yeniden ölçülebiliyor");
             HeldPlumageIntervals();
+            PoseIntervalChecks();
         }
 
         static void HeldPlumageIntervals(){

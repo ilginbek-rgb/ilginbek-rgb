@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Uhren in einer Szene
+
+In dieser künstlichen Szene sind zwei Vögel zu sehen. Das letzte Bild der stabilen Haltung von **A** markiert den Nullpunkt der Grafik. Während dieses Bild dreimal erneut erscheint, liefert **B** weiter neue Aufnahmen. Auf dem nächsten Bild von A bei 3,25 Sekunden hat sich die Kopfhaltung geändert. Welche Uhr zählt?
+
+![A wiederholt ein Bild bis zur nächsten Aufnahme bei 3,25 Sekunden. B liefert durchgehend neue Bilder. Die letzten beiden Aufnahmen von A liegen 0,25 Sekunden auseinander.](pose-interval.svg)
+
+Die letzte Aktualisierung der Szene lag erst 0,25 Sekunden zurück. Zwischen den Aufnahmen von A lagen aber **3,25 Sekunden**. Der alte Vergleich konnte diese ganze Lücke als Bewegungsintervall werten. Jetzt [prüft Jako beide Aufnahmezeiten](src/Flock.cs#L361-L385), bevor er die Verschiebung misst. Die [Drei-Sekunden-Grenze](src/EyeSurfaces.cs#L270-L299) gilt weiterhin für die Szene und jetzt auch für jedes Bildpaar. Sie ist eine Einstellung der Software.
+
+| Künstliche Bildfolgen | [Vorher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/29e55aa2f1f2f8303cf705d002881c5e703282b1) | Jetzt |
+|---|---:|---:|
+| Zeitlich zugeordnete Änderungen über eine Lücke von mehr als drei Sekunden | 132 / 216 | 0 / 216 |
+| Zeitlich zugeordnete Änderungen bei höchstens drei Sekunden Abstand | 162 / 162 | 162 / 162 |
+| Durchgehende Messung der zweiten Quelle erhalten | 126 / 126 | 126 / 126 |
+| Nächste Änderung 0,25 Sekunden später gemessen | 378 / 378 | 378 / 378 |
+
+Bei 72 der 132 langen Intervalle lieferte eine zweite Quelle neue Bilder. Bei den übrigen 60 traf die erste Aufnahme verspätet ein. Dadurch erschien die Lücke selbst ohne zweiten Vogel kürzer. Schon 100 Nanosekunden über der Grenze endete der Vergleich. Genau drei Sekunden sind noch zulässig. Alle 162 Bewegungswerte bis zu dieser Grenze blieben gleich.
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) gab den Anstoß, Sichtbares von möglichen Vorgängen außerhalb des Blickfelds zu trennen. Gemessen wurde das [Zeitintervall](src/Flock.cs#L248-L258), das für den späteren Vergleich mit einem Laut zur Verfügung steht. Wir spielten keinen Ruf ab und beobachteten keine Reaktion der beiden Vögel.
+
+**Nachvollziehen** · Nach `.\build.ps1 -Test` den Ausgabeordner in Windows PowerShell 5.1 mit `-ChecksFolder` an [Measure-PoseInterval.ps1](tests/Measure-PoseInterval.ps1) übergeben. Vor dem Kompilieren der früheren Version nur [PoseIntervalFixture.cs](tests/PoseIntervalFixture.cs) in deren Testordner kopieren. Für jede Version einen eigenen Prozess verwenden. Die [Prüfungen](tests/PoseIntervalChecks.cs) umfassen zwei 3D-Ansichten, einen 2D-Bildausschnitt, Änderungen an Kopf und Schwanz, drei Verzögerungen und sieben Aufnahmeabstände.
+
 ## Wenn eine dritte Erinnerung einen Hinweis verdeckt
 
 Die Gefiederfarbe der neuen Beobachtung passt zu **A** und **B**. Nur bei A stimmt auch die Kopfbewegung überein. **C** hat eine andere Farbe und zu wenige Messwerte für den Kopf. Darf diese Lücke den Unterschied zwischen A und B verdecken?

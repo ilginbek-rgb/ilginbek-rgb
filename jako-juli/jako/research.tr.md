@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı sahnede iki saat
+
+Bu yapay sahnede iki kuş görünüyor. **A** kaynağında duruşun henüz değişmediği son kareyi grafikte başlangıç kabul ettik. Aynı görüntü üç kez daha çizilirken **B** yeni kareler göndermeye devam ediyor. 3,25 saniye sonra A’dan gelen yeni görüntüde başın duruşu değişmiş. Jako hangi saati kullanmalı?
+
+![A’nın ilk görüntüsü 3,25 saniyeye kadar tekrar kullanılıyor. B yeni kareler gönderiyor. Son iki A görüntüsünün arasında 0,25 saniye var.](pose-interval.svg)
+
+Sahne en son 0,25 saniye önce yenilenmişti. Oysa A’nın iki görüntüsü arasında **3,25 saniye** vardı. Eski hesap bu boşluğun tamamını bir hareket aralığı sayabiliyordu. Artık Jako yer değiştirmeyi ölçmeden önce [iki karenin çekim zamanını karşılaştırıyor](src/Flock.cs#L361-L385). Sahne için kullanılan [üç saniyelik sınır](src/EyeSurfaces.cs#L270-L299) her görüntü çifti için de geçerli. Bu süre yazılımda seçilmiş bir değer.
+
+| Yapay görüntü dizileri | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/29e55aa2f1f2f8303cf705d002881c5e703282b1) | Şimdi |
+|---|---:|---:|
+| Üç saniyeden uzun boşluğun tek hareket aralığı sayıldığı diziler | 132 / 216 | 0 / 216 |
+| Aralık üç saniye veya altındayken ölçülen değişimler | 162 / 162 | 162 / 162 |
+| İkinci kaynağın kesintisiz izlendiği diziler | 126 / 126 | 126 / 126 |
+| 0,25 saniye sonra bir sonraki değişimin ölçüldüğü diziler | 378 / 378 | 378 / 378 |
+
+132 uzun aralığın 72’sinde ikinci kaynak yeni görüntüler gönderiyordu. Diğer 60’ında ilk kare geç ulaşmıştı. Bu gecikme, tek kuş varken bile arayı daha kısa gösteriyordu. Tam üç saniyede ölçüm devam ediyor. Sınırı 100 nanosaniye aştığımız örneklerde bile karşılaştırma kesildi. Sınırın altında veya tam sınırda kalan 162 hareket ölçümünün değeri değişmedi.
+
+[*The Alex Studies* kitabının 10. bölümünden](https://ereader.perlego.com/1/book/1812692/16) yola çıkarak görünür olanla görüş kesildiği sırada gerçekleşmiş olabilecekleri ayırdık. Sesle karşılaştırmaya sunulan [hareket aralığını](src/Flock.cs#L248-L258) ölçtük. Ses çalmadık ve kuşların tepkilerini gözlemlemedik.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunun verdiği klasörü Windows PowerShell 5.1’de [Measure-PoseInterval.ps1](tests/Measure-PoseInterval.ps1) betiğine `-ChecksFolder` ile ver. Önceki sürümü derlemeden önce test klasörüne yalnızca [PoseIntervalFixture.cs](tests/PoseIntervalFixture.cs) dosyasını kopyala. Her sürüm için ayrı bir işlem kullan. [Kontroller](tests/PoseIntervalChecks.cs) iki 3B görünümü, bir 2B görüntü kesitini, baş ve kuyruk değişimlerini, üç farklı gecikmeyi ve yedi çekim aralığını kapsıyor.
+
 ## Üçüncü iz bir ipucunu gizleyince
 
 Jako’nun gördüğü tüy rengi hem **A** hem **B** ile örtüşüyor. Baş hareketi ise yalnızca A ile uyuşuyor. **C**’nin rengi farklı ve baş hareketi hakkında yeterli ölçüm yok. C’deki bu eksiklik A ile B arasındaki farkı neden gizlesin?

@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two clocks in one scene
+
+In this synthetic scene two birds are visible. Source **A** supplies the last stable pose at time zero on this chart. While the same pose is drawn three more times, **B** keeps supplying fresh images. The next capture of A at 3.25 seconds shows a change in the head. Which clock should Jako use?
+
+![A repeats one image until a new capture at 3.25 seconds. B supplies fresh images throughout. Two fresh images of A are 0.25 seconds apart at the end.](pose-interval.svg)
+
+The scene updated just 0.25 seconds earlier, but A’s two captures were **3.25 seconds apart**. The old tracker could use the whole gap as a motion interval. Jako now [checks the two capture times](src/Flock.cs#L361-L385) before measuring displacement. The existing [three-second limit](src/EyeSurfaces.cs#L270-L299) still applies to the scene and now also applies to each pair of observations. It is a software setting.
+
+| Synthetic sequences | [Earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/29e55aa2f1f2f8303cf705d002881c5e703282b1) | Now |
+|---|---:|---:|
+| Changes timed across a gap longer than three seconds | 132 / 216 | 0 / 216 |
+| Changes timed at or below three seconds | 162 / 162 | 162 / 162 |
+| Uninterrupted second source retained | 126 / 126 | 126 / 126 |
+| Next change measured 0.25 seconds later | 378 / 378 | 378 / 378 |
+
+Of the 132 long intervals, 72 involved an independently updating second source. In the other 60, the first pose arrived late. Even without a second bird, this made the gap look shorter. Exceeding the limit by a single 100-nanosecond tick broke the comparison. Exactly three seconds still qualifies. All 162 motion values at or below the limit were unchanged.
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) inspired the distinction between what was visible and what might have happened out of view. We measured the [timing signal](src/Flock.cs#L248-L258) available for later comparison with sound. We did not play a call or observe a response from either bird.
+
+**Reproduce** · Run `.\build.ps1 -Test` and pass the output folder with `-ChecksFolder` to [Measure-PoseInterval.ps1](tests/Measure-PoseInterval.ps1) in Windows PowerShell 5.1. For the earlier build, copy only [PoseIntervalFixture.cs](tests/PoseIntervalFixture.cs) into its tests before compiling. Run each build in a separate process. The [checks](tests/PoseIntervalChecks.cs) cover two 3D views, a 2D crop, head and tail changes, three delivery delays and seven capture intervals.
+
 ## When a third memory hides a clue
 
 The new observation matches the plumage colour of both **A** and **B**. Only A also matches the head movement. **C** has a different colour and too few measurements of its head. Should that gap erase the distinction between A and B?

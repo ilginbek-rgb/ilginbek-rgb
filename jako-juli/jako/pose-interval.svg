@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="416" viewBox="0 0 1152 416" role="img" aria-labelledby="title description">
+  <title id="title">Two clocks · Zwei Uhren · İki saat</title>
+  <desc id="description">A holds a pose for 3.25 seconds while B keeps updating. The next 0.25 seconds of A have two fresh endpoints.</desc>
+  <rect width="1152" height="416" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="21">
+    <circle cx="46" cy="45" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="70" y="52" text-anchor="start" font-size="18" fill="#bdd2db">New · Neu · Yeni</text>
+    <rect x="302" y="37" width="16" height="16" fill="#102632" stroke="#ffbd78" stroke-width="3" rx="2"/>
+    <text x="334" y="52" text-anchor="start" font-size="18" fill="#bdd2db">Reused frame · Altes Bild · Aynı kare</text>
+    <path d="M759 45 L803 45" fill="none" stroke="#ffbd78" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="821" y="52" text-anchor="start" font-size="18" fill="#bdd2db">Limit · Grenze · Sınır   3 s</text>
+    <path d="M36 81 L1116 81" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M232 124 L232 331" fill="none" stroke="#35505d" stroke-width="1"/>
+    <path d="M592 124 L592 331" fill="none" stroke="#35505d" stroke-width="1"/>
+    <path d="M832 124 L832 331" fill="none" stroke="#35505d" stroke-width="1"/>
+    <path d="M952 124 L952 331" fill="none" stroke="#ffbd78" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M1012 124 L1012 331" fill="none" stroke="#35505d" stroke-width="1"/>
+    <path d="M1072 124 L1072 331" fill="none" stroke="#35505d" stroke-width="1"/>
+    <text x="42" y="193" font-weight="600" font-size="23" text-anchor="start">A</text>
+    <text x="42" y="300" font-weight="600" font-size="23" text-anchor="start">B</text>
+    <path d="M90 185 L217 185" fill="none" stroke="#35505d" stroke-width="1.8"/>
+    <path d="M90 292 L217 292" fill="none" stroke="#35505d" stroke-width="1.8"/>
+    <path d="M232 185 L1012 185" fill="none" stroke="#ffbd78" stroke-width="2" stroke-dasharray="6 7"/>
+    <path d="M1012 185 L1072 185" fill="none" stroke="#74e9d8" stroke-width="4"/>
+    <path d="M232 292 L1072 292" fill="none" stroke="#74e9d8" stroke-width="3"/>
+    <circle cx="232" cy="185" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <circle cx="232" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="232" y="372" font-size="18" fill="#bdd2db">0.00</text>
+    <rect x="584" y="177" width="16" height="16" fill="#102632" stroke="#ffbd78" stroke-width="3" rx="2"/>
+    <circle cx="592" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="592" y="372" font-size="18" fill="#bdd2db">1.50</text>
+    <rect x="824" y="177" width="16" height="16" fill="#102632" stroke="#ffbd78" stroke-width="3" rx="2"/>
+    <circle cx="832" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="832" y="372" font-size="18" fill="#bdd2db">2.50</text>
+    <rect x="944" y="177" width="16" height="16" fill="#102632" stroke="#ffbd78" stroke-width="3" rx="2"/>
+    <circle cx="952" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="952" y="372" font-size="18" fill="#ffbd78">3.00</text>
+    <circle cx="1012" cy="185" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <circle cx="1012" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="1012" y="372" font-size="18" fill="#bdd2db">3.25</text>
+    <circle cx="1072" cy="185" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <circle cx="1072" cy="292" r="9" fill="#74e9d8" stroke="#102632" stroke-width="2"/>
+    <text x="1072" y="372" font-size="18" fill="#bdd2db">3.50</text>
+    <text x="42" y="372" text-anchor="start" font-size="18" fill="#bdd2db">t (s)</text>
+    <text x="424" y="146" font-size="24" font-weight="600" fill="#ffbd78">3.25 s   &gt;   3 s</text>
+    <text x="1052" y="146" font-size="20" font-weight="600" fill="#74e9d8">0.25 s</text>
+    <text x="424" y="260" font-size="19" fill="#74e9d8">1.50 s</text>
+    <text x="712" y="260" font-size="19" fill="#74e9d8">1.00 s</text>
+  </g>
+</svg>
