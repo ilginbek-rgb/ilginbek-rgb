@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her parmakta basıncın ilk artışı
+
+[Johansson ve Birznieks](https://doi.org/10.1038/nn1177) insan parmak ucundaki duyu sinirlerinin ilk atımları arasındaki zaman farklarının kuvvet yönü ve temas yüzeyinin şekli hakkında bilgi taşıdığını gösterdi. Bizim örneğimiz ayaktaki aktarım hücrelerinin yapay atımlarını kullanıyor. Afrika grileri için karşılık gelen zaman ölçümleri elimizde yok. 1 ms adım ve 125 ms tahmin süresi model tercihleri.
+
+250 ms boyunca basınç artışı atımı gelmezse sonraki ilk artışın ölçüldüğü örnekte sinyal veren parmaklar bir grup oluşturuyor. [Bellek](src/ToeSequence.cs) diğer her parmak için 1’den 125. milisaniyeye kadar her adımda ilk artış atımının o ana dek gelmiş olma olasılığını hesaplıyor. Kareli hatayı parmaklar ve zamanlar üzerinden ortaladıktan sonra belleği bir kez güncelliyoruz. Tekrarlar ikinci bir olay sayılmıyor. Atımsız tamamlanan süre hesaba katılıyor. Ölçüm kesilirse yarım olay iptal ediliyor. [Panel](src/CareReading.cs) zamanlama hatasını ve süre sonundaki hatayı ayrı gösteriyor. Ara değerler örnekleme aralığına bağlı. [Zamanlama karşılaştırmasına bak](research.tr.md#yalnızca-gecikmeyi-değiştirince).
+
+## Tek kayıp için iki sınır
+
+[`-Coupled` ile hesapla](tests/Measure-HeatWater.ps1). [Hesap](src/HeatWaterBalance.cs) aynı günün enerji ve su bütçelerinin izin verdiği buharlaşma aralıklarını kesiştiriyor. [490 g referansı](body-evidence.md) yalnız birim dönüşümünde kullanılıyor. [2,4 J/mg katsayısı](https://doi.org/10.1242/jeb.229930) başka papağan türleriyle yapılan çalışmadan geliyor. Aşağıdaki akışların tamamı yapay.
+
+Ortalama gücü 2 W, dış işi ve net ısı depolamasını sıfır varsayalım. Günlük toplam su kazanımı 50–55 g, diğer kayıplar 20–25 g, vücuttaki su değişimi −2 ile +1 g arasında. Su dengesi 24–37 g buharlaşmaya izin veriyor. Kuru ısı kaybı 1–1,5 W ise ısı hesabı 18–36 g veriyor. Kesişim **24–36 g**. Yalnızca kuru kaybı 1,5–1,75 W yapınca ısı hesabı 9–18 g veriyor. Artık kesişim yok. Bu, varsayımlar arasında çelişki olduğunu gösteriyor. Suyun nereden kaybolduğunu söylemiyor. Boş sınırlar bilinmiyor. Kesişim olması da bütün girdilerin birlikte gerçekleşebileceğini kanıtlamıyor.
+
 ## Suyun izini sürmek
 
 [Sekiz Afrika grisi](body-evidence.md) P15 yemiyle günde ortalama 52 mL su içti. Toplanan dışkıdaki %74,3 su bir oran. İki ölçüm de deriden ve solunumdan ne kadar su kaybedildiğini göstermiyor. Dışkı tepside kururken buharlaşan su kuşun vücudundan ısı çekmiyor.

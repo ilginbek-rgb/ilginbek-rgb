@@ -43,7 +43,79 @@ namespace Tunek
             }
             return a;
         }
+        // Same follower in every event. Only its first delay changes.
+        static double?[][] ToeTimingRows(){
+            var rows=new List<double?[]>();
+            for(int series=0;series<3;series++){
+                var m=new ToeSequence();
+                for(int i=0;i<40;i++){
+                    int lead=1<<(i%2);
+                    bool flip=series==1?i>=20:series==2&&(i/2)%2==1;
+                    int delay=((lead==1)^flip)?25:100;
+                    ToeEvent(m,lead,4,delay);
+                    var a=m.Last;var b=m.LastTiming;
+                    if(a.HasValue!=(i>=2)||b.HasValue!=a.HasValue||m.LastFollowers!=4)
+                        throw new Exception("Timing sample differs from endpoint sample");
+                    var r=new double?[]{series,i+1,lead,delay,null,null,null,null,null,null};
+                    if(a.HasValue){
+                        r[4]=a.Value.Pooled;r[5]=a.Value.ByLead;r[6]=a.Value.Recent;
+                        r[7]=b.Value.Pooled;r[8]=b.Value.ByLead;r[9]=b.Value.Recent;
+                    }
+                    rows.Add(r);
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ToeTimingChecks(){
+            var rows=ToeTimingRows();
+            double[] local={.004039862363271,.100996559081776,.056352826229390};
+            double[] recent={.016889280565607,.067555359742265,.070751033462912};
+            for(int j=0;j<3;j++){
+                double[] mean=new double[6];
+                for(int i=20;i<40;i++)
+                    for(int k=0;k<6;k++)mean[k]+=rows[40*j+i][4+k].Value/20;
+                Check(NearToe(mean[0],.002093555100937)&&NearToe(mean[1],.004039862363271)&&
+                    NearToe(mean[2],.016889280565607)&&NearToe(mean[3],.053512442067446)&&
+                    NearToe(mean[4],local[j])&&NearToe(mean[5],recent[j]),
+                    "Sonuç aynı kaldığında ilk atımın zamanı ayrıca öğreniliyor, dizi "+(j+1));
+            }
+            var m=new ToeSequence();
+            ToeEvent(m,7,8,1);
+            QuietTicks(m,250);m.Tick(7);QuietTicks(m,124);m.Tick(8);
+            Check(m.Scored==1&&NearToe(m.Last.Value.ByLead,1.0/9)&&
+                NearToe(m.LastTiming.Value.ByLead,(124*4+1)/(125.0*9)),
+                "Birinci ve son milisaniyedeki iki atımın sonuçları aynı, zaman hataları farklı");
+            QuietTicks(m,250);m.Tick(7);m.Tick(8);QuietTicks(m,123);m.Interrupt();
+            Check(m.Completed==2&&!m.LastTiming.HasValue&&m.MeanTiming.HasValue,
+                "Kesilen zaman tahmini öğrenilmiyor ve önceki ortalama korunuyor");
+            ToeEvent(m,7,0,1);
+            Check(NearToe(m.LastTiming.Value.ByLead,(124*.25+9.0/16)/125),
+                "İlk atım yoksa bütün süre boyunca olumsuz sonuç kullanılıyor");
+            var first=new ToeSequence();var repeat=new ToeSequence();
+            for(int i=0;i<8;i++){
+                QuietTicks(first,250);QuietTicks(repeat,250);
+                first.Tick(7);repeat.Tick(7);
+                int delay=i%3==0?0:10*i;
+                for(int t=1;t<=125;t++){
+                    first.Tick(t==delay?8:0);
+                    repeat.Tick(delay>0&&t>=delay?15:7);
+                }
+            }
+            Check(first.Scored==7&&first.Scored==repeat.Scored&&
+                NearToe(first.MeanTiming.Value.Recent,repeat.MeanTiming.Value.Recent)&&
+                NearToe(first.MeanTiming.Value.Pooled,repeat.MeanTiming.Value.Pooled),
+                "Aynı parmağın sonraki atımları ilk atımın zamanını ve ağırlığını değiştirmiyor");
+            var grouped=new ToeSequence();
+            for(int i=0;i<2;i++){
+                QuietTicks(grouped,250);grouped.Tick(1,false);grouped.Tick(2,false);grouped.Tick(4);
+                grouped.Tick(8);QuietTicks(grouped,124);
+            }
+            Check(grouped.LastLead==7&&grouped.LastFollowers==8&&
+                NearToe(grouped.MeanTiming.Value.ByLead,1.0/9),
+                "Zaman ölçümü aynı basınç örneğindeki tüm öncülerden sonra başlıyor");
+        }
         static void ToeSequenceChecks(){
+            ToeTimingChecks();
             var a=new ToeSequence();
             QuietTicks(a,249);a.Tick(1);QuietTicks(a,125);
             Check(a.Completed==0&&!a.Mean.HasValue,"Yetersiz sessizlik ilk olayı ve ölçülmeyen puanı üretmiyor");
@@ -85,10 +157,14 @@ namespace Tunek
                 NearToe(means[1,2],.118343161731741),"Sıra tersine döndüğünde yakın örnekler daha hızlı uyum sağlıyor");
             Check(NearToe(means[2,0],means[0,0])&&NearToe(means[2,1],.195347365575378)&&
                 NearToe(means[2,2],.209833651757556),"Dengeli karşı örnekte ilk parmağa göre ayırmak hata payını artırabiliyor");
-            bool ramps=true;
+            bool ramps=true;double? priorTiming=null;
             foreach(int step in new[]{1,10,25,50})foreach(int repeat in new[]{1,5}){
                 var pads=ToeRamps(step,repeat);
                 var stream=pads.Sequence(0);
+                var timing=stream.MeanTiming;
+                ramps&=timing.HasValue&&!pads.Sequence(1).MeanTiming.HasValue&&
+                    (!priorTiming.HasValue||repeat==1||NearToe(priorTiming.Value,timing.Value.ByLead));
+                priorTiming=timing.Value.ByLead;
                 ramps&=stream.Completed==4&&stream.Scored==3&&pads.Sequence(1).Completed==0&&
                     stream.Mean.HasValue&&NearToe(stream.Mean.Value.ByLead,(1.0/9+1.0/16+1.0/25)/3);
             }
@@ -100,7 +176,8 @@ namespace Tunek
             g.Observe(4.25,input);
             g.Observe(4.5,input);
             g.Observe(4.6,input);g.Observe(4.7,input);g.Observe(4.8,input);
-            Check(g.Sequence(0).Completed==4&&g.Sequence(0).Scored==3&&!g.Sequence(0).Last.HasValue,
+            Check(g.Sequence(0).Completed==4&&g.Sequence(0).Scored==3&&!g.Sequence(0).Last.HasValue&&
+                !g.Sequence(0).LastTiming.HasValue&&g.Sequence(0).MeanTiming.HasValue,
                 "Gerçek aktarım dizisindeki ölçüm boşluğu yarım olayı ve anlık puanı temizliyor");
         }
     }

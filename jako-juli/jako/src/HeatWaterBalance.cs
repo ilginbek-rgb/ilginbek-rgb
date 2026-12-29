@@ -124,6 +124,48 @@ namespace Tunek
             if(available<0)throw new ArgumentException("Heat limits rule out even zero evaporation.");
             return Finite(available/latentMinJPerMg);
         }
+        // Independent limits over one interval, all masses and energies
+        // per reference kg. Null means that side was not supplied.
+        internal struct Limits
+        {
+            internal readonly double? Low,High;
+            internal Limits(double? low,double? high){
+                Validate(low,"low",true);Validate(high,"high",true);
+                if(low>high)throw new ArgumentException("Reversed limits.");
+                Low=low;High=high;
+            }
+            internal void Nonnegative(){
+                if(Low<0||High<0)throw new ArgumentOutOfRangeException("limits");
+            }
+            // An empty intersection is different from two unknown bounds.
+            internal Limits? Common(Limits other){
+                double? low=Low.HasValue&&other.Low.HasValue?
+                    Math.Max(Low.Value,other.Low.Value):Low??other.Low;
+                double? high=High.HasValue&&other.High.HasValue?
+                    Math.Min(High.Value,other.High.Value):High??other.High;
+                if(low>high)return null;
+                return new Limits(low,high);
+            }
+        }
+        // Outer limits only. Combinations within a range can still be
+        // impossible if two measured quantities depend on one another.
+        internal static Limits EvaporationByHeat(Limits metabolicJ,Limits workJ,Limits dryJ,
+            Limits storedJ,Limits latentJPerMg){
+            metabolicJ.Nonnegative();workJ.Nonnegative();latentJPerMg.Nonnegative();
+            if(latentJPerMg.Low==0||latentJPerMg.High==0)
+                throw new ArgumentOutOfRangeException("latentJPerMg");
+            double? upper=EvaporationCeilingMg(metabolicJ.High,workJ.Low,dryJ.Low,storedJ.Low,latentJPerMg.Low);
+            double? energy=Finite(metabolicJ.Low-workJ.High-dryJ.High-storedJ.High);
+            double? lower=energy<=0?0:Finite(energy/latentJPerMg.High);
+            return new Limits(lower,upper);
+        }
+        internal static Limits EvaporationByWater(Limits gainMg,Limits otherLossMg,Limits changeMg){
+            gainMg.Nonnegative();otherLossMg.Nonnegative();
+            double? lower=Finite(gainMg.Low-otherLossMg.High-changeMg.High);
+            double? upper=Finite(gainMg.High-otherLossMg.Low-changeMg.Low);
+            if(upper<0)throw new ArgumentException("Water limits rule out even zero evaporation.");
+            return new Limits(lower<0?0:lower,upper);
+        }
         // Oxidised substrate rate in mg/(s kg) times a specified mass yield.
         // This calculation does not infer oxidation from the contents of a bowl.
         internal static double? WaterFromSubstrate(double? oxidisedMgPerSec,double? waterYield){

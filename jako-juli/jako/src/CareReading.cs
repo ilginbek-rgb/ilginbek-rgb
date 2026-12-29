@@ -123,6 +123,8 @@ namespace Tunek
                         r.FootDetail+="\nİlk ölçümden sonraki 125 ms · Ortalama tahmin hatası (0 en iyi)";
                         r.FootDetail+="\nDiğer parmaklarda artış · Genel / ilk grup / yakın geçmiş · Bu oturum";
                         r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0))+"    Sağ  "+SequenceLine(pads.Sequence(1));
+                        r.FootDetail+="\nİlk artışın zamanlaması · Aynı olaylarda 1–125 ms boyunca ortalama hata";
+                        r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0),true)+"    Sağ  "+SequenceLine(pads.Sequence(1),true);
                     }
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
@@ -217,8 +219,8 @@ namespace Tunek
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
         }
-        static string SequenceLine(ToeSequence sequence){
-            var loss=sequence.Mean;
+        static string SequenceLine(ToeSequence sequence,bool timing=false){
+            var loss=timing?sequence.MeanTiming:sequence.Mean;
             if(!loss.HasValue)return "–";
             return string.Format(Tr,"{0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,sequence.Scored);

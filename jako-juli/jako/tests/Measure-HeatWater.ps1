@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$ChecksFolder,
     [double]$LatentJPerMg = 2.4,
-    [switch]$Bounds
+    [switch]$Bounds,
+    [switch]$Coupled
 )
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -29,7 +30,8 @@ function Read-WaterRate($row) {
 }
 
 $table = Import-Csv -LiteralPath (Join-Path $PSScriptRoot '../body-evidence.csv')
-if ($Bounds) {
+if ($Bounds -and $Coupled) { throw 'Choose one comparison.' }
+if ($Bounds -or $Coupled) {
     $m = @($table | Where-Object {
         $_.quantity -eq 'body_mass' -and $_.species -eq 'Psittacus erithacus' -and
         $_.source -eq 'https://backoffice.biblio.ugent.be/download/1919373/1919759' -and $_.statistic -eq 'mean'
@@ -38,6 +40,26 @@ if ($Bounds) {
         throw 'Expected a unique mass in grams.'
     }
     $kg = [double]::Parse($m[0].value,[Globalization.CultureInfo]::InvariantCulture)/1000
+    if ($Coupled) {
+        $limitsMethod = $type.GetMethod('CoupledLimitsRows',$flags)
+        foreach ($r in $limitsMethod.Invoke($null,@($kg,$LatentJPerMg))) {
+            [pscustomobject]@{
+                ReferenceKg = $kg
+                LatentJPerMg = $LatentJPerMg
+                MinimumDryW = $r[0]
+                MaximumDryW = $r[1]
+                MaximumGainGPerDay = $r[2]
+                HeatLowGPerDay = $r[3]
+                HeatHighGPerDay = $r[4]
+                WaterLowGPerDay = $r[5]
+                WaterHighGPerDay = $r[6]
+                Overlap = [bool]$r[7]
+                CommonLowGPerDay = $r[8]
+                CommonHighGPerDay = $r[9]
+            }
+        }
+        return
+    }
     $ceilingMethod = $type.GetMethod('HeatCeilingRows',$flags)
     foreach ($r in $ceilingMethod.Invoke($null,@($kg,$LatentJPerMg))) {
         [pscustomobject]@{

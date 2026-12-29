@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwischen zwei Positionen
+
+Zwei künstliche Anflüge haben denselben bisherigen Verlauf, beginnen mit 385 px/s und erreichen nach einer Lücke der Dauer T dieselbe Position. Dazwischen addieren bzw. subtrahieren wir 162,5 t²(t/T − 1) Pixel bei Zeiten in Sekunden. An beiden Enden verschwindet dieser Zusatz. Die Endgeschwindigkeiten unterscheiden sich um 325 T px/s. Beide Beschleunigungen bleiben innerhalb von ±650 px/s².
+
+[Mit `-Hidden` exportieren](tests/Measure-PostForecast.ps1). Bei einem horizontal bewegten Ast beginnt nach 1 s eine 50 ms lange Lücke. Die Endgeschwindigkeiten betragen 376,875 und 393,125 px/s. In der Mitte liegen die Positionen nur 0,102 Pixel auseinander. Schätzen wir die Geschwindigkeit aus dem exakten Zwischenwert und der Endposition, fällt der größere der beiden maximalen Projektionsfehler von 0,142 auf 0,107 Pixel. Die [separate Geometrie](tests/VariableSpeedChecks.cs) vergleicht die Oberkante des Körpers an 81 Punkten der Reststrecke. Über 60 Paare beträgt der größte Abstand der Oberkanten 0,582 Pixel. Wir verwendeten ungerundete Koordinaten. Das erklärt für sich genommen keinen großen sichtbaren Sprung. Die Flugsteuerung blieb unverändert.
+
+## Nur die Verzögerung ändert sich
+
+[Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) und [Pepperbergs Vergleiche](https://doi.org/10.1901/jeab.1988.50-553) gaben den Anstoß, andere Merkmale konstant zu halten. Alex verglich Gegenstände. Im [künstlichen Beispiel](tests/ToeSequenceChecks.cs) führen die ersten beiden Zehen abwechselnd. Zehe drei folgt immer nach 25 oder 100 ms. Die Zuordnung bleibt fest, kehrt sich nach 20 Ereignissen um oder wechselt alle zwei Ereignisse. [Der Export mit `-Timing`](tests/Measure-ToeSequence.ps1) vergleicht die drei Verfahren je Reihe an denselben 40 Ereignissen.
+
+| Mittlerer Zeitfehler, Ereignisse 21–40 | Alle | Nach erster Gruppe | Nach Gruppe mit stärkerem Gewicht auf jüngeren Ereignissen |
+|---|---:|---:|---:|
+| Stabil | 0,05351 | 0,00404 | 0,01689 |
+| Umkehr | 0,05351 | 0,10100 | 0,06756 |
+| Ausgeglichen | 0,05351 | 0,05635 | 0,07075 |
+
+Bei 125 ms allein sind die Fehler in allen Reihen gleich (0,00209, 0,00404 und 0,01689). Nur die Zeitpunkte 25–99 ms trennen die Verzögerungen. Bei jeder Wahrscheinlichkeit zählen wir einen Treffer und einen Fehlschlag hinzu. Die Gewichte halbieren sich alle vier gültigen Ereignisse der Gruppe. Nach der Umkehr verbessert die Gewichtung den Wert gegenüber der ganzen Gruppenhistorie. Die gemeinsame Schätzung bleibt besser. Kein Wert steuert Bewegungen.
+
 ## Die letzten zwei Ergebnisse
 
 Kann man das Wort ignorieren und genauso gut vorhersagen? Bei wiederholtem XYYX geht das. Auf jedes Paar vorheriger Ergebnisse folgt immer dasselbe Ergebnis. Bei wiederholtem XXXYXYYY kommt über die Zyklusgrenze hinweg jede binäre Dreierfolge einmal in acht Schritten vor. Auf jedes Paar folgen beide Ergebnisse gleich oft. Das aktuelle Signal bestimmt das Ergebnis in diesem Beispiel vollständig. Eine längere Vorgeschichte könnte den Zyklus ebenfalls erklären.

@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Der erste Impuls jeder Zehe
+
+[Johansson und Birznieks](https://doi.org/10.1038/nn1177) fanden in menschlichen Fingerkuppen einen Zusammenhang zwischen der zeitlichen Abfolge der ersten Nervenimpulse, der Kraftrichtung und der Form der Kontaktfläche. Unser Beispiel verwendet simulierte Impulse von Schaltzellen im Fuß. Für Graupapageien fehlen uns entsprechende Zeitmessungen. Die Schritte von 1 ms und das Zeitfenster von 125 ms sind Modellannahmen.
+
+Nach 250 ms ohne Impuls für steigenden Druck bilden die Zehen mit einem solchen Impuls in der ersten aktiven Messung eine Gruppe. Für jede andere Zehe schätzt das [Gedächtnis](src/ToeSequence.cs) für jede Millisekunde von 1 bis 125, wie wahrscheinlich der erste Impuls bis dahin ist. Erst nach der Mittelung der quadratischen Fehler über Zehen und Zeitpunkte wird der Verlauf einmal aktualisiert. Wiederholungen zählen nicht erneut. Ein vollständiges Fenster ohne Impuls zählt. Eine Lücke verwirft den angefangenen Versuch. Die [Anzeige](src/CareReading.cs) trennt den Zeitfehler vom Fehler am Ende des Fensters. Die rekonstruierten Zeiten hängen vom Messabstand ab. [Zum Zeitvergleich](research.de.md#nur-die-verzögerung-ändert-sich).
+
+## Zwei Grenzen für denselben Verlust
+
+[Mit `-Coupled` nachrechnen](tests/Measure-HeatWater.ps1). Die [Rechnung](src/HeatWaterBalance.cs) bildet die Schnittmenge der Verdunstungsmengen, die Energie und Wasser am selben Tag zulassen. Die [Bezugsmasse von 490 g](body-evidence.md) dient nur der Umrechnung. Den [Faktor von 2,4 J/mg](https://doi.org/10.1242/jeb.229930) verwendete eine Studie an anderen Papageienarten. Alle folgenden Flüsse sind künstlich vorgegeben.
+
+Wir nehmen im Mittel 2 W an, ohne äußere Arbeit oder Änderung der gespeicherten Wärme. Täglich kommen 50–55 g Wasser hinzu, 20–25 g gehen auf anderen Wegen verloren. Das Körperwasser ändert sich um −2 bis +1 g. Die Wasserbilanz erlaubt 24–37 g Verdunstung. Bei 1–1,5 W trockenem Wärmeverlust erlaubt die Wärmebilanz 18–36 g. Die Schnittmenge beträgt **24–36 g**. Ändern wir allein den trockenen Verlust auf 1,5–1,75 W, ergeben sich thermisch 9–18 g. Die Bereiche überschneiden sich nicht mehr. Der Widerspruch zeigt, dass die Annahmen nicht zusammenpassen. Wo Wasser fehlt, bleibt offen. Leere Felder stehen für unbekannte Grenzen. Eine Überlappung allein beweist keine gemeinsame Realisierbarkeit aller Eingaben.
+
 ## Wo das Wasser bleibt
 
 [Acht Graupapageien](body-evidence.md) tranken bei P15 im Mittel 52 mL pro Tag. Der Wassergehalt der gesammelten Ausscheidungen betrug 74,3 %. Aus diesen beiden Größen lässt sich die Verdunstung über Haut und Atmung nicht bestimmen. Wasser, das erst auf der Auffangschale verdunstet, entzieht dem Körper dabei keine Verdunstungswärme.

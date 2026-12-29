@@ -59,6 +59,35 @@ namespace Tunek
             var revised=CompareEntry(40,axis,t,(Point)span,estimate*projection,row[6]*projection);
             return new[]{row[0],row[1],row[2],row[3],row[4],row[5],estimate,row[6],row[7],revised[8]};
         }
+        // Both approaches share the entire earlier history and the current
+        // position. Only an intermediate observation could distinguish them.
+        // Over 0..T the acceleration is sign * 325 * (3t/T - 1) px/s².
+        static double HiddenPosition(double t,double duration,int sign){
+            if(t<=0)return SweepSpeed*t;
+            return SweepSpeed*t+sign*162.5*t*t*(t/duration-1);
+        }
+        internal double[] HiddenSlice(int axis,int startTick,int waitTicks){
+            double duration=waitTicks/40.0,t=(startTick+waitTicks)/40.0;
+            var span=ToSupport(axis,t);
+            double projection=(SweepSeconds-t)*span.X/span.LengthSquared;
+            double[] speed=new double[2],held=new double[2],extra=new double[2];
+            double midpointGap=0;
+            for(int j=0;j<2;j++){
+                int sign=2*j-1;
+                double x=HiddenPosition(duration,duration,sign);
+                if(x!=SweepSpeed*duration||HiddenPosition(-.025,duration,sign)!=-SweepSpeed*.025)
+                    throw new Exception("Different visible positions");
+                speed[j]=SweepSpeed+sign*162.5*duration;
+                double middle=HiddenPosition(duration*.5,duration,sign);
+                midpointGap-=sign*middle;
+                double measured=duration==0?SweepSpeed:2*(x-middle)/duration;
+                held[j]=CompareEntry(40,axis,t,(Point)span,SweepSpeed*projection,speed[j]*projection)[8];
+                extra[j]=CompareEntry(40,axis,t,(Point)span,measured*projection,speed[j]*projection)[8];
+            }
+            double separation=CompareEntry(40,axis,t,(Point)span,speed[0]*projection,speed[1]*projection)[8];
+            return new[]{(double)axis,startTick/40.0,duration*1000,speed[0],speed[1],midpointGap,
+                separation,Math.Max(held[0],held[1]),Math.Max(extra[0],extra[1])};
+        }
         internal double[] SpeedSlice(int hz,int axis,int tick,int estimator,double amplitude){
             double t=tick/(double)hz,x=IncomingX(t,amplitude);
             var span=ToSupport(axis,t);
@@ -113,7 +142,36 @@ namespace Tunek
                 rows.Add(new RoomTravel().TangentSlice(axis,start,ticks,change,lag));
             return rows.ToArray();
         }
+        static double[][] HiddenSpeedRows(){
+            var rows=new List<double[]>();
+            for(int axis=0;axis<3;axis++)
+            foreach(int start in new[]{24,32,40,48})
+            for(int n=0;n<=4;n++)rows.Add(new RoomTravel().HiddenSlice(axis,start,n));
+            return rows.ToArray();
+        }
+        static void HiddenSpeedChecks(){
+            var rows=HiddenSpeedRows();
+            int same=0,distinct=0,improved=0;
+            double peak=0;
+            foreach(var r in rows){
+                double t=r[2]/1000;
+                if(!Near(r[3]+r[4],770)||!Near(r[4]-r[3],325*t)||!Near(r[5],650*t*t/16))
+                    throw new Exception("Hidden interval displacement");
+                if(t==0){
+                    if(r[6]>1e-8||r[7]>1e-8||r[8]>1e-8)throw new Exception("Zero delay");
+                    same++;continue;
+                }
+                if(r[6]>1e-8&&r[7]+1e-8>=r[6]/2)distinct++;
+                if(r[8]<r[7]-1e-8)improved++;
+                peak=Math.Max(peak,r[6]);
+            }
+            Check(rows.Length==60&&same==12&&distinct==48,
+                "Aynı uç konumları gizli aralıkta farklı hızlara ve gövde izdüşümlerine izin veriyor");
+            Console.WriteLine("    Ara konumla azalan {0}, en büyük ayrım {1:F6} px",improved,peak);
+            Check(improved==48,"Bu eğrilerde ek ara konum iki olası girişin en büyük hatasını azaltıyor");
+        }
         static void TangentChecks(){
+            HiddenSpeedChecks();
             var rows=TangentRows();
             int same=0,better=0,worse=0,unseen=0;
             foreach(var r in rows){

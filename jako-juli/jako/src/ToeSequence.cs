@@ -15,7 +15,23 @@ namespace Tunek
             internal double Weight,Positive;
             internal double Probability {get{return (1.0+Hits)/(2.0+Trials);}}
             internal double Recent {get{return (1+Positive)/(2+Weight);}}
-            internal void Add(bool hit){
+            // One bin per first relay spike delay. No spike is a valid
+            // observation in the denominator, with no mass in these bins.
+            long[] first;
+            double[] weighted;
+            internal long CountAt(int ms){return first==null?0:first[ms-1];}
+            internal double WeightAt(int ms){return weighted==null?0:weighted[ms-1];}
+            internal void Add(int delay,bool trackRecent){
+                bool hit=delay>0;
+                if(hit&&first==null){
+                    first=new long[HorizonMs];
+                    if(trackRecent)weighted=new double[HorizonMs];
+                }
+                if(weighted!=null){
+                    for(int t=0;t<HorizonMs;t++)weighted[t]*=Retain;
+                    if(hit)weighted[delay-1]++;
+                }
+                if(hit)first[delay-1]++;
                 Trials++;
                 if(hit)Hits++;
                 Weight=Weight*Retain+1;
@@ -35,12 +51,15 @@ namespace Tunek
         // Rows 1..14 group leaders known from the same pressure observation.
         readonly Evidence[] evidence=new Evidence[15*4];
         readonly double[] pooled=new double[4],byLead=new double[4],recent=new double[4];
+        readonly int[] firstDelay=new int[4];
         int quiet,remaining,lead,followed,opening;
         bool score;
-        Loss average;
+        Loss average,timingAverage;
         internal long Completed {get;private set;}
         internal long Scored {get;private set;}
         internal Loss? Last {get;private set;}
+        internal Loss? LastTiming {get;private set;}
+        internal Loss? MeanTiming {get{return Scored==0?(Loss?)null:timingAverage;}}
         internal int LastLead {get;private set;}
         internal int LastFollowers {get;private set;}
         internal Loss? Mean {get{return Scored==0?(Loss?)null:average;}}
@@ -48,7 +67,8 @@ namespace Tunek
             // A gap supplies neither a positive nor a negative example.
             quiet=remaining=lead=followed=opening=0;
             LastLead=LastFollowers=0;
-            Last=null;
+            Last=LastTiming=null;
+            Array.Clear(firstDelay,0,firstDelay.Length);
         }
         // Interpolated ticks up to a pressure sample share its endpoint.
         // Freeze at its last grid tick. No part of that same sample can
@@ -58,6 +78,9 @@ namespace Tunek
             bool ready=quiet==QuietMs;
             quiet=rising==0?Math.Min(QuietMs,quiet+1):0;
             if(remaining>0){
+                int fresh=rising&~(followed|lead);
+                if(fresh!=0)for(int d=0;d<4;d++)
+                    if((fresh&(1<<d))!=0)firstDelay[d]=HorizonMs-remaining+1;
                 followed|=rising;
                 if(--remaining==0)Complete();
                 return;
@@ -67,6 +90,7 @@ namespace Tunek
             if(opening==0||!endOfSample)return;
             lead=opening;opening=0;
             if(lead==15)return;
+            Array.Clear(firstDelay,0,firstDelay.Length);
             followed=0;remaining=HorizonMs;
             score=true;
             for(int d=0;d<4;d++){
@@ -79,31 +103,53 @@ namespace Tunek
             }
         }
         static double Square(double x){return x*x;}
+        // All three histories are unchanged from the opening tick.
+        // Each deadline asks whether the digit has responded by then.
+        // The last deadline reproduces the original binary comparison.
+        void ScoreTiming(int digit,ref Loss timing){
+            Evidence all=evidence[digit],local=evidence[lead*4+digit];
+            long count=0,localCount=0;
+            double localMass=0;
+            int first=firstDelay[digit];
+            for(int ms=1;ms<=HorizonMs;ms++){
+                count+=all.CountAt(ms);
+                localCount+=local.CountAt(ms);
+                localMass+=local.WeightAt(ms);
+                double y=first>0&&first<=ms?1:0;
+                timing.Pooled+=Square((1.0+count)/(2.0+all.Trials)-y);
+                timing.ByLead+=Square((1.0+localCount)/(2.0+local.Trials)-y);
+                timing.Recent+=Square((1+localMass)/(2+local.Weight)-y);
+            }
+        }
         void Complete(){
             // Repeated spikes on one digit count once. Leaders are never targets.
             LastLead=lead;
             LastFollowers=followed&~lead;
             int n=0;
-            var loss=new Loss();
+            var loss=new Loss();var timing=new Loss();
             for(int d=0;d<4;d++){
                 if((lead&(1<<d))!=0)continue;
                 double y=(followed&(1<<d))!=0?1:0;
                 loss.Pooled+=Square(pooled[d]-y);
                 loss.ByLead+=Square(byLead[d]-y);
                 loss.Recent+=Square(recent[d]-y);
+                if(score)ScoreTiming(d,ref timing);
                 n++;
             }
-            Last=null;
+            Last=LastTiming=null;
             if(score){
                 loss.Pooled/=n;loss.ByLead/=n;loss.Recent/=n;
                 Last=loss;
                 average.Include(loss,++Scored);
+                int bins=n*HorizonMs;
+                timing.Pooled/=bins;timing.ByLead/=bins;timing.Recent/=bins;
+                LastTiming=timing;
+                timingAverage.Include(timing,Scored);
             }
             for(int d=0;d<4;d++){
                 if((lead&(1<<d))!=0)continue;
-                bool hit=(followed&(1<<d))!=0;
-                evidence[d].Add(hit);
-                evidence[lead*4+d].Add(hit);
+                evidence[d].Add(firstDelay[d],false);
+                evidence[lead*4+d].Add(firstDelay[d],true);
             }
             Completed++;
         }

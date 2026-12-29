@@ -1,4 +1,5 @@
 using System;
+using Limits=Tunek.HeatWaterBalance.Limits;
 
 namespace Tunek
 {
@@ -72,7 +73,70 @@ namespace Tunek
             try{HeatWaterBalance.EvaporationCeilingMg(double.MaxValue,0,0,0,.1);}catch(OverflowException){invalid++;}
             Check(invalid==4,"Tutarsız, geçersiz veya taşan üst sınır sıfıra yuvarlanmadan reddediliyor");
         }
+        // One day of assumed bounds for one reference mass. No measured
+        // grey-parrot intake, inferred tray loss or live state is used.
+        static double?[][] CoupledLimitsRows(double kg,double latent){
+            if(!(kg>0)||double.IsInfinity(kg))throw new ArgumentOutOfRangeException("kg");
+            double j=86400/kg,mg=1000/kg;
+            var rows=new System.Collections.Generic.List<double?[]>();
+            var production=new Limits(2*j,2*j);var zero=new Limits(0,0);
+            var cooling=new Limits(latent,latent);
+            var drain=new Limits(20*mg,25*mg);var change=new Limits(-2*mg,mg);
+            foreach(var dry in new[]{new Limits(j,1.5*j),new Limits(1.5*j,1.75*j),new Limits(null,1.5*j)}){
+                var heat=HeatWaterBalance.EvaporationByHeat(production,zero,dry,zero,cooling);
+                foreach(var gain in new[]{new Limits(50*mg,55*mg),new Limits(50*mg,null)}){
+                    var water=HeatWaterBalance.EvaporationByWater(gain,drain,change);
+                    var both=heat.Common(water);
+                    rows.Add(new double?[]{dry.Low/j,dry.High/j,gain.High/mg,heat.Low/mg,heat.High/mg,
+                        water.Low/mg,water.High/mg,both.HasValue?1:0,both.GetValueOrDefault().Low/mg,
+                        both.GetValueOrDefault().High/mg});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void CoupledLimitsChecks(){
+            var rows=CoupledLimitsRows(.49,2.4);
+            var a=rows[0];var b=rows[2];
+            Check(Near(a[3].Value,18)&&Near(a[4].Value,36)&&Near(a[5].Value,24)&&Near(a[6].Value,37)&&
+                a[7]==1&&Near(a[8].Value,24)&&Near(a[9].Value,36),
+                "Aynı günün ısı ve su sınırlarının kesişimi iki aralıktan da dar");
+            Check(Near(b[3].Value,9)&&Near(b[4].Value,18)&&b[7]==0&&b[8]==null&&b[9]==null&&
+                rows[3][7]==0,"Çelişen iki hesap sıfır kayıp veya eksik ölçüm sayılmıyor");
+            Check(rows[1][6]==null&&Near(rows[1][9].Value,36)&&rows[4][4]==null&&
+                Near(rows[4][9].Value,37)&&rows[5][7]==1&&Near(rows[5][8].Value,24)&&rows[5][9]==null,
+                "Her üst sınır ayrı tutuluyor ve ikisi de eksikse ortak üst sınır bilinmiyor");
+            var none=new Limits();var zero=new Limits(0,0);
+            var meet=new Limits(1,2).Common(new Limits(2,3));
+            var unknown=none.Common(none);
+            Check(meet.HasValue&&meet.Value.Low==2&&meet.Value.High==2&&unknown.HasValue&&
+                unknown.Value.Low==null&&unknown.Value.High==null,"Ortak tek değer ile iki eksik sınır ayrılıyor");
+            var hot=HeatWaterBalance.EvaporationByHeat(new Limits(172800,172800),zero,
+                new Limits(86400,86400),new Limits(-21600,21600),new Limits(2.4,2.4));
+            var warm=HeatWaterBalance.EvaporationByHeat(new Limits(20,24),new Limits(2,3),
+                new Limits(-4,-2),new Limits(1,3),new Limits(2,4));
+            Check(Near(hot.Low.Value,27000)&&Near(hot.High.Value,45000)&&warm.Low==4&&warm.High==12.5,
+                "Depolama, çevreden ısı kazanımı ve dönüşüm belirsizliği zıt uçlarda doğru işareti taşıyor");
+            var flux=FluxA();
+            var x=new HeatWaterBalance().Add(12.5,flux);
+            Func<double?,Limits> exact=v=>new Limits(v,v);
+            var energy=HeatWaterBalance.EvaporationByHeat(exact(x.MetabolicJ),exact(x.WorkOutJ),
+                exact(x.DryOutJ),exact(x.StoredJ),exact(flux.LatentJPerMg));
+            var mass=HeatWaterBalance.EvaporationByWater(exact(x.GainMg),exact(x.OtherLossMg),exact(x.WaterChangeMg));
+            var both=energy.Common(mass);
+            Check(both.HasValue&&both.Value.Low==x.EvaporatedMg&&both.Value.High==x.EvaporatedMg,
+                "İleri hesaptaki tek buharlaşma miktarı iki bağımsız ters hesapta bulunuyor");
+            var water=HeatWaterBalance.EvaporationByWater(new Limits(3,8),new Limits(4,5),zero);
+            Check(water.Low==0&&water.High==4,"Negatif alt tahmin fiziksel sıfırla sınırlanıyor");
+            int invalid=0;
+            try{new Limits(2,1);}catch(ArgumentException){invalid++;}
+            try{HeatWaterBalance.EvaporationByHeat(zero,zero,zero,zero,new Limits(null,0));}catch(ArgumentOutOfRangeException){invalid++;}
+            try{HeatWaterBalance.EvaporationByWater(zero,new Limits(1,2),zero);}catch(ArgumentException){invalid++;}
+            try{HeatWaterBalance.EvaporationByWater(new Limits(-1,2),zero,zero);}catch(ArgumentOutOfRangeException){invalid++;}
+            try{new Limits(null,double.PositiveInfinity);}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(invalid==5,"Ters sıralama, olanaksız işaret ve geçersiz katsayılar reddediliyor");
+        }
         static void HeatWaterChecks(){
+            CoupledLimitsChecks();
             HeatCeilingChecks();
             var empty=new HeatWaterBalance();
             var a=FluxA();var b=FluxB();

@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Konumlar arasındaki hız
+
+İki yapay yaklaşmanın geçmişi aynı. İkisi de 385 px/s hızla başlayıp T saniye sonra aynı konuma ulaşıyor. Arada birinin konumuna 162,5 t²(t/T − 1) piksel ekliyor, diğerinden çıkarıyoruz. Zamanlar saniye cinsinden. İki uçta ek yer değiştirme sıfırken son hızlar arasındaki fark 325 T px/s. İvmeler ±650 px/s² içinde kalıyor.
+
+[`-Hidden` ile verileri al](tests/Measure-PostForecast.ps1). Yatay hareket eden dalda 1. saniyede başlayan 50 ms boşluğun sonunda hızlar 376,875 ve 393,125 px/s. Aralığın ortasında iki konum yalnız 0,102 piksel farklı. Bu ara konum ve son konumla hızı hesaplayınca iki yaklaşmadaki en büyük izdüşüm hatası 0,142’den 0,107 piksele iniyor. [Ayrı geometri](tests/VariableSpeedChecks.cs) kalan yolun 81 noktasında gövdenin üst kenarını karşılaştırıyor. 60 çiftte iki üst kenar arasındaki en büyük fark 0,582 piksel. Koordinatları yuvarlamadık. Bu sonuçlar görünür büyük bir sıçramayı tek başına açıklamıyor. Uçuş denetimini değiştirmedik.
+
+## Yalnızca gecikmeyi değiştirince
+
+[The Alex Studies’in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) ve [Pepperberg’in karşılaştırmaları](https://doi.org/10.1901/jeab.1988.50-553) diğer özellikleri sabit tutma fikrine kaynak oldu. Alex nesneleri karşılaştırıyordu. [Yapay örnekte](tests/ToeSequenceChecks.cs) ilk iki parmak sırayla önden sinyal veriyor. Üçüncü parmak her seferinde 25 ya da 100 ms sonra sinyal veriyor. Gecikme düzeni sabit kalıyor, 20 olaydan sonra tersine dönüyor ya da her iki olayda bir değişiyor. [`-Timing` çıktısı](tests/Measure-ToeSequence.ps1) her dizide üç hesabı aynı 40 olayda gösteriyor.
+
+| 21–40. olaylarda ortalama zamanlama hatası | Genel | İlk gruba göre | İlk grup ve yakın geçmiş |
+|---|---:|---:|---:|
+| Sabit | 0,05351 | 0,00404 | 0,01689 |
+| Tersine dönen | 0,05351 | 0,10100 | 0,06756 |
+| Dengeli | 0,05351 | 0,05635 | 0,07075 |
+
+Yalnız 125. milisaniyeye bakıldığında üç dizinin hataları aynı (0,00209, 0,00404 ve 0,01689). İki gecikmeyi yalnız 25–99. milisaniyeler ayırabiliyor. Her olasılık için sayıma bir olumlu ve bir olumsuz örnek ekleniyor. Yakın geçmiş hesabında ağırlık o gruptaki her dört geçerli olayda yarılanıyor. Düzen tersine dönünce bu yöntem grubun tüm geçmişinden daha düşük hata veriyor. Genel hesap yine daha iyi. Hiçbir puan hareketleri yönetmiyor.
+
 ## Bellekteki son iki sonuç
 
 Bir sözcüğü hiç kullanmadan aynı isabetle tahmin yapılabilir mi? Tekrarlanan XYYX dizisinde evet. Önceki iki sonucun her birleşiminden sonra hep aynı sonuç geliyor. XXXYXYYY tekrarlandığında döngü sınırları da hesaba katılırsa sekiz olası üçlünün her biri sekiz adımda bir kez görülüyor. Her ikilinin ardından iki sonuç da eşit sıklıkla geliyor. Bu örneği ses sonucu kesin belirleyecek şekilde kurduk. Daha uzun bir geçmiş de bu diziyi çözebilir.

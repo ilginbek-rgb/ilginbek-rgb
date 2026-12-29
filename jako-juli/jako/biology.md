@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The first rise on each toe
+
+[Johansson and Birznieks](https://doi.org/10.1038/nn1177) found that the relative timing of the first impulses in human fingertip afferents carried information about force direction and contact shape. Our example uses simulated relay spikes in a foot. We have no corresponding timing measurements for African greys. The 1 ms clock and 125 ms horizon are model choices.
+
+After 250 ms without rising pulses, toes that fire in the opening pressure sample form a group. For every other toe the [memory](src/ToeSequence.cs) now estimates the probability of a first rising pulse by each millisecond from 1 through 125. We average squared errors over toes and deadlines before updating the histories once. A repeat adds no second event. A complete window with no spike counts. A gap cancels the unfinished event. The [panel](src/CareReading.cs) shows timing and endpoint errors separately. Reconstructed times depend on the input cadence. See the [timing controls](research.md#changing-only-the-delay).
+
+## Two limits on one loss
+
+[Run with `-Coupled`](tests/Measure-HeatWater.ps1). The [calculation](src/HeatWaterBalance.cs) intersects the evaporation ranges allowed by energy and water over the same day. The [490 g mass reference](body-evidence.md) only converts units. The [2.4 J/mg conversion](https://doi.org/10.1242/jeb.229930) comes from work on other parrots. All fluxes below are synthetic.
+
+Assume 2 W on average, zero external work and zero net heat storage. Water gained is 50–55 g, other losses 20–25 g and the body water change −2 to +1 g. The water balance allows 24–37 g of evaporation. With dry heat loss of 1–1.5 W, heat allows 18–36 g. Their overlap is **24–36 g**. Changing only dry loss to 1.5–1.75 W gives 9–18 g from heat. The ranges no longer overlap. This flags a conflict among assumptions. It cannot locate a missing water loss. Blank limits remain unknown. Overlap alone cannot establish that all inputs can occur together.
+
 ## Where the water went
 
 In [eight greys](body-evidence.md), the P15 mean was 52 mL drunk per day. The 74.3% moisture of collected droppings is a fraction. Neither number measures evaporation from skin or breath. Water that leaves a tray cannot cool the bird through evaporation from its body.

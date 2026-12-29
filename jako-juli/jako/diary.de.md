@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Dieselbe Zehe zu einer anderen Zeit
+
+Die dritte Zehe meldete sich bei allen 40 simulierten Kontakten. Wer nur die Antworten zählte, übersah den Wechsel in der Mitte der Reihe. Der [Zeitvergleich](biology.de.md#der-erste-impuls-jeder-zehe) erfasste ihn. Die Fehler zeigen auch, wann es hilft, jüngere Erfahrungen stärker zu gewichten.
+
+[Zwischen zwei Positionen](research.de.md#zwischen-zwei-positionen) kann sich die Anfluggeschwindigkeit ändern. In diesem Beispiel blieb der Unterschied an der Oberkante des Körpers unter einem Pixel. Der [Abgleich von Wärme und Wasser](biology.de.md#zwei-grenzen-für-denselben-verlust) erkennt unvereinbare Annahmen, ohne den Unterschied einem Organ zuzuschreiben. Die separate Version bestand 321 gezielte Prüfungen. Die laufende Sitzung blieb unverändert.
+
 ## 29. Dezember 2026 · Ein Rhythmus klingt wie ein Wort
 
 Unser bisheriges Beispiel lässt eine Abkürzung zu. Bei XYYX erzielt ein Modell allein mit den letzten zwei Sehergebnissen denselben Wert wie das Modell mit dem Wort. Eine [andere Reihenfolge](research.de.md#die-letzten-zwei-ergebnisse) trennt die Vorhersagen. Die neue Anzeige vergleicht alle drei Verfahren an denselben Beobachtungen.

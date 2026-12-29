@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · The same toe at a different time
+
+The third toe responded in all 40 simulated contacts. Counting how often it responded missed a change halfway through. The [timing comparison](biology.md#the-first-rise-on-each-toe) picked it up. Its errors also show when recent experience helps and when it hurts.
+
+We checked two other ambiguities. A [missing position](research.md#between-two-positions) can hide a change of approach speed, but in this example the difference in the projected body outline stayed below a pixel. The new [heat and water comparison](biology.md#two-limits-on-one-loss) can flag inconsistent assumptions without assigning the difference to a particular organ. The isolated build passed 321 targeted checks. The running session stayed unchanged.
+
 ## 29 December 2026 · A rhythm that sounded like a word
 
 We found a shortcut in our previous example. A predictor that never hears X or Y matches the word score on XYYX by remembering the last two visual outcomes. A [different order](research.md#two-outcomes-in-memory) separates those predictions. The new readout compares them on exactly the same observations.

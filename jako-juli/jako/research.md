@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Between two positions
+
+Two synthetic approaches share the entire earlier track, start at 385 px/s and reach the same position after a gap of duration T. Inside the gap we add or subtract 162.5 t²(t/T − 1) pixels, with times in seconds. The displacement vanishes at both ends. The final speeds differ by 325 T px/s. Both accelerations stay within ±650 px/s².
+
+[Export `-Hidden`](tests/Measure-PostForecast.ps1). At 1 s on a horizontally moving branch, a 50 ms gap hides final speeds of 376.875 and 393.125 px/s. Halfway through, the two positions differ by only 0.102 px. Using that exact extra sample and the endpoint to estimate speed reduces the worse of the two peak projection errors from 0.142 to 0.107 px. The [isolated geometry](tests/VariableSpeedChecks.cs) samples the top edge of the body at 81 points along the remaining path. The largest separation between the two outlines across 60 pairs is 0.582 px. We used unrounded coordinates. These results cannot explain a large visible jump on their own. No flight controller changed.
+
+## Changing only the delay
+
+[Chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) and [Pepperberg’s comparisons](https://doi.org/10.1901/jeab.1988.50-553) motivated holding other features fixed. Alex compared objects. In our [synthetic control](tests/ToeSequenceChecks.cs) the first two toes alternate as leaders. Toe three always follows, after 25 or 100 ms. The rule stays fixed, reverses after 20 events or flips every two events. The [export with `-Timing`](tests/Measure-ToeSequence.ps1) reports the same 40 events for each comparison.
+
+| Mean timing error, events 21–40 | Pooled | By first group | By first group with recent events weighted more |
+|---|---:|---:|---:|
+| Stable | 0.05351 | 0.00404 | 0.01689 |
+| Reversal | 0.05351 | 0.10100 | 0.06756 |
+| Balanced | 0.05351 | 0.05635 | 0.07075 |
+
+At 125 ms alone the errors are identical across series (0.00209, 0.00404 and 0.01689). Only deadlines 25–99 distinguish the two delays. Each probability uses one extra hit and one extra miss. Recent weights halve every four eligible events for that group. After reversal they improve on full group history, while pooling still scores best. No score controls movement.
+
 ## Two outcomes in memory
 
 Can a predictor ignore the word and still do as well? In XYYX repeated it can. Every pair of previous outcomes has only one possible successor. In XXXYXYYY repeated, every binary triple occurs once per eight positions across cycle boundaries. Each pair is followed equally often by either outcome over a full cycle. The cue still predicts the outcome perfectly by construction. A longer history could also do so.

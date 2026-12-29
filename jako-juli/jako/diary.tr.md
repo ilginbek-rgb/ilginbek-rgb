@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Aynı parmak farklı zamanda
+
+Üçüncü parmak 40 yapay temasın hepsinde sinyal verdi. Yalnız kaç kez sinyal verdiğine bakınca dizinin ortasındaki değişim görünmüyordu. [Zamanlama karşılaştırması](biology.tr.md#her-parmakta-basıncın-ilk-artışı) bu farkı ortaya çıkardı. Hata değerleri yakın geçmişe ağırlık vermenin hangi durumda yarar sağladığını da gösteriyor.
+
+[İki konum arasında](research.tr.md#konumlar-arasındaki-hız) yaklaşma hızı değişebiliyor. Bu örnekte gövdenin üst çizgisindeki fark bir pikselin altında kaldı. [Isı ve su hesabı](biology.tr.md#tek-kayıp-için-iki-sınır) artık çelişen varsayımları işaretleyebiliyor. Farkı belirli bir organa yüklemiyor. Ayrı derlemede 321 teknik kontrol geçti. Açık oturuma dokunmadık.
+
 ## 29 Aralık 2026 · Sözcük mü yoksa ritim mi
 
 Önceki örnekte bir kestirme yol bulduk. X ve Y seslerini hiç duymayan bir model, XYYX dizisinde son iki görsel sonucu hatırlayarak sözcüğü kullanan modelle aynı puanı aldı. [Sırayı değiştirince](research.tr.md#bellekteki-son-iki-sonuç) tahminler ayrıştı. Yeni gösterge üç hesabı da aynı gözlemlerde karşılaştırıyor.

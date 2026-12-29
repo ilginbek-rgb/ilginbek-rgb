@@ -98,11 +98,12 @@ namespace Tunek
                 paired.Arrivals>0&&units.ReleaseAt(4.5,0,0).Value.Sum==paired.Sum&&
                 b.Seed==seed&&b.Mind.Intention==intention&&b.Action==action&&b.Target==target,
                 "Gerçek modelde bası duyusu salt okunuyor, panelin yenilenmesi atım, karar veya hedef üretmiyor");
-            bool blank=!read(true).Contains("Ortalama tahmin hatası");
+            bool blank=!read(true).Contains("Ortalama tahmin hatası")&&!read(true).Contains("İlk artışın zamanlaması");
             ToeEvent(units.Sequence(0),3,4,50);
             ToeEvent(units.Sequence(0),3,4,50);
             string shown=read(true);
-            Check(blank&&shown.Contains("Ortalama tahmin hatası")&&shown.Contains("1 olay")&&shown==read(true)&&
+            Check(blank&&shown.Contains("İlk artışın zamanlaması")&&!read(false).Contains("İlk artışın zamanlaması")&&
+                shown.Contains("Ortalama tahmin hatası")&&shown.Contains("1 olay")&&shown==read(true)&&
                 !read(false).Contains("Ortalama tahmin hatası")&&units.Sequence(0).Scored==1&&
                 b.Seed==seed&&b.Mind.Intention==intention&&b.Action==action&&b.Target==target,
                 "Sıra tahmini yalnızca puanlanan olaydan sonra görünüyor ve yeniden okumak kanıt eklemiyor");
