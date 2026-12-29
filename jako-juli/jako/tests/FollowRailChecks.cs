@@ -113,6 +113,7 @@ namespace Tunek
             RailPacketChecks();
             FineRailChecks();
             ReturnedRailChecks();
+            GripResponseChecks();
             var rows=FollowRailRows();
             int fast=0,slow=0,repeated=0;
             for(int i=0;i<rows.Length;i++){

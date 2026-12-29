@@ -29,6 +29,10 @@ if ($Pair) {
             SecondEvaporationMgPerKg = $row[15]
             SecondNetWaterMgPerKg = $row[16]
             SecondDryAndStorageJPerKg = $row[17]
+            FirstMinOxygenMlPerKg = $row[18]
+            FirstMaxOxygenMlPerKg = $row[19]
+            SecondMinOxygenMlPerKg = $row[20]
+            SecondMaxOxygenMlPerKg = $row[21]
         }
     }
     return

@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Bild gehört zum Wort?
+
+[Alex’ Vergleiche](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) und [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) behandeln Beziehungen zwischen Objekten. Für die Software stellt sich zunächst eine Frage. Waren bei der Aufnahme und bei der Auswertung dieselben Objekte verfügbar?
+
+War der mittlere Gegenstand schon bei der Aufnahme verdeckt, konnten die äußeren ein eindeutiges Paar bilden. Verschwand er erst bei der Übergabe, erkennt die [Auswertung](src/EyeRoom.cs) nun auch den Fall, dass von zwei Objekten derselben Klasse nur eines übrig blieb. Beim [Wortlernen](src/LanguageMemory.cs) bleibt die Klasse sichtbar. Das übrige Objekt gilt jedoch nicht automatisch als einziger möglicher Bezug.
+
+| Künstliche Beobachtungen | [Früher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709641bdda8cfca57eac5ea9dd4ef7648eaf0da4/jako-juli/jako/src/LanguageMemory.cs#L519-L555) | Jetzt |
+|---|---:|---:|
+| Einmal gehörte Wörter | 120 | 120 |
+| Angenommene visuelle Beispiele | 116 | 36 |
+| Davon gelernte Vergleiche | 40 | 12 |
+
+Die [120 Folgen](tests/MemberLossChecks.cs) kombinierten drei Anordnungen, zehn Zeitabläufe, zwei Objektreihenfolgen und zwei Verzögerungen der Worterkennung. Ein verspätetes Bild konnte ein Beispiel zurückziehen, wenn es spätestens beim Wort aufgenommen wurde. Ein erst danach aufgenommenes Bild konnte das nicht. Gültig blieben klare Ausgangsbilder, zwei neue klare Bilder nach einem Verlust und die Bilder vor einem späteren Verlust. [Export mit `-Members`](tests/Measure-SightForecast.ps1).
+
+## Sieben kleine Änderungen
+
+![Nach 1.500 ms liegt A 11,669 Pixel hinter der festen Referenz. B liegt 0,458 Pixel davor. Beide erreichen den letzten Griffpunkt einen Pixel vor der Referenz.](grip-response.svg)
+
+Der Ast wechselte alle 250 ms zwischen 801 und 800 px. Das Diagramm zeigt die Abweichung vom selben Anflug auf einen festen Griffpunkt bei 800 px. **A** berechnet den restlichen Anflug bei jeder Meldung neu. **B** verteilt nur die Verschiebung des Endpunkts auf die verbleibende Zeit. Zu Beginn und am Ende jeder Korrektur sind zusätzliche Geschwindigkeit und Beschleunigung null.
+
+Bei 400 px/s Anfangsgeschwindigkeit wich A um bis zu 12,545 px ab. B blieb in [sechs geraden Anflügen](tests/GripResponseChecks.cs) innerhalb eines Pixels. Eine einzige Verschiebung um 1 px zurück, nur 200 ms vor dem Aufsetzen, konnte B jedoch über das Ziel hinaustragen und kurz vor Kontakt umkehren lassen. Das zeigte die Prüfung der Geschwindigkeit zwischen den Messpunkten. **B bleibt eine separate Rechnung.** Die Flugsteuerung blieb unverändert. [Export mit `-Response`](tests/Measure-SupportEdge.ps1).
+
+[Landungen von Rosenköpfchen auf einer schwingenden Stange](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) liefern einen Vergleich für das Bremsen. Die Werte im Modell sind unabhängig von diesen Messungen.
+
 ## Wann eine leere Liste zählt
 
 Bei [Pepperbergs Untersuchung mit Alex](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) konnten zwei Gegenstände keine gemeinsame Eigenschaft oder keinen Unterschied aufweisen. [Kapitel 6 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) gab Anlass zu einer Frage an die Software. Kann sie erkannte Abwesenheit und eine verpasste Beobachtung auseinanderhalten?

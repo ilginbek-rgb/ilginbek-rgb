@@ -14,9 +14,9 @@ namespace Tunek
     internal struct RoomObservation
     {
         internal readonly RoomItem[] Items;
-        internal readonly bool Unresolved,LostAtDelivery;
-        internal RoomObservation(RoomItem[] items,bool unresolved=false,bool lostAtDelivery=false){
-            Items=items;LostAtDelivery=lostAtDelivery;
+        internal readonly bool Unresolved,LostAtDelivery,LostMember;
+        internal RoomObservation(RoomItem[] items,bool unresolved=false,bool lostAtDelivery=false,bool lostMember=false){
+            Items=items;LostAtDelivery=lostAtDelivery;LostMember=lostMember;
             Unresolved=unresolved||items.Length>0&&items[0].FieldHasUnresolvedObjects;
         }
     }

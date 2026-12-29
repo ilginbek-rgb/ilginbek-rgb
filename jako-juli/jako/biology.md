@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One flight, several oxygen values
+
+For [the same two intervals](#where-the-other-half-joule-goes), the first oxygen volume can range from **1.875 to 2 mL/kg**. The second must be 2. Here is what changes between the two extremes of the first interval.
+
+| First interval, per kg | Low oxygen | High oxygen |
+|---|---:|---:|
+| Oxygen, mL | 1.875 | 2 |
+| Evaporation, mg | 0.25 | 0.25 |
+| Signed water term, mg | −1.625 | −1.75 |
+| Positive work, J | 1 | 1 |
+| Dry heat loss plus heat storage, J | 6 | 6.5 |
+
+Read each column together. Swapping the water terms would break the balance. The [calculation](src/HeatWaterBalance.cs) first finds oxygen volumes that can satisfy both water limits. At each volume, the smallest possible evaporative loss must also fit the remaining energy budget. If extra metabolic water requires more cooling energy than the added oxygen supplies, that last condition can impose an upper limit. We included this case to check the arithmetic.
+
+In the 11 × 11 grid, 55 of the 66 feasible pairs allowed several first-interval volumes and 11 allowed one. A [separate integer scan](tests/CoolingPairChecks.cs) checked both endpoints for 99,476 feasible cases at half their work ceiling. [Export with `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) connect evaporation and metabolism under heat exposure. The table uses synthetic coefficients for a specified path. It provides no measured oxygen requirement for Jako.
+
 ## Where the other half joule goes
 
 A feasible flight now comes with [one set of matching oxygen, water and heat values](src/HeatWaterBalance.cs). In this example the first interval permits 1.5 J/kg of positive work. The path uses 1. Where does the remaining 0.5 go?

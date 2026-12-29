@@ -1,9 +1,30 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Response) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('GripResponseRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Direction = [int]$row[0]
+            InitialPxPerSec = $row[1]
+            StaticAt1500MsPx = $row[2]
+            ReplannedAt1500MsPx = $row[3]
+            CandidateAt1500MsPx = $row[4]
+            ReplannedPeakDeviationPx = $row[5]
+            CandidatePeakDeviationPx = $row[6]
+            CandidateEarlySpeedLowerBoundPxPerSec = $row[7]
+            CandidateMinSpeedOverSquaredSecondsLeft = $row[8]
+            CandidateEndPx = $row[9]
+            StaticFirst10MsPx = $row[10]
+            ReplannedFirst10MsPx = $row[11]
+            CandidateFirst10MsPx = $row[12]
+        }
+    }
+    return
+}
 if ($Return) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('ReturnedRailRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {

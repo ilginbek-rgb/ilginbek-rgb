@@ -893,6 +893,7 @@ namespace Tunek
                 "24 görüşte ilk ölçüm ile geciken çiftin kabulü eşleşiyor · belirsiz "+ambiguous+" / tek "+singles+" / çift "+pairs);
         }
         static void VisibleProposalChecks(){
+            MemberLossChecks();
             UnresolvedWordField();
             UnresolvedSurfaceLearning();
             PartialWordField();

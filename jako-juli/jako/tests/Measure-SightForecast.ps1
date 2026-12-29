@@ -1,14 +1,33 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Members) {
+        [pscustomobject]@{
+            Arrangement = @('OneOutside','TwoOutside','SameClass')[[int]$row[0]]
+            Sequence = @('CoveredAtCapture','FirstLoss','SecondLoss','BothLost','OneClearAfterLoss',
+                'TwoClearAfterLoss','Turn','LateBefore','LateAt','LateAfter')[[int]$row[1]]
+            ReverseOrder = [bool]$row[2]
+            DelayedWord = [bool]$row[3]
+            VisibleClasses = [int]$row[4]
+            WordField = [bool]$row[5]
+            SingleExample = [bool]$row[6]
+            Comparison = [bool]$row[7]
+            Heard = [int]$row[8]
+            ConceptMass = $row[9]
+            AttributeMass = $row[10]
+            PairLink = [bool]$row[11]
+            IncompleteClassWindow = [bool]$row[12]
+        }
+        continue
+    }
     if ($Coverage) {
         [pscustomobject]@{
             Scene = @('Clear','OnlyBridge','Bracketed','Opening','NewOpening','ConfirmedThenLost',

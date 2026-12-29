@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which picture belongs to the word?
+
+[Alex’s comparisons](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) and [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) concern relations between objects. Our engineering question comes first. Were the same candidates available when the picture was taken and when the system could use it?
+
+When the middle object was already hidden at acquisition, the outside objects could form a clear pair. When it disappeared in transit, the [delivery code](src/EyeRoom.cs) now also catches the case where two objects of one class became one. [Word learning](src/LanguageMemory.cs) keeps that class in sight without treating its remaining member as the only possible referent.
+
+| Synthetic result | [Earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709641bdda8cfca57eac5ea9dd4ef7648eaf0da4/jako-juli/jako/src/LanguageMemory.cs#L519-L555) | Revised |
+|---|---:|---:|
+| Words heard once | 120 | 120 |
+| Visual examples accepted | 116 | 36 |
+| Of those, comparisons learned | 40 | 12 |
+
+The [120 sequences](tests/MemberLossChecks.cs) crossed three arrangements, ten timings, two object orders and two decoding delays. A late picture taken at or before the word could withdraw an example. One taken afterwards could not. The revised system accepted the original clear views, two fresh clear views after a loss and the views preceding a later loss. [Export with `-Members`](tests/Measure-SightForecast.ps1).
+
+## Seven small changes
+
+![At 1,500 ms path A trails the static reference by 11.669 pixels. Candidate B is 0.458 pixels ahead. Both reach the final grip one pixel beyond the reference.](grip-response.svg)
+
+The branch alternated between 801 and 800 px every 250 ms. The plot measures displacement from the same flight to a stationary grip at 800 px. **A** recalculates the rest of the approach at each update. **B** spreads only the change in endpoint over the time left. Each correction starts and ends with zero additional velocity and acceleration.
+
+At an initial 400 px/s, A departed from the reference by up to 12.545 px. B stayed within 1 px across [six straight approaches](tests/GripResponseChecks.cs). But a single 1 px retreat with only 200 ms left could make B overshoot and reverse just before contact. We found this by checking the speed between samples. **B remains an isolated calculation.** The flight engine is unchanged. [Export with `-Response`](tests/Measure-SupportEdge.ps1).
+
+[Lovebirds landing on a swinging perch](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) provide a comparison for studying braking. The simulation inputs are independent of their measurements.
+
 ## When an empty list counts
 
 In [Pepperberg’s study with Alex](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553), pairs of objects could lack a shared attribute or a difference. [Chapter 6 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/12) prompted a question about our evidence. Can the software distinguish observing absence from losing the chance to observe?

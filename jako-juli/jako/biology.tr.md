@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir uçuş, birden fazla oksijen değeri
+
+[Aynı iki aralığın](#kalan-yarım-jul-nereye-gitti) ilkinde oksijen hacmi **1,875 ile 2 mL/kg** arasında değişebiliyor. İkincisinde ise tek olası değer 2. İlk aralığın iki ucunda başka neler değişiyor?
+
+| İlk aralık, kilogram başına | Daha az oksijen | Daha fazla oksijen |
+|---|---:|---:|
+| Oksijen, mL | 1,875 | 2 |
+| Buharlaşan su, mg | 0,25 | 0,25 |
+| İşaretli net su terimi, mg | −1,625 | −1,75 |
+| Pozitif iş, J | 1 | 1 |
+| Kuru ısı kaybı ve ısı depolamasının toplamı, J | 6 | 6,5 |
+
+Her sütundaki değerler birbirine bağlı. Su terimlerinin yerini değiştirsek denge bozulur. [Hesap](src/HeatWaterBalance.cs) önce suyla ilgili iki sınırı birlikte karşılayan oksijen hacimlerini buluyor. Her hacimde mümkün olan en az buharlaşma da kalan enerjiye sığmalı. Ek metabolik suyun buharlaşması, ek oksijenin sağladığından fazla enerji gerektiriyorsa bu son koşul oksijene üst sınır da getirebiliyor. Bu durumu hesabı sınamak için ekledik.
+
+11 × 11 tablodaki geçerli 66 çiftin 55’inde ilk aralık için birden çok, 11’inde tek oksijen değeri mümkündü. [Tam sayılarla bağımsız tarama](tests/CoolingPairChecks.cs) 99.476 geçerli durumda iş tavanının yarısı kullanıldığında her iki sınırı da doğruladı. [Verileri `-Pair` ile dışa aktar](tests/Measure-Oxygen.ps1).
+
+[İki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcağa maruz kalındığında buharlaşma ve metabolizmayı birlikte ele alıyor. Tablodaki katsayıları belirli bir uçuş yolu için örnek olarak seçtik. Jako’nun gerçek oksijen ihtiyacını ölçmedik.
+
 ## Kalan yarım jul nereye gitti?
 
 Artık bir uçuş için [birbiriyle uyumlu oksijen, su ve ısı değerleri](src/HeatWaterBalance.cs) de hesaplanabiliyor. Örnekte ilk aralığın pozitif iş sınırı 1,5 J/kg. Uçuş 1 J/kg gerektiriyor. Kalan 0,5 J/kg nereye gitti?

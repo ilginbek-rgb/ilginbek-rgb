@@ -539,6 +539,10 @@ namespace Tunek
             }
             // A delayed pre-word frame may contradict a previously stable
             // view. It may withdraw that evidence, never supply a new example.
+            if(partialWordField||trial.Incomplete){
+                item.Example=null;item.Field=null;item.Comparison=null;item.FeatureViews=null;
+                return;
+            }
             if(item.Comparison!=null&&!item.Comparison.SameEncounter(PairAt(item.At,now)))item.Comparison=null;
             if(item.Field!=null){
                 if(!Current(item.Field,item.At,now))item.Field=null;
@@ -650,6 +654,7 @@ namespace Tunek
             internal double At;
             internal ulong Low,High;
             internal int Pair;
+            internal bool Incomplete;
             internal void Add(int kind){
                 if(kind<64)Low|=1UL<<kind;else High|=1UL<<(kind-64);
             }
@@ -659,13 +664,15 @@ namespace Tunek
             }
         }
         readonly Queue<ViewStamp> views=new Queue<ViewStamp>();
-        void RecordView(double captured,bool unresolved){
-            var stamp=new ViewStamp{At=captured};
-            if(!unresolved){
+        void RecordView(double captured,bool incomplete){
+            var stamp=new ViewStamp{At=captured,Incomplete=incomplete};
+            // Exclude already seen classes from future appearances even
+            // when a missing twin prevents an exact object comparison.
+            foreach(int kind in tracks.Keys)stamp.Add(kind);
+            if(!incomplete){
                 RoomItem a=null,b=null;
                 int count=0;
                 foreach(var track in tracks.Values){
-                    stamp.Add(track.Item.Class);
                     if(!VisualClock.By(captured,track.StillSince+OutcomeWindow))continue;
                     if(count==0)a=track.Item;
                     else if(count==1)b=track.Item;
@@ -685,7 +692,7 @@ namespace Tunek
             double from=0;int samples=0;
             foreach(var stamp in views){
                 if(stamp.At<since)continue;
-                bool same=pair!=0?stamp.Pair==pair:stamp.Low==field.Low&&stamp.High==field.High;
+                bool same=!stamp.Incomplete&&(pair!=0?stamp.Pair==pair:stamp.Low==field.Low&&stamp.High==field.High);
                 if(same){
                     if(samples++==0)from=stamp.At;
                     continue;
@@ -718,6 +725,7 @@ namespace Tunek
                 var track=pair.Value;
                 var visible=EyeRoom.VisiblePart(frame,track.Item);
                 if(visible==track.Item)continue;
+                partialWordField=true;
                 bool fresh=frame!=null&&track.Visible(bird.ObservationTime)&&
                     CareReading.Recent(frame.At,lastFrame,SightLifetime)&&!bird.Paused&&bird.Action!=Act.Uyuyor;
                 if(fresh&&track.Previous!=null)
@@ -749,6 +757,9 @@ namespace Tunek
         int roomWidth,roomHeight;
         TimeSpan? lastCameraTime;
         bool lastFieldUnresolved,contestedExample,openingIncomplete;
+        // Unique referents require two complete views. A local object or
+        // class can remain valid when another member has disappeared.
+        bool missingMember,partialWordField;
         double lastCapture=Double.NegativeInfinity;
         double lastVisualOutcome=Double.NegativeInfinity;
         double seriesStart=Double.PositiveInfinity;
@@ -764,6 +775,7 @@ namespace Tunek
             LaterObjects.Interrupt();
             Covered.Clear();views.Clear();
             CameraSeries++;
+            missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             recentContexts.Clear();
             comparisons=new VisualHistory();viewIdentity=null;
@@ -792,6 +804,9 @@ namespace Tunek
             if(captured<seriesStart||!VisualClock.By(captured,lastCapture+SightLifetime))seriesStart=captured;
             bool unresolved=observation.Unresolved;
             openingIncomplete=unresolved||observation.LostAtDelivery;
+            bool missing=openingIncomplete||observation.LostMember;
+            partialWordField=missingMember||missing;
+            missingMember=missing;
             // Only distinct accepted captures can bridge a gap. Measure the
             // same interval for a quick and a slow speech decoder, hit or miss.
             foreach(var trial in CameraTrials()){
@@ -931,7 +946,7 @@ namespace Tunek
             foreach(var id in tracks.Keys.Where(k=>!seen.Contains(k)).ToArray()){
                 viewIdentity=null;tracks.Remove(id);
             }
-            RecordView(captured,unresolved);
+            RecordView(captured,missing);
             foreach(var item in pending)if(VisualClock.By(captured,item.At))OpeningFrame(item,now);
             EndContexts(now);
             if(now>=nextLook||!tracks.ContainsKey(lookAt))SelectObject(bird,now);
@@ -1474,6 +1489,7 @@ namespace Tunek
         }
         public void Clear(){
             LaterObjects.Clear();
+            missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             Covered.Clear();views.Clear();
             roomWidth=roomHeight=0;firstGridCapture=DateTime.MinValue;

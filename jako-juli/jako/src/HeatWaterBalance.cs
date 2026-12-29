@@ -208,6 +208,7 @@ namespace Tunek
         }
         internal struct AerobicAllocation {
             internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
+            internal Limits PossibleOxygenMl;
         }
         // One compatible allocation, not an estimate of actual oxygen use.
         // Use the same oxygen volume and loss that attain the work ceiling.
@@ -257,7 +258,24 @@ namespace Tunek
             // Keep boundary ties at the scale of the participating terms.
             double scale=Math.Max(Math.Max(gain,cooling),Math.Max(workJ,Math.Abs(dryAndStorageMinJ)));
             if(workJ-result>rounding*scale)return null;
+            // For a fixed demand, the smallest admissible evaporation is
+            // max(floor, w*V + netLow). Both branches must fit the heat
+            // budget. The water constraints have already bounded [lo,hi].
+            // Keep the feasible optimizer v at rounded boundary ties.
+            double q=Finite(workJ+dryAndStorageMinJ).Value;
+            lo=Math.Max(lo,Math.Min(v,Finite(q+L*floor).Value/e));
+            if(waterNetMg.Low.HasValue&&waterNetMg.Low.Value>floor-w*hi){
+                double slope=Finite(e-L*w).Value;
+                // A zero slope adds a constant constraint, already checked
+                // at v. A negative slope puts an upper bound on oxygen.
+                if(slope!=0){
+                    double cut=Finite(q+L*waterNetMg.Low.Value).Value/slope;
+                    if(slope>0)lo=Math.Max(lo,Math.Min(v,cut));
+                    else hi=Math.Min(hi,Math.Max(v,cut));
+                }
+            }
             return new AerobicAllocation{
+                PossibleOxygenMl=new Limits(lo,hi),
                 CeilingJ=Math.Max(0,result),OxygenMl=v,EvaporationMg=loss,
                 NetWaterMg=Finite(loss-w*v).Value,
                 DryAndStorageJ=Math.Max(dryAndStorageMinJ,Finite(gain-cooling-workJ).Value)

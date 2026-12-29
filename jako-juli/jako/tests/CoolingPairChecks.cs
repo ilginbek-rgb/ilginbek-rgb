@@ -17,7 +17,7 @@ namespace Tunek
             var b=HeatWaterBalance.WorkCeiling(oxygen,1,level,4,1,2,second);
             var middle=FlightWork.Reconcile(samples,new[]{a,b});
             var path=FlightWork.LeastWorkPath(samples,new[]{a,b});
-            var row=new double?[18];
+            var row=new double?[22];
             row[0]=first.Low;row[1]=first.High;row[2]=second.Low;row[3]=second.High;
             row[4]=a;row[5]=b;
             if(path==null){
@@ -39,6 +39,7 @@ namespace Tunek
                     w.NetWaterMg<net.Low-1e-12||w.NetWaterMg>net.High+1e-12)
                     throw new Exception("Allocation failed");
                 row[8+i]=p;
+                row[18+i*2]=w.PossibleOxygenMl.Low;row[19+i*2]=w.PossibleOxygenMl.High;
                 int k=10+i*4;
                 row[k]=w.OxygenMl;row[k+1]=w.EvaporationMg;row[k+2]=w.NetWaterMg;row[k+3]=w.DryAndStorageJ;
             }
@@ -66,7 +67,13 @@ namespace Tunek
                 if(ok!=r[8].HasValue||ok!=r[9].HasValue||
                     ok&&(!Near(r[8].Value+r[9].Value,4)||!Near(r[8].Value,5-2*r[2].Value)))
                     throw new Exception("Coupled work "+i);
-                if(ok)possible++;
+                if(ok){
+                    if(!Near(r[18].Value,2-(i%11-i/11)/40.0)||!Near(r[19].Value,2)||
+                        !Near(r[20].Value,r[2].Value)||!Near(r[21].Value,r[2].Value))
+                        throw new Exception("Oxygen range "+i);
+                    possible++;
+                }else if(r[18].HasValue||r[19].HasValue||r[20].HasValue||r[21].HasValue)
+                    throw new Exception("Impossible oxygen "+i);
             }
             Check(possible==66,"121 buharlaşma çiftinden 66 tanesi iki aralığın ortak hızına izin veriyor");
             int spare=0;
@@ -75,6 +82,13 @@ namespace Tunek
             Check(spare==55&&slack[10]==2&&slack[11]==.25&&slack[12]==-1.75&&slack[13]==6.5&&
                 slack[14]==2&&slack[15]==2&&slack[16]==0&&slack[17]==1,
                 "55 çiftte kullanılmayan iş payı birleşik ısı teriminde kalıyor, iki aralığın su ve enerji hesapları tutuyor");
+            var room=new Limits(0,3);var signed=new Limits(-1,0);
+            var declining=HeatWaterBalance.AllocateWork(.5,room,0,signed,1,1,2,room).Value.PossibleOxygenMl;
+            var flat=HeatWaterBalance.AllocateWork(2,room,0,signed,2,1,2,room).Value.PossibleOxygenMl;
+            var zero=HeatWaterBalance.AllocateWork(.5,room,0,new Limits(.5,null),1,0,2,new Limits()).Value.PossibleOxygenMl;
+            Check(declining.Low==.5&&declining.High==1.5&&flat.Low==1&&flat.High==3&&
+                !HeatWaterBalance.AllocateWork(2+1e-7,room,0,signed,2,1,2,room).HasValue&&zero.Low==1.5&&zero.High==3,
+                "Buharlaşma maliyeti artarken oksijenin alt ve üst sınırları, sıfır eğim ve sıfır su üretimi ayrılıyor");
             var both=CoolingPair(new Limits(0,.5),new Limits(1.5,2));
             Check(both[8]==1&&both[9]==3,"Ayrı iş sınırları bir ve iki iken tek yol önce bir sonra üç birim iş gerektiriyor");
             var corner=rows[121];
@@ -103,6 +117,22 @@ namespace Tunek
                     var match=HeatWaterBalance.AllocateWork(request,oxygen,dry,net,energy,w,latent,loss);
                     if(!match.HasValue)throw new Exception("Missing feasible work "+total);
                     var a=match.Value;
+                    // Independent integer oracle. Here request is a multiple
+                    // of 1/4, and nonzero constraint slopes have magnitude
+                    // 1..6. Every endpoint lies on the 1/(4*60) grid.
+                    int first=-1,last=-1;
+                    int floorMg=(int)(240*loss.Low.Value),topMg=(int)(240*loss.High.Value);
+                    int lowWater=(int)(240*net.Low.Value),highWater=(int)(240*net.High.Value);
+                    int required=(int)(240*(request+dry));
+                    for(int k=(int)(240*oxygen.Low.Value);k<=240*oxygen.High.Value;k++){
+                        int evaporation=Math.Max(floorMg,w*k+lowWater);
+                        if(evaporation>topMg||evaporation>w*k+highWater||energy*k<required+latent*evaporation)continue;
+                        if(first<0)first=k;
+                        last=k;
+                    }
+                    if(first<0||!Near(first/240.0,a.PossibleOxygenMl.Low.Value)||
+                        !Near(last/240.0,a.PossibleOxygenMl.High.Value))
+                        throw new Exception("Work projection "+total);
                     if(a.OxygenMl<oxygen.Low||a.OxygenMl>oxygen.High||a.EvaporationMg<loss.Low||
                         a.EvaporationMg>loss.High||a.NetWaterMg<net.Low||a.NetWaterMg>net.High||
                         a.DryAndStorageJ<dry||a.EvaporationMg!=w*a.OxygenMl+a.NetWaterMg||

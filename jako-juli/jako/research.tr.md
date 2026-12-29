@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük hangi görüntüye ait?
+
+[Alex’in yaptığı karşılaştırmalar](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) ve [The Alex Studies’in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) nesneler arasındaki ilişkileri ele alıyor. Yazılımda önce şu soruyu sorduk. Görüntü alındığında ve sonuç kullanılabilir hâle geldiğinde aynı nesneler hâlâ görülebiliyor muydu?
+
+Ortadaki nesne daha görüntü alınırken örtülüyse dışarıdaki iki nesne açık bir çift oluşturabiliyor. Nesne aktarım sırasında kaybolduğunda [görüntüyü işleyen kod](src/EyeRoom.cs) artık aynı sınıftaki iki nesneden birinin eksildiğini de ayırt ediyor. [Sözcük belleği](src/LanguageMemory.cs) o sınıfın görüldüğü bilgisini tutuyor. Kalan tek nesnenin sözcüğün tek olası karşılığı olduğunu varsaymıyor.
+
+| Yapay örneklerin sonucu | [Önceki hesap](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/709641bdda8cfca57eac5ea9dd4ef7648eaf0da4/jako-juli/jako/src/LanguageMemory.cs#L519-L555) | Yeni hesap |
+|---|---:|---:|
+| Sözcüğün bir kez duyulduğu dizi | 120 | 120 |
+| Kabul edilen görsel örnek | 116 | 36 |
+| Bunların içinde öğrenilen karşılaştırma | 40 | 12 |
+
+[120 dizide](tests/MemberLossChecks.cs) üç yerleşimi, on farklı zamanlamayı, iki nesne sırasını ve iki sözcük çözümleme gecikmesini birleştirdik. Geç gelen görüntü, sözcükle aynı anda ya da öncesinde alınmışsa bir örneği geçersiz kılabildi. Sözcükten sonra alınmışsa önceki örneği silmedi. Başlangıçtan beri açık görüntüler, kayıptan sonra iki yeni net görüntü ve daha sonraki kayıptan önce tamamlanan gözlemler kabul edildi. [Verileri `-Members` ile dışa aktar](tests/Measure-SightForecast.ps1).
+
+## Yedi küçük değişiklik
+
+![1.500 milisaniyede A sabit dala yaklaşımın 11,669 piksel gerisinde, B ise 0,458 piksel ilerisinde. İkisi de sonunda sabit dalın bir piksel ilerisine varıyor.](grip-response.svg)
+
+Dal 250 milisaniyede bir 801 ve 800 piksel arasında yer değiştirdi. Grafik, aynı uçuşun 800 pikselde sabit bir dala yapılan hâlinden ne kadar saptığını gösteriyor. **A** her değişiklikte yaklaşımın kalanını yeniden hesaplıyor. **B** yalnızca bitiş noktasındaki kaymayı kalan süreye yayıyor. Her düzeltmenin başında ve sonunda ek hız ve ivme sıfır.
+
+Başlangıç hızı saniyede 400 piksel olduğunda A’nın sapması 12,545 piksele ulaştı. B, [altı düz yaklaşımda](tests/GripResponseChecks.cs) bir piksel içinde kaldı. Ancak temasa yalnızca 200 milisaniye kala dal bir kez bir piksel geri kaydığında B hedefi aşıp konmadan hemen önce yön değiştirebildi. Bunu ölçüm noktalarının arasındaki hızı da denetleyerek bulduk. **B hâlâ ayrı bir hesap.** Uçuş motorunu değiştirmedik. [Verileri `-Response` ile dışa aktar](tests/Measure-SupportEdge.ps1).
+
+[Sallanan dala konan sevda papağanlarının incelendiği çalışma](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) frenlemeyi araştırırken bir karşılaştırma sunuyor. Simülasyondaki sayıları o ölçümlerden bağımsız seçtik.
+
 ## Boş liste ne zaman kanıt sayılır?
 
 [Pepperberg’in Alex’le yaptığı çalışmada](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) iki nesne arasında ortak özellik ya da fark bulunmayan örnekler de vardı. [The Alex Studies’in 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) bize yazılımla ilgili bir soru sordurdu. Bir şeyin olmadığını görmekle onu gözlemleme fırsatını kaybetmeyi ayırabiliyor muyuz?

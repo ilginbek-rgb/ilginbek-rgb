@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using D=System.Drawing;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static SpatialFrame MemberFrame(double at,bool covered){
+            var stamp=CameraEpoch.AddSeconds(at);
+            var field=new RetinalField(240,180,RetinalAim.Centre,stamp);
+            return new SpatialRetina(EyeSample(0),stamp).Observe(field,covered?EyeBlock(stamp,.12,3):null,null,null);
+        }
+        static double[][] MemberLossRows(){
+            var rows=new List<double[]>();
+            using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
+                var left=new BirdDetector.Proposal{Class=41,Bounds=new D.Rectangle(42,40,36,36)};
+                var right=new BirdDetector.Proposal{Class=48,Bounds=new D.Rectangle(155,76,40,40)};
+                var middle=new BirdDetector.Proposal{Class=60,Bounds=new D.Rectangle(110,80,20,20)};
+                draw.Clear(D.Color.WhiteSmoke);draw.FillRectangle(D.Brushes.ForestGreen,left.Bounds);
+                draw.FillRectangle(D.Brushes.Crimson,right.Bounds);draw.FillRectangle(D.Brushes.Gold,middle.Bounds);
+                for(int arrangement=0;arrangement<3;arrangement++)
+                for(int mode=0;mode<10;mode++)
+                foreach(bool reversed in new[]{false,true})
+                foreach(bool slow in new[]{false,true}){
+                    var b=Fresh();var s=b.Attention.Language;
+                    middle.Class=arrangement==2?41:60;
+                    var boxes=arrangement==1?new[]{left,right,middle}:new[]{left,middle};
+                    if(reversed)Array.Reverse(boxes);
+                    if(arrangement==2)boxes=new[]{BirdDetector.RoomGroup(boxes)};
+                    Action<double,double,int> capture=(at,delay,state)=>{
+                        var start=MemberFrame(at,state==0);
+                        var end=MemberFrame(at+delay,state!=2);
+                        var measured=RoomItem.MeasureField(boxes,image,EyeRoom.From(start));
+                        var view=EyeRoom.AtDelivery(end,measured);
+                        if(state==1&&(arrangement==2?measured.Items[0].Twins==null:
+                            measured.Items.Length!=view.Items.Length+1))throw new Exception("Test surface "+arrangement+" / "+mode);
+                        At(b,at+delay);s.See(b,view,start.CameraAt,end.CameraAt,null);
+                    };
+                    capture(100,.125,mode==1||mode==3?1:mode==6?2:0);
+                    capture(101,.125,mode==2||mode==3||mode==4||mode==5?1:mode==6?2:0);
+                    if(mode==4||mode==5)capture(102,.125,0);
+                    if(mode==5)capture(103,.125,0);
+                    if(mode==6){
+                        At(b,101.25);s.RestrictSight(MemberFrame(101.25,true),b);
+                    }
+                    double when=mode==4?102.5:mode==5?103.5:101.5;
+                    At(b,when);
+                    int visible=s.VisibleKinds(when).Length;
+                    var episode=s.Begin(b,"m");
+                    var speech=new List<HeardWord>{Symbol('x')};
+                    if(!slow)s.Recognized(b,episode,speech);
+                    if(mode>=7)capture(when+.125*(mode-8),.5,1);
+                    bool field=episode.Field!=null,example=episode.Example!=null,pair=episode.Comparison!=null;
+                    At(b,when+10);if(slow)s.Recognized(b,episode,speech);s.Tick(b);
+                    var learned=Learned(b,'x');
+                    rows.Add(new[]{(double)arrangement,mode,reversed?1:0,slow?1:0,visible,
+                        field?1:0,example?1:0,pair?1:0,learned.Voice.Heard,learned.Concepts.Mass,
+                        learned.Attributes.Mass,learned.PairLink==null?0:1,episode.Camera.Incomplete?1:0});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void MemberLossChecks(){
+            var rows=MemberLossRows();
+            int counted=0;
+            foreach(var r in rows){
+                int mode=(int)r[1];bool accepted=mode==0||mode==5||mode==9;
+                bool pair=r[0]==1;
+                if(r[4]!=(pair?2:1)||r[5]!=(accepted?1:0)||r[6]!=(accepted&&!pair?1:0)||
+                    r[7]!=(accepted&&pair?1:0)||r[8]!=1||r[9]!=(accepted?1:0)||
+                    r[10]!=(accepted&&!pair?1:0)||r[11]!=(accepted&&pair?1:0))
+                    throw new Exception("Word field after member loss "+String.Join(",",r));
+                if(accepted)counted++;
+            }
+            // Losing one of two members removes the unique word example,
+            // not the fact that class 41 was already present.
+            var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+            TrendWord(b,'x',true,20);
+            var view=MemberFrame(99.8,true);
+            var l=CoverItem(41,1,1);l.Bounds=new D.Rectangle(42,40,20,20);
+            var c=CoverItem(41,2,2);c.Bounds=new D.Rectangle(110,80,20,20);
+            var both=new RoomItem{Class=41,Twins=new[]{l,c}};
+            var only=EyeRoom.AtDelivery(view,new RoomObservation(new[]{both}));
+            At(b,98.6);CameraView(b,new[]{l});
+            At(b,99.8);s.See(b,only,view.CameraAt,view.CameraAt,null);
+            At(b,100);
+            var word=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
+            s.Recognized(b,word,new List<HeardWord>{TimedSymbol('x',.1,.7)});
+            for(int j=1;j<=6;j++){
+                At(b,100+j);CameraView(b,j<=2?OneClass(41):NoClass);
+            }
+            Check(only.LostMember&&!only.LostAtDelivery&&word.Example==null&&word.Field==null&&
+                m.Completed==1&&m.Trials(41)==0&&m.Trials(42)==1,
+                "Biri örtülen iki eşin sınıfı sonradan beliren nesne sayılmıyor");
+            Check(rows.Length==120&&counted==36,
+                "120 dizide eksik nesne tekil örnek ya da ikili karşılaştırma üretmiyor, duyulan sözcük ve görünür sınıflar korunuyor");
+        }
+    }
+}

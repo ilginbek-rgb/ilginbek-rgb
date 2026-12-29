@@ -205,12 +205,18 @@ namespace Tunek
         }
         internal static RoomObservation AtDelivery(SpatialFrame frame,RoomObservation observation){
             var measured=observation.Items;
+            bool lostMember=observation.LostMember;
             var visible=new System.Collections.Generic.List<RoomItem>();
             var acquired=measured.Select(i=>i.UnresolvedBounds).Where(bounds=>bounds!=null).Distinct().ToArray();
             var lost=new System.Collections.Generic.List<Rectangle>();
             foreach(var item in measured){
                 var part=VisiblePart(frame,item,requireUnseenSibling:true);
-                if(part!=null)visible.Add(part);
+                if(part!=null){
+                    // Two objects of one class can become a single visible
+                    // member without losing the class itself.
+                    if(item.Twins!=null&&part.Twins==null)lostMember=true;
+                    visible.Add(part);
+                }
                 else if(item.Twins==null){
                     if(!EntirelyUnseen(frame,item.Bounds))lost.Add(item.Bounds);
                 }else{
@@ -227,7 +233,7 @@ namespace Tunek
             // an invisible patch as a local competitor, but do not use
             // this delivery to prove absence in the original image either.
             return new RoomObservation(visible.ToArray(),observation.Unresolved||acquired.Length>0||lost.Count>0,
-                observation.LostAtDelivery||visible.Count<measured.Length);
+                observation.LostAtDelivery||visible.Count<measured.Length,lostMember);
         }
         static bool EntirelyUnseen(SpatialFrame frame,Rectangle box){
             if(frame==null)return true;

@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Üç tane vardı
+
+Gözün önünde yeşil, kırmızı ve altın sarısı üç parça düşün. Göz üçünü de algılıyor. Görüntü işlenip sonuç geldiğinde sarı parça örtülmüş. Kalan iki parça, duyulan sözcüğün neyle ilgili olduğunu anlamaya yeter mi?
+
+Eski hesap kalan ikisini karşılaştırıp bu ilişkiyi sözcükle eşleştirebiliyordu. [Yeni hesap](research.tr.md#sözcük-hangi-görüntüye-ait) sesi ve görünen nesne sınıflarını koruyor. Daha küçük grubu yeni bir karşılaştırmada kullanmak için iki eksiksiz görüntü bekliyor. 120 yapay dizide 80 yanıltıcı örnek elendi. Her dizideki sözcük yine bir kez duyuldu.
+
+[Ayrı bir uçuş hesabında](research.tr.md#yedi-küçük-değişiklik) daldaki bir piksellik kaymanın uçuş yolunu çok daha fazla değiştirebildiğini gördük. Aynı uçuşla uyumlu [oksijen miktarı aralığını](biology.tr.md#bir-uçuş-birden-fazla-oksijen-değeri) da hesapladık. İki kuşun açık oturumuna dokunmadık.
+
 ## 29 Aralık 2026 · Bir sözcük ve eksik bir görüntü
 
 Bir sözcüğün ardından defalarca aynı nesne göründü. Bir gün görüntü işleme sistemi boş bir liste gönderdi. Nesne bu kez ortaya çıkmadı mı, yoksa görüntü bilgisi mi kayboldu?

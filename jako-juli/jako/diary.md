@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · There were three
+
+Imagine a green tile, a red tile and a gold one. The eye registers all three. By the time the result arrives, the gold tile is behind a cover. Can the two remaining tiles tell us what a word referred to?
+
+The earlier system could learn a comparison between the survivors. The [new evidence rule](research.md#which-picture-belongs-to-the-word) keeps the sound and the visible classes. It waits for two complete views before using the smaller set for a new comparison. In 120 artificial sequences, 80 misleading examples dropped out. All 120 words were still heard once.
+
+A separate [flight calculation](research.md#seven-small-changes) exposed another problem. A one-pixel shift can trigger much more than a one-pixel change in flight. We also [calculated the range of oxygen use](biology.md#one-flight-several-oxygen-values) consistent with one path. No live session was changed.
+
 ## 29 December 2026 · A word and a missing picture
 
 A word has been followed by the same object many times. One day the detector returns an empty list. Did the object stay away, or did the picture get lost?

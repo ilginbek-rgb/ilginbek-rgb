@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Flug, mehrere Sauerstoffwerte
+
+In [denselben beiden Abschnitten](#wo-das-halbe-joule-bleibt) sind im ersten **1,875 bis 2 mL/kg** Sauerstoff möglich. Im zweiten müssen es 2 sein. Welche Größen ändern sich zwischen den beiden Extremen im ersten Abschnitt?
+
+| Erster Abschnitt, pro kg | Weniger Sauerstoff | Mehr Sauerstoff |
+|---|---:|---:|
+| Sauerstoff, mL | 1,875 | 2 |
+| Verdunstung, mg | 0,25 | 0,25 |
+| Wasserterm mit Vorzeichen, mg | −1,625 | −1,75 |
+| Positive Arbeit, J | 1 | 1 |
+| Trockene Wärmeabgabe plus Speicherung, J | 6 | 6,5 |
+
+Die Werte jeder Spalte gehören zusammen. Würde man die Wasserterme vertauschen, ginge die Bilanz nicht mehr auf. Die [Rechnung](src/HeatWaterBalance.cs) bestimmt zuerst die Sauerstoffmengen, die beide Wassergrenzen zulassen. Dann muss die kleinste mögliche Verdunstung bei jeder Menge in die verbleibende Energiebilanz passen. Wenn die Verdunstung des zusätzlichen Stoffwechselwassers mehr Energie kostet, als der zusätzliche Sauerstoff liefert, kann so auch eine Obergrenze entstehen. Dieser Fall dient der Rechenprüfung.
+
+Im Raster von 11 × 11 Paaren ließen 55 der 66 möglichen Paare im ersten Abschnitt mehrere Werte zu, 11 genau einen. Eine [unabhängige Suche mit ganzen Zahlen](tests/CoolingPairChecks.cs) prüfte beide Grenzen in 99.476 möglichen Fällen bei halber maximaler Arbeit. [Export mit `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) untersuchen Verdunstung und Stoffwechsel bei Hitze. Die Tabelle verwendet künstliche Koeffizienten für eine vorgegebene Flugbahn. Sie liefert keinen gemessenen Sauerstoffbedarf für Jako.
+
 ## Wo das halbe Joule bleibt
 
 Für einen möglichen Flug lässt sich jetzt [eine passende Kombination aus Sauerstoff, Wasser und Wärme](src/HeatWaterBalance.cs) angeben. Im ersten Abschnitt sind bis zu 1,5 J/kg positive Arbeit möglich. Der Flug braucht 1 J/kg. Wo bleiben die übrigen 0,5 J/kg?

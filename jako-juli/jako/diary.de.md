@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Es waren drei
+
+Eine grüne, eine rote und eine goldene Fläche liegen im Blickfeld. Das Auge erfasst alle drei. Als die Auswertung eintrifft, ist die goldene verdeckt. Verraten die beiden übrigen, worauf sich ein Wort bezog?
+
+Bisher konnte das System einen Vergleich zwischen den beiden verbliebenen Flächen lernen. Die [neue Auswertung](research.de.md#welches-bild-gehört-zum-wort) behält den Laut und die sichtbaren Klassen. Für einen neuen Vergleich mit der kleineren Gruppe wartet sie auf zwei vollständige Bilder. In 120 künstlichen Folgen entfielen 80 irreführende Beispiele. Alle 120 Wörter wurden weiterhin je einmal gehört.
+
+Eine [separate Flugrechnung](research.de.md#sieben-kleine-änderungen) zeigte, dass eine Verschiebung um einen Pixel die Flugbahn deutlich stärker verändern kann. Außerdem haben wir [den möglichen Sauerstoffverbrauch](biology.de.md#ein-flug-mehrere-sauerstoffwerte) für eine bestimmte Bahn eingegrenzt. Beide laufenden Sitzungen blieben unverändert.
+
 ## 29. Dezember 2026 · Ein Wort und ein fehlendes Bild
 
 Auf ein Wort folgte oft derselbe Gegenstand. Eines Tages liefert die Erkennung eine leere Liste. Blieb der Gegenstand aus oder ging die Bildinformation verloren?
