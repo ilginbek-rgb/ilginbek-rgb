@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Anpassung an Berührung
+
+**Graupapagei.** [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) beschrieben Papillen und zugehörige Nerven im Schnabel zweier Graupapageien. [Diese anatomischen Befunde](body-evidence.md) lassen die Reaktionszeit offen.
+
+**Vergleich mit einer anderen Art.** In einem isolierten Präparat von Entenembryonen zeigten alle zehn Nervenzellen, die auf ein plötzliches Eindrücken des Schnabels reagierten, eine schnelle Anpassung. [Schneider und Kollegen, Abb. 1F–G](https://bpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/1/443/files/2017/12/Schneider-Anderson-et-al-PNAS-2017-1bnyk78.pdf#page=2). Das regt dazu an, Kontaktänderungen getrennt vom anhaltenden Kontakt zu untersuchen. Tierart und Untersuchungsmethode unterscheiden sich.
+
+**Modell.** Die [beiden Kanäle](src/BillAdaptation.cs) folgen dem festen und dem beweglichen Bereich des 3D-Modells. Diese Bereiche entsprechen nur teilweise dem Ober- und Unterschnabel. Der Eingang c ist eins, wenn der jeweilige Bereich eine Futteroberfläche schneidet, sonst null. Ein Bezugswert A nähert sich c mit einer für diesen Vergleich gewählten Zeitkonstante von 40 ms. Das Signal R = c − A steigt bei Berührung und wird beim Ablösen negativ. Bei gleichbleibendem Zustand klingt es ab. Ein Wechsel des Futterstücks innerhalb desselben Bereichs kann den Eingang unverändert lassen.
+
+Der [Hinweis zur aktuellen Tätigkeit](src/CareReading.cs) zeigt nach einer beobachteten Änderung die geschätzten Wertebereiche. Ein Strich bedeutet, dass in diesem Kanal noch keine Änderung beobachtet wurde. Die Werte sind dimensionslos. Druck und Impulsfrequenz lassen sich daraus nicht ableiten. Die [Messung](src/BillSense.cs) bleibt auf die Sitzung beschränkt.
+
 ## Sechzig Sekunden im Gleichgewicht
 
 Im [Rechenbeispiel](tests/BalancedExposureChecks.cs) liefert der Sauerstoffumsatz bei einem Kilogramm Bezugsmasse 4 W. Auf Arbeit, trockenen Wärmeverlust und Verdunstung entfallen 0,5, 1,5 und 2 W. Trinken und Stoffwechsel liefern 0,25 und 1 mg Wasser pro Sekunde. Sonstige Verluste und Verdunstung entziehen 0,25 und 1 mg pro Sekunde. Beide Nettoraten sind genau null. Wir wählten binär exakt darstellbare Werte für die Rechenprüfung. Sie sind für keine Tierart kalibriert.

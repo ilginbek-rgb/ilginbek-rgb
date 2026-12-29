@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Temasa uyum
+
+**Afrika grisi.** [Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve bunlara bağlı sinirleri inceledi. [Bu anatomik bulgulardan](body-evidence.md) tepki süresini çıkaramıyoruz.
+
+**Diğer türlerden bulgular.** Ördek embriyolarından alınan dokuda, gagaya aniden uygulanan basıya yanıt veren on nöronun tamamında hızlı uyum görüldü. [Schneider ve çalışma arkadaşları, Şekil 1F–G](https://bpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/1/443/files/2017/12/Schneider-Anderson-et-al-PNAS-2017-1bnyk78.pdf#page=2). Bu sonuç, temasın değişimini süregelen temastan ayrı inceleme fikrini destekliyor. İki çalışmada türler ve yöntemler farklı.
+
+**Model.** [İki kanal](src/BillAdaptation.cs) üç boyutlu gaga modelinin sabit ve esneyen bölümlerini izliyor. Bu bölgeler alt ve üst gagayla birebir örtüşmüyor. Bir bölge herhangi bir yem yüzeyiyle kesişiyorsa o bölgenin c girdisi bir, diğer durumlarda sıfır. A değeri, bu karşılaştırma için seçtiğimiz 40 milisaniyelik zaman sabitiyle c’ye yaklaşıyor. R = c − A sinyali temasta yükseliyor, ayrılmada eksiye geçiyor. Durum aynı kaldıkça sinyalin büyüklüğü azalıyor. Aynı bölgede bir taneden diğerine geçmek girdiyi değiştirmeyebiliyor.
+
+[Panelde eylemin üzerine gelince](src/CareReading.cs) gözlenen bir değişimden sonra sinyalin tahmini aralığı görünüyor. Çizgi, o kanalda henüz değişim gözlenmediğini gösteriyor. Değerler birimsiz. Bunlardan basıncı veya sinir hücrelerinin ateşleme hızını çıkaramıyoruz. [Kayıt](src/BillSense.cs) oturumla sınırlı.
+
 ## Dengede geçen altmış saniye
 
 [Sayısal örnekte](tests/BalancedExposureChecks.cs) bir kilogramlık referans kütle için oksijen akışından 4 W güç elde ediyoruz. İş, kuru ısı kaybı ve buharlaşma sırasıyla 0,5, 1,5 ve 2 W götürüyor. İçme ve metabolizma saniyede 0,25 ve 1 mg su sağlıyor. Diğer kayıplar ve buharlaşma saniyede 0,25 ve 1 mg su götürüyor. İki net hız da tam sıfır. Bu değerleri ikili sistemde tam gösterilebildikleri için seçtik. Herhangi bir türe ait ölçüm kullanmadık.

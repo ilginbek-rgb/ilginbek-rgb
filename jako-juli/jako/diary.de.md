@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Welcher Teil berührte das Futter zuerst?
+
+Bei 25 Messungen pro Sekunde schienen zwei Teile von Jakos Schnabelmodell das Futter gleichzeitig zu erreichen. Drei zusätzliche Aufnahmen zwischen diesen Bildern zeigten, dass der feste Teil zuerst ankam. Beim beweglichen Teil erfassten wir die erste Überschneidung 20 Millisekunden später.
+
+![Bei 25 Hz sind beide Teile erstmals nach 40 ms am Futter. Bei 100 Hz trifft Teil I nach 20 ms ein und Teil II nach 40 ms. Rechts trennen sich die Bereiche.](bill-contrast.svg)
+
+Links markieren volle Punkte Überschneidungen des festen (I) und des beweglichen Teils (II) mit dem Futter. Rechts zeigen die Balken die möglichen [sensorischen Signale](biology.de.md#anpassung-an-berührung) nach 40 ms. Dies war [eine von 182 simulierten Annäherungen](research.de.md#zwei-bereiche-eines-schnabels) in einer separaten Kopie. Die neue Messung greift nicht in die Futteraufnahme ein.
+
 ## 29. Dezember 2026 · Was ließ sich aus dem Laut vorhersagen?
 
 In allen 128 Beispielen erschien das Objekt genau 3,5 Sekunden nach dem Ende des Lauts. Trotzdem konnte das Modell für die beiden Laute unterschiedliche Zeitpunkte vorhersagen. Die Erkennung eines Lauts dauerte länger. Als wir vom Lautende an maßen, fielen alle 128 Sichtungen in dasselbe Zeitfenster. Der Zusammenhang kehrte zurück, als wir den Zeitpunkt des Erscheinens tatsächlich änderten. [Die drei Vergleiche](research.de.md#welche-uhr-sagt-die-sichtung-voraus).

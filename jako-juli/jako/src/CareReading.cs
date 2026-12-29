@@ -114,7 +114,7 @@ namespace Tunek
                         "\nGaga yüzeyini yemden yukarı doğru ayırma mesafesi (son dizide en yüksek) · %{0:0.0} kap çapı.",
                         100*bill.PeakClearance.Value/(2*PerchFurniture.RimRadius));
                 }
-                if(bill.Contact.HasValue)r.BillDetail+=ContactLine(bill);
+                r.BillDetail+=BillLines(bill);
                 if(bill.TransferAt.HasValue){
                     r.BillDetail+=string.Format(Tr,"\nKursağa son aktarım {0:0.00} sn önce.",t-bill.TransferAt.Value);
                     r.BillDetail+=bill.TransferLag.HasValue?string.Format(Tr,
@@ -270,6 +270,20 @@ namespace Tunek
             if(!loss.HasValue)return "–";
             return string.Format(Tr,"{0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,sequence.Scored);
+        }
+        static string BillRange(BillContrast c){
+            if(!c.Changed)return "—";
+            return string.Format(Tr,"[{0:0.000} … {1:0.000}]",c.Low,c.High);
+        }
+        static string BillLines(BillSense bill){
+            string line=bill.Contact.HasValue?ContactLine(bill):"";
+            if(!bill.Adaptation.HasValue)return line;
+            var a=bill.Adaptation.Value;
+            // Hide tails that round to zero only in the tooltip.
+            if(!(a.Fixed.Changed&&(a.Fixed.High>=.0005||a.Fixed.Low<=-.0005))&&
+               !(a.Flexible.Changed&&(a.Flexible.High>=.0005||a.Flexible.Low<=-.0005)))return line;
+            return line+"\nGaga değişim sinyali · Sabit "+BillRange(a.Fixed)+" · Esneyen "+BillRange(a.Flexible)+
+                "\nArtı kesişme, eksi ayrılma. Çizgi henüz değişim gözlenmediğini gösterir.";
         }
         static string ReleaseLine(PlantarAfferents pads,double now,int foot){
             var window=pads.ReleaseAt(now,foot,0);

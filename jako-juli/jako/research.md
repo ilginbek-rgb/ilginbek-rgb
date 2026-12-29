@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two regions of one bill
+
+We sampled [182 simulated dips](tests/BillPieceChecks.cs) every 10 ms and gave a second observer every fourth sample. Both read the same geometry at the same comparison times. At 25 Hz both regions first intersected food in the same frame 110 times. At 100 Hz they did so 18 times. In the remaining 164 cases the fixed part registered first.
+
+| Time between first positive samples | 0 ms | 10 ms | 20 ms | 30 ms | 40 ms |
+|---|---:|---:|---:|---:|---:|
+| 25 Hz | 110 | — | — | — | 72 |
+| 100 Hz | 18 | 83 | 58 | 18 | 5 |
+
+At the first full dip on the 25 Hz grid, the [two signal ranges](biology.md#adapting-to-contact) overlapped in all 182 coarse readings. The denser observations separated them in 81 cases, including 29 where the first coarse detections coincided. [Export the paired samples](tests/Measure-BillPieces.ps1) with `-ChecksFolder` pointing to the test build. The [figure](bill-contrast.svg) uses Pellet, fill 1, start 37, approach 3, from 7.00 to 7.04 s.
+
+**Bounds.** At the first sample, A can be anywhere from zero to one. During a hold, R decays by exp(−Δt / 40 ms). For unequal samples we allow one switch anywhere between them and evaluate both extremes. Equal samples assume a hold. A brief touch between two misses can therefore go undetected. A gap over 100 ms, a changed fill or missing regional evidence restarts the estimate. A corrected frame replaces the earlier reading at that time.
+
+An [independent calculation](tests/BillAdaptationChecks.cs) evolved A directly in 8,748 endpoint cases covering 256 input sequences. It agreed with the bounds to within 10⁻¹². The bounds depend on the assumed contact history and time constant.
+
 ## Which clock predicts the sighting
 
 [Comparing attributes in Alex’s study](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) inspired a control where we kept one visual attribute fixed. The clocks and delays here are software choices. In the [synthetic sequences](tests/AcousticTimingChecks.cs), one detector class appeared after each of 128 sounds. A took 0.9 seconds to decode and B took 0.1. In the first two runs only the time reference changed.

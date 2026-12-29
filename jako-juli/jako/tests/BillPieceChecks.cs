@@ -55,7 +55,9 @@ namespace Tunek
             return c;
         }
         static void BillPieceChecks(){
+            BillAdaptationChecks();
             var rows=BillPieceRows();
+            BillRateChecks(rows);
             int split=0,one=0,many=0,bed=0,mixed=0,noneAcross=0,oneAcross=0,manyAcross=0;
             for(int i=0;i<rows.Length;i+=2){
                 var start=rows[i];var r=rows[i+1];
@@ -106,12 +108,13 @@ namespace Tunek
             Check(!a.Contact.HasValue&&!a.CommonPieces.HasValue&&!a.SampleSpan.HasValue,"Duyusal kayıt sıfırlanınca tane bilgisi kalmıyor");
         }
         // Static samples at the first positive frame and at the first full
-        // dip. The same 25 Hz sampling schedule for all bowl compositions.
+        // dip on a 25 Hz grid. Both sensors see identical sampled geometry
+        // there. One also sees the three intervening 100 Hz observations.
         static double[][] BillPieceRows(){
             var rows=new List<double[]>();
             var home=new PerchFurniture();
             var model=new Plumage();
-            const int hz=25;
+            const int hz=100;
             for(int mix=0;mix<6;mix++)
             foreach(double amount in new[]{1.0,20,39}){
                 if(mix>=4&&amount!=20)continue;
@@ -126,16 +129,26 @@ namespace Tunek
                     home.Update(b,motion);
                     bool measuring=false,found=false;
                     var signal=b.Attention.Bill;
+                    var dense=new BillSense();
+                    int firstFixed=-1,firstFlexible=-1;
                     for(int i=0;i<15*hz;i++){
                         double age=i/(double)hz;
                         b.Elapsed=(int)age;b.Time=onset+b.Elapsed;b.Fraction=age-b.Elapsed;
                         motion.Sample(b,onset+age,true);
-                        if(motion.Dip==0){measuring=true;found=false;signal.Clear();continue;}
+                        if(motion.Dip==0){
+                            measuring=true;found=false;signal.Clear();dense.Clear();
+                            firstFixed=firstFlexible=-1;
+                            continue;
+                        }
                         if(!measuring)continue;
                         model.PoseJaw(motion.Gape);
                         var pose=FeedingPose.HeadTransform(motion);pose.Append(FeedingPose.BodyTransform(motion));
                         BillContact c;
                         bool any=home.BillOverlap(model.Bill,pose,true,out c);
+                        dense.Observe(onset+age,FeedingPose.Tip(motion),home,0,any,null,c);
+                        if(firstFixed<0&&(c.FixedPieces>0||(c.Bed&BillParts.Fixed)!=0))firstFixed=i;
+                        if(firstFlexible<0&&(c.FlexiblePieces>0||(c.Bed&BillParts.Flexible)!=0))firstFlexible=i;
+                        if(i%4!=0)continue;
                         if(any!=c.Any||any!=home.BillOverlap(model.Bill,pose))
                             throw new Exception("Inconsistent bill overlap");
                         signal.Observe(onset+age,FeedingPose.Tip(motion),home,0,any,null,c);
@@ -149,9 +162,14 @@ namespace Tunek
                             if(signal.CommonPieces!=common.Count)throw new Exception("Different piece identities");
                         }
                         if(found&&motion.Dip!=1)continue;
+                        var response=signal.Adaptation.Value;
+                        var a=response.Fixed;var d=response.Flexible;
+                        var denseA=dense.Adaptation.Value.Fixed;var denseD=dense.Adaptation.Value.Flexible;
                         rows.Add(new[]{(double)mix,amount,onset,dip,found?1:0,age,motion.Gape,
                             (double)c.Bed,c.FixedPieces,c.FlexiblePieces,c.SharedPieces,c.Pieces.Count.Value,
-                            signal.CommonPieces.Value,signal.SampleSpan.Value});
+                            signal.CommonPieces.Value,signal.SampleSpan.Value,
+                            a.Changed?1:0,a.Low,a.High,d.Changed?1:0,d.Low,d.High,
+                            denseA.Low,denseA.High,denseD.Low,denseD.High,firstFixed,firstFlexible});
                         if(motion.Dip==1){
                             if(!found)throw new Exception("No observation before full dip");
                             dip++;measuring=false;

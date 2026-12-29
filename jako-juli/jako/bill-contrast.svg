@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1064" height="382" viewBox="0 0 1064 382" role="img" aria-labelledby="title detail">
+<title id="title">Two parts of the same model bill, sampled at two rates</title>
+<desc id="detail">I is fixed and II flexes. On the left, solid dots mark food intersections. Empty circles mark misses. The shorter interval reveals 20 ms between first detections. On the right, the estimated contrasts at 40 ms separate when both groups are sampled more frequently.</desc>
+<rect width="1064" height="382" rx="20" fill="#f3f6f6"/>
+<rect x="14" y="89" width="1036" height="126" rx="14" fill="#ffffff"/>
+<rect x="14" y="236" width="1036" height="126" rx="14" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="middle" fill="#203443">
+<g font-size="19" font-weight="bold">
+<text x="348" y="32">Δt (ms)</text>
+<text x="809" y="32">R = c − A</text>
+</g>
+<path d="M561 16V363" fill="none" stroke="#c7d7dc" stroke-width="1.5"/>
+<text x="188" y="67">0</text>
+<path d="M188 89v126 M188 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="615" y="67">0</text>
+<path d="M615 89v126 M615 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="268" y="67">10</text>
+<path d="M268 89v126 M268 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="712" y="67">0.25</text>
+<path d="M712 89v126 M712 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="348" y="67">20</text>
+<path d="M348 89v126 M348 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="809" y="67">0.5</text>
+<path d="M809 89v126 M809 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="428" y="67">30</text>
+<path d="M428 89v126 M428 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="906" y="67">0.75</text>
+<path d="M906 89v126 M906 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="508" y="67">40</text>
+<path d="M508 89v126 M508 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="1003" y="67">1</text>
+<path d="M1003 89v126 M1003 236v126" fill="none" stroke="#e0e7e9" stroke-width="1.5"/>
+<text x="69" y="158" font-weight="bold" font-size="20">25 Hz</text>
+<g fill="#006c73">
+<text x="137" y="127" font-size="20" font-weight="bold">I</text>
+<path d="M188 121H508" stroke="#c3d1d6" stroke-dasharray="3 5" stroke-width="2"/>
+<circle cx="188" cy="121" r="8" fill="#ffffff" stroke="#006c73" stroke-width="3"/>
+<circle cx="508" cy="121" r="8" fill="#006c73" stroke="#006c73" stroke-width="3"/>
+<rect x="757.737" y="115" width="245.263" height="12" rx="6"/>
+<path d="M757.737 110v22 M1003 110v22" stroke="#006c73" stroke-width="3"/>
+<text x="745.737" y="127" text-anchor="end">0.368</text>
+<text x="1015" y="127" text-anchor="start">1</text>
+</g>
+<g fill="#99531b">
+<text x="137" y="188" font-size="20" font-weight="bold">II</text>
+<path d="M188 182H508" stroke="#c3d1d6" stroke-dasharray="3 5" stroke-width="2"/>
+<circle cx="188" cy="182" r="8" fill="#ffffff" stroke="#99531b" stroke-width="3"/>
+<circle cx="508" cy="182" r="8" fill="#99531b" stroke="#99531b" stroke-width="3"/>
+<rect x="757.737" y="176" width="245.263" height="12" rx="6"/>
+<path d="M757.737 171v22 M1003 171v22" stroke="#99531b" stroke-width="3"/>
+<text x="745.737" y="188" text-anchor="end">0.368</text>
+<text x="1015" y="188" text-anchor="start">1</text>
+</g>
+<text x="69" y="305" font-weight="bold" font-size="20">100 Hz</text>
+<g fill="#006c73">
+<text x="137" y="274" font-size="20" font-weight="bold">I</text>
+<path d="M188 268H508" stroke="#c3d1d6" stroke-dasharray="3 5" stroke-width="2"/>
+<circle cx="188" cy="268" r="8" fill="#ffffff" stroke="#006c73" stroke-width="3"/>
+<circle cx="268" cy="268" r="8" fill="#ffffff" stroke="#006c73" stroke-width="3"/>
+<circle cx="348" cy="268" r="8" fill="#006c73" stroke="#006c73" stroke-width="3"/>
+<circle cx="428" cy="268" r="8" fill="#006c73" stroke="#006c73" stroke-width="3"/>
+<circle cx="508" cy="268" r="8" fill="#006c73" stroke="#006c73" stroke-width="3"/>
+<rect x="798.278" y="262" width="52.056" height="12" rx="6"/>
+<path d="M798.278 257v22 M850.334 257v22" stroke="#006c73" stroke-width="3"/>
+<text x="786.278" y="274" text-anchor="end">0.472</text>
+<text x="862.334" y="274" text-anchor="start">0.607</text>
+</g>
+<g fill="#99531b">
+<text x="137" y="335" font-size="20" font-weight="bold">II</text>
+<path d="M188 329H508" stroke="#c3d1d6" stroke-dasharray="3 5" stroke-width="2"/>
+<circle cx="188" cy="329" r="8" fill="#ffffff" stroke="#99531b" stroke-width="3"/>
+<circle cx="268" cy="329" r="8" fill="#ffffff" stroke="#99531b" stroke-width="3"/>
+<circle cx="348" cy="329" r="8" fill="#ffffff" stroke="#99531b" stroke-width="3"/>
+<circle cx="428" cy="329" r="8" fill="#ffffff" stroke="#99531b" stroke-width="3"/>
+<circle cx="508" cy="329" r="8" fill="#99531b" stroke="#99531b" stroke-width="3"/>
+<rect x="917.175" y="323" width="85.825" height="12" rx="6"/>
+<path d="M917.175 318v22 M1003 318v22" stroke="#99531b" stroke-width="3"/>
+<text x="905.175" y="335" text-anchor="end">0.779</text>
+<text x="1015" y="335" text-anchor="start">1</text>
+</g>
+</g>
+</svg>

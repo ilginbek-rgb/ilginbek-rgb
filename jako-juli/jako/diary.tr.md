@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gaganın hangi bölümü önce değdi?
+
+Saniyede 25 örneğe bakınca Jako’nun gagasındaki iki bölüm yeme aynı anda değmiş gibi görünüyordu. Aradaki üç kareye de bakınca modelin sabit bölümünün yeme önce ulaştığını gördük. Esneyen bölümün ilk kesişmesi 20 milisaniye sonraki karede belirdi.
+
+![25 Hz’de iki bölüm de ilk kez 40. milisaniyede yemle kesişiyor. 100 Hz’de I için ilk kesişme 20, II için 40 milisaniyede. Sağdaki aralıklar ayrışıyor.](bill-contrast.svg)
+
+Solda dolu noktalar, sabit (I) ve esneyen (II) bölümlerin yemle kesiştiği örnekleri gösteriyor. Sağdaki çubuklar 40. milisaniyede [duyusal sinyalin](biology.tr.md#temasa-uyum) alabileceği değerleri gösteriyor. Bu örnek, ayrı bir kopyada hesapladığımız [182 yapay yaklaşmadan biri](research.tr.md#tek-gagada-iki-bölge). Yeni duyu kaydı beslenmeye müdahale etmiyor.
+
 ## 29 Aralık 2026 · Ses neyi öngörüyordu?
 
 128 örneğin hepsinde nesne, ses bittikten tam 3,5 saniye sonra göründü. Yine de model iki ses için farklı zamanlar öngörebildi. Seslerden birinin çözümlenmesi daha uzun sürüyordu. Süreyi sesin bittiği andan başlatınca 128 görünüm de aynı zaman aralığına düştü. Görünüm zamanlarını gerçekten değiştirdiğimizde ilişki geri geldi. [Üç karşılaştırmaya bak](research.tr.md#görünüm-zamanını-hangi-saat-öngörüyor).

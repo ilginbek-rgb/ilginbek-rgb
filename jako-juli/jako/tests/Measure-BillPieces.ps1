@@ -1,5 +1,6 @@
 # Static fixture only. Two samples per approach, with continuity
 # calculated over the intervening 25 Hz frames in the test build.
+# Dense columns also use the three extra frames per 40 ms interval.
 param([Parameter(Mandatory=$true)][string]$ChecksFolder)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -22,5 +23,17 @@ foreach ($row in $probe.Invoke($null, @())) {
         DistinctPieces = [int]$row[11]
         PresentEverySample = [int]$row[12]
         SampleSpanSeconds = $row[13]
+        FixedChanged = [bool]$row[14]
+        FixedLow = $row[15]
+        FixedHigh = $row[16]
+        FlexibleChanged = [bool]$row[17]
+        FlexibleLow = $row[18]
+        FlexibleHigh = $row[19]
+        DenseFixedLow = $row[20]
+        DenseFixedHigh = $row[21]
+        DenseFlexibleLow = $row[22]
+        DenseFlexibleHigh = $row[23]
+        DenseFirstFixedSeconds = $(if ($row[24] -ge 0) { $row[24] / 100 })
+        DenseFirstFlexibleSeconds = $(if ($row[25] -ge 0) { $row[25] / 100 })
     }
 }

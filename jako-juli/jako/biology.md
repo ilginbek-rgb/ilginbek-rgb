@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Adapting to contact
+
+**African grey.** [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) described papillae and associated nerves in the beaks of two grey parrots. [These anatomical observations](body-evidence.md) leave the response time open.
+
+**Comparative evidence.** In an isolated preparation from duck embryos, all ten neurons that responded to a step indentation of the bill showed rapid adaptation. [Schneider and colleagues, Fig. 1F–G](https://bpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/1/443/files/2017/12/Schneider-Anderson-et-al-PNAS-2017-1bnyk78.pdf#page=2). This suggests studying changes in contact separately from sustained contact. The two species and preparations differ.
+
+**Model.** The [two channels](src/BillAdaptation.cs) follow the fixed and flexible parts of the graphics mesh. They do not map directly to the upper and lower mandibles. Each input c equals one while that region intersects any food surface and zero otherwise. A reference A relaxes toward c with a 40 ms time constant chosen for this comparison. The signal R = c − A rises at contact and turns negative on release. Its magnitude fades during a hold. A change of food piece within a region can leave the input unchanged.
+
+The [action tooltip](src/CareReading.cs) shows estimated ranges after an observed change. A dash means no change has yet been seen in that channel. These values have no units of pressure or neural firing rate. The [observation](src/BillSense.cs) stays in the session.
+
 ## Sixty seconds in balance
 
 For a reference mass of one kilogram, the [synthetic input](tests/BalancedExposureChecks.cs) supplies 4 W from an oxygen flow of 1 mL/s. Work, dry heat loss and evaporation account for 0.5, 1.5 and 2 W. Drinking and metabolic water supply 0.25 and 1 mg/s. Other losses and evaporation remove 0.25 and 1 mg/s. Both net rates are exactly zero. We chose these binary fractions for arithmetic checks. They carry no species calibration.

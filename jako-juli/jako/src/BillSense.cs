@@ -22,9 +22,11 @@ namespace Tunek
             internal object Fill;
             internal double? Last,Low,High,Peak;
             internal BillContact? Contact;
+            internal BillAdaptation? Adaptation;
             internal BillPieces Common;
             internal double Since;
             internal void Next(double time,object fill,bool? overlap,double? clearance,BillContact? contact){
+                Adaptation=BillAdaptation.Next(Fill==fill?Adaptation:null,time-At,overlap,contact);
                 // Only a piece present in every measured sample survives.
                 // Co-occurrence on two neighbours cannot bridge a switch.
                 if(overlap==true&&contact.HasValue&&contact.Value.Any){
@@ -50,6 +52,7 @@ namespace Tunek
         }
         Sample priorPatch,currentPatch;
         internal BillContact? Contact {get{return currentPatch.Contact;}}
+        internal BillAdaptation? Adaptation {get{return currentPatch.Adaptation;}}
         internal int? CommonPieces {get{return Contact.HasValue?currentPatch.Common.Count:null;}}
         internal double? SampleSpan {get{return Contact.HasValue?(double?)(stamp-currentPatch.Since):null;}}
         internal double? LastPatch {get{return currentPatch.Last;}}

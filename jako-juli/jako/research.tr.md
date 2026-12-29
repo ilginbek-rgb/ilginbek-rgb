@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tek gagada iki bölge
+
+[182 yapay yaklaşmada](tests/BillPieceChecks.cs) her 10 milisaniyede bir ölçüm yaptık. İkinci gözlemciye her dört örnekten birini verdik. Karşılaştırma anlarında ikisi de aynı geometriyi gördü. 25 Hz’de iki bölgenin yemle ilk kesişmesi 110 kez aynı kareye denk geldi. 100 Hz’de bu sayı 18’e düştü. Kalan 164 örnekte önce sabit bölümün kesişmesi görüldü.
+
+| İlk kesişme kareleri arasındaki süre | 0 ms | 10 ms | 20 ms | 30 ms | 40 ms |
+|---|---:|---:|---:|---:|---:|
+| 25 Hz | 110 | — | — | — | 72 |
+| 100 Hz | 18 | 83 | 58 | 18 | 5 |
+
+Gaganın 25 Hz’lik dizide en derin konuma ilk ulaştığı karede [iki sinyalin aralıkları](biology.tr.md#temasa-uyum) 182 örneğin hepsinde örtüşüyordu. Ara kareleri de hesaba katınca 81 örnekte aralıklar ayrıştı. Bunların 29’unda ilk kesişmeler seyrek ölçümde aynı kareye denk gelmişti. [Eşleştirilmiş ölçümleri almak için](tests/Measure-BillPieces.ps1) `-ChecksFolder` ile test derlemesinin klasörünü belirt. [Şekil](bill-contrast.svg) pelet, doluluk 1, başlangıç 37, üçüncü yaklaşmanın 7,00 ile 7,04 saniye arasını gösteriyor.
+
+**Sınırlar.** İlk örnekte A sıfırla bir arasında herhangi bir değer alabilir. Durum sabitken R, exp(−Δt / 40 ms) katsayısıyla azalır. İki örnek farklıysa arada bir kez değişim olduğunu varsayıp iki uç zamanı da hesaplıyoruz. Örnekler aynıysa durumun değişmediğini varsayıyoruz. Bu yüzden iki boş kare arasındaki kısa bir temas gözden kaçabilir. 100 milisaniyeyi aşan boşluk, yem yüzeyinin değişmesi veya bölge bilgisinin eksilmesi hesabı başa alıyor. Aynı andaki düzeltme önceki ölçümün yerini alıyor.
+
+[Bağımsız hesap](tests/BillAdaptationChecks.cs) 256 girdi dizisindeki 8.748 uç durumda A değerini doğrudan izledi. İki yöntemin aynı sınır için verdiği değerler arasındaki fark 10⁻¹²’den küçüktü. Bu sınırlar varsaydığımız temas geçmişine ve zaman sabitine bağlı.
+
 ## Görünüm zamanını hangi saat öngörüyor
 
 [Alex’in nesne özelliklerini karşılaştırdığı çalışmadan](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) esinlenerek görsel bir özelliği sabit tuttuk. Süreleri ve gecikmeleri yazılımı sınamak için seçtik. [Yapay dizilerde](tests/AcousticTimingChecks.cs) 128 sesin her birinden sonra aynı nesne sınıfı göründü. A sesinin çözülmesi 0,9 saniye, B sesinin çözülmesi 0,1 saniye sürdü. İlk iki dizide yalnızca süreyi başlattığımız an değişti.

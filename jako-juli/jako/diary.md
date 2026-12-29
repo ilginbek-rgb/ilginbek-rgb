@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Which part touched first?
+
+At 25 samples a second, two parts of Jako’s model bill seemed to meet the food at the same instant. Three extra observations between those frames showed that the fixed part reached the food first. The flexible part followed 20 milliseconds later in the sampled images.
+
+![At 25 Hz both groups first register at 40 ms. At 100 Hz group I registers at 20 ms and group II at 40 ms. The two ranges on the right separate.](bill-contrast.svg)
+
+On the left, filled dots mark intersections for the fixed region (I) and flexible region (II). On the right, the bars show the range of possible [sensory signals](biology.md#adapting-to-contact) at 40 ms. This was [one of 182 simulated approaches](research.md#two-regions-of-one-bill) in an isolated build. The new sensory trace has no control over feeding.
+
 ## 29 December 2026 · What did the sound predict?
 
 An object appeared exactly 3.5 seconds after each of 128 sounds. The model still predicted different arrival times for the two sound labels. One label took longer to decode. Measuring from the end of the sound put all 128 sightings in the same time interval. The association returned when we actually changed the arrival times. [See the three comparisons](research.md#which-clock-predicts-the-sighting).

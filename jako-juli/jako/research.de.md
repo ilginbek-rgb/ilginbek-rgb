@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Bereiche eines Schnabels
+
+Wir erfassten [182 simulierte Annäherungen](tests/BillPieceChecks.cs) im Abstand von 10 ms. Ein zweiter Beobachter erhielt jede vierte Messung. An den Vergleichszeitpunkten sahen beide dieselbe Geometrie. Bei 25 Hz fiel die erste Überschneidung beider Bereiche mit dem Futter 110 Mal ins selbe Bild. Bei 100 Hz geschah das 18 Mal. In den übrigen 164 Fällen registrierten wir den festen Bereich zuerst.
+
+| Zeit zwischen den ersten Treffern | 0 ms | 10 ms | 20 ms | 30 ms | 40 ms |
+|---|---:|---:|---:|---:|---:|
+| 25 Hz | 110 | — | — | — | 72 |
+| 100 Hz | 18 | 83 | 58 | 18 | 5 |
+
+Als der Schnabel im 25-Hz-Raster erstmals die tiefste Position erreichte, überlappten sich die [beiden Signalbereiche](biology.de.md#anpassung-an-berührung) in allen 182 Fällen. Die zusätzlichen Messungen trennten die Bereiche in 81 Fällen. Darunter waren 29 mit gleichzeitigem erstem Treffer im gröberen Raster. Für den [Export der Messpaare](tests/Measure-BillPieces.ps1) unter `-ChecksFolder` das Verzeichnis des Testprogramms angeben. Die [Abbildung](bill-contrast.svg) zeigt Pellet, Füllstand 1, Start 37, dritte Annäherung, von 7,00 bis 7,04 s.
+
+**Grenzen.** Beim ersten Bild kann A jeden Wert zwischen null und eins annehmen. Bei gleichbleibendem Zustand klingt R mit dem Faktor exp(−Δt / 40 ms) ab. Bei unterschiedlichen Messungen erlauben wir einen Wechsel innerhalb des Intervalls und berechnen beide zeitlichen Extremfälle. Bei gleichen Messungen nehmen wir einen konstanten Zustand an. Eine kurze Berührung zwischen zwei leeren Bildern kann so unentdeckt bleiben. Nach einer Lücke von mehr als 100 ms, einer veränderten Futteroberfläche oder fehlenden Angaben zum Kontaktbereich beginnt die Schätzung neu. Eine Korrektur zum selben Zeitpunkt ersetzt die vorige Messung.
+
+Eine [unabhängige Rechnung](tests/BillAdaptationChecks.cs) verfolgte A direkt in 8.748 Extremfällen aus 256 Eingangsfolgen. Die Abweichung zwischen den Verfahren lag für jede Grenze unter 10⁻¹². Die Grenzen hängen vom angenommenen Kontaktverlauf und von der Zeitkonstante ab.
+
 ## Welche Uhr sagt die Sichtung voraus
 
 Angeregt durch [Alex’ Vergleich von Objekteigenschaften](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) hielten wir ein visuelles Merkmal konstant. Die Zeitfenster und Verzögerungen wählten wir für die Softwareprüfung. In den [synthetischen Folgen](tests/AcousticTimingChecks.cs) erschien nach jedem der 128 Laute dieselbe Objektklasse. Für die Erkennung von A brauchte das System 0,9 Sekunden, für B 0,1. In den ersten beiden Durchläufen änderte sich nur der Zeitbezug.
