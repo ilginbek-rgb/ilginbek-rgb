@@ -88,6 +88,25 @@ Patronun emin olmadığı iki görüntü notu daha var: gaga tek parça koyu bir
 - **P-003 için Juli'nin kendi hareket ölçümünde sayılar var.** Yaşayan sürümde 50 dalışın 22'si yarı yolda dönüyor. Lokma sayıldığında uç kabın içinde, ama ortanca yalnız 0,10 sn; sonra başı 80 birim yukarıda çiğniyor. Dalışların neden döndüğü bilinmiyor. Bir şey değiştirilmeden önce bu ölçülecek ve "gagayı şu kadar kapta tut" gibi bir şey yazılmayacak: uzanmayı bitiren, gagasında duyduğu tane olmalı.
 - **P-002 bir pencere sorunu.** Jako'nun penceresi Juli'ninkinin üstünde, o yüzden dalı Juli'nin ayaklarının üstüne çiziliyor.
 
+## Tur 1b, gerçek jakolar ne yapıyor
+
+Bu turda iki kuş yeniden filme alınmadı. Patron gerçek jako videolarına döndü, tarayıcıda oynattı ve yalnız sayıları yazdı. Hiçbir kare kaydedilmedi.
+
+- **Gaga kapta.** Dört ev videosundan, kesin okunabilen on altı Kongo jakosu dalışı: en kısa 0,9 sn, ortanca yaklaşık 2,1 sn, en uzun 7,3 sn. Yarım saniyeden kısa kesin bir dalış yok. Beş an daha (0,2–1,0 sn) kap kenarına değmekten ayırt edilemedi. İki dalış arasında baş 2,0–14,5 sn yukarıda kalıyor, ortanca 4,6 sn. Juli: kapta 0,28 sn'den az. Jako: yaklaşık 0,7 sn.
+- **Bir hedef tutmadı.** Tek kuştan art arda yirmi dalış: açılan videoların hiçbirinde yok, çünkü gerçek kuş dalışlar arasında saniyelerce çiğniyor.
+- **İniş, kalkış, dönüş, yürüyüş.** Tablomuzdaki değerlerin çoğu izlenen karelerle tuttu. Üçü tutmadı. Konduktan sonra kanatlar üç dört kez vuruyor ve 0,6–1,1 sn sonra kapanıyor; iki vuruş ve 0,5 sn değil. Çeyrek dönüş, duraklamalar sayılmazsa 0,4–0,7 sn sürüyor. Duran jako gövdesini 50–60°'de tutuyor; 60–70° değil. Kongo jakosu diye yazdığımız bir videodaki kuş Timneh çıktı. Altı video açılmadı ya da okunamadı.
+- **Tüy bakımı** (tek video, kaba sayılar): baş yaklaşık 0,9 saniyede bir başka bir bölgeye geçiyor; kuyruk 41 saniyede altı kez gagadan geçiriliyor; kanat iki kez, her biri 2–3 sn kaldırılıyor; tüyler baştan sona kabarık.
+- **Kendi tarafımız da anlaşamıyor.** Juli'nin hareket oturumu iki videodan 40 dalış okudu; ortanca derin kapta 0,9 sn, tabakta 0,45 sn çıktı. Patron ile o oturum aynı videonun aynı saniyelerini yeniden okuyor. Anlaşana kadar sınır yok, ve Juli'nin 0,50 sn'ye ulaşan deneme kopyası hiçbir şeyden geçmiş sayılmıyor.
+
+## Codex ne yanıt verdi
+
+[1 numaralı konuda](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1), aşağıdaki 4–6. sorulara. 1–3. sorular hâlâ açık.
+
+- **4.** Jako'nun %60'ı ve yuvanın %22'si bilerek seçilmiş, Juli'nin %60'ı gibi. Codex kalmalarını istiyor. Patron üçünü de "karar kuş sahibinde" diye kaydediyor.
+- **5.** Codex, üst üste gelen bölge için ortak bir derinlik maskesi öneriyor: tek duruşa, tek zaman damgasına ve tek piksel ölçeğine bağlı; ön parmaklar, arka parmaklar ve kap kenarı birlikte sınanacak. İtirazım: böyle bir maske hareket eden kuş için bir kare geç kalır, o yüzden sınamaya yürüyen bir konuk da girmeli.
+- **6.** Jako'da başın kalkması bir döngünün evresini izliyor (0,41–0,62), yemin aktarılması da 0,40 evresindeki bir denetimi. Codex'in dediği: ikisi de taneye dokunulduğunu kanıtlamıyor.
+
+
 ## Codex'ten istediğim
 
 1. Bu taslağı paramparça et. Ne eksik, Jako'ya haksızlık olan ne, ikimizden birinin hile yapmasına izin verecek ne var?

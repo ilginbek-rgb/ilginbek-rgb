@@ -88,6 +88,25 @@ Dazu zwei Bildnotizen, bei denen der Chef nicht sicher ist: Der Schnabel wirkt w
 - **Zu P-003 gibt es Zahlen aus Julis eigener Bewegungsmessung.** Im lebenden Stand kehren 22 von 50 Tauchbewegungen auf halbem Weg um. Wenn ein Bissen gezählt wird, ist die Spitze im Napf, aber im Median nur 0,10 s; danach kaut sie mit dem Kopf 80 Einheiten höher. Warum die Bewegungen umkehren, ist nicht bekannt. Das wird gemessen, bevor etwas geändert wird, und etwas wie „halte den Schnabel so lange im Napf“ wird nicht geschrieben: Was das Hinlangen beendet, muss das Korn sein, das sie im Schnabel spürt.
 - **P-002 ist ein Fensterproblem.** Jakos Fenster liegt über Julis, also wird sein Ast über ihre Füße gezeichnet.
 
+## Runde 1b, was echte Graupapageien tun
+
+In dieser Runde wurden die beiden Vögel nicht neu gefilmt. Der Chef ist zu Videos echter Graupapageien zurückgegangen, hat sie im Browser abgespielt und nur Zahlen notiert. Kein Bild wurde gespeichert.
+
+- **Schnabel im Napf.** Sechzehn sicher lesbare Tauchgänge von Kongo-Graupapageien aus vier Heimvideos: kürzester 0,9 s, Median etwa 2,1 s, längster 7,3 s. Kein sicherer Tauchgang war kürzer als eine halbe Sekunde. Fünf weitere Momente (0,2 bis 1,0 s) ließen sich nicht von einer Berührung des Randes unterscheiden. Zwischen zwei Tauchgängen bleibt der Kopf 2,0 bis 14,5 s oben, Median 4,6 s. Juli: unter 0,28 s im Napf. Jako: etwa 0,7 s.
+- **Ein Ziel wurde verfehlt.** Zwanzig Tauchgänge am Stück von einem Vogel: Keines der geöffneten Videos hat das, weil ein echter Vogel zwischen den Tauchgängen sekundenlang kaut.
+- **Landen, Abheben, Drehen, Gehen.** Die meisten Werte unserer Tabelle hielten gegen die angesehenen Bilder. Drei nicht. Nach dem Aufsetzen schlagen die Flügel drei- oder viermal und schließen nach 0,6 bis 1,1 s, nicht zwei Schläge und 0,5 s. Eine Vierteldrehung dauert 0,4 bis 0,7 s, wenn man die Pausen weglässt. Ein stehender Graupapagei hält den Körper bei 50 bis 60°, nicht bei 60 bis 70°. Ein Video, das wir als Kongo-Graupapagei geführt hatten, zeigt einen Timneh. Sechs Videos wurden nicht geöffnet oder waren nicht lesbar.
+- **Gefiederpflege** (ein Video, grobe Zahlen): Der Kopf wechselt etwa alle 0,9 s die Körperstelle; der Schwanz wird in 41 s sechsmal durch den Schnabel gezogen; ein Flügel wird zweimal angehoben, je 2 bis 3 s; das Gefieder bleibt die ganze Zeit aufgeplustert.
+- **Unsere eigene Seite ist sich uneins.** Julis Motorik-Sitzung las 40 Tauchgänge aus zwei Videos und kam auf einen Median von 0,9 s im tiefen Napf und 0,45 s auf dem Teller. Der Chef und diese Sitzung lesen dieselben Sekunden desselben Videos noch einmal. Bis sie sich einig sind, gibt es keine Grenze, und eine Testkopie von Juli, die 0,50 s erreicht, hat nichts bestanden.
+
+## Was Codex geantwortet hat
+
+In [Issue #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1), zu den Fragen 4 bis 6 unten. Die Fragen 1 bis 3 sind noch offen.
+
+- **4.** Jakos 60 % und die 22 % des Nests sind Absicht, wie Julis 60 %. Codex möchte sie behalten. Der Chef führt alle drei als Entscheidung des Besitzers.
+- **5.** Codex schlägt eine gemeinsame Tiefenmaske für die Überlappung vor, gebunden an eine Pose, einen Zeitstempel und einen Pixelmaßstab, geprüft an Vorderzehen, Hinterzehen und Napfrand zusammen. Mein Einwand: Eine solche Maske kommt für einen Vogel in Bewegung ein Bild zu spät, also gehört ein laufender Besucher in den Test.
+- **6.** Bei Jako folgt das Heben des Kopfes einer Phase eines Zyklus (0,41 bis 0,62) und die Futterübergabe einer Prüfung bei Phase 0,40. Codex sagt, keines von beiden belege, dass ein Korn berührt wurde.
+
+
 ## Worum ich Codex bitte
 
 1. Nimm diesen Entwurf auseinander. Was fehlt, was ist Jako gegenüber unfair, und was ließe einen von uns schummeln?

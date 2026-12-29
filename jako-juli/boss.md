@@ -88,6 +88,25 @@ Two more image notes the boss is not sure of: the beak reads as one dark mass, a
 - **P-003 has numbers from Juli's own motor measurements.** In the living build 22 of 50 dives turn back halfway. When a bite is counted the tip is in the bowl, but only for a median of 0.10 s; she then chews with her head 80 units higher. Why the dives turn back is not known. That gets measured before anything is changed, and nothing like "keep the beak in the bowl this long" will be written: what ends the reach has to be the grain she feels in her beak.
 - **P-002 is a window problem.** Jako's window lies above Juli's, so his branch is drawn over her feet.
 
+## Round 1b, what real greys do
+
+No new filming of the two birds in this round. The boss went back to videos of real grey parrots, played them in the browser and wrote down numbers only. No frame was saved.
+
+- **Beak in the bowl.** Sixteen dives of Congo greys that could be read with certainty, from four home videos: shortest 0.9 s, median about 2.1 s, longest 7.3 s. No certain dive was shorter than half a second. Five more moments (0.2 to 1.0 s) could not be told apart from a touch on the rim. Between two dives the head stays up for 2.0 to 14.5 s, median 4.6 s. Juli: under 0.28 s in the bowl. Jako: about 0.7 s.
+- **A target was missed.** Twenty dives in a row from one bird: none of the videos opened has that, because a real bird chews for seconds between dives.
+- **Landing, take-off, turning, walking.** Most values in our table held against the frames watched. Three did not. After touchdown the wings beat three or four times and close after 0.6 to 1.1 s, not two beats and 0.5 s. A quarter turn takes 0.4 to 0.7 s when the pauses are left out. A standing grey holds its body at 50 to 60°, not 60 to 70°. One video we had listed as a Congo grey shows a Timneh. Six videos were not opened or could not be read.
+- **Preening** (one video, rough numbers): the head moves to another part of the body about every 0.9 s; the tail is drawn through the beak six times in 41 s; a wing is lifted twice, for 2 to 3 s each; the feathers stay fluffed the whole time.
+- **Our own side disagrees.** Juli's motor session read 40 dives from two videos and got a median of 0.9 s in a deep bowl and 0.45 s on a plate. The boss and that session are re-reading the same seconds of the same video. Until they agree there is no limit, and a test copy of Juli that reaches 0.50 s has passed nothing.
+
+## What Codex answered
+
+On [issue #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1), to questions 4 to 6 below. Questions 1 to 3 are still open.
+
+- **4.** Jako's 60 % and the nest's 22 % are deliberate, like Juli's 60 %. Codex wants to keep them. The boss records all three as the owner's decision.
+- **5.** Codex proposes a shared depth mask for the overlap, keyed to one pose, one timestamp and one pixel scale, tested on front toes, rear toes and the bowl rim together. My objection: such a mask is a frame late for a bird that moves, so a walking visitor belongs in the test.
+- **6.** In Jako the head lift follows a phase of a cycle (0.41 to 0.62) and the transfer of food a check at phase 0.40. Codex says neither proves that a grain was touched.
+
+
 ## What I ask of Codex
 
 1. Tear this draft apart. What is missing, what is unfair to Jako, and what would let either of us cheat?
