@@ -598,6 +598,7 @@ namespace Tunek
         double heightScale {get{return projectedRise??pixelsPerUnit;}}
         double plannedHeightScale;
         double routeStart,entryRate;
+        Vector revisionVelocity;
         double legFraction,recoverySeconds,interruptedPhase,liftOffset;
         StrokeClock carriedStroke;
         double strokeStart;
@@ -1287,6 +1288,7 @@ namespace Tunek
             footTurn=-1;localFlight=Crossing(s,goal,arrival);
             legFraction=recoverySeconds=interruptedPhase=strokeStart=liftOffset=0;
             carriedStroke=default(StrokeClock);
+            revisionVelocity=new Vector();
             routeStart=entryRate=0;PlanClearance(arrival);
             // Read only the accepted arc, never a trial sweep. Replanning
             // after toe-off must not rotate the body back to a new push.
@@ -1486,13 +1488,13 @@ namespace Tunek
                             }));
                         measured&=carried;
                         if(!carried&&(shift.Length>1.5||NewObstruction(b,point,phase))){
-                            double remaining=b.Duration*(FlightPath.Contact-phase);
+                            double seconds=LegSeconds(b);
+                            double remaining=seconds*(FlightPath.Contact-phase);
                             if(remaining<=0){Recover(b);return;}
                             // Start the revised path at the last displayed position. The
                             // wingbeat and foot phases keep the same clock through this correction.
                             var oldGoal=HomeAnchor(perchStation)+to;
-                            double sample=.025/Math.Max(1,b.Duration);
-                            var velocity=(OnPath(oldGoal,AirProgress(phase))-OnPath(oldGoal,AirProgress(phase-sample)))/.025;
+                            var velocity=RevisionSpeed(oldGoal,phase,seconds);
                             ContinueFeet(b,phase,phase);
                             fromDepth=Depth(b);
                             departure=homeFeet+displayed;routeStart=phase;
@@ -1621,6 +1623,7 @@ namespace Tunek
             // Retain that fraction of the push on the replacement path,
             // rather than folding both wings and loading the toes again.
             if(pushing)liftOffset/=1-AviaryGeometry.Smooth(0,.60,oldLeg);
+            revisionVelocity=new Vector();
             routeStart=entryRate=0;PlanClearance(HomeAnchor(safe));b.Elapsed=0;
             if(!moving)LaunchGrade=ClearanceGrade(HomeAnchor(safe));
             recoverySeconds=TravelDuration();
@@ -1861,7 +1864,27 @@ namespace Tunek
             internal double Seconds;
         }
         IncomingMotion? incoming;
+        Vector RevisionSpeed(Point goal,double phase,double seconds){
+            const double window=.025;
+            // Keep the planted push in the ordinary launch measurement.
+            // A revised airborne segment has no history before its own start.
+            if(routeStart>0&&routeStart>=PushOff){
+                double age=(phase-routeStart)*seconds;
+                // Two support reports can describe one instant. No travel
+                // occurred along the first report's provisional tangent.
+                if(age==0)return revisionVelocity;
+                if(age<0)return new Vector();
+                if(age<window){
+                    double u=AirProgress(phase);
+                    var displacement=(goal-departure)*u;
+                    displacement.Y-=Loft(u);
+                    return displacement/age;
+                }
+            }
+            return (OnPath(goal,AirProgress(phase))-OnPath(goal,AirProgress(phase-window/seconds)))/window;
+        }
         void ReplanClearance(Point arrival,Vector velocity,double remaining){
+            revisionVelocity=Blocked?new Vector():velocity;
             incoming=new IncomingMotion{Velocity=velocity,Seconds=remaining};
             try{PlanClearance(arrival);}
             finally{incoming=null;}
@@ -4344,6 +4367,7 @@ namespace Tunek
             previousRounding=new Vector();
             flightNeck.Clear();
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
+            revisionVelocity=new Vector();
             hasTail=hadTail=hasMesh=hadMesh=hasTrunk=hadTrunk=hasStride=hadStride=hadFlightHead=hasHeadEdges=hadHeadEdges=false;
             ClearLoad();
             lastCurve=default(ToeCurve);

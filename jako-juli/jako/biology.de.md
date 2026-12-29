@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Geschwindigkeit am Zwischenpunkt
+
+[Chin und Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) kombinierten Kraft- und Bewegungsmessungen an vier Sperlingspapageien der Art *Forpus coelestis*. Ihr [Modell des Abflugs](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) berücksichtigt Änderungen der kinetischen und der potenziellen Energie. Diese Studie liefert keine Kalibrierung für Graupapageien.
+
+Unser [separates Modell](src/FlightWork.cs) verwendet Geschwindigkeits- und Höhenintervalle in SI-Einheiten. Die Energie einer Punktmasse pro Kilogramm beträgt E = v²/2 + 9,81h. Wir addieren nur positive Änderungen von E. Dabei nehmen wir an, dass keine Energie von außen zugeführt wird und verlorene Energie später nicht wieder zur Verfügung steht. Aerodynamische Kosten, Flügelbewegungen und Muskelwirkungsgrad bleiben unberücksichtigt. Fehlende Spitzen können den tatsächlichen Bedarf erhöhen. Bildschirmpixel werden nicht in Watt umgerechnet.
+
+Für die kleinste Arbeit beginnen wir mit der höchsten zulässigen Anfangsenergie. Bei jedem Schritt halten wir dieses Niveau, falls möglich. Sonst wählen wir die nächste Grenze des neuen Intervalls. Ein früherer Anstieg könnte später höchstens denselben Betrag einsparen. Bei gleicher Höhe könnten zwei getrennte Rechnungen für 1 → [1, 3] → 3 m/s jeweils null Arbeit ergeben, wenn sie am Zwischenpunkt verschiedene Geschwindigkeiten ansetzen. Eine gemeinsame Geschwindigkeit erfordert mindestens 4 J/kg. [Eine vollständige Suche](tests/FlightWorkChecks.cs) bestätigte das Verfahren für 1.296 Folgen aus je vier Geschwindigkeitsintervallen.
+
+**Rechenbeispiel zu Wärme und Wasser.** Pro Kilogramm liefern V = 9–11 mL Sauerstoff 4V J und V mg Stoffwechselwasser. Wir setzen die Summe der übrigen Wasserterme einschließlich der Speicherung auf null. So verdunsten V mg Wasser und führen 2V J ab. Für trockenen Wärmeaustausch und gespeicherte Wärme zusammen veranschlagen wir mindestens 15 J. Die [gemeinsame Bilanz](src/HeatWaterBalance.cs) lässt höchstens 2V − 15 J für Arbeit übrig.
+
+| Von 1 auf 3 m/s | Untergrenze der Arbeit in J/kg | Vereinbare Verdunstung in mg/kg |
+|---|---:|---:|
+| 0,5 m sinken | 0 | 9–11 |
+| Gleiche Höhe | 4 | 9,5–11 |
+| 0,5 m steigen | 8,905 | Keine Lösung |
+
+Bei einer Untergrenze von null bleibt der tatsächliche Aufwand offen. [Die sechs Beispiele mit `-Work` exportieren](tests/Measure-Oxygen.ps1).
+
 ## Anpassung an Berührung
 
 **Graupapagei.** [Lessner und Kollegen](https://pubmed.ncbi.nlm.nih.gov/37253450/) beschrieben Papillen und zugehörige Nerven im Schnabel zweier Graupapageien. [Diese anatomischen Befunde](body-evidence.md) lassen die Reaktionszeit offen.

@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Der Ast bewegt sich erneut
+
+Wie kann ein Vogel im freien Raum fast zum Stillstand kommen? In einer [separaten Geometrieprüfung](research.de.md#wenn-sich-der-ast-erneut-bewegt) entfernte sich der Ast alle 10 Millisekunden um 2 Pixel. Die Anfangsgeschwindigkeit betrug 400 Pixel pro Sekunde. Die alte Rechnung verteilte den Weg von 10 Millisekunden auf 25. Nach zehn Aktualisierungen hatte das Modell 7,52 Pixel zurückgelegt. Mit der korrigierten Zeit waren es 41,10 Pixel, genau wie in der unabhängigen Rechnung.
+
+Die Desktopanwendung prüft den anderen Ast in Abständen von mindestens 250 Millisekunden. Bei einzelnen Meldungen in diesem Abstand ergaben beide Fassungen dasselbe Ergebnis. Die schnellere Folge erklärt keine konkrete Begegnung mit Juli. Die laufende Sitzung blieb unberührt.
+
+Mit separaten Eingaben in Metern und Sekunden prüften wir auch, [wie ein Steigflug die verfügbare Energie für die Kühlung verändert](biology.de.md#eine-geschwindigkeit-am-zwischenpunkt).
+
 ## 29. Dezember 2026 · Welcher Teil berührte das Futter zuerst?
 
 Bei 25 Messungen pro Sekunde schienen zwei Teile von Jakos Schnabelmodell das Futter gleichzeitig zu erreichen. Drei zusätzliche Aufnahmen zwischen diesen Bildern zeigten, dass der feste Teil zuerst ankam. Beim beweglichen Teil erfassten wir die erste Überschneidung 20 Millisekunden später.

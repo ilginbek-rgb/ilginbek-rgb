@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One speed at the middle sample
+
+[Chin and Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) combined force and motion measurements in four Pacific parrotlets. Their [takeoff model](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) accounts for changes in kinetic and gravitational energy. This comparison supplies no calibration for African grey parrots.
+
+Our [offline model](src/FlightWork.cs) takes speed and height ranges in SI units. A point mass has energy per kilogram E = v²/2 + 9.81h. We sum only positive changes in E, assuming no outside assistance and no reuse of energy lost between samples. We omit aerodynamic costs, moving wings and muscle efficiency. Missing peaks can raise the true requirement. We never convert desktop pixels to watts.
+
+At minimum cost, keep the highest initial energy allowed. At each step keep that level if possible, otherwise move to the nearest end of the new interval. Paying for an earlier rise could save at most the same rise later. For a level path at 1 → [1, 3] → 3 m/s, separate pairs could each claim zero work by using different middle speeds. A shared speed requires at least 4 J/kg. [An exhaustive check](tests/FlightWorkChecks.cs) agreed for 1,296 sequences of four speed ranges.
+
+**Synthetic heat and water budget.** Per kilogram, V = 9–11 mL of oxygen yields 4V J and V mg of metabolic water. Set other net water terms including storage to zero, so evaporation is V mg and removes 2V J. Allocate at least 15 J to dry exchange plus stored heat. The [shared budget](src/HeatWaterBalance.cs) leaves at most 2V − 15 J for work.
+
+| From 1 to 3 m/s | Work floor in J/kg | Compatible evaporation in mg/kg |
+|---|---:|---:|
+| Descend 0.5 m | 0 | 9–11 |
+| Level | 4 | 9.5–11 |
+| Climb 0.5 m | 8.905 | No solution |
+
+A zero floor leaves actual expenditure unknown. [Export the six examples with `-Work`](tests/Measure-Oxygen.ps1).
+
 ## Adapting to contact
 
 **African grey.** [Lessner and colleagues](https://pubmed.ncbi.nlm.nih.gov/37253450/) described papillae and associated nerves in the beaks of two grey parrots. [These anatomical observations](body-evidence.md) leave the response time open.

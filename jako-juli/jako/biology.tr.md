@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ara noktada tek hız
+
+[Chin ve Lentink](https://pubmed.ncbi.nlm.nih.gov/28560342/) *Forpus coelestis* türünden dört papağanda kuvvet ve hareket ölçümlerini bir araya getirdi. [Kalkış modelleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC5435416/pdf/#page=7) kinetik enerjiyle yerçekimi potansiyel enerjisindeki değişimleri hesaba katıyor. Bu çalışma Afrika grisine özgü katsayı vermiyor.
+
+[Oturumdan bağımsız model](src/FlightWork.cs) hız ve yükseklik aralıklarını metre ve saniye cinsinden alıyor. Noktasal kütlenin kilogram başına enerjisi E = v²/2 + 9,81h. Dışarıdan enerji gelmediğini ve örnekler arasında kaybedilen enerjinin tekrar kullanılamadığını varsayarak yalnızca pozitif değişimleri topluyoruz. Aerodinamik maliyetler, kanat hareketleri ve kas verimi bu hesapta yok. Arada gözden kaçan zirveler gerçek ihtiyacı artırabilir. Ekrandaki pikselleri vata çevirmiyoruz.
+
+En düşük işi bulmak için izin verilen en yüksek enerjiyle başlıyoruz. Her adımda bu düzey hâlâ mümkünse koruyoruz, değilse yeni aralığın en yakın ucuna geçiyoruz. Erken bir artışın ileride kazandırabileceği enerji en fazla o artış kadar. Sabit yükseklikte 1 → [1, 3] → 3 m/s dizisinin iki adımını ayrı ayrı ele alırsak aynı ara noktaya iki farklı hız verip iki kez sıfır iş bulabiliriz. Ara noktada tek hız kullanınca en az 4 J/kg gerekiyor. [Bağımsız tarama](tests/FlightWorkChecks.cs) dörder hız aralığından oluşan 1.296 dizide aynı sınırı verdi.
+
+**Yapay ısı ve su hesabı.** Bir kilogram için V = 9–11 mL oksijenden 4V J enerji ve V mg metabolik su elde edildiğini varsaydık. Vücutta tutulan su dâhil diğer su terimlerinin netini sıfır aldık. Böylece V mg su buharlaşıyor ve 2V J enerji götürüyor. Kuru ısı alışverişi ile depolanan ısının toplamına en az 15 J ayırınca [ortak hesapta](src/HeatWaterBalance.cs) işe en fazla 2V − 15 J kalıyor.
+
+| 1 m/s’den 3 m/s’ye | İşin alt sınırı (J/kg) | Hesapla uyumlu buharlaşma (mg/kg) |
+|---|---:|---:|
+| 0,5 m alçalma | 0 | 9–11 |
+| Sabit yükseklik | 4 | 9,5–11 |
+| 0,5 m yükselme | 8,905 | Çözüm yok |
+
+Alt sınırın sıfır olması gerçek harcamayı belirlemiyor. [Altı örneği `-Work` ile dışa aktar](tests/Measure-Oxygen.ps1).
+
 ## Temasa uyum
 
 **Afrika grisi.** [Lessner ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/37253450/) iki Afrika grisinin gagasındaki papillaları ve bunlara bağlı sinirleri inceledi. [Bu anatomik bulgulardan](body-evidence.md) tepki süresini çıkaramıyoruz.

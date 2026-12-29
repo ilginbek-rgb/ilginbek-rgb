@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A branch moves twice
+
+How could a bird almost stop in empty space? In a [geometry check](research.md#when-the-branch-moves-again), a branch moved 2 pixels farther away every 10 milliseconds. The initial speed was 400 pixels per second. The old calculation treated 10 milliseconds of travel as 25. After ten updates the model had advanced 7.52 pixels. With the corrected clock it advanced 41.10, matching the independent calculation.
+
+The desktop app normally checks the other perch at intervals of at least 250 milliseconds. Single reports at that interval gave the same result before and after the change. The faster example cannot explain a particular encounter with Juli. The running session was untouched.
+
+We also checked [how a climb changes the energy available for cooling](biology.md#one-speed-at-the-middle-sample) using separate inputs in metres and seconds.
+
 ## 29 December 2026 · Which part touched first?
 
 At 25 samples a second, two parts of Jako’s model bill seemed to meet the food at the same instant. Three extra observations between those frames showed that the fixed part reached the food first. The flexible part followed 20 milliseconds later in the sampled images.

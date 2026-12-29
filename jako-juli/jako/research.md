@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the branch moves again
+
+A [revised route](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) could be younger than the 25 ms used to estimate incoming velocity. The earlier position then stopped at the start of that route while the denominator stayed at 25 ms. Each new estimate fed the next one.
+
+[RoomTravel](src/RoomTravel.cs) now uses the time actually available, up to 25 ms, on a revised airborne segment. A replacement at the same instant reuses the incoming vector before projection. Otherwise a provisional turn could remove speed even though the body never moved along that turn. The original push, chosen grip, wing phase and foot reach are preserved.
+
+[Paired calculations](tests/FollowRailChecks.cs) start 800 px from touchdown with two seconds left. The branch moves 2 px away, closer or down per update. We vary direction, speed (250, 400 or 525 px/s) and rate (4, 25, 40, 50, 60, 100 or 120 Hz). Each series has ten updates, or three at 4 Hz. Half include a second report at the same time. A separate calculation evaluates the cubic displacement directly on each straight segment.
+
+| Cases exceeding 10⁻⁸ px or 10⁻⁸ px/s error | Earlier | Revised |
+|---|---:|---:|
+| 54 single reports at 4–40 Hz | 0 | 0 |
+| 72 single reports at 50–120 Hz | 72 | 0 |
+| 126 paired reports | 126 | 0 |
+
+In eight additional approaches with an obstacle, the new projection matched the measured displacement on the curved path, including four with depth. [Export with `-Rail`](tests/Measure-SupportEdge.ps1) using `-ChecksFolder` from an isolated test build. The [desktop poll](src/Host.cs#L267-L276) waits at least 250 ms between reads. The short intervals stress the geometry in isolation.
+
 ## Two regions of one bill
 
 We sampled [182 simulated dips](tests/BillPieceChecks.cs) every 10 ms and gave a second observer every fourth sample. Both read the same geometry at the same comparison times. At 25 Hz both regions first intersected food in the same frame 110 times. At 100 Hz they did so 18 times. In the remaining 164 cases the fixed part registered first.
@@ -99,7 +115,7 @@ The [fixture](tests/TimedSightChecks.cs) always shows the same class at second t
 
 ## Incoming speed and obstacle clearance
 
-[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504), a revised approach inherited the old speed factor during obstacle checks. Only afterwards did it use the incoming velocity. [RoomTravel](src/RoomTravel.cs) now projects the same 25 ms velocity estimate onto each candidate’s initial direction, scales it by the remaining time and divides by the candidate’s 3D length before checking the moving silhouette. The factor still ranges from 0 to 2.8. The chosen destination stays fixed.
+[Previously](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504), a revised approach inherited the old speed factor during obstacle checks. Only afterwards did it use the incoming velocity. [RoomTravel](src/RoomTravel.cs) now projects a velocity estimate covering [up to 25 ms](#when-the-branch-moves-again) onto each candidate’s initial direction, scales it by the remaining time and divides by the candidate’s 3D length before checking the moving silhouette. The factor still ranges from 0 to 2.8. The chosen destination stays fixed.
 
 We [placed a 44 px wide obstacle](tests/SupportEdgeChecks.cs) at a quarter, half or three quarters of the horizontal distance. Its top edge sat 0.25, 1 or 4 px above or below the lowest point of the updated direct flight silhouette over that strip. We paired two prior factors (0 and 1) at 320, 385 and 450 px/s in both directions. Each approach had 2.1 s left. The branch was fixed or sampled during a horizontal or vertical oscillation. Increasing the reference sweep from 512 to 2,048 intervals moved the estimated edge by less than 0.001 px.
 

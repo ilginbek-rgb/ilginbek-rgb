@@ -169,6 +169,7 @@ namespace Tunek
     {
         static void SupportEdgeChecks(){
             WindowChecks();
+            FollowRailChecks();
             var rows=SupportEdgeRows();
             int clear=0,rise=0,staleRise=0,staleHit=0;
             double max=0,uncertainty=0;

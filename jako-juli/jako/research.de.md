@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich der Ast erneut bewegt
+
+Eine [korrigierte Flugbahn](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) konnte jünger als die 25 ms sein, aus denen das Modell die Anfluggeschwindigkeit ermittelte. Die frühere Position blieb dann am Anfang der neuen Bahn stehen. Der Nenner betrug weiterhin 25 ms. Jede Schätzung beeinflusste die nächste.
+
+[RoomTravel](src/RoomTravel.cs) verwendet nach einer Korrektur in der Luft höchstens 25 ms und begrenzt das Intervall auf die tatsächlich vergangene Zeit. Eine Korrektur zum selben Zeitpunkt übernimmt den Geschwindigkeitsvektor vor der ersten Projektion. Sonst könnte eine vorläufige Richtungsänderung Geschwindigkeit kosten, obwohl sich der Körper auf diesem Abschnitt nie bewegt hat. Abstoß, gewählter Haltepunkt, Flügelschlagphase und Fußreichweite bleiben erhalten.
+
+Die [Vergleiche](tests/FollowRailChecks.cs) beginnen 800 Pixel und zwei Sekunden vor dem Aufsetzen. Der Ast bewegt sich pro Aktualisierung 2 Pixel weiter weg, näher heran oder nach unten. Wir variieren die Flugrichtung, die Geschwindigkeit (250, 400 oder 525 Pixel/s) und die Frequenz (4, 25, 40, 50, 60, 100 oder 120 Hz). Jede Folge umfasst zehn Aktualisierungen, bei 4 Hz drei. Die Hälfte enthält eine zweite Meldung zum selben Zeitpunkt. Eine unabhängige Rechnung bestimmt die Verschiebung auf jedem geraden Abschnitt direkt aus der kubischen Gleichung.
+
+| Folgen mit Fehlern über 10⁻⁸ Pixel oder 10⁻⁸ Pixel/s | Vorher | Jetzt |
+|---|---:|---:|
+| 54 Folgen mit Einzelmeldungen bei 4–40 Hz | 0 | 0 |
+| 72 Folgen mit Einzelmeldungen bei 50–120 Hz | 72 | 0 |
+| 126 Folgen mit doppelten Meldungen | 126 | 0 |
+
+In acht weiteren Anflügen mit einem Hindernis stimmte die Projektion mit der Verschiebung auf der gekrümmten Bahn überein. Vier davon enthielten zusätzlich eine Tiefenänderung. [Mit `-Rail` exportieren](tests/Measure-SupportEdge.ps1) und unter `-ChecksFolder` das separate Testverzeichnis angeben. Die [Desktopanwendung](src/Host.cs#L267-L276) wartet zwischen zwei Abfragen mindestens 250 ms. Die kurzen Intervalle gehören zur isolierten Geometrieprüfung.
+
 ## Zwei Bereiche eines Schnabels
 
 Wir erfassten [182 simulierte Annäherungen](tests/BillPieceChecks.cs) im Abstand von 10 ms. Ein zweiter Beobachter erhielt jede vierte Messung. An den Vergleichszeitpunkten sahen beide dieselbe Geometrie. Bei 25 Hz fiel die erste Überschneidung beider Bereiche mit dem Futter 110 Mal ins selbe Bild. Bei 100 Hz geschah das 18 Mal. In den übrigen 164 Fällen registrierten wir den festen Bereich zuerst.
@@ -99,7 +115,7 @@ Im [Modellversuch](tests/TimedSightChecks.cs) erscheint dieselbe Klasse immer na
 
 ## Anfluggeschwindigkeit und Abstand zum Hindernis
 
-[Bislang](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) prüfte die Flugplanung nach einer Verschiebung des Astes die Hindernisse mit dem alten Geschwindigkeitsfaktor. Die Anfluggeschwindigkeit ging erst danach ein. [RoomTravel](src/RoomTravel.cs) projiziert die über 25 ms geschätzte Geschwindigkeit nun auf die Anfangsrichtung jeder möglichen Bahn, multipliziert sie mit der Restzeit und teilt durch die räumliche Bahnlänge. Erst dann prüft die Software den Platzbedarf der bewegten Silhouette. Der Faktor bleibt zwischen 0 und 2,8. Das gewählte Ziel bleibt erhalten.
+[Bislang](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) prüfte die Flugplanung nach einer Verschiebung des Astes die Hindernisse mit dem alten Geschwindigkeitsfaktor. Die Anfluggeschwindigkeit ging erst danach ein. [RoomTravel](src/RoomTravel.cs) projiziert die über [bis zu 25 ms](#wenn-sich-der-ast-erneut-bewegt) geschätzte Geschwindigkeit nun auf die Anfangsrichtung jeder möglichen Bahn, multipliziert sie mit der Restzeit und teilt durch die räumliche Bahnlänge. Erst dann prüft die Software den Platzbedarf der bewegten Silhouette. Der Faktor bleibt zwischen 0 und 2,8. Das gewählte Ziel bleibt erhalten.
 
 Im [Versuchsaufbau](tests/SupportEdgeChecks.cs) stand ein 44 Pixel breites Hindernis bei einem Viertel, der Hälfte oder drei Vierteln der horizontalen Strecke. Seine Oberkante lag 0,25, 1 oder 4 Pixel über oder unter dem tiefsten Punkt der Silhouette beim direkten Überflug mit aktualisierter Geschwindigkeit. Wir verglichen zwei alte Faktoren (0 und 1) bei 320, 385 und 450 Pixeln pro Sekunde in beide Richtungen. Es blieben jeweils 2,1 Sekunden. Der Ast war fest oder befand sich an einer Position aus einer horizontalen oder vertikalen Schwingung. Bei 2.048 statt 512 Intervallen verschob sich die berechnete Referenzkante um weniger als 0,001 Pixel.
 

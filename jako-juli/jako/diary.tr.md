@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dal yeniden hareket ederse
+
+Önünde engel olmayan bir kuş havada nasıl neredeyse durabilir? [Uçuş hesabını ayrı bir kopyada inceledik](research.tr.md#dal-tekrar-hareket-ettiğinde). Başlangıç hızı saniyede 400 pikseldi. Dal her 10 milisaniyede 2 piksel uzaklaşıyordu. Eski hesap 10 milisaniyelik yolu 25 milisaniyede alınmış sayıyordu. On güncellemede model 7,52 piksel ilerledi. Süreyi düzelttiğimizde bağımsız hesapla aynı sonucu aldık, 41,10 piksel.
+
+Masaüstü uygulaması diğer tüneği en az 250 milisaniye arayla kontrol ediyor. Bu aralıkta birer bildirimle önceki ve yeni hesap aynı sonucu verdi. Hızlandırılmış örnek, Juli’yle yaşanan belirli bir karşılaşmanın nedenini göstermiyor. Açık oturuma dokunmadık.
+
+Ayrıca metre ve saniye cinsinden ayrı veriler kullanarak [yükselmenin soğumaya kalan enerjiyi nasıl değiştirdiğini](biology.tr.md#ara-noktada-tek-hız) inceledik.
+
 ## 29 Aralık 2026 · Gaganın hangi bölümü önce değdi?
 
 Saniyede 25 örneğe bakınca Jako’nun gagasındaki iki bölüm yeme aynı anda değmiş gibi görünüyordu. Aradaki üç kareye de bakınca modelin sabit bölümünün yeme önce ulaştığını gördük. Esneyen bölümün ilk kesişmesi 20 milisaniye sonraki karede belirdi.

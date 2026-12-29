@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dal tekrar hareket ettiğinde
+
+[Rotayı yeniledikten](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) sonra hız hesabında kullanılan 25 milisaniye henüz geçmemiş olabiliyordu. Önceki konum hesabı yeni rotanın başında duruyor ama bölen 25 milisaniyede kalıyordu. Her hatalı tahmin bir sonrakini etkiliyordu.
+
+[Uçuş motoru](src/RoomTravel.cs) havada yenilenen rotada artık en fazla 25 milisaniye olmak üzere gerçekten geçen süreyi kullanıyor. Aynı an için bir düzeltme gelirse ilk bildirimin öncesindeki hız vektörünü yeniden kullanıyor. Böylece kuşun üzerinde hiç ilerlemediği geçici bir yön, hız kaybına yol açmıyor. İlk itiş, seçilen tutunma noktası, kanat evresi ve ayak uzanımı korunuyor.
+
+[Eşleştirilmiş hesaplarda](tests/FollowRailChecks.cs) başlangıçta konmaya 800 piksel ve iki saniye vardı. Her güncellemede dal 2 piksel uzaklaştı, yaklaştı veya aşağı indi. İki yönü, üç hızı (250, 400, 525 piksel/sn) ve yedi sıklığı (4, 25, 40, 50, 60, 100, 120 Hz) inceledik. Her dizide 10 güncelleme, 4 Hz’de ise üç güncelleme vardı. Dizilerin yarısında aynı an için ikinci bildirim de geldi. Bağımsız hesap her düz bölümdeki yer değiştirmeyi doğrudan üçüncü dereceden denklemle buldu.
+
+| Hatası 10⁻⁸ pikseli veya 10⁻⁸ piksel/sn’yi aşan diziler | Önce | Sonra |
+|---|---:|---:|
+| 4–40 Hz’de tek bildirimli 54 dizi | 0 | 0 |
+| 50–120 Hz’de tek bildirimli 72 dizi | 72 | 0 |
+| Çift bildirimli 126 dizi | 126 | 0 |
+
+Dördü derinlik içeren sekiz ek engelli yaklaşmada yeni hız hesabı eğri rota üzerindeki yer değiştirmeyle uyuştu. [Dışa aktarmak için `-Rail` seçeneğini kullan](tests/Measure-SupportEdge.ps1) ve `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirt. [Masaüstü uygulaması](src/Host.cs#L267-L276) okumalar arasında en az 250 milisaniye bekliyor. Kısa aralıklar yalnızca ayrı geometri çalışmasına ait.
+
 ## Tek gagada iki bölge
 
 [182 yapay yaklaşmada](tests/BillPieceChecks.cs) her 10 milisaniyede bir ölçüm yaptık. İkinci gözlemciye her dört örnekten birini verdik. Karşılaştırma anlarında ikisi de aynı geometriyi gördü. 25 Hz’de iki bölgenin yemle ilk kesişmesi 110 kez aynı kareye denk geldi. 100 Hz’de bu sayı 18’e düştü. Kalan 164 örnekte önce sabit bölümün kesişmesi görüldü.
@@ -99,7 +115,7 @@ Dört yem türünün eşit olduğu kapta, en derin noktada bütün taneleri say�
 
 ## Giriş hızı ve engel mesafesi
 
-[Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) dal kayınca engel kontrolü eski hız katsayısıyla yapılıyordu. Jako’nun o andaki hızı ancak daha sonra hesaba katılıyordu. [Uçuş motoru](src/RoomTravel.cs) şimdi son 25 milisaniyedeki hızın her olası rotanın ilk yönüne düşen bileşenini alıyor. Bunu kalan süreyle çarpıp rotanın üç boyutlu uzunluğuna bölüyor. Gövdenin hareket boyunca kaplayacağı alanı bu katsayıyla kontrol ediyor. Katsayının 0 ile 2,8 arasındaki sınırları ve seçilen hedef aynı kaldı.
+[Önceki hesapta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6769ace9e38c67fbdc5b014cb5ec1b48895d55a0/jako-juli/jako/src/RoomTravel.cs#L1495-L1504) dal kayınca engel kontrolü eski hız katsayısıyla yapılıyordu. Jako’nun o andaki hızı ancak daha sonra hesaba katılıyordu. [Uçuş motoru](src/RoomTravel.cs) [en fazla son 25 milisaniyede](#dal-tekrar-hareket-ettiğinde) ölçtüğü hızın her olası rotanın ilk yönüne düşen bileşenini alıyor. Bunu kalan süreyle çarpıp rotanın üç boyutlu uzunluğuna bölüyor. Gövdenin hareket boyunca kaplayacağı alanı bu katsayıyla kontrol ediyor. Katsayının 0 ile 2,8 arasındaki sınırları ve seçilen hedef aynı kaldı.
 
 [Yapay düzende](tests/SupportEdgeChecks.cs) yatay mesafenin dörtte birine, yarısına veya dörtte üçüne 44 piksel genişliğinde bir engel yerleştirdik. Üst kenarı, güncel hızla doğrudan geçişte gövdenin o şeritte ulaştığı en alt noktanın 0,25, 1 veya 4 piksel üstünde ya da altındaydı. Her iki yönde 320, 385 ve 450 piksel/s hızları, 0 ve 1 eski katsayılarıyla karşılaştırdık. Kalan süre 2,1 saniyeydi. Dal sabitti veya yatay ya da dikey salınımından bir konum aldık. Referans taramasını 512 aralıktan 2.048’e çıkardığımızda hesaplanan kenar 0,001 pikselden az değişti.
 

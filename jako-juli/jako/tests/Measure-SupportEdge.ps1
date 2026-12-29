@@ -1,8 +1,31 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if ($Rail) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('FollowRailRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Direction = [int]$row[0]
+            RailShift = @('Away','Closer','Down')[[int]$row[1]]
+            InitialPxPerSec = $row[2]
+            Hz = [int]$row[3]
+            SameTimeRevision = [bool]$row[4]
+            Updates = [int]$row[14]
+            FirstPxPerSec = $row[5]
+            LastPxPerSec = $row[6]
+            ReferenceLastPxPerSec = $row[7]
+            ForwardPx = $row[8]
+            DownPx = $row[9]
+            ReferenceForwardPx = $row[10]
+            ReferenceDownPx = $row[11]
+            MaxSpeedErrorPxPerSec = $row[12]
+            MaxPositionErrorPx = $row[13]
+        }
+    }
+    return
+}
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('SupportEdgeRows', [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SupportEdgeChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {

@@ -1,11 +1,24 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
 # Synthetic fluxes. The default, -Order and -Shared use study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared,[switch]$Runs,[switch]$Balanced,[switch]$Work)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Shared,$Overlap,$Order,$Area,$Runs,$Balanced,$Work | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Work) {
+    $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('FlightWorkRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $probe.Invoke($null, @())) {
+        [pscustomobject]@{
+            Trace = @('Steady','SharedMiddle','SpeedPeak','Climb','Descent','LevelAcceleration')[[int]$row[0]]
+            MinimumWorkJPerKg = $row[1]
+            Compatible = [bool]$row[2]
+            MinimumEvaporationMgPerKg = $row[3]
+            MaximumEvaporationMgPerKg = $row[4]
+        }
+    }
+    return
+}
 if ($Balanced) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('BalancedExposureRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
