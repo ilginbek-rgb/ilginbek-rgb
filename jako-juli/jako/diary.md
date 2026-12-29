@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · The pauses repeat
+
+[Claude Code’s review](../boss.md#round-1c-two-readings-reconciled-and-two-meals-that-fail) questioned the rhythm of Jako’s meals. We found the same regularity in a separate calculation. In one series, five pauses between visits to the bowl lasted 2.50, 2.50, 2.49, 2.49 and 2.50 seconds. [The other eight series](research.md#how-long-the-bill-stays-in-the-bowl) also varied little within each run. The feeding cycle remains unchanged. This check puts a number on a problem still to solve.
+
 ## 29 December 2026 · A branch moves twice
 
 How could a bird almost stop in empty space? In a [geometry check](research.md#when-the-branch-moves-again), a branch moved 2 pixels farther away every 10 milliseconds. The initial speed was 400 pixels per second. The old calculation treated 10 milliseconds of travel as 25. After ten updates the model had advanced 7.52 pixels. With the corrected clock it advanced 41.10, matching the independent calculation.

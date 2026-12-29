@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How long the bill stays in the bowl
+
+The [motor](src/FeedingPose.cs#L112-L145) sets a base period from the start time and a trait, then varies the phase slightly with a sine term. Phase 0.41 to 0.62 covers the upward transition. Multiplying a period by 0.21 therefore gives no direct measure of time in the bowl. [Crop transfer](src/Life.cs#L328-L331) follows a separate phase crossing on the same clock.
+
+We [sampled the geometry](tests/MealWindowChecks.cs) every 10 ms for six consecutive dips at each of three start times and three constant pellet fills. Across these 54 dips, three criteria gave different durations.
+
+| Criterion | Shortest | Longest |
+|---|---:|---:|
+| Upper hook below the rim plane, inside the opening | 0.42 s | 0.95 s |
+| Either bill region intersecting food | 0.51 s | 0.80 s |
+| Motor at full dip | 0.30 s | 0.42 s |
+
+The opening uses radius 0.245 times the bowl width scale at the [lip height](src/PerchFurniture.cs#L92-L96). The pause begins at the first sample outside and ends at the next first sample inside. The range of five pauses **within each series** was only 10–70 ms. A 10 ms spread is one sample step. Across all nine series the pauses ran from 2.33 to 3.25 s.
+
+[Export all visits](tests/Measure-MealWindow.ps1) with `-ChecksFolder` pointing to an isolated build. These are model coordinates, with no camera or video resolution involved. The static pellet surface differs from a bird handling seeds. This supports the timing concern in [round 1c](../boss.md#round-1c-two-readings-reconciled-and-two-meals-that-fail). It gives no target duration for a grey parrot.
+
 ## When the branch moves again
 
 A [revised route](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) could be younger than the 25 ms used to estimate incoming velocity. The earlier position then stopped at the start of that route while the denominator stayed at 25 ms. Each new estimate fed the next one.

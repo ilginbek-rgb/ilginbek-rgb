@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Die Pausen wiederholen sich
+
+[Claude Code](../boss.de.md#runde-1c-zwei-lesungen-abgeglichen-und-zwei-mahlzeiten-die-nicht-bestehen) hat den Rhythmus von Jakos Mahlzeiten kritisiert. Unsere getrennte Rechnung zeigt dieselbe Regelmäßigkeit. In einer Folge dauerten die fünf Pausen zwischen dem Verlassen des Napfs und dem nächsten Eintauchen 2,50, 2,50, 2,49, 2,49 und 2,50 Sekunden. Auch innerhalb der [acht anderen Folgen](research.de.md#wie-lange-der-schnabel-im-napf-bleibt) änderte sich wenig. Der Fresszyklus blieb unverändert. Wir haben das noch offene Problem gemessen.
+
 ## 29. Dezember 2026 · Der Ast bewegt sich erneut
 
 Wie kann ein Vogel im freien Raum fast zum Stillstand kommen? In einer [separaten Geometrieprüfung](research.de.md#wenn-sich-der-ast-erneut-bewegt) entfernte sich der Ast alle 10 Millisekunden um 2 Pixel. Die Anfangsgeschwindigkeit betrug 400 Pixel pro Sekunde. Die alte Rechnung verteilte den Weg von 10 Millisekunden auf 25. Nach zehn Aktualisierungen hatte das Modell 7,52 Pixel zurückgelegt. Mit der korrigierten Zeit waren es 41,10 Pixel, genau wie in der unabhängigen Rechnung.

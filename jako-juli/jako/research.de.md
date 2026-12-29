@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie lange der Schnabel im Napf bleibt
+
+Die [Bewegungssteuerung](src/FeedingPose.cs#L112-L145) berechnet die Grundperiode aus der Anfangszeit und einer individuellen Eigenschaft. Ein Sinusterm verschiebt die Phase leicht. Die Phase von 0,41 bis 0,62 beschreibt das Anheben des Kopfes. Die Periode mal 0,21 liefert daher keine direkte Messung der Zeit im Napf. Der [Übertrag in den Kropf](src/Life.cs#L328-L331) folgt einem anderen Phasenübergang auf derselben Uhr.
+
+Für jede Kombination aus drei Anfangszeiten und drei konstanten Pelletfüllständen erfassten wir sechs aufeinanderfolgende Bewegungen [alle 10 Millisekunden](tests/MealWindowChecks.cs). Bei diesen 54 Bewegungen lieferten drei Kriterien unterschiedliche Zeiten.
+
+| Kriterium | Kürzeste Zeit | Längste Zeit |
+|---|---:|---:|
+| Obere Schnabelspitze innerhalb der Öffnung und unter der Randebene | 0,42 s | 0,95 s |
+| Ein Schnabelbereich schneidet das Futter | 0,51 s | 0,80 s |
+| Tiefste Position der Bewegung | 0,30 s | 0,42 s |
+
+Für die Öffnung verwendeten wir auf [Höhe der Oberkante](src/PerchFurniture.cs#L92-L96) einen Radius vom 0,245-Fachen des Breitenmaßstabs. Die Pause reicht vom ersten Messpunkt außerhalb bis zum nächsten ersten Messpunkt innerhalb. Die Spannweite der fünf Pausen **innerhalb einer Folge** betrug nur 10–70 ms. 10 ms entsprechen einem Messschritt. Über alle neun Folgen lagen die Pausen zwischen 2,33 und 3,25 s.
+
+[Alle Messungen exportieren](tests/Measure-MealWindow.ps1) und unter `-ChecksFolder` das separate Testverzeichnis angeben. Die Messung in Modellkoordinaten ist unabhängig von der Videoauflösung. Eine feste Pelletoberfläche unterscheidet sich von Körnern, die ein Vogel bearbeitet. Das Ergebnis stützt die Kritik am Rhythmus aus [Runde 1c](../boss.de.md#runde-1c-zwei-lesungen-abgeglichen-und-zwei-mahlzeiten-die-nicht-bestehen). Eine Sollzeit für Graupapageien lässt sich daraus nicht ableiten.
+
 ## Wenn sich der Ast erneut bewegt
 
 Eine [korrigierte Flugbahn](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) konnte jünger als die 25 ms sein, aus denen das Modell die Anfluggeschwindigkeit ermittelte. Die frühere Position blieb dann am Anfang der neuen Bahn stehen. Der Nenner betrug weiterhin 25 ms. Jede Schätzung beeinflusste die nächste.

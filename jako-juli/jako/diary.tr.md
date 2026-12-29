@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Aynı aralar tekrarlanıyor
+
+[Claude Code’un incelemesi](../boss.tr.md#tur-1c-iki-okuma-uzlaştı-ve-iki-öğün-geçmedi) Jako’nun yemek ritmine dikkat çekti. Ayrı bir hesapta aynı düzenliliği bulduk. Bir dizide gaganın kaptan çıkışıyla yeniden girişi arasındaki beş süre 2,50, 2,50, 2,49, 2,49 ve 2,50 saniyeydi. [Diğer sekiz dizinin](research.tr.md#gaga-kapta-ne-kadar-kalıyor) her birinde de süreler birbirine çok yakındı. Beslenme döngüsünü değiştirmedik. Henüz çözülmeyen sorunu ölçtük.
+
 ## 29 Aralık 2026 · Dal yeniden hareket ederse
 
 Önünde engel olmayan bir kuş havada nasıl neredeyse durabilir? [Uçuş hesabını ayrı bir kopyada inceledik](research.tr.md#dal-tekrar-hareket-ettiğinde). Başlangıç hızı saniyede 400 pikseldi. Dal her 10 milisaniyede 2 piksel uzaklaşıyordu. Eski hesap 10 milisaniyelik yolu 25 milisaniyede alınmış sayıyordu. On güncellemede model 7,52 piksel ilerledi. Süreyi düzelttiğimizde bağımsız hesapla aynı sonucu aldık, 41,10 piksel.

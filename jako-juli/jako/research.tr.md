@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Gaga kapta ne kadar kalıyor
+
+[Hareket motoru](src/FeedingPose.cs#L112-L145) temel süreyi başlangıç anı ve bir bireysel özellikten hesaplıyor. Sinüs terimi evreyi biraz değiştiriyor. Döngünün 0,41 ile 0,62 arasındaki bölümü başın yükselişini kapsıyor. Bu yüzden döngü süresini 0,21 ile çarpmak gaganın kapta kaldığı süreyi doğrudan vermiyor. [Kursağa aktarım](src/Life.cs#L328-L331) aynı saat üzerindeki başka bir evreye bağlı.
+
+Üç başlangıç anı ve üç sabit pelet doluluğunun her birleşiminde art arda altı dalışı [10 milisaniye arayla ölçtük](tests/MealWindowChecks.cs). Bu 54 dalışta üç farklı ölçüt farklı süreler verdi.
+
+| Ölçüt | En kısa | En uzun |
+|---|---:|---:|
+| Üst gaga ucu kap ağzının içinde ve kenar düzleminin altında | 0,42 sn | 0,95 sn |
+| Gaganın herhangi bir bölümünün yemle kesişmesi | 0,51 sn | 0,80 sn |
+| Hareket motorunun en derin konumda kalması | 0,30 sn | 0,42 sn |
+
+Kap ağzı için [kenarın üst düzleminde](src/PerchFurniture.cs#L92-L96) genişlik ölçeğinin 0,245 katı yarıçap kullandık. Ara, gaga ucunun dışarıda görüldüğü ilk örnekten yeniden içeride görüldüğü ilk örneğe kadar sürüyor. **Her dizinin kendi içindeki** beş aranın en uzunu ile en kısası arasındaki fark yalnızca 10–70 milisaniyeydi. 10 milisaniye tek ölçüm adımı. Dokuz dizinin tamamında aralar 2,33 ile 3,25 saniye arasında kaldı.
+
+[Tüm ölçümleri dışa aktarmak için](tests/Measure-MealWindow.ps1) `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirt. Model koordinatlarını kullandık. Kamera veya video çözünürlüğü bu hesaba girmedi. Sabit pelet yüzeyi gerçek bir kuşun tohum işlemesinden farklı. Sonuç [1c turundaki](../boss.tr.md#tur-1c-iki-okuma-uzlaştı-ve-iki-öğün-geçmedi) ritim eleştirisini destekliyor. Bir Afrika grisi için hedef süre vermiyor.
+
 ## Dal tekrar hareket ettiğinde
 
 [Rotayı yeniledikten](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/b6016f36353f0114b5160e974dbf3968c12829a3/jako-juli/jako/src/RoomTravel.cs#L1488-L1504) sonra hız hesabında kullanılan 25 milisaniye henüz geçmemiş olabiliyordu. Önceki konum hesabı yeni rotanın başında duruyor ama bölen 25 milisaniyede kalıyordu. Her hatalı tahmin bir sonrakini etkiliyordu.
