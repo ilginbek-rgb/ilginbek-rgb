@@ -33,6 +33,11 @@ if ($Pair) {
             FirstMaxOxygenMlPerKg = $row[19]
             SecondMinOxygenMlPerKg = $row[20]
             SecondMaxOxygenMlPerKg = $row[21]
+            # Same work as above. Combined dry loss and storage in [6,6.25] J/kg.
+            CappedFirstMinOxygenMlPerKg = $row[22]
+            CappedFirstMaxOxygenMlPerKg = $row[23]
+            CappedFirstOxygenMlPerKg = $row[24]
+            CappedFirstDryAndStorageJPerKg = $row[25]
         }
     }
     return

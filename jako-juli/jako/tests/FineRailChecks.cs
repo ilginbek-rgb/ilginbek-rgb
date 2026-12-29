@@ -82,11 +82,14 @@ namespace Tunek
             }
             Check(rows.Length==144&&changed==0&&backwards==0,
                 "144 küçük dal güncellemesinde yer, kanat ve ayak evresi sıçramıyor, sonraki adım ileri");
-            // Independent analytic evaluation of the two straight segments,
-            // with a 25 ms backward velocity and the normalized entry limit.
+            // The first update at 1.6 s fits a smooth correction, the
+            // second at 1.85 s needs the measured approach and brake cap.
             var example=rows[0];
-            Check(Near(example[5],795.43008921814)&&Near(example[7],66.3013572883574)&&
-                Near(example[12],47.9716679280561)&&Near(example[9],.450629096505168),
+            Func<double,double> at=d=>800-d*d*d*(1100-1200*d+400*d*d)-EndCorrection(1-d/.4);
+            double x=at(.15),v=(x-at(.175))/.025,t=.01/.15;
+            double advance=(798-x)*(t*t*(3-2*t)+2.8*t*(1-t)*(1-t));
+            Check(Near(example[5],x)&&Near(example[7],v)&&v*.15>2.8*(798-x)&&
+                Near(example[12],2.8*(798-x)/.15)&&Near(example[9],advance),
                 "İki rapor arası 250 ms olunca yaklaşma hızı ve 10 ms sonraki yer bağımsız hesapla aynı");
             int late=0,quiet=0;
             foreach(int side in new[]{-1,1}){

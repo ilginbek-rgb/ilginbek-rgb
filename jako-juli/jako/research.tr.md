@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Frenleme için kalan süre
+
+Önceden seçilen kavrama noktası 250 ms arayla gelen yedi bildirimde 800 ile 801 piksel arasında değişti. Aynı uçuşun 800 pikselde sabit bir dala yönelen hâlinden en büyük sapmayı ölçtük. Her satır iki yönü kapsıyor. Her yaklaşmada 175 konum ölçüldü.
+
+| Giriş hızı, piksel/sn | [Önceki motor](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ea6fe9a04f2ac09701f83ac49358889fa7c29892/jako-juli/jako), piksel | Yeni motor, piksel |
+|---:|---:|---:|
+| 250 | 15,837 | 1 |
+| 400 | 12,545 | 1 |
+| 475 | 10,912 | 1 |
+
+[Önceki grafikte](grip-response.svg) A eski hesabı gösteriyor. B artık bu altı yaklaşmada kullanılan hesap. [Uçuş motoru](src/RoomTravel.cs) önce yolun açık olup olmadığına bakıyor. Düzeltme yalnız önceden yeniden hesaplanmış, düz, yatay ve sabit derinlikteki engelsiz uçuş bölümünde, temas yokken kullanılabiliyor. Her bildirimde uçuş doğrultusundaki kayma en fazla 1,5 piksel olabilir.
+
+[Zaman hesabı](src/GripClock.cs) her kaymayı inişe kalan süreye yayıyor. Düzeltmenin başında ve sonunda hız ve ivme değişmiyor. İleri hareket ve frenleme iki ölçüm arasında da denetleniyor. Örnekte inişe 200 ms kala hedefin 1 piksel geri gelmesi son anda yönü tersine çevirecekti. Bu durumda mevcut planlayıcı ölçülen hızla hesabı sürdürüyor. [Bağımsız kontroller](tests/GripClockChecks.cs) 525 konumu ve 10.000 zaman dönüşümünü kapsıyor. [`-Response` çıktısında](tests/Measure-SupportEdge.ps1) `PriorAt1500MsPx` önceki hesabı yeniden kuruyor. `Replanned` güncel motoru, `Candidate` bağımsız hesabı gösteriyor.
+
+[Sallanan dala konan sevda papağanları](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) türler arası karşılaştırma sağlıyor. Sayısal sınırları biz belirledik. İkinci bir kuşun çevresinden geçen uçuş ayrı bir inceleme gerektiriyor.
+
+**Derinlik değiştiğinde sorun sürüyor.** Kavrama noktası 150 birim daha gerideyken aynı bildirimlerle 400 piksel/sn giriş hızında ileri yönde en büyük sapma 19,684 piksel, derinlikte 46,043 birim oldu. Bunlar aynı derinlikteki sabit hedefe göre ayrı ayrı ölçülen en büyük farklar. [`-Return` çıktısında](tests/Measure-SupportEdge.ps1) `WithDepth` açık olan `AlternatingGrip` satırlarına bakılabilir. `PeakDifferencePx` yalnız aynı andaki ek bildirimlerin etkisini ölçüyor. Bu değer burada sıfırdı.
+
+## Bakış değişince
+
+İki görüntü arasında bakış yönü değişti ve bir nesne gözden kayboldu. [Sözcük belleği](src/LanguageMemory.cs) dönüşten önceki görüntüyü sonraki ilk net görüntüyle birleştirebiliyordu. Böyle 24 örneğin 16'sında eşleşme oluştu. Dördünde sözcüğün zamanı belliydi ve iki nesne aynı sınıftaydı. Yeni hesapta tek yeni görüntüyle eşleşme oluşmadı. İki tam görüntü geldiğinde 24 örneğin tamamında eşleşme kuruldu. [288 dizide](tests/MemberLossChecks.cs) her ses bir kez sayıldı. [Çıktı için `-Members`](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies'in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) karşılaştırılan nesneleri ayrı izleme fikrine dayanak sağlıyor. [Bir Afrika grisinde nesne sürekliliği](https://pubmed.ncbi.nlm.nih.gov/9090138/) ile duyulan yeni bir sözcüğün hangi nesneye ait olduğunun açıklığı farklı sorular. İki görüntü şartı teknik bir tercih.
+
 ## Sözcük hangi görüntüye ait?
 
 [Alex’in yaptığı karşılaştırmalar](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) ve [The Alex Studies’in 5. bölümü](https://ereader.perlego.com/1/book/1812692/11) nesneler arasındaki ilişkileri ele alıyor. Yazılımda önce şu soruyu sorduk. Görüntü alındığında ve sonuç kullanılabilir hâle geldiğinde aynı nesneler hâlâ görülebiliyor muydu?

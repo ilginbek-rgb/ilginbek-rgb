@@ -17,7 +17,7 @@ namespace Tunek
             var b=HeatWaterBalance.WorkCeiling(oxygen,1,level,4,1,2,second);
             var middle=FlightWork.Reconcile(samples,new[]{a,b});
             var path=FlightWork.LeastWorkPath(samples,new[]{a,b});
-            var row=new double?[22];
+            var row=new double?[26];
             row[0]=first.Low;row[1]=first.High;row[2]=second.Low;row[3]=second.High;
             row[4]=a;row[5]=b;
             if(path==null){
@@ -38,6 +38,15 @@ namespace Tunek
                     w.EvaporationMg<loss.Low-1e-12||w.EvaporationMg>loss.High+1e-12||
                     w.NetWaterMg<net.Low-1e-12||w.NetWaterMg>net.High+1e-12)
                     throw new Exception("Allocation failed");
+                if(i==0){
+                    // Keep the original path and change just the first
+                    // combined heat interval, from [6,+infinity) to [6,6.25].
+                    var bounded=HeatWaterBalance.AllocateWork(p,oxygen,floor,net,4,1,2,loss,6.25);
+                    if(!bounded.HasValue)throw new Exception("Missing bounded allocation");
+                    var r=bounded.Value;
+                    row[22]=r.PossibleOxygenMl.Low;row[23]=r.PossibleOxygenMl.High;
+                    row[24]=r.OxygenMl;row[25]=r.DryAndStorageJ;
+                }
                 row[8+i]=p;
                 row[18+i*2]=w.PossibleOxygenMl.Low;row[19+i*2]=w.PossibleOxygenMl.High;
                 int k=10+i*4;
@@ -71,6 +80,9 @@ namespace Tunek
                     if(!Near(r[18].Value,2-(i%11-i/11)/40.0)||!Near(r[19].Value,2)||
                         !Near(r[20].Value,r[2].Value)||!Near(r[21].Value,r[2].Value))
                         throw new Exception("Oxygen range "+i);
+                    if(!Near(r[22].Value,r[18].Value)||!Near(r[23].Value,Math.Min(2,r[18].Value+.0625))||
+                        !Near(r[24].Value,r[23].Value)||r[25]>6.25+1e-12)
+                        throw new Exception("Bounded oxygen "+i);
                     possible++;
                 }else if(r[18].HasValue||r[19].HasValue||r[20].HasValue||r[21].HasValue)
                     throw new Exception("Impossible oxygen "+i);
@@ -89,6 +101,26 @@ namespace Tunek
             Check(declining.Low==.5&&declining.High==1.5&&flat.Low==1&&flat.High==3&&
                 !HeatWaterBalance.AllocateWork(2+1e-7,room,0,signed,2,1,2,room).HasValue&&zero.Low==1.5&&zero.High==3,
                 "Buharlaşma maliyeti artarken oksijenin alt ve üst sınırları, sıfır eğim ve sıfır su üretimi ayrılıyor");
+            var deficit=new Limits(-1.5,-1);
+            var falling=HeatWaterBalance.AllocateWork(.5,room,0,deficit,1,1,2,room,.25).Value;
+            var equal=HeatWaterBalance.AllocateWork(.5,room,0,deficit,2,1,2,room,1.5).Value;
+            var rising=HeatWaterBalance.AllocateWork(1,room,0,signed,4,1,2,room,1).Value;
+            Check(falling.PossibleOxygenMl.Low==1.25&&falling.PossibleOxygenMl.High==2.5&&
+                equal.PossibleOxygenMl.Low==1&&equal.PossibleOxygenMl.High==3&&
+                !HeatWaterBalance.AllocateWork(.5,room,0,deficit,2,1,2,room,.25).HasValue&&
+                rising.PossibleOxygenMl.Low==.25&&rising.PossibleOxygenMl.High==1&&rising.EvaporationMg==1&&
+                slack[22]==1.875&&slack[23]==1.9375&&slack[24]==1.9375&&slack[25]==6.25,
+                "Sabit işte ısı üst sınırı oksijenin alt veya üst ucunu değiştiriyor, eş eğimde de uyumsuzluk yakalanıyor");
+            int invalid=0;
+            foreach(double end in new[]{double.NaN,double.NegativeInfinity,double.PositiveInfinity,-.1}){
+                try{HeatWaterBalance.AllocateWork(0,room,0,signed,4,1,2,room,end);}
+                catch(ArgumentOutOfRangeException){invalid++;}
+            }
+            var one=new Limits(1,1);var none=new Limits(0,0);
+            Check(invalid==4&&!HeatWaterBalance.AllocateWork(0,one,0,none,4,0,2,none,1).HasValue&&
+                HeatWaterBalance.AllocateWork(3,one,0,none,4,0,2,none,1).HasValue&&
+                HeatWaterBalance.AllocateWork(1,none,-2,new Limits(),4,0,2,new Limits(),-1).HasValue,
+                "Isı aralığı işaretli olabiliyor, sabit oksijen ve kayıpta sıfır iş her zaman mümkün değil");
             var both=CoolingPair(new Limits(0,.5),new Limits(1.5,2));
             Check(both[8]==1&&both[9]==3,"Ayrı iş sınırları bir ve iki iken tek yol önce bir sonra üç birim iş gerektiriyor");
             var corner=rows[121];
@@ -100,7 +132,7 @@ namespace Tunek
             var bounds=new List<Limits>();var nets=new List<Limits>();
             for(int i=0;i<=3;i++)for(int j=i;j<=3;j++)bounds.Add(new Limits(i,j));
             for(int i=-3;i<=2;i++)for(int j=i;j<=2;j++)nets.Add(new Limits(i,j));
-            int total=0,found=0;
+            int total=0,found=0,capped=0,unique=0,raised=0,lowered=0;
             foreach(var oxygen in bounds)foreach(var loss in bounds)foreach(var net in nets)
             foreach(int energy in new[]{1,2,4,6})for(int w=0;w<=2;w++)
             for(int latent=1;latent<=3;latent++)foreach(int dry in new[]{-1,0,3}){
@@ -120,7 +152,7 @@ namespace Tunek
                     // Independent integer oracle. Here request is a multiple
                     // of 1/4, and nonzero constraint slopes have magnitude
                     // 1..6. Every endpoint lies on the 1/(4*60) grid.
-                    int first=-1,last=-1;
+                    int first=-1,last=-1,start=-1,stop=-1;
                     int floorMg=(int)(240*loss.Low.Value),topMg=(int)(240*loss.High.Value);
                     int lowWater=(int)(240*net.Low.Value),highWater=(int)(240*net.High.Value);
                     int required=(int)(240*(request+dry));
@@ -129,6 +161,30 @@ namespace Tunek
                         if(evaporation>topMg||evaporation>w*k+highWater||energy*k<required+latent*evaporation)continue;
                         if(first<0)first=k;
                         last=k;
+                        // Also constrain dry exchange + storage to [dry,dry+1].
+                        // Compare heat directly in integers, even when the
+                        // additional evaporation bound is fractional.
+                        int heat=energy*k-required-240;
+                        if(heat>latent*Math.Min(topMg,w*k+highWater))continue;
+                        if(start<0)start=k;
+                        stop=k;
+                    }
+                    var bounded=HeatWaterBalance.AllocateWork(request,oxygen,dry,net,energy,w,latent,loss,dry+1);
+                    if(bounded.HasValue!=(start>=0))throw new Exception("Capped feasibility "+total);
+                    if(bounded.HasValue){
+                        var r=bounded.Value;
+                        if(!Near(start/240.0,r.PossibleOxygenMl.Low.Value)||!Near(stop/240.0,r.PossibleOxygenMl.High.Value)||
+                            r.OxygenMl<start/240.0-1e-12||r.OxygenMl>stop/240.0+1e-12||
+                            r.EvaporationMg<loss.Low-1e-12||r.EvaporationMg>loss.High+1e-12||
+                            r.NetWaterMg<net.Low-1e-12||r.NetWaterMg>net.High+1e-12||
+                            r.DryAndStorageJ<dry-1e-12||r.DryAndStorageJ>dry+1+1e-12||
+                            !Near(r.EvaporationMg,w*r.OxygenMl+r.NetWaterMg)||
+                            !Near(energy*r.OxygenMl,request+r.DryAndStorageJ+latent*r.EvaporationMg))
+                            throw new Exception("Capped allocation "+total);
+                        capped++;
+                        if(start==stop)unique++;
+                        if(start>first)raised++;
+                        if(stop<last)lowered++;
                     }
                     if(first<0||!Near(first/240.0,a.PossibleOxygenMl.Low.Value)||
                         !Near(last/240.0,a.PossibleOxygenMl.High.Value))
@@ -143,6 +199,8 @@ namespace Tunek
                 }
                 total++;
             }
+            Check(capped==76584&&unique==27183&&raised==255&&lowered==28108,
+                "Isı üst sınırıyla 76.584 çözüm kalıyor, 27.183 çözümde tek oksijen değeri var");
             Check(total==226800&&found==99476,
                 "226.800 aralıkta su üretimi, soğuma ve oksijen birlikte taranınca aynı iş tavanı çıkıyor");
             var free=new Limits();var air=new Limits(null,2);

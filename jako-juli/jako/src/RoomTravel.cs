@@ -1473,10 +1473,12 @@ namespace Tunek
             internal double Begin,Rate,Depth,EndDepth,Turn,Direction,Reach,Lead,Rise,Balance;
             internal double Scale,Height,PartsAt;
             internal FlightTimingTrace Timing;
+            internal GripClock Clock;
             internal LandingReachTrace ReachTrace;
             internal string Session;
         }
         DirectApproach direct;
+        GripClock gripClock;
         bool OriginalGrip(double phase,bool same,Point point,bool occupied,Rect[] solids){
             if(occupied||Blocked||!double.IsNegativeInfinity(contactAt)||solids.Length!=0||
                 plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||
@@ -1488,7 +1490,7 @@ namespace Tunek
                     Valid=(OnPath(lastSupport,AirProgress(phase))-(homeFeet+displayed)).LengthSquared<=1e-14,
                     Goal=lastSupport,Start=departure,Feet=homeFeet,
                     Shown=displayed,Velocity=revisionVelocity,Travel=carriedTravel,
-                    Begin=routeStart,Rate=entryRate,Depth=fromDepth,EndDepth=toDepth,
+                    Begin=routeStart,Rate=entryRate,Depth=fromDepth,EndDepth=toDepth,Clock=gripClock,
                     Turn=footTurn,Direction=previousDirection,Reach=previousReach,Lead=carriedLead,
                     Rise=carriedRise,Balance=departingBalance,Timing=timing,ReachTrace=reachTrace,
                     Scale=branchScale,Height=heightScale,PartsAt=lastPartsAt,Session=supportSession};
@@ -1505,9 +1507,25 @@ namespace Tunek
             routeStart=direct.Begin;entryRate=direct.Rate;fromDepth=direct.Depth;
             footTurn=direct.Turn;previousDirection=direct.Direction;previousReach=direct.Reach;
             carriedLead=direct.Lead;carriedRise=direct.Rise;departingBalance=direct.Balance;
-            timing=direct.Timing;reachTrace=direct.ReachTrace;
+            timing=direct.Timing;reachTrace=direct.ReachTrace;gripClock=direct.Clock;
             MeasurePath(point);
             return true;
+        }
+        void ContinueGripClock(Point point,double phase,double remaining,Vector measured){
+            // Only a straight, previously revised, level leg has the
+            // reference clock used here. Always run the clearance planner
+            // first. Keep its solution on a turn, load or uncertain bound.
+            if(!direct.Valid||direct.Begin<=0||direct.Begin<PushOff||direct.Turn<0||
+                direct.Depth!=toDepth||direct.Start.Y!=direct.Goal.Y||point.Y!=direct.Goal.Y||
+                plannedSolids.Length!=0||turnTime!=null||crossings.Count!=0||Blocked)return;
+            double sign=Math.Sign(direct.Goal.X-direct.Start.X);
+            double distance=sign*(point.X-departure.X);
+            if(!(distance>=1&&sign*measured.X*remaining<=2.8*distance))return;
+            var next=direct.Clock.Shift(Math.Abs(direct.Goal.X-direct.Start.X),direct.Rate,
+                (FlightPath.Contact-phase)/(FlightPath.Contact-direct.Begin),
+                sign*(point.X-direct.Goal.X),distance);
+            if(!next.Active)return;
+            gripClock=next;entryRate=next.EntryRate;
         }
         internal void CheckSupport(Bird b){
             if(!(Abroad&&!Travelling||Travelling&&outbound))return;
@@ -1573,6 +1591,7 @@ namespace Tunek
                             departure=homeFeet+displayed;routeStart=phase;
                             ReplanClearance(point,velocity,remaining);
                             if(pathLength[pathLength.Length-1]>remaining*RevisionPixelsPerSecond){Recover(b);return;}
+                            if(airborne)ContinueGripClock(point,phase,remaining,velocity);
                             timing=null;reachTrace=null;
                         }
                     }
@@ -1980,6 +1999,7 @@ namespace Tunek
                 Vector.Multiply(motion.Velocity,tangent/tangent.Length)*motion.Seconds/Math.Max(1,pathLength[PathSegments]))):0;
         }
         void PlanClearance(Point arrival){
+            gripClock=default(GripClock);
             // A new segment already starts at the last displayed position.
             ClearLoad();
             crossings.Clear();
@@ -2514,6 +2534,7 @@ namespace Tunek
             return x*s*s*s*(velocity*(1+3*u)+x*quadratic);
         }
         double DistanceAtTime(double time){
+            if(gripClock.Active)return gripClock.Progress(time);
             bool launch=FreshLaunch;
             double blend=launch?MidpointBlend(time,releaseRate):0;
             if(time<=.5){
@@ -4451,7 +4472,7 @@ namespace Tunek
             ForgetWingSweep();
             previousRounding=new Vector();
             flightNeck.Clear();
-            supportPhase=-1;direct=default(DirectApproach);
+            supportPhase=-1;direct=default(DirectApproach);gripClock=default(GripClock);
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();
             hasTail=hadTail=hasMesh=hadMesh=hasTrunk=hadTrunk=hasStride=hadStride=hadFlightHead=hasHeadEdges=hadHeadEdges=false;

@@ -13,7 +13,8 @@ foreach ($row in $probe.Invoke($null, @())) {
         [pscustomobject]@{
             Arrangement = @('OneOutside','TwoOutside','SameClass')[[int]$row[0]]
             Sequence = @('CoveredAtCapture','FirstLoss','SecondLoss','BothLost','OneClearAfterLoss',
-                'TwoClearAfterLoss','Turn','LateBefore','LateAt','LateAfter')[[int]$row[1]]
+                'TwoClearAfterLoss','Turn','LateBefore','LateAt','LateAfter',
+                'OneClearAfterTurn','TwoClearAfterTurn')[[int]$row[1]]
             ReverseOrder = [bool]$row[2]
             DelayedWord = [bool]$row[3]
             VisibleClasses = [int]$row[4]
@@ -25,6 +26,7 @@ foreach ($row in $probe.Invoke($null, @())) {
             AttributeMass = $row[10]
             PairLink = [bool]$row[11]
             IncompleteClassWindow = [bool]$row[12]
+            TimedWord = [bool]$row[13]
         }
         continue
     }

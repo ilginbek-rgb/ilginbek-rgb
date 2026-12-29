@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dal bir piksel oynayınca
+
+Sabit bir dala yaklaşırken ayaklar bir buçuk saniyede 725 piksel yol almıştı. Kavrama noktası yan yana iki piksel arasında gidip gelince eski hesapta bu mesafe 713,33 piksele düştü. Her küçük kaymada motor frenlemeyi baştan hesaplıyordu.
+
+Aynı [düz yaklaşmada](research.tr.md#frenleme-için-kalan-süre) yeni sonuç 725,46 piksel. Motor artık inişe kalan süreyi koruyup düzeltmeyi bu süreye yayıyor. Bu hesapta uçuş yolu boştu. Yakında başka bir kuş varken aynı etkinin görülüp görülmediği hâlâ açık.
+
+Ayrıca [bakış değişince bir sözcüğün hangi nesneyle eşleştiğini](research.tr.md#bakış-değişince) ve [artan enerjinin nereye gidebileceğini](biology.tr.md#artan-enerji-nereye-gider) inceledik. Üç değişikliği de ayrı bir kopyada doğruladık. Canlı oturuma ve kuşların kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Üç tane vardı
 
 Gözün önünde yeşil, kırmızı ve altın sarısı üç parça düşün. Göz üçünü de algılıyor. Görüntü işlenip sonuç geldiğinde sarı parça örtülmüş. Kalan iki parça, duyulan sözcüğün neyle ilgili olduğunu anlamaya yeter mi?

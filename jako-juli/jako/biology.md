@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the surplus can go
+
+One path in the [previous calculation](#one-flight-several-oxygen-values) required 1 J/kg of work and 0.25 mg/kg of evaporation in the first interval. How could two oxygen volumes fit? Dry heat loss plus heat storage was free to increase. Now we can test a specified upper limit on their sum while holding work fixed.
+
+| First interval | Lower limit only | Both limits |
+|---|---:|---:|
+| Dry loss + storage allowed, J/kg | ≥6 | 6–6.25 |
+| Compatible oxygen, mL/kg | 1.875–2 | 1.875–1.9375 |
+| Dry loss + storage at 2 mL/kg, J/kg | 6.5 | exceeds limit |
+
+The [solver](src/HeatWaterBalance.cs) checks whether the extra evaporation needed to stay below the limit fits both the measured loss and the available water. A fixed oxygen intake can even make **zero** work impossible if there is nowhere for the remaining energy to go.
+
+An [independent integer scan](tests/CoolingPairChecks.cs) held work at half the original ceiling in 99,476 synthetic cases. With the upper limit set 1 J/kg above the lower one, 76,584 still fit, including 27,183 with exactly one oxygen volume. [Export the two-interval example with `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide comparative measurements of heat exposure and evaporative cooling. The limits here are numerical assumptions. They provide no temperature estimate or flight restriction for Jako.
+
 ## One flight, several oxygen values
 
 For [the same two intervals](#where-the-other-half-joule-goes), the first oxygen volume can range from **1.875 to 2 mL/kg**. The second must be 2. Here is what changes between the two extremes of the first interval.

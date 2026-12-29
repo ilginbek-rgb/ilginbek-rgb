@@ -20,7 +20,8 @@ namespace Tunek
                 draw.Clear(D.Color.WhiteSmoke);draw.FillRectangle(D.Brushes.ForestGreen,left.Bounds);
                 draw.FillRectangle(D.Brushes.Crimson,right.Bounds);draw.FillRectangle(D.Brushes.Gold,middle.Bounds);
                 for(int arrangement=0;arrangement<3;arrangement++)
-                for(int mode=0;mode<10;mode++)
+                for(int mode=0;mode<12;mode++)
+                foreach(bool timed in new[]{false,true})
                 foreach(bool reversed in new[]{false,true})
                 foreach(bool slow in new[]{false,true}){
                     var b=Fresh();var s=b.Attention.Language;
@@ -37,26 +38,29 @@ namespace Tunek
                             measured.Items.Length!=view.Items.Length+1))throw new Exception("Test surface "+arrangement+" / "+mode);
                         At(b,at+delay);s.See(b,view,start.CameraAt,end.CameraAt,null);
                     };
-                    capture(100,.125,mode==1||mode==3?1:mode==6?2:0);
-                    capture(101,.125,mode==2||mode==3||mode==4||mode==5?1:mode==6?2:0);
+                    bool turn=mode==6||mode>=10;
+                    capture(100,.125,mode==1||mode==3?1:turn?2:0);
+                    capture(101,.125,mode==2||mode==3||mode==4||mode==5?1:turn?2:0);
                     if(mode==4||mode==5)capture(102,.125,0);
                     if(mode==5)capture(103,.125,0);
-                    if(mode==6){
+                    if(turn){
                         At(b,101.25);s.RestrictSight(MemberFrame(101.25,true),b);
+                        if(mode>=10)capture(102,.125,0);
+                        if(mode==11)capture(103,.125,0);
                     }
-                    double when=mode==4?102.5:mode==5?103.5:101.5;
+                    double when=mode==4||mode==10?102.5:mode==5||mode==11?103.5:101.5;
                     At(b,when);
                     int visible=s.VisibleKinds(when).Length;
-                    var episode=s.Begin(b,"m");
-                    var speech=new List<HeardWord>{Symbol('x')};
+                    var episode=timed?s.Begin(b,"m",clock:new WordClock(when,0,0,.4)):s.Begin(b,"m");
+                    var speech=new List<HeardWord>{timed?TimedSymbol('x',.05,.35):Symbol('x')};
                     if(!slow)s.Recognized(b,episode,speech);
-                    if(mode>=7)capture(when+.125*(mode-8),.5,1);
+                    if(mode>=7&&mode<=9)capture(when+.125*(mode-8),.5,1);
                     bool field=episode.Field!=null,example=episode.Example!=null,pair=episode.Comparison!=null;
                     At(b,when+10);if(slow)s.Recognized(b,episode,speech);s.Tick(b);
                     var learned=Learned(b,'x');
                     rows.Add(new[]{(double)arrangement,mode,reversed?1:0,slow?1:0,visible,
                         field?1:0,example?1:0,pair?1:0,learned.Voice.Heard,learned.Concepts.Mass,
-                        learned.Attributes.Mass,learned.PairLink==null?0:1,episode.Camera.Incomplete?1:0});
+                        learned.Attributes.Mass,learned.PairLink==null?0:1,episode.Camera.Incomplete?1:0,timed?1:0});
                 }
             }
             return rows.ToArray();
@@ -65,7 +69,7 @@ namespace Tunek
             var rows=MemberLossRows();
             int counted=0;
             foreach(var r in rows){
-                int mode=(int)r[1];bool accepted=mode==0||mode==5||mode==9;
+                int mode=(int)r[1];bool accepted=mode==0||mode==5||mode==9||mode==11;
                 bool pair=r[0]==1;
                 if(r[4]!=(pair?2:1)||r[5]!=(accepted?1:0)||r[6]!=(accepted&&!pair?1:0)||
                     r[7]!=(accepted&&pair?1:0)||r[8]!=1||r[9]!=(accepted?1:0)||
@@ -93,8 +97,8 @@ namespace Tunek
             Check(only.LostMember&&!only.LostAtDelivery&&word.Example==null&&word.Field==null&&
                 m.Completed==1&&m.Trials(41)==0&&m.Trials(42)==1,
                 "Biri örtülen iki eşin sınıfı sonradan beliren nesne sayılmıyor");
-            Check(rows.Length==120&&counted==36,
-                "120 dizide eksik nesne tekil örnek ya da ikili karşılaştırma üretmiyor, duyulan sözcük ve görünür sınıflar korunuyor");
+            Check(rows.Length==288&&counted==96,
+                "288 dizide dönüş veya örtülme sonrası eksik nesne tekil örnek ya da ikili karşılaştırma üretmiyor, duyulan sözcük ve görünür sınıflar korunuyor");
         }
     }
 }

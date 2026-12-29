@@ -3,9 +3,8 @@ using System.Collections.Generic;
 
 namespace Tunek
 {
-    // Alternative response to a moving endpoint, for comparison only.
-    // Flat 800 px revised leg with two seconds left. The flight engine
-    // remains the reference. This calculation never selects a grip.
+    // Flat 800 px revised leg with two seconds left. Compare every
+    // engine sample to an independent sum of endpoint corrections.
     public static partial class Checks
     {
         static double EndCorrection(double u){
@@ -32,6 +31,24 @@ namespace Tunek
             }
             return min;
         }
+        // Recreate the old direct replans for the historical comparison.
+        // On this fixture all updates occur in the first half of each
+        // new segment. No contact solver or route code is used here.
+        static double LegacyForward(double start,double end,double elapsed,double left,double rate){
+            double t=elapsed/left;
+            return start+(end-start)*(t*t*(3-2*t)+rate*t*(1-t)*(1-t));
+        }
+        static double LegacyAtSix(double speed){
+            double start=0,end=800,rate=speed/400;
+            for(int i=0;i<6;i++){
+                double left=2-.25*i;
+                double x=LegacyForward(start,end,.25,left,rate);
+                double v=(x-LegacyForward(start,end,.225,left,rate))/.025;
+                start=x;end=800+(i%2==0?1:0);
+                rate=Math.Min(2.8,v*(left-.25)/(end-start));
+            }
+            return start;
+        }
         static double[][] GripResponseRows(){
             var rows=new List<double[]>();
             var seconds=new[]{1.75,1.50,1.25,1,.75,.50,.25};
@@ -40,7 +57,7 @@ namespace Tunek
             foreach(double speed in new[]{250.0,400,475}){
                 var b=Fresh();var control=b.Room.ReturnedRail(b,side,speed,0,0,false);
                 var c=Fresh();var moving=c.Room.ReturnedRail(c,side,speed,2,0,false);
-                double oldPeak=0,newPeak=0,mid=0,last=0;
+                double enginePeak=0,newPeak=0,mid=0,last=0,error=0;
                 double rate=speed/400;
                 // The first half has a quadratic velocity profile, with
                 // minimum at an endpoint for these three entry rates.
@@ -52,25 +69,28 @@ namespace Tunek
                     double d=(175-j)*.01,delta=0;
                     for(int i=0;i<seconds.Length;i++)if(seconds[i]>=d)
                         delta+=shift[i]*EndCorrection(1-d/seconds[i]);
-                    oldPeak=Math.Max(oldPeak,Math.Abs(moving[p]-control[p]));
+                    enginePeak=Math.Max(enginePeak,Math.Abs(moving[p]-control[p]));
+                    error=Math.Max(error,Math.Abs(moving[p]-control[p]-delta));
                     newPeak=Math.Max(newPeak,Math.Abs(delta));
                     if(j==125)mid=control[p]+delta;
                     double pos=control[p]+delta;
                     if(pos<=last||Math.Abs(delta)>1+1e-10)throw new Exception("Unstable correction");
                     last=pos;
                 }
-                rows.Add(new[]{(double)side,speed,control[7],moving[7],mid,oldPeak,newPeak,
+                rows.Add(new[]{(double)side,speed,control[7],moving[7],mid,enginePeak,newPeak,
                     early,BrakeFloor(rate,seconds,shift),last,control[6],moving[6],
-                    control[6]+EndCorrection(.010/1.75)});
+                    control[6]+EndCorrection(.010/1.75),LegacyAtSix(speed),error});
             }
             return rows.ToArray();
         }
         static void GripResponseChecks(){
             var rows=GripResponseRows();
-            foreach(var r in rows)if(!(r[5]>r[6]&&Near(r[6],1)&&r[7]>0&&r[8]>0&&Near(r[9],801)))
+            GripClockChecks();
+            foreach(var r in rows)if(!(Near(r[5],r[6])&&Near(r[6],1)&&r[7]>0&&r[8]>0&&Near(r[9],801)&&
+                r[14]<1e-8&&Near(r[3],r[4])&&Near(r[11],r[12])&&Math.Abs(r[13]-r[2])>9))
                 throw new Exception("Braking envelope");
             var example=rows[1];
-            Check(rows.Length==6&&Near(example[2],725)&&Near(example[3],713.331286316879)&&
+            Check(rows.Length==6&&Near(example[2],725)&&Near(example[13],713.331286316879)&&
                 Near(example[4],725.457611473996)&&Near(example[8],500.654888714653),
                 "Altı düz yaklaşmada kalan zaman üzerinden hesaplanan düzeltme tek piksel içinde kalıyor");
             double safe=BrakeFloor(1,new[]{.25},new[]{-1.0});

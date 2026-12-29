@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Keeping the braking time
+
+Seven reports move an already chosen grip between 800 and 801 px, one update every 250 ms. We measured the largest departure from an otherwise identical approach to a fixed grip at 800 px. Each row covers both directions, with 175 samples per approach.
+
+| Entry speed, px/s | [Previous engine](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ea6fe9a04f2ac09701f83ac49358889fa7c29892/jako-juli/jako), px | Revised engine, px |
+|---:|---:|---:|
+| 250 | 15.837 | 1 |
+| 400 | 12.545 | 1 |
+| 475 | 10.912 | 1 |
+
+In the [earlier graph](grip-response.svg), A is the previous engine and B is the calculation now used on these six paths. The [flight code](src/RoomTravel.cs) still checks clearance first. Only an already revised, straight, level approach at constant depth without obstacles or contact qualifies. Each shift along the path can be at most 1.5 px.
+
+The [clock](src/GripClock.cs) spreads each shift over the remaining time without changing speed or acceleration at either end of the correction. It checks forward motion and braking between samples. A 1 px retreat 200 ms before landing would reverse motion near the end. In that case the existing planner uses measured velocity instead. [Independent checks](tests/GripClockChecks.cs) cover 525 positions and 10,000 time conversions. In [`-Response`](tests/Measure-SupportEdge.ps1), `PriorAt1500MsPx` reconstructs the earlier result, `Replanned` reports the current engine and `Candidate` is the independent calculation.
+
+[Lovebirds landing on a swinging perch](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) give a comparison across species. The numerical limits are ours. Approaches around a second bird remain a separate question.
+
+**The depth case is still open.** With the grip 150 units farther back at 400 px/s, the same updates produced a peak difference of 19.684 px along the flight and 46.043 units in depth. These are separate maxima against a stationary grip at that depth. [Export with `-Return`](tests/Measure-SupportEdge.ps1) and select `AlternatingGrip` with `WithDepth` enabled. `PeakDifferencePx` measures a different effect, the change from extra reports at the same instant. It was zero here.
+
+## After a turn
+
+A gaze change removed one object between two images. The [word memory](src/LanguageMemory.cs) could still combine the view before the turn with the first clear view afterwards. In 24 such cases the old code accepted 16 associations, including four with timed words and two objects of the same class. The revised code accepted none until a second complete view arrived. With two new views it accepted all 24. Across [288 sequences](tests/MemberLossChecks.cs) every sound counted once. [Export with `-Members`](tests/Measure-SightForecast.ps1).
+
+[The Alex Studies, chapter 5](https://ereader.perlego.com/1/book/1812692/11) motivates keeping the objects in a comparison distinct. [Object permanence in one grey parrot](https://pubmed.ncbi.nlm.nih.gov/9090138/) is a different question from whether a new word has an unambiguous referent. The two-view rule is an engineering choice.
+
 ## Which picture belongs to the word?
 
 [Alex’s comparisons](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) and [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) concern relations between objects. Our engineering question comes first. Were the same candidates available when the picture was taken and when the system could use it?

@@ -95,7 +95,7 @@ namespace Tunek
                 var b=Fresh();
                 b.Room.ReturnedRail(b,side,400,3,1,false);
             }
-            Check(rows.Length==108&&Near(rows[0][7],725)&&Math.Abs(rows[0][7]-rows[6][7])>.1,
+            Check(rows.Length==108&&Near(rows[0][7],725)&&Near(rows[6][7],725.457611473996),
                 "Aynı andaki geçici dal bilgisi yedi güncellemede birikmiyor, gerçek kayma korunuyor");
         }
     }

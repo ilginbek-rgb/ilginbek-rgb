@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wohin die überschüssige Energie geht
+
+Im ersten Abschnitt des [bisherigen Beispiels](#ein-flug-mehrere-sauerstoffwerte) waren 1 J/kg Arbeit und 0,25 mg/kg Verdunstung vorgegeben. Mehrere Sauerstoffmengen passten dazu, weil die Summe aus trockener Wärmeabgabe und Wärmespeicherung steigen durfte. Jetzt lässt sich bei gleicher Arbeit eine Obergrenze für diese Summe angeben.
+
+| Erster Abschnitt | Nur Untergrenze | Beide Grenzen |
+|---|---:|---:|
+| Wärmeabgabe ohne Verdunstung + Speicherung, J/kg | ≥6 | 6–6,25 |
+| Mögliche Sauerstoffmenge, mL/kg | 1,875–2 | 1,875–1,9375 |
+| Wärmesumme bei 2 mL/kg, J/kg | 6,5 | über der Grenze |
+
+Die [Berechnung](src/HeatWaterBalance.cs) prüft, ob die zusätzlich nötige Verdunstung zum gemessenen Verlust und zum verfügbaren Wasser passt. Bei fester Sauerstoffaufnahme kann sogar **null Arbeit** unmöglich sein, wenn sich die restliche Energie weder abgeben noch speichern lässt.
+
+Eine [unabhängige Prüfung mit ganzen Zahlen](tests/CoolingPairChecks.cs) setzte die Arbeit in 99.476 synthetischen Fällen auf die Hälfte des bisherigen Maximums. Mit einer Obergrenze von 1 J/kg über der Untergrenze blieben 76.584 Fälle möglich. Davon ließen 27.183 genau eine Sauerstoffmenge zu. [Beispiel mit zwei Abschnitten über `-Pair` ausgeben](tests/Measure-Oxygen.ps1).
+
+[Messungen an Vielfarbensittichen und Rosakakadus](https://pubmed.ncbi.nlm.nih.gov/29440360/) dienen dem Vergleich der Verdunstungskühlung bei Hitze. Die Zahlen im Modell sind Annahmen. Daraus folgen weder eine Körpertemperatur noch eine Flugbeschränkung für Jako.
+
 ## Ein Flug, mehrere Sauerstoffwerte
 
 In [denselben beiden Abschnitten](#wo-das-halbe-joule-bleibt) sind im ersten **1,875 bis 2 mL/kg** Sauerstoff möglich. Im zweiten müssen es 2 sein. Welche Größen ändern sich zwischen den beiden Extremen im ersten Abschnitt?

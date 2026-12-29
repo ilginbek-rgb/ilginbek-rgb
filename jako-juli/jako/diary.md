@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A branch moves one pixel
+
+On the way to a stationary branch, the feet had travelled 725 pixels after a second and a half. When the grip alternated between two neighbouring pixels, the old calculation put them at 713.33. Each little update started the braking calculation over again.
+
+In the same [straight approach](research.md#keeping-the-braking-time), the revised flight code puts the feet at 725.46. It keeps the time left to land and adjusts for the shift. Whether another bird changes the result is still open. This comparison used an empty flight path.
+
+We also traced an [ambiguous word after a turn](research.md#after-a-turn) and checked [how much unused energy the heat balance can absorb](biology.md#where-the-surplus-can-go). All three changes were checked in a separate build. No live session or choice was changed.
+
 ## 29 December 2026 · There were three
 
 Imagine a green tile, a red tile and a gold one. The eye registers all three. By the time the result arrives, the gold tile is behind a cover. Can the two remaining tiles tell us what a word referred to?

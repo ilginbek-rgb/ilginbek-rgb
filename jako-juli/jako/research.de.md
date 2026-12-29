@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die verbleibende Bremszeit
+
+Sieben Meldungen verschieben den bereits gewählten Griffpunkt alle 250 ms zwischen 800 und 801 px. Wir messen die größte Abweichung vom gleichen Anflug auf einen festen Punkt bei 800 px. Jede Zeile umfasst beide Richtungen mit 175 Messpunkten pro Anflug.
+
+| Anfangstempo, px/s | [Bisher](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/ea6fe9a04f2ac09701f83ac49358889fa7c29892/jako-juli/jako), px | Jetzt, px |
+|---:|---:|---:|
+| 250 | 15,837 | 1 |
+| 400 | 12,545 | 1 |
+| 475 | 10,912 | 1 |
+
+In der [früheren Grafik](grip-response.svg) zeigt A die bisherige Berechnung. B wird jetzt bei diesen sechs Anflügen verwendet. Der [Flugplaner](src/RoomTravel.cs) prüft zuerst den freien Weg. Die Korrektur gilt nur auf einer bereits neu berechneten, geraden, waagerechten Strecke bei gleicher Tiefe ohne Hindernisse oder Kontakt. Der Griffpunkt darf sich pro Meldung um höchstens 1,5 px in Flugrichtung oder entgegen der Flugrichtung verschieben.
+
+Die [Zeitberechnung](src/GripClock.cs) verteilt jede Verschiebung auf die verbleibende Zeit. Am Anfang und Ende der Korrektur bleiben Geschwindigkeit und Beschleunigung unverändert. Auch zwischen den Messpunkten prüft sie Vorwärtsbewegung und Bremsung. Weicht das Ziel 200 ms vor der Landung um 1 px zurück, würde die Kurve kurz vor dem Ende die Richtung wechseln. Dann rechnet der bisherige Planer mit der gemessenen Geschwindigkeit weiter. [Unabhängige Prüfungen](tests/GripClockChecks.cs) umfassen 525 Positionen und 10.000 Zeitumrechnungen. Bei [`-Response`](tests/Measure-SupportEdge.ps1) rekonstruiert `PriorAt1500MsPx` den früheren Wert. `Replanned` zeigt den aktuellen Ablauf und `Candidate` die unabhängige Rechnung.
+
+[Landungen von Rosenköpfchen auf einer schwingenden Stange](https://biewenerlab.oeb.harvard.edu/publication/landing-swinging-perch-peach-faced-lovebirds-prefer-extremes) dienen dem Artenvergleich. Die Grenzwerte stammen aus dem Modell. Anflüge um einen zweiten Vogel bleiben gesondert zu prüfen.
+
+**Der Flug in die Tiefe bleibt offen.** Lag der Griffpunkt 150 Einheiten weiter hinten, ergaben sich bei 400 px/s mit denselben Meldungen Abweichungen bis 19,684 px in Flugrichtung und 46,043 Einheiten in der Tiefe. Das sind getrennte Maxima gegenüber einem festen Ziel in derselben Tiefe. [Ausgabe mit `-Return`](tests/Measure-SupportEdge.ps1), Auswahl `AlternatingGrip` mit aktivem `WithDepth`. `PeakDifferencePx` erfasst nur den Einfluss zusätzlicher Meldungen zum gleichen Zeitpunkt und lag hier bei null.
+
+## Nach einem Blickwechsel
+
+Ein Objekt verschwand zwischen zwei Aufnahmen aus dem Blickfeld. Der [Wortspeicher](src/LanguageMemory.cs) konnte die frühere Ansicht noch mit der ersten klaren Aufnahme danach verbinden. In 24 solchen Fällen entstanden 16 Zuordnungen, vier davon bei zeitlich erfassten Wörtern und zwei Objekten derselben Klasse. Jetzt entsteht nach einer einzigen neuen Aufnahme keine Zuordnung. Nach zwei vollständigen Aufnahmen gelingen alle 24. In [288 Folgen](tests/MemberLossChecks.cs) zählt jeder Laut einmal. [Ausgabe mit `-Members`](tests/Measure-SightForecast.ps1).
+
+[Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) regt dazu an, die Vergleichsobjekte auseinanderzuhalten. Die [Objektpermanenz bei einem Graupapagei](https://pubmed.ncbi.nlm.nih.gov/9090138/) ist eine andere Frage als die eindeutige Zuordnung eines neuen Wortes. Die zwei Aufnahmen sind eine technische Vorgabe.
+
 ## Welches Bild gehört zum Wort?
 
 [Alex’ Vergleiche](https://onlinelibrary.wiley.com/doi/10.1901/jeab.1988.50-553) und [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) behandeln Beziehungen zwischen Objekten. Für die Software stellt sich zunächst eine Frage. Waren bei der Aufnahme und bei der Auswertung dieselben Objekte verfügbar?

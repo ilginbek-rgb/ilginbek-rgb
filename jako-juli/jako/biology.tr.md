@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Artan enerji nereye gider?
+
+[Önceki örneğin](#bir-uçuş-birden-fazla-oksijen-değeri) ilk bölümünde iş 1 J/kg, buharlaşma 0,25 mg/kg idi. Birden fazla oksijen miktarı bu koşullara uyuyordu. Çünkü kuru yolla verilen ısı ile vücutta depolanan ısının toplamı artabiliyordu. Şimdi yapılan işi sabit tutup bu toplama bir üst sınır koyabiliyoruz.
+
+| İlk bölüm | Yalnız alt sınır | İki sınır birlikte |
+|---|---:|---:|
+| Kuru ısı kaybı + depolanan ısı, J/kg | ≥6 | 6–6,25 |
+| Uyumlu oksijen miktarı, mL/kg | 1,875–2 | 1,875–1,9375 |
+| 2 mL/kg oksijen için gereken ısı toplamı, J/kg | 6,5 | sınırı aşıyor |
+
+[Hesap](src/HeatWaterBalance.cs), üst sınırı aşmamak için gereken ek buharlaşmanın hem ölçülen kayıpla hem de mevcut suyla uyumuna bakıyor. Oksijen tüketimi sabitken fazla enerjiyi dışarı vermek ya da depolamak mümkün değilse **sıfır iş** bile denklemleri sağlamayabilir.
+
+[Bağımsız tam sayı taramasında](tests/CoolingPairChecks.cs) 99.476 yapay örnekte işi önceki üst sınırının yarısında tuttuk. Isı toplamının alt sınırına 1 J/kg ekleyerek üst sınırı belirledik. 76.584 örnekte denge kurulabildi. Bunların 27.183'ünde tek bir oksijen miktarı mümkündü. [İki bölümlü örneğin çıktısı için `-Pair`](tests/Measure-Oxygen.ps1).
+
+[Avustralya'da iki papağan türüyle yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcakta buharlaşmayla soğumayı karşılaştırma imkânı veriyor. Buradaki sayılar model varsayımı. Bu hesaptan Jako için vücut sıcaklığı çıkarmıyoruz veya uçuş sınırı koymuyoruz.
+
 ## Bir uçuş, birden fazla oksijen değeri
 
 [Aynı iki aralığın](#kalan-yarım-jul-nereye-gitti) ilkinde oksijen hacmi **1,875 ile 2 mL/kg** arasında değişebiliyor. İkincisinde ise tek olası değer 2. İlk aralığın iki ucunda başka neler değişiyor?

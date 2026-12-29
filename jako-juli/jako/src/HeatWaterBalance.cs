@@ -210,13 +210,30 @@ namespace Tunek
             internal double CeilingJ,OxygenMl,EvaporationMg,NetWaterMg,DryAndStorageJ;
             internal Limits PossibleOxygenMl;
         }
-        // One compatible allocation, not an estimate of actual oxygen use.
-        // Use the same oxygen volume and loss that attain the work ceiling.
-        // Dry exchange plus storage is bounded below only. It can absorb
-        // all unused capacity, with neither term individually identified.
+        // Intersect slope*V <= work + maxDryAndStorage + L*upper.
+        // A missing water or evaporation ceiling adds no cut. Compare
+        // before dividing to handle flat slopes and cancellation at ties.
+        static bool LimitOxygen(ref double lo,ref double hi,double slope,double work,
+            double maxDryAndStorage,double L,double? upper){
+            if(!upper.HasValue)return true;
+            double cooling=Finite(L*upper).Value;
+            double top=Finite(work+maxDryAndStorage+cooling).Value;
+            double left=Finite(slope*(slope<0?hi:lo)).Value;
+            double scale=Math.Max(Math.Max(work,Math.Abs(maxDryAndStorage)),Math.Max(Math.Abs(cooling),Math.Abs(left)));
+            if(left-top>16*2.2204460492503131e-16*scale)return false;
+            if(slope>0)hi=Math.Max(lo,Math.Min(hi,top/slope));
+            if(slope<0)lo=Math.Min(hi,Math.Max(lo,top/slope));
+            return true;
+        }
+        // One compatible allocation for a fixed demand. With a finite
+        // dry exchange + storage ceiling, less work is not always feasible.
+        // Keep WorkCeiling's downward-closed contract separate.
         internal static AerobicAllocation? AllocateWork(double workJ,Limits oxygenMl,double dryAndStorageMinJ,
-            Limits waterNetMg,double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg){
+            Limits waterNetMg,double energyJPerMl,double waterMgPerMl,double latentJPerMg,Limits evaporationMg,
+            double? dryAndStorageMaxJ=null){
             Validate(workJ,"workJ");
+            Validate(dryAndStorageMaxJ,"dryAndStorageMaxJ",true);
+            if(dryAndStorageMaxJ<dryAndStorageMinJ)throw new ArgumentOutOfRangeException("dryAndStorageMaxJ");
             oxygenMl.Nonnegative();evaporationMg.Nonnegative();
             Validate(dryAndStorageMinJ,"dryAndStorageMinJ",true);
             Validate(energyJPerMl,"energyJPerMl");Validate(waterMgPerMl,"waterMgPerMl");
@@ -273,6 +290,19 @@ namespace Tunek
                     if(slope>0)lo=Math.Max(lo,Math.Min(v,cut));
                     else hi=Math.Min(hi,Math.Max(v,cut));
                 }
+            }
+            if(dryAndStorageMaxJ.HasValue){
+                // The required evaporation (eV - work - maxDryAndStorage)/L
+                // must fit below both lossHigh and wV + netHigh. Rebuild
+                // the allocation because the old optimum may now be outside.
+                double max=dryAndStorageMaxJ.Value;
+                if(!LimitOxygen(ref lo,ref hi,e,workJ,max,L,evaporationMg.High)||
+                    !LimitOxygen(ref lo,ref hi,Finite(e-L*w).Value,workJ,max,L,waterNetMg.High))return null;
+                v=Math.Max(lo,Math.Min(hi,v));
+                gain=Finite(e*v).Value;
+                loss=Math.Max(floor,Finite(w*v+waterNetMg.Low)??floor);
+                loss=Math.Max(loss,Finite((gain-workJ-max)/L).Value);
+                cooling=Finite(L*loss).Value;
             }
             return new AerobicAllocation{
                 PossibleOxygenMl=new Limits(lo,hi),

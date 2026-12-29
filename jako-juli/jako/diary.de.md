@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein Pixel am Ast
+
+Im Anflug auf einen festen Ast hatten die Füße nach anderthalb Sekunden 725 Pixel zurückgelegt. Wechselte der Griffpunkt zwischen zwei benachbarten Pixeln, kamen sie im alten Modell nur auf 713,33 Pixel. Jede kleine Verschiebung löste eine neue Bremsberechnung aus.
+
+Beim gleichen [geraden Anflug](research.de.md#die-verbleibende-bremszeit) sind es jetzt 725,46 Pixel. Das Modell behält die verbleibende Zeit bis zur Landung bei und verteilt die Korrektur über diese Zeit. Der Flugweg war frei. Was sich in der Nähe eines zweiten Vogels ändert, bleibt offen.
+
+Außerdem haben wir [Wortzuordnungen nach einem Blickwechsel](research.de.md#nach-einem-blickwechsel) und [die Grenzen der Wärmebilanz](biology.de.md#wohin-die-überschüssige-energie-geht) untersucht. Alle Prüfungen liefen in einer separaten Kopie. Die laufende Sitzung und die Entscheidungen der Vögel blieben unberührt.
+
 ## 29. Dezember 2026 · Es waren drei
 
 Eine grüne, eine rote und eine goldene Fläche liegen im Blickfeld. Das Auge erfasst alle drei. Als die Auswertung eintrifft, ist die goldene verdeckt. Verraten die beiden übrigen, worauf sich ein Wort bezog?

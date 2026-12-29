@@ -21,6 +21,8 @@ if ($Response) {
             StaticFirst10MsPx = $row[10]
             ReplannedFirst10MsPx = $row[11]
             CandidateFirst10MsPx = $row[12]
+            PriorAt1500MsPx = $row[13]
+            PeakReferenceErrorPx = $row[14]
         }
     }
     return
@@ -29,8 +31,17 @@ if ($Return) {
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('ReturnedRailRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $probe.Invoke($null, @())) {
         if ($row[3] -eq 0) { $reference = $row }
+        # The unchanged grip precedes the two other cases per speed,
+        # direction and depth. Keep it separate from the packet control.
+        if ($row[2] -eq 0 -and $row[3] -eq 0) { $fixedGrip = $row }
+        if (!$fixedGrip -or $row[0] -ne $fixedGrip[0] -or $row[1] -ne $fixedGrip[1] -or
+            $row[4] -ne $fixedGrip[4]) { throw 'Missing fixed grip for this approach.' }
+        $along = 0.0
+        $depth = 0.0
         $peak = 0.0
         for ($i = 13; $i -lt $row.Length; $i += 3) {
+            $along = [Math]::Max($along, [Math]::Abs($row[$i] - $fixedGrip[$i]))
+            $depth = [Math]::Max($depth, [Math]::Abs($row[$i+2] - $fixedGrip[$i+2]))
             $dx = $row[$i] - $reference[$i]
             $dy = $row[$i+1] - $reference[$i+1]
             $dz = $row[$i+2] - $reference[$i+2]
@@ -45,6 +56,8 @@ if ($Return) {
             AdvanceOver10MsPx = $row[6]
             ForwardAt1500MsPx = $row[7]
             PeakDifferencePx = $peak
+            PeakForwardVsFixedPx = $along
+            PeakDepthVsFixed = $depth
         }
     }
     return
