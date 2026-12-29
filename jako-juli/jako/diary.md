@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · A third visitor
+
+Imagine Jako has seen two similar grey birds turn their heads in different ways. A third visitor has only ever shown its back. Until now, the missing head measurements in that third memory could prevent Jako from distinguishing the first two.
+
+We [compared the memories in pairs](research.md#when-a-third-memory-hides-a-clue). In 972 synthetic cases the difference became usable again. In another 324, the third visitor still fit the evidence closely enough that the model left the identity open. No live bird or recording was involved. All 4,167 Windows checks passed.
+
 ## 29 December 2026 · A sound between two calls
 
 Suppose Juli gives a call that resembles two sounds Jako has heard before. Which memory gets stronger if the new sound fits both equally well?

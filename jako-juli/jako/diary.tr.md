@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Üçüncü ziyaretçi
+
+Diyelim ki Jako, tüyleri birbirine benzeyen iki kuşun başını farklı biçimlerde çevirdiğini gördü. Üçüncü bir kuşun ise hep sırtını gördü. Bu son kuşun baş hareketiyle ilgili ölçüm eksik olduğu için ilk ikisi arasındaki farkı da kullanamıyordu.
+
+[Bellekteki izleri ikişer ikişer karşılaştırınca](research.tr.md#üçüncü-iz-bir-ipucunu-gizleyince) 972 yapay örnekte o farkı yeniden kullanabildi. Üçüncü kuşun da gözleme çok benzediği 324 örnekte kimlik belirsiz kaldı. Ayrı bir kopyada çalıştık. Kayıt kullanmadık, açık oturuma dokunmadık. Windows’ta 4.167 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · İki çağrının arasında
 
 Diyelim ki Juli seslendi. Bu ses, Jako’nun daha önce duyduğu iki ayrı çağrıya da aynı ölçüde benziyor. Hangisi belleğinde güçlenir?

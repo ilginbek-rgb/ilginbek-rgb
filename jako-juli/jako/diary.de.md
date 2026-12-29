@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ein dritter Besucher
+
+Zwei ähnlich gefärbte Graupapageien bewegen den Kopf unterschiedlich. Stellen wir uns vor, Jako sieht von einem dritten Vogel immer nur den Rücken. Die fehlenden Messwerte in dieser dritten Erinnerung konnten bisher den Unterschied zwischen den ersten beiden verdecken.
+
+Jetzt [vergleicht Jako die Erinnerungen paarweise](research.de.md#wenn-eine-dritte-erinnerung-einen-hinweis-verdeckt). In 972 künstlichen Fällen ließ sich der Unterschied wieder nutzen. In 324 weiteren passte auch der dritte Vogel so gut zu den Messwerten, dass die Zuordnung offenblieb. Wir arbeiteten ohne Aufnahmen in einer separaten Kopie. Alle 4.167 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Ein Ruf zwischen zwei Erinnerungen
 
 Angenommen, Juli ruft und der Laut ähnelt zwei früheren Rufen gleich stark. Welche Erinnerung festigt sich dann bei Jako?

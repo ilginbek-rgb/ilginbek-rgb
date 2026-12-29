@@ -14,6 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Üçüncü iz bir ipucunu gizleyince
+
+Jako’nun gördüğü tüy rengi hem **A** hem **B** ile örtüşüyor. Baş hareketi ise yalnızca A ile uyuşuyor. **C**’nin rengi farklı ve baş hareketi hakkında yeterli ölçüm yok. C’deki bu eksiklik A ile B arasındaki farkı neden gizlesin?
+
+![A ile B’nin baş hareketleri arasındaki uzaklık 0,20. C’nin baş ölçümü yok, renk uzaklığı 0,24. A’nın iki karşılaştırmadaki farkı da 0,075’in üzerinde.](peer-evidence.svg)
+
+Eski hesap yalnızca **bütün** adaylarda ölçülmüş bölgeleri kullanıyordu. [Yeni hesap](src/PeerRecognition.cs#L401-L426) iki adayı karşılaştırırken her ikisinde de ölçülmüş ve o anda görülebilen özellikleri kullanıyor. Sıfır, ölçümlerin uyuştuğunu gösteriyor. Soru işareti ise farkı bilmediğimiz anlamına geliyor.
+
+- **A ile B** için baş ölçümleri var. Baş hareketinin mevcut ağırlığıyla A’nın üstünlüğü 0,20 × 0,98 = 0,196.
+- **A ile C** için tüy rengi yeterli. A burada 0,24 önde.
+- İki fark da mevcut 0,075 eşiğini aşıyor. Renk farkı 0,04’e düşerse A ile C’yi ayırt etmek için yeterli bilgi kalmıyor.
+
+[İkinci adımda](src/PeerRecognition.cs#L443-L466) öne çıkan aday diğerlerinin her biriyle tekrar karşılaştırılıyor. A, B’den iyi eşleşirken B, C’den ve C de A’dan iyi eşleşebilir. Bu tür [54 karşılaştırmanın](tests/PeerEvidenceChecks.cs) tamamında kayıt sırası nasıl olursa olsun kimlik belirsiz kaldı.
+
+| Yapay örnekler | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/89b134b400ef82d905862d255f177b5f2a1ac1b1) | Şimdi |
+|---|---:|---:|
+| Üç aday arasında yeterli kanıt varken beklenen izle eşleşenler | 0 / 972 | 972 / 972 |
+| Üç aday arasında fark yetersizken belirsiz kalanlar | 324 / 324 | 324 / 324 |
+| İki benzer adayın hareket geçmişleri karşılaştırılamadığı hâlde yapılan eşleştirmeler | 90 / 108 | 0 / 108 |
+| Ayırt edici çağrının doğru kaynakla eşleştiği örnekler | 216 / 216 | 216 / 216 |
+| Aynı çağrı ortamdan da eşit ölçüde tanıdık geldiğinde yapılan eşleştirmeler | 180 / 216 | 0 / 216 |
+
+Son üç satır ikinci bir sorunu gösteriyor. Üçten az hareket ölçümü olan bir ize eskiden sabit 0,10 değeri veriliyordu. Bu, duruma göre iki adaydan birini öne çıkarabiliyordu. Şimdi hareket geçmişleri karşılaştırılamıyorsa kalan ipuçları kullanılıyor. Her iki adayda da hareket geçmişi varsa tek tek bölgeler eksik olsa bile bütün gövdenin yer değiştirmesi hesaba katılıyor.
+
+[*The Alex Studies* kitabının 6. bölümünden](https://ereader.perlego.com/1/book/1812692/12) yola çıkarak bir özelliğin yokluğuyla o özelliği ölçememeyi ayırdık. Bu yapay örneklerle karşılaştırma yöntemini sınadık. Jako’nun Juli’yi gerçekten tanıyıp tanımadığını bu sonuçlardan çıkaramayız.
+
+**Tekrarlamak için** · `.\build.ps1 -Test` komutunun verdiği klasörü Windows PowerShell 5.1’de [Measure-PeerEvidence.ps1](tests/Measure-PeerEvidence.ps1) betiğine `-ChecksFolder` ile ver. İki aday için `-MissingHistory` ekle. Önceki sürümü derlemeden önce test klasörüne yalnızca [PeerEvidenceFixture.cs](tests/PeerEvidenceFixture.cs) dosyasını kopyala. Her sürüm için ayrı bir PowerShell işlemi kullan. Sayılara aynı adayların farklı sıralamaları da dahil.
+
 ## Bir ses iki ize de uyduğunda
 
 Yeni sesin (**Q**) eşit güçte üç frekans bandı var. Bunların ikisi **A** ile, ikisi de **B** ile ortak. Aşağıdaki örnekte iki iz de yeni sesin üçte ikisini karşılıyor. Uzaklık küçüldükçe benzerlik artıyor.

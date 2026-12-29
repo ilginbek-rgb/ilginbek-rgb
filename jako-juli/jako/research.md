@@ -14,6 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a third memory hides a clue
+
+The new observation matches the plumage colour of both **A** and **B**. Only A also matches the head movement. **C** has a different colour and too few measurements of its head. Should that gap erase the distinction between A and B?
+
+![A and B differ in head motion by 0.20. C lacks head data and differs in colour by 0.24. A leads both comparisons by more than 0.075.](peer-evidence.svg)
+
+The old comparison used only regions measured for **every** plausible profile. The [new comparison](src/PeerRecognition.cs#L401-L426) asks what each pair has in common with the current observation. Zero means the measurements agree. A question mark means the difference is unknown.
+
+- **A and B** share head measurements. With the existing motion weight, A leads by 0.20 × 0.98 = 0.196.
+- **A and C** can be distinguished by colour alone. A leads by 0.24.
+- Both leads exceed the existing margin of 0.075. If the colour gap drops to 0.04, A and C remain too close to tell apart.
+
+The [second pass](src/PeerRecognition.cs#L443-L466) checks the leading profile against each rival. One profile can lead on head motion, another on body motion and a third on plumage change. All [54 circular comparisons](tests/PeerEvidenceChecks.cs) stayed unresolved, regardless of list order.
+
+| Synthetic comparison | [Previous](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/89b134b400ef82d905862d255f177b5f2a1ac1b1) | Now |
+|---|---:|---:|
+| Clear three-way cases matched to the expected profile | 0 / 972 | 972 / 972 |
+| Close three-way cases left unresolved | 324 / 324 | 324 / 324 |
+| Assignments without enough motion history to separate two otherwise equal profiles | 90 / 108 | 0 / 108 |
+| Distinctive call matched to its source | 216 / 216 | 216 / 216 |
+| Assignments when that same call was equally familiar in the room | 180 / 216 | 0 / 216 |
+
+The last three rows address a second problem. With fewer than three motion samples, a profile used to receive a fixed cost of 0.10. That could favour either profile. Now a pair without comparable motion histories relies on the remaining evidence. Whole-body displacement still counts when both have a motion history but lack local measurements.
+
+[Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) prompted the question of what counts as evidence of absence. We applied that distinction to missing measurements. These constructed cases test a comparison rule. They cannot establish whether Jako recognises Juli.
+
+**Reproduce** · After `.\build.ps1 -Test`, pass the output folder to [Measure-PeerEvidence.ps1](tests/Measure-PeerEvidence.ps1) with `-ChecksFolder` in Windows PowerShell 5.1. Use `-MissingHistory` for two profiles. For the previous version, copy only [PeerEvidenceFixture.cs](tests/PeerEvidenceFixture.cs) into its tests before building. Run the two builds in separate PowerShell processes. Each count includes variations in list order.
+
 ## When a sound fits two memories
 
 A new sound **Q** has three equally strong frequency bands. It shares two with **A** and two with **B**. In the example below, each memory accounts for two thirds of Q. A smaller distance means a closer match.

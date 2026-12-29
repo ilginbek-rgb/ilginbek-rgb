@@ -56,6 +56,7 @@ namespace Tunek
             Check(seed==bird.Seed&&intent==bird.Mind.Intention&&action==bird.Action,"Görsel kimlik belleği niyet, seçim ve hareket üretmez");
             PartialIdentityChecks();
             RegionalMotionChecks(dir);
+            PeerEvidenceChecks();
             RegionalCallChecks();
             PeerPigmentChecks();
             HeldPlumageChecks();

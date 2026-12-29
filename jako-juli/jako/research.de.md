@@ -14,6 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn eine dritte Erinnerung einen Hinweis verdeckt
+
+Die Gefiederfarbe der neuen Beobachtung passt zu **A** und **B**. Nur bei A stimmt auch die Kopfbewegung überein. **C** hat eine andere Farbe und zu wenige Messwerte für den Kopf. Darf diese Lücke den Unterschied zwischen A und B verdecken?
+
+![Bei A und B beträgt der Abstand in der Kopfbewegung 0,20. Für C fehlen Kopfdaten, der Farbabstand beträgt 0,24. Beide Vorsprünge von A übersteigen 0,075.](peer-evidence.svg)
+
+Früher zählten nur Regionen, die bei **allen** infrage kommenden Profilen erfasst waren. Der [neue Vergleich](src/PeerRecognition.cs#L401-L426) nutzt für jedes Paar die Merkmale, die bei beiden Profilen und in der aktuellen Beobachtung vorliegen. Null bedeutet Übereinstimmung. Ein Fragezeichen steht für einen unbekannten Unterschied.
+
+- **A und B** haben Messwerte für den Kopf. Mit dem bisherigen Gewicht für Bewegung liegt A um 0,20 × 0,98 = 0,196 vorn.
+- **A und C** lassen sich anhand der Farbe unterscheiden. A liegt um 0,24 vorn.
+- Beide Vorsprünge liegen über der bisherigen Grenze von 0,075. Sinkt der Farbabstand auf 0,04, bleibt die Zuordnung zwischen A und C offen.
+
+Im [zweiten Durchgang](src/PeerRecognition.cs#L443-L466) muss das führende Profil jedem einzelnen Vergleich standhalten. Liegt A vor B, B vor C und C vor A, gibt es keine eindeutige Zuordnung. In allen [54 solchen Fällen](tests/PeerEvidenceChecks.cs) blieb das Ergebnis unabhängig von der Reihenfolge offen.
+
+| Künstliche Vergleiche | [Vorher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/89b134b400ef82d905862d255f177b5f2a1ac1b1) | Jetzt |
+|---|---:|---:|
+| Erwartetes Profil bei drei klar unterscheidbaren Kandidaten gefunden | 0 / 972 | 972 / 972 |
+| Knappe Fälle mit drei Kandidaten offen gelassen | 324 / 324 | 324 / 324 |
+| Zuordnungen bei zwei sonst gleichen Profilen ohne ausreichende Bewegungsdaten | 90 / 108 | 0 / 108 |
+| Eindeutigen Ruf der richtigen Quelle zugeordnet | 216 / 216 | 216 / 216 |
+| Zuordnungen, wenn der Ruf als Umgebungsgeräusch ebenso vertraut war | 180 / 216 | 0 / 216 |
+
+Die letzten drei Zeilen zeigen ein zweites Problem. Ein Profil mit weniger als drei Bewegungsmessungen erhielt bisher den festen Wert 0,10. Das konnte jedes der beiden Profile begünstigen. Fehlen vergleichbare Bewegungsdaten, zählen jetzt die übrigen Hinweise. Die Verschiebung des ganzen Körpers zählt weiterhin, wenn beide Profile Bewegungsdaten haben und nur einzelne Regionen fehlen.
+
+[Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) gab den Anstoß zur Frage, wann sich das Fehlen eines Merkmals belegen lässt. Wir haben diesen Gedanken auf Messlücken übertragen. Die konstruierten Fälle prüfen die Vergleichsregel. Ob Jako Juli erkennt, bleibt offen.
+
+**Nachvollziehen** · Nach `.\build.ps1 -Test` den Ausgabeordner in Windows PowerShell 5.1 mit `-ChecksFolder` an [Measure-PeerEvidence.ps1](tests/Measure-PeerEvidence.ps1) übergeben. Mit `-MissingHistory` zwei Profile vergleichen. Vor dem Kompilieren der früheren Version nur [PeerEvidenceFixture.cs](tests/PeerEvidenceFixture.cs) in deren Testordner kopieren. Für jede Version einen eigenen PowerShell-Prozess verwenden. Die Zahlen enthalten verschiedene Reihenfolgen derselben Profile.
+
 ## Wenn ein Laut zu zwei Erinnerungen passt
 
 Ein neuer Laut **Q** hat drei gleich starke Frequenzbänder. Zwei davon teilt er mit **A**, zwei mit **B**. Im Beispiel decken beide Erinnerungen jeweils zwei Drittel von Q ab. Je kleiner der Abstand, desto besser passt der Laut.

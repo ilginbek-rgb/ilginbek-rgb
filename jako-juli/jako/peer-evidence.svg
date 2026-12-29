@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="438" viewBox="0 0 1150 438" role="img" aria-labelledby="title description">
+  <title id="title">Three memories · Drei Erinnerungen · Üç bellek izi</title>
+  <desc id="description">Colour distance for A, B and C is 0, 0 and 0.24. Head motion distance is 0 for A, 0.20 for B and unknown for C. A leads B by 0.196 and C by 0.240.</desc>
+  <rect width="1150" height="438" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="21">
+    <text x="38" y="57" font-size="33" fill="#74e9d8" text-anchor="start">Δ</text>
+    <text x="78" y="56" text-anchor="start" font-size="19" fill="#bdd2db">Distance · Abstand · Uzaklık</text>
+    <path d="M35 86 L705 86" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M735 27 L735 403" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <text x="937" y="56" font-weight="600" font-size="22">Lead · Vorsprung · Fark</text>
+    <path d="M766 86 L1116 86" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <text x="42" y="151" text-anchor="start" font-weight="600" font-size="22">Colour · Farbe · Renk</text>
+    <text x="42" y="245" text-anchor="start" font-weight="600" font-size="22">Head · Kopf · Baş</text>
+    <text x="397" y="57" font-weight="600" font-size="22">A</text>
+    <rect x="344" y="111" width="106" height="65" rx="9" fill="#1c3745"/>
+    <text x="397" y="152" font-size="25" fill="#edf6f6">0.00</text>
+    <rect x="344" y="205" width="106" height="65" rx="9" fill="#1c3745"/>
+    <text x="397" y="246" font-size="25" fill="#edf6f6">0.00</text>
+    <text x="517" y="57" font-weight="600" font-size="22">B</text>
+    <rect x="464" y="111" width="106" height="65" rx="9" fill="#1c3745"/>
+    <text x="517" y="152" font-size="25" fill="#edf6f6">0.00</text>
+    <rect x="464" y="205" width="106" height="65" rx="9" fill="#1c3745"/>
+    <text x="517" y="246" font-size="25" fill="#edf6f6">0.20</text>
+    <text x="637" y="57" font-weight="600" font-size="22">C</text>
+    <rect x="584" y="111" width="106" height="65" rx="9" fill="#1c3745"/>
+    <text x="637" y="152" font-size="25" fill="#edf6f6">0.24</text>
+    <rect x="584" y="205" width="106" height="65" rx="9" fill="#463a30"/>
+    <text x="637" y="246" font-size="25" fill="#ffbd78">?</text>
+    <text x="786" y="151" font-weight="600" font-size="22" text-anchor="start">A ↔ C</text>
+    <text x="1105" y="151" font-size="26" text-anchor="end" fill="#74e9d8">0.240</text>
+    <text x="786" y="245" font-weight="600" font-size="22" text-anchor="start">A ↔ B</text>
+    <text x="1105" y="245" font-size="26" text-anchor="end" fill="#74e9d8">0.196</text>
+    <path d="M871 143 L1007 143" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M871 237 L1007 237" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M35 300 L705 300" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <path d="M766 300 L1116 300" fill="none" stroke="#425d6a" stroke-width="1"/>
+    <text x="42" y="346" font-size="21" font-weight="600" text-anchor="start">0.00</text>
+    <text x="115" y="346" font-size="19" fill="#bdd2db" text-anchor="start">Same · Gleich · Aynı</text>
+    <text x="60" y="390" font-size="24" font-weight="600" fill="#ffbd78">?</text>
+    <text x="115" y="390" font-size="19" fill="#bdd2db" text-anchor="start">Unknown · Unbekannt · Bilinmiyor</text>
+    <text x="939" y="345" fill="#bdd2db" font-size="21">≥ 0.075</text>
+    <text x="939" y="393" fill="#74e9d8" font-size="32" font-weight="600">→  A</text>
+  </g>
+</svg>

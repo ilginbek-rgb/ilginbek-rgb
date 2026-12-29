@@ -398,20 +398,39 @@ namespace Tunek
             foreach(var other in Known)if(other!=peer)competitor=Math.Max(competitor,PeerCall.Evidence(other.Calls,voice));
             return Math.Max(0,PeerCall.Evidence(peer.Calls,voice)-competitor);
         }
-        static bool Plausible(PlumageMemory peer,PeerTrack track,double[] pigment,double sound,
-            out double color,out double? motion){
-            color=ParrotSight.Difference(peer.Colors,pigment);
-            motion=null;
-            if(color>.36&&!(sound>.55&&color<.52))return false;
-            if(peer.MotionSamples>=3&&track.Samples>=3)motion=peer.MotionDifference(track);
-            return !(motion>.32&&sound<.55);
+        struct PeerMatch
+        {
+            public PlumageMemory Peer;
+            public double Colour,Sound;
+            public double? Motion;
+
+            double Cost(PeerTrack track,int shared){
+                double distance=0;
+                if(shared>=0)distance=shared==(Peer.MotionMask&track.MotionMask)?
+                    Motion.Value:Peer.MotionDifference(track,shared);
+                return Colour+.98*distance-.68*Sound;
+            }
+            public bool Beats(PeerMatch other,PeerTrack track){
+                // Zero regional support still leaves three gross motion
+                // measurements. Without a history even those are unknown.
+                int shared=Motion.HasValue&&other.Motion.HasValue?
+                    track.MotionMask&Peer.MotionMask&other.Peer.MotionMask:-1;
+                return other.Cost(track,shared)-Cost(track,shared)>=.075;
+            }
+        }
+        static bool Plausible(PlumageMemory peer,PeerTrack track,double[] pigment,double sound,out PeerMatch match){
+            double colour=ParrotSight.Difference(peer.Colors,pigment);
+            match=new PeerMatch{Peer=peer,Colour=colour,Sound=sound};
+            if(colour>.36&&!(sound>.55&&colour<.52))return false;
+            if(peer.MotionSamples>=3&&track.Samples>=3)match.Motion=peer.MotionDifference(track);
+            return !(match.Motion>.32&&sound<.55);
         }
         internal PlumageMemory Identify(PeerTrack track,byte[] voice,ICollection<PlumageMemory> occupied,bool learnNew)
         {
             bool fragment=track.Sight.Fragment;
             if(track.Sight.Colors==null||fragment&&track.ConfirmedPeer==null)return null;
             var pigment=fragment||track.ConsistentColour?track.StablePigment:track.Sight.Colors;
-            PlumageMemory best=null;double first=Double.PositiveInfinity,second=Double.PositiveInfinity;
+            PeerMatch best=default(PeerMatch);int candidates=0;
             bool similarOccupied=false;
             // Only a unique strongest voice can exceed every competitor.
             // Measure each family once, including ties and the room baseline.
@@ -421,26 +440,30 @@ namespace Tunek
                 if(e>high){rival=Math.Max(rival,high);high=e;loudest=p;}
                 else rival=Math.Max(rival,e);
             }
-            // Compare plausible candidates on common evidence. A memory
-            // missing one region must not win by having fewer residuals.
+            // A missing region in a third profile cannot erase evidence
+            // shared by the first two. A match must clear the same margin
+            // against each rival using only their common measurements.
             double strongest=Math.Max(0,high-rival);
-            int shared=track.MotionMask;
-            if(track.Samples>=3&&Known.Count>1)foreach(var p in Known){
-                if(p.MotionSamples<3||(p.MotionMask&shared)==shared||occupied.Contains(p))continue;
-                double color;double? motion;
-                if(Plausible(p,track,pigment,p==loudest?strongest:0,out color,out motion))shared&=p.MotionMask;
-            }
             foreach(var peer in Known){
-                double color,sound=peer==loudest?strongest:0;double? motion;
-                if(!Plausible(peer,track,pigment,sound,out color,out motion))continue;
+                PeerMatch candidate;
+                if(!Plausible(peer,track,pigment,peer==loudest?strongest:0,out candidate))continue;
                 if(occupied.Contains(peer)){similarOccupied=true;continue;}
-                if(motion.HasValue&&shared!=track.MotionMask)motion=peer.MotionDifference(track,shared);
-                double score=color+(.98*motion??.10)-.68*sound;
-                if(score<first){second=first;first=score;best=peer;}else second=Math.Min(second,score);
+                candidates++;
+                if(best.Peer==null||candidate.Beats(best,track))best=candidate;
             }
             // A fragment can only corroborate an unambiguous recent match.
-            if(fragment&&best!=track.ConfirmedPeer)return null;
-            if(best!=null)return second-first>=.075?best:null;
+            if(fragment&&best.Peer!=track.ConfirmedPeer)return null;
+            if(best.Peer!=null){
+                // Different pairs can share different regions, so leads
+                // need not be transitive. Verify the survivor in linear time.
+                if(candidates>1)foreach(var peer in Known){
+                    if(peer==best.Peer||occupied.Contains(peer))continue;
+                    PeerMatch candidate;
+                    if(Plausible(peer,track,pigment,peer==loudest?strongest:0,out candidate)&&
+                        !best.Beats(candidate,track))return null;
+                }
+                return best.Peer;
+            }
             if(!learnNew||(similarOccupied&&track.Samples<5))return null;
             // Already confirmed observations from the legacy tracker can lack
             // source timestamps. New retinal tracks must first accumulate
