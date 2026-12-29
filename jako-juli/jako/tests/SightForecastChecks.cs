@@ -173,6 +173,7 @@ namespace Tunek
         static void SightForecastChecks(string dir){
             SightControlChecks();
             SightPairChecks();
+            MatchedSightChecks();
             var rows=SightForecastRows();
             double[] expected={.018338464085,.273488,.283852};
             for(int series=0;series<3;series++){

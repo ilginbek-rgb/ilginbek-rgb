@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Holding the last two outcomes fixed
+
+[Alex compared objects](https://doi.org/10.1901/jeab.1988.50-553). Our question, inspired by [chapter 5 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/11), is narrower. If the last two visual outcomes are the same, does a sound identifier improve a prediction?
+
+The [session memory](src/SightForecast.cs) tracks whether an initially absent detector class appears in consecutive frames in the following six seconds. Within each ordered pair of previous outcomes it retains up to four examples per sound identifier. We score an identifier only if both it and another identifier have already occurred in that context. We compare its estimate with the pooled estimate from the same retained observations. Each has one added hit and one added miss. Both predictions are fixed before the new outcome. A break interrupts the pair. Clearing the session erases the histories.
+
+In the [fixture](tests/MatchedSightChecks.cs), X means confirmed and Y means absent. Repeating XY or XYYX with one fixed sound per outcome gave no eligible comparison. We then held the XXXYXYYY cycle fixed for 80 events. The sound pairing either stayed fixed, switched every eight events or reversed once after event 40. Lower mean squared error is better.
+
+| Pairing and events | Split by sound | Pooled |
+|---|---:|---:|
+| Fixed, 65–80 | 0.0278 | 0.2500 |
+| Switch every eight, 65–80 | 0.2500 | 0.2500 |
+| Reversed, 41–56 | 0.5694 | 0.3050 |
+| Reversed, 65–80 | 0.0694 | 0.2775 |
+
+[Export with `-Matched`](tests/Measure-SightForecast.ps1). These scores measure a synthetic prediction task. They cannot establish word comprehension or rule out longer rhythms. No score drives speech, attention or movement.
+
 ## Checking both sides of contact
 
 The [calculation](src/BillClearance.cs) holds the jaw opening and horizontal coordinates fixed. At each shared horizontal position it compares food height with bill height. Over the common projection of two triangles, the largest difference occurs at a projected vertex or edge crossing. We also check vertical faces with a line projection. Taking the largest positive difference over all pairs gives the smallest upward shift that leaves the patch above all food, allowing contact.

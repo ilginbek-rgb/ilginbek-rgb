@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ortak oksijen hacmi
+
+Yapay bir zaman aralığında oksijen tüketimini (V) 10–12 mL/kg alıyoruz. Dışarıya yapılan işi, ısı depolamayı, içilen suyu, yemden gelen suyu, diğer su kayıplarını ve vücut suyundaki değişimi sıfır varsayıyoruz. Yalnız kuru ısı kaybı (Q) değişiyor. [Williams’ın Dune Lark çalışmasındaki dönüşüm katsayılarını](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3) kullanıyoruz. Su üretimi katsayısı yağların parçalanmasına dayanıyor. Bu örnekte Afrika grisine ait bir ölçüm kullanmıyoruz.
+
+Buharlaşan su (E) mg/kg cinsinden ifade edildiğinde iki denklem elde ediyoruz. 20,08 V = 2,427 E + Q ve E = 0,528 V. Her denkleme ayrı bir oksijen hacmi seçme imkânı verirsek aralıklar kesişse bile [ortak hesapta](src/HeatWaterBalance.cs) çözüm bulunmayabilir.
+
+| Q (J/kg) | Ayrı aralıkların kesişimi (mg/kg) | Ortak V ile buharlaşma (mg/kg) |
+|---|---:|---:|
+| 186,238 | 6,000–6,336 | Çözüm yok |
+| 200,8 | 5,280–6,336 | 5,640 |
+| 198–202 | 5,280–6,336 | 5,561–5,674 |
+
+İlk satırda denklemler yalnızca yaklaşık 9,91 mL/kg değerinde uyuşuyor. Bu değer seçtiğimiz aralığın dışında. [Bağımsız kontrol](tests/SharedOxygenChecks.cs) 4.000 yapay örneği tam sayılarla tarıyor. [Verileri `-Shared` ile çıkarabilirsiniz](tests/Measure-Oxygen.ps1). Eksik sınırlar açık kalıyor. Bu hesap Jako’dan ayrı çalışıyor ve susama sinyali üretmiyor.
+
 ## Temas boyunca en yüksek ölçüm
 
 [Afrika grisi üzerinde yapılan anatomi çalışması](https://doi.org/10.2460/ajvr.23.03.0059) üst ve alt gaganın kesici kenarlarının altında papillalar bulunduğunu gösteriyor. [Ölçülen uzunluklardan](body-evidence.md) yola çıkarak modeldeki kesişmeyi basınca veya sinir tepkisine çeviremiyoruz.

@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Vorgeschichte, andere Laute
+
+[Alex verglich Gegenstände](https://doi.org/10.1901/jeab.1988.50-553). Aus [Kapitel 5 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/11) greifen wir eine engere Frage auf. Verbessert die Lautkennung die Vorhersage, wenn die beiden letzten visuellen Ergebnisse gleich sind?
+
+Das [Sitzungsgedächtnis](src/SightForecast.cs) erfasst, ob eine zunächst fehlende Objektklasse in den folgenden sechs Sekunden in aufeinanderfolgenden Bildern auftaucht. Für jedes geordnete Paar voriger Ergebnisse bleiben bis zu vier Fälle je Lautkennung erhalten. Ein Vergleich zählt erst, wenn im selben Kontext sowohl diese als auch eine andere Kennung schon vorkamen. Die zweite Schätzung fasst dieselben Beobachtungen über alle Kennungen zusammen. Beide Schätzungen erhalten vorab je einen Treffer und einen Fehlschlag. Sie stehen vor dem neuen Ergebnis fest. Eine Unterbrechung trennt die Folge. Am Sitzungsende wird der Verlauf gelöscht.
+
+In der [Prüfung](tests/MatchedSightChecks.cs) bedeutet X bestätigt und Y abwesend. Bei XY und XYYX mit fester Zuordnung gab es keinen passenden Vergleich. Dann wiederholten wir XXXYXYYY über 80 Ereignisse. Die Zuordnung blieb gleich, wechselte alle acht Ereignisse oder kehrte sich nach Ereignis 40 einmal um. Kleinere mittlere quadratische Fehler sind besser.
+
+| Zuordnung und Ereignisse | Nach Laut getrennt | Zusammen |
+|---|---:|---:|
+| Fest, 65–80 | 0,0278 | 0,2500 |
+| Wechsel alle acht, 65–80 | 0,2500 | 0,2500 |
+| Umkehr, 41–56 | 0,5694 | 0,3050 |
+| Umkehr, 65–80 | 0,0694 | 0,2775 |
+
+[Export mit `-Matched`](tests/Measure-SightForecast.ps1). Die Ergebnisse gelten für künstliche Folgen. Sie belegen kein Wortverständnis und schließen längere Rhythmen nicht aus. Kein Wert steuert Sprache, Aufmerksamkeit oder Bewegung.
+
 ## Beide Seiten der Kontaktgrenze
 
 Die [Berechnung](src/BillClearance.cs) hält die Schnabelöffnung und die horizontalen Koordinaten fest. Über der gemeinsamen Projektion zweier Dreiecke erreicht der Höhenunterschied zwischen Futter und Schnabel sein Maximum an einer projizierten Ecke oder einem Schnittpunkt der Kanten. Wir prüfen auch senkrechte Flächen, deren Projektion eine Linie ist. Der größte positive Unterschied aller Paare ergibt die kleinste Verschiebung nach oben, bei der die Schnabelfläche über dem Futter liegt. Berührung ist zulässig.

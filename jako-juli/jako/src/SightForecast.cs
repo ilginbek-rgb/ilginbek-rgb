@@ -13,24 +13,39 @@ namespace Tunek
         struct Recent
         {
             byte bits;
-            internal int Size,Hits;
+            internal byte Size,Hits;
             internal double Probability {get{return (1.0+Hits)/(2.0+Size);}}
             internal void Add(bool hit){
-                if(Size==4)Hits-=bits>>3;
+                if(Size==4)Hits=(byte)(Hits-(bits>>3));
                 else Size++;
                 if(hit)Hits++;
                 bits=(byte)(((bits<<1)&15)|(hit?1:0));
+            }
+            internal void Add(bool hit,ref Counts pool){
+                pool.Trials-=Size;pool.Hits-=Hits;
+                Add(hit);
+                pool.Trials+=Size;pool.Hits+=Hits;
             }
         }
         struct History
         {
             internal Counts Total;
             internal Recent Tail;
-            internal void Add(bool hit,ref Counts shortPool){
-                Total.Add(hit);
-                shortPool.Trials-=Tail.Size;shortPool.Hits-=Tail.Hits;
-                Tail.Add(hit);
-                shortPool.Trials+=Tail.Size;shortPool.Hits+=Tail.Hits;
+            // Each key retains its own four outcomes per ordered context.
+            // No array or context string is allocated per observation.
+            Recent mm,mh,hm,hh;
+            internal Recent Given(int pair){
+                return pair==0?mm:pair==1?mh:pair==2?hm:hh;
+            }
+            internal void Add(bool hit,ref Counts shortPool,int pair,Counts[] matched,int k){
+                Total.Add(hit);Tail.Add(hit,ref shortPool);
+                int i=k*4+pair;
+                switch(pair){
+                    case 0:mm.Add(hit,ref matched[i]);break;
+                    case 1:mh.Add(hit,ref matched[i]);break;
+                    case 2:hm.Add(hit,ref matched[i]);break;
+                    case 3:hh.Add(hit,ref matched[i]);break;
+                }
             }
         }
         struct Sequence
@@ -39,6 +54,9 @@ namespace Tunek
             internal Recent AfterHit,AfterMiss;
             Recent missMiss,missHit,hitMiss,hitHit;
             internal void Break(){Older=Last=null;}
+            internal int Context {
+                get{return !Older.HasValue||!Last.HasValue?-1:(Older.Value?2:0)+(Last.Value?1:0);}
+            }
             internal double PairProbability {
                 get{
                     if(Older==true)return Last==true?hitHit.Probability:hitMiss.Probability;
@@ -69,13 +87,15 @@ namespace Tunek
         {
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
-            internal bool Compare,ComparePair;
+            internal bool Compare,ComparePair,Matched;
+            internal double WithKey,WithoutKey;
             internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
         }
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
         readonly Sequence[] sequence=new Sequence[Kinds];
         readonly Counts[] shortPool=new Counts[Kinds];
+        readonly Counts[] matched=new Counts[4*Kinds];
         readonly Candidate[] pending=new Candidate[Kinds];
         double at,through,end,lastEnd=double.NegativeInfinity;
         int word,frames;
@@ -94,6 +114,11 @@ namespace Tunek
         internal double PairWordError {get;private set;}
         internal double PairSingleError {get;private set;}
         internal double PairSequenceError {get;private set;}
+        // Compare the same bounded history with and without splitting
+        // by the sound key, only where both alternatives have evidence.
+        internal long MatchedCount {get;private set;}
+        internal double WithKeyError {get;private set;}
+        internal double WithoutKeyError {get;private set;}
         internal long Trials(int kind){return all[kind].Trials;}
         internal long Hits(int kind){return all[kind].Hits;}
         internal void Interrupt(){
@@ -109,6 +134,8 @@ namespace Tunek
             Array.Clear(sequence,0,sequence.Length);Array.Clear(shortPool,0,shortPool.Length);
             Compared=0;ShortPoolError=ShortWordError=SequenceError=0;
             PairCompared=0;PairWordError=PairSingleError=PairSequenceError=0;
+            Array.Clear(matched,0,matched.Length);
+            MatchedCount=0;WithKeyError=WithoutKeyError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
             lastEnd=double.NegativeInfinity;
@@ -138,6 +165,15 @@ namespace Tunek
                 if(!sequence[k].Older.HasValue)continue;
                 pending[k].ComparePair=true;
                 pending[k].PreviousPair=sequence[k].PairProbability;
+                int context=sequence[k].Context;
+                var specific=prior[k].Given(context);
+                var shared=matched[4*k+context];
+                // If this key is the only one ever observed here, word
+                // and sequence can make indistinguishable predictions.
+                if(specific.Size==0||specific.Size==shared.Trials)continue;
+                pending[k].Matched=true;
+                pending[k].WithKey=specific.Probability;
+                pending[k].WithoutKey=shared.Probability;
             }
         }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
@@ -205,8 +241,14 @@ namespace Tunek
                     PairSingleError+=(Loss(p.PreviousOutcome,p.Confirmed)-PairSingleError)/PairCompared;
                     PairSequenceError+=(Loss(p.PreviousPair,p.Confirmed)-PairSequenceError)/PairCompared;
                 }
+                if(p.Matched){
+                    MatchedCount++;
+                    WithKeyError+=(Loss(p.WithKey,p.Confirmed)-WithKeyError)/MatchedCount;
+                    WithoutKeyError+=(Loss(p.WithoutKey,p.Confirmed)-WithoutKeyError)/MatchedCount;
+                }
+                // Read the context before this outcome shifts the sequence.
+                own[k].Add(p.Confirmed,ref shortPool[k],sequence[k].Context,matched,k);
                 sequence[k].Add(p.Confirmed);
-                own[k].Add(p.Confirmed,ref shortPool[k]);
                 all[k].Add(p.Confirmed);
             }
             Completed++;

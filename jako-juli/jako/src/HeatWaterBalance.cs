@@ -166,6 +166,70 @@ namespace Tunek
             if(upper<0)throw new ArgumentException("Water limits rule out even zero evaporation.");
             return new Limits(lower<0?0:lower,upper);
         }
+        // One aerobic interval. Units per kg are mL oxygen, J for work
+        // plus dry loss plus storage, and mg for non-metabolic water
+        // gain minus other losses minus change in body water. The latter
+        // two ranges are signed. At a shared oxygen volume V and evaporation
+        // E we need both e*V = L*E + Q and E = b*V + W.
+        internal static Limits? SharedEvaporation(Limits oxygenMl,Limits heatOutJ,Limits waterNetMg,
+            double energyJPerMl,double waterMgPerMl,double latentJPerMg){
+            oxygenMl.Nonnegative();
+            Validate(energyJPerMl,"energyJPerMl");Validate(waterMgPerMl,"waterMgPerMl");
+            Validate(latentJPerMg,"latentJPerMg");
+            if(energyJPerMl==0||latentJPerMg==0)throw new ArgumentOutOfRangeException("conversion");
+            double e=energyJPerMl,b=waterMgPerMl,L=latentJPerMg;
+            double v=oxygenMl.Low??0;
+            var range=new EvapConstraints();
+            // Each constraint on its own, projected across the oxygen range.
+            if(!range.Clip(-L,heatOutJ.High,-e*v)||
+                !range.Clip(L,e*oxygenMl.High,-heatOutJ.Low)||
+                !range.Clip(-1,-b*v,-waterNetMg.Low)||
+                !range.Clip(1,b==0?0:b*oxygenMl.High,waterNetMg.High))return null;
+            // The two implied V intervals must also intersect each other.
+            // No division by the water yield. At zero yield the previous
+            // four constraints are sufficient. At equal slopes test offsets.
+            if(b!=0){
+                double c=Finite(e-b*L).Value;
+                if(!range.Clip(c,e*waterNetMg.High,b*heatOutJ.High)||
+                    !range.Clip(-c,-e*waterNetMg.Low,-b*heatOutJ.Low))return null;
+            }
+            return range.Result;
+        }
+        // Intersect with coefficient * E <= x + y. Missing sides add no
+        // constraint. Keep a second pair of endpoints to resolve numerical
+        // ties after cancellation, without widening the reported interval.
+        struct EvapConstraints
+        {
+            double low,relaxedLow;
+            double? high,relaxedHigh;
+            internal bool Clip(double coefficient,double? x,double? y){
+                if(!x.HasValue||!y.HasValue)return true;
+                double right=Finite(x+y).Value;
+                const double rounding=16*2.2204460492503131e-16;
+                double tol=rounding*Math.Max(Math.Abs(x.Value),Math.Abs(y.Value));
+                if(coefficient==0)return right>=-tol;
+                double bound=Finite(right/coefficient).Value;
+                double pad=Finite(tol/Math.Abs(coefficient)).Value;
+                if(coefficient<0){
+                    low=Math.Max(low,bound);
+                    relaxedLow=Math.Max(relaxedLow,bound-pad);
+                }else{
+                    high=Math.Min(high??bound,bound);
+                    relaxedHigh=Math.Min(relaxedHigh??(bound+pad),bound+pad);
+                }
+                return !relaxedHigh.HasValue||relaxedLow<=relaxedHigh.Value;
+            }
+            internal Limits Result {
+                get{
+                    if(low>high){
+                        double tie=Math.Max(relaxedLow,Math.Min(relaxedHigh.Value,.5*low+.5*high.Value));
+                        return new Limits(tie,tie);
+                    }
+                    return new Limits(low,high);
+                }
+            }
+        }
+
         // Oxidised substrate rate in mg/(s kg) times a specified mass yield.
         // This calculation does not infer oxidation from the contents of a bowl.
         internal static double? WaterFromSubstrate(double? oxidisedMgPerSec,double? waterYield){

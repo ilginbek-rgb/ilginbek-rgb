@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Sauerstoffvolumen für beide Bilanzen
+
+Für ein künstliches Intervall nehmen wir einen Sauerstoffverbrauch V von 10 bis 12 mL/kg an. Äußere Arbeit, Wärmespeicherung, Trinkwasser, Futterfeuchte, sonstige Wasserverluste und die Änderung des Körperwassers setzen wir auf null. Nur die trockene Wärmeabgabe Q variiert. Wir verwenden [Umrechnungen aus Williams’ Studie an Dünenlerchen](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3). Die Wasserausbeute beruht auf Fettabbau. Messwerte für Graupapageien lassen sich daraus nicht ableiten.
+
+Für die Verdunstung E in mg/kg gelten 20,08 V = 2,427 E + Q und E = 0,528 V. Wenn jede Gleichung ein eigenes Volumen verwenden darf, können die Bereiche einander überschneiden, obwohl die [gemeinsame Rechnung](src/HeatWaterBalance.cs) keine Lösung hat.
+
+| Q in J/kg | Schnittmenge der Einzelbereiche in mg/kg | Verdunstung bei gemeinsamem V in mg/kg |
+|---|---:|---:|
+| 186,238 | 6,000–6,336 | Keine Lösung |
+| 200,8 | 5,280–6,336 | 5,640 |
+| 198–202 | 5,280–6,336 | 5,561–5,674 |
+
+In der ersten Zeile stimmen beide Gleichungen nur bei rund 9,91 mL/kg überein. Das liegt außerhalb des angenommenen Bereichs. Eine [unabhängige Prüfung](tests/SharedOxygenChecks.cs) verwendet für 4.000 konstruierte Fälle ein ganzzahliges Raster. [Export mit `-Shared`](tests/Measure-Oxygen.ps1). Fehlende Grenzen bleiben offen. Die Rechnung läuft getrennt vom Vogel und löst keinen Durst aus.
+
 ## Ein Höchstwert je Kontaktfolge
 
 [Die anatomische Untersuchung am Graupapagei](https://doi.org/10.2460/ajvr.23.03.0059) beschreibt Papillen unter den Schneidkanten beider Schnabelhälften. Aus den [gemessenen Längen](body-evidence.md) lässt sich eine Überschneidung im Modell weder in Druck noch in eine Nervenreaktion umrechnen.

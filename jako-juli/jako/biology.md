@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One oxygen volume for both balances
+
+Over one synthetic interval, take oxygen consumption V between 10 and 12 mL/kg. Assume no external work, heat storage, drinking, food moisture, other water loss or change in body water. Only dry heat loss Q varies. We use [Williams’s conversion assumptions for Dune Larks](https://the-eis.com/elibrary/sites/default/files/downloads/literature/Heat%20production%20and%20evaporative%20water%20loss%20of%20dune%20larks%20from%20the%20Namib%20desert.pdf#page=3), including a water yield based on fat oxidation. These coefficients do not describe a measured African grey.
+
+For evaporation E in mg/kg, the two equations are 20.08 V = 2.427 E + Q and E = 0.528 V. If we let each equation choose its own V, the ranges can overlap even when the [joint calculation](src/HeatWaterBalance.cs) has no solution.
+
+| Q in J/kg | Separate ranges overlap at mg/kg | Evaporation at a common V in mg/kg |
+|---|---:|---:|
+| 186.238 | 6.000–6.336 | No solution |
+| 200.8 | 5.280–6.336 | 5.640 |
+| 198–202 | 5.280–6.336 | 5.561–5.674 |
+
+In the first row the equations agree only at about 9.91 mL/kg, outside the assumed interval. The [checks](tests/SharedOxygenChecks.cs) use an independent integer grid for 4,000 constructed cases. [Export with `-Shared`](tests/Measure-Oxygen.ps1). Missing bounds stay open. The calculation runs outside the bird and supplies no trigger for thirst.
+
 ## One peak per encounter
 
 [Grey parrot anatomy](https://doi.org/10.2460/ajvr.23.03.0059) places sensory papillae beneath the cutting edges of both mandibles. The [reported lengths](body-evidence.md) describe anatomy. They give no conversion from overlapping graphics to pressure or a nerve response.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Ses ne kadar bilgi katıyor?
+
+Bir ses ve düzenli tekrarlanan görüntüler aynı tahmini verebilir. İki yapay ritmin her birinde **80 olay boyunca karşılaştırılabilir tek örnek çıkmadı**. Önceki iki görsel sonuç aynı olduğunda hep aynı ses geliyordu. [Yeni bellek](research.tr.md#aynı-görsel-geçmişte-farklı-sesler) bu durumda puanı boş bırakıyor. Aynı geçmişte iki ses de duyulduğunda tutarlı eşleşme yarar sağladı. Bağ tersine dönünce eski eşleşme bir süre hatayı artırdı.
+
+[Isı ve su hesabı](biology.tr.md#ortak-oksijen-hacmi) artık tek bir oksijen hacminin iki sonucu da açıklayıp açıklayamadığını denetliyor. Uyumlu görünen bir örnek bu koşulu sağlayamadı. Ayrı derlemede 399 teknik kontrol geçti. Karşılaştırmalar yapay verilerle yapıldı. Açık oturuma ve Jako’nun kararlarına dokunmadık.
+
 ## 29 Aralık 2026 · Gaga yemin ne kadar içine giriyor?
 
 Her duruşu sabitleyip gaga yüzeyinin yemin üstünde kalması için gereken dikey mesafeyi hesapladık. 156 yapay yaklaşmanın en derin noktasında bu mesafe **kap çapının %5,67’si ile %15,72’si** arasındaydı. [İkinci bir hesap](research.tr.md#temas-sınırının-iki-yanı) her yol için sınırı doğruladı.

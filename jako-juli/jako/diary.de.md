@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Was trägt der Laut bei?
+
+Ein Laut und eine regelmäßige Bildfolge können dieselbe Vorhersage liefern. Bei zwei künstlichen Rhythmen gab es **in jeweils 80 Ereignissen keinen einzigen passenden Vergleich**. Auf jedes Paar visueller Ergebnisse folgte immer nur derselbe Laut. Das [neue Gedächtnis](research.de.md#gleiche-vorgeschichte-andere-laute) lässt diese Werte offen. Traten im gleichen Kontext beide Laute auf, half eine stabile Zuordnung. Nach einer Umkehr schadete sie zunächst.
+
+Die [Wärme- und Wasserbilanz](biology.de.md#ein-sauerstoffvolumen-für-beide-bilanzen) prüft jetzt, ob ein einziges Sauerstoffvolumen beide Ergebnisse erklären kann. Eine scheinbare Übereinstimmung fiel weg. Die separate Version bestand 399 gezielte Prüfungen mit künstlichen Daten. Die laufende Sitzung und die Entscheidungen des Vogels blieben unverändert.
+
 ## 29. Dezember 2026 · Wie tief im Futter?
 
 Wir hielten jede Haltung fest und berechneten, wie weit der Schnabel senkrecht nach oben müsste, um über dem Futter zu liegen. Am tiefsten Punkt der 156 vorgegebenen Bewegungen lag die Strecke zwischen **5,67 % und 15,72 % des Napfdurchmessers**. Ein [zweites Verfahren](research.de.md#beide-seiten-der-kontaktgrenze) bestätigte die Grenze auf jedem Weg.

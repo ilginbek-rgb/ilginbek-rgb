@@ -137,6 +137,7 @@ namespace Tunek
         }
         static void HeatWaterChecks(){
             CoupledLimitsChecks();
+            SharedOxygenChecks();
             HeatCeilingChecks();
             var empty=new HeatWaterBalance();
             var a=FluxA();var b=FluxB();

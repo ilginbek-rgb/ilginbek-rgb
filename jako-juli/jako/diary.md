@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Does the sound add information?
+
+A sound and a repeating visual sequence can make the same prediction. For two artificial rhythms we found **zero fair comparisons in 80 events each**. Only one sound ever followed each pair of visual outcomes. The [new memory](research.md#holding-the-last-two-outcomes-fixed) leaves these scores blank. Where both sounds occurred in the same context, the association helped when stable and briefly hurt after reversal.
+
+The [heat and water calculation](biology.md#one-oxygen-volume-for-both-balances) now checks whether a single oxygen volume can explain both results. One apparent match disappeared. The separate build passed 399 targeted checks. These are synthetic comparisons. The running session and the bird’s decisions stayed unchanged.
+
 ## 29 December 2026 · How far into the food?
 
 We held each pose still and asked how far the bill would have to move straight up to sit above the food. At the deepest point of 156 prescribed approaches, the answer ranged from **5.67% to 15.72% of the bowl diameter**. A [second geometry check](research.md#checking-both-sides-of-contact) confirmed the boundary on each path.

@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı görsel geçmişte farklı sesler
+
+[Alex nesneleri karşılaştırıyordu](https://doi.org/10.1901/jeab.1988.50-553). [The Alex Studies’in 5. bölümünden](https://ereader.perlego.com/1/book/1812692/11) yola çıkarak daha dar bir soru sorduk. Önceki iki görsel sonuç aynıysa sesin kimliğini bilmek tahmini iyileştiriyor mu?
+
+[Oturum belleği](src/SightForecast.cs), başlangıçta görünmeyen bir nesne sınıfının sonraki altı saniyede art arda gelen karelerde belirip belirmediğini izliyor. Önceki iki sonucun sırasını koruyarak her ses için o bağlamdaki son dört örneği tutuyor. Karşılaştırma için aynı bağlamda hem o sesin hem de başka bir sesin daha önce duyulmuş olması gerekiyor. İkinci tahmin aynı örnekleri ses ayrımı yapmadan kullanıyor. İki hesaba da başlangıçta bir olumlu ve bir olumsuz örnek ekleniyor. Tahminler yeni sonuç görülmeden kesinleşiyor. Kesinti diziyi bölüyor. Oturum kapanınca geçmiş siliniyor.
+
+[Yapay örneklerde](tests/MatchedSightChecks.cs) X doğrulanan görüntüyü, Y yokluğu gösteriyor. Her sonuca tek bir ses bağladığımız XY ve XYYX dizilerinde karşılaştırma yapılamadı. Ardından XXXYXYYY sırasını 80 olay boyunca tekrarladık. Ses eşleşmesi sabit kaldı, her sekiz olayda değişti veya 40. olaydan sonra bir kez tersine döndü. Daha küçük ortalama karesel hata daha iyi tahmin demek.
+
+| Eşleşme ve olaylar | Ses ayrımıyla | Ses ayrımı olmadan |
+|---|---:|---:|
+| Sabit, 65–80 | 0,0278 | 0,2500 |
+| Her sekizde değişim, 65–80 | 0,2500 | 0,2500 |
+| Tersine dönüş, 41–56 | 0,5694 | 0,3050 |
+| Tersine dönüş, 65–80 | 0,0694 | 0,2775 |
+
+[Verileri `-Matched` ile çıkarabilirsiniz](tests/Measure-SightForecast.ps1). Bu sonuçlar yapay dizilerdeki tahmin hatasını gösteriyor. Kelimelerin anlaşıldığını kanıtlamıyor ve daha uzun ritimlerin etkisini dışlamıyor. Puanlar konuşmayı, dikkati veya hareketleri yönetmiyor.
+
 ## Temas sınırının iki yanı
 
 [Hesap](src/BillClearance.cs) boyunca çene açıklığını ve yatay konumu sabit tutuyoruz. İki üçgenin ortak yatay izdüşümünde yem ile gaga arasındaki en büyük yükseklik farkı bir köşede veya iki kenarın kesiştiği yerde oluşuyor. İzdüşümü çizgi olan dik yüzeyleri de inceliyoruz. Tüm çiftlerdeki en büyük pozitif fark, gaga yüzeyinin yemin üstünde kalması için gereken en küçük dikey yer değiştirmeyi veriyor. Yüzeylerin birbirine değmesine izin veriyoruz.

@@ -1,10 +1,11 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-# Synthetic fluxes. Only the default and -Order use the study coefficients.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap)
+# Synthetic fluxes. The default, -Order and -Shared use study coefficients.
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Order,[switch]$Area,[switch]$Overlap,[switch]$Shared)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
+if ($Shared -and ($Overlap -or $Order -or $Area)) { throw 'Choose one comparison.' }
 if ($Overlap) {
     if ($Order -or $Area) { throw 'Choose one comparison.' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod('OverlapRows', [Reflection.BindingFlags]'Static,NonPublic')
@@ -44,7 +45,7 @@ if ($Area) {
     }
     return
 }
-$name = if ($Order) { 'BalanceOrderRows' } else { 'OxygenRows' }
+$name = if ($Shared) { 'SharedOxygenRows' } elseif ($Order) { 'BalanceOrderRows' } else { 'OxygenRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include MetabolicWaterChecks.cs in the test build.' }
 $table = Import-Csv -LiteralPath (Join-Path $PSScriptRoot '../body-evidence.csv')
@@ -61,6 +62,20 @@ $water = Read-OxygenFactor 'oxygen_water' 'mg/mL' 'oxygen'
 $latent = Read-OxygenFactor 'evaporative_heat' 'J/mg' 'water'
 $i = 0
 foreach ($row in $probe.Invoke($null, @($energy,$water,$latent))) {
+    if ($Shared) {
+        [pscustomobject]@{
+            OxygenMinMlPerKg = $row[0]
+            OxygenMaxMlPerKg = $row[1]
+            DryMinJPerKg = $row[2]
+            DryMaxJPerKg = $row[3]
+            MarginalMinMgPerKg = $row[4]
+            MarginalMaxMgPerKg = $row[5]
+            Feasible = [bool]$row[6]
+            SharedMinMgPerKg = $row[7]
+            SharedMaxMgPerKg = $row[8]
+        }
+        continue
+    }
     if ($Order) {
         [pscustomobject]@{
             Interval = @('A','A then B','B','B then A')[$i]
