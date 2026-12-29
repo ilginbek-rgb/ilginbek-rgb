@@ -20,10 +20,15 @@ namespace Tunek
             internal bool? Overlap;
             internal double At;
             internal object Fill;
-            internal double? Last,Low,High;
-            internal void Next(double time,object fill,bool? overlap){
+            internal double? Last,Low,High,Peak;
+            internal void Next(double time,object fill,bool? overlap,double? clearance){
                 if(overlap==true){
                     Last=time;
+                    // Retain one maximum per observed run. A denser stream
+                    // can reveal a missed peak, never sum the same load twice.
+                    if(Fill!=fill||Overlap!=true)Peak=null;
+                    if(clearance.HasValue&&SensoryTrace.Finite(clearance.Value)&&clearance>=0)
+                        Peak=Math.Max(Peak??0,clearance.Value);
                     // Bound a change only between different observations
                     // on the same food. Repeated positives are one run.
                     if(Fill!=fill||!Overlap.HasValue)Low=High=null;
@@ -36,6 +41,7 @@ namespace Tunek
         internal double? LastPatch {get{return currentPatch.Last;}}
         internal double? PatchStartAfter {get{return currentPatch.Low;}}
         internal double? PatchStartBy {get{return currentPatch.High;}}
+        internal double? PeakClearance {get{return currentPatch.Peak;}}
         internal double? PatchLag {get;private set;}
         internal bool? PatchNow {get{return currentPatch.Overlap;}}
         internal double? TransferAt {get;private set;}
@@ -50,7 +56,7 @@ namespace Tunek
         internal bool Current(double now){
             return Measured&&now>=stamp&&CameraTimeline.WithinGap(now,stamp,MaxStep);
         }
-        internal void Observe(double now,Point3D hook,PerchFurniture home,double intake=0,bool? patch=null){
+        internal void Observe(double now,Point3D hook,PerchFurniture home,double intake=0,bool? patch=null,double? clearance=null){
             if(!SensoryTrace.Finite(now)||now<0||!SensoryTrace.Finite(intake)||intake<0||!SensoryTrace.Finite(hook.X)||
                 !SensoryTrace.Finite(hook.Y)||!SensoryTrace.Finite(hook.Z)||home==null){
                 Clear();return;
@@ -69,7 +75,7 @@ namespace Tunek
             // A second pass at this timestamp replaces just this sample.
             if(now!=stamp)priorPatch=currentPatch;
             currentPatch=priorPatch;
-            currentPatch.Next(now,home.FoodEpoch,patch);
+            currentPatch.Next(now,home.FoodEpoch,patch,clearance);
             // A new fill starts a fresh segment without erasing a crossing
             // witnessed on the old surface before that fill changed.
             if(epoch!=home.FoodEpoch){epoch=null;Measured=false;}

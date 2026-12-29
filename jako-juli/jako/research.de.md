@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Beide Seiten der Kontaktgrenze
+
+Die [Berechnung](src/BillClearance.cs) hält die Schnabelöffnung und die horizontalen Koordinaten fest. Über der gemeinsamen Projektion zweier Dreiecke erreicht der Höhenunterschied zwischen Futter und Schnabel sein Maximum an einer projizierten Ecke oder einem Schnittpunkt der Kanten. Wir prüfen auch senkrechte Flächen, deren Projektion eine Linie ist. Der größte positive Unterschied aller Paare ergibt die kleinste Verschiebung nach oben, bei der die Schnabelfläche über dem Futter liegt. Berührung ist zulässig.
+
+Bei [denselben 156 Bewegungen](tests/BillSenseChecks.cs) änderten wir nur die Abtastrate. Alle Angaben beziehen sich auf den Außendurchmesser des Napfrands. Der erste Wert ist der Mittelwert der jeweils ersten erfassten Überschneidung. Der Höchstwert umfasst die Messungen bis zur ersten vollen Tiefe.
+
+| Messungen pro Sekunde | Mittel bei erster Überschneidung | Bereich der Höchstwerte |
+|---|---:|---:|
+| 25 | 2,12 % | 5,67–15,72 % |
+| 50 | 1,13 % | 5,67–15,72 % |
+| 100 | 0,59 % | 5,67–15,72 % |
+
+Hier lag der Höchstwert immer bei voller Tiefe und stimmte für jeden Weg bei allen drei Raten überein. An dieser Stelle verschoben wir eine Kopie um den berechneten Abstand plus oder minus 0,0000001 Modelleinheiten. In allen 468 Vergleichen fand die [unabhängige Dreiecksprüfung](src/BillPatch.cs) auf der unteren Seite eine Überschneidung und auf der oberen keine. Das gilt für feste Haltungen vor der letzten Szenenkorrektur. Zwischen den Bildern und auf anderen Wegen bleibt das Ergebnis offen. [Prüfungen](tests/BillClearanceChecks.cs) · [Export](tests/Measure-BillClearance.ps1) mit `-ChecksFolder` für die separate Testversion. Der Export enthält Verhältnisse vor der Umrechnung in Prozent.
+
 ## Zwei Messungen derselben Bewegung
 
 Wir haben [dieselben 156 Wege](tests/BillSenseChecks.cs) verglichen. Kieferöffnung und Lage der Futterstücke waren für beide Verfahren gleich. Der erste Sensor verfolgt die Strecke eines Punktes zwischen zwei Bildern. Der [zweite Sensor](src/BillPatch.cs) prüft in jedem Bild die ausgewählten Schnabeldreiecke. Berührungen an Ecken und Kanten zählen. Entartete Dreiecke und der Napf bleiben außen vor. Sehr kurze Überschneidungen zwischen zwei Bildern können unentdeckt bleiben.

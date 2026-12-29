@@ -10,6 +10,14 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One peak per encounter
+
+[Grey parrot anatomy](https://doi.org/10.2460/ajvr.23.03.0059) places sensory papillae beneath the cutting edges of both mandibles. The [reported lengths](body-evidence.md) describe anatomy. They give no conversion from overlapping graphics to pressure or a nerve response.
+
+For each sampled intersection in the home bowl, the [sensor](src/BillSense.cs) retains the largest [vertical distance](src/BillClearance.cs) observed so far in that run. Repeating a frame adds nothing. A correction at the same timestamp replaces the reading. Separation, a different fill or an interruption starts a new comparison on the next overlap. The [care panel](src/CareReading.cs) expresses the peak relative to the outside diameter of the rim.
+
+This reading depends on the pose and the visible food geometry. The crop counter still works independently. A piece held between the jaws can contribute to the distance even if lifting the whole head would be the wrong response. The signal never drives the head.
+
 ## Where the bill meets food
 
 [Lessner and colleagues](https://doi.org/10.2460/ajvr.23.03.0059) found papillae along the cutting edges of grey parrot bills. A single landmark covers very little of that region. In the [model](src/BillPatch.cs) we follow 144 rigid and 437 flexible triangles. All three vertices must lie inside the existing [bill boundary](src/HeadContact.cs) at rest. The same triangles then follow the moving jaw, corrected neck and trunk. These counts describe the graphics mesh. They tell us nothing about the number or sensitivity of receptors.

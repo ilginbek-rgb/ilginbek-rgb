@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Checking both sides of contact
+
+The [calculation](src/BillClearance.cs) holds the jaw opening and horizontal coordinates fixed. At each shared horizontal position it compares food height with bill height. Over the common projection of two triangles, the largest difference occurs at a projected vertex or edge crossing. We also check vertical faces with a line projection. Taking the largest positive difference over all pairs gives the smallest upward shift that leaves the patch above all food, allowing contact.
+
+We varied only sampling rate across [the same 156 approaches](#two-views-of-the-same-dip). Each entry is a percentage of the outer rim diameter. The first column of measurements averages the first observed intersection on each path. The peak covers samples up to the first full dip.
+
+| Samples per second | Mean at first intersection | Range of peaks |
+|---|---:|---:|
+| 25 | 2.12% | 5.67–15.72% |
+| 50 | 1.13% | 5.67–15.72% |
+| 100 | 0.59% | 5.67–15.72% |
+
+Here each peak occurred at full depth and matched across rates for that path. At full depth we displaced a copy by the computed distance plus or minus 0.0000001 model units. The [independent triangle test](src/BillPatch.cs) found an intersection on the lower side and none on the upper side in all 468 comparisons. This holds for frozen geometry before final scene corrections. It gives no guarantee between frames or for a different path. [Checks](tests/BillClearanceChecks.cs) · [Export](tests/Measure-BillClearance.ps1) with `-ChecksFolder` pointing to the separate test build. The export stores ratios before conversion to percentages.
+
 ## Two views of the same dip
 
 We repeated [the same 156 paths](#inside-the-bowl) without changing the jaw opening or the position of a single food item between measurements. The original sensor checks a segment swept by one point. The [second sensor](src/BillPatch.cs) checks the selected bill triangles at each sampled pose. Edge and corner contact count. Collapsed triangles and the bowl itself do not. A brief intersection between samples can still escape the second sensor.

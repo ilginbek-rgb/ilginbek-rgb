@@ -99,6 +99,9 @@ namespace Tunek
                     if(bill.PatchStartBy.HasValue)r.BillDetail+=string.Format(Tr,
                         " Son dizinin başlangıcı {0:0}–{1:0} ms önceki iki örnek arasında.",
                         1000*(t-bill.PatchStartBy.Value),1000*(t-bill.PatchStartAfter.Value));
+                    if(bill.PeakClearance.HasValue)r.BillDetail+=string.Format(Tr,
+                        "\nGaga yüzeyini yemden yukarı doğru ayırma mesafesi (son dizide en yüksek) · %{0:0.0} kap çapı.",
+                        100*bill.PeakClearance.Value/(2*PerchFurniture.RimRadius));
                 }
                 if(bill.TransferAt.HasValue){
                     r.BillDetail+=string.Format(Tr,"\nKursağa son aktarım {0:0.00} sn önce.",t-bill.TransferAt.Value);

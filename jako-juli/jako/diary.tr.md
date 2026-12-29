@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Gaga yemin ne kadar içine giriyor?
+
+Her duruşu sabitleyip gaga yüzeyinin yemin üstünde kalması için gereken dikey mesafeyi hesapladık. 156 yapay yaklaşmanın en derin noktasında bu mesafe **kap çapının %5,67’si ile %15,72’si** arasındaydı. [İkinci bir hesap](research.tr.md#temas-sınırının-iki-yanı) her yol için sınırı doğruladı.
+
+İlk kesişmeyi gördüğümüz andaki ölçüm, saniyede kaç örnek aldığımıza göre çok değişti. [Her temas dizisindeki en yüksek değer](biology.tr.md#temas-boyunca-en-yüksek-ölçüm) bu karşılaştırmada aynı kaldı. Yeni kaynakta panel bu değeri gösteriyor. Yem parçası kayabileceği veya çenenin arasında kalabileceği için boyun hareketine dokunmadık. Ayrı derlemede 381 teknik kontrol geçti. Açık oturum değişmedi.
+
 ## 29 Aralık 2026 · Tek noktanın kaçırdığı temas
 
 En az ceviz bulunan kapta, gaga ucundaki nokta 13 yaklaşmanın üçünde yemle kesişmişti. Aynı 13 yaklaşmanın hepsinde [gaganın daha geniş bir bölümü](biology.tr.md#gaganın-yeme-değdiği-bölge) yemin içine girdi. Tüm yem çeşitlerini ve dolulukları bir arada değerlendirdiğimizde [önceki 35 eksik ölçümün](research.tr.md#aynı-hareketin-iki-ölçümü) tamamını böyle açıklayabildik.

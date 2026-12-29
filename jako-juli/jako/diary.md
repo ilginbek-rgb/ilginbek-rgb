@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · How far into the food?
+
+We held each pose still and asked how far the bill would have to move straight up to sit above the food. At the deepest point of 156 prescribed approaches, the answer ranged from **5.67% to 15.72% of the bowl diameter**. A [second geometry check](research.md#checking-both-sides-of-contact) confirmed the boundary on each path.
+
+The first frame with an intersection gave very different readings at different sampling rates. The [peak within one encounter](biology.md#one-peak-per-encounter) stayed the same in this comparison. The new source reports that peak. We left the neck and food in place because a loose piece could move or sit between the jaws. The separate build passed 381 targeted checks. The running session stayed unchanged.
+
 ## 29 December 2026 · What the point missed
 
 At the lowest walnut fill, the point at the hook crossed food in three of thirteen approaches. On those same paths, a [larger part of the bill](biology.md#where-the-bill-meets-food) intersected food in all thirteen. Across all fills and foods, that accounts for [all 35 previous misses](research.md#two-views-of-the-same-dip).

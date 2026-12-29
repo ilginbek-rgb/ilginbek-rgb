@@ -10,6 +10,14 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Höchstwert je Kontaktfolge
+
+[Die anatomische Untersuchung am Graupapagei](https://doi.org/10.2460/ajvr.23.03.0059) beschreibt Papillen unter den Schneidkanten beider Schnabelhälften. Aus den [gemessenen Längen](body-evidence.md) lässt sich eine Überschneidung im Modell weder in Druck noch in eine Nervenreaktion umrechnen.
+
+Bei jeder erfassten Überschneidung im eigenen Napf behält der [Sensor](src/BillSense.cs) den bisher größten [senkrechten Abstand](src/BillClearance.cs) dieser Folge. Ein wiederholtes Bild erhöht ihn nicht. Eine Korrektur zum gleichen Zeitpunkt ersetzt den Messwert. Nach Trennung, verändertem Füllstand oder einer Unterbrechung beginnt mit der nächsten Überschneidung ein neuer Vergleich. Die [Pflegeansicht](src/CareReading.cs) bezieht den Höchstwert auf den Außendurchmesser des Napfrands.
+
+Der Wert hängt von der Haltung und den dargestellten Futterflächen ab. Die Übertragung in den Kropf läuft unabhängig davon. Auch ein Stück zwischen den Schnabelhälften kann zum Messwert beitragen. Der Sensor steuert den Kopf nicht.
+
 ## Wo der Schnabel das Futter berührt
 
 [Lessner und Kollegen](https://doi.org/10.2460/ajvr.23.03.0059) beschrieben Papillen entlang der Schneidkanten des Graupapageienschnabels. Ein einziger Punkt erfasst nur einen kleinen Teil dieses Bereichs. Im [Modell](src/BillPatch.cs) verfolgen wir 144 starre und 437 bewegliche Dreiecke. In Ruhe müssen alle drei Ecken innerhalb der [Schnabelgrenze](src/HeadContact.cs) liegen. Dieselben Dreiecke folgen dann dem Kiefer, dem korrigierten Hals und dem Rumpf. Diese Zahlen beschreiben das Modellgitter. Zahl und Empfindlichkeit der Rezeptoren bleiben offen.

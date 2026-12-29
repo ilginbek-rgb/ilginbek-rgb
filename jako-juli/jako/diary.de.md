@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Wie tief im Futter?
+
+Wir hielten jede Haltung fest und berechneten, wie weit der Schnabel senkrecht nach oben müsste, um über dem Futter zu liegen. Am tiefsten Punkt der 156 vorgegebenen Bewegungen lag die Strecke zwischen **5,67 % und 15,72 % des Napfdurchmessers**. Ein [zweites Verfahren](research.de.md#beide-seiten-der-kontaktgrenze) bestätigte die Grenze auf jedem Weg.
+
+Der erste Messwert hing stark von der Bildrate ab. Der [Höchstwert je Kontaktfolge](biology.de.md#ein-höchstwert-je-kontaktfolge) blieb hier gleich. Der neue Quellcode zeigt ihn an. Ein loses Futterstück kann ausweichen oder zwischen den Schnabelhälften liegen. Deshalb lassen wir die Bewegung unverändert. Die separate Version bestand 381 gezielte Prüfungen. Die laufende Sitzung blieb unberührt.
+
 ## 29. Dezember 2026 · Was dem Messpunkt entging
 
 Bei der kleinsten Walnussfüllung traf der Messpunkt an der Schnabelspitze in drei von dreizehn Anläufen auf Futter. Auf denselben Wegen schnitt eine [größere Schnabelfläche](biology.de.md#wo-der-schnabel-das-futter-berührt) das Futter in allen dreizehn Fällen. Über alle Füllstände und Futtersorten erklärt das [alle 35 bisherigen Fehlstellen](research.de.md#zwei-messungen-derselben-bewegung).

@@ -10,6 +10,14 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Temas boyunca en yüksek ölçüm
+
+[Afrika grisi üzerinde yapılan anatomi çalışması](https://doi.org/10.2460/ajvr.23.03.0059) üst ve alt gaganın kesici kenarlarının altında papillalar bulunduğunu gösteriyor. [Ölçülen uzunluklardan](body-evidence.md) yola çıkarak modeldeki kesişmeyi basınca veya sinir tepkisine çeviremiyoruz.
+
+[Algılayıcı](src/BillSense.cs) kendi kabında kesişme gördükçe o dizideki en yüksek [dikey mesafeyi](src/BillClearance.cs) tutuyor. Aynı görüntünün tekrarlanması değeri artırmıyor. Aynı andaki düzeltme önceki ölçümün yerine geçiyor. Yüzeyler ayrıldığında, doluluk değiştiğinde veya ölçüm kesildiğinde bir sonraki kesişmeyle yeni bir karşılaştırma başlıyor. [Bakım paneli](src/CareReading.cs) en yüksek değeri kabın dış çapına oranlıyor.
+
+Bu değer duruşa ve çizilen yem yüzeylerine bağlı. Kursağa aktarım ayrı hesaplanıyor. İki çene arasındaki bir parça da ölçüme katkıda bulunabilir. Bu sinyal baş hareketini yönetmiyor.
+
 ## Gaganın yeme değdiği bölge
 
 [Lessner ve ekibi](https://doi.org/10.2460/ajvr.23.03.0059) Afrika grilerinin gagasındaki kesici kenarlar boyunca papillalar gözlemledi. Bir nokta bu bölgenin çok azını kapsıyor. [Modelde](src/BillPatch.cs) 144 sabit ve 437 hareketli üçgeni izliyoruz. Üç köşenin de başlangıçta [gaga sınırları](src/HeadContact.cs) içinde olması gerekiyor. Aynı üçgenler daha sonra çeneyi, düzeltilmiş boyun konumunu ve gövdeyi izliyor. Bu sayılar çizim geometrisine ait. Alıcıların sayısı ya da duyarlılığı hakkında bilgi vermiyor.

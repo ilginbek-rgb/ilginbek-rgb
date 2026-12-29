@@ -39,7 +39,12 @@ namespace Tunek
     {
         // Prescribed local geometry only. Never advance life, consume food,
         // select a meal or send an observation to an application window.
-        static double[][] BillSweepRows(){
+        static double[][] BillSweepRows(){return BillSweeps(null);}
+        static double[][] BillClearanceRows(){
+            var samples=new List<double[]>();
+            BillSweeps(samples);return samples.ToArray();
+        }
+        static double[][] BillSweeps(List<double[]> samples){
             var rows=new List<double[]>();
             var home=new PerchFurniture();
             var model=new Plumage();
@@ -55,6 +60,7 @@ namespace Tunek
                     home.Update(b,motion);
                     bool measuring=false;
                     int first=-1;
+                    double entry=0,peak=0;
                     for(int i=0;i<15*hz;i++){
                         double age=i/(double)hz;
                         b.Elapsed=(int)age;b.Time=onset+b.Elapsed;b.Fraction=age-b.Elapsed;
@@ -63,16 +69,29 @@ namespace Tunek
                         if(!measuring)continue;
                         model.PoseJaw(motion.Gape);
                         var pose=FeedingPose.HeadTransform(motion);pose.Append(FeedingPose.BodyTransform(motion));
-                        sense.Observe(onset+age,FeedingPose.Tip(motion),home,0,home.BillOverlap(model.Bill,pose));
+                        double? clearance=null;
+                        bool overlap=samples==null?home.BillOverlap(model.Bill,pose):home.SampleBill(model.Bill,pose,out clearance);
+                        sense.Observe(onset+age,FeedingPose.Tip(motion),home,0,overlap,clearance);
                         if(sense.PatchNow==true&&first<0){
                             first=i;
+                            if(samples!=null)entry=peak=clearance.Value;
                             if(!sense.PatchStartAfter.HasValue||!sense.PatchStartBy.HasValue||
                                 !Near(sense.PatchStartAfter.Value,onset+(i-1)/(double)hz)||
                                 !Near(sense.PatchStartBy.Value,onset+age))
                                 throw new Exception("Bill onset interval");
                             if(hz==25&&home.PiercingReference(model.Bill,pose))verified++;
                         }
+                        if(clearance.HasValue)peak=Math.Max(peak,clearance.Value);
                         if(motion.Dip==1){
+                            if(samples!=null){
+                                double distance=home.VerticalClearance(model.Bill,pose);
+                                var plus=pose;plus.OffsetY+=distance+1e-7;
+                                var minus=pose;minus.OffsetY+=distance-1e-7;
+                                bool above=home.BillOverlap(model.Bill,plus);
+                                bool below=home.BillOverlap(model.Bill,minus);
+                                samples.Add(new[]{(double)type,amount,hz,onset,dips,first<0?-1:entry,distance,
+                                    above?1:0,below?1:0,2*PerchFurniture.RimRadius,peak,sense.PeakClearance??-1});
+                            }
                             if(first>=0){
                                 minLead=Math.Min(minLead,i-first);
                                 maxLead=Math.Max(maxLead,i-first);
@@ -135,7 +154,8 @@ namespace Tunek
             var last=sense.LastCrossing;
             var at=DateTime.UtcNow;
             var readout=CareReading.Read(b,at,new CareSignals(),true,false,at,0,false,false,at,0);
-            Check(readout.BillDetail.Contains("Gaga yüzey")&&readout.BillDetail.Contains("iki örnek arasında"),
+            Check(readout.BillDetail.Contains("Gaga yüzey")&&readout.BillDetail.Contains("iki örnek arasında")&&
+                readout.BillDetail.Contains("kap çapı")&&sense.PeakClearance>0,
                 "Panelde gaga yüzeyinin gözlendiği zaman aralığı da görünüyor");
             for(int i=0;i<5;i++)scene.SenseFeathers(b);
             Check(sense.LastPatch.HasValue&&sense.PatchNow.HasValue,
@@ -226,7 +246,9 @@ namespace Tunek
             bird.Attention.Clear();
             Check(!sense.Measured&&!sense.LastCrossing.HasValue&&read(true)==null,
                 "Oturum bitince gaga izi temizleniyor");
-            var rows=BillSweepRows();
+            var observations=new List<double[]>();
+            var rows=BillSweeps(observations);
+            BillClearanceChecks(observations);
             int[] cases={8,10,9,7,13,13,6,13,13,3,13,13};
             int total=0,crossed=0;
             for(int j=0;j<rows.Length;j++){

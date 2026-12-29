@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Temas sınırının iki yanı
+
+[Hesap](src/BillClearance.cs) boyunca çene açıklığını ve yatay konumu sabit tutuyoruz. İki üçgenin ortak yatay izdüşümünde yem ile gaga arasındaki en büyük yükseklik farkı bir köşede veya iki kenarın kesiştiği yerde oluşuyor. İzdüşümü çizgi olan dik yüzeyleri de inceliyoruz. Tüm çiftlerdeki en büyük pozitif fark, gaga yüzeyinin yemin üstünde kalması için gereken en küçük dikey yer değiştirmeyi veriyor. Yüzeylerin birbirine değmesine izin veriyoruz.
+
+[Aynı 156 yaklaşmada](tests/BillSenseChecks.cs) yalnız örnekleme hızını değiştirdik. Değerler kabın dış çapına göre yüzde olarak ifade ediliyor. İlk ölçüm sütununda her yolun ilk kesişmesinden alınan değerlerin ortalaması var. En yüksek değeri ilk tam derinliğe kadar aradık.
+
+| Saniyede örnek | İlk kesişmedeki ortalama | En yüksek değerlerin aralığı |
+|---|---:|---:|
+| 25 | %2,12 | %5,67–15,72 |
+| 50 | %1,13 | %5,67–15,72 |
+| 100 | %0,59 | %5,67–15,72 |
+
+Bu örneklerde en yüksek değer her defasında tam derinlikte görüldü ve her yol için üç hızda da aynıydı. Tam derinlikte bir kopyayı hesaplanan mesafeden 0,0000001 model birimi daha az ve daha fazla yükselttik. [Bağımsız üçgen hesabı](src/BillPatch.cs) 468 karşılaştırmanın tamamında alt konumda kesişme buldu, üst konumda bulmadı. Sonuç, sahnedeki son düzeltmelerden önce sabitlenen duruşlarla sınırlı. Örnekler arasındaki hareket veya başka bir yol için garanti vermiyor. [Kontroller](tests/BillClearanceChecks.cs) · [Dışa aktarma](tests/Measure-BillClearance.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. Çıktıda yüzdelere dönüştürülmemiş oranlar bulunuyor.
+
 ## Aynı hareketin iki ölçümü
 
 [Aynı 156 yaklaşmayı](tests/BillSenseChecks.cs) iki yöntemle karşılaştırdık. Çenenin açıklığı ve yem parçalarının konumu iki ölçümde de aynıydı. İlk algılayıcı tek bir noktanın iki örnek arasında izlediği yolu denetliyor. [İkincisi](src/BillPatch.cs) her örnekte seçili gaga üçgenlerini inceliyor. Kenar ve köşe teması sayılıyor. Alanı sıfır olan üçgenler ve kabın kendisi kapsam dışında. İki örnek arasındaki çok kısa kesişmeler gözden kaçabilir.
