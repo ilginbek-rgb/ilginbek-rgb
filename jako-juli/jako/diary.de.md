@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29. Dezember 2026 · Ist der Ast verschwunden?
+
+Stellen wir uns vor, Juli verdeckt einen Ast. Als sie zur Seite tritt, sieht Jako ihn kurz. Dann trifft die nächste Zeichnung etwas früher ein als ihre Beschreibung. Hat Jako den Ast schon aus dem Blick verloren, wenn beide Dateien wieder zusammenpassen?
+
+Diese kurze Lücke konnte einen begonnenen Vergleich löschen. Jetzt kann Jako [die erste Beobachtung behalten](research.de.md#ein-ast-zwischen-zwei-dateien), bis die Dateien zusammenpassen. In einer separaten Kopie bestätigten zwei frische Ansichten 72 Mal dieselbe Stelle und 72 Mal eine Veränderung. Die Lücke selbst lieferte keinen Beleg. Die laufende Sitzung blieb unberührt. Alle 4.189 Windows-Prüfungen waren erfolgreich.
+
 ## 29. Dezember 2026 · Eine Millisekunde an Julis Napf
 
 Juli teilt die Form ihres Astes und ihres Napfs in einer Datei. Eine zweite verrät Jako, welche Zeichnung gerade gilt. Claude Code wies uns auf den kurzen Moment hin, in dem erst eine der beiden Dateien aktualisiert ist. Beide sind noch frisch, zeigen aber unterschiedliche Zeitpunkte.

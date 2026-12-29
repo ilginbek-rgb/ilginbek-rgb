@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="372" viewBox="0 0 1152 372" role="img" aria-labelledby="title description">
+  <title id="title">One return · Eine Rückkehr · Tek dönüş</title>
+  <desc id="description">After 800 ms under cover the branch is measured twice. Between these views the 3D file is pending for two samples. Only the last observation completes one record.</desc>
+  <rect width="1152" height="372" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#edf6f6" font-size="21">
+    <circle cx="44" cy="49" r="9" fill="#74e9d8"/>
+    <text x="66" y="56" text-anchor="start">Branch · Ast · Dal</text>
+    <rect x="307" y="41" width="16" height="16" rx="2" fill="#7998be"/>
+    <text x="338" y="56" text-anchor="start">Covered · Verdeckt · Örtülü</text>
+    <path d="M705 38 l11 11 -11 11 -11 -11 Z" fill="#102632" stroke="#ffc184" stroke-width="2.8"/>
+    <text x="728" y="56" text-anchor="start">Pending · Ausstehend · Beklemede</text>
+    <path d="M32 90 L1120 90" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <rect x="408" y="128" width="446" height="83" rx="7" fill="#203c53"/>
+    <text x="631" y="163" font-weight="600" font-size="22">800 ms</text>
+    <path d="M408 206 L854 206" fill="none" stroke="#7998be" stroke-width="3" stroke-linecap="round"/>
+    <path d="M73 206 L408 206" fill="none" stroke="#4e8d92" stroke-width="2" stroke-linecap="round"/>
+    <path d="M854 206 L1077 206" fill="none" stroke="#bcd3de" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7"/>
+    <path d="M73 222 L73 234" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="73" cy="206" r="9" fill="#74e9d8"/>
+    <text x="73" y="258" font-size="19" fill="#bcd3de">5000</text>
+    <path d="M296 222 L296 234" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="296" cy="206" r="9" fill="#74e9d8"/>
+    <text x="296" y="258" font-size="19" fill="#bcd3de">5400</text>
+    <path d="M408 222 L408 234" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <rect x="400" y="198" width="16" height="16" rx="2" fill="#7998be"/>
+    <text x="408" y="258" font-size="19" fill="#bcd3de">5600</text>
+    <path d="M854 222 L854 234" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="854" cy="206" r="9" fill="#74e9d8"/>
+    <text x="854" y="258" font-size="19" fill="#bcd3de">6400</text>
+    <path d="M924 155 L924 190" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <path d="M924 195 l11 11 -11 11 -11 -11 Z" fill="#102632" stroke="#ffc184" stroke-width="2.8"/>
+    <text x="924" y="146" fill="#ffc184">6525</text>
+    <path d="M994 222 L994 234" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <path d="M994 195 l11 11 -11 11 -11 -11 Z" fill="#102632" stroke="#ffc184" stroke-width="2.8"/>
+    <text x="994" y="258" fill="#ffc184">6650</text>
+    <path d="M1077 155 L1077 190" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="1077" cy="206" r="9" fill="#74e9d8"/>
+    <text x="1077" y="146" font-weight="600" fill="#74e9d8">6800</text>
+    <text x="1115" y="260" font-size="19" fill="#bcd3de">ms</text>
+    <path d="M32 290 L1120 290" fill="none" stroke="#425d6a" stroke-width="1" stroke-linecap="round"/>
+    <text x="42" y="340" text-anchor="start" font-size="19" fill="#bcd3de">Confirmed returns · Bestätigte Rückkehr · Doğrulanan dönüş sayısı</text>
+    <text x="854" y="341" font-weight="600" font-size="22" fill="#bcd3de">0</text>
+    <text x="924" y="341" font-weight="600" font-size="22" fill="#bcd3de">0</text>
+    <text x="994" y="341" font-weight="600" font-size="22" fill="#bcd3de">0</text>
+    <text x="1077" y="341" font-weight="600" font-size="22" fill="#74e9d8">1</text>
+  </g>
+</svg>

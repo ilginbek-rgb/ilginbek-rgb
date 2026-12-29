@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A branch between two files
+
+In this synthetic sequence the branch is covered for **800 ms**. At 6400 ms we get the first clear view again. The two diamonds mark a file mismatch and a wait for the next read. At 6800 ms a second independent view confirms the result. The 800 ms interval still lands in the [under-one-second group](src/SupportRecall.cs#L249-L270).
+
+![The branch is covered at 5600 ms and visible at 6400 ms. Two pending samples add no evidence. The view at 6800 ms completes one comparison.](branch-handover.svg)
+
+[The previous memory code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs#L179-L202) could lose the comparison when a shared drawing was temporarily unavailable. The [reader](src/SpatialInput.cs#L45-L61) now distinguishes a pending drawing in the same session from a failed read without a usable file. [Short-term memory](src/SupportRecall.cs#L179-L213) keeps the last observation through that gap. It never uses the waiting signal to draw a branch, measure water or extend the 1.5-second limit between observations.
+
+| Synthetic sequences | Earlier memory | Updated memory |
+|---|---:|---:|
+| Uninterrupted comparisons completed | 48 / 48 | 48 / 48 |
+| Comparisons completed across a brief file mismatch | 0 / 144 | 144 / 144 |
+| Outcomes recorded with missing, invalid, expired or replaced sources | 0 / 288 | 0 / 288 |
+
+We varied whether the branch, the cover or both came from the other program. The gap occurred during the first look, under cover or during confirmation. Of the 144 recovered comparisons, **72** confirmed the original patch and **72** detected a change. Each counted once. A nearer local obstacle or a turn away between the two return views still breaks the comparison.
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) helped frame the question of what information survives an obstruction. The figures here measure a software trace in generated scenes. They cannot establish object permanence in either bird.
+
+**Reproduce** · Run `.\build.ps1 -Test` in a separate checkout. Pass the printed folder to [Measure-Handover.ps1](tests/Measure-Handover.ps1) via `-ChecksFolder` in Windows PowerShell 5.1. For the control, use [the earlier SupportRecall.cs](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs) and its [test entry point](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/tests/SupportRecallChecks.cs) in a second copy, keeping the same [reader inputs](tests/HandoverFixture.cs). Run each build in a fresh process. [Additional checks](tests/HandoverChecks.cs) cover blinks, replay, independent local observations and the time limit.
+
 ## Which drawing shows the water?
 
 [Claude Code’s note](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.md?plain=1#L23-L27) explains why two recent files can disagree. Juli [writes the 3D surfaces first](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456) and reports their timestamp in `drawnMesh.utcMs`. The outer `utcMs` records when she wrote the report. That can happen later. Jako compares the timestamp inside the report with the header of the 3D file.

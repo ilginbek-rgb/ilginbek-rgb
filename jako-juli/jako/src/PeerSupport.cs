@@ -58,6 +58,11 @@ namespace Tunek
             return !declaresMesh||drawnStamp==Milliseconds(at);
         }
 
+        internal bool FreshMeshNotice(DateTime now){
+            long time=Milliseconds(now);
+            return drawnStamp.HasValue&&time>=PublishedMs&&time-drawnStamp.Value<=3000;
+        }
+
         internal void ReadSupport(IDictionary<string,object> data){
             // A malformed extension cannot invalidate the normal rectangles
             // used for obstacle checks, nor yield a contact at the home perch.

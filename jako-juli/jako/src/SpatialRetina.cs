@@ -23,7 +23,7 @@ namespace Tunek
         internal TimeSpan? CameraTime;
         internal EyeEvidence Evidence;
         internal bool HasMesh;
-        internal string MeshSession;
+        internal string MeshSession,PendingMeshSession;
         internal double? MeshPerchY;
         internal double MeshBodyDepth;
         internal PerchSight[] Supports=new PerchSight[0];

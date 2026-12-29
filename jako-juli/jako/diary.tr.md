@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 Aralık 2026 · Dal kayboldu mu?
+
+Diyelim ki Juli dalın önünü kapattı. Kenara çekilince Jako dalı bir kez gördü. Ardından yeni çizim, onu tarif eden dosyadan biraz önce geldi. İki dosya yeniden eşleşene kadar Jako dalın izini kaybeder miydi?
+
+Bu kısa arada yarım kalan karşılaştırmanın silinebildiğini bulduk. Jako artık [ilk gözlemi kısa süreli bellekte tutabiliyor](research.tr.md#dosyalar-arasında-dalın-izi). Ayrı bir kopyada iki taze görüntüyle 72 kez aynı dal parçasını, 72 kez de bir değişikliği doğruladı. Dosyaları beklemek ek kanıt sağlamadı. Canlı oturuma dokunmadık. Windows’ta 4.189 kontrolün tamamı geçti.
+
 ## 29 Aralık 2026 · Juli’nin su kabında bir milisaniye
 
 Juli, dalının ve su kabının şeklini bir dosyada paylaşıyor. İkinci dosya Jako’ya hangi çizimin geçerli olduğunu bildiriyor. Claude Code aradaki kısa süreye dikkat çekti. Jako tam o sırada okursa iki dosya da yeni görünebilir ama farklı anları anlatabilir.

@@ -35,6 +35,7 @@ namespace Tunek
         }
 
         static void SupportRecallChecks(string dir){
+            HandoverChecks();
             SupportBlinkEvidence(CameraEpoch);
             SupportContextChecks(dir);
             ThinSupportChecks();

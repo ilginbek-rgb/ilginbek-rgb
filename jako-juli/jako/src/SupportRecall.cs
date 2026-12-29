@@ -38,7 +38,7 @@ namespace Tunek
         string meshStream;
         DateTime newestMesh;
         double scale;
-        DateTime frameAt,acquired,firstVisible,latestView,lastVisible,hiddenAt;
+        DateTime receivedAt,frameAt,acquired,firstVisible,latestView,lastVisible,hiddenAt;
         DateTime lastRevealSample,confirmationAt,confirmationSample;
         View reveal;
         SurfaceVotes revealEvidence;
@@ -134,7 +134,7 @@ namespace Tunek
             foreach(var prior in colours)if((sample-prior).Length<ColourTolerance)return true;
             return false;
         }
-        View Compare(SpatialFrame f,bool mesh,bool delayed,out SurfaceVotes evidence){
+        View Compare(SpatialFrame f,bool mesh,bool delayed,out SurfaceVotes evidence,bool occlusionOnly=false){
             evidence=new SurfaceVotes();
             var eyes=f.Eyes;var d=point-eyes.Origin;
             double z=Vector3D.DotProduct(d,eyes.Forward);
@@ -155,6 +155,7 @@ namespace Tunek
                 bool nest=SpatialRetina.SurfaceGroup(tag)==15;
                 if(!local&&!mesh||nest&&f.HollowRevision==DateTime.MinValue)continue;
                 if(measured<z-tolerance)near.Add(local,nest);
+                else if(occlusionOnly)continue;
                 else if(Math.Abs(measured-z)<=tolerance&&Support(tag)&&(hiddenAt!=DateTime.MinValue||tag==sourceTag)){
                     var sample=Colour(f,i);
                     int slot=n==0?0:1+(n-1+turn)%4;
@@ -176,10 +177,10 @@ namespace Tunek
             return same.Total>=4?View.Agrees:View.Changed;
         }
         internal void Observe(SpatialFrame f,ObjectContinuity memory){
-            if(f==null){Release();frameAt=newestMesh=DateTime.MinValue;meshStream=null;return;}
-            if(f.At<=frameAt)return;
+            if(f==null){Release();receivedAt=frameAt=newestMesh=DateTime.MinValue;meshStream=null;return;}
+            if(f.At<=receivedAt)return;
+            receivedAt=f.At;
             if(!CareReading.Recent(f.At,frameAt,1.5))Release();
-            frameAt=f.At;
             bool mesh=CurrentMesh(f);
             bool delayed=f.HasMesh&&meshStream!=null&&meshStream==f.MeshSession&&
                 f.MeshAt!=DateTime.MinValue&&f.MeshAt<newestMesh;
@@ -190,9 +191,25 @@ namespace Tunek
             // SpatialRetina stops before projecting either shared surface
             // behind shut eyelids. Check their continuity on reopening.
             bool skippedScene=f.Eyes.Closure>=.97&&!f.HasMesh&&f.HollowRevision==DateTime.MinValue;
+            if(tracking&&!skippedScene&&requiredHollow!=DateTime.MinValue&&requiredHollow!=f.HollowRevision)Release();
+            // The local background cannot settle a question about a missing
+            // shared branch or cover. Do not refresh the measured clock.
+            if(tracking&&!f.HasMesh&&f.PendingMeshSession!=null&&(external||coverSession!=null)&&
+                (!external||sourceSession==f.PendingMeshSession)&&
+                (coverSession==null||coverSession==f.PendingMeshSession)){
+                if(f.Eyes.Closure>.55)InterruptView();
+                else if(!established||lastRevealSample!=DateTime.MinValue){
+                    // A nearer local obstacle or a turn away still
+                    // separates two looks, even without the shared file.
+                    SurfaceVotes ignored;
+                    var local=Compare(f,false,false,out ignored,true);
+                    if(local==View.Hidden||local==View.Outside)Release();
+                }
+                return;
+            }
             if(tracking&&!skippedScene&&(external&&(!f.HasMesh||f.MeshSession!=sourceSession)||
-                coverSession!=null&&(!f.HasMesh||f.MeshSession!=coverSession)||
-                requiredHollow!=DateTime.MinValue&&requiredHollow!=f.HollowRevision))Release();
+                coverSession!=null&&(!f.HasMesh||f.MeshSession!=coverSession)))Release();
+            frameAt=f.At;
             if(f.Eyes.Closure>.55){InterruptView();return;}
             if(!tracking){Acquire(f,mesh&&!delayed);return;}
             var sample=external?f.MeshAt:f.At;

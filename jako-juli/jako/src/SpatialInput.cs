@@ -42,6 +42,23 @@ namespace Tunek
             var r=crop.Bounds;
             return peer!=null&&peer.Body.IntersectsWith(new System.Windows.Rect(r.Left,r.Top,r.Width,r.Height));
         }
+        // A report and its 3D file can arrive on different polls. A
+        // pending session describes a gap only, never a usable surface.
+        internal static WireScene SelectMesh(NeighbourHabitat peer,DateTime at,bool polled,
+            WireScene received,WireScene previous,out string pending){
+            pending=null;
+            if(peer==null)return null;
+            var candidate=polled?received:previous;
+            if(candidate!=null){
+                if(candidate.Current(peer,at))return candidate;
+                if(candidate.Session!=peer.Session||!CareReading.Recent(at,candidate.At,3))return null;
+            }else if(polled){
+                // No file on a real read. Only an already verified pair can survive.
+                return previous!=null&&previous.Current(peer,at)?previous:null;
+            }
+            if(peer.FreshMeshNotice(at))pending=peer.Session;
+            return null;
+        }
         internal async void Sample(AviaryScene stage,Bird bird,bool desktop,DateTime at,MeshFrame hollow=null){
             if(!enabled)return;
             if(!desktop&&sharing){exchange.Withdraw();sharing=false;ResetSight();}
@@ -69,10 +86,9 @@ namespace Tunek
                 var output=await Task.Run(delegate{
                     if(publish)exchange.Send(mesh,eyes,writeToken);
                     if(!see)return null;
+                    string pending=null;
                     if(neighbour!=null){
-                        fromPeer=read?exchange.Read(neighbour,at):previous;
-                        if(fromPeer==null&&previous!=null&&previous.Current(neighbour,at))fromPeer=previous;
-                        if(fromPeer!=null&&!fromPeer.Current(neighbour,at))fromPeer=null;
+                        fromPeer=SelectMesh(neighbour,at,read,read?exchange.Read(neighbour,at):null,previous,out pending);
                         if(fromPeer!=null){
                             if(previous!=null&&previous.Session==fromPeer.Session&&previous.At==fromPeer.At)fromPeer=previous;
                             else fromPeer.Outline=PeerSilhouette.Project(fromPeer);
@@ -80,6 +96,7 @@ namespace Tunek
                     }
                     var alternatives=desktop?screen.Where(c=>fromPeer==null||!SameBird(c,neighbour)).ToArray():null;
                     var view=new SpatialRetina(eyes,at).Observe(photo,mesh,fromPeer,alternatives,desktop?hollow:null,neighbour,nest);
+                    view.PendingMeshSession=pending;
                     if(fromPeer!=null&&!neighbour.Body.IsEmpty){
                         var r=fromPeer.Outline!=null?fromPeer.Outline.Bounds:neighbour.Body;
                         view.Body=System.Drawing.Rectangle.FromLTRB((int)Math.Floor(r.Left),(int)Math.Floor(r.Top),

@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Ast zwischen zwei Dateien
+
+In dieser künstlichen Bildfolge bleibt der Ast **800 ms** verdeckt. Bei 6400 ms sehen wir ihn zum ersten Mal wieder. Die beiden Rauten markieren zwei Momente. Erst passen die Dateien zeitlich noch nicht zusammen, dann steht der nächste Lesevorgang aus. Bei 6800 ms bestätigt eine zweite unabhängige Ansicht das Ergebnis. Die 800 ms zählen weiterhin zur [Gruppe unter einer Sekunde](src/SupportRecall.cs#L249-L270).
+
+![Bei 5600 ms wird der Ast verdeckt, bei 6400 ms ist er wieder sichtbar. Zwei Wartezeiten liefern keine Belege. Erst bei 6800 ms ist der Vergleich abgeschlossen.](branch-handover.svg)
+
+[Der bisherige Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs#L179-L202) konnte den Vergleich verlieren, wenn eine gemeinsame Zeichnung kurz fehlte. Der [Leser](src/SpatialInput.cs#L45-L61) unterscheidet jetzt zwischen einer ausstehenden Zeichnung derselben Sitzung und einem fehlgeschlagenen Lesevorgang ohne brauchbare Datei. Das [Kurzzeitgedächtnis](src/SupportRecall.cs#L179-L213) behält die letzte Beobachtung während der Lücke. Das Wartesignal liefert weder einen Ast noch einen Wasserstand und verlängert auch die Frist von 1,5 Sekunden zwischen zwei Beobachtungen nicht.
+
+| Künstliche Bildfolgen | Bisheriger Speicher | Neuer Speicher |
+|---|---:|---:|
+| Ohne Unterbrechung abgeschlossene Vergleiche | 48 / 48 | 48 / 48 |
+| Trotz kurzem Zeitversatz der Dateien abgeschlossene Vergleiche | 0 / 144 | 144 / 144 |
+| Einträge bei fehlender, fehlerhafter, veralteter oder gewechselter Quelle | 0 / 288 | 0 / 288 |
+
+Mal stammte der Ast aus dem anderen Programm, mal die Verdeckung, mal beides. Die Lücke fiel in die erste Beobachtung, die Verdeckung oder die Bestätigung. Von den 144 wieder möglichen Vergleichen bestätigten **72** die ursprüngliche Stelle und **72** eine Veränderung. Jeder zählte einmal. Ein näheres lokales Hindernis oder ein Abwenden zwischen den beiden letzten Blicken unterbricht den Vergleich weiterhin.
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) gab den Anstoß zur Frage, welche Information bei einer Verdeckung erhalten bleibt. Die Messwerte beschreiben eine Gedächtnisspur der Software in künstlichen Szenen. Ob einer der Vögel Objektpermanenz versteht, bleibt offen.
+
+**Nachvollziehen** · In einer separaten Kopie `.\build.ps1 -Test` ausführen. In Windows PowerShell 5.1 den ausgegebenen Ordner mit `-ChecksFolder` an [Measure-Handover.ps1](tests/Measure-Handover.ps1) übergeben. Für den Vergleich in einer zweiten Kopie [SupportRecall.cs](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs) und den [Einstieg in die Tests](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/tests/SupportRecallChecks.cs) aus dem vorigen Stand verwenden. Die [Eingaben](tests/HandoverFixture.cs) bleiben gleich. Jede Version in einem neuen Prozess ausführen. [Weitere Prüfungen](tests/HandoverChecks.cs) behandeln Blinzeln, Wiederholungen, unabhängige lokale Beobachtungen und die Zeitgrenze.
+
 ## Welches Bild zeigt das Wasser?
 
 [Claude Code erklärt](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.de.md?plain=1#L23-L27), warum zwei aktuelle Dateien voneinander abweichen können. Juli [schreibt zuerst die 3D-Flächen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456) und meldet deren Zeitstempel in `drawnMesh.utcMs`. Das äußere Feld `utcMs` gibt an, wann die Meldung entstand. Das kann später sein. Jako vergleicht den inneren Zeitstempel mit dem im Kopf der 3D-Datei.

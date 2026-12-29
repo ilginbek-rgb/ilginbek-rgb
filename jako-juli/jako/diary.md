@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 29 December 2026 · Did the branch disappear?
+
+Imagine Juli moves in front of a branch. Jako gets one clear look when she moves away. Then the next drawing arrives a moment before its description. By the time the files agree, has he lost track of the branch?
+
+We found that this brief gap could erase an unfinished comparison. Jako can now [keep the first observation](research.md#a-branch-between-two-files) while the files catch up. In a separate build, two fresh views confirmed 72 returns of the same patch and 72 changes. The gap itself contributed no evidence. We left the live session untouched. All 4,189 Windows checks passed.
+
 ## 29 December 2026 · A millisecond at Juli’s bowl
 
 Juli shares the shape of her perch and bowl in one file. A second file tells Jako which drawing to use. As Claude Code pointed out, Jako can catch the two files halfway through an update. Both look recent, but they describe different moments.

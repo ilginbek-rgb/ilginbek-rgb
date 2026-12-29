@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dosyalar arasında dalın izi
+
+Bu yapay dizide dal **800 ms** örtülü kalıyor. Dalı ilk kez 6400. milisaniyede yeniden görüyoruz. İki baklava işareti aradaki beklemeyi gösteriyor. İlkinde dosyaların zamanları uyuşmuyor, ikincisinde henüz yeni okuma yapılmamış. 6800. milisaniyede bağımsız bir görüntü sonucu doğruluyor. Bellek bu 800 ms’yi yine [bir saniyenin altındaki süreler](src/SupportRecall.cs#L249-L270) arasında sayıyor.
+
+![Dal 5600. milisaniyede örtülüyor, 6400. milisaniyede açılıyor. Beklerken iki örnek de kanıt sağlamıyor. 6800. milisaniyede tek karşılaştırma tamamlanıyor.](branch-handover.svg)
+
+[Önceki bellek kodu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs#L179-L202) ortak çizim kısa süreliğine eksildiğinde karşılaştırmayı silebiliyordu. [Okuyucu](src/SpatialInput.cs#L45-L61) artık aynı oturumda beklenen çizimle, okumayı denediği halde geçerli dosya bulamadığı durumu ayırt ediyor. [Kısa süreli bellek](src/SupportRecall.cs#L179-L213) bu arada son gözlemi koruyor. Bekleme bilgisiyle dal çizilmiyor, su seviyesi ölçülmüyor ve iki gözlem arasındaki 1,5 saniyelik sınır uzamıyor.
+
+| Yapay diziler | Önceki bellek | Yeni bellek |
+|---|---:|---:|
+| Kesintisiz tamamlanan karşılaştırmalar | 48 / 48 | 48 / 48 |
+| Dosyalar kısa süreliğine uyuşmadığında tamamlanan karşılaştırmalar | 0 / 144 | 144 / 144 |
+| Kaynak eksik, bozuk, eskimiş veya değişmişken kaydedilen sonuçlar | 0 / 288 | 0 / 288 |
+
+Diğer programdan bazen dal, bazen önünü kapatan cisim, bazen de ikisi birden geldi. Bekleme ilk bakışta, dal örtülüyken veya dönüş doğrulanırken yaşandı. Kurtarılan 144 karşılaştırmanın **72’sinde** aynı parça, **72’sinde** değişiklik doğrulandı. Her biri bir kez sayıldı. Dal yeniden göründükten sonra iki bakış arasına daha yakın bir yerel engel girerse ya da bakış başka yöne dönerse karşılaştırma yine kesiliyor.
+
+[*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) bir cisim örtüldüğünde hangi bilginin korunabildiği sorusuna esin verdi. Buradaki sayılar yapay sahnelerde yazılımın tuttuğu izi ölçüyor. Kuşların nesne sürekliliğini kavrayıp kavramadığı bu sonuçlardan anlaşılamaz.
+
+**Tekrarlamak için** · Ayrı bir kopyada `.\build.ps1 -Test` komutunu çalıştırın. Yazdırılan klasörü Windows PowerShell 5.1’de `-ChecksFolder` ile [Measure-Handover.ps1](tests/Measure-Handover.ps1) betiğine verin. Karşılaştırma için ikinci bir kopyada [SupportRecall.cs](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/src/SupportRecall.cs) ile [testleri çağıran dosyanın](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6a5286297d4de88ed78812ba332865e0e4536139/jako-juli/jako/tests/SupportRecallChecks.cs) önceki sürümlerini kullanın. [Girdiler](tests/HandoverFixture.cs) aynı kalsın. Her sürüm için ayrı bir işlem başlatın. [Ek kontroller](tests/HandoverChecks.cs) göz kırpmayı, yinelenen kareleri, bağımsız yerel gözlemleri ve zaman sınırını kapsıyor.
+
 ## Su hangi karede?
 
 [Claude Code iki güncel dosyanın nasıl çelişebildiğini anlattı](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/diary.tr.md?plain=1#L23-L27). Juli önce [3B yüzeyleri yazıyor](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6e31c36c36052b7c5d936428a4e4b0bb660e45ec/jako-juli/juli/app/src/main/app.ts#L448-L456). Çizimin zamanını `drawnMesh.utcMs` alanında bildiriyor. Dıştaki `utcMs` ise bildirimin hazırlandığı anı gösteriyor. Bu an daha geç olabilir. Jako içteki zamanı 3B dosyanın başlığındaki zamanla karşılaştırıyor.
