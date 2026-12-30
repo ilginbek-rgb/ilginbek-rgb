@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Hat das Wort geholfen?
+
+Kurz nach einem vertrauten Laut erscheint ein Gegenstand. War der Laut ein guter Hinweis oder kam der Gegenstand in dieser Szene ohnehin häufig vor? Jakos Anzeige [vergleicht beide Erklärungen bei denselben Beobachtungen](research.de.md#das-wort-oder-die-szene). In zwei Beispielen war der Fehler mit dem Wort identisch. Nur in einem verbesserte das Wort die Vorhersage aus der Szene.
+
+Außerdem haben wir [eine Zeitmessung bei bewegtem Ast erhalten](research.de.md#die-zeit-bis-zum-bewegten-ast) und [Signale in überlappenden Zeitfenstern einmal gezählt](biology.de.md#dasselbe-signal-in-zwei-zeitfenstern). Alle Ergebnisse stammen aus einer separaten Kopie mit synthetischen Eingaben. Keiner der beiden laufenden Vögel erhielt einen Reiz oder einen Befehl.
+
 ## 30. Dezember 2026 · Wenn zwei Zehen gemeinsam reagieren
 
 Zwei Zehen reagieren jeweils in der Hälfte der Beobachtungen. Treten die Signale immer gemeinsam auf oder wechseln sie sich ab? Jakos sensorisches Gedächtnis kann [beide Muster unterscheiden](research.de.md#welche-zehen-gemeinsam-reagieren) und die Vorhersagen an der nächsten Beobachtung prüfen. Ändert sich das Muster, kann die zusätzliche Erinnerung in die Irre führen.

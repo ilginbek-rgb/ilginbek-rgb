@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük mü sahne mi?
+
+[*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) öğrenme koşullarını ele alıyor. [İki Afrika grisiyle yapılan ortak dikkat çalışmasında](https://pubmed.ncbi.nlm.nih.gov/8858848/) kuşlar tam etkileşim koşulunda adları öğrendi. Kısıtlı etkileşimde aynı başarı görülmedi. Bizim sorumuz daha dar. Tanıdık bir sahne geri geldiğinde hangi sözcüğün duyulduğunu bilmek tahmine katkı sağlıyor mu?
+
+B’den sonra A sahnesi geri geliyor. A’da X iki kez duyuldu ve ikisinde de ardından nesne göründü. B’de X yine iki kez duyuldu, ardından nesne hiç görünmedi. Her sahnede Y de dört kez duyuldu. Şimdi A’da tekrar X duyuluyor ve nesne görünüyor. İki olası sonuca başlangıçta birer gözlem eklediğimizde X için A’daki geçmiş 3/4, B’deki geçmiş 1/4 olasılık veriyor.
+
+| Y’den sonra A ve B’de görünme sayısı | X ile A ve B’deki hata | Sözcükleri ayırmadan A ve B’deki hata |
+|---|---|---|
+| 1 ve 3 | 0,0625 ve 0,5625 | 0,25 ve 0,25 |
+| 3 ve 1 | 0,0625 ve 0,5625 | 0,0625 ve 0,5625 |
+
+İkinci satırda sözcüğü hesaba katmadığımızda da eski sahne aynı ölçüde avantajlı görünüyor. [Yeni karşılaştırma](src/SightForecast.cs), sonuç belli olmadan hesaplanan dört tahmini tam olarak aynı dönüşlerde değerlendiriyor. [Panel](src/CareReading.cs) ortalama karesel hataları gösteriyor. [256 örneği `-ReturnControl` ile çıkar](tests/Measure-SightForecast.ps1). Bu sonuçlar tek başına sözcüğün anlamının öğrenildiğini göstermez.
+
+## Dal yer değiştirince yaklaşma süresi
+
+[Şeftali yüzlü sevda papağanları yaklaşma zamanını sallanan tüneğe göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Bizim kullandığımız izdüşümde dal küçük bir miktar kaydığında ayakların tam olarak ne zaman hizalandığı belirsizleşse bile yaklaşma süresi ölçülebiliyor.
+
+[Bağımsız bir gözlemci](src/FlightTiming.cs) ilk hedefin çevresindeki çembere ilk giriş anını ölçüyor. Çemberin yarıçapı başlangıç uzaklığının yüzde 5’i. Çarpışma hesabından sonra ekranda gösterilen konumları kullanıyor. İnişin aynı destek üzerinde tamamlanması gerekiyor. Dalın geç kayması, ölçümde kopukluk veya ilk hedeften 1,5 pikselden fazla uzaklaşma ölçümü geçersiz kılabiliyor. Sonuç [uçuş denetimine](src/RoomTravel.cs) aktarılmıyor.
+
+[120 yapay yaklaşmada](tests/ReturnedRailChecks.cs) panel için 72 ölçüm geri kazanıldı. 24 sabit hedefte ve 1,51 piksel kaymanın olduğu 24 örnekte ek ölçüm oluşmadı. 40 Hz’de bu 72 örneğin sürekli eğriden en büyük sapması 0,284 milisaniyeydi. [Süreleri `-Timing` ile karşılaştır](tests/Measure-SupportEdge.ps1). Ekrandaki hareketin akıcı olup olmadığı ayrı bir soru.
+
 ## Hangi parmaklar birlikte yanıt veriyor?
 
 [*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) tek tek ipuçlarını denetim altında tutarak ilişkiyi değiştirme fikrine kaynak oldu. Burada istatistiksel bir soruyu ele aldık. İki sinyalin birlikte görülmesi, tek tek görülme sıklıklarına ne ekliyor?

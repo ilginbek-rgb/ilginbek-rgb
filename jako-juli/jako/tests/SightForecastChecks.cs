@@ -307,6 +307,8 @@ namespace Tunek
             detail=read(true);
             Check(detail!=null&&detail.Contains("geri geldiğinde · 1 karşılaştırma")&&detail==read(true)&&
                 read(false)==null&&m.Returns==1&&Near(m.ReturningError,4.0/9)&&Near(m.RecentError,4.0/9)&&
+                detail.Contains("Aynı sınıftaki hata · Sözcükle")&&detail.Contains("Son dizideki hata · Sözcükle")&&
+                Near(m.ReturningPoolError,.25)&&Near(m.RecentPoolError,.25)&&
                 b.Seed==seed&&b.Action==action&&b.Target==target,
                 "Geri gelen sınıfın iki hatası yalnız güncel panelde gösteriliyor, tekrar okuma etkisiz");
         }
@@ -332,7 +334,60 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] ReturnControlRows(){
+            var rows=new List<double[]>();
+            // X is always followed by the target in A and never in B.
+            // Vary only the outcomes after Y. Both runs have six examples.
+            for(int a=0;a<4;a++)for(int b=1;b<=4;b++)
+            foreach(bool hit in new[]{true,false})foreach(bool reverse in new[]{true,false})
+            foreach(bool late in new[]{true,false})foreach(int key in new[]{-1,-2}){
+                var m=new SightForecast();
+                for(int scene=0;scene<2;scene++)for(int j=0;j<6;j++){
+                    int i=reverse?5-j:j;
+                    bool x=i<2;
+                    bool seen=x?scene==0:i-2<(scene==0?a:b);
+                    OpeningRunExample(m,x?key:-3-key,20+15*(6*scene+j),new[]{scene==0?8:75},seen?2:0);
+                }
+                if(m.Returns!=0||m.Changes!=1)throw new Exception("Return control warmup");
+                OpeningRunExample(m,key,220,new[]{late?75:8},hit?2:0,late?8:0);
+                if(m.Returns!=1||m.Changes!=2)throw new Exception("Missing matched forecast");
+                rows.Add(new[]{(double)a,b,hit?1:0,reverse?1:0,late?1:0,key,
+                    m.ReturningError,m.RecentError,m.ReturningPoolError,m.RecentPoolError});
+            }
+            return rows.ToArray();
+        }
+        static void ReturnControlChecks(){
+            var rows=ReturnControlRows();
+            int steady=0,shift=0;
+            foreach(var r in rows){
+                double y=r[2],a=(3+r[0])/8,b=(1+r[1])/8;
+                if(!Near(r[6],(.75-y)*(.75-y))||!Near(r[7],(.25-y)*(.25-y))||
+                    !Near(r[8],(a-y)*(a-y))||!Near(r[9],(b-y)*(b-y)))
+                    throw new Exception("Unmatched return baseline");
+                double contrast=(r[8]-r[6])-(r[9]-r[7]);
+                if(r[0]==1&&r[1]==3&&Near(contrast,y-.5))steady++;
+                if(r[0]==3&&r[1]==1&&Near(contrast,0))shift++;
+            }
+            Check(rows.Length==256&&steady==16&&shift==16,
+                "256 dönüşte aynı sözcük tahmini, nesnenin genel sıklığındaki değişimden ayrı değerlendiriliyor");
+            // Consecutive returns have distinct base rates. For A, B and
+            // A again the smoothed probabilities are 3/5, 1/2 and 2/5.
+            var m=new SightForecast();
+            int[] opening={8,8,8,75,75,8,8,8,75};
+            int[] words={-1,-1,-2,-1,-2,-1,-2,-2,-1};
+            int[] outcome={2,2,0,0,2,2,0,0,0};
+            for(int i=0;i<opening.Length;i++)
+                OpeningRunExample(m,words[i],20+i*15,new[]{opening[i]},outcome[i]);
+            m.Interrupt();
+            Check(m.Returns==2&&Near(m.ReturningPoolError,(.16+.25)/2)&&
+                Near(m.RecentPoolError,(.25+.16)/2)&&!Near(m.ChangePoolError,m.RecentPoolError),
+                "İki dönüşün ortalaması üç değişimin ortalamasından ayrı kalıyor, kesinti tamamlanan gözlemleri silmiyor");
+            m.Clear();
+            Check(m.Returns==0&&m.ReturningPoolError==0&&m.RecentPoolError==0,
+                "Oturum sonunda dönüşe özgü her iki genel hata da temizleniyor");
+        }
         static void ReturnedOpeningChecks(){
+            ReturnControlChecks();
             var rows=ReturnedOpeningRows();
             foreach(var r in rows){
                 double a=(r[7]==1?1:r[0]+1)/(r[0]+2);

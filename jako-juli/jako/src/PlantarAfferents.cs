@@ -101,6 +101,16 @@ namespace Tunek
         // Keep each completed millisecond separate. Reading a window cannot
         // deplete a terminal or carry roundoff through hours of evictions.
         readonly ReleaseWindow[] releases=new ReleaseWindow[WindowMs*2*Channels];
+        // Ticks are numbered from one within each uninterrupted observation.
+        // Equal elapsed times across a reset do not name the same data.
+        internal long Generation {get;private set;}
+        internal ReleaseWindow ReleaseTick(long tick,int foot,int channel){
+            if(!valid||tick<=0||tick>ElapsedMs||tick<=ElapsedMs-WindowMs)
+                throw new ArgumentOutOfRangeException("tick");
+            if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
+            if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
+            return releases[((int)((tick-1)%WindowMs)*2+foot)*Channels+channel];
+        }
         internal ReleaseWindow? ReleaseAt(double now,int foot,int channel){
             if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
             if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
@@ -161,7 +171,7 @@ namespace Tunek
         }
         internal void Clear(){
             if(!valid)return;
-            valid=false;ElapsedMs=0;
+            valid=false;ElapsedMs=0;Generation++;
             foreach(var sequence in sequences)sequence.Interrupt();
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);

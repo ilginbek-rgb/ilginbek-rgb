@@ -131,6 +131,9 @@ namespace Tunek
                 ?"Yük taşıyan parmaklar  ·  Soldaki ayakta "+soles.BearingDigits(0)+"/4  ·  Sağdaki ayakta "+soles.BearingDigits(1)+"/4"
                 :"Ayak teması ölçülmedi";
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
+            if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Room.LastShiftedNear.HasValue)
+                r.FootDetail+=string.Format(Tr,"\nSon uçuşta dal yer değiştirdi · İlk hedefe uzaklığın %5’e inmesi {0:0.000} sn sürdü."+
+                    "\nBu ölçüm ayakların dala temas anını göstermez.",b.Room.LastShiftedNear.Value);
             if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Action==Act.Ucuyor){
                 var remaining=b.Room.ApproachRemaining(t);
                 if(remaining>=.1){
@@ -233,8 +236,9 @@ namespace Tunek
                     after.Changes,after.ChangeWordError,after.ChangePoolError);
                 if(after.Returns>0)r.ObjectDetail+=string.Format(Tr,
                     "\nÖnceki nesne sınıfı geri geldiğinde · {0} karşılaştırma"+
-                    "\nAynı sınıftaki hata {1:0.000} · Son dizideki hata {2:0.000}",
-                    after.Returns,after.ReturningError,after.RecentError);
+                    "\nAynı sınıftaki hata · Sözcükle {1:0.000} · Sözcüksüz {3:0.000}"+
+                    "\nSon dizideki hata · Sözcükle {2:0.000} · Sözcüksüz {4:0.000}",
+                    after.Returns,after.ReturningError,after.RecentError,after.ReturningPoolError,after.RecentPoolError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");

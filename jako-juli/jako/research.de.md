@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Das Wort oder die Szene?
+
+[Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) behandelt Lernbedingungen. In einer [Studie zur gemeinsamen Aufmerksamkeit bei zwei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) lernten die Tiere Bezeichnungen bei voller Interaktion. Bei eingeschränkter Interaktion blieb dieser Lernerfolg aus. Unsere Frage ist enger. Hilft das gehörte Wort bei der Vorhersage, wenn eine vertraute Szene zurückkehrt?
+
+Nach B erscheint wieder Szene A. In A folgte der Gegenstand beide Male auf X, in B kein einziges Mal bei zwei Versuchen. In jeder Szene kam auch Y viermal vor. Jetzt ist in A wieder X zu hören und der Gegenstand erscheint. Mit einem zusätzlichen Zählwert pro Ausgang ergeben sich für X die Wahrscheinlichkeiten 3/4 aus A und 1/4 aus B.
+
+| Auftreten nach Y in A und B | Fehler mit X in A und B | Fehler über beide Wörter in A und B |
+|---|---|---|
+| 1 und 3 | 0,0625 und 0,5625 | 0,25 und 0,25 |
+| 3 und 1 | 0,0625 und 0,5625 | 0,0625 und 0,5625 |
+
+In der zweiten Zeile zeigt sich der ganze scheinbare Vorteil der früheren Szene auch ohne Kenntnis des Wortes. Der [neue Vergleich](src/SightForecast.cs) bewertet vier vorab berechnete Vorhersagen bei genau denselben Rückkehrereignissen. Die [Anzeige](src/CareReading.cs) zeigt mittlere quadratische Fehler. [256 Beispiele mit `-ReturnControl` ausgeben](tests/Measure-SightForecast.ps1). Die Ergebnisse allein belegen kein Wortverständnis.
+
+## Die Zeit bis zum bewegten Ast
+
+[Rosenköpfchen stimmen ihren Anflug auf einen schwingenden Ast ab](https://pubmed.ncbi.nlm.nih.gov/40260591/). In unserer projizierten Geometrie kann nach einer kleinen Verschiebung die Anflugzeit messbar bleiben, obwohl der genaue Zeitpunkt der Fußausrichtung unsicher ist.
+
+Eine [unabhängige Messung](src/FlightTiming.cs) erfasst den ersten Eintritt in einen Kreis um das ursprüngliche Ziel. Sein Radius beträgt 5 % der Anfangsdistanz. Grundlage sind die dargestellten Positionen nach der Kollisionsberechnung. Die Landung muss auf demselben Ast abgeschlossen sein. Eine späte Verschiebung, eine Messlücke oder mehr als 1,5 px Abstand vom ursprünglichen Ziel können die Messung ungültig machen. Die [Flugsteuerung](src/RoomTravel.cs) erhält das Ergebnis nicht.
+
+Bei [120 simulierten Anflügen](tests/ReturnedRailChecks.cs) gewann die Anzeige 72 Messungen zurück. Bei 24 festen Zielen und 24 Verschiebungen um 1,51 px kam keine hinzu. Unter den 72 Fällen betrug die größte Abweichung von der kontinuierlichen Kurve bei 40 Hz rund 0,284 ms. [Die Zeiten mit `-Timing` vergleichen](tests/Measure-SupportEdge.ps1). Ob die Bewegung auf dem Bildschirm flüssig wirkt, bleibt offen.
+
 ## Welche Zehen gemeinsam reagieren
 
 [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Vergleich relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, Beziehungen bei kontrollierten Einzelmerkmalen zu variieren. Hier geht es um eine statistische Frage. Wie viel verrät das gemeinsame Auftreten zweier Signale über ihre einzelnen Häufigkeiten hinaus?

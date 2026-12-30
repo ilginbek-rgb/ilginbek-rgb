@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The same signal in two windows
+
+At 250 ms the model reports 72 outgoing spikes and 70 arrivals. At 375 ms it reports exactly the same numbers. **In between, 36 new spikes left and 36 arrived.** Subtracting the readings hides them. Adding the readings counts the gold interval twice.
+
+![Each pair shows emissions and arrivals. The two windows share 36 emissions and 34 arrivals. Together they contain 108 emissions and 106 arrivals.](signal-overlap.svg)
+
+Each pair gives emissions first and arrivals second. Two loaded pads each send a spike at 3 ms and every 7 ms thereafter. It reaches the terminal 3 ms later. The [sensory history](src/PlantarAfferents.cs) holds the latest 250 completed milliseconds. The [offline balance](src/HeatWaterBalance.cs) uses each new millisecond once, in order. A lost millisecond or a reset starts a separate balance from the available window. A duplicate reading adds nothing.
+
+For a simple check, let one emission cost 1/4096 J/kg and one arrival 2/4096 J/kg. Set release and relay costs to zero. At 375 ms the total extra cost is (108 + 2 × 106) / 4096 = 0.078125 J/kg. Adding the windows would give 0.103515625 J/kg. With the [same illustrative rates](tests/ReleaseChecks.cs), the corrected balance gives 0.828125 J/kg of metabolic energy, 0.359375 J/kg of stored heat and 0.009765625 mg/kg of net water gain.
+
+[Export 168 readings with `-Overlap`](tests/Measure-Release.ps1). At shared endpoints, polling every 25, 125 or 250 ms gave identical results, including the time integral of stored heat. [Synaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [metabolism and water loss in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate separate accounting. The example costs and delays are assumptions. They do not measure a grey parrot’s metabolism.
+
 ## The cost of a delayed signal
 
 A signal sent at the end of one interval can arrive in the next. With a 3 ms model delay, two loaded pads produce 72 outgoing spikes and 70 arrivals in the first 250 ms. In the third window the counts reverse. The [sensory model](src/PlantarAfferents.cs) now records both.

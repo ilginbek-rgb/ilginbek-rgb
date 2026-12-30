@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The word or the scene?
+
+[Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) discusses learning conditions. In a [study of joint attention in two grey parrots](https://pubmed.ncbi.nlm.nih.gov/8858848/), the birds learned labels under full interaction and failed to learn them in the limited condition. Our narrower question concerns prediction. Does knowing which word was heard help when a familiar scene returns?
+
+Scene A returns after B. In A the object followed X both times. In B it followed X neither time. Each scene also contained four examples of Y. Now X is heard in A and the object appears. With one added count per outcome, X predicts the object with probabilities 3/4 from A and 1/4 from B.
+
+| Appearances after Y in A and B | Error using X in A and B | Error pooling words in A and B |
+|---|---|---|
+| 1 and 3 | 0.0625 and 0.5625 | 0.25 and 0.25 |
+| 3 and 1 | 0.0625 and 0.5625 | 0.0625 and 0.5625 |
+
+In the second row, ignoring the word reproduces the entire apparent advantage of the earlier scene. The [new comparison](src/SightForecast.cs) uses four forecasts made before the outcome and scores them on exactly the same returns. The [panel](src/CareReading.cs) reports mean squared errors. [Export 256 examples with `-ReturnControl`](tests/Measure-SightForecast.ps1). These scores alone cannot establish what a word means to the learner.
+
+## One time for a moving perch
+
+[Lovebirds time their approach to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our projected geometry a small shift can leave the approach measurable even when the exact moment of foot alignment becomes uncertain.
+
+A [separate observer](src/FlightTiming.cs) records the first entry into the circle around the original target with radius 5% of the starting distance. It reads displayed positions after collision handling. It requires a completed landing on the same support. A late shift, a gap in observations or a displacement over 1.5 px from the original target can invalidate the reading. [Flight control](src/RoomTravel.cs) never receives the result.
+
+In [120 synthetic approaches](tests/ReturnedRailChecks.cs), the observer recovered 72 measurements for the panel. It added none for 24 fixed targets or 24 shifts of 1.51 px. At 40 Hz, the largest difference from the continuous curve in the 72 cases was 0.284 ms. [Compare the times with `-Timing`](tests/Measure-SupportEdge.ps1). This recovers an observation. Whether the birds move smoothly on screen is a separate question.
+
 ## Which toes respond together?
 
 [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing a relation while controlling individual cues. The question here is statistical. What can one learn from the joint occurrence of two signals beyond the frequency of each?

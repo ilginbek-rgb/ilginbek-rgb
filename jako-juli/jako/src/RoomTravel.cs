@@ -609,6 +609,27 @@ namespace Tunek
         double strokeStart;
         Vector displayed,previousRounding;
         FlightTimingTrace timing;
+        FlightTimingTrace.MovingSupport movingSupport;
+        internal double? LastShiftedNear {get;private set;}
+        void BeginShiftedTrace(Point from,Point goal,double scale,double now){
+            LastShiftedNear=null;
+            movingSupport=outbound?new FlightTimingTrace.MovingSupport(from,goal,scale,now,supportSession):null;
+        }
+        // Only displayed positions can carry evidence. A succession of
+        // provisional endpoints inside CheckSupport consumes no time.
+        void ObserveShiftedTrace(Point goal,double now,bool deflected){
+            if(movingSupport==null)return;
+            if(!outbound||Blocked||recovering||deflected||!ValidSupport){
+                movingSupport=null;return;
+            }
+            movingSupport.Observe(homeFeet+displayed,goal,now,supportSession);
+        }
+        void EndShiftedTrace(double now){
+            if(movingSupport==null)return;
+            if(timing==null&&outbound&&Touchdown&&!Blocked&&!recovering&&ValidSupport)
+                LastShiftedNear=movingSupport.TakeNear(lastSupport,now,supportSession);
+            movingSupport=null;
+        }
         internal double? ApproachRemaining(double now){
             return Travelling&&!Blocked&&!recovering&&timing!=null?timing.Remaining(now):null;
         }
@@ -1304,6 +1325,7 @@ namespace Tunek
             // first observed pose may already include part of a frame.
             // Keep the observation clock for the attempt, but measure the
             // leg from the same origin as LegProgress, including that gap.
+            BeginShiftedTrace(departure,arrival,branchScale,s.Time);
             timing=new FlightTimingTrace(departure,arrival,branchScale,s.Time,s.Mind.Travel.Timing,
                 branchScale>=1?DurationForDistance((arrival-departure).Length):0,exploring);
             Travelling=true;Touchdown=false;hasTail=hadTail=hadFlightHead=hasHeadEdges=hadHeadEdges=false;
@@ -1415,7 +1437,7 @@ namespace Tunek
         readonly Point[] anchors=new Point[5];
         readonly bool[] measured=new bool[5];
         internal void SetAnchor(Place station,Point point){
-            if((point-anchors[(int)station]).Length>1.5)timing=null;
+            if((point-anchors[(int)station]).Length>1.5){timing=null;movingSupport=null;}
             anchors[(int)station]=point;measured[(int)station]=true;
         }
         Point HomeAnchor(Place p){return anchors[(int)p];}
@@ -1727,7 +1749,7 @@ namespace Tunek
             if(Travelling){
                 // End the interrupted crossing without a success sample, motor
                 // reward or a second launch. RestGrip owns the following pose.
-                timing=null;reachTrace=null;Touchdown=false;
+                timing=null;movingSupport=null;reachTrace=null;Touchdown=false;
                 Arrive(b);ClearLoad();
             }
             var movement=b.Mind.Travel;
@@ -1759,7 +1781,7 @@ namespace Tunek
                 double now=b.ObservationTime;
                 routeEffort.Record(supportSession,attemptFrom,attemptTo,branchScale,now,now-attemptStart,false);
             }
-            timing=null;reachTrace=null;contact=null;
+            timing=null;movingSupport=null;reachTrace=null;contact=null;
             if(!Travelling){
                 foldedAtFeet=homeBody;if(!foldedAtFeet.IsEmpty)foldedAtFeet.Offset(-(Vector)homeFeet);
                 launchParts=parts;launchFeet=homeFeet;launchScale=layoutScale;
@@ -3373,7 +3395,7 @@ namespace Tunek
                 if(!clear)continue;
                 supportSpring=default(SupportSpring);
                 gripFraction=fraction;lastSupport=grip;to=grip-HomeAnchor(perchStation);
-                displayed=shift;timing=null;reachTrace=null;
+                displayed=shift;timing=null;movingSupport=null;reachTrace=null;
                 return true;
             }
             return false;
@@ -4384,6 +4406,7 @@ namespace Tunek
                 &&(homeFeet+displayed-lastSupport).Length<3);
             if(outbound&&ValidSupport&&!Blocked&&(homeFeet+displayed-lastSupport).Length<3)
                 routeEffort.Record(supportSession,attemptFrom,lastSupport,branchScale,bird.ObservationTime,0,true);
+            EndShiftedTrace(bird.ObservationTime);
             if(timing!=null&&(!outbound||ValidSupport))timing.Finish(bird.Mind.Travel.Timing,bird.ObservationTime,bird.Traits.LearningRate);
             if(reachTrace!=null&&Touchdown&&!Blocked&&(!outbound||ValidSupport))
                 reachTrace.Finish(bird.Mind.Travel.Motor.Reach,bird.Traits.LearningRate);
@@ -4535,6 +4558,8 @@ namespace Tunek
             if(reachTrace!=null)reachTrace.Observe(part,home,homeFeet,parts,layoutScale,
                 Blocked||!double.IsNegativeInfinity(contactAt)||deflection.LengthSquared>0);
             if(timing!=null)timing.Observe(homeFeet+displayed,HomeAnchor(bird.Target)+to,bird.ObservationTime,Touchdown);
+            if(movingSupport!=null)ObserveShiftedTrace(HomeAnchor(bird.Target)+to,bird.ObservationTime,
+                !double.IsNegativeInfinity(contactAt)||deflection.LengthSquared>0);
             SenseBalance(bird,balance,sameGrip);
             return displayed;
         }
@@ -4543,6 +4568,7 @@ namespace Tunek
             ForgetWingSweep();
             previousRounding=new Vector();
             flightNeck.Clear();
+            movingSupport=null;LastShiftedNear=null;
             supportPhase=-1;direct=default(DirectApproach);gripClock=default(GripClock);
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="332" viewBox="0 0 960 332" role="img" aria-labelledby="heading">
+  <title id="heading">Two 250 ms windows share 36 emissions and 34 arrivals. The 375 ms union contains 108 emissions and 106 arrivals.</title>
+  <rect width="960" height="332" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" font-size="21" fill="#203849" text-anchor="middle">
+    <text x="120" y="38" font-size="18">0 ms</text>
+    <path d="M120 52L120 303" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="326" y="38" font-size="18">125 ms</text>
+    <path d="M326 52L326 303" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="532" y="38" font-size="18">250 ms</text>
+    <path d="M532 52L532 303" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="738" y="38" font-size="18">375 ms</text>
+    <path d="M738 52L738 303" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="845" y="38" font-weight="bold">Σ</text>
+    <path d="M763 52L763 303" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="65" y="107" font-weight="bold">A</text>
+    <rect x="126" y="71" width="194" height="55" rx="9" fill="#dbe9e9"/>
+    <text x="223" y="107">36 · 36</text>
+    <rect x="332" y="71" width="194" height="55" rx="9" fill="#f8e3b2"/>
+    <text x="429" y="107">36 · 34</text>
+    <rect x="777" y="71" width="138" height="55" rx="9" fill="#283f54"/>
+    <text x="846" y="107" font-weight="bold" fill="#ffffff">72 · 70</text>
+    <text x="65" y="185" font-weight="bold">B</text>
+    <rect x="332" y="149" width="194" height="55" rx="9" fill="#f8e3b2"/>
+    <text x="429" y="185">36 · 34</text>
+    <rect x="538" y="149" width="194" height="55" rx="9" fill="#dbe9e9"/>
+    <text x="635" y="185">36 · 36</text>
+    <rect x="777" y="149" width="138" height="55" rx="9" fill="#283f54"/>
+    <text x="846" y="185" font-weight="bold" fill="#ffffff">72 · 70</text>
+    <path d="M34 225L923 225" fill="none" stroke="#bbc5ca" stroke-width="1.5"/>
+    <text x="65" y="280" font-weight="bold">A ∪ B</text>
+    <rect x="126" y="244" width="194" height="55" rx="9" fill="#dbe9e9"/>
+    <text x="223" y="280">36 · 36</text>
+    <rect x="332" y="244" width="194" height="55" rx="9" fill="#f8e3b2"/>
+    <text x="429" y="280">36 · 34</text>
+    <rect x="538" y="244" width="194" height="55" rx="9" fill="#dbe9e9"/>
+    <text x="635" y="280">36 · 36</text>
+    <rect x="777" y="244" width="138" height="55" rx="9" fill="#155852"/>
+    <text x="846" y="280" font-weight="bold" fill="#ffffff">108 · 106</text>
+  </g>
+</svg>

@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Dasselbe Signal in zwei Zeitfenstern
+
+Nach 250 ms meldet das Modell 72 gesendete und 70 angekommene Impulse. Nach 375 ms meldet es dieselben Zahlen. **Dazwischen wurden 36 neue Impulse gesendet und 36 kamen an.** In der Differenz verschwinden sie. Die Summe zählt den goldenen Abschnitt doppelt.
+
+![Jedes Zahlenpaar zeigt gesendete und angekommene Impulse. Beide Fenster enthalten gemeinsam 36 gesendete und 34 angekommene Impulse. Insgesamt sind es 108 und 106.](signal-overlap.svg)
+
+Jedes Zahlenpaar nennt zuerst die gesendeten, dann die angekommenen Impulse. Zwei belastete Zehenballen senden je einen Impuls nach 3 ms und danach alle 7 ms. Er kommt 3 ms später an. Der [sensorische Speicher](src/PlantarAfferents.cs) enthält die letzten 250 abgeschlossenen Millisekunden. Die [separate Bilanz](src/HeatWaterBalance.cs) verarbeitet jede neue Millisekunde einmal in zeitlicher Reihenfolge. Fehlt auch nur eine Millisekunde oder beginnt die Messung erneut, startet eine neue Bilanz mit dem verfügbaren Fenster. Wiederholtes Ablesen ändert nichts.
+
+Als Beispiel kostet ein gesendeter Impuls 1/4096 J/kg und eine Ankunft 2/4096 J/kg. Die Kosten der Freisetzung und der nächsten Zelle setzen wir auf null. Nach 375 ms beträgt der Zusatzaufwand (108 + 2 × 106) / 4096 = 0,078125 J/kg. Die Summe der Fenster ergäbe 0,103515625 J/kg. Mit den [gleichen Beispielraten](tests/ReleaseChecks.cs) ergeben sich 0,828125 J/kg Stoffwechselenergie, 0,359375 J/kg gespeicherte Wärme und 0,009765625 mg/kg Nettowassergewinn.
+
+[168 Messwerte mit `-Overlap` ausgeben](tests/Measure-Release.ps1). Bei Abfragen alle 25, 125 oder 250 ms stimmten die Ergebnisse zu gemeinsamen Zeitpunkten überein, einschließlich des Zeitintegrals der gespeicherten Wärme. [ATP-Messungen an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Stoffwechsel und Wasserverlust bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivieren die getrennte Bilanzierung. Kosten und Verzögerungen sind Modellannahmen. Daraus lässt sich der Stoffwechsel eines Graupapageis nicht bestimmen.
+
 ## Die Kosten eines verzögerten Signals
 
 Ein Signal vom Ende eines Zeitfensters kann erst im nächsten ankommen. Bei 3 ms Modellverzögerung senden zwei belastete Zehenballen in den ersten 250 ms insgesamt 72 Impulse. Davon kommen 70 an. Im dritten Fenster kehren sich die Zahlen um. Das [sensorische Modell](src/PlantarAfferents.cs) zählt nun beides.

@@ -184,6 +184,8 @@ namespace Tunek
         internal long Returns {get;private set;}
         internal double ReturningError {get;private set;}
         internal double RecentError {get;private set;}
+        internal double ReturningPoolError {get;private set;}
+        internal double RecentPoolError {get;private set;}
         internal long TimedCount {get;private set;}
         internal double TimedWithKeyError {get;private set;}
         internal double TimedWithoutKeyError {get;private set;}
@@ -210,6 +212,7 @@ namespace Tunek
             learned.Clear();Array.Clear(all,0,all.Length);
             Completed=Scored=0;PooledError=WordError=0;
             Changes=Returns=0;ChangeWordError=ChangePoolError=ReturningError=RecentError=0;
+            ReturningPoolError=RecentPoolError=0;
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
@@ -376,12 +379,15 @@ namespace Tunek
                 Changes++;
                 ChangeWordError+=(Loss(p.Change.WithKey,p.Confirmed)-ChangeWordError)/Changes;
                 ChangePoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-ChangePoolError)/Changes;
-                // Both estimates were made before seeing this outcome. Use
-                // exactly the same A-B-A returns in the two error averages.
+                // Compare with and without the word on the same A-B-A returns.
+                // Pooling over all scene changes would mix different outcomes
+                // and could misattribute a shift in the target frequency.
                 if(p.Earlier.Valid&&opening==priorRuns[k].Kind){
                     Returns++;
                     ReturningError+=(Loss(p.Earlier.WithKey,p.Confirmed)-ReturningError)/Returns;
                     RecentError+=(Loss(p.Change.WithKey,p.Confirmed)-RecentError)/Returns;
+                    ReturningPoolError+=(Loss(p.Earlier.WithoutKey,p.Confirmed)-ReturningPoolError)/Returns;
+                    RecentPoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-RecentPoolError)/Returns;
                 }
             }
             if(opening!=runs[k].Kind)priorRuns[k]=runs[k];

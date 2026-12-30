@@ -234,8 +234,43 @@ namespace Tunek
             }
             last=now;actual=position;
         }
+        // Keep only an observation of the original near boundary. There is
+        // no timing memory, forecast, reach estimate or motor output here.
+        internal sealed class MovingSupport {
+            readonly FlightTimingTrace trace;
+            readonly string session;
+            Point lastTarget;
+            bool shifted,hasPose;
+            internal MovingSupport(Point from,Point to,double scale,double now,string session){
+                this.session=session;lastTarget=to;
+                trace=new FlightTimingTrace(from,to,scale,now);
+            }
+            internal void Observe(Point position,Point currentTarget,double now,string currentSession){
+                if(!trace.usable)return;
+                if(String.IsNullOrEmpty(session)||currentSession!=session||
+                    (hasPose&&now==trace.last&&!((currentTarget-lastTarget).Length<=1e-6))){
+                    trace.usable=false;return;
+                }
+                // Compare against takeoff, never the latest packet. Motion
+                // after entry cannot explain an earlier approach.
+                if(trace.crossing<0&&(currentTarget-trace.target).Length>1e-6)shifted=true;
+                trace.Observe(position,currentTarget,now);
+                hasPose=true;lastTarget=currentTarget;
+            }
+            internal double? TakeNear(Point finalTarget,double now,string currentSession){
+                bool ok=shifted&&trace.crossing>0&&trace.CanFinish(now)&&currentSession==session&&
+                    (finalTarget-trace.target).Length<=1.5&&(finalTarget-lastTarget).Length<=1e-6&&
+                    (trace.actual-finalTarget).Length<=2+trace.pixelError;
+                trace.usable=false;
+                return ok?(double?)trace.crossing:null;
+            }
+        }
+        bool CanFinish(double now){
+            return usable&&now>=last&&CameraTimeline.WithinGap(now,last,.40)&&
+                (actual-target).Length<=Math.Max(2,distance*.02)+pixelError;
+        }
         internal void Finish(FlightTiming memory,double now,double rate){
-            if(usable&&now>=last&&CameraTimeline.WithinGap(now,last,.40)&&(actual-target).Length<=Math.Max(2,distance*.02)+pixelError){
+            if(CanFinish(now)){
                 // Duration to the near circle and delay from there to foot
                 // alignment share a single boundary. Keep the geometric
                 // crossing when the finer landing observation was interrupted.

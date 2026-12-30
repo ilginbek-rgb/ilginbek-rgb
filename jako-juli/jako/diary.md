@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Did the word help?
+
+An object appears just after a familiar sound. Maybe the sound was a useful clue. Maybe the object was already common in that scene. Jako’s observation panel now [compares both explanations on the very same returns](research.md#the-word-or-the-scene). We found two examples where the word gave identical scores but only one improved on the scene alone.
+
+We also [kept a timing measurement when a perch shifted](research.md#one-time-for-a-moving-perch) and [counted signals once across overlapping windows](biology.md#the-same-signal-in-two-windows). All results come from a separate build with synthetic inputs. Neither running bird received a stimulus or a command.
+
 ## 30 December 2026 · When two toes respond together
 
 Two toes each respond in half the observations. They might always respond together or take turns. Jako’s sensory memory can now [distinguish the two histories](research.md#which-toes-respond-together) and compare its predictions with the next observation. A change in the pattern can make that extra memory misleading.

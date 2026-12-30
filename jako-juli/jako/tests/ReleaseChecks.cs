@@ -92,7 +92,92 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.SensorySeries SeriesFor(PlantarAfferents pads,bool activity=false,bool full=false,int foot=0){
+            return new HeatWaterBalance.SensorySeries(pads,foot,0,activity,SensoryFlux(),.5,4,.5,
+                1.0/4096,2.0/4096,full?4.0/4096:0,full?12.0/4096:0);
+        }
+        static double[][] OverlapBudgetRows(){
+            var rows=new List<double[]>();
+            var p=new double[PlantarAfferents.Pads];p[0]=p[1]=.8;
+            foreach(bool activity in new[]{false,true})foreach(bool full in new[]{false,true})
+            foreach(int spacing in new[]{25,125,250}){
+                var pads=new PlantarAfferents();
+                var series=SeriesFor(pads,activity,full);
+                for(int t=0;t<=1000;t+=25){
+                    double at=t*.001;
+                    pads.Observe(at,p);
+                    if(t<250||t%spacing!=0)continue;
+                    var w=pads.ReleaseAt(at,0,0).Value;
+                    var b=series.Read(at);
+                    if(!Object.ReferenceEquals(b,series.Read(at))||series.Segment!=1||
+                        !Near(b.Seconds,at)||series.StartMs!=0)throw new Exception("Duplicate read");
+                    rows.Add(new[]{(double)t,spacing,activity?1:0,full?1:0,w.Emitted,w.Arrivals,
+                        b.MetabolicJ.Value,b.StoredJ.Value,b.WaterChangeMg.Value,b.HeatAreaJs.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void OverlapBudgetChecks(){
+            var rows=OverlapBudgetRows();
+            var reference=new Dictionary<int,double[]>();
+            int repeat=0;
+            foreach(var r in rows){
+                int t=(int)r[0],key=t+2000*(int)r[2]+4000*(int)r[3];
+                if(r[1]==25)reference.Add(key,r);
+                else{
+                    for(int i=4;i<=9;i++)if(r[i]!=reference[key][i])throw new Exception("Read schedule");
+                    repeat++;
+                }
+                if(r[3]!=0)continue;
+                // Independent sum over all emission and arrival times.
+                // Each cost builds linearly during the tick carrying it.
+                double q=0,area=.375*Math.Pow(t*.001,2);
+                for(int i=3;i<=t;i+=7){
+                    q+=2.0/4096;
+                    area+=2.0/4096*(t-i+.5)*.001;
+                    if(i+3<=t){
+                        q+=4.0/4096;
+                        area+=4.0/4096*(t-i-3+.5)*.001;
+                    }
+                }
+                if(!Near(r[6],2*t*.001+q)||!Near(r[7],.75*t*.001+q)||!Near(r[8],q/8)||
+                    !Near(r[9],area))throw new Exception("Independent tick sum");
+            }
+            Check(rows.Length==168&&repeat==44,
+                "168 okumada zaman aralığı örtüşse de ısı, su ve birikmiş ısı alanı her atımı yalnız bir kez kullanıyor");
+            Check(rows[0][4]==72&&rows[0][5]==70&&rows[5][4]==72&&rows[5][5]==70&&
+                Near(rows[5][6],.828125)&&Near(rows[5][7],.359375)&&Near(rows[5][8],.009765625),
+                "Aynı görünen iki pencerede araya gelen 36 gönderim ve 36 varış fark alınca kaybolmuyor");
+            var p=new double[PlantarAfferents.Pads];p[0]=p[1]=.8;
+            var pads=new PlantarAfferents();
+            var s=SeriesFor(pads);var silent=SeriesFor(pads,false,false,1);
+            for(int t=0;t<=250;t+=25)pads.Observe(t*.001,p);
+            var first=s.Read(.25);
+            var other=silent.Read(.25);
+            for(int t=275;t<=500;t+=25)pads.Observe(t*.001,p);
+            var joined=s.Read(.5);
+            Check(Near(joined.Seconds,.5)&&s.Segment==1&&Near(other.StoredJ.Value,.1875)&&
+                other.WaterChangeMg==0&&s.Read(.626)==null&&s.Read(.5)==joined,
+                "Bitişik iki pencere birleşiyor, sessiz ayağın taban maliyeti var, eski ölçüm yeniden eklenmiyor");
+            for(int t=525;t<=750;t+=25)pads.Observe(t*.001,p);
+            pads.Observe(.751,p);
+            var fresh=s.Read(.751);
+            bool expired=false;
+            try{pads.ReleaseTick(501,0,0);}catch(ArgumentOutOfRangeException){expired=true;}
+            Check(expired&&s.Segment==2&&s.StartMs==501&&Near(fresh.Seconds,.25)&&
+                Near(fresh.StoredJ.Value,HeatWaterBalance.SensoryWindow(pads.ReleaseAt(.751,0,0),
+                    false,SensoryFlux(),.5,4,.5,1.0/4096,2.0/4096,0,0).StoredJ.Value),
+                "Bir milisaniye bile kayıpsa yalnız ölçülebilen dönemle yeni bilanço başlıyor");
+            pads.Clear();
+            if(s.Read(0)!=null)throw new Exception("Missing series");
+            for(int t=0;t<=750;t+=25)pads.Observe(t*.001,p);
+            pads.Observe(.751,p);
+            var reset=s.Read(.751);
+            Check(s.Segment==3&&s.StartMs==501&&reset!=fresh&&reset.StoredJ==fresh.StoredJ&&
+                Near(first.Seconds,.25),"Aynı zamana dönen yeni akış önceki okumayla karışmıyor");
+        }
         static void SensoryBalanceChecks(){
+            OverlapBudgetChecks();
             var sample=new PlantarAfferents.ReleaseWindow{Emitted=4,Arrivals=3,Sum=2.5,RelayPulses=1};
             var flux=SensoryFlux();
             var b=HeatWaterBalance.SensoryWindow(sample,false,flux,.5,4,.5,1.0/256,2.0/256,4.0/256,12.0/256);

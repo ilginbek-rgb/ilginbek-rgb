@@ -1,14 +1,29 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($ReturnControl) {
+        [pscustomobject]@{
+            OtherHitsInA = [int]$row[0]
+            OtherHitsInB = [int]$row[1]
+            Appeared = [bool]$row[2]
+            ReverseOrder = [bool]$row[3]
+            DelayedOpening = [bool]$row[4]
+            Key = [int]$row[5]
+            ErrorReturning = $row[6]
+            ErrorRecent = $row[7]
+            ErrorReturningPooled = $row[8]
+            ErrorRecentPooled = $row[9]
+        }
+        continue
+    }
     if ($Return) {
         [pscustomobject]@{
             PreviousPerKey = [int]$row[0]

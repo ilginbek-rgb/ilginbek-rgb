@@ -18,6 +18,7 @@ namespace Tunek
             SetupReturnedRail(b,goal,side,depth,false);
             ReplanClearance(goal,axis*speed,2);
             var installed=new FlightTiming();var separate=new FlightTiming();
+            BeginShiftedTrace(homeFeet,goal,200,0);
             timing=new FlightTimingTrace(new Point(),goal,200,0,installed,3);
             var trace=new FlightTimingTrace(new Point(),goal,200,0,separate,3);
             var original=goal;
@@ -68,6 +69,7 @@ namespace Tunek
                 }
                 if(timing!=null)timing.Observe(pos,goal,age,i==80);
                 trace.Observe(pos,goal,age,i==80);
+                ObserveShiftedTrace(goal,age,false);
                 prior=pos;
             }
             if((prior-goal).Length>1e-7||entry<=reportTick/40.0)throw new Exception("Missing crossing "+entry);
@@ -75,15 +77,61 @@ namespace Tunek
                 timing.Observe(prior,goal,2.06,true);
                 timing.Finish(installed,2.08,1);
             }
+            ObserveShiftedTrace(goal,2.06,false);
+            Touchdown=true;EndShiftedTrace(2.08);
+            if(b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||b.Target!=Place.Suluk||
+                b.Room.ApproachRemaining(2.08)!=null||b.Room.TouchdownRemaining(2.08)!=null)
+                throw new Exception("Passive reading changed the route");
             trace.Observe(prior,goal,2.06,true);
             trace.Finish(separate,2.08,1);
             trace.Finish(separate,2.08,1);
             if(!installed.Valid()||!separate.Valid())throw new Exception("Bad timing memory");
             return new[]{speed,side,depth?1:0,reportTick/40.0,shift,reportSpeed,nearSpeed,entry,
                 installed.Evidence[2],separate.Evidence[2],separate.Seconds[2],
-                separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed};
+                separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed,LastShiftedNear??0};
         }
 
+        // Exercise the same observation hooks as a completed leg. The
+        // synthetic point at t=.50 s crosses 95% of the original distance.
+        internal enum ShiftCase {
+            Observed,NoContact,Blocked,Deflected,Lost,Replaced,Recalibrated,Recovery,
+            Drift,Fixed,AfterEntry,TimeGap,Conflict,Cumulative,AlreadyTimed,UnseenFinal,Expired
+        }
+        internal double? ShiftedObservation(ShiftCase mode){
+            var original=new Point(100,0);
+            ApproachSetup(original,0,1);
+            outbound=true;supportSession="test-shift";
+            Peer=new NeighbourHabitat{Session=supportSession,Body=Rect.Empty,Scale=1,Fixtures=new Rect[0]};
+            var goal=original+new Vector(.75,0);
+            homeFeet=new Point();
+            BeginShiftedTrace(homeFeet,original,20,0);
+            displayed=new Vector(60,0);
+            if(mode==ShiftCase.Blocked)Blocked=true;
+            if(mode==ShiftCase.Lost)Peer.Session="absent";
+            if(mode==ShiftCase.Replaced)Peer.Session=supportSession="replacement";
+            if(mode==ShiftCase.Recalibrated)SetAnchor(Place.Tunek,new Point(15,0));
+            if(mode==ShiftCase.Recovery)recovering=true;
+            if(mode==ShiftCase.Drift)goal=original+new Vector(1.51,0);
+            if(mode==ShiftCase.Fixed||mode==ShiftCase.AfterEntry)goal=original;
+            if(mode!=ShiftCase.TimeGap){
+                ObserveShiftedTrace(goal,.25,mode==ShiftCase.Deflected);
+                ObserveShiftedTrace(mode==ShiftCase.Conflict?original:goal,.25,false);
+            }
+            Blocked=recovering=false;Peer.Session=supportSession="test-shift";
+            displayed=new Vector(95,0);
+            if(mode==ShiftCase.Cumulative)goal=original+new Vector(1.6,0);
+            if(mode==ShiftCase.Drift)goal=original+new Vector(.75,0);
+            ObserveShiftedTrace(goal,.50,false);
+            if(mode==ShiftCase.AfterEntry||mode==ShiftCase.Cumulative)goal=original+new Vector(.75,0);
+            if(mode==ShiftCase.AlreadyTimed)timing=new FlightTimingTrace(homeFeet,original,20,0);
+            displayed=goal-homeFeet;
+            ObserveShiftedTrace(goal,.75,false);
+            lastSupport=mode==ShiftCase.UnseenFinal?original:goal;
+            Touchdown=mode!=ShiftCase.NoContact;
+            EndShiftedTrace(mode==ShiftCase.Expired?1.151:.80);
+            if(movingSupport!=null)throw new Exception("Stale approach");
+            return LastShiftedNear;
+        }
         void SetupReturnedRail(Bird b,Point goal,int side,bool depth,bool returning){
             ApproachSetup(goal,0,side);
             b.Action=Act.Ucuyor;b.Station=Place.Tunek;b.Target=Place.Suluk;
@@ -550,9 +598,14 @@ namespace Tunek
         }
         static void RevisedTimingChecks(){
             var rows=RevisedTimingRows();
-            int retained=0,outside=0,crossed=0,discarded=0;
+            int retained=0,outside=0,crossed=0,discarded=0,passive=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];var fixedGoal=rows[i-i%5];
+                if(r[17]>0){
+                    if(r[8]!=0||r[9]!=1||r[12]!=0||Math.Abs(r[17]-r[7])>1e-10)
+                        throw new Exception("Unexpected shifted approach");
+                    passive++;
+                }
                 if(r[5]!=fixedGoal[5]||!(r[6]>0&&r[16]>0&&Math.Abs(r[15]-r[7])<.001))
                     throw new Exception("Inconsistent approach samples");
                 if(r[4]==0){
@@ -576,6 +629,27 @@ namespace Tunek
             Check(rows.Length==120&&retained==72&&outside==24,
                 "Dal düzeltmesinde bağımsız iz yaklaşma süresini ayak hizasından ayırıyor, sınır aşılınca ikisini de bırakıyor");
             Check(crossed==2,"İki yönde de giriş örnek aralığı değişince kiriş hızı farkı yerel hız farkını abartıyor");
+            Check(passive==72&&discarded==72,
+                "Dal kayınca 72 yaklaşma süresi yalnız gözlemde korunuyor, hedef ve zamanlama belleği değişmiyor");
+            int rejected=0;
+            foreach(RoomTravel.ShiftCase mode in Enum.GetValues(typeof(RoomTravel.ShiftCase))){
+                var bird=Fresh();
+                double? sample=bird.Room.ShiftedObservation(mode);
+                if(mode!=RoomTravel.ShiftCase.Observed){
+                    if(sample.HasValue)throw new Exception("Unexpected shifted sample "+mode);
+                    rejected++;continue;
+                }
+                if(sample!=.5)throw new Exception("Missing shifted sample");
+                var stamp=new DateTime(2026,1,1);
+                Func<bool,string> read=fresh=>CareReading.Read(bird,stamp,new CareSignals(),fresh,false,stamp,0,false,false,stamp,0).FootDetail;
+                string detail=read(true);
+                if(!detail.Contains("Son uçuşta dal yer değiştirdi")||detail!=read(true)||
+                    read(false).Contains("Son uçuşta dal yer değiştirdi"))
+                    throw new Exception("Shifted panel");
+                bird.Room.Reset();
+                if(bird.Room.LastShiftedNear.HasValue)throw new Exception("Shifted reset");
+            }
+            Check(rejected==16,"Aynı andaki tekrar tek ölçüm, çelişkili veya kopmuş yaklaşma ve geç dal kayması panelde yer almıyor");
         }
         static void ReturnedRailChecks(){
             RevisedTimingChecks();

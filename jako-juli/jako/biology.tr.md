@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı sinyal iki zaman aralığında
+
+Model 250. milisaniyede 72 gönderim ve 70 varış bildiriyor. 375. milisaniyede de sayılar aynı. **Arada 36 yeni sinyal gönderildi ve 36 sinyal ulaştı.** İki ölçümün farkını alırsak bu sinyaller kayboluyor. Toplarsak sarı bölümü iki kez sayıyoruz.
+
+![Her sayı çiftinde önce gönderimler, sonra varışlar var. İki ölçümde ortak olan 36 gönderim ve 34 varış var. Tüm sürede toplam 108 gönderim ve 106 varış gerçekleşiyor.](signal-overlap.svg)
+
+Her sayı çiftinde önce gönderimler, sonra varışlar gösteriliyor. Basınç altındaki iki parmak yastığının her biri 3. milisaniyede ve ardından her 7 milisaniyede bir sinyal gönderiyor. Sinyal 3 milisaniye sonra ulaşıyor. [Duyu belleği](src/PlantarAfferents.cs) tamamlanan son 250 milisaniyeyi tutuyor. [Çevrimdışı hesap](src/HeatWaterBalance.cs) her yeni milisaniyeyi sırayla bir kez işliyor. Tek bir milisaniye bile kayıpsa veya ölçüm sıfırlanırsa eldeki aralık için yeni bir hesap başlıyor. Tekrar okumak sonucu değiştirmiyor.
+
+Basit bir örnekte gönderimin maliyetini 1/4096 J/kg, varışın maliyetini 2/4096 J/kg alalım. Salım ve sonraki hücrenin atım maliyetleri sıfır olsun. 375. milisaniyedeki toplam ek maliyet (108 + 2 × 106) / 4096 = 0,078125 J/kg. Aralıkları toplasaydık 0,103515625 J/kg bulacaktık. [Örnekteki diğer değerleri](tests/ReleaseChecks.cs) kullandığımızda 0,828125 J/kg metabolik enerji, 0,359375 J/kg depolanmış ısı ve 0,009765625 mg/kg net su kazanımı elde ediyoruz.
+
+[168 ölçümü `-Overlap` ile çıkar](tests/Measure-Release.ps1). 25, 125 veya 250 milisaniyede bir okuduğumuzda ortak zaman noktalarında sonuçlar aynı kaldı. Buna depolanan ısının zaman boyunca integrali de dahil. [Sinapslarda ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında metabolizma ile su kaybı](https://pubmed.ncbi.nlm.nih.gov/29440360/) bu büyüklükleri ayrı izlememize dayanak sağlıyor. Örnek maliyetler ve gecikmeler varsayım. Bu değerlerle bir Afrika grisinin metabolizmasını ölçemeyiz.
+
 ## Geciken sinyalin maliyeti
 
 Bir zaman aralığının sonunda gönderilen sinyal, sonraki aralıkta varabilir. Modelde iletim 3 ms sürüyor. Basınç altındaki iki parmak yastığı ilk 250 ms’de toplam 72 sinyal gönderiyor, bunların 70’i ulaşıyor. Üçüncü aralıkta sayılar yer değiştiriyor. [Duyu modeli](src/PlantarAfferents.cs) artık ikisini de sayıyor.

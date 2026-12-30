@@ -25,6 +25,7 @@ if ($Timing) {
             Continued = [bool]$row[14]
             PathSeconds = $row[15]
             LocalPxPerSec = $row[16]
+            ObservedShiftedSeconds = if ($row[17]) { $row[17] } else { $null }
         }
     }
     return

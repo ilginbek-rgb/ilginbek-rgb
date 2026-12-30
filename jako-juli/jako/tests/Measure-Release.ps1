@@ -1,15 +1,28 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if ($Recovery -and $Budget) { throw 'Choose one comparison.' }
-$name = if ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Budget) {
+    if ($Overlap) {
+        [pscustomobject]@{
+            EndMs = [int]$row[0]
+            PollMs = [int]$row[1]
+            ActivityRecovery = [bool]$row[2]
+            IncludeReleaseAndRelay = [bool]$row[3]
+            WindowEmitted = [int]$row[4]
+            WindowArrivals = [int]$row[5]
+            TotalMetabolicJPerKg = $row[6]
+            TotalStoredJPerKg = $row[7]
+            TotalWaterChangeMgPerKg = $row[8]
+            HeatAreaJsPerKg = $row[9]
+        }
+    } elseif ($Budget) {
         [pscustomobject]@{
             EndMs = [int]$row[0]
             SameDigit = [bool]$row[1]

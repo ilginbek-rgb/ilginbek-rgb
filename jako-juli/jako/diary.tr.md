@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Sözcük işe yaradı mı?
+
+Tanıdık bir sesin hemen ardından bir nesne göründü. Ses iyi bir ipucu muydu, yoksa nesne o sahnede zaten sık mı görünüyordu? Jako’nun izleme paneli artık [iki açıklamayı aynı gözlemlerde karşılaştırıyor](research.tr.md#sözcük-mü-sahne-mi). İki örnekte sözcüğü kullanan tahminin hatası aynı çıktı. Sözcüğü bilmek yalnızca birinde sahnenin tek başına verdiği tahmini iyileştirdi.
+
+Ayrıca [dal yer değiştirdiğinde bir yaklaşma ölçümünü koruduk](research.tr.md#dal-yer-değiştirince-yaklaşma-süresi) ve [örtüşen aralıklardaki sinyalleri bir kez saydık](biology.tr.md#aynı-sinyal-iki-zaman-aralığında). Sonuçları ayrı kopyada yapay girdilerle aldık. Çalışan iki kuşa da uyaran veya komut vermedik.
+
 ## 30 Aralık 2026 · İki parmak birlikte yanıt verdiğinde
 
 İki parmağın her biri gözlemlerin yarısında yanıt veriyor. Peki hep birlikte mi yanıt veriyorlar, yoksa sırayla mı? Jako’nun duyu belleği artık [bu iki geçmişi ayırt edebiliyor](research.tr.md#hangi-parmaklar-birlikte-yanıt-veriyor) ve tahminlerini bir sonraki gözlemle karşılaştırabiliyor. Örüntü değişince önceki ilişkiyi hatırlamak yanıltıcı olabiliyor.

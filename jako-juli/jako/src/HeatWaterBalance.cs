@@ -462,6 +462,13 @@ namespace Tunek
         internal static HeatWaterBalance SensoryWindow(PlantarAfferents.ReleaseWindow? observed,
             bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
             double emitJ,double arrivalJ,double releaseJ,double relayJ){
+            const double seconds=PlantarAfferents.WindowMs*PlantarAfferents.Step;
+            return new HeatWaterBalance().AddSensory(seconds,observed,activity,other,baselineOxygenMlPerSec,
+                energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ);
+        }
+        HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
+            bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
+            double emitJ,double arrivalJ,double releaseJ,double relayJ){
             Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
             Validate(energyJPerMl,"energyJPerMl");
             if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
@@ -476,9 +483,48 @@ namespace Tunek
             if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
                 throw new ArgumentOutOfRangeException("observed");
             double joules=Finite(emitJ*w.Emitted+arrivalJ*w.Arrivals+releaseJ*sum+relayJ*relay).Value;
-            const double seconds=PlantarAfferents.WindowMs*PlantarAfferents.Step;
             double oxygen=Finite(baselineOxygenMlPerSec+joules/energyJPerMl/seconds).Value;
-            return new HeatWaterBalance().AddOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl);
+            return AddOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl);
+        }
+
+        // Offline replay, with one fixed set of costs and one baseline.
+        // Process each observable millisecond once, in chronological order.
+        // Polling frequency cannot change a contiguous segment's integrals.
+        internal sealed class SensorySeries {
+            readonly PlantarAfferents source;
+            readonly int foot,channel;
+            readonly bool activity;
+            readonly BodyFlux other;
+            readonly double baseline,energy,water,emit,arrival,release,relay;
+            HeatWaterBalance balance;
+            long generation,end;
+            internal long Segment {get;private set;}
+            internal long StartMs {get;private set;}
+            internal SensorySeries(PlantarAfferents source,int foot,int channel,bool activity,BodyFlux other,
+                double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
+                double emitJ,double arrivalJ,double releaseJ,double relayJ){
+                if(source==null)throw new ArgumentNullException("source");
+                if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
+                if(channel<0||channel>=PlantarAfferents.Channels)throw new ArgumentOutOfRangeException("channel");
+                this.source=source;this.foot=foot;this.channel=channel;this.activity=activity;this.other=other;
+                baseline=baselineOxygenMlPerSec;energy=energyJPerMl;water=waterMgPerMl;
+                emit=emitJ;arrival=arrivalJ;release=releaseJ;relay=relayJ;
+            }
+            internal HeatWaterBalance Read(double now){
+                if(!source.Ready(now))return null;
+                long last=source.ElapsedMs,oldest=last-PlantarAfferents.WindowMs;
+                // The first window after an overrun starts a new independent
+                // balance. A missing interval is never billed as silence.
+                bool restart=balance==null||generation!=source.Generation||end<oldest;
+                long from=restart?oldest:end;
+                var next=restart?new HeatWaterBalance():balance;
+                for(long i=from;i<last;i++)
+                    next=next.AddSensory(PlantarAfferents.Step,source.ReleaseTick(i+1,foot,channel),
+                        activity,other,baseline,energy,water,emit,arrival,release,relay);
+                if(restart){Segment++;StartMs=from;}
+                balance=next;generation=source.Generation;end=last;
+                return balance;
+            }
         }
         // Aerobic comparison. Couple production of energy and metabolic
         // water to the same oxygen rate, separately from evaporative loss.
