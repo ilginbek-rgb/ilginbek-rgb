@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Parmak yük taşımaya devam edecek mi?
+
+[Aynı atım ayak daldan ayrılmadan önce de sonra da gelebiliyordu](biology.tr.md#temas-sırasında-enerji-nereye-gidiyor). Ayak modeli artık o sinyali veren parmaklarda [bir sonraki ölçümde basınç kalıp kalmayacağını](biology.tr.md#sonraki-ölçüm-bize-ne-söylüyor) öğreniyor. Gözlem panelinde iki tahmini karşılaştırabiliyoruz. Biri önceki sonuçları, diğeri ayrıca basıncın son ölçümde ne kadar düştüğünü kullanıyor.
+
+[Kısa yüklerle yaptığımız karşılaştırmada](research.tr.md#sıfır-hata-neyi-gizleyebilir) ek bilgi üç ölçüm hızında işe yaradı, en yavaşında hatayı artırdı. Ayrı bir hesapta sıfır hatanın basit bir nedeni vardı. Her dizide değerlendirmeye giren örneklerin hepsi aynı sonucu verdi. Çalışma açık kaynakta ve ayrı derlemede kaldı. Uçuş ve kavrama kararları değişmedi.
+
 ## 30 Aralık 2026 · Ayak daldan ayrılırken gelen sinyal
 
 [21. milisaniyede](biology.tr.md#temas-sırasında-enerji-nereye-gidiyor) iki yapay inişte de basınç artışını ileten aynı sinyal geldi. Birinde ayak daldan çoktan ayrılmıştı. Diğerinde temas hâlâ biraz esnek enerji taşıyordu. İlk temasın yarım milisaniye kayması, aynı sinyalin anlamını değiştirdi.

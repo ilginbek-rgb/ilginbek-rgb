@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Bleibt die Zehe belastet?
+
+[Der gleiche Impuls konnte vor oder nach dem Ablösen eintreffen](biology.de.md#wohin-geht-die-energie-beim-kontakt). Das Fußmodell lernt jetzt, ob die beteiligten Zehen [bei der nächsten Messung noch Druck melden](biology.de.md#was-verrät-die-nächste-messung). Die Beobachtungsansicht vergleicht zwei Vorhersagen. Eine nutzt die bisherigen Ergebnisse, die andere zusätzlich den jüngsten Druckabfall.
+
+[Bei kurzen Belastungen](research.de.md#was-kann-ein-fehler-von-null-verbergen) half die zusätzliche Information bei drei Messraten. Bei der langsamsten stieg der Fehler. In einem getrennten Vergleich blieben beide Verfahren fehlerfrei. Der Grund war einfach. Alle auswertbaren Beispiele einer Folge hatten dasselbe Ergebnis. Die Arbeit blieb im öffentlichen Quellcode und in der getrennten Testversion. Flug und Griffentscheidungen blieben unverändert.
+
 ## 30. Dezember 2026 · Ein Impuls beim Ablösen vom Ast
 
 [Bei 21 Millisekunden](biology.de.md#wohin-geht-die-energie-beim-kontakt) kam bei zwei simulierten Landungen das gleiche Signal für einen Druckanstieg an. In einem Fall hatte sich der Fuß bereits gelöst. Im anderen war noch etwas elastische Energie gespeichert. Eine halbe Millisekunde Unterschied beim ersten Kontakt änderte die Bedeutung des Signals.

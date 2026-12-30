@@ -539,6 +539,77 @@ namespace Tunek
             }
             return lag;
         }
+        // Predict the next observed pressure, never an instantaneous grip
+        // from an interval mean. One vote per foot and burst. Simultaneous
+        // toes contribute a fraction, even when several pads fire together.
+        internal sealed class PressureMemory {
+            internal struct Estimate {
+                internal long Onset,Start,Examples;
+                internal int Width,Mask;
+                internal double Drop,Prior,Forecast,Observed;
+            }
+            sealed class Fit {
+                internal long N;
+                internal double X,Y,XX,XY;
+                internal void Learn(double x,double y){
+                    double dx=x-X;
+                    X+=dx/++N;Y+=(y-Y)/N;
+                    XX+=dx*(x-X);XY+=dx*(y-Y);
+                }
+            }
+            // Index zero is a point observation. Each bin duration has
+            // separate evidence. Fit the slope only from completed pairs.
+            readonly Fit[] fits=new Fit[126];
+            internal Estimate? Pending {get;private set;}
+            internal Estimate? Last {get;private set;}
+            internal long Compared {get;private set;}
+            internal double PriorMse {get;private set;}
+            internal double ForecastMse {get;private set;}
+            internal void Interrupt(){Pending=Last=null;}
+            static double Load(double[] input,int digit){
+                int first=digit*3;
+                return input[first]+input[first+1]+input[first+2];
+            }
+            internal void Resolve(double[] input,int width){
+                if(!Pending.HasValue)return;
+                var p=Pending.Value;Pending=null;
+                if(width!=p.Width)return;
+                int count=0,loaded=0;
+                for(int d=0;d<2*Toes;d++)if((p.Mask&(1<<d))!=0){
+                    count++;if(Load(input,d)>0)loaded++;
+                }
+                p.Observed=(double)loaded/count;
+                if(p.Examples>0){
+                    double a=p.Observed-p.Prior,b=p.Observed-p.Forecast;
+                    Compared++;
+                    PriorMse+=(a*a-PriorMse)/Compared;
+                    ForecastMse+=(b*b-ForecastMse)/Compared;
+                }
+                Last=p;
+                fits[width].Learn(p.Drop,p.Observed);
+            }
+            internal void Open(long onset,long start,int firing,int width,double[] before,double[] now){
+                int mask=0,count=0;
+                double drop=0;
+                for(int d=0;d<2*Toes;d++)if((firing&(1<<d))!=0){
+                    double current=Load(now,d);
+                    if(current==0)continue;
+                    double previous=Load(before,d);
+                    if(previous>current)drop+=(previous-current)/previous;
+                    count++;mask|=1<<d;
+                }
+                if(count==0)return;
+                drop/=count;
+                var f=fits[width]??(fits[width]=new Fit());
+                // A quarter unit of regularisation on the slope only.
+                double estimate=f.Y+(drop-f.X)*f.XY/(.25+f.XX);
+                Pending=new Estimate{Mask=mask,Width=width,Onset=onset,Start=start,Drop=drop,
+                    Examples=f.N,Prior=f.Y,Forecast=Math.Max(0,Math.Min(1,estimate))};
+            }
+        }
+        readonly PressureMemory[] persistence={new PressureMemory(),new PressureMemory()};
+        internal PressureMemory Persistence(int foot){return persistence[foot];}
+        int lastWidth;
         internal struct RelaySupport {
             internal int Rising,WithoutPressure,Interpolated,Means;
             internal int AllRelays,AllWithoutPressure;
@@ -627,6 +698,8 @@ namespace Tunek
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
             foreach(var memory in bursts)memory.Interrupt();
+            foreach(var memory in persistence)memory.Interrupt();
+            lastWidth=0;
             Opposite.Interrupt();Changes.Interrupt();Work.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
@@ -717,6 +790,10 @@ namespace Tunek
                 // A bin has an exact integer duration even when the
                 // clock origin is too large to subtract timestamps exactly.
                 long end=mean?ElapsedMs+binMs:(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
+                long before=ElapsedMs;
+                // Only an actual later sample may settle a prediction.
+                // This runs once per point or bin, never per interpolated tick.
+                for(int foot=0;foot<2;foot++)persistence[foot].Resolve(pressure,binMs);
                 int background=Opposite.MayOpen(end-ElapsedMs)?PriorTonic():-1;
                 // Freeze before interpolation. A near-limit sample can span
                 // 126 ticks with clock tolerance, evicting the oldest baseline
@@ -743,6 +820,19 @@ namespace Tunek
                         completed=Changes.Completed;
                     }
                 }
+                // Use the last two measurements available at delivery.
+                // No target can be another bin in an already delivered packet.
+                if(laterMs==0&&before<ElapsedMs&&lastWidth==binMs){
+                    for(int foot=0;foot<2;foot++){
+                        var opened=bursts[foot].Timing.Pending;
+                        if(!opened.HasValue||opened.Value.Start!=ElapsedMs)continue;
+                        long onset=opened.Value.Onset;
+                        int index=(int)((onset-1)%WindowMs);
+                        int firing=history[(index*2+foot)*Channels+1]<<(foot*Toes);
+                        persistence[foot].Open(onset,ElapsedMs,firing,binMs,anchor,pressure);
+                    }
+                }
+                lastWidth=binMs;
                 // A prediction can only open at the end of a pressure sample.
                 if(Changes.Pending.HasValue&&!Work.Pending.HasValue)
                     Work.Open(this,Changes.Pending.Value);

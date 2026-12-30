@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a perfect score hides a problem
+
+[The moving branch replay](tests/Measure-SupportEdge.ps1) with `-NextPressure` uses 279 speed bounds, three restitution values and three orders. Each sequence starts fresh. For immediate delivery (`ShiftMs = -4`), the target is whether the next 1 ms mean is positive. The first outcome trains the model. The table gives counts per order and mean squared errors averaged across orders.
+
+| Touch offset | Eligible | Still positive | Historical mean | With pressure drop |
+|---|---:|---:|---:|---:|
+| 0.375 ms | 233 | 169 | 0.2033 | 0.0235 |
+| 0.875 ms | 237 | 225 | 0.0494 | 0.0200 |
+
+With 32 ms packets and a boundary at 21 ms, all **233** eligible cases at the first offset lost pressure in the next bin. All **225** at the second retained it. Both methods scored zero error after the first example. With a boundary at 19 ms, only 117 and 44 cases qualified. All retained pressure. Timing selected the examples.
+
+The comparison uses the mean fractional drop across eligible toes between the last two measurements, counting an increase as zero drop. A linear fit estimates the next loaded fraction from earlier pairs. Its slope divides the centred sum of products by the centred sum of squared drops plus 0.25. We clip predictions to [0, 1]. Neither forecast is charged to the body. An independent calculation reproduced the signals, replenishment energy, heat and water changes across 15,066 rows.
+
+[Pepperberg asked Alex to report when a comparison had no matching attribute](https://pubmed.ncbi.nlm.nih.gov/16812572/). We use a distinction from *The Alex Studies* here. An observed absence and missing evidence have different meanings. These scores measure a sensory prediction only.
+
 ## Can a pulse confirm support?
 
 We varied the moment of first touch while holding mechanics fixed. [The isolated replay](tests/Measure-SupportEdge.ps1) with `-ContactEnergy` uses 279 distinct speed bounds from the moving branch calculation after a change in approach speed. We paired each bound with restitution 0.25, 0.5 and 1. Some bounds may be unreachable. These counts describe the model grid.

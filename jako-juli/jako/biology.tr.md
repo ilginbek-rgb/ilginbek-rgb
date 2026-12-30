@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sonraki ölçüm bize ne söylüyor?
+
+[Ayak modeli](src/PlantarAfferents.cs), o ayakta 32 ms’den uzun süre basınç artışı atımı iletilmedikten sonra başlayan sinyal dizisini izliyor. Başlangıçta birlikte sinyal veren ve veri paketi ulaştığında hâlâ pozitif basınç girdisi olan parmakları seçiyor. Üçü bu koşulu sağlıyor ve sonraki ölçümde ikisinde basınç kalıyorsa sonuç 2/3 oluyor. Ayak bundan tek örnek olarak öğreniyor.
+
+Eksik ölçüm sonuç vermiyor. Ölçülen sıfır geçerli bir sonuç. Ara değerler, diğer parmaklar ve aynı andaki tekrarlar ek örnek oluşturmuyor. Her ayakta anlık ölçümler ve farklı sürelerdeki aralık ortalamaları ayrı tutuluyor. Kesintide yarım tahminler iptal ediliyor. Tamamlanmış örneklerden öğrenilenler oturum belleğinde kalıyor.
+
+![Dört ölçüm aralığındaki hata. Basınç düşüşü 1, 4 ve 8 ms’de yararlı. 16 ms’de hata biraz artıyor.](pressure-persistence.svg)
+
+[Anlık ölçüm karşılaştırması](tests/Measure-PressurePoints.ps1) her aralıkta aynı 384 üçgen yükü örnekliyor. Turuncu A geçmiş ortalamayı, yeşil B ayrıca basınç düşüşünü kullanıyor. Çubuklar geçmiş veriye dayanan n tahminin ortalama kare hatasını gösteriyor. 4 ms’de hata **0,2078’den 0,0609’a** düştü. 16 ms’de **0,0262’den 0,0275’e** çıktı. 16 ms arayla alınan 122 uygun örneğin yalnız üçünde sonraki ölçümde basınç vardı. Aralığı uzatınca hem tahminin kapsadığı süre hem de hesaba girebilen temaslar değişiyor.
+
+[Pasifik papağancıkları parmak hareketlerini yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Ördek gagasında hızla uyum sağlayan duyu lifleri ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29109250/). Bunlar farklı tür ve dokulara ait bulgular. Tahmin yöntemi, zaman aralığı ve ağırlıklar model için seçildi. Tek bir pozitif ölçüm güvenli kavramayı kanıtlamıyor.
+
 ## Temas sırasında enerji nereye gidiyor?
 
 [Temas modeli](src/HeatWaterBalance.cs) artık bağıl hareket enerjisini, esnek biçim değişiminde depolanan enerjiyi ve kalıcı biçim değişimindeki kaybı ayırıyor. Üçünün toplamı her an başlangıçtaki bağıl hareket enerjisine eşit. Yük azalırken geri verilen enerji harekete katılıyor. Tekrar eklersek iki kez saymış oluruz.

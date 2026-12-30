@@ -2622,13 +2622,15 @@ namespace Tunek
         // Every sequence sees each speed and restitution combination once.
         static double[][] BurstTimingRows(){return TimedContacts(false);}
         static double[][] PressureLagRows(){return TimedContacts(true);}
-        static double[][] TimedContacts(bool compareLag){
+        static double[][] NextPressureRows(){return TimedContacts(true,true);}
+        static double[][] TimedContacts(bool compareLag,bool nextPressure=false){
             var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
                 .Distinct().OrderBy(v=>v).ToArray();
             int n=3*speeds.Length;
             var rows=new List<double[]>();
             double[] recovery={.25,.5,1};
             int[] shifts=compareLag?new[]{0,4,8,12,16,19,20,21,22,24,28}:new[]{-4,0,4,8,12,16,20,24,28};
+            if(nextPressure)shifts=new[]{-4,19,21};
             foreach(double delay in compareLag?new[]{.375,.875}:new[]{.375})
             for(int order=0;order<3;order++)foreach(int shift in shifts){
                 var pads=new PlantarAfferents(true);
@@ -2664,7 +2666,16 @@ namespace Tunek
                             throw new Exception("Timing control");
                     }
                     double energy=p.Actual*ReserveUnit/.75;
-                    if(compareLag){
+                    if(nextPressure){
+                        var memory=pads.Persistence(0);
+                        var test=memory.Last.GetValueOrDefault();
+                        if(memory.Pending.HasValue||test.Mask!=0&&(test.Onset!=first||test.Start!=p.Start||
+                           test.Width!=1||test.Mask!=1))throw new Exception("Pressure timing");
+                        rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
+                            first==0?0:p.Start-32,test.Mask,test.Examples,test.Drop,test.Prior,
+                            test.Forecast,test.Observed,memory.Compared,memory.PriorMse,memory.ForecastMse,
+                            energy,energy*.625,-energy*.0625});
+                    }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
                             p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.PressureLag??-1,p.Matching,
@@ -2961,7 +2972,58 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void NextPressureChecks(){
+            var load=new double[PlantarAfferents.Pads];
+            var before=new double[PlantarAfferents.Pads];
+            SetDigitLoad(before,1,1,.8);SetDigitLoad(load,1,1,.2);
+            SetDigitLoad(before,1,2,.4);SetDigitLoad(load,1,2,.4);
+            var pair=new PlantarAfferents.PressureMemory();
+            pair.Open(1,2,96,0,before,load);
+            SetDigitLoad(load,1,2,0);SetDigitLoad(load,0,2,1);
+            pair.Resolve(load,0);
+            Check(pair.Last.Value.Mask==96&&Near(pair.Last.Value.Drop,.375)&&
+                pair.Last.Value.Observed==.5&&pair.Compared==0,
+                "Aynı anda ateşleyen iki parmağın sonraki yükü tek örnek, karşı ayak karışmıyor");
+            pair.Open(3,3,32,1,before,load);
+            Check(pair.Pending.Value.Examples==0,"Nokta ölçümü aralık ortalamasını eğitmiyor");
+            pair.Resolve(load,2);pair.Open(4,4,32,1,before,load);
+            Check(pair.Pending.Value.Examples==0,"Aralık genişliği değişince eksik sonuç sıfır sayılmıyor");
+            pair.Interrupt();pair.Open(5,5,32,0,before,load);
+            Check(pair.Pending.Value.Examples==1&&pair.Pending.Value.Forecast==.5,
+                "Kesintiden önceki doğrulanmış parmak bilgisi kalıyor, yarım tahmin atılıyor");
+            var pads=new PlantarAfferents(true);
+            var right=pads.Persistence(1);
+            Array.Clear(load,0,load.Length);pads.Observe(0,load);
+            int t=0;
+            while(!right.Pending.HasValue&&t<300){
+                t+=5;SetDigitLoad(load,1,3,t>40?1:0);
+                pads.Observe(t*.001,load);
+            }
+            if(!right.Pending.HasValue||right.Pending.Value.Mask!=128)throw new Exception("Right foot pulse");
+            SetDigitLoad(load,1,3,0);
+            pads.Observe(t*.001,load);pads.Observe(t*.001,load);
+            Check(right.Pending.HasValue&&!right.Last.HasValue&&!pads.Persistence(0).Pending.HasValue,
+                "Aynı andaki düzeltme ve ara değerler sonraki ölçüm yerine geçmiyor");
+            pads.Observe((t+5)*.001,load);
+            Check(!right.Pending.HasValue&&right.Last.Value.Observed==0,
+                "Sonraki ölçüm sağ ayaktaki basıncın bittiğini doğruluyor");
+            double xx=0,xy=0,x=0,y=0;
+            int n=0,samples=0,absent=0;
+            foreach(var r in NextPressureRows()){
+                if(r[3]==1){xx=xy=x=y=0;n=0;}
+                if(r[8]==0){absent++;continue;}
+                if(!Near(r[9],n)||r[10]<0||r[10]>1||r[13]<0||r[13]>1)throw new Exception("Next input");
+                if(n>0){
+                    double mean=y/n,estimate=mean+(r[10]-x/n)*(xy-x*y/n)/(.25+xx-x*x/n);
+                    if(!Near(r[11],mean)||!Near(r[12],Math.Max(0,Math.Min(1,estimate))))
+                        throw new Exception("Earlier pairs");
+                }
+                n++;samples++;xx+=r[10]*r[10];xy+=r[10]*r[13];x+=r[10];y+=r[13];
+            }
+            Check(samples>0&&absent>0,"Basınç tahmini yalnız önceki örneklerden öğreniyor, yükü biten parmak için örnek uydurmuyor");
+        }
         static void ContactEnergyChecks(){
+            NextPressureChecks();
             int cases=0;
             foreach(double ratio in new[]{.125,1.0,12.0})foreach(double e in new[]{0,.25,.5,.99,1})
             foreach(double v in new[]{0,.32})foreach(double drift in new[]{-.61,.28}){

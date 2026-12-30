@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>MSE · 1, 4, 8, 16 ms</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<text x="32" y="38" text-anchor="start" font-size="19" fill="#edf6fa">MSE</text>
+<text x="196.0" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.00</text>
+<path d="M196.0 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="318.5" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.05</text>
+<path d="M318.5 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="441.0" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.10</text>
+<path d="M441.0 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="563.5" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.15</text>
+<path d="M563.5 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="686.0" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.20</text>
+<path d="M686.0 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="808.5" y="38" text-anchor="middle" font-size="17" fill="#bad3df">0.25</text>
+<path d="M808.5 54 V400" stroke="#385365" stroke-width="1"/>
+<text x="42" y="98" text-anchor="start" font-size="22" fill="#edf6fa">1 ms</text>
+<text x="43" y="121" text-anchor="start" font-size="16" fill="#bad3df">n = 218</text>
+<text x="172" y="93" text-anchor="end" font-size="17" fill="#ffb276">A</text>
+<rect x="196" y="78" width="119.24" height="18" rx="3" fill="#ffb276"/>
+<text x="327.24" y="93" text-anchor="start" font-size="18" fill="#ffb276">0.0487</text>
+<text x="172" y="122" text-anchor="end" font-size="17" fill="#62dfcb">B</text>
+<rect x="196" y="107" width="54.00" height="18" rx="3" fill="#62dfcb"/>
+<text x="262.0" y="122" text-anchor="start" font-size="18" fill="#62dfcb">0.0220</text>
+<text x="42" y="183" text-anchor="start" font-size="22" fill="#edf6fa">4 ms</text>
+<text x="43" y="206" text-anchor="start" font-size="16" fill="#bad3df">n = 194</text>
+<text x="172" y="178" text-anchor="end" font-size="17" fill="#ffb276">A</text>
+<rect x="196" y="163" width="509.03" height="18" rx="3" fill="#ffb276"/>
+<text x="717.03" y="178" text-anchor="start" font-size="18" fill="#ffb276">0.2078</text>
+<text x="172" y="207" text-anchor="end" font-size="17" fill="#62dfcb">B</text>
+<rect x="196" y="192" width="149.17" height="18" rx="3" fill="#62dfcb"/>
+<text x="357.17" y="207" text-anchor="start" font-size="18" fill="#62dfcb">0.0609</text>
+<text x="42" y="268" text-anchor="start" font-size="22" fill="#edf6fa">8 ms</text>
+<text x="43" y="291" text-anchor="start" font-size="16" fill="#bad3df">n = 159</text>
+<text x="172" y="263" text-anchor="end" font-size="17" fill="#ffb276">A</text>
+<rect x="196" y="248" width="629.74" height="18" rx="3" fill="#ffb276"/>
+<text x="837.74" y="263" text-anchor="start" font-size="18" fill="#ffb276">0.2570</text>
+<text x="172" y="292" text-anchor="end" font-size="17" fill="#62dfcb">B</text>
+<rect x="196" y="277" width="397.74" height="18" rx="3" fill="#62dfcb"/>
+<text x="605.74" y="292" text-anchor="start" font-size="18" fill="#62dfcb">0.1623</text>
+<text x="42" y="353" text-anchor="start" font-size="22" fill="#edf6fa">16 ms</text>
+<text x="43" y="376" text-anchor="start" font-size="16" fill="#bad3df">n = 121</text>
+<text x="172" y="348" text-anchor="end" font-size="17" fill="#ffb276">A</text>
+<rect x="196" y="333" width="64.26" height="18" rx="3" fill="#ffb276"/>
+<text x="272.26" y="348" text-anchor="start" font-size="18" fill="#ffb276">0.0262</text>
+<text x="172" y="377" text-anchor="end" font-size="17" fill="#62dfcb">B</text>
+<rect x="196" y="362" width="67.46" height="18" rx="3" fill="#62dfcb"/>
+<text x="275.46" y="377" text-anchor="start" font-size="18" fill="#62dfcb">0.0275</text>
+</g>
+</svg>

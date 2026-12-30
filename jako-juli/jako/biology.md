@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What the next sample can tell us
+
+[The foot model](src/PlantarAfferents.cs) follows a burst after more than 32 ms without a rising relay on that foot. It selects the toes that fired together at the start and still have a positive input when the packet arrives. If three qualify and two still have pressure at the next measurement, the result is 2/3. The foot learns from one example.
+
+A missing measurement gives no result. A measured zero counts. Interpolated ticks, other toes and repeated readings at the same time cannot supply extra outcomes. Each foot keeps separate estimates for point samples and for each duration of an interval mean. An interruption discards unfinished predictions. Completed evidence stays in session memory.
+
+![Error at four sampling intervals. Including the pressure drop helps at 1, 4 and 8 ms. At 16 ms error rises slightly.](pressure-persistence.svg)
+
+[The point comparison](tests/Measure-PressurePoints.ps1) samples the same 384 triangular loads at each interval. Orange A uses the historical mean. Green B also uses the pressure drop. The bars show mean squared error over n forecasts with earlier evidence. At 4 ms error fell from **0.2078 to 0.0609**. At 16 ms it rose from **0.0262 to 0.0275**. Only three of the 122 eligible observations at 16 ms retained pressure. A longer interval changes both the time being predicted and which contacts qualify.
+
+[Pacific parrotlets adapt their toe movements to the surface](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Rapidly adapting sensory fibres have been measured in duck bills](https://pubmed.ncbi.nlm.nih.gov/29109250/). These studies concern different species and tissues. The forecast, its time window and its weights are engineering choices. A positive sample alone cannot establish a secure grip.
+
 ## Where the energy goes during contact
 
 [The contact model](src/HeatWaterBalance.cs) now separates energy in relative motion, energy stored elastically and energy lost during deformation. The three add up to the initial relative kinetic energy at each instant. During unloading, energy returned by the contact is already in motion. Adding it again would count it twice.

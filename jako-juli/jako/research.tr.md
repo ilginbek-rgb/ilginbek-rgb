@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sıfır hata neyi gizleyebilir?
+
+[Hareketli dal karşılaştırmasında](tests/Measure-SupportEdge.ps1) `-NextPressure` ile 279 hız sınırı, üç geri sekme katsayısı ve üç sıralama kullanılıyor. Her dizi boş bellekle başlıyor. Veri hemen ulaştığında (`ShiftMs = -4`) hedef sonraki 1 ms’lik aralığın ortalamasının pozitif olması. İlk sonuç modeli eğitiyor. Tabloda her sıralamadaki örnek sayıları ve üç sıralamanın ortalama kare hataları var.
+
+| Temas başlangıcı | Uygun örnek | Basınç sürüyor | Geçmiş ortalama | Basınç düşüşüyle |
+|---|---:|---:|---:|---:|
+| 0,375 ms | 233 | 169 | 0,2033 | 0,0235 |
+| 0,875 ms | 237 | 225 | 0,0494 | 0,0200 |
+
+32 ms’lik paketlerin sınırı 21. milisaniyedeyken ilk gruptaki **233** örneğin hepsinde sonraki aralıkta basınç sıfırdı. İkinci gruptaki **225** örneğin tamamında basınç sürdü. İlk örnekten sonra iki yöntem de sıfır hata verdi. Paket sınırını 19. milisaniyeye alınca yalnız 117 ve 44 örnek kaldı. Hepsinde basınç sürdü. Zamanlama hangi örneklerin hesaba girdiğini belirledi.
+
+Son iki ölçüm arasındaki oransal basınç düşüşünün ilgili parmaklardaki ortalamasını alıyoruz. Artış varsa düşüşü sıfır sayıyoruz. Doğrusal model önceki örneklerden sonraki ölçümde yük taşıyacak parmak oranını tahmin ediyor. Basınç düşüşü ve sonuç için ortalamadan sapmaları x ve y ile gösterirsek eğim Σxy / (Σx² + 0,25) oluyor. Tahmin [0, 1] aralığında kalıyor. İki tahmin de bedene maliyet yüklemiyor. Bağımsız hesap 15.066 satırdaki sinyalleri, enerji yenilemesini, ısı ve su değişimlerini doğruladı.
+
+[Pepperberg, Alex’ten karşılaştırmada ortak özellik bulunmadığını bildirmesini istedi](https://pubmed.ncbi.nlm.nih.gov/16812572/). *The Alex Studies* kitabındaki ayrımdan yararlandık. Yokluğun ölçülmesi ile kanıt eksikliğini ayrı tutuyoruz. Bu puanlar yalnızca duyusal tahmini ölçüyor.
+
 ## Bir atım ayağın destek aldığını gösterir mi?
 
 Mekanik koşulları sabit tutup ilk temasın zamanını değiştirdik. [Ayrı karşılaştırmada](tests/Measure-SupportEdge.ps1) `-ContactEnergy` ile yaklaşma hızı değiştikten sonra hareketli dal hesabından elde edilen 279 farklı hız sınırını kullandık. Her sınırı 0,25, 0,5 ve 1 geri sekme katsayılarıyla eşleştirdik. Bazı sınırlara gerçekte ulaşılamayabilir. Sayılar modeldeki örneklere ait.

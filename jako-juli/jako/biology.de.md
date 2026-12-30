@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was verrät die nächste Messung?
+
+[Das Fußmodell](src/PlantarAfferents.cs) verfolgt eine Impulsfolge, wenn dieser Fuß länger als 32 ms kein Signal für Druckanstieg weitergeleitet hat. Es wählt die Zehen aus, die zu Beginn gleichzeitig gefeuert haben und bei Ankunft des Datenpakets noch einen positiven Druckwert liefern. Erfüllen drei Zehen diese Bedingung und melden zwei bei der nächsten Messung noch Druck, beträgt das Ergebnis 2/3. Der Fuß lernt aus einem einzigen Beispiel.
+
+Eine fehlende Messung liefert kein Ergebnis. Eine gemessene Null zählt. Zwischenwerte, andere Zehen und wiederholte Abfragen zum selben Zeitpunkt liefern keine zusätzlichen Beispiele. Jeder Fuß führt getrennte Schätzungen für Punktmessungen und für jede Dauer eines Intervallmittels. Eine Unterbrechung verwirft offene Vorhersagen. Das Gelernte bleibt für die Sitzung erhalten.
+
+![Fehler bei vier Messabständen. Der Druckabfall hilft bei 1, 4 und 8 ms. Bei 16 ms steigt der Fehler leicht.](pressure-persistence.svg)
+
+[Der Vergleich mit Punktmessungen](tests/Measure-PressurePoints.ps1) erfasst bei jedem Messabstand dieselben 384 dreieckigen Belastungen. Orange A verwendet den bisherigen Mittelwert, Grün B zusätzlich den Druckabfall. Die Balken zeigen den mittleren quadratischen Fehler von n Vorhersagen mit Vorerfahrung. Bei 4 ms fiel der Fehler von **0,2078 auf 0,0609**. Bei 16 ms stieg er von **0,0262 auf 0,0275**. Nur in drei der 122 geeigneten Fälle bei 16 ms blieb Druck bestehen. Ein längeres Intervall verändert sowohl den Vorhersagezeitraum als auch die Auswahl der Kontakte.
+
+[Blaugenick-Sperlingspapageien passen ihre Zehenbewegungen der Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Im Entenschnabel wurden schnell adaptierende sensorische Fasern gemessen](https://pubmed.ncbi.nlm.nih.gov/29109250/). Diese Befunde betreffen unterschiedliche Arten und Gewebe. Verfahren, Zeitfenster und Gewichte sind Modellannahmen. Ein positiver Messwert allein belegt keinen sicheren Griff.
+
 ## Wohin geht die Energie beim Kontakt?
 
 [Das Kontaktmodell](src/HeatWaterBalance.cs) trennt jetzt die Energie der Relativbewegung, die elastisch gespeicherte Energie und den Verlust durch bleibende Verformung. Ihre Summe entspricht jederzeit der anfänglichen kinetischen Energie der Relativbewegung. Beim Entlasten steckt die zurückgegebene Energie bereits in der Bewegung. Eine erneute Addition würde sie doppelt zählen.

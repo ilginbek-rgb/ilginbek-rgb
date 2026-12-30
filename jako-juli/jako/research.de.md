@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was kann ein Fehler von null verbergen?
+
+[Der Vergleich am bewegten Ast](tests/Measure-SupportEdge.ps1) mit `-NextPressure` verwendet 279 Geschwindigkeitsgrenzen, drei Stoßzahlen und drei Reihenfolgen. Jede Folge beginnt ohne Vorerfahrung. Bei sofortiger Übermittlung (`ShiftMs = -4`) geht es darum, ob der nächste Mittelwert über 1 ms positiv ist. Das erste Ergebnis dient dem Lernen. Die Tabelle zeigt Fallzahlen pro Reihenfolge und die über drei Reihenfolgen gemittelten quadratischen Fehler.
+
+| Kontaktbeginn | Auswertbar | Weiter belastet | Bisheriger Mittelwert | Mit Druckabfall |
+|---|---:|---:|---:|---:|
+| 0,375 ms | 233 | 169 | 0,2033 | 0,0235 |
+| 0,875 ms | 237 | 225 | 0,0494 | 0,0200 |
+
+Bei 32 ms langen Paketen mit einer Grenze bei 21 ms verschwand im ersten Fall der Druck bei allen **233** auswertbaren Kontakten im nächsten Intervall. Im zweiten blieb er bei allen **225** erhalten. Beide Verfahren hatten nach dem ersten Beispiel einen Fehler von null. Bei einer Grenze von 19 ms blieben nur 117 und 44 auswertbare Fälle. Alle behielten Druck. Der Zeitpunkt bestimmte die Auswahl der Beispiele.
+
+Wir mitteln den relativen Druckabfall zwischen den letzten beiden Messungen über die beteiligten Zehen. Ein Anstieg zählt als Abfall von null. Eine lineare Regression schätzt aus früheren Paaren den Anteil der weiter belasteten Zehen. Für die Steigung teilen wir die Summe der zentrierten Produkte durch die Summe der quadrierten Abweichungen des Druckabfalls plus 0,25. Die Vorhersage bleibt im Intervall [0, 1]. Keine der Schätzungen belastet die Energiebilanz. Eine unabhängige Rechnung bestätigte die Signale, die Energie zur Auffüllung sowie Wärme- und Wasseränderungen in 15.066 Zeilen.
+
+[Pepperberg fragte Alex, wann zwei Objekte kein gemeinsames Merkmal hatten](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir greifen eine Unterscheidung aus *The Alex Studies* auf. Eine festgestellte Abwesenheit und ein fehlender Nachweis haben verschiedene Bedeutungen. Die Werte messen ausschließlich eine sensorische Vorhersage.
+
 ## Kann ein Impuls den Halt bestätigen?
 
 Bei gleicher Mechanik variierten wir den Zeitpunkt des ersten Kontakts. [Der getrennte Vergleich](tests/Measure-SupportEdge.ps1) mit `-ContactEnergy` nutzt 279 verschiedene Geschwindigkeitsgrenzen aus der Berechnung für einen bewegten Ast nach einer Änderung der Anfluggeschwindigkeit. Jede Grenze wurde mit den Stoßzahlen 0,25, 0,5 und 1 kombiniert. Manche Grenzen sind möglicherweise unerreichbar. Die Zahlen beschreiben die Modellfälle.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Will the toe still carry a load?
+
+[The same pulse could arrive before or after separation](biology.md#where-the-energy-goes-during-contact). The foot model now learns whether the toes that sent it will [still have pressure at the next observation](biology.md#what-the-next-sample-can-tell-us). The observation panel compares two forecasts, one using the history of earlier outcomes and one that also uses the recent drop in pressure.
+
+[On a series of short loads](research.md#when-a-perfect-score-hides-a-problem) the extra information helped at three sampling rates and hurt at the slowest. A separate comparison gave perfect scores for a simple reason. Every eligible case in a run had the same outcome. The work stayed in the public source and the isolated build. No flight or grip decision changed.
+
 ## 30 December 2026 · A pulse as the foot leaves the branch
 
 [At tick 21](biology.md#where-the-energy-goes-during-contact), two simulated landings sent the same rising pressure signal. In one, the foot had already separated. In the other, the contact still held a little elastic energy. Moving the first touch by half a millisecond changed what the same pulse meant.
