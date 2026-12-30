@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann der andere Fuß antwortet
+
+Die [bisherige Berechnung](src/ToeSequence.cs) fragte, ob der andere Fuß innerhalb von 125 ms reagiert. Jetzt schätzt das Modell für jede Millisekunde von 1 bis 125, wie wahrscheinlich bis dahin eine Antwort ist. Es zählt nur das erste Signal für steigenden Druck nach der anfänglichen Druckprobe. Eine Messlücke verwirft den laufenden Versuch. Jede Vorhersage beruht ausschließlich auf früheren, abgeschlossenen Ereignissen. Die [Anzeige](src/CareReading.cs) zeigt die Mittelwerte der Sitzung. Die Bewegungswahl hat keinen Zugriff auf die Fehlerwerte.
+
+![Nach Ereignis 80 steigt der Fehler. Die Kurve für jüngere Erfahrungen fällt früher unter die Kurve für den ersten Fuß allein.](response-time.svg)
+
+Jeder Punkt markiert das Ende eines Blocks von vier Ereignissen. Die Höhe zeigt den mittleren quadratischen Fehler der Wahrscheinlichkeiten über 125 Zeitpunkte. Kleinere Werte sind besser. A kennt nur den ersten Fuß, B zudem die erste aktive Zehengruppe. C halbiert das Gewicht älterer Erfahrungen nach je vier Begegnungen mit derselben Gruppe auf derselben Seite. Die erste Begegnung jeder Gruppe bleibt ohne Wertung. Nur 60 Zeitpunkte unterscheiden die beiden Verzögerungen.
+
+| Künstliche Reihenfolge | Ereignisse | A | B | C |
+|---|---:|---:|---:|---:|
+| Vor dem Wechsel | 5–80 | 0,131 | 0,018 | 0,029 |
+| Nach dem Wechsel | 81–100 | 0,123 | 0,372 | 0,231 |
+| Nach dem Wechsel | 141–160 | 0,122 | 0,140 | 0,020 |
+| Durchgehend gleich | 81–160 | 0,122 | 0,001 | 0,015 |
+| Wechsel alle vier Ereignisse | 81–160 | 0,122 | 0,125 | 0,144 |
+
+[480 Ereignisse mit `-AcrossTiming` exportieren](tests/Measure-ToeSequence.ps1). Die stärkere Gewichtung neuer Erfahrungen half nach einem einzelnen Wechsel. Bei ständigem Wechsel stieg der Fehler. Die Vorhersagen für das bloße Auftreten einer Antwort erhielten in allen drei Reihen identische Werte.
+
+Die [separate Energiebilanz](src/HeatWaterBalance.cs) beginnt jedes Fenster von 250 ms mit vollem Speicher. Pro Fuß treten 13 Impulse im Relais auf. Beide Füße zusammen verbrauchen 229 Einheiten zu je 1/4096 J/kg. Jede Millisekunde können bis zu 1,5 zuvor verbrauchte Einheiten bei 75 % Wirkungsgrad ersetzt werden. Bei 80 ms Abstand betrug die kleinste nötige Anfangsreserve **10,5 Einheiten**, bei 20 ms **92 Einheiten**. Beide Speicher füllten sich wieder vollständig. Bei konstanter Verdunstung blieben am Ende jeweils 0,26204 J/kg gespeicherte Wärme und 0,00932 mg/kg Wassergewinn. Der Energieaufwand für das Lernen ist ausgeklammert.
+
+Untersucht wurden [Landungen von Blaugenick-Sperlingspapageien auf unterschiedlichen Oberflächen](https://elifesciences.org/articles/46415) sowie [Stoffwechsel und Wasserverlust durch Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Studien begründen die Auswahl der Messgrößen. Zeitabstände, Kosten, Erholung und Lernregeln sind Modellannahmen. Entsprechende Messwerte für Graupapageien liegen uns hier nicht vor.
+
 ## Lernen über beide Füße hinweg
 
 Nach 250 ms ohne Signal für steigenden Druck an beiden Füßen wartet die [neue Vorhersage](src/ToeSequence.cs) auf die erste aktive Zehengruppe. Antwortet bei dieser Druckmessung nur ein Fuß, schätzt sie die Wahrscheinlichkeit einer Antwort des anderen innerhalb der nächsten 125 ms. Dafür dienen die ursprünglichen Impulse der nachgeschalteten Zellen im Kanal für Druckanstieg, getrennt von den [beiden Erholungsmodellen](#eine-millisekunde-abstand).

@@ -1,16 +1,16 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($AcrossFeet) {
-        [pscustomobject]@{
+    if ($AcrossFeet -or $AcrossTiming) {
+        $result = [ordered]@{
             Series = @('Stable','Reversal','Balanced')[[int]$row[0]]
             Event = [int]$row[1]
             Side = @('Left','Right')[[int]$row[2]]
@@ -21,10 +21,23 @@ foreach ($row in $probe.Invoke($null, @())) {
             SideLoss = $(if ($row[7] -ge 0) { $row[7] })
             GroupLoss = $(if ($row[8] -ge 0) { $row[8] })
             RecentLoss = $(if ($row[9] -ge 0) { $row[9] })
-            InputAboveBaseline = $row[10]
-            StoredJPerKg = $row[11]
-            WaterChangeMgPerKg = $row[12]
         }
+        if ($AcrossTiming) {
+            $result.SideTime = $(if ($row[10] -ge 0) { $row[10] })
+            $result.GroupTime = $(if ($row[11] -ge 0) { $row[11] })
+            $result.RecentTime = $(if ($row[12] -ge 0) { $row[12] })
+            $result.MinimumReserve = $row[13]
+            $result.Debt = $row[14]
+            $result.InputAboveBaseline = $row[15]
+            $result.StoredJPerKg = $row[16]
+            $result.WaterChangeMgPerKg = $row[17]
+            $result.DirectCost = $row[18]
+        } else {
+            $result.InputAboveBaseline = $row[10]
+            $result.StoredJPerKg = $row[11]
+            $result.WaterChangeMgPerKg = $row[12]
+        }
+        [pscustomobject]$result
         continue
     }
     if ($Pairs) {

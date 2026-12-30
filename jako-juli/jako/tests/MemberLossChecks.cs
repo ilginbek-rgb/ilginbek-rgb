@@ -71,7 +71,18 @@ namespace Tunek
         // withdrawn after onset, before processing the last capture.
         static double[][] PairClosureRows(){return PairReportSchedule(false);}
         static double[][] PairedReportsRows(){return PairReportSchedule(true);}
-        static double[][] PairReportSchedule(bool twice){
+        static SpatialFrame WideCover(double at){
+            var stamp=CameraEpoch.AddSeconds(at);
+            var field=new RetinalField(240,180,RetinalAim.Centre,stamp);
+            return new SpatialRetina(EyeSample(0),stamp).Observe(field,EyeBlock(stamp,.5,3),null,null);
+        }
+        static double[][] BothHiddenRows(){
+            var rows=new List<double[]>();
+            for(int cover=1;cover<=3;cover++)foreach(bool twice in new[]{false,true})
+                rows.AddRange(PairReportSchedule(twice,cover));
+            return rows.ToArray();
+        }
+        static double[][] PairReportSchedule(bool twice,int cover=0){
             var rows=new List<double[]>();
             using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
                 for(int scene=0;scene<12;scene++)
@@ -105,7 +116,11 @@ namespace Tunek
                         if(twice)capture(CoverageOrigin-.25,0,false);
                     }
                     Action<double> turn=at=>{
-                        At(b,at);s.RestrictSight(MemberFrame(at,true),b);
+                        At(b,at);s.RestrictSight(cover==1?WideCover(at):MemberFrame(at,true),b);
+                        if(cover>=2){
+                            At(b,at+.125);
+                            s.RestrictSight(cover==2?WideCover(at+.125):null,b);
+                        }
                         At(b,at+.25);s.RestrictSight(MemberFrame(at+.25,false),b);
                     };
                     if(scene==8)turn(CoverageOrigin-.5);
@@ -122,14 +137,17 @@ namespace Tunek
                         if(twice)capture(CoverageOrigin-.25,1.125,false);
                         else capture(CoverageOrigin-1.25,2.125,true);
                     }
-                    bool visible=Array.IndexOf(s.VisibleKinds(b.ObservationTime),48)>=0;
+                    var kinds=s.VisibleKinds(b.ObservationTime);
+                    bool visible=Array.IndexOf(kinds,48)>=0;
+                    bool leftVisible=Array.IndexOf(kinds,41)>=0;
                     CoverageFrame(b,1.5);CoverageFrame(b,3.75);CoverageFrame(b,6);
                     At(b,CoverageOrigin+10);
                     if(slow)s.Recognized(b,word,words);
                     s.Tick(b);
                     var w=Learned(b,'x');
                     rows.Add(new[]{(double)scene,reversed?1:0,slow?1:0,timed?1:0,late?1:0,ready?1:0,
-                        visible?1:0,w.Voice.Heard,w.Concepts.Mass,w.PairLink==null?0:1,b.Mind.Language.Pairs==null?0:b.Mind.Language.Pairs.Clock});
+                        visible?1:0,w.Voice.Heard,w.Concepts.Mass,w.PairLink==null?0:1,b.Mind.Language.Pairs==null?0:b.Mind.Language.Pairs.Clock,
+                        cover,twice?1:0,leftVisible?1:0});
                 }
             }
             return rows.ToArray();
@@ -361,7 +379,25 @@ namespace Tunek
                 "160 dizide kısmen görünen iki nesne de kaybolunca aradaki kesinti korunuyor":
                 "160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
         }
+        static void BothHiddenChecks(){
+            var rows=BothHiddenRows();
+            int retained=0,controls=0;
+            foreach(var r in rows){
+                if(r[7]!=1)throw new Exception("Sound duplicated");
+                if(r[0]==0&&r[11]<3){
+                    if(r[6]!=0||r[13]!=0||r[8]!=1||r[9]!=1||r[10]!=1)
+                        throw new Exception("Lost or visible comparison "+string.Join(" ",r));
+                    retained++;
+                }else if(r[4]==1){
+                    if(r[8]!=0||r[9]!=0||r[10]!=0)throw new Exception("Unsupported withdrawal "+string.Join(" ",r));
+                    controls++;
+                }
+            }
+            Check(rows.Length==1152&&retained==64&&controls==544,
+                "İki nesne de görüşten çıkınca önceki karşılaştırma korunuyor, eksik kare ikinci kaybı doğrulamıyor");
+        }
         static void PairedReportsChecks(){
+            BothHiddenChecks();
             var rows=PairedReportsRows();
             int retained=0,controls=0;
             foreach(var r in rows){

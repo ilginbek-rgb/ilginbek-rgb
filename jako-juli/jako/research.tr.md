@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Her iki nesne de görüşten çıkınca
+
+*The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) nesneler arası karşılaştırmaları ele alıyor. [Pepperberg, Alex’in nesnelerdeki benzerlik ve farklılıkları ayırt edişini inceledi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Burada daha dar bir soruya baktık. Sözcük başladığında iki nesne de görüşte miydi?
+
+[Sözcük belleği](src/LanguageMemory.cs) önceden doğrulanmış iki nesne sözcük başladıktan 250 ms sonra birlikte görüşten çıkarsa karşılaştırmayı koruyabiliyor. İkinci nesne 125 ms daha geç kaybolduğunda da bu mümkün. Geç gelen bir veya iki raporda her iki yüzeyin de ilk ölçümle uyuşması gerekiyor. Gizlenen nesneler yeniden görünür sayılmıyor. İkinci kare yoksa ikinci nesnenin görüşten çıktığı doğrulanmıyor.
+
+[1.152 durumu `-BothHidden` ile dışa aktar](tests/Measure-SightForecast.ps1). Gecikme yüzünden kaybolan 32 karşılaştırma korundu. Diğer 1.120 sonuç aynı kaldı. Gecikmeli 544 kontrolün hiçbirinde karşılaştırma kaydedilmedi. Bu ölçüm bellek zamanlamasını sınar. Sözcüğün anlaşıldığını göstermez.
+
+## Yuvarlanmış konumlardan hız tahmini
+
+[Sevda papağanları sallanan bir dala konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). Önceki hesapta hız değişimini tek başına ölçebildiğimizi varsaymıştık. Bu kez yapay ölçüm yalnızca rapor ulaştığı andaki toplam kuş hızını veriyor. Önceki 100 ms’nin yuvarlanmış konumlarından her üçlü için sabit ivmeyle beklenen hız aralığını hesaplıyoruz. Toplam hız ölçümünden bu aralığı çıkararak ek hızın sınırlarını buluyoruz. Ek ivmenin büyüklüğü en fazla 400 piksel/s².
+
+[75.600 durumu `-TotalSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Hız verisi olmadan kabul edilen 25.170 güncellemeye 1, 2, 4 ve 8 piksel/s çözünürlükte sırasıyla 50, 40, 14 ve 18 güncelleme eklendi. Bu örneklerde geç kalan olmadı. 1 piksel/s düzeyindeki 50 kazanımın 38’i ek yavaşlamayla, 12’si ek hız değişimi olmadan gerçekleşti. Ek hızlanmada kazanım yoktu. Yuvarlama sınırları kaydığı için sayı her adımda azalmayabiliyor. Bu ayrı bir geometri hesabı. Canlı uçuş değişmedi.
+
 ## Bakış değişmeden önce ve sonra ulaşan iki ölçüm
 
 [Alex’in karşılaştırma çalışmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve [*The Alex Studies* kitabının beşinci bölümü](https://ereader.perlego.com/1/book/1812692/11) ilk nesne çiftinin karşılaştırma için korunması fikrine dayanak sağlıyor. [Önceki kontrolde](#daha-önce-görülen-çifti-hatırlamak) yalnız bir ölçüm gecikiyordu. İkisi geciktiğinde ilk ölçüm aynı olsa bile son çekim zamanını değiştiriyor, ikinci ölçüm geçerli karşılaştırmayı silebiliyordu.

@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When both objects leave view
+
+[Chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) discuss comparisons between objects. [Pepperberg tested Alex on similarities and differences](https://pubmed.ncbi.nlm.nih.gov/16812572/). Our narrower question concerns whether both objects were available when a word began.
+
+The [word memory](src/LanguageMemory.cs) can now keep an established pair through a joint loss of view 250 ms after onset, or a second loss 125 ms later. One or two delayed reports must match both original surfaces. Neither hidden object returns to current sight. A missing second frame provides no evidence for the second loss.
+
+[Export 1,152 cases with `-BothHidden`](tests/Measure-SightForecast.ps1). We recovered 32 delayed comparisons. The other 1,120 cases stayed unchanged. All 544 delayed controls withheld comparison credit. This tests memory timing alone. It does not demonstrate word comprehension.
+
+## Estimating speed from rounded positions
+
+[Lovebirds adjusted approach velocity when landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our [earlier calculation](#what-a-speed-reading-can-recover), an ideal instrument measured the change in speed separately. Here the synthetic instrument reports only total bird speed at delivery. We bound the expected speed using each triple of rounded positions from the preceding 100 ms, assuming quadratic motion. Subtracting that interval leaves a range of possible speed changes. We retain the 400 px/s² limit on extra acceleration.
+
+[Export 75,600 cases with `-TotalSpeed`](tests/Measure-SupportEdge.ps1). Against 25,170 accepted updates without the reading, rounding to 1, 2, 4 and 8 px/s recovered 50, 40, 14 and 18 respectively. None were late on this grid. At 1 px/s, 38 gains involved braking, 12 unchanged speed and none extra acceleration. Coarser rounding moves the bin boundaries, so the counts need not decrease at every step. This is a geometry calculation only. Live flight is unchanged.
+
 ## Two reports on opposite sides of a turn
 
 [Alex’s comparison tasks](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) motivate keeping the original pair available for comparison. In the [earlier check](#keeping-an-earlier-pair-together) only one report was late. With two, a matching first report changed the latest capture time. That caused the second to erase a valid comparison.

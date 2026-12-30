@@ -179,7 +179,9 @@ namespace Tunek
         static double RiseLoad(int ms){
             return .9*Math.Max(0,Math.Min(20,Math.Min(ms-300,400-ms)))/20;
         }
-        static double[][] AcrossFeetRows(){
+        static double[][] AcrossFeetRows(){return AcrossSchedule(false);}
+        static double[][] AcrossTimingRows(){return AcrossSchedule(true);}
+        static double[][] AcrossSchedule(bool timing){
             var rows=new List<double[]>();
             for(int series=0;series<3;series++){
                 var pads=new PlantarAfferents();
@@ -188,12 +190,13 @@ namespace Tunek
                     int side=i/2%2,digit=i%2;
                     bool swap=series==1?i>=80:series==2&&i/4%2==1;
                     bool answer=(digit==side)!=swap;
+                    int delay=timing?(answer?20:80):(answer?60:0);
                     pads.Clear();
                     Array.Clear(input,0,input.Length);
                     for(int t=0;t<=500;t++){
                         for(int k=0;k<3;k++){
                             input[side*GripMemory.Pads+3*digit+k]=RiseLoad(t);
-                            input[(1-side)*GripMemory.Pads+6+k]=answer?RiseLoad(t-60):0;
+                            input[(1-side)*GripMemory.Pads+6+k]=delay>0?RiseLoad(t-delay):0;
                         }
                         pads.Observe(t*.001,input);
                     }
@@ -203,9 +206,28 @@ namespace Tunek
                         ReserveUnit,2*ReserveUnit,.5*ReserveUnit);
                     int left=pads.Pulses(0,1),right=pads.Pulses(1,1);
                     if(m.Completed!=i+1||m.Bilateral!=0||loss.HasValue!=(i>=4)||
-                        m.LastDelay!=(answer?60:0)||m.Scored!=Math.Max(0,i-3)||
-                        (side==0?left:right)!=13||(side==0?right:left)!=(answer?13:0))
+                        m.LastDelay!=delay||m.Scored!=Math.Max(0,i-3)||
+                        (side==0?left:right)!=13||(side==0?right:left)!=(delay>0?13:0))
                         throw new Exception("Cross-foot episode "+series+"/"+i);
+                    if(timing){
+                        var tLoss=m.LastTiming;
+                        var store=HeatWaterBalance.RisingReserveWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                            ReserveUnit,2*ReserveUnit,.5*ReserveUnit,
+                            new HeatWaterBalance.SensoryReserve(512*ReserveUnit,2000*ReserveUnit,.75));
+                        if(i==0&&HeatWaterBalance.RisingReserveWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                            ReserveUnit,2*ReserveUnit,.5*ReserveUnit,
+                            new HeatWaterBalance.SensoryReserve(ReserveUnit,2000*ReserveUnit,.75))!=null)
+                            throw new Exception("Insufficient reserve");
+                        if(tLoss.HasValue!=loss.HasValue)throw new Exception("Missing timing");
+                        rows.Add(new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
+                            loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
+                            loss.HasValue?loss.Value.Recent:-1,tLoss.HasValue?tLoss.Value.Pooled:-1,
+                            tLoss.HasValue?tLoss.Value.ByLead:-1,tLoss.HasValue?tLoss.Value.Recent:-1,
+                            store.MinimumReserveJ.Value/ReserveUnit,store.UnreplenishedJ/ReserveUnit,
+                            (store.MetabolicJ.Value-.5)/ReserveUnit,store.StoredJ.Value,
+                            store.WaterChangeMg.Value,(balance.MetabolicJ.Value-.5)/ReserveUnit});
+                        continue;
+                    }
                     rows.Add(new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
                         loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
                         loss.HasValue?loss.Value.Recent:-1,(balance.MetabolicJ.Value-.5)/ReserveUnit,
@@ -214,7 +236,33 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void AcrossTimingChecks(){
+            var rows=AcrossTimingRows();
+            var sums=new double[3,3];
+            double shortPeak=0,longPeak=0;
+            foreach(var r in rows){
+                if(!Near(r[18],229)||!Near(r[16],.1875+(r[15]+r[14])*ReserveUnit)||
+                    !Near(r[17],r[15]*ReserveUnit/8)||!Near(r[15]*.75+r[14],229))
+                    throw new Exception("Rising reserve "+string.Join(" ",r));
+                if(r[4]==20)shortPeak=r[13];else longPeak=r[13];
+                if(r[1]>80)for(int k=0;k<3;k++)sums[(int)r[0],k]+=r[10+k]/80;
+                for(int k=7;k<=9;k++)if(r[k]!=rows[(int)r[1]-1][k])throw new Exception("Binary mismatch");
+            }
+            Check(rows.Length==480&&shortPeak>longPeak&&longPeak>0,
+                "Eşit toplam maliyette kısa aralıklı yanıtın gerektirdiği başlangıç rezervi daha büyük");
+            Check(Near(sums[0,0],.122178086328)&&Near(sums[0,1],.001120401470)&&
+                Near(sums[1,2],.087184920855)&&Near(sums[2,2],.144046662803),
+                "İki ayakta yanıt sıklığı aynı kalsa da ilk yanıt süresi geçmişe göre ayrı puanlanıyor");
+            var m=new ToeSequence.AcrossFeet();
+            Action<int> quiet=count=>{for(int i=0;i<count;i++)m.Tick(0,0);};
+            quiet(250);m.Tick(1,0);m.Tick(0,1);quiet(250);m.Tick(1,0);quiet(124);m.Tick(0,1);
+            bool once=Near(m.LastTiming.Value.ByLead,(124*4+1)/(125.0*9))&&Near(m.Last.Value.ByLead,1.0/9);
+            m.Interrupt();
+            Check(once&&!m.LastTiming.HasValue&&m.Scored==1&&Near(m.MeanTiming.Value.ByLead,497.0/1125),
+                "Birinci ve son milisaniye ayrılıyor, kesinti tamamlanmış zaman puanını silmiyor");
+        }
         static void AcrossFeetChecks(){
+            AcrossTimingChecks();
             var rows=AcrossFeetRows();
             var first=new ToeSequence.Loss();
             foreach(var r in rows){

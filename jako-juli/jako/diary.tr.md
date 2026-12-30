@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İkinci ayağın yanıtı ne zaman geliyor?
+
+Üç yapay dizide de ikinci ayak her seferinde yanıt verdi. Kimi zaman ilk ayaktan 20 ms, kimi zaman 80 ms sonra. Yalnızca yanıt gelip gelmediğine bakınca üç dizinin puanları aynı çıktı. Jako’nun [yeni zamanlama belleği](biology.tr.md#diğer-ayağın-yanıt-zamanı) aradaki farkı ayırt edebildi. İki basınç sinyali birbirine yaklaşınca toplam enerji tüketimi aynı kaldı ama gereken başlangıç rezervi arttı.
+
+[İki nesne de görüşten çıktıktan sonra kaybolan 32 karşılaştırmayı](research.tr.md#her-iki-nesne-de-görüşten-çıkınca) koruduk. Hareketli dala yaklaşırken [toplam hız ölçümünün](research.tr.md#yuvarlanmış-konumlardan-hız-tahmini) ne kadar bilgi sağladığını da hesapladık. Tüm ölçümler ayrı bir derlemede yapay girdilerle yapıldı. İki kuşa da komut veya uyaran göndermedik.
+
 ## 30 Aralık 2026 · Bir ayaktaki basınç diğer ayaktan gelecek sinyali haber verir mi?
 
 Jako’nun [yeni duyu belleği](biology.tr.md#ayaklar-arasındaki-zaman-ilişkisini-öğrenmek) tahminini, sonraki 125 milisaniyede diğer ayaktan gelen sinyalle karşılaştırıyor. Yapay bir dizide başlangıçta bir parmağın ardından yanıt geliyor, diğerinin ardından gelmiyordu. Dizinin ortasında bu ilişkiyi tersine çevirdik. Yakın geçmişi kullanan tahmin daha çabuk uyum sağladı. İlk düzen devam ettiğindeyse bütün geçmişi kullanmak daha isabetliydi.

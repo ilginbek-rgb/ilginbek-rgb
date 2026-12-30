@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the other foot responds
+
+The [earlier estimate](#learning-across-the-two-feet) asked whether the other foot would respond within 125 ms. The [new estimate](src/ToeSequence.cs) asks that question at each millisecond from 1 through 125. It records only the first rising relay signal after the opening pressure sample. A gap cancels the observation. Each prediction uses only previous completed events. The [panel](src/CareReading.cs) reports the session averages. No motor decision reads these scores.
+
+![Timing error jumps after event 80. The recent history curve falls below the pooled curve sooner.](response-time.svg)
+
+Each point ends a block of four events. Lower means less squared probability error, averaged over 125 deadlines. A uses the first foot alone. B includes its initial group of toes. C halves the weight of older evidence every four matching encounters. Each group’s first encounter is unscored. Only 60 deadlines distinguish the two delays.
+
+| Synthetic sequence | Events | A | B | C |
+|---|---:|---:|---:|---:|
+| Before reversal | 5–80 | 0.131 | 0.018 | 0.029 |
+| After reversal | 81–100 | 0.123 | 0.372 | 0.231 |
+| After reversal | 141–160 | 0.122 | 0.140 | 0.020 |
+| Unchanged throughout | 81–160 | 0.122 | 0.001 | 0.015 |
+| Reversed every four events | 81–160 | 0.122 | 0.125 | 0.144 |
+
+[Export 480 episodes with `-AcrossTiming`](tests/Measure-ToeSequence.ps1). Recent experience helped after a single reversal and hurt when the pattern kept alternating. The binary scores were identical across all three sequences.
+
+The [separate energy calculation](src/HeatWaterBalance.cs) starts each 250 ms window full. Each foot produces 13 relay spikes. Both feet together cost 229 units, each worth 1/4096 J/kg. Each millisecond can restore 1.5 units of earlier expenditure at 75% efficiency. With 20 ms between responses, the minimum starting reserve rose to **92 units**, compared with **10.5** at 80 ms. Both reserves recovered fully. With evaporation fixed, both windows ended with the same stored heat (0.26204 J/kg) and net water gain (0.00932 mg/kg). Learning costs are excluded.
+
+[Pacific parrotlets were studied on different landing surfaces](https://elifesciences.org/articles/46415). [Researchers measured metabolic rate and evaporative water loss in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies motivate the measurements. The delays, energy units, recharge and learning rules are simulation assumptions. Their values in African greys remain unknown here.
+
 ## Learning across the two feet
 
 After 250 ms without rising pressure signals from either foot, the [new predictor](src/ToeSequence.cs) waits for the first group of active toes. If only one foot responds in that pressure sample, it estimates whether the other will respond within the next 125 ms. It uses the original rising relay signals, separate from the [two recovery models](#one-millisecond-apart).

@@ -52,32 +52,22 @@ namespace Tunek
         // pressure sample. A gap cancels the observation, even after a hit.
         internal sealed class AcrossFeet
         {
-            struct Record {
-                internal long Seen,Hits;
-                internal double Mass,Positive;
-                internal void Learn(bool hit){
-                    Seen++;
-                    if(hit)Hits++;
-                    Mass=Retain*Mass+1;
-                    Positive=Retain*Positive+(hit?1:0);
-                }
-                internal double Rate {get{return (1.0+Hits)/(2.0+Seen);}}
-                internal double Recent {get{return (1+Positive)/(2+Mass);}}
-            }
             // Index 0 on each side pools all opening masks on that side.
-            readonly Record[] records=new Record[32];
+            readonly Evidence[] records=new Evidence[32];
             int quiet,opening,remaining,side,group,first;
-            Loss prediction,mean;
+            Loss prediction,mean,timingMean;
             bool score;
             internal long Completed {get;private set;}
             internal long Scored {get;private set;}
             internal long Bilateral {get;private set;}
             internal int LastDelay {get;private set;}
             internal Loss? Last {get;private set;}
+            internal Loss? LastTiming {get;private set;}
+            internal Loss? MeanTiming {get{return Scored==0?(Loss?)null:timingMean;}}
             internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
-                Last=null;
+                Last=LastTiming=null;
             }
             internal void Tick(int left,int right,bool endOfSample=true){
                 if((left|right)<0||(left|right)>15)throw new ArgumentOutOfRangeException("rising");
@@ -97,14 +87,14 @@ namespace Tunek
                 if(a!=0&&b!=0){Bilateral++;return;}
                 side=a!=0?0:16;
                 group=side+(a|b);
-                score=records[group].Seen>0;
-                prediction=new Loss{Pooled=records[side].Rate,ByLead=records[group].Rate,
+                score=records[group].Trials>0;
+                prediction=new Loss{Pooled=records[side].Probability,ByLead=records[group].Probability,
                     Recent=records[group].Recent};
                 first=0;remaining=HorizonMs;
             }
             void Complete(){
                 LastDelay=first;
-                Last=null;
+                Last=LastTiming=null;
                 bool hit=first!=0;
                 if(score){
                     double y=hit?1:0;
@@ -112,8 +102,15 @@ namespace Tunek
                         ByLead=Square(prediction.ByLead-y),Recent=Square(prediction.Recent-y)};
                     mean.Include(loss,++Scored);
                     Last=loss;
+                    var timing=new Loss();
+                    ScoreDeadlines(records[side],records[group],first,ref timing);
+                    timing.Pooled/=HorizonMs;
+                    timing.ByLead/=HorizonMs;
+                    timing.Recent/=HorizonMs;
+                    LastTiming=timing;
+                    timingMean.Include(timing,Scored);
                 }
-                records[side].Learn(hit);records[group].Learn(hit);
+                records[side].Add(first,false);records[group].Add(first,true);
                 Completed++;
             }
         }
@@ -177,10 +174,11 @@ namespace Tunek
         // Each deadline asks whether the digit has responded by then.
         // The last deadline reproduces the original binary comparison.
         void ScoreTiming(int digit,ref Loss timing){
-            Evidence all=evidence[digit],local=evidence[lead*4+digit];
+            ScoreDeadlines(evidence[digit],evidence[lead*4+digit],firstDelay[digit],ref timing);
+        }
+        static void ScoreDeadlines(Evidence all,Evidence local,int first,ref Loss timing){
             long count=0,localCount=0;
             double localMass=0;
-            int first=firstDelay[digit];
             for(int ms=1;ms<=HorizonMs;ms++){
                 count+=all.CountAt(ms);
                 localCount+=local.CountAt(ms);

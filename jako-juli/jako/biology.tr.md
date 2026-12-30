@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Diğer ayağın yanıt zamanı
+
+[Önceki hesap](src/ToeSequence.cs) diğer ayaktan 125 ms içinde yanıt gelip gelmeyeceğini tahmin ediyordu. Şimdi 1. milisaniyeden 125. milisaniyeye kadar her adımda o ana dek yanıt gelme olasılığı hesaplanıyor. İlk basınç örneğinin ardından diğer ayakta basınç artışını bildiren ilk sinyal sayılıyor. Ölçüm kesilirse yarım kalan olay iptal ediliyor. Tahmin yalnızca daha önce tamamlanmış olaylara dayanıyor. [Panel](src/CareReading.cs) oturum ortalamalarını gösteriyor. Bu puanlar hareket seçimine girmiyor.
+
+![80. olaydan sonra zamanlama hatası artıyor. Yakın geçmişi kullanan eğri, yalnızca ilk ayağı kullanan eğrinin altına daha erken iniyor.](response-time.svg)
+
+Her nokta dört olaylık bir grubun sonunu gösteriyor. Dikey eksen 125 zaman noktasındaki olasılık tahminlerinin ortalama karesel hatası. Düşük değer daha iyi. A yalnızca ilk ayağı, B ayrıca ilk sinyali veren parmak grubunu hesaba katıyor. C aynı ayak ve parmak grubuyla tamamlanan her dört karşılaşmada eski kanıtın ağırlığını yarıya indiriyor. Her grubun ilk karşılaşması puanlanmıyor. İki gecikme yalnızca 60 zaman noktasında farklı sonuç veriyor.
+
+| Yapay dizi | Olaylar | A | B | C |
+|---|---:|---:|---:|---:|
+| Düzen değişmeden önce | 5–80 | 0,131 | 0,018 | 0,029 |
+| Düzen tersine döndükten sonra | 81–100 | 0,123 | 0,372 | 0,231 |
+| Düzen tersine döndükten sonra | 141–160 | 0,122 | 0,140 | 0,020 |
+| Düzen hep aynı | 81–160 | 0,122 | 0,001 | 0,015 |
+| Her dört olayda bir tersine dönüyor | 81–160 | 0,122 | 0,125 | 0,144 |
+
+[480 olayı `-AcrossTiming` ile dışa aktar](tests/Measure-ToeSequence.ps1). Yakın geçmişe ağırlık vermek tek değişimden sonra yarar sağladı. Düzen sürekli tersine döndüğünde hatayı artırdı. Sadece yanıtın varlığına bakan puanlar üç dizide de aynıydı.
+
+[Ayrı enerji hesabında](src/HeatWaterBalance.cs) her 250 ms’lik aralık dolu rezervle başlıyor. Her ayakta 13 sinir atımı oluşuyor. İki ayağın toplam maliyeti 229 birim. Bir birim 1/4096 J/kg. Her milisaniyede daha önce harcanmış en çok 1,5 birim %75 verimle geri kazanılıyor. Yanıtların arası 80 ms iken gereken en küçük başlangıç rezervi **10,5 birim**. Aralık 20 ms’ye indiğinde bu değer **92 birime** çıkıyor. Her iki durumda da rezerv tamamen doldu. Buharlaşma sabitken depolanan ısı (0,26204 J/kg) ve net su kazanımı (0,00932 mg/kg) eşit çıktı. Öğrenmenin enerji maliyeti hesaba katılmadı.
+
+[Pasifik papağancıklarının farklı yüzeylere inişi](https://elifesciences.org/articles/46415) ve [iki Avustralya papağanı türünün metabolizma hızıyla buharlaşma yoluyla su kaybı](https://pubmed.ncbi.nlm.nih.gov/29440360/) araştırıldı. Bu çalışmalar hangi büyüklükleri inceleyeceğimize ışık tutuyor. Buradaki süreler, maliyetler, geri kazanım ve öğrenme kuralları model varsayımı. Afrika grisi için bu değerleri doğrulayan bir ölçümümüz yok.
+
 ## Ayaklar arasındaki zaman ilişkisini öğrenmek
 
 İki ayakta da 250 ms boyunca basınç artışı sinyali görülmezse [yeni tahmin hesabı](src/ToeSequence.cs) ilk etkin parmak grubunu bekliyor. O basınç örneğinde yalnız bir ayak yanıt verirse diğerinin sonraki 125 ms içinde yanıt verme olasılığını hesaplıyor. Bunun için [iki toparlanma modelinden](#bir-milisaniye-arayla) ayrı tutulan basınç artışı kanalının doğrudan ara nöron atımlarını kullanıyor.

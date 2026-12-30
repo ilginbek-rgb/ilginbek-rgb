@@ -1410,7 +1410,64 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Differentiate each quadratic interpolant beyond its last
+        // sample. The coefficients have signs +, -, +. Intersect the
+        // resulting speed intervals before using the endpoint report.
+        static void SpeedBounds(double[] x,int hz,double grid,double time,out double low,out double high){
+            if(x.Length<3||hz<=0||grid<0||time<0)throw new ArgumentException("Point history");
+            double at=x.Length-1+time*hz,error=.5*grid+1e-10;
+            low=double.NegativeInfinity;high=double.PositiveInfinity;
+            for(int i=0;i<x.Length-2;i++)for(int j=i+1;j<x.Length-1;j++)for(int k=j+1;k<x.Length;k++){
+                double a=hz*(2*at-j-k)/((i-j)*(i-k));
+                double b=hz*(2*at-i-k)/((j-i)*(j-k));
+                double c=hz*(2*at-i-j)/((k-i)*(k-j));
+                low=Math.Max(low,a*(x[i]-error)+b*(x[j]+error)+c*(x[k]-error));
+                high=Math.Min(high,a*(x[i]+error)+b*(x[j]-error)+c*(x[k]+error));
+            }
+            if(low>high)throw new ArgumentException("Incompatible history");
+        }
+        static double[][] TotalSpeedRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                int hz=(int)r[1];
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001,time=1.0/hz+lag;
+                var x=new double[hz/10+1];
+                for(int i=0;i<x.Length;i++){
+                    double u=(i+1-x.Length)/(double)hz;
+                    double pos=(speed+2)*u-.5*(a+200)*u*u;
+                    x[i]=grid>0?side*Math.Round(side*pos/grid)*grid:pos;
+                }
+                double low,high;
+                SpeedBounds(x,hz,grid,time,out low,out high);
+                var result=new double[24];
+                Array.Copy(r,result,16);
+                for(int k=0;k<4;k++){
+                    double width=1<<k;
+                    // Only the synthetic instrument knows the actual change.
+                    double reported=width*Math.Round((speed+2-(a+200)*time+r[9]*lag)/width);
+                    double travel=TravelCeiling(lag,reported-.5*(low+high),width+(high-low),400);
+                    double floor=r[11]-travel;
+                    result[16+2*k]=floor;
+                    result[17+2*k]=r[14]==1&&floor>0?1:0;
+                }
+                rows.Add(result);
+            }
+            return rows.ToArray();
+        }
+        static void TotalSpeedChecks(){
+            var rows=TotalSpeedRows();
+            int[] used=new int[4];
+            foreach(var r in rows)for(int k=0;k<4;k++){
+                double floor=r[16+2*k],accept=r[17+2*k];
+                if(floor>r[13]+1e-9||floor<r[12]-1e-9||accept<r[15]||accept==1&&r[13]<=0)
+                    throw new Exception("Inconsistent total speed");
+                used[k]+=(int)accept;
+            }
+            Check(rows.Length==75600&&used[0]==25220&&used[1]==25210&&used[2]==25184&&used[3]==25188,
+                "Toplam giriş hızından önceki hız belirsizliği çıkarılınca dört ölçekte de açıklık alt sınırı korunuyor");
+        }
         static void SpeedBinChecks(){
+            TotalSpeedChecks();
             var rows=SpeedBinRows();
             int[] used=new int[4];
             foreach(var r in rows)for(int k=0;k<4;k++){

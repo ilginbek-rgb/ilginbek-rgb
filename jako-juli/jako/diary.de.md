@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wann antwortet der zweite Fuß?
+
+In drei künstlichen Reihen reagierte der zweite Fuß jedes Mal. Mal kam sein erstes Drucksignal 20 ms nach dem des ersten Fußes, mal 80 ms später. Wer nur das Auftreten der Antwort erfasst, erhält dreimal dieselben Fehlerwerte. Jakos [neues Gedächtnis für Zeitabstände](biology.de.md#wann-der-andere-fuß-antwortet) konnte die Reihen unterscheiden. Bei kürzerem Abstand stieg die nötige Energiereserve, obwohl der Gesamtverbrauch gleich blieb.
+
+Wir konnten [32 Vergleiche nach dem Verschwinden beider Objekte](research.de.md#wenn-beide-objekte-aus-dem-blick-geraten) erhalten und haben den Informationswert der [gemessenen Gesamtgeschwindigkeit](research.de.md#geschwindigkeit-aus-gerundeten-positionen) beim Anflug auf einen bewegten Ast berechnet. Alle Messungen liefen mit künstlichen Eingaben in einer separaten Kopie. Keiner der beiden Vögel erhielt einen Reiz oder einen Befehl.
+
 ## 30. Dezember 2026 · Kündigt Druck an einem Fuß ein Signal am anderen an?
 
 Jakos [neues sensorisches Gedächtnis](biology.de.md#lernen-über-beide-füße-hinweg) vergleicht seine Vorhersage mit der Antwort des anderen Fußes in den nächsten 125 ms. In einer künstlichen Folge kündigte anfangs eine Zehe eine Antwort an, eine andere blieb ohne Folge. Nach der Hälfte kehrten wir den Zusammenhang um. Die Vorhersage aus jüngeren Erfahrungen passte sich schneller an. Bei gleichbleibendem Muster war die gesamte Vorgeschichte genauer.

@@ -481,6 +481,22 @@ namespace Tunek
             }
             return SensoryWindow(raw,false,other,baseline,oxygenEnergy,oxygenWater,emit,arrival,0,relay);
         }
+        // One independent window, starting full. Do not accumulate
+        // overlapping windows. Preserve the observed timing on both feet.
+        internal static HeatWaterBalance RisingReserveWindow(PlantarAfferents pads,double now,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
+            SensoryReserve reserve){
+            if(pads==null)throw new ArgumentNullException("pads");
+            if(reserve==null)throw new ArgumentNullException("reserve");
+            if(!pads.Ready(now))return null;
+            var current=new HeatWaterBalance();
+            for(long i=pads.ElapsedMs-PlantarAfferents.WindowMs+1;i<=pads.ElapsedMs;i++){
+                current=current.AddSensory(PlantarAfferents.Step,pads.RisingTick(i),false,other,
+                    baseline,oxygenEnergy,oxygenWater,emit,arrival,0,relay,reserve);
+                if(current==null)return null;
+            }
+            return current;
+        }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is
         // on metabolic input above baseline, before conversion losses.

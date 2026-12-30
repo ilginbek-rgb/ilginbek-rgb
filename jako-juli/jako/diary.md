@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Two feet, two different delays
+
+The second foot responded every time. Sometimes its first pressure signal arrived 20 ms after the first foot, sometimes 80 ms later. A simple count gave exactly the same score in three different sequences. Jako’s [new timing memory](biology.md#when-the-other-foot-responds) could distinguish them. Compressing the two pulses also raised the minimum energy reserve in the model, even though the total cost stayed the same.
+
+We recovered [32 comparisons after both objects left view](research.md#when-both-objects-leave-view) and checked how much a [reading of total speed](research.md#estimating-speed-from-rounded-positions) can tell us about a moving perch. All measurements used synthetic inputs in a separate build. Neither bird received a command or a stimulus.
+
 ## 30 December 2026 · Does pressure on one foot predict a signal from the other?
 
 Jako’s [new sensory memory](biology.md#learning-across-the-two-feet) compares predictions with what the other foot actually registers in the next 125 ms. In an artificial sequence, one toe initially predicted a response and another predicted silence. Halfway through, we reversed that relationship. The prediction using recent encounters recovered faster. When the original pattern continued, the full history was more accurate.

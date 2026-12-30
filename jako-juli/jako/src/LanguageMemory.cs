@@ -501,6 +501,7 @@ namespace Tunek
         // Only during the camera delivery allowance, for an already
         // qualified word. RoomItem contains measurements, never pixels.
         internal RoomItem InterruptedSurface,InterruptedCompanion;
+        internal bool BothWithdrawn;
         // Last uninterrupted, identical pre-word measurement. The original
         // field keeps its own capture time and acoustic eligibility.
         internal double? MatchedThrough;
@@ -619,7 +620,11 @@ namespace Tunek
             var prior=withdrawn[a.Class];
             if(!prior.Confirmed||prior.Last!=lastCapture||VisualClock.By(prior.Lost,word.At))return false;
             Track remaining;
-            if(tracks.Count!=1||!tracks.TryGetValue(b.Class,out remaining)||!remaining.Confirmed||
+            if(tracks.Count==0){
+                var priorB=withdrawn[b.Class];
+                if(!word.BothWithdrawn||!priorB.Confirmed||priorB.Last!=lastCapture||
+                    VisualClock.By(priorB.Lost,word.At))return false;
+            }else if(tracks.Count!=1||!tracks.TryGetValue(b.Class,out remaining)||!remaining.Confirmed||
                 remaining.Last!=lastCapture||remaining.ConfirmedAt>word.At)return false;
             int first=report[0].Class==a.Class?0:1;
             return SameSurface(a,report[first])&&SameSurface(b,report[1-first]);
@@ -828,11 +833,13 @@ namespace Tunek
         }
         internal readonly CoveredObjects Covered=new CoveredObjects();
         // Retain two numerical descriptors only when a clear turn removes
-        // exactly one member of a pair already qualified at speech onset.
+        // one or both members of a pair already qualified at speech onset.
         void RetainPairAtTurn(Track lost,SpatialFrame frame,double now){
             Track other=null;
             foreach(var t in tracks.Values)if(t!=lost)other=t;
-            if(other==null||EyeRoom.VisiblePart(frame,other.Item)!=other.Item||
+            if(other==null)return;
+            var second=EyeRoom.VisiblePart(frame,other.Item);
+            if((second!=null&&second!=other.Item)||
                 lost.Item.Twins!=null||other.Item.Twins!=null||
                 lost.Item.Bounds.IntersectsWith(other.Item.Bounds))return;
             foreach(var word in pending){
@@ -845,6 +852,7 @@ namespace Tunek
                         Math.Max(word.At,Math.Max(lost.Available,other.Available)))))continue;
                 word.InterruptedSurface=lost.Item;
                 word.InterruptedCompanion=other.Item;
+                word.BothWithdrawn=second==null;
             }
         }
         // Read only the already confirmed camera tracks. In particular, never
@@ -886,6 +894,13 @@ namespace Tunek
                     if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
+                    // A second clear withdrawal can close this same pair.
+                    // Expiry, missing frames and partial views cannot.
+                    if(tracks.Count==1&&fresh&&visible==null)
+                        foreach(var word in pending)
+                            if(word.InterruptedCompanion==track.Item&&word.OpeningSeries==CameraSeries&&
+                                word.At<bird.ObservationTime&&bird.ObservationTime<word.At+DeliveryLimit)
+                                word.BothWithdrawn=true;
                     // The view can expire after the word, before the turn.
                     // Check both clocks at onset only for the existing ticket.
                     // Cover, attention and the current view still require fresh input.

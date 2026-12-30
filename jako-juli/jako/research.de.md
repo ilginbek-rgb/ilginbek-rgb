@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn beide Objekte aus dem Blick geraten
+
+Die [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) behandeln Objektvergleiche. [Pepperberg untersuchte, wie Alex Gemeinsamkeiten und Unterschiede erkannte](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir prüfen eine engere Frage. Waren zu Wortbeginn beide Objekte sichtbar?
+
+Das [Wortgedächtnis](src/LanguageMemory.cs) kann einen bestätigten Vergleich erhalten, wenn 250 ms nach Wortbeginn beide Objekte gleichzeitig aus dem Blick geraten oder das zweite erst 125 ms später verschwindet. Ein oder zwei verspätete Meldungen müssen für beide Oberflächen mit der ursprünglichen Messung übereinstimmen. Keines der verdeckten Objekte gilt wieder als sichtbar. Ein fehlendes zweites Bild bestätigt kein Verschwinden.
+
+[1.152 Fälle mit `-BothHidden` exportieren](tests/Measure-SightForecast.ps1). 32 zuvor verlorene Vergleiche blieben erhalten. Die übrigen 1.120 Ergebnisse blieben unverändert. In allen 544 verzögerten Kontrollfällen unterblieb die Zuordnung. Der Versuch prüft die zeitliche Verarbeitung im Gedächtnis. Er belegt kein Wortverständnis.
+
+## Geschwindigkeit aus gerundeten Positionen
+
+[Rosenköpfchen passten beim Landen auf einer schwingenden Stange ihre Anfluggeschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die vorige Berechnung setzte eine eigene Messung der Geschwindigkeitsänderung voraus. Diesmal liefert das künstliche Messgerät nur die Gesamtgeschwindigkeit des Vogels beim Eintreffen der Meldung. Aus jeder Dreiergruppe gerundeter Positionen der vorigen 100 ms grenzen wir die erwartete Geschwindigkeit bei konstanter Beschleunigung ein. Wir ziehen diesen Bereich vom Messintervall ab. Die zusätzliche Beschleunigung bleibt auf 400 Pixel/s² begrenzt.
+
+[75.600 Fälle mit `-TotalSpeed` exportieren](tests/Measure-SupportEdge.ps1). Ohne Geschwindigkeitsmessung waren 25.170 Meldungen verwendbar. Bei Rundung auf 1, 2, 4 und 8 Pixel/s kamen 50, 40, 14 und 18 hinzu. Keine kam auf diesem Raster zu spät. Bei 1 Pixel/s entfielen 38 Gewinne auf zusätzliches Bremsen, 12 auf unveränderten Verlauf und keiner auf zusätzliche Beschleunigung. Die Rundungsgrenzen verschieben sich, daher sinkt die Zahl nicht bei jedem Schritt. Die Rechnung blieb auf die separate Geometrie beschränkt. Der laufende Flug blieb unverändert.
+
 ## Zwei Meldungen vor und nach dem Blickwechsel
 
 [Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) und [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) regen dazu an, das ursprüngliche Paar für einen Vergleich zu bewahren. In der [vorigen Prüfung](#ein-früher-gesehenes-paar-behalten) verspätete sich nur eine Meldung. Bei zwei Meldungen änderte die erste trotz gleicher Merkmale die letzte Aufnahmezeit. Dadurch konnte die zweite einen gültigen Vergleich löschen.
