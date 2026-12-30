@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Beklenen basınç maliyet tahminine yardım ediyor mu?
+
+[Anlık ölçüm](tests/Measure-PressurePoints.ps1) ve [hareketli dal](tests/Measure-SupportEdge.ps1) karşılaştırmaları `-PressureCost` seçeneğiyle çalışıyor. Her satır **aynı tahminlerdeki** ortalama kare hataları sinyal maliyeti biriminin karesiyle gösteriyor. Zamanlama hesabı basıncın başlangıcını da içeriyor. İkinci hesap ortalama sapmayı düzeltiyor. Üçüncü hesap basıncın süreceği öngörülen parmakların payını da kullanıyor.
+
+| Girdi | Tahmin sayısı | Zamanlama | Sapma düzeltmesi | Basınçla birlikte |
+|---|---:|---:|---:|---:|
+| 1 ms | 217 | 139,302 | 142,804 | 118,185 |
+| 4 ms | 193 | 159,098 | 157,558 | 91,393 |
+| 8 ms | 158 | 168,167 | 151,779 | 103,802 |
+| 16 ms | 120 | 168,936 | 152,498 | 153,789 |
+| Temaslar arasında değişen aralık | 694 | 152,125 | 147,769 | 143,636 |
+| Temas içinde 1 ve 16 ms | 118 | 170,083 | 169,281 | 147,675 |
+| Dal, 0,375 ms kayma | 1731 | 9,900 | 9,302 | 9,154 |
+| Dal, 0,875 ms kayma | 1500 | 6,134 | 5,841 | 5,828 |
+
+![Sapma düzeltmesine basınç eklenince ortalama kare hatadaki değişim her iki zaman kaymasında da temas sırasına bağlı.](pressure-cost.svg)
+
+Grafiğin iki tarafında farklı ölçekler var. Eksi değerler hata azalmasını gösteriyor. Soldaki ilk rakam sıralamayı belirtiyor. 0 artan, 1 azalan, 2 karışık sıraya karşılık geliyor. İkinci rakam veri teslim döngüsünün üç başlangıcından birini gösteriyor. 0,375 ms kaymada toplam ortalama hata düştü, ancak dokuz diziden yalnızca üçünde iyileşme vardı. 0,875 ms kaymada altı dizi iyileşti. Üçünde düşüş %0,01'in altındaydı.
+
+Sürenin kalan payı h ve basınç tahmini x için düzeltme `h × (a + b × x)`. Önceki maliyet hatalarına en küçük kareler yöntemiyle uyum sağlarken `0,25 × b²` cezası ekleniyor. Yalnız sapma düzeltilirken b sıfır. İki hesapta da yoldaki sinyallerin kaçınılmaz maliyeti korunuyor. Her ayak, nokta ölçümlerini, farklı süreli ortalamaları ve ilk atımdaki basınç durumlarını ayrı öğreniyor. Puanlama için iki tahminin geçmişi ve düzeltme için tamamlanmış bir örnek gerekiyor. Bağımsız bir hesap 3456 yapay temas ve 15.066 dal örneğini doğruladı.
+
+[Pepperberg, Alex'in boyut karşılaştırmalarında örnekleri değiştirdi](https://pubmed.ncbi.nlm.nih.gov/1935007/). *The Alex Studies* kitabında tanıdık ve değişen örneklerdeki başarının ayrı değerlendirilmesinden yola çıkarak her sıralamayı ayrıca gösteriyoruz. Aynı temasların sırasını değiştirmek yeni yüzeylere aktarımı kanıtlamıyor.
+
 ## Ölçüm aralıkları değişince
 
 Yeni tahmin basınç düşüşünü ve `log2(1 + SpanMs)` değerini birlikte kullanıyor. İki eğim katsayısına da 0,25 büyüklüğünde karesel ceza uygulanıyor. Sabit terim serbest. Tahmini [0, 1] aralığına sınırlayıp öğrenmeden önce değerlendiriyoruz. Her dizinin ilk örneğiyle öğrenme başlıyor. Tabloda tek tek tahminlerin kare hatalarının ortalaması var.

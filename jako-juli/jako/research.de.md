@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Hilft der erwartete Druck bei der Kostenschätzung?
+
+Die Vergleiche für [Einzelmessungen](tests/Measure-PressurePoints.ps1) und [Kontakte am bewegten Ast](tests/Measure-SupportEdge.ps1) laufen mit `-PressureCost`. Jede Zeile vergleicht mittlere quadratische Fehler für **dieselben Vorhersagen** in quadrierten Signalkosteneinheiten. Die zeitliche Schätzung berücksichtigt den Druckbeginn. Die zweite Schätzung korrigiert die mittlere Abweichung. Die dritte berücksichtigt zusätzlich den erwarteten Anteil weiterhin belasteter Zehen.
+
+| Eingabe | Bewertet | Zeitverlauf | Korrektur der Abweichung | Mit Druck |
+|---|---:|---:|---:|---:|
+| 1 ms | 217 | 139,302 | 142,804 | 118,185 |
+| 4 ms | 193 | 159,098 | 157,558 | 91,393 |
+| 8 ms | 158 | 168,167 | 151,779 | 103,802 |
+| 16 ms | 120 | 168,936 | 152,498 | 153,789 |
+| Wechsel zwischen Kontakten | 694 | 152,125 | 147,769 | 143,636 |
+| 1 und 16 ms je Kontakt | 118 | 170,083 | 169,281 | 147,675 |
+| Ast, 0,375 ms Versatz | 1731 | 9,900 | 9,302 | 9,154 |
+| Ast, 0,875 ms Versatz | 1500 | 6,134 | 5,841 | 5,828 |
+
+![Änderung des mittleren quadratischen Fehlers durch die zusätzliche Druckvorhersage. Die Reihenfolge der Kontakte spielt bei beiden Zeitversätzen eine Rolle.](pressure-cost.svg)
+
+Die beiden Diagramme haben unterschiedliche Skalen. Negative Werte bedeuten geringere Fehler. Die erste Ziffer links bezeichnet die Reihenfolge der Kontakte. 0 steht für aufsteigend, 1 für absteigend und 2 für gemischt. Die zweite Ziffer zeigt einen von drei Startpunkten im Übertragungszyklus. Bei 0,375 ms sank der Gesamtmittelwert, obwohl sich nur drei von neun Reihen verbesserten. Bei 0,875 ms verbesserten sich sechs Reihen, drei davon um weniger als 0,01 %.
+
+Für den verbleibenden Zeitanteil h und die Druckvorhersage x beträgt die Korrektur `h × (a + b × x)`. Wir passen die Koeffizienten an die bisherigen Kostenfehler mit der Methode der kleinsten Quadrate und dem Strafterm `0,25 × b²` an. Bei alleiniger Korrektur der mittleren Abweichung ist b null. Beide Varianten erhalten die Kosten der bereits unterwegs befindlichen Signale. Jeder Fuß trennt Einzelmessungen, Mittelwerte verschiedener Dauer und den Druckzustand beim ersten Impuls. Eine Bewertung erfordert Vorerfahrung für beide Vorhersagen und ein abgeschlossenes Beispiel für die Korrektur. Eine unabhängige Rechnung bestätigte 3456 synthetische Kontakte und 15.066 Fälle am Ast.
+
+[Pepperberg variierte bei Alex die Beispiele für Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/). Die getrennte Betrachtung vertrauter und veränderter Beispiele in *The Alex Studies* regte uns an, jede Reihenfolge einzeln auszuwerten. Eine neue Reihenfolge derselben Kontakte belegt keine Übertragung auf neue Oberflächen.
+
 ## Wenn sich die Messabstände ändern
 
 Die neue Schätzung berücksichtigt den Druckabfall und `log2(1 + SpanMs)` gemeinsam. Für beide Steigungen beträgt der Ridge-Parameter 0,25. Der Achsenabschnitt bleibt frei. Wir begrenzen die Schätzung auf [0, 1] und bewerten sie vor dem Lernen. Das erste Beispiel jeder Reihe dient zum Lernen. Die Tabelle mittelt die quadrierten Fehler einzelner Vorhersagen.

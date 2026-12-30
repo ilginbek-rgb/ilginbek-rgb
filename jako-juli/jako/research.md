@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Does expected pressure help estimate the cost?
+
+Run [point samples](tests/Measure-PressurePoints.ps1) and [moving branch contacts](tests/Measure-SupportEdge.ps1) with `-PressureCost`. Each row compares mean squared errors on the **same** forecasts, in squared signal units. The timing estimate includes pressure onset. The second estimate corrects its average bias. The third also uses the predicted share of toes that will retain pressure.
+
+| Input | Scored | Timing | Bias correction | With pressure |
+|---|---:|---:|---:|---:|
+| 1 ms | 217 | 139.302 | 142.804 | 118.185 |
+| 4 ms | 193 | 159.098 | 157.558 | 91.393 |
+| 8 ms | 158 | 168.167 | 151.779 | 103.802 |
+| 16 ms | 120 | 168.936 | 152.498 | 153.789 |
+| Intervals change between contacts | 694 | 152.125 | 147.769 | 143.636 |
+| 1 and 16 ms within contacts | 118 | 170.083 | 169.281 | 147.675 |
+| Branch, 0.375 ms offset | 1731 | 9.900 | 9.302 | 9.154 |
+| Branch, 0.875 ms offset | 1500 | 6.134 | 5.841 | 5.828 |
+
+![Change in mean squared error when adding pressure to the bias correction. The order of impacts matters at both offsets.](pressure-cost.svg)
+
+The chart uses separate scales. Negative values mean lower error. 0, 1 and 2 on the left mark ascending, descending and permuted impact orders. The second digits mark three rotations of the delivery schedule. At 0.375 ms the pooled error fell, yet only three of nine histories improved. At 0.875 ms six improved, three by less than 0.01%.
+
+For remaining window fraction h and pressure estimate x, the correction is `h × (a + b × x)`. Fit earlier cost residuals by least squares with penalty `0.25 × b²`. The bias correction alone fixes b at zero. Both corrections preserve the cost of arrivals already due. Each foot separates point samples, mean durations and pressure status at the first pulse. Scoring requires prior examples for both predictions and a completed pair for the correction. An independent calculation reproduced 3456 synthetic contacts and 15,066 branch cases.
+
+[Pepperberg varied the examples in Alex's size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/). The distinction in *The Alex Studies* between performance on familiar and changed examples motivates reporting each order separately. Reordering the same impacts cannot establish transfer to new surfaces.
+
 ## Mixing the sampling intervals
 
 The new estimate fits the pressure drop and `log2(1 + SpanMs)` together. Both slopes have a ridge penalty of 0.25. The intercept is free. We clip the estimate to [0, 1], score it before learning and pool squared errors over individual forecasts. The first example in each history trains the model.

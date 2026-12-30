@@ -918,6 +918,7 @@ namespace Tunek
                 internal int? PressureLag;
                 internal long Matching;
                 internal double ByLag,LagShare,Calibrated;
+                internal PressureCorrection? Pressure;
                 internal int Age {get{return (int)(Start-Onset);}}
             }
             sealed class Profile {
@@ -962,6 +963,65 @@ namespace Tunek
                     }
                     count++;
                 }
+            }
+            // Freeze the pressure forecast, not the next observation. This
+            // lets the cost and pressure targets mature on different clocks.
+            internal struct PressureCorrection {
+                internal long Examples;
+                internal int Width;
+                internal double Fraction,BiasOnly,WithPressure;
+            }
+            sealed class CostFit {
+                long n;
+                double weight,x,y,xx,xy;
+                // Cost residual = remaining fraction of the window times
+                // (intercept + slope * predicted fraction of loaded toes).
+                // Compare with the same intercept alone on the same bursts.
+                static double Remaining(Estimate p){return (double)(Span-p.Age)/Span;}
+                internal PressureCorrection Predict(Estimate p,int width,double fraction){
+                    double h=Remaining(p),floor=2*p.Incoming;
+                    double bias=p.Calibrated+h*y;
+                    return new PressureCorrection{Examples=n,Width=width,Fraction=fraction,
+                        BiasOnly=Math.Max(floor,bias),
+                        WithPressure=Math.Max(floor,bias+h*(fraction-x)*xy/(.25+xx))};
+                }
+                internal void Learn(Estimate p,PressureCorrection cue){
+                    double h=Remaining(p),w=h*h;
+                    double signal=cue.Fraction,residual=(p.Actual-p.Calibrated)/h;
+                    double dx=signal-x,dy=residual-y;
+                    n++;weight+=w;
+                    x+=dx*w/weight;y+=dy*w/weight;
+                    xx+=w*dx*(signal-x);xy+=w*dx*(residual-y);
+                }
+            }
+            // One model per sample type and pressure status, per foot.
+            // All fits store running moments only.
+            readonly CostFit[,] costs=new CostFit[2,126];
+            internal long PressureCompared {get;private set;}
+            internal double BeforeMse {get;private set;}
+            internal double BiasMse {get;private set;}
+            internal double PressureMse {get;private set;}
+            internal void LinkPressure(PlantarAfferents.PressureMemory.Estimate? forecast){
+                if(!Pending.HasValue||!forecast.HasValue)return;
+                var p=Pending.Value;var q=forecast.Value;
+                if(q.Onset!=p.Onset||q.Start!=p.Start||q.Examples==0||p.Examples==0||
+                   p.Pressure.HasValue)return;
+                int group=p.Loaded?1:0;
+                var fit=costs[group,q.Width]??(costs[group,q.Width]=new CostFit());
+                p.Pressure=fit.Predict(p,q.Width,q.Timed);
+                Pending=p;
+            }
+            void ScorePressure(Estimate p){
+                if(!p.Pressure.HasValue)return;
+                var cue=p.Pressure.Value;
+                if(cue.Examples>0){
+                    PressureCompared++;
+                    double a=p.Actual-p.Calibrated,b=p.Actual-cue.BiasOnly,c=p.Actual-cue.WithPressure;
+                    BeforeMse+=(a*a-BeforeMse)/PressureCompared;
+                    BiasMse+=(b*b-BiasMse)/PressureCompared;
+                    PressureMse+=(c*c-PressureMse)/PressureCompared;
+                }
+                costs[p.Loaded?1:0,cue.Width].Learn(p,cue);
             }
             readonly Profile[] groups={new Profile(),new Profile()};
             readonly Profile[] lagHistory=new Profile[2*Span];
@@ -1018,6 +1078,7 @@ namespace Tunek
                     // arrival. Never bill the prediction to the body.
                     calibration[p.Loaded?1:0].Learn(p.Timed,p.ByLag,p.Actual,3);
                 }
+                ScorePressure(p);
                 Last=p;Completed++;
                 if(p.PressureLag.HasValue){
                     int index=LagIndex(p);

@@ -2681,7 +2681,12 @@ namespace Tunek
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
                             first==0?0:p.Start-32,test.Mask,test.Examples,test.Drop,test.Prior,
                             test.Forecast,test.Observed,memory.Compared,memory.PriorMse,memory.ForecastMse,
-                            energy,energy*.625,-energy*.0625,cycle,test.SpanMs,test.Timed,memory.TimedMse});
+                            energy,energy*.625,-energy*.0625,cycle,test.SpanMs,test.Timed,memory.TimedMse,
+                            p.Loaded?1:0,p.Incoming,p.Examples,p.Calibrated,p.Actual,
+                            p.Pressure.HasValue?p.Pressure.Value.Examples:-1,
+                            p.Pressure.HasValue?p.Pressure.Value.BiasOnly:0,
+                            p.Pressure.HasValue?p.Pressure.Value.WithPressure:0,
+                            timing.PressureCompared,timing.BeforeMse,timing.BiasMse,timing.PressureMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -2979,11 +2984,72 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void PressureCostChecks(){
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];
+            var left=pads.Bursts(0).Timing;
+            var right=pads.Bursts(1).Timing;
+            for(int trial=0;trial<6;trial++){
+                pads.Clear();Array.Clear(load,0,load.Length);pads.Observe(0,load);
+                int t=0;
+                for(;!right.Pending.HasValue&&t<90;){
+                    t++;SetDigitLoad(load,1,2,t>40?1:0);pads.Observe(t*.001,load);
+                }
+                var open=right.Pending.Value;
+                var pressure=pads.Persistence(1).Pending.Value;
+                if((trial>0)!=open.Pressure.HasValue)throw new Exception("Pressure history");
+                if(trial==1)continue; // interrupt before either target arrives
+                if(trial>1&&(open.Pressure.Value.Examples!=trial-2||
+                    open.Pressure.Value.Fraction!=pressure.Timed))throw new Exception("Unfinished burst learned");
+                int end=t+32;
+                if(trial%2==0)Array.Clear(load,0,load.Length);
+                for(;t<end;t++){
+                    long count=right.PressureCompared;
+                    pads.Observe((t+1)*.001,load);
+                    if(t+1<end&&(right.PressureCompared!=count||
+                       !open.Pressure.Equals(right.Pending.Value.Pressure)))throw new Exception("Early feedback");
+                }
+            }
+            Check(right.PressureCompared==3&&left.PressureCompared==0,
+                "Basınç tahmini sinyal maliyeti için bir kez kullanılıyor, yarım kalan temas ve öbür ayak örnek eklemiyor");
+            pads.Clear();Array.Clear(load,0,load.Length);pads.Observe(0,load);
+            for(int t=0;t<100;t++){
+                SetDigitLoad(load,1,2,t>=40?1:0);
+                if(!pads.ObserveBins(pads.Generation,t,1,new[]{load}))throw new Exception("One bin");
+            }
+            Check(!right.Last.Value.Pressure.HasValue&&right.PressureCompared==3,
+                "Nokta ölçümlerinden öğrenilen maliyet aralık ortalamasına taşınmıyor");
+        }
         static void PressureClockChecks(){
+            PressureCostChecks();
+            double weight=0,cross=0,target=0,squared=0,rhs=0;
+            int samples=0;long seen=0;
+            double e0=0,e1=0,e2=0;
             double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
             int n=0,lower=0,higher=0;
             foreach(var r in PressureClockRows()){
-                if(r[3]==1){x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;}
+                if(r[3]==1){
+                    x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;
+                    weight=cross=target=squared=rhs=e0=e1=e2=0;samples=0;seen=0;
+                }
+                if(r[29]>=0){
+                    if(r[24]!=1||r[26]==0||r[9]==0||r[29]!=samples)throw new Exception("Pressure cue");
+                    double h=(32+r[6]-r[7])/32,signal=r[22],residual=r[28]-r[27];
+                    if(samples>0){
+                        // Independent normal equations on unscaled residuals.
+                        double slope=(weight*rhs-cross*target)/(weight*(squared+.25)-cross*cross);
+                        double correction=h*(target/weight+slope*(signal-cross/weight));
+                        double plain=Math.Max(2*r[25],r[27]+h*target/weight);
+                        double linked=Math.Max(2*r[25],r[27]+correction);
+                        if(!Near(r[30],plain)||!Near(r[31],linked))throw new Exception("Future cost");
+                        e0+=residual*residual;
+                        e1+=(plain-r[28])*(plain-r[28]);e2+=(linked-r[28])*(linked-r[28]);
+                        seen++;
+                        if(r[32]!=seen||!Near(e0/seen,r[33])||!Near(e1/seen,r[34])||
+                           !Near(e2/seen,r[35]))throw new Exception("Paired estimates");
+                    }
+                    samples++;weight+=h*h;cross+=h*h*signal;target+=h*residual;squared+=h*h*signal*signal;rhs+=h*signal*residual;
+                }
                 if(r[8]==0)continue;
                 double a=r[10],b=r[13],c=Math.Log(1+r[21],2);
                 if(r[21]!=1+r[7]-r[6]||r[9]!=n)throw new Exception("Pressure clock");
@@ -3000,6 +3066,7 @@ namespace Tunek
                 }
                 n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
             }
+            Check(seen>0,"Beklenen basınç ile sinyal maliyeti arasındaki bağ, yalnız biten örneklerle ayrı hesapta doğrulandı");
             Check(lower>0&&higher>0,"Aynı düşüşte teslim anının katkısı önceki örneklerden öğreniliyor, iki yöndeki hatalar da sayılıyor");
             var memory=new PlantarAfferents.PressureMemory();
             var load=new double[PlantarAfferents.Pads];

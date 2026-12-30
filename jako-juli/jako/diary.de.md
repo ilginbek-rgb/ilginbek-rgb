@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Eine belastete Zehe kann still bleiben
+
+Bei einem simulierten Kontakt sagte das Fußmodell richtig voraus, dass [die Zehe weiter Druck spüren würde](biology.de.md#wenn-der-druck-länger-anhält-als-die-impulse). Es erwartete außerdem weitere sensorische Aktivität im Umfang von 20,15 Einheiten. Die gemessenen Kosten lagen bei null.
+
+Wir haben die Druckvorhersage mit [der Schätzung der verbleibenden Signalkosten](research.de.md#hilft-der-erwartete-druck-bei-der-kostenschätzung) verbunden. Die zusätzliche Information half bei fünf von sechs Messfolgen. Beim bewegten Ast konnte eine andere Reihenfolge derselben Kontakte das Ergebnis umkehren. Die Anzeige im öffentlichen Quellcode zeigt die Fehler aller drei Schätzungen. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Wie alt ist das Signal vom Fuß?
 
 Derselbe Druckabfall kann eine oder sechzehn Millisekunden dauern. [Das Fußmodell lernt jetzt auch aus diesem Zeitverlauf](biology.de.md#wie-lange-dauerte-der-druckabfall). Es schätzt, welcher Anteil der noch belasteten Zehen bei der nächsten Messung weiter Druck spürt. Die Anzeige stellt die Fehler aller Schätzungen nebeneinander.

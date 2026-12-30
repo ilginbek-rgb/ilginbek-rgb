@@ -406,6 +406,11 @@ namespace Tunek
                     "\nBasınç başlangıcıyla ilk atım arasındaki süre · {0} tahminde geçmiş eşleşti"+
                     " · Tüm tahminlerde ortalama kare hata {1:0.00}"+
                     " · Sürenin payını önceki hatalardan öğrenince {2:0.00}",a.Matched,a.LagMse,a.CalibratedMse);
+                if(a.PressureCompared>0)line+=string.Format(Tr,
+                    "\n{0} ayak · Kalan sinyal maliyeti · Aynı {1} tahminde ortalama kare hata"+
+                    " · Zamanlama {2:0.00} · Ortalama sapma düzeltilince {3:0.00}"+
+                    " · Beklenen parmak yükü de katılınca {4:0.00}",
+                    foot==0?"Sol":"Sağ",a.PressureCompared,a.BeforeMse,a.BiasMse,a.PressureMse);
                 if(m.Compared==0)continue;
                 line+=string.Format(Tr,
                     "\n{0} ayak · Veri geldikten sonraki 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+

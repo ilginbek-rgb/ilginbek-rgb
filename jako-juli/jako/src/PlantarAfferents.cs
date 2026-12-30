@@ -852,6 +852,7 @@ namespace Tunek
                         double age=mean?ElapsedMs-onset:Math.Max(0,(now-start)/Step-onset);
                         double spacing=mean?binMs:(now-previous)/Step;
                         persistence[foot].Open(onset,ElapsedMs,firing,binMs,anchor,pressure,age+spacing);
+                        bursts[foot].Timing.LinkPressure(persistence[foot].Pending);
                     }
                 }
                 lastWidth=binMs;

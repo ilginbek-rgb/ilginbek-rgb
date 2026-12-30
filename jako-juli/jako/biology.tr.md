@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basınç sürerken sinyaller kesilirse
+
+[Anlık ölçüm dizisinde](tests/Measure-PressurePoints.ps1) 4 ms aralıklı 380. temasa bakalım. Basınç artışını ileten ilk atım 71. milisaniyede geldi. Ayak modeli 72. milisaniyede basıncın sürmesi için 0,926 tahminini verdi. 76. milisaniyede parmak hâlâ yük taşıyordu. Buna rağmen 72. milisaniyenin hemen ardından 103. milisaniyenin sonuna dek izlediğimiz üç kanalda yeni sinyal yoktu.
+
+[Yeni bağlantı](src/HeatWaterBalance.cs) veri geldiği anda basıncın kaç parmakta süreceğine dair **tahmini** kullanıyor. Sonraki ölçümler basınç belleğini eğitebiliyor. Eski tahmini geriye dönük değiştiremiyor. Her ayak, sinyal maliyetiyle ilişkiyi ancak ilk atımdan sonraki 32 ms tamamlandığında öğreniyor.
+
+[Hareketli dal hesabında](tests/Measure-SupportEdge.ps1) 0,375 ms kayma, 2. sıralama ve 0. döngüdeki 156. temasta yoldaki üç sinyalin maliyeti zaten altı birimdi. Düşük basınç beklentisi tahmini en fazla altıya kadar indirebildi. Gerçekleşen maliyet yedi birimdi. Bu örnekte depoyu yenilemek 0,002279 J/kg gerektiriyor. Süreç tamamlandığında ısı 0,001424 J/kg artıyor, su 0,000142 mg/kg azalıyor. Bu hesaba yalnızca gerçekleşen sinyaller giriyor.
+
+[Sinir uçlarında etkinliğin yerel ATP ihtiyacıyla bağlantısı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/24529383/). [Pasifik papağancıkları temasta parmak ve tırnak hareketlerini yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde sıcak ortamda metabolizma ve buharlaşma incelendi](https://pubmed.ncbi.nlm.nih.gov/29440360/). Buradaki 32 ms süre, sinyal ağırlıkları ve dönüşüm katsayıları model varsayımları. Afrika grisinin ayağına özgü karşılıkları için elimizde ölçüm yok.
+
 ## Basınç düşüşü ne kadar sürdü?
 
 [Her ayak](src/PlantarAfferents.cs) basınç verisini aldığında iki süreyi izliyor. İlk yükselen sinyalin üzerinden ne kadar geçti? Son iki ölçüm arasında ne kadar zaman vardı? Toplamları tahmin için yaklaşık bir zaman ölçeği veriyor. Model bir sonraki ölçümün değerini ve zamanını önceden bilmiyor.

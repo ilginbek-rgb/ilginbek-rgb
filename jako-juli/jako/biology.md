@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When pressure outlasts the pulses
+
+Take contact 380 in the [point sample series](tests/Measure-PressurePoints.ps1) at 4 ms intervals. The first rising relay pulse came at 71 ms. At 72 ms, the foot model estimated a value of 0.926 for continued pressure at the next reading. There was still pressure at 76 ms. From just after 72 ms through 103 ms the three channels we track sent no further signals. The earlier pulse and the continuing pressure describe different things.
+
+[The new connection](src/HeatWaterBalance.cs) uses the **forecast** of the loaded fraction as it stood at delivery. Later pressure readings can teach the pressure model. They cannot change this forecast retrospectively. Each foot learns the relation to signal cost only after the whole 32 ms window following the first pulse has elapsed.
+
+In [moving branch case](tests/Measure-SupportEdge.ps1) 156, offset 0.375 ms, order 2, cycle 0, three incoming signals already accounted for six units. Even a low pressure forecast could only bring the estimate down to six. Seven units occurred. In this example, replenishment requires 0.002279 J/kg, eventually adding 0.001424 J/kg of heat and reducing water by 0.000142 mg/kg. Only observed events enter that calculation.
+
+[Experiments at nerve terminals linked activity to local ATP demand](https://pubmed.ncbi.nlm.nih.gov/24529383/). [Pacific parrotlets adjusted their toes and claws on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Metabolism and evaporation were measured in two Australian parrot species under heat stress](https://pubmed.ncbi.nlm.nih.gov/29440360/). The 32 ms window, the signal weights and the conversions above are simulation choices. We lack corresponding measurements in African grey feet.
+
 ## How long did the pressure drop take?
 
 [Each foot](src/PlantarAfferents.cs) keeps track of two times when pressure data arrive. How long ago did the first rising pulse occur? How far apart were the last two measurements? The sum gives a rough time scale for the prediction. The model has no access to the next reading or its timestamp.

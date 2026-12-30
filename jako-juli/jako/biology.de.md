@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Druck länger anhält als die Impulse
+
+Betrachten wir Kontakt 380 in der [Messreihe](tests/Measure-PressurePoints.ps1) mit 4 ms Abstand. Der erste Impuls für steigenden Druck kam bei 71 ms. Bei 72 ms schätzte das Fußmodell den Wert für anhaltenden Druck auf 0,926. Bei 76 ms trug die Zehe noch Gewicht. Vom Zeitpunkt unmittelbar nach 72 ms bis einschließlich 103 ms blieb es in den drei erfassten Kanälen still.
+
+[Die neue Verbindung](src/HeatWaterBalance.cs) verwendet die **Vorhersage** des Anteils weiterhin belasteter Zehen zum Zeitpunkt des Dateneingangs. Spätere Messungen können das Druckmodell weiter trainieren. Die frühere Vorhersage bleibt dabei unverändert. Jeder Fuß lernt den Zusammenhang mit den Signalkosten erst, wenn die 32 ms nach dem ersten Impuls vollständig verstrichen sind.
+
+Im [Beispiel am bewegten Ast](tests/Measure-SupportEdge.ps1) mit 0,375 ms Versatz, Reihenfolge 2, Zyklus 0 und Kontakt 156 entfielen bereits sechs Einheiten auf drei unterwegs befindliche Signale. Selbst bei geringer Druckerwartung konnte die Schätzung nur bis auf sechs sinken. Tatsächlich fielen sieben Einheiten an. In diesem Beispiel erfordert das Auffüllen des Speichers 0,002279 J/kg. Nach Abschluss des Vorgangs nehmen die Wärme um 0,001424 J/kg zu und der Wasservorrat um 0,000142 mg/kg ab. In diese Bilanz gehen nur gemessene Ereignisse ein.
+
+[Messungen an Nervenendigungen zeigten den Zusammenhang zwischen Aktivität und lokalem ATP-Bedarf](https://pubmed.ncbi.nlm.nih.gov/24529383/). [Blaugenick-Sperlingspapageien passten Zehen und Krallen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Verdunstung bei Hitze untersucht](https://pubmed.ncbi.nlm.nih.gov/29440360/). Das Zeitfenster von 32 ms, die Signalgewichte und die Umrechnungen sind Modellannahmen. Uns fehlen entsprechende Messungen am Fuß des Graupapageis.
+
 ## Wie lange dauerte der Druckabfall?
 
 [Jeder Fuß](src/PlantarAfferents.cs) erfasst beim Eintreffen der Druckdaten zwei Zeitspannen. Wie lange liegt der erste ansteigende Impuls zurück? Wie weit lagen die letzten beiden Messungen auseinander? Die Summe liefert eine ungefähre Zeitskala für die Vorhersage. Wert und Zeitpunkt der nächsten Messung bleiben unbekannt.

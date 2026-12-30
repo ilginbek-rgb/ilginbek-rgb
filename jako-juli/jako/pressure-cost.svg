@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="508" viewBox="0 0 1030 508">
+<title>Δ MSE (%) · 0.375 ms | 0.875 ms</title>
+<rect width="1030" height="508" rx="18" fill="#121f2b"/>
+<g font-family="Arial, sans-serif" font-size="18" fill="#edf6fa">
+<text x="53" y="45" text-anchor="middle" font-size="17" fill="#edf6fa">Δ MSE</text>
+<text x="53" y="118" text-anchor="middle" font-size="18" fill="#edf6fa">0 · 0</text>
+<text x="53" y="160" text-anchor="middle" font-size="18" fill="#edf6fa">0 · 1</text>
+<text x="53" y="202" text-anchor="middle" font-size="18" fill="#edf6fa">0 · 2</text>
+<text x="53" y="244" text-anchor="middle" font-size="18" fill="#edf6fa">1 · 0</text>
+<path d="M21.000 217.000 L1009.000 217.000" stroke="#456277" stroke-width="1"/>
+<text x="53" y="286" text-anchor="middle" font-size="18" fill="#edf6fa">1 · 1</text>
+<text x="53" y="328" text-anchor="middle" font-size="18" fill="#edf6fa">1 · 2</text>
+<text x="53" y="370" text-anchor="middle" font-size="18" fill="#edf6fa">2 · 0</text>
+<path d="M21.000 343.000 L1009.000 343.000" stroke="#456277" stroke-width="1"/>
+<text x="53" y="412" text-anchor="middle" font-size="18" fill="#edf6fa">2 · 1</text>
+<text x="53" y="454" text-anchor="middle" font-size="18" fill="#edf6fa">2 · 2</text>
+<text x="261" y="44" text-anchor="middle" font-size="23" fill="#edf6fa">0.375 ms</text>
+<text x="97" y="78" text-anchor="middle" font-size="17" fill="#bad3df">-12%</text>
+<path d="M97.000 90.000 L97.000 477.000" stroke="#385365" stroke-width="1"/>
+<text x="207" y="78" text-anchor="middle" font-size="17" fill="#bad3df">-6%</text>
+<path d="M207.000 90.000 L207.000 477.000" stroke="#385365" stroke-width="1"/>
+<text x="317" y="78" text-anchor="middle" font-size="17" fill="#bad3df">0%</text>
+<path d="M317.000 90.000 L317.000 477.000" stroke="#9cb7ca" stroke-width="1"/>
+<text x="427" y="78" text-anchor="middle" font-size="17" fill="#bad3df">6%</text>
+<path d="M427.000 90.000 L427.000 477.000" stroke="#385365" stroke-width="1"/>
+<path d="M317.000 112.000 L159.610 112.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="159.610" cy="112" r="5" fill="#62dfcb"/>
+<text x="524" y="118" text-anchor="end" font-size="17" fill="#62dfcb">-8.585%</text>
+<path d="M317.000 154.000 L127.535 154.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="127.535" cy="154" r="5" fill="#62dfcb"/>
+<text x="524" y="160" text-anchor="end" font-size="17" fill="#62dfcb">-10.334%</text>
+<path d="M317.000 196.000 L150.626 196.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="150.626" cy="196" r="5" fill="#62dfcb"/>
+<text x="524" y="202" text-anchor="end" font-size="17" fill="#62dfcb">-9.075%</text>
+<path d="M317.000 238.000 L336.586 238.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="336.586" cy="238" r="5" fill="#ffb276"/>
+<text x="524" y="244" text-anchor="end" font-size="17" fill="#ffb276">+1.068%</text>
+<path d="M317.000 280.000 L347.031 280.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="347.031" cy="280" r="5" fill="#ffb276"/>
+<text x="524" y="286" text-anchor="end" font-size="17" fill="#ffb276">+1.638%</text>
+<path d="M317.000 322.000 L345.958 322.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="345.958" cy="322" r="5" fill="#ffb276"/>
+<text x="524" y="328" text-anchor="end" font-size="17" fill="#ffb276">+1.580%</text>
+<path d="M317.000 364.000 L373.529 364.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="373.529" cy="364" r="5" fill="#ffb276"/>
+<text x="524" y="370" text-anchor="end" font-size="17" fill="#ffb276">+3.083%</text>
+<path d="M317.000 406.000 L367.215 406.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="367.215" cy="406" r="5" fill="#ffb276"/>
+<text x="524" y="412" text-anchor="end" font-size="17" fill="#ffb276">+2.739%</text>
+<path d="M317.000 448.000 L389.385 448.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="389.385" cy="448" r="5" fill="#ffb276"/>
+<text x="524" y="454" text-anchor="end" font-size="17" fill="#ffb276">+3.948%</text>
+<text x="726" y="44" text-anchor="middle" font-size="23" fill="#edf6fa">0.875 ms</text>
+<text x="562" y="78" text-anchor="middle" font-size="17" fill="#bad3df">-1.2%</text>
+<path d="M562.000 90.000 L562.000 477.000" stroke="#385365" stroke-width="1"/>
+<text x="672" y="78" text-anchor="middle" font-size="17" fill="#bad3df">-0.6%</text>
+<path d="M672.000 90.000 L672.000 477.000" stroke="#385365" stroke-width="1"/>
+<text x="782" y="78" text-anchor="middle" font-size="17" fill="#bad3df">0%</text>
+<path d="M782.000 90.000 L782.000 477.000" stroke="#9cb7ca" stroke-width="1"/>
+<text x="892" y="78" text-anchor="middle" font-size="17" fill="#bad3df">0.6%</text>
+<path d="M892.000 90.000 L892.000 477.000" stroke="#385365" stroke-width="1"/>
+<path d="M782.000 112.000 L616.667 112.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="616.667" cy="112" r="5" fill="#62dfcb"/>
+<text x="989" y="118" text-anchor="end" font-size="17" fill="#62dfcb">-0.902%</text>
+<path d="M782.000 154.000 L609.455 154.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="609.455" cy="154" r="5" fill="#62dfcb"/>
+<text x="989" y="160" text-anchor="end" font-size="17" fill="#62dfcb">-0.941%</text>
+<path d="M782.000 196.000 L710.714 196.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="710.714" cy="196" r="5" fill="#62dfcb"/>
+<text x="989" y="202" text-anchor="end" font-size="17" fill="#62dfcb">-0.389%</text>
+<path d="M782.000 238.000 L780.575 238.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="780.575" cy="238" r="5" fill="#62dfcb"/>
+<text x="989" y="244" text-anchor="end" font-size="17" fill="#62dfcb">-0.008%</text>
+<path d="M782.000 280.000 L780.878 280.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="780.878" cy="280" r="5" fill="#62dfcb"/>
+<text x="989" y="286" text-anchor="end" font-size="17" fill="#62dfcb">-0.006%</text>
+<path d="M782.000 322.000 L781.019 322.000" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="781.019" cy="322" r="5" fill="#62dfcb"/>
+<text x="989" y="328" text-anchor="end" font-size="17" fill="#62dfcb">-0.005%</text>
+<path d="M782.000 364.000 L809.659 364.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="809.659" cy="364" r="5" fill="#ffb276"/>
+<text x="989" y="370" text-anchor="end" font-size="17" fill="#ffb276">+0.151%</text>
+<path d="M782.000 406.000 L800.983 406.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="800.983" cy="406" r="5" fill="#ffb276"/>
+<text x="989" y="412" text-anchor="end" font-size="17" fill="#ffb276">+0.104%</text>
+<path d="M782.000 448.000 L785.594 448.000" stroke="#ffb276" stroke-width="5"/>
+<circle cx="785.594" cy="448" r="5" fill="#ffb276"/>
+<text x="989" y="454" text-anchor="end" font-size="17" fill="#ffb276">+0.020%</text>
+</g>
+</svg>

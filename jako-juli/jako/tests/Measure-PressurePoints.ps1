@@ -1,5 +1,6 @@
 # Synthetic point samples only, using the default tissue path in an isolated build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost)
+if ($PressureCost) { $Cadence = $true }
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
@@ -17,6 +18,10 @@ foreach ($plan in $plans) {
     $stream = [Activator]::CreateInstance($foot,$true)
     $state = $memory.Invoke($stream,@(0))
     $last = $state.GetType().GetProperty('Last',$flags)
+    if ($PressureCost) {
+        $burst = $foot.GetMethod('Bursts',$flags).Invoke($stream,@(0))
+        $timing = $burst.GetType().GetField('Timing',$flags).GetValue($burst)
+    }
     # Plan 4 rotates rates between contacts, showing each triangle once
     # at each rate. Plan 5 alternates 1 and 16 ms within each contact.
     $count = if ($plan -eq 4) { 1536 } else { 384 }
@@ -62,6 +67,29 @@ foreach ($plan in $plans) {
             $row.SpanMs = if ($null -ne $estimate) { $estimate.GetType().GetField('SpanMs',$flags).GetValue($estimate) }
             $row.Timed = if ($row.Examples) { $estimate.GetType().GetField('Timed',$flags).GetValue($estimate) }
             $row.TimedMse = if ($row.Compared) { $state.GetType().GetProperty('TimedMse',$flags).GetValue($state,$null) }
+        }
+        if ($PressureCost) {
+            $cost = $timing.GetType().GetProperty('Last',$flags).GetValue($timing,$null)
+            $link = if ($null -ne $cost) { $cost.GetType().GetField('Pressure',$flags).GetValue($cost) }
+            foreach ($name in 'Onset','Start','Examples','Loaded','Incoming','Calibrated','Actual') {
+                $value = if ($null -ne $cost) { $cost.GetType().GetField($name,$flags).GetValue($cost) }
+                if ($name -eq 'Calibrated' -and !$row.CostExamples) { $value = $null }
+                if ($name -eq 'Loaded' -and $null -ne $value) { $value = [int]$value }
+                $row['Cost'+$name] = $value
+            }
+            if ($null -ne $link -and ($row.Onset -ne $row.CostOnset -or $row.Start -ne $row.CostStart)) {
+                throw 'Mismatched pressure and cost windows.'
+            }
+            foreach ($name in 'Examples','BiasOnly','WithPressure') {
+                $row['Linked'+$name] = if ($null -ne $link -and ($name -eq 'Examples' -or $row.LinkedExamples)) {
+                    $link.GetType().GetField($name,$flags).GetValue($link)
+                }
+            }
+            foreach ($name in 'PressureCompared','BeforeMse','BiasMse','PressureMse') {
+                $row[$name] = if ($name -eq 'PressureCompared' -or $row.PressureCompared) {
+                    $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null)
+                }
+            }
         }
         [pscustomobject]$row
     }

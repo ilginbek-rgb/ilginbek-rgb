@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yük taşıyan parmak sessiz kalabilir
+
+Yapay bir temas sırasında ayak modeli [parmakta basıncın süreceğini](biology.tr.md#basınç-sürerken-sinyaller-kesilirse) doğru tahmin etti. Ayrıca 20,15 birimlik duyu sinyali bekledi. Ölçülen maliyet sıfırdı.
+
+Basınç tahminini [kalan sinyallerin maliyetini öğrenen hesaba](research.tr.md#beklenen-basınç-maliyet-tahminine-yardım-ediyor-mu) bağladık. Ek bilgi altı ölçüm düzeninin beşinde hatayı azalttı. Hareketli dalda aynı temasları farklı sırayla sunmak sonucu tersine çevirebildi. Açık kaynaktaki izleme paneli üç tahminin hatalarını birlikte gösteriyor. Canlı oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Ayaktan gelen sinyal kaç milisaniyelik?
 
 Aynı basınç düşüşü bir milisaniyede de gerçekleşebilir, on altı milisaniyede de. [Ayak modeli artık bu zamanlamadan da öğreniyor](biology.tr.md#basınç-düşüşü-ne-kadar-sürdü). Hâlâ yük taşıyan parmakların ne kadarının bir sonraki ölçümde basınç hissedeceğini kestiriyor. Panelde yeni tahminin hatası eskilerin yanında görünüyor.

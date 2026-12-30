@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A toe under load can go quiet
+
+In one synthetic contact, the foot model correctly predicted that [the toe would still carry pressure](biology.md#when-pressure-outlasts-the-pulses). It also expected another 20.15 units of sensory activity. The count was zero.
+
+We connected the pressure prediction to [the estimate of how much signalling remains](research.md#does-expected-pressure-help-estimate-the-cost). The extra information helped in five of six sampling schedules. On the moving branch, changing the order of the same impacts could reverse the result. The public source shows the errors of all three estimates in the observation panel. The running session and movement decisions stayed unchanged.
+
 ## 30 December 2026 · How old is the signal from the foot?
 
 The same pressure drop can take one millisecond or sixteen. [The foot model now learns from that timing](biology.md#how-long-did-the-pressure-drop-take). It predicts how many of the toes still under load will feel pressure at the next reading. The panel shows the error alongside the earlier estimates.
