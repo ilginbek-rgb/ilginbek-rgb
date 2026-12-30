@@ -1148,7 +1148,11 @@ namespace Tunek
             return FirstChange(before,next,hz,grid,out intercept);
         }
         static RoomTravel.MovingGate.Bounds FirstChange(double[] before,double next,int hz,double grid,out double hi){
-            double lo=double.NegativeInfinity;hi=double.PositiveInfinity;
+            double lo;
+            return FirstChange(before,next,hz,grid,out hi,out lo);
+        }
+        static RoomTravel.MovingGate.Bounds FirstChange(double[] before,double next,int hz,double grid,out double hi,out double lo){
+            lo=double.NegativeInfinity;hi=double.PositiveInfinity;
             const double tolerance=1e-10;
             for(int i=0;i<before.Length;i++){
                 double t=(i+1-before.Length)/(double)hz;
@@ -1273,7 +1277,85 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The acceleration change can begin anywhere from issue to the
+        // first report h. Bound its magnitude by limit in this fixture.
+        // Work in coordinates with the nominal drift and curvature removed.
+        static double DelayedFloor(double lo,double hi,double lowerReport,double h,double extra,double limit){
+            if(!(h>0&&extra>=0&&limit>0&&lo<=hi))throw new ArgumentException("Onset interval");
+            double y=Math.Max(lowerReport,lo-.5*limit*h*h);
+            if(y>hi){
+                // Positive displacement grows least for the earliest onset.
+                double ratio=1+extra/h;
+                return hi+(y-hi)*ratio*ratio;
+            }
+            // For a negative change with duration q by h, half the
+            // magnitude times q^2 cannot exceed hi-y. The largest possible
+            // speed loss at h is therefore limit times the duration below.
+            double duration=Math.Min(h,Math.Sqrt(2*(hi-y)/limit));
+            return y-limit*extra*(duration+.5*extra);
+        }
+        static double[][] DelayedChangeRows(){
+            var rows=new List<double[]>();
+            foreach(var r in AfterReportRows()){
+                int hz=(int)r[1];double h=1.0/hz;
+                if(r[12]<=h)continue;
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],gap=r[6],delta=r[7];
+                Func<double,double> read=x=>grid>0?side*Math.Round(side*x/grid)*grid:x;
+                var rail=new double[hz/10+1];var bird=new double[rail.Length];
+                for(int i=0;i<rail.Length;i++){
+                    double u=(i+1-rail.Length)/(double)hz;
+                    rail[i]=read(40+gap+2*u-100*u*u);
+                    bird[i]=read((speed+2)*u-.5*(a+200)*u*u);
+                }
+                var past=new double[3];
+                for(int i=0;i<3;i++){
+                    int k=i*hz/20;
+                    past[i]=rail[k]-bird[k]-40;
+                }
+                foreach(double lag in new[]{0,1,2,3,3.7,4,5,6,7,7.3,8,9,10}){
+                    double extra=lag*.001,at=h+extra;
+                    double top=PointCeiling(bird,hz,grid,at);
+                    double nominal=2*at-100*at*at;
+                    for(int step=0;step<=4;step++){
+                        // The onset and true acceleration enter the synthetic
+                        // measurement and score only, never the estimate.
+                        double onset=.25*step*h,q=h-onset;
+                        double next=read(40+gap+2*h-100*h*h+.5*delta*q*q);
+                        double high,low;
+                        var b=FirstChange(rail,next,hz,grid,out high,out low);
+                        if(!b.Valid)throw new Exception("Inconsistent report");
+                        double change=b.Sign>0?b.Low:b.Sign<0?b.High:0;
+                        double predicted=RoomTravel.MovingGate.CrossingDelay(r[9],r[10],r[11]+change).Value;
+                        bool available=b.Sign!=0&&at<Math.Min(predicted,r[12]);
+                        double old=Math.Max(RemainingFloor(past,grid,b.Low,at),
+                            high+nominal+.5*b.Low*at*at-top-40);
+                        double y=next-(2*h-100*h*h)-grid*.5-1e-10;
+                        double floor=DelayedFloor(low,high,y,h,extra,400)+nominal-top-40;
+                        double remaining=gap-speed*at+.5*a*at*at+.5*delta*(at-onset)*(at-onset);
+                        rows.Add(new[]{side,(double)hz,grid,speed,a,r[5],delta,lag,step*.25,at,
+                            old,floor,remaining,available?1:0,available&&old>0?1:0,available&&floor>0?1:0});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DelayedChangeChecks(){
+            var rows=DelayedChangeRows();
+            int bad=0,late=0,kept=0,added=0,dropped=0;
+            foreach(var r in rows){
+                if(r[10]>r[12]+1e-9)bad++;
+                if(r[14]==1&&r[12]<=0)late++;
+                if(r[15]==1)kept++;
+                if(r[14]>r[15])dropped++;
+                if(r[14]<r[15])added++;
+                if(r[11]>r[12]+1e-9||r[15]==1&&r[12]<=0||r[8]==1&&r[13]!=0)
+                    throw new Exception("Onset margin "+string.Join(" ",r));
+            }
+            Check(rows.Length==35100&&bad==2270&&late==8&&kept==5448&&added==10&&dropped==18,
+                "Dal ivmesi daha geç değiştiğinde 35.100 hesapta yeni alt sınır geç kalmış öneriyi kabul etmiyor");
+        }
         static void JointMarginChecks(){
+            DelayedChangeChecks();
             var rows=JointMarginRows();
             int retained=0,added=0,late=0;
             double prior=0,current=0;

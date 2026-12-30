@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was vom Anblick eines Gegenstands bleibt
+
+Eine Aufnahme von kurz vor einem Wort konnte erst nach dem Verschwinden des Gegenstands ausgewertet werden. Manchmal ging dadurch die Verbindung zwischen Wort und [Merkmalen des Gegenstands](research.de.md#das-aussehen-bei-wortbeginn) verloren. In vier Fällen bleiben die früheren Belege jetzt erhalten. Die übrigen 76 Ergebnisse blieben gleich.
+
+Die [Anzeige zur Fußsohle](biology.de.md#zwei-ballen-unter-gleicher-gesamtlast) zeigt jetzt, wann die nachgeschalteten Nervenzellen feuern. Bei einer separaten [Berechnung zur bewegten Stange](research.de.md#wenn-sich-die-beschleunigung-zwischen-zwei-messungen-ändert) kamen acht Meldungen zu spät. Alle Eingaben waren künstlich. Beide laufenden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Was war vor der Unterbrechung zu sehen?
 
 Wir haben die andere Seite des [Sichtproblems](research.de.md#der-erste-blick-nach-einer-unterbrechung) korrigiert. Manchmal hatte die Kamera bereits zwei Bilder aufgenommen, bevor der Gegenstand verschwand. Bei später Verarbeitung ging Jako die zweite Beobachtung verloren. [Beide Bilder bestätigen jetzt gemeinsam eine frühere Begegnung](research.de.md#zwei-bilder-vor-der-unterbrechung). Sie belegen keine Rückkehr.

@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Das Aussehen bei Wortbeginn
+
+[Kapitel 4 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) behandelt Farbe und Form getrennt. Bei [einem Versuch mit Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/) kennzeichneten zwei Merkmale einen von sieben Gegenständen. Gefragt war ein drittes. Wir prüfen eine Voraussetzung. Bleibt ein Wort mit dem Aussehen eines eindeutig zugeordneten Gegenstands verbunden, wenn dieser aus dem Blick gerät?
+
+Zwei Bilder bestätigten den Gegenstand 3,75 und 2,50 Sekunden vor dem Wort. Das dritte, identische Bild entstand 1,25 Sekunden davor. Die Sicht endete 0,25 Sekunden nach Wortbeginn. Traf das dritte Bild erst 0,875 Sekunden nach Wortbeginn ein, behielt der [bisherige Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3d1da257eed66f8add7ff05276ad4caa304868c2/jako-juli/jako/src/LanguageMemory.cs#L563-L570) das Gewicht für die Klasse von 0,846. Die Gewichte für Merkmale und Begriff fielen jeweils von eins auf null.
+
+Das [Wortgedächtnis](src/LanguageMemory.cs) hält während der Zustellfrist kurz die Messwerte der bestätigten Oberfläche fest. Position, Ausdehnung, Umriss und Merkmale des verspäteten Bildes müssen übereinstimmen. Dann bleiben beide Gewichte bei eins. Der Gegenstand bleibt außer Sicht, das Wort zählt einmal und es werden keine Bildpunkte gespeichert.
+
+[80 Fälle mit `-PriorFeature` ausgeben](tests/Measure-SightForecast.ps1). Bei unveränderter Oberfläche stimmen jetzt alle acht Ergebnisse unabhängig von der Reihenfolge der Verarbeitung überein. In den 36 verzögerten Kontrollfällen erhielten die Merkmale kein Gewicht, etwa bei Farbwechsel, Verschiebung, mehrdeutiger Sicht oder Verschwinden vor dem Wort. Daraus lässt sich kein Sprachverständnis ableiten.
+
+## Wenn sich die Beschleunigung zwischen zwei Messungen ändert
+
+[Versuche mit Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchten die Landung auf einer schwingenden Stange. In einer getrennten Geometrieprüfung fragen wir, was sich aus zwei Positionsmessungen ableiten lässt. Die frühere Rechnung setzte die Änderung der Beschleunigung zum Zeitpunkt der Vorhersage an. Bei späterem Beginn kann dieselbe Verschiebung eine größere Geschwindigkeitsänderung verbergen.
+
+Bei 80 Hz änderte sich die Beschleunigung 3,125 ms nach der Vorhersage. Die nächste Meldung traf einschließlich 7,3 ms Verzögerung nach 19,8 ms ein. Die alte Rechnung ergab noch 0,00151 px Abstand. Der Punkt war bereits 0,01000 px über die Grenze hinaus.
+
+Die neue Untergrenze erlaubt eine einmalige konstante Änderung um bis zu ±400 px/s² zu einem beliebigen Zeitpunkt bis zur nächsten Aufnahme. Dieselbe gerundete Position begrenzt den Geschwindigkeitsverlust bis zur Zustellung. [Ausgabe mit `-DelayedChange`](tests/Measure-SupportEdge.ps1). Wir verglichen 540 Anflüge, 13 Verzögerungen und fünf mögliche Zeitpunkte pro Intervall.
+
+| In 35.100 Fällen | Frühere Annahme | Unbekannter Beginn |
+|---|---:|---:|
+| Abstand überschätzt | 2.270 | 0 |
+| Meldungen angenommen | 5.456 | 5.448 |
+| Bei Annahme schon über der Grenze | 8 | 0 |
+
+18 Meldungen entfielen, zehn rechtzeitige kamen hinzu. Der Grenzwert ist eine Modellannahme. Die Flugsteuerung verwendet diese Rechnung nicht.
+
 ## Zwei Bilder vor der Unterbrechung
 
 [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) und [eine Studie zu versteckten Gegenständen bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) regen dazu an, Erinnerung und aktuelle Sichtbarkeit zu trennen. Unsere Prüfung geht einer engeren Frage nach. Kann die späte Verarbeitung des zweiten Bildes eine Begegnung aus der Wertung nehmen, obwohl beide Bilder bei freier Sicht entstanden?

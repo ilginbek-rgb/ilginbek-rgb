@@ -90,6 +90,7 @@ namespace Tunek
             var paired=units.ReleaseAt(4.5,0,0).Value;
             bool visible=read(true).Contains("Kısa süreli sinaps")&&!read(false).Contains("Kısa süreli sinaps")&&
                 read(true).Contains("Sürekli bası")&&read(true).Contains("Düşük eşik")&&
+                read(true).Contains("İki ayakta ara nöronlar")&&!read(false).Contains("İki ayakta ara nöronlar")&&
                 read(true).Contains("Parmak 1–4")&&read(true).Contains("İlk artış atımı")&&
                 !read(false).Contains("Parmak 1–4")&&!read(false).Contains("İlk artış atımı")&&
                 read(true).Contains("Yüksek eşik")&&!read(false).Contains("Sürekli bası")&&!read(false).Contains("Yüksek eşik")&&

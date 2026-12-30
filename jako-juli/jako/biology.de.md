@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Ballen unter gleicher Gesamtlast
+
+An jedem Fuß verschoben wir den Druckverlauf an einem von zwei Ballen zeitlich. Beide Verläufe waren dreieckig und reichten von 0,1 bis 0,9. In den letzten 250 ms eines 750 ms langen Durchlaufs ergaben beide Beispiele eine Drucksumme von 499,4. Es wurden 112 Impulse gesendet und 116 empfangen. Einige konnten bereits vor dem Zeitfenster unterwegs sein.
+
+![Bei 5 und 30 ms Versatz lieferte Modell A 8 und 0 Impulse, Modell B 30 und 32.](pad-timing.svg)
+
+Die durchgezogene und die gestrichelte Linie zeigen den Druck mit einer Periode von 64 ms. Punktpaare markieren gleichzeitige Impulse der beiden nachgeschalteten Zellen. Σ zählt beide Füße. A rechnet mit fester, B mit aktivitätsabhängiger Erholung. Die Varianten werden getrennt ausgewertet.
+
+| Versatz und Modell | Impulse | Aktive ms | Erster bis letzter Impuls, ms | Energie über Grundwert, Modelleinheiten | Gespeicherte Wärme, J/kg | Wasserbilanz, mg/kg |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 ms A | 8 | 4 | 3–197 | 357,212 | 0,274710 | +0,010901 |
+| 30 ms A | 0 | 0 | — | 353,212 | 0,273733 | +0,010779 |
+| 5 ms B | 30 | 15 | 9–245 | 373,888 | 0,278781 | +0,011410 |
+| 30 ms B | 32 | 16 | 4–244 | 374,888 | 0,279025 | +0,011441 |
+
+[240 Druckverläufe mit `-PressurePhase` ausgeben](tests/Measure-Release.ps1). Bei Perioden von 16, 32, 64 und 128 ms erfassten wir jede Millisekunde. 49 Paare hatten dieselbe Periode, Drucksumme und Zahl gesendeter und eingetroffener Impulse. Bei 39 unterschied sich die Antwort in mindestens einem Modell. Die [Energiebilanz](src/HeatWaterBalance.cs) hält die Verdunstung konstant. Sie veranschlagt 1 pro Sendung, 2 pro Ankunft, 0,25 pro Freisetzungseinheit und 0,5 pro nachgeschaltetem Impuls.
+
+Die [schreibgeschützte Fußanzeige](src/CareReading.cs) zählt Impulse und aktive Millisekunden für beide Füße zusammen. Die Zeiten laufen im jüngsten Fenster von 1 bis 250. „Atım yok“ bedeutet, dass im gemessenen Intervall kein Impuls auftrat. Bei veralteten Daten fehlen die Zeitangaben.
+
+[Messungen am Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/) und [Wärme- und Wasserbilanzen zweier australischer Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) dienen zum Vergleich. Keine der Arbeiten liefert diese Parameter für die Füße von Graupapageien.
+
 ## Eine Millisekunde Unterschied
 
 Vier simulierte Zehenballen sendeten zusammen 100 Impulse. Pro Fuß versorgten zwei aktive Ballen eine gemeinsame Schaltzelle. Die Signale wiederholten sich alle 16 ms. Wir verschoben die zweite Impulsfolge jedes Fußes bei gleichbleibender Impulszahl und gleicher Summe der Freisetzungsgewichte.

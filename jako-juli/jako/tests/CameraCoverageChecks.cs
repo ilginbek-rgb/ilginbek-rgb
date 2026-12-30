@@ -173,6 +173,52 @@ namespace Tunek
         }
         // Two captures precede an interruption. Only processing order
         // changes. The final row of the time grid can settle after Learn.
+        static double[][] PriorFeatureRows(){
+            var rows=new List<double[]>();
+            for(int scene=0;scene<10;scene++)
+            foreach(bool slow in new[]{false,true})foreach(bool timed in new[]{false,true})
+            foreach(bool late in new[]{false,true}){
+                var b=Fresh();var s=b.Attention.Language;
+                Action<double> original=t=>{
+                    At(b,CoverageOrigin+t);CameraView(b,new[]{CoverItem(41,1,1)});
+                };
+                if(scene!=7)original(-3.75);
+                original(-2.5);
+                Action<double> last=when=>{
+                    At(b,CoverageOrigin+when);
+                    var item=CoverItem(41,scene==1?2:1,scene==2?2:1,scene==3?0:50);
+                    if(scene==3)item.X=-.85;
+                    if(scene==5)item.Clipped=true;
+                    var items=scene==4?new[]{item,CoverItem(55,2,1,100)}:scene==6?new RoomItem[0]:new[]{item};
+                    var stamp=CameraEpoch.AddSeconds(CoverageOrigin-1.25);
+                    s.See(b,new RoomObservation(items,scene==8,false),stamp,
+                        stamp.AddSeconds(when+1.25),null);
+                };
+                if(!late)last(-1.25);
+                Action<double> hide=t=>{
+                    At(b,CoverageOrigin+t);s.RestrictSight(CoverFrame(CoverageOrigin+t,.14),b);
+                    At(b,CoverageOrigin+t+.25);s.RestrictSight(CoverFrame(CoverageOrigin+t+.25,0),b);
+                };
+                if(scene==9)hide(-.5);
+                At(b,CoverageOrigin);
+                var word=timed?s.Begin(b,"s",clock:new WordClock(CoverageOrigin,0,0,1)):s.Begin(b,"s");
+                var words=new List<HeardWord>{timed?TimedSymbol('x',.1,.7):Symbol('x')};
+                bool qualified=word.Example!=null&&word.Field!=null;
+                if(!slow)s.Recognized(b,word,words);
+                if(scene!=9)hide(.25);
+                if(late)last(.875);
+                int visible=s.VisibleKinds(b.ObservationTime).Count(k=>k==41);
+                CoverageFrame(b,1.5);CoverageFrame(b,3.75);CoverageFrame(b,6);
+                At(b,CoverageOrigin+10);
+                if(slow)s.Recognized(b,word,words);
+                s.Tick(b);
+                var w=Learned(b,'x');
+                rows.Add(new[]{(double)scene,slow?1:0,timed?1:0,late?1:0,qualified?1:0,visible,
+                    w.Voice.Heard,w.Attributes.Mass,w.Concepts.Mass,w.Scenes[TrendCue],
+                    b.Mind.Language.ReceptivePool.Present[TrendCue]});
+            }
+            return rows.ToArray();
+        }
         static double[][] PriorSightRows(){
             var rows=new List<double[]>();
             for(int mode=0;mode<5;mode++)
@@ -266,7 +312,23 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void PriorFeatureChecks(){
+            var rows=PriorFeatureRows();
+            int retained=0;
+            foreach(var r in rows){
+                if(r[6]!=1)throw new Exception("Acoustic count");
+                if(r[0]==0){
+                    if(r[4]!=1||r[5]!=0||r[7]!=1||r[8]!=1||r[10]!=1||
+                        !Near(r[9],.18+.82*Math.Exp(-3.75/18)))throw new Exception("Frozen evidence");
+                    retained++;
+                }else if(r[3]==1&&(r[5]!=0||r[7]!=0||r[8]!=0))
+                    throw new Exception("Unqualified surface "+string.Join(" ",r));
+            }
+            Check(rows.Length==80&&retained==8,
+                "Sözcükten sonra kaybolan tek yüzeyde eski ölçüm korunuyor, çelişkili veya eksik kare özellik kazandırmıyor");
+        }
         static void PriorSightChecks(){
+            PriorFeatureChecks();
             var rows=PriorSightRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

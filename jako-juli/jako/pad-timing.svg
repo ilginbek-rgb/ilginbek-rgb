@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="465" viewBox="0 0 968 465" role="img" aria-labelledby="heading">
+  <title id="heading">Two triangular loads, period 64 ms, offset 5 or 30 ms. Fixed recovery produces eight or zero spikes. Activity-dependent recovery produces 30 or 32. Each pair of dots represents both feet firing together.</title>
+  <rect width="968" height="465" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#20394e" font-size="18">
+    <text x="53" y="34" text-anchor="middle" fill="#20394e" font-size="18" font-weight="bold">ms</text>
+    <text x="918" y="34" text-anchor="middle" fill="#20394e" font-size="21" font-weight="bold">Σ</text>
+    <path d="M116 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="116" y="34" text-anchor="middle" fill="#20394e" font-size="18">0</text>
+    <path d="M266 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="266" y="34" text-anchor="middle" fill="#20394e" font-size="18">50</text>
+    <path d="M416 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="416" y="34" text-anchor="middle" fill="#20394e" font-size="18">100</text>
+    <path d="M566 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="566" y="34" text-anchor="middle" fill="#20394e" font-size="18">150</text>
+    <path d="M716 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="716" y="34" text-anchor="middle" fill="#20394e" font-size="18">200</text>
+    <path d="M866 47V437" stroke="#c4cfce" stroke-dasharray="3 5"/>
+    <text x="866" y="34" text-anchor="middle" fill="#20394e" font-size="18">250</text>
+    <text x="56" y="97" text-anchor="middle" fill="#20394e" font-size="19" font-weight="bold">+5 ms</text>
+    <path d="M116 93L167 127L263 63L359 127L455 63L551 127L647 63L743 127L839 63L866 81" stroke="#b74623" stroke-width="3.2" stroke-linejoin="round" fill="none" stroke-dasharray="8 4"/>
+    <path d="M116 103L152 127L248 63L344 127L440 63L536 127L632 63L728 127L824 63L866 91" stroke="#006c65" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
+    <text x="56" y="161" text-anchor="middle" fill="#20394e" font-size="20" font-weight="bold">A</text>
+    <text x="918" y="161" text-anchor="middle" fill="#20394e" font-size="22" font-weight="bold">8</text>
+    <path d="M116 154H866" stroke="#d4d7d4"/>
+    <path d="M125 149h0.1M125 159h0.1M308 149h0.1M308 159h0.1M497 149h0.1M497 159h0.1M707 149h0.1M707 159h0.1" stroke="#20394e" stroke-linecap="round" stroke-width="7"/>
+    <text x="56" y="205" text-anchor="middle" fill="#006c65" font-size="20" font-weight="bold">B</text>
+    <text x="918" y="205" text-anchor="middle" fill="#006c65" font-size="22" font-weight="bold">30</text>
+    <path d="M116 198H866" stroke="#d4d7d4"/>
+    <path d="M143 193h0.1M143 203h0.1M209 193h0.1M209 203h0.1M260 193h0.1M260 203h0.1M302 193h0.1M302 203h0.1M344 193h0.1M344 203h0.1M404 193h0.1M404 203h0.1M455 193h0.1M455 203h0.1M497 193h0.1M497 203h0.1M542 193h0.1M542 203h0.1M611 193h0.1M611 203h0.1M659 193h0.1M659 203h0.1M701 193h0.1M701 203h0.1M752 193h0.1M752 203h0.1M809 193h0.1M809 203h0.1M851 193h0.1M851 203h0.1" stroke="#006c65" stroke-linecap="round" stroke-width="7"/>
+    <text x="56" y="294" text-anchor="middle" fill="#20394e" font-size="19" font-weight="bold">+30 ms</text>
+    <path d="M116 280L146 260L242 324L338 260L434 324L530 260L626 324L722 260L818 324L866 292" stroke="#b74623" stroke-width="3.2" stroke-linejoin="round" fill="none" stroke-dasharray="8 4"/>
+    <path d="M116 300L152 324L248 260L344 324L440 260L536 324L632 260L728 324L824 260L866 288" stroke="#006c65" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
+    <text x="56" y="358" text-anchor="middle" fill="#20394e" font-size="20" font-weight="bold">A</text>
+    <text x="918" y="358" text-anchor="middle" fill="#20394e" font-size="22" font-weight="bold">0</text>
+    <path d="M116 351H866" stroke="#d4d7d4"/>
+    <text x="56" y="402" text-anchor="middle" fill="#006c65" font-size="20" font-weight="bold">B</text>
+    <text x="918" y="402" text-anchor="middle" fill="#006c65" font-size="22" font-weight="bold">32</text>
+    <path d="M116 395H866" stroke="#d4d7d4"/>
+    <path d="M128 390h0.1M128 400h0.1M173 390h0.1M173 400h0.1M221 390h0.1M221 400h0.1M272 390h0.1M272 400h0.1M317 390h0.1M317 400h0.1M365 390h0.1M365 400h0.1M413 390h0.1M413 400h0.1M461 390h0.1M461 400h0.1M509 390h0.1M509 400h0.1M554 390h0.1M554 400h0.1M605 390h0.1M605 400h0.1M653 390h0.1M653 400h0.1M704 390h0.1M704 400h0.1M749 390h0.1M749 400h0.1M800 390h0.1M800 400h0.1M848 390h0.1M848 400h0.1" stroke="#006c65" stroke-linecap="round" stroke-width="7"/>
+    <path d="M25 231H943" stroke="#bdc7c3"/>
+  </g>
+</svg>

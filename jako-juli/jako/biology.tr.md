@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı toplam yük altında iki parmak yastığı
+
+Her ayakta iki parmak yastığından birine gelen basıncın zamanını kaydırdık. İki basınç da 0,1 ile 0,9 arasında üçgen dalga biçiminde değişti. 750 ms süren hesabın son 250 ms’sinde aşağıdaki iki örneğin de basınç toplamı 499,4 oldu. 112 sinyal çıktı, 116 sinyal ulaştı. Gelenler arasında ölçüm aralığından önce yola çıkanlar da olabiliyor.
+
+![5 ve 30 ms kaydırmada A modeli sırasıyla 8 ve 0, B modeli 30 ve 32 atım üretti.](pad-timing.svg)
+
+Düz ve kesikli çizgiler 64 ms aralıkla tekrarlanan iki basıncı gösteriyor. Üst üste iki nokta, sol ve sağ ayaktaki ara nöronların aynı anda ürettiği atımlar. Σ iki ayağın toplamı. A’da toparlanma sabit, B’de etkinliğe bağlı. İki model ayrı hesaplanıyor.
+
+| Gecikme ve model | Atım | Atım olan ms sayısı | İlk ve son atım, ms | Taban üstü enerji, model birimi | Depolanan ısı, J/kg | Net su, mg/kg |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 ms A | 8 | 4 | 3–197 | 357,212 | 0,274710 | +0,010901 |
+| 30 ms A | 0 | 0 | — | 353,212 | 0,273733 | +0,010779 |
+| 5 ms B | 30 | 15 | 9–245 | 373,888 | 0,278781 | +0,011410 |
+| 30 ms B | 32 | 16 | 4–244 | 374,888 | 0,279025 | +0,011441 |
+
+[240 basınç dizisini `-PressurePhase` ile incele](tests/Measure-Release.ps1). 16, 32, 64 ve 128 ms’lik döngülerde her milisaniyede bir ölçüm aldık. Döngü süresi, basınç toplamı, çıkan ve ulaşan sinyal sayıları eşit olan 49 çift bulduk. Bu çiftlerden 39’unda en az bir modelin atım sayısı değişti. [Enerji hesabında](src/HeatWaterBalance.cs) buharlaşmayı sabit tuttuk. Sinyal çıkışına 1, varışına 2, her salım birimine 0,25 ve her ara nöron atımına 0,5 birim maliyet verdik.
+
+[Salt okunur ayak paneli](src/CareReading.cs) iki ayaktaki atımları ve atım görülen ayrı milisaniyeleri sayıyor. İlk ve son atımın zamanı en yakın 250 ms’lik aralıkta 1’den 250’ye kadar gösteriliyor. “Atım yok” ölçüm yapıldığı ve atım görülmediği anlamına geliyor. Güncel ölçüm yoksa zaman bilgisi gösterilmiyor.
+
+[Ördek gagasındaki sinir kayıtları](https://pubmed.ncbi.nlm.nih.gov/36607222/) ile [iki Avustralya papağanı türünün ısı ve su ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) karşılaştırma sağlıyor. Bu çalışmalar Afrika grisinin ayakları için bu sayısal değerleri vermiyor.
+
 ## Bir milisaniye farkla iki ayrı sonuç
 
 Dört sanal parmak yastığı toplam 100 atım gönderdi. Her ayakta etkin iki yastığın sinyalleri bir ara nöronda birleşti. Girdiler 16 milisaniyede bir tekrarlandı. Her ayaktaki ikinci atım dizisini zaman içinde kaydırdık. Atım sayısı ve toplam salım ağırlığı aynı kaldı.

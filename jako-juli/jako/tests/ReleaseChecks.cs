@@ -643,7 +643,70 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double PadTriangle(int ms,int period){
+            int t=(ms+period)%period;
+            return .1+.8*(2*Math.Min(t,period-t)/(double)period);
+        }
+        // Begin at the equilibrium of the initial sample. Shift the load,
+        // not an already generated spike train. Compare only ticks 501–750.
+        static double[][] PressurePhaseRows(){
+            var rows=new List<double[]>();
+            foreach(int period in new[]{16,32,64,128})for(int lag=0;lag<period;lag++){
+                var pads=new PlantarAfferents();
+                var load=new double[PlantarAfferents.Pads];
+                double input=0;
+                for(int ms=0;ms<=750;ms++){
+                    load[0]=load[GripMemory.Pads]=PadTriangle(ms,period);
+                    load[1]=load[GripMemory.Pads+1]=PadTriangle(ms-lag,period);
+                    if(ms>500)input+=2*(load[0]+load[1]);
+                    pads.Observe(ms*.001,load);
+                }
+                var totals=pads.ReleaseAt(.75,0,0).Value;
+                totals.Include(pads.ReleaseAt(.75,1,0).Value);
+                var a=pads.TonicArrivals(.75).Value;
+                foreach(bool activity in new[]{false,true}){
+                    var relay=activity?a.ActivityRelay:a.FixedRelay;
+                    var energy=HeatWaterBalance.SensoryWindow(totals,activity,SensoryFlux(),.5,4,.5,
+                        ReserveUnit,2*ReserveUnit,.25*ReserveUnit,.5*ReserveUnit);
+                    int active=0,first=0,last=0;
+                    for(int i=501;i<=750;i++){
+                        var pulse=pads.ReleaseTick(i,0,0);pulse.Include(pads.ReleaseTick(i,1,0));
+                        if((activity?pulse.ActivityPulses:pulse.RelayPulses)==0)continue;
+                        if(active++==0)first=i-500;
+                        last=i-500;
+                    }
+                    if(relay.Pulses!=(activity?totals.ActivityPulses:totals.RelayPulses)||
+                        relay.FirstMs.GetValueOrDefault()!=first||relay.LastMs.GetValueOrDefault()!=last||
+                        relay.ActiveMs!=active||a.Total!=totals.Arrivals||a.Emitted!=totals.Emitted)
+                        throw new Exception("Rolling relay read");
+                    rows.Add(new[]{(double)period,lag,activity?1:0,input,a.Emitted,a.Total,
+                        activity?totals.ActivitySum:totals.Sum,relay.Pulses,active,first,last,
+                        (energy.MetabolicJ.Value-.5)/ReserveUnit,energy.StoredJ.Value,energy.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PressurePhaseChecks(){
+            var rows=PressurePhaseRows();
+            int silent=0,fixedCount=0,activeCount=0;
+            foreach(var r in rows){
+                if(r[7]==0)silent++;
+                if(r[2]==0)fixedCount+=(int)r[7];else activeCount+=(int)r[7];
+                if(!Near(r[11],r[4]+2*r[5]+.25*r[6]+.5*r[7])||!Near(r[12],.1875+r[11]*ReserveUnit)||
+                    !Near(r[13],r[11]*ReserveUnit/8))throw new Exception("Load balance");
+            }
+            Check(rows.Length==480&&silent==100&&fixedCount==692&&activeCount==7124,
+                "240 bası dizisinde iki ayak aynı milisaniyede birleşiyor, iki toparlanma modelinin zamanları ayrı kalıyor");
+            var quiet=new PlantarAfferents.RelayTiming();
+            bool empty=CareReading.RelayLine(quiet)=="Atım yok";
+            quiet.Add(17,2);
+            string single=CareReading.RelayLine(quiet);
+            quiet.Add(250,1);
+            Check(empty&&single=="17. ms’de 2 atım"&&CareReading.RelayLine(quiet)=="17. ve 250. ms · 2 ayrı ms içinde 3 atım",
+                "Sessizlik, eşzamanlı iki atım ve aralıklı yanıt panelde ayırt ediliyor");
+        }
         static void DigitPhaseChecks(){
+            PressurePhaseChecks();
             var rows=DigitPhaseRows();double[] sync=null;
             int[] up=new int[2],down=new int[2];
             foreach(var r in rows){

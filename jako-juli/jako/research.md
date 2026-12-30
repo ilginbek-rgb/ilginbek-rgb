@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What the object looked like at word onset
+
+[Chapter 4 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) separates questions of colour and shape. In [one experiment with Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/), two properties identified one of seven objects and the question asked about a third. Our test concerns a prerequisite. Can a word keep its link to the appearance of one unambiguous object after it leaves view?
+
+Two frames confirmed the object 3.75 and 2.50 seconds before the word. A third, identical frame was captured 1.25 seconds before it. The view closed 0.25 seconds after word onset. When the third frame arrived 0.875 seconds after onset, the [earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3d1da257eed66f8add7ff05276ad4caa304868c2/jako-juli/jako/src/LanguageMemory.cs#L563-L570) kept the class association at 0.846 but reduced the feature and concept weights from one each to zero.
+
+[Word memory](src/LanguageMemory.cs) briefly retains measurements of the confirmed surface during the delivery allowance. The delayed frame must match its position, extent, contour and attributes. A match preserves the original weights of one each. The object stays out of view, the word counts once and no pixels are retained.
+
+[Export 80 cases with `-PriorFeature`](tests/Measure-SightForecast.ps1). All eight matching cases now agree across delivery and decoding orders. No feature vote appeared in the 36 delayed controls, including changed colour, displacement, ambiguous views and loss before the word. This check cannot establish comprehension.
+
+## When the branch changes speed between readings
+
+[Experiments with lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) studied landing on a swinging perch. Our separate geometry test asks what can be inferred from two position readings. The previous calculation placed the acceleration change at forecast time. If the change began later, the same measured displacement could conceal a larger change in speed.
+
+At 80 Hz, the change in acceleration began 3.125 ms after the forecast. The next reading arrived at 19.8 ms, including 7.3 ms of delay. The previous calculation allowed another 0.00151 px. The point had already crossed by 0.01000 px.
+
+The new lower bound permits one constant change of up to ±400 px/s² anywhere before the next capture. It uses the same rounded position to bound speed loss during delivery. [Export with `-DelayedChange`](tests/Measure-SupportEdge.ps1). We checked 540 approaches, 13 delays and five possible start times per interval.
+
+| Across 35,100 cases | Earlier assumption | Uncertain onset |
+|---|---:|---:|
+| Gap overstated | 2,270 | 0 |
+| Updates accepted | 5,456 | 5,448 |
+| Already across when accepted | 8 | 0 |
+
+The new calculation excluded 18 updates and recovered 10 timely ones. The limit is a simulation assumption. The flight controller does not use this experiment.
+
 ## Two images before the interruption
 
 [Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) and [a grey parrot study of hidden objects](https://pubmed.ncbi.nlm.nih.gov/9090138/) motivate a distinction between remembered presence and current visibility. Our timing check asks a narrower question. If two frames were captured while an object was visible, can processing the second one late erase the encounter?

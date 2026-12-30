@@ -1,15 +1,33 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase,[switch]$PressurePhase)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase,$PressurePhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($PressurePhase) { 'PressurePhaseRows' } elseif ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($DigitPhase) {
+    if ($PressurePhase) {
+        [pscustomobject]@{
+            PeriodMs = [int]$row[0]
+            OffsetMs = [int]$row[1]
+            ActivityDependent = [bool]$row[2]
+            PressureSum = $row[3]
+            Emitted = [int]$row[4]
+            Arrivals = [int]$row[5]
+            ReleaseWeight = $row[6]
+            RelayPulses = [int]$row[7]
+            ActiveMs = [int]$row[8]
+            FirstRelayMs = $(if ($row[9] -gt 0) { [int]$row[9] })
+            LastRelayMs = $(if ($row[10] -gt 0) { [int]$row[10] })
+            InputAboveBaseline = $row[11]
+            StoredJPerKg = $row[12]
+            WaterChangeMgPerKg = $row[13]
+        }
+        continue
+    } elseif ($DigitPhase) {
         [pscustomobject]@{
             ActivityDependent = [bool]$row[0]
             PeriodMs = [int]$row[1]

@@ -162,6 +162,9 @@ namespace Tunek
                     var arrivals=pads.TonicArrivals(t);
                     if(arrivals.HasValue){
                         var a=arrivals.Value;
+                        r.FootDetail+="\nİki ayakta ara nöronlar · Son 250 ms içinde ilk ve son atım"+
+                            "\nSabit toparlanma  "+RelayLine(a.FixedRelay)+
+                            "\nEtkinliğe bağlı toparlanma  "+RelayLine(a.ActivityRelay);
                         r.FootDetail+=a.Total==0?"\nİki ayakta sürekli bası · Sinapsa ulaşan atım yok.":string.Format(Tr,
                             "\nİki ayakta sürekli bası · Toplam {0} varış · En yoğun 1 ms’de {1} (ortalamanın {2:0.00} katı)",
                             a.Total,a.Peak,a.PeakToMean);
@@ -373,6 +376,12 @@ namespace Tunek
                !(a.Flexible.Changed&&(a.Flexible.High>=.0005||a.Flexible.Low<=-.0005)))return line;
             return line+"\nGaga değişim sinyali · Sabit "+BillRange(a.Fixed)+" · Esneyen "+BillRange(a.Flexible)+
                 "\nArtı kesişme, eksi ayrılma. Çizgi henüz değişim gözlenmediğini gösterir.";
+        }
+        internal static string RelayLine(PlantarAfferents.RelayTiming sample){
+            if(!sample.FirstMs.HasValue)return "Atım yok";
+            if(sample.ActiveMs==1)return string.Format(Tr,"{0}. ms’de {1} atım",sample.FirstMs,sample.Pulses);
+            return string.Format(Tr,"{0}. ve {1}. ms · {2} ayrı ms içinde {3} atım",
+                sample.FirstMs,sample.LastMs,sample.ActiveMs,sample.Pulses);
         }
         static string ReleaseLine(PlantarAfferents pads,double now,int foot){
             var window=pads.ReleaseAt(now,foot,0);

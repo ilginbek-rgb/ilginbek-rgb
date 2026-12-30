@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük başladığında nesnenin görünüşü
+
+[*The Alex Studies* kitabının dördüncü bölümünde](https://ereader.perlego.com/1/book/1812692/10) renk ve şekil ayrı ayrı ele alınıyor. [Alex’le yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/1395498/) iki özellik yedi nesneden birini tanımlıyor, soru üçüncü özelliği soruyordu. Biz daha temel bir koşula baktık. Tek bir nesne açıkça görünmüşse gözden kaybolduğunda sözcükle görünüşü arasındaki bağ korunuyor mu?
+
+Sözcükten 3,75 ve 2,50 saniye önce alınan iki kare nesneyi doğruladı. Aynı görüntünün üçüncü karesi sözcükten 1,25 saniye önce alındı. Sözcük başladıktan 0,25 saniye sonra görüş kesildi. Üçüncü kare başlangıçtan 0,875 saniye sonra ulaşınca [önceki kodda](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/3d1da257eed66f8add7ff05276ad4caa304868c2/jako-juli/jako/src/LanguageMemory.cs#L563-L570) sınıf bağlantısının ağırlığı 0,846’da kaldı. Özellik ve kavram ağırlıkları ise birden sıfıra düştü.
+
+[Sözcük belleği](src/LanguageMemory.cs) doğrulanmış yüzeyin ölçülerini, geciken karenin kabul edilebildiği süre içinde kısa süreliğine tutuyor. Konum, kapladığı alan, dış hat ve özellikler aynıysa iki ağırlık da birde kalıyor. Nesne yeniden görünür sayılmıyor, sözcük bir kez sayılıyor ve görüntü saklanmıyor.
+
+[80 durumu `-PriorFeature` ile karşılaştır](tests/Measure-SightForecast.ps1). Görünüşün aynı kaldığı sekiz durumda görüntünün ve sesin işlenme sırası artık sonucu değiştirmiyor. Renk veya konum değişimi, belirsiz görüntü ve sözcükten önce gözden kaybolma gibi 36 gecikmeli kontrolün hiçbirinde özelliğe ağırlık verilmedi. Bu ölçüm, sözcüğün anlaşıldığını göstermiyor.
+
+## Dalın ivmesi iki ölçüm arasında değişirse
+
+[Sevda papağanlarıyla yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneğe iniş incelendi. Biz ayrı bir geometri hesabında iki konum ölçümünden ne çıkarabileceğimize baktık. Önceki hesap, dalın ivmesinin tahmin anında değiştiğini varsayıyordu. Değişim daha geç başlarsa aynı yer değiştirme daha büyük bir hız farkını gizleyebiliyor.
+
+80 Hz’lik örnekte ivme, tahminden 3,125 ms sonra değişti. Sonraki ölçüm 7,3 ms gecikmeyle, tahminden 19,8 ms sonra ulaştı. Eski hesapta hâlâ 0,00151 piksel mesafe vardı. Oysa nokta sınırı 0,01000 piksel geçmişti.
+
+Yeni alt sınır, sonraki kareye kadar herhangi bir anda başlayıp sabit kalan tek bir ivme değişimini hesaba katıyor. Değişimin büyüklüğünü 400 piksel/sn² ile sınırladık. Aynı yuvarlanmış konum ölçüsü, veri ulaşana kadar hızın ne kadar düşebileceğini de sınırlıyor. [Hesabı `-DelayedChange` ile incele](tests/Measure-SupportEdge.ps1). 540 yaklaşım, 13 gecikme süresi ve her aralıkta beş olası başlangıç anı kullandık.
+
+| 35.100 durumda | Önceki varsayım | Başlangıç anı bilinmediğinde |
+|---|---:|---:|
+| Kalan mesafe fazla hesaplandı | 2.270 | 0 |
+| Güncelleme kabul edildi | 5.456 | 5.448 |
+| Kabul anında sınır zaten geçilmişti | 8 | 0 |
+
+Yeni hesap 18 güncellemeyi eledi ve zamanında gelen 10 güncellemeyi geri kazandı. İvme sınırı model varsayımı. Bu hesap uçuş denetimine bağlı değil.
+
 ## Kesintiden önceki iki görüntü
 
 [*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesneler üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/), bir nesneyi hatırlamakla o anda görmek arasındaki ayrımı ele almamıza yardımcı oldu. Yazılımda daha dar bir soruyu inceledik. Nesne görünürken iki kare alındıysa ikincisinin geç işlenmesi o karşılaşmanın kanıtını silebilir mi?

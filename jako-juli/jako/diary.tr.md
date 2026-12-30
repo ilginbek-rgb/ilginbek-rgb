@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Nesne gözden kaybolunca sözcükle bağına ne oluyor?
+
+Sözcükten önce çekilen bir karenin işlenmesi bazen nesne gözden kaybolduktan sonra bitiyordu. Bu gecikme, sözcükle [nesnenin görünüşü arasındaki bağı](research.tr.md#sözcük-başladığında-nesnenin-görünüşü) silebiliyordu. Dört durumda önceki kanıtı koruduk. Diğer 76 sonuç aynı kaldı.
+
+[Ayak duyusu panelinde](biology.tr.md#aynı-toplam-yük-altında-iki-parmak-yastığı) artık ara nöronların ne zaman atım ürettiği de görülebiliyor. Ayrı bir [hareketli dal hesabında](research.tr.md#dalın-ivmesi-iki-ölçüm-arasında-değişirse) sekiz güncellemenin geç kaldığını bulduk. Yapay girdiler kullandık. Çalışan iki kuşa da dokunmadık.
+
 ## 30 Aralık 2026 · Görüş kapanmadan önce orada ne vardı?
 
 [Görüş kesintisindeki hatanın](research.tr.md#görüş-kesildikten-sonraki-ilk-bakış) diğer yönünü de düzelttik. Kamera bazen nesne kaybolmadan önce iki kare almış oluyordu. İkinci karenin işlenmesi gecikince Jako bu gözlemi kaybediyordu. [İki görüntü şimdi önceki tek bir karşılaşmayı doğrulayabiliyor](research.tr.md#kesintiden-önceki-iki-görüntü). Nesnenin geri döndüğünü göstermiyorlar.

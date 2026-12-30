@@ -634,7 +634,9 @@ namespace Tunek
             // are offsets from the read, with the next millisecond numbered 1.
             internal sealed class TerminalSummary {
                 internal PlantarAfferents.ReleaseWindow Totals;
-                internal int? FirstRelayMs,LastRelayMs;
+                internal PlantarAfferents.RelayTiming Relay;
+                internal int? FirstRelayMs {get{return Relay.FirstMs;}}
+                internal int? LastRelayMs {get{return Relay.LastMs;}}
                 internal HeatWaterBalance End;
             }
             internal TerminalSummary SummarizeTerminals(double now,int channel,int[] masks){
@@ -670,10 +672,7 @@ namespace Tunek
                     if(path!=null)path[i]=current;
                     if(summary==null)continue;
                     summary.Totals.Include(tick);
-                    if((activity?tick.ActivityPulses:tick.RelayPulses)>0){
-                        if(!summary.FirstRelayMs.HasValue)summary.FirstRelayMs=i;
-                        summary.LastRelayMs=i;
-                    }
+                    summary.Relay.Add(i,activity?tick.ActivityPulses:tick.RelayPulses);
                 }
                 return current;
             }

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A word outlasts the view
+
+A camera frame taken before a word could finish processing after the object disappeared. That delay sometimes erased the link to the [features of a single object](research.md#what-the-object-looked-like-at-word-onset). The correction preserved the original evidence in four cases and left the other 76 unchanged.
+
+The [foot panel](biology.md#two-pads-under-the-same-total-load) now shows when the next neurons fired. In a separate [moving perch calculation](research.md#when-the-branch-changes-speed-between-readings), eight updates arrived too late for the earlier assumption to hold. We used synthetic inputs and left both running birds alone.
+
 ## 30 December 2026 · What was there before the view closed?
 
 We fixed the other half of the [interrupted sighting](research.md#one-glimpse-after-a-break-in-sight). Sometimes the camera had already captured two views before the object disappeared. If processing finished late, Jako lost the second observation. [Both views now count together as one earlier encounter](research.md#two-images-before-the-interruption). They cannot establish a return.

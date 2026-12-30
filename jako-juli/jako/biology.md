@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two pads under the same total load
+
+We shifted the pressure on one of two pads on each foot. Both followed a triangular wave between 0.1 and 0.9. Over the final 250 ms of a 750 ms run, the two examples below each had a pressure sum of 499.4, 112 impulses sent and 116 arrivals. Arrivals can include impulses sent before the window.
+
+![At offsets of 5 and 30 ms, model A produced 8 and 0 spikes, model B produced 30 and 32.](pad-timing.svg)
+
+Solid and dashed lines show the two loads with a period of 64 ms. Paired dots show simultaneous spikes from the left and right relays. Σ counts both. A uses fixed recovery and B uses activity-dependent recovery. They are alternative calculations.
+
+| Offset and model | Spikes | Active ms | First to last, ms | Energy above baseline, model units | Stored heat, J/kg | Net water, mg/kg |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 ms A | 8 | 4 | 3–197 | 357.212 | 0.274710 | +0.010901 |
+| 30 ms A | 0 | 0 | — | 353.212 | 0.273733 | +0.010779 |
+| 5 ms B | 30 | 15 | 9–245 | 373.888 | 0.278781 | +0.011410 |
+| 30 ms B | 32 | 16 | 4–244 | 374.888 | 0.279025 | +0.011441 |
+
+[Export 240 pressure sequences with `-PressurePhase`](tests/Measure-Release.ps1). We sampled every millisecond at periods of 16, 32, 64 and 128 ms. Among 49 pairs with equal period, pressure sum and input counts, 39 differed in at least one relay count. [Energy accounting](src/HeatWaterBalance.cs) holds evaporation fixed. It assumes costs of 1 per emission, 2 per arrival, 0.25 per unit of release and 0.5 per relay spike.
+
+The [read-only foot panel](src/CareReading.cs) counts distinct active milliseconds and spikes for both feet together. Times run from 1 to 250 in the latest window. “Atım yok” means a measured interval was silent. Stale data give no timing.
+
+[Duck bill recordings](https://pubmed.ncbi.nlm.nih.gov/36607222/) and [heat and water measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide comparisons. Neither gives these parameters for African grey feet.
+
 ## One millisecond between two outcomes
 
 Four simulated pads sent a total of 100 impulses. Each foot had two active pads feeding a single relay. The inputs repeated every 16 ms. We shifted the second train on each foot while keeping the number of impulses and the total release weight fixed.
