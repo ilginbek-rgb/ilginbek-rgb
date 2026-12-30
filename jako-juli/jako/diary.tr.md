@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Dünkü ipucu bugün yanıltırsa
+
+Aynı sahnede sırayla iki ses duyuldu. Birinin ardından hep aynı nesne geldi. Diğerinin işaret ettiği nesne sekiz dönüşte bir değişti. [Yeni bellek hesabı](biology.tr.md#her-ses-için-hedefin-payı) değişken eşleşmeye daha az ağırlık vermeyi öğrendi. Ancak **iki eşleşme de** sık sık değiştiğinde daha basit tahmin yine daha başarılıydı. Gürültü eklediğimiz dört koşulun tamamında birleşik tahmin ortalamada hedefe özgü tahminin gerisinde kaldı.
+
+Ayrıca [temasla birlikte hareketi değişebilen bir dalı](research.tr.md#temas-dalın-hızını-değiştirirse) modelledik. İki kütle eşitken dağılan enerji, hızı sabit tutulan destek örneğinin yarısı kadardı. İki sonuç da ayrı bir derlemede yapay verilerle elde edildi. Açık oturumdaki davranışlara müdahale edilmedi.
+
 ## 30 Aralık 2026 · Bir ses, iki olası nesne
 
 İki nesne sık sık birlikte görünüyor. Sonra bir sesin ardından yalnızca birinci nesne, diğer sesin ardından yalnızca ikincisi görünmeye başlıyor. Jako’nun yeni [görsel tahmin modeli](biology.tr.md#aynı-ses-ve-iki-farklı-hedef) bu ayrımı öğrenebiliyor. Yapay dizide eşleşmeleri tersine çevirdiğimizde eski bağlantılar sekiz dönüş boyunca modeli yanılttı. Eşleşmeler sık değiştiğinde yeni tahminin ortalama hatası biraz daha yüksek çıktı.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn der Hinweis von gestern heute täuscht
+
+In derselben Szene wechselten sich zwei Laute ab. Auf den einen folgte stets derselbe Gegenstand. Beim anderen wechselte der Gegenstand alle acht Durchgänge. Das [neue Gedächtnismodell](biology.de.md#wie-viel-gewicht-bekommt-das-einzelne-ziel) lernte, der wechselnden Zuordnung weniger Gewicht zu geben. Wenn **beide** Zuordnungen häufig wechselten, blieb die einfachere Vorhersage im Vorteil. Auch bei vier Versuchen mit Störungen blieb die Mischung im Mittel hinter der Vorhersage je Ziel zurück.
+
+Außerdem durfte ein [Ast beim Kontakt nachgeben](research.de.md#wenn-der-ast-beim-kontakt-nachgibt). Bei gleichen Massen ging im Beispiel halb so viel Bewegungsenergie verloren wie bei einer Stütze mit fest vorgegebener Geschwindigkeit. Beide Ergebnisse stammen aus einer separaten Version mit künstlichen Daten. Die laufende Sitzung blieb unverändert.
+
 ## 30. Dezember 2026 · Ein Laut, zwei mögliche Objekte
 
 Zwei Gegenstände treten oft gemeinsam auf. Dann folgt auf einen Laut nur noch der erste, auf den anderen nur noch der zweite. Jakos neue [visuelle Vorhersage](biology.de.md#wenn-zwei-ziele-sich-trennen) kann beide Zuordnungen lernen. Als wir die Zuordnung in der künstlichen Folge umkehrten, führten die alten Verbindungen das Modell acht Wiederkehren lang in die Irre. Bei häufigen Wechseln war die neue Vorhersage im Mittel etwas schlechter.

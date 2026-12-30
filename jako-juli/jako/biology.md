@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How much should each sound rely on the target?
+
+[The last comparison](#when-two-targets-part-company) left us with two forecasts for each visible class. One uses a common weight across classes. The other gives each class a separate weight. The [new estimator](src/SightForecast.cs) learns how to combine their probabilities for each word. It scores the combination before learning from the outcome.
+
+![The next target weight stays at one for stable sound A and falls unevenly for sound B, ending at 0.116.](target-share.svg)
+
+The horizontal axis counts returns. The vertical axis gives the share of the class-specific forecast **for the next occurrence**. The shaded blocks mark the times when B predicted the same target as A. At return 128, B used a share of zero. That observation raised its next share to 0.116. This number is a mixing weight. It says nothing about the probability of recognizing B.
+
+| Mean squared error over 128 synthetic returns | Shared | Per target | Learned combination |
+|---|---:|---:|---:|
+| Only B changes targets | 0.25634 | 0.21779 | 0.21750 |
+| Only B changes and it occurs once every four returns | 0.25703 | 0.19592 | 0.19424 |
+| Both change every eight returns | 0.25634 | 0.25970 | 0.25869 |
+| Both switch once, after 64 | 0.25634 | 0.19089 | 0.19132 |
+
+Each sound starts halfway between the forecasts. We fit the share by squared error, constrained to [0, 1], with a prior weight of 1/16. Earlier evidence halves in weight after 16 complete, informative returns of that sound. A window counts once regardless of how many targets it contains. Incomplete windows and equal predictions leave that clock still. These numbers are modelling choices. [Reproduce with `-AdaptiveTarget`](tests/Measure-SightForecast.ps1).
+
+[Alex’s relative-size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 9](https://ereader.perlego.com/1/book/1812692/15) prompted us to change one relationship while keeping another fixed. Our task measures forecasts of visual classes. It does not test understanding of size, words or relationships.
+
+**A check with noise.** In [a second replay](tests/Measure-TargetNoise.ps1) we varied the order of sounds and used the same 200 seeds in four conditions, with 256 windows per seed. The two starting probabilities were fixed at 0.75 with the sound and 0.50 without. We flipped the selected target with probability 0.08 and withheld the second outcome with probability 0.15. The combination had **higher mean error than the per-target forecast in all four conditions**. When only B’s target was random, it beat that forecast in just 32 of 200 runs. We kept both forecasts visible so this cost stays measurable.
+
 ## When two targets part company
 
 [Each word](#one-word-at-a-time) already has a history. Now the [forecast](src/SightForecast.cs) also learns how much to rely on that word for each visual class. A new combination starts with the shared prediction. If the word repeatedly predicts one class better than the scene alone, that class can give it more weight. A second class can give it less.

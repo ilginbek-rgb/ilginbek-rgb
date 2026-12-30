@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What if the branch can move after contact?
+
+[In the previous calculation](#when-the-branch-supplies-energy) the branch held a prescribed speed. This time it slides freely during contact. A bird approaching at +0.15 m/s meets a support moving at −0.15 m/s. If their masses are equal and they stick, both come to rest. Each loses 0.01125 J per kg of bird. Together they dissipate **0.0225 J/kg**. The prescribed-speed example at the same closing speed gave 0.045 J/kg.
+
+With support mass divided by bird mass `m`, incoming support speed `U` and closing speed `w`, momentum conservation gives the common speed `U + w/(1 + m)`. The energy dissipated per kg of bird is `m/(1 + m) × w²/2`. For the example above, a hypothetical 25% share as heat in the bird is 0.005625 J/kg. At 2 J/mg the cooling equivalent is 0.0028125 mg/kg. The [model](src/HeatWaterBalance.cs) deducts no water. [Respiratory and skin losses](https://pubmed.ncbi.nlm.nih.gov/11719543/) require separate evidence.
+
+| Support mass / bird mass, U = −0.15 m/s | Bird gains throughout | Loses throughout | Sign uncertain |
+|---:|---:|---:|---:|
+| 0.5 | 0 | 4,490 | 280 |
+| 1 | 0 | 3,820 | 950 |
+| 4 | 280 | 2,290 | 2,200 |
+
+[Export with `-FreeCapture`](tests/Measure-SupportEdge.ps1). Each row reuses the same 4,770 closing-speed intervals. The separate −0.30 m/s series also checks cases where the greatest gain falls between the endpoints. [Diamond dove experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6059395/) distinguish landing speed from stability after touchdown. This one-dimensional calculation stops at contact. It omits bending, oscillation, rebound and active stabilization. The mass ratios are illustrative.
+
 ## When the branch supplies energy
 
 A branch moves toward a stationary bird at 0.30 m/s. Imagine the bird ends up moving with it. The bird gains **0.045 J/kg** in the room. In the [branch frame](#speed-relative-to-the-branch), it loses **0.045 J/kg** of relative motion. The moving support supplies 0.090 J/kg in this simplified example.

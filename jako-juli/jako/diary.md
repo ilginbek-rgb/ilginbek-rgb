@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When yesterday’s clue becomes unreliable
+
+The same two sounds alternated in the same scene. One kept predicting the same object. The other changed partners every eight returns. The new [memory comparison](biology.md#how-much-should-each-sound-rely-on-the-target) learned to rely less on the changing association. There is a limit. When **both** associations switched frequently, the simpler forecast still did better. In four noisy conditions the combined forecast also lagged behind the per-target forecast on average.
+
+We also let a [model branch recoil](research.md#what-if-the-branch-can-move-after-contact). At equal masses the example dissipated half as much energy as a support held at constant speed. Both results come from a separate build with synthetic inputs. They change no action in the running session.
+
 ## 30 December 2026 · A sound, two possible objects
 
 Suppose an object and its neighbour often appear together. Then one sound starts predicting only the first object. Another predicts only the second. Jako’s new [visual forecast](biology.md#when-two-targets-part-company) can learn both differences. When the objects traded places in our synthetic sequence, the old associations misled the model for eight returns. Frequent swaps made the new forecast slightly worse on average.

@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Temas dalın hızını değiştirirse
+
+[Önceki hesapta](#dal-kuşa-enerji-aktardığında) dalın hızı sabit tutuluyordu. Bu kez destek temas boyunca serbestçe kayabiliyor. +0,15 m/s hızla yaklaşan kuş, −0,15 m/s hızla gelen destekle karşılaşıyor. Kütleleri eşitse ve temasta birlikte hareket etmeye başlarlarsa ikisi de duruyor. Kuşun her kilogramı için iki taraf da 0,01125 J kaybediyor. Toplam **0,0225 J/kg** enerji dağılıyor. Aynı yaklaşma hızında, desteğin hızı sabit tutulduğunda bu değer 0,045 J/kg idi.
+
+Destek kütlesinin kuş kütlesine oranı `m`, desteğin ilk hızı `U`, bağıl yaklaşma hızı `w` olsun. Momentumun korunumu ortak hızı `U + w/(1 + m)` olarak veriyor. Kuşun kilogramı başına dağılan enerji `m/(1 + m) × w²/2`. Yukarıdaki örnekte bunun %25’inin kuşta ısıya dönüştüğünü varsayarsak 0,005625 J/kg elde ediyoruz. 2 J/mg varsayımıyla soğutma eşdeğeri 0,0028125 mg/kg. [Model](src/HeatWaterBalance.cs) bu miktarı sudan düşmüyor. [Solunum ve deri yoluyla kayıplar](https://pubmed.ncbi.nlm.nih.gov/11719543/) için ayrı kanıt gerekiyor.
+
+| Destek kütlesi / kuş kütlesi, U = −0,15 m/s | Kuşun enerjisi her hızda artıyor | Her hızda azalıyor | Yönü belirsiz |
+|---:|---:|---:|---:|
+| 0,5 | 0 | 4.490 | 280 |
+| 1 | 0 | 3.820 | 950 |
+| 4 | 280 | 2.290 | 2.200 |
+
+[`-FreeCapture` ile verileri çıkar](tests/Measure-SupportEdge.ps1). Her satırda aynı 4.770 bağıl hız aralığını kullandık. −0,30 m/s serisi, en büyük enerji artışının iki sınırın arasında kaldığı durumları da kapsıyor. [Elmas kumrusu deneylerinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC6059395/) konma hızıyla temas sonrasındaki denge ayrı incelendi. Buradaki tek boyutlu hesap temasın sonunda bitiyor. Eğilme, salınım, sekme ve kuşun dengesini sağlaması hesaba katılmadı. Kütle oranları örnek olarak seçildi.
+
 ## Dal kuşa enerji aktardığında
 
 Bir dal, hareketsiz kuşa doğru 0,30 m/s hızla geliyor. Temas sonunda kuşun dalla birlikte hareket ettiğini varsayalım. Odaya göre kuşun kinetik enerjisi **0,045 J/kg artıyor**. [Dala göre](#dala-göre-yaklaşma-hızı) bağıl hareketin enerjisi ise **0,045 J/kg azalıyor**. Bu basit örnekte hareketli destek 0,090 J/kg enerji sağlıyor.

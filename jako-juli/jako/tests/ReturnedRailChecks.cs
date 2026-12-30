@@ -2020,7 +2020,56 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] FreeCaptureRows(){
+            var rows=new List<double[]>();var upcoming=ClosingWorkRows();
+            foreach(double u in new[]{-.30,-.15})foreach(double ratio in new[]{.5,1,4}){
+                double peak=HeatWaterBalance.FreeCapture.PeakSpeed(u,ratio);
+                for(int i=0;i<upcoming.Length;i++){
+                    var r=upcoming[i];double lo=r[12]/1000,hi=r[13]/1000;
+                    var a=HeatWaterBalance.FreeCapture.At(lo,u,ratio,.25,2);
+                    var b=HeatWaterBalance.FreeCapture.At(hi,u,ratio,.25,2);
+                    double top=Math.Min(hi,Math.Max(lo,peak));
+                    var c=HeatWaterBalance.FreeCapture.At(top,u,ratio,.25,2);
+                    rows.Add(new[]{i+1.0,ratio,u,lo,hi,a.FinalMps,b.FinalMps,a.BodyJ,b.BodyJ,
+                        a.SupportJ,b.SupportJ,Math.Min(a.BodyJ,b.BodyJ),c.BodyJ,top,
+                        a.Dissipation.EnergyJ,b.Dissipation.EnergyJ,a.Dissipation.HeatJ,b.Dissipation.HeatJ,
+                        a.Dissipation.CoolingEquivalentMg,b.Dissipation.CoolingEquivalentMg});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void FreeCaptureChecks(){
+            var rows=FreeCaptureRows();int[] gains=new int[3],losses=new int[3];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int group=i/4770;double u=r[2],m=r[1];
+                for(int j=0;j<2;j++){
+                    double initial=u+r[3+j],after=r[5+j];
+                    if(!Near(initial+m*u,(1+m)*after)||!Near(r[7+j]+r[9+j],-r[14+j])||
+                        !Near(r[7+j],.5*(after*after-initial*initial))||
+                        !Near(r[9+j],.5*m*(after*after-u*u))||!Near(r[14+j],8*r[18+j]))
+                        throw new Exception("Free capture balance");
+                }
+                if(group<3)continue;
+                if(r[11]>0)gains[group-3]++;if(r[12]<0)losses[group-3]++;
+                for(int j=14;j<20;j++)if(r[j]!=rows[i-14310][j])throw new Exception("Drift heat");
+            }
+            Check(rows.Length==28620&&gains[0]+gains[1]==0&&gains[2]==280&&
+                losses[0]==4490&&losses[1]==3820&&losses[2]==2290,
+                "Destek geri hareket edebildiğinde aynı yaklaşma hızı farklı enerji değişimleri veriyor");
+            var p=HeatWaterBalance.FreeCapture.At(.3,-.15,1,.25,2);
+            Check(Near(p.FinalMps,0)&&Near(p.BodyJ,-.01125)&&Near(p.SupportJ,-.01125)&&
+                Near(p.Dissipation.HeatJ,.005625)&&Near(p.Dissipation.CoolingEquivalentMg,.0028125),
+                "İki kütlenin enerji değişimi tek bir ısı ve soğutma eşdeğerine bağlanıyor");
+            var large=HeatWaterBalance.FreeCapture.At(.3,-.3,1e15,.25,2);
+            var fixedSpeed=HeatWaterBalance.MovingSupportWork.Range(300,300,-.3,1000,.25,2);
+            bool invalid=false;try{HeatWaterBalance.FreeCapture.At(.3,0,0,.25,2);}
+            catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&Near(large.BodyJ,fixedSpeed.MinDeltaJ)&&Near(large.Dissipation.EnergyJ,fixedSpeed.Low.EnergyJ)&&
+                Near(HeatWaterBalance.FreeCapture.PeakSpeed(-.3,1),.2),
+                "Ağır destek sabit hız sınırına yaklaşıyor, sıfır kütle reddediliyor");
+        }
         static void SupportWorkChecks(){
+            FreeCaptureChecks();
             var rows=SupportWorkRows();int[] gains=new int[4],losses=new int[4];int peaks=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int group=i/4770;

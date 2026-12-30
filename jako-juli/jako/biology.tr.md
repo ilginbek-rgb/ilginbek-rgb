@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her ses için hedefin payı
+
+[Önceki karşılaştırmada](#aynı-ses-ve-iki-farklı-hedef) her görsel sınıf için iki tahminimiz vardı. Birinde sınıfların tümü aynı ağırlığı kullanıyor, diğerinde her sınıfın ayrı ağırlığı var. [Yeni hesap](src/SightForecast.cs) her sözcük için bu iki olasılığı hangi oranda birleştireceğini öğreniyor. Önce yaptığı tahminin hatasını ölçüyor, sonra sonucu öğrenmeye katıyor.
+
+![A sesi için hedefin bir sonraki tahmindeki payı 1’de kalıyor. B için dalgalanarak düşüyor ve 0,116’ya geliyor.](target-share.svg)
+
+Yatay eksen sahnenin kaç kez geri geldiğini gösteriyor. Dikey eksen, **ses bir daha duyulduğunda** sınıfa özgü tahminin alacağı payı gösteriyor. Gölgeli aralıklarda B sesi de A ile aynı hedefi öngörüyor. 128. dönüşte B için kullanılan pay sıfırdı. O gözlemden sonra bir sonraki tahminin payı 0,116’ya yükseldi. Bu sayı B’yi tanıma olasılığını göstermiyor.
+
+| 128 yapay dönüşte ortalama karesel hata | Ortak | Hedefe özgü | Öğrenilen birleşim |
+|---|---:|---:|---:|
+| Yalnız B’nin hedefi değişiyor | 0,25634 | 0,21779 | 0,21750 |
+| Yalnız B’nin hedefi değişiyor ve B dört dönüşte bir duyuluyor | 0,25703 | 0,19592 | 0,19424 |
+| İkisi de sekiz dönüşte bir değişiyor | 0,25634 | 0,25970 | 0,25869 |
+| İkisi de yalnızca 64. dönüşten sonra değişiyor | 0,25634 | 0,19089 | 0,19132 |
+
+Her ses için iki tahmin başlangıçta eşit pay alıyor. Karesel hataya göre hesaplanan payı 0 ile 1 arasında tutuyoruz. Başlangıç tahmininin ağırlığı 1/16. Aynı sesle ilişkili 16 tam ve ayırt edici dönüşten sonra önceki kanıtın ağırlığı yarıya iniyor. Hedef sayısı ne olursa olsun her gözlem aralığı bir kez sayılıyor. Gözlem eksikse veya iki tahmin aynıysa bu süre ilerlemiyor. Sayılar model için seçildi. [`-AdaptiveTarget` ile yeniden hesapla](tests/Measure-SightForecast.ps1).
+
+[Alex’in göreli büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [kitabın 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) bir ilişkiyi sabit tutup diğerini değiştirme fikrini verdi. Burada ölçtüğümüz, hangi görsel sınıfın belireceğine ilişkin tahmin. Bu ölçüm büyüklük, sözcük veya ilişki kavramlarının anlaşıldığını göstermiyor.
+
+**Gürültülü veride ek kontrol.** [İkinci hesapta](tests/Measure-TargetNoise.ps1) seslerin sırasını değiştirdik. Dört koşulda aynı 200 rastgele sayı dizisini kullandık. Her dizide 256 gözlem aralığı vardı. Başlangıç olasılıkları sesle 0,75 ve ses olmadan 0,50 idi. Seçilen hedefi 0,08 olasılıkla tersine çevirdik. İkinci sonucu 0,15 olasılıkla belirsiz bıraktık. Birleşik tahminin **dört koşulda da ortalama hatası hedefe özgü tahminden yüksekti**. Yalnız B’nin hedefi rastgele seçildiğinde birleşik tahmin 200 dizinin sadece 32’sinde daha başarılı oldu. Bu farkı takip edebilmek için panelde iki hatayı da gösteriyoruz.
+
 ## Aynı ses ve iki farklı hedef
 
 [Her sözcüğün](#her-sözcük-için-ayrı-karşılaştırma) zaten bir geçmişi vardı. [Tahmin modeli](src/SightForecast.cs) şimdi her görsel sınıf için o sözcüğe ne kadar güvenebileceğini de öğreniyor. Yeni bir eşleşme ortak tahminle başlıyor. Sözcük, sınıflardan birinin belireceğini tek başına görüntüden daha iyi öngördükçe o sınıf için ağırlığı artabiliyor. Diğer sınıf için aynı sözcüğün ağırlığı azalabiliyor.

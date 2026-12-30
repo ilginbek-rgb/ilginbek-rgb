@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Ast beim Kontakt nachgibt
+
+[In der vorigen Rechnung](#wenn-der-ast-energie-liefert) behielt der Ast seine vorgegebene Geschwindigkeit bei. Diesmal kann er während des Kontakts frei gleiten. Ein Vogel mit +0,15 m/s trifft auf eine Stütze mit −0,15 m/s. Bei gleichen Massen und gemeinsamem Endtempo kommen beide zum Stillstand. Beide verlieren jeweils 0,01125 J pro kg Vogelmasse. Insgesamt gehen **0,0225 J/kg** an Bewegungsenergie verloren. Bei vorgeschriebenem Stützentempo waren es bei derselben Annäherungsgeschwindigkeit 0,045 J/kg.
+
+Das Verhältnis von Stützenmasse zu Vogelmasse sei `m`, das Anfangstempo der Stütze mit Vorzeichen `U` und die Annäherungsgeschwindigkeit `w`. Aus der Impulserhaltung folgt die gemeinsame Geschwindigkeit `U + w/(1 + m)`. Die dissipierte Energie pro kg Vogelmasse beträgt `m/(1 + m) × w²/2`. Falls im Beispiel 25 % davon im Vogel zu Wärme werden, sind das 0,005625 J/kg. Bei angenommenen 2 J/mg entspricht die Kühlung 0,0028125 mg/kg. Das [Modell](src/HeatWaterBalance.cs) zieht kein Wasser ab. [Verluste über Atemwege und Haut](https://pubmed.ncbi.nlm.nih.gov/11719543/) müssen gesondert erfasst werden.
+
+| Stützenmasse / Vogelmasse, U = −0,15 m/s | Vogel gewinnt durchgehend Energie | Verliert durchgehend Energie | Vorzeichen offen |
+|---:|---:|---:|---:|
+| 0,5 | 0 | 4.490 | 280 |
+| 1 | 0 | 3.820 | 950 |
+| 4 | 280 | 2.290 | 2.200 |
+
+[Export mit `-FreeCapture`](tests/Measure-SupportEdge.ps1). Jede Zeile nutzt dieselben 4.770 Geschwindigkeitsintervalle. Die zusätzliche Reihe bei −0,30 m/s erfasst auch Fälle, in denen der größte Zuwachs zwischen den Intervallgrenzen liegt. [Experimente mit Diamanttäubchen](https://pmc.ncbi.nlm.nih.gov/articles/PMC6059395/) unterscheiden die Landegeschwindigkeit von der Stabilität nach dem Aufsetzen. Unsere eindimensionale Rechnung endet nach dem Stoß. Biegung, Schwingungen, Rückprall und aktive Stabilisierung fehlen. Die Massenverhältnisse sind Beispiele.
+
 ## Wenn der Ast Energie liefert
 
 Ein Ast bewegt sich mit 0,30 m/s auf einen ruhenden Vogel zu. Nehmen wir an, der Vogel bewegt sich nach dem Kontakt mit dem Ast. Im Raum gewinnt er **0,045 J/kg** an Bewegungsenergie. [Relativ zum Ast](#geschwindigkeit-relativ-zum-ast) verliert er **0,045 J/kg**. In diesem vereinfachten Beispiel liefert der bewegte Ast 0,090 J/kg.

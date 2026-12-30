@@ -513,13 +513,16 @@ namespace Tunek
                                           double heatFraction,double latentJPerMg){
                 Validate(closingPxPerSec,"closingPxPerSec");
                 Validate(pixelsPerMetre,"pixelsPerMetre");
+                if(pixelsPerMetre==0)throw new ArgumentOutOfRangeException("pixelsPerMetre");
+                double speed=closingPxPerSec/pixelsPerMetre;
+                return Partition(Finite(.5*speed*speed).Value,heatFraction,latentJPerMg);
+            }
+            internal static ClosingWork Partition(double energy,double heatFraction,double latentJPerMg){
+                Validate(energy,"energy");
                 Validate(heatFraction,"heatFraction");
                 Validate(latentJPerMg,"latentJPerMg");
-                if(pixelsPerMetre==0)throw new ArgumentOutOfRangeException("pixelsPerMetre");
                 if(heatFraction>1)throw new ArgumentOutOfRangeException("heatFraction");
                 if(latentJPerMg==0)throw new ArgumentOutOfRangeException("latentJPerMg");
-                double speed=closingPxPerSec/pixelsPerMetre;
-                double energy=Finite(.5*speed*speed).Value;
                 double heat=heatFraction*energy;
                 return new ClosingWork{EnergyJ=energy,HeatJ=heat,OtherJ=energy-heat,
                     CoolingEquivalentMg=Finite(heat/latentJPerMg).Value};
@@ -548,6 +551,29 @@ namespace Tunek
                 return new MovingSupportWork{Low=low,High=high,LowSupplyJ=left,HighSupplyJ=right,
                     MinDeltaJ=Finite(Math.Min(left-low.EnergyJ,right-high.EnergyJ)).Value,
                     MaxDeltaJ=Finite(-supportMps*peak-.5*peak*peak).Value,PeakSpeed=peak};
+            }
+        }
+        // A separate limiting case. No external impulse on the pair
+        // during contact. A freely translating support shares the final
+        // normal velocity. Every energy is per kg of bird, even SupportJ.
+        internal struct FreeCapture {
+            internal double FinalMps,BodyJ,SupportJ;
+            internal ClosingWork Dissipation;
+            internal static FreeCapture At(double w,double u,double massRatio,double heatFraction,double latentJPerMg){
+                Validate(w,"w");Validate(u,"u",true);Validate(massRatio,"massRatio");
+                if(massRatio==0)throw new ArgumentOutOfRangeException("massRatio");
+                double recoil=w/(1+massRatio),impulse=w*(massRatio/(1+massRatio));
+                // Impulse times mean velocity avoids subtracting two
+                // nearly equal kinetic energies for a very heavy support.
+                return new FreeCapture{FinalMps=Finite(u+recoil).Value,
+                    BodyJ=Finite(-impulse*(u+.5*w+.5*recoil)).Value,
+                    SupportJ=Finite(impulse*(u+.5*recoil)).Value,
+                    Dissipation=ClosingWork.Partition(Finite(.5*impulse*w).Value,heatFraction,latentJPerMg)};
+            }
+            internal static double PeakSpeed(double u,double massRatio){
+                Validate(u,"u",true);Validate(massRatio,"massRatio");
+                if(massRatio==0)throw new ArgumentOutOfRangeException("massRatio");
+                return Math.Max(0,-u/(1+1/(1+massRatio)));
             }
         }
         // Reconcile one forecast against the ring while its entire

@@ -933,34 +933,82 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] TargetGainRows(){
+        static double[][] TargetGainRows(){return TargetSeries(false);}
+        static double[][] AdaptiveTargetRows(){return TargetSeries(true);}
+        static double[][] TargetSeries(bool adaptive){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
-            foreach(bool mirror in new[]{false,true})for(int mode=0;mode<5;mode++){
+            foreach(bool mirror in new[]{false,true})for(int mode=0;mode<(adaptive?8:5);mode++){
                 var m=new SightForecast();double t=1;
                 var fit=distant?m.DistantBlend:m.DirectBlend;
                 for(int i=1;i<=128;i++){
-                    int cue=i%2==0?-4:-1;
+                    int cue=i%(mode==7?4:2)==0?-4:-1;
                     m.Interrupt();
                     for(int scene=0;scene<2;scene++){
                         if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
                         for(int k=0;k<4;k++)BlendExample(m,k%2==0?cue:-2,t+=15,scene==0?8:75,k%2==0?3:0);
                     }
                     bool first=(cue==-1)^mirror^(mode==2&&i>64||mode==3&&(i-1)/8%2==1);
+                    if(mode>=5&&cue==(mode==6?-1:-4)&&(i-1)/8%2==1)first=!first;
                     int a=first||mode==1?2:0,b=!first||mode==1?2:0;
                     bool hidden=mode==4&&i%4==0;
                     if(hidden){if(mirror)b=1;else a=1;}
+                    double before=fit.TargetShare(cue),other=fit.TargetShare(cue==-1?-4:-1);
                     Glimpses(m,ref t,a,b,delayed,cue);
+                    if(adaptive){
+                        if(other!=fit.TargetShare(cue==-1?-4:-1)||(hidden?fit.TargetShare(cue):fit.LastShare)!=before)
+                            throw new Exception("Target share changed early or crossed cues");
+                        rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
+                            fit.TargetWindows,fit.AdaptiveContrasts,before,fit.TargetShare(-1),fit.TargetShare(-4),
+                            fit.TargetError,fit.SharedError,fit.AdaptiveError,
+                            hidden?-1:fit.LastTargetLoss,hidden?-1:fit.LastRecentTransferLoss,
+                            hidden?-1:fit.LastAdaptiveLoss});
+                        continue;
+                    }
                     rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
                         fit.TargetWindows,fit.TargetLinks,fit.TargetError,fit.SharedError,
                         hidden?-1:fit.LastTargetLoss,hidden?-1:fit.LastRecentTransferLoss});
                 }
                 m.Clear();
-                if(m.DirectBlend.TargetLinks+m.DistantBlend.TargetLinks!=0)throw new Exception("Stale target");
+                if(m.DirectBlend.TargetShare(-1)!=.5||m.DistantBlend.TargetShare(-4)!=.5||m.DirectBlend.TargetLinks+m.DistantBlend.TargetLinks!=0)throw new Exception("Stale target");
             }
             return rows.ToArray();
         }
+        static void AdaptiveTargetChecks(){
+            var rows=AdaptiveTargetRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=8;j<19;j++)if(!Near(r[j],rows[i%1024][j]))throw new Exception("Share order");
+                if(r[18]<0){
+                    for(int j=8;j<=15;j++)if(j!=10&&r[j]!=rows[i-1][j])throw new Exception("Missing return");
+                }else if(r[18]>r[10]*r[16]+(1-r[10])*r[17]+1e-12)
+                    throw new Exception("Squared loss exceeds convex bound");
+                bool first=r[4]==1||r[4]==(r[3]==7?4:2);
+                if(first&&(r[10]!=.5||r[9]!=(r[4]==1?0:rows[i-1][9])||!Near(r[16],r[17])))
+                    throw new Exception("No contrast yet");
+            }
+            Check(rows.Length==8192&&rows[767][11]>rows[767][12]&&rows[895][11]<rows[895][12],
+                "Hedefe özgü bilginin yararı aynı sahnede iki sözcük için ayrı öğreniliyor");
+            var one=new SightForecast.ReturnBlend();var two=new SightForecast.ReturnBlend();
+            for(int i=0;i<48;i++){
+                foreach(var m in new[]{one,two}){
+                    m.Begin(-1);m.ObserveTarget(41,.75,.75,.5,.5,i<24);
+                    if(m==two)m.ObserveTarget(42,.75,.75,.5,.5,i<24);
+                    m.Complete();
+                }
+                if(!Near(one.TargetShare(-1),two.TargetShare(-1)))throw new Exception("Duplicated evidence");
+            }
+            Check(one.AdaptiveContrasts>0&&one.AdaptiveContrasts==two.AdaptiveContrasts&&
+                Near(one.AdaptiveError,two.AdaptiveError),"İki eş hedef aynı gözlem süresini iki katına çıkarmıyor");
+            double saved=one.TargetShare(-1);long steps=one.AdaptiveContrasts;
+            one.Begin(-1);one.ObserveTarget(41,.5,.5,.5,.5,true);one.Complete();
+            one.Begin(-1);one.ObserveTarget(41,.75,.75,.5,.5,false);
+            one.ObserveTarget(42,.75,.75,.5,.5,null);one.Complete();one.Complete();
+            Check(one.TargetShare(-1)==saved&&one.AdaptiveContrasts==steps&&one.TargetWindows==49,
+                "Özdeş tahminler ve yarım kalan dönüş aynı sözcüğün önceki karşılaştırmasını yaşlandırmıyor");
+        }
         static void TargetGainChecks(){
+            AdaptiveTargetChecks();
             var rows=TargetGainRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

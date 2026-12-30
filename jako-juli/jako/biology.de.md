@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie viel Gewicht bekommt das einzelne Ziel?
+
+[Beim letzten Vergleich](#wenn-zwei-ziele-sich-trennen) hatten wir zwei Vorhersagen für jede visuelle Klasse. Eine nutzt ein gemeinsames Gewicht für alle Klassen. Die andere verwendet für jede Klasse ein eigenes Gewicht. [Das neue Modell](src/SightForecast.cs) lernt für jedes Wort, in welchem Verhältnis es die beiden Wahrscheinlichkeiten mischen soll. Es bewertet zuerst die Vorhersage und lernt erst danach aus dem Ergebnis.
+
+![Bei Laut A bleibt das Gewicht für das einzelne Ziel auf eins. Bei B sinkt es mit Schwankungen auf 0,116.](target-share.svg)
+
+Die waagerechte Achse zählt die Wiederkehr der Szene. Die senkrechte Achse zeigt den Anteil der klassenspezifischen Vorhersage **beim nächsten Auftreten des Lautes**. In den schattierten Abschnitten sagte B dasselbe Ziel wie A voraus. Im Durchgang 128 betrug der verwendete Anteil für B null. Durch die Beobachtung stieg der nächste Anteil auf 0,116. Dieser Wert gibt keine Wahrscheinlichkeit für das Wiedererkennen von B an.
+
+| Mittlerer quadratischer Fehler über 128 künstliche Durchgänge | Gemeinsam | Je Ziel | Gelernte Mischung |
+|---|---:|---:|---:|
+| Nur B wechselt das Ziel | 0,25634 | 0,21779 | 0,21750 |
+| Nur B wechselt und tritt jeden vierten Durchgang auf | 0,25703 | 0,19592 | 0,19424 |
+| Beide wechseln alle acht Durchgänge | 0,25634 | 0,25970 | 0,25869 |
+| Beide wechseln einmal nach Durchgang 64 | 0,25634 | 0,19089 | 0,19132 |
+
+Bei jedem Laut beginnen beide Vorhersagen mit gleichen Anteilen. Wir schätzen den Anteil anhand des quadratischen Fehlers und begrenzen ihn auf 0 bis 1. Das Anfangsgewicht beträgt 1/16. Nach 16 vollständigen, aussagekräftigen Wiederholungen desselben Lautes halbiert sich der Einfluss älterer Beobachtungen. Ein Zeitfenster zählt unabhängig von der Zielzahl einmal. Unvollständige Beobachtungen und identische Vorhersagen lassen diese Zeitrechnung ruhen. Die Werte sind Modellannahmen. [Berechnung mit `-AdaptiveTarget`](tests/Measure-SightForecast.ps1).
+
+[Alex’ Vergleiche relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 9](https://ereader.perlego.com/1/book/1812692/15) gaben den Anstoß, eine Beziehung zu ändern und eine zweite konstant zu halten. Hier erfassen wir die Vorhersage visueller Klassen. Die Aufgabe prüft kein Verständnis von Größen, Wörtern oder Beziehungen.
+
+**Eine Gegenprobe mit Störungen.** Bei [einer zweiten Berechnung](tests/Measure-TargetNoise.ps1) wechselte die Reihenfolge der Laute. Für vier Bedingungen nutzten wir dieselben 200 Startwerte mit jeweils 256 Zeitfenstern. Die Ausgangswahrscheinlichkeiten lagen mit Laut bei 0,75 und ohne Laut bei 0,50. Mit Wahrscheinlichkeit 0,08 vertauschten wir das gewählte Ziel. Mit Wahrscheinlichkeit 0,15 ließen wir das zweite Ergebnis offen. Die Mischung hatte **in allen vier Bedingungen einen höheren mittleren Fehler als die Vorhersage je Ziel**. War nur das Ziel von B zufällig, schnitt die Mischung in lediglich 32 von 200 Läufen besser ab. Beide Fehler bleiben in der Anzeige sichtbar.
+
 ## Wenn zwei Ziele sich trennen
 
 [Jedes Wort](#jedes-wort-einzeln-betrachten) hat bereits eine eigene Vorgeschichte. Jetzt lernt das [Modell](src/SightForecast.cs) zusätzlich für jede visuelle Klasse, wie sehr es sich auf dieses Wort verlassen kann. Eine neue Kombination beginnt mit der gemeinsamen Vorhersage. Wenn das Wort eine Klasse wiederholt besser vorhersagt als die Szene allein, kann sein Gewicht für diese Klasse steigen. Für die andere Klasse kann es sinken.

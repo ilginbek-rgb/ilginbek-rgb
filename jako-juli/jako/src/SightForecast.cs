@@ -431,7 +431,18 @@ namespace Tunek
             }
             readonly Dictionary<long,Fit> byTarget=new Dictionary<long,Fit>();
             readonly List<TargetUpdate> updates=new List<TargetUpdate>();
-            double targetLoss;
+            // The usefulness of a separate target weight can differ
+            // by word. Freeze its share before seeing any return outcome.
+            readonly Dictionary<int,Fit> targetUse=new Dictionary<int,Fit>();
+            Fit useEvidence;
+            double targetLoss,useLoss,useShare;
+            internal double TargetShare(int cue){
+                Fit f;targetUse.TryGetValue(cue,out f);return f.Transfer;
+            }
+            internal double LastShare {get;private set;}
+            internal double LastAdaptiveLoss {get;private set;}
+            internal double AdaptiveError {get;private set;}
+            internal long AdaptiveContrasts {get;private set;}
             internal long TargetWindows {get;private set;}
             internal int TargetLinks {get{return byTarget.Count;}}
             internal double TargetError {get;private set;}
@@ -447,6 +458,15 @@ namespace Tunek
                 TargetWindows++;
                 TargetError+=(LastTargetLoss-TargetError)/TargetWindows;
                 SharedError+=(pendingBatch.recentMixLoss/n-SharedError)/TargetWindows;
+                LastShare=useShare;LastAdaptiveLoss=useLoss/n;
+                AdaptiveError+=(LastAdaptiveLoss-AdaptiveError)/TargetWindows;
+                if(useEvidence.Contrasts){
+                    // One update per informative window. More visible
+                    // targets give more terms in the mean, not more time.
+                    Fit f;targetUse.TryGetValue(pendingBatch.cue,out f);
+                    f.Learn(useEvidence,n,TransferRetention);
+                    targetUse[pendingBatch.cue]=f;AdaptiveContrasts++;
+                }
                 foreach(var u in updates){
                     // Identical predictions contain no information about
                     // the weight. Age this link only on its own contrasts.
@@ -516,7 +536,8 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                updates.Clear();targetLoss=0;
+                updates.Clear();targetLoss=useLoss=0;
+                useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
                 bool known=byCue.TryGetValue(cue,out prior);
                 double others=known?recentSound.Without(prior.common,Math.Pow(Retain,Windows-prior.last)):
@@ -556,7 +577,10 @@ namespace Tunek
                 bool hit=outcome.Value;
                 if(kind>0&&kind<Kinds&&pendingBatch.cue<0){
                     var u=new TargetUpdate{Key=(long)pendingBatch.cue*Kinds+kind};
-                    targetLoss+=u.Evidence.Include(word,scene,hit,TargetWeight(kind));
+                    double individual=scene+TargetWeight(kind)*(word-scene);
+                    u.Evidence.Add(word,scene,hit);
+                    targetLoss+=Loss(individual,hit);
+                    useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);
                 }
                 // No target can update the forecast for another target in

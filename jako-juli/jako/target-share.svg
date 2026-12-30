@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="379" viewBox="0 0 968 379" role="img" aria-labelledby="heading">
+  <title id="heading">Synthetic sequence. The weight for target memory remains at one for stable sound A and fluctuates for sound B. After 128 returns the next weights are 1 and 0.116.</title>
+  <rect width="968" height="379" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <rect x="116.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="219.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="322.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="425.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="528.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="631.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="734.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <rect x="837.5" y="35" width="51.5" height="286" fill="#efe9dd"/>
+    <text x="53" y="313" text-anchor="end" font-size="16" fill="#18364c">0.00</text>
+    <path d="M60 307 H893" stroke="#cfdbdc"/>
+    <text x="53" y="248.8" text-anchor="end" font-size="16" fill="#18364c">0.25</text>
+    <path d="M60 242.8 H893" stroke="#cfdbdc"/>
+    <text x="53" y="184.5" text-anchor="end" font-size="16" fill="#18364c">0.50</text>
+    <path d="M60 178.5 H893" stroke="#cfdbdc"/>
+    <text x="53" y="120.3" text-anchor="end" font-size="16" fill="#18364c">0.75</text>
+    <path d="M60 114.3 H893" stroke="#cfdbdc"/>
+    <text x="53" y="56" text-anchor="end" font-size="16" fill="#18364c">1.00</text>
+    <path d="M60 50 H893" stroke="#cfdbdc"/>
+    <text x="65" y="351" text-anchor="middle" font-size="18" fill="#18364c">0</text>
+    <text x="168" y="351" text-anchor="middle" font-size="18" fill="#18364c">16</text>
+    <text x="271" y="351" text-anchor="middle" font-size="18" fill="#18364c">32</text>
+    <text x="374" y="351" text-anchor="middle" font-size="18" fill="#18364c">48</text>
+    <text x="477" y="351" text-anchor="middle" font-size="18" fill="#18364c">64</text>
+    <text x="580" y="351" text-anchor="middle" font-size="18" fill="#18364c">80</text>
+    <text x="683" y="351" text-anchor="middle" font-size="18" fill="#18364c">96</text>
+    <text x="786" y="351" text-anchor="middle" font-size="18" fill="#18364c">112</text>
+    <text x="889" y="351" text-anchor="middle" font-size="18" fill="#18364c">128</text>
+    <path d="M65 178.5H84.3125V117.6H97.1875V50H889" stroke="#00665f" stroke-width="2.8" fill="none" stroke-linejoin="round"/>
+    <circle cx="168" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="271" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="374" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="477" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="580" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="683" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="786" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="889" cy="50" r="4.3" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <path d="M65 178.5H90.75V117.8H103.625V50H129.375V91.6H142.25V163.4H155.125V175.1H168V143.7H180.875V204.7H193.75V211.5H206.625V178H219.5V115.3H232.375V205.1H245.25V235.5H258.125V222.8H271V176.7H283.875V243.9H296.75V260H309.625V237.1H322.5V183.8H335.375V255.8H348.25V276.7H361.125V258.4H374V209.1H386.875V274.7H399.75V291.8H412.625V270.9H425.5V219.9H438.375V285.6H451.25V303.3H464.125V283.4H477V233.5H489.875V296.8H502.75V307H515.625V292.7H528.5V242.3H541.375V305H554.25V307H567.125V300.9H580V250.7H592.875V307H631.5V257.2H644.375V307H683V262.9H695.875V307H734.5V267.4H747.375V307H786V271.3H798.875V307H837.5V274.6H850.375V307H889V277.3H889" stroke="#a72d0f" stroke-width="2.8" fill="none" stroke-linejoin="round"/>
+    <circle cx="168" cy="143.7" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="271" cy="176.7" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="374" cy="209.1" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="477" cy="233.5" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="580" cy="250.7" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="683" cy="262.9" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="786" cy="271.3" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="889" cy="277.3" r="4.3" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <text x="916" y="57" text-anchor="middle" font-size="23" fill="#00665f" font-weight="bold">A</text>
+    <text x="916" y="284.3" text-anchor="middle" font-size="23" fill="#a72d0f" font-weight="bold">B</text>
+    <text x="870" y="260.3" text-anchor="end" font-size="17" fill="#a72d0f" font-weight="bold">0.116</text>
+  </g>
+</svg>
