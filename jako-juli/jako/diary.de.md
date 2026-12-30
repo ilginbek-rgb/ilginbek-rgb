@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was verrät ein ruhiger Fuß?
+
+Ein Sensor kann ein ganzes Zeitfenster ohne Druckanstieg erfassen. Er kann auch vorzeitig ausfallen. [Jakos neuer Vergleich](biology.de.md#wenn-der-druck-am-zweiten-fuß-nicht-steigt) lernt aus dem ersten Fall und lässt den zweiten offen. In einer künstlichen Folge half die vorherige Belastung, eine Antwort vorherzusagen. Als der Zusammenhang sich umkehrte, führte dieselbe Erfahrung zu den größten Fehlern.
+
+Bei [gleichem Energieaufwand für die Signale](research.de.md#nach-dem-letzten-druckimpuls) waren die Speicher in den beiden Durchläufen mit 69 ms Abstand wieder voll. In der [Fluggeometrie](research.de.md#früher-und-doch-langsamer) konnte ein Punkt eine Linie früher und zugleich langsamer überqueren. Beide Ergebnisse stammen aus getrennten Berechnungen. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Wie stark zählen die jüngsten Fehler?
 
 Wie lange soll ein früherer Erfolg die Vorhersage prägen, wenn sich ein vertrauter Griff ändert? In einer [künstlichen Druckfolge](biology.de.md#welche-fehler-zählen-stärker) sank der mittlere Fehler nach dem Wechsel von 0,307 auf 0,226, als wir neuere Fehler stärker gewichteten. Bei zwei anderen Folgen stieg er. Beide Werte lassen sich nebeneinander ablesen.

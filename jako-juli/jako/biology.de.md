@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Druck am zweiten Fuß nicht steigt
+
+[Alex konnte angeben, dass zwei Objekte keines der geprüften Merkmale gemeinsam hatten](https://pubmed.ncbi.nlm.nih.gov/16812572/). Aus [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) leiten wir eine engere Messfrage ab. Wann darf ein ausgebliebenes Signal als Beobachtung zählen? Ein ruhiges Messfenster beschreibt nur die Aktivität dieses Kanals. Es belegt kein Verständnis von Abwesenheit bei Jako.
+
+Nach einem Druckanstieg an einem Fuß vergleicht [das sensorische Modell](src/ToeSequence.cs) zwei Vorhersagen für 125 ms. **A** fasst frühere Belastungen für denselben Fuß und dasselbe anfängliche Zehenmuster zusammen. **B** berücksichtigt zusätzlich, welche Füße zuvor dauerhaft belastet waren. Beide verwenden dieselben abgeschlossenen Beispiele mit bekannter Last.
+
+Für beide gilt eine Antwortwahrscheinlichkeit von (Antworten + 1) / (Fenster + 2). Bei einer Antwort beträgt die Wahrscheinlichkeit einer bestimmten Zehe in der ersten Gruppe (Beteiligungen + 1) / (Antworten + 2). Das Produkt ergibt ihre Wahrscheinlichkeit, in der ersten Gruppe aufzutreten. Mehrere Zehen können gleichzeitig beteiligt sein. Ein vollständiges ruhiges Intervall erhöht nur die Fensterzahl. Lücken, unbekannte Last und eine unvollständige erste Gruppe bleiben außerhalb dieses Vergleichs. Die [Anzeige](src/CareReading.cs) trennt die Fehler für das Auftreten einer Antwort und die Beteiligung einzelner Zehen.
+
+[4.320 künstliche Fenster mit `-Response` ausgeben](tests/Measure-ToeSequence.ps1). Jede Runde umfasst 15 Anfangsmuster und vier Lastzustände in wechselnder Reihenfolge. Die Grafik zeigt den mittleren quadratischen Fehler für **das Auftreten einer Antwort**. In I folgt eine Antwort, wenn vorher beide Füße oder keiner belastet waren. In II folgt sie nur nach einseitiger Belastung. Kleinere Werte sind besser.
+
+![B fällt bis Runde 6 auf 0,020 und steigt beim Wechsel auf 0,766. A bleibt nahe 0,26.](quiet-response.svg)
+
+| Runden 7–12 | Antwort A | Antwort B | Je Zehe A | Je Zehe B |
+|---|---:|---:|---:|---:|
+| Immer eine Antwort | 0,0008 | 0,0098 | 0,1926 | 0,0148 |
+| Durchgehend dieselben zwei Lastzustände | 0,2569 | 0,0098 | 0,0966 | 0,0086 |
+| Umkehr des Zusammenhangs in Runde 7 | 0,2569 | 0,4826 | 0,1262 | 0,1238 |
+
+In allen drei Reihen nummerierten wir die Zehen von 0 bis 3. Im Test ergab sich die antwortende Zehe aus der Summe von Anfangsmaske und Lastcode modulo 4. Wir bewerteten jede Vorhersage vor dem Lernen, auch beim ersten Auftreten. Nach der Umkehr verdeckten ähnliche Fehler pro Zehe eine deutlich schlechtere Vorhersage, ob überhaupt eine Antwort folgen würde. Beide Vorhersagen bleiben ohne Einfluss auf die Fußbewegungen.
+
 ## Welche Fehler zählen stärker?
 
 [Alex konnte relative Größen auch bei unbekannten Objekten beurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/). Wie in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) werten wir den ersten Versuch getrennt von Wiederholungen aus. Ein neues Druckmuster bewerten wir vor dem Lernen. Die Übertragung auf Zehen ist eine Modellannahme.

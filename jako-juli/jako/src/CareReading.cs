@@ -346,6 +346,13 @@ namespace Tunek
             string counts=string.Format(Tr,
                 "\n125 ms içinde diğer ayakta artış · {0} tek taraflı başlangıç · {1} ortak başlangıç dışarıda",
                 memory.Completed,memory.Bilateral);
+            var joint=memory.MeanResponse;
+            if(joint.HasValue)counts+=string.Format(Tr,
+                "\nTam ölçümde ikinci ayak · {0} pencere, {1} artışsız"+
+                "\nTahmin hatası · Önceki yük hesaba katılmadan / katılarak"+
+                "\nArtış olasılığı {2:0.000} / {3:0.000} · İlk gruptaki parmaklar {4:0.000} / {5:0.000}",
+                memory.KnownWindows,memory.QuietWindows,joint.Value.Any,joint.Value.LoadedAny,
+                joint.Value.Joint,joint.Value.LoadedJoint);
             var transfer=memory.MeanTransfer;
             if(transfer.HasValue)counts+=string.Format(Tr,
                 "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ / birleşik / yakın hatalarla · {0:0.000} / {1:0.000} / {2:0.000} / {3:0.000} / {4:0.000} ({5} olay)",

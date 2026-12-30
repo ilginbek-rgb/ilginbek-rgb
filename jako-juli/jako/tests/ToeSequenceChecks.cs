@@ -423,9 +423,9 @@ namespace Tunek
             return new HeatWaterBalance.FootSeries(pads,SensoryFlux(),.5,4,.5,
                 ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,share,falling);
         }
-        static void SteadyFootInput(PlantarAfferents pads,int side,int prior,int t,double[] input){
+        static void SteadyFootInput(PlantarAfferents pads,int side,int prior,int t,double[] input,bool release=false){
             for(int k=0;k<3;k++){
-                input[prior*GripMemory.Pads+(side==prior?9:0)+k]=.4;
+                input[prior*GripMemory.Pads+(side==prior?9:0)+k]=release&&t>=400 ? 0 : .4;
                 input[side*GripMemory.Pads+k]=RiseLoad(t);
                 input[(1-side)*GripMemory.Pads+6+k]=RiseLoad(t-20);
                 input[(1-side)*GripMemory.Pads+9+k]=RiseLoad(t-80);
@@ -434,15 +434,16 @@ namespace Tunek
         }
         static double[][] SteadyFootRows(){return OngoingFootRows(false);}
         static double[][] UnloadingRows(){return OngoingFootRows(true);}
-        static double[][] OngoingFootRows(bool falling){
+        static double[][] ReleasedFootRows(){return OngoingFootRows(true,true);}
+        static double[][] OngoingFootRows(bool falling,bool release=false){
             var rows=new List<double[]>();
             for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++)for(int i=0;i<5;i++){
                 var pads=new PlantarAfferents();
-                var series=OngoingFeet(pads,falling?2048:1600,i*.25,falling);
+                var series=OngoingFeet(pads,release?4096:falling?2048:1600,i*.25,falling);
                 var drops=new PlantarAfferents.ReleaseWindow();
                 var input=new double[PlantarAfferents.Pads];
-                for(int t=0;t<=1250;t++){
-                    SteadyFootInput(pads,side,prior,t,input);
+                for(int t=0;t<=(release?1500:1250);t++){
+                    SteadyFootInput(pads,side,prior,t,input,release);
                     if(falling&&t>0)for(int foot=0;foot<2;foot++)drops.Include(pads.RawFoot(t,foot,2));
                     if(t==0||t%25!=0)continue;
                     var feet=series.Read(t*.001);
@@ -453,13 +454,47 @@ namespace Tunek
                         feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,spent,
                         body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,body.HeatAreaJs.Value,
                         drops.Emitted,drops.Arrivals,drops.RelayPulses};
+                    if(release){
+                        Array.Resize(ref row,18);
+                        row[16]=feet.LastDrawMs??-1;row[17]=feet.FullAgainMs??-1;
+                    }
                     if(!falling)Array.Resize(ref row,13);
                     rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void ReleasedFootChecks(){
+            var rows=ReleasedFootRows();
+            var left=rows[169];var right=rows[469];
+            Check(rows.Length==1200&&left[16]==599&&right[16]==599&&left[17]==1187&&
+                right[17]==-1&&rows[470][17]==1256&&NearToe(right[7],5.8125)&&
+                NearToe(left[12],.993936075846355)&&NearToe(right[12],.992250419616700)&&
+                NearToe(left[11],.062357584635)&&NearToe(right[9],2.996968587240),
+                "Son bası 480 ms, son gider 599 ms, tam dolum yükün tarafına göre 1187 veya 1256 ms");
+            var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            var everyTick=OngoingFeet(pads,4096,.5,true);var blocks=OngoingFeet(pads,4096,.5,true);
+            for(int t=0;t<=1750;t++){
+                if(t<=1500)SteadyFootInput(pads,0,1,t,input,true);
+                else{
+                    input[GripMemory.Pads]=.4;
+                    pads.Observe(t*.001,input);
+                }
+                if(t==0)continue;
+                var state=everyTick.Read(.001*t);
+                if(t%250!=0)continue;
+                var block=blocks.Read(.001*t);
+                if(block.FullAgainMs!=state.FullAgainMs||block.LastDrawMs!=state.LastDrawMs||
+                    block.Body.StoredJ!=state.Body.StoredJ||block.Body.HeatAreaJs!=state.Body.HeatAreaJs||
+                    block.Body.WaterChangeMg!=state.Body.WaterChangeMg)throw new Exception("Recharge partition");
+                if(t==1500&&block.FullAgainMs!=1256)throw new Exception("Recovery not carried");
+            }
+            var end=blocks.Read(1.75);
+            Check(end.LastDrawMs>1500&&!end.FullAgainMs.HasValue,
+                "Seyrek ve sık okuma aynı dolum anını veriyor, yeni tüketim önceki dolum anını geçersiz kılıyor");
+        }
         static void UnloadingChecks(){
+            ReleasedFootChecks();
             var rows=UnloadingRows();
             var previous=SteadyFootRows();
             var minimum=new double[5];
@@ -521,7 +556,54 @@ namespace Tunek
             Check(NearToe(sparse.Read(.1).Body.Seconds,.1)&&small.Read(.1)!=null&&missed.Read(.1)!=null,
                 "Sayaç tekrarları, atlanan örnekler ve kapasite kaybı geçmişe sahte toparlanma eklemiyor");
         }
+        static double[][] ResponseRows(){
+            var rows=new List<double[]>();
+            for(int mode=0;mode<3;mode++)for(int side=0;side<2;side++){
+                var m=new ToeSequence.AcrossFeet();
+                for(int pass=0;pass<12;pass++)for(int mask=1;mask<=15;mask++)for(int j=0;j<4;j++){
+                    int load=(j+pass)%4;
+                    bool present=mode==0||((load==0||load==3)^(mode==2&&pass>=6));
+                    int bits=present?1<<((mask+load)%4):0;
+                    AcrossExample(m,side,mask,load,bits);
+                    var e=m.LastResponse.Value;
+                    rows.Add(new[]{(double)mode,side,pass+1,mask,load,bits,e.Any,e.LoadedAny,
+                        e.Joint,e.LoadedJoint,e.Conditional,m.KnownWindows,m.QuietWindows});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ResponseChecks(){
+            var rows=ResponseRows();
+            var sums=new double[3,5];
+            foreach(var r in rows)if(r[2]>6)for(int j=0;j<5;j++)sums[(int)r[0],j]+=r[j+6]/720;
+            Check(rows.Length==4320&&Math.Abs(sums[0,3]-.014798712)<1e-8&&
+                Math.Abs(sums[1,3]-.008630538)<1e-8&&Math.Abs(sums[1,4]-.129924729)<1e-8&&
+                Math.Abs(sums[2,1]-.482623426)<1e-8&&sums[2,1]>sums[2,0],
+                "Artışsız aralıklar sessiz kalma olasılığını öğretir, ilişki tersine dönünce yük tahmini de yanılabilir");
+            var m=new ToeSequence.AcrossFeet();
+            AcrossExample(m,0,1,1,0);
+            AcrossExample(m,0,1,1,3);
+            var e=m.LastResponse.Value;
+            Check(m.KnownWindows==2&&m.QuietWindows==1&&m.FirstScored==0&&
+                NearToe(e.LoadedAny,4.0/9)&&NearToe(e.LoadedJoint,13.0/36)&&NearToe(e.Conditional,.25),
+                "İlk iki parmak tek yanıt sayılıyor, sessiz örnek hangi parmağın önce geldiğini öğretmiyor");
+            AcrossExample(m,0,1,-1,0);
+            for(int cut=0;cut<3;cut++){
+                for(int t=0;t<250;t++)m.Tick(0,0);
+                m.Tick(1,0,true,1);
+                for(int t=1;t<=125;t++){
+                    if(cut==0&&t==80){m.Interrupt();break;}
+                    m.Tick(0,cut==0&&t==1||cut==1&&t==125?4:0,t<125);
+                }
+                if(m.LastResponse.HasValue||m.KnownWindows!=2)throw new Exception("Incomplete paired response");
+            }
+            AcrossExample(m,0,1,1,0);
+            Check(m.KnownWindows==3&&m.QuietWindows==2&&NearToe(m.LastResponse.Value.LoadedAny,.25)&&
+                m.MeanResponse.HasValue&&CareReading.AcrossLine(m).Contains("3 pencere, 2 artışsız"),
+                "Ölçüm kesintisi, açık kalan ilk grup ve bilinmeyen yük yeni sessizlik sayılmıyor");
+        }
         static void RecentTransferChecks(){
+            ResponseChecks();
             var rows=RecentTransferRows();
             double[] cumulative=new double[4],discounted=new double[4];
             var errors=new double[3];

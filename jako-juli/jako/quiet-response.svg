@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="445" viewBox="0 0 968 445" role="img" aria-labelledby="heading">
+  <title id="heading">Response probability error by round. After the reversal between 6 and 7 the estimate using the previous load (B) makes larger errors than the pooled estimate (A).</title>
+  <rect width="968" height="445" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="75" y="371" text-anchor="end" font-size="18" fill="#15354b">0.0</text>
+    <path d="M92 365H895" stroke="#cdd7d8"/>
+    <text x="75" y="299" text-anchor="end" font-size="18" fill="#15354b">0.2</text>
+    <path d="M92 293H895" stroke="#cdd7d8"/>
+    <text x="75" y="227" text-anchor="end" font-size="18" fill="#15354b">0.4</text>
+    <path d="M92 221H895" stroke="#cdd7d8"/>
+    <text x="75" y="155" text-anchor="end" font-size="18" fill="#15354b">0.6</text>
+    <path d="M92 149H895" stroke="#cdd7d8"/>
+    <text x="75" y="83" text-anchor="end" font-size="18" fill="#15354b">0.8</text>
+    <path d="M92 77H895" stroke="#cdd7d8"/>
+    <text x="93" y="404" text-anchor="middle" font-size="19" fill="#53636c">1</text>
+    <text x="165" y="404" text-anchor="middle" font-size="19" fill="#53636c">2</text>
+    <text x="237" y="404" text-anchor="middle" font-size="19" fill="#53636c">3</text>
+    <text x="309" y="404" text-anchor="middle" font-size="19" fill="#53636c">4</text>
+    <text x="381" y="404" text-anchor="middle" font-size="19" fill="#53636c">5</text>
+    <text x="453" y="404" text-anchor="middle" font-size="19" fill="#53636c">6</text>
+    <text x="525" y="404" text-anchor="middle" font-size="19" fill="#53636c">7</text>
+    <text x="597" y="404" text-anchor="middle" font-size="19" fill="#53636c">8</text>
+    <text x="669" y="404" text-anchor="middle" font-size="19" fill="#53636c">9</text>
+    <text x="741" y="404" text-anchor="middle" font-size="19" fill="#53636c">10</text>
+    <text x="813" y="404" text-anchor="middle" font-size="19" fill="#53636c">11</text>
+    <text x="885" y="404" text-anchor="middle" font-size="19" fill="#53636c">12</text>
+    <path d="M489 55V377" stroke="#74868e" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M93 247.60L165 263.03L237 267.13L309 269.20L381 270.37L453 271.17" fill="none" stroke="#874d24" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M525 271.72L597 272.15L669 272.46L741 272.72L813 272.93L885 273.11" fill="none" stroke="#874d24" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="93" cy="247.60" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="165" cy="263.03" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="237" cy="267.13" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="309" cy="269.20" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="381" cy="270.37" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="453" cy="271.17" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="525" cy="271.72" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="597" cy="272.15" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="669" cy="272.46" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="741" cy="272.72" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="813" cy="272.93" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="885" cy="273.11" r="5.6" fill="#874d24" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="921" y="293.1064" text-anchor="middle" font-size="23" fill="#874d24" font-weight="bold">A</text>
+    <path d="M93 275.00L165 325.00L237 342.50L309 350.60L381 355.00L453 357.65" fill="none" stroke="#00635b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M525 89.38L597 147.22L669 188.60L741 219.21L813 242.50L885 260.62" fill="none" stroke="#00635b" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="93" cy="275.00" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="165" cy="325.00" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="237" cy="342.50" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="309" cy="350.60" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="381" cy="355.00" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="453" cy="357.65" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="525" cy="89.38" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="597" cy="147.22" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="669" cy="188.60" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="741" cy="219.21" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="813" cy="242.50" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="885" cy="260.62" r="5.6" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="921" y="255.6216" text-anchor="middle" font-size="23" fill="#00635b" font-weight="bold">B</text>
+    <text x="292" y="44" text-anchor="middle" font-size="23" fill="#15354b" font-weight="bold">I</text>
+    <text x="707" y="44" text-anchor="middle" font-size="23" fill="#15354b" font-weight="bold">II</text>
+    <text x="442" y="337.6524" text-anchor="end" font-size="19" fill="#00635b" font-weight="bold">0.020</text>
+    <text x="542" y="94.3768" text-anchor="start" font-size="19" fill="#00635b" font-weight="bold">0.766</text>
+  </g>
+</svg>

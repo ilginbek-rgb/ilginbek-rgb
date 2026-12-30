@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What can a quiet foot tell us?
+
+A sensor can record a full interval with no rise in pressure. It can also stop reporting. [Jako’s new comparison](biology.md#when-the-second-foot-stays-quiet) learns from the first case and leaves the second unresolved. In one synthetic sequence, previous load helped predict whether a response would occur. When the relationship reversed, the same history produced the largest errors.
+
+Two clocks tell different stories. In the [energy calculation](research.md#after-the-last-pressure-pulse), the total signal cost was the same in both runs, yet the time to refill both stores differed by 69 ms. In the [flight geometry](research.md#earlier-can-also-mean-slower), a point could cross a line sooner and still arrive more slowly. Both results come from isolated calculations. We left the running session and movement decisions untouched.
+
 ## 30 December 2026 · When recent mistakes matter
 
 If a familiar grip changes, how long should a prediction depend on earlier successes? In a [synthetic grip comparison](biology.md#which-errors-should-count-more), giving recent errors more weight cut the error after a switch from 0.307 to 0.226. It also made two other sequences harder to predict. Both scores remain visible for comparison.

@@ -1604,7 +1604,72 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A single hidden reversal after capture. This solver uses only
+        // synthetic point geometry and never supplies a flight command.
+        static double[] SwitchedEntry(double gap,double v,double d,double first,double turn){
+            const double horizon=.010;
+            if(!(turn>=0&&turn<=horizon&&gap>0&&v>0&&v-(d+Math.Abs(first))*horizon>0))
+                throw new ArgumentOutOfRangeException();
+            double at=0;
+            for(int part=0;part<2;part++){
+                double dt=part==0?turn:horizon-turn;
+                double slow=d+(part==0?-first:first);
+                double travel=dt*(v-.5*slow*dt);
+                if(travel>=gap){
+                    double endSpeed=Math.Sqrt(v*v-2*slow*gap);
+                    return new[]{1000*(at+2*gap/(v+endSpeed)),endSpeed};
+                }
+                gap-=travel;v-=slow*dt;at+=dt;
+            }
+            return new[]{-1.0,-1.0};
+        }
+        static double[][] SwitchedEntryRows(){
+            var rows=new List<double[]>();
+            var prior=EntrySpeedRows();
+            for(int i=1;i<prior.Length;i+=3){
+                var neutral=prior[i];var fast=prior[i+1];var slow=prior[i-1];
+                foreach(double gain in new[]{-400.0,400.0}){
+                    var r=new double[26];Array.Copy(neutral,r,20);
+                    r[9]=gain;
+                    var actual=SwitchedEntry(r[13],r[10],r[4]-r[6],gain,.003);
+                    // While closing, d(v²)/dx=2a. Integrating between the
+                    // same two positions bounds speed even for varying a.
+                    r[20]=fast[18];r[21]=slow[18];r[22]=slow[19];r[23]=fast[19];
+                    r[24]=actual[0];r[25]=actual[1];
+                    rows.Add(r);
+                }
+            }
+            return rows.ToArray();
+        }
+        static void SwitchedEntryChecks(){
+            var rows=SwitchedEntryRows();int hits=0,opposite=0;
+            foreach(var r in rows){
+                double v=r[10],g=r[13],d=r[4]-r[6],gain=r[9];
+                double lo=0,hi=.010;
+                for(int j=0;j<52;j++){
+                    double t=.5*(lo+hi),tail=Math.Max(t-.003,0);
+                    if(v*t+.5*(gain-d)*t*t-gain*tail*tail<g)lo=t;else hi=t;
+                }
+                if(r[24]<0){
+                    if(!Near(hi,.010)||r[20]>=0||r[25]>=0)throw new Exception("Unobserved crossing");
+                    continue;
+                }
+                hits++;
+                if(!Near(r[24],1000*hi)||!Near(r[25],v+(gain-d)*hi-2*gain*Math.Max(0,hi-.003))||
+                    !(r[24]>=r[20]&&r[24]<=r[21]&&r[25]>=r[22]&&r[25]<=r[23])||r[18]<0)
+                    throw new Exception("Speed after reversal");
+                if((r[24]-r[18])*(r[25]-r[19])>0)opposite++;
+            }
+            Check(rows.Length==3600&&hits==2400&&opposite==1200,
+                "Ölçümden 3 ms sonra yön değiştiren ek ivme 1.200 geçişi daha erken ama yavaş ya da daha geç ama hızlı yapıyor");
+            var early=SwitchedEntry(.24,240,1000,400,.003);
+            var border=SwitchedEntry(2.35,240,1000,0,.010);
+            Check(early[0]>0&&early[0]<3&&Near(border[0],10)&&Near(border[1],230)&&
+                SwitchedEntry(2.35,240,1000,400,.010)[0]<10&&SwitchedEntry(2.35,240,1000,-400,.010)[0]==-1,
+                "İlk parçada ve tam sınırda geçiş sayılıyor, süresi dolan ölçüm geleceğe uzatılmıyor");
+        }
         static void EntrySpeedChecks(){
+            SwitchedEntryChecks();
             var rows=EntrySpeedRows();int hits=0,matched=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];var neutral=rows[i-i%3+1];

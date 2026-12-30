@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the second foot stays quiet
+
+[Alex reported when two objects shared no tested feature](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) motivated a narrower measurement question. When can the model treat an absent signal as evidence? A quiet sensor interval measures only activity in that channel. It gives no evidence that Jako understands absence.
+
+After a rise on one foot, [the sensory model](src/ToeSequence.cs) now compares two predictions over 125 ms. **A** pools previous loads for the same starting foot and pattern of active toes. **B** also matches which feet carried a sustained load before the rise. Both see the same completed examples with known load.
+
+For each estimate, the probability of any response is (responses + 1) / (windows + 2). Given a response, the probability of a particular toe in the first group is (participations + 1) / (responses + 2). Multiplying them gives the chance of that toe appearing in the first group. Several toes can participate together. A complete quiet interval increases only the window count. Gaps, an unknown load and an unfinished first group are excluded from this comparison. The [panel](src/CareReading.cs) shows errors for occurrence and toe participation separately.
+
+[Export 4,320 synthetic windows with `-Response`](tests/Measure-ToeSequence.ps1). Each round covers 15 opening patterns and four load states in rotating order. The chart shows mean squared error for **any response**. In I a response follows when both or neither foot carried the earlier load. In II the response occurs only after one foot carried it. Lower is better.
+
+![B falls to 0.020 by round 6 and rises to 0.766 on reversal. A stays near 0.26.](quiet-response.svg)
+
+| Rounds 7–12 | Any A | Any B | Per toe A | Per toe B |
+|---|---:|---:|---:|---:|
+| Always responds | 0.0008 | 0.0098 | 0.1926 | 0.0148 |
+| Same two load states throughout | 0.2569 | 0.0098 | 0.0966 | 0.0086 |
+| Load relation reverses at round 7 | 0.2569 | 0.4826 | 0.1262 | 0.1238 |
+
+In all three series, we numbered toes 0–3 and chose the responding toe as (opening mask + load code) modulo 4. We score each window before adding it, including the first encounter. After reversal, a similar average error per toe masked a much worse estimate of whether any response would come. Neither prediction directs the feet.
+
 ## Which errors should count more?
 
 [Alex transferred a relative size judgment to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following the distinction between first attempts and repeated trials in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7), we score a new pressure pattern before updating its record. The toe comparison is an engineering analogy.

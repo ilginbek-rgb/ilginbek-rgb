@@ -501,7 +501,12 @@ namespace Tunek
             internal readonly HeatWaterBalance Body;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
             internal readonly double Share;
-            internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share){
+            // Milliseconds on the current uninterrupted sensory timeline.
+            // A new draw invalidates any earlier return to full reserves.
+            internal readonly long? LastDrawMs,FullAgainMs;
+            internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share,
+                long? lastDraw=null,long? fullAgain=null){
+                LastDrawMs=lastDraw;FullAgainMs=fullAgain;
                 Share=share;
                 Body=body;LeftMinimumJ=minimum[0];RightMinimumJ=minimum[1];
                 LeftDebtJ=debt[0];RightDebtJ=debt[1];
@@ -617,6 +622,8 @@ namespace Tunek
             }
             const double dt=PlantarAfferents.Step;
             double power=each.RechargeW*dt;
+            long? lastDraw=prior==null?null:prior.LastDrawMs;
+            long? fullAgain=prior==null?null:prior.FullAgainMs;
             for(long i=after+1;i<=pads.ElapsedMs;i++){
                 double input=0;
                 double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
@@ -630,16 +637,18 @@ namespace Tunek
                     if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
                     var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
+                    if(cost.Value>0){lastDraw=i;fullAgain=null;}
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
                     double spent;
                     double unused=foot==0?fromRight:fromLeft;
                     if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,unused))return null;
                     input+=spent;
                 }
+                if(lastDraw.HasValue&&!fullAgain.HasValue&&debt[0]==0&&debt[1]==0)fullAgain=i;
                 current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            return new FootBalance(current,minimum,debt,share);
+            return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is

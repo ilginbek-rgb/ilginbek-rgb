@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Nach dem letzten Druckimpuls
+
+[Rezeptoren im Sprunggelenk von Hühnern passten sich unterschiedlich schnell an Reize an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen bei Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust durch Verdunstung gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Vergleiche regen getrennte Messungen an. Lasten, Umwandlungskosten und Zeiten sind Modellannahmen ohne Kalibrierung für Graupapageien.
+
+Die [Bilanz](src/HeatWaterBalance.cs) erfasst den letzten Energieverbrauch durch Signale und die erste nachfolgende Millisekunde, in der beide lokalen Speicher wieder voll sind. Neuer Verbrauch löscht den letzten Erholungszeitpunkt. [1.200 Beobachtungen mit `-ReleasedFoot` ausgeben](tests/Measure-ToeSequence.ps1). Die Dauerlast auf einer separaten Zehe endet bei 400 ms. Der letzte Druckverlauf erreicht bei 480 ms null. Signale kosten noch bis 599 ms Energie.
+
+Jeder Durchlauf verbraucht 1.532,5 Einheiten zu je 1/4096 J/kg. Jeder Fuß darf hier die Hälfte der ungenutzten Nachfüllrate des anderen Fußes übernehmen. Die Abfrage im Abstand von 1 oder 250 ms ergibt denselben Erholungszeitpunkt.
+
+| Frühere Dauerlast | Beide Speicher voll bei ms | Stoffwechselenergie J/kg | Gespeicherte Wärme J/kg | Nettowassergewinn mg/kg |
+|---|---:|---:|---:|---:|
+| Ausgangsfuß | 1.187 | 2,99886 | 1,43636 | 0,06236 |
+| Antwortender Fuß | 1.256 | 2,99697 | 1,43589 | 0,06212 |
+
+Die letzten drei Spalten zeigen die Werte bei 1.250 ms. Im zweiten Fall fehlten zu diesem Zeitpunkt noch 5,8125 Einheiten. Ein leeres Zeitfeld bedeutet, dass seit der letzten Entnahme noch keine vollständige Auffüllung beider Speicher beobachtet wurde.
+
+## Früher und doch langsamer
+
+[Rosenköpfchen passten ihre Geschwindigkeit beim Anflug auf bewegte Äste an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [getrennten Geometrie](tests/ReturnedRailChecks.cs) beginnt die zusätzliche Beschleunigung bei +400 oder −400 px/s² und wechselt 3 ms nach der letzten Messung das Vorzeichen. Das Beobachtungsfenster dauert 10 ms. Bei positiver Annäherungsgeschwindigkeit entspricht das Integral der doppelten Beschleunigung über denselben Weg der Änderung des Geschwindigkeitsquadrats. Die beiden konstanten Extremwerte begrenzen daher die Geschwindigkeit am Ziel auch bei variabler Beschleunigung.
+
+[3.600 Bahnen mit `-SwitchedEntry` ausgeben](tests/Measure-SupportEdge.ps1). Von 2.400 Durchgängen erfolgten 1.200 früher und langsamer oder später und schneller als bei der jeweiligen Vergleichsbahn ohne Zusatzbeschleunigung. In einem Beispiel sank die Durchgangszeit von 7,864 auf 7,851 ms und die Geschwindigkeit von 219,636 auf 218,909 px/s. Aus Strecke und Zeit bei angenommener konstanter Beschleunigung ergaben sich absolute Geschwindigkeitsfehler von 0,429–1,489 px/s. Die übrigen 1.200 Bahnen erreichten die Linie im Beobachtungsfenster nicht. Flugbahn und Kollisionsgrenzen der laufenden Version blieben unverändert.
+
 ## Zwei Angaben zum selben Ast
 
 Der [Leser](src/NeighbourHabitat.cs) vergleicht `perch` mit dem optionalen Feld `perchExactPx` derselben Meldung. Beide verwenden dieselbe Reihenfolge der Endpunkte, denselben Ursprung und physische Desktop-Pixel. Das Zusatzfeld enthält die ungerundeten Koordinaten `x0, y0, x1, y1` und einen positiven ganzzahligen Zeitstempel `sampledUtcMs`, der höchstens dem Veröffentlichungszeitpunkt entspricht. Auch beim erneuten Abruf verfällt eine Messung nach mehr als 3.000 ms.

@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Basınç sıfıra indikten sonra
+
+[Tavuk ayak bileğindeki alıcılar uyarana farklı hızlarda uyum gösterdi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde metabolizma ve buharlaşmayla su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu karşılaştırmalardan ayrı ölçümler tasarlarken yararlandık. Yükleri, dönüşüm maliyetlerini ve süreleri model için seçtik. Afrika grisi için bu değerlerin doğruluğu bilinmiyor.
+
+[Enerji hesabı](src/HeatWaterBalance.cs) son sinyal giderini ve ardından iki yerel deponun da dolduğu ilk milisaniyeyi kaydediyor. Yeni harcama önceki dolum zamanını geçersiz kılıyor. [`-ReleasedFoot` ile 1.200 gözlemi çıkar](tests/Measure-ToeSequence.ps1). Ayrı bir parmaktaki sürekli yük 400 ms’de kalkıyor. Son parmağın basıncı 480 ms’de sıfıra iniyor. Sinyaller 599 ms’ye kadar enerji tüketiyor.
+
+Her dizi 1.532,5 birim tüketiyor. Bir birim 1/4096 J/kg. Aşağıdaki karşılaştırmada her ayak diğerinin kullanmadığı yenileme hızının yarısından yararlanabiliyor. Her milisaniyede ve 250 ms’de bir yapılan okumalar aynı dolum zamanını veriyor.
+
+| Önceden yük taşıyan ayak | İki deponun dolduğu an, ms | Metabolik girdi J/kg | Depolanan ısı J/kg | Net su kazanımı mg/kg |
+|---|---:|---:|---:|---:|
+| İlk | 1.187 | 2,99886 | 1,43636 | 0,06236 |
+| Yanıt veren | 1.256 | 2,99697 | 1,43589 | 0,06212 |
+
+Son üç sütun 1.250 ms’de ölçüldü. İkinci durumda o anda hâlâ 5,8125 birim açık vardı. Dolum alanı boşsa son harcamadan sonra iki deponun birlikte dolduğu henüz gözlenmedi.
+
+## Daha erken ama daha yavaş
+
+[Sevda papağanları hareketli bir dala konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Ayrı geometri hesabında](tests/ReturnedRailChecks.cs) ek ivme +400 veya −400 px/s² ile başlıyor ve son ölçümden 3 ms sonra işaret değiştiriyor. Gözlem süresi 10 ms. Yaklaşma hızı pozitifken ivmenin iki katının aynı mesafe boyunca integrali, hızın karesindeki değişimi veriyor. Bu yüzden ivme değişse bile iki sabit uç değer geçiş hızını sınırlıyor.
+
+[`-SwitchedEntry` ile 3.600 yolu çıkar](tests/Measure-SupportEdge.ps1). 2.400 geçişin 1.200’ü ek ivme olmayan yola göre daha erken ve yavaş ya da daha geç ve hızlı gerçekleşti. Bir örnekte geçiş zamanı 7,864 ms’den 7,851 ms’ye inerken hız da 219,636 px/s’den 218,909 px/s’ye düştü. Sabit ivme varsayarak mesafe ve süreden hız hesaplamak 0,429–1,489 px/s mutlak hata verdi. Diğer 1.200 yolda süre içinde geçiş gözlenmedi. Canlı uçuş ve çarpışma sınırları değişmedi.
+
 ## Aynı tüneğin iki ölçümü
 
 [Okuyucu](src/NeighbourHabitat.cs) aynı bildirimdeki `perch` ile isteğe bağlı `perchExactPx` alanını karşılaştırabiliyor. Uç sırası, başlangıç noktası ve fiziksel masaüstü pikselleri ortak. Ek alan yuvarlamadan önceki `x0, y0, x1, y1` koordinatlarını ve yayın zamanını aşmayan pozitif tam sayı `sampledUtcMs` değerini taşıyor. Bir bildirim yeniden kullanıldığında da yaşı 3.000 ms’yi geçen ölçüm devreden çıkıyor.

@@ -63,6 +63,8 @@ namespace Tunek
                 internal long Scored {get;private set;}
                 internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
                 internal bool Seen(int group){return trials[group]!=0;}
+                internal long Responses(int group){return trials[group];}
+                internal long Participants(int group,int digit){return hits[group*4+digit];}
                 internal double Probability(int group,int digit){
                     return (1.0+hits[group*4+digit])/(2.0+trials[group]);
                 }
@@ -111,6 +113,54 @@ namespace Tunek
             internal Loss? MeanFirstLoss {get{return firstGroup.Mean;}}
             internal long FirstScored {get{return firstGroup.Scored;}}
             readonly DigitMemory[] byTonic=new DigitMemory[4];
+            // Separate "any response" from "which digits, given a response".
+            // Pool exactly the same known loads for the two forecasts. A
+            // completed silent interval counts only in the first denominator.
+            readonly long[] windows=new long[4*32];
+            internal struct ResponseError {
+                internal double Any,LoadedAny,Joint,LoadedJoint,Conditional;
+                internal void Include(ResponseError e,long n){
+                    Any+=(e.Any-Any)/n;LoadedAny+=(e.LoadedAny-LoadedAny)/n;
+                    Joint+=(e.Joint-Joint)/n;LoadedJoint+=(e.LoadedJoint-LoadedJoint)/n;
+                    Conditional+=(e.Conditional-Conditional)/n;
+                }
+            }
+            ResponseError response;
+            internal long KnownWindows {get;private set;}
+            internal long QuietWindows {get;private set;}
+            internal ResponseError? LastResponse {get;private set;}
+            internal ResponseError? MeanResponse {get{return KnownWindows==0?(ResponseError?)null:response;}}
+            void ScoreResponse(bool sampleClosed){
+                LastResponse=null;
+                if(tonic<0||(!groupClosed&&(first!=0||!sampleClosed)))return;
+                int index=32*tonic+group;
+                var own=byTonic[tonic];
+                long attempts=0,answers=0;
+                for(int l=0;l<4;l++){
+                    attempts+=windows[32*l+group];
+                    if(byTonic[l]!=null)answers+=byTonic[l].Responses(group);
+                }
+                double any=(1.0+answers)/(2.0+attempts);
+                double loaded=(1.0+(own==null?0:own.Responses(group)))/(2.0+windows[index]);
+                int observed=first==0?0:1;
+                var e=new ResponseError{Any=Square(any-observed),LoadedAny=Square(loaded-observed)};
+                for(int d=0;d<4;d++){
+                    long seen=0;
+                    for(int l=0;l<4;l++)
+                        if(byTonic[l]!=null)seen+=byTonic[l].Participants(group,d);
+                    double p=(1.0+seen)/(2.0+answers);
+                    double q=own==null ? .5 : own.Probability(group,d);
+                    int y=(firstBits>>d)&1;
+                    e.Joint+=.25*Square(any*p-y);
+                    e.LoadedJoint+=.25*Square(loaded*q-y);
+                    e.Conditional+=.25*Square(q-y);
+                }
+                // RecordContext subsequently adds the observed first group,
+                // if any. Comparing before that write avoids self-prediction.
+                windows[index]++;
+                if(observed==0)QuietWindows++;
+                LastResponse=e;response.Include(e,++KnownWindows);
+            }
             // Use each new side, opening group and earlier load just once.
             // A mirror is a candidate comparison, not a prescribed mapping.
             // Learn a separate correspondence in each direction. These
@@ -217,7 +267,7 @@ namespace Tunek
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
                 followers=LastDigits=0;
-                tonic=LastContext=-1;LastContextLoss=null;LastTransfer=LastWeights=LastRecentWeights=null;
+                tonic=LastContext=-1;LastContextLoss=null;LastResponse=null;LastTransfer=LastWeights=LastRecentWeights=null;
                 LastDigitLoss=LastFirstLoss=null;
                 firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
@@ -238,7 +288,7 @@ namespace Tunek
                         groupClosed=firstBits!=0&&endOfSample;
                     }
                     if(first==0&&followers!=0)first=HorizonMs-remaining+1;
-                    if(--remaining==0)Complete();
+                    if(--remaining==0)Complete(endOfSample);
                     return;
                 }
                 if(opening==0&&!ready)return;
@@ -255,7 +305,7 @@ namespace Tunek
                     Recent=records[group].Recent};
                 followers=first=firstBits=0;groupClosed=false;remaining=HorizonMs;
             }
-            void Complete(){
+            void Complete(bool sampleClosed){
                 LastDelay=first;
                 Last=LastTiming=null;
                 bool hit=first!=0;
@@ -282,6 +332,7 @@ namespace Tunek
                 // open. Score against the unchanged histories before writing.
                 LastTransfer=LastWeights=LastRecentWeights=null;
                 CompareSides();
+                ScoreResponse(sampleClosed);
                 LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
                 RecordContext();
                 records[side].Add(first,false);records[group].Add(first,true);

@@ -1,15 +1,33 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($SteadyFoot -or $Unloading) {
+    if ($Response) {
+        [pscustomobject]@{
+            Schedule = @('Always','Selective','Reversed')[[int]$row[0]]
+            StartingFoot = @('Left','Right')[[int]$row[1]]
+            Round = [int]$row[2]
+            OpeningMask = [int]$row[3]
+            Load = [int]$row[4]
+            FirstMask = [int]$row[5]
+            AnyError = $row[6]
+            LoadedAnyError = $row[7]
+            JointError = $row[8]
+            LoadedJointError = $row[9]
+            ConditionalOnlyError = $row[10]
+            Windows = [int]$row[11]
+            Quiet = [int]$row[12]
+        }
+        continue
+    }
+    if ($SteadyFoot -or $Unloading -or $ReleasedFoot) {
         $record = [ordered]@{
             StartingFoot = @('Left','Right')[[int]$row[0]]
             LoadedFoot = @('Left','Right')[[int]$row[1]]
@@ -25,7 +43,11 @@ foreach ($row in $probe.Invoke($null, @())) {
             WaterMgPerKg = $row[11]
             HeatAreaJsPerKg = $row[12]
         }
-        if ($Unloading) {
+        if ($ReleasedFoot) {
+            $record['LastDrawMs'] = $(if ($row[16] -ge 0) { [int]$row[16] })
+            $record['FullAgainMs'] = $(if ($row[17] -ge 0) { [int]$row[17] })
+        }
+        if ($Unloading -or $ReleasedFoot) {
             $record['FallingEmissions'] = [int]$row[13]
             $record['FallingArrivals'] = [int]$row[14]
             $record['FallingRelays'] = [int]$row[15]

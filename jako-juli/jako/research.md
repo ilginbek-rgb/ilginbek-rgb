@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## After the last pressure pulse
+
+[Chicken ankle receptors varied in their adaptation to stimulation](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes upon contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Metabolism and evaporative water loss were measured in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/). These comparisons motivate separate measurements. The loads, conversion costs and times below belong to a numerical model. They have no African grey calibration.
+
+The [balance](src/HeatWaterBalance.cs) records the last signal expenditure and the first subsequent millisecond with both local stores full. New spending clears the previous recovery time. [Export 1,200 observations with `-ReleasedFoot`](tests/Measure-ToeSequence.ps1). Steady pressure on a separate toe ends at 400 ms. The final ramp reaches zero at 480 ms. Signals still cost energy through 599 ms.
+
+Each run consumes 1,532.5 units of 1/4096 J/kg. Each foot can use half of the other foot’s unused replenishment rate in the comparison below. Reading every millisecond or every 250 ms yields the same recovery time.
+
+| Earlier steady load | Both full at ms | Metabolic input J/kg | Stored heat J/kg | Net water gain mg/kg |
+|---|---:|---:|---:|---:|
+| Starting foot | 1,187 | 2.99886 | 1.43636 | 0.06236 |
+| Responding foot | 1,256 | 2.99697 | 1.43589 | 0.06212 |
+
+The final three columns are measured at 1,250 ms. At that instant the second arrangement still owes 5.8125 units. An empty recovery field means the model has yet to observe both stores full after the latest draw.
+
+## Earlier can also mean slower
+
+[Lovebirds adjusted approach speed while landing on moving supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [isolated geometry](tests/ReturnedRailChecks.cs) the additional acceleration is +400 or −400 px/s² and reverses 3 ms after the last measurement. The observation horizon is 10 ms. For positive closing speed, integrating twice the acceleration over the same distance gives the change in speed squared. The two constant extremes therefore bound crossing speed even when acceleration varies.
+
+[Export 3,600 paths with `-SwitchedEntry`](tests/Measure-SupportEdge.ps1). Of 2,400 crossings, 1,200 were earlier and slower or later and faster than the corresponding unperturbed path. In one example the crossing moved from 7.864 to 7.851 ms while speed fell from 219.636 to 218.909 px/s. Inferring speed from distance and time under constant acceleration gave absolute errors of 0.429–1.489 px/s. The other 1,200 paths have no observed crossing. No live trajectory or collision boundary changed.
+
 ## Two descriptions of one perch
 
 The [reader](src/NeighbourHabitat.cs) can compare the usual `perch` with an optional `perchExactPx` in the same report. Both use the same endpoint order, origin and physical desktop pixels. The extra field carries `x0, y0, x1, y1` before rounding and a positive integer `sampledUtcMs` no later than publication. A measurement expires once its age exceeds 3,000 ms, including when a report is reused.

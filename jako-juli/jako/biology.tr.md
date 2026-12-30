@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Diğer ayakta basınç artmayınca
+
+[Alex iki nesnede sorulan özelliklerden hiçbirinin ortak olmadığını bildirebiliyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının 6. bölümünden](https://ereader.perlego.com/1/book/1812692/12) daha dar bir ölçüm sorusu çıkardık. Sinyal gelmemesi ne zaman kanıt sayılır? Artışsız bir ölçüm yalnızca o kanaldaki etkinliği gösterir. Jako’nun yokluk kavramını anladığını göstermez.
+
+Bir ayakta artış başladıktan sonra [duyu modeli](src/ToeSequence.cs) 125 ms boyunca iki tahmini karşılaştırıyor. **A** aynı ayakta aynı parmak grubuyla başlayan örnekleri önceki yükten bağımsız değerlendiriyor. **B** artıştan önce hangi ayakların sürekli yük taşıdığını da eşleştiriyor. İkisi de yük bilgisi olan aynı tamamlanmış örnekleri kullanıyor.
+
+Her iki yöntemde yanıt olasılığı (yanıt sayısı + 1) / (pencere sayısı + 2). Yanıt geldiğinde bir parmağın ilk grupta bulunma olasılığı (katılım sayısı + 1) / (yanıt sayısı + 2). İkisinin çarpımı o parmağın ilk grupta görülme olasılığını veriyor. Birkaç parmak aynı anda katılabilir. Artışsız tamamlanan aralık yalnızca pencere sayısını artırıyor. Ölçüm kesilirse, önceki yük bilinmiyorsa veya ilk grup yarım kalırsa örnek karşılaştırmaya girmiyor. [Panel](src/CareReading.cs) yanıt ve parmak tahminlerinin hatalarını ayrı gösteriyor.
+
+[`-Response` ile 4.320 yapay ölçüm aralığını çıkar](tests/Measure-ToeSequence.ps1). Her turda 15 başlangıç örüntüsü ve sırası değişen dört yük durumu var. Grafik **yanıt gelme olasılığındaki** ortalama karesel hatayı gösteriyor. I’de iki ayak da yük taşırken veya ikisi de boşken yanıt geliyor. II’de yalnızca bir ayak yük taşımışsa yanıt geliyor. Düşük hata daha iyi.
+
+![B’nin hatası 6. turda 0,020’ye iniyor ve ilişki tersine dönünce 0,766’ya çıkıyor. A yaklaşık 0,26’da kalıyor.](quiet-response.svg)
+
+| 7–12. turlar | Yanıt A | Yanıt B | Parmak başına A | Parmak başına B |
+|---|---:|---:|---:|---:|
+| Her seferinde yanıt | 0,0008 | 0,0098 | 0,1926 | 0,0148 |
+| Hep aynı iki yük durumunda yanıt | 0,2569 | 0,0098 | 0,0966 | 0,0086 |
+| Yük ilişkisi 7. turda tersine dönüyor | 0,2569 | 0,4826 | 0,1262 | 0,1238 |
+
+Üç dizide de parmakları 0–3 arasında numaralandırdık. Yapay veride yanıt veren parmağı, başlangıç maskesi ile yük kodu toplamının 4’e bölümünden kalanla belirledik. İlk karşılaşma dahil her tahmini örneği belleğe eklemeden önce değerlendirdik. İlişki değiştiğinde parmak başına hatalar birbirine yakın kaldığı halde B’nin yanıt gelip gelmeyeceğine ilişkin hatası çok daha yüksekti. İki tahmin de ayakları yönlendirmiyor.
+
 ## Hangi hatalar daha çok sayılmalı?
 
 [Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) çalışmasında ilk denemeyle tekrarların ayrı ele alınmasından yararlandık. Yeni bir basınç örüntüsünü belleğe eklemeden önce tahmini değerlendiriyoruz. Parmaklara uyarlama bizim model seçimimiz.
