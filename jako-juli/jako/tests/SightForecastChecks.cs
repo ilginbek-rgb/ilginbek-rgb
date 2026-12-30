@@ -1036,7 +1036,90 @@ namespace Tunek
                 "Tahminin geçici sözcük ve sınıf sayaçlarıyla açık gözlemi kayıt dosyasına taşınmıyor");
         }
 
+        static SightForecast TailOpening(bool firstHit){
+            var m=new SightForecast();
+            m.Start(-1,99,100,100,100,new int[0]);
+            m.Frame(102,NoClass,false);m.Frame(104,NoClass,false);
+            m.Frame(105,firstHit?OneClass():NoClass,false);
+            return m;
+        }
+        static double[][] SuccessorRows(){
+            var rows=new List<double[]>();
+            // Same capture times. Move delivery of the opening across
+            // decode, optionally leaving a final first-window frame in flight.
+            for(int tail=0;tail<3;tail++)foreach(bool late in new[]{false,true})
+            foreach(bool present in new[]{false,true})for(int count=0;count<=2;count++)
+            foreach(double lag in new[]{0.0,.25,.5}){
+                var m=TailOpening(tail==2);
+                var view=present?OneClass():NoClass;
+                if(!late&&tail!=0)m.Frame(106,tail==2?OneClass():NoClass,false);
+                if(!late)m.Frame(107,view,false);
+                m.Start(-2,106.5,107.5-lag,107.5,late?105:107,
+                    present&&!late?new[]{41}:new int[0]);
+                if(late&&tail!=0)m.Frame(106,tail==2?OneClass():NoClass,false);
+                if(late)m.Frame(107,view,false);
+                m.Frame(107,view,false);
+                if(!m.Active||m.Completed!=1)throw new Exception("No successor");
+                m.Frame(109,count>=1?OneClass():NoClass,false);
+                m.Frame(111,count==2?OneClass():NoClass,false);
+                m.Frame(113.5,NoClass,false);
+                rows.Add(new[]{(double)tail,late?.75:0,present?1:0,count,lag,m.Completed,
+                    m.Trials(41),m.Hits(41),m.EarlyCount,m.LateCount,m.UncertainCount});
+            }
+            return rows.ToArray();
+        }
+        static void SuccessorChecks(){
+            var rows=SuccessorRows();
+            foreach(var r in rows){
+                int first=r[0]==2?1:0,trial=r[2]==0&&r[3]!=1?1:0;
+                int hits=first+(trial==1&&r[3]==2?1:0);
+                if(r[5]!=2||r[6]!=1+trial||r[7]!=hits||r[8]!=hits-first||r[9]!=first||r[10]!=0)
+                    throw new Exception("Cue handoff "+string.Join(" ",r));
+            }
+            Check(rows.Length==108,"108 zamanlamada açılışın geç teslimi bağımsız ikinci sesi kaybettirmiyor");
+            int verified=0;
+            foreach(string mode in new[]{"overlap","interrupt","clear","post","timeout","recover","gap","replace"}){
+                var m=TailOpening(false);
+                m.Start(-2,mode=="overlap"?106:106.5,107.5,107.5,105,new int[0]);
+                if(mode=="interrupt")m.Interrupt();
+                if(mode=="clear")m.Clear();
+                if(mode=="timeout")m.Expire(110);
+                if(mode=="gap")m.Frame(106,null,true);
+                if(mode=="replace")m.Start(-3,107.6,107.7,107.8,105,new int[0]);
+                if(mode=="recover"){
+                    m.Expire(108.5);
+                    if(!m.AwaitingOpening||m.Completed!=1)throw new Exception("Early expiry");
+                }
+                if(mode!="post")m.Frame(107,NoClass,false);
+                m.Frame(109,OneClass(),false);m.Frame(111,OneClass(),false);m.Frame(113.5,NoClass,false);
+                bool hit=mode=="recover"||mode=="gap"||mode=="replace";
+                int prior=mode=="clear"||mode=="interrupt"||mode=="gap"?0:1;
+                if(m.Active||m.AwaitingOpening||m.Hits(41)!=(hit?1:0)||m.Completed!=prior+(hit?1:0))
+                    throw new Exception("Successor "+mode);
+                verified++;
+            }
+            Check(verified==8,"Örtüşen ses, eksik başlangıç, zaman aşımı ve kamera kesintisi yeni kanıt sayılmıyor");
+            int matches=0;
+            foreach(bool late in new[]{false,true}){
+                var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
+                TrendWord(b,'x',true,20);TrendWord(b,'y',false,40);
+                At(b,100);CameraView(b,NoClass);
+                var x=s.Begin(b,"t",clock:new WordClock(100,0,0,1));
+                s.Recognized(b,x,new List<HeardWord>{TimedSymbol('x',.1,.7)});
+                foreach(double t in new[]{102,104,105}){At(b,t);CameraView(b,NoClass);}
+                if(!late){At(b,107);CameraView(b,NoClass);}
+                At(b,107.5);
+                var y=s.Begin(b,"t",clock:new WordClock(107.5,0,0,1));
+                s.Recognized(b,y,new List<HeardWord>{TimedSymbol('y',.1,.7)});
+                if(late){At(b,107.75);CameraView(b,NoClass,.75);}
+                At(b,109);CameraView(b,OneClass());At(b,111);CameraView(b,OneClass());
+                At(b,113.5);CameraView(b,NoClass);
+                if(m.Completed==2&&m.Hits(41)==1&&m.Trials(41)==2)matches++;
+            }
+            Check(matches==2,"İki bilinen sözcüğün yapay kamera akışında 750 ms teslim farkı sonucu değiştirmiyor");
+        }
         static void SightIntegrationChecks(){
+            SuccessorChecks();
             var b=Fresh();var s=b.Attention.Language;var m=s.LaterObjects;
             TrendWord(b,'x',true,20);TrendWord(b,'y',false,40);
             for(int i=0;i<3;i++){

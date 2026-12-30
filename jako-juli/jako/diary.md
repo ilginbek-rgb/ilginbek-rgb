@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · The sound that slipped between two images
+
+We ran the same synthetic sequence through the learning code twice. When one image arrived 750 ms later, [a whole opportunity to link the second sound to an object disappeared](research.md#two-sounds-and-a-late-image). We traced the loss to the handoff between observations. Both timings now give the same result in 54 paired examples.
+
+We also compared [two ways of predicting an approach while the bird slows](research.md#when-the-approach-speed-changes) and found [a smaller peak demand can take longer to replenish](biology.md#how-long-does-replenishment-take). These are separate technical checks of the public source. We left the live sessions untouched.
+
 ## 30 December 2026 · What can Jako predict before the next image?
 
 At 42.34 pixels from a moving branch, the model had 2.34 pixels left to the measurement boundary. It predicted another 8.25 milliseconds. [We checked what it could know at that instant](research.md#before-the-next-image) and what became clear only after the next image arrived.

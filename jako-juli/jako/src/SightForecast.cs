@@ -442,7 +442,19 @@ namespace Tunek
         internal double TimedWithoutKeyError {get;private set;}
         internal long Trials(int kind){return all[kind].Trials;}
         internal long Hits(int kind){return all[kind].Hits;}
+        // The camera watermark can trail a completed acoustic window.
+        // DeliveryLimit is shorter than Window, so at most one independent
+        // successor can start in that tail. Never retain a frame or audio.
+        struct Successor {
+            internal int Number;
+            internal double Clip,AcousticEnd,Decoded;
+        }
+        Successor following;
         internal void Interrupt(){
+            following=default(Successor);
+            BreakSequence();
+        }
+        void BreakSequence(){
             for(int k=1;k<Kinds;k++)sequence[k].Break();
             Array.Clear(runs,0,runs.Length);Array.Clear(priorRuns,0,priorRuns.Length);
             Array.Clear(scenes,0,scenes.Length);runWords.Clear();lastOpening=0;
@@ -477,8 +489,13 @@ namespace Tunek
             if(number>=0||!SensoryTrace.Finite(decoded)||!(clipStart>=0&&clipStart<=decoded)||
                 VisualClock.By(clipStart,lastEnd)||!(capture>=0&&capture<=decoded||
                     capture==double.NegativeInfinity&&visible==null))return;
-            if(AwaitingOpening)Expire(decoded);
-            if(Active||AwaitingOpening)return;
+            if(AwaitingOpening||Active)Expire(decoded);
+            if(AwaitingOpening||VisualClock.By(clipStart,lastEnd))return;
+            if(Active){
+                if(following.Number==0&&!VisualClock.By(clipStart,end))
+                    following=new Successor{Number=number,Clip=clipStart,AcousticEnd=acousticEnd,Decoded=decoded};
+                return;
+            }
             at=decoded;end=decoded+LanguageScenes.Window;
             // Occurrence stays prospective from decode. Date onset from
             // the sound so that decoder latency cannot move the midpoint.
@@ -554,7 +571,22 @@ namespace Tunek
             pending[kind].Remaining=null;
             pending[kind].LostAt=when;
         }
+        bool Promote(){
+            if(Active||AwaitingOpening||following.Number==0)return false;
+            var next=following;
+            following=default(Successor);
+            // Require a capture strictly after the previous horizon, even
+            // if the previous window failed. Keep the original decode clock.
+            Start(next.Number,next.Clip,next.AcousticEnd,next.Decoded,end,null);
+            return AwaitingOpening;
+        }
         internal void Frame(double captured,RoomItem[] items,bool unresolved){
+            double boundary=end;
+            Accept(captured,items,unresolved);
+            if(Promote()&&!VisualClock.By(captured,boundary))
+                Accept(captured,items,unresolved);
+        }
+        void Accept(double captured,RoomItem[] items,bool unresolved){
             if((!Active&&!AwaitingOpening)||!SensoryTrace.Finite(captured)||captured<=through)return;
             // Captures arrive in increasing order and have passed the
             // exclusive camera delay limit. An earlier ambiguity may be
@@ -566,12 +598,12 @@ namespace Tunek
                 FreezeRecall();
                 return;
             }
-            if(AwaitingOpening){Interrupt();return;}
+            if(AwaitingOpening){BreakSequence();return;}
             if(!VisualClock.By(captured,end)){
                 Finish();return;
             }
             if(unresolved||items==null||!VisualClock.By(captured,through+LanguageScenes.SightLifetime)){
-                Interrupt();return;
+                BreakSequence();return;
             }
             double before=through;
             through=captured;
@@ -614,8 +646,11 @@ namespace Tunek
             if(captured>=end)Finish();
         }
         internal void Expire(double now){
+            if(Active&&now>=end+LanguageScenes.DeliveryLimit){
+                Finish();
+                Promote();
+            }
             if(AwaitingOpening&&now>=at+LanguageScenes.DeliveryLimit)Interrupt();
-            else if(Active&&now>=end+LanguageScenes.DeliveryLimit)Finish();
         }
         static double Loss(double probability,bool hit){
             double error=probability-(hit?1:0);
@@ -699,7 +734,7 @@ namespace Tunek
         }
         void Finish(){
             if(frames<2||!VisualClock.By(end,through+LanguageScenes.SightLifetime)){
-                Interrupt();return;
+                BreakSequence();return;
             }
             History[] own;
             if(!learned.TryGetValue(word,out own))learned.Add(word,own=new History[Kinds]);

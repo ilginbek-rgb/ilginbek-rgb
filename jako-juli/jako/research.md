@@ -14,6 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two sounds and a late image
+
+[Alex’s transfer of a size relation to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivate testing what a first encounter contributes. Our immediate question is simpler. Could the program miss the encounter because two sensors finish processing in a different order?
+
+![The same image reaches the learning code before or after decoding the same sound.](capture-order.svg)
+
+The circle marks capture at 107 s. The square marks delivery to the model. The diamond marks the second sound’s decoding at 107.50 s. In A the image arrives immediately. In B it arrives at 107.75 s. An object appears in two later images at 109 and 111 s.
+
+The first observation ends at 106 s. In B the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ac40409ecfeae438da127bc54aa1c0e2bce0063c/jako-juli/jako/src/SightForecast.cs#L474-L484) was still waiting for its last images and discarded the second sound. The result fell from two observations and one confirmation to one observation and zero confirmations.
+
+The [updated forecast](src/SightForecast.cs) can hold one independent sound identifier and its times. It keeps the original decode time. A delayed image can open the next observation only when captured **after the previous window and no later than the new decode**. A camera reset cancels the pending sound. The handoff stores no image or audio.
+
+[Export 54 pairs with `-Successor`](tests/Measure-SightForecast.ps1). Both delivery orders agree on the number of completed observations, eligible targets, confirmations and onset classifications. This repairs a loss of evidence. Whether a sound predicts a particular object remains an empirical question.
+
+## When the approach speed changes
+
+In [synthetic moving-perch geometry](tests/ReturnedRailChecks.cs), we estimated velocity and deceleration from the same 75 ms of earlier positions. The new comparison holds deceleration constant until the first inward crossing of the 40 px boundary. If the estimated trajectory stops at the boundary or turns back before reaching it, we report no crossing.
+
+With 2.343 px to go, the forecast speed was 284.06 px/s. Continuing at that speed predicted 8.25 ms. Allowing for deceleration predicted 8.39 ms and 274.33 px/s at entry. The independent reference gave 8.43 ms and 272.91 px/s.
+
+| Grid | Timing error (ms), fixed → changing | Speed error (px/s), fixed → changing | Timing got worse out of 288 |
+|---|---:|---:|---:|
+| Unrounded | 0.299 → 0.046 | 9.56 → 1.27 | 0 |
+| 1/256 px | 0.299 → 0.046 | 9.56 → 1.27 | 14 |
+| 1/64 px | 0.300 → 0.054 | 9.59 → 1.35 | 38 |
+| 1/16 px | 0.328 → 0.140 | 9.66 → 2.10 | 92 |
+| 1/4 px | 0.526 → 0.449 | 10.20 → 5.75 | 130 |
+
+Errors are root mean squares. [Export with `-ChangingEntry`](tests/Measure-SupportEdge.ps1). At quarter-pixel precision ten predictions extended beyond the next frame. We kept those estimates intact. [A study of lovebirds landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivates studying relative motion. Our geometry measures an earlier crossing. The flight controller never receives these estimates.
+
 ## Before the next image
 
 [Experiments with peach-faced lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) studied landings on moving perches. In our [separate simulation](tests/ReturnedRailChecks.cs) the event is much simpler. When will the distance between two projected positions first fall to 40 pixels? This boundary comes before contact.

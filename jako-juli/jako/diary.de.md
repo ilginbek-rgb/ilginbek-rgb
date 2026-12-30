@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Der Laut zwischen zwei Bildern
+
+Wir ließen den Lernalgorithmus zweimal dieselbe künstliche Folge verarbeiten. Als ein Bild 750 ms später eintraf, [ging die Gelegenheit verloren, den zweiten Laut mit einem Objekt zu verbinden](research.de.md#zwei-laute-und-ein-verspätetes-bild). Die Ursache lag im Übergang zwischen den Beobachtungen. Jetzt liefern beide Zeitfolgen in 54 Vergleichen dasselbe Ergebnis.
+
+Wir haben auch [zwei Vorhersagen für den Anflug beim Bremsen verglichen](research.de.md#wenn-sich-die-geschwindigkeit-beim-anflug-ändert) und untersucht, [warum eine kleinere Bedarfsspitze mit längerer Erholung einhergehen kann](biology.de.md#wie-lange-dauert-das-auffüllen). Für die technischen Prüfungen verwendeten wir eine separate Kopie des öffentlichen Quellcodes. Die laufenden Sitzungen blieben unberührt.
+
 ## 30. Dezember 2026 · Vor dem nächsten Bild
 
 Bei einem Abstand von 42,34 Pixeln zum bewegten Ast fehlten noch 2,34 Pixel bis zur Messgrenze. Das Modell erwartete den Übertritt in 8,25 Millisekunden. [Wir untersuchten, was zu diesem Zeitpunkt bekannt war](research.de.md#vor-dem-nächsten-bild) und welche Information erst das nächste Bild lieferte.

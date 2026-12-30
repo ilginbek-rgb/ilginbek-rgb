@@ -345,7 +345,88 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] SupplyRows(){
+            var rows=new List<double[]>();
+            for(int pairs=1;pairs<=2;pairs++)for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var loads=new double[PlantarAfferents.Pads];
+                for(int j=0;j<pairs;j++){
+                    loads[j]=lag==0?.8:.6;loads[GripMemory.Pads+j]=.8;
+                }
+                var series=ArrivalSeries(pads,true,300);
+                var history=new HeatWaterBalance[751];
+                pads.Observe(0,loads);pads.Observe(.004,loads);
+                for(int j=0;j<pairs;j++)loads[j]=.8;
+                pads.Observe(.005,loads);pads.Observe(.125,loads);
+                for(int ms=250;ms<=750;ms++){
+                    double now=.001*ms;
+                    pads.Observe(now,loads);
+                    var end=history[ms]=series.Read(now);
+                    if(ms<500)continue;
+                    var start=history[ms-250];
+                    var w=pads.TonicArrivals(now).Value;
+                    if(w.OpeningDebt!=start.UnreplenishedJ/ReserveUnit||
+                        w.ClosingDebt!=end.UnreplenishedJ/ReserveUnit||
+                        !w.Equals(pads.TonicArrivals(now).Value))throw new Exception("Carried debt");
+                    // Artificially restart only the supply state, leaving
+                    // the measured expenditure and pending tail intact.
+                    double debt=0,peak=0,restored=0;
+                    int first=0;
+                    for(int i=1;i<=250;i++){
+                        int t=ms-250+i;
+                        double q=0;
+                        for(int foot=0;foot<2;foot++){
+                            int phase=(t-foot*lag)%7;
+                            if(phase==3||phase==6)q+=pairs;
+                            if(phase==0||phase==1)q+=.5*pairs;
+                        }
+                        if(debt+q>peak){peak=debt+q;first=i;}
+                        double give=Math.Min(1.5,debt);
+                        restored+=give;debt+=q-give;
+                    }
+                    rows.Add(new[]{(double)pairs,lag,ms,w.Spent,w.OpeningDebt,w.ClosingDebt,w.Replenished,
+                        w.PeakNeed,w.FirstNeedMs.Value,w.OutstandingTicks,w.LongestRun,restored,peak,first,
+                        (end.MetabolicJ.Value-start.MetabolicJ.Value-.5)/ReserveUnit,
+                        end.StoredJ.Value-start.StoredJ.Value,end.WaterChangeMg.Value-start.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void SupplyChecks(){
+            var rows=SupplyRows();
+            int peakChanged=0,timeChanged=0,fuelChanged=0;
+            foreach(var r in rows){
+                double delta=r[5]-r[4];
+                if(r[3]!=r[6]+delta||!Near(r[14]*.75,r[6])||
+                    !Near(r[15],.1875+(r[14]+delta)*ReserveUnit)||!Near(r[16],r[14]*ReserveUnit/8))
+                    throw new Exception("Supply closure");
+                if(r[0]==1){
+                    bool together=r[1]==0;
+                    if(r[7]!=(together?3:2.5)||r[10]!=(together?3:6)||
+                        Math.Abs(r[9]-(together?178.5:214.5))!=.5)throw new Exception("Supply phases");
+                    if(r[8]!=r[13])timeChanged++;
+                    if(r[6]!=r[11])fuelChanged++;
+                }else{
+                    if(r[7]>r[12])peakChanged++;
+                    if(r[10]!=250||r[9]!=250)throw new Exception("Busy trace");
+                }
+            }
+            Check(rows.Length==1004&&timeChanged==108&&fuelChanged==394&&peakChanged==502,
+                "1.004 aralıkta dolum gereksinimi pencere açılırken sıfırlanmıyor, ısı ve su kesintisiz hesapla uyuşuyor");
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];load[0]=load[GripMemory.Pads]=.8;
+            for(int i=0;i<=5;i++)pads.Observe(.1*i,load);
+            pads.Observe(.501,load);
+            var busy=pads.TonicArrivals(.501).Value;
+            pads.Clear();Array.Clear(load,0,load.Length);
+            pads.Observe(1,load);pads.Observe(1.125,load);pads.Observe(1.25,load);
+            var quiet=pads.TonicArrivals(1.25).Value;
+            Check(busy.OpeningDebt==2&&busy.ClosingDebt==.5&&busy.FirstNeedMs==1&&
+                quiet.OpeningDebt==0&&quiet.OutstandingTicks==0&&quiet.LongestRun==0&&
+                !quiet.FirstNeedMs.HasValue,"Seyrek okuma ilk zirveyi kaybetmiyor, yeni oturum eski yenileme yükünü taşımıyor");
+        }
         static void RollingDemandChecks(){
+            SupplyChecks();
             var rows=RollingDemandRows();
             int left=0,right=0;
             foreach(var r in rows){

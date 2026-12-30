@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie lange dauert das Auffüllen?
+
+Im [Fußdruckmodell](src/PlantarAfferents.cs) sank der höchste Reservebedarf von 3 auf 2,5 relative Einheiten, als wir die Signale eines Fußes um 1 ms versetzten. Gleichzeitig verdoppelte sich die längste Folge von Zeitschritten mit ausstehendem Ausgleich von 3 auf 6. Die [Anzeige](src/CareReading.cs) zeigt diese Dauer innerhalb der letzten 250 ms.
+
+Pro Millisekunde stehen im Modell zwei Einheiten zusätzlich zum Grundbedarf bereit. Davon können 75 % frühere Ausgaben ausgleichen. Neue Kosten belasten die Reserve vor dem Ausgleich. Deshalb ist der Anfangsstand wichtig. Hier betrachten wir zwei aktive Ballen pro Fuß in den 250 ms bis zum Zeitpunkt 500 ms.
+
+| Signale | Anfangsdefizit | Spitzenbedarf | Bei fälschlich voller Reserve | Gespeicherte Wärme (J/kg) | Nettowasser (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Gleichzeitig | 54 | 112,5 | 60 | 0,32349 | +0,01526 |
+| Um 1 ms versetzt | 54 | 110,5 | 58 | 0,32300 | +0,01526 |
+
+Die [durchgehende Rechnung](src/HeatWaterBalance.cs) verwendet einen Speicher mit 300 Einheiten zu je 1/4096 J/kg. Die Stoffwechselenergie war in beiden Beispielen gleich. Die Änderung der Reserve unterschied sich um zwei Einheiten. Das erklärt den Unterschied in der Wärmespeicherung.
+
+[1.004 überlappende Fenster mit `-Supply` ausgeben](tests/Measure-Release.ps1). Bei einem aktiven Ballen pro Fuß änderte ein Neustart mit voller Reserve in 394 von 502 Fenstern die nachgefüllte Menge. Bei zwei Ballen pro Fuß fiel der Spitzenbedarf in allen 502 Fenstern zu niedrig aus. Die Zufuhr blieb beim Verdoppeln der Ballenzahl konstant.
+
+[Nervenenden verbrauchen auch in Ruhe Energie](https://pubmed.ncbi.nlm.nih.gov/34860552/). Bei [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechsel und Verdunstung gemessen. Die Kosten und die Nachfüllrate sind Modellannahmen. Ein ausstehender Ausgleich erlaubt keine Aussage über Müdigkeit und beeinflusst Jakos Verhalten nicht.
+
 ## Der Beginn einer Viertelsekunde
 
 [Die Anzeige für den Fußdruck](src/CareReading.cs) erfasst jetzt den modellierten Energiebedarf der letzten 250 ms. Ein kurz zuvor eingetroffenes Signal kann innerhalb des Zeitfensters noch Energie kosten. Jeder ausgesandte Impuls kostet eine Einheit. Für seine Ankunft fallen zwei Einheiten über drei Millisekunden verteilt an. Der [sensorische Schaltkreis](src/PlantarAfferents.cs) behält den Rest aus den beiden vorangegangenen Millisekunden auch bei geschlossener Anzeige.

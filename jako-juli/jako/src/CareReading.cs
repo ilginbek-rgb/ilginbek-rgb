@@ -169,6 +169,9 @@ namespace Tunek
                             "\nGöreli enerji modeli · Son 250 ms’de {0:0.#} birim · En yoğun 1 ms’de {1:0.#}"+
                             "\nÖnceden devreden {2:0.#} · Sonraya kalan {3:0.#} birim",
                             a.Spent,a.PeakCost,a.Carried,a.Deferred);
+                        r.FootDetail+=string.Format(Tr,
+                            "\nEnerji yenileme varsayımı {0:0.#} birim/ms · En uzun kesintisiz açık {1} ms",
+                            PlantarAfferents.SupplyPerMs*PlantarAfferents.Efficiency,a.LongestRun);
                     }
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);

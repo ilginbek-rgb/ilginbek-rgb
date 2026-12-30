@@ -14,6 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Laute und ein verspätetes Bild
+
+[Alex konnte eine Größenbeziehung auf neue Situationen übertragen](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) regt dazu an, den Beitrag der ersten Begegnung gesondert zu betrachten. Hier stellt sich zunächst eine einfachere Frage. Kann dem Programm die Begegnung entgehen, weil zwei Sensoren ihre Daten in anderer Reihenfolge liefern?
+
+![Das gleiche Bild erreicht das Modell einmal vor und einmal nach der Verarbeitung des zweiten Lauts.](capture-order.svg)
+
+Der Kreis markiert die Aufnahme bei 107 s, das Quadrat die Ankunft des Bildes im Modell. Die Raute steht für die Erkennung des zweiten Lauts bei 107,50 s. In A trifft das Bild sofort ein, in B erst bei 107,75 s. Zwei spätere Bilder bei 109 und 111 s zeigen einen Gegenstand.
+
+Die erste Beobachtung endet bei 106 s. In B wartete die [frühere Version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ac40409ecfeae438da127bc54aa1c0e2bce0063c/jako-juli/jako/src/SightForecast.cs#L474-L484) noch auf die letzten Bilder und verwarf den zweiten Laut. Aus zwei Beobachtungen mit einer Bestätigung wurde eine einzige ohne Bestätigung.
+
+Das [aktualisierte Modell](src/SightForecast.cs) kann die Kennung und die Zeitangaben eines weiteren unabhängigen Lauts vormerken. Der Erkennungszeitpunkt bleibt erhalten. Ein verspätetes Bild kann die nächste Beobachtung nur eröffnen, wenn es **nach dem vorigen Zeitfenster und spätestens bei der Erkennung des neuen Lauts** aufgenommen wurde. Ein Neustart der Kamerareihe verwirft den vorgemerkten Laut. Für den Übergang werden weder Bilder noch Tonaufnahmen gespeichert.
+
+[54 Paare mit `-Successor` ausgeben](tests/Measure-SightForecast.ps1). Beide Lieferfolgen stimmen bei der Zahl abgeschlossener Beobachtungen, auswertbarer Ziele und Bestätigungen sowie bei der zeitlichen Einordnung überein. Ob ein Laut ein bestimmtes Objekt vorhersagt, bleibt offen.
+
+## Wenn sich die Geschwindigkeit beim Anflug ändert
+
+In der [simulierten Anfluggeometrie](tests/ReturnedRailChecks.cs) schätzten wir Geschwindigkeit und Verzögerung aus denselben 75 ms vor der Vorhersage. Wir halten die Verzögerung bis zum ersten Eintritt in den Radius von 40 Pixeln konstant. Wenn die geschätzte Bahn an der Grenze zum Stillstand kommt oder vorher umkehrt, geben wir keinen Eintrittszeitpunkt an.
+
+Bei einer Reststrecke von 2,343 Pixeln lag die geschätzte Geschwindigkeit bei 284,06 Pixel/s. Bei gleichbleibender Geschwindigkeit ergaben sich 8,25 ms. Mit Verzögerung ergaben sich 8,39 ms und 274,33 Pixel/s beim Eintritt. Die unabhängige Rechnung ergab 8,43 ms und 272,91 Pixel/s.
+
+| Raster | Zeitfehler (ms), konstant → veränderlich | Geschwindigkeitsfehler (Pixel/s), konstant → veränderlich | Größerer Zeitfehler von 288 |
+|---|---:|---:|---:|
+| Ohne Rundung | 0,299 → 0,046 | 9,56 → 1,27 | 0 |
+| 1/256 Pixel | 0,299 → 0,046 | 9,56 → 1,27 | 14 |
+| 1/64 Pixel | 0,300 → 0,054 | 9,59 → 1,35 | 38 |
+| 1/16 Pixel | 0,328 → 0,140 | 9,66 → 2,10 | 92 |
+| 1/4 Pixel | 0,526 → 0,449 | 10,20 → 5,75 | 130 |
+
+Die Tabelle zeigt die Wurzel des mittleren quadratischen Fehlers. [Daten mit `-ChangingEntry` ausgeben](tests/Measure-SupportEdge.ps1). Beim Viertelpixelraster reichten zehn Vorhersagen über das nächste Bild hinaus. Diese Schätzungen blieben unverändert. [Eine Studie an Rosenköpfchen auf einer schwingenden Sitzstange](https://pubmed.ncbi.nlm.nih.gov/40260591/) gab den Anstoß zur Untersuchung der Relativbewegung. Unsere Messgrenze liegt vor der Landung. Die Flugsteuerung erhält keine dieser Vorhersagen.
+
 ## Vor dem nächsten Bild
 
 [Eine Studie an Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchte Landungen auf beweglichen Sitzstangen. In unserer [separaten Simulation](tests/ReturnedRailChecks.cs) betrachten wir ein einfacheres Ereignis. Wann sinkt der Abstand zwischen den beiden projizierten Positionen erstmals auf 40 Pixel? Diese Grenze liegt vor dem Kontakt.

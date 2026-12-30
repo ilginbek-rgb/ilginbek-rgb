@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="350" viewBox="0 0 984 350" role="img" aria-labelledby="heading">
+  <title id="heading">A and B capture a frame at 107 seconds. The same sound is decoded at 107.5 seconds. Delivery is immediate in A and delayed until 107.75 seconds in B.</title>
+  <rect width="984" height="350" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#21374a" font-size="21" text-anchor="middle">
+    <text x="53" y="46" font-weight="bold">t (s)</text>
+    <text x="146" y="46">106.50</text>
+    <text x="274" y="46">106.75</text>
+    <text x="402" y="46" fill="#016960" font-weight="bold">107.00</text>
+    <text x="530" y="46">107.25</text>
+    <text x="658" y="46" fill="#964724" font-weight="bold">107.50</text>
+    <text x="786" y="46">107.75</text>
+    <text x="914" y="46">108.00</text>
+    <path d="M146 65V310 M274 65V310 M530 65V310 M786 65V310 M914 65V310" stroke="#d8dfdf" stroke-width="1.5"/>
+    <path d="M402 65V78 M402 115V310" stroke="#016960" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M658 65V310" stroke="#964724" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M109 65H943 M109 144H943 M109 266H943" stroke="#84969f" stroke-width="2"/>
+    <text x="54" y="152" font-size="27" font-weight="bold">A</text>
+    <text x="54" y="274" font-size="27" font-weight="bold">B</text>
+    <text x="402" y="104" fill="#016960" font-weight="bold">0 ms</text>
+    <path d="M402 266H786" stroke="#016960" stroke-width="7"/>
+    <path d="M402 232V217H786V232" stroke="#016960" stroke-width="2" fill="none"/>
+    <rect x="534" y="199" width="120" height="36" rx="8" fill="#faf8f3"/>
+    <text x="594" y="225" fill="#016960" font-weight="bold">750 ms</text>
+    <circle cx="402" cy="144" r="18" stroke="#016960" stroke-width="4" fill="#faf8f3"/>
+    <circle cx="402" cy="266" r="14" stroke="#016960" stroke-width="4" fill="#faf8f3"/>
+    <rect x="394" y="136" width="16" height="16" fill="#016960"/>
+    <rect x="775" y="255" width="22" height="22" fill="#016960"/>
+    <path d="M658 127l17 17-17 17-17-17Z M658 249l17 17-17 17-17-17Z" fill="#964724" stroke="#faf8f3" stroke-width="3"/>
+  </g>
+</svg>

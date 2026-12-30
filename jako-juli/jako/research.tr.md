@@ -14,6 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Geciken kare ve iki ses
+
+[Alex, öğrendiği bir büyüklük ilişkisini yeni durumlarda kullanabiliyordu](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ilk karşılaşmanın katkısını ayrı incelememize esin verdi. Burada önce daha basit bir soru sorduk. İki duyudan gelen verilerin işlenme sırası değişince program karşılaşmayı kaçırabilir mi?
+
+![Aynı kare bir örnekte ikinci ses tanınmadan önce, diğerinde tanındıktan sonra modele ulaşıyor.](capture-order.svg)
+
+Daire, görüntünün alındığı 107. saniyeyi gösteriyor. Kare işareti görüntünün modele ulaştığı anı, baklava işareti ise ikinci sesin tanındığı 107,50 saniye işaretini gösteriyor. A’da görüntü hemen, B’de 107,75 saniyede ulaşıyor. Daha sonra 109. ve 111. saniyelerde alınan iki karede bir nesne görünüyor.
+
+İlk gözlem 106. saniyede bitiyor. B örneğinde [önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/ac40409ecfeae438da127bc54aa1c0e2bce0063c/jako-juli/jako/src/SightForecast.cs#L474-L484) hâlâ bu gözlemin son karelerini beklediği için ikinci sesi atlıyordu. İki gözlem ve bir doğrulama yerine tek gözlem ve sıfır doğrulama kalıyordu.
+
+[Güncellenen devre](src/SightForecast.cs) bir sonraki bağımsız sesin sayısal kimliğini ve zamanlarını kısa süre tutabiliyor. Sesin tanındığı an değişmiyor. Geç ulaşan bir kare, ancak **önceki aralık bittikten sonra ve en geç yeni sesin tanındığı anda** alınmışsa ikinci gözlemi başlatabiliyor. Kamera dizisi sıfırlanırsa bekleyen bilgi siliniyor. Bu geçiş için görüntü veya ses kaydı tutulmuyor.
+
+[`-Successor` ile 54 çifti incele](tests/Measure-SightForecast.ps1). Her iki teslim sıralamasında da tamamlanan gözlemler, değerlendirilebilen hedefler, doğrulamalar ve görünme zamanının sınıflandırması aynı çıktı. Sesin belirli bir nesneyi öngörüp öngörmediği hâlâ deneyimle anlaşılacak.
+
+## Yaklaşma hızı değişirse
+
+[Hareketli dalın ayrı geometri hesabında](tests/ReturnedRailChecks.cs) hızı ve yavaşlamayı tahminden önceki aynı 75 milisaniyenin konumlarından çıkardık. İkinci hesapta yavaşlamanın 40 piksel sınırı içeri doğru geçilene kadar sabit kaldığını varsaydık. Tahmini yol sınırda duruyorsa veya sınıra varmadan geri dönüyorsa geçiş zamanı vermiyoruz.
+
+Sınıra 2,343 piksel kala hesaplanan hız 284,06 piksel/sn idi. Hız sabit kalırsa süre 8,25 milisaniyeydi. Yavaşlamayı hesaba katınca 8,39 milisaniye ve geçişte 274,33 piksel/sn bulduk. Bağımsız hesap 8,43 milisaniye ve 272,91 piksel/sn verdi.
+
+| Konum hassasiyeti | Zaman hatası (ms), sabit → değişken | Hız hatası (piksel/sn), sabit → değişken | 288 örnekte zaman hatası artanlar |
+|---|---:|---:|---:|
+| Yuvarlamasız | 0,299 → 0,046 | 9,56 → 1,27 | 0 |
+| 1/256 piksel | 0,299 → 0,046 | 9,56 → 1,27 | 14 |
+| 1/64 piksel | 0,300 → 0,054 | 9,59 → 1,35 | 38 |
+| 1/16 piksel | 0,328 → 0,140 | 9,66 → 2,10 | 92 |
+| 1/4 piksel | 0,526 → 0,449 | 10,20 → 5,75 | 130 |
+
+Tabloda ortalama karesel hatanın karekökü veriliyor. [`-ChangingEntry` ile verileri incele](tests/Measure-SupportEdge.ps1). Çeyrek piksel hassasiyetinde on tahmin bir sonraki karenin ötesine uzandı. Bu değerleri olduğu gibi koruduk. [Sallanan tüneğe konan cennet papağanları üzerine araştırma](https://pubmed.ncbi.nlm.nih.gov/40260591/) göreli hareketi incelememize esin verdi. Bizim ölçüm sınırımız temastan önce geliyor. Tahminler uçuşu yönlendirmiyor.
+
 ## Bir sonraki kare gelmeden
 
 [Şeftali yüzlü cennet papağanlarıyla yapılan araştırma](https://pubmed.ncbi.nlm.nih.gov/40260591/) hareketli tüneğe konmayı inceledi. Biz [ayrı bir simülasyonda](tests/ReturnedRailChecks.cs) daha basit bir soru sorduk. Kuşla dalın ekrandaki konumları arasındaki uzaklık ilk kez ne zaman 40 piksele düşecek? Bu sınır temas noktasından önce geliyor.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki kare arasında kaybolan ses
+
+Aynı yapay verileri öğrenme kodundan iki kez geçirdik. Tek bir görüntü 750 milisaniye geç ulaştığında [ikinci sesle nesne arasında bağ kurma fırsatı kayboldu](research.tr.md#geciken-kare-ve-iki-ses). Sebebini iki gözlem arasındaki geçişte bulduk. Düzeltmeden sonra 54 karşılaştırmanın tamamında iki zamanlama da aynı sonucu verdi.
+
+Ayrıca [kuş yavaşlarken dala yaklaşma süresini iki yöntemle hesapladık](research.tr.md#yaklaşma-hızı-değişirse) ve [en yüksek enerji ihtiyacı azalsa bile yenilemenin daha uzun sürebildiğini gördük](biology.tr.md#enerjiyi-yenilemek-ne-kadar-sürüyor). Açık kaynak sürümünü ayrı bir kopyada kontrol ettik. Canlı oturumlara müdahale etmedik.
+
 ## 30 Aralık 2026 · Bir sonraki kare gelmeden
 
 Hareketli dala uzaklık 42,34 pikselken ölçüm sınırına 2,34 piksel kalmıştı. Model, bu mesafenin 8,25 milisaniyede kapanacağını öngördü. [O anda hangi verilerin elde olduğunu ve sonraki karenin ne kattığını inceledik](research.tr.md#bir-sonraki-kare-gelmeden).

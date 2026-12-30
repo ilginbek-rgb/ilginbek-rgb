@@ -119,25 +119,46 @@ namespace Tunek
         // The last two evicted ticks can still contribute to the first
         // samples inside the window. Keep only the tonic arrival tail.
         HeatWaterBalance.ArrivalTail incoming;
+        // A rate comparison in relative units, with no capacity threshold.
+        // Refill applies only to earlier costs. A backlog can grow under
+        // sustained input. It never limits firing or enters a health score.
+        internal const double SupplyPerMs=2,Efficiency=.75;
+        double openingDebt;
         internal struct ArrivalTiming {
             internal int Total,Peak,Emitted;
             // Relative costs for the two feet together. One per emission
-            // and two per arrival, spread across three ticks. No recharge,
-            // inferred ATP concentration or health signal in the readout.
+            // and two per arrival, spread across three ticks.
             internal double Carried,Deferred,Spent,PeakCost;
             internal int? FirstCostMs;
+            internal double OpeningDebt,ClosingDebt,PeakNeed,Replenished;
+            internal int? FirstNeedMs;
+            internal int OutstandingTicks,LongestRun;
+            int run;
+            internal void Demand(int ms,double cost){
+                double need=ClosingDebt+cost;
+                if(need>PeakNeed){PeakNeed=need;FirstNeedMs=ms;}
+                Replenished+=Math.Min(ClosingDebt,SupplyPerMs*Efficiency);
+                ClosingDebt=AfterSupply(ClosingDebt,cost);
+                if(ClosingDebt>0){
+                    OutstandingTicks++;
+                    LongestRun=Math.Max(LongestRun,++run);
+                }else run=0;
+            }
             internal int Nominal {get{return Emitted+2*Total;}}
             internal int? FirstPeakMs;
             internal double? PeakToMean {
                 get{return Total==0?(double?)null:(double)WindowMs*Peak/Total;}
             }
         }
+        static double AfterSupply(double debt,double cost){
+            return Math.Max(0,debt-SupplyPerMs*Efficiency)+cost;
+        }
         // Combine both feet at matching ticks before finding the peak.
         // Read a copy of the tail so repeated display refreshes are inert.
         internal ArrivalTiming? TonicArrivals(double now){
             if(!Ready(now))return null;
             var tail=incoming;
-            var timing=new ArrivalTiming{Carried=2*tail.Due};
+            var timing=new ArrivalTiming{Carried=2*tail.Due,OpeningDebt=openingDebt,ClosingDebt=openingDebt};
             int first=(int)(ElapsedMs%WindowMs);
             for(int i=0;i<WindowMs;i++){
                 int slot=((first+i)%WindowMs)*2*Channels;
@@ -147,6 +168,7 @@ namespace Tunek
                 timing.Emitted+=emitted;
                 double cost=emitted+2*tail.Advance(count);
                 timing.Spent+=cost;
+                timing.Demand(i+1,cost);
                 if(cost>timing.PeakCost){timing.PeakCost=cost;timing.FirstCostMs=i+1;}
                 if(count<=timing.Peak)continue;
                 timing.Peak=count;timing.FirstPeakMs=i+1;
@@ -209,7 +231,7 @@ namespace Tunek
         internal void Clear(){
             if(!valid)return;
             valid=false;ElapsedMs=0;Generation++;
-            incoming=default(HeatWaterBalance.ArrivalTail);
+            incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
@@ -265,8 +287,14 @@ namespace Tunek
         }
         void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
-            if(ElapsedMs>=WindowMs)
-                incoming.Advance(releases[slot].Arrivals+releases[slot+Channels].Arrivals);
+            if(ElapsedMs>=WindowMs){
+                // Advance the left edge once on eviction, independently of
+                // polling. Both the unpaid arrival tail and the previous
+                // expenditure awaiting replenishment survive the boundary.
+                var left=releases[slot];var right=releases[slot+Channels];
+                double cost=left.Emitted+right.Emitted+2*incoming.Advance(left.Arrivals+right.Arrivals);
+                openingDebt=AfterSupply(openingDebt,cost);
+            }
             for(int i=0;i<2*Channels;i++){
                 releases[slot+i]=default(ReleaseWindow);
                 int mask=history[slot+i];

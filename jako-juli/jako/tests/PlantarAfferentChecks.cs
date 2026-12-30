@@ -94,7 +94,8 @@ namespace Tunek
                 !read(false).Contains("Parmak 1–4")&&!read(false).Contains("İlk artış atımı")&&
                 read(true).Contains("Yüksek eşik")&&!read(false).Contains("Sürekli bası")&&!read(false).Contains("Yüksek eşik")&&
                 read(true).Contains("En yoğun 1 ms")&&!read(false).Contains("En yoğun 1 ms")&&
-                read(true).Contains("Göreli enerji modeli")&&!read(false).Contains("Göreli enerji modeli");
+                read(true).Contains("Göreli enerji modeli")&&!read(false).Contains("Göreli enerji modeli")&&
+                read(true).Contains("Enerji yenileme varsayımı 1,5 birim/ms")&&!read(false).Contains("Enerji yenileme varsayımı");
             for(int i=0;i<32;i++){soles.Observe(b,m,utc);read(true);}
             Check(visible&&spikes>0&&spikes==units.Pulses(0,0)&&units.ElapsedMs==500&&
                 paired.Arrivals>0&&units.ReleaseAt(4.5,0,0).Value.Sum==paired.Sum&&

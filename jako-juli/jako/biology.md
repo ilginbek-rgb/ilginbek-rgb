@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How long does replenishment take?
+
+In the [foot pressure model](src/PlantarAfferents.cs), moving the signals from one foot by 1 ms lowered the peak reserve requirement from 3 to 2.5 relative units. Yet the longest run of ticks ending with energy still to replenish doubled from 3 to 6. The [read-only panel](src/CareReading.cs) now shows this run within the last 250 ms.
+
+Each tick lasts 1 ms. The assumed supply is two units above baseline, of which 75% can restore past expenditure. New costs draw on the reserve before that restoration. The balance entering the window matters. Consider two active pads per foot and the 250 ms ending at 500 ms.
+
+| Signals | Opening deficit | Peak needed | Peak if we incorrectly started full | Heat stored (J/kg) | Net water (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Together | 54 | 112.5 | 60 | 0.32349 | +0.01526 |
+| Offset by 1 ms | 54 | 110.5 | 58 | 0.32300 | +0.01526 |
+
+The [continuous calculation](src/HeatWaterBalance.cs) uses a store of 300 units and a conversion of 1/4096 J/kg per unit. Both examples received the same metabolic input. Their change in reserve differed by two units, accounting for the difference in stored heat.
+
+[Export 1,004 overlapping windows with `-Supply`](tests/Measure-Release.ps1). With one active pad per foot, resetting the balance changed the amount replenished in 394 of 502 windows. With two per foot it understated the peak in all 502. The rate in this comparison stays fixed even as the number of active pads doubles.
+
+[Resting nerve terminals consume energy](https://pubmed.ncbi.nlm.nih.gov/34860552/), and [metabolism and evaporation have been measured in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/). Our cost and recovery rates are numerical assumptions. A positive balance awaiting replacement cannot diagnose fatigue or change Jako’s behavior.
+
 ## Where a quarter second begins
 
 The [pressure readout](src/CareReading.cs) now reports modeled energy demand over the most recent 250 ms. A signal arriving just before the window can still cost energy inside it. Each emission counts as one unit. Each arrival costs two units spread over three ticks. The [sensory circuit](src/PlantarAfferents.cs) keeps the remaining cost from the previous two ticks, even when nobody opens the panel.

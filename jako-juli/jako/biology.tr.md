@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Enerjiyi yenilemek ne kadar sürüyor?
+
+[Ayak basıncı modelinde](src/PlantarAfferents.cs) bir ayaktan gelen sinyalleri 1 milisaniye kaydırınca gereken en yüksek rezerv 3 birimden 2,5 birime düştü. Buna karşılık, sonunda hâlâ enerji açığı kalan en uzun ardışık ölçüm dizisi 3 milisaniyeden 6 milisaniyeye çıktı. [İzleme paneli](src/CareReading.cs) son 250 milisaniyedeki bu süreyi gösteriyor.
+
+Modelde her milisaniyede temel ihtiyacın üstünde iki birim enerji var. Bunun %75’i önceki harcamayı karşılayabiliyor. Yeni maliyetler önce rezervden düşülüyor. Bu yüzden ölçümün başında rezervin ne durumda olduğu önemli. Aşağıda her ayakta iki etkin temas noktasıyla 500. milisaniyede biten son 250 milisaniyeyi inceliyoruz.
+
+| Sinyaller | Başlangıç açığı | En yüksek ihtiyaç | Başlangıçta rezerv dolu sayılsaydı | Depolanan ısı (J/kg) | Net su (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Eşzamanlı | 54 | 112,5 | 60 | 0,32349 | +0,01526 |
+| 1 ms arayla | 54 | 110,5 | 58 | 0,32300 | +0,01526 |
+
+[Kesintisiz hesapta](src/HeatWaterBalance.cs) rezervin kapasitesi 300 birim, her birim 1/4096 J/kg. İki örnekte de metabolik enerji girişi aynıydı. Rezervdeki değişim iki birim farklıydı. Depolanan ısıdaki fark buradan geliyor.
+
+[`-Supply` ile 1.004 kayar aralığı incele](tests/Measure-Release.ps1). Her ayakta tek temas noktası varken hesabı her seferinde dolu rezervle başlatmak, 502 aralığın 394’ünde yenilenen miktarı değiştirdi. İki temas noktasında ise 502 aralığın tümünde en yüksek ihtiyacı düşük gösterdi. Bu karşılaştırmada temas noktası sayısı ikiye katlanırken enerji sağlama hızı sabit kaldı.
+
+[Sinir uçları dinlenirken de enerji harcıyor](https://pubmed.ncbi.nlm.nih.gov/34860552/). [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) metabolizma ve buharlaşma birlikte ölçüldü. Buradaki maliyet ve yenilenme hızları sayısal varsayımlar. Hesaplanan açık tek başına yorgunluk göstergesi olamaz ve Jako’nun davranışını değiştirmiyor.
+
 ## Çeyrek saniyenin başında
 
 [Ayak duyusu paneli](src/CareReading.cs) son 250 milisaniye için modellenen enerji ihtiyacını gösteriyor. Bu sürenin hemen öncesinde ulaşan bir sinyalin maliyeti sonraki ölçüme taşınabiliyor. Her gönderim bir birim. Her varışın iki birimlik maliyeti üç milisaniyeye yayılıyor. [Duyu devresi](src/PlantarAfferents.cs), panel açılmasa bile önceki iki milisaniyeden kalan payı koruyor.

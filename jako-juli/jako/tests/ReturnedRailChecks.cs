@@ -169,6 +169,18 @@ namespace Tunek
             internal struct Forecast {
                 internal int Tick;
                 internal double At,Outside,Previous,TwoPoint,Fit,TwoPointTime,FitTime;
+                internal double Deceleration;
+                internal double? ChangingTime,ChangingSpeed;
+            }
+            // Forecast from the measured gap, keeping distance rounding
+            // identical to the constant-speed comparison. Select the first
+            // root while still closing. Touching and reversing is not entry.
+            internal static double? CrossingDelay(double gap,double speed,double slowing){
+                if(!(gap>0&&speed>0&&SensoryTrace.Finite(slowing)))return null;
+                double square=speed*speed-2*slowing*gap;
+                if(!(square>0&&SensoryTrace.Finite(square)))return null;
+                double delay=2*gap/(speed+Math.Sqrt(square));
+                return delay>0&&SensoryTrace.Finite(delay)?(double?)delay:null;
             }
             internal Forecast BeforeEntry(int hz,int quarter,double grid,out double inside){
                 int stride=640/hz;
@@ -190,8 +202,16 @@ namespace Tunek
                         double speed=Vector.Multiply(-relative/d,v.Value);
                         double secant=hz*(prior-d);
                         if(!(speed>0&&secant>0))throw new Exception("Non-closing fixture");
+                        // Two slopes of the same quadratic, evaluated one
+                        // frame apart. The second radial derivative also
+                        // includes a transverse term for off-axis motion.
+                        var acceleration=hz*(v.Value-GateVelocity(track,hz,75,0).Value);
+                        double transverse=Vector.CrossProduct(relative/d,v.Value);
+                        double slowing=Vector.Multiply(relative/d,acceleration)+transverse*transverse/d;
+                        var delay=CrossingDelay(d-40,speed,slowing);
                         last=new Forecast{Tick=j,At=at,Previous=prior,Outside=d,TwoPoint=secant,Fit=speed,
-                            TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed};
+                            TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed,Deceleration=slowing,
+                            ChangingTime=at+delay,ChangingSpeed=speed-slowing*delay};
                     }
                     prior=d;
                 }
@@ -983,7 +1003,9 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] BeforeEntryRows(){
+        static double[][] BeforeEntryRows(){return ForecastRows(false);}
+        static double[][] ChangingEntryRows(){return ForecastRows(true);}
+        static double[][] ForecastRows(bool changing){
             var rows=new List<double[]>();
             foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
             foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
@@ -1000,6 +1022,13 @@ namespace Tunek
                     // approach. Only the scorer has the unrounded position.
                     double distanceError=(f.Outside-d)/f.Fit;
                     double rateError=(d-40)/f.Fit-(g.Entry-f.At);
+                    if(changing){
+                        if(!f.ChangingTime.HasValue)throw new Exception("No closing root in this fixture");
+                        rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,f.At,f.Outside-40,
+                            f.Fit,f.Deceleration,f.FitTime,f.ChangingTime.Value,g.Entry,
+                            f.ChangingSpeed.Value,g.Closing,after[4]});
+                        continue;
+                    }
                     rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,f.At,f.Previous,f.Outside,inside,
                         f.TwoPoint,f.Fit,f.TwoPointTime,f.FitTime,g.Entry,g.Closing,after[0],
                         after[4],d,distanceError,rateError});
@@ -1007,7 +1036,37 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void ChangingEntryChecks(){
+            var sets=new Dictionary<double,double[]>();
+            int worse=0,longer=0;
+            var rows=ChangingEntryRows();
+            foreach(var r in rows){
+                double dt=r[12]-r[7];
+                if(dt<=0||r[14]<=0||!Near((r[9]+r[14])*dt/2,r[8])||
+                    !Near(r[14]+r[10]*dt,r[9]))throw new Exception("Changing speed root");
+                double[] totals;
+                if(!sets.TryGetValue(r[4],out totals))sets.Add(r[4],totals=new double[4]);
+                totals[0]+=Math.Pow(r[11]-r[13],2);totals[1]+=Math.Pow(r[12]-r[13],2);
+                totals[2]+=Math.Pow(r[9]-r[15],2);totals[3]+=Math.Pow(r[14]-r[15],2);
+                if(Math.Abs(r[12]-r[13])>Math.Abs(r[11]-r[13]))worse++;
+                if(dt>1/r[5])longer++;
+            }
+            foreach(var v in sets.Values)if(!(v[1]<v[0]&&v[3]<v[2]))throw new Exception("Grid comparison");
+            Check(rows.Length==1440&&sets.Count==5&&worse>0&&longer>0,
+                "Hız değişimi beş hassasiyette toplam zaman ve hız hatasını azaltıyor, her örnekte kazanmıyor");
+            foreach(double a in new[]{-1200,0,1200}){
+                double gap=3-.00005*a;
+                if(!Near(RoomTravel.MovingGate.CrossingDelay(gap,300,a).Value,.01))
+                    throw new Exception("Analytic crossing delay");
+            }
+            Check(!RoomTravel.MovingGate.CrossingDelay(5,100,1000).HasValue&&
+                !RoomTravel.MovingGate.CrossingDelay(6,100,1000).HasValue&&
+                !RoomTravel.MovingGate.CrossingDelay(5,-100,0).HasValue&&
+                !RoomTravel.MovingGate.CrossingDelay(1,1,double.NaN).HasValue,
+                "Sınırda duran veya geri dönen eğriye geçiş zamanı verilmiyor");
+        }
         static void BeforeEntryChecks(){
+            ChangingEntryChecks();
             var rows=BeforeEntryRows();
             int uncertain=0,early=0,worse=0;
             double two=0,fit=0;
