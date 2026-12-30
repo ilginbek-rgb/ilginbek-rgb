@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Der erste Druckwert
+
+Bei einem Anstiegsimpuls prüft [der Fußsensor](src/PlantarAfferents.cs) die letzten 32 Zeitschritte einschließlich des Impulses. Er sucht an der meldenden Zehe einen einzigen Wechsel von null zu positivem Druck. Melden sich mehrere Zehen gleichzeitig, müssen alle denselben eindeutigen Beginn haben. Andernfalls gilt die bisherige Gruppierung nach Druckstatus. Beginnt der Druck im selben Intervall wie der Impuls, beträgt die Zeitspanne null. Bei unklarem Beginn bleibt sie unbekannt.
+
+![Bei den Beispielen 804, 819 und 831 betragen die Zeitspannen 18, 17 und 18 ms. Mit dieser Information verbessern sich die letzten beiden Schätzungen. Bei der ersten fällt die Schätzung noch zu niedrig aus.](pressure-lag.svg)
+
+Die horizontale Skala zeigt die verbleibenden Signalkosten. Orange Kreise stehen für die bisherige Schätzung, grüne Quadrate für die Schätzung mit Zeitspanne. Gelbe Striche markieren die tatsächlich angefallenen Kosten. Alle drei Beispiele stammen aus der gemischten Folge mit Erstkontakt bei 0,375 ms und einer um 20 ms verschobenen Paketgrenze.
+
+Bei den Beispielen 804 und 831 betrug die Zeitspanne jeweils 18 ms und drei Impulse waren unterwegs. Die Restkosten lagen bei **16,5 und 7 Einheiten**. In Beispiel 804 sank die Schätzung von 11,13 auf 7,92 und der Fehler stieg. Für den Ausgleich des tatsächlichen Verbrauchs waren im [Modell](src/HeatWaterBalance.cs) 0,005371 J/kg nötig. Am Ende ergaben sich +0,003357 J/kg Wärme und −0,000336 mg/kg Wasser. Schätzfehler belasten die Energiereserve nicht.
+
+[Blaugenick-Sperlingspapageien passen ihre Zehen und Krallen nach dem Aufsetzen an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). Unsere Zeitangaben stammen aus simulierten Druckwerten einschließlich der Zwischenwerte, wenn der Sensor interpoliert. Für den Fuß eines Graupapageis liegen uns keine gemessenen Verzögerungen oder Kosten pro Nervenimpuls vor. Zeitintervalle, Energieumrechnung und Mittelwertbildung sind Modellannahmen.
+
 ## Zwei Impulsfolgen auf derselben Zeitachse
 
 In beiden Beispielen feuert die Relaiszelle für Druckanstieg erstmals bei 18 ms. Bei 20 ms sind im fünften Fall bereits drei Impulse unterwegs. Im neunten Fall entstehen die drei Impulse erst bei 21 ms. Zum Zeitpunkt der Vorhersage weiß das Modell, wann die erste Gruppe ankommt. Die zweite Gruppe kann es nur anhand früherer Erfahrungen schätzen.

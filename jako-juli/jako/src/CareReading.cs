@@ -394,6 +394,9 @@ namespace Tunek
                     "\n{0} ayak · İlk atımdan 32 ms sonrasına kadar kalan maliyet · {1} tahmin"+
                     " · Ortalama kare hata · Eşit dağılım {2:0.00} · Öğrenilen zamanlama {3:0.00}",
                     foot==0?"Sol":"Sağ",a.Compared,a.UniformMse,a.TimedMse);
+                if(a.Compared>0)line+=string.Format(Tr,
+                    "\nBasınç başlangıcıyla ilk atım arasındaki süre · {0} tahminde geçmiş eşleşti"+
+                    " · Tüm tahminlerde ortalama kare hata {1:0.00}",a.Matched,a.LagMse);
                 if(m.Compared==0)continue;
                 line+=string.Format(Tr,
                     "\n{0} ayak · Veri geldikten sonraki 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+

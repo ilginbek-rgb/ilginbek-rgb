@@ -2620,13 +2620,17 @@ namespace Tunek
         }
         // Keep the 1 ms means unchanged while shifting packet boundaries.
         // Every sequence sees each speed and restitution combination once.
-        static double[][] BurstTimingRows(){
+        static double[][] BurstTimingRows(){return TimedContacts(false);}
+        static double[][] PressureLagRows(){return TimedContacts(true);}
+        static double[][] TimedContacts(bool compareLag){
             var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
                 .Distinct().OrderBy(v=>v).ToArray();
             int n=3*speeds.Length;
             var rows=new List<double[]>();
             double[] recovery={.25,.5,1};
-            for(int order=0;order<3;order++)for(int shift=-4;shift<32;shift+=4){
+            int[] shifts=compareLag?new[]{0,4,8,12,16,19,20,21,22,24,28}:new[]{-4,0,4,8,12,16,20,24,28};
+            foreach(double delay in compareLag?new[]{.375,.875}:new[]{.375})
+            for(int order=0;order<3;order++)foreach(int shift in shifts){
                 var pads=new PlantarAfferents(true);
                 var timing=pads.Bursts(0).Timing;
                 var seen=new HashSet<int>();
@@ -2641,7 +2645,7 @@ namespace Tunek
                         int width=shift<0?1:Math.Min(128-start,start==0&&shift>0?shift:32);
                         var packet=new double[width][];
                         for(int j=0;j<width;j++){
-                            double a=(start+j-32-.375)*.001;
+                            double a=(start+j-32-delay)*.001;
                             packet[j]=new double[PlantarAfferents.Pads];
                             SetDigitLoad(packet[j],0,0,contact.SampleLoad(a,a+.001)/40);
                         }
@@ -2660,12 +2664,60 @@ namespace Tunek
                             throw new Exception("Timing control");
                     }
                     double energy=p.Actual*ReserveUnit/.75;
-                    rows.Add(new[]{(double)order,shift,i+1,v,e,first==0?0:first-32,
+                    if(compareLag){
+                        if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
+                        rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
+                            p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.PressureLag??-1,p.Matching,
+                            p.Timed,p.ByLag,p.Actual,energy,energy*.625,-energy*.0625,
+                            timing.Compared,timing.Matched,timing.TimedMse,timing.LagMse});
+                    }else rows.Add(new[]{(double)order,shift,i+1,v,e,first==0?0:first-32,
                         p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.Uniform,p.Timed,p.Actual,
                         energy,energy*.625,-energy*.0625,timing.Compared,timing.UniformMse,timing.TimedMse});
                 }
             }
             return rows.ToArray();
+        }
+        static void PressureLagChecks(){
+            var pads=new PlantarAfferents(true);
+            var zero=new double[PlantarAfferents.Pads];
+            var high=new double[PlantarAfferents.Pads];
+            SetDigitLoad(high,1,3,1);
+            var m=pads.Bursts(1).Timing;
+            for(int run=0;run<4;run++){
+                pads.Clear();pads.Observe(0,zero);
+                for(int i=0;i<2;i++)pads.ObserveBins(pads.Generation,125*i,125,new[]{zero});
+                long before=m.Compared;
+                var packet=Enumerable.Repeat(high,24).ToArray();
+                if(run==1)packet[2]=zero;
+                if(run==2)packet[22]=zero;
+                if(!pads.ObserveBins(pads.Generation,250,1,packet))throw new Exception("Lag bins");
+                var p=m.Pending.Value;
+                if(run==1){
+                    Check(!p.PressureLag.HasValue&&p.Matching==0&&Near(p.ByLag,p.Timed),
+                        "İki basınç başlangıcı varsa süre uydurulmuyor");
+                }else if(p.PressureLag!=p.Onset-251||p.Matching!=(run==0?0:1)||pads.PressureLag(p.Onset,0).HasValue)
+                    throw new Exception("Pressure history");
+                if(run==2)continue;
+                pads.ObserveBins(pads.Generation,274,1,Enumerable.Repeat(high,64).ToArray());
+                if(m.Compared!=before+(run==0?0:1)||m.Last.Value.ByLag!=p.ByLag)throw new Exception("Lag update");
+            }
+            Check(m.Compared==2&&m.Matched==1&&m.Completed==3&&m.Last.Value.Matching==1&&
+                m.Last.Value.Examples==2&&pads.Bursts(0).Timing.Completed==0,
+                "Süre belleği kesilen aralığı öğrenmiyor, belirsiz süre yalnız genel hesaba giriyor");
+            long tick=m.Last.Value.Onset;
+            var lag=pads.PressureLag(tick,1);
+            for(int i=0;i<2;i++)pads.ObserveBins(pads.Generation,pads.ElapsedMs,125,new[]{zero});
+            Check(lag.HasValue&&!pads.PressureLag(tick,1).HasValue&&!pads.PressureLag(pads.ElapsedMs+1,1).HasValue,
+                "Halka kaydından çıkan başlangıç, sonraki parmakla karıştırılmıyor");
+            int scored=0;
+            foreach(var r in PressureLagRows()){
+                if(r[6]==0||r[10]==0)continue;
+                if(r[11]!=r[6]-1||r[12]>r[10]||r[14]<2*r[9]||
+                    r[12]==0&&!Near(r[13],r[14])||!Near(r[17],-10*r[18])||
+                    !Near(r[16]*.75,r[15]*ReserveUnit))throw new Exception("Lag accounting");
+                scored++;
+            }
+            Check(scored>0,"Süreli tahmin varış bedelini kapsıyor, önceki örnek yoksa genel zamanlama korunuyor");
         }
         static void BurstTimingChecks(){
             var pads=new PlantarAfferents(true);
@@ -2817,6 +2869,7 @@ namespace Tunek
             Check(edge>0,"Basınç ortalaması pozitifken bile atım anında fiziksel yük kalkmış olabiliyor");
         }
         static void TissueFilterChecks(){
+            PressureLagChecks();
             BurstTimingChecks();
             BurstDemandChecks();
             RelaySupportChecks();

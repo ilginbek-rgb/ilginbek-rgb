@@ -882,14 +882,17 @@ namespace Tunek
                 internal bool Loaded;
                 internal int Incoming;
                 internal double Uniform,Timed,Actual;
+                internal int? PressureLag;
+                internal long Matching;
+                internal double ByLag;
                 internal int Age {get{return (int)(Start-Onset);}}
             }
             sealed class Profile {
                 readonly long[] emissions=new long[Span],relays=new long[Span];
                 long count;
-                internal void Forecast(ref Estimate p){
+                internal double Forecast(ref Estimate p){
                     p.Examples=count;
-                    if(count==0)return;
+                    if(count==0)return 0;
                     int age=p.Age;
                     double near=0,all=0,residual=0;
                     for(int i=0;i<Span;i++){
@@ -906,6 +909,18 @@ namespace Tunek
                     // across eligible emission and relay times.
                     p.Uniform=fixedCost+(all*(Span-age)/Span+
                         near*Math.Max(0,LastEmission-age)/LastEmission)/count;
+                    return residual;
+                }
+                // One prior observation's weight from all other lags.
+                // Exclude the matching history from that prior. The known
+                // arrival charge is identical in every estimate.
+                internal void Refine(ref Estimate p,double total){
+                    var copy=p;
+                    double match=Forecast(ref copy);
+                    p.Matching=copy.Examples;
+                    if(p.Matching==0||p.Examples==p.Matching)return;
+                    double other=(total-match)/(p.Examples-p.Matching);
+                    p.ByLag=2*p.Incoming+(match+other)/(p.Matching+1);
                 }
                 internal void Learn(PlantarAfferents pads,long onset,int foot){
                     for(int i=0;i<Span;i++)for(int c=0;c<3;c++){
@@ -916,6 +931,12 @@ namespace Tunek
                 }
             }
             readonly Profile[] groups={new Profile(),new Profile()};
+            readonly Profile[] lagHistory=new Profile[2*Span];
+            static int LagIndex(Estimate p){
+                return (p.Loaded?Span:0)+p.PressureLag.Value;
+            }
+            internal double LagMse {get;private set;}
+            internal long Matched {get;private set;}
             internal Estimate? Pending {get;private set;}
             internal Estimate? Last {get;private set;}
             internal long Completed {get;private set;}
@@ -926,7 +947,13 @@ namespace Tunek
             internal void Open(PlantarAfferents pads,int foot,long onset,bool loaded){
                 var p=new Estimate{Generation=pads.Generation,Onset=onset,Start=pads.ElapsedMs,Loaded=loaded};
                 p.Incoming=pads.DueFromQueue(foot,Span-p.Age).Value;
-                groups[loaded?1:0].Forecast(ref p);
+                double total=groups[loaded?1:0].Forecast(ref p);
+                p.ByLag=p.Timed;
+                p.PressureLag=pads.PressureLag(onset,foot);
+                if(p.PressureLag.HasValue){
+                    var local=lagHistory[LagIndex(p)];
+                    if(local!=null)local.Refine(ref p,total);
+                }
                 Pending=p;
             }
             internal void Advance(PlantarAfferents pads,int foot){
@@ -940,8 +967,16 @@ namespace Tunek
                     Compared++;
                     UniformMse+=(a*a-UniformMse)/Compared;
                     TimedMse+=(b*b-TimedMse)/Compared;
+                    double c=p.Actual-p.ByLag;
+                    LagMse+=(c*c-LagMse)/Compared;
+                    if(p.Matching>0)Matched++;
                 }
                 Last=p;Completed++;
+                if(p.PressureLag.HasValue){
+                    int index=LagIndex(p);
+                    if(lagHistory[index]==null)lagHistory[index]=new Profile();
+                    lagHistory[index].Learn(pads,p.Onset,foot);
+                }
                 groups[p.Loaded?1:0].Learn(pads,p.Onset,foot);
             }
         }

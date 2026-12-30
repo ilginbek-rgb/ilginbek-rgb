@@ -516,6 +516,29 @@ namespace Tunek
         // sample on its own digit even if another digit still has input.
         // Store only the input mask, on the same clock as relay history.
         readonly byte[] positive=new byte[WindowMs];
+        // A pressure onset is an observed zero-to-positive transition on
+        // the toe that fired. Zero lag is possible. There may be no unique
+        // onset, even when the last input is positive. Consult no tick
+        // later than the relay, including when a packet was delivered late.
+        internal int? PressureLag(long tick,int foot){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            const int span=HeatWaterBalance.BurstMemory.SpanMs;
+            if(!valid||tick<=span||tick>ElapsedMs||tick-span<=ElapsedMs-WindowMs)return null;
+            int slot=(int)((tick-1)%WindowMs);
+            int fired=history[(slot*2+foot)*Channels+1]<<(foot*Toes);
+            if(fired==0)return null;
+            int? lag=null;
+            for(int age=0;age<span;age++){
+                int prior=slot==0?WindowMs-1:slot-1;
+                int starts=fired&positive[slot]&~positive[prior];
+                if(starts!=0){
+                    if(starts!=fired||lag.HasValue)return null;
+                    lag=age;
+                }
+                slot=prior;
+            }
+            return lag;
+        }
         internal struct RelaySupport {
             internal int Rising,WithoutPressure,Interpolated,Means;
             internal int AllRelays,AllWithoutPressure;

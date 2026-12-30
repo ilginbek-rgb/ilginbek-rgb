@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The first tick of pressure
+
+For a rising pulse, [the foot sensor](src/PlantarAfferents.cs) looks back over 32 ticks, including the pulse itself. It looks for a single change from zero to positive pressure on the toe that fired. If several toes fire together, each must have the same unambiguous start. Without one, the forecast falls back to the earlier pressure grouping. An onset in the pulse interval gives a delay of zero. An unknown delay stays unknown.
+
+![Three replay positions with delays of 18, 17 and 18 ms. The estimate using delay improves in positions 819 and 831 and underestimates position 804.](pressure-lag.svg)
+
+The horizontal scale shows remaining signal cost. Orange circles use the previous estimate. Green squares add the delay. The yellow mark shows the cost that followed. All three examples come from the permuted order with first touch at 0.375 ms and a packet offset of 20 ms.
+
+Positions 804 and 831 both had an 18 ms delay and three incoming pulses. The costs were **16.5 and 7 units**. In position 804 the new estimate fell from 11.13 to 7.92 and missed by more. Replenishing the actual cost took 0.005371 J/kg in [the model](src/HeatWaterBalance.cs). Its final contribution was +0.003357 J/kg of heat and −0.000336 mg/kg of water. Forecast errors draw no energy.
+
+[Pacific parrotlets vary their toe and claw movements after contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). Our timing comes from simulated pressure samples, including interpolated inputs when the sensor uses them. We have no measured delay or cost per nerve impulse for an African grey foot. The intervals, energy conversion and averaging rule are assumptions.
+
 ## Two bursts on one clock
 
 The first relay pulse for rising pressure occurs at tick 18 in both examples. At tick 20, three incoming impulses are already in transit in case 5. In case 9 all three will be emitted at tick 21. The model knows about the first group when it forecasts. It can only estimate the second.

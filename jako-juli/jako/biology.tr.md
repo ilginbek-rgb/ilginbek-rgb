@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basıncın ilk anı
+
+[Ayak algılayıcısı](src/PlantarAfferents.cs), artış atımı geldiğinde o anı da içeren son 32 adımı inceliyor. Atımın geldiği parmakta basıncın sıfırdan pozitif değere geçtiği tek bir an arıyor. Birkaç parmak aynı anda sinyal verirse hepsinde tek ve ortak bir başlangıç bulunması gerekiyor. Bulunamazsa önceki basınç gruplamasını kullanıyor. Başlangıç ve atım aynı aralıktaysa süre sıfır. Başlangıç belirsizse süre bilinmiyor.
+
+![Karışık sıranın 804, 819 ve 831. örneklerinde süreler 18, 17 ve 18 ms. Süre bilgisi son iki tahmini iyileştiriyor. İlk örnekte maliyet daha da düşük tahmin ediliyor.](pressure-lag.svg)
+
+Yatay eksen kalan sinyal maliyetini gösteriyor. Turuncu daire eski tahmin, yeşil kare süre bilgisini de kullanan tahmin. Sarı çizgi sonradan ölçülen maliyeti gösteriyor. Üçü de ilk temasın 0,375 ms’de gerçekleştiği ve paket sınırının 20 ms kaydırıldığı karışık diziden.
+
+804. ve 831. örneklerde süre 18 ms’ydi ve üç atım yoldaydı. Kalan maliyetler **16,5 ve 7 birim** çıktı. 804. örnekte tahmin 11,13’ten 7,92’ye düşünce hata büyüdü. [Modelde](src/HeatWaterBalance.cs) gerçekleşen harcamayı karşılamak için 0,005371 J/kg gerekti. Son ısı katkısı +0,003357 J/kg, su dengesine katkı −0,000336 mg/kg oldu. Tahmin hatası enerji tüketmiyor.
+
+[Pasifik papağancıkları temastan sonra parmak ve tırnak hareketlerini yüzeye göre değiştiriyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). Buradaki süreler sayısal basınç girdilerinden geliyor. Algılayıcı iki ölçüm arasını hesapladığında süreye bu ara değerler de giriyor. Afrika grisinin ayağına özgü ölçülmüş bir gecikme veya atım maliyeti elimizde yok. Zaman aralıkları, enerji dönüşümü ve ortalama kuralı model varsayımları.
+
 ## Aynı saatte iki atım dizisi
 
 Her iki örnekte de basınç artışını ileten hücre ilk kez 18. milisaniyede ateşliyor. 20. milisaniyede 5. örnekte üç atım zaten yolda. 9. örnekte ise üç atım 21. milisaniyede yola çıkacak. Tahmin anında model ilk üç atımın varacağını biliyor. Diğer üçünü ancak önceki deneyimlerinden tahmin edebilir.

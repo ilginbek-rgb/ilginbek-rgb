@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When did pressure begin?
+
+[A difference of one millisecond](biology.md#the-first-tick-of-pressure) helped explain why the same foot model sometimes underestimated the work left in a burst. It can now compare earlier contacts by the interval between the first positive input and the first rising pulse on the same toe.
+
+[The two cases where error rose last time](research.md#does-the-interval-help-on-a-new-contact) both improved on replay. A shorter interval alone cannot tell us how much signalling will follow. The chart includes a large miss. In a separate series of triangular pressure pulses of varying duration, the new estimate increased average error. This change affects the observation panel in the source. We kept the running session and movement decisions unchanged.
+
 ## 30 December 2026 · What was still ahead when the signal arrived?
 
 In two simulated landings the first rising pulse reached the same clock tick. Four milliseconds changed [how much of each burst remained](biology.md#two-bursts-on-one-clock). The foot model now learns the timing of earlier signals and keeps the end of the observation fixed when data arrive late.

@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Süre yeni bir temasta tahmini iyileştiriyor mu?
+
+[Önceki karşılaştırmada](#atım-dizisinin-ne-kadarı-kaldı) paket sınırını 20 ms kaydırdığımızda iki istisna görmüştük. Aynı dizilerde ortalama kare hata azalan hız sırasıyla **12,178’den 8,476’ya**, karışık sırayla **12,771’den 8,597’ye** düştü.
+
+Model her ayak ve basınç durumu için gözlenen süreleri ayrı tutuyor. Aynı süreye sahip örneklere, o basınç grubundaki diğer gözlemlerin ortalamasını tek örnek ağırlığıyla ekliyor. Böylece seyrek karşılaşılan bir sürede tahmin tümüyle tek deneyime dayanmıyor. Eşleşen örnekler ek ortalamaya tekrar girmiyor. Hiçbiri eşleşmezse veya hepsi eşleşirse tahmin değişmiyor. İki hesap da ilk belirlenen süre sonuna kadar varacağı bilinen atımları aynı şekilde hesaba katıyor.
+
+| İlk temas | Tahmin çifti | Önceki ortalama kare hata | Süre bilgisiyle | Tek tek tahminlerde hata azaldı / arttı / eşit kaldı |
+|---|---:|---:|---:|---:|
+| 0,375 ms | 26.796 | 4,903 | 2,667 | 11.253 / 2.924 / 12.619 |
+| 0,875 ms | 26.862 | 2,219 | 0,992 | 8.459 / 1.956 / 16.447 |
+
+[Ölçüm betiğini](tests/Measure-SupportEdge.ps1) `-PressureLag` ile çalıştırabilirsin. Tablonun her satırında üç sıralama ve 32 ms’lik paketlerin sınırı için on bir konum var. Önceki istisnanın çevresine 19, 21 ve 22 ms kaydırmalarını ekledik. 66 dizinin her biri boş bellekle başlıyor. Hareketli dal hesabından aynı 279 hız sınırını üç geri sekme katsayısıyla tekrar kullanıyoruz. 0,875 ms’lik ilk temas, örnekleme saati değiştiğinde modelin baştan ne öğreneceğini gösteriyor.
+
+Ayrı bir [basınç karşılaştırmasında](tests/Measure-PressureTransfer.ps1) yöntemin bir sınırını gördük. Süresi 9 ile 42 ms arasında değişen ve farklı zamanlarda tepeye ulaşan üçgen basınç darbelerinde 324 tahmin çiftinde hata **69,827’den 77,308’e çıktı**. 20 ms’lik yarım sinüs darbelerinde 17,756’dan 2,925’e düştü. Dizinin yarısında üçgen darbelerin süresini 13 ms’den 33 ms’ye geçirdiğimizde 45,250’den 31,248’e düştü. Her dizide 384 girdi var. Puanlanan tahmin sayısı artış atımı oluşmasına ve önceki örneklerin varlığına bağlı. Biçimler ve sıralamalar birlikte değiştiği için tek bir neden çıkaramıyoruz.
+
+[Pepperberg, Alex’e yeni nesne çiftleri sundu](https://doi.org/10.3758/BF03205051). Önceki deneyimi yeni bir örneğin ilk değerlendirmesinden ayırma ilkesini kullandık. Her tahmini, sonucu iki belleğe de katmadan önce puanladık. Bu sayılar modeldeki zamanlama tahminini ölçüyor. Kavram öğrenildiğini göstermiyor.
+
 ## Atım dizisinin ne kadarı kaldı?
 
 Panel artık iki aralığı ayırıyor. [Önceki tahmin](#basınç-bilgisi-tahmini-iyileştiriyor-mu) verinin gelişinden sonraki 32 ms’yi kapsıyor. Yeni tahminin bitişi ilk artış atımından 32 ms sonrası. Paket atımdan altı milisaniye sonra gelirse tahmin edilecek 26 ms kalıyor.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Basınç ne zaman başladı?
+
+[Bir milisaniyelik fark](biology.tr.md#basıncın-ilk-anı), ayak modelinin kalan sinyal maliyetini neden bazen düşük tahmin ettiğini anlamamıza yardım etti. Model artık aynı parmaktaki ilk pozitif basınç girdisiyle ilk artış atımı arasındaki süreyi önceki temaslarla karşılaştırabiliyor.
+
+[Geçen karşılaştırmada hatanın arttığı iki dizide de](research.tr.md#süre-yeni-bir-temasta-tahmini-iyileştiriyor-mu) bu kez hata azaldı. Yine de tek başına süre, ardından kaç sinyal geleceğini göstermiyor. Grafiğe büyük bir yanılmayı da ekledik. Ayrı bir dizide, süresi değişen üçgen basınç darbelerinde yeni yöntem ortalama hatayı artırdı. Değişiklik kaynak koddaki gözlem paneline yansıyor. Açık oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Sinyal ulaştığında geriye ne kalmıştı?
 
 İki sayısal inişte de basınç artışını ileten hücre aynı anda ateşledi. Dört milisaniye içinde [her iki örnekte de kalan sinyal maliyeti](biology.tr.md#aynı-saatte-iki-atım-dizisi) değişti. Ayak modeli artık önceki sinyallerin hangi milisaniyede oluştuğunu öğreniyor. Veri geç geldiğinde gözlem süresi uzamıyor.

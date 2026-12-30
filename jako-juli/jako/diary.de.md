@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wann setzte der Druck ein?
+
+[Eine Millisekunde Unterschied](biology.de.md#der-erste-druckwert) half zu verstehen, warum das Fußmodell die verbleibenden Signalkosten manchmal unterschätzte. Es kann nun die Zeit zwischen dem ersten positiven Druckwert und dem ersten Anstiegsimpuls an derselben Zehe mit früheren Kontakten vergleichen.
+
+[Bei den zwei Folgen mit gestiegenem Fehler](research.de.md#hilft-die-zeitspanne-bei-einem-neuen-kontakt) sank der Fehler im erneuten Vergleich. Aus der Zeitspanne allein lässt sich die Zahl der folgenden Signale jedoch nicht ableiten. Die Grafik zeigt auch eine deutliche Fehlschätzung. In einer separaten Folge dreieckiger Druckimpulse wechselnder Dauer erhöhte die neue Schätzung den mittleren Fehler. Die Änderung betrifft die Beobachtungsanzeige im Quellcode. Die laufende Sitzung und die Bewegungsentscheidungen blieben unverändert.
+
 ## 30. Dezember 2026 · Wie viel fehlte beim Eintreffen der Daten noch?
 
 Bei zwei simulierten Landungen feuerte die Relaiszelle für Druckanstieg erstmals zum selben Zeitpunkt. Vier Millisekunden später sah die [Bilanz der noch ausstehenden Signale](biology.de.md#zwei-impulsfolgen-auf-derselben-zeitachse) schon anders aus. Das Fußmodell lernt jetzt den zeitlichen Verlauf früherer Signale. Auch bei verspäteten Daten bleibt das Ende der Beobachtung fest.

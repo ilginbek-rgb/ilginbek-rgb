@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Hilft die Zeitspanne bei einem neuen Kontakt?
+
+[Beim letzten Vergleich](#wie-viel-der-impulsfolge-steht-noch-aus) gab es bei einer Verschiebung der Paketgrenze um 20 ms zwei Ausnahmen. In denselben Folgen sank der mittlere quadratische Fehler bei absteigender Geschwindigkeit von **12,178 auf 8,476** und in gemischter Folge von **12,771 auf 8,597**.
+
+Für jeden Fuß und Druckstatus speichert das Modell den zeitlichen Verlauf für jede beobachtete Verzögerung getrennt. Zu den passenden Beispielen kommt der Mittelwert der übrigen Beobachtungen derselben Druckgruppe mit dem Gewicht eines Beispiels. So hängt eine seltene Verzögerung nicht allein von einem einzelnen Kontakt ab. Die passenden Beispiele gehen in diesen zusätzlichen Mittelwert kein zweites Mal ein. Stimmen keine oder alle Beispiele überein, bleibt die Prognose gleich. Beide Rechnungen berücksichtigen dieselben bekannten Ankünfte bis zum ursprünglichen Ende.
+
+| Erstkontakt | Vergleichspaare | Bisheriger mittlerer quadratischer Fehler | Mit Zeitspanne | Einzelfehler kleiner / größer / gleich |
+|---|---:|---:|---:|---:|
+| 0,375 ms | 26.796 | 4,903 | 2,667 | 11.253 / 2.924 / 12.619 |
+| 0,875 ms | 26.862 | 2,219 | 0,992 | 8.459 / 1.956 / 16.447 |
+
+[Das Auswertungsskript](tests/Measure-SupportEdge.ps1) mit `-PressureLag` liefert pro Tabellenzeile drei Reihenfolgen und elf Verschiebungen der Grenze von 32-ms-Paketen. Rund um die frühere Ausnahme kamen 19, 21 und 22 ms hinzu. Jede der 66 Folgen startet mit leerem Speicher und denselben 279 Geschwindigkeitsgrenzen am bewegten Ast bei drei Stoßzahlen. Die Simulation mit Erstkontakt bei 0,875 ms prüft das erneute Lernen bei einer anderen Abtastphase.
+
+Eine separate [Drucksimulation](tests/Measure-PressureTransfer.ps1) zeigt eine Grenze. Bei dreieckigen Impulsen von 9 bis 42 ms mit wechselndem Zeitpunkt des Maximums **stieg der Fehler von 69,827 auf 77,308** in 324 Vergleichspaaren. Bei Sinushalbwellen von 20 ms sank er von 17,756 auf 2,925. Beim Wechsel der Dreiecksimpulse von 13 auf 33 ms zur Hälfte der Folge sank er von 45,250 auf 31,248. Jede Folge umfasst 384 Eingaben. Die Zahl der Bewertungen hängt davon ab, wann ein Anstiegsimpuls entstand und frühere Beispiele vorlagen. Da sich Formen und Reihenfolgen unterscheiden, bleibt die Ursache offen.
+
+[Pepperberg legte Alex neue Objektpaare vor](https://doi.org/10.3758/BF03205051). Wir übernehmen die Trennung von Vorerfahrung und erster Bewertung eines neuen Beispiels. Jede Prognose wird bewertet, bevor das Ergebnis die beiden Profile verändert. Diese Zahlen messen die zeitliche Vorhersage im Modell und belegen kein Begriffslernen.
+
 ## Wie viel der Impulsfolge steht noch aus?
 
 Die Anzeige unterscheidet zwei Zeiträume. [Die bisherige Schätzung](#verbessert-der-druckwert-die-vorhersage) umfasst die 32 ms ab Empfang. Die neue Schätzung endet 32 ms nach dem ersten Anstiegsimpuls. Trifft das Paket sechs Millisekunden nach diesem Impuls ein, bleiben 26 ms für die Vorhersage.

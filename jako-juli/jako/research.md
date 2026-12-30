@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Does the interval help on a new contact?
+
+[The previous comparison](#how-much-of-the-burst-remains) had two exceptions at the 20 ms packet offset. On those same sequences, mean squared error fell from **12.178 to 8.476** in descending order and from **12.771 to 8.597** in the permuted order.
+
+For each foot and pressure status, the model keeps a separate time profile for each observed delay. It adds the mean of the other observations in that pressure group with the weight of one example. This keeps a rare delay from relying entirely on one encounter. It excludes the matching examples from that extra mean. If no examples match or all match, the estimate stays unchanged. Both calculations charge the same known arrivals before the original deadline.
+
+| First touch | Paired predictions | Earlier mean squared error | With delay | Lower / higher / tied error per prediction |
+|---|---:|---:|---:|---:|
+| 0.375 ms | 26,796 | 4.903 | 2.667 | 11,253 / 2,924 / 12,619 |
+| 0.875 ms | 26,862 | 2.219 | 0.992 | 8,459 / 1,956 / 16,447 |
+
+Run [the exporter](tests/Measure-SupportEdge.ps1) with `-PressureLag`. Each row of the table covers three orders and eleven offsets of the 32 ms packet boundary. We added offsets 19, 21 and 22 ms around the earlier exception. Each of the 66 sequences starts with empty memory and uses the same 279 speed bounds from the moving branch calculation with three restitution values. These are repeated simulations. The 0.875 ms run tests another sampling phase with fresh learning.
+
+A separate [pressure replay](tests/Measure-PressureTransfer.ps1) shows where this failed. For triangular pulses lasting 9–42 ms with varying peak times, error **rose from 69.827 to 77.308** over 324 paired predictions. It fell from 17.756 to 2.925 for 20 ms half sine pulses and from 45.250 to 31.248 when triangular pulses switched from 13 to 33 ms halfway through. Each series has 384 inputs. The number scored depends on which inputs produced a rising pulse and had previous examples. These shapes and orders differ, so this comparison cannot isolate the cause.
+
+[Pepperberg assessed Alex on new object pairs](https://doi.org/10.3758/BF03205051). We use the distinction between previous experience and the first evaluation of a new example. Each forecast is scored before its outcome updates either profile. These scores measure timing in the model and cannot establish conceptual learning.
+
 ## How much of the burst remains?
 
 The panel now separates two intervals. [The earlier estimate](#can-pressure-improve-the-next-estimate) looks 32 ms ahead from receipt. The new estimate ends 32 ms after the first rising pulse. A packet received six milliseconds after that pulse leaves 26 ms to predict.
