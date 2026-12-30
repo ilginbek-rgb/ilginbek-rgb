@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When cooling follows a signal
+
+[Measurements in verdins separated water lost through breathing and skin](https://pubmed.ncbi.nlm.nih.gov/9318103/). [Two Australian parrot species showed changes in metabolism and evaporation in the heat](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study measured a respiratory response to signals from an African grey’s foot. The coupling, delay and rates below are modelling choices.
+
+[The balance calculation](src/HeatWaterBalance.cs) tracks the energy needed to replenish reserves after sensory activity. Each extra joule of metabolic input adds 0.1875 mg to a projected respiratory loss. Every millisecond, including the first, the model releases a fraction 1 − exp(−1/τ) of the outstanding amount, with τ in milliseconds. At τ = 0 the release is immediate. Only released water leaves the balance and cools it at 2 J/mg. Baseline skin and respiratory losses each remain at 0.125 mg/kg/s.
+
+[Export 2,880 readings with `-Breathing`](tests/Measure-ToeSequence.ps1). Here the pressure ramps start 600 ms apart, with the earlier load on the responding foot. We compare three seconds of activity. Overlap measures time below the initial water level while stored heat is positive.
+
+| τ, ms | Overlap, s | Water change, mg/kg | Stored heat, J/kg |
+|---:|---:|---:|---:|
+| 0 | 2.9940 | −0.05275 | 2.77755 |
+| 50 | 2.8546 | −0.05275 | 2.77755 |
+| 250 | 2.2012 | −0.05238 | 2.77830 |
+| 600 | 1.3153 | −0.04405 | 2.79496 |
+
+At 600 ms, 0.008705 mg/kg was still pending. That accounts for the 0.01741 J/kg difference in heat relative to immediate release. With the earlier load on the starting foot, overlap was shorter at 1.2977 s, yet the integrated water deficit was larger at 0.03339 versus 0.03174 mg·s/kg. These balances do not set thirst or health.
+
+## The speed between two samples
+
+[Lovebirds adjusted approach velocity when landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [separate geometry calculation](tests/ReturnedRailChecks.cs), we allowed relative slowing to vary by ±400 px/s² **between the two measurements** as well as after the second. For sample spacing h in seconds this widens the inferred speed interval by 200h on each side, or 5 px/s at 25 ms and 8 px/s at 40 ms.
+
+Consider gaps reported as 10 and 2 px, rounded to the nearest pixel 25 ms apart. At 1,600 px/s² of prior slowing, even the slowest case reaches the line by 10 ms with the largest allowed subsequent slowing. Yet gaps of 9.51 and 2.49 px give the same reports. With slowing of 2,000 px/s² throughout, closing speed is 255.8 px/s and the next 10 ms cover only 2.458 px.
+
+[Export 14,400 cases with `-ChangingGap`](tests/Measure-SupportEdge.ps1). Compared with [constant prior slowing](#two-distances-and-one-speed), 200 guaranteed crossings and 20 guaranteed misses became uncertain. We kept the measured positions, the deadline and the live flight controls unchanged.
+
 ## When the same water loss happens earlier
 
 [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. [Measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) link metabolic rate and evaporative water loss under heat exposure. The following rates and timing are synthetic. They have no African grey calibration.

@@ -840,7 +840,67 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] CueReturnRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(int mask in new[]{1,3})for(int schedule=0;schedule<5;schedule++){
+                var m=new SightForecast();double t=1;
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                var other=distant?m.DirectBlend:m.DistantBlend;
+                for(int i=0;i<128;i++){
+                    int cue=(schedule==4?i%4==3:i%2==1)?-4:-1;
+                    bool hit=schedule==0||(schedule==3?i<64:(cue==-1)^(schedule==2&&i>=64));
+                    m.Interrupt();
+                    for(int scene=0;scene<2;scene++){
+                        if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                        for(int k=0;k<4;k++){
+                            bool link=k%2==0;
+                            BlendExample(m,link?cue:-2,t+=15,scene==0?8:75,link?mask:0);
+                        }
+                    }
+                    double before=fit.CueWeight(cue);
+                    BlendExample(m,cue,t+=15,8,hit?mask:0,delayed);
+                    if(fit.Windows!=i+1||other.Windows!=0||other.CueWeight(cue)!=.5||
+                        fit.LastCueWeight!=before||!Near(fit.LastLoss,hit ? .0625 : .5625)||
+                        !Near(fit.PoolError,.25))throw new Exception("Cue return forecast");
+                    rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,cue==-1?0:1,hit?1:0,
+                        fit.LastRecentWeight,fit.LastCueWeight,fit.LastRecentLoss,fit.LastCueLoss,
+                        fit.CueWeight(-1),fit.CueWeight(-4),fit.CueError});
+                }
+                m.Clear();
+                foreach(var cleared in new[]{m.DirectBlend,m.DistantBlend})
+                    if(cleared.CueWeight(-1)!=.5||cleared.CueWeight(-4)!=.5||cleared.CueError!=0)
+                        throw new Exception("Cue survived cleared session");
+            }
+            return rows.ToArray();
+        }
+        static void CueReturnChecks(){
+            var rows=CueReturnRows();var score=new double[5,2];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int k=7;k<14;k++)if(!Near(r[k],rows[i%640][k]))throw new Exception("Replicated cue score");
+                if(r[4]>64)for(int j=0;j<2;j++)score[(int)r[3],j]+=r[j+9]/512;
+            }
+            Check(rows.Length==5120&&Math.Abs(score[1,1]-.171014859)<1e-8&&
+                Math.Abs(score[2,1]-.202925213)<1e-8&&Math.Abs(score[4,1]-.110357414)<1e-8&&
+                score[3,1]>score[3,0]&&score[0,1]<score[0,0],
+                "Sözcük geçmişi zıt ilişkileri ayırıyor, iki sözcük birlikte değişince uyumu yavaşlatabiliyor");
+            var a=new SightForecast.ReturnBlend();
+            a.Begin(-1);a.Observe(.75,.75,.5,.5,true);a.Complete();
+            double first=a.CueWeight(-1);
+            a.Begin(-1);a.Observe(.25,.25,.5,.5,true);a.Observe(.75,.75,.5,.5,null);
+            a.Complete();a.Complete();
+            Check(a.Windows==1&&a.IncompleteWindows==1&&a.CueWeight(-1)==first&&
+                a.CueWeight(-2)==a.NextRecentWeight&&a.CueWeight(-2)<first,
+                "Eksik dönüş özel geçmişe dokunmuyor ve ilk kez duyulan sözcük ortak ağırlıkla başlıyor");
+            for(int i=0;i<16;i++){
+                a.Begin(-2);a.Observe(.5,.5,.5,.5,false);a.Complete();
+            }
+            Check(Near(a.CueWeight(-1),(a.NextRecentWeight+.125)/1.0625)&&a.CueWeight(-2)==a.NextRecentWeight,
+                "Başka sözcükler ortak tahmini güncelliyor, ilk sözcüğün kendi kanıtını yaşlandırmıyor");
+        }
         static void ReturnSoundChecks(){
+            CueReturnChecks();
             var rows=ReturnSoundRows();
             var later=new double[4,2];
             for(int i=0;i<rows.Length;i++){

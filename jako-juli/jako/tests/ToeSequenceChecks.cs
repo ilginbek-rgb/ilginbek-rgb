@@ -530,7 +530,66 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.FootSeries BreathingFeet(PlantarAfferents pads,double tau){
+            var total=new HeatWaterBalance.SensoryReserve(4096*ReserveUnit,2000*ReserveUnit,.75);
+            var baseline=SensoryFlux();baseline.EvaporationMgPerSec=null;
+            baseline.SkinMgPerSec=baseline.RespiratoryMgPerSec=.125;
+            var response=new HeatWaterBalance.RespiratoryLag(.1875,tau);
+            return new HeatWaterBalance.FootSeries(pads,baseline,.5,4,.5,
+                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,.5,true,null,response);
+        }
+        static double[][] BreathingRows(){
+            var rows=new List<double[]>();int[] times={0,50,250,600};
+            for(int side=0;side<2;side++)for(int load=0;load<2;load++)foreach(int gap in new[]{100,200,600}){
+                var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                var streams=Array.ConvertAll(times,tau=>BreathingFeet(pads,tau));
+                var sparse=BreathingFeet(pads,600);
+                for(int t=0;t<=3000;t++){
+                    SteadyFootInput(pads,side,load,t,input,true,gap);
+                    if(t==0)continue;
+                    double now=t*.001;
+                    if(t%211==0||t==3000)sparse.Read(now);
+                    if(t%50!=0)continue;
+                    double heat=0,water=0;
+                    for(int j=0;j<times.Length;j++){
+                        var feet=streams[j].Read(now);var b=feet.Body;
+                        double pending=feet.PendingBreathMg;
+                        if(j==0){heat=b.StoredJ.Value;water=b.WaterChangeMg.Value;}
+                        if(!NearToe(b.RespiratoryMg.Value+pending,.125*now+.1875*(b.MetabolicJ.Value-2*now))||
+                            !NearToe(b.StoredJ.Value,heat+2*pending)||!NearToe(b.WaterChangeMg.Value,water+pending))
+                            throw new Exception("Water and heat timing");
+                        rows.Add(new[]{(double)side,load,gap,times[j],t,b.SkinMg.Value,b.RespiratoryMg.Value,
+                            pending,b.MetabolicJ.Value,b.StoredJ.Value,b.WaterChangeMg.Value,
+                            b.HeatAreaJs.Value,b.WaterAreaMgs.Value,b.JointSeconds.Value,b.JointHeatAreaJs.Value,
+                            (feet.LeftDebtJ+feet.RightDebtJ)/ReserveUnit});
+                        if(t==3000&&j==3){
+                            var c=sparse.Read(now);
+                            if(c.PendingBreathMg!=pending||c.Body.WaterChangeMg!=b.WaterChangeMg||
+                                c.Body.JointSeconds!=b.JointSeconds||c.Body.HeatAreaJs!=b.HeatAreaJs)
+                                throw new Exception("Breath sampling");
+                        }
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BreathingChecks(){
+            var rows=BreathingRows();var a=rows[719];var b=rows[1439];
+            Check(rows.Length==2880&&NearToe(b[7],.008705244230261)&&NearToe(b[9],2.794957688981)&&
+                NearToe(b[10],-.044049475822)&&NearToe(b[13],1.315318364463)&&
+                b[13]>a[13]&&b[12]<a[12]&&NearToe(rows[1436][13],2.994),
+                "Aynı basınç aralığında su açığı daha uzun sürerken zaman boyunca toplam açık küçülebiliyor");
+            var response=new HeatWaterBalance.RespiratoryLag(.1875,600);
+            double pending=0;var f=SensoryFlux();int refused=0;
+            try{response.Step(f,.5,ref pending);}catch(ArgumentException){refused++;}
+            try{new HeatWaterBalance.RespiratoryLag(.1,double.NaN);}catch(ArgumentException){refused++;}
+            f.EvaporationMgPerSec=null;f.SkinMgPerSec=.1;
+            var unknown=response.Step(f,.5,ref pending);
+            Check(refused==2&&pending>0&&pending<.09375&&!unknown.RespiratoryMgPerSec.HasValue,
+                "Bilinmeyen solunum kaybı sıfır sayılmıyor, aynı kayıp toplam ve bileşen olarak eklenmiyor");
+        }
         static void TimedFluxChecks(){
+            BreathingChecks();
             var rows=TimedFluxRows();
             for(int i=177;i<rows.Length;i+=180){
                 var a=rows[i];

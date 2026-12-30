@@ -1694,7 +1694,9 @@ namespace Tunek
         // A second distance report, not a velocity sensor. Assume constant
         // relative slowing during the lookback only. After capture allow the
         // same changes in closing speed as in the other entry comparisons.
-        static double[][] PairedGapRows(){
+        static double[][] PairedGapRows(){return GapHistory(0);}
+        static double[][] ChangingGapRows(){return GapHistory(400);}
+        static double[][] GapHistory(double uncertainty){
             var rows=new List<double[]>();
             foreach(var r in RoundedGapRows())foreach(double ms in new[]{25,40}){
                 var row=new double[31];Array.Copy(r,row,18);
@@ -1702,8 +1704,11 @@ namespace Tunek
                 double previous=r[13]+h*(r[10]+.5*d*h);
                 // Synthetic decimal half-grid ties round to the larger report.
                 double prior=step*(double)Math.Floor((decimal)previous/(decimal)step+.5m);
-                double lower=(prior-step/2-high)/h-.5*d*h;
-                double upper=(prior+step/2-low)/h-.5*d*h;
+                // Keep exactly the same observations. Unknown slowing q
+                // in the past contributes integral((h-t)*q(-t),0,h)/h
+                // to the measured mean speed. The kernel is nonnegative.
+                double lower=(prior-step/2-high)/h-.5*(d+uncertainty)*h;
+                double upper=(prior+step/2-low)/h-.5*(d-uncertainty)*h;
                 var bounds=GapEnvelope(r[17],step,(lower+upper)/2,d,upper-lower);
                 row[30]=bounds[6];
                 // For prior U and present X, v=(U-X)/h-d*h/2. At constant
@@ -1720,7 +1725,42 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void ChangingGapChecks(){
+            var rows=ChangingGapRows();var reference=PairedGapRows();
+            int[] totals=new int[4];int lost=0,miss=0,edge=0;
+            for(int k=0;k<rows.Length;k++){
+                var r=rows[k];var prior=reference[k];int kind=(int)r[20];totals[kind]++;
+                if(kind!=prior[20]){
+                    if(kind!=3)throw new Exception("Stronger classification with less history");
+                    if(prior[20]==0)lost++;
+                    if(prior[20]==1)miss++;
+                }
+                if(kind==0&&Math.Abs(r[22]-10)<1e-8)edge++;
+                double h=r[25]/1000,d=r[4]-r[6];
+                if(r[27]!=prior[27]||r[17]!=prior[17]||Math.Abs(r[28]-prior[28]+200*h)>1e-8||
+                    Math.Abs(r[29]-prior[29]-200*h)>1e-8)throw new Exception("Different reports");
+                if(kind!=0&&kind!=1)continue;
+                foreach(double old in new[]{r[27]-r[16]/2,r[27]+r[16]/2})
+                foreach(double g in new[]{r[18],r[19]})
+                foreach(double a in new[]{-400.0,400.0})foreach(double b in new[]{-400.0,400.0}){
+                    // a for the older half of the interval, b for the newer.
+                    double v=(old-g)/h-h*(.5*d+(a+3*b)/8);
+                    foreach(double gain in new[]{-400.0,400.0})foreach(double change in new[]{.003,.010}){
+                        var crossing=SwitchedEntry(g,v,d,gain,change);
+                        if(kind==0&&!(crossing[0]>=r[21]-1e-8&&crossing[0]<=r[22]+1e-8&&
+                            crossing[1]>=r[23]-1e-8&&crossing[1]<=r[24]+1e-8))
+                            throw new Exception("Changing gap speed");
+                        if(kind==1&&crossing[0]>=0)throw new Exception("Unexpected arrival after varying speed");
+                    }
+                }
+            }
+            Check(rows.Length==14400&&totals[0]==6390&&totals[1]==3410&&totals[2]==400&&totals[3]==4200,
+                "Ölçümler arasında hızın farklı değişebilmesi 200 kesin geçişi ve 20 gecikmeyi belirsiz kılıyor");
+            Check(lost==200&&miss==20&&edge==100,
+                "Aynı mesafe bildirimleriyle en geç varış tam onuncu milisaniyedeyse geçiş kesin kalıyor");
+        }
         static void PairedGapChecks(){
+            ChangingGapChecks();
             var rows=PairedGapRows();int[] totals=new int[4];int tighter=0,edge=0,ties=0;
             foreach(var r in rows){
                 int kind=(int)r[20];totals[kind]++;

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="445" viewBox="0 0 968 445" role="img" aria-labelledby="heading">
+  <title id="heading">Weight of the word-conditioned forecast when cue A or B occurs. After 64 returns, only B predicts the target.</title>
+  <rect width="968" height="445" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="75" y="371" text-anchor="end" font-size="18" fill="#15354b">0%</text>
+    <path d="M92 365H878" stroke="#cdd7d8"/>
+    <text x="75" y="300" text-anchor="end" font-size="18" fill="#15354b">25%</text>
+    <path d="M92 294H878" stroke="#cdd7d8"/>
+    <text x="75" y="229" text-anchor="end" font-size="18" fill="#15354b">50%</text>
+    <path d="M92 223H878" stroke="#cdd7d8"/>
+    <text x="75" y="158" text-anchor="end" font-size="18" fill="#15354b">75%</text>
+    <path d="M92 152H878" stroke="#cdd7d8"/>
+    <text x="75" y="87" text-anchor="end" font-size="18" fill="#15354b">100%</text>
+    <path d="M92 81H878" stroke="#cdd7d8"/>
+    <text x="93" y="404" text-anchor="middle" font-size="19" fill="#53636c">1</text>
+    <text x="185.25" y="404" text-anchor="middle" font-size="19" fill="#53636c">16</text>
+    <text x="283.65" y="404" text-anchor="middle" font-size="19" fill="#53636c">32</text>
+    <text x="382.05" y="404" text-anchor="middle" font-size="19" fill="#53636c">48</text>
+    <text x="486.6" y="404" text-anchor="middle" font-size="19" fill="#53636c" font-weight="bold">65</text>
+    <text x="578.85" y="404" text-anchor="middle" font-size="19" fill="#53636c">80</text>
+    <text x="677.25" y="404" text-anchor="middle" font-size="19" fill="#53636c">96</text>
+    <text x="775.6500000000001" y="404" text-anchor="middle" font-size="19" fill="#53636c">112</text>
+    <text x="874.0500000000001" y="404" text-anchor="middle" font-size="19" fill="#53636c">128</text>
+    <path d="M483.525 65V375" stroke="#526879" stroke-dasharray="4 5" stroke-width="1.5"/>
+    <path d="M93.00 223.00L105.30 216.50L117.60 207.18L129.90 197.86L142.20 189.41L154.50 182.04L166.80 175.71L179.10 170.33L191.40 165.78L203.70 161.94L216.00 158.70L228.30 155.98L240.60 153.69L252.90 151.76L265.20 150.13L277.50 148.77L289.80 147.62L302.10 146.65L314.40 145.84L326.70 145.16L339.00 144.58L351.30 144.10L363.60 143.69L375.90 143.35L388.20 143.07L400.50 142.82L412.80 142.62L425.10 142.45L437.40 142.31L449.70 142.19L462.00 142.08L474.30 142.00L486.60 141.93L498.90 187.06L511.20 225.78L523.50 258.88L535.80 287.10L548.10 311.10L560.40 331.48L572.70 348.74L585.00 363.36L597.30 365.00L609.60 365.00L621.90 365.00L634.20 365.00L646.50 365.00L658.80 365.00L671.10 365.00L683.40 365.00L695.70 365.00L708.00 365.00L720.30 365.00L732.60 365.00L744.90 365.00L757.20 365.00L769.50 365.00L781.80 365.00L794.10 365.00L806.40 365.00L818.70 365.00L831.00 365.00L843.30 365.00L855.60 365.00L867.90 365.00" fill="none" stroke="#764089" stroke-width="3.75" stroke-linejoin="round"/>
+    <circle cx="93.00" cy="223.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="277.50" cy="148.77" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="474.30" cy="142.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="486.60" cy="141.93" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="548.10" cy="311.10" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="597.30" cy="365.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="867.90" cy="365.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <path d="M355 40h36" fill="none" stroke="#764089" stroke-width="4"/>
+    <text x="414" y="47" text-anchor="middle" font-size="21" fill="#764089" font-weight="bold">A</text>
+    <path d="M99.15 197.94L111.45 258.16L123.75 299.87L136.05 330.12L148.35 352.77L160.65 365.00L172.95 365.00L185.25 365.00L197.55 365.00L209.85 365.00L222.15 365.00L234.45 365.00L246.75 365.00L259.05 365.00L271.35 365.00L283.65 365.00L295.95 365.00L308.25 365.00L320.55 365.00L332.85 365.00L345.15 365.00L357.45 365.00L369.75 365.00L382.05 365.00L394.35 365.00L406.65 365.00L418.95 365.00L431.25 365.00L443.55 365.00L455.85 365.00L468.15 365.00L480.45 365.00L492.75 365.00L505.05 365.00L517.35 365.00L529.65 337.57L541.95 305.58L554.25 278.91L566.55 256.65L578.85 238.05L591.15 222.49L603.45 209.47L615.75 198.56L628.05 189.42L640.35 181.75L652.65 175.32L664.95 169.92L677.25 165.39L689.55 161.58L701.85 158.39L714.15 155.70L726.45 153.45L738.75 151.55L751.05 149.96L763.35 148.62L775.65 147.49L787.95 146.54L800.25 145.75L812.55 145.08L824.85 144.52L837.15 144.04L849.45 143.65L861.75 143.31L874.05 143.03" fill="none" stroke="#006b66" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+    <circle cx="99.15" cy="197.94" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="283.65" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="480.45" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="492.75" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="554.25" cy="278.91" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="603.45" cy="209.47" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="874.05" cy="143.03" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <path d="M548 40h36" fill="none" stroke="#006b66" stroke-width="4" stroke-dasharray="7 4"/>
+    <text x="607" y="47" text-anchor="middle" font-size="21" fill="#006b66" font-weight="bold">B</text>
+  </g>
+</svg>

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When two sounds trade places
+
+At first, an object reappeared after sound A and stayed out of sight after sound B. Halfway through a synthetic sequence we swapped the two. [The weights learned separately for A and B crossed](biology.md#how-much-should-one-word-teach-another) after six more pairs of observations. When both sounds lost their predictive value at once, the shared estimate adapted faster.
+
+We also traced [how a delay in water loss changes cooling](research.md#when-cooling-follows-a-signal) and found [two approaches with the same reported distances](research.md#the-speed-between-two-samples) that fell on opposite sides of a 10 ms deadline. These are isolated calculations. The running session and both birds’ choices stayed unchanged.
+
 ## 30 December 2026 · Does the sound still help?
 
 Imagine hearing the same word whenever an object appears. Then the word continues, but the object disappears. In a synthetic sequence, [one forecast stopped giving the word any weight](biology.md#what-does-the-word-add) after ten such surprises. The forecast that kept all earlier evidence still gave it almost 90%. When the pattern stayed stable, keeping the longer history worked better.

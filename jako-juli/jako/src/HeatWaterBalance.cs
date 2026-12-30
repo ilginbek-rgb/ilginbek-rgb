@@ -505,9 +505,34 @@ namespace Tunek
                 Emissions+=w.Emitted;Arrivals+=w.Arrivals;Relays+=w.RelayPulses;
             }
         }
+        // A sensitivity analysis of respiratory water loss associated
+        // with energy input above baseline. No estimate for a living bird.
+        // The carried amount is a future flux, never a current water loss.
+        internal sealed class RespiratoryLag {
+            readonly double perJ,fraction;
+            internal RespiratoryLag(double mgPerJ,double tauMs){
+                Validate(mgPerJ,"mgPerJ");Validate(tauMs,"tauMs");
+                perJ=mgPerJ;
+                double x=tauMs==0?double.PositiveInfinity:1/tauMs;
+                fraction=x<1e-5?x*(1-x*(.5-x/6)):1-Math.Exp(-x);
+            }
+            internal BodyFlux Step(BodyFlux f,double input,ref double pending){
+                if(f.EvaporationMgPerSec.HasValue)
+                    throw new ArgumentException("Separate respiratory and skin baselines required");
+                Validate(f.RespiratoryMgPerSec,"RespiratoryMgPerSec");
+                Validate(input,"input");Validate(pending,"pending");
+                double available=Finite(pending+perJ*input).Value;
+                double released=available*fraction;
+                f.RespiratoryMgPerSec=Finite(f.RespiratoryMgPerSec+released/PlantarAfferents.Step);
+                pending=available-released;
+                return f;
+            }
+        }
         internal sealed class FootBalance {
             internal readonly SignalTotals Signals;
             internal readonly HeatWaterBalance Body;
+            internal readonly double PendingBreathMg;
+            internal readonly bool HasRespiratoryResponse;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
             internal readonly double Share;
             // Milliseconds on the current uninterrupted sensory timeline.
@@ -518,7 +543,8 @@ namespace Tunek
             internal readonly double LeftDebtAreaJs,RightDebtAreaJs;
             internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share,
                 long? lastDraw=null,long? fullAgain=null,double leftArea=0,double rightArea=0,
-                SignalTotals signals=default(SignalTotals)){
+                SignalTotals signals=default(SignalTotals),double pendingBreath=0,bool response=false){
+                PendingBreathMg=pendingBreath;HasRespiratoryResponse=response;
                 Signals=signals;
                 LeftDebtAreaJs=leftArea;RightDebtAreaJs=rightArea;
                 LastDrawMs=lastDraw;FullAgainMs=fullAgain;
@@ -545,6 +571,8 @@ namespace Tunek
                 if(shared==null||supply==null)throw new ArgumentNullException();
                 if(split!=null?split.Body!=shared:!shared.MinimumReserveJ.HasValue)
                     throw new ArgumentException("Reserve history required");
+                if(split!=null&&split.HasRespiratoryResponse)
+                    throw new ArgumentException("Continue the paired sensory timeline for variable respiration");
                 start=shared;share=split==null?0:split.Share;
                 first=split==null?shared.UnreplenishedJ:split.LeftDebtJ;
                 second=split==null?0:split.RightDebtJ;
@@ -604,10 +632,11 @@ namespace Tunek
             // Optional recorded flux at the END of each millisecond in
             // this uninterrupted stream. The function must be repeatable.
             readonly Func<long,BodyFlux> intervalFlux;
+            readonly RespiratoryLag respiratory;
             internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
                 double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false,
-                Func<long,BodyFlux> intervalFlux=null){
-                this.intervalFlux=intervalFlux;
+                Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null){
+                this.intervalFlux=intervalFlux;this.respiratory=respiratory;
                 this.includeFalling=includeFalling;
                 if(pads==null||total==null)throw new ArgumentNullException();
                 if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
@@ -622,7 +651,7 @@ namespace Tunek
                 if(last-after>PlantarAfferents.WindowMs)return null;
                 if(last==after)return snapshot;
                 var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
-                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux);
+                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux,respiratory);
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
@@ -631,7 +660,7 @@ namespace Tunek
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
-            Func<long,BodyFlux> intervalFlux=null){
+            Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -645,6 +674,7 @@ namespace Tunek
             double power=each.RechargeW*dt;
             double leftArea=prior==null?0:prior.LeftDebtAreaJs,rightArea=prior==null?0:prior.RightDebtAreaJs;
             var signals=prior==null?new SignalTotals():prior.Signals;
+            double pendingBreath=prior==null?0:prior.PendingBreathMg;
             long? lastDraw=prior==null?null:prior.LastDrawMs;
             long? fullAgain=prior==null?null:prior.FullAgainMs;
             for(long i=after+1;i<=pads.ElapsedMs;i++){
@@ -675,10 +705,12 @@ namespace Tunek
                 // Resolve environmental exchange on the same clock as the
                 // signals. Poll frequency must not move an earlier boundary.
                 var flux=intervalFlux==null?other:intervalFlux(i);
+                if(respiratory!=null)flux=respiratory.Step(flux,input,ref pendingBreath);
                 current=current.ConvertOxygen(dt,flux,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals);
+            return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals,
+                pendingBreath,respiratory!=null);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is

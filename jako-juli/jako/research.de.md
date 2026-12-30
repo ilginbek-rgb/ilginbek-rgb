@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Kühlung dem Signal folgt
+
+[Bei *Auriparus flaviceps* wurde der Wasserverlust über Atmung und Haut getrennt gemessen](https://pubmed.ncbi.nlm.nih.gov/9318103/). [Bei zwei australischen Papageienarten änderten sich Stoffwechsel und Verdunstung in der Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/). Keine dieser Studien hat gemessen, wie die Atmung eines Graupapageis auf Signale vom Fuß reagiert. Kopplung, Zeitkonstanten und Raten sind Modellannahmen.
+
+[Die Bilanz](src/HeatWaterBalance.cs) erfasst den Energiebedarf für das Auffüllen der Speicher nach sensorischer Aktivität. Jedes zusätzliche Joule Stoffwechselenergie erhöht den erwarteten Wasserverlust über die Atmung um 0,1875 mg. Ab der ersten Millisekunde verdunstet in jeder Millisekunde der Anteil 1 − exp(−1/τ) der ausstehenden Menge. Die Zeitkonstante τ ist in Millisekunden angegeben. Bei τ = 0 erfolgt der Verlust sofort. Nur das verdunstete Wasser geht aus der Bilanz ab und kühlt mit 2 J/mg. Die Grundraten für Haut und Atmung liegen bei jeweils 0,125 mg/kg/s.
+
+[Mit `-Breathing` lassen sich 2.880 Messpunkte ausgeben](tests/Measure-ToeSequence.ps1). Hier begannen die Druckanstiege im Abstand von 600 ms. Der reagierende Fuß trug die frühere Last. Wir betrachten drei Sekunden. Die Überschneidung misst die Zeit mit positiver Wärmespeicherung und gleichzeitigem Wasserstand unter dem Ausgangswert.
+
+| τ, ms | Überschneidung, s | Wasseränderung, mg/kg | Gespeicherte Wärme, J/kg |
+|---:|---:|---:|---:|
+| 0 | 2,9940 | −0,05275 | 2,77755 |
+| 50 | 2,8546 | −0,05275 | 2,77755 |
+| 250 | 2,2012 | −0,05238 | 2,77830 |
+| 600 | 1,3153 | −0,04405 | 2,79496 |
+
+Bei τ = 600 ms standen 0,008705 mg/kg noch aus. Das erklärt den Wärmeunterschied von 0,01741 J/kg gegenüber sofortiger Verdunstung. Mit der früheren Last auf dem zuerst aktiven Fuß war die Überschneidung mit 1,2977 s kürzer, das integrierte Wasserdefizit aber mit 0,03339 gegenüber 0,03174 mg·s/kg größer. Die Bilanz bestimmt weder Durst noch Gesundheit.
+
+## Die Geschwindigkeit zwischen zwei Messungen
+
+[Rosenköpfchen passten beim Landen auf einer schwingenden Stange ihre Anfluggeschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [getrennten Geometrieberechnung](tests/ReturnedRailChecks.cs) durfte die relative Verzögerung nun auch **zwischen den Messungen** um ±400 px/s² schwanken. Für den Messabstand h in Sekunden erweitert das die Geschwindigkeitsspanne auf jeder Seite um 200h. Das sind 5 px/s bei 25 ms und 8 px/s bei 40 ms.
+
+Nehmen wir zwei auf ganze Pixel gerundete Abstände von 10 und 2 px im Abstand von 25 ms. Bei einer vorherigen Verzögerung von 1.600 px/s² erreicht selbst der langsamste Fall die Linie bei maximal zulässiger weiterer Verzögerung innerhalb von 10 ms. Auch 9,51 und 2,49 px ergeben dieselben gerundeten Werte. Bei durchgehend 2.000 px/s² beträgt die Annäherungsgeschwindigkeit jedoch 255,8 px/s. In den nächsten 10 ms reicht das nur für 2,458 px.
+
+[Mit `-ChangingGap` lassen sich 14.400 Fälle ausgeben](tests/Measure-SupportEdge.ps1). Gegenüber der [Rechnung mit konstanter vorheriger Verzögerung](#zwei-abstände-und-eine-geschwindigkeit) wurden 200 sichere Durchgänge und 20 sichere Verspätungen ungewiss. Messpositionen, Zeitgrenze und Flugsteuerung der laufenden Sitzung blieben unverändert.
+
 ## Wenn derselbe Wasserverlust früher eintritt
 
 [Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. [Bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechselrate und Wasserverlust durch Verdunstung bei Hitze gemessen. Die hier verwendeten Raten und Zeiten haben wir für die Simulation gewählt. Eine Kalibrierung an Graupapageien steht aus.

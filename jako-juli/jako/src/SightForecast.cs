@@ -350,7 +350,10 @@ namespace Tunek
             struct Fit {
                 double cross,square;
                 internal double Weight {
-                    get{return Math.Max(0,Math.Min(1,(.5+cross)/(1+square)));}
+                    get{return WithPrior(.5);}
+                }
+                internal double WithPrior(double prior){
+                    return Math.Max(0,Math.Min(1,(prior+cross)/(1+square)));
                 }
                 internal void Learn(Fit trial,int n,double retain=1){
                     cross=retain*cross+trial.cross/n;square=retain*square+trial.square/n;
@@ -371,6 +374,8 @@ namespace Tunek
                 internal double oldLoss,lastLoss,equalLoss,blendLoss,poolLoss;
                 internal Fit sound;
                 internal double soundWeight,recentWeight,soundLoss,recentLoss;
+                internal int cue;
+                internal double specificWeight,specificLoss;
                 internal int n;
             }
             Batch pendingBatch;
@@ -379,6 +384,16 @@ namespace Tunek
             // matched scene-only forecast. Keep its weight independent
             // of how the old and intervening scenes were combined.
             Fit sound,recentSound;
+            // Each cue has its own clock. Start from the recent pooled fit
+            // until the cue has provided its own contrasting predictions.
+            readonly Dictionary<int,Fit> byCue=new Dictionary<int,Fit>();
+            internal double CueWeight(int cue){
+                Fit local;
+                return byCue.TryGetValue(cue,out local)?local.WithPrior(recentSound.Weight):recentSound.Weight;
+            }
+            internal double LastCueWeight {get;private set;}
+            internal double LastCueLoss {get;private set;}
+            internal double CueError {get;private set;}
             static readonly double Retain=Math.Pow(.5,.25);
             internal double NextSoundWeight {get{return sound.Weight;}}
             internal double NextRecentWeight {get{return recentSound.Weight;}}
@@ -401,8 +416,9 @@ namespace Tunek
             internal double EqualError {get;private set;}
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
-            internal void Begin(){
-                pendingBatch=new Batch{weight=named.Weight,without=pooled.Weight,
+            internal void Begin(int cue=0){
+                pendingBatch=new Batch{cue=cue,specificWeight=CueWeight(cue),
+                    weight=named.Weight,without=pooled.Weight,
                     soundWeight=sound.Weight,recentWeight=recentSound.Weight};
             }
             internal void Observe(double old,double last,double oldPool,double lastPool,bool? outcome){
@@ -425,6 +441,7 @@ namespace Tunek
                 double scene=lastPool+pendingBatch.without*(oldPool-lastPool);
                 pendingBatch.soundLoss+=pendingBatch.sound.Include(word,scene,hit,pendingBatch.soundWeight);
                 pendingBatch.recentLoss+=Loss(scene+pendingBatch.recentWeight*(word-scene),hit);
+                pendingBatch.specificLoss+=Loss(scene+pendingBatch.specificWeight*(word-scene),hit);
             }
             internal void Complete(){
                 int n=pendingBatch.n;
@@ -452,6 +469,14 @@ namespace Tunek
                 RecentSoundError+=(LastRecentLoss-RecentSoundError)/Windows;
                 // All targets together advance the clock once. An incomplete
                 // batch returns above, without even ageing the recent fit.
+                LastCueWeight=pendingBatch.specificWeight;LastCueLoss=pendingBatch.specificLoss/n;
+                CueError+=(LastCueLoss-CueError)/Windows;
+                if(pendingBatch.cue<0){
+                    Fit local;
+                    byCue.TryGetValue(pendingBatch.cue,out local);
+                    local.Learn(pendingBatch.sound,n,Retain);
+                    byCue[pendingBatch.cue]=local;
+                }
                 sound.Learn(pendingBatch.sound,n);
                 recentSound.Learn(pendingBatch.sound,n,Retain);
                 named.Learn(pendingBatch.named,n);
@@ -537,7 +562,7 @@ namespace Tunek
             timingOpen=SensoryTrace.Finite(acousticEnd)&&VisualClock.By(clipStart,acousticEnd)&&
                 VisualClock.By(acousticEnd,decoded)&&!VisualClock.By(timingMiddle,decoded);
             word=number;
-            DirectBlend.Begin();DistantBlend.Begin();
+            DirectBlend.Begin(word);DistantBlend.Begin(word);
             // Match the queued path even if the invalid frame reached us
             // before decode. Do not reserve unused time for a new sound
             // already inside an abandoned interval.

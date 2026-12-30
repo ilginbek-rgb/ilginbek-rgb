@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn zwei Laute die Rollen tauschen
+
+In einer künstlichen Folge tauchte ein Gegenstand nach Laut A wieder auf, nach Laut B blieb er verschwunden. Auf halber Strecke vertauschten wir die Rollen. Beim sechsten weiteren Beobachtungspaar [überholte das Gewicht von B das von A](biology.de.md#wie-viel-lässt-sich-von-einem-wort-auf-ein-anderes-übertragen). Als beide Laute gleichzeitig ihre Aussagekraft verloren, passte sich die gemeinsame Schätzung schneller an.
+
+Wir untersuchten auch, [wie sich verzögerter Wasserverlust auf die Kühlung auswirkt](research.de.md#wenn-die-kühlung-dem-signal-folgt). Bei [zwei Anflügen mit denselben gemeldeten Abständen](research.de.md#die-geschwindigkeit-zwischen-zwei-messungen) erreichte nur einer die Linie innerhalb von 10 ms. Alle Rechnungen liefen getrennt von der aktiven Sitzung. Wir griffen in keine Entscheidung der Vögel ein.
+
 ## 30. Dezember 2026 · Hilft das Wort noch?
 
 Stellen wir uns vor, dass wir jedes Mal dasselbe Wort hören, wenn ein Gegenstand erscheint. Dann hören wir weiter das Wort, aber der Gegenstand bleibt aus. In einer künstlichen Folge [gab eine der beiden Schätzungen](biology.de.md#was-trägt-das-wort-zur-vorhersage-bei) dem Wort nach zehn solchen Überraschungen kein Gewicht mehr. Die Schätzung mit allen älteren Beobachtungen gab ihm noch fast 90 %. Bei einer stabilen Beziehung schnitt das längere Gedächtnis besser ab.

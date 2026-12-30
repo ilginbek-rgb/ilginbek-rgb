@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki ses yer değiştirince
+
+Yapay bir dizide nesne önce A sesinden sonra yeniden görünüyor, B sesinden sonra görünmüyordu. Dizinin ortasında bu ilişkiyi tersine çevirdik. [İki ses için ayrı hesaplanan ağırlıklarda](biology.tr.md#bir-sözcükten-öğrenilen-diğerine-ne-kadar-aktarılmalı) altıncı gözlem çiftinde B öne geçti. İki ses de aynı anda bilgi vermeyi bıraktığında ise ortak tahmin daha çabuk uyum sağladı.
+
+Ayrıca [su kaybındaki gecikmenin soğumayı nasıl etkilediğini](research.tr.md#duyu-sinyalinden-sonra-soğuma) inceledik. [Aynı mesafeleri bildiren iki yaklaşmadan](research.tr.md#ölçümler-arasındaki-hız) biri 10 milisaniyede çizgiye ulaştı, diğeri ulaşamadı. Hesapları ayrı kopyada yaptık. Açık oturuma ve kuşların kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Ses hâlâ işe yarıyor mu?
 
 Bir nesne her göründüğünde aynı sözcüğü duyduğunuzu düşünün. Sonra sözcük duyulmaya devam ediyor ama nesne artık görünmüyor. Yapay bir dizide [yakın geçmişe dayanan hesap](biology.tr.md#sözcük-tahmine-ne-katıyor) böyle on karşılaşmadan sonra sözcüğün tahmindeki ağırlığını sıfıra indirdi. Bütün geçmişi kullanan hesap hâlâ yaklaşık %90 ağırlık veriyordu. İlişki sabit kaldığında ise uzun geçmiş daha iyi sonuç verdi.

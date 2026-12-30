@@ -1,14 +1,35 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot,[switch]$SharedLoad,[switch]$RepeatFoot,[switch]$CueHistory,[switch]$CloseFoot,[switch]$TimedFlux)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot,[switch]$SharedLoad,[switch]$RepeatFoot,[switch]$CueHistory,[switch]$CloseFoot,[switch]$TimedFlux,[switch]$Breathing)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot,$SharedLoad,$RepeatFoot,$CueHistory,$CloseFoot,$TimedFlux | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($TimedFlux) { 'TimedFluxRows' } elseif ($CueHistory) { 'CueHistoryRows' } elseif ($CloseFoot) { 'CloseFootRows' } elseif ($SharedLoad) { 'SharedLoadRows' } elseif ($RepeatFoot) { 'RepeatFootRows' } elseif ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot,$SharedLoad,$RepeatFoot,$CueHistory,$CloseFoot,$TimedFlux,$Breathing | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($Breathing) { 'BreathingRows' } elseif ($TimedFlux) { 'TimedFluxRows' } elseif ($CueHistory) { 'CueHistoryRows' } elseif ($CloseFoot) { 'CloseFootRows' } elseif ($SharedLoad) { 'SharedLoadRows' } elseif ($RepeatFoot) { 'RepeatFootRows' } elseif ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($Breathing) {
+        [pscustomobject]@{
+            StartingFoot = @('Left','Right')[[int]$row[0]]
+            LoadedFoot = @('Left','Right')[[int]$row[1]]
+            SpacingMs = [int]$row[2]
+            TauMs = [int]$row[3]
+            Milliseconds = [int]$row[4]
+            SkinMgPerKg = $row[5]
+            RespiratoryMgPerKg = $row[6]
+            PendingMgPerKg = $row[7]
+            MetabolicJPerKg = $row[8]
+            HeatJPerKg = $row[9]
+            WaterMgPerKg = $row[10]
+            HeatAreaJsPerKg = $row[11]
+            WaterAreaMgsPerKg = $row[12]
+            JointSeconds = $row[13]
+            JointHeatAreaJsPerKg = $row[14]
+            DebtUnits = $row[15]
+        }
+        continue
+    }
     if ($TimedFlux) {
         [pscustomobject]@{
             StartingFoot = @('Left','Right')[[int]$row[0]]

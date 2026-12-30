@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Duyu sinyalinden sonra soğuma
+
+[*Auriparus flaviceps* türünde solunumla ve deriden kaybedilen su ayrı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/9318103/). [İki Avustralya papağanı türünde sıcak ortamda metabolizma ve buharlaşma değişti](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalar Afrika grisinin ayağından gelen sinyallere solunumun nasıl yanıt verdiğini ölçmedi. Aşağıdaki bağlantıyı, zaman sabitini ve hızları model için biz seçtik.
+
+[Denge hesabı](src/HeatWaterBalance.cs) duyu etkinliğinden sonra enerji depolarını yenilemenin maliyetini izliyor. Her ek joule metabolik enerji için solunum yoluyla ileride kaybedilecek suya 0,1875 mg ekliyoruz. İlk milisaniyeden itibaren her milisaniyede bekleyen miktarın 1 − exp(−1/τ) kadarı buharlaşıyor. τ milisaniye cinsinden zaman sabiti. τ = 0 olduğunda kayıp anında gerçekleşiyor. Su dengesinden yalnızca buharlaşan miktar düşülüyor. Bu miktar 2 J/mg soğutma sağlıyor. Deri ve solunum için temel kayıp hızları ayrı ayrı 0,125 mg/kg/s.
+
+[`-Breathing` ile 2.880 ölçümü inceleyebilirsiniz](tests/Measure-ToeSequence.ps1). Aşağıdaki üç saniyede basınç artışları 600 ms arayla başladı. Önceki yükü karşılık veren ayak taşıdı. Çakışma, depolanan ısı pozitifken suyun başlangıç düzeyinin altında kaldığı süreyi gösteriyor.
+
+| τ, ms | Çakışma, s | Su değişimi, mg/kg | Depolanan ısı, J/kg |
+|---:|---:|---:|---:|
+| 0 | 2,9940 | −0,05275 | 2,77755 |
+| 50 | 2,8546 | −0,05275 | 2,77755 |
+| 250 | 2,2012 | −0,05238 | 2,77830 |
+| 600 | 1,3153 | −0,04405 | 2,79496 |
+
+τ = 600 ms iken 0,008705 mg/kg su henüz buharlaşmamıştı. Anında kayba göre 0,01741 J/kg ısı farkı buradan geliyor. Önceki yükü ilk ayak taşıdığında çakışma 1,2977 saniyeye kısaldı. Buna rağmen su açığının zaman boyunca integrali 0,03174’ten 0,03339 mg·s/kg’a yükseldi. Bu hesaplar susuzluğu veya sağlığı belirlemiyor.
+
+## Ölçümler arasındaki hız
+
+[Sevda papağanları sallanan bir tüneğe konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Ayrı geometri hesabında](tests/ReturnedRailChecks.cs) bağıl yavaşlamanın ikinci ölçümden sonra olduğu gibi **iki ölçüm arasında da** ±400 piksel/s² değişmesine izin verdik. Ölçüm aralığı saniye cinsinden h ise tahmini hız aralığı iki yanda 200h kadar genişliyor. Bu değer 25 ms için 5, 40 ms için 8 piksel/s.
+
+25 ms arayla en yakın piksele yuvarlanan iki mesafe 10 ve 2 piksel olsun. Ölçümler arasında yavaşlama 1.600 piksel/s² ise sonrasında izin verilen en yüksek yavaşlamada bile en yavaş geçiş 10 ms içinde gerçekleşiyor. Oysa 9,51 ve 2,49 piksel de aynı değerlere yuvarlanıyor. Yavaşlama baştan sona 2.000 piksel/s² olursa yaklaşma hızı 255,8 piksel/s oluyor. Sonraki 10 ms içinde yalnızca 2,458 piksel yol alınıyor.
+
+[`-ChangingGap` ile 14.400 durumu inceleyebilirsiniz](tests/Measure-SupportEdge.ps1). [Önceki sabit yavaşlama hesabına](#mesafeden-hıza) göre 200 kesin geçiş ve 20 kesin gecikme belirsiz hâle geldi. Ölçülen konumlar, süre sınırı ve açık oturumdaki uçuş denetimleri değişmedi.
+
 ## Aynı su kaybı daha erken olursa
 
 [Tavuklarda ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcak ortamda metabolizma hızıyla buharlaşma yoluyla su kaybı birlikte ölçüldü. Buradaki hız ve süreleri simülasyon için seçtik. Afrika grisine özgü ölçümlerle henüz ayarlamadık.

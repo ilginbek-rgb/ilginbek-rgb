@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie viel lässt sich von einem Wort auf ein anderes übertragen?
+
+[Ein trainierter Graupapagei unterschied das Benennen eines Gegenstands von der Bitte darum](https://doi.org/10.1017/S014271640000045X). [Kapitel 3 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) gab uns den Anstoß, die Vorgeschichte jedes Lautes einzeln zu berücksichtigen. Hier fragen wir, ob ein bestimmtes Wort die Vorhersage verbessert, was gleich zu sehen sein wird. Daraus lassen sich weder Absicht noch Wortverständnis ableiten.
+
+Die [visuelle Vorhersage](src/SightForecast.cs) gibt einem neuen Wort zunächst das gemeinsame Gewicht aus den jüngsten Rückkehren zu einer Szene. Mit eigenen Belegen kann das Gewicht davon abweichen. Wir setzen in die [bisherige Berechnung](#was-trägt-das-wort-zur-vorhersage-bei) statt ½ das aktuelle gemeinsame Gewicht ein und führen für jedes Wort getrennte Summen. Andere Wörter können den gemeinsamen Ausgangswert verändern. Da dieselbe Rückkehr in beide Schätzungen eingehen kann, liefert ihre Übereinstimmung keine unabhängige Bestätigung. Die eigenen Belege eines Wortes verlieren erst nach vier vollständigen Rückkehren mit diesem Wort die Hälfte ihres Einflusses. Die Gewichte stehen vor dem Ergebnis fest. Beim Löschen des Sitzungsverlaufs werden sie zurückgesetzt.
+
+[Mit `-CueReturn` lassen sich 5.120 künstliche Beobachtungen ausgeben](tests/Measure-SightForecast.ps1). Zwei Laute wechselten sich ab. Die Vorhersage mit Wort blieb bei 0,75, die allein aus der Szene bei 0,50. In der letzten Bedingung kam A dreimal so oft vor wie B. Die Tabelle zeigt den mittleren quadratischen Fehler bei Rückkehr 65–128. Kleinere Werte sind besser.
+
+| Wann erschien das Ziel? | Gemeinsamer Verlauf | Gemeinsamer und eigener Verlauf |
+|---|---:|---:|
+| Nach beiden Lauten | 0,07249 | 0,06250 |
+| Nur nach A | 0,27039 | 0,17101 |
+| Erst nur nach A, dann nur nach B | 0,26978 | 0,20293 |
+| Erst nach beiden, dann nach keinem | 0,26697 | 0,27299 |
+| Nur nach dem häufigeren A | 0,20431 | 0,11036 |
+
+![Gewichte für A und B vor jeder Beobachtung. Bei Rückkehr 65 kehrt sich die Beziehung um. Im sechsten Paar danach überholt B den Laut A.](cue-return.svg)
+
+Die Grafik zeigt die dritte Zeile. Bei Rückkehr 65 hatte A noch 78,5 % Gewicht. Bei Rückkehr 75 lag A bei 19,0 %, bei Rückkehr 76 lag B bei 30,3 %. Bei Gewicht null zählt allein die Szene. Das Wort bleibt erhalten. Die [Beobachtungsansicht](src/CareReading.cs) zeigt das letzte Gewicht und den mittleren Fehler. Keine dieser Schätzungen bestimmt, was Jako sagt.
+
 ## Was trägt das Wort zur Vorhersage bei?
 
 [Bei zwei Graupapageien spielte gemeinsame Aufmerksamkeit beim Lernen von Bezeichnungen eine Rolle](https://pubmed.ncbi.nlm.nih.gov/8858848/). [Kapitel 2 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) brachte uns auf die Frage, was sich schon aus der Szene vorhersagen lässt. Das Modell misst den zusätzlichen Vorhersagewert eines gehörten Wortes. Für Wortverständnis oder gemeinsame Aufmerksamkeit mit einem Menschen bräuchten wir weitere Belege.

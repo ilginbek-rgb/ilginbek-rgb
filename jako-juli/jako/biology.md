@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How much should one word teach another?
+
+[A trained African grey distinguished naming an object from asking for it](https://doi.org/10.1017/S014271640000045X). [Chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) motivated us to keep evidence tied to the particular sound. Here we ask a narrower question. Does hearing a particular word improve the forecast of what will come into view? The answer cannot establish intent or word comprehension.
+
+The [visual forecast](src/SightForecast.cs) now gives a new word the weight learned across recent returns to a scene. As evidence for that word accumulates, it can depart from the shared estimate. We use [the earlier calculation](#what-does-the-word-add) with the current shared weight in place of ½ and separate sums for each word. Other words can change the shared starting point. The same return can inform both estimates, so their agreement is not independent confirmation. Only complete returns with the same word advance its own four-observation half-life. The weights are fixed before the outcome and reset when the session history is cleared.
+
+[Export 5,120 synthetic observations with `-CueReturn`](tests/Measure-SightForecast.ps1). We alternated two cues, holding the word and scene forecasts at 0.75 and 0.50. In the last condition A occurred three times for each B. The table gives mean squared probability errors on returns 65–128. Lower is better.
+
+| When the target appeared | Shared history | Shared and individual history |
+|---|---:|---:|
+| After both sounds | 0.07249 | 0.06250 |
+| Only after A | 0.27039 | 0.17101 |
+| Only after A, then only after B | 0.26978 | 0.20293 |
+| After both, then after neither | 0.26697 | 0.27299 |
+| Only after the more frequent A | 0.20431 | 0.11036 |
+
+![Weights for A and B before each observation. The relation reverses at 65. B overtakes A in the sixth pair after the change.](cue-return.svg)
+
+The chart follows the third row. A still had 78.5% weight at return 65. At returns 75 and 76 the weights were 19.0% for A and 30.3% for B. Zero weight gives the scene forecast alone. It does not erase the word. The [panel](src/CareReading.cs) shows the last weight and the mean error. These comparisons never choose what to say.
+
 ## What does the word add?
 
 [In a study with two grey parrots, joint attention mattered for learning labels](https://pubmed.ncbi.nlm.nih.gov/8858848/). [Chapter 2 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) prompted us to ask what the surrounding scene already predicts. Our model measures the extra predictive value of a sound label. Understanding its meaning or sharing attention with a speaker would require other evidence.

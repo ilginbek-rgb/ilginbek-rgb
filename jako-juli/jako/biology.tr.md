@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir sözcükten öğrenilen diğerine ne kadar aktarılmalı?
+
+[Eğitim alan bir Afrika grisi, bir nesnenin adını söylemekle onu istemeyi ayırt edebildi](https://doi.org/10.1017/S014271640000045X). [*The Alex Studies* kitabının üçüncü bölümü](https://ereader.perlego.com/1/book/1812692/9) bizi her sesin geçmişini ayrı tutmaya yöneltti. Buradaki soru daha dar. Belirli bir sözcüğü duymak, birazdan neyin görüneceğini tahmin etmeye yardımcı oluyor mu? Sonuçlardan niyet veya sözcüğün anlamını kavrama çıkarımı yapamayız.
+
+[Görsel tahmin modeli](src/SightForecast.cs) yeni bir sözcüğe önce yakın geçmişteki sahne dönüşlerinden öğrendiği ortak ağırlığı veriyor. Sözcüğe özgü kanıtlar biriktikçe ağırlık ortak değerden uzaklaşabiliyor. [Önceki hesapta](#sözcük-tahmine-ne-katıyor) ½ yerine güncel ortak ağırlığı kullanıp her sözcüğün toplamlarını ayrı tutuyoruz. Başka sözcükler ortak başlangıç değerini değiştirebiliyor. Aynı dönüş her iki hesaba da girebildiğinden iki tahminin uyuşması bağımsız doğrulama sayılmıyor. Bir sözcüğün kendi kanıtlarının etkisi ise ancak o sözcükle dört tam dönüş daha gözlendiğinde yarıya iniyor. Model ağırlıkları sonuçtan önce sabitliyor. Oturum geçmişi temizlenince ağırlıklar başlangıç değerlerine dönüyor.
+
+[`-CueReturn` ile 5.120 yapay gözlemi inceleyebilirsiniz](tests/Measure-SightForecast.ps1). İki sesi sırayla kullandık. Sözcüğü kullanan tahmini 0,75’te, sahne tahminini 0,50’de tuttuk. Son koşulda her B için üç kez A duyuldu. Tabloda 65–128. dönüşlerin ortalama karesel hatası var. Düşük değer daha iyi.
+
+| Hedef ne zaman göründü? | Ortak geçmiş | Ortak ve sözcüğe özgü geçmiş |
+|---|---:|---:|
+| İki sesten sonra da | 0,07249 | 0,06250 |
+| Yalnızca A’dan sonra | 0,27039 | 0,17101 |
+| Önce yalnızca A, sonra yalnızca B’den sonra | 0,26978 | 0,20293 |
+| İlk yarıda her iki sesten sonra, ikinci yarıda hiç | 0,26697 | 0,27299 |
+| Yalnızca daha sık duyulan A’dan sonra | 0,20431 | 0,11036 |
+
+![Her gözlem öncesinde A ve B için kullanılan ağırlıklar. 65. dönüşte ilişki tersine dönüyor. Altıncı çiftte B öne geçiyor.](cue-return.svg)
+
+Grafik üçüncü satırı gösteriyor. 65. dönüşte A’nın ağırlığı hâlâ %78,5’ti. 75. dönüşte A’nın ağırlığı %19,0, 76. dönüşte B’ninki %30,3 oldu. Ağırlık sıfıra indiğinde yalnızca sahne tahmini kullanılıyor. Sözcük silinmiyor. [Panel](src/CareReading.cs) son ağırlığı ve ortalama hatayı gösteriyor. Bu hesaplar Jako’nun ne söyleyeceğini belirlemiyor.
+
 ## Sözcük tahmine ne katıyor?
 
 [İki Afrika grisiyle yapılan bir çalışmada ortak dikkat, nesne adlarını öğrenmede etkiliydi](https://pubmed.ncbi.nlm.nih.gov/8858848/). [*The Alex Studies* kitabının ikinci bölümünden](https://ereader.perlego.com/1/book/1812692/8) yola çıkarak önce sahnenin tek başına ne kadar bilgi verdiğini sorduk. Model, duyulan sözcüğün görsel tahmine katkısını ölçüyor. Sözcüğün anlamını kavradığını veya konuşan kişiyle ortak dikkat kurduğunu göstermek için başka kanıtlar gerekir.
