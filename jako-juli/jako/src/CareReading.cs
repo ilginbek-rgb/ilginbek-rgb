@@ -249,6 +249,9 @@ namespace Tunek
                     "\nTanıdık ses ile sahnenin ilk birleşimi · {0} gözlem"+
                     "\nOrtalama hata · Aktarım {1:0.000} · Sahne {2:0.000} · Son sahnede ses {3:0.000} · Son sahne {4:0.000}",
                     firstPair.Windows,firstPair.TransferError,firstPair.SceneError,firstPair.SoundError,firstPair.RecentError);
+                if(firstPair.Windows>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nSon tahminde aktarım ağırlığı {0:0.000} · Ortalama hata · Öğrenilen {1:0.000} · Eşit {2:0.000}",
+                    firstPair.LastWeight,firstPair.AdaptiveError,firstPair.EqualError);
                 r.ObjectDetail+=BlendLine("Tek ara sahne",after.DirectBlend);
                 r.ObjectDetail+=BlendLine("Birden fazla ara sahne",after.DistantBlend);
             }

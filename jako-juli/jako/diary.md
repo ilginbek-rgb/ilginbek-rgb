@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When a perch changes direction
+
+A branch can already be moving back while its last two positions suggest it is still moving away. In [one synthetic approach](research.md#which-way-is-the-perch-moving), the estimates point in opposite directions for 12.5 ms. We measured the effect without changing either bird’s flight.
+
+We also [let past results change how much a sound counts in a new setting](research.md#when-does-a-sound-help-in-a-new-setting). In a separate calculation, [a one-millisecond difference between two pressure signals](biology.md#the-same-energy-at-different-times) changed how large an energy reserve was needed. All three comparisons used a separate build.
+
 ## 30 December 2026 · A familiar sound in an unfamiliar pairing
 
 Jako’s model has heard a sound elsewhere and seen a particular scene before. What can it predict the **first** time the two coincide? The [illustrated example](research.md#the-first-time-a-sound-and-a-scene-meet) shows how the model uses both histories and where the combination can go wrong.

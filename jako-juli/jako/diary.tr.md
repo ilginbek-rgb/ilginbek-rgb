@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Dal yön değiştirince
+
+Dal kuşa doğru dönmeye başlamışken son iki konumu hâlâ uzaklaştığını düşündürebiliyor. [Yapay bir yaklaşmada](research.tr.md#dal-hangi-yöne-hareket-ediyor) iki ölçümün 12,5 milisaniye boyunca ters yön gösterdiğini gördük. İki kuşun da uçuşuna müdahale etmedik.
+
+Ayrıca [yeni bir ortamda duyulan sesin tahmindeki ağırlığını geçmiş sonuçlara bağladık](research.tr.md#yeni-bir-ortamda-ses-ne-zaman-işe-yarıyor). Ayrı bir hesapta [iki basınç sinyali arasındaki bir milisaniyelik fark](biology.tr.md#aynı-enerjiyi-farklı-anlarda-harcamak) gereken enerji deposunun büyüklüğünü değiştirdi. Üç karşılaştırmayı da ayrı bir kopyada yaptık.
+
 ## 30 Aralık 2026 · Tanıdık bir sesi başka bir sahnede duymak
 
 Jako’nun modeli sesi daha önce başka bir yerde duymuş, sahneyi de görmüş olsun. İkisi **ilk kez** bir araya geldiğinde neyi öngörebilir? [Görsel örnekte](research.tr.md#bir-sesle-bir-sahne-ilk-kez-buluştuğunda) iki deneyimin nasıl birleştiğini ve bu hesabın nerede yanılabildiğini gösterdik.

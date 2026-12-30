@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn der Ast die Richtung wechselt
+
+Ein Ast kann sich schon zurückbewegen, obwohl seine letzten beiden Positionen noch auf eine Bewegung weg vom Vogel hindeuten. Bei [einem synthetischen Anflug](research.de.md#in-welche-richtung-bewegt-sich-der-ast) zeigen die beiden Messungen 12,5 ms lang in entgegengesetzte Richtungen. Die Flugsteuerung beider Vögel blieb unverändert.
+
+Wir haben auch untersucht, [wie frühere Ergebnisse das Gewicht eines Lautes in einer neuen Umgebung verändern](research.de.md#wann-hilft-ein-laut-in-einer-neuen-umgebung). Eine weitere Rechnung zeigt, wie [eine Millisekunde Versatz zwischen zwei Drucksignalen](biology.de.md#gleiche-energie-zu-verschiedenen-zeiten) die nötige Energiereserve verändert. Alle drei Vergleiche liefen in einer separaten Kopie.
+
 ## 30. Dezember 2026 · Ein vertrauter Laut in einer neuen Kombination
 
 Das Modell hat einen Laut schon anderswo gehört und kennt auch die Szene. Was kann es vorhersagen, wenn beides **zum ersten Mal** zusammenkommt? Das [Beispiel mit Grafik](research.de.md#wenn-ein-laut-und-eine-szene-erstmals-zusammentreffen) zeigt, wie das Modell beide Erfahrungen verbindet und wann es damit schlechter abschneidet.

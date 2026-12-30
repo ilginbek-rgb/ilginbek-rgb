@@ -14,6 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When does a sound help in a new setting?
+
+[Alex’s transfer of relative size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivate scoring a new combination before practice. Here we test a narrower prediction. Does a familiar sound improve on the chance of an object appearing in this scene?
+
+The [session memory](src/SightForecast.cs) starts with equal weights for [the transferred prediction](#the-first-time-a-sound-and-a-scene-meet) and the scene alone. After scoring a completed observation it multiplies their weight ratio by how much more likely the observed outcome was under transfer. For several targets it uses the geometric mean of those ratios, so one view contributes one update. The [panel](src/CareReading.cs) shows the last weight used and mean squared errors.
+
+Each row below introduces a different sound with a transfer forecast of 3/4. The scene alone gives 1/2. Every forecast uses only earlier results.
+
+| Observation | Transfer weight | Forecast | Target | Next weight |
+|---:|---:|---:|---|---:|
+| 1 | 0.500 | 0.625 | Present | 0.600 |
+| 2 | 0.600 | 0.650 | Absent | 0.429 |
+| 3 | 0.429 | 0.607 | Absent | 0.273 |
+
+Repeating this outcome pattern with three more sounds gives a mean squared error of 0.296. Fixed equal weights give 0.307, but the scene alone does better at 0.250. [Export 864 first encounters with `-Trust`](tests/Measure-SightForecast.ps1). The score measures prediction alone. It leaves action selection unchanged.
+
+**Does order matter?** Three appearances followed by three absences give a mean error of 0.2765. Reversing the sequence gives 0.2778. Both end with the same transfer weight of 0.2967. The running predictions reflect order, but the accumulated evidence alone cannot tell which way the relationship is changing.
+
+## Which way is the perch moving?
+
+[Lovebirds time landings on moving perches](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our [synthetic geometry](tests/ReturnedRailChecks.cs), a support moves one pixel away along a parabola, reverses at 1,600 ms and returns to its starting point at 1,700 ms. A positive velocity means motion away from the approaching bird.
+
+![The instantaneous velocity turns negative at 1600 ms. Its trailing 25 ms average stays positive until 1612.5 ms.](perch-reversal.svg)
+
+The solid line shows current velocity. The dashed line uses displacement over the preceding 25 ms. At the 40 px boundary in the illustrated approach, they give **−1.00 and +1.50 px/s**. The bird’s projected speed toward the support is 247.86 px/s. With the actual branch velocity the gap closes at 248.87 px/s.
+
+In 192 of 576 readings the trailing mean had the opposite sign. These are repeated measurements of 24 paths. A 75 ms quadratic fit got the direction right in all 288 full-precision samples and in 268 of 288 samples rounded to a quarter pixel. With rounded positions the fit gave the wrong direction in 12 of 96 readings at 40 Hz, four at 80 Hz and four at 160 Hz. Even the fastest sampling missed some reversals. [Export with `-TurningGate`](tests/Measure-SupportEdge.ps1). No estimate feeds flight control. These figures cannot identify the cause of a jump in the running application.
+
 ## The first time a sound and a scene meet
 
 [Chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) and [Alex’s transfer of a relative size judgment to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/) suggest separating first encounters from later practice. Our narrower question is whether a sound can help predict a visual event in a different setting.

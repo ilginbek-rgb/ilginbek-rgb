@@ -14,6 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann hilft ein Laut in einer neuen Umgebung?
+
+[Alex’ Übertragung relativer Größenurteile](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) regen dazu an, neue Kombinationen vor jeder Übung zu bewerten. Unsere Frage ist enger gefasst. Lässt sich mit einem vertrauten Laut besser vorhersagen, ob ein Objekt erscheint, als allein anhand der Szene?
+
+Das [Sitzungsgedächtnis](src/SightForecast.cs) gewichtet die [übertragene Vorhersage](#wenn-ein-laut-und-eine-szene-erstmals-zusammentreffen) und die Szene anfangs gleich. Nach jeder abgeschlossenen Beobachtung multipliziert es das Gewichtsverhältnis mit dem Verhältnis der Wahrscheinlichkeiten, die beide Vorhersagen dem eingetretenen Ergebnis gegeben haben. Bei mehreren Zielen zählt das geometrische Mittel dieser Verhältnisse. So trägt jede Beobachtung einmal zur Aktualisierung bei. Die [Anzeige](src/CareReading.cs) zeigt das letzte verwendete Gewicht und die mittleren quadratischen Fehler.
+
+In jeder Zeile kommt ein anderer Laut hinzu. Die Übertragung ergibt jeweils 3/4, die Szene allein 1/2. Jede Prognose berücksichtigt nur frühere Ergebnisse.
+
+| Beobachtung | Gewicht der Übertragung | Prognose | Ziel | Nächstes Gewicht |
+|---:|---:|---:|---|---:|
+| 1 | 0,500 | 0,625 | Da | 0,600 |
+| 2 | 0,600 | 0,650 | Fehlt | 0,429 |
+| 3 | 0,429 | 0,607 | Fehlt | 0,273 |
+
+Wiederholt sich die Folge mit drei weiteren Lauten, ergibt sich ein mittlerer quadratischer Fehler von 0,296. Feste gleiche Gewichte ergeben 0,307. Die Szene allein schneidet mit 0,250 besser ab. [864 erste Begegnungen mit `-Trust` ausgeben](tests/Measure-SightForecast.ps1). Die Messung betrifft nur Vorhersagen. Die Wahl der Handlungen bleibt unverändert.
+
+**Spielt die Reihenfolge eine Rolle?** Dreimaliges Auftreten und dreimaliges Ausbleiben ergeben einen mittleren Fehler von 0,2765. In umgekehrter Reihenfolge liegt er bei 0,2778. Beide enden mit demselben Gewicht von 0,2967. Die Reihenfolge beeinflusst die laufenden Prognosen. Aus dem Endgewicht allein lässt sich die Richtung einer Veränderung nicht erkennen.
+
+## In welche Richtung bewegt sich der Ast?
+
+[Rosenköpfchen passen den Landezeitpunkt an eine bewegte Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [Testgeometrie](tests/ReturnedRailChecks.cs) entfernt sich der Ast um einen Pixel, kehrt nach 1.600 ms um und erreicht nach 1.700 ms den Ausgangspunkt. Seine Position folgt einer Parabel. Positive Geschwindigkeiten zeigen vom anfliegenden Vogel weg.
+
+![Die momentane Geschwindigkeit wird nach 1600 ms negativ. Ihr Mittel über die letzten 25 ms bleibt bis 1612,5 ms positiv.](perch-reversal.svg)
+
+Die durchgezogene Linie zeigt die momentane Geschwindigkeit. Die gestrichelte Linie nutzt die Verschiebung der letzten 25 ms. Beim Eintritt in den Radius von 40 px ergeben sich hier **−1,00 und +1,50 px/s**. Der Vogel bewegt sich in der Projektion mit 247,86 px/s auf den Ast zu. Mit der tatsächlichen Astgeschwindigkeit nimmt der Abstand um 248,87 px/s ab.
+
+Bei 192 von 576 Messungen hatte der Mittelwert das entgegengesetzte Vorzeichen. Es handelt sich um wiederholte Messungen an 24 Flugbahnen. Eine über 75 ms angepasste Parabel ergab bei voller Genauigkeit in allen 288 Fällen die richtige Richtung, bei Rundung auf Viertelpixel in 268 von 288 Fällen. Bei gerundeten Positionen lieferte die Parabel bei 40 Hz in 12 von 96 Fällen die falsche Richtung, bei 80 und 160 Hz jeweils in vier von 96 Fällen. [Mit `-TurningGate` ausgeben](tests/Measure-SupportEdge.ps1). Keine Schätzung steuert den Flug. Die Ursache eines Sprungs im laufenden Betrieb bleibt offen.
+
 ## Wenn ein Laut und eine Szene erstmals zusammentreffen
 
 [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) und [Alex’ Übertragung relativer Größenurteile auf neue Situationen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, die erste Begegnung getrennt von späterer Übung auszuwerten. Hier geht es darum, ob sich mit einem Laut auch in einer anderen Umgebung ein sichtbares Ereignis vorhersagen lässt.

@@ -14,6 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yeni bir ortamda ses ne zaman işe yarıyor?
+
+[Alex’in göreli büyüklük ilişkisini yeni durumlarda kullanması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) yeni bir birleşimi henüz tekrarlanmadan değerlendirme fikrini verdi. Biz daha dar bir soru sorduk. Tanıdık bir sesi de hesaba katınca bir nesnenin görünme olasılığını yalnızca sahneye bakarak yaptığımızdan daha iyi tahmin edebiliyor muyuz?
+
+[Oturum belleği](src/SightForecast.cs) başlangıçta [başka sahneden aktarılan tahmine](#bir-sesle-bir-sahne-ilk-kez-buluştuğunda) ve sahnenin kendi tahminine eşit ağırlık veriyor. Her tamamlanmış gözlemi puanladıktan sonra iki ağırlığın oranını, iki tahminin gerçekleşen sonuca verdiği olasılıkların oranıyla çarpıyor. Birden çok hedef varsa bu oranların geometrik ortalamasını alıyor. Böylece tek gözlem belleği bir kez güncelliyor. [Panel](src/CareReading.cs) son kullanılan ağırlığı ve ortalama karesel hataları gösteriyor.
+
+Aşağıdaki her satırda farklı bir ses var. Her birinde aktarılan tahmin 3/4, sahnenin tahmini 1/2. Her tahminde yalnızca önceki sonuçlar kullanılıyor.
+
+| Gözlem | Aktarımın ağırlığı | Tahmin | Hedef | Sonraki ağırlık |
+|---:|---:|---:|---|---:|
+| 1 | 0,500 | 0,625 | Var | 0,600 |
+| 2 | 0,600 | 0,650 | Yok | 0,429 |
+| 3 | 0,429 | 0,607 | Yok | 0,273 |
+
+Bu sonuç dizisini üç farklı sesle daha tekrarlayınca ortalama karesel hata 0,296 oluyor. Sabit eşit ağırlıklarla hata 0,307. Yalnızca sahneyi kullanmak ise 0,250 ile daha iyi sonuç veriyor. [864 ilk karşılaşmayı `-Trust` ile dışa aktar](tests/Measure-SightForecast.ps1). Burada yalnızca tahmin başarısını ölçüyoruz. Hareket seçiminde bir değişiklik yok.
+
+**Sıra önemli mi?** Hedefin üç kez görünüp ardından üç kez görünmediği dizide ortalama hata 0,2765. Sırayı ters çevirince hata 0,2778 oluyor. İki dizide de son aktarım ağırlığı 0,2967. Tahminler gözlem sırasından etkileniyor. Yalnızca son ağırlığa bakarak ilişkinin güçlendiğini veya zayıfladığını söyleyemiyoruz.
+
+## Dal hangi yöne hareket ediyor?
+
+[Sevda papağanları hareketli bir tüneğe konacakları anı ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Yapay geometride](tests/ReturnedRailChecks.cs) dal bir piksel uzaklaşıyor, 1.600 ms’de yön değiştiriyor ve 1.700 ms’de başladığı noktaya dönüyor. Konumu zamanla bir parabol çiziyor. Pozitif hız dalın yaklaşan kuştan uzaklaştığını gösteriyor.
+
+![Dalın anlık hızı 1600 ms’de eksiye dönüyor. Önceki 25 ms’nin ortalaması 1612,5 ms’ye kadar artı kalıyor.](perch-reversal.svg)
+
+Kesintisiz çizgi anlık hızı, kesikli çizgi son 25 ms’deki yer değiştirmeden hesaplanan ortalama hızı gösteriyor. Örnekte kuşla dal arasında 40 piksel kaldığı anda bu iki değer **−1,00 ve +1,50 px/s**. Kuşun izdüşümde dala doğru hızı 247,86 px/s. Dalın o anki hızını hesaba katınca aradaki mesafe saniyede 248,87 piksel azalıyor.
+
+576 ölçümün 192’sinde ortalama hız ters yön gösterdi. Bunlar 24 uçuş yolundan alınan tekrarlı ölçümler. Son 75 ms’nin konumlarına bir parabol uydurduğumuzda tam hassasiyette 288 ölçümün tamamında, çeyrek piksele yuvarlanan konumlarda ise 288 ölçümün 268’inde yön doğru çıktı. Konumlar yuvarlandığında parabol hesabı 40 Hz’de 96 ölçümün 12’sinde, 80 ve 160 Hz’de ise 96’şar ölçümün dördünde yönü yanlış verdi. [Ölçümleri `-TurningGate` ile dışa aktar](tests/Measure-SupportEdge.ps1). Bu tahminler uçuşu yönlendirmiyor. Canlı sürümdeki bir sıçramanın nedenini bu sonuçlardan çıkaramayız.
+
 ## Bir sesle bir sahne ilk kez buluştuğunda
 
 [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ve [Alex’in göreli büyüklük ilişkisini yeni durumlarda kullanabilmesi](https://pubmed.ncbi.nlm.nih.gov/1935007/) ilk karşılaşmayı sonraki tekrarlardan ayrı değerlendirme fikrini verdi. Burada daha dar bir soruyu ele aldık. Tanıdık bir ses başka bir ortamda neyin görüneceğini öngörmeye yardımcı olabilir mi?

@@ -200,7 +200,86 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] PadPhaseRows(){
+            var rows=new List<double[]>();
+            for(int offset=0;offset<=1;offset++){
+                var p=new double[PlantarAfferents.Pads];
+                p[0]=.8;p[1]=offset==0?.8:.4;
+                var pads=new PlantarAfferents();
+                pads.Observe(0,p);pads.Observe(.001,p);
+                p[1]=.8;pads.Observe(.002,p);
+                for(int t=25;t<=250;t+=25)pads.Observe(t*.001,p);
+                for(int t=1;t<=250;t++){
+                    var tick=pads.ReleaseTick(t,0,PlantarAfferents.Sensitive);
+                    int sent=(t%5==1?1:0)+(t%5==1+offset?1:0);
+                    int arrived=(t%5==4?1:0)+(t%5==(4+offset)%5?1:0);
+                    if(tick.Emitted!=sent||tick.Arrivals!=arrived)
+                        throw new Exception("Mismatched train "+offset+" "+t);
+                }
+                foreach(double eta in new[]{.5,.6,.75,1}){
+                    // An adequate store reveals the full trace's requirement
+                    // even if the smaller trial store stops at the first deficit.
+                    var full=ReserveReplay(pads,300,2,eta).Read(.25);
+                    for(int i=0;i<=111;i++){
+                        double cap=i==111?5.2:i*.5;
+                        var replay=ReserveReplay(pads,cap,2,eta);
+                        var b=replay.Read(.25);
+                        if((b==null)!=replay.ShortfallMs.HasValue||
+                            b!=null&&(b.MinimumReserveJ!=full.MinimumReserveJ||
+                            b.PeakDemandSeconds!=full.PeakDemandSeconds||b.StoredJ!=full.StoredJ||
+                            b.WaterChangeMg!=full.WaterChangeMg||b.HeatAreaJs!=full.HeatAreaJs))
+                            throw new Exception("Reserve changed stimulus");
+                        rows.Add(new[]{(double)offset,eta,cap,replay.ShortfallMs??0,
+                            full.MinimumReserveJ.Value/ReserveUnit,full.PeakDemandSeconds.Value*1000,
+                            full.UnreplenishedJ/ReserveUnit,full.StoredJ.Value,full.WaterChangeMg.Value,
+                            full.HeatAreaJs.Value});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PadPhaseChecks(){
+            var rows=PadPhaseRows();
+            int helped=0,hurt=0;
+            foreach(var r in rows){
+                int[] q=r[0]==0?new[]{20,0,0,40,0}:new[]{10,10,0,20,20};
+                int supply=(int)Math.Round(20*r[1]),cap=(int)Math.Round(10*r[2]);
+                int debt=0,peak=0,when=0,failed=0;
+                for(int i=0;i<250;i++){
+                    int need=debt+q[i%5];
+                    if(need>peak){peak=need;when=i+1;}
+                    if(need>cap&&failed==0)failed=i+1;
+                    debt=need-Math.Min(supply,debt);
+                }
+                if(failed!=r[3]||!Near(peak,r[4]*10)||!Near(when,r[5])||!Near(debt,r[6]*10))
+                    throw new Exception("Peak timing "+string.Join(" ",r));
+            }
+            for(int i=0;i<448;i++){
+                var a=rows[i];var b=rows[i+448];
+                if(a[3]>0&&b[3]==0)helped++;
+                if(a[3]==0&&b[3]>0)hurt++;
+                if(!Near(a[7],b[7])||!Near(a[8],b[8])||
+                    a[1]==.75&&!Near(a[9]-b[9],(150+1.0/6)*ReserveUnit*.001))
+                    throw new Exception("Heat timing");
+            }
+            Check(rows.Length==896&&helped==6&&hurt==0,
+                "448 çiftte aynı toplam harcamaya rağmen bir milisaniyelik ayrım gereken kapasiteyi değiştirebiliyor");
+            var p=new double[PlantarAfferents.Pads];
+            var pads=new PlantarAfferents();
+            var replay=ReserveReplay(pads,8,2,.75);
+            for(int i=0;i<=10;i++)pads.Observe(i*.025,p);
+            var zero=replay.Read(.25);
+            p[0]=p[1]=.8;
+            for(int i=11;i<=20;i++)pads.Observe(i*.025,p);
+            var active=replay.Read(.5);
+            pads.Clear();p[0]=p[1]=0;
+            for(int i=0;i<=10;i++)pads.Observe(i*.025,p);
+            Check(zero.MinimumReserveJ==0&&!zero.PeakDemandSeconds.HasValue&&active.PeakDemandSeconds>.25&&
+                replay.Read(.25).MinimumReserveJ==0&&!replay.Read(.25).PeakDemandSeconds.HasValue,
+                "Yüksüz aralıkta tepe zamanı yok, yeni duyusal kayda eski kapasite gereksinimi taşınmıyor");
+        }
         static void EfficiencyChecks(){
+            PadPhaseChecks();
             var rows=EfficiencyRows();
             int complete=0;
             foreach(var r in rows){

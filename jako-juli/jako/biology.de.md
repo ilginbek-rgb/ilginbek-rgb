@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Gleiche Energie zu verschiedenen Zeiten
+
+Im [Druckmodell](src/PlantarAfferents.cs) beginnen zwei Ballen bei 0,8 auf einer Skala von 0 bis 1. Im zweiten Durchlauf beginnt einer bei 0,4 und erreicht nach 2 ms den Wert 0,8. Die zugehörige Sinneszelle sendet ihren ersten Impuls eine Millisekunde später. Bei unterschiedlichen Druckverläufen halten wir die Ereigniszahlen im empfindlichen Kanal gleich.
+
+In 250 ms ergeben sich je Durchlauf 100 gesendete Impulse zu je einer Energieeinheit und 100 Ankünfte zu je zwei Einheiten. Eine Einheit entspricht 1/4096 J/kg. Die folgenden fünf Werte wiederholen sich insgesamt 50 Mal.
+
+| Signalzeiten | Kosten je Millisekunde | Mindestkapazität bei 75 % Wirkungsgrad | Erste Spitze |
+|---|---|---:|---:|
+| Gleichzeitig | 2, 0, 0, 4, 0 | 4,5 | 6 ms |
+| Um 1 ms versetzt | 1, 1, 0, 2, 2 | 4 | 5 ms |
+
+Die [Bilanz](src/HeatWaterBalance.cs) erfasst jetzt die größte Summe aus bisherigem Defizit und neuem Bedarf **vor** dem Nachfüllen. Oberhalb des Grundbedarfs stehen höchstens zwei Einheiten je Millisekunde zur Verfügung. Bei ausreichender Kapazität enden beide Beispiele mit 0,284953 J/kg gespeicherter Wärme und einem Wasserzuwachs von 0,012105 mg/kg. Die Wärme baut sich zeitlich unterschiedlich auf.
+
+Von 448 Kombinationen aus Kapazität und Wirkungsgrad reichten sechs nur für die versetzten Impulse, 311 für beide Folgen und 131 für keine. [Mit `-PadPhase` ausgeben](tests/Measure-Release.ps1). Die Spalten für den vollständigen Verlauf verwenden einen eigenen Speicher mit 300 Einheiten. [Messungen von ATP an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [von Stoffwechsel und Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Ebenen. Die Kosten, Wirkungsgrade und Zeiten hier sind Modellannahmen.
+
 ## Was das Auffüllen des Speichers kostet
 
 [Aktivität an Nervenendigungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) kann die lokale ATP-Produktion erhöhen. [Auch in Ruhe benötigen sie Energie](https://pubmed.ncbi.nlm.nih.gov/34860552/). Bei zwei australischen Papageienarten wurden [Stoffwechsel und Verdunstungskühlung des gesamten Körpers](https://pubmed.ncbi.nlm.nih.gov/29440360/) gemessen. Diese Arbeiten legen nahe, die Kosten auf verschiedenen Ebenen getrennt zu betrachten. Die Zahlen im Modell sind technische Annahmen.

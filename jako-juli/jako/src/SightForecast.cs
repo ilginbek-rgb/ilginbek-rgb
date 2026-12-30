@@ -180,7 +180,24 @@ namespace Tunek
             internal double TransferError,SceneError,SoundError,RecentError;
             int n;
             double combined,scene,sound,recent;
+            // Compare transfer against the returning scene alone. Retain the
+            // log ratio even when converting to a probability rounds to 0 or 1.
+            double evidence,difference,weighted,equal;
+            internal double LastWeight,LastLoss,AdaptiveError,EqualError;
+            internal double NextWeight {
+                get{
+                    double small=Math.Exp(-Math.Abs(evidence));
+                    return evidence>=0?1/(1+small):small/(1+small);
+                }
+            }
+            static double LogScore(double p,bool hit){
+                return Math.Log(Math.Max(double.Epsilon,hit?p:1-p));
+            }
             internal void Observe(double estimate,double prior,double lastSound,double lastPool,bool hit){
+                if(n==0)LastWeight=NextWeight;
+                weighted+=Loss(prior+LastWeight*(estimate-prior),hit);
+                equal+=Loss((estimate+prior)*.5,hit);
+                difference+=LogScore(estimate,hit)-LogScore(prior,hit);
                 combined+=Loss(estimate,hit);scene+=Loss(prior,hit);
                 sound+=Loss(lastSound,hit);recent+=Loss(lastPool,hit);n++;
             }
@@ -191,6 +208,13 @@ namespace Tunek
                 SceneError+=(scene/n-SceneError)/Windows;
                 SoundError+=(sound/n-SoundError)/Windows;
                 RecentError+=(recent/n-RecentError)/Windows;
+                LastLoss=weighted/n;
+                AdaptiveError+=(LastLoss-AdaptiveError)/Windows;
+                EqualError+=(equal/n-EqualError)/Windows;
+                // Correlated targets in one view share one update. No observed
+                // outcome can change another target's forecast in this view.
+                evidence+=difference/n;
+                weighted=equal=difference=0;
                 n=0;combined=scene=sound=recent=0;
             }
         }

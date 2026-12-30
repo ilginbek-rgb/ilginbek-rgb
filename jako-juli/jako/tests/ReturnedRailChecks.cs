@@ -97,10 +97,17 @@ namespace Tunek
         internal sealed class MovingGate {
             internal Point[] BirdPath=new Point[129];
             internal Point Start;
-            internal Vector Drift;
+            internal Vector Drift,Peak;
             internal double Fixed,Entry,Late,Approach,Closing;
             internal Point Support(double t){
-                return Start+Drift*Math.Max(0,Math.Min(.2,t-1.5));
+                double x=Math.Max(0,Math.Min(.2,t-1.5));
+                return Start+Drift*x+Peak*(100*x*(.2-x));
+            }
+            // Only defined inside the report interval. The test parabola
+            // reverses at 1.6 s and does not model either endpoint join.
+            internal Vector Speed(double t){
+                if(t<=1.5||t>=1.7)throw new ArgumentOutOfRangeException("t");
+                return Drift+Peak*(200*(1.6-t));
             }
             static Point Read(Point p,bool rounded){
                 return rounded?new Point(Math.Round(p.X*4)/4,Math.Round(p.Y*4)/4):p;
@@ -108,10 +115,13 @@ namespace Tunek
             internal double[] Estimate(int hz,int quarter,bool rounded){
                 int stride=640/hz;
                 var samples=new List<Point>();
+                var supports=new List<Point>();
                 var left=new Vector();
                 for(int j=quarter*stride/4;j<BirdPath.Length;j+=stride){
                     double time=1.5+j/640.0;
-                    var right=Read(BirdPath[j],rounded)-Read(Support(time),rounded);
+                    var centre=Read(Support(time),rounded);
+                    supports.Add(centre);
+                    var right=Read(BirdPath[j],rounded)-centre;
                     samples.Add((Point)right);
                     if(left.Length>40&&right.Length<=40){
                         var step=right-left;
@@ -124,19 +134,19 @@ namespace Tunek
                         var fit=GateVelocity(samples,hz,75,hi);
                         if(!fit.HasValue)throw new Exception("Short relative track");
                         return new[]{time+(hi-1)/hz,Vector.Multiply(towards,step)*hz,
-                            Vector.Multiply(towards,fit.Value)};
+                            Vector.Multiply(towards,fit.Value),GateVelocity(supports,hz,75,hi).Value.X};
                     }
                     left=right;
                 }
                 throw new Exception("Missing relative entry");
             }
         }
-        internal MovingGate MeasureMovingGate(Bird bird,int side,double speed,bool depth,double drift){
+        internal MovingGate MeasureMovingGate(Bird bird,int side,double speed,bool depth,double drift,double peak=0){
             var axis=new Vector(side,0);
             var goal=new Point()+axis*800;
             SetupReturnedRail(bird,goal,side,depth,false);
             ReplanClearance(goal,speed*axis,2);
-            var g=new MovingGate{Start=goal,Drift=axis*drift};
+            var g=new MovingGate{Start=goal,Drift=axis*drift,Peak=axis*peak};
             var seed=bird.Seed;var decision=bird.Mind.Intention;
             double initial=LegProgress(bird),seconds=LegSeconds(bird);
             Func<double,Point> path=t=>OnPath(goal,AirProgress(initial+t/seconds));
@@ -162,7 +172,7 @@ namespace Tunek
                     var v=(path(hi+h)-path(hi-h))/(2*h);
                     var normal=delta(hi)/40;
                     g.Approach=Vector.Multiply(normal,v);
-                    g.Closing=Vector.Multiply(normal,v-g.Drift);
+                    g.Closing=Vector.Multiply(normal,v-g.Speed(hi));
                     double radial=(delta(hi-h).Length-delta(hi+h).Length)/(2*h);
                     if(Math.Abs(radial-g.Closing)>1e-5)throw new Exception("Relative velocity");
                 }
@@ -803,7 +813,56 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] TurningGateRows(){
+            var rows=new List<double[]>();
+            foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                var g=b.Room.MeasureMovingGate(b,side,speed,depth,0,peak);
+                if(g.Support(1.7)!=g.Start)throw new Exception("Net support displacement");
+                for(int j=0;j<=8;j++){
+                    var actual=g.Support(1.5+j*.025)-g.Start;
+                    if(Math.Abs(actual.X*side-peak*j*(8-j)/16)>1e-8)
+                        throw new Exception("Packet displacement");
+                }
+                double v=g.Speed(g.Entry).X*side;
+                double last=(g.Support(g.Entry)-g.Support(g.Entry-.025)).X*side*40;
+                foreach(bool rounded in new[]{false,true})foreach(int hz in new[]{40,80,160})
+                for(int q=0;q<4;q++){
+                    var x=g.Estimate(hz,q,rounded);
+                    rows.Add(new[]{speed,depth?1:0,peak,side,g.Fixed,g.Entry,g.Late,g.Approach,g.Closing,
+                        rounded?.25:0,hz,q*.25,x[0],x[1],x[2],v,last,x[3]*side});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TurningGateChecks(){
+            var rows=TurningGateRows();
+            int reversed=0;
+            foreach(var r in rows){
+                double a=200*r[2],enter=r[5],late=r[6],v=r[15],last=r[16];
+                if(enter<=1.525||enter>=1.7||Math.Abs(r[7]-r[8]-v)>1e-6||
+                    Math.Abs(v-a*(1.6-enter))>1e-8||Math.Abs(last-v-a*.0125)>1e-8||
+                    Math.Sign(enter-late)!=Math.Sign(a*(1.6125-enter)))
+                    throw new Exception("Wrong velocity phase");
+                if(r[9]==0&&Math.Abs(r[17]-v+a*(r[12]-enter))>1e-7)
+                    throw new Exception("Support fit at observed crossing");
+                if(r[0]==475&&r[1]==0){
+                    double time=r[2]>0?1.605012563:1.597176550;
+                    double closing=r[2]>0?248.865924:253.119643;
+                    if(Math.Abs(time-enter)>1e-7||Math.Abs(closing-r[8])>.001)
+                        throw new Exception("Reversal reference "+enter+" "+r[8]);
+                }
+                if(v*last<0)reversed++;
+            }
+            for(int i=0;i<rows.Length;i++)if(rows[i][3]<0)
+                for(int j=4;j<rows[i].Length;j++)
+                    if(Math.Abs(rows[i][j]-rows[i-24][j])>1e-6)throw new Exception("Reversed reflection");
+            Check(rows.Length==576&&reversed>0&&reversed<rows.Length,
+                "Dal yön değiştirirken son 25 ms ortalaması giriş anındaki hıza ters işaretli olabiliyor");
+        }
         static void MovingGateChecks(){
+            TurningGateChecks();
             var rows=MovingGateRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

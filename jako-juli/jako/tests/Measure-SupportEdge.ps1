@@ -1,16 +1,17 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($MovingGate) {
-    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('MovingGateRows', [Reflection.BindingFlags]'Static,NonPublic')
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($MovingGate -or $TurningGate) {
+    $name = if ($TurningGate) { 'TurningGateRows' } else { 'MovingGateRows' }
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
-        [pscustomobject]@{
+        $values = [ordered]@{
             InitialPxPerSec = $row[0]
             WithDepth = [bool]$row[1]
-            SupportAlongPxPerSec = $row[2]
+            SupportAlongPxPerSec = if ($TurningGate) { $row[15] } else { $row[2] }
             DirectionX = [int]$row[3]
             OriginalBoundarySeconds = $row[4]
             MovingBoundarySeconds = $row[5]
@@ -24,6 +25,12 @@ if ($MovingGate) {
             ChordClosingPxPerSec = $row[13]
             FitClosingPxPerSec = $row[14]
         }
+        if ($TurningGate) {
+            $values['PeakAlongPx'] = $row[2]
+            $values['SupportMean25msPxPerSec'] = $row[16]
+            $values['FitSupportPxPerSec'] = $row[17]
+        }
+        [pscustomobject]$values
     }
     return
 }

@@ -478,6 +478,10 @@ namespace Tunek
             }
         }
         internal readonly double UnreplenishedJ;
+        // Minimum opening inventory for this observed prefix at the chosen
+        // supply rate. The maximum is taken before the current tick refills.
+        internal double? MinimumReserveJ {get;private set;}
+        internal double? PeakDemandSeconds {get;private set;}
         HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
             bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
             double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null){
@@ -504,7 +508,15 @@ namespace Tunek
                 debt=(UnreplenishedJ-restored)+joules;
             }
             double oxygen=Finite(baselineOxygenMlPerSec+input/energyJPerMl/seconds).Value;
-            return ConvertOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl,debt);
+            var next=ConvertOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl,debt);
+            if(reserve!=null){
+                double need=UnreplenishedJ+joules;
+                if(!MinimumReserveJ.HasValue||need>MinimumReserveJ.Value){
+                    next.MinimumReserveJ=need;
+                    next.PeakDemandSeconds=need>0?(double?)next.Seconds:null;
+                }
+            }
+            return next;
         }
 
         // Select distinct simulated populations on the two feet. A repeated
@@ -631,6 +643,8 @@ namespace Tunek
         }
         HeatWaterBalance(HeatWaterBalance prior,double dt,BodyFlux f,double debt){
             UnreplenishedJ=Finite(debt).Value;
+            MinimumReserveJ=prior.MinimumReserveJ;
+            PeakDemandSeconds=prior.PeakDemandSeconds;
             Seconds=Finite(prior.Seconds+dt).Value;
             MetabolicJ=Finite(prior.MetabolicJ+dt*f.MetabolicW);
             WorkOutJ=Finite(prior.WorkOutJ+dt*f.WorkOutW);

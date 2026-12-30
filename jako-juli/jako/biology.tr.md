@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı enerjiyi farklı anlarda harcamak
+
+[Basınç modelinde](src/PlantarAfferents.cs) iki ayak yastığının başlangıç yükü 0 ile 1 arasındaki ölçekte 0,8. İkinci hesapta yastıklardan birinin yükü 0,4’ten başlayıp 2 ms sonra 0,8’e ulaşıyor. Bu yastığa bağlı duyu hücresi ilk sinyalini bir milisaniye daha geç gönderiyor. Basıncın zaman içindeki seyri farklı. Yalnızca hassas kanaldaki olay sayılarını eşitledik.
+
+Her dizide 250 ms boyunca birer birim enerji harcayan 100 gönderim ve ikişer birim harcayan 100 varış var. Bir birim 1/4096 J/kg. Aşağıdaki beş değer toplam 50 kez tekrarlanıyor.
+
+| Zamanlama | Her milisaniyedeki harcama | %75 verimde gereken en küçük kapasite | İlk tepe |
+|---|---|---:|---:|
+| Eşzamanlı | 2, 0, 0, 4, 0 | 4,5 | 6 ms |
+| 1 ms arayla | 1, 1, 0, 2, 2 | 4 | 5 ms |
+
+[Enerji hesabı](src/HeatWaterBalance.cs) artık önceki açıkla yeni ihtiyacın toplamının **dolumdan önce** ulaştığı en yüksek değeri izliyor. Temel tüketimin üzerinde her milisaniyede en çok iki birim enerji sağlanıyor. Yeterli kapasiteyle iki örnekte de 0,284953 J/kg ısı birikiyor ve net su artışı 0,012105 mg/kg oluyor. Isının hangi anlarda biriktiği ise farklı.
+
+448 kapasite ve verim çiftinin altısı yalnızca aralıklı sinyallere, 311’i her iki diziye de yetti. Kalan 131’i iki diziye de yetmedi. [Sonuçları `-PadPhase` ile dışa aktar](tests/Measure-Release.ps1). Dizinin tamamını gösteren sütunlar için ayrı bir 300 birimlik depo kullanıldı. [Sinapslardaki ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türündeki metabolizma ve buharlaşma ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklere ait. Buradaki enerji giderleri, verimler ve süreler model varsayımları.
+
 ## Depoyu doldurmanın enerji maliyeti
 
 [Sinir uçlarında etkinlik](https://pubmed.ncbi.nlm.nih.gov/24529383/) yerel ATP üretimini artırabiliyor. [Dinlenme sırasında da enerji tüketiliyor](https://pubmed.ncbi.nlm.nih.gov/34860552/). İki Avustralya papağanı türünde ise [tüm bedenin metabolizması ve buharlaşmayla soğuması](https://pubmed.ncbi.nlm.nih.gov/29440360/) ölçülmüş. Bu çalışmalardan farklı ölçekteki enerji giderlerini ayrı izleme fikrini aldık. Aşağıdaki sayısal değerler model varsayımları.

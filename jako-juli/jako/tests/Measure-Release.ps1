@@ -1,15 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Efficiency) {
+    if ($PadPhase) {
+        # The trial reports only the first shortfall. All full-trace
+        # quantities use the comparison store with 300 units available.
+        [pscustomobject]@{
+            OffsetMs = [int]$row[0]
+            Efficiency = $row[1]
+            CapacityUnits = $row[2]
+            ShortfallMs = if ($row[3] -gt 0) { [int]$row[3] } else { $null }
+            MinimumCapacityUnits = $row[4]
+            FirstPeakMs = [int][Math]::Round($row[5])
+            FullUnreplenishedUnits = $row[6]
+            FullStoredJPerKg = $row[7]
+            FullWaterChangeMgPerKg = $row[8]
+            FullHeatAreaJsPerKg = $row[9]
+        }
+    } elseif ($Efficiency) {
         $ok = $row[2] -eq 0
         [pscustomobject]@{
             Efficiency = $row[0]

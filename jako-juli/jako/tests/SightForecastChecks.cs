@@ -473,12 +473,12 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static void FirstPairHistory(SightForecast m,ref double t,int mask,int sceneHits,int soundHits,bool distant){
+        static void FirstPairHistory(SightForecast m,ref double t,int mask,int sceneHits,int soundHits,bool distant,int key=-1){
             // Opening A has z and y. In B, x and y together predict exactly
             // two appearances. Vary only the split between those two sounds.
             for(int i=0;i<4;i++)BlendExample(m,i==0?-3:-2,t+=15,8,i<sceneHits?mask:0);
             if(distant)BlendExample(m,-4,t+=15,20,0);
-            for(int i=0;i<4;i++)BlendExample(m,i<2?-1:-2,t+=15,75,
+            for(int i=0;i<4;i++)BlendExample(m,i<2?key:-2,t+=15,75,
                 (i<2?i<soundHits:i-2<2-soundHits)?mask:0);
         }
         static double[][] FirstPairRows(){
@@ -500,7 +500,71 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] TrustRows(){
+            var rows=new List<double[]>();
+            // Fresh sounds in B keep every A pairing new. The visual runs
+            // are independent, but the accumulated scores share a session.
+            foreach(bool delayed in new[]{false,true})foreach(bool distant in new[]{false,true})
+            foreach(int mask in new[]{1,2,3})foreach(int hits in new[]{0,1,2})
+            foreach(string pattern in new[]{"100100","111000","000111","101010"}){
+                double t=5;
+                var m=new SightForecast();
+                for(int i=0;i<pattern.Length;i++){
+                    m.Interrupt();
+                    int key=-100-i;
+                    FirstPairHistory(m,ref t,mask,2,hits,distant,key);
+                    bool appeared=pattern[i]=='1';
+                    BlendExample(m,key,t+=15,8,appeared?mask:0,delayed);
+                    var p=m.Transfer;
+                    if(p.Windows!=i+1)throw new Exception("Stale pairing");
+                    rows.Add(new[]{(double)hits,delayed?1:0,distant?1:0,mask,int.Parse(pattern),i+1,
+                        appeared?1:0,p.LastWeight,p.LastLoss,p.NextWeight,p.AdaptiveError,p.EqualError,
+                        p.SceneError,p.TransferError});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TrustChecks(){
+            var rows=TrustRows();
+            double odds=1,total=0,equal=0;
+            foreach(var r in rows){
+                if(r[5]==1){odds=1;total=equal=0;}
+                // Product of earlier likelihood ratios, independent of logs.
+                double w=odds/(1+odds),x=(r[0]+1)/4;
+                double loss=Math.Pow(.5+(x-.5)*w-r[6],2);
+                total+=loss;equal+=Math.Pow((.5+x)/2-r[6],2);
+                odds*=2*(r[6]==1?x:1-x);
+                if(!Near(r[7],w)||!Near(r[8],loss)||!Near(r[9],odds/(1+odds))||
+                    !Near(r[10],total/r[5])||!Near(r[11],equal/r[5])||!Near(r[12],.25))
+                    throw new Exception("Prior evidence for a new combination");
+            }
+            Check(rows.Length==864,"864 ilk birleşimde yalnız geçmiş kanıtların ağırlığı kullanılıyor, çelişkili sonuçlar güveni azaltabiliyor");
+            foreach(int outcome in new[]{1,2,3}){
+                double t=5;
+                var m=new SightForecast();
+                FirstPairHistory(m,ref t,3,2,2,false);
+                BlendExample(m,-1,t+=15,8,outcome);
+                var p=m.Transfer;
+                if(!Near(p.LastLoss,(outcome==3?9:17)/64.0)||
+                    !Near(p.NextWeight,outcome==3?.6:2*Math.Sqrt(3)-3))
+                    throw new Exception("Paired evidence");
+                m.Interrupt();
+                FirstPairHistory(m,ref t,3,2,2,false);
+                BlendExample(m,-1,t+=15,8,0);
+                if(m.Transfer.Windows!=1||m.Transfer.NextWeight!=p.NextWeight)
+                    throw new Exception("Repeat counted as a first meeting");
+                m.Clear();
+                if(m.Transfer.Windows!=0||m.Transfer.NextWeight!=.5)throw new Exception("Session trust");
+            }
+            var control=new SightForecast.FirstPair();
+            for(int i=0;i<4000;i++){
+                control.Observe(.75,.25,.5,.5,i<2000);control.Complete();
+            }
+            Check(Math.Abs(control.NextWeight-.5)<1e-10,
+                "Aynı andaki hedefler ek kanıt üretmiyor, doygunluk ters yöndeki öğrenmeyi kilitlemiyor");
+        }
         static void FirstPairChecks(){
+            TrustChecks();
             var rows=FirstPairRows();
             foreach(var r in rows){
                 double a=r[0]+1,b=r[1]+1;

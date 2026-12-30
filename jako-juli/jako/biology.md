@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The same energy at different times
+
+In [the pressure model](src/PlantarAfferents.cs), two pads start at 0.8 on a unit scale. In the second run, one starts at 0.4 and reaches 0.8 at 2 ms. The corresponding sensory cell emits its first spike one millisecond later. We matched event counts in the sensitive channel only. Pressure histories differ.
+
+Each train contains 100 emissions at one energy unit each and 100 arrivals at two units each in 250 ms. A unit is 1/4096 J/kg. The five successive costs repeat 50 times.
+
+| Signal timing | Costs per millisecond | Minimum capacity at 75% efficiency | First peak |
+|---|---|---:|---:|
+| Together | 2, 0, 0, 4, 0 | 4.5 | 6 ms |
+| Offset by 1 ms | 1, 1, 0, 2, 2 | 4 | 5 ms |
+
+The [balance](src/HeatWaterBalance.cs) now tracks the largest sum of outstanding energy and new demand **before** replenishment. The gross supply limit is two units per millisecond above baseline. With sufficient capacity both examples end at 0.284953 J/kg of stored heat and a net water gain of 0.012105 mg/kg. The heat builds up at different times.
+
+Of 448 paired capacity and efficiency settings, six supported the offset train alone, 311 supported both, and 131 supported neither. [Export with `-PadPhase`](tests/Measure-Release.ps1). The full-trace columns always use a separate 300-unit store. [Synaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [metabolic and evaporative measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different scales. The costs, efficiencies and timing here are model assumptions.
+
 ## The cost of refilling the reserve
 
 [Activity at nerve terminals](https://pubmed.ncbi.nlm.nih.gov/24529383/) can increase local ATP production. [Resting terminals also consume energy](https://pubmed.ncbi.nlm.nih.gov/34860552/). In two Australian parrot species, researchers measured [whole-body metabolism and evaporative cooling](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies motivate separating costs at different scales. The values below are engineering assumptions.
