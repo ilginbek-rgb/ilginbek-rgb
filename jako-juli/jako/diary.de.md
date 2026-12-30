@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was lässt sich aus einem Zehensignal vorhersagen?
+
+Eine Nervenzelle kann zum ersten Mal feuern, wenn der Fuß den Ast schon verlassen hat. Jakos Modell lernt jetzt für jeden Fuß getrennt, [wie viel die folgenden Signale kosten](biology.de.md#drei-impulse-sind-schon-unterwegs).
+
+In [allen 16 simulierten Kontaktfolgen](research.de.md#verbessert-der-druckwert-die-vorhersage) sank der mittlere Fehler, wenn das Modell den Druck an den meldenden Zehen berücksichtigte. Bei 2.472 einzelnen Vergleichen stieg der Fehler. Die Anzeige nennt beide Fehlerwerte. Die laufende Sitzung und die Flugsteuerung blieben unverändert.
+
 ## 30. Dezember 2026 · Welche Zehe stand noch unter Druck?
 
 Wenn eine Zehe einen verspäteten Impuls sendet, kann die Nachbarzehe noch Last tragen. Im aktualisierten Quellcode vergleicht die Fußanzeige [jeden Impuls mit dem Druck an derselben Zehe](biology.de.md#die-letzte-millisekunde-unter-druck). Sie zeigt auch, wie viele Impulse auf interpolierte Zwischenwerte fallen.

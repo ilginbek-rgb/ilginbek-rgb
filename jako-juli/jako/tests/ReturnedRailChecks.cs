@@ -2579,6 +2579,92 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A fresh tissue state per impact. Within an order, only completed
+        // signal costs carry over. One instance of each speed and restitution.
+        static double[][] BurstDemandRows(){
+            var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
+                .Distinct().OrderBy(v=>v).ToArray();
+            var rows=new List<double[]>();
+            double[] recovery={.25,.5,1};
+            int n=3*speeds.Length;
+            for(int j=0;j<8;j++)for(int reverse=0;reverse<2;reverse++){
+                var pads=new PlantarAfferents(true);var memory=pads.Bursts(0);
+                double delay=j*.125;
+                for(int i=0;i<n;i++){
+                    int k=reverse==0?i:n-1-i;
+                    double speed=speeds[k/3],e=recovery[k%3];
+                    var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
+                    var load=new double[PlantarAfferents.Pads];
+                    var bin=new[]{load};
+                    pads.Clear();pads.Observe(0,load);
+                    long before=memory.Completed;
+                    int first=0;
+                    for(int t=1;t<=128;t++){
+                        double a=(t-32-delay)*.001;
+                        SetDigitLoad(load,0,0,c.SampleLoad(a-.001,a)/40);
+                        if(!pads.ObserveBins(pads.Generation,t-1,1,bin))throw new Exception("Burst input");
+                        if(first==0&&pads.RisingFoot(t,0).RelayPulses>0)first=t;
+                    }
+                    if(memory.Completed-before!=(first==0?0:1)||memory.Pending.HasValue||
+                        memory.Last.HasValue!=(first!=0)||pads.Bursts(1).Completed!=0)
+                        throw new Exception("Burst count");
+                    var p=memory.Last.GetValueOrDefault();
+                    if(first!=p.Start||first!=p.Onset)throw new Exception("Burst clock");
+                    double energy=p.Actual*ReserveUnit/.75;
+                    rows.Add(new[]{delay,reverse,i+1,speed,e,first==0?0:first-32,
+                        p.Loaded?1:0,p.Incoming,p.Examples,p.Baseline,p.Conditional,p.Actual,
+                        energy,energy*.625,-energy*.0625,memory.Compared,memory.BaselineMse,memory.ConditionalMse});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BurstDemandChecks(){
+            var pads=new PlantarAfferents(true);
+            var zero=new double[PlantarAfferents.Pads];
+            var high=new double[PlantarAfferents.Pads];
+            SetDigitLoad(high,1,1,1);SetDigitLoad(high,1,2,1);
+            var m=pads.Bursts(1);
+            for(int repeat=0;repeat<3;repeat++){
+                pads.Clear();pads.Observe(0,zero);
+                var packet=Enumerable.Repeat(zero,32).Concat(Enumerable.Repeat(high,24)).ToArray();
+                if(!pads.ObserveBins(pads.Generation,0,1,packet))throw new Exception("Input");
+                Check(m.Pending.HasValue&&m.Pending.Value.Start==56&&m.Pending.Value.Onset<56&&
+                    m.Pending.Value.Loaded&&m.Pending.Value.Examples==Math.Max(0,repeat-1)&&
+                    !m.Last.HasValue&&pads.Bursts(0).Completed==0,
+                    "İki parmağın aynı andaki artışı tek örnek, tahmin teslimden sonra başlıyor");
+                if(repeat==0)continue;
+                pads.ObserveBins(pads.Generation,56,31,new[]{high});
+                var prediction=m.Pending.Value;
+                if(pads.ObserveBins(pads.Generation,56,1,packet))throw new Exception("Duplicate packet");
+                pads.ObserveBins(pads.Generation,87,93,new[]{repeat==1?high:zero});
+                double actual=0;
+                for(int t=57;t<=88;t++)for(int c=0;c<3;c++){
+                    var w=pads.RawFoot(t,1,c);
+                    actual+=w.Emitted+2*w.Arrivals+.5*w.RelayPulses;
+                }
+                Check(m.Completed==repeat&&m.Last.Value.Actual==actual&&m.Compared==repeat-1&&
+                    m.Last.Value.Conditional==prediction.Conditional&&m.Last.Value.Start==56,
+                    "Kesilen tahmin öğrenilmiyor, uzun ölçüm tam 32 ms sonunda puanlanıyor");
+            }
+            pads.ObserveBins(pads.Generation,180,80,new[]{zero});
+            string label=CareReading.BurstLine(pads,.260);
+            Check(label!=""&&label==CareReading.BurstLine(pads,.260)&&CareReading.BurstLine(pads,.5)==""&&
+                m.Compared==1&&pads.Bursts(0).Compared==0,
+                "Ayak belleği ve tahmin hatası panel yenilemesinden bağımsız");
+            pads.Clear();pads.Observe(0,zero);
+            pads.ObserveBins(pads.Generation,0,1,Enumerable.Repeat(zero,32).Concat(Enumerable.Repeat(high,90)).ToArray());
+            Check(!m.Pending.HasValue&&m.Completed==2&&!m.Last.HasValue,
+                "Paket geldiğinde eskimiş artış atımı yeni tahmin açmıyor");
+            int scored=0;
+            foreach(var r in BurstDemandRows()){
+                if(r[5]==0||r[8]==0)continue;
+                if(r[11]<2*r[7]||r[10]<2*r[7]||r[9]<2*r[7]||
+                    !Near(r[13],-10*r[14])||!Near(r[12]*.75,r[11]*ReserveUnit))
+                    throw new Exception("Burst cost");
+                scored++;
+            }
+            Check(scored>0,"Aynı başlangıçtaki iki tahminin taşıdığı atımlar ve enerji hesabı korunuyor");
+        }
         static void RelaySupportChecks(){
             var load=new double[PlantarAfferents.Pads];
             var stream=new PlantarAfferents();
@@ -2633,6 +2719,7 @@ namespace Tunek
             Check(edge>0,"Basınç ortalaması pozitifken bile atım anında fiziksel yük kalkmış olabiliyor");
         }
         static void TissueFilterChecks(){
+            BurstDemandChecks();
             RelaySupportChecks();
             var p=new PlantarAfferents(true);var q=new PlantarAfferents();
             var load=new double[PlantarAfferents.Pads];

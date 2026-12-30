@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can pressure improve the next estimate?
+
+For each foot, [the learner](src/PlantarAfferents.cs) waits for a rising relay pulse after 32 ms without one. Simultaneous toes count once. It remembers whether any firing toe had positive pressure input in that interval. Both estimates include the same arrivals already in transit. One averages the remaining cost over all earlier episodes, the other only over episodes with matching pressure status.
+
+The forecast starts at the end of the received packet. A burst already 32 ms old is skipped. A gap cancels unfinished observations. The first example in each group teaches the model without receiving a score. A missing pulse supplies no example. This distinction draws on the question of [how Alex reported absence in comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/). Here we measure only prediction error.
+
+![In ascending order, mean squared error is lower with pressure at all eight clock offsets. Both curves peak at 0.500 ms.](burst-demand.svg)
+
+Orange circles use all prior bursts. Green squares use matching pressure. The horizontal axis gives the delay to contact in milliseconds. Errors are in squared signal cost units.
+
+| Order | Paired scores | All bursts | Matching pressure | Lower / higher / tied error with pressure |
+|---|---:|---:|---:|---:|
+| Ascending | 6,504 | 17.138 | 11.835 | 4,390 / 1,178 / 936 |
+| Descending | 6,504 | 17.105 | 11.991 | 5,210 / 1,294 / 0 |
+
+Run [the exporter](tests/Measure-SupportEdge.ps1) with `-BurstDemand`. Each order uses 279 distinct speed bounds from the moving branch calculation, three restitution values and eight clock offsets. Each offset starts with empty memory. The reverse order reuses the same impacts. Each order has 176 cases without a rising pulse and 16 first examples. We score each forecast before updating the means. This exercise cannot establish whether a bird secured a grip.
+
 ## Did the partial view help on the same return?
 
 The object tooltip now compares [the learned mixture](#can-earlier-errors-help-choose-a-memory-weight) with the prediction using complete views alone. We score both over the same targets on a later complete return. Each eligible return counts once. The display reports lower, higher and tied squared error, plus mean error for the mixture. Differences within 10⁻¹² count as ties.

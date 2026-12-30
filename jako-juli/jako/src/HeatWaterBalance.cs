@@ -851,22 +851,97 @@ namespace Tunek
         // may also have delivered part of the predicted sensory work.
         internal static FootDemand? RemainingDemand(PlantarAfferents pads,long generation,long opening,
                                                     int foot,int deliveredMs){
-            if(deliveredMs<0||deliveredMs>ToeSequence.HorizonMs)
+            return WindowDemand(pads,generation,opening,foot,deliveredMs,ToeSequence.HorizonMs);
+        }
+        static FootDemand? WindowDemand(PlantarAfferents pads,long generation,long opening,
+                                          int foot,int deliveredMs,int horizon){
+            if(deliveredMs<0||deliveredMs>horizon)
                 throw new ArgumentOutOfRangeException("deliveredMs");
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(pads==null||generation!=pads.Generation||opening<0||
                 opening<pads.ElapsedMs-PlantarAfferents.WindowMs||
-                opening>pads.ElapsedMs-ToeSequence.HorizonMs)return null;
+                opening>pads.ElapsedMs-horizon)return null;
             var bill=new FootDemand();
-            for(int i=deliveredMs+1;i<=ToeSequence.HorizonMs;i++){
+            for(int i=deliveredMs+1;i<=horizon;i++){
                 for(int c=0;c<3;c++){
                     var w=pads.RawFoot(opening+i,foot,c);
                     bill.Emitted+=w.Emitted;bill.Arrived+=w.Arrivals;bill.Relayed+=w.RelayPulses;
                     if(i-deliveredMs<=PlantarAfferents.DelayMs)bill.CarriedIn+=w.Arrivals;
-                    if(i>ToeSequence.HorizonMs-PlantarAfferents.DelayMs)bill.InTransit+=w.Emitted;
+                    if(i>horizon-PlantarAfferents.DelayMs)bill.InTransit+=w.Emitted;
                 }
             }
             return bill;
+        }
+        // A separate readout per foot. Learn the signal demand AFTER a
+        // rising burst, counting the next 32 ms only once for this foot.
+        // Price incoming pulses exactly before learning the remaining cost.
+        // This estimate is never charged to a reserve or sent to a motor.
+        internal sealed class BurstMemory {
+            internal const int SpanMs=32;
+            internal struct Estimate {
+                internal long Generation,Start,Onset,Examples;
+                internal bool Loaded;
+                internal int Incoming;
+                internal double Baseline,Conditional,Actual;
+            }
+            struct Average {
+                internal long Count;
+                internal double Mean;
+                internal void Add(double value){Mean+=(value-Mean)/++Count;}
+            }
+            Average pooled;
+            readonly Average[] split=new Average[2];
+            long lastRise,queued;
+            bool loaded;
+            internal Estimate? Pending {get;private set;}
+            internal Estimate? Last {get;private set;}
+            internal long Completed {get{return pooled.Count;}}
+            internal long Compared {get;private set;}
+            internal double BaselineMse {get;private set;}
+            internal double ConditionalMse {get;private set;}
+            internal void Interrupt(){
+                lastRise=queued=0;
+                Pending=Last=null;
+            }
+            void Close(PlantarAfferents pads,int foot){
+                var p=Pending.Value;Pending=null;
+                var bill=WindowDemand(pads,p.Generation,p.Start,foot,0,SpanMs);
+                if(!bill.HasValue||bill.Value.CarriedIn!=p.Incoming)return;
+                p.Actual=bill.Value.Cost(1,2,.5);
+                if(p.Examples>0){
+                    double a=p.Actual-p.Baseline,b=p.Actual-p.Conditional;
+                    Compared++;
+                    BaselineMse+=(a*a-BaselineMse)/Compared;
+                    ConditionalMse+=(b*b-ConditionalMse)/Compared;
+                }
+                Last=p;
+                double remainder=p.Actual-2*p.Incoming;
+                pooled.Add(remainder);
+                split[p.Loaded?1:0].Add(remainder);
+            }
+            internal void Tick(PlantarAfferents pads,int foot,int rising,int pressure,bool delivered){
+                long now=pads.ElapsedMs;
+                if(Pending.HasValue&&now-Pending.Value.Start==SpanMs)Close(pads,foot);
+                if(rising!=0){
+                    // Require a full preceding silent interval. Simultaneous
+                    // digits count once. Test only the toes that fired.
+                    if(now-lastRise>SpanMs){
+                        queued=now;
+                        loaded=(rising&pressure)!=0;
+                    }
+                    lastRise=now;
+                }
+                // A delivered sample may contain multiple pressure bins.
+                // Never predict any interval already present in its packet.
+                if(!delivered||queued==0)return;
+                long onset=queued;queued=0;
+                if(Pending.HasValue||now-onset>=SpanMs)return;
+                var group=split[loaded?1:0];
+                int incoming=pads.DueFromQueue(foot,SpanMs).Value;
+                Pending=new Estimate{Generation=pads.Generation,Start=now,Onset=onset,
+                    Loaded=loaded,Examples=group.Count,Incoming=incoming,
+                    Baseline=2*incoming+pooled.Mean,Conditional=2*incoming+group.Mean};
+            }
         }
         // A sensitivity analysis of respiratory water loss associated
         // with energy input above baseline. No estimate for a living bird.

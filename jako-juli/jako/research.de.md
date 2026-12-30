@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Verbessert der Druckwert die Vorhersage?
+
+[Das Modell](src/PlantarAfferents.cs) erfasst pro Fuß den ersten Impuls für Druckanstieg nach 32 ms ohne einen solchen Impuls. Gleichzeitige Meldungen zählen einmal. Entscheidend ist, ob im selben Intervall mindestens eine der meldenden Zehen einen positiven Druckwert hatte. Beide Prognosen berücksichtigen die bereits unterwegs befindlichen Impulse gleich. Für die übrigen Kosten nutzt eine Prognose alle früheren Beobachtungen, die andere nur solche mit gleichem Druckstatus.
+
+Die Prognose beginnt am Ende des empfangenen Datenpakets. Ein bereits 32 ms alter Beginn entfällt. Eine Datenlücke verwirft offene Beobachtungen. Das erste Beispiel jeder Gruppe dient dem Lernen und bleibt unbewertet. Fehlt der Impuls, entsteht kein Beispiel. Diese Unterscheidung greift die Frage auf, [wie Alex beim Vergleich von Objekten das Fehlen eines Merkmals anzeigte](https://pubmed.ncbi.nlm.nih.gov/16812572/). Hier messen wir nur den Vorhersagefehler.
+
+![Bei aufsteigender Geschwindigkeit sinkt der mittlere quadratische Fehler mit Druckinformation bei allen acht Zeitversätzen. Beide Kurven erreichen ihr Maximum bei 0,500 ms.](burst-demand.svg)
+
+Orange Kreise stehen für alle früheren Beobachtungen, grüne Quadrate für diejenigen mit gleichem Druckstatus. Die horizontale Achse zeigt den Zeitversatz bis zum Kontakt in Millisekunden. Die vertikale Achse zeigt den mittleren quadratischen Fehler in quadrierten Kosteneinheiten.
+
+| Reihenfolge | Vergleichspaare | Alle Beobachtungen | Gleicher Druckstatus | Fehler mit Druckwert kleiner / größer / gleich |
+|---|---:|---:|---:|---:|
+| Aufsteigend | 6.504 | 17,138 | 11,835 | 4.390 / 1.178 / 936 |
+| Absteigend | 6.504 | 17,105 | 11,991 | 5.210 / 1.294 / 0 |
+
+[Das Auswertungsskript](tests/Measure-SupportEdge.ps1) mit `-BurstDemand` kombiniert 279 verschiedene Geschwindigkeitsgrenzen am bewegten Ast mit drei Stoßzahlen und acht Zeitversätzen. Bei jedem Versatz startet der Speicher leer. Die umgekehrte Reihenfolge verwendet dieselben Kontakte. Pro Richtung fehlte 176 Mal ein Anstiegsimpuls. 16 Fälle waren Erstbeobachtungen. Erst nach der Bewertung aktualisieren wir die Mittelwerte. Aus dieser Rechnung lässt sich kein sicherer Griff ableiten.
+
 ## Half der kurze Blick bei derselben Rückkehr?
 
 Der Hinweis zur Objektwahrnehmung vergleicht jetzt [die gelernte Mischung](#helfen-frühere-fehler-beim-gewichten-von-erinnerungen) mit einer Vorhersage aus vollständigen Beobachtungen allein. Bei einer späteren vollständigen Rückkehr bewerten wir beide anhand derselben Ziele. Jede geeignete Rückkehr zählt einmal. Die Anzeige nennt die Anzahl kleinerer, größerer und gleicher quadratischer Fehler sowie den mittleren Fehler der Mischung. Abweichungen bis 10⁻¹² gelten als Gleichstand.

@@ -157,6 +157,7 @@ namespace Tunek
                 var pads=soles.Afferents;
                 if(pads.Ready(t)){
                     r.FootDetail+=SupportLine(pads,t);
+                    r.FootDetail+=BurstLine(pads,t);
                     r.FootDetail+="\nDuyu modeli · Son ölçümle biten 250 ms’de aktarım hücrelerinin atımları (sol / sağ)";
                     r.FootDetail+="\nSürekli bası  "+pads.Pulses(0,0)+" / "+pads.Pulses(1,0)+
                         "    Artış  "+pads.Pulses(0,1)+" / "+pads.Pulses(1,1)+
@@ -382,6 +383,19 @@ namespace Tunek
                 m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError,m.LastCueWeight,m.CueError,
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
+        }
+        internal static string BurstLine(PlantarAfferents pads,double now){
+            if(!pads.Ready(now))return "";
+            string line="";
+            for(int foot=0;foot<2;foot++){
+                var m=pads.Bursts(foot);
+                if(m.Compared==0)continue;
+                line+=string.Format(Tr,
+                    "\n{0} ayak · Artış sonrası 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+
+                    " · Genel {2:0.00} · Parmak basıncına göre {3:0.00}",
+                    foot==0?"Sol":"Sağ",m.Compared,m.BaselineMse,m.ConditionalMse);
+            }
+            return line;
         }
         internal static string SupportLine(PlantarAfferents pads,double now){
             var value=pads.SupportAt(now,PlantarAfferents.WindowMs);

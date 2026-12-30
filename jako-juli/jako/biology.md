@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three pulses already on the way
+
+In position 150 of the ascending speed sequence with zero delay, the foot leaves the surface at 20.5 ms. The relay for rising pressure fires for the first time at 21 ms. [The last pressure interval](#the-last-millisecond-of-pressure) still contains half a millisecond of contact.
+
+Three pulses already travelling to the terminals will cost six units on arrival. The foot model learns the remaining cost from completed observations. Its estimate for the next 32 ms was 6.012 units using all earlier bursts and 6.375 using the four earlier bursts with positive input. The measured total was 6.5. One further relay pulse accounts for the half unit.
+
+In the [energy calculation](src/HeatWaterBalance.cs), replenishing 6.5 units at the assumed efficiency takes 0.002116 J/kg. Once recovery and breathing have settled, the model attributes **+0.001322 J/kg of heat and −0.000132 mg/kg of water** to that cost. These values describe the same events. Predictions never draw energy from the body.
+
+[Pacific parrotlets adjust toe and claw movements after touchdown](https://pubmed.ncbi.nlm.nih.gov/31385573/). [A study of galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) measured metabolism and evaporative water loss in heat. Neither study supplies a 32 ms learning interval or a cost per impulse for African greys. Those are model assumptions.
+
 ## The last millisecond of pressure
 
 In simulated approach 1 the force reaches zero at 20.5 ms. The outline shows the millisecond of pressure input used for each reading. The orange dot marks the first relay pulse for rising pressure. The green band ends at release. The left labels give the closing speed and the delay from the start of the sensor clock to first touch.

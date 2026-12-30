@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What can a toe predict?
+
+A relay can fire for the first time after a foot has left the branch. Jako’s foot model now learns [how much signalling follows that pulse](biology.md#three-pulses-already-on-the-way). It remembers the two feet separately.
+
+In [16 sequences of simulated impacts](research.md#can-pressure-improve-the-next-estimate), the pressure reading on the toes that fired reduced average forecast error in all 16. Individual predictions still got worse in 2,472 comparisons. The panel reports both errors. We left the running session and flight controls untouched.
+
 ## 30 December 2026 · Which toe was still under pressure?
 
 A nearby toe can still be carrying weight when another toe sends a late pulse. In the updated source, the foot readout now checks [each pulse against its own toe](biology.md#the-last-millisecond-of-pressure). It also shows how much of the timing came from interpolation between measurements.

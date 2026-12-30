@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir parmak neyi öngörebilir?
+
+Ayak daldan ayrıldıktan sonra bile basınç artışını ileten hücre ilk kez ateşleyebilir. Jako’nun ayak modeli artık [bu atımın ardından gelecek sinyallerin maliyetini](biology.tr.md#yola-çıkmış-üç-atım) her ayak için ayrı öğreniyor.
+
+[16 sayısal temas dizisinin](research.tr.md#basınç-bilgisi-tahmini-iyileştiriyor-mu) tamamında, atımın geldiği parmaktaki basıncı hesaba katmak ortalama hatayı düşürdü. Yine de tek tek bakınca 2.472 tahminde hata arttı. Panelde iki hesabın hatası da görülebiliyor. Açık oturuma ve uçuş kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Hangi parmak hâlâ yük taşıyordu?
 
 Bir parmaktan gecikmiş bir atım gelirken yanındaki parmak hâlâ yük taşıyabilir. Güncellenen kaynakta ayak göstergesi [her atımı kendi parmağının basıncıyla](biology.tr.md#basıncın-son-milisaniyesi) eşleştiriyor. Kaç atımın iki ölçüm arasındaki ara değerlere denk geldiğini de gösteriyor.

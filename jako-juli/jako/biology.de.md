@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Impulse sind schon unterwegs
+
+Beim 150. Kontakt der aufsteigenden Geschwindigkeitsfolge ohne Zeitversatz löst sich der Fuß nach 20,5 ms von der Oberfläche. Die Relaiszelle für Druckanstieg feuert erstmals nach 21 ms. In der ersten Hälfte [des letzten Messintervalls](#die-letzte-millisekunde-unter-druck) bestand noch Kontakt.
+
+Drei Impulse sind schon zu den Nervenendigungen unterwegs. Ihre Ankunft kostet sechs Einheiten. Die restlichen Kosten lernt das Modell aus abgeschlossenen Beobachtungen. Für die nächsten 32 ms ergab sich mit allen bisherigen Beispielen eine Prognose von 6,012 Einheiten. Mit den vier früheren Beispielen mit positivem Druckwert waren es 6,375. Insgesamt fielen 6,5 Einheiten an. Die halbe Einheit entfiel auf einen weiteren Relaisimpuls.
+
+Bei dem angenommenen Wirkungsgrad erfordert der Ausgleich von 6,5 Einheiten in der [Energiebilanz](src/HeatWaterBalance.cs) 0,002116 J/kg. Nach dem Auffüllen der Reserve und dem Abklingen der verzögerten Atemwirkung entfallen auf dieselben Signale **+0,001322 J/kg Wärme und −0,000132 mg/kg Wasser**. Die Prognosen belasten die Energiereserve nicht.
+
+[Blaugenick-Sperlingspapageien passen nach dem Aufsetzen Zehen und Krallen an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Eine Studie an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) erfasste bei Hitze den Stoffwechsel und den Wasserverlust durch Verdunstung. Aus beiden Studien lassen sich weder das Lernfenster von 32 ms noch die Kosten pro Impuls für Graupapageien ableiten. Beides sind Modellannahmen.
+
 ## Die letzte Millisekunde unter Druck
 
 Bei Anflug 1 in der Simulation sinkt die Kraft nach 20,5 ms auf null. Der Rahmen zeigt jeweils die Millisekunde, über die der Druck gemittelt wurde. Der orange Punkt markiert den ersten Impuls der Schaltzelle für steigenden Druck. Das grüne Band endet mit der Entlastung. Links stehen die Annäherungsgeschwindigkeit und die Zeit vom Start der Sensoruhr bis zur ersten Berührung.

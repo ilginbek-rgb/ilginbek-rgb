@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Basınç bilgisi tahmini iyileştiriyor mu?
+
+[Öğrenme hesabı](src/PlantarAfferents.cs) her ayakta 32 ms boyunca artış atımı gelmedikten sonraki ilk artış atımını izliyor. Birden fazla parmaktan aynı anda gelen atımlar tek örnek sayılıyor. O aralıkta atım gönderen parmaklardan en az birinde basınç girdisinin pozitif olup olmadığı kaydediliyor. İki tahmin de yoldaki atımları aynı şekilde hesaba katıyor. Kalan maliyeti biri önceki tüm örneklerin, diğeri yalnızca basınç durumu eşleşen örneklerin ortalamasından çıkarıyor.
+
+Tahmin, gelen veri paketinin sonundan başlıyor. Üzerinden 32 ms geçmiş atımlar yeni tahmin başlatmıyor. Veri kesilirse yarım kalan gözlem iptal ediliyor. Her gruptaki ilk örnek puan almadan öğrenmeye katılıyor. Atım yoksa örnek oluşmuyor. Bu ayrımda [Alex’in iki nesneyi karşılaştırırken bir özelliğin yokluğunu bildirmesi](https://pubmed.ncbi.nlm.nih.gov/16812572/) üzerine yapılan çalışmadan yararlandık. Burada yalnızca tahmin hatasını ölçüyoruz.
+
+![Artan hız sıralamasında sekiz gecikmede de basınca göre tahminin ortalama kare hatası daha düşük. İki eğri de 0,500 ms’de tepe yapıyor.](burst-demand.svg)
+
+Turuncu daireler tüm geçmişi, yeşil kareler basınç durumu eşleşen örnekleri gösteriyor. Yatay eksen temasa kadar geçen süreyi milisaniye olarak veriyor. Dikey eksende ortalama kare hata var. Birimi sinyal maliyetinin karesi.
+
+| Hız sırası | Eşleştirilmiş tahmin | Tüm geçmiş | Aynı basınç durumu | Basınçla hata azaldı / arttı / eşit kaldı |
+|---|---:|---:|---:|---:|
+| Artan | 6.504 | 17,138 | 11,835 | 4.390 / 1.178 / 936 |
+| Azalan | 6.504 | 17,105 | 11,991 | 5.210 / 1.294 / 0 |
+
+[Teknik karşılaştırmayı](tests/Measure-SupportEdge.ps1) `-BurstDemand` seçeneğiyle çalıştırabilirsin. Hareketli dal hesabından 279 farklı hız sınırını üç geri sekme katsayısıyla sekiz gecikmede kullandık. Her gecikmede bellek boş başlıyor. Tersten sıralamada aynı temaslar tekrarlanıyor. Her yönde 176 örnekte artış atımı oluşmadı, 16 örnek ise kendi grubundaki ilk gözlemdi. Önce tahmini puanladık, ardından ortalamaları güncelledik. Bu hesap ayağın dalı kavrayıp kavramadığını göstermiyor.
+
 ## Aynı dönüşte kısmi görüş işe yaradı mı?
 
 Nesne göstergesinin açıklamasında artık [öğrenilen ağırlıklarla birleştirilen tahmini](#geçmiş-hatalar-belleğin-ağırlığını-seçmeye-yardım-ediyor-mu) yalnız tam gözlemleri kullanan tahminle karşılaştırıyoruz. İkisini de sonraki tam görüşte aynı hedefler üzerinden puanlıyoruz. Uygun her dönüş bir kez sayılıyor. Panelde birleştirilmiş tahminin ortalama karesel hatasıyla birlikte hatanın kaç dönüşte azaldığı, arttığı veya aynı kaldığı görülüyor. En fazla 10⁻¹² olan farkları eşit sayıyoruz.

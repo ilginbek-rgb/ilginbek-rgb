@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yola çıkmış üç atım
+
+Hızın küçükten büyüğe sıralandığı ve temasın gecikmediği dizinin 150. örneğinde ayak yüzeyden 20,5 ms’de ayrılıyor. Basınç artışını ileten hücre ilk kez 21 ms’de ateşliyor. [Son basınç aralığının](#basıncın-son-milisaniyesi) yarım milisaniyesinde temas hâlâ sürüyor.
+
+Sinir uçlarına doğru yola çıkmış üç atımın varış maliyeti altı birim. Ayak modeli kalan maliyeti tamamlanmış gözlemlerden öğreniyor. Sonraki 32 ms için tüm geçmişi kullanınca 6,012 birim, basıncın pozitif olduğu önceki dört örneği kullanınca 6,375 birim öngördü. Hesaplanan toplam 6,5 birimdi. Yarım birim, aktarım hücresinin bir atımından geldi.
+
+[Enerji hesabında](src/HeatWaterBalance.cs) varsayılan verimle 6,5 birimi yerine koymak için 0,002116 J/kg gerekiyor. Yenilenme tamamlanıp solunumun gecikmeli etkisi sona erdiğinde modelde aynı sinyallerin ısıya katkısı **+0,001322 J/kg**, su dengesine katkısı **−0,000132 mg/kg**. Tahminler bedenin enerji deposundan harcama yapmıyor.
+
+[Pasifik papağancıkları yüzeye değdikten sonra parmak ve tırnak hareketlerini yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Avustralya’daki iki papağan türüyle yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcakta metabolizma ve buharlaşmayla su kaybı ölçüldü. Afrika grisi için 32 ms’lik öğrenme aralığı ve atım başına maliyet bu çalışmalardan çıkarılamaz. İkisi de model varsayımı.
+
 ## Basıncın son milisaniyesi
 
 Birinci sayısal yaklaşmada kuvvet 20,5 ms sonunda sıfıra iniyor. Çerçeve, her okumanın dayandığı bir milisaniyelik basınç aralığını gösteriyor. Turuncu nokta basınç artışını ileten hücrenin ilk çıkış atımı. Yeşil alan yük kalktığında bitiyor. Solda yaklaşma hızı ve ölçüm saatinin başlangıcından ilk temasa kadar geçen süre var.

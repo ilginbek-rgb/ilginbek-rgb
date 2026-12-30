@@ -554,6 +554,9 @@ namespace Tunek
         internal readonly ToeSequence.ChangeForecast Changes=new ToeSequence.ChangeForecast();
         ToeSequence.ChangeForecast.Pair tonicCounts;
         internal readonly HeatWaterBalance.DemandMemory Work=new HeatWaterBalance.DemandMemory();
+        readonly HeatWaterBalance.BurstMemory[] bursts={
+            new HeatWaterBalance.BurstMemory(),new HeatWaterBalance.BurstMemory()};
+        internal HeatWaterBalance.BurstMemory Bursts(int foot){return bursts[foot];}
         internal HeatWaterBalance.ChangeDemand? LastDemand {get;private set;}
         double start,previous;
         bool valid;
@@ -600,6 +603,7 @@ namespace Tunek
             valid=false;ElapsedMs=0;Generation++;usingMeans=false;
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
+            foreach(var memory in bursts)memory.Interrupt();
             Opposite.Interrupt();Changes.Interrupt();Work.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
@@ -704,6 +708,10 @@ namespace Tunek
                     origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
                     Advance(pressure,part,ElapsedMs+1==end,background,prior,laterMs);
                     ElapsedMs++;
+                    int rising=index*2*Channels+1;
+                    bool delivered=ElapsedMs==end&&laterMs==0;
+                    bursts[0].Tick(this,0,history[rising],positive[index]&15,delivered);
+                    bursts[1].Tick(this,1,history[rising+Channels],positive[index]>>Toes,delivered);
                     // Freeze the bill at the exact end of the prediction,
                     // including a deadline in the middle of a sample.
                     if(completed!=Changes.Completed){
