@@ -505,6 +505,32 @@ namespace Tunek
                 Emissions+=w.Emitted;Arrivals+=w.Arrivals;Relays+=w.RelayPulses;
             }
         }
+        // Reconcile one forecast against the ring while its entire
+        // interval is still available. Charge arrivals at arrival time.
+        // Count spikes crossing the two edges separately from new spikes.
+        internal struct FootDemand {
+            internal int Emitted,Arrived,Relayed,CarriedIn,InTransit;
+            internal double Cost(double emission,double arrival,double relay){
+                return SensoryCost(new PlantarAfferents.ReleaseWindow{Emitted=Emitted,Arrivals=Arrived,
+                    RelayPulses=Relayed},false,emission,arrival,0,relay).Value;
+            }
+        }
+        internal static FootDemand? ForecastDemand(PlantarAfferents pads,long generation,long opening,int foot){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            if(pads==null||generation!=pads.Generation||opening<0||
+                opening<pads.ElapsedMs-PlantarAfferents.WindowMs||
+                opening>pads.ElapsedMs-ToeSequence.HorizonMs)return null;
+            var bill=new FootDemand();
+            for(int i=1;i<=ToeSequence.HorizonMs;i++){
+                for(int c=0;c<3;c++){
+                    var w=pads.RawFoot(opening+i,foot,c);
+                    bill.Emitted+=w.Emitted;bill.Arrived+=w.Arrivals;bill.Relayed+=w.RelayPulses;
+                    if(i<=PlantarAfferents.DelayMs)bill.CarriedIn+=w.Arrivals;
+                    if(i>ToeSequence.HorizonMs-PlantarAfferents.DelayMs)bill.InTransit+=w.Emitted;
+                }
+            }
+            return bill;
+        }
         // A sensitivity analysis of respiratory water loss associated
         // with energy input above baseline. No estimate for a living bird.
         // The carried amount is a future flux, never a current water loss.

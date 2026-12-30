@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which impulses belong to the next interval?
+
+A new impulse counts toward the [sensory forecast](src/ToeSequence.cs) when it leaves a sensory cell. An impulse already travelling when the forecast starts still costs energy on arrival. The [energy calculation](src/HeatWaterBalance.cs) tracks both edges of the interval. Arrivals equal new emissions plus impulses carried in, less those still travelling at the end.
+
+In one example, three pads on the right rose from 0.25 to 0.50 over 300–325 ms. On the left the load stayed at 0.75 or fell to 0.50. The first change relay fired at 335 ms. With 25 ms sampling that event became available at 350 ms. The two forecasts therefore cover different intervals.
+
+| Left foot | Cost at 336–460 ms | Cost at 351–475 ms | Both feet through 600 ms |
+|---|---:|---:|---:|
+| Held | 164.5 | 171 | 1,350.5 |
+| Fell | 170 | 154 | 1,313.5 |
+
+The order flips between intervals. In both traces the metabolic input by 600 ms was 1.48556 J/kg and net water change was +0.01623 mg/kg. The extra 37 units in the held case remained as a local energy deficit. Stored heat was 0.81217 versus 0.80313 J/kg. Each unit represents 1/4096 J/kg in [this synthetic comparison](tests/Measure-ToeSequence.ps1).
+
+## Three distances at unequal intervals
+
+[Lovebird flights to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate a separate geometry check. Keep the latest interval at 25 or 40 ms, then use 40 or 25 ms respectively for the earlier interval. The oldest distance now always dates from 65 ms ago. The nearer interval carries its own fraction of those 65 ms in the triangular average of slowing.
+
+[Across 14,400 synthetic approaches](tests/Measure-SupportEdge.ps1), `-UnevenGap` resolved 80 crossings and 40 misses that [equal spacing](#one-motion-behind-three-measurements) left open. It also made 200 previously certain crossings uncertain. In total 6,650 crossed within 10 ms for all admissible histories, 3,640 were beyond the horizon, 400 allowed initial contact and 3,710 remained open. These are geometric bounds on crossing a line. No landing was commanded or observed.
+
 ## The same total pressure on two feet
 
 [Lovebird experiments measured grip and pulling force separately](https://doi.org/10.1242/jeb.244818). [A study of laying hens measured foot contact area and peak force](https://doi.org/10.3382/ps.2010-01025). Our inputs are normalized pad readings. Their sum does not tell us the force in newtons or whether a parrot could keep its grip.

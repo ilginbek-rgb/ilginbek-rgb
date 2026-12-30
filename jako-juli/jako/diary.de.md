@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wie viel Last trug der andere Fuß?
+
+Bei gleichem Druckanstieg rechts kann der linke Fuß unterschiedlich belastet sein. Jakos öffentliches Modell [lernt jetzt aus den vorangegangenen Signalen jedes Fußes](biology.de.md#vor-der-druckänderung). Das half bei der Vorhersage der nächsten Sinnesimpulse in einer wiederholten Folge. Bei einer unerwarteten Verlagerung stieg der Fehler.
+
+Wir prüften die [Energiebilanz an den Grenzen des Vorhersagezeitraums](research.de.md#welche-impulse-gehören-zum-nächsten-zeitraum) und [ungleichmäßige Messabstände beim Anflug](research.de.md#drei-entfernungen-in-ungleichen-zeitabständen). Alle Eingaben waren künstlich. Die Berechnungen liefen in einer separaten Kopie. Beide laufenden Vögel und ihre Flugentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Sechzehn unsichere Sichtungen
 
 Als zwei Laute dasselbe Objekt ankündigten, schien die jüngere Erfahrung hilfreicher. Dann bezogen wir 16 Rückkehren ein, bei denen der Detektor das Ziel nur einmal erfasste. Bei der 128. Rückkehr [war die Rangfolge noch offen](biology.de.md#wann-können-fehlende-bilder-das-ergebnis-ändern). Ab der 142. Rückkehr lag die jüngere Schätzung selbst bei der ungünstigsten Auslegung dieser Sichtungen vorn.

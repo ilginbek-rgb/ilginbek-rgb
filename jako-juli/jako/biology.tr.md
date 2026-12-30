@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basınç değişmeden önce
+
+[Pepperberg’in göreli büyüklük çalışmasında](https://pubmed.ncbi.nlm.nih.gov/1935007/) Alex bir nesneyi diğeriyle karşılaştırabiliyordu. [*The Alex Studies* kitabının 9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) bir karşılaştırma fikri aldık. Bir sinyali sabit tutup bağlamını değiştirdik. Buradaki amaç ayaklardan gelecek sinyalleri tahmin etmek. Sonuçlar modelin göreli büyüklüğü anladığını göstermiyor.
+
+[Tavukların ayak bileğinden alınan kayıtlarda](https://pubmed.ncbi.nlm.nih.gov/1436491/) hızlı ve yavaş uyum gösteren duyu yanıtları ayırt edildi. [Ayak modelinde](src/PlantarAfferents.cs) sürekli basınç, artış ve azalış ayrı kanallarda işleniyor. Zamanlar ve atım hızları sayısal varsayımlar. Afrika grisi için elimizde eşdeğer ölçüm yok.
+
+250 ms boyunca değişim sinyali gelmezse [öğrenme sistemi](src/ToeSequence.cs) ilk etkin ölçümdeki bütün artış ve azalışları bir arada değerlendiriyor. **A** aynı örüntünün geçmişteki sonuçlarından sonraki 125 ms’de ayak başına kaç yeni duyu atımı oluşacağını tahmin ediyor. **B** ayrıca her ayakta önceki 125 ms’deki sürekli bası sinyalleriyle sonraki atım sayısı arasındaki ilişkiyi öğreniyor. Geçmiş aralığı ilk etkin ölçüm başlamadan bitiyor. Ölçüm kesilirse iki hesap da o olaydan öğrenmiyor.
+
+![Ayak başına atım hatası. B tekrarlı dizide A’dan daha az, beklenmedik değişimin hemen ardından daha fazla hata yapıyor.](signed-demand.svg)
+
+**I** dört basınç örüntüsünü iki tarafta da tekrarlıyor. **II** üçüncü ve dördüncü grupta iki tahmin yapıldıktan sonra, 375. milisaniyede yükü yeniden değiştiriyor. Çubuklar 1 ms aralıklı ölçümlerde ayak başına ortalama mutlak hatayı gösteriyor. Yalnızca daha önce görülen örüntüleri karşılaştırdık. İlk grupta 3, sonraki her grupta 8 karşılaştırma var. Üçüncü grupta B, I dizisinde hatayı 1,65’ten 0,01’e düşürdü. II dizisinde ise 4,65’ten 4,95’e yükseltti.
+
+Her ayak ve örüntü için ayrı bir eğim öğreniliyor. Küçük farkların etkisini sınırlamak için paydadaki kareler toplamına 1 ekliyoruz. Tahminin alt sınırı sıfır. [Salt okunur panel](src/CareReading.cs) yalnız etkin ayaklara veya yalnız artışlara göre yapılan iki tahmini de karşılaştırıyor. Bellek tek oturum boyunca korunuyor. [384 yapay olayı `-SignedDemand` ile incele.](tests/Measure-ToeSequence.ps1)
+
 ## Eksik görüntüler sonucu ne zaman değiştirebilir?
 
 [Alex iki nesnenin ortak özelliği olmadığını bildirebiliyordu.](https://pubmed.ncbi.nlm.nih.gov/16812572/) [*The Alex Studies* kitabının 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) Jako için daha dar bir soru düşündürdü. Bir nesneyi belirsiz görmek, bir sese ilişkin iki bellek hesabını karşılaştırırken sonucu ne kadar değiştirir? Bu hesap Jako’nun yokluk kavramını anladığını göstermez.

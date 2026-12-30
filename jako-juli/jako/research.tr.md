@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi atımlar sonraki aralığa ait?
+
+Yeni bir atım duyu hücresinden çıktığı anda [tahminin sonucuna](src/ToeSequence.cs) dahil oluyor. Tahmin başladığında hâlâ yolda olan bir atım ise ulaştığında enerji gerektiriyor. [Enerji hesabı](src/HeatWaterBalance.cs) aralığın iki ucunu da izliyor. Yeni atımlara önceki aralıktan devredenleri ekleyip sonda hâlâ yolda olanları çıkarınca varış sayısı bulunuyor.
+
+Bir örnekte sağ ayaktaki üç noktada basınç 300–325 ms arasında 0,25’ten 0,50’ye çıktı. Sol tarafta yük ya 0,75’te kaldı ya da 0,50’ye indi. Değişime yanıt veren ilk ara nöron 335. milisaniyede ateşlendi. Ölçüm aralığı 25 ms olduğunda bu bilgi 350. milisaniyede kullanılabildi. İki tahmin bu nedenle farklı aralıkları kapsıyor.
+
+| Sol ayak | 336–460 ms maliyeti | 351–475 ms maliyeti | 600 ms boyunca iki ayak |
+|---|---:|---:|---:|
+| Yük sabit | 164,5 | 171 | 1.350,5 |
+| Yük azaldı | 170 | 154 | 1.313,5 |
+
+İki aralıkta maliyet sıralaması tersine dönüyor. İki dizide de 600. milisaniyeye kadar metabolik girdi 1,48556 J/kg, net su değişimi +0,01623 mg/kg oldu. Yük sabitken fazladan harcanan 37 birim yerel enerji açığında kaldı. Depolanan ısı sırasıyla 0,81217 ve 0,80313 J/kg oldu. [Bu yapay karşılaştırmada](tests/Measure-ToeSequence.ps1) bir birim 1/4096 J/kg değerinde.
+
+## Eşit olmayan aralıklarla üç mesafe
+
+[Sevda papağanlarının sallanan tüneğe uçuşları](https://pubmed.ncbi.nlm.nih.gov/40260591/) ayrı bir geometri hesabına esin verdi. Son ölçüm aralığını 25 veya 40 ms tuttuk. Bir önceki aralığı sırasıyla 40 veya 25 ms yaptık. Böylece en eski mesafe hep 65 ms öncesine ait. Yavaşlamanın üçgen ağırlıklı ortalamasında yakın aralığın payını bu 65 ms içindeki süresi belirliyor.
+
+[14.400 yapay yaklaşımda](tests/Measure-SupportEdge.ps1) `-UnevenGap` seçeneği [eşit aralıklarla](#üç-ölçümün-arkasındaki-tek-hareket) belirsiz kalan 80 geçiş ve 40 süre aşımını kesinleştirdi. Önceden kesin olan 200 geçiş ise belirsizleşti. Toplamda 6.650 örnekte tüm olası hareketler çizgiyi 10 ms içinde geçti, 3.640 örnekte süre aşıldı, 400 örnekte başlangıçta temas olabilirdi ve 3.710 örnek belirsiz kaldı. Bunlar çizgi geçişinin geometrik sınırları. Konma komutu verilmedi ve canlı iniş gözlemlenmedi.
+
 ## Ayaklar arasında yük aktarımı
 
 [Sevda papağanlarında kavrama ve çekme kuvvetleri ayrı ölçüldü.](https://doi.org/10.1242/jeb.244818) [Yumurtacı tavuklarda ayak temas alanı ve en yüksek kuvvet ölçüldü.](https://doi.org/10.3382/ps.2010-01025) Buradaki girdiler ayak tabanında 0–1 aralığına ölçeklenmiş basınç değerleri. Toplamları bize kuvveti newton cinsinden vermez. Kuşun dala tutunup tutunamayacağını da tek başına göstermez.

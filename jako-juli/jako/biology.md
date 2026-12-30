@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Before a change in pressure
+
+In [Pepperberg’s study of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/), Alex could use the comparison with a second object. [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) inspired a control here. Keep one signal the same and change its context. This is a prediction problem about the feet. It cannot demonstrate that the model understands relative size.
+
+[Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) distinguished rapid and slow sensory responses. The [simulated foot](src/PlantarAfferents.cs) separates sustained pressure from increases and decreases. Its timing and firing rates are engineering assumptions. We have no equivalent measurements for an African grey.
+
+After 250 ms without change signals, [the learner](src/ToeSequence.cs) groups all increases and decreases within the first active sample. **A** predicts the number of new sensory impulses per foot over the next 125 ms from past encounters with that pattern. **B** also learns how the previous 125 ms of sustained signals on each foot relate to its next count. That history ends before the opening sample. Neither forecast learns from a broken interval.
+
+![Error in impulses per foot. B improves on A in the repeating sequence but makes larger errors just after the load shifts.](signed-demand.svg)
+
+**I** repeats the same four pressure patterns on both sides. **II** changes the load again at 375 ms in blocks 3 and 4, after both forecasts were made. The bars show mean absolute error per foot with 1 ms sampling. Only repeated patterns count, giving 3 comparisons in block 1 and 8 in each later block. In block 3, B reduced the error from 1.65 to 0.01 in I, yet increased it from 4.65 to 4.95 in II.
+
+Each foot has its own slope for each pattern, with a penalty of one squared impulse and a lower limit of zero for the prediction. The [read-only panel](src/CareReading.cs) also compares grouping by active feet or by rising signals alone. The memory lasts one session. [Export the 384 synthetic events with `-SignedDemand`](tests/Measure-ToeSequence.ps1).
+
 ## When could missing views change the result?
 
 [Alex could report that two objects shared no attribute](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raised a narrower question for Jako. How much does an uncertain sighting affect our comparison of two ways to remember a sound? This calculation cannot establish that Jako understands absence.

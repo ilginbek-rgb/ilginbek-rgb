@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Vor der Druckänderung
+
+In [Pepperbergs Studie zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) konnte Alex einen Gegenstand mit einem zweiten vergleichen. [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) gab den Anstoß, ein Signal konstant zu halten und seinen Kontext zu verändern. Hier geht es um die Vorhersage von Fußsignalen. Daraus lässt sich kein Verständnis relativer Größe ableiten.
+
+[Messungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) zeigten schnell und langsam adaptierende Sinnesantworten. Das [Fußmodell](src/PlantarAfferents.cs) verarbeitet anhaltenden Druck, Zunahme und Abnahme getrennt. Zeitverlauf und Impulsraten beruhen auf Modellannahmen. Vergleichbare Messungen am Graupapagei liegen uns nicht vor.
+
+Nach 250 ms ohne Änderungssignale fasst das [Lernverfahren](src/ToeSequence.cs) alle Zu- und Abnahmen der ersten aktiven Messung zusammen. **A** sagt aus früheren Begegnungen mit diesem Muster die Zahl neuer Sinnesimpulse pro Fuß in den folgenden 125 ms voraus. **B** lernt zusätzlich, wie die anhaltenden Signale jedes Fußes in den vorigen 125 ms mit seiner nächsten Impulszahl zusammenhängen. Dieser Rückblick endet vor der ersten aktiven Messung. Bei einer Unterbrechung lernen beide Verfahren nichts aus dem Ereignis.
+
+![Fehler in Impulsen pro Fuß. B liegt bei Wiederholung näher am Ergebnis als A, direkt nach der unerwarteten Verlagerung aber weiter davon entfernt.](signed-demand.svg)
+
+**I** wiederholt vier Druckmuster auf beiden Seiten. **II** verändert in Block 3 und 4 die Last bei 375 ms erneut, nachdem beide Vorhersagen vorliegen. Die Balken zeigen den mittleren absoluten Fehler pro Fuß bei einer Messung pro Millisekunde. Nur wiederkehrende Muster zählen. Das ergibt 3 Vergleiche in Block 1 und jeweils 8 in den späteren Blöcken. In Block 3 verringerte B den Fehler in I von 1,65 auf 0,01. In II stieg er von 4,65 auf 4,95.
+
+Jeder Fuß lernt pro Muster eine eigene Steigung. Zur Stabilisierung addieren wir 1 zur Quadratsumme im Nenner. Die Vorhersage hat eine Untergrenze von null. Die [reine Beobachtungsanzeige](src/CareReading.cs) vergleicht auch die Gruppierung nach aktiven Füßen oder nur nach Druckanstiegen. Das Gedächtnis bleibt eine Sitzung lang erhalten. [384 künstliche Ereignisse mit `-SignedDemand` ausgeben.](tests/Measure-ToeSequence.ps1)
+
 ## Wann können fehlende Bilder das Ergebnis ändern?
 
 [Alex konnte angeben, dass zwei Gegenstände kein Merkmal gemeinsam hatten.](https://pubmed.ncbi.nlm.nih.gov/16812572/) [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führte uns bei Jako zu einer engeren Frage. Wie stark beeinflusst eine unsichere Sichtung den Vergleich zweier Verfahren, die sich die Bedeutung eines Lautes aus früheren Beobachtungen erschließen? Die Rechnung belegt kein Verständnis von Abwesenheit.

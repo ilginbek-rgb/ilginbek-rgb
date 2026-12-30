@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What was the other foot carrying?
+
+The same rise in pressure on the right can occur with different loads on the left. Jako’s public model now [learns from the earlier signals under each foot](biology.md#before-a-change-in-pressure). In a repeated sequence that helped predict the next sensory impulses. An unexpected shift exposed when the extra information hurt.
+
+We traced [energy across the edge of a forecast](research.md#which-impulses-belong-to-the-next-interval) and checked [unequal intervals between perch measurements](research.md#three-distances-at-unequal-intervals). We used synthetic inputs in an isolated build. No change was made to either running bird or to flight decisions.
+
 ## 30 December 2026 · Sixteen uncertain glimpses
 
 When two sounds began predicting the same object, recent experience seemed more useful. Then we counted 16 returns where the detector saw the target only once. [Either memory could have been ahead](biology.md#when-could-missing-views-change-the-result) at return 128. By return 142 the recent estimate led even under the least favourable interpretation of those glimpses.

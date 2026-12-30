@@ -47,6 +47,105 @@ namespace Tunek
                 Recent+=(value.Recent-Recent)/count;
             }
         }
+        // A second comparison for both feet together. Predict new sensory
+        // emissions only. Previously emitted spikes arriving after the
+        // opening are real costs, but cannot count as new observations.
+        internal sealed class ChangeForecast {
+            internal struct Pair {
+                internal double Left,Right;
+                internal double Error(Pair actual){
+                    return .5*(Math.Abs(Left-actual.Left)+Math.Abs(Right-actual.Right));
+                }
+            }
+            struct Record {
+                internal long Count;
+                internal Pair Mean;
+                internal void Add(Pair p){
+                    Count++;
+                    Mean.Left+=(p.Left-Mean.Left)/Count;
+                    Mean.Right+=(p.Right-Mean.Right)/Count;
+                }
+            }
+            // Within one signed pattern, regress each foot's new spike
+            // count on its own earlier tonic count. Center online. With
+            // no variation this is exactly the signed mean. A penalty
+            // of one squared spike regularizes small differences.
+            struct Trend {
+                double center,variance,covariance;
+                internal double At(double x,double mean){
+                    return Math.Max(0,mean+(x-center)*covariance/(1+variance));
+                }
+                internal void Add(double x,double y,double updatedMean,long n){
+                    double dx=x-center;
+                    center+=dx/n;
+                    variance+=dx*(x-center);
+                    covariance+=dx*(y-updatedMean);
+                }
+            }
+            readonly Trend[] trends=new Trend[32];
+            internal struct Estimate {
+                internal int Mask;
+                internal Pair Active,Rising,Signed,Prior,Adjusted;
+                internal bool Known;
+            }
+            // Bits 0 and 1 mark the feet with a rising relay. Bits 2
+            // and 3 do the same for falling. No digit or phase ordering.
+            readonly Record[] signed=new Record[16],active=new Record[4],rising=new Record[4];
+            int quiet,opening,remaining;
+            Pair result;
+            internal Estimate? Pending {get;private set;}
+            internal Estimate? Last {get;private set;}
+            internal Pair Observed {get;private set;}
+            internal long Completed {get;private set;}
+            internal long Scored {get;private set;}
+            internal double ActiveError {get;private set;}
+            internal double RisingError {get;private set;}
+            internal double SignedError {get;private set;}
+            internal double AdjustedError {get;private set;}
+            internal void Interrupt(){
+                quiet=opening=remaining=0;Pending=Last=null;
+                Observed=result=default(Pair);
+            }
+            static int Feet(int mask){return (mask|(mask>>2))&3;}
+            internal void Tick(int mask,bool closed,int left,int right,Pair prior=default(Pair)){
+                bool ready=quiet==QuietMs;
+                quiet=mask==0?Math.Min(QuietMs,quiet+1):0;
+                if(remaining>0){
+                    result.Left+=left;result.Right+=right;
+                    if(--remaining==0)Complete();
+                    return;
+                }
+                if(opening==0&&!ready)return;
+                opening|=mask;
+                if(opening==0||!closed)return;
+                // Include every signed relay in the first pressure sample.
+                // The outcome starts on the next millisecond, even when
+                // two feet responded in the opening sample.
+                var adjusted=new Pair{Left=trends[2*opening].At(prior.Left,signed[opening].Mean.Left),
+                    Right=trends[2*opening+1].At(prior.Right,signed[opening].Mean.Right)};
+                Pending=new Estimate{Mask=opening,Known=signed[opening].Count>0,Prior=prior,Adjusted=adjusted,
+                    Active=active[Feet(opening)].Mean,Rising=rising[opening&3].Mean,
+                    Signed=signed[opening].Mean};
+                opening=0;remaining=HorizonMs;result=default(Pair);
+            }
+            void Complete(){
+                var p=Pending.Value;
+                if(p.Known){
+                    Scored++;
+                    ActiveError+=(p.Active.Error(result)-ActiveError)/Scored;
+                    RisingError+=(p.Rising.Error(result)-RisingError)/Scored;
+                    SignedError+=(p.Signed.Error(result)-SignedError)/Scored;
+                    AdjustedError+=(p.Adjusted.Error(result)-AdjustedError)/Scored;
+                }
+                active[Feet(p.Mask)].Add(result);
+                rising[p.Mask&3].Add(result);
+                signed[p.Mask].Add(result);
+                var group=signed[p.Mask];
+                trends[2*p.Mask].Add(p.Prior.Left,result.Left,group.Mean.Left,group.Count);
+                trends[2*p.Mask+1].Add(p.Prior.Right,result.Right,group.Mean.Right,group.Count);
+                Last=p;Observed=result;Completed++;Pending=null;
+            }
+        }
         // One independent prediction per unilateral onset, across the two
         // rising relay streams. The other foot has no leader in the opening
         // pressure sample. A gap cancels the observation, even after a hit.

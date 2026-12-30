@@ -198,6 +198,7 @@ namespace Tunek
                         }
                     }
                     r.FootDetail+=AcrossLine(pads.Opposite);
+                    r.FootDetail+=ChangeLine(pads.Changes);
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }
@@ -350,6 +351,13 @@ namespace Tunek
                 m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError,m.LastCueWeight,m.CueError,
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
+        }
+        internal static string ChangeLine(ToeSequence.ChangeForecast changes){
+            if(changes.Scored==0)return "";
+            return string.Format(Tr,
+                "\nBasınç değişiminden sonraki 125 ms · {0} karşılaştırma · Ayak başına yeni duyu atımı tahmininde ortalama mutlak hata"+
+                "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00}",
+                changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError);
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

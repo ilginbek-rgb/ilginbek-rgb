@@ -696,7 +696,115 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] SignedDemandRows(){
+            var rows=new List<double[]>();
+            foreach(int step in new[]{1,5,25})foreach(bool repeat in new[]{false,true})
+            foreach(bool change in new[]{false,true}){
+                var pads=new PlantarAfferents();var memory=pads.Changes;
+                for(int block=0;block<4;block++)for(int side=0;side<2;side++)for(int mode=0;mode<4;mode++){
+                    pads.Clear();long stamp=pads.Generation;
+                    var series=BreathingFeet(pads,600);var input=new double[PlantarAfferents.Pads];
+                    long before=memory.Completed;int opening=0;
+                    ToeSequence.ChangeForecast.Estimate? frozen=null;
+                    // Audit at 500 ms, while the 125 ms interval is in the ring.
+                    var left=new HeatWaterBalance.FootDemand();var right=left;
+                    for(int t=0;t<=600;t+=step){
+                        double a=mode<2?.75:mode==2?.25:.5;
+                        double b=mode==0?.75:.5;
+                        double ramp=Life.Unit((t-300)/25.0);
+                        // After two blocks, exchange the two held loads
+                        // or undo the initial change. The opening is identical.
+                        double finish=mode==0?.5:mode==3?.75:a;
+                        double late=change&&block>=2?Life.Unit((t-375)/25.0):0;
+                        for(int k=0;k<3;k++){
+                            input[k+side*GripMemory.Pads]=a+(b-a)*ramp+(finish-b)*late;
+                            input[k+(1-side)*GripMemory.Pads]=.25+.25*ramp;
+                        }
+                        double now=.001*t;
+                        pads.Observe(now,input);
+                        if(repeat)pads.Observe(now,input);
+                        if(opening==0&&memory.Pending.HasValue){
+                            frozen=memory.Pending;opening=t;
+                            if(HeatWaterBalance.ForecastDemand(pads,stamp,opening,side).HasValue)
+                                throw new Exception("Premature demand");
+                        }
+                        if(t>0&&t%100==0)series.Read(now);
+                        if(t==500){
+                            left=HeatWaterBalance.ForecastDemand(pads,stamp,opening,0).Value;
+                            right=HeatWaterBalance.ForecastDemand(pads,stamp,opening,1).Value;
+                        }
+                    }
+                    if(!frozen.HasValue||memory.Completed!=before+1||!memory.Last.Equals(frozen))
+                        throw new Exception("Forecast clock");
+                    var p=frozen.Value;var actual=memory.Observed;
+                    var end=series.Read(.6);var body=end.Body;
+                    if(HeatWaterBalance.ForecastDemand(pads,stamp-1,opening,0).HasValue||
+                        HeatWaterBalance.ForecastDemand(pads,stamp,349,0).HasValue)
+                        throw new Exception("Expired demand");
+                    foreach(var q in new[]{left,right})if(q.Arrived+q.InTransit!=q.Emitted+q.CarriedIn)
+                        throw new Exception("Carry mismatch");
+                    if(actual.Left!=left.Emitted||actual.Right!=right.Emitted)throw new Exception("Forecast interval");
+                    rows.Add(new[]{(double)step,repeat?1:0,change?1:0,block,side,mode,opening,p.Mask,p.Known?1:0,
+                        p.Active.Left,p.Active.Right,p.Rising.Left,p.Rising.Right,p.Signed.Left,p.Signed.Right,
+                        actual.Left,actual.Right,left.Cost(1,2,.5),right.Cost(1,2,.5),
+                        left.CarriedIn,right.CarriedIn,left.InTransit,right.InTransit,
+                        memory.Scored,memory.ActiveError,memory.RisingError,memory.SignedError,
+                        end.Signals.Emissions+2*end.Signals.Arrivals+.5*end.Signals.Relays,
+                        body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,end.PendingBreathMg,
+                        end.LeftDebtJ/ReserveUnit,end.RightDebtJ/ReserveUnit,p.Prior.Left,p.Prior.Right,
+                        p.Adjusted.Left,p.Adjusted.Right,memory.AdjustedError});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void SignedDemandChecks(){
+            var rows=SignedDemandRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(r[1]==1)for(int j=2;j<r.Length;j++)if(!NearToe(r[j],rows[i-64][j]))
+                    throw new Exception("Duplicate packet");
+                if(r[3]<2&&r[2]==1)for(int j=3;j<r.Length;j++)if(!NearToe(r[j],rows[i-32][j]))
+                    throw new Exception("Late change");
+                if(!NearToe((r[27]-r[32]-r[33])/.75/4096+1.2,r[28]))throw new Exception("Reserve balance");
+            }
+            Check(rows.Length==384&&rows[0][6]==335&&rows[1][6]==335&&rows[0][17]==164.5&&rows[1][17]==170&&
+                rows[256][6]==350&&rows[256][17]==171&&rows[257][17]==154,
+                "Ölçüm sınırı ileri kayınca sonraki 125 ms içindeki duyu maliyetlerinin sırası değişebiliyor");
+            Check(rows[0][27]==1350.5&&rows[1][27]==1313.5&&NearToe(rows[0][29],.812165818261483)&&
+                NearToe(rows[1][29],.803132615136483)&&NearToe(rows[0][30],.016226952099492)&&
+                NearToe(rows[0][30],rows[1][30])&&NearToe(rows[0][32]-rows[1][32],37),
+                "Aynı metabolik girdi ve su değişiminde farklı duyu maliyeti yerel enerji açığında kalabiliyor");
+            Check(rows[31][23]==27&&NearToe(rows[31][26],1.92804232804233)&&
+                NearToe(rows[31][38],.455658804485588)&&NearToe(rows[287][38],rows[31][38])&&
+                rows[3][36]==54&&rows[3][15]==42&&rows[63][38]>rows[31][38],
+                "Önceki tonik atımlar yalnız geçmiş verilerle öğreniliyor, sonradan değişen yük tahmini zorlaştırıyor");
+            var trace=new PlantarAfferents();var load=new double[PlantarAfferents.Pads];
+            for(int i=0;i<3;i++){load[i]=.75;load[GripMemory.Pads+i]=.25;}
+            foreach(double t in new[]{0,.1,.2,.2999994})trace.Observe(t,load);
+            int prior=0;
+            for(int t=175;t<=299;t++)prior+=trace.ReleaseTick(t,1,0).Emitted;
+            for(int i=0;i<3;i++)load[GripMemory.Pads+i]=1;
+            trace.Observe(.4249996,load);
+            Check(trace.ElapsedMs==425&&trace.Changes.Pending.HasValue&&prior>0&&
+                trace.Changes.Pending.Value.Prior.Right==prior,
+                "Saat toleransıyla 126 adım süren ilk ölçüm önceki tonik sayımı değiştirmiyor");
+            var m=new ToeSequence.ChangeForecast();
+            for(int i=0;i<3;i++){
+                m.Interrupt();
+                for(int k=0;k<250;k++)m.Tick(0,true,0,0);
+                m.Tick(1,false,17,20);m.Tick(8,true,11,11);
+                if(!m.Pending.HasValue||m.Pending.Value.Mask!=9||m.Pending.Value.Known!=(i==2))
+                    throw new Exception("Opening group");
+                for(int k=1;k<=124;k++)m.Tick(0,false,k==1?3:0,0);
+                if(i==0)continue;
+                m.Tick(0,false,0,2);m.Tick(0,true,90,90);
+            }
+            Check(m.Completed==2&&m.Scored==1&&m.Observed.Left==3&&m.Observed.Right==2&&
+                m.SignedError==0&&CareReading.ChangeLine(m).Length>0,
+                "Kesilen tahmin öğrenilmiyor, açılış ölçümü ve 126. ms dışarıda kalıyor, iki ayak birlikte değerlendiriliyor");
+        }
         static void PressureShiftChecks(){
+            SignedDemandChecks();
             var rows=PressureShiftRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];double input=(r[8]-r[9]-r[10])/.75;

@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Impulse gehören zum nächsten Zeitraum?
+
+Ein neuer Impuls zählt für die [Vorhersage](src/ToeSequence.cs), sobald er die Sinneszelle verlässt. Ein Impuls, der zu Beginn schon unterwegs ist, kostet bei seiner Ankunft trotzdem Energie. Die [Energiebilanz](src/HeatWaterBalance.cs) berücksichtigt beide Grenzen. Zu den neuen Impulsen kommen die anfangs unterwegs befindlichen hinzu. Zieht man die am Ende noch unterwegs befindlichen ab, erhält man die Zahl der Ankünfte.
+
+In einem Beispiel stieg der Druck rechts an drei Punkten zwischen 300 und 325 ms von 0,25 auf 0,50. Links blieb die Last bei 0,75 oder fiel auf 0,50. Die erste Relaiszelle für Druckänderungen feuerte bei 335 ms. Bei einem Messabstand von 25 ms lag diese Information erst bei 350 ms vor. Die beiden Vorhersagen decken daher verschiedene Zeiträume ab.
+
+| Linker Fuß | Kosten bei 336–460 ms | Kosten bei 351–475 ms | Beide Füße bis 600 ms |
+|---|---:|---:|---:|
+| Unverändert | 164,5 | 171 | 1.350,5 |
+| Entlastet | 170 | 154 | 1.313,5 |
+
+Die Reihenfolge der Kosten kehrt sich um. In beiden Verläufen betrug die bis 600 ms zugeführte Stoffwechselenergie 1,48556 J/kg, die Wasserbilanz +0,01623 mg/kg. Die zusätzlichen 37 Einheiten bei unveränderter Last blieben als lokales Energiedefizit bestehen. Die gespeicherte Wärme betrug 0,81217 bzw. 0,80313 J/kg. Eine Einheit entspricht in [diesem künstlichen Vergleich](tests/Measure-ToeSequence.ps1) 1/4096 J/kg.
+
+## Drei Entfernungen in ungleichen Zeitabständen
+
+[Anflüge von Rosenköpfchen auf eine schwingende Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben den Anstoß für eine separate geometrische Prüfung. Das jüngste Intervall bleibt bei 25 oder 40 ms. Das frühere Intervall beträgt dann 40 bzw. 25 ms. Der älteste Abstand liegt damit stets 65 ms zurück. Bei der dreieckigen Gewichtung der Verzögerung erhält das jüngere Intervall den Anteil seiner Dauer an diesen 65 ms.
+
+[In 14.400 künstlichen Anflügen](tests/Measure-SupportEdge.ps1) klärte `-UnevenGap` 80 Überquerungen und 40 Fristüberschreitungen, die bei [gleichen Zeitabständen](#eine-bewegung-hinter-drei-messungen) offen waren. Zugleich wurden 200 zuvor sichere Überquerungen ungewiss. In 6.650 Fällen überquerten alle zulässigen Verläufe die Linie innerhalb von 10 ms. 3.640 lagen jenseits der Frist, 400 ließen Anfangskontakt zu, 3.710 blieben offen. Die Grenzen betreffen nur das Überqueren einer Linie. Eine Landung wurde weder ausgelöst noch beobachtet.
+
 ## Gleicher Gesamtdruck auf beiden Füßen
 
 [Bei Rosenköpfchen wurden Greifkraft und Zugkraft getrennt gemessen.](https://doi.org/10.1242/jeb.244818) [Eine Studie an Legehennen erfasste Kontaktfläche und Spitzenkraft am Fuß.](https://doi.org/10.3382/ps.2010-01025) Wir verwenden normierte Druckwerte an den Zehenballen. Aus der Summe lässt sich weder die Kraft in Newton noch die Sicherheit des Griffs ablesen.

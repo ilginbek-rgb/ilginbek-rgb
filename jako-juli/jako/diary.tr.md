@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Diğer ayakta ne kadar yük vardı?
+
+Sağ ayaktaki basınç aynı şekilde artarken sol ayakta farklı yükler olabilir. Jako’nun açık kaynak modeli artık [her ayağın önceki sinyallerinden öğreniyor](biology.tr.md#basınç-değişmeden-önce). Tekrarlanan dizide bu bilgi sonraki duyu atımlarını tahmin etmeye yardımcı oldu. Beklenmedik bir yük değişiminde ise hatayı artırdı.
+
+[Tahmin aralığının sınırında enerji hesabını](research.tr.md#hangi-atımlar-sonraki-aralığa-ait) ve [hareketli tüneğe farklı aralıklarla alınan ölçümleri](research.tr.md#eşit-olmayan-aralıklarla-üç-mesafe) inceledik. Ayrı derlemede yapay girdiler kullandık. Çalışan iki kuşa ve uçuş kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · On altı belirsiz görüntü
 
 İki ses aynı nesneyi haber vermeye başladığında yakın geçmiş daha yararlı görünüyordu. Sonra algılayıcının nesneyi yalnızca bir kez seçebildiği 16 dönüşü de hesaba kattık. 128. dönüşte [iki bellekten hangisinin önde olduğu hâlâ belirsizdi](biology.tr.md#eksik-görüntüler-sonucu-ne-zaman-değiştirebilir). 142. dönüşten itibaren eksik sonuçlar için en olumsuz olasılığı hesaba kattığımızda bile yakın geçmiş daha az hata verdi.

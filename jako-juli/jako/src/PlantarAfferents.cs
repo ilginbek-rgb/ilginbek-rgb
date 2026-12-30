@@ -387,6 +387,8 @@ namespace Tunek
         readonly ToeSequence[] sequences={new ToeSequence(),new ToeSequence()};
         internal ToeSequence Sequence(int foot){return sequences[foot];}
         internal readonly ToeSequence.AcrossFeet Opposite=new ToeSequence.AcrossFeet();
+        internal readonly ToeSequence.ChangeForecast Changes=new ToeSequence.ChangeForecast();
+        ToeSequence.ChangeForecast.Pair tonicCounts;
         double start,previous;
         bool valid;
         internal long ElapsedMs {get;private set;}
@@ -431,7 +433,7 @@ namespace Tunek
             valid=false;ElapsedMs=0;Generation++;
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
-            Opposite.Interrupt();
+            Opposite.Interrupt();Changes.Interrupt();tonicCounts=default(ToeSequence.ChangeForecast.Pair);
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
@@ -472,10 +474,14 @@ namespace Tunek
                 // Reconstruct only intervals already bounded by two samples.
                 long end=(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
                 int background=Opposite.MayOpen(end-ElapsedMs)?PriorTonic():-1;
+                // Freeze before interpolation. A near-limit sample can span
+                // 126 ticks with clock tolerance, evicting the oldest baseline
+                // tick before its last reconstructed pressure reaches the ring.
+                var prior=tonicCounts;
                 while(ElapsedMs<end){
                     double at=(ElapsedMs+1)*Step;
                     double part=Life.Unit((at-(previous-start))/(now-previous));
-                    Advance(pressure,part,ElapsedMs+1==end,background);
+                    Advance(pressure,part,ElapsedMs+1==end,background,prior);
                     ElapsedMs++;
                 }
             }
@@ -498,7 +504,7 @@ namespace Tunek
             activityDrive[index]+=response;
             releases[k].ActivitySum+=response;
         }
-        void Advance(double[] pressure,double part,bool endOfSample,int background){
+        void Advance(double[] pressure,double part,bool endOfSample,int background,ToeSequence.ChangeForecast.Pair prior){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             if(ElapsedMs>=WindowMs){
                 // Advance the left edge once on eviction, independently of
@@ -545,6 +551,18 @@ namespace Tunek
             // Read only the finished millisecond, after all simultaneous spikes.
             for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
             Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample,background);
+            int rightSlot=slot+Channels;
+            int maskNow=(history[slot+1]!=0?1:0)|(history[rightSlot+1]!=0?2:0)|
+                (history[slot+2]!=0?4:0)|(history[rightSlot+2]!=0?8:0);
+            int expired=(slot+2*Channels*(WindowMs-ToeSequence.HorizonMs))%releases.Length;
+            tonicCounts.Left+=releases[slot].Emitted-releases[expired].Emitted;
+            tonicCounts.Right+=releases[rightSlot].Emitted-releases[expired+Channels].Emitted;
+            Changes.Tick(maskNow,endOfSample,Emissions(slot),Emissions(rightSlot),prior);
+        }
+        int Emissions(int offset){
+            // Tonic and signed changes. The two alternative tonic
+            // thresholds measure the same pressure and are excluded.
+            return releases[offset].Emitted+releases[offset+1].Emitted+releases[offset+2].Emitted;
         }
     }
 }
