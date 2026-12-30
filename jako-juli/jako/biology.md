@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One landing on eight sampling schedules
+
+When does the foot first touch the branch relative to a sensor tick? In the [earlier calculation](#where-is-the-foot-when-the-signal-arrives) the two clocks started together. We now shift contact by 0 to 0.875 ms in steps of 0.125 ms. Each pressure reading includes the unloaded part of its millisecond. The total impulse stays fixed.
+
+![Eight offsets from 0 to 0.875 ms. Six relay pulses precede release, one coincides with release and one follows it.](contact-phase.svg)
+
+The horizontal axis shows the delay to first touch. The vertical axis measures time **from touch** to the first rising pressure relay pulse. At 0.251 m/s in approach 1, the load ends at 20.5 ms. Shifting touch from 0.250 to 0.375 ms moves the pulse from 19.750 to 20.625 ms. At the latter reading, a gap of 0.0314 mm has opened.
+
+| Restitution | Timing category changed | Pulse both before and after release across offsets | Signal cost changed |
+|---|---:|---:|---:|
+| 0.25 | 0 | 0 | 840 |
+| 0.50 | 0 | 0 | 1,920 |
+| 1.00 | 2,590 | 2,010 | 2,980 |
+
+Each row covers both speed limits of 4,770 synthetic approaches. We distinguished load, exact release, separation and no pulse. Eight offsets sample the possibilities. The counts give no frequency for living birds.
+
+The upper speed in approach 1,514 kept the first pulse under load at all eight offsets. Yet the three pressure channels cost 38 to 48.5 units over 128 ms in the elastic case. After replenishment and evaporation, extra heat ranged from 0.00773 to 0.00987 J/kg and water loss from 0.000773 to 0.000987 mg/kg. The spread measures sensitivity to the sampling clock.
+
+Run [the exporter](tests/Measure-SupportEdge.ps1) with `-ContactPhase`. [Roderick and colleagues](https://pubmed.ncbi.nlm.nih.gov/31385573/) observed claw movements lasting 1–2 ms in Pacific parrotlets. That finding motivates checking time resolution. Our pressure clock, signal costs and cooling factors remain model assumptions without African grey calibration.
+
 ## Where is the foot when the signal arrives?
 
 The [contact model](src/HeatWaterBalance.cs) now follows both the foot and the moving branch from first touch. On the chart, green marks the loaded interval shown from 10 ms onward. **E** marks the first pulse emitted by the rising pressure channel, **A** its arrival at the relay, and **R** the first pulse emitted by the relay. Times start at first touch.

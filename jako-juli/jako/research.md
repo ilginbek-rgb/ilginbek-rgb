@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How fast should a link forget?
+
+Two predictions can disagree by 0.001 or by 0.5. Should both comparisons age the link between a sound and an object feature equally? In a [parallel estimate](src/SightForecast.cs), earlier evidence now retains a fraction 2^(−d²/4), where *d* is the probability difference between the forecasts with and without partial observations. At a difference of 0.5, 16 comparisons halve the earlier evidence. Near agreement, it fades much more slowly. Both reliability weights change only after scoring the complete observation.
+
+We used three sets of 32 orders. Each began with 128 encounters followed by [128 matched returns](#when-a-glimpse-reveals-nothing). The table counts orders where the new estimate had lower mean squared error than the previous one over the later block.
+
+| Earlier partial evidence | One partial result per new encounter | No new partial results |
+|---|---:|---:|
+| Balanced | 54/96 | 44/96 |
+| Only confirming | 18/96 | 79/96 |
+| Only contrary | 77/96 | 83/96 |
+
+After only confirming views, slow decay often kept a low weight on partial evidence even when balanced observations resumed. Neither method won across all conditions. These counts describe the selected orders, with no claim about statistical significance.
+
+Run [the replay](tests/Measure-PartialVisibility.ps1) with `-CommonReturns` and `-CompleteReturns` separately, each with and without `-ContrastClock`, using offsets 0, 32 and 8192. Compare the mean of `CheckedLoss` per order and history. [Pepperberg and Wilcox](https://pubmed.ncbi.nlm.nih.gov/10994837/) studied how earlier labels affected later colour learning in grey parrots. Our synthetic comparison asks how earlier evidence affects later forecasts. It cannot establish label learning or a biological forgetting rate.
+
 ## When a glimpse reveals nothing
 
 We repeated [the comparison of three histories](#how-long-does-earlier-visibility-matter) with the same sound cue, order of complete observations and two partial views per encounter. In the new block we left both partial views unresolved. An unknown outcome supplied no evidence for or against the cue. In the earlier comparison one partial result per encounter was available.

@@ -2426,23 +2426,27 @@ namespace Tunek
             Check(rows.Length==28620&&debt>0&&tail==20520,
                 "Hareketli dalda basınç sinyallerinin enerji, ısı ve su hesapları iki hız sınırında da kapanıyor");
         }
-        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric,bool trace=false){
+        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric,bool trace=false,double delayMs=0){
             var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
             var series=BreathingFeet(p,40);p.Observe(0,input);
             int first=0,emission=0,arrival=0;double impulse=0,after=0;
+            if(!(delayMs>=0&&delayMs<1)||symmetric&&delayMs!=0)throw new ArgumentOutOfRangeException("delayMs");
+            double onset=delayMs*.001;
+            var bin=new[]{input};
             for(int t=1;t<=128;t++){
                 double a=(t-1)*.001,b=t*.001;
-                double force=symmetric?contact.Impact.MeanLoad(contact.Duration,a,b):contact.MeanLoad(a,b);
+                double force=symmetric?contact.Impact.MeanLoad(contact.Duration,a,b):contact.SampleLoad(a-onset,b-onset);
                 if(force<0||force>40||force>contact.Peak+1e-12)throw new Exception("Pad load");
                 impulse+=force*(b-a);
-                SetDigitLoad(input,0,0,force/40);p.Observe(b,input);
+                SetDigitLoad(input,0,0,force/40);
+                if(!p.ObserveBins(p.Generation,t-1,1,bin))throw new Exception("Pressure bin");
                 var rise=p.RisingFoot(t,0);
                 if(emission==0&&rise.Emitted>0)emission=t;
                 if(arrival==0&&rise.Arrivals>0)arrival=t;
                 if(first==0&&rise.RelayPulses>0)first=t;
                 // The event belongs to the end of the sensor tick. Do
                 // not move it to the centre of its pressure interval.
-                if(trace&&b>=contact.Duration)for(int ch=0;ch<3;ch++){
+                if(trace&&(t-delayMs)*.001>=contact.Duration)for(int ch=0;ch<3;ch++){
                     var w=p.RawFoot(t,0,ch);
                     after+=w.Emitted+2*w.Arrivals+.5*w.RelayPulses;
                 }
@@ -2458,9 +2462,9 @@ namespace Tunek
                 throw new Exception("Signal balance");
             if(trace){
                 if(symmetric)throw new Exception("Different force profile");
-                var a=contact.At(emission*.001);
-                var b=contact.At(arrival*.001);
-                var c=contact.At(first*.001);
+                var a=contact.At(emission==0?0:(emission-delayMs)*.001);
+                var b=contact.At(arrival==0?0:(arrival-delayMs)*.001);
+                var c=contact.At(first==0?0:(first-delayMs)*.001);
                 return new[]{1000*contact.Duration,emission,arrival,first,
                     a.ForcePerKg,b.ForcePerKg,c.ForcePerKg,c.BodyM*1000,c.SupportM*1000,
                     c.BodyMps,c.SupportMps,c.DeflectionM*1000,c.ClearanceM*1000,
@@ -2472,7 +2476,32 @@ namespace Tunek
         // duration. Their timing differs except in the elastic control.
         static double[][] YieldingRows(){return ContactRows(false);}
         static double[][] SignalTimeRows(){return ContactRows(true);}
-        static double[][] ContactRows(bool trace){
+        static double[][] ContactPhaseRows(){return ContactRows(true,true);}
+        // Hold the collision fixed. Only the offset of first touch relative
+        // to the sampling clock changes. The eight offsets are a grid, not
+        // a probability distribution or bounds on all continuous phases.
+        static double[] ContactPhases(HeatWaterBalance.YieldingContact contact){
+            int loaded=0,edge=0,apart=0,quiet=0;
+            double first=129,last=0,largestGap=0,minCost=double.MaxValue,maxCost=0;
+            double minHeat=double.MaxValue,maxHeat=0,minWater=0,maxWater=double.MinValue;
+            for(int j=0;j<8;j++){
+                double delay=j*.125;
+                var r=ContactShape(contact,false,true,delay);
+                minCost=Math.Min(minCost,r[13]);maxCost=Math.Max(maxCost,r[13]);
+                minHeat=Math.Min(minHeat,r[15]);maxHeat=Math.Max(maxHeat,r[15]);
+                minWater=Math.Min(minWater,r[16]);maxWater=Math.Max(maxWater,r[16]);
+                if(r[3]==0){quiet++;continue;}
+                double ms=r[3]-delay;
+                first=Math.Min(first,ms);last=Math.Max(last,ms);
+                largestGap=Math.Max(largestGap,r[12]);
+                if(ms<r[0]){loaded++;if(r[6]<=0||r[12]!=0)throw new Exception("Unloaded");}
+                else if(ms==r[0]){edge++;if(r[6]!=0||r[12]!=0)throw new Exception("Release");}
+                else{apart++;if(r[6]!=0||r[12]<=0)throw new Exception("Gap");}
+            }
+            return new[]{1000*contact.Duration,loaded,edge,apart,quiet,last==0?0:first,last,
+                largestGap,minCost,maxCost,minHeat,maxHeat,minWater,maxWater};
+        }
+        static double[][] ContactRows(bool trace,bool phases=false){
             var rows=new List<double[]>();var work=ClosingWorkRows();
             foreach(double e in new[]{.25,.5,1.0}){
                 var seen=new Dictionary<double,double[]>();
@@ -2481,7 +2510,8 @@ namespace Tunek
                     double[] x;
                     if(!seen.TryGetValue(speed,out x)){
                         var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
-                        if(trace)x=ContactShape(c,false,true);
+                        if(phases)x=ContactPhases(c);
+                        else if(trace)x=ContactShape(c,false,true);
                         else{
                             var a=ContactShape(c,true);var b=ContactShape(c,false);
                             x=new[]{1000*c.Duration,1000*c.Centroid,c.Peak,c.Impact.ImpulsePerKg,
@@ -2491,13 +2521,37 @@ namespace Tunek
                         }
                         seen.Add(speed,x);
                     }
-                    rows.Add(new[]{i+1.0,edge,e,speed,x[0],x[1],x[2],x[3],x[4],x[5],x[6],x[7],
-                        x[8],x[9],x[10],x[11],x[12],x[13],x[14],x[15],x[16],x[17]});
+                    var row=new double[x.Length+4];
+                    row[0]=i+1;row[1]=edge;row[2]=e;row[3]=speed;
+                    Array.Copy(x,0,row,4,x.Length);rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void ContactPhaseChecks(){
+            var c=new HeatWaterBalance.YieldingContact(.31,-.15,1,.5,.01025,.25,2);
+            Check(c.SampleLoad(-1,0)==0&&Near(c.SampleLoad(-.003,.001),c.MeanLoad(0,.001)/4)&&
+                Near(c.SampleLoad(-.1,.1)*.2,c.Impact.ImpulsePerKg),
+                "İlk temastan önceki süre ortalamaya giriyor ve toplam itki değişmiyor");
+            int invalid=0;
+            foreach(double x in new[]{double.NaN,double.NegativeInfinity,.001,.1})
+                try{c.SampleLoad(x,.001);}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(invalid==4,"Boş, ters ve sonlu olmayan ölçüm aralıkları reddediliyor");
+            int crossing=0,edge=0,missing=0,different=0;
+            foreach(var r in ContactPhaseRows()){
+                if(r[5]+r[6]+r[7]+r[8]!=8||r[9]>r[10]||(r[8]==8)!=(r[10]==0)||
+                    (r[7]>0)!=(r[11]>0)||r[12]>r[13]||r[14]>r[15]||r[16]>r[17]||
+                    !Near(r[14],-10*r[17])||!Near(r[15],-10*r[16]))throw new Exception("Sampling phase");
+                if(r[5]>0&&r[7]>0)crossing++;
+                if(r[6]>0)edge++;
+                if(r[8]>0)missing++;
+                if(r[12]<r[13])different++;
+            }
+            Check(crossing>0&&edge>0&&missing>0&&different>0,
+                "Aynı temasın sekiz örnekleme fazında yük, ayrılma, atımsızlık ve enerji ayrı izleniyor");
+        }
         static void SignalTimeChecks(){
+            ContactPhaseChecks();
             var c=new HeatWaterBalance.YieldingContact(.3,-.15,1,.5,.012,.25,2);
             var peak=c.At(c.Compression);var end=c.At(c.Duration);var later=c.At(.020);
             Check(Near(peak.ForcePerKg,c.Peak)&&Near(peak.BodyMps,peak.SupportMps)&&!peak.LoadingEnded&&

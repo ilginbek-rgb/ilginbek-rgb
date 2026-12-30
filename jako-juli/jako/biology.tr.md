@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı inişin sekiz farklı zamanda örneklenmesi
+
+Ayak dala ilk değdiğinde algılayıcının ölçüm aralığının neresindeyiz? [Önceki hesapta](#sinyal-ulaştığında-ayak-nerede) iki saat birlikte başlıyordu. Şimdi ilk teması 0 ile 0,875 ms arasında 0,125 ms aralıklarla kaydırıyoruz. Her basınç ölçümü o milisaniyenin yüksüz bölümünü de içeriyor. Toplam itki değişmiyor.
+
+![İlk temasın sekiz farklı zamanında altı çıkış atımı yük kalkmadan önce, biri tam o anda, biri de sonrasında geliyor.](contact-phase.svg)
+
+Yatay eksen ilk temasın gecikmesini gösteriyor. Dikey eksende **temastan itibaren** basınç artışını ileten hücrenin ilk çıkış atımına kadar geçen süre var. Birinci yaklaşmada 0,251 m/s hızda yük 20,5 ms sonunda kalkıyor. Temasın gecikmesi 0,250 ms’den 0,375 ms’ye çıkınca atım 19,750 ms’den 20,625 ms’ye kayıyor. İkinci durumda atım geldiğinde 0,0314 mm boşluk açılmış durumda.
+
+| Geri sekme katsayısı | Atımın geldiği evre değişti | Hem yük varken hem ayrıldıktan sonra atım görüldü | Sinyal maliyeti değişti |
+|---|---:|---:|---:|
+| 0,25 | 0 | 0 | 840 |
+| 0,50 | 0 | 0 | 1.920 |
+| 1,00 | 2.590 | 2.010 | 2.980 |
+
+Her satırda 4.770 sayısal yaklaşmanın iki hız sınırını inceledik. Yükün sürdüğü, tam kalktığı ve yüzeylerin ayrıldığı anları ayrı tuttuk. Hiç atım oluşmamasını da ayrıca saydık. Sekiz zaman seçimi olasılıkların bir örneği. Bu sayılar canlı kuşlarda görülme sıklığı vermiyor.
+
+1.514 numaralı yaklaşmanın üst hızında tam esnek çarpışmayı ele aldık. Sekiz ölçümde de ilk atım yük varken geldi. Üç basınç kanalının 128 ms içindeki maliyeti ise 38 ile 48,5 birim arasında değişti. Enerji yenilendikten ve buharlaşma tamamlandıktan sonra ek ısı 0,00773–0,00987 J/kg, su kaybı 0,000773–0,000987 mg/kg aralığındaydı. Bu farklar hesabın ölçüm zamanına duyarlılığını gösteriyor.
+
+[Ölçüm betiğini](tests/Measure-SupportEdge.ps1) `-ContactPhase` ile çalıştırabilirsin. [Roderick ve ekibi](https://pubmed.ncbi.nlm.nih.gov/31385573/) küçük bir papağan türünde 1–2 ms süren pençe hareketleri gözlemledi. Bu bulgu zaman çözünürlüğünü incelememize gerekçe sağlıyor. Basınç ölçüm aralığı, sinyal maliyeti ve soğuma katsayıları model varsayımı. Bunları Afrika grisine ait ölçümlerle henüz doğrulamadık.
+
 ## Sinyal ulaştığında ayak nerede?
 
 [Temas modeli](src/HeatWaterBalance.cs) artık ilk değme anından itibaren hem ayağın hem de hareketli dalın konumunu izliyor. Grafik 10. milisaniyeden başlıyor. Yeşil alan yükün sürdüğü aralığı gösteriyor. **E** basınç artışını algılayan kanalın ilk atımı, **A** bu atımın aktarma hücresine ulaşması, **R** ise o hücrenin ilk çıkış atımı. Süreler ilk temastan itibaren ölçülüyor.

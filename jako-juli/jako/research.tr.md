@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir bağ ne hızla zayıflamalı?
+
+İki tahminin farkı 0,001 de olabilir, 0,5 de. İki karşılaştırmada da ses ile nesne özelliği arasındaki bağın geçmişi aynı hızda mı silikleşmeli? [Ayrı hesapta](src/SightForecast.cs) bir tahmin kısmi gözlemleri de kullanıyor, diğeri yalnız tam gözlemleri kullanıyor. İki olasılığın farkı *d* ise eski kanıtın 2^(−d²/4) kadarı korunuyor. Fark 0,5 olduğunda 16 karşılaştırmada eski kanıtın yarısı kalıyor. Tahminler birbirine yakınsa kayıp çok daha yavaş. Her iki güven ağırlığı da ancak tam gözlem puanlandıktan sonra güncelleniyor.
+
+Üç grupta 32’şer sıralama kullandık. Her birinde 128 karşılaşmayı [geçmişler arasında eşleştirilmiş 128 yeni karşılaşma](#kısa-bakıştan-bilgi-gelmezse) izledi. Tabloda yeni hesabın ikinci bölümde önceki hesaba göre daha düşük ortalama karesel hata verdiği sıralamaları saydık.
+
+| Önceki kısmi kanıt | Her yeni karşılaşmada bir kısmi sonuç | Yeni kısmi sonuç yok |
+|---|---:|---:|
+| Dengeli | 54/96 | 44/96 |
+| Yalnız doğrulayan | 18/96 | 79/96 |
+| Yalnız ters düşen | 77/96 | 83/96 |
+
+Başlangıçta yalnız doğrulayan sonuçlar görüldüğünde, sonradan dengeli gözlemler başlasa da yavaş zayıflama çoğu kez kısmi kanıtın ağırlığını düşük tuttu. Her koşulda üstün çıkan bir yöntem olmadı. Sayılar seçtiğimiz sıralamaları anlatıyor. İstatistiksel anlamlılık iddiası taşımıyor.
+
+[Karşılaştırmayı](tests/Measure-PartialVisibility.ps1) `-CommonReturns` ve `-CompleteReturns` ile ayrı ayrı, her birini `-ContrastClock` açık ve kapalı olarak, 0, 32 ve 8192 başlangıç değerleriyle çalıştırabilirsin. Her sıralama ve geçmiş için `CheckedLoss` ortalamasını karşılaştır. [Pepperberg ve Wilcox](https://pubmed.ncbi.nlm.nih.gov/10994837/) Afrika grilerinde önceki adların sonraki renk öğrenimine etkisini inceledi. Biz önceki kanıtın sonraki tahmine etkisini inceliyoruz. Bu hesap ad öğrenildiğini ya da biyolojik unutma hızını göstermiyor.
+
 ## Kısa bakıştan bilgi gelmezse
 
 [Üç farklı geçmişi](#eski-gözlemlerin-etkisi-ne-kadar-sürüyor) aynı ses ipucuyla yeniden karşılaştırdık. Tam gözlemlerin sırasını ve her karşılaşmadaki iki kısmi görüş fırsatını koruduk. Bu kez ikinci bölümde iki kısa bakış da belirsiz kaldı. Belirsizlik ses ipucunu destekleyen ya da çürüten bir kanıt sayılmadı. Önceki hesapta her karşılaşmada bir kısmi gözlem sonuç veriyordu.

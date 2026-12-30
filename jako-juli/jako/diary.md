@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A fraction of a millisecond
+
+We moved first touch through eight positions within one millisecond. The landing stayed the same, yet the first pressure signal could pass through the relay while the foot was loaded, at release or after separation. [The eight readings](biology.md#one-landing-on-eight-sampling-schedules) show how easily a single sample can mislead.
+
+We also tried [letting the difference between predictions determine how quickly earlier evidence fades](research.md#how-fast-should-a-link-forget). After a one-sided history the result depended on what became visible next. We kept both calculations separate from Jako’s decisions.
+
 ## 30 December 2026 · Is the foot still on the branch?
 
 In one simulated landing, the foot left the moving branch before the first pressure pulse passed through the relay. The gap was already 0.285 mm. At the higher approach speed, the relay fired while the foot still carried a load. [Follow the two signals](biology.md#where-is-the-foot-when-the-signal-arrives).

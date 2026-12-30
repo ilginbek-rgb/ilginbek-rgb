@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>1 · e = 1 · 0.251 m/s</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<text x="24" y="33" text-anchor="start" font-size="20" fill="#edf6fa">R (ms)</text>
+<text x="962" y="33" text-anchor="end" font-size="19" fill="#c4d2db">1 · e = 1 · 0.251 m/s</text>
+<rect x="98" y="128.0" width="847" height="240" rx="7" fill="#144441"/>
+<path d="M98 344.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="350.0" text-anchor="end" font-size="17" fill="#c2d6e1">19.750</text>
+<path d="M98 308.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="314.0" text-anchor="end" font-size="17" fill="#c2d6e1">19.875</text>
+<path d="M98 272.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="278.0" text-anchor="end" font-size="17" fill="#c2d6e1">20.000</text>
+<path d="M98 236.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="242.0" text-anchor="end" font-size="17" fill="#c2d6e1">20.125</text>
+<path d="M98 200.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="206.0" text-anchor="end" font-size="17" fill="#c2d6e1">20.250</text>
+<path d="M98 164.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="170.0" text-anchor="end" font-size="17" fill="#c2d6e1">20.375</text>
+<path d="M98 128.0H945" stroke="#f2d394" stroke-width="1.5"/>
+<text x="83" y="134.0" text-anchor="end" font-size="17" fill="#ffe3a2">20.500</text>
+<path d="M98 92.0H945" stroke="#38535d" stroke-width="1.5"/>
+<text x="83" y="98.0" text-anchor="end" font-size="17" fill="#c2d6e1">20.625</text>
+<path d="M150 355V272.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="150" cy="272.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="150" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.000</text>
+<path d="M256 355V308.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="256" cy="308.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="256" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.125</text>
+<path d="M362 355V344.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="362" cy="344.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="362" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.250</text>
+<path d="M468 355V92.0" stroke="#ffb478" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="468" cy="92.0" r="10" fill="#ffb478" stroke="#101f2a" stroke-width="2"/>
+<text x="468" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.375</text>
+<path d="M574 355V128.0" stroke="#ffe3a2" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="574" cy="128.0" r="10" fill="#ffe3a2" stroke="#101f2a" stroke-width="2"/>
+<text x="574" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.500</text>
+<path d="M680 355V164.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="680" cy="164.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="680" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.625</text>
+<path d="M786 355V200.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="786" cy="200.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="786" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.750</text>
+<path d="M892 355V236.0" stroke="#81e6cb" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="892" cy="236.0" r="10" fill="#81e6cb" stroke="#101f2a" stroke-width="2"/>
+<text x="892" y="389" text-anchor="middle" font-size="19" fill="#edf6fa">0.875</text>
+<text x="975" y="389" text-anchor="end" font-size="18" fill="#c2d6e1">ms</text>
+</g>
+</svg>

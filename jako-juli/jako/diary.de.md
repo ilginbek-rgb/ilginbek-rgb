@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Bruchteil einer Millisekunde
+
+Wir verschoben die erste Berührung innerhalb einer Millisekunde an acht verschiedene Stellen. Die Landung blieb gleich. Der erste Druckimpuls konnte die Schaltzelle unter Last, genau bei der Entlastung oder erst nach der Trennung verlassen. [Die acht Messungen](biology.de.md#eine-landung-mit-acht-abtastzeitpunkten) zeigen, wie leicht ein einzelner Messwert täuschen kann.
+
+Außerdem ließen wir [den Abstand zwischen zwei Vorhersagen bestimmen, wie schnell frühere Hinweise an Gewicht verlieren](research.de.md#wie-schnell-sollte-eine-verbindung-an-gewicht-verlieren). Nach einer einseitigen Vorgeschichte hing der Erfolg davon ab, was anschließend sichtbar wurde. Beide Berechnungen blieben von Jakos Entscheidungen getrennt.
+
 ## 30. Dezember 2026 · Steht der Fuß noch auf dem Ast?
 
 Bei einer simulierten Landung lagen bereits 0,285 mm zwischen Fuß und beweglichem Ast, als die Schaltzelle ihren ersten Impuls abgab. An der oberen Geschwindigkeitsgrenze desselben Anflugs trug der Fuß zu diesem Zeitpunkt noch Last. [Die beiden Signale im Zeitverlauf](biology.de.md#wo-ist-der-fuß-wenn-das-signal-ankommt) zeigen den Unterschied.

@@ -364,6 +364,12 @@ namespace Tunek
                     get{return Math.Max(0,Math.Min(1,(.03125+cross)/(.0625+square)));}
                 }
                 internal bool Contrasts {get{return square>1e-24;}}
+                // A probability difference of 0.5 spends one unit of
+                // evidence time. Smaller differences advance this clock
+                // quadratically. Only use with a single target comparison.
+                internal void LearnByContrast(Fit trial){
+                    if(trial.Contrasts)Learn(trial,1,Math.Pow(.5,trial.square/4));
+                }
                 internal double SignedWithPrior(double prior){
                     return Math.Max(-1,Math.Min(1,(prior+cross)/(1+square)));
                 }
@@ -456,7 +462,15 @@ namespace Tunek
             // A partial observation may inform the second prediction but
             // cannot decide how much that prediction should be trusted.
             readonly Dictionary<long,Fit> reliability=new Dictionary<long,Fit>();
-            double extendedLoss,checkedLoss,halfLoss;
+            // Parallel estimate. The amount of forgetting depends on the
+            // two forecasts, never on which one won the current comparison.
+            readonly Dictionary<long,Fit> byContrast=new Dictionary<long,Fit>();
+            internal double ContrastShare(int cue,int kind){
+                Fit f;byContrast.TryGetValue((long)cue*Kinds+kind,out f);
+                return f.Weight;
+            }
+            internal double LastContrastLoss {get;private set;}
+            double extendedLoss,checkedLoss,halfLoss,contrastLoss;
             internal long PartialContrasts {get;private set;}
             internal double CheckedError {get;private set;}
             internal double HalfError {get;private set;}
@@ -524,6 +538,7 @@ namespace Tunek
                     LastWithPartialLoss=extendedLoss/n;
                     LastHalfLoss=halfLoss/n;
                     LastCheckedLoss=checkedLoss/n;
+                    LastContrastLoss=contrastLoss/n;
                     HalfError+=(LastHalfLoss-HalfError)/Rechecked;
                     CheckedError+=(LastCheckedLoss-CheckedError)/Rechecked;
                     FullOnlyError+=(coherentLoss/n-FullOnlyError)/Rechecked;
@@ -543,6 +558,9 @@ namespace Tunek
                         Fit past;reliability.TryGetValue(u.Key,out past);
                         past.Learn(u.Comparison,1,TransferRetention);
                         reliability[u.Key]=past;PartialContrasts++;
+                        Fit scaled;byContrast.TryGetValue(u.Key,out scaled);
+                        scaled.LearnByContrast(u.Comparison);
+                        byContrast[u.Key]=scaled;
                     }
                     local.Learn(u.Evidence);
                     extended[u.Key]=local;
@@ -637,7 +655,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                extendedLoss=checkedLoss=halfLoss=0;reused=false;
+                extendedLoss=checkedLoss=halfLoss=contrastLoss=0;reused=false;
                 updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
@@ -697,6 +715,8 @@ namespace Tunek
                     halfLoss+=Loss((original+extra)*.5,hit);
                     double share=extra==original?.5:EvidenceShare(pendingBatch.cue,kind);
                     checkedLoss+=u.Comparison.Include(extra,original,hit,share);
+                    double scaled=extra==original?.5:ContrastShare(pendingBatch.cue,kind);
+                    contrastLoss+=Loss(original+scaled*(extra-original),hit);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);

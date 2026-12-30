@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir milisaniyenin içinde
+
+İlk temasın zamanını bir milisaniye içinde sekiz farklı noktaya kaydırdık. İniş aynı kaldı. Basınç sinyali aktarma hücresinden ayak hâlâ yük taşırken, yükün kalktığı anda ya da ayak daldan ayrıldıktan sonra çıkabildi. [Sekiz ölçüm](biology.tr.md#aynı-inişin-sekiz-farklı-zamanda-örneklenmesi) tek bir okumaya güvenmenin riskini gösteriyor.
+
+Ayrıca [iki tahmin arasındaki farkın eski kanıtın ne hızla zayıflayacağını belirlediği](research.tr.md#bir-bağ-ne-hızla-zayıflamalı) bir hesap denedik. Tek taraflı bir geçmişin ardından sonuç, bir sonraki aşamada nelerin görünür olduğuna bağlıydı. İki hesap da Jako’nun kararlarından ayrı tutuldu.
+
 ## 30 Aralık 2026 · Ayak hâlâ dalda mı?
 
 Bir iniş hesabında ilk basınç sinyali aktarma hücresinden çıktığında ayakla hareketli dal arasında 0,285 mm boşluk açılmıştı. Aynı yaklaşmanın üst hız sınırında ise sinyal çıktığı sırada ayak hâlâ yük taşıyordu. [İki sinyalin zaman çizelgesi](biology.tr.md#sinyal-ulaştığında-ayak-nerede) bu farkı gösteriyor.

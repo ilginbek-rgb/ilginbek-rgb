@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Landung mit acht Abtastzeitpunkten
+
+Wann berührt der Fuß den Ast zum ersten Mal im Verhältnis zum Takt des Sensors? In der [vorigen Rechnung](#wo-ist-der-fuß-wenn-das-signal-ankommt) begannen beide Uhren gleichzeitig. Jetzt verschieben wir den Kontaktbeginn in Schritten von 0,125 ms von 0 bis 0,875 ms. In jeden mittleren Druckwert geht auch der unbelastete Teil der Millisekunde ein. Der gesamte Kraftstoß bleibt gleich.
+
+![Bei acht verschiedenen Startzeiten liegen sechs Ausgangsimpulse vor der Entlastung, einer genau darauf und einer danach.](contact-phase.svg)
+
+Die waagerechte Achse zeigt die Verzögerung bis zur ersten Berührung. Die senkrechte Achse misst die Zeit **ab der Berührung** bis zum ersten Ausgangsimpuls der Schaltzelle für steigenden Druck. Bei Anflug 1 mit 0,251 m/s endet die Belastung nach 20,5 ms. Verschiebt sich der Kontaktbeginn von 0,250 auf 0,375 ms, verschiebt sich der Impuls von 19,750 auf 20,625 ms. Im zweiten Fall beträgt der Abstand bereits 0,0314 mm.
+
+| Stoßzahl | Wechsel der Kontaktphase beim Impuls | Impulse sowohl unter Last als auch nach Trennung | Signalkosten verändert |
+|---|---:|---:|---:|
+| 0,25 | 0 | 0 | 840 |
+| 0,50 | 0 | 0 | 1.920 |
+| 1,00 | 2.590 | 2.010 | 2.980 |
+
+Jede Zeile umfasst beide Geschwindigkeitsgrenzen von 4.770 simulierten Anflügen. Wir unterscheiden Belastung, den exakten Zeitpunkt der Entlastung, Trennung und das Ausbleiben des Impulses. Die acht Zeitpunkte sind eine Stichprobe möglicher Lagen im Sensortakt. Die Zahlen sagen nichts über die Häufigkeit bei lebenden Vögeln aus.
+
+Bei Anflug 1.514 an der oberen Geschwindigkeitsgrenze fiel der erste Impuls beim elastischen Stoß jedes Mal in die Belastungsphase. Die drei Druckkanäle verbrauchten über 128 ms zwischen 38 und 48,5 Einheiten. Nach dem Auffüllen der Reserven und der Verdunstung lag die zusätzliche Wärme bei 0,00773 bis 0,00987 J/kg und der Wasserverlust bei 0,000773 bis 0,000987 mg/kg. Die Streuung zeigt die Empfindlichkeit gegenüber dem Messtakt.
+
+Das [Messskript](tests/Measure-SupportEdge.ps1) mit `-ContactPhase` aufrufen. [Roderick und Kollegen](https://pubmed.ncbi.nlm.nih.gov/31385573/) beobachteten bei Sperlingspapageien Krallenbewegungen von 1–2 ms Dauer. Das gibt Anlass, die Zeitauflösung zu prüfen. Messtakt, Signalkosten und Kühlfaktoren bleiben Modellannahmen ohne Kalibrierung an Graupapageien.
+
 ## Wo ist der Fuß, wenn das Signal ankommt?
 
 Das [Kontaktmodell](src/HeatWaterBalance.cs) verfolgt ab der ersten Berührung die Positionen von Fuß und beweglichem Ast. Die Grafik beginnt bei 10 ms. Grün markiert die Zeit unter Last. **E** bezeichnet den ersten Impuls des Kanals für steigenden Druck, **A** seine Ankunft an der Schaltzelle und **R** den ersten Impuls, den die Schaltzelle selbst abgibt. Die Zeit zählt ab der ersten Berührung.

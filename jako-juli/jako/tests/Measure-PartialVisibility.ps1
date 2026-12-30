@@ -1,5 +1,5 @@
 # Selection of synthetic evidence in a test assembly. No devices or saved data.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,[switch]$ContrastClock,
     [ValidateRange(0,1000000)][int]$Offset=0)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -28,11 +28,14 @@ if (@($CommonReturns,$CompleteReturns,$Reliability | Where-Object { $_ }).Count 
     throw 'Choose one comparison.'
 }
 $second = $CommonReturns -or $CompleteReturns
+if ($ContrastClock -and !$second) { throw 'Choose CommonReturns or CompleteReturns with ContrastClock.' }
 if ($second) {
     $observed = $fit.GetProperty('LastCoherentLoss',$flags)
     $extra = $fit.GetProperty('LastWithPartialLoss',$flags)
-    $checked = $fit.GetProperty('LastCheckedLoss',$flags)
-    $weight = $fit.GetMethod('EvidenceShare',$flags)
+    $lossName = if ($ContrastClock) { 'LastContrastLoss' } else { 'LastCheckedLoss' }
+    $shareName = if ($ContrastClock) { 'ContrastShare' } else { 'EvidenceShare' }
+    $checked = $fit.GetProperty($lossName,$flags)
+    $weight = $fit.GetMethod($shareName,$flags)
 }
 if ($Reliability) {
     $half = $fit.GetProperty('HalfError',$flags)

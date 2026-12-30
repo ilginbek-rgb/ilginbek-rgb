@@ -694,6 +694,16 @@ namespace Tunek
                 double mid=(Math.PI/2)*(distance/phase)+half;
                 return Math.Sin(mid)*(half==0?1:Math.Sin(half)/half);
             }
+            // The sensor clock is independent of first touch. Include
+            // the unloaded part of the bin in its duration on both sides.
+            internal double SampleLoad(double start,double end){
+                Validate(start,"start",true);Validate(end,"end",true);
+                if(end<=start)throw new ArgumentOutOfRangeException("end");
+                if(start>=0)return MeanLoad(start,end);
+                if(end<=0)return 0;
+                double ratio=end>=-start?1/(1-start/end):(end/-start)/(1+end/-start);
+                return ratio*MeanLoad(0,end);
+            }
             internal double MeanLoad(double start,double end){
                 Validate(start,"start");Validate(end,"end");
                 if(end<=start)throw new ArgumentOutOfRangeException("end");

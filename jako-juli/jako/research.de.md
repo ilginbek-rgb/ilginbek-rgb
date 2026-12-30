@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie schnell sollte eine Verbindung an Gewicht verlieren?
+
+Zwei Vorhersagen können um 0,001 oder um 0,5 auseinanderliegen. Sollten beide Vergleiche die Verbindung zwischen Laut und Objektmerkmal gleichermaßen altern lassen? In einer [parallelen Rechnung](src/SightForecast.cs) bleibt von früheren Hinweisen der Anteil 2^(−d²/4) erhalten. Dabei ist *d* die Differenz der vorhergesagten Wahrscheinlichkeiten mit und ohne Teilbeobachtungen. Bei 0,5 halbiert sich der frühere Beitrag nach 16 Vergleichen. Bei fast gleichen Vorhersagen klingt er viel langsamer ab. Beide Zuverlässigkeitsgewichte ändern sich erst nach der Bewertung der vollständigen Beobachtung.
+
+Wir verwendeten drei Gruppen mit je 32 Reihenfolgen. Auf 128 Begegnungen folgten jeweils [128 neue, über alle Vorgeschichten abgestimmte Begegnungen](#wenn-ein-kurzer-blick-nichts-verrät). Die Tabelle zählt die Reihenfolgen, bei denen die neue Rechnung im zweiten Abschnitt einen kleineren mittleren quadratischen Fehler ergab als die bisherige.
+
+| Frühere Teilbeobachtungen | Ein Teilergebnis pro neuer Begegnung | Keine neuen Teilergebnisse |
+|---|---:|---:|
+| Ausgeglichen | 54/96 | 44/96 |
+| Nur bestätigend | 18/96 | 79/96 |
+| Nur widersprechend | 77/96 | 83/96 |
+
+Nach ausschließlich bestätigenden Beobachtungen blieb das Gewicht für Teilergebnisse beim langsamen Abklingen oft niedrig, selbst wenn wieder ausgeglichene Beobachtungen folgten. Kein Verfahren lag unter allen Bedingungen vorn. Die Zahlen beschreiben die gewählten Reihenfolgen ohne Anspruch auf statistische Signifikanz.
+
+[Das Skript](tests/Measure-PartialVisibility.ps1) getrennt mit `-CommonReturns` und `-CompleteReturns` aufrufen, jeweils mit und ohne `-ContrastClock` und mit den Startwerten 0, 32 und 8192. Pro Reihenfolge und Vorgeschichte den Mittelwert von `CheckedLoss` vergleichen. [Pepperberg und Wilcox](https://pubmed.ncbi.nlm.nih.gov/10994837/) untersuchten, wie sich frühere Bezeichnungen bei Graupapageien auf das spätere Lernen von Farbbezeichnungen auswirkten. Hier prüfen wir den Einfluss früherer Hinweise auf spätere Vorhersagen. Das belegt weder das Lernen einer Bezeichnung noch eine biologische Rate des Vergessens.
+
 ## Wenn ein kurzer Blick nichts verrät
 
 Wir wiederholten [den Vergleich der drei Vorgeschichten](#wie-lange-wirken-frühere-beobachtungen-nach) mit demselben Laut, derselben Reihenfolge vollständiger Beobachtungen und zwei kurzen Einblicken pro Begegnung. Diesmal blieben im zweiten Abschnitt beide Einblicke ungeklärt. Ein unbekanntes Ergebnis lieferte weder Hinweise für noch gegen den Laut. Im vorigen Vergleich lieferte pro Begegnung ein Einblick ein Ergebnis.
