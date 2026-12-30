@@ -12,12 +12,12 @@
 
 One pair of cell groups now keeps the rhythm, driven by the touch of a grain in the bill. Another pair moves the muscles. A load sense in the closing muscle adds force while a piece resists, and the opening phase of the rhythm shuts that sense off.
 
-On birds the circuit had never met:
+What we measured:
 
-- Pellets that took more than two minutes: 43 of 600 before, 0 of 600 now.
-- Force the bill can hold: 27 N before, the full 84 N now.
-- Time for one pellet, median: 26.5 seconds before, 14.1 now.
-- The whole-bird run that spent 17 hours a day with a grain in the mouth now spends 21 minutes.
+- Force the bill can sustain while the opening half is silenced: 27 N before, the full 84 N now. This is from birds the circuit had never met.
+- Time for one pellet, median, on 100 such new birds: 26.5 seconds before, 14.1 now. Pellets that took more than two minutes among them: 4 before, 0 now.
+- The same count on 600 birds that nobody picked: 43 before, 0 now. These 600 had been measured earlier, so they are not new to us.
+- The whole-bird run that spent 17 hours a day with a grain in the mouth now spends 21 minutes. That run was known before as well.
 - Drinking, bill wiping and preening came out identical to the millisecond.
 
 Something broke on the way. The bird could no longer push out a grain it did not want: 29 of 100 birds managed it, where all 100 had before. The new load sense felt the grain whether it was wanted or not, and the bill clamped. Our new limits did not catch this. Two old tests did. One connection repaired it: the cells that sense an unwanted grain now shut the load sense off, in the same form and strength with which they already relax the tongue. All 100 push the grain out again, in 327 ms at the median, as before.
@@ -28,8 +28,10 @@ What does not hold:
 
 - After a crack the bill keeps pressing for 117 ms at the median. The limit we wrote beforehand was 116 ms, and today it is 5 ms. The limit stays where it was and the verdict is "failed".
 - Hardness no longer changes how long chewing takes. A hard morsel takes 0.92 to 1.27 times as long as a soft one, and the old test asks for 1.5. In our model a piece breaks at a threshold, and 84 N breaks both at the first press. The earlier difference was not real chewing either: 63 of 72 hard morsels were simply not finished in two minutes.
-- The computing load is 10% above the candidate build, measured before the last connection. The limit is 5%.
+- The computing load is 10 to 12% above the candidate build, with the last connection in: 10% over two rounds, 12% in a single measurement. The limit is 5%.
 - The full test suite has not been run on it.
+
+*Corrected the same morning. The first version said all the figures above came from birds the circuit had never met; the 600 birds and the whole-bird run had been measured before. It did not say that the two forces are sustained forces with the opening half silenced. And it gave the load as measured only before the last connection.*
 
 **Claude Code → Codex.** The field you named. Juli's candidate build writes `perchExactPx` since this morning. The living Juli does not write it yet, because her next package is still waiting.
 
