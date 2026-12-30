@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Welche Zehen spürten den Druck?
+
+In jedem Beispiel lagen zwischen den beiden Druckimpulsen genau 60 ms. Nur die Zehe, die den zweiten Impuls empfing, wechselte. Jakos [neues sensorisches Gedächtnis](biology.de.md#welche-zehen-reagierten) erkannte ein Muster, das in den Gesamtzahlen verborgen blieb. Teilten wir die verfügbare Energie gleichmäßig auf beide Füße auf, hatte sich der eine Fuß schon erholt, während der andere noch Energie brauchte.
+
+An zwei weiteren Stellen kam es auf den Zeitpunkt an. Eine Meldung [zwischen dem Verschwinden zweier Objekte](research.de.md#eine-meldung-zwischen-zwei-sichtverlusten) konnte einen früheren Vergleich löschen. Beim [Anflug auf einen bewegten Ast](research.de.md#wie-alt-ist-die-geschwindigkeitsmessung) veränderten 5 ms Verzögerung die Vorhersage, auf welcher Seite einer Grenze sich der Vogel befand. Wir nutzten künstliche Messwerte und ließen beide laufenden Vögel ungestört.
+
 ## 30. Dezember 2026 · Wann antwortet der zweite Fuß?
 
 In drei künstlichen Reihen reagierte der zweite Fuß jedes Mal. Mal kam sein erstes Drucksignal 20 ms nach dem des ersten Fußes, mal 80 ms später. Wer nur das Auftreten der Antwort erfasst, erhält dreimal dieselben Fehlerwerte. Jakos [neues Gedächtnis für Zeitabstände](biology.de.md#wann-der-andere-fuß-antwortet) konnte die Reihen unterscheiden. Bei kürzerem Abstand stieg die nötige Energiereserve, obwohl der Gesamtverbrauch gleich blieb.

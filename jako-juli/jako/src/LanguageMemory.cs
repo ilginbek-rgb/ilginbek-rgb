@@ -619,15 +619,20 @@ namespace Tunek
                 word.Comparison==null||word.Field==null||word.Example!=null)return false;
             var prior=withdrawn[a.Class];
             if(!prior.Confirmed||prior.Last!=lastCapture||VisualClock.By(prior.Lost,word.At))return false;
-            Track remaining;
+            Track remaining=null;
             if(tracks.Count==0){
                 var priorB=withdrawn[b.Class];
                 if(!word.BothWithdrawn||!priorB.Confirmed||priorB.Last!=lastCapture||
                     VisualClock.By(priorB.Lost,word.At))return false;
             }else if(tracks.Count!=1||!tracks.TryGetValue(b.Class,out remaining)||!remaining.Confirmed||
-                remaining.Last!=lastCapture||remaining.ConfirmedAt>word.At)return false;
+                remaining.Last!=lastCapture||remaining.ConfirmedAt>word.At||remaining.Previous!=b)return false;
             int first=report[0].Class==a.Class?0:1;
-            return SameSurface(a,report[first])&&SameSurface(b,report[1-first]);
+            if(!SameSurface(a,report[first])||!SameSurface(b,report[1-first]))return false;
+            // See replaced the surviving track's descriptor. Only follow
+            // that exact replacement across an otherwise uninterrupted view.
+            // Keep the original field, comparison and word time unchanged.
+            if(remaining!=null)word.InterruptedCompanion=remaining.Item;
+            return true;
         }
         bool UnchangedOpening(SpeechEpisode item,RoomItem delayed){
             var original=item.InterruptedSurface;

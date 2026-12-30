@@ -54,7 +54,15 @@ namespace Tunek
         {
             // Index 0 on each side pools all opening masks on that side.
             readonly Evidence[] records=new Evidence[32];
-            int quiet,opening,remaining,side,group,first;
+            // A digit may rise on its own or with any of its neighbours.
+            // Use one Bernoulli outcome per digit per completed window.
+            readonly long[] digitHits=new long[32*4];
+            readonly double[] recentHits=new double[32*4];
+            int quiet,opening,remaining,side,group,first,followers;
+            Loss digitMean;
+            internal int LastDigits {get;private set;}
+            internal Loss? LastDigitLoss {get;private set;}
+            internal Loss? MeanDigitLoss {get{return Scored==0?(Loss?)null:digitMean;}}
             Loss prediction,mean,timingMean;
             bool score;
             internal long Completed {get;private set;}
@@ -67,6 +75,8 @@ namespace Tunek
             internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
+                followers=LastDigits=0;
+                LastDigitLoss=null;
                 Last=LastTiming=null;
             }
             internal void Tick(int left,int right,bool endOfSample=true){
@@ -75,7 +85,8 @@ namespace Tunek
                 int input=left|(right<<4);
                 quiet=input==0?Math.Min(QuietMs,quiet+1):0;
                 if(remaining>0){
-                    if(first==0&&(side==0?right:left)!=0)first=HorizonMs-remaining+1;
+                    followers|=side==0?right:left;
+                    if(first==0&&followers!=0)first=HorizonMs-remaining+1;
                     if(--remaining==0)Complete();
                     return;
                 }
@@ -90,7 +101,26 @@ namespace Tunek
                 score=records[group].Trials>0;
                 prediction=new Loss{Pooled=records[side].Probability,ByLead=records[group].Probability,
                     Recent=records[group].Recent};
-                first=0;remaining=HorizonMs;
+                followers=first=0;remaining=HorizonMs;
+            }
+            void RecordDigits(){
+                var digits=new Loss();
+                LastDigits=followers;LastDigitLoss=null;
+                for(int d=0;d<4;d++){
+                    int global=side*4+d,local=group*4+d;
+                    int y=(followers>>d)&1;
+                    if(score){
+                        digits.Pooled+=Square((1.0+digitHits[global])/(2.0+records[side].Trials)-y);
+                        digits.ByLead+=Square((1.0+digitHits[local])/(2.0+records[group].Trials)-y);
+                        digits.Recent+=Square((1+recentHits[local])/(2+records[group].Weight)-y);
+                    }
+                    digitHits[global]+=y;digitHits[local]+=y;
+                    recentHits[local]=recentHits[local]*Retain+y;
+                }
+                if(!score)return;
+                digits.Pooled*=.25;digits.ByLead*=.25;digits.Recent*=.25;
+                LastDigitLoss=digits;
+                digitMean.Include(digits,Scored);
             }
             void Complete(){
                 LastDelay=first;
@@ -110,6 +140,7 @@ namespace Tunek
                     LastTiming=timing;
                     timingMean.Include(timing,Scored);
                 }
+                RecordDigits();
                 records[side].Add(first,false);records[group].Add(first,true);
                 Completed++;
             }

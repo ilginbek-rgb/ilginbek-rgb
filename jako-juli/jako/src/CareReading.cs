@@ -344,7 +344,9 @@ namespace Tunek
                 "\nTahmin hatası (0 en iyi) · Ayak / ilk parmak grubu / yakın geçmiş · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,memory.Scored)+string.Format(Tr,
                 "\nİlk yanıt zamanı · 1–125 ms ortalama hata · {0:0.000} / {1:0.000} / {2:0.000}",
-                memory.MeanTiming.Value.Pooled,memory.MeanTiming.Value.ByLead,memory.MeanTiming.Value.Recent);
+                memory.MeanTiming.Value.Pooled,memory.MeanTiming.Value.ByLead,memory.MeanTiming.Value.Recent)+
+                string.Format(Tr,"\nDiğer ayağın dört parmağı · ortalama hata · {0:0.000} / {1:0.000} / {2:0.000}",
+                    memory.MeanDigitLoss.Value.Pooled,memory.MeanDigitLoss.Value.ByLead,memory.MeanDigitLoss.Value.Recent);
         }
         static string PairLine(ToeSequence sequence){
             var loss=sequence.MeanPair;

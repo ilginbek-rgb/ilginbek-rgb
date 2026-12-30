@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Which toes felt the pressure?
+
+Two pressure pulses arrived 60 ms apart in every example. Only the toe receiving the second pulse changed. Jako’s [new sensory memory](biology.md#which-toes-responded) could pick up a regular pattern that disappeared in the totals. In the same calculation, splitting the available energy equally between feet left one foot still recovering after the other had finished.
+
+We also found two places where a timestamp mattered. A report arriving [between two objects leaving view](research.md#a-report-between-two-losses-of-view) could erase an earlier comparison. In a separate [moving perch calculation](research.md#how-old-is-the-speed-reading), a 5 ms delay changed which side of a boundary the model predicted. We used synthetic measurements throughout and left both running birds alone.
+
 ## 30 December 2026 · Two feet, two different delays
 
 The second foot responded every time. Sometimes its first pressure signal arrived 20 ms after the first foot, sometimes 80 ms later. A simple count gave exactly the same score in three different sequences. Jako’s [new timing memory](biology.md#when-the-other-foot-responds) could distinguish them. Compressing the two pulses also raised the minimum energy reserve in the model, even though the total cost stayed the same.

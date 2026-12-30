@@ -10,6 +10,36 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Zehen reagierten?
+
+Das [Modell für beide Füße](src/ToeSequence.cs) berechnet jetzt für jede Zehe am anderen Fuß eine eigene Antwortwahrscheinlichkeit. Innerhalb von 125 ms können mehrere Zehen reagieren. Jede zählt einmal. Bleibt ein vollständig beobachtetes Zeitfenster still, gehen vier negative Beobachtungen ein. Eine Messlücke verwirft den gesamten Versuch. Die [Anzeige](src/CareReading.cs) zeigt den mittleren quadratischen Fehler der vier Wahrscheinlichkeiten. Jede Vorhersage wird vor dem Lernen bewertet. Die Bewertung steuert keine Bewegung.
+
+In [480 künstlichen Versuchen mit `-AcrossDigits`](tests/Measure-ToeSequence.ps1) reagierte der andere Fuß immer nach 60 ms. Den Druck nahm die dritte oder vierte Zehe auf. Die bisherigen Fehlerwerte für das Auftreten und den Zeitpunkt der Antwort waren in allen drei Reihen identisch. Kleinere Werte in der Tabelle bedeuten bessere Vorhersagen darüber, **welche Zehen** reagierten. Die ersten vier Ereignisse jeder Reihe liefern die ersten Erfahrungswerte.
+
+| Ereignisse 81–160 | Nur erster Fuß | Erster Fuß und erste aktive Zehen | Mehr Gewicht auf jüngeren Erfahrungen |
+|---|---:|---:|---:|
+| Durchgehend gleich | 0,127 | 0,001 | 0,015 |
+| Umkehr nach Ereignis 80 | 0,127 | 0,248 | 0,090 |
+| Umkehr alle vier Ereignisse | 0,127 | 0,130 | 0,149 |
+
+Die [Energiebilanz](src/HeatWaterBalance.cs) verwendet dieselben Drucksignale. Pro Fuß entstanden 13 Impulse im Relais. Die Gesamtkapazität betrug 512 Einheiten. Pro Millisekunde konnten höchstens 1,5 Einheiten bei 75 % Wirkungsgrad ersetzt werden. Eine Einheit entspricht hier 1/4096 J/kg.
+
+![Nach 250 ms ist der gemeinsame Speicher voll. Den beiden getrennten Speichern fehlen zusammen noch 19,25 Einheiten.](foot-reserves.svg)
+
+Die Kurven zeigen, wie viel Energie nach jeder Millisekunde noch fehlt. Die senkrechten Linien markieren die ersten Impulse im Relais. Bei A greifen beide Füße auf denselben Speicher zu. Bei B erhält jeder Fuß die Hälfte der Kapazität und der Ladeleistung. Der andere Fuß kann einen ungenutzten Anteil dann nicht übernehmen.
+
+| Nach 250 ms | A · Gemeinsam | B · Getrennt |
+|---|---:|---:|
+| Signalkosten in Einheiten | 229 | 229 |
+| Energiezufuhr über dem Grundbedarf in Einheiten | 305,33 | 279,67 |
+| Restdefizit in Einheiten | 0 | 19,25 |
+| Gespeicherte Wärme in J/kg | 0,26204 | 0,26048 |
+| Nettowassergewinn in mg/kg | 0,00932 | 0,00853 |
+
+Dem zweiten Fuß fehlten noch 19,25 Einheiten. Bei 75 % Wirkungsgrad wären dafür weitere 25,67 Einheiten nötig. Die scheinbare Ersparnis entsteht, weil die Rechnung vor der vollständigen Erholung endet. Grundumsatz und Verdunstung gehen jeweils einmal für den ganzen Körper ein. Der Lernaufwand bleibt ausgeklammert.
+
+[Blaugenick-Sperlingspapageien passten ihren Griff an unterschiedliche Oberflächen an](https://elifesciences.org/articles/46415). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust durch Verdunstung gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Wie sich die Energieversorgung bei Graupapageien auf beide Füße verteilt, bleibt offen. Beide Anordnungen und ihre Parameter sind Modellannahmen.
+
 ## Wann der andere Fuß antwortet
 
 Die [bisherige Berechnung](src/ToeSequence.cs) fragte, ob der andere Fuß innerhalb von 125 ms reagiert. Jetzt schätzt das Modell für jede Millisekunde von 1 bis 125, wie wahrscheinlich bis dahin eine Antwort ist. Es zählt nur das erste Signal für steigenden Druck nach der anfänglichen Druckprobe. Eine Messlücke verwirft den laufenden Versuch. Jede Vorhersage beruht ausschließlich auf früheren, abgeschlossenen Ereignissen. Die [Anzeige](src/CareReading.cs) zeigt die Mittelwerte der Sitzung. Die Bewegungswahl hat keinen Zugriff auf die Fehlerwerte.

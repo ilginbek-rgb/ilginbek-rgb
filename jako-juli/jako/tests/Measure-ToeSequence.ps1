@@ -1,15 +1,15 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($AcrossFeet -or $AcrossTiming) {
+    if ($AcrossFeet -or $AcrossTiming -or $AcrossDigits) {
         $result = [ordered]@{
             Series = @('Stable','Reversal','Balanced')[[int]$row[0]]
             Event = [int]$row[1]
@@ -22,7 +22,7 @@ foreach ($row in $probe.Invoke($null, @())) {
             GroupLoss = $(if ($row[8] -ge 0) { $row[8] })
             RecentLoss = $(if ($row[9] -ge 0) { $row[9] })
         }
-        if ($AcrossTiming) {
+        if ($AcrossTiming -or $AcrossDigits) {
             $result.SideTime = $(if ($row[10] -ge 0) { $row[10] })
             $result.GroupTime = $(if ($row[11] -ge 0) { $row[11] })
             $result.RecentTime = $(if ($row[12] -ge 0) { $row[12] })
@@ -32,6 +32,20 @@ foreach ($row in $probe.Invoke($null, @())) {
             $result.StoredJPerKg = $row[16]
             $result.WaterChangeMgPerKg = $row[17]
             $result.DirectCost = $row[18]
+            if ($AcrossDigits) {
+                $result.OtherDigitMask = [int]$row[19]
+                $result.SideDigits = $(if ($row[20] -ge 0) { $row[20] })
+                $result.GroupDigits = $(if ($row[21] -ge 0) { $row[21] })
+                $result.RecentDigits = $(if ($row[22] -ge 0) { $row[22] })
+                $result.LeftMinimum = $row[23]
+                $result.RightMinimum = $row[24]
+                $result.LeftDebt = $row[25]
+                $result.RightDebt = $row[26]
+                $result.SplitInput = $row[27]
+                $result.SplitHeatJPerKg = $row[28]
+                $result.SplitWaterMgPerKg = $row[29]
+                $result.SplitDebt = $row[30]
+            }
         } else {
             $result.InputAboveBaseline = $row[10]
             $result.StoredJPerKg = $row[11]

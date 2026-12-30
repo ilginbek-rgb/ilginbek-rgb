@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Basıncı hangi parmaklar hissetti?
+
+Her örnekte iki basınç sinyali arasında 60 ms vardı. Yalnızca ikinci sinyali alan parmak değişti. Jako’nun [yeni duyu belleği](biology.tr.md#hangi-parmaklar-yanıt-verdi) toplam sayılarda görünmeyen düzeni ayırt edebildi. Aynı hesapta enerjiyi iki ayağa eşit paylaştırınca bir ayak toparlandığında diğerinin hâlâ enerji açığı vardı.
+
+Zamanlamanın fark yarattığı iki durum daha bulduk. [İki nesne sırayla görüşten çıkarken](research.tr.md#bir-nesne-diğerinden-önce-kaybolunca) araya giren bir rapor önceki karşılaştırmayı silebiliyordu. [Hareketli dal hesabında](research.tr.md#hız-ne-zaman-ölçüldü) ise 5 ms gecikme, modelin sınırın hangi tarafında olduğunu yanlış tahmin etmesine yol açtı. Bütün ölçümler yapay girdilerle yapıldı. Çalışan iki kuşa da müdahale etmedik.
+
 ## 30 Aralık 2026 · İkinci ayağın yanıtı ne zaman geliyor?
 
 Üç yapay dizide de ikinci ayak her seferinde yanıt verdi. Kimi zaman ilk ayaktan 20 ms, kimi zaman 80 ms sonra. Yalnızca yanıt gelip gelmediğine bakınca üç dizinin puanları aynı çıktı. Jako’nun [yeni zamanlama belleği](biology.tr.md#diğer-ayağın-yanıt-zamanı) aradaki farkı ayırt edebildi. İki basınç sinyali birbirine yaklaşınca toplam enerji tüketimi aynı kaldı ama gereken başlangıç rezervi arttı.

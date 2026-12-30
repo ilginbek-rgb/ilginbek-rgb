@@ -10,6 +10,36 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which toes responded?
+
+The [two-foot predictor](src/ToeSequence.cs) now estimates a separate probability for each toe on the other foot. Any number of toes may respond during the 125 ms window. Each counts once. A complete window with no response supplies four negative observations. A gap cancels the entire window. The [panel](src/CareReading.cs) reports the average squared probability error across the four toes. The prediction is scored before learning and does not direct movement.
+
+In [480 synthetic trials with `-AcrossDigits`](tests/Measure-ToeSequence.ps1), the other foot always responded after 60 ms. Its third or fourth toe took the load. The old scores for response and timing were identical across all three sequences. Lower values in the table mean better predictions of **which** toes responded. The first four events in each sequence establish a history.
+
+| Events 81–160 | First foot alone | First foot and starting toes | More weight on recent matches |
+|---|---:|---:|---:|
+| Same pattern throughout | 0.127 | 0.001 | 0.015 |
+| Reversed after event 80 | 0.127 | 0.248 | 0.090 |
+| Reversed every four events | 0.127 | 0.130 | 0.149 |
+
+The [energy calculation](src/HeatWaterBalance.cs) uses the same pressure signals. The two feet produced 13 relay spikes each. We fixed the combined capacity at 512 units and the maximum restoration rate at 1.5 units per millisecond, with 75% efficiency. One unit is 1/4096 J/kg in this example.
+
+![After 250 ms the shared reserve is full. Two separate reserves still lack 19.25 units in total.](foot-reserves.svg)
+
+The chart shows the amount still to restore after each millisecond. The vertical marks locate the first relay spikes. A lets both feet draw on the same reserve. B splits both capacity and recharge equally. In B, unused capacity on one side cannot help the other.
+
+| At 250 ms | A · Shared | B · Split |
+|---|---:|---:|
+| Signal cost, units | 229 | 229 |
+| Energy supplied above baseline, units | 305.33 | 279.67 |
+| Still to restore, units | 0 | 19.25 |
+| Stored heat, J/kg | 0.26204 | 0.26048 |
+| Net water gain, mg/kg | 0.00932 | 0.00853 |
+
+The second foot still owed 19.25 units. At 75% efficiency, it would take another 25.67 input units to replace them. The apparent saving comes from stopping the calculation before recovery ends. Both calculations apply baseline metabolism and evaporation once. They omit the cost of learning.
+
+[Pacific parrotlets adjusted their grip on different surfaces](https://elifesciences.org/articles/46415). [Two Australian parrot species were studied for metabolic rate and evaporative water loss](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study establishes how African grey feet share an energy supply. The two arrangements and their parameters are hypotheses for comparison.
+
 ## When the other foot responds
 
 The [earlier estimate](#learning-across-the-two-feet) asked whether the other foot would respond within 125 ms. The [new estimate](src/ToeSequence.cs) asks that question at each millisecond from 1 through 125. It records only the first rising relay signal after the opening pressure sample. A gap cancels the observation. Each prediction uses only previous completed events. The [panel](src/CareReading.cs) reports the session averages. No motor decision reads these scores.

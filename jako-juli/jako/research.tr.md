@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir nesne diğerinden önce kaybolunca
+
+[Alex’in iki nesneyi karşılaştırdığı çalışma](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve *The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) bizi daha dar bir soruya yöneltti. Sözcük başladığında görünen iki nesne bellekte birlikte kalabiliyor mu?
+
+İlk nesne sözcük başladıktan 250 ms sonra, ikincisi 375 ms sonra görüşten çıktı. Arada, sözcükten önce alınmış bir ölçüm gecikmeli ulaştı. Kalan nesnenin kaydı aynı özellikleri taşıyan yeni bir kayıtla değişti. [Bellek](src/LanguageMemory.cs) hâlâ eski kayda bağlıydı. 875. milisaniyede gelen ikinci uyumlu rapor karşılaştırmayı siliyordu. Şimdi yalnızca aynı kaydın kesintisiz devamı doğrulanırsa ve iki yüzey de eşleşirse bağ yeni kayda aktarılıyor. İlk gözlemin zamanı korunuyor.
+
+[1.152 durumu `-BetweenLoss` ile dışa aktar](tests/Measure-SightForecast.ps1). 24 karşılaştırma korundu. Diğer 1.128 sonuç değişmedi. Gecikmeli 552 kontrolün hiçbirine karşılaştırma puanı verilmedi. Görüşten çıkan nesneler görünür sayılmadı. Burada ölçülen, gözlemin bellekteki sürekliliği. Sözcüğün anlaşılıp anlaşılmadığı sınanmadı.
+
+## Hız ne zaman ölçüldü?
+
+[Sevda papağanları sallanan bir dala konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Önceki hesapta](#yuvarlanmış-konumlardan-hız-tahmini) hızın rapor ulaştığı anda ölçüldüğünü varsaymıştık. Bu kez önce ölçüm anına kadar olan hareketi hesaplıyoruz. Kalan sürede 400 piksel/s²’ye kadar ek ivmeye yer bırakıyoruz. Ölçümün yaşı incelenen sürenin uzunluğuyla sınırlı.
+
+[Her iki gecikmeyi `-AgedSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Her satır 75.600 yapay yaklaşmada kabul edilen güncelleme sayısını gösteriyor. Ölçüm zamanı hesaba katıldığında sınır geçildikten sonra gelen hiçbir güncelleme kabul edilmedi.
+
+| Ölçümün en yüksek yaşı | 1 piksel/s | 2 piksel/s | 4 piksel/s | 8 piksel/s |
+|---|---:|---:|---:|---:|
+| 0 ms | 25.220 | 25.210 | 25.184 | 25.188 |
+| 2 ms | 25.216 | 25.212 | 25.190 | 25.186 |
+| 5 ms | 25.202 | 25.180 | 25.186 | 25.170 |
+
+5 ms önce ölçülen hızı güncel sayınca en hassas iki çözünürlüğün her birinde ikişer geç güncelleme kabul edildi. Bir örnekte tahmini açıklık +0,001558 piksel, gerçek açıklık −0,000248 pikseldi. Bu fark bir pikselin çok altında. Ekrandaki görünür sıçramayı açıklamıyor. Canlı uçuş denetimi değişmedi.
+
 ## Her iki nesne de görüşten çıkınca
 
 *The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) nesneler arası karşılaştırmaları ele alıyor. [Pepperberg, Alex’in nesnelerdeki benzerlik ve farklılıkları ayırt edişini inceledi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Burada daha dar bir soruya baktık. Sözcük başladığında iki nesne de görüşte miydi?

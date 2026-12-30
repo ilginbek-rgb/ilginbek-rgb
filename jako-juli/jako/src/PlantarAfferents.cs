@@ -181,16 +181,18 @@ namespace Tunek
         }
         // Same raw rising relay as Opposite.Tick. Fixed and adapting
         // synapses are separate comparisons, not additional direct pulses.
-        internal ReleaseWindow RisingTick(long tick){
-            var result=new ReleaseWindow();
-            for(int foot=0;foot<2;foot++){
-                var w=ReleaseTick(tick,foot,1);
-                result.Emitted+=w.Emitted;
-                result.Arrivals+=w.Arrivals;
-                int mask=history[((int)((tick-1)%WindowMs)*2+foot)*Channels+1];
-                for(;mask!=0;mask>>=1)result.RelayPulses+=mask&1;
-            }
+        internal ReleaseWindow RisingFoot(long tick,int foot){
+            var w=ReleaseTick(tick,foot,1);
+            var result=new ReleaseWindow{Emitted=w.Emitted,Arrivals=w.Arrivals};
+            int mask=history[((int)((tick-1)%WindowMs)*2+foot)*Channels+1];
+            for(;mask!=0;mask>>=1)result.RelayPulses+=mask&1;
             return result;
+        }
+        internal ReleaseWindow RisingTick(long tick){
+            var a=RisingFoot(tick,0);
+            var b=RisingFoot(tick,1);
+            a.Emitted+=b.Emitted;a.Arrivals+=b.Arrivals;a.RelayPulses+=b.RelayPulses;
+            return a;
         }
         // The last two evicted ticks can still contribute to the first
         // samples inside the window. Keep only the tonic arrival tail.

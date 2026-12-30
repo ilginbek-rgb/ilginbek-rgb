@@ -10,6 +10,36 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi parmaklar yanıt verdi?
+
+[İki ayağın sinyallerini izleyen model](src/ToeSequence.cs) artık diğer ayaktaki her parmak için ayrı bir yanıt olasılığı hesaplıyor. 125 ms içinde birden fazla parmak yanıt verebiliyor. Her parmak bir kez sayılıyor. Süre boyunca hiç yanıt gelmezse dört parmağın da sessiz kaldığı kaydediliyor. Ölçüm kesilirse o olay sayılmıyor. [Panel](src/CareReading.cs) dört parmağın ortalama karesel tahmin hatasını gösteriyor. Her tahmin sonuç öğrenilmeden önce puanlanıyor. Puanlar hareket seçimine girmiyor.
+
+[`-AcrossDigits` ile incelenen 480 yapay olayda](tests/Measure-ToeSequence.ps1) diğer ayak her seferinde 60 ms sonra yanıt verdi. Basıncı üçüncü ya da dördüncü parmak aldı. Yanıtın varlığı ve zamanlaması için önceki puanlar üç dizide de aynıydı. Aşağıdaki tabloda düşük değer, **hangi parmakların** yanıt verdiğinin daha iyi tahmin edildiğini gösteriyor. Her dizideki ilk dört olay geçmiş bilgisi sağlıyor.
+
+| 81–160. olaylar | Yalnızca ilk ayak | İlk ayak ve başlangıçtaki parmaklar | Yakın geçmişe daha çok ağırlık |
+|---|---:|---:|---:|
+| Düzen sabit | 0,127 | 0,001 | 0,015 |
+| 80. olaydan sonra tersine dönüyor | 0,127 | 0,248 | 0,090 |
+| Her dört olayda bir tersine dönüyor | 0,127 | 0,130 | 0,149 |
+
+[Enerji hesabı](src/HeatWaterBalance.cs) aynı basınç sinyallerini kullanıyor. Her ayakta 13 sinir atımı oluştu. Toplam kapasiteyi 512 birim, en yüksek geri kazanım hızını milisaniyede 1,5 birim ve verimi %75 aldık. Bu örnekte bir birim 1/4096 J/kg.
+
+![250 ms sonunda ortak rezerv doldu. İki ayrı rezervin toplam açığı 19,25 birim kaldı.](foot-reserves.svg)
+
+Grafik her milisaniyenin sonunda kalan enerji açığını gösteriyor. Dikey çizgiler her ayağın ilk sinir atımını işaretliyor. A’da iki ayak aynı rezervi kullanıyor. B’de kapasite ve geri kazanım hızı iki ayağa eşit bölünüyor. Bu durumda bir ayağın kullanmadığı payı diğer ayak kullanamıyor.
+
+| 250 ms sonunda | A · Ortak | B · Ayrı |
+|---|---:|---:|
+| Sinyallerin maliyeti, birim | 229 | 229 |
+| Temel gereksinimin üstünde sağlanan enerji, birim | 305,33 | 279,67 |
+| Kalan açık, birim | 0 | 19,25 |
+| Depolanan ısı, J/kg | 0,26204 | 0,26048 |
+| Net su kazanımı, mg/kg | 0,00932 | 0,00853 |
+
+İkinci ayaktaki 19,25 birimlik açığı %75 verimle kapatmak için 25,67 birim daha enerji gerekiyor. Görünürdeki tasarruf, hesabın toparlanma tamamlanmadan bitmesinden kaynaklanıyor. Her iki hesapta da temel metabolizma ve buharlaşma gövde için bir kez hesaba katıldı. Öğrenmenin enerji maliyeti dışarıda kaldı.
+
+[Pasifik papağancıklarının farklı yüzeyleri kavrayışı](https://elifesciences.org/articles/46415) ve [iki Avustralya papağanı türünün metabolizma hızıyla buharlaşma yoluyla su kaybı](https://pubmed.ncbi.nlm.nih.gov/29440360/) araştırıldı. Bu çalışmalar Afrika grisinin ayakları arasında enerjinin nasıl paylaşıldığını göstermiyor. Buradaki iki düzen ve sayısal değerler karşılaştırma için seçilmiş varsayımlar.
+
 ## Diğer ayağın yanıt zamanı
 
 [Önceki hesap](src/ToeSequence.cs) diğer ayaktan 125 ms içinde yanıt gelip gelmeyeceğini tahmin ediyordu. Şimdi 1. milisaniyeden 125. milisaniyeye kadar her adımda o ana dek yanıt gelme olasılığı hesaplanıyor. İlk basınç örneğinin ardından diğer ayakta basınç artışını bildiren ilk sinyal sayılıyor. Ölçüm kesilirse yarım kalan olay iptal ediliyor. Tahmin yalnızca daha önce tamamlanmış olaylara dayanıyor. [Panel](src/CareReading.cs) oturum ortalamalarını gösteriyor. Bu puanlar hareket seçimine girmiyor.

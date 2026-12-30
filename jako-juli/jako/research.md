@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A report between two losses of view
+
+[Alex’s comparisons of two objects](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) motivate a narrower software question. Can the model keep the pair that was visible when a word began?
+
+The first object left view 250 ms after onset, the second at 375 ms. Between those moments a delayed report from before the word replaced the remaining object's measurement with an identical one. The [memory](src/LanguageMemory.cs) still pointed to the old measurement. Another matching report at 875 ms then erased the comparison. The memory now follows a replacement only if it directly succeeds the tracked measurement and both surfaces still match. The original observation time stays fixed.
+
+[Export 1,152 cases with `-BetweenLoss`](tests/Measure-SightForecast.ps1). We recovered 24 comparisons and left 1,128 outcomes unchanged. All 552 delayed controls withheld credit. Neither hidden object regained visibility. This test measures continuity of evidence, without testing word comprehension.
+
+## How old is the speed reading?
+
+[Lovebirds adjusted approach speed when landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). Our [earlier calculation](#estimating-speed-from-rounded-positions) assumed a speed reading at delivery. Here we estimate the motion up to the actual reading, then allow up to 400 px/s² of extra acceleration for the remaining interval. The reading can be no older than the interval itself.
+
+[Export both delays with `-AgedSpeed`](tests/Measure-SupportEdge.ps1). Each row counts accepted updates in 75,600 synthetic approaches. None came after the crossing when the timestamp was used.
+
+| Maximum age | 1 px/s | 2 px/s | 4 px/s | 8 px/s |
+|---|---:|---:|---:|---:|
+| 0 ms | 25,220 | 25,210 | 25,184 | 25,188 |
+| 2 ms | 25,216 | 25,212 | 25,190 | 25,186 |
+| 5 ms | 25,202 | 25,180 | 25,186 | 25,170 |
+
+Treating the 5 ms old measurement as current admitted two late updates at each of the two finest resolutions. In one example the estimated gap was +0.001558 px while the actual gap was −0.000248 px. This is a subpixel boundary case. It does not explain a visible jump in the running simulation. No flight control changed.
+
 ## When both objects leave view
 
 [Chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) discuss comparisons between objects. [Pepperberg tested Alex on similarities and differences](https://pubmed.ncbi.nlm.nih.gov/16812572/). Our narrower question concerns whether both objects were available when a word began.

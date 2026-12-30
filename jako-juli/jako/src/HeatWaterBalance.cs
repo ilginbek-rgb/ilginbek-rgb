@@ -497,6 +497,43 @@ namespace Tunek
             }
             return current;
         }
+        internal sealed class FootBalance {
+            internal readonly HeatWaterBalance Body;
+            internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
+            internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt){
+                Body=body;LeftMinimumJ=minimum[0];RightMinimumJ=minimum[1];
+                LeftDebtJ=debt[0];RightDebtJ=debt[1];
+            }
+        }
+        // Split both storage and recharge equally. Each side pays its
+        // own costs. Apply the whole-body fluxes and baseline just once.
+        internal static FootBalance SplitRisingWindow(PlantarAfferents pads,double now,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
+            SensoryReserve total){
+            if(pads==null)throw new ArgumentNullException("pads");
+            if(total==null)throw new ArgumentNullException("total");
+            if(!pads.Ready(now))return null;
+            Validate(baseline,"baseline");
+            if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
+            var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
+            var current=new HeatWaterBalance();
+            var debt=new double[2];var minimum=new double[2];
+            const double dt=PlantarAfferents.Step;
+            for(long i=pads.ElapsedMs-PlantarAfferents.WindowMs+1;i<=pads.ElapsedMs;i++){
+                double input=0;
+                for(int foot=0;foot<2;foot++){
+                    var cost=SensoryCost(pads.RisingFoot(i,foot),false,emit,arrival,0,relay);
+                    if(!cost.HasValue)return null;
+                    minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
+                    double spent;
+                    if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent))return null;
+                    input+=spent;
+                }
+                current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
+                    oxygenEnergy,oxygenWater,debt[0]+debt[1]);
+            }
+            return new FootBalance(current,minimum,debt);
+        }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is
         // on metabolic input above baseline, before conversion losses.
@@ -506,6 +543,15 @@ namespace Tunek
                 Validate(capacityJ,"capacityJ");Validate(rechargeW,"rechargeW");
                 if(!(efficiency>0&&efficiency<=1))throw new ArgumentOutOfRangeException("efficiency");
                 CapacityJ=capacityJ;RechargeW=rechargeW;Efficiency=efficiency;
+            }
+            internal bool TrySpend(double seconds,double joules,ref double debt,out double input){
+                input=0;
+                if(joules>CapacityJ-debt)return false;
+                double budget=Finite(RechargeW*seconds).Value;
+                double restored=Math.Min(debt,budget*Efficiency);
+                input=Math.Min(budget,restored/Efficiency);
+                debt=(debt-restored)+joules;
+                return true;
             }
         }
         internal readonly double UnreplenishedJ;
@@ -543,13 +589,7 @@ namespace Tunek
             if(!expense.HasValue)return null;
             double joules=expense.Value;
             double input=joules,debt=UnreplenishedJ;
-            if(reserve!=null){
-                if(joules>reserve.CapacityJ-UnreplenishedJ)return null;
-                double budget=Finite(reserve.RechargeW*seconds).Value;
-                double restored=Math.Min(UnreplenishedJ,budget*reserve.Efficiency);
-                input=Math.Min(budget,restored/reserve.Efficiency);
-                debt=(UnreplenishedJ-restored)+joules;
-            }
+            if(reserve!=null&&!reserve.TrySpend(seconds,joules,ref debt,out input))return null;
             double oxygen=Finite(baselineOxygenMlPerSec+input/energyJPerMl/seconds).Value;
             var next=ConvertOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl,debt);
             if(reserve!=null){

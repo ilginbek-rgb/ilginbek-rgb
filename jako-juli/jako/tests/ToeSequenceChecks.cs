@@ -181,7 +181,8 @@ namespace Tunek
         }
         static double[][] AcrossFeetRows(){return AcrossSchedule(false);}
         static double[][] AcrossTimingRows(){return AcrossSchedule(true);}
-        static double[][] AcrossSchedule(bool timing){
+        static double[][] AcrossDigitRows(){return AcrossSchedule(true,true);}
+        static double[][] AcrossSchedule(bool timing,bool digits=false){
             var rows=new List<double[]>();
             for(int series=0;series<3;series++){
                 var pads=new PlantarAfferents();
@@ -190,13 +191,14 @@ namespace Tunek
                     int side=i/2%2,digit=i%2;
                     bool swap=series==1?i>=80:series==2&&i/4%2==1;
                     bool answer=(digit==side)!=swap;
-                    int delay=timing?(answer?20:80):(answer?60:0);
+                    int delay=digits?60:timing?(answer?20:80):(answer?60:0);
+                    int follower=digits&&!answer?3:2;
                     pads.Clear();
                     Array.Clear(input,0,input.Length);
                     for(int t=0;t<=500;t++){
                         for(int k=0;k<3;k++){
                             input[side*GripMemory.Pads+3*digit+k]=RiseLoad(t);
-                            input[(1-side)*GripMemory.Pads+6+k]=delay>0?RiseLoad(t-delay):0;
+                            input[(1-side)*GripMemory.Pads+3*follower+k]=delay>0?RiseLoad(t-delay):0;
                         }
                         pads.Observe(t*.001,input);
                     }
@@ -219,13 +221,45 @@ namespace Tunek
                             new HeatWaterBalance.SensoryReserve(ReserveUnit,2000*ReserveUnit,.75))!=null)
                             throw new Exception("Insufficient reserve");
                         if(tLoss.HasValue!=loss.HasValue)throw new Exception("Missing timing");
-                        rows.Add(new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
+                        var sample=new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
                             loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
                             loss.HasValue?loss.Value.Recent:-1,tLoss.HasValue?tLoss.Value.Pooled:-1,
                             tLoss.HasValue?tLoss.Value.ByLead:-1,tLoss.HasValue?tLoss.Value.Recent:-1,
                             store.MinimumReserveJ.Value/ReserveUnit,store.UnreplenishedJ/ReserveUnit,
                             (store.MetabolicJ.Value-.5)/ReserveUnit,store.StoredJ.Value,
-                            store.WaterChangeMg.Value,(balance.MetabolicJ.Value-.5)/ReserveUnit});
+                            store.WaterChangeMg.Value,(balance.MetabolicJ.Value-.5)/ReserveUnit};
+                        if(digits||i<2){
+                            var split=HeatWaterBalance.SplitRisingWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,
+                                new HeatWaterBalance.SensoryReserve(512*ReserveUnit,2000*ReserveUnit,.75));
+                            var body=split.Body;
+                            double debt=delay==20?0:delay==60?19.25:34.25;
+                            double gross=(229-debt)/.75;
+                            if(!Near(split.LeftMinimumJ/ReserveUnit,58)||!Near(split.RightMinimumJ/ReserveUnit,58)||
+                                !Near((side==0?split.RightDebtJ:split.LeftDebtJ)/ReserveUnit,debt)||
+                                !Near(body.UnreplenishedJ/ReserveUnit,debt)||!Near(body.StoredJ.Value,.1875+(gross+debt)*ReserveUnit)||
+                                !Near(body.WaterChangeMg.Value,gross*ReserveUnit/8)||!Near(body.MetabolicJ.Value,.5+gross*ReserveUnit))
+                                throw new Exception("Local recharge "+delay);
+                            if(i==0&&HeatWaterBalance.SplitRisingWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,
+                                new HeatWaterBalance.SensoryReserve(115*ReserveUnit,2000*ReserveUnit,.75))!=null)
+                                throw new Exception("Shared capacity leaked");
+                            if(digits){
+                                var d=m.LastDigitLoss;
+                                if(m.LastDigits!=(1<<follower)||d.HasValue!=loss.HasValue)throw new Exception("Other digits");
+                                Array.Resize(ref sample,31);
+                                sample[19]=m.LastDigits;
+                                sample[20]=d.HasValue?d.Value.Pooled:-1;
+                                sample[21]=d.HasValue?d.Value.ByLead:-1;
+                                sample[22]=d.HasValue?d.Value.Recent:-1;
+                                sample[23]=split.LeftMinimumJ/ReserveUnit;sample[24]=split.RightMinimumJ/ReserveUnit;
+                                sample[25]=split.LeftDebtJ/ReserveUnit;sample[26]=split.RightDebtJ/ReserveUnit;
+                                sample[27]=(body.MetabolicJ.Value-.5)/ReserveUnit;
+                                sample[28]=body.StoredJ.Value;sample[29]=body.WaterChangeMg.Value;
+                                sample[30]=body.UnreplenishedJ/ReserveUnit;
+                            }
+                        }
+                        rows.Add(sample);
                         continue;
                     }
                     rows.Add(new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
@@ -236,7 +270,33 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void AcrossDigitChecks(){
+            var rows=AcrossDigitRows();
+            var sums=new double[3,3];
+            foreach(var r in rows){
+                for(int k=7;k<=12;k++)if(r[k]!=rows[(int)r[1]-1][k])throw new Exception("Presence or delay changed");
+                if(r[1]>80)for(int k=0;k<3;k++)sums[(int)r[0],k]+=r[20+k]/80;
+                if(!Near(r[13],34.5)||!Near(r[14],0)||!Near(r[30],19.25))throw new Exception("Reserve mismatch");
+            }
+            Check(rows.Length==480&&Near(sums[0,0],.127256521763)&&Near(sums[0,1],.001120401470)&&
+                Near(sums[1,2],.090201696014)&&Near(sums[2,2],.149432677209),
+                "İlk yanıt zamanı değişmeden diğer ayakta hangi parmakların katıldığı ayrı öğreniliyor");
+            var m=new ToeSequence.AcrossFeet();
+            Action<int> quiet=count=>{for(int i=0;i<count;i++)m.Tick(0,0);};
+            quiet(250);m.Tick(1,0);m.Tick(0,3);m.Tick(0,2);quiet(122);m.Tick(0,4);
+            bool once=m.LastDigits==7&&!m.LastDigitLoss.HasValue;
+            quiet(250);m.Tick(1,0);m.Tick(0,15);m.Interrupt();
+            quiet(250);m.Tick(1,0);quiet(125);
+            Check(once&&m.Scored==1&&m.LastDigits==0&&Near(m.LastDigitLoss.Value.ByLead,13.0/36)&&
+                Near(m.MeanDigitLoss.Value.Recent,13.0/36),
+                "Birden fazla parmak birer kez sayılıyor, kesinti kanıt eklemiyor ve tam sessizlik ayırt ediliyor");
+            var p=new PlantarAfferents();
+            Check(HeatWaterBalance.SplitRisingWindow(p,0,SensoryFlux(),.5,4,.5,1,2,.5,
+                new HeatWaterBalance.SensoryReserve(1,2))==null,
+                "Ölçüm tamamlanmadan ayak başına rezerv ve gövde dengesi çıkarılmıyor");
+        }
         static void AcrossTimingChecks(){
+            AcrossDigitChecks();
             var rows=AcrossTimingRows();
             var sums=new double[3,3];
             double shortPeak=0,longPeak=0;

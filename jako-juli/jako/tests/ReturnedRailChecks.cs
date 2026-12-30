@@ -1383,13 +1383,15 @@ namespace Tunek
         // The extra speed starts at zero. At time s it cannot exceed
         // either limit*s or upper+limit*(lag-s), since it must still
         // reach the reported interval at delivery. Integrate their minimum.
-        static double TravelCeiling(double lag,double observed,double width,double limit){
-            if(!(lag>=0&&width>=0&&limit>0))throw new ArgumentException("Speed interval");
-            double span=lag*limit;
+        static double TravelCeiling(double lag,double observed,double width,double limit,double age=0){
+            if(!(lag>=0&&width>=0&&limit>0&&age>=0&&age<=lag))throw new ArgumentException("Speed interval");
+            double span=(lag-age)*limit;
             double upper=Math.Min(span,observed+width*.5+1e-10);
             if(!(upper>=Math.Max(-span,observed-width*.5-1e-10)))throw new ArgumentException("Speed report");
             double drop=span-upper;
-            return .5*span*lag-drop*drop/(4*limit);
+            // After the measurement, extra speed can increase again.
+            // Start the unobserved tail at the largest feasible speed.
+            return .5*span*(lag-age)-drop*drop/(4*limit)+age*(upper+.5*limit*age);
         }
         static double[][] SpeedBinRows(){
             var rows=new List<double[]>();
@@ -1426,11 +1428,15 @@ namespace Tunek
             }
             if(low>high)throw new ArgumentException("Incompatible history");
         }
-        static double[][] TotalSpeedRows(){
+        static double[][] TotalSpeedRows(){return SpeedAgeSchedule(new[]{0});}
+        static double[][] AgedSpeedRows(){return SpeedAgeSchedule(new[]{2,5});}
+        static double[][] SpeedAgeSchedule(int[] delays){
             var rows=new List<double[]>();
-            foreach(var r in ApproachChangeRows()){
+            var cases=ApproachChangeRows();
+            foreach(int delay in delays)foreach(var r in cases){
                 int hz=(int)r[1];
-                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001,time=1.0/hz+lag;
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001;
+                double age=Math.Min(delay*.001,lag),sample=lag-age,time=1.0/hz+sample;
                 var x=new double[hz/10+1];
                 for(int i=0;i<x.Length;i++){
                     double u=(i+1-x.Length)/(double)hz;
@@ -1439,13 +1445,17 @@ namespace Tunek
                 }
                 double low,high;
                 SpeedBounds(x,hz,grid,time,out low,out high);
-                var result=new double[24];
+                var result=new double[delay==0?24:30];
+                if(delay>0){result[24]=delay;result[25]=age*1000;}
                 Array.Copy(r,result,16);
                 for(int k=0;k<4;k++){
                     double width=1<<k;
                     // Only the synthetic instrument knows the actual change.
-                    double reported=width*Math.Round((speed+2-(a+200)*time+r[9]*lag)/width);
-                    double travel=TravelCeiling(lag,reported-.5*(low+high),width+(high-low),400);
+                    double reported=width*Math.Round((speed+2-(a+200)*time+r[9]*sample)/width);
+                    double residual=reported-.5*(low+high),range=width+(high-low);
+                    double travel=TravelCeiling(lag,residual,range,400,age);
+                    // Negative control. Pretend that this same residual is current.
+                    if(delay>0)result[26+k]=r[11]-TravelCeiling(lag,residual,range,400);
                     double floor=r[11]-travel;
                     result[16+2*k]=floor;
                     result[17+2*k]=r[14]==1&&floor>0?1:0;
@@ -1454,7 +1464,27 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void AgedSpeedChecks(){
+            var rows=AgedSpeedRows();
+            var used=new int[2,4];var stale=new int[2,4];
+            foreach(var r in rows)for(int k=0;k<4;k++){
+                int i=r[24]==2?0:1;
+                double floor=r[16+2*k],accept=r[17+2*k];
+                if(floor>r[13]+1e-9||floor<r[12]-1e-9||accept<r[15]||accept==1&&r[13]<=0||
+                    r[25]==r[7]&&!Near(floor,r[12]))throw new Exception("Stale speed bound");
+                used[i,k]+=(int)accept;
+                if(r[14]==1&&r[26+k]>0&&r[13]<=0)stale[i,k]++;
+            }
+            Check(rows.Length==151200&&used[0,0]==25216&&used[0,1]==25212&&used[0,2]==25190&&used[0,3]==25186&&
+                used[1,0]==25202&&used[1,1]==25180&&used[1,2]==25186&&used[1,3]==25170,
+                "Hız ölçümünün yaşı son hareket aralığına katılıyor, ilk andaki okuma sonraki hareketi açıklamıyor");
+            bool rejected=false;
+            try{TravelCeiling(.001,0,1,400,.002);}catch(ArgumentException){rejected=true;}
+            Check(rejected&&stale[1,0]==2&&stale[1,1]==2&&Near(TravelCeiling(.01,0,0,400,.01),.02),
+                "Beş milisaniye önceki hızı güncel sayan karşılaştırma iki geç ölçümü kaçırıyor");
+        }
         static void TotalSpeedChecks(){
+            AgedSpeedChecks();
             var rows=TotalSpeedRows();
             int[] used=new int[4];
             foreach(var r in rows)for(int k=0;k<4;k++){
