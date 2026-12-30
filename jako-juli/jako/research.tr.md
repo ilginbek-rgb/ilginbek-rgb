@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı dönüşte kısmi görüş işe yaradı mı?
+
+Nesne göstergesinin açıklamasında artık [öğrenilen ağırlıklarla birleştirilen tahmini](#geçmiş-hatalar-belleğin-ağırlığını-seçmeye-yardım-ediyor-mu) yalnız tam gözlemleri kullanan tahminle karşılaştırıyoruz. İkisini de sonraki tam görüşte aynı hedefler üzerinden puanlıyoruz. Uygun her dönüş bir kez sayılıyor. Panelde birleştirilmiş tahminin ortalama karesel hatasıyla birlikte hatanın kaç dönüşte azaldığı, arttığı veya aynı kaldığı görülüyor. En fazla 10⁻¹² olan farkları eşit sayıyoruz.
+
+İlk 128 karşılaşmadaki kısmi gözlemleri dengeli tuttuk. Sonraki 128 karşılaşmanın 96 farklı sıralamasında elde edilebilen kısmi sonuç sayısını değiştirdik. Tam gözlemler aynı kaldı.
+
+| Sonraki kısmi sonuçlar | Hata azaldı | Hata arttı | Eşit | Kısmi geçmişle ortalama hata |
+|---|---:|---:|---:|---:|
+| Her karşılaşmada bir | 5.776 | 5.492 | 1.020 | 0,264370 |
+| Yok | 4.696 | 4.696 | 2.896 | 0,265481 |
+
+Yalnız tam görüşe dayanan tahminin ortalama hatası iki koşulda da 0,265483’tü. Yeni kısmi sonuç gelmediğinde iyileşme ve kötüleşme sayıları eşitti. Hataların büyüklükleri ise az da olsa farklıydı. Belleğin ne kadar katkı sağladığını tek başına iki sayıdan biriyle anlayamayız.
+
+[Karşılaştırmayı](tests/Measure-PartialVisibility.ps1) `-CombinedClock -Effect` ile birlikte `-CommonReturns` ve `-CompleteReturns` kullanarak ayrı ayrı, 0, 32 ve 8192 başlangıç değerleriyle çalıştırabilirsin. Tablo için `Balanced` grubunun her satırında `CheckedLoss` ile `FullOnlyLoss` karşılaştırılıyor. Son dört sütun ilk bölümü de içeriyor. [Pepperberg, Alex’e gösterilen nesne çiftlerini değiştirdi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Burada yalnızca tahminleri puanlıyoruz. Sonuçlar Jako’nun bir sözcüğü tanıdığını göstermiyor.
+
 ## Geçmiş hatalar belleğin ağırlığını seçmeye yardım ediyor mu?
 
 [Önceki karşılaştırmada](#bir-bağ-ne-hızla-zayıflamalı) bir yöntem iki tahmin her ayrıştığında, diğeri aralarındaki farkın büyüklüğüne göre eski kanıtı zayıflatıyordu. Şimdi iki yöntemin payını her ses ve görsel özellik için ayrı tutuyoruz. Başlangıçta paylar eşit. Tam gözlemden sonra her payı exp(−0,5 × karesel hata) ile çarpıp toplamı yeniden bire getiriyoruz. Sonuç ancak sonraki tahminde kullanılabiliyor. Belirsiz gözlemler bu dengeyi değiştirmiyor.

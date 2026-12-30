@@ -156,6 +156,7 @@ namespace Tunek
             if(measured){
                 var pads=soles.Afferents;
                 if(pads.Ready(t)){
+                    r.FootDetail+=SupportLine(pads,t);
                     r.FootDetail+="\nDuyu modeli · Son ölçümle biten 250 ms’de aktarım hücrelerinin atımları (sol / sağ)";
                     r.FootDetail+="\nSürekli bası  "+pads.Pulses(0,0)+" / "+pads.Pulses(1,0)+
                         "    Artış  "+pads.Pulses(0,1)+" / "+pads.Pulses(1,1)+
@@ -335,6 +336,13 @@ namespace Tunek
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
         }
+        internal static string PartialEffectLine(SightForecast.ReturnBlend m){
+            if(m.Rechecked==0)return "";
+            return string.Format(Tr,
+                "\nKısmi görüşü iki unutma hızıyla katınca · Yalnız tam görüşe göre hata"+
+                "\n{0} dönüşte azaldı · {1} dönüşte arttı · {2} dönüşte aynı kaldı · Ortalama {3:0.000000}",
+                m.LowerCombined,m.HigherCombined,m.TiedCombined,m.CombinedError);
+        }
         static string BlendLine(string label,SightForecast.ReturnBlend m){
             string note=m.IncompleteWindows==0?"":string.Format(Tr,
                 "\n{0} · {1} eksik dönüş · {2} belirsiz hedef"+
@@ -361,6 +369,7 @@ namespace Tunek
             if(m.Rechecked>0)note+=string.Format(Tr,
                 "\nAynı dönüşlerde hata · Eşit ağırlıkla {0:0.0000} · Önceki sonuçlara göre ağırlıkla {1:0.0000} · {2} bağ güncellemesi.",
                 m.HalfError,m.CheckedError,m.PartialContrasts);
+            note+=PartialEffectLine(m);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+
@@ -373,6 +382,16 @@ namespace Tunek
                 m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError,m.LastCueWeight,m.CueError,
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
+        }
+        internal static string SupportLine(PlantarAfferents pads,double now){
+            var value=pads.SupportAt(now,PlantarAfferents.WindowMs);
+            if(!value.HasValue||value.Value.Rising==0)return "";
+            var a=value.Value;
+            return string.Format(Tr,
+                "\nSon 250 ms · {0} artış atımının {1} tanesinde aynı parmakta basınç girdisi sıfırdı."+
+                "\nArtış atımları · Ara değerle {2} · Aralık ortalamasıyla {3} · Ölçüm anında {4}"+
+                "\nAtım tek başına dalın kavrandığını göstermez.",
+                a.Rising,a.WithoutPressure,a.Interpolated,a.Means,a.Rising-a.Interpolated-a.Means);
         }
         internal static string DemandLine(PlantarAfferents pads){
             if(!pads.LastDemand.HasValue)return "";

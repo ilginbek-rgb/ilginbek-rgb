@@ -2462,6 +2462,9 @@ namespace Tunek
             if(!Near(heat,cost*ReserveUnit/.75*.625)||!Near(water,-cost*ReserveUnit/.75*.0625))
                 throw new Exception("Signal balance");
             if(trace){
+                var support=p.SupportAt(.128,128).Value;
+                if(support.AllRelays!=events.Relays||support.Rising!=support.Means||
+                    support.CostWithoutPressure>cost)throw new Exception("Relay mask");
                 if(symmetric)throw new Exception("Different force profile");
                 var a=contact.At(emission==0?0:(emission-delayMs)*.001);
                 var b=contact.At(arrival==0?0:(arrival-delayMs)*.001);
@@ -2469,7 +2472,8 @@ namespace Tunek
                 return new[]{1000*contact.Duration,emission,arrival,first,
                     a.ForcePerKg,b.ForcePerKg,c.ForcePerKg,c.BodyM*1000,c.SupportM*1000,
                     c.BodyMps,c.SupportMps,c.DeflectionM*1000,c.ClearanceM*1000,
-                    cost,after,heat,water,snapshot.PendingBreathMg};
+                    cost,after,heat,water,snapshot.PendingBreathMg,
+                      support.Rising,support.WithoutPressure,support.AllRelays,support.AllWithoutPressure};
             }
             return new[]{(double)first,cost,snapshot.PendingBreathMg,heat,water};
         }
@@ -2527,7 +2531,25 @@ namespace Tunek
             return new[]{1000*contact.Duration,both,neither,added,lost,earlier,later,loadedA,loadedB,
                 up,down,costA/8,costB/8,heatA/8,heatB/8,waterA/8,waterB/8};
         }
-        static double[][] ContactRows(bool trace,bool phases=false,bool coupled=false){
+        static double[][] RelaySupportRows(){return ContactRows(true,false,false,true);}
+        static double[] SupportPhases(HeatWaterBalance.YieldingContact contact){
+            var x=new double[11];
+            x[0]=1000*contact.Duration;
+            for(int j=0;j<8;j++){
+                double delay=j*.125;
+                var r=ContactShape(contact,false,true,delay,true);
+                for(int i=1;i<=4;i++)x[i]+=r[17+i];
+                if(r[3]>0){
+                    double t=r[3]-delay;
+                    if(t<r[0])x[5]++;
+                    else if(t-1<r[0])x[6]++;
+                    else x[7]++;
+                }
+                x[8]+=r[13];x[9]+=r[15];x[10]+=r[16];
+            }
+            return x;
+        }
+        static double[][] ContactRows(bool trace,bool phases=false,bool coupled=false,bool support=false){
             var rows=new List<double[]>();var work=ClosingWorkRows();
             foreach(double e in new[]{.25,.5,1.0}){
                 var seen=new Dictionary<double,double[]>();
@@ -2536,7 +2558,8 @@ namespace Tunek
                     double[] x;
                     if(!seen.TryGetValue(speed,out x)){
                         var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
-                        if(coupled)x=TissueComparisons(c);
+                        if(support)x=SupportPhases(c);
+                        else if(coupled)x=TissueComparisons(c);
                         else if(phases)x=ContactPhases(c);
                         else if(trace)x=ContactShape(c,false,true);
                         else{
@@ -2548,14 +2571,69 @@ namespace Tunek
                         }
                         seen.Add(speed,x);
                     }
-                    var row=new double[x.Length+4];
+                    int length=trace&&!support&&!coupled&&!phases?18:x.Length;
+                    var row=new double[length+4];
                     row[0]=i+1;row[1]=edge;row[2]=e;row[3]=speed;
-                    Array.Copy(x,0,row,4,x.Length);rows.Add(row);
+                    Array.Copy(x,0,row,4,length);rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void RelaySupportChecks(){
+            var load=new double[PlantarAfferents.Pads];
+            var stream=new PlantarAfferents();
+            stream.Observe(0,load);
+            var bin=new[]{load};
+            int total=0,unloaded=0;
+            for(int t=1;t<=512;t++){
+                for(int digit=0;digit<8;digit++){
+                    int active=(t+digit*7)%46;
+                    for(int j=0;j<3;j++)load[digit*3+j]=active<16&&(digit%2==0||j!=digit%3)?1:0;
+                }
+                if(!stream.ObserveBins(stream.Generation,t-1,1,bin))throw new Exception("Support bin");
+                var tick=stream.SupportAt(t*.001,1).Value;
+                total+=tick.Rising;unloaded+=tick.WithoutPressure;
+                if(t<250&&stream.SupportAt(t*.001,250).HasValue)throw new Exception("Short history");
+            }
+            var last=stream.SupportAt(.512,250).Value;
+            int rises=0,empty=0;
+            for(int digit=0;digit<8;digit++){
+                var single=new PlantarAfferents();Array.Clear(load,0,load.Length);single.Observe(0,load);
+                for(int t=1;t<=512;t++){
+                    bool active=(t+digit*7)%46<16;
+                    SetDigitLoad(load,0,0,active?1:0);
+                    if(digit%2==1)load[2]=0;
+                    single.Observe(t*.001,load);
+                    int n=single.RisingFoot(t,0).RelayPulses;
+                    if(t>262){rises+=n;if(!active)empty+=n;}
+                }
+            }
+            Check(total>last.Rising&&unloaded>=empty&&rises>empty&&empty>0&&last.Rising==rises&&last.WithoutPressure==empty&&
+                last.Means==rises&&last.Interpolated==0,"Sekiz parmakta son 250 ms kendi basıncıyla eşleşiyor, eski atımlar siliniyor");
+            string label=CareReading.SupportLine(stream,.512);
+            Check(label.Length>0&&label==CareReading.SupportLine(stream,.512)&&
+                !stream.SupportAt(.512,251).HasValue&&!stream.SupportAt(.512,0).HasValue&&
+                CareReading.SupportLine(stream,.7)==""&&stream.ElapsedMs==512,
+                "Süresi geçen veya eksik basınç penceresi gösterilmiyor, panel okumaları süre eklemiyor");
+            stream.Clear();Array.Clear(load,0,load.Length);stream.Observe(1,load);
+            for(int t=1;t<=10;t++){
+                SetDigitLoad(load,1,3,t%2);
+                stream.Observe(1+t*.025,load);
+            }
+            var interpolated=stream.SupportAt(1.25,250).Value;
+            Check(interpolated.Interpolated>0&&interpolated.Means==0&&interpolated.Interpolated<=interpolated.Rising,
+                "Ölçümler arası hesaplanan atım, doğrudan ölçüm veya aralık ortalaması sayılmıyor");
+            int edge=0;
+            foreach(var r in RelaySupportRows()){
+                if(r[6]>r[5]||r[8]>r[7]||r[11]>r[6]||r[9]+r[10]+r[11]>8||
+                    !Near(r[13],r[12]*ReserveUnit/.75*.625)||!Near(r[13],-10*r[14]))
+                    throw new Exception("Support timing");
+                if(r[10]>0)edge++;
+            }
+            Check(edge>0,"Basınç ortalaması pozitifken bile atım anında fiziksel yük kalkmış olabiliyor");
+        }
         static void TissueFilterChecks(){
+            RelaySupportChecks();
             var p=new PlantarAfferents(true);var q=new PlantarAfferents();
             var load=new double[PlantarAfferents.Pads];
             p.Observe(0,load);q.Observe(0,load);

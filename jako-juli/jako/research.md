@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Did the partial view help on the same return?
+
+The object tooltip now compares [the learned mixture](#can-earlier-errors-help-choose-a-memory-weight) with the prediction using complete views alone. We score both over the same targets on a later complete return. Each eligible return counts once. The display reports lower, higher and tied squared error, plus mean error for the mixture. Differences within 10⁻¹² count as ties.
+
+We kept the first 128 encounters balanced. Across 96 orders of the next 128 encounters, we varied how many partial results were available. The complete observations stayed identical.
+
+| Later partial results | Lower error | Higher error | Tie | Mean error with partial history |
+|---|---:|---:|---:|---:|
+| One per encounter | 5,776 | 5,492 | 1,020 | 0.264370 |
+| None | 4,696 | 4,696 | 2,896 | 0.265481 |
+
+The complete-only mean was 0.265483 in both conditions. With no new partial results the counts were evenly split, yet the error magnitudes differed slightly. Neither count alone measures how much the memory helped.
+
+Run [the replay](tests/Measure-PartialVisibility.ps1) with `-CombinedClock -Effect`, separately with `-CommonReturns` and `-CompleteReturns`, at offsets 0, 32 and 8192. For the table compare `CheckedLoss` with `FullOnlyLoss` on each exported row for `Balanced`. The final four columns include the earlier block too. [Pepperberg varied the object pairs presented to Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/). Our paired scores evaluate forecasts only. They cannot establish that Jako recognises a word.
+
 ## Can earlier errors help choose a memory weight?
 
 In the [previous comparison](#how-fast-should-a-link-forget), one rule aged a connection whenever two forecasts differed, while another used the size of the difference. We now keep a separate balance between those rules for each sound and visual feature. Both start with equal weight. After a complete observation, each rule’s weight is multiplied by exp(−0.5 × squared error) and the weights are normalised. Only future estimates can use the result. Unresolved views cannot change this balance.

@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basıncın son milisaniyesi
+
+Birinci sayısal yaklaşmada kuvvet 20,5 ms sonunda sıfıra iniyor. Çerçeve, her okumanın dayandığı bir milisaniyelik basınç aralığını gösteriyor. Turuncu nokta basınç artışını ileten hücrenin ilk çıkış atımı. Yeşil alan yük kalktığında bitiyor. Solda yaklaşma hızı ve ölçüm saatinin başlangıcından ilk temasa kadar geçen süre var.
+
+![19,750 ms anında atım yük varken geliyor. 20,625 ms anında basınç ölçüm aralığının bir kısmında sürmüş. 22,000 ms anında aralığın tamamı yüksüz.](support-window.svg)
+
+Ortadaki örnek önemli. Atım anında kuvvet sıfır olsa da ortalama basınç pozitif olabilir. [Dokunun zaman içindeki değişimini izleyen hesabı](#bir-milisaniyenin-içinde-ne-değişiyor) 4.770 yaklaşmanın iki hız sınırında, sekiz örnekleme zamanında tekrarladık. Her satır 76.320 durumun tamamını kapsıyor.
+
+| Geri sekme katsayısı | İlk atım yük varken | Yük aralık içinde veya tam sonunda kalktı | Tüm aralık yüksüz | Artış atımı yok |
+|---|---:|---:|---:|---:|
+| 0,25 | 0 | 0 | 71.940 | 4.380 |
+| 0,50 | 0 | 0 | 76.320 | 0 |
+| 1,00 | 58.560 | 9.030 | 8.730 | 0 |
+
+Tam esnek çarpışmada sonraki atımları da sayınca 151.370 artış atımının 83.780’inde aynı parmakta basınç girdisi sıfırdı. [Ölçüm betiği](tests/Measure-SupportEdge.ps1) `-RelaySupport` ile her hız için 128 ms süren sekiz ayrı hesabın sonuçlarını topluyor. Üç kanalın sinyal maliyetini, ısı ve su değişimlerini veriyor. Yük kalktıktan sonra gelen atımlar da enerji hesabında kalıyor.
+
+[Panelin kaynak kodunda](src/CareReading.cs) ayak göstergesinin açıklaması son 250 ms’yi kapsıyor. Her artış atımı kendi parmağının üç yastığıyla eşleştiriliyor. Ölçüm anları, iki ölçüm arasındaki ara değerler ve aralık ortalamaları ayrı tutuluyor. Geçmiş eksikse sayı gösterilmiyor. Tek bir ortalamadan fiziksel yükün tam ne zaman kalktığını çıkaramayız. [Küçük papağanlarda parmak yastıkları ve pençeler birlikte çalışıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). Buradaki sayılardan Afrika grilerinin dalı kavrama başarısını tahmin edemeyiz.
+
 ## Bir milisaniyenin içinde ne değişiyor?
 
 Basınç algılayıcısı ayak yastığının o andaki biçim değişimini daha yavaş değişen bir referansla karşılaştırıyor. Önceki hesap, her milisaniyenin sonundaki doku değerini aralığın tamamında referansa veriyordu. [İkinci hesap](src/PlantarAfferents.cs) dokunun bu aralık boyunca nasıl değiştiğini de izliyor. İkisi de her ölçüm aralığında aynı ortalama basıncı sabit tutuyor. Doku ve referansın zaman sabitleri sırasıyla 12 ve 60 ms.

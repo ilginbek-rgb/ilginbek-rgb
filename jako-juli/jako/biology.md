@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The last millisecond of pressure
+
+In simulated approach 1 the force reaches zero at 20.5 ms. The outline shows the millisecond of pressure input used for each reading. The orange dot marks the first relay pulse for rising pressure. The green band ends at release. The left labels give the closing speed and the delay from the start of the sensor clock to first touch.
+
+![The 19.750 ms pulse occurs under load. At 20.625 ms the input interval still contains pressure. At 22.000 ms the entire interval is unloaded.](support-window.svg)
+
+The middle case matters. A positive average can coexist with zero force at the instant of the pulse. We repeated the [coupled tissue calculation](#what-changes-within-one-millisecond) at two speed limits for 4,770 approaches and eight offsets. Each row accounts for all 76,320 cases.
+
+| Restitution | First pulse under load | Load ended within its interval, including the endpoint | Entire interval unloaded | No rising pulse |
+|---|---:|---:|---:|---:|
+| 0.25 | 0 | 0 | 71,940 | 4,380 |
+| 0.50 | 0 | 0 | 76,320 | 0 |
+| 1.00 | 58,560 | 9,030 | 8,730 | 0 |
+
+In the elastic case, 83,780 of all 151,370 rising pulses coincided with zero pressure input on their own toe. Later pulses count here too. [The exporter](tests/Measure-SupportEdge.ps1) with `-RelaySupport` totals the three channels’ signal costs, heat and water changes across eight separate 128 ms calculations per speed. Pulses remain in the energy balance even after pressure disappears.
+
+In [the panel source](src/CareReading.cs), the foot tooltip uses the last 250 ms. It pairs each rising pulse with the three pads of its own toe and separates point samples, interpolated values and interval means. Missing history produces no count. The panel cannot recover the instant of physical release from an average. [Pacific parrotlets use their toe pads and claws together](https://pubmed.ncbi.nlm.nih.gov/31385573/). These numerical cases give no estimate of grip success in African greys.
+
 ## What changes within one millisecond?
 
 A pressure sensor compares the current deformation of a pad with a slower reference. The earlier calculation fed the final strain of each millisecond to that reference for the entire interval. A [second calculation](src/PlantarAfferents.cs) now follows strain as it changes within the interval. Both hold the same mean pressure constant during each tick. The tissue and reference time constants are 12 and 60 ms.

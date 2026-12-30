@@ -512,6 +512,41 @@ namespace Tunek
         // fire at most once in a millisecond, including simultaneous events.
         const int Toes=4;
         readonly byte[] history=new byte[WindowMs*2*Channels];
+        // Three pads per digit. A relay pulse can outlast the pressure
+        // sample on its own digit even if another digit still has input.
+        // Store only the input mask, on the same clock as relay history.
+        readonly byte[] positive=new byte[WindowMs];
+        internal struct RelaySupport {
+            internal int Rising,WithoutPressure,Interpolated,Means;
+            internal int AllRelays,AllWithoutPressure;
+            internal double CostWithoutPressure {get{return .5*AllWithoutPressure;}}
+        }
+        internal RelaySupport? SupportAt(double now,int ticks){
+            if(ticks<1||ticks>WindowMs||ticks>ElapsedMs||!Current(now))return null;
+            var count=new RelaySupport();
+            for(long t=ElapsedMs-ticks;t<ElapsedMs;t++){
+                int i=(int)(t%WindowMs);
+                for(int foot=0;foot<2;foot++){
+                    int slot=(2*i+foot)*Channels;
+                    int input=positive[i]>>(foot*Toes);
+                    // Exclude the two alternative tonic populations.
+                    for(int c=0;c<3;c++){
+                        int mask=history[slot+c];
+                        for(;mask!=0;mask&=mask-1){
+                            bool zero=(mask&-mask&input)==0;
+                            count.AllRelays++;
+                            if(zero)count.AllWithoutPressure++;
+                            if(c!=1)continue;
+                            count.Rising++;
+                            if(zero)count.WithoutPressure++;
+                            if(origins[i]==1)count.Interpolated++;
+                            if(origins[i]==2)count.Means++;
+                        }
+                    }
+                }
+            }
+            return count;
+        }
         readonly int[] digitTotals=new int[2*Channels*Toes];
         readonly ToeSequence[] sequences={new ToeSequence(),new ToeSequence()};
         internal ToeSequence Sequence(int foot){return sequences[foot];}
@@ -569,7 +604,7 @@ namespace Tunek
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
-            Array.Clear(history,0,history.Length);
+            Array.Clear(history,0,history.Length);Array.Clear(positive,0,positive.Length);
             Array.Clear(weightedRelay,0,weightedRelay.Length);
             Array.Clear(recent,0,recent.Length);
             Array.Clear(activityDrive,0,activityDrive.Length);Array.Clear(activityRelay,0,activityRelay.Length);
@@ -730,8 +765,10 @@ namespace Tunek
                     if((mask&(1<<d))!=0)digitTotals[i*Toes+d]--;
                 history[slot+i]=0;
             }
+            int present=0;
             for(int i=0;i<Pads;i++){
                 double level=usingMeans?pressure[i]:anchor[i]+part*(pressure[i]-anchor[i]);
+                if(level>0)present|=1<<(i/3);
                 Deform(level,ref strain[i],ref reference[i],coupled);
                 for(int c=0;c<3;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
                 // Steady input above 1/gain can reach threshold. A broad
@@ -756,6 +793,7 @@ namespace Tunek
                     history[slot+channel]|=(byte)(1<<toe);
                 }
             }
+            positive[slot/(2*Channels)]=(byte)present;
             // Read only the finished millisecond, after all simultaneous spikes.
             for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
             Opposite.TickDelivered(history[slot+1],history[slot+Channels+1],endOfSample,background,

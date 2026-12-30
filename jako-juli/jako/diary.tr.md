@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Hangi parmak hâlâ yük taşıyordu?
+
+Bir parmaktan gecikmiş bir atım gelirken yanındaki parmak hâlâ yük taşıyabilir. Güncellenen kaynakta ayak göstergesi [her atımı kendi parmağının basıncıyla](biology.tr.md#basıncın-son-milisaniyesi) eşleştiriyor. Kaç atımın iki ölçüm arasındaki ara değerlere denk geldiğini de gösteriyor.
+
+Ses ve nesne belleği için gözlem paneli artık [kısmi görüşün sonraki tahmine hangi durumlarda yardım ettiğini veya hatayı artırdığını](research.tr.md#aynı-dönüşte-kısmi-görüş-işe-yaradı-mı) sayıyor. İki gösterge de mevcut sinyalleri kullanıyor. Paneli açmak yeni gözlem eklemiyor. Kodu ayrı kopyada doğruladık. Açık oturuma dokunmadık.
+
 ## 30 Aralık 2026 · Eşiğin hemen yanında
 
 Dal artık ayağa kuvvet uygulamıyordu. 17. milisaniyede basınç algılayıcısı bir hesapta atım eşiğinin hemen altında, diğerinde hemen üstündeydi. Ayaktaki dokunun bir ölçüm aralığı boyunca nasıl şekil değiştirdiğini hesaba katınca [aynı inişten iki farklı sonuç çıktı](biology.tr.md#bir-milisaniyenin-içinde-ne-değişiyor).

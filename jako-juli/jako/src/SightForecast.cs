@@ -486,6 +486,13 @@ namespace Tunek
                 return a+ContrastFraction(cue,kind)*(b-a);
             }
             internal double LastCombinedLoss {get;private set;}
+            // Paired comparison on the same later, complete windows. The
+            // sign counts refer to whole windows, never individual pixels.
+            // Keep a tie in the mean even if the two histories agree.
+            internal double CombinedError {get;private set;}
+            internal long LowerCombined {get;private set;}
+            internal long HigherCombined {get;private set;}
+            internal long TiedCombined {get{return Rechecked-LowerCombined-HigherCombined;}}
             double extendedLoss,checkedLoss,halfLoss,contrastLoss,combinedLoss;
             internal long PartialContrasts {get;private set;}
             internal double CheckedError {get;private set;}
@@ -556,6 +563,10 @@ namespace Tunek
                     LastCheckedLoss=checkedLoss/n;
                     LastContrastLoss=contrastLoss/n;
                     LastCombinedLoss=combinedLoss/n;
+                    CombinedError+=(LastCombinedLoss-CombinedError)/Rechecked;
+                    double gap=LastCombinedLoss-coherentLoss/n;
+                    if(gap< -1e-12)LowerCombined++;
+                    else if(gap>1e-12)HigherCombined++;
                     HalfError+=(LastHalfLoss-HalfError)/Rechecked;
                     CheckedError+=(LastCheckedLoss-CheckedError)/Rechecked;
                     FullOnlyError+=(coherentLoss/n-FullOnlyError)/Rechecked;

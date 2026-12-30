@@ -1,5 +1,5 @@
 # Selection of synthetic evidence in a test assembly. No devices or saved data.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,[switch]$ContrastClock,[switch]$CombinedClock,
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,[switch]$ContrastClock,[switch]$CombinedClock,[switch]$Effect,
     [ValidateRange(0,1000000)][int]$Offset=0)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -28,6 +28,7 @@ if (@($CommonReturns,$CompleteReturns,$Reliability | Where-Object { $_ }).Count 
     throw 'Choose one comparison.'
 }
 $second = $CommonReturns -or $CompleteReturns
+if ($Effect -and !$CombinedClock) { throw 'Effect requires CombinedClock.' }
 if ($ContrastClock -and $CombinedClock) { throw 'Choose one clock.' }
 if (($ContrastClock -or $CombinedClock) -and !$second) { throw 'Choose CommonReturns or CompleteReturns with a clock.' }
 if ($second) {
@@ -39,6 +40,12 @@ if ($second) {
         $lossName = 'LastCombinedLoss'
         $shareName = 'CombinedShare'
         $fraction = $fit.GetMethod('ContrastFraction',$flags)
+        if ($Effect) {
+            $lower = $fit.GetProperty('LowerCombined',$flags)
+            $higher = $fit.GetProperty('HigherCombined',$flags)
+            $tied = $fit.GetProperty('TiedCombined',$flags)
+            $average = $fit.GetProperty('CombinedError',$flags)
+        }
     }
     $checked = $fit.GetProperty($lossName,$flags)
     $weight = $fit.GetMethod($shareName,$flags)
@@ -99,6 +106,13 @@ foreach ($run in ($Offset+1)..($Offset+32)) {
                 if ($CombinedClock) {
                     $row.PriorContrastFraction = $mix
                     $row.NextContrastFraction = $fraction.Invoke($model,@(-1,41))
+                }
+                if ($Effect) {
+                    # Session totals include the first block.
+                    $row.Lower = $lower.GetValue($model)
+                    $row.Higher = $higher.GetValue($model)
+                    $row.Tied = $tied.GetValue($model)
+                    $row.CumulativeError = $average.GetValue($model)
                 }
                 [pscustomobject]$row
             }

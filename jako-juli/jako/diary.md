@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Which toe was still under pressure?
+
+A nearby toe can still be carrying weight when another toe sends a late pulse. In the updated source, the foot readout now checks [each pulse against its own toe](biology.md#the-last-millisecond-of-pressure). It also shows how much of the timing came from interpolation between measurements.
+
+For sound and object memory, the observation panel now counts [when a partial view helped or hurt a later prediction](research.md#did-the-partial-view-help-on-the-same-return). Both readouts use existing signals. Opening them adds no observations. We checked the code in isolation and left the running session untouched.
+
 ## 30 December 2026 · A signal at the threshold
 
 The branch had already stopped pushing on the foot. At 17 ms, one calculation put a pressure sensor just below its firing threshold. Another put it just above. [The same landing produced two different readings](biology.md#what-changes-within-one-millisecond) when we accounted for the way strain develops within a sensor tick.

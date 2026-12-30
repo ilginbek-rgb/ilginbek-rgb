@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>1 · e = 1 · 20.5 ms</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<text x="31" y="35" text-anchor="start" font-size="19" fill="#edf6fa">1 · e = 1</text>
+<text x="596.0" y="36" text-anchor="middle" font-size="22" fill="#ffe3a2">20.5 ms</text>
+<path d="M196 58V354" stroke="#365260"/>
+<text x="196" y="390" text-anchor="middle" font-size="18" fill="#edf6fa">18</text>
+<path d="M356 58V354" stroke="#365260"/>
+<text x="356" y="390" text-anchor="middle" font-size="18" fill="#edf6fa">19</text>
+<path d="M516 58V354" stroke="#365260"/>
+<text x="516" y="390" text-anchor="middle" font-size="18" fill="#edf6fa">20</text>
+<path d="M676 58V354" stroke="#365260"/>
+<text x="676" y="390" text-anchor="middle" font-size="18" fill="#edf6fa">21</text>
+<path d="M836 58V354" stroke="#365260"/>
+<text x="836" y="390" text-anchor="middle" font-size="18" fill="#edf6fa">22</text>
+<text x="957" y="390" text-anchor="end" font-size="18" fill="#edf6fa">ms</text>
+<text x="167" y="100" text-anchor="end" font-size="20" fill="#edf6fa">0.251 m/s</text>
+<text x="167" y="125" text-anchor="end" font-size="17" fill="#bbcdda">+0.250 ms</text>
+<rect x="196" y="83" width="747.2000000000003" height="40" rx="4" fill="#203946"/>
+<rect x="196" y="83" width="400.0" height="40" rx="4" fill="#176154"/>
+<rect x="316.0" y="80" width="160" height="46" rx="4" fill="none" stroke="#c3e6ee" stroke-width="2.5"/>
+<circle cx="476.0" cy="103" r="8" fill="#ffb478"/>
+<text x="492.0" y="110" text-anchor="start" font-size="18" fill="#ffbf85">19.750</text>
+<text x="167" y="203" text-anchor="end" font-size="20" fill="#edf6fa">0.251 m/s</text>
+<text x="167" y="228" text-anchor="end" font-size="17" fill="#bbcdda">+0.375 ms</text>
+<rect x="196" y="186" width="747.2000000000003" height="40" rx="4" fill="#203946"/>
+<rect x="196" y="186" width="400.0" height="40" rx="4" fill="#176154"/>
+<rect x="456.0" y="183" width="160" height="46" rx="4" fill="none" stroke="#c3e6ee" stroke-width="2.5"/>
+<circle cx="616.0" cy="206" r="8" fill="#ffb478"/>
+<text x="632.0" y="213" text-anchor="start" font-size="18" fill="#ffbf85">20.625</text>
+<text x="167" y="306" text-anchor="end" font-size="20" fill="#edf6fa">0.190 m/s</text>
+<text x="167" y="331" text-anchor="end" font-size="17" fill="#bbcdda">+0.000 ms</text>
+<rect x="196" y="289" width="747.2000000000003" height="40" rx="4" fill="#203946"/>
+<rect x="196" y="289" width="400.0" height="40" rx="4" fill="#176154"/>
+<rect x="676.0" y="286" width="160" height="46" rx="4" fill="none" stroke="#c3e6ee" stroke-width="2.5"/>
+<circle cx="836.0" cy="309" r="8" fill="#ffb478"/>
+<text x="852.0" y="316" text-anchor="start" font-size="18" fill="#ffbf85">22.000</text>
+<path d="M596.0 53V348" stroke="#ffe3a2" stroke-width="2" stroke-dasharray="6 5"/>
+</g>
+</svg>

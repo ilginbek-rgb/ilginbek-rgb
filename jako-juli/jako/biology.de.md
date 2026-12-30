@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Die letzte Millisekunde unter Druck
+
+Bei Anflug 1 in der Simulation sinkt die Kraft nach 20,5 ms auf null. Der Rahmen zeigt jeweils die Millisekunde, über die der Druck gemittelt wurde. Der orange Punkt markiert den ersten Impuls der Schaltzelle für steigenden Druck. Das grüne Band endet mit der Entlastung. Links stehen die Annäherungsgeschwindigkeit und die Zeit vom Start der Sensoruhr bis zur ersten Berührung.
+
+![Nach 19,750 ms kommt der Impuls unter Last. Nach 20,625 ms enthält das Messintervall noch Druck. Nach 22,000 ms ist das gesamte Intervall unbelastet.](support-window.svg)
+
+Der mittlere Fall ist aufschlussreich. Der mittlere Druck kann positiv sein, obwohl die Kraft im Augenblick des Impulses bereits null ist. Wir wiederholten die [gekoppelte Geweberechnung](#was-ändert-sich-innerhalb-einer-millisekunde) bei 4.770 Anflügen an beiden Geschwindigkeitsgrenzen und acht Abtastzeitpunkten. Jede Zeile erfasst alle 76.320 Fälle.
+
+| Stoßzahl | Erster Impuls unter Last | Entlastung im Intervall oder genau an dessen Ende | Ganzes Intervall unbelastet | Kein Anstiegsimpuls |
+|---|---:|---:|---:|---:|
+| 0,25 | 0 | 0 | 71.940 | 4.380 |
+| 0,50 | 0 | 0 | 76.320 | 0 |
+| 1,00 | 58.560 | 9.030 | 8.730 | 0 |
+
+Beim elastischen Stoß lag bei 83.780 von insgesamt 151.370 Anstiegsimpulsen an derselben Zehe kein Drucksignal mehr an. Hier zählen auch spätere Impulse. Mit `-RelaySupport` summiert das [Messskript](tests/Measure-SupportEdge.ps1) pro Geschwindigkeit die Signalkosten der drei Kanäle sowie die Wärme- und Wasseränderungen aus acht getrennten Rechnungen von je 128 ms. Auch Impulse nach der Entlastung gehen in die Energiebilanz ein.
+
+Im [Quellcode der Anzeige](src/CareReading.cs) erfasst der Hinweis zur Fußbelastung die letzten 250 ms. Er ordnet jeden Anstiegsimpuls den drei Ballen derselben Zehe zu und unterscheidet Messzeitpunkte, interpolierte Werte und Intervallmittel. Bei unvollständiger Vorgeschichte erscheint keine Zahl. Aus einem Mittelwert lässt sich der genaue Zeitpunkt der Entlastung nicht ablesen. [Sperlingspapageien nutzen Zehenballen und Krallen gemeinsam](https://pubmed.ncbi.nlm.nih.gov/31385573/). Die Simulation liefert keine Erfolgsquote für den Griff von Graupapageien.
+
 ## Was ändert sich innerhalb einer Millisekunde?
 
 Ein Drucksensor vergleicht die aktuelle Verformung eines Zehenballens mit einem langsamer veränderlichen Referenzwert. Bisher ging die Verformung am Ende jeder Millisekunde für das gesamte Intervall in die Referenz ein. Eine [zweite Rechnung](src/PlantarAfferents.cs) berücksichtigt den Verlauf der Verformung innerhalb des Intervalls. Beide halten denselben mittleren Druck während jedes Messtakts konstant. Die Zeitkonstanten für Gewebe und Referenz betragen 12 und 60 ms.

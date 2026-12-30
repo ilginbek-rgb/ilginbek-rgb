@@ -1053,7 +1053,9 @@ namespace Tunek
             Check(Near(m.ContrastShare(-1,41),w)&&m.ContrastShare(-1,42)==.5&&m.ContrastShare(-2,41)==.5,
                 "Tahmin farkına bağlı zaman başka sese, eksik gözleme veya eşit tahmine geçmiyor");
             var scaled=new SightForecast.ReturnBlend();
-            double cross=0,square=0,baseTotal=0,alternativeTotal=0;
+            Check(CareReading.PartialEffectLine(scaled)=="","Daha sonraki tam gözlem olmadan geçmişin etkisi bildirilmiyor");
+            double cross=0,square=0,baseTotal=0,alternativeTotal=0,score=0;
+            int better=0,worse=0;
             for(int j=0;j<64;j++){
                 scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,j%3==0);
                 scaled.ObserveTarget(42,1,1,.5,.5,null);scaled.Complete();
@@ -1074,6 +1076,10 @@ namespace Tunek
                 if(!Near(scaled.LastContrastLoss,Math.Pow(old+prior*delta,2)))throw new Exception("Forecast clock");
                 if(!Near(scaled.LastCombinedLoss,Math.Pow(old+combined*delta,2)))
                     throw new Exception("Scored after update");
+                double prediction=Math.Pow(old+combined*delta,2);
+                score+=prediction;
+                if(prediction<old*old-1e-12)better++;
+                if(prediction>old*old+1e-12)worse++;
                 baseTotal+=scaled.LastCheckedLoss;
                 alternativeTotal+=scaled.LastContrastLoss;
                 double keep=Math.Exp(-Math.Log(2)*delta*delta/4);
@@ -1084,12 +1090,18 @@ namespace Tunek
             Check(scaled.Rechecked==64&&Math.Abs(scaled.ContrastShare(-1,41)-scaled.EvidenceShare(-1,41))>1e-6,
                 "Altmış dört karşılaşmada iki tahminin ayrılığı kadar ilerleyen saat ayrıca doğrulanıyor");
             double before=scaled.ContrastFraction(-1,41);
+            string summary=CareReading.PartialEffectLine(scaled);
+            Check(scaled.LowerCombined==better&&scaled.HigherCombined==worse&&scaled.TiedCombined==64-better-worse&&
+                Near(scaled.CombinedError,score/64)&&better>0&&worse>0&&summary.Length>0,
+                "Önceki hatalardan öğrenilen kısmi görüş payı aynı 64 tam dönüşte iki yönde de karşılaştırılıyor");
             Check(Math.Abs(before-.5)>1e-8&&Near(before,1/(1+Math.Exp(.5*(alternativeTotal-baseTotal))))&&
                 scaled.ContrastFraction(-2,41)==.5&&scaled.ContrastFraction(-1,42)==.5,
                 "İki unutma hızının önceki hataları yalnız ilgili ses ve algılayıcının sonraki payını değiştiriyor");
             scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,true);
             scaled.ObserveTarget(42,1,1,.5,.5,null);scaled.Complete();
             scaled.Begin(-1);scaled.ObserveTarget(41,.5,.5,.5,.5,true);scaled.Complete();
+            Check(summary==CareReading.PartialEffectLine(scaled)&&scaled.Rechecked==64,
+                "Eksik veya karşılaştırma içermeyen dönüşler ile panel okumaları ortak paydayı değiştirmiyor");
             Check(before==scaled.ContrastFraction(-1,41),
                 "Yarım gözlem veya ayırt edilemeyen tahmin iki öğrenme hesabı arasındaki payı değiştirmiyor");
             var rows=ReliableTargetRows();

@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Half der kurze Blick bei derselben Rückkehr?
+
+Der Hinweis zur Objektwahrnehmung vergleicht jetzt [die gelernte Mischung](#helfen-frühere-fehler-beim-gewichten-von-erinnerungen) mit einer Vorhersage aus vollständigen Beobachtungen allein. Bei einer späteren vollständigen Rückkehr bewerten wir beide anhand derselben Ziele. Jede geeignete Rückkehr zählt einmal. Die Anzeige nennt die Anzahl kleinerer, größerer und gleicher quadratischer Fehler sowie den mittleren Fehler der Mischung. Abweichungen bis 10⁻¹² gelten als Gleichstand.
+
+Die Teilbeobachtungen der ersten 128 Begegnungen waren ausgeglichen. In 96 Reihenfolgen der nächsten 128 Begegnungen variierten wir die Zahl der verfügbaren Teilergebnisse. Die vollständigen Beobachtungen blieben gleich.
+
+| Spätere Teilergebnisse | Fehler kleiner | Fehler größer | Gleichstand | Mittlerer Fehler mit Teilbeobachtungen |
+|---|---:|---:|---:|---:|
+| Eines pro Begegnung | 5.776 | 5.492 | 1.020 | 0,264370 |
+| Keine | 4.696 | 4.696 | 2.896 | 0,265481 |
+
+Mit vollständigen Beobachtungen allein lag der mittlere Fehler in beiden Fällen bei 0,265483. Ohne neue Teilergebnisse hielten sich Verbesserungen und Verschlechterungen die Waage. Die Fehlerbeträge unterschieden sich dennoch leicht. Die Häufigkeit allein zeigt also nicht, wie viel das Gedächtnis beitrug.
+
+[Das Skript](tests/Measure-PartialVisibility.ps1) mit `-CombinedClock -Effect` jeweils für `-CommonReturns` und `-CompleteReturns` mit den Startwerten 0, 32 und 8192 ausführen. Für die Tabelle in jeder ausgegebenen Zeile der Gruppe `Balanced` die Werte `CheckedLoss` und `FullOnlyLoss` vergleichen. Die letzten vier Spalten enthalten auch den ersten Abschnitt. [Pepperberg variierte die Objektpaare, die Alex zu sehen bekam](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir bewerten hier nur Vorhersagen. Daraus lässt sich keine Worterkennung bei Jako ableiten.
+
 ## Helfen frühere Fehler beim Gewichten von Erinnerungen?
 
 Im [vorigen Vergleich](#wie-schnell-sollte-eine-verbindung-an-gewicht-verlieren) schwächte eine Regel frühere Hinweise bei jeder Abweichung zwischen zwei Vorhersagen ab. Die zweite berücksichtigte die Größe der Abweichung. Wir gewichten diese Regeln jetzt getrennt für jeden Laut und jedes visuelle Merkmal. Beide beginnen mit gleichem Gewicht. Nach einer vollständigen Beobachtung multiplizieren wir jedes Gewicht mit exp(−0,5 × quadratischer Fehler) und normieren die Summe auf eins. Das Ergebnis gilt erst für die nächste Vorhersage. Ungeklärte Beobachtungen ändern die Gewichtung nicht.
