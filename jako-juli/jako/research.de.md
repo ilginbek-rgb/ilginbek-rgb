@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Laut in zwei Warteschlangen
+
+[Kapitel 2](https://ereader.perlego.com/1/book/1812692/8) und [8 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/14) gaben den Anstoß, wiederholte Präsentationen von Belegen für einen Zusammenhang zu trennen. [Alex wählte Gegenstände anhand mehrerer Merkmale aus](https://pubmed.ncbi.nlm.nih.gov/1395498/). Hier fragen wir zuerst, ob eine zweite Meldung überhaupt eine neue Beobachtung liefert.
+
+Zieht man unterschiedliche Wartezeiten von zwei Empfangszeiten ab, kann das Ende desselben nichtsprachlichen Lauts geringfügig abweichen. Das [Hörgedächtnis](src/LanguageMemory.cs) berücksichtigt nun Rundungsfehler beim Zeitvergleich. Die [Prüfung der Verknüpfung](src/Cognition.cs) nutzt dieselbe Genauigkeit für den bestehenden Mindestabstand von 30 s. Sekundenbruchteile bleiben erhalten.
+
+[1.152 künstliche Fälle mit `-SoundReplay` exportieren](tests/Measure-SightForecast.ps1). Wir variierten Warteschlangenlänge, Zeitursprung und Abtastphase. Bei null Zeitabstand entfielen 21 doppelte Wahrnehmungen samt Ortszählungen. Bei genau 30 s kamen 46 gültige Verknüpfungen hinzu. Die übrigen 1.085 Ergebnisse blieben gleich, auch die Kontrollen einen Abtastschritt davor und danach bei 16 kHz. Wir nutzten keine Tonaufnahme. Die Prüfung betrifft nur die Zeitmessung und sagt nichts über Sprechererkennung oder Wortverständnis aus.
+
+## Zwei Geschwindigkeiten im selben Anflug
+
+[Rosenköpfchen passten ihre Anfluggeschwindigkeit an einer schwingenden Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die separate Geometrieberechnung nutzt zwei gerundete Werte der Annäherungsgeschwindigkeit, bei Empfang und bis zu 5 ms zuvor. Wir berücksichtigen den Positionsverlauf und begrenzen die zusätzliche Beschleunigung auf ±400 px/s². Zwischen den Messungen integrieren wir die höchste mit beiden Werten vereinbare Geschwindigkeit.
+
+[75.600 künstliche Anflüge mit `-PairedSpeed` exportieren](tests/Measure-SupportEdge.ps1). Eine höhere Untergrenze der Reststrecke ändert selten, ob eine Aktualisierung noch rechtzeitig wäre.
+
+| Geschwindigkeitsauflösung | Engere Untergrenze | Mit besserem Einzelwert zugelassen | Mit beiden zugelassen |
+|---|---:|---:|---:|
+| 1 px/s | 12.540 | 25.220 | 25.222 |
+| 2 px/s | 7.320 | 25.210 | 25.210 |
+| 4 px/s | 5.680 | 25.190 | 25.190 |
+| 8 px/s | 1.320 | 25.188 | 25.188 |
+
+Die beiden zusätzlichen Fälle sind Spiegelbilder. Bei 7,36 ms Verzögerung stieg die Grenze von −0,000966 auf +0,000634 px. Im untersuchten Raster ging keine Freigabe verloren und keine verspätete Aktualisierung kam durch. Der kleine Unterschied erklärt keinen sichtbaren Sprung. Die Flugsteuerung blieb unverändert.
+
 ## Wenn die Sicht nach Wortbeginn abläuft
 
 [Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) und die [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führen zu einer praktischen Frage für das Modell. Wann waren beide Objekte für einen Vergleich sichtbar?

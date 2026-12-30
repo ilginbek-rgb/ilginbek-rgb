@@ -370,6 +370,19 @@ namespace Tunek
             Array.Clear(activityDrive,0,activityDrive.Length);Array.Clear(activityRelay,0,activityRelay.Length);
             Array.Clear(releases,0,releases.Length);
         }
+        // A two-bit summary of tonic relays in a 50 ms interval ending
+        // 75 ms before the last completed observation. Do not let the
+        // pressure sample that produces the rise supply its own context.
+        int PriorTonic(){
+            if(ElapsedMs<125)return -1;
+            int bits=0;
+            for(int age=75;age<125&&bits!=3;age++){
+                int slot=(int)((ElapsedMs-1-age)%WindowMs)*2*Channels;
+                if(history[slot]!=0)bits|=1;
+                if(history[slot+Channels]!=0)bits|=2;
+            }
+            return bits;
+        }
         internal void Observe(double now,double[] pressure){
             if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
             for(int i=0;i<Pads;i++)
@@ -387,10 +400,11 @@ namespace Tunek
                 // One grid per continuous stretch, never a new grid per frame.
                 // Reconstruct only intervals already bounded by two samples.
                 long end=(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
+                int background=Opposite.MayOpen(end-ElapsedMs)?PriorTonic():-1;
                 while(ElapsedMs<end){
                     double at=(ElapsedMs+1)*Step;
                     double part=Life.Unit((at-(previous-start))/(now-previous));
-                    Advance(pressure,part,ElapsedMs+1==end);
+                    Advance(pressure,part,ElapsedMs+1==end,background);
                     ElapsedMs++;
                 }
             }
@@ -413,7 +427,7 @@ namespace Tunek
             activityDrive[index]+=response;
             releases[k].ActivitySum+=response;
         }
-        void Advance(double[] pressure,double part,bool endOfSample){
+        void Advance(double[] pressure,double part,bool endOfSample,int background){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             if(ElapsedMs>=WindowMs){
                 // Advance the left edge once on eviction, independently of
@@ -463,7 +477,7 @@ namespace Tunek
             }
             // Read only the finished millisecond, after all simultaneous spikes.
             for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
-            Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample);
+            Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample,background);
         }
     }
 }

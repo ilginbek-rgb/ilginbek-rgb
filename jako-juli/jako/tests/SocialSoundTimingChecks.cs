@@ -22,6 +22,7 @@ namespace Tunek
             SetAuditoryTime(bird,280.8+240*(bouts-1));return bird;
         }
         static void NonverbalTiming(byte[] code){
+            SoundReplayChecks();
             AcousticCaptureClock(code);
             SoundOutcomeClock();
             var b=Fresh();var a=new Person();var c=new Person();b.People.Add(a);b.People.Add(c);
@@ -41,6 +42,54 @@ namespace Tunek
             var rejected=scene.Nonverbal(b,future,code)==null&&scene.Nonverbal(b,old,code)==null;
             var expired=scene.Begin(b,"süresi doldu");SetAuditoryTime(b,203.3);
             Check(rejected&&scene.Nonverbal(b,expired,code)==null&&sound.Heard==5,"Ters zaman, ters teslim sırası ve süresi dolan ses yeni bir karşılaşmaya dönüşmüyor");
+        }
+        // Two deliveries reconstruct a clip end from distinct queue
+        // lengths. The reference interval is fixed in microphone samples.
+        static double[][] SoundReplayRows(){
+            var rows=new List<double[]>();
+            var code=ThreeIntervals(new[]{10,8,12},0);
+            foreach(int origin in new[]{100,65536,10000000})
+            for(int phase=0;phase<16;phase++)
+            foreach(int queued in new[]{320,1280,7168,16000})
+            foreach(int gap in new[]{0,30})
+            foreach(int delta in new[]{-1,0,1}){
+                var b=Fresh();var partner=new Person();
+                b.People.Add(partner);b.VisiblePerson=partner;
+                var scene=b.Attention.Language;
+                double start=origin+.25+phase/(double)Acoustics.Rate;
+                double end=origin+.25+gap+(phase+queued+delta)/(double)Acoustics.Rate;
+                Func<double,int,Motif> hear=(at,n)=>{
+                    SetAuditoryTime(b,at);
+                    return scene.Nonverbal(b,scene.Begin(b,"oda",clock:new WordClock(at,n,.25,.5)),code);
+                };
+                var a=hear(start,0);
+                var second=hear(end,queued);
+                var link=partner.SoundLinks.Single();
+                rows.Add(new[]{(double)origin,phase,queued,gap,delta,second==null?0:1,
+                    a.Heard,link.Pairings,a.Locations.Sum(),a.Last-a.First});
+            }
+            return rows.ToArray();
+        }
+        static void SoundReplayChecks(){
+            var rows=SoundReplayRows();
+            foreach(var r in rows){
+                int accepted=r[3]>0||r[4]>0?1:0;
+                int links=r[3]==30&&r[4]>=0?2:1;
+                if(r[5]!=accepted||r[6]!=1+accepted||r[7]!=links||r[8]!=r[6]||
+                    Math.Abs(r[9]-Math.Max(0,r[3]+r[4]/Acoustics.Rate))>1e-8)
+                    throw new Exception("Acoustic interval "+string.Join(" ",r));
+            }
+            Check(rows.Length==1152,"Aynı son ses örneği iki kez sayılmıyor, tam 30 saniye sonraki eşleşme tampon süresinden bağımsız");
+            var b=Fresh();b.Attention.Recall.Enabled=true;
+            foreach(double step in new[]{-.000001,0,.000001}){
+                var link=new SoundLink{Pairings=1,Probes=1,PredictionError=.5,LastExposure=100.0000625};
+                link.Paired(b,link.LastExposure);
+                double at=130.3300625-.33+step;
+                if(link.TakeReview(b,at)!=(step>=0)||link.TakeReview(b,at))
+                    throw new Exception("Review boundary");
+            }
+            Check(!SoundLink.SeparateExposure(100,129.999999)&&SoundLink.SeparateExposure(100,130),
+                "İşitsel bağın yeniden değerlendirme sınırında bir mikrosaniye erken gelen ipucu ayrılıyor");
         }
         static void AcousticCaptureClock(byte[] code){
             var quick=Fresh();var delayed=Fresh();

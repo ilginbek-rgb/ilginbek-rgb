@@ -94,6 +94,28 @@ namespace Tunek
             internal Loss? LastFirstLoss {get;private set;}
             internal Loss? MeanFirstLoss {get{return firstGroup.Mean;}}
             internal long FirstScored {get{return firstGroup.Scored;}}
+            readonly DigitMemory[] byTonic=new DigitMemory[4];
+            int tonic=-1;
+            Loss tonicMean;
+            internal bool MayOpen(long ticks){return quiet+ticks>QuietMs;}
+            internal long ContextScored {get;private set;}
+            internal int LastContext {get;private set;}
+            internal Loss? LastContextLoss {get;private set;}
+            internal Loss? MeanContextLoss {get{return ContextScored==0?(Loss?)null:tonicMean;}}
+            // Compare the same completed response with and without the
+            // earlier tonic activity. First observations train both memories
+            // but only repeated contexts enter this paired comparison.
+            void RecordContext(){
+                LastContext=tonic;LastContextLoss=null;
+                if(!groupClosed||tonic<0)return;
+                var context=byTonic[tonic]??(byTonic[tonic]=new DigitMemory());
+                var loss=context.Record(side,group,firstBits);
+                if(!loss.HasValue)return;
+                var matched=loss.Value;
+                matched.Pooled=LastFirstLoss.Value.ByLead;
+                LastContextLoss=matched;
+                tonicMean.Include(matched,++ContextScored);
+            }
             Loss prediction,mean,timingMean;
             bool score;
             internal long Completed {get;private set;}
@@ -107,11 +129,13 @@ namespace Tunek
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
                 followers=LastDigits=0;
+                tonic=LastContext=-1;LastContextLoss=null;
                 LastDigitLoss=LastFirstLoss=null;
                 firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
             }
-            internal void Tick(int left,int right,bool endOfSample=true){
+            internal void Tick(int left,int right,bool endOfSample=true,int priorTonic=-1){
+                if(priorTonic< -1||priorTonic>3)throw new ArgumentOutOfRangeException("priorTonic");
                 if((left|right)<0||(left|right)>15)throw new ArgumentOutOfRangeException("rising");
                 bool ready=quiet==QuietMs;
                 int input=left|(right<<4);
@@ -130,6 +154,7 @@ namespace Tunek
                     return;
                 }
                 if(opening==0&&!ready)return;
+                if(opening==0&&input!=0)tonic=priorTonic;
                 opening|=input;
                 if(opening==0||!endOfSample)return;
                 int a=opening&15,b=opening>>4;
@@ -166,6 +191,7 @@ namespace Tunek
                 // or truncated window supplies no evidence about order.
                 FirstDigits=groupClosed?(int?)firstBits:null;
                 LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
+                RecordContext();
                 records[side].Add(first,false);records[group].Add(first,true);
                 Completed++;
             }

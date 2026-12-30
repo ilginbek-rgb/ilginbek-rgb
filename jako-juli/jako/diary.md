@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Did the sound happen twice?
+
+A single sound could reach memory twice if its second delivery spent longer in a queue. In 1,152 synthetic cases we [removed 21 duplicate observations and recovered 46 valid associations](research.md#one-sound-in-two-queues). A sample just before the boundary still counts differently from one just after it.
+
+We also asked [whether earlier pressure predicts the first responding toes](biology.md#what-the-feet-felt-before-the-rise). It helped while the relationship held. After a reversal it led the estimate astray. A separate [moving perch calculation](research.md#two-speeds-on-one-approach) found a much smaller effect, below a thousandth of a pixel on either side of the threshold. All checks ran in isolation. No bird received a cue.
+
 ## 30 December 2026 · The same toes in a different order
 
 Two toes on the second foot always responded, one after 20 ms and the other after 80 ms. We swapped their order. The total signal count, the delay until the first response and the set of active toes all stayed the same. [Jako’s new sensory estimate](biology.md#which-toes-responded-first) could distinguish the sequences. We also followed the energy calculation until both reserves had recovered.

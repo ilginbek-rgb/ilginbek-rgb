@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı ses iki kuyruk
+
+*The Alex Studies* kitabının [2.](https://ereader.perlego.com/1/book/1812692/8) ve [8. bölümlerinden](https://ereader.perlego.com/1/book/1812692/14) yola çıkarak bir sunumun tekrarıyla bir ilişkiyi destekleyen kanıtı ayırdık. [Alex birden çok özelliği kullanarak nesne seçebiliyordu](https://pubmed.ncbi.nlm.nih.gov/1395498/). Burada daha dar bir soru sorduk. İkinci bildirim gerçekten yeni bir gözlem mi?
+
+İki teslim zamanından farklı kuyruk sürelerini çıkarınca aynı sözsüz ses için çok az farklı bitiş zamanları hesaplanabiliyordu. [İşitsel bellek](src/LanguageMemory.cs) bu zamanları karşılaştırırken artık sayısal yuvarlama hatasını hesaba katıyor. [Bağlantı denetimi](src/Cognition.cs) mevcut 30 saniyelik alt sınırda aynı hassasiyeti kullanıyor. Saniyenin kesirleri korunuyor.
+
+[1.152 yapay örneği `-SoundReplay` ile dışa aktar](tests/Measure-SightForecast.ps1). Kuyruk uzunluğunu, saatin başlangıcını ve örnekleme evresini değiştirdik. Zaman farkı sıfırken 21 fazla duyum ve bunlara bağlı konum sayımları önlendi. Tam 30 saniyede 46 geçerli eşleşme geri kazanıldı. 16 kHz’de sınırın bir örnek öncesi ve sonrasındaki tüm kontroller dahil kalan 1.085 sonuç değişmedi. Ses kaydı kullanılmadı. Bu ölçüm yalnızca zamanlamayı sınar. Konuşanı tanıma veya sözcüğü anlama hakkında bilgi vermez.
+
+## Tek yaklaşmada iki hız ölçümü
+
+[Şeftali yüzlü cennet papağanları sallanan bir dala yaklaşırken hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). Ayrı geometri hesabında aradaki mesafenin kapanma hızını bildirimin geldiği anda ve en çok 5 ms öncesinde iki yuvarlanmış ölçümle ele aldık. Konum geçmişini kullandık ve ek ivmeyi ±400 piksel/s² ile sınırladık. İki ölçüm arasında her iki uçla da uyumlu en yüksek hızın integralini aldık.
+
+[75.600 yapay yaklaşmayı `-PairedSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Kalan mesafenin alt sınırını yükseltmek, güncellemenin zamanında yetişip yetişmeyeceğine dair sonucu nadiren değiştirdi.
+
+| Hız çözünürlüğü | Alt sınırı yükselen | Daha iyi tek ölçümle kabul | İki ölçümle kabul |
+|---|---:|---:|---:|
+| 1 piksel/s | 12.540 | 25.220 | 25.222 |
+| 2 piksel/s | 7.320 | 25.210 | 25.210 |
+| 4 piksel/s | 5.680 | 25.190 | 25.190 |
+| 8 piksel/s | 1.320 | 25.188 | 25.188 |
+
+Eklenen iki örnek aynı geometrinin ayna görüntüleri. 7,36 ms gecikmede sınır −0,000966 pikselden +0,000634 piksele çıktı. Taranan örneklerde önceki kabuller korundu ve geç kalan hiçbir güncelleme kabul edilmedi. Bu küçük fark görünür bir sıçramayı açıklamıyor. Uçuş kontrolü değişmedi.
+
 ## Görüş süresi sözcük başladıktan sonra dolarsa
 
 [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve *The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) model açısından önemli bir soruya işaret ediyor. Hangi anda iki nesne birden karşılaştırılabilecek kadar iyi görülmüştü?

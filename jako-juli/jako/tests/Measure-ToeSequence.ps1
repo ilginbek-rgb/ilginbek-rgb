@@ -1,14 +1,41 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($SupportContext) {
+        [pscustomobject]@{
+            Series = @('Stable','Reversal','Balanced')[[int]$row[0]]
+            Event = [int]$row[1]
+            Side = @('Left','Right')[[int]$row[2]]
+            Digit = [int]$row[3]
+            TonicMask = [int]$row[4]
+            FirstMask = [int]$row[5]
+            WithoutTonic = $(if ($row[6] -ge 0) { $row[6] })
+            WithTonic = $(if ($row[7] -ge 0) { $row[7] })
+            RecentTonic = $(if ($row[8] -ge 0) { $row[8] })
+            Share = $row[9]
+            LeftMinimum = $row[10]
+            RightMinimum = $row[11]
+            LeftDebt = $row[12]
+            RightDebt = $row[13]
+            InputAboveBaseline = $row[14]
+            StoredJPerKg = $row[15]
+            WaterChangeMgPerKg = $row[16]
+            RecoveryMs = $row[17]
+            FinalInputJPerKg = $row[18]
+            FinalHeatJPerKg = $row[19]
+            FinalWaterMgPerKg = $row[20]
+            HeatAreaJsPerKg = $row[21]
+        }
+        continue
+    }
     if ($AcrossFeet -or $AcrossTiming -or $AcrossDigits -or $AcrossOrder) {
         $result = [ordered]@{
             Series = @('Stable','Reversal','Balanced')[[int]$row[0]]

@@ -10,6 +10,32 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What the feet felt before the rise
+
+After 250 ms without a pressure rise, one foot registers an increase. Which toes on the opposite foot respond first within 125 ms? The [pressure sensors](src/PlantarAfferents.cs) now also report which feet had sustained activity during a 50 ms window ending 75 ms before the last completed observation preceding the rise. The sample that triggers the rise cannot supply its own history. Missing history stays unknown.
+
+The [estimate](src/ToeSequence.cs) learns from completed observations. Each prediction uses only earlier examples. The [panel](src/CareReading.cs) compares the same repeated situations with a complete first response. Silence provides no evidence about order.
+
+[Export 480 synthetic episodes with `-SupportContext`](tests/Measure-ToeSequence.ps1). The same two toes respond 20 and 80 ms later. The order depends on the initial rise and the earlier steady load. The chart shows mean squared probability error per toe for events 81–160. Lower is better.
+
+![With prior load, error falls from 0.130 to 0.004 in a stable sequence but rises to 0.246 after a reversal.](prior-pressure.svg)
+
+**I** keeps the order rule, **II** reverses it after event 80 and **III** flips it every eight events. **A** uses the starting foot and toes. **B** adds the earlier sustained activity. **C** also halves the influence of old examples every four matching episodes. In II this reduced the error from 0.246 to 0.144. In III it increased the error from 0.135 to 0.152.
+
+The [energy model](src/HeatWaterBalance.cs) lets each foot use a fraction of the other foot’s unused replenishment rate. Stored energy stays local. The three rises cost 343.5 units at 1/4096 J/kg each. This calculation excludes sustained activity and learning. Two equal reserves hold 512 units in total. Together they can restore 1.5 units/ms at 75% efficiency.
+
+| Unused rate available | Minimum capacity on responding foot | Units still owed at 250 ms | Further recovery in ms |
+|---|---:|---:|---:|
+| 0% | 127.50 | 103.75 | 138.33 |
+| 25% | 126.31 | 96.38 | 102.80 |
+| 50% | 123.44 | 87.31 | 77.61 |
+| 75% | 120.02 | 76.70 | 58.44 |
+| 100% | 117.50 | 65.50 | 43.67 |
+
+Full sharing of replenishment matches the [pooled recovery time](#which-toes-responded-first). Two equal local stores still require at least 235 units in total, versus 119 in one pool. We allowed 150 ms without further signal costs. At 400 ms every case had used 0.91182 J/kg including baseline, stored 0.41182 J/kg as heat and gained 0.01398 mg/kg of water. The integral of stored heat rose from 0.08786 to 0.08854 J·s/kg across the five settings.
+
+[Pacific parrotlets adjusted their toes at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle receptors showed brief and sustained responses](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Australian parrot studies measured metabolism and evaporative water loss](https://pubmed.ncbi.nlm.nih.gov/29440360/). Our timing, learning rules and reserves are simulation assumptions. We have no equivalent measurements for African greys here. These estimates do not drive movement.
+
 ## Which toes responded first?
 
 [The previous model](#which-toes-responded) learned which toes on the other foot responded within 125 ms. The [new estimate](src/ToeSequence.cs) asks which were active in the first pressure sample containing a response. Two toes in one sample share first place, even if interpolation puts their spikes a few milliseconds apart. Silence still counts in the response model. It supplies no order evidence. Neither does an unfinished first sample at the deadline. The [panel](src/CareReading.cs) shows a separate error and count for this estimate.

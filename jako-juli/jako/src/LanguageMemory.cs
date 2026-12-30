@@ -1852,7 +1852,9 @@ namespace Tunek
             if(item.Clock.HasValue){
                 if(!item.Clock.Value.TryClip(out start,out captured)||!VisualClock.By(captured,bird.ObservationTime))return null;
                 captured=Math.Min(captured,bird.ObservationTime);
-                if(captured<=lastNonverbalEnd)return null;
+                // Identical sample ends can round differently when the
+                // capture queue changes. Keep the actual fractional clock.
+                if(VisualClock.By(captured,lastNonverbalEnd))return null;
             }
             // No token boundaries are available for a nonverbal sound.
             var partner=item.Overlap.HasValue&&!item.Overlap.Value.Whole?null:item.Partner;

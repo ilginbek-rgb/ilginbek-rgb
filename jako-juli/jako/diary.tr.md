@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ses iki kez mi geldi?
+
+Tek bir ses, ikinci bildirim kuyrukta daha uzun bekleyince belleğe iki kez girebiliyordu. 1.152 yapay örnekte [21 fazla sayımı önledik ve 46 geçerli eşleşmeyi geri kazandık](research.tr.md#aynı-ses-iki-kuyruk). Sınırın bir örnek öncesiyle bir örnek sonrası hâlâ ayırt ediliyor.
+
+[Önceki yükün hangi parmakların önce yanıt vereceğini kestirmeye yardım edip etmediğine](biology.tr.md#basınç-artmadan-önce-ayaklar-ne-hissetti) de baktık. Bağlantı sabit kalınca hata azaldı. İlişki tersine dönünce aynı bilgi yanıltıcı oldu. [Hareketli dal hesabında](research.tr.md#tek-yaklaşmada-iki-hız-ölçümü) sonucu değiştiren iki değer de sınıra pikselin binde birinden yakındı. Tüm kontroller ayrı kopyada yapıldı. Kuşlara uyaran verilmedi.
+
 ## 30 Aralık 2026 · Aynı parmaklar, farklı sıra
 
 İkinci ayakta hep aynı iki parmak yanıt verdi. Biri 20 ms, diğeri 80 ms sonra. Sıralarını değiştirdiğimizde toplam sinyal sayısı, ilk yanıta kadar geçen süre ve etkin parmaklar aynı kaldı. [Jako’nun yeni duyu belleği](biology.tr.md#önce-hangi-parmaklar-yanıt-verdi) bu dizileri ayırt edebildi. Enerji hesabını da iki rezervin toparlanması tamamlanana kadar sürdürdük.

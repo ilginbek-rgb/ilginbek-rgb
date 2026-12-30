@@ -1430,7 +1430,27 @@ namespace Tunek
         }
         static double[][] TotalSpeedRows(){return SpeedAgeSchedule(new[]{0});}
         static double[][] AgedSpeedRows(){return SpeedAgeSchedule(new[]{2,5});}
-        static double[][] SpeedAgeSchedule(int[] delays){
+        static double[][] PairedSpeedRows(){return SpeedAgeSchedule(new[]{5},true);}
+        // Integral of the highest feasible speed between two fixed values.
+        // Accelerate up to the intersection with the backward braking line.
+        static double PeakTravel(double v,double w,double seconds,double limit){
+            double difference=w-v;
+            return .5*(v+w)*seconds+.25*limit*seconds*seconds-.25*difference*difference/limit;
+        }
+        static double PairedTravel(double lag,double age,double limit,
+            double firstLow,double firstHigh,double lastLow,double lastHigh){
+            if(!(lag>=age&&age>=0&&limit>0))throw new ArgumentException("Reading time");
+            double sample=lag-age;
+            firstLow=Math.Max(-limit*sample,firstLow);firstHigh=Math.Min(limit*sample,firstHigh);
+            lastLow=Math.Max(-limit*lag,lastLow);lastHigh=Math.Min(limit*lag,lastHigh);
+            // The upper endpoints may not be reachable from each other.
+            // Cap them in both directions before integrating either piece.
+            double first=Math.Min(firstHigh,lastHigh+limit*age);
+            double last=Math.Min(lastHigh,firstHigh+limit*age);
+            if(!(first>=firstLow&&last>=lastLow))throw new ArgumentException("Incompatible speed readings");
+            return PeakTravel(0,first,sample,limit)+PeakTravel(first,last,age,limit);
+        }
+        static double[][] SpeedAgeSchedule(int[] delays,bool paired=false){
             var rows=new List<double[]>();
             var cases=ApproachChangeRows();
             foreach(int delay in delays)foreach(var r in cases){
@@ -1445,8 +1465,10 @@ namespace Tunek
                 }
                 double low,high;
                 SpeedBounds(x,hz,grid,time,out low,out high);
-                var result=new double[delay==0?24:30];
-                if(delay>0){result[24]=delay;result[25]=age*1000;}
+                double endLow=0,endHigh=0;
+                if(paired)SpeedBounds(x,hz,grid,1.0/hz+lag,out endLow,out endHigh);
+                var result=new double[paired?28:delay==0?24:30];
+                if(delay>0&&!paired){result[24]=delay;result[25]=age*1000;}
                 Array.Copy(r,result,16);
                 for(int k=0;k<4;k++){
                     double width=1<<k;
@@ -1454,6 +1476,17 @@ namespace Tunek
                     double reported=width*Math.Round((speed+2-(a+200)*time+r[9]*sample)/width);
                     double residual=reported-.5*(low+high),range=width+(high-low);
                     double travel=TravelCeiling(lag,residual,range,400,age);
+                    if(paired){
+                        double endReading=width*Math.Round((speed+2-(a+200)*(1.0/hz+lag)+r[9]*lag)/width);
+                        double endTravel=TravelCeiling(lag,endReading-.5*(endLow+endHigh),width+endHigh-endLow,400);
+                        double radius=.5*width+1e-10;
+                        double together=PairedTravel(lag,age,400,
+                            reported-radius-high,reported+radius-low,endReading-radius-endHigh,endReading+radius-endLow);
+                        result[16+3*k]=r[11]-travel;
+                        result[17+3*k]=r[11]-endTravel;
+                        result[18+3*k]=r[11]-together;
+                        continue;
+                    }
                     // Negative control. Pretend that this same residual is current.
                     if(delay>0)result[26+k]=r[11]-TravelCeiling(lag,residual,range,400);
                     double floor=r[11]-travel;
@@ -1518,7 +1551,32 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void PairedSpeedChecks(){
+            var rows=PairedSpeedRows();
+            var used=new int[4];var tighter=new int[4];var single=new int[4];
+            foreach(var r in rows)for(int k=0;k<4;k++){
+                double best=Math.Max(r[16+3*k],r[17+3*k]),joint=r[18+3*k];
+                if(joint>r[13]+1e-9||joint<best-1e-9||best<r[12]-1e-9)
+                    throw new Exception("Invalid paired distance");
+                if(joint>best+1e-9)tighter[k]++;
+                if(r[14]!=1)continue;
+                if(best>0)single[k]++;
+                if(joint>0){
+                    if(r[13]<=0)throw new Exception("Late pair");
+                    used[k]++;
+                }else if(best>0)throw new Exception("Lost single");
+            }
+            Check(rows.Length==75600&&used[0]==25222&&used[1]==25210&&used[2]==25190&&used[3]==25188&&
+                single[0]==25220&&tighter[0]==12540&&tighter[1]==7320&&tighter[2]==5680&&tighter[3]==1320,
+                "Farklı anlarda ölçülen iki hız aynı ivme sınırıyla bağlanınca ayrı hesaplardan kalan açıklık daralmıyor");
+            bool rejected=false;
+            try{PairedTravel(.01,.002,400,2,3,-3,-2);}catch(ArgumentException){rejected=true;}
+            Check(rejected&&Near(PairedTravel(.01,0,400,-1,1,1,2),TravelCeiling(.01,1,0,400))&&
+                Near(PairedTravel(.01,.005,400,0,0,0,0),.005),
+                "Ayrı ayrı mümkün ama birlikte imkânsız hızlar reddediliyor, eşzamanlı ölçümler iki kez sayılmıyor");
+        }
         static void UncertainSpeedChecks(){
+            PairedSpeedChecks();
             var rows=UncertainSpeedRows();
             var used=new int[6];var late=new int[6];
             foreach(var r in rows)for(int k=0;k<6;k++){

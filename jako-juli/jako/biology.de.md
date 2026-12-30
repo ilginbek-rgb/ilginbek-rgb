@@ -10,6 +10,32 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was die Füße vor dem Druckanstieg spürten
+
+Nach 250 ms ohne Anstieg registriert ein Fuß mehr Druck. Welche Zehen des anderen Fußes reagieren innerhalb von 125 ms zuerst? Die [Drucksensoren](src/PlantarAfferents.cs) erfassen jetzt auch, an welchen Füßen zuvor anhaltende Aktivität auftrat. Das Zeitfenster von 50 ms endet 75 ms vor der letzten abgeschlossenen Messung vor dem Anstieg. Die auslösende Messung kann ihre eigene Vorgeschichte nicht liefern. Fehlende Daten bleiben unbekannt.
+
+Die [Schätzung](src/ToeSequence.cs) lernt aus abgeschlossenen Beobachtungen. Jede Vorhersage nutzt nur frühere Beispiele. Die [Anzeige](src/CareReading.cs) vergleicht dieselben wiederkehrenden Situationen mit vollständig erfasster erster Reaktion. Ohne Reaktion gibt es keinen Hinweis auf eine Reihenfolge.
+
+[480 künstliche Folgen mit `-SupportContext` exportieren](tests/Measure-ToeSequence.ps1). Dieselben zwei Zehen reagieren nach 20 und 80 ms. Ihre Reihenfolge hängt vom ersten Anstieg und der vorherigen Dauerlast ab. Die Grafik zeigt den mittleren quadratischen Fehler der Wahrscheinlichkeit je Zehe für die Ereignisse 81–160. Kleinere Werte sind besser.
+
+![Mit vorheriger Last sinkt der Fehler bei stabiler Zuordnung von 0,130 auf 0,004. Nach einer Umkehr steigt er auf 0,246.](prior-pressure.svg)
+
+Bei **I** bleibt die Zuordnung stabil, bei **II** kehrt sie sich nach Ereignis 80 um, bei **III** alle acht Ereignisse. **A** kennt den auslösenden Fuß und die beteiligten Zehen. **B** berücksichtigt zusätzlich die frühere Daueraktivität. **C** halbiert außerdem das Gewicht alter Beispiele alle vier passenden Ereignisse. Bei II sank der Fehler dadurch von 0,246 auf 0,144. Bei III stieg er von 0,135 auf 0,152.
+
+Im [Energiemodell](src/HeatWaterBalance.cs) kann jeder Fuß einen Teil der ungenutzten Ladeleistung des anderen Fußes nutzen. Gespeicherte Energie bleibt vor Ort. Die drei Anstiege kosten 343,5 Einheiten zu je 1/4096 J/kg. Daueraktivität und Lernen sind hier ausgeklammert. Zwei gleich große Speicher fassen insgesamt 512 Einheiten. Bei 75 % Wirkungsgrad laden sie zusammen höchstens 1,5 Einheiten/ms nach.
+
+| Nutzbarer Anteil der freien Leistung | Mindestkapazität am reagierenden Fuß | Fehlende Einheiten nach 250 ms | Weitere Erholung in ms |
+|---|---:|---:|---:|
+| 0 % | 127,50 | 103,75 | 138,33 |
+| 25 % | 126,31 | 96,38 | 102,80 |
+| 50 % | 123,44 | 87,31 | 77,61 |
+| 75 % | 120,02 | 76,70 | 58,44 |
+| 100 % | 117,50 | 65,50 | 43,67 |
+
+Bei voller Nutzung der freien Leistung entspricht die Erholungszeit der [eines gemeinsamen Speichers](#welche-zehen-reagierten-zuerst). Zwei gleich große lokale Speicher brauchen zusammen immer noch mindestens 235 Einheiten, ein gemeinsamer Speicher 119. Wir rechneten 150 ms ohne weitere Signalkosten. Nach 400 ms ergaben sich stets 0,91182 J/kg Energieverbrauch einschließlich Grundumsatz, 0,41182 J/kg gespeicherte Wärme und 0,01398 mg/kg Wasserzuwachs. Das Zeitintegral der gespeicherten Wärme stieg über die fünf Stufen von 0,08786 auf 0,08854 J·s/kg.
+
+[Blaugenick-Sperlingspapageien passten die Zehen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Rezeptoren im Sprunggelenk von Hühnern reagierten kurz oder anhaltend](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Bei australischen Papageien wurden Stoffwechsel und Wasserverlust durch Verdunstung gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Zeiten, Lernregeln und Speichergrößen sind Modellannahmen. Vergleichbare Messwerte für Graupapageien liegen hier nicht vor. Die Schätzungen steuern keine Bewegung.
+
 ## Welche Zehen reagierten zuerst?
 
 Das [bisherige Modell](#welche-zehen-reagierten) lernte, welche Zehen am anderen Fuß innerhalb von 125 ms reagierten. Die [neue Schätzung](src/ToeSequence.cs) erfasst zusätzlich, welche Zehen in der ersten Druckmessung mit einer Antwort aktiv waren. Zehen derselben Messung teilen sich den ersten Platz, auch wenn ihre interpolierten Impulse einige Millisekunden auseinanderliegen. Stille zählt weiterhin für die Frage, ob eine Antwort eintrat. Für die Reihenfolge liefert sie keinen Hinweis. Das gilt auch, wenn die erste Messung am Ende der Frist noch nicht abgeschlossen ist. Die [Anzeige](src/CareReading.cs) weist den Fehler und die Anzahl der Bewertungen getrennt aus.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · War der Laut zweimal zu hören?
+
+Ein einziger Laut konnte zweimal ins Gedächtnis gelangen, wenn die zweite Meldung länger in der Warteschlange blieb. In 1.152 künstlichen Fällen haben wir [21 Doppelzählungen entfernt und 46 gültige Verknüpfungen wiederhergestellt](research.de.md#ein-laut-in-zwei-warteschlangen). Ein Messpunkt vor der Grenze bleibt von einem danach unterscheidbar.
+
+Wir haben auch untersucht, [ob die vorherige Belastung die erste Reaktion der Zehen vorhersagt](biology.de.md#was-die-füße-vor-dem-druckanstieg-spürten). Das half bei stabilen Zusammenhängen. Nach einer Umkehr führte es die Schätzung in die Irre. Bei der [Berechnung am bewegten Ast](research.de.md#zwei-geschwindigkeiten-im-selben-anflug) lagen die entscheidenden Werte weniger als ein Tausendstel Pixel von der Grenze entfernt. Alle Prüfungen liefen separat. Kein Vogel erhielt ein Signal.
+
 ## 30. Dezember 2026 · Dieselben Zehen in anderer Reihenfolge
 
 Am zweiten Fuß reagierten immer dieselben beiden Zehen, eine nach 20 ms, die andere nach 80 ms. Wir vertauschten die Reihenfolge. Die Zahl der Impulse, die Zeit bis zur ersten Antwort und die beteiligten Zehen blieben gleich. [Jakos neue sensorische Vorhersage](biology.de.md#welche-zehen-reagierten-zuerst) unterschied die Reihen. Außerdem verfolgten wir die Energiebilanz, bis beide Speicher wieder voll waren.

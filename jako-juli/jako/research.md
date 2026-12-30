@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One sound in two queues
+
+[Chapters 2](https://ereader.perlego.com/1/book/1812692/8) and [8 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/14) prompted us to separate repeated presentations from evidence for a relationship. [Alex selected objects using multiple attributes](https://pubmed.ncbi.nlm.nih.gov/1395498/). Our narrower question is whether a second report adds a new observation at all.
+
+Subtracting different queue delays from two delivery times can yield slightly different end times for the same nonverbal sound. [Hearing memory](src/LanguageMemory.cs) now tolerates numerical error when comparing those times. The [association check](src/Cognition.cs) applies the same precision to the existing 30 s minimum interval. Times keep their fractional part.
+
+[Export 1,152 synthetic cases with `-SoundReplay`](tests/Measure-SightForecast.ps1). We varied queue length, clock origin and sampling phase. At zero separation we removed 21 extra hearings and their location counts. At exactly 30 s we restored 46 valid pairings. The remaining 1,085 outcomes, including all controls one sample either side at 16 kHz, stayed unchanged. No recording was used. This measures timing alone and says nothing about identifying a speaker or understanding words.
+
+## Two speeds on one approach
+
+[Lovebirds adjusted approach speed on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). Our isolated geometry uses two rounded readings of closing speed, at delivery and up to 5 ms earlier. We use the position history and bound additional acceleration by ±400 px/s². Between readings we integrate the highest speed consistent with both endpoints.
+
+[Export 75,600 synthetic approaches with `-PairedSpeed`](tests/Measure-SupportEdge.ps1). A larger lower bound on remaining distance rarely changes whether a timely update is possible.
+
+| Speed resolution | Tighter lower bound | Accepted with better single reading | Accepted with both |
+|---|---:|---:|---:|
+| 1 px/s | 12,540 | 25,220 | 25,222 |
+| 2 px/s | 7,320 | 25,210 | 25,210 |
+| 4 px/s | 5,680 | 25,190 | 25,190 |
+| 8 px/s | 1,320 | 25,188 | 25,188 |
+
+The two gains mirror the same geometry. At 7.36 ms delay the bound rose from −0.000966 to +0.000634 px. No accepted case was lost and no late update passed on this grid. This tiny difference does not explain a visible jump. Flight control is unchanged.
+
 ## When sight expires after a word begins
 
 [Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raise a practical question for a model. When were both objects actually available for comparison?

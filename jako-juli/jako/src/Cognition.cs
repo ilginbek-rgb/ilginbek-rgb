@@ -48,11 +48,16 @@ namespace Tunek
                 b.Attention.Recall.Enabled&&!b.Attention.Speaker.Enabled?b.Attention.Recall.Session:-1;
             renewedSeries=b.Attention.Language.CameraSeries;
         }
+        // Both timestamps may have been reconstructed from different
+        // delivery delays. Keep the 30 s boundary inclusive on both paths.
+        internal static bool SeparateExposure(double previous,double at){
+            return VisualClock.By(previous+30,at);
+        }
         internal bool TakeReview(Bird b,double captured){
             if(renewedSession!=b.Attention.Recall.Session||renewedSeries!=b.Attention.Language.CameraSeries||
                 captured<=lastCue)return false;
             double last=Math.Max(LastExposure,lastCue);lastCue=captured;
-            if(captured-last<30)return false;
+            if(!SeparateExposure(last,captured))return false;
             renewedSession=-1;return true;
         }
         double RevisedError(double error,double share,double mass){
@@ -103,8 +108,7 @@ namespace Tunek
                 double previous=Math.Max(link.Updated,link.LastExposure);
                 if(last<=previous)return;
                 link.LastExposure=last;
-                double gap=through.HasValue?WordClock.Interval(at,previous):at-previous;
-                if(gap<30)return;
+                if(through.HasValue?WordClock.Interval(at,previous)<30:!SoundLink.SeparateExposure(previous,at))return;
             }
             double retained=link.EvidenceAt(bird,at);
             link.Strength=retained+(1-retained)*.29*bird.Traits.LearningRate;

@@ -10,6 +10,32 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basınç artmadan önce ayaklar ne hissetti?
+
+250 ms boyunca basınç artışı kaydedilmedikten sonra bir ayakta artış başlıyor. İzleyen 125 ms içinde karşı ayakta önce hangi parmaklar yanıt veriyor? [Basınç algılayıcıları](src/PlantarAfferents.cs) artık daha önce hangi ayaklarda sürekli sinyal bulunduğunu da bildiriyor. Bunun için artıştan önceki son tamamlanmış ölçümden 75 ms geriye gidip orada biten 50 ms’lik aralığa bakıyoruz. Artışı başlatan ölçüm kendi geçmişine katılmıyor. Eksik veri sessizlik sayılmıyor.
+
+[Tahmin devresi](src/ToeSequence.cs) tamamlanan gözlemlerden öğreniyor. Her tahminde yalnızca önceki örnekler kullanılıyor. [Panel](src/CareReading.cs) ilk yanıtı tam ölçülen ve daha önce karşılaşılan aynı durumları karşılaştırıyor. Yanıt gelmemesi sıra hakkında bilgi vermiyor.
+
+[480 yapay örneği `-SupportContext` ile dışa aktar](tests/Measure-ToeSequence.ps1). Aynı iki parmak 20 ve 80 ms sonra yanıt veriyor. Sıraları ilk artışa ve önceden taşınan sabit yüke bağlı. Grafik 81–160. olaylar arasında her parmak için tahmin edilen olasılığın ortalama karesel hatasını gösteriyor. Küçük değer daha iyi.
+
+![Önceki yük hesaba katıldığında sabit dizide hata 0,130’dan 0,004’e düşüyor. İlişki tersine dönünce 0,246’ya çıkıyor.](prior-pressure.svg)
+
+**I** boyunca ilişki sabit. **II** dizisinde 80. olaydan sonra, **III** dizisinde her sekiz olayda bir tersine dönüyor. **A** ilk ayağı ve başlangıç parmaklarını biliyor. **B** önceki sürekli sinyali de kullanıyor. **C** ayrıca her dört benzer karşılaşmada eski örneklerin ağırlığını yarıya indiriyor. Bu son değişiklik II’de hatayı 0,246’dan 0,144’e düşürdü. III’te ise 0,135’ten 0,152’ye çıkardı.
+
+[Enerji modelinde](src/HeatWaterBalance.cs) her ayak diğerinin kullanmadığı yenileme gücünün bir bölümünden yararlanabiliyor. Depolanmış enerji yerinde kalıyor. Üç artışın maliyeti 343,5 birim. Bir birim 1/4096 J/kg. Sürekli sinyal ve öğrenme maliyetleri bu hesabın dışında. İki eşit deponun toplam kapasitesi 512 birim. %75 verimle birlikte en fazla 1,5 birim/ms yenileyebiliyorlar.
+
+| Boşta kalan gücün kullanılabilen payı | Yanıt veren ayakta en az kapasite | 250 ms sonunda eksik birim | Ek toparlanma süresi, ms |
+|---|---:|---:|---:|
+| %0 | 127,50 | 103,75 | 138,33 |
+| %25 | 126,31 | 96,38 | 102,80 |
+| %50 | 123,44 | 87,31 | 77,61 |
+| %75 | 120,02 | 76,70 | 58,44 |
+| %100 | 117,50 | 65,50 | 43,67 |
+
+Gücün tamamı paylaşılınca toparlanma süresi [ortak depoyla](#önce-hangi-parmaklar-yanıt-verdi) aynı oldu. İki eşit yerel depo toplamda en az 235 birim kapasite gerektirirken tek depoya 119 birim yetti. Sonraki 150 ms için yeni sinyal maliyeti eklemedik. 400 ms sonunda tüm örneklerde temel metabolizma dahil harcanan enerji 0,91182 J/kg, depolanan ısı 0,41182 J/kg ve net su kazancı 0,01398 mg/kg oldu. Pay arttıkça depolanan ısının zaman integrali 0,08786’dan 0,08854 J·s/kg’a yükseldi.
+
+[Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Tavuk ayak bileğindeki almaçlarda kısa ve sürekli yanıtlar kaydedildi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Avustralya papağanlarında metabolizma ve buharlaşmayla su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Buradaki süreler, öğrenme kuralları ve depo büyüklükleri model varsayımları. Afrika grisi için elimizde bunlara karşılık gelen ölçümler yok. Bu tahminler hareketleri yönetmiyor.
+
 ## Önce hangi parmaklar yanıt verdi?
 
 [Önceki model](#hangi-parmaklar-yanıt-verdi) diğer ayakta 125 ms içinde hangi parmakların yanıt verdiğini öğreniyordu. [Yeni hesap](src/ToeSequence.cs) ilk yanıtı içeren basınç örneğindeki parmakları da ayırt ediyor. Ara değerler hesaplanırken sinir atımları arasında birkaç milisaniye fark oluşsa bile aynı örnekteki iki parmak birlikte ilk sayılıyor. Sessizlik, yanıtın varlığına ilişkin bilgi veriyor. Sıralama hakkında kanıt sağlamıyor. Süre dolduğunda ilk örnek hâlâ tamamlanmamışsa sıra öğrenilmiyor. [Panel](src/CareReading.cs) bu tahminin hatasını ve olay sayısını ayrı gösteriyor.

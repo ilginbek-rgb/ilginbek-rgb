@@ -305,7 +305,91 @@ namespace Tunek
             sample[41]=a.WaterChangeMg.Value;sample[42]=b.WaterChangeMg.Value;
             sample[43]=a.HeatAreaJs.Value;sample[44]=b.HeatAreaJs.Value;
         }
+        static void SupportedRises(PlantarAfferents pads,int side,int toe,int prior,int first,int step){
+            pads.Clear();
+            var load=new double[PlantarAfferents.Pads];
+            for(int t=0;t<=500;t+=step){
+                for(int k=0;k<3;k++){
+                    // Establish a steady load on an unused digit before any
+                    // ramp. It activates tonic relays without another rise.
+                    load[prior*GripMemory.Pads+(side==prior?9:0)+k]=.4;
+                    load[side*GripMemory.Pads+3*toe+k]=RiseLoad(t);
+                    load[(1-side)*GripMemory.Pads+3*first+k]=RiseLoad(t-20);
+                    load[(1-side)*GripMemory.Pads+3*(5-first)+k]=RiseLoad(t-80);
+                }
+                pads.Observe(t*.001,load);
+            }
+        }
+        static double[][] SupportContextRows(){
+            var rows=new List<double[]>();
+            var total=new HeatWaterBalance.SensoryReserve(512*ReserveUnit,2000*ReserveUnit,.75);
+            for(int series=0;series<3;series++){
+                var pads=new PlantarAfferents();
+                for(int i=0;i<160;i++){
+                    int side=i/2%2,toe=i%2,prior=i/4%2;
+                    bool reverse=series==1?i>=80:series==2&&i/8%2==1;
+                    int first=((toe==side)^(prior==1)^reverse)?2:3;
+                    SupportedRises(pads,side,toe,prior,first,1);
+                    var m=pads.Opposite;
+                    if(m.Completed!=i+1||m.LastContext!=(1<<prior)||m.FirstDigits!=(1<<first)||
+                        m.LastDigits!=12||m.LastDelay!=20||m.ContextScored!=Math.Max(0,i-7))
+                        throw new Exception("Prior tonic evidence "+i+" "+m.LastContext);
+                    var loss=m.LastContextLoss;
+                    // Independent of the response schedule. Each share is
+                    // observed with both orientations of the same three pulses.
+                    double share=(i%5)*.25;
+                    var feet=HeatWaterBalance.SplitRisingWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                        ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,share);
+                    var body=feet.Body;
+                    var recovery=new HeatWaterBalance.Recovery(body,total,feet);
+                    var final=recovery.At(.15,SensoryFlux(),.5,4,.5);
+                    rows.Add(new[]{(double)series,i+1,side,toe+1,m.LastContext,m.FirstDigits.Value,
+                        loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
+                        loss.HasValue?loss.Value.Recent:-1,share,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
+                        feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,(body.MetabolicJ.Value-.5)/ReserveUnit,
+                        body.StoredJ.Value,body.WaterChangeMg.Value,1000*recovery.FullAfter.Value,
+                        final.MetabolicJ.Value,final.StoredJ.Value,final.WaterChangeMg.Value,final.HeatAreaJs.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PriorTonicChecks(){
+            var rows=SupportContextRows();
+            var sums=new double[3,3];
+            double[] expected={103.75,96.375,87.3125,76.703125,65.5};
+            double[] elapsed={415.0/3,102.8,77.6111111111111,58.4404761904762,131.0/3};
+            foreach(var r in rows){
+                int k=(int)(4*r[9]);
+                if(!NearToe(r[12]+r[13],expected[k])||!NearToe(.75*r[14]+expected[k],343.5)||
+                    !NearToe(r[17],elapsed[k])||!NearToe(r[18],.91181640625)||!NearToe(r[19],.41181640625)||
+                    !NearToe(r[20],.01397705078125))throw new Exception("Unused recharge "+string.Join(" ",r));
+                if(r[1]>80)for(int j=0;j<3;j++)sums[(int)r[0],j]+=r[6+j]/80;
+            }
+            Check(rows.Length==480&&NearToe(sums[0,0],.129667618886044)&&NearToe(sums[0,1],.004039862363271)&&
+                NearToe(sums[1,2],.143554478507253)&&NearToe(sums[2,2],.151543662808870),
+                "İlk yanıt için aynı gözlemlerde önceki sürekli basının sağladığı bilgi ayrı ölçülüyor");
+            Check(NearToe(rows[2][21],.0882740332991989)&&NearToe(rows[4][11],117.5),
+                "Kullanılmayan geri kazanım payı aktarılabiliyor, depolama kapasitesi yerel kalıyor");
+            foreach(int step in new[]{1,5,10,20}){
+                var pads=new PlantarAfferents();
+                for(int i=0;i<4;i++)SupportedRises(pads,0,0,i%2,i%2+2,step);
+                var m=pads.Opposite;
+                string reading=CareReading.AcrossLine(m);
+                if(m.ContextScored!=2||!NearToe(m.MeanContextLoss.Value.ByLead,1.0/9)||
+                    reading!=CareReading.AcrossLine(m)||m.ContextScored!=2)throw new Exception("Context sampling");
+            }
+            var direct=new ToeSequence.AcrossFeet();
+            Action<int> quiet=count=>{for(int i=0;i<count;i++)direct.Tick(0,0);};
+            foreach(int prior in new[]{0,3,-1,0,3}){
+                quiet(250);direct.Tick(1,0,false,prior);direct.Tick(0,0,true,1);
+                direct.Tick(0,4);quiet(124);
+                if(direct.LastContext!=prior)throw new Exception("Context replaced");
+            }
+            Check(direct.ContextScored==2&&direct.Scored==4,
+                "Ölçümsüz dönem sessizlikten ayrılıyor, aynı örnekten gelen bağlam ve panel okumaları kanıt eklemiyor");
+        }
         static void AcrossOrderChecks(){
+            PriorTonicChecks();
             var rows=AcrossOrderRows();
             var sums=new double[3,3];
             foreach(var r in rows){

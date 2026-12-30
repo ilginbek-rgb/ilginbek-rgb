@@ -344,6 +344,10 @@ namespace Tunek
             string order=first.HasValue?string.Format(Tr,
                 "\nİlk yanıtı veren parmaklar · ortalama hata · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 first.Value.Pooled,first.Value.ByLead,first.Value.Recent,memory.FirstScored):"";
+            var prior=memory.MeanContextLoss;
+            if(prior.HasValue)order+=string.Format(Tr,
+                "\nİlk yanıt hatası · İlk grup / önceki basıyla / yakın geçmiş · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
+                prior.Value.Pooled,prior.Value.ByLead,prior.Value.Recent,memory.ContextScored);
             return counts+string.Format(Tr,
                 "\nTahmin hatası (0 en iyi) · Ayak / ilk parmak grubu / yakın geçmiş · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
                 loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,memory.Scored)+string.Format(Tr,

@@ -500,7 +500,9 @@ namespace Tunek
         internal sealed class FootBalance {
             internal readonly HeatWaterBalance Body;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
-            internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt){
+            internal readonly double Share;
+            internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share){
+                Share=share;
                 Body=body;LeftMinimumJ=minimum[0];RightMinimumJ=minimum[1];
                 LeftDebtJ=debt[0];RightDebtJ=debt[1];
             }
@@ -509,19 +511,21 @@ namespace Tunek
         // Query each time from the original end, never from another query.
         internal sealed class Recovery {
             readonly HeatWaterBalance start;
-            readonly double first,second,rate,efficiency;
+            readonly double first,second,rate,efficiency,share;
             internal double? FullAfter {
                 get{
                     double debt=Math.Max(first,second);
                     if(debt==0)return 0;
-                    return rate==0?null:Finite(debt/rate);
+                    if(rate==0)return null;
+                    if(share==0)return Finite(debt/rate);
+                    return Finite((Math.Min(first,second)+Math.Abs(first-second)/(1+share))/rate);
                 }
             }
             internal Recovery(HeatWaterBalance shared,SensoryReserve supply,FootBalance split=null){
                 if(shared==null||supply==null)throw new ArgumentNullException();
                 if(split!=null?split.Body!=shared:!shared.MinimumReserveJ.HasValue)
                     throw new ArgumentException("Reserve history required");
-                start=shared;
+                start=shared;share=split==null?0:split.Share;
                 first=split==null?shared.UnreplenishedJ:split.LeftDebtJ;
                 second=split==null?0:split.RightDebtJ;
                 efficiency=supply.Efficiency;
@@ -538,11 +542,12 @@ namespace Tunek
                 // Break exactly when each active store fills. Averaging the
                 // same input over the whole interval would change heat area.
                 double a=rate==0?seconds:Math.Min(seconds,Math.Min(first,second)/rate);
-                double b=rate==0?seconds:Math.Min(seconds,Math.Max(first,second)/rate);
+                double b=Math.Min(seconds,FullAfter??seconds);
                 foreach(double until in new[]{a,b,seconds}){
                     double dt=until-at;
                     if(dt<=0||current.Seconds+dt<=current.Seconds)continue;
                     double debt=Math.Max(0,first-rate*until)+Math.Max(0,second-rate*until);
+                    if(share>0&&until>a)debt=Math.Max(0,debt-share*rate*(until-a));
                     if(FullAfter.HasValue&&until>=FullAfter.Value)debt=0;
                     double input=(current.UnreplenishedJ-debt)/efficiency;
                     current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
@@ -552,11 +557,13 @@ namespace Tunek
                 return current;
             }
         }
-        // Split both storage and recharge equally. Each side pays its
-        // own costs. Apply the whole-body fluxes and baseline just once.
+        // Storage stays local. A fraction of otherwise unused recharge
+        // can serve the opposite side. Assess both opening debts before
+        // either changes and apply whole-body fluxes exactly once.
         internal static FootBalance SplitRisingWindow(PlantarAfferents pads,double now,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
-            SensoryReserve total){
+            SensoryReserve total,double share=0){
+            if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
             if(pads==null)throw new ArgumentNullException("pads");
             if(total==null)throw new ArgumentNullException("total");
             if(!pads.Ready(now))return null;
@@ -566,20 +573,24 @@ namespace Tunek
             var current=new HeatWaterBalance();
             var debt=new double[2];var minimum=new double[2];
             const double dt=PlantarAfferents.Step;
+            double power=each.RechargeW*dt;
             for(long i=pads.ElapsedMs-PlantarAfferents.WindowMs+1;i<=pads.ElapsedMs;i++){
                 double input=0;
+                double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
+                double fromRight=share*Math.Max(0,power-debt[1]/each.Efficiency);
                 for(int foot=0;foot<2;foot++){
                     var cost=SensoryCost(pads.RisingFoot(i,foot),false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
                     double spent;
-                    if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent))return null;
+                    double unused=foot==0?fromRight:fromLeft;
+                    if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,unused))return null;
                     input+=spent;
                 }
                 current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            return new FootBalance(current,minimum,debt);
+            return new FootBalance(current,minimum,debt,share);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is
@@ -591,10 +602,10 @@ namespace Tunek
                 if(!(efficiency>0&&efficiency<=1))throw new ArgumentOutOfRangeException("efficiency");
                 CapacityJ=capacityJ;RechargeW=rechargeW;Efficiency=efficiency;
             }
-            internal bool TrySpend(double seconds,double joules,ref double debt,out double input){
+            internal bool TrySpend(double seconds,double joules,ref double debt,out double input,double extra=0){
                 input=0;
                 if(joules>CapacityJ-debt)return false;
-                double budget=Finite(RechargeW*seconds).Value;
+                double budget=Finite(RechargeW*seconds+extra).Value;
                 double restored=Math.Min(debt,budget*Efficiency);
                 input=Math.Min(budget,restored/Efficiency);
                 debt=(debt-restored)+joules;

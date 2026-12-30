@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="510" viewBox="0 0 968 510" role="img" aria-labelledby="heading">
+  <title id="heading">First response error, episodes 81 to 160. In stable conditions adding earlier pressure greatly helps. After a reversal or repeated changes it hurts. Lower is better.</title>
+  <rect width="968" height="510" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#18394f" font-size="18">
+    <path d="M167 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="167" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.00</text>
+    <path d="M287 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="287" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.05</text>
+    <path d="M407 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="407" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.10</text>
+    <path d="M527 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="527" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.15</text>
+    <path d="M647 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="647" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.20</text>
+    <path d="M767 57V466" stroke="#bfd0cc" stroke-width="1"/>
+    <text x="767" y="39" text-anchor="middle" fill="#18394f" font-size="17">0.25</text>
+    <text x="77" y="42" text-anchor="middle" fill="#18394f" font-size="27" font-weight="bold">←</text>
+    <text x="48" y="127" text-anchor="middle" fill="#18394f" font-size="23" font-weight="bold">I</text>
+    <text x="118" y="88" text-anchor="middle" fill="#18394f" font-size="20" font-weight="bold">A</text>
+    <rect x="167" y="72" width="311.20" height="20" rx="3" fill="#18394f"/>
+    <text x="522.2022853265062" y="88" text-anchor="middle" fill="#18394f" font-size="18" font-weight="bold">0.130</text>
+    <text x="118" y="127" text-anchor="middle" fill="#00665f" font-size="20" font-weight="bold">B</text>
+    <rect x="167" y="111" width="9.70" height="20" rx="3" fill="#00665f"/>
+    <text x="220.6956696718505" y="127" text-anchor="middle" fill="#00665f" font-size="18" font-weight="bold">0.004</text>
+    <text x="118" y="166" text-anchor="middle" fill="#b94721" font-size="20" font-weight="bold">C</text>
+    <rect x="167" y="150" width="40.53" height="20" rx="3" fill="#b94721"/>
+    <text x="251.53427335745585" y="166" text-anchor="middle" fill="#b94721" font-size="18" font-weight="bold">0.017</text>
+    <text x="48" y="264" text-anchor="middle" fill="#18394f" font-size="23" font-weight="bold">II</text>
+    <path d="M28 190H940" stroke="#dadfd8"/>
+    <text x="118" y="225" text-anchor="middle" fill="#18394f" font-size="20" font-weight="bold">A</text>
+    <rect x="167" y="209" width="311.20" height="20" rx="3" fill="#18394f"/>
+    <text x="522.2022853265062" y="225" text-anchor="middle" fill="#18394f" font-size="18" font-weight="bold">0.130</text>
+    <text x="118" y="264" text-anchor="middle" fill="#00665f" font-size="20" font-weight="bold">B</text>
+    <rect x="167" y="248" width="591.44" height="20" rx="3" fill="#00665f"/>
+    <text x="802.4358499828804" y="264" text-anchor="middle" fill="#00665f" font-size="18" font-weight="bold">0.246</text>
+    <text x="118" y="303" text-anchor="middle" fill="#b94721" font-size="20" font-weight="bold">C</text>
+    <rect x="167" y="287" width="344.53" height="20" rx="3" fill="#b94721"/>
+    <text x="555.5307484174083" y="303" text-anchor="middle" fill="#b94721" font-size="18" font-weight="bold">0.144</text>
+    <text x="48" y="401" text-anchor="middle" fill="#18394f" font-size="23" font-weight="bold">III</text>
+    <path d="M28 327H940" stroke="#dadfd8"/>
+    <text x="118" y="362" text-anchor="middle" fill="#18394f" font-size="20" font-weight="bold">A</text>
+    <rect x="167" y="346" width="311.20" height="20" rx="3" fill="#18394f"/>
+    <text x="522.2022853265062" y="362" text-anchor="middle" fill="#18394f" font-size="18" font-weight="bold">0.130</text>
+    <text x="118" y="401" text-anchor="middle" fill="#00665f" font-size="20" font-weight="bold">B</text>
+    <rect x="167" y="385" width="323.57" height="20" rx="3" fill="#00665f"/>
+    <text x="534.5734528685662" y="401" text-anchor="middle" fill="#00665f" font-size="18" font-weight="bold">0.135</text>
+    <text x="118" y="440" text-anchor="middle" fill="#b94721" font-size="20" font-weight="bold">C</text>
+    <rect x="167" y="424" width="363.70" height="20" rx="3" fill="#b94721"/>
+    <text x="574.7047907412885" y="440" text-anchor="middle" fill="#b94721" font-size="18" font-weight="bold">0.152</text>
+  </g>
+</svg>
