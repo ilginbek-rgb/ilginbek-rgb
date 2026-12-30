@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie viel Gewicht bekommt ein kurzer Blick?
+
+Im [vorigen Vergleich](#welche-beobachtungen-zählen-als-beleg) konnten Teilbeobachtungen trotz gleicher Anzahl in die Irre führen. Die [neue Schätzung](src/SightForecast.cs) führt ein eigenes Gewicht für jede Kombination aus Laut und Objektdetektor. Beide Vorhersagen erhalten anfangs den gleichen Anteil. Vor jedem Lernschritt wird die ganze Begegnung bewertet. Bei ungeklärtem Ergebnis oder identischen Vorhersagen bleiben Gewicht und bisherige Beiträge unverändert.
+
+In der Tabelle ist *w* der Anteil der Vorhersage, die auch Teilbeobachtungen nutzt. Wir kombinierten die Wahrscheinlichkeiten vor der Berechnung des quadratischen Fehlers. Kleinere Werte sind besser. Die erste Spalte gibt an, welcher Anteil der einbezogenen Teilbeobachtungen zum Laut passte. Bei den vollständigen Begegnungen war es immer die Hälfte.
+
+| Übereinstimmung | Nur vollständig | Mit Teilbeobachtungen | Gleich gewichtet | Gelerntes Gewicht | Mittleres w am Ende |
+|---|---:|---:|---:|---:|---:|
+| Die Hälfte | 0,26786 | 0,26599 | 0,26630 | 0,26646 | 0,544 |
+| Alle | 0,26786 | 0,28568 | 0,27405 | 0,27196 | 0,209 |
+| Keine | 0,26786 | 0,26753 | 0,26451 | 0,26635 | 0,501 |
+
+![Quadratischer Fehler nach Übereinstimmung. Nur in der mittleren Zeile schneidet die gelernte Gewichtung besser ab als die Gleichgewichtung.](evidence-share.svg)
+
+In der mittleren Zeile schnitt die gelernte Gewichtung in allen 64 neuen Reihenfolgen besser ab als die Gleichgewichtung. In der letzten Zeile gewann jedes Mal die Gleichgewichtung. Die [Anzeige](src/CareReading.cs) zeigt beide Fehler. Wie gut die Verfahren in einem echten Zimmer funktionieren, lässt sich aus diesen Reihen nicht ableiten.
+
+Wenn sich die Vorhersagen bei vollständiger Sicht unterscheiden, ist *a* die Vorhersage allein aus vollständigen Ansichten, *d* die andere Vorhersage abzüglich *a* und *y* das Ergebnis. Das nächste Gewicht ergibt sich aus *(0,5 + Σ d(y − a)) / (1 + Σ d²)*, begrenzt auf [0, 1]. In jeder Summe halbiert sich der Beitrag nach 16 aussagekräftigen Vergleichen. Diese Zahl ist eine Modellannahme. [Pepperberg legte Alex neue Gegenstandspaare vor](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir übernahmen die Trennung von früheren Beispielen und neuen Vergleichen. Unser Maß ist der Vorhersagefehler eines Detektors.
+
+Für die Tabelle [die Sichtbarkeitsrechnung](tests/Measure-PartialVisibility.ps1) mit `-Reliability` zweimal ausführen, einmal mit `-Offset 32` und einmal mit `-Offset 8192`. Je Bedingung über die 64 Reihenfolgen mitteln. Mit den ersten 32 Reihenfolgen verglichen wir zwei Stärken der anfänglichen Gewichtung. Diese Reihen sind in der Tabelle ausgeschlossen. [Die getrennte Szenenrechnung](tests/Measure-SightForecast.ps1) gibt mit `-ReliableTarget` das Gewicht vor und nach jeder Begegnung aus.
+
 ## Welche Beobachtungen zählen als Beleg?
 
 Im [vorigen Vergleich](#hilft-ein-einzelnes-klares-ergebnis-beim-nächsten-mal) konnte ein eindeutig erkanntes Ergebnis zum Lernen beitragen, obwohl das zweite unklar blieb. Was passiert, wenn eines der Ergebnisse häufiger klar zu sehen ist?

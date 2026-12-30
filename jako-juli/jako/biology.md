@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When does the water balance turn negative?
+
+The [previous calculation](#after-the-reserves-refill) used a 40 ms time constant for evaporation associated with replenishing sensory energy. We kept the pressure samples fixed for each approach speed and changed only this constant. Here is the first millisecond when the extra water balance fell below −10⁻¹² mg/kg in approach 75 with a 16 ms contact load.
+
+| Time constant | Lower speed limit | Upper speed limit |
+|---|---:|---:|
+| Immediate | 18 | 14 |
+| 10 ms | 33 | 29 |
+| 40 ms | 65 | 61 |
+| 160 ms | After the observation | After the observation |
+
+With the 160 ms time constant, the balance was still positive at the 128 ms cutoff. With no further signal charges, it eventually reached **−0.00019328 mg/kg** at either speed. The final extra heat was about **0.001933 J/kg** in both cases. The time constant changed when the loss appeared. It left the totals unchanged.
+
+[Replay both speed limits](tests/Measure-RecoveryLag.ps1) with `-ChecksFolder` pointing to an isolated build. The 48 cases cover approaches 75 and 79, three load durations and four time constants. A blank time means no crossing through 128 ms. Some contacts incurred no modeled signal cost at all.
+
+[Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) were studied separately. These times are assumptions for a sensitivity check. They establish no respiratory timing for African greys.
+
 ## After the reserves refill
 
 At 20 ms, 7,850 simulated contacts still had energy to replenish. At 128 ms, both stores had refilled in every case. Yet **20,520** of the 28,620 speed limits still had some extra respiratory evaporation pending. Those amounts have not yet left the model.

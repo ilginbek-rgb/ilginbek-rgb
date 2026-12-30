@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir gözlem kendi güvenilirliğini belirleyebilir mi?
+
+Jako bir ses duyduğunda iki farklı geçmiş bir nesne için farklı tahminler üretebiliyor. Biri yalnız tam görüşleri, diğeri kısmen görünen sahnelerin net bölümlerini de hatırlıyor. [Üçüncü tahmin](research.tr.md#kısmi-gözlemin-katkısı-ne-kadar-olmalı) artık ikisini hangi oranda birleştireceğini öğreniyor. Ağırlığı yalnızca daha sonraki tam bir karşılaşma değiştirebiliyor.
+
+Netleşen her kısmi gözlem sesi doğruladığında yeni tahmin, 64 yapay dizinin hepsinde tüm ek gözlemleri kullanan tahminin hatasını düşürdü. Yalnız tam görüşleri kullanmak yine de ortalamada daha iyi sonuç verdi. Sanal ayak temasından sonra [buharlaşma hızının etkisini](biology.tr.md#su-dengesi-ne-zaman-eksiye-düşüyor) de inceledik. Her iki karşılaştırma da hareket ve kararlardan ayrı çalışıyor.
+
 ## 30 Aralık 2026 · Kısa bakışta kaçan ayrıntı
 
 Sanal inişlerdeki **540 hız çiftinde** daha hızlı yaklaşmanın sinyal maliyeti daha düşük görünüyordu. İlk 128 milisaniyedeki tüm sinyal çıkışlarını, varışlarını ve aktarma atımlarını sayınca 540 çiftin hepsinde maliyetler eşitlendi. Sinyaller farklı zamanlarda geldiği için [solunuma bağlı bekleyen su kaybı](biology.tr.md#enerji-depoları-dolduktan-sonra) hâlâ farklıydı.

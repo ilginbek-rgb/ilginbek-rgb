@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much should a glimpse count?
+
+In [the earlier replay](#which-glimpses-become-evidence), partial views could be misleading even when every sequence contained the same number of observations. The [new estimate](src/SightForecast.cs) keeps a separate weight for each sound and object detector. It begins halfway between the two predictions. It scores the whole encounter before learning. Unresolved returns and identical predictions leave the weight and its history unchanged.
+
+In the table, *w* is the share of the forecast that also uses partial observations. We mixed probabilities before computing the squared error. Lower scores are better. The first column describes how often the retained partial results agreed with the cue. In the complete encounters that proportion was always one half.
+
+| Agreement | Complete only | Include partial | Equal mix | Learned mix | Mean final w |
+|---|---:|---:|---:|---:|---:|
+| Half | 0.26786 | 0.26599 | 0.26630 | 0.26646 | 0.544 |
+| All | 0.26786 | 0.28568 | 0.27405 | 0.27196 | 0.209 |
+| None | 0.26786 | 0.26753 | 0.26451 | 0.26635 | 0.501 |
+
+![Squared error by agreement. The learned mix improves on an equal mix only in the middle row.](evidence-share.svg)
+
+The middle row shows a benefit and a limit. The learned mix beat the equal mix in all 64 new orders. In the bottom row the equal mix won every time. The [panel](src/CareReading.cs) reports both scores. We cannot infer how well either method works in a room from these sequences.
+
+For complete encounters with different forecasts, let *a* be the complete-only prediction, *d* the other prediction minus *a*, and *y* the observed result. The next weight is *(0.5 + Σ d(y − a)) / (1 + Σ d²)* clipped to [0, 1]. Each sum gives half as much weight to a comparison 16 informative encounters back. This is a numerical choice. [Pepperberg tested Alex with new object pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/). We borrowed the distinction between earlier examples and new comparisons. Our metric is a detector score.
+
+To reproduce the table, run [the visibility replay](tests/Measure-PartialVisibility.ps1) with `-Reliability` twice, using `-Offset 32` and `-Offset 8192`. Average the 64 orders per condition. We used the original 32 orders to compare two initial weight strengths and excluded them from this table. [The separate scene replay](tests/Measure-SightForecast.ps1) with `-ReliableTarget` exports the weight before and after each encounter.
+
 ## Which glimpses become evidence?
 
 [The previous comparison](#can-one-clear-result-help-on-the-next-visit) let a resolved object contribute even when its companion was uncertain. What happens when visibility itself favors one result?

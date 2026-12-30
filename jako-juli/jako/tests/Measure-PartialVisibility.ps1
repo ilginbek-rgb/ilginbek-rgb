@@ -1,5 +1,6 @@
 # Selection of synthetic evidence in a test assembly. No devices or saved data.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,
+    [ValidateRange(0,1000000)][int]$Offset=0)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
@@ -23,7 +24,13 @@ function New-BalancedOrder([long]$seed) {
     }
     return ,$values
 }
-foreach ($run in 1..32) {
+if ($Reliability) {
+    $half = $fit.GetProperty('HalfError',$flags)
+    $learned = $fit.GetProperty('CheckedError',$flags)
+    $contrasts = $fit.GetProperty('PartialContrasts',$flags)
+    $weight = $fit.GetMethod('EvidenceShare',$flags)
+}
+foreach ($run in ($Offset+1)..($Offset+32)) {
     $later = New-BalancedOrder (11311 + $run)
     $keep = New-BalancedOrder (53117 + $run)
     $reference = $null
@@ -52,12 +59,19 @@ foreach ($run in 1..32) {
         if ($a -ne $reference -or $scored.GetValue($model) -ne 128 -or $updates.GetValue($model) -ne 128) {
             throw 'Mismatched complete returns or evidence counts'
         }
-        [pscustomobject]@{
+        $summary = [ordered]@{
             Run = $run
             Visibility = $pattern
             FullOnlyError = $a
             WithPartialError = $b
             Difference = $b - $a
         }
+        if ($Reliability) {
+            $summary.HalfError = $half.GetValue($model)
+            $summary.CheckedError = $learned.GetValue($model)
+            $summary.PartialContrasts = $contrasts.GetValue($model)
+            $summary.NextShare = $weight.Invoke($model,@(-1,41))
+        }
+        [pscustomobject]$summary
     }
 }

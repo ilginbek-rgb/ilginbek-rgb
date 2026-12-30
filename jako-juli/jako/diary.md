@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A glimpse cannot grade itself
+
+When Jako hears a sound, two histories may predict an object differently. One uses complete views. The other also remembers the clear parts of incomplete views. [A third estimate](research.md#how-much-should-a-glimpse-count) now learns how to combine them. Only a later, complete view can change that weight.
+
+When every glimpse agreed with the sound, the new estimate reduced the error of using all the glimpses in 64 of 64 synthetic sequences. Complete views alone still did better on average. We also [varied the time course of evaporation](biology.md#when-does-the-water-balance-turn-negative) after simulated foot contact. Both comparisons run separately from movement and choice.
+
 ## 30 December 2026 · What a brief look misses
 
 A faster approach seemed to cost fewer signals in **540 pairs** of simulated contacts. Counting every emission, arrival and relay pulse through 128 ms erased the difference in all 540. The [respiratory response](biology.md#after-the-reserves-refill) still differed because the signals had arrived at different times.

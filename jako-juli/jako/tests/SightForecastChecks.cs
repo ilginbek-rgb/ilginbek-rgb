@@ -986,7 +986,9 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] ResolvedTargetRows(){
+        static double[][] ResolvedTargetRows(){return PartialSeries(false);}
+        static double[][] ReliableTargetRows(){return PartialSeries(true);}
+        static double[][] PartialSeries(bool detail){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
             foreach(bool mirror in new[]{false,true})for(int mode=0;mode<4;mode++){
@@ -1004,18 +1006,61 @@ namespace Tunek
                     bool hidden=mode!=0&&i%4<2;
                     if(hidden){if(mirror)b=1;else a=1;}
                     long before=fit.Rechecked;
+                    int kind=mirror?41:42;
+                    double prior=fit.EvidenceShare(cue,kind);
                     Glimpses(m,ref t,a,b,delayed,cue);
-                    rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
+                    var line=new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
                         fit.TargetWindows,fit.PartialUpdates,fit.PartialLinks,fit.Rechecked,
                         fit.FullOnlyError,fit.WithPartialError,before==fit.Rechecked?-1:fit.LastCoherentLoss,
-                        before==fit.Rechecked?-1:fit.LastWithPartialLoss});
+                        before==fit.Rechecked?-1:fit.LastWithPartialLoss};
+                    if(detail){
+                        Array.Resize(ref line,23);
+                        line[16]=fit.HalfError;line[17]=fit.CheckedError;
+                        line[18]=before==fit.Rechecked?-1:fit.LastHalfLoss;
+                        line[19]=before==fit.Rechecked?-1:fit.LastCheckedLoss;
+                        line[20]=fit.PartialContrasts;
+                        line[21]=prior;line[22]=fit.EvidenceShare(cue,kind);
+                    }
+                    rows.Add(line);
                 }
                 m.Clear();
                 if(m.DirectBlend.PartialLinks+m.DistantBlend.PartialLinks!=0)throw new Exception("Stale partial link");
             }
             return rows.ToArray();
         }
+        static void ReliableTargetChecks(){
+            var m=new SightForecast.ReturnBlend();
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,true);
+            m.ObserveTarget(42,1,1,.5,.5,null);m.Complete();
+            Check(m.EvidenceShare(-1,41)==.5&&m.PartialContrasts==0,
+                "Kısmi gözlem kendine güven kazandıramıyor");
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,false);
+            if(m.EvidenceShare(-1,41)!=.5)throw new Exception("Premature reliability");
+            m.Complete();
+            double a=.75,b=.8,d=b-a,w=(.5-a*d)/(1+d*d);
+            Check(Near(m.CheckedError,.775*.775)&&m.CheckedError==m.HalfError&&
+                Near(m.EvidenceShare(-1,41),w)&&m.PartialContrasts==1,
+                "İlk tam karşılaşmada iki geçmiş eşit katkı yapıyor, hata ancak sonraki ağırlığı değiştiriyor");
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,false);
+            m.ObserveTarget(42,1,1,.5,.5,null);m.Complete();
+            m.Begin(-1);m.ObserveTarget(41,.5,.5,.5,.5,true);m.Complete();
+            m.Begin(-2);m.ObserveTarget(41,1,1,.5,.5,true);m.Complete();
+            Check(m.PartialContrasts==1&&Near(m.EvidenceShare(-1,41),w)&&
+                m.EvidenceShare(-2,41)==.5&&m.EvidenceShare(-1,42)==.5,
+                "Eşit tahmin, başka ses ve eksik görüş güven ağırlığını yaşlandırmıyor");
+            var rows=ReliableTargetRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=16;j<23;j++)if(!Near(r[j],rows[i%512][j]))throw new Exception("Weight symmetry");
+                if(r[18]<0&&(r[19]>=0||r[21]!=r[22]))throw new Exception("Unscored weight change");
+                if(r[21]<0||r[21]>1||r[22]<0||r[22]>1)throw new Exception("Share");
+                if(i%128>=2&&r[21]!=rows[i-2][22])throw new Exception("Crossed sounds");
+            }
+            Check(rows.Length==4096&&rows[127][20]==0&&rows[255][20]>0&&rows[255][16]!=rows[255][17],
+                "Ses ve hedefe özgü katkı, tam görüş kontrolünde değişmiyor ve aynalanınca korunuyor");
+        }
         static void ResolvedTargetChecks(){
+            ReliableTargetChecks();
             var m=new SightForecast.ReturnBlend();
             m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,true);m.Complete();
             m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,true);

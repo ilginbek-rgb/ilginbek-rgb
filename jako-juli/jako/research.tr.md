@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kısmi gözlemin katkısı ne kadar olmalı?
+
+[Önceki hesapta](#hangi-gözlemler-kanıt-sayılıyor) her dizide aynı sayıda gözlem olsa bile kısmi görüşler yanıltıcı olabiliyordu. [Yeni tahmin](src/SightForecast.cs) her ses ve nesne algılayıcısı çifti için ayrı bir ağırlık tutuyor. Başlangıçta iki tahmini eşit oranda kullanıyor. Öğrenmeden önce karşılaşmanın tamamını puanlıyor. Belirsiz kalan karşılaşmalar ve aynı sonucu veren tahminler ağırlığı ya da geçmişini değiştirmiyor.
+
+Tabloda *w*, kısmi gözlemlerden de yararlanan tahminin payı. Hatanın karesini almadan önce olasılıkları birleştirdik. Küçük değer daha iyi. İlk sütun, kullanılan kısmi sonuçların ne kadarının sesle uyumlu olduğunu gösteriyor. Tam karşılaşmaların her zaman yarısı sesle uyumluydu.
+
+| Uyum | Yalnız tam görüş | Ek gözlemle | Eşit ağırlık | Öğrenilen ağırlık | Ortalama son w |
+|---|---:|---:|---:|---:|---:|
+| Yarısı | 0,26786 | 0,26599 | 0,26630 | 0,26646 | 0,544 |
+| Hepsi | 0,26786 | 0,28568 | 0,27405 | 0,27196 | 0,209 |
+| Hiçbiri | 0,26786 | 0,26753 | 0,26451 | 0,26635 | 0,501 |
+
+![Uyum oranına göre karesel hata. Öğrenilen ağırlık yalnız orta sırada eşit ağırlıktan daha iyi sonuç veriyor.](evidence-share.svg)
+
+Orta satırda öğrenilen ağırlık 64 yeni sıralamanın tamamında eşit ağırlıktan daha iyi sonuç verdi. Son satırda her seferinde eşit ağırlık daha iyi çıktı. [Panel](src/CareReading.cs) iki hatayı da gösteriyor. Bu dizilerden, iki yöntemin gerçek bir odada nasıl sonuç vereceğini çıkaramayız.
+
+Tahminlerin ayrıştığı tam görüşlerde *a* yalnızca tam görüşle yapılan tahmin, *d* diğer tahmin ile *a* arasındaki işaretli fark, *y* gözlenen sonuç olsun. Sonraki ağırlık *(0,5 + Σ d(y − a)) / (1 + Σ d²)* değerinin [0, 1] aralığına sınırlandırılmasıyla hesaplanıyor. Her iki toplamda da 16 ayırt edici karşılaşma önceki bir gözlemin katkısı yarıya iniyor. Bu sayı model için seçildi. [Pepperberg, Alex’e yeni nesne çiftleri sundu](https://pubmed.ncbi.nlm.nih.gov/16812572/). Biz de eski örnekleri yeni karşılaştırmalardan ayrı değerlendirdik. Ölçtüğümüz şey algılayıcının tahmin hatası.
+
+Tablo için [görünürlük hesabını](tests/Measure-PartialVisibility.ps1) `-Reliability` ile iki kez çalıştırın. Birinde `-Offset 32`, diğerinde `-Offset 8192` kullanın. Her koşulda 64 sıralamanın ortalamasını alın. Başlangıç ağırlığının etkisini iki farklı düzeyde karşılaştırdığımız ilk 32 sırayı tabloya katmadık. [Ayrı sahne hesabı](tests/Measure-SightForecast.ps1) `-ReliableTarget` seçeneğiyle her karşılaşmanın öncesindeki ve sonrasındaki ağırlıkları veriyor.
+
 ## Hangi gözlemler kanıt sayılıyor?
 
 [Önceki karşılaştırmada](#tek-bir-net-sonuç-sonraki-tahmine-yardım-eder-mi) diğer nesne belirsiz kalsa da sonucu netleşen nesneden öğrenmek mümkündü. Peki sonuçlardan biri daha sık net görünürse ne olur?

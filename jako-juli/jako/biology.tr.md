@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Su dengesi ne zaman eksiye düşüyor?
+
+[Önceki hesapta](#enerji-depoları-dolduktan-sonra) duyu sisteminin harcadığı enerji yerine konurken oluşan ek buharlaşma için 40 ms zaman sabiti kullanmıştık. Her hızda basınç örneklerini sabit tutup yalnız bu katsayıyı değiştirdik. Tabloda 75. yaklaşmada, 16 ms süren yük altında, ek su dengesinin −10⁻¹² mg/kg altına ilk kez düştüğü milisaniye görülüyor.
+
+| Zaman sabiti | Alt hız sınırı | Üst hız sınırı |
+|---|---:|---:|
+| Anında | 18 | 14 |
+| 10 ms | 33 | 29 |
+| 40 ms | 65 | 61 |
+| 160 ms | Gözlemden sonra | Gözlemden sonra |
+
+Zaman sabiti 160 ms olduğunda gözlem süresinin sonundaki 128. milisaniyede denge hâlâ artıdaydı. Yeni sinyal maliyeti eklenmezse her iki hızda da sonunda **−0,00019328 mg/kg** düzeyine indi. Son ek ısı iki durumda da yaklaşık **0,001933 J/kg** oldu. Zaman sabiti kaybın ne zaman ortaya çıktığını değiştirdi. Toplamlar aynı kaldı.
+
+[İki hız sınırını karşılaştırmak](tests/Measure-RecoveryLag.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. 48 örnek, 75. ve 79. yaklaşmaları, üç yük süresini ve dört zaman sabitini kapsıyor. Zaman sütununun boş kalması 128. milisaniyeye kadar eşiğin aşılmadığını gösteriyor. Bazı temaslarda model hiç sinyal maliyeti hesaplamadı.
+
+[Pasifik papağancıklarının inişleri](https://pubmed.ncbi.nlm.nih.gov/31385573/) ve [Avustralya papağanlarında buharlaşmayla soğutma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı çalışmalarda incelendi. Buradaki süreler, modelin duyarlılığını görmek için seçilmiş varsayımlar. Afrika grilerinin solunum zamanlaması bu çalışmayla belirlenemez.
+
 ## Enerji depoları dolduktan sonra
 
 20. milisaniyede 7.850 sanal temasta henüz yerine konmamış enerji vardı. 128. milisaniyede tüm örneklerde iki depo da dolmuştu. Buna rağmen 28.620 hız sınırının **20.520’sinde** solunuma bağlı ek buharlaşmanın bir bölümü hâlâ bekliyordu. Bu miktar henüz modeldeki vücuttan çıkmadı.

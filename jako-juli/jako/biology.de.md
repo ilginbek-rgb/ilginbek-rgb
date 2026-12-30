@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann wird die Wasserbilanz negativ?
+
+In der [vorigen Rechnung](#nach-dem-auffüllen-der-energiespeicher) verwendeten wir eine Zeitkonstante von 40 ms für die zusätzliche Verdunstung beim Auffüllen der sensorischen Energiespeicher. Bei jeder Anfluggeschwindigkeit hielten wir die Druckfolge fest und änderten nur die Zeitkonstante. Die Tabelle zeigt für Anflug 75 bei 16 ms Lastdauer die erste Millisekunde, in der die zusätzliche Wasserbilanz unter −10⁻¹² mg/kg fiel.
+
+| Zeitkonstante | Untere Geschwindigkeitsgrenze | Obere Geschwindigkeitsgrenze |
+|---|---:|---:|
+| Sofort | 18 | 14 |
+| 10 ms | 33 | 29 |
+| 40 ms | 65 | 61 |
+| 160 ms | Nach der Beobachtung | Nach der Beobachtung |
+
+Bei einer Zeitkonstante von 160 ms war die Bilanz am Ende der Beobachtung nach 128 ms noch positiv. Ohne weitere Signalkosten erreichte sie schließlich bei beiden Geschwindigkeiten **−0,00019328 mg/kg**. Die zusätzliche Wärme betrug am Ende in beiden Fällen etwa **0,001933 J/kg**. Die Zeitkonstante verschob den Zeitpunkt des Verlusts. Die Gesamtwerte blieben gleich.
+
+Für den [Vergleich beider Geschwindigkeitsgrenzen](tests/Measure-RecoveryLag.ps1) mit `-ChecksFolder` das Verzeichnis einer separaten Testversion angeben. Die 48 Fälle umfassen Anflüge 75 und 79, drei Lastdauern und vier Zeitkonstanten. Eine leere Zeitangabe bedeutet, dass die Schwelle bis 128 ms nicht unterschritten wurde. Bei einigen Kontakten entstanden im Modell überhaupt keine Signalkosten.
+
+[Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) und [Verdunstungskühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden getrennt untersucht. Die Zeiten hier sind Annahmen für eine Sensitivitätsanalyse. Sie liefern keine Messwerte zur Atmung von Graupapageien.
+
 ## Nach dem Auffüllen der Energiespeicher
 
 Nach 20 ms fehlte bei 7.850 simulierten Kontakten noch Energie in den Speichern. Nach 128 ms waren beide Speicher in allen Fällen wieder voll. Bei **20.520** der 28.620 untersuchten Grenzgeschwindigkeiten stand aber noch zusätzliche Verdunstung über die Atmung aus. Dieses Wasser hatte den Körper im Modell noch nicht verlassen.

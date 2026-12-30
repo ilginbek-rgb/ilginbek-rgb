@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wie verlässlich ist ein kurzer Blick?
+
+Wenn Jako einen Laut hört, können zwei unterschiedliche Erinnerungen zu unterschiedlichen Vorhersagen für einen Gegenstand führen. Eine berücksichtigt nur vollständige Ansichten, die andere auch eindeutige Teile unvollständiger Szenen. [Eine dritte Schätzung](research.de.md#wie-viel-gewicht-bekommt-ein-kurzer-blick) lernt jetzt, wie sie die beiden Vorhersagen gewichten soll. Nur eine spätere vollständige Beobachtung kann das Gewicht ändern.
+
+Passten alle klaren Teilbeobachtungen zum Laut, verringerte die neue Schätzung in allen 64 synthetischen Reihen den Fehler gegenüber der Verwendung aller Zusatzbeobachtungen. Vollständige Ansichten allein schnitten im Mittel noch besser ab. Außerdem [variierten wir den Zeitverlauf der Verdunstung](biology.de.md#wann-wird-die-wasserbilanz-negativ) nach simuliertem Fußkontakt. Beide Vergleiche laufen unabhängig von Jakos Bewegungen und Entscheidungen.
+
 ## 30. Dezember 2026 · Was ein kurzer Blick übersieht
 
 Bei **540 Paaren** simulierter Kontakte schien der schnellere Anflug weniger Signalkosten zu verursachen. Als wir alle gesendeten und angekommenen Signale sowie die Relaisimpulse bis 128 ms zählten, verschwand der Unterschied bei allen 540 Paaren. Wegen der unterschiedlichen Ankunftszeiten blieb [die noch ausstehende Verdunstung über die Atmung](biology.de.md#nach-dem-auffüllen-der-energiespeicher) verschieden.

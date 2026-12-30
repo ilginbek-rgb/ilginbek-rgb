@@ -431,7 +431,7 @@ namespace Tunek
             // existing word forecast until the target has its own evidence.
             struct TargetUpdate {
                 internal long Key;
-                internal Fit Evidence;
+                internal Fit Evidence,Comparison;
             }
             // Keep self-products separate. Only pairs of different
             // completed windows can support an opposing association.
@@ -453,7 +453,19 @@ namespace Tunek
             // This comparison extends a copy of the complete-window link
             // only after that link has evidence from a partial return.
             readonly Dictionary<long,TargetHistory> extended=new Dictionary<long,TargetHistory>();
-            double extendedLoss;
+            // A partial observation may inform the second prediction but
+            // cannot decide how much that prediction should be trusted.
+            readonly Dictionary<long,Fit> reliability=new Dictionary<long,Fit>();
+            double extendedLoss,checkedLoss,halfLoss;
+            internal long PartialContrasts {get;private set;}
+            internal double CheckedError {get;private set;}
+            internal double HalfError {get;private set;}
+            internal double LastCheckedLoss {get;private set;}
+            internal double LastHalfLoss {get;private set;}
+            internal double EvidenceShare(int cue,int kind){
+                Fit f;reliability.TryGetValue((long)cue*Kinds+kind,out f);
+                return f.Weight;
+            }
             bool reused;
             internal long PartialUpdates {get;private set;}
             internal int PartialLinks {get{return extended.Count;}}
@@ -510,6 +522,10 @@ namespace Tunek
                 if(!incomplete&&reused){
                     Rechecked++;
                     LastWithPartialLoss=extendedLoss/n;
+                    LastHalfLoss=halfLoss/n;
+                    LastCheckedLoss=checkedLoss/n;
+                    HalfError+=(LastHalfLoss-HalfError)/Rechecked;
+                    CheckedError+=(LastCheckedLoss-CheckedError)/Rechecked;
                     FullOnlyError+=(coherentLoss/n-FullOnlyError)/Rechecked;
                     WithPartialError+=(LastWithPartialLoss-WithPartialError)/Rechecked;
                 }
@@ -521,6 +537,13 @@ namespace Tunek
                         byTarget.TryGetValue(u.Key,out local);
                     }
                     if(incomplete)PartialUpdates++;
+                    else if(u.Comparison.Contrasts){
+                        // This clock belongs to the cue and detector. Only
+                        // a complete return with distinct forecasts ticks it.
+                        Fit past;reliability.TryGetValue(u.Key,out past);
+                        past.Learn(u.Comparison,1,TransferRetention);
+                        reliability[u.Key]=past;PartialContrasts++;
+                    }
                     local.Learn(u.Evidence);
                     extended[u.Key]=local;
                 }
@@ -614,7 +637,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                extendedLoss=0;reused=false;
+                extendedLoss=checkedLoss=halfLoss=0;reused=false;
                 updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
@@ -657,7 +680,8 @@ namespace Tunek
                 if(kind>0&&kind<Kinds&&pendingBatch.cue<0){
                     var u=new TargetUpdate{Key=(long)pendingBatch.cue*Kinds+kind};
                     double coherent,gain=TargetWeights(kind,out coherent);
-                    coherentLoss+=Loss(Math.Max(0,Math.Min(1,scene+coherent*(word-scene))),hit);
+                    double original=Math.Max(0,Math.Min(1,scene+coherent*(word-scene)));
+                    coherentLoss+=Loss(original,hit);
                     double individual=scene+Math.Max(0,gain)*(word-scene);
                     double reverse=Math.Max(0,Math.Min(1,scene+gain*(word-scene)));
                     signedLoss+=Loss(reverse,hit);
@@ -668,7 +692,11 @@ namespace Tunek
                         history.Signed(TargetPrior,out coherent);
                         reused=true;
                     }
-                    extendedLoss+=Loss(Math.Max(0,Math.Min(1,scene+coherent*(word-scene))),hit);
+                    double extra=Math.Max(0,Math.Min(1,scene+coherent*(word-scene)));
+                    extendedLoss+=Loss(extra,hit);
+                    halfLoss+=Loss((original+extra)*.5,hit);
+                    double share=extra==original?.5:EvidenceShare(pendingBatch.cue,kind);
+                    checkedLoss+=u.Comparison.Include(extra,original,hit,share);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);
