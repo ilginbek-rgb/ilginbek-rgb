@@ -14,6 +14,14 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dala göre yaklaşma hızı
+
+[Sevda papağanlarıyla yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/40260591/) hem yaklaşma hareketi hem de sallanan tüneğe etki eden kuvvetler ölçüldü. Burada yalnızca [yaklaşma hızının sınırları](#gecikme-bir-milisaniyeden-küçük-adımlarla-değişirse) var. Dalla birlikte hareket eden bir gözlemciye göre yüzeye dik doğrultudaki kinetik enerjiyi hesaplayabiliyoruz. Kavrama, kuvvetin uygulandığı süre boyunca aktarılan itme ve ayakta biriken ısı belirsiz kalıyor.
+
+10 ms içinde geçişin kesin olduğu 4.770 yapay örnekte 1 metreyi 1.000 piksel varsaydık. Negatif olmayan iki hız sınırının karesini ikiye bölerek J/kg cinsinden sınırları bulduk. Örnek olarak seçtiğimiz 0,04 J/kg değerinin tamamen altında 1.170, tamamen üstünde 1.740 aralık var. 1.860 aralık bu değeri kapsıyor. Hesabın verdiği uç değerlerin hepsine gerçek bir hareketle ulaşılamayabilir.
+
+300 piksel/s hızda dik bileşenin enerjisi 0,045 J/kg. Bu bileşen sıfırlansa ve enerjinin dörtte biri kuşta ısıya dönüşse 0,01125 J/kg açığa çıkardı. 2 J/mg varsayımıyla bunun buharlaşma eşdeğeri 0,005625 mg/kg. [Güvercinlerdeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/11719543/) solunum ve deri yoluyla su kaybını ayırıyor. Buradaki dönüşüm ikisini de ölçmüyor. [Hesap](src/HeatWaterBalance.cs) enerji, ısı ve su depolarını değiştirmiyor. Sayısal varsayımlar bu örneğe özgü. [`-ClosingWork` ile verileri çıkar](tests/Measure-SupportEdge.ps1).
+
 ## Gecikme bir milisaniyeden küçük adımlarla değişirse
 
 [Üç gecikme değeriyle yaptığımız hesapta](#eksik-bir-milisaniye) kesirli milisaniyeler açık kalmıştı. Şimdi her bildirim için 0 ile 2 ms arasındaki tüm gecikmeleri birbirinden bağımsız ele alıyoruz. Son bildirimin olası gecikmesini sekiz eşit aralığa bölüyoruz. Her aralıkta önceki iki mesafeyi kullanarak güncel yaklaşma hızının olası alt ve üst değerlerini hesaplıyoruz. Çizgiye kadar yavaşlama varsayılan aralıkta değişebiliyor.

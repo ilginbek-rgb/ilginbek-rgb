@@ -1997,7 +1997,40 @@ namespace Tunek
             }
             return rows;
         }
+        static double[][] ClosingWorkRows(){
+            var rows=new List<double[]>();
+            foreach(var r in DelayBoxRows()){
+                if(r[13]!=3)continue;
+                var a=HeatWaterBalance.ClosingWork.At(r[16],1000,.25,2);
+                var b=HeatWaterBalance.ClosingWork.At(r[17],1000,.25,2);
+                rows.Add(new[]{r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9],
+                    r[14],r[15],r[16],r[17],a.EnergyJ,b.EnergyJ,a.HeatJ,b.HeatJ,
+                    a.OtherJ,b.OtherJ,a.CoolingEquivalentMg,b.CoolingEquivalentMg});
+            }
+            return rows.ToArray();
+        }
+        static void ClosingWorkChecks(){
+            var rows=ClosingWorkRows();int low=0,high=0;
+            foreach(var r in rows){
+                if(r[14]>.04)high++;if(r[15]<.04)low++;
+                if(r[14]>r[15])throw new Exception("Inverted work bounds");
+                for(int i=14;i<16;i++)
+                    if(!Near(r[i],r[i+2]+r[i+4])||!Near(r[i+2],2*r[i+6]))
+                        throw new Exception("Closing energy partition");
+            }
+            Check(rows.Length==4770&&low==1170&&high==1740,
+                "Hareketli destekle bağıl hız sınırları örnek enerji düzeyinin iki tarafına da uzanabiliyor");
+            var point=HeatWaterBalance.ClosingWork.At(300,1000,.25,2);
+            int rejected=0;
+            foreach(var args in new[]{new[]{-1.0,1,1,1},new[]{1.0,0,1,1},new[]{1.0,1,1.1,1},new[]{1.0,1,1,0}}){
+                try{HeatWaterBalance.ClosingWork.At(args[0],args[1],args[2],args[3]);}
+                catch(ArgumentOutOfRangeException){rejected++;}
+            }
+            Check(rejected==4&&Near(point.EnergyJ,.045)&&Near(point.HeatJ,.01125)&&Near(point.CoolingEquivalentMg,.005625),
+                "Varsayımsal ısı payı ve soğutma eşdeğeri ayrı hesaplanıyor");
+        }
         static void DelayBoxChecks(){
+            ClosingWorkChecks();
             var rows=DelayBoxRows();int[] totals=new int[6];int changed=0,shortCount=0,longCount=0;
             foreach(var r in rows){
                 totals[(int)r[13]]++;

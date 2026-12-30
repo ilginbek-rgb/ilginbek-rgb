@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Does a word help predict what comes back?
+
+Two sounds alternate. For A, the model predicts the visual target better when it uses the sound. For B, the scene alone initially does better. Then the pattern changes. With 16 uncertain observations, [the comparison for B](biology.md#one-word-at-a-time) stays open until return 146. A single average would hide the difference.
+
+We also calculated [the approach energy relative to a moving branch](research.md#speed-relative-to-the-branch). Both examples use synthetic data in a separate build. No flight, vocal or care decisions changed.
+
+We replayed 20,000 synthetic observation windows through the previous and current versions of the forecasting code. All 39 values compared after each window matched exactly, including the weight of the sound. The 98 earlier data exports also matched byte for byte.
+
 ## 30 December 2026 · When an old estimate falls short
 
 At event 17, the model’s earlier mistakes suggested allowing 25 extra units per foot. One foot exceeded its forecast by 111.3. [The new display](biology.md#how-far-can-the-cost-estimate-miss) makes that discrepancy visible. An overestimate for the other foot cannot hide it.

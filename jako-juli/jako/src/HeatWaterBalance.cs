@@ -505,6 +505,26 @@ namespace Tunek
                 Emissions+=w.Emitted;Arrivals+=w.Arrivals;Relays+=w.RelayPulses;
             }
         }
+        // Normal motion in the support frame, per kg. A hypothetical
+        // partition if fully arrested. No work, heat or water is booked.
+        internal struct ClosingWork {
+            internal double EnergyJ,HeatJ,OtherJ,CoolingEquivalentMg;
+            internal static ClosingWork At(double closingPxPerSec,double pixelsPerMetre,
+                                          double heatFraction,double latentJPerMg){
+                Validate(closingPxPerSec,"closingPxPerSec");
+                Validate(pixelsPerMetre,"pixelsPerMetre");
+                Validate(heatFraction,"heatFraction");
+                Validate(latentJPerMg,"latentJPerMg");
+                if(pixelsPerMetre==0)throw new ArgumentOutOfRangeException("pixelsPerMetre");
+                if(heatFraction>1)throw new ArgumentOutOfRangeException("heatFraction");
+                if(latentJPerMg==0)throw new ArgumentOutOfRangeException("latentJPerMg");
+                double speed=closingPxPerSec/pixelsPerMetre;
+                double energy=Finite(.5*speed*speed).Value;
+                double heat=heatFraction*energy;
+                return new ClosingWork{EnergyJ=energy,HeatJ=heat,OtherJ=energy-heat,
+                    CoolingEquivalentMg=Finite(heat/latentJPerMg).Value};
+            }
+        }
         // Reconcile one forecast against the ring while its entire
         // interval is still available. Charge arrivals at arrival time.
         // Count spikes crossing the two edges separately from new spikes.

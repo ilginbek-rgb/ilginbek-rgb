@@ -14,6 +14,14 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Geschwindigkeit relativ zum Ast
+
+[Bei Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) wurden sowohl die Anflugbewegung als auch die Kräfte auf einer schwingenden Sitzstange gemessen. Hier kennen wir nur [Grenzen der Annäherungsgeschwindigkeit](#zwischen-den-geprüften-laufzeiten). Daraus können wir die Bewegungsenergie senkrecht zur Oberfläche im momentanen Bezugssystem des Astes berechnen. Griff, Kraftstoß und Wärmeaufnahme im Fuß bleiben offen.
+
+Für die 4.770 künstlichen Fälle mit sicherem Übergang innerhalb von 10 ms setzen wir 1.000 Pixel pro Meter an. Wir quadrieren beide nichtnegativen Geschwindigkeitsgrenzen und teilen durch zwei. So erhalten wir Grenzen in J/kg. Vom Beispielwert 0,04 J/kg liegen 1.170 Bereiche vollständig darunter und 1.740 darüber. Weitere 1.860 schließen den Wert ein. Die äußeren Grenzen können über das tatsächlich Erreichbare hinausgehen.
+
+Bei 300 Pixeln/s beträgt die Energie der senkrechten Komponente 0,045 J/kg. Würde diese Bewegung vollständig abgebremst und ein Viertel der Energie im Vogel zu Wärme, ergäben sich 0,01125 J/kg. Bei angenommenen 2 J/mg entspräche das einer Verdunstung von 0,005625 mg/kg. [Messungen an Tauben](https://pubmed.ncbi.nlm.nih.gov/11719543/) unterscheiden Wasserverluste über Atemwege und Haut. Diese Umrechnung misst keinen der beiden Wege. [Die Rechnung](src/HeatWaterBalance.cs) verändert weder Energie- und Wärmespeicher noch den Wasservorrat. Die Annahmen gelten nur für das Beispiel. [Export mit `-ClosingWork`](tests/Measure-SupportEdge.ps1).
+
 ## Zwischen den geprüften Laufzeiten
 
 Nach der Rechnung mit [drei möglichen Laufzeiten](#die-fehlende-millisekunde) blieb offen, was bei Bruchteilen einer Millisekunde passiert. Jetzt erfassen wir unabhängig für jede Meldung alle Laufzeiten von 0 bis 2 ms. Wir teilen die jüngste Laufzeit in acht gleich große Intervalle. Für jedes Intervall grenzen wir die aktuelle Annäherungsgeschwindigkeit anhand beider früherer Abstände ein. Die Verzögerung bis zum Durchgang darf innerhalb des angenommenen Bereichs variieren.

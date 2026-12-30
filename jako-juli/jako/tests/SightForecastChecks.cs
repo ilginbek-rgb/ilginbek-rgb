@@ -896,7 +896,9 @@ namespace Tunek
         }
         // Use the ordinary observation path. A single glimpse means
         // unresolved. Keep its forecast but withhold the whole fit update.
-        static double[][] ClockBoundsRows(){
+        static double[][] ClockBoundsRows(){return ReturnBounds(false);}
+        static double[][] CueBoundsRows(){return ReturnBounds(true);}
+        static double[][] ReturnBounds(bool perCue){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
             foreach(bool two in new[]{false,true})for(int mode=0;mode<5;mode++){
@@ -915,15 +917,50 @@ namespace Tunek
                     int a=hidden?1:hit,b=two?(mode==4?hit:a):0;
                     Glimpses(m,ref t,a,b,delayed,cue);
                     if(fit.Windows+fit.IncompleteWindows!=i)throw new Exception("Return accounting");
+                    if(perCue){
+                        var first=fit.Comparison(-1);var other=fit.Comparison(-4);
+                        rows.Add(new[]{distant?1.0:0,delayed?1:0,two?2:1,mode,i,a,b,fit.Windows,fit.UnresolvedTargets,
+                            first.Returns,first.Unresolved,first.Lower,first.Upper,
+                            other.Returns,other.Unresolved,other.Lower,other.Upper,
+                            fit.LowerWithCue,fit.LowerWithoutCue,fit.CueCount});
+                        continue;
+                    }
                     rows.Add(new[]{distant?1.0:0,delayed?1:0,two?2:1,mode,i,a,b,fit.Windows,
                         fit.UnresolvedTargets,fit.RecentTransferError-fit.TransferError,fit.MinClockGap,fit.MaxClockGap});
                 }
                 m.Clear();
-                if(m.DirectBlend.MinClockGap!=0||m.DistantBlend.MaxClockGap!=0)throw new Exception("Clock reset");
+                if(m.DirectBlend.CueCount!=0||m.DistantBlend.CueCount!=0||m.DirectBlend.MinClockGap!=0||m.DistantBlend.MaxClockGap!=0)throw new Exception("Clock reset");
             }
             return rows.ToArray();
         }
+        static void CueBoundsChecks(){
+            var rows=CueBoundsRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int yes=0,no=0;
+                for(int j=9;j<=13;j+=4){
+                    if(r[j+2]>r[j+3]||r[j+1]==0&&!Near(r[j+2],r[j+3]))throw new Exception("Cue interval");
+                    if(r[j+2]>1e-12)no++;if(r[j+3]< -1e-12)yes++;
+                }
+                if(r[9]+r[13]!=r[4]||r[10]+r[14]!=r[8]||r[17]!=yes||r[18]!=no||
+                    r[19]!=Math.Min(2,r[4]))throw new Exception("Cue grouping");
+                for(int j=9;j<20;j++)if(!Near(r[j],rows[i%3200][j]))throw new Exception("Cue path");
+            }
+            var m=new SightForecast.ReturnBlend();
+            m.Begin(-1);m.Observe(.75,.75,.5,.5,true);m.Observe(.75,.75,.5,.5,null);
+            m.Complete();m.Complete();
+            var a=m.Comparison(-1);
+            Check(rows.Length==12800&&a.Returns==1&&a.Unresolved==1&&Near(a.Lower,-7.0/64)&&Near(a.Upper,1.0/64)&&
+                m.CueCount==1&&m.Windows==0&&m.IncompleteWindows==1&&m.CueWeight(-1)==.5,
+                "Eksik hedefle doğrulanan hedef aynı dönüşte değerlendiriliyor, belirsizlik öğrenme sayılmıyor");
+            m.Begin(-4);m.Observe(.75,.75,.5,.5,false);m.Complete();
+            Check(m.CueCount==2&&m.LowerWithoutCue==1&&m.LowerWithCue==0&&m.Comparison(-1).Upper==a.Upper,
+                "Sözcük ile yalnız sahne arasındaki hata farkı başka sözcüğün geçmişine eklenmiyor");
+            m.Begin();m.Observe(.75,.75,.5,.5,false);m.Complete();
+            Check(m.CueCount==2&&m.Comparison(0).Returns==0,
+                "Sözcük tanımlanmayan karşılaştırma için yeni bir sözcük kaydı açılmıyor");
+        }
         static void ClockBoundsChecks(){
+            CueBoundsChecks();
             var rows=ClockBoundsRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

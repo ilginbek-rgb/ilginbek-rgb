@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Jedes Wort einzeln betrachten
+
+In [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/) beschrieb eine Frage den gesuchten Gegenstand anhand zweier Merkmale und fragte nach einem dritten. Aus [Kapitel 8 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) haben wir eine engere Frage abgeleitet. Verbessert ein bestimmtes Wort die Vorhersage eines visuellen Ziels, wenn eine vertraute Szene wiederkehrt?
+
+![Im künstlichen Beispiel bleibt die Fehlerdifferenz für A negativ. Für B ist sie erst positiv, dann unbestimmt und ab Rückkehr 146 negativ.](cue-evidence.svg)
+
+Die waagerechte Achse zählt die Rückkehr beider Laute zusammen. Senkrecht steht je Laut der **mittlere quadratische Fehler mit Wort abzüglich des Fehlers für die Szene allein**. Unter null war die Vorhersage mit Wort besser. Das orange Band umfasst beide möglichen Ergebnisse für nur einmal gesichtete Ziele. Seine Breite folgt aus fehlenden Beobachtungen. Ein statistisches Konfidenzniveau hat es nicht.
+
+Im Beispiel mit einem Ziel erscheint dieses nach Fenster 64 auch bei B. Zwischen 65 und 128 gibt es in jedem vierten Fenster nur eine Sichtung. Bei Rückkehr 128 liegt die Differenz für B zwischen −0,05678 und +0,02607. Bei 146 liegt selbst die Obergrenze unter null. Das Ergebnis für A kann die Unsicherheit für B nicht auflösen.
+
+[Das Modell](src/SightForecast.cs) legt beide Vorhersagen vor dem Ergebnis fest. Es bewertet sie am selben möglichen Ausgang, mittelt zuerst über Ziele und zählt jedes geeignete Fenster einmal pro Vergleich. Bei lückenhaften Beobachtungen bleiben die gelernten Gewichte erhalten. [Die Anzeige](src/CareReading.cs) zählt Fälle mit einer und mit mehreren Zwischenszenen getrennt. Der Vergleich belegt kein Wortverständnis und löst keine Reaktion aus.
+
+[Export mit `-CueBounds`](tests/Measure-SightForecast.ps1). Die 12.800 Zeilen enthalten Wiederholungen mit unterschiedlichem Szenenbeginn, anderen vorausgehenden Szenen und verschiedener Zielzahl.
+
 ## Wie weit kann die Kostenschätzung danebenliegen?
 
 [Die Vorhersage](#welche-impulse-waren-schon-unterwegs) gibt die Kosten für jeden Fuß getrennt an. Nach 125 ms verwenden wir die größere der beiden Unterschätzungen. Wurde keine Seite unterschätzt, zählt null. Das [Modell](src/HeatWaterBalance.cs) rundet den Betrag auf die nächste halbe Einheit auf. Jedes abgeschlossene Paar zählt einmal.

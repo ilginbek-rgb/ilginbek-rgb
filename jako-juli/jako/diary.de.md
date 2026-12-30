@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Hilft ein Wort bei der Vorhersage, was wieder auftaucht?
+
+Zwei Laute wechseln sich ab. Bei A sagt das Modell das visuelle Ziel besser voraus, wenn es den Laut berücksichtigt. Bei B ist zunächst die Szene allein aussagekräftiger. Dann ändert sich das Muster. Wegen 16 unklarer Beobachtungen bleibt [der Vergleich für B](biology.de.md#jedes-wort-einzeln-betrachten) bis zur 146. Rückkehr offen. Ein einziger Mittelwert würde den Unterschied verdecken.
+
+Außerdem haben wir [die Bewegungsenergie relativ zum schwingenden Ast](research.de.md#geschwindigkeit-relativ-zum-ast) berechnet. Beide Beispiele liefen mit künstlichen Daten in einer separaten Version. Entscheidungen über Flug, Lautäußerungen und Versorgung bleiben unverändert.
+
+Wir haben 20.000 künstliche Beobachtungsfenster mit der alten und der neuen Version des Vorhersagecodes durchgerechnet. Nach jedem Fenster stimmten alle 39 verglichenen Werte exakt überein, auch das Gewicht des Lautes. Die 98 früheren Datenexporte blieben ebenfalls bytegleich.
+
 ## 30. Dezember 2026 · Wenn eine alte Schätzung zu niedrig liegt
 
 Beim 17. Ereignis legten frühere Fehler einen Spielraum von 25 Einheiten pro Fuß nahe. An einem Fuß lagen die Kosten um 111,3 Einheiten über der Vorhersage. [Die neue Anzeige](biology.de.md#wie-weit-kann-die-kostenschätzung-danebenliegen) macht diese Abweichung sichtbar. Eine zu hohe Schätzung am anderen Fuß kann sie nicht verdecken.

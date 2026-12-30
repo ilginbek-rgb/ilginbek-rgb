@@ -14,6 +14,14 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Speed relative to the branch
+
+[Lovebird experiments](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded both approach motion and forces on a swinging perch. Here we have only [bounds on closing speed](#between-the-tested-delays). We can estimate kinetic energy in the direction normal to the support, in its instantaneous frame. We cannot infer grip, impulse or heat deposited in a foot.
+
+For the 4,770 synthetic crossings guaranteed within 10 ms, we converted pixels to metres at an assumed 1,000 px/m. Squaring both nonnegative speed limits and dividing by two gives bounds in J/kg. Against an illustrative 0.04 J/kg, 1,170 ranges lie wholly below, 1,740 wholly above and 1,860 span that value. These are outer bounds. Some endpoints may be unreachable.
+
+At 300 px/s, normal energy is 0.045 J/kg. If that motion stopped and a quarter became heat in the bird, the heat would be 0.01125 J/kg. At an assumed 2 J/mg that corresponds to 0.005625 mg/kg of evaporation. [Pigeon measurements](https://pubmed.ncbi.nlm.nih.gov/11719543/) distinguish respiratory and skin losses. This conversion measures neither. The [calculation](src/HeatWaterBalance.cs) changes no energy, heat or water store. All numerical assumptions belong to this example. [Export with `-ClosingWork`](tests/Measure-SupportEdge.ps1).
+
 ## Between the tested delays
 
 [Three possible delays](#the-missing-millisecond) left open what happens at fractional milliseconds. We now cover all delays from 0 to 2 ms independently for each report. We split the newest delay into eight equal intervals. In each interval we use both earlier distances to bound the present closing speed, then allow slowing to vary over the stated range until crossing.

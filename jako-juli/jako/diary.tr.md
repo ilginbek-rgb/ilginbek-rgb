@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir sözcük yeniden neyin görüneceğini tahmin etmeye yardımcı oluyor mu?
+
+İki ses sırayla duyuluyor. Model A sesini hesaba kattığında görsel hedefi daha iyi tahmin ediyor. B için başlangıçta yalnız görüntüyle yapılan tahmin daha başarılı. Sonra örüntü değişiyor. 16 gözlem belirsiz kaldığı için [B sesinin katkısı](biology.tr.md#her-sözcük-için-ayrı-karşılaştırma) ancak 146. dönüşte belirginleşiyor. Tek bir ortalama bu farkı gizlerdi.
+
+Ayrıca [hareketli dala göre yaklaşma enerjisini](research.tr.md#dala-göre-yaklaşma-hızı) hesapladık. İki çalışmada da ayrı bir derlemede yapay veriler kullandık. Uçuş, seslenme ve bakım kararları değişmedi.
+
+Tahmin kodunun önceki ve yeni sürümüne aynı 20.000 yapay gözlem aralığını verdik. Her aralıktan sonra karşılaştırdığımız 39 değerin tamamı, sesin ağırlığı dahil, birebir aynı kaldı. Önceki 98 veri çıktısının tek bir baytı bile değişmedi.
+
 ## 30 Aralık 2026 · Eski tahmin yetersiz kaldığında
 
 17. olaydan önceki hatalara bakıldığında ayak başına 25 birimlik bir pay çıkıyordu. Bir ayakta maliyet tahmini 111,3 birim düşük kaldı. [Yeni gösterge](biology.tr.md#maliyet-tahmini-ne-kadar-yanılabilir) bu farkı görünür kılıyor. Diğer ayaktaki fazla tahmin bu açığı gizlemiyor.

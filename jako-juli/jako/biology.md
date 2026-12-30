@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One word at a time
+
+In [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/), a question identified an object by two features and asked about a third. [Chapter 8 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) helped frame a narrower question here. When a familiar scene returns, does including a particular word improve the forecast of a visual target?
+
+![In a synthetic example the error difference stays negative for A. For B it changes from positive to uncertain, then becomes negative at return 146.](cue-evidence.svg)
+
+The horizontal axis counts returns across both sounds. The vertical axis shows the mean squared error **with the word minus the error for the scene alone**, separately for A and B. Below zero, including the word worked better. The orange band covers both outcomes for targets seen just once. The width reflects missing evidence. It has no statistical confidence level.
+
+In the one-target example, the target starts returning for B after window 64. Every fourth window from 65 through 128 has only one sighting. At 128, B’s range is −0.05678 to +0.02607. At 146 even the upper end is below zero. A’s score cannot settle the comparison for B.
+
+[The model](src/SightForecast.cs) fixes both forecasts before the outcome. It scores them against the same possible result, averages across targets first and counts each eligible window once per comparison. Incomplete windows leave the fitted weights unchanged. [The panel](src/CareReading.cs) reports counts for one or several intervening scenes separately. The comparison measures predictive error. It cannot establish comprehension or cause a response.
+
+[Export with `-CueBounds`](tests/Measure-SightForecast.ps1). The 12,800 rows include repeats with different opening times, scene histories and target counts.
+
 ## How far can the cost estimate miss?
 
 [The forecast](#what-was-already-on-the-way) gives a separate cost for each foot. At the end of 125 ms we keep the larger amount by which it fell short, or zero if neither cost was underestimated. The [model](src/HeatWaterBalance.cs) rounds that amount up to half a unit. Each completed pair counts once.

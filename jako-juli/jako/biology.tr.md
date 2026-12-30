@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her sözcük için ayrı karşılaştırma
+
+[Pepperberg’in Alex ile yaptığı çalışmada](https://pubmed.ncbi.nlm.nih.gov/1395498/) soru, nesneyi iki özelliğiyle tarif ediyor ve üçüncü bir özelliğini soruyordu. [The Alex Studies’in 8. bölümünden](https://ereader.perlego.com/1/book/1812692/14) yola çıkarak daha dar bir soru sorduk. Tanıdık bir sahne yeniden göründüğünde belirli bir sözcüğü hesaba katmak görsel hedefin belireceğini tahmin etmeye yardımcı oluyor mu?
+
+![Yapay örnekte A için hata farkı hep negatif. B için önce pozitif, sonra belirsiz olan fark 146. dönüşte negatife geçiyor.](cue-evidence.svg)
+
+Yatay eksen her iki sesin toplam dönüş sayısını gösteriyor. Dikey eksende her ses için **sözcüklü tahminin ortalama karesel hatasından yalnız görüntüyle yapılan tahminin hatasını çıkardık**. Sıfırın altında sözcüklü tahmin daha başarılı. Turuncu alan, yalnızca bir kez görülen hedeflerin iki olası sonucunu kapsıyor. Genişliği eksik gözlemlerden kaynaklanıyor. İstatistiksel bir güven düzeyi taşımıyor.
+
+Tek hedefli örnekte 64. gözlem aralığından sonra B sesiyle birlikte hedef de geri dönmeye başlıyor. 65 ile 128 arasında her dördüncü aralıkta hedef yalnızca bir kez görülüyor. 128. dönüşte B için fark −0,05678 ile +0,02607 arasında. 146. dönüşte üst sınır bile sıfırın altında. A’nın sonucu B için belirsizliği gideremiyor.
+
+[Model](src/SightForecast.cs) sonuçtan önce iki tahmini de sabitliyor. İkisini aynı olası sonuçla karşılaştırıyor, önce hedeflerin ortalamasını alıyor ve uygun her aralığı karşılaştırma başına bir kez sayıyor. Eksik gözlemler öğrenilen ağırlıkları değiştirmiyor. [Panel](src/CareReading.cs) araya tek sahne girenlerle birden fazla sahne girenleri ayrı sayıyor. Bu ölçüm sözcüğün anlaşıldığını göstermez ve tepki üretmez.
+
+[`-CueBounds` ile verileri çıkar](tests/Measure-SightForecast.ps1). 12.800 satır, farklı başlangıç zamanları, sahne geçmişleri ve hedef sayılarıyla yapılan tekrarları içeriyor.
+
 ## Maliyet tahmini ne kadar yanılabilir?
 
 [Önceki hesap](#hangi-sinyaller-zaten-yoldaydı) her ayak için ayrı maliyet tahmini veriyor. 125 ms sonunda iki ayağın tahminlerinde ne kadar eksik kaldığımıza bakıyoruz. Daha büyük eksiği alıyoruz. İki tahmin de gerçekleşen maliyeti karşılıyorsa sıfır kaydediyoruz. [Model](src/HeatWaterBalance.cs) bu değeri yarım birime yukarı yuvarlıyor. Tamamlanan her çift bir kez sayılıyor.

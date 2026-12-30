@@ -389,9 +389,37 @@ namespace Tunek
                 internal Fit transfer;
                 internal double own,others,split,mix,ownLoss,splitLoss,mixLoss;
                 internal double recentMix,recentMixLoss;
-                internal double minGap,maxGap;
+                internal double minGap,maxGap,minCueGap,maxCueGap;
                 internal bool contrasting;
                 internal int n;
+            }
+            // Evaluate the actual forecast with the word against the
+            // matched scene alone. This record never enters the fit or
+            // the clock that ages it. A missing target bounds both scores
+            // with the same unknown outcome.
+            internal struct CueComparison {
+                internal long Returns,Unresolved;
+                internal double Lower,Upper;
+                internal int Order {get{return Upper< -1e-12?-1:Lower>1e-12?1:0;}}
+            }
+            readonly Dictionary<int,CueComparison> comparisons=new Dictionary<int,CueComparison>();
+            internal CueComparison Comparison(int cue){
+                CueComparison score;comparisons.TryGetValue(cue,out score);return score;
+            }
+            internal int CueCount {get{return comparisons.Count;}}
+            internal int LowerWithCue {get;private set;}
+            internal int LowerWithoutCue {get;private set;}
+            void CompareCue(Batch b){
+                if(b.cue>=0)return;
+                var score=Comparison(b.cue);
+                int prior=score.Order;
+                score.Returns++;
+                score.Unresolved+=b.missing;
+                score.Lower+=(b.minCueGap/b.n-score.Lower)/score.Returns;
+                score.Upper+=(b.maxCueGap/b.n-score.Upper)/score.Returns;
+                comparisons[b.cue]=score;
+                LowerWithCue+=(score.Order<0?1:0)-(prior<0?1:0);
+                LowerWithoutCue+=(score.Order>0?1:0)-(prior>0?1:0);
             }
             Batch pendingBatch;
             Fit named,pooled;
@@ -482,6 +510,9 @@ namespace Tunek
                 double absent=(p-q)*(p+q),present=(p-q)*(p+q-2);
                 pendingBatch.minGap+=outcome.HasValue?(outcome.Value?present:absent):Math.Min(absent,present);
                 pendingBatch.maxGap+=outcome.HasValue?(outcome.Value?present:absent):Math.Max(absent,present);
+                double no=(p-scene)*(p+scene),yes=(p-scene)*(p+scene-2);
+                pendingBatch.minCueGap+=outcome.HasValue?(outcome.Value?yes:no):Math.Min(no,yes);
+                pendingBatch.maxCueGap+=outcome.HasValue?(outcome.Value?yes:no):Math.Max(no,yes);
                 if(!outcome.HasValue){pendingBatch.missing++;return;}
                 bool hit=outcome.Value;
                 // No target can update the forecast for another target in
@@ -505,6 +536,7 @@ namespace Tunek
             internal void Complete(){
                 int n=pendingBatch.n;
                 if(n==0)return;
+                CompareCue(pendingBatch);
                 long eligible=Windows+IncompleteWindows+1;
                 MinClockGap+=(pendingBatch.minGap/n-MinClockGap)/eligible;
                 MaxClockGap+=(pendingBatch.maxGap/n-MaxClockGap)/eligible;
