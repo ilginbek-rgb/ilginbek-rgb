@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What does the word add?
+
+[In a study with two grey parrots, joint attention mattered for learning labels](https://pubmed.ncbi.nlm.nih.gov/8858848/). [Chapter 2 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) prompted us to ask what the surrounding scene already predicts. Our model measures the extra predictive value of a sound label. Understanding its meaning or sharing attention with a speaker would require other evidence.
+
+[On returning to a scene](src/SightForecast.cs), one forecast uses earlier examples of the same word. Another pools examples across words. Both account for the original scene and the intervening one. We now learn how much weight to give the first forecast, separately for direct returns and those with an extra scene in between. **A** keeps all completed returns in this session. **B** halves the influence of evidence every four complete returns. We chose this interval.
+
+Each weight starts at ½. We freeze it before observing any target. For each target, let *d* be the difference between the two predictions and *e* the outcome minus the pooled prediction. We add the window averages of *de* and *d²* to separate sums, discounting the previous sums first for B. The next weight is (½ + Σde) / (1 + Σd²), clipped to [0, 1]. Two targets in one window carry the same total weight as one. Incomplete windows neither teach nor age the estimates.
+
+[Export 2,048 synthetic returns with `-ReturnSound`](tests/Measure-SightForecast.ps1). We held the two forecasts at 0.75 and 0.50. The chart shows the weight given to the first forecast **before** each return. The target disappears on return 33. At return 43, A still gives that forecast 89.7% and B gives it zero.
+
+![A retains all evidence. B uses recent evidence and falls below half at return 36.](return-sound.svg)
+
+| Target after the word | A · Mean squared error on returns 33–64 | B · Same measure |
+|---|---:|---:|
+| Always present | 0.06250 | 0.07252 |
+| Disappears at 33 | 0.44045 | 0.28387 |
+| Appears at 33 | 0.24882 | 0.10873 |
+| Alternates | 0.25508 | 0.27040 |
+
+Lower is better. Shorter memory helped when the relationship changed once and hurt when outcomes alternated. The [observation panel](src/CareReading.cs) reports both weights and errors. Neither estimate selects a word to say.
+
 ## Which clue predicts the next signal?
 
 [Alex identified a feature of an object specified by two other features](https://pubmed.ncbi.nlm.nih.gov/1395498/). Taking a cue from [the chapter on categories in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10), we varied which feature carried information. This is a pressure prediction task. It cannot establish that the model understands categories.

@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was trägt das Wort zur Vorhersage bei?
+
+[Bei zwei Graupapageien spielte gemeinsame Aufmerksamkeit beim Lernen von Bezeichnungen eine Rolle](https://pubmed.ncbi.nlm.nih.gov/8858848/). [Kapitel 2 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/8) brachte uns auf die Frage, was sich schon aus der Szene vorhersagen lässt. Das Modell misst den zusätzlichen Vorhersagewert eines gehörten Wortes. Für Wortverständnis oder gemeinsame Aufmerksamkeit mit einem Menschen bräuchten wir weitere Belege.
+
+[Bei der Rückkehr zu einer Szene](src/SightForecast.cs) nutzt eine Vorhersage frühere Beispiele desselben Wortes. Die andere fasst Beispiele über alle Wörter hinweg zusammen. Beide berücksichtigen die ursprüngliche Szene und die dazwischenliegende. Das Modell lernt nun, wie stark es die erste Vorhersage gewichten soll. Für direkte Rückkehr und Rückkehr über eine weitere Szene führt es getrennte Schätzungen. **A** behält alle vollständigen Beobachtungen dieser Sitzung. **B** halbiert das Gewicht früherer Belege nach jeweils vier vollständigen Rückkehren. Dieses Intervall haben wir gewählt.
+
+Beide Gewichte beginnen bei ½. Vor der Beobachtung der Ziele legen wir sie für das gesamte Fenster fest. Für jedes Ziel sei *d* die Differenz der Vorhersagen und *e* das Ergebnis abzüglich der wortübergreifenden Vorhersage. Wir addieren die Mittelwerte von *de* und *d²* pro Fenster zu getrennten Summen. Bei B vermindern wir vorher die alten Summen. Das nächste Gewicht ergibt sich aus (½ + Σde) / (1 + Σd²), begrenzt auf [0, 1]. Zwei Ziele in einem Fenster zählen zusammen so viel wie eines. Unvollständige Fenster liefern keine neuen Belege und lassen ältere unverändert.
+
+[Mit `-ReturnSound` lassen sich 2.048 künstliche Rückkehren ausgeben](tests/Measure-SightForecast.ps1). Die beiden Vorhersagen blieben bei 0,75 und 0,50. Die Grafik zeigt das Gewicht der ersten Vorhersage **vor** jeder Rückkehr. Ab Rückkehr 33 fehlt das Ziel. Bei Rückkehr 43 gibt A der ersten Vorhersage noch 89,7 % und B null.
+
+![A behält alle Belege. B gewichtet jüngere Belege stärker und sinkt bei Rückkehr 36 unter die Hälfte.](return-sound.svg)
+
+| Ziel nach dem Wort | A · Mittlerer quadratischer Fehler bei Rückkehr 33–64 | B · Gleiches Maß |
+|---|---:|---:|
+| Immer vorhanden | 0,06250 | 0,07252 |
+| Fehlt ab 33 | 0,44045 | 0,28387 |
+| Erscheint ab 33 | 0,24882 | 0,10873 |
+| Abwechselnd vorhanden und abwesend | 0,25508 | 0,27040 |
+
+Kleinere Fehler sind besser. Die stärkere Gewichtung jüngerer Beobachtungen half bei einem einmaligen Wechsel und schadete bei ständigem Wechsel. Die [Beobachtungsansicht](src/CareReading.cs) zeigt beide Gewichte und Fehler. Keine der Schätzungen bestimmt, was Jako sagt.
+
 ## Welcher Hinweis sagt das nächste Signal voraus?
 
 [Alex konnte eine Eigenschaft eines Gegenstands benennen, der durch zwei andere Eigenschaften bestimmt war](https://pubmed.ncbi.nlm.nih.gov/1395498/). Angeregt durch [das Kapitel über Kategorien in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) variierten wir, welches Merkmal Information trägt. Eine erfolgreiche Druckvorhersage belegt kein Kategorienverständnis.

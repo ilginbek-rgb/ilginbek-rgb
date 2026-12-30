@@ -337,8 +337,11 @@ namespace Tunek
                 label,m.IncompleteWindows,m.UnresolvedTargets,m.LastIncompleteMin,m.LastIncompleteMax);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
-                "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}",
-                label,m.Windows,m.LastWeight,m.BlendError,m.EqualError,m.PoolError);
+                "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+
+                "\nSon tahminde sözcüklü hesabın ağırlığı · Tüm dönüşler {6:0.000} · Yakın geçmiş {7:0.000}"+
+                "\nSözcük ve sahne tahmininin ortalama hatası · Tüm dönüşler {8:0.000} · Yakın geçmiş {9:0.000}",
+                label,m.Windows,m.LastWeight,m.BlendError,m.EqualError,m.PoolError,
+                m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError);
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

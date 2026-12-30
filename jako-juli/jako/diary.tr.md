@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ses hâlâ işe yarıyor mu?
+
+Bir nesne her göründüğünde aynı sözcüğü duyduğunuzu düşünün. Sonra sözcük duyulmaya devam ediyor ama nesne artık görünmüyor. Yapay bir dizide [yakın geçmişe dayanan hesap](biology.tr.md#sözcük-tahmine-ne-katıyor) böyle on karşılaşmadan sonra sözcüğün tahmindeki ağırlığını sıfıra indirdi. Bütün geçmişi kullanan hesap hâlâ yaklaşık %90 ağırlık veriyordu. İlişki sabit kaldığında ise uzun geçmiş daha iyi sonuç verdi.
+
+Ayrı hesaplarda [buharlaşmanın arttığı bir saniyenin yerini değiştirdik](research.tr.md#aynı-su-kaybı-daha-erken-olursa) ve [iki mesafe ölçümünden yaklaşma hızını hesapladık](research.tr.md#mesafeden-hıza). Açık oturumdaki kuşlara uyaran veya komut vermedik. Uçuş denetimleri değişmedi.
+
 ## 30 Aralık 2026 · Güvenilir bir ipucu yanıltmaya başlayınca
 
 Yapay basınç dizisinde yükle yanıt arasındaki ilişkiyi tersine çevirmeden hemen önce bir tahminin ağırlığı %93’tü. Değişimden sonraki ilk tahmin büyük hata yaptı. [Yeni karşılaştırmada](biology.tr.md#sıradaki-sinyali-hangi-ipucu-daha-iyi-öngörüyor) bir süre ilk basan parmak grubu öne çıktı. 34. gözlemde yükün yakın geçmişi en fazla ağırlığı aldı.

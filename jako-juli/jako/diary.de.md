@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Hilft das Wort noch?
+
+Stellen wir uns vor, dass wir jedes Mal dasselbe Wort hören, wenn ein Gegenstand erscheint. Dann hören wir weiter das Wort, aber der Gegenstand bleibt aus. In einer künstlichen Folge [gab eine der beiden Schätzungen](biology.de.md#was-trägt-das-wort-zur-vorhersage-bei) dem Wort nach zehn solchen Überraschungen kein Gewicht mehr. Die Schätzung mit allen älteren Beobachtungen gab ihm noch fast 90 %. Bei einer stabilen Beziehung schnitt das längere Gedächtnis besser ab.
+
+In getrennten Rechnungen [verschoben wir eine Sekunde erhöhter Verdunstung](research.de.md#wenn-derselbe-wasserverlust-früher-eintritt) und [schätzten die Annäherungsgeschwindigkeit aus zwei Abständen](research.de.md#zwei-abstände-und-eine-geschwindigkeit). Wir gaben den Vögeln in der laufenden Sitzung weder Reize noch Befehle. Die Flugsteuerung blieb unverändert.
+
 ## 30. Dezember 2026 · Wenn ein verlässlicher Hinweis in die Irre führt
 
 In einer künstlichen Druckfolge trug eine Schätzung 93 Prozent des Gewichts, kurz bevor wir den Zusammenhang zwischen Last und Antwort umkehrten. Die erste Vorhersage nach der Änderung lag weit daneben. Im [neuen Vergleich](biology.de.md#welcher-hinweis-sagt-das-nächste-signal-voraus) gewann zunächst das Muster der zuerst belasteten Zehen an Bedeutung. Ab Beobachtung 34 hatte die jüngste Lastgeschichte das größte Gewicht.

@@ -1691,7 +1691,66 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A second distance report, not a velocity sensor. Assume constant
+        // relative slowing during the lookback only. After capture allow the
+        // same changes in closing speed as in the other entry comparisons.
+        static double[][] PairedGapRows(){
+            var rows=new List<double[]>();
+            foreach(var r in RoundedGapRows())foreach(double ms in new[]{25,40}){
+                var row=new double[31];Array.Copy(r,row,18);
+                double h=ms/1000,d=r[4]-r[6],step=r[16],low=r[18],high=r[19];
+                double previous=r[13]+h*(r[10]+.5*d*h);
+                // Synthetic decimal half-grid ties round to the larger report.
+                double prior=step*(double)Math.Floor((decimal)previous/(decimal)step+.5m);
+                double lower=(prior-step/2-high)/h-.5*d*h;
+                double upper=(prior+step/2-low)/h-.5*d*h;
+                var bounds=GapEnvelope(r[17],step,(lower+upper)/2,d,upper-lower);
+                row[30]=bounds[6];
+                // For prior U and present X, v=(U-X)/h-d*h/2. At constant
+                // slowing c the derivative of v^2-2cX in X is -2(v/h+c).
+                // Check its sign even for the most rapid acceleration.
+                if(!(lower+h*(d-400)>=0))throw new ArgumentOutOfRangeException();
+                if(bounds[2]==0){
+                    bounds[5]=Math.Sqrt(lower*lower-2*(d+400)*high);
+                    bounds[6]=Math.Sqrt(upper*upper-2*(d-400)*low);
+                }
+                Array.Copy(bounds,0,row,18,7);
+                row[25]=ms;row[26]=previous;row[27]=prior;row[28]=lower;row[29]=upper;
+                rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void PairedGapChecks(){
+            var rows=PairedGapRows();int[] totals=new int[4];int tighter=0,edge=0,ties=0;
+            foreach(var r in rows){
+                int kind=(int)r[20];totals[kind]++;
+                if(Math.Abs(r[26]-r[27])>r[16]/2+1e-8||r[10]<r[28]-1e-8||r[10]>r[29]+1e-8)
+                    throw new Exception("Paired gap interval");
+                if(r[24]>r[30]+1e-8)throw new Exception("Shared gap widened speed");
+                if(r[24]<r[30]-1e-8)tighter++;
+                if(kind==0&&Math.Abs(r[22]-10)<1e-8)edge++;
+                if(Math.Abs(r[26]-11.125)<1e-8&&r[27]==11.25&&r[16]==.25)ties++;
+                if(kind!=0&&kind!=1)continue;
+                double h=r[25]/1000,d=r[4]-r[6];
+                foreach(double old in new[]{r[27]-r[16]/2,r[26],r[27]+r[16]/2})
+                foreach(double g in new[]{r[18],r[13],r[19]}){
+                    double v=(old-g)/h-.5*d*h;
+                    foreach(double gain in new[]{-400.0,400.0})foreach(double change in new[]{.003,.010}){
+                        var crossing=SwitchedEntry(g,v,d,gain,change);
+                        if(kind==0&&!(crossing[0]>=r[21]-1e-8&&crossing[0]<=r[22]+1e-8&&
+                            crossing[1]>=r[23]-1e-8&&crossing[1]<=r[24]+1e-8))
+                            throw new Exception("Paired gap crossing");
+                        if(kind==1&&crossing[0]>=0)throw new Exception("Unexpected paired gap arrival");
+                    }
+                }
+            }
+            Check(rows.Length==14400&&totals[0]==6590&&totals[1]==3430&&totals[2]==400&&totals[3]==3980,
+                "İki aralık ölçümüyle 6590 geçiş kesin, 3430 geçiş ufkun ötesinde");
+            Check(tighter==1610&&edge>=50&&ties==10,
+                "Ortak mesafe 1610 hız aralığını daraltıyor, ızgara ve ufuk eşitlikleri korunuyor");
+        }
         static void RoundedPairChecks(){
+            PairedGapChecks();
             var rows=RoundedPairRows();int[] totals=new int[4];int lost=0,miss=0;
             foreach(var r in rows){
                 int kind=(int)r[20];totals[kind]++;

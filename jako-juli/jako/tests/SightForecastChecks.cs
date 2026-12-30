@@ -806,7 +806,71 @@ namespace Tunek
             Check(fit.Windows==1&&Near(fit.NextWeight,.7)&&Near(fit.PoolError,.25)&&Near(fit.BlendError,.25),
                 "Eksik dönüş ne sözcüklü ne de sözcüksüz karşılaştırmayı eğitiyor, sonraki tam gözlem öğrenilebiliyor");
         }
+        // A word is paired with the target in BOTH preceding scenes.
+        // On return the two scene forecasts agree, so the influence of
+        // the word can be measured independently of return distance.
+        static double[][] ReturnSoundRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(int mask in new[]{1,3})for(int schedule=0;schedule<4;schedule++){
+                var m=new SightForecast();double t=5;
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                var other=distant?m.DirectBlend:m.DistantBlend;
+                for(int i=0;i<64;i++){
+                    m.Interrupt();
+                    for(int scene=0;scene<2;scene++){
+                        if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                        for(int k=0;k<4;k++){
+                            bool linked=k%2==0;
+                            BlendExample(m,linked?-1:-2,t+=15,scene==0?8:75,linked?mask:0);
+                        }
+                    }
+                    bool hit=schedule==0||schedule==1&&i<32||schedule==2&&i>=32||schedule==3&&i%2==0;
+                    BlendExample(m,-1,t+=15,8,hit?mask:0,delayed);
+                    if(fit.Windows!=i+1||other.Windows!=0||other.NextRecentWeight!=.5||
+                        fit.LastWeight!=.5||!Near(fit.LastLoss,hit ? .0625 : .5625)||!Near(fit.PoolError,.25))
+                        throw new Exception("Unmatched return forecasts");
+                    rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,hit?1:0,
+                        fit.LastSoundWeight,fit.LastRecentWeight,fit.LastSoundLoss,fit.LastRecentLoss,
+                        fit.NextSoundWeight,fit.NextRecentWeight,fit.SoundError,fit.RecentSoundError});
+                }
+                m.Clear();
+                if(m.DirectBlend.NextSoundWeight!=.5||m.DistantBlend.NextRecentWeight!=.5)
+                    throw new Exception("Carry across cleared session");
+            }
+            return rows.ToArray();
+        }
+        static void ReturnSoundChecks(){
+            var rows=ReturnSoundRows();
+            var later=new double[4,2];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=6;j<14;j++)if(!Near(r[j],rows[i%256][j]))throw new Exception("Target multiplicity");
+                if(r[4]<=32)continue;
+                later[(int)r[3],0]+=r[8]/256;later[(int)r[3],1]+=r[9]/256;
+            }
+            Check(rows.Length==2048&&Math.Abs(later[1,0]-.440454291)<1e-8&&
+                Math.Abs(later[1,1]-.283865797)<1e-8&&Math.Abs(later[2,1]-.108731552)<1e-8&&
+                later[3,1]>later[3,0]&&later[0,1]>later[0,0],
+                "Sözcük ile dönüş ilişkisi değiştiğinde yakın geçmiş daha çabuk uyum sağlıyor, sabit dizide hata artabiliyor");
+            var a=new SightForecast.ReturnBlend();var b=new SightForecast.ReturnBlend();
+            for(int i=0;i<7;i++){
+                a.Begin();b.Begin();
+                a.Observe(.75,.75,.5,.5,i<4);b.Observe(.75,.75,.5,.5,i<4);
+                a.Complete();b.Complete();
+                a.Begin();a.Observe(.25,.25,.5,.5,true);a.Observe(.9,.9,.1,.1,null);
+                a.Complete();a.Complete();a.Begin();a.Complete();
+            }
+            Check(a.Windows==7&&a.IncompleteWindows==7&&a.NextRecentWeight==b.NextRecentWeight&&
+                a.NextSoundWeight==b.NextSoundWeight&&a.RecentSoundError==b.RecentSoundError,
+                "Eksik hedef, boş pencere veya yinelenen tamamlanma sözcük güvenini ve kanıt yaşını değiştirmiyor");
+            a=new SightForecast.ReturnBlend();
+            a.Begin();a.Observe(.75,.75,.5,.5,true);a.Observe(.75,.75,.5,.5,false);a.Complete();
+            Check(a.NextRecentWeight==.5/1.0625&&Near(a.LastRecentLoss,.265625)&&a.LastSoundWeight==.5,
+                "Aynı dönüşün iki hedefi sonucu görmeden aynı ağırlığı kullanıyor ve tek gözlem kadar öğreniyor");
+        }
         static void BlendChecks(){
+            ReturnSoundChecks();
             PartialReturnChecks();
             FirstPairChecks();
             var rows=BlendRows();

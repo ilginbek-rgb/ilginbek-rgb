@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn derselbe Wasserverlust früher eintritt
+
+[Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. [Bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechselrate und Wasserverlust durch Verdunstung bei Hitze gemessen. Die hier verwendeten Raten und Zeiten haben wir für die Simulation gewählt. Eine Kalibrierung an Graupapageien steht aus.
+
+[Das Bilanzmodell](src/HeatWaterBalance.cs) kann nun die Austauschrate für jede Millisekunde einer Druckfolge unter den Füßen einlesen. [Mit `-TimedFlux` lassen sich 2.160 Messpunkte ausgeben](tests/Measure-ToeSequence.ps1). In einer von drei Sekunden erhöhten wir die Verdunstung von 0,25 auf 0,3125 mg/kg/s. Als wir diese Erhöhung von der ersten in die letzte Sekunde verschoben, blieb der Gesamtverlust bei 0,8125 mg/kg. Das Zeitintegral der gespeicherten Wärme stieg um 0,250 J·s/kg. Am Ende jeder Folge blieben die Wärme- und Wasserbilanz gleich.
+
+Wenn der reagierende Fuß die frühere Last trug und die Verdunstung in der ersten Sekunde anstieg, erreichten zwei Folgen dieselbe minimale Wasserbilanz. Die Zeit mit positiver Wärmespeicherung und gleichzeitigem Wasserstand unter dem Ausgangswert unterschied sich.
+
+| Druckabstand | Kleinste Wasseränderung, mg/kg | Überschneidung, s | Wärmeintegral während der Überschneidung, J·s/kg |
+|---:|---:|---:|---:|
+| 100 ms | −0,008530 | 1,15606 | 0,88290 |
+| 200 ms | −0,008530 | 1,13975 | 0,88711 |
+| 600 ms | −0,010496 | 1,17196 | 0,83865 |
+
+Bei erhöhter Verdunstung in der mittleren oder letzten Sekunde gab es keine Überschneidung. Die Rechnungen ändern weder Durst noch Gesundheit.
+
+## Zwei Abstände und eine Geschwindigkeit
+
+[Rosenköpfchen passten ihren Anflug an eine schwingende Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Blaugenick-Sperlingspapageien passten die Fußbewegungen beim Kontakt an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). Wir untersuchten ausschließlich die Geometrie vor dem Kontakt.
+
+[Zwei gerundete Abstände](tests/ReturnedRailChecks.cs) ergeben eine Geschwindigkeitsschätzung. Für den früheren Abstand U, den aktuellen Abstand X, das Zeitintervall h und eine konstante relative Verzögerung d in diesem Intervall ergibt sich (U − X)/h − dh/2. Bei gleichem U führt ein größeres X zu einer geringeren Geschwindigkeit. Die größte Geschwindigkeit und der größte Abstand wären als Messpaar unvereinbar.
+
+[Mit `-PairedGap` lassen sich 14.400 Fälle ausgeben](tests/Measure-SupportEdge.ps1). Nach der Messung durfte sich die Beschleunigung um bis zu ±400 px/s² ändern. Die gemeinsame Messgröße senkte in 1.610 Fällen die obere Geschwindigkeitsgrenze. Die Einstufung für die ersten 10 ms blieb gleich. 6.590 Durchgänge waren sicher, 3.430 lagen jenseits der Frist, 400 ließen anfänglichen Kontakt zu und 3.980 blieben offen.
+
+Bei einem Raster von 2 px ergaben 40 ms Messabstand 140 sichere Durchgänge unter 1.800 Fällen, gegenüber 150 bei 25 ms. Ein längeres Intervall kann die Geschwindigkeitsspanne verkleinern, während die Rundung ihre Mitte verschiebt. Die Landegrenzen blieben unverändert.
+
 ## Wenn zwei Druckfolgen aufeinanderrücken
 
 [Sensorische Fasern im Sprunggelenk von Hühnern passten sich unterschiedlich schnell an Reize an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Zwei australische Papageienarten lieferten Vergleichsdaten zu Stoffwechsel und Wasserverlust](https://pubmed.ncbi.nlm.nih.gov/29440360/). Intervalle, Signalkosten und Nachfüllraten sind Modellannahmen. Die folgenden Ergebnisse stammen aus der Simulation ohne Kalibrierung für Graupapageien.

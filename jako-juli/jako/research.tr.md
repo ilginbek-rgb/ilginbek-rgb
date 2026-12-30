@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı su kaybı daha erken olursa
+
+[Tavuklarda ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcak ortamda metabolizma hızıyla buharlaşma yoluyla su kaybı birlikte ölçüldü. Buradaki hız ve süreleri simülasyon için seçtik. Afrika grisine özgü ölçümlerle henüz ayarlamadık.
+
+[Denge modeli](src/HeatWaterBalance.cs) artık ayak basıncı dizisinin her milisaniyesinde farklı bir alışveriş hızı okuyabiliyor. [`-TimedFlux` ile 2.160 ölçümü inceleyebilirsiniz](tests/Measure-ToeSequence.ps1). Üç saniyenin yalnızca birinde buharlaşma hızını 0,25’ten 0,3125 mg/kg/s’ye çıkardık. Artışı ilk saniyeden son saniyeye kaydırınca toplam kayıp 0,8125 mg/kg olarak kaldı. Depolanan ısının zaman boyunca integrali 0,250 J·s/kg arttı. Her dizinin sonunda ısı ve su dengesi aynı kaldı.
+
+Önceki yükü karşılık veren ayağın taşıdığı ve buharlaşmanın ilk saniyede arttığı iki dizide su dengesi aynı en düşük değere indi. Depolanan ısı pozitifken suyun başlangıç düzeyinin altında kaldığı süreler ise farklıydı.
+
+| Basınç aralığı | En düşük su değişimi, mg/kg | Çakışma, s | Çakışma boyunca ısı integrali, J·s/kg |
+|---:|---:|---:|---:|
+| 100 ms | −0,008530 | 1,15606 | 0,88290 |
+| 200 ms | −0,008530 | 1,13975 | 0,88711 |
+| 600 ms | −0,010496 | 1,17196 | 0,83865 |
+
+Buharlaşma ikinci veya üçüncü saniyede arttığında çakışma olmadı. Bu hesaplar susuzluğu veya sağlığı değiştirmiyor.
+
+## Mesafeden hıza
+
+[Sevda papağanları sallanan tüneğe yaklaşmalarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Pasifik papağancıkları temas anında ayaklarını yüzeye göre uyarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). Biz yalnızca temas öncesi geometriyi inceledik.
+
+[İki yuvarlanmış mesafe](tests/ReturnedRailChecks.cs) hız hakkında bilgi veriyor. Önceki mesafe U, şimdiki X, zaman aralığı h ve bu aralıktaki sabit bağıl yavaşlama d ise yaklaşma hızı (U − X)/h − dh/2 oluyor. Aynı U için X büyüdükçe hız düşüyor. En yüksek hızı en büyük mesafeyle eşleştirmek birbiriyle bağdaşmayan ölçümler kullanmak anlamına gelir.
+
+[`-PairedGap` ile 14.400 durumu inceleyebilirsiniz](tests/Measure-SupportEdge.ps1). Ölçümden sonra ivme ±400 piksel/s² değişebildi. Ortak ölçümü hesaba katınca 1.610 durumda hızın üst sınırı düştü. İlk 10 ms içindeki geçişlerin dağılımı değişmedi. 6.590 geçiş kesin, 3.430 geçiş bu sürenin dışında kaldı. 400 durumda başlangıçta temas olabilirdi. 3.980 durum belirsiz kaldı.
+
+2 piksellik ızgarada 1.800 durumdan 40 ms aralıkla 140, 25 ms aralıkla 150 kesin geçiş çıktı. Ölçümler arasındaki süre uzayınca hız aralığı daralabilir, ancak yuvarlama aralığın merkezini kaydırabilir. Konma sınırlarını değiştirmedik.
+
 ## Basınç dizileri birbirine yaklaşınca
 
 [Tavuk ayak bileğindeki duyu lifleri farklı hızlarda uyum gösterdi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türüne ait metabolizma ve su kaybı ölçümlerinden karşılaştırma için yararlandık](https://pubmed.ncbi.nlm.nih.gov/29440360/). Aralıkları, sinyal maliyetlerini ve yenilenme hızlarını simülasyon için seçtik. Aşağıdaki sayısal sonuçların Afrika grisi için doğruluğu bilinmiyor.

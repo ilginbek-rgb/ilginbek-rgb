@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the same water loss happens earlier
+
+[Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. [Measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) link metabolic rate and evaporative water loss under heat exposure. The following rates and timing are synthetic. They have no African grey calibration.
+
+The [balance model](src/HeatWaterBalance.cs) can now read a different exchange rate at each millisecond of a foot pressure sequence. [Export 2,160 samples with `-TimedFlux`](tests/Measure-ToeSequence.ps1). Over three seconds, evaporation rose from 0.25 to 0.3125 mg/kg/s for just one second. Moving that second from first to last left the total at 0.8125 mg/kg and increased the time integral of stored heat by 0.250 J·s/kg. Final heat and water balances were unchanged within each sequence.
+
+When the responding foot carried the earlier load and evaporation rose in the first second, two sequences reached the same minimum water balance. The time spent below the initial water level while stored heat was positive differed.
+
+| Pressure spacing | Minimum water change, mg/kg | Overlap, s | Heat integral during overlap, J·s/kg |
+|---:|---:|---:|---:|
+| 100 ms | −0.008530 | 1.15606 | 0.88290 |
+| 200 ms | −0.008530 | 1.13975 | 0.88711 |
+| 600 ms | −0.010496 | 1.17196 | 0.83865 |
+
+Increasing evaporation in the middle or last second gave zero overlap. These calculations do not change thirst or health.
+
+## Two distances and one speed
+
+[Lovebirds adjusted their approach to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Pacific parrotlets adjusted their feet at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). We examined only the geometry before contact.
+
+[Two rounded gaps](tests/ReturnedRailChecks.cs) give a speed estimate. For earlier gap U, current gap X, interval h and constant relative slowing d over that interval, closing speed is (U − X)/h − dh/2. A larger X means a lower speed for the same U. Pairing the highest speed with the longest gap would use incompatible measurements.
+
+[Export 14,400 cases with `-PairedGap`](tests/Measure-SupportEdge.ps1). We allowed acceleration to change by up to ±400 px/s² after capture. Respecting the shared measurement tightened 1,610 upper speed bounds. The counts for crossing within 10 ms stayed the same. There were 6,590 guaranteed crossings, 3,430 beyond the horizon, 400 possible initial contacts and 3,980 unresolved cases.
+
+At a grid spacing of 2 px, a 40 ms lookback guaranteed 140 of 1,800 crossings, compared with 150 at 25 ms. A longer lookback can narrow a speed interval while rounding shifts its centre. No landing boundary changed.
+
 ## When two pressure pulses come close
 
 [Chicken ankle afferents showed different adaptation rates](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes upon contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species provided comparative metabolic and water loss data](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the intervals, signal costs and replenishment rates for the simulation. The results below are synthetic and have no African grey calibration.

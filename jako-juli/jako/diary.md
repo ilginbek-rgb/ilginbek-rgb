@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Does the sound still help?
+
+Imagine hearing the same word whenever an object appears. Then the word continues, but the object disappears. In a synthetic sequence, [one forecast stopped giving the word any weight](biology.md#what-does-the-word-add) after ten such surprises. The forecast that kept all earlier evidence still gave it almost 90%. When the pattern stayed stable, keeping the longer history worked better.
+
+In separate calculations we [moved one second of extra evaporation](research.md#when-the-same-water-loss-happens-earlier) and [estimated approach speed from two distances](research.md#two-distances-and-one-speed). The running birds received no commands, new inputs or changes to their flight controls.
+
 ## 30 December 2026 · When a reliable clue stops working
 
 In a synthetic pressure sequence, one estimate carried 93% of the weight just before we reversed the relationship between load and response. Its first prediction after the change was badly wrong. [The new comparison](biology.md#which-clue-predicts-the-next-signal) made most use of the opening toe pattern for the next stretch. By observation 34 the short history of the load had taken the lead.

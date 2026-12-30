@@ -1,11 +1,11 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $ContinuousSpeed -or $DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
-    $name = if ($RoundedPair) { 'RoundedPairRows' } elseif ($RoundedGap) { 'RoundedGapRows' } elseif ($SwitchedEntry) { 'SwitchedEntryRows' } elseif ($EntrySpeed) { 'EntrySpeedRows' } elseif ($ContinuousSpeed) { 'ContinuousSpeedRows' } elseif ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($PairedGap -or $RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $ContinuousSpeed -or $DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
+    $name = if ($PairedGap) { 'PairedGapRows' } elseif ($RoundedPair) { 'RoundedPairRows' } elseif ($RoundedGap) { 'RoundedGapRows' } elseif ($SwitchedEntry) { 'SwitchedEntryRows' } elseif ($EntrySpeed) { 'EntrySpeedRows' } elseif ($ContinuousSpeed) { 'ContinuousSpeedRows' } elseif ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
         $result = [ordered]@{
@@ -26,7 +26,7 @@ if ($RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $Continu
             PerchOnlyRule = [bool]$row[14]
             JointRule = [bool]$row[15]
         }
-        if ($RoundedGap -or $RoundedPair) {
+        if ($PairedGap -or $RoundedGap -or $RoundedPair) {
             $result['GapGridPx'] = $row[16]
             $result['ReportedPx'] = $row[17]
             $result['LowerPx'] = $row[18]
@@ -36,6 +36,14 @@ if ($RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $Continu
             for ($k = 0; $k -lt $names.Length; $k++) {
                 $result[$names[$k]] = $(if ($row[21+$k] -ge 0) { $row[21+$k] })
             }
+        }
+        if ($PairedGap) {
+            $result['LookbackMs'] = $row[25]
+            $result['PreviousGapPx'] = $row[26]
+            $result['PreviousReportPx'] = $row[27]
+            $result['LowerPxPerSec'] = $row[28]
+            $result['UpperPxPerSec'] = $row[29]
+            $result['IndependentMaximumPxPerSec'] = $(if ($row[30] -ge 0) { $row[30] })
         }
         if ($RoundedPair) {
             $result['SpeedGridPxPerSec'] = $row[25]

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="445" viewBox="0 0 968 445" role="img" aria-labelledby="heading">
+  <title id="heading">Weight of the forecast that uses the sound, before each return. The target stops appearing on return 33. A retains all evidence. B gives more weight to recent returns.</title>
+  <rect width="968" height="445" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="75" y="371" text-anchor="end" font-size="18" fill="#15354b">0%</text>
+    <path d="M92 365H878" stroke="#cdd7d8"/>
+    <text x="75" y="300" text-anchor="end" font-size="18" fill="#15354b">25%</text>
+    <path d="M92 294H878" stroke="#cdd7d8"/>
+    <text x="75" y="229" text-anchor="end" font-size="18" fill="#15354b">50%</text>
+    <path d="M92 223H878" stroke="#cdd7d8"/>
+    <text x="75" y="158" text-anchor="end" font-size="18" fill="#15354b">75%</text>
+    <path d="M92 152H878" stroke="#cdd7d8"/>
+    <text x="75" y="87" text-anchor="end" font-size="18" fill="#15354b">100%</text>
+    <path d="M92 81H878" stroke="#cdd7d8"/>
+    <text x="93" y="404" text-anchor="middle" font-size="19" fill="#53636c">1</text>
+    <text x="179.8" y="404" text-anchor="middle" font-size="19" fill="#53636c">8</text>
+    <text x="279" y="404" text-anchor="middle" font-size="19" fill="#53636c">16</text>
+    <text x="378.2" y="404" text-anchor="middle" font-size="19" fill="#53636c">24</text>
+    <text x="489.8" y="404" text-anchor="middle" font-size="19" fill="#53636c" font-weight="bold">33</text>
+    <text x="613.8000000000001" y="404" text-anchor="middle" font-size="19" fill="#53636c">43</text>
+    <text x="737.8000000000001" y="404" text-anchor="middle" font-size="19" fill="#53636c">53</text>
+    <text x="874.2" y="404" text-anchor="middle" font-size="19" fill="#53636c">64</text>
+    <path d="M483.6 65V375" stroke="#526879" stroke-dasharray="4 5" stroke-width="1.5"/>
+    <path d="M93 223.00L105.4 197.94L117.8 175.67L130.2 155.74L142.6 137.80L155 121.57L167.4 106.82L179.8 93.35L192.2 81.00L204.60000000000002 81.00L217 81.00L229.4 81.00L241.8 81.00L254.20000000000002 81.00L266.6 81.00L279 81.00L291.4 81.00L303.8 81.00L316.20000000000005 81.00L328.6 81.00L341 81.00L353.40000000000003 81.00L365.8 81.00L378.2 81.00L390.6 81.00L403 81.00L415.40000000000003 81.00L427.8 81.00L440.2 81.00L452.6 81.00L465 81.00L477.40000000000003 81.00L489.8 81.00L502.2 81.00L514.6 81.00L527 81.00L539.4000000000001 81.00L551.8 81.00L564.2 81.00L576.6 81.00L589 81.00L601.4000000000001 95.95L613.8000000000001 110.38L626.2 124.32L638.6 137.80L651 150.84L663.4 163.45L675.8000000000001 175.67L688.2 187.50L700.6 198.97L713 210.09L725.4 220.88L737.8000000000001 231.35L750.2 241.52L762.6 251.40L775 261.00L787.4 270.33L799.8000000000001 279.41L812.2 288.24L824.6 296.84L837 305.21L849.4 313.36L861.8000000000001 321.31L874.2 329.05" fill="none" stroke="#764089" stroke-width="3.75" stroke-linejoin="round"/>
+    <circle cx="93" cy="223.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="477.40000000000003" cy="81.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="489.8" cy="81.00" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="613.8000000000001" cy="110.38" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="737.8000000000001" cy="231.35" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="874.2" cy="329.05" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <path d="M355 40h36" fill="none" stroke="#764089" stroke-width="4"/>
+    <text x="414" y="47" text-anchor="middle" font-size="21" fill="#764089" font-weight="bold">A</text>
+    <path d="M93 223.00L105.4 197.94L117.8 179.04L130.2 164.48L142.6 153.06L155 144.00L167.4 136.73L179.8 130.85L192.2 126.05L204.60000000000002 122.13L217 118.90L229.4 116.24L241.8 114.03L254.20000000000002 112.20L266.6 110.67L279 109.40L291.4 108.34L303.8 107.45L316.20000000000005 106.71L328.6 106.09L341 105.57L353.40000000000003 105.14L365.8 104.77L378.2 104.46L390.6 104.21L403 103.99L415.40000000000003 103.81L427.8 103.66L440.2 103.53L452.6 103.42L465 103.33L477.40000000000003 103.25L489.8 103.19L502.2 154.16L514.6 197.01L527 233.02L539.4000000000001 263.31L551.8 288.76L564.2 310.17L576.6 328.17L589 343.30L601.4000000000001 356.02L613.8000000000001 365.00L626.2 365.00L638.6 365.00L651 365.00L663.4 365.00L675.8000000000001 365.00L688.2 365.00L700.6 365.00L713 365.00L725.4 365.00L737.8000000000001 365.00L750.2 365.00L762.6 365.00L775 365.00L787.4 365.00L799.8000000000001 365.00L812.2 365.00L824.6 365.00L837 365.00L849.4 365.00L861.8000000000001 365.00L874.2 365.00" fill="none" stroke="#006b66" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+    <circle cx="93" cy="223.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="477.40000000000003" cy="103.25" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="489.8" cy="103.19" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="613.8000000000001" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="737.8000000000001" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="874.2" cy="365.00" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <path d="M548 40h36" fill="none" stroke="#006b66" stroke-width="4" stroke-dasharray="7 4"/>
+    <text x="607" y="47" text-anchor="middle" font-size="21" fill="#006b66" font-weight="bold">B</text>
+  </g>
+</svg>

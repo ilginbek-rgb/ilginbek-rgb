@@ -352,8 +352,8 @@ namespace Tunek
                 internal double Weight {
                     get{return Math.Max(0,Math.Min(1,(.5+cross)/(1+square)));}
                 }
-                internal void Learn(Fit trial,int n){
-                    cross+=trial.cross/n;square+=trial.square/n;
+                internal void Learn(Fit trial,int n,double retain=1){
+                    cross=retain*cross+trial.cross/n;square=retain*square+trial.square/n;
                 }
                 internal void Add(double a,double b,bool hit){
                     double x=a-b;
@@ -369,10 +369,25 @@ namespace Tunek
                 internal int missing;
                 internal double weight,without;
                 internal double oldLoss,lastLoss,equalLoss,blendLoss,poolLoss;
+                internal Fit sound;
+                internal double soundWeight,recentWeight,soundLoss,recentLoss;
                 internal int n;
             }
             Batch pendingBatch;
             Fit named,pooled;
+            // Learn whether the word improves a return forecast over a
+            // matched scene-only forecast. Keep its weight independent
+            // of how the old and intervening scenes were combined.
+            Fit sound,recentSound;
+            static readonly double Retain=Math.Pow(.5,.25);
+            internal double NextSoundWeight {get{return sound.Weight;}}
+            internal double NextRecentWeight {get{return recentSound.Weight;}}
+            internal double LastSoundWeight {get;private set;}
+            internal double LastRecentWeight {get;private set;}
+            internal double LastSoundLoss {get;private set;}
+            internal double LastRecentLoss {get;private set;}
+            internal double SoundError {get;private set;}
+            internal double RecentSoundError {get;private set;}
             internal long Windows {get;private set;}
             internal long IncompleteWindows {get;private set;}
             internal long UnresolvedTargets {get;private set;}
@@ -387,7 +402,8 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(){
-                pendingBatch=new Batch{weight=named.Weight,without=pooled.Weight};
+                pendingBatch=new Batch{weight=named.Weight,without=pooled.Weight,
+                    soundWeight=sound.Weight,recentWeight=recentSound.Weight};
             }
             internal void Observe(double old,double last,double oldPool,double lastPool,bool? outcome){
                 // The fitted denominator depends only on predictions. For
@@ -405,6 +421,10 @@ namespace Tunek
                 pendingBatch.equalLoss+=Loss((old+last)*.5,hit);
                 pendingBatch.blendLoss+=pendingBatch.named.Include(old,last,hit,pendingBatch.weight);
                 pendingBatch.poolLoss+=pendingBatch.pooled.Include(oldPool,lastPool,hit,pendingBatch.without);
+                double word=last+pendingBatch.weight*(old-last);
+                double scene=lastPool+pendingBatch.without*(oldPool-lastPool);
+                pendingBatch.soundLoss+=pendingBatch.sound.Include(word,scene,hit,pendingBatch.soundWeight);
+                pendingBatch.recentLoss+=Loss(scene+pendingBatch.recentWeight*(word-scene),hit);
             }
             internal void Complete(){
                 int n=pendingBatch.n;
@@ -426,6 +446,14 @@ namespace Tunek
                 BlendError+=(LastLoss-BlendError)/Windows;
                 EqualError+=(pendingBatch.equalLoss/n-EqualError)/Windows;
                 PoolError+=(pendingBatch.poolLoss/n-PoolError)/Windows;
+                LastSoundWeight=pendingBatch.soundWeight;LastRecentWeight=pendingBatch.recentWeight;
+                LastSoundLoss=pendingBatch.soundLoss/n;LastRecentLoss=pendingBatch.recentLoss/n;
+                SoundError+=(LastSoundLoss-SoundError)/Windows;
+                RecentSoundError+=(LastRecentLoss-RecentSoundError)/Windows;
+                // All targets together advance the clock once. An incomplete
+                // batch returns above, without even ageing the recent fit.
+                sound.Learn(pendingBatch.sound,n);
+                recentSound.Learn(pendingBatch.sound,n,Retain);
                 named.Learn(pendingBatch.named,n);
                 pooled.Learn(pendingBatch.pooled,n);
                 pendingBatch=default(Batch);

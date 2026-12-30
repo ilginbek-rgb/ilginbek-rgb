@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sözcük tahmine ne katıyor?
+
+[İki Afrika grisiyle yapılan bir çalışmada ortak dikkat, nesne adlarını öğrenmede etkiliydi](https://pubmed.ncbi.nlm.nih.gov/8858848/). [*The Alex Studies* kitabının ikinci bölümünden](https://ereader.perlego.com/1/book/1812692/8) yola çıkarak önce sahnenin tek başına ne kadar bilgi verdiğini sorduk. Model, duyulan sözcüğün görsel tahmine katkısını ölçüyor. Sözcüğün anlamını kavradığını veya konuşan kişiyle ortak dikkat kurduğunu göstermek için başka kanıtlar gerekir.
+
+[Bir sahne yeniden görüldüğünde](src/SightForecast.cs) bir tahmin aynı sözcüğün duyulduğu önceki örnekleri kullanıyor. Diğeri sözcük ayrımı yapmadan örnekleri birleştiriyor. Her ikisi de ilk sahneyi ve aradaki sahneyi hesaba katıyor. Model artık ilk tahmine ne kadar ağırlık vereceğini öğreniyor. Doğrudan dönüşler ve araya fazladan bir sahnenin girdiği dönüşler ayrı tutuluyor. **A** bu oturumun tüm tamamlanmış dönüşlerini kullanıyor. **B** her dört tam dönüşte eski kanıtların etkisini yarıya indiriyor. Bu süreyi model için biz seçtik.
+
+İki ağırlık da ½ ile başlıyor. Her dönüşte hedefler görülmeden önce ağırlıkları sabitliyoruz. Her hedef için *d* iki tahminin farkı, *e* ise gözlenen sonuçtan sözcük ayrımı yapmayan tahmin çıkarıldığında kalan fark. Her gözlem aralığında *de* ve *d²* ortalamalarını ayrı toplamlara ekliyoruz. B için önce eski toplamların etkisini azaltıyoruz. Sonraki ağırlık (½ + Σde) / (1 + Σd²) ile hesaplanıyor ve [0, 1] aralığında tutuluyor. Aynı aralıkta iki hedef, toplamda tek hedef kadar katkı yapıyor. Eksik gözlemlerde ağırlıklar ve eski kanıtların etkisi korunuyor.
+
+[`-ReturnSound` ile 2.048 yapay dönüşü inceleyebilirsiniz](tests/Measure-SightForecast.ps1). İki tahmini 0,75 ve 0,50 değerlerinde sabit tuttuk. Grafik her dönüşten **önce** ilk tahmine verilen ağırlığı gösteriyor. Hedef 33. dönüşte kayboluyor. 43. dönüşte A hâlâ %89,7 ağırlık verirken B sıfıra iniyor.
+
+![A bütün geçmişi kullanıyor. Yakın geçmişi kullanan B, 36. dönüşte yarının altına iniyor.](return-sound.svg)
+
+| Sözcükten sonra hedef | A · 33–64. dönüşlerde ortalama karesel hata | B · Aynı ölçüm |
+|---|---:|---:|
+| Hep var | 0,06250 | 0,07252 |
+| 33. dönüşte kayboluyor | 0,44045 | 0,28387 |
+| 33. dönüşte beliriyor | 0,24882 | 0,10873 |
+| Bir var, bir yok | 0,25508 | 0,27040 |
+
+Düşük hata daha iyi. Yakın geçmişe ağırlık vermek, ilişki bir kez değiştiğinde hatayı azalttı. Hedef bir görünüp bir kaybolduğunda hatayı artırdı. [Gözlem panelinde](src/CareReading.cs) iki ağırlık ve iki hata değeri de gösteriliyor. Bu hesaplar Jako’nun ne söyleyeceğini belirlemiyor.
+
 ## Sıradaki sinyali hangi ipucu daha iyi öngörüyor?
 
 [Alex, iki özelliğiyle tarif edilen bir nesnenin başka bir özelliğini belirleyebiliyordu](https://pubmed.ncbi.nlm.nih.gov/1395498/). [*The Alex Studies* kitabının kategoriler bölümünden](https://ereader.perlego.com/1/book/1812692/10) esinlenerek hangi özelliğin bilgi taşıdığını değiştirdik. Basınç tahmininde başarı, modelin kategori kavramını anladığını göstermez.

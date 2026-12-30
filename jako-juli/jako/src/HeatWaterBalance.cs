@@ -601,8 +601,13 @@ namespace Tunek
             long generation,through;
             FootBalance snapshot;
             readonly bool includeFalling;
+            // Optional recorded flux at the END of each millisecond in
+            // this uninterrupted stream. The function must be repeatable.
+            readonly Func<long,BodyFlux> intervalFlux;
             internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
-                double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false){
+                double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false,
+                Func<long,BodyFlux> intervalFlux=null){
+                this.intervalFlux=intervalFlux;
                 this.includeFalling=includeFalling;
                 if(pads==null||total==null)throw new ArgumentNullException();
                 if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
@@ -617,7 +622,7 @@ namespace Tunek
                 if(last-after>PlantarAfferents.WindowMs)return null;
                 if(last==after)return snapshot;
                 var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
-                    emit,arrival,relay,total,share,true,includeFalling);
+                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux);
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
@@ -625,7 +630,8 @@ namespace Tunek
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
-            SensoryReserve total,double share,bool includeTonic,bool includeFalling=false){
+            SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
+            Func<long,BodyFlux> intervalFlux=null){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -666,7 +672,10 @@ namespace Tunek
                 leftArea+=.5*dt*(previousLeft+debt[0]);
                 rightArea+=.5*dt*(previousRight+debt[1]);
                 if(lastDraw.HasValue&&!fullAgain.HasValue&&debt[0]==0&&debt[1]==0)fullAgain=i;
-                current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
+                // Resolve environmental exchange on the same clock as the
+                // signals. Poll frequency must not move an earlier boundary.
+                var flux=intervalFlux==null?other:intervalFlux(i);
+                current=current.ConvertOxygen(dt,flux,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
             return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals);

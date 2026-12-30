@@ -493,7 +493,61 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.FootSeries FluxFeet(PlantarAfferents pads,int phase){
+            var total=new HeatWaterBalance.SensoryReserve(4096*ReserveUnit,2000*ReserveUnit,.75);
+            return new HeatWaterBalance.FootSeries(pads,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,.5,true,tick=>{
+                    var flux=SensoryFlux();
+                    if((tick-1)/1000==phase)flux.EvaporationMgPerSec=.3125;
+                    return flux;
+                });
+        }
+        static double[][] TimedFluxRows(){
+            var rows=new List<double[]>();
+            for(int side=0;side<2;side++)for(int load=0;load<2;load++)foreach(int gap in new[]{100,200,600}){
+                var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                var streams=new[]{FluxFeet(pads,0),FluxFeet(pads,1),FluxFeet(pads,2)};
+                var sparse=FluxFeet(pads,0);
+                for(int t=0;t<=3000;t++){
+                    SteadyFootInput(pads,side,load,t,input,true,gap);
+                    if(t==0)continue;
+                    double now=t*.001;
+                    if(t%211==0||t==3000)sparse.Read(now);
+                    if(t%50!=0)continue;
+                    for(int j=0;j<3;j++){
+                        var feet=streams[j].Read(now);var b=feet.Body;
+                        rows.Add(new[]{(double)side,load,gap,j,t,b.EvaporatedMg.Value,b.MetabolicJ.Value,
+                            b.StoredJ.Value,b.WaterChangeMg.Value,b.LowWaterMg.Value,b.HeatAreaJs.Value,
+                            b.WaterAreaMgs.Value,b.JointSeconds.Value,b.JointHeatAreaJs.Value,
+                            (feet.LeftDebtJ+feet.RightDebtJ)/ReserveUnit});
+                        if(t==3000&&j==0){
+                            var c=sparse.Read(now).Body;
+                            if(c.JointSeconds!=b.JointSeconds||c.HeatAreaJs!=b.HeatAreaJs||
+                                c.WaterAreaMgs!=b.WaterAreaMgs)throw new Exception("Time-varying flux partition");
+                        }
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TimedFluxChecks(){
+            var rows=TimedFluxRows();
+            for(int i=177;i<rows.Length;i+=180){
+                var a=rows[i];
+                for(int j=0;j<3;j++){
+                    var b=rows[i+j];
+                    if(!NearToe(a[7],b[7])||!NearToe(a[8],b[8])||!NearToe(b[5],.8125)||
+                        !NearToe(b[10]-a[10],.125*j)||b[14]!=0||j>0&&b[12]>1e-9)
+                        throw new Exception("Flux timing");
+                }
+            }
+            var p=rows[717];var q=rows[897];
+            Check(rows.Length==2160&&NearToe(p[9],q[9])&&NearToe(p[12],1.15605555555556)&&
+                NearToe(q[12],1.13975)&&NearToe(q[11],.007323760350545)&&NearToe(p[13],.882897206250226),
+                "Aynı su kaybı ve aynı en düşük su dengesi, ısı artışıyla çakışan sürenin aynı olmasını gerektirmiyor");
+        }
         static void CloseFootChecks(){
+            TimedFluxChecks();
             var rows=CloseFootRows();
             var costs=new[]{2222.5,2333.5,2392,2536,2593,2593};
             for(int i=0;i<rows.Length;i++){
