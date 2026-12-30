@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · An der Schwelle zum Impuls
+
+Der Ast drückte bereits nicht mehr auf den Fuß. Nach 17 ms lag ein Drucksensor in einer Rechnung knapp unter seiner Auslöseschwelle, in der anderen knapp darüber. [Dieselbe Landung ergab zwei verschiedene Messwerte](biology.de.md#was-ändert-sich-innerhalb-einer-millisekunde), sobald wir die Verformung des Gewebes innerhalb eines Messtakts berücksichtigten.
+
+Außerdem verglichen wir für jeden Laut und jedes Objektmerkmal [zwei Geschwindigkeiten des Vergessens](research.de.md#helfen-frühere-fehler-beim-gewichten-von-erinnerungen). In manchen Situationen half das Lernen aus früheren Fehlern. In anderen schnitt eine gleichmäßige Gewichtung besser ab. Die Vergleiche liefen getrennt von Jakos Bewegungen und Entscheidungen.
+
 ## 30. Dezember 2026 · Ein Bruchteil einer Millisekunde
 
 Wir verschoben die erste Berührung innerhalb einer Millisekunde an acht verschiedene Stellen. Die Landung blieb gleich. Der erste Druckimpuls konnte die Schaltzelle unter Last, genau bei der Entlastung oder erst nach der Trennung verlassen. [Die acht Messungen](biology.de.md#eine-landung-mit-acht-abtastzeitpunkten) zeigen, wie leicht ein einzelner Messwert täuschen kann.

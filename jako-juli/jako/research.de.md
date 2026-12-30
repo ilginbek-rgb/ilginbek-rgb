@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Helfen frühere Fehler beim Gewichten von Erinnerungen?
+
+Im [vorigen Vergleich](#wie-schnell-sollte-eine-verbindung-an-gewicht-verlieren) schwächte eine Regel frühere Hinweise bei jeder Abweichung zwischen zwei Vorhersagen ab. Die zweite berücksichtigte die Größe der Abweichung. Wir gewichten diese Regeln jetzt getrennt für jeden Laut und jedes visuelle Merkmal. Beide beginnen mit gleichem Gewicht. Nach einer vollständigen Beobachtung multiplizieren wir jedes Gewicht mit exp(−0,5 × quadratischer Fehler) und normieren die Summe auf eins. Das Ergebnis gilt erst für die nächste Vorhersage. Ungeklärte Beobachtungen ändern die Gewichtung nicht.
+
+In den ersten 128 Begegnungen stimmten alle aufgelösten Teilbeobachtungen mit dem Laut überein. In den nächsten 128 Begegnungen waren die vollständigen Beobachtungen unter beiden Bedingungen gleich. Wir variierten die Teilinformationen. Die Tabelle zeigt den mittleren quadratischen Fehler im zweiten Abschnitt über 96 Reihenfolgen. Kleinere Werte sind besser.
+
+| Neue Teilergebnisse | Gleiche Gewichte | Gelernte Gewichte | Reihenfolgen mit Vorteil für gelernte Gewichte |
+|---|---:|---:|---:|
+| Ausgeglichen | 0,264902 | 0,264956 | 11/96 |
+| Keine | 0,265546 | 0,265539 | 78/96 |
+
+Die Unterschiede waren klein. Die gelernte Gewichtung übernahm die frühere Präferenz in eine veränderte Situation. Als wieder ausgeglichene Beobachtungen eintrafen, passte sie sich oft zu langsam an. Beide Regeln bleiben für weitere Vergleiche erhalten.
+
+[Das Skript](tests/Measure-PartialVisibility.ps1) mit `-CombinedClock` und entweder `-CommonReturns` oder `-CompleteReturns` aufrufen, jeweils mit den Startwerten 0, 32 und 8192. Bei gleicher Gewichtung mitteln wir die Vorhersagen vor der Bewertung. Die letzten beiden Spalten zeigen den Anteil der abstandsabhängigen Regel vor und nach jeder Begegnung. [Pepperberg prüfte Alex mit neuen Objektpaaren](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir übernehmen die Trennung von früheren Erfahrungen und späterer Bewertung. Aus diesem experimentellen Modell lässt sich kein Begriffsverständnis ableiten.
+
 ## Wie schnell sollte eine Verbindung an Gewicht verlieren?
 
 Zwei Vorhersagen können um 0,001 oder um 0,5 auseinanderliegen. Sollten beide Vergleiche die Verbindung zwischen Laut und Objektmerkmal gleichermaßen altern lassen? In einer [parallelen Rechnung](src/SightForecast.cs) bleibt von früheren Hinweisen der Anteil 2^(−d²/4) erhalten. Dabei ist *d* die Differenz der vorhergesagten Wahrscheinlichkeiten mit und ohne Teilbeobachtungen. Bei 0,5 halbiert sich der frühere Beitrag nach 16 Vergleichen. Bei fast gleichen Vorhersagen klingt er viel langsamer ab. Beide Zuverlässigkeitsgewichte ändern sich erst nach der Bewertung der vollständigen Beobachtung.

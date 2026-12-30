@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Geçmiş hatalar belleğin ağırlığını seçmeye yardım ediyor mu?
+
+[Önceki karşılaştırmada](#bir-bağ-ne-hızla-zayıflamalı) bir yöntem iki tahmin her ayrıştığında, diğeri aralarındaki farkın büyüklüğüne göre eski kanıtı zayıflatıyordu. Şimdi iki yöntemin payını her ses ve görsel özellik için ayrı tutuyoruz. Başlangıçta paylar eşit. Tam gözlemden sonra her payı exp(−0,5 × karesel hata) ile çarpıp toplamı yeniden bire getiriyoruz. Sonuç ancak sonraki tahminde kullanılabiliyor. Belirsiz gözlemler bu dengeyi değiştirmiyor.
+
+İlk 128 karşılaşmada sonuç veren kısmi gözlemler hep ses ipucuyla uyumluydu. Sonraki 128 karşılaşmanın tam gözlemleri iki koşulda aynıydı. Kısmi bilgiyi değiştirdik. Tablo ikinci bölümün 96 sıralamadaki ortalama karesel hatasını gösteriyor. Düşük değer daha iyi.
+
+| Yeni kısmi sonuçlar | Eşit pay | Öğrenilen pay | Öğrenilen payın daha iyi olduğu sıralamalar |
+|---|---:|---:|---:|
+| Dengeli | 0,264902 | 0,264956 | 11/96 |
+| Yok | 0,265546 | 0,265539 | 78/96 |
+
+Farklar küçüktü. Öğrenilen pay eski deneyimin etkisini yeni ortama taşıdı. Dengeli gözlemler yeniden başladığında çoğu kez yavaş uyum sağladı. İki yöntemi de karşılaştırmak üzere koruduk.
+
+[Karşılaştırmayı](tests/Measure-PartialVisibility.ps1) `-CombinedClock` ile birlikte `-CommonReturns` veya `-CompleteReturns` kullanarak 0, 32 ve 8192 başlangıç değerleriyle çalıştırabilirsin. Eşit paylı hesapta puanlamadan önce iki tahminin ortalaması alınıyor. Son iki sütun, farkın büyüklüğünü kullanan yöntemin karşılaşmadan önceki ve sonraki payını gösteriyor. [Pepperberg, Alex’i yeni nesne çiftleriyle değerlendirdi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Biz de eski deneyimle sonraki değerlendirmeyi ayırıyoruz. Deneysel hesabımız bir kavramın anlaşıldığını göstermiyor.
+
 ## Bir bağ ne hızla zayıflamalı?
 
 İki tahminin farkı 0,001 de olabilir, 0,5 de. İki karşılaştırmada da ses ile nesne özelliği arasındaki bağın geçmişi aynı hızda mı silikleşmeli? [Ayrı hesapta](src/SightForecast.cs) bir tahmin kısmi gözlemleri de kullanıyor, diğeri yalnız tam gözlemleri kullanıyor. İki olasılığın farkı *d* ise eski kanıtın 2^(−d²/4) kadarı korunuyor. Fark 0,5 olduğunda 16 karşılaştırmada eski kanıtın yarısı kalıyor. Tahminler birbirine yakınsa kayıp çok daha yavaş. Her iki güven ağırlığı da ancak tam gözlem puanlandıktan sonra güncelleniyor.

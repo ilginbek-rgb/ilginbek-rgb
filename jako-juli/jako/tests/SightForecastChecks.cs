@@ -1053,11 +1053,16 @@ namespace Tunek
             Check(Near(m.ContrastShare(-1,41),w)&&m.ContrastShare(-1,42)==.5&&m.ContrastShare(-2,41)==.5,
                 "Tahmin farkına bağlı zaman başka sese, eksik gözleme veya eşit tahmine geçmiyor");
             var scaled=new SightForecast.ReturnBlend();
-            double cross=0,square=0;
+            double cross=0,square=0,baseTotal=0,alternativeTotal=0;
             for(int j=0;j<64;j++){
                 scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,j%3==0);
                 scaled.ObserveTarget(42,1,1,.5,.5,null);scaled.Complete();
                 double prior=scaled.ContrastShare(-1,41);
+                double fraction=1/(1+Math.Exp(.5*(alternativeTotal-baseTotal)));
+                double combined=scaled.CombinedShare(-1,41);
+                if(!Near(scaled.ContrastFraction(-1,41),fraction)||
+                    !Near(combined,(1-fraction)*scaled.EvidenceShare(-1,41)+fraction*prior))
+                    throw new Exception("Premature blend");
                 bool hit=j%5>=2;
                 scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,hit);
                 if(prior!=scaled.ContrastShare(-1,41))throw new Exception("Leaked return");
@@ -1067,6 +1072,10 @@ namespace Tunek
                 double old=sign*Math.Sqrt(scaled.LastCoherentLoss);
                 double delta=sign*Math.Sqrt(scaled.LastWithPartialLoss)-old;
                 if(!Near(scaled.LastContrastLoss,Math.Pow(old+prior*delta,2)))throw new Exception("Forecast clock");
+                if(!Near(scaled.LastCombinedLoss,Math.Pow(old+combined*delta,2)))
+                    throw new Exception("Scored after update");
+                baseTotal+=scaled.LastCheckedLoss;
+                alternativeTotal+=scaled.LastContrastLoss;
                 double keep=Math.Exp(-Math.Log(2)*delta*delta/4);
                 cross=keep*cross-old*delta;square=keep*square+delta*delta;
                 double expected=Math.Max(0,Math.Min(1,(.5+cross)/(1+square)));
@@ -1074,6 +1083,15 @@ namespace Tunek
             }
             Check(scaled.Rechecked==64&&Math.Abs(scaled.ContrastShare(-1,41)-scaled.EvidenceShare(-1,41))>1e-6,
                 "Altmış dört karşılaşmada iki tahminin ayrılığı kadar ilerleyen saat ayrıca doğrulanıyor");
+            double before=scaled.ContrastFraction(-1,41);
+            Check(Math.Abs(before-.5)>1e-8&&Near(before,1/(1+Math.Exp(.5*(alternativeTotal-baseTotal))))&&
+                scaled.ContrastFraction(-2,41)==.5&&scaled.ContrastFraction(-1,42)==.5,
+                "İki unutma hızının önceki hataları yalnız ilgili ses ve algılayıcının sonraki payını değiştiriyor");
+            scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,true);
+            scaled.ObserveTarget(42,1,1,.5,.5,null);scaled.Complete();
+            scaled.Begin(-1);scaled.ObserveTarget(41,.5,.5,.5,.5,true);scaled.Complete();
+            Check(before==scaled.ContrastFraction(-1,41),
+                "Yarım gözlem veya ayırt edilemeyen tahmin iki öğrenme hesabı arasındaki payı değiştirmiyor");
             var rows=ReliableTargetRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

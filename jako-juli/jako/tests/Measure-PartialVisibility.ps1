@@ -1,5 +1,5 @@
 # Selection of synthetic evidence in a test assembly. No devices or saved data.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,[switch]$ContrastClock,
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,[switch]$ContrastClock,[switch]$CombinedClock,
     [ValidateRange(0,1000000)][int]$Offset=0)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -28,12 +28,18 @@ if (@($CommonReturns,$CompleteReturns,$Reliability | Where-Object { $_ }).Count 
     throw 'Choose one comparison.'
 }
 $second = $CommonReturns -or $CompleteReturns
-if ($ContrastClock -and !$second) { throw 'Choose CommonReturns or CompleteReturns with ContrastClock.' }
+if ($ContrastClock -and $CombinedClock) { throw 'Choose one clock.' }
+if (($ContrastClock -or $CombinedClock) -and !$second) { throw 'Choose CommonReturns or CompleteReturns with a clock.' }
 if ($second) {
     $observed = $fit.GetProperty('LastCoherentLoss',$flags)
     $extra = $fit.GetProperty('LastWithPartialLoss',$flags)
     $lossName = if ($ContrastClock) { 'LastContrastLoss' } else { 'LastCheckedLoss' }
     $shareName = if ($ContrastClock) { 'ContrastShare' } else { 'EvidenceShare' }
+    if ($CombinedClock) {
+        $lossName = 'LastCombinedLoss'
+        $shareName = 'CombinedShare'
+        $fraction = $fit.GetMethod('ContrastFraction',$flags)
+    }
     $checked = $fit.GetProperty($lossName,$flags)
     $weight = $fit.GetMethod($shareName,$flags)
 }
@@ -68,14 +74,17 @@ foreach ($run in ($Offset+1)..($Offset+32)) {
                 [void]$add.Invoke($model,@(42,0.0,0.0,0.5,0.5,$null))
                 [void]$end.Invoke($model,@())
             }
-            if ($i -ge 128) { $prior = $weight.Invoke($model,@(-1,41)) }
+            if ($i -ge 128) {
+                $prior = $weight.Invoke($model,@(-1,41))
+                if ($CombinedClock) { $mix = $fraction.Invoke($model,@(-1,41)) }
+            }
             # The complete returns are identical in all three conditions.
             [void]$start.Invoke($model,@(-1))
             [void]$add.Invoke($model,@(41,1.0,1.0,0.5,0.5,$later[$i]))
             [void]$add.Invoke($model,@(42,0.0,0.0,0.5,0.5,(!$later[$i])))
             [void]$end.Invoke($model,@())
             if ($i -ge 128) {
-                [pscustomobject]@{
+                $row = [ordered]@{
                     Run = $run
                     FirstBlock = $pattern
                     ReturnNumber = $i - 127
@@ -87,6 +96,11 @@ foreach ($run in ($Offset+1)..($Offset+32)) {
                     CheckedLoss = $checked.GetValue($model)
                     NextShare = $weight.Invoke($model,@(-1,41))
                 }
+                if ($CombinedClock) {
+                    $row.PriorContrastFraction = $mix
+                    $row.NextContrastFraction = $fraction.Invoke($model,@(-1,41))
+                }
+                [pscustomobject]$row
             }
         }
         $a = $full.GetValue($model)

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A signal at the threshold
+
+The branch had already stopped pushing on the foot. At 17 ms, one calculation put a pressure sensor just below its firing threshold. Another put it just above. [The same landing produced two different readings](biology.md#what-changes-within-one-millisecond) when we accounted for the way strain develops within a sensor tick.
+
+We also let each sound and object feature [compare two rates of forgetting](research.md#can-earlier-errors-help-choose-a-memory-weight). Learning from past errors helped in some settings. In others, giving the methods equal weight worked better. These comparisons ran separately from Jako’s movements and decisions.
+
 ## 30 December 2026 · A fraction of a millisecond
 
 We moved first touch through eight positions within one millisecond. The landing stayed the same, yet the first pressure signal could pass through the relay while the foot was loaded, at release or after separation. [The eight readings](biology.md#one-landing-on-eight-sampling-schedules) show how easily a single sample can mislead.

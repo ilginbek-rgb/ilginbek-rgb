@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir milisaniyenin içinde ne değişiyor?
+
+Basınç algılayıcısı ayak yastığının o andaki biçim değişimini daha yavaş değişen bir referansla karşılaştırıyor. Önceki hesap, her milisaniyenin sonundaki doku değerini aralığın tamamında referansa veriyordu. [İkinci hesap](src/PlantarAfferents.cs) dokunun bu aralık boyunca nasıl değiştiğini de izliyor. İkisi de her ölçüm aralığında aynı ortalama basıncı sabit tutuyor. Doku ve referansın zaman sabitleri sırasıyla 12 ve 60 ms.
+
+![17. milisaniyede turuncu çizgi eşiğin 0,99792 katına, yeşil çizgi 1,00617 katına ulaşıyor. Algılayıcı atım ürettiği anda yeşil çizgi bitiyor.](threshold.svg)
+
+51 numaralı yaklaşmanın alt hız sınırında yük 12,8125 ms sonunda kalktı. Grafik, atım kontrolünden hemen önceki gerilimin eşiğe oranını gösteriyor. 17. milisaniyede turuncu hesap 0,99792’ye, yeşil hesap 1,00617’ye ulaştı. Yeşil örnekte sinyal 20. milisaniyede aktarma hücresine vardı. Hücre 25. milisaniyede atım üretti. Bu örneklemede 128 ms içindeki sinyal maliyeti sıfırdan 9,5 birime çıktı. Enerji yenileme ve buharlaşma sonucunda 0,00193 J/kg ek ısı oluştu ve 0,000193 mg/kg su harcandı.
+
+| Geri sekme katsayısı | Önceden yokken atım oluştu | İlk atım erkene geldi | Sinyal maliyeti arttı | Sinyal maliyeti azaldı |
+|---|---:|---:|---:|---:|
+| 0,25 | 340 | 4.210 | 1.020 | 0 |
+| 0,50 | 0 | 3.900 | 2.740 | 0 |
+| 1,00 | 0 | 3.570 | 2.300 | 1.250 |
+
+Her satırda 4.770 sayısal yaklaşmanın iki hız sınırını [sekiz örnekleme zamanında](#aynı-inişin-sekiz-farklı-zamanda-örneklenmesi) karşılaştırdık. İlk iki sonuç sütunu basınç artışını ileten hücrenin çıkış atımlarını gösteriyor. Zamanı yalnızca iki hesapta da atım varsa karşılaştırdık. Maliyet üç basınç kanalını kapsıyor. [Ölçümü](tests/Measure-SupportEdge.ps1) `-TissueLag` ile çalıştırabilirsin.
+
+[Ördek gagasından alınan kayıtlar](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) mekanik uyaranın değiştiği evrelerin dokunma algısındaki rolünü gösteriyor. Afrika grisinin ayağı için elimizde karşılık gelen ölçümler yok. İki zaman sabiti, eşik ve metabolizma katsayıları model varsayımı. Burada hesap yönteminin etkisini ölçtük. İniş fiziğini değiştirmedik.
+
 ## Aynı inişin sekiz farklı zamanda örneklenmesi
 
 Ayak dala ilk değdiğinde algılayıcının ölçüm aralığının neresindeyiz? [Önceki hesapta](#sinyal-ulaştığında-ayak-nerede) iki saat birlikte başlıyordu. Şimdi ilk teması 0 ile 0,875 ms arasında 0,125 ms aralıklarla kaydırıyoruz. Her basınç ölçümü o milisaniyenin yüksüz bölümünü de içeriyor. Toplam itki değişmiyor.

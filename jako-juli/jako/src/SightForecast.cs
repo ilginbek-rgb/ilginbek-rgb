@@ -438,6 +438,7 @@ namespace Tunek
             struct TargetUpdate {
                 internal long Key;
                 internal Fit Evidence,Comparison;
+                internal double Advantage;
             }
             // Keep self-products separate. Only pairs of different
             // completed windows can support an opposing association.
@@ -470,7 +471,22 @@ namespace Tunek
                 return f.Weight;
             }
             internal double LastContrastLoss {get;private set;}
-            double extendedLoss,checkedLoss,halfLoss,contrastLoss;
+            // Compare the two decay rules on the same later observation.
+            // One log odds per sound and detector. Neither rule sees the
+            // other rule's fit, and the current result only affects future
+            // forecasts. The half-rate is a numerical choice.
+            readonly Dictionary<long,double> logOdds=new Dictionary<long,double>();
+            internal double ContrastFraction(int cue,int kind){
+                double x;logOdds.TryGetValue((long)cue*Kinds+kind,out x);
+                double small=Math.Exp(-Math.Abs(x));
+                return x<0?small/(1+small):1/(1+small);
+            }
+            internal double CombinedShare(int cue,int kind){
+                double a=EvidenceShare(cue,kind),b=ContrastShare(cue,kind);
+                return a+ContrastFraction(cue,kind)*(b-a);
+            }
+            internal double LastCombinedLoss {get;private set;}
+            double extendedLoss,checkedLoss,halfLoss,contrastLoss,combinedLoss;
             internal long PartialContrasts {get;private set;}
             internal double CheckedError {get;private set;}
             internal double HalfError {get;private set;}
@@ -539,6 +555,7 @@ namespace Tunek
                     LastHalfLoss=halfLoss/n;
                     LastCheckedLoss=checkedLoss/n;
                     LastContrastLoss=contrastLoss/n;
+                    LastCombinedLoss=combinedLoss/n;
                     HalfError+=(LastHalfLoss-HalfError)/Rechecked;
                     CheckedError+=(LastCheckedLoss-CheckedError)/Rechecked;
                     FullOnlyError+=(coherentLoss/n-FullOnlyError)/Rechecked;
@@ -561,6 +578,10 @@ namespace Tunek
                         Fit scaled;byContrast.TryGetValue(u.Key,out scaled);
                         scaled.LearnByContrast(u.Comparison);
                         byContrast[u.Key]=scaled;
+                        if(u.Advantage!=0){
+                            double x;logOdds.TryGetValue(u.Key,out x);
+                            logOdds[u.Key]=x+.5*u.Advantage;
+                        }
                     }
                     local.Learn(u.Evidence);
                     extended[u.Key]=local;
@@ -655,7 +676,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                extendedLoss=checkedLoss=halfLoss=contrastLoss=0;reused=false;
+                extendedLoss=checkedLoss=halfLoss=contrastLoss=combinedLoss=0;reused=false;
                 updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
@@ -714,9 +735,15 @@ namespace Tunek
                     extendedLoss+=Loss(extra,hit);
                     halfLoss+=Loss((original+extra)*.5,hit);
                     double share=extra==original?.5:EvidenceShare(pendingBatch.cue,kind);
-                    checkedLoss+=u.Comparison.Include(extra,original,hit,share);
+                    double standard=u.Comparison.Include(extra,original,hit,share);
+                    checkedLoss+=standard;
                     double scaled=extra==original?.5:ContrastShare(pendingBatch.cue,kind);
-                    contrastLoss+=Loss(original+scaled*(extra-original),hit);
+                    double alternative=Loss(original+scaled*(extra-original),hit);
+                    contrastLoss+=alternative;
+                    u.Advantage=standard-alternative;
+                    double combined=share==scaled?share:share+
+                        ContrastFraction(pendingBatch.cue,kind)*(scaled-share);
+                    combinedLoss+=Loss(original+combined*(extra-original),hit);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);

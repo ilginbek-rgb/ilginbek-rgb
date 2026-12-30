@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was ändert sich innerhalb einer Millisekunde?
+
+Ein Drucksensor vergleicht die aktuelle Verformung eines Zehenballens mit einem langsamer veränderlichen Referenzwert. Bisher ging die Verformung am Ende jeder Millisekunde für das gesamte Intervall in die Referenz ein. Eine [zweite Rechnung](src/PlantarAfferents.cs) berücksichtigt den Verlauf der Verformung innerhalb des Intervalls. Beide halten denselben mittleren Druck während jedes Messtakts konstant. Die Zeitkonstanten für Gewebe und Referenz betragen 12 und 60 ms.
+
+![Nach 17 ms erreicht die orange Kurve das 0,99792-Fache der Schwelle, die grüne das 1,00617-Fache. Die grüne Kurve endet beim Auslösen des Impulses.](threshold.svg)
+
+Bei Anflug 51 an der unteren Geschwindigkeitsgrenze endete die Belastung nach 12,8125 ms. Die Grafik zeigt die Spannung geteilt durch den Schwellenwert unmittelbar vor der Prüfung auf einen Impuls. Nach 17 ms erreichte die orange Kurve 0,99792 und die grüne 1,00617. Im grünen Fall kam der Impuls nach 20 ms an der Schaltzelle an. Sie feuerte nach 25 ms. Bei diesem Abtastzeitpunkt stiegen die Signalkosten über 128 ms von null auf 9,5 Einheiten. Nach dem Auffüllen der Reserven und der Verdunstung blieben 0,00193 J/kg zusätzliche Wärme und ein Wasserverlust von 0,000193 mg/kg.
+
+| Stoßzahl | Erstmals ein Ausgangsimpuls | Erster Impuls früher | Höhere Signalkosten | Niedrigere Signalkosten |
+|---|---:|---:|---:|---:|
+| 0,25 | 340 | 4.210 | 1.020 | 0 |
+| 0,50 | 0 | 3.900 | 2.740 | 0 |
+| 1,00 | 0 | 3.570 | 2.300 | 1.250 |
+
+Jede Zeile umfasst 4.770 simulierte Anflüge an beiden Geschwindigkeitsgrenzen und [acht Abtastzeitpunkten](#eine-landung-mit-acht-abtastzeitpunkten). Die ersten beiden Ergebnisspalten beziehen sich auf die Schaltzelle für steigenden Druck. Ein Zeitvergleich setzt einen Impuls in beiden Rechnungen voraus. Die Kosten umfassen alle drei Druckkanäle. Die [Messung](tests/Measure-SupportEdge.ps1) mit `-TissueLag` aufrufen.
+
+[Messungen am Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) zeigen die Bedeutung der Phasen, in denen sich ein mechanischer Reiz verändert. Für die Füße von Graupapageien liegen uns keine entsprechenden Messwerte vor. Beide Zeitkonstanten, Schwelle und Stoffwechselfaktoren sind Modellannahmen. Hier untersuchen wir den Einfluss der Rechenmethode. Die Landungsphysik blieb unverändert.
+
 ## Eine Landung mit acht Abtastzeitpunkten
 
 Wann berührt der Fuß den Ast zum ersten Mal im Verhältnis zum Takt des Sensors? In der [vorigen Rechnung](#wo-ist-der-fuß-wenn-das-signal-ankommt) begannen beide Uhren gleichzeitig. Jetzt verschieben wir den Kontaktbeginn in Schritten von 0,125 ms von 0 bis 0,875 ms. In jeden mittleren Druckwert geht auch der unbelastete Teil der Millisekunde ein. Der gesamte Kraftstoß bleibt gleich.

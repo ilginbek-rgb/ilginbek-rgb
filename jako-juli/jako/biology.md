@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What changes within one millisecond?
+
+A pressure sensor compares the current deformation of a pad with a slower reference. The earlier calculation fed the final strain of each millisecond to that reference for the entire interval. A [second calculation](src/PlantarAfferents.cs) now follows strain as it changes within the interval. Both hold the same mean pressure constant during each tick. The tissue and reference time constants are 12 and 60 ms.
+
+![At 17 ms the orange trace reaches 0.99792 of threshold and the green trace reaches 1.00617. The green trace stops when the sensor fires.](threshold.svg)
+
+At the lower speed limit in approach 51, the load ended at 12.8125 ms. The chart shows voltage divided by threshold just before the sensor checks for a pulse. At 17 ms the orange calculation reached 0.99792 and the green one reached 1.00617. In the green case, the pulse arrived at 20 ms and the relay fired at 25 ms. With this sampling schedule, signal cost over 128 ms rose from zero to 9.5 units. Replenishment and evaporation added 0.00193 J/kg of heat and used 0.000193 mg/kg of water.
+
+| Restitution | New relay pulse where none occurred | First pulse earlier | Higher signal cost | Lower signal cost |
+|---|---:|---:|---:|---:|
+| 0.25 | 340 | 4,210 | 1,020 | 0 |
+| 0.50 | 0 | 3,900 | 2,740 | 0 |
+| 1.00 | 0 | 3,570 | 2,300 | 1,250 |
+
+Each row compares 4,770 simulated approaches at both speed limits and [eight sampling offsets](#one-landing-on-eight-sampling-schedules). The first two columns count rising pressure relay pulses. A timing comparison requires a pulse in both calculations. Costs include all three pressure channels. Run [the measurement](tests/Measure-SupportEdge.ps1) with `-TissueLag`.
+
+[Recordings in duck bills](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) show that the changing part of a mechanical stimulus matters to touch receptors. We have no corresponding measurements for African grey feet. The two time constants, threshold and metabolic factors are model choices. This test shows sensitivity to integration and leaves the landing solver unchanged.
+
 ## One landing on eight sampling schedules
 
 When does the foot first touch the branch relative to a sensor tick? In the [earlier calculation](#where-is-the-foot-when-the-signal-arrives) the two clocks started together. We now shift contact by 0 to 0.875 ms in steps of 0.125 ms. Each pressure reading includes the unloaded part of its millisecond. The total impulse stays fixed.

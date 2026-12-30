@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>51 · e = 0.25 · 0.18890 m/s</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<text x="27" y="34" text-anchor="start" font-size="19" fill="#edf6fa">V / Vₜ</text>
+<text x="961" y="34" text-anchor="end" font-size="19" fill="#c4d2db">51 · e = 0.25 · 0.18890 m/s</text>
+<path d="M111 345.0H896" stroke="#365260" stroke-width="1.7"/>
+<text x="90" y="351.0" text-anchor="end" font-size="17" fill="#bed2df">0.96</text>
+<path d="M111 290.5H896" stroke="#365260" stroke-width="1.7"/>
+<text x="90" y="296.5" text-anchor="end" font-size="17" fill="#bed2df">0.97</text>
+<path d="M111 236.0H896" stroke="#365260" stroke-width="1.7"/>
+<text x="90" y="242.0" text-anchor="end" font-size="17" fill="#bed2df">0.98</text>
+<path d="M111 181.5H896" stroke="#365260" stroke-width="1.7"/>
+<text x="90" y="187.5" text-anchor="end" font-size="17" fill="#bed2df">0.99</text>
+<path d="M111 127.0H896" stroke="#f6d794" stroke-width="1.7"/>
+<text x="90" y="133.0" text-anchor="end" font-size="17" fill="#ffe3a2">1.00</text>
+<path d="M111 72.5H896" stroke="#365260" stroke-width="1.7"/>
+<text x="90" y="78.5" text-anchor="end" font-size="17" fill="#bed2df">1.01</text>
+<path d="M157 67V355" stroke="#38535d"/>
+<text x="157" y="389" text-anchor="middle" font-size="20" fill="#edf6fa">15</text>
+<path d="M448 67V355" stroke="#38535d"/>
+<text x="448" y="389" text-anchor="middle" font-size="20" fill="#edf6fa">16</text>
+<path d="M739 67V355" stroke="#38535d"/>
+<text x="739" y="389" text-anchor="middle" font-size="20" fill="#edf6fa">17</text>
+<text x="951" y="389" text-anchor="end" font-size="19" fill="#edf6fa">ms</text>
+<path d="M157 310.392L448 182.681L739 138.311" fill="none" stroke="#ffb478" stroke-dasharray="6 4" stroke-width="2.5"/>
+<circle cx="157" cy="310.392" r="7" fill="#ffb478"/>
+<circle cx="448" cy="182.681" r="7" fill="#ffb478"/>
+<circle cx="739" cy="138.311" r="7" fill="#ffb478"/>
+<text x="765" y="145.311" text-anchor="start" font-size="21" fill="#ffb478">0.99792</text>
+<path d="M157 266.874L448 138.107L739 93.371" fill="none" stroke="#81e6cb" stroke-dasharray="6 4" stroke-width="2.5"/>
+<circle cx="157" cy="266.874" r="7" fill="#81e6cb"/>
+<circle cx="448" cy="138.107" r="7" fill="#81e6cb"/>
+<circle cx="739" cy="93.371" r="7" fill="#81e6cb"/>
+<text x="765" y="100.371" text-anchor="start" font-size="21" fill="#81e6cb">1.00617</text>
+</g>
+</svg>

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Eşiğin hemen yanında
+
+Dal artık ayağa kuvvet uygulamıyordu. 17. milisaniyede basınç algılayıcısı bir hesapta atım eşiğinin hemen altında, diğerinde hemen üstündeydi. Ayaktaki dokunun bir ölçüm aralığı boyunca nasıl şekil değiştirdiğini hesaba katınca [aynı inişten iki farklı sonuç çıktı](biology.tr.md#bir-milisaniyenin-içinde-ne-değişiyor).
+
+Ayrıca her ses ve nesne özelliği için [iki unutma hızını önceki hatalara göre karşılaştırdık](research.tr.md#geçmiş-hatalar-belleğin-ağırlığını-seçmeye-yardım-ediyor-mu). Bazı koşullarda geçmiş hatalardan öğrenmek, bazılarında iki yönteme eşit ağırlık vermek daha iyi sonuç verdi. Bu karşılaştırmalar Jako’nun hareketlerinden ve kararlarından ayrı yürütüldü.
+
 ## 30 Aralık 2026 · Bir milisaniyenin içinde
 
 İlk temasın zamanını bir milisaniye içinde sekiz farklı noktaya kaydırdık. İniş aynı kaldı. Basınç sinyali aktarma hücresinden ayak hâlâ yük taşırken, yükün kalktığı anda ya da ayak daldan ayrıldıktan sonra çıkabildi. [Sekiz ölçüm](biology.tr.md#aynı-inişin-sekiz-farklı-zamanda-örneklenmesi) tek bir okumaya güvenmenin riskini gösteriyor.

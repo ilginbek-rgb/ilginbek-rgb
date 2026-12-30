@@ -2426,8 +2426,9 @@ namespace Tunek
             Check(rows.Length==28620&&debt>0&&tail==20520,
                 "Hareketli dalda basınç sinyallerinin enerji, ısı ve su hesapları iki hız sınırında da kapanıyor");
         }
-        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric,bool trace=false,double delayMs=0){
-            var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric,bool trace=false,
+            double delayMs=0,bool coupled=false){
+            var p=new PlantarAfferents(coupled);var input=new double[PlantarAfferents.Pads];
             var series=BreathingFeet(p,40);p.Observe(0,input);
             int first=0,emission=0,arrival=0;double impulse=0,after=0;
             if(!(delayMs>=0&&delayMs<1)||symmetric&&delayMs!=0)throw new ArgumentOutOfRangeException("delayMs");
@@ -2501,7 +2502,32 @@ namespace Tunek
             return new[]{1000*contact.Duration,loaded,edge,apart,quiet,last==0?0:first,last,
                 largestGap,minCost,maxCost,minHeat,maxHeat,minWater,maxWater};
         }
-        static double[][] ContactRows(bool trace,bool phases=false){
+        static double[][] TissueLagRows(){return ContactRows(true,false,true);}
+        static double[] TissueComparisons(HeatWaterBalance.YieldingContact contact){
+            int earlier=0,later=0,added=0,lost=0,both=0,neither=0,loadedA=0,loadedB=0;
+            double costA=0,costB=0,heatA=0,heatB=0,waterA=0,waterB=0;
+            int up=0,down=0;
+            for(int j=0;j<8;j++){
+                double delay=j*.125;
+                var a=ContactShape(contact,false,true,delay);
+                var b=ContactShape(contact,false,true,delay,true);
+                if(a[3]>0&&a[3]-delay<a[0])loadedA++;
+                if(b[3]>0&&b[3]-delay<b[0])loadedB++;
+                if(a[3]>0&&b[3]>0){
+                    both++;
+                    if(a[3]<b[3])later++;
+                    if(a[3]>b[3])earlier++;
+                }else if(a[3]>0)lost++;
+                else if(b[3]>0)added++;
+                else neither++;
+                if(b[13]>a[13])up++;
+                if(b[13]<a[13])down++;
+                costA+=a[13];costB+=b[13];heatA+=a[15];heatB+=b[15];waterA+=a[16];waterB+=b[16];
+            }
+            return new[]{1000*contact.Duration,both,neither,added,lost,earlier,later,loadedA,loadedB,
+                up,down,costA/8,costB/8,heatA/8,heatB/8,waterA/8,waterB/8};
+        }
+        static double[][] ContactRows(bool trace,bool phases=false,bool coupled=false){
             var rows=new List<double[]>();var work=ClosingWorkRows();
             foreach(double e in new[]{.25,.5,1.0}){
                 var seen=new Dictionary<double,double[]>();
@@ -2510,7 +2536,8 @@ namespace Tunek
                     double[] x;
                     if(!seen.TryGetValue(speed,out x)){
                         var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
-                        if(phases)x=ContactPhases(c);
+                        if(coupled)x=TissueComparisons(c);
+                        else if(phases)x=ContactPhases(c);
                         else if(trace)x=ContactShape(c,false,true);
                         else{
                             var a=ContactShape(c,true);var b=ContactShape(c,false);
@@ -2528,7 +2555,41 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void TissueFilterChecks(){
+            var p=new PlantarAfferents(true);var q=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];
+            p.Observe(0,load);q.Observe(0,load);
+            var bin=new[]{load};
+            double fast=0,slow=0;bool distinct=false;
+            for(int t=1;t<=512;t++){
+                double level=t<=80?1:t<=160?0:(t*73%127)/126.0;
+                load[0]=level;
+                if(!p.ObserveBins(p.Generation,t-1,1,bin)||!q.ObserveBins(q.Generation,t-1,1,bin))
+                    throw new Exception("Tissue bin");
+                // Independent partial fractions of the two-pole filter.
+                fast=level+(fast-level)*Math.Exp(-1.0/12);
+                slow=level+(slow-level)*Math.Exp(-1.0/60);
+                if(!Near(p.Strain(0),fast)||p.Strain(0)!=q.Strain(0)||!Near(p.Reference(0),(5*slow-fast)/4)||
+                    p.Reference(1)!=0||p.Reference(0)<0||p.Reference(0)>1)throw new Exception("Filtered strain");
+                if(t==1)distinct=p.Reference(0)>0&&p.Reference(0)<q.Reference(0);
+            }
+            Check(distinct,"Basınç altında doku aynı kalıyor, yavaş referans ilk milisaniyedeki değişimi izliyor");
+            load[0]=.4;p.Observe(1,load);
+            Check(p.ElapsedMs==0&&p.Reference(0)==.4,"Ölçüm kesilince eski referans yeni ayağa taşınmıyor");
+            int n=0,changed=0;
+            foreach(var r in TissueLagRows()){
+                if(r[5]+r[6]+r[7]+r[8]!=8||r[9]+r[10]>r[5]||r[11]>r[5]+r[8]||
+                    r[12]>r[5]+r[7]||r[13]+r[14]>8)throw new Exception("Unpaired conditions");
+                for(int offset=0;offset<2;offset++)
+                    if(!Near(r[17+offset],r[15+offset]*ReserveUnit/.75*.625)||
+                        !Near(r[17+offset],-10*r[19+offset]))throw new Exception("Thermal balance");
+                n++;if(r[13]+r[14]>0)changed++;
+            }
+            Check(n==28620&&changed>0,
+                "Aynı basıncın iki hesabında değişen atımların enerji, ısı ve su karşılıkları izleniyor");
+        }
         static void ContactPhaseChecks(){
+            TissueFilterChecks();
             var c=new HeatWaterBalance.YieldingContact(.31,-.15,1,.5,.01025,.25,2);
             Check(c.SampleLoad(-1,0)==0&&Near(c.SampleLoad(-.003,.001),c.MeanLoad(0,.001)/4)&&
                 Near(c.SampleLoad(-.1,.1)*.2,c.Impact.ImpulsePerKg),

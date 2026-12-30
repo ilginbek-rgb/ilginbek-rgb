@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can earlier errors help choose a memory weight?
+
+In the [previous comparison](#how-fast-should-a-link-forget), one rule aged a connection whenever two forecasts differed, while another used the size of the difference. We now keep a separate balance between those rules for each sound and visual feature. Both start with equal weight. After a complete observation, each rule’s weight is multiplied by exp(−0.5 × squared error) and the weights are normalised. Only future estimates can use the result. Unresolved views cannot change this balance.
+
+The first 128 encounters below had partial views that agreed with the cue whenever resolved. The next 128 had the same complete outcomes in both conditions. We varied the information in the partial views. Values are mean squared errors over that second block across 96 orders. Lower is better.
+
+| New partial results | Equal mix | Learned mix | Orders favouring learned mix |
+|---|---:|---:|---:|
+| Balanced | 0.264902 | 0.264956 | 11/96 |
+| None | 0.265546 | 0.265539 | 78/96 |
+
+The differences were small. The learned mix carried the earlier preference into a changed setting and often adapted too slowly when balanced observations resumed. We kept both rules available for comparison.
+
+Run [the replay](tests/Measure-PartialVisibility.ps1) with `-CombinedClock` and either `-CommonReturns` or `-CompleteReturns`, using offsets 0, 32 and 8192. The equal mix averages the two forecasts before scoring. The last two columns report the share assigned to the rule based on forecast distance before and after each return. [Pepperberg assessed Alex on new object pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/). We borrow the distinction between earlier experience and later evaluation. The numerical rule is experimental and cannot establish conceptual understanding.
+
 ## How fast should a link forget?
 
 Two predictions can disagree by 0.001 or by 0.5. Should both comparisons age the link between a sound and an object feature equally? In a [parallel estimate](src/SightForecast.cs), earlier evidence now retains a fraction 2^(−d²/4), where *d* is the probability difference between the forecasts with and without partial observations. At a difference of 0.5, 16 comparisons halve the earlier evidence. Near agreement, it fades much more slowly. Both reliability weights change only after scoring the complete observation.

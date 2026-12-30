@@ -13,8 +13,16 @@ namespace Tunek
         internal const int Sensitive=3,Resistant=4,Channels=5;
         internal const int DelayMs=3,DeadMs=4;
         internal const double Step=.001,MaxGap=.125;
-        static readonly double Skin=1-Math.Exp(-Step/.012);
-        static readonly double Adapt=1-Math.Exp(-Step/.060);
+        const double TissueTime=.012,ReferenceTime=.060;
+        static readonly double Skin=1-Math.Exp(-Step/TissueTime);
+        static readonly double Adapt=1-Math.Exp(-Step/ReferenceTime);
+        // Experimental stream only. During one held input the tissue
+        // changes continuously, so its final strain cannot stand in for
+        // the entire drive to the slower reference.
+        static readonly double Carry=TissueTime/(ReferenceTime-TissueTime)*(Skin-Adapt);
+        readonly bool coupled;
+        internal PlantarAfferents(){}
+        internal PlantarAfferents(bool coupleReference){coupled=coupleReference;}
         static readonly double Leak=1-Math.Exp(-Step/.010);
         static readonly double Retain=Math.Exp(-Step/.012);
 
@@ -113,9 +121,11 @@ namespace Tunek
         // A detached continuation of the unweighted relay used by RawFoot.
         // Previously emitted impulses still travel. Optionally keep the
         // afferents active while pressure changes across the two feet.
-        static void Deform(double level,ref double tissue,ref double baseline){
+        static void Deform(double level,ref double tissue,ref double baseline,bool coupled){
+            double before=tissue;
             tissue+=Skin*(level-tissue);
-            baseline+=Adapt*(tissue-baseline);
+            if(coupled)baseline+=Adapt*(level-baseline)+Carry*(before-level);
+            else baseline+=Adapt*(tissue-baseline);
         }
         static double PadDrive(int c,double tissue,double baseline){
             if(c==0)return 6*tissue;
@@ -130,7 +140,9 @@ namespace Tunek
             readonly Cell[] sensors;
             readonly double[] load,tissue,baseline,endpoint;
             readonly double anchorTime,duration;
+            readonly bool coupled;
             internal RawTail(PlantarAfferents source,int transitionMs=0,double[] target=null){
+                coupled=source.coupled;
                 if(transitionMs<0||target!=null&&transitionMs==0)throw new ArgumentOutOfRangeException("transitionMs");
                 if(transitionMs>0){
                     if(target!=null){
@@ -158,7 +170,7 @@ namespace Tunek
                     for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++){
                         double level=load[pad]*(1-part);
                         if(endpoint!=null)level+=part*endpoint[pad];
-                        Deform(level,ref tissue[pad],ref baseline[pad]);
+                        Deform(level,ref tissue[pad],ref baseline[pad],coupled);
                     }
                 }
                 for(int digit=foot*Toes;digit<(foot+1)*Toes;digit++){
@@ -209,7 +221,7 @@ namespace Tunek
         }
         bool NextEmission(int pad,int channel,double pressure){
             double skin=strain[pad],slow=reference[pad];
-            Deform(pressure,ref skin,ref slow);
+            Deform(pressure,ref skin,ref slow,coupled);
             var cell=sensors[pad*Channels+channel];
             return cell.StepCurrent(PadDrive(channel,skin,slow));
         }
@@ -512,6 +524,7 @@ namespace Tunek
         bool valid;
         internal long ElapsedMs {get;private set;}
         internal double Strain(int site){return strain[site];}
+        internal double Reference(int site){return reference[site];}
         internal double Transmission(int site,int channel){return terminals[site*Channels+channel].Conductance;}
         internal int Pulses(int foot,int channel){
             int offset=(foot*Channels+channel)*Toes,total=0;
@@ -719,7 +732,7 @@ namespace Tunek
             }
             for(int i=0;i<Pads;i++){
                 double level=usingMeans?pressure[i]:anchor[i]+part*(pressure[i]-anchor[i]);
-                Deform(level,ref strain[i],ref reference[i]);
+                Deform(level,ref strain[i],ref reference[i],coupled);
                 for(int c=0;c<3;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
                 // Steady input above 1/gain can reach threshold. A broad
                 // overlap keeps a load observable as one population saturates.
