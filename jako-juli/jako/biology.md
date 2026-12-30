@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two bursts and one reserve
+
+How much time must separate two bursts of sensory impulses for the second to fit the same energy reserve? We repeated a 500 ms emission record from two active pads on each foot. The [calculation](src/HeatWaterBalance.cs) carried forward undelivered impulses, costs still spreading over time and the remaining energy deficit.
+
+![With synchronous inputs the required capacity reaches 113 units at a 76 ms gap. Both release weights keep rising.](burst-gap.svg)
+
+For simultaneous inputs, **A** is the peak reserve required in relative units. **B** and **C** are the first release weights at one right-foot terminal during the second burst, with fixed and activity-dependent recovery respectively. The horizontal axis gives the gap between records. The two weights are independent comparisons and do not determine energy use.
+
+At a gap of 75 ms, the peak reached 114.5 units. At 76 ms, 113 units sufficed even though five units were still missing when the second record began. The first new impulse came three ticks into that record. Even at an 80 ms gap, when the energy reserve had fully recovered, the two weights were only 0.717 and 0.886 on a scale where a fresh response is 1.
+
+| Offset between feet | Shortest tested gap that fit 113 units | Heat stored at 1.18 s (J/kg) | Net water at 1.18 s (mg/kg) |
+|---|---:|---:|---:|
+| 0 ms | 76 ms | 1.44750 | +0.07031 |
+| 1 ms | 71 ms | 1.44359 | +0.06982 |
+
+[Export 198 cases with `-BurstGap`](tests/Measure-Release.ps1). Gaps ran from 2 to 100 ms to respect the model’s four refractory ticks. A separate 300-unit reserve allowed the calculation to finish even when 113 units ran out. The offset moved some impulses past the cutoff, so the two rows contain different impulse counts.
+
+[Experiments at rat synapses](https://pubmed.ncbi.nlm.nih.gov/9698309/) show that recent activity can accelerate recovery. [Measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) relate metabolic heat to evaporative cooling. The capacities, times and energy conversions here are numerical assumptions. The comparison cannot set a rest period for a grey parrot.
+
 ## After the last impulse
 
 Imagine that the simulated foot sensors send their last impulses at 500 ms. In the example below, each foot has one active pad. At 502 ms the reserve is full, but two impulses are still in transit. They arrive together at 503 ms. At 506 ms both the remaining expense and the amount to replenish reach zero.

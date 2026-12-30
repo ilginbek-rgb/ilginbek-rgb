@@ -14,6 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Bildfolge wechselt
+
+[Die Forschung zur Objektpermanenz bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) und [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) regen dazu an, Erinnerungen von aktuellen Sichtungen zu unterscheiden. Wir prüften eine einfachere Frage. Kann eine neue Kamerafolge nachträglich einen Gegenstand mit einem früheren Wort verknüpfen?
+
+Das Wort begann bei 0 s. Bei 6,25 s begann eine neue Kamerafolge. Anschließend bestätigten zwei verspätete Bilder aus der neuen Folge einen Gegenstand. Ihre Aufnahmezeiten waren 4,5 und 5,75 s. Ein separater Bildzähler verbuchte für das frühere Wort korrekt keinen Treffer. Die allgemeinere Wortverknüpfung hing jedoch vom Zeitpunkt der Spracherkennung ab.
+
+| Wort erkannt | Früheres Gewicht | Neues Gewicht |
+|---|---:|---:|
+| Zu Beginn | 0 | 0 |
+| Nach dem Wechsel, vor Eintreffen der Bilder | 0,617 | 0 |
+| Nach Eintreffen der Bilder | 0,617 | 0 |
+
+Wir korrigierten zwei Stellen im [Wortgedächtnis](src/LanguageMemory.cs). Noch nicht verarbeitete Wörter erhalten Bestätigungen nur aus ihrer ursprünglichen Bildfolge. Wird ein Wort erst nach dem Wechsel erkannt, kann die neue Folge es auch nicht nachträglich korrigieren.
+
+[96 Fälle mit `-SeriesBoundary` ausgeben](tests/Measure-SightForecast.ps1). Mit dem [bisherigen Quellcode](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/e0a231faba899fd3e51054fecfa5683f5f3068f5/jako-juli/jako/src/LanguageMemory.cs#L905-L911) erhielten acht Fälle zusätzliche Hinweise. Nur diese acht Ergebnisse änderten sich. Bei durchgehender Bildfolge behielt dieselbe verspätete Bestätigung ihr Gewicht von 0,617. Eine frühere Bestätigung bei 3,125 s behielt auch nach dem Wechsel das Gewicht 0,792. Die Hinweise auf Wasser und den benachbarten Vogel blieben erhalten. Diese Modellgewichte geben keine Auskunft über das Wortverständnis. Gespeicherte Erinnerungen blieben unberührt.
+
+## Eine Vorhersage und drei mögliche Verläufe
+
+[Eine Studie untersuchte die Landung von Rosenköpfchen auf einer schwingenden Sitzstange](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [separaten Geometrieprüfung](tests/ReturnedRailChecks.cs) hielten wir die Bewegung während der ersten 100 ms gleich. Erst nach der Vorhersage änderten wir die Beschleunigung des Astes. Bei 2,94 Pixeln Restabstand und 300 Pixel/s Annäherung ergab die Schätzung ohne Rundung immer 10 ms und 288 Pixel/s.
+
+| Zusätzliche Beschleunigung in Anflugrichtung (Pixel/s²) | Referenzzeit (ms) | Relative Geschwindigkeit an der Grenze (Pixel/s) |
+|---:|---:|---:|
+| −400 | 9,932 | 292,055 |
+| 0 | 10,000 | 288,000 |
+| +400 | 10,070 | 283,887 |
+
+Wir rechneten zusätzlich mit vorab bekannter Änderung. Beim Viertelpixelraster sank die Wurzel des mittleren quadratischen Geschwindigkeitsfehlers über 216 veränderte Bahnen von 10,024 auf 8,454 Pixel/s. In 82 Fällen stieg der Fehler. Die Rundung kann die ursprüngliche Schätzung in beide Richtungen verschieben.
+
+[Alle 1.620 Fälle mit `-AfterReport` ausgeben](tests/Measure-SupportEdge.ps1). Die Referenzrechnung verfolgt Vogel und Ast getrennt. Die Messgrenze liegt 40 Pixel vom Ast entfernt. Die Daten betreffen die Relativbewegung vor dem Kontakt und steuern keine Landung.
+
 ## Welcher Laut darf das Bild nutzen?
 
 In [Pepperbergs Untersuchung mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) konnte der Graupapagei angeben, dass zwei Gegenstände keines der gefragten Merkmale gemeinsam hatten. [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) regt zu einer Unterscheidung im Programm an. Eine Aussage über Abwesenheit erfordert ausreichende Sicht. Eine unterbrochene Beobachtung liefert dafür keinen Beleg.

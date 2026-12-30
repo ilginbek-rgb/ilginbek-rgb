@@ -444,7 +444,95 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Two identical emission records. The repeated record is supplied
+        // only to a balance projection. Nothing stimulates a simulated bird.
+        static double[][] BurstGapRows(){
+            var rows=new List<double[]>();
+            for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var loads=new double[PlantarAfferents.Pads];
+                for(int j=0;j<2;j++){
+                    loads[j]=lag==0?.8:.6;loads[GripMemory.Pads+j]=.8;
+                }
+                var large=ArrivalSeries(pads,true,300);
+                var small=ArrivalSeries(pads,true,113);
+                pads.Observe(0,loads);pads.Observe(.004,loads);
+                loads[0]=loads[1]=.8;
+                pads.Observe(.005,loads);pads.Observe(.125,loads);
+                var sent=new int[500];var right=new bool[500];
+                for(int block=0;block<2;block++){
+                    if(block==1)pads.Observe(.375,loads);
+                    double t=.25*(block+1);
+                    pads.Observe(t,loads);large.Read(t);small.Read(t);
+                    for(int i=250*block;i<250*(block+1);i++){
+                        var r=pads.ReleaseTick(i+1,1,0);
+                        sent[i]=r.Emitted+pads.ReleaseTick(i+1,0,0).Emitted;
+                        if(r.Emitted!=0&&r.Emitted!=2)throw new Exception("Unpaired terminals");
+                        right[i]=r.Emitted==2;
+                    }
+                }
+                var actual=large.Read(.5);
+                // The earliest new impulse is three ticks into the second
+                // record. Respect four refractory ticks after the last.
+                for(int gap=2;gap<=100;gap++){
+                    var continuation=new int[680];
+                    Array.Copy(sent,0,continuation,gap,sent.Length);
+                    var full=large.ProjectEmissions(.5,continuation);
+                    var limited=small.ProjectEmissions(.5,continuation);
+                    int failed=Array.IndexOf(limited,null);
+                    int last=full.Length-1;
+                    while(last>0&&full[last-1].UnreplenishedJ==0)last--;
+                    // Compare the same right-foot terminal under two
+                    // release hypotheses. Neither weight drives the costs.
+                    var synapse=new PlantarAfferents.Synapse();
+                    var activity=new PlantarAfferents.ActivityRecovery();
+                    double fixedWeight=0,variableWeight=0;
+                    for(int i=0;i<500+gap+6;i++){
+                        bool pulse=i<500?right[i]:i>=500+gap&&right[i-500-gap];
+                        double weight=synapse.Advance(pulse);
+                        if(weight<=0)continue;
+                        fixedWeight=weight;
+                        variableWeight=activity.Receive(i+1,PlantarAfferents.ActivityRecovery.ExampleGain);
+                    }
+                    var end=full[680];
+                    if(end.UnreplenishedJ!=0||small.ShortfallMs.HasValue||!ReferenceEquals(actual,large.Read(.5)))
+                        throw new Exception("Projection changed series");
+                    rows.Add(new[]{(double)lag,gap,full[gap].UnreplenishedJ/ReserveUnit,
+                        full[gap+2].UnreplenishedJ/ReserveUnit,end.MinimumReserveJ.Value/ReserveUnit,
+                        failed<0?0:failed+500,last+500,fixedWeight,variableWeight,
+                        (end.MetabolicJ.Value-2*end.Seconds)/ReserveUnit,end.StoredJ.Value,end.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BurstGapChecks(){
+            var rows=BurstGapRows();
+            int fits=0;
+            double prior=0,other=0;
+            foreach(var r in rows){
+                bool sync=r[0]==0;
+                double peak=sync?Math.Max(113,227-1.5*r[1]):Math.Max(110.5,218.5-1.5*r[1]);
+                double finish=sync?Math.Max(1156,1080+r[1]):Math.Max(1148,1076+r[1]);
+                double gross=sync?2304:2288;
+                if(r[4]!=peak||(r[5]==0)!=(peak<=113)||r[6]!=finish||!Near(r[9],gross)||
+                    !Near(r[10],.885+gross*ReserveUnit)||!Near(r[11],gross*ReserveUnit/8))
+                    throw new Exception("Two records "+string.Join(" ",r));
+                if(r[5]==0)fits++;
+                if(r[1]==2)prior=other=0;
+                if(!(prior<r[7]&&other<r[8]&&r[7]<r[8]&&r[8]<1))
+                    throw new Exception("Release after gap");
+                prior=r[7];other=r[8];
+            }
+            Check(rows.Length==198&&fits==55,
+                "198 aralıkta ikinci dizinin sığması için ilk enerji açığının tamamen kapanması gerekmiyor");
+            var series=ArrivalSeries(new PlantarAfferents(),true,113);
+            bool invalid=false;
+            try{series.ProjectEmissions(0,new[]{0,-1});}catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&series.ProjectEmissions(0,new[]{1})==null,
+                "Geçersiz atım sayısı veya eksik geçmiş yeni enerji hesabı başlatmıyor");
+        }
         static void InFlightChecks(){
+            BurstGapChecks();
             var rows=InFlightRows();
             int pulses=0;double spent=0,debt=0,peak=0;
             var costs=new double[600];

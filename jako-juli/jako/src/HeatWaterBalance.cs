@@ -600,15 +600,27 @@ namespace Tunek
             // the hypothetical reserve would no longer cover the cost.
             internal HeatWaterBalance[] AfterEmissions(double now,int ticks){
                 if(ticks<0||ticks>PlantarAfferents.WindowMs)throw new ArgumentOutOfRangeException("ticks");
+                return ProjectEmissions(now,new int[ticks]);
+            }
+            // Offline comparison with a specified continuation of the
+            // selected populations. Index 0 of sent is the NEXT tick.
+            // Carry both already emitted spikes and partially billed arrivals.
+            // Never replace a measured interval or mutate the live series.
+            internal HeatWaterBalance[] ProjectEmissions(double now,int[] sent){
+                if(sent==null)throw new ArgumentNullException("sent");
+                foreach(int n in sent)if(n<0)throw new ArgumentOutOfRangeException("sent");
+                int ticks=sent.Length;
                 if(balance==null||generation!=source.Generation||!source.Ready(now)||
                     end!=source.ElapsedMs||ShortfallMs.HasValue||release!=0||relay!=0)return null;
                 var result=new HeatWaterBalance[ticks+1];
                 var pending=tail;
                 result[0]=balance;
                 for(int i=1;i<=ticks;i++){
-                    var tick=new PlantarAfferents.ReleaseWindow();
-                    if(i<=PlantarAfferents.DelayMs)
-                        tick.Arrivals=inputs.Tick(source,end-PlantarAfferents.DelayMs+i).Emitted;
+                    int from=i-PlantarAfferents.DelayMs;
+                    var tick=new PlantarAfferents.ReleaseWindow{
+                        Emitted=sent[i-1],
+                        Arrivals=from<=0?inputs.Tick(source,end+from).Emitted:sent[from-1]
+                    };
                     double? load=spreadArrivals?(double?)pending.Advance(tick.Arrivals):null;
                     result[i]=result[i-1].AddSensory(PlantarAfferents.Step,tick,
                         activity,other,baseline,energy,water,emit,arrival,release,relay,reserve,load);

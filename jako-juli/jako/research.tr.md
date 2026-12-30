@@ -14,6 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kamera akışı değişince
+
+[Afrika grilerinde nesne sürekliliği araştırması](https://pubmed.ncbi.nlm.nih.gov/9090138/) ve [*The Alex Studies* kitabının onuncu bölümü](https://ereader.perlego.com/1/book/1812692/16), bellekte kalanla o anda görülebileni ayırmamıza yardımcı oldu. Burada daha temel bir soruya baktık. Yeni bir kamera akışı önceki bir sözcüğe kanıt ekleyebiliyor mu?
+
+Sözcük başlangıcını sıfır aldık. 6,25 saniye işaretinde yeni bir görüntü dizisi başlattık. Ardından yeni akıştan gelen iki gecikmiş kare bir nesneyi doğruladı. Karelerin alınma zamanları 4,5 ve 5,75 saniyeydi. Görsel doğrulama sayacı önceki sözcüğe isabet yazmadı. Ancak sözcüğün nesneyle kurduğu bağ, sesin ne zaman tanındığına göre değişti.
+
+| Sesin tanındığı an | Önceki bağlantı ağırlığı | Güncel ağırlık |
+|---|---:|---:|
+| Başlangıçta | 0 | 0 |
+| Akış değiştikten sonra, görüntüler ulaşmadan | 0,617 | 0 |
+| Görüntüler ulaştıktan sonra | 0,617 | 0 |
+
+[Sözcük belleğinde](src/LanguageMemory.cs) iki yeri düzelttik. İşlenmeyi bekleyen sözcüklere yalnızca başladıkları kamera dizisinden doğrulama ekleniyor. Akış değiştikten sonra tanınan bir sözcük de yeni dizinin gecikmiş karelerinden düzeltme alamıyor.
+
+[`-SeriesBoundary` ile 96 örneği incele](tests/Measure-SightForecast.ps1). Aynı örnekleri [önceki kaynakta](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/e0a231faba899fd3e51054fecfa5683f5f3068f5/jako-juli/jako/src/LanguageMemory.cs#L905-L911) da çalıştırdık. Fazladan kanıt eklenen sekiz örnek düzeldi. Kalan 88 örnekte sonuç değişmedi. Akış kesilmediğinde aynı gecikmiş doğrulamanın ağırlığı 0,617 olarak kaldı. Akış değişmeden önce 3,125 saniyede doğrulanan bir nesnenin 0,792 ağırlığı da korundu. Su ve komşu kuşla ilgili kanıtlar değişmedi. Bu sayılar modeldeki bağlantı ağırlıkları. Jako’nun sözcüğü anlayıp anlamadığını göstermiyor. Kayıtlı belleğe dokunmadık.
+
+## Tek tahmin ve üç olasılık
+
+[Cennet papağanlarının sallanan tüneğe inişleri incelendi](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Ayrı geometri hesabımızda](tests/ReturnedRailChecks.cs) ilk 100 milisaniyedeki hareketi sabit tuttuk. Dalın ivmesini ancak tahminden sonra değiştirdik. Kalan mesafe 2,94 piksel ve yaklaşma hızı 300 piksel/sn iken yuvarlamasız tahmin her seferinde 10 milisaniye ve 288 piksel/sn oldu.
+
+| Yaklaşma yönünde ek ivme (piksel/sn²) | Referans süre (ms) | Sınırdaki göreli hız (piksel/sn) |
+|---:|---:|---:|
+| −400 | 9,932 | 292,055 |
+| 0 | 10,000 | 288,000 |
+| +400 | 10,070 | 283,887 |
+
+Sonraki ivme değişiminin önceden bilindiği bir hesap da yaptık. Çeyrek piksel hassasiyetinde, ivmesi değişen 216 örnekte hız hatalarının karelerinin ortalamasının karekökü 10,024’ten 8,454 piksel/sn değerine düştü. Bunların 82’sinde hata arttı. Çünkü yuvarlama önceki tahmini iki yönde de saptırabiliyor.
+
+[`-AfterReport` ile 1.620 örneğin tümünü incele](tests/Measure-SupportEdge.ps1). Referans hesap kuş ve dalın konumlarını ayrı ayrı izliyor. Ölçüm sınırı daldan 40 piksel uzakta. Sonuçlar temas öncesi göreli hareketle sınırlı. İnişi yönlendirmiyor.
+
 ## Aynı kare hangi sese ait?
 
 [Pepperberg’in çalışmasında](https://pubmed.ncbi.nlm.nih.gov/16812572/) Afrika grisi Alex, iki nesnede sorulan özelliklerden hiçbirinin ortak olmadığını bildirebiliyordu. [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) yazılım için şu ayrımı çıkardık. Bir şeyin görünmediğini söylemek için önce yeterli bir görüş gerekir. Gözlemin yarıda kesilmesi tek başına yokluk kanıtı vermez.

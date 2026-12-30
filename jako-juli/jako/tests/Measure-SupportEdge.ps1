@@ -1,9 +1,35 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($AfterReport) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('AfterReportRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        [pscustomobject]@{
+            DirectionX = [int]$row[0]
+            Hz = [int]$row[1]
+            GridPx = $row[2]
+            InitialClosingPxPerSec = $row[3]
+            InitialSlowingPxPerSec2 = $row[4]
+            NominalTimeMs = $row[5]
+            ActualGapPx = $row[6]
+            AddedSupportPxPerSec2 = $row[7]
+            Samples = [int]$row[8]
+            MeasuredGapPx = $row[9]
+            FittedClosingPxPerSec = $row[10]
+            FittedSlowingPxPerSec2 = $row[11]
+            FrozenTimeSec = $row[12]
+            FrozenClosingPxPerSec = $row[13]
+            InformedTimeSec = $row[14]
+            InformedClosingPxPerSec = $row[15]
+            ReferenceTimeSec = $row[16]
+            ReferenceClosingPxPerSec = $row[17]
+        }
+    }
+    return
+}
 if ($GridEntry) {
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod('GridEntryRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {

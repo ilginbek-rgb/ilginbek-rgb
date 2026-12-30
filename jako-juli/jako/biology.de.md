@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Impulsfolgen und eine Reserve
+
+Welche Pause zwischen zwei Impulsfolgen reicht aus, damit dieselbe Energiereserve beide abdeckt? Wir wiederholten eine 500 ms lange Impulsfolge von zwei aktiven Ballen je Fuß. Die [Rechnung](src/HeatWaterBalance.cs) übernahm noch unterwegs befindliche Impulse, zeitlich verteilte Kosten und das verbleibende Energiedefizit.
+
+![Bei synchronen Signalen sinkt der Reservebedarf bei 76 ms Pause auf 113 Einheiten. Beide Freisetzungsgewichte steigen weiter.](burst-gap.svg)
+
+Für synchrone Signale zeigt **A** den Spitzenbedarf in relativen Einheiten. **B** und **C** zeigen das erste Freisetzungsgewicht der zweiten Folge an einem Nervenende des rechten Fußes. Bei B ist die Erholungsrate konstant, bei C hängt sie von der vorherigen Aktivität ab. Die waagerechte Achse zeigt die Pause zwischen den Folgen. Die beiden Gewichte werden separat verglichen und bestimmen den Energieverbrauch nicht.
+
+Bei 75 ms Pause lag der Spitzenbedarf bei 114,5 Einheiten. Bei 76 ms reichten 113 Einheiten, obwohl zu Beginn der zweiten Folge noch fünf Einheiten fehlten. Ihr erster Impuls kam in der dritten Millisekunde. Nach 80 ms war die Energiereserve wieder voll. Die beiden Gewichte lagen dann bei 0,717 und 0,886 gegenüber dem Ausgangswert 1.
+
+| Versatz zwischen den Füßen | Kürzeste geprüfte Pause für 113 Einheiten | Gespeicherte Wärme bei 1,18 s (J/kg) | Nettowasser bei 1,18 s (mg/kg) |
+|---|---:|---:|---:|
+| 0 ms | 76 ms | 1,44750 | +0,07031 |
+| 1 ms | 71 ms | 1,44359 | +0,06982 |
+
+[198 Fälle mit `-BurstGap` ausgeben](tests/Measure-Release.ps1). Bei Pausen von 2 bis 100 ms bleiben die vier Refraktärschritte des Modells gewahrt. Mit einer separaten Reserve von 300 Einheiten konnten wir auch Fälle zu Ende rechnen, in denen 113 nicht ausreichten. Durch den Versatz fielen einige Impulse hinter die Zeitgrenze. Die beiden Zeilen enthalten deshalb unterschiedlich viele Impulse.
+
+[Versuche an Synapsen von Ratten](https://pubmed.ncbi.nlm.nih.gov/9698309/) zeigen, dass vorherige Aktivität die Erholung beschleunigen kann. Bei [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechselwärme und Verdunstungskühlung gemeinsam untersucht. Unsere Kapazitäten, Zeiten und Energieumrechnungen sind Modellannahmen. Daraus lässt sich keine Ruhezeit für Graupapageien ableiten.
+
 ## Nach dem letzten Impuls
 
 Angenommen, die simulierten Sensoren an den Füßen senden nach 500 ms keine neuen Impulse. Im Beispiel ist an jedem Fuß ein Ballen aktiv. Bei 502 ms ist die Reserve voll, aber zwei Impulse sind noch unterwegs. Beide treffen bei 503 ms ein. Bei 506 ms gehen sowohl die ausstehenden Kosten als auch die noch zu ersetzende Energie auf null zurück.

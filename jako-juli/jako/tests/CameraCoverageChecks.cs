@@ -97,7 +97,57 @@ namespace Tunek
             IncompleteCoverageChecks();
             CameraDeliveryChecks(dir);
         }
+        // A word can still be waiting for its decoder, or already be
+        // committed while a camera capture from the same interval arrives.
+        static double[][] SeriesBoundaryRows(){
+            var rows=new List<double[]>();
+            foreach(bool reset in new[]{false,true})foreach(bool prior in new[]{false,true})
+            foreach(bool visible in new[]{false,true})for(int shift=0;shift<4;shift++)
+            for(int decode=0;decode<3;decode++){
+                var b=Fresh();var scenes=b.Attention.Language;
+                CoverageFrame(b,0);
+                var item=scenes.Begin(b,"s",false,true);
+                var words=new List<HeardWord>{Symbol('x')};
+                if(decode==0)scenes.Recognized(b,item,words);
+                scenes.Mark(b,Surrounding.Water);scenes.Mark(b,Surrounding.OtherBird);
+                CoverageFrame(b,1.5,prior);CoverageFrame(b,3.125,prior);
+                At(b,CoverageOrigin+6.125);scenes.Tick(b);
+                At(b,CoverageOrigin+6.25);
+                if(reset)scenes.NewCameraSeries(b.ObservationTime);
+                At(b,CoverageOrigin+6.375);
+                if(decode==1)scenes.Recognized(b,item,words);
+                scenes.Tick(b);
+                double second=5.375+.125*shift;
+                CoverageFrame(b,6.5,visible,2);
+                CoverageFrame(b,6.75,visible,6.75-second);
+                At(b,CoverageOrigin+10);
+                if(decode==2)scenes.Recognized(b,item,words);
+                scenes.Tick(b);
+                var memory=b.Mind.Language;
+                var w=memory.Lookup(words[0].Key);
+                rows.Add(new[]{reset?1.0:0,prior?1:0,visible?1:0,second,decode,
+                    w.Scenes[TrendCue],w.Support[TrendCue],memory.Background[TrendCue],
+                    memory.CueExposure[TrendCue],memory.ReceptivePool.Present[TrendCue],
+                    w.Scenes[1],w.Scenes[4],w.Voice.Heard});
+            }
+            return rows.ToArray();
+        }
+        static void SeriesBoundaryChecks(){
+            var rows=SeriesBoundaryRows();
+            int isolated=0,late=0;
+            foreach(var r in rows){
+                double expected=r[1]==1?1-3.125/15:r[0]==0&&r[2]==1?1-r[3]/15:0;
+                for(int j=5;j<=8;j++)if(!Near(expected,r[j]))
+                    throw new Exception("Camera context "+string.Join(" ",r));
+                if(r[9]!=(expected>0?1:0)||r[10]!=1||r[11]!=1||r[12]!=1)
+                    throw new Exception("Other modalities "+string.Join(" ",r));
+                if(r[1]==0&&r[2]==1){if(r[0]==1)isolated++;else late++;}
+            }
+            Check(rows.Length==96&&isolated==12&&late==12,
+                "96 zamanlamada yeni kamera dizisi eski sözcüğe kanıt yazmıyor, aynı dizide geciken doğrulama korunuyor");
+        }
         static void CameraDeliveryChecks(string dir){
+            SeriesBoundaryChecks();
             int hits=0,empty=0,misses=0,unknown=0,wrong=0;
             foreach(bool slow in new[]{false,true})foreach(bool visible in new[]{false,true})
             for(int n=0;n<20;n++){

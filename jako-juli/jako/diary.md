@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A word picked up evidence from the wrong scene
+
+We gave the same word and images to three copies of the learning code. Only the time of speech recognition changed. After a camera reset, [two copies linked the word to an object from the new stream](research.md#when-the-camera-stream-changes). The third kept the observations separate. The updated code agrees across all three timings and still accepts a valid late image from the original stream.
+
+Two separate calculations explored [how a second burst of impulses draws on a partly restored reserve](biology.md#two-bursts-and-one-reserve) and [what a moving perch can change after a forecast](research.md#one-forecast-and-three-futures). We used synthetic inputs in an isolated build. The live sessions were left alone.
+
 ## 30 December 2026 · A full reserve with two signals still on the way
 
 At 502 ms the model had replaced everything it had spent. One millisecond later the balance fell again. [Two signals from the feet were still travelling](biology.md#after-the-last-impulse). The source now shows how many are in transit and how much energy they will still cost.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Wort und die falsche Szene
+
+Drei Kopien des Lernprogramms erhielten dasselbe Wort und dieselben Bilder. Wir änderten nur den Zeitpunkt der Spracherkennung. Nach einem Neustart des Kamerastreams [verknüpften zwei Kopien das Wort mit einem Gegenstand aus der neuen Bildfolge](research.de.md#wenn-die-bildfolge-wechselt). Die dritte hielt die Beobachtungen auseinander. Jetzt stimmen alle drei Zeitfolgen überein. Verspätete Bilder aus der ursprünglichen Folge bleiben verwertbar.
+
+Wir untersuchten auch, [wie eine zweite Impulsfolge eine teilweise aufgefüllte Reserve nutzt](biology.de.md#zwei-impulsfolgen-und-eine-reserve) und [was eine bewegte Sitzstange nach der Vorhersage ändern kann](research.de.md#eine-vorhersage-und-drei-mögliche-verläufe). Wir nutzten künstliche Daten in einer separaten Kopie. Die laufenden Sitzungen blieben unberührt.
+
 ## 30. Dezember 2026 · Volle Reserve und zwei Signale unterwegs
 
 Bei 502 ms hatte das Modell die verbrauchte Energie vollständig ersetzt. Eine Millisekunde später sank die Reserve wieder. [Zwei Signale aus den Füßen waren noch unterwegs](biology.de.md#nach-dem-letzten-impuls). Die Anzeige in der neuen Version berücksichtigt jetzt auch deren künftigen Energiebedarf.

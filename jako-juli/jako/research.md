@@ -14,6 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the camera stream changes
+
+[Research on object permanence in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) and [chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) distinguish what remains in memory from what can be seen now. Here we tested a more basic requirement. Can a new camera stream add evidence to an old word?
+
+The word began at 0 s. At 6.25 s we started a new image sequence. Two delayed frames then confirmed an object in the new stream. Their capture times were 4.5 and 5.75 s. A separate visual counter correctly recorded no hit for the earlier word. The broader word association still depended on when the speech decoder finished.
+
+| Recognition completed | Previous association weight | Updated weight |
+|---|---:|---:|
+| At the start | 0 | 0 |
+| After reset, before delivery | 0.617 | 0 |
+| After delivery | 0.617 | 0 |
+
+We fixed two paths in [word memory](src/LanguageMemory.cs). Pending words now accept confirmations only from their original camera sequence. Finishing a word after a reset can no longer reopen it for late corrections from the next stream.
+
+[Export 96 cases with `-SeriesBoundary`](tests/Measure-SightForecast.ps1). Running the same checks against the [previous source](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/e0a231faba899fd3e51054fecfa5683f5f3068f5/jako-juli/jako/src/LanguageMemory.cs#L905-L911) isolated eight cases with extra evidence. Only those eight changed. With an uninterrupted stream the same delayed confirmation retained its weight of 0.617. An object already confirmed at 3.125 s retained its weight of 0.792 across the reset. Water and neighbouring-bird evidence were preserved. These are model weights. They say nothing about whether Jako knows a word’s meaning. We made no changes to saved memories.
+
+## One forecast and three futures
+
+[Lovebirds have been observed landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [separate geometry check](tests/ReturnedRailChecks.cs), we held the first 100 ms of motion fixed. Only after the prediction did we change the branch’s acceleration. At a gap of 2.94 px and a closing speed of 300 px/s, the unrounded estimate was always 10 ms and 288 px/s.
+
+| Added acceleration along the approach (px/s²) | Reference time (ms) | Reference closing speed (px/s) |
+|---:|---:|---:|
+| −400 | 9.932 | 292.055 |
+| 0 | 10.000 | 288.000 |
+| +400 | 10.070 | 283.887 |
+
+We also recalculated as if the future change were known. At quarter-pixel precision, the root mean square speed error fell from 10.024 to 8.454 px/s across 216 changed trajectories. It rose in 82 of them. Rounding can already have biased the earlier estimate in either direction.
+
+[Export all 1,620 cases with `-AfterReport`](tests/Measure-SupportEdge.ps1). The reference uses two separate trajectories. The modelled boundary is 40 px from the branch. These figures concern relative motion before contact. They do not direct a landing.
+
 ## Which sound can use this frame?
 
 In [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/), the African grey could report that two objects shared no relevant feature. [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raises a useful distinction for the software. To say something was absent, the model needs an adequate view. A break in observation gives no such evidence.

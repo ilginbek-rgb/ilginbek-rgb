@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir sözcük yanlış sahneyle bağ kurdu
+
+Aynı sözcüğü ve görüntüleri öğrenme kodunun üç kopyasına verdik. Yalnızca sesin tanınma zamanı değişti. Kamera akışı yenilenince [iki kopya sözcüğü yeni akıştaki bir nesneyle ilişkilendirdi](research.tr.md#kamera-akışı-değişince). Üçüncüsü gözlemleri ayrı tuttu. Düzeltilen kod üç zamanlamada da aynı sonucu veriyor. İlk akıştan geç gelen geçerli bir kareyi hâlâ kabul ediyor.
+
+Ayrı hesaplarda [enerji henüz tam yenilenmeden ikinci sinyal dizisinin nasıl karşılanabildiğini](biology.tr.md#tek-rezerv-ve-iki-atım-dizisi) ve [tahmin yapıldıktan sonra dalın hareketinin neyi değiştirebildiğini](research.tr.md#tek-tahmin-ve-üç-olasılık) inceledik. Ayrı bir derlemede yapay veriler kullandık. Canlı oturumlara dokunmadık.
+
 ## 30 Aralık 2026 · Enerji yerine geldi ama iki sinyal hâlâ yoldaydı
 
 Model 502. milisaniyede harcadığı enerjinin tamamını yerine koydu. Bir milisaniye sonra rezerv yeniden azaldı. [Ayaklardan gelen iki sinyal henüz ulaşmamıştı](biology.tr.md#son-atımdan-sonra). Kaynak sürümündeki panel artık yoldaki atımları da bekleyen enerji maliyetine katıyor.

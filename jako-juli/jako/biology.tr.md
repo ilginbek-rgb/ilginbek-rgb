@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek rezerv ve iki atım dizisi
+
+İki duyusal atım dizisi arasında ne kadar ara olursa aynı enerji rezervi ikisini de karşılayabilir? Her ayakta iki etkin temas noktasından gelen 500 milisaniyelik atım dizisini tekrarladık. [Hesap](src/HeatWaterBalance.cs) yoldaki atımları, henüz tamamlanmamış harcamaları ve kalan enerji açığını ikinci diziye taşıdı.
+
+![Eşzamanlı sinyallerde 76 milisaniye arayla gereken kapasite 113 birime iniyor. İki iletim ağırlığı da artmaya devam ediyor.](burst-gap.svg)
+
+Eşzamanlı sinyallerde **A** gereken en yüksek rezervi göreli birimle gösteriyor. **B** ve **C** sağ ayaktaki bir sinir ucunda ikinci dizinin ilk iletim ağırlıkları. B’de toparlanma hızı sabit, C’de geçmiş etkinliğe bağlı. Yatay eksen iki dizi arasındaki süreyi gösteriyor. İki ağırlığı ayrı karşılaştırdık. Enerji hesabını bu ağırlıklar belirlemiyor.
+
+75 milisaniye arayla en yüksek ihtiyaç 114,5 birime çıktı. Ara 76 milisaniyeye uzadığında ikinci dizi başlarken beş birim eksik olmasına rağmen 113 birim yetti. Yeni dizinin ilk atımı üçüncü milisaniyede geldi. 80 milisaniyelik arada enerji rezervi tam doluydu. Buna rağmen başlangıçta 1 olan iki iletim ağırlığı 0,717 ve 0,886 düzeyindeydi.
+
+| Ayaklar arasındaki fark | 113 birimin yettiği en kısa ara | 1,18 sn’de depolanan ısı (J/kg) | 1,18 sn’de net su (mg/kg) |
+|---|---:|---:|---:|
+| 0 ms | 76 ms | 1,44750 | +0,07031 |
+| 1 ms | 71 ms | 1,44359 | +0,06982 |
+
+[`-BurstGap` ile 198 örneği incele](tests/Measure-Release.ps1). Modelde bir hücre atımdan sonra dört adım boyunca yeniden ateşlenemediği için araları 2 ile 100 milisaniye arasında tuttuk. 113 birimin yetmediği örnekleri de sonuna kadar hesaplamak için ayrı bir 300 birimlik rezerv kullandık. Zaman kayması bazı atımları sürenin dışına taşıdığından iki satırdaki toplam atım sayısı farklı.
+
+[Sıçan sinapslarında yapılan deneylerde](https://pubmed.ncbi.nlm.nih.gov/9698309/) yakın geçmişteki etkinlik toparlanmayı hızlandırabildi. [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) metabolik ısı ve buharlaşmayla soğuma birlikte ölçüldü. Buradaki kapasiteler, süreler ve enerji dönüşümleri sayısal varsayımlar. Bu karşılaştırmadan bir Afrika grisinin ne kadar dinlenmesi gerektiği çıkarılamaz.
+
 ## Son atımdan sonra
 
 Modelde ayak duyusundan 500. milisaniyeden sonra yeni atım gelmediğini varsayalım. Aşağıdaki örnekte her ayakta bir etkin temas noktası var. 502. milisaniyede enerji rezervi dolu, ancak iki atım hâlâ yolda. İkisi de 503. milisaniyede ulaşıyor. 506. milisaniyede hem bekleyen harcama hem de yerine konacak enerji sıfıra iniyor.

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="490" viewBox="0 0 968 490" role="img" aria-labelledby="heading">
+  <title id="heading">Two bursts. The capacity requirement levels off at a gap of 76 ms while both release weights continue to increase.</title>
+  <rect width="968" height="490" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#21374a" font-size="18" text-anchor="middle">
+    <path d="M90 169H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="175" >113</text>
+    <path d="M90 109H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="115" >125</text>
+    <path d="M90 49H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="55" >137</text>
+    <path d="M90 399H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="405" >0.6</text>
+    <path d="M90 351H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="357" >0.7</text>
+    <path d="M90 303H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="309" >0.8</text>
+    <path d="M90 255H810" stroke="#ced7d6" stroke-width="1" fill="none" />
+    <text x="48" y="261" >0.9</text>
+    <path d="M90 29V416" stroke="#d7dfdc" stroke-width="1" fill="none" />
+    <text x="90" y="446" >60</text>
+    <path d="M234 29V416" stroke="#d7dfdc" stroke-width="1" fill="none" />
+    <text x="234" y="446" >68</text>
+    <path d="M378 29V416" stroke="#66757c" stroke-width="2" fill="none" stroke-dasharray="5 6"/>
+    <text x="378" y="446" font-weight="bold">76</text>
+    <path d="M522 29V416" stroke="#d7dfdc" stroke-width="1" fill="none" />
+    <text x="522" y="446" >84</text>
+    <path d="M666 29V416" stroke="#d7dfdc" stroke-width="1" fill="none" />
+    <text x="666" y="446" >92</text>
+    <path d="M810 29V416" stroke="#d7dfdc" stroke-width="1" fill="none" />
+    <text x="810" y="446" >100</text>
+    <path d="M90 49 L108 56.5 L126 64 L144 71.5 L162 79 L180 86.5 L198 94 L216 101.5 L234 109 L252 116.5 L270 124 L288 131.5 L306 139 L324 146.5 L342 154 L360 161.5 L378 169 L396 169 L414 169 L432 169 L450 169 L468 169 L486 169 L504 169 L522 169 L540 169 L558 169 L576 169 L594 169 L612 169 L630 169 L648 169 L666 169 L684 169 L702 169 L720 169 L738 169 L756 169 L774 169 L792 169 L810 169" stroke="#04645f" stroke-width="4" fill="none" />
+    <circle cx="378" cy="169" r="7" stroke="#faf8f3" stroke-width="2" fill="#04645f"/>
+    <text x="844" y="176" font-size="24" font-weight="bold" fill="#04645f">A</text>
+    <path d="M90 381.53 L108 379.36 L126 377.22 L144 375.1 L162 373.01 L180 370.95 L198 368.91 L216 366.9 L234 364.92 L252 362.96 L270 361.02 L288 359.1 L306 357.22 L324 355.35 L342 353.51 L360 351.69 L378 349.89 L396 348.11 L414 346.36 L432 344.63 L450 342.92 L468 341.23 L486 339.56 L504 337.92 L522 336.29 L540 334.69 L558 333.1 L576 331.53 L594 329.99 L612 328.46 L630 326.95 L648 325.46 L666 323.99 L684 322.53 L702 321.1 L720 319.68 L738 318.28 L756 316.9 L774 315.53 L792 314.19 L810 312.85" stroke="#a84020" stroke-width="4" fill="none" />
+    <circle cx="378" cy="349.89" r="7" stroke="#faf8f3" stroke-width="2" fill="#a84020"/>
+    <text x="844" y="319.85" font-size="24" font-weight="bold" fill="#a84020">B</text>
+    <text x="378" y="335.89" font-size="19" font-weight="bold" fill="#a84020" stroke="#faf8f3" stroke-width="6" paint-order="stroke">0.702</text>
+    <path d="M90 281.82 L108 280.59 L126 279.4 L144 278.23 L162 277.08 L180 275.96 L198 274.87 L216 273.8 L234 272.75 L252 271.72 L270 270.71 L288 269.73 L306 268.76 L324 267.81 L342 266.89 L360 265.98 L378 265.08 L396 264.21 L414 263.35 L432 262.51 L450 261.69 L468 260.88 L486 260.08 L504 259.3 L522 258.54 L540 257.79 L558 257.05 L576 256.32 L594 255.61 L612 254.91 L630 254.23 L648 253.55 L666 252.89 L684 252.24 L702 251.6 L720 250.97 L738 250.35 L756 249.75 L774 249.15 L792 248.56 L810 247.98" stroke="#355b9e" stroke-width="4" fill="none" stroke-dasharray="10 4"/>
+    <circle cx="378" cy="265.08" r="7" stroke="#faf8f3" stroke-width="2" fill="#355b9e"/>
+    <text x="844" y="254.98" font-size="24" font-weight="bold" fill="#355b9e">C</text>
+    <text x="378" y="251.07999999999998" font-size="19" font-weight="bold" fill="#355b9e" stroke="#faf8f3" stroke-width="6" paint-order="stroke">0.879</text>
+    <text x="450" y="476" font-size="20" font-weight="bold">Δt (ms)</text>
+  </g>
+</svg>

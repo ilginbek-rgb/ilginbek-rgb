@@ -905,6 +905,9 @@ namespace Tunek
                     }
                     int k=LanguageMemory.ObjectStart+item.Class;last[k]=captured;
                     foreach(var sample in pending){
+                        // Decoder latency must not let a new visual series
+                        // add an object to a word from the previous series.
+                        if(sample.OpeningSeries!=CameraSeries)continue;
                         double value=CameraWeight(Math.Max(captured,sample.At),Math.Min(captured,sample.At));
                         sample.Scene[k]=Math.Max(sample.Scene[k],value);
                     }
@@ -1681,7 +1684,11 @@ namespace Tunek
                     var accepted=new ReceptiveWindow{Series=item.OpeningSeries};
                     var words=bird.Mind.Language.Learn(bird,item.Tokens,item.Scene,item.At,item.Session,item.Partner,
                         item.Example,item.Field,item.Sensors&~ReceptiveMemory.Camera,item.Overlap,accepted,item.Clock,item.PairExpectation,item.Comparison,item.FeatureViews,item.Intake);
-                    if(accepted.Active.Count>0&&lastCapture<item.At+Window&&now<item.At+Window+DeliveryLimit)
+                    // A late decoder may commit after the reset cleared
+                    // recentContexts. Keep the evidence collected before
+                    // that boundary but do not reopen the correction path.
+                    if(item.OpeningSeries==CameraSeries&&accepted.Active.Count>0&&
+                        lastCapture<item.At+Window&&now<item.At+Window+DeliveryLimit)
                         recentContexts.Add(new RecentContext{At=item.At,Scene=item.Scene,Words=accepted.Active});
                     if(words!=null&&item.Camera!=null&&item.Camera.Scene!=null){
                         item.Camera.Words=words;settling.Enqueue(item.Camera);

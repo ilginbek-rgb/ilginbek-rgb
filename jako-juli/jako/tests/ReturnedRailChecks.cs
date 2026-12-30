@@ -223,6 +223,41 @@ namespace Tunek
                 var delay=CrossingDelay(f.GridGap,f.GridSpeed,f.GridSlowing);
                 f.GridTime=f.At+delay;f.GridClosing=f.GridSpeed-f.GridSlowing*delay;
             }
+            static Forecast? Issue(List<Point> track,int hz,double grid,int j,double at,double prior){
+                var v=GateVelocity(track,hz,75,1);
+                if(!v.HasValue)return null;
+                var relative=(Vector)track[track.Count-1];
+                double d=relative.Length;
+                double speed=Vector.Multiply(-relative/d,v.Value);
+                double secant=hz*(prior-d);
+                if(!(speed>0&&secant>0))throw new Exception("Non-closing fixture");
+                // Two slopes of the same quadratic, evaluated one
+                // frame apart. The second radial derivative also
+                // includes a transverse term for off-axis motion.
+                var acceleration=hz*(v.Value-GateVelocity(track,hz,75,0).Value);
+                double transverse=Vector.CrossProduct(relative/d,v.Value);
+                double slowing=Vector.Multiply(relative/d,acceleration)+transverse*transverse/d;
+                var delay=CrossingDelay(d-40,speed,slowing);
+                var last=new Forecast{Tick=j,At=at,Previous=prior,Outside=d,TwoPoint=secant,Fit=speed,
+                    TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed,Deceleration=slowing,
+                    ChangingTime=at+delay,ChangingSpeed=speed-slowing*delay};
+                Refit(track,hz,grid,ref last);
+                return last;
+            }
+            // Fixed issue time. Positions before and including zero are
+            // identical for every possible continuation. No later motion
+            // selects which report to keep.
+            internal static Forecast AtZero(int side,int hz,double grid,double gap,double speed,double slowing){
+                var track=new List<Point>();
+                for(int i=-hz/10;i<=0;i++){
+                    double t=(double)i/hz;
+                    var bird=new Point(side*((speed+2)*t-.5*(slowing+200)*t*t),0);
+                    var rail=new Point(side*(40+gap+2*t-100*t*t),0);
+                    track.Add((Point)(Read(bird,grid)-Read(rail,grid)));
+                }
+                double prior=((Vector)track[track.Count-2]).Length;
+                return Issue(track,hz,grid,0,0,prior).Value;
+            }
             internal Forecast BeforeEntry(int hz,int quarter,double grid,out double inside){
                 int stride=640/hz;
                 var track=new List<Point>();
@@ -238,23 +273,8 @@ namespace Tunek
                         return last;
                     }
                     track.Add((Point)relative);
-                    var v=GateVelocity(track,hz,75,1);
-                    if(v.HasValue){
-                        double speed=Vector.Multiply(-relative/d,v.Value);
-                        double secant=hz*(prior-d);
-                        if(!(speed>0&&secant>0))throw new Exception("Non-closing fixture");
-                        // Two slopes of the same quadratic, evaluated one
-                        // frame apart. The second radial derivative also
-                        // includes a transverse term for off-axis motion.
-                        var acceleration=hz*(v.Value-GateVelocity(track,hz,75,0).Value);
-                        double transverse=Vector.CrossProduct(relative/d,v.Value);
-                        double slowing=Vector.Multiply(relative/d,acceleration)+transverse*transverse/d;
-                        var delay=CrossingDelay(d-40,speed,slowing);
-                        last=new Forecast{Tick=j,At=at,Previous=prior,Outside=d,TwoPoint=secant,Fit=speed,
-                            TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed,Deceleration=slowing,
-                            ChangingTime=at+delay,ChangingSpeed=speed-slowing*delay};
-                        Refit(track,hz,grid,ref last);
-                    }
+                    var estimate=Issue(track,hz,grid,j,at,prior);
+                    if(estimate.HasValue)last=estimate.Value;
                     prior=d;
                 }
                 throw new Exception("Missing crossing report");
@@ -1087,7 +1107,61 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] AfterReportRows(){
+            var rows=new List<double[]>();
+            foreach(int side in new[]{1,-1})foreach(int hz in new[]{40,80,160})
+            foreach(double grid in new[]{0.0,1.0/256,1.0/64,1.0/16,.25})
+            foreach(double speed in new[]{240,300,360})foreach(double a in new[]{600,1200})
+            foreach(double baseMs in new[]{5,10,20}){
+                double t=.001*baseMs;
+                double gap=(speed-.5*a*t)*t;
+                var f=RoomTravel.MovingGate.AtZero(side,hz,grid,gap,speed,a);
+                foreach(double delta in new[]{-400,0,400}){
+                    // Two separate positions for the reference. Only the
+                    // support changes acceleration after the report.
+                    Func<double,double> bird=u=>side*((speed+2)*u-.5*(a+200)*u*u);
+                    Func<double,double> rail=u=>side*(40+gap+2*u-100*u*u+.5*delta*u*u);
+                    Func<double,double> distance=u=>Math.Abs(rail(u)-bird(u));
+                    double lo=0,hi=.04;
+                    if(distance(lo)<=40||distance(hi)>=40)throw new Exception("Outside reference bracket");
+                    for(int i=0;i<50;i++){
+                        double m=(lo+hi)/2;
+                        if(distance(m)>40)lo=m;else hi=m;
+                    }
+                    double closing=(distance(hi-1e-5)-distance(hi+1e-5))/2e-5;
+                    // Sensitivity comparison only. The frozen estimate at
+                    // zero does not get to see the imposed acceleration.
+                    double change=f.GridSlowing+delta;
+                    double informed=RoomTravel.MovingGate.CrossingDelay(f.GridGap,f.GridSpeed,change).Value;
+                    rows.Add(new[]{(double)side,hz,grid,speed,a,baseMs,gap,delta,f.UsedSamples,
+                        f.GridGap,f.GridSpeed,f.GridSlowing,f.GridTime.Value,f.GridClosing.Value,
+                        informed,f.GridSpeed-change*informed,hi,closing});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void AfterReportChecks(){
+            var rows=AfterReportRows();
+            int helped=0,hurt=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var fixedRow=rows[i-i%3+1];
+                for(int j=8;j<=13;j++)if(r[j]!=fixedRow[j])throw new Exception("Future information");
+                double speed=Math.Sqrt(r[3]*r[3]-2*r[6]*(r[4]+r[7]));
+                if(!Near(r[17],speed)||!Near(r[16],2*r[6]/(r[3]+speed))||
+                    r[2]==0&&(!Near(r[14],r[16])||!Near(r[15],speed))||
+                    r[7]==0&&(!Near(r[14],r[12])||!Near(r[15],r[13])||!Near(r[16],.001*r[5])))
+                    throw new Exception("Support change "+string.Join(" ",r));
+                if(i>=rows.Length/2)for(int j=8;j<=17;j++)
+                    if(!Near(r[j],rows[i-rows.Length/2][j]))throw new Exception("Mirror");
+                if(r[2]!=.25||r[7]==0)continue;
+                double gain=Math.Abs(r[13]-r[17])-Math.Abs(r[15]-r[17]);
+                if(gain>0)helped++;else if(gain<0)hurt++;
+            }
+            Check(rows.Length==1620,"1.620 hesapta aynı geçmiş aynı tahmini veriyor, sonraki dal ivmesi gerçek geçiş hızını değiştiriyor");
+            Check(helped>0&&hurt>0,"Dalın sonraki ivmesi bilinse bile konum yuvarlaması bazı hız tahminlerini kötüleştiriyor");
+        }
         static void GridEntryChecks(){
+            AfterReportChecks();
             var rows=GridEntryRows();
             int extended=0,better=0,worse=0;
             double priorTime=0,nextTime=0,priorSpeed=0,nextSpeed=0;
