@@ -1,11 +1,11 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
-    $name = if ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($ContinuousSpeed -or $DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
+    $name = if ($ContinuousSpeed) { 'ContinuousSpeedRows' } elseif ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
         $result = [ordered]@{
@@ -25,6 +25,20 @@ if ($DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $Tota
             ReferenceGapPx = $row[13]
             PerchOnlyRule = [bool]$row[14]
             JointRule = [bool]$row[15]
+        }
+        if ($ContinuousSpeed) {
+            for ($k = 0; $k -lt 2; $k++) {
+                $base = 16 + 21 * $k
+                $width = if ($k -eq 0) { 1 } else { 4 }
+                $result['Width' + $width + 'EndFloor'] = $row[$base]
+                for ($j = 0; $j -lt 5; $j++) {
+                    $label = 'Width' + $width + 'AgeUs' + (4000 + 500 * $j)
+                    $result[$label + 'One'] = $row[$base + 1 + 4 * $j]
+                    $result[$label + 'Eight'] = $row[$base + 2 + 4 * $j]
+                    $result[$label + 'Sixteen'] = $row[$base + 3 + 4 * $j]
+                    $result[$label + 'Known'] = $row[$base + 4 + 4 * $j]
+                }
+            }
         }
         if ($DiscreteSpeed) {
             for ($k = 0; $k -lt 6; $k++) {

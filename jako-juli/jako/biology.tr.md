@@ -10,6 +10,34 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Eski bir örüntünün etkisi ne kadar sürer?
+
+[Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümünden](https://ereader.perlego.com/1/book/1812692/7) ilk denemeyi ayrıca değerlendirme fikrini aldık. [Basınç modelimiz](src/ToeSequence.cs) artık sonuç ortaya çıkmadan önce [üç tahmine](#başlangıç-ayağı-ilk-kez-değiştiğinde) ne kadar ağırlık vereceğini de hesaplıyor.
+
+**A** başlangıç ayağıyla daha önce görülen ilk yanıtları kullanıyor. **B** karşı tarafın ayna görüntüsünü alıyor. **C** hangi parmakların birbiriyle eşleştiğini öğreniyor. Üçü de eşit ağırlıkla başlıyor. Her yeni karşılaştırmadan sonra her ağırlığı exp(−2 × dört parmağın olasılık tahminlerindeki ortalama karesel hata) ile çarpıp toplamı bire getiriyoruz. Tekrarlar, geçen kare sayısı veya eksik yanıtlar ağırlıkları güncellemiyor. İki yönün geçmişi ayrı tutuluyor. [Panel](src/CareReading.cs) birleşik tahminin hatasını da gösteriyor.
+
+[480 ilk denemeyi `-TransferWeights` ile dışa aktar](tests/Measure-ToeSequence.ps1). Grafik tek bir yönde her denemeden **önceki** ağırlıkları gösteriyor. **I** boyunca aynı parmak yanıt veriyor. **II** bölümünde yanıt veren parmak bir sıra kayıyor, dördüncüden sonra birinci geliyor.
+
+![33. denemede eşleşme değiştiğinde aynanın ağırlığı hâlâ %92,7. Öğrenilen eşleşme 53. denemede öne geçiyor.](transfer-weight.svg)
+
+| Denemeler | A | B | C | Birleşik |
+|---|---:|---:|---:|---:|
+| 1–32 | 0,210 | 0,028 | 0,067 | 0,041 |
+| 33–60 | 0,192 | 0,361 | 0,261 | 0,307 |
+
+Düşük hata daha iyi. Uzun süre doğru çıkan tahminin ağırlığı değişimden sonra yavaş azaldı. Kayma en başından beri geçerli olduğunda ise son 28 denemedeki birleşik hata 0,006 oldu. Fark önceki deneyimden kaynaklanıyor.
+
+**Parmak yük taşımaya devam ederse ne olur?** [Önceki hesapta](#başlangıç-ayağı-ilk-kez-değiştiğinde) 500 ms sonrasında yeni sinyal maliyeti oluşmadığını varsaymıştık. [Yeni hesap](src/HeatWaterBalance.cs) ilk milisaniyeden başlıyor, iki yerel depodaki açığı bir sonraki okumaya taşıyor ve 1.250 ms boyunca sabit yükün ürettiği sinyalleri izliyor. Aynı ölçümü yeniden okumak maliyet eklemiyor. Basınç geçmişi kaybolursa yeni bir kesintisiz kayıt başlayana kadar hesap geçersiz kalıyor.
+
+[1.000 gözlemi `-SteadyFoot` ile dışa aktar](tests/Measure-ToeSequence.ps1). Her ayak diğerinin boşta kalan yenileme gücünün yarısından yararlanabildi. 500 ile 1.250 ms arasında iki düzende de depolar aynı anda tamamen dolmadı. Her ikisinde de sinyallerin maliyeti birimi 1/4096 J/kg olan 1.889,5 birimdi. Sonunda bu enerjinin farklı miktarları yerine konmuştu.
+
+| Önceden yük taşıyan ayak | Eksik birim | Metabolik enerji J/kg | Depolanan ısı J/kg | Net su kazancı mg/kg |
+|---|---:|---:|---:|---:|
+| Artışın başladığı ayak | 310,375 | 3,01404 | 1,52731 | 0,06425 |
+| Yanıt veren ayak | 425,0625 | 2,97670 | 1,51798 | 0,05959 |
+
+[Tavukların eklem almaçlarında sürekli yanıtlar ölçüldü](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde metabolizma ve buharlaşmayla su kaybı incelendi](https://pubmed.ncbi.nlm.nih.gov/29440360/). Yapay yük, öğrenme hızı ve enerji maliyetleri model varsayımları. Bu deneylerden Afrika grisinin fizyolojik değerlerini çıkaramayız. Hesaplar hareketleri yönetmiyor.
+
 ## Başlangıç ayağı ilk kez değiştiğinde
 
 [Alex göreli büyüklük karşılaştırmasını yeni örneklere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümünden](https://ereader.perlego.com/1/book/1812692/7) bir ölçüm fikri aldık. Yeni bir örneği öğrenmeye katmadan önce ilk tahmini değerlendirdik. Bizim görevimiz basınç dizileriyle ilgili. Alex’in gösterdiği beceri farklıydı.

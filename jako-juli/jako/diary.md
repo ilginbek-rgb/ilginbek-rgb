@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When a good prediction goes stale
+
+After 32 new situations in which a mirror image worked, we changed the pattern in an isolated pressure trace. [The mirror still carried 92.7% of the weight](biology.md#how-long-does-an-old-pattern-last) on the next attempt. It took 20 more observations for the learned correspondence to overtake it. During that transition the combined estimate did worse than the simple one based on the starting foot.
+
+We also kept pressure on a toe throughout the energy calculation, [aligned sound windows across packet splits](research.md#one-window-split-across-two-packets) and [allowed uncertain speed measurements between whole milliseconds](research.md#between-the-three-timestamps). No live input, movement or choice was changed.
+
 ## 30 December 2026 · A first try on the other side
 
 Suppose a pattern starts on the left foot. The next time it begins on the right, should we expect a mirror image? [Jako’s sensory memory can now test that idea](biology.md#the-first-time-the-sides-switch) against a correspondence learned from other patterns. The distinction mattered when the same toe consistently predicted a different one. When the rule kept changing, the simpler estimate still won.

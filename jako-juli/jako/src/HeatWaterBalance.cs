@@ -567,14 +567,55 @@ namespace Tunek
             if(pads==null)throw new ArgumentNullException("pads");
             if(total==null)throw new ArgumentNullException("total");
             if(!pads.Ready(now))return null;
+            return AdvanceFeet(pads,pads.ElapsedMs-PlantarAfferents.WindowMs,null,other,baseline,
+                oxygenEnergy,oxygenWater,emit,arrival,relay,total,share,includeTonic);
+        }
+        // A series starts at the first tick of a continuous observation.
+        // Never infer a full store after a missed interval. An overrun
+        // requires a new generation of the pressure stream.
+        internal sealed class FootSeries {
+            readonly PlantarAfferents pads;
+            readonly BodyFlux other;
+            readonly double baseline,energy,water,emit,arrival,relay,share;
+            readonly SensoryReserve total;
+            long generation,through;
+            FootBalance snapshot;
+            internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
+                double emit,double arrival,double relay,SensoryReserve total,double share){
+                if(pads==null||total==null)throw new ArgumentNullException();
+                if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
+                this.pads=pads;this.other=other;this.baseline=baseline;this.energy=energy;this.water=water;
+                this.emit=emit;this.arrival=arrival;this.relay=relay;this.total=total;this.share=share;
+            }
+            internal FootBalance Read(double now){
+                if(!pads.Current(now)||pads.ElapsedMs==0)return null;
+                bool fresh=generation!=pads.Generation;
+                long after=fresh?0:through;
+                long last=pads.ElapsedMs;
+                if(last-after>PlantarAfferents.WindowMs)return null;
+                if(last==after)return snapshot;
+                var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
+                    emit,arrival,relay,total,share,true);
+                if(next==null)return null;
+                snapshot=next;generation=pads.Generation;through=last;
+                return snapshot;
+            }
+        }
+        static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
+            SensoryReserve total,double share,bool includeTonic){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
-            var current=new HeatWaterBalance();
+            var current=prior==null?new HeatWaterBalance():prior.Body;
             var debt=new double[2];var minimum=new double[2];
+            if(prior!=null){
+                debt[0]=prior.LeftDebtJ;debt[1]=prior.RightDebtJ;
+                minimum[0]=prior.LeftMinimumJ;minimum[1]=prior.RightMinimumJ;
+            }
             const double dt=PlantarAfferents.Step;
             double power=each.RechargeW*dt;
-            for(long i=pads.ElapsedMs-PlantarAfferents.WindowMs+1;i<=pads.ElapsedMs;i++){
+            for(long i=after+1;i<=pads.ElapsedMs;i++){
                 double input=0;
                 double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
                 double fromRight=share*Math.Max(0,power-debt[1]/each.Efficiency);

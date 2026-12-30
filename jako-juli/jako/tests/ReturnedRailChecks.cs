@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Windows;
 
@@ -1516,7 +1517,98 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A rounded speed can have any age from 4 to 6 ms. The nominal
+        // velocity is affine, so interpolate its outer bounds at the
+        // two ends of the interval. Within each cell transfer the unknown
+        // residual to its midpoint using the extra acceleration limit.
+        struct SpeedInterval {
+            internal double Lag,First,Last,Low0,Low1,High0,High1,EndLow,EndHigh;
+            internal double Travel(double earlier,double latest,double width,int cells){
+                if(cells<=0)throw new ArgumentOutOfRangeException("cells");
+                const double limit=400;
+                double radius=.5*width+1e-10;
+                double worst=double.NegativeInfinity;
+                for(int i=0;i<cells;i++){
+                    double a=i/(double)cells,b=(i+1)/(double)cells;
+                    double from=First+(Last-First)*a,to=First+(Last-First)*b;
+                    double low=Low0+(Low1-Low0)*(Low1<Low0?b:a);
+                    double high=High0+(High1-High0)*(High1<High0?a:b);
+                    double margin=radius+limit*(to-from)*.5;
+                    double age=Math.Max(0,Lag-.5*(from+to));
+                    var candidate=PossibleTravel(Lag,age,limit,earlier-margin-high,earlier+margin-low,
+                        latest-radius-EndHigh,latest+radius-EndLow);
+                    if(candidate.HasValue)worst=Math.Max(worst,candidate.Value);
+                }
+                return double.IsNegativeInfinity(worst)?
+                    TravelCeiling(Lag,latest-.5*(EndLow+EndHigh),width+EndHigh-EndLow,limit):worst;
+            }
+        }
+        static double[][] ContinuousSpeedRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                int hz=(int)r[1];
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001;
+                var x=new double[hz/10+1];
+                for(int i=0;i<x.Length;i++){
+                    double u=(i+1-x.Length)/(double)hz;
+                    double pos=(speed+2)*u-.5*(a+200)*u*u;
+                    x[i]=grid>0?side*Math.Round(side*pos/grid)*grid:pos;
+                }
+                var span=new SpeedInterval{Lag=lag,First=Math.Max(0,lag-.006),Last=Math.Max(0,lag-.004)};
+                SpeedBounds(x,hz,grid,1.0/hz+span.First,out span.Low0,out span.High0);
+                SpeedBounds(x,hz,grid,1.0/hz+span.Last,out span.Low1,out span.High1);
+                SpeedBounds(x,hz,grid,1.0/hz+lag,out span.EndLow,out span.EndHigh);
+                var result=new double[58];
+                Array.Copy(r,result,16);
+                for(int k=0;k<2;k++){
+                    double width=k==0?1:4;
+                    double latest=width*Math.Round((speed+2-(a+200)*(1.0/hz+lag)+r[9]*lag)/width);
+                    int start=16+21*k;
+                    result[start]=r[11]-TravelCeiling(lag,latest-.5*(span.EndLow+span.EndHigh),
+                        width+span.EndHigh-span.EndLow,400);
+                    for(int j=0;j<5;j++){
+                        // Only the test instrument and reference know this age.
+                        double age=Math.Min(lag,(4+.5*j)*.001),t=lag-age;
+                        double earlier=width*Math.Round((speed+2-(a+200)*(1.0/hz+t)+r[9]*t)/width);
+                        int o=start+1+4*j;
+                        result[o]=r[11]-span.Travel(earlier,latest,width,1);
+                        result[o+1]=r[11]-span.Travel(earlier,latest,width,8);
+                        result[o+2]=r[11]-span.Travel(earlier,latest,width,16);
+                        double lo,hi,radius=.5*width+1e-10;
+                        SpeedBounds(x,hz,grid,1.0/hz+t,out lo,out hi);
+                        result[o+3]=r[11]-PairedTravel(lag,age,400,earlier-radius-hi,earlier+radius-lo,
+                            latest-radius-span.EndHigh,latest+radius-span.EndLow);
+                    }
+                }
+                rows.Add(result);
+            }
+            return rows.ToArray();
+        }
+        static void ContinuousSpeedChecks(){
+            var rows=ContinuousSpeedRows();
+            var tighter=new int[10];var used=new int[10];
+            foreach(var r in rows)for(int k=0;k<10;k++){
+                int start=16+21*(k/5),o=start+1+4*(k%5);
+                double previous=r[start];
+                for(int j=0;j<4;j++){
+                    if(!(r[o+j]>=previous-1e-9&&r[o+j]<=r[13]+1e-9))
+                        throw new Exception("Unsafe speed interval");
+                    previous=r[o+j];
+                }
+                if(r[o+2]>r[start]+1e-9)tighter[k]++;
+                if(r[14]!=1)continue;
+                if(r[o+2]>0){
+                    if(r[13]<=0)throw new Exception("Late interval");
+                    used[k]++;
+                }else if(r[start]>0)throw new Exception("Lost last measurement");
+            }
+            Check(rows.Length==75600&&used.SequenceEqual(new[]{25222,25220,25220,25220,25220,25188,25188,25186,25186,25184}),
+                "Hızın ölçüldüğü an sürekli bir aralıkta kalırken iki yönde de geç güncelleme kabul edilmiyor");
+            Check(tighter.SequenceEqual(new[]{13020,5160,2580,1140,0,7720,5000,2740,1560,960}),
+                "Zaman aralığını bölmek güvenli açıklığı daraltmıyor, kesin ölçümün ötesinde açıklık vermiyor");
+        }
         static void DiscreteSpeedChecks(){
+            ContinuousSpeedChecks();
             var rows=DiscreteSpeedRows();
             var allowed=new int[6];var late=new int[6];var tighter=new int[6];
             foreach(var r in rows)for(int k=0;k<6;k++){

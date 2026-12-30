@@ -32,7 +32,52 @@ namespace Tunek
             }
         }
 
+        // The same analysis window ends 640 samples before delivery.
+        // The second packet may also contain part of the NEXT window.
+        static double[][] WindowClockRows(){
+            var rows=new System.Collections.Generic.List<double[]>();
+            const long rate=10000000;
+            foreach(int origin in new[]{100,65536,10000000})
+            for(int phase=0;phase<16;phase++)
+            foreach(int split in new[]{0,1,80,159,319,320,503,639})
+            foreach(int level in new[]{0,1800})using(var ear=new Hearing()){
+                long end=origin*rate+phase*(rate/Acoustics.Rate);
+                long stamp=end+640*(rate/Acoustics.Rate);
+                var input=TimingTone(level,1280);
+                if(split>0){
+                    ear.BeginTimedBlock(stamp,rate,0,1280-split);
+                    ear.Segment(input,split,null);
+                    if(ear.WindowActivity(end/(double)rate).HasValue)throw new Exception("Partial vote");
+                }
+                ear.BeginTimedBlock(stamp,rate,0,640-split);
+                ear.Segment(input.Skip(split).Take(640).ToArray(),640,null);
+                long bits=BitConverter.DoubleToInt64Bits(end/(double)rate);
+                for(int d=-1;d<=1;d++){
+                    bool? heard=ear.WindowActivity(BitConverter.Int64BitsToDouble(bits+d));
+                    rows.Add(new[]{(double)origin,phase,split,level,d,heard.HasValue?(heard.Value?1:0):-1});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void WindowClockChecks(){
+            var rows=WindowClockRows();
+            foreach(var r in rows)if(r[5]!=(r[4]<0?-1:r[3]>0?1:0))
+                throw new Exception("Window end "+string.Join(" ",r));
+            Check(rows.Length==2304,"Parçalı sesle tam ses aynı 40 ms sınırında ölçülüyor, gelecek duyum erken görünmüyor");
+            var input=TimingTone(1800,640);
+            foreach(long hz in new long[]{3579545,10000000}){
+                using(var ear=new Hearing()){
+                    long stamp=100*hz+hz/25;
+                    ear.BeginTimedBlock(stamp,hz,0,960);ear.Segment(input,320,null);
+                    ear.BeginTimedBlock(stamp,hz,0,320);ear.Segment(input,640,null);
+                    double end=stamp/(double)hz-.04;
+                    if(ear.WindowActivity(end)!=true||ear.WindowActivity(end-.000001).HasValue)
+                        throw new Exception("Fractional tick");
+                }
+            }
+        }
         static void MicrophoneQueueGaps(){
+            WindowClockChecks();
             foreach(double origin in new[]{10.0,10000000.0})foreach(int ready in new[]{1,8}){
                 using(var ear=new Hearing()){
                     int count=0;

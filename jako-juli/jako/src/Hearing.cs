@@ -64,7 +64,10 @@ namespace Tunek
         }
         internal double Duration {get{return duration;}}
         double DeviceBoundary(double delay,double offset,double fallback){
-            if(frequency==0)return fallback;
+            return DeviceBoundary(deviceTick,frequency,delay,offset,fallback);
+        }
+        internal static double DeviceBoundary(long deviceTick,long frequency,double delay,double offset,double fallback){
+            if(frequency<=0||frequency%Acoustics.Rate!=0)return fallback;
             double ticks=Math.Round(delay*frequency),part=Math.Round(offset*frequency);
             // Never snap a decoder position to the timer. The delay and
             // offset must both be losslessly representable on this grid.
@@ -277,6 +280,13 @@ namespace Tunek
         internal void BeginTimedBlock(long tick,long rate,double simulationTime,int remaining){
             BeginBlock(tick/(double)rate,simulationTime,remaining);
             hardwareTick=tick;hardwareRate=rate;
+            BlockEnd=WindowEnd(0);
+        }
+        // Subtract the entire sample suffix once, even if a packet spans
+        // two windows. The strict lower edge still excludes future votes.
+        double WindowEnd(int remaining){
+            double delay=(queuedSamples+(double)remaining)/Acoustics.Rate;
+            return WordClock.DeviceBoundary(hardwareTick,hardwareRate,delay,0,deviceDeliveredAt-delay);
         }
         internal WordClock DeviceTiming(double duration){
             return hardwareRate==0?new WordClock(deviceDeliveredAt,queuedSamples,TailSeconds,duration):
@@ -380,7 +390,7 @@ namespace Tunek
             DisplayRms=Math.Max(DisplayRms,rms);
             double threshold=Math.Max(160,Math.Min(800,2.7*floor));
             bool voiced=rms>threshold;
-            lastWindowEnd=BlockEnd-remaining/(double)Acoustics.Rate;
+            lastWindowEnd=WindowEnd(remaining);
             lastWindowVoiced=voiced;
             Activity|=voiced;
             if(!voiced&&phrase.Count==0){

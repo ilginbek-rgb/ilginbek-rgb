@@ -341,8 +341,8 @@ namespace Tunek
                 memory.Completed,memory.Bilateral);
             var transfer=memory.MeanTransfer;
             if(transfer.HasValue)counts+=string.Format(Tr,
-                "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
-                transfer.Value.Side,transfer.Value.Mirror,transfer.Value.Learned,memory.Transfers);
+                "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ / birleşik · {0:0.000} / {1:0.000} / {2:0.000} / {3:0.000} ({4} olay)",
+                transfer.Value.Side,transfer.Value.Mirror,transfer.Value.Learned,transfer.Value.Combined,memory.Transfers);
             if(!loss.HasValue)return counts;
             var first=memory.MeanFirstLoss;
             string order=first.HasValue?string.Format(Tr,

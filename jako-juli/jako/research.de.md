@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Zeitfenster in zwei Paketen
+
+Ein 40-ms-Audiofenster kann mitten in einem Paket enden. Zogen wir die wartenden Abtastwerte und den ungenutzten Paketrest getrennt ab, verschob sich das Ende mitunter um einen darstellbaren Zeitschritt. Die [Hörverarbeitung](src/Hearing.cs) zieht jetzt beides zusammen ab und nutzt den ursprünglichen Zählerstand, wenn die Abtastung genau zum Raster der Uhr passt.
+
+[2.304 künstliche Abfragen mit `-WindowClock` exportieren](tests/Measure-SightForecast.ps1). Bei acht Paketaufteilungen fragten wir einen Gleitkommaschritt vor dem Ende, genau am Ende und einen Schritt danach ab. An der Grenze kamen 290 fehlende Messungen zurück. Unmittelbar davor entfielen 120 verfrühte Messungen. Jeweils die Hälfte betraf Stille. Eine fehlende Messung bleibt von einem stillen Zeitfenster unterscheidbar. Wir prüften ausschließlich die Zeitmessung ohne Mikrofon und Sprechererkennung.
+
+## Zwischen den drei Zeitpunkten
+
+[Rosenköpfchen passten ihre Geschwindigkeit beim Anflug auf eine bewegte Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die [bisherige Geometrie](#drei-mögliche-messzeitpunkte) erlaubte drei Zeitpunkte für die ältere von zwei Geschwindigkeitsmessungen. Jetzt ist jedes Alter von 4 bis 6 ms möglich, begrenzt durch die verstrichene Zeit.
+
+Die nominelle Geschwindigkeit ändert sich linear. Wir interpolieren die Schranken an beiden Enden. In jedem Teilintervall erweitern wir den Bereich der Geschwindigkeitsänderung in der Mitte um 400 px/s² mal die halbe Dauer. Wir behalten die größte Strecke, die mit einem Teilintervall und der letzten Messung vereinbar ist. Daraus folgt eine vorsichtige Untergrenze der Reststrecke.
+
+[75.600 Geometrien mit `-ContinuousSpeed` exportieren](tests/Measure-SupportEdge.ps1). Bei einem tatsächlichen Alter von 4,5 ms und einer Auflösung von 1 px/s stieg die Zahl engerer Grenzen gegenüber der letzten Messung allein von 1.440 mit einem Intervall auf 4.980 mit acht und 5.160 mit sechzehn. Alle drei Varianten ließen 25.220 Aktualisierungen zu. Bei genau bekanntem Zeitpunkt waren es 25.222. An fünf geprüften Zeitpunkten und bei zwei Auflösungen kam keine verspätete Aktualisierung durch. Die Rechnung bleibt von der Flugsteuerung getrennt.
+
 ## Das erste Kamerabild und der erste Abtastwert
 
 Ein Kamerabild und der Beginn eines Lauts können denselben Zeitstempel haben. Rechnet man die Empfangszeit vor Abzug der Wartezeit in Sekunden um, liegt dieses erste Bild mitunter knapp außerhalb des Lauts. Eine großzügigere Grenze lässt auch ein um den kleinsten darstellbaren Schritt verspätetes Bild durch. Diesen Ansatz haben wir verworfen.

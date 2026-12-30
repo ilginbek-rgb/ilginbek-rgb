@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ses ölçümü iki pakete bölündüğünde
+
+40 ms’lik ses ölçümü bir paketin ortasında bitebilir. Kuyrukta bekleyen örneklerle paketin kullanılmayan kısmını ayrı ayrı çıkarmak bazen bitişi bilgisayarda temsil edilebilen bir zaman adımı kadar kaydırıyordu. [İşitme kodu](src/Hearing.cs) artık ikisini birlikte çıkarıyor. Ses örnekleri sayacın zaman adımlarına tam oturduğunda özgün sayaç değerini kullanıyor.
+
+[2.304 yapay sorguyu `-WindowClock` ile dışa aktar](tests/Measure-SightForecast.ps1). Sekiz paket düzeninde bitişten bir sayısal adım önce, tam bitişte ve bir adım sonra ölçümü sorguladık. Tam sınırda kaybolan 290 ölçüm geri geldi. Hemen öncesinde 120 erken okuma önlendi. İki grubun da yarısı sessizliğe aitti. Ölçümün eksik olmasıyla sessiz bir aralık birbirinden ayrılıyor. Mikrofon veya konuşmacı tanıma kullanmadan yalnızca zamanlamayı kontrol ettik.
+
+## Üç zaman noktasının arası
+
+[Şeftali yüzlü cennet papağanları hareketli bir dala yaklaşırken hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Önceki geometri hesabı](#bir-hız-ölçümü-için-üç-olası-zaman) iki hız ölçümünden daha eski olanı için üç ayrı zamanı kabul ediyordu. Artık geçen süreyi aşmamak koşuluyla 4 ile 6 ms arasındaki her değer mümkün.
+
+Temel hız doğrusal değişiyor. İki uçtaki sınırları hesaplayıp aradaki sınırları doğrusal olarak elde ediyoruz. Her alt aralığın ortasında hız değişimi için izin verilen aralığı 400 piksel/s² ile o aralığın yarı süresinin çarpımı kadar genişletiyoruz. Herhangi bir alt aralıkla ve son ölçümle uyumlu en büyük mesafeyi alıyoruz. Böylece kalan mesafe için temkinli bir alt sınır buluyoruz.
+
+[75.600 geometriyi `-ContinuousSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Gerçek ölçüm yaşı 4,5 ms ve çözünürlük 1 piksel/s iken yalnızca son ölçüme göre daha dar sınır elde edilen durum sayısı tek aralıkta 1.440, sekiz aralıkta 4.980, on altı aralıkta 5.160 oldu. Üçü de 25.220 güncellemeyi kabul etti. Zamanı kesin bildiğimizde 25.222 güncelleme geçiyordu. İncelenen beş ölçüm yaşında ve iki çözünürlükte geç kalan güncelleme kabul edilmedi. Bu hesap uçuş kontrolünden ayrı tutuluyor.
+
 ## Kamera karesiyle sesin başladığı an
 
 Bir kamera karesiyle sesin başlangıcı aynı ana denk gelebilir. Teslim zamanını kuyruk süresini çıkarmadan önce saniyeye çevirmek bazen ilk kareyi sesin hemen dışında bırakıyordu. Zaman aralığını genişletmek ise temsil edilebilen en küçük adım kadar geç kalan kareyi de içeri alıyordu. Bu yüzden o yöntemi kullanmadık.

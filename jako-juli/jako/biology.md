@@ -10,6 +10,34 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How long does an old pattern last?
+
+[Alex applied relative size judgments to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). The relevant idea from [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) is to evaluate the first attempt separately. Our [pressure model](src/ToeSequence.cs) now also asks how much to rely on each of [three estimates](#the-first-time-the-sides-switch) before seeing that attempt.
+
+**A** uses prior first responses for the starting side. **B** mirrors the other side. **C** learns which toes correspond. Each begins with equal weight. After a new comparison, we multiply each weight by exp(−2 × its mean squared probability error across the four toes) and normalize. No repeat, elapsed frame or missing response affects these weights. The two directions have separate histories. The [panel](src/CareReading.cs) now shows the combined prediction error too.
+
+[Export 480 first attempts with `-TransferWeights`](tests/Measure-ToeSequence.ps1). The chart shows weights **before** each attempt in one direction. During **I** the same toe responds. In **II** the responding toe shifts one position, wrapping after toe four.
+
+![Mirror weight is still 92.7% at the switch on attempt 33. The learned correspondence overtakes it at 53.](transfer-weight.svg)
+
+| Attempts | A | B | C | Combined |
+|---|---:|---:|---:|---:|
+| 1–32 | 0.210 | 0.028 | 0.067 | 0.041 |
+| 33–60 | 0.192 | 0.361 | 0.261 | 0.307 |
+
+Lower error is better. The combined estimate was slow to recover from a confident mistake. When the shift held from the very beginning, its error over the last 28 attempts was 0.006. The difference comes from the history.
+
+**What if the toe stays loaded?** The [previous calculation](#the-first-time-the-sides-switch) assumed no more signal costs after 500 ms. [The new calculation](src/HeatWaterBalance.cs) starts at the first millisecond, carries both local deficits across reads and continues processing a steady load through 1,250 ms. A duplicate read costs nothing. Lost pressure history invalidates the running estimate until a new continuous record begins.
+
+[Export 1,000 observations with `-SteadyFoot`](tests/Measure-ToeSequence.ps1). With half the unused replenishment rate available to the other foot, neither arrangement fully recovered between 500 and 1,250 ms. Both consumed 1,889.5 signal units at 1/4096 J/kg each. At the end, different amounts had been replenished.
+
+| Already loaded foot | Units still owed | Metabolic input J/kg | Stored heat J/kg | Net water gain mg/kg |
+|---|---:|---:|---:|---:|
+| Starting | 310.375 | 3.01404 | 1.52731 | 0.06425 |
+| Responding | 425.0625 | 2.97670 | 1.51798 | 0.05959 |
+
+[Chicken joint receptors show sustained responses](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species were studied for metabolism and evaporative water loss](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the artificial load, learning rate and energy costs. These experiments do not establish African grey physiology or direct a movement.
+
 ## The first time the sides switch
 
 [Alex transferred a relative size judgment to unfamiliar examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following the question raised in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7), we scored a new situation before learning from it. Our task concerns pressure sequences. It tests a different ability from Alex’s.

@@ -355,8 +355,11 @@ namespace Tunek
             }
             throw new InvalidOperationException("Relay history lost a digit pulse.");
         }
+        internal bool Current(double now){
+            return valid&&now>=previous&&now-previous<=MaxGap+SensoryTrace.TimeTolerance;
+        }
         internal bool Ready(double now){
-            return valid&&ElapsedMs>=WindowMs&&now>=previous&&now-previous<=MaxGap+SensoryTrace.TimeTolerance;
+            return ElapsedMs>=WindowMs&&Current(now);
         }
         internal void Clear(){
             if(!valid)return;

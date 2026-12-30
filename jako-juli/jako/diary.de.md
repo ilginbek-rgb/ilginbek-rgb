@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn eine gute Vorhersage veraltet
+
+In 32 neuen Situationen stimmte das Spiegelbild. Dann änderten wir die Zuordnung in einer getrennt berechneten Druckfolge. [Beim nächsten Versuch erhielt das Spiegelbild noch 92,7 % des Gewichts](biology.de.md#wie-lange-wirkt-ein-altes-muster-nach). Erst nach 20 weiteren Beobachtungen überwog die gelernte Zuordnung. In dieser Übergangsphase schnitt die kombinierte Schätzung schlechter ab als die einfache Schätzung anhand des Startfußes.
+
+Außerdem ließen wir eine Zehe in der Energierechnung durchgehend belastet, [korrigierten die Zeitmessung bei geteilten Audiopaketen](research.de.md#ein-zeitfenster-in-zwei-paketen) und [berücksichtigten Geschwindigkeitsmessungen zwischen ganzen Millisekunden](research.de.md#zwischen-den-drei-zeitpunkten). Die laufende Anwendung erhielt keine Testreize. Bewegungen und Entscheidungen blieben unverändert.
+
 ## 30. Dezember 2026 · Zum ersten Mal auf der anderen Seite
 
 Ein Muster beginnt am linken Fuß. Ist beim ersten Auftreten rechts ein Spiegelbild zu erwarten? [Jakos sensorisches Gedächtnis kann diese Vermutung jetzt prüfen](biology.de.md#der-erste-seitenwechsel) und mit einer Zuordnung vergleichen, die es an anderen Mustern gelernt hat. Das half, wenn dieselbe Zehe zuverlässig eine andere vorhersagte. Bei ständigem Wechsel schnitt die einfachere Schätzung besser ab.

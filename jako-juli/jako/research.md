@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One window split across two packets
+
+A 40 ms sound window may end partway through a packet. Subtracting the queued samples and the unused part of the packet in separate steps sometimes shifted its end by one representable time step. The [hearing code](src/Hearing.cs) now subtracts both together. It uses the original counter when the sample timing fits the timer grid exactly.
+
+[Export 2,304 synthetic queries with `-WindowClock`](tests/Measure-SightForecast.ps1). We used eight packet layouts and queried one floating-point step before, exactly at and one step after the end. At the boundary, 290 missing observations were restored. Immediately before it, 120 premature readings were withheld. Half of each group represented silence. A missing measurement stays distinct from a quiet window. These counts describe the timing check, with no microphone or speaker identification involved.
+
+## Between the three timestamps
+
+[Lovebirds adjusted approach speed on a moving perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). The [previous geometry](#three-possible-ages-for-one-speed-reading) allowed three discrete ages for the older of two speed readings. Now any age from 4 to 6 ms is possible, limited by elapsed time.
+
+The nominal speed changes linearly. We bound it at the ends and interpolate those bounds. Within each time cell we widen the speed change at the midpoint by 400 px/s² times half the cell duration. We keep the greatest travel distance consistent with a cell and the latest reading. This gives a conservative lower bound on remaining distance.
+
+[Export 75,600 geometries with `-ContinuousSpeed`](tests/Measure-SupportEdge.ps1). For a reading really 4.5 ms old at 1 px/s resolution, the number of tighter bounds compared with using the latest reading alone rose from 1,440 with one cell to 4,980 with eight and 5,160 with sixteen. All three admitted 25,220 updates. Knowing the exact age admitted 25,222. No late update passed at five sampled ages and two resolutions. The calculation remains separate from flight control.
+
 ## The first camera frame and the first sample
 
 A camera frame and the beginning of a sound can share a timestamp. Converting delivery time to seconds before subtracting the audio queue sometimes places that first frame just outside the sound. Widening the interval also admits a frame one representable step late. We rejected that approach.

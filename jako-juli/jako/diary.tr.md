@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İyi bir tahmin ne zaman yanıltır?
+
+Ayrı bir basınç dizisinde 32 yeni durum boyunca ayna görüntüsü doğru çıktı. Sonra eşleşmeyi değiştirdik. [Bir sonraki tahminde aynanın ağırlığı hâlâ %92,7’ydi](biology.tr.md#eski-bir-örüntünün-etkisi-ne-kadar-sürer). Öğrenilen bağlantının öne geçmesi için 20 gözlem daha gerekti. Bu geçişte birleşik tahmin, yalnızca başlangıç ayağına dayanan basit tahminden daha çok yanıldı.
+
+Enerji hesabında bir parmaktaki yükü sürekli tuttuk. [Ses ölçümü iki pakete bölündüğünde zamanlamayı düzelttik](research.tr.md#ses-ölçümü-iki-pakete-bölündüğünde). [Hareketli dal hesabına tam milisaniyeler arasındaki ölçümleri de kattık](research.tr.md#üç-zaman-noktasının-arası). Canlı oturuma uyaran vermedik. Hareket ve kararlara dokunmadık.
+
 ## 30 Aralık 2026 · Diğer tarafta ilk deneme
 
 Bir örüntü sol ayakta başladı. İlk kez sağda başladığında aynı parmakların ayna görüntüsünü mü beklemeliyiz? [Jako’nun duyu belleği artık bu varsayımı](biology.tr.md#başlangıç-ayağı-ilk-kez-değiştiğinde) başka örüntülerden öğrendiği bağlantıyla karşılaştırabiliyor. Aynı parmak düzenli olarak başka bir parmağı haber verdiğinde bu ayrım işe yaradı. Bağlantı sürekli değiştiğinde daha basit tahmin öne geçti.

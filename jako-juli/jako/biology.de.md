@@ -10,6 +10,34 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie lange wirkt ein altes Muster nach?
+
+[Alex übertrug Größenvergleiche auf unbekannte Objekte](https://pubmed.ncbi.nlm.nih.gov/1935007/). Aus [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) übernehmen wir die getrennte Auswertung des ersten Versuchs. Unser [Druckmodell](src/ToeSequence.cs) gewichtet jetzt auch die [drei Schätzungen](#der-erste-seitenwechsel), bevor das Ergebnis vorliegt.
+
+**A** nutzt bisherige Erstreaktionen für den Startfuß. **B** spiegelt die Gegenseite. **C** lernt, welche Zehen einander entsprechen. Alle drei beginnen mit gleichem Gewicht. Nach einem neuen Vergleich multiplizieren wir jedes Gewicht mit exp(−2 × mittlerer quadratischer Wahrscheinlichkeitsfehler über vier Zehen) und normieren die Summe auf eins. Wiederholungen, weitere Einzelbilder und fehlende Antworten führen zu keiner Anpassung der Gewichte. Beide Richtungen lernen getrennt. Die [Anzeige](src/CareReading.cs) zeigt auch den Fehler der kombinierten Vorhersage.
+
+[480 Erstversuche mit `-TransferWeights` exportieren](tests/Measure-ToeSequence.ps1). Die Grafik zeigt die Gewichte **vor** jedem Versuch in einer Richtung. In **I** reagiert dieselbe Zehe. In **II** verschiebt sich die Zuordnung um eine Stelle, nach Zehe vier folgt die erste.
+
+![Beim Wechsel in Versuch 33 hat das Spiegelbild noch 92,7 % Gewicht. Die gelernte Zuordnung überholt es bei Versuch 53.](transfer-weight.svg)
+
+| Versuche | A | B | C | Kombiniert |
+|---|---:|---:|---:|---:|
+| 1–32 | 0,210 | 0,028 | 0,067 | 0,041 |
+| 33–60 | 0,192 | 0,361 | 0,261 | 0,307 |
+
+Kleinere Fehler sind besser. Die lange erfolgreiche Schätzung verlor nach dem Wechsel nur langsam an Gewicht. Galt die Verschiebung von Anfang an, betrug der kombinierte Fehler über die letzten 28 Versuche 0,006. Der Unterschied liegt in der Vorgeschichte.
+
+**Was passiert bei anhaltender Belastung?** Die [vorige Rechnung](#der-erste-seitenwechsel) setzte nach 500 ms keine weiteren Signalkosten an. Die [neue Rechnung](src/HeatWaterBalance.cs) beginnt bei der ersten Millisekunde, führt beide lokalen Defizite über Abfragen hinweg fort und erfasst eine dauerhafte Last bis 1.250 ms. Eine doppelte Abfrage kostet nichts. Fehlen Druckdaten, bleibt die Rechnung bis zum Beginn einer neuen lückenlosen Messreihe ungültig.
+
+[1.000 Beobachtungen mit `-SteadyFoot` exportieren](tests/Measure-ToeSequence.ps1). Jeder Fuß konnte die Hälfte der freien Ladeleistung des anderen nutzen. Zwischen 500 und 1.250 ms wurden in keiner Anordnung beide Speicher gleichzeitig voll. Beide Fälle verbrauchten 1.889,5 Signaleinheiten zu je 1/4096 J/kg. Am Ende war unterschiedlich viel davon nachgeladen.
+
+| Zuvor belasteter Fuß | Fehlende Einheiten | Stoffwechselenergie J/kg | Gespeicherte Wärme J/kg | Wasserzuwachs mg/kg |
+|---|---:|---:|---:|---:|
+| Auslösender Fuß | 310,375 | 3,01404 | 1,52731 | 0,06425 |
+| Reagierender Fuß | 425,0625 | 2,97670 | 1,51798 | 0,05959 |
+
+[Gelenkrezeptoren von Hühnern zeigen anhaltende Antworten](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenick-Sperlingspapageien passten die Zehen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust durch Verdunstung untersucht](https://pubmed.ncbi.nlm.nih.gov/29440360/). Last, Lernrate und Energiekosten sind Modellannahmen. Daraus lassen sich keine physiologischen Messwerte für Graupapageien ableiten. Die Berechnungen steuern keine Bewegung.
+
 ## Der erste Seitenwechsel
 
 [Alex übertrug einen Größenvergleich auf unbekannte Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Aus [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) übernehmen wir eine Frage. Wie gut gelingt der erste Versuch, bevor das neue Beispiel zum Lernen beiträgt? Hier untersuchen wir Druckfolgen. Alex löste eine andere Aufgabe.
