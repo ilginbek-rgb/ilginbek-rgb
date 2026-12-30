@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir sonraki kare gelmeden
+
+Hareketli dala uzaklık 42,34 pikselken ölçüm sınırına 2,34 piksel kalmıştı. Model, bu mesafenin 8,25 milisaniyede kapanacağını öngördü. [O anda hangi verilerin elde olduğunu ve sonraki karenin ne kattığını inceledik](research.tr.md#bir-sonraki-kare-gelmeden).
+
+[Tanıdık bir sahne geri geldiğinde](research.tr.md#tanıdık-sahne-geri-gelince) tek karede görünen bir nesnenin, diğer nesnenin öğrenmedeki payını artırabildiğini de gördük. Açık kaynak sürümünde bu hatayı düzelttik. [Ayak duyusu paneline](biology.tr.md#çeyrek-saniyenin-başında) önceki iki milisaniyeden devreden enerji maliyetini ekledik. Ayrı bir kopyada yapay veriler kullandık. Canlı oturumlara müdahale etmedik.
+
 ## 30 Aralık 2026 · Bir an görünen nesne
 
 Örneğimizde bir ses iki tür nesnenin görüneceğine işaret ediyordu. Birini iki karede gördük, diğerini tek karede. Model, sesin ne kadar güvenilir olduğuna yalnızca ilk nesneden yola çıkarak karar veriyordu. [Artık eksik kanıtın sonucu ne kadar değiştirebileceği panelde görünüyor](research.tr.md#bir-nesne-belirsizse).

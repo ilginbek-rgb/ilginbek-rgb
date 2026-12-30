@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Before the next image
+
+[Experiments with peach-faced lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) studied landings on moving perches. In our [separate simulation](tests/ReturnedRailChecks.cs) the event is much simpler. When will the distance between two projected positions first fall to 40 pixels? This boundary comes before contact.
+
+In one example, the last two distances were 49.80 and 42.34 px, measured 25 ms apart. They give a closing speed of 298.32 px/s. A quadratic fit to the last 75 ms gives 284.06 px/s. Holding each estimate constant predicts entry in 7.86 or 8.25 ms. In the continuous reference path the speed fell to 272.91 px/s at entry, 8.43 ms after the forecast.
+
+![Root mean square timing error across five position grids. B has lower error than A on every grid. C uses a later image.](entry-forecast.svg)
+
+**A** uses the last two distances. **B** estimates the current velocity from 75 ms of relative positions. **C** interpolates after a position inside the boundary arrives. Only A and B make predictions. Both issue a new estimate at each eligible step outside. We score the last one. Zero pixels on the axis means no rounding.
+
+Across 1,440 synthetic approaches, B had a lower root mean square error on each grid. It still lost to A on 114 individual approaches. At quarter-pixel precision, 16 of 288 first reports inside came **before** the reference crossing, by up to 0.615 ms. Rounding can move a reading across the boundary.
+
+[Export with `-BeforeEntry`](tests/Measure-SupportEdge.ps1). The last two columns separate the effect of rounding the remaining distance from the combined effect of speed estimation and later changes in speed. The 76 uncertain brackets remain marked in the data. Neither forecast controls flight.
+
+## When a familiar scene returns
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) and [research on hidden objects in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) raise a question about memory across interruptions. Here we only compare forecasts for object classes. We cannot infer that Jako recognizes a particular hidden object.
+
+A sound first predicted two classes in one scene. In a later scene it predicted neither. When the original scene returns, how much weight should the earlier experience receive? Suppose the two forecasts are 75% and 25% for each class. Two consecutive images confirm one class. The other appears in just one frame.
+
+Previously the [model](src/SightForecast.cs) let the confirmed class move the earlier scene’s weight from 0.50 to 0.70. If the second class really was absent, the full comparison would have kept it at 0.50. Now the [panel](src/CareReading.cs) reports the possible range. The individual confirmation still counts. Both the sound-specific and pooled weights stay unchanged until a complete comparison is available.
+
+[Export 108 returns with `-PartialReturn`](tests/Measure-SightForecast.ps1). The examples include returns after one or two intervening scenes, delayed opening images and three different starting histories. In 60 cases at least one predicted class remained uncertain. An unrelated glimpse did not block learning.
+
 ## When one of two objects is hard to see
 
 [Alex could report the absence of a shared feature](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) prompted a simpler question for Jako. What evidence do we actually have when an object detector sees something only once?

@@ -355,14 +355,18 @@ namespace Tunek
                 internal void Learn(Fit trial,int n){
                     cross+=trial.cross/n;square+=trial.square/n;
                 }
-                internal double Include(double a,double b,bool hit,double w){
+                internal void Add(double a,double b,bool hit){
                     double x=a-b;
                     cross+=x*((hit?1:0)-b);square+=x*x;
-                    return Loss(b+w*x,hit);
+                }
+                internal double Include(double a,double b,bool hit,double w){
+                    Add(a,b,hit);
+                    return Loss(b+w*(a-b),hit);
                 }
             }
             struct Batch {
-                internal Fit named,pooled;
+                internal Fit named,pooled,minimum,maximum;
+                internal int missing;
                 internal double weight,without;
                 internal double oldLoss,lastLoss,equalLoss,blendLoss,poolLoss;
                 internal int n;
@@ -370,6 +374,10 @@ namespace Tunek
             Batch pendingBatch;
             Fit named,pooled;
             internal long Windows {get;private set;}
+            internal long IncompleteWindows {get;private set;}
+            internal long UnresolvedTargets {get;private set;}
+            internal double LastIncompleteMin {get;private set;}
+            internal double LastIncompleteMax {get;private set;}
             internal double NextWeight {get{return named.Weight;}}
             internal double LastWeight {get;private set;}
             internal double LastLoss {get;private set;}
@@ -381,10 +389,17 @@ namespace Tunek
             internal void Begin(){
                 pendingBatch=new Batch{weight=named.Weight,without=pooled.Weight};
             }
-            internal void Observe(double old,double last,double oldPool,double lastPool,bool hit){
+            internal void Observe(double old,double last,double oldPool,double lastPool,bool? outcome){
+                // The fitted denominator depends only on predictions. For
+                // an unknown y, (old-last)*(y-last) is smallest at y=0
+                // when old>=last, and at y=1 for the opposite contrast.
+                pendingBatch.n++;
+                pendingBatch.minimum.Add(old,last,outcome??(old<last));
+                pendingBatch.maximum.Add(old,last,outcome??(old>last));
+                if(!outcome.HasValue){pendingBatch.missing++;return;}
+                bool hit=outcome.Value;
                 // No target can update the forecast for another target in
                 // the same window. Fit the word-blind comparison separately.
-                pendingBatch.n++;
                 pendingBatch.oldLoss+=Loss(old,hit);
                 pendingBatch.lastLoss+=Loss(last,hit);
                 pendingBatch.equalLoss+=Loss((old+last)*.5,hit);
@@ -394,6 +409,16 @@ namespace Tunek
             internal void Complete(){
                 int n=pendingBatch.n;
                 if(n==0)return;
+                if(pendingBatch.missing>0){
+                    // Report what the update could have been on copies of
+                    // the earlier fit. Neither fit learns from a subset.
+                    Fit low=named,high=named;
+                    low.Learn(pendingBatch.minimum,n);high.Learn(pendingBatch.maximum,n);
+                    LastIncompleteMin=low.Weight;LastIncompleteMax=high.Weight;
+                    IncompleteWindows++;UnresolvedTargets+=pendingBatch.missing;
+                    pendingBatch=default(Batch);
+                    return;
+                }
                 Windows++;
                 LastWeight=pendingBatch.weight;LastLoss=pendingBatch.blendLoss/n;
                 OldError+=(pendingBatch.oldLoss/n-OldError)/Windows;
@@ -631,7 +656,19 @@ namespace Tunek
             }
             Transfer.Complete();
         }
-        void CompareChange(int k,int opening,Candidate p,ref History h){
+        // Assign the return from the final opening before dropping any
+        // uncertain targets. Each comparison has its own eligible set.
+        ReturnBlend ScoreReturn(int k,int opening,Candidate p){
+            if(p.Exclude||opening==0||!p.Change.Valid||opening==runs[k].Kind)return null;
+            bool direct=p.Earlier.Valid&&opening==priorRuns[k].Kind;
+            var old=direct?p.Earlier:p.Recalled;
+            if(!old.Valid)return null;
+            var blend=direct?DirectBlend:DistantBlend;
+            blend.Observe(old.WithKey,p.Change.WithKey,old.WithoutKey,p.Change.WithoutKey,
+                p.EverSeen&&!p.Confirmed?(bool?)null:p.Confirmed);
+            return blend;
+        }
+        void CompareChange(int k,int opening,Candidate p,ReturnBlend cohort,ref History h){
             if(opening==0){ForgetOpening(k);return;}
             // The final opening can arrive after decode. Only use it to
             // select the comparison that was frozen before the outcome.
@@ -642,17 +679,13 @@ namespace Tunek
                 // Compare with and without the word on the same A-B-A returns.
                 // Pooling over all scene changes would mix different outcomes
                 // and could misattribute a shift in the target frequency.
-                if(p.Earlier.Valid&&opening==priorRuns[k].Kind){
-                    DirectBlend.Observe(p.Earlier.WithKey,p.Change.WithKey,
-                        p.Earlier.WithoutKey,p.Change.WithoutKey,p.Confirmed);
+                if(cohort==DirectBlend){
                     Returns++;
                     ReturningError+=(Loss(p.Earlier.WithKey,p.Confirmed)-ReturningError)/Returns;
                     RecentError+=(Loss(p.Change.WithKey,p.Confirmed)-RecentError)/Returns;
                     ReturningPoolError+=(Loss(p.Earlier.WithoutKey,p.Confirmed)-ReturningPoolError)/Returns;
                     RecentPoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-RecentPoolError)/Returns;
-                }else if(p.Recalled.Valid){
-                    DistantBlend.Observe(p.Recalled.WithKey,p.Change.WithKey,
-                        p.Recalled.WithoutKey,p.Change.WithoutKey,p.Confirmed);
+                }else if(cohort==DistantBlend){
                     DistantReturns++;
                     RecallError+=(Loss(p.Recalled.WithKey,p.Confirmed)-RecallError)/DistantReturns;
                     RecallPoolError+=(Loss(p.Recalled.WithoutKey,p.Confirmed)-RecallPoolError)/DistantReturns;
@@ -674,12 +707,13 @@ namespace Tunek
             if(opening!=0)ScoreFirstPair();
             for(int k=1;k<Kinds;k++){
                 var p=pending[k];
+                var cohort=ScoreReturn(k,opening,p);
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
                     sequence[k].Break();
                     ForgetOpening(k);
                     continue;
                 }
-                CompareChange(k,opening,p,ref own[k]);
+                CompareChange(k,opening,p,cohort,ref own[k]);
                 if(p.Test){
                     Scored++;
                     PooledError+=(Loss(p.Pooled,p.Confirmed)-PooledError)/Scored;

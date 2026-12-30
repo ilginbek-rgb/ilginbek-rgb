@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Çeyrek saniyenin başında
+
+[Ayak duyusu paneli](src/CareReading.cs) son 250 milisaniye için modellenen enerji ihtiyacını gösteriyor. Bu sürenin hemen öncesinde ulaşan bir sinyalin maliyeti sonraki ölçüme taşınabiliyor. Her gönderim bir birim. Her varışın iki birimlik maliyeti üç milisaniyeye yayılıyor. [Duyu devresi](src/PlantarAfferents.cs), panel açılmasa bile önceki iki milisaniyeden kalan payı koruyor.
+
+| Ölçümün sonu | Yeni olayların maliyeti | Önceden devreden | Sonraya kalan | Bu aralıkta harcanan |
+|---|---:|---:|---:|---:|
+| 500 ms | 216 | 0 | 0 | 216 |
+| 501 ms | 212 | 2 | 0 | 214 |
+| 502 ms | 212 | 1 | 0 | 213 |
+| 503 ms | 216 | 0 | 2 | 214 |
+
+Tabloda iki temas noktasından eşzamanlı gelen sinyaller var. İki zamanlama örüntüsünü birlikte incelediğimizde [502 kayar aralığın](tests/Measure-Release.ps1) 324’ünde harcama yeni olayların maliyetinden farklı çıktı. Verileri `-RollingDemand` seçeneğiyle üretebilirsin.
+
+**Isı ve su.** [Çevrimdışı hesap](src/HeatWaterBalance.cs) kesintisiz tutulan dengede iki okumanın farkını alıyor. Aralığın başında rezervin bir kısmı zaten harcanmış olabiliyor. 500. milisaniyede biten aralıkta her iki örüntüde de net su kazanımı 0,008708 mg/kg oldu. Depolanan ısı eşzamanlı sinyallerde 0,257650 J/kg, aralarında 1 milisaniye olanlarda 0,257406 J/kg arttı. İlk örüntü rezervden bir birim daha fazla çekti.
+
+Paneldeki birimler göreli. Çevrimdışı örnekte bir birim 1/4096 J/kg kabul edildi. [Sinir uçlarında ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) ile [Avustralya’daki iki papağan türünde ısı ve su ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklere ait. Bir Afrika grisinin ayağı için ölçülmüş bir dönüşüm katsayımız yok.
+
 ## Duyu sinyali ne zaman enerji harcıyor?
 
 Bir sinyal modeldeki sinir ucuna ulaştı. Enerji harcaması birkaç milisaniyeye yayılırsa ne değişir? [Ayrı yürütülen enerji hesabında](src/HeatWaterBalance.cs) maliyetin yarısını sinyalin ulaştığı anda, kalan iki çeyreği de izleyen iki milisaniyede hesaba katabiliyoruz. Önceki hesap maliyetin tamamını ilk anda işliyor. İkisinde de üretilen ve ulaşan sinyallerle toplam maliyet aynı.
@@ -33,7 +50,7 @@ Bir birim 1/4096 J/kg. Dört örnekte de 250 milisaniyede sinyallere 212 birim h
 
 Şekilde ilk 35 ms görünüyor. Çubuklar iki ayağın toplamını, sağdaki oranlar çeyrek saniyenin tamamını gösteriyor. Üstte iki ayağın birer yastığında başlangıç yükü 0,8. Altta bir yastıkta yük 0,6’dan başlayıp 5 ms sonra 0,8’e ulaşıyor. Ondan gelen ilk sinyal altıncı milisaniyeden yedinciye kayıyor. [Duyu modelinde](src/PlantarAfferents.cs) iki durumda da ayak başına 35 varış görülüyor.
 
-**En yoğun andaki sayı iki katına çıkınca gereken enerji de iki katına çıkıyor mu?** Bu örnekte iki diziye de dört birimlik depo yetiyor. Bir birimi 1/4096 J/kg kabul ettik. Gönderim bir birim, varış iki birim harcıyor. Temel tüketimin üzerinde her milisaniyede en çok iki birim dolum enerjisi var. %75 verimde iki dizinin sonunda da 0,25651 J/kg ısı birikiyor ve net su artışı 0,00863 mg/kg oluyor. Sinyaller aynı anda geldiğinde ısı biraz daha erken birikiyor. Bu değerler [ayrı enerji hesabına](src/HeatWaterBalance.cs) ait. Panel yalnızca atım sayılarını ve zamana nasıl dağıldıklarını gösteriyor.
+**En yoğun andaki sayı iki katına çıkınca gereken enerji de iki katına çıkıyor mu?** Bu örnekte iki diziye de dört birimlik depo yetiyor. Bir birimi 1/4096 J/kg kabul ettik. Gönderim bir birim, varış iki birim harcıyor. Temel tüketimin üzerinde her milisaniyede en çok iki birim dolum enerjisi var. %75 verimde iki dizinin sonunda da 0,25651 J/kg ısı birikiyor ve net su artışı 0,00863 mg/kg oluyor. Sinyaller aynı anda geldiğinde ısı biraz daha erken birikiyor. Bu değerler [ayrı enerji hesabına](src/HeatWaterBalance.cs) ait. Panel, atım sayıları ve zamanlamayla birlikte [üç milisaniyeye yayılan göreli maliyeti](#çeyrek-saniyenin-başında) gösteriyor. Buradaki dört birimlik rezerv hesabında maliyetin tamamı anında karşılanıyor.
 
 [372 zaman aralığını `-TonicTiming` ile dışa aktar](tests/Measure-Release.ps1). Atımlar son 250 ms’ye, enerji değerleri ise başlangıçtan itibaren geçen süreye ait. [Tavuk ayak bileğindeki kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) hızlı ve yavaş uyumu ayırt ediyor. [Sinir ucu ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) etkinlikle ATP üretiminin bağını gösteriyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) ısı ve su dengesi tüm beden ölçeğinde incelendi. Buradaki süreler ve enerji giderleri model varsayımları. Afrika grisinin ayağına özgü bir kalibrasyonumuz yok.
 

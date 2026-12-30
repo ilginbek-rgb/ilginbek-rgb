@@ -1,15 +1,31 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($ArrivalCost) {
+    if ($RollingDemand) {
+        [pscustomobject]@{
+            OffsetMs = [int]$row[0]
+            WindowEndMs = [int]$row[1]
+            NominalUnits = $row[2]
+            CarriedUnits = $row[3]
+            DeferredUnits = $row[4]
+            SpentUnits = $row[5]
+            PeakUnitsIn1ms = $row[6]
+            FirstPeakMsInWindow = [int]$row[7]
+            OpeningDebtUnits = $row[8]
+            ClosingDebtUnits = $row[9]
+            GrossInputUnitsAboveBaseline = $row[10]
+            StoredJPerKg = $row[11]
+            WaterChangeMgPerKg = $row[12]
+        }
+    } elseif ($ArrivalCost) {
         [pscustomobject]@{
             Spread = [bool]$row[0]
             OffsetMs = [int]$row[1]

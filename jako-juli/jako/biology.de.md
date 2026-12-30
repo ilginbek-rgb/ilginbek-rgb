@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Der Beginn einer Viertelsekunde
+
+[Die Anzeige für den Fußdruck](src/CareReading.cs) erfasst jetzt den modellierten Energiebedarf der letzten 250 ms. Ein kurz zuvor eingetroffenes Signal kann innerhalb des Zeitfensters noch Energie kosten. Jeder ausgesandte Impuls kostet eine Einheit. Für seine Ankunft fallen zwei Einheiten über drei Millisekunden verteilt an. Der [sensorische Schaltkreis](src/PlantarAfferents.cs) behält den Rest aus den beiden vorangegangenen Millisekunden auch bei geschlossener Anzeige.
+
+| Fensterende | Neue Kosten | Übernommene Kosten | Noch fällig | Verbrauch im Fenster |
+|---|---:|---:|---:|---:|
+| 500 ms | 216 | 0 | 0 | 216 |
+| 501 ms | 212 | 2 | 0 | 214 |
+| 502 ms | 212 | 1 | 0 | 213 |
+| 503 ms | 216 | 0 | 2 | 214 |
+
+Die Tabelle zeigt gleichzeitige Signale von zwei simulierten Ballen. Über beide Zeitmuster hinweg wich der Verbrauch in 324 von [502 überlappenden Fenstern](tests/Measure-Release.ps1) von den Kosten neuer Ereignisse ab. Die Daten lassen sich mit `-RollingDemand` ausgeben.
+
+**Wärme und Wasser.** Die [separate Rechnung](src/HeatWaterBalance.cs) bildet die Differenz zweier Messwerte aus einer durchgehenden Bilanz. Die Reserve kann zu Beginn eines Fensters bereits teilweise verbraucht sein. Im Fenster bis 500 ms ergaben beide Muster einen Nettowassergewinn von 0,008708 mg/kg. Die gespeicherte Wärme nahm bei gleichzeitigen Signalen um 0,257650 J/kg zu, bei 1 ms Versatz um 0,257406 J/kg. Beim ersten Muster wurde eine Einheit mehr aus der Reserve entnommen.
+
+Die Anzeige verwendet relative Einheiten. Die separate Rechnung setzt 1/4096 J/kg pro Einheit an. [Präsynaptische ATP-Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Messungen des Wärme- und Wasserhaushalts bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen unterschiedliche Größenordnungen. Für den Fuß eines Graupapageis fehlt uns ein gemessener Umrechnungsfaktor.
+
 ## Wann kostet ein Signal Energie?
 
 Ein Signal erreicht im Modell ein Nervenende. Was ändert sich, wenn sich der Energiebedarf über mehrere Millisekunden verteilt? Die [separate Bilanz](src/HeatWaterBalance.cs) kann jetzt die Hälfte bei Ankunft und je ein Viertel in den nächsten beiden Millisekunden ansetzen. Zum Vergleich buchen wir den ganzen Betrag sofort. Beide Rechnungen verwenden dieselben ausgesandten und angekommenen Signale und dieselben Gesamtkosten.
@@ -33,7 +50,7 @@ Die [Fußanzeige](src/CareReading.cs) zählt Impulse, die bei anhaltendem Druck 
 
 Die Grafik zeigt die ersten 35 ms. Die Balken addieren beide Füße. Die Werte rechts gelten für die gesamte Viertelsekunde. Oben beginnt je ein Ballen pro Fuß mit einer Last von 0,8. Unten beginnt ein Ballen bei 0,6 und erreicht nach 5 ms den Wert 0,8. Sein erster Impuls kommt in der siebten statt in der sechsten Millisekunde an. Das [Sinnesmodell](src/PlantarAfferents.cs) ergibt in beiden Fällen 35 Ankünfte je Fuß.
 
-**Bedeutet ein doppelter Spitzenwert auch doppelten Energiebedarf?** Hier brauchen beide Folgen einen Speicher mit vier Einheiten. Das Senden kostet eine Einheit von 1/4096 J/kg, die Ankunft zwei. Für den Nachschub stehen höchstens zwei Einheiten je Millisekunde zusätzlich zum Grundbedarf bereit. Bei 75 % Wirkungsgrad ergeben sich in beiden Fällen 0,25651 J/kg gespeicherte Wärme und 0,00863 mg/kg Wasserzuwachs. Bei gleichzeitigen Impulsen baut sich die Wärme etwas früher auf. Diese Werte liefert eine [separate Energiebilanz](src/HeatWaterBalance.cs). Die Anzeige beschränkt sich auf Impulszahlen und ihre zeitliche Verteilung.
+**Bedeutet ein doppelter Spitzenwert auch doppelten Energiebedarf?** Hier brauchen beide Folgen einen Speicher mit vier Einheiten. Das Senden kostet eine Einheit von 1/4096 J/kg, die Ankunft zwei. Für den Nachschub stehen höchstens zwei Einheiten je Millisekunde zusätzlich zum Grundbedarf bereit. Bei 75 % Wirkungsgrad ergeben sich in beiden Fällen 0,25651 J/kg gespeicherte Wärme und 0,00863 mg/kg Wasserzuwachs. Bei gleichzeitigen Impulsen baut sich die Wärme etwas früher auf. Diese Werte liefert eine [separate Energiebilanz](src/HeatWaterBalance.cs). Die Anzeige zeigt neben Anzahl und Zeitpunkt der Impulse auch die [auf drei Schritte verteilten relativen Kosten](#der-beginn-einer-viertelsekunde). Die vier Einheiten in diesem Beispiel setzen eine sofortige Abbuchung voraus.
 
 [372 Zeitfenster mit `-TonicTiming` ausgeben](tests/Measure-Release.ps1). Die Impulszahlen gelten für das gleitende Fenster, die Energiewerte ab Beginn. [Messungen am Sprunggelenk des Huhns](https://pubmed.ncbi.nlm.nih.gov/1436491/) unterscheiden schnelle und langsame Anpassung. [Präsynaptische Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) verknüpfen Aktivität und ATP-Versorgung. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Vergleichswerte für Wärme und Wasser im ganzen Körper. Zeitabstände und Kosten sind Modellannahmen. Eine Kalibrierung für den Fuß eines Graupapageis fehlt.
 

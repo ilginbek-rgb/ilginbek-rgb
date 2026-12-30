@@ -1,9 +1,39 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($BeforeEntry) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('BeforeEntryRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        [pscustomobject]@{
+            InitialPxPerSec = $row[0]
+            WithDepth = [bool]$row[1]
+            PeakAlongPx = $row[2]
+            DirectionX = [int]$row[3]
+            GridPx = $row[4]
+            Hz = [int]$row[5]
+            FrameOffset = $row[6]
+            IssuedAt = $row[7]
+            PreviousDistance = $row[8]
+            OutsideDistance = $row[9]
+            InsideDistance = $row[10]
+            TwoPointSpeed = $row[11]
+            FittedSpeed = $row[12]
+            TwoPointSeconds = $row[13]
+            ForecastSeconds = $row[14]
+            ReferenceSeconds = $row[15]
+            ReferenceClosingSpeed = $row[16]
+            RetrospectiveSeconds = $row[17]
+            Bracketed = [bool]$row[18]
+            ReferenceDistanceAtIssue = $row[19]
+            DistanceErrorSeconds = $row[20]
+            SpeedErrorSeconds = $row[21]
+        }
+    }
+    return
+}
 if ($EntryBounds) {
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod('EntryBoundsRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {

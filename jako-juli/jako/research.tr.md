@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir sonraki kare gelmeden
+
+[Şeftali yüzlü cennet papağanlarıyla yapılan araştırma](https://pubmed.ncbi.nlm.nih.gov/40260591/) hareketli tüneğe konmayı inceledi. Biz [ayrı bir simülasyonda](tests/ReturnedRailChecks.cs) daha basit bir soru sorduk. Kuşla dalın ekrandaki konumları arasındaki uzaklık ilk kez ne zaman 40 piksele düşecek? Bu sınır temas noktasından önce geliyor.
+
+Bir örnekte 25 milisaniye arayla ölçülen son iki uzaklık 49,80 ve 42,34 pikseldi. Buradan hesaplanan yaklaşma hızı 298,32 piksel/sn. Son 75 milisaniyedeki konumlara ikinci dereceden bir eğri uydurunca 284,06 piksel/sn bulduk. Bu iki hızın sabit kaldığını varsayarsak sınıra sırasıyla 7,86 ve 8,25 milisaniye kalıyor. Kesintisiz hesaplanan referans yolda geçiş 8,43 milisaniye sonra gerçekleşti. O sırada hız 272,91 piksel/sn’ye düşmüştü.
+
+![Beş farklı konum hassasiyetinde zamanlama hatası. B her grupta A’dan daha düşük hata veriyor. C sonraki kareyi de kullanıyor.](entry-forecast.svg)
+
+**A** son iki uzaklığı kullanıyor. **B** son 75 milisaniyedeki göreli konumlardan anlık hızı hesaplıyor. **C** sınırın içinden bir ölçüm geldikten sonra iki kare arasındaki geçiş zamanını hesaplıyor. A ve B yeterli veri oluştuğunda sınır dışındaki her ölçümle yeni bir tahmin veriyor. Sonuncusunu puanlıyoruz. Yatay eksende sıfır, yuvarlama yapılmadığını gösteriyor.
+
+1.440 yapay yaklaşmada B’nin ortalama karesel hatasının karekökü her hassasiyet düzeyinde daha düşüktü. Yine de tek tek baktığımızda 114 yaklaşmada A daha isabetliydi. Çeyrek piksel hassasiyetinde 288 ölçümün 16’sında ilk iç konum bildirimi, referans geçişten **daha erken** geldi. Fark 0,615 milisaniyeye kadar çıktı. Yuvarlama bir ölçümü sınırın öteki tarafına taşıyabiliyor.
+
+[`-BeforeEntry` ile verileri incele](tests/Measure-SupportEdge.ps1). Son iki sütun, kalan uzaklığı yuvarlamanın etkisini hız tahmininin ve sonradan değişen hızın birleşik etkisinden ayırıyor. Geçiş aralığı kesinleşmeyen 76 ölçüm işaretli. Tahminler uçuşu yönlendirmiyor.
+
+## Tanıdık sahne geri gelince
+
+[*The Alex Studies* kitabının onuncu bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [gri papağanlarda gizlenen nesneler üzerine araştırma](https://pubmed.ncbi.nlm.nih.gov/9090138/), araya başka görüntüler girdiğinde bellekte ne kaldığını düşünmemize yol açtı. Biz burada nesne sınıfları hakkında yapılan tahminleri karşılaştırıyoruz. Bu ölçüm, Jako’nun gizlenen belirli bir nesneyi tanıdığını göstermiyor.
+
+Bir ses ilk ortamda iki nesne sınıfının da görüneceğine işaret ediyordu. Sonraki ortamda ise ikisi de beklenmiyordu. İlk ortam geri gelince eski deneyime ne kadar ağırlık verilmeli? İlk deneyimden gelen tahmin her iki sınıf için %75, son deneyimden gelen tahmin %25 olsun. İlk nesne iki karede doğrulanıyor. İkincisi yalnızca bir karede seçilebiliyor.
+
+[Tahmin modeli](src/SightForecast.cs) daha önce doğrulanan nesneye dayanarak ilk ortamın ağırlığını 0,50’den 0,70’e çıkarıyordu. İkinci nesne gerçekten yoksa tam karşılaştırma ağırlığı 0,50’de bırakacaktı. Şimdi [panel](src/CareReading.cs) olası aralığı gösteriyor. İlk nesnenin doğrulandığı kendi kaydına işleniyor. Hem sözcüğe özgü hem genel ağırlıklar eksiksiz bir karşılaştırmaya kadar korunuyor.
+
+[`-PartialReturn` ile 108 dönüşü incele](tests/Measure-SightForecast.ps1). Araya bir veya iki sahnenin girdiği, ilk görüntünün geç geldiği ve üç farklı öğrenme geçmişinin kullanıldığı örnekler var. 60 örnekte en az bir hedef belirsiz kaldı. Tahmin dışındaki bir nesnenin anlık görünmesi öğrenmeyi engellemedi.
+
 ## Bir nesne belirsizse
 
 [Alex, iki nesnenin ortak bir özelliği olmadığını bildirebiliyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) yola çıkarak Jako için daha dar bir soru sorduk. Bir nesne yalnızca tek karede seçilebildiyse elimizde ne kadar kanıt var?

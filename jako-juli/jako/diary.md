@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What can Jako predict before the next image?
+
+At 42.34 pixels from a moving branch, the model had 2.34 pixels left to the measurement boundary. It predicted another 8.25 milliseconds. [We checked what it could know at that instant](research.md#before-the-next-image) and what became clear only after the next image arrived.
+
+We also found that [one uncertain sighting could give another object too much influence](research.md#when-a-familiar-scene-returns). The public build now protects those memory weights and shows [how the last two milliseconds of activity carry into a new reading of foot pressure](biology.md#where-a-quarter-second-begins). We used a separate build with synthetic inputs. Both live sessions were left alone.
+
 ## 30 December 2026 · A glimpse can change the wrong prediction
 
 In our example, a sound predicted two kinds of object. One appeared twice and the other only once. The model was giving the confirmed sighting the entire vote. [The panel now shows how much the missing evidence could change the result](research.md#when-one-of-two-objects-is-hard-to-see).

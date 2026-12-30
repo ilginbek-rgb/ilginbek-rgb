@@ -116,26 +116,42 @@ namespace Tunek
             if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
             return releases[((int)((tick-1)%WindowMs)*2+foot)*Channels+channel];
         }
+        // The last two evicted ticks can still contribute to the first
+        // samples inside the window. Keep only the tonic arrival tail.
+        HeatWaterBalance.ArrivalTail incoming;
         internal struct ArrivalTiming {
-            internal int Total,Peak;
+            internal int Total,Peak,Emitted;
+            // Relative costs for the two feet together. One per emission
+            // and two per arrival, spread across three ticks. No recharge,
+            // inferred ATP concentration or health signal in the readout.
+            internal double Carried,Deferred,Spent,PeakCost;
+            internal int? FirstCostMs;
+            internal int Nominal {get{return Emitted+2*Total;}}
             internal int? FirstPeakMs;
             internal double? PeakToMean {
                 get{return Total==0?(double?)null:(double)WindowMs*Peak/Total;}
             }
         }
         // Combine both feet at matching ticks before finding the peak.
-        // Count only tonic arrivals, without assigning an energy cost.
+        // Read a copy of the tail so repeated display refreshes are inert.
         internal ArrivalTiming? TonicArrivals(double now){
             if(!Ready(now))return null;
-            var timing=new ArrivalTiming();
+            var tail=incoming;
+            var timing=new ArrivalTiming{Carried=2*tail.Due};
             int first=(int)(ElapsedMs%WindowMs);
             for(int i=0;i<WindowMs;i++){
                 int slot=((first+i)%WindowMs)*2*Channels;
                 int count=releases[slot].Arrivals+releases[slot+Channels].Arrivals;
                 timing.Total+=count;
+                int emitted=releases[slot].Emitted+releases[slot+Channels].Emitted;
+                timing.Emitted+=emitted;
+                double cost=emitted+2*tail.Advance(count);
+                timing.Spent+=cost;
+                if(cost>timing.PeakCost){timing.PeakCost=cost;timing.FirstCostMs=i+1;}
                 if(count<=timing.Peak)continue;
                 timing.Peak=count;timing.FirstPeakMs=i+1;
             }
+            timing.Deferred=2*tail.Due;
             return timing;
         }
         internal ReleaseWindow? ReleaseAt(double now,int foot,int channel){
@@ -193,6 +209,7 @@ namespace Tunek
         internal void Clear(){
             if(!valid)return;
             valid=false;ElapsedMs=0;Generation++;
+            incoming=default(HeatWaterBalance.ArrivalTail);
             foreach(var sequence in sequences)sequence.Interrupt();
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
@@ -248,6 +265,8 @@ namespace Tunek
         }
         void Advance(double[] pressure,double part,bool endOfSample){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
+            if(ElapsedMs>=WindowMs)
+                incoming.Advance(releases[slot].Arrivals+releases[slot+Channels].Arrivals);
             for(int i=0;i<2*Channels;i++){
                 releases[slot+i]=default(ReleaseWindow);
                 int mask=history[slot+i];

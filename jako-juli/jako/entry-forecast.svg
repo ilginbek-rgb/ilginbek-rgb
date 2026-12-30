@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="456" viewBox="0 0 1000 456" role="img" aria-labelledby="heading">
+  <title id="heading">RMS error in milliseconds for entry forecasts A and B and retrospective estimate C. Each group uses 288 synthetic measurements.</title>
+  <rect width="1000" height="456" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" font-size="18" text-anchor="middle" fill="#21374a">
+    <text x="76" y="39" font-size="23" font-weight="bold">RMSE (ms)</text>
+    <text x="867" y="39" font-size="20">5 × 288 = 1 440</text>
+    <text x="40" y="364">0.0</text>
+    <path d="M75 358 H965" stroke="#b3bfbe" stroke-width="1.25"/>
+    <text x="40" y="298">0.2</text>
+    <path d="M75 292 H965" stroke="#b3bfbe" stroke-width="1.25"/>
+    <text x="40" y="232">0.4</text>
+    <path d="M75 226 H965" stroke="#b3bfbe" stroke-width="1.25"/>
+    <text x="40" y="166">0.6</text>
+    <path d="M75 160 H965" stroke="#b3bfbe" stroke-width="1.25"/>
+    <text x="40" y="100">0.8</text>
+    <path d="M75 94 H965" stroke="#b3bfbe" stroke-width="1.25"/>
+    <text x="164" y="429" font-weight="bold" font-size="22">0 px</text>
+    <rect x="94" y="161.465" width="34" height="196.535" rx="3" fill="#9a491d"/>
+    <text x="111" y="150.465" font-size="17" font-weight="bold" fill="#9a491d">0.596</text>
+    <text x="111" y="387" font-size="21" font-weight="bold" fill="#9a491d">A</text>
+    <rect x="147" y="259.243" width="34" height="98.757" rx="3" fill="#00675f"/>
+    <text x="164" y="248.243" font-size="17" font-weight="bold" fill="#00675f">0.299</text>
+    <text x="164" y="387" font-size="21" font-weight="bold" fill="#00675f">B</text>
+    <rect x="200" y="318.734" width="34" height="39.266" rx="3" fill="#dbe3eb" stroke="#506481" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="217" y="307.734" font-size="17" font-weight="bold" fill="#506481">0.119</text>
+    <text x="217" y="387" font-size="21" font-weight="bold" fill="#506481">C</text>
+    <text x="342" y="429" font-weight="bold" font-size="22">1/256 px</text>
+    <rect x="272" y="161.427" width="34" height="196.573" rx="3" fill="#9a491d"/>
+    <text x="289" y="150.427" font-size="17" font-weight="bold" fill="#9a491d">0.596</text>
+    <text x="289" y="387" font-size="21" font-weight="bold" fill="#9a491d">A</text>
+    <rect x="325" y="259.167" width="34" height="98.833" rx="3" fill="#00675f"/>
+    <text x="342" y="248.167" font-size="17" font-weight="bold" fill="#00675f">0.299</text>
+    <text x="342" y="387" font-size="21" font-weight="bold" fill="#00675f">B</text>
+    <rect x="378" y="318.761" width="34" height="39.239" rx="3" fill="#dbe3eb" stroke="#506481" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="395" y="307.761" font-size="17" font-weight="bold" fill="#506481">0.119</text>
+    <text x="395" y="387" font-size="21" font-weight="bold" fill="#506481">C</text>
+    <text x="520" y="429" font-weight="bold" font-size="22">1/64 px</text>
+    <rect x="450" y="161.127" width="34" height="196.873" rx="3" fill="#9a491d"/>
+    <text x="467" y="150.127" font-size="17" font-weight="bold" fill="#9a491d">0.597</text>
+    <text x="467" y="387" font-size="21" font-weight="bold" fill="#9a491d">A</text>
+    <rect x="503" y="258.870" width="34" height="99.130" rx="3" fill="#00675f"/>
+    <text x="520" y="247.870" font-size="17" font-weight="bold" fill="#00675f">0.300</text>
+    <text x="520" y="387" font-size="21" font-weight="bold" fill="#00675f">B</text>
+    <rect x="556" y="318.524" width="34" height="39.476" rx="3" fill="#dbe3eb" stroke="#506481" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="573" y="307.524" font-size="17" font-weight="bold" fill="#506481">0.120</text>
+    <text x="573" y="387" font-size="21" font-weight="bold" fill="#506481">C</text>
+    <text x="698" y="429" font-weight="bold" font-size="22">1/16 px</text>
+    <rect x="628" y="155.951" width="34" height="202.049" rx="3" fill="#9a491d"/>
+    <text x="645" y="144.951" font-size="17" font-weight="bold" fill="#9a491d">0.612</text>
+    <text x="645" y="387" font-size="21" font-weight="bold" fill="#9a491d">A</text>
+    <rect x="681" y="249.895" width="34" height="108.105" rx="3" fill="#00675f"/>
+    <text x="698" y="238.895" font-size="17" font-weight="bold" fill="#00675f">0.328</text>
+    <text x="698" y="387" font-size="21" font-weight="bold" fill="#00675f">B</text>
+    <rect x="734" y="310.665" width="34" height="47.335" rx="3" fill="#dbe3eb" stroke="#506481" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="751" y="299.665" font-size="17" font-weight="bold" fill="#506481">0.143</text>
+    <text x="751" y="387" font-size="21" font-weight="bold" fill="#506481">C</text>
+    <text x="876" y="429" font-weight="bold" font-size="22">1/4 px</text>
+    <rect x="806" y="83.578" width="34" height="274.422" rx="3" fill="#9a491d"/>
+    <text x="823" y="72.578" font-size="17" font-weight="bold" fill="#9a491d">0.832</text>
+    <text x="823" y="387" font-size="21" font-weight="bold" fill="#9a491d">A</text>
+    <rect x="859" y="184.453" width="34" height="173.547" rx="3" fill="#00675f"/>
+    <text x="876" y="173.453" font-size="17" font-weight="bold" fill="#00675f">0.526</text>
+    <text x="876" y="387" font-size="21" font-weight="bold" fill="#00675f">B</text>
+    <rect x="912" y="257.641" width="34" height="100.359" rx="3" fill="#dbe3eb" stroke="#506481" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="929" y="246.641" font-size="17" font-weight="bold" fill="#506481">0.304</text>
+    <text x="929" y="387" font-size="21" font-weight="bold" fill="#506481">C</text>
+  </g>
+</svg>

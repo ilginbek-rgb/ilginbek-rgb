@@ -544,6 +544,18 @@ namespace Tunek
                 return all;
             }
         }
+        // Alternative numerical response to an arrival, with unit area.
+        // These are future expenses, distinct from energy already used
+        // and still owed to the reserve. Never bill a tail on an unknown tick.
+        internal struct ArrivalTail {
+            double next,later;
+            internal double Due {get{return next+later;}}
+            internal double Advance(int n){
+                double current=next+.5*n;
+                next=later+.25*n;later=.25*n;
+                return current;
+            }
+        }
         // Offline replay, with one fixed set of costs and one baseline.
         // Process each observable millisecond once, in chronological order.
         // Polling frequency cannot change a contiguous segment's integrals.
@@ -552,18 +564,6 @@ namespace Tunek
             readonly SensorySet inputs;
             readonly SensoryReserve reserve;
             readonly bool spreadArrivals;
-            // Alternative numerical response to an arrival, with unit area.
-            // These are future expenses, distinct from energy already used
-            // and still owed to the reserve. Never bill a tail on an unknown tick.
-            struct ArrivalTail {
-                double next,later;
-                internal double Due {get{return next+later;}}
-                internal double Advance(int n){
-                    double current=next+.5*n;
-                    next=later+.25*n;later=.25*n;
-                    return current;
-                }
-            }
             ArrivalTail tail;
             long failedGeneration;
             long? failedTick;

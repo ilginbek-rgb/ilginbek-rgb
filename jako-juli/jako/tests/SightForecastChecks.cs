@@ -312,6 +312,16 @@ namespace Tunek
                 Near(m.ReturningPoolError,.25)&&Near(m.RecentPoolError,.25)&&
                 b.Seed==seed&&b.Action==action&&b.Target==target,
                 "Geri gelen sınıfın iki hatası yalnız güncel panelde gösteriliyor, tekrar okuma etkisiz");
+            m.Clear();
+            double at=5;
+            BlendHistory(m,ref at,true,3);
+            Glimpses(m,ref at,1,2,true,-1);
+            detail=read(true);
+            Check(detail!=null&&detail.Contains("Birden fazla ara sahne · 1 eksik dönüş")&&
+                detail.Contains("Olası ağırlık 0,500–0,700")&&detail==read(true)&&read(false)==null&&
+                m.DistantBlend.Windows==0&&m.DistantBlend.NextWeight==.5&&
+                b.Seed==seed&&b.Action==action&&b.Target==target,
+                "Eksik dönüşün olası ağırlıkları panelde görünüyor, tekrar okuma kanıt üretmiyor");
         }
         static double[][] ReturnedOpeningRows(){
             var rows=new List<double[]>();
@@ -438,7 +448,7 @@ namespace Tunek
             m.Frame(t+2,view,false);m.Frame(t+2,view,false);
             m.Frame(t+4,view,false);m.Frame(t+6,NoClass,false);
         }
-        static void BlendReturn(SightForecast m,ref double t,bool distant,int mask,int outcome,bool late){
+        static void BlendHistory(SightForecast m,ref double t,bool distant,int mask){
             // Begin a new uninterrupted stretch. Keep completed scores,
             // never bridge the missing visual observations with a label.
             m.Interrupt();
@@ -449,6 +459,9 @@ namespace Tunek
                     BlendExample(m,first?-1:-2,t+=15,scene==0?8:75,first==(scene==0)?mask:0);
                 }
             }
+        }
+        static void BlendReturn(SightForecast m,ref double t,bool distant,int mask,int outcome,bool late){
+            BlendHistory(m,ref t,distant,mask);
             BlendExample(m,-1,t+=15,8,outcome,late);
         }
         static double[][] BlendRows(){
@@ -734,7 +747,67 @@ namespace Tunek
             BlendExample(m,-1,t+=15,8,1);
             Check(m.Transfer.Windows==0,"Önceki birleşimler unutulmuyor, değişen ilk görüntü düzeltiliyor, kopuk sahneler birleştirilmiyor");
         }
+        static double[][] PartialReturnRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(int prior in new[]{-1,0,1})for(int a=0;a<3;a++)for(int b=0;b<3;b++){
+                var m=new SightForecast();
+                double t=5;
+                if(prior>=0)BlendReturn(m,ref t,distant,3,prior*3,false);
+                BlendHistory(m,ref t,distant,3);
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                double before=fit.NextWeight;
+                long x=m.Trials(41),y=m.Trials(42),n=m.Returns+m.DistantReturns;
+                Glimpses(m,ref t,a,b,delayed,-1);
+                var other=distant?m.DirectBlend:m.DistantBlend;
+                if(other.Windows+other.IncompleteWindows!=0||m.Transfer.Windows!=0)
+                    throw new Exception("Mixed return groups");
+                rows.Add(new[]{distant?1.0:0,delayed?1:0,prior,a,b,before,fit.NextWeight,
+                    fit.Windows,fit.IncompleteWindows,fit.UnresolvedTargets,
+                    fit.LastIncompleteMin,fit.LastIncompleteMax,m.Trials(41)-x,m.Trials(42)-y,
+                    m.Returns+m.DistantReturns-n});
+            }
+            return rows.ToArray();
+        }
+        static void PartialReturnChecks(){
+            var rows=PartialReturnRows();
+            foreach(var r in rows){
+                double n=r[2]<0?0:1,hits=r[2]==1?1:0;
+                double low=1,high=0,prior=(4+4*hits-n)/(8+2*n);
+                int missing=(r[3]==1?1:0)+(r[4]==1?1:0);
+                for(int a=0;a<=1;a++)for(int b=0;b<=1;b++){
+                    if((r[3]!=1&&r[3]!=2*a)||(r[4]!=1&&r[4]!=2*b))continue;
+                    double w=(4+4*hits+2*(a+b)-n-1)/(10+2*n);
+                    low=Math.Min(low,w);high=Math.Max(high,w);
+                }
+                if(!Near(r[5],prior)||!Near(r[6],missing>0?prior:low)||r[7]+r[8]!=n+1||
+                    r[8]!=(missing>0?1:0)||r[9]!=missing||r[12]!=(r[3]==1?0:1)||
+                    r[13]!=(r[4]==1?0:1)||r[14]!=2-missing||
+                    missing>0&&(!Near(low,r[10])||!Near(high,r[11])))throw new Exception("Partial return");
+            }
+            Check(rows.Length==108,"108 dönüşte belirsiz nesnenin payı diğerine aktarılmıyor, olası ağırlık aralığı korunuyor");
+            var session=new SightForecast();
+            double t=5;
+            BlendHistory(session,ref t,false,3);
+            Glimpses(session,ref t,2,1,false,-1);
+            BlendReturn(session,ref t,true,3,3,false);
+            session.Interrupt();
+            if(session.DirectBlend.IncompleteWindows!=1||session.DistantBlend.Windows!=1||
+                !Near(session.DistantBlend.NextWeight,.7))throw new Exception("Leaked return group");
+            session.Clear();
+            if(session.DirectBlend.IncompleteWindows!=0||session.DistantBlend.Windows!=0)
+                throw new Exception("Leftover coverage");
+            var fit=new SightForecast.ReturnBlend();
+            fit.Begin();fit.Observe(.25,.75,.9,.1,null);fit.Observe(.75,.25,.9,.1,true);
+            fit.Complete();fit.Complete();
+            if(!Near(fit.LastIncompleteMin,.5)||!Near(fit.LastIncompleteMax,.7)||fit.Windows!=0||
+                fit.IncompleteWindows!=1||fit.NextWeight!=.5)throw new Exception("Reversed contrast");
+            fit.Begin();fit.Observe(.75,.25,.9,.1,true);fit.Complete();
+            Check(fit.Windows==1&&Near(fit.NextWeight,.7)&&Near(fit.PoolError,.25)&&Near(fit.BlendError,.25),
+                "Eksik dönüş ne sözcüklü ne de sözcüksüz karşılaştırmayı eğitiyor, sonraki tam gözlem öğrenilebiliyor");
+        }
         static void BlendChecks(){
+            PartialReturnChecks();
             FirstPairChecks();
             var rows=BlendRows();
             double successes=0,total=0;

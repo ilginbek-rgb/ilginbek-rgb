@@ -163,6 +163,40 @@ namespace Tunek
             static Point Read(Point p,double grid){
                 return grid==0?p:new Point(Math.Round(p.X/grid)*grid,Math.Round(p.Y/grid)*grid);
             }
+            // Issue a forecast at each sufficiently observed outside sample.
+            // Keep the latest one. A later inside sample selects the row
+            // for scoring but cannot change a rate or a predicted time.
+            internal struct Forecast {
+                internal int Tick;
+                internal double At,Outside,Previous,TwoPoint,Fit,TwoPointTime,FitTime;
+            }
+            internal Forecast BeforeEntry(int hz,int quarter,double grid,out double inside){
+                int stride=640/hz;
+                var track=new List<Point>();
+                var last=new Forecast();
+                double prior=0;
+                for(int j=quarter*stride/4;j<BirdPath.Length;j+=stride){
+                    double at=1.5+j/640.0;
+                    var relative=Read(BirdPath[j],grid)-Read(Support(at),grid);
+                    double d=relative.Length;
+                    if(d<=40){
+                        if(last.At==0||j!=last.Tick+stride)throw new Exception("No earlier forecast");
+                        inside=d;
+                        return last;
+                    }
+                    track.Add((Point)relative);
+                    var v=GateVelocity(track,hz,75,1);
+                    if(v.HasValue){
+                        double speed=Vector.Multiply(-relative/d,v.Value);
+                        double secant=hz*(prior-d);
+                        if(!(speed>0&&secant>0))throw new Exception("Non-closing fixture");
+                        last=new Forecast{Tick=j,At=at,Previous=prior,Outside=d,TwoPoint=secant,Fit=speed,
+                            TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed};
+                    }
+                    prior=d;
+                }
+                throw new Exception("Missing crossing report");
+            }
             internal double[] Estimate(int hz,int quarter,bool rounded){
                 return Estimate(hz,quarter,rounded?.25:0,false);
             }
@@ -949,7 +983,61 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] BeforeEntryRows(){
+            var rows=new List<double[]>();
+            foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                var g=b.Room.MeasureMovingGate(b,side,speed,depth,0,peak);
+                foreach(double step in new[]{0.0,1.0/256,1.0/64,1.0/16,.25})
+                foreach(int hz in new[]{40,80,160})for(int q=0;q<4;q++){
+                    double inside;
+                    var f=g.BeforeEntry(hz,q,step,out inside);
+                    var after=g.Estimate(hz,q,step,false);
+                    double d=(g.BirdPath[f.Tick]-g.Support(f.At)).Length;
+                    // Decompose error into distance rounding and the effect
+                    // of holding the forecast speed through the remaining
+                    // approach. Only the scorer has the unrounded position.
+                    double distanceError=(f.Outside-d)/f.Fit;
+                    double rateError=(d-40)/f.Fit-(g.Entry-f.At);
+                    rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,f.At,f.Previous,f.Outside,inside,
+                        f.TwoPoint,f.Fit,f.TwoPointTime,f.FitTime,g.Entry,g.Closing,after[0],
+                        after[4],d,distanceError,rateError});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BeforeEntryChecks(){
+            var rows=BeforeEntryRows();
+            int uncertain=0,early=0,worse=0;
+            double two=0,fit=0;
+            foreach(var r in rows){
+                double dt=1/r[5],t=r[7],report=t+dt;
+                if(r[8]<=r[9]||r[9]<=40||r[10]>40||r[13]<=t||r[14]<=t||
+                    !Near((r[8]-r[9])/dt,r[11])||!Near((r[14]-t)*r[12],r[9]-40)||
+                    !Near(r[14]-r[15],r[20]+r[21])||r[17]<t||r[17]>report+1e-10)
+                    throw new Exception("Invalid earlier forecast");
+                if(r[18]==0)uncertain++;
+                else if(t>r[15]||report<r[15])throw new Exception("Unjustified timing");
+                if(report<r[15])early++;
+                if(Math.Abs(r[14]-r[15])>Math.Abs(r[13]-r[15]))worse++;
+                two+=Math.Pow(r[13]-r[15],2);fit+=Math.Pow(r[14]-r[15],2);
+            }
+            Check(rows.Length==1440&&fit<two&&worse>0&&uncertain==76&&early==16,
+                "1.440 yaklaşmada tahmin yalnız geçmişten yapılıyor, ilk iç ölçüm bazen gerçek geçişten erken geliyor");
+            var bird=Fresh();
+            var g=bird.Room.MeasureMovingGate(bird,1,400,false,0,1);
+            double inside,changed;
+            var a=g.BeforeEntry(40,3,.0625,out inside);
+            int next=a.Tick+16;
+            g.BirdPath[next]=g.Support(a.At+.025);
+            g.Entry=g.Closing=double.NaN;
+            var b=g.BeforeEntry(40,3,.0625,out changed);
+            Check(inside>0&&changed==0&&a.Equals(b),
+                "Sonraki konum ve başvuru verisi değişince önceden verilen iki zaman tahmini aynı kalıyor");
+        }
         static void EntryBoundsChecks(){
+            BeforeEntryChecks();
             var rows=EntryBoundsRows();
             int old=0,current=0,bracketed=0;
             foreach(var r in rows){

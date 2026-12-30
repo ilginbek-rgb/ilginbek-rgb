@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Vor dem nächsten Bild
+
+Bei einem Abstand von 42,34 Pixeln zum bewegten Ast fehlten noch 2,34 Pixel bis zur Messgrenze. Das Modell erwartete den Übertritt in 8,25 Millisekunden. [Wir untersuchten, was zu diesem Zeitpunkt bekannt war](research.de.md#vor-dem-nächsten-bild) und welche Information erst das nächste Bild lieferte.
+
+Außerdem konnte [eine unsichere Sichtung einem anderen Objekt zu viel Einfluss geben](research.de.md#wenn-eine-vertraute-szene-zurückkehrt). Die öffentliche Version schützt jetzt die bisherigen Gewichte. [Die Anzeige für den Fußdruck](biology.de.md#der-beginn-einer-viertelsekunde) berücksichtigt auch Kosten aus den beiden vorangegangenen Millisekunden. Wir arbeiteten mit künstlichen Daten in einer separaten Kopie. Beide laufenden Sitzungen blieben unberührt.
+
 ## 30. Dezember 2026 · Nur kurz zu sehen
 
 In unserem Beispiel ließ ein Laut zwei Arten von Gegenständen erwarten. Eine davon war in zwei Bildern zu sehen, die andere nur in einem. Bisher bestimmte die bestätigte Sichtung allein, wie stark das Modell dem Laut vertraute. [Die Anzeige zeigt jetzt, wie sehr die fehlende Beobachtung das Ergebnis verändern könnte](research.de.md#wenn-ein-objekt-nur-kurz-auftaucht).

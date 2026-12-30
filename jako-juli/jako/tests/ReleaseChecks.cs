@@ -313,7 +313,77 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Difference two uninterrupted balances. The reserve at the left
+        // edge need not be full. Its debt and deferred costs are distinct.
+        static double[][] RollingDemandRows(){
+            var rows=new List<double[]>();
+            for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var loads=new double[PlantarAfferents.Pads];
+                loads[0]=lag==0?.8:.6;loads[GripMemory.Pads]=.8;
+                var replay=ArrivalSeries(pads,true,300);
+                var history=new HeatWaterBalance[751];
+                pads.Observe(0,loads);pads.Observe(.004,loads);
+                loads[0]=.8;pads.Observe(.005,loads);pads.Observe(.125,loads);
+                for(int t=250;t<=750;t++){
+                    double now=.001*t;
+                    pads.Observe(now,loads);
+                    double? due;
+                    var end=history[t]=replay.Read(now,out due);
+                    var sample=pads.TonicArrivals(now).Value;
+                    if(!sample.Equals(pads.TonicArrivals(now).Value)||sample.Deferred!=due/ReserveUnit||
+                        sample.Spent!=sample.Nominal+sample.Carried-sample.Deferred)
+                        throw new Exception("Carried demand");
+                    if(t<500)continue;
+                    var start=history[t-250];
+                    rows.Add(new[]{(double)lag,t,sample.Nominal,sample.Carried,sample.Deferred,
+                        sample.Spent,sample.PeakCost,sample.FirstCostMs.Value,
+                        start.UnreplenishedJ/ReserveUnit,end.UnreplenishedJ/ReserveUnit,
+                        (end.MetabolicJ.Value-start.MetabolicJ.Value-.5)/ReserveUnit,
+                        end.StoredJ.Value-start.StoredJ.Value,end.WaterChangeMg.Value-start.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void RollingDemandChecks(){
+            var rows=RollingDemandRows();
+            int left=0,right=0;
+            foreach(var r in rows){
+                int lag=(int)r[0],end=(int)r[1],first=0;
+                double max=0,paid=0;
+                // Direct convolution of the two analytic pulse trains.
+                for(int i=end-249;i<=end;i++){
+                    double q=0;
+                    for(int foot=0;foot<2;foot++){
+                        int phase=(i-foot*lag)%7;
+                        if(phase==3||phase==6)q++;
+                        if(phase==0||phase==1)q+=.5;
+                    }
+                    if(q>max){max=q;first=i-end+250;}
+                    paid+=q;
+                }
+                double change=r[9]-r[8];
+                if(r[3]>0)left++;
+                if(r[4]>0)right++;
+                if(paid!=r[5]||r[6]!=max||r[7]!=first||!Near(paid,.75*r[10]+change)||
+                    !Near(r[11],.1875+(r[10]+change)*ReserveUnit)||!Near(r[12],r[10]*ReserveUnit/8))
+                    throw new Exception("Sliding energy balance "+string.Join(" ",r));
+            }
+            Check(rows.Length==502&&left>0&&right>0&&rows[1][3]==2&&rows[1][4]==0&&rows[1][5]==214,
+                "502 kayar aralıkta devreden sinyaller, harcama, rezerv, ısı ve su aynı zaman dilimine ait");
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];load[0]=load[GripMemory.Pads]=.8;
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);pads.Observe(.256,load);
+            var active=pads.TonicArrivals(.256).Value;
+            Array.Clear(load,0,load.Length);
+            pads.Observe(1,load);pads.Observe(1.125,load);pads.Observe(1.25,load);
+            var quiet=pads.TonicArrivals(1.25).Value;
+            Check(active.Carried==2&&active.Spent==214&&quiet.Carried==0&&quiet.Spent==0&&
+                !quiet.FirstCostMs.HasValue&&!pads.TonicArrivals(1.38).HasValue,
+                "Seyrek okumada önceki iki milisaniye korunuyor, kesintiden sonraki sessizliğe taşınmıyor");
+        }
         static void ArrivalCostChecks(){
+            RollingDemandChecks();
             var rows=ArrivalCostRows();
             foreach(var r in rows){
                 int ms=(int)r[2],lag=(int)r[1];

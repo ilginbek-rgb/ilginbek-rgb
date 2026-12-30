@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where a quarter second begins
+
+The [pressure readout](src/CareReading.cs) now reports modeled energy demand over the most recent 250 ms. A signal arriving just before the window can still cost energy inside it. Each emission counts as one unit. Each arrival costs two units spread over three ticks. The [sensory circuit](src/PlantarAfferents.cs) keeps the remaining cost from the previous two ticks, even when nobody opens the panel.
+
+| Window ends at | Cost of new events | Carried in | Still due | Spent in window |
+|---|---:|---:|---:|---:|
+| 500 ms | 216 | 0 | 0 | 216 |
+| 501 ms | 212 | 2 | 0 | 214 |
+| 502 ms | 212 | 1 | 0 | 213 |
+| 503 ms | 216 | 0 | 2 | 214 |
+
+These are synchronized inputs from two simulated pads. Across both timing patterns, expenditure differed from the cost of new events in 324 of [502 overlapping windows](tests/Measure-Release.ps1). Use `-RollingDemand` to reproduce them.
+
+**Heat and water.** The [offline calculation](src/HeatWaterBalance.cs) subtracts two readings of one continuous balance. The reserve may already be partly depleted when a window begins. At 500 ms the two patterns produced the same net water gain of 0.008708 mg/kg in the window. Stored heat increased by 0.257650 J/kg for simultaneous signals and 0.257406 J/kg for signals 1 ms apart. The first train drew one extra unit from the reserve.
+
+The panel uses relative units. The offline example assumes 1/4096 J/kg per unit. [Presynaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [whole-body heat and water measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) address different scales. We have no measured conversion for an African grey’s foot.
+
 ## When does an arrival cost energy?
 
 A signal arrives at a simulated nerve terminal. What changes if the associated energy use takes several milliseconds? In the [separate balance calculation](src/HeatWaterBalance.cs) we can now charge half at arrival and a quarter on each of the next two ticks. The alternative still charges everything at once. Both use the same emissions, arrivals and total cost.
@@ -33,7 +50,7 @@ The [read-only foot panel](src/CareReading.cs) now counts arrivals at simulated 
 
 The chart shows the first 35 ms. The bars add the two feet. The ratios on the right use the full quarter second. With one active pad on each foot, both start at a load of 0.8 in the top example. Below, one pad starts at 0.6 and reaches 0.8 at 5 ms. Its first arrival moves from millisecond six to seven. The [sensory model](src/PlantarAfferents.cs) produces 35 arrivals per foot either way.
 
-**Does twice the peak require twice the energy?** In this example both traces need a four-unit reserve. Each emission costs one unit of 1/4096 J/kg and each arrival two. Refilling draws at most two units per millisecond above baseline. With 75% refill efficiency, both traces end with 0.25651 J/kg stored as heat and a net water gain of 0.00863 mg/kg. Heat accumulates slightly earlier when signals coincide. These values come from the [separate energy calculation](src/HeatWaterBalance.cs). The panel reports only counts and their concentration in time.
+**Does twice the peak require twice the energy?** In this example both traces need a four-unit reserve. Each emission costs one unit of 1/4096 J/kg and each arrival two. Refilling draws at most two units per millisecond above baseline. With 75% refill efficiency, both traces end with 0.25651 J/kg stored as heat and a net water gain of 0.00863 mg/kg. Heat accumulates slightly earlier when signals coincide. These values come from the [separate energy calculation](src/HeatWaterBalance.cs). The panel shows counts and timing alongside the [relative cost spread over three ticks](#where-a-quarter-second-begins). The four-unit reserve above assumes immediate payment.
 
 [Export 372 windows with `-TonicTiming`](tests/Measure-Release.ps1). Event counts cover a moving window. The energy columns accumulate from the start. [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) distinguish fast and slow adaptation, [presynaptic measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) relate activity to ATP supply, and [two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body heat and water comparisons. The timing and costs here are model assumptions. We have no corresponding calibration for an African grey’s foot.
 

@@ -1,15 +1,34 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse,[switch]$PartialReturn)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse,$PartialReturn | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($PartialReturn) { 'PartialReturnRows' } elseif ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Glimpse) {
+    if ($PartialReturn) {
+        [pscustomobject]@{
+            Distant = [bool]$row[0]
+            LateOpening = [bool]$row[1]
+            PreviousHit = if ($row[2] -ge 0) { [bool]$row[2] } else { $null }
+            FirstSightings = [int]$row[3]
+            SecondSightings = [int]$row[4]
+            WeightBefore = $row[5]
+            WeightAfter = $row[6]
+            CompleteWindows = [int]$row[7]
+            IncompleteWindows = [int]$row[8]
+            UnknownClasses = [int]$row[9]
+            PossibleMin = if ($row[8]) { $row[10] } else { $null }
+            PossibleMax = if ($row[8]) { $row[11] } else { $null }
+            FirstClassUpdates = [int]$row[12]
+            SecondClassUpdates = [int]$row[13]
+            PairedClassScores = [int]$row[14]
+        }
+        continue
+    } elseif ($Glimpse) {
         [pscustomobject]@{
             SoundHits = [int]$row[0]
             LateOpening = [bool]$row[1]

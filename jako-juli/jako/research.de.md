@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Vor dem nächsten Bild
+
+[Eine Studie an Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchte Landungen auf beweglichen Sitzstangen. In unserer [separaten Simulation](tests/ReturnedRailChecks.cs) betrachten wir ein einfacheres Ereignis. Wann sinkt der Abstand zwischen den beiden projizierten Positionen erstmals auf 40 Pixel? Diese Grenze liegt vor dem Kontakt.
+
+In einem Beispiel maßen wir zunächst 49,80 und 25 ms später 42,34 Pixel Abstand. Daraus ergeben sich 298,32 Pixel/s Annäherungsgeschwindigkeit. Eine quadratische Anpassung an die letzten 75 ms liefert 284,06 Pixel/s. Bei jeweils gleichbleibender Geschwindigkeit wären es noch 7,86 oder 8,25 ms bis zur Grenze. Auf der kontinuierlichen Referenzbahn erfolgte der Übertritt nach 8,43 ms. Die Geschwindigkeit war dann auf 272,91 Pixel/s gesunken.
+
+![Zeitfehler bei fünf Positionsrastern. B hat auf jedem Raster einen kleineren Gesamtfehler als A. C verwendet ein späteres Bild.](entry-forecast.svg)
+
+**A** verwendet die letzten beiden Abstände. **B** schätzt die aktuelle Geschwindigkeit aus den relativen Positionen der letzten 75 ms. **C** interpoliert im Nachhinein, sobald eine Position innerhalb der Grenze vorliegt. Nur A und B liefern Vorhersagen. Beide geben bei ausreichenden Daten für jede Messung außerhalb der Grenze eine neue Schätzung ab. Wir werten die letzte aus. Null Pixel auf der Achse bedeutet ohne Rundung.
+
+Bei 1.440 künstlichen Anflügen war die Wurzel des mittleren quadratischen Fehlers für B auf jedem Raster kleiner. Bei 114 einzelnen Anflügen war A dennoch genauer. Auf dem Viertelpixelraster lag die erste Meldung innerhalb der Grenze in 16 von 288 Fällen **vor** dem tatsächlichen Übertritt, um bis zu 0,615 ms. Die Rundung kann einen Messwert auf die andere Seite der Grenze versetzen.
+
+[Daten mit `-BeforeEntry` ausgeben](tests/Measure-SupportEdge.ps1). Die letzten beiden Spalten trennen die Wirkung des gerundeten Restabstands vom gemeinsamen Einfluss der Geschwindigkeitsschätzung und späterer Geschwindigkeitsänderungen. Die 76 unsicheren Zeitintervalle bleiben gekennzeichnet. Keine der Vorhersagen steuert den Flug.
+
+## Wenn eine vertraute Szene zurückkehrt
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) und [Versuche mit versteckten Objekten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) werfen die Frage auf, welche Erinnerung nach einer Unterbrechung bleibt. Wir vergleichen hier Vorhersagen für Objektklassen. Daraus lässt sich keine Wiedererkennung eines bestimmten versteckten Gegenstands ableiten.
+
+In einer Szene kündigte ein Laut zwei Objektklassen an. In einer späteren Szene ließ er beide kaum erwarten. Wie viel Gewicht soll die frühere Erfahrung erhalten, wenn die erste Szene zurückkehrt? Nehmen wir für jede Klasse Vorhersagen von 75 % und 25 % an. Zwei Bilder bestätigen die erste Klasse. Die zweite ist nur einmal zu sehen.
+
+Bisher erhöhte das [Modell](src/SightForecast.cs) allein aufgrund der bestätigten Klasse das Gewicht der früheren Szene von 0,50 auf 0,70. Fehlte die zweite Klasse tatsächlich, hätte der vollständige Vergleich das Gewicht bei 0,50 belassen. Im [Beobachtungsfenster](src/CareReading.cs) ist jetzt die mögliche Spanne zu sehen. Die einzelne Bestätigung zählt weiterhin. Die Gewichte mit und ohne Berücksichtigung des Lauts bleiben bis zu einem vollständigen Vergleich unverändert.
+
+[108 Wiederbegegnungen mit `-PartialReturn` ausgeben](tests/Measure-SightForecast.ps1). Die Beispiele umfassen eine oder zwei dazwischenliegende Szenen, verspätete Anfangsbilder und drei verschiedene Lerngeschichten. In 60 Fällen blieb mindestens eine vorhergesagte Klasse unsicher. Ein flüchtiger Blick auf eine unbeteiligte Klasse blockierte das Lernen nicht.
+
 ## Wenn ein Objekt nur kurz auftaucht
 
 [Alex konnte angeben, dass zwei Gegenstände kein gemeinsames Merkmal hatten](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führte uns bei Jako zu einer engeren Frage. Wie viel wissen wir, wenn ein Objekt nur in einem einzigen Bild erkannt wurde?

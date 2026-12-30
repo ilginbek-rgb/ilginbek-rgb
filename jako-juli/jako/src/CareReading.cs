@@ -165,6 +165,10 @@ namespace Tunek
                         r.FootDetail+=a.Total==0?"\nİki ayakta sürekli bası · Sinapsa ulaşan atım yok.":string.Format(Tr,
                             "\nİki ayakta sürekli bası · Toplam {0} varış · En yoğun 1 ms’de {1} (ortalamanın {2:0.00} katı)",
                             a.Total,a.Peak,a.PeakToMean);
+                        r.FootDetail+=string.Format(Tr,
+                            "\nGöreli enerji modeli · Son 250 ms’de {0:0.#} birim · En yoğun 1 ms’de {1:0.#}"+
+                            "\nÖnceden devreden {2:0.#} · Sonraya kalan {3:0.#} birim",
+                            a.Spent,a.PeakCost,a.Carried,a.Deferred);
                     }
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
@@ -312,8 +316,12 @@ namespace Tunek
             return r;
         }
         static string BlendLine(string label,SightForecast.ReturnBlend m){
-            if(m.Windows==0)return "";
-            return string.Format(Tr,"\n{0} · {1} gözlem · Son tahminde eski sahnenin ağırlığı {2:0.000}"+
+            string note=m.IncompleteWindows==0?"":string.Format(Tr,
+                "\n{0} · {1} eksik dönüş · {2} belirsiz hedef"+
+                "\nSon eksik dönüş · Olası ağırlık {3:0.000}–{4:0.000} · Eski sahnenin ağırlığı değişmedi.",
+                label,m.IncompleteWindows,m.UnresolvedTargets,m.LastIncompleteMin,m.LastIncompleteMax);
+            if(m.Windows==0)return note;
+            return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}",
                 label,m.Windows,m.LastWeight,m.BlendError,m.EqualError,m.PoolError);
         }
