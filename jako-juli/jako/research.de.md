@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Signalkosten stehen noch aus?
+
+[Mit `-Receipt` nachrechnen](tests/Measure-SupportEdge.ps1). Nach jeweils vier Kontakten verschoben wir den Beginn um 1 ms nach hinten. Das zweite Relais folgte nach 6, 20, 4 oder 8 ms. Wir wiederholten die Folge mit vertauschten Füßen. Pro bewertbarem Versuch mittelten wir die quadratischen Fehler von der ersten Millisekunde nach dem Paket bis zur Millisekunde 125. Anschließend mittelten wir die Versuchswerte.
+
+| Paket | Bereits eingetroffen | Bewertet | Ursprünglicher Fehler | Fehler bei berücksichtigter Stille | Verbleibende Kosten |
+|---:|---:|---:|---:|---:|---:|
+| 1 ms | 0 | 126 | 0,02465 | 0,02465 | 736 |
+| 4 ms | 0 | 126 | 0,02487 | 0,02487 | 544 |
+| 8 ms | 24 | 102 | 0,02339 | 0,02038 | 436 |
+| 16 ms | 60 | 66 | 0,02579 | 0,02032 | 334 |
+| 32 ms | 90 | 36 | 0,03013 | 0,02355 | 169 |
+
+[Die Kostenrechnung](src/HeatWaterBalance.cs) umfasst den zweiten Fuß in **allen 128 Versuchen** jeder Zeile. Bei 16 ms standen 72 Aussendungen, 114 Ankünfte und 68 Relaisimpulse aus. Von den ankommenden Impulsen waren 42 bereits unterwegs. Bei relativen Kosten von 1, 2 und 0,5 ergibt das 334 Einheiten. Die frühere Arbeit wurde bereits geleistet. Es wurde keine Energie eingespart. Mechanische Wärme und Wasseräquivalent blieben gleich. Eine unabhängige Rechnung wich in allen 1.280 Zeilen um weniger als 10⁻¹² ab.
+
 ## Wie der Mittelwert einen verpassten Kontakt verdeckt
 
 ![Momentanwerte überschätzen sieben Impulse und verfehlen neun. Die gestrichelte Linie markiert 0,15 N·s/kg.](sample-phase.svg)

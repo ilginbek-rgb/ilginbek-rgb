@@ -494,7 +494,10 @@ namespace Tunek
                     SensoryTrace.TimeTolerance)return false;
             }
             usingMeans=true;
-            foreach(double[] row in means)Integrate(start+(ElapsedMs+widthMs)*Step,row,widthMs);
+            for(int i=0;i<means.Length;i++){
+                int laterMs=widthMs*(means.Length-1-i);
+                Integrate(start+(ElapsedMs+widthMs)*Step,means[i],widthMs,laterMs);
+            }
             return true;
         }
         internal void Observe(double now,double[] pressure){
@@ -514,7 +517,7 @@ namespace Tunek
             }
             Integrate(now,pressure,0);
         }
-        void Integrate(double now,double[] pressure,int binMs){
+        void Integrate(double now,double[] pressure,int binMs,int laterMs=0){
             bool mean=binMs!=0;
             if(now>previous){
                 // One grid per continuous stretch, never a new grid per frame.
@@ -534,7 +537,7 @@ namespace Tunek
                     int index=(int)(ElapsedMs%WindowMs);
                     widths[index]=mean?binMs:(now-previous)/Step;
                     origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
-                    Advance(pressure,part,ElapsedMs+1==end,background,prior);
+                    Advance(pressure,part,ElapsedMs+1==end,background,prior,laterMs);
                     ElapsedMs++;
                     // Freeze the bill at the exact end of the prediction,
                     // including a deadline in the middle of a sample.
@@ -579,7 +582,7 @@ namespace Tunek
             }
             return mask;
         }
-        void Advance(double[] pressure,double part,bool endOfSample,int background,ToeSequence.ChangeForecast.Pair prior){
+        void Advance(double[] pressure,double part,bool endOfSample,int background,ToeSequence.ChangeForecast.Pair prior,int laterMs){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             if(ElapsedMs>=WindowMs){
                 // Advance the left edge once on eviction, independently of
@@ -625,8 +628,8 @@ namespace Tunek
             }
             // Read only the finished millisecond, after all simultaneous spikes.
             for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
-            Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample,background,
-                endOfSample?RisingInFlight(slot):-1);
+            Opposite.TickDelivered(history[slot+1],history[slot+Channels+1],endOfSample,background,
+                endOfSample?RisingInFlight(slot):-1,laterMs);
             int rightSlot=slot+Channels;
             int maskNow=(history[slot+1]!=0?1:0)|(history[rightSlot+1]!=0?2:0)|
                 (history[slot+2]!=0?4:0)|(history[rightSlot+2]!=0?8:0);

@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What is still in the future?
+
+[Schloegl and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) found that grey parrots could use the lack of a rattle from a shaken container. Performance depended on how the container moved. That qualification matters alongside the distinction in *The Alex Studies* between a [demonstrated absence](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) and an incomplete observation. Here we test a timing calculation. It cannot establish that Jako reasons by exclusion.
+
+![Out of 128 trials per row, orange counts second responses already delivered, teal counts future forecasts scored and grey counts first examples.](packet-window.svg)
+
+Each row contains the same 128 artificial contacts. Orange marks responses already present when the opening packet ends. Teal marks forecasts we can still score. Grey marks two first examples without a history. One millisecond measurements stay in the same order throughout.
+
+[The new comparison](src/ToeSequence.cs) asks how long the second relay has stayed quiet. If 7 ms have passed, a previous response at 6 ms cannot represent what happens next. We compare the original forecast with one learned from previous windows still quiet at 7 ms, including complete windows with no response. A recording gap cancels the observation. The original 125 ms deadline stays fixed.
+
+At 16 ms, mean squared error over **66** eligible trials fell from **0.02579 to 0.02032**. In the first half of the 32 ms series it rose slightly, from 0.06574 to 0.06596. Compare estimates within each row. The eligible trials and time left vary across rows. The [display](src/CareReading.cs) separates responses already delivered from later ones. This measures buffering inside a packet. The desktop still supplies individual poses.
+
 ## When two feet send one packet
 
 Suppose a reading arrives every 16 ms. It may contain one pressure value, a mean over the interval or sixteen separate 1 ms means. Only the last preserves the order of the recorded changes within that interval.

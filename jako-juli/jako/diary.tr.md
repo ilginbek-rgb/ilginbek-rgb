@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yanıt soruyla birlikte gelebiliyor
+
+Bir ayaktan sinyal geldiğinde diğer ayak da yanıt verecek mi? Veriyi 16 ms’lik paketlerle ilettiğimiz **128 yapay denemenin 60’ında** yanıt zaten ilk paketteydi. [Yeni zamanlama hesabı](biology.tr.md#hangi-yanıt-hâlâ-gelecekte) bu yanıtları tahmin başarısı saymıyor.
+
+Temas aynı kaldığında bile [henüz iletilmemiş sinyallerin maliyeti](research.tr.md#hangi-sinyallerin-maliyeti-henüz-oluşmadı) paketin ulaşma zamanına göre değişiyor. Hesapları ayrı derlemede yaptık. İki kuşa da uyaran veya hareket komutu göndermedik.
+
 ## 30 Aralık 2026 · İki kare arasına sığan iniş
 
 Sekiz milisaniyelik bir yük, **16 zamanlamanın 9’unda** iki ölçüm arasına bütünüyle sığdı ve görünmedi. Kalan yedisinde anlık ölçümler itmeyi olduğundan büyük gösterdi. Sonuçların ortalaması neredeyse kusursuzdu. [Tek tek ölçümlere](research.tr.md#ortalama-kaçırılan-teması-nasıl-gizliyor) bakınca hata ortaya çıktı.

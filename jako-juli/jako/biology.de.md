@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Antwort steht noch aus?
+
+[Schloegl und Kollegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) zeigten, dass Graupapageien das Ausbleiben eines Geräuschs beim Schütteln eines Behälters als Hinweis nutzen konnten. Der Erfolg hing von der Art der Bewegung ab. Dazu passt die Unterscheidung in *The Alex Studies* zwischen [nachgewiesener Abwesenheit](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) und einer lückenhaften Beobachtung. Hier prüfen wir eine Zeitrechnung. Sie belegt kein Schlussfolgern durch Ausschluss bei Jako.
+
+![Je 128 Versuche pro Zeile. Orange zeigt bereits eingetroffene Antworten, Grün bewertete Vorhersagen und Grau die ersten Beispiele.](packet-window.svg)
+
+Jede Zeile enthält dieselben 128 künstlichen Kontakte. Orange markiert Antworten, die schon im ersten Paket enthalten sind. Grün zeigt die noch bewertbaren Vorhersagen. Grau steht für zwei erste Beispiele ohne Vorgeschichte. Die Reihenfolge der 1-ms-Messwerte bleibt gleich.
+
+[Der neue Vergleich](src/ToeSequence.cs) berücksichtigt, wie lange die Relaiszelle des zweiten Fußes schon still geblieben ist. Nach 7 ms kommt eine frühere Antwort bei 6 ms als nächstes Ereignis nicht mehr infrage. Wir vergleichen die ursprüngliche Vorhersage mit einer Schätzung aus früheren Fenstern, die bei 7 ms noch still waren. Vollständige Fenster ohne Antwort zählen mit. Bei einer Messlücke entfällt die Beobachtung. Die ursprüngliche Frist von 125 ms bleibt bestehen.
+
+Bei 16 ms sank der mittlere quadratische Fehler in den **66** bewertbaren Versuchen **von 0,02579 auf 0,02032**. In der ersten Hälfte der 32-ms-Reihe stieg er leicht von 0,06574 auf 0,06596. Vergleiche sind innerhalb einer Zeile sinnvoll, da sich die verbleibende Zeit und die bewerteten Versuche ändern. Die [Anzeige](src/CareReading.cs) trennt bereits gelieferte von späteren Antworten. Hier messen wir nur die Wartezeit innerhalb eines Pakets. Die Desktopversion liefert weiterhin einzelne Körperhaltungen.
+
 ## Wenn beide Füße ein Paket senden
 
 Alle 16 ms kommt eine Messung an. Sie kann einen einzelnen Druckwert, den Mittelwert über das Intervall oder sechzehn getrennte Mittelwerte über jeweils 1 ms enthalten. Nur die letzte Variante bewahrt die Reihenfolge der gemessenen Veränderungen innerhalb des Intervalls.

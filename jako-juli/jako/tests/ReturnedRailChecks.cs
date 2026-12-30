@@ -2192,7 +2192,82 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Identical 1 ms means. Vary only the packet boundaries.
+        // Shift the opening by one ms after each set of four contacts.
+        static double[][] ReceiptRows(){
+            var rows=new List<double[]>();
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            foreach(int step in new[]{1,4,8,16,32})foreach(int lead in new[]{0,1}){
+                var pad=new PlantarAfferents();
+                var packet=new double[step][];
+                for(int j=0;j<step;j++)packet[j]=new double[PlantarAfferents.Pads];
+                for(int i=0;i<128;i++){
+                    int start=270+i/4,opening=start+16;
+                    int duration=i%2==0?16:32;
+                    int offset=i%4<2?0:duration==16?-2:-12;
+                    pad.Clear();pad.Observe(0,new double[PlantarAfferents.Pads]);
+                    for(int t=0;t<480;t+=step){
+                        for(int j=0;j<step;j++){
+                            int k=t+j+1-start;
+                            SetDigitLoad(packet[j],lead,0,PulseLevel(hit,8,k,1,false)/40);
+                            SetDigitLoad(packet[j],1-lead,0,PulseLevel(hit,duration,k-offset,1,false)/40);
+                        }
+                        if(!pad.ObserveBins(pad.Generation,t,1,packet))throw new Exception("Sequence");
+                    }
+                    var m=pad.Opposite;var r=m.LastReceipt.Value;
+                    var full=HeatWaterBalance.ForecastDemand(pad,pad.Generation,opening,1-lead).Value;
+                    var rest=HeatWaterBalance.RemainingDemand(pad,pad.Generation,opening,1-lead,r.Elapsed).Value;
+                    rows.Add(new[]{(double)step,lead,i+1,opening,duration,offset,m.LastTransit.Value,m.LastDelay,
+                        r.Elapsed,r.AlreadySeen?1:0,r.Prior,r.Scored?r.Surviving:-1,
+                        r.Scored?r.Original:-1,r.Scored?r.Conditional:-1,m.FutureScored,m.AlreadySeen,
+                        full.Cost(1,2,.5),rest.Cost(1,2,.5),rest.CarriedIn,rest.Emitted,rest.Arrived,rest.Relayed});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ReceiptChecks(){
+            var rows=ReceiptRows();int boundary=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int step=(int)r[0];
+                if(r[8]!=(step-(int)r[3]%step)%step||r[9]!=(r[7]<=r[8]?1:0))
+                    throw new Exception("Receipt phase");
+                if(r[7]==r[8])boundary++;
+                if(r[9]==1&&(r[12]>=0||r[13]>=0||r[17]!=0))throw new Exception("Past response");
+                if(r[17]>r[16]||r[17]!=r[19]+2*r[20]+.5*r[21]||r[20]!=r[18]+r[19])
+                    throw new Exception("Receipt work");
+                if(r[1]==1)for(int j=2;j<r.Length;j++)
+                    if(!Near(r[j],rows[i-128][j]))throw new Exception("Receipt side");
+            }
+            Check(rows.Length==1280&&boundary>0&&rows[127][14]==126&&rows[895][14]==66&&
+                rows[1151][14]==36&&rows[1151][15]==90,
+                "Paketin sonunda ulaşmış yanıt geleceğe ait bir başarı sayılmıyor, ayaklar yer değiştirince sonuç korunuyor");
+            var m=new ToeSequence.AcrossFeet();
+            foreach(int delay in new[]{2,0,125}){
+                for(int t=0;t<250;t++)m.Tick(0,0);
+                m.TickDelivered(1,0,true,-1,2,2);
+                for(int t=1;t<=125;t++)m.Tick(0,t==delay?1:0);
+                var r=m.LastReceipt.Value;
+                if(delay==0&&(r.Surviving!=0||!Near(r.Conditional,.25)))throw new Exception("No survivors");
+            }
+            var last=m.LastReceipt.Value;
+            Check(m.AlreadySeen==1&&m.FutureScored==2&&last.Prior==2&&last.Surviving==1&&
+                Near(last.Conditional,(122.0+4)/(123*9)),
+                "Tam sessiz pencere sonraki karşılaştırmada kalıyor, son milisaniyedeki yanıt yalnız son vadeyi etkiliyor");
+            for(int t=0;t<250;t++)m.Tick(0,0);
+            m.TickDelivered(1,0,true,-1,2,124);m.Tick(0,1);m.Interrupt();
+            Check(!m.LastReceipt.HasValue&&m.AlreadySeen==1&&m.FutureScored==2,
+                "Kesilen pencere paketteki yanıtı veya süre hatasını güncellemiyor");
+            var p=new PlantarAfferents();var zero=new double[PlantarAfferents.Pads];
+            p.Observe(0,zero);p.Observe(.125,zero);
+            bool invalid=false;
+            try{HeatWaterBalance.RemainingDemand(p,p.Generation,0,0,126);}
+            catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&HeatWaterBalance.RemainingDemand(p,p.Generation,0,0,125).Value.Cost(1,2,.5)==0&&
+                !HeatWaterBalance.RemainingDemand(p,p.Generation,1,0,2).HasValue,
+                "Duyusal maliyet hesabında ilk son tarih korunuyor, eksik zaman aralığı tamamlanmış sayılmıyor");
+        }
         static void DeliveryChecks(){
+            ReceiptChecks();
             var rows=DeliveryRows();int alias=0,shortLost=0;
             foreach(var r in rows){
                 if(r[8]+r[9]>1||r[12]!=r[13]||!Near(r[16],r[5]==2?1:r[0]))throw new Exception("Packet summary");

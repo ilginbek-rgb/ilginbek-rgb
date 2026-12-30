@@ -405,6 +405,13 @@ namespace Tunek
                 "\nDiğer ayağın ilk artış zamanı · {0} karşılaştırma · 1–125 ms ortalama hata"+
                 "\nAynı başlangıçta {1:0.0000} · Yoldaki duyu sinyalini de hesaba katınca {2:0.0000}",
                 memory.TransitScored,timing.Value.Pooled,timing.Value.ByLead);
+            if(memory.Buffered>0){
+                counts+=string.Format(Tr,"\nPakette bekleyen {0} başlangıç · İkinci yanıt zaten ulaşmış {1}",
+                    memory.Buffered,memory.AlreadySeen);
+                if(memory.FutureScored>0)counts+=string.Format(Tr,
+                    "\nPaket sonrasına ait {0} tahmin · İlk hata {1:0.0000} · Sessiz geçen süreyle {2:0.0000}",
+                    memory.FutureScored,memory.FutureOriginal,memory.FutureConditional);
+            }
             var joint=memory.MeanResponse;
             if(joint.HasValue)counts+=string.Format(Tr,
                 "\nTam ölçümde ikinci ayak · {0} pencere, {1} artışsız"+

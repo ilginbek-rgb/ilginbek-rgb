@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A response can arrive with the question
+
+One foot’s signal opens a prediction. Will the other foot respond? In **60 of 128** synthetic trials with 16 ms packets, the answer was already in the same packet. The new [timing comparison](biology.md#what-is-still-in-the-future) gives no prediction credit for those answers.
+
+The [cost of the remaining signals](research.md#which-signals-are-still-due) changes with the delivery time, even when the contact stays identical. These results come from a separate replay. Neither bird received a stimulus or a movement command.
+
 ## 30 December 2026 · A landing between frames
 
 An 8 ms load fell entirely between two readings in **9 of 16** possible alignments. In the other seven the point samples overestimated its impulse. Averaged together, the results looked almost perfect. The [individual measurements](research.md#how-an-average-hides-a-missed-contact) tell a different story.

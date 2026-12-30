@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="379" viewBox="0 0 968 379" role="img" aria-labelledby="heading">
+  <title id="heading">Out of 128 trials per packet width, how many responses were already in the opening packet? Orange shows responses already seen, teal shows forecasts scored, grey shows the two first examples.</title>
+  <rect width="968" height="379" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="92" y="80" text-anchor="end" font-size="18" fill="#15354b" font-weight="bold">1 ms</text>
+    <rect x="110" y="54" width="770.75" height="39" rx="2" fill="#006558"/>
+    <text x="495.875" y="80" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">126</text>
+    <rect x="881.75" y="54" width="12.25" height="39" rx="2" fill="#a0a9b0"/>
+    <text x="910" y="80" text-anchor="start" font-size="18" fill="#15354b">2</text>
+    <text x="92" y="142" text-anchor="end" font-size="18" fill="#15354b" font-weight="bold">4 ms</text>
+    <rect x="110" y="116" width="770.75" height="39" rx="2" fill="#006558"/>
+    <text x="495.875" y="142" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">126</text>
+    <rect x="881.75" y="116" width="12.25" height="39" rx="2" fill="#a0a9b0"/>
+    <text x="910" y="142" text-anchor="start" font-size="18" fill="#15354b">2</text>
+    <text x="92" y="204" text-anchor="end" font-size="18" fill="#15354b" font-weight="bold">8 ms</text>
+    <rect x="110" y="178" width="146" height="39" rx="2" fill="#ac4422"/>
+    <text x="183.5" y="204" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">24</text>
+    <rect x="257" y="178" width="623.75" height="39" rx="2" fill="#006558"/>
+    <text x="569.375" y="204" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">102</text>
+    <rect x="881.75" y="178" width="12.25" height="39" rx="2" fill="#a0a9b0"/>
+    <text x="910" y="204" text-anchor="start" font-size="18" fill="#15354b">2</text>
+    <text x="92" y="266" text-anchor="end" font-size="18" fill="#15354b" font-weight="bold">16 ms</text>
+    <rect x="110" y="240" width="366.5" height="39" rx="2" fill="#ac4422"/>
+    <text x="293.75" y="266" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">60</text>
+    <rect x="477.5" y="240" width="403.25" height="39" rx="2" fill="#006558"/>
+    <text x="679.625" y="266" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">66</text>
+    <rect x="881.75" y="240" width="12.25" height="39" rx="2" fill="#a0a9b0"/>
+    <text x="910" y="266" text-anchor="start" font-size="18" fill="#15354b">2</text>
+    <text x="92" y="328" text-anchor="end" font-size="18" fill="#15354b" font-weight="bold">32 ms</text>
+    <rect x="110" y="302" width="550.25" height="39" rx="2" fill="#ac4422"/>
+    <text x="385.625" y="328" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">90</text>
+    <rect x="661.25" y="302" width="219.5" height="39" rx="2" fill="#006558"/>
+    <text x="771.5" y="328" text-anchor="middle" font-size="19" fill="#fffaf6" font-weight="bold">36</text>
+    <rect x="881.75" y="302" width="12.25" height="39" rx="2" fill="#a0a9b0"/>
+    <text x="910" y="328" text-anchor="start" font-size="18" fill="#15354b">2</text>
+    <text x="110" y="33" text-anchor="middle" font-size="15" fill="#15354b">0</text>
+    <text x="208" y="33" text-anchor="middle" font-size="15" fill="#15354b">16</text>
+    <text x="306" y="33" text-anchor="middle" font-size="15" fill="#15354b">32</text>
+    <text x="404" y="33" text-anchor="middle" font-size="15" fill="#15354b">48</text>
+    <text x="502" y="33" text-anchor="middle" font-size="15" fill="#15354b">64</text>
+    <text x="600" y="33" text-anchor="middle" font-size="15" fill="#15354b">80</text>
+    <text x="698" y="33" text-anchor="middle" font-size="15" fill="#15354b">96</text>
+    <text x="796" y="33" text-anchor="middle" font-size="15" fill="#15354b">112</text>
+    <text x="894" y="33" text-anchor="middle" font-size="15" fill="#15354b">128</text>
+  </g>
+</svg>

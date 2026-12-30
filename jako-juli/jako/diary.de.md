@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Die Antwort kann mit der Frage eintreffen
+
+Der erste Fuß sendet ein Signal. Wird der zweite reagieren? In **60 von 128** künstlichen Versuchen mit 16-ms-Paketen stand die Antwort bereits im ersten Paket. Der [neue Zeitvergleich](biology.de.md#welche-antwort-steht-noch-aus) wertet diese Antworten nicht als Vorhersageerfolge.
+
+Die [Kosten der noch ausstehenden Signale](research.de.md#welche-signalkosten-stehen-noch-aus) ändern sich mit dem Lieferzeitpunkt, selbst bei gleichbleibendem Kontakt. Die Berechnungen liefen in einer separaten Testversion. Keiner der Vögel erhielt einen Reiz oder Bewegungsbefehl.
+
 ## 30. Dezember 2026 · Eine Landung zwischen zwei Bildern
 
 In **9 von 16** zeitlichen Anordnungen lag eine 8 ms kurze Last vollständig zwischen zwei Messungen. In den anderen sieben überschätzten die Momentanwerte den Impuls. Der Mittelwert schien fast perfekt. Erst [die einzelnen Messungen](research.de.md#wie-der-mittelwert-einen-verpassten-kontakt-verdeckt) zeigten den Fehler.

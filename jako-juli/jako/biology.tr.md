@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi yanıt hâlâ gelecekte?
+
+[Schloegl ve arkadaşlarının çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) gri papağanlar sallanan kaptan ses gelmemesini ipucu olarak kullanabildi. Başarı, kabın nasıl sallandığına bağlıydı. Bu ayrıntıyı *The Alex Studies* kitabındaki [yokluğun gösterilmesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) ile eksik gözlem arasındaki ayrımla birlikte ele aldık. Burada zamanlama hesabını inceliyoruz. Bu hesap Jako’nun eleme yoluyla akıl yürüttüğünü göstermez.
+
+![Her satırda 128 deneme var. Turuncu zaten ulaşmış yanıtları, yeşil puanlanabilen tahminleri, gri ilk örnekleri gösteriyor.](packet-window.svg)
+
+Her satırda aynı 128 yapay temas var. Turuncu, başlangıç paketinde zaten bulunan yanıtları gösteriyor. Yeşil, hâlâ puanlanabilen tahminleri, gri ise geçmişi olmayan iki ilk örneği gösteriyor. Birer milisaniyelik ölçümlerin sırası bütün satırlarda aynı.
+
+[Yeni karşılaştırma](src/ToeSequence.cs) ikinci ayağın aktarma hücresinin ne kadar süredir sessiz kaldığını hesaba katıyor. Örneğin 7 ms geçtiyse geçmişte 6. ms’de gelen bir yanıt artık sıradaki olasılıklar arasında yer almıyor. İlk tahmini, 7. ms’de hâlâ sessiz olan geçmiş örneklerden öğrenilen tahminle karşılaştırıyoruz. Hiç yanıt gelmeyen tam gözlemler de hesaba katılıyor. Ölçüm kesilirse o gözlem iptal ediliyor. Başlangıçtaki 125 ms sınırı değişmiyor.
+
+16 ms’lik paketlerde puanlanabilen **66** denemenin ortalama karesel hatası **0,02579’dan 0,02032’ye** düştü. 32 ms’lik serinin ilk yarısında ise 0,06574’ten 0,06596’ya çıktı. Kalan süre ve puanlanan denemeler değiştiği için iki yöntemi aynı satır içinde karşılaştırın. [Panel](src/CareReading.cs) önceden ulaşan yanıtları sonrakilerden ayırıyor. Burada yalnızca paket içinde geçen süreyi ölçüyoruz. Masaüstü sürümü hâlâ duruşları tek tek iletiyor.
+
 ## Ayaklardan tek paket geldiğinde
 
 Her 16 ms’de bir veri geldiğini düşünün. Bu veri tek bir basınç değeri, aralığın ortalaması ya da her biri 1 ms’yi kapsayan on altı ayrı ortalama olabilir. Aralık içinde ölçülen değişimlerin sırasını yalnız sonuncusu koruyor.

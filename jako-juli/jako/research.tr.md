@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi sinyallerin maliyeti henüz oluşmadı?
+
+[`-Receipt` ile tekrarlayın](tests/Measure-SupportEdge.ps1). Her dört temastan sonra başlangıcı 1 ms ileri kaydırdık. İkinci ayağın aktarma hücresi sırasıyla 6, 20, 4 veya 8 ms sonra yanıt verdi. Ayakların yerini değiştirerek diziyi tekrarladık. Her denemede paketin sonrasındaki ilk milisaniyeden 125. ms’ye kadar karesel hataların ortalamasını aldık. Ardından deneme puanlarını ortaladık.
+
+| Paket | Zaten ulaşmış | Puanlanan | İlk hata | Sessiz geçen süreyle hata | Kalan maliyet |
+|---:|---:|---:|---:|---:|---:|
+| 1 ms | 0 | 126 | 0,02465 | 0,02465 | 736 |
+| 4 ms | 0 | 126 | 0,02487 | 0,02487 | 544 |
+| 8 ms | 24 | 102 | 0,02339 | 0,02038 | 436 |
+| 16 ms | 60 | 66 | 0,02579 | 0,02032 | 334 |
+| 32 ms | 90 | 36 | 0,03013 | 0,02355 | 169 |
+
+[Maliyet hesabı](src/HeatWaterBalance.cs) her satırdaki **128 denemenin tamamında** ikinci ayağı kapsıyor. 16 ms’de geriye 72 çıkış, 114 varış ve 68 aktarma atımı kaldı. Varışların 42’si paket ulaşırken zaten yola çıkmıştı. Göreli maliyetleri sırasıyla 1, 2 ve 0,5 alınca toplam 334 birim ediyor. Önceki iş zaten yapıldığı için enerji tasarrufu yok. Mekanik ısı ve su eşdeğeri aynı kaldı. Bağımsız hesapta 1.280 satırın tamamında fark 10⁻¹²’nin altında çıktı.
+
 ## Ortalama kaçırılan teması nasıl gizliyor?
 
 ![Anlık ölçüm yedi durumda itmeyi fazla gösteriyor, dokuzunda kaçırıyor. Kesikli çizgi 0,15 N·s/kg değerini gösteriyor.](sample-phase.svg)

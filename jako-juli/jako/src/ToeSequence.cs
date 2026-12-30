@@ -488,11 +488,53 @@ namespace Tunek
             internal int? LastTransit {get;private set;}
             internal Loss? LastTransitTiming {get;private set;}
             internal Loss? MeanTransitTiming {get{return TransitScored>0?(Loss?)transitMean:null;}}
+            // Capture and delivery are different clocks. At the end
+            // of a packet some or all of a response can already be known.
+            // These counters describe time inside a packet only.
+            int held;
+            internal struct Receipt {
+                internal int Elapsed;
+                internal bool AlreadySeen,Scored;
+                internal long Prior,Surviving;
+                internal double Original,Conditional;
+            }
+            internal Receipt? LastReceipt {get;private set;}
+            internal long Buffered {get;private set;}
+            internal long AlreadySeen {get;private set;}
+            internal long FutureScored {get;private set;}
+            internal double FutureOriginal {get;private set;}
+            internal double FutureConditional {get;private set;}
+            void RecordReceipt(Evidence past){
+                var r=new Receipt{Elapsed=held,Prior=past.Trials,AlreadySeen=first>0&&first<=held};
+                if(held>0)Buffered++;
+                if(r.AlreadySeen){
+                    AlreadySeen++;
+                }else if(past.Trials>0){
+                    // Score only deadlines still in the future. A prior
+                    // silent window survives every prefix of this length.
+                    long before=0;
+                    for(int t=1;t<=held;t++)before+=past.CountAt(t);
+                    r.Surviving=past.Trials-before;
+                    long next=0;
+                    for(int t=held+1;t<=HorizonMs;t++){
+                        next+=past.CountAt(t);
+                        int y=first>0&&first<=t?1:0;
+                        r.Original+=Square((1.0+before+next)/(2.0+past.Trials)-y);
+                        r.Conditional+=Square((1.0+next)/(2.0+r.Surviving)-y);
+                    }
+                    r.Original/=HorizonMs-held;r.Conditional/=HorizonMs-held;
+                    r.Scored=true;FutureScored++;
+                    FutureOriginal+=(r.Original-FutureOriginal)/FutureScored;
+                    FutureConditional+=(r.Conditional-FutureConditional)/FutureScored;
+                }
+                LastReceipt=r;
+            }
             void RecordTransit(){
-                LastTransitTiming=null;LastTransit=null;
+                LastTransitTiming=null;LastTransit=null;LastReceipt=null;
                 if(transit<0)return;
                 LastTransit=transit;
                 int key=2*group+transit;
+                RecordReceipt(byTransit[key]);
                 // Require both histories for this same foot and digit
                 // mask. An unknown cue cannot train the no-spike case.
                 if(byTransit[key].Trials>0&&byTransit[key^1].Trials>0){
@@ -540,7 +582,7 @@ namespace Tunek
             internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
-                transit=-1;LastTransit=null;LastTransitTiming=null;
+                transit=-1;LastTransit=null;LastTransitTiming=null;held=0;LastReceipt=null;
                 followers=LastDigits=0;
                 tonic=LastContext=-1;LastContextLoss=null;LastResponse=null;LastTransfer=LastWeights=LastRecentWeights=null;
                 LastDigitLoss=LastFirstLoss=null;
@@ -548,6 +590,10 @@ namespace Tunek
                 Last=LastTiming=null;
             }
             internal void Tick(int left,int right,bool endOfSample=true,int priorTonic=-1,int inFlight=-1){
+                TickDelivered(left,right,endOfSample,priorTonic,inFlight,0);
+            }
+            internal void TickDelivered(int left,int right,bool endOfSample,int priorTonic,int inFlight,int laterMs){
+                if(laterMs<0||laterMs>=HorizonMs)throw new ArgumentOutOfRangeException("laterMs");
                 if(inFlight< -1||inFlight>3)throw new ArgumentOutOfRangeException("inFlight");
                 if(priorTonic< -1||priorTonic>3)throw new ArgumentOutOfRangeException("priorTonic");
                 if((left|right)<0||(left|right)>15)throw new ArgumentOutOfRangeException("rising");
@@ -577,6 +623,7 @@ namespace Tunek
                 side=a!=0?0:16;
                 group=side+(a|b);
                 transit=inFlight<0?-1:(inFlight>>(side==0?1:0))&1;
+                held=laterMs;
                 score=records[group].Trials>0;
                 prediction=new Loss{Pooled=records[side].Probability,ByLead=records[group].Probability,
                     Recent=records[group].Recent};

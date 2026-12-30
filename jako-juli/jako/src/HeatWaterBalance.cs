@@ -734,16 +734,24 @@ namespace Tunek
             }
         }
         internal static FootDemand? ForecastDemand(PlantarAfferents pads,long generation,long opening,int foot){
+            return RemainingDemand(pads,generation,opening,foot,0);
+        }
+        // Keep the original deadline. A packet containing the opening
+        // may also have delivered part of the predicted sensory work.
+        internal static FootDemand? RemainingDemand(PlantarAfferents pads,long generation,long opening,
+                                                    int foot,int deliveredMs){
+            if(deliveredMs<0||deliveredMs>ToeSequence.HorizonMs)
+                throw new ArgumentOutOfRangeException("deliveredMs");
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(pads==null||generation!=pads.Generation||opening<0||
                 opening<pads.ElapsedMs-PlantarAfferents.WindowMs||
                 opening>pads.ElapsedMs-ToeSequence.HorizonMs)return null;
             var bill=new FootDemand();
-            for(int i=1;i<=ToeSequence.HorizonMs;i++){
+            for(int i=deliveredMs+1;i<=ToeSequence.HorizonMs;i++){
                 for(int c=0;c<3;c++){
                     var w=pads.RawFoot(opening+i,foot,c);
                     bill.Emitted+=w.Emitted;bill.Arrived+=w.Arrivals;bill.Relayed+=w.RelayPulses;
-                    if(i<=PlantarAfferents.DelayMs)bill.CarriedIn+=w.Arrivals;
+                    if(i-deliveredMs<=PlantarAfferents.DelayMs)bill.CarriedIn+=w.Arrivals;
                     if(i>ToeSequence.HorizonMs-PlantarAfferents.DelayMs)bill.InTransit+=w.Emitted;
                 }
             }

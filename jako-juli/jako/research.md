@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which signals are still due?
+
+[Replay with `-Receipt`](tests/Measure-SupportEdge.ps1). We moved the opening 1 ms later after every four contacts. The second relay followed after 6, 20, 4 or 8 ms. We repeated the sequence with the feet exchanged. On each eligible trial we averaged squared errors from the first deadline after the packet through millisecond 125. We then averaged those trial scores.
+
+| Packet | Already delivered | Scored | Original error | Given silence so far | Remaining cost |
+|---:|---:|---:|---:|---:|---:|
+| 1 ms | 0 | 126 | 0.02465 | 0.02465 | 736 |
+| 4 ms | 0 | 126 | 0.02487 | 0.02487 | 544 |
+| 8 ms | 24 | 102 | 0.02339 | 0.02038 | 436 |
+| 16 ms | 60 | 66 | 0.02579 | 0.02032 | 334 |
+| 32 ms | 90 | 36 | 0.03013 | 0.02355 | 169 |
+
+[The cost calculation](src/HeatWaterBalance.cs) covers the second foot across **all 128** trials per row. At 16 ms, 72 emissions, 114 arrivals and 68 relay pulses remained. Of those arrivals, 42 were already travelling. At relative prices of 1, 2 and 0.5 the total is 334. The earlier work has already occurred. No energy was saved. Mechanical heat and the water equivalent are unchanged. A separate calculation reproduced all 1,280 rows within 10⁻¹².
+
 ## How an average hides a missed contact
 
 ![Instantaneous sampling overestimates seven impulses and misses nine. The dashed line marks 0.15 N·s/kg.](sample-phase.svg)
