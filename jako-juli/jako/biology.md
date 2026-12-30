@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One millisecond later
+
+![At 16 ms the rising channel crosses threshold in the first two conditions. It fires at 17 ms in the other two. The strips show which sampling offsets change the cost.](entry-phase.svg)
+
+In [case 89](tests/ReturnedRailChecks.cs) a point approaches a moving support. After the last observation a change in relative acceleration reverses sign at 3 ms. Entry shifts from 4 to 4.011706 ms and speed from 240 to 239.205 mm/s. Here 1000 pixels represent one metre. The four rows show the original contact, time alone, speed alone and both changes.
+
+At the top, V is the rising sensor's voltage before reset, divided by its threshold V*. At 16 ms the speed change alone brings it from 1.00298 to 0.99965. The first emission t1 slips one tick. The later emission at 26 ms disappears. Three fewer outgoing signals, their three arrivals and two fewer relay pulses reduce the 96 ms cost Σ from 29 to 19. The strips show changes from the original cost at each offset φ, with grey for zero. Shifting both contacts by half a millisecond gives 28.5 for each.
+
+Under the [model assumptions](src/HeatWaterBalance.cs), ten fewer units reduce the replenishment requirement by 0.003255 J/kg, heat by 0.002035 J/kg and net water loss by 0.000203 mg/kg after recovery. Only actual events enter the balance.
+
+[Parrotlet feet adjust on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle receptors can respond briefly at onset](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Synaptic activity requires local ATP production](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [two Australian parrot species increased evaporation under heat stress](https://pubmed.ncbi.nlm.nih.gov/29440360/). These comparisons do not establish thresholds, clock rates or conversion factors for an African grey foot.
+
 ## Three signals and two later pulses
 
 ![Cumulative cost from 21 to 32 ms. Three signals cost three units at 22 ms. Their arrivals add six at 25 ms. Two later pulses bring the total to ten.](bounded-cost.svg)

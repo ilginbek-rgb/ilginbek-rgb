@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Millisekunde später
+
+![Der Kanal für Druckanstieg feuert in den ersten beiden Fällen nach 16 ms, in den anderen beiden nach 17 ms. Die Streifen zeigen, bei welchem Versatz sich die Kosten ändern.](entry-phase.svg)
+
+In [Fall 89](tests/ReturnedRailChecks.cs) nähert sich ein Punkt einer bewegten Stütze. Nach der letzten Beobachtung wechselt eine zusätzliche Relativbeschleunigung bei 3 ms das Vorzeichen. Der Kontakt verschiebt sich von 4 auf 4,011706 ms, das Tempo sinkt von 240 auf 239,205 mm/s. Hier entsprechen 1000 Pixel einem Meter. Die vier Zeilen zeigen den Ausgangsfall, die Zeitänderung allein, die Tempoänderung allein und beide zusammen.
+
+Oben steht V für die Spannung des Druckanstiegssensors vor dem Zurücksetzen, geteilt durch seine Schwelle V*. Bei 16 ms senkt allein die Tempoänderung diesen Wert von 1,00298 auf 0,99965. Der erste Impuls t1 verschiebt sich um einen Schritt. Die spätere Aussendung bei 26 ms entfällt. Drei Aussendungen, drei Ankünfte und zwei Impulse der Schaltzellen weniger senken die Kosten Σ über 96 ms von 29 auf 19. Die Streifen zeigen für jeden Versatz φ die Differenz zum Ausgangsfall. Grau bedeutet Gleichstand. Bei einer gemeinsamen Verschiebung um eine halbe Millisekunde kosten beide Kontakte 28,5 Einheiten.
+
+Unter den [Modellannahmen](src/HeatWaterBalance.cs) senken zehn Einheiten weniger den Energiebedarf zum Ausgleich um 0,003255 J/kg, die Wärme um 0,002035 J/kg und den Nettowasserverlust nach der Erholung um 0,000203 mg/kg. Nur eingetretene Ereignisse gehen in die Bilanz ein.
+
+[Blaugenick-Sperlingspapageien passen ihre Fußbewegung beim Aufsetzen an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Rezeptoren im Sprunggelenk von Hühnern können bei Reizbeginn kurz reagieren](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Synaptische Aktivität benötigt lokale ATP-Produktion](https://pubmed.ncbi.nlm.nih.gov/24529383/). [Zwei australische Papageienarten verloren bei Hitze mehr Wasser durch Verdunstung](https://pubmed.ncbi.nlm.nih.gov/29440360/). Diese Vergleiche liefern keine Schwellenwerte, Zeitschritte oder Umrechnungsfaktoren für den Fuß eines Graupapageis.
+
 ## Drei Signale und zwei spätere Impulse
 
 ![Aufgelaufene Kosten von 21 bis 32 ms. Das Aussenden dreier Signale kostet drei Einheiten, ihre Ankunft weitere sechs. Zwei spätere Impulse bringen die Summe auf zehn.](bounded-cost.svg)

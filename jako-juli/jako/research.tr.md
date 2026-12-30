@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hız değiştikten sonraki ilk temas
+
+[Maliyet tahmini](src/HeatWaterBalance.cs) artık [aşağıdaki](#alt-sınır-tahmini-ne-zaman-iyileştiriyor) iki düzeltmeyi birleştiriyor. Her ayak, nokta ölçümü ve aralık ortalaması için ayrı ağırlıklar öğreniyor. Hesap ayrıca ilk atımda basınç olup olmadığına ve yeni bir olayın kesinleşip kesinleşmediğine göre ayrılıyor. Pay yarıdan başlıyor. İki tahmin farklıysa ve süre tamamlandıysa hata hesaplandıktan sonra güncelleniyor. Kesinti olursa açık tahmin atılıyor.
+
+Ayrı bir doğrulama derlemesinde [dal](tests/Measure-SupportEdge.ps1) veya [nokta ölçümü](tests/Measure-PressurePoints.ps1) betiğini `-ChecksFolder <derleme> -LearnedCost` ile çalıştırın. Modele eklenen tahminler 18.251 örneğin tümünde [önceki karşılaştırmayla](tests/Compare-SignalBounds.ps1) 10⁻⁹ içinde uyuştu. Hareketli dalda 14.634 tahminin ortalama kare hatası yalnız alt sınırla 4,198 iken öğrenilen payla 3,897 oldu. Gruplamayı seçerken bu dizileri görmüştük.
+
+*The Alex Studies* ve [Pepperberg'in Alex'e yeni örnekler sunduğu çalışmadaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımı izleyerek değişen girdiyi ilk karşılaşmada değerlendirdik. Dal betiğinde `-EntryTransfer` her örneği aynı 24 temasın ardından sunuyor. Bunların 23'ünde tahmin açılıyor. Gözlemden sonra eklenen ±400 piksel/s² ivme 3 ms sonra yön değiştiriyor. Tahminciye işaret veya sonuç verilmiyor. Bu sayısal sınamadan bir kuşun kavram öğrendiği sonucunu çıkaramayız.
+
+| İlk karşılaşma | Tahmin | Yalnız alt sınır | Ayrı bileşenler | Öğrenilen pay |
+|---|---:|---:|---:|---:|
+| Değişiklik yok | 98 | 7,287 | 7,657 | 7,304 |
+| Yalnız zaman | 196 | 5,883 | 6,660 | 5,925 |
+| Yalnız hız | 196 | 7,141 | 7,478 | 7,154 |
+| İkisi birlikte | 196 | 5,735 | 6,480 | 5,775 |
+
+Tabloda anında teslimdeki ortalama kare hatalar var. 714 örneğin 28'inde artış kanalından röle atımı gelmedi. Aynı girdileri ilk kez 21. milisaniyede, ardından 32 ms arayla paketler halinde verdiğimizde puanlanan 686 örneğin tamamında kalan maliyet sıfırdı. Sonuçları birleştirmek hatayı yarıya indirirdi. Tablonun her satırında yalnızca alt sınırı kullanmak en düşük hatayı verdi.
+
+[89. örnek](biology.tr.md#bir-milisaniye-sonra) için [ölçüm zamanı betiğini](tests/Measure-EntryPhase.ps1) `-ChecksFolder <derleme> -Steps 256` ile çalıştırın. İki teması birlikte 1 ms'lik aralık içinde kaydırdık. Başlangıca göre 96 ms'lik maliyet yalnız zaman değişince 9, yalnız hız değişince 22, ikisi değişince 19 konumda farklı çıktı. Bunlar aynı geometrinin tekrarlı ölçümleri.
+
 ## Alt sınır tahmini ne zaman iyileştiriyor?
 
 Ayrı bir doğrulama derlemesinde [dal](tests/Measure-SupportEdge.ps1) veya [basınç örnekleri](tests/Measure-PressurePoints.ps1) betiğini `-ChecksFolder <derleme> -BoundedCost` ile çalıştırın. Süre, artış kanalının ilk röle atımından 32 ms sonra biter. Sonraki adımda çıkan her sinyal bir birim tutar. Dördüncü adım süreye sığıyorsa varış için iki, o adımdaki her röle atımı için yarım birim eklenir. Yoldaki sinyallerin varışı ve önceki röle atımları birer kez sayılır.

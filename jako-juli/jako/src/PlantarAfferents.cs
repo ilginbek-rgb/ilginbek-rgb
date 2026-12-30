@@ -761,6 +761,7 @@ namespace Tunek
         readonly double[] widths=new double[WindowMs];
         readonly byte[] origins=new byte[WindowMs];
         bool usingMeans;
+        internal bool MeanInput {get{return usingMeans;}}
         internal Sampling? SamplingAt(double now){
             if(!Ready(now))return null;
             var result=new Sampling();

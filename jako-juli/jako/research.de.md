@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Erster Kontakt nach einem Tempowechsel
+
+Die [Kostenschätzung](src/HeatWaterBalance.cs) verbindet jetzt die [weiter unten](#wann-hilft-eine-engere-grenze) beschriebenen Korrekturen. Jeder Fuß lernt getrennte Gewichte für Punktmessungen und Intervallmittel, für vorhandenen oder fehlenden Druck beim ersten Impuls und dafür, ob ein weiteres Ereignis schon feststeht. Der Anteil beginnt bei der Hälfte. Nur abgeschlossene Prognosen mit unterschiedlichen Alternativen ändern ihn nach der Bewertung. Bei Unterbrechung verfällt die offene Prognose.
+
+In einer separaten Prüfversion das Skript für [Äste](tests/Measure-SupportEdge.ps1) oder [Punktmessungen](tests/Measure-PressurePoints.ps1) mit `-ChecksFolder <Build> -LearnedCost` ausführen. Die integrierten Prognosen stimmten in allen 18.251 bewerteten Fällen bis auf 10⁻⁹ mit dem [bisherigen Vergleich](tests/Compare-SignalBounds.ps1) überein. Für die 14.634 Astprognosen sank der mittlere quadratische Fehler von 4,198 mit der Untergrenze allein auf 3,897. Diese Folgen waren bei der Wahl der Gruppierung bekannt.
+
+Wie in *The Alex Studies* und [Pepperbergs Untersuchung mit neuen Beispielen für Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) bewerteten wir veränderte Eingaben beim ersten Auftreten. Im Astskript beginnen mit `-EntryTransfer` alle Fälle mit denselben 24 Kontakten. Bei 23 davon setzte eine Prognose ein. Eine zusätzliche Beschleunigung von ±400 Pixel/s² kehrt nach 3 ms ihre Richtung um. Das Modell erhält weder das Vorzeichen noch das Ergebnis vorab. Der Vergleich prüft eine numerische Prognose und erlaubt keine Aussage zum Begriffslernen.
+
+| Erster Kontakt | Prognosen | Nur Untergrenze | Einzelbeiträge | Gelernter Anteil |
+|---|---:|---:|---:|---:|
+| Unverändert | 98 | 7,287 | 7,657 | 7,304 |
+| Nur Zeitpunkt | 196 | 5,883 | 6,660 | 5,925 |
+| Nur Tempo | 196 | 7,141 | 7,478 | 7,154 |
+| Beides | 196 | 5,735 | 6,480 | 5,775 |
+
+Die Tabelle zeigt mittlere quadratische Fehler bei sofortiger Übermittlung. In 28 der 714 Fälle blieb der Impuls der Schaltzelle für Druckanstieg aus. Als dieselben Daten bei 21 ms und danach alle 32 ms in Paketen eintrafen, lagen die Restkosten in allen 686 bewerteten Fällen bei null. Eine gemeinsame Auswertung würde den Fehler halbieren. Die Untergrenze allein schnitt in jeder Tabellenzeile am besten ab.
+
+Für [Fall 89](biology.de.md#eine-millisekunde-später) den [Phasenvergleich](tests/Measure-EntryPhase.ps1) mit `-ChecksFolder <Build> -Steps 256` starten. Wir verschoben beide Kontakte gemeinsam innerhalb eines Intervalls von 1 ms. Die Kosten über 96 ms wichen allein durch die Zeitänderung bei 9 Versätzen ab, allein durch das Tempo bei 22 und durch beides bei 19. Es sind wiederholte Messungen derselben Geometrie.
+
 ## Wann hilft eine engere Grenze?
 
 Für einen getrennten Prüflauf das Skript für [Äste](tests/Measure-SupportEdge.ps1) oder [einzelne Druckmessungen](tests/Measure-PressurePoints.ps1) mit `-ChecksFolder <Build> -BoundedCost` ausführen. Die Frist endet 32 ms nach dem ersten Impuls der Schaltzelle im Kanal für Druckanstieg. Ein im nächsten Schritt ausgesandtes Signal kostet eine Einheit. Nur wenn der vierte Schritt in die Frist fällt, kommen zwei Einheiten für die Ankunft und eine halbe je Impuls der Schaltzellen in diesem Schritt hinzu. Bereits unterwegs befindliche Signale und frühere Impulse werden jeweils einmal berücksichtigt.

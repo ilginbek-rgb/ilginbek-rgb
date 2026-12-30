@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir milisaniye geç gelen sinyal
+
+[Bir iniş örneğinde](biology.tr.md#bir-milisaniye-sonra) dala yaklaşma hızı saniyede bir milimetreden az düşünce ilk duyu sinyali bir milisaniye gecikti. Ardından ayak daha az sinyal gönderdi. Ölçüm anını kaydırdığımızda toplam maliyetteki fark 256 konumun 237'sinde kayboldu.
+
+Açık kaynak model artık her ayağın [önceki hatalarından düzeltmenin payını öğreniyor](research.tr.md#hız-değiştikten-sonraki-ilk-temas). Önceki 18 dal dizisinin tamamında bu yöntem yalnızca alt sınırı kullanmaktan daha başarılıydı. Yeni yörüngelerle ilk karşılaşmalarda ise daha basit olan alt sınır daha iyi sonuç verdi. Panel iki hatayı da gösteriyor. Canlı oturuma ve uçuş kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Yeni ölçüm gelmeden üç sinyal
 
 [Bir iniş örneğinde](biology.tr.md#üç-sinyal-ve-ardından-iki-atım) model, 21. milisaniyede bir sonraki basınç ölçümünü henüz almamıştı. Yine de 22. milisaniyede ayaktan üç sinyal çıkacağını hesaplayabiliyordu. Sinyallerin çıkışı ve varışı en az dokuz birim tutacaktı. Toplam maliyet on birim oldu.

@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## First contact after a change of speed
+
+The [cost estimate](src/HeatWaterBalance.cs) now blends the minimum correction and the separate component corrections described [below](#when-does-a-tighter-bound-help). Each foot learns separate weights for point readings and interval means, pressure present or absent at onset, and whether a new event is already certain. The weight starts at one half. Only complete forecasts whose alternatives differ update it, after scoring. Interruptions discard pending forecasts.
+
+In a separate checks build, use `-ChecksFolder <build> -LearnedCost` with the [branch](tests/Measure-SupportEdge.ps1) or [point](tests/Measure-PressurePoints.ps1) script. For all 18,251 scored cases, the integrated forecasts matched the [earlier replay](tests/Compare-SignalBounds.ps1) within 10⁻⁹. On 14,634 branch forecasts the mean squared error fell from 4.198 with the minimum alone to 3.897. Those sequences helped select the grouping.
+
+Following the distinction in *The Alex Studies* and [Pepperberg's study of Alex with new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/), we scored a changed input on first presentation. The branch script's `-EntryTransfer` starts each probe with the same 24 contacts, of which 23 opened a forecast. A hidden acceleration of ±400 px/s² reverses after 3 ms. Neither its sign nor the outcome is given to the estimator. This tests a numerical forecast, with no inference about concept learning.
+
+| First probe | Scored | Minimum only | Components | Learned |
+|---|---:|---:|---:|---:|
+| Unchanged | 98 | 7.287 | 7.657 | 7.304 |
+| Time only | 196 | 5.883 | 6.660 | 5.925 |
+| Speed only | 196 | 7.141 | 7.478 | 7.154 |
+| Both | 196 | 5.735 | 6.480 | 5.775 |
+
+These are mean squared errors with immediate delivery. Of 714 probes, 28 had no rising relay pulse. With the same inputs delivered in packets at 21 ms and every 32 ms thereafter, all 686 scored remainders were zero. Pooling them would halve the error. The simple minimum won in every row above.
+
+Run [the phase check](tests/Measure-EntryPhase.ps1) with `-ChecksFolder <build> -Steps 256` for [case 89](biology.md#one-millisecond-later). Moving both contacts together across a single 1 ms bin changed the difference in 96 ms cost. Time alone differed from baseline at 9 offsets, speed alone at 22 and both at 19. These are repeated measurements of one geometry.
+
 ## When does a tighter bound help?
 
 Run [the branch](tests/Measure-SupportEdge.ps1) or [point sample](tests/Measure-PressurePoints.ps1) script with `-ChecksFolder <build> -BoundedCost` in an isolated checks build. The deadline stays 32 ms after the first rising channel relay pulse. An emission at the next tick costs one unit. Count another two for its arrival and half a unit per relay pulse at the fourth tick only if that tick falls within the window. Existing arrivals and earlier relay pulses are counted once.

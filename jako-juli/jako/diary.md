@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A millisecond at the edge of a pulse
+
+In [one simulated landing](biology.md#one-millisecond-later), reducing the closing speed by less than 1 mm/s delayed the first sensory signal by a millisecond. The foot then sent fewer signals. When we shifted the sampling grid, the difference in total cost disappeared at 237 of 256 offsets.
+
+The public model now [learns how much of a correction to use](research.md#first-contact-after-a-change-of-speed) from earlier errors in each foot. It beat the simpler minimum on all 18 earlier branch sequences. The minimum won on the first encounters with changed trajectories. The panel shows both scores. We left the live session and flight decisions alone.
+
 ## 30 December 2026 · Three signals before the next reading
 
 At 21 ms the model had yet to receive the next pressure reading. In [one simulated landing](biology.md#three-signals-and-two-later-pulses) it could already predict that three sensory signals would leave the foot at 22 ms. Those signals and their arrival would cost at least nine units. The final count was ten.

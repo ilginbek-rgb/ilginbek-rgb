@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir milisaniye sonra
+
+![Basınç artışı kanalı ilk iki koşulda 16, diğer ikisinde 17. milisaniyede ateşleniyor. Şeritler hangi ölçüm anlarında maliyetin değiştiğini gösteriyor.](entry-phase.svg)
+
+[89. örnekte](tests/ReturnedRailChecks.cs) bir nokta hareketli bir desteğe yaklaşıyor. Son gözlemden sonra bağıl ivmedeki değişim 3. milisaniyede işaret değiştiriyor. Temas anı 4'ten 4,011706 ms'ye kayıyor, hız 240'tan 239,205 mm/s'ye düşüyor. Burada 1.000 piksel bir metreyi temsil ediyor. Dört satır sırasıyla başlangıç koşulunu, yalnız zamanın, yalnız hızın ve ikisinin birlikte değiştiği durumları gösteriyor.
+
+Üstteki V, basınç artışını algılayan hücrenin sıfırlanmadan hemen önceki gerilimi. Grafikte bu değer V* eşiğine bölündü. Yalnızca hızı değiştirince 16. milisaniyedeki oran 1,00298'den 0,99965'e iniyor. İlk sinyalin çıkış anı t1 bir adım gecikiyor. 26. milisaniyedeki yeni çıkış kayboluyor. Üç çıkış, üç varış ve iki röle atımı eksilince 96 ms içindeki toplam maliyet Σ 29'dan 19'a düşüyor. Alttaki şeritler her φ kaymasında başlangıç koşuluna göre farkı gösteriyor. Gri alanlarda fark yok. İki teması da yarım milisaniye kaydırınca ikisinin de maliyeti 28,5 oluyor.
+
+[Modelin varsayımlarıyla](src/HeatWaterBalance.cs) on birimlik azalma, toparlanma sonunda yerine konacak enerjiyi 0,003255 J/kg, ısıyı 0,002035 J/kg ve net su kaybını 0,000203 mg/kg azaltıyor. Dengeye yalnızca gerçekleşen olaylar giriyor.
+
+[Pasifik papağancıkları temas anında ayak hareketlerini yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Tavukların ayak bileğindeki bazı algılayıcılar uyarının başında kısa yanıt verebiliyor](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Sinaps etkinliği yerel ATP üretimi gerektiriyor](https://pubmed.ncbi.nlm.nih.gov/24529383/). [İki Avustralya papağanı türünde sıcak altında buharlaşmayla su kaybı arttı](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalar Afrika grisinin ayağına özgü eşik, zaman adımı veya dönüşüm katsayılarını belirlemiyor.
+
 ## Üç sinyal ve ardından iki atım
 
 ![21 ile 32. milisaniye arasında biriken maliyet. Üç sinyalin çıkışı üç, varışı altı birim tutuyor. Sonraki iki atımla toplam ona ulaşıyor.](bounded-cost.svg)

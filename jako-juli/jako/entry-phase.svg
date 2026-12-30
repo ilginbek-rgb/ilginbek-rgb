@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="588" viewBox="0 0 1040 588">
+<title>89 · V(16 ms) / V* · Σ(96 ms) · 256 × φ</title>
+<rect width="1040" height="588" rx="18" fill="#121f2b"/>
+<g font-family="Arial, sans-serif" font-size="18" fill="#edf6fa">
+<text x="70" y="42" text-anchor="middle" font-size="20" fill="#bad3df">#89</text>
+<text x="378" y="41" text-anchor="middle" font-size="20" fill="#edf6fa">V(16 ms) / V*</text>
+<text x="782" y="41" text-anchor="middle" font-size="20" fill="#edf6fa">t1 (ms)</text>
+<text x="934" y="41" text-anchor="middle" font-size="20" fill="#edf6fa">Σ (96 ms)</text>
+<path d="M378 56 L378 250" stroke="#bad3df" stroke-width="1.3" stroke-dasharray="5 6"/>
+<text x="156" y="275" text-anchor="middle" font-size="16" fill="#bad3df">0.996</text>
+<text x="378" y="275" text-anchor="middle" font-size="16" fill="#bad3df">1.000</text>
+<text x="600" y="275" text-anchor="middle" font-size="16" fill="#bad3df">1.004</text>
+<path d="M156 80 L600 80" stroke="#395061" stroke-width="1.5"/>
+<text x="70" y="86" text-anchor="middle" font-size="18" fill="#edf6fa">0</text>
+<path d="M378 80 L543.289 80" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="543.289" cy="80" r="6" fill="#62dfcb"/>
+<text x="661" y="86" text-anchor="middle" font-size="17" fill="#62dfcb">1.00298</text>
+<text x="782" y="86" text-anchor="middle" font-size="18" fill="#edf6fa">16</text>
+<text x="934" y="86" text-anchor="middle" font-size="18" fill="#62dfcb">29</text>
+<path d="M156 129 L600 129" stroke="#395061" stroke-width="1.5"/>
+<text x="70" y="135" text-anchor="middle" font-size="18" fill="#edf6fa">Δt</text>
+<path d="M378 129 L442.663 129" stroke="#62dfcb" stroke-width="5"/>
+<circle cx="442.663" cy="129" r="6" fill="#62dfcb"/>
+<text x="661" y="135" text-anchor="middle" font-size="17" fill="#62dfcb">1.00117</text>
+<text x="782" y="135" text-anchor="middle" font-size="18" fill="#edf6fa">16</text>
+<text x="934" y="135" text-anchor="middle" font-size="18" fill="#62dfcb">29</text>
+<path d="M156 178 L600 178" stroke="#395061" stroke-width="1.5"/>
+<text x="70" y="184" text-anchor="middle" font-size="18" fill="#edf6fa">Δv</text>
+<path d="M378 178 L358.824 178" stroke="#ffb276" stroke-width="5"/>
+<circle cx="358.824" cy="178" r="6" fill="#ffb276"/>
+<text x="661" y="184" text-anchor="middle" font-size="17" fill="#ffb276">0.99965</text>
+<text x="782" y="184" text-anchor="middle" font-size="18" fill="#edf6fa">17</text>
+<text x="934" y="184" text-anchor="middle" font-size="18" fill="#ffb276">19</text>
+<path d="M156 227 L600 227" stroke="#395061" stroke-width="1.5"/>
+<text x="70" y="233" text-anchor="middle" font-size="18" fill="#edf6fa">Δt + Δv</text>
+<path d="M378 227 L258.532 227" stroke="#ffb276" stroke-width="5"/>
+<circle cx="258.532" cy="227" r="6" fill="#ffb276"/>
+<text x="661" y="233" text-anchor="middle" font-size="17" fill="#ffb276">0.99785</text>
+<text x="782" y="233" text-anchor="middle" font-size="18" fill="#edf6fa">17</text>
+<text x="934" y="233" text-anchor="middle" font-size="18" fill="#ffb276">19</text>
+<path d="M43 299 L997 299" stroke="#395061" stroke-width="1"/>
+<text x="80" y="338" text-anchor="middle" font-size="19" fill="#bad3df">ΔΣ</text>
+<rect x="159" y="322" width="24" height="17" rx="3" fill="#395061"/>
+<text x="193" y="338" text-anchor="start" font-size="17" fill="#edf6fa">0</text>
+<rect x="286" y="322" width="24" height="17" rx="3" fill="#8fc1ff"/>
+<text x="320" y="338" text-anchor="start" font-size="17" fill="#edf6fa">−0.5</text>
+<rect x="413" y="322" width="24" height="17" rx="3" fill="#ffb276"/>
+<text x="447" y="338" text-anchor="start" font-size="17" fill="#edf6fa">−9.5</text>
+<rect x="540" y="322" width="24" height="17" rx="3" fill="#f797a1"/>
+<text x="574" y="338" text-anchor="start" font-size="17" fill="#edf6fa">−10</text>
+<rect x="667" y="322" width="24" height="17" rx="3" fill="#62dfcb"/>
+<text x="701" y="338" text-anchor="start" font-size="17" fill="#edf6fa">+0.5</text>
+<rect x="794" y="322" width="24" height="17" rx="3" fill="#cab6ff"/>
+<text x="828" y="338" text-anchor="start" font-size="17" fill="#edf6fa">+9.5</text>
+<text x="70" y="387" text-anchor="middle" font-size="18" fill="#edf6fa">Δt</text>
+<rect x="146" y="366" width="6" height="28" fill="#395061"/>
+<rect x="152" y="366" width="9" height="28" fill="#f797a1"/>
+<rect x="161" y="366" width="21" height="28" fill="#395061"/>
+<rect x="182" y="366" width="9" height="28" fill="#cab6ff"/>
+<rect x="191" y="366" width="498" height="28" fill="#395061"/>
+<rect x="689" y="366" width="9" height="28" fill="#62dfcb"/>
+<rect x="698" y="366" width="216" height="28" fill="#395061"/>
+<text x="966" y="387" text-anchor="middle" font-size="17" fill="#edf6fa">9/256</text>
+<text x="70" y="436" text-anchor="middle" font-size="18" fill="#edf6fa">Δv</text>
+<rect x="146" y="415" width="15" height="28" fill="#f797a1"/>
+<rect x="161" y="415" width="30" height="28" fill="#395061"/>
+<rect x="191" y="415" width="21" height="28" fill="#ffb276"/>
+<rect x="212" y="415" width="486" height="28" fill="#395061"/>
+<rect x="698" y="415" width="30" height="28" fill="#8fc1ff"/>
+<rect x="728" y="415" width="186" height="28" fill="#395061"/>
+<text x="966" y="436" text-anchor="middle" font-size="17" fill="#edf6fa">22/256</text>
+<text x="70" y="485" text-anchor="middle" font-size="18" fill="#edf6fa">Δt + Δv</text>
+<rect x="146" y="464" width="15" height="28" fill="#f797a1"/>
+<rect x="161" y="464" width="30" height="28" fill="#395061"/>
+<rect x="191" y="464" width="12" height="28" fill="#ffb276"/>
+<rect x="203" y="464" width="495" height="28" fill="#395061"/>
+<rect x="698" y="464" width="21" height="28" fill="#8fc1ff"/>
+<rect x="719" y="464" width="186" height="28" fill="#395061"/>
+<rect x="905" y="464" width="9" height="28" fill="#f797a1"/>
+<text x="966" y="485" text-anchor="middle" font-size="17" fill="#edf6fa">19/256</text>
+<path d="M146 502 L146 510" stroke="#bad3df" stroke-width="1.5"/>
+<text x="146" y="533" text-anchor="middle" font-size="17" fill="#bad3df">0</text>
+<path d="M338 502 L338 510" stroke="#bad3df" stroke-width="1.5"/>
+<text x="338" y="533" text-anchor="middle" font-size="17" fill="#bad3df">0.25</text>
+<path d="M530 502 L530 510" stroke="#bad3df" stroke-width="1.5"/>
+<text x="530" y="533" text-anchor="middle" font-size="17" fill="#bad3df">0.50</text>
+<path d="M722 502 L722 510" stroke="#bad3df" stroke-width="1.5"/>
+<text x="722" y="533" text-anchor="middle" font-size="17" fill="#bad3df">0.75</text>
+<path d="M914 502 L914 510" stroke="#bad3df" stroke-width="1.5"/>
+<text x="914" y="533" text-anchor="middle" font-size="17" fill="#bad3df">1</text>
+<text x="530" y="567" text-anchor="middle" font-size="18" fill="#edf6fa">φ (ms)</text>
+</g>
+</svg>

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Signal kommt eine Millisekunde später
+
+Bei [einer simulierten Landung](biology.de.md#eine-millisekunde-später) sank die Annäherungsgeschwindigkeit um weniger als einen Millimeter pro Sekunde. Das erste sensorische Signal kam eine Millisekunde später. Danach sendete der Fuß weniger Signale. Als wir das Messraster verschoben, verschwand der Unterschied in den Gesamtkosten bei 237 von 256 Versätzen.
+
+Das öffentliche Modell [lernt für jeden Fuß aus früheren Fehlern](research.de.md#erster-kontakt-nach-einem-tempowechsel), wie stark eine Korrektur zählen soll. Bei allen 18 bisherigen Astfolgen schnitt der gelernte Anteil besser ab als die Untergrenze allein. Beim ersten Kontakt mit veränderten Bahnen gewann die einfache Untergrenze. Die Anzeige zeigt beide Fehler. Die laufende Sitzung und die Flugentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Drei Signale vor dem nächsten Messwert
 
 Bei [einer simulierten Landung](biology.de.md#drei-signale-und-zwei-spätere-impulse) fehlte nach 21 ms noch der nächste Druckwert. Dennoch konnte das Modell schon vorhersagen, dass der Fuß bei 22 ms drei sensorische Signale aussenden würde. Für Aussendung und Ankunft standen mindestens neun Einheiten fest. Am Ende waren es zehn.

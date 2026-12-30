@@ -2620,6 +2620,63 @@ namespace Tunek
         }
         // Keep the 1 ms means unchanged while shifting packet boundaries.
         // Every sequence sees each speed and restitution combination once.
+        // A separate point geometry. Only pressure enters the sensory model.
+        // Shift the entry time and speed together, then hold each fixed in
+        // turn to distinguish a sampling effect from a change of load.
+        static void TransferContact(PlantarAfferents pads,double speed,double entryMs,
+            double restitution,int batch){
+            var impact=new HeatWaterBalance.YieldingContact(speed,-.15,1,restitution,.01025,.25,2);
+            pads.Clear();pads.Observe(0,new double[PlantarAfferents.Pads]);
+            for(int start=0;start<128;){
+                int width=batch==0?1:Math.Min(128-start,start==0?batch:32);
+                var packet=new double[width][];
+                for(int j=0;j<width;j++){
+                    double a=(start+j-32-entryMs)*.001;
+                    packet[j]=new double[PlantarAfferents.Pads];
+                    SetDigitLoad(packet[j],0,0,impact.SampleLoad(a,a+.001)/40);
+                }
+                if(!pads.ObserveBins(pads.Generation,start,1,packet))throw new Exception("Transfer bins");
+                start+=width;
+            }
+        }
+        static double[][] EntryTransferRows(){
+            var rows=new List<double[]>();
+            double[] rebound={.25,.5,1};
+            int pair=0;
+            for(int speed=170;speed<=330;speed+=10)
+            foreach(int nominal in new[]{4,7})foreach(double e in rebound)foreach(int packet in new[]{0,21}){
+                pair++;
+                foreach(int gain in new[]{0,-400,400}){
+                    var entry=SwitchedEntry(speed*nominal*.001,speed,0,gain,.003);
+                    if(entry[0]<=3||entry[0]>=10)throw new Exception("Entry outside interval");
+                    // Modes 1 and 2 are counterfactual controls. The neutral
+                    // contact and mode 3 follow the actual calculated path.
+                    for(int mode=gain==0?0:1;mode<=(gain==0?0:3);mode++){
+                        var pads=new PlantarAfferents(true);
+                        // Each probe starts with the same completed contacts.
+                        // No changed trajectory can teach another probe.
+                        for(int i=0;i<24;i++)TransferContact(pads,
+                            .175+.009*((i*7)%17),i%2==0?3.375:6.875,rebound[i%3],i%4==0?21:0);
+                        double t=(mode&1)!=0?entry[0]:nominal;
+                        double v=((mode&2)!=0?entry[1]:speed)*.001;
+                        var timing=pads.Bursts(0).Timing;
+                        long before=timing.Completed;
+                        TransferContact(pads,v,t,e,packet);
+                        var p=timing.Last.GetValueOrDefault();
+                        if(timing.Pending.HasValue||timing.Completed!=before+(p.Onset>0?1:0)||
+                           p.Onset>0&&(p.MinimumCost>p.Actual||p.AdaptiveCost<p.MinimumCost||
+                           p.BoundContext<4||p.Start<p.Onset||p.Age>=32))
+                            throw new Exception("Transfer timing");
+                        double refill=p.Actual*ReserveUnit/.75;
+                        rows.Add(new[]{(double)pair,speed,nominal,e,packet,gain,mode,t,v,before,
+                            p.Onset>0?p.Onset-32:0,p.Onset>0?p.Start-32:0,p.Examples,
+                            p.BoundContext,p.BoundSamples,p.BoundShare,p.WithRelays,p.MinimumOnly,
+                            p.WithBounds,p.AdaptiveCost,p.Actual,refill,refill*.625,-refill*.0625});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
         static double[][] BurstTimingRows(){return TimedContacts(false);}
         static double[][] PressureLagRows(){return TimedContacts(true);}
         static double[][] NextPressureRows(){return TimedContacts(true,true);}
@@ -2707,7 +2764,9 @@ namespace Tunek
                             p.FixedRelays,p.FixedCost,p.ExpectedRelays,p.WithRelays,timing.Compared,
                             timing.CalibratedMse,timing.WithRelaysMse,
                             p.MinSent,p.MaxSent,p.ExpectedSent,p.MinFourth,p.MaxFourth,p.ExpectedFourth,
-                            p.MinimumCost,p.WithBounds,timing.BoundedMse});
+                            p.MinimumCost,p.WithBounds,timing.BoundedMse,
+                            p.BoundContext,p.BoundSamples,p.BoundShare,p.MinimumOnly,p.AdaptiveCost,
+                            timing.MinimumOnlyMse,timing.AdaptiveMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -3059,6 +3118,7 @@ namespace Tunek
             var load=new double[PlantarAfferents.Pads];
             var left=pads.Bursts(0).Timing;
             var right=pads.Bursts(1).Timing;
+            HeatWaterBalance.BurstTiming.Estimate interrupted=default(HeatWaterBalance.BurstTiming.Estimate);
             for(int trial=0;trial<6;trial++){
                 pads.Clear();Array.Clear(load,0,load.Length);pads.Observe(0,load);
                 int t=0;
@@ -3068,7 +3128,11 @@ namespace Tunek
                 var open=right.Pending.Value;
                 var pressure=pads.Persistence(1).Pending.Value;
                 if((trial>0)!=open.Pressure.HasValue)throw new Exception("Pressure history");
-                if(trial==1)continue; // interrupt before either target arrives
+                if(trial==1){interrupted=open;continue;}
+                if(trial==2)Check(open.BoundContext<4&&open.BoundContext==interrupted.BoundContext&&
+                    open.Examples==interrupted.Examples&&open.BoundSamples==interrupted.BoundSamples&&
+                    open.BoundShare==interrupted.BoundShare&&open.AdaptiveCost==interrupted.AdaptiveCost,
+                    "Yarım kesilen temas ağırlığı, örnek sayısını veya sonraki tahmini değiştirmiyor");
                 if(trial>1&&(open.Pressure.Value.Examples!=trial-2||
                     open.Pressure.Value.Fraction!=pressure.Timed))throw new Exception("Unfinished burst learned");
                 int end=t+32;
@@ -3087,6 +3151,9 @@ namespace Tunek
                 SetDigitLoad(load,1,2,t>=40?1:0);
                 if(!pads.ObserveBins(pads.Generation,t,1,new[]{load}))throw new Exception("One bin");
             }
+            var bin=right.Last.Value;
+            Check(bin.BoundContext>=4&&bin.BoundSamples==0&&bin.BoundShare==.5,
+                "Aralık ortalaması düzeltme payını önceki nokta örneklerinden almıyor");
             Check(!right.Last.Value.Pressure.HasValue&&right.PressureCompared==3,
                 "Nokta ölçümlerinden öğrenilen maliyet aralık ortalamasına taşınmıyor");
         }
@@ -3097,7 +3164,9 @@ namespace Tunek
             double e0=0,e1=0,e2=0;
             int pairs=0,shortened=0,resolved=0;
             double original=0,revised=0,bounded=0;
-            int one=0,changed=0;
+            int one=0,changed=0,priorUpdates=0,up=0,down=0;
+            double floorLoss=0,learnedLoss=0;
+            var products=new double[4,3];
             double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
             int n=0,lower=0,higher=0;
             foreach(var r in PressureClockRows()){
@@ -3105,6 +3174,7 @@ namespace Tunek
                     x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;
                     weight=cross=target=squared=rhs=e0=e1=e2=0;samples=0;seen=0;
                     original=revised=bounded=0;pairs=0;
+                    floorLoss=learnedLoss=0;Array.Clear(products,0,products.Length);
                 }
                 if(r[26]>0){
                     double current=r[27]+.5*(r[36]-r[38]);
@@ -3126,6 +3196,25 @@ namespace Tunek
                     bounded+=(estimate-r[28])*(estimate-r[28]);
                     if(!Near(r[49],r[37]+price*r[43]+.5*r[46])||!Near(r[50],estimate)||
                        !Near(r[51],bounded/pairs))throw new Exception("Bounded prediction");
+                    // Compute directly in signal units, before seeing this outcome.
+                    int context=(int)r[24]+(r[43]>0||r[46]>0?2:0);
+                    double share=Math.Min(1,Math.Max(0,(4.5+products[context,0])/(9+products[context,1])));
+                    double floor=Math.Max(r[49],r[39]),difference=r[50]-floor;
+                    double adapted=(1-share)*floor+share*r[50];
+                    floorLoss+=(floor-r[28])*(floor-r[28]);
+                    learnedLoss+=(adapted-r[28])*(adapted-r[28]);
+                    if(r[52]!=context+4||r[53]!=products[context,2]||!Near(r[54],share)||
+                       !Near(r[55],floor)||!Near(r[56],adapted)||r[56]<r[49]||
+                       !Near(r[57],floorLoss/pairs)||!Near(r[58],learnedLoss/pairs))
+                        throw new Exception("Signal calibration");
+                    if(Math.Abs(difference)>3e-12){
+                        if(r[53]>0)priorUpdates++;
+                        if(share>.5)up++;
+                        if(share<.5)down++;
+                        products[context,0]+=difference*(r[28]-floor);
+                        products[context,1]+=difference*difference;
+                        products[context,2]++;
+                    }
                     if(!Near(current,estimate))changed++;
                     if(r[7]-r[6]==31&&r[43]==r[44]){
                         if(!Near(estimate,r[28]))throw new Exception("Final tick");
@@ -3166,6 +3255,8 @@ namespace Tunek
                 }
                 n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
             }
+            Check(priorUpdates>0&&up>0&&down>0,
+                "Hareketli dalda düzeltmenin payı, yalnız önceki farklı tahminlerin hatasıyla iki yönde de değişiyor");
             Check(one>0&&changed>0,
                 "Hareketli dalda son adımın sinyal sayısı kesinleşirse tahmin ölçümle uyuşuyor");
             Check(shortened>0&&resolved>0,

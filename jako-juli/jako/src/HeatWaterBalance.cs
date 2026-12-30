@@ -924,6 +924,10 @@ namespace Tunek
                 internal double FixedCost {get{return 2*Incoming+.5*FixedRelays;}}
                 internal int MinSent,MaxSent,MinFourth,MaxFourth;
                 internal double ExpectedSent,ExpectedFourth,WithBounds;
+                internal double MinimumOnly {get{return Math.Max(MinimumCost,WithRelays);}}
+                internal int BoundContext;
+                internal long BoundSamples;
+                internal double BoundShare,AdaptiveCost;
                 // Even if the arrival falls outside the window, the
                 // emission itself is still charged inside it.
                 internal bool IncludesFourth {get{return Age<LastEmission;}}
@@ -1060,6 +1064,13 @@ namespace Tunek
             internal double TimedMse {get;private set;}
             internal double WithRelaysMse {get;private set;}
             internal double BoundedMse {get;private set;}
+            // One calibration per foot, input format, pressure state at the
+            // first rising relay pulse and presence of an unavoidable event.
+            // Keep only error products and the number of informative outcomes.
+            readonly ForecastCalibration[] blends=new ForecastCalibration[8];
+            readonly long[] evidence=new long[8];
+            internal double MinimumOnlyMse {get;private set;}
+            internal double AdaptiveMse {get;private set;}
             internal void Interrupt(){Pending=Last=null;}
             // Use the very same pooling and lag weights for every term
             // removed from the historical prediction.
@@ -1105,6 +1116,15 @@ namespace Tunek
                 double fourth=Limit(p.ExpectedFourth,p.MinFourth,p.MaxFourth);
                 p.WithBounds=Math.Max(p.MinimumCost,p.WithRelays+
                     p.FirstPrice*(sent-p.ExpectedSent)+.5*(fourth-p.ExpectedFourth));
+                // Resolving one tick can overstate the *total* if it shifts
+                // activity from later in the window. Both estimates retain
+                // the known minimum. Freeze the weight before any feedback.
+                p.BoundContext=(pads.MeanInput?4:0)+(loaded?1:0)+
+                    (p.MinSent>0||p.MinFourth>0?2:0);
+                p.BoundSamples=evidence[p.BoundContext];
+                var blend=blends[p.BoundContext];
+                p.BoundShare=blend.Share;
+                p.AdaptiveCost=Math.Max(p.MinimumCost,blend.Predict(p.MinimumOnly,p.WithBounds));
                 Pending=p;
             }
             internal void Advance(PlantarAfferents pads,int foot){
@@ -1127,6 +1147,11 @@ namespace Tunek
                     WithRelaysMse+=(error*error-WithRelaysMse)/Compared;
                     double bounded=p.Actual-p.WithBounds;
                     BoundedMse+=(bounded*bounded-BoundedMse)/Compared;
+                    double baseline=p.Actual-p.MinimumOnly,adapted=p.Actual-p.AdaptiveCost;
+                    MinimumOnlyMse+=(baseline*baseline-MinimumOnlyMse)/Compared;
+                    AdaptiveMse+=(adapted*adapted-AdaptiveMse)/Compared;
+                    if(blends[p.BoundContext].Learn(p.MinimumOnly,p.WithBounds,p.Actual,3))
+                        evidence[p.BoundContext]++;
                     EqualMse+=(e*e-EqualMse)/Compared;
                     // Scale by the modeled cost of one emission and its
                     // arrival. Never bill the prediction to the body.

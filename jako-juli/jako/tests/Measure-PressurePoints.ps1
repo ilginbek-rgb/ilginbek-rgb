@@ -1,6 +1,6 @@
 # Synthetic point samples only, using the default tissue path in an isolated build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost,[switch]$BoundedCost,[switch]$AdditionalRates)
-if ($AdditionalRates) { $BoundedCost = $true }
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost,[switch]$BoundedCost,[switch]$AdditionalRates,[switch]$LearnedCost)
+if ($AdditionalRates -or $LearnedCost) { $BoundedCost = $true }
 if ($BoundedCost) { $RelayCost = $true }
 if ($RelayCost) { $PressureCost = $true }
 if ($PressureCost) { $Cadence = $true }
@@ -120,6 +120,17 @@ foreach ($plan in $plans) {
             }
             $row.MinimumCost = if ($null -ne $cost) { $cost.GetType().GetProperty('MinimumCost',$flags).GetValue($cost,$null) }
             $row.BoundedMse = if ($row.CostCompared) { $timing.GetType().GetProperty('BoundedMse',$flags).GetValue($timing,$null) }
+        }
+        if ($LearnedCost) {
+            foreach ($name in 'BoundContext','BoundSamples','BoundShare','MinimumOnly','AdaptiveCost') {
+                $row[$name] = if ($row.CostExamples) {
+                    if ($name -eq 'MinimumOnly') { $cost.GetType().GetProperty($name,$flags).GetValue($cost,$null) }
+                    else { $cost.GetType().GetField($name,$flags).GetValue($cost) }
+                }
+            }
+            foreach ($name in 'MinimumOnlyMse','AdaptiveMse') {
+                $row[$name] = if ($row.CostCompared) { $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null) }
+            }
         }
         [pscustomobject]$row
     }

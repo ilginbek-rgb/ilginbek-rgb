@@ -409,6 +409,10 @@ namespace Tunek
                     " · İlk röle atımlarını sinapslardan hesaplayınca {3:0.00}"+
                     " · Sonraki basıncın olası etkisiyle {4:0.00}",
                     a.Matched,a.LagMse,a.CalibratedMse,a.WithRelaysMse,a.BoundedMse);
+                if(a.Compared>0)line+=string.Format(Tr,
+                    "\n{0} ayak · Aynı tahminlerde ortalama kare hata · Yalnız alt sınır {1:0.00}"+
+                    " · Düzeltmenin payını geçmiş hatalardan öğrenince {2:0.00}",
+                    foot==0?"Sol":"Sağ",a.MinimumOnlyMse,a.AdaptiveMse);
                 if(a.PressureCompared>0)line+=string.Format(Tr,
                     "\n{0} ayak · Kalan sinyal maliyeti · Aynı {1} tahminde ortalama kare hata"+
                     " · Zamanlama {2:0.00} · Ortalama sapma düzeltilince {3:0.00}"+
