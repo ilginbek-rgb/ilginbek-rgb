@@ -363,6 +363,9 @@ namespace Tunek
                     get{return Math.Max(0,Math.Min(1,(.03125+cross)/(.0625+square)));}
                 }
                 internal bool Contrasts {get{return square>1e-24;}}
+                internal double SignedWithPrior(double prior){
+                    return Math.Max(-1,Math.Min(1,(prior+cross)/(1+square)));
+                }
                 internal double WithPrior(double prior){
                     return Math.Max(0,Math.Min(1,(prior+cross)/(1+square)));
                 }
@@ -435,7 +438,11 @@ namespace Tunek
             // by word. Freeze its share before seeing any return outcome.
             readonly Dictionary<int,Fit> targetUse=new Dictionary<int,Fit>();
             Fit useEvidence;
-            double targetLoss,useLoss,useShare;
+            double targetLoss,useLoss,useShare,signedLoss;
+            bool opposing;
+            internal double LastSignedLoss {get;private set;}
+            internal double SignedError {get;private set;}
+            internal long OpposingWindows {get;private set;}
             internal double TargetShare(int cue){
                 Fit f;targetUse.TryGetValue(cue,out f);return f.Transfer;
             }
@@ -449,13 +456,22 @@ namespace Tunek
             internal double SharedError {get;private set;}
             internal double LastTargetLoss {get;private set;}
             internal double TargetWeight(int kind){
+                return Math.Max(0,SignedTargetWeight(kind));
+            }
+            // Only observations of this word and target can make the
+            // coefficient negative. The common prior is nonnegative.
+            // A negative coefficient can oppose either a rise or a fall.
+            internal double SignedTargetWeight(int kind){
                 Fit local;byTarget.TryGetValue((long)pendingBatch.cue*Kinds+kind,out local);
-                return local.WithPrior(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own));
+                return local.SignedWithPrior(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own));
             }
             void LearnTargets(int n){
                 if(updates.Count!=n)return;
                 LastTargetLoss=targetLoss/n;
                 TargetWindows++;
+                LastSignedLoss=signedLoss/n;
+                SignedError+=(LastSignedLoss-SignedError)/TargetWindows;
+                if(opposing)OpposingWindows++;
                 TargetError+=(LastTargetLoss-TargetError)/TargetWindows;
                 SharedError+=(pendingBatch.recentMixLoss/n-SharedError)/TargetWindows;
                 LastShare=useShare;LastAdaptiveLoss=useLoss/n;
@@ -536,7 +552,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                updates.Clear();targetLoss=useLoss=0;
+                updates.Clear();targetLoss=useLoss=signedLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
                 bool known=byCue.TryGetValue(cue,out prior);
@@ -577,7 +593,11 @@ namespace Tunek
                 bool hit=outcome.Value;
                 if(kind>0&&kind<Kinds&&pendingBatch.cue<0){
                     var u=new TargetUpdate{Key=(long)pendingBatch.cue*Kinds+kind};
-                    double individual=scene+TargetWeight(kind)*(word-scene);
+                    double gain=SignedTargetWeight(kind);
+                    double individual=scene+Math.Max(0,gain)*(word-scene);
+                    double reverse=Math.Max(0,Math.Min(1,scene+gain*(word-scene)));
+                    signedLoss+=Loss(reverse,hit);
+                    if(Math.Abs(reverse-individual)>1e-12)opposing=true;
                     u.Evidence.Add(word,scene,hit);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);

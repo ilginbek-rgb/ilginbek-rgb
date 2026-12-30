@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Temastan sonra ne kadar hareket kalıyor?
+
+[Güvercinlerin inişlerinde](https://pubmed.ncbi.nlm.nih.gov/9817828/) yaklaşma enerjisi ve dala uygulanan kuvvet değişiyordu. [Küçük papağanlardaki ölçümlerde](https://elifesciences.org/articles/46415) önce bacaklar hareketi yavaşlattı, ardından parmaklar tutuşu sağlamlaştırdı. İlk anı ayrı inceleyebiliyoruz. [Önceki hesapta](#temas-dalın-hızını-değiştirirse) bağıl hareket temasta duruyordu. Şimdi `e` katsayısı, yaklaşma hızının ne kadarının ayrılma hızı olarak kaldığını belirtiyor.
+
+| Eşit kütleler, ilk hızlar kuş +0,15 m/s ve dal −0,15 m/s | Kuşun son hızı (m/s) | Dalın son hızı (m/s) | Dağılan enerji (kuşun kilogramı başına J) |
+|---:|---:|---:|---:|
+| e = 0 | 0 | 0 | 0,02250 |
+| e = 0,25 | −0,0375 | +0,0375 | 0,02109 |
+| e = 0,50 | −0,0750 | +0,0750 | 0,01688 |
+| e = 1 | −0,1500 | +0,1500 | 0 |
+
+Dışarıdan kuvvet almayan bu modelde momentum korunuyor. Dağılan enerji `1 − e²` ile orantılı. e = 0,50 iken enerjinin dörtte birinin kuşta ısıya dönüştüğünü varsayarsak 0,004219 J/kg elde ediyoruz. 2 J/mg kabulüyle bunun buharlaşma eşdeğeri 0,002109 mg/kg. [Hesap](src/HeatWaterBalance.cs) Jako’nun suyunu veya enerjisini azaltmıyor.
+
+[`-Rebound` ile verileri çıkar](tests/Measure-SupportEdge.ps1). İki dal hızının ve dört örnek katsayının her birleşiminde 4.770 bağıl hız aralığı kullandık. Ayrılma hızının sıfır olması dalın kavrandığını kanıtlamıyor. Afrika grileri için bir sekme katsayısı belirlemedik. Ayakların temastan sonraki hareketleri bu hesabın dışında.
+
 ## Temas dalın hızını değiştirirse
 
 [Önceki hesapta](#dal-kuşa-enerji-aktardığında) dalın hızı sabit tutuluyordu. Bu kez destek temas boyunca serbestçe kayabiliyor. +0,15 m/s hızla yaklaşan kuş, −0,15 m/s hızla gelen destekle karşılaşıyor. Kütleleri eşitse ve temasta birlikte hareket etmeye başlarlarsa ikisi de duruyor. Kuşun her kilogramı için iki taraf da 0,01125 J kaybediyor. Toplam **0,0225 J/kg** enerji dağılıyor. Aynı yaklaşma hızında, desteğin hızı sabit tutulduğunda bu değer 0,045 J/kg idi.

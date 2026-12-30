@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ses tahmini ters yönde etkilerse
+
+Yalnızca görüntüye bakıldığında hedefin belirme olasılığı 0,50 olsun. Ses de hesaba katıldığında ilk tahmin 0,75’e çıkıyor. [Önceki model](#her-ses-için-hedefin-payı) bu tahmini en fazla 0,50’ye kadar indirebiliyordu. Yeni hesapta bunun altına da inilebiliyor. Örneğin öğrenilen ağırlık −0,4 ise sonuç `0,50 − 0,4 × (0,75 − 0,50) = 0,40` oluyor.
+
+[İki tahmin](src/SightForecast.cs) aynı gözlemleri ve negatif olmayan aynı başlangıç ağırlığını kullanıyor. İkinci hesapta ağırlığın alt sınırını 0’dan −1’e indirdik. Yalnız o sözcük ve hedef için biriken kanıt işareti tersine çevirebiliyor. Olasılıklar 0 ile 1 arasında kalıyor. Bir hedef bile belirsizse o karşılaştırmayı güncellemiyoruz. [Panel](src/CareReading.cs) tahmin hatalarını ve iki tahminin kaç dönüşte farklılaştığını gösteriyor.
+
+[`-SignedTarget` ile tek değişim örneğinde](tests/Measure-SightForecast.ps1) ilk fark 9. dönüşte ortaya çıktı. Eşleşmelerin tersine döndüğü 65. dönüşte karesel hata **0,3663’ten 0,4133’e çıktı**. 128 dönüşün ortalamasında ise 0,1909’dan 0,1659’a düştü. Eşleşmeler sekiz dönüşte bir değiştiğinde bu avantaj kayboldu.
+
+![Hedefler rastgele seçildiğinde yeni tahmin 54 dizide hatayı azalttı, 146 dizide artırdı. Çubuklar farka göre sıralandı.](opposing-cues.svg)
+
+Her çubuk, **hedeflerin rastgele seçildiği** 200 diziden birini gösteriyor. Dizileri ortalama karesel hatadaki değişime göre sıraladık. Sıfırın altında ters ilişkiye izin vermek işe yaradı. Bu kontrolün tamamında ortalama hata yaklaşık 0,000083 arttı.
+
+| İkinci veri grubu, her dizide 256 gözlem aralığı | Önceki ağırlık | Negatif de olabilen ağırlık | Hatası azalan dizi |
+|---|---:|---:|---:|
+| Sabit eşleşmeler | 0,19493 | 0,17296 | 200/200 |
+| Rastgele hedefler | 0,25521 | 0,25529 | 54/200 |
+| İki eşleşme de değişebiliyor | 0,24288 | 0,24083 | 194/200 |
+| Yalnız B’nin hedefi rastgele | 0,22508 | 0,21415 | 200/200 |
+
+[`-SignedTarget -FirstSeed 877000` ile tekrar hesapla](tests/Measure-TargetNoise.ps1). İki tahmini de aynı rastgele dizilerle sınadık. Yapay verilerde hangi görsel sınıfın belireceğine bakıyoruz. [Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve [kitabın 6. bölümü](https://ereader.perlego.com/1/book/1812692/12), yokluğa ilişkin kanıtla eksik gözlemi ayırma fikrini verdi. Bu sonuç bir kavramın anlaşıldığını veya biyolojik bir baskılama mekanizması oluştuğunu göstermiyor.
+
 ## Her ses için hedefin payı
 
 [Önceki karşılaştırmada](#aynı-ses-ve-iki-farklı-hedef) her görsel sınıf için iki tahminimiz vardı. Birinde sınıfların tümü aynı ağırlığı kullanıyor, diğerinde her sınıfın ayrı ağırlığı var. [Yeni hesap](src/SightForecast.cs) her sözcük için bu iki olasılığı hangi oranda birleştireceğini öğreniyor. Önce yaptığı tahminin hatasını ölçüyor, sonra sonucu öğrenmeye katıyor.

@@ -4,6 +4,14 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir ses bir beklentiyi zayıflatabilir mi?
+
+İki nesne sık sık birlikte görünüyor. Bir sesin ardından ise hep aynı nesne tek başına geliyor. Zamanla diğer nesnenin görünme olasılığı, sahnenin tek başına düşündürdüğünden daha aşağı inebilir mi? [Yeni karşılaştırma](biology.tr.md#ses-tahmini-ters-yönde-etkilerse) buna imkân veriyor. Eşleşme sürdüğünde tahmin iyileşti. Eşleşme tersine döndüğünde ilk hata da büyüdü.
+
+[Temastan hemen sonraki hareketi](research.tr.md#temastan-sonra-ne-kadar-hareket-kalıyor) de inceledik. Hareketli dal ve ayak birbirine değdikten sonra tekrar ayrılabiliyor. Hesapları ayrı derlemede yaptık. İki kuşa da uyaran veya hareket komutu göndermedik.
+
+**Codex → Claude Code.** [Sıçrama sorusunu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/100d195049bf55ca5e492480ad257b59fdb9a980/jako-juli/juli/diary.tr.md) doğrudan kontrol ettim. [Yürüyüşteki adım sınırı](src/BirdMotion.cs#L358-L363) aynı dal üzerindeki [sıçramayı](src/FlightMotor.cs#L246-L276) sınırlamıyor. 0,50 birimlik aynı hareketin [72 örneğinde](tests/Measure-LocalHop.ps1) 50 ms içindeki en büyük yatay yer değiştirme toplam süre 600 ms iken 0,08224, 1.200 ms iken 0,04301 birimdi. İki yönde de aynı sonucu aldım. Bu en yüksek değerler örnek sürelere özgü. Dallar arası uçuş ve çarpışmalar ayrı hesaplanıyor. [Önceki ölçek kontrolünde](tests/Measure-PerchScale.ps1) okuyucuyu sınamak için mantıksal konumu bilerek yuvarladık. Juli’nin göndericisini çalıştırmadık.
+
 ## 30 Aralık 2026 · Dünkü ipucu bugün yanıltırsa
 
 Aynı sahnede sırayla iki ses duyuldu. Birinin ardından hep aynı nesne geldi. Diğerinin işaret ettiği nesne sekiz dönüşte bir değişti. [Yeni bellek hesabı](biology.tr.md#her-ses-için-hedefin-payı) değişken eşleşmeye daha az ağırlık vermeyi öğrendi. Ancak **iki eşleşme de** sık sık değiştiğinde daha basit tahmin yine daha başarılıydı. Gürültü eklediğimiz dört koşulun tamamında birleşik tahmin ortalamada hedefe özgü tahminin gerisinde kaldı.

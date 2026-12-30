@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn ein Hinweis in die andere Richtung weist
+
+Angenommen, die Szene allein ergibt eine Wahrscheinlichkeit von 0,50 für ein Ziel. Mit Laut liegt die erste Schätzung bei 0,75. [Das bisherige Modell](#wie-viel-gewicht-bekommt-das-einzelne-ziel) konnte diese Schätzung auf 0,50 senken. Der neue Vergleich lässt auch niedrigere Werte zu. Ein gelerntes Gewicht von −0,4 ergäbe `0,50 − 0,4 × (0,75 − 0,50) = 0,40`.
+
+[Beide Schätzungen](src/SightForecast.cs) verwenden dieselben Beobachtungen und dasselbe nichtnegative Anfangsgewicht. Bei der zweiten haben wir die Untergrenze des Gewichts von 0 auf −1 gesenkt. Nur Erfahrungen mit diesem Wort und diesem Ziel können das Vorzeichen umkehren. Die Wahrscheinlichkeit bleibt zwischen null und eins. Eine unklare Sichtung setzt die gesamte Aktualisierung aus. [Die Anzeige](src/CareReading.cs) nennt die Fehler und zählt die Durchgänge, in denen sich beide Vorhersagen unterschieden.
+
+[Beim einmaligen Wechsel mit `-SignedTarget`](tests/Measure-SightForecast.ps1) gab es den ersten Unterschied in Durchgang 9. Als die Zuordnung in Durchgang 65 wechselte, **stieg der quadratische Fehler von 0,3663 auf 0,4133**. Im Mittel über 128 Durchgänge sank er von 0,1909 auf 0,1659. Bei einem Wechsel alle acht Durchgänge verschwand der Vorteil.
+
+![Bei zufälligen Zielen sank der Fehler in 54 Läufen und stieg in 146. Die Balken sind nach der Differenz sortiert.](opposing-cues.svg)
+
+Jeder Balken steht für einen von 200 Läufen mit **zufällig gewählten Zielen**. Die Reihenfolge folgt der Änderung des mittleren quadratischen Fehlers. Unter null half der mögliche Vorzeichenwechsel. Im Mittel erhöhte er den Fehler in dieser Kontrolle um etwa 0,000083.
+
+| Zweite Gruppe, 256 Zeitfenster je Lauf | Bisheriges Gewicht | Mit Vorzeichenwechsel | Läufe mit kleinerem Fehler |
+|---|---:|---:|---:|
+| Stabile Zuordnungen | 0,19493 | 0,17296 | 200/200 |
+| Zufällige Ziele | 0,25521 | 0,25529 | 54/200 |
+| Beide Zuordnungen können wechseln | 0,24288 | 0,24083 | 194/200 |
+| Nur das Ziel von B ist zufällig | 0,22508 | 0,21415 | 200/200 |
+
+[Wiederholen mit `-SignedTarget -FirstSeed 877000`](tests/Measure-TargetNoise.ps1). Beide Schätzungen erhalten jeweils dieselbe Zufallsfolge. Die künstlichen Daten prüfen die Vorhersage visueller Klassen. [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) und [Kapitel 6](https://ereader.perlego.com/1/book/1812692/12) gaben den Anstoß, beobachtete Abwesenheit und fehlende Beobachtungen zu trennen. Der Test belegt weder Begriffsverständnis noch einen biologischen Hemmungsmechanismus.
+
 ## Wie viel Gewicht bekommt das einzelne Ziel?
 
 [Beim letzten Vergleich](#wenn-zwei-ziele-sich-trennen) hatten wir zwei Vorhersagen für jede visuelle Klasse. Eine nutzt ein gemeinsames Gewicht für alle Klassen. Die andere verwendet für jede Klasse ein eigenes Gewicht. [Das neue Modell](src/SightForecast.cs) lernt für jedes Wort, in welchem Verhältnis es die beiden Wahrscheinlichkeiten mischen soll. Es bewertet zuerst die Vorhersage und lernt erst danach aus dem Ergebnis.

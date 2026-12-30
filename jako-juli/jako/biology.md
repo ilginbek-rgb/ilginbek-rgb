@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When a clue points the other way
+
+Suppose a scene predicts a target with probability 0.50. Adding the sound initially suggests 0.75. [The earlier model](#how-much-should-each-sound-rely-on-the-target) could reduce that estimate to 0.50. The new comparison can go below it. A learned weight of −0.4 would give `0.50 − 0.4 × (0.75 − 0.50) = 0.40`.
+
+The [two estimates](src/SightForecast.cs) use the same observations and the same nonnegative starting weight. We changed the allowed lower bound from 0 to −1 for the second estimate. Only evidence from this word and target can reverse the sign. We keep probabilities between zero and one. An unresolved sighting withholds the whole update. The [panel](src/CareReading.cs) reports prediction errors and counts returns where the forecasts actually differed.
+
+In the [single reversal](tests/Measure-SightForecast.ps1) with `-SignedTarget`, the first difference appeared on return 9. At the switch on return 65, squared error **rose from 0.3663 to 0.4133**. Across all 128 returns the mean fell from 0.1909 to 0.1659. Switching every eight returns erased that advantage.
+
+![For random targets, the new forecast reduced error in 54 runs and increased it in 146. Bars sorted by difference.](opposing-cues.svg)
+
+Each bar represents one of 200 runs with **random targets**, ordered by the change in mean squared error. Below zero, allowing the sign to reverse helped. The average cost in this control was small, about +0.000083.
+
+| Second set of seeds, 256 windows per run | Earlier weight | Signed weight | Runs with lower error |
+|---|---:|---:|---:|
+| Stable associations | 0.19493 | 0.17296 | 200/200 |
+| Random targets | 0.25521 | 0.25529 | 54/200 |
+| Both associations may switch | 0.24288 | 0.24083 | 194/200 |
+| Only B has a random target | 0.22508 | 0.21415 | 200/200 |
+
+[Replay](tests/Measure-TargetNoise.ps1) with `-SignedTarget -FirstSeed 877000`. The two estimates share each random sequence. These synthetic runs test forecasts of visual classes. [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapter 6](https://ereader.perlego.com/1/book/1812692/12) motivated distinguishing evidence of absence from missing evidence. The test establishes neither conceptual understanding nor a biological inhibitory mechanism.
+
 ## How much should each sound rely on the target?
 
 [The last comparison](#when-two-targets-part-company) left us with two forecasts for each visible class. One uses a common weight across classes. The other gives each class a separate weight. The [new estimator](src/SightForecast.cs) learns how to combine their probabilities for each word. It scores the combination before learning from the outcome.

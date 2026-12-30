@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie viel Bewegung bleibt nach dem Kontakt?
+
+[Bei Tauben](https://pubmed.ncbi.nlm.nih.gov/9817828/) variierten Anflugenergie und Landekraft. [Bei Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) fingen die Beine zunächst den Stoß ab, bevor die Zehen den Griff sicherten. Wir können den ersten Augenblick getrennt untersuchen. In der [vorigen Rechnung](#wenn-der-ast-beim-kontakt-nachgibt) endete die Relativbewegung beim Kontakt. Nun beschreibt die Stoßzahl `e`, mit welchem Anteil der Annäherungsgeschwindigkeit sich beide Körper wieder voneinander entfernen.
+
+| Gleiche Massen, anfangs Vogel +0,15 m/s und Ast −0,15 m/s | Vogel danach (m/s) | Ast danach (m/s) | Dissipierte Energie (J/kg Vogelmasse) |
+|---:|---:|---:|---:|
+| e = 0 | 0 | 0 | 0,02250 |
+| e = 0,25 | −0,0375 | +0,0375 | 0,02109 |
+| e = 0,50 | −0,0750 | +0,0750 | 0,01688 |
+| e = 1 | −0,1500 | +0,1500 | 0 |
+
+In diesem abgeschlossenen Modell bleibt der Impuls erhalten. Die dissipierte Energie ist proportional zu `1 − e²`. Nehmen wir für e = 0,50 an, dass ein Viertel davon im Vogel zu Wärme wird, ergeben sich 0,004219 J/kg. Bei 2 J/mg entspricht das 0,002109 mg/kg Verdunstung. [Die Rechnung](src/HeatWaterBalance.cs) zieht Jako weder Wasser noch Energie ab.
+
+[Export mit `-Rebound`](tests/Measure-SupportEdge.ps1). Wir haben für jede Kombination aus zwei Astgeschwindigkeiten und vier beispielhaften Stoßzahlen 4.770 Relativgeschwindigkeitsbereiche verwendet. Eine Trennungsgeschwindigkeit von null kann keinen sicheren Griff bestätigen. Wir haben keine Stoßzahl für Graupapageien bestimmt. Spätere Bewegungen der Füße sind hier ausgeklammert.
+
 ## Wenn der Ast beim Kontakt nachgibt
 
 [In der vorigen Rechnung](#wenn-der-ast-energie-liefert) behielt der Ast seine vorgegebene Geschwindigkeit bei. Diesmal kann er während des Kontakts frei gleiten. Ein Vogel mit +0,15 m/s trifft auf eine Stütze mit −0,15 m/s. Bei gleichen Massen und gemeinsamem Endtempo kommen beide zum Stillstand. Beide verlieren jeweils 0,01125 J pro kg Vogelmasse. Insgesamt gehen **0,0225 J/kg** an Bewegungsenergie verloren. Bei vorgeschriebenem Stützentempo waren es bei derselben Annäherungsgeschwindigkeit 0,045 J/kg.

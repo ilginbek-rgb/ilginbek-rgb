@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much motion remains after contact?
+
+[Pigeon landings](https://pubmed.ncbi.nlm.nih.gov/9817828/) varied in approach energy and force. In [Pacific parrotlets](https://elifesciences.org/articles/46415), the feet absorbed momentum before the toes secured the grip. We can examine the first instant separately. The [previous calculation](#what-if-the-branch-can-move-after-contact) stopped relative motion at impact. Now a coefficient `e` specifies the fraction of closing speed retained as separation speed.
+
+| Equal masses, bird initially +0.15 m/s, branch −0.15 m/s | Bird after (m/s) | Branch after (m/s) | Energy dissipated (J/kg of bird) |
+|---:|---:|---:|---:|
+| e = 0 | 0 | 0 | 0.02250 |
+| e = 0.25 | −0.0375 | +0.0375 | 0.02109 |
+| e = 0.50 | −0.0750 | +0.0750 | 0.01688 |
+| e = 1 | −0.1500 | +0.1500 | 0 |
+
+In this isolated model, momentum is conserved. The energy available for dissipation scales with `1 − e²`. At e = 0.50, assuming a quarter becomes heat in the bird gives 0.004219 J/kg. At 2 J/mg that corresponds to 0.002109 mg/kg of evaporation. The [calculation](src/HeatWaterBalance.cs) charges no water or energy to Jako.
+
+[Export with `-Rebound`](tests/Measure-SupportEdge.ps1). We used 4,770 relative speed ranges at each of two branch speeds and four illustrative coefficients. A zero separation speed cannot confirm grip. These examples do not estimate restitution for African greys or model what the feet do next.
+
 ## What if the branch can move after contact?
 
 [In the previous calculation](#when-the-branch-supplies-energy) the branch held a prescribed speed. This time it slides freely during contact. A bird approaching at +0.15 m/s meets a support moving at −0.15 m/s. If their masses are equal and they stick, both come to rest. Each loses 0.01125 J per kg of bird. Together they dissipate **0.0225 J/kg**. The prescribed-speed example at the same closing speed gave 0.045 J/kg.

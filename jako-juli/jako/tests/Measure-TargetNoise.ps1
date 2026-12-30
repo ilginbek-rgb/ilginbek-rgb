@@ -1,6 +1,7 @@
 # Windows PowerShell 5.1. Replay directly into the estimator of a
 # separate public test build. No camera, microphone, bird or files used as input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,
+    [switch]$SignedTarget, [ValidateRange(0,2147483447)][int]$FirstSeed = 177000)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
@@ -12,7 +13,7 @@ $finish = $type.GetMethod('Complete',$flags)
 $first = [object[]]@(41,0.75,0.75,0.5,0.5,$false)
 $second = [object[]]@(42,0.75,0.75,0.5,0.5,$false)
 foreach ($pattern in 'Stable','Random','BothChange','OnlyBRandom') {
-    for ($seed = 177000; $seed -lt 177200; $seed++) {
+    for ($seed = $FirstSeed; $seed -lt ($FirstSeed + 200); $seed++) {
         $fit = [Activator]::CreateInstance($type,$true)
         $rng = [Random]::new($seed)
         $normal = $true
@@ -37,7 +38,7 @@ foreach ($pattern in 'Stable','Random','BothChange','OnlyBRandom') {
             $null = $observe.Invoke($fit, $second)
             $null = $finish.Invoke($fit, $null)
         }
-        [pscustomobject]@{
+        $result = [ordered]@{
             Pattern = $pattern
             Seed = $seed
             Complete = $type.GetProperty('TargetWindows',$flags).GetValue($fit)
@@ -45,5 +46,10 @@ foreach ($pattern in 'Stable','Random','BothChange','OnlyBRandom') {
             TargetError = $type.GetProperty('TargetError',$flags).GetValue($fit)
             AdaptiveError = $type.GetProperty('AdaptiveError',$flags).GetValue($fit)
         }
+        if ($SignedTarget) {
+            $result.SignedError = $type.GetProperty('SignedError',$flags).GetValue($fit)
+            $result.OpposingWindows = $type.GetProperty('OpposingWindows',$flags).GetValue($fit)
+        }
+        [pscustomobject]$result
     }
 }

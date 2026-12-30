@@ -935,7 +935,8 @@ namespace Tunek
         }
         static double[][] TargetGainRows(){return TargetSeries(false);}
         static double[][] AdaptiveTargetRows(){return TargetSeries(true);}
-        static double[][] TargetSeries(bool adaptive){
+        static double[][] SignedTargetRows(){return TargetSeries(true,true);}
+        static double[][] TargetSeries(bool adaptive,bool signed=false){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
             foreach(bool mirror in new[]{false,true})for(int mode=0;mode<(adaptive?8:5);mode++){
@@ -958,11 +959,17 @@ namespace Tunek
                     if(adaptive){
                         if(other!=fit.TargetShare(cue==-1?-4:-1)||(hidden?fit.TargetShare(cue):fit.LastShare)!=before)
                             throw new Exception("Target share changed early or crossed cues");
-                        rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
+                        var line=new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
                             fit.TargetWindows,fit.AdaptiveContrasts,before,fit.TargetShare(-1),fit.TargetShare(-4),
                             fit.TargetError,fit.SharedError,fit.AdaptiveError,
                             hidden?-1:fit.LastTargetLoss,hidden?-1:fit.LastRecentTransferLoss,
-                            hidden?-1:fit.LastAdaptiveLoss});
+                            hidden?-1:fit.LastAdaptiveLoss};
+                        if(signed){
+                            Array.Resize(ref line,22);
+                            line[19]=fit.SignedError;line[20]=hidden?-1:fit.LastSignedLoss;
+                            line[21]=fit.OpposingWindows;
+                        }
+                        rows.Add(line);
                         continue;
                     }
                     rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
@@ -974,7 +981,38 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void SignedTargetChecks(){
+            var rows=SignedTargetRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=19;j<22;j++)if(!Near(r[j],rows[i%1024][j]))throw new Exception("Sign order");
+                if(r[20]<0&&(r[19]!=rows[i-1][19]||r[21]!=rows[i-1][21]))throw new Exception("Unknown sign");
+                if(r[21]>r[8]||r[19]<0||r[19]>1||r[20]>1)throw new Exception("Signed score");
+            }
+            Check(rows.Length==8192&&rows[127][19]<rows[127][13]&&rows[255][21]==0&&
+                Near(rows[255][19],rows[255][13]),"Ayrı hedeflerde ters ilişki öğrenilebiliyor, birlikte dönenlerde iki tahmin aynı kalıyor");
+            foreach(bool present in new[]{false,true}){
+                var m=new SightForecast.ReturnBlend();double high=present?0:1;
+                for(int i=0;i<24;i++){
+                    m.Begin(-1);m.ObserveTarget(41,high,high,.5,.5,present);m.Complete();
+                }
+                m.Begin(-1);
+                if(m.SignedTargetWeight(41)>=0||m.TargetWeight(41)!=0||m.SignedTargetWeight(42)<0)
+                    throw new Exception("Local sign");
+                double prior=m.SignedTargetWeight(41),scene=present?.95:.05;
+                m.ObserveTarget(41,high,high,scene,scene,present);
+                m.ObserveTarget(42,high,high,.5,.5,null);m.Complete();
+                m.Begin(-1);
+                if(m.SignedTargetWeight(41)!=prior)throw new Exception("Partial sign");
+                m.ObserveTarget(41,high,high,scene,scene,present);m.Complete();
+                Check(m.LastSignedLoss==0&&m.LastTargetLoss>0&&m.OpposingWindows>0,
+                    present?"Ters ilişki olasılığı birin üstüne çıkarmıyor":"Ters ilişki olasılığı sıfırın altına indirmiyor");
+                m.Begin(-4);
+                if(m.SignedTargetWeight(41)<0)throw new Exception("Sign crossed cues");
+            }
+        }
         static void AdaptiveTargetChecks(){
+            SignedTargetChecks();
             var rows=AdaptiveTargetRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];
