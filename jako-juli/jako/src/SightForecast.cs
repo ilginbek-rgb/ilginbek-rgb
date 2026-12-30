@@ -389,6 +389,7 @@ namespace Tunek
                 internal Fit transfer;
                 internal double own,others,split,mix,ownLoss,splitLoss,mixLoss;
                 internal double recentMix,recentMixLoss;
+                internal double minGap,maxGap;
                 internal bool contrasting;
                 internal int n;
             }
@@ -411,6 +412,10 @@ namespace Tunek
             internal double LastRecentTransferLoss {get;private set;}
             internal double RecentTransferError {get;private set;}
             internal long Contrasts {get;private set;}
+            // Paired score of the issued forecasts, recent minus cumulative.
+            // These bounds include partial windows but never feed the fits.
+            internal double MinClockGap {get;private set;}
+            internal double MaxClockGap {get;private set;}
             internal double CueWeight(int cue){
                 CueHistory local;
                 return byCue.TryGetValue(cue,out local)?local.own.WithPrior(recentSound.Weight):recentSound.Weight;
@@ -466,6 +471,17 @@ namespace Tunek
                 pendingBatch.n++;
                 pendingBatch.minimum.Add(old,last,outcome??(old<last));
                 pendingBatch.maximum.Add(old,last,outcome??(old>last));
+                double word=last+pendingBatch.weight*(old-last);
+                double scene=lastPool+pendingBatch.without*(oldPool-lastPool);
+                double own=scene+pendingBatch.own*(word-scene);
+                double split=scene+pendingBatch.split*(word-scene);
+                double p=own+pendingBatch.recentMix*(split-own);
+                double q=own+pendingBatch.mix*(split-own);
+                // Both predictions face one common outcome. If it is
+                // unresolved, take extrema over the two possible outcomes.
+                double absent=(p-q)*(p+q),present=(p-q)*(p+q-2);
+                pendingBatch.minGap+=outcome.HasValue?(outcome.Value?present:absent):Math.Min(absent,present);
+                pendingBatch.maxGap+=outcome.HasValue?(outcome.Value?present:absent):Math.Max(absent,present);
                 if(!outcome.HasValue){pendingBatch.missing++;return;}
                 bool hit=outcome.Value;
                 // No target can update the forecast for another target in
@@ -475,17 +491,13 @@ namespace Tunek
                 pendingBatch.equalLoss+=Loss((old+last)*.5,hit);
                 pendingBatch.blendLoss+=pendingBatch.named.Include(old,last,hit,pendingBatch.weight);
                 pendingBatch.poolLoss+=pendingBatch.pooled.Include(oldPool,lastPool,hit,pendingBatch.without);
-                double word=last+pendingBatch.weight*(old-last);
-                double scene=lastPool+pendingBatch.without*(oldPool-lastPool);
                 pendingBatch.soundLoss+=pendingBatch.sound.Include(word,scene,hit,pendingBatch.soundWeight);
                 pendingBatch.recentLoss+=Loss(scene+pendingBatch.recentWeight*(word-scene),hit);
                 pendingBatch.specificLoss+=Loss(scene+pendingBatch.specificWeight*(word-scene),hit);
-                double own=scene+pendingBatch.own*(word-scene);
-                double split=scene+pendingBatch.split*(word-scene);
                 pendingBatch.ownLoss+=Loss(own,hit);
                 pendingBatch.splitLoss+=Loss(split,hit);
                 pendingBatch.mixLoss+=pendingBatch.transfer.Include(split,own,hit,pendingBatch.mix);
-                pendingBatch.recentMixLoss+=Loss(own+pendingBatch.recentMix*(split-own),hit);
+                pendingBatch.recentMixLoss+=Loss(p,hit);
                 // Equal predictions cannot tell the two estimates apart.
                 // Do not advance this clock on floating point noise.
                 if(Math.Abs(split-own)>1e-12)pendingBatch.contrasting=true;
@@ -493,6 +505,9 @@ namespace Tunek
             internal void Complete(){
                 int n=pendingBatch.n;
                 if(n==0)return;
+                long eligible=Windows+IncompleteWindows+1;
+                MinClockGap+=(pendingBatch.minGap/n-MinClockGap)/eligible;
+                MaxClockGap+=(pendingBatch.maxGap/n-MaxClockGap)/eligible;
                 if(pendingBatch.missing>0){
                     // Report what the update could have been on copies of
                     // the earlier fit. Neither fit learns from a subset.

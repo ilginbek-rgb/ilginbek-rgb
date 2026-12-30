@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleicher Gesamtdruck auf beiden Füßen
+
+[Bei Rosenköpfchen wurden Greifkraft und Zugkraft getrennt gemessen.](https://doi.org/10.1242/jeb.244818) [Eine Studie an Legehennen erfasste Kontaktfläche und Spitzenkraft am Fuß.](https://doi.org/10.3382/ps.2010-01025) Wir verwenden normierte Druckwerte an den Zehenballen. Aus der Summe lässt sich weder die Kraft in Newton noch die Sicherheit des Griffs ablesen.
+
+Drei Paare von Kontaktpunkten beginnen mit 0,75 an einem Fuß und 0,25 am anderen. Bei 400 ms verlagert eine [separate Kopie](src/PlantarAfferents.cs) bei jedem Paar den gleichen Anteil auf den anderen Fuß. Die [Bilanz](src/HeatWaterBalance.cs) verfolgt den örtlichen Energieverbrauch, die Wärme und das Wasser bis zum Ende der ersten Sekunde. Die Drucksumme bleibt konstant.
+
+| Verlagerung je Paar | Kosten in einer Sekunde bei 1 ms Verlagerung | Kosten bei 100 ms |
+|---|---:|---:|
+| 0 | 2.001 | 2.001 |
+| 0,25 | 2.179 | 2.138 |
+| 0,50 | 2.216 | 2.249 |
+| 0,75 | 2.063,5 | 2.141,5 |
+
+Eine langsamere Verlagerung senkte den Bedarf in einem Fall und erhöhte ihn in zwei anderen. Bei 0,75 waren die Kosten über 1 und 25 ms gleich. Am stärker belasteten Fuß fehlten am Ende noch 619,1875 bzw. 614,4375 Einheiten. Die gespeicherte Wärme unterschied sich um 0,000324 J/kg und die Wasserbilanz um 0,000162 mg/kg. Eine Modelleinheit entspricht 1/4096 J/kg. [Alle 24 Verläufe](tests/Measure-ToeSequence.ps1) ergaben bei erneuter Berechnung über den normalen Eingangsweg dasselbe Ergebnis. Die Option heißt `-PressureShift`. Es handelt sich um Annahmen und Rechenergebnisse. An Graupapageien wurden keine Messungen vorgenommen.
+
+## Eine Bewegung hinter drei Messungen
+
+[Bei Rosenköpfchen wurde die Landung auf einer schwingenden Stange untersucht.](https://pubmed.ncbi.nlm.nih.gov/40260591/) Die [bisherige Geometrie](#drei-abstände-zu-einem-bewegten-ast) ließ für zwei überlappende Zeiträume widersprüchliche Verzögerungen zu. Jetzt muss ein einziger Verlauf den aktuellen Abstand *x* und die früheren Abstände *u* und *w* im Abstand von *h* Sekunden erklären. Die zweite Differenz `(w−2u+x)/h²` mittelt die relative Verzögerung mit einer dreieckigen Gewichtung. Der Wert darf höchstens 400 px/s² von der angenommenen Verzögerung abweichen.
+
+Wir messen alle 25 ms bei einer Auflösung von 2 px die Abstände 18, 8 und 2 px. Bei einer angenommenen Verzögerung von 1.600 px/s² sinkt der größtmögliche aktuelle Abstand von 2,75 auf 2,25 px. Selbst die langsamste Annäherung legt in 10 ms noch 2,35 px zurück. [In 14.400 Fällen](tests/Measure-SupportEdge.ps1) engt `-SharedGap` 320 Abstandsintervalle ein und klärt 50 weitere Überquerungen. Damit ergeben sich 6.770 sichere Überquerungen, 3.600 jenseits der Frist, 400 mögliche Anfangskontakte und 3.630 offene Fälle. Das Überqueren der Linie belegt keine Landung. Die Rechnung ist von der Flugsteuerung getrennt.
+
 ## Was passiert bei der Entlastung?
 
 [Blaugenick-Sperlingspapageien passten die Zehen beim Kontakt an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. Die Reaktion eines Graupapageienfußes bei Entlastung bleibt damit offen.

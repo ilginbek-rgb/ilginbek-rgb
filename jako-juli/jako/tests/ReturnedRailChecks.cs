@@ -1777,7 +1777,91 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // On one shared history, m=(w-2u+x)/h^2-d is the deviation
+        // of slowing averaged under a unit-area triangle on [0,2].
+        // For its largest contribution under the first ramp (1-z),
+        // put the positive deviation first. For m<0 it switches sign
+        // at sqrt(1+m/400). For m>=0 the entire first ramp can be +400.
+        static double RampMaximum(double m){
+            if(Math.Abs(m)>400+1e-8)throw new ArgumentOutOfRangeException("m");
+            if(m>=0)return 200;
+            double remaining=1-Math.Sqrt(Math.Max(0,1+m/400));
+            return 200-400*remaining*remaining;
+        }
+        static double SharedSpeed(double x,double u,double w,double step,double h,double d,bool slow){
+            // At fixed x the minimum speed uses the smallest feasible u
+            // and then largest w. Reverse both choices for the maximum.
+            double q=slow?1:-1,limit=(d+q*400)*h*h;
+            double first=u-q*step/2,edge=(w-q*step/2+x-limit)/2;
+            first=slow?Math.Max(first,edge):Math.Min(first,edge);
+            double second=w+q*step/2;edge=2*first-x+limit;
+            second=slow?Math.Min(second,edge):Math.Max(second,edge);
+            double m=(second-2*first+x)/(h*h)-d;
+            return (first-x)/h-h*(d/2+q*RampMaximum(q*m));
+        }
+        static double[][] SharedGapRows(){
+            var rows=new List<double[]>();
+            foreach(var prior in ThirdGapRows()){
+                var r=new double[41];Array.Copy(prior,r,prior.Length);
+                double h=r[25]/1000,d=r[4]-r[6],step=r[16],u=r[27],w=r[32],fast=d-400,slow=d+400;
+                // The second difference is bounded by the same slowing
+                // throughout, even though its value may change at any time.
+                double low=Math.Max(r[34],2*u-w-1.5*step+fast*h*h);
+                double high=Math.Min(r[35],2*u-w+1.5*step+slow*h*h);
+                if(!(high>low))throw new Exception("Inconsistent distances");
+                double lower=SharedSpeed(high,u,w,step,h,d,true),upper=SharedSpeed(low,u,w,step,h,d,false);
+                // Both speed envelopes decrease at least 1/(2h) per pixel:
+                // the middle gap is fixed or changes by half the current
+                // gap, and the ramp term can only reinforce this change.
+                if(lower+Math.Min(0,2*h*fast)<0)throw new Exception("Shared speed slope");
+                var bounds=GapEnvelope((low+high)/2,high-low,(lower+upper)/2,d,upper-lower);
+                r[30]=bounds[6];
+                if(bounds[2]==0){
+                    bounds[5]=Math.Sqrt(lower*lower-2*slow*high);
+                    bounds[6]=Math.Sqrt(upper*upper-2*fast*low);
+                }
+                r[36]=prior[20];r[37]=prior[18];r[38]=prior[19];r[39]=prior[28];r[40]=prior[29];
+                r[28]=lower;r[29]=upper;
+                Array.Copy(bounds,0,r,18,7);rows.Add(r);
+            }
+            return rows.ToArray();
+        }
+        static void SharedGapChecks(){
+            var rows=SharedGapRows();int[] totals=new int[4];int gain=0,narrow=0,ties=0;
+            foreach(var r in rows){
+                int kind=(int)r[20];totals[kind]++;
+                if(kind!=r[36]){
+                    if(r[36]!=3||kind!=0)throw new Exception("Changed resolved report");
+                    gain++;
+                }
+                if(kind==0&&Math.Abs(r[22]-10)<1e-8)ties++;
+                if(r[18]>r[37]+1e-8||r[19]<r[38]-1e-8)narrow++;
+                if(r[18]<r[37]-1e-8||r[19]>r[38]+1e-8||r[28]<r[39]-1e-8||r[29]>r[40]+1e-8||
+                    r[13]<r[18]-1e-8||r[13]>r[19]+1e-8)throw new Exception("Distance consistency");
+                double h=r[25]/1000,d=r[4]-r[6];
+                foreach(double x in new[]{r[18],r[13],r[19]}){
+                    double a=SharedSpeed(x,r[27],r[32],r[16],h,d,true);
+                    double b=SharedSpeed(x,r[27],r[32],r[16],h,d,false);
+                    if(a>b+1e-6||a<r[28]-1e-6||b>r[29]+1e-6||x==r[13]&&(r[10]<a-1e-6||r[10]>b+1e-6))
+                        throw new Exception("Shared speed range");
+                    if(kind!=0&&kind!=1)continue;
+                    foreach(double v in new[]{a,b})foreach(double offset in new[]{-400.0,400.0})
+                    foreach(double change in new[]{.003,.010}){
+                        var t=SwitchedEntry(x,v,d,offset,change);
+                        if(kind==0&&!(t[0]>=r[21]-1e-7&&t[0]<=r[22]+1e-7&&
+                            t[1]>=r[23]-1e-6&&t[1]<=r[24]+1e-6)||kind==1&&t[0]>=0)
+                            throw new Exception("Shared crossing range");
+                    }
+                }
+            }
+            Check(rows.Length==14400&&totals[0]==6770&&totals[1]==3600&&totals[2]==400&&totals[3]==3630&&
+                gain==50&&narrow==320&&ties==110,"Tek hız geçmişi 320 aralığı daraltıyor ve 50 ek geçişi ayırıyor");
+            Check(Math.Abs(SharedSpeed(2,8.375,15.1875,0,.025,1000,true)-240)<1e-9&&
+                Math.Abs(SharedSpeed(2,8.25,15.3125,0,.025,1000,false)-240)<1e-9,
+                "Ters yönlü iki ivme değişiminde en düşük ve en yüksek giriş hızları ayrı ayrı doğrulanıyor");
+        }
         static void ThirdGapChecks(){
+            SharedGapChecks();
             var rows=ThirdGapRows();int[] totals=new int[4];int gain=0,miss=0,shrunk=0,ties=0;
             foreach(var r in rows){
                 int kind=(int)r[20];totals[kind]++;

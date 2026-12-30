@@ -335,6 +335,9 @@ namespace Tunek
                 "\n{0} · {1} eksik dönüş · {2} belirsiz hedef"+
                 "\nSon eksik dönüş · Olası ağırlık {3:0.000}–{4:0.000} · Eski sahnenin ağırlığı değişmedi.",
                 label,m.IncompleteWindows,m.UnresolvedTargets,m.LastIncompleteMin,m.LastIncompleteMax);
+            if(m.IncompleteWindows>0)note+=string.Format(Tr,
+                "\nTam ve eksik dönüşlerde hata farkı (yakın eksi tüm geçmiş) {0:0.000000} ile {1:0.000000} arasında.",
+                m.MinClockGap,m.MaxClockGap);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+

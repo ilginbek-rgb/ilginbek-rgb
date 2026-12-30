@@ -894,7 +894,53 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Use the ordinary observation path. A single glimpse means
+        // unresolved. Keep its forecast but withhold the whole fit update.
+        static double[][] ClockBoundsRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(bool two in new[]{false,true})for(int mode=0;mode<5;mode++){
+                var m=new SightForecast();double t=1;
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                for(int i=1;i<=320;i++){
+                    int cue=i%2==0?-4:-1;
+                    m.Interrupt();
+                    for(int scene=0;scene<2;scene++){
+                        if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                        for(int k=0;k<4;k++)BlendExample(m,k%2==0?cue:-2,t+=15,scene==0?8:75,
+                            k%2==0?(two?3:1):0);
+                    }
+                    int hit=cue==-1||i>64?2:0;
+                    bool hidden=i>64&&i<=128&&(mode==1&&i%4==0||mode==2&&cue==-4||mode==3||mode==4&&i%4==0);
+                    int a=hidden?1:hit,b=two?(mode==4?hit:a):0;
+                    Glimpses(m,ref t,a,b,delayed,cue);
+                    if(fit.Windows+fit.IncompleteWindows!=i)throw new Exception("Return accounting");
+                    rows.Add(new[]{distant?1.0:0,delayed?1:0,two?2:1,mode,i,a,b,fit.Windows,
+                        fit.UnresolvedTargets,fit.RecentTransferError-fit.TransferError,fit.MinClockGap,fit.MaxClockGap});
+                }
+                m.Clear();
+                if(m.DirectBlend.MinClockGap!=0||m.DistantBlend.MaxClockGap!=0)throw new Exception("Clock reset");
+            }
+            return rows.ToArray();
+        }
+        static void ClockBoundsChecks(){
+            var rows=ClockBoundsRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(r[10]>r[11]||r[3]==0&&!Near(r[9],r[10]))throw new Exception("Clock bounds");
+                for(int j=9;j<=11;j++)if(!Near(r[j],rows[i%3200][j]))throw new Exception("Opening clocks");
+            }
+            var early=rows[320+127];var later=rows[320+319];
+            Check(rows.Length==12800&&early[7]==112&&early[8]==16&&Near(early[9],-.002847499580)&&
+                Near(early[10],-.004024764567)&&Near(early[11],.001401494747)&&Near(later[11],-.003632281620),
+                "İlk 128 dönüşte eksik görüşler hata sırasını belirsiz kılıyor, 320. dönüşte iki sınır da sıfırın altında");
+            var partial=rows[1600+4*320+127];var tied=rows[2*320+127];
+            Check(partial[8]==16&&Near(partial[9],early[9])&&Near(partial[10],early[10])&&
+                Near(partial[11],(early[10]+early[11])/2)&&tied[8]==32&&Near(tied[10],tied[11]),
+                "Bilinen hedef hata aralığını daraltıyor, eşit tahminler belirsizlik eklemiyor");
+        }
         static void TransferClockChecks(){
+            ClockBoundsChecks();
             var rows=TransferClockRows();var score=new double[7,2,2];
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

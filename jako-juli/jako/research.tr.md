@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ayaklar arasında yük aktarımı
+
+[Sevda papağanlarında kavrama ve çekme kuvvetleri ayrı ölçüldü.](https://doi.org/10.1242/jeb.244818) [Yumurtacı tavuklarda ayak temas alanı ve en yüksek kuvvet ölçüldü.](https://doi.org/10.3382/ps.2010-01025) Buradaki girdiler ayak tabanında 0–1 aralığına ölçeklenmiş basınç değerleri. Toplamları bize kuvveti newton cinsinden vermez. Kuşun dala tutunup tutunamayacağını da tek başına göstermez.
+
+Üç karşılıklı temas noktasının her birinde başlangıç değeri bir ayakta 0,75, diğerinde 0,25. 400. milisaniyede [ayrı bir kopyada](src/PlantarAfferents.cs) her çiftten aynı miktarı karşı ayağa aktarıyoruz. [Fizyoloji hesabı](src/HeatWaterBalance.cs) birinci saniyenin sonuna kadar yerel enerji kullanımını, ısıyı ve suyu izliyor. Toplam basınç hiç değişmiyor.
+
+| Çift başına aktarım | 1 ms süren aktarımda bir saniyelik maliyet | 100 ms süren aktarımda maliyet |
+|---|---:|---:|
+| 0 | 2.001 | 2.001 |
+| 0,25 | 2.179 | 2.138 |
+| 0,50 | 2.216 | 2.249 |
+| 0,75 | 2.063,5 | 2.141,5 |
+
+Daha yavaş aktarım bir durumda enerji ihtiyacını azalttı, diğer ikisinde artırdı. 0,75 birimi 1 veya 25 ms’de aktarmanın maliyeti aynıydı. Yükü alan ayakta kalan enerji açığı sırasıyla 619,1875 ve 614,4375 birim oldu. Depolanan ısı 0,000324 J/kg, net su değişimi 0,000162 mg/kg farklıydı. Bir model birimi 1/4096 J/kg. [24 dizinin tamamı](tests/Measure-ToeSequence.ps1) normal duyu yolunda yeniden hesaplandığında aynı sonuçları verdi. Seçenek `-PressureShift`. Değerler model varsayımları ve hesap sonuçları. Afrika grisinde ölçüm yapılmadı.
+
+## Üç ölçümün arkasındaki tek hareket
+
+[Sevda papağanlarının sallanan tüneğe inişi araştırıldı.](https://pubmed.ncbi.nlm.nih.gov/40260591/) [Önceki geometri hesabında](#hareketli-tüneğe-üç-mesafe-ölçümü) örtüşen iki zaman aralığı tutarsız yavaşlamalara izin verebiliyordu. Artık güncel mesafe *x* ile *h* saniye arayla alınan önceki *u* ve *w* ölçümlerini aynı hareketin açıklaması gerekiyor. İkinci fark `(w−2u+x)/h²` bağıl yavaşlamanın üçgen ağırlıklı ortalamasını veriyor. Bu değer varsaydığımız yavaşlamadan en fazla 400 piksel/sn² sapabiliyor.
+
+25 ms arayla, 2 piksel çözünürlükte 18, 8 ve 2 piksel ölçülsün. Beklenen yavaşlama 1.600 piksel/sn² iken olası en büyük güncel mesafe 2,75’ten 2,25 piksele iniyor. En yavaş yaklaşım bile 10 ms içinde 2,35 piksel yol alıyor. [14.400 durumda](tests/Measure-SupportEdge.ps1) `-SharedGap` seçeneği 320 mesafe aralığını daraltıyor ve 50 geçişi daha kesinleştiriyor. Sonuçta 6.770 kesin geçiş, 3.600 süre aşımı, başlangıçta 400 olası temas ve 3.630 belirsiz durum var. Çizgiyi geçmek dala konulduğunu kanıtlamıyor. Hesabın uçuş kontrolüne bağlantısı yok.
+
 ## Yük kalktığında ne oluyor?
 
 [Pasifik papağancıkları yüzeye temas ettiklerinde ayak parmaklarını yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Tavuklarda ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. Bu çalışmalar, yük kalkarken Afrika grisinin ayağında nasıl bir yanıt oluştuğunu belirlemiyor.

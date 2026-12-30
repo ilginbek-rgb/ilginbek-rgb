@@ -112,7 +112,7 @@ namespace Tunek
         }
         // A detached continuation of the unweighted relay used by RawFoot.
         // Previously emitted impulses still travel. Optionally keep the
-        // afferents active as the last measured pressure falls to zero.
+        // afferents active while pressure changes across the two feet.
         static void Deform(double level,ref double tissue,ref double baseline){
             tissue+=Skin*(level-tissue);
             baseline+=Adapt*(tissue-baseline);
@@ -128,17 +128,23 @@ namespace Tunek
             readonly Synapse[] endings;
             readonly Cell[] cells;
             readonly Cell[] sensors;
-            readonly double[] load,tissue,baseline;
+            readonly double[] load,tissue,baseline,endpoint;
             readonly double anchorTime,duration;
-            internal RawTail(PlantarAfferents source,int releaseMs=0){
-                if(releaseMs<0)throw new ArgumentOutOfRangeException("releaseMs");
-                if(releaseMs>0){
+            internal RawTail(PlantarAfferents source,int transitionMs=0,double[] target=null){
+                if(transitionMs<0||target!=null&&transitionMs==0)throw new ArgumentOutOfRangeException("transitionMs");
+                if(transitionMs>0){
+                    if(target!=null){
+                        if(target.Length!=Pads)throw new ArgumentException("Pad count");
+                        endpoint=(double[])target.Clone();
+                        foreach(double value in endpoint)
+                            if(!(value>=0&&value<=1))throw new ArgumentOutOfRangeException("target");
+                    }
                     sensors=(Cell[])source.sensors.Clone();
                     load=(double[])source.anchor.Clone();
                     tissue=(double[])source.strain.Clone();
                     baseline=(double[])source.reference.Clone();
                     anchorTime=source.previous-source.start;
-                    duration=releaseMs*Step;
+                    duration=transitionMs*Step;
                 }
                 endings=(Synapse[])source.terminals.Clone();
                 cells=(Cell[])source.relay.Clone();
@@ -146,9 +152,12 @@ namespace Tunek
             internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling){
                 var w=new ReleaseWindow();
                 if(load!=null){
-                    double released=Life.Unit((tick*Step-anchorTime)/duration);
-                    for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++)
-                        Deform(load[pad]*(1-released),ref tissue[pad],ref baseline[pad]);
+                    double part=Life.Unit((tick*Step-anchorTime)/duration);
+                    for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++){
+                        double level=load[pad]*(1-part);
+                        if(endpoint!=null)level+=part*endpoint[pad];
+                        Deform(level,ref tissue[pad],ref baseline[pad]);
+                    }
                 }
                 for(int digit=foot*Toes;digit<(foot+1)*Toes;digit++){
                     for(int c=tonic?0:1;c<=(falling?2:1);c++){

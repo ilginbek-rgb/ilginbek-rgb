@@ -652,7 +652,67 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] PressureShiftRows(){
+            var rows=new List<double[]>();
+            for(int side=0;side<2;side++)foreach(double amount in new[]{0,.25,.5,.75})
+            foreach(int duration in new[]{1,25,100}){
+                var pads=new PlantarAfferents();var series=BreathingFeet(pads,600);
+                var input=new double[PlantarAfferents.Pads];var target=new double[input.Length];
+                for(int i=0;i<3;i++){
+                    int a=side*GripMemory.Pads+i,b=(1-side)*GripMemory.Pads+i;
+                    input[a]=.75;input[b]=.25;
+                    target[a]=input[a]-amount;target[b]=input[b]+amount;
+                }
+                for(int t=0;t<=400;t++){
+                    pads.Observe(t*.001,input);
+                    if(t>0&&t%100==0)series.Read(t*.001);
+                }
+                var start=series.Read(.4);
+                if(series.ProjectPressure(.4,600,duration,null)!=null||series.ProjectPressure(.401,600,duration,target)!=null)
+                    throw new Exception("Missing input");
+                var end=series.ProjectPressure(.4,600,duration,target);
+                if(series.Read(.4)!=start)throw new Exception("Advanced pressure");
+                // Independently replay the same redistribution, retaining
+                // the observed rising and falling channels on each side.
+                var sample=new double[input.Length];int rise=0,fall=0;
+                for(int t=401;t<=1000;t++){
+                    double part=Math.Min(1,(t-400.0)/duration);
+                    for(int i=0;i<sample.Length;i++)sample[i]=input[i]+part*(target[i]-input[i]);
+                    pads.Observe(t*.001,sample);
+                    rise+=pads.RawFoot(t,1-side,1).Emitted;fall+=pads.RawFoot(t,side,2).Emitted;
+                    if(t%100==0)series.Read(t*.001);
+                }
+                var measured=series.Read(1);var bdy=end.Body;
+                if(measured.Signals.Emissions!=end.Signals.Emissions||measured.Signals.Arrivals!=end.Signals.Arrivals||
+                    measured.Signals.Relays!=end.Signals.Relays||measured.Body.HeatAreaJs!=bdy.HeatAreaJs||
+                    measured.Body.WaterChangeMg!=bdy.WaterChangeMg||measured.LeftDebtJ!=end.LeftDebtJ||
+                    measured.RightDebtJ!=end.RightDebtJ||measured.PendingBreathMg!=end.PendingBreathMg)
+                    throw new Exception("Pressure shift mismatch");
+                rows.Add(new[]{(double)side,amount,duration,rise,fall,
+                    end.Signals.Emissions-start.Signals.Emissions,end.Signals.Arrivals-start.Signals.Arrivals,
+                    end.Signals.Relays-start.Signals.Relays,end.Signals.Emissions+2*end.Signals.Arrivals+.5*end.Signals.Relays,
+                    (side==0?end.LeftDebtJ:end.RightDebtJ)/ReserveUnit,(side==0?end.RightDebtJ:end.LeftDebtJ)/ReserveUnit,
+                    bdy.MetabolicJ.Value,bdy.StoredJ.Value,bdy.WaterChangeMg.Value,end.PendingBreathMg,bdy.HeatAreaJs.Value});
+            }
+            return rows.ToArray();
+        }
+        static void PressureShiftChecks(){
+            var rows=PressureShiftRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];double input=(r[8]-r[9]-r[10])/.75;
+                if(r[3]!=r[4]||!NearToe(r[11],2+input/4096)||!NearToe(r[13],r[14]-input/65536)||
+                    !NearToe(r[12],.75+(.625*input+r[9]+r[10])/4096+2*r[14]))throw new Exception("Flux conservation");
+                for(int j=1;j<16;j++)if(!NearToe(r[j],rows[i%12][j]))throw new Exception("Left-right symmetry");
+            }
+            Check(rows.Length==24&&rows[0][3]==0&&rows[3][3]==15&&rows[5][3]==9&&rows[3][5]==435&&
+                rows[5][7]==168&&rows[3][8]==2179&&rows[5][8]==2138&&rows[6][8]==2216&&rows[8][8]==2249,
+                "Toplam basınç sabitken daha yavaş yük aktarımı küçük değişimde maliyeti azaltıp büyük değişimde artırabiliyor");
+            Check(rows[9][8]==rows[10][8]&&rows[9][10]==619.1875&&rows[10][10]==614.4375&&
+                NearToe(rows[9][12],1.27999443828)&&NearToe(rows[10][13],.013266917307),
+                "İki ayağın toplam tüketimi aynı olsa bile yerel enerji açığı, ısı ve su değişimi farklı olabiliyor");
+        }
         static void PressureReleaseChecks(){
+            PressureShiftChecks();
             var rows=PressureReleaseRows();
             for(int i=0;i<24;i++)for(int j=2;j<17;j++)
                 if(!NearToe(rows[i][j],rows[i<12?i+36:i+12][j]))throw new Exception("Pressure reflection");

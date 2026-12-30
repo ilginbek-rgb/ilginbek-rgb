@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann können fehlende Bilder das Ergebnis ändern?
+
+[Alex konnte angeben, dass zwei Gegenstände kein Merkmal gemeinsam hatten.](https://pubmed.ncbi.nlm.nih.gov/16812572/) [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führte uns bei Jako zu einer engeren Frage. Wie stark beeinflusst eine unsichere Sichtung den Vergleich zweier Verfahren, die sich die Bedeutung eines Lautes aus früheren Beobachtungen erschließen? Die Rechnung belegt kein Verständnis von Abwesenheit.
+
+In der [vorigen Folge](#welche-rückkehren-lassen-belege-altern) kündigten beide Laute ab Rückkehr 65 dasselbe Ergebnis an. Von Rückkehr 65 bis 128 zeigen wir das Ziel jetzt bei jeder vierten Rückkehr nur einmal. Die [Auswertung](src/SightForecast.cs) lässt bei einem unklaren Ziel die Gewichte für die gesamte Rückkehr unverändert. Die [Anzeige](src/CareReading.cs) gibt auch den möglichen Bereich der Fehlerdifferenz an.
+
+![Bei Rückkehr 128 umfasst der Bereich die Null. Von 142 bis 320 liegt er unter null.](clock-bounds.svg)
+
+**A** zeigt die möglichen mittleren Differenzen über alle Rückkehren. **B** berücksichtigt nur vollständige Rückkehren. Die horizontale Achse zählt die Rückkehren von 64 bis 320. Negative Werte sprechen für die jüngere Erfahrung. Bei 128 liegt B bei −0,00285. A reicht von −0,00402 bis +0,00140. Die Rangfolge bleibt offen. Bei zwei Zielen, von denen nur eines unklar ist, reicht A von −0,00402 bis −0,00131.
+
+Für die jüngere Vorhersage *p*, die kumulative Vorhersage *q* und das Ergebnis *y* beträgt die Differenz der quadratischen Fehler `(p−q)(p+q−2y)`. Beide Vorhersagen beziehen sich auf dasselbe Ergebnis. Für ein ungewisses Ziel nehmen wir die kleinere und die größere Differenz bei 0 und 1. Wir mitteln erst innerhalb jeder Rückkehr, dann über alle Rückkehren. Gleiche Vorhersagen erzeugen keine zusätzliche Unsicherheit. Die Grenzen gelten für bereits abgegebene Vorhersagen. Hätte das Modell aus allen fehlenden Ergebnissen gelernt, hätten spätere Vorhersagen anders ausfallen können.
+
+[12.800 künstliche Rückkehren mit `-ClockBounds` nachrechnen.](tests/Measure-SightForecast.ps1) Der Vergleich umfasst direkte und spätere Rückkehren, zwei Zeitpunkte für die erste Ansicht, ein oder zwei Ziele und fünf Sichtbarkeitsmuster.
+
 ## Welche Rückkehren lassen Belege altern?
 
 [Alex konnte angeben, ob zwei Gegenstände eine Eigenschaft teilten oder sich unterschieden](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) gab den Anstoß zu einer Unterscheidung im Modell. Bei freier Sicht kann ein fehlendes Ziel als Ergebnis gelten. Bei fehlender Sicht bleibt das Ergebnis offen. Selbst ein klares Ergebnis verrät bei zwei identischen Vorhersagen nichts darüber, welcher man mehr vertrauen sollte. Unser Vergleich misst Vorhersagefehler. Ein Verständnis von Abwesenheit lässt sich daraus nicht ableiten.

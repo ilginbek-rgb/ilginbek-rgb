@@ -1,11 +1,11 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap,[switch]$SharedGap)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $ContinuousSpeed -or $DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
-    $name = if ($ThirdGap) { 'ThirdGapRows' } elseif ($IntervalGap) { 'IntervalGapRows' } elseif ($ChangingGap) { 'ChangingGapRows' } elseif ($PairedGap) { 'PairedGapRows' } elseif ($RoundedPair) { 'RoundedPairRows' } elseif ($RoundedGap) { 'RoundedGapRows' } elseif ($SwitchedEntry) { 'SwitchedEntryRows' } elseif ($EntrySpeed) { 'EntrySpeedRows' } elseif ($ContinuousSpeed) { 'ContinuousSpeedRows' } elseif ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap,$SharedGap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($SharedGap -or $ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedPair -or $RoundedGap -or $SwitchedEntry -or $EntrySpeed -or $ContinuousSpeed -or $DiscreteSpeed -or $PairedSpeed -or $UncertainSpeed -or $AgedSpeed -or $TotalSpeed -or $SpeedBin -or $ApproachChange) {
+    $name = if ($SharedGap) { 'SharedGapRows' } elseif ($ThirdGap) { 'ThirdGapRows' } elseif ($IntervalGap) { 'IntervalGapRows' } elseif ($ChangingGap) { 'ChangingGapRows' } elseif ($PairedGap) { 'PairedGapRows' } elseif ($RoundedPair) { 'RoundedPairRows' } elseif ($RoundedGap) { 'RoundedGapRows' } elseif ($SwitchedEntry) { 'SwitchedEntryRows' } elseif ($EntrySpeed) { 'EntrySpeedRows' } elseif ($ContinuousSpeed) { 'ContinuousSpeedRows' } elseif ($DiscreteSpeed) { 'DiscreteSpeedRows' } elseif ($PairedSpeed) { 'PairedSpeedRows' } elseif ($UncertainSpeed) { 'UncertainSpeedRows' } elseif ($AgedSpeed) { 'AgedSpeedRows' } elseif ($TotalSpeed) { 'TotalSpeedRows' } elseif ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
         $result = [ordered]@{
@@ -26,7 +26,7 @@ if ($ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedPair 
             PerchOnlyRule = [bool]$row[14]
             JointRule = [bool]$row[15]
         }
-        if ($ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedGap -or $RoundedPair) {
+        if ($SharedGap -or $ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedGap -or $RoundedPair) {
             $result['GapGridPx'] = $row[16]
             $result['ReportedPx'] = $row[17]
             $result['LowerPx'] = $row[18]
@@ -46,14 +46,21 @@ if ($ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap -or $RoundedPair 
             $result['ShortestMs'] = $row[25] - $row[31]
             $result['LongestMs'] = $row[25] + $row[31]
         }
-        if ($ThirdGap) {
+        if ($SharedGap) {
+            $result['IndependentHistory'] = @('Certain','Beyond','PossibleContact','Uncertain')[[int]$row[36]]
+            $result['PriorLowerPx'] = $row[37]
+            $result['PriorUpperPx'] = $row[38]
+            $result['PriorLowerPxPerSec'] = $row[39]
+            $result['PriorUpperPxPerSec'] = $row[40]
+        }
+        if ($SharedGap -or $ThirdGap) {
             $result['OldestGapPx'] = $row[31]
             $result['OldestReportPx'] = $row[32]
             $result['WithoutThird'] = @('Certain','Beyond','PossibleContact','Uncertain')[[int]$row[33]]
             $result['OriginalLowerPx'] = $row[34]
             $result['OriginalUpperPx'] = $row[35]
         }
-        if ($ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap) {
+        if ($SharedGap -or $ThirdGap -or $IntervalGap -or $ChangingGap -or $PairedGap) {
             $result['LookbackMs'] = $row[25]
             $result['PreviousGapPx'] = $row[26]
             $result['PreviousReportPx'] = $row[27]

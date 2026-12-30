@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When could missing views change the result?
+
+[Alex could report that two objects shared no attribute](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raised a narrower question for Jako. How much does an uncertain sighting affect our comparison of two ways to remember a sound? This calculation cannot establish that Jako understands absence.
+
+In the [earlier sequence](#which-returns-should-age-the-evidence), both sounds began predicting the same outcome on return 65. On every fourth return from 65 through 128 we now supply only one glimpse of the target. The [estimator](src/SightForecast.cs) skips learning on the whole incomplete return. The [panel](src/CareReading.cs) also reports how far its error comparison could move.
+
+![The range straddles zero at return 128. It stays below zero from 142 to 320.](clock-bounds.svg)
+
+**A** covers the possible mean differences across all returns. **B** uses complete returns only. The horizontal axis counts returns from 64 to 320. Negative values favour recent evidence. At 128, B is −0.00285. A runs from −0.00402 to +0.00140, so the ranking is still open. With two targets and only one uncertain, A narrows to −0.00402 through −0.00131.
+
+For recent prediction *p*, cumulative prediction *q* and outcome *y*, the difference in squared errors is `(p−q)(p+q−2y)`. Both forecasts face the same outcome. For an unresolved target use the smaller and larger results at 0 and 1. Average within each return, then across returns. Identical predictions add no uncertainty. This bounds the errors of forecasts already issued. A model trained on every missing outcome might have issued different forecasts.
+
+[Reproduce 12,800 synthetic returns with `-ClockBounds`](tests/Measure-SightForecast.ps1). The comparison includes immediate and distant returns, two opening times, one or two targets and five visibility patterns.
+
 ## Which returns should age the evidence?
 
 [Alex reported whether two objects shared a property or differed](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) prompted a distinction in our model. A clear view with no target can count as an outcome. A missing view cannot. Even with a clear outcome, two identical forecasts give no evidence about which forecast to trust. Our comparison measures prediction errors, without testing a concept of absence.

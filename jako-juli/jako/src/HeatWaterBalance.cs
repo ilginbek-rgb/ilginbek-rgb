@@ -659,13 +659,22 @@ namespace Tunek
             // A mechanical release can generate new sensory signals. Its
             // start is a known sample, never the age of an arbitrary poll.
             internal FootBalance ProjectRelease(double now,int ticks,int releaseMs){
-                if(ticks<0||releaseMs<=0)throw new ArgumentOutOfRangeException();
+                return ContinuePressure(now,ticks,releaseMs,null);
+            }
+            // A measured zero is a valid endpoint. An absent sample gives
+            // no projection. Never send these pressures back to the feet.
+            internal FootBalance ProjectPressure(double now,int ticks,int changeMs,double[] target){
+                if(target==null)return null;
+                return ContinuePressure(now,ticks,changeMs,target);
+            }
+            FootBalance ContinuePressure(double now,int ticks,int changeMs,double[] target){
+                if(ticks<0||changeMs<=0)throw new ArgumentOutOfRangeException();
                 if(!pads.AtAnchor(now))return null;
                 var start=Read(now);
                 if(start==null||ticks==0)return start;
                 return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
                     total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
-                    new PlantarAfferents.RawTail(pads,releaseMs));
+                    new PlantarAfferents.RawTail(pads,changeMs,target));
             }
             // No new emissions. A zero-charge projection is available as
             // a control. Neither continuation updates the observed history.

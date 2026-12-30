@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The same total pressure on two feet
+
+[Lovebird experiments measured grip and pulling force separately](https://doi.org/10.1242/jeb.244818). [A study of laying hens measured foot contact area and peak force](https://doi.org/10.3382/ps.2010-01025). Our inputs are normalized pad readings. Their sum does not tell us the force in newtons or whether a parrot could keep its grip.
+
+Three pairs of pads start at 0.75 on one foot and 0.25 on the other. At 400 ms a [detached copy](src/PlantarAfferents.cs) shifts the same amount across each pair. The [balance](src/HeatWaterBalance.cs) follows local energy use, heat and water through 1 s. The total pressure reading never changes.
+
+| Shift per pair | Cost over 1 s with a 1 ms shift | Cost with a 100 ms shift |
+|---|---:|---:|
+| 0 | 2,001 | 2,001 |
+| 0.25 | 2,179 | 2,138 |
+| 0.50 | 2,216 | 2,249 |
+| 0.75 | 2,063.5 | 2,141.5 |
+
+A slower shift reduced demand in one case and increased it in two others. At 0.75, shifting over 1 or 25 ms cost the same. The receiving foot still owed 619.1875 or 614.4375 units respectively. Stored heat differed by 0.000324 J/kg and net water change by 0.000162 mg/kg. One model unit is 1/4096 J/kg. [All 24 traces](tests/Measure-ToeSequence.ps1) matched independent replay through the regular input path. Use `-PressureShift`. These values are assumptions and simulation outputs. No African grey was measured.
+
+## One motion behind three measurements
+
+[Lovebirds have been studied on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our [earlier geometry](#three-distances-to-a-moving-perch) two overlapping intervals could imply incompatible slowing. The new calculation requires one history for the current distance *x* and earlier distances *u* and *w*, sampled *h* seconds apart. The second difference `(w−2u+x)/h²` averages relative slowing with triangular weights. It must lie within the assumed range of nominal slowing ±400 px/s².
+
+Take reports of 18, 8 and 2 px on a 2 px grid, 25 ms apart. At nominal slowing of 1,600 px/s² the largest possible current distance falls from 2.75 to 2.25 px. Even the slowest case covers 2.35 px within 10 ms. [Across 14,400 cases](tests/Measure-SupportEdge.ps1), `-SharedGap` narrows 320 distance intervals. It resolves 50 additional crossings, for 6,770 certain crossings, 3,600 beyond the horizon, 400 possible initial contacts and 3,630 unresolved. Crossing the reference line cannot confirm a landing. The calculation has no connection to flight control.
+
 ## What happens when the load comes off?
 
 [Pacific parrotlets adjusted their toes at surface contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. Neither establishes the response of an African grey’s foot during unloading.

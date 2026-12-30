@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Sechzehn unsichere Sichtungen
+
+Als zwei Laute dasselbe Objekt ankündigten, schien die jüngere Erfahrung hilfreicher. Dann bezogen wir 16 Rückkehren ein, bei denen der Detektor das Ziel nur einmal erfasste. Bei der 128. Rückkehr [war die Rangfolge noch offen](biology.de.md#wann-können-fehlende-bilder-das-ergebnis-ändern). Ab der 142. Rückkehr lag die jüngere Schätzung selbst bei der ungünstigsten Auslegung dieser Sichtungen vorn.
+
+Trotz gleichbleibendem Gesamtdruck kann sich [die Last zwischen den Füßen verschieben](research.de.md#gleicher-gesamtdruck-auf-beiden-füßen). Außerdem müssen sich [drei Abstände zu einem bewegten Ast](research.de.md#eine-bewegung-hinter-drei-messungen) durch eine einzige Bewegung erklären lassen. Alle drei Vergleiche liefen mit künstlichen Eingaben in einer separaten Kopie. Keiner der beiden Vögel erhielt Befehle oder Reize.
+
 ## 30. Dezember 2026 · Wenn zwei Laute wieder übereinstimmen
 
 Im [letzten Vergleich](biology.de.md#kann-ein-wort-sich-selbst-bestätigen) nutzte das Modell die Information eines anderen Lautes erst spät wieder. [Eine zweite Schätzung](biology.de.md#welche-rückkehren-lassen-belege-altern) gewichtet neue Belege jetzt nur dann stärker, wenn die beiden Vorhersagen auseinanderliegen. In derselben künstlichen Folge überschritt ihr Anteil bei Rückkehr 92 die Hälfte. Die bisherige Schätzung brauchte bis Rückkehr 244. Bei häufigen Wechseln hatte die schnellere Anpassung auch Nachteile.

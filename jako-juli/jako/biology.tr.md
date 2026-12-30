@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Eksik görüntüler sonucu ne zaman değiştirebilir?
+
+[Alex iki nesnenin ortak özelliği olmadığını bildirebiliyordu.](https://pubmed.ncbi.nlm.nih.gov/16812572/) [*The Alex Studies* kitabının 6. bölümü](https://ereader.perlego.com/1/book/1812692/12) Jako için daha dar bir soru düşündürdü. Bir nesneyi belirsiz görmek, bir sese ilişkin iki bellek hesabını karşılaştırırken sonucu ne kadar değiştirir? Bu hesap Jako’nun yokluk kavramını anladığını göstermez.
+
+[Önceki dizide](#hangi-dönüşlerde-eski-kanıtın-etkisi-azalmalı) iki ses 65. dönüşten itibaren aynı sonucu haber veriyordu. Bu kez 65 ile 128 arasında her dördüncü dönüşte hedefi yalnızca bir kez gösterdik. [Hesap](src/SightForecast.cs) bir hedef bile belirsizse o dönüşte ağırlıkları güncellemiyor. [Panel](src/CareReading.cs) hata farkının alabileceği değerleri de gösteriyor.
+
+![128. dönüşte aralık sıfırın iki yanına uzanıyor. 142 ile 320 arasında sıfırın altında kalıyor.](clock-bounds.svg)
+
+**A** bütün dönüşlerdeki olası ortalama hata farkını, **B** yalnızca eksiksiz dönüşlerdeki farkı gösteriyor. Yatay eksen 64–320 arasındaki dönüşleri sayıyor. Eksi değerler yakın geçmişin lehine. 128. dönüşte B değeri −0,00285. A ise −0,00402 ile +0,00140 arasında. Hangi hesabın daha iyi olduğu henüz belli değil. İki hedeften yalnızca biri belirsiz olduğunda A aralığı −0,00402 ile −0,00131 arasına daralıyor.
+
+Yakın geçmişin tahmini *p*, tüm geçmişin tahmini *q* ve sonuç *y* ise karesel hata farkı `(p−q)(p+q−2y)`. İki tahmini de aynı sonuçla karşılaştırıyoruz. Belirsiz bir hedefte 0 ve 1 için hesaplanan farkların küçüğünü ve büyüğünü alıyoruz. Önce her dönüşteki hedeflerin, ardından dönüşlerin ortalamasını hesaplıyoruz. Tahminler eşitse belirsizlik artmıyor. Bu sınırlar yapılmış tahminler için geçerli. Eksik sonuçlar öğrenmeye katılsaydı sonraki tahminler değişebilirdi.
+
+[`-ClockBounds` ile 12.800 yapay dönüşü incele.](tests/Measure-SightForecast.ps1) Karşılaştırmada yakın ve uzak dönüşler, iki açılış zamanı, bir veya iki hedef ve beş görünürlük düzeni var.
+
 ## Hangi dönüşlerde eski kanıtın etkisi azalmalı?
 
 [Alex iki nesnenin ortak veya farklı özellikleri olup olmadığını bildirebildi](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) hareketle modelde bir ayrım yaptık. Görüş açıksa hedefin görünmemesi bir sonuç sayılabilir. Eksik görüntüyle bu sonuca varılamaz. Sonuç açık olsa bile iki tahmin aynıysa hangisine güvenmek gerektiği konusunda kanıt elde edemeyiz. Bu karşılaştırma tahmin hatasını ölçüyor. Yokluk kavramının öğrenildiğini göstermiyor.

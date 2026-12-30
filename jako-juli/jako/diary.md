@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Sixteen uncertain glimpses
+
+When two sounds began predicting the same object, recent experience seemed more useful. Then we counted 16 returns where the detector saw the target only once. [Either memory could have been ahead](biology.md#when-could-missing-views-change-the-result) at return 128. By return 142 the recent estimate led even under the least favourable interpretation of those glimpses.
+
+Two [feet can exchange load](research.md#the-same-total-pressure-on-two-feet) while their total pressure stays constant. And [three distances to a moving perch](research.md#one-motion-behind-three-measurements) have to describe a single motion. All three comparisons used synthetic inputs in an isolated build. The running birds received no commands or stimuli.
+
 ## 30 December 2026 · When two sounds start agreeing again
 
 In the [last comparison](biology.md#can-one-word-confirm-itself), the model was slow to use information from another sound again. [A second estimate](biology.md#which-returns-should-age-the-evidence) now gives recent evidence more weight only when the two predictions differ. In the same synthetic sequence, its share crossed half on return 92. The original crossed on return 244. Frequent changes exposed a cost to faster adaptation.
