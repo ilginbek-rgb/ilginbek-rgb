@@ -14,6 +14,33 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn mehrere Szenen dazwischenliegen
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Vergleich relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, bei gleichbleibendem Hinweis den Vergleich zu verändern. Hier ist der Hinweis ein Laut. Die einzige anfangs sichtbare Objektklasse kennzeichnet die Szene. Vorhergesagt wird das spätere Auftreten einer anderen Klasse.
+
+Das [Sitzungsgedächtnis](src/SightForecast.cs) behält für jede Anfangsklasse die Prognose aus der letzten Begegnung. Dazu braucht es unterschiedliche Laute sowie Beobachtungen mit und ohne das gesuchte Objekt. Eine neue Begegnung ersetzt die ältere auch dann, wenn die neuen Daten nicht ausreichen. Eine Beobachtungslücke unterbricht die Verbindung. Ein verspätet eintreffendes Bild, das spätestens am Ende der Dekodierung entstand, kann die Anfangsklasse vor der Auswertung korrigieren.
+
+In A folgte der Gegenstand zweimal auf den Laut. In der jüngsten Szene blieb er beim einzigen Versuch aus. Dazwischen kann der Laut in allen anderen Szenen fehlen. Bei der Rückkehr von A ergeben sich nach Glättung die Prognosen 3/4 und 1/3. Ein kleinerer quadratischer Fehler ist besser.
+
+| Erste Beobachtung nach der Rückkehr von A | Fehler aus A | Fehler aus der jüngsten Szene |
+|---|---:|---:|
+| Gegenstand erscheint | 0,0625 | 0,4444 |
+| Gegenstand bleibt aus | 0,5625 | 0,1111 |
+
+Die [Anzeige](src/CareReading.cs) zeigt auch den Fehler, wenn alle Wörter einer Szene zusammengefasst werden. Die längeren Folgen werden getrennt von A → B → A bewertet. [256 künstliche Beispiele mit `-Distant`](tests/Measure-SightForecast.ps1) umfassen 2, 3, 6 oder 13 dazwischenliegende Szenen. Das prüft den Abruf von Verknüpfungen innerhalb einer Sitzung. Wortverständnis lässt sich daraus nicht ableiten.
+
+## Warum die Eintrittsgeschwindigkeit anders wirken kann
+
+Bei einem ebenen Anflug mit 475 px/s Anfangsgeschwindigkeit verschob sich der Ast nach einer Sekunde um 1,5 px nach vorn. Die projizierte Flugbahn erreichte die ursprüngliche 5-%-Grenze 4,037 ms früher. Beim Eintritt war die Geschwindigkeit um 5,794 px/s höher. Zum ursprünglichen Eintrittszeitpunkt betrug der Unterschied nur 2,587 px/s. Die übrigen 3,207 px/s ergaben sich, weil der frühere Eintritt in einen anderen Abschnitt der Bremsphase fiel.
+
+Eine Schätzung aus zwei Bildern bei 40 Hz ergab einen Unterschied von 22,405 px/s. Um ein halbes Bild versetzte Messzeiten ergaben 2,591 px/s. Der [separate Vergleich](tests/ReturnedRailChecks.cs) legt zusätzlich eine quadratische Kurve durch die letzten drei Positionen bis zum ersten Bild innerhalb der Grenze.
+
+![Bei drei Positionen sinkt der Geschwindigkeitsfehler mit steigender Bildrate auf kontinuierlichen Kurven und steigt auf einem Viertelpixelraster.](gate-sampling.svg)
+
+Die Grafik zeigt die Wurzel des mittleren quadratischen Fehlers der **Geschwindigkeitsänderung** auf einer logarithmischen Skala. Grüne Kreise stehen für kontinuierliche Positionen, orange Quadrate für auf 0,25 px gerundete Werte. Jeder Punkt umfasst 288 Paare. Bei kürzeren Zeitabständen wirkt sich der Rundungsfehler stärker auf die Geschwindigkeit aus.
+
+[1.728 Paare mit `-Sampling` ausgeben](tests/Measure-SupportEdge.ps1). [Rosenköpfchen passen ihre Geschwindigkeit beim Anflug auf bewegte Äste an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die Pixelwerte stammen aus der Geometrie. Die Flugsteuerung verwendet diese Schätzung nicht. Die Ursache eines sichtbaren Sprungs im laufenden Betrieb bleibt offen.
+
 ## Das Wort oder die Szene?
 
 [Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) behandelt Lernbedingungen. In einer [Studie zur gemeinsamen Aufmerksamkeit bei zwei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) lernten die Tiere Bezeichnungen bei voller Interaktion. Bei eingeschränkter Interaktion blieb dieser Lernerfolg aus. Unsere Frage ist enger. Hilft das gehörte Wort bei der Vorhersage, wenn eine vertraute Szene zurückkehrt?

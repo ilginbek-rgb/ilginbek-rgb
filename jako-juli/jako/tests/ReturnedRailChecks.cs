@@ -91,6 +91,55 @@ namespace Tunek
                 separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed,LastShiftedNear??0};
         }
 
+        // Replay the accepted geometry, keeping the support report on its
+        // original clock. Only the observer changes rate and phase. No
+        // sample from before the correction enters either estimate.
+        internal double[] SampleGate(Bird b,double[] route,int hz,int quarter,double reference,bool quantized){
+            var original=new Point(800*route[1],0);
+            var goal=original+new Vector(route[1]*route[4],0);
+            double end=LegProgress(b),seconds=LegSeconds(b);
+            Func<double,Point> path=t=>OnPath(goal,AirProgress(end+(t-2)/seconds));
+            double report=route[3];
+            double common=(path(reference+1e-5)-path(reference-1e-5)).Length/2e-5;
+            // A second pass rounds only the readings. Neither the path
+            // nor the time of the report is allowed to change.
+            Func<double,Point> read=t=>{
+                var p=path(t);
+                return quantized?new Point(Math.Round(p.X*4)/4,Math.Round(p.Y*4)/4):p;
+            };
+            double first=report+.25*quarter/hz;
+            Point before=read(first),left=read(first+1.0/hz);
+            for(int j=2;first+(double)j/hz<=2;j++){
+                double time=first+(double)j/hz;
+                var right=read(time);
+                if((left-original).Length>40&&(right-original).Length<=40){
+                    // Fit through s=-1,0,1. The last point is the first
+                    // inside the circle. No later frame is available.
+                    var step=right-left;
+                    var curve=.5*(step-(left-before));
+                    var answer=new double[5];
+                    answer[0]=common;
+                    for(int i=0;i<2;i++){
+                        var bend=curve*i;
+                        double lo=0,hi=1;
+                        for(int k=0;k<52;k++){
+                            double s=(lo+hi)/2;
+                            var pos=left+step*s+bend*(s*(s-1));
+                            if((pos-original).Length>40)lo=s;else hi=s;
+                        }
+                        answer[1+2*i]=time+(hi-1)/hz;
+                        answer[2+2*i]=(step+(2*hi-1)*bend).Length*hz;
+                    }
+                    if(!quantized&&!(time-1.0/hz<=route[15]&&route[15]<=time))throw new Exception("Wrong crossing frame");
+                    if(!quantized&&hz==40&&quarter==0&&
+                        (Math.Abs(answer[1]-route[7])>1e-9||Math.Abs(answer[2]-route[6])>1e-6))
+                        throw new Exception("Changed reference chord");
+                    return answer;
+                }
+                before=left;left=right;
+            }
+            throw new Exception("Missing resampled crossing");
+        }
         // Exercise the same observation hooks as a completed leg. The
         // synthetic point at t=.50 s crosses 95% of the original distance.
         internal enum ShiftCase {
@@ -285,6 +334,29 @@ namespace Tunek
         // Rotate the 800 px case to a 640 by 480 triangle. Compare the
         // full XY vector with the stationary path plus a separate sum
         // of endpoint corrections, never with the scalar engine clock.
+        static double[][] GateSamplingRows(){
+            var rows=new List<double[]>();
+            foreach(int tick in new[]{40,60})foreach(int side in new[]{1,-1})
+            foreach(bool depth in new[]{false,true})foreach(double speed in new[]{250,400,475}){
+                // Freeze the reference before introducing a displacement.
+                var a=Fresh();
+                var fixedGoal=a.Room.RevisedTiming(a,side,speed,depth,0,tick);
+                foreach(double shift in new[]{-.25,.25,1.5}){
+                    var b=Fresh();
+                    var moved=b.Room.RevisedTiming(b,side,speed,depth,shift,tick);
+                    if(fixedGoal[5]!=moved[5])throw new Exception("Pre-report speed changed");
+                    foreach(bool quantized in new[]{false,true})
+                    foreach(int hz in new[]{40,80,160})for(int q=0;q<4;q++){
+                        var x=a.Room.SampleGate(a,fixedGoal,hz,q,fixedGoal[15],quantized);
+                        var y=b.Room.SampleGate(b,moved,hz,q,fixedGoal[15],quantized);
+                        rows.Add(new[]{speed,side,depth?1:0,tick/40.0,shift,hz,q*.25,
+                            fixedGoal[15],moved[15],fixedGoal[16],moved[16],y[0],
+                            x[1],y[1],x[2],y[2],x[3],y[3],x[4],y[4],quantized?.25:0});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
         static double[][] RevisedTimingRows(){
             var rows=new List<double[]>();
             foreach(int tick in new[]{40,60})foreach(int side in new[]{1,-1})
@@ -596,7 +668,53 @@ namespace Tunek
             Check(rows.Length==48&&controls==16,
                 "48 eğik yaklaşmada boyuna kayma taşınıyor, 16 büyük yanal değişimde yol yeniden hesaplanıyor");
         }
+        static void GateSamplingChecks(){
+            var rows=GateSamplingRows();
+            int examples=0;
+            double[,] rms=new double[6,4];
+            var count=new int[6];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var fixedClock=rows[i-i%24];
+                for(int j=7;j<12;j++)if(r[j]!=fixedClock[j])throw new Exception("Observer changed path");
+                int bin=(r[20]==0?0:3)+(r[5]==40?0:r[5]==80?1:2);
+                count[bin]++;
+                double dt=r[8]-r[7],dv=r[10]-r[9];
+                for(int k=0;k<2;k++){
+                    int p=12+4*k;
+                    double timeError=1000*(r[p+1]-r[p]-dt);
+                    double speedError=r[p+3]-r[p+2]-dv;
+                    rms[bin,2*k]+=timeError*timeError;
+                    rms[bin,2*k+1]+=speedError*speedError;
+                }
+                if(r[0]==475&&r[2]==0&&r[3]==1&&r[4]==1.5&&r[5]==40&&r[20]==0){
+                    if(Math.Abs(1000*dt+4.036645)>1e-5||Math.Abs(r[11]-r[9]-2.587287)>1e-5||
+                        Math.Abs(r[10]-r[11]-3.206762)>1e-5)
+                        throw new Exception("Timing contribution");
+                    if(r[6]==0||r[6]==.5){
+                        if(Math.Abs(r[15]-r[14]-(r[6]==0?22.405480:2.590969))>1e-5)
+                            throw new Exception("Frame phase");
+                        examples++;
+                    }
+                }
+            }
+            Check(rows.Length==1728&&examples==4,
+                "Ölçüm saati değişse de dal aynı anda kayıyor, aynı andaki hız farkı ile erken girişin etkisi ayrılıyor");
+            for(int i=0;i<6;i++){
+                if(count[i]!=288)throw new Exception("Missing sampling pairs");
+                for(int j=0;j<4;j++){
+                    rms[i,j]=Math.Sqrt(rms[i,j]/count[i]);
+                    if(!SensoryTrace.Finite(rms[i,j]))throw new Exception("Invalid sample");
+                }
+            }
+            for(int i=0;i<3;i++){
+                if(!(rms[i,2]<rms[i,0]&&rms[i,3]<rms[i,1]&&rms[i+3,2]>rms[i+3,0]))
+                    throw new Exception("Projection precision");
+            }
+            Check(rms[0,3]<.064&&rms[2,3]<.0062&&rms[5,3]>31&&rms[5,1]<25,
+                "Kesintisiz izdüşümde üç nokta girişi daha iyi ölçüyor, çeyrek pikselde sık örnekleme hız hatasını artırabiliyor");
+        }
         static void RevisedTimingChecks(){
+            GateSamplingChecks();
             var rows=RevisedTimingRows();
             int retained=0,outside=0,crossed=0,discarded=0,passive=0;
             for(int i=0;i<rows.Length;i++){

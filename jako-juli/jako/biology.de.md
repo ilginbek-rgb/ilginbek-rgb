@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Körper, mehrere Sinneskanäle
+
+Zwei simulierte Gruppen von Sinneszellen können auf denselben Druck reagieren. Addiert man zwei vollständige Energiebilanzen, zählt man den Grundbedarf des Körpers doppelt. Die [neue Rechnung](src/HeatWaterBalance.cs) fasst zuerst die Signale zusammen und bilanziert dann Sauerstoffverbrauch, gespeicherte Wärme und Wasser einmal pro Millisekunde. Jeder Fuß hat fünf Kanäle. Eine wiederholte Auswahl desselben Kanals hat keinen Einfluss.
+
+Für zwei gleichmäßig belastete Zehenballen ergibt das [Modell](src/PlantarAfferents.cs) in den ersten 250 ms folgende Werte.
+
+| Zellgruppe | Gesendete Impulse | Ankünfte | Zusatzenergie (J/kg) |
+|---|---:|---:|---:|
+| Tonisch | 72 | 70 | 0,0517578125 |
+| Empfindlicher | 100 | 100 | 0,0732421875 |
+| Zusammen | 172 | 170 | 0,125 |
+
+Im Beispiel kostet jeder gesendete Impuls 1/4096 J/kg und jede Ankunft das Doppelte. Die Kosten der Freisetzung und der nächsten Zelle sind null. Ohne die Signale würden 0,1875 J/kg Wärme gespeichert. Addiert man beide Einzelbilanzen, erhält man 0,5 J/kg. Mit nur einem Grundbedarf sind es **0,3125 J/kg**. Ohne die Signale beträgt das Wasserdefizit 0,25 mg/kg. Bei 4 J und 0,5 mg Stoffwechselwasser je mL Sauerstoff sinkt das Defizit durch die zusätzlichen 0,125 J/kg auf 0,234375 mg/kg.
+
+[168 Messwerte mit `-Populations` ausgeben](tests/Measure-Release.ps1). Die [Prüfungen](tests/ReleaseChecks.cs) umfassen auch alle zehn Kanäle gemeinsam, mit Kosten der Freisetzung und Weiterleitung bei zwei alternativen Erholungsmodellen. [Präsynaptische ATP-Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Messungen von Stoffwechsel und Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) beziehen sich auf verschiedene Größenordnungen. Aus den Beispielwerten lässt sich der Energie- oder Wasserhaushalt eines einzelnen Graupapageis nicht ableiten.
+
 ## Dasselbe Signal in zwei Zeitfenstern
 
 Nach 250 ms meldet das Modell 72 gesendete und 70 angekommene Impulse. Nach 375 ms meldet es dieselben Zahlen. **Dazwischen wurden 36 neue Impulse gesendet und 36 kamen an.** In der Differenz verschwinden sie. Die Summe zählt den goldenen Abschnitt doppelt.

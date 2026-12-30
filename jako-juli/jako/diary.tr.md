@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Eski bir sahnede tanıdık bir ses
+
+Araya birkaç farklı sahne girdikten sonra tanıdık bir nesne tekrar görünüyor. O sırada duyulan sesin ardından neyin belireceğini tahmin ederken önceki karşılaşma hâlâ işe yarıyor mu? Jako’nun görsel belleği artık [her sahnedeki son karşılaşmaya dönebiliyor](research.tr.md#araya-birkaç-sahne-girdiğinde). En yakın geçmişin hangi durumda daha iyi tahmin sağladığını da inceledik.
+
+[Dalın yakınında hızın birden değişmiş görünmesiyle](research.tr.md#giriş-hızı-neden-farklı-görünebilir) ilgili bir bulguya daha ulaştık. Yapay uçuş yollarında konumlar yuvarlandığında daha sık ölçüm yapmak hız tahminini kötüleştirebildi. Ayrıca [iki ayağın sinyallerini tek enerji hesabında birleştirdik](biology.tr.md#tek-beden-birden-fazla-duyu-kanalı). Ayrı bir kopyada çalıştık. Çalışan iki kuşa ve kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Sözcük işe yaradı mı?
 
 Tanıdık bir sesin hemen ardından bir nesne göründü. Ses iyi bir ipucu muydu, yoksa nesne o sahnede zaten sık mı görünüyordu? Jako’nun izleme paneli artık [iki açıklamayı aynı gözlemlerde karşılaştırıyor](research.tr.md#sözcük-mü-sahne-mi). İki örnekte sözcüğü kullanan tahminin hatası aynı çıktı. Sözcüğü bilmek yalnızca birinde sahnenin tek başına verdiği tahmini iyileştirdi.

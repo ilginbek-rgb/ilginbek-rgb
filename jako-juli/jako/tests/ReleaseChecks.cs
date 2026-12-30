@@ -117,7 +117,95 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] PopulationRows(){
+            var rows=new List<double[]>();
+            var flux=SensoryFlux();flux.OtherLossMgPerSec=1;
+            var p=new double[PlantarAfferents.Pads];
+            p[0]=p[1]=.8;
+            foreach(bool activity in new[]{false,true})foreach(bool full in new[]{false,true})
+            foreach(int spacing in new[]{25,125,250}){
+                const int sensitive=PlantarAfferents.Sensitive;
+                var pads=new PlantarAfferents();
+                var x=new HeatWaterBalance.SensorySet().With(0,0);
+                var y=new HeatWaterBalance.SensorySet().With(0,sensitive);
+                var xy=x.With(0,sensitive);
+                var yxx=y.With(0,0).With(0,0).With(1,0); // right foot is quiet
+                Func<HeatWaterBalance.SensorySet,HeatWaterBalance.SensorySeries> monitor=set=>
+                    new HeatWaterBalance.SensorySeries(pads,set,activity,flux,.5,4,.5,
+                        1.0/4096,2.0/4096,full?4.0/4096:0,full?12.0/4096:0);
+                var a=monitor(x);var b=monitor(y);var both=monitor(xy);var reverse=monitor(yxx);
+                for(int t=0;t<=1000;t+=25){
+                    double at=t*.001;
+                    pads.Observe(at,p);
+                    if(t<250||t%spacing!=0)continue;
+                    var first=a.Read(at);var second=b.Read(at);
+                    var joint=both.Read(at);var duplicate=reverse.Read(at);
+                    if(joint.StoredJ!=duplicate.StoredJ||joint.WaterChangeMg!=duplicate.WaterChangeMg||
+                        joint.HeatAreaJs!=duplicate.HeatAreaJs||joint.WaterAreaMgs!=duplicate.WaterAreaMgs||
+                        joint!=both.Read(at)||!Near(joint.Seconds,at))
+                        throw new Exception("Repeated or reordered input");
+                    rows.Add(new[]{(double)t,spacing,activity?1:0,full?1:0,
+                        first.StoredJ.Value,second.StoredJ.Value,joint.MetabolicJ.Value,joint.StoredJ.Value,
+                        joint.WaterChangeMg.Value,joint.HeatAreaJs.Value,joint.WaterAreaMgs.Value,
+                        joint.JointSeconds.Value,joint.JointHeatAreaJs.Value,joint.JointWaterAreaMgs.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PopulationChecks(){
+            var rows=PopulationRows();
+            var reference=new Dictionary<int,double[]>();
+            foreach(var r in rows){
+                int t=(int)r[0],key=t+2000*(int)r[2]+4000*(int)r[3];
+                double dt=t*.001;
+                if(r[1]==25)reference.Add(key,r);
+                else for(int i=4;i<r.Length;i++)if(reference[key][i]!=r[i])throw new Exception("Population schedule");
+                if(!Near(r[4]+r[5]-.75*dt,r[7])||!Near(r[7]+1.25*dt,r[6])||
+                    !Near((r[6]-2*dt)/8-dt,r[8]))throw new Exception("Duplicated baseline");
+                if(r[3]!=0)continue;
+                // Two pads. First crossings at 3 and 1 ms, then periods
+                // of 7 and 5 ms. Sum each impulse over its remaining time.
+                double q=0,area=0;
+                foreach(int first in new[]{3,1})for(int tick=first;tick<=t;tick+=first+4){
+                    q+=2;area+=2*(t-tick+.5);
+                    if(tick+3<=t){q+=4;area+=4*(t-tick-3+.5);}
+                }
+                q/=4096;area/=4096000;
+                if(!Near(r[7],.75*dt+q)||!Near(r[9],.375*dt*dt+area)||
+                    !Near(r[10],.5*dt*dt-area/8)||!Near(r[11],dt)||!Near(r[12],r[9])||!Near(r[13],r[10]))
+                    throw new Exception("Heat and water integrals");
+            }
+            Check(rows.Length==168&&Near(rows[0][7],.3125)&&Near(rows[0][8],-.234375)&&
+                Near(rows[0][9],.75*.25*.25/2+64070.0/4096000)&&Near(rows[0][4]+rows[0][5],.5),
+                "İki duyu kanalının atımları aynı milisaniyede birleşiyor, temel ısı ve su akışları bir kez sayılıyor");
+            var source=new PlantarAfferents();
+            var all=new HeatWaterBalance.SensorySet();
+            var p=new double[PlantarAfferents.Pads];
+            for(int foot=0;foot<2;foot++)for(int c=0;c<PlantarAfferents.Channels;c++)all=all.With(foot,c);
+            for(int i=0;i<=10;i++){
+                p[0]=i<5?.8:0;p[GripMemory.Pads+3]=i<4?0:.65;
+                source.Observe(.025*i,p);
+            }
+            foreach(bool activity in new[]{false,true}){
+                double cost=0;
+                for(int foot=0;foot<2;foot++)for(int c=0;c<PlantarAfferents.Channels;c++){
+                    var w=source.ReleaseAt(.25,foot,c).Value;
+                    cost+=w.Emitted+2*w.Arrivals+4*(activity?w.ActivitySum:w.Sum)+
+                        12*(activity?w.ActivityPulses:w.RelayPulses);
+                }
+                var series=new HeatWaterBalance.SensorySeries(source,all,activity,SensoryFlux(),.5,4,.5,
+                    1.0/4096,2.0/4096,4.0/4096,12.0/4096);
+                if(!Near(series.Read(.25).StoredJ.Value,.1875+cost/4096))throw new Exception("Two feet");
+            }
+            int caught=0;
+            try{all.With(-1,0);}catch(ArgumentOutOfRangeException){caught++;}
+            try{all.With(0,PlantarAfferents.Channels);}catch(ArgumentOutOfRangeException){caught++;}
+            try{new HeatWaterBalance.SensorySeries(source,new HeatWaterBalance.SensorySet(),true,SensoryFlux(),.5,4,.5,0,0,0,0);}
+            catch(ArgumentException){caught++;}
+            Check(caught==3,"İki ayakta on kanalın salım ve çıkış maliyeti bağımsız toplamla aynı, boş seçim ve geçersiz kanallar reddediliyor");
+        }
         static void OverlapBudgetChecks(){
+            PopulationChecks();
             var rows=OverlapBudgetRows();
             var reference=new Dictionary<int,double[]>();
             int repeat=0;

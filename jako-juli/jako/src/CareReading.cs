@@ -239,6 +239,11 @@ namespace Tunek
                     "\nAynı sınıftaki hata · Sözcükle {1:0.000} · Sözcüksüz {3:0.000}"+
                     "\nSon dizideki hata · Sözcükle {2:0.000} · Sözcüksüz {4:0.000}",
                     after.Returns,after.ReturningError,after.RecentError,after.ReturningPoolError,after.RecentPoolError);
+                if(after.DistantReturns>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nAraya en az iki sahne girdikten sonra · {0} karşılaştırma"+
+                    "\nHatırlanan sahne · Sözcükle {1:0.000} · Sözcüksüz {2:0.000}"+
+                    "\nEn son sahne · Sözcükle {3:0.000} · Sözcüksüz {4:0.000}",
+                    after.DistantReturns,after.RecallError,after.RecallPoolError,after.InterveningError,after.InterveningPoolError);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");

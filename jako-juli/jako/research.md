@@ -14,6 +14,33 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When several scenes intervene
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing the comparison while keeping an individual cue fixed. Here the cue is a sound. A scene is identified by the single object class visible at the start. The outcome is the later appearance of a different class.
+
+The [session memory](src/SightForecast.cs) now retains a separate forecast for the last visit to each opening class. It needs different sounds and a mix of appearances and absences. A return replaces an older visit even if the new evidence is insufficient. A break in observation cancels the link. A late image captured by the end of decoding may correct the opening before the outcome is scored.
+
+Consider a sound followed by the object twice in A and never in one trial in the latest scene. The sound can be absent from every scene between those two. When A returns, smoothing gives predictions of 3/4 and 1/3. Lower squared error is better.
+
+| First result back in A | Error using A | Error using the latest scene |
+|---|---:|---:|
+| Object appears | 0.0625 | 0.4444 |
+| Object stays absent | 0.5625 | 0.1111 |
+
+The [panel](src/CareReading.cs) also shows the error when pooling words within each scene. It scores these longer returns separately from A → B → A. [256 synthetic examples with `-Distant`](tests/Measure-SightForecast.ps1) span 2, 3, 6 or 13 intervening scenes. This checks recall of associations within a session. It cannot establish word comprehension.
+
+## Why entry speed can look different
+
+In a flat approach beginning at 475 px/s, the perch moved forward 1.5 px after one second. The projected path crossed the original 5% boundary 4.037 ms earlier. Speed at entry rose by 5.794 px/s. At the original crossing time the difference was only 2.587 px/s. The remaining 3.207 px/s arose because the earlier crossing sampled a different part of braking.
+
+A two-frame estimate at 40 Hz gave a difference of 22.405 px/s. Shifting only the observation clock by half a frame gave 2.591 px/s. The [isolated comparison](tests/ReturnedRailChecks.cs) also fits a quadratic through the last three positions up to the first frame inside the boundary.
+
+![With three positions, increasing the sampling rate reduces speed error on continuous curves but increases it on a quarter-pixel grid.](gate-sampling.svg)
+
+The chart shows root mean square error in the **change** in entry speed on a logarithmic scale. Green circles use continuous positions. Orange squares use positions rounded to 0.25 px. Each point covers 288 paired paths. A shorter interval magnifies rounding error when estimating velocity.
+
+[Export 1,728 pairs with `-Sampling`](tests/Measure-SupportEdge.ps1). [Lovebirds adjust their speed while approaching moving supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). The pixel values come from geometry alone. We have kept the estimator outside flight control. These results cannot identify the cause of a jump on a running desktop.
+
 ## The word or the scene?
 
 [Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) discusses learning conditions. In a [study of joint attention in two grey parrots](https://pubmed.ncbi.nlm.nih.gov/8858848/), the birds learned labels under full interaction and failed to learn them in the limited condition. Our narrower question concerns prediction. Does knowing which word was heard help when a familiar scene returns?

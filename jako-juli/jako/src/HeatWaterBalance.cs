@@ -487,12 +487,33 @@ namespace Tunek
             return AddOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl);
         }
 
+        // Select distinct simulated populations on the two feet. A repeated
+        // selection cannot create a second copy of the same axon or relay.
+        internal struct SensorySet {
+            readonly int mask;
+            SensorySet(int mask){this.mask=mask;}
+            internal bool Empty {get{return mask==0;}}
+            internal SensorySet With(int foot,int channel){
+                if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
+                if(channel<0||channel>=PlantarAfferents.Channels)throw new ArgumentOutOfRangeException("channel");
+                return new SensorySet(mask|(1<<(foot*PlantarAfferents.Channels+channel)));
+            }
+            internal PlantarAfferents.ReleaseWindow Tick(PlantarAfferents source,long tick){
+                var all=new PlantarAfferents.ReleaseWindow();
+                const int width=PlantarAfferents.Channels;
+                // Always reduce in the same order. Keep the two alternative
+                // recovery models apart until AddSensory selects one of them.
+                for(int i=0;i<2*width;i++)if((mask&(1<<i))!=0)
+                    all.Include(source.ReleaseTick(tick,i/width,i%width));
+                return all;
+            }
+        }
         // Offline replay, with one fixed set of costs and one baseline.
         // Process each observable millisecond once, in chronological order.
         // Polling frequency cannot change a contiguous segment's integrals.
         internal sealed class SensorySeries {
             readonly PlantarAfferents source;
-            readonly int foot,channel;
+            readonly SensorySet inputs;
             readonly bool activity;
             readonly BodyFlux other;
             readonly double baseline,energy,water,emit,arrival,release,relay;
@@ -502,11 +523,15 @@ namespace Tunek
             internal long StartMs {get;private set;}
             internal SensorySeries(PlantarAfferents source,int foot,int channel,bool activity,BodyFlux other,
                 double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
+                double emitJ,double arrivalJ,double releaseJ,double relayJ)
+                :this(source,new SensorySet().With(foot,channel),activity,other,baselineOxygenMlPerSec,
+                    energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ){}
+            internal SensorySeries(PlantarAfferents source,SensorySet inputs,bool activity,BodyFlux other,
+                double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
                 double emitJ,double arrivalJ,double releaseJ,double relayJ){
                 if(source==null)throw new ArgumentNullException("source");
-                if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
-                if(channel<0||channel>=PlantarAfferents.Channels)throw new ArgumentOutOfRangeException("channel");
-                this.source=source;this.foot=foot;this.channel=channel;this.activity=activity;this.other=other;
+                if(inputs.Empty)throw new ArgumentException("Select at least one sensory population.","inputs");
+                this.source=source;this.inputs=inputs;this.activity=activity;this.other=other;
                 baseline=baselineOxygenMlPerSec;energy=energyJPerMl;water=waterMgPerMl;
                 emit=emitJ;arrival=arrivalJ;release=releaseJ;relay=relayJ;
             }
@@ -519,7 +544,7 @@ namespace Tunek
                 long from=restart?oldest:end;
                 var next=restart?new HeatWaterBalance():balance;
                 for(long i=from;i<last;i++)
-                    next=next.AddSensory(PlantarAfferents.Step,source.ReleaseTick(i+1,foot,channel),
+                    next=next.AddSensory(PlantarAfferents.Step,inputs.Tick(source,i+1),
                         activity,other,baseline,energy,water,emit,arrival,release,relay);
                 if(restart){Segment++;StartMs=from;}
                 balance=next;generation=source.Generation;end=last;

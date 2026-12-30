@@ -1,15 +1,32 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Overlap) {
+    if ($Populations) {
+        [pscustomobject]@{
+            EndMs = [int]$row[0]
+            PollMs = [int]$row[1]
+            ActivityRecovery = [bool]$row[2]
+            IncludeReleaseAndRelay = [bool]$row[3]
+            TonicStoredJPerKg = $row[4]
+            SensitiveStoredJPerKg = $row[5]
+            MetabolicJPerKg = $row[6]
+            StoredJPerKg = $row[7]
+            WaterChangeMgPerKg = $row[8]
+            HeatAreaJsPerKg = $row[9]
+            DeficitAreaMgsPerKg = $row[10]
+            JointSeconds = $row[11]
+            JointHeatAreaJsPerKg = $row[12]
+            JointDeficitAreaMgsPerKg = $row[13]
+        }
+    } elseif ($Overlap) {
         [pscustomobject]@{
             EndMs = [int]$row[0]
             PollMs = [int]$row[1]

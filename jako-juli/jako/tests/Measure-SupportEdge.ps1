@@ -1,9 +1,34 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Sampling) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('GateSamplingRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        [pscustomobject]@{
+            InitialPxPerSec = $row[0]
+            DirectionX = [int]$row[1]
+            WithDepth = [bool]$row[2]
+            ReportSeconds = $row[3]
+            ShiftPx = $row[4]
+            Hz = [int]$row[5]
+            FrameOffset = $row[6]
+            FixedSeconds = $row[7]
+            ShiftedSeconds = $row[8]
+            FixedPxPerSec = $row[9]
+            ShiftedPxPerSec = $row[10]
+            ShiftedAtFixedTimePxPerSec = $row[11]
+            ChordDeltaMs = 1000*($row[13]-$row[12])
+            ChordDeltaPxPerSec = $row[15]-$row[14]
+            QuadraticDeltaMs = 1000*($row[17]-$row[16])
+            QuadraticDeltaPxPerSec = $row[19]-$row[18]
+            GridPx = $row[20]
+        }
+    }
+    return
+}
 if ($Timing) {
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod('RevisedTimingRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {

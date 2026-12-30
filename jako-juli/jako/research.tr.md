@@ -14,6 +14,33 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Araya birkaç sahne girdiğinde
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) bir ipucunu sabit tutup karşılaştırmayı değiştirme fikrine kaynak oldu. Burada ipucu bir ses. Başlangıçta görünen tek nesne sınıfı sahneyi tanımlıyor. Tahmin edilen sonuç, başka bir sınıftan nesnenin daha sonra görünmesi.
+
+[Oturum belleği](src/SightForecast.cs) artık her başlangıç sınıfı için son karşılaşmadaki tahmini saklıyor. Karşılaştırma için farklı sesler duyulması ve aranan nesnenin bazen görünüp bazen görünmemesi gerekiyor. Yeni karşılaşmada yeterli kanıt olmasa bile eski karşılaşma onun yerine kullanılmıyor. Gözlem kesilirse bağlantı kopuyor. Sesin çözümlenmesi tamamlanana kadar çekilmiş bir kare geç ulaşırsa sonuç değerlendirilmeden önce başlangıç sınıfını düzeltebiliyor.
+
+A sahnesinde aynı ses iki kez duyuldu ve ikisinde de ardından nesne göründü. En son sahnede bu ses bir kez duyuldu, ardından nesne görünmedi. Aradaki diğer sahnelerde ses hiç duyulmamış olabilir. A geri geldiğinde her iki olası sonuca başlangıçta birer gözlem ekleyen hesap, A için 3/4 ve en son sahne için 1/3 olasılık veriyor. Karesel hata ne kadar küçükse tahmin o kadar iyi.
+
+| A’ya dönüşte ilk sonuç | A’daki geçmişle hata | Son sahnedeki geçmişle hata |
+|---|---:|---:|
+| Nesne göründü | 0,0625 | 0,4444 |
+| Nesne görünmedi | 0,5625 | 0,1111 |
+
+[Panel](src/CareReading.cs) her sahnedeki sözcükleri ayırmadan yapılan tahminin hatasını da gösteriyor. Bu uzun dönüşler A → B → A dizisinden ayrı değerlendiriliyor. [`-Distant` ile alınabilen 256 yapay örnekte](tests/Measure-SightForecast.ps1) araya 2, 3, 6 veya 13 sahne giriyor. Bu ölçüm, oturum içinde öğrenilen bağların hatırlanmasını inceliyor. Sözcüğün anlamının kavrandığını göstermiyor.
+
+## Giriş hızı neden farklı görünebilir?
+
+Derinlik değişmeden 475 piksel/sn hızla başlayan bir yaklaşmada dal, birinci saniyede 1,5 piksel ileri kaydı. Uçuş yolunun izdüşümü ilk hedefin yüzde 5 sınırını 4,037 milisaniye erken geçti. Sınırdan geçiş hızı 5,794 piksel/sn arttı. İki yolu da ilk uçuşun sınırı geçtiği anda ölçtüğümüzde fark yalnızca 2,587 piksel/sn idi. Kalan 3,207 piksel/sn fark, erken geçişin frenlemenin başka bir anına denk gelmesinden kaynaklandı.
+
+40 Hz’de iki kareyle tahmin edilen hız farkı 22,405 piksel/sn çıktı. Yalnızca ölçüm zamanını yarım kare kaydırınca 2,591 piksel/sn oldu. [Ayrı geometri çalışmasında](tests/ReturnedRailChecks.cs) sınırın içine girilen ilk kare ve ondan önceki iki konumdan geçen ikinci dereceden bir eğriyi de denedik.
+
+![Üç konumla yapılan hız tahmininde ölçüm sıklığı artınca sürekli eğride hata düşüyor, çeyrek piksele yuvarlanan konumlarda ise artıyor.](gate-sampling.svg)
+
+Grafikte **giriş hızındaki değişimin** ortalama karesel hatasının karekökü logaritmik ölçekte gösteriliyor. Yeşil daireler sürekli konumları, turuncu kareler 0,25 piksele yuvarlanmış konumları temsil ediyor. Her noktada 288 karşılaştırma var. Ölçüm aralığı kısaldıkça yuvarlama hatasının hıza etkisi büyüyor.
+
+[1.728 karşılaştırmayı `-Sampling` ile çıkar](tests/Measure-SupportEdge.ps1). [Şeftali yüzlü sevda papağanları hareketli bir tüneğe yaklaşırken hızlarını ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Piksel değerleri yalnızca geometriden geliyor. Bu tahmini uçuş denetimine bağlamadık. Sonuçlar çalışan sürümde görülen bir sıçramanın nedenini tek başına açıklamıyor.
+
 ## Sözcük mü sahne mi?
 
 [*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) öğrenme koşullarını ele alıyor. [İki Afrika grisiyle yapılan ortak dikkat çalışmasında](https://pubmed.ncbi.nlm.nih.gov/8858848/) kuşlar tam etkileşim koşulunda adları öğrendi. Kısıtlı etkileşimde aynı başarı görülmedi. Bizim sorumuz daha dar. Tanıdık bir sahne geri geldiğinde hangi sözcüğün duyulduğunu bilmek tahmine katkı sağlıyor mu?

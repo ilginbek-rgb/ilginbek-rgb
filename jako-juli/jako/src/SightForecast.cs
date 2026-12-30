@@ -136,11 +136,53 @@ namespace Tunek
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
             internal bool Compare,ComparePair;
-            internal Prediction Occurrence,Timing,Change,Earlier;
+            internal Prediction Occurrence,Timing,Change,Earlier,Recalled;
             internal bool? Early;
             internal double? LostAt;
             internal RoomItem Remaining;
             internal double ShortPool,ShortWord,PreviousOutcome,PreviousPair;
+        }
+        // Keep only the last completed run for each opening class. Omit
+        // targets without a contrast. The keys are session-local integers.
+        sealed class Episode {
+            internal readonly Dictionary<int,Prediction> ByWord=new Dictionary<int,Prediction>();
+        }
+        readonly Dictionary<int,Episode>[] scenes=new Dictionary<int,Episode>[Kinds];
+        readonly HashSet<int> runWords=new HashSet<int>();
+        int lastOpening;
+        void EndRun(int k,int next){
+            var old=runs[k];
+            if(old.Kind==next)return;
+            // Never fall back to an older encounter with the same class if
+            // the new encounter lacks that word or has no usable contrast.
+            var store=scenes[k];
+            if(store!=null)store.Remove(next);
+            if(old.Kind==0||old.All.Hits==0||old.All.Hits==old.All.Trials||runWords.Count<2)return;
+            Episode saved=null;
+            foreach(int key in runWords){
+                var h=learned[key][k];
+                var prediction=old.BeforeChange(h.Run,h.Local);
+                if(!prediction.Valid)continue;
+                if(saved==null)saved=new Episode();
+                saved.ByWord.Add(key,prediction);
+            }
+            if(saved==null)return;
+            if(store==null)scenes[k]=store=new Dictionary<int,Episode>();
+            store[old.Kind]=saved;
+        }
+        void FreezeRecall(){
+            int opening=Active?SingleOpening():0;
+            for(int k=1;k<Kinds;k++){
+                pending[k].Recalled=default(Prediction);
+                if(opening==0||!pending[k].Change.Valid||opening==runs[k].Kind||
+                    opening==priorRuns[k].Kind||scenes[k]==null)continue;
+                Episode saved;
+                if(scenes[k].TryGetValue(opening,out saved))
+                    saved.ByWord.TryGetValue(word,out pending[k].Recalled);
+            }
+        }
+        void ForgetOpening(int k){
+            runs[k]=priorRuns[k]=default(OpeningRun);scenes[k]=null;
         }
         readonly Counts[] all=new Counts[Kinds];
         readonly Dictionary<int,History[]> learned=new Dictionary<int,History[]>();
@@ -186,6 +228,11 @@ namespace Tunek
         internal double RecentError {get;private set;}
         internal double ReturningPoolError {get;private set;}
         internal double RecentPoolError {get;private set;}
+        internal long DistantReturns {get;private set;}
+        internal double RecallError {get;private set;}
+        internal double RecallPoolError {get;private set;}
+        internal double InterveningError {get;private set;}
+        internal double InterveningPoolError {get;private set;}
         internal long TimedCount {get;private set;}
         internal double TimedWithKeyError {get;private set;}
         internal double TimedWithoutKeyError {get;private set;}
@@ -194,6 +241,7 @@ namespace Tunek
         internal void Interrupt(){
             for(int k=1;k<Kinds;k++)sequence[k].Break();
             Array.Clear(runs,0,runs.Length);Array.Clear(priorRuns,0,priorRuns.Length);
+            Array.Clear(scenes,0,scenes.Length);runWords.Clear();lastOpening=0;
             CloseWindow();
         }
         void CloseWindow(){
@@ -213,6 +261,7 @@ namespace Tunek
             Completed=Scored=0;PooledError=WordError=0;
             Changes=Returns=0;ChangeWordError=ChangePoolError=ReturningError=RecentError=0;
             ReturningPoolError=RecentPoolError=0;
+            DistantReturns=0;RecallError=RecallPoolError=InterveningError=InterveningPoolError=0;
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
@@ -256,6 +305,7 @@ namespace Tunek
                 pending[k].PreviousPair=sequence[k].PairProbability;
                 pending[k].Occurrence=prior[k].Occurrence.Compare(sequence[k].Outcomes.Context,matched,k);
             }
+            FreezeRecall();
         }
         void SetOpening(double capture,bool clear){
             through=capture;
@@ -306,6 +356,7 @@ namespace Tunek
                 SetOpening(captured,!unresolved&&items!=null);
                 for(int k=1;k<Kinds;k++)pending[k].Exclude=false;
                 if(Active)foreach(var item in items)if(item.Class>0&&item.Class<Kinds)pending[item.Class].Exclude=true;
+                FreezeRecall();
                 return;
             }
             if(AwaitingOpening){Interrupt();return;}
@@ -372,7 +423,7 @@ namespace Tunek
             return kind;
         }
         void CompareChange(int k,int opening,Candidate p,ref History h){
-            if(opening==0){runs[k]=priorRuns[k]=default(OpeningRun);return;}
+            if(opening==0){ForgetOpening(k);return;}
             // The final opening can arrive after decode. Only use it to
             // select the comparison that was frozen before the outcome.
             if(p.Change.Valid&&opening!=runs[k].Kind){
@@ -388,8 +439,15 @@ namespace Tunek
                     RecentError+=(Loss(p.Change.WithKey,p.Confirmed)-RecentError)/Returns;
                     ReturningPoolError+=(Loss(p.Earlier.WithoutKey,p.Confirmed)-ReturningPoolError)/Returns;
                     RecentPoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-RecentPoolError)/Returns;
+                }else if(p.Recalled.Valid){
+                    DistantReturns++;
+                    RecallError+=(Loss(p.Recalled.WithKey,p.Confirmed)-RecallError)/DistantReturns;
+                    RecallPoolError+=(Loss(p.Recalled.WithoutKey,p.Confirmed)-RecallPoolError)/DistantReturns;
+                    InterveningError+=(Loss(p.Change.WithKey,p.Confirmed)-InterveningError)/DistantReturns;
+                    InterveningPoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-InterveningPoolError)/DistantReturns;
                 }
             }
+            EndRun(k,opening);
             if(opening!=runs[k].Kind)priorRuns[k]=runs[k];
             runs[k].Add(opening,Completed+1,p.Confirmed,ref h);
         }
@@ -404,7 +462,7 @@ namespace Tunek
                 var p=pending[k];
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
                     sequence[k].Break();
-                    runs[k]=priorRuns[k]=default(OpeningRun);
+                    ForgetOpening(k);
                     continue;
                 }
                 CompareChange(k,opening,p,ref own[k]);
@@ -451,6 +509,8 @@ namespace Tunek
                 sequence[k].Add(p.Confirmed);
                 all[k].Add(p.Confirmed);
             }
+            if(lastOpening!=opening){runWords.Clear();lastOpening=opening;}
+            if(opening!=0)runWords.Add(word);
             Completed++;
             lastEnd=end;
             CloseWindow();

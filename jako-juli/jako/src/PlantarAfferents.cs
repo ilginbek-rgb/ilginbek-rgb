@@ -95,6 +95,11 @@ namespace Tunek
         {
             internal int Emitted,Arrivals,RelayPulses,ActivityPulses;
             internal double Sum,ActivitySum;
+            internal void Include(ReleaseWindow w){
+                Emitted+=w.Emitted;Arrivals+=w.Arrivals;
+                Sum+=w.Sum;ActivitySum+=w.ActivitySum;
+                RelayPulses+=w.RelayPulses;ActivityPulses+=w.ActivityPulses;
+            }
             internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
         }
@@ -116,14 +121,8 @@ namespace Tunek
             if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
             if(!Ready(now))return null;
             var whole=new ReleaseWindow();
-            for(int i=foot*Channels+channel;i<releases.Length;i+=2*Channels){
-                whole.Emitted+=releases[i].Emitted;
-                whole.Arrivals+=releases[i].Arrivals;
-                whole.Sum+=releases[i].Sum;
-                whole.ActivitySum+=releases[i].ActivitySum;
-                whole.RelayPulses+=releases[i].RelayPulses;
-                whole.ActivityPulses+=releases[i].ActivityPulses;
-            }
+            for(int i=foot*Channels+channel;i<releases.Length;i+=2*Channels)
+                whole.Include(releases[i]);
             return whole;
         }
         // Four independent relay bits per foot and channel. Each relay can

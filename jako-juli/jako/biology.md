@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One body, several sensory channels
+
+Two simulated sensory populations can respond to the same pressure. Adding their two complete energy balances charges the body twice for the same interval. The [new calculation](src/HeatWaterBalance.cs) combines the signals first, then integrates oxygen use, stored heat and water once per millisecond. Each of the five channels on each foot can be selected once. A repeated selection has no effect.
+
+In the first 250 ms, two pads under constant load produce these [model counts](src/PlantarAfferents.cs).
+
+| Population | Spikes sent | Arrivals | Extra energy (J/kg) |
+|---|---:|---:|---:|
+| Tonic | 72 | 70 | 0.0517578125 |
+| More sensitive | 100 | 100 | 0.0732421875 |
+| Together | 172 | 170 | 0.125 |
+
+For this example each emission costs 1/4096 J/kg and each arrival twice that. Release and relay costs are zero. With 0.1875 J/kg of baseline heat storage, adding the two separate balances gives 0.5 J/kg. Counting the baseline once gives **0.3125 J/kg**. The baseline water deficit is 0.25 mg/kg. At 4 J and 0.5 mg metabolic water per mL of oxygen, the additional 0.125 J/kg reduces that deficit to 0.234375 mg/kg.
+
+[Export 168 readings with `-Populations`](tests/Measure-Release.ps1). The [checks](tests/ReleaseChecks.cs) also cover all ten channels together, with release and relay costs under each of two alternative recovery models. [Presynaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [metabolic and evaporative measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different scales. These rates are illustrative. No individual African grey’s energy or hydration can be inferred from them.
+
 ## The same signal in two windows
 
 At 250 ms the model reports 72 outgoing spikes and 70 arrivals. At 375 ms it reports exactly the same numbers. **In between, 36 new spikes left and 36 arrived.** Subtracting the readings hides them. Adding the readings counts the gold interval twice.

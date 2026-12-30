@@ -386,7 +386,78 @@ namespace Tunek
             Check(m.Returns==0&&m.ReturningPoolError==0&&m.RecentPoolError==0,
                 "Oturum sonunda dönüşe özgü her iki genel hata da temizleniyor");
         }
+        static double[][] DistantSceneRows(){
+            var rows=new List<double[]>();
+            foreach(int n in new[]{1,2,5,12})foreach(bool skipped in new[]{true,false})
+            foreach(bool reversed in new[]{true,false})foreach(bool hit in new[]{true,false})
+            foreach(bool flip in new[]{true,false})foreach(bool late in new[]{true,false})
+            foreach(bool drift in new[]{true,false}){
+                var m=new SightForecast();
+                double t=5;int x=flip?-2:-1,y=-3-x;
+                Action<int,int,bool> sample=(scene,key,seen)=>
+                    OpeningRunExample(m,key,t+=15,new[]{scene},seen?2:0);
+                // Both old and recent word probabilities stay fixed when
+                // the other word changes the overall frequency of the object.
+                for(int scene=0;scene<2;scene++){
+                    if(scene==1)for(int j=0;j<n;j++){
+                        sample(10+j,skipped?-3:x,true);
+                        sample(10+j,y,false);
+                    }
+                    int xs=scene==0?2:1,ys=drift?xs+2:xs;
+                    for(int i=0;i<xs+ys;i++){
+                        int k=reversed?xs+ys-1-i:i;
+                        bool first=k<xs;
+                        bool other=drift?k-xs<(scene==0?3:1):scene==1;
+                        sample(scene==0?8:75,first?x:y,first?scene==0:other);
+                    }
+                }
+                if(m.DistantReturns!=0||m.Returns!=0)throw new Exception("Premature distant return");
+                OpeningRunExample(m,x,t+=15,new[]{late?75:8},hit?2:0,late?8:0);
+                if(m.DistantReturns!=1||m.Returns!=0)throw new Exception("Recall eligibility");
+                rows.Add(new[]{(double)(n+1),skipped?1:0,reversed?1:0,hit?1:0,x,late?1:0,drift?1:0,
+                    m.RecallError,m.InterveningError,m.RecallPoolError,m.InterveningPoolError});
+                sample(8,x,!hit);
+                m.Interrupt();
+                if(m.DistantReturns!=1)throw new Exception("Duplicate return or lost scores");
+                m.Clear();
+                if(m.DistantReturns!=0||m.RecallError!=0||m.InterveningError!=0||
+                    m.RecallPoolError!=0||m.InterveningPoolError!=0)throw new Exception("Session reset");
+            }
+            return rows.ToArray();
+        }
+        static void DistantSceneChecks(){
+            var rows=DistantSceneRows();
+            foreach(var r in rows){
+                double a=r[3]==1?1.0/16:9.0/16,c=r[3]==1?4.0/9:1.0/9;
+                if(!Near(r[7],a)||!Near(r[8],c)||!Near(r[9],r[6]==1?a:.25)||!Near(r[10],r[6]==1?c:.25))
+                    throw new Exception("Distant controls");
+            }
+            Check(rows.Length==256,"256 dizide 2–13 ara sahneden sonra yalnız eski sahne ile son sahnenin aynı sözcüğe ait tahminleri karşılaştırılıyor");
+            int excluded=0;
+            foreach(string mode in new[]{"new","late","break","uncertain","mixed","visible","stale","flat","noOld","noRecent","direct"}){
+                var m=TrainedOpening(2,8,false,false);
+                if(mode=="stale"||mode=="flat"||mode=="noOld"){
+                    OpeningRunExample(m,-3,90,new[]{9},2);
+                    OpeningRunExample(m,mode=="flat"?-1:-3,105,new[]{8},2);
+                    if(mode!="stale")OpeningRunExample(m,-2,120,new[]{8},mode=="flat"?2:0);
+                }
+                if(mode!="direct")OpeningRunExample(m,-2,140,new[]{10},0);
+                if(mode=="break")m.Interrupt();
+                if(mode=="uncertain")OpeningRunExample(m,-3,160,new[]{10},1);
+                if(mode=="mixed")OpeningRunExample(m,-3,160,new[]{10,12},0);
+                if(mode=="visible")OpeningRunExample(m,-3,160,new[]{41},0);
+                OpeningRunExample(m,mode=="noRecent"?-3:-1,180,new[]{75},0);
+                OpeningRunExample(m,-2,200,new[]{75},2);
+                long before=m.DistantReturns;
+                OpeningRunExample(m,-1,220,new[]{mode=="new"?12:8},2,mode=="late"?12:0);
+                if(m.DistantReturns!=before||mode=="direct"&&m.Returns!=1)
+                    throw new Exception("Invalid recall "+mode);
+                excluded++;
+            }
+            Check(excluded==11,"Kesinti, eski sözcüğün kaybolduğu yeni karşılaşma ve sonradan düzeltilen açılış uzak dönüşü taklit etmiyor");
+        }
         static void ReturnedOpeningChecks(){
+            DistantSceneChecks();
             ReturnControlChecks();
             var rows=ReturnedOpeningRows();
             foreach(var r in rows){

@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek beden, birden fazla duyu kanalı
+
+Simülasyonda aynı basınca iki duyu hücresi grubu yanıt verebiliyor. İki grubun enerji hesabını ayrı ayrı yapıp toplarsak aynı zaman diliminde bedenin temel gereksinimini iki kez sayıyoruz. [Yeni hesap](src/HeatWaterBalance.cs) önce sinyalleri birleştiriyor. Ardından oksijen tüketimini, depolanan ısıyı ve su değişimini her milisaniye için bir kez hesaplıyor. Her ayakta beş kanal var. Aynı kanalı tekrar seçmek sonucu değiştirmiyor.
+
+Sabit yük altındaki iki parmak yastığı için [modelin](src/PlantarAfferents.cs) ilk 250 milisaniyede ürettiği değerler aşağıda.
+
+| Hücre grubu | Gönderilen atım | Varış | Ek enerji (J/kg) |
+|---|---:|---:|---:|
+| Sürekli basıncı izleyen | 72 | 70 | 0,0517578125 |
+| Daha duyarlı | 100 | 100 | 0,0732421875 |
+| Birlikte | 172 | 170 | 0,125 |
+
+Örnekte bir atımın gönderilmesine 1/4096 J/kg, varışına iki katı maliyet verdik. Salımın ve sonraki hücrenin atım maliyeti sıfır. Bu sinyaller olmadan depolanan ısı 0,1875 J/kg. İki hesabı doğrudan toplayınca 0,5 J/kg elde ediyoruz. Temel gereksinimi bir kez sayınca **0,3125 J/kg** çıkıyor. Temel su açığı 0,25 mg/kg. Her mL oksijen için 4 J enerji ve 0,5 mg metabolik su varsayarsak ek 0,125 J/kg enerji üretimi bu açığı 0,234375 mg/kg’a düşürüyor.
+
+[168 ölçümü `-Populations` ile çıkar](tests/Measure-Release.ps1). [Kontroller](tests/ReleaseChecks.cs), iki ayrı toparlanma modelinde salım ve iletim maliyetleriyle birlikte on kanalın tamamını da kapsıyor. [Sinaps öncesi ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) ile [iki Avustralya papağanı türündeki metabolizma ve buharlaşma ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklere ait. Örnekteki sayılardan tek bir Afrika grisinin enerji veya su dengesi çıkarılamaz.
+
 ## Aynı sinyal iki zaman aralığında
 
 Model 250. milisaniyede 72 gönderim ve 70 varış bildiriyor. 375. milisaniyede de sayılar aynı. **Arada 36 yeni sinyal gönderildi ve 36 sinyal ulaştı.** İki ölçümün farkını alırsak bu sinyaller kayboluyor. Toplarsak sarı bölümü iki kez sayıyoruz.

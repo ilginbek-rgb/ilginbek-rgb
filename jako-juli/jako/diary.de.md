@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Laut in einer früheren Szene
+
+Ein vertrauter Gegenstand taucht nach mehreren Szenenwechseln wieder auf. Hilft die frühere Begegnung noch bei der Vorhersage, was nach einem Laut erscheint? Jakos visuelles Gedächtnis kann [für jede Szene die letzte Begegnung heranziehen](research.de.md#wenn-mehrere-szenen-dazwischenliegen). Wir haben auch geprüft, wann die jüngste Erfahrung besser abschneidet.
+
+Ein weiterer Befund betrifft [den scheinbaren Geschwindigkeitssprung am Ast](research.de.md#warum-die-eintrittsgeschwindigkeit-anders-wirken-kann). In künstlichen Flugbahnen mit gerundeten Positionen verschlechterten mehr Bilder die Geschwindigkeitsschätzung. Außerdem haben wir [die Signale beider Füße in einer Energiebilanz zusammengeführt](biology.de.md#ein-körper-mehrere-sinneskanäle). Wir arbeiteten in einer separaten Kopie. Die beiden laufenden Vögel und ihre Entscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Hat das Wort geholfen?
 
 Kurz nach einem vertrauten Laut erscheint ein Gegenstand. War der Laut ein guter Hinweis oder kam der Gegenstand in dieser Szene ohnehin häufig vor? Jakos Anzeige [vergleicht beide Erklärungen bei denselben Beobachtungen](research.de.md#das-wort-oder-die-szene). In zwei Beispielen war der Fehler mit dem Wort identisch. Nur in einem verbesserte das Wort die Vorhersage aus der Szene.

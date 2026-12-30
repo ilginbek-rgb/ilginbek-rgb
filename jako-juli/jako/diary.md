@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A sound in a scene from earlier
+
+A familiar object returns after several changes of scene. Can an earlier encounter still help predict what will appear after a sound? Jako’s visual memory now [can recall the last visit to each scene](research.md#when-several-scenes-intervene). We also tested when the most recent experience predicts better.
+
+A second finding concerns [the apparent jump in speed near a perch](research.md#why-entry-speed-can-look-different). In synthetic geometry, recording more frames made a speed estimate worse when the positions were rounded. We also [combined signals from both feet in one energy budget](biology.md#one-body-several-sensory-channels). We used a separate build and left both running birds and their decisions untouched.
+
 ## 30 December 2026 · Did the word help?
 
 An object appears just after a familiar sound. Maybe the sound was a useful clue. Maybe the object was already common in that scene. Jako’s observation panel now [compares both explanations on the very same returns](research.md#the-word-or-the-scene). We found two examples where the word gave identical scores but only one improved on the scene alone.

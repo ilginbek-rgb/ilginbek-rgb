@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="492" viewBox="0 0 960 492" role="img" aria-labelledby="heading">
+  <title id="heading">Three-sample speed difference, root mean square error. As sampling increases from 40 to 160 Hz, error falls on continuous paths and rises for positions rounded to a quarter of a pixel. Log scale.</title>
+  <rect width="960" height="492" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#203849" text-anchor="middle">
+    <text x="36" y="24" font-weight="bold" text-anchor="start">RMS (px/s)</text>
+    <text x="89" y="444" text-anchor="end">0.001</text>
+    <path d="M110 438 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <text x="89" y="365" text-anchor="end">0.01</text>
+    <path d="M110 359 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <text x="89" y="286" text-anchor="end">0.1</text>
+    <path d="M110 280 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <text x="89" y="207" text-anchor="end">1</text>
+    <path d="M110 201 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <text x="89" y="128" text-anchor="end">10</text>
+    <path d="M110 122 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <text x="89" y="49" text-anchor="end">100</text>
+    <path d="M110 43 H910" fill="none" stroke="#ced6d9" stroke-width="1.25"/>
+    <path d="M165 43 V438" fill="none" stroke="#b8c2c8" stroke-dasharray="3 5"/>
+    <text x="165" y="472" font-weight="bold">40 Hz</text>
+    <path d="M454 43 V438" fill="none" stroke="#b8c2c8" stroke-dasharray="3 5"/>
+    <text x="454" y="472" font-weight="bold">80 Hz</text>
+    <path d="M743 43 V438" fill="none" stroke="#b8c2c8" stroke-dasharray="3 5"/>
+    <text x="743" y="472" font-weight="bold">160 Hz</text>
+    <path d="M165 295.68 L454 337.12 L743 375.97" fill="none" stroke="#066965" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="165" cy="295.68" r="7" fill="#066965"/>
+    <rect x="124" y="259.68" width="82" height="25" rx="6" fill="#faf8f3"/>
+    <text x="165" y="277.68" font-weight="bold" fill="#066965" font-size="20">0.0633</text>
+    <circle cx="454" cy="337.12" r="7" fill="#066965"/>
+    <rect x="413" y="301.12" width="82" height="25" rx="6" fill="#faf8f3"/>
+    <text x="454" y="319.12" font-weight="bold" fill="#066965" font-size="20">0.0189</text>
+    <circle cx="743" cy="375.97" r="7" fill="#066965"/>
+    <rect x="702" y="339.97" width="82" height="25" rx="6" fill="#faf8f3"/>
+    <text x="743" y="357.97" font-weight="bold" fill="#066965" font-size="20">0.0061</text>
+    <text x="780" y="381.97" font-weight="bold" text-anchor="start" fill="#066965">0 px</text>
+    <path d="M165 137.63 L454 117.42 L743 82.65" fill="none" stroke="#ae441e" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="159" y="131.63" width="12" height="12" rx="2" fill="#ae441e"/>
+    <rect x="133" y="101.63" width="64" height="25" rx="6" fill="#faf8f3"/>
+    <text x="165" y="119.63" font-weight="bold" fill="#ae441e" font-size="20">6.34</text>
+    <rect x="448" y="111.42" width="12" height="12" rx="2" fill="#ae441e"/>
+    <rect x="422" y="81.42" width="64" height="25" rx="6" fill="#faf8f3"/>
+    <text x="454" y="99.42" font-weight="bold" fill="#ae441e" font-size="20">11.43</text>
+    <rect x="737" y="76.65" width="12" height="12" rx="2" fill="#ae441e"/>
+    <rect x="711" y="46.650000000000006" width="64" height="25" rx="6" fill="#faf8f3"/>
+    <text x="743" y="64.65" font-weight="bold" fill="#ae441e" font-size="20">31.48</text>
+    <text x="780" y="88.65" font-weight="bold" text-anchor="start" fill="#ae441e">0.25 px</text>
+  </g>
+</svg>
