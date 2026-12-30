@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie weit kann die Kostenschätzung danebenliegen?
+
+[Die Vorhersage](#welche-impulse-waren-schon-unterwegs) gibt die Kosten für jeden Fuß getrennt an. Nach 125 ms verwenden wir die größere der beiden Unterschätzungen. Wurde keine Seite unterschätzt, zählt null. Das [Modell](src/HeatWaterBalance.cs) rundet den Betrag auf die nächste halbe Einheit auf. Jedes abgeschlossene Paar zählt einmal.
+
+![Beim Wechsel bei Ereignis 17 standen 111,3 Einheiten Unterschätzung einem Spielraum von 25 gegenüber. Vier Punkte lagen über der Linie.](demand-errors.svg)
+
+Die grüne Linie zeigt den Spielraum **vor** jedem Ereignis. Die Punkte zeigen die anschließend gemessene Unterschätzung in relativen Einheiten. Rot markiert Überschreitungen. Beim 17. Ereignis kehrte sich das Verhältnis der beiden Lasten um. Erst nach diesem Ergebnis stieg der Spielraum.
+
+| Ereignisse 17–32, Abtastabstand 1 ms | Mittlerer Spielraum | Überschreitungen |
+|---|---:|---:|
+| Stabile Beziehung | 20,09 | 1 von 16 |
+| Ein Wechsel | 50,44 | 4 von 16 |
+| Wechsel alle vier Ereignisse | 79,63 | 0 von 16 |
+| Nur der Fuß mit wechselnder Last liefert den Hinweis | 3,50 | 0 von 16 |
+
+Die beiden Folgen ohne Überschreitung hatten sehr unterschiedliche Spielräume. Die [Anzeige](src/CareReading.cs) wartet auf vier ausgewertete Ereignisse mit gleichem Druckmuster. Aus *n* aufsteigend geordneten Werten nimmt sie den Rang `ceil(0,8 × (n + 1))`, beginnend bei eins. Bei wechselnden Bedingungen ist eine Abdeckung von 80 % nicht garantiert. [Mit `-MarginDemand` reproduzieren](tests/Measure-ToeSequence.ps1). Gespiegelte und wiederholte Folgen prüfen die Konsistenz.
+
+[Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 9](https://ereader.perlego.com/1/book/1812692/15) gaben den Anstoß, vertraute und veränderte Beziehungen zu vergleichen. [Messungen an Axonen von Ratten](https://pubmed.ncbi.nlm.nih.gov/19745156/) untersuchten Ionenströme. Keine dieser Quellen liefert unsere Kostenwerte. Der Spielraum ändert weder die Reserven noch die [Wärme- und Wasserbilanz](research.de.md#wenn-beide-speicher-wieder-voll-sind).
+
 ## Welche Impulse waren schon unterwegs?
 
 Am Ende einer Druckmessung zählt das [Sinnesmodell](src/PlantarAfferents.cs) die in den letzten drei Millisekunden ausgesandten Impulse. Bei lückenloser Messung kommen sie in den nächsten 125 ms an. Eine Lücke beendet den Vergleich. Die [Anzeige](src/CareReading.cs) stellt die ursprüngliche Schätzung erst nach Ablauf des Intervalls den erfassten Kosten gegenüber.

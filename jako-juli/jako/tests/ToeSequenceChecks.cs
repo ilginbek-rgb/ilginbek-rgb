@@ -763,7 +763,8 @@ namespace Tunek
         static double[][] RecentDemandRows(){return DemandHistory(true);}
         static double[][] CombinedDemandRows(){return DemandHistory(true,true);}
         static double[][] ExpectedDemandRows(){return DemandHistory(true,true,true);}
-        static double[][] DemandHistory(bool recovery,bool compare=false,bool estimate=false){
+        static double[][] MarginDemandRows(){return DemandHistory(true,true,true,true);}
+        static double[][] DemandHistory(bool recovery,bool compare=false,bool estimate=false,bool margin=false){
             var lag=new HeatWaterBalance.RespiratoryLag(.1875,600);
             var rows=new List<double[]>();
             foreach(int step in new[]{1,25})foreach(bool repeat in new[]{false,true})
@@ -863,13 +864,62 @@ namespace Tunek
                         row[61]=u.EmissionOnly;row[62]=v.EmissionOnly;
                         row[63]=u.WithIncoming;row[64]=v.WithIncoming;
                         row[65]=u.Expected;row[66]=v.Expected;
+                        if(margin){
+                            Array.Resize(ref row,73);
+                            row[67]=fixedCost.EarlierErrors;
+                            row[68]=fixedCost.Allowance??-1;
+                            row[69]=fixedCost.Known?fixedCost.Shortfall(bill):-1;
+                            row[70]=row[68]<0?-1:row[69]>row[68]?1:0;
+                            row[71]=row[68]<0?-1:u.Expected+row[68];
+                            row[72]=row[68]<0?-1:v.Expected+row[68];
+                            if(CareReading.DemandLine(pads).Contains("hata payı")!=fixedCost.Allowance.HasValue)
+                                throw new Exception("Unavailable history");
+                        }
                     }
                     rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void MarginDemandChecks(){
+            var rows=MarginDemandRows();int[] misses=new int[4];double[] mean=new double[4];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int begin=i-i%32;
+                var list=new List<double>();
+                for(int j=begin+1;j<i;j++){
+                    var a=rows[j];
+                    list.Add(Math.Max(0,Math.Max(a[17]-a[65],a[18]-a[66])));
+                }
+                list.Sort();
+                int index=(int)Math.Ceiling(.8*(list.Count+1))-1;
+                double extra=index<list.Count?Math.Ceiling(2*list[index])*.5:-1;
+                if(r[67]!=list.Count||r[68]!=extra||(r[69]<0)!=(i==begin)||
+                    (r[70]<0)!=(i-begin<5))throw new Exception("Order statistic");
+                for(int j=67;j<r.Length;j++)if(!NearToe(r[j],rows[i%128+i/512*512][j]))
+                    throw new Exception("Paired margin symmetry");
+                if(extra<0)continue;
+                if(r[70]!=(r[17]>r[71]||r[18]>r[72]?1:0))
+                    throw new Exception("Cancellation across feet");
+                if(i<128&&i-begin>=16){
+                    int schedule=i/32;
+                    misses[schedule]+=(int)r[70];mean[schedule]+=extra/16;
+                }
+            }
+            Check(rows.Length==1024&&rows[4][68]<0&&rows[5][67]==4&&rows[5][68]>=0,
+                "Hata payı dört eski karşılaştırma tamamlanınca açılıyor, yeni sonuca bakmadan hesaplanıyor");
+            Check(misses[0]==1&&misses[1]==4&&misses[2]==0&&misses[3]==0&&
+                mean[0]==20.09375&&mean[1]==50.4375&&mean[2]==79.625&&mean[3]==3.5,
+                "İlişki tersine döndüğünde iki ayaktan en az birinde eski hata payı aşılabiliyor");
+            var p=new HeatWaterBalance.DemandMemory.Estimate{
+                Left=new HeatWaterBalance.DemandMemory.FootEstimate{Expected=100},
+                Right=new HeatWaterBalance.DemandMemory.FootEstimate{Expected=10}};
+            Check(p.Shortfall(new HeatWaterBalance.ChangeDemand{
+                Left=new HeatWaterBalance.FootDemand{Emitted=60},
+                Right=new HeatWaterBalance.FootDemand{Emitted=15}})==5,
+                "Bir taraftaki fazla tahmin öteki taraftaki eksiği kapatmıyor");
+        }
         static void ExpectedDemandChecks(){
+            MarginDemandChecks();
             var rows=ExpectedDemandRows();int carry=0,depart=0;double missing=0,known=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int begin=i-i%32;

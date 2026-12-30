@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Eski tahmin yetersiz kaldığında
+
+17. olaydan önceki hatalara bakıldığında ayak başına 25 birimlik bir pay çıkıyordu. Bir ayakta maliyet tahmini 111,3 birim düşük kaldı. [Yeni gösterge](biology.tr.md#maliyet-tahmini-ne-kadar-yanılabilir) bu farkı görünür kılıyor. Diğer ayaktaki fazla tahmin bu açığı gizlemiyor.
+
+Dal ölçümlerinde [daha önce denediğimiz üç gecikme değerinin arasını](research.tr.md#gecikme-bir-milisaniyeden-küçük-adımlarla-değişirse) da inceledik. Bazı geçiş aralıkları genişledi. Bu geometride daha önce kesin sayılan 4.770 geçişin tamamı 10 ms içinde kaldı. Ayrı derlemede yapay veriler kullandık.
+
 ## 30 Aralık 2026 · Tahminden önce yola çıkan üç sinyal
 
 Ayaktan çıkan üç sinyal, yeni tahmin yapılırken hâlâ yoldaydı. Üçü de sonraki 125 ms içinde ulaştı. [Yeni hesap](biology.tr.md#hangi-sinyaller-zaten-yoldaydı) bu maliyeti baştan hesaba katıyor. Geri kalan düzeltmeyi önceki gözlemlerden öğreniyor. Yapay dizilerin birinde basit ortalama yine daha iyi sonuç verdi.

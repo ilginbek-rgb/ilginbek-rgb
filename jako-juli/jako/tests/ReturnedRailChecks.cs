@@ -1956,7 +1956,66 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Cover every delay in [0,2] ms. A box can include velocities
+        // requiring inconsistent histories, so its extrema are outer
+        // bounds. Use the discrete cases separately as inner witnesses.
+        static double[][] DelayBoxRows(){
+            var rows=MiddleGapRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];Array.Resize(ref r,26);
+                double x=Math.Max(0,r[5]-r[2]/2),y=r[5]+r[2]/2;
+                double fast=r[8]-400,slow=r[8]+400;
+                double first=double.PositiveInfinity,last=double.NegativeInfinity;
+                double minimum=double.PositiveInfinity,maximum=0;
+                for(int cell=0;cell<8;cell++){
+                    double a=.25*cell,b=a+.25;
+                    double lower=0,upper=double.PositiveInfinity;
+                    for(int j=0;j<2;j++){
+                        double duration=r[6]+j*r[7];
+                        double h=(duration-b)*.001,k=(duration+2-a)*.001;
+                        double near=r[4-j]-r[2]/2-y,far=r[4-j]+r[2]/2-x;
+                        if(near<=0||h<=0)throw new Exception("History sign");
+                        // Bound the quotient and the slowing term separately.
+                        lower=Math.Max(lower,near/k-.5*Math.Max(slow*h,slow*k));
+                        upper=Math.Min(upper,far/h-.5*Math.Min(fast*h,fast*k));
+                    }
+                    if(lower>upper)continue;
+                    double v=Math.Sqrt(lower*lower-2*slow*y),z=Math.Sqrt(upper*upper-2*fast*x);
+                    if(!(v>0&&z>0&&lower-Math.Max(0,slow)*.0205>0))
+                        throw new Exception("No monotone crossing");
+                    first=Math.Min(first,2000*x/(upper+z)-r[9]-b-r[10]);
+                    last=Math.Max(last,2000*y/(lower+v)-r[9]-a+r[10]);
+                    minimum=Math.Min(minimum,Math.Sqrt(lower*lower-2*slow*(slow>=0?y:x)));
+                    maximum=Math.Max(maximum,Math.Sqrt(upper*upper-2*fast*(fast>=0?x:y)));
+                }
+                if(first>last)throw new Exception("Empty age range");
+                r[12]=r[13];r[13]=x==0?0:last<=0?1:first<=0?2:last<=10?3:first>10?4:5;
+                Array.Copy(r,14,r,18,4);
+                r[14]=first;r[15]=last;r[16]=minimum;r[17]=maximum;
+                r[22]=8;r[23]=2;r[24]=first-r[18];r[25]=last-r[19];
+                rows[i]=r;
+            }
+            return rows;
+        }
+        static void DelayBoxChecks(){
+            var rows=DelayBoxRows();int[] totals=new int[6];int changed=0,shortCount=0,longCount=0;
+            foreach(var r in rows){
+                totals[(int)r[13]]++;
+                if(r[12]!=r[13])changed++;
+                if(r[24]>1e-8||r[25]<-1e-8||r[16]>r[20]+1e-8||r[17]<r[21]-1e-8)
+                    throw new Exception("Discrete witness outside continuous bounds");
+                if(r[13]!=3)continue;
+                if(r[14]<=0||r[15]>10)throw new Exception("Uncertain time");
+                if(r[9]==2)shortCount++;if(r[9]==8)longCount++;
+            }
+            Check(rows.Length==43200&&changed==0&&totals[0]==1200&&totals[1]==4380&&totals[2]==21780&&
+                totals[3]==4770&&totals[4]==0&&totals[5]==11070,
+                "Sürekli gecikme aralıkları ayrık örnekleri kapsıyor, bu geometride geçiş sınıfı korunuyor");
+            Check(shortCount==2740&&longCount==2030,
+                "Kesin geçişlerin tümü iki veya sekiz ms yaşındaki ölçümlerde kaldı");
+        }
         static void MiddleGapChecks(){
+            DelayBoxChecks();
             var rows=MiddleGapRows();
             int feasible=0,broader=0,changed=0,kept=0,widerSpeed=0;
             foreach(var r in rows){

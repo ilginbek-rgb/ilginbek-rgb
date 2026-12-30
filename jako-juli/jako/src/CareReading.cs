@@ -360,6 +360,12 @@ namespace Tunek
             string expected=forecast.HasValue&&forecast.Value.Known?string.Format(Tr,
                 "\nAralık başında beklenen maliyet {0:0.#} / {1:0.#} birim",
                 forecast.Value.Left.Expected,forecast.Value.Right.Expected):"";
+            if(forecast.HasValue&&forecast.Value.Allowance.HasValue){
+                var p=forecast.Value;
+                expected+=string.Format(Tr,
+                    "\n{0} eski tahmine göre hata payı {1:0.#} · Bu kez en büyük eksik tahmin {2:0.#} birim",
+                    p.EarlierErrors,p.Allowance.Value,p.Shortfall(last));
+            }
             return string.Format(Tr,
                 "\nSon tamamlanan 125 ms · {0} ms önce bitti · Sol / sağ"+
                 "\nYeni atım {1} / {2} · Önceden yola çıkan {3} / {4} · Sonda iletimde {5} / {6}"+

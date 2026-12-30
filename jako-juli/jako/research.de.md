@@ -14,6 +14,14 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwischen den geprüften Laufzeiten
+
+Nach der Rechnung mit [drei möglichen Laufzeiten](#die-fehlende-millisekunde) blieb offen, was bei Bruchteilen einer Millisekunde passiert. Jetzt erfassen wir unabhängig für jede Meldung alle Laufzeiten von 0 bis 2 ms. Wir teilen die jüngste Laufzeit in acht gleich große Intervalle. Für jedes Intervall grenzen wir die aktuelle Annäherungsgeschwindigkeit anhand beider früherer Abstände ein. Die Verzögerung bis zum Durchgang darf innerhalb des angenommenen Bereichs variieren.
+
+Die [äußeren Grenzen](tests/ReturnedRailChecks.cs) schließen die früheren Einzelfälle ein. Sie können auch Kombinationen enthalten, die bei keiner einzelnen Bewegung auftreten. In 13.470 von 43.200 Fällen wurde die berechnete Zeitspanne größer. Von den 4.770 weiterhin sicheren Durchgängen innerhalb der nächsten 10 ms erhielten 1.860 ein breiteres Zeitfenster. Eine Obergrenze stieg von 8,530 auf 8,688 ms.
+
+[Export mit `-DelayBox`](tests/Measure-SupportEdge.ps1). Die Bereiche für Laufzeit und Beschleunigung sind Annahmen. [Landungen von Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben Anlass zu dieser Frage. Aus einer Zeitspanne allein folgt keine sichere Umklammerung eines Astes.
+
 ## Die fehlende Millisekunde
 
 Auf einem Viertelpixelraster ergeben sich für einen Ast nacheinander Abstände von 28,5, 13,75 und 4,75 Pixeln. Die Meldungen liegen zuerst 40 und dann 25 ms auseinander. Wir nehmen ein Alter von 5 ± 0,5 ms und eine Verzögerung von 200 ± 400 px/s² an. Wird die Linie sicher innerhalb der nächsten 10 ms überquert?

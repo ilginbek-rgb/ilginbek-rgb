@@ -14,6 +14,14 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Between the tested delays
+
+[Three possible delays](#the-missing-millisecond) left open what happens at fractional milliseconds. We now cover all delays from 0 to 2 ms independently for each report. We split the newest delay into eight equal intervals. In each interval we use both earlier distances to bound the present closing speed, then allow slowing to vary over the stated range until crossing.
+
+The [outer bounds](tests/ReturnedRailChecks.cs) enclose the earlier discrete cases. They can include combinations that no single movement could produce. In 13,470 of 43,200 cases the estimated time range widened. Among 4,770 crossings still guaranteed in the next 10 ms, 1,860 had wider windows. One upper limit moved from 8.530 to 8.688 ms.
+
+[Export with `-DelayBox`](tests/Measure-SupportEdge.ps1). The delay range and acceleration bounds are assumptions. [Lovebirds landing on a swinging support](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivated the question. A timing bound alone cannot establish that a bird gripped a branch.
+
 ## The missing millisecond
 
 A branch appears 28.5, 13.75 and 4.75 pixels away, on a quarter-pixel grid. Reports are 40 then 25 ms apart. Assume an age of 5 ± 0.5 ms and slowing of 200 ± 400 px/s². Can we guarantee the line will be crossed in the next 10 ms?

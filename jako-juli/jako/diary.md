@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When an old estimate falls short
+
+At event 17, the model’s earlier mistakes suggested allowing 25 extra units per foot. One foot exceeded its forecast by 111.3. [The new display](biology.md#how-far-can-the-cost-estimate-miss) makes that discrepancy visible. An overestimate for the other foot cannot hide it.
+
+We also checked [delays between the three values tried earlier](research.md#between-the-tested-delays). The crossing windows widened in some cases, but all 4,770 previously guaranteed crossings stayed within 10 ms in this geometry. The work ran on synthetic inputs in a separate build.
+
 ## 30 December 2026 · The next window already has a cost
 
 Three impulses had left the foot before a forecast began. Their arrival fell inside the next 125 ms. The [new estimate](biology.md#what-was-already-on-the-way) counts that part in advance and learns the remaining adjustment from earlier observations. In one synthetic sequence a simple average still won.

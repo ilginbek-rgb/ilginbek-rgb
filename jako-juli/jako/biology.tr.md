@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Maliyet tahmini ne kadar yanılabilir?
+
+[Önceki hesap](#hangi-sinyaller-zaten-yoldaydı) her ayak için ayrı maliyet tahmini veriyor. 125 ms sonunda iki ayağın tahminlerinde ne kadar eksik kaldığımıza bakıyoruz. Daha büyük eksiği alıyoruz. İki tahmin de gerçekleşen maliyeti karşılıyorsa sıfır kaydediyoruz. [Model](src/HeatWaterBalance.cs) bu değeri yarım birime yukarı yuvarlıyor. Tamamlanan her çift bir kez sayılıyor.
+
+![17. olayda 25 birimlik paya karşılık maliyet 111,3 birim eksik tahmin edildi. Dört nokta çizgiyi aştı.](demand-errors.svg)
+
+Yeşil çizgi her olaydan **önce** eldeki verilerden hesaplanan hata payını gösteriyor. Noktalar maliyetin kaç birim eksik tahmin edildiğini, kırmızı noktalar payın aşıldığını gösteriyor. 17. olayda iki ayağın taşıdığı yükler arasındaki ilişki tersine döndü. Hata payı ancak bu olayın sonucu geldikten sonra yükseldi.
+
+| 17–32. olaylar, 1 ms örnekleme aralığı | Ortalama hata payı | Payın aşıldığı olaylar |
+|---|---:|---:|
+| Sabit ilişki | 20,09 | 16 olaydan 1’i |
+| Tek değişim | 50,44 | 16 olaydan 4’ü |
+| Dört olayda bir değişim | 79,63 | Hiçbiri |
+| İpucu yalnızca yükü değişen ayakta | 3,50 | Hiçbiri |
+
+Payın hiç aşılmadığı iki dizide hata paylarının büyüklükleri çok farklı. [Panel](src/CareReading.cs) aynı basınç örüntüsünde dört eski tahminin sonucu belli olana kadar bekliyor. Küçükten büyüğe sıralanmış *n* değer arasında, birden başlayarak `0,8 × (n + 1)` sonucunu yukarı yuvarlayıp o sıradaki değeri alıyoruz. Koşullar değiştiğinde bu payın sonuçların %80’ini kapsayacağı garanti edilemez. [`-MarginDemand` ile yeniden hesaplanabilir](tests/Measure-ToeSequence.ps1). Sağ ve sol ayağı değiştirerek ve ölçümleri yineleyerek tutarlılığı kontrol ettik.
+
+[Alex’in büyüklük karşılaştırmasını yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [kitabın 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) tanıdık ve değişmiş ilişkileri karşılaştırmamıza esin verdi. [Sıçan aksonlarındaki ölçümler](https://pubmed.ncbi.nlm.nih.gov/19745156/) iyon akımlarını inceledi. Bu kaynaklar modeldeki maliyetleri vermiyor. Hata payı enerji depolarını veya [ısı ve su dengesini](research.tr.md#depolar-dolduktan-sonra) değiştirmiyor.
+
 ## Hangi sinyaller zaten yoldaydı?
 
 [Ölçümün sonunda](src/PlantarAfferents.cs) duyu ağı son üç milisaniyede yola çıkan atımları sayıyor. Akış sürerse bu atımlar sonraki 125 ms içinde ulaşacak. Akış kesilirse karşılaştırma iptal ediliyor. [Panel](src/CareReading.cs) ancak süre dolduktan sonra ilk tahminle gerçekleşen maliyeti yan yana gösteriyor.

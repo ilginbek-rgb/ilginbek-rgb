@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How far can the cost estimate miss?
+
+[The forecast](#what-was-already-on-the-way) gives a separate cost for each foot. At the end of 125 ms we keep the larger amount by which it fell short, or zero if neither cost was underestimated. The [model](src/HeatWaterBalance.cs) rounds that amount up to half a unit. Each completed pair counts once.
+
+![At the reversal on event 17 the shortfall was 111.3 against an allowance of 25. Four points exceeded the line.](demand-errors.svg)
+
+The green line shows the allowance available **before** each event. Dots show the subsequent shortfall in relative units. Red marks an overrun. At event 17, the relationship between the two loads reversed. The allowance rose only after the outcome arrived.
+
+| Events 17–32, 1 ms sampling | Mean allowance | Overruns |
+|---|---:|---:|
+| Stable relation | 20.09 | 1 of 16 |
+| One reversal | 50.44 | 4 of 16 |
+| Reversal every four events | 79.63 | 0 of 16 |
+| Only the changing foot carries the clue | 3.50 | 0 of 16 |
+
+The two rows with zero overruns needed very different margins. [The panel](src/CareReading.cs) waits for four earlier scored events with the same pressure pattern. With *n* scores sorted from smallest to largest it takes rank `ceil(0.8 × (n + 1))`, counting from one. Changing conditions can invalidate any expectation of 80% coverage. [Reproduce with `-MarginDemand`](tests/Measure-ToeSequence.ps1). Mirrored and repeated traces check consistency.
+
+[Alex’s transfer of size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 9](https://ereader.perlego.com/1/book/1812692/15) informed the comparison of a familiar relation with a changed one. [Rat axon recordings](https://pubmed.ncbi.nlm.nih.gov/19745156/) examined ionic currents. Neither source supplies these costs. The allowance changes no reserve, [heat or water balance](research.md#after-both-stores-refill).
+
 ## What was already on the way?
 
 At the end of a pressure sample, [the sensory model](src/PlantarAfferents.cs) counts outgoing impulses from the last three milliseconds. Each will arrive during the next 125 ms if the stream continues. A gap cancels the comparison. The [panel](src/CareReading.cs) shows the original estimate alongside the measured cost only after the interval closes.

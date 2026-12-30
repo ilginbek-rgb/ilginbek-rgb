@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn eine alte Schätzung zu niedrig liegt
+
+Beim 17. Ereignis legten frühere Fehler einen Spielraum von 25 Einheiten pro Fuß nahe. An einem Fuß lagen die Kosten um 111,3 Einheiten über der Vorhersage. [Die neue Anzeige](biology.de.md#wie-weit-kann-die-kostenschätzung-danebenliegen) macht diese Abweichung sichtbar. Eine zu hohe Schätzung am anderen Fuß kann sie nicht verdecken.
+
+Auch [Laufzeiten zwischen den drei bisher untersuchten Werten](research.de.md#zwischen-den-geprüften-laufzeiten) sind jetzt erfasst. Einige Zeitfenster wurden breiter. Alle 4.770 zuvor sicheren Durchgänge blieben in dieser Geometrie innerhalb von 10 ms. Wir arbeiteten mit künstlichen Eingaben in einer separaten Kopie.
+
 ## 30. Dezember 2026 · Die Kosten beginnen vor der Vorhersage
 
 Drei Impulse hatten den Fuß bereits verlassen. Sie kamen erst im nächsten Zeitfenster von 125 ms an. Die [neue Schätzung](biology.de.md#welche-impulse-waren-schon-unterwegs) berücksichtigt diese Kosten im Voraus und lernt die übrige Korrektur aus früheren Beobachtungen. In einer künstlichen Folge schnitt der einfache Mittelwert besser ab.

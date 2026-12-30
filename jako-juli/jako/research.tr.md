@@ -14,6 +14,14 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Gecikme bir milisaniyeden küçük adımlarla değişirse
+
+[Üç gecikme değeriyle yaptığımız hesapta](#eksik-bir-milisaniye) kesirli milisaniyeler açık kalmıştı. Şimdi her bildirim için 0 ile 2 ms arasındaki tüm gecikmeleri birbirinden bağımsız ele alıyoruz. Son bildirimin olası gecikmesini sekiz eşit aralığa bölüyoruz. Her aralıkta önceki iki mesafeyi kullanarak güncel yaklaşma hızının olası alt ve üst değerlerini hesaplıyoruz. Çizgiye kadar yavaşlama varsayılan aralıkta değişebiliyor.
+
+[Hesaplanan dış sınırlar](tests/ReturnedRailChecks.cs) önceki ayrık örnekleri kapsıyor. Tek bir harekette aynı anda gerçekleşemeyecek birleşimleri de içerebilir. 43.200 örneğin 13.470’inde hesaplanan zaman aralığı genişledi. Önümüzdeki 10 ms içinde kesin geçiş beklenen 4.770 örneğin 1.860’ında aralık genişledi. Bir örnekte üst sınır 8,530 ms’den 8,688 ms’ye çıktı.
+
+[Sonuçlar `-DelayBox` ile alınabilir](tests/Measure-SupportEdge.ps1). Gecikme ve ivme aralıkları varsayım. [Sevda papağanlarının sallanan tüneğe inişleri](https://pubmed.ncbi.nlm.nih.gov/40260591/) bu soruya esin verdi. Bir zaman aralığı tek başına kuşun dalı kavradığını göstermez.
+
 ## Eksik bir milisaniye
 
 Çeyrek piksellik bir ızgarada dalın uzaklığı sırasıyla 28,5, 13,75 ve 4,75 piksel olarak bildiriliyor. Bildirim aralıkları 40 ve 25 ms. Son bildirimin yaşını 5 ± 0,5 ms, yavaşlamayı 200 ± 400 piksel/sn² varsayalım. Çizginin önümüzdeki 10 ms içinde geçileceğinden emin olabilir miyiz?

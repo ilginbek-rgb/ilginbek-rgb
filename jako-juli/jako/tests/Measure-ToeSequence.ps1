@@ -1,15 +1,15 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot,[switch]$SharedLoad,[switch]$RepeatFoot,[switch]$CueHistory,[switch]$CloseFoot,[switch]$TimedFlux,[switch]$Breathing,[switch]$QuietTail,[switch]$PressureRelease,[switch]$PressureShift,[switch]$SignedDemand,[switch]$PairedDemand,[switch]$RecentDemand,[switch]$CombinedDemand,[switch]$ExpectedDemand)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot,[switch]$SharedLoad,[switch]$RepeatFoot,[switch]$CueHistory,[switch]$CloseFoot,[switch]$TimedFlux,[switch]$Breathing,[switch]$QuietTail,[switch]$PressureRelease,[switch]$PressureShift,[switch]$SignedDemand,[switch]$PairedDemand,[switch]$RecentDemand,[switch]$CombinedDemand,[switch]$ExpectedDemand,[switch]$MarginDemand)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot,$SharedLoad,$RepeatFoot,$CueHistory,$CloseFoot,$TimedFlux,$Breathing,$QuietTail,$PressureRelease,$PressureShift,$SignedDemand,$PairedDemand,$RecentDemand,$CombinedDemand,$ExpectedDemand | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($ExpectedDemand) { 'ExpectedDemandRows' } elseif ($CombinedDemand) { 'CombinedDemandRows' } elseif ($RecentDemand) { 'RecentDemandRows' } elseif ($PairedDemand) { 'PairedDemandRows' } elseif ($SignedDemand) { 'SignedDemandRows' } elseif ($PressureShift) { 'PressureShiftRows' } elseif ($PressureRelease) { 'PressureReleaseRows' } elseif ($QuietTail) { 'QuietTailRows' } elseif ($Breathing) { 'BreathingRows' } elseif ($TimedFlux) { 'TimedFluxRows' } elseif ($CueHistory) { 'CueHistoryRows' } elseif ($CloseFoot) { 'CloseFootRows' } elseif ($SharedLoad) { 'SharedLoadRows' } elseif ($RepeatFoot) { 'RepeatFootRows' } elseif ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot,$SharedLoad,$RepeatFoot,$CueHistory,$CloseFoot,$TimedFlux,$Breathing,$QuietTail,$PressureRelease,$PressureShift,$SignedDemand,$PairedDemand,$RecentDemand,$CombinedDemand,$ExpectedDemand,$MarginDemand | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($MarginDemand) { 'MarginDemandRows' } elseif ($ExpectedDemand) { 'ExpectedDemandRows' } elseif ($CombinedDemand) { 'CombinedDemandRows' } elseif ($RecentDemand) { 'RecentDemandRows' } elseif ($PairedDemand) { 'PairedDemandRows' } elseif ($SignedDemand) { 'SignedDemandRows' } elseif ($PressureShift) { 'PressureShiftRows' } elseif ($PressureRelease) { 'PressureReleaseRows' } elseif ($QuietTail) { 'QuietTailRows' } elseif ($Breathing) { 'BreathingRows' } elseif ($TimedFlux) { 'TimedFluxRows' } elseif ($CueHistory) { 'CueHistoryRows' } elseif ($CloseFoot) { 'CloseFootRows' } elseif ($SharedLoad) { 'SharedLoadRows' } elseif ($RepeatFoot) { 'RepeatFootRows' } elseif ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($PairedDemand -or $RecentDemand -or $CombinedDemand -or $ExpectedDemand) {
+    if ($PairedDemand -or $RecentDemand -or $CombinedDemand -or $ExpectedDemand -or $MarginDemand) {
         $result = [ordered]@{
             SampleMs = [int]$row[0]
             Repeated = [bool]$row[1]
@@ -21,23 +21,28 @@ foreach ($row in $probe.Invoke($null, @())) {
             'OwnHeld','OwnChanging','PairedHeld','PairedChanging','HeldEmissions','ChangingEmissions',
             'HeldCost','ChangingCost','ChangingCarriedIn','ChangingInTransit','OwnError','PairedError',
             'TotalCost','MetabolicJPerKg','StoredJPerKg','NetWaterMgPerKg','PendingBreathMgPerKg','DebtUnits'
-        if ($RecentDemand -or $CombinedDemand -or $ExpectedDemand) {
+        if ($RecentDemand -or $CombinedDemand -or $ExpectedDemand -or $MarginDemand) {
             $names += 'RecentHeld','RecentChanging','RecentError','HeldDebtUnits','ChangingDebtUnits',
                 'QuietFullMs','QuietMetabolicJPerKg','QuietStoredJPerKg','QuietWaterMgPerKg','QuietPendingMgPerKg',
                 'TailFullMs','TailMetabolicJPerKg','TailStoredJPerKg','TailWaterMgPerKg','TailPendingMgPerKg','TailTotalCost'
         }
-        if ($CombinedDemand -or $ExpectedDemand) {
+        if ($CombinedDemand -or $ExpectedDemand -or $MarginDemand) {
             $names += 'RecentWeight','CombinedHeld','CombinedChanging','CombinedError',
                 'PendingWhenFullMgPerKg','ReleasedTo1200MgPerKg','WaterWhenFullMgPerKg','StoredWhenFullJPerKg',
                 'PendingAfter831MgPerKg','PendingAfter832MgPerKg'
         }
-        if ($ExpectedDemand) {
+        if ($ExpectedDemand -or $MarginDemand) {
             $names += 'HeldCarriedIn','HeldInTransit','HeldRelays','ChangingRelays',
                 'MeanHeldCost','MeanChangingCost','EmissionHeldCost','EmissionChangingCost',
                 'WithIncomingHeldCost','WithIncomingChangingCost','ExpectedHeldCost','ExpectedChangingCost'
         }
+        if ($MarginDemand) {
+            $names += 'EarlierErrors','Allowance','LargestShortfall','Exceeded','HeldUpper','ChangingUpper'
+        }
         for ($i = 0; $i -lt $names.Length; $i++) {
-            $result[$names[$i]] = if ($row[4] -eq 1 -and $i -in 6,7,8,9,16,17,24,25,26,40,41,42,43,54,55,56,57,58,59,60,61) { $null } else { $row[5+$i] }
+            $result[$names[$i]] = if ($row[4] -eq 1 -and $i -in 6,7,8,9,16,17,24,25,26,40,41,42,43,54,55,56,57,58,59,60,61) { $null }
+                elseif ($i -ge 63 -and $row[5+$i] -lt 0) { $null }
+                else { $row[5+$i] }
         }
         [pscustomobject]$result
         continue

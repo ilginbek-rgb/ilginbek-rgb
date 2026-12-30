@@ -540,7 +540,39 @@ namespace Tunek
                 internal int Mask;
                 internal bool Known;
                 internal FootEstimate Left,Right;
+                internal long EarlierErrors;
+                internal double? Allowance;
+                internal double Shortfall(ChangeDemand bill){
+                    return Math.Max(0,Math.Max(bill.Left.Cost(1,2,.5)-Left.Expected,
+                        bill.Right.Cost(1,2,.5)-Right.Expected));
+                }
             }
+            // One observation per completed pair. Keep the larger positive
+            // error so an overestimate on one side cannot cancel the other.
+            // Half-unit bins match the smallest charge in this model.
+            struct Errors {
+                internal long Count;
+                System.Collections.Generic.SortedDictionary<int,long> bins;
+                internal void Add(double excess){
+                    if(bins==null)bins=new System.Collections.Generic.SortedDictionary<int,long>();
+                    int key=(int)Math.Ceiling(2*excess);
+                    long n;bins.TryGetValue(key,out n);bins[key]=n+1;Count++;
+                }
+                internal double? Allowance {
+                    get{
+                        // One-based ceil(4*(Count+1)/5). A descriptive
+                        // rank on prior errors, without a coverage claim.
+                        if(Count<4)return null;
+                        long need=Count-(Count-4)/5;
+                        foreach(var entry in bins){
+                            need-=entry.Value;
+                            if(need<=0)return entry.Key*.5;
+                        }
+                        return null;
+                    }
+                }
+            }
+            readonly Errors[] errors=new Errors[16];
             struct Context {
                 internal long Count;
                 double mean,residual;
@@ -568,6 +600,7 @@ namespace Tunek
                 int key=2*forecast.Mask;var counts=forecast.Combined;
                 Pending=new Estimate{Generation=pads.Generation,Start=pads.ElapsedMs,Mask=forecast.Mask,
                     Known=forecast.Known&&history[key].Count>0,
+                    EarlierErrors=errors[forecast.Mask].Count,Allowance=errors[forecast.Mask].Allowance,
                     Left=history[key].Predict(pads,0,counts.Left),
                     Right=history[key+1].Predict(pads,1,counts.Right)};
             }
@@ -578,6 +611,7 @@ namespace Tunek
                 if(p.Generation!=pads.Generation||bill.EndMs-p.Start!=ToeSequence.HorizonMs||
                     p.Left.Incoming!=bill.Left.CarriedIn||p.Right.Incoming!=bill.Right.CarriedIn)return;
                 Last=p;
+                if(p.Known)errors[p.Mask].Add(p.Shortfall(bill));
                 history[2*p.Mask].Learn(bill.Left);
                 history[2*p.Mask+1].Learn(bill.Right);
             }
