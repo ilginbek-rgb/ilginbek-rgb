@@ -14,6 +14,41 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two images before the interruption
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) and [a grey parrot study of hidden objects](https://pubmed.ncbi.nlm.nih.gov/9090138/) motivate a distinction between remembered presence and current visibility. Our timing check asks a narrower question. If two frames were captured while an object was visible, can processing the second one late erase the encounter?
+
+The [previous implementation](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/5d95f5a7e2b58d61c350a545bc1be297d52a2efb/jako-juli/jako/src/LanguageMemory.cs#L874-L883) correctly kept the object out of the current view. It also discarded a valid earlier confirmation. The [updated version](src/LanguageMemory.cs) keeps the timing and confirmation state for each interrupted class. It checks the immediately preceding capture. An intervening empty frame breaks the pair. A third uninterrupted image adds no extra weight. No image or feature vector is kept in this record.
+
+| When the second view was captured relative to word onset | Weight with immediate delivery | Delayed, before fix | Delayed, now |
+|---|---:|---:|---:|
+| −1.50 s, view closed before the word | 0.900 | 0 | 0.900 |
+| −1.50 s, view closed after the word began | 0.919 | 0 | 0.919 |
+| +0.50 s | 0.967 | 0 | 0.967 |
+| +2.50 s | 0.833 | 0 | 0.833 |
+| +5.75 s, delivered after the six-second window | 0.617 | 0 | 0.617 |
+
+The first images in the top two rows were captured at −2.75 and −1.875 s, respectively. Only the second had a view still open at word onset. Every row shows a word association weight. All five objects remained out of sight after the interruption.
+
+[Export 160 cases with `-PriorSight`](tests/Measure-SightForecast.ps1). Delivery order now agrees in all 80 pairs. Of 32 corrected cases, 30 recovered weight. In the other two an isolated sighting was recorded as uncertain. The checks do not establish word comprehension.
+
+## One measurement used twice
+
+[Lovebirds time their approach to a moving perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our [straight approach comparison](#when-two-forecasts-are-both-late), the initial position of the branch also enters the calculation of its change in acceleration. Treating the two errors as independent allowed a worst case that could never occur.
+
+We now use the same starting position in both terms. We also bound the approaching point using every triple of earlier observations. In the 7,020 cases this gave 3,378,960 triples. We independently solved the quadratic interpolation for each.
+
+For example, at 80 Hz with a 7.3 ms delay and a 1/16 px grid, one lower bound rose from −0.057 to +0.033 px. The reference gap at delivery was +0.124 px. A positive lower bound means a gap still exists under the assumptions. The method cannot resolve the exact distance.
+
+| Additional delay | Earlier usable updates | Now usable |
+|---|---:|---:|
+| 3.7 ms | 176 | 178 |
+| 7 ms | 130 | 142 |
+| 7.3 ms | 98 | 104 |
+| All 13 delays | 1,840 | 1,860 |
+
+All 20 late updates were still excluded. Ten timely updates remained uncertain. Closing speed error fell slightly, from 5.280 to 5.266 px/s RMS. [Export with `-JointMargin`](tests/Measure-SupportEdge.ps1). The branch has known drift and acceleration before the estimate, with a constant change afterwards. Only the rounded first follow-up reports that change. No flight command uses this calculation.
+
 ## One glimpse after a break in sight
 
 [Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) and [work on hidden objects in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) prompted us to separate memory from a fresh sighting. The following comparison tests only how the software handles timestamps.

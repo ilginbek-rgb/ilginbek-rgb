@@ -1,15 +1,38 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse,[switch]$PartialReturn,[switch]$Successor,[switch]$FailedOpening,[switch]$SeriesBoundary,[switch]$OpeningContext,[switch]$AcrossTurn)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse,[switch]$PartialReturn,[switch]$Successor,[switch]$FailedOpening,[switch]$SeriesBoundary,[switch]$OpeningContext,[switch]$AcrossTurn,[switch]$PriorSight)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse,$PartialReturn,$Successor,$FailedOpening,$SeriesBoundary,$OpeningContext,$AcrossTurn | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($AcrossTurn) { 'AcrossTurnRows' } elseif ($OpeningContext) { 'OpeningContextRows' } elseif ($SeriesBoundary) { 'SeriesBoundaryRows' } elseif ($FailedOpening) { 'FailedOpeningRows' } elseif ($Successor) { 'SuccessorRows' } elseif ($PartialReturn) { 'PartialReturnRows' } elseif ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse,$PartialReturn,$Successor,$FailedOpening,$SeriesBoundary,$OpeningContext,$AcrossTurn,$PriorSight | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($PriorSight) { 'PriorSightRows' } elseif ($AcrossTurn) { 'AcrossTurnRows' } elseif ($OpeningContext) { 'OpeningContextRows' } elseif ($SeriesBoundary) { 'SeriesBoundaryRows' } elseif ($FailedOpening) { 'FailedOpeningRows' } elseif ($Successor) { 'SuccessorRows' } elseif ($PartialReturn) { 'PartialReturnRows' } elseif ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($AcrossTurn) {
+    if ($PriorSight) {
+        [pscustomobject]@{
+            Schedule = [int]$row[0]
+            Interrupted = [bool]$row[1]
+            LateDecoder = [bool]$row[2]
+            InterveningEmpty = [bool]$row[3]
+            ThirdImage = [bool]$row[4]
+            FirstCaptureSec = $row[5]
+            SecondCaptureSec = $row[6]
+            LostSec = $row[7]
+            DeliverySec = $row[8]
+            VisibleAfter = [int]$row[9]
+            WordScene = $row[10]
+            WordSupport = $row[11]
+            Background = $row[12]
+            CueExposure = $row[13]
+            Trials = [int]$row[14]
+            Hits = [int]$row[15]
+            WaterEvidence = $row[16]
+            PeerEvidence = $row[17]
+            Heard = [int]$row[18]
+        }
+        continue
+    } elseif ($AcrossTurn) {
         [pscustomobject]@{
             Interrupted = [bool]$row[0]
             InEarlierFrame = [bool]$row[1]

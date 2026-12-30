@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Görüş kapanmadan önce orada ne vardı?
+
+[Görüş kesintisindeki hatanın](research.tr.md#görüş-kesildikten-sonraki-ilk-bakış) diğer yönünü de düzelttik. Kamera bazen nesne kaybolmadan önce iki kare almış oluyordu. İkinci karenin işlenmesi gecikince Jako bu gözlemi kaybediyordu. [İki görüntü şimdi önceki tek bir karşılaşmayı doğrulayabiliyor](research.tr.md#kesintiden-önceki-iki-görüntü). Nesnenin geri döndüğünü göstermiyorlar.
+
+Başka bir hesapta bir sinyali bir milisaniye kaydırınca [son yanıtın zamanı 396’dan 55 milisaniyeye indi](biology.tr.md#bir-milisaniye-farkla-iki-ayrı-sonuç). [Hareketli dal hesabında](research.tr.md#aynı-ölçümü-iki-kez-kullanırken) zamanında gelen 20 güncellemeyi daha kullanabildik. Üç karşılaştırmada da yapay girdiler kullandık. Çalışan kuşlara dokunmadık.
+
 ## 30 Aralık 2026 · İkinci bakış için yeni bir görüntü gerekiyor
 
 Bir nesne gözden kayboldu. Sonra yalnızca bir kez göründü. Önceki sürümde geç gelen eski bir kare bu tek bakışı doğrulanmış bir dönüşe çevirebiliyordu. [64 zamanlamanın 12’sinde hatayı gördük](research.tr.md#görüş-kesildikten-sonraki-ilk-bakış) ve önceki anıyı silmeden düzelttik.

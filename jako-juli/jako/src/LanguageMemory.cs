@@ -540,9 +540,21 @@ namespace Tunek
             // A newer accepted pre-word capture can replace an uncertain
             // opening. A turn alone can only withdraw evidence. Never turn
             // a missing track into an observation of an empty opening.
-            trial.Incomplete=openingIncomplete||views.Count==0||
-                views.Last().Kinds().Any(kind=>!tracks.ContainsKey(kind));
+            trial.Incomplete=openingIncomplete||views.Count==0;
             trial.Unconfirmed.Clear();
+            if(views.Count!=0)foreach(int kind in views.Last().Kinds()){
+                if(tracks.ContainsKey(kind))continue;
+                var run=withdrawn[kind];
+                // An opening before the interruption can use its historical
+                // class evidence. After the interruption only recency remains.
+                if(run.Last!=lastCapture||VisualClock.By(run.Lost,item.At)){
+                    trial.Incomplete=true;continue;
+                }
+                int cue=LanguageMemory.ObjectStart+kind;
+                if(!run.Confirmed){trial.Unconfirmed.Add(cue);continue;}
+                trial.Scene[cue]=1;
+                item.Scene[cue]=Math.Max(item.Scene[cue],VisibleWeight(item.At,run.First));
+            }
             foreach(var pair in tracks){
                 int cue=LanguageMemory.ObjectStart+pair.Key;
                 if(pair.Value.Confirmed)trial.Scene[cue]=1;
@@ -579,6 +591,27 @@ namespace Tunek
         void EndContexts(double now){
             if(recentContexts.Count==0)return;
             recentContexts.RemoveAll(c=>lastCapture>=c.At+Window||now>=c.At+Window+DeliveryLimit||now<c.At);
+        }
+        void ConfirmContext(Bird bird,int kind,double captured){
+            int k=LanguageMemory.ObjectStart+kind;last[k]=captured;
+            foreach(var sample in pending){
+                // Decoder latency must not let a new visual series
+                // add an object to a word from the previous series.
+                if(sample.OpeningSeries!=CameraSeries)continue;
+                double value=CameraWeight(Math.Max(captured,sample.At),Math.Min(captured,sample.At));
+                sample.Scene[k]=Math.Max(sample.Scene[k],value);
+            }
+            LateObject(bird.Mind.Language,k,captured);
+            // Only a trial advanced by this exact capture can use its confirmation.
+            foreach(var trial in CameraTrials())
+                if(trial.Scene!=null&&trial.Through==captured){
+                    trial.Scene[k]=1;trial.Unconfirmed.Remove(k);
+                }
+        }
+        void PendingClass(int kind,double captured){
+            int cue=LanguageMemory.ObjectStart+kind;
+            foreach(var trial in CameraTrials())
+                if(trial.Scene!=null&&trial.Through==captured&&trial.Scene[cue]==0)trial.Unconfirmed.Add(cue);
         }
         void LateObject(LanguageMemory memory,int cue,double captured){
             const double loss=LanguageMemory.ContextLoss;
@@ -762,7 +795,8 @@ namespace Tunek
                     if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
-                    withdrawnAt[pair.Key]=bird.ObservationTime;
+                    withdrawn[pair.Key]=new PriorRun{Lost=bird.ObservationTime,First=track.First,
+                        Last=track.Last,Confirmed=track.Confirmed};
                     continue;
                 }
                 // A new gaze can withdraw one member. It cannot grant an
@@ -792,7 +826,19 @@ namespace Tunek
         double lastWithdrawal=Double.NegativeInfinity;
         // A whole track has a different boundary from the loss of one
         // member of a pair. Keep it per class until a new series begins.
-        readonly double[] withdrawnAt=new double[LanguageMemory.Dimensions-LanguageMemory.ObjectStart];
+        // A second view can still be in the decoder. Keep only the old
+        // run's times and confirmation state. Never recreate a live track.
+        struct PriorRun {
+            internal double Lost,First,Last;
+            internal bool Confirmed;
+            internal void Accept(double previous,double at){
+                if(Last!=previous||!VisualClock.By(at,Last+SightLifetime)){
+                    First=at;Confirmed=false;
+                }else Confirmed=true;
+                Last=at;
+            }
+        }
+        readonly PriorRun[] withdrawn=new PriorRun[LanguageMemory.Dimensions-LanguageMemory.ObjectStart];
         double lastCapture=Double.NegativeInfinity;
         double lastVisualOutcome=Double.NegativeInfinity;
         double seriesStart=Double.PositiveInfinity;
@@ -809,7 +855,7 @@ namespace Tunek
             Covered.Clear();views.Clear();
             CameraSeries++;
             lastWithdrawal=Double.NegativeInfinity;
-            Array.Clear(withdrawnAt,0,withdrawnAt.Length);
+            Array.Clear(withdrawn,0,withdrawn.Length);
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             recentContexts.Clear();
@@ -860,6 +906,7 @@ namespace Tunek
                     if(openingIncomplete)trial.Incomplete=true;
                 }
             }
+            double preceding=lastCapture;
             lastCapture=captured;lastFrame=sampled;if(cameraTime.HasValue)lastCameraTime=cameraTime;
             // Both captures contribute to the appearance. A partly visible or
             // ambiguous object can still be a possible referent for the word.
@@ -876,8 +923,12 @@ namespace Tunek
                 // This class was in the capture but has since left sight.
                 // Keep membership for exclusion at word onset. Do not join
                 // the old sample to the first new view across the break.
-                if(!VisualClock.By(withdrawnAt[item.Class],captured)){
+                if(!VisualClock.By(withdrawn[item.Class].Lost,captured)){
                     earlier.Add(item.Class,item.Twins!=null);
+                    bool confirmed=withdrawn[item.Class].Confirmed;
+                    withdrawn[item.Class].Accept(preceding,captured);
+                    if(!withdrawn[item.Class].Confirmed)PendingClass(item.Class,captured);
+                    else if(!confirmed)ConfirmContext(bird,item.Class,captured);
                     continue;
                 }
                 Track track;
@@ -885,9 +936,7 @@ namespace Tunek
                     viewIdentity=null;
                     tracks[item.Class]=new Track{Item=item,First=captured,Last=captured,Available=now,Anchor=item,StillSince=captured,
                         PatchAnchor=item,PatchSince=captured};
-                    int cue=LanguageMemory.ObjectStart+item.Class;
-                    foreach(var trial in CameraTrials())
-                        if(trial.Scene!=null&&trial.Through==captured&&trial.Scene[cue]==0)trial.Unconfirmed.Add(cue);
+                    PendingClass(item.Class,captured);
                     continue;
                 }
                 var previous=track.Item;
@@ -916,20 +965,7 @@ namespace Tunek
                             track.Neural=bird.Mind.Vision.BeginCue(bird,item.Class);
                         }
                     }
-                    int k=LanguageMemory.ObjectStart+item.Class;last[k]=captured;
-                    foreach(var sample in pending){
-                        // Decoder latency must not let a new visual series
-                        // add an object to a word from the previous series.
-                        if(sample.OpeningSeries!=CameraSeries)continue;
-                        double value=CameraWeight(Math.Max(captured,sample.At),Math.Min(captured,sample.At));
-                        sample.Scene[k]=Math.Max(sample.Scene[k],value);
-                    }
-                    LateObject(bird.Mind.Language,k,captured);
-                    // Only a trial advanced by this exact capture can use its confirmation.
-                    foreach(var trial in CameraTrials())
-                        if(trial.Scene!=null&&trial.Through==captured){
-                            trial.Scene[k]=1;trial.Unconfirmed.Remove(k);
-                        }
+                    ConfirmContext(bird,item.Class,captured);
                 }else if(track.OutcomeThrough.HasValue&&!VisualClock.By(captured,track.OutcomeThrough.Value)){
                     // This track has stayed in view through the whole opportunity.
                     bird.Mind.Vision.Outcome(item.Class,-1,0);track.OutcomeThrough=null;
@@ -1439,6 +1475,9 @@ namespace Tunek
             Track track;
             return time>=decodedAt&&time<=predictionUntil&&tracks.TryGetValue(namedObject,out track)&&track.Visible(time)?track.Item:null;
         }
+        static double VisibleWeight(double time,double first){
+            return .18+.82*Math.Exp(-Math.Max(0,time-first)/18);
+        }
         void Objects(double time,double[] scene,bool openingCorrection=false)
         {
             foreach(var pair in tracks){
@@ -1450,7 +1489,7 @@ namespace Tunek
                         !VisualClock.By(time,track.Last+SightLifetime))continue;
                 }else if(!track.Visible(time))continue;
                 int k=LanguageMemory.ObjectStart+pair.Key;
-                scene[k]=Math.Max(scene[k],.18+.82*Math.Exp(-Math.Max(0,time-track.First)/18));
+                scene[k]=Math.Max(scene[k],VisibleWeight(time,track.First));
             }
         }
         WordExperience spoken;
@@ -1561,7 +1600,7 @@ namespace Tunek
         public void Clear(){
             LaterObjects.Clear();
             lastWithdrawal=Double.NegativeInfinity;
-            Array.Clear(withdrawnAt,0,withdrawnAt.Length);
+            Array.Clear(withdrawn,0,withdrawn.Length);
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             Covered.Clear();views.Clear();

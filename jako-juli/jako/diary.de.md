@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was war vor der Unterbrechung zu sehen?
+
+Wir haben die andere Seite des [Sichtproblems](research.de.md#der-erste-blick-nach-einer-unterbrechung) korrigiert. Manchmal hatte die Kamera bereits zwei Bilder aufgenommen, bevor der Gegenstand verschwand. Bei später Verarbeitung ging Jako die zweite Beobachtung verloren. [Beide Bilder bestätigen jetzt gemeinsam eine frühere Begegnung](research.de.md#zwei-bilder-vor-der-unterbrechung). Sie belegen keine Rückkehr.
+
+In einer weiteren Rechnung verschob eine Millisekunde [die letzte Antwort von 396 auf 55 ms](biology.de.md#eine-millisekunde-unterschied). Bei der [Berechnung des bewegten Astes](research.de.md#ein-messwert-in-zwei-rechnungen) konnten wir 20 weitere rechtzeitige Messungen nutzen. Alle drei Vergleiche arbeiteten mit künstlichen Eingaben. Die laufenden Sitzungen blieben unberührt.
+
 ## 30. Dezember 2026 · Für den zweiten Blick braucht es ein neues Bild
 
 Ein Gegenstand verschwand aus dem Blickfeld und war danach nur einmal zu sehen. Kam ein altes Bild verspätet an, galt die Rückkehr schon nach diesem einen Blick als bestätigt. In [12 von 64 zeitlichen Abläufen](research.de.md#der-erste-blick-nach-einer-unterbrechung) fanden wir diesen Fehler. Die Korrektur erhält die frühere Erinnerung.

@@ -630,20 +630,52 @@ namespace Tunek
                 var copy=new PlantarAfferents.TerminalCopy(source,channel);
                 return Project(now,masks.Length,i=>copy.Advance(masks[i-1]));
             }
+            // Report the very same events used for energy accounting. Times
+            // are offsets from the read, with the next millisecond numbered 1.
+            internal sealed class TerminalSummary {
+                internal PlantarAfferents.ReleaseWindow Totals;
+                internal int? FirstRelayMs,LastRelayMs;
+                internal HeatWaterBalance End;
+            }
+            internal TerminalSummary SummarizeTerminals(double now,int channel,int[] masks){
+                if(masks==null)throw new ArgumentNullException("masks");
+                if(!inputs.BothFeetOnly(channel)||!CanProject(now))return null;
+                var copy=new PlantarAfferents.TerminalCopy(source,channel);
+                var summary=new TerminalSummary();
+                summary.End=Continue(masks.Length,i=>copy.Advance(masks[i-1]),null,summary);
+                // A failed reserve must not look like a short, cheap episode.
+                return summary.End==null?null:summary;
+            }
+            bool CanProject(double now){
+                return balance!=null&&generation==source.Generation&&source.Ready(now)&&
+                    end==source.ElapsedMs&&!ShortfallMs.HasValue;
+            }
             HeatWaterBalance[] Project(double now,int ticks,Func<int,PlantarAfferents.ReleaseWindow> read){
-                if(balance==null||generation!=source.Generation||!source.Ready(now)||
-                    end!=source.ElapsedMs||ShortfallMs.HasValue)return null;
+                if(!CanProject(now))return null;
                 var result=new HeatWaterBalance[ticks+1];
-                var pending=tail;
                 result[0]=balance;
+                Continue(ticks,read,result,null);
+                return result;
+            }
+            HeatWaterBalance Continue(int ticks,Func<int,PlantarAfferents.ReleaseWindow> read,
+                HeatWaterBalance[] path,TerminalSummary summary){
+                var pending=tail;
+                var current=balance;
                 for(int i=1;i<=ticks;i++){
                     var tick=read(i);
                     double? load=spreadArrivals?(double?)pending.Advance(tick.Arrivals):null;
-                    result[i]=result[i-1].AddSensory(PlantarAfferents.Step,tick,
+                    current=current.AddSensory(PlantarAfferents.Step,tick,
                         activity,other,baseline,energy,water,emit,arrival,release,relay,reserve,load);
-                    if(result[i]==null)break;
+                    if(current==null)return null;
+                    if(path!=null)path[i]=current;
+                    if(summary==null)continue;
+                    summary.Totals.Include(tick);
+                    if((activity?tick.ActivityPulses:tick.RelayPulses)>0){
+                        if(!summary.FirstRelayMs.HasValue)summary.FirstRelayMs=i;
+                        summary.LastRelayMs=i;
+                    }
                 }
-                return result;
+                return current;
             }
             internal HeatWaterBalance Read(double now){
                 double? due;

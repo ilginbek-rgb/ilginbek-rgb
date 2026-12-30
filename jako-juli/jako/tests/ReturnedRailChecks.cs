@@ -1144,7 +1144,11 @@ namespace Tunek
         // fixture. Its initial position is measured, not supplied. Intersect
         // the intervals implied by the rounded positions through issue.
         static RoomTravel.MovingGate.Bounds FirstChange(double[] before,double next,int hz,double grid){
-            double lo=double.NegativeInfinity,hi=double.PositiveInfinity;
+            double intercept;
+            return FirstChange(before,next,hz,grid,out intercept);
+        }
+        static RoomTravel.MovingGate.Bounds FirstChange(double[] before,double next,int hz,double grid,out double hi){
+            double lo=double.NegativeInfinity;hi=double.PositiveInfinity;
             const double tolerance=1e-10;
             for(int i=0;i<before.Length;i++){
                 double t=(i+1-before.Length)/(double)hz;
@@ -1222,7 +1226,71 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // At nonnegative times, each quadratic through three pre-issue
+        // samples has interpolation weights +,-,+. Each triple bounds the
+        // approaching point. Intersect their upper bounds without looking
+        // at its future positions.
+        static double PointCeiling(double[] x,int hz,double grid,double time){
+            if(x.Length<3||hz<=0||grid<0||time<0)throw new ArgumentException("Point history");
+            double at=x.Length-1+time*hz,error=.5*grid+1e-10;
+            double hi=double.PositiveInfinity;
+            for(int i=0;i<x.Length-2;i++)for(int j=i+1;j<x.Length-1;j++)for(int k=j+1;k<x.Length;k++){
+                double a=(at-j)*(at-k)/((i-j)*(i-k));
+                double b=(at-i)*(at-k)/((j-i)*(j-k));
+                double c=(at-i)*(at-j)/((k-i)*(k-j));
+                hi=Math.Min(hi,a*(x[i]+error)+b*(x[j]-error)+c*(x[k]+error));
+            }
+            return hi;
+        }
+        static double[][] JointMarginRows(){
+            var rows=new List<double[]>();
+            foreach(var r in DeliveryMarginRows()){
+                int hz=(int)r[1];double side=r[0],grid=r[2],speed=r[3],a=r[4],t=r[5]*.001;
+                double gap=(speed-.5*a*t)*t;
+                Func<double,double> read=x=>grid>0?side*Math.Round(side*x/grid)*grid:x;
+                var rail=new double[hz/10+1];var bird=new double[rail.Length];
+                for(int i=0;i<rail.Length;i++){
+                    double u=(i+1-rail.Length)/(double)hz;
+                    rail[i]=read(40+gap+2*u-100*u*u);
+                    bird[i]=read((speed+2)*u-.5*(a+200)*u*u);
+                }
+                // Synthetic measurement at h. Only this rounded position
+                // can carry information about the change after issue.
+                double h=1.0/hz,at=r[8],interceptHigh;
+                double next=read(40+gap+2*h-100*h*h+.5*r[6]*h*h);
+                var b=FirstChange(rail,next,hz,grid,out interceptHigh);
+                if(!b.Valid||at<h)throw new Exception("Unavailable measurement");
+                // The pre-issue intercept and the inferred acceleration
+                // share one uncertainty. The coefficient on the intercept
+                // is 1-(at/h)^2, so the largest intercept gives the lowest
+                // possible rail position at and after h.
+                double low=interceptHigh+2*at-100*at*at+.5*b.Low*at*at;
+                double top=PointCeiling(bird,hz,grid,at);
+                double floor=Math.Max(r[9],low-top-40);
+                bool accept=r[10]==1&&floor>0;
+                rows.Add(new[]{side,(double)hz,grid,speed,a,r[5],r[6],r[7],r[9],low-top-40,
+                    r[10],r[11],accept?1:0,r[12],r[13],r[14],r[15],r[16]});
+            }
+            return rows.ToArray();
+        }
+        static void JointMarginChecks(){
+            var rows=JointMarginRows();
+            int retained=0,added=0,late=0;
+            double prior=0,current=0;
+            foreach(var r in rows){
+                if(r[9]>r[14]||r[12]<r[11]||r[12]>r[10]||r[12]==1&&r[13]==1)
+                    throw new Exception("Joint margin "+string.Join(" ",r));
+                if(r[10]==1&&r[13]==1)late++;
+                if(r[12]==1)retained++;
+                if(r[12]>r[11])added++;
+                prior+=Math.Pow((r[11]==1?r[16]:r[15])-r[17],2);
+                current+=Math.Pow((r[12]==1?r[16]:r[15])-r[17],2);
+            }
+            Check(rows.Length==7020&&retained==1860&&added==20&&late==20&&current<prior,
+                "Dal konumu ve ivmesi birlikte ele alındığında 20 zamanında ölçüm daha kullanılabiliyor, geç kalan 20 ölçüm hâlâ dışarıda");
+        }
         static void DeliveryMarginChecks(){
+            JointMarginChecks();
             var rows=DeliveryMarginRows();
             int bad=0,accepted=0,rejected=0;
             double before=0,after=0;

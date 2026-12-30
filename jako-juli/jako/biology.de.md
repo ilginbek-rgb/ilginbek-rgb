@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Millisekunde Unterschied
+
+Vier simulierte Zehenballen sendeten zusammen 100 Impulse. Pro Fuß versorgten zwei aktive Ballen eine gemeinsame Schaltzelle. Die Signale wiederholten sich alle 16 ms. Wir verschoben die zweite Impulsfolge jedes Fußes bei gleichbleibender Impulszahl und gleicher Summe der Freisetzungsgewichte.
+
+![Bei 5 und 6 ms Versatz feuerten die Schaltzellen 12 und 4 Impulse. Die letzten Impulse lagen bei 396 und 55 ms.](relay-phase.svg)
+
+**Δt** steht für den Versatz. Die Balken zählen die Impulse beider Schaltzellen. Offene und gefüllte Kreise markieren den ersten und letzten Impuls. Die Linien dazwischen umfassen auch Ruhezeiten. Die Grafik zeigt die aktivitätsabhängige Erholung.
+
+| Versatz | Impulse | Letzter Impuls | Energie über dem Grundbedarf in Modelleinheiten | Gespeicherte Wärme, J/kg | Nettowasser, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 18 | 360 ms | 324,84 | 0,64181 | +0,009913 |
+| 5 ms | 12 | 396 ms | 321,84 | 0,64107 | +0,009822 |
+| 6 ms | 4 | 55 ms | 317,84 | 0,64010 | +0,009700 |
+| 15 ms | 18 | 375 ms | 324,84 | 0,64181 | +0,009913 |
+
+[1.620 Fälle mit `-DigitPhase` ausgeben](tests/Measure-Release.ps1). Die Verschiebung konnte die Antwort verstärken oder abschwächen. Die Impulszahl variierte bei 10 von 36 Perioden mit fester Erholung und bei 17 mit aktivitätsabhängiger Erholung. Der letzte Impuls jeder verschobenen Folge blieb erhalten. Die [neue Auswertung](src/HeatWaterBalance.cs) erfasst Zeit und Energie im selben Durchlauf. Für stumme Schaltzellen gibt es keinen ersten oder letzten Zeitpunkt. Reicht die Reserve nicht aus, wird keine Summe ausgegeben.
+
+[Versuche am somatosensorischen Kortex von Ratten](https://pubmed.ncbi.nlm.nih.gov/16778049/) untersuchten das Zusammenwirken synchroner Eingänge. [Bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechselwärme und Verdunstung bei Hitze untersucht. Wir hielten die Verdunstung konstant und verwendeten [dieselben Kostenannahmen](#wo-die-impulse-zusammentreffen) wie zuvor. Der Sprung zwischen 5 und 6 ms hängt von den Schwellen und Zeitschritten des Modells ab. Eine entsprechende Messung an den Füßen von Graupapageien liegt uns nicht vor.
+
 ## Wo die Impulse zusammentreffen
 
 Können dieselben sensorischen Eingänge unterschiedlich viel Energie kosten? Vier simulierte Zehenballen erhielten identische Impulse. Pro Fuß liefen die Signale zweier Ballen entweder in einer Schaltzelle zusammen oder verteilten sich auf zwei Zehen. In der [separaten Berechnung](src/PlantarAfferents.cs) bleiben Membranspannung, Refraktärzeit und nachwirkende Eingangssignale erhalten. Letztere können auch nach dem letzten eintreffenden Impuls noch wirken.

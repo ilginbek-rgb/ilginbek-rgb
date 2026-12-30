@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir milisaniye farkla iki ayrı sonuç
+
+Dört sanal parmak yastığı toplam 100 atım gönderdi. Her ayakta etkin iki yastığın sinyalleri bir ara nöronda birleşti. Girdiler 16 milisaniyede bir tekrarlandı. Her ayaktaki ikinci atım dizisini zaman içinde kaydırdık. Atım sayısı ve toplam salım ağırlığı aynı kaldı.
+
+![5 ve 6 milisaniyelik kaymalarda ara nöronlar 12 ve 4 atım üretti. Son atımlar 396 ve 55 milisaniyede gerçekleşti.](relay-phase.svg)
+
+**Δt** kayma süresi. Çubuklar iki ara nöronun toplam atım sayısını gösteriyor. İçi boş ve dolu daireler ilk ve son atımın zamanlarını belirtiyor. Aralarındaki çizgi sessiz aralıkları da kapsıyor. Grafikte etkinliğe bağlı toparlanma modelini kullandık.
+
+| Kayma | Atım sayısı | Son atım | Temel düzeyin üzerinde enerji, model birimi | Depolanan ısı, J/kg | Net su, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 18 | 360 ms | 324,84 | 0,64181 | +0,009913 |
+| 5 ms | 12 | 396 ms | 321,84 | 0,64107 | +0,009822 |
+| 6 ms | 4 | 55 ms | 317,84 | 0,64010 | +0,009700 |
+| 15 ms | 18 | 375 ms | 324,84 | 0,64181 | +0,009913 |
+
+[`-DigitPhase` ile 1.620 örneği incele](tests/Measure-Release.ps1). Kayma, yanıtı artırabildiği gibi azaltabildi. 36 farklı tekrar süresinin sabit toparlanmada 10’unda, etkinliğe bağlı toparlanmada 17’sinde atım sayısı değişti. Kaydırılan dizilerin son atımı da hesaba girdi. [Yeni hesap](src/HeatWaterBalance.cs) zamanı ve enerjiyi aynı sinyaller üzerinden ölçüyor. Sessiz nörona ilk veya son atım zamanı yazılmıyor. Rezerv yetmezse toplam bildirilmiyor.
+
+[Sıçanların somatik duyu korteksindeki deneyler](https://pubmed.ncbi.nlm.nih.gov/16778049/) eşzamanlı girdilerin birleşik etkisini inceledi. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) yüksek sıcaklıkta metabolik ısı ve buharlaşma birlikte ölçüldü. Burada buharlaşmayı sabit tuttuk ve [önceki maliyet varsayımlarını](#sinyaller-nerede-buluşuyor) kullandık. 5 ile 6 milisaniye arasındaki keskin fark, modeldeki eşiklere ve zaman adımlarına bağlı. Afrika grilerinin ayaklarında buna karşılık gelen bir ölçümümüz yok.
+
 ## Sinyaller nerede buluşuyor?
 
 Özdeş duyusal girdiler farklı miktarlarda enerji harcatabilir mi? İki ayakta ikişer tane olmak üzere dört sanal parmak yastığına aynı atımları verdik. Her ayakta iki yastığın sinyalleri ya aynı ara nöronda birleşti ya da ayrı parmaklara dağıldı. [Ayrı hesapta](src/PlantarAfferents.cs) nöronun zar gerilimini, yeniden ateşlenebilmesi için kalan süreyi ve önceki sinyallerden kalan etkiyi koruduk. Son etki, yeni atım gelmediğinde de sürebiliyor.

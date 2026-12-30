@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One millisecond between two outcomes
+
+Four simulated pads sent a total of 100 impulses. Each foot had two active pads feeding a single relay. The inputs repeated every 16 ms. We shifted the second train on each foot while keeping the number of impulses and the total release weight fixed.
+
+![At offsets of 5 and 6 ms the relay counts were 12 and 4. The last responses were at 396 and 55 ms.](relay-phase.svg)
+
+**Δt** is the offset. The bars count spikes from both relays. Open and filled circles show the first and last spike times. The lines span those times and include quiet intervals. The figure uses activity-dependent recovery.
+
+| Offset | Spikes | Last spike | Energy above baseline, model units | Stored heat, J/kg | Net water, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 18 | 360 ms | 324.84 | 0.64181 | +0.009913 |
+| 5 ms | 12 | 396 ms | 321.84 | 0.64107 | +0.009822 |
+| 6 ms | 4 | 55 ms | 317.84 | 0.64010 | +0.009700 |
+| 15 ms | 18 | 375 ms | 324.84 | 0.64181 | +0.009913 |
+
+Across [1,620 cases with `-DigitPhase`](tests/Measure-Release.ps1), shifting one train could increase or decrease the response. The count varied at 10 of 36 periods with fixed recovery and 17 with activity-dependent recovery. Every shifted train kept its last impulse. The [new summary](src/HeatWaterBalance.cs) measures timing and energy in the same pass. Silent relays have no first or last time. If the reserve fails, the summary returns no total.
+
+[Experiments in rat somatosensory cortex](https://pubmed.ncbi.nlm.nih.gov/16778049/) examined the combined effect of synchronous inputs. [Measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) link metabolic heat and evaporation under heat stress. We kept evaporation fixed and used the [same assumed costs](#where-the-impulses-meet) as before. The abrupt difference between 5 and 6 ms is a property of the simulated thresholds and time steps. We have no corresponding measurement in African grey feet.
+
 ## Where the impulses meet
 
 Can identical sensory inputs cost different amounts of energy? We sent the same impulses to four simulated pads, two per foot. On each foot they either shared a relay or fed separate digits. In the [detached calculation](src/PlantarAfferents.cs), the relay keeps its membrane voltage, refractory time and residual input. That last quantity matters even after the final arrival.

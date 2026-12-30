@@ -14,6 +14,41 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kesintiden önceki iki görüntü
+
+[*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesneler üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/), bir nesneyi hatırlamakla o anda görmek arasındaki ayrımı ele almamıza yardımcı oldu. Yazılımda daha dar bir soruyu inceledik. Nesne görünürken iki kare alındıysa ikincisinin geç işlenmesi o karşılaşmanın kanıtını silebilir mi?
+
+[Önceki kod](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/5d95f5a7e2b58d61c350a545bc1be297d52a2efb/jako-juli/jako/src/LanguageMemory.cs#L874-L883) nesneyi güncel görüşün dışında tutuyordu. Ancak geçmişteki geçerli bir doğrulamayı da kaybediyordu. [Yeni kod](src/LanguageMemory.cs) gözden kaybolan her sınıf için yalnızca zamanları ve doğrulama durumunu tutuyor. Hemen önceki kareyi kontrol ediyor. Araya boş bir kare girerse iki görüntü birleşmiyor. Kesintisiz üçüncü görüntü de fazladan ağırlık katmıyor. Bu kayıtta görüntü veya görsel özellik dizisi saklanmıyor.
+
+| Sözcük başlangıcına göre ikinci görüntünün alındığı an | Anında ulaştığında | Eskiden gecikince | Şimdi gecikince |
+|---|---:|---:|---:|
+| −1,50 sn, görüş sözcükten önce kapandı | 0,900 | 0 | 0,900 |
+| −1,50 sn, görüş sözcük başladıktan sonra kapandı | 0,919 | 0 | 0,919 |
+| +0,50 sn | 0,967 | 0 | 0,967 |
+| +2,50 sn | 0,833 | 0 | 0,833 |
+| +5,75 sn, altı saniyelik süre geçince ulaştı | 0,617 | 0 | 0,617 |
+
+İlk iki satırdaki ilk görüntüler sırasıyla −2,75 ve −1,875 saniyede alındı. Bu iki örneğin yalnızca ikincisinde sözcük başladığında görüş hâlâ açıktı. Değerler sözcükle bağlam arasındaki bağlantının ağırlığını gösteriyor. Beş örnekte de nesne kesintiden sonra görüş dışında kaldı.
+
+[`-PriorSight` ile 160 örneği incele](tests/Measure-SightForecast.ps1). Artık 80 çiftin tamamında zamanında ve geç ulaşan görüntü aynı sonucu veriyor. Düzeltilen 32 örneğin 30’unda kayıp ağırlık geri geldi. Diğer ikisinde tek bir görüntü belirsiz olarak kayda geçti. Bu ölçüm, Jako’nun sözcüğü anladığını göstermiyor.
+
+## Aynı ölçümü iki kez kullanırken
+
+[Cennet papağanları hareketli bir tüneğe yaklaşmalarını zamanlayabiliyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Düz yaklaşma hesabımızda](#her-iki-tahmin-de-geç-kaldığında) dalın başlangıç konumu, ivmesindeki değişimi hesaplarken de kullanılıyor. İki hatayı bağımsız ele aldığımızda gerçekte aynı anda yaşanamayacak iki uç durum bir araya gelebiliyordu.
+
+Şimdi iki hesapta da aynı başlangıç konumunu kullanıyoruz. Yaklaşan noktanın konumunu da önceki ölçümlerin bütün üçlü birleşimleriyle sınırlıyoruz. 7.020 örnekte 3.378.960 üçlü oluştu. Her üçlü için ikinci dereceden denklemi bağımsız olarak da çözdük.
+
+Örneğin 80 Hz, 7,3 milisaniye gecikme ve 1/16 piksel aralıklı ızgarayla yapılan bir hesapta alt sınır −0,057’den +0,033 piksele yükseldi. Ölçüm ulaştığında referans aralık +0,124 pikseldi. Pozitif alt sınır, model varsayımları altında hâlâ bir aralık kaldığını gösteriyor. Kesin uzaklık belirsizliğini koruyor.
+
+| Ek gecikme | Önceki hesapta kullanılan | Şimdi kullanılan |
+|---|---:|---:|
+| 3,7 ms | 176 | 178 |
+| 7 ms | 130 | 142 |
+| 7,3 ms | 98 | 104 |
+| 13 gecikmenin toplamı | 1.840 | 1.860 |
+
+Geç kalan 20 güncellemenin hepsi dışarıda kaldı. Zamanında gelen 10 ölçüm hâlâ belirsiz. Yaklaşma hızındaki ortalama karesel hatanın karekökü 5,280’den 5,266 piksel/sn değerine indi. [Verileri `-JointMargin` ile incele](tests/Measure-SupportEdge.ps1). Bu örnekte dalın tahminden önceki hızı ve ivmesi biliniyor. Tahminden sonra ivmedeki fark sabit kalıyor. Bu fark hakkındaki tek yeni bilgi, yuvarlanmış ilk konum ölçümünden geliyor. Hesap uçuşu yönlendirmiyor.
+
 ## Görüş kesildikten sonraki ilk bakış
 
 [*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesneler üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/), eski anıyla yeni görüntünün kanıtını ayrı ele almamıza yardımcı oldu. Burada yalnızca yazılımın zaman bilgisini nasıl kullandığını inceliyoruz.

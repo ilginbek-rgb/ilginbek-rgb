@@ -171,6 +171,62 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Two captures precede an interruption. Only processing order
+        // changes. The final row of the time grid can settle after Learn.
+        static double[][] PriorSightRows(){
+            var rows=new List<double[]>();
+            for(int mode=0;mode<5;mode++)
+            foreach(bool turn in new[]{false,true})foreach(bool slow in new[]{false,true})
+            foreach(bool gap in new[]{false,true})foreach(bool third in new[]{false,true})
+            foreach(bool late in new[]{false,true}){
+                var b=Fresh();var s=b.Attention.Language;
+                double first=new[]{-2.75,-1.875,-.75,1.25,4.5}[mode];
+                double second=new[]{-1.5,-1.5,.5,2.5,5.75}[mode];
+                double hide=new[]{-.75,.125,1.25,3.25,6.25}[mode];
+                double arrival=late?hide+.375:second;
+                var steps=new SortedDictionary<double,Action>();
+                Action<double,double,bool> frame=(t,received,seen)=>steps.Add(received,()=>{
+                    At(b,CoverageOrigin+received);
+                    CameraView(b,seen?new[]{CoverItem(41,1,1)}:new RoomItem[0],received-t);
+                });
+                if(mode>=3)frame(-.25,-.25,false);
+                if(mode==4)frame(2.25,2.25,false);
+                frame(first,first,true);
+                if(gap)frame(second-.125,arrival-.125,false);
+                frame(second,arrival,true);
+                if(third)frame(second+.125,arrival+.125,true);
+                steps.Add(hide,()=>{
+                    At(b,CoverageOrigin+hide);
+                    s.RestrictSight(CoverFrame(CoverageOrigin+hide,turn?.14:0),b);
+                });
+                steps.Add(hide+.1875,()=>{
+                    At(b,CoverageOrigin+hide+.1875);
+                    s.RestrictSight(CoverFrame(CoverageOrigin+hide+.1875,0),b);
+                });
+                SpeechEpisode word=null;var speech=new List<HeardWord>{Symbol('x')};
+                steps.Add(0,()=>{
+                    At(b,CoverageOrigin);word=s.Begin(b,"s",false,true);
+                    if(!slow)s.Recognized(b,word,speech);
+                    s.Mark(b,Surrounding.Water);s.Mark(b,Surrounding.OtherBird);
+                });
+                if(mode<2)frame(1,1,false);
+                if(mode<3)frame(3,3,false);
+                if(mode<4){frame(5,5,false);frame(6,6,false);}
+                steps.Add(6.125,()=>{At(b,CoverageOrigin+6.125);s.Tick(b);});
+                int visible=-1;
+                steps.Add(hide+.5625,()=>visible=s.VisibleKinds(b.ObservationTime).Length);
+                foreach(var run in steps.Values)run();
+                At(b,CoverageOrigin+10);
+                if(slow)s.Recognized(b,word,speech);
+                s.Tick(b);
+                var m=b.Mind.Language;var w=m.Lookup(Symbol('x').Key);
+                rows.Add(new[]{(double)mode,turn?1:0,slow?1:0,gap?1:0,third?1:0,first,second,hide,arrival,
+                    visible,w.Scenes[TrendCue],w.Support[TrendCue],m.Background[TrendCue],
+                    m.CueExposure[TrendCue],w.Receptive.Trials[2],m.ReceptivePool.Present[TrendCue],
+                    w.Scenes[1],w.Scenes[4],w.Voice.Heard});
+            }
+            return rows.ToArray();
+        }
         static double[][] AcrossTurnRows(){
             var rows=new List<double[]>();
             foreach(bool blocked in new[]{false,true})foreach(bool present in new[]{false,true})
@@ -210,7 +266,26 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void PriorSightChecks(){
+            var rows=PriorSightRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                bool interrupted=r[1]==1,blank=r[3]==1,confirmed=!blank||r[4]==1;
+                double stamp=r[6]+(blank?.125:0);
+                double expected=confirmed?1-Math.Abs(stamp)/15:0;
+                bool absent=r[0]==0&&interrupted;
+                if(confirmed&&stamp<0&&!absent)
+                    expected=Math.Max(expected,.18+.82*Math.Exp((blank?r[6]:r[5])/18));
+                if(r[9]!=(confirmed&&!interrupted?1:0)||r[14]!=(absent?0:1)||
+                    r[15]!=(confirmed&&!absent?1:0)||r[16]!=1||r[17]!=1||r[18]!=1)
+                    throw new Exception("Historical view "+string.Join(" ",r));
+                for(int j=10;j<=13;j++)if(!Near(expected,r[j])||!Near(r[j],rows[i-i%2][j]))
+                    throw new Exception("Historical evidence "+string.Join(" ",r));
+            }
+            Check(rows.Length==160,"160 sırada kesinti öncesi iki gerçek kare aynı sözcük kanıtını koruyor, geçmiş görüntü yeniden görünür olmuyor");
+        }
         static void AcrossTurnChecks(){
+            PriorSightChecks();
             var rows=AcrossTurnRows();
             foreach(var r in rows){
                 bool interrupted=r[0]==1,earlier=r[1]==1,second=r[2]==1;

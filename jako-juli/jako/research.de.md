@@ -14,6 +14,41 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Bilder vor der Unterbrechung
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) und [eine Studie zu versteckten Gegenständen bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) regen dazu an, Erinnerung und aktuelle Sichtbarkeit zu trennen. Unsere Prüfung geht einer engeren Frage nach. Kann die späte Verarbeitung des zweiten Bildes eine Begegnung aus der Wertung nehmen, obwohl beide Bilder bei freier Sicht entstanden?
+
+Die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/5d95f5a7e2b58d61c350a545bc1be297d52a2efb/jako-juli/jako/src/LanguageMemory.cs#L874-L883) hielt den Gegenstand zu Recht aus dem aktuellen Blickfeld heraus. Dabei ging auch eine gültige frühere Bestätigung verloren. Die [neue Version](src/LanguageMemory.cs) merkt sich für jede unterbrochene Klasse die Zeitpunkte und den Bestätigungsstand. Sie prüft die unmittelbar vorherige Aufnahme. Ein leeres Bild dazwischen trennt das Paar. Ein drittes Bild ohne Unterbrechung erhöht das Gewicht nicht. Dieser Eintrag enthält weder Bilder noch Merkmalsvektoren.
+
+| Zweite Aufnahme relativ zum Wortbeginn | Sofort angekommen | Verspätet, früher | Verspätet, jetzt |
+|---|---:|---:|---:|
+| −1,50 s, Sicht endete vor dem Wort | 0,900 | 0 | 0,900 |
+| −1,50 s, Sicht endete nach Wortbeginn | 0,919 | 0 | 0,919 |
+| +0,50 s | 0,967 | 0 | 0,967 |
+| +2,50 s | 0,833 | 0 | 0,833 |
+| +5,75 s, nach Ablauf der sechs Sekunden eingetroffen | 0,617 | 0 | 0,617 |
+
+Die ersten Aufnahmen der beiden oberen Zeilen entstanden bei −2,75 und −1,875 s. Nur im zweiten dieser Beispiele war der Gegenstand zu Wortbeginn noch sichtbar. Die Zahlen geben das Gewicht der Wortverknüpfung an. Nach der Unterbrechung blieb der Gegenstand in allen fünf Beispielen außer Sicht.
+
+[160 Fälle mit `-PriorSight` ausgeben](tests/Measure-SightForecast.ps1). Die Ergebnisse stimmen jetzt in allen 80 Paaren überein. In 30 der 32 korrigierten Fälle wurde das fehlende Gewicht wiederhergestellt. In den übrigen beiden Fällen galt eine einzelne Sichtung als unsicher. Ein Wortverständnis lässt sich daraus nicht ableiten.
+
+## Ein Messwert in zwei Rechnungen
+
+[Rosenköpfchen stimmen ihren Anflug auf eine bewegte Sitzstange ab](https://pubmed.ncbi.nlm.nih.gov/40260591/). Beim [geraden Anflug](#wenn-beide-prognosen-zu-spät-liegen) geht die Anfangsposition des Astes auch in die Berechnung seiner Beschleunigungsänderung ein. Bei unabhängiger Behandlung beider Fehler konnten zwei unvereinbare Extremfälle zusammentreffen.
+
+Jetzt verwenden wir in beiden Termen dieselbe Anfangsposition. Für die Positionsgrenze des anfliegenden Punktes nutzen wir außerdem alle Dreiergruppen früherer Messungen. Bei 7.020 Fällen ergaben sich 3.378.960 Dreiergruppen. Für jede davon haben wir die quadratische Interpolation unabhängig nachgerechnet.
+
+Bei 80 Hz, 7,3 ms Verzögerung und einem Raster von 1/16 Pixel stieg eine Untergrenze beispielsweise von −0,057 auf +0,033 Pixel. Bei der Übermittlung betrug der Referenzabstand +0,124 Pixel. Eine positive Untergrenze zeigt, dass unter den Modellannahmen noch ein Abstand besteht. Seine genaue Größe bleibt ungewiss.
+
+| Zusätzliche Verzögerung | Bisher nutzbar | Jetzt nutzbar |
+|---|---:|---:|
+| 3,7 ms | 176 | 178 |
+| 7 ms | 130 | 142 |
+| 7,3 ms | 98 | 104 |
+| Alle 13 Verzögerungen | 1.840 | 1.860 |
+
+Alle 20 verspäteten Messungen blieben ausgeschlossen. Zehn rechtzeitige Messungen waren weiterhin unsicher. Die Wurzel des mittleren quadratischen Fehlers der Annäherungsgeschwindigkeit sank leicht von 5,280 auf 5,266 Pixel/s. [Mit `-JointMargin` ausgeben](tests/Measure-SupportEdge.ps1). Geschwindigkeit und Beschleunigung des Astes sind vor der Schätzung bekannt. Danach bleibt die Änderung der Beschleunigung konstant. Nur die erste gerundete Folgemessung liefert Hinweise auf diese Änderung. Die Rechnung steuert keinen Flug.
+
 ## Der erste Blick nach einer Unterbrechung
 
 [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) und [Untersuchungen zu verdeckten Gegenständen bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) gaben den Anstoß, Erinnerung und erneute Sichtung zu trennen. Dieser Vergleich prüft lediglich den Umgang der Software mit Zeitstempeln.

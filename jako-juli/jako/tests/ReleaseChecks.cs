@@ -610,7 +610,73 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] DigitPhaseRows(){
+            var rows=new List<double[]>();
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            int first=1|(1<<GripMemory.Pads);
+            foreach(bool activity in new[]{false,true}){
+                var series=DigitSeries(pads,0,activity);
+                var original=series.Read(.25);
+                for(int period=5;period<=40;period++)for(int lag=0;lag<period;lag++){
+                    // Shift a whole train on each foot. Keep its final pulse
+                    // even if the offset pushes it past the nominal 400 ms.
+                    var masks=new int[500];
+                    for(int i=0;i<400;i+=period){
+                        masks[i]|=first;
+                        masks[i+lag]|=first<<1;
+                    }
+                    var result=series.SummarizeTerminals(.25,0,masks);
+                    var w=result.Totals;var end=result.End;
+                    double gross=(end.MetabolicJ.Value-2*end.Seconds)/ReserveUnit;
+                    rows.Add(new[]{activity?1.0:0,period,lag,w.Emitted,w.Arrivals,
+                        activity?w.ActivitySum:w.Sum,activity?w.ActivityPulses:w.RelayPulses,
+                        result.FirstRelayMs??0,result.LastRelayMs??0,gross,end.StoredJ.Value,end.WaterChangeMg.Value});
+                    if(lag==period-1){
+                        var full=series.ProjectTerminals(.25,0,masks)[masks.Length];
+                        if(full.MetabolicJ!=end.MetabolicJ||full.StoredJ!=end.StoredJ||
+                            full.WaterChangeMg!=end.WaterChangeMg||!ReferenceEquals(series.Read(.25),original))
+                            throw new Exception("Terminal summary lost precision");
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DigitPhaseChecks(){
+            var rows=DigitPhaseRows();double[] sync=null;
+            int[] up=new int[2],down=new int[2];
+            foreach(var r in rows){
+                int kind=(int)r[0];
+                if(r[2]==0)sync=r;
+                if(r[6]>sync[6])up[kind]++;
+                if(r[6]<sync[6])down[kind]++;
+                if(r[3]!=4*Math.Ceiling(400/r[1])||r[4]!=r[3]||!Near(r[5],sync[5])||
+                    (r[6]==0)!=(r[7]==0&&r[8]==0)||r[8]<r[7]||
+                    !Near(r[9]-sync[9],.5*(r[6]-sync[6]))||
+                    !Near(r[10],.5625+r[9]*ReserveUnit)||!Near(r[11],r[9]*ReserveUnit/8))
+                    throw new Exception("Phase and transfer "+string.Join(" ",r));
+            }
+            Check(rows.Length==1620&&up[0]==3&&down[0]==76&&up[1]==22&&down[1]==126,
+                "1.620 dizide atım sayısı ve salım ağırlığı korunurken gecikme ara nöron yanıtını artırabiliyor veya azaltabiliyor");
+            var pads=new PlantarAfferents();var load=new double[PlantarAfferents.Pads];
+            var inputs=new HeatWaterBalance.SensorySet().With(0,0).With(1,0);
+            var reserve=new HeatWaterBalance.SensoryReserve(ReserveUnit,ReserveUnit,1);
+            var s=new HeatWaterBalance.SensorySeries(pads,inputs,false,SensoryFlux(),.5,4,.5,
+                ReserveUnit,ReserveUnit,0,ReserveUnit,reserve);
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            var origin=s.Read(.25);var quiet=s.SummarizeTerminals(.25,0,new int[3]);
+            var shortfall=new[]{0,3};
+            var path=s.ProjectTerminals(.25,0,shortfall);
+            bool ok=quiet!=null&&!quiet.FirstRelayMs.HasValue&&!quiet.LastRelayMs.HasValue&&
+                path[1]!=null&&path[2]==null&&s.SummarizeTerminals(.25,0,shortfall)==null&&
+                ReferenceEquals(s.Read(.25),origin);
+            pads.Clear();
+            Check(ok&&s.SummarizeTerminals(.25,0,new int[0])==null,
+                "Sessiz rölede zaman yok, rezerv yetmediğinde eksik hesap tam bir gözlem gibi raporlanmıyor");
+        }
         static void DigitCostChecks(){
+            DigitPhaseChecks();
             var rows=DigitCostRows();
             int[] different=new int[2];
             for(int i=0;i<rows.Length;i++){

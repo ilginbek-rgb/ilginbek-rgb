@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What was there before the view closed?
+
+We fixed the other half of the [interrupted sighting](research.md#one-glimpse-after-a-break-in-sight). Sometimes the camera had already captured two views before the object disappeared. If processing finished late, Jako lost the second observation. [Both views now count together as one earlier encounter](research.md#two-images-before-the-interruption). They cannot establish a return.
+
+We also found a case where moving one signal by a millisecond [changed the last response from 396 to 55 ms](biology.md#one-millisecond-between-two-outcomes). In a separate [moving branch calculation](research.md#one-measurement-used-twice) we recovered 20 timely updates. All three comparisons used synthetic inputs. We left the running birds alone.
+
 ## 30 December 2026 · A second look needs a second image
 
 An object slipped out of view. One fresh glimpse followed. In the previous build, an old frame arriving late made that glimpse count as a confirmed return. We [found the error in 12 of 64 timing cases](research.md#one-glimpse-after-a-break-in-sight) and corrected it without erasing the earlier memory.
