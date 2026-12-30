@@ -694,9 +694,7 @@ namespace Tunek
                 internal long Count;
                 double mean,residual;
                 internal FootEstimate Predict(PlantarAfferents pads,int foot,double emitted){
-                    int incoming=0;
-                    for(int i=0;i<PlantarAfferents.DelayMs;i++)for(int c=0;c<3;c++)
-                        incoming+=pads.RawFoot(pads.ElapsedMs-i,foot,c).Emitted;
+                    int incoming=pads.DueFromQueue(foot,ToeSequence.HorizonMs).Value;
                     return new FootEstimate{Incoming=incoming,Baseline=mean,EmissionOnly=3*emitted,
                         Expected=2*incoming+Math.Max(0,3*emitted+residual)};
                 }

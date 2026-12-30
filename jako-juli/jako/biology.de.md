@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was lässt sich vor dem nächsten Messwert vorhersagen?
+
+Solange die Relaiszelle für steigenden Druck am zweiten Fuß noch still ist, zeigt das [Fenster](src/CareReading.cs) zwei Wahrscheinlichkeiten an. Kommt der erste Impuls in den nächsten 3 ms? Kommt er bis zum Ende der ursprünglichen 125 ms? Bleibt nur 1 ms, beziehen sich beide Fragen auf dieselbe Zeitspanne.
+
+[Das Gedächtnis](src/ToeSequence.cs) berücksichtigt den zuerst aktiven Fuß, die beteiligten Zehen und ob vom anderen Fuß bereits ein Signal für steigenden Druck unterwegs war. Nach 6 ms scheiden frühere Fälle aus, bei denen die Antwort bis dahin schon eingetroffen war. Vollständige Beobachtungen ohne Antwort zählen weiter. Fehlen Vergleichsfälle, entfällt die Prozentangabe. Beim ersten Impuls, einer Messlücke oder am Ende des Zeitfensters erlischt die Anzeige. Ablesen fügt keine Beobachtung hinzu.
+
+In [Pepperbergs Untersuchung](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) konnte Alex angeben, dass zwei Gegenstände in keinem der betrachteten Merkmale übereinstimmten. Wir übertragen eine Unterscheidung aus *The Alex Studies* auf die Messung. Eine Beobachtungslücke belegt keine Abwesenheit. Die Rechnung für den Fuß prüft allein die zeitliche Vorhersage.
+
+| Vergangen | Bewertet | Kurz, alle | Kurz, noch still | Bis 125 ms, alle | Bis 125 ms, noch still |
+|---:|---:|---:|---:|---:|---:|
+| 0 ms | 126 | 0,00601 | 0,00601 | 0,10930 | 0,10930 |
+| 4 ms | 94 | 0,12168 | 0,12363 | 0,15123 | 0,12363 |
+| 6 ms | 62 | 0,11061 | 0,01149 | 0,33076 | 0,18684 |
+| 8 ms | 47 | 0,00407 | 0,00797 | 0,29448 | 0,23929 |
+| 19 ms | 47 | 0,29448 | 0,23929 | 0,29448 | 0,23929 |
+| 20 ms | 15 | 0,00180 | 0,02252 | 0,00180 | 0,02252 |
+| 124 ms | 15 | 0,00180 | 0,02252 | 0,00180 | 0,02252 |
+
+[Zum Nachrechnen](tests/Compare-Upcoming.ps1) den Ordner der separaten Testversion mit `-ChecksFolder` angeben. Wir lasen dieselben 128 künstlichen Ereignisse zu sieben Zeitpunkten ab und vertauschten danach die Füße. Die mittleren quadratischen Fehler waren in beiden Richtungen gleich. Kleinere Werte sind besser. Beide Schätzungen zählen erste Antworten im selben künftigen Intervall. Die eine teilt durch die Anzahl aller früheren Vergleichsfälle, die andere nur durch die Anzahl der bis dahin stillen Fälle. Beide addieren eins zum Zähler und zwei zum Nenner.
+
+Bei **20 ms** erhöhte die kleinere Vergleichsgruppe den Fehler. Es blieben nur Versuche ohne Antwort übrig, sodass der Zusatz im Zähler stärker ins Gewicht fiel. Die Testfolge wiederholt sich und die sieben Messungen pro Ereignis hängen zusammen. Daraus lässt sich keine Leistung bei einer echten Landung ableiten.
+
 ## Welche Antwort steht noch aus?
 
 [Schloegl und Kollegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) zeigten, dass Graupapageien das Ausbleiben eines Geräuschs beim Schütteln eines Behälters als Hinweis nutzen konnten. Der Erfolg hing von der Art der Bewegung ab. Dazu passt die Unterscheidung in *The Alex Studies* zwischen [nachgewiesener Abwesenheit](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) und einer lückenhaften Beobachtung. Hier prüfen wir eine Zeitrechnung. Sie belegt kein Schlussfolgern durch Ausschluss bei Jako.

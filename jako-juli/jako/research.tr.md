@@ -14,6 +14,18 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hız ilk yanıtın zamanını ne kadar değiştiriyor?
+
+Hareketli bir dala yaklaşırken hızın ilk tahminden sonra değişebildiği 4.770 durumda bağıl hızın alt ve üst sınırlarını karşılaştırdık. İki sınırda da temastan sonraki ilk basınç artışı yanıtına baktık. Sınırlar fiziksel olarak ulaşılabilen aralıktan geniş olabilir. Her durum için iki ayrı hesap yaptık.
+
+![8, 16 ve 32 ms süren yüklerde ilk atımların arası sırasıyla 330, 520 ve 1.260 durumda 3 ms’yi aştı.](response-gap.svg)
+
+Satırlar yükün süresini gösteriyor. Mavi bölgede fark 1–3 ms, turuncuda 4–7 ms. Gri bölgede en az bir hız sınırında yanıt gelmediğinden farkı tanımsız bıraktık. Tekrarlamak için [`-EntryPulse` satırlarını](tests/Measure-SupportEdge.ps1) `ClosingWorkRow` ve `DurationMs` değerlerine göre eşleştirin. Her iki `FirstMs` değeri de doluysa farklarını alın. 4769 numaralı örnekte yük 32 ms sürdüğünde ilk atım düşük hız sınırında 36. ms’de, yüksek hız sınırında 29. ms’de geldi.
+
+[Pasifik papağancıklarıyla yapılan çalışmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) sensörlü tüneklerde temas kuvvetleri ölçüldü. Buradaki yük biçimi, 3 ms gecikme ve 125 ms süre model varsayımları. Yukarıdaki zaman farklarını simülasyonda hesapladık.
+
+[İki ayağın ayrı incelemesinde](tests/Compare-Upcoming.ps1) 128 başlangıçta diğer ayağın üç duyu kanalında toplam **144 sinyal** zaten yoldaydı. Varışlarının 288 birimlik maliyeti toplam 632 göreli birime bir kez dahil edildi. [Hesap](src/PlantarAfferents.cs) yalnız süre içinde ulaşacak sinyalleri sayıyor. 4 ms sonra bu denemelerde yolda sinyal kalmamışken ilerideki etkinliğin maliyeti hâlâ 328 birimdi. Ulaşan her sinyal aktarma hücresinde atım oluşturmuyor. [Enerji hesabı](src/HeatWaterBalance.cs) bu sayıları mekanik ısı ve su eşdeğerinden ayrı tutuyor. Bunları bir papağanın metabolik harcamasına çevirmedik.
+
 ## Hangi sinyallerin maliyeti henüz oluşmadı?
 
 [`-Receipt` ile tekrarlayın](tests/Measure-SupportEdge.ps1). Her dört temastan sonra başlangıcı 1 ms ileri kaydırdık. İkinci ayağın aktarma hücresi sırasıyla 6, 20, 4 veya 8 ms sonra yanıt verdi. Ayakların yerini değiştirerek diziyi tekrarladık. Her denemede paketin sonrasındaki ilk milisaniyeden 125. ms’ye kadar karesel hataların ortalamasını aldık. Ardından deneme puanlarını ortaladık.

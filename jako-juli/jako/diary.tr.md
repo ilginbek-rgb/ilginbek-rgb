@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İkinci ayağın yanıtından önce
+
+**128 yapay teması** yeniden işlerken ilk ayağın sinyalinden 6 ms sonra hesaba baktık. 64 temasta diğer ayak zaten yanıt vermişti. İki örnekte karşılaştırılabilir geçmiş yoktu. Kalan 62’sinde Jako’nun [duyusal belleği](biology.tr.md#sıradaki-ölçümden-önce-neyi-tahmin-edebiliriz), bir sonraki basınç ölçümü gelmeden yanıt olasılığını hesaplayabildi.
+
+Hareketli dal için yaptığımız ayrı hesapta [yaklaşma hızı değişince](research.tr.md#hız-ilk-yanıtın-zamanını-ne-kadar-değiştiriyor) ilk sinyalin zamanı 7 ms’ye kadar değişti. İki çalışmayı da canlı oturumun dışında yürüttük. Kuşlara komut göndermedik.
+
 ## 30 Aralık 2026 · Yanıt soruyla birlikte gelebiliyor
 
 Bir ayaktan sinyal geldiğinde diğer ayak da yanıt verecek mi? Veriyi 16 ms’lik paketlerle ilettiğimiz **128 yapay denemenin 60’ında** yanıt zaten ilk paketteydi. [Yeni zamanlama hesabı](biology.tr.md#hangi-yanıt-hâlâ-gelecekte) bu yanıtları tahmin başarısı saymıyor.

@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What can be predicted before the next sample?
+
+[The readout](src/CareReading.cs) now asks two questions while the second foot’s rising pressure relay is quiet. How likely is a first pulse in the next 3 ms? How likely is one before the original 125 ms window ends? If only 1 ms remains, both questions cover that last millisecond.
+
+[The memory](src/ToeSequence.cs) matches the opening foot, active toes and whether a rising signal was already travelling from the other foot. At 6 ms it sets aside past cases that had already responded by then. Complete trials without a response stay in the comparison. With no matching history the display withholds the percentage. A pulse, a recording gap or the deadline closes the readout. Reading it never adds an observation.
+
+In [Pepperberg’s study](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), Alex could report when two objects shared no attribute under consideration. We borrowed a distinction from *The Alex Studies* for this measurement. A missing observation cannot establish absence. The foot calculation tests timing alone.
+
+| Elapsed | Scored | Short, all | Short, still quiet | To 125 ms, all | To 125 ms, still quiet |
+|---:|---:|---:|---:|---:|---:|
+| 0 ms | 126 | 0.00601 | 0.00601 | 0.10930 | 0.10930 |
+| 4 ms | 94 | 0.12168 | 0.12363 | 0.15123 | 0.12363 |
+| 6 ms | 62 | 0.11061 | 0.01149 | 0.33076 | 0.18684 |
+| 8 ms | 47 | 0.00407 | 0.00797 | 0.29448 | 0.23929 |
+| 19 ms | 47 | 0.29448 | 0.23929 | 0.29448 | 0.23929 |
+| 20 ms | 15 | 0.00180 | 0.02252 | 0.00180 | 0.02252 |
+| 124 ms | 15 | 0.00180 | 0.02252 | 0.00180 | 0.02252 |
+
+[Reproduce the scores](tests/Compare-Upcoming.ps1) with `-ChecksFolder` pointing to the separate test build. We read the same 128 synthetic events seven times, then exchanged the feet. Both directions gave identical mean squared errors. Lower is better. Both estimates count first responses inside exactly the same future interval. One divides by all previous matches, the other only by those still quiet. Both add one to the numerator and two to the denominator.
+
+At **20 ms** the smaller history made the estimate worse. Only silent trials remained, so the added count carried more weight. The test sequence repeats and the seven readings per event overlap. These scores cannot estimate performance on a real landing.
+
 ## What is still in the future?
 
 [Schloegl and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) found that grey parrots could use the lack of a rattle from a shaken container. Performance depended on how the container moved. That qualification matters alongside the distinction in *The Alex Studies* between a [demonstrated absence](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) and an incomplete observation. Here we test a timing calculation. It cannot establish that Jako reasons by exclusion.

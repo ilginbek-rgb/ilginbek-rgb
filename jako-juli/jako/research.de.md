@@ -14,6 +14,18 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie weit kann sich die erste Antwort verschieben?
+
+Für 4.770 Fälle mit beweglichem Ast verglichen wir die untere und obere Grenze der Annäherungsgeschwindigkeit. Dabei kann sich das Tempo nach der ersten Schätzung ändern. Für beide Grenzen bestimmten wir den ersten Relaisimpuls nach dem Kontakt. Die Grenzen können weiter auseinanderliegen als die erreichbaren Geschwindigkeiten. Pro Fall liegen zwei Berechnungen vor.
+
+![Bei 8, 16 und 32 ms Belastungsdauer lagen die ersten Impulse in 330, 520 und 1260 Fällen mehr als 3 ms auseinander.](response-gap.svg)
+
+Die Zeilen geben die Belastungsdauer an. Blau steht für 1–3 ms Unterschied, Orange für 4–7 ms. Bei Grau fehlte der Impuls an mindestens einer Grenze. Der Abstand bleibt dann unbestimmt. Für die Auswertung die [Zeilen von `-EntryPulse`](tests/Measure-SupportEdge.ps1) nach `ClosingWorkRow` und `DurationMs` paaren und die beiden ausgefüllten Werte von `FirstMs` vergleichen. In Fall 4769 bei 32 ms Belastung kam der erste Impuls an der langsameren Grenze nach 36 ms und an der schnelleren nach 29 ms.
+
+[Bei Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) wurden Kontaktkräfte an Messstangen erfasst. Unsere Lastverläufe, die Verzögerung von 3 ms und das Zeitfenster von 125 ms sind Modellannahmen. Die Zeitunterschiede stammen aus der Simulation.
+
+In der separaten [Berechnung für beide Füße](tests/Compare-Upcoming.ps1) waren über 128 Anfänge hinweg insgesamt **144 Signale** in den drei Sinneskanälen des zweiten Fußes unterwegs. Ihre Ankunft kostete 288 der insgesamt 632 relativen Einheiten und wurde nur einmal gezählt. [Die Rechnung](src/PlantarAfferents.cs) berücksichtigt nur Signale, die bis zum Ende des Zeitfensters eintreffen. Nach 4 ms war in diesen Versuchen keines mehr unterwegs, dennoch standen noch 328 Einheiten für spätere Aktivität aus. Ein ankommendes Signal löst nicht zwingend einen Relaisimpuls aus. Die [Energiebilanz](src/HeatWaterBalance.cs) trennt diese Beträge von mechanischer Wärme und Wasseräquivalent. Eine Umrechnung in den Stoffwechselbedarf eines Papageis erfolgt nicht.
+
 ## Welche Signalkosten stehen noch aus?
 
 [Mit `-Receipt` nachrechnen](tests/Measure-SupportEdge.ps1). Nach jeweils vier Kontakten verschoben wir den Beginn um 1 ms nach hinten. Das zweite Relais folgte nach 6, 20, 4 oder 8 ms. Wir wiederholten die Folge mit vertauschten Füßen. Pro bewertbarem Versuch mittelten wir die quadratischen Fehler von der ersten Millisekunde nach dem Paket bis zur Millisekunde 125. Anschließend mittelten wir die Versuchswerte.

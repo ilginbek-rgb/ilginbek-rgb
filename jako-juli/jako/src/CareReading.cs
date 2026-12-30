@@ -197,7 +197,7 @@ namespace Tunek
                             r.FootDetail+="\nSol  "+PairLine(pads.Sequence(0))+"    Sağ  "+PairLine(pads.Sequence(1));
                         }
                     }
-                    r.FootDetail+=AcrossLine(pads.Opposite);
+                    r.FootDetail+=UpcomingLine(pads)+AcrossLine(pads.Opposite);
                     r.FootDetail+=ChangeLine(pads.Changes)+DemandLine(pads);
                     var source=pads.SamplingAt(t).Value;
                     r.FootDetail+=string.Format(Tr,
@@ -393,6 +393,18 @@ namespace Tunek
                 "\nBasınç değişiminden sonraki 125 ms · {0} karşılaştırma · Ayak başına yeni duyu atımı tahmininde ortalama mutlak hata"+
                 "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00} · İki ayağın geçmişiyle {5:0.00} · Son benzer olaylara daha çok ağırlık verince {6:0.00}\nİki tahmini geçmiş hatalarına göre birleştirince {7:0.00}",
                 changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError,changes.PairedError,changes.RecentError,changes.CombinedError);
+        }
+        internal static string UpcomingLine(PlantarAfferents pads){
+            var forecast=pads.Opposite.Upcoming();
+            if(!forecast.HasValue)return "";
+            var p=forecast.Value;
+            var incoming=pads.DueFromQueue(p.Foot,p.NearMs);
+            string line=string.Format(Tr,"\n{0} ayakta henüz artış yok · Geçen süre {1} ms",
+                p.Foot==0?"Sol":"Sağ",p.Elapsed);
+            if(incoming.HasValue)line+=string.Format(Tr," · Süre içinde ulaşacak {0} sinyal yolda",incoming.Value);
+            if(p.Support==0)return line+" · Benzer geçmiş yok";
+            return line+string.Format(Tr,"\n{0} benzer gözlem · Sonraki {1} ms içinde {2:P1} · 125. ms sonuna kadar {3:P1}",
+                p.Support,p.NearMs,p.Near,p.ByEnd);
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

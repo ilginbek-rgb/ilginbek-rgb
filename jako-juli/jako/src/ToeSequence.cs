@@ -504,6 +504,30 @@ namespace Tunek
             internal long FutureScored {get;private set;}
             internal double FutureOriginal {get;private set;}
             internal double FutureConditional {get;private set;}
+            // A read at the last delivered tick, before the next sample.
+            // No pending interval, no matching evidence and a measured
+            // quiet interval are different states.
+            internal struct Outlook {
+                internal int Foot,Elapsed,NearMs;
+                internal long Support;
+                internal double? Near,ByEnd;
+            }
+            internal Outlook? Upcoming(){
+                if(remaining==0||first!=0||transit<0)return null;
+                int age=HorizonMs-remaining;
+                if(age<held)return null;
+                var r=new Outlook{Foot=side==0?1:0,Elapsed=age,
+                    NearMs=Math.Min(remaining,PlantarAfferents.DelayMs)};
+                var past=byTransit[2*group+transit];
+                long earlier=0,soon=0;
+                for(int t=1;t<=age;t++)earlier+=past.CountAt(t);
+                r.Support=past.Trials-earlier;
+                if(r.Support==0)return r;
+                for(int t=age+1;t<=age+r.NearMs;t++)soon+=past.CountAt(t);
+                r.Near=(1.0+soon)/(2.0+r.Support);
+                r.ByEnd=(1.0+past.Hits-earlier)/(2.0+r.Support);
+                return r;
+            }
             void RecordReceipt(Evidence past){
                 var r=new Receipt{Elapsed=held,Prior=past.Trials,AlreadySeen=first>0&&first<=held};
                 if(held>0)Buffered++;

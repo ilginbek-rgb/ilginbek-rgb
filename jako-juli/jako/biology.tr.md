@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sıradaki ölçümden önce neyi tahmin edebiliriz?
+
+Diğer ayakta basınç artışını ileten hücre henüz yanıt vermemişken [panel](src/CareReading.cs) iki olasılık gösteriyor. İlk atım önümüzdeki 3 ms içinde gelir mi? Başlangıçtaki 125 ms dolmadan gelir mi? Son 1 ms kaldığında iki hesap da aynı süreyi kapsıyor.
+
+[Bellek](src/ToeSequence.cs) ilk sinyali veren ayağı, etkin parmakları ve öbür ayaktan gelen bir artış sinyalinin o sırada yolda olup olmadığını eşleştiriyor. Örneğin 6 ms geçmişse bu sürede yanıt vermiş eski örnekleri ayırıyor. Tamamı gözlenip yanıtsız kalanlar hesaba katılıyor. Benzer geçmiş yoksa panel yüzde göstermiyor. İlk atım geldiğinde, ölçüm kesildiğinde ya da süre dolduğunda gösterge kapanıyor. Paneli okumak yeni deneyim eklemiyor.
+
+[Pepperberg’in çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) Alex, karşılaştırılan özelliklerden hiçbirinin iki nesnede ortak olmadığını bildirebiliyordu. *The Alex Studies* kitabındaki bir ayrımı ölçüme uyarladık. Eksik gözlem, yokluğu kanıtlamaz. Ayak hesabında yalnızca zamanlamayı sınadık.
+
+| Geçen süre | Puanlanan | Kısa, tümü | Kısa, sessiz kalanlar | 125 ms’ye kadar, tümü | 125 ms’ye kadar, sessiz kalanlar |
+|---:|---:|---:|---:|---:|---:|
+| 0 ms | 126 | 0,00601 | 0,00601 | 0,10930 | 0,10930 |
+| 4 ms | 94 | 0,12168 | 0,12363 | 0,15123 | 0,12363 |
+| 6 ms | 62 | 0,11061 | 0,01149 | 0,33076 | 0,18684 |
+| 8 ms | 47 | 0,00407 | 0,00797 | 0,29448 | 0,23929 |
+| 19 ms | 47 | 0,29448 | 0,23929 | 0,29448 | 0,23929 |
+| 20 ms | 15 | 0,00180 | 0,02252 | 0,00180 | 0,02252 |
+| 124 ms | 15 | 0,00180 | 0,02252 | 0,00180 | 0,02252 |
+
+[Karşılaştırmayı tekrarlamak](tests/Compare-Upcoming.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. Aynı 128 yapay olayı yedi anda okuduk, ardından ayakların yerini değiştirdik. İki yönde de ortalama karesel hatalar aynı çıktı. Düşük değer daha iyi. Her iki tahmin de aynı gelecek aralığına düşen ilk yanıtları sayıyor. İlkinde bölen, eşleşen tüm eski gözlemlerin sayısı. İkincisinde yalnız o ana kadar sessiz kalanların sayısı. İki hesap da paya bir, paydaya iki ekliyor.
+
+**20. ms’de** geçmişi daraltmak hatayı artırdı. Geriye yalnızca yanıtsız denemeler kaldığından eklenen birimin etkisi büyüdü. Deneme dizisi tekrarlı ve her olayın yedi ölçümü birbiriyle ilişkili. Bu değerlerden gerçek bir konma başarısı çıkaramayız.
+
 ## Hangi yanıt hâlâ gelecekte?
 
 [Schloegl ve arkadaşlarının çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441070/) gri papağanlar sallanan kaptan ses gelmemesini ipucu olarak kullanabildi. Başarı, kabın nasıl sallandığına bağlıydı. Bu ayrıntıyı *The Alex Studies* kitabındaki [yokluğun gösterilmesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) ile eksik gözlem arasındaki ayrımla birlikte ele aldık. Burada zamanlama hesabını inceliyoruz. Bu hesap Jako’nun eleme yoluyla akıl yürüttüğünü göstermez.

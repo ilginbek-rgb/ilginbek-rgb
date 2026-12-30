@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Vor der Antwort des zweiten Fußes
+
+Bei **128 simulierten Kontakten** prüften wir den Stand 6 ms nach dem ersten Signal. In 64 Fällen hatte der andere Fuß schon reagiert. In zwei weiteren fehlten vergleichbare Erfahrungen. Für die übrigen 62 konnte Jakos [sensorisches Gedächtnis](biology.de.md#was-lässt-sich-vor-dem-nächsten-messwert-vorhersagen) die Wahrscheinlichkeit einer Antwort schätzen, bevor der nächste Druckwert eintraf.
+
+In einer separaten Berechnung für einen beweglichen Ast verschob sich das erste Signal bei [verändertem Anflugtempo](research.de.md#wie-weit-kann-sich-die-erste-antwort-verschieben) um bis zu 7 ms. Beide Untersuchungen liefen außerhalb der aktiven Sitzung. Keiner der Vögel erhielt einen Befehl.
+
 ## 30. Dezember 2026 · Die Antwort kann mit der Frage eintreffen
 
 Der erste Fuß sendet ein Signal. Wird der zweite reagieren? In **60 von 128** künstlichen Versuchen mit 16-ms-Paketen stand die Antwort bereits im ersten Paket. Der [neue Zeitvergleich](biology.de.md#welche-antwort-steht-noch-aus) wertet diese Antworten nicht als Vorhersageerfolge.

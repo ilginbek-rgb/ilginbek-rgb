@@ -2225,7 +2225,89 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Save each estimate before supplying the following pressure
+        // samples. Compare to the measured outcome only after completion.
+        static double[][] UpcomingRows(){
+            var rows=new List<double[]>();
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            int[] ages={0,4,6,8,19,20,124};
+            foreach(int lead in new[]{0,1}){
+                var pad=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                for(int i=0;i<128;i++){
+                    pad.Clear();Array.Clear(input,0,input.Length);
+                    for(int t=0;t<=250;t+=125)pad.Observe(t*.001,input);
+                    int kind=i%8;
+                    int duration=new[]{16,32,16,32,0,16,32,16}[kind];
+                    int offset=new[]{0,0,-2,-12,0,0,0,-2}[kind];
+                    int j=0;
+                    var saved=new ToeSequence.AcrossFeet.Outlook?[ages.Length];
+                    var due=new int[ages.Length];
+                    for(int t=251;t<=411;t++){
+                        int k=t-270;
+                        SetDigitLoad(input,lead,0,PulseLevel(hit,8,k,1,false)/40);
+                        SetDigitLoad(input,1-lead,0,duration==0?0:PulseLevel(hit,duration,k-offset,1,false)/40);
+                        pad.Observe(t*.001,input);
+                        if(j>=ages.Length||t!=286+ages[j])continue;
+                        saved[j]=pad.Opposite.Upcoming();
+                        due[j]=pad.DueFromQueue(1-lead,125-ages[j]).Value;
+                        j++;
+                    }
+                    var m=pad.Opposite;
+                    if(m.Completed!=i+1||j!=ages.Length||m.Upcoming().HasValue)throw new Exception("Open clock");
+                    for(j=0;j<ages.Length;j++){
+                        var r=saved[j];int age=ages[j];
+                        if(r.HasValue!=(m.LastDelay==0||m.LastDelay>age)||
+                            (r.HasValue&&(r.Value.Elapsed!=age||r.Value.Foot!=1-lead)))throw new Exception("Early result");
+                        var cost=HeatWaterBalance.RemainingDemand(pad,pad.Generation,286,1-lead,age).Value;
+                        if(due[j]!=cost.CarriedIn)throw new Exception("Arrival mismatch");
+                        rows.Add(new[]{(double)lead,i+1,age,m.LastTransit.Value,m.LastDelay,
+                            r.HasValue?r.Value.Support:-1,r.HasValue?r.Value.NearMs:-1,
+                            r.HasValue?r.Value.Near??-1:-1,r.HasValue?r.Value.ByEnd??-1:-1,
+                            due[j],cost.CarriedIn,cost.Cost(1,2,.5)});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void UpcomingChecks(){
+            var rows=UpcomingRows();
+            int[] scored=new int[7];double[] losses=new double[7];
+            for(int i=0;i<rows.Length/2;i++){
+                var r=rows[i];
+                for(int j=1;j<r.Length;j++)if(!Near(r[j],rows[i+rows.Length/2][j]))throw new Exception("Asymmetric");
+                if(r[5]<=0){
+                    if(r[7]!=-1||r[8]!=-1)throw new Exception("Invented evidence");
+                    continue;
+                }
+                if(r[7]>r[8]||r[6]!=Math.Min(125-r[2],3)||r[9]*2>r[11])throw new Exception("Deadline");
+                scored[i%7]++;
+                double error=r[7]-(r[4]>0&&r[4]<=r[2]+r[6]?1:0);
+                losses[i%7]+=error*error;
+            }
+            Check(rows.Length==1792&&scored[0]==126&&scored[1]==94&&scored[3]==47&&scored[6]==15&&
+                Math.Abs(losses[2]/scored[2]-.011492572172)<1e-10,
+                "İlk yanıt öncesinde iki ayağın ileriye dönük olasılıkları aynı, sıfır destek ile tamamlanmış sessizlik ayrı");
+            var p=new PlantarAfferents();var m=p.Opposite;
+            for(int i=0;i<250;i++)m.Tick(0,0);
+            m.TickDelivered(1,0,true,-1,2,2);
+            bool before=!m.Upcoming().HasValue;m.Tick(0,0);m.Tick(0,0);
+            Check(before&&m.Upcoming().Value.Support==0&&CareReading.UpcomingLine(p).Contains("Benzer geçmiş yok"),
+                "İlk paketin sonundan önce tahmin açılmıyor, örneksiz durumda yüzde gösterilmiyor");
+            for(int i=3;i<=125;i++)m.Tick(0,0);
+            for(int i=0;i<250;i++)m.Tick(0,0);
+            m.Tick(1,0,true,-1,2);
+            for(int i=0;i<124;i++)m.Tick(0,0);
+            for(int i=0;i<1000;i++)CareReading.UpcomingLine(p);
+            var last=m.Upcoming().Value;
+            Check(last.Support==1&&last.NearMs==1&&Near(last.Near.Value,1.0/3)&&last.ByEnd==last.Near&&
+                m.Completed==1&&CareReading.UpcomingLine(p).Contains("Sonraki 1 ms"),
+                "Son adımda iki süre aynı, paneli bin kez okumak ne öğrenmeyi ne zamanı ilerletiyor");
+            m.Interrupt();
+            Check(!m.Upcoming().HasValue&&CareReading.UpcomingLine(p)==""&&!p.DueFromQueue(0,1).HasValue,
+                "Kesintiden önceki açık tahmin kapanıyor, eksik sinyal geçmişi sıfır sayılmıyor");
+        }
         static void ReceiptChecks(){
+            UpcomingChecks();
             var rows=ReceiptRows();int boundary=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int step=(int)r[0];

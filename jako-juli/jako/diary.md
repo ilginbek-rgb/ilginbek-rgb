@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Before the second foot responds
+
+In a replay of **128 contacts**, we paused the calculation 6 ms after the first foot signalled. The second foot had already responded in 64 cases. For two more there was no matching experience. In the remaining 62, Jako’s [sensory memory](biology.md#what-can-be-predicted-before-the-next-sample) could estimate the chance of a response before we supplied the next pressure reading.
+
+[Changing the approach speed](research.md#how-far-can-the-first-response-shift) also shifted the first signal by up to 7 ms in a separate moving perch calculation. We ran both checks outside the live session. Neither bird received a command.
+
 ## 30 December 2026 · A response can arrive with the question
 
 One foot’s signal opens a prediction. Will the other foot respond? In **60 of 128** synthetic trials with 16 ms packets, the answer was already in the same packet. The new [timing comparison](biology.md#what-is-still-in-the-future) gives no prediction credit for those answers.

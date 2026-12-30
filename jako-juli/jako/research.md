@@ -14,6 +14,18 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How far can the first response shift?
+
+For each of 4,770 moving perch cases, we compared the lower and upper limits on closing speed when the approach can change after the initial estimate. We used the first rising relay pulse after contact at each limit. These limits can be conservative. They describe two calculations per case, not two observed flights.
+
+![For 8, 16 and 32 ms loads, the two pulses were more than 3 ms apart in 330, 520 and 1260 cases respectively.](response-gap.svg)
+
+Rows show load duration. Blue marks a difference of 1–3 ms, orange 4–7 ms. In grey, at least one limit gave no pulse. We left those differences undefined. To reproduce, pair the [`-EntryPulse` rows](tests/Measure-SupportEdge.ps1) by `ClosingWorkRow` and `DurationMs`, then compare the two nonempty `FirstMs` readings. For row 4769 with a 32 ms load, the first pulse came at 36 ms at the slower limit and 29 ms at the faster one.
+
+[Pacific parrotlet experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured contact forces on instrumented perches. Our pulse shapes, 3 ms delay and 125 ms horizon are model assumptions. The timing differences above are simulated.
+
+In the separate [two foot replay](tests/Compare-Upcoming.ps1), the three sensory channels of the second foot had **144 arrivals** already on the way across 128 openings. Their arrival cost of 288 was included once in 632 relative units. The [queue](src/PlantarAfferents.cs) counts only signals due by the deadline. After 4 ms the queue was empty across these trials, yet 328 units of later activity remained. An arrival need not trigger a relay pulse. [The energy calculation](src/HeatWaterBalance.cs) keeps these counts separate from mechanical heat and the water equivalent. No conversion to a parrot’s metabolic expenditure is assumed.
+
 ## Which signals are still due?
 
 [Replay with `-Receipt`](tests/Measure-SupportEdge.ps1). We moved the opening 1 ms later after every four contacts. The second relay followed after 6, 20, 4 or 8 ms. We repeated the sequence with the feet exchanged. On each eligible trial we averaged squared errors from the first deadline after the packet through millisecond 125. We then averaged those trial scores.

@@ -249,6 +249,18 @@ namespace Tunek
         internal ReleaseWindow RisingFoot(long tick,int foot){
             return RawFoot(tick,foot,1);
         }
+        // Only the three channels in the energy balance, excluding the
+        // alternative tonic populations. Near the end of
+        // a forecast only the oldest part of the queue may be due.
+        internal int? DueFromQueue(int foot,int aheadMs){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            if(aheadMs<0)throw new ArgumentOutOfRangeException("aheadMs");
+            if(!valid||ElapsedMs<DelayMs)return null;
+            int n=0;
+            for(int dt=1;dt<=Math.Min(DelayMs,aheadMs);dt++)
+                for(int c=0;c<3;c++)n+=ReleaseTick(ElapsedMs+dt-DelayMs,foot,c).Emitted;
+            return n;
+        }
         internal ReleaseWindow RawFoot(long tick,int foot,int channel){
             var w=ReleaseTick(tick,foot,channel);
             var result=new ReleaseWindow{Emitted=w.Emitted,Arrivals=w.Arrivals};

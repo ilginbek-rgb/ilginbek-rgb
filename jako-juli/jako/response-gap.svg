@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="336" viewBox="0 0 1024 336" role="img" aria-labelledby="heading">
+  <title id="heading">First relay timing at two entry speed limits. Blue shows differences of 1 to 3 ms, orange 4 to 7 ms, grey cases without a pair. Each row has 4770 speed ranges.</title>
+  <rect width="1024" height="336" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#17344b" font-size="21">
+    <rect x="134" y="29" width="23" height="23" rx="4" fill="#15517b"/>
+    <text x="171" y="49" font-weight="bold">Δ 1–3 ms</text>
+    <rect x="414" y="29" width="23" height="23" rx="4" fill="#ac4123"/>
+    <text x="451" y="49" font-weight="bold">Δ 4–7 ms</text>
+    <rect x="697" y="29" width="23" height="23" rx="4" fill="#dae0e5"/>
+    <text x="734" y="49" font-weight="bold">Δ —</text>
+    <text x="104" y="120" text-anchor="end" font-weight="bold">8 ms</text>
+    <rect x="134.0" y="87" width="545.4" height="50" fill="#15517b"/>
+    <text x="406.7" y="120" text-anchor="middle" fill="#ffffff" font-weight="bold">3030</text>
+    <rect x="679.4" y="87" width="59.4" height="50" fill="#ac4123"/>
+    <text x="709.1" y="120" text-anchor="middle" fill="#ffffff" font-weight="bold">330</text>
+    <rect x="738.8" y="87" width="253.8" height="50" fill="#dae0e5"/>
+    <text x="865.7" y="120" text-anchor="middle" fill="#17344b" font-weight="bold">1410</text>
+    <text x="104" y="196" text-anchor="end" font-weight="bold">16 ms</text>
+    <rect x="134.0" y="163" width="412.2" height="50" fill="#15517b"/>
+    <text x="340.1" y="196" text-anchor="middle" fill="#ffffff" font-weight="bold">2290</text>
+    <rect x="546.2" y="163" width="93.6" height="50" fill="#ac4123"/>
+    <text x="593.0" y="196" text-anchor="middle" fill="#ffffff" font-weight="bold">520</text>
+    <rect x="639.8" y="163" width="352.8" height="50" fill="#dae0e5"/>
+    <text x="816.2" y="196" text-anchor="middle" fill="#17344b" font-weight="bold">1960</text>
+    <text x="104" y="272" text-anchor="end" font-weight="bold">32 ms</text>
+    <rect x="134.0" y="239" width="7.2" height="50" fill="#15517b"/>
+    <path d="M 137.6 245 v -18 h 26" stroke="#15517b" stroke-width="2" fill="none"/>
+    <text x="169" y="234" fill="#15517b" font-size="19" font-weight="bold">40</text>
+    <rect x="141.2" y="239" width="226.8" height="50" fill="#ac4123"/>
+    <text x="254.6" y="272" text-anchor="middle" fill="#ffffff" font-weight="bold">1260</text>
+    <rect x="368.0" y="239" width="624.6" height="50" fill="#dae0e5"/>
+    <text x="680.3" y="272" text-anchor="middle" fill="#17344b" font-weight="bold">3470</text>
+  </g>
+</svg>
