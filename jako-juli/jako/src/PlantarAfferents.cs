@@ -93,7 +93,7 @@ namespace Tunek
         readonly Cell[] activityRelay=new Cell[Pads/3*Channels];
         internal struct ReleaseWindow
         {
-            internal int Arrivals,RelayPulses,ActivityPulses;
+            internal int Emitted,Arrivals,RelayPulses,ActivityPulses;
             internal double Sum,ActivitySum;
             internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
@@ -107,6 +107,7 @@ namespace Tunek
             if(!Ready(now))return null;
             var whole=new ReleaseWindow();
             for(int i=foot*Channels+channel;i<releases.Length;i+=2*Channels){
+                whole.Emitted+=releases[i].Emitted;
                 whole.Arrivals+=releases[i].Arrivals;
                 whole.Sum+=releases[i].Sum;
                 whole.ActivitySum+=releases[i].ActivitySum;
@@ -199,11 +200,15 @@ namespace Tunek
             Array.Copy(pressure,anchor,Pads);previous=now;
         }
         void Send(int index,double current,int slot){
-            double weight=terminals[index].Advance(sensors[index].StepCurrent(current));
+            bool emitted=sensors[index].StepCurrent(current);
+            double weight=terminals[index].Advance(emitted);
             activityDrive[index]*=Retain;
-            if(weight==0)return;
+            if(!emitted&&weight==0)return;
             int foot=index/(GripMemory.Pads*Channels);
             int k=slot+foot*Channels+index%Channels;
+            // Do not bill an in-flight spike as an arrival at the window edge.
+            if(emitted)releases[k].Emitted++;
+            if(weight==0)return;
             releases[k].Arrivals++;
             releases[k].Sum+=weight;
             double response=recent[index].Receive(ElapsedMs+1,ActivityRecovery.ExampleGain);

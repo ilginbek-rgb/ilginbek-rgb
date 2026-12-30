@@ -164,6 +164,10 @@ namespace Tunek
                         r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0))+"    Sağ  "+SequenceLine(pads.Sequence(1));
                         r.FootDetail+="\nİlk artışın zamanlaması · Aynı olaylarda 1–125 ms boyunca ortalama hata";
                         r.FootDetail+="\nSol  "+SequenceLine(pads.Sequence(0),true)+"    Sağ  "+SequenceLine(pads.Sequence(1),true);
+                        if(pads.Sequence(0).PairScored>0||pads.Sequence(1).PairScored>0){
+                            r.FootDetail+="\nİki parmağın 125 ms içindeki yanıtı · Dört olasılık için hata · Bağımsız / birlikte";
+                            r.FootDetail+="\nSol  "+PairLine(pads.Sequence(0))+"    Sağ  "+PairLine(pads.Sequence(1));
+                        }
                     }
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
@@ -273,6 +277,12 @@ namespace Tunek
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
         }
+        static string PairLine(ToeSequence sequence){
+            var loss=sequence.MeanPair;
+            if(!loss.HasValue)return "–";
+            return string.Format(Tr,"{0:0.000} / {1:0.000} ({2} olay)",
+                loss.Value.Independent,loss.Value.Joint,sequence.PairScored);
+        }
         static string SequenceLine(ToeSequence sequence,bool timing=false){
             var loss=timing?sequence.MeanTiming:sequence.Mean;
             if(!loss.HasValue)return "–";
@@ -318,7 +328,7 @@ namespace Tunek
             var sample=window.Value;
             string mean=sample.Mean.HasValue?sample.Mean.Value.ToString("0.000",Tr):"–";
             string other=sample.ActivityMean.HasValue?sample.ActivityMean.Value.ToString("0.000",Tr):"–";
-            return sample.Arrivals+" giriş, "+mean+" / "+other+" ağırlık, "+sample.RelayPulses+" / "+sample.ActivityPulses+" çıkış";
+            return sample.Emitted+" gönderim, "+sample.Arrivals+" giriş, "+mean+" / "+other+" ağırlık, "+sample.RelayPulses+" / "+sample.ActivityPulses+" çıkış";
         }
         static string DigitLine(PlantarAfferents pads,double now,int foot,bool rising){
             string[] values=new string[4];

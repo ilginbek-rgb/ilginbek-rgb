@@ -10,11 +10,81 @@ namespace Tunek
         // clearance. Preserving the original clock would spend the margin.
         static Rect GuardStrip(int side){return new Rect(side*690-2,-237.78-8,4,8);}
 
-        // An airborne geometry only. Compare a stationary support with
-        // repeated coordinates corrected before any flight time elapses.
-        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0,double alongStep=0,List<double[]> burst=null){
-            var axis=slope==0?new Vector(side,0):new Vector(.8*side,.6*slope);
+        // Feed identical geometry to the installed support check and to
+        // an independent timing trace. Neither observer steers this fixture.
+        internal double[] RevisedTiming(Bird b,int side,double speed,bool depth,double shift,int reportTick){
+            var axis=new Vector(side,0);
             var goal=new Point()+axis*800;
+            SetupReturnedRail(b,goal,side,depth,false);
+            ReplanClearance(goal,axis*speed,2);
+            var installed=new FlightTiming();var separate=new FlightTiming();
+            timing=new FlightTimingTrace(new Point(),goal,200,0,installed,3);
+            var trace=new FlightTimingTrace(new Point(),goal,200,0,separate,3);
+            var original=goal;
+            var prior=new Point();
+            double nearSpeed=0,reportSpeed=0,entry=0,localSpeed=0,exact=0;
+            int chord=0;
+            bool continued=false;
+            var seed=b.Seed;var decision=b.Mind.Intention;
+            for(int i=1;i<=80;i++){
+                double age=i/40.0;
+                b.Elapsed=2+(int)(.325+age);b.Fraction=.325+age-(b.Elapsed-2);
+                double phase=LegProgress(b);
+                var pos=OnPath(goal,AirProgress(phase));
+                displayed=pos-homeFeet;
+                if(i==reportTick){
+                    reportSpeed=(pos-prior).Length*40;
+                    goal+=axis*shift;
+                    Peer.Left=goal-new Vector(100,0);Peer.Right=goal+new Vector(100,0);
+                    CheckSupport(b);
+                    continued=gripClock.Active;
+                    if(!Travelling||!outbound||Blocked||incoming.HasValue||(FlightGoal(b)-goal).Length>1e-8||
+                        !ClearSweep(goal,phase)||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||
+                        b.Target!=Place.Suluk||b.Duration!=5||LegProgress(b)!=phase||
+                        (pos-OnPath(goal,AirProgress(phase))).Length>1e-7)
+                        throw new Exception("Invalid revised route");
+                }
+                // Independent bisection on the projected chord through the
+                // original 5% boundary, not the new distance to the perch.
+                if((prior-original).Length>40&&(pos-original).Length<=40){
+                    double lo=0,hi=1;
+                    for(int j=0;j<52;j++){
+                        double m=(lo+hi)/2;
+                        if((prior+(pos-prior)*m-original).Length>40)lo=m;else hi=m;
+                    }
+                    entry=(i-1+hi)/40;
+                    nearSpeed=(pos-prior).Length*40;
+                    chord=i;
+                    // Sample the continuous geometry too. Moving the entry
+                    // across a frame edge changes which chord is measured.
+                    double low=phase-.025/LegSeconds(b),high=phase;
+                    for(int j=0;j<52;j++){
+                        double m=(low+high)/2;
+                        if((OnPath(goal,AirProgress(m))-original).Length>40)low=m;else high=m;
+                    }
+                    exact=age-(phase-high)*LegSeconds(b);
+                    double dt=1e-5/LegSeconds(b);
+                    localSpeed=(OnPath(goal,AirProgress(high+dt))-OnPath(goal,AirProgress(high-dt))).Length/2e-5;
+                }
+                if(timing!=null)timing.Observe(pos,goal,age,i==80);
+                trace.Observe(pos,goal,age,i==80);
+                prior=pos;
+            }
+            if((prior-goal).Length>1e-7||entry<=reportTick/40.0)throw new Exception("Missing crossing "+entry);
+            if(timing!=null){
+                timing.Observe(prior,goal,2.06,true);
+                timing.Finish(installed,2.08,1);
+            }
+            trace.Observe(prior,goal,2.06,true);
+            trace.Finish(separate,2.08,1);
+            trace.Finish(separate,2.08,1);
+            if(!installed.Valid()||!separate.Valid())throw new Exception("Bad timing memory");
+            return new[]{speed,side,depth?1:0,reportTick/40.0,shift,reportSpeed,nearSpeed,entry,
+                installed.Evidence[2],separate.Evidence[2],separate.Seconds[2],
+                separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed};
+        }
+
+        void SetupReturnedRail(Bird b,Point goal,int side,bool depth,bool returning){
             ApproachSetup(goal,0,side);
             b.Action=Act.Ucuyor;b.Station=Place.Tunek;b.Target=Place.Suluk;
             b.Duration=5;b.Elapsed=2;b.Fraction=.325;
@@ -22,6 +92,14 @@ namespace Tunek
             to=goal-HomeAnchor(b.Target);lastSupport=goal;
             homeFeet=new Point();routeStart=footTurn=LegProgress(b);fromDepth=returning?150:0;toDepth=depth&&!returning?150:0;
             Peer=new NeighbourHabitat{Session=supportSession,Body=Rect.Empty,Scale=1,Fixtures=new Rect[0]};
+        }
+
+        // An airborne geometry only. Compare a stationary support with
+        // repeated coordinates corrected before any flight time elapses.
+        internal double[] ReturnedRail(Bird b,int side,double speed,int mode,int count,bool depth,bool returning=false,int scene=0,int slope=0,double alongStep=0,List<double[]> burst=null){
+            var axis=slope==0?new Vector(side,0):new Vector(.8*side,.6*slope);
+            var goal=new Point()+axis*800;
+            SetupReturnedRail(b,goal,side,depth,returning);
             var neighbour=new Rect(side*(800+BoxSide+28)-BoxSide/2,-BoxSide,BoxSide,BoxSide);
             if(scene==1||scene==3)Peer.Body=neighbour;
             if(scene==2)Peer.Fixtures=new[]{new Rect(side*400-20,20,40,44)};
@@ -159,6 +237,16 @@ namespace Tunek
         // Rotate the 800 px case to a 640 by 480 triangle. Compare the
         // full XY vector with the stationary path plus a separate sum
         // of endpoint corrections, never with the scalar engine clock.
+        static double[][] RevisedTimingRows(){
+            var rows=new List<double[]>();
+            foreach(int tick in new[]{40,60})foreach(int side in new[]{1,-1})
+            foreach(bool depth in new[]{false,true})foreach(double speed in new[]{250,400,475})
+            foreach(double shift in new[]{0,-.25,.25,1.5,1.51}){
+                var b=Fresh();
+                rows.Add(b.Room.RevisedTiming(b,side,speed,depth,shift,tick));
+            }
+            return rows.ToArray();
+        }
         static double[][] SlopedGripRows(){
             var rows=new List<double[]>();
             foreach(int side in new[]{1,-1})
@@ -460,7 +548,37 @@ namespace Tunek
             Check(rows.Length==48&&controls==16,
                 "48 eğik yaklaşmada boyuna kayma taşınıyor, 16 büyük yanal değişimde yol yeniden hesaplanıyor");
         }
+        static void RevisedTimingChecks(){
+            var rows=RevisedTimingRows();
+            int retained=0,outside=0,crossed=0,discarded=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var fixedGoal=rows[i-i%5];
+                if(r[5]!=fixedGoal[5]||!(r[6]>0&&r[16]>0&&Math.Abs(r[15]-r[7])<.001))
+                    throw new Exception("Inconsistent approach samples");
+                if(r[4]==0){
+                    if(r[8]!=1||r[9]!=1||r[11]!=1||r[12]!=1)throw new Exception("Fixed support");
+                }else if(Math.Abs(r[4])<=1.5){
+                    if(r[9]!=1||r[11]!=1||r[12]!=0||Math.Abs(r[10]-r[7])>1e-10||
+                        (r[8]!=0&&r[8]!=1))throw new Exception("Revised approach");
+                    retained++;
+                    if(r[8]==0)discarded++;
+                    if(r[0]==475&&r[2]==0&&r[3]==1&&r[4]==1.5){
+                        if(r[13]!=64||fixedGoal[13]!=65||r[6]-fixedGoal[6]<20||
+                            Math.Abs(r[16]-fixedGoal[16])>6)throw new Exception("Frame crossing");
+                        crossed++;
+                    }
+                }else{
+                    if(r[8]!=0||r[9]!=0||r[11]!=0||r[12]!=0)throw new Exception("Outside timing tolerance");
+                    outside++;
+                }
+            }
+            Console.WriteLine("    Yenilemede bırakılan yaklaşma ölçümü {0} / {1}",discarded,retained);
+            Check(rows.Length==120&&retained==72&&outside==24,
+                "Dal düzeltmesinde bağımsız iz yaklaşma süresini ayak hizasından ayırıyor, sınır aşılınca ikisini de bırakıyor");
+            Check(crossed==2,"İki yönde de giriş örnek aralığı değişince kiriş hızı farkı yerel hız farkını abartıyor");
+        }
         static void ReturnedRailChecks(){
+            RevisedTimingChecks();
             SlopedGripChecks();
             OccupiedGripChecks();
             DepthContinuationChecks();

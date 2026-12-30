@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The cost of a delayed signal
+
+A signal sent at the end of one interval can arrive in the next. With a 3 ms model delay, two loaded pads produce 72 outgoing spikes and 70 arrivals in the first 250 ms. In the third window the counts reverse. The [sensory model](src/PlantarAfferents.cs) now records both.
+
+The [offline calculation](src/HeatWaterBalance.cs) takes one foot, one channel and one completed window. Let E count emissions, A arrivals, S the sum of release weights and R relay spikes. The example adds Q = (E + 2A + 4S + 12R) / 4096 J/kg to a baseline that excludes those costs. It uses either fixed or activity-dependent recovery. Never add the two alternatives or overlapping windows.
+
+| Last 250 ms of one second | Arrivals | Relay spikes | Heat stored (J/kg) | Net water gain (mg/kg) |
+|---|---:|---:|---:|---:|
+| Fixed recovery, either layout | 72 | 0 | 0.259065 | 0.008946 |
+| Activity-dependent, pads on one toe | 72 | 18 | 0.327169 | 0.017459 |
+| Activity-dependent, pads on two toes | 72 | 0 | 0.274435 | 0.010867 |
+
+Both layouts start with the same baseline of 0.1875 J/kg stored and zero net water change per window. Assuming immediate aerobic supply at 4 J and 0.5 mg metabolic water per mL of oxygen, fixed work and unchanged losses, the increments are Q J/kg and Q/8 mg/kg. [Export the 16 cases with `-Budget`](tests/Measure-Release.ps1). Missing data cannot stand in for silence.
+
+[Presynaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/), [recovery in the chick auditory brainstem](https://pubmed.ncbi.nlm.nih.gov/21409439/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different systems. The coefficients are numerical examples. They cannot establish the energy cost of a grey parrot’s grip or change Jako’s thirst.
+
 ## The deficit before the final reading
 
 How much water could the model have lost before the balance returned to zero? The [two-step calculation](src/FlightWork.cs) tracks evaporation minus metabolic water production. With losses W₁ and W₂ in successive steps, the largest deficit at the three boundaries is max(0, W₁, W₁ + W₂). With a constant rate within each step, the maximum over the full interval also occurs at a boundary. Without that assumption, an unmeasured peak could be larger.

@@ -67,7 +67,7 @@ namespace Tunek
             // A gap supplies neither a positive nor a negative example.
             quiet=remaining=lead=followed=opening=0;
             LastLead=LastFollowers=0;
-            Last=LastTiming=null;
+            Last=LastTiming=null;LastPair=null;
             Array.Clear(firstDelay,0,firstDelay.Length);
         }
         // Interpolated ticks up to a pressure sample share its endpoint.
@@ -121,7 +121,55 @@ namespace Tunek
                 timing.Recent+=Square((1+localMass)/(2+local.Weight)-y);
             }
         }
+        // Same initial digit group, same two eligible followers, four
+        // possible outcomes. A pair means both responded within the
+        // horizon. Their spikes need not have shared a millisecond.
+        internal struct PairLoss {
+            internal double Independent,Joint;
+            internal long Pairs;
+        }
+        readonly long[] together=new long[15*6];
+        PairLoss pairMean;
+        internal long PairScored {get;private set;}
+        internal PairLoss? LastPair {get;private set;}
+        internal PairLoss? MeanPair {get{return PairScored==0?(PairLoss?)null:pairMean;}}
+        static double CategoryLoss(double left,double right,double both,int outcome){
+            return Square(1-left-right+both-(outcome==0?1:0))+
+                Square(left-both-(outcome==1?1:0))+Square(right-both-(outcome==2?1:0))+
+                Square(both-(outcome==3?1:0));
+        }
+        void ComparePairs(){
+            LastPair=null;
+            int k=lead*6;
+            var losses=new PairLoss();
+            for(int i=0;i<3;i++)for(int j=i+1;j<4;j++,k++){
+                int a=1<<i,b=1<<j;
+                if((lead&(a|b))!=0)continue;
+                int outcome=((followed&a)==0?0:1)+((followed&b)==0?0:2);
+                // One half-count per cell gives exactly the existing
+                // single-digit probabilities as marginals. No history
+                // changes between the opening and this completed event.
+                if(score){
+                    double x=byLead[i],y=byLead[j];
+                    double joint=(together[k]+.5)/(evidence[lead*4+i].Trials+2.0);
+                    losses.Independent+=CategoryLoss(x,y,x*y,outcome);
+                    losses.Joint+=CategoryLoss(x,y,joint,outcome);
+                    losses.Pairs++;
+                }
+                if(outcome==3)together[k]++;
+            }
+            if(losses.Pairs==0)return;
+            losses.Independent/=losses.Pairs;losses.Joint/=losses.Pairs;
+            LastPair=losses;
+            // Each completed event weighs once even when three pairs
+            // were observable under the same initial load.
+            PairScored++;
+            pairMean.Pairs+=losses.Pairs;
+            pairMean.Independent+=(losses.Independent-pairMean.Independent)/PairScored;
+            pairMean.Joint+=(losses.Joint-pairMean.Joint)/PairScored;
+        }
         void Complete(){
+            ComparePairs();
             // Repeated spikes on one digit count once. Leaders are never targets.
             LastLead=lead;
             LastFollowers=followed&~lead;

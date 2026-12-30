@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When two toes respond together
+
+Two toes each respond in half the observations. They might always respond together or take turns. Jako’s sensory memory can now [distinguish the two histories](research.md#which-toes-respond-together) and compare its predictions with the next observation. A change in the pattern can make that extra memory misleading.
+
+We also traced [the cost of a delayed signal](biology.md#the-cost-of-a-delayed-signal) and found [a gap in approach timing](research.md#when-the-perch-moves-after-the-forecast). A small shift of the perch can erase the whole timing record even when the approach remains measurable. These are isolated results with synthetic inputs. We left flight control and both running birds untouched.
+
 ## 30 December 2026 · Back in a familiar scene
 
 A sound once predicted an object. In a different scene the association reversed. When the original scene comes back, [which experience predicts the next sighting](research.md#when-the-first-scene-returns)? Jako’s observation panel now compares the two histories on the same first outcome. Either one can do better.

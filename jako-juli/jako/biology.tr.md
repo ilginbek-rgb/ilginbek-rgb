@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Geciken sinyalin maliyeti
+
+Bir zaman aralığının sonunda gönderilen sinyal, sonraki aralıkta varabilir. Modelde iletim 3 ms sürüyor. Basınç altındaki iki parmak yastığı ilk 250 ms’de toplam 72 sinyal gönderiyor, bunların 70’i ulaşıyor. Üçüncü aralıkta sayılar yer değiştiriyor. [Duyu modeli](src/PlantarAfferents.cs) artık ikisini de sayıyor.
+
+[Ayrı hesap](src/HeatWaterBalance.cs) tek ayağın tek kanalında tamamlanmış bir zaman aralığını ele alıyor. E gönderim sayısını, A varış sayısını, S salım ağırlıklarının toplamını, R ise sonraki hücrelerin ürettiği atım sayısını gösteriyor. Örnekte bu maliyetleri dışarıda bırakan temel enerji harcamasına Q = (E + 2A + 4S + 12R) / 4096 J/kg ekliyoruz. Her hesapta tek toparlanma modeli kullanılıyor. İki alternatifin sonuçları veya örtüşen aralıklar birbiriyle toplanmıyor.
+
+| Bir saniyenin son 250 ms’si | Varış | Çıkış atımı | Depolanan ısı (J/kg) | Net su kazanımı (mg/kg) |
+|---|---:|---:|---:|---:|
+| Sabit toparlanma, iki yerleşimde de | 72 | 0 | 0,259065 | 0,008946 |
+| Etkinliğe bağlı, iki yastık aynı parmakta | 72 | 18 | 0,327169 | 0,017459 |
+| Etkinliğe bağlı, yastıklar ayrı parmaklarda | 72 | 0 | 0,274435 | 0,010867 |
+
+Ek maliyet yokken her aralıkta 0,1875 J/kg ısı depolanıyor ve net su değişimi sıfır. Ek enerjinin hemen oksijenli metabolizmayla karşılandığını, her mL oksijen için 4 J enerji ve 0,5 mg metabolik su üretildiğini varsaydık. Mekanik iş ve kayıplar sabitken artışlar Q J/kg ve Q/8 mg/kg oluyor. [16 örneği `-Budget` ile çıkar](tests/Measure-Release.ps1). Eksik veri ile ölçülmüş sessizlik ayrı kalıyor.
+
+[Sinaps öncesi ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/), [civcivlerin işitme yolundaki toparlanma](https://pubmed.ncbi.nlm.nih.gov/21409439/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı sistemlere ait. Örnek katsayılarla bir Afrika grisinin kavrama maliyetini belirleyemeyiz. Bu hesap Jako’nun susuzluğunu değiştirmiyor.
+
 ## Son ölçümden önceki su açığı
 
 Modelin su dengesi yeniden sıfıra gelene kadar ne kadar açık oluşmuş olabilir? [İki adımlı hesap](src/FlightWork.cs) buharlaşan sudan metabolizmanın ürettiği suyu çıkarıyor. İlk ve ikinci adımın kayıpları W₁ ve W₂ ise üç ölçüm noktasındaki en büyük açık max(0, W₁, W₁ + W₂) olur. Her adımda kayıp hızı sabitse en büyük açık bu noktalardan birinde gerçekleşir. Hız değişiyorsa arada daha yüksek bir değer gözden kaçabilir.

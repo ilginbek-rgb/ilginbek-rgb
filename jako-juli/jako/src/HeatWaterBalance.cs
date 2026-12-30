@@ -454,6 +454,32 @@ namespace Tunek
             Validate(waterYield,"waterYield");
             return oxidisedMgPerSec==0?0:Finite(oxidisedMgPerSec*waterYield);
         }
+        // Isolated comparison for ONE completed window, foot and channel.
+        // Never accumulate rolling snapshots. Baseline excludes all four
+        // marginal costs (J/kg per event or per unit of release weight).
+        // One alternative relay at a time. Assume immediate aerobic supply
+        // with no additional mechanical output or compensatory cooling.
+        internal static HeatWaterBalance SensoryWindow(PlantarAfferents.ReleaseWindow? observed,
+            bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
+            double emitJ,double arrivalJ,double releaseJ,double relayJ){
+            Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
+            Validate(energyJPerMl,"energyJPerMl");
+            if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
+            Validate(waterMgPerMl,"waterMgPerMl");
+            Validate(emitJ,"emitJ");Validate(arrivalJ,"arrivalJ");
+            Validate(releaseJ,"releaseJ");Validate(relayJ,"relayJ");
+            if(!observed.HasValue)return null;
+            var w=observed.Value;
+            double sum=activity?w.ActivitySum:w.Sum;
+            int relay=activity?w.ActivityPulses:w.RelayPulses;
+            Validate(sum,"release");
+            if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
+                throw new ArgumentOutOfRangeException("observed");
+            double joules=Finite(emitJ*w.Emitted+arrivalJ*w.Arrivals+releaseJ*sum+relayJ*relay).Value;
+            const double seconds=PlantarAfferents.WindowMs*PlantarAfferents.Step;
+            double oxygen=Finite(baselineOxygenMlPerSec+joules/energyJPerMl/seconds).Value;
+            return new HeatWaterBalance().AddOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl);
+        }
         // Aerobic comparison. Couple production of energy and metabolic
         // water to the same oxygen rate, separately from evaporative loss.
         // Rates use the same reference kg and gas volume basis as the factors.

@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Zehen gemeinsam reagieren
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Vergleich relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, Beziehungen bei kontrollierten Einzelmerkmalen zu variieren. Hier geht es um eine statistische Frage. Wie viel verrät das gemeinsame Auftreten zweier Signale über ihre einzelnen Häufigkeiten hinaus?
+
+Nach derselben ersten Gruppe von Zehen gibt es für jedes verbleibende Paar in 125 ms vier Möglichkeiten. Keine der beiden Zehen reagiert, nur die eine, nur die andere oder beide. Der Zeitpunkt darf verschieden sein. Das [Gedächtnis](src/ToeSequence.cs) vergleicht beobachtete Kombinationen mit dem Produkt der Einzelwahrscheinlichkeiten. Ein halber Zählwert pro Möglichkeit sorgt in beiden Modellen für identische Einzelwahrscheinlichkeiten. Jedes vollständige Ereignis zählt einmal, selbst bei drei Paaren. Eine Messlücke verwirft die Beobachtung.
+
+Betrachten wir die Zehen A und B. Im ersten Verlauf reagieren beide bei Beobachtung 1 und 3. Im zweiten reagiert A bei 1 und 3, B bei 2 und 4. Jede Zehe reagiert in beiden Verläufen zweimal. Für Beobachtung 5 ergibt die gemeinsame Schätzung eine Wahrscheinlichkeit von 5/12 oder 1/12 für die Reaktion beider Zehen. Bei Unabhängigkeit erhält man beide Male 1/4.
+
+| Nächste Beobachtung nach vier ausgewogenen Beispielen | Fehler bei Unabhängigkeit | Fehler bei gemeinsamer Schätzung |
+|---|---:|---:|
+| Das bisherige Muster bleibt | 0,750 | 0,528 |
+| Das Muster kehrt sich um | 0,750 | 1,194 |
+
+Die [Anzeige](src/CareReading.cs) zeigt die mittlere Summe der quadratischen Fehler über alle vier Möglichkeiten. Die Auswertung erfolgt vor dem Lernen. [192 synthetische Fälle mit `-Pairs`](tests/Measure-ToeSequence.ps1) decken alle sechs Paare ab. Daraus lässt sich keine Begriffsbildung ableiten.
+
+## Wenn sich der Ast nach der Prognose bewegt
+
+Bei [120 simulierten Anflügen](tests/ReturnedRailChecks.cs) sahen die Prüfung des Astes und eine unabhängige Zeitmessung dieselbe projizierte Flugbahn. Bei festem Ast behielten beide alle 24 Messungen. Nach einer Verschiebung um −0,25, +0,25 oder +1,5 px verwarf die Astprüfung alle 72 Messungen. Die unabhängige Messung behielt in allen 72 Fällen die Zeit bis zur ursprünglichen 5-%-Grenze und verwarf die genaue Fußausrichtung. Bei +1,51 px verwarfen beide alle 24 Fälle. Ob dieser Datenverlust den Flug beeinflusst, bleibt offen.
+
+Bei einem ebenen Anflug mit 475 px/s Anfangsgeschwindigkeit verschob eine Korrektur um +1,5 px nach einer Sekunde den Eintritt bei 40 Hz von Bild 65 auf Bild 64. Die über das jeweilige Bildintervall geschätzte Geschwindigkeit änderte sich um 22,405 px/s, die lokale Geschwindigkeit auf der projizierten Kurve um 5,794 px/s. [Beide Schätzungen mit `-Timing` ausgeben](tests/Measure-SupportEdge.ps1). [Rosenköpfchen passen ihren Anflug an schwingende Äste an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die Pixeltoleranzen gelten nur für diese Geometrie.
+
 ## Wenn die erste Szene zurückkehrt
 
 [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und die [Studie zum Größenvergleich mit Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) behandeln die Übertragung von Erfahrungen auf neue Vergleiche. Hier prüfen wir die engere Frage, was nach einem Wort sichtbar wird.

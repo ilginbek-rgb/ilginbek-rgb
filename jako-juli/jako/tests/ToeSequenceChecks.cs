@@ -114,7 +114,70 @@ namespace Tunek
                 NearToe(grouped.MeanTiming.Value.ByLead,1.0/9),
                 "Zaman ölçümü aynı basınç örneğindeki tüm öncülerden sonra başlıyor");
         }
+        static double[][] DigitPairRows(){
+            var rows=new List<double[]>();
+            for(int i=0;i<3;i++)for(int j=i+1;j<4;j++){
+                int x=1<<i,y=1<<j,lead=15-x-y;
+                foreach(bool same in new[]{true,false})foreach(bool reverse in new[]{true,false})
+                foreach(int probe in new[]{0,x,y,x|y})foreach(bool spaced in new[]{false,true}){
+                    var m=new ToeSequence();
+                    for(int t=0;t<4;t++){
+                        bool phase=(t%2==0)^reverse;
+                        ToeEvent(m,lead,same?(phase?x|y:0):(phase?x:y),50);
+                    }
+                    QuietTicks(m,250);m.Tick(lead);
+                    for(int t=1;t<=125;t++){
+                        int mask=spaced?((t==1?x:0)|(t==125?y:0)):(t==62?x|y:0);
+                        m.Tick((probe&mask)|lead);
+                    }
+                    var loss=m.LastPair.Value;
+                    if(loss.Pairs!=1||m.LastFollowers!=probe||m.PairScored!=4||!NearToe(m.Last.Value.ByLead,.25))
+                        throw new Exception("Unmatched toes");
+                    bool matches=same==(probe==0||probe==(x|y));
+                    rows.Add(new[]{(double)lead,same?1:0,reverse?1:0,probe,spaced?1:0,
+                        matches?1:0,loss.Independent,loss.Joint});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DigitPairChecks(){
+            var rows=DigitPairRows();
+            int same=0;
+            foreach(var r in rows){
+                if(!NearToe(r[6],.75)||!NearToe(r[7],r[5]==1?19.0/36:43.0/36))
+                    throw new Exception("Joint mask loss");
+                if(r[5]==1)same++;
+            }
+            Check(rows.Length==192&&same==96,
+                "192 dizide aynı tekil olasılıklar farklı ikili örüntüler taşıyor, tersine dönüşte ortak tahmin de yanılabiliyor");
+            var all=new ToeSequence();
+            for(int trial=0;trial<2;trial++)for(int lead=1;lead<15;lead++)
+                ToeEvent(all,lead,trial==0?0:15,10);
+            Check(all.Completed==28&&all.Scored==14&&all.PairScored==10&&all.MeanPair.Value.Pairs==18&&
+                !all.LastPair.HasValue&&NearToe(all.MeanPair.Value.Joint,1.0),
+                "İlk grupta üç parmak varsa ikili sonuç yok, üç çift görülen olay yine tek ağırlık taşıyor");
+            var m=new ToeSequence();
+            for(int i=0;i<4;i++)ToeEvent(m,3,i%2==0?0:12,60);
+            QuietTicks(m,250);m.Tick(3);m.Tick(4);QuietTicks(m,123);m.Interrupt();
+            bool gap=m.PairScored==3&&!m.LastPair.HasValue;
+            QuietTicks(m,250);m.Tick(3);
+            for(int i=1;i<=125;i++)m.Tick(4);
+            m.Tick(8);
+            Check(gap&&m.PairScored==4&&m.LastFollowers==4&&NearToe(m.LastPair.Value.Joint,43.0/36),
+                "Kesilen çift öğrenilmiyor, 125 tekrar tek parmak ve 126. ms sonraki ölçüm olarak kalıyor");
+            double? baseline=null;
+            foreach(int step in new[]{1,10,25,50})foreach(int repeat in new[]{1,5}){
+                var pads=ToeRamps(step,repeat);
+                var stream=pads.Sequence(0);
+                if(stream.PairScored!=3||stream.MeanPair.Value.Pairs!=9||pads.Sequence(1).MeanPair.HasValue||
+                    baseline.HasValue&&!NearToe(baseline.Value,stream.MeanPair.Value.Joint))
+                    throw new Exception("Pressure to pair");
+                baseline=stream.MeanPair.Value.Joint;
+            }
+            Check(baseline.HasValue,"Basınçtan ikili ilişkiye dört örnek aralığında ve tekrarlanan karelerde aynı hata kalıyor");
+        }
         static void ToeSequenceChecks(){
+            DigitPairChecks();
             ToeTimingChecks();
             var a=new ToeSequence();
             QuietTicks(a,249);a.Tick(1);QuietTicks(a,125);

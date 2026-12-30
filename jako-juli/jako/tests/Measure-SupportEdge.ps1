@@ -1,9 +1,34 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Timing) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('RevisedTimingRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        [pscustomobject]@{
+            InitialPxPerSec = $row[0]
+            DirectionX = [int]$row[1]
+            WithDepth = [bool]$row[2]
+            ReportSeconds = $row[3]
+            ShiftPx = $row[4]
+            ReportPxPerSec = $row[5]
+            ChordPxPerSec = $row[6]
+            ChordSeconds = $row[7]
+            SupportEvidence = $row[8]
+            SeparateEvidence = $row[9]
+            SeparateSeconds = if ($row[9]) { $row[10] } else { $null }
+            SeparateMidflight = [bool]$row[11]
+            SeparateTouchdown = [bool]$row[12]
+            Frame = [int]$row[13]
+            Continued = [bool]$row[14]
+            PathSeconds = $row[15]
+            LocalPxPerSec = $row[16]
+        }
+    }
+    return
+}
 if ($Braking -or $Along -or $Burst -or $DepthGuard) {
     $method = if ($DepthGuard) { 'DepthGuardRows' } elseif ($Burst) { 'BurstRows' } elseif ($Along) { 'AlongBrakingRows' } else { 'BrakeTangentRows' }
     $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')

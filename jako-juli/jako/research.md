@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which toes respond together?
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing a relation while controlling individual cues. The question here is statistical. What can one learn from the joint occurrence of two signals beyond the frequency of each?
+
+After the same initial group of toes, each remaining pair has four possible outcomes in 125 ms. Neither responds, just one or the other responds, or both do. They can respond at different times. The [memory](src/ToeSequence.cs) compares observed combinations with the product of the individual probabilities. Adding half a count to each possible outcome gives both models identical individual probabilities. Each completed event gets one vote, even if it contains three pairs. A gap cancels the observation.
+
+Take two toes A and B. In the first history both respond on trials 1 and 3. In the second, A responds on 1 and 3 while B responds on 2 and 4. Each toe responds twice in both histories. On trial 5 the joint estimate for both responding is 5/12 in the first history and 1/12 in the second. The independent estimate is 1/4 either way.
+
+| Next observation after four balanced examples | Independent error | Joint error |
+|---|---:|---:|
+| Follows the old relation | 0.750 | 0.528 |
+| Reverses the relation | 0.750 | 1.194 |
+
+The [panel](src/CareReading.cs) shows mean summed squared error across the four outcomes, scored before learning the answer. [192 synthetic cases with `-Pairs`](tests/Measure-ToeSequence.ps1) cover all six pairs. This measures prediction, with no claim of concept learning.
+
+## When the perch moves after the forecast
+
+In [120 simulated approaches](tests/ReturnedRailChecks.cs), the support check and an independent recorder saw the same projected route. With a fixed perch both retained all 24 observations. After a shift of −0.25, +0.25 or +1.5 px the support check discarded all 72 records. The independent recorder retained time to the original 5% boundary in all 72 and discarded precise foot alignment. At +1.51 px both discarded all 24. This identifies a loss of timing evidence. Its effect on flight remains open.
+
+In one flat approach starting at 475 px/s, a +1.5 px correction after one second moved the crossing from frame 65 to 64 at 40 Hz. Speed estimated over the crossing frame changed by 22.405 px/s. The local speed along the projected curve changed by only 5.794 px/s. [Export both estimates with `-Timing`](tests/Measure-SupportEdge.ps1). [Lovebirds adjust their approaches to swinging perches](https://pubmed.ncbi.nlm.nih.gov/40260591/). The pixel tolerances are specific to this geometry.
+
 ## When the first scene returns
 
 [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [the relative size study with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) ask how experience transfers when the comparison changes. Here we test a narrower prediction about what appears after a word.

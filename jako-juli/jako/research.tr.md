@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi parmaklar birlikte yanıt veriyor?
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) tek tek ipuçlarını denetim altında tutarak ilişkiyi değiştirme fikrine kaynak oldu. Burada istatistiksel bir soruyu ele aldık. İki sinyalin birlikte görülmesi, tek tek görülme sıklıklarına ne ekliyor?
+
+Aynı parmak grubu ilk yanıtı verdikten sonra geriye kalan her çift için 125 ms içinde dört olasılık var. Hiçbiri yanıt vermeyebilir, yalnızca biri, yalnızca diğeri ya da ikisi birden yanıt verebilir. İkisinin aynı anda yanıt vermesi gerekmiyor. [Bellek](src/ToeSequence.cs) gözlenen birleşimleri tekil olasılıkların çarpımıyla karşılaştırıyor. Dört olasılığa başlangıçta yarımşar gözlem eklemek iki modelde de tekil olasılıkları eşit tutuyor. Üç çift izlense bile tamamlanan her olay bir kez sayılıyor. Ölçüm kesilirse o gözlem geçersiz kalıyor.
+
+A ve B parmaklarını düşünelim. İlk dizide ikisi de 1. ve 3. gözlemde yanıt veriyor. İkinci dizide A yine 1. ve 3. gözlemde, B ise 2. ve 4. gözlemde yanıt veriyor. Her parmak iki dizide de ikişer kez yanıt verdi. Beşinci gözlemde ikisinin birlikte yanıt verme olasılığını ortak model ilk dizi için 5/12, ikinci dizi için 1/12 hesaplıyor. Bağımsız model iki dizide de 1/4 buluyor.
+
+| Dengeli dört örnekten sonraki gözlem | Bağımsız tahminin hatası | Ortak tahminin hatası |
+|---|---:|---:|
+| Önceki ilişki sürüyor | 0,750 | 0,528 |
+| İlişki tersine dönüyor | 0,750 | 1,194 |
+
+[Panel](src/CareReading.cs) dört olasılığın hata kareleri toplamını olaylar üzerinden ortalıyor. Hesap, yeni sonucu öğrenmeden önce yapılıyor. [`-Pairs` ile alınabilen 192 yapay örnek](tests/Measure-ToeSequence.ps1) altı çifti de kapsıyor. Bu ölçümden kavram öğrenildiği sonucu çıkarılamaz.
+
+## Tahminden sonra dal hareket edince
+
+[120 yapay yaklaşmada](tests/ReturnedRailChecks.cs) dalı denetleyen kod ve bağımsız zaman ölçümü aynı uçuş yolunun izdüşümünü izledi. Dal sabitken ikisi de 24 ölçümün tamamını korudu. Dal −0,25, +0,25 veya +1,5 piksel kayınca dal denetimi 72 kaydın hepsini bıraktı. Bağımsız ölçüm ise 72’sinde de ilk hedefin yüzde 5 sınırına giriş süresini korudu ve hassas ayak hizası kaydını bıraktı. +1,51 pikselde iki yöntem de 24 kaydın hepsini eledi. Bu veri kaybının uçuşa etkisi henüz bilinmiyor.
+
+Derinlik değişmeden 475 piksel/sn hızla başlayan bir yaklaşmada birinci saniyedeki +1,5 piksellik düzeltme, sınırdan geçişi 40 Hz’de 65. kareden 64. kareye taşıdı. Girişin olduğu kare aralığından hesaplanan hız 22,405 piksel/sn değişti. Eğrinin giriş noktasındaki yerel hız farkı ise 5,794 piksel/sn oldu. [İki tahmini `-Timing` ile çıkar](tests/Measure-SupportEdge.ps1). [Şeftali yüzlü sevda papağanları sallanan tüneğe yaklaşmalarını ayarlayabiliyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Piksel eşikleri bu geometriye özgü.
+
 ## Eski sahne geri gelince
 
 [*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) deneyimin yeni karşılaştırmalara nasıl taşındığını ele alıyor. Burada sözcükten sonra neyin görüneceğiyle ilgili daha dar bir tahmini inceliyoruz.

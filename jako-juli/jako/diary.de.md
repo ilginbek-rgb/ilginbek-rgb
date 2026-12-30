@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn zwei Zehen gemeinsam reagieren
+
+Zwei Zehen reagieren jeweils in der Hälfte der Beobachtungen. Treten die Signale immer gemeinsam auf oder wechseln sie sich ab? Jakos sensorisches Gedächtnis kann [beide Muster unterscheiden](research.de.md#welche-zehen-gemeinsam-reagieren) und die Vorhersagen an der nächsten Beobachtung prüfen. Ändert sich das Muster, kann die zusätzliche Erinnerung in die Irre führen.
+
+Außerdem haben wir [die Kosten eines verzögerten Signals](biology.de.md#die-kosten-eines-verzögerten-signals) berechnet und [eine Lücke in der Zeitmessung](research.de.md#wenn-sich-der-ast-nach-der-prognose-bewegt) gefunden. Schon eine kleine Verschiebung des Astes kann die Zeitmessung des gesamten Anflugs verwerfen. Alle Ergebnisse stammen aus einer separaten Kopie mit synthetischen Eingaben. Flugsteuerung und laufende Sitzungen blieben unverändert.
+
 ## 30. Dezember 2026 · Zurück in einer vertrauten Szene
 
 Ein Laut kündigte einen Gegenstand an. In einer anderen Szene kehrte sich der Zusammenhang um. Wenn die erste Szene zurückkehrt, [welche Erfahrung sagt die nächste Sichtung besser voraus](research.de.md#wenn-die-erste-szene-zurückkehrt)? Jakos Beobachtungsansicht vergleicht beide Erwartungen am selben ersten Ergebnis. Beide können besser abschneiden.

@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Die Kosten eines verzögerten Signals
+
+Ein Signal vom Ende eines Zeitfensters kann erst im nächsten ankommen. Bei 3 ms Modellverzögerung senden zwei belastete Zehenballen in den ersten 250 ms insgesamt 72 Impulse. Davon kommen 70 an. Im dritten Fenster kehren sich die Zahlen um. Das [sensorische Modell](src/PlantarAfferents.cs) zählt nun beides.
+
+Die [separate Rechnung](src/HeatWaterBalance.cs) betrachtet einen Fuß, einen Kanal und ein abgeschlossenes Zeitfenster. E zählt gesendete Impulse, A die Ankünfte, S summiert die Freisetzungsgewichte und R zählt die Impulse der nachgeschalteten Zellen. Zum Grundumsatz ohne diese Kosten kommt im Beispiel Q = (E + 2A + 4S + 12R) / 4096 J/kg hinzu. Die Rechnung verwendet jeweils eine der beiden Erholungsvarianten. Weder die Varianten noch überlappende Fenster dürfen addiert werden.
+
+| Letzte 250 ms einer Sekunde | Ankünfte | Ausgangsimpulse | Gespeicherte Wärme (J/kg) | Nettowassergewinn (mg/kg) |
+|---|---:|---:|---:|---:|
+| Feste Erholung, beide Anordnungen | 72 | 0 | 0,259065 | 0,008946 |
+| Aktivitätsabhängig, Ballen an einer Zehe | 72 | 18 | 0,327169 | 0,017459 |
+| Aktivitätsabhängig, Ballen an zwei Zehen | 72 | 0 | 0,274435 | 0,010867 |
+
+Ohne Zusatzkosten bleiben pro Fenster 0,1875 J/kg Wärme und eine ausgeglichene Wasserbilanz. Wir nehmen eine sofortige aerobe Versorgung mit 4 J und 0,5 mg Stoffwechselwasser je mL Sauerstoff an. Bei gleicher Arbeit und unveränderten Verlusten kommen Q J/kg und Q/8 mg/kg hinzu. [16 Fälle mit `-Budget` ausgeben](tests/Measure-Release.ps1). Fehlende Messwerte bleiben von gemessener Stille getrennt.
+
+[Präsynaptische ATP-Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/), [Erholung in der Hörbahn von Küken](https://pubmed.ncbi.nlm.nih.gov/21409439/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Systeme. Die Beispielwerte erlauben keine Aussage über den Energiebedarf beim Greifen eines Graupapageis. Jakos Durst bleibt unverändert.
+
 ## Das Defizit vor der letzten Messung
 
 Wie viel Wasser könnte das Modell verloren haben, bevor die Bilanz wieder ausgeglichen war? Die [Berechnung für zwei Abschnitte](src/FlightWork.cs) zieht das Stoffwechselwasser von der Verdunstung ab. Bei den Verlusten W₁ und W₂ ist das größte Defizit an den drei Messpunkten max(0, W₁, W₁ + W₂). Bei konstanten Raten innerhalb jedes Abschnitts liegt auch das Gesamtmaximum an einem Messpunkt. Andernfalls kann eine höhere Spitze unbemerkt bleiben.

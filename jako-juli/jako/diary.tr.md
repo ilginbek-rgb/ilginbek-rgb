@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki parmak birlikte yanıt verdiğinde
+
+İki parmağın her biri gözlemlerin yarısında yanıt veriyor. Peki hep birlikte mi yanıt veriyorlar, yoksa sırayla mı? Jako’nun duyu belleği artık [bu iki geçmişi ayırt edebiliyor](research.tr.md#hangi-parmaklar-birlikte-yanıt-veriyor) ve tahminlerini bir sonraki gözlemle karşılaştırabiliyor. Örüntü değişince önceki ilişkiyi hatırlamak yanıltıcı olabiliyor.
+
+Ayrıca [geciken sinyalin maliyetini](biology.tr.md#geciken-sinyalin-maliyeti) hesapladık ve [yaklaşma süresinin kaydında bir boşluk](research.tr.md#tahminden-sonra-dal-hareket-edince) bulduk. Dalın çok küçük bir yer değişimi bile yaklaşma süresinin kaydını silebiliyor. Sonuçları ayrı kopyada yapay girdilerle aldık. Uçuş denetimine ve çalışan iki kuşa dokunmadık.
+
 ## 30 Aralık 2026 · Tanıdık bir sahneye dönüş
 
 Bir sesin ardından hep aynı nesne beliriyordu. Başka bir sahnede bu ilişki tersine döndü. İlk sahne geri geldiğinde [hangi deneyim bir sonraki görüntüyü daha iyi öngörür](research.tr.md#eski-sahne-geri-gelince)? Jako’nun gözlem paneli artık iki beklentiyi de aynı ilk sonuçla karşılaştırıyor. İkisi de daha isabetli çıkabilir.

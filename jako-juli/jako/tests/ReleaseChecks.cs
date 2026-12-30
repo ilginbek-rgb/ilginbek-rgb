@@ -59,7 +59,83 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Synthetic inputs per reference kg. No conversion from pet reserves.
+        static BodyFlux SensoryFlux(){
+            return new BodyFlux{WorkOutW=.25,DryOutW=.5,EvaporationMgPerSec=.25,
+                LatentJPerMg=2,OtherLossMgPerSec=0,DrinkingMgPerSec=0,FoodWaterMgPerSec=0};
+        }
+        static double[][] SensoryBudgetRows(){
+            var rows=new List<double[]>();
+            foreach(bool together in new[]{true,false}){
+                var p=new double[PlantarAfferents.Pads];
+                p[0]=p[together?1:3]=.8;
+                var pads=new PlantarAfferents();
+                var slower=new PlantarAfferents();
+                for(int t=0;t<=1000;t+=25){
+                    pads.Observe(t*.001,p);
+                    pads.Observe(t*.001,p);
+                    if(t%50==0)slower.Observe(t*.001,p);
+                    if(t==0||t%250!=0)continue;
+                    var w=pads.ReleaseAt(t*.001,0,0).Value;
+                    var slow=slower.ReleaseAt(t*.001,0,0).Value;
+                    if(!slow.Equals(w)||pads.ReleaseAt(t*.001,1,0).Value.Emitted!=0)
+                        throw new Exception("Emission sampling");
+                    foreach(bool activity in new[]{false,true}){
+                        var b=HeatWaterBalance.SensoryWindow(w,activity,SensoryFlux(),.5,4,.5,
+                            1.0/4096,2.0/4096,4.0/4096,12.0/4096);
+                        rows.Add(new[]{(double)t,together?1:0,activity?1:0,w.Emitted,w.Arrivals,
+                            activity?w.ActivitySum:w.Sum,activity?w.ActivityPulses:w.RelayPulses,
+                            b.MetabolicJ.Value,b.StoredJ.Value,b.MetabolicWaterMg.Value,b.WaterChangeMg.Value});
+                    }
+                }
+                if(pads.ReleaseAt(1.126,0,0).HasValue)throw new Exception("Stale window");
+            }
+            return rows.ToArray();
+        }
+        static void SensoryBalanceChecks(){
+            var sample=new PlantarAfferents.ReleaseWindow{Emitted=4,Arrivals=3,Sum=2.5,RelayPulses=1};
+            var flux=SensoryFlux();
+            var b=HeatWaterBalance.SensoryWindow(sample,false,flux,.5,4,.5,1.0/256,2.0/256,4.0/256,12.0/256);
+            Check(b.Seconds==.25&&b.MetabolicJ==.625&&b.StoredJ==.3125&&
+                b.MetabolicWaterMg==.078125&&b.WaterChangeMg==.015625,
+                "Dört ayrı duyusal maliyet aynı oksijen hesabından ısı ve suya bir kez geçiyor");
+            var quiet=HeatWaterBalance.SensoryWindow(default(PlantarAfferents.ReleaseWindow),true,flux,.5,4,.5,1,2,4,12);
+            var missing=HeatWaterBalance.SensoryWindow(null,true,flux,.5,4,.5,1,2,4,12);
+            flux.DrinkingMgPerSec=null;
+            var partial=HeatWaterBalance.SensoryWindow(sample,false,flux,.5,4,.5,0,0,0,0);
+            Check(quiet.StoredJ==.1875&&quiet.WaterChangeMg==0&&missing==null&&
+                partial.StoredJ==quiet.StoredJ&&!partial.WaterChangeMg.HasValue,
+                "Sessizlik, eksik pencere ve bilinmeyen su alımı birbirine dönüşmüyor");
+            int rejected=0;
+            foreach(double bad in new[]{-1.0,double.NaN,double.PositiveInfinity}){
+                try{HeatWaterBalance.SensoryWindow(sample,false,flux,.5,4,.5,0,bad,0,0);}
+                catch(ArgumentOutOfRangeException){rejected++;}
+            }
+            flux.MetabolicW=1;
+            try{HeatWaterBalance.SensoryWindow(sample,false,flux,.5,4,.5,0,0,0,0);}
+            catch(ArgumentException){rejected++;}
+            Check(rejected==4,"Negatif veya sonlu olmayan birim maliyet ve ikinci metabolizma kaynağı reddediliyor");
+            var rows=SensoryBudgetRows();
+            foreach(var r in rows){
+                // Voltage first crosses at t=3. Four refractory ticks, then
+                // three integration ticks. Count both sides of each delay.
+                int sent=0,arrived=0;
+                for(int i=3;i<=r[0];i+=7){
+                    if(i>r[0]-250)sent+=2;
+                    if(i+3>r[0]-250&&i+3<=r[0])arrived+=2;
+                }
+                double q=(sent+2*arrived+4*r[5]+12*r[6])/4096;
+                if(r[3]!=sent||r[4]!=arrived||!Near(r[7],.5+q)||!Near(r[8],.1875+q)||
+                    !Near(r[9],.0625+q/8)||!Near(r[10],q/8))throw new Exception("Delayed cost");
+            }
+            Check(rows.Length==16&&rows[0][3]==72&&rows[0][4]==70&&rows[4][3]==70&&rows[4][4]==72,
+                "Dört bitişik pencerede iletim gecikmesi sınırda gönderim ile varışı ayrı sayıyor");
+            Check(rows[6][8]==rows[14][8]&&rows[7][5]==rows[15][5]&&rows[7][6]==18&&rows[15][6]==0&&
+                Near(rows[7][8]-rows[15][8],216.0/4096)&&Near(rows[7][10]-rows[15][10],27.0/4096),
+                "Aynı 72 varışta parmak dağılımının farkı yalnızca ilgili karşılaştırma kolunda kalıyor");
+        }
         static void ReleaseChecks(){
+            SensoryBalanceChecks();
             var train=ReleaseRows();
             var sums=new double[]{3.852548044,4.836753720,4.676253027};
             var expected=new double[]{.970245596,.980027772,.975908029};
