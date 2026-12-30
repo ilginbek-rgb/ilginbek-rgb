@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much was already decided at delivery?
+
+[The estimate](src/HeatWaterBalance.cs) keeps the deadline 32 ms after the first rising pulse. For the next three ticks, or fewer if the deadline is closer, the signals in transit and the relay states determine the arrivals and relay pulses. New emissions can still cost energy during those ticks. We replace just the earlier estimate of these relay pulses, using the same weights that went into the original forecast.
+
+Use `-RelayCost` for [point samples](tests/Measure-PressurePoints.ps1) and [moving branches](tests/Measure-SupportEdge.ps1). For rows with `CostExamples > 0`, compare the following mean squared errors in signal units squared. The middle column of errors uses the larger of the earlier estimate and `FixedCost`. The final column replaces the expected relay contribution with the calculated one. This comparison includes bursts even when no toe still carries pressure at delivery.
+
+| Input | Scored | Earlier | Minimum enforced | Relay term replaced |
+|---|---:|---:|---:|---:|
+| 1 ms | 318 | 97.900 | 97.900 | 97.993 |
+| 4 ms | 315 | 110.167 | 110.139 | 108.938 |
+| 8 ms | 311 | 103.787 | 103.787 | 102.560 |
+| 16 ms | 271 | 95.005 | 95.000 | 93.348 |
+| Between contacts | 1221 | 99.282 | 99.277 | 98.338 |
+| Within contacts | 264 | 98.726 | 98.723 | 96.859 |
+| Branch, 0.375 ms offset | 7308 | 8.246 | 8.244 | 8.051 |
+| Branch, 0.875 ms offset | 7326 | 2.301 | 2.299 | 2.256 |
+
+Of 2127 branch forecasts with a fixed relay pulse, 940 had no incoming signal due in those ticks. In [contact 827](biology.md#one-pulse-after-contact) the earlier estimate was 0.298, the minimum 0.500 and the revised estimate 0.721. The observed cost was 0.500. A better average can still hide an individual miss.
+
+An independent calculation checked 3456 synthetic contacts and 15,066 branch cases. [Pepperberg varied the examples in Alex's relative size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following the distinction in *The Alex Studies*, we show performance under changed sampling conditions separately. The repeated cases share trajectories, so the counts cannot be interpreted as independent animal observations.
+
 ## Does expected pressure help estimate the cost?
 
 Run [point samples](tests/Measure-PressurePoints.ps1) and [moving branch contacts](tests/Measure-SupportEdge.ps1) with `-PressureCost`. Each row compares mean squared errors on the **same** forecasts, in squared signal units. The timing estimate includes pressure onset. The second estimate corrects its average bias. The third also uses the predicted share of toes that will retain pressure.

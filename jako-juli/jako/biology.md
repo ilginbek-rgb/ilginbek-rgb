@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One pulse after contact
+
+![Pressure is zero at 18 ms. Three signals arrive at 19 ms. At 24 ms the relay crosses threshold as the synaptic input declines.](relay-window.svg)
+
+This is contact 827 in [the moving branch replay](tests/Measure-SupportEdge.ps1), offset 0.875 ms, order 2, cycle 2. P shows mean pressure per millisecond. In the sustained pressure channel, three signals arrive at 19 ms. Their combined conductance g falls while the relay voltage V keeps rising. V is in threshold units, just before any reset.
+
+When the data arrive at 21 ms the queue is empty and V is 0.713. A new pulse emitted at 22 ms can first arrive at 25 ms. The [synapse and membrane calculation](src/PlantarAfferents.cs) therefore has enough information for three ticks. V reaches 1.084 at 24 ms, the cell fires and V resets to zero. The same pulse occurred in 600 synthetic continuations with different subsequent loads.
+
+That relay was the only event charged in the remaining window. Its half unit requires 0.000163 J/kg to replenish under the example assumptions. After recovery the heat change is +0.000102 J/kg and the water change is −0.000010 mg/kg. Forecasts never enter that balance.
+
+[Slow responses summed in chick auditory neurons](https://pubmed.ncbi.nlm.nih.gov/7983529/). [Pacific parrotlets adjusted their toes and claws on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Synaptic activity has an ATP cost](https://pubmed.ncbi.nlm.nih.gov/24529383/), and [researchers measured evaporation and metabolism in two Australian parrot species under heat stress](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies concern different tissues or species. The delay, voltage threshold and cost conversions here are numerical assumptions for the simulation.
+
 ## When pressure outlasts the pulses
 
 Take contact 380 in the [point sample series](tests/Measure-PressurePoints.ps1) at 4 ms intervals. The first rising relay pulse came at 71 ms. At 72 ms, the foot model estimated a value of 0.926 for continued pressure at the next reading. There was still pressure at 76 ms. From just after 72 ms through 103 ms the three channels we track sent no further signals. The earlier pulse and the continuing pressure describe different things.

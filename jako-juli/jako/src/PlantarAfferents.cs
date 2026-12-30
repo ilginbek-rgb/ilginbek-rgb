@@ -201,14 +201,25 @@ namespace Tunek
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(length<1||length>DelayMs)throw new ArgumentOutOfRangeException("length");
             if(!valid||ElapsedMs<DelayMs)return null;
-            var tail=new RawTail(this);
+            // Copy three terminals and one membrane at a time. This also
+            // runs at burst onset, so avoid cloning two whole feet here.
             var result=new RelayPrefix{Length=length};
-            for(int i=1;i<=length;i++){
-                var step=tail.Advance(ElapsedMs+i,foot,true,true);
-                result.Arrivals+=step.Arrivals;
-                result.Pulses+=step.RelayPulses;
-                if(result.FirstMs!=0||tail.RisingMask==0)continue;
-                result.FirstMs=i;result.FirstDigits=tail.RisingMask;
+            for(int d=0;d<Toes;d++)for(int c=0;c<3;c++){
+                int digit=foot*Toes+d,k=3*digit*Channels+c;
+                var a=terminals[k];var b=terminals[k+Channels];var z=terminals[k+2*Channels];
+                var cell=relay[digit*Channels+c];
+                for(int i=1;i<=length;i++){
+                    if(a.Advance(false)>0)result.Arrivals++;
+                    if(b.Advance(false)>0)result.Arrivals++;
+                    if(z.Advance(false)>0)result.Arrivals++;
+                    if(!cell.StepCurrent(a.Conductance+b.Conductance+z.Conductance))continue;
+                    result.Pulses++;
+                    if(c!=1)continue;
+                    if(result.FirstMs==0||i<result.FirstMs){
+                        result.FirstMs=i;result.FirstDigits=0;
+                    }
+                    if(i==result.FirstMs)result.FirstDigits|=1<<d;
+                }
             }
             return result;
         }

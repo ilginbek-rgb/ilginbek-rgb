@@ -1,10 +1,11 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap,[switch]$SharedGap,[switch]$UnevenGap,[switch]$DeliveryGap,[switch]$ReceiptGap,[switch]$JitterGap,[switch]$MiddleGap,[switch]$DelayBox,[switch]$ClosingWork,[switch]$SupportWork,[switch]$FreeCapture,[switch]$Rebound,[switch]$Pulse,[switch]$PadPulse,[switch]$Transit,[switch]$EntryPulse,[switch]$Delivery,[switch]$Receipt,[switch]$Upcoming,[switch]$Committed,[switch]$Fourth,[switch]$RecoveryCost,[switch]$Yielding,[switch]$SignalTime,[switch]$ContactPhase,[switch]$TissueLag,[switch]$RelaySupport,[switch]$BurstDemand,[switch]$BurstTiming,[switch]$PressureLag,[switch]$LagCalibration,[switch]$ContactEnergy,[switch]$NextPressure,[switch]$PressureClock,[switch]$PressureCost)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap,[switch]$SharedGap,[switch]$UnevenGap,[switch]$DeliveryGap,[switch]$ReceiptGap,[switch]$JitterGap,[switch]$MiddleGap,[switch]$DelayBox,[switch]$ClosingWork,[switch]$SupportWork,[switch]$FreeCapture,[switch]$Rebound,[switch]$Pulse,[switch]$PadPulse,[switch]$Transit,[switch]$EntryPulse,[switch]$Delivery,[switch]$Receipt,[switch]$Upcoming,[switch]$Committed,[switch]$Fourth,[switch]$RecoveryCost,[switch]$Yielding,[switch]$SignalTime,[switch]$ContactPhase,[switch]$TissueLag,[switch]$RelaySupport,[switch]$BurstDemand,[switch]$BurstTiming,[switch]$PressureLag,[switch]$LagCalibration,[switch]$ContactEnergy,[switch]$NextPressure,[switch]$PressureClock,[switch]$PressureCost,[switch]$RelayCost)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap,$SharedGap,$UnevenGap,$DeliveryGap,$ReceiptGap,$JitterGap,$MiddleGap,$DelayBox,$ClosingWork,$SupportWork,$FreeCapture,$Rebound,$Pulse,$PadPulse,$Transit,$EntryPulse,$Delivery,$Receipt,$Upcoming,$Committed,$Fourth,$RecoveryCost,$Yielding,$SignalTime,$ContactPhase,$TissueLag,$RelaySupport,$BurstDemand,$BurstTiming,$PressureLag,$LagCalibration,$ContactEnergy,$NextPressure,$PressureClock,$PressureCost | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap,$SharedGap,$UnevenGap,$DeliveryGap,$ReceiptGap,$JitterGap,$MiddleGap,$DelayBox,$ClosingWork,$SupportWork,$FreeCapture,$Rebound,$Pulse,$PadPulse,$Transit,$EntryPulse,$Delivery,$Receipt,$Upcoming,$Committed,$Fourth,$RecoveryCost,$Yielding,$SignalTime,$ContactPhase,$TissueLag,$RelaySupport,$BurstDemand,$BurstTiming,$PressureLag,$LagCalibration,$ContactEnergy,$NextPressure,$PressureClock,$PressureCost,$RelayCost | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
 if ($LagCalibration) { $PressureLag = $true }
+if ($RelayCost) { $PressureCost = $true }
 if ($PressureCost) { $PressureClock = $true }
 if ($PressureClock) { $NextPressure = $true }
 if ($NextPressure -or $ContactEnergy -or $Pulse -or $PadPulse -or $Transit -or $EntryPulse -or $Delivery -or $Receipt -or $Upcoming -or $Committed -or $Fourth -or $RecoveryCost -or $Yielding -or $SignalTime -or $ContactPhase -or $TissueLag -or $RelaySupport -or $BurstDemand -or $BurstTiming -or $PressureLag) {
@@ -17,6 +18,10 @@ if ($NextPressure -or $ContactEnergy -or $Pulse -or $PadPulse -or $Transit -or $
         if ($PressureCost) {
             $names += 'Loaded','Incoming','CostExamples','Calibrated','Actual','LinkedExamples',
                 'BiasOnly','WithPressure','PressureCompared','BeforeMse','BiasMse','PressureMse'
+        }
+        if ($RelayCost) {
+            $names += 'FixedRelays','FixedCost','ExpectedRelays','WithRelays','CostCompared',
+                'CalibratedMse','WithRelaysMse'
         }
     } elseif ($ContactEnergy) {
         $which = 'ContactEnergyRows'
@@ -126,7 +131,10 @@ if ($NextPressure -or $ContactEnergy -or $Pulse -or $PadPulse -or $Transit -or $
     foreach ($row in $method.Invoke($null, @())) {
         $result = [ordered]@{}
         for ($i=0; $i -lt $names.Length; $i++) {
-            $result[$names[$i]] = if (($PressureCost -and $row[6] -eq 0 -and $i -in 24,25,26,27,28) -or
+            $result[$names[$i]] = if (($RelayCost -and $row[6] -eq 0 -and $i -in 36,37) -or
+                ($RelayCost -and $row[26] -eq 0 -and $i -in 38,39) -or
+                ($RelayCost -and $row[40] -eq 0 -and $i -in 41,42) -or
+                ($PressureCost -and $row[6] -eq 0 -and $i -in 24,25,26,27,28) -or
                 ($PressureCost -and $row[26] -eq 0 -and $i -eq 27) -or
                 ($PressureCost -and $row[29] -lt 0 -and $i -eq 29) -or
                 ($PressureCost -and $row[29] -le 0 -and $i -in 30,31) -or

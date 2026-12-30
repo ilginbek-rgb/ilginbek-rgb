@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Impuls nach dem Kontakt
+
+![Bei 18 ms ist der Druck null. Bei 19 ms kommen drei Signale an. Während der synaptische Einfluss abklingt, überschreitet die Relaiszelle bei 24 ms die Schwelle.](relay-window.svg)
+
+Die Grafik zeigt Kontakt 827 in der [Berechnung am bewegten Ast](tests/Measure-SupportEdge.ps1) mit 0,875 ms Versatz, Reihenfolge 2 und Zyklus 2. P zeigt den mittleren Druck je Millisekunde. Im Kanal für anhaltenden Druck kommen bei 19 ms drei Signale an. Ihre gemeinsame Leitfähigkeit g sinkt, während die Membranspannung V der Relaiszelle weiter steigt. Die Grafik zeigt V in Einheiten der Schwelle unmittelbar vor einem möglichen Zurücksetzen.
+
+Beim Dateneingang nach 21 ms ist kein Signal mehr unterwegs. V liegt bei 0,713. Ein neuer Impuls von 22 ms kann frühestens bei 25 ms ankommen. Deshalb reicht die Information für [die Berechnung von Synapsen und Membran](src/PlantarAfferents.cs) drei Schritte weit. Bei 24 ms erreicht V den Wert 1,084. Die Zelle feuert und V fällt auf null. In 600 synthetischen Fortsetzungen mit unterschiedlicher Folgebelastung trat derselbe Impuls auf.
+
+Dieser Relaisimpuls verursachte als einziges Ereignis Kosten im verbleibenden Zeitfenster. Laut Modell erfordert der Ersatz der halben Einheit 0,000163 J/kg. Nach der Erholung beträgt die Wärmeänderung +0,000102 J/kg und die Wasseränderung −0,000010 mg/kg. Vorhersagen gehen nie in diese Bilanz ein.
+
+[In Hörneuronen von Küken summierten sich langsame Antworten](https://pubmed.ncbi.nlm.nih.gov/7983529/). [Blaugenick-Sperlingspapageien passten Zehen und Krallen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Synaptische Aktivität benötigt ATP](https://pubmed.ncbi.nlm.nih.gov/24529383/). [Bei zwei australischen Papageienarten wurden Verdunstung und Stoffwechsel bei Hitze gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Studien betreffen unterschiedliche Gewebe oder Arten. Verzögerung, Spannungsschwelle und Kostenumrechnung sind hier numerische Modellannahmen.
+
 ## Wenn der Druck länger anhält als die Impulse
 
 Betrachten wir Kontakt 380 in der [Messreihe](tests/Measure-PressurePoints.ps1) mit 4 ms Abstand. Der erste Impuls für steigenden Druck kam bei 71 ms. Bei 72 ms schätzte das Fußmodell den Wert für anhaltenden Druck auf 0,926. Bei 76 ms trug die Zehe noch Gewicht. Vom Zeitpunkt unmittelbar nach 72 ms bis einschließlich 103 ms blieb es in den drei erfassten Kanälen still.

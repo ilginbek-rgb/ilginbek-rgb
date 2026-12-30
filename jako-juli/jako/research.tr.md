@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Veri geldiğinde maliyetin ne kadarı kesindi?
+
+[Hesap](src/HeatWaterBalance.cs) ilk artış atımından 32 ms sonra sona eriyor. Yoldaki sinyaller ve röle hücrelerinin durumu, sonraki üç adımda hangi sinyallerin ulaşacağını ve rölelerin kaç kez ateşleyeceğini belirliyor. Daha az süre kaldıysa yalnızca o kadarını hesaplıyoruz. Bu sırada yeni sinyallerin üretilmesi de enerji gerektirebilir. Eski tahmindeki ağırlıkları koruyarak yalnızca bu kısa aralıkta beklenen röle atımlarının payını değiştiriyoruz.
+
+[Anlık ölçüm](tests/Measure-PressurePoints.ps1) ve [hareketli dal](tests/Measure-SupportEdge.ps1) karşılaştırmaları `-RelayCost` seçeneğiyle çalışıyor. Tabloda `CostExamples > 0` olan örneklerdeki ortalama kare hata, sinyal maliyeti biriminin karesiyle veriliyor. Ortadaki hata sütununda eski tahmin ile `FixedCost` değerinden büyük olanı kullanılıyor. Son sütunda beklenen röle katkısının yerini hesaplanan değer alıyor. Veri geldiğinde artık yük taşımayan parmakların sinyalleri de karşılaştırmaya giriyor.
+
+| Girdi | Tahmin sayısı | Önceki | Alt sınır uygulanınca | Röle payı değiştirilince |
+|---|---:|---:|---:|---:|
+| 1 ms | 318 | 97,900 | 97,900 | 97,993 |
+| 4 ms | 315 | 110,167 | 110,139 | 108,938 |
+| 8 ms | 311 | 103,787 | 103,787 | 102,560 |
+| 16 ms | 271 | 95,005 | 95,000 | 93,348 |
+| Temaslar arasında değişen aralık | 1221 | 99,282 | 99,277 | 98,338 |
+| Temas içinde değişen aralık | 264 | 98,726 | 98,723 | 96,859 |
+| Dal, 0,375 ms kayma | 7308 | 8,246 | 8,244 | 8,051 |
+| Dal, 0,875 ms kayma | 7326 | 2,301 | 2,299 | 2,256 |
+
+Kesinleşmiş bir röle atımı bulunan 2127 dal tahmininden 940'ında o adımlarda ulaşacak sinyal yoktu. [827. temasta](biology.tr.md#temas-bittikten-sonra-gelen-atım) eski tahmin 0,298, alt sınır 0,500, yeni tahmin 0,721 idi. Ölçülen maliyet 0,500 oldu. Ortalama iyileşse de tek tek örneklerde hata artabiliyor.
+
+Bağımsız bir hesap 3456 yapay teması ve 15.066 dal örneğini doğruladı. [Pepperberg, Alex'in göreli boyut karşılaştırmalarında örnekleri değiştirdi](https://pubmed.ncbi.nlm.nih.gov/1935007/). *The Alex Studies* kitabındaki ayrımdan yola çıkarak farklı ölçüm koşullarındaki sonuçları ayrı gösteriyoruz. Aynı hareketler tekrar kullanıldığı için bu sayılar bağımsız hayvan gözlemleri olarak yorumlanamaz.
+
 ## Beklenen basınç maliyet tahminine yardım ediyor mu?
 
 [Anlık ölçüm](tests/Measure-PressurePoints.ps1) ve [hareketli dal](tests/Measure-SupportEdge.ps1) karşılaştırmaları `-PressureCost` seçeneğiyle çalışıyor. Her satır **aynı tahminlerdeki** ortalama kare hataları sinyal maliyeti biriminin karesiyle gösteriyor. Zamanlama hesabı basıncın başlangıcını da içeriyor. İkinci hesap ortalama sapmayı düzeltiyor. Üçüncü hesap basıncın süreceği öngörülen parmakların payını da kullanıyor.

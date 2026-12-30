@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Kosten standen beim Dateneingang schon fest?
+
+[Die Rechnung](src/HeatWaterBalance.cs) endet 32 ms nach dem ersten Impuls für steigenden Druck. Die bereits unterwegs befindlichen Signale und der Zustand der Relaiszellen bestimmen die Ankünfte und Relaisimpulse der nächsten drei Schritte. Bleibt weniger Zeit, zählt nur der Rest. Neue Impulse können währenddessen weitere Energie kosten. Wir ersetzen ausschließlich den erwarteten Beitrag der Relaisimpulse in diesem kurzen Abschnitt und verwenden die Gewichte der ursprünglichen Schätzung.
+
+Für [Einzelmessungen](tests/Measure-PressurePoints.ps1) und [bewegte Äste](tests/Measure-SupportEdge.ps1) gibt es die Option `-RelayCost`. Die Tabelle zeigt mittlere quadratische Fehler in quadrierten Signalkosteneinheiten für Fälle mit `CostExamples > 0`. Die mittlere Fehlerspalte nimmt den größeren Wert aus der bisherigen Schätzung und `FixedCost`. Die letzte Spalte ersetzt den erwarteten Relaisanteil durch den berechneten Wert. Der Vergleich umfasst auch Impulsfolgen, bei deren Eingang keine Zehe mehr belastet war.
+
+| Eingabe | Bewertet | Bisher | Mit Untergrenze | Relaisanteil ersetzt |
+|---|---:|---:|---:|---:|
+| 1 ms | 318 | 97,900 | 97,900 | 97,993 |
+| 4 ms | 315 | 110,167 | 110,139 | 108,938 |
+| 8 ms | 311 | 103,787 | 103,787 | 102,560 |
+| 16 ms | 271 | 95,005 | 95,000 | 93,348 |
+| Wechsel zwischen Kontakten | 1221 | 99,282 | 99,277 | 98,338 |
+| Wechsel im Kontakt | 264 | 98,726 | 98,723 | 96,859 |
+| Ast, 0,375 ms Versatz | 7308 | 8,246 | 8,244 | 8,051 |
+| Ast, 0,875 ms Versatz | 7326 | 2,301 | 2,299 | 2,256 |
+
+Bei 940 von 2127 Vorhersagen am Ast mit feststehendem Relaisimpuls traf in diesen Schritten kein Signal ein. Bei [Kontakt 827](biology.de.md#ein-impuls-nach-dem-kontakt) betrug die bisherige Schätzung 0,298, die Untergrenze 0,500 und die neue Schätzung 0,721. Die gemessenen Kosten lagen bei 0,500. Auch bei besserem Mittelwert kann der Fehler im Einzelfall steigen.
+
+Eine unabhängige Rechnung prüfte 3456 synthetische Kontakte und 15.066 Fälle am Ast. [Pepperberg variierte bei Alex die Beispiele für relative Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/). Nach dem Vorbild von *The Alex Studies* weisen wir Ergebnisse bei veränderten Messbedingungen separat aus. Die Reihen verwenden dieselben Bewegungen mehrfach und erlauben keine Zählung als unabhängige Tierbeobachtungen.
+
 ## Hilft der erwartete Druck bei der Kostenschätzung?
 
 Die Vergleiche für [Einzelmessungen](tests/Measure-PressurePoints.ps1) und [Kontakte am bewegten Ast](tests/Measure-SupportEdge.ps1) laufen mit `-PressureCost`. Jede Zeile vergleicht mittlere quadratische Fehler für **dieselben Vorhersagen** in quadrierten Signalkosteneinheiten. Die zeitliche Schätzung berücksichtigt den Druckbeginn. Die zweite Schätzung korrigiert die mittlere Abweichung. Die dritte berücksichtigt zusätzlich den erwarteten Anteil weiterhin belasteter Zehen.

@@ -2672,6 +2672,14 @@ namespace Tunek
                             p.Examples>0&&(!Near(p.Timed,rolling.Conditional)||!Near(p.Uniform,p.Timed))))
                             throw new Exception("Timing control");
                     }
+                    int early=0;
+                    if(first!=0){
+                        long end=Math.Min(p.Start+PlantarAfferents.DelayMs,p.Onset+32);
+                        for(long t=p.Start+1;t<=end;t++)for(int channel=0;channel<3;channel++)
+                            early+=pads.RawFoot(t,0,channel).RelayPulses;
+                        if(early!=p.FixedRelays||p.FixedCost>p.Actual||p.WithRelays<p.FixedCost)
+                            throw new Exception("Resolved relays");
+                    }
                     double energy=p.Actual*ReserveUnit/.75;
                     if(nextPressure){
                         var memory=pads.Persistence(0);
@@ -2686,7 +2694,9 @@ namespace Tunek
                             p.Pressure.HasValue?p.Pressure.Value.Examples:-1,
                             p.Pressure.HasValue?p.Pressure.Value.BiasOnly:0,
                             p.Pressure.HasValue?p.Pressure.Value.WithPressure:0,
-                            timing.PressureCompared,timing.BeforeMse,timing.BiasMse,timing.PressureMse});
+                            timing.PressureCompared,timing.BeforeMse,timing.BiasMse,timing.PressureMse,
+                            p.FixedRelays,p.FixedCost,p.ExpectedRelays,p.WithRelays,timing.Compared,
+                            timing.CalibratedMse,timing.WithRelaysMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -2984,7 +2994,42 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void EarlyRelayChecks(){
+            var random=new Random(4716);
+            int snapshots=0,simultaneous=0;
+            foreach(bool coupled in new[]{false,true}){
+                var pads=new PlantarAfferents(coupled);
+                var input=new double[PlantarAfferents.Pads];
+                pads.Observe(0,input);
+                for(int t=1;t<=750;t++){
+                    for(int i=0;i<input.Length;i++)
+                        input[i]=t<150?(t%50<25?1:0):random.NextDouble();
+                    pads.Observe(.001*t,input);
+                    if(t<3)continue;
+                    var copy=new PlantarAfferents.RawTail(pads);
+                    var prefix=new PlantarAfferents.RelayPrefix[2];
+                    for(int step=1;step<=PlantarAfferents.DelayMs;step++)for(int foot=0;foot<2;foot++){
+                        var w=copy.Advance(t+step,foot,true,true);
+                        prefix[foot].Arrivals+=w.Arrivals;
+                        prefix[foot].Pulses+=w.RelayPulses;
+                        if(prefix[foot].FirstMs==0&&copy.RisingMask!=0){
+                            prefix[foot].FirstMs=step;prefix[foot].FirstDigits=copy.RisingMask;
+                            if((copy.RisingMask&(copy.RisingMask-1))!=0)simultaneous++;
+                        }
+                        var got=pads.Committed(foot,step).Value;
+                        if(got.Length!=step||got.Pulses!=prefix[foot].Pulses||
+                           got.Arrivals!=prefix[foot].Arrivals||got.Arrivals!=pads.DueFromQueue(foot,step)||
+                           got.FirstMs!=prefix[foot].FirstMs||got.FirstDigits!=prefix[foot].FirstDigits)
+                            throw new Exception("Synapse snapshot");
+                        snapshots++;
+                    }
+                }
+            }
+            Check(snapshots==8976&&simultaneous>0,
+                "İlk üç adımda tek tek sinapsların hesabı iki ayağın tam kopyasıyla ve aynı anda ateşleyen parmaklarla uyuşuyor");
+        }
         static void PressureCostChecks(){
+            EarlyRelayChecks();
             var pads=new PlantarAfferents();
             var load=new double[PlantarAfferents.Pads];
             var left=pads.Bursts(0).Timing;
@@ -3025,12 +3070,27 @@ namespace Tunek
             double weight=0,cross=0,target=0,squared=0,rhs=0;
             int samples=0;long seen=0;
             double e0=0,e1=0,e2=0;
+            int pairs=0,shortened=0,resolved=0;
+            double original=0,revised=0;
             double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
             int n=0,lower=0,higher=0;
             foreach(var r in PressureClockRows()){
                 if(r[3]==1){
                     x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;
                     weight=cross=target=squared=rhs=e0=e1=e2=0;samples=0;seen=0;
+                    original=revised=0;pairs=0;
+                }
+                if(r[26]>0){
+                    double current=r[27]+.5*(r[36]-r[38]);
+                    if(!Near(current,r[39])||!Near(r[37],r[25]*2+r[36]*.5)||
+                       r[37]>r[28]||r[39]<r[37])throw new Exception("Relay replacement");
+                    if(r[7]-r[6]>29)shortened++;
+                    if(r[36]>0)resolved++;
+                    original+=(r[27]-r[28])*(r[27]-r[28]);
+                    revised+=(current-r[28])*(current-r[28]);
+                    pairs++;
+                    if(r[40]!=pairs||!Near(r[41],original/pairs)||!Near(r[42],revised/pairs))
+                        throw new Exception("Relay scores");
                 }
                 if(r[29]>=0){
                     if(r[24]!=1||r[26]==0||r[9]==0||r[29]!=samples)throw new Exception("Pressure cue");
@@ -3066,6 +3126,8 @@ namespace Tunek
                 }
                 n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
             }
+            Check(shortened>0&&resolved>0,
+                "Röle hesabı yalnız son tarihe kadar bilinen atımları değiştiriyor ve aynı örneklerde ölçülüyor");
             Check(seen>0,"Beklenen basınç ile sinyal maliyeti arasındaki bağ, yalnız biten örneklerle ayrı hesapta doğrulandı");
             Check(lower>0&&higher>0,"Aynı düşüşte teslim anının katkısı önceki örneklerden öğreniliyor, iki yöndeki hatalar da sayılıyor");
             var memory=new PlantarAfferents.PressureMemory();

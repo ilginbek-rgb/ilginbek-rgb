@@ -1,5 +1,6 @@
 # Synthetic point samples only, using the default tissue path in an isolated build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost)
+if ($RelayCost) { $PressureCost = $true }
 if ($PressureCost) { $Cadence = $true }
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -87,6 +88,20 @@ foreach ($plan in $plans) {
             }
             foreach ($name in 'PressureCompared','BeforeMse','BiasMse','PressureMse') {
                 $row[$name] = if ($name -eq 'PressureCompared' -or $row.PressureCompared) {
+                    $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null)
+                }
+            }
+        }
+        if ($RelayCost) {
+            foreach ($name in 'FixedRelays','ExpectedRelays','WithRelays') {
+                $row[$name] = if ($null -ne $cost -and ($name -eq 'FixedRelays' -or $row.CostExamples)) {
+                    $cost.GetType().GetField($name,$flags).GetValue($cost)
+                }
+            }
+            $row.FixedCost = if ($null -ne $cost) { $cost.GetType().GetProperty('FixedCost',$flags).GetValue($cost,$null) }
+            $row.CostCompared = $timing.GetType().GetProperty('Compared',$flags).GetValue($timing,$null)
+            foreach ($name in 'CalibratedMse','WithRelaysMse') {
+                $row[$name] = if ($row.CostCompared) {
                     $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null)
                 }
             }

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ayak dalı bıraktıktan sonra bir atım daha
+
+[Simülasyondaki bir inişte](biology.tr.md#temas-bittikten-sonra-gelen-atım) parmak daldan ayrılmıştı. 21. milisaniyede yolda sinyal kalmamıştı. Yine de model bir röle hücresinin 24. milisaniyede ateşleyeceğini hesaplayabildi. Önceki sinyallerin sinapslarda bıraktığı etki buna yetti.
+
+Hareketli dalda [14.634 tahminin 90'ında](research.tr.md#veri-geldiğinde-maliyetin-ne-kadarı-kesindi) eski tahmin, o anda kesinleşmiş maliyetin altındaydı. Yeni hesap bu alt sınırı her örnekte korudu. Dal üzerindeki 18 dizinin tamamında ortalama hatayı azalttı. Ayrı bir ölçüm düzeninde ise hata arttı. Açık kaynaktaki izleme paneli hataları karşılaştırıyor. Canlı oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Yük taşıyan parmak sessiz kalabilir
 
 Yapay bir temas sırasında ayak modeli [parmakta basıncın süreceğini](biology.tr.md#basınç-sürerken-sinyaller-kesilirse) doğru tahmin etti. Ayrıca 20,15 birimlik duyu sinyali bekledi. Ölçülen maliyet sıfırdı.

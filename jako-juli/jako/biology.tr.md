@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Temas bittikten sonra gelen atım
+
+![18. milisaniyede basınç sıfır. 19. milisaniyede üç sinyal ulaşıyor. Sinaptik girdi azalırken röle 24. milisaniyede eşiği aşıyor.](relay-window.svg)
+
+Grafik [hareketli dal hesabında](tests/Measure-SupportEdge.ps1) 0,875 ms kayma, 2 numaralı sıralama ve 2 numaralı döngüdeki 827. teması gösteriyor. P her milisaniyenin ortalama basıncı. Sürekli basınç kanalında üç sinyal 19. milisaniyede ulaşıyor. Toplam iletkenlik g azalırken röle hücresinin zar gerilimi V yükselmeyi sürdürüyor. Grafik, eşik değerine göre ölçeklenen gerilimi sıfırlamadan hemen önce gösteriyor.
+
+Veriler 21. milisaniyede geldiğinde yolda sinyal yok ve V değeri 0,713. 22. milisaniyede çıkacak yeni bir sinyal en erken 25. milisaniyede ulaşabilir. Bu nedenle [sinaps ve hücre zarı hesabı](src/PlantarAfferents.cs) üç adım sonrasına kadar uzanabiliyor. V değeri 24. milisaniyede 1,084'e ulaşıyor, hücre ateşliyor ve gerilim sıfırlanıyor. Sonraki yükü farklı biçimlerde değiştirdiğimiz 600 yapay devam dizisinde de aynı atım oluştu.
+
+Kalan sürede maliyet oluşturan tek olay bu röle atımıydı. Modeldeki varsayımlarla yarım birimlik harcamayı yerine koymak için 0,000163 J/kg gerekiyor. Toparlanma sonunda ısı değişimi +0,000102 J/kg, su değişimi −0,000010 mg/kg. Tahminler bu dengeye girmiyor.
+
+[Civcivlerin işitme nöronlarında yavaş yanıtların toplandığı görüldü](https://pubmed.ncbi.nlm.nih.gov/7983529/). [Pasifik papağancıkları temasta parmak ve tırnaklarını yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Sinaptik etkinliğin ATP maliyeti var](https://pubmed.ncbi.nlm.nih.gov/24529383/). [İki Avustralya papağanı türünde sıcak ortamda buharlaşma ve metabolizma ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalarda farklı dokular veya türler incelendi. Buradaki gecikme, gerilim eşiği ve maliyet dönüşümleri simülasyon için seçilen sayısal varsayımlar.
+
 ## Basınç sürerken sinyaller kesilirse
 
 [Anlık ölçüm dizisinde](tests/Measure-PressurePoints.ps1) 4 ms aralıklı 380. temasa bakalım. Basınç artışını ileten ilk atım 71. milisaniyede geldi. Ayak modeli 72. milisaniyede basıncın sürmesi için 0,926 tahminini verdi. 76. milisaniyede parmak hâlâ yük taşıyordu. Buna rağmen 72. milisaniyenin hemen ardından 103. milisaniyenin sonuna dek izlediğimiz üç kanalda yeni sinyal yoktu.

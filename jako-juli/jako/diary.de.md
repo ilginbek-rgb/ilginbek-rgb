@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein letzter Impuls nach dem Loslassen
+
+Bei [einer simulierten Landung](biology.de.md#ein-impuls-nach-dem-kontakt) hatte die Zehe den Ast bereits verlassen. Nach 21 ms war kein Signal mehr unterwegs. Trotzdem konnte das Modell berechnen, dass eine Relaiszelle bei 24 ms feuern würde. Die Wirkung früherer Signale an den Synapsen reichte dafür aus.
+
+Bei [90 von 14.634 Vorhersagen](research.de.md#welche-kosten-standen-beim-dateneingang-schon-fest) am bewegten Ast unterschritt die bisherige Schätzung die bereits feststehenden Kosten. Die neue Rechnung hielt die Untergrenze in jedem Fall ein. Sie senkte den mittleren Fehler in allen 18 Reihen am Ast. Bei einer separaten Messfolge stieg er. Die Anzeige im öffentlichen Quellcode vergleicht die Fehler. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Eine belastete Zehe kann still bleiben
 
 Bei einem simulierten Kontakt sagte das Fußmodell richtig voraus, dass [die Zehe weiter Druck spüren würde](biology.de.md#wenn-der-druck-länger-anhält-als-die-impulse). Es erwartete außerdem weitere sensorische Aktivität im Umfang von 20,15 Einheiten. Die gemessenen Kosten lagen bei null.

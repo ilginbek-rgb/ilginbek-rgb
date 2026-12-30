@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A final pulse after the foot let go
+
+In [a simulated landing](biology.md#one-pulse-after-contact) the toe had already left the branch. At 21 ms the queue was empty. Yet the model could tell that a relay cell would fire at 24 ms. Earlier signals had left enough activity at the synapses.
+
+[In 90 of 14,634 forecasts](research.md#how-much-was-already-decided-at-delivery), the earlier estimate was below the cost already implied by the moving branch replay. The new estimate respected that minimum in every case. It improved average accuracy in all 18 branch sequences, though one separate sampling schedule got worse. The observation panel in the public source compares the errors. We left the running session and movement decisions untouched.
+
 ## 30 December 2026 · A toe under load can go quiet
 
 In one synthetic contact, the foot model correctly predicted that [the toe would still carry pressure](biology.md#when-pressure-outlasts-the-pulses). It also expected another 20.15 units of sensory activity. The count was zero.
