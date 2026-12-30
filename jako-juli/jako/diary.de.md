@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was geschieht, wenn der Druck zurückkehrt?
+
+Der Fuß hatte den Kontakt schon verloren, doch [drei weitere Signale standen kurz bevor](biology.de.md#nach-dem-ende-des-drucks). Das öffentliche Modell von Jako rechnet jetzt mit einer Kopie des Gewebe- und Nervenzustands aus, was bei ausbleibendem Druck geschieht. Jeder Fuß lernt, wie stark diese Schätzung zählen soll.
+
+[Vier künstliche Folgen](research.de.md#wenn-derselbe-druck-zurückkehrt) begannen mit derselben Prognose. Als eine zweite Last wiederholt auftrat, gingen die Schätzungen auseinander. Dann ließen wir die zweite Last weg. Acht Kontakte später lag die höchste Prognose noch um 15,76 Einheiten zu hoch. Die Anzeige zeigt die Fehler. Flugentscheidungen und laufende Sitzung blieben unberührt.
+
 ## 30. Dezember 2026 · Ein Signal kommt eine Millisekunde später
 
 Bei [einer simulierten Landung](biology.de.md#eine-millisekunde-später) sank die Annäherungsgeschwindigkeit um weniger als einen Millimeter pro Sekunde. Das erste sensorische Signal kam eine Millisekunde später. Danach sendete der Fuß weniger Signale. Als wir das Messraster verschoben, verschwand der Unterschied in den Gesamtkosten bei 237 von 256 Versätzen.

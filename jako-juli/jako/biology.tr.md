@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basınç kalktıktan sonra
+
+[Hareketli dalda 569. örnekte](tests/ReturnedRailChecks.cs) zaman kayması 0,375 ms, sıra 0, döngü 0. Basınç 19. milisaniyede bitmişti. [Doku ve hücre zarlarının durumunu](src/PlantarAfferents.cs) sıfır yükle ilerlettiğimizde üç sinyal çıktı, üç sinyal ulaştı ve iki röle atımı oluştu. Toplam on sinyal birimi. Önceki tahmin 0,33 iken öğrenilen payla tahmin 9,61 oldu.
+
+[Enerji hesabına](src/HeatWaterBalance.cs) gerçekleşen on birim giriyor. Modeldeki varsayımlara göre toparlanmak için 0,003255 J/kg gerekiyor. Isı 0,002035 J/kg artıyor, net su kaybı 0,000203 mg/kg oluyor. Tahminin kendisi enerji harcatmıyor.
+
+İkinci bir yük bu tahmini bozabilir. Üstteki grafikte en yüksek dönüş hızında iki basınç dalgası görülüyor. 24. milisaniyede yalnızca ilki biliniyor. Altta kesik çizgiler 56. milisaniyeye kadar gözlenen maliyeti, noktalar ikinci dalga gelmeden yapılmış tahminleri gösteriyor. Gölgeli bölümde ikinci yük artık gelmiyor.
+
+![Tahminler aynı noktadan başlıyor, 16 temasta ayrışıyor ve ikinci yük kalktıktan sonraki sekiz temas boyunca sıfırın üzerinde kalıyor.](return-pressure.svg)
+
+[Ördek gagasındaki sinir uçları mekanik uyarının başında ve sonunda yanıt verdi](https://elifesciences.org/articles/84179). [Pasifik papağancıkları dala değerken tutuşlarını yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). Başka deneylerde [sinapslarda ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında sıcakta buharlaşmayla su kaybı](https://pubmed.ncbi.nlm.nih.gov/29440360/) ölçüldü. Dokunma, enerji ve suyla ilgili bu bulgular Afrika grisinin bu yüklere vereceği yanıtı ölçmüyor.
+
 ## Bir milisaniye sonra
 
 ![Basınç artışı kanalı ilk iki koşulda 16, diğer ikisinde 17. milisaniyede ateşleniyor. Şeritler hangi ölçüm anlarında maliyetin değiştiğini gösteriyor.](entry-phase.svg)

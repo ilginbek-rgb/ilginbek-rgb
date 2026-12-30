@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the pressure disappears
+
+In [moving branch case 569](tests/ReturnedRailChecks.cs), offset 0.375 ms, order 0, cycle 0, the load was gone at 19 ms. [Continuing the tissue and membrane states](src/PlantarAfferents.cs) with zero input still produced three emissions, three arrivals and two relay pulses. That adds up to ten signal units. The earlier forecast was 0.33. The learned combination predicted 9.61.
+
+The [balance](src/HeatWaterBalance.cs) uses the ten units actually observed. Under the model assumptions, recovery requires 0.003255 J/kg, adds 0.002035 J/kg of heat and costs a net 0.000203 mg/kg of water. A forecast never spends energy.
+
+A second load can invalidate the estimate. The top strip shows two simulated pressure pulses at the highest return speed. Only the first pulse is available at 24 ms. Below, dashed lines show the cost observed by 56 ms. Dots show estimates made before the second pulse could arrive. Shading starts when the second load stops returning.
+
+![The predictions start together, separate over 16 repeated contacts and stay above zero for eight more contacts after the second load disappears.](return-pressure.svg)
+
+[Duck bill nerve endings responded at the onset and end of mechanical stimulation](https://elifesciences.org/articles/84179). [Pacific parrotlets adjusted their grip on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). Other experiments measured [ATP use at synapses](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative water loss in Australian parrots under heat stress](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies motivate separate questions about touch, energy and water. They do not measure an African grey's response to these loads.
+
 ## One millisecond later
 
 ![At 16 ms the rising channel crosses threshold in the first two conditions. It fires at 17 ms in the other two. The strips show which sampling offsets change the cost.](entry-phase.svg)

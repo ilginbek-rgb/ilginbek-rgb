@@ -413,6 +413,10 @@ namespace Tunek
                     "\n{0} ayak · Aynı tahminlerde ortalama kare hata · Yalnız alt sınır {1:0.00}"+
                     " · Düzeltmenin payını geçmiş hatalardan öğrenince {2:0.00}",
                     foot==0?"Sol":"Sağ",a.MinimumOnlyMse,a.AdaptiveMse);
+                if(a.Compared>0)line+=string.Format(Tr,
+                    "\n{0} ayak · Sonraki basınç sıfır varsayılırsa ortalama kare hata {1:0.00}"+
+                    " · Önceki tahminle eşit pay {2:0.00} · Payı öğrenince {3:0.00}",
+                    foot==0?"Sol":"Sağ",a.ReleasedMse,a.HalfReleaseMse,a.WithReleaseMse);
                 if(a.PressureCompared>0)line+=string.Format(Tr,
                     "\n{0} ayak · Kalan sinyal maliyeti · Aynı {1} tahminde ortalama kare hata"+
                     " · Zamanlama {2:0.00} · Ortalama sapma düzeltilince {3:0.00}"+

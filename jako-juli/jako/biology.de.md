@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach dem Ende des Drucks
+
+Bei [Kontakt 569 auf dem bewegten Ast](tests/ReturnedRailChecks.cs), Versatz 0,375 ms, Reihenfolge 0, Zyklus 0, war der Druck nach 19 ms verschwunden. Beim [Fortrechnen der Gewebe- und Membranzustände](src/PlantarAfferents.cs) ohne weitere Last entstanden noch drei Aussendungen, drei Ankünfte und zwei Impulse der Schaltzellen. Zusammen sind das zehn Signaleinheiten. Die bisherige Prognose betrug 0,33. Mit dem gelernten Anteil ergaben sich 9,61.
+
+Die [Bilanz](src/HeatWaterBalance.cs) berücksichtigt die zehn tatsächlich beobachteten Einheiten. Nach den Modellannahmen benötigt die Erholung 0,003255 J/kg und erzeugt 0,002035 J/kg Wärme. Der Nettowasserverlust beträgt 0,000203 mg/kg. Die Prognose selbst verbraucht keine Energiereserven.
+
+Eine zweite Last kann die Schätzung verfälschen. Oben sind zwei Druckimpulse beim höchsten Rückkehrtempo zu sehen. Bei 24 ms ist nur der erste bekannt. Unten zeigen gestrichelte Linien die bis 56 ms beobachteten Kosten, Punkte die Prognosen vor dem möglichen zweiten Impuls. Im schattierten Teil bleibt die zweite Last aus.
+
+![Die Prognosen beginnen gemeinsam, gehen über 16 Kontakte auseinander und bleiben acht weitere Kontakte nach Wegfall der zweiten Last über null.](return-pressure.svg)
+
+[Nervenendigungen im Entenschnabel reagierten bei Beginn und Ende des mechanischen Reizes](https://elifesciences.org/articles/84179). [Blaugenick-Sperlingspapageien passten den Griff beim Aufsetzen an](https://pubmed.ncbi.nlm.nih.gov/31385573/). Andere Versuche untersuchten [den ATP-Verbrauch an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Wasserverlust durch Verdunstung bei australischen Papageien unter Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Reaktion eines Graupapageis auf diese Lasten wurde damit nicht gemessen.
+
 ## Eine Millisekunde später
 
 ![Der Kanal für Druckanstieg feuert in den ersten beiden Fällen nach 16 ms, in den anderen beiden nach 17 ms. Die Streifen zeigen, bei welchem Versatz sich die Kosten ändern.](entry-phase.svg)

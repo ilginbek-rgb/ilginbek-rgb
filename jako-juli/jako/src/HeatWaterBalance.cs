@@ -928,6 +928,9 @@ namespace Tunek
                 internal int BoundContext;
                 internal long BoundSamples;
                 internal double BoundShare,AdaptiveCost;
+                internal int ReleaseContext,SentIfReleased,ArrivedIfReleased,RelayedIfReleased;
+                internal double IfReleased,ReleaseShare,WithRelease;
+                internal long ReleaseSamples;
                 // Even if the arrival falls outside the window, the
                 // emission itself is still charged inside it.
                 internal bool IncludesFourth {get{return Age<LastEmission;}}
@@ -1071,6 +1074,13 @@ namespace Tunek
             readonly long[] evidence=new long[8];
             internal double MinimumOnlyMse {get;private set;}
             internal double AdaptiveMse {get;private set;}
+            // Distinguish point readings from bin means and use pressure
+            // at delivery, which may have changed since the first pulse.
+            readonly ForecastCalibration[] releaseFits=new ForecastCalibration[4];
+            readonly long[] releaseEvidence=new long[4];
+            internal double ReleasedMse {get;private set;}
+            internal double HalfReleaseMse {get;private set;}
+            internal double WithReleaseMse {get;private set;}
             internal void Interrupt(){Pending=Last=null;}
             // Use the very same pooling and lag weights for every term
             // removed from the historical prediction.
@@ -1084,7 +1094,7 @@ namespace Tunek
             static double Limit(double estimate,int low,int high){
                 return Math.Max(low,Math.Min(high,estimate));
             }
-            internal void Open(PlantarAfferents pads,int foot,long onset,bool loaded){
+            internal void Open(PlantarAfferents pads,int foot,long onset,bool loaded,bool touching){
                 var p=new Estimate{Generation=pads.Generation,Onset=onset,Start=pads.ElapsedMs,Loaded=loaded};
                 var prefix=pads.Committed(foot,Math.Min(Span-p.Age,PlantarAfferents.DelayMs)).Value;
                 p.Incoming=prefix.Arrivals;p.FixedRelays=prefix.Pulses;
@@ -1125,6 +1135,17 @@ namespace Tunek
                 var blend=blends[p.BoundContext];
                 p.BoundShare=blend.Share;
                 p.AdaptiveCost=Math.Max(p.MinimumCost,blend.Predict(p.MinimumOnly,p.WithBounds));
+                // No future sample is available. Model one possible continuation
+                // on copies, including the axons already carrying signals.
+                var tail=pads.IfUnloaded(foot,Span-p.Age).Value;
+                p.SentIfReleased=tail.Emitted;p.ArrivedIfReleased=tail.Arrivals;
+                p.RelayedIfReleased=tail.RelayPulses;
+                p.IfReleased=SensoryCost(tail,false,1,2,0,.5).Value;
+                p.ReleaseContext=(pads.MeanInput?2:0)+(touching?1:0);
+                var release=releaseFits[p.ReleaseContext];
+                p.ReleaseSamples=releaseEvidence[p.ReleaseContext];
+                p.ReleaseShare=release.Share;
+                p.WithRelease=Math.Max(p.MinimumCost,release.Predict(p.AdaptiveCost,p.IfReleased));
                 Pending=p;
             }
             internal void Advance(PlantarAfferents pads,int foot){
@@ -1150,6 +1171,12 @@ namespace Tunek
                     double baseline=p.Actual-p.MinimumOnly,adapted=p.Actual-p.AdaptiveCost;
                     MinimumOnlyMse+=(baseline*baseline-MinimumOnlyMse)/Compared;
                     AdaptiveMse+=(adapted*adapted-AdaptiveMse)/Compared;
+                    double tail=p.Actual-p.IfReleased,half=.5*(adapted+tail),mixed=p.Actual-p.WithRelease;
+                    ReleasedMse+=(tail*tail-ReleasedMse)/Compared;
+                    HalfReleaseMse+=(half*half-HalfReleaseMse)/Compared;
+                    WithReleaseMse+=(mixed*mixed-WithReleaseMse)/Compared;
+                    if(releaseFits[p.ReleaseContext].Learn(p.AdaptiveCost,p.IfReleased,p.Actual,3))
+                        releaseEvidence[p.ReleaseContext]++;
                     if(blends[p.BoundContext].Learn(p.MinimumOnly,p.WithBounds,p.Actual,3))
                         evidence[p.BoundContext]++;
                     EqualMse+=(e*e-EqualMse)/Compared;
@@ -1236,7 +1263,7 @@ namespace Tunek
                 if(now-onset>=SpanMs)return;
                 // Two onsets are at least 33 ticks apart. A delayed rolling
                 // forecast can still be open when the fixed one has ended.
-                Timing.Open(pads,foot,onset,loaded);
+                Timing.Open(pads,foot,onset,loaded,pressure!=0);
                 if(Pending.HasValue)return;
                 var group=split[loaded?1:0];
                 int incoming=pads.DueFromQueue(foot,SpanMs).Value;

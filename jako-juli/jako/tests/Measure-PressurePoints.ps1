@@ -1,5 +1,6 @@
 # Synthetic point samples only, using the default tissue path in an isolated build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost,[switch]$BoundedCost,[switch]$AdditionalRates,[switch]$LearnedCost)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost,[switch]$BoundedCost,[switch]$AdditionalRates,[switch]$LearnedCost,[switch]$ReleaseEstimate)
+if ($ReleaseEstimate) { $LearnedCost = $true }
 if ($AdditionalRates -or $LearnedCost) { $BoundedCost = $true }
 if ($BoundedCost) { $RelayCost = $true }
 if ($RelayCost) { $PressureCost = $true }
@@ -129,6 +130,18 @@ foreach ($plan in $plans) {
                 }
             }
             foreach ($name in 'MinimumOnlyMse','AdaptiveMse') {
+                $row[$name] = if ($row.CostCompared) { $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null) }
+            }
+        }
+        if ($ReleaseEstimate) {
+            foreach ($name in 'ReleaseContext','SentIfReleased','ArrivedIfReleased','RelayedIfReleased',
+                'IfReleased','ReleaseSamples','ReleaseShare','WithRelease') {
+                $row[$name] = if ($null -ne $cost -and ($row.CostExamples -or
+                    $name -notin 'ReleaseSamples','ReleaseShare','WithRelease')) {
+                    $cost.GetType().GetField($name,$flags).GetValue($cost)
+                }
+            }
+            foreach ($name in 'ReleasedMse','HalfReleaseMse','WithReleaseMse') {
                 $row[$name] = if ($row.CostCompared) { $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null) }
             }
         }

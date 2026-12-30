@@ -2671,7 +2671,9 @@ namespace Tunek
                         rows.Add(new[]{(double)pair,speed,nominal,e,packet,gain,mode,t,v,before,
                             p.Onset>0?p.Onset-32:0,p.Onset>0?p.Start-32:0,p.Examples,
                             p.BoundContext,p.BoundSamples,p.BoundShare,p.WithRelays,p.MinimumOnly,
-                            p.WithBounds,p.AdaptiveCost,p.Actual,refill,refill*.625,-refill*.0625});
+                            p.WithBounds,p.AdaptiveCost,p.Actual,refill,refill*.625,-refill*.0625,
+                            p.ReleaseContext,p.SentIfReleased,p.ArrivedIfReleased,p.RelayedIfReleased,
+                            p.IfReleased,p.ReleaseSamples,p.ReleaseShare,p.WithRelease});
                     }
                 }
             }
@@ -2766,7 +2768,10 @@ namespace Tunek
                             p.MinSent,p.MaxSent,p.ExpectedSent,p.MinFourth,p.MaxFourth,p.ExpectedFourth,
                             p.MinimumCost,p.WithBounds,timing.BoundedMse,
                             p.BoundContext,p.BoundSamples,p.BoundShare,p.MinimumOnly,p.AdaptiveCost,
-                            timing.MinimumOnlyMse,timing.AdaptiveMse});
+                            timing.MinimumOnlyMse,timing.AdaptiveMse,
+                            p.ReleaseContext,p.SentIfReleased,p.ArrivedIfReleased,p.RelayedIfReleased,
+                            p.IfReleased,p.ReleaseSamples,p.ReleaseShare,p.WithRelease,
+                            timing.ReleasedMse,timing.HalfReleaseMse,timing.WithReleaseMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -3077,7 +3082,49 @@ namespace Tunek
             }
             Check(verified==5,"Son üç adımda çıkan sinyalin maliyeti var, daha sonra ulaşması aynı aralığa yazılmıyor");
         }
+        static void UnloadedSignalChecks(){
+            var random=new Random(4129);
+            int checkedWindows=0,late=0;
+            var zero=new double[PlantarAfferents.Pads];
+            foreach(bool coupled in new[]{false,true}){
+                var pads=new PlantarAfferents(coupled);
+                if(pads.IfUnloaded(0,1).HasValue)throw new Exception("Missing state");
+                for(int trial=0;trial<32;trial++){
+                    pads.Clear();pads.Observe(0,zero);
+                    int start=36+trial;
+                    for(int t=0;t<start;t++){
+                        var input=new double[PlantarAfferents.Pads];
+                        for(int i=0;i<input.Length;i++)input[i]=random.NextDouble();
+                        if(!pads.ObserveBins(pads.Generation,t,1,new[]{input}))throw new Exception("Input");
+                    }
+                    var predicted=new PlantarAfferents.ReleaseWindow[2,32];
+                    for(int foot=0;foot<2;foot++)for(int n=1;n<=32;n++)
+                        predicted[foot,n-1]=pads.IfUnloaded(foot,n).Value;
+                    if(!pads.ObserveBins(pads.Generation,start,1,Enumerable.Repeat(zero,32).ToArray()))
+                        throw new Exception("Continuation");
+                    for(int foot=0;foot<2;foot++){
+                        var observed=new PlantarAfferents.ReleaseWindow();
+                        double weight=0;
+                        for(int n=1;n<=32;n++){
+                            for(int c=0;c<3;c++){
+                                observed.Include(pads.RawFoot(start+n,foot,c));
+                                weight+=pads.ReleaseTick(start+n,foot,c).Sum;
+                            }
+                            var p=predicted[foot,n-1];
+                            if(p.Emitted!=observed.Emitted||p.Arrivals!=observed.Arrivals||
+                               p.RelayPulses!=observed.RelayPulses||!Near(p.Sum,weight))
+                                throw new Exception("Unloaded preview");
+                            checkedWindows++;
+                        }
+                        if(observed.Emitted>0)late++;
+                    }
+                }
+            }
+            Check(checkedWindows==4096&&late>0,
+                "Sıfır basınçta iki ayağın doku ve sinaps kopyaları 1 ile 32 ms arasında gerçek devamla uyuşuyor");
+        }
         static void EarlyRelayChecks(){
+            UnloadedSignalChecks();
             ShortWindowChecks();
             var random=new Random(4716);
             int snapshots=0,simultaneous=0;
@@ -3131,7 +3178,9 @@ namespace Tunek
                 if(trial==1){interrupted=open;continue;}
                 if(trial==2)Check(open.BoundContext<4&&open.BoundContext==interrupted.BoundContext&&
                     open.Examples==interrupted.Examples&&open.BoundSamples==interrupted.BoundSamples&&
-                    open.BoundShare==interrupted.BoundShare&&open.AdaptiveCost==interrupted.AdaptiveCost,
+                    open.BoundShare==interrupted.BoundShare&&open.AdaptiveCost==interrupted.AdaptiveCost&&
+                    open.ReleaseSamples==interrupted.ReleaseSamples&&open.ReleaseContext<2&&
+                    open.ReleaseShare==interrupted.ReleaseShare&&open.WithRelease==interrupted.WithRelease,
                     "Yarım kesilen temas ağırlığı, örnek sayısını veya sonraki tahmini değiştirmiyor");
                 if(trial>1&&(open.Pressure.Value.Examples!=trial-2||
                     open.Pressure.Value.Fraction!=pressure.Timed))throw new Exception("Unfinished burst learned");
@@ -3152,6 +3201,8 @@ namespace Tunek
                 if(!pads.ObserveBins(pads.Generation,t,1,new[]{load}))throw new Exception("One bin");
             }
             var bin=right.Last.Value;
+            Check(bin.ReleaseContext>=2&&bin.ReleaseSamples==0&&bin.ReleaseShare==.5,
+                "Sıfır yük olasılığına verilen ağırlık başka örnekleme türünden gelmiyor");
             Check(bin.BoundContext>=4&&bin.BoundSamples==0&&bin.BoundShare==.5,
                 "Aralık ortalaması düzeltme payını önceki nokta örneklerinden almıyor");
             Check(!right.Last.Value.Pressure.HasValue&&right.PressureCompared==3,
@@ -3166,6 +3217,9 @@ namespace Tunek
             double original=0,revised=0,bounded=0;
             int one=0,changed=0,priorUpdates=0,up=0,down=0;
             double floorLoss=0,learnedLoss=0;
+            double noLoadLoss=0,halfLoss=0,mixedLoss=0;
+            int noLoadLower=0,noLoadHigher=0;
+            var release=new double[2,3];
             var products=new double[4,3];
             double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
             int n=0,lower=0,higher=0;
@@ -3175,6 +3229,7 @@ namespace Tunek
                     weight=cross=target=squared=rhs=e0=e1=e2=0;samples=0;seen=0;
                     original=revised=bounded=0;pairs=0;
                     floorLoss=learnedLoss=0;Array.Clear(products,0,products.Length);
+                    noLoadLoss=halfLoss=mixedLoss=0;Array.Clear(release,0,release.Length);
                 }
                 if(r[26]>0){
                     double current=r[27]+.5*(r[36]-r[38]);
@@ -3214,6 +3269,24 @@ namespace Tunek
                         products[context,0]+=difference*(r[28]-floor);
                         products[context,1]+=difference*difference;
                         products[context,2]++;
+                    }
+                    int key=(int)r[59]-2;
+                    double noLoad=r[60]+2*r[61]+.5*r[62],change=noLoad-r[56];
+                    double w=Math.Max(0,Math.Min(1,(4.5+release[key,0])/(9+release[key,1])));
+                    double predicted=(1-w)*r[56]+w*noLoad;
+                    noLoadLoss+=Math.Pow(noLoad-r[28],2);
+                    halfLoss+=Math.Pow((r[56]+noLoad)/2-r[28],2);
+                    mixedLoss+=Math.Pow(predicted-r[28],2);
+                    if(noLoad<r[49]||r[63]!=noLoad||r[64]!=release[key,2]||!Near(r[65],w)||
+                       !Near(r[66],predicted)||!Near(r[67],noLoadLoss/pairs)||
+                       !Near(r[68],halfLoss/pairs)||!Near(r[69],mixedLoss/pairs))
+                        throw new Exception("Unloading correction");
+                    if(noLoad<r[28])noLoadLower++;
+                    if(noLoad>r[28])noLoadHigher++;
+                    if(Math.Abs(change)>3e-12){
+                        release[key,0]+=change*(r[28]-r[56]);
+                        release[key,1]+=change*change;
+                        release[key,2]++;
                     }
                     if(!Near(current,estimate))changed++;
                     if(r[7]-r[6]==31&&r[43]==r[44]){
@@ -3255,6 +3328,8 @@ namespace Tunek
                 }
                 n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
             }
+            Check(noLoadLower+noLoadHigher>0,
+                "Basıncın kesilmesi yalnız bir olasılık, ağırlığı önceki sonuçlardan öğreniliyor");
             Check(priorUpdates>0&&up>0&&down>0,
                 "Hareketli dalda düzeltmenin payı, yalnız önceki farklı tahminlerin hatasıyla iki yönde de değişiyor");
             Check(one>0&&changed>0,

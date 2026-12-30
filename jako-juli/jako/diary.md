@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What if the pressure comes back?
+
+The foot had already lost contact, yet [three more signals were about to leave it](biology.md#after-the-pressure-disappears). Jako's public model now follows a copy of the tissue and nerve state forward under zero pressure. Each foot learns how much to trust that estimate.
+
+[Four synthetic sequences](research.md#when-the-same-pressure-comes-back) began with the same prediction. When a second load kept returning, the forecasts separated. Then we removed that second load. Eight contacts later the strongest prediction was still 15.76 units too high. The observation panel reports the errors. The flight controls and live session stayed untouched.
+
 ## 30 December 2026 · A millisecond at the edge of a pulse
 
 In [one simulated landing](biology.md#one-millisecond-later), reducing the closing speed by less than 1 mm/s delayed the first sensory signal by a millisecond. The foot then sent fewer signals. When we shifted the sampling grid, the difference in total cost disappeared at 237 of 256 offsets.

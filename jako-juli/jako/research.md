@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the same pressure comes back
+
+The forecast ends 32 ms after the first rising relay pulse. At delivery, a copy of the foot receives zero pressure until that deadline. Tissue relaxation, membrane resets and signals in transit still count. Each foot learns the weight of this estimate from completed errors, separately for point samples and interval means, and for pressure present or absent at delivery. An interruption discards the pending forecast. The copy cannot move the foot.
+
+In a separate checks build, use `-ChecksFolder <build> -ReleaseEstimate` on [branches](tests/Measure-SupportEdge.ps1) or [point samples](tests/Measure-PressurePoints.ps1). Add `-AdditionalRates` for the extra intervals. Use `-ReleaseTransfer` alone with the build path on branches for [the entry comparison](#first-contact-after-a-change-of-speed). The table shows mean squared error for rows with `CostExamples > 0`.
+
+| Input | Scored | Earlier | No more load | Equal weights | Learned weight |
+|---|---:|---:|---:|---:|---:|
+| Moving branch | 14634 | 3.897 | 1.380 | 1.498 | 0.982 |
+| Six sampling schedules | 2700 | 95.914 | 97.063 | 83.381 | 81.072 |
+| Three additional intervals | 917 | 100.820 | 91.664 | 80.662 | 78.401 |
+| Changed entry, both factors, immediate | 196 | 5.775 | 0.000 | 1.444 | 0.421 |
+
+On branches the learned estimate improved on the earlier one in 9127 cases and worsened in 199. All 11,382 scored cases with pressure already absent stayed unloaded. A perfect score on those cases cannot tell us what happens if pressure returns.
+
+Following *The Alex Studies* and [Pepperberg's use of new examples with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/), we kept the first forecast separate from later adaptation. Run [the return check](tests/Measure-PressureReturn.ps1) with `-ChecksFolder <build>`. Each sequence starts with the same 24 contacts. The first forecast is 0.053 in all four. In trials 1 to 16, a second load either stays absent or starts 4.375 ms after the forecast at 0.18, 0.27 or 0.36 m/s. The observed costs are 0, 9.5, 19 and 28.5.
+
+[Trials 17 to 24](biology.md#after-the-pressure-disappears) all have zero remaining cost. In the fastest series the forecast falls from 20.77 to 15.76. The weight on zero further load stays at zero throughout those eight trials. That slow adjustment is a limitation of the model. Reusing the same pressure curves tests adaptation to a change in timing and load. It gives no measure of a bird's conceptual abilities.
+
 ## First contact after a change of speed
 
 The [cost estimate](src/HeatWaterBalance.cs) now blends the minimum correction and the separate component corrections described [below](#when-does-a-tighter-bound-help). Each foot learns separate weights for point readings and interval means, pressure present or absent at onset, and whether a new event is already certain. The weight starts at one half. Only complete forecasts whose alternatives differ update it, after scoring. Interruptions discard pending forecasts.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Basınç geri gelirse ne olur?
+
+Ayak daldan ayrılmıştı ama [üç sinyal daha göndermek üzereydi](biology.tr.md#basınç-kalktıktan-sonra). Jako'nun açık kaynak modeli artık basınç sıfır kalırsa ne olacağını doku ve sinirlerin o anki durumunun bir kopyası üzerinde hesaplıyor. Her ayak bu tahmine ne kadar güveneceğini ayrı öğreniyor.
+
+[Dört yapay dizide](research.tr.md#aynı-basınç-geri-geldiğinde) ilk tahmin aynıydı. İkinci yük tekrarlandıkça tahminler ayrıştı. Sonra ikinci yükü kaldırdık. Sekiz temas sonra en yüksek tahmin hâlâ 15,76 birim fazlaydı. İzleme paneli hataları gösteriyor. Uçuş kararlarına ve canlı oturuma dokunmadık.
+
 ## 30 Aralık 2026 · Bir milisaniye geç gelen sinyal
 
 [Bir iniş örneğinde](biology.tr.md#bir-milisaniye-sonra) dala yaklaşma hızı saniyede bir milimetreden az düşünce ilk duyu sinyali bir milisaniye gecikti. Ardından ayak daha az sinyal gönderdi. Ölçüm anını kaydırdığımızda toplam maliyetteki fark 256 konumun 237'sinde kayboldu.

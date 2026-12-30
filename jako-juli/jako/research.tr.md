@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı basınç geri geldiğinde
+
+Tahmin süresi artış kanalının ilk röle atımından 32 ms sonra bitiyor. Veri ulaştığında ayağın durumunu kopyalıyoruz. Kopyada kalan süre boyunca basınç sıfır. Doku gevşemesi, hücrelerin sıfırlanması ve yoldaki sinyaller hesaba katılıyor. Her ayak bu tahminin payını tamamlanan örneklerin hatalarından öğreniyor. Nokta ölçümleri ve aralık ortalamaları ile veri ulaştığında basınç olup olmaması ayrı değerlendiriliyor. Kesintide açık tahmin atılıyor. Kopya ayağı hareket ettiremiyor.
+
+Ayrı doğrulama derlemesinde [dal](tests/Measure-SupportEdge.ps1) veya [nokta ölçümü](tests/Measure-PressurePoints.ps1) betiğini `-ChecksFolder <derleme> -ReleaseEstimate` ile çalıştırın. Ek aralıklar için `-AdditionalRates` ekleyin. [Giriş karşılaştırması](#hız-değiştikten-sonraki-ilk-temas) için dal betiğine derleme yoluyla birlikte yalnızca `-ReleaseTransfer` verin. Tablo `CostExamples > 0` olan satırlarda ortalama kare hatayı gösteriyor.
+
+| Girdi | Tahmin | Önceki | Sonraki yük sıfır | Eşit pay | Öğrenilen pay |
+|---|---:|---:|---:|---:|---:|
+| Hareketli dal | 14634 | 3,897 | 1,380 | 1,498 | 0,982 |
+| Altı örnekleme düzeni | 2700 | 95,914 | 97,063 | 83,381 | 81,072 |
+| Üç ek ölçüm aralığı | 917 | 100,820 | 91,664 | 80,662 | 78,401 |
+| Zaman ve hız değişti, anında teslim | 196 | 5,775 | 0,000 | 1,444 | 0,421 |
+
+Hareketli dalda öğrenilen pay önceki tahmine göre 9.127 örnekte hatayı azalttı, 199 örnekte artırdı. Ölçüm geldiğinde basıncın bitmiş olduğu 11.382 örneğin hiçbirinde yük geri gelmedi. Bu grupta sıfır yük varsayımının hatasız çıkması, basınç geri geldiğinde ne olacağını göstermiyor.
+
+*The Alex Studies* ve [Pepperberg'in Alex'e yeni örnekler sunduğu çalışmayı](https://pubmed.ncbi.nlm.nih.gov/1935007/) izleyerek ilk tahmini sonraki uyumdan ayrı inceledik. [Geri dönüş betiğini](tests/Measure-PressureReturn.ps1) `-ChecksFolder <derleme>` ile çalıştırın. Her dizi aynı 24 temasla başlıyor. Ardından dört dizide de ilk tahmin 0,053. İlk 16 denemede ikinci yük ya hiç gelmiyor ya da tahminden 4,375 ms sonra 0,18, 0,27 veya 0,36 m/s hızla geliyor. Gözlenen maliyetler sırasıyla 0, 9,5, 19 ve 28,5.
+
+[17. denemeden 24. denemeye kadar](biology.tr.md#basınç-kalktıktan-sonra) kalan maliyet her seferinde sıfır. En hızlı dizide tahmin 20,77'den 15,76'ya iniyor. Bu sekiz denemede sıfır yük tahmininin payı sıfırda kalıyor. Bu yavaş uyum modelin bir eksikliği. Aynı basınç eğrileriyle yapılan bu karşılaştırma zamanlama ve yük değişimine uyumu sınar. Bir kuşun kavram öğrenme yeteneğini ölçmez.
+
 ## Hız değiştikten sonraki ilk temas
 
 [Maliyet tahmini](src/HeatWaterBalance.cs) artık [aşağıdaki](#alt-sınır-tahmini-ne-zaman-iyileştiriyor) iki düzeltmeyi birleştiriyor. Her ayak, nokta ölçümü ve aralık ortalaması için ayrı ağırlıklar öğreniyor. Hesap ayrıca ilk atımda basınç olup olmadığına ve yeni bir olayın kesinleşip kesinleşmediğine göre ayrılıyor. Pay yarıdan başlıyor. İki tahmin farklıysa ve süre tamamlandıysa hata hesaplandıktan sonra güncelleniyor. Kesinti olursa açık tahmin atılıyor.

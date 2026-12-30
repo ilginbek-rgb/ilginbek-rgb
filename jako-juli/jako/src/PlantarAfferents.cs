@@ -191,6 +191,49 @@ namespace Tunek
                 return w;
             }
         }
+        // A hypothetical zero load from the next bin. Copy one channel
+        // of a digit at a time so this needs no per-forecast heap arrays.
+        // The membranes, tissue and pending signals all keep evolving.
+        struct UnloadedPad {
+            double skin,slow;
+            Cell sensor;
+            Synapse terminal;
+            internal UnloadedPad(PlantarAfferents source,int pad,int channel){
+                skin=source.strain[pad];slow=source.reference[pad];
+                sensor=source.sensors[pad*Channels+channel];
+                terminal=source.terminals[pad*Channels+channel];
+            }
+            internal double Advance(bool coupled,int channel,ref ReleaseWindow w){
+                Deform(0,ref skin,ref slow,coupled);
+                bool fired=sensor.StepCurrent(PadDrive(channel,skin,slow));
+                if(fired)w.Emitted++;
+                double weight=terminal.Advance(fired);
+                if(weight>0)w.Arrivals++;
+                w.Sum+=weight;
+                return terminal.Conductance;
+            }
+        }
+        // Only the three fixed channels priced by BurstTiming. This is
+        // neither a guaranteed minimum nor a command to release a grip.
+        internal ReleaseWindow? IfUnloaded(int foot,int length){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            if(length<1||length>HeatWaterBalance.BurstMemory.SpanMs)
+                throw new ArgumentOutOfRangeException("length");
+            if(!valid||ElapsedMs==0)return null;
+            var w=new ReleaseWindow();
+            for(int d=foot*Toes;d<(foot+1)*Toes;d++)for(int c=0;c<3;c++){
+                var a=new UnloadedPad(this,3*d,c);
+                var b=new UnloadedPad(this,3*d+1,c);
+                var z=new UnloadedPad(this,3*d+2,c);
+                var cell=relay[d*Channels+c];
+                for(int t=0;t<length;t++){
+                    double drive=a.Advance(coupled,c,ref w)+b.Advance(coupled,c,ref w)+
+                        z.Advance(coupled,c,ref w);
+                    if(cell.StepCurrent(drive))w.RelayPulses++;
+                }
+            }
+            return w;
+        }
         // At time t, the earliest new emission is t+1. It cannot reach
         // a relay before t+1+DelayMs. A copy therefore resolves the
         // next DelayMs steps exactly, conditional on continued sampling.

@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn derselbe Druck zurückkehrt
+
+Das Zeitfenster endet 32 ms nach dem ersten Impuls der Schaltzelle für Druckanstieg. Bei Dateneingang erhält eine Kopie des Fußes bis zu dieser Frist keinen weiteren Druck. Das Gewebe entspannt sich, Membranen setzen sich zurück und Signale unterwegs treffen ein. Jeder Fuß lernt das Gewicht dieser Schätzung aus abgeschlossenen Beobachtungen. Er unterscheidet Punktmessungen von Intervallmitteln und vorhandenen von fehlendem Druck bei Dateneingang. Bei Unterbrechung verfällt die offene Prognose. Die Kopie kann den Fuß nicht bewegen.
+
+In einer separaten Prüfversion das Skript für [Äste](tests/Measure-SupportEdge.ps1) oder [Punktmessungen](tests/Measure-PressurePoints.ps1) mit `-ChecksFolder <Build> -ReleaseEstimate` ausführen. Für weitere Intervalle `-AdditionalRates` ergänzen. Für den [Vergleich beim Aufsetzen](#erster-kontakt-nach-einem-tempowechsel) im Astskript neben dem Pfad nur `-ReleaseTransfer` verwenden. Die Tabelle zeigt mittlere quadratische Fehler für Zeilen mit `CostExamples > 0`.
+
+| Eingang | Prognosen | Bisher | Keine weitere Last | Gleiche Anteile | Gelernter Anteil |
+|---|---:|---:|---:|---:|---:|
+| Bewegter Ast | 14634 | 3,897 | 1,380 | 1,498 | 0,982 |
+| Sechs Messfolgen | 2700 | 95,914 | 97,063 | 83,381 | 81,072 |
+| Drei weitere Intervalle | 917 | 100,820 | 91,664 | 80,662 | 78,401 |
+| Zeit und Tempo geändert, sofortige Übermittlung | 196 | 5,775 | 0,000 | 1,444 | 0,421 |
+
+Beim bewegten Ast sank der Fehler gegenüber der bisherigen Prognose in 9127 Fällen und stieg in 199. In allen 11.382 Fällen ohne Druck bei Dateneingang blieb die Last aus. Ein fehlerfreies Ergebnis für diese Gruppe sagt wenig über die Rückkehr des Drucks aus.
+
+Wie in *The Alex Studies* und [Pepperbergs Untersuchung mit neuen Beispielen für Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) trennten wir die erste Prognose von späterer Anpassung. Den [Rückkehrvergleich](tests/Measure-PressureReturn.ps1) mit `-ChecksFolder <Build>` ausführen. Jede Folge beginnt mit denselben 24 Kontakten. Danach beträgt die erste Prognose in allen vier Fällen 0,053. In den ersten 16 Durchläufen bleibt die zweite Last aus oder setzt 4,375 ms nach der Prognose mit 0,18, 0,27 oder 0,36 m/s ein. Die beobachteten Kosten sind 0, 9,5, 19 und 28,5.
+
+[In den Durchläufen 17 bis 24](biology.de.md#nach-dem-ende-des-drucks) betragen die Restkosten jeweils null. Bei der schnellsten Folge fällt die Prognose von 20,77 auf 15,76. Das Gewicht der Schätzung ohne weitere Last bleibt in diesen acht Durchläufen bei null. Diese langsame Anpassung zeigt eine Grenze des Modells. Die Messfolgen erlauben keine Aussage zum Begriffslernen eines Vogels.
+
 ## Erster Kontakt nach einem Tempowechsel
 
 Die [Kostenschätzung](src/HeatWaterBalance.cs) verbindet jetzt die [weiter unten](#wann-hilft-eine-engere-grenze) beschriebenen Korrekturen. Jeder Fuß lernt getrennte Gewichte für Punktmessungen und Intervallmittel, für vorhandenen oder fehlenden Druck beim ersten Impuls und dafür, ob ein weiteres Ereignis schon feststeht. Der Anteil beginnt bei der Hälfte. Nur abgeschlossene Prognosen mit unterschiedlichen Alternativen ändern ihn nach der Bewertung. Bei Unterbrechung verfällt die offene Prognose.
