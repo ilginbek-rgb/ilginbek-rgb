@@ -1294,11 +1294,25 @@ namespace Tunek
             double duration=Math.Min(h,Math.Sqrt(2*(hi-y)/limit));
             return y-limit*extra*(duration+.5*extra);
         }
-        static double[][] DelayedChangeRows(){
+        // After removing nominal drift, the perturbation starts with zero
+        // velocity. For a fixed final velocity the largest displacement
+        // puts +limit first and -limit in the last q seconds, because earlier
+        // acceleration has greater weight. Thus even a reversal is covered.
+        static double ReversalFloor(double lo,double hi,double lowerReport,double h,double extra,double limit){
+            if(!(h>0&&extra>=0&&limit>0&&lo<=hi))throw new ArgumentException("Reversal interval");
+            double span=.5*limit*h*h;
+            double y=Math.Max(lowerReport,lo-span);
+            if(!(y<=hi+span))throw new ArgumentException("Inconsistent report");
+            double q=Math.Min(h,Math.Sqrt((hi+span-y)/limit));
+            return y+limit*extra*(h-2*q-.5*extra);
+        }
+        static double[][] DelayedChangeRows(){return ChangeScheduleRows(false);}
+        static double[][] ReversalRows(){return ChangeScheduleRows(true);}
+        static double[][] ChangeScheduleRows(bool reverse){
             var rows=new List<double[]>();
             foreach(var r in AfterReportRows()){
                 int hz=(int)r[1];double h=1.0/hz;
-                if(r[12]<=h)continue;
+                if(r[12]<=h||(reverse&&r[7]==0))continue;
                 double side=r[0],grid=r[2],speed=r[3],a=r[4],gap=r[6],delta=r[7];
                 Func<double,double> read=x=>grid>0?side*Math.Round(side*x/grid)*grid:x;
                 var rail=new double[hz/10+1];var bird=new double[rail.Length];
@@ -1312,7 +1326,8 @@ namespace Tunek
                     int k=i*hz/20;
                     past[i]=rail[k]-bird[k]-40;
                 }
-                foreach(double lag in new[]{0,1,2,3,3.7,4,5,6,7,7.3,8,9,10}){
+                foreach(double lag in new[]{0,1,2,3,3.7,4,5,6,7,7.3,7.36,8,9,10}){
+                    if(!reverse&&lag==7.36)continue;
                     double extra=lag*.001,at=h+extra;
                     double top=PointCeiling(bird,hz,grid,at);
                     double nominal=2*at-100*at*at;
@@ -1320,7 +1335,9 @@ namespace Tunek
                         // The onset and true acceleration enter the synthetic
                         // measurement and score only, never the estimate.
                         double onset=.25*step*h,q=h-onset;
-                        double next=read(40+gap+2*h-100*h*h+.5*delta*q*q);
+                        double first=reverse?delta:0,changeAtSwitch=reverse?-2*delta:delta;
+                        double next=read(40+gap+2*h-100*h*h+
+                            .5*first*h*h+.5*changeAtSwitch*q*q);
                         double high,low;
                         var b=FirstChange(rail,next,hz,grid,out high,out low);
                         if(!b.Valid)throw new Exception("Inconsistent report");
@@ -1331,7 +1348,12 @@ namespace Tunek
                             high+nominal+.5*b.Low*at*at-top-40);
                         double y=next-(2*h-100*h*h)-grid*.5-1e-10;
                         double floor=DelayedFloor(low,high,y,h,extra,400)+nominal-top-40;
-                        double remaining=gap-speed*at+.5*a*at*at+.5*delta*(at-onset)*(at-onset);
+                        if(reverse){
+                            old=floor;
+                            floor=ReversalFloor(low,high,y,h,extra,400)+nominal-top-40;
+                        }
+                        double remaining=gap-speed*at+.5*(a+first)*at*at+
+                            .5*changeAtSwitch*(at-onset)*(at-onset);
                         rows.Add(new[]{side,(double)hz,grid,speed,a,r[5],delta,lag,step*.25,at,
                             old,floor,remaining,available?1:0,available&&old>0?1:0,available&&floor>0?1:0});
                     }
@@ -1339,7 +1361,30 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void ReversalChecks(){
+            var rows=ReversalRows();
+            int overstated=0,late=0,prior=0,accepted=0;
+            foreach(var r in rows){
+                if(r[10]>r[12]+1e-9)overstated++;
+                if(r[14]==1){prior++;if(r[12]<=0)late++;}
+                if(r[15]==1)accepted++;
+                if(r[11]>r[12]+1e-9||r[15]==1&&r[12]<=0)
+                    throw new Exception("Reversal bound "+string.Join(" ",r));
+            }
+            Check(rows.Length==25200&&overstated==3128&&late==4&&prior==8456&&accepted==8428,
+                "Dal ivmesi işaret değiştirince 25.200 hesapta kalan mesafenin alt sınırı geç kalmış dört öneriyi eliyor");
+            double h=.0125,extra=.00736;
+            bool rejected=false;
+            try { ReversalFloor(0,0,1,h,extra,400); }
+            catch(ArgumentException){rejected=true;}
+            Check(rejected&&Near(ReversalFloor(0,0,0,h,extra,400),
+                400*h*(1-Math.Sqrt(2))*extra-200*extra*extra)&&
+                Near(ReversalFloor(0,0,-1,h,extra,400),-200*(h+extra)*(h+extra))&&
+                Near(ReversalFloor(0,0,200*h*h,h,extra,400),200*h*h+400*h*extra-200*extra*extra),
+                "İki ölçümde konum farkı sıfırken hız farkı kalabiliyor, erişilemez ölçüm reddediliyor");
+        }
         static void DelayedChangeChecks(){
+            ReversalChecks();
             var rows=DelayedChangeRows();
             int bad=0,late=0,kept=0,added=0,dropped=0;
             foreach(var r in rows){

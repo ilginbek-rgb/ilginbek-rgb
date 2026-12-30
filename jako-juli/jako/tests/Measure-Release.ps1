@@ -1,16 +1,16 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase,[switch]$PressurePhase)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase,[switch]$PressurePhase,[switch]$FootPhase)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase,$PressurePhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($PressurePhase) { 'PressurePhaseRows' } elseif ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase,$PressurePhase,$FootPhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($FootPhase) { 'FootPhaseRows' } elseif ($PressurePhase) { 'PressurePhaseRows' } elseif ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($PressurePhase) {
-        [pscustomobject]@{
+    if ($FootPhase -or $PressurePhase) {
+        $result = [ordered]@{
             PeriodMs = [int]$row[0]
             OffsetMs = [int]$row[1]
             ActivityDependent = [bool]$row[2]
@@ -26,6 +26,13 @@ foreach ($row in $probe.Invoke($null, @())) {
             StoredJPerKg = $row[12]
             WaterChangeMgPerKg = $row[13]
         }
+        if ($FootPhase) {
+            $result.LeftSpikes = [int]$row[14]
+            $result.RightSpikes = [int]$row[15]
+            $result.BilateralMs = [int]$row[16]
+            $result.PeakCostPerTick = $row[17]
+        }
+        [pscustomobject]$result
         continue
     } elseif ($DigitPhase) {
         [pscustomobject]@{

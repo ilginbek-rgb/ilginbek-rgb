@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki ayak aynı anda mı hissetti?
+
+[Ayak paneli](biology.tr.md#her-ayakta-aynı-sayıda-atım) artık tek ayakta iki parmağın birlikte yanıt vermesiyle iki ayağın aynı anda yanıt vermesini ayırıyor. Bir örnekte her ayakta 14 atım vardı. Sağ ayağa gelen basıncın zamanını kaydırınca iki ayağın birlikte yanıt verdiği süre 14 milisaniyeden sıfıra indi.
+
+Ayrıca 32 durumda daha [sözcükle nesnenin görünüşü arasındaki doğrulanmış bağı koruduk](research.tr.md#sözcük-başladığında-görüntü-kaç-saniyelikti). Ayrı bir [hareketli dal hesabında](research.tr.md#ek-ivme-iki-ölçüm-arasında-yön-değiştirirse) ek ivmenin tersine dönmesini de ele aldık. Yapay girdiler kullandık. Çalışan kuşlara dokunmadık.
+
 ## 30 Aralık 2026 · Nesne gözden kaybolunca sözcükle bağına ne oluyor?
 
 Sözcükten önce çekilen bir karenin işlenmesi bazen nesne gözden kaybolduktan sonra bitiyordu. Bu gecikme, sözcükle [nesnenin görünüşü arasındaki bağı](research.tr.md#sözcük-başladığında-nesnenin-görünüşü) silebiliyordu. Dört durumda önceki kanıtı koruduk. Diğer 76 sonuç aynı kaldı.

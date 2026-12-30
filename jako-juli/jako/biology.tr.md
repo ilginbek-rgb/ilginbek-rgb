@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her ayakta aynı sayıda atım
+
+[Önceki basınç karşılaştırmasında](#aynı-toplam-yük-altında-iki-parmak-yastığı) iki ayak aynı sinyalleri alıyordu. Bu kez her ayaktaki iki parmak yastığına uygulanan basıncı birlikte artırıp azalttık. Yalnız sağ ayaktaki basıncın zamanını kaydırdık. [Ayak paneli](src/CareReading.cs) bir milisaniyeyi ortak saymak için her iki tarafta da en az bir ara nöronun atım üretmesini arıyor. Tek ayakta birden çok atım olması yetmiyor.
+
+![Her ayakta A modelinde dört, B modelinde on dört atım var. Gecikme sıfırken hepsi aynı anda, 99 ms olduğunda hepsi ayrı zamanlarda.](foot-overlap.svg)
+
+Üstteki yeşil noktalar sol ayağı, alttaki turuncu noktalar sağ ayağı gösteriyor. Dikey çizgiler aynı ana denk gelen atımları birleştiriyor. Sağ sütunda ortak milisaniye sayısı var. A sabit, B etkinliğe bağlı toparlanmayı ayrı ayrı hesaplıyor. Grafik 128 ms’lik döngülerle geçen 750 ms’nin son 250 ms’sini gösteriyor.
+
+| Sağ ayak gecikmesi, B modeli | Atım görülen ms | Ortak ms | Bir ms’de en yüksek maliyet | Depolanan ısı, J/kg | Net su, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 14 | 14 | 9,564 | 0,275494 | +0,010999 |
+| 99 ms | 28 | 0 | 8,996 | 0,275501 | +0,011000 |
+
+İki durumda da 108 sinyal çıktı, 112 sinyal ulaştı. İlk ve son ara nöron atımları 13. ve 250. milisaniyedeydi. En yüksek anlık maliyet azalırken toplam harcama biraz arttı. Salım ağırlıkları da değişti. Her milisaniyede ve tüm aralıkta [aynı varsayımsal maliyetleri](src/HeatWaterBalance.cs) model birimleriyle kullandık.
+
+[240 diziyi `-FootPhase` ile incele](tests/Measure-Release.ps1). Döngü süresi, basınç toplamı ve giriş sayıları eşleşen 49 çiftin 29’unda iki modeldeki toplam atım sayıları da eşleşti. Bu 29 çiftin 16’sında en az bir modelde ortak milisaniye sayısı farklıydı. [Sevda papağanlarında kavrama kuvveti](https://pubmed.ncbi.nlm.nih.gov/36106504/) ve [iki Avustralya papağanı türünde ısı ve su alışverişi](https://pubmed.ncbi.nlm.nih.gov/29440360/) ölçüldü. Bu çalışmalar Afrika grisinin ayak sinirleri için buradaki sayısal değerleri vermiyor.
+
 ## Aynı toplam yük altında iki parmak yastığı
 
 Her ayakta iki parmak yastığından birine gelen basıncın zamanını kaydırdık. İki basınç da 0,1 ile 0,9 arasında üçgen dalga biçiminde değişti. 750 ms süren hesabın son 250 ms’sinde aşağıdaki iki örneğin de basınç toplamı 499,4 oldu. 112 sinyal çıktı, 116 sinyal ulaştı. Gelenler arasında ölçüm aralığından önce yola çıkanlar da olabiliyor.

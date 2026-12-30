@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük başladığında görüntü kaç saniyelikti?
+
+[Tek nesne çalışmasında](#sözcük-başladığında-nesnenin-görünüşü) iki durumda kanıt hâlâ kayboluyordu. Sözcük başladığında güncel olan karenin süresi, bakış çevrilmeden önce dolabiliyordu. Ayrıca art arda geciken iki kare birbirinin aynısı olsa bile ilk kare son ölçüm zamanını değiştiriyor, ikinci kare önceki gözlemden kopuk görünüyordu.
+
+[Sözcük belleği](src/LanguageMemory.cs) önceden doğrulanmış bir bağ için görüntünün yaşını sözcük başladığı anda değerlendiriyor. Ayrı bir zaman kaydı, ölçümlerin hangi ana kadar aynı kaldığını gösteriyor. İlk gözlemin zamanı ve sesin eşleşebileceği aralık sabit kalıyor. Geciken görüntü nesneyi yeniden görünür hâle getirmiyor.
+
+| Aynı görüntünün geç ulaştığı durumlar | Önceden korunan | Şimdi korunan |
+|---|---:|---:|
+| Tek kare, görüş ilk 500 ms içinde kesildi | 8/8 | 8/8 |
+| Tek kare, görüş 500 ms geçtikten sonra kesildi | 0/12 | 12/12 |
+| İki kare, ilki görüş kesilmeden önce ulaştı | 0/20 | 20/20 |
+
+[736 durumu `-OpeningAge` ile incele](tests/Measure-SightForecast.ps1). Bu 32 satırda yalnızca iki görsel ağırlık değişti. Nesnenin görünmediği 308 gecikmeli kontrolde iki ağırlık da sıfırda kaldı. Diğer 20 kontrolde konumu değişen yüzey görüş alanında kaldı. Ses her durumda bir kez sayıldı. Nesnenin kimliğiyle özelliklerini ayrı değerlendirme fikri [*The Alex Studies* kitabının dördüncü bölümüne](https://ereader.perlego.com/1/book/1812692/10) ve [Alex’le yapılan özellik çalışmasına](https://pubmed.ncbi.nlm.nih.gov/1395498/) dayanıyor. Burada yalnızca zamanlama tutarlılığını ölçüyoruz.
+
+## Ek ivme iki ölçüm arasında yön değiştirirse
+
+[Önceki hesapta](#dalın-ivmesi-iki-ölçüm-arasında-değişirse) dalın ivmesindeki değişim başladıktan sonra sabit kalıyordu. Şimdi ek ivme −400 ile +400 piksel/sn² arasında işaret değiştirebiliyor. Bunlar sayısal varsayımlar. [Sevda papağanlarının sallanan tüneğe inişi](https://pubmed.ncbi.nlm.nih.gov/40260591/) soruyu ele almak için karşılaştırma sağlıyor.
+
+Dal tahmin edilen konuma dönse bile hızı farklı olabilir. Aynı son hız için en büyük yer değiştirme, önce hızlanıp en sonda yavaşlayınca elde ediliyor. Bu uç durum, ölçülen konumla uyumlu en büyük hız kaybını sınırlıyor. Ölçüm ulaşana kadar geçen sürede de en güçlü yavaşlamayı hesaba katıyoruz.
+
+İlk 13 gecikme süresinde eski hesap kalan mesafeyi 2.848 kez fazla buldu ama geç gelen hiçbir güncellemeyi kabul etmedi. Geçiş anına yakın **7,36 ms** gecikmeyi de ekledik. 80 Hz’de ek ivme tahminden 3,125 ms sonra yön değiştirince eski hesap 0,00417 piksel kaldığını gösterdi. Oysa nokta sınırı 0,00121 piksel geçmişti.
+
+[25.200 durumu `-Reversal` ile incele](tests/Measure-SupportEdge.ps1). Toplam 14 gecikme süresinde fazla hesaplanan mesafe sayısı 3.128’den sıfıra indi. Yeni hesap önceden kabul edilen 8.456 güncellemenin 8.428’ini korudu. Geç gelen dört güncellemeyle birlikte zamanında gelen 24 güncellemeyi de eledi. Bu karşılaştırma yalnızca geometri hesabında yapıldı. Uçuş denetimi değişmedi.
+
 ## Sözcük başladığında nesnenin görünüşü
 
 [*The Alex Studies* kitabının dördüncü bölümünde](https://ereader.perlego.com/1/book/1812692/10) renk ve şekil ayrı ayrı ele alınıyor. [Alex’le yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/1395498/) iki özellik yedi nesneden birini tanımlıyor, soru üçüncü özelliği soruyordu. Biz daha temel bir koşula baktık. Tek bir nesne açıkça görünmüşse gözden kaybolduğunda sözcükle görünüşü arasındaki bağ korunuyor mu?

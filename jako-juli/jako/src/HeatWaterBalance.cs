@@ -482,14 +482,10 @@ namespace Tunek
         // supply rate. The maximum is taken before the current tick refills.
         internal double? MinimumReserveJ {get;private set;}
         internal double? PeakDemandSeconds {get;private set;}
-        HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
-            bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
-            double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null,
-            double? arrivalLoad=null){
-            Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
-            Validate(energyJPerMl,"energyJPerMl");
-            if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
-            Validate(waterMgPerMl,"waterMgPerMl");
+        // Instantaneous peaks and integrated budgets share the same cost.
+        // Aggregate simultaneous events from the selected feet first.
+        internal static double? SensoryCost(PlantarAfferents.ReleaseWindow? observed,bool activity,
+            double emitJ,double arrivalJ,double releaseJ,double relayJ,double? arrivalLoad=null){
             Validate(emitJ,"emitJ");Validate(arrivalJ,"arrivalJ");
             Validate(releaseJ,"releaseJ");Validate(relayJ,"relayJ");
             if(!observed.HasValue)return null;
@@ -502,7 +498,19 @@ namespace Tunek
             // The optional multi-tick cost affects energy only. Keep the
             // actual arrival count for validating release and relay events.
             Validate(arrivalLoad,"arrivalLoad");
-            double joules=Finite(emitJ*w.Emitted+arrivalJ*(arrivalLoad??w.Arrivals)+releaseJ*sum+relayJ*relay).Value;
+            return Finite(emitJ*w.Emitted+arrivalJ*(arrivalLoad??w.Arrivals)+releaseJ*sum+relayJ*relay).Value;
+        }
+        HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
+            bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
+            double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null,
+            double? arrivalLoad=null){
+            Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
+            Validate(energyJPerMl,"energyJPerMl");
+            if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
+            Validate(waterMgPerMl,"waterMgPerMl");
+            double? expense=SensoryCost(observed,activity,emitJ,arrivalJ,releaseJ,relayJ,arrivalLoad);
+            if(!expense.HasValue)return null;
+            double joules=expense.Value;
             double input=joules,debt=UnreplenishedJ;
             if(reserve!=null){
                 if(joules>reserve.CapacityJ-UnreplenishedJ)return null;

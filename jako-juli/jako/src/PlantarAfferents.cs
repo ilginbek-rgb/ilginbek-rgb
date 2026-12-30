@@ -199,8 +199,21 @@ namespace Tunek
                 LastMs=ms;
             }
         }
+        // The two counts on a single foot can arise from different toes.
+        // Never infer bilateral coincidence from the pooled count.
+        internal struct FootTiming {
+            internal RelayTiming Both;
+            internal int Left,Right,JointMs;
+            internal void Add(int ms,int left,int right){
+                Both.Add(ms,left+right);
+                Left+=left;Right+=right;
+                if(left>0&&right>0)JointMs++;
+            }
+        }
         internal struct ArrivalTiming {
-            internal RelayTiming FixedRelay,ActivityRelay;
+            internal FootTiming FixedFeet,ActivityFeet;
+            internal RelayTiming FixedRelay {get{return FixedFeet.Both;}}
+            internal RelayTiming ActivityRelay {get{return ActivityFeet.Both;}}
             internal int Total,Peak,Emitted,InTransit;
             // Each undelivered impulse still has its whole arrival cost.
             // Deferred covers ONLY impulses which have already arrived.
@@ -242,8 +255,8 @@ namespace Tunek
             for(int i=0;i<WindowMs;i++){
                 int slot=((first+i)%WindowMs)*2*Channels;
                 var left=releases[slot];var right=releases[slot+Channels];
-                timing.FixedRelay.Add(i+1,left.RelayPulses+right.RelayPulses);
-                timing.ActivityRelay.Add(i+1,left.ActivityPulses+right.ActivityPulses);
+                timing.FixedFeet.Add(i+1,left.RelayPulses,right.RelayPulses);
+                timing.ActivityFeet.Add(i+1,left.ActivityPulses,right.ActivityPulses);
                 int count=left.Arrivals+right.Arrivals;
                 timing.Total+=count;
                 int emitted=left.Emitted+right.Emitted;

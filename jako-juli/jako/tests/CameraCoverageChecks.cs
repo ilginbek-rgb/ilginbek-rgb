@@ -175,9 +175,22 @@ namespace Tunek
         // changes. The final row of the time grid can settle after Learn.
         static double[][] PriorFeatureRows(){
             var rows=new List<double[]>();
+            OpeningSchedule(rows,.25,.875,false);
+            return rows.ToArray();
+        }
+        static double[][] OpeningAgeRows(){
+            var rows=new List<double[]>();
+            foreach(double lost in new[]{.25,.5,.500125,.625,.875})
+                foreach(bool two in new[]{false,true})OpeningSchedule(rows,lost,1.125,two);
+            return rows.ToArray();
+        }
+        // Capture at -1.25. With two reports, the second is captured
+        // exactly at onset and is always an unchanged, clear image.
+        static void OpeningSchedule(List<double[]> rows,double lost,double arrival,bool two){
             for(int scene=0;scene<10;scene++)
             foreach(bool slow in new[]{false,true})foreach(bool timed in new[]{false,true})
             foreach(bool late in new[]{false,true}){
+                if(scene==9&&lost!=.25)continue; // one pre-word withdrawal control
                 var b=Fresh();var s=b.Attention.Language;
                 Action<double> original=t=>{
                     At(b,CoverageOrigin+t);CameraView(b,new[]{CoverItem(41,1,1)});
@@ -194,19 +207,28 @@ namespace Tunek
                     s.See(b,new RoomObservation(items,scene==8,false),stamp,
                         stamp.AddSeconds(when+1.25),null);
                 };
+                Action<double> final=when=>{
+                    At(b,CoverageOrigin+when);
+                    var stamp=CameraEpoch.AddSeconds(CoverageOrigin);
+                    s.See(b,new[]{CoverItem(41,1,1)},stamp,stamp.AddSeconds(when),null);
+                };
                 if(!late)last(-1.25);
                 Action<double> hide=t=>{
                     At(b,CoverageOrigin+t);s.RestrictSight(CoverFrame(CoverageOrigin+t,.14),b);
                     At(b,CoverageOrigin+t+.25);s.RestrictSight(CoverFrame(CoverageOrigin+t+.25,0),b);
                 };
                 if(scene==9)hide(-.5);
+                if(two&&!late)final(0);
                 At(b,CoverageOrigin);
                 var word=timed?s.Begin(b,"s",clock:new WordClock(CoverageOrigin,0,0,1)):s.Begin(b,"s");
                 var words=new List<HeardWord>{timed?TimedSymbol('x',.1,.7):Symbol('x')};
                 bool qualified=word.Example!=null&&word.Field!=null;
                 if(!slow)s.Recognized(b,word,words);
-                if(scene!=9)hide(.25);
-                if(late)last(.875);
+                if(two&&late)last(.125);
+                if(scene!=9)hide(lost);
+                if(late){
+                    if(two)final(arrival);else last(arrival);
+                }
                 int visible=s.VisibleKinds(b.ObservationTime).Count(k=>k==41);
                 CoverageFrame(b,1.5);CoverageFrame(b,3.75);CoverageFrame(b,6);
                 At(b,CoverageOrigin+10);
@@ -215,9 +237,8 @@ namespace Tunek
                 var w=Learned(b,'x');
                 rows.Add(new[]{(double)scene,slow?1:0,timed?1:0,late?1:0,qualified?1:0,visible,
                     w.Voice.Heard,w.Attributes.Mass,w.Concepts.Mass,w.Scenes[TrendCue],
-                    b.Mind.Language.ReceptivePool.Present[TrendCue]});
+                    b.Mind.Language.ReceptivePool.Present[TrendCue],scene==9?-.5:lost,two?1:0});
             }
-            return rows.ToArray();
         }
         static double[][] PriorSightRows(){
             var rows=new List<double[]>();
@@ -312,7 +333,32 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void OpeningAgeChecks(){
+            var rows=OpeningAgeRows();
+            int retained=0,current=0,absent=0;
+            foreach(var r in rows){
+                if(r[6]!=1)throw new Exception("Repeated acoustic input");
+                if(r[0]==0){
+                    if(r[4]!=1||r[5]!=0||r[7]!=1||r[8]!=1||r[10]!=1||
+                        !Near(r[9],.18+.82*Math.Exp(-3.75/18)))throw new Exception("Lost feature");
+                    retained++;
+                }else if(r[3]==1){
+                    // The shifted patch can stay inside the new visual field.
+                    // It never qualifies as a restored, withdrawn object.
+                    if(r[5]>0){
+                        if(r[0]!=3||r[12]!=1)throw new Exception("Unexpected live track");
+                        current++;
+                    }else{
+                        if(r[7]!=0||r[8]!=0)throw new Exception("Unsupported feature");
+                        absent++;
+                    }
+                }
+            }
+            Check(rows.Length==736&&retained==80&&current==20&&absent==308,
+                "Sözcük anındaki ölçüm yaşlanınca ve iki kare geç gelince özgün bağ korunuyor, kayıp nesne geri eklenmiyor");
+        }
         static void PriorFeatureChecks(){
+            OpeningAgeChecks();
             var rows=PriorFeatureRows();
             int retained=0;
             foreach(var r in rows){

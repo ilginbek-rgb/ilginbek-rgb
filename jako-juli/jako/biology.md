@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The same count on each foot
+
+In the [previous pressure comparison](#two-pads-under-the-same-total-load) both feet received identical signals. This time the two pads on each foot rise together. We shift only the right foot. The [foot panel](src/CareReading.cs) counts a shared millisecond when at least one relay fires on each side. Several spikes on the same foot cannot create a coincidence.
+
+![Each foot fires four times in A and fourteen in B. At zero offset every spike coincides. At 99 ms none coincide.](foot-overlap.svg)
+
+Green upper dots show the left foot and orange lower dots the right. Vertical lines join exact matches. The right column counts shared milliseconds. A uses fixed recovery and B uses activity-dependent recovery. These are separate hypotheses. Each trace covers the final 250 ms of 750 ms at a period of 128 ms.
+
+| Right delay, model B | Active ms | Shared ms | Peak cost in one ms | Stored heat, J/kg | Net water, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 14 | 14 | 9.564 | 0.275494 | +0.010999 |
+| 99 ms | 28 | 0 | 8.996 | 0.275501 | +0.011000 |
+
+Both runs sent 108 impulses and received 112. The first and last relay spikes occurred at 13 and 250 ms in both. The peak fell while total expenditure rose slightly. Release weights also changed. [The same assumed costs](src/HeatWaterBalance.cs) in model units apply to each millisecond and to the whole window.
+
+[Export 240 sequences with `-FootPhase`](tests/Measure-Release.ps1). Of 49 pairs matched on period, pressure sum and input counts, 29 also matched both relay totals. Of those, 16 differed in shared milliseconds in at least one model. [Grip forces in lovebirds](https://pubmed.ncbi.nlm.nih.gov/36106504/) and [heat and water exchange in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) were measured in other species. They do not calibrate these simulated African grey neurons.
+
 ## Two pads under the same total load
 
 We shifted the pressure on one of two pads on each foot. Both followed a triangular wave between 0.1 and 0.9. Over the final 250 ms of a 750 ms run, the two examples below each had a pressure sum of 499.4, 112 impulses sent and 116 arrivals. Arrivals can include impulses sent before the window.

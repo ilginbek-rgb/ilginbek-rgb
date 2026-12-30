@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How old was the view when the word began?
+
+The [single object check](#what-the-object-looked-like-at-word-onset) still lost evidence in two cases. An image could be recent enough when the word began but expire before the view closed. Or two delayed images could agree exactly, yet the first changed the latest capture time and made the second look unrelated.
+
+[Word memory](src/LanguageMemory.cs) now checks the age of the image at word onset for an already confirmed association. A separate timestamp records how far identical measurements continued. The original observation time and the word’s eligibility interval stay fixed. A later image cannot put the object back in sight.
+
+| Matching cases with late delivery | Preserved before | Preserved now |
+|---|---:|---:|
+| One image, view closed by 500 ms | 8/8 | 8/8 |
+| One image, view closed after 500 ms | 0/12 | 12/12 |
+| Two images, first arrived before the view closed | 0/20 | 20/20 |
+
+[Export 736 cases with `-OpeningAge`](tests/Measure-SightForecast.ps1). Only the two visual weights changed in those 32 rows. In 308 delayed controls with no remaining sighting, neither weight rose. In another 20, a displaced patch stayed visible. The sound still counted just once per case. The distinction between features and object identity draws on [chapter 4 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) and [Alex’s feature task](https://pubmed.ncbi.nlm.nih.gov/1395498/). This measures timing consistency alone.
+
+## A reversal between readings
+
+The [previous calculation](#when-the-branch-changes-speed-between-readings) assumed the acceleration change held once it began. We now allow a disturbance between −400 and +400 px/s² to change sign. These are synthetic limits. [Lovebirds landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) provide a comparison for the question.
+
+Even if the perch returns to its predicted position, its speed can differ. For a given final speed, accelerating early and braking late gives the greatest displacement. That extreme bounds how much speed the perch could have lost while still matching the measured position. We then allow maximum braking throughout the delivery delay.
+
+On the first 13 delays, the earlier bound overstated the gap 2,848 times but accepted no late update. We added a **7.36 ms** delay near a crossing. At 80 Hz, with the reversal 3.125 ms after prediction, the earlier bound showed 0.00417 px left. The point was already 0.00121 px beyond the boundary.
+
+[Export 25,200 cases with `-Reversal`](tests/Measure-SupportEdge.ps1). Across all 14 delays, overestimates fell from 3,128 to zero. The revised bound retained 8,428 of 8,456 accepted reports and excluded four late and 24 timely ones. This tradeoff is confined to the geometry test. The flight controller is unchanged.
+
 ## What the object looked like at word onset
 
 [Chapter 4 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) separates questions of colour and shape. In [one experiment with Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/), two properties identified one of seven objects and the question asked about a third. Our test concerns a prerequisite. Can a word keep its link to the appearance of one unambiguous object after it leaves view?

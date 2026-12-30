@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie alt war das Bild bei Wortbeginn?
+
+Bei der [Prüfung mit einem Gegenstand](#das-aussehen-bei-wortbeginn) gingen in zwei Situationen noch Belege verloren. Ein bei Wortbeginn aktuelles Bild konnte vor dem Abwenden zu alt werden. Oder zwei verspätete Bilder stimmten genau überein, doch das erste änderte den letzten Aufnahmezeitpunkt und das zweite erschien dadurch zusammenhanglos.
+
+Das [Wortgedächtnis](src/LanguageMemory.cs) prüft bei einer bereits bestätigten Zuordnung das Alter des Bildes bei Wortbeginn. Ein eigener Zeitstempel hält fest, bis wann die Messungen übereinstimmten. Der ursprüngliche Beobachtungszeitpunkt und das Zeitfenster für den Laut bleiben gleich. Ein verspätetes Bild kann den Gegenstand nicht wieder sichtbar machen.
+
+| Übereinstimmende Bilder mit später Zustellung | Zuvor erhalten | Jetzt erhalten |
+|---|---:|---:|
+| Ein Bild, Sicht endet innerhalb von 500 ms | 8/8 | 8/8 |
+| Ein Bild, Sicht endet nach mehr als 500 ms | 0/12 | 12/12 |
+| Zwei Bilder, erstes noch vor Sichtverlust eingetroffen | 0/20 | 20/20 |
+
+[736 Fälle mit `-OpeningAge` ausgeben](tests/Measure-SightForecast.ps1). In diesen 32 Zeilen änderten sich nur die beiden visuellen Gewichte. In 308 verzögerten Kontrollfällen ohne verbleibende Sicht blieben beide Gewichte bei null. In weiteren 20 blieb eine verschobene Fläche sichtbar. Der Laut zählte jedes Mal nur einmal. Die Trennung von Merkmalen und Objektidentität geht auf [Kapitel 4 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) und [Alex’ Merkmalsaufgabe](https://pubmed.ncbi.nlm.nih.gov/1395498/) zurück. Wir prüfen hier nur die zeitliche Zuordnung.
+
+## Ein Vorzeichenwechsel zwischen zwei Messungen
+
+Die [bisherige Rechnung](#wenn-sich-die-beschleunigung-zwischen-zwei-messungen-ändert) setzte voraus, dass die zusätzliche Beschleunigung nach ihrem Einsetzen konstant blieb. Jetzt darf sie zwischen −400 und +400 px/s² das Vorzeichen wechseln. Diese Grenzen sind Modellannahmen. [Landungen von Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) liefern einen Vergleich.
+
+Selbst bei Rückkehr zur vorhergesagten Position kann die Geschwindigkeit abweichen. Bei gleicher Endgeschwindigkeit ist die Verschiebung am größten, wenn die Stange früh beschleunigt und spät bremst. Dieser Extremfall begrenzt den Geschwindigkeitsverlust, der noch zur Messung passt. Bis zum Eintreffen der Meldung lassen wir die stärkste Bremsung zu.
+
+Bei den ersten 13 Verzögerungen überschätzte die alte Rechnung den Abstand 2.848 Mal, akzeptierte aber keine verspätete Meldung. Nahe einem Grenzübertritt ergänzten wir eine Verzögerung von **7,36 ms**. Bei 80 Hz und einem Vorzeichenwechsel 3,125 ms nach der Vorhersage ergab die alte Rechnung noch 0,00417 px Abstand. Der Punkt lag bereits 0,00121 px jenseits der Grenze.
+
+[25.200 Fälle mit `-Reversal` ausgeben](tests/Measure-SupportEdge.ps1). Über alle 14 Verzögerungen sank die Zahl der Überschätzungen von 3.128 auf null. Die neue Rechnung behielt 8.428 von 8.456 zuvor angenommenen Meldungen bei. Vier verspätete und 24 rechtzeitige entfielen. Das betrifft nur die Geometrieprüfung. Die Flugsteuerung blieb unverändert.
+
 ## Das Aussehen bei Wortbeginn
 
 [Kapitel 4 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) behandelt Farbe und Form getrennt. Bei [einem Versuch mit Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/) kennzeichneten zwei Merkmale einen von sieben Gegenständen. Gefragt war ein drittes. Wir prüfen eine Voraussetzung. Bleibt ein Wort mit dem Aussehen eines eindeutig zugeordneten Gegenstands verbunden, wenn dieser aus dem Blick gerät?

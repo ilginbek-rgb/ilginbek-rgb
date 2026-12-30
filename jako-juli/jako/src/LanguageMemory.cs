@@ -501,6 +501,9 @@ namespace Tunek
         // Only during the camera delivery allowance, for an already
         // qualified word. RoomItem contains measurements, never pixels.
         internal RoomItem InterruptedSurface;
+        // Last uninterrupted, identical pre-word measurement. The original
+        // field keeps its own capture time and acoustic eligibility.
+        internal double? MatchedThrough;
         public VisualExample Example;
         internal VisualField Field;
         internal ViewInterval[] FeatureViews;
@@ -530,7 +533,7 @@ namespace Tunek
         // Rebuild only the trial's opening class evidence from the last such
         // frame. A recent memory can stay in Scene without being in that frame.
         // Never reopen a broken trial or resample the word's visual features.
-        void OpeningFrame(SpeechEpisode item,double now,RoomItem delayed=null){
+        void OpeningFrame(SpeechEpisode item,double now,RoomItem delayed=null,double previous=double.NaN){
             if(now<item.At||item.OpeningSeries!=CameraSeries||lastCapture<seriesStart||
                 !VisualClock.By(lastCapture,item.At)||!VisualClock.By(item.At,lastCapture+SightLifetime))return;
             var trial=item.Camera;
@@ -585,6 +588,8 @@ namespace Tunek
                 if(contestedExample||tracks.Count!=1||!tracks.TryGetValue(item.Example.Kind,out track)||
                     track.Example==null||track.Example!=item.Example&&!track.Example.Refines(item.Example)||
                     !Appearance.Consistent(item.Example.Activity,track.Stable))item.Example=null;
+                else if(item.Field!=null&&(item.MatchedThrough??item.Field.Captured)==previous&&
+                    SameSurface(track.Previous,delayed))item.MatchedThrough=lastCapture;
             }
         }
         bool UnchangedOpening(SpeechEpisode item,RoomItem delayed){
@@ -593,6 +598,12 @@ namespace Tunek
                 contestedExample||item.Example==null||item.Field==null||item.Comparison!=null)return false;
             var run=withdrawn[original.Class];
             return run.Confirmed&&run.Last==lastCapture&&!VisualClock.By(run.Lost,item.At)&&
+                SameSurface(original,delayed);
+        }
+        static bool SameSurface(RoomItem original,RoomItem delayed){
+            return original!=null&&delayed!=null&&original.Class==delayed.Class&&
+                original.Contour!=null&&original.Attributes!=null&&
+                !original.AppearanceDeferred&&!original.FieldHasUnresolvedObjects&&
                 !delayed.AppearanceDeferred&&!delayed.FieldHasUnresolvedObjects&&
                 original.Bounds==delayed.Bounds&&SameFootprint(original,delayed)&&
                 original.ContourSupport==delayed.ContourSupport&&delayed.Contour!=null&&
@@ -819,14 +830,21 @@ namespace Tunek
                     if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
-                    if(clear&&fresh&&visible==null&&track.Item.Twins==null&&!track.Item.Clipped&&
+                    // The view can expire after the word, before the turn.
+                    // Check both clocks at onset only for the existing ticket.
+                    // Cover, attention and the current view still require fresh input.
+                    if(clear&&frame!=null&&!bird.Paused&&bird.Action!=Act.Uyuyor&&
+                        visible==null&&track.Item.Twins==null&&!track.Item.Clipped&&
                         !track.Item.AppearanceDeferred&&!track.Item.FieldHasUnresolvedObjects&&
                         track.Item.Attributes!=null&&track.Item.Contour!=null)
                         foreach(var word in pending)
                             if(word.OpeningSeries==CameraSeries&&word.At>lastCapture&&
                                 !VisualClock.By(bird.ObservationTime,word.At)&&bird.ObservationTime<word.At+DeliveryLimit&&
                                 word.Example!=null&&word.Example==track.Example&&word.Field!=null&&
-                                word.Field.Captured==lastCapture&&word.Field.Items.Count==1&&word.Comparison==null)
+                                (word.MatchedThrough??word.Field.Captured)==lastCapture&&
+                                track.ConfirmedAt<=word.At&&VisualClock.By(word.At,track.Last+SightLifetime)&&
+                                CareReading.Recent(frame.At,lastFrame,SightLifetime+(bird.ObservationTime-word.At))&&
+                                word.Field.Items.Count==1&&word.Comparison==null)
                                 word.InterruptedSurface=track.Item;
                     withdrawn[pair.Key]=new PriorRun{Lost=bird.ObservationTime,First=track.First,
                         Last=track.Last,Confirmed=track.Confirmed};
@@ -1075,7 +1093,7 @@ namespace Tunek
                 for(int k=LanguageMemory.ObjectStart;k<last.Length;k++)
                     item.Scene[k]=CameraWeight(item.At,Math.Min(item.At,last[k]));
                 Objects(item.At,item.Scene,true);
-                OpeningFrame(item,now,items.Length==1&&!observation.LostMember?items[0]:null);
+                OpeningFrame(item,now,items.Length==1&&!observation.LostMember?items[0]:null,preceding);
             }
             EndContexts(now);
             if(now>=nextLook||!tracks.ContainsKey(lookAt))SelectObject(bird,now);

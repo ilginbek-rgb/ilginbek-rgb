@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Gleich viele Impulse an jedem Fuß
+
+Beim [vorigen Druckvergleich](#zwei-ballen-unter-gleicher-gesamtlast) erhielten beide Füße dieselben Signale. Diesmal steigt und fällt der Druck an zwei Ballen pro Fuß gleichzeitig. Nur am rechten Fuß verschieben wir den Verlauf zeitlich. Die [Fußanzeige](src/CareReading.cs) zählt eine gemeinsame Millisekunde, wenn auf jeder Seite mindestens eine nachgeschaltete Zelle feuert. Mehrere Impulse an einem Fuß reichen dafür nicht aus.
+
+![Pro Fuß vier Impulse bei A und vierzehn bei B. Ohne Versatz fallen alle zusammen, mit 99 ms Versatz keine.](foot-overlap.svg)
+
+Grüne Punkte oben stehen für den linken, orangefarbene unten für den rechten Fuß. Senkrechte Linien verbinden zeitgleiche Impulse. Rechts steht die Zahl gemeinsamer Millisekunden. A nimmt eine feste, B eine aktivitätsabhängige Erholung an. Wir berechnen beide Varianten getrennt. Gezeigt sind die letzten 250 von 750 ms bei einer Periode von 128 ms.
+
+| Versatz rechts, Modell B | Aktive ms | Gemeinsame ms | Höchste Kosten in einer ms | Gespeicherte Wärme, J/kg | Wasserbilanz, mg/kg |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 14 | 14 | 9,564 | 0,275494 | +0,010999 |
+| 99 ms | 28 | 0 | 8,996 | 0,275501 | +0,011000 |
+
+In beiden Fällen wurden 108 Impulse gesendet und 112 empfangen. Die nachgeschalteten Zellen feuerten erstmals bei 13 und zuletzt bei 250 ms. Die Spitzenkosten sanken, während der Gesamtaufwand leicht stieg. Auch die Freisetzungsgewichte änderten sich. Pro Millisekunde und für das gesamte Fenster gelten [dieselben angenommenen Kosten](src/HeatWaterBalance.cs) in Modelleinheiten.
+
+[240 Verläufe mit `-FootPhase` ausgeben](tests/Measure-Release.ps1). Bei 49 Paaren stimmten Periode, Drucksumme und Zahl der Eingangsimpulse überein. Bei 29 davon stimmten auch die Impulssummen beider Modelle überein. Von diesen 29 unterschieden sich 16 in mindestens einem Modell bei den gemeinsamen Millisekunden. [Griffkräfte von Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/36106504/) und [Wärme- und Wasserhaushalt zweier australischer Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden an anderen Arten gemessen. Sie liefern keine Parameter für diese simulierten Nervenzellen beim Graupapagei.
+
 ## Zwei Ballen unter gleicher Gesamtlast
 
 An jedem Fuß verschoben wir den Druckverlauf an einem von zwei Ballen zeitlich. Beide Verläufe waren dreieckig und reichten von 0,1 bis 0,9. In den letzten 250 ms eines 750 ms langen Durchlaufs ergaben beide Beispiele eine Drucksumme von 499,4. Es wurden 112 Impulse gesendet und 116 empfangen. Einige konnten bereits vor dem Zeitfenster unterwegs sein.

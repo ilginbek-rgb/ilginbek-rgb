@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Spürten beide Füße den Druck gleichzeitig?
+
+Die [Fußanzeige](biology.de.md#gleich-viele-impulse-an-jedem-fuß) unterscheidet jetzt zwei aktive Zehen auf einer Seite von einer gleichzeitigen Antwort beider Füße. In einem Beispiel erzeugte jeder Fuß 14 Impulse. Als wir den Druck am rechten Fuß zeitlich verschoben, sank die Zahl der gemeinsamen Millisekunden von 14 auf null.
+
+In 32 weiteren Fällen [blieb die bestätigte Verbindung zwischen Wort und Aussehen erhalten](research.de.md#wie-alt-war-das-bild-bei-wortbeginn). In einer separaten [Berechnung zur bewegten Stange](research.de.md#ein-vorzeichenwechsel-zwischen-zwei-messungen) konnte die zusätzliche Beschleunigung ihre Richtung wechseln. Alle Eingaben waren künstlich. Beide laufenden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Was vom Anblick eines Gegenstands bleibt
 
 Eine Aufnahme von kurz vor einem Wort konnte erst nach dem Verschwinden des Gegenstands ausgewertet werden. Manchmal ging dadurch die Verbindung zwischen Wort und [Merkmalen des Gegenstands](research.de.md#das-aussehen-bei-wortbeginn) verloren. In vier Fällen bleiben die früheren Belege jetzt erhalten. Die übrigen 76 Ergebnisse blieben gleich.

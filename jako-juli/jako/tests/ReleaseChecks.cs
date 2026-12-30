@@ -649,16 +649,20 @@ namespace Tunek
         }
         // Begin at the equilibrium of the initial sample. Shift the load,
         // not an already generated spike train. Compare only ticks 501–750.
-        static double[][] PressurePhaseRows(){
+        static double[][] PressurePhaseRows(){return LoadPhaseRows(false);}
+        static double[][] FootPhaseRows(){return LoadPhaseRows(true);}
+        static double[][] LoadPhaseRows(bool across){
             var rows=new List<double[]>();
             foreach(int period in new[]{16,32,64,128})for(int lag=0;lag<period;lag++){
                 var pads=new PlantarAfferents();
                 var load=new double[PlantarAfferents.Pads];
                 double input=0;
                 for(int ms=0;ms<=750;ms++){
-                    load[0]=load[GripMemory.Pads]=PadTriangle(ms,period);
-                    load[1]=load[GripMemory.Pads+1]=PadTriangle(ms-lag,period);
-                    if(ms>500)input+=2*(load[0]+load[1]);
+                    double first=PadTriangle(ms,period),second=PadTriangle(ms-lag,period);
+                    load[0]=first;load[GripMemory.Pads+1]=second;
+                    load[1]=across?first:second;
+                    load[GripMemory.Pads]=across?second:first;
+                    if(ms>500)input+=2*(first+second);
                     pads.Observe(ms*.001,load);
                 }
                 var totals=pads.ReleaseAt(.75,0,0).Value;
@@ -668,25 +672,61 @@ namespace Tunek
                     var relay=activity?a.ActivityRelay:a.FixedRelay;
                     var energy=HeatWaterBalance.SensoryWindow(totals,activity,SensoryFlux(),.5,4,.5,
                         ReserveUnit,2*ReserveUnit,.25*ReserveUnit,.5*ReserveUnit);
-                    int active=0,first=0,last=0;
+                    var feet=activity?a.ActivityFeet:a.FixedFeet;
+                    int active=0,first=0,last=0,common=0,left=0,right=0;
+                    double peak=0,cost=0;
                     for(int i=501;i<=750;i++){
-                        var pulse=pads.ReleaseTick(i,0,0);pulse.Include(pads.ReleaseTick(i,1,0));
+                        var pulse=pads.ReleaseTick(i,0,0);var other=pads.ReleaseTick(i,1,0);
+                        int l=activity?pulse.ActivityPulses:pulse.RelayPulses;
+                        int r=activity?other.ActivityPulses:other.RelayPulses;
+                        left+=l;right+=r;
+                        if(Math.Min(l,r)>0)common++;
+                        pulse.Include(other);
+                        double unit=HeatWaterBalance.SensoryCost(pulse,activity,1,2,.25,.5).Value;
+                        peak=Math.Max(peak,unit);cost+=unit;
                         if((activity?pulse.ActivityPulses:pulse.RelayPulses)==0)continue;
                         if(active++==0)first=i-500;
                         last=i-500;
                     }
-                    if(relay.Pulses!=(activity?totals.ActivityPulses:totals.RelayPulses)||
+                    if(!Near(cost,(energy.MetabolicJ.Value-.5)/ReserveUnit)||
+                        feet.Left!=left||feet.Right!=right||feet.JointMs!=common||
+                        relay.Pulses!=(activity?totals.ActivityPulses:totals.RelayPulses)||
                         relay.FirstMs.GetValueOrDefault()!=first||relay.LastMs.GetValueOrDefault()!=last||
                         relay.ActiveMs!=active||a.Total!=totals.Arrivals||a.Emitted!=totals.Emitted)
                         throw new Exception("Rolling relay read");
                     rows.Add(new[]{(double)period,lag,activity?1:0,input,a.Emitted,a.Total,
                         activity?totals.ActivitySum:totals.Sum,relay.Pulses,active,first,last,
-                        (energy.MetabolicJ.Value-.5)/ReserveUnit,energy.StoredJ.Value,energy.WaterChangeMg.Value});
+                        (energy.MetabolicJ.Value-.5)/ReserveUnit,energy.StoredJ.Value,energy.WaterChangeMg.Value,
+                        (double)feet.Left,feet.Right,feet.JointMs,peak});
                 }
             }
             return rows.ToArray();
         }
+        static void FootPhaseChecks(){
+            var rows=FootPhaseRows();
+            int[] spikes=new int[2],used=new int[2],joint=new int[2];
+            foreach(var r in rows){
+                int k=(int)r[2];
+                spikes[k]+=(int)r[7];used[k]+=(int)r[8];joint[k]+=(int)r[16];
+                // Only one digit per foot is loaded in this fixture.
+                if(r[14]+r[15]!=r[7]||r[8]+r[16]!=r[7]||r[17]*250<r[11]||
+                    !Near(r[11],r[4]+2*r[5]+.25*r[6]+.5*r[7])||
+                    !Near(r[12],.1875+r[11]*ReserveUnit)||!Near(r[13],r[11]*ReserveUnit/8))
+                    throw new Exception("Foot timing");
+            }
+            Check(rows.Length==480&&spikes[0]==1456&&spikes[1]==6751&&used[0]==1437&&used[1]==6509&&
+                joint[0]==19&&joint[1]==242,"İki ayakta aynı anda oluşan atımlar 240 bası dizisinde ayrı sayılıyor");
+            var sample=new PlantarAfferents.FootTiming();
+            bool blank=CareReading.FootLine(sample)=="Atım yok";
+            sample.Add(1,2,0);sample.Add(2,0,3);
+            bool separate=sample.JointMs==0;
+            sample.Add(250,1,2);
+            Check(blank&&separate&&sample.Both.ActiveMs==3&&sample.JointMs==1&&
+                CareReading.FootLine(sample).Contains("Sol 3 · Sağ 5 · İki ayakta eşzamanlı 1 ms"),
+                "Tek ayaktaki çoklu atımlar iki ayağın eşzamanlı uyarılması sayılmıyor");
+        }
         static void PressurePhaseChecks(){
+            FootPhaseChecks();
             var rows=PressurePhaseRows();
             int silent=0,fixedCount=0,activeCount=0;
             foreach(var r in rows){
