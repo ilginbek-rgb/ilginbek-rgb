@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wie stark zählen die jüngsten Fehler?
+
+Wie lange soll ein früherer Erfolg die Vorhersage prägen, wenn sich ein vertrauter Griff ändert? In einer [künstlichen Druckfolge](biology.de.md#welche-fehler-zählen-stärker) sank der mittlere Fehler nach dem Wechsel von 0,307 auf 0,226, als wir neuere Fehler stärker gewichteten. Bei zwei anderen Folgen stieg er. Beide Werte lassen sich nebeneinander ablesen.
+
+Wir berechneten außerdem den Energiebedarf der Signale bei nachlassendem Druck. Wir [verglichen zwei Darstellungen eines Astes in derselben Meldung](research.de.md#zwei-angaben-zum-selben-ast) und [bestimmten die Geschwindigkeit beim Überqueren einer Linie](research.de.md#geschwindigkeit-beim-überqueren). Die laufende Sitzung und die Entscheidungen der beiden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Wenn eine gute Vorhersage veraltet
 
 In 32 neuen Situationen stimmte das Spiegelbild. Dann änderten wir die Zuordnung in einer getrennt berechneten Druckfolge. [Beim nächsten Versuch erhielt das Spiegelbild noch 92,7 % des Gewichts](biology.de.md#wie-lange-wirkt-ein-altes-muster-nach). Erst nach 20 weiteren Beobachtungen überwog die gelernte Zuordnung. In dieser Übergangsphase schnitt die kombinierte Schätzung schlechter ab als die einfache Schätzung anhand des Startfußes.

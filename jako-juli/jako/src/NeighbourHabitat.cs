@@ -13,6 +13,38 @@ namespace Tunek
     {
         internal Rect Body;
         internal Point Left,Right;
+        // An optional measurement in the same physical desktop coordinates.
+        // Compare only two representations in ONE report. Scale alone cannot
+        // certify a shared transform across displays or between two frames.
+        internal struct PerchReading {
+            internal readonly Point Start,End;
+            internal readonly long SampledMs;
+            internal readonly double MaxAxisDifference;
+            internal PerchReading(Point a,Point b,long sampled,Point left,Point right){
+                Start=a;End=b;SampledMs=sampled;
+                MaxAxisDifference=Math.Max(Offset(a-left),Offset(b-right));
+            }
+            static double Offset(Vector v){return Math.Max(Math.Abs(v.X),Math.Abs(v.Y));}
+        }
+        PerchReading? precision;
+        internal PerchReading? PerchAt(long now){
+            if(!precision.HasValue||now<PublishedMs||now-precision.Value.SampledMs>3000)return null;
+            return precision;
+        }
+        void ReadPrecision(IDictionary<string,object> data,long received){
+            var field=Fields(data,"perchExactPx");
+            if(field==null)return;
+            try{
+                double sampled=Number(field,"sampledUtcMs");
+                if(!(sampled>0&&sampled==Math.Floor(sampled)&&sampled<=PublishedMs&&received-sampled<=3000))return;
+                var a=new Point(Number(field,"x0"),Number(field,"y0"));
+                var b=new Point(Number(field,"x1"),Number(field,"y1"));
+                double length=(b-a).Length;
+                if(!(length>=4&&length<=8192&&Math.Abs(a.X)<=131072&&Math.Abs(a.Y)<=131072&&
+                    Math.Abs(b.X)<=131072&&Math.Abs(b.Y)<=131072))return;
+                precision=new PerchReading(a,b,(long)sampled,Left,Right);
+            }catch(FormatException){}catch(OverflowException){}
+        }
         internal string Session;
         internal long PublishedMs;
         internal Point3D? Vent;
@@ -194,7 +226,8 @@ namespace Tunek
                 var data=json.DeserializeObject(text) as IDictionary<string,object>;
                 if(data==null||Number(data,"version")!=1)return null;
                 string id=Label(data,"id"),session=Label(data,"session");
-                double stamp=Number(data,"utcMs"),age=Milliseconds(clock())-stamp;
+                long received=Milliseconds(clock());
+                double stamp=Number(data,"utcMs"),age=received-stamp;
                 if(!(age>=0&&age<=3000)||String.IsNullOrWhiteSpace(id)||id==self||String.IsNullOrWhiteSpace(session))return null;
                 var box=Fields(data,"body");var perch=Fields(data,"perch");
                 double w=Number(box,"width"),h=Number(box,"height"),x=Number(box,"x"),y=Number(box,"y");
@@ -231,6 +264,7 @@ namespace Tunek
                     Vent=vent,Contact=vent.HasValue?ReadContact(data,session,stamp):null,
                     Opacity=opacity,Hollow=Fields(data,"entranceShape")!=null,Fixtures=FixturesIn(data)};
                 sample.ReadSupport(data);
+                sample.ReadPrecision(data,received);
                 return sample;
             }catch(FileNotFoundException){return null;}catch(DirectoryNotFoundException){return null;}
             catch(IOException){

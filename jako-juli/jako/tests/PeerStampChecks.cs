@@ -9,7 +9,42 @@ namespace Tunek
 {
     public static partial class Checks
     {
+        static void PerchPrecisionChecks(){
+            var now=new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc);
+            long received=NeighbourHabitat.Milliseconds(now),published=received-10;
+            var file=Path.GetTempFileName();var json=new JavaScriptSerializer();
+            try{
+                Func<object,NeighbourHabitat> read=optional=>{
+                    var data=new Dictionary<string,object>{
+                        {"version",1},{"id","visitor"},{"session","bird"},{"utcMs",published},
+                        {"body",new{x=-1000,y=240,width=200,height=100}},{"scaleFactor",1.5},
+                        {"perch",new{x0=-1050,y0=680,x1=-750,y1=680}}
+                    };
+                    if(optional!=null)data["perchExactPx"]=optional;
+                    File.WriteAllText(file,json.Serialize(data));
+                    var peer=NeighbourHabitat.Read(file,"reader",now);
+                    if(peer==null||peer.Left!=new Point(-1050,680)||peer.Right!=new Point(-750,680))
+                        throw new Exception("Legacy perch changed");
+                    return peer;
+                };
+                Func<object,object> line=time=>new{x0=-1049.75,y0=679.25,x1=-750.5,y1=680.125,sampledUtcMs=time};
+                var sample=read(line(published)).PerchAt(received);
+                Check(sample.HasValue&&sample.Value.Start.X==-1049.75&&sample.Value.End.Y==680.125&&
+                    sample.Value.MaxAxisDifference==.75,"Aynı bildirimin iki uç gösterimi fiziksel pikselde ölçek uygulanmadan karşılaştırılıyor");
+                var oldest=read(line(received-3000));
+                Check(oldest.PerchAt(received).HasValue&&!oldest.PerchAt(received+1).HasValue&&
+                    !oldest.PerchAt(published-1).HasValue,"Ölçüm yaşı yeniden okumada da denetleniyor");
+                foreach(var field in new object[]{null,"bad",line("time"),line(published-.5),line(published+1),
+                    line(received-3001),new{x0=1,y0=2,x1=10,sampledUtcMs=published},
+                    new{x0=1,y0=2,x1=1,y1=2,sampledUtcMs=published},
+                    new{x0=1,y0=2,x1=9001,y1=2,sampledUtcMs=published},
+                    new{x0=131073,y0=2,x1=131083,y1=2,sampledUtcMs=published}})
+                    if(read(field).PerchAt(received).HasValue)throw new Exception("Invalid optional perch");
+                Check(!read(line(0)).PerchAt(received).HasValue,"Eksik, bozuk veya geçersiz hassas ölçüm eski dalı geçersiz kılmıyor");
+            }finally{File.Delete(file);}
+        }
         static void PeerStampChecks(){
+            PerchPrecisionChecks();
             SurfaceClockChecks();
             PoseCase(1,-900,1,0,(mesh,current,other,nest,now)=>{
                 long stamp=NeighbourHabitat.Milliseconds(now),written=stamp-500;

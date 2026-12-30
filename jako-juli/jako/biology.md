@@ -10,6 +10,36 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which errors should count more?
+
+[Alex transferred a relative size judgment to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following the distinction between first attempts and repeated trials in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7), we score a new pressure pattern before updating its record. The toe comparison is an engineering analogy.
+
+The [two estimates](src/ToeSequence.cs) use the same three predictions from the starting side, the opposite foot and the learned correspondence between toes. **A** gives every past error equal weight. In **B** each error loses half its influence after four more scored first attempts in that direction. We multiply each previous error total by 2⁻¹ᐟ⁴ before adding the next error. Both schemes normalize exp(−2 × total error) over the three predictors. Repetitions and missing observations do not advance this clock. The [panel](src/CareReading.cs) reports the two mean errors side by side.
+
+[Export 480 comparisons with `-RecentTransfer`](tests/Measure-ToeSequence.ps1). The plot shows the **weight assigned to the mirror prediction** before each first attempt. In I the toes match. In II the response shifts by one toe. The mirror last has the highest weight on attempt 52 with A and 37 with B. B already gave it less weight before the change.
+
+![At attempt 33 the mirror has 92.7% of the weight with A and 44.6% with B.](recent-errors.svg)
+
+| Mean squared error on attempts 33–60 | A | B |
+|---|---:|---:|
+| Same toe throughout | 0.0241 | 0.0175 |
+| Shift by one throughout | 0.0064 | 0.0129 |
+| Shift varies with opening pattern | 0.1925 | 0.2042 |
+| Shift begins at 33 | 0.3067 | 0.2261 |
+
+Lower is better. The shorter history helps in two of four cases. Neither estimate selects a grip.
+
+**What does releasing pressure cost?** [Chicken ankle recordings distinguished rapidly and slowly adapting receptors](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their grip on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species were studied for metabolism and evaporative water loss](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the pressure channels, time constants and costs for the model. The comparisons supply no African grey calibration.
+
+The [energy calculation](src/HeatWaterBalance.cs) now also counts signals from falling pressure alongside steady and rising pressure. Each foot draws on one local reserve. In [1,000 observations with `-Unloading`](tests/Measure-ToeSequence.ps1), the extra channel added 117 emissions, 117 arrivals and 45 relay pulses per 1.25 s run. At 1, 2 and 0.5 units each this adds 373.5 units to 1,889.5. One unit is 1/4096 J/kg.
+
+With half the unused replenishment rate available to the other foot, a total reserve of 1,626.125 units split equally covers both load placements. We used 2,048. The same signal cost leaves different deficits because the feet recover at different times.
+
+| Foot under steady load | Units still owed | Metabolic input J/kg | Stored heat J/kg | Net water gain mg/kg |
+|---|---:|---:|---:|---:|
+| Starting | 569 | 3.05143 | 1.62785 | 0.06893 |
+| Responding | 736.3125 | 2.99697 | 1.61423 | 0.06212 |
+
 ## How long does an old pattern last?
 
 [Alex applied relative size judgments to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). The relevant idea from [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) is to evaluate the first attempt separately. Our [pressure model](src/ToeSequence.cs) now also asks how much to rely on each of [three estimates](#the-first-time-the-sides-switch) before seeing that attempt.

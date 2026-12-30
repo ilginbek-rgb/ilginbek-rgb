@@ -1584,7 +1584,53 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A matched capture, then ten milliseconds with no more observations.
+        // Relative speed is positive throughout this synthetic interval.
+        static double[][] EntrySpeedRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                if(r[7]!=0)continue;
+                double v=r[10],g=r[13],d=r[4]-r[6]-r[9];
+                const double end=.010;
+                var row=new double[20];Array.Copy(r,row,16);
+                row[16]=g-v*end+.5*d*end*end;row[17]=v-d*end;
+                row[18]=row[19]=-1;
+                if(g>0&&row[16]<=0){
+                    // Rationalized smaller positive root, also valid at d=0.
+                    double time=2*g/(v+Math.Sqrt(v*v-2*d*g));
+                    row[18]=1000*time;row[19]=v-d*time;
+                }
+                rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void EntrySpeedChecks(){
+            var rows=EntrySpeedRows();int hits=0,matched=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var neutral=rows[i-i%3+1];
+                if(r[10]<=0||r[17]<=0||r[13]<=0||r[10]!=neutral[10]||r[13]!=neutral[13]||
+                    !Near(r[17]-neutral[17],r[9]*.010)||!Near(r[16]-neutral[16],-r[9]*.00005))
+                    throw new Exception("Unmatched entry geometry");
+                if(r[16]>0){
+                    if(r[18]!=-1||r[19]!=-1)throw new Exception("Missing crossing");
+                    continue;
+                }
+                hits++;
+                double lo=0,hi=.010;
+                for(int j=0;j<52;j++){
+                    double t=.5*(lo+hi),speed=r[10]+(r[17]-r[10])*t/.010;
+                    if(.5*t*(r[10]+speed)<r[13])lo=t;else hi=t;
+                }
+                if(!Near(1000*hi,r[18])||!Near(2*r[13]/hi-r[10],r[19]))
+                    throw new Exception("Entry before next report");
+                if(i%3==1&&rows[i-1][18]>r[18]&&r[18]>rows[i+1][18]&&
+                    rows[i-1][19]<r[19]&&r[19]<rows[i+1][19])matched++;
+            }
+            Check(rows.Length==5400&&hits==3600,"On milisaniyedeki 3.600 geçişin anı ve bağıl hızı iki hesapta uyuşuyor");
+            Check(matched==1200,"Aynı son ölçümden başlayan 1.200 üçlüde hızlanan yaklaşım daha erken ve daha hızlı geçiyor");
+        }
         static void ContinuousSpeedChecks(){
+            EntrySpeedChecks();
             var rows=ContinuousSpeedRows();
             var tighter=new int[10];var used=new int[10];
             foreach(var r in rows)for(int k=0;k<10;k++){

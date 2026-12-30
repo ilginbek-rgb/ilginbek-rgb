@@ -10,6 +10,36 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Fehler zählen stärker?
+
+[Alex konnte relative Größen auch bei unbekannten Objekten beurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/). Wie in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) werten wir den ersten Versuch getrennt von Wiederholungen aus. Ein neues Druckmuster bewerten wir vor dem Lernen. Die Übertragung auf Zehen ist eine Modellannahme.
+
+[Beide Verfahren](src/ToeSequence.cs) verwenden drei Vorhersagen. Sie beruhen auf den bisherigen Antworten der Ausgangsseite, dem Spiegelbild des anderen Fußes und der gelernten Zuordnung der Zehen. **A** gewichtet alle früheren Fehler gleich. Bei **B** halbiert sich der Beitrag eines Fehlers nach vier weiteren gewerteten Erstversuchen in derselben Richtung. Vor jedem neuen Fehler multiplizieren wir die alte Summe mit 2⁻¹ᐟ⁴. Beide Verfahren normieren exp(−2 × Fehlersumme) über alle drei Vorhersagen. Wiederholungen und fehlende Messungen lassen die Gewichte unverändert. Die [Anzeige](src/CareReading.cs) zeigt beide mittleren Fehler nebeneinander.
+
+[480 Vergleiche mit `-RecentTransfer` ausgeben](tests/Measure-ToeSequence.ps1). Die Kurven zeigen das **Gewicht der Spiegelvorhersage vor jedem Erstversuch**. In I antwortet dieselbe Zehe. In II verschiebt sich die Antwort um eine Zehe. Das Spiegelbild hat bei A zum letzten Mal in Versuch 52 das höchste Gewicht, bei B in Versuch 37. Schon vor dem Wechsel gewichtet B das Spiegelbild schwächer.
+
+![Bei Versuch 33 hat das Spiegelbild mit A ein Gewicht von 92,7 Prozent und mit B von 44,6 Prozent.](recent-errors.svg)
+
+| Mittlerer quadratischer Fehler in Versuch 33–60 | A | B |
+|---|---:|---:|
+| Immer dieselbe Zehe | 0,0241 | 0,0175 |
+| Von Anfang an um eine Zehe verschoben | 0,0064 | 0,0129 |
+| Verschiebung je nach Anfangsmuster | 0,1925 | 0,2042 |
+| Verschiebung ab Versuch 33 | 0,3067 | 0,2261 |
+
+Kleinere Werte sind besser. Die stärkere Gewichtung neuer Fehler hilft in zwei von vier Fällen. Keines der Verfahren wählt einen Griff.
+
+**Was kostet das Nachlassen des Drucks?** [Im Sprunggelenk von Hühnern fanden sich schnell und langsam adaptierende Rezeptoren](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten den Griff bei Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust durch Verdunstung gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Druckkanäle, Zeitkonstanten und Kosten sind eigene Modellannahmen. Die Vergleiche liefern keine Kalibrierung für Graupapageien.
+
+Die [Energiebilanz](src/HeatWaterBalance.cs) berücksichtigt neben gleichbleibendem und steigendem Druck auch Signale bei fallendem Druck. Alle drei Kanäle greifen pro Fuß auf einen gemeinsamen lokalen Vorrat zu. In [1.000 Messpunkten mit `-Unloading`](tests/Measure-ToeSequence.ps1) kamen pro 1,25 Sekunden 117 gesendete, 117 eingetroffene und 45 weitergeleitete Impulse hinzu. Mit Kosten von 1, 2 und 0,5 Einheiten steigt der Aufwand um 373,5 auf 2.263 Einheiten zu je 1/4096 J/kg.
+
+Kann der andere Fuß die Hälfte der ungenutzten Nachfüllrate übernehmen, genügen insgesamt 1.626,125 gleich aufgeteilte Einheiten für beide Lastverteilungen. Wir verwendeten 2.048. Bei gleichen Signalkosten bleiben unterschiedliche Defizite, weil sich die Vorräte zu unterschiedlichen Zeiten erholen.
+
+| Dauerhaft belasteter Fuß | Fehlende Einheiten | Stoffwechselenergie J/kg | Gespeicherte Wärme J/kg | Nettowassergewinn mg/kg |
+|---|---:|---:|---:|---:|
+| Ausgangsseite | 569 | 3,05143 | 1,62785 | 0,06893 |
+| Antwortseite | 736,3125 | 2,99697 | 1,61423 | 0,06212 |
+
 ## Wie lange wirkt ein altes Muster nach?
 
 [Alex übertrug Größenvergleiche auf unbekannte Objekte](https://pubmed.ncbi.nlm.nih.gov/1935007/). Aus [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) übernehmen wir die getrennte Auswertung des ersten Versuchs. Unser [Druckmodell](src/ToeSequence.cs) gewichtet jetzt auch die [drei Schätzungen](#der-erste-seitenwechsel), bevor das Ergebnis vorliegt.

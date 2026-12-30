@@ -117,8 +117,9 @@ namespace Tunek
             // eight rows do not update the ordinary first-response counts.
             readonly long[] examples=new long[8],correspondence=new long[8*4];
             internal struct TransferError {
-                internal double Side,Mirror,Learned,Combined;
+                internal double Side,Mirror,Learned,Combined,Discounted;
                 internal void Include(TransferError value,long n){
+                    Discounted+=(value.Discounted-Discounted)/n;
                     Combined+=(value.Combined-Combined)/n;
                     Side+=(value.Side-Side)/n;
                     Mirror+=(value.Mirror-Mirror)/n;
@@ -129,6 +130,16 @@ namespace Tunek
             // only 15 opening masks x 4 earlier loads per direction. Even
             // sixty errors of one leave exp(-120) safely above underflow.
             readonly TransferError[] errors=new TransferError[2];
+            // Compare two histories of forecast reliability on exactly the
+            // same examples. Decay only prior errors, never the underlying
+            // observations or the correspondence learned from them.
+            readonly TransferError[] recentErrors=new TransferError[2];
+            static TransferError Weights(TransferError old){
+                double a=Math.Exp(-2*old.Side),b=Math.Exp(-2*old.Mirror),c=Math.Exp(-2*old.Learned);
+                double sum=a+b+c;
+                return new TransferError{Side=a/sum,Mirror=b/sum,Learned=c/sum};
+            }
+            internal TransferError? LastRecentWeights {get;private set;}
             TransferError transfer;
             internal TransferError? LastWeights {get;private set;}
             internal long Transfers {get;private set;}
@@ -144,10 +155,8 @@ namespace Tunek
                 int leader=other.Leader(opposite);
                 if(leader<0)return;
                 int direction=side/16,row=direction*4+leader;
-                var old=errors[direction];
-                double a=Math.Exp(-2*old.Side),b=Math.Exp(-2*old.Mirror),c=Math.Exp(-2*old.Learned);
-                double sum=a+b+c;
-                var weights=new TransferError{Side=a/sum,Mirror=b/sum,Learned=c/sum};
+                var weights=Weights(errors[direction]);
+                var recent=Weights(recentErrors[direction]);
                 var loss=new TransferError();
                 for(int d=0;d<4;d++){
                     int y=(firstBits>>d)&1;
@@ -158,9 +167,14 @@ namespace Tunek
                     loss.Mirror+=.25*Square(mirror-y);
                     loss.Learned+=.25*Square(p-y);
                     loss.Combined+=.25*Square(combined-y);
+                    double discounted=recent.Side*local+recent.Mirror*mirror+recent.Learned*p;
+                    loss.Discounted+=.25*Square(discounted-y);
                 }
                 // A first encounter can change only future weights.
-                LastWeights=weights;
+                LastWeights=weights;LastRecentWeights=recent;
+                var prior=recentErrors[direction];
+                recentErrors[direction]=new TransferError{Side=Retain*prior.Side+loss.Side,
+                    Mirror=Retain*prior.Mirror+loss.Mirror,Learned=Retain*prior.Learned+loss.Learned};
                 errors[direction].Side+=loss.Side;
                 errors[direction].Mirror+=loss.Mirror;
                 errors[direction].Learned+=loss.Learned;
@@ -203,7 +217,7 @@ namespace Tunek
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
                 followers=LastDigits=0;
-                tonic=LastContext=-1;LastContextLoss=null;LastTransfer=LastWeights=null;
+                tonic=LastContext=-1;LastContextLoss=null;LastTransfer=LastWeights=LastRecentWeights=null;
                 LastDigitLoss=LastFirstLoss=null;
                 firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
@@ -266,7 +280,7 @@ namespace Tunek
                 FirstDigits=groupClosed?(int?)firstBits:null;
                 // No other observation can complete while this window is
                 // open. Score against the unchanged histories before writing.
-                LastTransfer=LastWeights=null;
+                LastTransfer=LastWeights=LastRecentWeights=null;
                 CompareSides();
                 LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
                 RecordContext();

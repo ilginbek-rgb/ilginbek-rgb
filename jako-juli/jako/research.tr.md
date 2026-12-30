@@ -14,6 +14,18 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı tüneğin iki ölçümü
+
+[Okuyucu](src/NeighbourHabitat.cs) aynı bildirimdeki `perch` ile isteğe bağlı `perchExactPx` alanını karşılaştırabiliyor. Uç sırası, başlangıç noktası ve fiziksel masaüstü pikselleri ortak. Ek alan yuvarlamadan önceki `x0, y0, x1, y1` koordinatlarını ve yayın zamanını aşmayan pozitif tam sayı `sampledUtcMs` değerini taşıyor. Bir bildirim yeniden kullanıldığında da yaşı 3.000 ms’yi geçen ölçüm devreden çıkıyor.
+
+[Panel](src/CareReading.cs) en büyük mutlak koordinat farkını ve ölçüm yaşını gösterebiliyor. [Yapay bir bildirimde](tests/PeerStampChecks.cs) yatay koordinatlar negatif ve ölçek 1,5 iken fark 0,75 piksel çıktı. İkinci kez ölçek uygulamıyoruz. Ek alan eksik, bozuk veya eski olsa bile fiziksel tüneği ilk uçlar tanımlıyor. İki ölçüm arasındaki fark tek başına hareketi ya da görüntüdeki sıçramanın nedenini göstermiyor.
+
+## Geçiş anındaki hız
+
+[Sevda papağanları sallanan bir dala konarken yaklaşma hızlarını değiştirdi](https://pubmed.ncbi.nlm.nih.gov/40260591/). [`-EntrySpeed` ile 5.400 yapay yolda](tests/Measure-SupportEdge.ps1) her üçlünün son ölçülen mesafesini ve yaklaşma hızını aynı tuttuk. Sadece ölçümden sonraki yaklaşma ivmesini −400, 0 veya +400 px/s² değiştirdik. 10 ms sonunda orta yola göre hız farkı tam ±4 px/s, mesafe farkı ters yönde 0,02 piksel.
+
+[İki hesap](tests/ReturnedRailChecks.cs) referans çizgisinin ilk 10 ms içinde ne zaman geçildiğini buluyor. G kalan mesafe, V yaklaşma hızı ve D sabit bağıl yavaşlama iken 2G / (V + √(V² − 2DG)) sonucunu zaman aralığını ikiye bölerek doğruluyoruz. 1.200 üçlüde üç yol da çizgiyi geçti. Kalan 600 üçlüde geçiş zamanı ve hızı boş. Her yolu kendi geçiş anında ölçünce orta yola göre yavaşlayanlarda ortalama 2,285 px/s daha düşük, hızlananlarda 2,264 px/s daha yüksek hız çıktı. Bu ayrı geometri hesabı kuşları hareket ettirmiyor ve çarpışma sınırlarını değiştirmiyor.
+
 ## Ses ölçümü iki pakete bölündüğünde
 
 40 ms’lik ses ölçümü bir paketin ortasında bitebilir. Kuyrukta bekleyen örneklerle paketin kullanılmayan kısmını ayrı ayrı çıkarmak bazen bitişi bilgisayarda temsil edilebilen bir zaman adımı kadar kaydırıyordu. [İşitme kodu](src/Hearing.cs) artık ikisini birlikte çıkarıyor. Ses örnekleri sayacın zaman adımlarına tam oturduğunda özgün sayaç değerini kullanıyor.

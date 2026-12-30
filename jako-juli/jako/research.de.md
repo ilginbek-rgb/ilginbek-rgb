@@ -14,6 +14,18 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Angaben zum selben Ast
+
+Der [Leser](src/NeighbourHabitat.cs) vergleicht `perch` mit dem optionalen Feld `perchExactPx` derselben Meldung. Beide verwenden dieselbe Reihenfolge der Endpunkte, denselben Ursprung und physische Desktop-Pixel. Das Zusatzfeld enthält die ungerundeten Koordinaten `x0, y0, x1, y1` und einen positiven ganzzahligen Zeitstempel `sampledUtcMs`, der höchstens dem Veröffentlichungszeitpunkt entspricht. Auch beim erneuten Abruf verfällt eine Messung nach mehr als 3.000 ms.
+
+Die [Anzeige](src/CareReading.cs) kann die größte absolute Koordinatendifferenz und das Messalter zeigen. Eine [künstliche Meldung](tests/PeerStampChecks.cs) mit negativen horizontalen Koordinaten und Skalierung 1,5 ergab 0,75 Pixel Differenz. Eine zweite Skalierung entfällt. Auch bei fehlenden, ungültigen oder veralteten Zusatzdaten gelten die bisherigen Endpunkte. Aus der Differenz allein lässt sich weder Bewegung noch die Ursache sichtbarer Sprünge ableiten.
+
+## Geschwindigkeit beim Überqueren
+
+[Rosenköpfchen passten ihre Anfluggeschwindigkeit beim Landen auf einem schwingenden Ast an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Bei [5.400 künstlichen Bahnen mit `-EntrySpeed`](tests/Measure-SupportEdge.ps1) hatten jeweils drei Bahnen denselben zuletzt gemessenen Abstand und dieselbe Annäherungsgeschwindigkeit. Nur die anschließende Beschleunigung änderte sich um −400, 0 oder +400 px/s². Nach 10 ms beträgt der Geschwindigkeitsunterschied zur mittleren Bahn genau ±4 px/s. Der Abstand verändert sich um 0,02 Pixel in Gegenrichtung.
+
+[Zwei Rechnungen](tests/ReturnedRailChecks.cs) bestimmen den ersten Durchgang durch die Bezugslinie innerhalb von 10 ms. Für Abstand G, Annäherungsgeschwindigkeit V und konstante relative Verzögerung D prüfen wir 2G / (V + √(V² − 2DG)) durch Intervallhalbierung. In 1.200 Dreiergruppen überquerten alle drei Bahnen die Linie. In den übrigen 600 bleiben Zeitpunkt und Geschwindigkeit leer. Am jeweiligen Durchgang lagen die langsameren Bahnen im Mittel 2,285 px/s unter der mittleren Bahn und die schnelleren 2,264 px/s darüber. Die getrennte Rechnung bewegt keinen Vogel und ändert keine Kollisionsgrenze.
+
 ## Ein Zeitfenster in zwei Paketen
 
 Ein 40-ms-Audiofenster kann mitten in einem Paket enden. Zogen wir die wartenden Abtastwerte und den ungenutzten Paketrest getrennt ab, verschob sich das Ende mitunter um einen darstellbaren Zeitschritt. Die [Hörverarbeitung](src/Hearing.cs) zieht jetzt beides zusammen ab und nutzt den ursprünglichen Zählerstand, wenn die Abtastung genau zum Raster der Uhr passt.

@@ -14,6 +14,18 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two descriptions of one perch
+
+The [reader](src/NeighbourHabitat.cs) can compare the usual `perch` with an optional `perchExactPx` in the same report. Both use the same endpoint order, origin and physical desktop pixels. The extra field carries `x0, y0, x1, y1` before rounding and a positive integer `sampledUtcMs` no later than publication. A measurement expires once its age exceeds 3,000 ms, including when a report is reused.
+
+The [panel](src/CareReading.cs) can show the largest absolute coordinate difference and sample age. A [synthetic report](tests/PeerStampChecks.cs) with a negative horizontal origin and scale 1.5 gives a 0.75 px difference. We apply no second scaling. The original endpoints still define the perch even if the extra field is missing, invalid or stale. This comparison alone cannot establish motion or identify a cause of visible jumps.
+
+## Speed at the crossing
+
+[Lovebirds varied approach speed when landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In [5,400 synthetic paths with `-EntrySpeed`](tests/Measure-SupportEdge.ps1) we held the final measured gap and closing speed fixed within each triplet. Only subsequent approach acceleration changed by −400, 0 or +400 px/s². At 10 ms the speed difference from the middle path is exactly ±4 px/s and the gap changes by 0.02 px in the opposite direction.
+
+[Two calculations](tests/ReturnedRailChecks.cs) locate the first crossing of the reference line within 10 ms. For gap G, closing speed V and constant relative slowing D we use 2G / (V + √(V² − 2DG)) and check against interval bisection. All three paths crossed in 1,200 triplets. The remaining 600 have blank entry times and speeds. At each path’s own crossing, the slower cases averaged 2.285 px/s less and the faster cases 2.264 px/s more than the middle path. This isolated geometry does not move a bird or change a collision boundary.
+
 ## One window split across two packets
 
 A 40 ms sound window may end partway through a packet. Subtracting the queued samples and the unused part of the packet in separate steps sometimes shifted its end by one representable time step. The [hearing code](src/Hearing.cs) now subtracts both together. It uses the original counter when the sample timing fits the timer grid exactly.

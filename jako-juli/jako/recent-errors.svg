@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="445" viewBox="0 0 968 445" role="img" aria-labelledby="heading">
+  <title id="heading">Mirror weight before each first attempt. The relation changes at 33. A uses every error equally. B gives recent errors more weight.</title>
+  <rect width="968" height="445" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="75" y="371" text-anchor="end" font-size="18" fill="#15354b">0%</text>
+    <path d="M92 365H895" stroke="#cdd7d8"/>
+    <text x="75" y="298.5" text-anchor="end" font-size="18" fill="#15354b">25%</text>
+    <path d="M92 292.5H895" stroke="#cdd7d8"/>
+    <text x="75" y="226" text-anchor="end" font-size="18" fill="#15354b">50%</text>
+    <path d="M92 220H895" stroke="#cdd7d8"/>
+    <text x="75" y="153.5" text-anchor="end" font-size="18" fill="#15354b">75%</text>
+    <path d="M92 147.5H895" stroke="#cdd7d8"/>
+    <text x="75" y="81" text-anchor="end" font-size="18" fill="#15354b">100%</text>
+    <path d="M92 75H895" stroke="#cdd7d8"/>
+    <text x="93" y="404" text-anchor="middle" font-size="18" fill="#53636c">1</text>
+    <text x="214.5" y="404" text-anchor="middle" font-size="18" fill="#53636c">10</text>
+    <text x="349.5" y="404" text-anchor="middle" font-size="18" fill="#53636c">20</text>
+    <path d="M525 55V377" stroke="#74868e" stroke-width="2" stroke-dasharray="4 5"/>
+    <text x="525" y="404" text-anchor="middle" font-size="22" fill="#15354b" font-weight="bold">33</text>
+    <text x="579" y="404" text-anchor="middle" font-size="18" fill="#53636c">37</text>
+    <text x="687" y="404" text-anchor="middle" font-size="18" fill="#53636c">45</text>
+    <text x="781.5" y="404" text-anchor="middle" font-size="18" fill="#53636c">52</text>
+    <text x="889.5" y="404" text-anchor="middle" font-size="18" fill="#53636c">60</text>
+    <path d="M93 268.33L106.5 237.94L120 203.89L133.5 171.39L147 143.70L160.5 131.96L174 121.49L187.5 112.70L201 105.56L214.5 102.17L228 99.27L241.5 96.83L255 94.78L268.5 93.86L282 93.07L295.5 92.39L309 91.80L322.5 91.66L336 91.56L349.5 91.49L363 91.44L376.5 91.63L390 91.84L403.5 92.05L417 92.28L430.5 92.67L444 93.07L457.5 93.48L471 93.90L484.5 94.45L498 95.02L511.5 95.60L525 96.19L538.5 94.35L552 92.66L565.5 91.11L579 89.69L592.5 90.33L606 90.99L619.5 91.68L633 92.40L646.5 95.09L660 98.15L673.5 101.63L687 105.58L700.5 112.72L714 121.22L727.5 131.21L741 142.76L754.5 159.80L768 179.12L781.5 200.16L795 222.08L808.5 247.67L822 271.58L835.5 292.66L849 310.31L862.5 325.96L876 337.66L889.5 346.11" fill="none" stroke="#994424" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="525" cy="96.19" r="5" fill="#994424" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="579" cy="89.69" r="5" fill="#994424" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="781.5" cy="200.16" r="5" fill="#994424" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="889.5" cy="346.11" r="5" fill="#994424" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="921" y="370.10948605220085" text-anchor="middle" font-size="23" fill="#994424" font-weight="bold">A</text>
+    <path d="M93 268.33L106.5 237.94L120 208.97L133.5 185.00L147 166.36L160.5 165.88L174 164.74L187.5 163.54L201 162.50L214.5 167.74L228 172.03L241.5 175.60L255 178.62L268.5 184.58L282 189.54L295.5 193.66L309 197.10L322.5 202.04L336 206.11L349.5 209.45L363 212.20L376.5 215.81L390 218.75L403.5 221.15L417 223.10L430.5 225.62L444 227.65L457.5 229.30L471 230.63L484.5 232.37L498 233.76L511.5 234.88L525 235.78L538.5 235.51L552 240.49L565.5 249.50L579 260.54L592.5 276.00L606 288.42L619.5 298.14L633 305.65L646.5 313.34L660 319.02L673.5 323.25L687 326.42L700.5 329.99L714 332.67L727.5 334.70L741 336.24L754.5 338.27L768 339.83L781.5 341.03L795 341.97L808.5 343.35L822 344.43L835.5 345.28L849 345.95L862.5 346.98L876 347.80L889.5 348.44" fill="none" stroke="#00635b" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="525" cy="235.78" r="5" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="579" cy="260.54" r="5" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="781.5" cy="341.03" r="5" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="889.5" cy="348.44" r="5" fill="#00635b" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="921" y="338.4432086652704" text-anchor="middle" font-size="23" fill="#00635b" font-weight="bold">B</text>
+    <text x="309" y="44" text-anchor="middle" font-size="23" fill="#15354b" font-weight="bold">I</text>
+    <text x="714" y="44" text-anchor="middle" font-size="23" fill="#15354b" font-weight="bold">II</text>
+  </g>
+</svg>

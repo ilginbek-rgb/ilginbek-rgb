@@ -365,7 +365,8 @@ namespace Tunek
         // for the first time. No repeated test example trains this score.
         static double[][] AcrossTransferRows(){return TransferSeries(false);}
         static double[][] TransferWeightRows(){return TransferSeries(true);}
-        static double[][] TransferSeries(bool compare){
+        static double[][] RecentTransferRows(){return TransferSeries(true,true);}
+        static double[][] TransferSeries(bool compare,bool discounted=false){
             var rows=new List<double[]>();
             for(int mode=0;mode<(compare?4:3);mode++)for(int from=0;from<2;from++){
                 var m=new ToeSequence.AcrossFeet();
@@ -382,6 +383,11 @@ namespace Tunek
                     var weights=m.LastWeights.Value;
                     var row=new[]{(double)mode,from,m.Transfers,mask,load,source+1,target+1,
                         loss.Side,loss.Mirror,loss.Learned,loss.Combined,weights.Side,weights.Mirror,weights.Learned};
+                    if(discounted){
+                        var recent=m.LastRecentWeights.Value;
+                        Array.Resize(ref row,18);
+                        row[14]=loss.Discounted;row[15]=recent.Side;row[16]=recent.Mirror;row[17]=recent.Learned;
+                    }
                     if(!compare)Array.Resize(ref row,10);
                     rows.Add(row);
                 }
@@ -412,10 +418,10 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static HeatWaterBalance.FootSeries OngoingFeet(PlantarAfferents pads,double capacity,double share){
+        static HeatWaterBalance.FootSeries OngoingFeet(PlantarAfferents pads,double capacity,double share,bool falling=false){
             var total=new HeatWaterBalance.SensoryReserve(capacity*ReserveUnit,2000*ReserveUnit,.75);
             return new HeatWaterBalance.FootSeries(pads,SensoryFlux(),.5,4,.5,
-                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,share);
+                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,share,falling);
         }
         static void SteadyFootInput(PlantarAfferents pads,int side,int prior,int t,double[] input){
             for(int k=0;k<3;k++){
@@ -426,27 +432,63 @@ namespace Tunek
             }
             pads.Observe(t*.001,input);
         }
-        static double[][] SteadyFootRows(){
+        static double[][] SteadyFootRows(){return OngoingFootRows(false);}
+        static double[][] UnloadingRows(){return OngoingFootRows(true);}
+        static double[][] OngoingFootRows(bool falling){
             var rows=new List<double[]>();
             for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++)for(int i=0;i<5;i++){
                 var pads=new PlantarAfferents();
-                var series=OngoingFeet(pads,1600,i*.25);
+                var series=OngoingFeet(pads,falling?2048:1600,i*.25,falling);
+                var drops=new PlantarAfferents.ReleaseWindow();
                 var input=new double[PlantarAfferents.Pads];
                 for(int t=0;t<=1250;t++){
                     SteadyFootInput(pads,side,prior,t,input);
+                    if(falling&&t>0)for(int foot=0;foot<2;foot++)drops.Include(pads.RawFoot(t,foot,2));
                     if(t==0||t%25!=0)continue;
                     var feet=series.Read(t*.001);
                     if(feet==null||feet!=series.Read(t*.001))throw new Exception("Repeated observation");
                     var body=feet.Body;
                     double spent=(body.MetabolicJ.Value-2*t*.001)/ReserveUnit;
-                    rows.Add(new[]{(double)side,prior,i*.25,t,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
+                    var row=new[]{(double)side,prior,i*.25,t,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
                         feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,spent,
-                        body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,body.HeatAreaJs.Value});
+                        body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,body.HeatAreaJs.Value,
+                        drops.Emitted,drops.Arrivals,drops.RelayPulses};
+                    if(!falling)Array.Resize(ref row,13);
+                    rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void UnloadingChecks(){
+            var rows=UnloadingRows();
+            var previous=SteadyFootRows();
+            var minimum=new double[5];
+            for(int i=0;i<rows.Length;i++){
+                var a=rows[i];var b=previous[i];
+                double extra=a[13]+2*a[14]+.5*a[15];
+                double cost=a[6]+a[7]+.75*a[8];
+                if(!NearToe(cost-extra,b[6]+b[7]+.75*b[8])||
+                    (a[3]==1250&&!(Math.Abs(cost-2263)<1e-8)))throw new Exception("Unloading cost");
+                int k=(int)(4*a[2]);minimum[k]=Math.Max(minimum[k],2*Math.Max(a[4],a[5]));
+            }
+            var left=rows[149];var right=rows[399];
+            Check(rows.Length==1000&&left[13]==117&&left[14]==117&&left[15]==45&&
+                NearToe(left[12],1.062281239827472)&&NearToe(right[12],1.059526359558105)&&
+                NearToe(right[11],.062121073405)&&NearToe(left[10],1.627848307292),
+                "Bası azalmasının duyusal maliyeti yük kalktıktan sonra da enerji, ısı ve su hesabına giriyor");
+            var expected=new[]{1956.0,1667,1626.125,1625,1625};
+            for(int k=0;k<5;k++)if(!NearToe(minimum[k],expected[k]))throw new Exception("Unloading minimum");
+            var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            var exact=OngoingFeet(pads,1956,0,true);var small=OngoingFeet(pads,1955.5,0,true);
+            for(int t=0;t<=1250;t++){
+                SteadyFootInput(pads,0,1,t,input);
+                if(t%250!=0||t==0)continue;
+                if(exact.Read(.001*t)==null||(small.Read(.001*t)!=null)!=(t<1250))throw new Exception("Inventory boundary");
+            }
+            Check(small.Read(1.25)==null&&exact.Read(1.25)!=null,"Üç duyu kanalının aynı andaki tüketimi yerel kapasite tam sınırında doğrulanıyor");
+        }
         static void ContinuingLoadChecks(){
+            UnloadingChecks();
             var rows=SteadyFootRows();
             var a=rows[149];var b=rows[399];
             Check(rows.Length==1000&&NearToe(a[6],310.375)&&NearToe(b[7],425.0625)&&
@@ -479,7 +521,38 @@ namespace Tunek
             Check(NearToe(sparse.Read(.1).Body.Seconds,.1)&&small.Read(.1)!=null&&missed.Read(.1)!=null,
                 "Sayaç tekrarları, atlanan örnekler ve kapasite kaybı geçmişe sahte toparlanma eklemiyor");
         }
+        static void RecentTransferChecks(){
+            var rows=RecentTransferRows();
+            double[] cumulative=new double[4],discounted=new double[4];
+            var errors=new double[3];
+            foreach(var r in rows){
+                if(r[2]==1)Array.Clear(errors,0,3);
+                double denominator=0;
+                for(int d=0;d<3;d++)denominator+=Math.Exp(-2*errors[d]);
+                for(int d=0;d<3;d++){
+                    if(!NearToe(r[15+d],Math.Exp(-2*errors[d])/denominator))throw new Exception("Discount timing");
+                    errors[d]=errors[d]/Math.Pow(2,.25)+r[7+d];
+                }
+                if(r[2]<=32)continue;
+                cumulative[(int)r[0]]+=r[10]/56;
+                discounted[(int)r[0]]+=r[14]/56;
+            }
+            Check(rows.Length==480&&Math.Abs(discounted[3]-.226086161)<1e-8&&discounted[3]<cumulative[3]&&
+                discounted[1]>cumulative[1]&&discounted[2]>cumulative[2],
+                "Yakın tahmin hatalarının ağırlığı ilişki değişince ve sabit kalınca ayrı ölçülüyor");
+            var m=new ToeSequence.AcrossFeet();
+            AcrossExample(m,0,1,1,1);AcrossExample(m,1,1,2,2);
+            var prior=m.MeanTransfer.Value;
+            for(int i=0;i<80;i++)AcrossExample(m,1,1,2,2);
+            m.Interrupt();
+            AcrossExample(m,0,2,1,1);AcrossExample(m,1,2,2,2);
+            var w=m.LastRecentWeights.Value;
+            Check(m.Transfers==2&&NearToe(w.Side/w.Mirror,Math.Exp(2*(prior.Mirror-prior.Side)))&&
+                NearToe(w.Side/w.Learned,Math.Exp(2*(prior.Learned-prior.Side))),
+                "Tekrarlı örnekler ve ölçüm kesintisi aktarım hatalarının yaşını ilerletmiyor");
+        }
         static void TransferWeightChecks(){
+            RecentTransferChecks();
             var rows=TransferWeightRows();
             var costs=new double[3];
             foreach(var r in rows){

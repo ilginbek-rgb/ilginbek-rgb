@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When recent mistakes matter
+
+If a familiar grip changes, how long should a prediction depend on earlier successes? In a [synthetic grip comparison](biology.md#which-errors-should-count-more), giving recent errors more weight cut the error after a switch from 0.307 to 0.226. It also made two other sequences harder to predict. Both scores remain visible for comparison.
+
+We traced the cost of sensory signals as pressure eased. We also [compared two descriptions of a perch in one report](research.md#two-descriptions-of-one-perch) and [measured closing speed at the instant of crossing](research.md#speed-at-the-crossing). These are source and geometry checks. We left the running session and both birds’ choices alone.
+
 ## 30 December 2026 · When a good prediction goes stale
 
 After 32 new situations in which a mirror image worked, we changed the pattern in an isolated pressure trace. [The mirror still carried 92.7% of the weight](biology.md#how-long-does-an-old-pattern-last) on the next attempt. It took 20 more observations for the learned correspondence to overtake it. During that transition the combined estimate did worse than the simple one based on the starting foot.

@@ -1,16 +1,16 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($SteadyFoot) {
-        [pscustomobject]@{
+    if ($SteadyFoot -or $Unloading) {
+        $record = [ordered]@{
             StartingFoot = @('Left','Right')[[int]$row[0]]
             LoadedFoot = @('Left','Right')[[int]$row[1]]
             Share = $row[2]
@@ -25,9 +25,15 @@ foreach ($row in $probe.Invoke($null, @())) {
             WaterMgPerKg = $row[11]
             HeatAreaJsPerKg = $row[12]
         }
+        if ($Unloading) {
+            $record['FallingEmissions'] = [int]$row[13]
+            $record['FallingArrivals'] = [int]$row[14]
+            $record['FallingRelays'] = [int]$row[15]
+        }
+        [pscustomobject]$record
         continue
     }
-    if ($AcrossTransfer -or $TransferWeights) {
+    if ($AcrossTransfer -or $TransferWeights -or $RecentTransfer) {
         $record = [ordered]@{
             Mapping = @('Same','Shift','Changing','Switch')[[int]$row[0]]
             Source = @('Left','Right')[[int]$row[1]]
@@ -40,11 +46,17 @@ foreach ($row in $probe.Invoke($null, @())) {
             MirrorError = $row[8]
             LearnedError = $row[9]
         }
-        if ($TransferWeights) {
+        if ($TransferWeights -or $RecentTransfer) {
             $record['CombinedError'] = $row[10]
             $record['SideWeight'] = $row[11]
             $record['MirrorWeight'] = $row[12]
             $record['LearnedWeight'] = $row[13]
+        }
+        if ($RecentTransfer) {
+            $record['DiscountedError'] = $row[14]
+            $record['RecentSideWeight'] = $row[15]
+            $record['RecentMirrorWeight'] = $row[16]
+            $record['RecentLearnedWeight'] = $row[17]
         }
         [pscustomobject]$record
         continue

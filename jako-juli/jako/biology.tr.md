@@ -10,6 +10,36 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi hatalar daha çok sayılmalı?
+
+[Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) çalışmasında ilk denemeyle tekrarların ayrı ele alınmasından yararlandık. Yeni bir basınç örüntüsünü belleğe eklemeden önce tahmini değerlendiriyoruz. Parmaklara uyarlama bizim model seçimimiz.
+
+[İki hesap](src/ToeSequence.cs) aynı üç tahmini kullanıyor. Biri ilk ayağın geçmişine, biri öteki ayağın ayna görüntüsüne, biri de parmaklar arasında öğrenilen ilişkiye dayanıyor. **A** geçmişteki tüm hataları eşit sayıyor. **B** hesabında bir hatanın etkisi aynı yönde değerlendirilen dört yeni ilk denemeden sonra yarıya iniyor. Yeni hatayı eklemeden önce eski toplamı 2⁻¹ᐟ⁴ ile çarpıyoruz. İki yöntemde de üç tahmin için exp(−2 × toplam hata) değerlerini toplamları bir olacak şekilde ölçekliyoruz. Tekrarlar ve eksik ölçümler eski hataların ağırlığını azaltmıyor. [Panelde](src/CareReading.cs) iki ortalama hata yan yana görünüyor.
+
+[`-RecentTransfer` ile 480 karşılaştırmayı çıkar](tests/Measure-ToeSequence.ps1). Grafik her ilk denemeden **önce ayna tahmininin ağırlığını** gösteriyor. I’de aynı parmak yanıt veriyor. II’de yanıt bir parmak kayıyor. Ayna tahmininin son kez en yüksek ağırlığı aldığı deneme A’da 52, B’de 37. B değişimden önce de aynaya daha az ağırlık veriyor.
+
+![33. denemede aynanın ağırlığı A’da yüzde 92,7 ve B’de yüzde 44,6.](recent-errors.svg)
+
+| 33–60. denemelerde ortalama karesel hata | A | B |
+|---|---:|---:|
+| Hep aynı parmak | 0,0241 | 0,0175 |
+| Başından beri bir parmak kayma | 0,0064 | 0,0129 |
+| İlk basınç örüntüsüne göre değişen kayma | 0,1925 | 0,2042 |
+| 33. denemede başlayan kayma | 0,3067 | 0,2261 |
+
+Düşük hata daha iyi. Yakın geçmişe ağırlık vermek dört durumun ikisinde yararlı oldu. İki hesap da tutuş seçmiyor.
+
+**Basınç azalınca ne kadar enerji harcanıyor?** [Tavuk ayak bileğinde hızlı ve yavaş uyum gösteren alıcılar kaydedildi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta tutuşlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde metabolizma ve buharlaşmayla su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Basınç kanalları, zaman sabitleri ve maliyetler bu modelin varsayımları. Bu türler arası karşılaştırmalar Afrika grisinin sayısal değerlerini vermiyor.
+
+[Enerji hesabı](src/HeatWaterBalance.cs) sabit ve artan basınçla birlikte azalan basıncın sinyallerini de sayıyor. Her ayakta üç kanal aynı yerel kaynağı kullanıyor. [`-Unloading` ile alınan 1.000 gözlemde](tests/Measure-ToeSequence.ps1) her 1,25 saniyelik dizide ek kanalda 117 çıkış, 117 varış ve 45 ara nöron darbesi görüldü. Sırasıyla 1, 2 ve 0,5 birimlik bedellerle önceki 1.889,5 birime 373,5 eklendi. Bir birim 1/4096 J/kg.
+
+Kullanılmayan yenileme hızının yarısı diğer ayağa aktarılabildiğinde eşit bölünen 1.626,125 birimlik toplam kapasite her iki yük dağılımına da yetiyor. Hesapta 2.048 kullandık. Sinyallerin toplam bedeli aynı olsa da ayakların enerjiyi geri kazanma zamanları değiştiği için kalan açık farklı.
+
+| Sürekli yük taşıyan ayak | Kalan açık, birim | Metabolik girdi J/kg | Depolanan ısı J/kg | Net su kazanımı mg/kg |
+|---|---:|---:|---:|---:|
+| İlk | 569 | 3,05143 | 1,62785 | 0,06893 |
+| Yanıt veren | 736,3125 | 2,99697 | 1,61423 | 0,06212 |
+
 ## Eski bir örüntünün etkisi ne kadar sürer?
 
 [Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümünden](https://ereader.perlego.com/1/book/1812692/7) ilk denemeyi ayrıca değerlendirme fikrini aldık. [Basınç modelimiz](src/ToeSequence.cs) artık sonuç ortaya çıkmadan önce [üç tahmine](#başlangıç-ayağı-ilk-kez-değiştiğinde) ne kadar ağırlık vereceğini de hesaplıyor.

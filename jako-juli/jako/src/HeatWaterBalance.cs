@@ -580,8 +580,10 @@ namespace Tunek
             readonly SensoryReserve total;
             long generation,through;
             FootBalance snapshot;
+            readonly bool includeFalling;
             internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
-                double emit,double arrival,double relay,SensoryReserve total,double share){
+                double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false){
+                this.includeFalling=includeFalling;
                 if(pads==null||total==null)throw new ArgumentNullException();
                 if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
                 this.pads=pads;this.other=other;this.baseline=baseline;this.energy=energy;this.water=water;
@@ -595,7 +597,7 @@ namespace Tunek
                 if(last-after>PlantarAfferents.WindowMs)return null;
                 if(last==after)return snapshot;
                 var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
-                    emit,arrival,relay,total,share,true);
+                    emit,arrival,relay,total,share,true,includeFalling);
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
@@ -603,7 +605,7 @@ namespace Tunek
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
-            SensoryReserve total,double share,bool includeTonic){
+            SensoryReserve total,double share,bool includeTonic,bool includeFalling=false){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -621,9 +623,11 @@ namespace Tunek
                 double fromRight=share*Math.Max(0,power-debt[1]/each.Efficiency);
                 for(int foot=0;foot<2;foot++){
                     // Combine simultaneous costs before checking inventory.
-                    // Both channels draw on the same local supply.
+                    // The falling population can still fire long after a
+                    // release. Bill its observed impulses, not the force sign.
                     var pulses=pads.RisingFoot(i,foot);
                     if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
+                    if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
                     var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);

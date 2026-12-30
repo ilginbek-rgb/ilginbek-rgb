@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Son hataların ağırlığı
+
+Tanıdık bir tutuş değişirse eski başarılar tahmini ne kadar etkilemeli? [Yapay basınç dizisinde](biology.tr.md#hangi-hatalar-daha-çok-sayılmalı) son hatalara daha fazla ağırlık verince değişimden sonraki ortalama hata 0,307’den 0,226’ya indi. Başka iki dizide hata arttı. İki sonucu da yan yana izlemek mümkün.
+
+Basınç azalırken süren duyu sinyallerinin enerji maliyetini hesapladık. Ayrıca [aynı bildirimdeki iki tünek ölçümünü karşılaştırdık](research.tr.md#aynı-tüneğin-iki-ölçümü) ve [geçiş anındaki yaklaşma hızını hesapladık](research.tr.md#geçiş-anındaki-hız). Bu çalışmaları ayrı kopyada yaptık. Açık oturuma ve kuşların kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · İyi bir tahmin ne zaman yanıltır?
 
 Ayrı bir basınç dizisinde 32 yeni durum boyunca ayna görüntüsü doğru çıktı. Sonra eşleşmeyi değiştirdik. [Bir sonraki tahminde aynanın ağırlığı hâlâ %92,7’ydi](biology.tr.md#eski-bir-örüntünün-etkisi-ne-kadar-sürer). Öğrenilen bağlantının öne geçmesi için 20 gözlem daha gerekti. Bu geçişte birleşik tahmin, yalnızca başlangıç ayağına dayanan basit tahminden daha çok yanıldı.

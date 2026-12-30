@@ -131,6 +131,13 @@ namespace Tunek
                 ?"Yük taşıyan parmaklar  ·  Soldaki ayakta "+soles.BearingDigits(0)+"/4  ·  Sağdaki ayakta "+soles.BearingDigits(1)+"/4"
                 :"Ayak teması ölçülmedi";
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
+            if(fresh&&watch&&!covered&&!b.Paused&&b.Vitals.Alive&&b.Room.Peer!=null){
+                long now=NeighbourHabitat.Milliseconds(utc);
+                var exact=b.Room.Peer.PerchAt(now);
+                if(exact.HasValue)r.FootDetail+=string.Format(Tr,
+                    "\nDiğer tünek · Dal uçlarının iki ölçümü arasındaki en büyük eksen farkı {0:0.000} piksel · Ölçüm yaşı {1} ms",
+                    exact.Value.MaxAxisDifference,now-exact.Value.SampledMs);
+            }
             if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Room.LastShiftedNear.HasValue)
                 r.FootDetail+=string.Format(Tr,"\nSon uçuşta dal yer değiştirdi · İlk hedefe uzaklığın %5’e inmesi {0:0.000} sn sürdü."+
                     "\nBu ölçüm ayakların dala temas anını göstermez.",b.Room.LastShiftedNear.Value);
@@ -341,8 +348,8 @@ namespace Tunek
                 memory.Completed,memory.Bilateral);
             var transfer=memory.MeanTransfer;
             if(transfer.HasValue)counts+=string.Format(Tr,
-                "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ / birleşik · {0:0.000} / {1:0.000} / {2:0.000} / {3:0.000} ({4} olay)",
-                transfer.Value.Side,transfer.Value.Mirror,transfer.Value.Learned,transfer.Value.Combined,memory.Transfers);
+                "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ / birleşik / yakın hatalarla · {0:0.000} / {1:0.000} / {2:0.000} / {3:0.000} / {4:0.000} ({5} olay)",
+                transfer.Value.Side,transfer.Value.Mirror,transfer.Value.Learned,transfer.Value.Combined,transfer.Value.Discounted,memory.Transfers);
             if(!loss.HasValue)return counts;
             var first=memory.MeanFirstLoss;
             string order=first.HasValue?string.Format(Tr,
