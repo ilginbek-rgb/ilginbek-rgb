@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann sendet die Zehe ein Signal?
+
+[Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) federten den Landestoß ab, bevor sie ihren Griff sicherten. Wir untersuchten nur die erste Belastung. Die Zeiten und Sensorparameter sind Modellannahmen. Vergleichbare Messwerte für Graupapageien liegen uns nicht vor.
+
+![Gleicher Impuls über 8, 16 und 32 ms. Links die Last pro Kilogramm, rechts die simulierte Dehnung. Punkte markieren die erste Entladung der Relaiszelle für steigende Last.](impulse-width.svg)
+
+| Dauer | Spitzenlast (N/kg) | Maximale simulierte Dehnung | Erste Entladung bei steigender Last |
+|---:|---:|---:|---:|
+| 8 ms | 29,45 | 0,234 bei 7 ms | 16 ms |
+| 16 ms | 14,73 | 0,186 bei 13 ms | 22 ms |
+| 32 ms | 7,36 | 0,131 bei 24 ms | 36 ms |
+
+Bei gleichen Massen, 0,30 m/s relativer Annäherung und ausbleibendem Rückprall überträgt jede [Sinushalbwelle](src/HeatWaterBalance.cs) einen Impuls von 0,15 N·s/kg. Die Spitzenlast ergibt sich aus dem Impuls mal π geteilt durch die doppelte Dauer. Die Grafik zeigt Mittelwerte über 1 ms, die etwas unter den Momentanwerten der Tabelle liegen. Drei [Kontaktstellen einer Zehe](src/PlantarAfferents.cs) erhalten dasselbe auf 40 N/kg normierte Signal. Die Zeitpunkte enthalten die Gewebereaktion, den Schwellenübertritt und die Weiterleitung. Der andere Fuß blieb still.
+
+Bei angenommenen 25 % Wärmeanteil und 2 J/mg ergeben sich in allen drei Fällen 0,005625 J/kg Wärme und ein Wasseräquivalent zur Kühlung von 0,0028125 mg/kg. Der Wasservorrat blieb unverändert. Das [Geometrieskript](tests/Measure-SupportEdge.ps1) liefert mit `-Pulse` 42.930 Kontaktfälle und mit `-PadPulse` in einem separaten Aufruf 384 Messpunkte. Die synthetischen Kontakte bestätigen keine Landung und verändern den Flug nicht.
+
 ## Wie viel Bewegung bleibt nach dem Kontakt?
 
 [Bei Tauben](https://pubmed.ncbi.nlm.nih.gov/9817828/) variierten Anflugenergie und Landekraft. [Bei Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) fingen die Beine zunächst den Stoß ab, bevor die Zehen den Griff sicherten. Wir können den ersten Augenblick getrennt untersuchen. In der [vorigen Rechnung](#wenn-der-ast-beim-kontakt-nachgibt) endete die Relativbewegung beim Kontakt. Nun beschreibt die Stoßzahl `e`, mit welchem Anteil der Annäherungsgeschwindigkeit sich beide Körper wieder voneinander entfernen.

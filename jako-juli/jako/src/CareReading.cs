@@ -345,9 +345,10 @@ namespace Tunek
             if(m.TargetWindows>0)note+=string.Format(Tr,
                 "\n{0} · {1} tam dönüşte görsel tahmin hatası · Hedef başına öğrenilen ağırlıkla {2:0.0000} · Ortak ağırlıkla {3:0.0000}"+
                 "\nSözcüğe göre ikisini birleştirince {4:0.0000} · Tahminler {5} dönüşte ayrıştı."+
-                "\nTers yöndeki ilişkiler de hesaba katılınca hata {6:0.0000} · {7} dönüşte tahmin değişti.",
+                "\nTers yöndeki ilişkiler de hesaba katılınca hata {6:0.0000} · {7} dönüşte tahmin değişti."+
+                "\nTers ilişkiyi ayrı dönüşlerdeki tutarlılığına göre ağırlıklandırınca hata {8:0.0000}.",
                 label,m.TargetWindows,m.TargetError,m.SharedError,m.AdaptiveError,m.AdaptiveContrasts,
-                m.SignedError,m.OpposingWindows);
+                m.SignedError,m.OpposingWindows,m.CoherentError);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+

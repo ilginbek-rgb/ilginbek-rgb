@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1. Replay directly into the estimator of a
 # separate public test build. No camera, microphone, bird or files used as input.
 param([Parameter(Mandatory=$true)][string]$ChecksFolder,
-    [switch]$SignedTarget, [ValidateRange(0,2147483447)][int]$FirstSeed = 177000)
+    [switch]$SignedTarget, [switch]$CoherentTarget, [ValidateRange(0,2147483447)][int]$FirstSeed = 177000)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
@@ -46,7 +46,10 @@ foreach ($pattern in 'Stable','Random','BothChange','OnlyBRandom') {
             TargetError = $type.GetProperty('TargetError',$flags).GetValue($fit)
             AdaptiveError = $type.GetProperty('AdaptiveError',$flags).GetValue($fit)
         }
-        if ($SignedTarget) {
+        if ($CoherentTarget) {
+            $result.CoherentError = $type.GetProperty('CoherentError',$flags).GetValue($fit)
+        }
+        if ($SignedTarget -or $CoherentTarget) {
             $result.SignedError = $type.GetProperty('SignedError',$flags).GetValue($fit)
             $result.OpposingWindows = $type.GetProperty('OpposingWindows',$flags).GetValue($fit)
         }

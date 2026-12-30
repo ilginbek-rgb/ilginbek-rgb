@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Gleicher Impuls und doch ein anderer Zeitpunkt
+
+Ein kurzer, kräftiger Kontakt kann den Körper genauso stark abbremsen wie ein längerer, sanfterer. Wir haben beides an [einer simulierten Zehe](research.de.md#wann-sendet-die-zehe-ein-signal) untersucht. Wer nur die Signale zählt, übersieht den Unterschied. Die Relaiszelle für steigende Last feuerte jedes Mal genau einmal. Der Zeitpunkt verschob sich um bis zu **20 ms**.
+
+Beim [Vergleich von Laut und Bild](biology.de.md#kann-eine-überraschung-sich-selbst-bestätigen) half die Suche nach einer zweiten Bestätigung in manchen Zufallsfolgen. Bei stabilen Beziehungen verschlechterte sie die Vorhersage. Beide Vergleiche liefen in einer separaten Testversion. Keiner der Vögel erhielt einen Reiz oder Bewegungsbefehl.
+
 ## 30. Dezember 2026 · Ein Laut kann eine Erwartung abschwächen
 
 Zwei Gegenstände treten oft gemeinsam auf. Nach einem bestimmten Laut erscheint aber immer nur einer der beiden. Kann der andere Gegenstand dadurch unwahrscheinlicher werden, als die Szene allein vermuten lässt? [Der neue Vergleich](biology.de.md#wenn-ein-hinweis-in-die-andere-richtung-weist) lässt das zu. Bei stabiler Zuordnung half es. Beim Wechsel fiel der erste Fehler größer aus.

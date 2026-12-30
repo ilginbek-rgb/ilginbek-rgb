@@ -349,6 +349,7 @@ namespace Tunek
         internal sealed class ReturnBlend {
             struct Fit {
                 double cross,square;
+                internal double Cross {get{return cross;}}
                 internal double Weight {
                     get{return WithPrior(.5);}
                 }
@@ -432,13 +433,31 @@ namespace Tunek
                 internal long Key;
                 internal Fit Evidence;
             }
-            readonly Dictionary<long,Fit> byTarget=new Dictionary<long,Fit>();
+            // Keep self-products separate. Only pairs of different
+            // completed windows can support an opposing association.
+            struct TargetHistory {
+                Fit fit;
+                double self;
+                internal void Learn(Fit evidence){
+                    self=Retain*Retain*self+evidence.Cross*evidence.Cross;
+                    fit.Learn(evidence,1,Retain);
+                }
+                internal double Signed(double prior,out double coherent){
+                    double gain=fit.SignedWithPrior(prior);
+                    double total=fit.Cross*fit.Cross;
+                    coherent=gain>=0?gain:total>self?gain*(1-self/total):0;
+                    return gain;
+                }
+            }
+            readonly Dictionary<long,TargetHistory> byTarget=new Dictionary<long,TargetHistory>();
             readonly List<TargetUpdate> updates=new List<TargetUpdate>();
             // The usefulness of a separate target weight can differ
             // by word. Freeze its share before seeing any return outcome.
             readonly Dictionary<int,Fit> targetUse=new Dictionary<int,Fit>();
             Fit useEvidence;
-            double targetLoss,useLoss,useShare,signedLoss;
+            double targetLoss,useLoss,useShare,signedLoss,coherentLoss;
+            internal double LastCoherentLoss {get;private set;}
+            internal double CoherentError {get;private set;}
             bool opposing;
             internal double LastSignedLoss {get;private set;}
             internal double SignedError {get;private set;}
@@ -462,13 +481,19 @@ namespace Tunek
             // coefficient negative. The common prior is nonnegative.
             // A negative coefficient can oppose either a rise or a fall.
             internal double SignedTargetWeight(int kind){
-                Fit local;byTarget.TryGetValue((long)pendingBatch.cue*Kinds+kind,out local);
-                return local.SignedWithPrior(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own));
+                double coherent;
+                return TargetWeights(kind,out coherent);
+            }
+            internal double TargetWeights(int kind,out double coherent){
+                TargetHistory local;byTarget.TryGetValue((long)pendingBatch.cue*Kinds+kind,out local);
+                return local.Signed(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own),out coherent);
             }
             void LearnTargets(int n){
                 if(updates.Count!=n)return;
                 LastTargetLoss=targetLoss/n;
                 TargetWindows++;
+                LastCoherentLoss=coherentLoss/n;
+                CoherentError+=(LastCoherentLoss-CoherentError)/TargetWindows;
                 LastSignedLoss=signedLoss/n;
                 SignedError+=(LastSignedLoss-SignedError)/TargetWindows;
                 if(opposing)OpposingWindows++;
@@ -487,8 +512,8 @@ namespace Tunek
                     // Identical predictions contain no information about
                     // the weight. Age this link only on its own contrasts.
                     if(!u.Evidence.Contrasts)continue;
-                    Fit local;byTarget.TryGetValue(u.Key,out local);
-                    local.Learn(u.Evidence,1,Retain);byTarget[u.Key]=local;
+                    TargetHistory local;byTarget.TryGetValue(u.Key,out local);
+                    local.Learn(u.Evidence);byTarget[u.Key]=local;
                 }
             }
             Batch pendingBatch;
@@ -552,7 +577,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                updates.Clear();targetLoss=useLoss=signedLoss=0;opposing=false;
+                updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
                 bool known=byCue.TryGetValue(cue,out prior);
@@ -593,7 +618,8 @@ namespace Tunek
                 bool hit=outcome.Value;
                 if(kind>0&&kind<Kinds&&pendingBatch.cue<0){
                     var u=new TargetUpdate{Key=(long)pendingBatch.cue*Kinds+kind};
-                    double gain=SignedTargetWeight(kind);
+                    double coherent,gain=TargetWeights(kind,out coherent);
+                    coherentLoss+=Loss(Math.Max(0,Math.Min(1,scene+coherent*(word-scene))),hit);
                     double individual=scene+Math.Max(0,gain)*(word-scene);
                     double reverse=Math.Max(0,Math.Min(1,scene+gain*(word-scene)));
                     signedLoss+=Loss(reverse,hit);

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A foot can register the same impulse at different times
+
+A brief load and a gentler, longer one can slow the body by the same amount. We passed both through [one simulated toe](research.md#when-does-the-toe-send-a-signal). Counting pulses hid the difference. Each trial produced just one rising relay pulse, but its timing shifted by as much as **20 ms**.
+
+In [the sound comparison](biology.md#can-one-surprise-confirm-itself), requiring corroboration reduced some errors on random targets. It also cost accuracy when the association lasted. Both comparisons ran in a separate build. Neither bird received a cue or a movement command.
+
 ## 30 December 2026 · A sound can also count against a prediction
 
 Imagine two objects that often appear together. A sound keeps preceding just one of them. Can experience make the other object less likely than the scene alone suggests? [Jako’s new comparison](biology.md#when-a-clue-points-the-other-way) allows that possibility. It helped when the association lasted. It also made the first mistake after a reversal larger.

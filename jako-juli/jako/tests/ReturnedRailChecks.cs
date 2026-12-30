@@ -2056,7 +2056,70 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] PulseRows(){
+            var rows=new List<double[]>();var upcoming=ClosingWorkRows();
+            foreach(double e in new[]{0,.5,1})foreach(double ms in new[]{8,16,32}){
+                for(int i=0;i<upcoming.Length;i++){
+                    var r=upcoming[i];double lo=r[12]/1000,hi=r[13]/1000;
+                    var a=HeatWaterBalance.FreeCapture.Impact(lo,-.15,1,e,.25,2);
+                    var b=HeatWaterBalance.FreeCapture.Impact(hi,-.15,1,e,.25,2);
+                    rows.Add(new[]{i+1.0,e,ms,lo,hi,a.ImpulsePerKg,b.ImpulsePerKg,
+                        a.PeakLoad(ms/1000),b.PeakLoad(ms/1000),a.Dissipation.HeatJ,b.Dissipation.HeatJ,
+                        a.Dissipation.CoolingEquivalentMg,b.Dissipation.CoolingEquivalentMg});
+                }
+            }
+            return rows.ToArray();
+        }
+        // Three pads on a single digit receive the same normalized
+        // signal. Synthetic full scale 40 N/kg. No load in the other foot.
+        static double[][] PadPulseRows(){
+            var rows=new List<double[]>();
+            var impact=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            foreach(int ms in new[]{8,16,32}){
+                var pad=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                pad.Observe(0,input);
+                for(int t=1;t<=128;t++){
+                    double load=impact.MeanLoad(ms*.001,(t-1)*.001,t*.001);
+                    input[0]=input[1]=input[2]=load/40;
+                    pad.Observe(t*.001,input);
+                    rows.Add(new[]{(double)ms,t,load,pad.Strain(0),pad.Pulses(0,0),pad.Pulses(0,1),
+                        pad.Pulses(0,2),pad.Pulses(1,0),pad.Pulses(1,1),pad.Pulses(1,2)});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PulseChecks(){
+            var rows=PulseRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=0;j<2;j++){
+                    var p=HeatWaterBalance.FreeCapture.Impact(r[3+j],-.15,1,r[1],.25,2);
+                    double sum=0;
+                    for(int t=0;t<36;t+=3)sum+=.003*p.MeanLoad(r[2]*.001,t*.001,(t+3)*.001);
+                    if(!Near(sum,r[5+j])||!Near(sum,r[7+j]*2*r[2]*.001/Math.PI)||
+                        !Near(r[9+j],r[11+j]*2)||!Near(r[9+j],.125*(1-r[1])*sum*r[3+j]))
+                        throw new Exception("Resolved pulse");
+                }
+            }
+            Check(rows.Length==42930,"Temas süresi değişse de üç milisaniyelik örneklerin integrali aynı itmeyi veriyor");
+            var sample=PadPulseRows();double area=0;double[] peaks=new double[3];
+            for(int i=0;i<sample.Length;i++){
+                var r=sample[i];area+=.001*r[2];
+                if(r[7]+r[8]+r[9]!=0||r[2]>40||r[2]<0)throw new Exception("Pad isolation");
+                peaks[i/128]=Math.Max(peaks[i/128],r[3]);
+                if(r[1]==128){if(!Near(area,.15))throw new Exception("Pad impulse");area=0;}
+            }
+            Check(sample.Length==384&&peaks[0]>peaks[1]&&peaks[1]>peaks[2]&&sample[127][5]>0,
+                "Aynı itme farklı sürelere yayılınca parmak dokusunun en büyük gerinimi değişiyor");
+            int invalid=0;var impact=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            foreach(var r in new[]{new[]{0.0,0,1},new[]{.02,.1,.1},new[]{.02,-.1,.1},new[]{.02,0,double.NaN}}){
+                try{impact.MeanLoad(r[0],r[1],r[2]);}catch(ArgumentOutOfRangeException){invalid++;}
+            }
+            Check(invalid==4&&impact.MeanLoad(.01,.01,.03)==0&&Near(impact.MeanLoad(.01,0,.03),5),
+                "Yük bittiğinde kalan örnek süresi hesaba katılıyor, geçersiz zamanlar reddediliyor");
+        }
         static void NormalReboundChecks(){
+            PulseChecks();
             var rows=ReboundRows();int[] gains=new int[4],losses=new int[4];
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int group=i/4770;

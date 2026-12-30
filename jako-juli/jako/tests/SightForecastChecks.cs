@@ -936,7 +936,8 @@ namespace Tunek
         static double[][] TargetGainRows(){return TargetSeries(false);}
         static double[][] AdaptiveTargetRows(){return TargetSeries(true);}
         static double[][] SignedTargetRows(){return TargetSeries(true,true);}
-        static double[][] TargetSeries(bool adaptive,bool signed=false){
+        static double[][] CoherentTargetRows(){return TargetSeries(true,true,true);}
+        static double[][] TargetSeries(bool adaptive,bool signed=false,bool coherent=false){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
             foreach(bool mirror in new[]{false,true})for(int mode=0;mode<(adaptive?8:5);mode++){
@@ -968,6 +969,10 @@ namespace Tunek
                             Array.Resize(ref line,22);
                             line[19]=fit.SignedError;line[20]=hidden?-1:fit.LastSignedLoss;
                             line[21]=fit.OpposingWindows;
+                            if(coherent){
+                                Array.Resize(ref line,24);
+                                line[22]=fit.CoherentError;line[23]=hidden?-1:fit.LastCoherentLoss;
+                            }
                         }
                         rows.Add(line);
                         continue;
@@ -981,7 +986,30 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void CoherentTargetChecks(){
+            var rows=CoherentTargetRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(!Near(r[22],rows[i%1024][22])||!Near(r[23],rows[i%1024][23])||
+                    (r[20]<0&&(r[23]>=0||r[22]!=rows[i-1][22])))throw new Exception("Coherence clock");
+            }
+            Check(rows.Length==8192&&rows[127][19]<rows[127][22]&&rows[127][22]<rows[127][13]&&
+                Near(rows[255][22],rows[255][19]),"Ayrı hedeflerde tutarlılık ölçütü ters bağı zayıflatıyor, aynı yöndeki bağı değiştirmiyor");
+            var m=new SightForecast.ReturnBlend();double v;
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,false);m.Complete();
+            m.Begin(-1);
+            double raw=m.TargetWeights(41,out v);
+            Check(raw<0&&v==0,"Bir olay kendi kendisini doğrulayarak ters bağ kuramıyor");
+            m.ObserveTarget(41,1,1,.5,.5,false);m.ObserveTarget(42,1,1,.25,.25,null);m.Complete();
+            m.Begin(-1);
+            if(m.TargetWeights(41,out v)!=raw||v!=0)throw new Exception("Partial evidence");
+            m.ObserveTarget(41,1,1,.5,.5,false);m.Complete();
+            m.Begin(-1);raw=m.TargetWeights(41,out v);
+            double retain=Math.Pow(.5,.25),factor=2*retain/((1+retain)*(1+retain));
+            Check(raw<v&&v<0&&Near(v,raw*factor),"İki ayrı dönüş arasındaki katkı, her birinin kendi karesini dışarıda bırakıyor");
+        }
         static void SignedTargetChecks(){
+            CoherentTargetChecks();
             var rows=SignedTargetRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

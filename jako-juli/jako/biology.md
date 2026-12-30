@@ -10,6 +10,19 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Can one surprise confirm itself?
+
+A sound has usually accompanied a pair of shapes. This time one is missing. How much should that single surprise count against the missing shape next time? In [Pepperberg’s study with Alex](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), the bird could report that two visible objects shared no attribute under consideration. That distinction in *The Alex Studies* matters here. An incomplete view leaves the outcome unknown. We skip the whole update. The software measures prediction error and cannot establish comprehension.
+
+[The new comparison](src/SightForecast.cs) keeps evidence separately for each sound and target. For each completed contrast, multiply the sound’s change to the forecast by the error of the scene alone. Let `S` be the sum of those contributions after decay and `Q` the sum of their individual squares after decay. For a negative weight, keep the fraction `max(0, 1 − Q/S²)`. This removes each observation’s product with itself. One observation gives zero support. Two consistent ones can give some. Different windows can still be correlated.
+
+| Mean squared error over 200 runs | Nonnegative | Signed | With corroboration |
+|---|---:|---:|---:|
+| Stable associations | 0.194828 | 0.172726 | 0.175174 |
+| Random targets | 0.255153 | 0.255203 | 0.255182 |
+
+Against the signed forecast, corroboration helped in **129 of 200** random runs and hurt in all 200 stable runs. The [panel](src/CareReading.cs) shows a separate score. Reproduce with [the noise script](tests/Measure-TargetNoise.ps1) using `-CoherentTarget -FirstSeed 477000` and [the paired replay](tests/Measure-SightForecast.ps1) using `-CoherentTarget`. All 8,192 replay rows agreed with a separate reconstruction to within 10⁻¹².
+
 ## When a clue points the other way
 
 Suppose a scene predicts a target with probability 0.50. Adding the sound initially suggests 0.75. [The earlier model](#how-much-should-each-sound-rely-on-the-target) could reduce that estimate to 0.50. The new comparison can go below it. A learned weight of −0.4 would give `0.50 − 0.4 × (0.75 − 0.50) = 0.40`.

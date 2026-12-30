@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Aynı itme farklı anlarda hissedilebilir
+
+Kısa ve güçlü bir yükle daha uzun süren hafif bir yük, gövdeyi aynı ölçüde yavaşlatabilir. İkisini de [tek bir parmağın modeline](research.tr.md#parmak-ne-zaman-sinyal-gönderiyor) uyguladık. Yalnızca sinyalleri saysaydık farkı kaçıracaktık. Yük artışını ileten hücre her denemede bir kez ateşledi. Ateşleme zamanı ise **20 ms** kadar değişti.
+
+[Ses ve görüntü arasındaki bağda](biology.tr.md#tek-bir-sürpriz-kendi-kendini-doğrulayabilir-mi) ikinci bir gözlem aramak, rastgele hedeflerde bazı hataları azalttı. İlişki kalıcı olduğunda tahminler kötüleşti. İki karşılaştırmayı da ayrı derlemede yaptık. Kuşlara uyaran ya da hareket komutu göndermedik.
+
 ## 30 Aralık 2026 · Bir ses bir beklentiyi zayıflatabilir mi?
 
 İki nesne sık sık birlikte görünüyor. Bir sesin ardından ise hep aynı nesne tek başına geliyor. Zamanla diğer nesnenin görünme olasılığı, sahnenin tek başına düşündürdüğünden daha aşağı inebilir mi? [Yeni karşılaştırma](biology.tr.md#ses-tahmini-ters-yönde-etkilerse) buna imkân veriyor. Eşleşme sürdüğünde tahmin iyileşti. Eşleşme tersine döndüğünde ilk hata da büyüdü.

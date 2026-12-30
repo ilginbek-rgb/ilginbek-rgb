@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When does the toe send a signal?
+
+[Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) absorbed the landing impact before securing their grip. We examined the early load alone. The durations and sensor settings below are engineering assumptions. We have no equivalent measurements for African greys.
+
+![Equal impulses over 8, 16 and 32 ms. Load per kilogram on the left. Simulated strain on the right, with dots marking the first rising relay pulse.](impulse-width.svg)
+
+| Duration | Peak load (N/kg) | Peak simulated strain | First rising relay pulse |
+|---:|---:|---:|---:|
+| 8 ms | 29.45 | 0.234 at 7 ms | 16 ms |
+| 16 ms | 14.73 | 0.186 at 13 ms | 22 ms |
+| 32 ms | 7.36 | 0.131 at 24 ms | 36 ms |
+
+For equal masses closing at 0.30 m/s without rebound, each [half sine](src/HeatWaterBalance.cs) delivers 0.15 N·s/kg. Its peak is π times the impulse divided by twice the duration. The plot shows 1 ms averages, slightly below the instantaneous peaks in the table. Three [pads on one toe](src/PlantarAfferents.cs) receive the same signal scaled by 40 N/kg. The dots include tissue filtering, threshold crossing and relay delay. The other foot stayed silent.
+
+At an assumed 25% heat share and 2 J/mg, all three cases give 0.005625 J/kg of heat and a cooling equivalent of 0.0028125 mg/kg. No water was deducted. Run [the geometry script](tests/Measure-SupportEdge.ps1) separately with `-Pulse` for 42,930 contact cases and `-PadPulse` for 384 samples. These synthetic contacts cannot confirm a landing or change flight.
+
 ## How much motion remains after contact?
 
 [Pigeon landings](https://pubmed.ncbi.nlm.nih.gov/9817828/) varied in approach energy and force. In [Pacific parrotlets](https://elifesciences.org/articles/46415), the feet absorbed momentum before the toes secured the grip. We can examine the first instant separately. The [previous calculation](#what-if-the-branch-can-move-after-contact) stopped relative motion at impact. Now a coefficient `e` specifies the fraction of closing speed retained as separation speed.

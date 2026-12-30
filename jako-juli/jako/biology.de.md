@@ -10,6 +10,19 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Kann eine Überraschung sich selbst bestätigen?
+
+Nach einem Laut erscheinen meist zwei Formen zusammen. Diesmal fehlt eine. Wie stark sollte diese einzelne Erfahrung die nächste Vorhersage für die fehlende Form senken? In [Pepperbergs Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) konnte Alex mitteilen, dass zwei sichtbare Gegenstände keines der untersuchten Merkmale gemeinsam hatten. Diese Unterscheidung aus *The Alex Studies* ist hier wichtig. Bei unvollständiger Sicht bleibt das Ergebnis offen. Dann fällt der gesamte Lernschritt aus. Der Vorhersagefehler der Software erlaubt keinen Schluss auf Begriffsverständnis.
+
+[Die neue Berechnung](src/SightForecast.cs) trennt jede Kombination aus Laut und Ziel. Bei geklärtem Ausgang multiplizieren wir die Änderung der Vorhersage durch den Laut mit dem Fehler der rein visuellen Vorhersage. Die mit der Zeit abklingenden Beiträge ergeben die Summe `S`. Die Summe ihrer einzelnen Quadrate ist `Q`. Von einem negativen Gewicht behalten wir den Anteil `max(0, 1 − Q/S²)`. Damit entfällt das Produkt jeder Beobachtung mit sich selbst. Eine Beobachtung allein kann den gegenläufigen Zusammenhang nicht stützen. Zwei übereinstimmende können es. Getrennte Beobachtungsfenster können weiterhin voneinander abhängen.
+
+| Mittlerer quadratischer Fehler über 200 Durchläufe | Ohne negative Gewichte | Mit Vorzeichen | Mit zusätzlicher Bestätigung |
+|---|---:|---:|---:|
+| Stabile Beziehungen | 0,194828 | 0,172726 | 0,175174 |
+| Zufällige Ziele | 0,255153 | 0,255203 | 0,255182 |
+
+Gegenüber der Variante mit Vorzeichen sank der Fehler mit zusätzlicher Bestätigung in **129 von 200** Zufallsfolgen und stieg in allen 200 stabilen Folgen. Das [Anzeigefenster](src/CareReading.cs) weist den Fehler getrennt aus. Zum Nachrechnen dienen das [Zufallsskript](tests/Measure-TargetNoise.ps1) mit `-CoherentTarget -FirstSeed 477000` und der [Paarvergleich](tests/Measure-SightForecast.ps1) mit `-CoherentTarget`. Eine getrennte Rechnung wich in allen 8.192 Zeilen um weniger als 10⁻¹² ab.
+
 ## Wenn ein Hinweis in die andere Richtung weist
 
 Angenommen, die Szene allein ergibt eine Wahrscheinlichkeit von 0,50 für ein Ziel. Mit Laut liegt die erste Schätzung bei 0,75. [Das bisherige Modell](#wie-viel-gewicht-bekommt-das-einzelne-ziel) konnte diese Schätzung auf 0,50 senken. Der neue Vergleich lässt auch niedrigere Werte zu. Ein gelerntes Gewicht von −0,4 ergäbe `0,50 − 0,4 × (0,75 − 0,50) = 0,40`.

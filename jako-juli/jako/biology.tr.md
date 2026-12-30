@@ -10,6 +10,19 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek bir sürpriz kendi kendini doğrulayabilir mi?
+
+Bir ses duyulduğunda genellikle iki şekil birlikte beliriyor. Bu defa biri eksik. Tek bir karşılaşma, o şeklin bir sonraki sefer görülme olasılığını ne kadar düşürmeli? [Pepperberg’in çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) Alex, gördüğü iki nesnenin incelenen özelliklerden hiçbirini paylaşmadığını bildirebiliyordu. *The Alex Studies* kitabındaki bu ayrımdan yola çıktık. Görüntü eksikse sonuç belirsiz kalıyor ve o karşılaşmada öğrenme hesabını güncellemiyoruz. Yazılım tahmin hatasını ölçüyor. Kavrayış hakkında buradan sonuç çıkaramayız.
+
+[Yeni hesap](src/SightForecast.cs) her ses ve hedef için ayrı işliyor. Sonucu belli olan karşılaşmalarda sesin tahminde yarattığı değişimi, yalnız görüntüye dayanan tahminin hatasıyla çarpıyoruz. Zamanla ağırlığı azalan bu katkıların toplamı `S`, tek tek karelerinin toplamı `Q`. Negatif ağırlığın `max(0, 1 − Q/S²)` kadarını koruyoruz. Böylece her gözlemin kendisiyle çarpımı dışarıda kalıyor. Tek gözlem ters ilişkiye destek sağlayamıyor. Birbiriyle tutarlı iki gözlem destek sağlayabiliyor. Ayrı karşılaşmalar yine de birbirine bağımlı olabilir.
+
+| 200 tekrarın ortalama karesel hatası | Negatif ağırlık yok | İki yönlü | Ek kanıtla |
+|---|---:|---:|---:|
+| Sabit ilişkiler | 0,194828 | 0,172726 | 0,175174 |
+| Rastgele hedefler | 0,255153 | 0,255203 | 0,255182 |
+
+Ek kanıt arayınca iki yönlü tahmine göre rastgele dizilerin **200’ünden 129’unda** hata azaldı. Sabit ilişkilerin 200’ünde de arttı. [Panel](src/CareReading.cs) bu hatayı ayrı gösteriyor. Tekrarlamak için [gürültü betiğinde](tests/Measure-TargetNoise.ps1) `-CoherentTarget -FirstSeed 477000`, [eşli karşılaştırmada](tests/Measure-SightForecast.ps1) `-CoherentTarget` kullanın. Ayrı bir hesapla 8.192 satırın tamamında fark 10⁻¹²’nin altında kaldı.
+
 ## Ses tahmini ters yönde etkilerse
 
 Yalnızca görüntüye bakıldığında hedefin belirme olasılığı 0,50 olsun. Ses de hesaba katıldığında ilk tahmin 0,75’e çıkıyor. [Önceki model](#her-ses-için-hedefin-payı) bu tahmini en fazla 0,50’ye kadar indirebiliyordu. Yeni hesapta bunun altına da inilebiliyor. Örneğin öğrenilen ağırlık −0,4 ise sonuç `0,50 − 0,4 × (0,75 − 0,50) = 0,40` oluyor.

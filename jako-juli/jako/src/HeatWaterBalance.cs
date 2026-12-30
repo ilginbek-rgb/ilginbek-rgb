@@ -557,7 +557,26 @@ namespace Tunek
         // during contact. A freely translating support shares the final
         // normal velocity. Every energy is per kg of bird, even SupportJ.
         internal struct FreeCapture {
-            internal double FinalMps,SupportFinalMps,BodyJ,SupportJ;
+            internal double FinalMps,SupportFinalMps,BodyJ,SupportJ,ImpulsePerKg;
+            // A half-sine normal load with the same integral as the
+            // collision impulse. Duration is supplied, never inferred.
+            internal double PeakLoad(double duration){
+                Validate(duration,"duration");
+                if(duration==0)throw new ArgumentOutOfRangeException("duration");
+                return Finite((ImpulsePerKg/duration)*(Math.PI/2)).Value;
+            }
+            // Average over the full sample, including the unloaded tail.
+            // Use the product identity to avoid subtracting close cosines.
+            internal double MeanLoad(double duration,double start,double end){
+                double peak=PeakLoad(duration);
+                Validate(start,"start");Validate(end,"end");
+                if(end<=start)throw new ArgumentOutOfRangeException("end");
+                if(start>=duration)return 0;
+                double width=Math.Min(duration,end)-start;
+                double half=(Math.PI/2)*(width/duration);
+                double middle=Math.PI*(start/duration)+half;
+                return peak*Math.Sin(middle)*(half==0?1:Math.Sin(half)/half)*(width/(end-start));
+            }
             internal ClosingWork Dissipation;
             internal static FreeCapture At(double w,double u,double massRatio,double heatFraction,double latentJPerMg){
                 return Impact(w,u,massRatio,0,heatFraction,latentJPerMg);
@@ -571,7 +590,8 @@ namespace Tunek
                 double impulse=(1+restitution)*(w*(massRatio/(1+massRatio)));
                 // Impulse times mean velocity avoids subtracting two
                 // nearly equal kinetic energies for a very heavy support.
-                return new FreeCapture{FinalMps=Finite(u+(recoil-restitution*w)).Value,
+                return new FreeCapture{ImpulsePerKg=impulse,
+                    FinalMps=Finite(u+(recoil-restitution*w)).Value,
                     SupportFinalMps=Finite(u+recoil).Value,
                     BodyJ=Finite(-impulse*(u+.5*(1-restitution)*w+.5*recoil)).Value,
                     SupportJ=Finite(impulse*(u+.5*recoil)).Value,

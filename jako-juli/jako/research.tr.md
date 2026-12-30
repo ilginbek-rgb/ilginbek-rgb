@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Parmak ne zaman sinyal gönderiyor?
+
+[Pasifik papağancıkları](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) dala sıkıca tutunmadan önce iniş darbesini sönümlüyor. Burada yalnızca ilk yükü inceledik. Süreleri ve duyu hücrelerinin ayarlarını hesap için seçtik. Afrika grisi için elimizde karşılık gelen ölçümler yok.
+
+![8, 16 ve 32 ms boyunca aynı itme. Solda kilogram başına yük, sağda dokunun modellenen gerinimi. Noktalar, yük artışını ileten hücrenin ilk ateşlemesini gösteriyor.](impulse-width.svg)
+
+| Süre | En yüksek yük (N/kg) | En yüksek doku gerinimi | Yük artışını ileten hücrenin ilk ateşlemesi |
+|---:|---:|---:|---:|
+| 8 ms | 29,45 | 7. ms’de 0,234 | 16 ms |
+| 16 ms | 14,73 | 13. ms’de 0,186 | 22 ms |
+| 32 ms | 7,36 | 24. ms’de 0,131 | 36 ms |
+
+Birbirine 0,30 m/s bağıl hızla yaklaşan eşit kütleler sekmeden temas edince [yarım sinüs biçimindeki yük](src/HeatWaterBalance.cs) her üç sürede de 0,15 N·s/kg itme veriyor. En yüksek yükü bulmak için itmeyi π ile çarpıp sürenin iki katına bölüyoruz. Grafikteki 1 ms ortalamaları tablodaki anlık tepelerin biraz altında. [Bir parmaktaki üç duyu noktası](src/PlantarAfferents.cs) aynı sinyali 40 N/kg ölçeğinde alıyor. Noktaların zamanına doku tepkisi, eşik aşımı ve sinyal aktarımı da dahil. Diğer ayakta sinyal oluşmadı.
+
+Isı payını %25 ve buharlaşma enerjisini 2 J/mg varsaydığımızda üç durumda da ısı 0,005625 J/kg, soğutma için su eşdeğeri 0,0028125 mg/kg oldu. Su eksiltmedik. [Geometri betiğini](tests/Measure-SupportEdge.ps1) 42.930 temas hesabı için `-Pulse`, 384 örnek için `-PadPulse` ile ayrı ayrı çalıştırabilirsiniz. Bu yapay temaslar inişi doğrulamaz ve uçuşu değiştirmez.
+
 ## Temastan sonra ne kadar hareket kalıyor?
 
 [Güvercinlerin inişlerinde](https://pubmed.ncbi.nlm.nih.gov/9817828/) yaklaşma enerjisi ve dala uygulanan kuvvet değişiyordu. [Küçük papağanlardaki ölçümlerde](https://elifesciences.org/articles/46415) önce bacaklar hareketi yavaşlattı, ardından parmaklar tutuşu sağlamlaştırdı. İlk anı ayrı inceleyebiliyoruz. [Önceki hesapta](#temas-dalın-hızını-değiştirirse) bağıl hareket temasta duruyordu. Şimdi `e` katsayısı, yaklaşma hızının ne kadarının ayrılma hızı olarak kaldığını belirtiyor.
