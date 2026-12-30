@@ -1,15 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($TonicTiming) {
+    if ($ArrivalCost) {
+        [pscustomobject]@{
+            Spread = [bool]$row[0]
+            OffsetMs = [int]$row[1]
+            EndMs = [int]$row[2]
+            DeferredUnits = $row[3]
+            UnreplenishedUnits = $row[4]
+            MinimumUnits = $row[5]
+            FirstPeakMs = [int][Math]::Round($row[6])
+            GrossInputUnitsAboveBaseline = $row[7]
+            StoredJPerKg = $row[8]
+            WaterChangeMgPerKg = $row[9]
+            HeatAreaJsPerKg = $row[10]
+            ShortfallMsAtTwoAndHalfUnitsInFirst250ms = if ($row[11] -gt 0) { [int]$row[11] } else { $null }
+        }
+    } elseif ($TonicTiming) {
         [pscustomobject]@{
             PadsPerFoot = [int]$row[0]
             OffsetMs = [int]$row[1]

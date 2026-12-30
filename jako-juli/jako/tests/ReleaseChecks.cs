@@ -274,7 +274,91 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.SensorySeries ArrivalSeries(PlantarAfferents pads,bool spread,double capacity){
+            var inputs=new HeatWaterBalance.SensorySet().With(0,0).With(1,0);
+            var store=capacity<0?null:new HeatWaterBalance.SensoryReserve(
+                capacity*ReserveUnit,2000*ReserveUnit,.75);
+            return new HeatWaterBalance.SensorySeries(pads,inputs,false,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,0,0,store,spread);
+        }
+        static double[][] ArrivalCostRows(){
+            var rows=new List<double[]>();
+            foreach(bool spread in new[]{false,true})for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var p=new double[PlantarAfferents.Pads];
+                p[0]=lag==0?.8:.6;p[GripMemory.Pads]=.8;
+                var replay=ArrivalSeries(pads,spread,300);
+                var sparse=ArrivalSeries(pads,spread,300);
+                var small=ArrivalSeries(pads,spread,2.5);
+                pads.Observe(0,p);pads.Observe(.004,p);p[0]=.8;pads.Observe(.005,p);
+                pads.Observe(.125,p);
+                for(int ms=250;ms<=500;ms++){
+                    double now=ms*.001;
+                    pads.Observe(now,p);
+                    double? due,again;
+                    var e=replay.Read(now,out due);
+                    if(replay.Read(now,out again)!=e||due!=again||!due.HasValue)
+                        throw new Exception("Repeated demand");
+                    if(ms%250==0){
+                        var other=sparse.Read(now,out again);
+                        if(again!=due||other.StoredJ!=e.StoredJ||other.WaterChangeMg!=e.WaterChangeMg||
+                            other.HeatAreaJs!=e.HeatAreaJs)throw new Exception("Polling changed a tail");
+                    }
+                    if(ms==250)small.Read(now);
+                    rows.Add(new[]{spread?1.0:0,lag,ms,due.Value/ReserveUnit,e.UnreplenishedJ/ReserveUnit,
+                        e.MinimumReserveJ.Value/ReserveUnit,e.PeakDemandSeconds.Value*1000,
+                        (e.MetabolicJ.Value-.002*ms)/ReserveUnit,e.StoredJ.Value,e.WaterChangeMg.Value,
+                        e.HeatAreaJs.Value,(double)(small.ShortfallMs??0)});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ArrivalCostChecks(){
+            var rows=ArrivalCostRows();
+            foreach(var r in rows){
+                int ms=(int)r[2],lag=(int)r[1];
+                int nominal=0;
+                for(int j=0;j<=1;j++){
+                    int shift=j*lag;
+                    nominal+=(ms+4-shift)/7+2*((ms+1-shift)/7);
+                }
+                // Independent count of emissions and arrivals. The portion
+                // still in the tail has not used any of the store yet.
+                if(!Near(nominal,r[3]+r[4]+.75*r[7])||!Near(r[8],.00075*ms+(r[7]+r[4])*ReserveUnit)||
+                    !Near(r[9],r[7]*ReserveUnit/8))throw new Exception("Arrival balance "+string.Join(" ",r));
+                if(ms!=250)continue;
+                double peak=r[0]==0?4:3-.5*lag;
+                if(!Near(r[5],peak)||r[3]!=0||r[4]!=0||!Near(r[7],848.0/3)||
+                    r[0]==1&&!Near(r[6],7)||(r[11]==0)!=(peak==2.5))throw new Exception("Arrival peak");
+            }
+            Check(rows.Length==1004&&Near(rows[502][10]-rows[753][10],.001*129.5*ReserveUnit),
+                "1.004 okumada ertelenmiş maliyet, eksik rezerv, ısı ve su ayrı izleniyor");
+            for(int i=1;i<=3;i++){
+                var row=rows[502+i];
+                if(row[3]!=3-i||row[4]!=2.5-.5*i)throw new Exception("Tail versus debt");
+            }
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];load[0]=load[GripMemory.Pads]=.8;
+            var replay=ArrivalSeries(pads,true,-1);
+            var late=ArrivalSeries(pads,true,-1);
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            var first=replay.Read(.25);
+            pads.Observe(.251,load);
+            double? pending;
+            var next=replay.Read(.251,out pending);
+            if(!Near(next.StoredJ.Value-first.StoredJ.Value,.00075+2*ReserveUnit)||
+                pending!=2*ReserveUnit||late.Read(.251,out pending)!=null||pending.HasValue)
+                throw new Exception("Left edge or vanished tail");
+            pads.Observe(.376,load);pads.Observe(.501,load);pads.Observe(.502,load);
+            if(replay.Read(.502,out pending)!=null||pending.HasValue)throw new Exception("Lost history");
+            pads.Clear();Array.Clear(load,0,load.Length);
+            pads.Observe(1,load);pads.Observe(1.125,load);pads.Observe(1.25,load);
+            var quiet=replay.Read(1.25,out pending);
+            Check(pending==0&&Near(quiet.StoredJ.Value,.1875)&&Near(quiet.WaterChangeMg.Value,0),
+                "Kayıp aralık sessizlik sayılmıyor, yeni ölçümde eski harcama kalmıyor");
+        }
         static void TonicTimingChecks(){
+            ArrivalCostChecks();
             var rows=TonicTimingRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

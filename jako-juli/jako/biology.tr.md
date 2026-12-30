@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Duyu sinyali ne zaman enerji harcıyor?
+
+Bir sinyal modeldeki sinir ucuna ulaştı. Enerji harcaması birkaç milisaniyeye yayılırsa ne değişir? [Ayrı yürütülen enerji hesabında](src/HeatWaterBalance.cs) maliyetin yarısını sinyalin ulaştığı anda, kalan iki çeyreği de izleyen iki milisaniyede hesaba katabiliyoruz. Önceki hesap maliyetin tamamını ilk anda işliyor. İkisinde de üretilen ve ulaşan sinyallerle toplam maliyet aynı.
+
+[Sinir uçlarında yapılan ATP ölçümleri](https://www.sciencedirect.com/science/article/pii/S0092867414000130) sinirsel etkinlikle enerji ihtiyacı arasındaki bağı gösteriyor. [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin metabolizması ve buharlaşmayla soğuması incelendi. Bu çalışmalar bir Afrika grisinde sinyal başına maliyeti veya buradaki zaman dağılımını vermiyor. Oranları zamanlamanın etkisini ayırmak için seçtik.
+
+| İki temas noktası için gereken en az rezerv | Eşzamanlı | Bir ayak 1 ms geç |
+|---|---:|---:|
+| Anlık maliyet | 4 | 4 |
+| Üç milisaniyeye yayılan maliyet | 3 | 2,5 |
+
+Bir birim 1/4096 J/kg. Dört örnekte de 250 milisaniyede sinyallere 212 birim harcandı. Rezerv %75 verimle dolduğu için temel düzeyin üzerinde 282⅔ birim metabolik enerji gerekti. Her birinde depolanan ısı 0,25651 J/kg, net su kazanımı 0,00863 mg/kg oldu.
+
+251. milisaniyede birlikte ulaşan iki sinyalin maliyeti dört birim. Zamana yayılan hesapta iki birim harcandı, iki birim henüz harcanmayı bekliyor. Bekleyen kısım henüz ısı veya metabolik su üretmiyor. Ölçüm geçmişi kesildiğinde denge belirsiz kalıyor. [`-ArrivalCost` ile 1.004 okumayı incele](tests/Measure-Release.ps1).
+
 ## Her iki ayaktan aynı anda gelen sinyaller
 
 [Panelin ayak bölümü](src/CareReading.cs) sürekli bası kanalında simülasyondaki sinapslara ulaşan atımları sayıyor. Önce iki ayağın her milisaniyedeki varışlarını topluyor, ardından en yüksek sayıyı buluyor. Bu sayıyı son 250 ms’de milisaniye başına düşen ortalama varış sayısına bölüyor. Atım yoksa oran hesaplanmıyor. Ölçüm eksikse değer gösterilmiyor.

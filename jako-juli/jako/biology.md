@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When does an arrival cost energy?
+
+A signal arrives at a simulated nerve terminal. What changes if the associated energy use takes several milliseconds? In the [separate balance calculation](src/HeatWaterBalance.cs) we can now charge half at arrival and a quarter on each of the next two ticks. The alternative still charges everything at once. Both use the same emissions, arrivals and total cost.
+
+[Presynaptic ATP measurements](https://www.sciencedirect.com/science/article/pii/S0092867414000130) link energy demand to neural activity. [Measurements in mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) link whole-body metabolism and evaporative cooling. Neither study supplies this timing pattern or a cost per signal for an African grey. We chose the fractions to isolate the effect of timing.
+
+| Minimum reserve for two active pads | Together | One foot 1 ms later |
+|---|---:|---:|
+| Immediate cost | 4 | 4 |
+| Cost across three ticks | 3 | 2.5 |
+
+A unit is 1/4096 J/kg. At 250 ms all four runs have spent 212 units above baseline on signals. With 75% replenishment efficiency they each required 282⅔ units of metabolic input above baseline. Stored heat reached 0.25651 J/kg and net water gain reached 0.00863 mg/kg in each run.
+
+At 251 ms two simultaneous arrivals cost four units. With the spread charge, two units are already spent and two are still due. The latter produce no heat or metabolic water yet. Gaps in the history leave the balance unknown. [Export 1,004 readings with `-ArrivalCost`](tests/Measure-Release.ps1).
+
 ## When two feet send signals together
 
 The [read-only foot panel](src/CareReading.cs) now counts arrivals at simulated synapses in the sustained pressure channel. It aligns the feet millisecond by millisecond before taking the peak. The ratio compares that peak with the mean count per millisecond over the last 250 ms. A quiet window has no ratio. Missing measurements produce no reading.

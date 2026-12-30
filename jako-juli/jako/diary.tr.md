@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir an görünen nesne
+
+Örneğimizde bir ses iki tür nesnenin görüneceğine işaret ediyordu. Birini iki karede gördük, diğerini tek karede. Model, sesin ne kadar güvenilir olduğuna yalnızca ilk nesneden yola çıkarak karar veriyordu. [Artık eksik kanıtın sonucu ne kadar değiştirebileceği panelde görünüyor](research.tr.md#bir-nesne-belirsizse).
+
+Ayrıca [bir duyu sinyalinin enerji maliyetini zamana yaydık](biology.tr.md#duyu-sinyali-ne-zaman-enerji-harcıyor) ve [yaklaşma sırasında dalın hangi yöne gittiğini inceledik](research.tr.md#sınır-geçilirken-dal-hangi-yöne-gidiyordu). Üç çalışmada da ayrı bir kopyada yapay veriler kullandık. Canlı oturumdaki iki kuşa da müdahale etmedik.
+
 ## 30 Aralık 2026 · Yetmiş sinyal, iki ayrı ritim
 
 [Ayak göstergesi](biology.tr.md#her-iki-ayaktan-aynı-anda-gelen-sinyaller) artık bir milisaniyede kaç sinyalin duyu yolundaki aynı aşamaya ulaştığını gösteriyor. İki örnekte de çeyrek saniyede 70 sinyal geliyor. Bir ayağın sinyalleri bir milisaniye kaydığında en yüksek sayı yarıya iniyor.

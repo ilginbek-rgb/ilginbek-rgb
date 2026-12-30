@@ -114,10 +114,21 @@ namespace Tunek
             // Intersect those necessary intervals at each end of the final
             // frame. The derivative is linear throughout that frame.
             internal static int Direction(List<Point> supports,int hz,double grid){
+                return Rates(supports,hz,grid,-1,0).Sign;
+            }
+            internal struct Bounds {
+                internal bool Valid;
+                internal double Low,High;
+                internal int Sign {get{return !Valid?0:Low>0?1:High<0?-1:0;}}
+            }
+            // Time in frames relative to the final report. Intersect at
+            // each time, then take the hull over the two possible extremes.
+            internal static Bounds Rates(List<Point> supports,int hz,double grid,double first,double lastTime){
                 int m=hz*75/1000,last=supports.Count-1;
-                if(m<2||m>12||m*1000!=hz*75||last<m||!(grid>=0))return 0;
-                int sign=0;
-                for(int t=-1;t<=0;t++){
+                if(m<2||m>12||m*1000!=hz*75||last<m||!(grid>=0&&!double.IsInfinity(grid))||
+                    !(first>=-1&&first<=lastTime&&lastTime<=0))return default(Bounds);
+                var result=new Bounds();
+                foreach(double t in new[]{first,lastTime}){
                     double low=double.NegativeInfinity,high=double.PositiveInfinity;
                     for(int i=-m;i<=-2;i++)for(int j=i+1;j<0;j++)for(int k=j+1;k<=0;k++){
                         double a=hz*(double)(2*t-j-k)/((i-j)*(i-k));
@@ -129,12 +140,25 @@ namespace Tunek
                         low=Math.Max(low,speed-radius);
                         high=Math.Min(high,speed+radius);
                     }
-                    if(!(low<=high))return 0;
-                    int endpoint=low>0?1:high<0?-1:0;
-                    if(endpoint==0||t==0&&endpoint!=sign)return 0;
-                    sign=endpoint;
+                    if(!(low<=high))return default(Bounds);
+                    result.Low=result.Valid?Math.Min(result.Low,low):low;
+                    result.High=result.Valid?Math.Max(result.High,high):high;
+                    result.Valid=true;
                 }
-                return sign;
+                return result;
+            }
+            // Conditional on a single approach with closing speed in the
+            // specified range throughout. Allow changes inside a frame.
+            // No constant-speed interpolation or reference entry is used.
+            internal static Bounds Crossing(double before,double after,double margin,int hz,double slow,double fast){
+                if(!(hz>0&&margin>=0&&slow>0&&fast>=slow&&!double.IsInfinity(fast)&&
+                    before>40+margin&&after<40-margin&&after>=0))
+                    return default(Bounds);
+                double l=before-40,r=40-after;
+                double from=Math.Max(-1+hz*(l-margin)/fast,-hz*(r+margin)/slow);
+                double to=Math.Min(-1+hz*(l+margin)/slow,-hz*(r-margin)/fast);
+                if(!(from<=to))return default(Bounds);
+                return new Bounds{Valid=true,Low=from,High=to};
             }
             static Point Read(Point p,double grid){
                 return grid==0?p:new Point(Math.Round(p.X/grid)*grid,Math.Round(p.Y/grid)*grid);
@@ -142,7 +166,7 @@ namespace Tunek
             internal double[] Estimate(int hz,int quarter,bool rounded){
                 return Estimate(hz,quarter,rounded?.25:0,false);
             }
-            internal double[] Estimate(int hz,int quarter,double grid,bool bound){
+            internal double[] Estimate(int hz,int quarter,double grid,bool bound,bool narrow=false){
                 int stride=640/hz;
                 var samples=new List<Point>();
                 var supports=new List<Point>();
@@ -168,6 +192,15 @@ namespace Tunek
                         // after the full distance error is taken into account.
                         double margin=Math.Sqrt(2)*grid+1e-8;
                         bool bracket=left.Length>40+margin&&right.Length<40-margin;
+                        if(narrow){
+                            var interval=Crossing(left.Length,right.Length,margin,hz,130,460);
+                            if(!interval.Valid)return null;
+                            var whole=Rates(supports,hz,grid,-1,0);
+                            var selected=Rates(supports,hz,grid,interval.Low,interval.High);
+                            if(!whole.Valid||!selected.Valid)throw new Exception("Inconsistent support reports");
+                            return new[]{time,left.Length,right.Length,time+interval.Low/hz,time+interval.High/hz,
+                                whole.Low,whole.High,selected.Low,selected.High};
+                        }
                         int sign=bound&&bracket?Direction(supports,hz,grid):0;
                         return new[]{time+(hi-1)/hz,Vector.Multiply(towards,step)*hz,
                             Vector.Multiply(towards,fit.Value),GateVelocity(supports,hz,75,hi).Value.X,
@@ -889,7 +922,56 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] EntryBoundsRows(){
+            var rows=new List<double[]>();
+            foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                var g=b.Room.MeasureMovingGate(b,side,speed,depth,0,peak);
+                // Verify the assumed speed range separately on a finer
+                // reference grid. These samples never tighten the bounds.
+                double prior=(g.Support(1.5)-g.BirdPath[0]).Length;
+                for(int i=1;i<g.BirdPath.Length;i++){
+                    double distance=(g.Support(1.5+i/640.0)-g.BirdPath[i]).Length;
+                    double closing=640*(prior-distance);
+                    if(!(closing>=130&&closing<=460))throw new Exception("Closing range "+closing);
+                    prior=distance;
+                }
+                foreach(double step in new[]{0.0,1.0/256,1.0/64,1.0/16,.25})
+                foreach(int hz in new[]{40,80,160})for(int q=0;q<4;q++){
+                    var x=g.Estimate(hz,q,step,true,true);
+                    var row=new double[19];
+                    row[0]=speed;row[1]=depth?1:0;row[2]=peak;row[3]=side;row[4]=step;
+                    row[5]=hz;row[6]=.25*q;row[7]=g.Entry;row[8]=g.Speed(g.Entry).X;
+                    if(x!=null){row[9]=1;Array.Copy(x,0,row,10,x.Length);}
+                    rows.Add(row);
+                }
+            }
+            return rows.ToArray();
+        }
+        static void EntryBoundsChecks(){
+            var rows=EntryBoundsRows();
+            int old=0,current=0,bracketed=0;
+            foreach(var r in rows){
+                if(r[9]==0)continue;
+                bracketed++;
+                if(!(r[10]-1/r[5]<=r[13]&&r[13]<=r[7]&&r[7]<=r[14]&&r[14]<=r[10]&&
+                    r[15]-1e-8<=r[17]&&r[17]<=r[8]&&r[8]<=r[18]&&r[18]<=r[16]+1e-8))
+                    throw new Exception("Entry bounds "+string.Join(" ",r));
+                if(r[15]>0||r[16]<0)old++;
+                if(r[17]>0||r[18]<0)current++;
+            }
+            Check(rows.Length==1440&&bracketed==1364&&old==756&&current==930,
+                "Hız değişimine izin veren giriş aralığı 930 dal yönünü ayırt ediyor, hesaplanan aralıklar gerçek geçişi ve hızı kapsıyor");
+            var gate=RoomTravel.MovingGate.Crossing(42,36,0,40,130,460);
+            Check(gate.Valid&&gate.Low<=-.6&&gate.High>=-.6&&
+                !RoomTravel.MovingGate.Crossing(40.2,39.8,.25,40,130,460).Valid&&
+                !RoomTravel.MovingGate.Crossing(41,39,0,40,130,460).Valid&&
+                !RoomTravel.MovingGate.Crossing(41,39,0,40,460,130).Valid,
+                "Kesinleşmeyen geçiş ve tutarsız hız aralığı için yön uydurulmuyor");
+        }
         static void DirectionChecks(){
+            EntryBoundsChecks();
             var rows=DirectionRows();
             int bounded=0,ambiguous=0,wrong=0;
             foreach(var r in rows){

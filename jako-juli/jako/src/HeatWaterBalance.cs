@@ -484,7 +484,8 @@ namespace Tunek
         internal double? PeakDemandSeconds {get;private set;}
         HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
             bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
-            double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null){
+            double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null,
+            double? arrivalLoad=null){
             Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
             Validate(energyJPerMl,"energyJPerMl");
             if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
@@ -498,7 +499,10 @@ namespace Tunek
             Validate(sum,"release");
             if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
                 throw new ArgumentOutOfRangeException("observed");
-            double joules=Finite(emitJ*w.Emitted+arrivalJ*w.Arrivals+releaseJ*sum+relayJ*relay).Value;
+            // The optional multi-tick cost affects energy only. Keep the
+            // actual arrival count for validating release and relay events.
+            Validate(arrivalLoad,"arrivalLoad");
+            double joules=Finite(emitJ*w.Emitted+arrivalJ*(arrivalLoad??w.Arrivals)+releaseJ*sum+relayJ*relay).Value;
             double input=joules,debt=UnreplenishedJ;
             if(reserve!=null){
                 if(joules>reserve.CapacityJ-UnreplenishedJ)return null;
@@ -547,6 +551,20 @@ namespace Tunek
             readonly PlantarAfferents source;
             readonly SensorySet inputs;
             readonly SensoryReserve reserve;
+            readonly bool spreadArrivals;
+            // Alternative numerical response to an arrival, with unit area.
+            // These are future expenses, distinct from energy already used
+            // and still owed to the reserve. Never bill a tail on an unknown tick.
+            struct ArrivalTail {
+                double next,later;
+                internal double Due {get{return next+later;}}
+                internal double Advance(int n){
+                    double current=next+.5*n;
+                    next=later+.25*n;later=.25*n;
+                    return current;
+                }
+            }
+            ArrivalTail tail;
             long failedGeneration;
             long? failedTick;
             internal long? ShortfallMs {get{return failedGeneration==source.Generation?failedTick:null;}}
@@ -564,7 +582,9 @@ namespace Tunek
                     energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ){}
             internal SensorySeries(PlantarAfferents source,SensorySet inputs,bool activity,BodyFlux other,
                 double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
-                double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null){
+                double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null,
+                bool spreadArrivals=false){
+                this.spreadArrivals=spreadArrivals;
                 if(source==null)throw new ArgumentNullException("source");
                 this.reserve=reserve;
                 if(inputs.Empty)throw new ArgumentException("Select at least one sensory population.","inputs");
@@ -573,6 +593,11 @@ namespace Tunek
                 emit=emitJ;arrival=arrivalJ;release=releaseJ;relay=relayJ;
             }
             internal HeatWaterBalance Read(double now){
+                double? due;
+                return Read(now,out due);
+            }
+            internal HeatWaterBalance Read(double now,out double? deferredArrivalJ){
+                deferredArrivalJ=null;
                 if(!source.Ready(now))return null;
                 long last=source.ElapsedMs,oldest=last-PlantarAfferents.WindowMs;
                 // The first window after an overrun starts a new independent
@@ -580,16 +605,22 @@ namespace Tunek
                 bool restart=balance==null||generation!=source.Generation||end<oldest;
                 // The reserve needs an unbroken history from tick one.
                 // Neither a late first read nor a lost interval refills it.
-                if(reserve!=null&&(ShortfallMs.HasValue||restart&&oldest>0))return null;
+                // A missing prefix also leaves the incoming tail unknown.
+                if((reserve!=null||spreadArrivals)&&(ShortfallMs.HasValue||restart&&oldest>0))return null;
                 long from=restart?oldest:end;
                 var next=restart?new HeatWaterBalance():balance;
+                var pending=restart?new ArrivalTail():tail;
                 for(long i=from;i<last;i++){
-                    next=next.AddSensory(PlantarAfferents.Step,inputs.Tick(source,i+1),
-                        activity,other,baseline,energy,water,emit,arrival,release,relay,reserve);
+                    var tick=inputs.Tick(source,i+1);
+                    double? load=spreadArrivals?(double?)pending.Advance(tick.Arrivals):null;
+                    next=next.AddSensory(PlantarAfferents.Step,tick,
+                        activity,other,baseline,energy,water,emit,arrival,release,relay,reserve,load);
                     if(next==null){
                         failedGeneration=source.Generation;failedTick=i+1;return null;
                     }
                 }
+                deferredArrivalJ=Finite(arrival*pending.Due);
+                tail=pending;
                 if(restart){Segment++;StartMs=from;}
                 balance=next;generation=source.Generation;end=last;
                 return balance;

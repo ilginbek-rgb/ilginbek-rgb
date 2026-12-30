@@ -14,6 +14,37 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When one of two objects is hard to see
+
+[Alex could report the absence of a shared feature](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) prompted a simpler question for Jako. What evidence do we actually have when an object detector sees something only once?
+
+Consider a familiar sound in a familiar scene, together for the first time. From the sound’s history elsewhere, the model assigns each of two object classes a 75% chance of appearing. The scene alone predicts 50%. Two consecutive detections confirm the first class. There is only one glimpse of the second.
+
+| If we knew the second class was… | Mean squared error with transfer | Scene alone |
+|---|---:|---:|
+| Confirmed | 0.0625 | 0.25 |
+| Absent | 0.3125 | 0.25 |
+
+The [forecast](src/SightForecast.cs) used to discard the uncertain target and raise the weight on transfer from 0.50 to 0.60. Now the confirmed class keeps its individual update. Both models of reliability retain their prior weights, and a repeat cannot replace the first encounter. The [panel](src/CareReading.cs) includes incomplete encounters in a range for the mean error difference. Here it runs from −0.1875 to +0.0625. Either prediction could have been better.
+
+[Export 108 examples with `-Glimpse`](tests/Measure-SightForecast.ps1). In 60, at least one predicted class was uncertain. In 24, the range extended to both sides of zero. Unrelated glimpses never blocked an update. These counts describe the constructed examples. Restricting learning to complete comparisons can still favor easier scenes.
+
+## Which way was the branch moving at entry?
+
+A perch can reverse during one frame. In a [synthetic approach](tests/ReturnedRailChecks.cs) sampled at 40 Hz, the interval lasted 25 ms. The two measured distances to the support were 46.5 and 39.75 px. We asked when the distance could first have reached 40 px.
+
+Allowing for a 1/16 px grid, we bounded the time from each end using an assumed closing speed between 130 and 460 px/s throughout. Speed can change after the prediction. The overlap gives a 2.25 ms interval. Within it the branch’s horizontal velocity lies between approximately −6.57 and −1.32 px/s. Over the whole frame even the sign was unclear. The independent reference was −3.56 px/s.
+
+| Grid in px | Sign clear over whole frame | Sign clear at entry |
+|---|---:|---:|
+| Unrounded | 202 | 266 |
+| 1/256 | 202 | 264 |
+| 1/64 | 198 | 230 |
+| 1/16 | 150 | 166 |
+| 1/4 | 4 | 4 |
+
+[Export 288 readings per grid with `-EntryBounds`](tests/Measure-SupportEdge.ps1). Of 1,440 readings, 76 lacked a firm crossing interval and 434 more left direction open. The 930 resolved signs agreed with the reference. The calculation assumes one approach, a quadratic support path and the stated speed range. We checked the range on a 640 Hz grid. [Lovebird landings](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate studying reversals. These pixel speeds belong to the simulation. The calculation never steers flight.
+
 ## Does the latest result matter?
 
 [Chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) and [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate scoring new combinations on their first appearance. In our [simpler prediction task](src/SightForecast.cs), one estimate uses the scene alone. Another transfers what a sound predicted elsewhere. Which one has proved more reliable so far?

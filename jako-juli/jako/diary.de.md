@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Nur kurz zu sehen
+
+In unserem Beispiel ließ ein Laut zwei Arten von Gegenständen erwarten. Eine davon war in zwei Bildern zu sehen, die andere nur in einem. Bisher bestimmte die bestätigte Sichtung allein, wie stark das Modell dem Laut vertraute. [Die Anzeige zeigt jetzt, wie sehr die fehlende Beobachtung das Ergebnis verändern könnte](research.de.md#wenn-ein-objekt-nur-kurz-auftaucht).
+
+Wir haben auch untersucht, [wie sich der Energiebedarf eines Signals über die Zeit verteilt](biology.de.md#wann-kostet-ein-signal-energie) und [in welche Richtung sich der Ast beim Anflug bewegte](research.de.md#in-welche-richtung-bewegte-sich-der-ast). Alle drei Vergleiche liefen mit künstlichen Daten in einer separaten Kopie. Beide Vögel blieben in der laufenden Sitzung ungestört.
+
 ## 30. Dezember 2026 · Siebzig Signale, zwei Rhythmen
 
 Die [Anzeige für die Füße](biology.de.md#wenn-beide-füße-gleichzeitig-signale-senden) zeigt jetzt, wie viele Signale in einer Millisekunde die gleiche Stelle der Sinnesbahn erreichen. In beiden Beispielen kommen in einer Viertelsekunde 70 Signale an. Eine Millisekunde Versatz zwischen den Füßen halbiert den Spitzenwert.

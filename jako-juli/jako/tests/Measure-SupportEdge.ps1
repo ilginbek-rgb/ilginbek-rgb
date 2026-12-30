@@ -1,9 +1,34 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($EntryBounds) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('EntryBoundsRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        $values = [ordered]@{
+            InitialPxPerSec = $row[0]
+            WithDepth = [bool]$row[1]
+            PeakAlongPx = $row[2]
+            DirectionX = [int]$row[3]
+            GridPx = $row[4]
+            Hz = [int]$row[5]
+            FrameOffset = $row[6]
+            ReferenceSeconds = $row[7]
+            ReferenceVx = $row[8]
+            Bracketed = [bool]$row[9]
+        }
+        $i = 10
+        foreach ($name in 'FrameEndSeconds','DistanceBefore','DistanceAfter','EarliestSeconds','LatestSeconds',
+            'WholeMinVx','WholeMaxVx','EntryMinVx','EntryMaxVx') {
+            $values[$name] = if ($row[9]) { $row[$i] } else { $null }
+            $i++
+        }
+        [pscustomobject]$values
+    }
+    return
+}
 if ($Direction) {
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod('DirectionRows', [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {

@@ -14,6 +14,37 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein Objekt nur kurz auftaucht
+
+[Alex konnte angeben, dass zwei Gegenstände kein gemeinsames Merkmal hatten](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führte uns bei Jako zu einer engeren Frage. Wie viel wissen wir, wenn ein Objekt nur in einem einzigen Bild erkannt wurde?
+
+Ein vertrauter Laut und eine bekannte Szene treffen erstmals zusammen. Aus früheren Erfahrungen mit dem Laut in einer anderen Umgebung ergibt sich für zwei Objektklassen jeweils eine Wahrscheinlichkeit von 75 %. Allein aus der Szene ergeben sich 50 %. Zwei aufeinanderfolgende Bilder bestätigen die erste Klasse. Die zweite taucht nur einmal auf.
+
+| Mögliches Ergebnis für die zweite Klasse | Mittlerer quadratischer Fehler mit Übertragung | Nur Szene |
+|---|---:|---:|
+| Bestätigt | 0,0625 | 0,25 |
+| Abwesend | 0,3125 | 0,25 |
+
+Bisher ließ das [Modell](src/SightForecast.cs) die unsichere Klasse weg. So stieg das Gewicht der Übertragung von 0,50 auf 0,60. Jetzt lernt die bestätigte Klasse weiter für sich. Beide Modelle der Zuverlässigkeit behalten ihre bisherigen Gewichte. Eine Wiederholung kann die erste Begegnung nicht ersetzen. [Die Anzeige](src/CareReading.cs) berücksichtigt unvollständige Beobachtungen in der Spanne für die mittlere Fehlerdifferenz. Sie reicht hier von −0,1875 bis +0,0625. Beide Vorhersagen könnten besser gewesen sein.
+
+[108 Beispiele mit `-Glimpse` ausgeben](tests/Measure-SightForecast.ps1). In 60 blieb mindestens eine vorhergesagte Klasse unsicher. In 24 waren beide Vorzeichen möglich. Ein flüchtiger Blick auf eine unbeteiligte Klasse blockierte keine Aktualisierung. Die Zahlen gelten für diese künstlichen Beispiele. Wer nur aus vollständigen Vergleichen lernt, kann leichter erkennbare Szenen stärker gewichten.
+
+## In welche Richtung bewegte sich der Ast?
+
+Ein Ast kann zwischen zwei Bildern die Richtung wechseln. Bei einem [simulierten Anflug](tests/ReturnedRailChecks.cs) mit 40 Messungen pro Sekunde betrug der Abstand zum Ast zunächst 46,5 und 25 ms später 39,75 Pixel. Wann konnte er erstmals 40 Pixel erreicht haben?
+
+Wir berücksichtigten ein Raster von 1/16 Pixel. Die Annäherungsgeschwindigkeit durfte sich nach der Vorhersage ändern und sollte durchgehend zwischen 130 und 460 Pixel/s liegen. Von beiden Enden aus gerechnet blieb ein gemeinsames Zeitfenster von 2,25 ms. Darin lag die horizontale Geschwindigkeit des Astes bei etwa −6,57 bis −1,32 Pixel/s. Über die vollen 25 ms blieb sogar das Vorzeichen offen. Die unabhängige Rechnung ergab −3,56 Pixel/s.
+
+| Raster in Pixeln | Richtung im ganzen Intervall eindeutig | Richtung beim Eintritt eindeutig |
+|---|---:|---:|
+| Ohne Rundung | 202 | 266 |
+| 1/256 | 202 | 264 |
+| 1/64 | 198 | 230 |
+| 1/16 | 150 | 166 |
+| 1/4 | 4 | 4 |
+
+[288 Messungen je Raster mit `-EntryBounds` ausgeben](tests/Measure-SupportEdge.ps1). Bei 76 von 1.440 Messungen fehlte ein sicheres Zeitintervall, bei weiteren 434 blieb die Richtung offen. Alle 930 bestimmten Vorzeichen stimmten mit der Referenz überein. Wir setzen eine einzige Annäherung, eine parabelförmige Astbewegung und den angegebenen Geschwindigkeitsbereich voraus. Den Bereich prüften wir mit 640 Messungen pro Sekunde. [Landungen von Unzertrennlichen](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben den Anstoß zur Untersuchung des Richtungswechsels. Die Pixelwerte stammen aus der Simulation. Die Rechnung steuert keinen Flug.
+
 ## Welche Rolle spielt das letzte Ergebnis?
 
 [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) und [Alex’ Übertragung von Größenurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, neue Kombinationen schon beim ersten Auftreten zu bewerten. In unserer [einfacheren Aufgabe](src/SightForecast.cs) nutzt eine Prognose nur die Szene. Die andere überträgt, was ein Laut andernorts vorhergesagt hat. Welche Quelle war bisher verlässlicher?

@@ -627,7 +627,76 @@ namespace Tunek
             Check(Math.Abs(control.NextWeight-.5)<1e-10,
                 "Aynı andaki hedefler ek kanıt üretmiyor, doygunluk ters yöndeki öğrenmeyi kilitlemiyor");
         }
+        // 0 = absent on a clear view, 1 = one glimpse, 2 = confirmed.
+        static void Glimpses(SightForecast m,ref double t,int a,int b,bool late,int key){
+            t+=15;
+            m.Start(key,t-1,t,t,t-.5,new[]{late?75:8});
+            if(late)m.Frame(t,OneClass(8),false);
+            for(int i=1;i<=2;i++){
+                var view=new List<RoomItem>();
+                if(a>=i)view.Add(new RoomItem{Class=41,X=.15});
+                if(b>=i)view.Add(new RoomItem{Class=42,X=.65});
+                // A lone sighting unrelated to either forecast must not veto it.
+                if(i==1)view.Add(new RoomItem{Class=43,X=.4});
+                m.Frame(t+2*i,view.ToArray(),false);
+                m.Frame(t+2*i,view.ToArray(),false);
+            }
+            m.Frame(t+6,NoClass,false);
+        }
+        static double[][] GlimpseRows(){
+            var rows=new List<double[]>();
+            for(int hits=0;hits<=2;hits++)foreach(bool late in new[]{false,true})
+            foreach(bool distant in new[]{false,true})for(int a=0;a<3;a++)for(int b=0;b<3;b++){
+                double t=5;
+                var m=new SightForecast();
+                FirstPairHistory(m,ref t,3,2,hits,distant);
+                long x=m.Trials(41),y=m.Trials(42);
+                Glimpses(m,ref t,a,b,late,-1);
+                var p=m.Transfer;
+                rows.Add(new[]{(double)hits,late?1:0,distant?1:0,a,b,p.Windows,p.IncompleteWindows,
+                    p.UnresolvedTargets,p.MinDifference,p.MaxDifference,p.NextWeight,p.NextChangingWeight,
+                    m.Trials(41)-x,m.Trials(42)-y});
+            }
+            return rows.ToArray();
+        }
+        static void GlimpseChecks(){
+            var rows=GlimpseRows();
+            foreach(var r in rows){
+                double min=1,max=-1,guess=(1+r[0])/4;
+                int missing=(r[3]==1?1:0)+(r[4]==1?1:0);
+                double odds=1;
+                // Enumerate all consistent binary completions independently.
+                for(int a=0;a<=1;a++)for(int b=0;b<=1;b++){
+                    if((r[3]!=1&&r[3]!=2*a)||(r[4]!=1&&r[4]!=2*b))continue;
+                    double diff=(Math.Pow(guess-a,2)+Math.Pow(guess-b,2))/2-.25;
+                    min=Math.Min(min,diff);max=Math.Max(max,diff);
+                    if(missing==0)odds=2*Math.Sqrt((a==1?guess:1-guess)*(b==1?guess:1-guess));
+                }
+                double weight=odds/(1+odds);
+                if(r[5]!=(missing==0?1:0)||r[5]+r[6]!=1||r[7]!=missing||
+                    !Near(r[8],min)||!Near(r[9],max)||!Near(r[10],weight)||!Near(r[11],.25+.5*weight)||
+                    r[12]!=(r[3]==1?0:1)||r[13]!=(r[4]==1?0:1))throw new Exception("Incomplete target");
+            }
+            Check(rows.Length==108,"108 ilk karşılaşmada belirsiz hedef başka bir hedefin ağırlığını büyütmüyor");
+            var m=new SightForecast();
+            double t=5;
+            for(int i=0;i<3;i++){
+                m.Interrupt();
+                int key=i==0?-1:-10;
+                FirstPairHistory(m,ref t,3,2,2,false,key);
+                Glimpses(m,ref t,2,i==1?1:2,false,key);
+                if(m.Transfer.Windows!=1||!Near(m.Transfer.NextWeight,.6)||
+                    !Near(m.Transfer.NextChangingWeight,.55))throw new Exception("Learning across a gap");
+            }
+            var p=m.Transfer;
+            Check(p.IncompleteWindows==1&&p.MinDifference==-3.0/16&&p.MaxDifference==-1.0/16,
+                "Eksik ilk birleşimin yerini tekrar alamıyor, hata aralığı tüm ilk gözlemleri içeriyor");
+            m.Clear();
+            if(m.Transfer.IncompleteWindows!=0||m.Transfer.UnresolvedTargets!=0||
+                m.Transfer.MaxDifference!=0)throw new Exception("Coverage reset");
+        }
         static void FirstPairChecks(){
+            GlimpseChecks();
             TrustChecks();
             var rows=FirstPairRows();
             foreach(var r in rows){

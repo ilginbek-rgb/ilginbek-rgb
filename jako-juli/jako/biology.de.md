@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann kostet ein Signal Energie?
+
+Ein Signal erreicht im Modell ein Nervenende. Was ändert sich, wenn sich der Energiebedarf über mehrere Millisekunden verteilt? Die [separate Bilanz](src/HeatWaterBalance.cs) kann jetzt die Hälfte bei Ankunft und je ein Viertel in den nächsten beiden Millisekunden ansetzen. Zum Vergleich buchen wir den ganzen Betrag sofort. Beide Rechnungen verwenden dieselben ausgesandten und angekommenen Signale und dieselben Gesamtkosten.
+
+[Messungen von ATP an Nervenenden](https://www.sciencedirect.com/science/article/pii/S0092867414000130) verknüpfen die neuronale Aktivität mit dem Energiebedarf. [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen den Stoffwechsel und die Verdunstungskühlung des ganzen Körpers. Keine der Studien liefert diese Zeitverteilung oder Kosten pro Signal beim Graupapagei. Die Anteile sind Modellannahmen.
+
+| Mindestreserve für zwei aktive Ballen | Gleichzeitig | Ein Fuß 1 ms später |
+|---|---:|---:|
+| Sofortige Kosten | 4 | 4 |
+| Auf drei Schritte verteilt | 3 | 2,5 |
+
+Eine Einheit entspricht 1/4096 J/kg. Nach 250 ms verbrauchten alle vier Varianten 212 Einheiten für die Signale. Bei 75 % Wirkungsgrad erforderte die Nachfüllung 282⅔ Einheiten Stoffwechselenergie zusätzlich zum Grundbedarf. Die gespeicherte Wärme betrug jeweils 0,25651 J/kg, der Nettowassergewinn 0,00863 mg/kg.
+
+Bei 251 ms treffen zwei Signale gleichzeitig ein. Von den vier Einheiten sind bei verteilter Belastung zwei verbraucht und zwei noch fällig. Der ausstehende Anteil erzeugt noch keine Wärme und kein Stoffwechselwasser. Bei Lücken im Verlauf bleibt die Bilanz offen. [1.004 Messungen mit `-ArrivalCost` ausgeben](tests/Measure-Release.ps1).
+
 ## Wenn beide Füße gleichzeitig Signale senden
 
 Die [Fußanzeige](src/CareReading.cs) zählt Impulse, die bei anhaltendem Druck die simulierten Synapsen erreichen. Sie addiert die Ankünfte beider Füße für jede Millisekunde und sucht dann den Spitzenwert. Das Verhältnis vergleicht ihn mit dem Mittelwert je Millisekunde in den letzten 250 ms. Ohne Impulse gibt es keinen Quotienten. Bei fehlenden Messungen entfällt die Anzeige.

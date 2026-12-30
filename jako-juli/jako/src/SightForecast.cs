@@ -212,7 +212,17 @@ namespace Tunek
             }
         }
         internal struct FirstPair {
-            internal long Windows;
+            internal long Windows,IncompleteWindows,UnresolvedTargets;
+            // Mean transfer loss minus scene loss across all eligible windows.
+            // For an unresolved target both predictions face the same unknown
+            // outcome. Bound their paired difference, not two unrelated losses.
+            internal double MinDifference,MaxDifference;
+            internal void Coverage(int targets,int unknown,double low,double high){
+                long count=Windows+IncompleteWindows+1;
+                if(unknown>0){IncompleteWindows++;UnresolvedTargets+=unknown;}
+                MinDifference+=(low/targets-MinDifference)/count;
+                MaxDifference+=(high/targets-MaxDifference)/count;
+            }
             internal double TransferError,SceneError,SoundError,RecentError;
             int n;
             double combined,scene,sound,recent;
@@ -594,13 +604,38 @@ namespace Tunek
             }
             return kind;
         }
+        // Freeze the denominator before class-specific exclusions. One
+        // unconfirmed glimpse cannot give a different target a bigger vote.
+        // Consume this pairing even if its reliability update is withheld.
+        void ScoreFirstPair(){
+            int n=0,unknown=0;
+            double low=0,high=0;
+            for(int k=1;k<Kinds;k++){
+                var p=pending[k];
+                if(p.Exclude||!p.Transfer.Valid)continue;
+                n++;
+                double a=p.Transfer.WithKey,b=p.Transfer.WithoutKey;
+                double diff=Loss(a,p.Confirmed)-Loss(b,p.Confirmed);
+                if(p.EverSeen&&!p.Confirmed){
+                    double other=Loss(a,true)-Loss(b,true);
+                    low+=Math.Min(diff,other);high+=Math.Max(diff,other);unknown++;
+                }else{low+=diff;high+=diff;}
+            }
+            if(n==0)return;
+            Transfer.Coverage(n,unknown,low,high);
+            if(unknown>0)return;
+            for(int k=1;k<Kinds;k++){
+                var p=pending[k];
+                if(!p.Exclude&&p.Transfer.Valid)Transfer.Observe(p.Transfer.WithKey,p.Transfer.WithoutKey,
+                    p.Change.WithKey,p.Change.WithoutKey,p.Confirmed);
+            }
+            Transfer.Complete();
+        }
         void CompareChange(int k,int opening,Candidate p,ref History h){
             if(opening==0){ForgetOpening(k);return;}
             // The final opening can arrive after decode. Only use it to
             // select the comparison that was frozen before the outcome.
             if(p.Change.Valid&&opening!=runs[k].Kind){
-                if(p.Transfer.Valid)Transfer.Observe(p.Transfer.WithKey,p.Transfer.WithoutKey,
-                    p.Change.WithKey,p.Change.WithoutKey,p.Confirmed);
                 Changes++;
                 ChangeWordError+=(Loss(p.Change.WithKey,p.Confirmed)-ChangeWordError)/Changes;
                 ChangePoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-ChangePoolError)/Changes;
@@ -636,6 +671,7 @@ namespace Tunek
             History[] own;
             if(!learned.TryGetValue(word,out own))learned.Add(word,own=new History[Kinds]);
             int opening=SingleOpening();
+            if(opening!=0)ScoreFirstPair();
             for(int k=1;k<Kinds;k++){
                 var p=pending[k];
                 if(p.Exclude||p.EverSeen&&!p.Confirmed){
@@ -687,7 +723,7 @@ namespace Tunek
                 sequence[k].Add(p.Confirmed);
                 all[k].Add(p.Confirmed);
             }
-            Transfer.Complete();DirectBlend.Complete();DistantBlend.Complete();
+            DirectBlend.Complete();DistantBlend.Complete();
             if(opening!=0)combinations.Add(Combination(opening));
             if(lastOpening!=opening){runWords.Clear();lastOpening=opening;}
             if(opening!=0)runWords.Add(word);

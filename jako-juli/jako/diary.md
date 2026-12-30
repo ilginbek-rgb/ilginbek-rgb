@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A glimpse can change the wrong prediction
+
+In our example, a sound predicted two kinds of object. One appeared twice and the other only once. The model was giving the confirmed sighting the entire vote. [The panel now shows how much the missing evidence could change the result](research.md#when-one-of-two-objects-is-hard-to-see).
+
+We also measured [how long a sensory event draws on a reserve](biology.md#when-does-an-arrival-cost-energy) and [the direction of a branch at entry](research.md#which-way-was-the-branch-moving-at-entry). All three comparisons used synthetic inputs in a separate build. Neither live bird was disturbed.
+
 ## 30 December 2026 · Seventy signals, two rhythms
 
 The [foot readout](biology.md#when-two-feet-send-signals-together) now shows how many signals reach the same stage of the sensory pathway in one millisecond. In two examples the same 70 signals arrive over a quarter of a second. Moving one foot’s signals by a millisecond halves the peak.

@@ -14,6 +14,37 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir nesne belirsizse
+
+[Alex, iki nesnenin ortak bir özelliği olmadığını bildirebiliyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) yola çıkarak Jako için daha dar bir soru sorduk. Bir nesne yalnızca tek karede seçilebildiyse elimizde ne kadar kanıt var?
+
+Tanıdık bir sesle tanıdık bir ortam ilk kez bir araya geliyor. Model, sesin başka bir ortamdaki geçmişine dayanarak iki nesne sınıfının her birine %75 görünme olasılığı veriyor. Yalnızca ortama bakınca tahmin %50. İlk nesne iki ardışık karede doğrulanıyor. İkincisi tek karede beliriyor.
+
+| İkinci nesnenin olası durumu | Ses bilgisi aktarılınca ortalama karesel hata | Yalnızca ortam |
+|---|---:|---:|
+| Doğrulandı | 0,0625 | 0,25 |
+| Yoktu | 0,3125 | 0,25 |
+
+[Tahmin modeli](src/SightForecast.cs) daha önce belirsiz nesneyi hesaptan çıkarıyor ve aktarıma verdiği ağırlığı 0,50’den 0,60’a yükseltiyordu. Şimdi ilk nesnenin kendi kaydı güncelleniyor. İki güvenilirlik modeli de önceki ağırlığını koruyor. Tekrarlar ilk karşılaşmanın yerini alamıyor. [Panelde](src/CareReading.cs) eksik gözlemleri de içeren ortalama hata farkı bu örnekte −0,1875 ile +0,0625 arasında. Hangi tahminin daha iyi olduğu belirsiz.
+
+[`-Glimpse` ile 108 örneği incele](tests/Measure-SightForecast.ps1). 60 örnekte en az bir hedef belirsiz kaldı. 24 örnekte fark hem pozitif hem negatif olabiliyordu. Tahminin dışında kalan bir nesnenin bir anlığına görünmesi öğrenmeyi engellemedi. Bu sayılar yapay örneklere ait. Yalnız eksiksiz karşılaştırmalardan öğrenmek, kolay seçilen sahnelere daha fazla ağırlık verebilir.
+
+## Sınır geçilirken dal hangi yöne gidiyordu?
+
+Dal iki kare arasında yön değiştirebilir. [Yapay bir yaklaşmada](tests/ReturnedRailChecks.cs) saniyede 40 ölçüm aldık. Aralarında 25 milisaniye olan iki ölçümde dala uzaklık 46,5 ve 39,75 pikseldi. Uzaklık ilk kez ne zaman 40 piksele düşmüş olabilir?
+
+1/16 piksellik yuvarlamayı hesaba kattık. Yaklaşma hızının tahminden sonra değişebildiğini ve bu örnekte 130 ile 460 piksel/sn arasında kaldığını varsaydık. İki uçtan ayrı ayrı hesaplanan zaman aralıkları 2,25 milisaniye boyunca örtüştü. Bu sürede dalın yatay hızı yaklaşık −6,57 ile −1,32 piksel/sn arasındaydı. 25 milisaniyenin tamamına baktığımızda yön bile belirsizdi. Bağımsız hesap −3,56 piksel/sn verdi.
+
+| Ölçüm aralığı (piksel) | İki kare arasında yönü belirlenen | Geçiş anında yönü belirlenen |
+|---|---:|---:|
+| Yuvarlamasız | 202 | 266 |
+| 1/256 | 202 | 264 |
+| 1/64 | 198 | 230 |
+| 1/16 | 150 | 166 |
+| 1/4 | 4 | 4 |
+
+[`-EntryBounds` ile her hassasiyet için 288 ölçümü incele](tests/Measure-SupportEdge.ps1). 1.440 ölçümün 76’sında geçiş aralığı, 434’ünde ise yön belirsiz kaldı. Belirlenen 930 yönün tümü bağımsız hesapla örtüştü. Bu hesap tek bir yaklaşma, parabolik dal hareketi ve belirtilen hız aralığını varsayıyor. Hız aralığını saniyede 640 örnekle kontrol ettik. [Cennet papağanlarının konma araştırması](https://pubmed.ncbi.nlm.nih.gov/40260591/) yön değişimini incelememize esin verdi. Piksel cinsinden hızlar bu simülasyona ait. Hesap uçuşu yönlendirmiyor.
+
 ## Son gözlemin etkisi ne kadar?
 
 [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ve [Alex’in büyüklük ilişkisini yeni durumlarda kullanması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni birleşimleri ilk karşılaşmada değerlendirme fikrini verdi. Bizim [daha basit tahmin görevimizde](src/SightForecast.cs) bir tahmin yalnızca sahneyi kullanıyor. Diğeri sesin başka bir ortamda neyi öngördüğünden yararlanıyor. Şimdiye kadar hangisi daha güvenilir çıktı?
