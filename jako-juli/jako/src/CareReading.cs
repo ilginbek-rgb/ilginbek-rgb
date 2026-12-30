@@ -389,9 +389,14 @@ namespace Tunek
             string line="";
             for(int foot=0;foot<2;foot++){
                 var m=pads.Bursts(foot);
+                var a=m.Timing;
+                if(a.Compared>0)line+=string.Format(Tr,
+                    "\n{0} ayak · İlk atımdan 32 ms sonrasına kadar kalan maliyet · {1} tahmin"+
+                    " · Ortalama kare hata · Eşit dağılım {2:0.00} · Öğrenilen zamanlama {3:0.00}",
+                    foot==0?"Sol":"Sağ",a.Compared,a.UniformMse,a.TimedMse);
                 if(m.Compared==0)continue;
                 line+=string.Format(Tr,
-                    "\n{0} ayak · Artış sonrası 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+
+                    "\n{0} ayak · Veri geldikten sonraki 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+
                     " · Genel {2:0.00} · Parmak basıncına göre {3:0.00}",
                     foot==0?"Sol":"Sağ",m.Compared,m.BaselineMse,m.ConditionalMse);
             }

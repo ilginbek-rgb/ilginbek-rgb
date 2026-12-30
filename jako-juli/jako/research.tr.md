@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Atım dizisinin ne kadarı kaldı?
+
+Panel artık iki aralığı ayırıyor. [Önceki tahmin](#basınç-bilgisi-tahmini-iyileştiriyor-mu) verinin gelişinden sonraki 32 ms’yi kapsıyor. Yeni tahminin bitişi ilk artış atımından 32 ms sonrası. Paket atımdan altı milisaniye sonra gelirse tahmin edilecek 26 ms kalıyor.
+
+Her ayak, başlangıçtan sonraki her milisaniye için çıkış ve aktarım atımlarının toplamını tutuyor. Atımın geldiği parmaktaki basıncın pozitif olup olmadığına göre ayrı öğreniyor. İki yöntem de süre sonuna kadar ulaşacak, zaten yoldaki atımları hesaba katıyor. Biri geçmiş maliyetleri uygun zamanlara eşit yayıyor. Diğeri öğrenilen zaman dağılımını kullanıyor. Bu aralıkta en geç 29. milisaniyede çıkan bir atım 32. milisaniyede ulaşabiliyor.
+
+| Hız sırası | Eşleştirilmiş tahmin | Eşit dağılımla ortalama kare hata | Öğrenilen zamanlamayla ortalama kare hata | Hatanın azaldığı düzen sayısı |
+|---|---:|---:|---:|---:|
+| Artan | 6.496 | 5,223 | 2,357 | 8 / 8 |
+| Azalan | 6.496 | 6,509 | 2,304 | 7 / 8 |
+| Karışık | 6.496 | 4,579 | 2,365 | 7 / 8 |
+
+Paket sınırlarını 20 ms kaydırdığımızda ortalama kare hata azalan sırada 11,755’ten 12,178’e, karışık sırada 12,506’dan 12,771’e **yükseldi**. Veri anında iletildiğinde iki tahmin aynıydı. Kaydırma, paketin hangi anda biteceğini belirliyor. Atımın o anda kaç milisaniyelik olduğu ise ateşleme anına bağlı.
+
+20 ms kaydırma, yöntemin bir sınırını gösterdi. Tek bir sıralamada basınç girdisi pozitifken ilk atım 35 kez 18. milisaniyede, 82 kez 19. milisaniyede geldi. Varacağı bilinen atımları çıkarınca (`Actual − 2 × Incoming`) ortalama kalan maliyet sırasıyla **11,357 ve 1,927** birim çıktı. Model iki grubu birlikte öğreniyor. İlk atımın zamanı değişince tahmin için kalan süre de değişiyor. Farkı tek bir nedene bağlayamıyoruz.
+
+[Ölçüm betiğini](tests/Measure-SupportEdge.ps1) `-BurstTiming` seçeneğiyle çalıştırabilirsin. Her dizide hareketli dal hesabından 279 hız sınırını üç geri sekme katsayısıyla birleştirdik. Aynı 1 ms’lik basınç ortalamalarını 32 ms’lik paketlerle ilettik. Paket sınırlarını sıfırdan 28 ms’ye dörder milisaniye kaydırdık. `ShiftMs = -4` anında iletimi belirten ayrı kontrol. Her dizi boş bellekle başlıyor. 837 temastan 23’ünde artış atımı yoktu. İkisi ilk örnek oldu. Kalan 812 tahmini belleği güncellemeden önce puanladık.
+
+[Pepperberg, Alex’e yeni nesne çiftleri sundu](https://doi.org/10.3758/BF03205051). Bu çalışmadan önceki deneyimi yeni örneğin ilk değerlendirmesinden ayırma ilkesini aldık. Tekrarlanan sayısal inişler yalnızca sinyal maliyetini ölçüyor.
+
 ## Basınç bilgisi tahmini iyileştiriyor mu?
 
 [Öğrenme hesabı](src/PlantarAfferents.cs) her ayakta 32 ms boyunca artış atımı gelmedikten sonraki ilk artış atımını izliyor. Birden fazla parmaktan aynı anda gelen atımlar tek örnek sayılıyor. O aralıkta atım gönderen parmaklardan en az birinde basınç girdisinin pozitif olup olmadığı kaydediliyor. İki tahmin de yoldaki atımları aynı şekilde hesaba katıyor. Kalan maliyeti biri önceki tüm örneklerin, diğeri yalnızca basınç durumu eşleşen örneklerin ortalamasından çıkarıyor.

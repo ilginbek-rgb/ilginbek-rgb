@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie viel der Impulsfolge steht noch aus?
+
+Die Anzeige unterscheidet zwei Zeiträume. [Die bisherige Schätzung](#verbessert-der-druckwert-die-vorhersage) umfasst die 32 ms ab Empfang. Die neue Schätzung endet 32 ms nach dem ersten Anstiegsimpuls. Trifft das Paket sechs Millisekunden nach diesem Impuls ein, bleiben 26 ms für die Vorhersage.
+
+Für jeden Fuß zählt das Modell die ausgesandten Impulse und die Relaisimpulse pro Millisekunde nach Beginn. Es trennt die Beobachtungen nach dem Druckstatus der meldenden Zehen. Beide Verfahren berücksichtigen die bis zum Ende eintreffenden Impulse, die bereits unterwegs sind. Die eine Schätzung verteilt frühere Kosten gleichmäßig auf die möglichen Zeitpunkte. Die andere nutzt den gelernten zeitlichen Verlauf. Nur bis einschließlich Millisekunde 29 ausgesandte Impulse können bis Millisekunde 32 ankommen.
+
+| Geschwindigkeitsfolge | Vergleichspaare | Mittlerer quadratischer Fehler bei Gleichverteilung | Mit gelerntem Verlauf | Verschiebungen mit geringerem Fehler |
+|---|---:|---:|---:|---:|
+| Aufsteigend | 6.496 | 5,223 | 2,357 | 8 von 8 |
+| Absteigend | 6.496 | 6,509 | 2,304 | 7 von 8 |
+| Gemischt | 6.496 | 4,579 | 2,365 | 7 von 8 |
+
+Bei einer Verschiebung der Paketgrenze um 20 ms **stieg** der mittlere quadratische Fehler in absteigender Folge von 11,755 auf 12,178 und in gemischter Folge von 12,506 auf 12,771. Bei sofortiger Übertragung waren beide Vorhersagen gleich. Die Verschiebung bestimmt die Lage der Paketgrenze. Das Alter eines Impulses beim Empfang hängt davon ab, wann die Zelle feuerte.
+
+Die Verschiebung um 20 ms zeigt eine Grenze des Verfahrens. Bei positivem Druckwert lagen in einer Folge 35 erste Impulse bei 18 ms und 82 bei 19 ms. Nach Abzug der bekannten Ankünfte (`Actual − 2 × Incoming`) betrugen die mittleren Restkosten **11,357 und 1,927**. Das Modell fasst beide Gruppen zusammen. Mit dem Zeitpunkt des ersten Impulses ändert sich auch die verbleibende Zeit. Die Differenz lässt sich keiner einzelnen Ursache zuschreiben.
+
+[Das Auswertungsskript](tests/Measure-SupportEdge.ps1) kombiniert mit `-BurstTiming` pro Folge 279 Geschwindigkeitsgrenzen am bewegten Ast mit drei Stoßzahlen. Wir schicken identische Druckmittelwerte von je 1 ms in Paketen von 32 ms und verschieben die Grenzen in Viererschritten von 0 bis 28 ms. `ShiftMs = -4` kennzeichnet die separate Kontrolle mit sofortiger Übertragung. Jede Folge beginnt mit leerem Speicher. Bei 23 der 837 Kontakte fehlte der Anstiegsimpuls. Zwei lieferten die ersten Beispiele. Die übrigen 812 Prognosen wurden vor der Aktualisierung des Speichers bewertet.
+
+[Pepperberg legte Alex neue Objektpaare vor](https://doi.org/10.3758/BF03205051). Wir übernehmen die methodische Trennung zwischen Vorerfahrung und erster Bewertung. Die wiederholten Simulationen messen allein die Signalkosten.
+
 ## Verbessert der Druckwert die Vorhersage?
 
 [Das Modell](src/PlantarAfferents.cs) erfasst pro Fuß den ersten Impuls für Druckanstieg nach 32 ms ohne einen solchen Impuls. Gleichzeitige Meldungen zählen einmal. Entscheidend ist, ob im selben Intervall mindestens eine der meldenden Zehen einen positiven Druckwert hatte. Beide Prognosen berücksichtigen die bereits unterwegs befindlichen Impulse gleich. Für die übrigen Kosten nutzt eine Prognose alle früheren Beobachtungen, die andere nur solche mit gleichem Druckstatus.

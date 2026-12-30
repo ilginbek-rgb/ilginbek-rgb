@@ -2618,6 +2618,104 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Keep the 1 ms means unchanged while shifting packet boundaries.
+        // Every sequence sees each speed and restitution combination once.
+        static double[][] BurstTimingRows(){
+            var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
+                .Distinct().OrderBy(v=>v).ToArray();
+            int n=3*speeds.Length;
+            var rows=new List<double[]>();
+            double[] recovery={.25,.5,1};
+            for(int order=0;order<3;order++)for(int shift=-4;shift<32;shift+=4){
+                var pads=new PlantarAfferents(true);
+                var timing=pads.Bursts(0).Timing;
+                var seen=new HashSet<int>();
+                for(int i=0;i<n;i++){
+                    int k=order==0?i:order==1?n-1-i:i*397%n;
+                    if(!seen.Add(k))throw new Exception("Repeated speed pair");
+                    double v=speeds[k/3],e=recovery[k%3];
+                    var contact=new HeatWaterBalance.YieldingContact(v,-.15,1,e,.01025,.25,2);
+                    pads.Clear();pads.Observe(0,new double[PlantarAfferents.Pads]);
+                    int first=0;
+                    for(int start=0;start<128;){
+                        int width=shift<0?1:Math.Min(128-start,start==0&&shift>0?shift:32);
+                        var packet=new double[width][];
+                        for(int j=0;j<width;j++){
+                            double a=(start+j-32-.375)*.001;
+                            packet[j]=new double[PlantarAfferents.Pads];
+                            SetDigitLoad(packet[j],0,0,contact.SampleLoad(a,a+.001)/40);
+                        }
+                        if(!pads.ObserveBins(pads.Generation,start,1,packet))throw new Exception("Timing packet");
+                        for(int t=start+1;t<=start+width&&first==0;t++)
+                            if(pads.RisingFoot(t,0).RelayPulses>0)first=t;
+                        start+=width;
+                    }
+                    var p=timing.Last.GetValueOrDefault();
+                    if(p.Onset!=first||timing.Pending.HasValue||p.Age<0||p.Age>=32||
+                        pads.Bursts(1).Timing.Completed!=0)throw new Exception("Timing clock");
+                    if(first!=0&&shift<0){
+                        var rolling=pads.Bursts(0).Last.Value;
+                        if(p.Age!=0||!Near(rolling.Actual,p.Actual)||p.Examples!=rolling.Examples||
+                            p.Examples>0&&(!Near(p.Timed,rolling.Conditional)||!Near(p.Uniform,p.Timed)))
+                            throw new Exception("Timing control");
+                    }
+                    double energy=p.Actual*ReserveUnit/.75;
+                    rows.Add(new[]{(double)order,shift,i+1,v,e,first==0?0:first-32,
+                        p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.Uniform,p.Timed,p.Actual,
+                        energy,energy*.625,-energy*.0625,timing.Compared,timing.UniformMse,timing.TimedMse});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BurstTimingChecks(){
+            var pads=new PlantarAfferents(true);
+            var zero=new double[PlantarAfferents.Pads];var high=new double[PlantarAfferents.Pads];
+            SetDigitLoad(high,0,2,1);
+            var m=pads.Bursts(0);var profile=m.Timing;
+            var path=Enumerable.Repeat(zero,32).Concat(Enumerable.Repeat(high,90)).ToArray();
+            int onset=0;bool correct=true;
+            for(int d=0;d<=32;d++){
+                pads.Clear();pads.Observe(0,zero);
+                if(d==0){
+                    for(int i=0;i<80&&onset==0;i++){
+                        if(!pads.ObserveBins(pads.Generation,i,1,new[]{path[i]}))throw new Exception("Bin");
+                        if(pads.RisingFoot(i+1,0).RelayPulses>0)onset=i+1;
+                    }
+                }else if(!pads.ObserveBins(pads.Generation,0,1,path.Take(onset+d).ToArray()))
+                    throw new Exception("Burst packet");
+                if(d==32)break;
+                var p=profile.Pending.Value;
+                if(p.Start!=onset+d||p.Onset!=onset||p.Examples!=d||profile.Completed!=d)
+                    throw new Exception("Frozen timing");
+                pads.ObserveBins(pads.Generation,onset+d,1,Enumerable.Repeat(high,32-d).ToArray());
+                double total=0;int carried=0;
+                for(int t=onset+d+1;t<=onset+32;t++)for(int c=0;c<3;c++){
+                    var w=pads.RawFoot(t,0,c);
+                    if(t-onset-d<=3)carried+=w.Arrivals;
+                    total+=w.Emitted+2*w.Arrivals+.5*w.RelayPulses;
+                }
+                correct&=profile.Last.Value.Actual==total&&p.Incoming==carried&&
+                    (d==0||Near(p.Timed,total))&&profile.Compared==d&&m.Pending.HasValue==(d!=0);
+            }
+            Check(correct&&profile.Compared==31&&profile.TimedMse<1e-20&&profile.UniformMse>0,
+                "Aynı basınç dizisinde 32 teslim anı için kalan sinyal maliyeti doğru");
+            Check(!profile.Pending.HasValue&&!profile.Last.HasValue&&profile.Completed==32&&m.Completed==1,
+                "Süresi dolan veri ve yarım kalan uzun tahmin, tamamlanan kısa hesabı değiştirmiyor");
+            pads.Clear();pads.Observe(0,zero);
+            pads.ObserveBins(pads.Generation,0,1,path.Take(onset).ToArray());
+            pads.Clear();pads.Observe(0,zero);pads.ObserveBins(pads.Generation,0,1,path.Take(onset).ToArray());
+            Check(profile.Pending.Value.Examples==32&&profile.Compared==31,
+                "Yarım kalan basınç aralığı zamanlama belleğine girmiyor");
+            int scored=0;
+            foreach(var r in BurstTimingRows()){
+                if(r[5]==0||r[9]==0)continue;
+                if(r[10]<2*r[8]||r[11]<2*r[8]||r[12]<2*r[8]||
+                    !Near(r[14],-10*r[15])||!Near(r[13]*.75,r[12]*ReserveUnit))
+                    throw new Exception("Timed signal cost");
+                scored++;
+            }
+            Check(scored>0,"Teslimden sonraki atımların ısı ve su hesabına önceki gider girmiyor");
+        }
         static void BurstDemandChecks(){
             var pads=new PlantarAfferents(true);
             var zero=new double[PlantarAfferents.Pads];
@@ -2719,6 +2817,7 @@ namespace Tunek
             Check(edge>0,"Basınç ortalaması pozitifken bile atım anında fiziksel yük kalkmış olabiliyor");
         }
         static void TissueFilterChecks(){
+            BurstTimingChecks();
             BurstDemandChecks();
             RelaySupportChecks();
             var p=new PlantarAfferents(true);var q=new PlantarAfferents();

@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı saatte iki atım dizisi
+
+Her iki örnekte de basınç artışını ileten hücre ilk kez 18. milisaniyede ateşliyor. 20. milisaniyede 5. örnekte üç atım zaten yolda. 9. örnekte ise üç atım 21. milisaniyede yola çıkacak. Tahmin anında model ilk üç atımın varacağını biliyor. Diğer üçünü ancak önceki deneyimlerinden tahmin edebilir.
+
+![5. ve 9. örnekte 20. milisaniyeden sonra kalan maliyet 7 ve 10 birim. 24. milisaniyeden sonra ikisinde de 0,5 birim kalıyor. 28. milisaniyede ikisi de sıfır.](pulse-deadline.svg)
+
+Turuncu baklava atımların çıkışını, yeşil kareler varışını, mor noktalar aktarım hücresinin ateşlemesini gösteriyor. Çizgilerin üstündeki sayılar o anda oluşan maliyetler. Sarı kutularda işaretli andan **sonra** 50. milisaniye sonuna kadar oluşacak toplam maliyet var. Saat temastan 0,375 ms önce başlıyor. İki örnek, hızın büyükten küçüğe sıralandığı diziden.
+
+5. örnekte 20. milisaniyeden sonra kalan yedi birimi yerine koymak için 0,002279 J/kg gerekiyor. [Önceki varsayımlarla](#yola-çıkmış-üç-atım) son ısı katkısı +0,001424 J/kg, su dengesine katkı −0,000142 mg/kg. 24. milisaniyeden sonra yalnızca yarım birim kalıyor. İki tahmin de yalnızca panelde bilgi veriyor. Enerji deposundan harcama yapmıyorlar.
+
+[Ördek gagasındaki sinir kayıtları](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) mekanik değişime hızla uyum sağlayan yanıtlar gösteriyor. [Pasifik papağancıkları temasta parmak ve tırnak hareketlerini yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). Bu gözlemler zamanlamayı incelememize gerekçe sağlıyor. [Modeldeki](src/HeatWaterBalance.cs) 3 ms iletim gecikmesi, 32 ms aralık ve maliyet katsayıları sayısal varsayım. Afrika grisinin ayağına özgü ölçümlerle henüz doğrulanmadılar.
+
 ## Yola çıkmış üç atım
 
 Hızın küçükten büyüğe sıralandığı ve temasın gecikmediği dizinin 150. örneğinde ayak yüzeyden 20,5 ms’de ayrılıyor. Basınç artışını ileten hücre ilk kez 21 ms’de ateşliyor. [Son basınç aralığının](#basıncın-son-milisaniyesi) yarım milisaniyesinde temas hâlâ sürüyor.

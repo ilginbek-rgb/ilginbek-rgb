@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wie viel fehlte beim Eintreffen der Daten noch?
+
+Bei zwei simulierten Landungen feuerte die Relaiszelle für Druckanstieg erstmals zum selben Zeitpunkt. Vier Millisekunden später sah die [Bilanz der noch ausstehenden Signale](biology.de.md#zwei-impulsfolgen-auf-derselben-zeitachse) schon anders aus. Das Fußmodell lernt jetzt den zeitlichen Verlauf früherer Signale. Auch bei verspäteten Daten bleibt das Ende der Beobachtung fest.
+
+[Die neue Schätzung](research.de.md#wie-viel-der-impulsfolge-steht-noch-aus) senkte den mittleren Fehler in 22 von 24 Vergleichen. Beide Ausnahmen traten bei derselben Verschiebung der Paketgrenze auf. Die Anzeige nennt beide Fehlerwerte. Die laufende Sitzung und die Bewegungsentscheidungen blieben unverändert.
+
 ## 30. Dezember 2026 · Was lässt sich aus einem Zehensignal vorhersagen?
 
 Eine Nervenzelle kann zum ersten Mal feuern, wenn der Fuß den Ast schon verlassen hat. Jakos Modell lernt jetzt für jeden Fuß getrennt, [wie viel die folgenden Signale kosten](biology.de.md#drei-impulse-sind-schon-unterwegs).

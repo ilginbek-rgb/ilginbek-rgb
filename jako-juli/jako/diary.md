@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What was still ahead when the signal arrived?
+
+In two simulated landings the first rising pulse reached the same clock tick. Four milliseconds changed [how much of each burst remained](biology.md#two-bursts-on-one-clock). The foot model now learns the timing of earlier signals and keeps the end of the observation fixed when data arrive late.
+
+[The new estimate](research.md#how-much-of-the-burst-remains) reduced mean error in 22 of 24 comparisons. Both exceptions occurred at the same packet offset. The observation panel reports both errors. The running session and movement decisions were left untouched.
+
 ## 30 December 2026 · What can a toe predict?
 
 A relay can fire for the first time after a foot has left the branch. Jako’s foot model now learns [how much signalling follows that pulse](biology.md#three-pulses-already-on-the-way). It remembers the two feet separately.

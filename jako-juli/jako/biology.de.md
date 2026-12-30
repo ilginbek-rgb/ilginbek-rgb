@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Impulsfolgen auf derselben Zeitachse
+
+In beiden Beispielen feuert die Relaiszelle für Druckanstieg erstmals bei 18 ms. Bei 20 ms sind im fünften Fall bereits drei Impulse unterwegs. Im neunten Fall entstehen die drei Impulse erst bei 21 ms. Zum Zeitpunkt der Vorhersage weiß das Modell, wann die erste Gruppe ankommt. Die zweite Gruppe kann es nur anhand früherer Erfahrungen schätzen.
+
+![Bei 20 ms stehen in Fall 5 und 9 noch 7 und 10 Kosteneinheiten aus. Nach 24 ms bleiben in beiden Fällen 0,5 Einheiten. Nach 28 ms sind es null.](pulse-deadline.svg)
+
+Die orangefarbene Raute markiert die Aussendung, grüne Quadrate die Ankunft und violette Punkte die Relaisimpulse. Die Zahlen über den Linien geben die Kosten zum jeweiligen Zeitpunkt an. Die gelben Felder summieren die Kosten **nach** dem markierten Zeitpunkt bis einschließlich 50 ms. Die Uhr startet 0,375 ms vor dem Kontakt. Beide Beispiele stammen aus der absteigenden Geschwindigkeitsfolge.
+
+In Fall 5 erfordert der Ausgleich der bei 20 ms noch ausstehenden sieben Einheiten 0,002279 J/kg. Mit [denselben Annahmen wie zuvor](#drei-impulse-sind-schon-unterwegs) ergeben sich am Ende +0,001424 J/kg Wärme und −0,000142 mg/kg Wasser. Nach 24 ms bleibt noch eine halbe Einheit. Beide Schätzungen dienen der Anzeige und belasten die Energiereserve nicht.
+
+[Messungen am Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) zeigen rasch adaptierende Antworten auf mechanische Veränderungen. [Blaugenick-Sperlingspapageien passen ihre Zehen und Krallen beim Aufsetzen an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). Diese Befunde motivieren die zeitliche Analyse. Die Übertragungsdauer von 3 ms, das Intervall von 32 ms und die Kostenfaktoren im [Modell](src/HeatWaterBalance.cs) sind Rechenannahmen. Für den Fuß eines Graupapageis fehlt uns eine entsprechende Kalibrierung.
+
 ## Drei Impulse sind schon unterwegs
 
 Beim 150. Kontakt der aufsteigenden Geschwindigkeitsfolge ohne Zeitversatz löst sich der Fuß nach 20,5 ms von der Oberfläche. Die Relaiszelle für Druckanstieg feuert erstmals nach 21 ms. In der ersten Hälfte [des letzten Messintervalls](#die-letzte-millisekunde-unter-druck) bestand noch Kontakt.

@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much of the burst remains?
+
+The panel now separates two intervals. [The earlier estimate](#can-pressure-improve-the-next-estimate) looks 32 ms ahead from receipt. The new estimate ends 32 ms after the first rising pulse. A packet received six milliseconds after that pulse leaves 26 ms to predict.
+
+Each foot stores emission and relay totals for each millisecond after onset, grouped by pressure at the firing toes. Both forecasts count known incoming impulses due before or at the deadline. The uniform estimate spreads earlier costs evenly over eligible ticks. The timed estimate uses their learned distribution. Only emissions through tick 29 of the interval can also arrive by tick 32.
+
+| Order | Paired scores | Uniform mean squared error | Timed mean squared error | Offsets with lower error |
+|---|---:|---:|---:|---:|
+| Ascending | 6,496 | 5.223 | 2.357 | 8 of 8 |
+| Descending | 6,496 | 6.509 | 2.304 | 7 of 8 |
+| Permuted | 6,496 | 4.579 | 2.365 | 7 of 8 |
+
+At the 20 ms packet offset, mean squared error **rose** from 11.755 to 12.178 in descending order and from 12.506 to 12.771 in permuted order. With immediate delivery both methods gave the same predictions. The offset locates the packet boundary on the clock. The age of a particular pulse depends on when it fired.
+
+The 20 ms case exposed a limitation. Among positive pressure readings in one order, 35 first pulses occurred at tick 18 and 82 at tick 19. After subtracting known arrivals (`Actual − 2 × Incoming`), their mean remaining costs were **11.357 and 1.927**. The learner pools these groups. One tick of difference also changes how much time is left. We cannot attribute the gap to a single cause.
+
+Run [the exporter](tests/Measure-SupportEdge.ps1) with `-BurstTiming`. Each sequence combines 279 moving branch speed bounds with three restitution values. We deliver identical 1 ms means in packets of 32 ms with boundaries shifted by 0 to 28 ms in steps of four. `ShiftMs = -4` labels the separate immediate control. Each sequence starts fresh. Of 837 impacts, 23 had no rising pulse and two supplied first examples. The remaining 812 predictions were scored before updating memory.
+
+[Pepperberg tested Alex with new object pairs](https://doi.org/10.3758/BF03205051). We use the methodological distinction between prior experience and first evaluation. These repeated simulations measure signal costs alone.
+
 ## Can pressure improve the next estimate?
 
 For each foot, [the learner](src/PlantarAfferents.cs) waits for a rising relay pulse after 32 ms without one. Simultaneous toes count once. It remembers whether any firing toe had positive pressure input in that interval. Both estimates include the same arrivals already in transit. One averages the remaining cost over all earlier episodes, the other only over episodes with matching pressure status.

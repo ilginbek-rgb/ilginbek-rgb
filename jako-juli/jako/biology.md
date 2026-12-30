@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two bursts on one clock
+
+The first relay pulse for rising pressure occurs at tick 18 in both examples. At tick 20, three incoming impulses are already in transit in case 5. In case 9 all three will be emitted at tick 21. The model knows about the first group when it forecasts. It can only estimate the second.
+
+![In cases 5 and 9 the costs still to come at tick 20 are 7 and 10. After tick 24 both have 0.5 left. After tick 28 both have zero.](pulse-deadline.svg)
+
+The orange diamond marks emissions, green squares mark arrivals and purple circles mark relay pulses. Numbers above the lines are costs incurred on that tick. Yellow boxes total costs **after** the marked tick through tick 50. The clock starts 0.375 ms before contact. These are positions 5 and 9 in the descending sequence.
+
+The seven remaining units in case 5 at tick 20 imply 0.002279 J/kg of replenishment. Under the [same assumptions as before](#three-pulses-already-on-the-way), the final contributions are +0.001424 J/kg of heat and −0.000142 mg/kg of water. At tick 24 only half a unit remains. Both forecasts are readouts. Neither spends energy.
+
+[Recordings in duck bills](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) show rapidly adapting responses to changes in pressure. [Pacific parrotlets adjust their toes and claws on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). These observations motivate checking the timing. The 3 ms transmission delay, 32 ms interval and cost factors in [the model](src/HeatWaterBalance.cs) are numerical assumptions. We have no corresponding calibration for an African grey foot.
+
 ## Three pulses already on the way
 
 In position 150 of the ascending speed sequence with zero delay, the foot leaves the surface at 20.5 ms. The relay for rising pressure fires for the first time at 21 ms. [The last pressure interval](#the-last-millisecond-of-pressure) still contains half a millisecond of contact.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Sinyal ulaştığında geriye ne kalmıştı?
+
+İki sayısal inişte de basınç artışını ileten hücre aynı anda ateşledi. Dört milisaniye içinde [her iki örnekte de kalan sinyal maliyeti](biology.tr.md#aynı-saatte-iki-atım-dizisi) değişti. Ayak modeli artık önceki sinyallerin hangi milisaniyede oluştuğunu öğreniyor. Veri geç geldiğinde gözlem süresi uzamıyor.
+
+[Yeni tahmin](research.tr.md#atım-dizisinin-ne-kadarı-kaldı) 24 karşılaştırmanın 22’sinde ortalama hatayı düşürdü. Hatanın arttığı iki durumda da veri paketlerinin sınırı aynı yere denk geldi. Panel iki yöntemin hatasını da gösteriyor. Açık oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Bir parmak neyi öngörebilir?
 
 Ayak daldan ayrıldıktan sonra bile basınç artışını ileten hücre ilk kez ateşleyebilir. Jako’nun ayak modeli artık [bu atımın ardından gelecek sinyallerin maliyetini](biology.tr.md#yola-çıkmış-üç-atım) her ayak için ayrı öğreniyor.

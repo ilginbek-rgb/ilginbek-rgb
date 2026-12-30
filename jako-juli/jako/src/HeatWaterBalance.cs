@@ -872,12 +872,86 @@ namespace Tunek
             }
             return bill;
         }
+        // A different question from the rolling forecast below. Keep the
+        // deadline fixed to the first rising pulse even on delayed delivery.
+        // Store only totals by age, never a list of individual landings.
+        internal sealed class BurstTiming {
+            const int Span=BurstMemory.SpanMs,LastEmission=Span-PlantarAfferents.DelayMs;
+            internal struct Estimate {
+                internal long Generation,Onset,Start,Examples;
+                internal bool Loaded;
+                internal int Incoming;
+                internal double Uniform,Timed,Actual;
+                internal int Age {get{return (int)(Start-Onset);}}
+            }
+            sealed class Profile {
+                readonly long[] emissions=new long[Span],relays=new long[Span];
+                long count;
+                internal void Forecast(ref Estimate p){
+                    p.Examples=count;
+                    if(count==0)return;
+                    int age=p.Age;
+                    double near=0,all=0,residual=0;
+                    for(int i=0;i<Span;i++){
+                        double cost=emissions[i]+.5*relays[i];
+                        // Only the first 29 emission bins can contribute
+                        // both an emission and an arrival by the deadline.
+                        double delayed=i<LastEmission?2.0*emissions[i]:0;
+                        all+=cost;near+=delayed;
+                        if(i>=age)residual+=cost+delayed;
+                    }
+                    double fixedCost=2*p.Incoming;
+                    p.Timed=fixedCost+residual/count;
+                    // Same previous totals and cut-off, spread evenly
+                    // across eligible emission and relay times.
+                    p.Uniform=fixedCost+(all*(Span-age)/Span+
+                        near*Math.Max(0,LastEmission-age)/LastEmission)/count;
+                }
+                internal void Learn(PlantarAfferents pads,long onset,int foot){
+                    for(int i=0;i<Span;i++)for(int c=0;c<3;c++){
+                        var w=pads.RawFoot(onset+1+i,foot,c);
+                        emissions[i]+=w.Emitted;relays[i]+=w.RelayPulses;
+                    }
+                    count++;
+                }
+            }
+            readonly Profile[] groups={new Profile(),new Profile()};
+            internal Estimate? Pending {get;private set;}
+            internal Estimate? Last {get;private set;}
+            internal long Completed {get;private set;}
+            internal long Compared {get;private set;}
+            internal double UniformMse {get;private set;}
+            internal double TimedMse {get;private set;}
+            internal void Interrupt(){Pending=Last=null;}
+            internal void Open(PlantarAfferents pads,int foot,long onset,bool loaded){
+                var p=new Estimate{Generation=pads.Generation,Onset=onset,Start=pads.ElapsedMs,Loaded=loaded};
+                p.Incoming=pads.DueFromQueue(foot,Span-p.Age).Value;
+                groups[loaded?1:0].Forecast(ref p);
+                Pending=p;
+            }
+            internal void Advance(PlantarAfferents pads,int foot){
+                if(!Pending.HasValue||pads.ElapsedMs-Pending.Value.Onset!=Span)return;
+                var p=Pending.Value;Pending=null;
+                var bill=WindowDemand(pads,p.Generation,p.Onset,foot,p.Age,Span);
+                if(!bill.HasValue||bill.Value.CarriedIn!=p.Incoming)return;
+                p.Actual=bill.Value.Cost(1,2,.5);
+                if(p.Examples>0){
+                    double a=p.Actual-p.Uniform,b=p.Actual-p.Timed;
+                    Compared++;
+                    UniformMse+=(a*a-UniformMse)/Compared;
+                    TimedMse+=(b*b-TimedMse)/Compared;
+                }
+                Last=p;Completed++;
+                groups[p.Loaded?1:0].Learn(pads,p.Onset,foot);
+            }
+        }
         // A separate readout per foot. Learn the signal demand AFTER a
         // rising burst, counting the next 32 ms only once for this foot.
         // Price incoming pulses exactly before learning the remaining cost.
         // This estimate is never charged to a reserve or sent to a motor.
         internal sealed class BurstMemory {
             internal const int SpanMs=32;
+            internal readonly BurstTiming Timing=new BurstTiming();
             internal struct Estimate {
                 internal long Generation,Start,Onset,Examples;
                 internal bool Loaded;
@@ -901,6 +975,7 @@ namespace Tunek
             internal double ConditionalMse {get;private set;}
             internal void Interrupt(){
                 lastRise=queued=0;
+                Timing.Interrupt();
                 Pending=Last=null;
             }
             void Close(PlantarAfferents pads,int foot){
@@ -921,6 +996,7 @@ namespace Tunek
             }
             internal void Tick(PlantarAfferents pads,int foot,int rising,int pressure,bool delivered){
                 long now=pads.ElapsedMs;
+                Timing.Advance(pads,foot);
                 if(Pending.HasValue&&now-Pending.Value.Start==SpanMs)Close(pads,foot);
                 if(rising!=0){
                     // Require a full preceding silent interval. Simultaneous
@@ -935,7 +1011,11 @@ namespace Tunek
                 // Never predict any interval already present in its packet.
                 if(!delivered||queued==0)return;
                 long onset=queued;queued=0;
-                if(Pending.HasValue||now-onset>=SpanMs)return;
+                if(now-onset>=SpanMs)return;
+                // Two onsets are at least 33 ticks apart. A delayed rolling
+                // forecast can still be open when the fixed one has ended.
+                Timing.Open(pads,foot,onset,loaded);
+                if(Pending.HasValue)return;
                 var group=split[loaded?1:0];
                 int incoming=pads.DueFromQueue(foot,SpanMs).Value;
                 Pending=new Estimate{Generation=pads.Generation,Start=now,Onset=onset,
