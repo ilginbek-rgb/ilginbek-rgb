@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn ein verlässlicher Hinweis in die Irre führt
+
+In einer künstlichen Druckfolge trug eine Schätzung 93 Prozent des Gewichts, kurz bevor wir den Zusammenhang zwischen Last und Antwort umkehrten. Die erste Vorhersage nach der Änderung lag weit daneben. Im [neuen Vergleich](biology.de.md#welcher-hinweis-sagt-das-nächste-signal-voraus) gewann zunächst das Muster der zuerst belasteten Zehen an Bedeutung. Ab Beobachtung 34 hatte die jüngste Lastgeschichte das größte Gewicht.
+
+Wir fanden außerdem, dass [weniger Impulse eine größere lokale Reserve erfordern können](research.de.md#wenn-zwei-druckfolgen-aufeinanderrücken). [Das Runden von Geschwindigkeit und Abstand](research.de.md#wenn-auch-die-geschwindigkeit-gerundet-wird) ließ einige zuvor sichere Durchgänge ungewiss werden. Wir prüften den Quellcode getrennt von der laufenden Sitzung. Die Bewegungen der Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Wann ist ein anderer Griff vertraut?
 
 Was eine Gruppe von Zehen gelernt hat, kann beim Aufsetzen anderer Zehen nützlich sein. Es kann auch in die Irre führen. [Wir untersuchten, welche Erfahrungen sich übertragen lassen](biology.de.md#was-lässt-sich-auf-einen-anderen-griff-übertragen). Nach der Umkehr des Zusammenhangs zwischen Last und Antwort ergaben getrennte Griffmuster einen mittleren Fehler von 0,483. Mit zwei gemeinsam genutzten Zeiträumen waren es 0,056. Als nur die beteiligte Zehe entscheidend war, stieg er von 0,010 auf 0,263.

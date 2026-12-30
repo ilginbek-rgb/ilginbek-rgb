@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Basınç dizileri birbirine yaklaşınca
+
+[Tavuk ayak bileğindeki duyu lifleri farklı hızlarda uyum gösterdi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türüne ait metabolizma ve su kaybı ölçümlerinden karşılaştırma için yararlandık](https://pubmed.ncbi.nlm.nih.gov/29440360/). Aralıkları, sinyal maliyetlerini ve yenilenme hızlarını simülasyon için seçtik. Aşağıdaki sayısal sonuçların Afrika grisi için doğruluğu bilinmiyor.
+
+[Enerji hesabı](src/HeatWaterBalance.cs) artık eski basınç ölçümleri kayar pencereden çıktıktan sonra da toplam çıkış, varış ve ara nöron darbesi sayılarını koruyor. [`-CloseFoot` ile 2.880 ölçümü çıkar](tests/Measure-ToeSequence.ps1). Üç basınç sinyalini altı farklı aralıkla tekrarladık. Her çıkış bir birim, varış iki birim, ara nöron darbesi yarım birim tüketiyor. Bir birim 1/4096 J/kg. Üçüncü saniyede çıkan sinyallerin tamamı ulaşmıştı.
+
+| Başlangıçlar arası süre, ms | Çıkış | Ara nöron darbesi | Toplam maliyet, birim | Yanıt veren ayakta en yüksek rezerv gereksinimi, birim |
+|---:|---:|---:|---:|---:|
+| 100 | 696 | 269 | 2.222,5 | 1.049,75 |
+| 125 | 732 | 275 | 2.333,5 | 1.106,25 |
+| 150 | 750 | 284 | 2.392 | 1.133,75 |
+| 200 | 795 | 302 | 2.536 | 1.197,5 |
+| 300 | 813 | 308 | 2.593 | 1.156,25 |
+| 600 | 813 | 308 | 2.593 | 882,94 |
+
+Önceki sürekli yükü yanıt veren ayak taşıdı. 200 ms aralıkta toplam maliyet 300 ms’ye göre daha düşüktü. Yenilenme için daha az süre kaldığından gereken en yüksek rezerv arttı. Üçüncü saniyede metabolik girdi, depolanan ısı ve net su kazanımı 200 ms aralıkta sırasıyla 6,82552 J/kg, 3,07552 J/kg ve 0,10319 mg/kg oldu. 300 ms aralıkta değerler 6,84408 J/kg, 3,09408 J/kg ve 0,10551 mg/kg idi.
+
+## Hız da yuvarlanınca
+
+[Sevda papağanları hareketli bir dala konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Ayrı geçiş hesabında](tests/ReturnedRailChecks.cs) kalan mesafe ile yaklaşma hızının her biri için birbirinden bağımsız, en fazla yarım ölçüm adımı kadar yuvarlama hatası kabul ettik. En erken geçiş için olası en yüksek başlangıç hızını en kısa mesafeyle, en geç geçiş için en düşük hızı en uzun mesafeyle birleştirdik. Yaklaşma hızı 10 ms boyunca pozitif kalmalı.
+
+[`-RoundedPair` ile 21.600 birleşimi çıkar](tests/Measure-SupportEdge.ps1). Her hücre aynı 1.800 durumdan kaçında geçişin kesin olduğunu gösteriyor. Ek ivme ±400 px/s² içinde değişebiliyor.
+
+| Mesafe adımı, piksel | Hız tam biliniyor | 4 px/s adım | 16 px/s adım | 64 px/s adım |
+|---:|---:|---:|---:|---:|
+| 0,25 | 1.200 | 1.200 | 1.200 | 1.070 |
+| 0,5 | 1.180 | 1.180 | 1.170 | 1.030 |
+| 1 | 830 | 820 | 800 | 700 |
+| 2 | 400 | 400 | 400 | 220 |
+
+Üç hız adımında toplam 640 kesin geçiş ile süre içinde geçiş olamayacağı kesin olan 770 durum belirsiz kaldı. Başlangıçta olası temas ayrı değerlendirildi. Bu sayılar canlı görüntüdeki sıçramaları ölçmüyor. Çarpışma sınırları değişmedi.
+
 ## Farklı yük dizilerinde aynı dolum anı
 
 [Tavuk ayak bileğindeki duyu lifleri basınca farklı hızlarda uyum gösteriyor](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünden metabolizma ve su kaybı ölçümleri karşılaştırma sağlıyor](https://pubmed.ncbi.nlm.nih.gov/29440360/). Sinyal maliyetleri ve yenilenme hızlarını simülasyon için seçtik. Bu değerlerin Afrika grisi için doğruluğu bilinmiyor.

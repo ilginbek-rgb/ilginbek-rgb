@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two pressure pulses come close
+
+[Chicken ankle afferents showed different adaptation rates](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes upon contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species provided comparative metabolic and water loss data](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the intervals, signal costs and replenishment rates for the simulation. The results below are synthetic and have no African grey calibration.
+
+The [balance](src/HeatWaterBalance.cs) now retains cumulative emission, arrival and relay counts beyond the rolling pressure window. [Export 2,880 readings with `-CloseFoot`](tests/Measure-ToeSequence.ps1). We repeated three pressure ramps at six spacings. One emission costs one unit, an arrival two and a relay pulse half a unit. One unit is 1/4096 J/kg. Each emitted impulse had arrived by 3 s.
+
+| Start spacing, ms | Emissions | Relay pulses | Total cost, units | Peak required on responding foot, units |
+|---:|---:|---:|---:|---:|
+| 100 | 696 | 269 | 2,222.5 | 1,049.75 |
+| 125 | 732 | 275 | 2,333.5 | 1,106.25 |
+| 150 | 750 | 284 | 2,392 | 1,133.75 |
+| 200 | 795 | 302 | 2,536 | 1,197.5 |
+| 300 | 813 | 308 | 2,593 | 1,156.25 |
+| 600 | 813 | 308 | 2,593 | 882.94 |
+
+Here the responding foot carried the earlier steady load. At 200 ms, less time for recovery raised the peak requirement despite a lower total cost than at 300 ms. At 3 s, metabolic input, stored heat and net water gain were 6.82552 J/kg, 3.07552 J/kg and 0.10319 mg/kg at 200 ms, compared with 6.84408 J/kg, 3.09408 J/kg and 0.10551 mg/kg at 300 ms.
+
+## When speed is rounded too
+
+[Lovebirds adjusted approach speed while landing on moving supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [separate crossing calculation](tests/ReturnedRailChecks.cs), the remaining distance and closing speed each have independent rounding errors of up to half a grid step. We combine the fastest admissible start with the shortest gap for the earliest arrival. For the latest, we use the slowest start and longest gap. Closing speed must remain positive throughout the 10 ms horizon.
+
+[Export 21,600 combinations with `-RoundedPair`](tests/Measure-SupportEdge.ps1). Each cell counts guaranteed crossings out of the same 1,800 cases. Additional acceleration can vary within ±400 px/s².
+
+| Gap grid, px | Exact speed | 4 px/s grid | 16 px/s grid | 64 px/s grid |
+|---:|---:|---:|---:|---:|
+| 0.25 | 1,200 | 1,200 | 1,200 | 1,070 |
+| 0.5 | 1,180 | 1,180 | 1,170 | 1,030 |
+| 1 | 830 | 820 | 800 | 700 |
+| 2 | 400 | 400 | 400 | 220 |
+
+Across the three speed grids, 640 previously guaranteed crossings and 770 previously guaranteed misses became uncertain. Possible initial contact stays separate. These counts do not measure jumps in the live animation or change its collision boundaries.
+
 ## Two loads and one recovery time
 
 [Chicken ankle afferents differ in how they adapt to pressure](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species provided comparative metabolic and water loss measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the signal costs and replenishment rates for the simulation. These values have no African grey calibration.

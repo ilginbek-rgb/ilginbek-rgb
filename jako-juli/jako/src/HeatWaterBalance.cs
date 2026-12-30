@@ -497,7 +497,16 @@ namespace Tunek
             }
             return current;
         }
+        // Cumulative counts let us reconcile the whole-body calculation
+        // with the observed signals even when the rolling buffer has moved.
+        internal struct SignalTotals {
+            internal long Emissions,Arrivals,Relays;
+            internal void Add(PlantarAfferents.ReleaseWindow w){
+                Emissions+=w.Emitted;Arrivals+=w.Arrivals;Relays+=w.RelayPulses;
+            }
+        }
         internal sealed class FootBalance {
+            internal readonly SignalTotals Signals;
             internal readonly HeatWaterBalance Body;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
             internal readonly double Share;
@@ -508,7 +517,9 @@ namespace Tunek
             // (joule seconds per kg). A state measure, never an extra draw.
             internal readonly double LeftDebtAreaJs,RightDebtAreaJs;
             internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share,
-                long? lastDraw=null,long? fullAgain=null,double leftArea=0,double rightArea=0){
+                long? lastDraw=null,long? fullAgain=null,double leftArea=0,double rightArea=0,
+                SignalTotals signals=default(SignalTotals)){
+                Signals=signals;
                 LeftDebtAreaJs=leftArea;RightDebtAreaJs=rightArea;
                 LastDrawMs=lastDraw;FullAgainMs=fullAgain;
                 Share=share;
@@ -627,6 +638,7 @@ namespace Tunek
             const double dt=PlantarAfferents.Step;
             double power=each.RechargeW*dt;
             double leftArea=prior==null?0:prior.LeftDebtAreaJs,rightArea=prior==null?0:prior.RightDebtAreaJs;
+            var signals=prior==null?new SignalTotals():prior.Signals;
             long? lastDraw=prior==null?null:prior.LastDrawMs;
             long? fullAgain=prior==null?null:prior.FullAgainMs;
             for(long i=after+1;i<=pads.ElapsedMs;i++){
@@ -643,6 +655,7 @@ namespace Tunek
                     if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
                     var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
+                    signals.Add(pulses);
                     if(cost.Value>0){lastDraw=i;fullAgain=null;}
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
                     double spent;
@@ -656,7 +669,7 @@ namespace Tunek
                 current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea);
+            return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is

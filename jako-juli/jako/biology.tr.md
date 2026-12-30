@@ -10,6 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sıradaki sinyali hangi ipucu daha iyi öngörüyor?
+
+[Alex, iki özelliğiyle tarif edilen bir nesnenin başka bir özelliğini belirleyebiliyordu](https://pubmed.ncbi.nlm.nih.gov/1395498/). [*The Alex Studies* kitabının kategoriler bölümünden](https://ereader.perlego.com/1/book/1812692/10) esinlenerek hangi özelliğin bilgi taşıdığını değiştirdik. Basınç tahmininde başarı, modelin kategori kavramını anladığını göstermez.
+
+[Dört tahmin](src/ToeSequence.cs) diğer ayakta 125 ms içinde basınç artışı olup olmayacağını öngörüyor. **A** ilk basan parmak grubunu kullanıyor. **B** hem grubu hem önceki yükü eşleştiriyor. **C** aynı yükle ilgili tüm geçmişi kullanıyor. **D** aynı yükte dört gözlem sonra eski kanıtın ağırlığını yarıya indiriyor. Başlangıç ayağına göre iki ayrı geçmiş tutuluyor.
+
+Her tahminin ilk ağırlığı dörtte bir. Sonucu görmeden önce olasılıkları birleştiriyoruz. Geçerli bir ölçüm aralığının ardından her ağırlığı o tahminin gerçekleşen sonuca verdiği olasılıkla çarpıyoruz. Toplamı bire getirip ağırlığın 1/64’ünü dördüne eşit dağıtıyoruz. [Herbster ve Warmuth’un yönteminden](https://doi.org/10.1023/A:1007424614876) uyarlanan bu işlem, her tahmine ileride yeniden ağırlık kazanma olanağı veriyor. Oranı model için seçtik. Eksik gözlemler ağırlıkları değiştirmiyor.
+
+[`-CueHistory` ile 7.200 ölçüm aralığını çıkar](tests/Measure-ToeSequence.ps1). Grafik yük ilişkisinin tersine dönmesinden sonraki ilk 61 gözlemin her birinden önceki ağırlıkları gösteriyor. İlk iki gözlemde C, 3–33 arasında A, 34’ten itibaren D önde. Geçici olarak öne çıkan bir ipucu yalnızca diğerlerinden daha az yanılmış olabilir.
+
+![Tüm yük geçmişinin ağırlığı başlangıçta yüzde 93’e yakın. Yakın geçmiş 34. gözlemde parmak grubunu geçiyor.](cue-history.svg)
+
+| Ortalama karesel olasılık hatası, 7–12. turlar | Önceki yük birleşimi | Dört tahmin birlikte | Sonuçlara göre en iyi tek tahmin |
+|---|---:|---:|---:|
+| Her seferinde yanıt | 0,00348 | 0,00032 | C · 0,00006 |
+| Hep aynı iki yük durumunda yanıt | 0,00348 | 0,00036 | C · 0,00006 |
+| Yük ilişkisi tersine dönüyor | 0,05558 | 0,04809 | D · 0,04919 |
+| Yalnızca 0 numaralı parmak önemli | 0,26318 | 0,00153 | A · 0,00079 |
+| Yükten 0 numaralı parmağa geçiş | 0,31005 | 0,14266 | A · 0,13386 |
+
+Düşük hata daha iyi. Dört tahmin birlikte bu beş dizide önceki birleşimden daha iyi sonuç verdi. Dört dizide ise tek bir tahmin yeni birleşimi geçti. Son dizide 6. turun sonuna kadar iki ayak da yük taşırken veya ikisi de boşken yanıt geldi. Ardından yanıtı ilk basan grupta 0 numaralı parmağın bulunması belirledi. [Panel](src/CareReading.cs) hataları gösteriyor. Tahminler tutuş seçmiyor.
+
+**Sıra da etkili.** Ayrı bir kontrolde her turdaki 60 parmak grubu ve yük eşleşmesinin sırasını karıştırdık. İlişki tersine döndüğünde birleşik hata 0,04781 ile 0,04992 arasındaydı. Birleşim 40 koşunun 36’sında D’yi geçti. Yeniden hesaplamak için .NET Framework’te tek bir `Random(73112)` akışıyla tablodaki sırayı izleyip her koşuda öğrenme modelini sıfırla. Her turda 0–59 arası indeksleri art arda gelen `Next()` değerlerine göre sırala. i indeksi, 1 + floor(i/4) numaralı grubu ve i’nin 4’e bölümünden kalan yük kodunu temsil ediyor.
+
 ## Bir tutuştan diğerine ne aktarılabilir?
 
 [Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) çalışmasında ilk yanıtla sonraki öğrenmenin ayrı değerlendirilmesi modele bir soru sormamıza yardımcı oldu. Bir başlangıç örüntüsü diğeri hakkında ne anlatabilir? Burada ölçtüğümüz şey bir basınç sinyalinin belirli sürede gelip gelmediği. Düşük hata tek başına kavram öğrenildiğini göstermez.

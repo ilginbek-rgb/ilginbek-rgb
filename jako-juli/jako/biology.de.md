@@ -10,6 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welcher Hinweis sagt das nächste Signal voraus?
+
+[Alex konnte eine Eigenschaft eines Gegenstands benennen, der durch zwei andere Eigenschaften bestimmt war](https://pubmed.ncbi.nlm.nih.gov/1395498/). Angeregt durch [das Kapitel über Kategorien in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) variierten wir, welches Merkmal Information trägt. Eine erfolgreiche Druckvorhersage belegt kein Kategorienverständnis.
+
+[Vier Schätzungen](src/ToeSequence.cs) sagen einen Druckanstieg am anderen Fuß innerhalb von 125 ms voraus. **A** nutzt das anfängliche Zehenmuster. **B** berücksichtigt das Muster und die vorherige Last gemeinsam. **C** verwendet alle früheren Beobachtungen mit derselben Last. **D** verwendet dieselbe Last mit einer Halbwertszeit von vier Beobachtungen. Für jeden Ausgangsfuß gibt es einen eigenen Verlauf.
+
+Jede Schätzung beginnt mit einem Viertel des Gewichts. Vor der Beobachtung kombinieren wir die Wahrscheinlichkeiten. Nach einem gültigen Fenster multiplizieren wir jedes Gewicht mit der Wahrscheinlichkeit, die seine Schätzung dem beobachteten Ergebnis gab. Dann normieren wir die Gewichte und verteilen 1/64 der Gesamtmasse gleichmäßig neu. Diese Variante des [Fixed-Share-Verfahrens von Herbster und Warmuth](https://doi.org/10.1023/A:1007424614876) hält alle vier Schätzungen verfügbar. Den Anteil haben wir für das Modell gewählt. Fehlende Beobachtungen ändern die Gewichte nicht.
+
+[7.200 Fenster mit `-CueHistory` ausgeben](tests/Measure-ToeSequence.ps1). Die Grafik zeigt die Gewichte vor den ersten 61 Beobachtungen nach Umkehr des Lastzusammenhangs. C führt zwei Beobachtungen lang, A von 3 bis 33 und D ab 34. Ein zeitweiliger Vorsprung kann einfach bedeuten, dass die anderen Vorhersagen schlechter waren.
+
+![Anfangs hat die gesamte Lastgeschichte fast 93 Prozent Gewicht. Bei Beobachtung 34 überholt die jüngste Lastgeschichte das Zehenmuster.](cue-history.svg)
+
+| Mittlerer quadratischer Fehler, Runden 7–12 | Bisherige Lastkombination | Vier Schätzungen | Rückblickend beste Einzelschätzung |
+|---|---:|---:|---:|
+| Immer eine Antwort | 0,00348 | 0,00032 | C · 0,00006 |
+| Dieselben zwei Lastzustände | 0,00348 | 0,00036 | C · 0,00006 |
+| Umkehr des Lastzusammenhangs | 0,05558 | 0,04809 | D · 0,04919 |
+| Nur Zehe 0 entscheidet | 0,26318 | 0,00153 | A · 0,00079 |
+| Wechsel von Last zu Zehe 0 | 0,31005 | 0,14266 | A · 0,13386 |
+
+Kleinere Werte sind besser. Die vier Schätzungen zusammen schnitten in allen fünf Reihen besser ab als die bisherige Kombination. In vier Fällen war eine einzelne Schätzung noch besser. In der letzten Reihe folgte bis Runde 6 eine Antwort, wenn zuvor beide Füße oder keiner belastet waren. Danach hing die Antwort davon ab, ob Zehe 0 zur Ausgangsgruppe gehörte. Die [Anzeige](src/CareReading.cs) meldet die Fehler. Keine Vorhersage wählt einen Griff.
+
+**Die Reihenfolge zählt.** In einer getrennten Prüfung mischten wir pro Runde die 60 Muster-Last-Paare. Nach der Umkehr lag der Fehler der Kombination zwischen 0,04781 und 0,04992. Sie schlug D allein in 36 von 40 Durchläufen. Zur Wiederholung mit .NET Framework einen einzigen `Random(73112)` in Tabellenreihenfolge verwenden und das Lernmodell vor jedem Durchlauf zurücksetzen. Pro Runde die Indizes 0–59 nach fortlaufenden `Next()`-Werten sortieren. Index i entspricht Muster 1 + floor(i/4) und Last i modulo 4.
+
 ## Was lässt sich auf einen anderen Griff übertragen?
 
 [Alex konnte relative Größen auch bei unbekannten Objekten beurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/). Die Unterscheidung zwischen erster Antwort und späterem Lernen in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) wirft eine Frage für das Modell auf. Was verrät ein Anfangsmuster über ein anderes? Hier messen wir, ob innerhalb eines Zeitfensters ein Drucksignal eintrifft. Ein kleiner Fehler belegt kein Begriffslernen.

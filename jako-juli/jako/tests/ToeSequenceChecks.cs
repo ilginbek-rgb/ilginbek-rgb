@@ -469,25 +469,64 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] RepeatFootRows(){
+        static double[][] RepeatFootRows(){return RepeatedPressures(false);}
+        static double[][] CloseFootRows(){return RepeatedPressures(true);}
+        static double[][] RepeatedPressures(bool close){
             var rows=new List<double[]>();
-            for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++)for(int gap=600;gap<=1400;gap+=200){
+            int[] spacings=close?new[]{100,125,150,200,300,600}:new[]{600,800,1000,1200,1400};
+            for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++)foreach(int gap in spacings){
                 var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
                 var series=OngoingFeet(pads,4096,.5,true);
                 for(int t=0;t<=3000;t++){
                     SteadyFootInput(pads,side,prior,t,input,true,gap);
                     if(t==0||t%25!=0)continue;
                     var feet=series.Read(t*.001);var body=feet.Body;
-                    rows.Add(new[]{(double)side,prior,gap,t,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
+                    var row=new[]{(double)side,prior,gap,t,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
                         feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,
                         (body.MetabolicJ.Value-2*t*.001)/ReserveUnit,body.MetabolicJ.Value,body.StoredJ.Value,
                         body.WaterChangeMg.Value,body.HeatAreaJs.Value,feet.LastDrawMs??-1,feet.FullAgainMs??-1,
-                        feet.LeftDebtAreaJs/ReserveUnit,feet.RightDebtAreaJs/ReserveUnit});
+                        feet.LeftDebtAreaJs/ReserveUnit,feet.RightDebtAreaJs/ReserveUnit,
+                        feet.Signals.Emissions,feet.Signals.Arrivals,feet.Signals.Relays};
+                    if(!close)Array.Resize(ref row,17);
+                    rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void CloseFootChecks(){
+            var rows=CloseFootRows();
+            var costs=new[]{2222.5,2333.5,2392,2536,2593,2593};
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];double charged=r[17]+2*r[18]+.5*r[19];
+                if(!(Math.Abs(charged-r[6]-r[7]-.75*r[8])<1e-7))throw new Exception("Signal accounting");
+                if(r[3]==3000&&(charged!=costs[i/120%6]||r[14]<=r[13]||
+                    !NearToe(r[10],2.25+charged/3072)||!NearToe(r[11],charged/24576)))
+                    throw new Exception("Reserve conversion");
+            }
+            var shortGap=rows[1199];var longer=rows[1319];
+            Check(rows.Length==2880&&shortGap[5]==1197.5&&longer[5]==1156.25&&
+                NearToe(shortGap[16],1116.553875)&&NearToe(longer[16],1107.4834375)&&
+                shortGap[13]==796&&longer[13]==898&&rows[1439][13]==1199,
+                "Daha az toplam enerji harcayan 200 ms aralıklı dizi, 300 ms aralıklı diziden daha büyük yerel rezerv gerektiriyor");
+            var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            var single=OngoingFeet(pads,4096,.5,true);var blocks=OngoingFeet(pads,4096,.5,true);
+            HeatWaterBalance.FootBalance first=null;
+            for(int t=0;t<=1000;t++){
+                SteadyFootInput(pads,0,1,t,input,true,100);
+                if(t==0)continue;
+                var state=single.Read(.001*t);
+                if(t%250!=0)continue;
+                var block=blocks.Read(.001*t);
+                if(t==250)first=block;
+                if(block!=blocks.Read(.001*t)||block.Signals.Emissions!=state.Signals.Emissions||
+                    block.Signals.Arrivals!=state.Signals.Arrivals||block.Signals.Relays!=state.Signals.Relays)
+                    throw new Exception("Signal totals changed on read");
+            }
+            Check(first.Signals.Emissions==rows[9][17]&&blocks.Read(1).Signals.Emissions==696&&
+                blocks.Read(1).Signals.Relays==269,"Eski aralıkların sinyal sayıları sık veya seyrek okumada değişmiyor");
+        }
         static void RepeatFootChecks(){
+            CloseFootChecks();
             var rows=RepeatFootRows();int complete=0;
             for(int i=0;i<rows.Length/2;i++){
                 var a=rows[i];int opposite=(1-(int)a[1])*600+1200+i%600;
@@ -601,13 +640,14 @@ namespace Tunek
         }
         static double[][] ResponseRows(){return Responses(false);}
         static double[][] SharedLoadRows(){return Responses(true);}
-        static double[][] Responses(bool shared){
+        static double[][] CueHistoryRows(){return Responses(true,true);}
+        static double[][] Responses(bool shared,bool cues=false){
             var rows=new List<double[]>();
-            for(int mode=0;mode<(shared?4:3);mode++)for(int side=0;side<2;side++){
+            for(int mode=0;mode<(cues?5:shared?4:3);mode++)for(int side=0;side<2;side++){
                 var m=new ToeSequence.AcrossFeet();
                 for(int pass=0;pass<12;pass++)for(int mask=1;mask<=15;mask++)for(int j=0;j<4;j++){
                     int load=(j+pass)%4;
-                    bool present=mode==3 ? mask%2==1 : mode==0||((load==0||load==3)^(mode==2&&pass>=6));
+                    bool present=(mode==3||(mode==4&&pass>=6)) ? mask%2==1 : mode==0||((load==0||load==3)^(mode==2&&pass>=6));
                     int bits=present?1<<((mask+load)%4):0;
                     AcrossExample(m,side,mask,load,bits);
                     var e=m.LastResponse.Value;
@@ -615,13 +655,45 @@ namespace Tunek
                         e.Joint,e.LoadedJoint,e.Conditional,m.KnownWindows,m.QuietWindows,
                         e.LongProbability,e.ShortProbability,e.ShortWeight,e.MixedProbability,
                         e.LongLoss,e.ShortLoss,e.MixedLoss,e.MixedJoint};
+                    if(cues){
+                        Array.Resize(ref row,28);
+                        row[21]=e.MaskWeight;row[22]=e.BothWeight;
+                        row[23]=e.LoadWeight;row[24]=e.RecentWeight;
+                        row[25]=e.CueProbability;row[26]=e.CueLoss;row[27]=e.CueJoint;
+                    }
                     if(!shared)Array.Resize(ref row,13);
                     rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void CueHistoryChecks(){
+            var rows=CueHistoryRows();var means=new double[5,7];
+            foreach(var r in rows){
+                if(!NearToe(r[21]+r[22]+r[23]+r[24],1)||!NearToe(r[26],Math.Pow(r[25]-(r[5]==0?0:1),2)))
+                    throw new Exception("Cue history score");
+                for(int d=0;d<4;d++)if(!(r[21+d]>=1.0/256))throw new Exception("Lost cue");
+                if(r[2]>6)for(int j=0;j<7;j++)means[(int)r[0],j]+=r[21+j]/720;
+            }
+            Check(rows.Length==7200&&Math.Abs(means[2,5]-.048093828)<1e-8&&
+                Math.Abs(means[3,5]-.001527860)<1e-8&&Math.Abs(means[4,6]-.052895707)<1e-8&&
+                means[1,2]>.9&&means[2,3]>.88&&means[4,0]>.92,
+                "Önceki hatalara göre baskın ipucu yük, yakın yük veya parmak grubu olabiliyor");
+            var m=new ToeSequence.AcrossFeet();
+            AcrossExample(m,0,1,1,1);
+            AcrossExample(m,0,2,1,1);
+            var prior=m.LastResponse.Value;
+            AcrossExample(m,0,2,-1,0);m.Interrupt();
+            AcrossExample(m,1,2,1,1);
+            var other=m.LastResponse.Value;
+            AcrossExample(m,0,3,1,0);
+            double expected=(63.0/64)*(2.0/7)+1.0/256;
+            Check(NearToe(prior.MaskWeight,.25)&&NearToe(prior.CueProbability,7.0/12)&&
+                NearToe(other.LoadWeight,.25)&&NearToe(m.LastResponse.Value.LoadWeight,expected)&&
+                m.KnownWindows==4,"Güven yalnız tamamlanmış gözlemden sonra değişiyor ve başlangıç tarafları ayrı kalıyor");
+        }
         static void SharedLoadChecks(){
+            CueHistoryChecks();
             var rows=SharedLoadRows();var sums=new double[4,4];
             foreach(var r in rows){
                 if(r[2]>6)for(int j=0;j<4;j++)sums[(int)r[0],j]+=r[j+17]/720;

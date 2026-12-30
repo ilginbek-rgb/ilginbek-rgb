@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Güvenilir bir ipucu yanıltmaya başlayınca
+
+Yapay basınç dizisinde yükle yanıt arasındaki ilişkiyi tersine çevirmeden hemen önce bir tahminin ağırlığı %93’tü. Değişimden sonraki ilk tahmin büyük hata yaptı. [Yeni karşılaştırmada](biology.tr.md#sıradaki-sinyali-hangi-ipucu-daha-iyi-öngörüyor) bir süre ilk basan parmak grubu öne çıktı. 34. gözlemde yükün yakın geçmişi en fazla ağırlığı aldı.
+
+[Daha az duyu sinyalinin daha büyük bir yerel rezerv gerektirebildiğini](research.tr.md#basınç-dizileri-birbirine-yaklaşınca) ve [mesafeyle birlikte hızı da yuvarlamanın](research.tr.md#hız-da-yuvarlanınca) bazı kesin geçişleri belirsiz kıldığını gördük. Kaynak kodunu ayrı kopyada doğruladık. Canlı oturuma ve kuşların hareketlerine dokunmadık.
+
 ## 30 Aralık 2026 · Farklı bir tutuş ne zaman tanıdık gelir?
 
 Bir parmak grubuyla öğrenilen ilişki başka bir grup dala değdiğinde işe yarayabilir. Bazen de yanıltır. [Farklı tutuşların hangi bilgiyi paylaşabildiğini karşılaştırdık](biology.tr.md#bir-tutuştan-diğerine-ne-aktarılabilir). Yük ve yanıt arasındaki ilişki tersine döndüğünde her tutuşun ayrı öğrendiği hesapta ortalama hata 0,483’tü. Tutuşlar arasında hem yakın hem uzun geçmişi paylaşan hesapta 0,056 oldu. Yalnızca hangi parmağın bastığı önemli olduğunda ise hata 0,010’dan 0,263’e çıktı.

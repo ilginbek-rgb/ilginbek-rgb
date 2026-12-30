@@ -10,6 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which clue predicts the next signal?
+
+[Alex identified a feature of an object specified by two other features](https://pubmed.ncbi.nlm.nih.gov/1395498/). Taking a cue from [the chapter on categories in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10), we varied which feature carried information. This is a pressure prediction task. It cannot establish that the model understands categories.
+
+[Four estimates](src/ToeSequence.cs) predict a rise on the other foot within 125 ms. **A** uses the starting toe pattern. **B** matches that pattern and the previous load. **C** uses all previous observations with the same load. **D** uses that load with a four-observation half-life. The two starting feet have separate histories.
+
+Each estimate starts with one quarter of the weight. We combine the probabilities before observing the outcome. After a valid window, we multiply each weight by the probability it assigned to the observed result, normalize and redistribute 1/64 of the total equally. This adaptation of [Herbster and Warmuth’s fixed-share method](https://doi.org/10.1023/A:1007424614876) keeps each estimate available. The rate is a model choice. Missing observations leave the weights unchanged.
+
+[Export 7,200 windows with `-CueHistory`](tests/Measure-ToeSequence.ps1). The plot shows weights before each of the first 61 observations after the load relationship reverses. C leads for two observations, A for observations 3–33 and D from 34 onward. A temporary lead can simply mean the other predictions were worse.
+
+![The cumulative load estimate starts near 93%. The short history overtakes the toe pattern at observation 34.](cue-history.svg)
+
+| Mean squared probability error, rounds 7–12 | Previous load blend | Four estimates | Best single estimate in hindsight |
+|---|---:|---:|---:|
+| Always responds | 0.00348 | 0.00032 | C · 0.00006 |
+| Same two load states | 0.00348 | 0.00036 | C · 0.00006 |
+| Load relationship reverses | 0.05558 | 0.04809 | D · 0.04919 |
+| Only toe 0 matters | 0.26318 | 0.00153 | A · 0.00079 |
+| Load gives way to toe 0 | 0.31005 | 0.14266 | A · 0.13386 |
+
+Lower is better. The four estimates together improved on the previous blend in these five sequences. In four of them one component alone did better. In the last sequence, the response depended on whether both or neither foot carried the earlier load through round 6, then on whether the opening group included toe 0. The [panel](src/CareReading.cs) reports prediction errors. No prediction selects a grip.
+
+**Order matters.** In a separate check we shuffled all 60 pattern–load pairs within each round. After reversal the four-way error ranged from 0.04781 to 0.04992. It beat D alone in 36 of 40 runs. To repeat the check, use one .NET Framework `Random(73112)` stream, process the table rows in order and reset the learner for each run. Each round sort pair indices 0–59 by successive `Next()` values. Index i encodes pattern 1 + floor(i/4) and load i modulo 4.
+
 ## What carries over to a different grip?
 
 [Alex transferred a relative size judgment to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). The distinction in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) between an initial response and subsequent learning suggests a question for the model. What can one initial pattern tell us about another? Here we measure whether a pressure signal arrives within a time window. A low error on this task cannot establish concept learning.

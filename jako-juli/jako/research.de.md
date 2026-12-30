@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn zwei Druckfolgen aufeinanderrücken
+
+[Sensorische Fasern im Sprunggelenk von Hühnern passten sich unterschiedlich schnell an Reize an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Zwei australische Papageienarten lieferten Vergleichsdaten zu Stoffwechsel und Wasserverlust](https://pubmed.ncbi.nlm.nih.gov/29440360/). Intervalle, Signalkosten und Nachfüllraten sind Modellannahmen. Die folgenden Ergebnisse stammen aus der Simulation ohne Kalibrierung für Graupapageien.
+
+Die [Bilanz](src/HeatWaterBalance.cs) behält die Gesamtzahlen der gesendeten, eingetroffenen und weitergeleiteten Impulse auch nach Ablauf des Druckfensters. [2.880 Messungen mit `-CloseFoot` ausgeben](tests/Measure-ToeSequence.ps1). Wir wiederholten drei Druckverläufe in sechs Abständen. Das Senden kostet eine Einheit, die Ankunft zwei und die Weiterleitung eine halbe. Eine Einheit entspricht 1/4096 J/kg. Nach drei Sekunden waren alle gesendeten Impulse eingetroffen.
+
+| Abstand der Startzeiten, ms | Gesendet | Weitergeleitet | Gesamtkosten, Einheiten | Höchster Reservebedarf am antwortenden Fuß, Einheiten |
+|---:|---:|---:|---:|---:|
+| 100 | 696 | 269 | 2.222,5 | 1.049,75 |
+| 125 | 732 | 275 | 2.333,5 | 1.106,25 |
+| 150 | 750 | 284 | 2.392 | 1.133,75 |
+| 200 | 795 | 302 | 2.536 | 1.197,5 |
+| 300 | 813 | 308 | 2.593 | 1.156,25 |
+| 600 | 813 | 308 | 2.593 | 882,94 |
+
+Hier trug der antwortende Fuß die frühere Dauerlast. Bei 200 ms blieb weniger Zeit zur Erholung. Der Spitzenbedarf stieg trotz geringerer Gesamtkosten gegenüber 300 ms. Nach drei Sekunden betrugen Stoffwechselenergie, gespeicherte Wärme und Nettowassergewinn bei 200 ms Abstand 6,82552 J/kg, 3,07552 J/kg und 0,10319 mg/kg. Bei 300 ms waren es 6,84408 J/kg, 3,09408 J/kg und 0,10551 mg/kg.
+
+## Wenn auch die Geschwindigkeit gerundet wird
+
+[Rosenköpfchen passten ihre Geschwindigkeit beim Anflug auf bewegte Äste an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [getrennten Berechnung](tests/ReturnedRailChecks.cs) können Abstand und Annäherungsgeschwindigkeit unabhängig um bis zu einen halben Rasterschritt abweichen. Für die früheste Ankunft kombinieren wir den schnellsten zulässigen Start mit dem kürzesten Abstand. Für die späteste verwenden wir den langsamsten Start und den längsten Abstand. Die Annäherungsgeschwindigkeit muss während der gesamten 10 ms positiv bleiben.
+
+[21.600 Kombinationen mit `-RoundedPair` ausgeben](tests/Measure-SupportEdge.ps1). Jede Zelle zählt die sicheren Durchgänge unter denselben 1.800 Fällen. Die zusätzliche Beschleunigung kann innerhalb von ±400 px/s² variieren.
+
+| Abstandsraster, px | Exakte Geschwindigkeit | Raster 4 px/s | Raster 16 px/s | Raster 64 px/s |
+|---:|---:|---:|---:|---:|
+| 0,25 | 1.200 | 1.200 | 1.200 | 1.070 |
+| 0,5 | 1.180 | 1.180 | 1.170 | 1.030 |
+| 1 | 830 | 820 | 800 | 700 |
+| 2 | 400 | 400 | 400 | 220 |
+
+Über alle drei Geschwindigkeitsraster wurden 640 zuvor sichere Durchgänge und 770 zuvor sicher ausgeschlossene Durchgänge ungewiss. Ein möglicher Anfangskontakt bleibt getrennt. Diese Zahlen messen keine sichtbaren Sprünge in der laufenden Animation. Die Kollisionsgrenzen blieben unverändert.
+
 ## Zwei Lastfolgen und derselbe Erholungszeitpunkt
 
 [Sensorische Fasern im Sprunggelenk von Hühnern passen sich unterschiedlich an Druck an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen bei Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Zwei australische Papageienarten lieferten Vergleichsdaten zu Stoffwechsel und Wasserverlust](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Kosten der Signale und die Nachfüllraten sind Modellannahmen ohne Kalibrierung für Graupapageien.

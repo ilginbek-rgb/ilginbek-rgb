@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="445" viewBox="0 0 968 445" role="img" aria-labelledby="heading">
+  <title id="heading">Relative weights before each response after the relation reverses. C leads for windows 1 and 2, A from 3 to 33, D from 34 on.</title>
+  <rect width="968" height="445" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <text x="75" y="371" text-anchor="end" font-size="18" fill="#15354b">0%</text>
+    <path d="M92 365H878" stroke="#cdd7d8"/>
+    <text x="75" y="300" text-anchor="end" font-size="18" fill="#15354b">25%</text>
+    <path d="M92 294H878" stroke="#cdd7d8"/>
+    <text x="75" y="229" text-anchor="end" font-size="18" fill="#15354b">50%</text>
+    <path d="M92 223H878" stroke="#cdd7d8"/>
+    <text x="75" y="158" text-anchor="end" font-size="18" fill="#15354b">75%</text>
+    <path d="M92 152H878" stroke="#cdd7d8"/>
+    <text x="75" y="87" text-anchor="end" font-size="18" fill="#15354b">100%</text>
+    <path d="M92 81H878" stroke="#cdd7d8"/>
+    <text x="93" y="404" text-anchor="middle" font-size="19" fill="#53636c">1</text>
+    <text x="210" y="404" text-anchor="middle" font-size="19" fill="#53636c">10</text>
+    <text x="340" y="404" text-anchor="middle" font-size="19" fill="#53636c">20</text>
+    <text x="470" y="404" text-anchor="middle" font-size="19" fill="#53636c">30</text>
+    <text x="522" y="404" text-anchor="middle" font-size="19" fill="#53636c" font-weight="bold">34</text>
+    <text x="600" y="404" text-anchor="middle" font-size="19" fill="#53636c">40</text>
+    <text x="730" y="404" text-anchor="middle" font-size="19" fill="#53636c">50</text>
+    <text x="873" y="404" text-anchor="middle" font-size="19" fill="#53636c">61</text>
+    <path d="M522 65V375" stroke="#526879" stroke-dasharray="4 5" stroke-width="1.5"/>
+    <path d="M93 362.85L106 314.85L119 186.60L132 116.64L145 93.82L158 88.73L171 87.06L184 86.33L197 86.08L210 86.42L223 86.74L236 86.87L249 87.05L262 87.67L275 88.33L288 88.74L301 89.27L314 90.34L327 91.66L340 92.69L353 94.05L366 96.27L379 99.23L392 101.95L405 105.61L418 110.92L431 118.22L444 125.53L457 135.34L470 148.20L483 165.11L496 181.76L509 202.07L522 224.48L535 249.28L548 270.02L561 290.50L574 308.03L587 323.36L600 333.84L613 342.37L626 348.42L639 353.03L652 355.81L665 357.92L678 359.27L691 360.29L704 360.82L717 361.27L730 361.52L743 361.76L756 361.83L769 361.95L782 361.99L795 362.08L808 362.07L821 362.13L834 362.13L847 362.20L860 362.17L873 362.22" fill="none" stroke="#764089" stroke-width="3.75" stroke-linejoin="round"/>
+    <circle cx="93" cy="362.85" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="119" cy="186.60" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="522" cy="224.48" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="873" cy="362.22" r="4.3" fill="#764089" stroke="#ffffff" stroke-width="1"/>
+    <path d="M165 40h36" fill="none" stroke="#764089" stroke-width="4"/>
+    <text x="224" y="47" text-anchor="middle" font-size="21" fill="#764089" font-weight="bold">A</text>
+    <path d="M93 356.89L106 317.65L119 320.43L132 348.45L145 359.23L158 362.43L171 363.22L184 363.45L197 363.49L210 363.51L223 363.51L236 363.52L249 363.51L262 363.52L275 363.51L288 363.52L301 363.51L314 363.52L327 363.51L340 363.52L353 363.51L366 363.52L379 363.51L392 363.52L405 363.52L418 363.53L431 363.52L444 363.53L457 363.53L470 363.55L483 363.54L496 363.56L509 363.56L522 363.58L535 363.59L548 363.60L561 363.61L574 363.63L587 363.64L600 363.64L613 363.65L626 363.66L639 363.66L652 363.66L665 363.67L678 363.67L691 363.67L704 363.67L717 363.68L730 363.68L743 363.68L756 363.68L769 363.68L782 363.69L795 363.69L808 363.69L821 363.69L834 363.69L847 363.69L860 363.69L873 363.69" fill="none" stroke="#4a6781" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="4 4"/>
+    <circle cx="93" cy="356.89" r="4.3" fill="#4a6781" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="119" cy="320.43" r="4.3" fill="#4a6781" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="522" cy="363.58" r="4.3" fill="#4a6781" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="873" cy="363.69" r="4.3" fill="#4a6781" stroke="#ffffff" stroke-width="1"/>
+    <path d="M358 40h36" fill="none" stroke="#4a6781" stroke-width="4" stroke-dasharray="4 4"/>
+    <text x="417" y="47" text-anchor="middle" font-size="21" fill="#4a6781" font-weight="bold">B</text>
+    <path d="M93 100.95L106 232.97L119 353.35L132 363.54L145 363.85L158 363.84L171 363.84L184 363.84L197 363.84L210 363.82L223 363.81L236 363.82L249 363.81L262 363.79L275 363.79L288 363.79L301 363.79L314 363.77L327 363.76L340 363.76L353 363.76L366 363.74L379 363.73L392 363.74L405 363.73L418 363.71L431 363.71L444 363.71L457 363.71L470 363.69L483 363.69L496 363.70L509 363.70L522 363.69L535 363.69L548 363.70L561 363.70L574 363.70L587 363.70L600 363.70L613 363.71L626 363.70L639 363.70L652 363.70L665 363.70L678 363.69L691 363.69L704 363.69L717 363.69L730 363.68L743 363.68L756 363.68L769 363.68L782 363.67L795 363.67L808 363.67L821 363.67L834 363.66L847 363.66L860 363.66L873 363.66" fill="none" stroke="#ba5427" stroke-width="3.75" stroke-linejoin="round"/>
+    <circle cx="93" cy="100.95" r="4.3" fill="#ba5427" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="119" cy="353.35" r="4.3" fill="#ba5427" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="522" cy="363.69" r="4.3" fill="#ba5427" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="873" cy="363.66" r="4.3" fill="#ba5427" stroke="#ffffff" stroke-width="1"/>
+    <path d="M551 40h36" fill="none" stroke="#ba5427" stroke-width="4"/>
+    <text x="610" y="47" text-anchor="middle" font-size="21" fill="#ba5427" font-weight="bold">C</text>
+    <path d="M93 355.31L106 310.52L119 315.61L132 347.37L145 359.10L158 361.00L171 361.88L184 362.39L197 362.59L210 362.25L223 361.94L236 361.80L249 361.63L262 361.02L275 360.37L288 359.95L301 359.44L314 358.37L327 357.07L340 356.02L353 354.68L366 352.46L379 349.52L392 346.79L405 343.14L418 337.84L431 330.55L444 323.23L457 313.43L470 300.56L483 283.66L496 266.99L509 246.67L522 224.24L535 199.44L548 178.67L561 158.19L574 140.65L587 125.30L600 114.81L613 106.27L626 100.22L639 95.60L652 92.82L665 90.72L678 89.37L691 88.34L704 87.81L717 87.37L730 87.12L743 86.88L756 86.80L769 86.69L782 86.65L795 86.56L808 86.57L821 86.51L834 86.52L847 86.46L860 86.48L873 86.44" fill="none" stroke="#006b66" stroke-width="3.75" stroke-linejoin="round"/>
+    <circle cx="93" cy="355.31" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="119" cy="315.61" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="522" cy="224.24" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="873" cy="86.44" r="4.3" fill="#006b66" stroke="#ffffff" stroke-width="1"/>
+    <path d="M744 40h36" fill="none" stroke="#006b66" stroke-width="4"/>
+    <text x="803" y="47" text-anchor="middle" font-size="21" fill="#006b66" font-weight="bold">D</text>
+  </g>
+</svg>

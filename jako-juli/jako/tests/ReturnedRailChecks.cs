@@ -1643,26 +1643,29 @@ namespace Tunek
         }
         // A new rounding of the measured gap only. The original grid
         // belongs to the earlier synthetic perch samples.
-        static double[] GapEnvelope(double measured,double width,double v,double d){
+        static double[] GapEnvelope(double measured,double width,double v,double d,double speedWidth=0){
             const double end=.010;
             double low=Math.Max(0,measured-width/2),high=measured+width/2;
             double fast=d-400,slow=d+400;
-            if(!(width>0&&measured>=0&&v>0&&v-slow*end>0))
+            // The quantization errors are independent. Require the whole
+            // admissible speed interval to stay positive through the horizon.
+            double lower=v-speedWidth/2,upper=v+speedWidth/2;
+            if(!(width>0&&measured>=0&&speedWidth>=0&&lower>0&&lower-slow*end>0))
                 throw new ArgumentOutOfRangeException();
             var bounds=new[]{low,high,0.0,-1,-1,-1,-1};
             if(low==0)bounds[2]=2; // The point could already be on the line.
-            else if(low>end*(v-.5*fast*end))bounds[2]=1;
-            else if(high>end*(v-.5*slow*end))bounds[2]=3;
+            else if(low>end*(upper-.5*fast*end))bounds[2]=1;
+            else if(high>end*(lower-.5*slow*end))bounds[2]=3;
             else{
                 // At a fixed gap the extreme constant accelerations are
                 // sharp. With an unknown gap the speed extrema may both
                 // occur at the farther edge if the fastest case speeds up.
-                double quickest=Math.Sqrt(v*v-2*fast*low);
-                double slowest=Math.Sqrt(v*v-2*slow*high);
-                bounds[3]=2000*low/(v+quickest);
-                bounds[4]=2000*high/(v+slowest);
-                bounds[5]=slow>=0?slowest:Math.Sqrt(v*v-2*slow*low);
-                bounds[6]=fast>=0?quickest:Math.Sqrt(v*v-2*fast*high);
+                double quickest=Math.Sqrt(upper*upper-2*fast*low);
+                double slowest=Math.Sqrt(lower*lower-2*slow*high);
+                bounds[3]=2000*low/(upper+quickest);
+                bounds[4]=2000*high/(lower+slowest);
+                bounds[5]=slow>=0?slowest:Math.Sqrt(lower*lower-2*slow*low);
+                bounds[6]=fast>=0?quickest:Math.Sqrt(upper*upper-2*fast*high);
             }
             return bounds;
         }
@@ -1676,7 +1679,48 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] RoundedPairRows(){
+            var rows=new List<double[]>();
+            foreach(var r in RoundedGapRows())foreach(double step in new[]{4,16,64}){
+                var row=new double[30];Array.Copy(r,row,18);
+                double reported=Math.Floor(r[10]/step+.5)*step;
+                var bounds=GapEnvelope(r[17],r[16],reported,r[4]-r[6],step);
+                Array.Copy(bounds,0,row,18,7);
+                row[25]=step;row[26]=reported;row[27]=reported-step/2;row[28]=reported+step/2;
+                row[29]=r[20];rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void RoundedPairChecks(){
+            var rows=RoundedPairRows();int[] totals=new int[4];int lost=0,miss=0;
+            foreach(var r in rows){
+                int kind=(int)r[20];totals[kind]++;
+                if(r[10]<r[27]||r[10]>r[28])throw new Exception("Speed interval");
+                if(kind==3){
+                    if(r[29]==0)lost++;
+                    if(r[29]==1)miss++;
+                }
+                if(kind==2)continue;
+                double d=r[4]-r[6];
+                foreach(double v in new[]{r[27],r[10],r[28]})foreach(double g in new[]{r[18],r[13],r[19]})
+                    foreach(double gain in new[]{-400.0,400.0})foreach(double change in new[]{.003,.010}){
+                        var crossing=SwitchedEntry(g,v,d,gain,change);
+                        if(kind==0&&!(crossing[0]>=r[21]-1e-8&&crossing[0]<=r[22]+1e-8&&
+                            crossing[1]>=r[23]-1e-8&&crossing[1]<=r[24]+1e-8))
+                            throw new Exception("Two rounded quantities");
+                        if(kind==1&&crossing[0]>=0)throw new Exception("Unexpected crossing");
+                    }
+            }
+            Check(rows.Length==21600&&totals[0]==10190&&totals[1]==5830&&totals[2]==600&&
+                totals[3]==4980&&lost==640&&miss==770,
+                "Hız da yuvarlanınca 640 kesin geçiş ve 770 kesin gecikme belirsiz kalıyor");
+            bool refused=false;
+            try{GapEnvelope(1,.5,32,500,64);}catch(ArgumentOutOfRangeException){refused=true;}
+            Check(refused&&GapEnvelope(4,1,320,800,64)[2]==3,
+                "İlk hız sıfır olabilirse hesap duruyor, tam onuncu milisaniyedeki olası geçiş dışlanmıyor");
+        }
         static void RoundedGapChecks(){
+            RoundedPairChecks();
             var rows=RoundedGapRows();var cases=new int[4,4];int faster=0;
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int state=(int)r[20];cases[i%4,state]++;

@@ -136,11 +136,40 @@ namespace Tunek
                 }
             }
             readonly LoadHistory[] byLoad=new LoadHistory[8];
+            // Reliability is learned separately for each starting side. All
+            // four component probabilities are frozen before the observation.
+            // Fixed share keeps a history available even after a long run
+            // of evidence against it. The rate is a modelling choice.
+            sealed class CueReliability {
+                const double Share=1.0/64;
+                double mask=.25,both=.25,load=.25,recent=.25;
+                internal void Forecast(double byMask,double byBoth,int hit,ref ResponseError e){
+                    e.MaskWeight=mask;e.BothWeight=both;e.LoadWeight=load;e.RecentWeight=recent;
+                    e.CueProbability=mask*byMask+both*byBoth+load*e.LongProbability+recent*e.ShortProbability;
+                    e.CueLoss=Square(e.CueProbability-hit);
+                    double a=mask*(hit==1?byMask:1-byMask);
+                    double b=both*(hit==1?byBoth:1-byBoth);
+                    double c=load*(hit==1?e.LongProbability:1-e.LongProbability);
+                    double d=recent*(hit==1?e.ShortProbability:1-e.ShortProbability);
+                    double total=a+b+c+d;
+                    if(!(total>0))return;
+                    double scale=(1-Share)/total;
+                    mask=Share/4+a*scale;both=Share/4+b*scale;
+                    load=Share/4+c*scale;recent=Share/4+d*scale;
+                }
+            }
+            readonly CueReliability[] cues={new CueReliability(),new CueReliability()};
             internal struct ResponseError {
+                internal double MaskWeight,BothWeight,LoadWeight,RecentWeight;
+                internal double CueProbability,CueLoss,CueJoint;
                 internal double LongProbability,ShortProbability,ShortWeight,MixedProbability;
                 internal double LongLoss,ShortLoss,MixedLoss,MixedJoint;
                 internal double Any,LoadedAny,Joint,LoadedJoint,Conditional;
                 internal void Include(ResponseError e,long n){
+                    MaskWeight+=(e.MaskWeight-MaskWeight)/n;BothWeight+=(e.BothWeight-BothWeight)/n;
+                    LoadWeight+=(e.LoadWeight-LoadWeight)/n;RecentWeight+=(e.RecentWeight-RecentWeight)/n;
+                    CueProbability+=(e.CueProbability-CueProbability)/n;
+                    CueLoss+=(e.CueLoss-CueLoss)/n;CueJoint+=(e.CueJoint-CueJoint)/n;
                     LongProbability+=(e.LongProbability-LongProbability)/n;
                     ShortProbability+=(e.ShortProbability-ShortProbability)/n;
                     ShortWeight+=(e.ShortWeight-ShortWeight)/n;
@@ -172,6 +201,7 @@ namespace Tunek
                 int observed=first==0?0:1;
                 var e=new ResponseError{Any=Square(any-observed),LoadedAny=Square(loaded-observed)};
                 byLoad[4*(side/16)+tonic].Forecast(observed,ref e);
+                cues[side/16].Forecast(any,loaded,observed,ref e);
                 for(int d=0;d<4;d++){
                     long seen=0;
                     for(int l=0;l<4;l++)
@@ -182,6 +212,7 @@ namespace Tunek
                     e.Joint+=.25*Square(any*p-y);
                     e.LoadedJoint+=.25*Square(loaded*q-y);
                     e.MixedJoint+=.25*Square(e.MixedProbability*q-y);
+                    e.CueJoint+=.25*Square(e.CueProbability*q-y);
                     e.Conditional+=.25*Square(q-y);
                 }
                 // RecordContext subsequently adds the observed first group,

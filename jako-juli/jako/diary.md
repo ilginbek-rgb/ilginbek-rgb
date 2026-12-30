@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When a reliable clue stops working
+
+In a synthetic pressure sequence, one estimate carried 93% of the weight just before we reversed the relationship between load and response. Its first prediction after the change was badly wrong. [The new comparison](biology.md#which-clue-predicts-the-next-signal) made most use of the opening toe pattern for the next stretch. By observation 34 the short history of the load had taken the lead.
+
+We also found that [fewer sensory impulses can still require a larger local reserve](research.md#when-two-pressure-pulses-come-close) and that [rounding speed as well as distance](research.md#when-speed-is-rounded-too) can make a previously clear crossing uncertain. We tested the source in isolation. The running session and both birds’ movements stayed untouched.
+
 ## 30 December 2026 · When is a different grip familiar?
 
 A pattern learned with one set of toes can be useful when a different set touches down. It can also be misleading. [We tested what the predictions share](biology.md#what-carries-over-to-a-different-grip). When the relationship between load and response reversed, the model that kept each grip separate scored 0.483 error. Sharing two histories across grips gave 0.056. When only toe identity mattered, sharing increased it from 0.010 to 0.263.
