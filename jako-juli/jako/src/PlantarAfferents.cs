@@ -432,7 +432,7 @@ namespace Tunek
         }
         internal void Clear(){
             if(!valid)return;
-            valid=false;ElapsedMs=0;Generation++;
+            valid=false;ElapsedMs=0;Generation++;usingMeans=false;
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
             Opposite.Interrupt();Changes.Interrupt();Work.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
@@ -458,11 +458,52 @@ namespace Tunek
             }
             return bits;
         }
+        // Keep the source resolution alongside the last 250 relay ticks.
+        // A 1 ms integration grid does not imply 1 ms observations.
+        internal struct Sampling {
+            internal double WidestMs;
+            internal int BetweenPoints,FromMeans;
+        }
+        readonly double[] widths=new double[WindowMs];
+        readonly byte[] origins=new byte[WindowMs];
+        bool usingMeans;
+        internal Sampling? SamplingAt(double now){
+            if(!Ready(now))return null;
+            var result=new Sampling();
+            for(int i=0;i<WindowMs;i++){
+                result.WidestMs=Math.Max(result.WidestMs,widths[i]);
+                if(origins[i]==1)result.BetweenPoints++;
+                if(origins[i]==2)result.FromMeans++;
+            }
+            return result;
+        }
+        // One local stream, seeded at a known instant with Observe.
+        // A row is the normalized MEAN over its own interval. Validate
+        // the entire packet before allowing any row to teach the model.
+        // A delivery boundary is not a new pressure observation.
+        internal bool ObserveBins(long generation,long after,int widthMs,double[][] means){
+            if(!valid||generation!=Generation||after!=ElapsedMs||widthMs<1||widthMs>125||
+                means==null||means.Length==0||means.Length>125/widthMs||
+                Math.Abs(previous-start-ElapsedMs*Step)>SensoryTrace.TimeTolerance)return false;
+            for(int i=0;i<means.Length;i++){
+                double[] row=means[i];
+                if(row==null||row.Length!=Pads)return false;
+                for(int p=0;p<Pads;p++)if(!(row[p]>=0&&row[p]<=1))return false;
+                double stamp=start+(after+(i+1)*widthMs)*Step;
+                if(!SensoryTrace.Finite(stamp)||Math.Abs(stamp-start-(after+(i+1)*widthMs)*Step)>
+                    SensoryTrace.TimeTolerance)return false;
+            }
+            usingMeans=true;
+            foreach(double[] row in means)Integrate(start+(ElapsedMs+widthMs)*Step,row,widthMs);
+            return true;
+        }
         internal void Observe(double now,double[] pressure){
             if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
             for(int i=0;i<Pads;i++)
                 if(!(pressure[i]>=0&&pressure[i]<=1)){Clear();return;}
-            if(valid&&(now<previous||now-previous>MaxGap+SensoryTrace.TimeTolerance))Clear();
+            // A bin mean is not a valid endpoint for point interpolation.
+            if(usingMeans&&now==previous)return;
+            if(usingMeans||(valid&&(now<previous||now-previous>MaxGap+SensoryTrace.TimeTolerance)))Clear();
             if(!valid||now==start){
                 // First contact has no measured onset. Initialise its tissue
                 // at equilibrium and wait for an interval before integrating.
@@ -471,10 +512,16 @@ namespace Tunek
                 Array.Copy(pressure,strain,Pads);Array.Copy(pressure,reference,Pads);
                 return;
             }
+            Integrate(now,pressure,0);
+        }
+        void Integrate(double now,double[] pressure,int binMs){
+            bool mean=binMs!=0;
             if(now>previous){
                 // One grid per continuous stretch, never a new grid per frame.
                 // Reconstruct only intervals already bounded by two samples.
-                long end=(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
+                // A bin has an exact integer duration even when the
+                // clock origin is too large to subtract timestamps exactly.
+                long end=mean?ElapsedMs+binMs:(long)Math.Floor((now-start+SensoryTrace.TimeTolerance)/Step);
                 int background=Opposite.MayOpen(end-ElapsedMs)?PriorTonic():-1;
                 // Freeze before interpolation. A near-limit sample can span
                 // 126 ticks with clock tolerance, evicting the oldest baseline
@@ -483,7 +530,10 @@ namespace Tunek
                 long completed=Changes.Completed;
                 while(ElapsedMs<end){
                     double at=(ElapsedMs+1)*Step;
-                    double part=Life.Unit((at-(previous-start))/(now-previous));
+                    double part=mean?1:Life.Unit((at-(previous-start))/(now-previous));
+                    int index=(int)(ElapsedMs%WindowMs);
+                    widths[index]=mean?binMs:(now-previous)/Step;
+                    origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
                     Advance(pressure,part,ElapsedMs+1==end,background,prior);
                     ElapsedMs++;
                     // Freeze the bill at the exact end of the prediction,
@@ -548,7 +598,7 @@ namespace Tunek
                 history[slot+i]=0;
             }
             for(int i=0;i<Pads;i++){
-                double level=anchor[i]+part*(pressure[i]-anchor[i]);
+                double level=usingMeans?pressure[i]:anchor[i]+part*(pressure[i]-anchor[i]);
                 Deform(level,ref strain[i],ref reference[i]);
                 for(int c=0;c<3;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
                 // Steady input above 1/gain can reach threshold. A broad

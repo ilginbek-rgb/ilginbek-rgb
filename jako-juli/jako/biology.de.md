@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn beide Füße ein Paket senden
+
+Alle 16 ms kommt eine Messung an. Sie kann einen einzelnen Druckwert, den Mittelwert über das Intervall oder sechzehn getrennte Mittelwerte über jeweils 1 ms enthalten. Nur die letzte Variante bewahrt die Reihenfolge der gemessenen Veränderungen innerhalb des Intervalls.
+
+[Der neue Eingang](src/PlantarAfferents.cs) prüft das ganze Paket, bevor er die erste Zeile verarbeitet. Bei einer Wiederholung, einer Lücke in der Reihenfolge oder einer fehlerhaften letzten Zeile verwirft er das gesamte Paket. Die Quelle kann fehlende Daten nachreichen oder einen neuen Datenstrom beginnen. Jede gültige Zeile geht genau einmal in zeitlicher Reihenfolge in den Speicher ein. Die [Anzeige](src/CareReading.cs) nennt den größten Messabstand und zählt interpolierte Schritte und Schritte aus Intervallmitteln getrennt.
+
+| 128 künstliche Kontaktpaare mit Lieferung alle 16 ms | Kein Beginn | Gemeinsamer Beginn | Ein Fuß zuerst | Danach Antwort des zweiten Fußes |
+|---|---:|---:|---:|---:|
+| Ein Momentanwert | 56 | 20 | 52 | 0 |
+| Ein Intervallmittel | 16 | 32 | 80 | 0 |
+| Sechzehn Einzelmittel | 0 | 0 | 128 | 128 |
+
+Die letzte Spalte ist eine Teilmenge der vorigen. Sie zählt eine Relaisantwort innerhalb von 125 ms nach dem ersten Messintervall. Daraus lässt sich die Reihenfolge der Berührungen nicht sicher ableiten. In einem getrennten Vergleich über 256 Fenster lieferten dieselben 1-ms-Daten einzeln, in Gruppen von 16 und in wechselnden Paketgrößen identische Relaisverläufe und Zeitfehler. Die Übertragung dauert weiterhin ihre Zeit.
+
+[Ableitungen am Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) zeigen kurze Antworten auf sich verändernde Reize. Daraus ergeben sich keine Parameter für Graupapageienfüße. Aus [der Arbeit mit Alex zur Abwesenheit](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) übernehmen wir einen methodischen Vorbehalt. Ein verpasstes Ereignis belegt keine Abwesenheit.
+
 ## Welches Signal ist noch unterwegs?
 
 Wenn die Relaiszelle des ersten Fußes feuert, kann ein Signal des zweiten schon unterwegs sein. [Das Sinnesmodell](src/PlantarAfferents.cs) prüft am Ende des ersten Druckmessintervalls die in den letzten drei Millisekunden ausgesandten Signale. Ein genau dann eingetroffener Impuls zählt bereits als angekommen. Feuern die Relais beider Füße im selben Messintervall, bekommt keiner den Vorrang.

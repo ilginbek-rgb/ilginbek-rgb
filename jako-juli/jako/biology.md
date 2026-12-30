@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When two feet send one packet
+
+Suppose a reading arrives every 16 ms. It may contain one pressure value, a mean over the interval or sixteen separate 1 ms means. Only the last preserves the order of the recorded changes within that interval.
+
+[The new input](src/PlantarAfferents.cs) checks the whole packet before processing the first row. A duplicate, a gap in the sequence or a bad final row rejects the entire packet. The sender can supply the missing data or start a fresh stream. The timing memory sees each valid row once in capture order. The [panel](src/CareReading.cs) reports the widest source interval and distinguishes interpolated steps from interval means.
+
+| 128 synthetic pairs delivered every 16 ms | No opening | Joint opening | One foot first | Then a second relay response |
+|---|---:|---:|---:|---:|
+| One point | 56 | 20 | 52 | 0 |
+| One interval mean | 16 | 32 | 80 | 0 |
+| Sixteen individual means | 0 | 0 | 128 | 128 |
+
+The last column is a subset of the preceding one. It counts a response within 125 ms after the opening sample. It cannot establish the order of physical contact. In a separate replay of 256 windows, delivering the same 1 ms records individually, in groups of 16 or in varying batches gave identical relay histories and timing scores. The calculation does not remove delivery latency.
+
+[Duck bill recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) show transient responses to changing stimulation. They do not calibrate a grey parrot’s foot. The caution from [Alex’s work on absence](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) applies here as a measurement principle. A missed observation cannot establish that the event was absent.
+
 ## What is already on the way?
 
 When the first foot’s relay fires, a signal from the second foot may already be travelling. [The sensory model](src/PlantarAfferents.cs) checks the last three milliseconds of emissions at the end of the opening pressure sample. A spike due exactly then has already arrived. If both feet’s relays fire in that same sample, neither leads.

@@ -1,11 +1,17 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap,[switch]$SharedGap,[switch]$UnevenGap,[switch]$DeliveryGap,[switch]$ReceiptGap,[switch]$JitterGap,[switch]$MiddleGap,[switch]$DelayBox,[switch]$ClosingWork,[switch]$SupportWork,[switch]$FreeCapture,[switch]$Rebound,[switch]$Pulse,[switch]$PadPulse,[switch]$Transit,[switch]$EntryPulse)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin,[switch]$TotalSpeed,[switch]$AgedSpeed,[switch]$UncertainSpeed,[switch]$PairedSpeed,[switch]$DiscreteSpeed,[switch]$ContinuousSpeed,[switch]$EntrySpeed,[switch]$SwitchedEntry,[switch]$RoundedGap,[switch]$RoundedPair,[switch]$PairedGap,[switch]$ChangingGap,[switch]$IntervalGap,[switch]$ThirdGap,[switch]$SharedGap,[switch]$UnevenGap,[switch]$DeliveryGap,[switch]$ReceiptGap,[switch]$JitterGap,[switch]$MiddleGap,[switch]$DelayBox,[switch]$ClosingWork,[switch]$SupportWork,[switch]$FreeCapture,[switch]$Rebound,[switch]$Pulse,[switch]$PadPulse,[switch]$Transit,[switch]$EntryPulse,[switch]$Delivery)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap,$SharedGap,$UnevenGap,$DeliveryGap,$ReceiptGap,$JitterGap,$MiddleGap,$DelayBox,$ClosingWork,$SupportWork,$FreeCapture,$Rebound,$Pulse,$PadPulse,$Transit,$EntryPulse | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($Pulse -or $PadPulse -or $Transit -or $EntryPulse) {
-    if ($Transit) {
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin,$TotalSpeed,$AgedSpeed,$UncertainSpeed,$PairedSpeed,$DiscreteSpeed,$ContinuousSpeed,$EntrySpeed,$SwitchedEntry,$RoundedGap,$RoundedPair,$PairedGap,$ChangingGap,$IntervalGap,$ThirdGap,$SharedGap,$UnevenGap,$DeliveryGap,$ReceiptGap,$JitterGap,$MiddleGap,$DelayBox,$ClosingWork,$SupportWork,$FreeCapture,$Rebound,$Pulse,$PadPulse,$Transit,$EntryPulse,$Delivery | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Pulse -or $PadPulse -or $Transit -or $EntryPulse -or $Delivery) {
+    if ($Delivery) {
+        $which = 'DeliveryRows'
+        $names = 'StepMs','PhaseMs','ShortPulseFoot','OtherDurationMs','OtherOffsetMs','Mode',
+            'ShortImpulseNsPerKg','OtherImpulseNsPerKg','SingleOpening','JointOpening','InFlight',
+            'DelayMs','RisingEmitted','RisingArrived','RisingRelayed','RelativeCost','WidestMs',
+            'BetweenPoints','FromMeans'
+    } elseif ($Transit) {
         $which = 'TransitRows'
         $names = 'LeadingFoot','Changed','Window','OtherDurationMs','OtherStartMs','InFlight',
             'FirstDelayMs','PendingRising','Emitted','Arrived','Relayed','RelativeCost',
@@ -29,7 +35,10 @@ if ($Pulse -or $PadPulse -or $Transit -or $EntryPulse) {
         $result = [ordered]@{}
         for ($i=0; $i -lt $names.Length; $i++) {
             $result[$names[$i]] = if (($Transit -and $row[$i] -eq -1 -and $i -ge 12) -or
-                ($EntryPulse -and $i -eq 9 -and $row[$i] -eq 0)) { $null } else { $row[$i] }
+                ($EntryPulse -and $i -eq 9 -and $row[$i] -eq 0) -or
+                ($Delivery -and (($i -eq 10 -and $row[$i] -lt 0) -or ($i -eq 11 -and $row[$i] -eq 0)))) { $null }
+                elseif ($Delivery -and $i -eq 5) { @('Point','Interval','Packet')[[int]$row[$i]] }
+                else { $row[$i] }
         }
         [pscustomobject]$result
     }

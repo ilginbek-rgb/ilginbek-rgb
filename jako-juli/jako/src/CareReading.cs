@@ -199,6 +199,10 @@ namespace Tunek
                     }
                     r.FootDetail+=AcrossLine(pads.Opposite);
                     r.FootDetail+=ChangeLine(pads.Changes)+DemandLine(pads);
+                    var source=pads.SamplingAt(t).Value;
+                    r.FootDetail+=string.Format(Tr,
+                        "\nEn geniş ölçüm aralığı {0:0.###} ms · 250 adımın {1} tanesi iki ölçüm arasında, {2} tanesi aralık ortalamasından.",
+                        source.WidestMs,source.BetweenPoints,source.FromMeans);
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }

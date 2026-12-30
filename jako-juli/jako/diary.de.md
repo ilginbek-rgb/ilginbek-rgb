@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Eine Landung zwischen zwei Bildern
+
+In **9 von 16** zeitlichen Anordnungen lag eine 8 ms kurze Last vollständig zwischen zwei Messungen. In den anderen sieben überschätzten die Momentanwerte den Impuls. Der Mittelwert schien fast perfekt. Erst [die einzelnen Messungen](research.de.md#wie-der-mittelwert-einen-verpassten-kontakt-verdeckt) zeigten den Fehler.
+
+Jakos [Fußmodell](biology.de.md#wenn-beide-füße-ein-paket-senden) kann gemeinsam eintreffende Kurzzeitmessungen jetzt in ihrer ursprünglichen Reihenfolge verarbeiten. Die Desktopversion liefert weiterhin einzelne Körperhaltungen. Wir prüften den neuen Eingang separat und ließen die Bewegungen beider Vögel unverändert.
+
 ## 30. Dezember 2026 · Welcher Fuß berührte den Ast zuerst?
 
 Ein Fuß wurde **12 ms früher** belastet. Trotzdem feuerte seine Relaiszelle für steigende Last **8 ms später** als die des anderen Fußes. Der langsamere Druckanstieg kehrte in diesem künstlichen Beispiel die Reihenfolge um. Aus dem ersten Nervensignal hätten wir auf den falschen Fuß geschlossen.

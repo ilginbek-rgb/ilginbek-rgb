@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki kare arasına sığan iniş
+
+Sekiz milisaniyelik bir yük, **16 zamanlamanın 9’unda** iki ölçüm arasına bütünüyle sığdı ve görünmedi. Kalan yedisinde anlık ölçümler itmeyi olduğundan büyük gösterdi. Sonuçların ortalaması neredeyse kusursuzdu. [Tek tek ölçümlere](research.tr.md#ortalama-kaçırılan-teması-nasıl-gizliyor) bakınca hata ortaya çıktı.
+
+Jako’nun [ayak duyusu modeli](biology.tr.md#ayaklardan-tek-paket-geldiğinde) artık birlikte gelen kısa ölçümleri zaman sırasıyla işleyebiliyor. Masaüstü sürümü hâlâ her seferinde tek bir duruş örneği iletiyor. Yeni girişi ayrı derlemede denedik. Kuşların hareketlerini değiştirmedik.
+
 ## 30 Aralık 2026 · Hangi ayak önce değdi?
 
 Bir ayak **12 ms önce** yük almaya başladı. Buna rağmen yük artışını ileten hücresi diğer ayağınkinden **8 ms sonra** ateşledi. Bu yapay örnekte basıncın daha yavaş yükselmesi sıralamayı tersine çevirdi. İlk sinyale bakarak hangi ayağın önce dala değdiğini söyleseydik yanılacaktık.

@@ -2152,7 +2152,90 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double PulseLevel(HeatWaterBalance.FreeCapture hit,int duration,int t,int width,bool point){
+            if(point)return t<=0||t>=duration?0:hit.PeakLoad(.001*duration)*Math.Sin(Math.PI*t/duration);
+            return hit.SampleLoad(.001*duration,.001*(t-width),.001*t);
+        }
+        // Repeat the cadence probe with the true interval mean and with
+        // a packet of individual 1 ms means. No hidden onset is inferred.
+        static double[][] DeliveryRows(){
+            var rows=new List<double[]>();
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            foreach(int step in new[]{1,2,4,8,12,16,24,32})
+            foreach(int duration in new[]{16,32})foreach(int offset in new[]{0,duration==16?-2:-12})
+            foreach(int side in new[]{0,1})for(int phase=0;phase<step;phase++)for(int mode=0;mode<3;mode++){
+                var pad=new PlantarAfferents();pad.Observe(0,new double[PlantarAfferents.Pads]);
+                int width=mode==2?1:step,start=285+phase;
+                var block=new double[step/width][];
+                for(int i=0;i<block.Length;i++)block[i]=new double[PlantarAfferents.Pads];
+                double shortSum=0,otherSum=0;
+                for(int t=step;t<=492;t+=step){
+                    for(int i=0;i<block.Length;i++){
+                        int k=t-step+(i+1)*width-start;
+                        double a=PulseLevel(hit,8,k,width,mode==0);
+                        double b=PulseLevel(hit,duration,k-offset,width,mode==0);
+                        shortSum+=a*width*.001;otherSum+=b*width*.001;
+                        SetDigitLoad(block[i],side,0,a/40);
+                        SetDigitLoad(block[i],1-side,0,b/40);
+                    }
+                    if(mode==0)pad.Observe(.001*t,block[0]);
+                    else if(!pad.ObserveBins(pad.Generation,t-step,width,block))throw new Exception("Delivery");
+                }
+                var m=pad.Opposite;var timing=pad.SamplingAt(pad.ElapsedMs*.001).Value;
+                int emitted=0,arrived=0,relayed=0;
+                for(long tick=pad.ElapsedMs-249;tick<=pad.ElapsedMs;tick++){
+                    var r=pad.RisingTick(tick);emitted+=r.Emitted;arrived+=r.Arrivals;relayed+=r.RelayPulses;
+                }
+                rows.Add(new[]{(double)step,phase,side,duration,offset,mode,shortSum,otherSum,
+                    m.Completed,m.Bilateral,m.LastTransit??-1,m.LastDelay,emitted,arrived,relayed,
+                    emitted+2*arrived+.5*relayed,timing.WidestMs,timing.BetweenPoints,timing.FromMeans});
+            }
+            return rows.ToArray();
+        }
+        static void DeliveryChecks(){
+            var rows=DeliveryRows();int alias=0,shortLost=0;
+            foreach(var r in rows){
+                if(r[8]+r[9]>1||r[12]!=r[13]||!Near(r[16],r[5]==2?1:r[0]))throw new Exception("Packet summary");
+                if(r[5]>0&&(!Near(r[6],.15)||!Near(r[7],.15)||r[17]!=0||r[18]!=250))
+                    throw new Exception("Load not conserved");
+                if(r[5]==0&&r[0]==16&&r[6]==0)shortLost++;
+                if(r[5]==1&&r[11]==0)alias++;
+                if(r[5]!=2)continue;
+                int expected=r[3]==16?(r[4]==0?6:4):(r[4]==0?20:8);
+                if(r[8]!=1||r[11]!=expected||r[12]!=6||r[14]!=2||r[15]!=19)throw new Exception("Packet timing");
+            }
+            Check(rows.Length==2376&&shortLost==72&&alias>0,
+                "Aralık ortalaması itmeyi koruyor, kısa yükün zamanlamasını yalnız ayrı ölçümler taşıyor");
+            var p=new PlantarAfferents();var zero=new double[PlantarAfferents.Pads];p.Observe(0,zero);
+            var late=new PlantarAfferents();late.Observe(1e9,zero);
+            for(int j=0;j<250;j++)if(!late.ObserveBins(0,j,1,new[]{zero}))throw new Exception("Clock origin");
+            Check(late.ElapsedMs==250&&late.SamplingAt(1e9+.25).Value.WidestMs==1,
+                "Büyük saat başlangıcında da paket genişliği tam milisaniye olarak kalıyor");
+            var input=new double[PlantarAfferents.Pads];input[0]=1;
+            var bad=new double[PlantarAfferents.Pads];bad[0]=double.NaN;
+            if(p.ObserveBins(0,0,1,new[]{input,bad})||p.ElapsedMs!=0||p.Strain(0)!=0||
+                p.ObserveBins(0,0,0,new[]{input})||p.ObserveBins(0,0,63,new[]{input,input})||
+                p.ObserveBins(0,1,1,new[]{input}))throw new Exception("Invalid delivery");
+            bool ok=p.ObserveBins(0,0,125,new[]{input});double initial=p.Strain(0);
+            Check(ok&&!p.ObserveBins(0,0,125,new[]{zero})&&p.ElapsedMs==125&&p.Strain(0)==initial&&
+                p.ObserveBins(0,125,125,new[]{zero})&&p.SamplingAt(.25).Value.FromMeans==250,
+                "Eksik sıra, bozuk son satır ve yinelenen paket doku veya zamanlamayı değiştirmiyor");
+            p.Observe(.26,zero);
+            if(p.Generation!=1||p.Ready(.26)||p.ObserveBins(0,0,1,new[]{zero}))throw new Exception("New stream");
+            p.Observe(.385,zero);p.Observe(.510,zero);
+            var before=p.SamplingAt(.510).Value;
+            for(int t=1;t<=250;t++)p.Observe(.510+t*.001,zero);
+            var after=p.SamplingAt(.760).Value;
+            Check(before.FromMeans==0&&before.BetweenPoints==248&&Near(before.WidestMs,125)&&
+                after.BetweenPoints==0&&Near(after.WidestMs,1)&&!p.SamplingAt(.9).HasValue,
+                "Kaynak çözünürlüğü son 250 adımı izliyor, eski aralıklar pencereden çıkıyor");
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            Check(hit.SampleLoad(.008,-.020,0)==0&&Near(hit.SampleLoad(.008,-.004,.012)*.016,.15)&&
+                Near(hit.SampleLoad(.008,-.004,.004)*.008,.075),
+                "Temas öncesindeki yüksüz süre örnek ortalamasına katılıyor, itme bir kez sayılıyor");
+        }
         static void TransitChecks(){
+            DeliveryChecks();
             var rows=TransitRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

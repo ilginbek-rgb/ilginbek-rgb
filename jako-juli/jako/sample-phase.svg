@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="379" viewBox="0 0 968 379" role="img" aria-labelledby="heading">
+  <title id="heading">One 8 ms load, sixteen possible sampling times. Nine point samples miss the pulse and seven overestimate its impulse. The true value is 0.15 N·s/kg.</title>
+  <rect width="968" height="379" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <path d="M71 305 H936" stroke="#15354b" stroke-width="1" fill="none"/>
+    <text x="57" y="311" text-anchor="end" font-size="16" fill="#15354b">0.00</text>
+    <path d="M71 257.2 H936" stroke="#d3d9db" stroke-width="1" fill="none"/>
+    <text x="57" y="263.2" text-anchor="end" font-size="16" fill="#15354b">0.10</text>
+    <path d="M71 209.4 H936" stroke="#d3d9db" stroke-width="1" fill="none"/>
+    <text x="57" y="215.4" text-anchor="end" font-size="16" fill="#15354b">0.20</text>
+    <path d="M71 161.6 H936" stroke="#d3d9db" stroke-width="1" fill="none"/>
+    <text x="57" y="167.6" text-anchor="end" font-size="16" fill="#15354b">0.30</text>
+    <path d="M71 113.8 H936" stroke="#d3d9db" stroke-width="1" fill="none"/>
+    <text x="57" y="119.8" text-anchor="end" font-size="16" fill="#15354b">0.40</text>
+    <path d="M71 66 H936" stroke="#d3d9db" stroke-width="1" fill="none"/>
+    <text x="57" y="72" text-anchor="end" font-size="16" fill="#15354b">0.50</text>
+    <text x="55" y="36" text-anchor="start" font-size="17" fill="#15354b" font-weight="bold">N·s/kg</text>
+    <text x="941" y="351" text-anchor="middle" font-size="16" fill="#15354b" font-weight="bold">ms</text>
+    <text x="259" y="351" text-anchor="middle" font-size="18" fill="#15354b">3</text>
+    <path d="M259 305 V96.89" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="259" cy="96.89" r="5.5" fill="#a53b1f"/>
+    <text x="205" y="351" text-anchor="middle" font-size="18" fill="#15354b">2</text>
+    <path d="M205 305 V145.72" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="205" cy="145.72" r="5.5" fill="#a53b1f"/>
+    <text x="151" y="351" text-anchor="middle" font-size="18" fill="#15354b">1</text>
+    <path d="M151 305 V218.8" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="151" cy="218.8" r="5.5" fill="#a53b1f"/>
+    <text x="97" y="351" text-anchor="middle" font-size="18" fill="#15354b">0</text>
+    <circle cx="97" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="907" y="351" text-anchor="middle" font-size="18" fill="#15354b">15</text>
+    <circle cx="907" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="853" y="351" text-anchor="middle" font-size="18" fill="#15354b">14</text>
+    <circle cx="853" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="799" y="351" text-anchor="middle" font-size="18" fill="#15354b">13</text>
+    <circle cx="799" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="745" y="351" text-anchor="middle" font-size="18" fill="#15354b">12</text>
+    <circle cx="745" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="691" y="351" text-anchor="middle" font-size="18" fill="#15354b">11</text>
+    <circle cx="691" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="637" y="351" text-anchor="middle" font-size="18" fill="#15354b">10</text>
+    <circle cx="637" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="583" y="351" text-anchor="middle" font-size="18" fill="#15354b">9</text>
+    <circle cx="583" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="529" y="351" text-anchor="middle" font-size="18" fill="#15354b">8</text>
+    <circle cx="529" cy="305" r="5.5" stroke="#a53b1f" stroke-width="2.6" fill="#faf8f3"/>
+    <text x="475" y="351" text-anchor="middle" font-size="18" fill="#15354b">7</text>
+    <path d="M475 305 V218.8" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="475" cy="218.8" r="5.5" fill="#a53b1f"/>
+    <text x="421" y="351" text-anchor="middle" font-size="18" fill="#15354b">6</text>
+    <path d="M421 305 V145.72" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="421" cy="145.72" r="5.5" fill="#a53b1f"/>
+    <text x="367" y="351" text-anchor="middle" font-size="18" fill="#15354b">5</text>
+    <path d="M367 305 V96.89" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="367" cy="96.89" r="5.5" fill="#a53b1f"/>
+    <text x="313" y="351" text-anchor="middle" font-size="18" fill="#15354b">4</text>
+    <path d="M313 305 V79.75" stroke="#a53b1f" stroke-width="4" fill="none"/>
+    <circle cx="313" cy="79.75" r="5.5" fill="#a53b1f"/>
+    <path d="M71 233.3 H936" stroke="#006558" stroke-width="2.4" fill="none" stroke-dasharray="6 4"/>
+    <text x="928" y="221.3" text-anchor="end" font-size="19" fill="#006558" font-weight="bold">0.150</text>
+    <text x="319" y="62" text-anchor="middle" font-size="19" fill="#a53b1f" font-weight="bold">0.471</text>
+    <text x="718" y="166" text-anchor="middle" font-size="28" fill="#a53b1f" font-weight="bold">9 / 16</text>
+  </g>
+</svg>

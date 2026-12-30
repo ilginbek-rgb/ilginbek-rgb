@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How an average hides a missed contact
+
+![Instantaneous sampling overestimates seven impulses and misses nine. The dashed line marks 0.15 N·s/kg.](sample-phase.svg)
+
+The horizontal axis gives the time from the start of an 8 ms half sine to the next point sample, in milliseconds. Multiply each sample by the 16 ms interval. Across all sixteen alignments, the estimated impulse averages 0.1481 N·s/kg, close to the true 0.1500. **No individual alignment gives the correct value.** The range is zero to 0.4712 N·s/kg.
+
+[Run `-Delivery`](tests/Measure-SupportEdge.ps1) to compare 792 cases under each of three input formats. Both formats using interval means preserve the impulse in every case. Only the packets retain the separate 1 ms observations. A point stream cannot recover them after the fact. The current renderer still uses [point samples](src/PerchContact.cs).
+
+In [Pacific parrotlet landings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) researchers synchronized 3,000 Hz perch measurements with high-speed video and filtered the force signal at 100 Hz. Our pulse shapes, durations and sensor thresholds are illustrative.
+
+The [mechanical model](src/HeatWaterBalance.cs) uses equal masses with no rebound. At 0.30 m/s relative speed, its assumed heat share is 0.005625 J/kg and its cooling equivalent is 0.0028125 mg/kg. Changing the sampling cannot change either value. The packet replay counted 6 emissions, 6 arrivals and 2 relay pulses across both rising channels. That costs 19 relative units. These units do not debit the bird’s energy or water.
+
+We also shifted each of the 28,620 [moving branch cases](#when-a-loaded-toe-stays-quiet) across 16 sampling phases. Summing the integrated load over 16 ms intervals preserved the mechanical impulse in all 457,920 comparisons. That result follows from integrating the known pulse. Impulse alone cannot determine heat if mass or rebound is unknown.
+
 ## When a loaded toe stays quiet
 
 [Pacific parrotlet landing experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured contact forces and foot motion. Here we ask a narrower question. Can a simulated toe deform without its rising relay firing?

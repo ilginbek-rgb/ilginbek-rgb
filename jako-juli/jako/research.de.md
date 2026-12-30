@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie der Mittelwert einen verpassten Kontakt verdeckt
+
+![Momentanwerte überschätzen sieben Impulse und verfehlen neun. Die gestrichelte Linie markiert 0,15 N·s/kg.](sample-phase.svg)
+
+Die waagerechte Achse zeigt die Zeit vom Beginn einer 8 ms langen Sinushalbwelle bis zur nächsten Messung in Millisekunden. Multipliziert man jeden Momentanwert mit dem Messabstand von 16 ms, ergibt sich über alle sechzehn Anordnungen ein Mittel von 0,1481 N·s/kg. Der tatsächliche Impuls beträgt 0,1500. **Keine einzelne Anordnung ergibt den richtigen Wert.** Die Schätzungen reichen von null bis 0,4712 N·s/kg.
+
+[Mit `-Delivery`](tests/Measure-SupportEdge.ps1) lassen sich je 792 Fälle für die drei Eingabeformate vergleichen. Beide Verfahren mit Intervallmitteln bewahren den Impuls in jedem Fall. Nur Pakete bewahren die einzelnen 1-ms-Messungen. Aus Momentanwerten lassen sie sich nachträglich nicht rekonstruieren. Die grafische Darstellung liefert weiterhin [Momentanwerte](src/PerchContact.cs).
+
+[Bei Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) synchronisierte das Forschungsteam Messungen am Ast mit 3.000 Hz und Hochgeschwindigkeitsaufnahmen. Das Kraftsignal wurde mit einer Grenzfrequenz von 100 Hz gefiltert. Die Lastverläufe, Zeiten und Sensorschwellen hier sind Modellannahmen.
+
+[Die mechanische Rechnung](src/HeatWaterBalance.cs) nimmt gleiche Massen ohne Rückprall an. Bei 0,30 m/s Relativgeschwindigkeit ergibt sich ein angenommener Wärmeanteil von 0,005625 J/kg und ein Wasseräquivalent zur Kühlung von 0,0028125 mg/kg. Die Abtastung ändert diese Werte nicht. Bei der Paketübertragung ergaben beide Kanäle für steigende Last zusammen 6 ausgesandte und 6 eingetroffene Impulse sowie 2 Relaisimpulse. Die relativen Kosten von 19 Einheiten verändern weder Energie noch Wasservorrat des Vogels.
+
+Wir verschoben außerdem jeden der 28.620 Fälle mit bewegtem Ast über 16 Abtastphasen. Die über 16-ms-Intervalle integrierten Lasten ergaben in allen 457.920 Vergleichen den mechanischen Impuls. Das folgt aus der Integration des bekannten Lastverlaufs. Bei unbekannter Masse oder unbekanntem Rückprall lässt sich aus dem Impuls allein keine Wärme bestimmen.
+
 ## Wann bleibt eine belastete Zehe still?
 
 [Bei Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) wurden Kontaktkräfte und Fußbewegungen gemessen. Hier fragen wir gezielter. Kann sich das Gewebe einer simulierten Zehe verformen, während das Relais für steigende Last still bleibt?

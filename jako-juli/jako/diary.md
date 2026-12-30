@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A landing between frames
+
+An 8 ms load fell entirely between two readings in **9 of 16** possible alignments. In the other seven the point samples overestimated its impulse. Averaged together, the results looked almost perfect. The [individual measurements](research.md#how-an-average-hides-a-missed-contact) tell a different story.
+
+Jako’s [foot model](biology.md#when-two-feet-send-one-packet) can now read a batch of short measurements in order. The desktop still supplies one pose at a time. We tested the new input separately and left both birds’ movements unchanged.
+
 ## 30 December 2026 · Which foot touched first?
 
 One foot took the load **12 ms earlier**. Yet its first rising relay pulse came **8 ms later** than the other foot’s. A slower rise in pressure reversed the order in this synthetic example. Reading the earliest neural signal as the first touchdown would give the wrong answer.

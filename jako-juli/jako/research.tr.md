@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ortalama kaçırılan teması nasıl gizliyor?
+
+![Anlık ölçüm yedi durumda itmeyi fazla gösteriyor, dokuzunda kaçırıyor. Kesikli çizgi 0,15 N·s/kg değerini gösteriyor.](sample-phase.svg)
+
+Yatay eksen, yarım sinüs biçimindeki 8 ms’lik yükün başlamasından sonraki anlık ölçüme kadar geçen süreyi milisaniye olarak gösteriyor. Her değeri 16 ms’lik örnekleme aralığıyla çarpınca on altı zamanlamanın ortalaması 0,1481 N·s/kg çıkıyor. Gerçek değer 0,1500. **Tek başına hiçbir ölçüm doğru değeri vermiyor.** En düşük sonuç sıfır, en yüksek 0,4712 N·s/kg.
+
+[`-Delivery` ile](tests/Measure-SupportEdge.ps1) üç veri biçiminin her birinde 792 durumu karşılaştırabilirsiniz. Aralık ortalamalarını kullanan iki yöntem de itmeyi her seferinde koruyor. Ayrı ayrı ölçülen 1 ms’lik değerleri yalnız paketler koruyor. Anlık örneklerden sonradan bu değerler çıkarılamaz. Mevcut görüntü motoru hâlâ [anlık örnekler](src/PerchContact.cs) kullanıyor.
+
+[Pasifik papağancıklarının inişlerini inceleyen araştırmacılar](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) 3.000 Hz’lik tünek ölçümlerini yüksek hızlı videoyla eşzamanladılar ve kuvvet sinyaline 100 Hz kesim frekanslı filtre uyguladılar. Buradaki yük biçimleri, süreler ve duyu eşikleri örnek varsayımlar.
+
+[Mekanik hesapta](src/HeatWaterBalance.cs) kütleler eşit ve sekme yok. 0,30 m/s bağıl hızda varsayılan ısı payı 0,005625 J/kg, soğutma için su eşdeğeri 0,0028125 mg/kg. Örnekleme değişince bu değerler değişmiyor. Paketli örneklerde iki ayağın yük artışı kanallarında toplam 6 çıkış, 6 varış ve 2 aktarma atımı sayıldı. Göreli maliyet 19 birim oldu. Bu birimler Jako’nun enerjisinden veya suyundan düşülmüyor.
+
+Hareketli dal için hesaplanan 28.620 durumu da 16 farklı örnekleme zamanına kaydırdık. Yükü 16 ms’lik aralıklarda bütünleştirip topladığımızda 457.920 karşılaştırmanın tamamında mekanik itme korundu. Bu sonuç, yükün zaman içindeki seyrini bildiğimiz için elde edildi. Kütle veya sekme bilinmiyorsa tek başına itmeden ısı hesaplanamaz.
+
 ## Yük alan parmak ne zaman sessiz kalıyor?
 
 [Pasifik papağancıklarının inişlerinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) temas kuvvetleri ve ayak hareketleri ölçüldü. Burada daha dar bir soruyu ele aldık. Simülasyonda parmak dokusu gerinirken yük artışını ileten hücre sessiz kalabilir mi?

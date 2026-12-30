@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayaklardan tek paket geldiğinde
+
+Her 16 ms’de bir veri geldiğini düşünün. Bu veri tek bir basınç değeri, aralığın ortalaması ya da her biri 1 ms’yi kapsayan on altı ayrı ortalama olabilir. Aralık içinde ölçülen değişimlerin sırasını yalnız sonuncusu koruyor.
+
+[Yeni giriş](src/PlantarAfferents.cs) ilk satırı işlemeden önce bütün paketi denetliyor. Paket tekrarlanmışsa, sırada eksik varsa veya son satır bozuksa paketin tamamını reddediyor. Kaynak eksik veriyi gönderebilir ya da yeni bir akış başlatabilir. Zamanlama belleği her geçerli satırı ölçüm sırasıyla bir kez alıyor. [Panel](src/CareReading.cs) en geniş ölçüm aralığını gösteriyor. İki ölçüm arasında tahmin edilen adımlarla aralık ortalamasından gelen adımları ayrı sayıyor.
+
+| 16 ms arayla iletilen 128 yapay temas çifti | Başlangıç yok | Birlikte başlangıç | Önce bir ayak | Ardından ikinci ayaktan yanıt |
+|---|---:|---:|---:|---:|
+| Tek anlık değer | 56 | 20 | 52 | 0 |
+| Tek aralık ortalaması | 16 | 32 | 80 | 0 |
+| On altı ayrı ortalama | 0 | 0 | 128 | 128 |
+
+Son sütun bir öncekinin alt kümesi. İlk örneğin bitiminden sonraki 125 ms içinde ikinci ayağın aktarma hücresinden gelen yanıtları sayıyor. Bu sıra hangi ayağın önce dala değdiğini kanıtlamıyor. Ayrı bir çalışmada 256 penceredeki aynı 1 ms’lik kayıtları tek tek, on altışarlı ve değişken büyüklükte paketlerle ilettik. Aktarma hücrelerinin atım geçmişleri ve zamanlama hataları aynı kaldı. İletim gecikmesi ortadan kalkmıyor.
+
+[Ördek gagasından alınan kayıtlar](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) değişen uyarana kısa süreli yanıtlar gösteriyor. Buradan Afrika grisinin ayak duyusu için sayısal değer çıkaramayız. [Alex’in yoklukla ilgili çalışmasından](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) aldığımız yöntemsel ders burada da geçerli. Gözden kaçan bir olayın hiç yaşanmadığını söyleyemeyiz.
+
 ## Hangi sinyal henüz yolda?
 
 Bir ayakta aktarma hücresi ateşlediğinde diğer ayaktan çıkan bir sinyal hâlâ yolda olabilir. [Duyu modeli](src/PlantarAfferents.cs) ilk basınç örneğinin sonunda son üç milisaniyede çıkan sinyalleri kontrol ediyor. Tam o anda ulaşan sinyal artık yolda sayılmıyor. İki ayağın aktarma hücreleri aynı örnekte ateşlerse hiçbirine öncelik verilmiyor.

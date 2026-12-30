@@ -577,6 +577,17 @@ namespace Tunek
                 double middle=Math.PI*(start/duration)+half;
                 return peak*Math.Sin(middle)*(half==0?1:Math.Sin(half)/half)*(width/(end-start));
             }
+            // A sample may begin before contact. Negative times carry
+            // zero load but still contribute to the averaging interval.
+            internal double SampleLoad(double duration,double start,double end){
+                Validate(start,"start",true);Validate(end,"end",true);
+                if(end<=start)throw new ArgumentOutOfRangeException("end");
+                if(start>=0)return MeanLoad(duration,start,end);
+                if(end<=0){PeakLoad(duration);return 0;}
+                // Form the fraction without overflowing end - start.
+                double fraction=end>=-start?1/(1-start/end):(end/-start)/(1+end/-start);
+                return MeanLoad(duration,0,end)*fraction;
+            }
             internal ClosingWork Dissipation;
             internal static FreeCapture At(double w,double u,double massRatio,double heatFraction,double latentJPerMg){
                 return Impact(w,u,massRatio,0,heatFraction,latentJPerMg);
