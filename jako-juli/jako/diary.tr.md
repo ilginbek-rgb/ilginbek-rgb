@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yararlı bir ipucu ne zaman yanıltıyor?
+
+Bir ayaktaki basınç aynı şekilde değişirken öteki ayağın taşıdığı yük farklı olabilir. [Öteki ayaktan gelen sinyal ek bilgi veriyor mu?](biology.tr.md#bir-ayak-diğeri-hakkında-ne-söyleyebilir) Yapay dizide verdi. İlişki tersine döndüğünde ise sonraki 16 olayın ortalamasında iki ayağı kullanan tahmin daha fazla hata yaptı.
+
+Açık kaynak sürümün paneli yeni sinyallerle [önceden yola çıkmış atımları](research.tr.md#son-tamamlanan-tahminin-maliyeti) ayırıyor. Ayrıca [ölçümün alınmasıyla ulaşması arasında neler olabileceğini](research.tr.md#çizgi-çoktan-geride-kalmış-olabilir-mi) hesapladık. Ayrı derlemede çalıştık. Açık oturumdaki kuşlara uyaran veya uçuş komutu vermedik.
+
 ## 30 Aralık 2026 · Diğer ayakta ne kadar yük vardı?
 
 Sağ ayaktaki basınç aynı şekilde artarken sol ayakta farklı yükler olabilir. Jako’nun açık kaynak modeli artık [her ayağın önceki sinyallerinden öğreniyor](biology.tr.md#basınç-değişmeden-önce). Tekrarlanan dizide bu bilgi sonraki duyu atımlarını tahmin etmeye yardımcı oldu. Beklenmedik bir yük değişiminde ise hatayı artırdı.

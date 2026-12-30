@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The cost of the last complete forecast
+
+The [public panel](src/CareReading.cs) now keeps the signal counts and relative cost at the exact end of the last completed 125 ms forecast. A later screen refresh cannot move that boundary. A gap clears the display. [New impulses and arrivals](src/HeatWaterBalance.cs) can differ because signals take time to travel.
+
+In two synthetic traces the changing foot emitted 84 impulses. Its cost was 268 units in one trace and 261 in the other, with 1 ms sampling. Arrivals cost two units and each relay pulse costs half a unit, in addition to one unit per emission. [Guinea fowl experiments](https://pubmed.ncbi.nlm.nih.gov/21502128/) recorded muscle activation and mechanical work separately. Our accounting covers sensory signals only. It cannot measure muscle work.
+
+In another pair, the held foot stayed at 0.75 and the other began at 0.40. Changing the final load from 0.10 to 0.90 raised total demand by 249 units. Stored heat increased from 0.81441 to 0.87520 J/kg. Net water change at 600 ms was +0.01637 mg/kg in both traces because the same energy had been replenished. The remaining difference was a local deficit. The [comparison](tests/Measure-ToeSequence.ps1) assumes 1/4096 J/kg per unit. These are model outputs, with no calibration to African grey metabolism.
+
+## Could the line already be behind us?
+
+[Flights to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate a question about measurement age. Consider three distances reported as 28, 12 and 2 px on a 2 px grid, taken 40 and 25 ms apart. Assume relative slowing of 1,000 ±400 px/s². The earliest crossing is 2.436 ms after capture. At exactly 2 ms the line is still ahead. With an age between 1.5 and 2.5 ms, it may already have been crossed.
+
+[Using `-DeliveryGap`](tests/Measure-SupportEdge.ps1), we evaluated 14,400 synthetic paths at ages of 2, 5 and 8 ms. With exact ages, 13,840 of the 43,200 cases guaranteed a crossing in the next 10 ms. With ±0.5 ms uncertainty, 11,590 did. Of the 2,250 lost guarantees, 980 allowed an earlier crossing and 1,270 could miss the deadline. The [two sampling intervals](#three-distances-at-unequal-intervals) remain exact. The age error is an assumption. Crossing a line does not establish a landing.
+
 ## Which impulses belong to the next interval?
 
 A new impulse counts toward the [sensory forecast](src/ToeSequence.cs) when it leaves a sensory cell. An impulse already travelling when the forecast starts still costs energy on arrival. The [energy calculation](src/HeatWaterBalance.cs) tracks both edges of the interval. Arrivals equal new emissions plus impulses carried in, less those still travelling at the end.

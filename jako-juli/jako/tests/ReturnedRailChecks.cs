@@ -1861,7 +1861,64 @@ namespace Tunek
                 }
             }
         }
+        // The distances are measured at capture, not at delivery.
+        // Keep the crossing speeds coupled to the same closing histories
+        // while moving the start of the 10 ms observation window.
+        static int AtDelivery(double low,double first,double last,double age,double error){
+            if(low==0)return 0;                    // contact possible at capture
+            if(last<=age-error)return 1;           // all already crossed
+            if(first<=age+error)return 2;          // possibly crossed
+            if(last<=age-error+10)return 3;        // all ahead, all within 10 ms
+            return first>age+error+10?4:5;         // beyond or unresolved
+        }
+        static double[][] DeliveryGapRows(){
+            var rows=new List<double[]>();
+            foreach(var r in UnevenGapRows())foreach(double age in new[]{2.0,5,8}){
+                const double error=.5;
+                double fast=r[4]-r[6]-400,slow=fast+800;
+                double low=r[18],high=r[19],v=r[28],u=r[29];
+                if(v-slow*.0185<=0)throw new Exception("Nonmonotone approach");
+                double quick=Math.Sqrt(u*u-2*fast*low),late=Math.Sqrt(v*v-2*slow*high);
+                // Check the physical roots for the entire fixture.
+                if(!(quick>0&&late>0))throw new Exception("Missing crossing root");
+                double first=2000*low/(u+quick),last=2000*high/(v+late);
+                int exact=AtDelivery(low,first,last,age,0);
+                int kind=AtDelivery(low,first,last,age,error);
+                rows.Add(new[]{r[0],r[1],r[16],r[32],r[27],r[17],r[25],r[41],r[4]-r[6],
+                    low,high,v,u,age,error,first,last,exact,kind,
+                    kind==3?first-age-error:-1,kind==3?last-age+error:-1,
+                    kind==3?late:-1,kind==3?quick:-1});
+            }
+            return rows.ToArray();
+        }
+        static void DeliveryGapChecks(){
+            var rows=DeliveryGapRows();int[] totals=new int[6];int changed=0,passed=0;
+            foreach(var r in rows){
+                int exact=(int)r[17],kind=(int)r[18];totals[kind]++;
+                if(exact==3&&kind!=3){changed++;if(kind==2)passed++;}
+                if(kind==3&&(exact!=3||r[19]<=0||r[20]>10||r[19]>r[20]||r[21]>r[22]))
+                    throw new Exception("Aged bounds");
+                // Test extremal distances without evaluating a square root.
+                double a=(r[13]-.5)*.001,b=(r[13]+.5)*.001;
+                double d=r[8],x=r[9],y=r[10];
+                if(kind==0){if(x!=0)throw new Exception("Initial contact");continue;}
+                bool allPast=a*(r[11]-.5*a*(d+400))>=y;
+                bool somePast=b*(r[12]-.5*b*(d-400))>=x;
+                a+=.010;b+=.010;
+                bool allReach=a*(r[11]-.5*a*(d+400))>=y;
+                bool someReach=b*(r[12]-.5*b*(d-400))>=x;
+                if(kind!=(allPast?1:somePast?2:allReach?3:someReach?5:4))
+                    throw new Exception("Age classification");
+            }
+            Check(rows.Length==43200&&totals[0]==1200&&totals[1]==4820&&totals[2]==13060&&
+                totals[3]==11590&&totals[4]==1010&&totals[5]==11520&&changed==2250&&passed==980,
+                "Ölçüm yaşının yarım ms belirsizliği 980 yaklaşımda çizginin çoktan geçilmiş olmasına izin veriyor");
+            Check(AtDelivery(0,0,1,2,.5)==0&&AtDelivery(1,1,1.5,2,.5)==1&&AtDelivery(1,2.5,4,2,.5)==2&&
+                AtDelivery(1,3,11.5,2,.5)==3&&AtDelivery(1,12.5,14,2,.5)==5,
+                "Tam varış anı geçmişe, tam son an on ms aralığına dahil ediliyor");
+        }
         static void UnevenGapChecks(){
+            DeliveryGapChecks();
             var rows=UnevenGapRows();int[] totals=new int[4];int gain=0,lost=0,ties=0,beyond=0;
             foreach(var r in rows){
                 int kind=(int)r[20];totals[kind]++;

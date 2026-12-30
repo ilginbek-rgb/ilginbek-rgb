@@ -198,7 +198,7 @@ namespace Tunek
                         }
                     }
                     r.FootDetail+=AcrossLine(pads.Opposite);
-                    r.FootDetail+=ChangeLine(pads.Changes);
+                    r.FootDetail+=ChangeLine(pads.Changes)+DemandLine(pads);
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }
@@ -352,12 +352,23 @@ namespace Tunek
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
         }
+        internal static string DemandLine(PlantarAfferents pads){
+            if(!pads.LastDemand.HasValue)return "";
+            var last=pads.LastDemand.Value;
+            var a=last.Left;var b=last.Right;
+            return string.Format(Tr,
+                "\nSon tamamlanan 125 ms · {0} ms önce bitti · Sol / sağ"+
+                "\nYeni atım {1} / {2} · Önceden yola çıkan {3} / {4} · Sonda iletimde {5} / {6}"+
+                "\nGöreli duyu maliyeti {7:0.#} / {8:0.#} birim",
+                pads.ElapsedMs-last.EndMs,a.Emitted,b.Emitted,a.CarriedIn,b.CarriedIn,
+                a.InTransit,b.InTransit,a.Cost(1,2,.5),b.Cost(1,2,.5));
+        }
         internal static string ChangeLine(ToeSequence.ChangeForecast changes){
             if(changes.Scored==0)return "";
             return string.Format(Tr,
                 "\nBasınç değişiminden sonraki 125 ms · {0} karşılaştırma · Ayak başına yeni duyu atımı tahmininde ortalama mutlak hata"+
-                "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00}",
-                changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError);
+                "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00} · İki ayağın geçmişiyle {5:0.00}",
+                changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError,changes.PairedError);
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

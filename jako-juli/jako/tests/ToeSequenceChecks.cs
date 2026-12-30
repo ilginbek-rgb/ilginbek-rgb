@@ -757,7 +757,89 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The forecast sees only sensor activity, never the schedule.
+        // Train on each completed event after scoring the original pair.
+        static double[][] PairedDemandRows(){
+            var rows=new List<double[]>();
+            foreach(int step in new[]{1,25})foreach(bool repeat in new[]{false,true})
+            for(int side=0;side<2;side++)for(int schedule=0;schedule<4;schedule++){
+                var pads=new PlantarAfferents();var m=pads.Changes;
+                for(int i=0;i<32;i++){
+                    pads.Clear();
+                    if(pads.LastDemand.HasValue||CareReading.DemandLine(pads)!="")throw new Exception("Stale bill");
+                    int pair=(i%4)^(i/4%4);
+                    bool high=pair>=2,raised=(pair&1)!=0;
+                    bool increase=schedule==3?raised:high^(schedule==1&&i>=16||schedule==2&&i/4%2==1);
+                    double held=high?.75:.50,initial=raised?.40:.25,finish=increase?.90:.10;
+                    var series=BreathingFeet(pads,600);var input=new double[PlantarAfferents.Pads];
+                    var frozen=default(ToeSequence.ChangeForecast.Estimate?);
+                    for(int t=0;t<=600;t+=step){
+                        for(int k=0;k<3;k++){
+                            input[k+side*GripMemory.Pads]=held;
+                            input[k+(1-side)*GripMemory.Pads]=initial+.25*Life.Unit((t-300)/25.0)+
+                                (finish-initial-.25)*Life.Unit((t-375)/25.0);
+                        }
+                        double now=t*.001;
+                        pads.Observe(now,input);
+                        if(repeat)pads.Observe(now,input);
+                        if(t==350)frozen=m.Pending;
+                        if(t>0&&t%100==0)series.Read(now);
+                    }
+                    var end=series.Read(.60);var body=end.Body;
+                    var p=frozen.Value;var bill=pads.LastDemand.Value;
+                    var a=side==0?bill.Left:bill.Right;var b=side==0?bill.Right:bill.Left;
+                    if(!m.Last.Equals(frozen)||m.Completed!=i+1||m.Scored!=i||p.Mask!=(2>>side)||
+                        bill.EndMs!=(step==1?460:475)||m.Observed.Left!=bill.Left.Emitted||
+                        m.Observed.Right!=bill.Right.Emitted||CareReading.DemandLine(pads).Length==0)
+                        throw new Exception("Pair chronology");
+                    rows.Add(new[]{(double)step,repeat?1:0,side,schedule,i+1,held,initial,finish,bill.EndMs,
+                        side==0?p.Prior.Left:p.Prior.Right,side==0?p.Prior.Right:p.Prior.Left,
+                        side==0?p.Adjusted.Left:p.Adjusted.Right,side==0?p.Adjusted.Right:p.Adjusted.Left,
+                        side==0?p.Paired.Left:p.Paired.Right,side==0?p.Paired.Right:p.Paired.Left,
+                        a.Emitted,b.Emitted,a.Cost(1,2,.5),b.Cost(1,2,.5),b.CarriedIn,b.InTransit,
+                        m.AdjustedError,m.PairedError,end.Signals.Emissions+2*end.Signals.Arrivals+.5*end.Signals.Relays,
+                        body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,end.PendingBreathMg,
+                        (end.LeftDebtJ+end.RightDebtJ)/ReserveUnit});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void PairedDemandChecks(){
+            var rows=PairedDemandRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                int origin=i%128+i/512*512;
+                for(int j=3;j<r.Length;j++)if(!NearToe(r[j],rows[origin][j]))throw new Exception("Pair symmetry");
+                if(!NearToe((r[23]-r[28])/.75/4096+1.2,r[24]))throw new Exception("Pair reserve");
+            }
+            Check(rows.Length==1024&&rows[31][22]<rows[31][21]&&rows[63][22]>rows[31][22]&&
+                rows[543][22]<rows[543][21]&&rows[31][4]==32,
+                "Sabit ilişkide karşı ayak ek bilgi veriyor, ilişki tersine döndüğünde hata artıyor");
+            Check(rows[2][16]==84&&rows[3][16]==84&&rows[2][18]==268&&rows[3][18]==261&&
+                NearToe(rows[1][26],.016366706492)&&NearToe(rows[3][25],.875197824892),
+                "Aynı sayıda yeni atım farklı varış ve ara nöron maliyetleriyle eşleşebiliyor");
+            int controls=0;
+            for(int test=0;test<3;test++){
+                var m=new ToeSequence.ChangeForecast();
+                int n=test<2?2:4;
+                for(int i=0;i<=n;i++){
+                    int x=(i==n||i%2==1)?2:0,z=test==0?x:test==1?9:i>=2?2:0;
+                    var prior=new ToeSequence.ChangeForecast.Pair{Left=x+1000,Right=z+2000};
+                    for(int k=0;k<250;k++)m.Tick(0,true,0,0);
+                    m.Tick(1,true,0,0,prior);
+                    if(i==n)break;
+                    for(int k=0;k<125;k++)m.Tick(0,true,k==0?2*z:0,0);
+                }
+                var p=m.Pending.Value;
+                if(test<2&&p.Adjusted.Left!=p.Paired.Left||test==0&&!NearToe(p.Paired.Left,10.0/3)||
+                    test==2&&(!NearToe(p.Adjusted.Left,2)||!NearToe(p.Paired.Left,3.6)))
+                    throw new Exception("Redundant opposite signal");
+                controls++;
+            }
+            Check(controls==3,"Diğer ayaktaki sabit veya yinelenen bilgi aynı sinyalin ikinci kez öğrenilmesine yol açmıyor");
+        }
         static void SignedDemandChecks(){
+            PairedDemandChecks();
             var rows=SignedDemandRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

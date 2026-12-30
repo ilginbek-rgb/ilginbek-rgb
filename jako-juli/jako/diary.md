@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When a useful clue becomes misleading
+
+Imagine the same change under one foot while the other supports more or less weight. [Does the second foot add information?](biology.md#what-can-one-foot-tell-us-about-the-other) On a synthetic sequence it did. When the relationship reversed, the two-foot estimate made larger errors than the one-foot estimate for the next 16 events on average.
+
+The public panel now separates new signals from impulses that were [already in transit](research.md#the-cost-of-the-last-complete-forecast). We also checked [what can happen between measurement and delivery](research.md#could-the-line-already-be-behind-us). These are isolated calculations. Neither running bird received an input or a flight command.
+
 ## 30 December 2026 · What was the other foot carrying?
 
 The same rise in pressure on the right can occur with different loads on the left. Jako’s public model now [learns from the earlier signals under each foot](biology.md#before-a-change-in-pressure). In a repeated sequence that helped predict the next sensory impulses. An unexpected shift exposed when the extra information hurt.

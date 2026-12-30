@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die Kosten der letzten vollständigen Vorhersage
+
+Die [Anzeige der öffentlichen Version](src/CareReading.cs) hält die Signalzahlen und die relativen Kosten genau am Ende der letzten vollständigen 125 ms fest. Ein späterer Bildschirmaufbau verschiebt diese Grenze nicht. Eine Messlücke löscht die Anzeige. Die Zahl der [neuen und der angekommenen Impulse](src/HeatWaterBalance.cs) kann wegen der Laufzeit voneinander abweichen.
+
+In zwei künstlichen Verläufen erzeugte der Fuß mit der wechselnden Last 84 Impulse. Bei einem Messabstand von 1 ms kostete das in einem Fall 268 Einheiten, im anderen 261. Jeder neue Impuls kostet eine Einheit, jede Ankunft zwei und jeder Impuls einer Relaiszelle eine halbe. [Versuche mit Perlhühnern](https://pubmed.ncbi.nlm.nih.gov/21502128/) erfassten Muskelaktivierung und mechanische Arbeit getrennt. Unsere Rechnung umfasst nur die sensorischen Signale. Sie misst keine Muskelarbeit.
+
+In einem weiteren Vergleich blieb ein Fuß bei 0,75 und der andere begann bei 0,40. Bei einer Endlast von 0,90 statt 0,10 stieg der Gesamtbedarf um 249 Einheiten. Die gespeicherte Wärme nahm von 0,81441 auf 0,87520 J/kg zu. Da in beiden Fällen die gleiche Energiemenge nachgeliefert wurde, lag die Wasserbilanz bei 600 ms jeweils bei +0,01637 mg/kg. Der Unterschied blieb als örtliches Energiedefizit bestehen. Im [Vergleich](tests/Measure-ToeSequence.ps1) entspricht eine Einheit 1/4096 J/kg. Die Modellwerte sind nicht auf den Stoffwechsel eines Graupapageis kalibriert.
+
+## Könnte die Linie schon hinter uns liegen?
+
+[Anflüge auf eine schwingende Stange bei Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben Anlass zu einer Frage zum Alter einer Messung. Drei Entfernungen auf einem 2-px-Raster betragen 28, 12 und 2 px. Dazwischen liegen 40 und 25 ms. Bei einer angenommenen relativen Verzögerung von 1.000 ±400 px/s² liegt der früheste Übertritt 2,436 ms nach der letzten Messung. Nach genau 2 ms liegt die Linie noch voraus. Bei einem Messalter von 1,5 bis 2,5 ms könnte sie bereits überschritten sein.
+
+[Mit `-DeliveryGap`](tests/Measure-SupportEdge.ps1) untersuchten wir 14.400 künstliche Anflüge bei einem Messalter von 2, 5 und 8 ms. Bei genau bekanntem Alter war in 13.840 der 43.200 Fälle eine Überquerung innerhalb der nächsten 10 ms sicher. Bei einer Unsicherheit von ±0,5 ms waren es 11.590. Von den 2.250 entfallenen Fällen erlaubten 980 eine frühere Überquerung und 1.270 eine Fristüberschreitung. Die [beiden Messabstände](#drei-entfernungen-in-ungleichen-zeitabständen) bleiben exakt. Die Unsicherheit des Alters ist eine Annahme. Der Übertritt belegt keine Landung.
+
 ## Welche Impulse gehören zum nächsten Zeitraum?
 
 Ein neuer Impuls zählt für die [Vorhersage](src/ToeSequence.cs), sobald er die Sinneszelle verlässt. Ein Impuls, der zu Beginn schon unterwegs ist, kostet bei seiner Ankunft trotzdem Energie. Die [Energiebilanz](src/HeatWaterBalance.cs) berücksichtigt beide Grenzen. Zu den neuen Impulsen kommen die anfangs unterwegs befindlichen hinzu. Zieht man die am Ende noch unterwegs befindlichen ab, erhält man die Zahl der Ankünfte.

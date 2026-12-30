@@ -71,21 +71,41 @@ namespace Tunek
             // no variation this is exactly the signed mean. A penalty
             // of one squared spike regularizes small differences.
             struct Trend {
-                double center,variance,covariance;
+                double center,variance,covariance,withOther,otherResponse;
                 internal double At(double x,double mean){
                     return Math.Max(0,mean+(x-center)*covariance/(1+variance));
                 }
-                internal void Add(double x,double y,double updatedMean,long n){
-                    double dx=x-center;
+                // Compare at the same regularization on the local signal.
+                // First remove the linear part of the opposite count that
+                // the local count already explains. A duplicate predictor
+                // must never change the effective penalty on the first one.
+                internal double Paired(double x,double z,double mean,Trend opposite){
+                    double slope=variance>0?withOther/variance:0;
+                    double spread=opposite.variance-slope*withOther;
+                    if(spread<=1e-12*Math.Max(1,opposite.variance))return At(x,mean);
+                    double residual=(z-opposite.center)-slope*(x-center);
+                    double extra=(otherResponse-slope*covariance)/(1+spread);
+                    return Math.Max(0,mean+(x-center)*covariance/(1+variance)+extra*residual);
+                }
+                internal void Add(double x,double z,double oldOtherCenter,double y,double updatedMean,long n){
+                    double dx=x-center,dz=z-oldOtherCenter;
                     center+=dx/n;
                     variance+=dx*(x-center);
                     covariance+=dx*(y-updatedMean);
+                    withOther+=dz*(x-center);
+                    otherResponse+=dz*(y-updatedMean);
+                }
+                internal static void Learn(ref Trend a,ref Trend b,Pair prior,Pair result,Pair mean,long n){
+                    // Both deltas use the same pre-update pair of centers.
+                    double left=a.center,right=b.center;
+                    a.Add(prior.Left,prior.Right,right,result.Left,mean.Left,n);
+                    b.Add(prior.Right,prior.Left,left,result.Right,mean.Right,n);
                 }
             }
             readonly Trend[] trends=new Trend[32];
             internal struct Estimate {
                 internal int Mask;
-                internal Pair Active,Rising,Signed,Prior,Adjusted;
+                internal Pair Active,Rising,Signed,Prior,Adjusted,Paired;
                 internal bool Known;
             }
             // Bits 0 and 1 mark the feet with a rising relay. Bits 2
@@ -102,6 +122,7 @@ namespace Tunek
             internal double RisingError {get;private set;}
             internal double SignedError {get;private set;}
             internal double AdjustedError {get;private set;}
+            internal double PairedError {get;private set;}
             internal void Interrupt(){
                 quiet=opening=remaining=0;Pending=Last=null;
                 Observed=result=default(Pair);
@@ -121,9 +142,11 @@ namespace Tunek
                 // Include every signed relay in the first pressure sample.
                 // The outcome starts on the next millisecond, even when
                 // two feet responded in the opening sample.
-                var adjusted=new Pair{Left=trends[2*opening].At(prior.Left,signed[opening].Mean.Left),
-                    Right=trends[2*opening+1].At(prior.Right,signed[opening].Mean.Right)};
-                Pending=new Estimate{Mask=opening,Known=signed[opening].Count>0,Prior=prior,Adjusted=adjusted,
+                var a=trends[2*opening];var b=trends[2*opening+1];var mean=signed[opening].Mean;
+                var adjusted=new Pair{Left=a.At(prior.Left,mean.Left),Right=b.At(prior.Right,mean.Right)};
+                var paired=new Pair{Left=a.Paired(prior.Left,prior.Right,mean.Left,b),
+                    Right=b.Paired(prior.Right,prior.Left,mean.Right,a)};
+                Pending=new Estimate{Mask=opening,Known=signed[opening].Count>0,Prior=prior,Adjusted=adjusted,Paired=paired,
                     Active=active[Feet(opening)].Mean,Rising=rising[opening&3].Mean,
                     Signed=signed[opening].Mean};
                 opening=0;remaining=HorizonMs;result=default(Pair);
@@ -136,13 +159,13 @@ namespace Tunek
                     RisingError+=(p.Rising.Error(result)-RisingError)/Scored;
                     SignedError+=(p.Signed.Error(result)-SignedError)/Scored;
                     AdjustedError+=(p.Adjusted.Error(result)-AdjustedError)/Scored;
+                    PairedError+=(p.Paired.Error(result)-PairedError)/Scored;
                 }
                 active[Feet(p.Mask)].Add(result);
                 rising[p.Mask&3].Add(result);
                 signed[p.Mask].Add(result);
                 var group=signed[p.Mask];
-                trends[2*p.Mask].Add(p.Prior.Left,result.Left,group.Mean.Left,group.Count);
-                trends[2*p.Mask+1].Add(p.Prior.Right,result.Right,group.Mean.Right,group.Count);
+                Trend.Learn(ref trends[2*p.Mask],ref trends[2*p.Mask+1],p.Prior,result,group.Mean,group.Count);
                 Last=p;Observed=result;Completed++;Pending=null;
             }
         }

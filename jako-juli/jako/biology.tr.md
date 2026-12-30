@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir ayak diğeri hakkında ne söyleyebilir?
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex ile yapılan göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) bağlamı değiştirmek için bir fikir verdi. İlk sinyali sabit tutup eşlik eden sinyali değiştirdik. Burada ikinci sinyalin sayısal tahmini iyileştirip iyileştirmediğine bakıyoruz. Alex’in deneyinde nesneler karşılaştırılmıştı. O deney ayak refleksleri hakkında ölçüm sunmuyor.
+
+[Yapay basınç dizilerimizde](tests/Measure-ToeSequence.ps1) bir ayaktaki değer 0,50 veya 0,75’te sabit kalıyor. Diğer ayakta 0,25 veya 0,40’tan başlayıp her seferinde 0,25 artıyor. İkinci ayağın yükü yeniden değişmeden önce tahmin yapıyoruz. **A** ayağın kendi geçmişindeki sürekli bası sinyalini kullanıyor. **B** buna öteki ayağın sinyalinden, ilk ayağın verileriyle kurulan doğrusal ilişkinin açıklayamadığı kısmı ekliyor. Sabit veya kopya bilgi A’nın sonucunu değiştirmiyor. İki hesap da yalnızca aynı artış ve azalış örüntüsüyle daha önce tamamlanan olaylardan öğreniyor.
+
+![Ayak başına ortalama mutlak atım hatası. II dizisinde beşinci grupta ilişki tersine dönünce B avantajını kaybediyor.](paired-demand.svg)
+
+**I** dizisinde sabit ayaktaki daha yüksek yükün ardından diğer ayakta artış geliyor. **II** dizisinde 16. olaydan sonra bu ilişki tersine dönüyor. Yatay eksen dörder olaylık sekiz grubu gösteriyor. Ölçüm aralığı 1 ms. İlk olay başlangıç değerini oluşturuyor. Her nokta, sonraki 125 ms’de ayak başına yeni duyu atımı sayısının tahminindeki ortalama mutlak hatayı gösteriyor.
+
+| 17–32. olaylar | A | B |
+|---|---:|---:|
+| Sabit ilişki | 8,22 | 2,00 |
+| Tersine dönen ilişki | 8,22 | 11,69 |
+| Dört olayda bir tersine dönüş | 8,22 | 8,37 |
+| Değişen ayağın kendi sinyali yeterli | 0,02 | 0,02 |
+
+`-PairedDemand` seçeneği ayakların yer değiştirdiği, aynı ölçümün tekrarlandığı ve ikinci örnekleme aralığının kullanıldığı durumlarla birlikte 1.024 olayı gösteriyor. [Öğrenme sistemi](src/ToeSequence.cs) oturum boyunca ortalamaları ve sinyallerin birlikte nasıl değiştiğini saklıyor. Doğrusal modeli ve katsayıları sınırlama yöntemini biz seçtik. Tersine dönüşte artan hata, tekrarlı örneklerden çıkarılabilecek sonuçların sınırını gösteriyor.
+
 ## Basınç değişmeden önce
 
 [Pepperberg’in göreli büyüklük çalışmasında](https://pubmed.ncbi.nlm.nih.gov/1935007/) Alex bir nesneyi diğeriyle karşılaştırabiliyordu. [*The Alex Studies* kitabının 9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) bir karşılaştırma fikri aldık. Bir sinyali sabit tutup bağlamını değiştirdik. Buradaki amaç ayaklardan gelecek sinyalleri tahmin etmek. Sonuçlar modelin göreli büyüklüğü anladığını göstermiyor.

@@ -515,6 +515,17 @@ namespace Tunek
                     RelayPulses=Relayed},false,emission,arrival,0,relay).Value;
             }
         }
+        internal struct ChangeDemand {
+            internal FootDemand Left,Right;
+            internal long EndMs;
+            internal static ChangeDemand? AtCompletion(PlantarAfferents pads){
+                long start=pads.ElapsedMs-ToeSequence.HorizonMs;
+                var left=ForecastDemand(pads,pads.Generation,start,0);
+                var right=ForecastDemand(pads,pads.Generation,start,1);
+                if(!left.HasValue||!right.HasValue)return null;
+                return new ChangeDemand{Left=left.Value,Right=right.Value,EndMs=pads.ElapsedMs};
+            }
+        }
         internal static FootDemand? ForecastDemand(PlantarAfferents pads,long generation,long opening,int foot){
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(pads==null||generation!=pads.Generation||opening<0||

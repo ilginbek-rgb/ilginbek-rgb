@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wann ein hilfreicher Hinweis in die Irre führt
+
+Unter einem Fuß ändert sich der Druck auf dieselbe Weise, während der andere unterschiedlich viel Last trägt. [Liefert der zweite Fuß zusätzliche Information?](biology.de.md#was-verrät-ein-fuß-über-den-anderen) In einer künstlichen Folge traf das zu. Als sich der Zusammenhang umkehrte, machte die Schätzung mit beiden Füßen über die nächsten 16 Ereignisse im Mittel größere Fehler.
+
+Die Anzeige der öffentlichen Version trennt neue Signale von [bereits unterwegs befindlichen Impulsen](research.de.md#die-kosten-der-letzten-vollständigen-vorhersage). Wir prüften auch, [was zwischen Messung und Empfang geschehen kann](research.de.md#könnte-die-linie-schon-hinter-uns-liegen). Die Berechnungen liefen in einer separaten Kopie. Keiner der beiden laufenden Vögel erhielt einen Reiz oder einen Flugbefehl.
+
 ## 30. Dezember 2026 · Wie viel Last trug der andere Fuß?
 
 Bei gleichem Druckanstieg rechts kann der linke Fuß unterschiedlich belastet sein. Jakos öffentliches Modell [lernt jetzt aus den vorangegangenen Signalen jedes Fußes](biology.de.md#vor-der-druckänderung). Das half bei der Vorhersage der nächsten Sinnesimpulse in einer wiederholten Folge. Bei einer unerwarteten Verlagerung stieg der Fehler.

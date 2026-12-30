@@ -389,6 +389,7 @@ namespace Tunek
         internal readonly ToeSequence.AcrossFeet Opposite=new ToeSequence.AcrossFeet();
         internal readonly ToeSequence.ChangeForecast Changes=new ToeSequence.ChangeForecast();
         ToeSequence.ChangeForecast.Pair tonicCounts;
+        internal HeatWaterBalance.ChangeDemand? LastDemand {get;private set;}
         double start,previous;
         bool valid;
         internal long ElapsedMs {get;private set;}
@@ -433,7 +434,7 @@ namespace Tunek
             valid=false;ElapsedMs=0;Generation++;
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
-            Opposite.Interrupt();Changes.Interrupt();tonicCounts=default(ToeSequence.ChangeForecast.Pair);
+            Opposite.Interrupt();Changes.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
@@ -478,11 +479,18 @@ namespace Tunek
                 // 126 ticks with clock tolerance, evicting the oldest baseline
                 // tick before its last reconstructed pressure reaches the ring.
                 var prior=tonicCounts;
+                long completed=Changes.Completed;
                 while(ElapsedMs<end){
                     double at=(ElapsedMs+1)*Step;
                     double part=Life.Unit((at-(previous-start))/(now-previous));
                     Advance(pressure,part,ElapsedMs+1==end,background,prior);
                     ElapsedMs++;
+                    // Freeze the bill at the exact end of the prediction,
+                    // including a deadline in the middle of a sample.
+                    if(completed!=Changes.Completed){
+                        LastDemand=HeatWaterBalance.ChangeDemand.AtCompletion(this);
+                        completed=Changes.Completed;
+                    }
                 }
             }
             // Same-time pose corrections replace only the next interval's anchor.

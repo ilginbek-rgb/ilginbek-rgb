@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son tamamlanan tahminin maliyeti
+
+[Açık kaynak sürümün paneli](src/CareReading.cs) son tamamlanan 125 ms’lik tahminin bittiği andaki sinyal sayılarını ve göreli maliyeti saklıyor. Panelin daha geç yenilenmesi bu sınırı kaydırmıyor. Ölçüm kesildiğinde gösterge temizleniyor. [Yeni atımlarla varış sayısı](src/HeatWaterBalance.cs) farklı olabiliyor çünkü iletim zaman alıyor.
+
+İki yapay dizide değişen ayak 84 atım üretti. Ölçüm aralığı 1 ms iken bir dizide maliyet 268, diğerinde 261 birimdi. Yeni atım bir birim, varış iki birim, ara nöron atımı yarım birim tutuyor. [Beç tavuklarında yapılan araştırmada](https://pubmed.ncbi.nlm.nih.gov/21502128/) kas etkinliği ile mekanik iş ayrı kaydedildi. Bizim hesabımız yalnızca duyu sinyallerini kapsıyor. Kasların yaptığı işi ölçmüyor.
+
+Bir başka karşılaştırmada sabit ayakta yük 0,75’ti. Diğer ayakta başlangıç değeri 0,40’tı. Son yük 0,10 yerine 0,90 olduğunda toplam gereksinim 249 birim arttı. Depolanan ısı 0,81441’den 0,87520 J/kg’a çıktı. İki dizide de aynı miktarda enerji yenilendiği için 600. milisaniyedeki net su değişimi +0,01637 mg/kg oldu. Kalan fark yerel enerji açığında görüldü. [Hesapta](tests/Measure-ToeSequence.ps1) bir birimin 1/4096 J/kg olduğunu varsaydık. Sonuçlar Afrika grisinin metabolizmasına göre kalibre edilmedi.
+
+## Çizgi çoktan geride kalmış olabilir mi?
+
+[Sevda papağanlarının sallanan tüneğe uçuşları](https://pubmed.ncbi.nlm.nih.gov/40260591/) ölçümün yaşı hakkında bir soruya esin verdi. 2 piksel çözünürlükte 28, 12 ve 2 piksel olarak bildirilen üç mesafeyi düşünelim. Aralıklar sırasıyla 40 ve 25 ms. Bağıl yavaşlama 1.000 ±400 piksel/sn² olsun. Çizgi en erken son ölçümden 2,436 ms sonra geçilebilir. Ölçüm tam 2 ms önce alındıysa çizgi hâlâ ileride. Ölçüm yaşı 1,5 ile 2,5 ms arasındaysa çizgi geride kalmış olabilir.
+
+[`-DeliveryGap` ile](tests/Measure-SupportEdge.ps1) 14.400 yapay yaklaşımı 2, 5 ve 8 ms ölçüm yaşlarında değerlendirdik. Yaş tam bilindiğinde 43.200 durumun 13.840’ında sonraki 10 ms içinde geçiş kesindi. ±0,5 ms belirsizlikte bu sayı 11.590’a indi. Kesinliği kaybolan 2.250 durumun 980’inde çizgi çoktan geçilmiş olabilir, 1.270’inde süre aşılabilir. [İki ölçüm aralığını](#eşit-olmayan-aralıklarla-üç-mesafe) tam biliniyor kabul ettik. Yaş belirsizliği bir varsayım. Çizginin geçilmesi dala konulduğunu kanıtlamıyor.
+
 ## Hangi atımlar sonraki aralığa ait?
 
 Yeni bir atım duyu hücresinden çıktığı anda [tahminin sonucuna](src/ToeSequence.cs) dahil oluyor. Tahmin başladığında hâlâ yolda olan bir atım ise ulaştığında enerji gerektiriyor. [Enerji hesabı](src/HeatWaterBalance.cs) aralığın iki ucunu da izliyor. Yeni atımlara önceki aralıktan devredenleri ekleyip sonda hâlâ yolda olanları çıkarınca varış sayısı bulunuyor.

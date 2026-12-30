@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was verrät ein Fuß über den anderen?
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [die Studie zur relativen Größe mit Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) gaben uns eine Idee für den Kontextwechsel. Wir halten das erste Signal konstant und variieren das zweite. Hier prüfen wir, ob das zweite Signal eine numerische Vorhersage verbessert. Alex verglich in seinem Versuch Gegenstände. Dieser Versuch liefert keine Messwerte für Fußreflexe.
+
+In unseren [künstlichen Druckfolgen](tests/Measure-ToeSequence.ps1) bleibt die Last eines Fußes bei 0,50 oder 0,75. Die Last des anderen beginnt bei 0,25 oder 0,40 und steigt immer um 0,25. Bevor sie sich erneut ändert, geben wir eine Vorhersage ab. **A** nutzt die vorangegangene Daueraktivität des jeweiligen Fußes. **B** berücksichtigt zusätzlich den Teil des anderen Signals, den eine lineare Anpassung an das erste Signal nicht erklärt. Ein konstanter oder doppelter Eingang lässt die Schätzung A unverändert. Beide Verfahren lernen nur aus früheren abgeschlossenen Ereignissen mit demselben Muster von Druckanstieg und Druckabfall.
+
+![Mittlerer absoluter Fehler in Impulsen pro Fuß. In II kehrt sich der Zusammenhang in Block 5 um und B verliert seinen Vorteil.](paired-demand.svg)
+
+In **I** folgt auf die höhere Last am unverändert belasteten Fuß ein Anstieg am anderen. In **II** kehrt sich diese Zuordnung nach Ereignis 16 um. Die horizontale Achse zeigt acht Blöcke mit je vier Ereignissen bei einem Messabstand von 1 ms. Das erste Ereignis liefert den Ausgangswert. Jeder Punkt zeigt den mittleren absoluten Fehler bei der Vorhersage neuer Sinnesimpulse pro Fuß in den folgenden 125 ms.
+
+| Ereignisse 17–32 | A | B |
+|---|---:|---:|
+| Stabiler Zusammenhang | 8,22 | 2,00 |
+| Umgekehrter Zusammenhang | 8,22 | 11,69 |
+| Umkehr nach jeweils vier Ereignissen | 8,22 | 8,37 |
+| Das eigene Signal genügt | 0,02 | 0,02 |
+
+Mit `-PairedDemand` lassen sich 1.024 Ereignisse ausgeben, einschließlich vertauschter Seiten, doppelter Messungen und eines zweiten Messabstands. [Das Lernverfahren](src/ToeSequence.cs) führt Mittelwerte und Kovarianzen für eine Sitzung fort. Das lineare Modell und die Regularisierung haben wir gewählt. Die größeren Fehler nach einer Umkehr zeigen die Grenzen einer Bewertung anhand wiederholter Beispiele.
+
 ## Vor der Druckänderung
 
 In [Pepperbergs Studie zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) konnte Alex einen Gegenstand mit einem zweiten vergleichen. [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) gab den Anstoß, ein Signal konstant zu halten und seinen Kontext zu verändern. Hier geht es um die Vorhersage von Fußsignalen. Daraus lässt sich kein Verständnis relativer Größe ableiten.

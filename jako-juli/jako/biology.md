@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What can one foot tell us about the other?
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [the relative size study with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) suggested a way to vary context. Hold the first signal constant while changing its partner. Here we test whether another signal improves a numerical forecast. The experiment with Alex concerned comparisons between objects. It supplies no measurements of foot reflexes.
+
+In our [synthetic pressure sequences](tests/Measure-ToeSequence.ps1), one foot stays at 0.50 or 0.75. The other starts at 0.25 or 0.40 and always gains 0.25. We make a forecast before that second foot changes again. **A** uses its own earlier sustained activity. **B** also uses the part of the other foot’s activity that a straight line fitted to the first cannot explain. A constant or duplicated input leaves A unchanged. Both estimates use only earlier completed events with the same pattern of increases and decreases.
+
+![Mean absolute error in impulses per foot. In II the relation reverses at block 5 and B temporarily loses its advantage.](paired-demand.svg)
+
+**I** pairs the higher load on the stationary foot with a later increase on the other. **II** reverses this association after event 16. The horizontal axis shows eight blocks of four events sampled at 1 ms. The first event establishes a baseline. Each block shows mean absolute error in new sensory impulses per foot over the next 125 ms.
+
+| Events 17–32 | A | B |
+|---|---:|---:|
+| Stable relationship | 8.22 | 2.00 |
+| Reversed relationship | 8.22 | 11.69 |
+| Reversal every four events | 8.22 | 8.37 |
+| Only the changing foot predicts its next load | 0.02 | 0.02 |
+
+Use `-PairedDemand` to reproduce 1,024 events, including mirrored feet, duplicate observations and a second sampling interval. [The learner](src/ToeSequence.cs) keeps running averages and covariances for one session. We chose the linear model and the regularization. The loss of accuracy after a reversal limits what we can infer from repeated examples.
+
 ## Before a change in pressure
 
 In [Pepperberg’s study of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/), Alex could use the comparison with a second object. [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) inspired a control here. Keep one signal the same and change its context. This is a prediction problem about the feet. It cannot demonstrate that the model understands relative size.
