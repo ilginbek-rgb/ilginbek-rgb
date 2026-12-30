@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welcher Laut darf das Bild nutzen?
+
+In [Pepperbergs Untersuchung mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) konnte der Graupapagei angeben, dass zwei Gegenstände keines der gefragten Merkmale gemeinsam hatten. [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) regt zu einer Unterscheidung im Programm an. Eine Aussage über Abwesenheit erfordert ausreichende Sicht. Eine unterbrochene Beobachtung liefert dafür keinen Beleg.
+
+Ein unklares Bild bei 104,75 s unterbrach eine Beobachtung, die bis 106 s dauern sollte. Den zweiten Laut erkannte das Modell bei 107 s. Das nächste klare Bild traf vor oder nach dieser Erkennung ein. Zwei spätere Bilder zeigten denselben Gegenstand. Die Tabelle zählt die Bestätigungen in diesem Beispiel.
+
+| Aufnahmezeit des klaren Bildes | [Bisheriger Stand](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/69c1c49a848278fb92c03e7e5a53c70d8878b5ad/jako-juli/jako/src/SightForecast.cs#L531-L539), vorher / nachher | [Neuer Stand](src/SightForecast.cs), vorher / nachher |
+|---|---:|---:|
+| 105,875 s | 1 / 0 | 0 / 0 |
+| 106 s | 1 / 0 | 0 / 0 |
+| 106,125 s | 1 / 1 | 1 / 1 |
+
+Die ersten beiden Zeilen bleiben **ohne Wertung**. Sie zählen weder als Treffer noch als Fehler. Die zeitliche Grenze der abgebrochenen Beobachtung bleibt erhalten. Für einen später beginnenden Laut muss auch das erste Bild nach dieser Grenze liegen. Die abgebrochene Beobachtung selbst bleibt unbewertet.
+
+[60 Paare mit `-FailedOpening` ausgeben](tests/Measure-SightForecast.ps1). Die Reihenfolge der Verarbeitung änderte das Ergebnis in keinem Paar mehr. Von 36 Paaren mit gültigem Anfang bestätigten sechs den Gegenstand. Diese Zahlen beschreiben den Aufbau der Beispiele. Sie messen kein Sprachverständnis.
+
+## Wie viel vom Anflug zählt?
+
+[Rosenköpfchen stimmen ihre Landung auf die Bewegung der Sitzstange ab](https://pubmed.ncbi.nlm.nih.gov/40260591/). In einer separaten Rechnung untersuchten wir, wie genau frühere Positionen den Eintritt in einen Radius von 40 Pixeln um einen bewegten Ast vorhersagen.
+
+Rundet man die Positionen von Vogel und Ast, kann sich die berechnete Verzögerung ändern. Für einen geraden Anflug berechneten wir den größten Einfluss dieser Rundung auf die Schätzung aus 75 ms. Umfasste der mögliche Bereich die Null, bezogen wir verfügbare ältere Messungen desselben Abschnitts ein. Den letzten Abstand korrigierten wir höchstens um einen Rasterschritt. Spätere Positionen blieben der Auswertung vorbehalten.
+
+Beim Viertelpixelraster nutzten 126 von 288 Schätzungen ältere Messungen. Der Zeitfehler sank in 66 Fällen, stieg in 58 und blieb in zwei gleich. Über alle 288 Fälle sank die Wurzel des mittleren quadratischen Fehlers für die Zeit von 0,449 auf 0,426 ms und für die Geschwindigkeit von 5,748 auf 5,673 Pixel/s. Bei vier weiteren Auflösungen blieb die ursprüngliche Schätzung erhalten. [1.440 Vergleiche mit `-GridEntry` ausgeben](tests/Measure-SupportEdge.ps1). Das Ergebnis gilt für einen einzelnen geraden Abschnitt. Die Flugsteuerung erhält keine dieser Vorhersagen.
+
 ## Zwei Laute und ein verspätetes Bild
 
 [Alex konnte eine Größenbeziehung auf neue Situationen übertragen](https://pubmed.ncbi.nlm.nih.gov/1935007/). [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) regt dazu an, den Beitrag der ersten Begegnung gesondert zu betrachten. Hier stellt sich zunächst eine einfachere Frage. Kann dem Programm die Begegnung entgehen, weil zwei Sensoren ihre Daten in anderer Reihenfolge liefern?

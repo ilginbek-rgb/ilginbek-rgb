@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which sound can use this frame?
+
+In [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/), the African grey could report that two objects shared no relevant feature. [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raises a useful distinction for the software. To say something was absent, the model needs an adequate view. A break in observation gives no such evidence.
+
+An unclear frame at 104.75 s interrupted a window due to end at 106 s. We decoded another sound at 107 s. The next clear frame reached the model either before or after decoding. Two later views showed the same object. Here is how often the model confirmed it in that example.
+
+| Clear frame captured at | [Previous source](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/69c1c49a848278fb92c03e7e5a53c70d8878b5ad/jako-juli/jako/src/SightForecast.cs#L531-L539), before / after | [Updated source](src/SightForecast.cs), before / after |
+|---|---:|---:|
+| 105.875 s | 1 / 0 | 0 / 0 |
+| 106 s | 1 / 0 | 0 / 0 |
+| 106.125 s | 1 / 1 | 1 / 1 |
+
+The first two rows now contribute **no trial**, so neither a hit nor a miss. The abandoned window retains its time boundary. A sound that starts later needs a fresh opening beyond that boundary. The original observation stays unscored.
+
+[Export 60 pairs with `-FailedOpening`](tests/Measure-SightForecast.ps1). Delivery order no longer changed the results. Of 36 pairs with an eligible opening, six confirmed the object. These counts reflect how the examples were constructed. They do not measure comprehension.
+
+## How much of the approach to use?
+
+[Lovebirds time their landings on moving supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our separate calculation we asked how well earlier positions predict passage across a boundary 40 pixels from a moving branch.
+
+Rounding both positions can change the fitted deceleration. On a straight approach we calculated the largest change that rounding alone could produce in the 75 ms fit. If that range included zero, we used earlier samples from the same segment when available and limited the distance correction to one grid step. The estimate uses no later position.
+
+On the quarter-pixel grid, 126 of 288 estimates used extra history. Of those, 66 improved, 58 worsened and two tied on crossing time. Across all 288, the root mean square error fell from 0.449 to 0.426 ms for time and from 5.748 to 5.673 px/s for speed. The other four grids kept the original fit. [Export the 1,440 comparisons with `-GridEntry`](tests/Measure-SupportEdge.ps1). This check covers a single straight segment. No prediction steers a flight.
+
 ## Two sounds and a late image
 
 [Alex’s transfer of a size relation to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivate testing what a first encounter contributes. Our immediate question is simpler. Could the program miss the encounter because two sensors finish processing in a different order?

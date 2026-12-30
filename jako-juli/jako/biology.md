@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the last impulse
+
+Imagine that the simulated foot sensors send their last impulses at 500 ms. In the example below, each foot has one active pad. At 502 ms the reserve is full, but two impulses are still in transit. They arrive together at 503 ms. At 506 ms both the remaining expense and the amount to replenish reach zero.
+
+![At 502 ms four cost units are pending and the reserve is full. At 503 ms two units have been spent.](in-transit.svg)
+
+**A** shows future costs of signals already sent. **B** shows energy already spent and still to replace. Both use the same relative unit. Hover over [foot contact](src/CareWindow.cs#L200-L201) in a build from this source to see how many impulses are in transit and their contribution to the [pending cost](src/CareReading.cs). The [separate projection](src/HeatWaterBalance.cs) assumes no further emissions. A lost reading cannot establish that condition.
+
+For each of four patterns we stopped the calculation of new emissions at seven different times, 494 through 500 ms. The table uses the last of those cutoffs. All balances start at 0 ms. One relative unit stands for 1/4096 J/kg. Each millisecond the model may use up to two units above baseline to replace earlier spending at 75% efficiency.
+
+| Active pads per foot | Offset | Final refill | Heat stored at 580 ms (J/kg) | Net water at 580 ms (mg/kg) |
+|---|---:|---:|---:|---:|
+| 1 | 0 ms | 506 ms | 0.57563 | +0.01758 |
+| 1 | 1 ms | 506 ms | 0.57465 | +0.01746 |
+| 2 | 0 ms | 580 ms | 0.71625 | +0.03516 |
+| 2 | 1 ms | 576 ms | 0.71430 | +0.03491 |
+
+With two synchronous pads on each foot the peak reserve requirement rose from 112.5 to 113 units **after** the last emission. Shifting one foot by 1 ms moved one impulse per active pad past the cutoff, so the two schedules did different amounts of work. [Export 2,548 readings for 28 cases with `-InFlight`](tests/Measure-Release.ps1).
+
+[Presynaptic ATP measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) link activity with local energy supply. [Measurements in mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) link metabolic heat and evaporative cooling. Our 3 ms transit, cost weights, refill rate and conversion to heat and water are numerical assumptions. The figures cannot establish how quickly an African grey recovers.
+
 ## How long does replenishment take?
 
 In the [foot pressure model](src/PlantarAfferents.cs), moving the signals from one foot by 1 ms lowered the peak reserve requirement from 3 to 2.5 relative units. Yet the longest run of ticks ending with energy still to replenish doubled from 3 to 6. The [read-only panel](src/CareReading.cs) now shows this run within the last 250 ms.

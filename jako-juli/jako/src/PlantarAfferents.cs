@@ -125,7 +125,10 @@ namespace Tunek
         internal const double SupplyPerMs=2,Efficiency=.75;
         double openingDebt;
         internal struct ArrivalTiming {
-            internal int Total,Peak,Emitted;
+            internal int Total,Peak,Emitted,InTransit;
+            // Each undelivered impulse still has its whole arrival cost.
+            // Deferred covers ONLY impulses which have already arrived.
+            internal double FutureCost {get{return Deferred+2*InTransit;}}
             // Relative costs for the two feet together. One per emission
             // and two per arrival, spread across three ticks.
             internal double Carried,Deferred,Spent,PeakCost;
@@ -166,6 +169,7 @@ namespace Tunek
                 timing.Total+=count;
                 int emitted=releases[slot].Emitted+releases[slot+Channels].Emitted;
                 timing.Emitted+=emitted;
+                if(i>=WindowMs-DelayMs)timing.InTransit+=emitted;
                 double cost=emitted+2*tail.Advance(count);
                 timing.Spent+=cost;
                 timing.Demand(i+1,cost);

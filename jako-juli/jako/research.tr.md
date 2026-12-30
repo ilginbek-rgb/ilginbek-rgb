@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı kare hangi sese ait?
+
+[Pepperberg’in çalışmasında](https://pubmed.ncbi.nlm.nih.gov/16812572/) Afrika grisi Alex, iki nesnede sorulan özelliklerden hiçbirinin ortak olmadığını bildirebiliyordu. [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) yazılım için şu ayrımı çıkardık. Bir şeyin görünmediğini söylemek için önce yeterli bir görüş gerekir. Gözlemin yarıda kesilmesi tek başına yokluk kanıtı vermez.
+
+104,75 saniye işaretinde alınan belirsiz bir kare, 106. saniyede bitmesi gereken gözlemi kesti. İkinci ses 107. saniyede tanındı. Sıradaki net kare, modele sesin tanınmasından önce veya sonra ulaştı. Daha sonraki iki görüntüde aynı nesne vardı. Tabloda bu örnekteki doğrulama sayıları görülüyor.
+
+| Net karenin alınma zamanı | [Önceki kaynak](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/69c1c49a848278fb92c03e7e5a53c70d8878b5ad/jako-juli/jako/src/SightForecast.cs#L531-L539), önce / sonra | [Güncel kaynak](src/SightForecast.cs), önce / sonra |
+|---|---:|---:|
+| 105,875 sn | 1 / 0 | 0 / 0 |
+| 106 sn | 1 / 0 | 0 / 0 |
+| 106,125 sn | 1 / 1 | 1 / 1 |
+
+İlk iki satır artık **değerlendirmeye girmiyor**. Başarı ya da hata sayılmıyor. Yarım kalan gözlemin bitiş zamanı korunuyor. Bu sınırdan sonra başlayan ses için sınırı geçen yeni bir kare gerekiyor. İlk gözlem de puan almıyor.
+
+[`-FailedOpening` ile 60 çifti incele](tests/Measure-SightForecast.ps1). Karenin ikinci sesten önce veya sonra işlenmesi artık sonucu değiştirmiyor. Geçerli başlangıcı olan 36 çiftin altısında nesne doğrulandı. Bu sayılar yapay örneklerin dağılımını gösteriyor. Jako’nun kavrama düzeyini ölçmüyor.
+
+## Yaklaşmanın ne kadarını hesaba katmalı?
+
+[Cennet papağanları hareketli bir tüneğe konarken zamanlamalarını ayarlayabiliyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Ayrı bir geometri hesabında, hareketli dala 40 piksel kala geçilen sınırı önceki konumlardan ne kadar iyi tahmin edebildiğimizi inceledik.
+
+Kuşun ve dalın konumlarını yuvarlamak hesaplanan yavaşlamayı değiştirebiliyor. Düz bir yaklaşmada, son 75 milisaniye için yuvarlamanın tek başına yaratabileceği en büyük farkı hesapladık. Olası aralık sıfırı içeriyorsa ve aynı kesitte daha eski ölçüm varsa bunları da kullandık. Son mesafeyi en fazla bir ölçüm adımı kadar düzelttik. Tahminde sonraki konumları kullanmadık.
+
+Çeyrek piksel hassasiyetinde 288 tahminin 126’sında daha eski ölçümler devreye girdi. Geçiş zamanı 66 örnekte iyileşti, 58’inde kötüleşti, ikisinde değişmedi. Tüm 288 örnekte ortalama karesel hatanın karekökü zaman için 0,449’dan 0,426 milisaniyeye, hız için 5,748’den 5,673 piksel/sn değerine düştü. Diğer dört hassasiyette ilk hesap korundu. [`-GridEntry` ile 1.440 karşılaştırmayı incele](tests/Measure-SupportEdge.ps1). Bu sonuç tek bir düz yaklaşma kesitiyle sınırlı. Tahminler uçuşu yönlendirmiyor.
+
 ## Geciken kare ve iki ses
 
 [Alex, öğrendiği bir büyüklük ilişkisini yeni durumlarda kullanabiliyordu](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ilk karşılaşmanın katkısını ayrı incelememize esin verdi. Burada önce daha basit bir soru sorduk. İki duyudan gelen verilerin işlenme sırası değişince program karşılaşmayı kaçırabilir mi?

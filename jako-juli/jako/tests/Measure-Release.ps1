@@ -1,15 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Supply) {
+    if ($InFlight) {
+        [pscustomobject]@{
+            PadsPerFoot = [int]$row[0]
+            OffsetMs = [int]$row[1]
+            CutoffMs = [int]$row[2]
+            AfterCutoffMs = [int]$row[3]
+            InTransitAtCutoff = [int]$row[4]
+            TailUnitsAtCutoff = $row[5]
+            FutureUnitsAtCutoff = $row[6]
+            DebtUnits = $row[7]
+            PeakUnits = $row[8]
+            GrossUnitsAboveBaseline = $row[9]
+            StoredJPerKg = $row[10]
+            WaterChangeMgPerKg = $row[11]
+        }
+    } elseif ($Supply) {
         [pscustomobject]@{
             PadsPerFoot = [int]$row[0]
             OffsetMs = [int]$row[1]

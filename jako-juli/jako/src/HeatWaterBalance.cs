@@ -592,6 +592,30 @@ namespace Tunek
                 baseline=baselineOxygenMlPerSec;energy=energyJPerMl;water=waterMgPerMl;
                 emit=emitJ;arrival=arrivalJ;release=releaseJ;relay=relayJ;
             }
+            // Conditional projection from the last successful read. Assume
+            // NO new emissions. A missing measurement never makes that claim.
+            // Only emission and arrival costs are supported. We cannot infer
+            // later synaptic weights or relay output from a release window.
+            // Index 0 is the observed balance. A null suffix indicates that
+            // the hypothetical reserve would no longer cover the cost.
+            internal HeatWaterBalance[] AfterEmissions(double now,int ticks){
+                if(ticks<0||ticks>PlantarAfferents.WindowMs)throw new ArgumentOutOfRangeException("ticks");
+                if(balance==null||generation!=source.Generation||!source.Ready(now)||
+                    end!=source.ElapsedMs||ShortfallMs.HasValue||release!=0||relay!=0)return null;
+                var result=new HeatWaterBalance[ticks+1];
+                var pending=tail;
+                result[0]=balance;
+                for(int i=1;i<=ticks;i++){
+                    var tick=new PlantarAfferents.ReleaseWindow();
+                    if(i<=PlantarAfferents.DelayMs)
+                        tick.Arrivals=inputs.Tick(source,end-PlantarAfferents.DelayMs+i).Emitted;
+                    double? load=spreadArrivals?(double?)pending.Advance(tick.Arrivals):null;
+                    result[i]=result[i-1].AddSensory(PlantarAfferents.Step,tick,
+                        activity,other,baseline,energy,water,emit,arrival,release,relay,reserve,load);
+                    if(result[i]==null)break;
+                }
+                return result;
+            }
             internal HeatWaterBalance Read(double now){
                 double? due;
                 return Read(now,out due);

@@ -171,6 +171,9 @@ namespace Tunek
                 internal double At,Outside,Previous,TwoPoint,Fit,TwoPointTime,FitTime;
                 internal double Deceleration;
                 internal double? ChangingTime,ChangingSpeed;
+                internal double CurvatureRadius,GridGap,GridSpeed,GridSlowing;
+                internal int UsedSamples;
+                internal double? GridTime,GridClosing;
             }
             // Forecast from the measured gap, keeping distance rounding
             // identical to the constant-speed comparison. Select the first
@@ -181,6 +184,44 @@ namespace Tunek
                 if(!(square>0&&SensoryTrace.Finite(square)))return null;
                 double delay=2*gap/(speed+Math.Sqrt(square));
                 return delay>0&&SensoryTrace.Finite(delay)?(double?)delay:null;
+            }
+            // Straight relative axis in this fixture. Independent rounding
+            // of both reported positions can move a range by one grid step.
+            // Bound its effect on the fitted second derivative, without
+            // assuming that the path itself is an exact quadratic.
+            internal static double CurvatureError(int m,int hz,double grid){
+                double norm=0,area=0;
+                for(int i=0;i<=m;i++){
+                    double x=i-.5*m,q=x*x-m*(m+2.0)/12;
+                    norm+=q*q;area+=Math.Abs(q);
+                }
+                return 2*hz*hz*grid*area/norm;
+            }
+            static void Refit(List<Point> track,int hz,double grid,ref Forecast f){
+                int shortSpan=hz*75/1000;
+                f.CurvatureRadius=CurvatureError(shortSpan,hz,grid);
+                f.UsedSamples=shortSpan+1;
+                f.GridGap=f.Outside-40;f.GridSpeed=f.Fit;f.GridSlowing=f.Deceleration;
+                f.GridTime=f.ChangingTime;f.GridClosing=f.ChangingSpeed;
+                int m=track.Count-1;
+                if(m<=shortSpan||Math.Abs(f.Deceleration)>f.CurvatureRadius)return;
+                // Only extend within the known segment. Fit range, speed
+                // and curvature together. Limit the endpoint correction
+                // to the current reading's rounding interval.
+                double total=0,slope=0,bend=0,n1=0,n2=0,mean=m*(m+2.0)/12;
+                for(int i=0;i<=m;i++){
+                    double x=i-.5*m,q=x*x-mean;
+                    if(track[i].Y!=0)throw new Exception("Axial fixture only");
+                    double z=Math.Abs(track[i].X)-f.Outside;
+                    total+=z;slope+=x*z;bend+=q*z;n1+=x*x;n2+=q*q;
+                }
+                slope/=n1;bend/=n2;
+                double change=total/(m+1)+.5*m*slope+(.25*m*m-mean)*bend;
+                f.GridGap+=Math.Max(-grid,Math.Min(grid,change));
+                f.GridSpeed=-hz*(slope+m*bend);f.GridSlowing=2*hz*hz*bend;
+                f.UsedSamples=m+1;
+                var delay=CrossingDelay(f.GridGap,f.GridSpeed,f.GridSlowing);
+                f.GridTime=f.At+delay;f.GridClosing=f.GridSpeed-f.GridSlowing*delay;
             }
             internal Forecast BeforeEntry(int hz,int quarter,double grid,out double inside){
                 int stride=640/hz;
@@ -212,6 +253,7 @@ namespace Tunek
                         last=new Forecast{Tick=j,At=at,Previous=prior,Outside=d,TwoPoint=secant,Fit=speed,
                             TwoPointTime=at+(d-40)/secant,FitTime=at+(d-40)/speed,Deceleration=slowing,
                             ChangingTime=at+delay,ChangingSpeed=speed-slowing*delay};
+                        Refit(track,hz,grid,ref last);
                     }
                     prior=d;
                 }
@@ -1005,7 +1047,8 @@ namespace Tunek
         }
         static double[][] BeforeEntryRows(){return ForecastRows(false);}
         static double[][] ChangingEntryRows(){return ForecastRows(true);}
-        static double[][] ForecastRows(bool changing){
+        static double[][] GridEntryRows(){return ForecastRows(true,true);}
+        static double[][] ForecastRows(bool changing,bool gridFit=false){
             var rows=new List<double[]>();
             foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
             foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
@@ -1022,6 +1065,14 @@ namespace Tunek
                     // approach. Only the scorer has the unrounded position.
                     double distanceError=(f.Outside-d)/f.Fit;
                     double rateError=(d-40)/f.Fit-(g.Entry-f.At);
+                    if(gridFit){
+                        if(!f.GridTime.HasValue)throw new Exception("No inward crossing in grid fixture");
+                        rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,f.At,f.Outside-40,
+                            f.Deceleration,f.CurvatureRadius,f.UsedSamples,f.GridGap,f.GridSpeed,f.GridSlowing,
+                            f.FitTime,f.ChangingTime.Value,f.GridTime.Value,g.Entry,
+                            f.ChangingSpeed.Value,f.GridClosing.Value,g.Closing});
+                        continue;
+                    }
                     if(changing){
                         if(!f.ChangingTime.HasValue)throw new Exception("No closing root in this fixture");
                         rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,f.At,f.Outside-40,
@@ -1036,7 +1087,35 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void GridEntryChecks(){
+            var rows=GridEntryRows();
+            int extended=0,better=0,worse=0;
+            double priorTime=0,nextTime=0,priorSpeed=0,nextSpeed=0;
+            foreach(var r in rows){
+                double dt=r[17]-r[7];
+                if(Math.Abs(r[12]-r[8])>r[4]+1e-10||r[11]>1+Math.Floor((r[7]-1.5)*r[5]+1e-8)||
+                    dt<=0||r[20]<=0||!Near((r[13]+r[20])*dt/2,r[12])||!Near(r[20]+r[14]*dt,r[13]))
+                    throw new Exception("Readout constraint");
+                if(r[11]>1+r[5]*.075){
+                    if(Math.Abs(r[9])>r[10])throw new Exception("Resolution");
+                    extended++;
+                }else if(r[17]!=r[16]||r[20]!=r[19])throw new Exception("Short fit changed");
+                if(r[4]!=.25)continue;
+                double a=Math.Abs(r[16]-r[18]),b=Math.Abs(r[17]-r[18]);
+                if(b<a)better++;
+                if(b>a)worse++;
+                priorTime+=a*a;nextTime+=b*b;
+                priorSpeed+=Math.Pow(r[19]-r[21],2);nextSpeed+=Math.Pow(r[20]-r[21],2);
+            }
+            Check(rows.Length==1440&&extended>0&&better*worse>0&&nextTime<priorTime&&nextSpeed<priorSpeed,
+                "Bulanık eğrilikte aynı kesitin önceki örnekleri toplam hatayı düşürüyor, bazı tahminler kötüleşiyor");
+            Check(Near(RoomTravel.MovingGate.CurvatureError(3,40,.25),800)&&
+                Near(RoomTravel.MovingGate.CurvatureError(6,80,.25),16000.0/21)&&
+                RoomTravel.MovingGate.CurvatureError(12,160,0)==0,
+                "Eğrilik sınırı iki ayrı konumun yuvarlama payını içeriyor");
+        }
         static void ChangingEntryChecks(){
+            GridEntryChecks();
             var sets=new Dictionary<double,double[]>();
             int worse=0,longer=0;
             var rows=ChangingEntryRows();

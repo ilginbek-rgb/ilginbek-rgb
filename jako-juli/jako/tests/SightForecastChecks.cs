@@ -1068,7 +1068,63 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] FailedOpeningRows(){
+            var rows=new List<double[]>();
+            // An ambiguous capture or a long gap breaks the first window.
+            // Deliver the failure and the next clear capture on either side
+            // of decode at 107. All delivery lags are below 2.5 seconds.
+            foreach(bool gap in new[]{false,true})foreach(bool late in new[]{false,true})
+            foreach(double cap in new[]{105.875,106,106.125,106.75,107})
+            foreach(bool present in new[]{false,true})for(int count=0;count<=2;count++){
+                var m=new SightForecast();
+                m.Start(-1,99,100,100,100,new int[0]);
+                m.Frame(101.5,NoClass,false);
+                if(!gap)m.Frame(103,NoClass,false);
+                var view=present?OneClass():NoClass;
+                if(late)m.Start(-2,106.375,106.75,107,gap?101.5:103,new int[0]);
+                m.Frame(104.75,NoClass,!gap);
+                m.Frame(cap,view,false);
+                if(!late)m.Start(-2,106.375,106.75,107,cap,present?new[]{41}:new int[0]);
+                bool open=m.Active;
+                m.Frame(108.5,count>0?OneClass():NoClass,false);
+                m.Frame(110.5,count>1?OneClass():NoClass,false);
+                m.Frame(113,NoClass,false);
+                rows.Add(new[]{gap?1.0:0,late?1:0,cap,present?1:0,count,open?1:0,
+                    m.Completed,m.Trials(41),m.Hits(41),m.Trials(42)});
+            }
+            return rows.ToArray();
+        }
+        static void FailedOpeningChecks(){
+            var rows=FailedOpeningRows();
+            foreach(var r in rows){
+                int eligible=r[2]>106?1:0;
+                int trials=r[3]==0&&r[4]!=1?eligible:0;
+                if(r[5]!=eligible||r[6]!=eligible||r[7]!=trials||r[8]!=(r[4]==2?trials:0)||r[9]!=eligible)
+                    throw new Exception("Abandoned window "+string.Join(" ",r));
+            }
+            Check(rows.Length==120,
+                "120 sırada yarım kalan gözlemin son karesi yeni ses için başlangıç sayılmıyor");
+            int recovered=0;
+            foreach(string mode in new[]{"later","expired","inside","clear","restart"}){
+                var m=TailOpening(false);
+                m.Frame(105.5,NoClass,true);
+                if(mode=="clear")m.Clear();
+                if(mode=="restart")m.Interrupt();
+                if(mode=="inside")m.Start(-2,105.625,105.75,105.875,105.875,new int[0]);
+                else m.Start(-2,106.125,106.75,107,105.75,new int[0]);
+                if(mode=="later"||mode=="expired"){
+                    m.Frame(106,NoClass,false);
+                    if(m.Active||!m.AwaitingOpening)throw new Exception("Stale delayed opening");
+                    if(mode=="expired")m.Expire(109.5);
+                    m.Frame(106.125,NoClass,false);
+                }
+                if(m.Active!=(mode!="expired"))throw new Exception("Opening reset "+mode);
+                recovered++;
+            }
+            Check(recovered==5,"Sonraki geçerli kare, süre aşımı, yeni seri ve kesinti sonrası erken ses ayrı tutuluyor");
+        }
         static void SuccessorChecks(){
+            FailedOpeningChecks();
             var rows=SuccessorRows();
             foreach(var r in rows){
                 int first=r[0]==2?1:0,trial=r[2]==0&&r[3]!=1?1:0;

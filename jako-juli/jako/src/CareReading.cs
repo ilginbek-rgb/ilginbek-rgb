@@ -167,8 +167,9 @@ namespace Tunek
                             a.Total,a.Peak,a.PeakToMean);
                         r.FootDetail+=string.Format(Tr,
                             "\nGöreli enerji modeli · Son 250 ms’de {0:0.#} birim · En yoğun 1 ms’de {1:0.#}"+
-                            "\nÖnceden devreden {2:0.#} · Sonraya kalan {3:0.#} birim",
-                            a.Spent,a.PeakCost,a.Carried,a.Deferred);
+                            "\nÖnceden devreden {2:0.#} · Ulaşmış atımlardan kalan {3:0.#} birim"+
+                            "\nİletimdeki atım {4} · Bekleyen toplam maliyet {5:0.#} birim",
+                            a.Spent,a.PeakCost,a.Carried,a.Deferred,a.InTransit,a.FutureCost);
                         r.FootDetail+=string.Format(Tr,
                             "\nEnerji yenileme varsayımı {0:0.#} birim/ms · En uzun kesintisiz açık {1} ms",
                             PlantarAfferents.SupplyPerMs*PlantarAfferents.Efficiency,a.LongestRun);

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Enerji yerine geldi ama iki sinyal hâlâ yoldaydı
+
+Model 502. milisaniyede harcadığı enerjinin tamamını yerine koydu. Bir milisaniye sonra rezerv yeniden azaldı. [Ayaklardan gelen iki sinyal henüz ulaşmamıştı](biology.tr.md#son-atımdan-sonra). Kaynak sürümündeki panel artık yoldaki atımları da bekleyen enerji maliyetine katıyor.
+
+Ayrıca [yanlışlıkla ikinci bir gözlem başlatabilen kareyi](research.tr.md#aynı-kare-hangi-sese-ait) bulduk ve [dala yaklaşırken daha eski konumları ne zaman hesaba katmanın yararlı olduğunu](research.tr.md#yaklaşmanın-ne-kadarını-hesaba-katmalı) inceledik. Ayrı bir kopyada yapay veriler kullandık. Canlı oturumlara ve kuşların kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · İki kare arasında kaybolan ses
 
 Aynı yapay verileri öğrenme kodundan iki kez geçirdik. Tek bir görüntü 750 milisaniye geç ulaştığında [ikinci sesle nesne arasında bağ kurma fırsatı kayboldu](research.tr.md#geciken-kare-ve-iki-ses). Sebebini iki gözlem arasındaki geçişte bulduk. Düzeltmeden sonra 54 karşılaştırmanın tamamında iki zamanlama da aynı sonucu verdi.

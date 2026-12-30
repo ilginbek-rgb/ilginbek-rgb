@@ -392,7 +392,100 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // An artificial cutoff in tonic emissions, not removal of a
+        // physical load. Project from each phase without mutating the replay.
+        static double[][] InFlightRows(){
+            var rows=new List<double[]>();
+            for(int pairs=1;pairs<=2;pairs++)for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var loads=new double[PlantarAfferents.Pads];
+                for(int j=0;j<pairs;j++){
+                    loads[j]=lag==0?.8:.6;loads[GripMemory.Pads+j]=.8;
+                }
+                var series=ArrivalSeries(pads,true,300);
+                var sparse=ArrivalSeries(pads,true,300);
+                var tight=ArrivalSeries(pads,true,112.5);
+                pads.Observe(0,loads);pads.Observe(.004,loads);
+                for(int j=0;j<pairs;j++)loads[j]=.8;
+                pads.Observe(.005,loads);pads.Observe(.125,loads);
+                pads.Observe(.25,loads);
+                series.Read(.25);sparse.Read(.25);tight.Read(.25);
+                pads.Observe(.375,loads);
+                for(int cut=494;cut<=500;cut++){
+                    double now=.001*cut;
+                    pads.Observe(now,loads);
+                    if(series.AfterEmissions(now,5)!=null)throw new Exception("Stale projection");
+                    double? due;
+                    var actual=series.Read(now,out due);
+                    var limited=tight.Read(now);
+                    var w=pads.TonicArrivals(now).Value;
+                    var projection=series.AfterEmissions(now,90);
+                    if(!ReferenceEquals(actual,projection[0])||!ReferenceEquals(actual,series.Read(now))||
+                        due!=w.Deferred*ReserveUnit||projection[90].UnreplenishedJ!=0)
+                        throw new Exception("Projection altered observation");
+                    if(cut==500){
+                        var b=sparse.Read(now);
+                        if(b.StoredJ!=actual.StoredJ||b.WaterChangeMg!=actual.WaterChangeMg||
+                            b.UnreplenishedJ!=actual.UnreplenishedJ)throw new Exception("Extra consumption");
+                        if(pairs==2&&lag==0){
+                            var test=tight.AfterEmissions(now,90);
+                            if(test[4]==null||test[5]!=null||test[90]!=null||tight.ShortfallMs.HasValue||
+                                !ReferenceEquals(limited,tight.Read(now)))throw new Exception("Projected capacity");
+                        }
+                    }
+                    for(int i=0;i<projection.Length;i++){
+                        var value=projection[i];
+                        rows.Add(new[]{(double)pairs,lag,cut,i,w.InTransit,w.Deferred,w.FutureCost,
+                            value.UnreplenishedJ/ReserveUnit,value.MinimumReserveJ.Value/ReserveUnit,
+                            (value.MetabolicJ.Value-2*value.Seconds)/ReserveUnit,
+                            value.StoredJ.Value,value.WaterChangeMg.Value});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void InFlightChecks(){
+            var rows=InFlightRows();
+            int pulses=0;double spent=0,debt=0,peak=0;
+            var costs=new double[600];
+            foreach(var r in rows){
+                int pairs=(int)r[0],lag=(int)r[1],cut=(int)r[2],i=(int)r[3];
+                if(i==0){
+                    pulses=0;spent=debt=peak=0;Array.Clear(costs,0,costs.Length);
+                    int travelling=0;
+                    for(int foot=0;foot<2;foot++)for(int t=3+foot*lag;t<=cut;t+=7){
+                        pulses+=pairs;
+                        if(t+3>cut)travelling+=pairs;
+                        costs[t]+=pairs;costs[t+3]+=pairs;
+                        costs[t+4]+=.5*pairs;costs[t+5]+=.5*pairs;
+                    }
+                    if(r[4]!=travelling||r[6]!=r[5]+2*travelling)throw new Exception("Delay line");
+                }
+                for(int j=i==0?1:cut+i;j<=cut+i;j++){
+                    peak=Math.Max(peak,debt+costs[j]);
+                    debt=costs[j]+Math.Max(0,debt-1.5);
+                    spent+=costs[j];
+                }
+                double gross=(spent-debt)/.75;
+                if(i==0&&3*pulses!=spent+r[6]||r[7]!=debt||r[8]!=peak||!Near(r[9],gross)||
+                    !Near(r[10],.00075*(cut+i)+(gross+debt)*ReserveUnit)||
+                    !Near(r[11],gross*ReserveUnit/8))throw new Exception("Delayed cost "+string.Join(" ",r));
+            }
+            Check(rows.Length==2548,"2.548 hesapta yoldaki atımlar, varış harcaması ve enerji yenilemesi ayrı izleniyor");
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];load[0]=.8;
+            var unsupported=SeriesFor(pads,false,true);
+            var series=ArrivalSeries(pads,false,300);
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            unsupported.Read(.25);series.Read(.25);
+            bool ok=unsupported.AfterEmissions(.25,10)==null&&series.AfterEmissions(.38,10)==null&&
+                series.AfterEmissions(.25,10)[10].UnreplenishedJ==0;
+            pads.Clear();pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            Check(ok&&series.AfterEmissions(.25,10)==null,
+                "Gözlem boşluğu veya yeni seri sessizlik sayılmıyor, bilinmeyen sinaps maliyeti uydurulmuyor");
+        }
         static void SupplyChecks(){
+            InFlightChecks();
             var rows=SupplyRows();
             int peakChanged=0,timeChanged=0,fuelChanged=0;
             foreach(var r in rows){

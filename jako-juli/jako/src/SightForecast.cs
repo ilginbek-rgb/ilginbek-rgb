@@ -450,11 +450,16 @@ namespace Tunek
             internal double Clip,AcousticEnd,Decoded;
         }
         Successor following;
+        // A broken observation contributes no counts, but its final
+        // capture cannot become the opening of a later independent sound.
+        double failedEnd=double.NegativeInfinity;
         internal void Interrupt(){
             following=default(Successor);
             BreakSequence();
+            failedEnd=double.NegativeInfinity;
         }
         void BreakSequence(){
+            if(Active)failedEnd=end;
             for(int k=1;k<Kinds;k++)sequence[k].Break();
             Array.Clear(runs,0,runs.Length);Array.Clear(priorRuns,0,priorRuns.Length);
             Array.Clear(scenes,0,scenes.Length);runWords.Clear();lastOpening=0;
@@ -505,7 +510,12 @@ namespace Tunek
                 VisualClock.By(acousticEnd,decoded)&&!VisualClock.By(timingMiddle,decoded);
             word=number;
             DirectBlend.Begin();DistantBlend.Begin();
-            SetOpening(capture,visible!=null);
+            // Match the queued path even if the invalid frame reached us
+            // before decode. Do not reserve unused time for a new sound
+            // already inside an abandoned interval.
+            if(!VisualClock.By(clipStart,failedEnd)&&VisualClock.By(capture,failedEnd))
+                SetOpening(failedEnd,false);
+            else SetOpening(capture,visible!=null);
             if(Active)foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
             History[] prior;
             if(!learned.TryGetValue(number,out prior))return;
@@ -588,6 +598,7 @@ namespace Tunek
         }
         void Accept(double captured,RoomItem[] items,bool unresolved){
             if((!Active&&!AwaitingOpening)||!SensoryTrace.Finite(captured)||captured<=through)return;
+            if(AwaitingOpening&&through==failedEnd&&VisualClock.By(captured,failedEnd))return;
             // Captures arrive in increasing order and have passed the
             // exclusive camera delay limit. An earlier ambiguity may be
             // superseded only by a newer image taken no later than decode.

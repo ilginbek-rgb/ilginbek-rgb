@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Volle Reserve und zwei Signale unterwegs
+
+Bei 502 ms hatte das Modell die verbrauchte Energie vollständig ersetzt. Eine Millisekunde später sank die Reserve wieder. [Zwei Signale aus den Füßen waren noch unterwegs](biology.de.md#nach-dem-letzten-impuls). Die Anzeige in der neuen Version berücksichtigt jetzt auch deren künftigen Energiebedarf.
+
+Wir fanden außerdem [ein Bild, das irrtümlich eine zweite Beobachtung eröffnen konnte](research.de.md#welcher-laut-darf-das-bild-nutzen), und untersuchten, [wann ältere Positionen beim Anflug helfen](research.de.md#wie-viel-vom-anflug-zählt). Wir verwendeten künstliche Daten in einer separaten Kopie. Die laufenden Sitzungen und die Entscheidungen der Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Der Laut zwischen zwei Bildern
 
 Wir ließen den Lernalgorithmus zweimal dieselbe künstliche Folge verarbeiten. Als ein Bild 750 ms später eintraf, [ging die Gelegenheit verloren, den zweiten Laut mit einem Objekt zu verbinden](research.de.md#zwei-laute-und-ein-verspätetes-bild). Die Ursache lag im Übergang zwischen den Beobachtungen. Jetzt liefern beide Zeitfolgen in 54 Vergleichen dasselbe Ergebnis.

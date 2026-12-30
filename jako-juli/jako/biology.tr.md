@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son atımdan sonra
+
+Modelde ayak duyusundan 500. milisaniyeden sonra yeni atım gelmediğini varsayalım. Aşağıdaki örnekte her ayakta bir etkin temas noktası var. 502. milisaniyede enerji rezervi dolu, ancak iki atım hâlâ yolda. İkisi de 503. milisaniyede ulaşıyor. 506. milisaniyede hem bekleyen harcama hem de yerine konacak enerji sıfıra iniyor.
+
+![502. milisaniyede rezerv dolu, dört birim harcama bekliyor. 503. milisaniyede iki birim harcanmış durumda.](in-transit.svg)
+
+**A** daha önce gönderilmiş sinyallerin ilerideki maliyetini, **B** harcanmış ve henüz yerine konmamış enerjiyi gösteriyor. İkisi aynı göreli birimi kullanıyor. Bu kaynaktan derlenen sürümde, paneldeki [ayak teması satırının](src/CareWindow.cs#L200-L201) üzerine gelince yoldaki atım sayısı ve bunları içeren [bekleyen toplam maliyet](src/CareReading.cs) görünüyor. [Ayrı hesap](src/HeatWaterBalance.cs) yeni atım üretilmediğini varsayıyor. Ölçümün kesilmesi bu varsayımı doğrulamaz.
+
+Dört örüntünün her birinde yeni atım üretiminin 494 ile 500. milisaniyeler arasında yedi farklı anda son bulduğunu varsaydık. Tabloda sonuncusunu gösteriyoruz. Tüm hesaplar sıfırıncı milisaniyede başlıyor. Bir göreli birim 1/4096 J/kg değerine karşılık geliyor. Model her milisaniyede temel ihtiyacın üstünde en fazla iki birimi önceki harcamayı %75 verimle karşılamak için kullanabiliyor.
+
+| Her ayakta etkin temas noktası | Zaman farkı | Son dolum | 580 ms’de depolanan ısı (J/kg) | 580 ms’de net su (mg/kg) |
+|---|---:|---:|---:|---:|
+| 1 | 0 ms | 506 ms | 0,57563 | +0,01758 |
+| 1 | 1 ms | 506 ms | 0,57465 | +0,01746 |
+| 2 | 0 ms | 580 ms | 0,71625 | +0,03516 |
+| 2 | 1 ms | 576 ms | 0,71430 | +0,03491 |
+
+İki ayakta ikişer nokta eşzamanlı çalıştığında gereken en yüksek rezerv, son atım gönderildikten **sonra** 112,5 birimden 113’e çıktı. Tek ayağı 1 milisaniye kaydırmak o ayaktaki her etkin noktanın bir atımını sürenin dışına taşıdı. Böylece iki örnekteki toplam iş de değişti. [`-InFlight` ile 28 senaryodaki 2.548 ölçümü incele](tests/Measure-Release.ps1).
+
+[Sinir uçlarında yapılan ATP ölçümleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) etkinlik ile yerel enerji üretimi arasında ilişki gösteriyor. [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) metabolik ısı ve buharlaşmayla soğuma birlikte ölçüldü. Buradaki 3 milisaniyelik iletim süresi, maliyetler, yenilenme hızı ve ısı ile suya dönüşüm katsayıları sayısal varsayımlar. Bu değerler bir Afrika grisinin ne kadar sürede toparlandığını göstermiyor.
+
 ## Enerjiyi yenilemek ne kadar sürüyor?
 
 [Ayak basıncı modelinde](src/PlantarAfferents.cs) bir ayaktan gelen sinyalleri 1 milisaniye kaydırınca gereken en yüksek rezerv 3 birimden 2,5 birime düştü. Buna karşılık, sonunda hâlâ enerji açığı kalan en uzun ardışık ölçüm dizisi 3 milisaniyeden 6 milisaniyeye çıktı. [İzleme paneli](src/CareReading.cs) son 250 milisaniyedeki bu süreyi gösteriyor.

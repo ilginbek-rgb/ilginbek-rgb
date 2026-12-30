@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach dem letzten Impuls
+
+Angenommen, die simulierten Sensoren an den Füßen senden nach 500 ms keine neuen Impulse. Im Beispiel ist an jedem Fuß ein Ballen aktiv. Bei 502 ms ist die Reserve voll, aber zwei Impulse sind noch unterwegs. Beide treffen bei 503 ms ein. Bei 506 ms gehen sowohl die ausstehenden Kosten als auch die noch zu ersetzende Energie auf null zurück.
+
+![Bei 502 ms ist die Reserve voll und vier Einheiten stehen noch aus. Bei 503 ms sind zwei Einheiten verbraucht.](in-transit.svg)
+
+**A** zeigt die künftigen Kosten bereits gesendeter Signale. **B** zeigt die verbrauchte und noch nicht ersetzte Energie. Beide verwenden dieselbe relative Einheit. In einer aus diesem Quellcode erstellten Version zeigt ein Mauszeiger über der [Zeile zum Fußkontakt](src/CareWindow.cs#L200-L201) die Zahl der noch unterwegs befindlichen Impulse und die [ausstehenden Gesamtkosten](src/CareReading.cs). Die [separate Vorausberechnung](src/HeatWaterBalance.cs) setzt voraus, dass keine weiteren Impulse entstehen. Eine Messlücke belegt das nicht.
+
+Für jedes der vier Muster endete die Impulsbildung rechnerisch an sieben möglichen Zeitpunkten von 494 bis 500 ms. Die Tabelle zeigt den letzten dieser Fälle. Alle Bilanzen beginnen bei 0 ms. Eine relative Einheit entspricht 1/4096 J/kg. Pro Millisekunde stehen zusätzlich zum Grundbedarf bis zu zwei Einheiten zur Verfügung, um frühere Ausgaben mit 75 % Wirkungsgrad zu ersetzen.
+
+| Aktive Ballen je Fuß | Versatz | Letzte Auffüllung | Gespeicherte Wärme bei 580 ms (J/kg) | Nettowasser bei 580 ms (mg/kg) |
+|---|---:|---:|---:|---:|
+| 1 | 0 ms | 506 ms | 0,57563 | +0,01758 |
+| 1 | 1 ms | 506 ms | 0,57465 | +0,01746 |
+| 2 | 0 ms | 580 ms | 0,71625 | +0,03516 |
+| 2 | 1 ms | 576 ms | 0,71430 | +0,03491 |
+
+Bei zwei synchron aktiven Ballen je Fuß stieg der Spitzenbedarf erst **nach** dem letzten Impuls von 112,5 auf 113 Einheiten. Ein Versatz um 1 ms verschob an einem Fuß je einen Impuls pro aktivem Ballen über die Zeitgrenze hinaus. Die gesamte Arbeit unterschied sich dadurch. [2.548 Messwerte für 28 Fälle mit `-InFlight` ausgeben](tests/Measure-Release.ps1).
+
+[Präsynaptische ATP-Messungen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) zeigen einen Zusammenhang zwischen Aktivität und lokaler Energieversorgung. Bei [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechselwärme und Verdunstungskühlung gemeinsam untersucht. Unsere Annahmen zu 3 ms Laufzeit, Kosten, Nachschub sowie Wärme und Wasser dienen der Rechnung. Sie erlauben keine Aussage über die Erholungsdauer eines Graupapageis.
+
 ## Wie lange dauert das Auffüllen?
 
 Im [Fußdruckmodell](src/PlantarAfferents.cs) sank der höchste Reservebedarf von 3 auf 2,5 relative Einheiten, als wir die Signale eines Fußes um 1 ms versetzten. Gleichzeitig verdoppelte sich die längste Folge von Zeitschritten mit ausstehendem Ausgleich von 3 auf 6. Die [Anzeige](src/CareReading.cs) zeigt diese Dauer innerhalb der letzten 250 ms.

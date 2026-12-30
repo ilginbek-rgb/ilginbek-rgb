@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A full reserve with two signals still on the way
+
+At 502 ms the model had replaced everything it had spent. One millisecond later the balance fell again. [Two signals from the feet were still travelling](biology.md#after-the-last-impulse). The source now shows how many are in transit and how much energy they will still cost.
+
+We also found [a frame that could wrongly open a second observation](research.md#which-sound-can-use-this-frame) and tested [when to use a longer stretch of the approach](research.md#how-much-of-the-approach-to-use). These checks used an isolated build with synthetic inputs. The running birds and their decisions were untouched.
+
 ## 30 December 2026 · The sound that slipped between two images
 
 We ran the same synthetic sequence through the learning code twice. When one image arrived 750 ms later, [a whole opportunity to link the second sound to an object disappeared](research.md#two-sounds-and-a-late-image). We traced the loss to the handoff between observations. Both timings now give the same result in 54 paired examples.
