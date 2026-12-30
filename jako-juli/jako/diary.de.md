@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Eine Millisekunde Unterschied
+
+Zwei simulierte Kontakte waren während der ersten 17 ms identisch. Bei 18 ms belasteten wir zwei Stellen einer Zehe im ersten Durchlauf mit **0,463**, im zweiten mit **0,464**. Der erste Impuls im Kanal für steigenden Druck kam einmal bei 22 ms und einmal bei 21 ms.
+
+Konnte Jakos Sinnesmodell vor dieser Messung wissen, welcher Fall eintreten würde? Die [neue Anzeige](biology.de.md#wann-macht-der-nächste-druckwert-einen-unterschied) lässt den vierten Schritt offen, wenn beide Ergebnisse möglich sind. Für Kontakte mit einem beweglichen Ast prüften wir auch die [Signalkosten](research.de.md#welche-kosten-lassen-sich-im-vierten-schritt-eingrenzen). Die Vögel in der laufenden Sitzung erhielten weder Reize noch Bewegungsbefehle.
+
 ## 30. Dezember 2026 · Eine Zelle kann auch nach dem letzten Eingang feuern
 
 Bei 48 von 128 simulierten Kontakten fehlte nach 19 ms noch die erste Antwort des zweiten Fußes. Es war kein neues Signal mehr unterwegs. Trotzdem feuerte die Relaiszelle in **32** dieser 48 Fälle innerhalb der nächsten drei Millisekunden. Frühere Eingänge wirkten noch nach.

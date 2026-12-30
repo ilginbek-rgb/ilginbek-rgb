@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Kosten lassen sich im vierten Schritt eingrenzen?
+
+Den [Vergleich am beweglichen Ast](tests/Measure-SupportEdge.ps1) mit `-Fourth` ausführen. Für 4.770 Fälle mit möglicher Änderung des Anflugtempos nach der ersten Schätzung untersuchten wir beide Grenzen der Annäherungsgeschwindigkeit. Wir hielten die Eingabe bei 16 ms an, berechneten die Grenzen und gaben erst dann den nächsten Lastwert ein. Jede Zeile umfasst 9.540 berechnete Grenzwerte. Manche Geschwindigkeiten sind möglicherweise unerreichbar.
+
+| Lastdauer | Erster Impuls bis 19 ms | Erster Impuls bei 20 ms | Später | Keiner bis 128 ms | Teilkosten unbestimmt |
+|---:|---:|---:|---:|---:|---:|
+| 8 ms | 7.780 | 210 | 140 | 1.410 | 280 |
+| 16 ms | 60 | 1.680 | 5.760 | 2.040 | 1.080 |
+| 32 ms | 0 | 0 | 4.890 | 4.650 | 0 |
+
+Für alle **20.780** Fälle ohne ersten Impuls nach 19 ms ließ sich bestimmen, ob er bei 20 ms auftreten würde. Das separate Beispiel mit zwei Kontaktstellen zeigt die Grenze dieser Sicherheit.
+
+Die letzte Spalte zählt sämtliche Grenzwerte, bei denen die Summe aus [drei Kostenanteilen](src/HeatWaterBalance.cs) noch offen war. Wir bewerteten Aussendungen bei 17 ms, deren Ankunft bei 20 ms und Relaisimpulse bei 20 ms mit 1, 2 und 0,5 relativen Einheiten. Auch die Kanäle für anhaltenden und fallenden Druck zählen mit. Frühere Ankünfte und Aussendungen in den Zwischenschritten haben eigene Kosten. Die Kanalgrenzen können zusammen einen größeren Bereich ergeben, als mit einer einzelnen Last erreichbar ist.
+
+[Bei Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) wurden Kräfte an Sitzstangen gemessen. In unserer Rechnung blieben mechanische Wärme und das Wasseräquivalent für die Kühlung je Geschwindigkeitsgrenze gleich. Den relativen Signalkosten ist kein Gegenwert in Joule oder Wasser zugeordnet.
+
 ## Welcher Teil der Signalkosten steht bereits fest?
 
 [Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) mit `-Committed` ausführen und über `-ChecksFolder` das Verzeichnis der separaten Testversion angeben. Wir lasen jeden der 128 Kontakte zu sieben Zeitpunkten ab und vertauschten dann die Füße. Die Ergebnisse stimmten überein. Die Tabelle zeigt den mittleren quadratischen Fehler für die Wahrscheinlichkeit eines ersten Impulses im Kanal für steigenden Druck bis zum Ende der 125 ms. Nur Fälle mit beiden Schätzungen gehen in den Vergleich ein. Kleinere Werte sind besser.

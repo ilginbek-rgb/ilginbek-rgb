@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A one millisecond difference
+
+Two simulated contacts were identical through 17 ms. At 18 ms we changed the load on two small areas of a toe from **0.463** in one replay to **0.464** in the other. The first rising pressure response came at 22 ms in one case and 21 ms in the other.
+
+Could Jako’s sensory model have known which would happen before that measurement? [The new readout](biology.md#when-does-the-next-pressure-reading-matter) leaves the fourth step open when both outcomes are possible. We also [checked the cost of the signals](research.md#which-costs-can-we-bound-at-the-fourth-step) during simulated contact with a moving perch. No live bird received a stimulus or a movement command.
+
 ## 30 December 2026 · A pulse can arrive after the queue empties
 
 At 19 ms, 48 of 128 simulated contacts were still waiting for the second foot’s first response. No new signals were on their way. Yet in **32** of those 48, the relay fired in the next three milliseconds. The effect of earlier arrivals was still present.

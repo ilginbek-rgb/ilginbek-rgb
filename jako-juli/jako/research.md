@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which costs can we bound at the fourth step?
+
+[Run the moving perch comparison](tests/Measure-SupportEdge.ps1) with `-Fourth`. We took both closing speed limits for each of 4,770 cases in which the approach could change after prediction. We stopped the input at 16 ms, calculated the limits, then supplied the next load. Each row describes 9,540 calculated endpoints. Some speed limits may be unreachable.
+
+| Load duration | First pulse by 19 ms | First at 20 ms | Later | None through 128 ms | Partial cost uncertain |
+|---:|---:|---:|---:|---:|---:|
+| 8 ms | 7,780 | 210 | 140 | 1,410 | 280 |
+| 16 ms | 60 | 1,680 | 5,760 | 2,040 | 1,080 |
+| 32 ms | 0 | 0 | 4,890 | 4,650 | 0 |
+
+Across the **20,780** endpoints still awaiting a first pulse after 19 ms, the model resolved whether one would occur at 20 ms in every case. The separate two pad example shows where that certainty ends.
+
+The last column counts all endpoints where [three cost terms](src/HeatWaterBalance.cs) could still vary. We counted emissions at 17 ms, their arrivals at 20 ms and relay pulses at 20 ms, priced at 1, 2 and 0.5 relative units. This includes sustained and falling pressure channels. Earlier arrivals and intervening emissions have separate costs. Channel bounds can be wider than what a single load can produce.
+
+[Pacific parrotlet landing experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured forces on perches. In our calculation, mechanical heat and its cooling water equivalent stayed fixed for each speed limit. Relative signal costs have no assigned conversion to joules or water.
+
 ## What is already in the signal cost?
 
 Run [Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) with `-Committed` and `-ChecksFolder` pointing to the test build. We read each of 128 contacts seven times, then swapped the feet. Results matched. The table gives mean squared error for a first rising pulse by 125 ms. Only trials where both methods produced an estimate enter the comparison. A lower value is better.

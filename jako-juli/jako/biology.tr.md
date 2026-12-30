@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sıradaki basınç ölçümü ne zaman fark yaratır?
+
+Bir sonraki milisaniyede çıkacak sinyal üç milisaniye sonra aktarma hücresine ulaşabilir. [Duyu modeli](src/PlantarAfferents.cs) yeni ölçüm gelmeden her basınç algılayıcısının kopyasında mümkün olan en düşük ve en yüksek yükü deniyor. Sinyalleri mevcut sinapslardan geçiriyor. İki kopyada da aktarma hücresinin durumu dördüncü adıma kadar aynı kalıyor.
+
+[Panel](src/CareReading.cs) dördüncü adımda atımın kesin olduğu, mümkün olmadığı ve yeni basınca bağlı olduğu durumları ayırıyor. Dördüncü adımın sessiz geçeceği kesinse [bellek](src/ToeSequence.cs) geçmiş gözlemleri bir milisaniye daha daraltabiliyor. İki sonuç da mümkünse yalnızca ilk üç adımı bilinen süreye katıyor. Tahminler gözlem olarak kaydedilmiyor. Dördüncü adımdan sonra hücreler farklı anlarda sıfırlanabildiğinden aynı hesap ileriye taşınmıyor.
+
+![18. ms’de iki noktaya uygulanan yük değiştiğinde 464 örnekte ilk atım 22. ms’de, 537 örnekte 21. ms’de geldi.](pressure-step.svg)
+
+[Grafiği yeniden hesaplamak](tests/Measure-FourthPressure.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. İki temas noktası yüksüz başlıyor. 1–17. adımlarda yük 0,4. 18. adımda eşit aralıklı 1.001 değerden biri uygulanıyor, ardından yük sıfırlanıyor. Yatay eksen 0 ile 1 arasındaki yükü, dikey eksen aktarma hücresinin ilk atım zamanını gösteriyor. İki grupta da yanıt geldi.
+
+[Pepperberg’in deneyinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) Alex, karşılaştırılan özelliklerden hiçbirinin iki nesnede ortak olmadığını bildirebiliyordu. *The Alex Studies* kitabındaki bir ayrımı gözlemlerin değerlendirmesine uyarladık. Henüz gelmemiş bir yanıtla, ölçüm süresi boyunca hiç yanıt alınmamasını ayrı tutuyoruz. [Ördek gagasından alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/36607222/) başka bir tür ve dokuda mekanik değişim sırasında oluşan sinir atımlarını gösteriyor. Buradaki üç milisaniyelik gecikme ve yük ölçeği sayısal varsayımlar.
+
 ## Hücrenin yanıtını ne kadar önceden hesaplayabiliriz?
 
 Modelde bir atımın sonraki hücreye ulaşması üç adım sürüyor. 14. adımın sonunda, ilk yeni sinyal en erken 15. adımda çıkıp 18. adımda ulaşabilir. Bu yüzden 15–17. adımları hesaplamak için [aktarma hücresinin kopyasına](src/PlantarAfferents.cs) yoldaki sinyaller, önceki atımlardan kalan iletkenlik, zar gerilimi ve toparlanma süresi yetiyor. Hesap, ölçümün kesintisiz süreceğini varsayıyor.

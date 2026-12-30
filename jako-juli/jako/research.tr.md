@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dördüncü adımda hangi maliyetlerin sınırını hesaplayabiliriz?
+
+[Hareketli dal karşılaştırmasını](tests/Measure-SupportEdge.ps1) `-Fourth` ile çalıştırın. Yaklaşmanın ilk tahminden sonra değişebildiği 4.770 durumun her birinde bağıl hızın iki sınırını aldık. 16. ms’de veri girişini durdurduk, sınırları hesapladık ve sonra yeni yükü uyguladık. Her satır 9.540 hesaplanmış uç değeri kapsıyor. Bazı hız sınırlarına fiziksel olarak ulaşılamayabilir.
+
+| Yük süresi | 19. ms sonuna kadar | İlk atım 20. ms’de | Daha sonra | 128 ms boyunca yok | Kısmi maliyet belirsiz |
+|---:|---:|---:|---:|---:|---:|
+| 8 ms | 7.780 | 210 | 140 | 1.410 | 280 |
+| 16 ms | 60 | 1.680 | 5.760 | 2.040 | 1.080 |
+| 32 ms | 0 | 0 | 4.890 | 4.650 | 0 |
+
+19. ms sonunda ilk atımı hâlâ bekleyen **20.780** örneğin tümünde model 20. ms’de atım olup olmayacağını belirleyebildi. İki temas noktalı ayrı örnek bu kesinliğin nerede sona erdiğini gösteriyor.
+
+Son sütun, [üç maliyet kaleminin](src/HeatWaterBalance.cs) toplamı henüz kesinleşmeyen tüm uç değerleri sayıyor. 17. ms’de çıkan sinyalleri, bunların 20. ms’deki varışlarını ve 20. ms’deki aktarma atımlarını sırasıyla 1, 2 ve 0,5 göreli birimle hesapladık. Sürekli ve azalan basınç kanalları da dahil. Önceki varışların ve ara adımlardaki gönderimlerin maliyeti ayrı. Kanal sınırlarının toplamı, tek bir yükle ulaşılabilecek aralıktan geniş olabilir.
+
+[Pasifik papağancıklarının konma deneylerinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) tüneklerdeki kuvvetler ölçüldü. Bizim hesabımızda mekanik ısı ve soğutma için su eşdeğeri her hız sınırında sabit kaldı. Göreli sinyal maliyetlerine jul veya su karşılığı vermedik.
+
 ## Sinyal maliyetinin ne kadarı şimdiden belli?
 
 [Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) dosyasını `-Committed` ile çalıştırın ve `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. 128 temasın her birini yedi anda okuduk, sonra ayakların yerini değiştirdik. Sonuçlar aynı çıktı. Tablo, ilk artış atımının 125. ms sonuna kadar gelme olasılığı için ortalama karesel hatayı gösteriyor. Yalnız iki yöntemin de tahmin verdiği örnekler karşılaştırıldı. Düşük değer daha iyi.

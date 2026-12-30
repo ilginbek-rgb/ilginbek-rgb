@@ -516,7 +516,7 @@ namespace Tunek
             // A detached relay calculation can rule out a first pulse
             // over a known prefix. Never write that prefix into memory.
             internal Outlook? AfterQuiet(int prefix){
-                if(prefix<0||prefix>PlantarAfferents.DelayMs)throw new ArgumentOutOfRangeException("prefix");
+                if(prefix<0||prefix>PlantarAfferents.DelayMs+1)throw new ArgumentOutOfRangeException("prefix");
                 if(remaining==0||first!=0||transit<0)return null;
                 int age=HorizonMs-remaining;
                 if(age<held||prefix>=remaining)return null;

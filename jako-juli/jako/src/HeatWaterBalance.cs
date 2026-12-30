@@ -638,6 +638,14 @@ namespace Tunek
         internal static FootDemand CommittedDemand(PlantarAfferents.RelayPrefix prefix){
             return new FootDemand{Arrived=prefix.Arrivals,CarriedIn=prefix.Arrivals,Relayed=prefix.Pulses};
         }
+        // Three entries only: the next emissions, their arrivals after
+        // the delay, and relay pulses on that arrival tick. Intermediate
+        // emissions and the earlier committed work are separate.
+        internal static FootDemand FourthDemand(PlantarAfferents.FourthRange range,bool upper){
+            int count=upper?range.MaxArrivals:range.MinArrivals;
+            return new FootDemand{Emitted=count,Arrived=count,
+                Relayed=upper?range.MaxPulses:range.MinPulses};
+        }
         internal struct ChangeDemand {
             internal FootDemand Left,Right;
             internal long EndMs;

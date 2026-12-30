@@ -405,11 +405,16 @@ namespace Tunek
             if(p.Support==0)line+=" · Benzer geçmiş yok";
             else line+=string.Format(Tr,"\nYalnız geçmişle ({0} gözlem) · Sonraki {1} ms içinde {2:P1} · 125. ms sonuna kadar {3:P1}",
                 p.Support,p.NearMs,p.Near,p.ByEnd);
-            var projection=pads.ProjectUpcoming();
+            var projection=pads.ProjectWithBounds();
             if(!projection.HasValue)return line;
             var q=projection.Value;
             line+=string.Format(Tr,"\nMevcut sinyallerle sonraki {0} ms · {1}",p.NearMs,
                 q.Prefix.FirstMs==0?"Artış atımı yok":q.Prefix.FirstMs+" ms sonra ilk artış atımı");
+            if(q.Fourth.HasValue){
+                var edge=q.Fourth.Value;
+                line+=" · 4. adımda "+(edge.RequiredRising!=0?"artış atımı var":
+                    edge.PossibleRising==0?"artış atımı yok":"atım yeni basınca bağlı");
+            }
             if(q.LaterSupport.HasValue)line+=q.ByEnd.HasValue?
                 string.Format(Tr," · Kalan {0} örnekle 125. ms sonuna kadar {1:P1}",q.LaterSupport,q.ByEnd):
                 " · Kalan süre için örnek yok";

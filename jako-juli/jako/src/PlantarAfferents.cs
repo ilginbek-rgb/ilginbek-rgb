@@ -200,12 +200,61 @@ namespace Tunek
             }
             return result;
         }
+        // The first step that can depend on unseen pressure. At that
+        // point every earlier relay reset is shared by all continuations.
+        // Do not iterate these endpoint bounds past the first new arrival.
+        internal struct FourthRange {
+            internal int MinArrivals,MaxArrivals,MinPulses,MaxPulses;
+            internal int RequiredRising,PossibleRising;
+        }
+        bool NextEmission(int pad,int channel,double pressure){
+            double skin=strain[pad],slow=reference[pad];
+            Deform(pressure,ref skin,ref slow);
+            var cell=sensors[pad*Channels+channel];
+            return cell.StepCurrent(PadDrive(channel,skin,slow));
+        }
+        bool FourthPulse(int digit,int channel,double pressure,out int count){
+            int pad=3*digit,k=pad*Channels+channel;
+            var a=terminals[k];var b=terminals[k+Channels];var c=terminals[k+2*Channels];
+            var cell=relay[digit*Channels+channel];
+            bool x=NextEmission(pad,channel,pressure),y=NextEmission(pad+1,channel,pressure),
+                z=NextEmission(pad+2,channel,pressure);
+            count=(x?1:0)+(y?1:0)+(z?1:0);
+            bool pulse=false;
+            for(int i=0;i<=DelayMs;i++){
+                a.Advance(i==0&&x);b.Advance(i==0&&y);c.Advance(i==0&&z);
+                pulse=cell.StepCurrent(a.Conductance+b.Conductance+c.Conductance);
+            }
+            return pulse;
+        }
+        internal FourthRange? FourthStep(int foot){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            if(!valid||ElapsedMs<DelayMs)return null;
+            var result=new FourthRange();
+            for(int d=0;d<Toes;d++)for(int c=0;c<3;c++){
+                // Tonic and rising drive increase with load. Falling
+                // drive decreases. Totals are conservative outer bounds.
+                int low,high,digit=foot*Toes+d;
+                bool required=FourthPulse(digit,c,c==2?1:0,out low);
+                bool possible=FourthPulse(digit,c,c==2?0:1,out high);
+                result.MinArrivals+=low;result.MaxArrivals+=high;
+                if(required)result.MinPulses++;
+                if(possible)result.MaxPulses++;
+                if(c!=1)continue;
+                if(required)result.RequiredRising|=1<<d;
+                if(possible)result.PossibleRising|=1<<d;
+            }
+            return result;
+        }
         internal struct RelayOutlook {
+            internal FourthRange? Fourth;
             internal RelayPrefix Prefix;
             internal long? LaterSupport;
             internal double? ByEnd;
         }
-        internal RelayOutlook? ProjectUpcoming(){
+        internal RelayOutlook? ProjectUpcoming(){return Project(false);}
+        internal RelayOutlook? ProjectWithBounds(){return Project(true);}
+        RelayOutlook? Project(bool includeFourth){
             var now=Opposite.Upcoming();
             if(!now.HasValue)return null;
             var o=now.Value;
@@ -215,7 +264,17 @@ namespace Tunek
             if(result.Prefix.FirstMs!=0)result.ByEnd=1;
             else if(o.Elapsed+o.NearMs==ToeSequence.HorizonMs)result.ByEnd=0;
             else{
-                var later=Opposite.AfterQuiet(o.NearMs).Value;
+                int quiet=o.NearMs;
+                if(includeFourth){
+                    result.Fourth=FourthStep(o.Foot);
+                    var edge=result.Fourth.Value;
+                    if(edge.RequiredRising!=0){result.ByEnd=1;return result;}
+                    if(edge.PossibleRising==0){
+                        quiet++;
+                        if(o.Elapsed+quiet==ToeSequence.HorizonMs){result.ByEnd=0;return result;}
+                    }
+                }
+                var later=Opposite.AfterQuiet(quiet).Value;
                 result.LaterSupport=later.Support;
                 result.ByEnd=later.ByEnd;
             }

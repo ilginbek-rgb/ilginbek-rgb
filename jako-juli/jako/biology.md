@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When does the next pressure reading matter?
+
+A signal emitted in the next millisecond can reach a relay three milliseconds later. Before taking that measurement, the [sensor model](src/PlantarAfferents.cs) tries the lowest and highest allowed loads on a copy of each pressure sensor. It follows the signals through the existing synapses. Both copies share the same relay state until the fourth step.
+
+The [panel](src/CareReading.cs) distinguishes a pulse that must occur, one that cannot occur and one that depends on the next load. If the fourth step must be quiet, [memory](src/ToeSequence.cs) can narrow the comparison by another millisecond. If both outcomes remain possible, only the first three steps count as known. No prediction becomes a training observation. After the fourth step the two copies can have different reset times, so the same argument no longer applies.
+
+![Pressure on two pads at 18 ms. The first rising pulse came at 22 ms for 464 inputs and 21 ms for 537 inputs.](pressure-step.svg)
+
+[Replay the curve](tests/Measure-FourthPressure.ps1) with `-ChecksFolder` pointing to an isolated test build. Two pads start unloaded, carry 0.4 at steps 1–17, take one of 1,001 equally spaced loads at step 18 and then return to zero. The horizontal axis is normalized load. The vertical axis gives the time of the first pulse at the relay. Both groups eventually responded.
+
+In [Pepperberg’s experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), Alex could report when two objects shared none of the attributes being compared. We use a related distinction from *The Alex Studies* when scoring observations. A response that has yet to arrive differs from a completed observation with no response. [Duck bill recordings](https://pubmed.ncbi.nlm.nih.gov/36607222/) document firing during mechanical changes in another species and tissue. The three millisecond delay and the load scale here are numerical assumptions.
+
 ## How long can the relay run ahead?
 
 In this model a new pulse takes three steps to reach the next cell. From the end of step 14, the earliest new emission is at step 15 and the earliest it can arrive is step 18. For steps 15–17 a [copy of the relay](src/PlantarAfferents.cs) can use just the pulses in transit, residual conductance, membrane voltage and recovery time. The calculation assumes the stream continues.

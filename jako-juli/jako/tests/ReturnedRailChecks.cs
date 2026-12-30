@@ -2296,7 +2296,114 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A common read time, fixed before examining any of the pulses.
+        // Bounds get no part of the future pressure waveform.
+        static double[][] FourthRows(){
+            var rows=new List<double[]>();
+            var seen=new Dictionary<Tuple<int,double>,double[]>();
+            foreach(var r in EntryPulseRows()){
+                int ms=(int)r[2];double speed=r[3];
+                var key=Tuple.Create(ms,speed);
+                double[] x;
+                if(!seen.TryGetValue(key,out x)){
+                    var hit=HeatWaterBalance.FreeCapture.Impact(speed,-.15,1,0,.25,2);
+                    var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                    p.Observe(0,input);
+                    PlantarAfferents.FourthRange edge=default(PlantarAfferents.FourthRange);
+                    for(int t=1;t<=20;t++){
+                        SetDigitLoad(input,0,0,PulseLevel(hit,ms,t,1,false)/40);
+                        p.Observe(t*.001,input);
+                        if(t==16)edge=p.FourthStep(0).Value;
+                    }
+                    var low=HeatWaterBalance.FourthDemand(edge,false);
+                    var high=HeatWaterBalance.FourthDemand(edge,true);
+                    int emissions=0,arrivals=0,pulses=0;
+                    for(int c=0;c<3;c++){
+                        emissions+=p.RawFoot(17,0,c).Emitted;
+                        arrivals+=p.RawFoot(20,0,c).Arrivals;
+                        pulses+=p.RawFoot(20,0,c).RelayPulses;
+                    }
+                    int rise=p.RisingFoot(20,0).RelayPulses;
+                    if(emissions!=arrivals||emissions<low.Emitted||emissions>high.Emitted||
+                        pulses<low.Relayed||pulses>high.Relayed||rise<edge.RequiredRising||
+                        rise>edge.PossibleRising)throw new Exception("Fourth step outside limits");
+                    x=new[]{(double)edge.RequiredRising,edge.PossibleRising,rise,low.Emitted,high.Emitted,emissions,
+                        low.Relayed,high.Relayed,pulses,low.Cost(1,2,.5),high.Cost(1,2,.5),3*emissions+.5*pulses};
+                    seen.Add(key,x);
+                }
+                rows.Add(new[]{r[0],r[1],r[2],r[3],r[5],r[6],r[9],
+                    x[0],x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[8],x[9],x[10],x[11]});
+            }
+            return rows.ToArray();
+        }
+        static void FourthChecks(){
+            var rows=FourthRows();int fixedYes=0,fixedNo=0,uncertain=0;
+            foreach(var r in rows){
+                if(r[16]>r[18]||r[18]>r[17]||r[18]!=3*r[12]+.5*r[15])throw new Exception("Fourth cost");
+                if(r[6]>0&&r[6]<20)continue;
+                if((r[6]==20)!=(r[9]==1))throw new Exception("First pulse");
+                if(r[7]!=0)fixedYes++;
+                else if(r[8]==0)fixedNo++;
+                else uncertain++;
+            }
+            Check(rows.Length==28620&&fixedYes==1890&&fixedNo==18890&&uncertain==0,
+                "Hareketli dalın iki hız sınırında dördüncü adımdaki atımlar ve üç maliyet kalemi hesaplanan aralıkta");
+            int divergent=0;
+            foreach(int foot in new[]{0,1})foreach(double next in new[]{0.0,1.0}){
+                var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                int pad=foot*GripMemory.Pads;p.Observe(0,input);
+                for(int t=1;t<=17;t++){
+                    input[pad]=input[pad+1]=.4;p.Observe(t*.001,input);
+                }
+                var e=p.FourthStep(foot).Value;
+                if(e.RequiredRising!=0||e.PossibleRising!=1)throw new Exception("Load dependent");
+                for(int t=18;t<=21;t++){
+                    input[pad]=input[pad+1]=t==18?next:0;
+                    p.Observe(t*.001,input);
+                    if(p.RisingFoot(t,foot).RelayPulses!=(t==21?next:0))throw new Exception("Future pressure");
+                }
+                divergent++;
+            }
+            Check(divergent==4,"Aynı iki temas noktasında yeni basınç ilk artış atımını her iki ayakta da değiştirebiliyor");
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            int sure=0,quiet=0;
+            foreach(int d in new[]{0,16,32}){
+                var p=new PlantarAfferents();var x=new double[PlantarAfferents.Pads];
+                for(int t=0;t<=250;t+=125)p.Observe(.001*t,x);
+                for(int t=251;t<=411;t++){
+                    int k=t-270;
+                    SetDigitLoad(x,0,0,PulseLevel(hit,8,k,1,false)/40);
+                    SetDigitLoad(x,1,0,d==0?0:PulseLevel(hit,d,k+(d==16?2:0),1,false)/40);
+                    p.Observe(.001*t,x);
+                    if(t==286){
+                        var q=p.ProjectWithBounds().Value;
+                        if(d==16&&q.Fourth.Value.RequiredRising==1&&q.ByEnd==1&&!q.LaterSupport.HasValue)sure++;
+                        if(d==0&&q.Fourth.Value.PossibleRising==0&&!q.ByEnd.HasValue)quiet++;
+                    }
+                    if(t==407&&d==0&&p.ProjectWithBounds().Value.ByEnd!=0)throw new Exception("Last four");
+                    if(t==408&&d==0&&p.ProjectWithBounds().Value.Fourth.HasValue)throw new Exception("Deadline");
+                }
+                if(p.Opposite.Completed!=1)throw new Exception("Read without learning");
+            }
+            Check(sure==1&&quiet==1,"Kesin dördüncü adım ile kalan geçmiş ayrılıyor, 125 ms sonrası hesaba katılmıyor");
+            var two=new PlantarAfferents();var pair=new double[PlantarAfferents.Pads];
+            for(int t=0;t<=250;t+=125)two.Observe(.001*t,pair);
+            for(int t=251;t<=287;t++){
+                SetDigitLoad(pair,0,0,PulseLevel(hit,8,t-270,1,false)/40);
+                if(t>270)pair[12]=pair[13]=.4;
+                two.Observe(.001*t,pair);
+            }
+            var bound=two.ProjectWithBounds().Value;
+            Check(bound.Fourth.Value.RequiredRising==0&&bound.Fourth.Value.PossibleRising==1&&
+                bound.ByEnd==null&&bound.LaterSupport==0&&CareReading.UpcomingLine(two).Contains("yeni basınca bağlı"),
+                "Sıradaki basınca bağlı yanıt öğrenilmiş veya kesin bir olay gibi gösterilmiyor");
+            var clear=new PlantarAfferents();bool invalid=false;
+            try{clear.FourthStep(-1);}catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&!clear.FourthStep(0).HasValue&&!clear.ProjectWithBounds().HasValue,
+                "Başlamamış bir ölçüm kesin sessizlik sayılmıyor, geçersiz ayak reddediliyor");
+        }
         static void CommittedChecks(){
+            FourthChecks();
             var rows=CommittedRows();int resolved=0,unknown=0,n=0;double old=0,current=0;
             for(int i=0;i<rows.Length/2;i++){
                 var r=rows[i];

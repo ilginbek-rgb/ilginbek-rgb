@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir milisaniyelik fark
+
+İki yapay temas ilk 17 ms boyunca aynıydı. 18. ms’de bir parmağın iki noktasına bir denemede **0,463**, diğerinde **0,464** yük uyguladık. Basınç artışını ileten hücrenin ilk yanıtı birinde 22. ms’de, diğerinde 21. ms’de geldi.
+
+Jako’nun duyu modeli yeni ölçüm gelmeden hangisinin gerçekleşeceğini bilebilir miydi? [Yeni gösterge](biology.tr.md#sıradaki-basınç-ölçümü-ne-zaman-fark-yaratır) iki sonuç da mümkünse dördüncü adımı belirsiz bırakıyor. Hareketli dala temas örneklerinde [sinyallerin maliyetini](research.tr.md#dördüncü-adımda-hangi-maliyetlerin-sınırını-hesaplayabiliriz) de inceledik. Canlı oturumdaki kuşlara uyaran veya hareket komutu göndermedik.
+
 ## 30 Aralık 2026 · Yolda sinyal kalmasa da hücre yanıt verebilir
 
 128 yapay temasın 48’inde, 19. ms’ye gelindiğinde ikinci ayağın ilk yanıtı henüz gelmemişti. Yolda yeni sinyal yoktu. Yine de bu 48 temasın **32’sinde** aktarma hücresi sonraki üç milisaniyede ateşledi. Önceden gelen sinyallerin etkisi sürüyordu.

@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann macht der nächste Druckwert einen Unterschied?
+
+Ein Signal, das in der nächsten Millisekunde entsteht, kann die Relaiszelle drei Millisekunden später erreichen. Vor der nächsten Messung prüft das [Sinnesmodell](src/PlantarAfferents.cs) die kleinste und größte zulässige Last an einer Kopie jedes Drucksensors. Die Signale durchlaufen die vorhandenen Synapsen. Bis zum vierten Schritt bleibt der Zustand der Relaiszelle in beiden Kopien gleich.
+
+[Die Anzeige](src/CareReading.cs) unterscheidet, ob ein Impuls im vierten Schritt sicher, ausgeschlossen oder vom neuen Druck abhängig ist. Steht fest, dass die Zelle still bleibt, kann das [Gedächtnis](src/ToeSequence.cs) die Vergleichsfälle um eine weitere Millisekunde eingrenzen. Sind beide Ergebnisse möglich, gelten nur die ersten drei Schritte als bekannt. Vorhersagen werden nicht als Beobachtungen gespeichert. Nach dem vierten Schritt können die Zellen zu unterschiedlichen Zeiten zurückgesetzt werden. Dann gilt diese Rechnung nicht mehr.
+
+![Bei 464 Lastwerten an zwei Kontaktstellen kam der erste Impuls bei 22 ms, bei 537 Werten schon bei 21 ms.](pressure-step.svg)
+
+[Zur Berechnung der Grafik](tests/Measure-FourthPressure.ps1) den Ordner der separaten Testversion mit `-ChecksFolder` angeben. Zwei Kontaktstellen starten unbelastet, tragen in den Schritten 1–17 jeweils 0,4 und im Schritt 18 einen von 1.001 gleichmäßig verteilten Werten. Danach sinkt die Last auf null. Die waagerechte Achse zeigt die normierte Last, die senkrechte den Zeitpunkt des ersten Relaisimpulses. Beide Gruppen reagierten.
+
+In [Pepperbergs Versuch](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) konnte Alex angeben, dass zwei Gegenstände in keinem der verglichenen Merkmale übereinstimmten. Wir übertragen eine Unterscheidung aus *The Alex Studies* auf die Auswertung. Eine noch ausstehende Antwort unterscheidet sich von einer vollständigen Beobachtung ohne Antwort. [Messungen am Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/) dokumentieren Nervenimpulse bei mechanischen Veränderungen in einem anderen Gewebe und einer anderen Art. Die Verzögerung von drei Millisekunden und die Lastskala sind Modellannahmen.
+
 ## Wie weit kann man die Antwort der Zelle vorausberechnen?
 
 Ein Impuls braucht in diesem Modell drei Schritte bis zur nächsten Zelle. Am Ende von Schritt 14 kann ein neuer Impuls frühestens bei Schritt 15 entstehen und bei Schritt 18 eintreffen. Für die Schritte 15–17 genügen einer [Kopie der Relaiszelle](src/PlantarAfferents.cs) die bereits unterwegs befindlichen Impulse, die verbliebene Leitfähigkeit, die Membranspannung und die Erholungszeit. Die Berechnung setzt voraus, dass die Messung weiterläuft.
