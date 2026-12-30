@@ -1,13 +1,14 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($Sampling) {
-    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('GateSamplingRows', [Reflection.BindingFlags]'Static,NonPublic')
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($Sampling -or $Span) {
+    $name = if ($Span) { 'GateSpanRows' } else { 'GateSamplingRows' }
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
-        [pscustomobject]@{
+        $values = [ordered]@{
             InitialPxPerSec = $row[0]
             DirectionX = [int]$row[1]
             WithDepth = [bool]$row[2]
@@ -26,6 +27,11 @@ if ($Sampling) {
             QuadraticDeltaPxPerSec = $row[19]-$row[18]
             GridPx = $row[20]
         }
+        if ($Span) {
+            $values['Delta50msPxPerSec'] = $row[22]-$row[21]
+            $values['Delta75msPxPerSec'] = $row[24]-$row[23]
+        }
+        [pscustomobject]$values
     }
     return
 }

@@ -308,6 +308,7 @@ namespace Tunek
             Check(detail!=null&&detail.Contains("geri geldiğinde · 1 karşılaştırma")&&detail==read(true)&&
                 read(false)==null&&m.Returns==1&&Near(m.ReturningError,4.0/9)&&Near(m.RecentError,4.0/9)&&
                 detail.Contains("Aynı sınıftaki hata · Sözcükle")&&detail.Contains("Son dizideki hata · Sözcükle")&&
+                detail.Contains("Tek ara sahne · 1 gözlem")&&m.DirectBlend.Windows==1&&m.DistantBlend.Windows==0&&
                 Near(m.ReturningPoolError,.25)&&Near(m.RecentPoolError,.25)&&
                 b.Seed==seed&&b.Action==action&&b.Target==target,
                 "Geri gelen sınıfın iki hatası yalnız güncel panelde gösteriliyor, tekrar okuma etkisiz");
@@ -425,7 +426,92 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Construct a complete visual observation for one or two targets.
+        // Bit zero denotes class 41, bit one denotes class 42.
+        static void BlendExample(SightForecast m,int word,double t,int scene,int mask,bool delayed=false){
+            var visible=new List<RoomItem>();
+            if((mask&1)!=0)visible.Add(new RoomItem{Class=41,X=.15});
+            if((mask&2)!=0)visible.Add(new RoomItem{Class=42,X=.65});
+            m.Start(word,t-1,t,t,t-.5,new[]{delayed?75:scene});
+            if(delayed)m.Frame(t,OneClass(scene),false);
+            var view=visible.ToArray();
+            m.Frame(t+2,view,false);m.Frame(t+2,view,false);
+            m.Frame(t+4,view,false);m.Frame(t+6,NoClass,false);
+        }
+        static void BlendReturn(SightForecast m,ref double t,bool distant,int mask,int outcome,bool late){
+            // Begin a new uninterrupted stretch. Keep completed scores,
+            // never bridge the missing visual observations with a label.
+            m.Interrupt();
+            for(int scene=0;scene<2;scene++){
+                if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                for(int i=0;i<4;i++){
+                    bool first=i%2==0;
+                    BlendExample(m,first?-1:-2,t+=15,scene==0?8:75,first==(scene==0)?mask:0);
+                }
+            }
+            BlendExample(m,-1,t+=15,8,outcome,late);
+        }
+        static double[][] BlendRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool reverse in new[]{false,true})
+            foreach(bool late in new[]{false,true})foreach(int mask in new[]{1,2,3})
+            foreach(int turn in new[]{2,6}){
+                var m=new SightForecast();
+                double t=5;
+                for(int i=0;i<6;i++){
+                    bool hit=(i<turn)^reverse;
+                    BlendReturn(m,ref t,distant,mask,hit?mask:0,late);
+                    var fit=distant?m.DistantBlend:m.DirectBlend;
+                    var other=distant?m.DirectBlend:m.DistantBlend;
+                    if(fit.Windows!=i+1||other.Windows!=0||other.NextWeight!=.5||
+                        m.Returns+m.DistantReturns!=(mask==3?2:1)*(i+1))
+                        throw new Exception("Return weighting");
+                    rows.Add(new[]{distant?1.0:0,reverse?1:0,late?1:0,mask,turn,i+1,hit?1:0,
+                        fit.LastWeight,fit.LastLoss,fit.NextWeight,fit.BlendError,fit.EqualError,fit.PoolError,
+                        fit.OldError,fit.LatestError});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void BlendChecks(){
+            var rows=BlendRows();
+            double successes=0,total=0;
+            foreach(var r in rows){
+                double n=r[5]-1;
+                if(n==0){successes=total=0;}
+                // Independently refit from numbers of hits and misses.
+                double w=Math.Max(0,Math.Min(1,(4+4*successes-n)/(8+2*n)));
+                double loss=Math.Pow(.25+.5*w-r[6],2);
+                total+=loss;successes+=r[6];
+                if(!Near(w,r[7])||!Near(loss,r[8])||!Near(r[10],total/(n+1))||
+                    !Near(r[11],.25)||!Near(r[12],.25)||
+                    !Near(r[13],.5625-.5*successes/(n+1))||!Near(r[14],.0625+.5*successes/(n+1)))
+                    throw new Exception("Prior-only return weights");
+            }
+            Check(rows.Length==288&&Near(rows[2][7],5.0/6)&&Near(rows[2][8],4.0/9)&&
+                Near(rows[2][9],9.0/14)&&Near(rows[3][9],.5),
+                "288 dönüşte ağırlık eski sonuçlarla kuruluyor, ilişki dönünce önce hata ölçülüyor ve sonra ağırlık değişiyor");
+            foreach(bool distant in new[]{false,true})foreach(int first in new[]{1,2}){
+                var m=new SightForecast();double t=5;
+                BlendReturn(m,ref t,distant,3,first,false);
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                if(fit.Windows!=1||fit.NextWeight!=.5||fit.LastLoss!=.25)
+                    throw new Exception("Same-window leakage");
+                BlendReturn(m,ref t,distant,3,3,true);
+                m.Interrupt();
+                if(fit.Windows!=2||!Near(fit.NextWeight,2.0/3))throw new Exception("Unequal event weights");
+                m.Clear();
+                if(m.DirectBlend.Windows+m.DistantBlend.Windows!=0||m.DirectBlend.NextWeight!=.5||
+                    m.DistantBlend.NextWeight!=.5)throw new Exception("Blend session");
+            }
+            var control=new SightForecast.ReturnBlend();
+            control.Begin();control.Observe(.6,.6,.75,.25,true);control.Complete();control.Complete();
+            control.Begin();control.Observe(.6,.6,.75,.25,true);control.Complete();
+            Check(control.Windows==2&&control.NextWeight==.5&&Near(control.PoolError,(.25+.16)/2),
+                "Aynı andaki nesneler birbirini eğitmiyor, sözcüksüz karşılaştırmanın ağırlığı bağımsız öğreniliyor");
+        }
         static void DistantSceneChecks(){
+            BlendChecks();
             var rows=DistantSceneRows();
             foreach(var r in rows){
                 double a=r[3]==1?1.0/16:9.0/16,c=r[3]==1?4.0/9:1.0/9;

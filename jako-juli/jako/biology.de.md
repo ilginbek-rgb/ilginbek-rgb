@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn Sinnessignale eine Energiereserve nutzen
+
+Ein kurzer Aktivitätsschub kann Energie verbrauchen, bevor sich der Speicher wieder füllt. [Präsynaptische Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) zeigen den Zusammenhang zwischen Aktivität und lokaler ATP-Produktion. [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen den Stoffwechsel und die Verdunstungskühlung des gesamten Körpers. Die folgenden Werte für das Modell lassen sich daraus für Graupapageien nicht ableiten.
+
+Die [optionale Berechnung](src/HeatWaterBalance.cs) beginnt mit einem vollen, idealisierten Speicher. In jeder Millisekunde steht nur die Energie vom Beginn dieses Schritts zur Verfügung. Der Sauerstoffverbrauch deckt den Nachschub für frühere Entnahmen. Die Wärme des Impulses geht einmal beim Verbrauch in die Bilanz ein. Die Bildung von Stoffwechselwasser folgt dem Sauerstoffverbrauch. Bei einer Messlücke bleibt die Bilanz offen.
+
+Im [Rechenbeispiel](tests/ReleaseChecks.cs) kosten Signale von zwei Ballen in fünf aufeinanderfolgenden Millisekunden 2, 0, 0, 4 und 0 Einheiten. Die Folge wiederholt sich insgesamt 50 Mal. Der Speicher fasst vier Einheiten zu je 1/4096 J/kg.
+
+| Maximaler Nachschub je ms | Erster Engpass | Bis 250 ms nachgefüllt | Noch offen |
+|---:|---|---:|---:|
+| 1 | 6 ms | — | — |
+| 2 | Keiner | 298 | 2 |
+| 4 | Keiner | 300 | 0 |
+
+In beiden vollständigen Durchläufen speichert der Körper 0,1875 + 300/4096 J/kg Wärme. Bei 4 J und 0,5 mg Stoffwechselwasser je mL Sauerstoff ergibt jede nachgefüllte Einheit 1/32768 mg/kg Wasser. Das Modell nimmt verlustfreien Nachschub an. [Alle 1.505 Kombinationen mit `-Reserve` ausgeben](tests/Measure-Release.ps1). Ein Engpass bedeutet nur, dass der angenommene Vorrat und Nachschub für diese Signalfolge nicht reichen.
+
 ## Ein Körper, mehrere Sinneskanäle
 
 Zwei simulierte Gruppen von Sinneszellen können auf denselben Druck reagieren. Addiert man zwei vollständige Energiebilanzen, zählt man den Grundbedarf des Körpers doppelt. Die [neue Rechnung](src/HeatWaterBalance.cs) fasst zuerst die Signale zusammen und bilanziert dann Sauerstoffverbrauch, gespeicherte Wärme und Wasser einmal pro Millisekunde. Jeder Fuß hat fünf Kanäle. Eine wiederholte Auswahl desselben Kanals hat keinen Einfluss.

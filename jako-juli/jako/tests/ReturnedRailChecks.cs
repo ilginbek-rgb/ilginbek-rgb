@@ -91,6 +91,26 @@ namespace Tunek
                 separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed,LastShiftedNear??0};
         }
 
+        // Least-squares velocity on the observed side of the crossing.
+        // On this uniform grid x and x²-mean(x²) are orthogonal. Keep the
+        // chord's entry time so only the estimate of velocity changes.
+        internal static Vector? GateVelocity(List<Point> samples,int hz,int spanMs,double fraction){
+            int ticks=hz*spanMs;
+            if(ticks%1000!=0||ticks<2000||!(fraction>=0&&fraction<=1))return null;
+            int m=ticks/1000;
+            if(samples.Count<=m)return null;
+            int first=samples.Count-1-m;
+            Point last=samples[samples.Count-1];
+            Vector linear=new Vector(),bend=new Vector();
+            double a=0,b=0;
+            for(int i=0;i<=m;i++){
+                double x=i-.5*m,q=x*x-m*(m+2.0)/12;
+                var p=samples[first+i]-last;
+                linear+=x*p;bend+=q*p;
+                a+=x*x;b+=q*q;
+            }
+            return hz*(linear/a+2*(.5*m-1+fraction)*bend/b);
+        }
         // Replay the accepted geometry, keeping the support report on its
         // original clock. Only the observer changes rate and phase. No
         // sample from before the correction enters either estimate.
@@ -109,15 +129,17 @@ namespace Tunek
             };
             double first=report+.25*quarter/hz;
             Point before=read(first),left=read(first+1.0/hz);
+            var samples=new List<Point>{before,left};
             for(int j=2;first+(double)j/hz<=2;j++){
                 double time=first+(double)j/hz;
                 var right=read(time);
+                samples.Add(right);
                 if((left-original).Length>40&&(right-original).Length<=40){
                     // Fit through s=-1,0,1. The last point is the first
                     // inside the circle. No later frame is available.
                     var step=right-left;
                     var curve=.5*(step-(left-before));
-                    var answer=new double[5];
+                    var answer=new double[7];
                     answer[0]=common;
                     for(int i=0;i<2;i++){
                         var bend=curve*i;
@@ -126,6 +148,13 @@ namespace Tunek
                             double s=(lo+hi)/2;
                             var pos=left+step*s+bend*(s*(s-1));
                             if((pos-original).Length>40)lo=s;else hi=s;
+                        }
+                        if(i==0){
+                            var shortFit=GateVelocity(samples,hz,50,hi);
+                            var wideFit=GateVelocity(samples,hz,75,hi);
+                            if(!shortFit.HasValue||!wideFit.HasValue)
+                                throw new Exception("Insufficient post-report history");
+                            answer[5]=shortFit.Value.Length;answer[6]=wideFit.Value.Length;
                         }
                         answer[1+2*i]=time+(hi-1)/hz;
                         answer[2+2*i]=(step+(2*hi-1)*bend).Length*hz;
@@ -331,10 +360,9 @@ namespace Tunek
 
     public static partial class Checks
     {
-        // Rotate the 800 px case to a 640 by 480 triangle. Compare the
-        // full XY vector with the stationary path plus a separate sum
-        // of endpoint corrections, never with the scalar engine clock.
-        static double[][] GateSamplingRows(){
+        static double[][] GateSamplingRows(){return GateRates(new[]{40,80,160});}
+        static double[][] GateSpanRows(){return GateRates(new[]{40,80,120,160});}
+        static double[][] GateRates(int[] rates){
             var rows=new List<double[]>();
             foreach(int tick in new[]{40,60})foreach(int side in new[]{1,-1})
             foreach(bool depth in new[]{false,true})foreach(double speed in new[]{250,400,475}){
@@ -346,12 +374,12 @@ namespace Tunek
                     var moved=b.Room.RevisedTiming(b,side,speed,depth,shift,tick);
                     if(fixedGoal[5]!=moved[5])throw new Exception("Pre-report speed changed");
                     foreach(bool quantized in new[]{false,true})
-                    foreach(int hz in new[]{40,80,160})for(int q=0;q<4;q++){
+                    foreach(int hz in rates)for(int q=0;q<4;q++){
                         var x=a.Room.SampleGate(a,fixedGoal,hz,q,fixedGoal[15],quantized);
                         var y=b.Room.SampleGate(b,moved,hz,q,fixedGoal[15],quantized);
                         rows.Add(new[]{speed,side,depth?1:0,tick/40.0,shift,hz,q*.25,
                             fixedGoal[15],moved[15],fixedGoal[16],moved[16],y[0],
-                            x[1],y[1],x[2],y[2],x[3],y[3],x[4],y[4],quantized?.25:0});
+                            x[1],y[1],x[2],y[2],x[3],y[3],x[4],y[4],quantized?.25:0,x[5],y[5],x[6],y[6]});
                     }
                 }
             }
@@ -367,6 +395,9 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Rotate the 800 px case to a 640 by 480 triangle. Compare the
+        // full XY vector with the stationary path plus a separate sum
+        // of endpoint corrections, never with the scalar engine clock.
         static double[][] SlopedGripRows(){
             var rows=new List<double[]>();
             foreach(int side in new[]{1,-1})
@@ -668,7 +699,48 @@ namespace Tunek
             Check(rows.Length==48&&controls==16,
                 "48 eğik yaklaşmada boyuna kayma taşınıyor, 16 büyük yanal değişimde yol yeniden hesaplanıyor");
         }
+        static void GateSpanChecks(){
+            int verified=0;
+            foreach(int hz in new[]{40,80,120,160})foreach(int span in new[]{50,75})
+            foreach(double phase in new[]{0,.25,.5,.75,1}){
+                var points=new List<Point>();
+                int m=hz*span/1000;
+                for(int i=0;i<=m;i++){
+                    double t=(i-m)/(double)hz;
+                    points.Add(new Point(12000+3*t+87*t*t,-8500-9*t+110*t*t));
+                }
+                double at=(phase-1)/hz;
+                var fit=RoomTravel.GateVelocity(points,hz,span,phase);
+                if(!fit.HasValue||(fit.Value-new Vector(3+174*at,-9+220*at)).Length>1e-7)
+                    throw new Exception("Analytic velocity");
+                points.RemoveAt(0);
+                if(RoomTravel.GateVelocity(points,hz,span,phase).HasValue)throw new Exception("Short fit");
+                verified++;
+            }
+            Check(verified==40,"Dört ölçüm hızında bilinen iki eksenli hız geri kazanılıyor, eksik geçmişe hız atanmıyor");
+            int[] n=new int[8];
+            double[,] squares=new double[8,4];
+            var rows=GateSpanRows();
+            int worse=0;
+            foreach(var r in rows){
+                int group=(r[20]==0?0:4)+(int)r[5]/40-1;
+                n[group]++;
+                double truth=r[10]-r[9];
+                double[] estimates={r[15]-r[14],r[19]-r[18],r[22]-r[21],r[24]-r[23]};
+                if(r[20]!=0&&Math.Abs(estimates[3]-truth)>Math.Abs(estimates[0]-truth))worse++;
+                for(int i=0;i<4;i++)squares[group,i]+=Math.Pow(estimates[i]-truth,2);
+            }
+            for(int group=0;group<8;group++){
+                if(n[group]!=288)throw new Exception("Rate group");
+                double a=squares[group,0],b=squares[group,1],c=squares[group,2],d=squares[group,3];
+                if(group<4?!(b<d&&b<c):!(d<a&&d<b&&d<c&&d<25*n[group]))
+                    throw new Exception("Unexpected precision effect");
+            }
+            Check(rows.Length==2304&&worse>0&&worse<1152,
+                "2.304 karşılaştırmada 75 ms çeyrek pikselde ortalama hatayı düşürüyor, her tekil durumda değil");
+        }
         static void GateSamplingChecks(){
+            GateSpanChecks();
             var rows=GateSamplingRows();
             int examples=0;
             double[,] rms=new double[6,4];

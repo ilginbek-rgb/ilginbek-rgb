@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When sensory activity draws on a reserve
+
+A pulse of activity can use stored energy before the store fills again. [Presynaptic measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) link synaptic activity to local ATP production. [Measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) address whole-body metabolism and evaporative cooling. Neither study supplies these parameters for African greys.
+
+The [optional calculation](src/HeatWaterBalance.cs) starts with a full ideal reserve. Each millisecond, sensory signals can spend only what was available at its start. Oxygen use replenishes only earlier withdrawals. Heat from the pulse enters the balance once, at use. Metabolic water follows oxygen consumption. A missing interval leaves the result unknown.
+
+In [one replay](tests/ReleaseChecks.cs), signals from two pads cost 2, 0, 0, 4 and 0 units in successive milliseconds, repeated 50 times. Each unit is 1/4096 J/kg. Capacity is four units.
+
+| Refill limit per ms | First shortfall | Units restored by 250 ms | Units still missing |
+|---:|---|---:|---:|
+| 1 | 6 ms | — | — |
+| 2 | None | 298 | 2 |
+| 4 | None | 300 | 0 |
+
+Both complete runs store 0.1875 + 300/4096 J/kg of heat. With 4 J and 0.5 mg metabolic water per mL of oxygen, each restored unit adds 1/32768 mg/kg of water. The calculation assumes lossless replenishment. [Export all 1,505 combinations with `-Reserve`](tests/Measure-Release.ps1). A shortfall rules out that assumed supply for this replay. It says nothing about a living bird’s health.
+
 ## One body, several sensory channels
 
 Two simulated sensory populations can respond to the same pressure. Adding their two complete energy balances charges the body twice for the same interval. The [new calculation](src/HeatWaterBalance.cs) combines the signals first, then integrates oxygen use, stored heat and water once per millisecond. Each of the five channels on each foot can be selected once. A repeated selection has no effect.

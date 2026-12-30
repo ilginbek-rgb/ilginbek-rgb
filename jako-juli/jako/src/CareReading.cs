@@ -244,6 +244,8 @@ namespace Tunek
                     "\nHatırlanan sahne · Sözcükle {1:0.000} · Sözcüksüz {2:0.000}"+
                     "\nEn son sahne · Sözcükle {3:0.000} · Sözcüksüz {4:0.000}",
                     after.DistantReturns,after.RecallError,after.RecallPoolError,after.InterveningError,after.InterveningPoolError);
+                r.ObjectDetail+=BlendLine("Tek ara sahne",after.DirectBlend);
+                r.ObjectDetail+=BlendLine("Birden fazla ara sahne",after.DistantBlend);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");
@@ -285,6 +287,12 @@ namespace Tunek
             r.Low=alerts.Count!=0;
             r.Warning=r.Low?String.Join("  ·  ",alerts):"Otomatik dolum kapalı";
             return r;
+        }
+        static string BlendLine(string label,SightForecast.ReturnBlend m){
+            if(m.Windows==0)return "";
+            return string.Format(Tr,"\n{0} · {1} gözlem · Son tahminde eski sahnenin ağırlığı {2:0.000}"+
+                "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}",
+                label,m.Windows,m.LastWeight,m.BlendError,m.EqualError,m.PoolError);
         }
         static string PairLine(ToeSequence sequence){
             var loss=sequence.MeanPair;

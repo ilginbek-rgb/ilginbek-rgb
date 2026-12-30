@@ -14,6 +14,40 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski sahneye ne kadar ağırlık verilmeli?
+
+[*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) karşılaştırma koşulunu değiştirme fikrini verdi. Burada aynı sesten sonra aynı nesnenin belirme olasılığı sahneye göre değişiyor. Yalnızca tahmin başarısını ölçüyoruz.
+
+[Oturum içindeki bellek](src/SightForecast.cs) başlangıçta önceki ziyaretle en son sahneye eşit ağırlık veriyor. Geçmiş gözlemlerin karesel hataları toplamına (ağırlık − ½)² ekleyip bu toplamı en aza indiren ağırlığı buluyor. Her tamamlanmış gözlem bir kez sayılıyor. O gözlemdeki bütün nesnelerin hataları sonuçtan önce sabitlenen ağırlıkla hesaplanıp ortalaması alınıyor. Araya tek sahne girmesiyle birden çok sahne girmesi için ayrı ağırlıklar öğreniliyor. Sözcükleri birbirinden ayırmayan karşılaştırma da kendi ağırlığını öğreniyor.
+
+Önceki ziyaretin tahmini ¾, en son sahneninki ¼ olsun. Örnekte nesne iki kez görünüyor ve sonra görünmüyor.
+
+| Dönüş | Önceki ziyaretin ağırlığı | Tahmin | Sonuç | Karesel hata |
+|---:|---:|---:|---|---:|
+| 1 | 1/2 | 1/2 | Var | 1/4 |
+| 2 | 7/10 | 3/5 | Var | 4/25 |
+| 3 | 5/6 | 2/3 | Yok | 4/9 |
+| 4 | 9/14 | 4/7 | Yok | 16/49 |
+
+Dördüncü sonuçtan sonra ağırlık tekrar ½ oluyor. [İzleme paneli](src/CareReading.cs) son kullanılan ağırlığı ve ortalama hataları gösteriyor. [288 yapay örneği `-Blend` ile dışa aktar](tests/Measure-SightForecast.ps1). Bu puanlar hareket seçimine girmiyor.
+
+## Sabit bir sürede giriş hızını ölçmek
+
+Ayrı bir geometri hesabında ilk tahminden sonra dal yer değiştiriyor. İzdüşümdeki giriş hızını dalın sabit kaldığı eşlenik yolla karşılaştırıyoruz. [Yeni hesap](tests/ReturnedRailChecks.cs) başlangıçtaki sınırın içinde ölçülen ilk kareyle biten 75 milisaniyeyi kullanıyor. Her eksene bir parabol uydurup türevini, iki kare arasındaki doğrusal geçişten bulduğumuz aynı giriş anında alıyoruz.
+
+Tablo **hız farkı** için karekök ortalama kare hatasını (RMSE) px/s cinsinden gösteriyor. Her satırda konumları çeyrek piksele yuvarlanmış 288 çift var.
+
+| Ölçüm sıklığı | İki kare | Üç kare | 50 ms | 75 ms |
+|---:|---:|---:|---:|---:|
+| 40 Hz | 6,33 | 6,34 | 6,42 | 4,59 |
+| 80 Hz | 10,39 | 11,43 | 6,74 | 4,84 |
+| 120 Hz | 18,75 | 21,60 | 6,33 | 4,32 |
+| 160 Hz | 24,62 | 31,48 | 6,61 | 4,12 |
+
+160 Hz ile ölçülen yatay bir yaklaşmada hesaplanan gerçek hız farkı 5,79 px/s idi. Konumları yuvarlayınca aynı iki uçuş için iki kareyle 40 px/s, 75 ms ile 5,89 px/s bulduk.
+
+Yuvarlanan 1.152 çiftin 292’sinde 75 ms, iki kareden daha kötü sonuç verdi. Tam hassasiyette her ölçüm sıklığında üç karenin toplu hatası 75 ms’den daha düşüktü. [İki hassasiyet düzeyini `-Span` ile dışa aktar](tests/Measure-SupportEdge.ps1). [Sallanan tüneğe yaklaşan sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) zamanlamayı incelememize esin verdi. 75 ms bu geometriye özgü bir mühendislik tercihi. Bu hesap canlı sürümdeki bir sıçramanın nedenini belirleyemez.
+
 ## Araya birkaç sahne girdiğinde
 
 [*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) bir ipucunu sabit tutup karşılaştırmayı değiştirme fikrine kaynak oldu. Burada ipucu bir ses. Başlangıçta görünen tek nesne sınıfı sahneyi tanımlıyor. Tahmin edilen sonuç, başka bir sınıftan nesnenin daha sonra görünmesi.

@@ -14,6 +14,40 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much to trust an earlier visit
+
+[Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size experiments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired a change of comparison. Here the same sound predicts the same object with different probabilities across scenes. This smaller task tests prediction alone.
+
+The [session model](src/SightForecast.cs) estimates how much weight to give the last visit to the returning scene. It starts halfway between the two predictions and minimizes past squared error with a penalty of (weight − ½)². Every completed observation counts once, averaging over its targets. All targets share the weight fixed before the outcome. The model learns separate weights for one or several intervening scenes and repeats the calculation independently with word identities pooled.
+
+Suppose the earlier visit predicts ¾ and the most recent scene predicts ¼. In this example the object appears twice and then stays absent.
+
+| Return | Earlier visit weight | Forecast | Outcome | Squared error |
+|---:|---:|---:|---|---:|
+| 1 | 1/2 | 1/2 | Present | 1/4 |
+| 2 | 7/10 | 3/5 | Present | 4/25 |
+| 3 | 5/6 | 2/3 | Absent | 4/9 |
+| 4 | 9/14 | 4/7 | Absent | 16/49 |
+
+After the fourth result the weight returns to ½. The [read-only panel](src/CareReading.cs) shows the last weight used and mean errors. [Export 288 synthetic returns with `-Blend`](tests/Measure-SightForecast.ps1). None of these scores selects an action.
+
+## Measuring entry speed over a fixed time
+
+A synthetic path approaches a perch that shifts after the initial forecast. We compare its projected entry speed with a matched path to a stationary perch. The [new fit](tests/ReturnedRailChecks.cs) uses the last 75 ms through the first frame inside the original boundary. It fits a quadratic in each axis and takes the velocity at the same linearly interpolated crossing time as the two-frame estimate.
+
+Root mean square error in the **speed difference**, in px/s, with positions rounded to ¼ px and 288 pairs per row.
+
+| Sampling | Two frames | Three frames | 50 ms | 75 ms |
+|---:|---:|---:|---:|---:|
+| 40 Hz | 6.33 | 6.34 | 6.42 | 4.59 |
+| 80 Hz | 10.39 | 11.43 | 6.74 | 4.84 |
+| 120 Hz | 18.75 | 21.60 | 6.33 | 4.32 |
+| 160 Hz | 24.62 | 31.48 | 6.61 | 4.12 |
+
+For one horizontal approach at 160 Hz, the true speed difference was 5.79 px/s. With rounded positions, two frames gave 40 px/s and the 75 ms fit gave 5.89 px/s. The paths were identical across these estimates.
+
+Across the rounded paths, 75 ms did worse than two frames on 292 of 1,152 pairs. At full precision three frames gave lower aggregate error than 75 ms at every rate. [Export both precisions with `-Span`](tests/Measure-SupportEdge.ps1). [Lovebirds approaching a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate studying timing. The 75 ms interval is an engineering choice for this geometry. The test cannot diagnose a jump in live flight.
+
 ## When several scenes intervene
 
 [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing the comparison while keeping an individual cue fixed. Here the cue is a sound. A scene is identified by the single object class visible at the start. The outcome is the later appearance of a different class.

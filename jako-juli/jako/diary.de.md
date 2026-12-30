@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn eine alte Verknüpfung an Wert verliert
+
+Eine vertraute Szene kehrt zurück. Hilft der frühere Besuch besser als die jüngste Szene dabei, das Auftauchen eines Gegenstands nach einem Laut vorherzusagen? Das [neue Gedächtnismodell](research.de.md#wie-viel-gewicht-ein-früherer-besuch-erhält) lernt die Gewichtung aus abgeschlossenen Beobachtungen. Bleibt ein erwartetes Objekt aus, zählt der Fehler noch mit dem alten Gewicht.
+
+Wir haben auch [Verbrauch und Nachschub von Energie getrennt](biology.de.md#wenn-sinnessignale-eine-energiereserve-nutzen) und [die Geschwindigkeit kurz vor der Landung gemessen](research.de.md#ein-festes-zeitfenster-für-die-geschwindigkeitsmessung). Alle Versuche liefen in einer separaten Kopie. Beide Vögel blieben unbeeinflusst.
+
 ## 30. Dezember 2026 · Ein Laut in einer früheren Szene
 
 Ein vertrauter Gegenstand taucht nach mehreren Szenenwechseln wieder auf. Hilft die frühere Begegnung noch bei der Vorhersage, was nach einem Laut erscheint? Jakos visuelles Gedächtnis kann [für jede Szene die letzte Begegnung heranziehen](research.de.md#wenn-mehrere-szenen-dazwischenliegen). Wir haben auch geprüft, wann die jüngste Erfahrung besser abschneidet.

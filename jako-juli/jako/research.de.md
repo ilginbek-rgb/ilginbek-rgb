@@ -14,6 +14,40 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie viel Gewicht ein früherer Besuch erhält
+
+[Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Versuche zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) gaben die Idee, den Vergleich zu wechseln. Hier folgt auf denselben Laut je nach Szene mit unterschiedlicher Wahrscheinlichkeit dasselbe Objekt. Wir untersuchen allein die Vorhersage.
+
+Das [Modell](src/SightForecast.cs) gewichtet anfangs den letzten Besuch der wiederkehrenden Szene und die jüngste Szene gleich. Es minimiert die Summe der bisherigen quadratischen Fehler zuzüglich (Gewicht − ½)². Jede abgeschlossene Beobachtung zählt einmal. Über alle Zielobjekte wird mit dem vorab festgelegten Gewicht gemittelt. Das Modell lernt innerhalb einer Sitzung getrennte Gewichte für eine und mehrere Zwischenszenen. Ein unabhängiger Vergleich fasst alle Wörter zusammen.
+
+Beim früheren Besuch lag die Prognose bei ¾, in der jüngsten Szene bei ¼. In diesem Beispiel erscheint das Objekt zweimal und bleibt dann aus.
+
+| Rückkehr | Gewicht des früheren Besuchs | Prognose | Ergebnis | Quadratischer Fehler |
+|---:|---:|---:|---|---:|
+| 1 | 1/2 | 1/2 | Da | 1/4 |
+| 2 | 7/10 | 3/5 | Da | 4/25 |
+| 3 | 5/6 | 2/3 | Fehlt | 4/9 |
+| 4 | 9/14 | 4/7 | Fehlt | 16/49 |
+
+Nach dem vierten Ergebnis beträgt das Gewicht wieder ½. Die [Anzeige](src/CareReading.cs) zeigt das zuletzt verwendete Gewicht und die mittleren Fehler. [288 synthetische Beispiele mit `-Blend` ausgeben](tests/Measure-SightForecast.ps1). Die Werte steuern keine Handlung.
+
+## Ein festes Zeitfenster für die Geschwindigkeitsmessung
+
+In der Testgeometrie verschiebt sich ein Ast nach der ersten Vorhersage. Wir vergleichen die projizierte Eintrittsgeschwindigkeit mit der beim Anflug auf einen festen Ast. Die [neue Schätzung](tests/ReturnedRailChecks.cs) nutzt die letzten 75 ms bis einschließlich des ersten Bildes innerhalb der ursprünglichen Grenze. Pro Achse passen wir eine Parabel an. Ihre Ableitung werten wir zur selben linear interpolierten Eintrittszeit aus wie beim Vergleich mit zwei Bildern.
+
+Die Tabelle zeigt die Wurzel des mittleren quadratischen Fehlers der **Geschwindigkeitsdifferenz** in px/s. Jede Zeile umfasst 288 Paare mit auf ¼ px gerundeten Positionen.
+
+| Abtastrate | Zwei Bilder | Drei Bilder | 50 ms | 75 ms |
+|---:|---:|---:|---:|---:|
+| 40 Hz | 6,33 | 6,34 | 6,42 | 4,59 |
+| 80 Hz | 10,39 | 11,43 | 6,74 | 4,84 |
+| 120 Hz | 18,75 | 21,60 | 6,33 | 4,32 |
+| 160 Hz | 24,62 | 31,48 | 6,61 | 4,12 |
+
+Bei einem waagerechten Anflug mit 160 Hz betrug die tatsächliche Geschwindigkeitsdifferenz 5,79 px/s. Mit gerundeten Positionen ergaben zwei Bilder 40 px/s und die Schätzung über 75 ms ergab 5,89 px/s. Beide nutzten dieselben Flugbahnen.
+
+Bei 292 von 1.152 gerundeten Paaren schnitten 75 ms schlechter ab als zwei Bilder. Bei voller Präzision ergaben drei Bilder für jede Abtastrate einen geringeren Gesamtfehler als 75 ms. [Beide Genauigkeiten mit `-Span` ausgeben](tests/Measure-SupportEdge.ps1). [Rosenköpfchen beim Anflug auf eine schwingende Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) liefern den Anlass zur Untersuchung des Zeitpunkts. Die 75 ms sind eine technische Wahl für diese Geometrie. Die Ursache eines Sprungs im laufenden Flug bleibt offen.
+
 ## Wenn mehrere Szenen dazwischenliegen
 
 [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Vergleich relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, bei gleichbleibendem Hinweis den Vergleich zu verändern. Hier ist der Hinweis ein Laut. Die einzige anfangs sichtbare Objektklasse kennzeichnet die Szene. Vorhergesagt wird das spätere Auftreten einer anderen Klasse.

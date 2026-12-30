@@ -152,7 +152,94 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        const double ReserveUnit=1.0/4096;
+        static HeatWaterBalance.SensorySeries ReserveReplay(PlantarAfferents pads,int capacity,int rate){
+            var input=new HeatWaterBalance.SensorySet().With(0,PlantarAfferents.Sensitive);
+            var store=capacity<0?null:new HeatWaterBalance.SensoryReserve(capacity*ReserveUnit,1000*rate*ReserveUnit);
+            return new HeatWaterBalance.SensorySeries(pads,input,false,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,0,0,store);
+        }
+        static double[][] ReserveRows(){
+            var rows=new List<double[]>();
+            var p=new double[PlantarAfferents.Pads];p[0]=p[1]=.8;
+            var pads=new PlantarAfferents();
+            for(int t=0;t<=250;t+=25)pads.Observe(t*.001,p);
+            foreach(int rate in new[]{0,1,2,3,4})for(int capacity=0;capacity<=300;capacity++){
+                var replay=ReserveReplay(pads,capacity,rate);
+                var b=replay.Read(.25);
+                if(b!=replay.Read(.25)||(b==null)!=replay.ShortfallMs.HasValue)
+                    throw new Exception("Repeated supply check");
+                var row=new double[]{capacity,rate,replay.ShortfallMs??0,0,0,0,0,0};
+                if(b!=null){
+                    row[3]=b.UnreplenishedJ;row[4]=b.MetabolicJ.Value;row[5]=b.StoredJ.Value;
+                    row[6]=b.WaterChangeMg.Value;row[7]=b.HeatAreaJs.Value;
+                }
+                rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void ReserveChecks(){
+            var rows=ReserveRows();
+            int valid=0;
+            // Each suffix bounds the backlog. A pulse in the first tick of
+            // the suffix can be repaid only from the second tick onward.
+            int[] cost={2,0,0,4,0};
+            double area=.375*.25*.25;
+            for(int i=1;i<=250;i++)area+=cost[(i-1)%5]*ReserveUnit*(250.5-i)*.001;
+            for(int rate=0;rate<=4;rate++){
+                int[] need=new int[251];int debt=0;
+                for(int t=1;t<=250;t++){
+                    need[t]=debt+cost[(t-1)%5];
+                    int sum=0;debt=0;
+                    for(int i=t;i>0;i--){
+                        sum+=cost[(i-1)%5];
+                        debt=Math.Max(debt,sum-rate*(t-i));
+                    }
+                }
+                for(int capacity=0;capacity<=300;capacity++){
+                    var row=rows[rate*301+capacity];
+                    int first=Array.FindIndex(need,n=>n>capacity);
+                    if(row[2]!=Math.Max(0,first))throw new Exception("First shortage");
+                    if(first>=0)continue;
+                    valid++;
+                    double refill=(300-debt)*ReserveUnit;
+                    if(!Near(row[3],debt*ReserveUnit)||!Near(row[4],.5+refill)||
+                        !Near(row[5],.1875+300*ReserveUnit)||!Near(row[6],refill/8)||!Near(row[7],area)||
+                        !Near(row[5]+.3125-row[4],row[3]))throw new Exception("Reserve balance");
+                }
+            }
+            Check(rows.Length==1505&&valid>0&&rows[305][2]==6&&rows[606][3]==2*ReserveUnit&&rows[1208][3]==0,
+                "1.505 farklı depoda ilk yetersiz aralık, ısı ve oksijene bağlı su birbirinden bağımsız hesaplarla doğrulanıyor");
+            var p=new double[PlantarAfferents.Pads];p[0]=p[1]=.8;
+            var pads=new PlantarAfferents();
+            var fast=ReserveReplay(pads,4,2);var slow=ReserveReplay(pads,4,2);
+            var lost=ReserveReplay(pads,4,2);var broken=ReserveReplay(pads,4,1);
+            var direct=ReserveReplay(pads,-1,0);
+            for(int t=0;t<=750;t+=25){
+                if(t==275)p[0]=p[1]=0;
+                double at=t*.001;pads.Observe(at,p);
+                if(t<250)continue;
+                var b=fast.Read(at);var a=direct.Read(at);
+                if(b==null||!Near(b.StoredJ.Value,a.StoredJ.Value)||!Near(b.HeatAreaJs.Value,a.HeatAreaJs.Value)||
+                    !Near(a.WaterChangeMg.Value-b.WaterChangeMg.Value,b.UnreplenishedJ/8))
+                    throw new Exception("Draw vs repayment");
+                if(t%250==0&&slow.Read(at).WaterChangeMg!=b.WaterChangeMg)throw new Exception("Replay drift");
+                if(t==250)lost.Read(at);
+                if(broken.Read(at)!=null||broken.ShortfallMs!=6)throw new Exception("Forgot shortage");
+            }
+            Check(fast.Read(.75).UnreplenishedJ==0&&lost.Read(.75)==null&&lost.ShortfallMs==null&&
+                ReserveReplay(pads,4,2).Read(.75)==null,
+                "Yük kalkınca ölçülen toparlanma tamamlanıyor, kayıp aralık enerji deposunu doldurmuyor");
+            pads.Clear();
+            for(int i=0;i<=10;i++)pads.Observe(i*.025,p);
+            int rejected=0;
+            try{new HeatWaterBalance.SensoryReserve(-1,0);}catch(ArgumentOutOfRangeException){rejected++;}
+            try{new HeatWaterBalance.SensoryReserve(1,double.NaN);}catch(ArgumentOutOfRangeException){rejected++;}
+            Check(rejected==2&&broken.ShortfallMs==null&&broken.Read(.25).UnreplenishedJ==0,
+                "Yeni kesintisiz kayıt bağımsız başlıyor, geçersiz kapasite ve yenilenme hızı reddediliyor");
+        }
         static void PopulationChecks(){
+            ReserveChecks();
             var rows=PopulationRows();
             var reference=new Dictionary<int,double[]>();
             foreach(var r in rows){

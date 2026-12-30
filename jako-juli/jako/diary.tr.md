@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Eski bir bağlantı ne zaman yanıltır?
+
+Tanıdık bir sahneye dönüldüğünde, bir sesin ardından hangi nesnenin belireceğini önceki ziyaret mi daha iyi öngörür, en son görülen sahne mi? [Yeni bellek hesabı](research.tr.md#eski-sahneye-ne-kadar-ağırlık-verilmeli) ikisine ne kadar ağırlık vereceğini tamamlanmış gözlemlerden öğreniyor. Beklenen nesne ilk kez görünmediğinde bu yanılgı hâlâ eski ağırlıkla kayda geçiyor.
+
+Ayrıca [duyu sinyallerinin enerji tüketimiyle deponun yeniden dolmasını ayırdık](biology.tr.md#duyu-sinyalleri-enerji-deposunu-kullandığında) ve [dala yaklaşırken hız ölçümünün hangi koşullarda yanıltabildiğine baktık](research.tr.md#sabit-bir-sürede-giriş-hızını-ölçmek). Çalışmayı ayrı bir kopyada yaptık. İki kuşa da uyaran vermedik, uçuş kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Eski bir sahnede tanıdık bir ses
 
 Araya birkaç farklı sahne girdikten sonra tanıdık bir nesne tekrar görünüyor. O sırada duyulan sesin ardından neyin belireceğini tahmin ederken önceki karşılaşma hâlâ işe yarıyor mu? Jako’nun görsel belleği artık [her sahnedeki son karşılaşmaya dönebiliyor](research.tr.md#araya-birkaç-sahne-girdiğinde). En yakın geçmişin hangi durumda daha iyi tahmin sağladığını da inceledik.

@@ -228,6 +228,70 @@ namespace Tunek
         internal double RecentError {get;private set;}
         internal double ReturningPoolError {get;private set;}
         internal double RecentPoolError {get;private set;}
+        // One weight for each return distance. Fit only to earlier
+        // outcomes, with a unit penalty for departure from equal weights.
+        // Each completed window contributes the mean over its targets.
+        internal sealed class ReturnBlend {
+            struct Fit {
+                double cross,square;
+                internal double Weight {
+                    get{return Math.Max(0,Math.Min(1,(.5+cross)/(1+square)));}
+                }
+                internal void Learn(Fit trial,int n){
+                    cross+=trial.cross/n;square+=trial.square/n;
+                }
+                internal double Include(double a,double b,bool hit,double w){
+                    double x=a-b;
+                    cross+=x*((hit?1:0)-b);square+=x*x;
+                    return Loss(b+w*x,hit);
+                }
+            }
+            struct Batch {
+                internal Fit named,pooled;
+                internal double weight,without;
+                internal double oldLoss,lastLoss,equalLoss,blendLoss,poolLoss;
+                internal int n;
+            }
+            Batch pendingBatch;
+            Fit named,pooled;
+            internal long Windows {get;private set;}
+            internal double NextWeight {get{return named.Weight;}}
+            internal double LastWeight {get;private set;}
+            internal double LastLoss {get;private set;}
+            internal double BlendError {get;private set;}
+            internal double PoolError {get;private set;}
+            internal double EqualError {get;private set;}
+            internal double OldError {get;private set;}
+            internal double LatestError {get;private set;}
+            internal void Begin(){
+                pendingBatch=new Batch{weight=named.Weight,without=pooled.Weight};
+            }
+            internal void Observe(double old,double last,double oldPool,double lastPool,bool hit){
+                // No target can update the forecast for another target in
+                // the same window. Fit the word-blind comparison separately.
+                pendingBatch.n++;
+                pendingBatch.oldLoss+=Loss(old,hit);
+                pendingBatch.lastLoss+=Loss(last,hit);
+                pendingBatch.equalLoss+=Loss((old+last)*.5,hit);
+                pendingBatch.blendLoss+=pendingBatch.named.Include(old,last,hit,pendingBatch.weight);
+                pendingBatch.poolLoss+=pendingBatch.pooled.Include(oldPool,lastPool,hit,pendingBatch.without);
+            }
+            internal void Complete(){
+                int n=pendingBatch.n;
+                if(n==0)return;
+                Windows++;
+                LastWeight=pendingBatch.weight;LastLoss=pendingBatch.blendLoss/n;
+                OldError+=(pendingBatch.oldLoss/n-OldError)/Windows;
+                LatestError+=(pendingBatch.lastLoss/n-LatestError)/Windows;
+                BlendError+=(LastLoss-BlendError)/Windows;
+                EqualError+=(pendingBatch.equalLoss/n-EqualError)/Windows;
+                PoolError+=(pendingBatch.poolLoss/n-PoolError)/Windows;
+                named.Learn(pendingBatch.named,n);
+                pooled.Learn(pendingBatch.pooled,n);
+                pendingBatch=default(Batch);
+            }
+        }
+        internal ReturnBlend DirectBlend=new ReturnBlend(),DistantBlend=new ReturnBlend();
         internal long DistantReturns {get;private set;}
         internal double RecallError {get;private set;}
         internal double RecallPoolError {get;private set;}
@@ -262,6 +326,7 @@ namespace Tunek
             Changes=Returns=0;ChangeWordError=ChangePoolError=ReturningError=RecentError=0;
             ReturningPoolError=RecentPoolError=0;
             DistantReturns=0;RecallError=RecallPoolError=InterveningError=InterveningPoolError=0;
+            DirectBlend=new ReturnBlend();DistantBlend=new ReturnBlend();
             lastEnd=double.NegativeInfinity;
         }
         internal void Start(int number,double clipStart,double acousticEnd,double decoded,double capture,IEnumerable<int> visible){
@@ -281,6 +346,7 @@ namespace Tunek
             timingOpen=SensoryTrace.Finite(acousticEnd)&&VisualClock.By(clipStart,acousticEnd)&&
                 VisualClock.By(acousticEnd,decoded)&&!VisualClock.By(timingMiddle,decoded);
             word=number;
+            DirectBlend.Begin();DistantBlend.Begin();
             SetOpening(capture,visible!=null);
             if(Active)foreach(int k in visible)if(k>0&&k<Kinds)pending[k].Exclude=true;
             History[] prior;
@@ -434,12 +500,16 @@ namespace Tunek
                 // Pooling over all scene changes would mix different outcomes
                 // and could misattribute a shift in the target frequency.
                 if(p.Earlier.Valid&&opening==priorRuns[k].Kind){
+                    DirectBlend.Observe(p.Earlier.WithKey,p.Change.WithKey,
+                        p.Earlier.WithoutKey,p.Change.WithoutKey,p.Confirmed);
                     Returns++;
                     ReturningError+=(Loss(p.Earlier.WithKey,p.Confirmed)-ReturningError)/Returns;
                     RecentError+=(Loss(p.Change.WithKey,p.Confirmed)-RecentError)/Returns;
                     ReturningPoolError+=(Loss(p.Earlier.WithoutKey,p.Confirmed)-ReturningPoolError)/Returns;
                     RecentPoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-RecentPoolError)/Returns;
                 }else if(p.Recalled.Valid){
+                    DistantBlend.Observe(p.Recalled.WithKey,p.Change.WithKey,
+                        p.Recalled.WithoutKey,p.Change.WithoutKey,p.Confirmed);
                     DistantReturns++;
                     RecallError+=(Loss(p.Recalled.WithKey,p.Confirmed)-RecallError)/DistantReturns;
                     RecallPoolError+=(Loss(p.Recalled.WithoutKey,p.Confirmed)-RecallPoolError)/DistantReturns;
@@ -509,6 +579,7 @@ namespace Tunek
                 sequence[k].Add(p.Confirmed);
                 all[k].Add(p.Confirmed);
             }
+            DirectBlend.Complete();DistantBlend.Complete();
             if(lastOpening!=opening){runWords.Clear();lastOpening=opening;}
             if(opening!=0)runWords.Add(word);
             Completed++;

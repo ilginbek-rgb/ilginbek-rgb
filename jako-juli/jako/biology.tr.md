@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Duyu sinyalleri enerji deposunu kullandığında
+
+Kısa bir sinyal dizisi enerji harcadığında deponun dolması zaman alabilir. [Sinir uçlarında yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/24529383/) etkinlikle yerel ATP üretimi arasındaki bağı gösteriyor. [İki Avustralya papağanı türünde yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin metabolizmasını ve buharlaşmayla soğumasını inceliyor. Aşağıdaki sayısal varsayımları bu çalışmalardan Afrika grisine aktaramayız.
+
+[İsteğe bağlı hesap](src/HeatWaterBalance.cs) dolu bir enerji deposuyla başlıyor. Her milisaniyede yalnızca o aralığın başında bulunan enerji kullanılabiliyor. Oksijen tüketimiyle sadece önceki aralıklardan kalan açık kapatılıyor. Sinyalin ürettiği ısı harcama anında bir kez hesaba giriyor. Metabolik su üretimi oksijen tüketimini izliyor. Arada eksik ölçüm varsa sonuç belirsiz kalıyor.
+
+[Örnekte](tests/ReleaseChecks.cs) iki ayak yastığından gelen sinyaller ardışık beş milisaniyede 2, 0, 0, 4 ve 0 birim harcıyor. Bu dizi toplam 50 kez tekrarlanıyor. Depo dört birim alıyor. Bir birim 1/4096 J/kg.
+
+| En yüksek dolum hızı (birim/ms) | İlk yetersizlik | 250 ms sonunda geri konan | Kalan açık |
+|---:|---|---:|---:|
+| 1 | 6 ms | — | — |
+| 2 | Yok | 298 | 2 |
+| 4 | Yok | 300 | 0 |
+
+Tamamlanan iki hesapta da bedende 0,1875 + 300/4096 J/kg ısı birikiyor. Bir mL oksijenden 4 J enerji ve 0,5 mg metabolik su üretildiği varsayımıyla depoya geri konan her birim 1/32768 mg/kg su sağlıyor. Model depoyu kayıpsız dolduruyor. [1.505 farklı kapasite ve hız çiftini `-Reserve` ile dışa aktar](tests/Measure-Release.ps1). Yetersizlik, seçilen kapasite ve dolum hızının bu sinyal dizisine yetmediğini gösteriyor. Buradan bir kuşun sağlığı hakkında sonuç çıkarılamaz.
+
 ## Tek beden, birden fazla duyu kanalı
 
 Simülasyonda aynı basınca iki duyu hücresi grubu yanıt verebiliyor. İki grubun enerji hesabını ayrı ayrı yapıp toplarsak aynı zaman diliminde bedenin temel gereksinimini iki kez sayıyoruz. [Yeni hesap](src/HeatWaterBalance.cs) önce sinyalleri birleştiriyor. Ardından oksijen tüketimini, depolanan ısıyı ve su değişimini her milisaniye için bir kez hesaplıyor. Her ayakta beş kanal var. Aynı kanalı tekrar seçmek sonucu değiştirmiyor.

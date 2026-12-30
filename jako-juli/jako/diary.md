@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When an old association stops helping
+
+A familiar scene returns. Does the earlier visit tell us more about what will appear after a sound than the most recent scene does? The [new memory calculation](research.md#how-much-to-trust-an-earlier-visit) learns the balance from completed observations. The first unexpected absence still counts as a mistake.
+
+We also [separated energy use from replenishment](biology.md#when-sensory-activity-draws-on-a-reserve) and measured [how much a short stretch of flight reveals about speed](research.md#measuring-entry-speed-over-a-fixed-time). We used a separate build. Neither bird received a cue or a change to its flight controls.
+
 ## 30 December 2026 · A sound in a scene from earlier
 
 A familiar object returns after several changes of scene. Can an earlier encounter still help predict what will appear after a sound? Jako’s visual memory now [can recall the last visit to each scene](research.md#when-several-scenes-intervene). We also tested when the most recent experience predicts better.

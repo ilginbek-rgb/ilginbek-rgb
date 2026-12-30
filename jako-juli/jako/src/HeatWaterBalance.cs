@@ -466,9 +466,20 @@ namespace Tunek
             return new HeatWaterBalance().AddSensory(seconds,observed,activity,other,baselineOxygenMlPerSec,
                 energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ);
         }
+        // Optional isolated comparison. Start with a full ideal chemical
+        // store. A tick can spend only its opening inventory and restore
+        // only an earlier deficit. No conversion loss or hidden extra fuel.
+        internal sealed class SensoryReserve {
+            internal readonly double CapacityJ,RechargeW;
+            internal SensoryReserve(double capacityJ,double rechargeW){
+                Validate(capacityJ,"capacityJ");Validate(rechargeW,"rechargeW");
+                CapacityJ=capacityJ;RechargeW=rechargeW;
+            }
+        }
+        internal readonly double UnreplenishedJ;
         HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
             bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
-            double emitJ,double arrivalJ,double releaseJ,double relayJ){
+            double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null){
             Validate(baselineOxygenMlPerSec,"baselineOxygenMlPerSec");
             Validate(energyJPerMl,"energyJPerMl");
             if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
@@ -483,8 +494,14 @@ namespace Tunek
             if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
                 throw new ArgumentOutOfRangeException("observed");
             double joules=Finite(emitJ*w.Emitted+arrivalJ*w.Arrivals+releaseJ*sum+relayJ*relay).Value;
-            double oxygen=Finite(baselineOxygenMlPerSec+joules/energyJPerMl/seconds).Value;
-            return AddOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl);
+            double refill=joules,debt=UnreplenishedJ;
+            if(reserve!=null){
+                if(joules>reserve.CapacityJ-UnreplenishedJ)return null;
+                refill=Math.Min(UnreplenishedJ,Finite(reserve.RechargeW*seconds).Value);
+                debt=(UnreplenishedJ-refill)+joules;
+            }
+            double oxygen=Finite(baselineOxygenMlPerSec+refill/energyJPerMl/seconds).Value;
+            return ConvertOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl,debt);
         }
 
         // Select distinct simulated populations on the two feet. A repeated
@@ -514,6 +531,10 @@ namespace Tunek
         internal sealed class SensorySeries {
             readonly PlantarAfferents source;
             readonly SensorySet inputs;
+            readonly SensoryReserve reserve;
+            long failedGeneration;
+            long? failedTick;
+            internal long? ShortfallMs {get{return failedGeneration==source.Generation?failedTick:null;}}
             readonly bool activity;
             readonly BodyFlux other;
             readonly double baseline,energy,water,emit,arrival,release,relay;
@@ -528,8 +549,9 @@ namespace Tunek
                     energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ){}
             internal SensorySeries(PlantarAfferents source,SensorySet inputs,bool activity,BodyFlux other,
                 double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,
-                double emitJ,double arrivalJ,double releaseJ,double relayJ){
+                double emitJ,double arrivalJ,double releaseJ,double relayJ,SensoryReserve reserve=null){
                 if(source==null)throw new ArgumentNullException("source");
+                this.reserve=reserve;
                 if(inputs.Empty)throw new ArgumentException("Select at least one sensory population.","inputs");
                 this.source=source;this.inputs=inputs;this.activity=activity;this.other=other;
                 baseline=baselineOxygenMlPerSec;energy=energyJPerMl;water=waterMgPerMl;
@@ -541,11 +563,18 @@ namespace Tunek
                 // The first window after an overrun starts a new independent
                 // balance. A missing interval is never billed as silence.
                 bool restart=balance==null||generation!=source.Generation||end<oldest;
+                // The reserve needs an unbroken history from tick one.
+                // Neither a late first read nor a lost interval refills it.
+                if(reserve!=null&&(ShortfallMs.HasValue||restart&&oldest>0))return null;
                 long from=restart?oldest:end;
                 var next=restart?new HeatWaterBalance():balance;
-                for(long i=from;i<last;i++)
+                for(long i=from;i<last;i++){
                     next=next.AddSensory(PlantarAfferents.Step,inputs.Tick(source,i+1),
-                        activity,other,baseline,energy,water,emit,arrival,release,relay);
+                        activity,other,baseline,energy,water,emit,arrival,release,relay,reserve);
+                    if(next==null){
+                        failedGeneration=source.Generation;failedTick=i+1;return null;
+                    }
+                }
                 if(restart){Segment++;StartMs=from;}
                 balance=next;generation=source.Generation;end=last;
                 return balance;
@@ -556,6 +585,10 @@ namespace Tunek
         // Rates use the same reference kg and gas volume basis as the factors.
         internal HeatWaterBalance AddOxygen(double seconds,BodyFlux flux,double? oxygenMlPerSec,
             double? energyJPerMl,double? waterMgPerMl){
+            return ConvertOxygen(seconds,flux,oxygenMlPerSec,energyJPerMl,waterMgPerMl,UnreplenishedJ);
+        }
+        HeatWaterBalance ConvertOxygen(double seconds,BodyFlux flux,double? oxygenMlPerSec,
+            double? energyJPerMl,double? waterMgPerMl,double debt){
             if(flux.MetabolicW.HasValue||flux.MetabolicWaterMgPerSec.HasValue||flux.GainMgPerSec.HasValue)
                 throw new ArgumentException("Supply the two production terms only through oxygen.");
             Validate(oxygenMlPerSec,"oxygenMlPerSec");
@@ -564,9 +597,12 @@ namespace Tunek
             if(energyJPerMl==0)throw new ArgumentOutOfRangeException("energyJPerMl");
             flux.MetabolicW=oxygenMlPerSec==0?0:Finite(oxygenMlPerSec*energyJPerMl);
             flux.MetabolicWaterMgPerSec=oxygenMlPerSec==0?0:Finite(oxygenMlPerSec*waterMgPerMl);
-            return Add(seconds,flux);
+            return AddFlux(seconds,flux,debt);
         }
         internal HeatWaterBalance Add(double seconds,BodyFlux flux){
+            return AddFlux(seconds,flux,UnreplenishedJ);
+        }
+        HeatWaterBalance AddFlux(double seconds,BodyFlux flux,double debt){
             Validate(seconds,"seconds");
             if(seconds<=0||Seconds+seconds<=Seconds)throw new ArgumentOutOfRangeException("seconds");
             Validate(flux.MetabolicW,"MetabolicW");
@@ -588,9 +624,10 @@ namespace Tunek
                 throw new ArgumentException("Supply evaporation once, as a total or by route.");
             Validate(flux.LatentJPerMg,"LatentJPerMg");
             if(flux.LatentJPerMg==0)throw new ArgumentOutOfRangeException("LatentJPerMg");
-            return new HeatWaterBalance(this,seconds,flux);
+            return new HeatWaterBalance(this,seconds,flux,debt);
         }
-        HeatWaterBalance(HeatWaterBalance prior,double dt,BodyFlux f){
+        HeatWaterBalance(HeatWaterBalance prior,double dt,BodyFlux f,double debt){
+            UnreplenishedJ=Finite(debt).Value;
             Seconds=Finite(prior.Seconds+dt).Value;
             MetabolicJ=Finite(prior.MetabolicJ+dt*f.MetabolicW);
             WorkOutJ=Finite(prior.WorkOutJ+dt*f.WorkOutW);
@@ -618,8 +655,11 @@ namespace Tunek
             EvaporativeJ=Finite(prior.EvaporativeJ+(dry?0:mass*f.LatentJPerMg));
 
             double? lossRate=f.EvaporationMgPerSec??(f.SkinMgPerSec+f.RespiratoryMgPerSec);
+            // A draw becomes heat when used. Replacing the store later
+            // diverts metabolic energy away from heat in that interval.
+            double drawW=(UnreplenishedJ-prior.UnreplenishedJ)/dt;
             heatNet=BalanceSum.Advance(prior.heatNet,dt,f.MetabolicW,-f.WorkOutW,-f.DryOutW,
-                dry?0:-lossRate*f.LatentJPerMg);
+                dry?0:-lossRate*f.LatentJPerMg,drawW);
             // Keep each measured source separate until the signed sum.
             waterNet=BalanceSum.Advance(prior.waterNet,dt,-f.OtherLossMgPerSec,
                 -(f.EvaporationMgPerSec??f.SkinMgPerSec),f.EvaporationMgPerSec.HasValue?0:-f.RespiratoryMgPerSec,
