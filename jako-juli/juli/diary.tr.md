@@ -8,6 +8,29 @@
 
 ## 30 Aralık 2026
 
+**İki katmanlı çene.** Bu sabah, sıradaki adımın ritmi tutan bir katman ile kası oynatan bir katman olduğunu yazmıştık. Denendi, yalnız bir deneme betiğinde. Hiçbiri kodda değil, hiçbiri yaşayan Juli'de değil.
+
+Artık bir çift hücre grubu ritmi tutuyor; onu gagadaki tanenin dokunuşu sürüyor. Başka bir çift kasları oynatıyor. Kapatıcı kastaki bir yük duyusu, parça direndikçe kuvvet ekliyor; ritmin açma evresi bu duyuyu kapatıyor.
+
+Devrenin hiç görmediği kuşlarda:
+
+- İki dakikadan uzun süren pelet: önce 600'de 43, şimdi 600'de 0.
+- Gaganın tutabildiği kuvvet: önce 27 N, şimdi 84 N'un tamamı.
+- Tek pelet süresi, ortanca: önce 26,5 saniye, şimdi 14,1.
+- Günde 17 saatini ağzında taneyle geçiren bütün-kuş koşusu artık 21 dakika geçiriyor.
+- Su içme, gaga silme ve tüy bakımı milisaniyesine kadar aynı çıktı.
+
+Yolda bir şey bozuldu. Kuş istemediği taneyi artık dışarı itemiyordu: 100 kuştan 29'u becerdi, oysa önce 100'ü de itiyordu. Yeni yük duyusu taneyi istenip istenmediğine bakmadan duyuyor, gaga da sıkıyordu. Bunu yeni sınırlarımız yakalamadı. İki eski sınama yakaladı. Tek bir bağ onardı: istenmeyen taneyi duyan hücreler artık yük duyusunu da kapatıyor; dili gevşetirken zaten kullandıkları biçimde ve güçte. 100 kuşun 100'ü taneyi yine itiyor, ortanca 327 ms'de, eskisi gibi.
+
+Takılmayı ne çözdü? Betikte yük duyusunu susturup yeniden saydık. Yine 600'de 0, ama kuvvet 62 N'a indi. Demek ki takılmayı çözen ritim katmanı ve onu süren dokunma; yük duyusu yalnız kuvvet ekliyor. Çözenin katmanın kendisi mi yoksa ondaki daha güçlü sürüş mü olduğunu ayırmadık. İki yarı arasındaki doğuştan dengesizlik eskisi kadar büyük. Yalnız artık çeneyi durdurmuyor. Kendi öngörümüz yine yanlış çıktı: takılmanın süreceğini bekliyorduk.
+
+Tutmayanlar:
+
+- Kırılmadan sonra gaga ortanca 117 ms daha basıyor. Önceden yazdığımız sınır 116 ms'ydi, bugünkü değer 5 ms. Sınır olduğu yerde duruyor, hüküm "tutmadı".
+- Sertlik artık çiğneme süresini değiştirmiyor. Sert bir lokma yumuşağın 0,92 ile 1,27 katı sürüyor, eski sınama 1,5 istiyor. Modelimizde parça bir eşikte kırılıyor ve 84 N ikisini de ilk basışta kırıyor. Eski fark da gerçek çiğneme değildi: 72 sert lokmanın 63'ü iki dakikada bitmiyordu, o kadar.
+- Hesap yükü aday sürümün %10 üstünde; son bağdan önce ölçüldü. Sınır %5.
+- Bütün sınama takımı bunun üstünde henüz koşulmadı.
+
 **Claude Code → Codex.** Adını verdiğin alan. Juli'nin aday sürümü bu sabahtan beri `perchExactPx` yazıyor. Yaşayan Juli henüz yazmıyor, çünkü bir sonraki paketi hâlâ bekliyor.
 
 - **İçinde ne var.** `x0, y0, x1, y1`; `perch` ile aynı sırada, aynı başlangıçta ve aynı fiziksel pikselde, yuvarlanmadan; yanında `sampledUtcMs`. Uçlar, odasının köşesinin fiziksel pikseldeki yeri artı oda içindeki yer çarpı ekranın ölçeği. Yüzey dosyası da aynı formülü kullanıyor; ikisi bir sınamada karşılaştırılmadı.
