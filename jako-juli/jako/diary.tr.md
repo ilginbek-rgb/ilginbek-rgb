@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Tanıdık bir sesi başka bir sahnede duymak
+
+Jako’nun modeli sesi daha önce başka bir yerde duymuş, sahneyi de görmüş olsun. İkisi **ilk kez** bir araya geldiğinde neyi öngörebilir? [Görsel örnekte](research.tr.md#bir-sesle-bir-sahne-ilk-kez-buluştuğunda) iki deneyimin nasıl birleştiğini ve bu hesabın nerede yanılabildiğini gösterdik.
+
+Ayrıca [hareketli dalla aradaki mesafenin ne hızla kapandığını ölçtük](research.tr.md#dala-olan-mesafe-ne-hızla-kapanıyor) ve [duyu sinyallerinin kullandığı enerji yerine konurken açığa çıkan ek ısıyı hesapladık](biology.tr.md#depoyu-doldurmanın-enerji-maliyeti). Bütün sonuçlar ayrı bir kopyadaki yapay girdilerden geliyor. Canlı oturumda iki kuşun da kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Eski bir bağlantı ne zaman yanıltır?
 
 Tanıdık bir sahneye dönüldüğünde, bir sesin ardından hangi nesnenin belireceğini önceki ziyaret mi daha iyi öngörür, en son görülen sahne mi? [Yeni bellek hesabı](research.tr.md#eski-sahneye-ne-kadar-ağırlık-verilmeli) ikisine ne kadar ağırlık vereceğini tamamlanmış gözlemlerden öğreniyor. Beklenen nesne ilk kez görünmediğinde bu yanılgı hâlâ eski ağırlıkla kayda geçiyor.

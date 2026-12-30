@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="300" viewBox="0 0 930 300" role="img" aria-labelledby="heading">
+  <title id="heading">The target appears once in four trials in A with other sounds. In B, sound x precedes two appearances. Sound x in A is new. The model forecasts three fifths.</title>
+  <rect width="930" height="300" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#203849" text-anchor="middle" font-size="24">
+    <g font-weight="bold">
+      <text x="169" y="46">A</text>
+      <text x="507" y="46">B</text>
+      <text x="803" y="46">A</text>
+    </g>
+    <path d="M288 37 H380 l-9 -7 M380 37 l-9 7 M628 37 H710 l-9 -7 M710 37 l-9 7" fill="none" stroke="#607780" stroke-width="2.5"/>
+    <rect x="26" y="68" width="286" height="122" rx="14" fill="#e1edef"/>
+    <rect x="364" y="68" width="286" height="122" rx="14" fill="#f3e7d4"/>
+    <rect x="728" y="68" width="150" height="122" rx="14" fill="#e1edef"/>
+    <g font-size="27" font-weight="bold">
+      <text x="70" y="109">z</text>
+      <text x="136" y="109">y</text>
+      <text x="202" y="109">y</text>
+      <text x="268" y="109">y</text>
+      <text x="408" y="109" fill="#aa411e">x</text>
+      <text x="474" y="109" fill="#aa411e">x</text>
+      <text x="540" y="109">y</text>
+      <text x="606" y="109">y</text>
+      <text x="803" y="109" fill="#aa411e">x</text>
+    </g>
+    <g fill="#096a61">
+      <circle cx="70" cy="152" r="13"/>
+      <circle cx="408" cy="152" r="13"/>
+      <circle cx="474" cy="152" r="13"/>
+    </g>
+    <g fill="none" stroke="#647983" stroke-width="2.5">
+      <circle cx="136" cy="152" r="12"/>
+      <circle cx="202" cy="152" r="12"/>
+      <circle cx="268" cy="152" r="12"/>
+      <circle cx="540" cy="152" r="12"/>
+      <circle cx="606" cy="152" r="12"/>
+    </g>
+    <text x="803" y="166" fill="#aa411e" font-size="42" font-weight="bold">?</text>
+    <g font-size="23">
+      <text x="169" y="242">P(● | A) = 1/3</text>
+      <text x="507" y="230">P(● | B) = 1/2</text>
+      <text x="507" y="264">P(● | B, x) = 3/4</text>
+      <text x="803" y="242" font-weight="bold" fill="#096a61">P(● | A, x) = 3/5</text>
+    </g>
+  </g>
+</svg>

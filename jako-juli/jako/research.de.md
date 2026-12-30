@@ -14,6 +14,39 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein Laut und eine Szene erstmals zusammentreffen
+
+[Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) und [Alex’ Übertragung relativer Größenurteile auf neue Situationen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, die erste Begegnung getrennt von späterer Übung auszuwerten. Hier geht es darum, ob sich mit einem Laut auch in einer anderen Umgebung ein sichtbares Ereignis vorhersagen lässt.
+
+![Ein Ziel erscheint einmal in A und zweimal nach Laut x in B. Für das erste x in A beträgt die Prognose drei Fünftel.](first-pair.svg)
+
+A und B bezeichnen die anfangs sichtbare Objektklasse. Kleinbuchstaben stehen für Laute. Ein voller Kreis zeigt, dass eine andere Zielklasse später erschien. Ein leerer Kreis steht für ihr Ausbleiben. Zur Glättung zählt das [Modell](src/SightForecast.cs) jeweils ein zusätzliches Auftreten und Ausbleiben mit.
+
+In A erschien das Ziel einmal bei vier Beobachtungen. Nach Glättung ergibt das 1/3. In B erschien es zweimal bei vier Beobachtungen, also mit einer geglätteten Wahrscheinlichkeit von 1/2. Beide Male ging x voraus. Für x in B ergibt sich 3/4. Das Verhältnis von Auftreten zu Ausbleiben verdreifacht sich damit in B. Mit demselben Faktor steigt die Prognose in A von 1/3 auf **3/5**. Eine einfachere Schätzung kann trotzdem besser abschneiden.
+
+| Erstes x in A | Kombinierter quadratischer Fehler | Nur A | x in B | Alle Laute in B |
+|---|---:|---:|---:|---:|
+| Ziel erscheint | 0,16 | 0,4444 | 0,0625 | 0,25 |
+| Ziel bleibt aus | 0,36 | 0,1111 | 0,5625 | 0,25 |
+
+Nur die erste abgeschlossene Beobachtung einer Kombination pro Sitzung zählt als neu. Bei einer Lücke endet die Serie, bekannte Kombinationen bleiben vermerkt. Unklare Ziele erhalten keine Wertung. Mehrere Ziele teilen sich das Gewicht einer Beobachtung. Die [Anzeige](src/CareReading.cs) zeigt die mittleren Fehler. [288 synthetische Fälle mit `-FirstPair` ausgeben](tests/Measure-SightForecast.ps1). Die Ergebnisse erlauben keine Aussage über Wortverständnis.
+
+## Wie schnell schrumpft der Abstand?
+
+[Rosenköpfchen passen den Anflug an eine schwingende Stange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [separaten Testgeometrie](tests/ReturnedRailChecks.cs) bewegt sich ein Ast ab 1,5 Sekunden nach dem Start. Die Flugbahn erhält acht Positionsmeldungen im Abstand von 25 ms. Wir speichern jeden Abschnitt vor der nächsten Meldung. Der Eintritt erfolgt bei 40 px Abstand zum Ast.
+
+Die Anfangsgeschwindigkeit beträgt 475 px/s, die Tiefe bleibt gleich. Bei positivem Vorzeichen entfernt sich der Ast. In der letzten Spalte ist die gemessene Astposition 25 ms alt. Die Flugbahn bleibt dabei gleich.
+
+| Ast (px/s) | Eintritt (ms) | Vogel zum Ast (px/s) | Abstandsabnahme (px/s) | Zeitfehler (ms) |
+|---:|---:|---:|---:|---:|
+| −6 | 1598,750 | 251,702 | 257,702 | +0,583 |
+| 0 | 1601,086 | 250,141 | 250,141 | 0 |
+| +6 | 1603,548 | 248,521 | 242,521 | −0,618 |
+
+Die relative Annäherung misst, wie schnell der Abstand abnimmt. [864 Messwerte mit `-MovingGate` ausgeben](tests/Measure-SupportEdge.ps1). Die Werte sind synthetisch und ändern die Flugsteuerung nicht. Ob im laufenden Betrieb tatsächlich ein Bild verspätet eintraf, bleibt offen.
+
+Der [aktuelle Sender](../juli/app/src/main/app.ts#L464-L468) vermerkt die Zeit der Veröffentlichung und übernimmt [beide Astenden aus dem Zustand der Szene](../juli/app/src/main/logic/habitat.ts#L244-L275). [Jakos Empfänger](src/NeighbourHabitat.cs#L197-L204) prüft das Alter der Nachricht. Aus diesen Feldern allein lässt sich der genaue Messzeitpunkt der Astenden nicht bestimmen. Die Verzögerung von 25 ms haben wir nur für die Rechnung eingeführt.
+
 ## Wie viel Gewicht ein früherer Besuch erhält
 
 [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [Alex’ Versuche zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) gaben die Idee, den Vergleich zu wechseln. Hier folgt auf denselben Laut je nach Szene mit unterschiedlicher Wahrscheinlichkeit dasselbe Objekt. Wir untersuchen allein die Vorhersage.

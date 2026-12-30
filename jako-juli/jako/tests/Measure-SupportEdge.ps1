@@ -1,9 +1,32 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($MovingGate) {
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('MovingGateRows', [Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($row in $method.Invoke($null, @())) {
+        [pscustomobject]@{
+            InitialPxPerSec = $row[0]
+            WithDepth = [bool]$row[1]
+            SupportAlongPxPerSec = $row[2]
+            DirectionX = [int]$row[3]
+            OriginalBoundarySeconds = $row[4]
+            MovingBoundarySeconds = $row[5]
+            LateBoundarySeconds = $row[6]
+            BirdAlongRadiusPxPerSec = $row[7]
+            ClosingPxPerSec = $row[8]
+            GridPx = $row[9]
+            Hz = [int]$row[10]
+            FrameOffset = $row[11]
+            SampledEntrySeconds = $row[12]
+            ChordClosingPxPerSec = $row[13]
+            FitClosingPxPerSec = $row[14]
+        }
+    }
+    return
+}
 if ($Sampling -or $Span) {
     $name = if ($Span) { 'GateSpanRows' } else { 'GateSamplingRows' }
     $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')

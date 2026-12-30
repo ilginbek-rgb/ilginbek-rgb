@@ -1,15 +1,27 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Reserve) {
+    if ($Efficiency) {
+        $ok = $row[2] -eq 0
+        [pscustomobject]@{
+            Efficiency = $row[0]
+            CapacityUnits = $row[1]
+            ShortfallMs = if (!$ok) { [int]$row[2] } else { $null }
+            UnreplenishedUnits = if ($ok) { $row[3] } else { $null }
+            GrossInputUnits = if ($ok) { $row[4] } else { $null }
+            StoredJPerKg = if ($ok) { $row[5] } else { $null }
+            WaterChangeMgPerKg = if ($ok) { $row[6] } else { $null }
+            HeatAreaJsPerKg = if ($ok) { $row[7] } else { $null }
+        }
+    } elseif ($Reserve) {
         $ok = $row[2] -eq 0
         [pscustomobject]@{
             CapacityUnits = [int]$row[0]

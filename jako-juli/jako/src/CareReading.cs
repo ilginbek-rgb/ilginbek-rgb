@@ -244,6 +244,11 @@ namespace Tunek
                     "\nHatırlanan sahne · Sözcükle {1:0.000} · Sözcüksüz {2:0.000}"+
                     "\nEn son sahne · Sözcükle {3:0.000} · Sözcüksüz {4:0.000}",
                     after.DistantReturns,after.RecallError,after.RecallPoolError,after.InterveningError,after.InterveningPoolError);
+                var firstPair=after.Transfer;
+                if(firstPair.Windows>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nTanıdık ses ile sahnenin ilk birleşimi · {0} gözlem"+
+                    "\nOrtalama hata · Aktarım {1:0.000} · Sahne {2:0.000} · Son sahnede ses {3:0.000} · Son sahne {4:0.000}",
+                    firstPair.Windows,firstPair.TransferError,firstPair.SceneError,firstPair.SoundError,firstPair.RecentError);
                 r.ObjectDetail+=BlendLine("Tek ara sahne",after.DirectBlend);
                 r.ObjectDetail+=BlendLine("Birden fazla ara sahne",after.DistantBlend);
             }

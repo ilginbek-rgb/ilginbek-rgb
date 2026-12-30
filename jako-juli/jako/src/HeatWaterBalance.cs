@@ -466,14 +466,15 @@ namespace Tunek
             return new HeatWaterBalance().AddSensory(seconds,observed,activity,other,baselineOxygenMlPerSec,
                 energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ);
         }
-        // Optional isolated comparison. Start with a full ideal chemical
-        // store. A tick can spend only its opening inventory and restore
-        // only an earlier deficit. No conversion loss or hidden extra fuel.
+        // Optional isolated comparison. Start full, spend only the opening
+        // inventory and restore only an earlier deficit. The power limit is
+        // on metabolic input above baseline, before conversion losses.
         internal sealed class SensoryReserve {
-            internal readonly double CapacityJ,RechargeW;
-            internal SensoryReserve(double capacityJ,double rechargeW){
+            internal readonly double CapacityJ,RechargeW,Efficiency;
+            internal SensoryReserve(double capacityJ,double rechargeW,double efficiency=1){
                 Validate(capacityJ,"capacityJ");Validate(rechargeW,"rechargeW");
-                CapacityJ=capacityJ;RechargeW=rechargeW;
+                if(!(efficiency>0&&efficiency<=1))throw new ArgumentOutOfRangeException("efficiency");
+                CapacityJ=capacityJ;RechargeW=rechargeW;Efficiency=efficiency;
             }
         }
         internal readonly double UnreplenishedJ;
@@ -494,13 +495,15 @@ namespace Tunek
             if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
                 throw new ArgumentOutOfRangeException("observed");
             double joules=Finite(emitJ*w.Emitted+arrivalJ*w.Arrivals+releaseJ*sum+relayJ*relay).Value;
-            double refill=joules,debt=UnreplenishedJ;
+            double input=joules,debt=UnreplenishedJ;
             if(reserve!=null){
                 if(joules>reserve.CapacityJ-UnreplenishedJ)return null;
-                refill=Math.Min(UnreplenishedJ,Finite(reserve.RechargeW*seconds).Value);
-                debt=(UnreplenishedJ-refill)+joules;
+                double budget=Finite(reserve.RechargeW*seconds).Value;
+                double restored=Math.Min(UnreplenishedJ,budget*reserve.Efficiency);
+                input=Math.Min(budget,restored/reserve.Efficiency);
+                debt=(UnreplenishedJ-restored)+joules;
             }
-            double oxygen=Finite(baselineOxygenMlPerSec+refill/energyJPerMl/seconds).Value;
+            double oxygen=Finite(baselineOxygenMlPerSec+input/energyJPerMl/seconds).Value;
             return ConvertOxygen(seconds,other,oxygen,energyJPerMl,waterMgPerMl,debt);
         }
 
@@ -656,7 +659,8 @@ namespace Tunek
 
             double? lossRate=f.EvaporationMgPerSec??(f.SkinMgPerSec+f.RespiratoryMgPerSec);
             // A draw becomes heat when used. Replacing the store later
-            // diverts metabolic energy away from heat in that interval.
+            // diverts only the stored fraction from heat. The remainder
+            // already enters through metabolic power. Do not add it again.
             double drawW=(UnreplenishedJ-prior.UnreplenishedJ)/dt;
             heatNet=BalanceSum.Advance(prior.heatNet,dt,f.MetabolicW,-f.WorkOutW,-f.DryOutW,
                 dry?0:-lossRate*f.LatentJPerMg,drawW);

@@ -14,6 +14,39 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The first time a sound and a scene meet
+
+[Chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) and [Alex’s transfer of a relative size judgment to new situations](https://pubmed.ncbi.nlm.nih.gov/1935007/) suggest separating first encounters from later practice. Our narrower question is whether a sound can help predict a visual event in a different setting.
+
+![A target appears once in scene A and twice after sound x in scene B. The first x in A has a predicted probability of three fifths.](first-pair.svg)
+
+A and B stand for the object class visible at the start. Lowercase letters mark sounds. A filled circle means a different target class appeared later. An empty circle means it stayed absent. The [model](src/SightForecast.cs) adds one appearance and one absence to each count before calculating probabilities.
+
+In A, the target appeared once in four observations, giving 1/3 after smoothing. In B, it appeared twice in four observations, giving 1/2. Both appearances followed x, giving 3/4 for x in B. The odds in B therefore triple with x. Applying that factor to A raises the forecast from 1/3 to **3/5**. The forecast can still lose to a simpler one.
+
+| First x in A | Combined squared error | A alone | x in B | All sounds in B |
+|---|---:|---:|---:|---:|
+| Target appears | 0.16 | 0.4444 | 0.0625 | 0.25 |
+| Target stays absent | 0.36 | 0.1111 | 0.5625 | 0.25 |
+
+A pairing counts as new only on its first completed observation in the session. A gap breaks the sequence but preserves that history. Unresolved targets receive no score. Several targets share one observation’s weight. The [panel](src/CareReading.cs) reports the observation count and mean errors. [Export 288 synthetic cases with `-FirstPair`](tests/Measure-SightForecast.ps1). This exercise measures associations and cannot establish word comprehension.
+
+## How fast is the gap closing?
+
+[Lovebirds time their approach to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In [separate projected geometry](tests/ReturnedRailChecks.cs), a support starts moving 1.5 seconds after departure. The path receives eight position reports at 25 ms intervals. We retain each segment before the next report replaces it. Entry means crossing a 40 px radius around the support.
+
+At an initial 475 px/s, with no depth change, positive support velocity means moving away. The final column uses a support position 25 ms out of date while keeping the same flight path.
+
+| Support (px/s) | Entry (ms) | Bird toward support (px/s) | Gap closing (px/s) | Entry error (ms) |
+|---:|---:|---:|---:|---:|
+| −6 | 1598.750 | 251.702 | 257.702 | +0.583 |
+| 0 | 1601.086 | 250.141 | 250.141 | 0 |
+| +6 | 1603.548 | 248.521 | 242.521 | −0.618 |
+
+The relative speed is the rate of decrease in distance. [Export 864 readings with `-MovingGate`](tests/Measure-SupportEdge.ps1). These are synthetic speeds, with no change to steering. The comparison cannot tell us whether any real desktop frame was late.
+
+The [current publisher](../juli/app/src/main/app.ts#L464-L468) supplies the publication time. It takes [both perch endpoints from the scene snapshot](../juli/app/src/main/logic/habitat.ts#L244-L275). [Jako’s reader](src/NeighbourHabitat.cs#L197-L204) checks the age of the message. These fields alone cannot establish the exact sampling time of the endpoints. The 25 ms delay above was deliberately introduced only in the calculation.
+
 ## How much to trust an earlier visit
 
 [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [Alex’s relative size experiments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired a change of comparison. Here the same sound predicts the same object with different probabilities across scenes. This smaller task tests prediction alone.

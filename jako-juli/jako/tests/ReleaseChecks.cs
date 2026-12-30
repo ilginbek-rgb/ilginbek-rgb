@@ -153,9 +153,9 @@ namespace Tunek
             return rows.ToArray();
         }
         const double ReserveUnit=1.0/4096;
-        static HeatWaterBalance.SensorySeries ReserveReplay(PlantarAfferents pads,int capacity,int rate){
+        static HeatWaterBalance.SensorySeries ReserveReplay(PlantarAfferents pads,double capacity,int rate,double efficiency=1){
             var input=new HeatWaterBalance.SensorySet().With(0,PlantarAfferents.Sensitive);
-            var store=capacity<0?null:new HeatWaterBalance.SensoryReserve(capacity*ReserveUnit,1000*rate*ReserveUnit);
+            var store=capacity<0?null:new HeatWaterBalance.SensoryReserve(capacity*ReserveUnit,1000*rate*ReserveUnit,efficiency);
             return new HeatWaterBalance.SensorySeries(pads,input,false,SensoryFlux(),.5,4,.5,
                 ReserveUnit,2*ReserveUnit,0,0,store);
         }
@@ -178,7 +178,64 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Fixed gross power of two units per ms, independent of yield.
+        static double[][] EfficiencyRows(){
+            var rows=new List<double[]>();
+            var p=new double[PlantarAfferents.Pads];p[0]=p[1]=.8;
+            var pads=new PlantarAfferents();
+            for(int t=0;t<=250;t+=25)pads.Observe(t*.001,p);
+            foreach(double eta in new[]{.5,.6,.75,1})
+            for(int i=0;i<=111;i++){
+                double cap=i==111?5.2:i*.5;
+                var replay=ReserveReplay(pads,cap,2,eta);
+                var b=replay.Read(.25);
+                if((b==null)!=replay.ShortfallMs.HasValue)throw new Exception("Missing budget");
+                var row=new[]{eta,cap,replay.ShortfallMs??0,0.0,0.0,0.0,0.0,0.0};
+                if(b!=null){
+                    row[3]=b.UnreplenishedJ/ReserveUnit;
+                    row[4]=(b.MetabolicJ.Value-.5)/ReserveUnit;
+                    row[5]=b.StoredJ.Value;row[6]=b.WaterChangeMg.Value;row[7]=b.HeatAreaJs.Value;
+                }
+                rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void EfficiencyChecks(){
+            var rows=EfficiencyRows();
+            int complete=0;
+            foreach(var r in rows){
+                // Independent integer inventory model. One step costs
+                // 20,0,0,40,0 tenths and repays 10,12,15 or 20 tenths.
+                int capacity=(int)Math.Round(10*r[1]),stock=capacity,failed=0;
+                int refill=(int)Math.Round(20*r[0]);
+                double heat=0,area=0;
+                for(int t=1;t<=250;t++){
+                    int spend=t%5==1?20:t%5==4?40:0;
+                    if(stock<spend){failed=t;break;}
+                    int gain=Math.Min(capacity-stock,refill);
+                    stock+=gain-spend;
+                    double delta=.00075+.1*ReserveUnit*(spend+gain*(1/r[0]-1));
+                    area+=.001*(heat+.5*delta);heat+=delta;
+                }
+                if(r[2]!=failed)throw new Exception("Efficiency shortfall");
+                if(failed!=0)continue;
+                complete++;
+                double debt=4-2*r[0]+49*Math.Max(0,6-10*r[0]);
+                double gross=(300-debt)/r[0];
+                if(!Near(debt,r[3])||!Near(gross,r[4])||gross>498||
+                    !Near(.1875+(gross+debt)*ReserveUnit,r[5])||!Near(heat,r[5])||
+                    !Near(gross*ReserveUnit/8,r[6])||!Near(area,r[7]))
+                    throw new Exception("Net vs gross energy");
+            }
+            Check(rows.Length==448&&complete>0&&rows[12][2]==14&&rows[2*112+8][2]==6,
+                "448 depo ve verim çiftinde yenileme gücü sınırlı kalıyor, kayıp ısı ve oksijene bağlı su yalnızca bir kez sayılıyor");
+            int invalid=0;
+            foreach(double eta in new[]{0,-1,1.001,double.NaN,double.PositiveInfinity})
+                try{new HeatWaterBalance.SensoryReserve(1,1,eta);}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(invalid==5,"Sıfır, geçersiz ve birden büyük enerji dönüşüm verimleri reddediliyor");
+        }
         static void ReserveChecks(){
+            EfficiencyChecks();
             var rows=ReserveRows();
             int valid=0;
             // Each suffix bounds the backlog. A pulse in the first tick of

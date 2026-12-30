@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein vertrauter Laut in einer neuen Kombination
+
+Das Modell hat einen Laut schon anderswo gehört und kennt auch die Szene. Was kann es vorhersagen, wenn beides **zum ersten Mal** zusammenkommt? Das [Beispiel mit Grafik](research.de.md#wenn-ein-laut-und-eine-szene-erstmals-zusammentreffen) zeigt, wie das Modell beide Erfahrungen verbindet und wann es damit schlechter abschneidet.
+
+Außerdem haben wir [die Annäherung an einen bewegten Ast gemessen](research.de.md#wie-schnell-schrumpft-der-abstand) und [die zusätzliche Wärme beim Auffüllen des Energiespeichers berechnet](biology.de.md#was-das-auffüllen-des-speichers-kostet). Alle Ergebnisse stammen aus einer separaten Kopie mit synthetischen Eingaben. Die Entscheidungen der beiden laufenden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Wenn eine alte Verknüpfung an Wert verliert
 
 Eine vertraute Szene kehrt zurück. Hilft der frühere Besuch besser als die jüngste Szene dabei, das Auftauchen eines Gegenstands nach einem Laut vorherzusagen? Das [neue Gedächtnismodell](research.de.md#wie-viel-gewicht-ein-früherer-besuch-erhält) lernt die Gewichtung aus abgeschlossenen Beobachtungen. Bleibt ein erwartetes Objekt aus, zählt der Fehler noch mit dem alten Gewicht.

@@ -136,7 +136,7 @@ namespace Tunek
             internal bool Exclude,Seen,Previous,EverSeen,Confirmed,Test;
             internal double Pooled,Word;
             internal bool Compare,ComparePair;
-            internal Prediction Occurrence,Timing,Change,Earlier,Recalled;
+            internal Prediction Occurrence,Timing,Change,Earlier,Recalled,Transfer;
             internal bool? Early;
             internal double? LostAt;
             internal RoomItem Remaining;
@@ -145,6 +145,7 @@ namespace Tunek
         // Keep only the last completed run for each opening class. Omit
         // targets without a contrast. The keys are session-local integers.
         sealed class Episode {
+            internal double Pool;
             internal readonly Dictionary<int,Prediction> ByWord=new Dictionary<int,Prediction>();
         }
         readonly Dictionary<int,Episode>[] scenes=new Dictionary<int,Episode>[Kinds];
@@ -163,21 +164,57 @@ namespace Tunek
                 var h=learned[key][k];
                 var prediction=old.BeforeChange(h.Run,h.Local);
                 if(!prediction.Valid)continue;
-                if(saved==null)saved=new Episode();
+                if(saved==null)saved=new Episode{Pool=old.All.Probability};
                 saved.ByWord.Add(key,prediction);
             }
             if(saved==null)return;
             if(store==null)scenes[k]=store=new Dictionary<int,Episode>();
             store[old.Kind]=saved;
         }
+        // A familiar sound and a familiar opening, combined for the first
+        // time in a completed observation. Keep no media or persistent keys.
+        readonly HashSet<long> combinations=new HashSet<long>();
+        long Combination(int opening){return ((long)word<<32)|(uint)opening;}
+        internal struct FirstPair {
+            internal long Windows;
+            internal double TransferError,SceneError,SoundError,RecentError;
+            int n;
+            double combined,scene,sound,recent;
+            internal void Observe(double estimate,double prior,double lastSound,double lastPool,bool hit){
+                combined+=Loss(estimate,hit);scene+=Loss(prior,hit);
+                sound+=Loss(lastSound,hit);recent+=Loss(lastPool,hit);n++;
+            }
+            internal void Complete(){
+                if(n==0)return;
+                Windows++;
+                TransferError+=(combined/n-TransferError)/Windows;
+                SceneError+=(scene/n-SceneError)/Windows;
+                SoundError+=(sound/n-SoundError)/Windows;
+                RecentError+=(recent/n-RecentError)/Windows;
+                n=0;combined=scene=sound=recent=0;
+            }
+        }
+        internal FirstPair Transfer;
+        // Transfer the sound's odds ratio within the most recent scene
+        // to the pooled odds in the earlier scene. All inputs are smoothed.
+        static double Adjust(double a,Prediction b){
+            double yes=a*b.WithKey*(1-b.WithoutKey);
+            double no=(1-a)*(1-b.WithKey)*b.WithoutKey;
+            return yes/(yes+no);
+        }
         void FreezeRecall(){
             int opening=Active?SingleOpening():0;
+            bool novel=opening!=0&&!combinations.Contains(Combination(opening));
             for(int k=1;k<Kinds;k++){
                 pending[k].Recalled=default(Prediction);
-                if(opening==0||!pending[k].Change.Valid||opening==runs[k].Kind||
-                    opening==priorRuns[k].Kind||scenes[k]==null)continue;
+                pending[k].Transfer=default(Prediction);
+                if(opening==0||!pending[k].Change.Valid||opening==runs[k].Kind||scenes[k]==null)continue;
                 Episode saved;
-                if(scenes[k].TryGetValue(opening,out saved))
+                if(!scenes[k].TryGetValue(opening,out saved))continue;
+                if(novel){
+                    pending[k].Transfer=new Prediction{Valid=true,WithoutKey=saved.Pool,
+                        WithKey=Adjust(saved.Pool,pending[k].Change)};
+                }else if(opening!=priorRuns[k].Kind)
                     saved.ByWord.TryGetValue(word,out pending[k].Recalled);
             }
         }
@@ -322,6 +359,7 @@ namespace Tunek
             TimedWithKeyError=TimedWithoutKeyError=0;
             MatchedCount=0;WithKeyError=WithoutKeyError=0;
             learned.Clear();Array.Clear(all,0,all.Length);
+            combinations.Clear();Transfer=default(FirstPair);
             Completed=Scored=0;PooledError=WordError=0;
             Changes=Returns=0;ChangeWordError=ChangePoolError=ReturningError=RecentError=0;
             ReturningPoolError=RecentPoolError=0;
@@ -493,6 +531,8 @@ namespace Tunek
             // The final opening can arrive after decode. Only use it to
             // select the comparison that was frozen before the outcome.
             if(p.Change.Valid&&opening!=runs[k].Kind){
+                if(p.Transfer.Valid)Transfer.Observe(p.Transfer.WithKey,p.Transfer.WithoutKey,
+                    p.Change.WithKey,p.Change.WithoutKey,p.Confirmed);
                 Changes++;
                 ChangeWordError+=(Loss(p.Change.WithKey,p.Confirmed)-ChangeWordError)/Changes;
                 ChangePoolError+=(Loss(p.Change.WithoutKey,p.Confirmed)-ChangePoolError)/Changes;
@@ -579,7 +619,8 @@ namespace Tunek
                 sequence[k].Add(p.Confirmed);
                 all[k].Add(p.Confirmed);
             }
-            DirectBlend.Complete();DistantBlend.Complete();
+            Transfer.Complete();DirectBlend.Complete();DistantBlend.Complete();
+            if(opening!=0)combinations.Add(Combination(opening));
             if(lastOpening!=opening){runWords.Clear();lastOpening=opening;}
             if(opening!=0)runWords.Add(word);
             Completed++;

@@ -14,6 +14,39 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir sesle bir sahne ilk kez buluştuğunda
+
+[*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ve [Alex’in göreli büyüklük ilişkisini yeni durumlarda kullanabilmesi](https://pubmed.ncbi.nlm.nih.gov/1935007/) ilk karşılaşmayı sonraki tekrarlardan ayrı değerlendirme fikrini verdi. Burada daha dar bir soruyu ele aldık. Tanıdık bir ses başka bir ortamda neyin görüneceğini öngörmeye yardımcı olabilir mi?
+
+![Hedef A’da bir kez, B’de x sesinin ardından iki kez görünüyor. A’da ilk kez duyulan x için tahmin beşte üç.](first-pair.svg)
+
+A ve B başlangıçta görülen nesne sınıfını, küçük harfler sesleri gösteriyor. Dolu daire başka bir hedef sınıfın sonradan göründüğünü, boş daire ise görünmediğini belirtiyor. [Model](src/SightForecast.cs) az sayıda gözlemin kesin sonuç vermemesi için olasılıkları hesaplarken var ve yok sayılarına birer tane ekliyor.
+
+A’da hedef dört gözlemin birinde göründü. Düzeltmeyle tahmin 1/3 oldu. B’de dört gözlemin ikisinde göründü ve tahmin 1/2 oldu. İki görünüm de x sesini izlediği için B’de x duyulduğunda tahmin 3/4. Böylece B’de x duyulduğunda görünme olasılığının görünmeme olasılığına oranı üç katına çıkıyor. Aynı çarpanı A’daki orana uygulayınca tahmin 1/3’ten **3/5’e** yükseliyor. Daha basit bir tahmin yine de daha az yanılabilir.
+
+| A’da ilk x | Birleşik tahminin karesel hatası | Yalnız A | B’de x | B’de tüm sesler |
+|---|---:|---:|---:|---:|
+| Hedef göründü | 0,16 | 0,4444 | 0,0625 | 0,25 |
+| Hedef görünmedi | 0,36 | 0,1111 | 0,5625 | 0,25 |
+
+Yalnızca oturumdaki ilk tamamlanmış gözlem yeni birleşim sayılıyor. Görüş kesildiğinde dizi kopuyor, önceki birleşimlerin kaydı korunuyor. Belirsiz hedefler puanlanmıyor. Birden çok hedef tek gözlemin ağırlığını paylaşıyor. [Panel](src/CareReading.cs) ortalama hataları gösteriyor. [288 yapay örneği `-FirstPair` ile dışa aktar](tests/Measure-SightForecast.ps1). Bu sonuçlar bir sözcüğün anlamının kavrandığını göstermez.
+
+## Dala olan mesafe ne hızla kapanıyor?
+
+[Sevda papağanları sallanan bir tüneğe yaklaşırken zamanlamalarını ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Ayrı geometri hesabında](tests/ReturnedRailChecks.cs) dal, kalkıştan 1,5 saniye sonra hareket etmeye başlıyor. Uçuş hesabına 25 ms arayla sekiz konum bilgisi geliyor. Her yeni bilgi önceki yolu değiştirmeden o ana kadarki bölümü saklıyoruz. Dala 40 piksel kaldığı anı giriş sayıyoruz.
+
+Başlangıç hızı 475 px/s, derinlik sabit. Dalın hızı pozitifse dal uzaklaşıyor. Son sütunda aynı uçuş için dalın 25 ms eski konumunu kullandığımızda giriş zamanının ne kadar saptığını görüyoruz.
+
+| Dal (px/s) | Giriş (ms) | Kuşun dala doğru hızı (px/s) | Mesafenin kapanma hızı (px/s) | Zaman hatası (ms) |
+|---:|---:|---:|---:|---:|
+| −6 | 1598,750 | 251,702 | 257,702 | +0,583 |
+| 0 | 1601,086 | 250,141 | 250,141 | 0 |
+| +6 | 1603,548 | 248,521 | 242,521 | −0,618 |
+
+Dal da kuşa doğru hareket ediyorsa aradaki mesafe kuşun hızından daha hızlı kapanıyor. [864 ölçümü `-MovingGate` ile dışa aktar](tests/Measure-SupportEdge.ps1). Bunlar uçuşu yönlendirmeyen yapay ölçümler. Canlı oturumda bir görüntünün gerçekten gecikip gecikmediğini bu hesaptan çıkaramayız.
+
+[Juli’nin yayın kodu](../juli/app/src/main/app.ts#L464-L468) iletiye yayın zamanını ekliyor ve [dalın iki ucunu sahnenin anlık durumundan alıyor](../juli/app/src/main/logic/habitat.ts#L244-L275). [Jako’nun okuyucusu](src/NeighbourHabitat.cs#L197-L204) iletinin yaşını kontrol ediyor. Yalnız bu alanlardan dal uçlarının tam ne zaman ölçüldüğünü belirleyemiyoruz. 25 ms gecikmeyi yalnızca hesapta biz oluşturduk.
+
 ## Eski sahneye ne kadar ağırlık verilmeli?
 
 [*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex’in göreli büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) karşılaştırma koşulunu değiştirme fikrini verdi. Burada aynı sesten sonra aynı nesnenin belirme olasılığı sahneye göre değişiyor. Yalnızca tahmin başarısını ölçüyoruz.

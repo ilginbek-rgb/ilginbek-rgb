@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was das Auffüllen des Speichers kostet
+
+[Aktivität an Nervenendigungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) kann die lokale ATP-Produktion erhöhen. [Auch in Ruhe benötigen sie Energie](https://pubmed.ncbi.nlm.nih.gov/34860552/). Bei zwei australischen Papageienarten wurden [Stoffwechsel und Verdunstungskühlung des gesamten Körpers](https://pubmed.ncbi.nlm.nih.gov/29440360/) gemessen. Diese Arbeiten legen nahe, die Kosten auf verschiedenen Ebenen getrennt zu betrachten. Die Zahlen im Modell sind technische Annahmen.
+
+Im [optionalen Modell](src/HeatWaterBalance.cs) stehen für den Nachschub höchstens zwei Einheiten Stoffwechselenergie je Millisekunde **zusätzlich zum Grundbedarf** zur Verfügung. Bei 75 % Wirkungsgrad gelangen höchstens 1,5 Einheiten in den Speicher. Der Rest wird zu Wärme. Für Sauerstoff und Stoffwechselwasser zählt der gesamte Einsatz. Wir ziehen die gespeicherte Energie von der Wärmebilanz ab. So geht der Verlust nur einmal ein.
+
+Die Signale zweier Ballen verbrauchen in 250 ms insgesamt 300 Einheiten zu je 1/4096 J/kg. Die Mindestkapazität gilt für diese Signalfolge. Die drei rechten Spalten gehen von einem vollen Speicher mit 54 Einheiten aus.
+
+| Wirkungsgrad | Mindestkapazität | Nach 250 ms noch offen | Gespeicherte Wärme (J/kg) | Wasserbilanz (mg/kg) |
+|---:|---:|---:|---:|---:|
+| 50 % | 54 | 52 | 0,321289 | 0,015137 |
+| 60 % | 5,2 | 2,8 | 0,309115 | 0,015116 |
+| 75 % | 4,5 | 2,5 | 0,284953 | 0,012105 |
+| 100 % | 4 | 2 | 0,260742 | 0,009094 |
+
+Bei 75 % übersteigt der mögliche Nachschub den mittleren Bedarf. Dennoch reicht ein Speicher mit vier Einheiten in der sechsten Millisekunde nicht aus. Ein Impuls benötigt zwei Einheiten, aber nur 1,5 sind verfügbar. [448 Fälle mit `-Efficiency` ausgeben](tests/Measure-Release.ps1). [Die Gegenrechnung](tests/ReleaseChecks.cs) zählt Zehntel als ganze Zahlen. Der Vergleich beeinflusst weder Hunger und Durst noch die Nervenaktivität.
+
 ## Wenn Sinnessignale eine Energiereserve nutzen
 
 Ein kurzer Aktivitätsschub kann Energie verbrauchen, bevor sich der Speicher wieder füllt. [Präsynaptische Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) zeigen den Zusammenhang zwischen Aktivität und lokaler ATP-Produktion. [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen den Stoffwechsel und die Verdunstungskühlung des gesamten Körpers. Die folgenden Werte für das Modell lassen sich daraus für Graupapageien nicht ableiten.

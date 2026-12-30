@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A familiar sound in an unfamiliar pairing
+
+Jako’s model has heard a sound elsewhere and seen a particular scene before. What can it predict the **first** time the two coincide? The [illustrated example](research.md#the-first-time-a-sound-and-a-scene-meet) shows how the model uses both histories and where the combination can go wrong.
+
+We also [measured how fast the gap to a moving perch closes](research.md#how-fast-is-the-gap-closing) and [calculated the extra heat from replenishing a sensory energy reserve](biology.md#the-cost-of-refilling-the-reserve). All results come from a separate build with synthetic inputs. Both running birds kept their own choices.
+
 ## 30 December 2026 · When an old association stops helping
 
 A familiar scene returns. Does the earlier visit tell us more about what will appear after a sound than the most recent scene does? The [new memory calculation](research.md#how-much-to-trust-an-earlier-visit) learns the balance from completed observations. The first unexpected absence still counts as a mistake.

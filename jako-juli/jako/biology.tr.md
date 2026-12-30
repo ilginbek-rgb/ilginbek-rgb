@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Depoyu doldurmanın enerji maliyeti
+
+[Sinir uçlarında etkinlik](https://pubmed.ncbi.nlm.nih.gov/24529383/) yerel ATP üretimini artırabiliyor. [Dinlenme sırasında da enerji tüketiliyor](https://pubmed.ncbi.nlm.nih.gov/34860552/). İki Avustralya papağanı türünde ise [tüm bedenin metabolizması ve buharlaşmayla soğuması](https://pubmed.ncbi.nlm.nih.gov/29440360/) ölçülmüş. Bu çalışmalardan farklı ölçekteki enerji giderlerini ayrı izleme fikrini aldık. Aşağıdaki sayısal değerler model varsayımları.
+
+[İsteğe bağlı hesapta](src/HeatWaterBalance.cs) depoyu doldurmak için **temel tüketimin üzerinde** her milisaniyede en çok iki birim metabolik enerji harcanabiliyor. Verim %75 ise bunun en çok 1,5 birimi depoya giriyor. Geri kalanı ısıya dönüşüyor. Oksijen tüketimi ve metabolik su üretimi toplam harcamaya bağlı. Depoda kalan enerjiyi ısı hesabından çıkarınca kayıp yalnız bir kez sayılıyor.
+
+İki ayak yastığından gelen sinyaller 250 ms boyunca 300 birim harcıyor. Her birim 1/4096 J/kg. En küçük kapasite bu sinyal dizisini karşılayabilen en küçük dolu depoyu gösteriyor. Sağdaki üç sütun başlangıçta 54 birim bulunan bir depo için hesaplandı.
+
+| Verim | En küçük kapasite | 250 ms sonunda eksik miktar | Biriken ısı (J/kg) | Net su değişimi (mg/kg) |
+|---:|---:|---:|---:|---:|
+| %50 | 54 | 52 | 0,321289 | 0,015137 |
+| %60 | 5,2 | 2,8 | 0,309115 | 0,015116 |
+| %75 | 4,5 | 2,5 | 0,284953 | 0,012105 |
+| %100 | 4 | 2 | 0,260742 | 0,009094 |
+
+%75 verimde dolum hızı ortalama tüketimi karşılıyor. Yine de dört birimlik depo altıncı milisaniyede yetersiz kalıyor. İki birim gerektiren sinyal geldiğinde depoda yalnızca 1,5 birim var. [448 örneği `-Efficiency` ile dışa aktar](tests/Measure-Release.ps1). [Bağımsız doğrulama](tests/ReleaseChecks.cs) birimleri onda birlik parçalara ayırıp tam sayılarla hesaplıyor. Bu karşılaştırma açlığı, susuzluğu veya sinir etkinliğini değiştirmiyor.
+
 ## Duyu sinyalleri enerji deposunu kullandığında
 
 Kısa bir sinyal dizisi enerji harcadığında deponun dolması zaman alabilir. [Sinir uçlarında yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/24529383/) etkinlikle yerel ATP üretimi arasındaki bağı gösteriyor. [İki Avustralya papağanı türünde yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin metabolizmasını ve buharlaşmayla soğumasını inceliyor. Aşağıdaki sayısal varsayımları bu çalışmalardan Afrika grisine aktaramayız.

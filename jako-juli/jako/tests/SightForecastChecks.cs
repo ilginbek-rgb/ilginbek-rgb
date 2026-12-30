@@ -473,7 +473,72 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void FirstPairHistory(SightForecast m,ref double t,int mask,int sceneHits,int soundHits,bool distant){
+            // Opening A has z and y. In B, x and y together predict exactly
+            // two appearances. Vary only the split between those two sounds.
+            for(int i=0;i<4;i++)BlendExample(m,i==0?-3:-2,t+=15,8,i<sceneHits?mask:0);
+            if(distant)BlendExample(m,-4,t+=15,20,0);
+            for(int i=0;i<4;i++)BlendExample(m,i<2?-1:-2,t+=15,75,
+                (i<2?i<soundHits:i-2<2-soundHits)?mask:0);
+        }
+        static double[][] FirstPairRows(){
+            var rows=new List<double[]>();
+            foreach(int a in new[]{1,2,3})for(int b=0;b<=2;b++)
+            foreach(bool delayed in new[]{false,true})foreach(bool distant in new[]{false,true})
+            foreach(int mask in new[]{1,2,3})for(int outcome=0;outcome<=mask;outcome++){
+                if((outcome&mask)!=outcome)continue;
+                double t=5;
+                var m=new SightForecast();
+                FirstPairHistory(m,ref t,mask,a,b,distant);
+                if(m.Transfer.Windows!=0)throw new Exception("Premature transfer");
+                BlendExample(m,-1,t+=15,8,outcome,delayed);
+                var p=m.Transfer;
+                if(p.Windows!=1||m.DirectBlend.Windows+m.DistantBlend.Windows!=0)
+                    throw new Exception("Wrong return cohort");
+                rows.Add(new[]{(double)a,b,delayed?1:0,distant?1:0,mask,outcome,
+                    p.TransferError,p.SceneError,p.SoundError,p.RecentError});
+            }
+            return rows.ToArray();
+        }
+        static void FirstPairChecks(){
+            var rows=FirstPairRows();
+            foreach(var r in rows){
+                double a=r[0]+1,b=r[1]+1;
+                // Independent direct calculation from integer cell counts.
+                double yes=a*b,no=(6-a)*(4-b);
+                var estimates=new[]{yes/(yes+no),a/6,b/4,.5};
+                double fraction=r[5]==0?0:r[5]==r[4]?1:.5;
+                for(int i=0;i<4;i++){
+                    double p=estimates[i];
+                    if(!Near(r[6+i],p*p+fraction*(1-2*p)))throw new Exception("Transfer score");
+                }
+            }
+            Check(rows.Length==288,"288 yeni ses ve sahne birleşiminde tahmin sonucu görmeden kuruluyor, aynı andaki hedefler eşit sayılıyor");
+            double t=5;
+            var m=new SightForecast();
+            BlendExample(m,-1,t+=15,8,0);
+            m.Interrupt();
+            FirstPairHistory(m,ref t,1,1,2,false);
+            BlendExample(m,-1,t+=15,8,1,true);
+            if(m.Transfer.Windows!=0)throw new Exception("Older pairing forgotten");
+            m.Clear();
+            FirstPairHistory(m,ref t,1,1,2,false);
+            m.Start(-1,t+14,t+15,t+15,t+14.5,new[]{8});
+            m.Frame(t+15,OneClass(75),false);
+            m.Frame(t+17,NoClass,false);m.Frame(t+19,NoClass,false);m.Frame(t+21,NoClass,false);t+=15;
+            if(m.Transfer.Windows!=0)throw new Exception("Superseded opening");
+            m.Interrupt();
+            FirstPairHistory(m,ref t,1,1,2,false);
+            BlendExample(m,-1,t+=15,8,1,true);
+            if(m.Transfer.Windows!=1||!Near(m.Transfer.TransferError,.16))throw new Exception("Session reset");
+            m.Clear();
+            FirstPairHistory(m,ref t,1,1,2,false);
+            m.Interrupt();
+            BlendExample(m,-1,t+=15,8,1);
+            Check(m.Transfer.Windows==0,"Önceki birleşimler unutulmuyor, değişen ilk görüntü düzeltiliyor, kopuk sahneler birleştirilmiyor");
+        }
         static void BlendChecks(){
+            FirstPairChecks();
             var rows=BlendRows();
             double successes=0,total=0;
             foreach(var r in rows){

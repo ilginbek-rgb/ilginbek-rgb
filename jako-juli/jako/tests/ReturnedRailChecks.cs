@@ -91,6 +91,95 @@ namespace Tunek
                 separate.Midflight==null?0:1,separate.Touchdown==null?0:1,chord,continued?1:0,exact,localSpeed,LastShiftedNear??0};
         }
 
+        // Moving support oracle, independent of the reports fed to the
+        // geometry every 25 ms. Preserve each segment before the next
+        // report replaces the route. No controller reads this comparison.
+        internal sealed class MovingGate {
+            internal Point[] BirdPath=new Point[129];
+            internal Point Start;
+            internal Vector Drift;
+            internal double Fixed,Entry,Late,Approach,Closing;
+            internal Point Support(double t){
+                return Start+Drift*Math.Max(0,Math.Min(.2,t-1.5));
+            }
+            static Point Read(Point p,bool rounded){
+                return rounded?new Point(Math.Round(p.X*4)/4,Math.Round(p.Y*4)/4):p;
+            }
+            internal double[] Estimate(int hz,int quarter,bool rounded){
+                int stride=640/hz;
+                var samples=new List<Point>();
+                var left=new Vector();
+                for(int j=quarter*stride/4;j<BirdPath.Length;j+=stride){
+                    double time=1.5+j/640.0;
+                    var right=Read(BirdPath[j],rounded)-Read(Support(time),rounded);
+                    samples.Add((Point)right);
+                    if(left.Length>40&&right.Length<=40){
+                        var step=right-left;
+                        double lo=0,hi=1;
+                        for(int k=0;k<52;k++){
+                            double m=(lo+hi)/2;
+                            if((left+step*m).Length>40)lo=m;else hi=m;
+                        }
+                        var towards=-(left+step*hi)/40;
+                        var fit=GateVelocity(samples,hz,75,hi);
+                        if(!fit.HasValue)throw new Exception("Short relative track");
+                        return new[]{time+(hi-1)/hz,Vector.Multiply(towards,step)*hz,
+                            Vector.Multiply(towards,fit.Value)};
+                    }
+                    left=right;
+                }
+                throw new Exception("Missing relative entry");
+            }
+        }
+        internal MovingGate MeasureMovingGate(Bird bird,int side,double speed,bool depth,double drift){
+            var axis=new Vector(side,0);
+            var goal=new Point()+axis*800;
+            SetupReturnedRail(bird,goal,side,depth,false);
+            ReplanClearance(goal,speed*axis,2);
+            var g=new MovingGate{Start=goal,Drift=axis*drift};
+            var seed=bird.Seed;var decision=bird.Mind.Intention;
+            double initial=LegProgress(bird),seconds=LegSeconds(bird);
+            Func<double,Point> path=t=>OnPath(goal,AirProgress(initial+t/seconds));
+            for(int i=1;i<=8;i++){
+                double from=1.5+(i-1)/40.0,end=1.5+i/40.0;
+                for(int j=(i-1)*16+(i==1?0:1);j<=i*16;j++)
+                    g.BirdPath[j]=path(1.5+j/640.0);
+                for(int mode=0;mode<3;mode++){
+                    // Original centre, time-aligned centre, one report late.
+                    Func<double,Vector> delta=t=>(mode==0?g.Start:g.Support(t-(mode==2?.025:0)))-path(t);
+                    if(delta(from).Length<=40||delta(end).Length>40)continue;
+                    double lo=from,hi=end;
+                    for(int k=0;k<52;k++){
+                        double m=(lo+hi)/2;
+                        if(delta(m).Length>40)lo=m;else hi=m;
+                    }
+                    if(mode==0)g.Fixed=hi;
+                    if(mode==2)g.Late=hi;
+                    if(mode!=1)continue;
+                    g.Entry=hi;
+                    double h=Math.Min(1e-5,.25*Math.Min(hi-from,end-hi));
+                    if(h<1e-8)throw new Exception("Entry at report boundary");
+                    var v=(path(hi+h)-path(hi-h))/(2*h);
+                    var normal=delta(hi)/40;
+                    g.Approach=Vector.Multiply(normal,v);
+                    g.Closing=Vector.Multiply(normal,v-g.Drift);
+                    double radial=(delta(hi-h).Length-delta(hi+h).Length)/(2*h);
+                    if(Math.Abs(radial-g.Closing)>1e-5)throw new Exception("Relative velocity");
+                }
+                bird.Elapsed=2+(int)(.325+end);bird.Fraction=.325+end-(bird.Elapsed-2);
+                var pos=path(end);
+                displayed=pos-homeFeet;
+                goal=g.Support(end);
+                Peer.Left=goal-new Vector(100,0);Peer.Right=goal+new Vector(100,0);
+                CheckSupport(bird);
+                if(!Travelling||!outbound||Blocked||incoming.HasValue||(FlightGoal(bird)-goal).Length>1e-8||
+                    (path(end)-pos).Length>1e-7||LegSeconds(bird)!=seconds||bird.Action!=Act.Ucuyor||
+                    bird.Seed!=seed||bird.Mind.Intention!=decision||bird.Target!=Place.Suluk)
+                    throw new Exception("Unexpected geometry change");
+            }
+            return g;
+        }
+
         // Least-squares velocity on the observed side of the crossing.
         // On this uniform grid x and x²-mean(x²) are orthogonal. Keep the
         // chord's entry time so only the estimate of velocity changes.
@@ -699,7 +788,41 @@ namespace Tunek
             Check(rows.Length==48&&controls==16,
                 "48 eğik yaklaşmada boyuna kayma taşınıyor, 16 büyük yanal değişimde yol yeniden hesaplanıyor");
         }
+        static double[][] MovingGateRows(){
+            var rows=new List<double[]>();
+            foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double drift in new[]{-6,0,6})foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                var g=b.Room.MeasureMovingGate(b,side,speed,depth,drift);
+                foreach(bool rounded in new[]{false,true})foreach(int hz in new[]{40,80,160})
+                for(int q=0;q<4;q++){
+                    var x=g.Estimate(hz,q,rounded);
+                    rows.Add(new[]{speed,depth?1:0,drift,side,g.Fixed,g.Entry,g.Late,g.Approach,g.Closing,
+                        rounded?.25:0,hz,q*.25,x[0],x[1],x[2]});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void MovingGateChecks(){
+            var rows=MovingGateRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(r[5]<=1.525||r[5]>=1.7||r[8]<=0||Math.Abs(r[7]-r[8]-r[2])>1e-6||
+                    Math.Sign(r[5]-r[4])!=Math.Sign(r[2])||Math.Sign(r[5]-r[6])!=Math.Sign(r[2]))
+                    throw new Exception("Moving frame or stale measurement");
+                if(r[3]<0)for(int j=4;j<r.Length;j++)
+                    if(Math.Abs(rows[i-24][j]-r[j])>1e-6)throw new Exception("Reflection");
+                if(r[0]==475&&r[1]==0){
+                    double time=r[2]==0?1.601085523:r[2]>0?1.603548020:1.598750414;
+                    double closing=r[2]==0?250.140810:r[2]>0?242.520588:257.701946;
+                    if(Math.Abs(time-r[5])>1e-7||Math.Abs(closing-r[8])>.001)
+                        throw new Exception("Independent relative crossing "+r[2]+" "+r[5]+" "+r[8]);
+                }
+            }
+            Check(rows.Length==864,"Hareketli dalda 864 ölçümde kuşun hızıyla aradaki mesafenin kapanma hızı ayrılıyor");
+        }
         static void GateSpanChecks(){
+            MovingGateChecks();
             int verified=0;
             foreach(int hz in new[]{40,80,120,160})foreach(int span in new[]{50,75})
             foreach(double phase in new[]{0,.25,.5,.75,1}){

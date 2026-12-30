@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The cost of refilling the reserve
+
+[Activity at nerve terminals](https://pubmed.ncbi.nlm.nih.gov/24529383/) can increase local ATP production. [Resting terminals also consume energy](https://pubmed.ncbi.nlm.nih.gov/34860552/). In two Australian parrot species, researchers measured [whole-body metabolism and evaporative cooling](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies motivate separating costs at different scales. The values below are engineering assumptions.
+
+The [optional model](src/HeatWaterBalance.cs) keeps the metabolic input for replenishment capped at two units per millisecond **above baseline**. At 75% efficiency, at most 1.5 units reach the reserve. The remainder becomes heat. Oxygen use and metabolic water reflect the full input. We subtract the energy stored during refill from the heat balance, so the loss enters once.
+
+Two sensory pads use 300 units over 250 ms. Each unit is 1/4096 J/kg. The minimum starting capacity is for this signal train alone. The three columns to its right use a full 54-unit store.
+
+| Efficiency | Minimum capacity | Still missing at 250 ms | Heat stored (J/kg) | Net water (mg/kg) |
+|---:|---:|---:|---:|---:|
+| 50% | 54 | 52 | 0.321289 | 0.015137 |
+| 60% | 5.2 | 2.8 | 0.309115 | 0.015116 |
+| 75% | 4.5 | 2.5 | 0.284953 | 0.012105 |
+| 100% | 4 | 2 | 0.260742 | 0.009094 |
+
+At 75%, average capacity to replenish exceeds average demand. Yet a four-unit store falls short at millisecond six. It holds 1.5 units when a two-unit pulse arrives. [Export the 448 cases with `-Efficiency`](tests/Measure-Release.ps1). [The checks](tests/ReleaseChecks.cs) use integer tenths of a unit as an independent calculation. This comparison has no effect on hunger, thirst or nerve activity.
+
 ## When sensory activity draws on a reserve
 
 A pulse of activity can use stored energy before the store fills again. [Presynaptic measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) link synaptic activity to local ATP production. [Measurements in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) address whole-body metabolism and evaporative cooling. Neither study supplies these parameters for African greys.
