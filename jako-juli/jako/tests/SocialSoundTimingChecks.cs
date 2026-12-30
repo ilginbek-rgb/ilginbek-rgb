@@ -70,7 +70,68 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Camera enters just before, at or just after the acoustic event.
+        // Generate both timestamps independently of the queue reconstruction.
+        static double[][] PartnerOnsetRows(){
+            var rows=new List<double[]>();
+            var code=ThreeIntervals(new[]{10,8,12},0);
+            foreach(int origin in new[]{100,65536,10000000})
+            for(int phase=0;phase<16;phase++)
+            foreach(int queued in new[]{0,640,7168,16000})
+            foreach(int offsetUs in new[]{0,125000,125010})
+            foreach(int stepUs in new[]{-1,0,1}){
+                double at=origin+.75+(phase+queued)/(double)Acoustics.Rate;
+                double sight=origin+(double)(phase/(decimal)Acoustics.Rate+(offsetUs+stepUs)/1000000m);
+                const long rate=10000000;
+                long stamp=origin*rate+3*rate/4+(phase+queued)*(rate/Acoustics.Rate);
+                var clock=new WordClock(at,queued,.25,.5);
+                var device=new DeviceClip(new WordClock(stamp,rate,queued,.25,.5));
+                var seen=new PartnerInterval(sight,device);
+                var secondsOnly=new PartnerInterval(sight,new DeviceClip(clock));
+                var word=new HeardWord{Start=offsetUs/1e6,End=.375};
+                var b=Fresh();var partner=new Person();
+                b.People.Add(partner);b.VisiblePerson=partner;
+                SetAuditoryTime(b,at);
+                var scene=b.Attention.Language;
+                var sound=scene.Nonverbal(b,scene.Begin(b,"oda",overlap:seen,clock:clock),code);
+                rows.Add(new[]{(double)origin,phase,queued,offsetUs,stepUs,seen.Whole?1:0,
+                    seen.Covers(word)?1:0,sound.Heard,partner.SoundLinks.Count,
+                    secondsOnly.Whole?1:0,secondsOnly.Covers(word)?1:0});
+            }
+            return rows.ToArray();
+        }
+        static void PartnerOnsetChecks(){
+            var rows=PartnerOnsetRows();
+            foreach(var r in rows){
+                int whole=r[3]==0&&r[4]<=0?1:0;
+                if(r[5]!=whole||r[6]!=(r[4]<=0?1:0)||r[7]!=1||r[8]!=whole)
+                    throw new Exception("Acoustic onset "+string.Join(" ",r));
+            }
+            Check(rows.Length==1728,"Sesin ilk örneği ve sözcük başlangıcında görüntü eşleşmesi kuyruk süresinden bağımsız");
+            var word=new HeardWord{Start=.125,End=.375};
+            using(var ear=new Hearing()){
+                foreach(long hz in new long[]{10000000,1000000000,3579545}){
+                    long stamp=hz*100+hz*79/100+hz*5/Acoustics.Rate;
+                    ear.BeginTimedBlock(stamp,hz,0,640);
+                    var clip=new DeviceClip(ear.DeviceTiming(.5));
+                    double expected=hz%Acoustics.Rate==0?(stamp-hz*54/100)/(double)hz:stamp/(double)hz-.54;
+                    double later=BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(expected)+1);
+                    if(clip.Start!=expected||new PartnerInterval(later,clip).Whole)
+                        throw new Exception("Strict timer boundary");
+                    ear.BeginBlock(100.79,1,640);
+                    if(new DeviceClip(ear.DeviceTiming(.5)).Start!=100.79-.54)
+                        throw new Exception("Stale hardware tick");
+                }
+            }
+            var direct=new PartnerInterval(100.12500000000001,100.5,.5);
+            var missing=new PartnerInterval(0,new DeviceClip(new WordClock(123,-1,.25,.5)));
+            Check(!direct.Covers(word)&&!new PartnerInterval(100.00000000000001,100.5,.5).Whole&&
+                !missing.Whole&&!missing.Covers(word)&&!new PartnerInterval().Whole&&
+                new PartnerInterval(100.125,100.5,.5).Covers(word),
+                "Doğrudan ölçüm kesin kalıyor, süresi olmayan ses ve geçersiz kuyruk eşleşme üretmiyor");
+        }
         static void SoundReplayChecks(){
+            PartnerOnsetChecks();
             var rows=SoundReplayRows();
             foreach(var r in rows){
                 int accepted=r[3]>0||r[4]>0?1:0;

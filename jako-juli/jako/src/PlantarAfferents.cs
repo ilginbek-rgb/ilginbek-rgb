@@ -182,9 +182,12 @@ namespace Tunek
         // Same raw rising relay as Opposite.Tick. Fixed and adapting
         // synapses are separate comparisons, not additional direct pulses.
         internal ReleaseWindow RisingFoot(long tick,int foot){
-            var w=ReleaseTick(tick,foot,1);
+            return RawFoot(tick,foot,1);
+        }
+        internal ReleaseWindow RawFoot(long tick,int foot,int channel){
+            var w=ReleaseTick(tick,foot,channel);
             var result=new ReleaseWindow{Emitted=w.Emitted,Arrivals=w.Arrivals};
-            int mask=history[((int)((tick-1)%WindowMs)*2+foot)*Channels+1];
+            int mask=history[((int)((tick-1)%WindowMs)*2+foot)*Channels+channel];
             for(;mask!=0;mask>>=1)result.RelayPulses+=mask&1;
             return result;
         }

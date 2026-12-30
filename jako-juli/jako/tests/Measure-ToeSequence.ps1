@@ -1,14 +1,50 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
+    if ($AcrossTransfer) {
+        [pscustomobject]@{
+            Mapping = @('Same','Shift','Changing')[[int]$row[0]]
+            Source = @('Left','Right')[[int]$row[1]]
+            FirstTrial = [int]$row[2]
+            OpeningMask = [int]$row[3]
+            SourceLoad = [int]$row[4]
+            SourceToe = [int]$row[5]
+            TargetToe = [int]$row[6]
+            SideError = $row[7]
+            MirrorError = $row[8]
+            LearnedError = $row[9]
+        }
+        continue
+    }
+    if ($LoadedReserve) {
+        [pscustomobject]@{
+            StartingFoot = @('Left','Right')[[int]$row[0]]
+            LoadedFoot = @('Left','Right')[[int]$row[1]]
+            Share = $row[2]
+            TonicEmissions = $row[3]
+            TonicArrivals = $row[4]
+            TonicPulses = $row[5]
+            LeftMinimum = $row[6]
+            RightMinimum = $row[7]
+            LeftDebt = $row[8]
+            RightDebt = $row[9]
+            InputAboveBaseline = $row[10]
+            RecoveryMs = $row[11]
+            FinalInputJPerKg = $row[12]
+            FinalHeatJPerKg = $row[13]
+            FinalWaterMgPerKg = $row[14]
+            HeatAreaJsPerKg = $row[15]
+        }
+        continue
+    }
     if ($SupportContext) {
         [pscustomobject]@{
             Series = @('Stable','Reversal','Balanced')[[int]$row[0]]

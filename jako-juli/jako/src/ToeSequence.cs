@@ -62,6 +62,22 @@ namespace Tunek
                 Loss mean;
                 internal long Scored {get;private set;}
                 internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
+                internal bool Seen(int group){return trials[group]!=0;}
+                internal double Probability(int group,int digit){
+                    return (1.0+hits[group*4+digit])/(2.0+trials[group]);
+                }
+                // Refuse to break a tie by digit number. The leader must
+                // have participated in a majority of previous first samples.
+                internal int Leader(int group){
+                    int best=-1;
+                    long high=trials[group]/2;
+                    for(int d=0;d<4;d++){
+                        long count=hits[group*4+d];
+                        if(count>high){high=count;best=d;}
+                        else if(count==high)best=-1;
+                    }
+                    return best;
+                }
                 internal Loss? Record(int side,int group,int bits){
                     bool score=trials[group]>0;
                     var loss=new Loss();
@@ -95,6 +111,46 @@ namespace Tunek
             internal Loss? MeanFirstLoss {get{return firstGroup.Mean;}}
             internal long FirstScored {get{return firstGroup.Scored;}}
             readonly DigitMemory[] byTonic=new DigitMemory[4];
+            // Use each new side, opening group and earlier load just once.
+            // A mirror is a candidate comparison, not a prescribed mapping.
+            // Learn a separate correspondence in each direction. These
+            // eight rows do not update the ordinary first-response counts.
+            readonly long[] examples=new long[8],correspondence=new long[8*4];
+            internal struct TransferError {
+                internal double Side,Mirror,Learned;
+                internal void Include(TransferError value,long n){
+                    Side+=(value.Side-Side)/n;
+                    Mirror+=(value.Mirror-Mirror)/n;
+                    Learned+=(value.Learned-Learned)/n;
+                }
+            }
+            TransferError transfer;
+            internal long Transfers {get;private set;}
+            internal TransferError? LastTransfer {get;private set;}
+            internal TransferError? MeanTransfer {get{return Transfers==0?(TransferError?)null:transfer;}}
+            void CompareSides(){
+                if(!groupClosed||tonic<0)return;
+                var own=byTonic[tonic];
+                if(own!=null&&own.Seen(group))return;
+                var other=byTonic[((tonic&1)<<1)|(tonic>>1)];
+                if(other==null)return;
+                int opposite=group^16;
+                int leader=other.Leader(opposite);
+                if(leader<0)return;
+                int row=side/4+leader;
+                var loss=new TransferError();
+                for(int d=0;d<4;d++){
+                    int y=(firstBits>>d)&1;
+                    double p=(1.0+correspondence[row*4+d])/(2.0+examples[row]);
+                    loss.Side+=.25*Square(firstGroup.Probability(side,d)-y);
+                    loss.Mirror+=.25*Square(other.Probability(opposite,d)-y);
+                    loss.Learned+=.25*Square(p-y);
+                }
+                LastTransfer=loss;
+                transfer.Include(loss,++Transfers);
+                for(int d=0;d<4;d++)correspondence[row*4+d]+=(firstBits>>d)&1;
+                examples[row]++;
+            }
             int tonic=-1;
             Loss tonicMean;
             internal bool MayOpen(long ticks){return quiet+ticks>QuietMs;}
@@ -129,7 +185,7 @@ namespace Tunek
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
                 followers=LastDigits=0;
-                tonic=LastContext=-1;LastContextLoss=null;
+                tonic=LastContext=-1;LastContextLoss=null;LastTransfer=null;
                 LastDigitLoss=LastFirstLoss=null;
                 firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
@@ -190,6 +246,10 @@ namespace Tunek
                 // Conditional on a complete first response sample. A silent
                 // or truncated window supplies no evidence about order.
                 FirstDigits=groupClosed?(int?)firstBits:null;
+                // No other observation can complete while this window is
+                // open. Score against the unchanged histories before writing.
+                LastTransfer=null;
+                CompareSides();
                 LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
                 RecordContext();
                 records[side].Add(first,false);records[group].Add(first,true);

@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kamera karesiyle sesin başladığı an
+
+Bir kamera karesiyle sesin başlangıcı aynı ana denk gelebilir. Teslim zamanını kuyruk süresini çıkarmadan önce saniyeye çevirmek bazen ilk kareyi sesin hemen dışında bırakıyordu. Zaman aralığını genişletmek ise temsil edilebilen en küçük adım kadar geç kalan kareyi de içeri alıyordu. Bu yüzden o yöntemi kullanmadık.
+
+[Cihaz saati](src/Hearing.cs) artık sayacın özgün değerini koruyor. Bir ses örneğinin süresi tam sayıda sayaç adımına karşılık geliyorsa ve sözcük konumu bu adımlarla tam ifade edilebiliyorsa gecikmeyi saniyeye çevirmeden önce çıkarıyoruz. İki adım arasına düşen konumlar ve bu bilgiyi taşımayan saatler için önceki hesap korunuyor. [Yüzün görünür olduğu aralık](src/People.cs) hâlâ kesin zaman sınırıyla değerlendiriliyor.
+
+[1.728 yapay durumu `-PartnerOnset` ile dışa aktar](tests/Measure-SightForecast.ps1). 10 MHz sayaç ve 16 kHz sesle 48 sözcük başlangıcında eşzamanlı kare yeniden hesaba katıldı. Bunların 16’sında yüz tüm ses boyunca görünür olduğundan ses bağlantısı da geri kazanıldı. Kalan 32’sinde sözcük ses kesitinin içinde daha sonra başladı. Bir mikrosaniye geç gelen tüm kareler dışarıda kaldı. Her ses bir kez sayıldı. Kamera veya kayıt kullanmadan yapılan bu zamanlama ölçümü konuşanın kimliğini göstermiyor.
+
+## Bir hız ölçümü için üç olası zaman
+
+[Şeftali yüzlü cennet papağanları hareketli bir dala konarken hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [İki hız ölçümlü geometri hesabında](#tek-yaklaşmada-iki-hız-ölçümü) eski ölçüm bu kez tam 4, 5 veya 6 ms önce alındı. Bu süre en fazla geçen gecikme kadar olabiliyor. Her olasılıkta iki hızı ve aynı ±400 piksel/s² ek ivme sınırını kullanarak alınabilecek yolu hesaplıyoruz. Olası en büyük mesafeyi esas alıyoruz. Hiçbir zaman uymuyorsa yalnız son ölçümü kullanıyoruz.
+
+[75.600 geometriyi `-DiscreteSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Her hücrede sırasıyla **4 / 5 / 6 ms** yaşındaki ölçümlerde zamanında kabul edilen güncelleme sayıları var.
+
+| Çözünürlük | Yalnız son ölçüm | Üç olası zaman | Zaman kesin biliniyor |
+|---|---:|---:|---:|
+| 1 piksel/s | 25.220 / 25.220 / 25.220 | 25.222 / 25.220 / 25.220 | 25.222 / 25.222 / 25.220 |
+| 4 piksel/s | 25.184 / 25.184 / 25.184 | 25.188 / 25.186 / 25.184 | 25.188 / 25.190 / 25.184 |
+
+4 ms önceki ölçümü 5 ms önce alınmış sayınca her çözünürlükte iki geç güncelleme kabul edildi. Üç olasılığı birlikte ele alınca bu taramada hiçbiri geçmedi. Ara zamanlar bu hesapta yok. Sonuç görünür bir sıçramayı açıklamıyor. Uçuş kontrolü değişmedi.
+
 ## Aynı ses iki kuyruk
 
 *The Alex Studies* kitabının [2.](https://ereader.perlego.com/1/book/1812692/8) ve [8. bölümlerinden](https://ereader.perlego.com/1/book/1812692/14) yola çıkarak bir sunumun tekrarıyla bir ilişkiyi destekleyen kanıtı ayırdık. [Alex birden çok özelliği kullanarak nesne seçebiliyordu](https://pubmed.ncbi.nlm.nih.gov/1395498/). Burada daha dar bir soru sorduk. İkinci bildirim gerçekten yeni bir gözlem mi?

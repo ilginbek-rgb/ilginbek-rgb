@@ -1439,6 +1439,12 @@ namespace Tunek
         }
         static double PairedTravel(double lag,double age,double limit,
             double firstLow,double firstHigh,double lastLow,double lastHigh){
+            var bound=PossibleTravel(lag,age,limit,firstLow,firstHigh,lastLow,lastHigh);
+            if(!bound.HasValue)throw new ArgumentException("Incompatible speed readings");
+            return bound.Value;
+        }
+        static double? PossibleTravel(double lag,double age,double limit,
+            double firstLow,double firstHigh,double lastLow,double lastHigh){
             if(!(lag>=age&&age>=0&&limit>0))throw new ArgumentException("Reading time");
             double sample=lag-age;
             firstLow=Math.Max(-limit*sample,firstLow);firstHigh=Math.Min(limit*sample,firstHigh);
@@ -1447,8 +1453,92 @@ namespace Tunek
             // Cap them in both directions before integrating either piece.
             double first=Math.Min(firstHigh,lastHigh+limit*age);
             double last=Math.Min(lastHigh,firstHigh+limit*age);
-            if(!(first>=firstLow&&last>=lastLow))throw new ArgumentException("Incompatible speed readings");
+            if(!(first>=firstLow&&last>=lastLow))return null;
             return PeakTravel(0,first,sample,limit)+PeakTravel(first,last,age,limit);
+        }
+        // The sender reports age in integer milliseconds. Only these
+        // three ages are possible. No bound between them is assumed.
+        static double[] DiscreteTravel(double lag,double[] ages,double[] low,double[] high,
+            double endLow,double endHigh,double earlier,double latest,double width){
+            double radius=.5*width+1e-10;
+            double end=TravelCeiling(lag,latest-.5*(endLow+endHigh),width+endHigh-endLow,400);
+            double worst=double.NegativeInfinity,central=end;
+            int feasible=0;
+            for(int j=0;j<ages.Length;j++){
+                var distance=PossibleTravel(lag,ages[j],400,earlier-radius-high[j],earlier+radius-low[j],
+                    latest-radius-endHigh,latest+radius-endLow);
+                if(!distance.HasValue)continue;
+                feasible++;
+                worst=Math.Max(worst,distance.Value);
+                if(j==1)central=distance.Value;
+            }
+            // Ignore an inconsistent earlier reading, never choose the most
+            // favourable candidate. The endpoint remains independently usable.
+            return new[]{end,feasible>0?worst:end,central,(double)feasible};
+        }
+        static double[][] DiscreteSpeedRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                int hz=(int)r[1];
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001;
+                var x=new double[hz/10+1];
+                for(int i=0;i<x.Length;i++){
+                    double u=(i+1-x.Length)/(double)hz;
+                    double pos=(speed+2)*u-.5*(a+200)*u*u;
+                    x[i]=grid>0?side*Math.Round(side*pos/grid)*grid:pos;
+                }
+                var ages=new double[3];var low=new double[3];var high=new double[3];
+                for(int j=0;j<3;j++){
+                    ages[j]=Math.Min(lag,(4+j)*.001);
+                    SpeedBounds(x,hz,grid,1.0/hz+lag-ages[j],out low[j],out high[j]);
+                }
+                double endLow,endHigh;
+                SpeedBounds(x,hz,grid,1.0/hz+lag,out endLow,out endHigh);
+                var result=new double[46];
+                Array.Copy(r,result,16);
+                for(int k=0;k<6;k++){
+                    int actual=k%3,offset=16+5*k;
+                    double width=k<3?1:4;
+                    // The actual age is available to the instrument and
+                    // the reference only. The estimator gets all candidates.
+                    double sample=lag-ages[actual];
+                    double earlier=width*Math.Round((speed+2-(a+200)*(1.0/hz+sample)+r[9]*sample)/width);
+                    double latest=width*Math.Round((speed+2-(a+200)*(1.0/hz+lag)+r[9]*lag)/width);
+                    var bound=DiscreteTravel(lag,ages,low,high,endLow,endHigh,earlier,latest,width);
+                    double radius=.5*width+1e-10;
+                    double known=PairedTravel(lag,ages[actual],400,earlier-radius-high[actual],
+                        earlier+radius-low[actual],latest-radius-endHigh,latest+radius-endLow);
+                    for(int j=0;j<3;j++)result[offset+j]=r[11]-bound[j];
+                    result[offset+3]=r[11]-known;
+                    result[offset+4]=bound[3];
+                }
+                rows.Add(result);
+            }
+            return rows.ToArray();
+        }
+        static void DiscreteSpeedChecks(){
+            var rows=DiscreteSpeedRows();
+            var allowed=new int[6];var late=new int[6];var tighter=new int[6];
+            foreach(var r in rows)for(int k=0;k<6;k++){
+                int o=16+5*k;
+                double end=r[o],joint=r[o+1],central=r[o+2],known=r[o+3];
+                if(r[o+4]<1||joint<end-1e-9||joint>known+1e-9||known>r[13]+1e-9)
+                    throw new Exception("Inconsistent age envelope");
+                if(joint>end+1e-9)tighter[k]++;
+                if(r[14]!=1)continue;
+                if(joint>0){
+                    if(r[13]<=0)throw new Exception("Late discrete pair");
+                    allowed[k]++;
+                }else if(end>0)throw new Exception("Lost endpoint");
+                if(central>0&&r[13]<=0)late[k]++;
+            }
+            Check(rows.Length==75600&&allowed[0]==25222&&allowed[1]==25220&&allowed[2]==25220&&late[0]==2&&
+                tighter[0]==13020&&tighter[1]==5160&&tighter[2]==0,
+                "Hızın üç olası ölçüm anı birlikte ele alınınca en son ölçüm korunuyor ve geç kalan iki kabul önleniyor");
+            var zeros=new double[3];
+            var fallback=DiscreteTravel(.005,new[]{.004,.005,.005},zeros,zeros,0,0,100,0,1);
+            Check(fallback[3]==0&&fallback[0]==fallback[1]&&fallback[0]==fallback[2],
+                "Önceki hız hiçbir aday zamanda mümkün değilse yalnız son hız geçerli");
         }
         static double[][] SpeedAgeSchedule(int[] delays,bool paired=false){
             var rows=new List<double[]>();
@@ -1552,6 +1642,7 @@ namespace Tunek
             return rows.ToArray();
         }
         static void PairedSpeedChecks(){
+            DiscreteSpeedChecks();
             var rows=PairedSpeedRows();
             var used=new int[4];var tighter=new int[4];var single=new int[4];
             foreach(var r in rows)for(int k=0;k<4;k++){

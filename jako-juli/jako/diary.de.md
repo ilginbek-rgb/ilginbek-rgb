@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Zum ersten Mal auf der anderen Seite
+
+Ein Muster beginnt am linken Fuß. Ist beim ersten Auftreten rechts ein Spiegelbild zu erwarten? [Jakos sensorisches Gedächtnis kann diese Vermutung jetzt prüfen](biology.de.md#der-erste-seitenwechsel) und mit einer Zuordnung vergleichen, die es an anderen Mustern gelernt hat. Das half, wenn dieselbe Zehe zuverlässig eine andere vorhersagte. Bei ständigem Wechsel schnitt die einfachere Schätzung besser ab.
+
+Wir haben auch [die Zählschritte der Mikrofonuhr erhalten](research.de.md#das-erste-kamerabild-und-der-erste-abtastwert). Selbst ein um den kleinsten darstellbaren Schritt verspätetes Bild bleibt außerhalb. In einer getrennten [Berechnung am bewegten Ast](research.de.md#drei-mögliche-messzeitpunkte) verhinderten drei mögliche Messzeiten zwei verspätete Freigaben je Auflösung. Die laufenden Vögel erhielten weder Testreize noch Anweisungen.
+
 ## 30. Dezember 2026 · War der Laut zweimal zu hören?
 
 Ein einziger Laut konnte zweimal ins Gedächtnis gelangen, wenn die zweite Meldung länger in der Warteschlange blieb. In 1.152 künstlichen Fällen haben wir [21 Doppelzählungen entfernt und 46 gültige Verknüpfungen wiederhergestellt](research.de.md#ein-laut-in-zwei-warteschlangen). Ein Messpunkt vor der Grenze bleibt von einem danach unterscheidbar.

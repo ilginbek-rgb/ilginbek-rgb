@@ -39,7 +39,17 @@ namespace Tunek
     internal struct WordClock
     {
         readonly double first,duration,deliveredAt,startDelay,endDelay;
+        // A hardware timestamp and an integral number of timer ticks per
+        // sample allow one subtraction before the conversion to seconds.
+        // Keep the original route for clocks without that information.
+        readonly long deviceTick,frequency;
+        internal WordClock(long tick,long rate,int queued,double tail,double seconds)
+            :this(tick/(double)rate,queued,tail,seconds){
+            if(rate<=0||tick<0)throw new ArgumentOutOfRangeException("timer");
+            if(rate%Acoustics.Rate==0){deviceTick=tick;frequency=rate;}
+        }
         internal WordClock(double delivered,int queued,double tail,double seconds){
+            deviceTick=frequency=0;
             duration=seconds;
             double suffix=queued+Math.Round(tail*Acoustics.Rate);
             double length=Math.Round(seconds*Acoustics.Rate);
@@ -53,11 +63,21 @@ namespace Tunek
             if(queued<0||!(tail>=0)||double.IsInfinity(delivered))first=double.NaN;
         }
         internal double Duration {get{return duration;}}
+        double DeviceBoundary(double delay,double offset,double fallback){
+            if(frequency==0)return fallback;
+            double ticks=Math.Round(delay*frequency),part=Math.Round(offset*frequency);
+            // Never snap a decoder position to the timer. The delay and
+            // offset must both be losslessly representable on this grid.
+            if(!(ticks>=0&&ticks<=9007199254740991.0&&part>=0&&part<=ticks&&
+                ticks/frequency==delay&&part/frequency==offset))return fallback;
+            return (deviceTick-((long)ticks-(long)part))/(double)frequency;
+        }
         internal double CapturedAt(double offset){
             // Preserve a decoder's fractional offset. Recover an integer
             // only when it round-trips exactly to the given sample time.
             double samples=offset*Acoustics.Rate,nearest=Math.Round(samples);
-            return deliveredAt-Delay(nearest/Acoustics.Rate==offset?nearest:samples);
+            double time=deliveredAt-Delay(nearest/Acoustics.Rate==offset?nearest:samples);
+            return DeviceBoundary(startDelay,offset,time);
         }
         internal double EndOf(HeardWord word){
             if(!(word.Start>=0&&word.End>word.Start))return double.NaN;
@@ -81,7 +101,8 @@ namespace Tunek
             return end>=0?end/Acoustics.Rate:double.NaN;
         }
         internal bool TryClip(out double start,out double end){
-            start=deliveredAt-startDelay;end=deliveredAt-endDelay;
+            start=DeviceBoundary(startDelay,0,deliveredAt-startDelay);
+            end=DeviceBoundary(endDelay,0,deliveredAt-endDelay);
             if(start<0&&VisualClock.By(0,start))start=0;
             return first>=0&&start>=0&&end>start&&!double.IsInfinity(end);
         }
@@ -89,7 +110,7 @@ namespace Tunek
         // forward. Check a borderline sighting against the original delay
         // as well, so the comparison cannot add a second rounding step.
         bool ByBoundary(double sight,double delay){
-            double edge=deliveredAt-delay;
+            double edge=DeviceBoundary(delay,0,deliveredAt-delay);
             if(sight<=edge)return true;
             if(!VisualClock.By(sight,edge))return false;
             double tick=BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(deliveredAt)+1)-deliveredAt;
@@ -234,6 +255,7 @@ namespace Tunek
         internal double TailSeconds {get;private set;}
         internal double BlockEnd {get;private set;}
         double deliveredAt,deviceDeliveredAt,lastDrain=double.NaN;
+        long hardwareTick,hardwareRate;
         int queuedSamples;
         bool listening;
         int buffersBeforeListening;
@@ -246,12 +268,20 @@ namespace Tunek
             return lastWindowVoiced;
         }
         internal void BeginBlock(double deviceTime,double simulationTime,int remaining){
+            hardwareTick=hardwareRate=0;
             deviceDeliveredAt=deviceTime;
             BlockEnd=deviceTime-remaining/(double)Acoustics.Rate;
             deliveredAt=simulationTime;queuedSamples=remaining;
         }
         internal WordClock Timing(double duration){return new WordClock(deliveredAt,queuedSamples,TailSeconds,duration);}
-        internal WordClock DeviceTiming(double duration){return new WordClock(deviceDeliveredAt,queuedSamples,TailSeconds,duration);}
+        internal void BeginTimedBlock(long tick,long rate,double simulationTime,int remaining){
+            BeginBlock(tick/(double)rate,simulationTime,remaining);
+            hardwareTick=tick;hardwareRate=rate;
+        }
+        internal WordClock DeviceTiming(double duration){
+            return hardwareRate==0?new WordClock(deviceDeliveredAt,queuedSamples,TailSeconds,duration):
+                new WordClock(hardwareTick,hardwareRate,queuedSamples,TailSeconds,duration);
+        }
         internal bool BeginDrain(double now,int ready,int capacity){
             // An empty poll says nothing about when audio was captured. Even
             // a full ring cannot account for a longer interval than its PCM.
@@ -303,7 +333,8 @@ namespace Tunek
             // Drain a snapshot of queued buffers in capture order. Subtract
             // later audio already waiting when this UI update began.
             long tick=Presence.TransportNow;
-            double delivered=SpeakerBinding.Clock;
+            long stamp=System.Diagnostics.Stopwatch.GetTimestamp(),rate=System.Diagnostics.Stopwatch.Frequency;
+            double delivered=stamp/(double)rate;
             int ready=0,remaining=0;
             for(;ready<headers.Count;ready++){
                 var queued=(Header)Marshal.PtrToStructure(headers[(next+ready)%headers.Count],typeof(Header));
@@ -317,7 +348,7 @@ namespace Tunek
                 if((h.Flags&1)==0)break;
                 int n=(int)Math.Min(Samples,h.Recorded/2);
                 if(i>=skip&&n>0)Marshal.Copy(h.Data,data,0,n);
-                remaining-=n;BeginBlock(delivered,simulationTime,remaining);
+                remaining-=n;BeginTimedBlock(stamp,rate,simulationTime,remaining);
                 Result(waveInAddBuffer(handle,p,headerSize));next=(next+1)%headers.Count;
                 NoteBuffer(n,DateTime.UtcNow,tick,delivered,timely);
                 if(i<skip||n<=0)continue;

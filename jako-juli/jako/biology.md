@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The first time the sides switch
+
+[Alex transferred a relative size judgment to unfamiliar examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following the question raised in [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7), we scored a new situation before learning from it. Our task concerns pressure sequences. It tests a different ability from Alex’s.
+
+After [a rise on one foot](#what-the-feet-felt-before-the-rise), the [observer](src/ToeSequence.cs) asks which toes on the other foot respond first. Suppose a combination of starting toes and earlier load has occurred only on the opposite side. We swap the sides of the load and look for a single most frequent toe that participated in more than half of those first responses. Ties, missing history and incomplete responses give no comparison. Only the first complete response on the new side enters this score.
+
+[Export 360 first attempts with `-AcrossTransfer`](tests/Measure-ToeSequence.ps1). Each direction has 15 starting groups × four load patterns. We show each source combination four times. **A** uses earlier first responses for the new starting side. **B** copies the probabilities from the matching situation on the opposite side. **C** learns which toes followed that side’s leading toe in earlier comparisons. Each direction learns separately. The [panel](src/CareReading.cs) reports mean squared probability error per toe. Lower is better.
+
+![Errors in blocks of 20 new situations. The learned mapping reaches 0.005 under both stable rules. Under the changing rule it finishes at 0.204 versus 0.191 for the side alone.](side-transfer.svg)
+
+**I** preserves toe identity. **II** shifts it by one position, wrapping after toe four. **III** changes the shift with each starting group. The result in III limits the claim. An association that helps across consistent examples can still hurt on a new one.
+
+**What did the earlier load cost?** We now charge the [same two reserves](src/HeatWaterBalance.cs) for sustained signals and increases together. In 250 ms the sustained channel added 183 emissions, 183 arrivals and 70 relay pulses. Their 584 units bring the total to 927.5 units at 1/4096 J/kg each. [Export 20 comparisons with `-LoadedReserve`](tests/Measure-ToeSequence.ps1).
+
+| Foot already carrying load | Minimum total capacity in equal halves | Further recovery in ms | Stored heat integral in J·s/kg |
+|---|---:|---:|---:|
+| Starting foot | 695.5 | 413.89 | 0.62075 |
+| Responding foot | 1,008 | 486.06 | 0.61959 |
+
+Here each foot can use half of the other’s spare replenishment rate. The trial reserves hold 600 units each. We project 750 ms without new signal costs. At one second both cases used 2.30192 J/kg including baseline, stored 1.05192 J/kg of heat and gained 0.03774 mg/kg of water. Continued pressure would incur further costs.
+
+[Chicken joint receptors show different adaptation rates](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes upon contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Metabolism and water loss were measured in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/). The synthetic loads, correspondence rule and energy assumptions are uncalibrated for African greys. These calculations send no motor command.
+
 ## What the feet felt before the rise
 
 After 250 ms without a pressure rise, one foot registers an increase. Which toes on the opposite foot respond first within 125 ms? The [pressure sensors](src/PlantarAfferents.cs) now also report which feet had sustained activity during a 50 ms window ending 75 ms before the last completed observation preceding the rise. The sample that triggers the rise cannot supply its own history. Missing history stays unknown.

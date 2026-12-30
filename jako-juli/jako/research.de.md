@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Das erste Kamerabild und der erste Abtastwert
+
+Ein Kamerabild und der Beginn eines Lauts können denselben Zeitstempel haben. Rechnet man die Empfangszeit vor Abzug der Wartezeit in Sekunden um, liegt dieses erste Bild mitunter knapp außerhalb des Lauts. Eine großzügigere Grenze lässt auch ein um den kleinsten darstellbaren Schritt verspätetes Bild durch. Diesen Ansatz haben wir verworfen.
+
+Die [Geräteuhr](src/Hearing.cs) behält jetzt den ursprünglichen Zählerstand. Entspricht ein Abtastschritt einer ganzen Zahl von Zählschritten und passt die Position aus dem Decoder genau auf dieses Raster, ziehen wir die Verzögerung vor der Umrechnung in Sekunden ab. Für Zwischenwerte und Uhren ohne diese Information bleibt die bisherige Rechnung erhalten. [Die Prüfung der Gesichtserkennung](src/People.cs) vergleicht die Zeitpunkte weiterhin strikt.
+
+[1.728 künstliche Fälle mit `-PartnerOnset` exportieren](tests/Measure-SightForecast.ps1). Bei 10 MHz Takt und 16 kHz Audio erfassten wir an 48 Wortanfängen wieder das zeitgleiche Bild. In 16 Fällen deckte die Sicht den ganzen Abschnitt ab und die Verknüpfung zum Laut kam wieder zustande. In den übrigen 32 begann das Wort später im Abschnitt. Alle um eine Mikrosekunde verspäteten Bilder blieben ausgeschlossen. Jeder Laut zählte einmal. Die Zeitprüfung benötigte weder Kamera noch Aufnahme und identifiziert keinen Sprecher.
+
+## Drei mögliche Messzeitpunkte
+
+[Rosenköpfchen passten beim Landen an einer bewegten Stange ihre Geschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [Geometrie mit zwei Messungen](#zwei-geschwindigkeiten-im-selben-anflug) ist der ältere Wert diesmal genau 4, 5 oder 6 ms alt, höchstens so alt wie die verstrichene Verzögerung. Für jeden Zeitpunkt begrenzen wir die Strecke mit beiden Geschwindigkeiten und derselben Zusatzbeschleunigung von höchstens ±400 px/s². Wir verwenden die größte mögliche Strecke. Passt kein Zeitpunkt, zählt nur die letzte Messung.
+
+[75.600 Geometrien mit `-DiscreteSpeed` exportieren](tests/Measure-SupportEdge.ps1). Jede Zelle zählt rechtzeitige Freigaben für ein tatsächliches Alter von **4 / 5 / 6 ms** in dieser Reihenfolge.
+
+| Auflösung | Nur letzter Wert | Drei mögliche Zeitpunkte | Zeitpunkt bekannt |
+|---|---:|---:|---:|
+| 1 px/s | 25.220 / 25.220 / 25.220 | 25.222 / 25.220 / 25.220 | 25.222 / 25.222 / 25.220 |
+| 4 px/s | 25.184 / 25.184 / 25.184 | 25.188 / 25.186 / 25.184 | 25.188 / 25.190 / 25.184 |
+
+Die Annahme von 5 ms bei einer tatsächlich 4 ms alten Messung ließ je Auflösung zwei verspätete Aktualisierungen durch. Mit drei möglichen Zeitpunkten war es im untersuchten Raster keine. Zwischenzeiten sind damit nicht abgedeckt. Das Ergebnis erklärt keinen sichtbaren Sprung. Die Flugsteuerung blieb unverändert.
+
 ## Ein Laut in zwei Warteschlangen
 
 [Kapitel 2](https://ereader.perlego.com/1/book/1812692/8) und [8 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/14) gaben den Anstoß, wiederholte Präsentationen von Belegen für einen Zusammenhang zu trennen. [Alex wählte Gegenstände anhand mehrerer Merkmale aus](https://pubmed.ncbi.nlm.nih.gov/1395498/). Hier fragen wir zuerst, ob eine zweite Meldung überhaupt eine neue Beobachtung liefert.

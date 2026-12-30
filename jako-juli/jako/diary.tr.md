@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Diğer tarafta ilk deneme
+
+Bir örüntü sol ayakta başladı. İlk kez sağda başladığında aynı parmakların ayna görüntüsünü mü beklemeliyiz? [Jako’nun duyu belleği artık bu varsayımı](biology.tr.md#başlangıç-ayağı-ilk-kez-değiştiğinde) başka örüntülerden öğrendiği bağlantıyla karşılaştırabiliyor. Aynı parmak düzenli olarak başka bir parmağı haber verdiğinde bu ayrım işe yaradı. Bağlantı sürekli değiştiğinde daha basit tahmin öne geçti.
+
+[Mikrofon saatinin özgün sayaç değerini de koruduk](research.tr.md#kamera-karesiyle-sesin-başladığı-an). Böylece en küçük temsil edilebilir zaman adımı kadar geç kalan kare bile dışarıda kalıyor. Ayrı bir [hareketli dal hesabında](research.tr.md#bir-hız-ölçümü-için-üç-olası-zaman) üç olası ölçüm zamanını dikkate almak her çözünürlükte iki geç kabulü önledi. Çalışan kuşlara uyaran veya komut verilmedi.
+
 ## 30 Aralık 2026 · Ses iki kez mi geldi?
 
 Tek bir ses, ikinci bildirim kuyrukta daha uzun bekleyince belleğe iki kez girebiliyordu. 1.152 yapay örnekte [21 fazla sayımı önledik ve 46 geçerli eşleşmeyi geri kazandık](research.tr.md#aynı-ses-iki-kuyruk). Sınırın bir örnek öncesiyle bir örnek sonrası hâlâ ayırt ediliyor.

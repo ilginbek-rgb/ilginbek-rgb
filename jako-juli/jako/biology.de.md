@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Der erste Seitenwechsel
+
+[Alex übertrug einen Größenvergleich auf unbekannte Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Aus [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) übernehmen wir eine Frage. Wie gut gelingt der erste Versuch, bevor das neue Beispiel zum Lernen beiträgt? Hier untersuchen wir Druckfolgen. Alex löste eine andere Aufgabe.
+
+Nach [einem Druckanstieg an einem Fuß](#was-die-füße-vor-dem-druckanstieg-spürten) ermittelt die [Auswertung](src/ToeSequence.cs), welche Zehen am anderen Fuß zuerst reagieren. War die Kombination aus auslösenden Zehen und vorheriger Last bisher nur auf der Gegenseite zu beobachten, spiegeln wir die Lastverteilung. Wir suchen die am häufigsten beteiligte Zehe. Sie muss bei mehr als der Hälfte der ersten Reaktionen dabei gewesen sein. Gleichstand, fehlende Vorgeschichte und unvollständige Antworten liefern keinen Vergleich. Nur die erste vollständige Antwort auf der neuen Seite zählt für diese Auswertung.
+
+[360 Erstversuche mit `-AcrossTransfer` exportieren](tests/Measure-ToeSequence.ps1). Pro Richtung gibt es 15 Anfangsgruppen × vier Lastverteilungen. Jede Ausgangskombination tritt viermal auf. **A** nutzt bisherige Erstreaktionen für den neuen Startfuß. **B** übernimmt die Wahrscheinlichkeiten der entsprechenden Situation auf der Gegenseite. **C** lernt aus früheren Vergleichen, welche Zehen zur führenden Zehe der Gegenseite passen. Jede Richtung lernt getrennt. Die [Anzeige](src/CareReading.cs) zeigt den mittleren quadratischen Fehler der Wahrscheinlichkeit je Zehe. Kleinere Werte sind besser.
+
+![Fehler für jeweils 20 neue Situationen. Die gelernte Zuordnung erreicht bei beiden stabilen Regeln 0,005. Bei wechselnder Regel endet sie bei 0,204 gegenüber 0,191 für die Seite allein.](side-transfer.svg)
+
+**I** behält die Zehennummer bei. **II** verschiebt sie um eine Stelle, nach Zehe vier folgt wieder die erste. **III** ändert die Verschiebung mit jeder Anfangsgruppe. Das Ergebnis in III zeigt die Grenze der Übertragung. Ein Zusammenhang, der bei stabilen Beispielen hilft, kann bei einem neuen Beispiel schaden.
+
+**Was kostete die vorherige Last?** Die [beiden Speicher](src/HeatWaterBalance.cs) tragen nun gemeinsam die Kosten für Daueraktivität und Druckanstiege. In 250 ms kamen im Dauerkanal 183 ausgesandte und 183 angekommene Impulse sowie 70 Relaisimpulse hinzu. Ihre 584 Einheiten erhöhen die Gesamtkosten auf 927,5 Einheiten zu je 1/4096 J/kg. [20 Vergleiche mit `-LoadedReserve` exportieren](tests/Measure-ToeSequence.ps1).
+
+| Bereits belasteter Fuß | Mindestkapazität beider gleich großer Speicher zusammen | Weitere Erholung in ms | Zeitintegral der gespeicherten Wärme in J·s/kg |
+|---|---:|---:|---:|
+| Auslösender Fuß | 695,5 | 413,89 | 0,62075 |
+| Reagierender Fuß | 1.008 | 486,06 | 0,61959 |
+
+Hier kann jeder Fuß die Hälfte der freien Ladeleistung des anderen nutzen. Jeder Speicher fasst im Versuch 600 Einheiten. Wir rechnen 750 ms ohne weitere Signalkosten. Nach einer Sekunde ergeben sich in beiden Fällen 2,30192 J/kg Verbrauch einschließlich Grundumsatz, 1,05192 J/kg gespeicherte Wärme und 0,03774 mg/kg Wasserzuwachs. Anhaltender Druck würde weitere Kosten verursachen.
+
+[Gelenkrezeptoren von Hühnern passen sich unterschiedlich schnell an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenick-Sperlingspapageien passten die Zehen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die künstlichen Lasten, die Zuordnungsregel und die Energieannahmen sind für Graupapageien nicht kalibriert. Die Berechnungen geben keinen Bewegungsbefehl.
+
 ## Was die Füße vor dem Druckanstieg spürten
 
 Nach 250 ms ohne Anstieg registriert ein Fuß mehr Druck. Welche Zehen des anderen Fußes reagieren innerhalb von 125 ms zuerst? Die [Drucksensoren](src/PlantarAfferents.cs) erfassen jetzt auch, an welchen Füßen zuvor anhaltende Aktivität auftrat. Das Zeitfenster von 50 ms endet 75 ms vor der letzten abgeschlossenen Messung vor dem Anstieg. Die auslösende Messung kann ihre eigene Vorgeschichte nicht liefern. Fehlende Daten bleiben unbekannt.

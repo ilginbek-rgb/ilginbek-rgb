@@ -562,7 +562,7 @@ namespace Tunek
         // either changes and apply whole-body fluxes exactly once.
         internal static FootBalance SplitRisingWindow(PlantarAfferents pads,double now,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
-            SensoryReserve total,double share=0){
+            SensoryReserve total,double share=0,bool includeTonic=false){
             if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
             if(pads==null)throw new ArgumentNullException("pads");
             if(total==null)throw new ArgumentNullException("total");
@@ -579,7 +579,11 @@ namespace Tunek
                 double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
                 double fromRight=share*Math.Max(0,power-debt[1]/each.Efficiency);
                 for(int foot=0;foot<2;foot++){
-                    var cost=SensoryCost(pads.RisingFoot(i,foot),false,emit,arrival,0,relay);
+                    // Combine simultaneous costs before checking inventory.
+                    // Both channels draw on the same local supply.
+                    var pulses=pads.RisingFoot(i,foot);
+                    if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
+                    var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
                     double spent;

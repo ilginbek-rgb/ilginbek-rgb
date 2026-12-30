@@ -353,7 +353,97 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void AcrossExample(ToeSequence.AcrossFeet memory,int start,int mask,int load,int response){
+            for(int t=0;t<250;t++)memory.Tick(0,0);
+            memory.Tick(start==0?mask:0,start==1?mask:0,true,load);
+            for(int t=1;t<=125;t++){
+                int bits=t==20?response:0;
+                memory.Tick(start==1?bits:0,start==0?bits:0);
+            }
+        }
+        // Each (opening mask, prior load) appears on the second side
+        // for the first time. No repeated test example trains this score.
+        static double[][] AcrossTransferRows(){
+            var rows=new List<double[]>();
+            for(int mode=0;mode<3;mode++)for(int from=0;from<2;from++){
+                var m=new ToeSequence.AcrossFeet();
+                for(int mask=1;mask<=15;mask++)for(int load=0;load<4;load++){
+                    int source=(mask+load)%4;
+                    int target=(source+(mode==0?0:mode==1?1:mask))%4;
+                    int paired=load==1?2:load==2?1:load;
+                    for(int i=0;i<4;i++)AcrossExample(m,from,mask,load,1<<source);
+                    AcrossExample(m,1-from,mask,paired,1<<target);
+                    if(!m.LastTransfer.HasValue||m.Transfers!=4*(mask-1)+load+1)
+                        throw new Exception("Missing transfer");
+                    var loss=m.LastTransfer.Value;
+                    rows.Add(new[]{(double)mode,from,m.Transfers,mask,load,source+1,target+1,
+                        loss.Side,loss.Mirror,loss.Learned});
+                }
+            }
+            return rows.ToArray();
+        }
+        static double[][] LoadedReserveRows(){
+            var rows=new List<double[]>();
+            var total=new HeatWaterBalance.SensoryReserve(1200*ReserveUnit,2000*ReserveUnit,.75);
+            for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++){
+                var pads=new PlantarAfferents();
+                SupportedRises(pads,side,0,prior,2,1);
+                var tonic=new PlantarAfferents.ReleaseWindow();
+                for(int tick=251;tick<=500;tick++)for(int foot=0;foot<2;foot++)
+                    tonic.Include(pads.RawFoot(tick,foot,0));
+                for(int i=0;i<=4;i++){
+                    var feet=HeatWaterBalance.SplitRisingWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                        ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,i*.25,true);
+                    var body=feet.Body;
+                    var recovery=new HeatWaterBalance.Recovery(body,total,feet);
+                    var final=recovery.At(.75,SensoryFlux(),.5,4,.5);
+                    rows.Add(new[]{(double)side,prior,i*.25,tonic.Emitted,tonic.Arrivals,tonic.RelayPulses,
+                        feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
+                        feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,(body.MetabolicJ.Value-.5)/ReserveUnit,
+                        recovery.FullAfter.Value*1000,final.MetabolicJ.Value,final.StoredJ.Value,
+                        final.WaterChangeMg.Value,final.HeatAreaJs.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void AcrossTransferChecks(){
+            var rows=AcrossTransferRows();
+            foreach(var r in rows){
+                double error=r[5]==r[6]?1.0/36:13.0/36;
+                if(!NearToe(r[8],error)||r[2]<=4&&!NearToe(r[9],.25)||
+                    r[0]<2&&!NearToe(r[9],1/Math.Pow(2+Math.Floor((r[2]-1)/4),2)))
+                    throw new Exception("Transfer before learning");
+            }
+            Check(rows.Length==360,"Yeni taraftaki ilk yanıt, o örnek öğrenilmeden önce iki yönde de ölçülüyor");
+            var m=new ToeSequence.AcrossFeet();
+            Action<int,int,int> give=(side,load,bits)=>AcrossExample(m,side,3,load,bits);
+            give(0,1,1);give(1,1,2);give(1,-1,2);give(1,2,0);
+            if(m.Transfers!=0)throw new Exception("Wrong side, missing load or silence");
+            for(int i=0;i<250;i++)m.Tick(0,0);
+            m.Tick(0,3,true,2);m.Tick(1,0);m.Interrupt();
+            if(m.Transfers!=0)throw new Exception("Interrupted transfer");
+            give(1,2,3);
+            var first=m.LastTransfer.Value;
+            string panel=CareReading.AcrossLine(m);
+            if(m.Transfers!=1||!NearToe(first.Learned,.25)||panel!=CareReading.AcrossLine(m))throw new Exception("First transfer");
+            give(1,2,4);
+            give(0,3,3);give(1,3,8);
+            Check(m.Transfers==1&&!m.LastTransfer.HasValue&&m.MeanTransfer.HasValue,
+                "Eksik geçmiş, yarım yanıt, eşit adaylar ve tekrarlar yeni aktarım kanıtı sayılmıyor");
+            var loaded=LoadedReserveRows();
+            foreach(var r in loaded){
+                if(r[3]!=183||r[4]!=183||r[5]!=70||!NearToe(r[8]+r[9]+.75*r[10],927.5)||
+                    !NearToe(r[12],2+927.5/3072)||!NearToe(r[13],r[12]-1.25)||
+                    !NearToe(r[14],r[12]*.125-.25)||r[11]>750)
+                    throw new Exception("Sustained load "+string.Join(" ",r));
+            }
+            Check(loaded.Length==20&&NearToe(loaded[2][6],267.25)&&NearToe(loaded[2][7],347.75)&&
+                NearToe(loaded[7][6],163.625)&&NearToe(loaded[7][7],504)&&
+                NearToe(loaded[2][15],.620751472755716)&&NearToe(loaded[7][15],.619587345829717),
+                "Sürekli bası ile artış aynı depoyu kullanıyor, önceki yükün tarafı ısı geçmişini değiştiriyor");
+        }
         static void PriorTonicChecks(){
+            AcrossTransferChecks();
             var rows=SupportContextRows();
             var sums=new double[3,3];
             double[] expected={103.75,96.375,87.3125,76.703125,65.5};

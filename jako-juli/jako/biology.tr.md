@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Başlangıç ayağı ilk kez değiştiğinde
+
+[Alex göreli büyüklük karşılaştırmasını yeni örneklere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının ilk bölümünden](https://ereader.perlego.com/1/book/1812692/7) bir ölçüm fikri aldık. Yeni bir örneği öğrenmeye katmadan önce ilk tahmini değerlendirdik. Bizim görevimiz basınç dizileriyle ilgili. Alex’in gösterdiği beceri farklıydı.
+
+[Bir ayakta basınç artınca](#basınç-artmadan-önce-ayaklar-ne-hissetti) [duyu devresi](src/ToeSequence.cs) karşı ayakta önce hangi parmakların yanıt verdiğine bakıyor. Başlangıç parmakları ve önceki yükün bu birleşimi yalnızca diğer tarafta görülmüşse yük dağılımını sağdan sola çevirip önceki yanıtları karşılaştırıyoruz. En sık katılan parmağın tek başına önde olması ve ilk yanıtların yarısından fazlasına katılması gerekiyor. Eşitlikte, geçmiş eksikken veya yanıt yarıda kaldığında karşılaştırma yapılmıyor. Yeni tarafta yalnızca ilk tamamlanmış yanıt bu hesaba giriyor.
+
+[360 ilk denemeyi `-AcrossTransfer` ile dışa aktar](tests/Measure-ToeSequence.ps1). Her yönde 15 başlangıç grubu ve dört yük dağılımı var. Her birleşimi kaynak tarafta dört kez sunuyoruz. **A** yeni başlangıç ayağıyla daha önce görülen ilk yanıtları kullanıyor. **B** karşı taraftaki benzer durumun olasılıklarını doğrudan alıyor. **C** karşı tarafta öne çıkan parmakla hangi parmakların eşleştiğini önceki karşılaştırmalardan öğreniyor. İki yön ayrı öğreniliyor. [Panel](src/CareReading.cs) parmak başına olasılık tahmininin ortalama karesel hatasını gösteriyor. Küçük değer daha iyi.
+
+![Her sütun 20 yeni durumun hatasını gösteriyor. Öğrenilen eşleşmenin hatası iki sabit kuralda da 0,005’e iniyor. Değişen kuralda son hata 0,204 iken yalnız tarafı kullanan tahminin hatası 0,191.](side-transfer.svg)
+
+**I** dizisinde parmak numarası korunuyor. **II** dizisinde numara bir sıra kayıyor, dördüncüden sonra birinci geliyor. **III** dizisinde kayma her başlangıç grubuyla değişiyor. Sonuç III’te aktarımın sınırını gösteriyor. Tutarlı örneklerde işe yarayan bir bağlantı yeni bir örnekte hatayı artırabiliyor.
+
+**Önceki yük neye mal oldu?** [Aynı iki depodan](src/HeatWaterBalance.cs) artık hem sürekli sinyalin hem de basınç artışlarının maliyetini düşüyoruz. Sürekli kanalda 250 ms boyunca 183 çıkış, 183 varış ve 70 aktarma atımı vardı. Bunların 584 birimlik maliyeti toplamı 927,5 birime çıkardı. Bir birim 1/4096 J/kg. [20 karşılaştırmayı `-LoadedReserve` ile dışa aktar](tests/Measure-ToeSequence.ps1).
+
+| Önceden yük taşıyan ayak | İki eşit deponun gerekli toplam kapasitesi | Ek toparlanma süresi, ms | Depolanan ısının zaman integrali, J·s/kg |
+|---|---:|---:|---:|
+| Artışın başladığı ayak | 695,5 | 413,89 | 0,62075 |
+| Yanıt veren ayak | 1.008 | 486,06 | 0,61959 |
+
+Burada her ayak diğerinin boşta kalan yenileme gücünün yarısını kullanabiliyor. Denemedeki depoların her biri 600 birim alıyor. Sonraki 750 ms boyunca yeni sinyal maliyeti oluşmadığını varsaydık. Bir saniye sonunda iki durumda da temel metabolizma dahil harcanan enerji 2,30192 J/kg, depolanan ısı 1,05192 J/kg ve net su kazancı 0,03774 mg/kg oldu. Basınç sürseydi ek maliyet oluşurdu.
+
+[Tavuklarda eklem almaçları farklı hızlarda uyum sağlıyor](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde metabolizma ve su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Yapay yükler, eşleşme kuralı ve enerji varsayımları Afrika grisi ölçümleriyle kalibre edilmedi. Bu hesaplar hareket komutu vermiyor.
+
 ## Basınç artmadan önce ayaklar ne hissetti?
 
 250 ms boyunca basınç artışı kaydedilmedikten sonra bir ayakta artış başlıyor. İzleyen 125 ms içinde karşı ayakta önce hangi parmaklar yanıt veriyor? [Basınç algılayıcıları](src/PlantarAfferents.cs) artık daha önce hangi ayaklarda sürekli sinyal bulunduğunu da bildiriyor. Bunun için artıştan önceki son tamamlanmış ölçümden 75 ms geriye gidip orada biten 50 ms’lik aralığa bakıyoruz. Artışı başlatan ölçüm kendi geçmişine katılmıyor. Eksik veri sessizlik sayılmıyor.

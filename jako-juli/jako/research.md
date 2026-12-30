@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The first camera frame and the first sample
+
+A camera frame and the beginning of a sound can share a timestamp. Converting delivery time to seconds before subtracting the audio queue sometimes places that first frame just outside the sound. Widening the interval also admits a frame one representable step late. We rejected that approach.
+
+[The device clock](src/Hearing.cs) now retains the original timer count. When the timer has an integral number of ticks per audio sample and the decoder offset fits that grid exactly, we subtract before converting to seconds. We leave fractional positions between ticks and clocks without this information on the original path. [The face interval](src/People.cs) still uses a strict comparison.
+
+[Export 1,728 synthetic cases with `-PartnerOnset`](tests/Measure-SightForecast.ps1). With a 10 MHz timer and 16 kHz audio, 48 word onsets recovered their simultaneous frame. In 16 of these, the frame covered the entire clip and restored the sound association. In the other 32, the word began later in the clip. All frames one microsecond late stayed outside. Every sound counted once. This measures timing without a camera or recording and establishes no speaker identity.
+
+## Three possible ages for one speed reading
+
+[Lovebirds adjusted speed while landing on a moving perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our [two-reading geometry](#two-speeds-on-one-approach), suppose the older reading is exactly 4, 5 or 6 ms old, capped by the elapsed delay. For each possible age we bound travel using both speeds and the same ±400 px/s² limit on extra acceleration. We retain the largest feasible travel distance. If no age works we use the latest reading alone.
+
+[Export 75,600 geometries with `-DiscreteSpeed`](tests/Measure-SupportEdge.ps1). Each cell counts timely approvals for actual ages **4 / 5 / 6 ms** respectively.
+
+| Resolution | Latest only | Three possible ages | Exact age known |
+|---|---:|---:|---:|
+| 1 px/s | 25,220 / 25,220 / 25,220 | 25,222 / 25,220 / 25,220 | 25,222 / 25,222 / 25,220 |
+| 4 px/s | 25,184 / 25,184 / 25,184 | 25,188 / 25,186 / 25,184 | 25,188 / 25,190 / 25,184 |
+
+Assuming 5 ms when the reading was 4 ms old admitted two late updates at each resolution. The three-age calculation admitted none on this grid. It does not cover intermediate ages or explain a visible jump. Flight control is unchanged.
+
 ## One sound in two queues
 
 [Chapters 2](https://ereader.perlego.com/1/book/1812692/8) and [8 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/14) prompted us to separate repeated presentations from evidence for a relationship. [Alex selected objects using multiple attributes](https://pubmed.ncbi.nlm.nih.gov/1395498/). Our narrower question is whether a second report adds a new observation at all.

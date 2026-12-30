@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A first try on the other side
+
+Suppose a pattern starts on the left foot. The next time it begins on the right, should we expect a mirror image? [Jako’s sensory memory can now test that idea](biology.md#the-first-time-the-sides-switch) against a correspondence learned from other patterns. The distinction mattered when the same toe consistently predicted a different one. When the rule kept changing, the simpler estimate still won.
+
+We also [kept the microphone timer in ticks](research.md#the-first-camera-frame-and-the-first-sample) so a late frame stays late even at the closest representable instant. In a separate [moving perch calculation](research.md#three-possible-ages-for-one-speed-reading), allowing three possible measurement times blocked two late updates per resolution. The running birds received no test inputs or instructions.
+
 ## 30 December 2026 · Did the sound happen twice?
 
 A single sound could reach memory twice if its second delivery spent longer in a queue. In 1,152 synthetic cases we [removed 21 duplicate observations and recovered 46 valid associations](research.md#one-sound-in-two-queues). A sample just before the boundary still counts differently from one just after it.
