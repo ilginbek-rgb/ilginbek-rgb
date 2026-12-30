@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein früher gesehenes Paar behalten
+
+In [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) geht es um Beziehungen zwischen zwei Gegenständen. [Pepperberg untersuchte bei Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) Paare, die alle, einige oder keine der untersuchten Eigenschaften gemeinsam hatten. Unsere Frage ist enger gefasst. Kann ein verspätetes Bild einen vorher bestätigten Vergleich löschen?
+
+Zwei Bilder bestätigten 3,75 und 2,50 Sekunden vor dem Wort eine grüne und eine rote Fläche. Ein weiteres Bild entstand 1,25 Sekunden vor Wortbeginn. Die rote Fläche verschwand 0,25 Sekunden nach Wortbeginn. Als das dritte Bild 0,875 Sekunden nach Wortbeginn eintraf, verlor das [Wortgedächtnis](src/LanguageMemory.cs) den Vergleich.
+
+Wenn durch eine Blickwendung genau ein Gegenstand verschwindet, bleiben die Messwerte beider Flächen jetzt kurz erhalten. Bei beiden müssen Klasse, Position, Umriss und Merkmale übereinstimmen. Die Reihenfolge der Erkennung spielt keine Rolle. Nur der ursprüngliche Vergleich kann einmal zählen. Es wird kein Bild gespeichert. Die verdeckte Fläche wird dadurch nicht wieder sichtbar.
+
+[192 Fälle mit `-PairClosure` ausgeben](tests/Measure-SightForecast.ps1). Von den 16 unveränderten Paaren erhielten zuvor acht und jetzt alle genau einen Vergleich. Bei den 88 verzögerten Kontrollen kam kein Vergleich hinzu. Dazu gehörten Farbwechsel auf beiden Seiten einzeln, Verschiebung, ein dritter Gegenstand, Beschnitt und Sichtverlust vor Wortbeginn. Die übrigen 184 Zeilen blieben gleich. Wir prüfen, ob frühere Belege erhalten bleiben. Sprachverständnis lässt sich daraus nicht ableiten.
+
+## Bewegung während der Übertragung
+
+[Messungen an landenden Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) behandeln neben der bewegten Stange auch die Anfluggeschwindigkeit. Wir ergänzten die [Berechnung zum Vorzeichenwechsel](#ein-vorzeichenwechsel-zwischen-zwei-messungen) um eine zusätzliche Beschleunigung des anfliegenden Punkts von −400, 0 oder +400 px/s² zwischen der ersten Folgeaufnahme und ihrer Zustellung. Die Aufnahme kann diese spätere Bewegung noch nicht zeigen.
+
+Bei 7,3 ms Verzögerung erhöhte sich im positiven Fall die Annäherungsgeschwindigkeit um 2,92 px/s und die Strecke um 0,010658 px. In einem Fall bei 80 Hz ergab die frühere Rechnung noch 0,010410 px Abstand. Der Punkt lag bereits 0,000248 px jenseits der Grenze.
+
+[75.600 Fälle mit `-ApproachChange` ausgeben](tests/Measure-SupportEdge.ps1). Bei *d* Sekunden Verzögerung ziehen wir unabhängig vom Vorzeichen 200 × *d*² Pixel ab. Von 25.284 zuvor angenommenen Meldungen blieben 25.170 erhalten. Acht verspätete und 106 rechtzeitige entfielen. In diesen Fällen wurde keine verspätete Meldung mehr angenommen. Die Beschleunigungsgrenze ist eine Modellannahme der separaten Geometrieprüfung. Die Flugsteuerung blieb unverändert.
+
 ## Wie alt war das Bild bei Wortbeginn?
 
 Bei der [Prüfung mit einem Gegenstand](#das-aussehen-bei-wortbeginn) gingen in zwei Situationen noch Belege verloren. Ein bei Wortbeginn aktuelles Bild konnte vor dem Abwenden zu alt werden. Oder zwei verspätete Bilder stimmten genau überein, doch das erste änderte den letzten Aufnahmezeitpunkt und das zweite erschien dadurch zusammenhanglos.

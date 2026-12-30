@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Millisekunde Abstand
+
+[Die Zahl gemeinsamer Millisekunden](#gleich-viele-impulse-an-jedem-fuß) kann sowohl bei einer Millisekunde Abstand als auch bei weit auseinanderliegenden Impulsen null sein. Die [Fußanzeige](src/CareReading.cs) vergleicht jetzt zusätzlich den zeitlichen Verlauf der letzten 250 ms.
+
+![Vier Impulse pro Seite, keiner gleichzeitig. Ähnlichkeit 0,387 bei 99 ms Versatz und 0,925 bei 127 ms.](foot-traces.svg)
+
+Punkte markieren Impulse. Grün steht für den linken, die gestrichelte orangefarbene Linie für den rechten Fuß. Bei einem Druckzyklus von 128 ms liegen die rechten Impulse in diesem Beispiel mit 127 ms Versatz eine Millisekunde vorn. **S** vergleicht die abklingenden Spuren. Jeder Impuls im Zeitfenster geht mit seinem gesamten Abklingen ein. Bei einer stillen Seite bleibt S leer.
+
+Anregungen lieferten [van Rossums Abstandsmaß](https://pubmed.ncbi.nlm.nih.gov/11255567/) und [das Zeitmaß von Schreiber und Kollegen](https://pubmed.ncbi.nlm.nih.gov/20740049/). Für alle Impulspaare von links und rechts summieren wir exp(−|Δt|/12 ms). Wir teilen durch das geometrische Mittel der beiden Summen innerhalb der jeweiligen Seite, einschließlich der Paarung jedes Impulses mit sich selbst. Die 12 ms sind eine Annahme. Die Impulsrate beeinflusst S. Das Maß kann keine Verbindung zwischen den Seiten belegen.
+
+| Versatz rechts, feste Erholung | S | Mindestreserve, Modelleinheiten | Gespeicherte Wärme, J/kg | Wasserbilanz, mg/kg |
+|---|---:|---:|---:|---:|
+| 0 ms | 1,000 | 23,34 | 0,890310 | +0,040470 |
+| 99 ms | 0,387 | 17,99 | 0,893730 | +0,041182 |
+| 127 ms | 0,925 | 21,84 | 0,890677 | +0,040531 |
+
+[480 Zeilen mit `-FootTrace` ausgeben](tests/Measure-Release.ps1). In beiden Erholungsmodellen zusammen zeigten 432 Zeilen Aktivität auf beiden Seiten. Von 325 Zeilen ohne zeitgleiche Impulse erreichten neun mindestens 0,9. Wir prüften jeden Wert unabhängig durch Summieren der einzelnen Impulspaare.
+
+Die [Energiebilanz](src/HeatWaterBalance.cs) umfasst alle 750 ms. Frühere Ausgaben werden bei 75 % Wirkungsgrad mit bis zu 1,5 Einheiten pro Millisekunde ausgeglichen. Die Verdunstung blieb konstant. [Wärme- und Wassermessungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) dienen der Einordnung. Die simulierten Werte sind nicht an Füßen von Graupapageien kalibriert.
+
 ## Gleich viele Impulse an jedem Fuß
 
 Beim [vorigen Druckvergleich](#zwei-ballen-unter-gleicher-gesamtlast) erhielten beide Füße dieselben Signale. Diesmal steigt und fällt der Druck an zwei Ballen pro Fuß gleichzeitig. Nur am rechten Fuß verschieben wir den Verlauf zeitlich. Die [Fußanzeige](src/CareReading.cs) zählt eine gemeinsame Millisekunde, wenn auf jeder Seite mindestens eine nachgeschaltete Zelle feuert. Mehrere Impulse an einem Fuß reichen dafür nicht aus.

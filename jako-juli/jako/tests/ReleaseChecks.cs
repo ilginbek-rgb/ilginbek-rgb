@@ -651,12 +651,21 @@ namespace Tunek
         // not an already generated spike train. Compare only ticks 501–750.
         static double[][] PressurePhaseRows(){return LoadPhaseRows(false);}
         static double[][] FootPhaseRows(){return LoadPhaseRows(true);}
-        static double[][] LoadPhaseRows(bool across){
+        static double[][] FootTraceRows(){return LoadPhaseRows(true,true);}
+        static HeatWaterBalance.SensorySeries FootStore(PlantarAfferents pads,bool activity){
+            var input=new HeatWaterBalance.SensorySet().With(0,0).With(1,0);
+            var store=new HeatWaterBalance.SensoryReserve(8192*ReserveUnit,
+                1000*PlantarAfferents.SupplyPerMs*ReserveUnit,PlantarAfferents.Efficiency);
+            return new HeatWaterBalance.SensorySeries(pads,input,activity,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,.25*ReserveUnit,.5*ReserveUnit,store,true);
+        }
+        static double[][] LoadPhaseRows(bool across,bool trace=false){
             var rows=new List<double[]>();
             foreach(int period in new[]{16,32,64,128})for(int lag=0;lag<period;lag++){
                 var pads=new PlantarAfferents();
                 var load=new double[PlantarAfferents.Pads];
                 double input=0;
+                var stores=trace?new[]{FootStore(pads,false),FootStore(pads,true)}:null;
                 for(int ms=0;ms<=750;ms++){
                     double first=PadTriangle(ms,period),second=PadTriangle(ms-lag,period);
                     load[0]=first;load[GripMemory.Pads+1]=second;
@@ -664,6 +673,9 @@ namespace Tunek
                     load[GripMemory.Pads]=across?second:first;
                     if(ms>500)input+=2*(first+second);
                     pads.Observe(ms*.001,load);
+                    if(trace&&(ms==250||ms==500))
+                        foreach(var store in stores)if(store.Read(ms*.001)==null)
+                            throw new Exception("Missing prefix");
                 }
                 var totals=pads.ReleaseAt(.75,0,0).Value;
                 totals.Include(pads.ReleaseAt(.75,1,0).Value);
@@ -694,6 +706,17 @@ namespace Tunek
                         relay.FirstMs.GetValueOrDefault()!=first||relay.LastMs.GetValueOrDefault()!=last||
                         relay.ActiveMs!=active||a.Total!=totals.Arrivals||a.Emitted!=totals.Emitted)
                         throw new Exception("Rolling relay read");
+                    if(trace){
+                        double? due;
+                        var end=stores[activity?1:0].Read(.75,out due);
+                        if(end==null||!due.HasValue||!end.MinimumReserveJ.HasValue)
+                            throw new Exception("Incomplete sensory balance");
+                        rows.Add(new[]{(double)period,lag,activity?1:0,feet.Left,feet.Right,feet.JointMs,
+                            feet.Similarity??-1,end.MinimumReserveJ.Value/ReserveUnit,end.UnreplenishedJ/ReserveUnit,
+                            due.Value/ReserveUnit,(end.MetabolicJ.Value-1.5)/ReserveUnit,
+                            end.StoredJ.Value,end.WaterChangeMg.Value});
+                        continue;
+                    }
                     rows.Add(new[]{(double)period,lag,activity?1:0,input,a.Emitted,a.Total,
                         activity?totals.ActivitySum:totals.Sum,relay.Pulses,active,first,last,
                         (energy.MetabolicJ.Value-.5)/ReserveUnit,energy.StoredJ.Value,energy.WaterChangeMg.Value,
@@ -702,7 +725,35 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void FootTraceChecks(){
+            var rows=FootTraceRows();
+            int[] used=new int[2],apart=new int[2];
+            double[] score=new double[2];
+            foreach(var r in rows){
+                int k=(int)r[2];
+                if((r[6]<0)!=(r[3]==0||r[4]==0)||r[6]>1||r[7]<r[8]||r[9]<0||
+                    !Near(r[11],.5625+(r[10]+r[8])*ReserveUnit)||!Near(r[12],r[10]*ReserveUnit/8))
+                    throw new Exception("Bilateral balance "+string.Join(" ",r));
+                if(r[6]<0)continue;
+                used[k]++;score[k]+=r[6];
+                if(r[5]==0)apart[k]++;
+                if(r[1]==0&&!Near(r[6],1))throw new Exception("Identical trains");
+            }
+            Check(rows.Length==480&&used[0]==192&&used[1]==240&&apart[0]==181&&apart[1]==144&&
+                Near(score[0],66.03755962785112)&&Near(score[1],194.07018738453945),
+                "İki ayağın zaman benzerliği ve 750 ms boyunca enerji, ısı ve su hesabı aynı kayıttan okunuyor");
+            var a=new PlantarAfferents.FootTiming();
+            a.Add(238,2,0);
+            bool absent=!a.Similarity.HasValue&&!CareReading.FootLine(a).Contains("Zaman benzerliği");
+            a.Add(250,0,3);
+            var b=new PlantarAfferents.FootTiming();
+            b.Add(1,0,1);b.Add(13,1,0);
+            Check(absent&&Near(a.Similarity.Value,Math.Exp(-1))&&Near(b.Similarity.Value,a.Similarity.Value)&&
+                CareReading.FootLine(a).Contains("0,368"),
+                "Tek taraf sessizse benzerlik yok, son milisaniyedeki atımın izi kesilmiyor ve taraflar yer değiştirebiliyor");
+        }
         static void FootPhaseChecks(){
+            FootTraceChecks();
             var rows=FootPhaseRows();
             int[] spikes=new int[2],used=new int[2],joint=new int[2];
             foreach(var r in rows){

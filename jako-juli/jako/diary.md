@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Two objects at the start of a word
+
+One object disappeared while an earlier image was still being processed. Jako’s word memory kept the two object classes but lost the [comparison between them](research.md#keeping-an-earlier-pair-together). We recovered all eight delayed comparisons in which both measured surfaces were unchanged. The hidden one stayed out of sight.
+
+The [foot panel](biology.md#one-millisecond-apart) now distinguishes near matches from widely separated impulses. A separate [approach calculation](research.md#movement-during-delivery) accounts for changes in speed on both sides. These are source changes and synthetic checks. We left the running birds alone.
+
 ## 30 December 2026 · Did both feet feel it together?
 
 The [foot panel](biology.md#the-same-count-on-each-foot) now distinguishes two toes firing on one side from a response on both sides. In one comparison each foot produced 14 spikes. Shifting the pressure on the right foot took the number of shared milliseconds from 14 to zero.

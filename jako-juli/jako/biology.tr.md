@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir milisaniye arayla
+
+[Ortak milisaniye sayısı](#her-ayakta-aynı-sayıda-atım) hem bir milisaniye arayla gelen hem de birbirinden çok uzak atımlar için sıfır olabiliyor. [Ayak paneli](src/CareReading.cs) artık son 250 ms’deki atımların zamanlarını da karşılaştırıyor.
+
+![Her ayakta dört atım var. Hiçbiri aynı anda değil. Zaman benzerliği 99 ms kaydırmada 0,387, 127 ms kaydırmada 0,925.](foot-traces.svg)
+
+Noktalar atımları gösteriyor. Yeşil çizgi sol ayağa, turuncu kesikli çizgi sağ ayağa ait. 128 ms’lik basınç döngüsünü 127 ms kaydırınca bu örnekte sağ ayak atımları bir milisaniye öne geçiyor. **S** zamanla sönen izleri karşılaştırıyor. Aralıktaki her atımın sönümü sonuna kadar hesaba katılıyor. Bir taraf sessizse S gösterilmiyor.
+
+[Van Rossum’un atımlar arası uzaklık hesabından](https://pubmed.ncbi.nlm.nih.gov/11255567/) ve [Schreiber ile çalışma arkadaşlarının zamanlama ölçümünden](https://pubmed.ncbi.nlm.nih.gov/20740049/) yararlandık. Sol ve sağ atımların her eşleşmesi için exp(−|Δt|/12 ms) değerlerini topluyoruz. Sonucu, her ayağın kendi içindeki toplamların geometrik ortalamasına bölüyoruz. Atımın kendisiyle eşleşmesi de bu toplamlara dahil. 12 ms bir varsayım. Atım sıklığı S’yi etkiliyor. Benzerlik iki taraf arasında sinirsel bağlantı bulunduğunu kanıtlamıyor.
+
+| Sağdaki gecikme, sabit toparlanma | S | En az gereken rezerv, model birimi | Depolanan ısı, J/kg | Net su, mg/kg |
+|---|---:|---:|---:|---:|
+| 0 ms | 1,000 | 23,34 | 0,890310 | +0,040470 |
+| 99 ms | 0,387 | 17,99 | 0,893730 | +0,041182 |
+| 127 ms | 0,925 | 21,84 | 0,890677 | +0,040531 |
+
+[480 satırı `-FootTrace` ile incele](tests/Measure-Release.ps1). İki toparlanma modelinde 432 satırda her iki ayakta da atım vardı. Hiçbir atımın aynı ana denk gelmediği 325 satırın dokuzunda benzerlik en az 0,9’du. Her sonucu atım çiftlerini ayrı ayrı toplayarak doğruladık.
+
+[Enerji hesabı](src/HeatWaterBalance.cs) 750 ms’nin tamamını kapsıyor. Daha önce harcanan rezervi yüzde 75 verimle milisaniyede en fazla 1,5 birim yenileyebiliyoruz. Buharlaşmayı sabit tuttuk. [İki Avustralya papağanı türünün ısı ve su ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) karşılaştırma sağlıyor. Bu simülasyon değerlerini Afrika grisinin ayağında doğrulayacak ölçümümüz yok.
+
 ## Her ayakta aynı sayıda atım
 
 [Önceki basınç karşılaştırmasında](#aynı-toplam-yük-altında-iki-parmak-yastığı) iki ayak aynı sinyalleri alıyordu. Bu kez her ayaktaki iki parmak yastığına uygulanan basıncı birlikte artırıp azalttık. Yalnız sağ ayaktaki basıncın zamanını kaydırdık. [Ayak paneli](src/CareReading.cs) bir milisaniyeyi ortak saymak için her iki tarafta da en az bir ara nöronun atım üretmesini arıyor. Tek ayakta birden çok atım olması yetmiyor.

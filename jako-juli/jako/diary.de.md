@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Zwei Gegenstände bei Wortbeginn
+
+Ein Gegenstand verschwand, während ein früheres Bild noch verarbeitet wurde. Jakos Wortgedächtnis behielt beide Objektklassen, verlor aber den [Vergleich zwischen ihnen](research.de.md#ein-früher-gesehenes-paar-behalten). In allen acht verzögerten Fällen mit unveränderten Messwerten blieb der Vergleich jetzt erhalten. Der verdeckte Gegenstand blieb außer Sicht.
+
+Die [Fußanzeige](biology.de.md#eine-millisekunde-abstand) unterscheidet jetzt dicht aufeinanderfolgende von weit auseinanderliegenden Impulsen. Eine separate [Anflugrechnung](research.de.md#bewegung-während-der-übertragung) berücksichtigt Geschwindigkeitsänderungen auf beiden Seiten. Wir prüften den Quellcode mit künstlichen Eingaben. Die laufenden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Spürten beide Füße den Druck gleichzeitig?
 
 Die [Fußanzeige](biology.de.md#gleich-viele-impulse-an-jedem-fuß) unterscheidet jetzt zwei aktive Zehen auf einer Seite von einer gleichzeitigen Antwort beider Füße. In einem Beispiel erzeugte jeder Fuß 14 Impulse. Als wir den Druck am rechten Fuß zeitlich verschoben, sank die Zahl der gemeinsamen Millisekunden von 14 auf null.

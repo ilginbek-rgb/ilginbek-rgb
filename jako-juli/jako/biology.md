@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One millisecond apart
+
+[Exact coincidence](#the-same-count-on-each-foot) gives zero both for spikes one millisecond apart and for spikes far apart. The [foot panel](src/CareReading.cs) now also compares their timing over the last 250 ms.
+
+![Four spikes per side, none simultaneous. Trace similarity is 0.387 at a 99 ms shift and 0.925 at a 127 ms shift.](foot-traces.svg)
+
+Dots mark spikes. Green shows the left foot and dashed orange the right. With a 128 ms pressure cycle, a 127 ms shift puts the right spikes one millisecond ahead in this example. **S** compares the decaying traces. It includes the full decay of each spike inside the window. A silent side leaves S blank.
+
+We drew on [van Rossum’s spike distance](https://pubmed.ncbi.nlm.nih.gov/11255567/) and [Schreiber and colleagues’ timing measure](https://pubmed.ncbi.nlm.nih.gov/20740049/). For each cross-foot pair we sum exp(−|Δt|/12 ms), then divide by the geometric mean of the two within-foot sums, including self pairs. The 12 ms scale is assumed. Firing rate affects S. It cannot prove a connection between the two sides.
+
+| Right shift, fixed recovery | S | Minimum reserve, model units | Stored heat, J/kg | Net water, mg/kg |
+|---|---:|---:|---:|---:|
+| 0 ms | 1.000 | 23.34 | 0.890310 | +0.040470 |
+| 99 ms | 0.387 | 17.99 | 0.893730 | +0.041182 |
+| 127 ms | 0.925 | 21.84 | 0.890677 | +0.040531 |
+
+[Export 480 rows with `-FootTrace`](tests/Measure-Release.ps1). Across two recovery models 432 rows had activity on both sides. Of 325 with no exact matches, nine scored at least 0.9. We independently checked every score by summing spike pairs.
+
+The [energy balance](src/HeatWaterBalance.cs) follows all 750 ms, including replenishment of earlier expenditure at up to 1.5 units per millisecond and 75% efficiency. We kept evaporation fixed. [Heat and water measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context only. These numbers are simulations without calibration to African grey feet.
+
 ## The same count on each foot
 
 In the [previous pressure comparison](#two-pads-under-the-same-total-load) both feet received identical signals. This time the two pads on each foot rise together. We shift only the right foot. The [foot panel](src/CareReading.cs) counts a shared millisecond when at least one relay fires on each side. Several spikes on the same foot cannot create a coincidence.

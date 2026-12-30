@@ -67,6 +67,62 @@ namespace Tunek
         }
         // A camera observation starts before an intervening occlusion
         // and reaches the object decoder after the gaze has returned.
+        // A complete pair was seen before the word. One surface is
+        // withdrawn after onset, before processing the last capture.
+        static double[][] PairClosureRows(){
+            var rows=new List<double[]>();
+            using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
+                for(int scene=0;scene<12;scene++)
+                foreach(bool reversed in new[]{false,true})
+                foreach(bool slow in new[]{false,true})
+                foreach(bool timed in new[]{false,true})
+                foreach(bool late in new[]{false,true}){
+                    var b=Fresh();var s=b.Attention.Language;
+                    Action<double,double,bool> capture=(at,delay,last)=>{
+                        int variant=last?scene:0;
+                        var left=new BirdDetector.Proposal{Class=41,Bounds=new D.Rectangle(variant==3?36:42,40,36,36)};
+                        var mid=new BirdDetector.Proposal{Class=48,Bounds=new D.Rectangle(variant==4?106:100,70,40,40)};
+                        var third=new BirdDetector.Proposal{Class=60,Bounds=new D.Rectangle(166,60,28,30)};
+                        draw.Clear(D.Color.WhiteSmoke);
+                        draw.FillRectangle(variant==1?D.Brushes.Gold:D.Brushes.ForestGreen,left.Bounds);
+                        draw.FillRectangle(variant==2?D.Brushes.Gold:D.Brushes.Crimson,mid.Bounds);
+                        var boxes=variant==5?new[]{left}:variant==6?new[]{left,mid,third}:new[]{left,mid};
+                        if(variant==6)draw.FillRectangle(D.Brushes.Gold,third.Bounds);
+                        if(reversed&&last)Array.Reverse(boxes);
+                        var start=MemberFrame(at,false);var end=MemberFrame(at+delay,variant==11);
+                        var measured=RoomItem.MeasureField(boxes,image,EyeRoom.From(start));
+                        var view=EyeRoom.AtDelivery(end,measured);
+                        if(variant==7)view.Items[0].Clipped=true;
+                        if(variant==10)view=new RoomObservation(view.Items,true,false);
+                        At(b,at+delay);s.See(b,view,start.CameraAt,end.CameraAt,null);
+                    };
+                    if(scene!=9)capture(CoverageOrigin-3.75,0,false);
+                    capture(CoverageOrigin-2.5,0,false);
+                    if(!late)capture(CoverageOrigin-1.25,0,true);
+                    Action<double> turn=at=>{
+                        At(b,at);s.RestrictSight(MemberFrame(at,true),b);
+                        At(b,at+.25);s.RestrictSight(MemberFrame(at+.25,false),b);
+                    };
+                    if(scene==8)turn(CoverageOrigin-.5);
+                    At(b,CoverageOrigin);
+                    var word=timed?s.Begin(b,"m",clock:new WordClock(CoverageOrigin,0,0,1)):s.Begin(b,"m");
+                    bool ready=word.Comparison!=null&&word.Field!=null;
+                    var words=new List<HeardWord>{timed?TimedSymbol('x',.1,.7):Symbol('x')};
+                    if(!slow)s.Recognized(b,word,words);
+                    if(scene!=8)turn(CoverageOrigin+.25);
+                    if(late)capture(CoverageOrigin-1.25,2.125,true);
+                    bool visible=Array.IndexOf(s.VisibleKinds(b.ObservationTime),48)>=0;
+                    CoverageFrame(b,1.5);CoverageFrame(b,3.75);CoverageFrame(b,6);
+                    At(b,CoverageOrigin+10);
+                    if(slow)s.Recognized(b,word,words);
+                    s.Tick(b);
+                    var w=Learned(b,'x');
+                    rows.Add(new[]{(double)scene,reversed?1:0,slow?1:0,timed?1:0,late?1:0,ready?1:0,
+                        visible?1:0,w.Voice.Heard,w.Concepts.Mass,w.PairLink==null?0:1,b.Mind.Language.Pairs==null?0:b.Mind.Language.Pairs.Clock});
+                }
+            }
+            return rows.ToArray();
+        }
         static double[][] TurnDelayRows(){
             var rows=new List<double[]>();
             using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
@@ -294,7 +350,24 @@ namespace Tunek
                 "160 dizide kısmen görünen iki nesne de kaybolunca aradaki kesinti korunuyor":
                 "160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
         }
+        static void PairClosureChecks(){
+            var rows=PairClosureRows();
+            int retained=0,controls=0;
+            foreach(var r in rows){
+                if(r[6]!=0||r[7]!=1)throw new Exception("View or sound duplicated");
+                if(r[0]==0){
+                    if(r[5]!=1||r[8]!=1||r[9]!=1||r[10]!=1)throw new Exception("Lost pair "+string.Join(" ",r));
+                    retained++;
+                }else if(r[4]==1){
+                    if(r[8]!=0||r[9]!=0||r[10]!=0)throw new Exception("Unsupported pair "+string.Join(" ",r));
+                    controls++;
+                }
+            }
+            Check(rows.Length==192&&retained==16&&controls==88,
+                "Sözcükten sonra tek üye kaybolunca geç gelen aynı çift bir kez sayılıyor, eksik veya değişmiş çift eklenmiyor");
+        }
         static void MemberLossChecks(){
+            PairClosureChecks();
             LastTwinChecks();
             var gaps=ForecastGapRows();
             int withheld=0,ambiguous=0;

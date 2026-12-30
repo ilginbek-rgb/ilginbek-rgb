@@ -204,7 +204,22 @@ namespace Tunek
         internal struct FootTiming {
             internal RelayTiming Both;
             internal int Left,Right,JointMs;
+            // Normalized inner product of two exponentially filtered trains.
+            // Compare only events from the observed window, including the
+            // complete decay of each event even at its right edge. A quiet
+            // side has no timing to compare. Count multiplicity on each side.
+            double l,r,ll,rr,lr;
+            int last;
+            internal double? Similarity {
+                get{return ll>0&&rr>0?(double?)Math.Min(1,lr/Math.Sqrt(ll*rr)):null;}
+            }
             internal void Add(int ms,int left,int right){
+                if(left==0&&right==0)return;
+                double decay=Math.Pow(Retain,ms-last);
+                l*=decay;r*=decay;last=ms;
+                ll+=left*(2*l+left);rr+=right*(2*r+right);
+                lr+=left*r+right*l+left*right;
+                l+=left;r+=right;
                 Both.Add(ms,left+right);
                 Left+=left;Right+=right;
                 if(left>0&&right>0)JointMs++;

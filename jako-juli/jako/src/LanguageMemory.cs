@@ -500,7 +500,7 @@ namespace Tunek
         internal int OpeningSeries;
         // Only during the camera delivery allowance, for an already
         // qualified word. RoomItem contains measurements, never pixels.
-        internal RoomItem InterruptedSurface;
+        internal RoomItem InterruptedSurface,InterruptedCompanion;
         // Last uninterrupted, identical pre-word measurement. The original
         // field keeps its own capture time and acoustic eligibility.
         internal double? MatchedThrough;
@@ -533,7 +533,8 @@ namespace Tunek
         // Rebuild only the trial's opening class evidence from the last such
         // frame. A recent memory can stay in Scene without being in that frame.
         // Never reopen a broken trial or resample the word's visual features.
-        void OpeningFrame(SpeechEpisode item,double now,RoomItem delayed=null,double previous=double.NaN){
+        void OpeningFrame(SpeechEpisode item,double now,RoomItem[] report=null,double previous=double.NaN){
+            var delayed=report!=null&&report.Length==1?report[0]:null;
             if(now<item.At||item.OpeningSeries!=CameraSeries||lastCapture<seriesStart||
                 !VisualClock.By(lastCapture,item.At)||!VisualClock.By(item.At,lastCapture+SightLifetime))return;
             var trial=item.Camera;
@@ -572,8 +573,8 @@ namespace Tunek
                 // If this single surface was lost AFTER the word, a matching
                 // pre-word capture can leave the original evidence intact.
                 // Never grant a new sample or extend its acoustic interval.
-                if(!trial.Incomplete&&UnchangedOpening(item,delayed))return;
-                item.InterruptedSurface=null;
+                if(!trial.Incomplete&&(UnchangedOpening(item,delayed)||UnchangedPair(item,report)))return;
+                item.InterruptedSurface=item.InterruptedCompanion=null;
                 item.Example=null;item.Field=null;item.Comparison=null;item.FeatureViews=null;
                 return;
             }
@@ -591,6 +592,21 @@ namespace Tunek
                 else if(item.Field!=null&&(item.MatchedThrough??item.Field.Captured)==previous&&
                     SameSurface(track.Previous,delayed))item.MatchedThrough=lastCapture;
             }
+        }
+        // A missing second member must never turn a comparison into
+        // a single-object example. Check both class-labelled surfaces and
+        // the original interruption without sampling either a second time.
+        bool UnchangedPair(SpeechEpisode word,RoomItem[] report){
+            var a=word.InterruptedSurface;var b=word.InterruptedCompanion;
+            if(a==null||b==null||report==null||report.Length!=2||contestedExample||
+                word.Comparison==null||word.Field==null||word.Example!=null)return false;
+            var prior=withdrawn[a.Class];
+            if(!prior.Confirmed||prior.Last!=lastCapture||VisualClock.By(prior.Lost,word.At))return false;
+            Track remaining;
+            if(tracks.Count!=1||!tracks.TryGetValue(b.Class,out remaining)||!remaining.Confirmed||
+                remaining.Last!=lastCapture||remaining.ConfirmedAt>word.At)return false;
+            int first=report[0].Class==a.Class?0:1;
+            return SameSurface(a,report[first])&&SameSurface(b,report[1-first]);
         }
         bool UnchangedOpening(SpeechEpisode item,RoomItem delayed){
             var original=item.InterruptedSurface;
@@ -622,7 +638,7 @@ namespace Tunek
         void EndContexts(double now){
             foreach(var item in pending)
                 if(item.InterruptedSurface!=null&&(now>=item.At+DeliveryLimit||lastCapture>=item.At))
-                    item.InterruptedSurface=null;
+                    item.InterruptedSurface=item.InterruptedCompanion=null;
             if(recentContexts.Count==0)return;
             recentContexts.RemoveAll(c=>lastCapture>=c.At+Window||now>=c.At+Window+DeliveryLimit||now<c.At);
         }
@@ -795,6 +811,25 @@ namespace Tunek
             return eligible.ToArray();
         }
         internal readonly CoveredObjects Covered=new CoveredObjects();
+        // Retain two numerical descriptors only when a clear turn removes
+        // exactly one member of a pair already qualified at speech onset.
+        void RetainPairAtTurn(Track lost,SpatialFrame frame,double now){
+            Track other=null;
+            foreach(var t in tracks.Values)if(t!=lost)other=t;
+            if(other==null||EyeRoom.VisiblePart(frame,other.Item)!=other.Item||
+                lost.Item.Twins!=null||other.Item.Twins!=null||
+                lost.Item.Bounds.IntersectsWith(other.Item.Bounds))return;
+            foreach(var word in pending){
+                if(word.OpeningSeries!=CameraSeries||word.At<=lastCapture||
+                    VisualClock.By(now,word.At)||now>=word.At+DeliveryLimit||
+                    word.Field==null||word.Field.Captured!=lastCapture||word.Field.Items.Count!=2||
+                    word.Comparison==null||word.Example!=null||
+                    !CareReading.Recent(frame.At,lastFrame,SightLifetime+(now-word.At))||
+                    !word.Comparison.SameEncounter(PairAt(word.At,word.At)))continue;
+                word.InterruptedSurface=lost.Item;
+                word.InterruptedCompanion=other.Item;
+            }
+        }
         // Read only the already confirmed camera tracks. In particular, never
         // call SelectObject or advance an exposure from an observer window.
         internal void RestrictSight(SpatialFrame frame,Bird bird){
@@ -818,7 +853,11 @@ namespace Tunek
                 if(visible==null)LaterObjects.Withdraw(pair.Key,bird.ObservationTime);
                 // The turn removed evidence between captures. The first
                 // clear view afterwards cannot pair with the pre-turn view.
-                bool clear=!partialWordField&&!contestedExample&&tracks.Count==1;
+                bool clear=!partialWordField&&!contestedExample;
+                if(clear&&visible==null&&tracks.Count==2&&frame!=null&&
+                    !bird.Paused&&bird.Action!=Act.Uyuyor&&pending.Count>0)
+                    RetainPairAtTurn(track,frame,bird.ObservationTime);
+                clear=clear&&tracks.Count==1;
                 missingMember=partialWordField=true;
                 lastWithdrawal=bird.ObservationTime;
                 bool fresh=frame!=null&&track.Visible(bird.ObservationTime)&&
@@ -905,7 +944,7 @@ namespace Tunek
             LaterObjects.Interrupt();
             Covered.Clear();views.Clear();
             CameraSeries++;
-            foreach(var word in pending)word.InterruptedSurface=null;
+            foreach(var word in pending)word.InterruptedSurface=word.InterruptedCompanion=null;
             lastWithdrawal=Double.NegativeInfinity;
             Array.Clear(withdrawn,0,withdrawn.Length);
             missingMember=partialWordField=false;
@@ -1093,7 +1132,7 @@ namespace Tunek
                 for(int k=LanguageMemory.ObjectStart;k<last.Length;k++)
                     item.Scene[k]=CameraWeight(item.At,Math.Min(item.At,last[k]));
                 Objects(item.At,item.Scene,true);
-                OpeningFrame(item,now,items.Length==1&&!observation.LostMember?items[0]:null,preceding);
+                OpeningFrame(item,now,observation.LostMember?null:items,preceding);
             }
             EndContexts(now);
             if(now>=nextLook||!tracks.ContainsKey(lookAt))SelectObject(bird,now);

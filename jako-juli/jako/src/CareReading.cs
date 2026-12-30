@@ -379,8 +379,10 @@ namespace Tunek
         }
         internal static string FootLine(PlantarAfferents.FootTiming feet){
             string line=RelayLine(feet.Both);
-            return feet.Both.Pulses==0?line:line+string.Format(Tr,
-                "\nSol {0} · Sağ {1} · İki ayakta eşzamanlı {2} ms",feet.Left,feet.Right,feet.JointMs);
+            if(feet.Both.Pulses==0)return line;
+            return line+string.Format(Tr,
+                "\nSol {0} · Sağ {1} · İki ayakta eşzamanlı {2} ms",feet.Left,feet.Right,feet.JointMs)+
+                (feet.Similarity.HasValue?string.Format(Tr," · Zaman benzerliği (12 ms) {0:0.000}",feet.Similarity):"");
         }
         internal static string RelayLine(PlantarAfferents.RelayTiming sample){
             if(!sample.FirstMs.HasValue)return "Atım yok";

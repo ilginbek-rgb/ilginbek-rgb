@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Keeping an earlier pair together
+
+In [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12), the question concerns a relation between two objects. [Pepperberg tested Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) on pairs that shared all, some or none of the tested attributes. Our narrower question is whether a delayed frame can erase a previously established pair.
+
+Two images confirmed green and red patches 3.75 and 2.50 seconds before the word. Another frame was captured 1.25 seconds before onset. The red patch left view 0.25 seconds after onset. When that frame arrived 0.875 seconds after onset, [word memory](src/LanguageMemory.cs) lost the comparison.
+
+It now briefly retains measurements of both surfaces when a turn removes one. Both classes, locations, outlines and attributes must still match. Reversing the detection order is harmless. Only the original comparison can count, once. No image is stored and the hidden patch cannot regain visibility this way.
+
+[Export 192 cases with `-PairClosure`](tests/Measure-SightForecast.ps1). All 16 unchanged pairs now received one comparison, up from eight. None of the 88 delayed controls received one. They included a colour change on either side, displacement, a third object, clipping and loss before onset. All 184 other rows were unchanged. This check covers evidence retention. It cannot establish comprehension.
+
+## Movement during delivery
+
+[Lovebird landing measurements](https://pubmed.ncbi.nlm.nih.gov/40260591/) address approach velocity as well as a moving support. We extended the [reversing branch calculation](#a-reversal-between-readings) by changing the approaching point’s acceleration by −400, 0 or +400 px/s² from the first follow-up capture until delivery. No later movement is visible to that capture.
+
+At 7.3 ms of delay, the positive change added 2.92 px/s of closing speed and 0.010658 px of travel. In one 80 Hz case the previous bound gave 0.010410 px to spare. The point was already 0.000248 px across.
+
+[Export 75,600 cases with `-ApproachChange`](tests/Measure-SupportEdge.ps1). For a delay of *d* seconds we subtract 200 × *d*² pixels regardless of the imposed sign. The calculation retained 25,170 of 25,284 accepted updates, excluding eight late ones and 106 timely ones. No late acceptance remained on this grid. The acceleration limit is a numerical assumption confined to offline geometry. Flight control is unchanged.
+
 ## How old was the view when the word began?
 
 The [single object check](#what-the-object-looked-like-at-word-onset) still lost evidence in two cases. An image could be recent enough when the word began but expire before the view closed. Or two delayed images could agree exactly, yet the first changed the latest capture time and made the second look unrelated.

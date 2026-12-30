@@ -1,15 +1,32 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase,[switch]$PressurePhase,[switch]$FootPhase)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost,[switch]$DigitPhase,[switch]$PressurePhase,[switch]$FootPhase,[switch]$FootTrace)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase,$PressurePhase,$FootPhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($FootPhase) { 'FootPhaseRows' } elseif ($PressurePhase) { 'PressurePhaseRows' } elseif ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost,$DigitPhase,$PressurePhase,$FootPhase,$FootTrace | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($FootTrace) { 'FootTraceRows' } elseif ($FootPhase) { 'FootPhaseRows' } elseif ($PressurePhase) { 'PressurePhaseRows' } elseif ($DigitPhase) { 'DigitPhaseRows' } elseif ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($FootPhase -or $PressurePhase) {
+    if ($FootTrace) {
+        [pscustomobject]@{
+            PeriodMs = [int]$row[0]
+            OffsetMs = [int]$row[1]
+            ActivityDependent = [bool]$row[2]
+            LeftSpikes250 = [int]$row[3]
+            RightSpikes250 = [int]$row[4]
+            BilateralMs250 = [int]$row[5]
+            Similarity250 = $(if ($row[6] -ge 0) { $row[6] })
+            MinimumReserve750 = $row[7]
+            Outstanding750 = $row[8]
+            DeferredArrival750 = $row[9]
+            InputAboveBaseline750 = $row[10]
+            StoredJPerKg750 = $row[11]
+            WaterChangeMgPerKg750 = $row[12]
+        }
+        continue
+    } elseif ($FootPhase -or $PressurePhase) {
         $result = [ordered]@{
             PeriodMs = [int]$row[0]
             OffsetMs = [int]$row[1]

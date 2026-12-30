@@ -1361,7 +1361,43 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The last camera capture cannot reveal an additional acceleration
+        // of the approaching point during delivery. Bound the extra travel
+        // without using the sign chosen by the synthetic scorer.
+        static double[][] ApproachChangeRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ReversalRows()){
+                double lag=.001*r[7],time=r[9],switchAt=r[8]/r[1];
+                double floor=r[11]-.5*400*lag*lag;
+                bool safe=r[13]==1&&floor>0;
+                double before=r[3]-r[4]*time+r[6]*(time-2*switchAt);
+                foreach(double gain in new[]{-400,0,400}){
+                    double gap=r[12]-.5*gain*lag*lag;
+                    double closing=before+gain*lag;
+                    rows.Add(new[]{r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],gain,
+                        closing,r[11],floor,gap,r[15],safe?1:0});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ApproachChangeChecks(){
+            var rows=ApproachChangeRows();
+            int bad=0,late=0,prior=0,kept=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var neutral=rows[i-i%3+1];
+                if(r[11]>r[13]+1e-9)bad++;
+                if(r[14]==1){prior++;if(r[13]<=0)late++;}
+                if(r[15]==1)kept++;
+                if(r[10]<=0||!Near(r[10]-neutral[10],r[9]*.001*r[7])||
+                    !Near(neutral[13]-r[13],(r[10]-neutral[10])*.0005*r[7])||
+                    r[12]!=neutral[12]||r[15]!=neutral[15]||r[12]>r[13]+1e-9||
+                    r[15]==1&&(r[13]<=0||r[14]==0))throw new Exception("Delivery approach margin");
+            }
+            Check(rows.Length==75600&&bad==3428&&late==8&&prior==25284&&kept==25170,
+                "Dal ve yaklaşma hızı birlikte değişince 75.600 hesapta sekiz geç güncelleme hareket yönü bilinmeden eleniyor");
+        }
         static void ReversalChecks(){
+            ApproachChangeChecks();
             var rows=ReversalRows();
             int overstated=0,late=0,prior=0,accepted=0;
             foreach(var r in rows){

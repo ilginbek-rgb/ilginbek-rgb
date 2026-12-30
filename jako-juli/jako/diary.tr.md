@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Sözcüğün başında iki nesne vardı
+
+Önceki bir görüntü henüz işlenirken nesnelerden biri gözden kayboldu. Jako’nun sözcük belleği iki nesnenin sınıfını korudu ama [aralarındaki karşılaştırmayı](research.tr.md#daha-önce-görülen-çifti-hatırlamak) kaybetti. İki yüzeyin de ölçüleri aynı kalan sekiz gecikmeli durumda karşılaştırmayı koruduk. Gözden kaybolan nesne yeniden görünür sayılmadı.
+
+[Ayak paneli](biology.tr.md#bir-milisaniye-arayla) artık birbirine çok yakın atımlarla aralıklı atımları ayırıyor. Ayrı bir [yaklaşma hesabında](research.tr.md#ölçüm-ulaşana-kadar-geçen-sürede-hareket) iki tarafın da hız değişimini hesaba kattık. Kaynak kodu yapay girdilerle sınadık. Çalışan kuşlara dokunmadık.
+
 ## 30 Aralık 2026 · İki ayak aynı anda mı hissetti?
 
 [Ayak paneli](biology.tr.md#her-ayakta-aynı-sayıda-atım) artık tek ayakta iki parmağın birlikte yanıt vermesiyle iki ayağın aynı anda yanıt vermesini ayırıyor. Bir örnekte her ayakta 14 atım vardı. Sağ ayağa gelen basıncın zamanını kaydırınca iki ayağın birlikte yanıt verdiği süre 14 milisaniyeden sıfıra indi.

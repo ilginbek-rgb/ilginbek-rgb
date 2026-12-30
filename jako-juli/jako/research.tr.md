@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Daha önce görülen çifti hatırlamak
+
+[*The Alex Studies* kitabının beşinci](https://ereader.perlego.com/1/book/1812692/11) ve [altıncı bölümlerinde](https://ereader.perlego.com/1/book/1812692/12) soru iki nesne arasındaki ilişkiyle ilgili. [Pepperberg’in Alex’le yaptığı çalışmada](https://pubmed.ncbi.nlm.nih.gov/16812572/) incelenen özelliklerin tamamını paylaşan, bazılarını paylaşan ve hiçbirini paylaşmayan çiftler vardı. Biz daha dar bir soruya baktık. Bir karenin gecikmesi, önceden doğrulanmış bir çifti bellekten silebilir mi?
+
+Sözcükten 3,75 ve 2,50 saniye önce alınan iki görüntüde yeşil ve kırmızı yüzeyler doğrulandı. Üçüncü kare sözcükten 1,25 saniye önce alındı. Kırmızı yüzey sözcük başladıktan 0,25 saniye sonra gözden kayboldu. Üçüncü kare başlangıçtan 0,875 saniye sonra ulaşınca [sözcük belleği](src/LanguageMemory.cs) karşılaştırmayı kaybediyordu.
+
+Şimdi bakış değişince yalnızca bir nesne gözden kaybolursa iki yüzeyin ölçüleri kısa süreliğine tutuluyor. İki nesnenin de sınıfı, konumu, dış hatları ve özellikleri eşleşmeli. Algılama sırasının tersine dönmesi sonucu değiştirmiyor. Yalnızca ilk karşılaştırma bir kez sayılabiliyor. Görüntü saklanmıyor ve kaybolan yüzey bu yolla yeniden görünür olmuyor.
+
+[192 durumu `-PairClosure` ile incele](tests/Measure-SightForecast.ps1). Değişmeyen 16 çiftin önceden sekizinde, şimdi tamamında birer karşılaştırma kaydedildi. Gecikmeli 88 kontrolün hiçbirine karşılaştırma eklenmedi. Bu kontroller arasında iki taraftan birinde renk değişmesi, yer değiştirme, üçüncü nesne, kırpılma ve sözcükten önce gözden kaybolma vardı. Diğer 184 satır değişmedi. Bu çalışma, önceki kanıtın korunmasını ölçüyor. Sözcüğün anlaşıldığını göstermiyor.
+
+## Ölçüm ulaşana kadar geçen sürede hareket
+
+[Sevda papağanlarının iniş ölçümlerinde](https://pubmed.ncbi.nlm.nih.gov/40260591/) hareketli tünekle birlikte yaklaşma hızı da incelendi. [Ek ivmenin yön değiştirdiği dal hesabında](#ek-ivme-iki-ölçüm-arasında-yön-değiştirirse) ilk yeni kare çekildikten ölçüm ulaşana kadar yaklaşan noktanın ivmesine −400, 0 veya +400 piksel/sn² ekledik. Kare, çekimden sonraki bu hareketi gösteremez.
+
+7,3 ms gecikmede pozitif değişim kapanma hızını 2,92 piksel/sn, alınan yolu 0,010658 piksel artırdı. 80 Hz’lik bir örnekte önceki hesap 0,010410 piksel kaldığını gösteriyordu. Oysa nokta sınırı 0,000248 piksel geçmişti.
+
+[75.600 durumu `-ApproachChange` ile incele](tests/Measure-SupportEdge.ps1). Gecikme *d* saniyeyse değişimin yönünü bilmeden mesafeden 200 × *d*² piksel düşüyoruz. Önceden kabul edilen 25.284 güncellemenin 25.170’i korundu. Geç kalan sekiz ve zamanında gelen 106 güncelleme elendi. Bu örneklerde geç kabul kalmadı. İvme sınırı yalnızca çevrimdışı geometri hesabında kullanılan sayısal bir varsayım. Uçuş denetimi değişmedi.
+
 ## Sözcük başladığında görüntü kaç saniyelikti?
 
 [Tek nesne çalışmasında](#sözcük-başladığında-nesnenin-görünüşü) iki durumda kanıt hâlâ kayboluyordu. Sözcük başladığında güncel olan karenin süresi, bakış çevrilmeden önce dolabiliyordu. Ayrıca art arda geciken iki kare birbirinin aynısı olsa bile ilk kare son ölçüm zamanını değiştiriyor, ikinci kare önceki gözlemden kopuk görünüyordu.
