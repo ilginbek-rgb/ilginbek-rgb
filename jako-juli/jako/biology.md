@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the reserves refill
+
+At 20 ms, 7,850 simulated contacts still had energy to replenish. At 128 ms, both stores had refilled in every case. Yet **20,520** of the 28,620 speed limits still had some extra respiratory evaporation pending. Those amounts have not yet left the model.
+
+| Load | Energy outstanding at 20 ms | More signals charged after 20 ms | Evaporation pending at 128 ms |
+|---|---:|---:|---:|
+| 8 ms | 370 | 160 | 8,130 |
+| 16 ms | 7,440 | 5,760 | 7,500 |
+| 32 ms | 40 | 4,890 | 4,890 |
+
+Each row covers both speed limits of 4,770 simulated approaches to a moving perch. Compare the [previous partial count](#two-approach-speeds-for-the-same-branch) with [the full interval](tests/Measure-SupportEdge.ps1) using `-Fourth` and `-RecoveryCost`. Match the approach number, duration and speed limit. For example, in pair 75 at 16 ms the two partial costs were 9 and 0. Both reached 9.5 units by 128 ms. The two pending losses then differed by about 0.00000381 mg/kg.
+
+The [new calculation](src/HeatWaterBalance.cs) asks what remains above baseline if all additional signal charges stop at the observation boundary. This deliberately excludes even arrivals still in transit. A separate continuation supplied the later pressure samples. We keep impact heat and its cooling equivalent separate.
+
+With outstanding energy *D* and pending evaporation *P*, replenishment requires *I = D / 0.75*. Future evaporative loss is *E = P + 0.1875 I*. Extra water balance changes by *0.125 I − E* mg/kg and stored heat by *I − D − 2 E* J/kg. The draw *D* already contributed to heat. We checked both balances against 2,000 individual steps with immediate and delayed evaporation.
+
+The rates, 40 ms delay constant and signal prices of 1, 2 and 0.5 units at 1/4096 J/kg per unit are illustrative. [Foot contact in Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide separate comparisons. Neither measured these quantities in an African grey.
+
 ## Two approach speeds for the same branch
 
 For each simulated landing we paired the slower and faster limits allowed by a change in relative speed after prediction. We asked whether the first rising pressure relay pulse had occurred by 20 ms. Some limits may be unreachable.

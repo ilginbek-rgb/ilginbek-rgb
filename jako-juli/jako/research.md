@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which glimpses become evidence?
+
+[The previous comparison](#can-one-clear-result-help-on-the-next-visit) let a resolved object contribute even when its companion was uncertain. What happens when visibility itself favors one result?
+
+In [this replay](tests/Measure-PartialVisibility.ps1), a cue predicts one object and the scene alone gives each object a probability of 0.5. Before each complete return we offer two partial observations, one agreeing and one disagreeing with the cue. Only one result for the first object is available. The second object stays unresolved in both. Each of 32 orders uses the same 128 complete returns across all three conditions. Half agree with the cue.
+
+| Share of retained results agreeing with the cue | Complete only | With extra evidence | Orders with higher error |
+|---|---:|---:|---:|
+| Half | 0.26862 | 0.26637 | 6 of 32 |
+| All | 0.26862 | 0.28658 | 32 of 32 |
+| None | 0.26862 | 0.26851 | 14 of 32 |
+
+![Change in mean squared prediction error. All 32 points lie above zero when only confirming results are retained.](partial-visibility.svg)
+
+Each dot shows one order. The white marks show mean changes. Orange indicates higher error. The model requires consistent evidence across encounters before it gives a cue a negative weight, so reversing the selection need not reverse the effect.
+
+To reproduce the table, pass the isolated test build directory as `-ChecksFolder` and average the two error columns by `Visibility`. Each order has the same number of updates. This is a check on selection bias in an estimator. [Pepperberg varied the object pairs presented to Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/). Our synthetic outcomes do not measure a parrot’s understanding of a word.
+
 ## Can one clear result help on the next visit?
 
 In [the comparison](src/SightForecast.cs), two consecutive detections confirm a target. A single glimpse leaves it unresolved. No detection in an eligible window counts as a negative detector result. That tells us little about an object outside the field of view.

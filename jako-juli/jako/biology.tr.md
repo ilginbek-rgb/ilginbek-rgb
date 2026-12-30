@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Enerji depoları dolduktan sonra
+
+20. milisaniyede 7.850 sanal temasta henüz yerine konmamış enerji vardı. 128. milisaniyede tüm örneklerde iki depo da dolmuştu. Buna rağmen 28.620 hız sınırının **20.520’sinde** solunuma bağlı ek buharlaşmanın bir bölümü hâlâ bekliyordu. Bu miktar henüz modeldeki vücuttan çıkmadı.
+
+| Yük süresi | 20 ms sonunda enerji açığı var | 20 ms sonrasında ek sinyal maliyeti var | 128 ms sonunda buharlaşma bekliyor |
+|---|---:|---:|---:|
+| 8 ms | 370 | 160 | 8.130 |
+| 16 ms | 7.440 | 5.760 | 7.500 |
+| 32 ms | 40 | 4.890 | 4.890 |
+
+Her satır hareketli dala 4.770 sanal yaklaşmanın iki hız sınırını kapsıyor. [Önceki kısmi sayımı](#aynı-dala-iki-yaklaşma-hızı) ve [tüm aralığı](tests/Measure-SupportEdge.ps1) karşılaştırmak için `-Fourth` ve `-RecoveryCost` seçeneklerini ayrı ayrı çalıştırın. Yaklaşma numarası, yük süresi ve hız sınırına göre eşleştirin. Örneğin 16 ms süren 75. çiftte kısmi maliyetler 9 ve 0 birimdi. 128. milisaniyede ikisi de 9,5 birime ulaştı. O anda bekleyen su kayıpları arasındaki fark yaklaşık 0,00000381 mg/kg idi.
+
+[Yeni hesap](src/HeatWaterBalance.cs), ölçüm anından sonra ek sinyal maliyeti oluşmazsa temel düzeyin üzerinde ne kalacağını soruyor. Yoldaki sinyallerin ilerideki varış maliyeti de bu varsayımın dışında. Ayrı bir hesapta sonraki basınç örneklerini vermeyi sürdürdük. Temas ısısı ve bu ısının soğutma karşılığını ayrıca izliyoruz.
+
+Enerji açığı *D*, bekleyen buharlaşma *P* ise depoların dolması için gereken enerji *I = D / 0,75*. Sonraki buharlaşma *E = P + 0,1875 I*. Su dengesindeki ek değişim *0,125 I − E* mg/kg, depolanan ısıdaki ek değişim *I − D − 2 E* J/kg. Depodan çekilen *D* daha önce ısıya katılmıştı. Sonuçları hem anlık hem gecikmeli buharlaşmada 2.000 ayrı adımla karşılaştırdık.
+
+Katsayılar, 40 ms zaman sabiti ve birimi 1/4096 J/kg olan 1, 2 ve 0,5 birimlik sinyal maliyetleri sayısal varsayımlar. [Pasifik papağancıklarının ayak teması](https://pubmed.ncbi.nlm.nih.gov/31385573/) ve [iki Avustralya papağanı türünde soğutma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı karşılaştırma kaynakları. Bu değerler bir Afrika grisinde ölçülmedi.
+
 ## Aynı dala iki yaklaşma hızı
 
 İlk tahminden sonra bağıl hızın değişebildiği her sanal inişte alt ve üst hız sınırlarını eşleştirdik. Basınç artışını ileten hücrenin ilk atımı 20. milisaniyeye kadar geldi mi? Bazı hız sınırlarına uygulamada ulaşılamayabilir.

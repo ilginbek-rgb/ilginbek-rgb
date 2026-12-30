@@ -793,16 +793,39 @@ namespace Tunek
                 double x=f<1e-5?ticks*f*(1+f*(.5+f/3)):-ticks*Math.Log(1-f);
                 return pending*(x<1e-5?x*(1-x*(.5-x/6)):1-Math.Exp(-x));
             }
+            internal double EventualExtraLoss(double pending,double input){
+                Validate(input,"input");Validate(pending,"pending");
+                return Finite(pending+perJ*input).Value;
+            }
             internal BodyFlux Step(BodyFlux f,double input,ref double pending){
                 if(f.EvaporationMgPerSec.HasValue)
                     throw new ArgumentException("Separate respiratory and skin baselines required");
                 Validate(f.RespiratoryMgPerSec,"RespiratoryMgPerSec");
-                Validate(input,"input");Validate(pending,"pending");
-                double available=Finite(pending+perJ*input).Value;
+                double available=EventualExtraLoss(pending,input);
                 double released=available*fraction;
                 f.RespiratoryMgPerSec=Finite(f.RespiratoryMgPerSec+released/PlantarAfferents.Step);
                 pending=available-released;
                 return f;
+            }
+        }
+        // Additional exchanges above baseline if all signal charges end
+        // here and replenishment and evaporation run to completion. The
+        // stored heat already includes the initial draw from the reserves.
+        internal struct OutstandingCost {
+            internal double InputJ,ProducedMg,EvaporatedMg,HeatJ,WaterMg;
+            internal static OutstandingCost? From(double debt,double pending,SensoryReserve supply,
+                RespiratoryLag respiratory,double energy,double water,double latent){
+                Validate(debt,"debt");Validate(pending,"pending");
+                Validate(energy,"energy");Validate(water,"water");Validate(latent,"latent");
+                if(energy==0||latent==0)throw new ArgumentOutOfRangeException();
+                if(supply==null)throw new ArgumentNullException("supply");
+                if(debt>0&&supply.RechargeW==0)return null;
+                if(respiratory==null&&pending>0)return null;
+                double input=Finite(debt/supply.Efficiency).Value;
+                double made=Finite(input/energy*water).Value;
+                double lost=respiratory==null?0:respiratory.EventualExtraLoss(pending,input);
+                return new OutstandingCost{InputJ=input,ProducedMg=made,EvaporatedMg=lost,
+                    HeatJ=Finite((input-debt)-latent*lost).Value,WaterMg=Finite(made-lost).Value};
             }
         }
         internal sealed class FootBalance {
@@ -932,6 +955,15 @@ namespace Tunek
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
+            }
+            // A fixed future latent heat is an explicit assumption. This
+            // control excludes even queued arrivals. For their cost use
+            // ProjectQuiet with the tail enabled and account for it once.
+            internal OutstandingCost? Outstanding(double now,double latent){
+                var b=Read(now);
+                if(b==null)return null;
+                return OutstandingCost.From(b.Body.UnreplenishedJ,b.PendingBreathMg,total,
+                    respiratory,energy,water,latent);
             }
             // A mechanical release can generate new sensory signals. Its
             // start is a known sample, never the age of an arbitrary poll.

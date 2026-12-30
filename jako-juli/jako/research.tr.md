@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi gözlemler kanıt sayılıyor?
+
+[Önceki karşılaştırmada](#tek-bir-net-sonuç-sonraki-tahmine-yardım-eder-mi) diğer nesne belirsiz kalsa da sonucu netleşen nesneden öğrenmek mümkündü. Peki sonuçlardan biri daha sık net görünürse ne olur?
+
+[Bu hesapta](tests/Measure-PartialVisibility.ps1) ses bir nesneye işaret ediyor. Yalnız görüntüyü kullanan tahmin her nesneye 0,5 olasılık veriyor. Her tam karşılaşmadan önce biri sesi doğrulayan, diğeri sesle çelişen iki kısmi gözlem var. İlk nesnenin yalnızca bir sonucu biliniyor. İkinci nesne ikisinde de belirsiz. 32 farklı sıralamanın her birinde üç koşula da aynı 128 tam karşılaşmayı verdik. Bunların yarısı sesle uyumlu.
+
+| Kullanılan ek sonuçlarda sesle uyum oranı | Yalnız tam görüş | Ek kanıtla | Hatanın arttığı dizi |
+|---|---:|---:|---:|
+| Yarısı | 0,26862 | 0,26637 | 32 dizide 6 |
+| Hepsi | 0,26862 | 0,28658 | 32 dizide 32 |
+| Hiçbiri | 0,26862 | 0,26851 | 32 dizide 14 |
+
+![Ortalama karesel tahmin hatasındaki değişim. Yalnız doğrulayan sonuçlar alındığında 32 nokta da sıfırın sağında.](partial-visibility.svg)
+
+Her nokta bir sıralamayı, beyaz çizgiler ortalama değişimi gösteriyor. Turuncu hata artışı demek. Model sese negatif ağırlık vermeden önce farklı karşılaşmalardan tutarlı kanıt arıyor. Bu yüzden seçim tersine dönünce etkinin de aynı ölçüde tersine dönmesi gerekmiyor.
+
+Tabloyu üretmek için ayrı test derlemesinin klasörünü `-ChecksFolder` ile belirtin. İki hata sütununun ortalamasını her `Visibility` değeri için ayrı alın. Güncelleme sayısı her dizide aynı. Bu ölçüm, örnek seçiminin tahmini nasıl etkilediğini gösteriyor. [Pepperberg, Alex’e sunduğu nesne çiftlerini değiştirdi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Yapay sonuçlarımız bir papağanın sözcüğü anlayıp anlamadığını ölçmüyor.
+
 ## Tek bir net sonuç sonraki tahmine yardım eder mi?
 
 [Görsel karşılaştırmada](src/SightForecast.cs) bir hedefin doğrulanması için art arda iki karede algılanması gerekiyor. Tek kare belirsiz kalıyor. Değerlendirmeye uygun bir sürede hiç saptanmaması, algılayıcı için olumsuz sonuç sayılıyor. Bundan görüş alanı dışındaki bir nesnenin yok olduğu sonucunu çıkaramayız.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was ein kurzer Blick übersieht
+
+Bei **540 Paaren** simulierter Kontakte schien der schnellere Anflug weniger Signalkosten zu verursachen. Als wir alle gesendeten und angekommenen Signale sowie die Relaisimpulse bis 128 ms zählten, verschwand der Unterschied bei allen 540 Paaren. Wegen der unterschiedlichen Ankunftszeiten blieb [die noch ausstehende Verdunstung über die Atmung](biology.de.md#nach-dem-auffüllen-der-energiespeicher) verschieden.
+
+Auch beim [Vergleich von Laut und Gegenstand](research.de.md#welche-beobachtungen-zählen-als-beleg) kam es darauf an, welche Momente sichtbar waren. Blieben nur die zum Laut passenden Ergebnisse eindeutig, verschlechterte die zusätzliche Information die Vorhersagen in allen 32 synthetischen Reihen. Beide Vergleiche lassen Jakos Entscheidungen unberührt.
+
 ## 30. Dezember 2026 · Ein flüchtiger Blick
 
 Ein Laut wiederholt sich. Ein Gegenstand erscheint in zwei aufeinanderfolgenden Bildern, ein zweiter blitzt nur kurz auf. Lässt sich aus der ersten Beobachtung trotzdem etwas lernen? Für den ersten Gegenstand führen wir jetzt eine zweite Schätzung. Wir vergleichen die Vorhersagen erst, wenn bei einer späteren Begegnung beide Ergebnisse feststehen.

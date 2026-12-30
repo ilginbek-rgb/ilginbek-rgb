@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Beobachtungen zählen als Beleg?
+
+Im [vorigen Vergleich](#hilft-ein-einzelnes-klares-ergebnis-beim-nächsten-mal) konnte ein eindeutig erkanntes Ergebnis zum Lernen beitragen, obwohl das zweite unklar blieb. Was passiert, wenn eines der Ergebnisse häufiger klar zu sehen ist?
+
+In [dieser Rechnung](tests/Measure-PartialVisibility.ps1) weist ein Laut auf einen Gegenstand hin. Aus der Szene allein erhält jeder Gegenstand die Wahrscheinlichkeit 0,5. Vor jeder vollständigen Begegnung liegen zwei unvollständige Beobachtungen vor. Eine bestätigt den Hinweis, die andere widerspricht ihm. Beim ersten Gegenstand ist jeweils nur eines dieser Ergebnisse verfügbar. Der zweite bleibt beide Male ungeklärt. Für jede der 32 Reihenfolgen sind die 128 vollständigen Begegnungen unter allen drei Bedingungen identisch. Die Hälfte passt zum Laut.
+
+| Anteil der zusätzlichen Ergebnisse, die zum Laut passen | Nur vollständige Sicht | Mit zusätzlichen Belegen | Reihen mit höherem Fehler |
+|---|---:|---:|---:|
+| Die Hälfte | 0,26862 | 0,26637 | 6 von 32 |
+| Alle | 0,26862 | 0,28658 | 32 von 32 |
+| Keine | 0,26862 | 0,26851 | 14 von 32 |
+
+![Änderung des mittleren quadratischen Fehlers. Bei ausschließlich bestätigenden Ergebnissen liegen alle 32 Punkte rechts von null.](partial-visibility.svg)
+
+Jeder Punkt steht für eine Reihenfolge. Die weißen Striche zeigen die mittleren Änderungen. Orange bedeutet einen höheren Fehler. Bevor das Modell einem Laut ein negatives Gewicht gibt, verlangt es übereinstimmende Hinweise aus mehreren Begegnungen. Eine umgekehrte Auswahl muss daher die Wirkung nicht spiegeln.
+
+Zum Nachrechnen mit `-ChecksFolder` das Verzeichnis der separaten Testversion angeben und beide Fehlerspalten getrennt nach `Visibility` mitteln. Alle Reihen enthalten gleich viele Aktualisierungen. Damit prüfen wir den Einfluss der Auswahl auf die Schätzung. [Pepperberg variierte die Alex vorgelegten Gegenstandspaare](https://pubmed.ncbi.nlm.nih.gov/16812572/). Unsere synthetischen Ergebnisse messen kein Wortverständnis.
+
 ## Hilft ein einzelnes klares Ergebnis beim nächsten Mal?
 
 Im [Sehmodell](src/SightForecast.cs) bestätigen zwei aufeinanderfolgende Sichtungen ein Ziel. Eine einzelne Sichtung bleibt ungeklärt. Bleibt die Erkennung in einem auswertbaren Zeitfenster ganz aus, zählt das als negatives Ergebnis des Detektors. Über Gegenstände außerhalb des Blickfelds sagt das wenig aus.

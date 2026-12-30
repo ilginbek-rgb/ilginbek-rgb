@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach dem Auffüllen der Energiespeicher
+
+Nach 20 ms fehlte bei 7.850 simulierten Kontakten noch Energie in den Speichern. Nach 128 ms waren beide Speicher in allen Fällen wieder voll. Bei **20.520** der 28.620 untersuchten Grenzgeschwindigkeiten stand aber noch zusätzliche Verdunstung über die Atmung aus. Dieses Wasser hatte den Körper im Modell noch nicht verlassen.
+
+| Lastdauer | Energiedefizit bei 20 ms | Weitere Signalkosten nach 20 ms | Ausstehende Verdunstung bei 128 ms |
+|---|---:|---:|---:|
+| 8 ms | 370 | 160 | 8.130 |
+| 16 ms | 7.440 | 5.760 | 7.500 |
+| 32 ms | 40 | 4.890 | 4.890 |
+
+Jede Zeile umfasst beide Grenzgeschwindigkeiten von 4.770 simulierten Anflügen auf einen beweglichen Ast. Für die [bisherige Teilzählung](#zwei-anfluggeschwindigkeiten-am-selben-ast) und das [ganze Intervall](tests/Measure-SupportEdge.ps1) getrennt `-Fourth` und `-RecoveryCost` ausführen. Die Zeilen nach Anflugnummer, Dauer und Geschwindigkeitsgrenze zuordnen. Bei Paar 75 mit 16 ms Lastdauer lagen die Teilkosten beispielsweise bei 9 und 0 Einheiten. Nach 128 ms erreichten beide 9,5 Einheiten. Die noch ausstehenden Wasserverluste unterschieden sich dabei um etwa 0,00000381 mg/kg.
+
+Die [neue Rechnung](src/HeatWaterBalance.cs) ermittelt, welcher zusätzliche Aufwand gegenüber dem Grundumsatz bleibt, wenn ab dem Messzeitpunkt alle weiteren Signalkosten entfallen. Auch die Ankunft bereits unterwegs befindlicher Signale ist dabei ausgeschlossen. In einer getrennten Rechnung setzten wir die Druckfolge fort. Aufprallwärme und Kühläquivalent bleiben getrennt.
+
+Bei einem Energiedefizit *D* und ausstehender Verdunstung *P* erfordert die Auffüllung *I = D / 0,75*. Der künftige Verdunstungsverlust beträgt *E = P + 0,1875 I*. Die Wasserbilanz ändert sich zusätzlich um *0,125 I − E* mg/kg und die gespeicherte Wärme um *I − D − 2 E* J/kg. Die Entnahme *D* war bereits in der Wärme enthalten. Wir verglichen beide Bilanzen mit 2.000 einzelnen Schritten bei sofortiger und verzögerter Verdunstung.
+
+Die Faktoren, die Zeitkonstante von 40 ms und die Signalkosten von 1, 2 und 0,5 Einheiten zu je 1/4096 J/kg sind Modellannahmen. [Fußkontakt bei Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) und [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern getrennte Vergleiche. Keine der Studien hat diese Werte an Graupapageien gemessen.
+
 ## Zwei Anfluggeschwindigkeiten am selben Ast
 
 Für jede simulierte Landung verglichen wir die untere und die obere Grenze der Relativgeschwindigkeit, wenn sich diese nach der ersten Vorhersage ändern konnte. Hatte die Relaiszelle für steigenden Druck bis einschließlich 20 ms ihren ersten Impuls abgegeben? Manche Grenzwerte sind möglicherweise unerreichbar.

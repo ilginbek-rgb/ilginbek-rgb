@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Kısa bakışta kaçan ayrıntı
+
+Sanal inişlerdeki **540 hız çiftinde** daha hızlı yaklaşmanın sinyal maliyeti daha düşük görünüyordu. İlk 128 milisaniyedeki tüm sinyal çıkışlarını, varışlarını ve aktarma atımlarını sayınca 540 çiftin hepsinde maliyetler eşitlendi. Sinyaller farklı zamanlarda geldiği için [solunuma bağlı bekleyen su kaybı](biology.tr.md#enerji-depoları-dolduktan-sonra) hâlâ farklıydı.
+
+[Ses ve nesne karşılaştırmasında](research.tr.md#hangi-gözlemler-kanıt-sayılıyor) da hangi anlara baktığımız sonucu değiştirdi. Yalnız sesin işaret ettiği sonuçlar net görüldüğünde, ek kanıt 32 yapay dizinin hepsinde sonraki tahminleri kötüleştirdi. İki hesap da Jako’nun kararlarından ayrı çalışıyor.
+
 ## 30 Aralık 2026 · İki nesneden yalnız biri netse
 
 Aynı ses yeniden duyuluyor. Nesnelerden biri iki kare üst üste görünüyor. Diğeri yalnızca bir an beliriyor. İlk nesneden yine de bir şey öğrenilebilir mi? Artık ilk nesne için ayrı bir tahmin tutuyoruz. İki tahmini karşılaştırmak için sonraki bir karşılaşmada iki sonucun da netleşmesini bekliyoruz.

@@ -2336,7 +2336,98 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The two speed limits share one approach. Keep the mechanical
+        // heat separate from the model of the pressure signals it evokes.
+        static double[][] RecoveryCostRows(){
+            var rows=new List<double[]>();
+            var seen=new Dictionary<Tuple<int,double>,double[]>();
+            foreach(var r in EntryPulseRows()){
+                int ms=(int)r[2];double speed=r[3];
+                var key=Tuple.Create(ms,speed);
+                double[] x;
+                if(!seen.TryGetValue(key,out x)){
+                    var hit=HeatWaterBalance.FreeCapture.Impact(speed,-.15,1,0,.25,2);
+                    var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                    var series=BreathingFeet(p,40);p.Observe(0,input);
+                    double early=0;
+                    HeatWaterBalance.FootBalance first=null;
+                    var stop=default(HeatWaterBalance.OutstandingCost);
+                    for(int t=1;t<=128;t++){
+                        SetDigitLoad(input,0,0,PulseLevel(hit,ms,t,1,false)/40);
+                        p.Observe(t*.001,input);
+                        if(t==20){
+                            first=series.Read(.020);stop=series.Outstanding(.020,2).Value;
+                            var u=first.Signals;
+                            early=u.Emissions+2*u.Arrivals+.5*u.Relays;
+                        }
+                    }
+                    var b=series.Read(.128);var a=b.Body;var g=b.Signals;
+                    var later=series.Outstanding(.128,2).Value;
+                    x=new[]{early,(double)g.Emissions,g.Arrivals,g.Relays,
+                        g.Emissions+2*g.Arrivals+.5*g.Relays,a.UnreplenishedJ,b.PendingBreathMg,
+                        a.MetabolicJ.Value-.256,a.StoredJ.Value-.096,a.WaterChangeMg.Value,
+                        later.InputJ,later.ProducedMg,later.EvaporatedMg,later.HeatJ,later.WaterMg,
+                        first.Body.UnreplenishedJ,first.PendingBreathMg,stop.InputJ,stop.HeatJ,stop.WaterMg};
+                    seen.Add(key,x);
+                }
+                rows.Add(new[]{r[0],r[1],r[2],speed,r[5],r[6],x[0],x[1],x[2],x[3],x[4],x[5],
+                    x[6],x[7],x[8],x[9],x[10],x[11],x[12],x[13],x[14],x[15],x[16],x[17],x[18],x[19]});
+            }
+            return rows.ToArray();
+        }
+        static void RecoveryCostChecks(){
+            var stock=new HeatWaterBalance.SensoryReserve(1,1,.75);
+            var lag=new HeatWaterBalance.RespiratoryLag(.1875,40);
+            var left=HeatWaterBalance.OutstandingCost.From(3*ReserveUnit,.00003,stock,lag,4,.5,2).Value;
+            Check(Near(left.InputJ,4*ReserveUnit)&&Near(left.HeatJ,-.0001820703125)&&
+                Near(left.WaterMg,-.00009103515625),"Önceden harcanan enerji ikinci kez ısı sayılmıyor");
+            var idle=new HeatWaterBalance.SensoryReserve(1,0,.75);
+            var pending=HeatWaterBalance.OutstandingCost.From(0,.01,idle,lag,4,.5,2).Value;
+            Check(!HeatWaterBalance.OutstandingCost.From(.1,0,idle,lag,4,.5,2).HasValue&&
+                Near(pending.HeatJ,-.02)&&Near(pending.WaterMg,-.01)&&pending.InputJ==0,
+                "Dolum yoksa enerji borcu açık kalıyor, borç sıfırken de solunum kaybı sürebiliyor");
+            bool invalid=false;
+            try{HeatWaterBalance.OutstandingCost.From(.1,0,stock,lag,4,.5,double.NaN);}
+            catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&!HeatWaterBalance.OutstandingCost.From(.1,.01,stock,null,4,.5,2).HasValue,
+                "Bilinmeyen solunum ve geçersiz buharlaşma katsayısı kayıp yokmuş gibi işlenmiyor");
+            int verified=0;
+            foreach(double tau in new[]{0.0,40.0})foreach(int foot in new[]{0,1}){
+                var p=new PlantarAfferents();double[] load=new double[PlantarAfferents.Pads];
+                var series=BreathingFeet(p,tau);
+                if(series.Outstanding(0,2).HasValue)throw new Exception("Unobserved");
+                p.Observe(0,load);
+                for(int t=1;t<=64;t++){
+                    SetDigitLoad(load,foot,0,t<=32?.6:.1);
+                    SetDigitLoad(load,1-foot,1,t<=28?.1:.3);
+                    p.Observe(t*.001,load);
+                }
+                var b=series.Read(.064);var end=series.Outstanding(.064,2).Value;
+                var after=series.ProjectQuiet(.064,2000,false);
+                if(b!=series.Read(.064)||b.LeftDebtJ<=0||b.RightDebtJ<=0||
+                    !Near(after.Body.UnreplenishedJ,0)||!Near(after.PendingBreathMg,0)||
+                    !Near(after.Body.MetabolicJ.Value-b.Body.MetabolicJ.Value-4,end.InputJ)||
+                    !Near(after.Body.StoredJ.Value-b.Body.StoredJ.Value-1.5,end.HeatJ)||
+                    !Near(after.Body.WaterChangeMg.Value-b.Body.WaterChangeMg.Value,end.WaterMg))
+                    throw new Exception("Settled response");
+                verified++;
+            }
+            Check(verified==4,"İki ayakta kalan maliyet, ani ve gecikmeli solunumda adım adım geri ödeme hesabıyla uyuşuyor");
+            var rows=RecoveryCostRows();int debt=0,tail=0;
+            foreach(var r in rows){
+                double input=r[10]*ReserveUnit/.75;
+                if(!Near(r[13]+r[16],input)||!Near(r[14]+r[19],input*.625)||
+                    !Near(r[15]+r[20],-input*.0625)||r[6]>r[10])throw new Exception("Cost closure");
+                if(!Near(r[23]*.75,r[21])||!Near(r[24],r[23]*.625-r[21]-2*r[22])||
+                    !Near(r[25],-r[23]*.0625-r[22]))throw new Exception("Early cost");
+                if(r[21]>0)debt++;
+                if(r[11]==0&&r[12]>0)tail++;
+            }
+            Check(rows.Length==28620&&debt>0&&tail==20520,
+                "Hareketli dalda basınç sinyallerinin enerji, ısı ve su hesapları iki hız sınırında da kapanıyor");
+        }
         static void FourthChecks(){
+            RecoveryCostChecks();
             var rows=FourthRows();int fixedYes=0,fixedNo=0,uncertain=0;
             foreach(var r in rows){
                 if(r[16]>r[18]||r[18]>r[17]||r[18]!=3*r[12]+.5*r[15])throw new Exception("Fourth cost");

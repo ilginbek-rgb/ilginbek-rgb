@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What a brief look misses
+
+A faster approach seemed to cost fewer signals in **540 pairs** of simulated contacts. Counting every emission, arrival and relay pulse through 128 ms erased the difference in all 540. The [respiratory response](biology.md#after-the-reserves-refill) still differed because the signals had arrived at different times.
+
+We found another timing trap in [the sound and object comparison](research.md#which-glimpses-become-evidence). When the only clear glimpses were the ones that agreed with the cue, extra evidence made later predictions worse in all 32 synthetic sequences. We kept both comparisons separate from Jako’s decisions.
+
 ## 30 December 2026 · A glimpse and a second look
 
 A sound recurs. One object appears twice in a row. A second flickers into view just once. Could the first observation still teach Jako anything? We now keep a separate estimate for the first object and wait until a later encounter settles both results before comparing predictions.
