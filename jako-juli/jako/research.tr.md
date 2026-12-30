@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir atım ayağın destek aldığını gösterir mi?
+
+Mekanik koşulları sabit tutup ilk temasın zamanını değiştirdik. [Ayrı karşılaştırmada](tests/Measure-SupportEdge.ps1) `-ContactEnergy` ile yaklaşma hızı değiştikten sonra hareketli dal hesabından elde edilen 279 farklı hız sınırını kullandık. Her sınırı 0,25, 0,5 ve 1 geri sekme katsayılarıyla eşleştirdik. Bazı sınırlara gerçekte ulaşılamayabilir. Sayılar modeldeki örneklere ait.
+
+| Temas başlangıcı | Yük azalırken gelen ilk artış atımı | Ayrıldıktan sonra | Artış atımı yok |
+|---|---:|---:|---:|
+| 0,375 ms | 169 | 645 | 23 |
+| 0,875 ms | 225 | 591 | 21 |
+
+56 çiftte ilk durumda ayak ayrılmışken ikinci durumda hâlâ yük taşıyordu. Bunların hepsi tam esnek örneklerdi. Her çiftin iki üyesinde de son milisaniyenin ortalama yükü pozitifti. Basınç artışı kanalında 21. milisaniye dahil her adımda çıkan, varan ve bir sonraki hücreye iletilen atım sayıları aynıydı. Anlık kuvvet farklıydı. Başka iki çiftte ilk durumda görülmeyen atım ikinci durumda ayrılmadan sonra geldi.
+
+[Pepperberg, Alex’in yokluğu nasıl bildirdiğini inceledi](https://pubmed.ncbi.nlm.nih.gov/16812572/). *The Alex Studies* kitabındaki bu ayrımdan yararlanarak duyusal kanıt eksikliğini ölçülmüş sıfır kuvvetten ayrı tutuyoruz. Bu hesapta yük varken kanal sessiz kalabiliyor. Kavram öğrenimini veya davranışı sınamadık.
+
+Her temas için 1–32. milisaniyeler ve 96. milisaniye raporlanıyor. Geri sekme katsayısı e ise sıkışmadaki her artışın 1 − e² kadarının kalıcı olduğunu varsayıyoruz. En yüksek yükte başlangıçtaki bağıl enerjinin e² kadarı geri verilebilir. Mekanik kaybın dörtte birini ısı sayıyoruz. Sinyal ısısı ve net su değişimi modelde oluşan atımlara bağlı. Basınç ve sinyal geçmişini 55.242 satır için bağımsız olarak yeniden hesapladık. Sonuçlar uçuşu yönlendirmiyor.
+
 ## Kısmi görüş ne katıyor?
 
 [Afrika grilerinde nesnenin adını önceden öğrenmek renk adlarının öğrenilmesini etkiledi](https://pubmed.ncbi.nlm.nih.gov/10994837/). *The Alex Studies* kitabındaki önceki deneyim ile sonraki değerlendirme ayrımından yararlandık. İlk 128 karşılaşmadaki kısmi bilgiyi değiştirdik. Sonraki 128 tam görüntünün sonuçları her geçmiş için aynı kaldı. Bu yapay karşılaştırma tahmin hatasını ölçüyor. Sözcüklerin anlaşıldığını gösteremez.

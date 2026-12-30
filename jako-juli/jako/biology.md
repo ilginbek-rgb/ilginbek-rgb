@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the energy goes during contact
+
+[The contact model](src/HeatWaterBalance.cs) now separates energy in relative motion, energy stored elastically and energy lost during deformation. The three add up to the initial relative kinetic energy at each instant. During unloading, energy returned by the contact is already in motion. Adding it again would count it twice.
+
+![Two force curves. At 21 ms the upper curve has reached zero and the lower curve is still above zero.](contact-energy.svg)
+
+The branch and body have equal mass in this example. They approach at 0.245833 m/s relative to each other. In this elastic control the load lasts 20.5 ms. Orange marks its end. The shaded part gives the impulse over the last millisecond before the yellow signal. The numbers at right show mean and final force per kg of bird.
+
+- **Top.** Touch began at 0.375 ms. At the signal the gap was 30.73 µm. The mean force over that last millisecond was still 1.103 N/kg.
+- **Bottom.** Touch began at 0.875 ms. At the signal the load was 1.082 N/kg and 49.84 µJ/kg remained stored.
+
+Both had spent 12.5 signal units by then. Above baseline, the model had stored 0.003645 J/kg of signal heat and evaporated 0.000054 mg/kg of water. Another 0.000472 mg/kg was pending. We keep that amount out of current losses.
+
+[Pacific parrotlets adjust their feet to the surface at touchdown](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Turkey landings show temporary tendon storage before muscle absorbs energy](https://pubmed.ncbi.nlm.nih.gov/21957134/). [Two Australian parrot species increased metabolic rate and evaporative water loss in heat](https://pubmed.ncbi.nlm.nih.gov/29440360/). These comparisons do not supply timing, stiffness or metabolic costs for an African grey foot.
+
 ## How much weight should the delay get?
 
 An early pulse can follow a short, sharp load or a longer one. [The signal forecast](src/HeatWaterBalance.cs) now compares four estimates of the remaining cost up to the same deadline. A uses the pressure status at the first rising pulse. B adds the delay since pressure began. C averages A and B. D learns a weight from earlier completed bursts, separately for each foot and pressure status.

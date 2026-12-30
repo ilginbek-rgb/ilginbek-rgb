@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ayak daldan ayrılırken gelen sinyal
+
+[21. milisaniyede](biology.tr.md#temas-sırasında-enerji-nereye-gidiyor) iki yapay inişte de basınç artışını ileten aynı sinyal geldi. Birinde ayak daldan çoktan ayrılmıştı. Diğerinde temas hâlâ biraz esnek enerji taşıyordu. İlk temasın yarım milisaniye kayması, aynı sinyalin anlamını değiştirdi.
+
+[Hareketli dal karşılaştırmasında bu tür 56 çift bulduk](research.tr.md#bir-atım-ayağın-destek-aldığını-gösterir-mi). Yeni hesap mekanik işi ve duyu sinyallerinin maliyetini aynı zaman çizgisinde izliyor. Yalnızca ayrı karşılaştırma ortamında çalışıyor. Uçuş, kavrama ve sosyal davranış kararları değişmedi.
+
 ## 30 Aralık 2026 · Ayrıntı ne zaman işe yarıyor?
 
 Gözlem panelinde artık iki bilginin geçmişte ne kadar işe yaradığını izleyebiliyoruz. Biri [ayak parmağında basıncın başladığı an](biology.tr.md#gecikmeye-ne-kadar-ağırlık-verilmeli), diğeri [sesin ardından nesnenin bir kısmının görünmesi](research.tr.md#kısmi-görüş-ne-katıyor). Model bir sonraki tahmini puanladıktan sonra o sonuçtan öğreniyor.

@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Kann ein Impuls den Halt bestätigen?
+
+Bei gleicher Mechanik variierten wir den Zeitpunkt des ersten Kontakts. [Der getrennte Vergleich](tests/Measure-SupportEdge.ps1) mit `-ContactEnergy` nutzt 279 verschiedene Geschwindigkeitsgrenzen aus der Berechnung für einen bewegten Ast nach einer Änderung der Anfluggeschwindigkeit. Jede Grenze wurde mit den Stoßzahlen 0,25, 0,5 und 1 kombiniert. Manche Grenzen sind möglicherweise unerreichbar. Die Zahlen beschreiben die Modellfälle.
+
+| Kontaktbeginn | Erstes weitergeleitetes Signal für Druckanstieg beim Entlasten | Nach dem Ablösen | Kein Signal |
+|---|---:|---:|---:|
+| 0,375 ms | 169 | 645 | 23 |
+| 0,875 ms | 225 | 591 | 21 |
+
+Bei 56 Paaren hatte sich der Fuß im ersten Fall gelöst und war im zweiten noch belastet. Alle gehörten zur elastischen Kontrolle. In beiden Fällen war die mittlere Last der letzten Millisekunde positiv. Im Kanal für Druckanstieg stimmten die Zahlen der ausgesandten, angekommenen und weitergeleiteten Impulse in jedem Schritt bis einschließlich 21 ms überein. Die momentane Kraft unterschied sich. Bei zwei weiteren Paaren trat ein zuvor fehlendes Signal nach dem Ablösen auf.
+
+[Pepperberg untersuchte, wie Alex das Fehlen eines Merkmals mitteilte](https://pubmed.ncbi.nlm.nih.gov/16812572/). In Anlehnung an diese Unterscheidung aus *The Alex Studies* erfassen wir fehlende Sinnesdaten getrennt von einer gemessenen Kraft von null. Ein Kanal kann trotz Belastung stumm bleiben. Der Vergleich prüft weder Begriffsverständnis noch Verhalten.
+
+Pro Aufprall enthält die Ausgabe die Schritte 1–32 und 96. Bei einer Stoßzahl e bleibt im Modell von jedem Zuwachs an Stauchung der Anteil 1 − e² bestehen. Bei maximaler Last steht der Anteil e² der anfänglichen relativen Energie zur Rückgabe bereit. Ein Viertel des mechanischen Verlusts rechnen wir als Wärme an. Die Signalwärme und die Wasserbilanz folgen den im Modell ausgelösten Impulsen. Wir haben den Druckverlauf und die Signale für alle 55.242 Zeilen unabhängig nachgerechnet. Kein Ergebnis greift in die Flugsteuerung ein.
+
 ## Was bringt eine Teilansicht?
 
 [Bei Graupapageien beeinflussten zuvor gelernte Objektnamen den Erwerb von Farbbezeichnungen](https://pubmed.ncbi.nlm.nih.gov/10994837/). In Anlehnung an die Trennung von Vorerfahrung und späterer Prüfung in *The Alex Studies* variierten wir die Teilinformationen der ersten 128 Begegnungen. Die folgenden 128 vollständigen Ergebnisse blieben bei jeder Vorgeschichte gleich. Dieser synthetische Vergleich misst Vorhersagefehler. Er kann kein Wortverständnis belegen.

@@ -2923,7 +2923,91 @@ namespace Tunek
             Check(n==28620&&changed>0,
                 "Aynı basıncın iki hesabında değişen atımların enerji, ısı ve su karşılıkları izleniyor");
         }
+        // One clock for relative motion, sensor events and the extra
+        // respiratory loss. Keep mechanical heat separate from signal heat.
+        static double[][] ContactEnergyRows(){
+            var rows=new List<double[]>();
+            var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
+                .Distinct().OrderBy(v=>v).ToArray();
+            foreach(double delay in new[]{.375,.875})foreach(double v in speeds)
+            foreach(double e in new[]{.25,.5,1.0}){
+                var c=new HeatWaterBalance.YieldingContact(v,-.15,1,e,.01025,.25,2);
+                var pads=new PlantarAfferents(true);
+                var stream=BreathingFeet(pads,40);
+                var input=new double[PlantarAfferents.Pads];
+                var bin=new[]{input};
+                pads.Observe(0,input);
+                for(int t=1;t<=128;t++){
+                    double a=(t-33-delay)*.001;
+                    double load=c.SampleLoad(a,a+.001);
+                    SetDigitLoad(input,0,0,load/40);
+                    if(!pads.ObserveBins(pads.Generation,t-1,1,bin))throw new Exception("Contact input");
+                    if(t<=32||t>64&&t<128)continue;
+                    double age=(t-32-delay)*.001;
+                    var motion=c.At(age);
+                    var work=c.EnergyAt(age);
+                    var signals=stream.Read(t*.001);
+                    var rising=pads.RisingFoot(t,0);
+                    var body=signals.Body;
+                    var events=signals.Signals;
+                    double cost=events.Emissions+2*events.Arrivals+.5*events.Relays;
+                    double inputJ=body.MetabolicJ.Value-2*body.Seconds;
+                    double lost=body.RespiratoryMg.Value-.125*body.Seconds;
+                    rows.Add(new[]{delay,v,e,t-32,1000*age,load,motion.ForcePerKg,motion.ClearanceM,
+                        work.RelativeJ,work.ElasticJ,work.ReturnedJ,work.Loss.EnergyJ,work.Loss.HeatJ,
+                        rising.Emitted,rising.Arrivals,rising.RelayPulses,cost,inputJ,body.UnreplenishedJ,
+                        body.StoredJ.Value-.75*body.Seconds,lost,signals.PendingBreathMg,body.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void ContactEnergyChecks(){
+            int cases=0;
+            foreach(double ratio in new[]{.125,1.0,12.0})foreach(double e in new[]{0,.25,.5,.99,1})
+            foreach(double v in new[]{0,.32})foreach(double drift in new[]{-.61,.28}){
+                var c=new HeatWaterBalance.YieldingContact(v,drift,ratio,e,.01025,.25,2);
+                double initial=.5*v*v*ratio/(1+ratio);
+                double loss=0,returned=0;
+                foreach(double t in new[]{0,.003,c.Compression,(c.Compression+c.Duration)*.5,c.Duration,.2}){
+                    var m=c.At(t);var w=c.EnergyAt(t);
+                    double speed=m.BodyMps-m.SupportMps;
+                    double released=Math.Max(0,c.MaxDeflection-m.DeflectionM);
+                    double elastic=t<c.Compression?.5*m.ForcePerKg*m.DeflectionM*e*e:
+                        .5*m.ForcePerKg*(m.DeflectionM-c.Residual);
+                    if(!Near(w.RelativeJ,.5*ratio/(1+ratio)*speed*speed)||
+                        !Near(w.ElasticJ,elastic)||!Near(w.RelativeJ+w.ElasticJ+w.Loss.EnergyJ,initial)||
+                        !Near(w.Loss.HeatJ+w.Loss.OtherJ,w.Loss.EnergyJ)||
+                        !Near(w.Loss.CoolingEquivalentMg*2,w.Loss.HeatJ)||
+                        w.Loss.EnergyJ<loss||w.ReturnedJ<returned||
+                        !Near(w.ReturnedJ,t<c.Compression?0:.5*(c.Peak+m.ForcePerKg)*released))
+                        throw new Exception("Contact work");
+                    loss=w.Loss.EnergyJ;returned=w.ReturnedJ;
+                }
+                if(!Near(loss,c.Impact.Dissipation.EnergyJ)||!Near(returned,initial*e*e))
+                    throw new Exception("Final work");
+                cases++;
+            }
+            Check(cases==60,"Hareketli dalda sıkışma ve geri açılma boyunca bağıl enerji, esnek pay ve kayıp dengede");
+            int invalid=0;
+            var still=new HeatWaterBalance.YieldingContact(0,0,1,0,.01,0,2);
+            foreach(double t in new[]{-.1,double.NaN,double.NegativeInfinity,double.PositiveInfinity})
+                try{still.EnergyAt(t);}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(invalid==4,"Temas öncesi veya belirsiz zaman için enerji uydurulmuyor");
+            int n=0,early=0,late=0;
+            foreach(var r in ContactEnergyRows()){
+                if(!Near(r[8]+r[9]+r[11],.25*r[1]*r[1])||
+                   !Near(r[18]+.75*r[17],r[16]*ReserveUnit)||
+                   !Near(r[19],r[17]+r[18]-2*r[20])||
+                   !Near(r[20]+r[21],.1875*r[17])||!Near(r[22],.125*r[17]-r[20]))
+                    throw new Exception("Contact timeline");
+                if(r[15]>0&&r[9]>0)early++;
+                if(r[15]>0&&r[7]>0)late++;
+                n++;
+            }
+            Check(n>0&&early>0&&late>0,"Aynı saatte esnek yük varken ve ayrıldıktan sonra gelen atımların enerji, ısı ve su hesabı kapanıyor");
+        }
         static void ContactPhaseChecks(){
+            ContactEnergyChecks();
             TissueFilterChecks();
             var c=new HeatWaterBalance.YieldingContact(.31,-.15,1,.5,.01025,.25,2);
             Check(c.SampleLoad(-1,0)==0&&Near(c.SampleLoad(-.003,.001),c.MeanLoad(0,.001)/4)&&

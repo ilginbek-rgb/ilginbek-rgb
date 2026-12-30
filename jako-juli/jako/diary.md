@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A pulse as the foot leaves the branch
+
+[At tick 21](biology.md#where-the-energy-goes-during-contact), two simulated landings sent the same rising pressure signal. In one, the foot had already separated. In the other, the contact still held a little elastic energy. Moving the first touch by half a millisecond changed what the same pulse meant.
+
+[We found 56 such pairs](research.md#can-a-pulse-confirm-support) in a comparison of moving branches. The new calculation follows mechanical work and the cost of sensory signals on one clock. It runs in the isolated comparison. No flight, grip or social decision changed.
+
 ## 30 December 2026 · When does more detail help?
 
 A new comparison in the observation panel tracks how much [the timing of pressure on a toe](biology.md#how-much-weight-should-the-delay-get) and [a partial view after a sound](research.md#what-does-a-partial-view-add) helped on earlier encounters. It scores the next prediction before learning from the outcome.

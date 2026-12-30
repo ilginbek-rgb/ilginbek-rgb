@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wohin geht die Energie beim Kontakt?
+
+[Das Kontaktmodell](src/HeatWaterBalance.cs) trennt jetzt die Energie der Relativbewegung, die elastisch gespeicherte Energie und den Verlust durch bleibende Verformung. Ihre Summe entspricht jederzeit der anfänglichen kinetischen Energie der Relativbewegung. Beim Entlasten steckt die zurückgegebene Energie bereits in der Bewegung. Eine erneute Addition würde sie doppelt zählen.
+
+![Zwei Kraftkurven. Nach 21 ms liegt die obere Kurve bei null und die untere noch darüber.](contact-energy.svg)
+
+Ast und Körper haben hier die gleiche Masse. Ihre relative Annäherungsgeschwindigkeit beträgt 0,245833 m/s. In diesem elastischen Kontrollfall dauert die Belastung 20,5 ms. Orange markiert ihr Ende. Die schattierte Fläche zeigt den übertragenen Impuls in der letzten Millisekunde vor dem gelben Signal. Rechts stehen die mittlere Kraft und die Kraft am Ende des Intervalls pro kg Körpermasse.
+
+- **Oben** begann der Kontakt bei 0,375 ms. Beim Signal betrug der Abstand 30,73 µm. Die mittlere Kraft in der letzten Millisekunde lag noch bei 1,103 N/kg.
+- **Unten** begann der Kontakt bei 0,875 ms. Beim Signal betrug die Last 1,082 N/kg und es waren noch 49,84 µJ/kg gespeichert.
+
+Bis dahin kosteten die Signale in beiden Fällen 12,5 Einheiten. Gegenüber dem Grundumsatz hatte das Modell zusätzlich 0,003645 J/kg Wärme aus der Signalübertragung gespeichert und 0,000054 mg/kg Wasser verdunstet. Weitere 0,000472 mg/kg standen noch aus und zählen erst beim Verdunsten als Verlust.
+
+[Blaugenick-Sperlingspapageien passen ihre Füße beim Aufsetzen der Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei landenden Truthühnern speichert die Sehne vorübergehend Energie, bevor der Muskel sie aufnimmt](https://pubmed.ncbi.nlm.nih.gov/21957134/). [Bei zwei australischen Papageienarten stiegen in der Hitze Stoffwechselrate und Wasserverlust durch Verdunstung](https://pubmed.ncbi.nlm.nih.gov/29440360/). Daraus lassen sich Zeitverlauf, Steifigkeit oder Stoffwechselkosten im Fuß eines Graupapageis nicht bestimmen.
+
 ## Wie viel Gewicht bekommt die Verzögerung?
 
 Ein früher Impuls kann bei kurzer, steiler oder bei längerer Belastung auftreten. [Das Modell](src/HeatWaterBalance.cs) vergleicht vier Schätzungen der verbleibenden Signalkosten bis zum gleichen Zeitpunkt. A berücksichtigt, ob beim ersten ansteigenden Impuls noch Druck an der Zehe anliegt. B nutzt zusätzlich die Zeit seit Druckbeginn. C ist der Mittelwert aus A und B. D lernt aus abgeschlossenen Impulsfolgen für jeden Fuß und jeden Druckzustand ein eigenes Gewicht.

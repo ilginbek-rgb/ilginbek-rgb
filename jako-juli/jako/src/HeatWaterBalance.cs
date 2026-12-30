@@ -687,6 +687,39 @@ namespace Tunek
                 point.SupportMps=Finite(drift-railShare*relative).Value;
                 return point;
             }
+            // A possible work split for this hysteresis curve. Use the
+            // unloading stiffness as the elastic stiffness throughout.
+            // During loading a fraction 1-e^2 of each displacement is
+            // permanent. During unloading that permanent part stays fixed.
+            // All energies are per kg of bird, in the centre of mass frame.
+            internal struct Energy {
+                internal double RelativeJ,ElasticJ,ReturnedJ;
+                internal ClosingWork Loss;
+            }
+            internal Energy EnergyAt(double seconds){
+                Validate(seconds,"seconds");
+                double initial=Finite((.5*approach)*(bodyShare*approach)).Value;
+                double recoverable=initial*bounce*bounce;
+                var loss=Impact.Dissipation;
+                if(seconds>=Duration)
+                    return new Energy{RelativeJ=recoverable,ReturnedJ=recoverable,Loss=loss};
+                if(seconds<Compression){
+                    double angle=(Math.PI/2)*(seconds/Compression);
+                    double rise=Math.Sin(angle),remaining=Math.Cos(angle);
+                    double fraction=rise*rise;
+                    loss.EnergyJ*=fraction;loss.HeatJ*=fraction;
+                    loss.OtherJ*=fraction;loss.CoolingEquivalentMg*=fraction;
+                    return new Energy{RelativeJ=initial*remaining*remaining,
+                        ElasticJ=recoverable*fraction,Loss=loss};
+                }
+                // Restitution zero has no unloading interval. Evaluate both
+                // components directly to preserve small amounts at either end.
+                double phase=(Math.PI/2)*((seconds-Compression)/(Duration-Compression));
+                double speed=Math.Sin(phase),stored=Math.Cos(phase);
+                double returned=recoverable*speed*speed;
+                return new Energy{RelativeJ=returned,ElasticJ=recoverable*stored*stored,
+                    ReturnedJ=returned,Loss=loss};
+            }
             // Average a quarter sine over the loaded part of a bin. Use
             // distance from the zero-force end for either direction.
             static double Quarter(double distance,double width,double phase){

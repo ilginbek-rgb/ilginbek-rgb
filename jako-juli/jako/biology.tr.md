@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Temas sırasında enerji nereye gidiyor?
+
+[Temas modeli](src/HeatWaterBalance.cs) artık bağıl hareket enerjisini, esnek biçim değişiminde depolanan enerjiyi ve kalıcı biçim değişimindeki kaybı ayırıyor. Üçünün toplamı her an başlangıçtaki bağıl hareket enerjisine eşit. Yük azalırken geri verilen enerji harekete katılıyor. Tekrar eklersek iki kez saymış oluruz.
+
+![İki kuvvet eğrisi. 21. milisaniyede üstteki sıfıra inmiş, alttakinde hâlâ yük var.](contact-energy.svg)
+
+Örnekte dal ile gövdenin kütleleri eşit. Birbirlerine göre 0,245833 m/s hızla yaklaşıyorlar. Tam esnek olan bu örnekte yük 20,5 ms sürüyor. Turuncu nokta yükün bittiği anı gösteriyor. Taralı alan sarı sinyalden önceki son milisaniyede aktarılan itmeyi gösteriyor. Sağdaki sayılar kuşun kütlesinin kilogramı başına ortalama kuvvet ve son andaki kuvvet.
+
+- **Üstte** temas 0,375 ms’de başladı. Sinyal geldiğinde arada 30,73 µm açıklık vardı. Son milisaniyenin ortalama kuvveti hâlâ 1,103 N/kg idi.
+- **Altta** temas 0,875 ms’de başladı. Sinyal geldiğinde yük 1,082 N/kg idi ve 49,84 µJ/kg enerji hâlâ depolanmıştı.
+
+O ana kadar iki örnekte de 12,5 birim sinyal maliyeti oluştu. Modelde başlangıç düzeyine ek olarak 0,003645 J/kg sinyal ısısı birikti ve 0,000054 mg/kg su buharlaştı. Daha sonra buharlaşması beklenen 0,000472 mg/kg suyu o anki kayba eklemedik.
+
+[Pasifik papağancıkları temasta ayaklarını yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Hindilerde iniş sırasında kas enerjiyi soğurmadan önce tendon geçici olarak enerji depoluyor](https://pubmed.ncbi.nlm.nih.gov/21957134/). [Avustralya’daki iki papağan türünde sıcakta metabolizma hızı ve buharlaşmayla su kaybı arttı](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalar Afrika grisinin ayağına özgü zamanlama, sertlik veya metabolik maliyet değerleri vermiyor.
+
 ## Gecikmeye ne kadar ağırlık verilmeli?
 
 İlk sinyal hem kısa ve keskin hem de daha uzun süren bir yük altında erken gelebiliyor. [Ayaktan gelen sinyallerin maliyeti](src/HeatWaterBalance.cs) için aynı süre sonuna kadar dört tahmini karşılaştırıyoruz. A, ilk yükselen sinyal anında parmakta basınç olup olmadığını kullanıyor. B, basıncın başlamasından bu yana geçen süreyi de hesaba katıyor. C, ikisinin ortalaması. D, tamamlanmış sinyal dizilerinden her ayak ve basınç durumu için ayrı bir ağırlık öğreniyor.

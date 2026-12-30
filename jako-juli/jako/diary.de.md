@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Impuls beim Ablösen vom Ast
+
+[Bei 21 Millisekunden](biology.de.md#wohin-geht-die-energie-beim-kontakt) kam bei zwei simulierten Landungen das gleiche Signal für einen Druckanstieg an. In einem Fall hatte sich der Fuß bereits gelöst. Im anderen war noch etwas elastische Energie gespeichert. Eine halbe Millisekunde Unterschied beim ersten Kontakt änderte die Bedeutung des Signals.
+
+[Wir fanden 56 solche Paare](research.de.md#kann-ein-impuls-den-halt-bestätigen) im Vergleich mit bewegten Ästen. Die neue Berechnung erfasst mechanische Arbeit und die Kosten der Sinnessignale auf derselben Zeitachse. Sie läuft im getrennten Vergleich. Die Entscheidungen über Flug, Griff und Sozialverhalten blieben unverändert.
+
 ## 30. Dezember 2026 · Wann hilft mehr Information?
 
 Die Beobachtungsansicht zeigt jetzt, wie viel zwei Hinweise bei früheren Begegnungen zur Vorhersage beitrugen. Der erste ist [der Beginn des Drucks an einer Zehe](biology.de.md#wie-viel-gewicht-bekommt-die-verzögerung), der zweite [ein teilweise sichtbares Objekt nach einem Laut](research.de.md#was-bringt-eine-teilansicht). Das Modell bewertet die nächste Vorhersage, bevor es aus dem Ergebnis lernt.

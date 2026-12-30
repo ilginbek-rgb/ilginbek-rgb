@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can a pulse confirm support?
+
+We varied the moment of first touch while holding mechanics fixed. [The isolated replay](tests/Measure-SupportEdge.ps1) with `-ContactEnergy` uses 279 distinct speed bounds from the moving branch calculation after a change in approach speed. We paired each bound with restitution 0.25, 0.5 and 1. Some bounds may be unreachable. These counts describe the model grid.
+
+| Touch offset | First rising relay during unloading | After separation | No rising relay |
+|---|---:|---:|---:|
+| 0.375 ms | 169 | 645 | 23 |
+| 0.875 ms | 225 | 591 | 21 |
+
+In 56 pairs the classification changed from separated to loaded. All were elastic controls. Both members of each pair had a positive mean load over the last millisecond and identical emission, arrival and relay counts on the rising channel at every tick through tick 21. The instantaneous force differed. In two other pairs a previously absent relay appeared after separation.
+
+[Pepperberg studied how Alex reported absence](https://pubmed.ncbi.nlm.nih.gov/16812572/), a topic in *The Alex Studies*. We keep missing sensory evidence separate from measured zero force. A silent channel is compatible with a real load in this replay. The comparison tests no concept or behaviour.
+
+The exporter reports ticks 1–32 and 96 for each impact. For restitution e we assume a permanent fraction 1 − e² of each increase in compression. At peak load, e² of the initial relative energy is available for return. The assumed heat share is a quarter of the mechanical loss. Signal heat and net water change follow actual impulses in the model. The pressure and signal histories were independently recomputed for all 55,242 rows. No result feeds back into the flight controller.
+
 ## What does a partial view add?
 
 [In African greys, earlier object naming affected learning colour labels](https://pubmed.ncbi.nlm.nih.gov/10994837/). Following the distinction in *The Alex Studies* between earlier experience and later assessment, we varied the partial evidence in the first 128 encounters. The following 128 complete outcomes stayed the same across histories. This synthetic comparison measures prediction error. It cannot establish word comprehension.
