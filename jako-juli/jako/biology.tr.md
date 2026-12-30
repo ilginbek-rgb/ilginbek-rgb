@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yakın geçmiş ne zaman daha ağır basıyor?
+
+[Önceki karşılaştırmada](#eski-bir-basınç-örüntüsünün-etkisi-ne-kadar-sürmeli) yakın geçmişe ağırlık vermek tek değişimden sonra işe yaradı. İlişki sık sık tersine döndüğünde ise hata arttı. [Yeni hesap](src/ToeSequence.cs) önümüzdeki 125 ms için yapılan iki tahmini hangi oranda birleştireceğini öğreniyor.
+
+![İlişki 17. olayda değişiyor. Yakın geçmişin payı ancak 19. olayda sıfırdan yükseliyor ve birleşik tahmin bu kez yüksek kalıyor.](combined-demand.svg)
+
+**I** her sonuç gelmeden önce yakın geçmişe verilen ağırlığı gösteriyor. **II** yükü değişen ayakta tahmin edilen atım sayısından gerçekleşen sayının çıkarılmasıyla bulundu. İlişki 17. olayda tersine döndü. Yakın geçmişin payı 19. olayda 0,71’e, 21. olayda 1’e ulaştı. Bu pay 1 olduğunda bile eski örneklerin daha düşük ağırlıkla etkisi sürüyor.
+
+Her yeni basınç örüntüsünde iki tahminin payı eşit başlıyor. İki ayak için ortak bir ağırlık kullanıyoruz. Önceki hataların kareleri toplamına ağırlığın 0,5’ten uzaklığının karesini ekliyoruz. Bu toplamı en aza indiren 0 ile 1 arasındaki ağırlığı seçiyoruz. Her tahminin hatası, ağırlık güncellenmeden önce ölçülüyor. İki tahmin aynıysa ağırlık değişmiyor.
+
+| Ayak başına ortalama mutlak hata, 17–32. olaylar | Olaylar eşit ağırlıklı | Son olaylar daha ağırlıklı | Öğrenilen karışım |
+|---|---:|---:|---:|
+| Sabit ilişki | 2,00 | 2,34 | 2,00 |
+| Tek değişim | 11,69 | 6,78 | 6,86 |
+| Dört olayda bir değişim | 8,37 | 9,67 | 8,37 |
+
+Tablo [`-CombinedDemand`](tests/Measure-ToeSequence.ps1) çıktısının 1 ms arayla örneklenen bölümünden hesaplandı. [Panel](src/CareReading.cs) o ana kadarki ortalama hatayı veriyor. Birleşik tahmin, iki tahminden daha iyi olanının gerisinde kalabiliyor. [Alex’in büyüklük karşılaştırmasını yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [kitabın 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ilk karşılaşmayı sonraki sonuçlardan ayırmamıza esin verdi. [Tavukların ayak bileği eklemindeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/1436491/) mekanik uyarılara verilen duyusal yanıtları tarif ediyor. İki çalışma da Afrika grisinin ayakları için bir öğrenme kuralı ortaya koymuyor.
+
 ## Eski bir basınç örüntüsünün etkisi ne kadar sürmeli?
 
 [Alex göreli büyüklük karşılaştırmasını yeni örneklere taşıyabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının 9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) yola çıkarak bir ilişki değiştiğinde ilk karşılaşmayı sonraki sonuçlardan ayrı değerlendirdik. Basınç dizilerini ve zaman sabitlerini biz seçtik.

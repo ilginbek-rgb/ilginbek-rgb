@@ -134,11 +134,34 @@ namespace Tunek
                     Trend.Recent(ref Left,ref Right,prior,result,ref Mean,ref Mass);
                 }
             }
+            // Fit a single weight for the two feet together. Each complete
+            // outcome contributes its error against the two predictions
+            // that were actually available at onset. With identical
+            // predictions neither sufficient statistic changes.
+            struct Comparison {
+                double cross,norm;
+                internal double Weight {
+                    get{return Math.Max(0,Math.Min(1,(.5+cross)/(1+norm)));}
+                }
+                internal void Learn(Pair all,Pair recent,Pair actual){
+                    double x=recent.Left-all.Left,y=recent.Right-all.Right;
+                    cross+=x*(actual.Left-all.Left)+y*(actual.Right-all.Right);
+                    norm+=x*x+y*y;
+                }
+            }
+            readonly Comparison[] comparisons=new Comparison[16];
             readonly Trace[] traces=new Trace[16];
             readonly Trend[] trends=new Trend[32];
             internal struct Estimate {
                 internal int Mask;
                 internal Pair Active,Rising,Signed,Prior,Adjusted,Paired,Recent;
+                internal double RecentWeight;
+                internal Pair Combined {
+                    get{
+                        return new Pair{Left=Paired.Left+RecentWeight*(Recent.Left-Paired.Left),
+                            Right=Paired.Right+RecentWeight*(Recent.Right-Paired.Right)};
+                    }
+                }
                 internal bool Known;
             }
             // Bits 0 and 1 mark the feet with a rising relay. Bits 2
@@ -157,6 +180,7 @@ namespace Tunek
             internal double AdjustedError {get;private set;}
             internal double PairedError {get;private set;}
             internal double RecentError {get;private set;}
+            internal double CombinedError {get;private set;}
             internal void Interrupt(){
                 quiet=opening=remaining=0;Pending=Last=null;
                 Observed=result=default(Pair);
@@ -182,6 +206,7 @@ namespace Tunek
                     Right=b.Paired(prior.Right,prior.Left,mean.Right,a)};
                 Pending=new Estimate{Mask=opening,Known=signed[opening].Count>0,Prior=prior,Adjusted=adjusted,Paired=paired,
                     Active=active[Feet(opening)].Mean,Rising=rising[opening&3].Mean,
+                    RecentWeight=comparisons[opening].Weight,
                     Signed=signed[opening].Mean,Recent=traces[opening].Predict(prior)};
                 opening=0;remaining=HorizonMs;result=default(Pair);
             }
@@ -195,6 +220,8 @@ namespace Tunek
                     AdjustedError+=(p.Adjusted.Error(result)-AdjustedError)/Scored;
                     PairedError+=(p.Paired.Error(result)-PairedError)/Scored;
                     RecentError+=(p.Recent.Error(result)-RecentError)/Scored;
+                    CombinedError+=(p.Combined.Error(result)-CombinedError)/Scored;
+                    comparisons[p.Mask].Learn(p.Paired,p.Recent,result);
                 }
                 active[Feet(p.Mask)].Add(result);
                 rising[p.Mask&3].Add(result);

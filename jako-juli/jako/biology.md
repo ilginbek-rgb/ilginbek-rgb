@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When should recent experience count more?
+
+In a [comparison of two pressure histories](#how-long-should-an-earlier-pressure-pattern-count), recent experience helped after a single change and hurt when the relation kept reversing. The [new estimate](src/ToeSequence.cs) learns how to combine the two histories. Both forecasts cover the next 125 ms.
+
+![At event 17 the relation changes. The weight on recent experience stays at zero until event 19, when the combined estimate overshoots.](combined-demand.svg)
+
+**I** shows the weight on recent experience before each outcome. **II** shows predicted minus observed impulses on the changing foot. At event 17 the load relation reversed. The weight reached 0.71 at event 19 and 1 at event 21. A weight of 1 still includes older examples at reduced strength.
+
+Each pressure pattern starts with equal weights. We fit one weight between 0 and 1 to both feet by minimizing the sum of previous squared errors plus the squared distance of the weight from 0.5. We score each prediction before updating the weight. Identical predictions supply no evidence for a preference.
+
+| Mean absolute error per foot, events 17–32 | Equal weight across events | More weight on recent events | Learned blend |
+|---|---:|---:|---:|
+| Stable relation | 2.00 | 2.34 | 2.00 |
+| One reversal | 11.69 | 6.78 | 6.86 |
+| Reversal every four events | 8.37 | 9.67 | 8.37 |
+
+[Reproduce with `-CombinedDemand`](tests/Measure-ToeSequence.ps1) at 1 ms sampling. The [panel](src/CareReading.cs) reports running error. The blend can trail the better forecast. [Alex’s transfer of size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 9](https://ereader.perlego.com/1/book/1812692/15) informed the distinction between first and later outcomes. [Recordings from chicken ankle joints](https://pubmed.ncbi.nlm.nih.gov/1436491/) describe sensory responses to mechanical stimulation. Neither study establishes a learning rule for African grey feet.
+
 ## How long should an earlier pressure pattern count?
 
 [Alex transferred a relative size comparison to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following [chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15), we separate the first encounter with a changed relation from later performance. The pressure task and its time constants are our own choices.

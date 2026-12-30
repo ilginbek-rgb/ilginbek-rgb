@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="438" viewBox="0 0 968 438" role="img" aria-labelledby="heading">
+  <title id="heading">Mean absolute prediction error in impulses per foot. I shows the weight given to recent events before each outcome. II shows forecast minus observed impulse count on the changing foot. A single reversal starts at event 17.</title>
+  <rect width="968" height="438" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <rect x="271" y="23" width="42" height="355" fill="#f3e5ce" rx="4"/>
+    <text x="56" y="47" text-anchor="end" font-size="16" fill="#506673">1</text>
+    <path d="M66 42h878" stroke="#d0dbd9"/>
+    <text x="56" y="104" text-anchor="end" font-size="16" fill="#506673">½</text>
+    <path d="M66 99h878" stroke="#d0dbd9"/>
+    <text x="56" y="161" text-anchor="end" font-size="16" fill="#506673">0</text>
+    <path d="M66 156h878" stroke="#889da3"/>
+    <text x="56" y="217" text-anchor="end" font-size="16" fill="#506673">40</text>
+    <path d="M66 212h878" stroke="#d0dbd9"/>
+    <text x="56" y="255" text-anchor="end" font-size="16" fill="#506673">20</text>
+    <path d="M66 250h878" stroke="#d0dbd9"/>
+    <text x="56" y="293" text-anchor="end" font-size="16" fill="#506673">0</text>
+    <path d="M66 288h878" stroke="#889da3"/>
+    <text x="56" y="331" text-anchor="end" font-size="16" fill="#506673">-20</text>
+    <path d="M66 326h878" stroke="#d0dbd9"/>
+    <text x="56" y="369" text-anchor="end" font-size="16" fill="#506673">-40</text>
+    <path d="M66 364h878" stroke="#d0dbd9"/>
+    <text x="19" y="104" text-anchor="middle" font-size="18" fill="#18364c" font-weight="bold">I</text>
+    <text x="19" y="293" text-anchor="middle" font-size="18" fill="#18364c" font-weight="bold">II</text>
+    <circle cx="82" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M82 288V297.43" stroke="#773579" stroke-width="4"/>
+    <circle cx="82" cy="297.43" r="5" fill="#773579"/>
+    <text x="82" y="406" text-anchor="middle" font-size="17" fill="#18364c">12</text>
+    <circle cx="124" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M124 288V280.96" stroke="#773579" stroke-width="4"/>
+    <circle cx="124" cy="280.96" r="5" fill="#773579"/>
+    <text x="124" y="406" text-anchor="middle" font-size="17" fill="#18364c">13</text>
+    <circle cx="166" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M166 288V295.64" stroke="#773579" stroke-width="4"/>
+    <circle cx="166" cy="295.64" r="5" fill="#773579"/>
+    <text x="166" y="406" text-anchor="middle" font-size="17" fill="#18364c">14</text>
+    <circle cx="208" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M208 288V296.09" stroke="#773579" stroke-width="4"/>
+    <circle cx="208" cy="296.09" r="5" fill="#773579"/>
+    <text x="208" y="406" text-anchor="middle" font-size="17" fill="#18364c">15</text>
+    <circle cx="250" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M250 288V279.16" stroke="#773579" stroke-width="4"/>
+    <circle cx="250" cy="279.16" r="5" fill="#773579"/>
+    <text x="250" y="406" text-anchor="middle" font-size="17" fill="#18364c">16</text>
+    <circle cx="292" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M292 288V354.91" stroke="#773579" stroke-width="4"/>
+    <circle cx="292" cy="354.91" r="5" fill="#773579"/>
+    <text x="292" y="406" text-anchor="middle" font-size="17" fill="#18364c" font-weight="bold">17</text>
+    <circle cx="334" cy="156" r="3.5" fill="#00665f"/>
+    <path d="M334 288V337.17" stroke="#773579" stroke-width="4"/>
+    <circle cx="334" cy="337.17" r="5" fill="#773579"/>
+    <text x="334" y="406" text-anchor="middle" font-size="17" fill="#18364c">18</text>
+    <rect x="366" y="75.05" width="20" height="80.95" fill="#00665f" rx="2"/>
+    <path d="M376 288V220.39" stroke="#773579" stroke-width="4"/>
+    <circle cx="376" cy="220.39" r="5" fill="#773579"/>
+    <text x="376" y="406" text-anchor="middle" font-size="17" fill="#18364c">19</text>
+    <text x="376" y="65.05" text-anchor="middle" font-size="14" fill="#00665f" font-weight="bold">71%</text>
+    <rect x="408" y="56.02" width="20" height="99.98" fill="#00665f" rx="2"/>
+    <path d="M418 288V250.50" stroke="#773579" stroke-width="4"/>
+    <circle cx="418" cy="250.50" r="5" fill="#773579"/>
+    <text x="418" y="406" text-anchor="middle" font-size="17" fill="#18364c">20</text>
+    <text x="418" y="46.02" text-anchor="middle" font-size="14" fill="#00665f" font-weight="bold">88%</text>
+    <rect x="450" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M460 288V313.62" stroke="#773579" stroke-width="4"/>
+    <circle cx="460" cy="313.62" r="5" fill="#773579"/>
+    <text x="460" y="406" text-anchor="middle" font-size="17" fill="#18364c">21</text>
+    <rect x="492" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M502 288V326.26" stroke="#773579" stroke-width="4"/>
+    <circle cx="502" cy="326.26" r="5" fill="#773579"/>
+    <text x="502" y="406" text-anchor="middle" font-size="17" fill="#18364c">22</text>
+    <rect x="534" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M544 288V271.62" stroke="#773579" stroke-width="4"/>
+    <circle cx="544" cy="271.62" r="5" fill="#773579"/>
+    <text x="544" y="406" text-anchor="middle" font-size="17" fill="#18364c">23</text>
+    <rect x="576" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M586 288V256.44" stroke="#773579" stroke-width="4"/>
+    <circle cx="586" cy="256.44" r="5" fill="#773579"/>
+    <text x="586" y="406" text-anchor="middle" font-size="17" fill="#18364c">24</text>
+    <rect x="618" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M628 288V270.42" stroke="#773579" stroke-width="4"/>
+    <circle cx="628" cy="270.42" r="5" fill="#773579"/>
+    <text x="628" y="406" text-anchor="middle" font-size="17" fill="#18364c">25</text>
+    <rect x="660" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M670 288V284.33" stroke="#773579" stroke-width="4"/>
+    <circle cx="670" cy="284.33" r="5" fill="#773579"/>
+    <text x="670" y="406" text-anchor="middle" font-size="17" fill="#18364c">26</text>
+    <rect x="702" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M712 288V315.29" stroke="#773579" stroke-width="4"/>
+    <circle cx="712" cy="315.29" r="5" fill="#773579"/>
+    <text x="712" y="406" text-anchor="middle" font-size="17" fill="#18364c">27</text>
+    <rect x="744" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M754 288V289.45" stroke="#773579" stroke-width="4"/>
+    <circle cx="754" cy="289.45" r="5" fill="#773579"/>
+    <text x="754" y="406" text-anchor="middle" font-size="17" fill="#18364c">28</text>
+    <rect x="786" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M796 288V288.26" stroke="#773579" stroke-width="4"/>
+    <circle cx="796" cy="288.26" r="5" fill="#773579"/>
+    <text x="796" y="406" text-anchor="middle" font-size="17" fill="#18364c">29</text>
+    <rect x="828" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M838 288V273.98" stroke="#773579" stroke-width="4"/>
+    <circle cx="838" cy="273.98" r="5" fill="#773579"/>
+    <text x="838" y="406" text-anchor="middle" font-size="17" fill="#18364c">30</text>
+    <rect x="870" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M880 288V286.77" stroke="#773579" stroke-width="4"/>
+    <circle cx="880" cy="286.77" r="5" fill="#773579"/>
+    <text x="880" y="406" text-anchor="middle" font-size="17" fill="#18364c">31</text>
+    <rect x="912" y="42.00" width="20" height="114.00" fill="#00665f" rx="2"/>
+    <path d="M922 288V305.65" stroke="#773579" stroke-width="4"/>
+    <circle cx="922" cy="305.65" r="5" fill="#773579"/>
+    <text x="922" y="406" text-anchor="middle" font-size="17" fill="#18364c">32</text>
+  </g>
+</svg>

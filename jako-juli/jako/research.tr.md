@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Depolar dolduktan sonra
+
+[İki basınç dizisinde](#aynı-su-dengesi-farklı-toparlanma) 600. ms’den sonra yeni atım üretilmedi. Daha önce yola çıkan sinyallerin iletimi sürdü. Enerji depoları 821. ve 1.008. ms’de doldu. Bu anlarda solunumla kaybedilmesi beklenen ek su hâlâ 0,03899 ve 0,04155 mg/kg idi.
+
+[Yeni hesap](src/HeatWaterBalance.cs) depoların dolduğu anda başlıyor. Metabolizma temel düzeyin üzerine tekrar çıkmazsa *t* ms sonra bekleyen miktarın exp(−*t*/600) kadarı kalıyor. 832 ms daha geçtiğinde bu miktar dörtte birin altına düşüyor. Depoların dolmasından 1.200. ms’ye kadar iki örnekte 0,01826 ve 0,01138 mg/kg ek su kaybı gerçekleşti. [1.024 yapay örnekte](tests/ToeSequenceChecks.cs) ısı ve suyu her milisaniyeyi ayrı hesaplayarak doğruladık. [Güvercinler üzerinde yapılan araştırma](https://pubmed.ncbi.nlm.nih.gov/11719543/) solunum ve deri yoluyla su kaybını ayrı ele aldı. 600 ms’lik zaman sabitini biz seçtik.
+
+## Üç ölçüm, üç ayrı gecikme
+
+Üç dal ölçümünün her biri için ölçüm ile programa ulaşma arasında 0 veya 2 ms gecikme varsaydık. Ortadaki ölçümün gecikmesi bir aralığı kısaltırken diğerini uzatıyor. Her olası geçmişin hızını kendi ölçüm yaşıyla birlikte değerlendirdik. Yaş için ±0,5 ms yuvarlama payı bıraktık. [Hesap](tests/ReturnedRailChecks.cs) 345.600 birleşimin 38.610’unu dışarıda bıraktı. Bu örneklerde mesafe ve zamanlar varsayılan ivme aralığıyla uyuşmuyordu.
+
+43.200 örnekte çizginin önümüzdeki 10 ms içinde kesin geçileceği durum sayısı ortak gecikmede 5.980 iken ayrı gecikmelerde 4.800’e düştü. Ek 530 durumda çizgi çoktan geçilmiş olabilirdi. 650 durumda ise süre aşılabilirdi. [`-JitterGap`](tests/Measure-SupportEdge.ps1) yalnızca belirtilen iki gecikme değerini kapsıyor. [Sevda papağanlarının iniş ölçümleri](https://pubmed.ncbi.nlm.nih.gov/40260591/) hareketli dalları incelememize esin verdi. Bu hesaptan cihazın gerçek gecikmesini veya iniş başarısını çıkaramayız.
+
+Bir örnekte 0,5 piksellik ızgarada sırasıyla 17, 7,5 ve 2 piksel mesafe bildirildi. Ölçüm aralıkları 40 ve 25 ms idi. Ölçüm yaşı 2 ms ve yavaşlama 200 ± 400 piksel/sn² iken geçiş için en geç zaman şu andan itibaren 9,738 ms’den 10,169 ms’ye çıktı. Sekiz geçmiş de mümkün. `FeasibleMask` içinde *i* numaralı bit, o geçmişin ölçümlerle uyumunu gösteriyor. *i* sayısının en düşük basamaktan başlayarak üç biti, en yeni, ortadaki ve en eski ölçümün gecikmesini seçiyor. 1 olan bit 2 ms ekliyor.
+
 ## Aynı su dengesi, farklı toparlanma
 
 [İki basınç dizisinde](tests/Measure-ToeSequence.ps1) bir ayağın yükü 0,50’de kaldı. Diğeri 0,40 ile başladı ve 0,10 veya 0,90 ile bitti. 600. ms’de ikisinde de net su değişimi +0,01637 mg/kg oldu. İkinci örnekte depoların enerji açığı 249 birim daha fazlaydı. Modelde bir birim 1/4096 J/kg.

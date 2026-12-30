@@ -553,6 +553,19 @@ namespace Tunek
                 double x=tauMs==0?double.PositiveInfinity:1/tauMs;
                 fraction=x<1e-5?x*(1-x*(.5-x/6)):1-Math.Exp(-x);
             }
+            // Additional loss from an already pending respiratory amount
+            // if there is no further metabolic input above baseline. The
+            // associated heat leaves only as that water evaporates.
+            internal double ReleasedWithoutInput(double pending,int ticks){
+                Validate(pending,"pending");
+                if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                if(ticks==0||pending==0)return 0;
+                if(fraction==1)return pending;
+                // Keep sub-ulp per-step fractions measurable over long spans.
+                double f=fraction;
+                double x=f<1e-5?ticks*f*(1+f*(.5+f/3)):-ticks*Math.Log(1-f);
+                return pending*(x<1e-5?x*(1-x*(.5-x/6)):1-Math.Exp(-x));
+            }
             internal BodyFlux Step(BodyFlux f,double input,ref double pending){
                 if(f.EvaporationMgPerSec.HasValue)
                     throw new ArgumentException("Separate respiratory and skin baselines required");

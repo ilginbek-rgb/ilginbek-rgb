@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn beide Speicher wieder voll sind
+
+In den [zwei Druckfolgen](#gleiche-wasserbilanz-unterschiedliche-erholung) entstanden ab 600 ms keine neuen Impulse. Frühere Signale durften noch ankommen. Bei 821 und 1.008 ms waren die Energiespeicher wieder voll. Zu diesen Zeitpunkten standen noch 0,03899 und 0,04155 mg/kg zusätzlicher Wasserverlust über die Atmung aus.
+
+[Die neue Rechnung](src/HeatWaterBalance.cs) beginnt beim vollständigen Auffüllen. Ohne weitere Energiezufuhr über den Grundumsatz hinaus bleibt nach *t* ms der Anteil exp(−*t*/600) übrig. Nach weiteren 832 ms liegt er unter einem Viertel. Bis 1.200 ms wurden seit dem Auffüllen 0,01826 und 0,01138 mg/kg abgegeben. Wir prüften Wärme und Wasser in [1.024 künstlichen Fällen](tests/ToeSequenceChecks.cs) mit einer separaten Rechnung in Millisekundenschritten. [Messungen an Tauben](https://pubmed.ncbi.nlm.nih.gov/11719543/) trennten Wasserverluste über Atemwege und Haut. Die Zeitkonstante von 600 ms haben wir gewählt.
+
+## Drei Messungen mit getrennten Verzögerungen
+
+Für jede der drei Astpositionen erlaubten wir entweder 0 oder 2 ms zwischen Messung und Empfang. Eine längere Verzögerung in der Mitte verkürzt ein Intervall und verlängert das andere. Geschwindigkeit und Alter blieben für jeden Verlauf gekoppelt. Die Rundung des Alters betrug ±0,5 ms. [Die Rechnung](tests/ReturnedRailChecks.cs) schloss 38.610 von 345.600 Kombinationen aus, weil die Abstände und Zeiten nicht zum angenommenen Beschleunigungsbereich passten.
+
+Von 43.200 Fällen blieb die Überquerung einer Linie innerhalb der nächsten 10 ms in 4.800 Fällen sicher. Mit gemeinsamer Verzögerung waren es 5.980. In 530 weiteren Fällen konnte die Linie bereits passiert sein, in 650 erst nach Ablauf der Frist. [`-JitterGap`](tests/Measure-SupportEdge.ps1) deckt nur die beiden genannten Verzögerungen ab. [Landungen von Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben Anlass, bewegliche Stangen zu untersuchen. Aus der Rechnung lassen sich weder die tatsächliche Geräteverzögerung noch der Landeerfolg ablesen.
+
+Ein Beispiel meldet Abstände von 17, 7,5 und 2 px auf einem Raster von 0,5 px, zuerst mit 40 und dann mit 25 ms Abstand. Bei einem Alter von 2 ms und einer Verzögerung von 200 ± 400 px/s² verschiebt sich der späteste Durchgang von 9,738 auf 10,169 ms ab jetzt. Alle acht Verläufe passen. In `FeasibleMask` steht Bit *i* für einen möglichen Verlauf. Die drei Bits von *i*, beginnend beim niederwertigsten, wählen die Laufzeiten der neuesten, mittleren und ältesten Messung. Ein gesetztes Bit addiert 2 ms.
+
 ## Gleiche Wasserbilanz, unterschiedliche Erholung
 
 In [zwei Druckfolgen](tests/Measure-ToeSequence.ps1) blieb die Last eines Fußes bei 0,50. Die des anderen begann bei 0,40 und endete bei 0,10 oder 0,90. Nach 600 ms betrug die Wasserbilanz in beiden Fällen +0,01637 mg/kg. Im zweiten Fall fehlten den Speichern noch 249 Energieeinheiten mehr. Eine Modelleinheit entspricht 1/4096 J/kg.

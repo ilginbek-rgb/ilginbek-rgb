@@ -1908,7 +1908,61 @@ namespace Tunek
             }
             return rows;
         }
+        // Two discrete latency states per measurement. A late capture
+        // changes its two adjacent intervals with opposite signs. Keep
+        // each feasible history paired with its own age and crossing speed.
+        static double[][] JitterGapRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ReceiptGapRows()){
+                int compatible=0;
+                double earliest=double.PositiveInfinity,latest=double.NegativeInfinity;
+                double minimum=double.PositiveInfinity,maximum=0;
+                bool contact=false;
+                for(int lags=0;lags<8;lags++){
+                    double a=(lags&1)*2,b=lags&2,c=(lags&4)/2;
+                    double h=(r[6]+b-a)/1000,k=(r[7]+c-b)/1000;
+                    double t=h+k,scale=t*h*k/2,d=r[8],step=r[2],u=r[4],w=r[3];
+                    double low=Math.Max(Math.Max(0,r[5]-step/2),(t*(u-step/2)-h*(w+step/2)+scale*(d-400))/k);
+                    double high=Math.Min(r[5]+step/2,(t*(u+step/2)-h*(w-step/2)+scale*(d+400))/k);
+                    if(low>high)continue;
+                    compatible|=1<<lags;
+                    double v=GapSpeed(high,u,w,step,h,k,d,true),z=GapSpeed(low,u,w,step,h,k,d,false);
+                    double age=r[13]+a;
+                    if(v>z+1e-7||v-(d+400)*.0205<=0||v+Math.Min(0,t*(d-400))<=0)
+                        throw new Exception("Jitter speed");
+                    double slow=Math.Sqrt(v*v-2*(d+400)*high),fast=Math.Sqrt(z*z-2*(d-400)*low);
+                    if(!(slow>0&&fast>0))throw new Exception("Jitter root");
+                    contact|=low==0;
+                    earliest=Math.Min(earliest,2000*low/(z+fast)-age-r[14]);
+                    latest=Math.Max(latest,2000*high/(v+slow)-age+r[14]);
+                    minimum=Math.Min(minimum,slow);maximum=Math.Max(maximum,fast);
+                }
+                // The two constant delay histories must still be possible.
+                if((compatible&129)!=129)throw new Exception("Missing constant latency");
+                int kind=contact?0:latest<=0?1:earliest<=0?2:latest<=10?3:earliest>10?4:5;
+                rows.Add(new[]{r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[13],r[14],
+                    compatible,r[18],kind,earliest,latest,minimum,maximum});
+            }
+            return rows.ToArray();
+        }
+        static void JitterGapChecks(){
+            var rows=JitterGapRows();int[] totals=new int[6];int excluded=0,passed=0,late=0;
+            foreach(var r in rows){
+                int before=(int)r[12],kind=(int)r[13];totals[kind]++;
+                for(int i=0;i<8;i++)if(((int)r[11]&(1<<i))==0)excluded++;
+                if(before==3&&kind==2)passed++;
+                if(before==3&&kind==5)late++;
+                if(r[14]>r[15]||r[16]<=0||r[16]>r[17]||
+                    kind==3&&(before!=3||r[14]<=0||r[15]>10))throw new Exception("Lag envelope");
+            }
+            Check(rows.Length==43200&&excluded==38610&&totals[0]==1200&&totals[1]==4380&&
+                totals[2]==21780&&totals[3]==4800&&totals[4]==0&&totals[5]==11040,
+                "Her ölçümün iki olası gecikmesi için yalnızca mesafelerle bağdaşan geçmişler kalıyor");
+            Check(passed==530&&late==650,
+                "Değişken gecikmede 530 örnekte geçiş gerçekleşmiş olabilir, 650 örnekte ise süre aşılabilir");
+        }
         static void ReceiptGapChecks(){
+            JitterGapChecks();
             var rows=ReceiptGapRows();int[] totals=new int[6];int lost=0,ambiguous=0;
             foreach(var r in rows){
                 int previous=(int)r[17],kind=(int)r[18];totals[kind]++;

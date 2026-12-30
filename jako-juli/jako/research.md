@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## After both stores refill
+
+[The two pressure traces](#equal-water-balance-different-recovery) stopped producing new impulses at 600 ms. We let earlier signals finish travelling. Energy stores filled at 821 and 1,008 ms. At those instants, 0.03899 and 0.04155 mg/kg of additional respiratory water loss were still pending.
+
+[The new calculation](src/HeatWaterBalance.cs) starts at refill. Without further metabolic input above baseline, after *t* ms the pending amount is multiplied by exp(−*t*/600). Another 832 ms brings it below one quarter. At 1,200 ms the two traces had released an additional 0.01826 and 0.01138 mg/kg since refill. We checked heat and water against a separate millisecond calculation in [1,024 synthetic cases](tests/ToeSequenceChecks.cs). [Research in pigeons](https://pubmed.ncbi.nlm.nih.gov/11719543/) separated respiratory and skin losses. The 600 ms constant is a model choice.
+
+## Three measurements with separate delays
+
+For each of three branch reports we allowed either 0 or 2 ms between measurement and receipt. Changing the middle delay shortens one interval and lengthens the other. We kept each history’s speed and age together, with ±0.5 ms rounding on the age. [The calculation](tests/ReturnedRailChecks.cs) excluded 38,610 of 345,600 assignments because their distances and timings were incompatible with the assumed acceleration range.
+
+Of 43,200 cases, 4,800 still guaranteed a crossing within the next 10 ms, down from 5,980 with a common delay. In 530 additional cases the crossing could already have happened. In 650 it could come too late. [`-JitterGap`](tests/Measure-SupportEdge.ps1) covers only the two stated delay values. [Landing measurements in lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate studying moving supports. The synthetic timing bounds give no measure of live device delay or landing success.
+
+One example has reported gaps of 17, 7.5 and 2 px on a 0.5 px grid, spaced 40 then 25 ms apart. At an age of 2 ms and slowing of 200 ± 400 px/s², the latest crossing moves from 9.738 to 10.169 ms from now. All eight histories fit. In `FeasibleMask`, bit *i* marks a compatible history. The three bits of *i*, starting at the least significant, select the latest, middle and oldest delays. A set bit adds 2 ms.
+
 ## Equal water balance, different recovery
 
 In [two pressure sequences](tests/Measure-ToeSequence.ps1) the load on one foot stayed at 0.50. The other began at 0.40 and ended at 0.10 or 0.90. At 600 ms both showed +0.01637 mg/kg net water change. The second still owed 249 more units of energy to its reserves. Each model unit equals 1/4096 J/kg.

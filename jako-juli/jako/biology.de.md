@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann zählen jüngere Erfahrungen mehr?
+
+Beim [Vergleich zweier Auswertungen](#wie-lange-zählt-ein-früheres-druckmuster) halfen jüngere Erfahrungen nach einem Wechsel. Bei häufigen Wechseln stieg der Fehler. Die [neue Schätzung](src/ToeSequence.cs) lernt, wie sie beide Vorhersagen für die nächsten 125 ms gewichten soll.
+
+![Die Beziehung kehrt sich bei Ereignis 17 um. Erst bei Ereignis 19 steigt das Gewicht für jüngere Erfahrungen, und die Schätzung fällt zu hoch aus.](combined-demand.svg)
+
+**I** zeigt das Gewicht der jüngeren Erfahrung vor jedem Ergebnis. **II** zeigt die vorhergesagte Impulszahl abzüglich der gemessenen Zahl am Fuß mit wechselnder Last. Beim 17. Ereignis kehrte sich der Zusammenhang um. Das Gewicht erreichte beim 19. Ereignis 0,71 und beim 21. Ereignis 1. Auch bei einem Gewicht von 1 zählen ältere Beispiele noch mit vermindertem Einfluss.
+
+Bei jedem neuen Druckmuster beginnen beide Vorhersagen mit gleichem Gewicht. Für beide Füße gemeinsam wählen wir ein Gewicht zwischen 0 und 1. Wir minimieren die Summe früherer quadratischer Fehler zuzüglich des quadrierten Abstands des Gewichts von 0,5. Erst nach der Bewertung wird das Gewicht angepasst. Stimmen beide Vorhersagen überein, bleibt das Gewicht gleich.
+
+| Mittlerer absoluter Fehler je Fuß, Ereignisse 17–32 | Alle Ereignisse gleich gewichtet | Jüngere Ereignisse stärker gewichtet | Gelernte Mischung |
+|---|---:|---:|---:|
+| Stabile Beziehung | 2,00 | 2,34 | 2,00 |
+| Ein Wechsel | 11,69 | 6,78 | 6,86 |
+| Wechsel alle vier Ereignisse | 8,37 | 9,67 | 8,37 |
+
+[Mit `-CombinedDemand`](tests/Measure-ToeSequence.ps1) bei 1 ms Abtastabstand reproduzierbar. Die [Anzeige](src/CareReading.cs) zeigt den laufenden Fehler. Die Mischung kann hinter der besseren Schätzung bleiben. [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 9](https://ereader.perlego.com/1/book/1812692/15) gaben den Anstoß, erste und spätere Ergebnisse getrennt zu betrachten. [Messungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) beschreiben Reaktionen auf mechanische Reize. Keine dieser Studien belegt eine Lernregel für die Füße von Graupapageien.
+
 ## Wie lange zählt ein früheres Druckmuster?
 
 [Alex übertrug Größenvergleiche auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Nach dem Vorbild von [Kapitel 9 in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) betrachten wir die erste Begegnung mit einer veränderten Beziehung getrennt vom späteren Abschneiden. Die Druckaufgabe und die Zeitkonstanten haben wir selbst gewählt.

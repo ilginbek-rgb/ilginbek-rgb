@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Fehler kann die nächste Vorhersage ändern
+
+Beim 17. Ereignis erwartete das Modell etwa 49 neue Impulse von einem Fuß und erhielt 84. [Wie viel Gewicht soll die jüngste Erfahrung bekommen?](biology.de.md#wann-zählen-jüngere-erfahrungen-mehr) Die öffentliche Version lernt das Gewicht aus früheren Vorhersagefehlern. Beim 19. Ereignis lag die Schätzung um 36 Impulse zu hoch. Eine überraschende Beobachtung kann also zu einem weiteren Fehler führen.
+
+In derselben separaten Kopie verfolgten wir den [Wasserverlust nach dem Auffüllen der Speicher](research.de.md#wenn-beide-speicher-wieder-voll-sind) und variierten die [Verzögerung einzelner Astmessungen](research.de.md#drei-messungen-mit-getrennten-verzögerungen). Die Eingaben waren künstlich. In die laufenden Programme und die Entscheidungen der Vögel griffen wir nicht ein.
+
 ## 30. Dezember 2026 · Was geschieht beim nächsten Wechsel?
 
 In einer künstlichen Druckfolge verriet die Last des anderen Fußes bis zum 17. Ereignis etwas über den weiteren Verlauf. [Jüngere Beobachtungen stärker zu gewichten](biology.de.md#wie-lange-zählt-ein-früheres-druckmuster) half nach einem Wechsel. Bei häufigen Wechseln stieg der Fehler. Beide Schätzungen verfehlten den ersten Wechsel.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir hata sonraki tahmini değiştirebilir
+
+Model 17. olayda bir ayaktan yaklaşık 49 yeni atım bekledi, 84 atım geldi. [Yakın geçmişe ne kadar güvenmeli?](biology.tr.md#yakın-geçmiş-ne-zaman-daha-ağır-basıyor) Açık kaynak sürüm artık bu ağırlığı önceki tahmin hatalarından öğreniyor. 19. olayda bu kez 36 atım fazla tahmin etti. Beklenmedik bir sonuçtan ders çıkarmak yeni bir hataya da yol açabiliyor.
+
+Ayrı derlemede ayrıca [enerji depoları dolduktan sonra su kaybını](research.tr.md#depolar-dolduktan-sonra) izledik. [Dal ölçümlerinin programa ulaşma sürelerini](research.tr.md#üç-ölçüm-üç-ayrı-gecikme) birbirinden bağımsız değiştirdik. Yapay veriler kullandık. Çalışan kuşlara ve kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Ya ilişki yeniden değişirse?
 
 Yapay bir basınç dizisinde diğer ayağın taşıdığı yük, 17. olaya kadar işe yarayan bir ipucuydu. [Yakın geçmişe daha çok ağırlık vermek](biology.tr.md#eski-bir-basınç-örüntüsünün-etkisi-ne-kadar-sürmeli) tek değişimden sonra işe yaradı. İlişki sık sık tersine döndüğünde ise hatayı artırdı. İki tahmin de ilk değişimi öngöremedi.

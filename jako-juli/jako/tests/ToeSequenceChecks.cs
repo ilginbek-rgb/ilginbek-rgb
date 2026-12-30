@@ -761,7 +761,9 @@ namespace Tunek
         // Train on each completed event after scoring the original pair.
         static double[][] PairedDemandRows(){return DemandHistory(false);}
         static double[][] RecentDemandRows(){return DemandHistory(true);}
-        static double[][] DemandHistory(bool recovery){
+        static double[][] CombinedDemandRows(){return DemandHistory(true,true);}
+        static double[][] DemandHistory(bool recovery,bool compare=false){
+            var lag=new HeatWaterBalance.RespiratoryLag(.1875,600);
             var rows=new List<double[]>();
             foreach(int step in new[]{1,25})foreach(bool repeat in new[]{false,true})
             for(int side=0;side<2;side++)for(int schedule=0;schedule<4;schedule++){
@@ -821,12 +823,68 @@ namespace Tunek
                     row[40]=tail.Body.MetabolicJ.Value;row[41]=tail.Body.StoredJ.Value;
                     row[42]=tail.Body.WaterChangeMg.Value;row[43]=tail.PendingBreathMg;
                     row[44]=tail.Signals.Emissions+2*tail.Signals.Arrivals+.5*tail.Signals.Relays;
+                    if(compare){
+                        Array.Resize(ref row,55);
+                        row[45]=p.RecentWeight;
+                        row[46]=side==0?p.Combined.Left:p.Combined.Right;
+                        row[47]=side==0?p.Combined.Right:p.Combined.Left;
+                        row[48]=m.CombinedError;
+                        // No new emissions. Count the last incoming impulses,
+                        // then start the decay clock when both stores are full.
+                        int full=(int)tail.FullAgainMs.Value;
+                        var topped=series.ProjectQuiet(.60,full-600);
+                        double start=topped.PendingBreathMg;
+                        double released=lag.ReleasedWithoutInput(start,1200-full);
+                        row[49]=start;row[50]=released;
+                        row[51]=topped.Body.WaterChangeMg.Value;
+                        row[52]=topped.Body.StoredJ.Value;
+                        row[53]=start-lag.ReleasedWithoutInput(start,831);
+                        row[54]=start-lag.ReleasedWithoutInput(start,832);
+                        if(series.Read(.60)!=end||topped.LeftDebtJ!=0||topped.RightDebtJ!=0||
+                            !NearToe(tail.PendingBreathMg,start-released)||
+                            !NearToe(row[42],row[51]-released)||
+                            !NearToe(row[41],row[52]+.00075*(1200-full)-2*released))
+                            throw new Exception("Recovery after top up");
+                    }
                     rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void CombinedDemandChecks(){
+            var rows=CombinedDemandRows();
+            int different=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int begin=i-i%32;
+                // Batch fit using only predictions from earlier events.
+                double top=.5,bottom=1;
+                for(int j=begin+1;j<i;j++)for(int k=0;k<2;k++){
+                    var earlier=rows[j];double delta=earlier[29+k]-earlier[13+k];
+                    top+=delta*(earlier[15+k]-earlier[13+k]);bottom+=delta*delta;
+                }
+                double weight=Math.Max(0,Math.Min(1,top/bottom));
+                if(!NearToe(r[45],weight)||!NearToe(r[46],(1-weight)*r[13]+weight*r[29])||
+                    !NearToe(r[47],(1-weight)*r[14]+weight*r[30]))throw new Exception("Prediction leaked");
+                for(int j=45;j<r.Length;j++)if(!NearToe(r[j],rows[i%128+i/512*512][j]))
+                    throw new Exception("Frame or side altered estimate");
+                if(r[53]<=.25*r[49]||r[54]>.25*r[49])throw new Exception("Residual water");
+                if(r[34]!=600+Math.Ceiling((4*Math.Min(r[32],r[33])+8*Math.Max(r[32],r[33]))/9))
+                    throw new Exception("Time to full");
+                if(r[39]>r[34])different++;
+            }
+            Check(rows.Length==1024&&rows[31][45]==0&&rows[63][45]==1&&rows[95][45]==0&&
+                NearToe(rows[127][45],.341189911302),
+                "İki tahminin payı tamamlanmış eski hatalardan öğreniliyor, sonucun kendisi payını belirlemiyor");
+            Check(different==1024&&rows[1][39]==821&&rows[68][39]==1008&&rows[1][49]>0,
+                "Sinyaller depoların dolmasını geciktiriyor, depolar dolduğunda solunum etkisi sürebiliyor");
+            var instant=new HeatWaterBalance.RespiratoryLag(.1875,0);
+            var slow=new HeatWaterBalance.RespiratoryLag(.1875,1e18);
+            Check(instant.ReleasedWithoutInput(2,0)==0&&instant.ReleasedWithoutInput(2,1)==2&&
+                NearToe(slow.ReleasedWithoutInput(1e9,1000000000),.9999999995),
+                "Solunum gecikmesi yokken ilk adımda tüm miktar çıkıyor, çok uzun gecikmede küçük akış korunuyor");
+        }
         static void RecentDemandChecks(){
+            CombinedDemandChecks();
             var rows=RecentDemandRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int origin=i%128+i/512*512;

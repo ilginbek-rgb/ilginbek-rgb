@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A mistake can change the next prediction
+
+On event 17 the model expected about 49 new impulses from one foot and received 84. [How much should it trust recent experience?](biology.md#when-should-recent-experience-count-more) The public build now learns that weight from errors in earlier forecasts. On event 19 the new forecast overshot by 36 impulses. Learning from a surprise takes time and can lead to another error.
+
+In the same isolated build we followed [water loss after the energy stores filled](research.md#after-both-stores-refill) and varied the [delay of each branch measurement](research.md#three-measurements-with-separate-delays). These are synthetic inputs. We left the running birds and their choices alone.
+
 ## 30 December 2026 · What if the clue changes again?
 
 In a synthetic pressure series the other foot’s load was a useful clue until event 17. Giving more weight to recent events [helped after one reversal and hurt when the relation kept switching](biology.md#how-long-should-an-earlier-pressure-pattern-count). Neither estimate predicted the first switch.
