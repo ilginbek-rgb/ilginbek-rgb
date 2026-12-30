@@ -362,6 +362,7 @@ namespace Tunek
                 internal double Transfer {
                     get{return Math.Max(0,Math.Min(1,(.03125+cross)/(.0625+square)));}
                 }
+                internal bool Contrasts {get{return square>1e-24;}}
                 internal double WithPrior(double prior){
                     return Math.Max(0,Math.Min(1,(prior+cross)/(1+square)));
                 }
@@ -420,6 +421,39 @@ namespace Tunek
                 comparisons[b.cue]=score;
                 LowerWithCue+=(score.Order<0?1:0)-(prior<0?1:0);
                 LowerWithoutCue+=(score.Order>0?1:0)-(prior>0?1:0);
+            }
+            // One target may keep its association while another ceases
+            // to follow the same sound. Shrink each estimate toward the
+            // existing word forecast until the target has its own evidence.
+            struct TargetUpdate {
+                internal long Key;
+                internal Fit Evidence;
+            }
+            readonly Dictionary<long,Fit> byTarget=new Dictionary<long,Fit>();
+            readonly List<TargetUpdate> updates=new List<TargetUpdate>();
+            double targetLoss;
+            internal long TargetWindows {get;private set;}
+            internal int TargetLinks {get{return byTarget.Count;}}
+            internal double TargetError {get;private set;}
+            internal double SharedError {get;private set;}
+            internal double LastTargetLoss {get;private set;}
+            internal double TargetWeight(int kind){
+                Fit local;byTarget.TryGetValue((long)pendingBatch.cue*Kinds+kind,out local);
+                return local.WithPrior(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own));
+            }
+            void LearnTargets(int n){
+                if(updates.Count!=n)return;
+                LastTargetLoss=targetLoss/n;
+                TargetWindows++;
+                TargetError+=(LastTargetLoss-TargetError)/TargetWindows;
+                SharedError+=(pendingBatch.recentMixLoss/n-SharedError)/TargetWindows;
+                foreach(var u in updates){
+                    // Identical predictions contain no information about
+                    // the weight. Age this link only on its own contrasts.
+                    if(!u.Evidence.Contrasts)continue;
+                    Fit local;byTarget.TryGetValue(u.Key,out local);
+                    local.Learn(u.Evidence,1,Retain);byTarget[u.Key]=local;
+                }
             }
             Batch pendingBatch;
             Fit named,pooled;
@@ -482,6 +516,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
+                updates.Clear();targetLoss=0;
                 CueHistory prior;
                 bool known=byCue.TryGetValue(cue,out prior);
                 double others=known?recentSound.Without(prior.common,Math.Pow(Retain,Windows-prior.last)):
@@ -493,6 +528,10 @@ namespace Tunek
                     soundWeight=sound.Weight,recentWeight=recentSound.Weight};
             }
             internal void Observe(double old,double last,double oldPool,double lastPool,bool? outcome){
+                ObserveTarget(0,old,last,oldPool,lastPool,outcome);
+            }
+            // Called once per distinct eligible detector in a return.
+            internal void ObserveTarget(int kind,double old,double last,double oldPool,double lastPool,bool? outcome){
                 // The fitted denominator depends only on predictions. For
                 // an unknown y, (old-last)*(y-last) is smallest at y=0
                 // when old>=last, and at y=1 for the opposite contrast.
@@ -515,6 +554,11 @@ namespace Tunek
                 pendingBatch.maxCueGap+=outcome.HasValue?(outcome.Value?yes:no):Math.Max(no,yes);
                 if(!outcome.HasValue){pendingBatch.missing++;return;}
                 bool hit=outcome.Value;
+                if(kind>0&&kind<Kinds&&pendingBatch.cue<0){
+                    var u=new TargetUpdate{Key=(long)pendingBatch.cue*Kinds+kind};
+                    targetLoss+=u.Evidence.Include(word,scene,hit,TargetWeight(kind));
+                    updates.Add(u);
+                }
                 // No target can update the forecast for another target in
                 // the same window. Fit the word-blind comparison separately.
                 pendingBatch.oldLoss+=Loss(old,hit);
@@ -551,6 +595,7 @@ namespace Tunek
                     return;
                 }
                 Windows++;
+                LearnTargets(n);
                 LastWeight=pendingBatch.weight;LastLoss=pendingBatch.blendLoss/n;
                 OldError+=(pendingBatch.oldLoss/n-OldError)/Windows;
                 LatestError+=(pendingBatch.lastLoss/n-LatestError)/Windows;
@@ -876,7 +921,7 @@ namespace Tunek
             var old=direct?p.Earlier:p.Recalled;
             if(!old.Valid)return null;
             var blend=direct?DirectBlend:DistantBlend;
-            blend.Observe(old.WithKey,p.Change.WithKey,old.WithoutKey,p.Change.WithoutKey,
+            blend.ObserveTarget(k,old.WithKey,p.Change.WithKey,old.WithoutKey,p.Change.WithoutKey,
                 p.EverSeen&&!p.Confirmed?(bool?)null:p.Confirmed);
             return blend;
         }

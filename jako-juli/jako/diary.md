@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A sound, two possible objects
+
+Suppose an object and its neighbour often appear together. Then one sound starts predicting only the first object. Another predicts only the second. Jako’s new [visual forecast](biology.md#when-two-targets-part-company) can learn both differences. When the objects traded places in our synthetic sequence, the old associations misled the model for eight returns. Frequent swaps made the new forecast slightly worse on average.
+
+The [moving branch calculation](research.md#when-the-branch-supplies-energy) also produced a surprise. A bird can gain speed relative to the room while losing all its closing speed relative to the branch. We tested both changes in a separate build. Neither selects a movement or call.
+
 ## 30 December 2026 · Does a word help predict what comes back?
 
 Two sounds alternate. For A, the model predicts the visual target better when it uses the sound. For B, the scene alone initially does better. Then the pattern changes. With 16 uncertain observations, [the comparison for B](biology.md#one-word-at-a-time) stays open until return 146. A single average would hide the difference.

@@ -933,7 +933,58 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] TargetGainRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(bool mirror in new[]{false,true})for(int mode=0;mode<5;mode++){
+                var m=new SightForecast();double t=1;
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                for(int i=1;i<=128;i++){
+                    int cue=i%2==0?-4:-1;
+                    m.Interrupt();
+                    for(int scene=0;scene<2;scene++){
+                        if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                        for(int k=0;k<4;k++)BlendExample(m,k%2==0?cue:-2,t+=15,scene==0?8:75,k%2==0?3:0);
+                    }
+                    bool first=(cue==-1)^mirror^(mode==2&&i>64||mode==3&&(i-1)/8%2==1);
+                    int a=first||mode==1?2:0,b=!first||mode==1?2:0;
+                    bool hidden=mode==4&&i%4==0;
+                    if(hidden){if(mirror)b=1;else a=1;}
+                    Glimpses(m,ref t,a,b,delayed,cue);
+                    rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
+                        fit.TargetWindows,fit.TargetLinks,fit.TargetError,fit.SharedError,
+                        hidden?-1:fit.LastTargetLoss,hidden?-1:fit.LastRecentTransferLoss});
+                }
+                m.Clear();
+                if(m.DirectBlend.TargetLinks+m.DistantBlend.TargetLinks!=0)throw new Exception("Stale target");
+            }
+            return rows.ToArray();
+        }
+        static void TargetGainChecks(){
+            var rows=TargetGainRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                if(r[8]!=r[4]-(r[3]==4?Math.Floor(r[4]/4):0)||r[9]!=Math.Min(4,2*r[4]))
+                    throw new Exception("Target counts");
+                for(int j=8;j<14;j++)if(!Near(r[j],rows[i%640][j]))throw new Exception("Target order");
+                if(r[4]<=2&&!Near(r[12],r[13]))throw new Exception("New cue used future evidence");
+                if(r[12]<0&&(r[10]!=rows[i-1][10]||r[11]!=rows[i-1][11]))throw new Exception("Partial fit");
+            }
+            Check(rows.Length==5120&&rows[127][10]<rows[127][11]&&rows[2][12]<rows[2][13],
+                "Aynı sözcük iki ayrı hedefi farklı doğrulukla öngörünce ilk tam dönüş sonraki tahmine katkı veriyor");
+            var m=new SightForecast.ReturnBlend();
+            m.Begin(-1);m.ObserveTarget(41,.75,.75,.5,.5,true);m.ObserveTarget(42,.75,.75,.5,.5,null);
+            m.Complete();m.Complete();
+            Check(m.TargetWindows==0&&m.TargetLinks==0,"Eksik hedef varken öteki hedefin ağırlığı da güncellenmiyor");
+            m.Begin(-1);m.ObserveTarget(41,.75,.75,.5,.5,true);m.ObserveTarget(42,.75,.75,.5,.5,false);
+            m.Complete();m.Begin(-1);
+            double diff=m.TargetWeight(41)-m.TargetWeight(42);
+            m.ObserveTarget(41,.5,.5,.5,.5,false);m.Complete();m.Begin(-1);
+            Check(Near(diff,4.0/17)&&Near(diff,m.TargetWeight(41)-m.TargetWeight(42))&&m.TargetLinks==2,
+                "Sözcük ile görüntü aynı olasılığı verince hedefin eski kanıtı yaşlanmıyor");
+        }
         static void CueBoundsChecks(){
+            TargetGainChecks();
             var rows=CueBoundsRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];int yes=0,no=0;

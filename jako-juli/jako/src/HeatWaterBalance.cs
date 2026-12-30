@@ -525,6 +525,31 @@ namespace Tunek
                     CoolingEquivalentMg=Finite(heat/latentJPerMg).Value};
             }
         }
+        // Positive axis points in the closing direction. Assume normal
+        // sticking to a support whose speed U is prescribed. Its impulse
+        // supplies -U*w per kg. Relative dissipation is w*w/2 even if the
+        // bird gains kinetic energy in the stationary frame.
+        internal struct MovingSupportWork {
+            internal double MinDeltaJ,MaxDeltaJ,PeakSpeed;
+            internal double LowSupplyJ,HighSupplyJ;
+            internal ClosingWork Low,High;
+            internal static MovingSupportWork Range(double minPx,double maxPx,double supportMps,
+                double pixelsPerMetre,double heatFraction,double latentJPerMg){
+                Validate(supportMps,"supportMps",true);
+                if(maxPx<minPx)throw new ArgumentOutOfRangeException("maxPx");
+                var low=ClosingWork.At(minPx,pixelsPerMetre,heatFraction,latentJPerMg);
+                var high=ClosingWork.At(maxPx,pixelsPerMetre,heatFraction,latentJPerMg);
+                double a=minPx/pixelsPerMetre,b=maxPx/pixelsPerMetre;
+                double left=Finite(-supportMps*a).Value,right=Finite(-supportMps*b).Value;
+                // Keep the two terms paired at each speed. The maximum
+                // can be strictly inside the interval at zero initial
+                // ground speed. Do not lose that point by testing ends only.
+                double peak=Math.Min(b,Math.Max(a,-supportMps));
+                return new MovingSupportWork{Low=low,High=high,LowSupplyJ=left,HighSupplyJ=right,
+                    MinDeltaJ=Finite(Math.Min(left-low.EnergyJ,right-high.EnergyJ)).Value,
+                    MaxDeltaJ=Finite(-supportMps*peak-.5*peak*peak).Value,PeakSpeed=peak};
+            }
+        }
         // Reconcile one forecast against the ring while its entire
         // interval is still available. Charge arrivals at arrival time.
         // Count spikes crossing the two edges separately from new spikes.

@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When two targets part company
+
+[Each word](#one-word-at-a-time) already has a history. Now the [forecast](src/SightForecast.cs) also learns how much to rely on that word for each visual class. A new combination starts with the shared prediction. If the word repeatedly predicts one class better than the scene alone, that class can give it more weight. A second class can give it less.
+
+![The solid curve rises above the dashed curve at the switch on return 65. It falls back below at 73.](target-reversal.svg)
+
+Each dot shows the average squared error across the two targets on **one return**. The dashed line uses the shared weight. Red dots mark the eight returns when separate weights did worse. The two sounds alternate, so each occurred four times in that stretch.
+
+| 128 synthetic returns | Shared weight | Weight per target |
+|---|---:|---:|
+| Each sound predicts its own target | 0.2563 | 0.1759 |
+| Both targets return together | 0.0654 | 0.0644 |
+| Targets switch after return 64 | 0.2563 | 0.1909 |
+| Targets switch every eight returns | 0.2563 | 0.2597 |
+
+For each target, let `x` be the word forecast minus the scene forecast and `r` the observed outcome minus the scene forecast. We use `(shared weight + Σxr) / (1 + Σx²)`, clipped to [0, 1]. Evidence loses half its weight over four later informative observations of that same pair. This is a modelling choice. Identical predictions leave the local history alone. A single unresolved target withholds the entire update for that comparison. The [panel](src/CareReading.cs) compares the two errors on the same completed returns.
+
+[The Alex Studies, chapter 8](https://ereader.perlego.com/1/book/1812692/14) and [Pepperberg’s experiment](https://pubmed.ncbi.nlm.nih.gov/1395498/) distinguish finding the relevant object from describing it. Our [`-TargetGain` replay](tests/Measure-SightForecast.ps1) tests prediction of detector classes. It cannot establish that the model understands a word or identifies an individual.
+
 ## One word at a time
 
 In [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/), a question identified an object by two features and asked about a third. [Chapter 8 of The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) helped frame a narrower question here. When a familiar scene returns, does including a particular word improve the forecast of a visual target?

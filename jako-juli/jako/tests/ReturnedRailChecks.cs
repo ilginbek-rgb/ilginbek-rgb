@@ -2009,7 +2009,40 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] SupportWorkRows(){
+            var rows=new List<double[]>();var upcoming=ClosingWorkRows();
+            foreach(double u in new[]{-.3,-.15,0,.15})for(int i=0;i<upcoming.Length;i++){
+                var r=upcoming[i];
+                var w=HeatWaterBalance.MovingSupportWork.Range(r[12],r[13],u,1000,.25,2);
+                rows.Add(new[]{i+1.0,u,r[12]/1000,r[13]/1000,w.LowSupplyJ,w.HighSupplyJ,
+                    w.MinDeltaJ,w.MaxDeltaJ,w.PeakSpeed,w.Low.EnergyJ,w.High.EnergyJ,
+                    w.Low.HeatJ,w.High.HeatJ,w.Low.CoolingEquivalentMg,w.High.CoolingEquivalentMg});
+            }
+            return rows.ToArray();
+        }
+        static void SupportWorkChecks(){
+            var rows=SupportWorkRows();int[] gains=new int[4],losses=new int[4];int peaks=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int group=i/4770;
+                if(r[6]>0)gains[group]++;if(r[7]<0)losses[group]++;
+                if(r[8]>r[2]&&r[8]<r[3])peaks++;
+                for(int j=0;j<=8;j++){
+                    double speed=r[2]+(r[3]-r[2])*j/8,before=r[1]+speed;
+                    double diff=(r[1]*r[1]-before*before)*.5;
+                    if(diff<r[6]-1e-12||diff>r[7]+1e-12)throw new Exception("Ground frame bounds");
+                }
+                for(int j=9;j<=14;j++)if(r[j]!=rows[i%4770][j])throw new Exception("Frame heat");
+            }
+            Check(rows.Length==19080&&gains[0]==4770&&gains[1]==1190&&gains[2]+gains[3]==0&&
+                losses[0]==0&&losses[1]==1230&&losses[2]+losses[3]==9540&&peaks==2350,
+                "Hareketli dalın yaptığı iş ile kuşun bağıl hareketinden dağılan enerji ayrı kalıyor");
+            var point=HeatWaterBalance.MovingSupportWork.Range(250,350,-.3,1000,.25,2);
+            Check(Near(point.MaxDeltaJ,.045)&&Near(point.MinDeltaJ,.04375)&&Near(point.PeakSpeed,.3)&&
+                Near(point.LowSupplyJ,.075)&&Near(point.HighSupplyJ,.105),
+                "İlk yer hızı sıfırsa en yüksek enerji artışı iki hız sınırının arasında bulunabiliyor");
+        }
         static void ClosingWorkChecks(){
+            SupportWorkChecks();
             var rows=ClosingWorkRows();int low=0,high=0;
             foreach(var r in rows){
                 if(r[14]>.04)high++;if(r[15]<.04)low++;

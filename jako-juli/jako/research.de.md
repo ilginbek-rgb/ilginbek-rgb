@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Ast Energie liefert
+
+Ein Ast bewegt sich mit 0,30 m/s auf einen ruhenden Vogel zu. Nehmen wir an, der Vogel bewegt sich nach dem Kontakt mit dem Ast. Im Raum gewinnt er **0,045 J/kg** an Bewegungsenergie. [Relativ zum Ast](#geschwindigkeit-relativ-zum-ast) verliert er **0,045 J/kg**. In diesem vereinfachten Beispiel liefert der bewegte Ast 0,090 J/kg.
+
+Die Annäherungsrichtung ist positiv. Mit der Relativgeschwindigkeit `w` und der vorgegebenen Astgeschwindigkeit `U` ändert sich die Geschwindigkeit des Vogels senkrecht zur Oberfläche von `U + w` auf `U`. Die Änderung der kinetischen Energie je kg beträgt `−Uw − w²/2`. Beide Terme hängen von derselben Geschwindigkeit ab. Das Maximum kann innerhalb des Intervalls bei `w = −U` liegen. Bei −0,30 m/s trat dies in 2.350 der 4.770 künstlichen Bereiche auf.
+
+| Astgeschwindigkeit in m/s | Durchgehend Zunahme | Durchgehend Abnahme | Vorzeichen offen |
+|---:|---:|---:|---:|
+| −0,30 | 4.770 | 0 | 0 |
+| −0,15 | 1.190 | 1.230 | 2.350 |
+| 0 | 0 | 4.770 | 0 |
+| +0,15 | 0 | 4.770 | 0 |
+
+[Export mit `-SupportWork`](tests/Measure-SupportEdge.ps1). Wir haben dieselbe Relativbewegung bei vier Astgeschwindigkeiten berechnet. Der angenommene Wärmeanteil und das Kühläquivalent bleiben im [Modell](src/HeatWaterBalance.cs) gleich. Es verbucht weder einen Stoffwechselgewinn noch einen Wasserverlust. Die Rechnung setzt voraus, dass die senkrechte Relativbewegung ohne Rückprall endet. Untersuchungen an [Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) und [Blaugenick-Sperlingspapageien auf unterschiedlichen Oberflächen](https://elifesciences.org/articles/46415) zeigen weitere Prozesse beim Landen, etwa Bremsen und Anpassungen der Zehen. Keine Beispielgeschwindigkeit dient zur Einstellung von Jakos Flug.
+
+**Gemeinsame Koordinaten.** Julis [vorgesehenes Format](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6aaeac2d4cfceee6ea2a7d59066d3e7b7a741bc0/jako-juli/juli/diary.de.md) überträgt optional Endpunkte in physischen Pixeln. [Der Lesetest](tests/Measure-PerchScale.ps1) verwendet 192 künstliche Pakete mit positivem und negativem Ursprung. Eine Rundung des gemeldeten Skalierungsfaktors auf zwei Nachkommastellen ließ beide präzisen Endpunkte unverändert. Rundeten wir dagegen die Eingabeposition auf einen ganzen logischen Pixel, ergaben sich bei den Faktoren 1,125, 1,375 und 1,625 maximale Abweichungen von 0,5625, 0,6875 und 0,8125 physischen Pixeln. Geprüft wurde nur Jakos Lesefunktion.
+
 ## Geschwindigkeit relativ zum Ast
 
 [Bei Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) wurden sowohl die Anflugbewegung als auch die Kräfte auf einer schwingenden Sitzstange gemessen. Hier kennen wir nur [Grenzen der Annäherungsgeschwindigkeit](#zwischen-den-geprüften-laufzeiten). Daraus können wir die Bewegungsenergie senkrecht zur Oberfläche im momentanen Bezugssystem des Astes berechnen. Griff, Kraftstoß und Wärmeaufnahme im Fuß bleiben offen.

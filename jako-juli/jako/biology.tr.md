@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı ses ve iki farklı hedef
+
+[Her sözcüğün](#her-sözcük-için-ayrı-karşılaştırma) zaten bir geçmişi vardı. [Tahmin modeli](src/SightForecast.cs) şimdi her görsel sınıf için o sözcüğe ne kadar güvenebileceğini de öğreniyor. Yeni bir eşleşme ortak tahminle başlıyor. Sözcük, sınıflardan birinin belireceğini tek başına görüntüden daha iyi öngördükçe o sınıf için ağırlığı artabiliyor. Diğer sınıf için aynı sözcüğün ağırlığı azalabiliyor.
+
+![Kesintisiz çizgi 65. dönüşte eşleşmeler değişince kesikli çizginin üstüne çıkıyor. 73. dönüşte tekrar altına iniyor.](target-reversal.svg)
+
+Her nokta **tek bir dönüşte** iki hedefin karesel hatalarının ortalamasını gösteriyor. Kesikli çizgi ortak ağırlığı kullanan tahmine ait. Kırmızı noktalar ayrı ağırlıkların daha fazla hataya yol açtığı sekiz dönüşü gösteriyor. Sesler sırayla geldiği için bu sürede her biri dört kez duyuldu.
+
+| 128 yapay dönüş | Ortak ağırlık | Hedefe özgü ağırlık |
+|---|---:|---:|
+| Her ses kendi hedefini öngörüyor | 0,2563 | 0,1759 |
+| İki hedef birlikte dönüyor | 0,0654 | 0,0644 |
+| Eşleşmeler 64. dönüşten sonra değişiyor | 0,2563 | 0,1909 |
+| Eşleşmeler sekiz dönüşte bir değişiyor | 0,2563 | 0,2597 |
+
+Her hedefte sözcüklü tahminden yalnız görüntüye dayalı tahmini çıkarıp `x` değerini buluyoruz. Gözlenen sonuçtan aynı görüntü tahminini çıkarınca `r` değerini elde ediyoruz. Yeni ağırlık için `(ortak ağırlık + Σxr) / (1 + Σx²)` sonucunu 0 ile 1 arasında tutuyoruz. Aynı eşleşmeye ilişkin dört yeni ayırt edici gözlemden sonra önceki kanıtın ağırlığını yarıya indirmeyi seçtik. İki tahmin aynıysa yerel geçmiş korunuyor. Tek bir hedef bile belirsiz kalsa o karşılaştırmada hiçbir hedefin ağırlığı güncellenmiyor. [Panel](src/CareReading.cs) iki hatayı aynı tamamlanmış dönüşlerde karşılaştırıyor.
+
+[The Alex Studies’in 8. bölümü](https://ereader.perlego.com/1/book/1812692/14) ve [Pepperberg’in deneyi](https://pubmed.ncbi.nlm.nih.gov/1395498/) ilgili nesneyi bulmakla onu tarif etmeyi ayırıyor. [`-TargetGain` ölçümü](tests/Measure-SightForecast.ps1) hangi görsel sınıfın algılanacağını tahmin etme becerisini sınıyor. Bu sonuç sözcüğün anlaşıldığını veya belirli bir bireyin tanındığını kanıtlamıyor.
+
 ## Her sözcük için ayrı karşılaştırma
 
 [Pepperberg’in Alex ile yaptığı çalışmada](https://pubmed.ncbi.nlm.nih.gov/1395498/) soru, nesneyi iki özelliğiyle tarif ediyor ve üçüncü bir özelliğini soruyordu. [The Alex Studies’in 8. bölümünden](https://ereader.perlego.com/1/book/1812692/14) yola çıkarak daha dar bir soru sorduk. Tanıdık bir sahne yeniden göründüğünde belirli bir sözcüğü hesaba katmak görsel hedefin belireceğini tahmin etmeye yardımcı oluyor mu?

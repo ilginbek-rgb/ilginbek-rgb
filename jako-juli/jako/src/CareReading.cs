@@ -342,6 +342,9 @@ namespace Tunek
             if(m.CueCount>0)note+=string.Format(Tr,
                 "\n{0} · Görsel tahmin hatası {1} sözcükte sesle daha düşük, {2} sözcükte yalnız görüntüyle daha düşük, {3} sözcükte ayrım yok.",
                 label,m.LowerWithCue,m.LowerWithoutCue,m.CueCount-m.LowerWithCue-m.LowerWithoutCue);
+            if(m.TargetWindows>0)note+=string.Format(Tr,
+                "\n{0} · {1} tam dönüşte görsel tahmin hatası · Hedef başına öğrenilen ağırlıkla {2:0.0000} · Ortak ağırlıkla {3:0.0000}",
+                label,m.TargetWindows,m.TargetError,m.SharedError);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+

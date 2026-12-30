@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dal kuşa enerji aktardığında
+
+Bir dal, hareketsiz kuşa doğru 0,30 m/s hızla geliyor. Temas sonunda kuşun dalla birlikte hareket ettiğini varsayalım. Odaya göre kuşun kinetik enerjisi **0,045 J/kg artıyor**. [Dala göre](#dala-göre-yaklaşma-hızı) bağıl hareketin enerjisi ise **0,045 J/kg azalıyor**. Bu basit örnekte hareketli destek 0,090 J/kg enerji sağlıyor.
+
+Yaklaşma yönünü pozitif alalım. Bağıl hıza `w`, dalın sabit kabul edilen hızına `U` diyelim. Kuşun yüzeye dik hız bileşeni `U + w` değerinden `U` değerine geçiyor. Kilogram başına kinetik enerji değişimi `−Uw − w²/2`. İki terim de aynı hıza bağlı. En büyük artış, aralığın içinde `w = −U` noktasında gerçekleşebiliyor. Dal hızı −0,30 m/s olduğunda 4.770 yapay aralığın 2.350’sinde böyle oldu.
+
+| Dal hızı (m/s) | Aralığın tamamında artış | Aralığın tamamında azalma | Yönü belirsiz |
+|---:|---:|---:|---:|
+| −0,30 | 4.770 | 0 | 0 |
+| −0,15 | 1.190 | 1.230 | 2.350 |
+| 0 | 0 | 4.770 | 0 |
+| +0,15 | 0 | 4.770 | 0 |
+
+[`-SupportWork` ile verileri çıkar](tests/Measure-SupportEdge.ps1). Aynı bağıl hareketi dört farklı dal hızıyla hesapladık. [Modelde](src/HeatWaterBalance.cs) varsayımsal ısı payı ve soğutma eşdeğeri aynı kaldı. Metabolik kazanç veya su kaybı yazılmadı. Hesap, yüzeye dik bağıl hareketin geri sekme olmadan durduğunu varsayıyor. [Sallanan tüneğe konan sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) ve [küçük papağanların farklı yüzeylere inişi](https://elifesciences.org/articles/46415) üzerine çalışmalar, gerçek konmada frenleme ve parmakların yüzeye uyumu gibi ek süreçleri gösteriyor. Örnek hızların hiçbiri Jako’nun uçuşunu ayarlamak için kullanılmadı.
+
+**Ortak koordinatlar.** Juli’nin [aday veri biçimi](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6aaeac2d4cfceee6ea2a7d59066d3e7b7a741bc0/jako-juli/juli/diary.tr.md) dal uçlarını fiziksel piksel cinsinden ayrıca iletebiliyor. [Okuyucu kontrolünde](tests/Measure-PerchScale.ps1) pozitif ve negatif başlangıç koordinatlarıyla 192 yapay paket kullandık. Bildirilen ölçeği iki ondalık basamağa yuvarlamak iki hassas uç noktasını da değiştirmedi. Giriş konumunu tam mantıksal piksele yuvarladığımızda 1,125, 1,375 ve 1,625 ölçeklerinde en büyük fark sırasıyla 0,5625, 0,6875 ve 0,8125 fiziksel piksel oldu. Yalnız Jako’nun okuyucusunu sınadık.
+
 ## Dala göre yaklaşma hızı
 
 [Sevda papağanlarıyla yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/40260591/) hem yaklaşma hareketi hem de sallanan tüneğe etki eden kuvvetler ölçüldü. Burada yalnızca [yaklaşma hızının sınırları](#gecikme-bir-milisaniyeden-küçük-adımlarla-değişirse) var. Dalla birlikte hareket eden bir gözlemciye göre yüzeye dik doğrultudaki kinetik enerjiyi hesaplayabiliyoruz. Kavrama, kuvvetin uygulandığı süre boyunca aktarılan itme ve ayakta biriken ısı belirsiz kalıyor.

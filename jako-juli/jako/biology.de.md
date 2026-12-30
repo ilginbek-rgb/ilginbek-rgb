@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn zwei Ziele sich trennen
+
+[Jedes Wort](#jedes-wort-einzeln-betrachten) hat bereits eine eigene Vorgeschichte. Jetzt lernt das [Modell](src/SightForecast.cs) zusätzlich für jede visuelle Klasse, wie sehr es sich auf dieses Wort verlassen kann. Eine neue Kombination beginnt mit der gemeinsamen Vorhersage. Wenn das Wort eine Klasse wiederholt besser vorhersagt als die Szene allein, kann sein Gewicht für diese Klasse steigen. Für die andere Klasse kann es sinken.
+
+![Die durchgezogene Kurve steigt beim Wechsel in Durchgang 65 über die gestrichelte Linie und fällt in Durchgang 73 wieder darunter.](target-reversal.svg)
+
+Jeder Punkt zeigt den mittleren quadratischen Fehler für beide Ziele bei **einer einzigen Rückkehr**. Die gestrichelte Linie verwendet das gemeinsame Gewicht. Die roten Punkte markieren die acht Rückkehrereignisse, bei denen getrennte Gewichte schlechter abschnitten. Die beiden Laute wechselten sich ab, jeder kam in dieser Zeit viermal vor.
+
+| 128 künstliche Durchgänge | Gemeinsames Gewicht | Gewicht je Ziel |
+|---|---:|---:|
+| Jeder Laut sagt sein eigenes Ziel voraus | 0,2563 | 0,1759 |
+| Beide Ziele kehren gemeinsam zurück | 0,0654 | 0,0644 |
+| Wechsel nach Durchgang 64 | 0,2563 | 0,1909 |
+| Wechsel alle acht Durchgänge | 0,2563 | 0,2597 |
+
+Für jedes Ziel ziehen wir die Vorhersage aus der Szene allein von zwei Werten ab. Aus der Vorhersage mit Wort ergibt sich so `x`, aus dem beobachteten Ergebnis `r`. Das Gewicht berechnen wir als `(gemeinsames Gewicht + Σxr) / (1 + Σx²)`, begrenzt auf 0 bis 1. Im Modell halbiert sich der Einfluss alter Daten nach vier weiteren aussagekräftigen Beobachtungen derselben Kombination. Bei identischen Vorhersagen bleibt die lokale Vorgeschichte unverändert. Schon ein einziges ungewisses Ziel setzt die Aktualisierung für diesen Vergleich aus. [Die Anzeige](src/CareReading.cs) vergleicht beide Fehler für dieselben vollständig beobachteten Durchgänge.
+
+[Kapitel 8 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) und [Pepperbergs Experiment](https://pubmed.ncbi.nlm.nih.gov/1395498/) unterscheiden die Auswahl des passenden Gegenstands von seiner Beschreibung. [Der Test mit `-TargetGain`](tests/Measure-SightForecast.ps1) prüft die Vorhersage visueller Klassen. Er belegt weder Wortverständnis noch individuelles Wiedererkennen.
+
 ## Jedes Wort einzeln betrachten
 
 In [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/1395498/) beschrieb eine Frage den gesuchten Gegenstand anhand zweier Merkmale und fragte nach einem dritten. Aus [Kapitel 8 von The Alex Studies](https://ereader.perlego.com/1/book/1812692/14) haben wir eine engere Frage abgeleitet. Verbessert ein bestimmtes Wort die Vorhersage eines visuellen Ziels, wenn eine vertraute Szene wiederkehrt?

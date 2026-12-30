@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the branch supplies energy
+
+A branch moves toward a stationary bird at 0.30 m/s. Imagine the bird ends up moving with it. The bird gains **0.045 J/kg** in the room. In the [branch frame](#speed-relative-to-the-branch), it loses **0.045 J/kg** of relative motion. The moving support supplies 0.090 J/kg in this simplified example.
+
+Take the closing direction as positive. Call the relative speed `w` and the prescribed branch speed `U`. The bird’s normal speed changes from `U + w` to `U`. Its change in kinetic energy per kg is `−Uw − w²/2`. Both terms depend on the same speed. The maximum can occur inside the interval at `w = −U`. This happened in 2,350 of 4,770 synthetic ranges at −0.30 m/s.
+
+| Branch speed in m/s | Gain throughout | Loss throughout | Sign uncertain |
+|---:|---:|---:|---:|
+| −0.30 | 4,770 | 0 | 0 |
+| −0.15 | 1,190 | 1,230 | 2,350 |
+| 0 | 0 | 4,770 | 0 |
+| +0.15 | 0 | 4,770 | 0 |
+
+[Export with `-SupportWork`](tests/Measure-SupportEdge.ps1). We reused the same relative motion under four changes of reference speed. The [model](src/HeatWaterBalance.cs) keeps the hypothetical heat share and cooling equivalent unchanged. It books no metabolic income or water loss. The calculation assumes full normal arrest with no rebound. [Lovebirds on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) and [Pacific parrotlets on different surfaces](https://elifesciences.org/articles/46415) illustrate how much more real landings involve, including braking and toe adjustments. None of the example speeds calibrates Jako’s flight.
+
+**Shared coordinates.** Juli’s [candidate format](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/6aaeac2d4cfceee6ea2a7d59066d3e7b7a741bc0/jako-juli/juli/diary.md#L36-L41) sends optional endpoints in physical pixels. [The reader check](tests/Measure-PerchScale.ps1) uses 192 synthetic packets with positive and negative origins. Rounding the scale metadata to two decimals left both precise endpoints unchanged. At scales 1.125, 1.375 and 1.625, rounding the input position to a whole logical pixel instead gave maximum differences of 0.5625, 0.6875 and 0.8125 physical pixels. We tested Jako’s reader only.
+
 ## Speed relative to the branch
 
 [Lovebird experiments](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded both approach motion and forces on a swinging perch. Here we have only [bounds on closing speed](#between-the-tested-delays). We can estimate kinetic energy in the direction normal to the support, in its instantaneous frame. We cannot infer grip, impulse or heat deposited in a foot.

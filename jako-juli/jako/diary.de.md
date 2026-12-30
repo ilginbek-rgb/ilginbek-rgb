@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein Laut, zwei mögliche Objekte
+
+Zwei Gegenstände treten oft gemeinsam auf. Dann folgt auf einen Laut nur noch der erste, auf den anderen nur noch der zweite. Jakos neue [visuelle Vorhersage](biology.de.md#wenn-zwei-ziele-sich-trennen) kann beide Zuordnungen lernen. Als wir die Zuordnung in der künstlichen Folge umkehrten, führten die alten Verbindungen das Modell acht Wiederkehren lang in die Irre. Bei häufigen Wechseln war die neue Vorhersage im Mittel etwas schlechter.
+
+Auch die [Rechnung zum bewegten Ast](research.de.md#wenn-der-ast-energie-liefert) ergab eine Überraschung. Ein Vogel kann im Raum schneller werden, während seine Annäherungsgeschwindigkeit relativ zum Ast auf null sinkt. Beide Arbeiten liefen in einer separaten Version. Sie geben weder Bewegungen noch Rufe vor.
+
 ## 30. Dezember 2026 · Hilft ein Wort bei der Vorhersage, was wieder auftaucht?
 
 Zwei Laute wechseln sich ab. Bei A sagt das Modell das visuelle Ziel besser voraus, wenn es den Laut berücksichtigt. Bei B ist zunächst die Szene allein aussagekräftiger. Dann ändert sich das Muster. Wegen 16 unklarer Beobachtungen bleibt [der Vergleich für B](biology.de.md#jedes-wort-einzeln-betrachten) bis zur 146. Rückkehr offen. Ein einziger Mittelwert würde den Unterschied verdecken.

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="379" viewBox="0 0 968 379" role="img" aria-labelledby="heading">
+  <title id="heading">Synthetic reversal at return 65. The new estimate has higher squared error than the shared estimate for returns 65 through 72, then lower error from return 73.</title>
+  <rect width="968" height="379" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <rect x="211" y="35" width="240" height="291" fill="#fae6d9" rx="4"/>
+    <text x="58" y="331" text-anchor="end" font-size="16" fill="#18364c">0.15</text>
+    <path d="M66 325 H931" stroke="#cfdbdc"/>
+    <text x="58" y="275" text-anchor="end" font-size="16" fill="#18364c">0.20</text>
+    <path d="M66 269 H931" stroke="#cfdbdc"/>
+    <text x="58" y="219" text-anchor="end" font-size="16" fill="#18364c">0.25</text>
+    <path d="M66 213 H931" stroke="#cfdbdc"/>
+    <text x="58" y="163" text-anchor="end" font-size="16" fill="#18364c">0.30</text>
+    <path d="M66 157 H931" stroke="#cfdbdc"/>
+    <text x="58" y="107" text-anchor="end" font-size="16" fill="#18364c">0.35</text>
+    <path d="M66 101 H931" stroke="#cfdbdc"/>
+    <text x="58" y="51" text-anchor="end" font-size="16" fill="#18364c">0.40</text>
+    <path d="M66 45 H931" stroke="#cfdbdc"/>
+    <path d="M76 206.6L106 206.7L136 206.7L166 206.7L196 206.7L226 206.7L256 206.7L286 206.7L316 206.7L346 206.7L376 206.7L406 206.7L436 206.7L466 206.7L496 206.7L526 206.7L556 206.7L586 206.7L616 206.7L646 206.7L676 206.7L706 206.7L736 206.7L766 206.7L796 206.7L826 206.7L856 206.7L886 206.7L916 206.7" stroke="#18364c" stroke-width="2.8" stroke-dasharray="7 5" fill="none"/>
+    <path d="M76 300.7L106 300.8L136 300.8L166 300.8L196 300.8L226 82.8L256 82.8L286 116.6L316 116.6L346 143.2L376 143.2L406 179.4L436 179.4L466 210.1L496 210.1L526 234.6L556 234.6L586 254.3L616 254.3L646 268.4L676 268.4L706 274L736 274L766 278.7L796 278.7L826 282.5L856 282.5L886 285.6L916 285.6" stroke="#00665f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <circle cx="76" cy="300.7" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="76" y="356" text-anchor="middle" font-size="18" fill="#18364c">60</text>
+    <circle cx="106" cy="300.8" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="136" cy="300.8" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="166" cy="300.8" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="196" cy="300.8" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="226" cy="82.8" r="6" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <text x="226" y="356" text-anchor="middle" font-size="18" fill="#a72d0f" font-weight="bold">65</text>
+    <circle cx="256" cy="82.8" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="286" cy="116.6" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="316" cy="116.6" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <text x="316" y="356" text-anchor="middle" font-size="18" fill="#18364c">68</text>
+    <circle cx="346" cy="143.2" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="376" cy="143.2" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="406" cy="179.4" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="436" cy="179.4" r="4.7" fill="#a72d0f" stroke="#fff" stroke-width="1"/>
+    <circle cx="466" cy="210.1" r="6" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="466" y="356" text-anchor="middle" font-size="18" fill="#00665f" font-weight="bold">73</text>
+    <circle cx="496" cy="210.1" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="526" cy="234.6" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="556" cy="234.6" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="556" y="356" text-anchor="middle" font-size="18" fill="#18364c">76</text>
+    <circle cx="586" cy="254.3" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="616" cy="254.3" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="646" cy="268.4" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="676" cy="268.4" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="676" y="356" text-anchor="middle" font-size="18" fill="#18364c">80</text>
+    <circle cx="706" cy="274" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="736" cy="274" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="766" cy="278.7" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="796" cy="278.7" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="796" y="356" text-anchor="middle" font-size="18" fill="#18364c">84</text>
+    <circle cx="826" cy="282.5" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="856" cy="282.5" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="886" cy="285.6" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <circle cx="916" cy="285.6" r="4.7" fill="#00665f" stroke="#fff" stroke-width="1"/>
+    <text x="916" y="356" text-anchor="middle" font-size="18" fill="#18364c">88</text>
+    <text x="228" y="61" text-anchor="middle" font-size="16" fill="#a72d0f" font-weight="bold">0.3663</text>
+    <text x="474" y="236" text-anchor="middle" font-size="16" fill="#00665f" font-weight="bold">0.2526</text>
+    <text x="913" y="191" text-anchor="end" font-size="16" fill="#18364c" font-weight="bold">0.2556</text>
+    <text x="910" y="316" text-anchor="end" font-size="16" fill="#00665f" font-weight="bold">0.1852</text>
+  </g>
+</svg>

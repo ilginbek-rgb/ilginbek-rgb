@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir ses, iki olası nesne
+
+İki nesne sık sık birlikte görünüyor. Sonra bir sesin ardından yalnızca birinci nesne, diğer sesin ardından yalnızca ikincisi görünmeye başlıyor. Jako’nun yeni [görsel tahmin modeli](biology.tr.md#aynı-ses-ve-iki-farklı-hedef) bu ayrımı öğrenebiliyor. Yapay dizide eşleşmeleri tersine çevirdiğimizde eski bağlantılar sekiz dönüş boyunca modeli yanılttı. Eşleşmeler sık değiştiğinde yeni tahminin ortalama hatası biraz daha yüksek çıktı.
+
+[Hareketli dal hesabında](research.tr.md#dal-kuşa-enerji-aktardığında) kuşun dala göre yaklaşma hızı sıfıra inerken odaya göre hızının artabildiğini gördük. Her iki çalışmayı da ayrı derlemede yürüttük. Jako’nun hareket ve seslenme kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Bir sözcük yeniden neyin görüneceğini tahmin etmeye yardımcı oluyor mu?
 
 İki ses sırayla duyuluyor. Model A sesini hesaba kattığında görsel hedefi daha iyi tahmin ediyor. B için başlangıçta yalnız görüntüyle yapılan tahmin daha başarılı. Sonra örüntü değişiyor. 16 gözlem belirsiz kaldığı için [B sesinin katkısı](biology.tr.md#her-sözcük-için-ayrı-karşılaştırma) ancak 146. dönüşte belirginleşiyor. Tek bir ortalama bu farkı gizlerdi.
