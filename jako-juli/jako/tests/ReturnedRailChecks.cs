@@ -2679,6 +2679,15 @@ namespace Tunek
                             early+=pads.RawFoot(t,0,channel).RelayPulses;
                         if(early!=p.FixedRelays||p.FixedCost>p.Actual||p.WithRelays<p.FixedCost)
                             throw new Exception("Resolved relays");
+                        int emitted=0,fourth=0;
+                        for(int c=0;c<3;c++){
+                            emitted+=pads.RawFoot(p.Start+1,0,c).Emitted;
+                            if(p.Start+4<=p.Onset+32)
+                                fourth+=pads.RawFoot(p.Start+4,0,c).RelayPulses;
+                        }
+                        if(emitted<p.MinSent||emitted>p.MaxSent||fourth<p.MinFourth||fourth>p.MaxFourth||
+                           p.MinimumCost>p.Actual||p.WithBounds<p.MinimumCost||
+                           p.IncludesFourth!=(p.Start+4<=p.Onset+32))throw new Exception("Burst bounds");
                     }
                     double energy=p.Actual*ReserveUnit/.75;
                     if(nextPressure){
@@ -2696,7 +2705,9 @@ namespace Tunek
                             p.Pressure.HasValue?p.Pressure.Value.WithPressure:0,
                             timing.PressureCompared,timing.BeforeMse,timing.BiasMse,timing.PressureMse,
                             p.FixedRelays,p.FixedCost,p.ExpectedRelays,p.WithRelays,timing.Compared,
-                            timing.CalibratedMse,timing.WithRelaysMse});
+                            timing.CalibratedMse,timing.WithRelaysMse,
+                            p.MinSent,p.MaxSent,p.ExpectedSent,p.MinFourth,p.MaxFourth,p.ExpectedFourth,
+                            p.MinimumCost,p.WithBounds,timing.BoundedMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -2994,7 +3005,21 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void ShortWindowChecks(){
+            int verified=0;
+            for(int left=1;left<=5;left++){
+                var p=new HeatWaterBalance.BurstTiming.Estimate{
+                    Onset=50,Start=82-left,Incoming=1,FixedRelays=2,MinSent=3
+                };
+                if(left>=4)p.MinFourth=1;
+                if(p.FirstPrice!=(left>=4?3:1)||p.MinimumCost!=(left>=4?12.5:6))
+                    throw new Exception("Short window");
+                verified++;
+            }
+            Check(verified==5,"Son üç adımda çıkan sinyalin maliyeti var, daha sonra ulaşması aynı aralığa yazılmıyor");
+        }
         static void EarlyRelayChecks(){
+            ShortWindowChecks();
             var random=new Random(4716);
             int snapshots=0,simultaneous=0;
             foreach(bool coupled in new[]{false,true}){
@@ -3071,14 +3096,15 @@ namespace Tunek
             int samples=0;long seen=0;
             double e0=0,e1=0,e2=0;
             int pairs=0,shortened=0,resolved=0;
-            double original=0,revised=0;
+            double original=0,revised=0,bounded=0;
+            int one=0,changed=0;
             double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
             int n=0,lower=0,higher=0;
             foreach(var r in PressureClockRows()){
                 if(r[3]==1){
                     x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;
                     weight=cross=target=squared=rhs=e0=e1=e2=0;samples=0;seen=0;
-                    original=revised=0;pairs=0;
+                    original=revised=bounded=0;pairs=0;
                 }
                 if(r[26]>0){
                     double current=r[27]+.5*(r[36]-r[38]);
@@ -3091,6 +3117,20 @@ namespace Tunek
                     pairs++;
                     if(r[40]!=pairs||!Near(r[41],original/pairs)||!Near(r[42],revised/pairs))
                         throw new Exception("Relay scores");
+                    bool reached=r[7]-r[6]<=28;
+                    if(!reached&&(r[46]!=0||r[47]!=0||r[48]!=0))throw new Exception("Too late");
+                    double price=reached?3:1;
+                    double rest=current-price*r[45]-.5*r[48];
+                    double estimate=rest+price*Math.Min(r[44],Math.Max(r[43],r[45]))+
+                        .5*Math.Min(r[47],Math.Max(r[46],r[48]));
+                    bounded+=(estimate-r[28])*(estimate-r[28]);
+                    if(!Near(r[49],r[37]+price*r[43]+.5*r[46])||!Near(r[50],estimate)||
+                       !Near(r[51],bounded/pairs))throw new Exception("Bounded prediction");
+                    if(!Near(current,estimate))changed++;
+                    if(r[7]-r[6]==31&&r[43]==r[44]){
+                        if(!Near(estimate,r[28]))throw new Exception("Final tick");
+                        one++;
+                    }
                 }
                 if(r[29]>=0){
                     if(r[24]!=1||r[26]==0||r[9]==0||r[29]!=samples)throw new Exception("Pressure cue");
@@ -3126,6 +3166,8 @@ namespace Tunek
                 }
                 n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
             }
+            Check(one>0&&changed>0,
+                "Hareketli dalda son adımın sinyal sayısı kesinleşirse tahmin ölçümle uyuşuyor");
             Check(shortened>0&&resolved>0,
                 "Röle hesabı yalnız son tarihe kadar bilinen atımları değiştiriyor ve aynı örneklerde ölçülüyor");
             Check(seen>0,"Beklenen basınç ile sinyal maliyeti arasındaki bağ, yalnız biten örneklerle ayrı hesapta doğrulandı");

@@ -922,11 +922,20 @@ namespace Tunek
                 internal int FixedRelays;
                 internal double ExpectedRelays,WithRelays;
                 internal double FixedCost {get{return 2*Incoming+.5*FixedRelays;}}
+                internal int MinSent,MaxSent,MinFourth,MaxFourth;
+                internal double ExpectedSent,ExpectedFourth,WithBounds;
+                // Even if the arrival falls outside the window, the
+                // emission itself is still charged inside it.
+                internal bool IncludesFourth {get{return Age<LastEmission;}}
+                internal double FirstPrice {get{return IncludesFourth?3:1;}}
+                internal double MinimumCost {get{return FixedCost+FirstPrice*MinSent+.5*MinFourth;}}
                 internal int Age {get{return (int)(Start-Onset);}}
             }
             sealed class Profile {
                 readonly long[] emissions=new long[Span],relays=new long[Span];
                 long count;
+                internal double Sent(int age){return emissions[age];}
+                internal double Fourth(int age){return age<LastEmission?relays[age+PlantarAfferents.DelayMs]:0;}
                 internal double EarlyRelays(int age){
                     double total=0;
                     for(int i=age;i<Math.Min(Span,age+PlantarAfferents.DelayMs);i++)total+=relays[i];
@@ -1050,35 +1059,52 @@ namespace Tunek
             internal double UniformMse {get;private set;}
             internal double TimedMse {get;private set;}
             internal double WithRelaysMse {get;private set;}
+            internal double BoundedMse {get;private set;}
             internal void Interrupt(){Pending=Last=null;}
+            // Use the very same pooling and lag weights for every term
+            // removed from the historical prediction.
+            static double Blend(Estimate p,double sum,double hits){
+                if(p.Examples==0)return 0;
+                double pooled=sum/p.Examples;
+                if(p.Matching==0||p.Examples==p.Matching)return pooled;
+                double other=(sum-hits)/(p.Examples-p.Matching);
+                return pooled+p.LagShare*((hits+other)/(p.Matching+1)-pooled);
+            }
+            static double Limit(double estimate,int low,int high){
+                return Math.Max(low,Math.Min(high,estimate));
+            }
             internal void Open(PlantarAfferents pads,int foot,long onset,bool loaded){
                 var p=new Estimate{Generation=pads.Generation,Onset=onset,Start=pads.ElapsedMs,Loaded=loaded};
                 var prefix=pads.Committed(foot,Math.Min(Span-p.Age,PlantarAfferents.DelayMs)).Value;
                 p.Incoming=prefix.Arrivals;p.FixedRelays=prefix.Pulses;
                 var group=groups[loaded?1:0];
                 double total=group.Forecast(ref p);
-                double early=group.EarlyRelays(p.Age);
-                double pooled=p.Examples>0?early/p.Examples:0,conditional=pooled;
                 p.ByLag=p.Timed;
                 p.PressureLag=pads.PressureLag(onset,foot);
-                if(p.PressureLag.HasValue){
-                    var local=lagHistory[LagIndex(p)];
-                    if(local!=null){
-                        local.Refine(ref p,total);
-                        if(p.Matching>0&&p.Matching<p.Examples){
-                            double hits=local.EarlyRelays(p.Age);
-                            conditional=(hits+(early-hits)/(p.Examples-p.Matching))/(p.Matching+1);
-                        }
-                    }
-                }
+                var local=p.PressureLag.HasValue?lagHistory[LagIndex(p)]:null;
+                if(local!=null)local.Refine(ref p,total);
                 var fit=calibration[loaded?1:0];
                 p.LagShare=fit.Share;
                 p.Calibrated=fit.Predict(p.Timed,p.ByLag);
                 // Replace only the historical relay term that is already
                 // determined by the queue and membranes at delivery. New
                 // emissions in these same ticks are still unknown.
-                p.ExpectedRelays=fit.Predict(pooled,conditional);
+                p.ExpectedRelays=Blend(p,group.EarlyRelays(p.Age),local==null?0:local.EarlyRelays(p.Age));
                 p.WithRelays=Math.Max(p.FixedCost,p.Calibrated+.5*(p.FixedRelays-p.ExpectedRelays));
+                // The next input is unknown. Its two limits bound the first
+                // emissions and the relay response when they arrive. Later
+                // resets may diverge, so no later terms are constrained.
+                var range=pads.FourthStep(foot).Value;
+                p.MinSent=range.MinArrivals;p.MaxSent=range.MaxArrivals;
+                p.ExpectedSent=Blend(p,group.Sent(p.Age),local==null?0:local.Sent(p.Age));
+                if(p.IncludesFourth){
+                    p.MinFourth=range.MinPulses;p.MaxFourth=range.MaxPulses;
+                    p.ExpectedFourth=Blend(p,group.Fourth(p.Age),local==null?0:local.Fourth(p.Age));
+                }
+                double sent=Limit(p.ExpectedSent,p.MinSent,p.MaxSent);
+                double fourth=Limit(p.ExpectedFourth,p.MinFourth,p.MaxFourth);
+                p.WithBounds=Math.Max(p.MinimumCost,p.WithRelays+
+                    p.FirstPrice*(sent-p.ExpectedSent)+.5*(fourth-p.ExpectedFourth));
                 Pending=p;
             }
             internal void Advance(PlantarAfferents pads,int foot){
@@ -1099,6 +1125,8 @@ namespace Tunek
                     CalibratedMse+=(d*d-CalibratedMse)/Compared;
                     double error=p.Actual-p.WithRelays;
                     WithRelaysMse+=(error*error-WithRelaysMse)/Compared;
+                    double bounded=p.Actual-p.WithBounds;
+                    BoundedMse+=(bounded*bounded-BoundedMse)/Compared;
                     EqualMse+=(e*e-EqualMse)/Compared;
                     // Scale by the modeled cost of one emission and its
                     // arrival. Never bill the prediction to the body.

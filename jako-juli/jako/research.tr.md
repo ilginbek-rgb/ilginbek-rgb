@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Alt sınır tahmini ne zaman iyileştiriyor?
+
+Ayrı bir doğrulama derlemesinde [dal](tests/Measure-SupportEdge.ps1) veya [basınç örnekleri](tests/Measure-PressurePoints.ps1) betiğini `-ChecksFolder <derleme> -BoundedCost` ile çalıştırın. Süre, artış kanalının ilk röle atımından 32 ms sonra biter. Sonraki adımda çıkan her sinyal bir birim tutar. Dördüncü adım süreye sığıyorsa varış için iki, o adımdaki her röle atımı için yarım birim eklenir. Yoldaki sinyallerin varışı ve önceki röle atımları birer kez sayılır.
+
+Tablo `CostExamples > 0` olan satırlarda ortalama kare hatayı sinyal biriminin karesiyle gösteriyor. İlk düzeltme `WithRelays` tahminini en az `MinimumCost` olacak kadar yükseltiyor. `WithBounds` ise beklenen çıkış sayısı ile dördüncü adımdaki röle atımı sayısını ayrı ayrı sınırlıyor. Geçmiş örneklerin ağırlıkları ve sonraki adımların tahmini korunuyor. [801. temasta](biology.tr.md#üç-sinyal-ve-ardından-iki-atım) ilerisi için yüksek kalan beklentinin toplamı nasıl bozduğu görülebilir.
+
+| Girdi | Tahmin | Önceki | Yalnız alt sınır | Ayrı bileşenler | Denemede öğrenilen |
+|---|---:|---:|---:|---:|---:|
+| Dal · 0,375 ms | 7308 | 8,051 | 6,808 | 6,350 | 6,358 |
+| Dal · 0,875 ms | 7326 | 2,256 | 1,594 | 2,100 | 1,443 |
+| 1 ms | 318 | 97,993 | 97,437 | 103,502 | 95,709 |
+| 4 ms | 315 | 108,938 | 108,594 | 111,556 | 107,945 |
+| 8 ms | 311 | 102,560 | 100,704 | 100,032 | 100,519 |
+| 16 ms | 271 | 93,348 | 91,881 | 86,982 | 87,797 |
+| Temaslar arasında | 1221 | 98,338 | 97,340 | 98,503 | 95,955 |
+| Temas sırasında | 264 | 96,859 | 91,640 | 84,088 | 84,525 |
+| Ek · 2 ms | 317 | 101,783 | 101,512 | 108,568 | 102,233 |
+| Ek · 6 ms | 311 | 116,326 | 114,664 | 106,496 | 107,627 |
+| Ek · 12 ms | 289 | 104,189 | 97,097 | 90,508 | 91,943 |
+
+Hareketli dalda önceki tahminlerin 583'ü alt sınırın altında kaldı. İki düzeltme de hesap gereği bunu önlüyor. Tüm dal örneklerinde ortalama kare hata 5,150'den yalnızca alt sınırla 4,198'e, ayrı bileşenlerle 4,222'ye indi. Bileşenleri düzeltmek 18 dizinin 14'ünde işe yaradı. 0,875 ms kaymayla artan sırada sunulan üç dizinin tamamında hata büyüdü.
+
+[Ayrı karşılaştırmayı](tests/Compare-SignalBounds.ps1) dal için `-ChecksFolder <derleme>` ile çalıştırın. Altı örnekleme düzeni için `-Points`, son üç satır için `-AdditionalRates` ekleyin. Betik iki düzeltmeyi başlangıçta eşit ağırlıkla birleştiriyor. Ardından üç birimlik bir ölçek kullanarak ağırlıkları [önceki hatalardan](src/ForecastCalibration.cs) öğreniyor. Her dizide baştan başlayan hesap, ilk atımda basınç bulunmasına ve yeni iki alt sınırdan en az birinin pozitif olmasına göre ayrılıyor. Her örneğin hatası öğrenmeden önce hesaplanıyor.
+
+İlk sekiz satırda dört seçeneği karşılaştırdıktan sonra bu gruplamayı seçtik. Sonradan eklenen aralıklarda birleşik tahmin 6 ve 12 ms'de önceki tahminden daha iyi, 2 ms'de daha kötü çıktı. *The Alex Studies* ve [Pepperberg'in Alex ile yaptığı göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımı izleyerek değişen koşulları ayrı gösterdik. Aynı basınç eğrilerini yeniden kullanan bu karşılaştırma zamanlamaya duyarlılığı ölçüyor. Bir kuşun kavram öğrenmesi hakkında sonuç vermiyor.
+
 ## Veri geldiğinde maliyetin ne kadarı kesindi?
 
 [Hesap](src/HeatWaterBalance.cs) ilk artış atımından 32 ms sonra sona eriyor. Yoldaki sinyaller ve röle hücrelerinin durumu, sonraki üç adımda hangi sinyallerin ulaşacağını ve rölelerin kaç kez ateşleyeceğini belirliyor. Daha az süre kaldıysa yalnızca o kadarını hesaplıyoruz. Bu sırada yeni sinyallerin üretilmesi de enerji gerektirebilir. Eski tahmindeki ağırlıkları koruyarak yalnızca bu kısa aralıkta beklenen röle atımlarının payını değiştiriyoruz.

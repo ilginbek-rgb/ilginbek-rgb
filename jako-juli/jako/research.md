@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When does a tighter bound help?
+
+Run [the branch](tests/Measure-SupportEdge.ps1) or [point sample](tests/Measure-PressurePoints.ps1) script with `-ChecksFolder <build> -BoundedCost` in an isolated checks build. The deadline stays 32 ms after the first rising channel relay pulse. An emission at the next tick costs one unit. Count another two for its arrival and half a unit per relay pulse at the fourth tick only if that tick falls within the window. Existing arrivals and earlier relay pulses are counted once.
+
+For rows with `CostExamples > 0`, the table gives mean squared error in signal units squared. The floor only raises `WithRelays` to at least `MinimumCost`. The component estimate `WithBounds` limits the expected counts for emissions and fourth tick pulses separately. It preserves the original history weights and later terms. [Contact 801](biology.md#three-signals-and-two-later-pulses) shows the risk when later terms still anticipate more activity.
+
+| Input | Scored | Earlier | Floor only | Components | Learned in replay |
+|---|---:|---:|---:|---:|---:|
+| Branch · 0.375 ms | 7308 | 8.051 | 6.808 | 6.350 | 6.358 |
+| Branch · 0.875 ms | 7326 | 2.256 | 1.594 | 2.100 | 1.443 |
+| 1 ms | 318 | 97.993 | 97.437 | 103.502 | 95.709 |
+| 4 ms | 315 | 108.938 | 108.594 | 111.556 | 107.945 |
+| 8 ms | 311 | 102.560 | 100.704 | 100.032 | 100.519 |
+| 16 ms | 271 | 93.348 | 91.881 | 86.982 | 87.797 |
+| Between contacts | 1221 | 98.338 | 97.340 | 98.503 | 95.955 |
+| Within contacts | 264 | 96.859 | 91.640 | 84.088 | 84.525 |
+| Added · 2 ms | 317 | 101.783 | 101.512 | 108.568 | 102.233 |
+| Added · 6 ms | 311 | 116.326 | 114.664 | 106.496 | 107.627 |
+| Added · 12 ms | 289 | 104.189 | 97.097 | 90.508 | 91.943 |
+
+On the moving branch, 583 earlier forecasts fell below the minimum. Both corrections prevent this by construction. The pooled error fell from 5.150 to 4.198 with the floor alone and to 4.222 with the component correction. The latter helped in 14 of 18 sequences. All three ascending sequences at 0.875 ms got worse.
+
+The [separate comparison](tests/Compare-SignalBounds.ps1) runs with `-ChecksFolder <build>` for branches, `-Points` for the six sampling schedules or `-AdditionalRates` for the last three rows. It blends the two corrections using [past errors](src/ForecastCalibration.cs), starting halfway with a scale of three units. Weights reset per sequence and vary with pressure at onset and whether either new lower count is positive. Each outcome is scored before learning.
+
+We chose this grouping after comparing four variants on the first eight rows. In the three added schedules the blend improved on the earlier forecast at 6 and 12 ms and lost at 2 ms. Following the distinction in *The Alex Studies* and [Pepperberg's relative size study with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/), we report changed conditions separately. These schedules reuse the same pressure shapes. They test sensitivity to timing and say nothing about concept learning in a bird.
+
 ## How much was already decided at delivery?
 
 [The estimate](src/HeatWaterBalance.cs) keeps the deadline 32 ms after the first rising pulse. For the next three ticks, or fewer if the deadline is closer, the signals in transit and the relay states determine the arrivals and relay pulses. New emissions can still cost energy during those ticks. We replace just the earlier estimate of these relay pulses, using the same weights that went into the original forecast.

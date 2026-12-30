@@ -1,5 +1,7 @@
 # Synthetic point samples only, using the default tissue path in an isolated build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Cadence,[switch]$PressureCost,[switch]$RelayCost,[switch]$BoundedCost,[switch]$AdditionalRates)
+if ($AdditionalRates) { $BoundedCost = $true }
+if ($BoundedCost) { $RelayCost = $true }
 if ($RelayCost) { $PressureCost = $true }
 if ($PressureCost) { $Cadence = $true }
 $ErrorActionPreference = 'Stop'
@@ -14,7 +16,8 @@ $zero = [double[]]::new(24)
 # Replay each triangle at each cadence. Sample the curve at the point,
 # without treating internal 1 ms interpolation as another observation.
 $rates = 1,4,8,16
-$plans = if ($Cadence) { 0..5 } else { 0..3 }
+# Additional fixed intervals reuse the shapes, each with a fresh history.
+$plans = if ($AdditionalRates) { 6..8 } elseif ($Cadence) { 0..5 } else { 0..3 }
 foreach ($plan in $plans) {
     $stream = [Activator]::CreateInstance($foot,$true)
     $state = $memory.Invoke($stream,@(0))
@@ -28,7 +31,8 @@ foreach ($plan in $plans) {
     $count = if ($plan -eq 4) { 1536 } else { 384 }
     for ($position=0; $position -lt $count; $position++) {
         $i = $position % 384
-        $spacing = if ($plan -lt 4) { $rates[$plan] }
+        $spacing = if ($plan -ge 6) { @(2,6,12)[$plan-6] }
+            elseif ($plan -lt 4) { $rates[$plan] }
             elseif ($plan -eq 4) { $rates[($i+[int][Math]::Floor($position/384))%4] }
             else { 1 }
         $duration = 9 + (($i * 13) % 34)
@@ -105,6 +109,17 @@ foreach ($plan in $plans) {
                     $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null)
                 }
             }
+        }
+        if ($BoundedCost) {
+            $reached = $null -ne $cost -and $row.CostStart-$row.CostOnset -le 28
+            foreach ($name in 'MinSent','MaxSent','ExpectedSent','MinFourth','MaxFourth','ExpectedFourth','WithBounds') {
+                $known = $name -in 'MinSent','MaxSent','MinFourth','MaxFourth' -or $row.CostExamples
+                $row[$name] = if ($null -ne $cost -and $known -and ($reached -or $name -notlike '*Fourth')) {
+                    $cost.GetType().GetField($name,$flags).GetValue($cost)
+                }
+            }
+            $row.MinimumCost = if ($null -ne $cost) { $cost.GetType().GetProperty('MinimumCost',$flags).GetValue($cost,$null) }
+            $row.BoundedMse = if ($row.CostCompared) { $timing.GetType().GetProperty('BoundedMse',$flags).GetValue($timing,$null) }
         }
         [pscustomobject]$row
     }

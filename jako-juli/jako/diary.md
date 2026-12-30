@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Three signals before the next reading
+
+At 21 ms the model had yet to receive the next pressure reading. In [one simulated landing](biology.md#three-signals-and-two-later-pulses) it could already predict that three sensory signals would leave the foot at 22 ms. Those signals and their arrival would cost at least nine units. The final count was ten.
+
+That certainty can mislead. Correcting just the first few milliseconds raised this forecast from 10.27 to 17.12. We [compared the errors across 18 moving branch sequences](research.md#when-does-a-tighter-bound-help) and tried letting earlier misses determine how much to trust a correction. That last step runs only in the comparison script. The public observation panel compares the first two forecasts. The live session and all movement decisions stayed untouched.
+
 ## 30 December 2026 · A final pulse after the foot let go
 
 In [a simulated landing](biology.md#one-pulse-after-contact) the toe had already left the branch. At 21 ms the queue was empty. Yet the model could tell that a relay cell would fire at 24 ms. Earlier signals had left enough activity at the synapses.

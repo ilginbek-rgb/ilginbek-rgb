@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Drei Signale vor dem nächsten Messwert
+
+Bei [einer simulierten Landung](biology.de.md#drei-signale-und-zwei-spätere-impulse) fehlte nach 21 ms noch der nächste Druckwert. Dennoch konnte das Modell schon vorhersagen, dass der Fuß bei 22 ms drei sensorische Signale aussenden würde. Für Aussendung und Ankunft standen mindestens neun Einheiten fest. Am Ende waren es zehn.
+
+Die Korrektur der ersten Millisekunden hob die Gesamtprognose in diesem Fall von 10,27 auf 17,12. Wir [verglichen die Fehler in 18 Folgen auf dem bewegten Ast](research.de.md#wann-hilft-eine-engere-grenze). Dann ließen wir frühere Fehler bestimmen, wie stark die Korrektur zählt. Dieser letzte Schritt läuft nur im Vergleichsskript. Die Anzeige im öffentlichen Quellcode vergleicht die Fehler der ersten beiden Prognosen. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Ein letzter Impuls nach dem Loslassen
 
 Bei [einer simulierten Landung](biology.de.md#ein-impuls-nach-dem-kontakt) hatte die Zehe den Ast bereits verlassen. Nach 21 ms war kein Signal mehr unterwegs. Trotzdem konnte das Modell berechnen, dass eine Relaiszelle bei 24 ms feuern würde. Die Wirkung früherer Signale an den Synapsen reichte dafür aus.

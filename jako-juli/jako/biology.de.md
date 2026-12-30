@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Signale und zwei spätere Impulse
+
+![Aufgelaufene Kosten von 21 bis 32 ms. Das Aussenden dreier Signale kostet drei Einheiten, ihre Ankunft weitere sechs. Zwei spätere Impulse bringen die Summe auf zehn.](bounded-cost.svg)
+
+Bei [Kontakt 801](tests/Measure-SupportEdge.ps1) mit 0,875 ms Versatz, Reihenfolge 2 und Zyklus 2 erreichen drei Zellen selbst beim kleinsten möglichen Folgedruck nach 22 ms die Schwelle. Die türkisen Stufen zeigen, was bei 21 ms bereits feststand. Noch war kein Signal unterwegs, doch die drei neuen Signale würden bei 25 ms eintreffen. Orange markiert die beiden Impulse der Schaltzellen bei 26 und 29 ms in diesem Durchlauf.
+
+[Das Fußmodell](src/PlantarAfferents.cs) prüft für jeden Zehenballen null und maximalen Druck. Mit steigendem Druck nehmen die Antworten der Kanäle für anhaltenden und zunehmenden Druck zu. Die Antwort des Kanals für nachlassenden Druck nimmt ab. Die einzelnen Grenzen ergeben zusammen einen konservativen Bereich für die nächsten Signale. Frühere Eingänge bestimmen den Zustand der Schaltzelle bis zu deren Ankunft. Danach können unterschiedliche Zeitpunkte der Rücksetzung den Verlauf ändern.
+
+In die [Energie-, Wärme- und Wasserbilanz](src/HeatWaterBalance.cs) gehen nur eingetretene Ereignisse ein. Der Ausgleich von zehn Einheiten erfordert hier 0,003255 J/kg. Nach der Erholung beträgt die Wärmeänderung +0,002035 J/kg und die Wasseränderung −0,000203 mg/kg. Zeitkonstanten und Umrechnungen sind Modellannahmen.
+
+[Blaugenick-Sperlingspapageien passten beim Aufsetzen die Bewegung von Zehen und Krallen an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). Weitere Arbeiten untersuchten [durch Berührung ausgelöste Ströme im Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/), [die Summation in Hörneuronen von Küken](https://pubmed.ncbi.nlm.nih.gov/7983529/) und [Verdunstung und Stoffwechsel zweier australischer Papageienarten bei Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/). Keine dieser Studien liefert Zeitverlauf oder Kosten eines sensorischen Impulses im Fuß eines Graupapageis.
+
 ## Ein Impuls nach dem Kontakt
 
 ![Bei 18 ms ist der Druck null. Bei 19 ms kommen drei Signale an. Während der synaptische Einfluss abklingt, überschreitet die Relaiszelle bei 24 ms die Schwelle.](relay-window.svg)

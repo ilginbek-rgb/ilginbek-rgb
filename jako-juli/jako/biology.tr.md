@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Üç sinyal ve ardından iki atım
+
+![21 ile 32. milisaniye arasında biriken maliyet. Üç sinyalin çıkışı üç, varışı altı birim tutuyor. Sonraki iki atımla toplam ona ulaşıyor.](bounded-cost.svg)
+
+[801. temasta](tests/Measure-SupportEdge.ps1) zaman kayması 0,875 ms, sıra 2 ve döngü 2. Bir sonraki basınç en düşük düzeyde bile olsa üç hücre 22. milisaniyede eşiğe ulaşıyor. Turkuaz basamaklar 21. milisaniyede kesin olan kısmı gösteriyor. O sırada yolda sinyal yoktu, ancak üç yeni sinyalin 25. milisaniyede ulaşacağı belliydi. Turuncu basamaklar bu örnekte 26. ve 29. milisaniyelerde oluşan iki röle atımını gösteriyor.
+
+[Ayak modeli](src/PlantarAfferents.cs) her parmak yastığında sıfır ve tam basıncı ayrı ayrı hesaplıyor. Basınç arttıkça sürekli basınç ve artış kanallarının yanıtı güçleniyor, azalma kanalının yanıtı zayıflıyor. Kanalların ayrı sınırları bir sonraki sinyal sayısını dıştan sınırlıyor. Bu sinyaller röleye ulaşana kadar hücrenin başlangıç durumunu önceki sinyaller belirliyor. Sonraki adımlarda hücrelerin farklı anlarda sıfırlanması sonucu değiştirebiliyor.
+
+[Enerji, ısı ve su dengesine](src/HeatWaterBalance.cs) yalnızca gerçekleşen olaylar giriyor. Bu örnekte on birimi yerine koymak için 0,003255 J/kg gerekiyor. Toparlanma sonunda ısı değişimi +0,002035 J/kg, su değişimi −0,000203 mg/kg. Zaman sabitleri ve dönüşüm katsayıları simülasyona ait varsayımlar.
+
+[Pasifik papağancıkları dala değdiklerinde parmak ve pençe hareketlerini yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). Başka çalışmalarda [ördek gagasında dokunmayla oluşan akımlar](https://pubmed.ncbi.nlm.nih.gov/36607222/), [civcivlerin işitme nöronlarında sinyallerin birikmesi](https://pubmed.ncbi.nlm.nih.gov/7983529/) ve [iki Avustralya papağanı türünde sıcak altında buharlaşma ve metabolizma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ölçüldü. Bu çalışmalar Afrika grisinin ayağındaki tek bir duyu sinyalinin süresini veya maliyetini vermiyor.
+
 ## Temas bittikten sonra gelen atım
 
 ![18. milisaniyede basınç sıfır. 19. milisaniyede üç sinyal ulaşıyor. Sinaptik girdi azalırken röle 24. milisaniyede eşiği aşıyor.](relay-window.svg)

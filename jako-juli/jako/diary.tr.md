@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yeni ölçüm gelmeden üç sinyal
+
+[Bir iniş örneğinde](biology.tr.md#üç-sinyal-ve-ardından-iki-atım) model, 21. milisaniyede bir sonraki basınç ölçümünü henüz almamıştı. Yine de 22. milisaniyede ayaktan üç sinyal çıkacağını hesaplayabiliyordu. Sinyallerin çıkışı ve varışı en az dokuz birim tutacaktı. Toplam maliyet on birim oldu.
+
+İlk birkaç milisaniyeyi daha iyi hesaplayınca toplam tahmin bu kez 10,27'den 17,12'ye çıktı. [Hareketli dalda 18 diziyi karşılaştırdık](research.tr.md#alt-sınır-tahmini-ne-zaman-iyileştiriyor). Ardından düzeltmeye ne kadar güvenileceğini önceki hatalardan öğrenmeyi denedik. Bu son yöntem yalnızca karşılaştırma betiğinde çalışıyor. Açık kaynaktaki izleme paneli ilk iki tahminin hatalarını gösteriyor. Canlı oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Ayak dalı bıraktıktan sonra bir atım daha
 
 [Simülasyondaki bir inişte](biology.tr.md#temas-bittikten-sonra-gelen-atım) parmak daldan ayrılmıştı. 21. milisaniyede yolda sinyal kalmamıştı. Yine de model bir röle hücresinin 24. milisaniyede ateşleyeceğini hesaplayabildi. Önceki sinyallerin sinapslarda bıraktığı etki buna yetti.

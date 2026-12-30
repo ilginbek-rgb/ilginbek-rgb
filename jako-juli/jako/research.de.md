@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann hilft eine engere Grenze?
+
+Für einen getrennten Prüflauf das Skript für [Äste](tests/Measure-SupportEdge.ps1) oder [einzelne Druckmessungen](tests/Measure-PressurePoints.ps1) mit `-ChecksFolder <Build> -BoundedCost` ausführen. Die Frist endet 32 ms nach dem ersten Impuls der Schaltzelle im Kanal für Druckanstieg. Ein im nächsten Schritt ausgesandtes Signal kostet eine Einheit. Nur wenn der vierte Schritt in die Frist fällt, kommen zwei Einheiten für die Ankunft und eine halbe je Impuls der Schaltzellen in diesem Schritt hinzu. Bereits unterwegs befindliche Signale und frühere Impulse werden jeweils einmal berücksichtigt.
+
+Die Tabelle zeigt den mittleren quadratischen Fehler in quadrierten Signaleinheiten für Zeilen mit `CostExamples > 0`. Die erste Korrektur hebt `WithRelays` mindestens auf `MinimumCost` an. `WithBounds` begrenzt die erwartete Zahl der Aussendungen und die Impulse im vierten Schritt einzeln. Die Gewichte früherer Beobachtungen und die Schätzung der späteren Beiträge bleiben erhalten. [Kontakt 801](biology.de.md#drei-signale-und-zwei-spätere-impulse) zeigt, wie eine zu hohe Erwartung für den Rest die Summe verzerrt.
+
+| Eingang | Prognosen | Bisher | Nur Untergrenze | Einzelbeiträge | Im Test gelernt |
+|---|---:|---:|---:|---:|---:|
+| Ast · 0,375 ms | 7308 | 8,051 | 6,808 | 6,350 | 6,358 |
+| Ast · 0,875 ms | 7326 | 2,256 | 1,594 | 2,100 | 1,443 |
+| 1 ms | 318 | 97,993 | 97,437 | 103,502 | 95,709 |
+| 4 ms | 315 | 108,938 | 108,594 | 111,556 | 107,945 |
+| 8 ms | 311 | 102,560 | 100,704 | 100,032 | 100,519 |
+| 16 ms | 271 | 93,348 | 91,881 | 86,982 | 87,797 |
+| Zwischen Kontakten | 1221 | 98,338 | 97,340 | 98,503 | 95,955 |
+| Während des Kontakts | 264 | 96,859 | 91,640 | 84,088 | 84,525 |
+| Zusätzlich · 2 ms | 317 | 101,783 | 101,512 | 108,568 | 102,233 |
+| Zusätzlich · 6 ms | 311 | 116,326 | 114,664 | 106,496 | 107,627 |
+| Zusätzlich · 12 ms | 289 | 104,189 | 97,097 | 90,508 | 91,943 |
+
+Beim bewegten Ast unterschritten 583 bisherige Prognosen die Untergrenze. Beide Korrekturen schließen das rechnerisch aus. Über alle Astfolgen sank der Fehler von 5,150 auf 4,198 mit der Untergrenze allein und auf 4,222 mit einzeln korrigierten Beiträgen. Letztere halfen in 14 von 18 Folgen. Alle drei aufsteigend geordneten Folgen bei 0,875 ms Versatz verschlechterten sich.
+
+Für den [getrennten Vergleich](tests/Compare-SignalBounds.ps1) genügt bei Ästen `-ChecksFolder <Build>`. Für die sechs Messfolgen kommt `-Points` hinzu, für die letzten drei Zeilen `-AdditionalRates`. Das Skript gewichtet die Korrekturen anfangs gleich und lernt aus [früheren Fehlern](src/ForecastCalibration.cs) mit einer Skala von drei Einheiten. Die Gewichte beginnen mit jeder Folge neu. Sie hängen davon ab, ob beim ersten Impuls Druck anlag und ob mindestens eine der beiden neuen Untergrenzen positiv ist. Die Bewertung geht dem Lernen voraus.
+
+Wir wählten diese Gruppierung nach einem Vergleich von vier Varianten an den ersten acht Zeilen. Bei den zusätzlichen Intervallen verbesserte die Mischung die bisherige Prognose bei 6 und 12 ms und verschlechterte sie bei 2 ms. Wie in *The Alex Studies* und [Pepperbergs Untersuchung relativer Größe mit Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) weisen wir veränderte Bedingungen getrennt aus. Die Messfolgen verwenden dieselben Druckverläufe erneut. Sie prüfen die Empfindlichkeit gegenüber dem Messzeitpunkt und erlauben keine Aussage über das Begriffslernen eines Vogels.
+
 ## Welche Kosten standen beim Dateneingang schon fest?
 
 [Die Rechnung](src/HeatWaterBalance.cs) endet 32 ms nach dem ersten Impuls für steigenden Druck. Die bereits unterwegs befindlichen Signale und der Zustand der Relaiszellen bestimmen die Ankünfte und Relaisimpulse der nächsten drei Schritte. Bleibt weniger Zeit, zählt nur der Rest. Neue Impulse können währenddessen weitere Energie kosten. Wir ersetzen ausschließlich den erwarteten Beitrag der Relaisimpulse in diesem kurzen Abschnitt und verwenden die Gewichte der ursprünglichen Schätzung.

@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three signals and two later pulses
+
+![Cumulative cost from 21 to 32 ms. Three signals cost three units at 22 ms. Their arrivals add six at 25 ms. Two later pulses bring the total to ten.](bounded-cost.svg)
+
+In [contact 801](tests/Measure-SupportEdge.ps1) at offset 0.875 ms, order 2, cycle 2, three cells reach threshold at 22 ms even with the smallest possible next input. The turquoise steps show what was already certain at 21 ms. The queue was empty, yet those three signals would arrive at 25 ms. Two relay pulses followed at 26 and 29 ms in this replay, in orange.
+
+[The foot model](src/PlantarAfferents.cs) checks zero and full pressure at each pad. Sustained and rising responses increase with pressure, while the falling response decreases. Their separate limits give a conservative range for the next emissions. By the time these reach the relay, earlier arrivals have already determined its starting state. Beyond that tick, different resets can change the outcome.
+
+Only observed events affect the [energy, heat and water balance](src/HeatWaterBalance.cs). In this example ten units require 0.003255 J/kg to replenish. After recovery the heat change is +0.002035 J/kg and water changes by −0.000203 mg/kg. The time constants and conversions are simulation assumptions.
+
+[Pacific parrotlets adjusted their toes and claws on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). Other experiments measured [touch currents in duck bills](https://pubmed.ncbi.nlm.nih.gov/36607222/), [summation in chick auditory neurons](https://pubmed.ncbi.nlm.nih.gov/7983529/) and [evaporation and metabolism in two Australian parrots under heat stress](https://pubmed.ncbi.nlm.nih.gov/29440360/). None establishes the timing or cost of a sensory pulse in an African grey foot.
+
 ## One pulse after contact
 
 ![Pressure is zero at 18 ms. Three signals arrive at 19 ms. At 24 ms the relay crosses threshold as the synaptic input declines.](relay-window.svg)
