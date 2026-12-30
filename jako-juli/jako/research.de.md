@@ -14,6 +14,44 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welche Rolle spielt das letzte Ergebnis?
+
+[Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) und [Alex’ Übertragung von Größenurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, neue Kombinationen schon beim ersten Auftreten zu bewerten. In unserer [einfacheren Aufgabe](src/SightForecast.cs) nutzt eine Prognose nur die Szene. Die andere überträgt, was ein Laut andernorts vorhergesagt hat. Welche Quelle war bisher verlässlicher?
+
+Ein Modell nimmt an, dass dieselbe Quelle verlässlicher bleibt. Ein zweites erlaubt einen einmaligen Wechsel. Beide sagen das Ergebnis vor der Aktualisierung voraus. In jedem Durchgang ergibt ein anderer Laut eine übertragene Prognose von 3/4. Die Szene allein ergibt 1/2. Die Tabelle zeigt das Gewicht der Übertragung **vor dem dritten Durchgang**.
+
+| Erste zwei Ergebnisse | Stabil | Ein Wechsel möglich |
+|---|---:|---:|
+| Erschienen, ausgeblieben | 0,429 | 0,391 |
+| Ausgeblieben, erschienen | 0,429 | 0,529 |
+| Zweimal erschienen | 0,692 | 0,614 |
+
+Für eine durchgehend stabile Beziehung setzten wir anfangs die Wahrscheinlichkeit 1/2 an. Ein Wechsel nach Beobachtung k erhält 1/(2k(k+1)). Vier laufende Werte erfassen beide Quellen vor und nach einem möglichen Wechsel. Alle Ziele einer Beobachtung tragen gemeinsam zu einer Aktualisierung bei.
+
+Bei allen 64 Folgen aus sechs Ergebnissen schnitt das zweite Modell 37 Mal besser und 27 Mal schlechter ab. Der mittlere quadratische Fehler war insgesamt etwas höher, 0,26389 gegenüber 0,26354. [768 Messwerte mit `-Order` ausgeben](tests/Measure-SightForecast.ps1). Jede Folge umfasst sechs Schritte und wird mit einer und mit zwei Zielklassen geprüft. Beide Modelle dienen dem Vergleich und steuern keine Handlung.
+
+## Wenn die Richtung unklar bleibt
+
+[Untersuchungen an landenden Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) gaben den Anstoß, die Geschwindigkeit nahe einem Umkehrpunkt zu untersuchen. Der [separate Geometrietest](tests/ReturnedRailChecks.cs) prüft, ob die Astbewegung im ganzen Bildintervall beim Eintritt in den Radius von 40 px eine eindeutige Richtung hat.
+
+Die Abstände müssen auch nach Berücksichtigung der Rundung beider Positionen auf beiden Achsen auf verschiedenen Seiten der Grenze liegen. Jede Dreiergruppe von Astpositionen aus den letzten 75 ms liefert für Anfang und Ende des Bildintervalls jeweils einen Bereich möglicher Geschwindigkeiten. Wir bilden die Schnittmengen. Bei einer Parabel ändert sich die Geschwindigkeit linear. Beide Enden müssen dasselbe eindeutige Vorzeichen ergeben.
+
+| Raster | Richtung belegt | Eintritt unklar | Richtung im Intervall unklar |
+|---|---:|---:|---:|
+| Volle Präzision | 202 | 0 | 86 |
+| 1/256 px | 202 | 0 | 86 |
+| 1/64 px | 198 | 0 | 90 |
+| 1/16 px | 150 | 12 | 126 |
+| 1/4 px | 4 | 64 | 220 |
+
+[1.440 Messungen für fünf Raster mit `-Direction` ausgeben](tests/Measure-SupportEdge.ps1). Alle ausgegebenen Vorzeichen stimmten auf diesen künstlichen Bahnen mit der unabhängigen Referenz überein. Leere Felder bedeuten Ungewissheit. Die Rechnung setzt synchrone Messungen in gleichen Zeitabständen und einen einzigen Grenzübertritt voraus. Sie beeinflusst die Flugsteuerung nicht.
+
+## Wo ein Bruchteil verschwinden kann
+
+Unter Windows rechnet [Julis Sender](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/app.ts#L464-L468) die [beiden Astenden](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/logic/habitat.ts#L244-L275) mit `dipToScreenPoint` um. In der [festgelegten Electron-Version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/package.json#L25) rundet der [Eingabekonverter](https://github.com/electron/electron/blob/v45.6.2/shell/common/gin_converters/gfx_converter.cc#L26-L44) beide Koordinaten auf ganze Zahlen, **bevor** die [Umrechnung für den Windows-Bildschirm](https://github.com/electron/electron/blob/v45.6.2/shell/browser/api/electron_api_screen.cc#L165-L189) erfolgt. [Jako liest Zahlenwerte](src/NeighbourHabitat.cs#L197-L204), kann aber einen verlorenen Bruchteil nicht rekonstruieren.
+
+[Die Rechnung zur Eingaberundung](tests/Measure-PerchRounding.ps1) verwendet eine Auslenkung von einem geräteunabhängigen Pixel (DIP), beide Richtungen und 16 Startversätze. Von 512 Bewegungen verschwinden 384, die übrigen 128 ergeben Schritte von einer Einheit. So wird aus 600 → 600,4375 → 600,75 die Folge 600 → 600 → 601. Das Beispiel prüft nur die Eingaberundung. Die tatsächlichen Astpositionen und die Bildschirmskalierung bleiben offen.
+
 ## Wann hilft ein Laut in einer neuen Umgebung?
 
 [Alex’ Übertragung relativer Größenurteile](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 1 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) regen dazu an, neue Kombinationen vor jeder Übung zu bewerten. Unsere Frage ist enger gefasst. Lässt sich mit einem vertrauten Laut besser vorhersagen, ob ein Objekt erscheint, als allein anhand der Szene?

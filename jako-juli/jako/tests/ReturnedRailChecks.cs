@@ -109,19 +109,49 @@ namespace Tunek
                 if(t<=1.5||t>=1.7)throw new ArgumentOutOfRangeException("t");
                 return Drift+Peak*(200*(1.6-t));
             }
-            static Point Read(Point p,bool rounded){
-                return rounded?new Point(Math.Round(p.X*4)/4,Math.Round(p.Y*4)/4):p;
+            // Uniform synchronous samples of a quadratic support trajectory.
+            // Every three samples bound its derivative under bounded rounding.
+            // Intersect those necessary intervals at each end of the final
+            // frame. The derivative is linear throughout that frame.
+            internal static int Direction(List<Point> supports,int hz,double grid){
+                int m=hz*75/1000,last=supports.Count-1;
+                if(m<2||m>12||m*1000!=hz*75||last<m||!(grid>=0))return 0;
+                int sign=0;
+                for(int t=-1;t<=0;t++){
+                    double low=double.NegativeInfinity,high=double.PositiveInfinity;
+                    for(int i=-m;i<=-2;i++)for(int j=i+1;j<0;j++)for(int k=j+1;k<=0;k++){
+                        double a=hz*(double)(2*t-j-k)/((i-j)*(i-k));
+                        double b=hz*(double)(2*t-i-k)/((j-i)*(j-k));
+                        double c=-a-b;
+                        double x=supports[last+k].X;
+                        double speed=a*(supports[last+i].X-x)+b*(supports[last+j].X-x);
+                        double radius=.5*grid*(Math.Abs(a)+Math.Abs(b)+Math.Abs(c))+1e-7;
+                        low=Math.Max(low,speed-radius);
+                        high=Math.Min(high,speed+radius);
+                    }
+                    if(!(low<=high))return 0;
+                    int endpoint=low>0?1:high<0?-1:0;
+                    if(endpoint==0||t==0&&endpoint!=sign)return 0;
+                    sign=endpoint;
+                }
+                return sign;
+            }
+            static Point Read(Point p,double grid){
+                return grid==0?p:new Point(Math.Round(p.X/grid)*grid,Math.Round(p.Y/grid)*grid);
             }
             internal double[] Estimate(int hz,int quarter,bool rounded){
+                return Estimate(hz,quarter,rounded?.25:0,false);
+            }
+            internal double[] Estimate(int hz,int quarter,double grid,bool bound){
                 int stride=640/hz;
                 var samples=new List<Point>();
                 var supports=new List<Point>();
                 var left=new Vector();
                 for(int j=quarter*stride/4;j<BirdPath.Length;j+=stride){
                     double time=1.5+j/640.0;
-                    var centre=Read(Support(time),rounded);
+                    var centre=Read(Support(time),grid);
                     supports.Add(centre);
-                    var right=Read(BirdPath[j],rounded)-centre;
+                    var right=Read(BirdPath[j],grid)-centre;
                     samples.Add((Point)right);
                     if(left.Length>40&&right.Length<=40){
                         var step=right-left;
@@ -133,8 +163,15 @@ namespace Tunek
                         var towards=-(left+step*hi)/40;
                         var fit=GateVelocity(samples,hz,75,hi);
                         if(!fit.HasValue)throw new Exception("Short relative track");
+                        // Both positions are rounded in two axes. A single
+                        // crossing on this segment must be bracketed even
+                        // after the full distance error is taken into account.
+                        double margin=Math.Sqrt(2)*grid+1e-8;
+                        bool bracket=left.Length>40+margin&&right.Length<40-margin;
+                        int sign=bound&&bracket?Direction(supports,hz,grid):0;
                         return new[]{time+(hi-1)/hz,Vector.Multiply(towards,step)*hz,
-                            Vector.Multiply(towards,fit.Value),GateVelocity(supports,hz,75,hi).Value.X};
+                            Vector.Multiply(towards,fit.Value),GateVelocity(supports,hz,75,hi).Value.X,
+                            bracket?1:0,sign,time};
                     }
                     left=right;
                 }
@@ -836,7 +873,48 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] DirectionRows(){
+            var rows=new List<double[]>();
+            foreach(double speed in new[]{250,400,475})foreach(bool depth in new[]{false,true})
+            foreach(double peak in new[]{-1,1})foreach(int side in new[]{1,-1}){
+                var b=Fresh();
+                var g=b.Room.MeasureMovingGate(b,side,speed,depth,0,peak);
+                foreach(double step in new[]{0.0,1.0/256,1.0/64,1.0/16,.25})
+                foreach(int hz in new[]{40,80,160})for(int q=0;q<4;q++){
+                    var x=g.Estimate(hz,q,step,true);
+                    // The reference is available only for scoring.
+                    rows.Add(new[]{speed,depth?1:0,peak,side,step,hz,q*.25,g.Entry,x[0],
+                        g.Speed(g.Entry).X*side,x[3]*side,x[4],x[5]*side,x[6]});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DirectionChecks(){
+            var rows=DirectionRows();
+            int bounded=0,ambiguous=0,wrong=0;
+            foreach(var r in rows){
+                if(r[11]!=0&&(r[7]<r[13]-1/r[5]||r[7]>r[13]))
+                    throw new Exception("True crossing outside bracket");
+                if(r[12]!=0){
+                    if(r[11]==0||r[12]!=Math.Sign(r[9]))throw new Exception("Unjustified sign");
+                    bounded++;
+                }else if(r[11]==0)ambiguous++;
+                if(r[9]*r[10]<0)wrong++;
+            }
+            Check(rows.Length==1440&&bounded>0&&ambiguous>0&&wrong>0&&bounded+ambiguous<rows.Length,
+                "1.440 ölçümde zaman veya yön belirsizse işaret verilmiyor, bildirilen yönler ayrı hesapla uyuşuyor");
+            var points=new List<Point>();
+            for(int j=0;j<=3;j++)points.Add(new Point(new[]{1,1,.75,.5}[j],0));
+            int certified=RoomTravel.MovingGate.Direction(points,40,.25);
+            points.RemoveAt(0);
+            int missing=RoomTravel.MovingGate.Direction(points,40,.25);
+            points.Clear();
+            for(int i=-3;i<=0;i++)points.Add(new Point(800-(i+.5)*(i+.5),0));
+            Check(certified==-1&&missing==0&&RoomTravel.MovingGate.Direction(points,40,0)==0,
+                "Eksik geçmiş ve ölçümler arasında yön değiştiren tam hassasiyetli dal belirsiz kalıyor");
+        }
         static void TurningGateChecks(){
+            DirectionChecks();
             var rows=TurningGateRows();
             int reversed=0;
             foreach(var r in rows){

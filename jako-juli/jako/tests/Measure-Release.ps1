@@ -1,15 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($PadPhase) {
+    if ($TonicTiming) {
+        [pscustomobject]@{
+            PadsPerFoot = [int]$row[0]
+            OffsetMs = [int]$row[1]
+            OffsetSide = [int]$row[2]
+            EndMs = [int]$row[3]
+            ArrivalsIn250ms = [int]$row[4]
+            PeakArrivalsIn1ms = [int]$row[5]
+            FirstPeakInWindowMs = [int]$row[6]
+            PeakToMean = $row[7]
+            MinimumUnitsSinceStart = $row[8]
+            StoredJPerKgSinceStart = $row[9]
+            WaterChangeMgPerKgSinceStart = $row[10]
+            HeatAreaJsPerKgSinceStart = $row[11]
+        }
+    } elseif ($PadPhase) {
         # The trial reports only the first shortfall. All full-trace
         # quantities use the comparison store with 300 units available.
         [pscustomobject]@{

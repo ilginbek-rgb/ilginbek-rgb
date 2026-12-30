@@ -14,6 +14,44 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Does the latest result matter?
+
+[Chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) and [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate scoring new combinations on their first appearance. In our [simpler prediction task](src/SightForecast.cs), one estimate uses the scene alone. Another transfers what a sound predicted elsewhere. Which one has proved more reliable so far?
+
+One model assumes the more reliable source stays the same. A second lets it change once. Both predict before updating. In each trial a different sound gives a transferred forecast of 3/4, while the scene gives 1/2. These are the weights on transfer **before trial three**.
+
+| First two results | Stable | One possible change |
+|---|---:|---:|
+| Appeared, absent | 0.429 | 0.391 |
+| Absent, appeared | 0.429 | 0.529 |
+| Appeared twice | 0.692 | 0.614 |
+
+We assigned half the initial probability to no change and 1/(2k(k+1)) to a change after observation k. Four running values track the two sources before and after a possible change. All targets within one observation share one update.
+
+Across all 64 six-result sequences, the second model had lower error on 37 and higher error on 27. Its mean squared error was slightly higher overall, 0.26389 versus 0.26354. [Export the 768 readings with `-Order`](tests/Measure-SightForecast.ps1). These include six steps per sequence and two target counts. Both scores remain available for comparison. Neither selects an action.
+
+## When the direction is unclear
+
+[Landing studies in lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) motivate looking at velocity near a reversal. In the [separate geometry test](tests/ReturnedRailChecks.cs), we ask when the position readings support a direction for the entire frame interval containing entry into the 40 px radius.
+
+First, the observed distances must straddle the boundary even after allowing for rounding of both positions in both axes. Then every triple of support samples from the last 75 ms gives a range of possible velocities at each end of the frame interval. We intersect those ranges. A quadratic path has linear velocity, so both endpoints must support the same strict sign.
+
+| Grid | Direction supported | Crossing uncertain | Direction uncertain within interval |
+|---|---:|---:|---:|
+| Full precision | 202 | 0 | 86 |
+| 1/256 px | 202 | 0 | 86 |
+| 1/64 px | 198 | 0 | 90 |
+| 1/16 px | 150 | 12 | 126 |
+| 1/4 px | 4 | 64 | 220 |
+
+[Export 1,440 readings across five grids with `-Direction`](tests/Measure-SupportEdge.ps1). All reported signs matched the independent reference in these synthetic paths. An empty value means unresolved. The calculation assumes synchronized, uniformly spaced samples and a single crossing on the tested approach. It does not steer flight.
+
+## Where a fraction can disappear
+
+The Windows code in [Juli’s publisher](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/app.ts#L464-L468) converts the [two perch endpoints](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/logic/habitat.ts#L244-L275) using `dipToScreenPoint`. In [the pinned Electron version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/package.json#L25), the [input converter](https://github.com/electron/electron/blob/v45.6.2/shell/common/gin_converters/gfx_converter.cc#L26-L44) rounds both coordinates to integers **before** the [Windows display conversion](https://github.com/electron/electron/blob/v45.6.2/shell/browser/api/electron_api_screen.cc#L165-L189). [Jako reads numeric coordinates](src/NeighbourHabitat.cs#L197-L204) but cannot restore a lost fraction.
+
+[Replay the input rounding](tests/Measure-PerchRounding.ps1) with a one-unit excursion in device-independent pixels (DIP), both directions and 16 starting offsets. Of 512 nonzero steps, 384 disappear and 128 become one-unit steps. For example, 600 → 600.4375 → 600.75 becomes 600 → 600 → 601. This isolates a conversion rule. It does not measure an actual published perch or account for display scaling.
+
 ## When does a sound help in a new setting?
 
 [Alex’s transfer of relative size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 1 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) motivate scoring a new combination before practice. Here we test a narrower prediction. Does a familiar sound improve on the chance of an object appearing in this scene?

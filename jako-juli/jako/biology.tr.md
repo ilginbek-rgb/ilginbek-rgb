@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her iki ayaktan aynı anda gelen sinyaller
+
+[Panelin ayak bölümü](src/CareReading.cs) sürekli bası kanalında simülasyondaki sinapslara ulaşan atımları sayıyor. Önce iki ayağın her milisaniyedeki varışlarını topluyor, ardından en yüksek sayıyı buluyor. Bu sayıyı son 250 ms’de milisaniye başına düşen ortalama varış sayısına bölüyor. Atım yoksa oran hesaplanmıyor. Ölçüm eksikse değer gösterilmiyor.
+
+![Daire ve kareler iki ayaktan gelen sinyalleri gösteriyor. Aynı 70 varışın zamanlamasına göre bir milisaniyede en çok iki veya bir atım oluyor.](arrival-peaks.svg)
+
+Şekilde ilk 35 ms görünüyor. Çubuklar iki ayağın toplamını, sağdaki oranlar çeyrek saniyenin tamamını gösteriyor. Üstte iki ayağın birer yastığında başlangıç yükü 0,8. Altta bir yastıkta yük 0,6’dan başlayıp 5 ms sonra 0,8’e ulaşıyor. Ondan gelen ilk sinyal altıncı milisaniyeden yedinciye kayıyor. [Duyu modelinde](src/PlantarAfferents.cs) iki durumda da ayak başına 35 varış görülüyor.
+
+**En yoğun andaki sayı iki katına çıkınca gereken enerji de iki katına çıkıyor mu?** Bu örnekte iki diziye de dört birimlik depo yetiyor. Bir birimi 1/4096 J/kg kabul ettik. Gönderim bir birim, varış iki birim harcıyor. Temel tüketimin üzerinde her milisaniyede en çok iki birim dolum enerjisi var. %75 verimde iki dizinin sonunda da 0,25651 J/kg ısı birikiyor ve net su artışı 0,00863 mg/kg oluyor. Sinyaller aynı anda geldiğinde ısı biraz daha erken birikiyor. Bu değerler [ayrı enerji hesabına](src/HeatWaterBalance.cs) ait. Panel yalnızca atım sayılarını ve zamana nasıl dağıldıklarını gösteriyor.
+
+[372 zaman aralığını `-TonicTiming` ile dışa aktar](tests/Measure-Release.ps1). Atımlar son 250 ms’ye, enerji değerleri ise başlangıçtan itibaren geçen süreye ait. [Tavuk ayak bileğindeki kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) hızlı ve yavaş uyumu ayırt ediyor. [Sinir ucu ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) etkinlikle ATP üretiminin bağını gösteriyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) ısı ve su dengesi tüm beden ölçeğinde incelendi. Buradaki süreler ve enerji giderleri model varsayımları. Afrika grisinin ayağına özgü bir kalibrasyonumuz yok.
+
 ## Aynı enerjiyi farklı anlarda harcamak
 
 [Basınç modelinde](src/PlantarAfferents.cs) iki ayak yastığının başlangıç yükü 0 ile 1 arasındaki ölçekte 0,8. İkinci hesapta yastıklardan birinin yükü 0,4’ten başlayıp 2 ms sonra 0,8’e ulaşıyor. Bu yastığa bağlı duyu hücresi ilk sinyalini bir milisaniye daha geç gönderiyor. Basıncın zaman içindeki seyri farklı. Yalnızca hassas kanaldaki olay sayılarını eşitledik.

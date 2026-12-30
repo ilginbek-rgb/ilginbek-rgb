@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Siebzig Signale, zwei Rhythmen
+
+Die [Anzeige für die Füße](biology.de.md#wenn-beide-füße-gleichzeitig-signale-senden) zeigt jetzt, wie viele Signale in einer Millisekunde die gleiche Stelle der Sinnesbahn erreichen. In beiden Beispielen kommen in einer Viertelsekunde 70 Signale an. Eine Millisekunde Versatz zwischen den Füßen halbiert den Spitzenwert.
+
+Außerdem haben wir [zwei Gedächtnismodelle bei wechselnder Reihenfolge verglichen](research.de.md#welche-rolle-spielt-das-letzte-ergebnis) und [untersucht, wann sich die Bewegungsrichtung eines Asts bestimmen lässt](research.de.md#wenn-die-richtung-unklar-bleibt). Die neuen Messungen sind im öffentlichen Quellcode enthalten. Die Prüfung lief in einer separaten Kopie. Beide Vögel blieben unbeeinflusst.
+
 ## 30. Dezember 2026 · Wenn der Ast die Richtung wechselt
 
 Ein Ast kann sich schon zurückbewegen, obwohl seine letzten beiden Positionen noch auf eine Bewegung weg vom Vogel hindeuten. Bei [einem synthetischen Anflug](research.de.md#in-welche-richtung-bewegt-sich-der-ast) zeigen die beiden Messungen 12,5 ms lang in entgegengesetzte Richtungen. Die Flugsteuerung beider Vögel blieb unverändert.

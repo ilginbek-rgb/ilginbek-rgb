@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When two feet send signals together
+
+The [read-only foot panel](src/CareReading.cs) now counts arrivals at simulated synapses in the sustained pressure channel. It aligns the feet millisecond by millisecond before taking the peak. The ratio compares that peak with the mean count per millisecond over the last 250 ms. A quiet window has no ratio. Missing measurements produce no reading.
+
+![Circles and squares represent arrivals from opposite feet. The same 70 arrivals give peaks of two or one per millisecond depending on timing.](arrival-peaks.svg)
+
+The chart shows the first 35 ms. The bars add the two feet. The ratios on the right use the full quarter second. With one active pad on each foot, both start at a load of 0.8 in the top example. Below, one pad starts at 0.6 and reaches 0.8 at 5 ms. Its first arrival moves from millisecond six to seven. The [sensory model](src/PlantarAfferents.cs) produces 35 arrivals per foot either way.
+
+**Does twice the peak require twice the energy?** In this example both traces need a four-unit reserve. Each emission costs one unit of 1/4096 J/kg and each arrival two. Refilling draws at most two units per millisecond above baseline. With 75% refill efficiency, both traces end with 0.25651 J/kg stored as heat and a net water gain of 0.00863 mg/kg. Heat accumulates slightly earlier when signals coincide. These values come from the [separate energy calculation](src/HeatWaterBalance.cs). The panel reports only counts and their concentration in time.
+
+[Export 372 windows with `-TonicTiming`](tests/Measure-Release.ps1). Event counts cover a moving window. The energy columns accumulate from the start. [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) distinguish fast and slow adaptation, [presynaptic measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) relate activity to ATP supply, and [two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body heat and water comparisons. The timing and costs here are model assumptions. We have no corresponding calibration for an African grey’s foot.
+
 ## The same energy at different times
 
 In [the pressure model](src/PlantarAfferents.cs), two pads start at 0.8 on a unit scale. In the second run, one starts at 0.4 and reaches 0.8 at 2 ms. The corresponding sensory cell emits its first spike one millisecond later. We matched event counts in the sensitive channel only. Pressure histories differ.

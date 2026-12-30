@@ -238,7 +238,72 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] TonicTimingRows(){
+            var rows=new List<double[]>();
+            foreach(int count in new[]{1,2,6})for(int lag=0;lag<=1;lag++)for(int side=0;side<=1;side++){
+                var p=new double[PlantarAfferents.Pads];
+                for(int i=0;i<count;i++){
+                    p[i+side*GripMemory.Pads]=lag==0?.8:.6;
+                    p[i+(1-side)*GripMemory.Pads]=.8;
+                }
+                var pads=new PlantarAfferents();
+                var input=new HeatWaterBalance.SensorySet().With(0,0).With(1,0);
+                var store=new HeatWaterBalance.SensoryReserve(3000*ReserveUnit,count*2000*ReserveUnit,.75);
+                var replay=new HeatWaterBalance.SensorySeries(pads,input,false,SensoryFlux(),.5,4,.5,
+                    ReserveUnit,2*ReserveUnit,0,0,store);
+                pads.Observe(0,p);pads.Observe(.004,p);
+                for(int i=0;i<count;i++)p[i+side*GripMemory.Pads]=.8;
+                pads.Observe(.005,p);
+                for(int ms=25;ms<=1000;ms+=25){
+                    double at=ms*.001;
+                    pads.Observe(at,p);
+                    var sample=pads.TonicArrivals(at);
+                    if(ms<250){
+                        if(sample.HasValue)throw new Exception("Short window");
+                        continue;
+                    }
+                    var w=sample.Value;
+                    var energy=replay.Read(at);
+                    if(!sample.Equals(pads.TonicArrivals(at))||pads.ElapsedMs!=ms||
+                        replay.Read(at)!=energy||w.Total!=pads.ReleaseAt(at,0,0).Value.Arrivals+
+                        pads.ReleaseAt(at,1,0).Value.Arrivals)throw new Exception("Duplicate read");
+                    rows.Add(new[]{(double)count,lag,side,ms,w.Total,w.Peak,w.FirstPeakMs.Value,
+                        w.PeakToMean.Value,energy.MinimumReserveJ.Value/ReserveUnit,energy.StoredJ.Value,
+                        energy.WaterChangeMg.Value,energy.HeatAreaJs.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TonicTimingChecks(){
+            var rows=TonicTimingRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                int n=(int)r[0],lag=(int)r[1],end=(int)r[3],total=0,peak=0,first=0;
+                for(int t=end-249;t<=end;t++){
+                    int a=n*((t%7==6?1:0)+(t>=6+lag&&t%7==(6+lag)%7?1:0));
+                    total+=a;
+                    if(a>peak){peak=a;first=t-end+250;}
+                }
+                if(r[4]!=total||r[5]!=peak||r[6]!=first||!Near(r[7],250.0*peak/total))
+                    throw new Exception("Arrival phase "+string.Join(" ",r));
+                if(r[2]==1)for(int j=4;j<r.Length;j++)
+                    if(r[j]!=rows[i-31][j])throw new Exception("Swapped feet");
+                if(end!=250)continue;
+                double gross=n*212*ReserveUnit/.75;
+                if(!Near(r[8],4*n)||!Near(r[9],.1875+gross)||!Near(r[10],gross/8)||
+                    lag==1&&!Near(rows[i-62][11]-r[11],112*n*ReserveUnit*.001))
+                    throw new Exception("Equal work, different timing "+string.Join(" ",r));
+            }
+            Check(rows.Length==372,"372 kayar pencerede iki ayağın eşzamanlı sinyalleri birleştiriliyor, yoğunluk ile gereken enerji ayrılıyor");
+            var quiet=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];
+            quiet.Observe(0,load);quiet.Observe(.125,load);quiet.Observe(.25,load);
+            var zero=quiet.TonicArrivals(.25).Value;
+            Check(zero.Total==0&&!zero.PeakToMean.HasValue&&!zero.FirstPeakMs.HasValue&&
+                !quiet.TonicArrivals(.376).HasValue,"Ölçülmüş sessizlik, eksik bası kaydı ve tanımsız oran ayrı kalıyor");
+        }
         static void PadPhaseChecks(){
+            TonicTimingChecks();
             var rows=PadPhaseRows();
             int helped=0,hurt=0;
             foreach(var r in rows){

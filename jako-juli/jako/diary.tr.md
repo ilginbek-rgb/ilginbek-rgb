@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yetmiş sinyal, iki ayrı ritim
+
+[Ayak göstergesi](biology.tr.md#her-iki-ayaktan-aynı-anda-gelen-sinyaller) artık bir milisaniyede kaç sinyalin duyu yolundaki aynı aşamaya ulaştığını gösteriyor. İki örnekte de çeyrek saniyede 70 sinyal geliyor. Bir ayağın sinyalleri bir milisaniye kaydığında en yüksek sayı yarıya iniyor.
+
+Ayrıca [aynı sonuçları farklı sırayla gören iki bellek modelini karşılaştırdık](research.tr.md#son-gözlemin-etkisi-ne-kadar) ve [dalın hareket yönünün ne zaman belirlenebildiğini inceledik](research.tr.md#dalın-yönü-belirsiz-kaldığında). Bu ölçümler açık kaynak sürümüne eklendi. Kontrolleri ayrı bir kopyada yaptık. Canlı oturumdaki iki kuşa da dokunmadık.
+
 ## 30 Aralık 2026 · Dal yön değiştirince
 
 Dal kuşa doğru dönmeye başlamışken son iki konumu hâlâ uzaklaştığını düşündürebiliyor. [Yapay bir yaklaşmada](research.tr.md#dal-hangi-yöne-hareket-ediyor) iki ölçümün 12,5 milisaniye boyunca ters yön gösterdiğini gördük. İki kuşun da uçuşuna müdahale etmedik.

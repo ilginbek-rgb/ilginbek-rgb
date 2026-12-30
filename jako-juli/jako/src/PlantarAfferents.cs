@@ -116,6 +116,28 @@ namespace Tunek
             if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
             return releases[((int)((tick-1)%WindowMs)*2+foot)*Channels+channel];
         }
+        internal struct ArrivalTiming {
+            internal int Total,Peak;
+            internal int? FirstPeakMs;
+            internal double? PeakToMean {
+                get{return Total==0?(double?)null:(double)WindowMs*Peak/Total;}
+            }
+        }
+        // Combine both feet at matching ticks before finding the peak.
+        // Count only tonic arrivals, without assigning an energy cost.
+        internal ArrivalTiming? TonicArrivals(double now){
+            if(!Ready(now))return null;
+            var timing=new ArrivalTiming();
+            int first=(int)(ElapsedMs%WindowMs);
+            for(int i=0;i<WindowMs;i++){
+                int slot=((first+i)%WindowMs)*2*Channels;
+                int count=releases[slot].Arrivals+releases[slot+Channels].Arrivals;
+                timing.Total+=count;
+                if(count<=timing.Peak)continue;
+                timing.Peak=count;timing.FirstPeakMs=i+1;
+            }
+            return timing;
+        }
         internal ReleaseWindow? ReleaseAt(double now,int foot,int channel){
             if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
             if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");

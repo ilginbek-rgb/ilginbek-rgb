@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn beide Füße gleichzeitig Signale senden
+
+Die [Fußanzeige](src/CareReading.cs) zählt Impulse, die bei anhaltendem Druck die simulierten Synapsen erreichen. Sie addiert die Ankünfte beider Füße für jede Millisekunde und sucht dann den Spitzenwert. Das Verhältnis vergleicht ihn mit dem Mittelwert je Millisekunde in den letzten 250 ms. Ohne Impulse gibt es keinen Quotienten. Bei fehlenden Messungen entfällt die Anzeige.
+
+![Kreise und Quadrate stehen für die beiden Füße. Dieselben 70 Ankünfte ergeben je nach Zeitpunkt einen Spitzenwert von zwei oder einem Impuls pro Millisekunde.](arrival-peaks.svg)
+
+Die Grafik zeigt die ersten 35 ms. Die Balken addieren beide Füße. Die Werte rechts gelten für die gesamte Viertelsekunde. Oben beginnt je ein Ballen pro Fuß mit einer Last von 0,8. Unten beginnt ein Ballen bei 0,6 und erreicht nach 5 ms den Wert 0,8. Sein erster Impuls kommt in der siebten statt in der sechsten Millisekunde an. Das [Sinnesmodell](src/PlantarAfferents.cs) ergibt in beiden Fällen 35 Ankünfte je Fuß.
+
+**Bedeutet ein doppelter Spitzenwert auch doppelten Energiebedarf?** Hier brauchen beide Folgen einen Speicher mit vier Einheiten. Das Senden kostet eine Einheit von 1/4096 J/kg, die Ankunft zwei. Für den Nachschub stehen höchstens zwei Einheiten je Millisekunde zusätzlich zum Grundbedarf bereit. Bei 75 % Wirkungsgrad ergeben sich in beiden Fällen 0,25651 J/kg gespeicherte Wärme und 0,00863 mg/kg Wasserzuwachs. Bei gleichzeitigen Impulsen baut sich die Wärme etwas früher auf. Diese Werte liefert eine [separate Energiebilanz](src/HeatWaterBalance.cs). Die Anzeige beschränkt sich auf Impulszahlen und ihre zeitliche Verteilung.
+
+[372 Zeitfenster mit `-TonicTiming` ausgeben](tests/Measure-Release.ps1). Die Impulszahlen gelten für das gleitende Fenster, die Energiewerte ab Beginn. [Messungen am Sprunggelenk des Huhns](https://pubmed.ncbi.nlm.nih.gov/1436491/) unterscheiden schnelle und langsame Anpassung. [Präsynaptische Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) verknüpfen Aktivität und ATP-Versorgung. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Vergleichswerte für Wärme und Wasser im ganzen Körper. Zeitabstände und Kosten sind Modellannahmen. Eine Kalibrierung für den Fuß eines Graupapageis fehlt.
+
 ## Gleiche Energie zu verschiedenen Zeiten
 
 Im [Druckmodell](src/PlantarAfferents.cs) beginnen zwei Ballen bei 0,8 auf einer Skala von 0 bis 1. Im zweiten Durchlauf beginnt einer bei 0,4 und erreicht nach 2 ms den Wert 0,8. Die zugehörige Sinneszelle sendet ihren ersten Impuls eine Millisekunde später. Bei unterschiedlichen Druckverläufen halten wir die Ereigniszahlen im empfindlichen Kanal gleich.

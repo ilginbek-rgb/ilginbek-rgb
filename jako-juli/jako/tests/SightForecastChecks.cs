@@ -524,7 +524,71 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Score all 64 orderings, preserving the previous transfer and
+        // scene probabilities. Change the sound identity at every window.
+        static double[][] OrderRows(){
+            var rows=new List<double[]>();
+            for(int code=0;code<64;code++)foreach(int mask in new[]{1,3}){
+                double t=5;
+                var m=new SightForecast();
+                for(int i=0;i<6;i++){
+                    m.Interrupt();
+                    int key=-100-i;
+                    bool seen=(code&(32>>i))!=0;
+                    FirstPairHistory(m,ref t,mask,2,2,i%2==0,key);
+                    BlendExample(m,key,t+=15,8,seen?mask:0,i%3==0);
+                    var p=m.Transfer;
+                    if(p.Windows!=i+1)throw new Exception("Sequence length");
+                    rows.Add(new[]{(double)code,mask,i+1,seen?1:0,p.LastWeight,p.LastChangingWeight,
+                        p.LastLoss,p.LastChangingLoss,p.NextChangingWeight,p.AdaptiveError,p.ChangingError});
+                }
+            }
+            return rows.ToArray();
+        }
+        // Sum all possible switch points and collapse the remaining tail
+        // into one path per starting model. No recursive state or log odds.
+        static double EnumerateOrder(int code,int count){
+            double sound=0,total=0;
+            for(int start=0;start<=1;start++)for(int k=1;k<=count+1;k++){
+                double mass=k>count?.5+.5/(count+1):.5/k/(k+1);
+                for(int i=0;i<count;i++){
+                    bool hit=(code&(32>>i))!=0;
+                    bool usesSound=(start==1)^(i>=k);
+                    mass*=usesSound?(hit?.75:.25):.5;
+                }
+                if((start==1)^(count>=k))sound+=mass;
+                total+=mass;
+            }
+            return sound/total;
+        }
+        static void OrderChecks(){
+            var rows=OrderRows();
+            double loss=0;
+            foreach(var r in rows){
+                int code=(int)r[0],n=(int)r[2];
+                if(n==1)loss=0;
+                double before=EnumerateOrder(code,n-1),after=EnumerateOrder(code,n);
+                double score=Math.Pow(.5+.25*before-r[3],2);
+                loss+=score;
+                if(!Near(before,r[5])||!Near(after,r[8])||!Near(r[7],score)||!Near(r[10],loss/n))
+                    throw new Exception("Switch enumeration");
+            }
+            Check(rows.Length==768&&Near(rows[32*12+2][5],34.0/87)&&Near(rows[16*12+2][5],46.0/87)&&
+                Near(rows[32*12+2][4],rows[16*12+2][4])&&rows[63*12+2][6]<rows[63*12+2][7],
+                "64 sonuç sıralamasında tek değişim hesabı olası tüm geçişlerin toplamıyla uyuşuyor, sabit koşulda hata artabiliyor");
+            var p=new SightForecast.FirstPair();
+            p.Observe(.75,.5,.75,.5,true);p.Observe(.75,.5,.75,.5,false);
+            p.Complete();p.Complete();
+            double ratio=Math.Sqrt(.75),prior=(.75*ratio+.25)/(1+ratio);
+            if(p.Windows!=1||!Near(p.NextChangingWeight,prior))throw new Exception("Shared change");
+            for(int i=0;i<4000;i++){
+                p.Observe(.75,.25,.5,.5,i<2000);p.Complete();
+            }
+            Check(p.NextChangingWeight<.001&&p.ChangingError>0&&p.ChangingError<1,
+                "Aynı andaki hedefler tek kanıt sayılıyor, uzun bir diziden sonra tersine dönen ilişki izlenebiliyor");
+        }
         static void TrustChecks(){
+            OrderChecks();
             var rows=TrustRows();
             double odds=1,total=0,equal=0;
             foreach(var r in rows){

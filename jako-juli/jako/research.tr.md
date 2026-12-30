@@ -14,6 +14,44 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son gözlemin etkisi ne kadar?
+
+[*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) ve [Alex’in büyüklük ilişkisini yeni durumlarda kullanması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni birleşimleri ilk karşılaşmada değerlendirme fikrini verdi. Bizim [daha basit tahmin görevimizde](src/SightForecast.cs) bir tahmin yalnızca sahneyi kullanıyor. Diğeri sesin başka bir ortamda neyi öngördüğünden yararlanıyor. Şimdiye kadar hangisi daha güvenilir çıktı?
+
+Bir model hangi kaynağın daha güvenilir olduğunun sabit kaldığını varsayıyor. İkincisi bunun bir kez değişebileceğini hesaba katıyor. İkisi de yeni sonucu öğrenmeden önce tahminini yapıyor. Her gözlemde farklı bir sesin aktarılan tahmini 3/4, sahnenin tahmini 1/2. Tablo **üçüncü gözlemden önce** aktarıma verilen ağırlığı gösteriyor.
+
+| İlk iki sonuç | Sabit ilişki | Bir kez değişebilen ilişki |
+|---|---:|---:|
+| Göründü, görünmedi | 0,429 | 0,391 |
+| Görünmedi, göründü | 0,429 | 0,529 |
+| İki kez göründü | 0,692 | 0,614 |
+
+Başlangıçta hiç değişim olmamasına 1/2, k’ncı gözlemden sonra değişim olmasına 1/(2k(k+1)) olasılık verdik. Dört değer iki kaynağın olası değişimden önceki ve sonraki ağırlıklarını izliyor. Aynı gözlemdeki bütün hedefler birlikte tek güncellemeye katılıyor.
+
+Altı sonuçtan oluşan 64 olası dizinin 37’sinde ikinci model daha az, 27’sinde daha çok yanıldı. Tüm dizilerde ortalama karesel hatası biraz daha yüksekti. İkinci modelde 0,26389, sabit modelde 0,26354 çıktı. [768 ölçümü `-Order` ile dışa aktar](tests/Measure-SightForecast.ps1). Her dizi altı adımda, hem tek hem iki hedef sınıfıyla ölçüldü. İki hesap da karşılaştırma için tutuluyor ve hareket seçimine girmiyor.
+
+## Dalın yönü belirsiz kaldığında
+
+[Sevda papağanlarının inişlerini inceleyen çalışma](https://pubmed.ncbi.nlm.nih.gov/40260591/) yön değişimi çevresindeki hızı araştırmamıza esin verdi. [Ayrı geometri hesabında](tests/ReturnedRailChecks.cs) kuşun 40 piksel sınırını geçtiği iki kare arasında dalın hangi yönde hareket ettiğinden ne zaman emin olabileceğimizi sorduk.
+
+Önce kuş ve dal konumlarının iki eksende de yuvarlanabileceğini hesaba katıyoruz. Buna rağmen bir karede kuşun sınırın dışında, diğerinde içinde olması gerekiyor. Son 75 ms’deki dal konumlarından seçilen her üçlü, kare aralığının başında ve sonunda olası hızlar için birer aralık veriyor. Bu aralıkların kesişimini alıyoruz. Parabol boyunca hız doğrusal değiştiği için her iki uçta da aynı işaretin kesin olması gerekiyor.
+
+| Konum hassasiyeti | Yön belli | Geçiş belirsiz | Geçiş belli, yön belirsiz |
+|---|---:|---:|---:|
+| Tam hassasiyet | 202 | 0 | 86 |
+| 1/256 px | 202 | 0 | 86 |
+| 1/64 px | 198 | 0 | 90 |
+| 1/16 px | 150 | 12 | 126 |
+| 1/4 px | 4 | 64 | 220 |
+
+[Beş hassasiyetteki 1.440 ölçümü `-Direction` ile dışa aktar](tests/Measure-SupportEdge.ps1). Bu yapay uçuşlarda bildirilen bütün yönler bağımsız hesapla eşleşti. Boş değer belirsizlik anlamına geliyor. Hesap eşzamanlı ve eşit aralıklı ölçümlerle tek bir sınır geçişi varsayıyor. Uçuşu yönlendirmiyor.
+
+## Konumun kesirli kısmı nerede kaybolabilir?
+
+Windows’ta [Juli’nin yayın kodu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/app.ts#L464-L468) [dalın iki ucunu](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/src/main/logic/habitat.ts#L244-L275) `dipToScreenPoint` ile dönüştürüyor. [Projede belirtilen Electron sürümünde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7b0fb187eaf83e8e0991b019527536c3818d0db3/jako-juli/juli/app/package.json#L25) [giriş dönüştürücüsü](https://github.com/electron/electron/blob/v45.6.2/shell/common/gin_converters/gfx_converter.cc#L26-L44) iki koordinatı da [Windows ekran dönüşümünden](https://github.com/electron/electron/blob/v45.6.2/shell/browser/api/electron_api_screen.cc#L165-L189) **önce** tam sayıya yuvarlıyor. [Jako konumları sayı olarak okuyor](src/NeighbourHabitat.cs#L197-L204) ama kaybolan kesri geri getiremiyor.
+
+[Giriş yuvarlamasını yeniden hesaplayan örnekte](tests/Measure-PerchRounding.ps1) cihazdan bağımsız bir piksel (DIP) genliğinde hareketi iki yönde ve 16 başlangıç konumunda inceledik. Sıfırdan farklı 512 adımın 384’ü kayboldu, 128’i bir birimlik adıma dönüştü. Örneğin 600 → 600,4375 → 600,75 dizisi 600 → 600 → 601 oldu. Bu hesap yalnızca girişteki yuvarlamayı inceliyor. Canlı dalın konumu ve ekran ölçeği bu ölçüme dahil değil.
+
 ## Yeni bir ortamda ses ne zaman işe yarıyor?
 
 [Alex’in göreli büyüklük ilişkisini yeni durumlarda kullanması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [*The Alex Studies* kitabının ilk bölümü](https://ereader.perlego.com/1/book/1812692/7) yeni bir birleşimi henüz tekrarlanmadan değerlendirme fikrini verdi. Biz daha dar bir soru sorduk. Tanıdık bir sesi de hesaba katınca bir nesnenin görünme olasılığını yalnızca sahneye bakarak yaptığımızdan daha iyi tahmin edebiliyor muyuz?

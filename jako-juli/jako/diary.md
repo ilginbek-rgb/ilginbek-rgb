@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Seventy signals, two rhythms
+
+The [foot readout](biology.md#when-two-feet-send-signals-together) now shows how many signals reach the same stage of the sensory pathway in one millisecond. In two examples the same 70 signals arrive over a quarter of a second. Moving one foot’s signals by a millisecond halves the peak.
+
+We also [compared two memories of the same events in a different order](research.md#does-the-latest-result-matter) and [checked when the direction of a moving perch is knowable](research.md#when-the-direction-is-unclear). The new measurements are in the public source. We used an isolated build and left both running birds alone.
+
 ## 30 December 2026 · When a perch changes direction
 
 A branch can already be moving back while its last two positions suggest it is still moving away. In [one synthetic approach](research.md#which-way-is-the-perch-moving), the estimates point in opposite directions for 12.5 ms. We measured the effect without changing either bird’s flight.

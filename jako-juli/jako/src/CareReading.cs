@@ -159,6 +159,13 @@ namespace Tunek
                     r.FootDetail+="\nSürekli bası · Kısa süreli sinaps zayıflaması modeli (ilk iletim 1,000)";
                     r.FootDetail+="\nAğırlık ve çıkış · Sabit toparlanma / etkinliğe bağlı toparlanma";
                     r.FootDetail+="\nSol  "+ReleaseLine(pads,t,0)+"    Sağ  "+ReleaseLine(pads,t,1);
+                    var arrivals=pads.TonicArrivals(t);
+                    if(arrivals.HasValue){
+                        var a=arrivals.Value;
+                        r.FootDetail+=a.Total==0?"\nİki ayakta sürekli bası · Sinapsa ulaşan atım yok.":string.Format(Tr,
+                            "\nİki ayakta sürekli bası · Toplam {0} varış · En yoğun 1 ms’de {1} (ortalamanın {2:0.00} katı)",
+                            a.Total,a.Peak,a.PeakToMean);
+                    }
                     r.FootDetail+="\nParmak 1–4 · Sürekli bası  "+DigitLine(pads,t,0,false)+" / "+DigitLine(pads,t,1,false);
                     r.FootDetail+="\nİlk artış atımı (pencerede ms, – yok)  "+DigitLine(pads,t,0,true)+" / "+DigitLine(pads,t,1,true);
                     if(pads.Sequence(0).Scored>0||pads.Sequence(1).Scored>0){
@@ -252,6 +259,9 @@ namespace Tunek
                 if(firstPair.Windows>0)r.ObjectDetail+=string.Format(Tr,
                     "\nSon tahminde aktarım ağırlığı {0:0.000} · Ortalama hata · Öğrenilen {1:0.000} · Eşit {2:0.000}",
                     firstPair.LastWeight,firstPair.AdaptiveError,firstPair.EqualError);
+                if(firstPair.Windows>0)r.ObjectDetail+=string.Format(Tr,
+                    "\nİlişki bir kez değişebiliyorsa · Son ağırlık {0:0.000} · Ortalama hata {1:0.000}",
+                    firstPair.LastChangingWeight,firstPair.ChangingError);
                 r.ObjectDetail+=BlendLine("Tek ara sahne",after.DirectBlend);
                 r.ObjectDetail+=BlendLine("Birden fazla ara sahne",after.DistantBlend);
             }

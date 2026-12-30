@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="406" viewBox="0 0 930 406" role="img" aria-labelledby="heading">
+  <title id="heading">Two feet, 70 tonic arrivals per 250 ms. The first 35 ms show peak counts of two or one. Peak divided by mean is 7.14 or 3.57 respectively.</title>
+  <rect width="930" height="406" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#21374a" font-size="20" text-anchor="middle">
+    <text x="61" y="38" font-weight="bold">Δt</text>
+    <text x="434" y="38" font-weight="bold">0 – 35 ms</text>
+    <text x="835" y="38" font-weight="bold">0 – 250 ms</text>
+    <path d="M768 18 V360 M25 212 H905" stroke="#bbc7cb" stroke-width="1.5"/>
+    <path d="M125 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="125" y="381">0</text>
+    <path d="M210 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="210" y="381">5</text>
+    <path d="M295 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="295" y="381">10</text>
+    <path d="M380 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="380" y="381">15</text>
+    <path d="M465 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="465" y="381">20</text>
+    <path d="M550 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="550" y="381">25</text>
+    <path d="M635 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="635" y="381">30</text>
+    <path d="M720 62 V353" stroke="#d3d9d7" stroke-width="1.25"/>
+    <text x="720" y="381">35</text>
+    <text x="61" y="117" font-weight="bold">+0 ms</text>
+    <path d="M125 87 h617" stroke="#9eafba" stroke-width="1.5"/>
+    <circle cx="227" cy="87" r="7" fill="#006a62"/>
+    <circle cx="346" cy="87" r="7" fill="#006a62"/>
+    <circle cx="465" cy="87" r="7" fill="#006a62"/>
+    <circle cx="584" cy="87" r="7" fill="#006a62"/>
+    <circle cx="703" cy="87" r="7" fill="#006a62"/>
+    <path d="M125 133 h617" stroke="#9eafba" stroke-width="1.5"/>
+    <rect x="220" y="126" width="14" height="14" fill="#a2461c"/>
+    <rect x="339" y="126" width="14" height="14" fill="#a2461c"/>
+    <rect x="458" y="126" width="14" height="14" fill="#a2461c"/>
+    <rect x="577" y="126" width="14" height="14" fill="#a2461c"/>
+    <rect x="696" y="126" width="14" height="14" fill="#a2461c"/>
+    <path d="M125 192 h617" stroke="#728a9b" stroke-width="1.5"/>
+    <rect x="221" y="152" width="12" height="19" fill="#006a62"/>
+    <rect x="221" y="172" width="12" height="19" fill="#a2461c"/>
+    <rect x="340" y="152" width="12" height="19" fill="#006a62"/>
+    <rect x="340" y="172" width="12" height="19" fill="#a2461c"/>
+    <rect x="459" y="152" width="12" height="19" fill="#006a62"/>
+    <rect x="459" y="172" width="12" height="19" fill="#a2461c"/>
+    <rect x="578" y="152" width="12" height="19" fill="#006a62"/>
+    <rect x="578" y="172" width="12" height="19" fill="#a2461c"/>
+    <rect x="697" y="152" width="12" height="19" fill="#006a62"/>
+    <rect x="697" y="172" width="12" height="19" fill="#a2461c"/>
+    <text x="835" y="127" font-weight="bold" font-size="29">7.14×</text>
+    <text x="61" y="273" font-weight="bold">+1 ms</text>
+    <path d="M125 243 h617" stroke="#9eafba" stroke-width="1.5"/>
+    <circle cx="227" cy="243" r="7" fill="#006a62"/>
+    <circle cx="346" cy="243" r="7" fill="#006a62"/>
+    <circle cx="465" cy="243" r="7" fill="#006a62"/>
+    <circle cx="584" cy="243" r="7" fill="#006a62"/>
+    <circle cx="703" cy="243" r="7" fill="#006a62"/>
+    <path d="M125 289 h617" stroke="#9eafba" stroke-width="1.5"/>
+    <rect x="237" y="282" width="14" height="14" fill="#a2461c"/>
+    <rect x="356" y="282" width="14" height="14" fill="#a2461c"/>
+    <rect x="475" y="282" width="14" height="14" fill="#a2461c"/>
+    <rect x="594" y="282" width="14" height="14" fill="#a2461c"/>
+    <rect x="713" y="282" width="14" height="14" fill="#a2461c"/>
+    <path d="M125 348 h617" stroke="#728a9b" stroke-width="1.5"/>
+    <rect x="221" y="328" width="12" height="19" fill="#006a62"/>
+    <rect x="238" y="328" width="12" height="19" fill="#a2461c"/>
+    <rect x="340" y="328" width="12" height="19" fill="#006a62"/>
+    <rect x="357" y="328" width="12" height="19" fill="#a2461c"/>
+    <rect x="459" y="328" width="12" height="19" fill="#006a62"/>
+    <rect x="476" y="328" width="12" height="19" fill="#a2461c"/>
+    <rect x="578" y="328" width="12" height="19" fill="#006a62"/>
+    <rect x="595" y="328" width="12" height="19" fill="#a2461c"/>
+    <rect x="697" y="328" width="12" height="19" fill="#006a62"/>
+    <rect x="714" y="328" width="12" height="19" fill="#a2461c"/>
+    <text x="835" y="283" font-weight="bold" font-size="29">3.57×</text>
+    <text x="780" y="381">ms</text>
+  </g>
+</svg>

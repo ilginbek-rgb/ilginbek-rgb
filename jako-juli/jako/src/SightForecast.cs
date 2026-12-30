@@ -175,6 +175,42 @@ namespace Tunek
         // time in a completed observation. Keep no media or persistent keys.
         readonly HashSet<long> combinations=new HashSet<long>();
         long Combination(int opening){return ((long)word<<32)|(uint)opening;}
+        // Compare a stable association with one possible change at an
+        // unknown time. Prior mass 1/2 for no change and 1/(2k(k+1))
+        // for the first and only change after window k. The surviving
+        // probability of switching at k is therefore 1/(k+1)^2.
+        struct OneChange {
+            double beforeSound,beforeScene,afterSound,afterScene;
+            bool started;
+            static double LogSum(double x,double y){
+                if(double.IsNegativeInfinity(x))return y;
+                if(double.IsNegativeInfinity(y))return x;
+                return Math.Max(x,y)+Math.Log(1+Math.Exp(-Math.Abs(x-y)));
+            }
+            internal double Weight {
+                get{
+                    if(!started)return .5;
+                    double a=LogSum(beforeSound,afterSound);
+                    double b=LogSum(beforeScene,afterScene);
+                    return Math.Exp(a-LogSum(a,b));
+                }
+            }
+            internal void Update(long k,double logRatio){
+                if(!started){
+                    afterSound=afterScene=double.NegativeInfinity;
+                    started=true;
+                }
+                // Likelihoods relative to the scene alone. Use the same
+                // evidence for all paths, then distribute the two switches.
+                double h=1/(k+1.0)/(k+1.0);
+                double a=beforeSound+logRatio,b=beforeScene;
+                afterSound=LogSum(afterSound+logRatio,b+Math.Log(h));
+                afterScene=LogSum(afterScene,a+Math.Log(h));
+                beforeSound=a+Math.Log(1-h);beforeScene=b+Math.Log(1-h);
+                double scale=Math.Max(Math.Max(beforeSound,beforeScene),Math.Max(afterSound,afterScene));
+                beforeSound-=scale;beforeScene-=scale;afterSound-=scale;afterScene-=scale;
+            }
+        }
         internal struct FirstPair {
             internal long Windows;
             internal double TransferError,SceneError,SoundError,RecentError;
@@ -182,7 +218,10 @@ namespace Tunek
             double combined,scene,sound,recent;
             // Compare transfer against the returning scene alone. Retain the
             // log ratio even when converting to a probability rounds to 0 or 1.
-            double evidence,difference,weighted,equal;
+            double evidence,difference,weighted,equal,changeLoss;
+            OneChange change;
+            internal double LastChangingWeight,LastChangingLoss,ChangingError;
+            internal double NextChangingWeight {get{return change.Weight;}}
             internal double LastWeight,LastLoss,AdaptiveError,EqualError;
             internal double NextWeight {
                 get{
@@ -194,7 +233,8 @@ namespace Tunek
                 return Math.Log(Math.Max(double.Epsilon,hit?p:1-p));
             }
             internal void Observe(double estimate,double prior,double lastSound,double lastPool,bool hit){
-                if(n==0)LastWeight=NextWeight;
+                if(n==0){LastWeight=NextWeight;LastChangingWeight=NextChangingWeight;}
+                changeLoss+=Loss(prior+LastChangingWeight*(estimate-prior),hit);
                 weighted+=Loss(prior+LastWeight*(estimate-prior),hit);
                 equal+=Loss((estimate+prior)*.5,hit);
                 difference+=LogScore(estimate,hit)-LogScore(prior,hit);
@@ -213,6 +253,10 @@ namespace Tunek
                 EqualError+=(equal/n-EqualError)/Windows;
                 // Correlated targets in one view share one update. No observed
                 // outcome can change another target's forecast in this view.
+                LastChangingLoss=changeLoss/n;
+                ChangingError+=(LastChangingLoss-ChangingError)/Windows;
+                change.Update(Windows,difference/n);
+                changeLoss=0;
                 evidence+=difference/n;
                 weighted=equal=difference=0;
                 n=0;combined=scene=sound=recent=0;
