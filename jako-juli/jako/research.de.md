@@ -14,6 +14,35 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was war zu Wortbeginn sichtbar?
+
+[Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [eine Studie mit Graupapageien zu interaktivem Lernen und Video](https://pubmed.ncbi.nlm.nih.gov/24897459/) regen zu einer Frage nach den Lernbedingungen an. Welche Hinweise begleiten ein Wort? Wir untersuchten einen zeitlichen Aspekt im Programm.
+
+Ein Gegenstand war erstmals 7,5 Sekunden vor dem Wort zu sehen. Das letzte Bild entstand 1,25 Sekunden vor dem Wort, traf aber erst 62,5 ms nach Wortbeginn ein. Der Bildzähler erfasste den Gegenstand korrekt. Bei der allgemeineren Wortverknüpfung ging sein Beitrag vollständig verloren.
+
+| Letztes Bild | [Bisheriger Stand](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/29e0fd9467a065f4674952904fb9710004c04aab/jako-juli/jako/src/LanguageMemory.cs#L981-L988) bei Verzögerung | [Neuer Stand](src/LanguageMemory.cs) bei beiden Zeitfolgen |
+|---|---:|---:|
+| Längere Begegnung, Gegenstand noch sichtbar | 0 | 0,721 |
+| Längere Begegnung, leeres Bild | 0,721 | 0 |
+| Kürzliche Begegnung, Gegenstand bestätigt | 0,842 | 0,850 |
+| Kürzliche Begegnung, leeres Bild | 0,850 | 0,842 |
+
+In der letzten Zeile bleibt die Spur einer Bestätigung von vor 2,375 Sekunden erhalten. Das leere Bild entfernt nur das zusätzliche Gewicht der aktuellen Sichtbarkeit. Ein gültiges Bild, das spätestens zu Wortbeginn aufgenommen wurde, kann den visuellen Teil der offenen Beobachtung korrigieren. Weitere Ansichten desselben durchgehend sichtbaren Gegenstands erhöhen dieses Anfangsgewicht nicht.
+
+[64 Fälle mit `-OpeningContext` ausgeben](tests/Measure-SightForecast.ps1). Die 48 verzögerten Fälle stimmen jetzt mit den 16 unmittelbaren Vergleichen überein. Aus diesen Verknüpfungsgewichten lässt sich kein Wortverständnis ableiten.
+
+## Die erste Position nach der Vorhersage
+
+[Rosenköpfchen passen den Landezeitpunkt an bewegte Sitzstangen an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Wann kommt eine neue Position rechtzeitig, um eine Schätzung zu verbessern? Nur bei 540 von 1.620 simulierten Anflügen traf vor dem vorhergesagten Grenzübertritt eine weitere Messung ein. Dieselben 540 Messungen lagen auch vor dem unabhängig berechneten Übertritt.
+
+![Bei zunehmend gröberem Raster ließ sich die Richtung in 72, 72, 46, 12 und 2 von jeweils 72 Fällen ermitteln.](first-report.svg)
+
+Für diesen geraden Anflug ist die ursprüngliche Bewegung des Astes bis auf die Anfangsposition bekannt. Aus gerundeten Messwerten über 100 ms berechneten wir die möglichen Anfangspositionen. Dann verwendeten wir die kleinste mit der neuen Messung vereinbare Beschleunigungsänderung. Blieb auch null möglich, behielten wir die bisherige Schätzung bei.
+
+Lange Striche kennzeichnen die 204 Änderungen mit eindeutiger Richtung, kurze die übrigen 156. In den 180 unveränderten Fällen außerhalb der Grafik blieb die ursprüngliche Vorhersage erhalten. Über alle 540 Fälle sank die Wurzel des mittleren quadratischen Fehlers für die Zeit von 0,317 auf 0,277 ms und für die Annäherungsgeschwindigkeit von 6,527 auf 4,890 Pixel/s.
+
+[Mit `-FirstReport` ausgeben](tests/Measure-SupportEdge.ps1). Die Rechnung setzt eine konstante Differenz der Beschleunigung nach der Vorhersage und eine Übermittlung ohne zusätzliche Verzögerung voraus. Sie steuert keinen Flug.
+
 ## Wenn die Bildfolge wechselt
 
 [Die Forschung zur Objektpermanenz bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) und [Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) regen dazu an, Erinnerungen von aktuellen Sichtungen zu unterscheiden. Wir prüften eine einfachere Frage. Kann eine neue Kamerafolge nachträglich einen Gegenstand mit einem früheren Wort verknüpfen?

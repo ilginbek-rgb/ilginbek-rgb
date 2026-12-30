@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Geç gelen kare bir ipucunu ekleyebilir veya silebilir
+
+Sözcük başladığında nesne hâlâ görünüyordu. Önceki sürümde kısa bir görüntü gecikmesi [o sözcükle nesne arasındaki bağı ortadan kaldırabiliyordu](research.tr.md#sözcük-başladığında-ne-görünüyordu). Nesne gözden kaybolmuşsa aynı gecikme bu kez bağı yanlışlıkla koruyabiliyordu. Eski anılara dokunmadan iki durumu da düzelttik.
+
+Ayrıca [ayaklardan gelen sinyalleri iki sinaptik toparlanma modelinde ayrı ayrı izledik](biology.tr.md#daha-güçlü-bir-yanıtın-maliyeti) ve [hareketli dalın bir sonraki konumunun ne kadar bilgi verdiğini](research.tr.md#tahminden-sonraki-ilk-konum) hesapladık. Ayrı bir derlemede yapay veriler kullandık. Canlı oturumlara dokunmadık.
+
 ## 30 Aralık 2026 · Bir sözcük yanlış sahneyle bağ kurdu
 
 Aynı sözcüğü ve görüntüleri öğrenme kodunun üç kopyasına verdik. Yalnızca sesin tanınma zamanı değişti. Kamera akışı yenilenince [iki kopya sözcüğü yeni akıştaki bir nesneyle ilişkilendirdi](research.tr.md#kamera-akışı-değişince). Üçüncüsü gözlemleri ayrı tuttu. Düzeltilen kod üç zamanlamada da aynı sonucu veriyor. İlk akıştan geç gelen geçerli bir kareyi hâlâ kabul ediyor.

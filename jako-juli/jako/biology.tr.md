@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Daha güçlü bir yanıtın maliyeti
+
+[Önceki karşılaştırmada](#tek-rezerv-ve-iki-atım-dizisi) her atıma ve varışına bir maliyet vermiştik. Sinir ucundan salınan miktarın da enerji maliyeti olursa ne değişir?
+
+[Yeni hesap](src/HeatWaterBalance.cs) her [sinir ucunun ayrı bir kopyasını](src/PlantarAfferents.cs) kullanıyor. Yoldaki atımlar ve duyusal hücrenin yeniden ateşlenebilmesi için kalan süre de kopyalanıyor. Atım ulaştığında her birim salım ağırlığı için 0,25 göreli birim ekliyoruz. Tek başına atım sayısı hangi ucun etkinleştiğini göstermiyor. Kopyaların, kesintisiz yapay bir basınç kaydının sonraki 70 milisaniyesini asıl sinyalleri değiştirmeden yeniden ürettiğini doğruladık.
+
+500 milisaniyelik iki atım dizisini 2 ile 100 milisaniye arasında değişen aralarla karşılaştırdık. Tabloda gereken rezervi 150 birim içinde tutan en kısa ara ile ikinci dizi başlarken rezervi tamamen doldurmuş olan en kısa ara görülüyor.
+
+| Toparlanma modeli | Ayaklar arası fark | En yüksek ihtiyaç 150 veya altında | İkinci başlangıçta rezerv dolu |
+|---|---:|---:|---:|
+| Sabit | 0 ms | 80 ms | 94 ms |
+| Sabit | 1 ms | 74 ms | 90 ms |
+| Etkinliğe bağlı | 0 ms | 99 ms | 100 ms’ye kadar hiçbiri |
+| Etkinliğe bağlı | 1 ms | 93 ms | 99 ms |
+
+Eşzamanlı sinyallerde ve etkinliğe bağlı toparlanmada, arayı 2’den 100 milisaniyeye çıkarmak en yüksek ihtiyacı 294,57’den 148,59 birime düşürdü. Ara uzadığında ikinci dizinin yanıtı güçlendi. Bu yüzden temel ihtiyacın üzerindeki toplam enerji girişi 2.398,10’dan 2.398,67 birime **yükseldi**. 1,5 saniye sonunda depolanan ısı 1,71047’den 1,71061 J/kg’a, net su +0,073184’ten +0,073202 mg/kg’a çıktı.
+
+[`-WeightedBurst` ile 396 örneği incele](tests/Measure-Release.ps1). Hesapta 300 birimlik rezerv kullandık. 150 birimi karşılaştırma için seçtik. Ayaklar arasındaki zaman farkı kayıt aralığına giren atım sayısını değiştiriyor.
+
+[Sıçanlarda belirli bir sinaps üzerinde yapılan deneyler](https://pubmed.ncbi.nlm.nih.gov/9698309/) yakın geçmişteki etkinlikle toparlanma arasında ilişki gösteriyor. [Sinir ucundaki ATP ölçümleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) sinaptik kesecik döngüsünün enerji ihtiyacına katkısını ortaya koyuyor. [Avustralya’daki iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) ısı ve buharlaşmayla soğuma birlikte incelendi. Buradaki süreler ve dönüşüm katsayıları model varsayımları. Afrika grilerinin yorgunluğunu ölçmüyorlar.
+
 ## Tek rezerv ve iki atım dizisi
 
 İki duyusal atım dizisi arasında ne kadar ara olursa aynı enerji rezervi ikisini de karşılayabilir? Her ayakta iki etkin temas noktasından gelen 500 milisaniyelik atım dizisini tekrarladık. [Hesap](src/HeatWaterBalance.cs) yoldaki atımları, henüz tamamlanmamış harcamaları ve kalan enerji açığını ikinci diziye taşıdı.

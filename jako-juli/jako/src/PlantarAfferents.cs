@@ -103,6 +103,43 @@ namespace Tunek
             internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
         }
+        // A detached continuation of one channel across the two feet.
+        // Copy value types, including each delay line. Counts alone cannot
+        // identify which terminal has recovered since its last arrival.
+        internal sealed class TerminalCopy {
+            readonly Synapse[] fixedRecovery=new Synapse[Pads];
+            readonly ActivityRecovery[] alternative=new ActivityRecovery[Pads];
+            readonly int[] refractory=new int[Pads];
+            long tick;
+            internal TerminalCopy(PlantarAfferents source,int channel){
+                if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
+                tick=source.ElapsedMs;
+                for(int pad=0;pad<Pads;pad++){
+                    int i=pad*Channels+channel;
+                    fixedRecovery[pad]=source.terminals[i];
+                    alternative[pad]=source.recent[i];
+                    refractory[pad]=source.sensors[i].Remaining;
+                }
+            }
+            internal ReleaseWindow Advance(int mask){
+                if(mask<0||mask>>Pads!=0)throw new ArgumentOutOfRangeException("mask");
+                for(int pad=0;pad<Pads;pad++)
+                    if((mask&(1<<pad))!=0&&refractory[pad]>0)
+                        throw new ArgumentException("Impulse during refractory interval.","mask");
+                var total=new ReleaseWindow();
+                tick++;
+                for(int pad=0;pad<Pads;pad++){
+                    bool pulse=(mask&(1<<pad))!=0;
+                    if(pulse){total.Emitted++;refractory[pad]=DeadMs;}
+                    else if(refractory[pad]>0)refractory[pad]--;
+                    double weight=fixedRecovery[pad].Advance(pulse);
+                    if(weight<=0)continue;
+                    total.Arrivals++;total.Sum+=weight;
+                    total.ActivitySum+=alternative[pad].Receive(tick,ActivityRecovery.ExampleGain);
+                }
+                return total;
+            }
+        }
         // Keep each completed millisecond separate. Reading a window cannot
         // deplete a terminal or carry roundoff through hours of evictions.
         readonly ReleaseWindow[] releases=new ReleaseWindow[WindowMs*2*Channels];

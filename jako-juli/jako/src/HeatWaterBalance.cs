@@ -529,6 +529,9 @@ namespace Tunek
             readonly int mask;
             SensorySet(int mask){this.mask=mask;}
             internal bool Empty {get{return mask==0;}}
+            internal bool BothFeetOnly(int channel){
+                return mask==new SensorySet().With(0,channel).With(1,channel).mask;
+            }
             internal SensorySet With(int foot,int channel){
                 if(foot<0||foot>=2)throw new ArgumentOutOfRangeException("foot");
                 if(channel<0||channel>=PlantarAfferents.Channels)throw new ArgumentOutOfRangeException("channel");
@@ -609,18 +612,32 @@ namespace Tunek
             internal HeatWaterBalance[] ProjectEmissions(double now,int[] sent){
                 if(sent==null)throw new ArgumentNullException("sent");
                 foreach(int n in sent)if(n<0)throw new ArgumentOutOfRangeException("sent");
-                int ticks=sent.Length;
+                if(release!=0)return null;
+                return Project(now,sent.Length,i=>{
+                    int from=i-PlantarAfferents.DelayMs;
+                    return new PlantarAfferents.ReleaseWindow{
+                        Emitted=sent[i-1],
+                        Arrivals=from<=0?inputs.Tick(source,end+from).Emitted:sent[from-1]
+                    };
+                });
+            }
+            // One emission mask per millisecond, one bit per pad. The
+            // chosen release model contributes its own cost upon arrival.
+            // Relay output is not available in a terminal-only comparison.
+            internal HeatWaterBalance[] ProjectTerminals(double now,int channel,int[] masks){
+                if(masks==null)throw new ArgumentNullException("masks");
+                if(!inputs.BothFeetOnly(channel))return null;
+                var copy=new PlantarAfferents.TerminalCopy(source,channel);
+                return Project(now,masks.Length,i=>copy.Advance(masks[i-1]));
+            }
+            HeatWaterBalance[] Project(double now,int ticks,Func<int,PlantarAfferents.ReleaseWindow> read){
                 if(balance==null||generation!=source.Generation||!source.Ready(now)||
-                    end!=source.ElapsedMs||ShortfallMs.HasValue||release!=0||relay!=0)return null;
+                    end!=source.ElapsedMs||ShortfallMs.HasValue||relay!=0)return null;
                 var result=new HeatWaterBalance[ticks+1];
                 var pending=tail;
                 result[0]=balance;
                 for(int i=1;i<=ticks;i++){
-                    int from=i-PlantarAfferents.DelayMs;
-                    var tick=new PlantarAfferents.ReleaseWindow{
-                        Emitted=sent[i-1],
-                        Arrivals=from<=0?inputs.Tick(source,end+from).Emitted:sent[from-1]
-                    };
+                    var tick=read(i);
                     double? load=spreadArrivals?(double?)pending.Advance(tick.Arrivals):null;
                     result[i]=result[i-1].AddSensory(PlantarAfferents.Step,tick,
                         activity,other,baseline,energy,water,emit,arrival,release,relay,reserve,load);

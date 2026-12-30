@@ -14,6 +14,35 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What was visible when the word began?
+
+[Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [a grey parrot study comparing interactive teaching with video](https://pubmed.ncbi.nlm.nih.gov/24897459/) raise a question about learning conditions. What evidence actually accompanies a word? We tested a narrower timing problem in the software.
+
+Take an object first seen 7.5 seconds before the word. The last frame was captured 1.25 seconds before the word but reached the program 62.5 ms after it began. The camera counter reported the object correctly. The broader word association lost its contribution entirely.
+
+| Final view | [Earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/29e0fd9467a065f4674952904fb9710004c04aab/jako-juli/jako/src/LanguageMemory.cs#L981-L988) with late delivery | [Updated code](src/LanguageMemory.cs) with either delivery |
+|---|---:|---:|
+| Long encounter, object still visible | 0 | 0.721 |
+| Long encounter, empty frame | 0.721 | 0 |
+| Recent encounter, object confirmed | 0.842 | 0.850 |
+| Recent encounter, empty frame | 0.850 | 0.842 |
+
+The last row retains a trace from a confirmation 2.375 seconds earlier. The newer empty frame removes only the extra weight for current visibility. It does not erase the encounter. An accepted frame captured by the start of the word can now correct the visual portion of the pending observation. Later views of the same continuous track do not raise that opening weight.
+
+[Export 64 cases with `-OpeningContext`](tests/Measure-SightForecast.ps1). The 48 delayed cases now agree with their 16 immediate controls. These are association weights. This check cannot tell us whether a word was understood.
+
+## The first position after a forecast
+
+[Lovebirds time landings on moving supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). When does a new position arrive soon enough to improve an estimate? Of 1,620 synthetic approaches, only 540 had another report before the predicted crossing. Those same 540 also preceded the reference crossing.
+
+![Direction of the change identified in 72, 72, 46, 12 and 2 out of 72 cases at successively coarser position grids.](first-report.svg)
+
+For this straight approach the original motion of the branch is known except for its starting position. From 100 ms of rounded measurements we found the range of possible starting positions. We then used the smallest change in acceleration consistent with the new reading. Where zero was still possible we retained the earlier estimate.
+
+Tall marks show the 204 changes whose direction could be established. Short marks show the remaining 156. The chart excludes 180 unchanged cases, all of which kept the original forecast. Over all 540 cases the root mean square error fell from 0.317 to 0.277 ms for time and from 6.527 to 4.890 px/s for closing speed.
+
+[Export with `-FirstReport`](tests/Measure-SupportEdge.ps1). The comparison assumes a constant change in acceleration after the forecast and no extra delivery delay. It never steers the bird.
+
 ## When the camera stream changes
 
 [Research on object permanence in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) and [chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) distinguish what remains in memory from what can be seen now. Here we tested a more basic requirement. Can a new camera stream add evidence to an old word?

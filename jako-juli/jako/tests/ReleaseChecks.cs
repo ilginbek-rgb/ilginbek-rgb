@@ -505,7 +505,106 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.SensorySeries WeightedSeries(PlantarAfferents pads,bool activity,double cost){
+            var inputs=new HeatWaterBalance.SensorySet().With(0,0).With(1,0);
+            var reserve=new HeatWaterBalance.SensoryReserve(300*ReserveUnit,2000*ReserveUnit,.75);
+            return new HeatWaterBalance.SensorySeries(pads,inputs,activity,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,cost*ReserveUnit,0,reserve,true);
+        }
+        static double[][] WeightedBurstRows(){
+            var rows=new List<double[]>();
+            foreach(bool activity in new[]{false,true})for(int lag=0;lag<=1;lag++){
+                var pads=new PlantarAfferents();
+                var loads=new double[PlantarAfferents.Pads];
+                loads[0]=loads[1]=lag==0?.8:.6;
+                loads[GripMemory.Pads]=loads[GripMemory.Pads+1]=.8;
+                var series=WeightedSeries(pads,activity,.25);
+                var control=WeightedSeries(pads,activity,0);
+                pads.Observe(0,loads);pads.Observe(.004,loads);
+                loads[0]=loads[1]=.8;
+                pads.Observe(.005,loads);pads.Observe(.125,loads);
+                var record=new int[500];
+                for(int block=0;block<2;block++){
+                    if(block==1)pads.Observe(.375,loads);
+                    double t=.25*(block+1);
+                    pads.Observe(t,loads);series.Read(t);control.Read(t);
+                    // Both active pads of each foot share the same pressure
+                    // history. A count of two identifies them in this fixture.
+                    for(int i=250*block;i<250*(block+1);i++)for(int foot=0;foot<2;foot++){
+                        int n=pads.ReleaseTick(i+1,foot,0).Emitted;
+                        if(n==2)record[i]|=3<<(foot*GripMemory.Pads);
+                        else if(n!=0)throw new Exception("Unidentified pad");
+                    }
+                }
+                var original=series.Read(.5);
+                for(int gap=2;gap<=100;gap++){
+                    var masks=new int[1000];
+                    Array.Copy(record,0,masks,gap,record.Length);
+                    var path=series.ProjectTerminals(.5,0,masks);
+                    int last=path.Length-1;
+                    while(last>0&&path[last-1].UnreplenishedJ==0)last--;
+                    var end=path[path.Length-1];
+                    double gross=(end.MetabolicJ.Value-2*end.Seconds)/ReserveUnit;
+                    if(end.UnreplenishedJ!=0||!ReferenceEquals(series.Read(.5),original))
+                        throw new Exception("Projection modified balance");
+                    rows.Add(new[]{activity?1.0:0,lag,gap,path[gap].UnreplenishedJ/ReserveUnit,
+                        path[gap+2].UnreplenishedJ/ReserveUnit,end.MinimumReserveJ.Value/ReserveUnit,
+                        last+500,gross,end.StoredJ.Value,end.WaterChangeMg.Value});
+                }
+                // Compare a further 70 ms of unchanged pressure with an
+                // exact continuation projected before those ticks existed.
+                var next=new int[70];
+                for(int t=501;t<=570;t++)for(int foot=0;foot<2;foot++)
+                    if((t-3-(1-foot)*lag)%7==0)next[t-501]|=3<<(foot*GripMemory.Pads);
+                var forecast=series.ProjectTerminals(.5,0,next);
+                var free=control.ProjectTerminals(.5,0,next);
+                var counts=Array.ConvertAll(next,n=>((n&3)==0?0:2)+((n>>GripMemory.Pads)==0?0:2));
+                var simple=control.ProjectEmissions(.5,counts);
+                for(int i=1;i<=70;i++){
+                    double t=(500+i)*.001;
+                    pads.Observe(t,loads);
+                    var observed=series.Read(t);
+                    if(!Near(observed.UnreplenishedJ,forecast[i].UnreplenishedJ)||
+                        !Near(observed.StoredJ.Value,forecast[i].StoredJ.Value)||
+                        !Near(observed.WaterChangeMg.Value,forecast[i].WaterChangeMg.Value)||
+                        free[i].StoredJ!=simple[i].StoredJ||free[i].UnreplenishedJ!=simple[i].UnreplenishedJ)
+                        throw new Exception("Detached terminal replay");
+                }
+            }
+            return rows.ToArray();
+        }
+        static void WeightedBurstChecks(){
+            var rows=WeightedBurstRows();
+            int fit=0;double previous=0;
+            foreach(var r in rows){
+                if(r[2]==2)previous=0;
+                if(r[5]<=150)fit++;
+                if(!(r[7]>previous&&r[6]<=1500&&r[7]>(r[1]==0?2304:2288))||
+                    !Near(r[8],1.125+r[7]*ReserveUnit)||!Near(r[9],r[7]*ReserveUnit/8))
+                    throw new Exception("Release cost balance "+string.Join(" ",r));
+                previous=r[7];
+            }
+            Check(rows.Length==396&&fit==58,
+                "396 hesapta sinaps ağırlığının enerji maliyeti ısı ve suya yansıyor, kopya iletim gözlenen akışı değiştirmiyor");
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];load[0]=.8;
+            var series=WeightedSeries(pads,false,.25);
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            series.Read(.25);pads.Observe(.375,load);pads.Observe(.5,load);
+            var before=series.Read(.5);
+            int rejected=0;
+            foreach(int mask in new[]{1,-1,1<<PlantarAfferents.Pads}){
+                try{series.ProjectTerminals(.5,0,new[]{mask});}catch(ArgumentException){rejected++;}
+            }
+            var other=series.ProjectTerminals(.5,0,new[]{2});
+            bool ok=other[1]!=null&&series.ProjectTerminals(.5,1,new[]{2})==null&&
+                series.ProjectEmissions(.5,new[]{1})==null&&ReferenceEquals(series.Read(.5),before);
+            pads.Clear();
+            Check(ok&&rejected==3&&series.ProjectTerminals(.5,0,new[]{2})==null,
+                "Atımın hangi yastıktan geldiği korunuyor, geçersiz dizi ve eski oturum reddediliyor");
+        }
         static void BurstGapChecks(){
+            WeightedBurstChecks();
             var rows=BurstGapRows();
             int fits=0;
             double prior=0,other=0;

@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The cost of a stronger response
+
+The [previous comparison](#two-bursts-and-one-reserve) assigned a cost to each impulse and its arrival. What changes if the amount released at a terminal also carries a cost?
+
+The new [calculation](src/HeatWaterBalance.cs) uses a [copy of each terminal](src/PlantarAfferents.cs), including impulses still travelling and the time before its sensor can fire again. It adds 0.25 relative units per unit of release weight at arrival. A count alone cannot identify which terminal fired. We verified that the copies reproduced the next 70 ms of a continuous synthetic pressure record without changing the original signals.
+
+We repeated two 500 ms bursts with gaps of 2 to 100 ms. The table shows the shortest tested gap that kept the peak within 150 units and the shortest that fully restored the reserve by the start of the second record.
+
+| Recovery model | Offset between feet | Peak at most 150 | Reserve full at restart |
+|---|---:|---:|---:|
+| Fixed | 0 ms | 80 ms | 94 ms |
+| Fixed | 1 ms | 74 ms | 90 ms |
+| Activity-dependent | 0 ms | 99 ms | None through 100 ms |
+| Activity-dependent | 1 ms | 93 ms | 99 ms |
+
+With simultaneous inputs and activity-dependent recovery, increasing the gap from 2 to 100 ms reduced the peak from 294.57 to 148.59 units. After the longer gap the second burst produced a stronger response. Total energy input above baseline therefore **rose** from 2,398.10 to 2,398.67 units. At 1.5 s, stored heat rose from 1.71047 to 1.71061 J/kg and net water from +0.073184 to +0.073202 mg/kg.
+
+[Export 396 cases with `-WeightedBurst`](tests/Measure-Release.ps1). We used a 300-unit reserve for the calculation. The 150-unit line is a comparison. The offset changes the number of impulses captured in each record.
+
+[Experiments in rats](https://pubmed.ncbi.nlm.nih.gov/9698309/) link recent activity with recovery at a specific synapse. [Presynaptic ATP measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) implicate vesicle cycling in energy demand. [Heat and evaporative cooling have been studied in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/). Our timing and conversion factors are engineering assumptions. They do not measure fatigue in African greys.
+
 ## Two bursts and one reserve
 
 How much time must separate two bursts of sensory impulses for the second to fit the same energy reserve? We repeated a 500 ms emission record from two active pads on each foot. The [calculation](src/HeatWaterBalance.cs) carried forward undelivered impulses, costs still spreading over time and the remaining energy deficit.

@@ -14,6 +14,35 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük başladığında ne görünüyordu?
+
+[*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) ve [Afrika grilerinde etkileşimli öğretimle videoyu karşılaştıran çalışma](https://pubmed.ncbi.nlm.nih.gov/24897459/) öğrenme koşullarını düşünmemize yardımcı oldu. Bir sözcüğe hangi ipuçları eşlik ediyor? Yazılımda bu sorunun zamanlamayla ilgili küçük bir bölümünü inceledik.
+
+Nesne ilk kez sözcükten 7,5 saniye önce göründü. Son kare sözcükten 1,25 saniye önce alındı, programa ise sözcük başladıktan 62,5 milisaniye sonra ulaştı. Kamera sayacı nesneyi doğru kaydetti. Ancak sözcük belleğinde bu görüntünün katkısı tamamen kayboldu.
+
+| Son görüntü | [Önceki kodda](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/29e0fd9467a065f4674952904fb9710004c04aab/jako-juli/jako/src/LanguageMemory.cs#L981-L988) geç teslim | [Güncel kodda](src/LanguageMemory.cs) iki zamanlamada da |
+|---|---:|---:|
+| Uzun süredir görünen nesne hâlâ orada | 0 | 0,721 |
+| Uzun karşılaşma sonrası boş kare | 0,721 | 0 |
+| Yakın zamanda görülen nesne doğrulandı | 0,842 | 0,850 |
+| Yakın zamandaki karşılaşma sonrası boş kare | 0,850 | 0,842 |
+
+Son satırda 2,375 saniye önceki doğrulamanın izi kalıyor. Yeni boş kare yalnızca o anda görünür olmaktan gelen ek ağırlığı kaldırıyor. Karşılaşma bellekte kalıyor. En geç sözcüğün başladığı anda alınmış geçerli bir kare, henüz işlenmekte olan gözlemin görsel kısmını düzeltebiliyor. Aynı nesneyi kesintisiz izlemek bu başlangıç ağırlığını artırmıyor.
+
+[`-OpeningContext` ile 64 örneği incele](tests/Measure-SightForecast.ps1). Gecikmeli 48 örnek, anında ulaşan 16 karşılaştırma örneğiyle artık uyuşuyor. Bunlar bağlantı ağırlıkları. Bu ölçüm, Jako’nun sözcüğü anlayıp anlamadığını göstermez.
+
+## Tahminden sonraki ilk konum
+
+[Cennet papağanları hareketli tüneğe inişlerini zamanlayabiliyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Yeni konum bilgisi tahmini iyileştirmek için ne zaman yetişiyor? 1.620 yapay yaklaşmanın yalnızca 540’ında öngörülen sınır geçişinden önce bir ölçüm daha geldi. Aynı 540 ölçüm bağımsız hesaplanan geçişten de önceydi.
+
+![Konumlar giderek daha kaba yuvarlandığında her 72 örneğin sırasıyla 72, 72, 46, 12 ve 2 tanesinde değişimin yönü belirlenebildi.](first-report.svg)
+
+Bu düz yaklaşma örneğinde dalın başlangıç konumu dışında önceki hareketi biliniyor. Yuvarlanmış 100 milisaniyelik ölçümlerden olası başlangıç konumlarını çıkardık. Ardından yeni ölçümle uyumlu en küçük ivme değişimini kullandık. Değişimin sıfır olması hâlâ mümkünse ilk tahmini koruduk.
+
+Uzun çizgiler yönü belirlenebilen 204 değişimi, kısa çizgiler kalan 156 değişimi gösteriyor. Grafiğe girmeyen 180 örnekte ivme değişmedi ve ilk tahmin korundu. 540 örneğin tamamında ortalama karesel hatanın karekökü süre için 0,317’den 0,277 milisaniyeye, yaklaşma hızı için 6,527’den 4,890 piksel/sn değerine düştü.
+
+[`-FirstReport` ile verileri incele](tests/Measure-SupportEdge.ps1). Bu karşılaştırmada tahminden sonra ivmedeki farkın sabit kaldığını ve ölçümün ek gecikme olmadan ulaştığını varsaydık. Sonuçlar kuşun uçuşunu yönlendirmiyor.
+
 ## Kamera akışı değişince
 
 [Afrika grilerinde nesne sürekliliği araştırması](https://pubmed.ncbi.nlm.nih.gov/9090138/) ve [*The Alex Studies* kitabının onuncu bölümü](https://ereader.perlego.com/1/book/1812692/16), bellekte kalanla o anda görülebileni ayırmamıza yardımcı oldu. Burada daha temel bir soruya baktık. Yeni bir kamera akışı önceki bir sözcüğe kanıt ekleyebiliyor mu?

@@ -1,15 +1,32 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse,[switch]$PartialReturn,[switch]$Successor,[switch]$FailedOpening,[switch]$SeriesBoundary)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Controls,[switch]$Pairs,[switch]$Matched,[switch]$Timing,[switch]$Delay,[switch]$Opening,[switch]$Unclear,[switch]$Field,[switch]$Coverage,[switch]$Members,[switch]$TurnDelay,[switch]$Twins,[switch]$Gap,[switch]$LastTwin,[switch]$Clipped,[switch]$Queue,[switch]$Change,[switch]$Return,[switch]$ReturnControl,[switch]$Distant,[switch]$Blend,[switch]$FirstPair,[switch]$Trust,[switch]$Order,[switch]$Glimpse,[switch]$PartialReturn,[switch]$Successor,[switch]$FailedOpening,[switch]$SeriesBoundary,[switch]$OpeningContext)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse,$PartialReturn,$Successor,$FailedOpening,$SeriesBoundary | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($SeriesBoundary) { 'SeriesBoundaryRows' } elseif ($FailedOpening) { 'FailedOpeningRows' } elseif ($Successor) { 'SuccessorRows' } elseif ($PartialReturn) { 'PartialReturnRows' } elseif ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
+if (@($Controls,$Pairs,$Matched,$Timing,$Delay,$Opening,$Unclear,$Field,$Coverage,$Members,$TurnDelay,$Twins,$Gap,$LastTwin,$Clipped,$Queue,$Change,$Return,$ReturnControl,$Distant,$Blend,$FirstPair,$Trust,$Order,$Glimpse,$PartialReturn,$Successor,$FailedOpening,$SeriesBoundary,$OpeningContext | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($OpeningContext) { 'OpeningContextRows' } elseif ($SeriesBoundary) { 'SeriesBoundaryRows' } elseif ($FailedOpening) { 'FailedOpeningRows' } elseif ($Successor) { 'SuccessorRows' } elseif ($PartialReturn) { 'PartialReturnRows' } elseif ($Glimpse) { 'GlimpseRows' } elseif ($Order) { 'OrderRows' } elseif ($Trust) { 'TrustRows' } elseif ($FirstPair) { 'FirstPairRows' } elseif ($Blend) { 'BlendRows' } elseif ($Distant) { 'DistantSceneRows' } elseif ($ReturnControl) { 'ReturnControlRows' } elseif ($Return) { 'ReturnedOpeningRows' } elseif ($Change) { 'ChangedOpeningRows' } elseif ($Queue) { 'QueuedWordRows' } elseif ($Clipped) { 'ClippedTwinRows' } elseif ($LastTwin) { 'LastTwinRows' } elseif ($Gap) { 'ForecastGapRows' } elseif ($Twins) { 'TwinTurnRows' } elseif ($TurnDelay) { 'TurnDelayRows' } elseif ($Members) { 'MemberLossRows' } elseif ($Coverage) { 'IncompleteCoverageRows' } elseif ($Field) { 'FieldOpeningRows' } elseif ($Unclear) { 'UnclearOpeningRows' } elseif ($Opening) { 'OpeningSightRows' } elseif ($Delay) { 'AcousticTimingRows' } elseif ($Timing) { 'TimedSightRows' } elseif ($Matched) { 'MatchedSightRows' } elseif ($Pairs) { 'SightPairRows' } elseif ($Controls) { 'SightControlRows' } else { 'SightForecastRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include SightForecastChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($SeriesBoundary) {
+    if ($OpeningContext) {
+        [pscustomobject]@{
+            SceneCase = [int]$row[0]
+            LateDecoder = [bool]$row[1]
+            RepeatDuringWord = [bool]$row[2]
+            LastCaptureSeconds = $row[3]
+            DeliverySeconds = $row[4]
+            WordScene = $row[5]
+            WordSupport = $row[6]
+            Background = $row[7]
+            CueExposure = $row[8]
+            CameraHits = [int]$row[9]
+            WaterEvidence = $row[10]
+            PeerEvidence = $row[11]
+            Heard = [int]$row[12]
+        }
+        continue
+    } elseif ($SeriesBoundary) {
         [pscustomobject]@{
             NewSeries = [bool]$row[0]
             EarlierConfirmation = [bool]$row[1]

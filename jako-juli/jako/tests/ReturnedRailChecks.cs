@@ -1140,7 +1140,73 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The support's nominal drift and curvature are known in this
+        // fixture. Its initial position is measured, not supplied. Intersect
+        // the intervals implied by the rounded positions through issue.
+        static RoomTravel.MovingGate.Bounds FirstChange(double[] before,double next,int hz,double grid){
+            double lo=double.NegativeInfinity,hi=double.PositiveInfinity;
+            const double tolerance=1e-10;
+            for(int i=0;i<before.Length;i++){
+                double t=(i+1-before.Length)/(double)hz;
+                double start=before[i]-(2*t-100*t*t);
+                lo=Math.Max(lo,start-.5*grid-tolerance);
+                hi=Math.Min(hi,start+.5*grid+tolerance);
+            }
+            if(before.Length==0||!(lo<=hi))return default(RoomTravel.MovingGate.Bounds);
+            double h=1.0/hz,corrected=next-(2*h-100*h*h);
+            return new RoomTravel.MovingGate.Bounds{Valid=true,
+                Low=2*(corrected-grid*.5-tolerance-hi)/(h*h),
+                High=2*(corrected+grid*.5+tolerance-lo)/(h*h)};
+        }
+        static double[][] FirstReportRows(){
+            var rows=new List<double[]>();
+            foreach(var r in AfterReportRows()){
+                int hz=(int)r[1];double h=1.0/hz,grid=r[2];
+                // Only the issued estimate determines whether a follow-up
+                // could still be useful. The scorer checks this afterwards.
+                if(r[12]<=h)continue;
+                double start=40+r[6],delta=r[7],side=r[0];
+                Func<double,double> measured=t=>{
+                    double x=side*(start+2*t-100*t*t+.5*delta*Math.Pow(Math.Max(0,t),2));
+                    return side*(grid>0?Math.Round(x/grid)*grid:x);
+                };
+                var earlier=new double[hz/10+1];
+                for(int i=0;i<earlier.Length;i++)earlier[i]=measured((i+1-earlier.Length)/(double)hz);
+                var b=FirstChange(earlier,measured(h),hz,grid);
+                if(!b.Valid)throw new Exception("Inconsistent support history");
+                // Use the smallest change consistent with the positions.
+                // Keeping zero in the interval leaves the forecast untouched.
+                double estimate=b.Sign>0?b.Low:b.Sign<0?b.High:0;
+                double slowing=r[11]+estimate;
+                double time=RoomTravel.MovingGate.CrossingDelay(r[9],r[10],slowing).Value;
+                rows.Add(new[]{side,(double)hz,grid,r[3],r[4],r[5],delta,h,b.Low,b.High,estimate,
+                    r[12],time,r[16],r[13],r[10]-slowing*time,r[17]});
+            }
+            return rows.ToArray();
+        }
+        static void FirstReportChecks(){
+            var rows=FirstReportRows();
+            int changed=0,identified=0;
+            double prior=0,current=0;
+            foreach(var r in rows){
+                if(r[6]!=0)changed++;
+                if(r[10]!=0)identified++;
+                if(r[8]>r[6]||r[9]<r[6]||r[7]>=Math.Min(r[12],r[13])||
+                    r[10]!=0&&Math.Sign(r[6])!=Math.Sign(r[10])||
+                    r[10]==0&&(r[11]!=r[12]||r[14]!=r[15]))
+                    throw new Exception("First observation "+string.Join(" ",r));
+                prior+=Math.Pow(r[14]-r[16],2);
+                current+=Math.Pow(r[15]-r[16],2);
+            }
+            Check(rows.Length==540&&changed==360&&identified==204&&current<prior,
+                "Geçişten önce gelen 540 ölçümde 360 ivme değişiminin 204 tanesi yön bakımından ayırt ediliyor");
+            Check(!FirstChange(new[]{0.0,2.0},3,80,.25).Valid&&
+                !FirstChange(new double[0],3,80,.25).Valid&&
+                FirstChange(new[]{40.0},40,80,.25).Sign==0,
+                "Eksik veya çelişkili geçmişle dalın ivmesi çıkarılmıyor, belirsiz yönde tahmin korunuyor");
+        }
         static void AfterReportChecks(){
+            FirstReportChecks();
             var rows=AfterReportRows();
             int helped=0,hurt=0;
             for(int i=0;i<rows.Length;i++){

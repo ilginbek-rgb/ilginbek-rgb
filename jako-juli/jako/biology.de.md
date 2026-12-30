@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Die Kosten einer stärkeren Antwort
+
+Der [vorige Vergleich](#zwei-impulsfolgen-und-eine-reserve) berücksichtigte die Kosten für das Senden und die Ankunft jedes Impulses. Was ändert sich, wenn auch die am Nervenende freigesetzte Menge Energie kostet?
+
+Die neue [Rechnung](src/HeatWaterBalance.cs) verwendet [eine Kopie jedes Nervenendes](src/PlantarAfferents.cs). Sie enthält auch die noch unterwegs befindlichen Impulse und die verbleibende Refraktärzeit. Bei der Ankunft fallen pro Einheit des Freisetzungsgewichts 0,25 relative Einheiten an. Die Impulszahl allein verrät nicht, welches Nervenende aktiv war. Die Kopien gaben die nächsten 70 ms einer durchgehenden künstlichen Druckfolge wieder, ohne die ursprünglichen Signale zu verändern.
+
+Wir verglichen zwei Impulsfolgen von jeweils 500 ms mit Pausen zwischen 2 und 100 ms. Die Tabelle zeigt die kürzeste geprüfte Pause, bei der 150 Einheiten reichten, und jene, bei der die Reserve zu Beginn der zweiten Folge wieder voll war.
+
+| Erholungsmodell | Versatz der Füße | Spitzenbedarf höchstens 150 | Reserve zu Beginn voll |
+|---|---:|---:|---:|
+| Konstant | 0 ms | 80 ms | 94 ms |
+| Konstant | 1 ms | 74 ms | 90 ms |
+| Aktivitätsabhängig | 0 ms | 99 ms | Keine bis 100 ms |
+| Aktivitätsabhängig | 1 ms | 93 ms | 99 ms |
+
+Bei synchronen Signalen und aktivitätsabhängiger Erholung sank der Spitzenbedarf von 294,57 auf 148,59 Einheiten, als die Pause von 2 auf 100 ms stieg. Nach der längeren Pause fiel die Antwort auf die zweite Folge stärker aus. Die gesamte Energiezufuhr über dem Grundbedarf **stieg** dadurch von 2.398,10 auf 2.398,67 Einheiten. Nach 1,5 s stieg die gespeicherte Wärme von 1,71047 auf 1,71061 J/kg und die Nettowassermenge von +0,073184 auf +0,073202 mg/kg.
+
+[396 Fälle mit `-WeightedBurst` ausgeben](tests/Measure-Release.ps1). Wir rechneten mit einer Reserve von 300 Einheiten. Die 150 Einheiten dienen dem Vergleich. Der Versatz verändert die Zahl der Impulse innerhalb jeder Aufzeichnung.
+
+[Versuche an Ratten](https://pubmed.ncbi.nlm.nih.gov/9698309/) zeigen an einer bestimmten Synapse einen Zusammenhang zwischen vorheriger Aktivität und Erholung. [Präsynaptische ATP-Messungen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) belegen den Energiebedarf des Vesikelzyklus. [Wärme und Verdunstungskühlung wurden bei zwei australischen Papageienarten untersucht](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die hier verwendeten Zeit- und Umrechnungswerte sind Modellannahmen und messen keine Ermüdung bei Graupapageien.
+
 ## Zwei Impulsfolgen und eine Reserve
 
 Welche Pause zwischen zwei Impulsfolgen reicht aus, damit dieselbe Energiereserve beide abdeckt? Wir wiederholten eine 500 ms lange Impulsfolge von zwei aktiven Ballen je Fuß. Die [Rechnung](src/HeatWaterBalance.cs) übernahm noch unterwegs befindliche Impulse, zeitlich verteilte Kosten und das verbleibende Energiedefizit.

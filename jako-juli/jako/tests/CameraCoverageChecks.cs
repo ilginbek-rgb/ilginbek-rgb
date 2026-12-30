@@ -132,7 +132,58 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] OpeningContextRows(){
+            var rows=new List<double[]>();
+            // Change delivery only. The final pre-word frame can sustain
+            // an older track, confirm a new one, or show an empty field.
+            for(int mode=0;mode<4;mode++)foreach(bool slow in new[]{false,true})
+            foreach(bool extra in new[]{false,true})
+            foreach(double delivery in new[]{-.125,.03125,.0625,.09375}){
+                var b=Fresh();var scenes=b.Attention.Language;
+                bool old=mode<2,shown=mode%2==0;
+                if(old){
+                    foreach(double t in new[]{-7.5,-6.25,-5,-3.75})CoverageFrame(b,t,true);
+                    if(!shown)CoverageFrame(b,-1.25,true);
+                }else{
+                    CoverageFrame(b,-3.625,true);
+                    if(!shown)CoverageFrame(b,-2.375,true);
+                }
+                double cap=shown?(old?-1.25:-2.375):-.25;
+                if(delivery<0)CoverageFrame(b,cap,shown);
+                At(b,CoverageOrigin);
+                var word=scenes.Begin(b,"s",false,true);
+                scenes.Mark(b,Surrounding.Water);scenes.Mark(b,Surrounding.OtherBird);
+                var tokens=new List<HeardWord>{Symbol('x')};
+                if(!slow)scenes.Recognized(b,word,tokens);
+                if(delivery>=0)CoverageFrame(b,delivery,shown,delivery-cap);
+                // Additional views of an already visible object do not
+                // introduce a second encounter after the word.
+                CoverageFrame(b,.5,extra&&shown);
+                CoverageFrame(b,3,extra&&shown);CoverageFrame(b,5.5);CoverageFrame(b,6);
+                At(b,CoverageOrigin+10);
+                if(slow)scenes.Recognized(b,word,tokens);
+                scenes.Tick(b);
+                var memory=b.Mind.Language;var w=memory.Lookup(tokens[0].Key);
+                rows.Add(new[]{(double)mode,slow?1:0,extra?1:0,cap,delivery<0?cap:delivery,
+                    w.Scenes[TrendCue],w.Support[TrendCue],memory.Background[TrendCue],
+                    memory.CueExposure[TrendCue],memory.ReceptivePool.Present[TrendCue],
+                    w.Scenes[1],w.Scenes[4],w.Voice.Heard});
+            }
+            return rows.ToArray();
+        }
+        static void OpeningContextChecks(){
+            var rows=OpeningContextRows();
+            double[] expected={.18+.82*Math.Exp(-7.5/18),0,.18+.82*Math.Exp(-3.625/18),1-2.375/15};
+            foreach(var r in rows){
+                for(int j=5;j<=8;j++)if(!Near(expected[(int)r[0]],r[j]))
+                    throw new Exception("Opening context "+string.Join(" ",r));
+                if(r[9]!=1-r[0]%2||r[10]!=1||r[11]!=1||r[12]!=1)
+                    throw new Exception("Opening count "+string.Join(" ",r));
+            }
+            Check(rows.Length==64,"64 teslimde açılış görüntüsü ile eski nesne izi ayrı tutuluyor, aynı nesneye tekrar bakmak kanıt eklemiyor");
+        }
         static void SeriesBoundaryChecks(){
+            OpeningContextChecks();
             var rows=SeriesBoundaryRows();
             int isolated=0,late=0;
             foreach(var r in rows){

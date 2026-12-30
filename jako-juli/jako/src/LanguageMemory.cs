@@ -984,7 +984,16 @@ namespace Tunek
                 viewIdentity=null;tracks.Remove(id);
             }
             RecordView(captured,missing);
-            foreach(var item in pending)if(VisualClock.By(captured,item.At))OpeningFrame(item,now);
+            foreach(var item in pending)if(item.OpeningSeries==CameraSeries&&VisualClock.By(captured,item.At)){
+                // Captures are strictly ordered. No post-word frame has
+                // contributed yet. Replace only the visual part of this
+                // pending scene, including the case of an empty opening.
+                // Keep earlier confirmed encounters on their original clock.
+                for(int k=LanguageMemory.ObjectStart;k<last.Length;k++)
+                    item.Scene[k]=CameraWeight(item.At,Math.Min(item.At,last[k]));
+                Objects(item.At,item.Scene,true);
+                OpeningFrame(item,now);
+            }
             EndContexts(now);
             if(now>=nextLook||!tracks.ContainsKey(lookAt))SelectObject(bird,now);
         }
@@ -1417,12 +1426,18 @@ namespace Tunek
             Track track;
             return time>=decodedAt&&time<=predictionUntil&&tracks.TryGetValue(namedObject,out track)&&track.Visible(time)?track.Item:null;
         }
-        void Objects(double time,double[] scene)
+        void Objects(double time,double[] scene,bool openingCorrection=false)
         {
             foreach(var pair in tracks){
-                var track=pair.Value;if(!track.Visible(time))continue;
+                var track=pair.Value;
+                // Only a correction of a pending opening uses capture time.
+                // Current perception still requires delivery by this instant.
+                if(openingCorrection){
+                    if(!track.Confirmed||!VisualClock.By(track.Last,time)||
+                        !VisualClock.By(time,track.Last+SightLifetime))continue;
+                }else if(!track.Visible(time))continue;
                 int k=LanguageMemory.ObjectStart+pair.Key;
-                scene[k]=Math.Max(scene[k],.18+.82*Math.Exp(-(time-track.First)/18));
+                scene[k]=Math.Max(scene[k],.18+.82*Math.Exp(-Math.Max(0,time-track.First)/18));
             }
         }
         WordExperience spoken;

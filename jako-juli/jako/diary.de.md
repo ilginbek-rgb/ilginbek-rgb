@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein spätes Bild kann einen Hinweis ergänzen oder entfernen
+
+Ein Gegenstand war zu Beginn eines Wortes noch zu sehen. Im bisherigen Programm konnte eine kurze Bildverzögerung [diese Verknüpfung verhindern](research.de.md#was-war-zu-wortbeginn-sichtbar). War der Gegenstand schon verschwunden, konnte dieselbe Verzögerung den Hinweis fälschlich erhalten. Beide Fälle sind korrigiert. Ältere Erinnerungen blieben erhalten.
+
+Außerdem [verfolgten wir einzelne Signale aus den Füßen durch zwei Modelle der synaptischen Erholung](biology.de.md#die-kosten-einer-stärkeren-antwort) und untersuchten, [was eine einzelne neue Position über die Bewegung des Astes verrät](research.de.md#die-erste-position-nach-der-vorhersage). Sämtliche Daten stammen aus künstlichen Beispielen in einer separaten Kopie. Die laufenden Sitzungen blieben unberührt.
+
 ## 30. Dezember 2026 · Ein Wort und die falsche Szene
 
 Drei Kopien des Lernprogramms erhielten dasselbe Wort und dieselben Bilder. Wir änderten nur den Zeitpunkt der Spracherkennung. Nach einem Neustart des Kamerastreams [verknüpften zwei Kopien das Wort mit einem Gegenstand aus der neuen Bildfolge](research.de.md#wenn-die-bildfolge-wechselt). Die dritte hielt die Beobachtungen auseinander. Jetzt stimmen alle drei Zeitfolgen überein. Verspätete Bilder aus der ursprünglichen Folge bleiben verwertbar.
