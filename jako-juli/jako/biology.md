@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How much weight should the delay get?
+
+An early pulse can follow a short, sharp load or a longer one. [The signal forecast](src/HeatWaterBalance.cs) now compares four estimates of the remaining cost up to the same deadline. A uses the pressure status at the first rising pulse. B adds the delay since pressure began. C averages A and B. D learns a weight from earlier completed bursts, separately for each foot and pressure status.
+
+![Mean squared error for four estimates. B has the lowest error in rows one and three. C has the lowest error in row two.](signal-calibration.svg)
+
+From top to bottom the inputs were a 20 ms half sine, triangles of 9–42 ms and triangles that switched from 13 to 33 ms. The horizontal axis shows mean squared error over the scored contacts. For the middle row, D reduced B’s **77.782 to 75.349**. C scored **74.499**. D also lost a little accuracy against B in the other two rows.
+
+Run [the pressure replay](tests/Measure-PressureTransfer.ps1) with `-Calibrated -Details` for seeds 732 through 747. Pool scored predictions by shape. Each sequence starts fresh with 384 inputs. The earlier seed 731 stays outside this comparison. In [the moving branch replay](tests/Measure-SupportEdge.ps1) with `-LagCalibration`, error rose from 2.667 to 2.678 at 0.375 ms and from 0.992 to 1.002 at 0.875 ms. All 55,242 rows retained the earlier pulse, energy, heat and water values. Only actual signals incur a cost.
+
+[Pacific parrotlets adjust their toes and claws on contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [A study of two Australian parrots measured metabolic rate and evaporative water loss in heat](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study gives a cost per foot signal for an African grey. The simulated loads, costs and learning rule are model assumptions.
+
 ## The first tick of pressure
 
 For a rising pulse, [the foot sensor](src/PlantarAfferents.cs) looks back over 32 ticks, including the pulse itself. It looks for a single change from zero to positive pressure on the toe that fired. If several toes fire together, each must have the same unambiguous start. Without one, the forecast falls back to the earlier pressure grouping. An onset in the pulse interval gives a delay of zero. An unknown delay stays unknown.

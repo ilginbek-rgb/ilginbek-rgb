@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie viel Gewicht bekommt die Verzögerung?
+
+Ein früher Impuls kann bei kurzer, steiler oder bei längerer Belastung auftreten. [Das Modell](src/HeatWaterBalance.cs) vergleicht vier Schätzungen der verbleibenden Signalkosten bis zum gleichen Zeitpunkt. A berücksichtigt, ob beim ersten ansteigenden Impuls noch Druck an der Zehe anliegt. B nutzt zusätzlich die Zeit seit Druckbeginn. C ist der Mittelwert aus A und B. D lernt aus abgeschlossenen Impulsfolgen für jeden Fuß und jeden Druckzustand ein eigenes Gewicht.
+
+![Mittlerer quadratischer Fehler von vier Schätzungen. B schneidet in der ersten und dritten Zeile am besten ab, C in der zweiten.](signal-calibration.svg)
+
+Von oben nach unten stehen die Kurven für eine Sinushalbwelle von 20 ms, Dreiecke von 9–42 ms und Dreiecke mit einem Wechsel von 13 auf 33 ms. Die horizontale Achse zeigt den mittleren quadratischen Fehler der ausgewerteten Kontakte. In der Mitte senkte D den Fehler von B von **77,782 auf 75,349**. C erreichte **74,499**. In den beiden anderen Zeilen lag D etwas über B.
+
+Für den [Druckvergleich](tests/Measure-PressureTransfer.ps1) mit `-Calibrated -Details` die Startwerte 732 bis 747 verwenden und die gewerteten Vorhersagen nach Kurvenform zusammenfassen. Jede Folge beginnt mit leerem Gedächtnis und umfasst 384 Eingaben. Der frühere Startwert 731 bleibt außen vor. Beim [bewegten Ast](tests/Measure-SupportEdge.ps1) mit `-LagCalibration` stieg der Fehler bei 0,375 ms von 2,667 auf 2,678 und bei 0,875 ms von 0,992 auf 1,002. In allen 55.242 Zeilen blieben die Impulse und die Werte für Energie, Wärme und Wasser gleich. Kosten entstehen nur für tatsächlich ausgelöste Signale.
+
+[Blaugenick-Sperlingspapageien passen ihre Zehen und Krallen beim Kontakt an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Eine Studie an zwei australischen Papageienarten erfasste bei Hitze die Stoffwechselrate und den Wasserverlust durch Verdunstung](https://pubmed.ncbi.nlm.nih.gov/29440360/). Beide Studien lassen die Kosten eines einzelnen Signals im Fuß eines Graupapageis offen. Lasten, Kosten und Lernregel sind Modellannahmen.
+
 ## Der erste Druckwert
 
 Bei einem Anstiegsimpuls prüft [der Fußsensor](src/PlantarAfferents.cs) die letzten 32 Zeitschritte einschließlich des Impulses. Er sucht an der meldenden Zehe einen einzigen Wechsel von null zu positivem Druck. Melden sich mehrere Zehen gleichzeitig, müssen alle denselben eindeutigen Beginn haben. Andernfalls gilt die bisherige Gruppierung nach Druckstatus. Beginnt der Druck im selben Intervall wie der Impuls, beträgt die Zeitspanne null. Bei unklarem Beginn bleibt sie unbekannt.

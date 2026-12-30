@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Gecikmeye ne kadar ağırlık verilmeli?
+
+İlk sinyal hem kısa ve keskin hem de daha uzun süren bir yük altında erken gelebiliyor. [Ayaktan gelen sinyallerin maliyeti](src/HeatWaterBalance.cs) için aynı süre sonuna kadar dört tahmini karşılaştırıyoruz. A, ilk yükselen sinyal anında parmakta basınç olup olmadığını kullanıyor. B, basıncın başlamasından bu yana geçen süreyi de hesaba katıyor. C, ikisinin ortalaması. D, tamamlanmış sinyal dizilerinden her ayak ve basınç durumu için ayrı bir ağırlık öğreniyor.
+
+![Dört tahminin ortalama kare hatası. Birinci ve üçüncü sırada B, ikinci sırada C en düşük hatayı verdi.](signal-calibration.svg)
+
+Yukarıdan aşağıya 20 ms süren yarım sinüs, 9–42 ms süren üçgenler ve süresi 13 ms’den 33 ms’ye çıkan üçgenler kullandık. Yatay eksen puanlanan temaslardaki ortalama kare hatayı gösteriyor. Ortadaki grupta D, B’nin **77,782** olan hatasını **75,349** değerine indirdi. C’nin hatası **74,499** oldu. Diğer iki grupta D’nin hatası B’den biraz yüksek kaldı.
+
+[Basınç karşılaştırmasını](tests/Measure-PressureTransfer.ps1) `-Calibrated -Details` ile 732’den 747’ye kadar her başlangıç değeri için çalıştırıp puanlanan tahminleri dalga biçimine göre birleştirin. Her dizi boş bellekle başlıyor ve 384 girdi içeriyor. Önceki 731 bu karşılaştırmanın dışında. [Hareketli dal hesabında](tests/Measure-SupportEdge.ps1) `-LagCalibration` ile hata 0,375 ms’de 2,667’den 2,678’e, 0,875 ms’de 0,992’den 1,002’ye çıktı. 55.242 satırın tamamında sinyaller, enerji, ısı ve su değerleri aynı kaldı. Yalnızca oluşan sinyallerin maliyeti var.
+
+[Pasifik papağancıkları temasta parmak ve tırnak hareketlerini yüzeye göre değiştiriyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Avustralya’daki iki papağan türünde sıcakta metabolizma hızı ve buharlaşmayla su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalarda Afrika grisinin ayağındaki tek bir sinyalin maliyeti ölçülmedi. Yükler, maliyetler ve öğrenme kuralı model varsayımları.
+
 ## Basıncın ilk anı
 
 [Ayak algılayıcısı](src/PlantarAfferents.cs), artış atımı geldiğinde o anı da içeren son 32 adımı inceliyor. Atımın geldiği parmakta basıncın sıfırdan pozitif değere geçtiği tek bir an arıyor. Birkaç parmak aynı anda sinyal verirse hepsinde tek ve ortak bir başlangıç bulunması gerekiyor. Bulunamazsa önceki basınç gruplamasını kullanıyor. Başlangıç ve atım aynı aralıktaysa süre sıfır. Başlangıç belirsizse süre bilinmiyor.

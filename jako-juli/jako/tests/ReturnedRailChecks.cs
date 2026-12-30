@@ -2669,7 +2669,8 @@ namespace Tunek
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
                             p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.PressureLag??-1,p.Matching,
                             p.Timed,p.ByLag,p.Actual,energy,energy*.625,-energy*.0625,
-                            timing.Compared,timing.Matched,timing.TimedMse,timing.LagMse});
+                            timing.Compared,timing.Matched,timing.TimedMse,timing.LagMse,
+                            p.LagShare,p.Calibrated,timing.EqualMse,timing.CalibratedMse});
                     }else rows.Add(new[]{(double)order,shift,i+1,v,e,first==0?0:first-32,
                         p.Loaded?1:0,p.Age,p.Incoming,p.Examples,p.Uniform,p.Timed,p.Actual,
                         energy,energy*.625,-energy*.0625,timing.Compared,timing.UniformMse,timing.TimedMse});
@@ -2709,14 +2710,31 @@ namespace Tunek
             for(int i=0;i<2;i++)pads.ObserveBins(pads.Generation,pads.ElapsedMs,125,new[]{zero});
             Check(lag.HasValue&&!pads.PressureLag(tick,1).HasValue&&!pads.PressureLag(pads.ElapsedMs+1,1).HasValue,
                 "Halka kaydından çıkan başlangıç, sonraki parmakla karıştırılmıyor");
-            int scored=0;
+            int scored=0,positive=0,negative=0;
+            var xy=new double[2];var xx=new double[2];
+            double error=0;
             foreach(var r in PressureLagRows()){
+                if(r[3]==1){Array.Clear(xy,0,2);Array.Clear(xx,0,2);error=0;}
                 if(r[6]==0||r[10]==0)continue;
+                int key=(int)r[7];
+                double share=Math.Min(1,Math.Max(0,(4.5+xy[key])/(9+xx[key])));
+                double gap=r[14]-r[13],estimate=r[13]+share*gap;
+                error+=(estimate-r[15])*(estimate-r[15]);
+                if(!Near(share,r[23])||!Near(estimate,r[24])||!Near(error/r[19],r[26]))
+                    throw new Exception("Pressure calibration");
+                if(share>.5)positive++;
+                if(share<.5)negative++;
+                xy[key]+=gap*(r[15]-r[13]);xx[key]+=gap*gap;
                 if(r[11]!=r[6]-1||r[12]>r[10]||r[14]<2*r[9]||
                     r[12]==0&&!Near(r[13],r[14])||!Near(r[17],-10*r[18])||
                     !Near(r[16]*.75,r[15]*ReserveUnit))throw new Exception("Lag accounting");
                 scored++;
             }
+            Check(positive>0&&negative>0,"Süre bilgisinin payı yalnız önceki hatalarla iki yönde de değişiyor");
+            var fit=new ForecastCalibration();
+            Check(!fit.Learn(2,2,9,3)&&fit.Share==.5&&fit.Learn(2,5,5,3)&&fit.Share==.75&&
+                !fit.Learn(2,5,double.NaN,3)&&fit.Share==.75&&fit.Learn(2,5,2,3)&&fit.Share==.5,
+                "Aynı tahmin ve geçersiz sonuç güveni değiştirmiyor, karşıt kanıt dengeliyor");
             Check(scored>0,"Süreli tahmin varış bedelini kapsıyor, önceki örnek yoksa genel zamanlama korunuyor");
         }
         static void BurstTimingChecks(){

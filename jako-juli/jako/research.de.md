@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was bringt eine Teilansicht?
+
+[Bei Graupapageien beeinflussten zuvor gelernte Objektnamen den Erwerb von Farbbezeichnungen](https://pubmed.ncbi.nlm.nih.gov/10994837/). In Anlehnung an die Trennung von Vorerfahrung und späterer Prüfung in *The Alex Studies* variierten wir die Teilinformationen der ersten 128 Begegnungen. Die folgenden 128 vollständigen Ergebnisse blieben bei jeder Vorgeschichte gleich. Dieser synthetische Vergleich misst Vorhersagefehler. Er kann kein Wortverständnis belegen.
+
+[Die neue Schätzung](src/SightForecast.cs) gewichtet anfangs die Vorhersage aus vollständigen Ansichten und die bisherige Mischung mit Teilansichten gleich. Nur ein späteres vollständiges Ergebnis kann das Gewicht für das jeweilige Paar aus Laut und Detektor ändern. Ungeklärte Begegnungen lassen es unverändert.
+
+| Spätere eindeutige Teilergebnisse | Nur vollständige Ansichten | Bisherige Mischung | Gelerntes Gewicht |
+|---|---:|---:|---:|
+| Eines pro Begegnung | 0,265483 | 0,264564 | 0,264883 |
+| Keine | 0,265483 | 0,265464 | 0,265459 |
+
+Jede Zeile mittelt 36.864 quadratische Fehler aus drei Vorgeschichten und 96 Reihenfolgen. Die zusätzliche Anpassung erhöhte den Fehler mit neuen Teilergebnissen. Ohne sie half sie nur wenig. Für [den Vergleich](tests/Measure-PartialVisibility.ps1) `-CombinedClock -Calibrated` jeweils mit `-CommonReturns` oder `-CompleteReturns` und den Versätzen 0, 32 und 8192 ausführen. Die einzelnen Fehler des zweiten Blocks mitteln. Der kumulierte Mittelwert umfasst beide Blöcke.
+
+[Die gemeinsame Berechnung](src/ForecastCalibration.cs) führt pro Kontext zwei Summen. A und B sind die Schätzungen, y das Ergebnis. Mit d = (B − A)/s und r = (y − A)/s erhält B das Gewicht (0,5 + Σdr)/(1 + Σd²), begrenzt auf [0, 1]. Nur frühere Paare mit |d| über 10⁻¹² zählen. Die Skala s beträgt 1 für Wahrscheinlichkeiten und 3 für die modellierten Kosten für Aussenden und Ankunft eines Impulses. Die Summen bleiben im Sitzungsspeicher. Das Ablesen der Anzeige verändert weder die Summen noch Jakos Entscheidungen.
+
 ## Hilft die Zeitspanne bei einem neuen Kontakt?
 
 [Beim letzten Vergleich](#wie-viel-der-impulsfolge-steht-noch-aus) gab es bei einer Verschiebung der Paketgrenze um 20 ms zwei Ausnahmen. In denselben Folgen sank der mittlere quadratische Fehler bei absteigender Geschwindigkeit von **12,178 auf 8,476** und in gemischter Folge von **12,771 auf 8,597**.

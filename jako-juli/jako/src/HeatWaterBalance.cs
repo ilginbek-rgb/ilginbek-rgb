@@ -884,7 +884,7 @@ namespace Tunek
                 internal double Uniform,Timed,Actual;
                 internal int? PressureLag;
                 internal long Matching;
-                internal double ByLag;
+                internal double ByLag,LagShare,Calibrated;
                 internal int Age {get{return (int)(Start-Onset);}}
             }
             sealed class Profile {
@@ -935,6 +935,11 @@ namespace Tunek
             static int LagIndex(Estimate p){
                 return (p.Loaded?Span:0)+p.PressureLag.Value;
             }
+            // The comparison has its own state per foot and pressure
+            // status. The arrival queue is common to both estimates.
+            readonly ForecastCalibration[] calibration=new ForecastCalibration[2];
+            internal double CalibratedMse {get;private set;}
+            internal double EqualMse {get;private set;}
             internal double LagMse {get;private set;}
             internal long Matched {get;private set;}
             internal Estimate? Pending {get;private set;}
@@ -954,6 +959,9 @@ namespace Tunek
                     var local=lagHistory[LagIndex(p)];
                     if(local!=null)local.Refine(ref p,total);
                 }
+                var fit=calibration[loaded?1:0];
+                p.LagShare=fit.Share;
+                p.Calibrated=fit.Predict(p.Timed,p.ByLag);
                 Pending=p;
             }
             internal void Advance(PlantarAfferents pads,int foot){
@@ -970,6 +978,12 @@ namespace Tunek
                     double c=p.Actual-p.ByLag;
                     LagMse+=(c*c-LagMse)/Compared;
                     if(p.Matching>0)Matched++;
+                    double d=p.Actual-p.Calibrated,e=p.Actual-.5*(p.ByLag+p.Timed);
+                    CalibratedMse+=(d*d-CalibratedMse)/Compared;
+                    EqualMse+=(e*e-EqualMse)/Compared;
+                    // Scale by the modeled cost of one emission and its
+                    // arrival. Never bill the prediction to the body.
+                    calibration[p.Loaded?1:0].Learn(p.Timed,p.ByLag,p.Actual,3);
                 }
                 Last=p;Completed++;
                 if(p.PressureLag.HasValue){

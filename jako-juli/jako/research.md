@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What does a partial view add?
+
+[In African greys, earlier object naming affected learning colour labels](https://pubmed.ncbi.nlm.nih.gov/10994837/). Following the distinction in *The Alex Studies* between earlier experience and later assessment, we varied the partial evidence in the first 128 encounters. The following 128 complete outcomes stayed the same across histories. This synthetic comparison measures prediction error. It cannot establish word comprehension.
+
+[The new estimate](src/SightForecast.cs) starts halfway between the forecast from complete views and the previous mixture that includes partial views. Only a later complete result can change the weight for that sound and detector. Unresolved returns cannot train it.
+
+| Later resolved partial results | Complete views only | Previous mixture | Learned weight |
+|---|---:|---:|---:|
+| One per encounter | 0.265483 | 0.264564 | 0.264883 |
+| None | 0.265483 | 0.265464 | 0.265459 |
+
+Each row averages 36,864 squared errors across three histories and 96 orders. The extra adjustment hurt with fresh partial results and helped very little without them. Run [the replay](tests/Measure-PartialVisibility.ps1) with `-CombinedClock -Calibrated` and either `-CommonReturns` or `-CompleteReturns`, at offsets 0, 32 and 8192. Average the individual losses in the second block. The cumulative mean includes both blocks.
+
+[The shared calculation](src/ForecastCalibration.cs) uses two sums per context. Let A and B be the two forecasts and y the result. With d = (B − A)/s and r = (y − A)/s, the weight of B is (0.5 + Σdr)/(1 + Σd²), clipped to [0, 1]. Only earlier pairs with |d| above 10⁻¹² contribute. The scale s is 1 for probabilities and 3 for the model cost of one emission and its arrival. The sums stay in session memory. Reading the panel changes neither the sums nor Jako’s decisions.
+
 ## Does the interval help on a new contact?
 
 [The previous comparison](#how-much-of-the-burst-remains) had two exceptions at the 20 ms packet offset. On those same sequences, mean squared error fell from **12.178 to 8.476** in descending order and from **12.771 to 8.597** in the permuted order.

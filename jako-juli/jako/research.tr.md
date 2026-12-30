@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kısmi görüş ne katıyor?
+
+[Afrika grilerinde nesnenin adını önceden öğrenmek renk adlarının öğrenilmesini etkiledi](https://pubmed.ncbi.nlm.nih.gov/10994837/). *The Alex Studies* kitabındaki önceki deneyim ile sonraki değerlendirme ayrımından yararlandık. İlk 128 karşılaşmadaki kısmi bilgiyi değiştirdik. Sonraki 128 tam görüntünün sonuçları her geçmiş için aynı kaldı. Bu yapay karşılaştırma tahmin hatasını ölçüyor. Sözcüklerin anlaşıldığını gösteremez.
+
+[Yeni hesap](src/SightForecast.cs) başta tam görüntülerle yapılan tahmin ile kısmi görüntüleri de kullanan eski tahmine eşit ağırlık veriyor. Her ses ve algılayıcı çifti için ağırlığı yalnızca daha sonra alınan tam bir sonuç değiştirebiliyor. Belirsiz kalan karşılaşmalar ağırlığı değiştirmiyor.
+
+| Sonraki kısmi görüntülerde kesinleşen sonuç | Yalnız tam görüş | Önceki karışım | Öğrenilen ağırlık |
+|---|---:|---:|---:|
+| Her karşılaşmada bir | 0,265483 | 0,264564 | 0,264883 |
+| Hiç | 0,265483 | 0,265464 | 0,265459 |
+
+Her satır üç geçmiş ve 96 sıralamadaki 36.864 kare hatanın ortalaması. Ek ayar, yeni kısmi bilgi varken hatayı artırdı. Bu bilgi yokken çok küçük bir iyileşme sağladı. [Karşılaştırmayı](tests/Measure-PartialVisibility.ps1) `-CombinedClock -Calibrated` ile, `-CommonReturns` ve `-CompleteReturns` seçeneklerini ayrı ayrı kullanarak 0, 32 ve 8192 kaydırmalarıyla çalıştırın. İkinci bölümdeki tekil hataların ortalamasını alın. Birikimli ortalama iki bölümü de kapsıyor.
+
+[Ortak hesap](src/ForecastCalibration.cs) her bağlam için iki toplam tutuyor. A ve B iki tahmin, y sonuç olsun. d = (B − A)/s ve r = (y − A)/s için B’nin ağırlığı (0,5 + Σdr)/(1 + Σd²) olarak hesaplanıp [0, 1] aralığında tutuluyor. Yalnızca |d| değeri 10⁻¹² üzerinde olan önceki çiftler hesaba katılıyor. Ölçek s olasılıklar için 1, modelde bir sinyalin çıkış ve varış maliyeti için 3. Toplamlar oturum belleğinde kalıyor. Paneli okumak toplamları ve Jako’nun kararlarını değiştirmiyor.
+
 ## Süre yeni bir temasta tahmini iyileştiriyor mu?
 
 [Önceki karşılaştırmada](#atım-dizisinin-ne-kadarı-kaldı) paket sınırını 20 ms kaydırdığımızda iki istisna görmüştük. Aynı dizilerde ortalama kare hata azalan hız sırasıyla **12,178’den 8,476’ya**, karışık sırayla **12,771’den 8,597’ye** düştü.

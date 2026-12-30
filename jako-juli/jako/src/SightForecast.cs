@@ -439,6 +439,7 @@ namespace Tunek
                 internal long Key;
                 internal Fit Evidence,Comparison;
                 internal double Advantage;
+                internal double Original,Combined,Outcome;
             }
             // Keep self-products separate. Only pairs of different
             // completed windows can support an opposing association.
@@ -486,6 +487,17 @@ namespace Tunek
                 return a+ContrastFraction(cue,kind)*(b-a);
             }
             internal double LastCombinedLoss {get;private set;}
+            // How much did the mixture actually add over complete views?
+            // Assess each sound and detector separately on later returns.
+            readonly Dictionary<long,ForecastCalibration> calibration=new Dictionary<long,ForecastCalibration>();
+            internal double PartialShare(int cue,int kind){
+                ForecastCalibration fit;
+                calibration.TryGetValue((long)cue*Kinds+kind,out fit);
+                return fit.Share;
+            }
+            double calibratedLoss;
+            internal double LastCalibratedLoss {get;private set;}
+            internal double CalibratedError {get;private set;}
             // Paired comparison on the same later, complete windows. The
             // sign counts refer to whole windows, never individual pixels.
             // Keep a tie in the mean even if the two histories agree.
@@ -564,6 +576,8 @@ namespace Tunek
                     LastContrastLoss=contrastLoss/n;
                     LastCombinedLoss=combinedLoss/n;
                     CombinedError+=(LastCombinedLoss-CombinedError)/Rechecked;
+                    LastCalibratedLoss=calibratedLoss/n;
+                    CalibratedError+=(LastCalibratedLoss-CalibratedError)/Rechecked;
                     double gap=LastCombinedLoss-coherentLoss/n;
                     if(gap< -1e-12)LowerCombined++;
                     else if(gap>1e-12)HigherCombined++;
@@ -581,6 +595,9 @@ namespace Tunek
                     }
                     if(incomplete)PartialUpdates++;
                     else if(u.Comparison.Contrasts){
+                        ForecastCalibration fit;
+                        calibration.TryGetValue(u.Key,out fit);
+                        if(fit.Learn(u.Original,u.Combined,u.Outcome,1))calibration[u.Key]=fit;
                         // This clock belongs to the cue and detector. Only
                         // a complete return with distinct forecasts ticks it.
                         Fit past;reliability.TryGetValue(u.Key,out past);
@@ -687,7 +704,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
-                extendedLoss=checkedLoss=halfLoss=contrastLoss=combinedLoss=0;reused=false;
+                extendedLoss=checkedLoss=halfLoss=contrastLoss=combinedLoss=calibratedLoss=0;reused=false;
                 updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
@@ -754,7 +771,13 @@ namespace Tunek
                     u.Advantage=standard-alternative;
                     double combined=share==scaled?share:share+
                         ContrastFraction(pendingBatch.cue,kind)*(scaled-share);
-                    combinedLoss+=Loss(original+combined*(extra-original),hit);
+                    u.Original=original;
+                    u.Combined=original+combined*(extra-original);
+                    u.Outcome=hit?1:0;
+                    combinedLoss+=Loss(u.Combined,hit);
+                    ForecastCalibration fit;
+                    calibration.TryGetValue(u.Key,out fit);
+                    calibratedLoss+=Loss(fit.Predict(original,u.Combined),hit);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);

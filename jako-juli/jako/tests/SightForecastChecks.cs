@@ -1055,6 +1055,7 @@ namespace Tunek
             var scaled=new SightForecast.ReturnBlend();
             Check(CareReading.PartialEffectLine(scaled)=="","Daha sonraki tam gözlem olmadan geçmişin etkisi bildirilmiyor");
             double cross=0,square=0,baseTotal=0,alternativeTotal=0,score=0;
+            double sumX=0,sumY=0,calibrated=0;
             int better=0,worse=0;
             for(int j=0;j<64;j++){
                 scaled.Begin(-1);scaled.ObserveTarget(41,1,1,.5,.5,j%3==0);
@@ -1076,6 +1077,12 @@ namespace Tunek
                 if(!Near(scaled.LastContrastLoss,Math.Pow(old+prior*delta,2)))throw new Exception("Forecast clock");
                 if(!Near(scaled.LastCombinedLoss,Math.Pow(old+combined*delta,2)))
                     throw new Exception("Scored after update");
+                double extra=combined*delta;
+                double priorTrust=Math.Max(0,Math.Min(1,(.5+sumX)/(1+sumY)));
+                double updated=Math.Pow(old+priorTrust*extra,2);
+                if(!Near(scaled.LastCalibratedLoss,updated))throw new Exception("Late calibration");
+                calibrated+=updated;
+                sumX-=old*extra;sumY+=extra*extra;
                 double prediction=Math.Pow(old+combined*delta,2);
                 score+=prediction;
                 if(prediction<old*old-1e-12)better++;
@@ -1089,6 +1096,11 @@ namespace Tunek
             }
             Check(scaled.Rechecked==64&&Math.Abs(scaled.ContrastShare(-1,41)-scaled.EvidenceShare(-1,41))>1e-6,
                 "Altmış dört karşılaşmada iki tahminin ayrılığı kadar ilerleyen saat ayrıca doğrulanıyor");
+            double learned=scaled.PartialShare(-1,41);
+            Check(Near(calibrated/64,scaled.CalibratedError)&&
+                Near(learned,Math.Max(0,Math.Min(1,(.5+sumX)/(1+sumY))))&&Math.Abs(learned-.5)>1e-8&&
+                scaled.PartialShare(-2,41)==.5&&scaled.PartialShare(-1,42)==.5,
+                "Sonraki tam görüntüde öğrenilen katkı yalnız ilgili ses ve algılayıcıya ait");
             double before=scaled.ContrastFraction(-1,41);
             string summary=CareReading.PartialEffectLine(scaled);
             Check(scaled.LowerCombined==better&&scaled.HigherCombined==worse&&scaled.TiedCombined==64-better-worse&&
@@ -1102,6 +1114,8 @@ namespace Tunek
             scaled.Begin(-1);scaled.ObserveTarget(41,.5,.5,.5,.5,true);scaled.Complete();
             Check(summary==CareReading.PartialEffectLine(scaled)&&scaled.Rechecked==64,
                 "Eksik veya karşılaştırma içermeyen dönüşler ile panel okumaları ortak paydayı değiştirmiyor");
+            Check(learned==scaled.PartialShare(-1,41)&&Near(calibrated/64,scaled.CalibratedError),
+                "Belirsiz sonuç ve panel okuması katkı hesabını değiştirmiyor");
             Check(before==scaled.ContrastFraction(-1,41),
                 "Yarım gözlem veya ayırt edilemeyen tahmin iki öğrenme hesabı arasındaki payı değiştirmiyor");
             var rows=ReliableTargetRows();

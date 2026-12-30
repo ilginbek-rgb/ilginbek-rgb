@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>MSE · 732–747</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<path d="M224.0 56 V402" stroke="#365362" stroke-width="1"/>
+<text x="224.0" y="36" text-anchor="middle" font-size="17" fill="#b5cddb">0</text>
+<path d="M393.0 56 V402" stroke="#365362" stroke-width="1"/>
+<text x="393.0" y="36" text-anchor="middle" font-size="17" fill="#b5cddb">20</text>
+<path d="M562.0 56 V402" stroke="#365362" stroke-width="1"/>
+<text x="562.0" y="36" text-anchor="middle" font-size="17" fill="#b5cddb">40</text>
+<path d="M731.0 56 V402" stroke="#365362" stroke-width="1"/>
+<text x="731.0" y="36" text-anchor="middle" font-size="17" fill="#b5cddb">60</text>
+<path d="M900.0 56 V402" stroke="#365362" stroke-width="1"/>
+<text x="900.0" y="36" text-anchor="middle" font-size="17" fill="#b5cddb">80</text>
+<text x="34" y="36" text-anchor="start" font-size="18" fill="#b5cddb">MSE</text>
+<path d="M44 110.0 L46 108.1 L48 106.1 L50 104.2 L52 102.3 L54 100.4 L56 98.6 L58 96.8 L60 95.0 L62 93.3 L64 91.6 L66 90.0 L68 88.5 L70 87.0 L72 85.6 L74 84.3 L76 83.1 L78 81.9 L80 80.9 L82 79.9 L84 79.1 L86 78.3 L88 77.7 L90 77.1 L92 76.7 L94 76.3 L96 76.1 L98 76.0 L100 76.0 L102 76.1 L104 76.3 L106 76.7 L108 77.1 L110 77.7 L112 78.3 L114 79.1 L116 79.9 L118 80.9 L120 81.9 L122 83.1 L124 84.3 L126 85.6 L128 87.0 L130 88.5 L132 90.0 L134 91.6 L136 93.3 L138 95.0 L140 96.8 L142 98.6 L144 100.4 L146 102.3 L148 104.2 L150 106.1 L152 108.1 L154 110.0" stroke="#d3e2e8" fill="none" stroke-width="2.5"/>
+<text x="99" y="143" text-anchor="middle" font-size="16" fill="#d3e2e8">n = 5596</text>
+<rect x="224" y="62" width="165.56" height="12" rx="2" fill="#ffac80"/>
+<text x="201" y="74" text-anchor="end" font-size="16" fill="#ffac80">A</text>
+<text x="399.56" y="74" text-anchor="start" font-size="16" fill="#ffac80">19.593</text>
+<rect x="224" y="87" width="41.17" height="12" rx="2" fill="#83beff"/>
+<text x="201" y="99" text-anchor="end" font-size="16" fill="#83beff">B</text>
+<text x="275.17" y="99" text-anchor="start" font-size="16" fill="#83beff">4.873</text>
+<rect x="224" y="112" width="76.88" height="12" rx="2" fill="#bcc8d8"/>
+<text x="201" y="124" text-anchor="end" font-size="16" fill="#bcc8d8">C</text>
+<text x="310.88" y="124" text-anchor="start" font-size="16" fill="#bcc8d8">9.099</text>
+<rect x="224" y="137" width="42.01" height="12" rx="2" fill="#56e2bc"/>
+<text x="201" y="149" text-anchor="end" font-size="16" fill="#56e2bc">D</text>
+<text x="276.01" y="149" text-anchor="start" font-size="16" fill="#56e2bc">4.972</text>
+<path d="M28 167 H972" stroke="#365362"/>
+<path d="M44 226 l22 -34 88 34 M44 226 l82 -34 28 34" stroke="#d3e2e8" fill="none" stroke-width="2.5"/>
+<text x="99" y="259" text-anchor="middle" font-size="16" fill="#d3e2e8">n = 5120</text>
+<rect x="224" y="178" width="637.36" height="12" rx="2" fill="#ffac80"/>
+<text x="201" y="190" text-anchor="end" font-size="16" fill="#ffac80">A</text>
+<text x="871.36" y="190" text-anchor="start" font-size="16" fill="#ffac80">75.428</text>
+<rect x="224" y="203" width="657.26" height="12" rx="2" fill="#83beff"/>
+<text x="201" y="215" text-anchor="end" font-size="16" fill="#83beff">B</text>
+<text x="891.26" y="215" text-anchor="start" font-size="16" fill="#83beff">77.782</text>
+<rect x="224" y="228" width="629.51" height="12" rx="2" fill="#bcc8d8"/>
+<text x="201" y="240" text-anchor="end" font-size="16" fill="#bcc8d8">C</text>
+<text x="863.51" y="240" text-anchor="start" font-size="16" fill="#bcc8d8">74.499</text>
+<rect x="224" y="253" width="636.70" height="12" rx="2" fill="#56e2bc"/>
+<text x="201" y="265" text-anchor="end" font-size="16" fill="#56e2bc">D</text>
+<text x="870.7" y="265" text-anchor="start" font-size="16" fill="#56e2bc">75.349</text>
+<path d="M28 283 H972" stroke="#365362"/>
+<path d="M44 342 l15 -34 15 34 h5 l37 -34 38 34" stroke="#d3e2e8" fill="none" stroke-width="2.5"/>
+<text x="99" y="375" text-anchor="middle" font-size="16" fill="#d3e2e8">n = 4814</text>
+<rect x="224" y="294" width="353.30" height="12" rx="2" fill="#ffac80"/>
+<text x="201" y="306" text-anchor="end" font-size="16" fill="#ffac80">A</text>
+<text x="587.3" y="306" text-anchor="start" font-size="16" fill="#ffac80">41.810</text>
+<rect x="224" y="319" width="268.19" height="12" rx="2" fill="#83beff"/>
+<text x="201" y="331" text-anchor="end" font-size="16" fill="#83beff">B</text>
+<text x="502.19" y="331" text-anchor="start" font-size="16" fill="#83beff">31.738</text>
+<rect x="224" y="344" width="289.78" height="12" rx="2" fill="#bcc8d8"/>
+<text x="201" y="356" text-anchor="end" font-size="16" fill="#bcc8d8">C</text>
+<text x="523.78" y="356" text-anchor="start" font-size="16" fill="#bcc8d8">34.294</text>
+<rect x="224" y="369" width="272.22" height="12" rx="2" fill="#56e2bc"/>
+<text x="201" y="381" text-anchor="end" font-size="16" fill="#56e2bc">D</text>
+<text x="506.22" y="381" text-anchor="start" font-size="16" fill="#56e2bc">32.216</text>
+</g>
+</svg>

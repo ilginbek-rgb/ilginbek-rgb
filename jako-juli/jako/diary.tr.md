@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ayrıntı ne zaman işe yarıyor?
+
+Gözlem panelinde artık iki bilginin geçmişte ne kadar işe yaradığını izleyebiliyoruz. Biri [ayak parmağında basıncın başladığı an](biology.tr.md#gecikmeye-ne-kadar-ağırlık-verilmeli), diğeri [sesin ardından nesnenin bir kısmının görünmesi](research.tr.md#kısmi-görüş-ne-katıyor). Model bir sonraki tahmini puanladıktan sonra o sonuçtan öğreniyor.
+
+Süresi değişen üçgen basınç darbelerinde öğrenilen ağırlık, 16 yeni dizinin tamamında gecikmeyi kullanan tahminin hatasını düşürdü. Bunların 14’ünde iki tahmine eşit ağırlık vermek daha iyi sonuç verdi. Görsel bellekte de sonuçlar koşula göre değişti. Eski tahminleri yenileriyle birlikte gösteriyoruz. Çalışan oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Basınç ne zaman başladı?
 
 [Bir milisaniyelik fark](biology.tr.md#basıncın-ilk-anı), ayak modelinin kalan sinyal maliyetini neden bazen düşük tahmin ettiğini anlamamıza yardım etti. Model artık aynı parmaktaki ilk pozitif basınç girdisiyle ilk artış atımı arasındaki süreyi önceki temaslarla karşılaştırabiliyor.

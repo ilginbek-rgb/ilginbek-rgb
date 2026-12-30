@@ -1,5 +1,6 @@
 # Synthetic loads only. Run against an isolated test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,
+    [ValidateRange(1,1000000)][int]$Seed=731,[switch]$Calibrated,[switch]$Details)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
@@ -9,7 +10,7 @@ $start = $foot.GetMethod('Observe',$flags)
 $clear = $foot.GetMethod('Clear',$flags)
 $bins = $foot.GetMethod('ObserveBins',$flags)
 $generation = $foot.GetProperty('Generation',$flags)
-$rng = [Random]::new(731)
+$rng = [Random]::new($Seed)
 $zero = [double[]]::new(24)
 $silent = [double[][]]::new(1)
 $silent[0] = $zero
@@ -18,6 +19,7 @@ foreach ($shape in 'HalfSine','VariableTriangle','DurationStep') {
     $stream = [Activator]::CreateInstance($foot,$flags,$null,@($true),$null)
     $memory = $foot.GetMethod('Bursts',$flags).Invoke($stream,@(0))
     $timing = $memory.GetType().GetField('Timing',$flags).GetValue($memory)
+    $last = $timing.GetType().GetProperty('Last',$flags)
     for ($i=0; $i -lt 384; $i++) {
         $duration = if ($shape -eq 'HalfSine') { 20 }
             elseif ($shape -eq 'VariableTriangle') { $rng.Next(9,43) }
@@ -53,9 +55,22 @@ foreach ($shape in 'HalfSine','VariableTriangle','DurationStep') {
             if (!$bins.Invoke($stream,@($id,$after,1,$packet))) { throw 'Pressure packet' }
             $after += $size
         }
+        if ($Details) {
+            $p = $last.GetValue($timing,$null)
+            $row = [ordered]@{Shape=$shape; Seed=$Seed; Position=$i+1; DurationMs=$duration; PacketMs=$width}
+            foreach ($name in 'Loaded','Examples','Matching','Timed','ByLag','LagShare','Calibrated','Actual') {
+                $row[$name] = if ($null -eq $p) { $null }
+                    elseif ($name -in 'Timed','ByLag','LagShare','Calibrated' -and !$row.Examples) { $null }
+                    else { $p.GetType().GetField($name,$flags).GetValue($p) }
+            }
+            [pscustomobject]$row
+        }
     }
+    if ($Details) { continue }
     $summary = [ordered]@{Shape=$shape}
-    foreach ($name in 'Completed','Compared','Matched','TimedMse','LagMse') {
+    $fields = 'Completed','Compared','Matched','TimedMse','LagMse'
+    if ($Calibrated) { $fields += 'EqualMse','CalibratedMse' }
+    foreach ($name in $fields) {
         $summary[$name] = $timing.GetType().GetProperty($name,$flags).GetValue($timing,$null)
     }
     [pscustomobject]$summary

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wann hilft mehr Information?
+
+Die Beobachtungsansicht zeigt jetzt, wie viel zwei Hinweise bei früheren Begegnungen zur Vorhersage beitrugen. Der erste ist [der Beginn des Drucks an einer Zehe](biology.de.md#wie-viel-gewicht-bekommt-die-verzögerung), der zweite [ein teilweise sichtbares Objekt nach einem Laut](research.de.md#was-bringt-eine-teilansicht). Das Modell bewertet die nächste Vorhersage, bevor es aus dem Ergebnis lernt.
+
+Bei dreieckigen Druckimpulsen wechselnder Dauer senkte das gelernte Gewicht in allen 16 neuen Folgen den Fehler gegenüber der Schätzung mit Verzögerung. In 14 Fällen schnitt der einfache Mittelwert noch besser ab. Auch beim visuellen Gedächtnis hing das Ergebnis von den Bedingungen ab. Die bisherigen Werte bleiben neben den neuen sichtbar. Die laufende Sitzung und die Bewegungsentscheidungen blieben unverändert.
+
 ## 30. Dezember 2026 · Wann setzte der Druck ein?
 
 [Eine Millisekunde Unterschied](biology.de.md#der-erste-druckwert) half zu verstehen, warum das Fußmodell die verbleibenden Signalkosten manchmal unterschätzte. Es kann nun die Zeit zwischen dem ersten positiven Druckwert und dem ersten Anstiegsimpuls an derselben Zehe mit früheren Kontakten vergleichen.

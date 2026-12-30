@@ -342,7 +342,9 @@ namespace Tunek
             return string.Format(Tr,
                 "\nKısmi görüşü iki unutma hızıyla katınca · Yalnız tam görüşe göre hata"+
                 "\n{0} dönüşte azaldı · {1} dönüşte arttı · {2} dönüşte aynı kaldı · Ortalama {3:0.000000}",
-                m.LowerCombined,m.HigherCombined,m.TiedCombined,m.CombinedError);
+                m.LowerCombined,m.HigherCombined,m.TiedCombined,m.CombinedError)+
+                string.Format(Tr,"\nKısmi görüşün payını önceki tam dönüşlerden öğrenince · Hata {0:0.000000}",
+                    m.CalibratedError);
         }
         static string BlendLine(string label,SightForecast.ReturnBlend m){
             string note=m.IncompleteWindows==0?"":string.Format(Tr,
@@ -396,7 +398,8 @@ namespace Tunek
                     foot==0?"Sol":"Sağ",a.Compared,a.UniformMse,a.TimedMse);
                 if(a.Compared>0)line+=string.Format(Tr,
                     "\nBasınç başlangıcıyla ilk atım arasındaki süre · {0} tahminde geçmiş eşleşti"+
-                    " · Tüm tahminlerde ortalama kare hata {1:0.00}",a.Matched,a.LagMse);
+                    " · Tüm tahminlerde ortalama kare hata {1:0.00}"+
+                    " · Sürenin payını önceki hatalardan öğrenince {2:0.00}",a.Matched,a.LagMse,a.CalibratedMse);
                 if(m.Compared==0)continue;
                 line+=string.Format(Tr,
                     "\n{0} ayak · Veri geldikten sonraki 32 ms için {1} tahmin · Ortalama kare hata (sinyal maliyeti²)"+

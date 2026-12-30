@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When does more detail help?
+
+A new comparison in the observation panel tracks how much [the timing of pressure on a toe](biology.md#how-much-weight-should-the-delay-get) and [a partial view after a sound](research.md#what-does-a-partial-view-add) helped on earlier encounters. It scores the next prediction before learning from the outcome.
+
+For triangular pressure pulses of varying duration, the learned weight beat the delay estimate in all 16 new sequences. A simple equal mix did better in 14 of them. The visual results were also mixed. We kept the earlier estimates alongside the new ones. The running session and movement decisions stayed unchanged.
+
 ## 30 December 2026 · When did pressure begin?
 
 [A difference of one millisecond](biology.md#the-first-tick-of-pressure) helped explain why the same foot model sometimes underestimated the work left in a burst. It can now compare earlier contacts by the interval between the first positive input and the first rising pulse on the same toe.
