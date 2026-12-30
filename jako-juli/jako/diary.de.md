@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Welcher Fuß berührte den Ast zuerst?
+
+Ein Fuß wurde **12 ms früher** belastet. Trotzdem feuerte seine Relaiszelle für steigende Last **8 ms später** als die des anderen Fußes. Der langsamere Druckanstieg kehrte in diesem künstlichen Beispiel die Reihenfolge um. Aus dem ersten Nervensignal hätten wir auf den falschen Fuß geschlossen.
+
+Wir haben [die Signalzeiten beider Füße](biology.de.md#welches-signal-ist-noch-unterwegs) verglichen und [Änderungen der Anfluggeschwindigkeit](research.de.md#wann-bleibt-eine-belastete-zehe-still) untersucht. Das erlernte Zeitmuster half, solange der Ablauf gleich blieb. Nach einer Änderung führte es in die Irre. Wir verwendeten eine separate Testversion und griffen bei keinem der beiden Vögel in die Bewegung ein.
+
 ## 30. Dezember 2026 · Gleicher Impuls und doch ein anderer Zeitpunkt
 
 Ein kurzer, kräftiger Kontakt kann den Körper genauso stark abbremsen wie ein längerer, sanfterer. Wir haben beides an [einer simulierten Zehe](research.de.md#wann-sendet-die-zehe-ein-signal) untersucht. Wer nur die Signale zählt, übersieht den Unterschied. Die Relaiszelle für steigende Last feuerte jedes Mal genau einmal. Der Zeitpunkt verschob sich um bis zu **20 ms**.

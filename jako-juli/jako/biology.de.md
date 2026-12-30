@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welches Signal ist noch unterwegs?
+
+Wenn die Relaiszelle des ersten Fußes feuert, kann ein Signal des zweiten schon unterwegs sein. [Das Sinnesmodell](src/PlantarAfferents.cs) prüft am Ende des ersten Druckmessintervalls die in den letzten drei Millisekunden ausgesandten Signale. Ein genau dann eingetroffener Impuls zählt bereits als angekommen. Feuern die Relais beider Füße im selben Messintervall, bekommt keiner den Vorrang.
+
+[Der neue Speicher](src/ToeSequence.cs) lernt, wann das Relais für steigende Last am anderen Fuß erstmals feuert. Für jede der nächsten 125 Millisekunden sagt er voraus, ob das bis dahin geschehen sein wird. Ein vollständig beobachtetes stilles Intervall zählt. Eine Messlücke verwirft die Beobachtung. Der Vergleich beginnt erst, wenn derselbe Fuß und dieselbe Zehengruppe schon unter beiden Bedingungen den Anfang gemacht haben. Aus *The Alex Studies* und [Pepperbergs Untersuchung zur Abwesenheit](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) übernehmen wir eine methodische Unterscheidung. Fehlende Beobachtungen belegen keine Abwesenheit. Diese Messung erlaubt keinen Schluss auf Begriffslernen.
+
+![Mittlerer quadratischer Zeitfehler für Versuchspaare. Das Signal unterwegs hilft vor Versuch 33 und schadet unmittelbar nach dem Wechsel.](relay-timing.svg)
+
+**A** fasst beide Bedingungen zusammen. **B** unterscheidet, ob ein Signal unterwegs ist. **C** unterscheidet sie ebenfalls und halbiert das Gewicht älterer Beobachtungen alle vier passenden Ereignisse. Jeder Punkt mittelt zwei Versuche. Kleinere Werte sind besser.
+
+| Versuche | A | B | C |
+|---|---:|---:|---:|
+| 3–32 | 0,03761 | 0,02252 | 0,03312 |
+| 33–64 nach dem Wechsel | 0,02307 | 0,03706 | 0,02822 |
+| 33–64 in der getrennten Kontrollreihe ohne Wechsel | 0,02899 | 0,00170 | 0,01510 |
+
+[Mit `-Transit` nachrechnen](tests/Measure-SupportEdge.ps1). Anfangs setzten beide Lasten gleichzeitig ein. Ab Versuch 33 begann die 16-ms-Last 2 ms und die 32-ms-Last 12 ms vor der 8-ms-Last. Vertauschte Füße ergaben dieselben Fehlerwerte. Die [Anzeige](src/CareReading.cs) zeigt A und B. Die Leitungszeit von 3 ms ist eine Modellannahme. [Messungen am Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/) zeigen rasch adaptierende Sinneseinheiten in einer anderen Art und einem anderen Gewebe. Sie liefern keine Leitungszeit für Graupapageienzehen.
+
 ## Kann eine Überraschung sich selbst bestätigen?
 
 Nach einem Laut erscheinen meist zwei Formen zusammen. Diesmal fehlt eine. Wie stark sollte diese einzelne Erfahrung die nächste Vorhersage für die fehlende Form senken? In [Pepperbergs Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) konnte Alex mitteilen, dass zwei sichtbare Gegenstände keines der untersuchten Merkmale gemeinsam hatten. Diese Unterscheidung aus *The Alex Studies* ist hier wichtig. Bei unvollständiger Sicht bleibt das Ergebnis offen. Dann fällt der gesamte Lernschritt aus. Der Vorhersagefehler der Software erlaubt keinen Schluss auf Begriffsverständnis.

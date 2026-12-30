@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Which foot touched first?
+
+One foot took the load **12 ms earlier**. Yet its first rising relay pulse came **8 ms later** than the other foot’s. A slower rise in pressure reversed the order in this synthetic example. Reading the earliest neural signal as the first touchdown would give the wrong answer.
+
+We added a [timing comparison](biology.md#what-is-already-on-the-way) and checked [changes in approach speed](research.md#when-a-loaded-toe-stays-quiet). The learned timing helped while the contact pattern lasted. It became misleading when the pattern changed. This work ran in a separate build and left both birds’ movements untouched.
+
 ## 30 December 2026 · A foot can register the same impulse at different times
 
 A brief load and a gentler, longer one can slow the body by the same amount. We passed both through [one simulated toe](research.md#when-does-the-toe-send-a-signal). Counting pulses hid the difference. Each trial produced just one rising relay pulse, but its timing shifted by as much as **20 ms**.

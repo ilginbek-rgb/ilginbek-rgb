@@ -2088,7 +2088,109 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Only evaluate the two reported bounds. The relay has a
+        // threshold and the time of its first pulse need not be continuous.
+        static double[][] EntryPulseRows(){
+            var rows=new List<double[]>();var work=ClosingWorkRows();
+            foreach(int ms in new[]{8,16,32}){
+                var seen=new Dictionary<double,double[]>();
+                for(int i=0;i<work.Length;i++)for(int edge=0;edge<2;edge++){
+                    double speed=work[i][12+edge]/1000;
+                    double[] sample;
+                    if(!seen.TryGetValue(speed,out sample)){
+                        var hit=HeatWaterBalance.FreeCapture.Impact(speed,-.15,1,0,.25,2);
+                        var pad=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                        pad.Observe(0,input);double peak=0;
+                        for(int t=1;t<=128;t++){
+                            double load=hit.MeanLoad(ms*.001,(t-1)*.001,t*.001);
+                            if(load>40)throw new Exception("Pad scale");
+                            SetDigitLoad(input,0,0,load/40);pad.Observe(t*.001,input);
+                            peak=Math.Max(peak,pad.Strain(0));
+                        }
+                        int first=0;
+                        for(int t=1;t<=128;t++)if(pad.RisingFoot(t,0).RelayPulses>0){first=t;break;}
+                        sample=new[]{speed,hit.ImpulsePerKg,hit.Dissipation.HeatJ,hit.Dissipation.CoolingEquivalentMg,
+                            peak,pad.Pulses(0,1),first};
+                        seen.Add(speed,sample);
+                    }
+                    rows.Add(new[]{i+1.0,edge,ms,sample[0],sample[1],sample[2],sample[3],
+                        sample[4],sample[5],sample[6]});
+                }
+            }
+            return rows.ToArray();
+        }
+        // Two independent half-mass examples, same total normal impulse.
+        // Each stream has its own tissue and delayed afferent terminals.
+        static double[][] TransitRows(){
+            var rows=new List<double[]>();
+            var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
+            foreach(int lead in new[]{0,1})foreach(int shift in new[]{0,1}){
+                var pad=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                for(int i=0;i<64;i++){
+                    pad.Clear();Array.Clear(input,0,input.Length);
+                    for(int t=0;t<=250;t+=125)pad.Observe(t*.001,input);
+                    int duration=i%2==0?16:32;
+                    int offset=shift==1&&i>=32?(i%2==0?-2:-12):0;
+                    for(int t=251;t<=411;t++){
+                        int a=t-270,b=a-offset;
+                        SetDigitLoad(input,lead,0,a<=0?0:hit.MeanLoad(.008,(a-1)*.001,a*.001)/40);
+                        SetDigitLoad(input,1-lead,0,b<=0?0:hit.MeanLoad(duration*.001,(b-1)*.001,b*.001)/40);
+                        pad.Observe(t*.001,input);
+                    }
+                    var m=pad.Opposite;
+                    if(m.Completed!=i+1||!m.LastTransit.HasValue||pad.RisingFoot(286,lead).RelayPulses!=1)
+                        throw new Exception("Expected one opening");
+                    var demand=HeatWaterBalance.ForecastDemand(pad,pad.Generation,286,1-lead).Value;
+                    int pending=0;
+                    for(int t=287;t<=289;t++)pending+=pad.RisingFoot(t,1-lead).Arrivals;
+                    var loss=m.LastTransitTiming;
+                    rows.Add(new[]{(double)lead,shift,i+1,duration,offset,m.LastTransit.Value,m.LastDelay,
+                        pending,demand.Emitted,demand.Arrived,demand.Relayed,demand.Cost(1,2,.5),
+                        loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
+                        loss.HasValue?loss.Value.Recent:-1,m.TransitScored});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void TransitChecks(){
+            var rows=TransitRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int k=1;k<16;k++)if(!Near(r[k],rows[i%128][k]))throw new Exception("Side asymmetry");
+                if(r[5]!=(r[7]>0?1:0)||r[9]!=r[8]+r[7]||r[15]!=Math.Max(0,r[2]-2))
+                    throw new Exception("Transit accounting");
+            }
+            Check(rows.Length==256&&rows[0][6]==6&&rows[1][6]==20&&rows[96][6]==4&&rows[97][6]==8,
+                "İki yük aynı anda başlasa bile artış sinyalleri farklı zamanlarda iletilebiliyor");
+            Check(rows[63][13]<rows[63][12]&&rows[96][13]>rows[96][12],
+                "Önceki gecikme örüntüsü değişince yoldaki sinyale göre öğrenilmiş tahmin ilk dönüşte yanılabiliyor");
+            var m=new ToeSequence.AcrossFeet();
+            foreach(int x in new[]{-1,2,0,2}){
+                for(int i=0;i<250;i++)m.Tick(0,0);
+                m.Tick(1,0,false,-1,x==2?0:2);m.Tick(0,0,true,-1,x);
+                for(int i=1;i<=125;i++)m.Tick(0,0,true,-1,3);
+            }
+            Check(m.TransitScored==1&&m.LastTransit==1&&Near(m.LastTransitTiming.Value.ByLead,1.0/9)&&
+                Near(m.LastTransitTiming.Value.Pooled,1.0/16),
+                "İlk örneğin sonunda sinyal bilgisi sabitleniyor, bilinmeyen bilgi sessiz örneklere eklenmiyor");
+            for(int i=0;i<250;i++)m.Tick(0,0);
+            m.Tick(8,0,true,-1,2);m.Tick(0,1);m.Interrupt();
+            for(int i=0;i<250;i++)m.Tick(0,0);
+            m.Tick(1,2,true,-1,2);
+            Check(m.Bilateral==1&&m.Completed==4&&m.TransitScored==1&&!m.LastTransitTiming.HasValue,
+                "Kesilen veya iki ayakta birlikte başlayan örnek yoldaki sinyalin zamanlama belleğini eğitmiyor");
+            var edge=EntryPulseRows();int silent=0,fired=0;
+            for(int i=0;i<edge.Length;i++){
+                var r=edge[i];
+                if(!Near(r[4],r[3]*.5)||!Near(r[5],r[3]*r[3]/16)||!Near(r[5],2*r[6])||
+                    (r[8]==0)!=(r[9]==0))throw new Exception("Entry pulse");
+                if(r[8]==0)silent++;else fired++;
+            }
+            Check(edge.Length==28620&&silent>0&&fired>0,
+                "Değişen giriş hızında doku yük alırken artış hücresinin sessiz kalabildiği örnekler korunuyor");
+        }
         static void PulseChecks(){
+            TransitChecks();
             var rows=PulseRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

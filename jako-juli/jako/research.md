@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a loaded toe stays quiet
+
+[Pacific parrotlet landing experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured contact forces and foot motion. Here we ask a narrower question. Can a simulated toe deform without its rising relay firing?
+
+We reused 4,770 ranges of relative speed for a moving branch with a possible change in approach after the prediction. The [calculation](tests/ReturnedRailChecks.cs) applied a half sine at each speed limit. These are outer limits. Some may be unreachable. The table counts endpoint responses and says nothing about a particular flight.
+
+| Load duration | Both limits quiet | Only upper limit fired | Both fired |
+|---|---:|---:|---:|
+| 8 ms | 0 | 1,410 | 3,360 |
+| 16 ms | 80 | 1,880 | 2,810 |
+| 32 ms | 1,180 | 2,290 | 1,300 |
+
+[Export with `-EntryPulse`](tests/Measure-SupportEdge.ps1). The 28,620 rows contain 837 distinct combinations of speed and duration. A blank time means no rising relay pulse in 128 ms. Peak strain was positive in every case. For speed `w` in m/s the assumed heat is `w²/16` J/kg and the cooling equivalent is `w²/32` mg/kg. Neither depends on whether the relay fired.
+
+In the two-foot replay each side carries half the mass. Total impulse stays at 0.15 N·s/kg. Over the whole response, the second foot accounts for 3 emissions, 3 arrivals and 1 relay pulse in the three original channels. At relative prices of 1, 2 and 0.5 that costs 9.5 units. Starting the count at the leading relay leaves 0.5, 6.5 or 9.5 units depending on which events have already happened. Those units cannot be converted to joules or water loss here.
+
+**Sampling matters.** A separate [point sampling replay](tests/Measure-PadCadence.ps1) reads instantaneous pressure instead of 1 ms means. We shifted the start in 1 ms steps across each sampling interval and exchanged feet. With 1 ms spacing all 8 cases showed a second relay response. With 16 ms spacing, 52 of 128 cases had a single leading foot, 20 opened together and 56 had no opening. None of the 52 showed a second relay response within 125 ms. Coarse samples can miss a short load entirely. The original timing scores cannot predict what the desktop will register.
+
 ## When does the toe send a signal?
 
 [Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) absorbed the landing impact before securing their grip. We examined the early load alone. The durations and sensor settings below are engineering assumptions. We have no equivalent measurements for African greys.

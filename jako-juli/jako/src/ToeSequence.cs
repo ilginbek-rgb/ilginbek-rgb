@@ -478,6 +478,35 @@ namespace Tunek
                 for(int d=0;d<4;d++)correspondence[row*4+d]+=(firstBits>>d)&1;
                 examples[row]++;
             }
+            // Was a rising afferent spike from the other foot still
+            // travelling at the end of the opening pressure sample?
+            // Both histories use only completed windows with a known cue.
+            readonly Evidence[] transitPool=new Evidence[32],byTransit=new Evidence[64];
+            int transit=-1;
+            Loss transitMean;
+            internal long TransitScored {get;private set;}
+            internal int? LastTransit {get;private set;}
+            internal Loss? LastTransitTiming {get;private set;}
+            internal Loss? MeanTransitTiming {get{return TransitScored>0?(Loss?)transitMean:null;}}
+            void RecordTransit(){
+                LastTransitTiming=null;LastTransit=null;
+                if(transit<0)return;
+                LastTransit=transit;
+                int key=2*group+transit;
+                // Require both histories for this same foot and digit
+                // mask. An unknown cue cannot train the no-spike case.
+                if(byTransit[key].Trials>0&&byTransit[key^1].Trials>0){
+                    var error=new Loss();
+                    ScoreDeadlines(transitPool[group],byTransit[key],first,ref error);
+                    error.Pooled/=HorizonMs;
+                    error.ByLead/=HorizonMs;
+                    error.Recent/=HorizonMs;
+                    LastTransitTiming=error;
+                    transitMean.Include(error,++TransitScored);
+                }
+                transitPool[group].Add(first,false);
+                byTransit[key].Add(first,true);
+            }
             int tonic=-1;
             Loss tonicMean;
             internal bool MayOpen(long ticks){return quiet+ticks>QuietMs;}
@@ -511,13 +540,15 @@ namespace Tunek
             internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
+                transit=-1;LastTransit=null;LastTransitTiming=null;
                 followers=LastDigits=0;
                 tonic=LastContext=-1;LastContextLoss=null;LastResponse=null;LastTransfer=LastWeights=LastRecentWeights=null;
                 LastDigitLoss=LastFirstLoss=null;
                 firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
             }
-            internal void Tick(int left,int right,bool endOfSample=true,int priorTonic=-1){
+            internal void Tick(int left,int right,bool endOfSample=true,int priorTonic=-1,int inFlight=-1){
+                if(inFlight< -1||inFlight>3)throw new ArgumentOutOfRangeException("inFlight");
                 if(priorTonic< -1||priorTonic>3)throw new ArgumentOutOfRangeException("priorTonic");
                 if((left|right)<0||(left|right)>15)throw new ArgumentOutOfRangeException("rising");
                 bool ready=quiet==QuietMs;
@@ -545,6 +576,7 @@ namespace Tunek
                 if(a!=0&&b!=0){Bilateral++;return;}
                 side=a!=0?0:16;
                 group=side+(a|b);
+                transit=inFlight<0?-1:(inFlight>>(side==0?1:0))&1;
                 score=records[group].Trials>0;
                 prediction=new Loss{Pooled=records[side].Probability,ByLead=records[group].Probability,
                     Recent=records[group].Recent};
@@ -580,6 +612,7 @@ namespace Tunek
                 ScoreResponse(sampleClosed);
                 LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
                 RecordContext();
+                RecordTransit();
                 records[side].Add(first,false);records[group].Add(first,true);
                 Completed++;
             }

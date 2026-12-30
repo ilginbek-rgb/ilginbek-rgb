@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi sinyal henüz yolda?
+
+Bir ayakta aktarma hücresi ateşlediğinde diğer ayaktan çıkan bir sinyal hâlâ yolda olabilir. [Duyu modeli](src/PlantarAfferents.cs) ilk basınç örneğinin sonunda son üç milisaniyede çıkan sinyalleri kontrol ediyor. Tam o anda ulaşan sinyal artık yolda sayılmıyor. İki ayağın aktarma hücreleri aynı örnekte ateşlerse hiçbirine öncelik verilmiyor.
+
+[Yeni bellek](src/ToeSequence.cs) diğer ayaktaki yük artışını ileten hücrenin ilk ateşleme zamanını öğreniyor. İzleyen 125 milisaniyenin her biri için o ana kadar ateşleme olup olmayacağını tahmin ediyor. Ölçüm eksiksizse sessizlik hesaba katılıyor. Ölçüm kesilirse o gözlem iptal ediliyor. Hataları ancak aynı ayak ve parmak grubuyla başlayan örneklerde iki durum da yaşandıktan sonra karşılaştırıyoruz. *The Alex Studies* ve [Pepperberg’in yoklukla ilgili çalışmasından](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) aldığımız yöntemsel ders, eksik gözlemin yokluğu kanıtlayamayacağı. Bu ölçümden kavram öğrenildiği sonucu çıkmaz.
+
+![İkişer denemede ortalama karesel zamanlama hatası. Yoldaki sinyali hesaba katmak 33. denemeden önce yararlı, değişimin hemen ardından yanıltıcı.](relay-timing.svg)
+
+**A** iki durumu birlikte değerlendiriyor. **B** yolda sinyal olup olmamasına göre ayırıyor. **C** aynı ayrımı yapıp her dört benzer karşılaşmada eski kanıtın ağırlığını yarıya indiriyor. Her nokta iki denemenin ortalaması. Düşük değer daha iyi.
+
+| Denemeler | A | B | C |
+|---|---:|---:|---:|
+| 3–32 | 0,03761 | 0,02252 | 0,03312 |
+| 33–64, düzen değişti | 0,02307 | 0,03706 | 0,02822 |
+| 33–64, düzenin korunduğu ayrı seri | 0,02899 | 0,00170 | 0,01510 |
+
+[`-Transit` ile tekrarlayın](tests/Measure-SupportEdge.ps1). Başta iki yük aynı anda başlıyordu. 33. denemeden itibaren 8 ms’lik yüke göre 16 ms’lik yük 2 ms, 32 ms’lik yük 12 ms erken başladı. Ayakların yerini değiştirince sonuçlar aynı kaldı. [İzleme paneli](src/CareReading.cs) A ve B’yi gösteriyor. Üç milisaniyelik iletim süresi model varsayımı. [Ördek gagasındaki ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/) başka bir tür ve dokuda hızla uyum sağlayan duyu birimlerini gösteriyor. Afrika grisinin parmakları için iletim süresi vermiyor.
+
 ## Tek bir sürpriz kendi kendini doğrulayabilir mi?
 
 Bir ses duyulduğunda genellikle iki şekil birlikte beliriyor. Bu defa biri eksik. Tek bir karşılaşma, o şeklin bir sonraki sefer görülme olasılığını ne kadar düşürmeli? [Pepperberg’in çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) Alex, gördüğü iki nesnenin incelenen özelliklerden hiçbirini paylaşmadığını bildirebiliyordu. *The Alex Studies* kitabındaki bu ayrımdan yola çıktık. Görüntü eksikse sonuç belirsiz kalıyor ve o karşılaşmada öğrenme hesabını güncellemiyoruz. Yazılım tahmin hatasını ölçüyor. Kavrayış hakkında buradan sonuç çıkaramayız.

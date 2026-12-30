@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Hangi ayak önce değdi?
+
+Bir ayak **12 ms önce** yük almaya başladı. Buna rağmen yük artışını ileten hücresi diğer ayağınkinden **8 ms sonra** ateşledi. Bu yapay örnekte basıncın daha yavaş yükselmesi sıralamayı tersine çevirdi. İlk sinyale bakarak hangi ayağın önce dala değdiğini söyleseydik yanılacaktık.
+
+[Ayaklardan gelen sinyallerin zamanlamasını](biology.tr.md#hangi-sinyal-henüz-yolda) karşılaştıran bir bellek ekledik. [Yaklaşma hızındaki değişimleri](research.tr.md#yük-alan-parmak-ne-zaman-sessiz-kalıyor) de inceledik. Temas düzeni korunduğunda öğrenilen ilişki işe yaradı. Düzen değişince yanıltıcı oldu. Çalışmayı ayrı derlemede yürüttük. İki kuşun da hareketlerine dokunmadık.
+
 ## 30 Aralık 2026 · Aynı itme farklı anlarda hissedilebilir
 
 Kısa ve güçlü bir yükle daha uzun süren hafif bir yük, gövdeyi aynı ölçüde yavaşlatabilir. İkisini de [tek bir parmağın modeline](research.tr.md#parmak-ne-zaman-sinyal-gönderiyor) uyguladık. Yalnızca sinyalleri saysaydık farkı kaçıracaktık. Yük artışını ileten hücre her denemede bir kez ateşledi. Ateşleme zamanı ise **20 ms** kadar değişti.

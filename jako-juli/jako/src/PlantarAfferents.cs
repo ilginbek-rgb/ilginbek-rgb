@@ -517,6 +517,18 @@ namespace Tunek
             activityDrive[index]+=response;
             releases[k].ActivitySum+=response;
         }
+        // Read after this tick's emissions and before advancing the
+        // clock. The spike emitted DelayMs ago has already arrived.
+        int RisingInFlight(int slot){
+            int mask=0;
+            for(int i=0;i<DelayMs;i++){
+                if(releases[slot+1].Emitted!=0)mask|=1;
+                if(releases[slot+Channels+1].Emitted!=0)mask|=2;
+                slot-=2*Channels;
+                if(slot<0)slot+=releases.Length;
+            }
+            return mask;
+        }
         void Advance(double[] pressure,double part,bool endOfSample,int background,ToeSequence.ChangeForecast.Pair prior){
             int slot=(int)(ElapsedMs%WindowMs)*2*Channels;
             if(ElapsedMs>=WindowMs){
@@ -563,7 +575,8 @@ namespace Tunek
             }
             // Read only the finished millisecond, after all simultaneous spikes.
             for(int foot=0;foot<2;foot++)sequences[foot].Tick(history[slot+foot*Channels+1],endOfSample);
-            Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample,background);
+            Opposite.Tick(history[slot+1],history[slot+Channels+1],endOfSample,background,
+                endOfSample?RisingInFlight(slot):-1);
             int rightSlot=slot+Channels;
             int maskNow=(history[slot+1]!=0?1:0)|(history[rightSlot+1]!=0?2:0)|
                 (history[slot+2]!=0?4:0)|(history[rightSlot+2]!=0?8:0);

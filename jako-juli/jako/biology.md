@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What is already on the way?
+
+When the first foot’s relay fires, a signal from the second foot may already be travelling. [The sensory model](src/PlantarAfferents.cs) checks the last three milliseconds of emissions at the end of the opening pressure sample. A spike due exactly then has already arrived. If both feet’s relays fire in that same sample, neither leads.
+
+[The new memory](src/ToeSequence.cs) learns when the other foot’s rising relay will first fire. For each of the next 125 milliseconds it asks whether that has happened yet. A complete silent window counts. A gap cancels the observation. We start comparing errors only after the same leading foot and toe group have experienced both conditions. This follows a distinction from *The Alex Studies* and [the work on absence](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/). Missing evidence cannot establish absence. The foot model makes no claim about concept learning.
+
+![Mean squared timing error for pairs of trials. Using the signal in transit helps before trial 33 and hurts just after the change.](relay-timing.svg)
+
+**A** pools both conditions. **B** separates them by whether a signal is in transit. **C** also separates them and halves the weight of older evidence every four matching episodes. Each point averages two trials. Lower is better.
+
+| Trials | A | B | C |
+|---|---:|---:|---:|
+| 3–32 | 0.03761 | 0.02252 | 0.03312 |
+| 33–64 after the change | 0.02307 | 0.03706 | 0.02822 |
+| 33–64 without a change, separate control | 0.02899 | 0.00170 | 0.01510 |
+
+[Replay with `-Transit`](tests/Measure-SupportEdge.ps1). Both loads originally began together. From trial 33 the 16 ms load began 2 ms earlier and the 32 ms load 12 ms earlier, relative to the 8 ms load. Swapping feet reproduced the scores. The [read-only panel](src/CareReading.cs) reports A and B. The 3 ms transmission time is a model setting. [Duck bill recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/) show rapidly adapting units in another species and tissue. They provide no timing calibration for grey parrot toes.
+
 ## Can one surprise confirm itself?
 
 A sound has usually accompanied a pair of shapes. This time one is missing. How much should that single surprise count against the missing shape next time? In [Pepperberg’s study with Alex](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), the bird could report that two visible objects shared no attribute under consideration. That distinction in *The Alex Studies* matters here. An incomplete view leaves the outcome unknown. We skip the whole update. The software measures prediction error and cannot establish comprehension.

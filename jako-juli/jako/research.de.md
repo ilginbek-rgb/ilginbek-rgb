@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann bleibt eine belastete Zehe still?
+
+[Bei Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) wurden Kontaktkräfte und Fußbewegungen gemessen. Hier fragen wir gezielter. Kann sich das Gewebe einer simulierten Zehe verformen, während das Relais für steigende Last still bleibt?
+
+Wir verwendeten 4.770 Bereiche der Relativgeschwindigkeit an einem bewegten Ast. Das Anflugtempo konnte sich nach der Vorhersage ändern. [Die Rechnung](tests/ReturnedRailChecks.cs) setzte an beiden Geschwindigkeitsgrenzen je eine Sinushalbwelle an. Es sind äußere Grenzen. Manche können unerreichbar sein. Die Tabelle zählt Reaktionen an den Grenzen und lässt keinen Schluss auf einen bestimmten Flug zu.
+
+| Lastdauer | Beide Grenzen still | Nur an der oberen Grenze aktiv | An beiden aktiv |
+|---|---:|---:|---:|
+| 8 ms | 0 | 1.410 | 3.360 |
+| 16 ms | 80 | 1.880 | 2.810 |
+| 32 ms | 1.180 | 2.290 | 1.300 |
+
+[Mit `-EntryPulse` exportieren](tests/Measure-SupportEdge.ps1). Die 28.620 Zeilen enthalten 837 verschiedene Kombinationen aus Geschwindigkeit und Dauer. Eine leere Zeitangabe bedeutet, dass das Relais für steigende Last innerhalb von 128 ms nicht feuerte. Die maximale Dehnung war in jedem Fall positiv. Für die Geschwindigkeit `w` in m/s ergeben die Annahmen `w²/16` J/kg Wärme und ein Wasseräquivalent zur Kühlung von `w²/32` mg/kg. Beide Werte sind unabhängig von der Entladung des Relais.
+
+Im Beispiel mit beiden Füßen trägt jede Seite die halbe Masse. Der Gesamtimpuls bleibt bei 0,15 N·s/kg. Für die gesamte Antwort des zweiten Fußes zählen wir in den drei ursprünglichen Kanälen 3 ausgesandte und 3 eingetroffene Impulse sowie 1 Relaisimpuls. Bei relativen Kosten von 1, 2 und 0,5 ergibt das 9,5 Einheiten. Beginnt die Zählung beim ersten Relaisimpuls des führenden Fußes, bleiben je nach Vorgeschichte 0,5, 6,5 oder 9,5 Einheiten. Diese Einheiten lassen sich hier weder in Joule noch in Wasserverlust umrechnen.
+
+**Der Abtastabstand zählt.** Eine [separate Auswertung](tests/Measure-PadCadence.ps1) nutzt Momentanwerte des Drucks anstelle der Mittelwerte über 1 ms. Wir verschoben den Beginn in Schritten von 1 ms über jedes Abtastintervall und vertauschten die Füße. Bei 1 ms Abstand zeigten alle 8 Fälle eine zweite Relaisantwort. Bei 16 ms Abstand führte in 52 von 128 Fällen ein Fuß, 20 begannen gemeinsam und in 56 fehlte der Beginn. In keinem der 52 Fälle folgte innerhalb von 125 ms eine zweite Relaisantwort. Grobe Abtastung kann eine kurze Last ganz verfehlen. Die ursprünglichen Zeitfehler lassen sich daher nicht auf das laufende Programm übertragen.
+
 ## Wann sendet die Zehe ein Signal?
 
 [Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) federten den Landestoß ab, bevor sie ihren Griff sicherten. Wir untersuchten nur die erste Belastung. Die Zeiten und Sensorparameter sind Modellannahmen. Vergleichbare Messwerte für Graupapageien liegen uns nicht vor.

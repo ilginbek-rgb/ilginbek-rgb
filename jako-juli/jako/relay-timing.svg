@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="379" viewBox="0 0 968 379" role="img" aria-labelledby="heading">
+  <title id="heading">Mean squared timing error for consecutive pairs of contacts. Using a spike in transit helps before the schedule changes at 33 and hurts just afterward.</title>
+  <rect width="968" height="379" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <rect x="487.36" y="58" width="456.64" height="251" fill="#efe9e0" rx="4"/>
+    <path d="M74 309 H944" stroke="#15354b" stroke-width="1" fill="none"/>
+    <text x="60" y="315" text-anchor="end" font-size="16" fill="#15354b">0.00</text>
+    <path d="M74 263.6 H944" stroke="#c8d1d1" stroke-width="1" fill="none"/>
+    <text x="60" y="269.6" text-anchor="end" font-size="16" fill="#15354b">0.02</text>
+    <path d="M74 218.2 H944" stroke="#c8d1d1" stroke-width="1" fill="none"/>
+    <text x="60" y="224.2" text-anchor="end" font-size="16" fill="#15354b">0.04</text>
+    <path d="M74 172.8 H944" stroke="#c8d1d1" stroke-width="1" fill="none"/>
+    <text x="60" y="178.8" text-anchor="end" font-size="16" fill="#15354b">0.06</text>
+    <path d="M74 127.4 H944" stroke="#c8d1d1" stroke-width="1" fill="none"/>
+    <text x="60" y="133.4" text-anchor="end" font-size="16" fill="#15354b">0.08</text>
+    <path d="M74 82 H944" stroke="#c8d1d1" stroke-width="1" fill="none"/>
+    <text x="60" y="88" text-anchor="end" font-size="16" fill="#15354b">0.10</text>
+    <path d="M487.36 52 V309" stroke="#15354b" stroke-width="1.3" fill="none" stroke-dasharray="4 4"/>
+    <text x="487.36" y="39" text-anchor="middle" font-size="20" fill="#15354b" font-weight="bold">33</text>
+    <text x="86" y="345" text-anchor="middle" font-size="16" fill="#15354b">3–4</text>
+    <text x="169.04" y="345" text-anchor="middle" font-size="16" fill="#15354b">9–10</text>
+    <text x="252.08" y="345" text-anchor="middle" font-size="16" fill="#15354b">15–16</text>
+    <text x="335.12" y="345" text-anchor="middle" font-size="16" fill="#15354b">21–22</text>
+    <text x="418.16" y="345" text-anchor="middle" font-size="16" fill="#15354b">27–28</text>
+    <text x="501.2" y="345" text-anchor="middle" font-size="16" fill="#15354b">33–34</text>
+    <text x="584.24" y="345" text-anchor="middle" font-size="16" fill="#15354b">39–40</text>
+    <text x="667.28" y="345" text-anchor="middle" font-size="16" fill="#15354b">45–46</text>
+    <text x="750.32" y="345" text-anchor="middle" font-size="16" fill="#15354b">51–52</text>
+    <text x="833.36" y="345" text-anchor="middle" font-size="16" fill="#15354b">57–58</text>
+    <text x="916.4" y="345" text-anchor="middle" font-size="16" fill="#15354b">63–64</text>
+    <path d="M76 33 h35" stroke="#00635f" stroke-width="3" fill="none"/>
+    <text x="121" y="39" text-anchor="start" font-size="19" fill="#00635f" font-weight="bold">A</text>
+    <path d="M86 128.15L113.68 187.15L141.36 209.79L169.04 220.99L196.72 227.4L224.4 231.44L252.08 234.17L279.76 236.1L307.44 237.54L335.12 238.63L362.8 239.48L390.48 240.17L418.16 240.73L445.84 241.19L473.52 241.57M501.2 227.88L528.88 234.57L556.56 240.24L584.24 245.1L611.92 249.28L639.6 252.92L667.28 256.09L694.96 258.88L722.64 261.35L750.32 263.54L778 265.5L805.68 267.25L833.36 268.83L861.04 270.25L888.72 271.54L916.4 272.71" stroke="#00635f" stroke-width="3" fill="none"/>
+    <circle cx="86" cy="128.15" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#00635f"/>
+    <circle cx="473.52" cy="241.57" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#00635f"/>
+    <circle cx="501.2" cy="227.88" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#00635f"/>
+    <circle cx="916.4" cy="272.71" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#00635f"/>
+    <path d="M203 33 h35" stroke="#b04719" stroke-width="3" fill="none"/>
+    <text x="248" y="39" text-anchor="start" font-size="19" fill="#b04719" font-weight="bold">B</text>
+    <path d="M86 56.78L113.68 167.13L141.36 218.2L169.04 245.94L196.72 262.67L224.4 273.53L252.08 280.98L279.76 286.3L307.44 290.24L335.12 293.24L362.8 295.57L390.48 297.42L418.16 298.91L445.84 300.13L473.52 301.15M501.2 156.71L528.88 172.32L556.56 185.65L584.24 197.12L611.92 207.06L639.6 215.73L667.28 223.34L694.96 230.05L722.64 236.01L750.32 241.32L778 246.07L805.68 250.33L833.36 254.18L861.04 257.66L888.72 260.82L916.4 263.69" stroke="#b04719" stroke-width="3" fill="none"/>
+    <circle cx="86" cy="56.78" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#b04719"/>
+    <circle cx="473.52" cy="301.15" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#b04719"/>
+    <circle cx="501.2" cy="156.71" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#b04719"/>
+    <circle cx="916.4" cy="263.69" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#b04719"/>
+    <path d="M330 33 h35" stroke="#5e55a0" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+    <text x="375" y="39" text-anchor="start" font-size="19" fill="#5e55a0" font-weight="bold">C</text>
+    <path d="M86 56.78L113.68 155.13L141.36 199.26L169.04 223.17L196.72 237.7L224.4 247.25L252.08 253.87L279.76 258.64L307.44 262.19L335.12 264.9L362.8 266.99L390.48 268.64L418.16 269.95L445.84 271.01L473.52 271.86M501.2 150.53L528.88 184.12L556.56 208.11L584.24 225.37L611.92 237.9L639.6 247.08L667.28 253.84L694.96 258.88L722.64 262.66L750.32 265.52L778 267.7L805.68 269.38L833.36 270.68L861.04 271.7L888.72 272.5L916.4 273.14" stroke="#5e55a0" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+    <circle cx="86" cy="56.78" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#5e55a0"/>
+    <circle cx="473.52" cy="271.86" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#5e55a0"/>
+    <circle cx="501.2" cy="150.53" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#5e55a0"/>
+    <circle cx="916.4" cy="273.14" r="4" stroke="#faf8f3" stroke-width="1.5" fill="#5e55a0"/>
+  </g>
+</svg>

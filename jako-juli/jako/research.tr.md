@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yük alan parmak ne zaman sessiz kalıyor?
+
+[Pasifik papağancıklarının inişlerinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) temas kuvvetleri ve ayak hareketleri ölçüldü. Burada daha dar bir soruyu ele aldık. Simülasyonda parmak dokusu gerinirken yük artışını ileten hücre sessiz kalabilir mi?
+
+Hareketli dala yaklaşma hızının tahminden sonra değişebildiği 4.770 bağıl hız aralığını yeniden kullandık. [Hesapta](tests/ReturnedRailChecks.cs) her iki sınırdaki hız için yarım sinüs biçiminde yük uyguladık. Bunlar dış sınırlar. Bazılarına fiziksel olarak ulaşılamayabilir. Tablo yalnızca sınır değerlerdeki sonuçları sayıyor. Canlı uçuş hakkında buradan sonuç çıkaramayız.
+
+| Yük süresi | İki sınırda da sessiz | Yalnız üst sınırda ateşleme | İki sınırda da ateşleme |
+|---|---:|---:|---:|
+| 8 ms | 0 | 1.410 | 3.360 |
+| 16 ms | 80 | 1.880 | 2.810 |
+| 32 ms | 1.180 | 2.290 | 1.300 |
+
+[`-EntryPulse` ile dışa aktarın](tests/Measure-SupportEdge.ps1). 28.620 satırda 837 farklı hız ve süre birleşimi var. Zamanın boş olması 128 ms içinde yük artışı sinyalinin iletilmediğini gösteriyor. Tüm örneklerde en yüksek gerinim sıfırın üzerindeydi. Hız `w` m/s ise varsayılan ısı `w²/16` J/kg ve soğutma için su eşdeğeri `w²/32` mg/kg. İkisi de hücrenin ateşleyip ateşlemediğinden bağımsız.
+
+İki ayaklı örnekte her taraf kütlenin yarısını taşıyor. Toplam itme 0,15 N·s/kg kalıyor. İkinci ayağın ilk üç kanalında yanıtın tamamında 3 çıkış, 3 varış ve 1 aktarma atımı var. Göreli maliyetleri sırasıyla 1, 2 ve 0,5 alırsak toplam 9,5 birim ediyor. Sayımı ilk ayağın aktarma atımından başlatırsak daha önce gerçekleşen olaylara göre geriye 0,5, 6,5 veya 9,5 birim kalıyor. Bu göreli birimleri burada joule ya da su kaybına çeviremiyoruz.
+
+**Örnekleme aralığı önemli.** [Ayrı bir hesapta](tests/Measure-PadCadence.ps1) 1 ms ortalaması yerine basıncın anlık değerini aldık. Başlangıcı her örnekleme aralığı boyunca 1 ms adımlarla kaydırdık ve ayakların yerini değiştirdik. Aralık 1 ms iken 8 örneğin tamamında ikinci ayaktan yanıt geldi. Aralık 16 ms iken 128 örneğin 52’sinde tek ayak önce sinyal verdi, 20’sinde ikisi birlikte başladı, 56’sında başlangıç algılanmadı. Tek ayağın önce sinyal verdiği 52 örneğin hiçbirinde 125 ms içinde ikinci yanıt gelmedi. Seyrek ölçüm kısa bir yükü tamamen kaçırabiliyor. İlk zamanlama sonuçlarından masaüstünde neyin algılanacağını çıkaramayız.
+
 ## Parmak ne zaman sinyal gönderiyor?
 
 [Pasifik papağancıkları](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) dala sıkıca tutunmadan önce iniş darbesini sönümlüyor. Burada yalnızca ilk yükü inceledik. Süreleri ve duyu hücrelerinin ayarlarını hesap için seçtik. Afrika grisi için elimizde karşılık gelen ölçümler yok.
