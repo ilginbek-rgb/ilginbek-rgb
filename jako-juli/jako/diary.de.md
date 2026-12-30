@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Kündigt Druck an einem Fuß ein Signal am anderen an?
+
+Jakos [neues sensorisches Gedächtnis](biology.de.md#lernen-über-beide-füße-hinweg) vergleicht seine Vorhersage mit der Antwort des anderen Fußes in den nächsten 125 ms. In einer künstlichen Folge kündigte anfangs eine Zehe eine Antwort an, eine andere blieb ohne Folge. Nach der Hälfte kehrten wir den Zusammenhang um. Die Vorhersage aus jüngeren Erfahrungen passte sich schneller an. Bei gleichbleibendem Muster war die gesamte Vorgeschichte genauer.
+
+Außerdem [blieb ein Vergleich trotz zweier verspäteter Bilder erhalten](research.de.md#zwei-meldungen-vor-und-nach-dem-blickwechsel). Eine separate Geometrieprüfung untersuchte einen [gerundeten Geschwindigkeitswert](research.de.md#was-eine-geschwindigkeitsmessung-zurückgewinnt). Diese Änderungen wählen keine Bewegung aus. Beide laufenden Vögel blieben unberührt.
+
 ## 30. Dezember 2026 · Zwei Gegenstände bei Wortbeginn
 
 Ein Gegenstand verschwand, während ein früheres Bild noch verarbeitet wurde. Jakos Wortgedächtnis behielt beide Objektklassen, verlor aber den [Vergleich zwischen ihnen](research.de.md#ein-früher-gesehenes-paar-behalten). In allen acht verzögerten Fällen mit unveränderten Messwerten blieb der Vergleich jetzt erhalten. Der verdeckte Gegenstand blieb außer Sicht.

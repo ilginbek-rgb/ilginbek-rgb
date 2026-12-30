@@ -466,6 +466,21 @@ namespace Tunek
             return new HeatWaterBalance().AddSensory(seconds,observed,activity,other,baselineOxygenMlPerSec,
                 energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ);
         }
+        // Same rising population used by the across-foot prediction.
+        // Price raw relay spikes directly. No weighted alternative, synaptic
+        // release term or inferred cost of learning enters this comparison.
+        internal static HeatWaterBalance RisingWindow(PlantarAfferents pads,double now,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay){
+            if(pads==null)throw new ArgumentNullException("pads");
+            if(!pads.Ready(now))return null;
+            var raw=new PlantarAfferents.ReleaseWindow();
+            for(int foot=0;foot<2;foot++){
+                var events=pads.ReleaseAt(now,foot,1).Value;
+                raw.Emitted+=events.Emitted;raw.Arrivals+=events.Arrivals;
+                raw.RelayPulses+=pads.Pulses(foot,1);
+            }
+            return SensoryWindow(raw,false,other,baseline,oxygenEnergy,oxygenWater,emit,arrival,0,relay);
+        }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is
         // on metabolic input above baseline, before conversion losses.

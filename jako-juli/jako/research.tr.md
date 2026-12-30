@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bakış değişmeden önce ve sonra ulaşan iki ölçüm
+
+[Alex’in karşılaştırma çalışmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve [*The Alex Studies* kitabının beşinci bölümü](https://ereader.perlego.com/1/book/1812692/11) ilk nesne çiftinin karşılaştırma için korunması fikrine dayanak sağlıyor. [Önceki kontrolde](#daha-önce-görülen-çifti-hatırlamak) yalnız bir ölçüm gecikiyordu. İkisi geciktiğinde ilk ölçüm aynı olsa bile son çekim zamanını değiştiriyor, ikinci ölçüm geçerli karşılaştırmayı silebiliyordu.
+
+İki kare sözcükten 1,25 ve 0,25 saniye önce çekildi. Sözcük başladıktan 0,125 ve 0,875 saniye sonra ulaştı. Nesnelerden biri başlangıçtan 0,25 saniye sonra gözden kayboldu. [Sözcük belleği](src/LanguageMemory.cs) ilk karşılaştırmanın zamanını değiştirmeden iki yüzeyin hangi ana kadar aynı kaldığını izliyor. Tek bir yüzeyin değişmesi sürekliliği kesiyor.
+
+[192 durumu `-PairedReports` ile incele](tests/Measure-SightForecast.ps1). Kaybolan sekiz karşılaştırma geri kazanıldı. Diğer 184 durum değişmedi. Gecikmeli 88 kontrolün hiçbirine karşılaştırma eklenmedi. Gizlenen nesne yeniden görünür sayılmadı. Burada zamanlamayı ve kanıtın korunmasını ölçüyoruz.
+
+## Hız ölçümüyle geri kazanılan bilgi
+
+[Önceki yaklaşma hesabında](#ölçüm-ulaşana-kadar-geçen-sürede-hareket) dalın konumu iletilirken 400 piksel/sn²’ye kadar ek ivme olabiliyordu. Şimdi iletim sonunda ek hızın ayrı ve yuvarlanmış bir ölçümü olsaydı ne öğrenebileceğimize baktık. Son hız farkı sıfır olsa bile nokta 10 ms içinde hızlanıp yavaşlayarak fazladan 0,01 piksel ilerleyebilir.
+
+[75.600 yapay durumu `-SpeedBin` ile incele](tests/Measure-SupportEdge.ps1). Başta 25.170 ölçüm kabul ediliyordu. 1, 2, 4 ve 8 piksel/sn genişliğinde aralıklarla hız ölçmek sırasıyla 50, 40, 38 ve sıfır ek güncelleme kazandırdı. Bu örneklerde geç kabul yoktu. Önceki uygunluk koşulunu koruduk. Hesap, ek hızın ayrı ölçülebildiğini varsayıyor. Canlı algı ve uçuş denetimi bu varsayımı kullanmıyor.
+
 ## Daha önce görülen çifti hatırlamak
 
 [*The Alex Studies* kitabının beşinci](https://ereader.perlego.com/1/book/1812692/11) ve [altıncı bölümlerinde](https://ereader.perlego.com/1/book/1812692/12) soru iki nesne arasındaki ilişkiyle ilgili. [Pepperberg’in Alex’le yaptığı çalışmada](https://pubmed.ncbi.nlm.nih.gov/16812572/) incelenen özelliklerin tamamını paylaşan, bazılarını paylaşan ve hiçbirini paylaşmayan çiftler vardı. Biz daha dar bir soruya baktık. Bir karenin gecikmesi, önceden doğrulanmış bir çifti bellekten silebilir mi?

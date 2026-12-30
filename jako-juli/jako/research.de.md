@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Meldungen vor und nach dem Blickwechsel
+
+[Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) und [Kapitel 5 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) regen dazu an, das ursprüngliche Paar für einen Vergleich zu bewahren. In der [vorigen Prüfung](#ein-früher-gesehenes-paar-behalten) verspätete sich nur eine Meldung. Bei zwei Meldungen änderte die erste trotz gleicher Merkmale die letzte Aufnahmezeit. Dadurch konnte die zweite einen gültigen Vergleich löschen.
+
+Die Bilder entstanden 1,25 und 0,25 Sekunden vor dem Wort. Sie trafen 0,125 und 0,875 Sekunden nach Wortbeginn ein. Ein Gegenstand verschwand nach 0,25 Sekunden. Das [Wortgedächtnis](src/LanguageMemory.cs) hält jetzt fest, bis wann die Messungen beider Flächen übereinstimmten. Der Zeitpunkt des ursprünglichen Vergleichs bleibt gleich. Eine veränderte Fläche unterbricht die Folge.
+
+[192 Fälle mit `-PairedReports` ausgeben](tests/Measure-SightForecast.ps1). Acht verlorene Vergleiche blieben erhalten. Die übrigen 184 Fälle blieben gleich. Keine der 88 verzögerten Kontrollen erhielt einen Vergleich. Der verdeckte Gegenstand blieb außer Sicht. Wir prüfen lediglich die zeitliche Zuordnung und den Erhalt der Belege.
+
+## Was eine Geschwindigkeitsmessung zurückgewinnt
+
+Die [bisherige Anflugrechnung](#bewegung-während-der-übertragung) erlaubte während der Übertragung einer Astposition eine zusätzliche Beschleunigung von bis zu 400 px/s². Nun fragen wir, was ein getrennter, gerundeter Messwert für die zusätzliche Geschwindigkeit bei Empfang aussagt. Auch bei einer Geschwindigkeitsdifferenz von null am Ende kann ein Punkt in 10 ms durch Beschleunigen und Bremsen 0,01 px zusätzlich zurücklegen.
+
+[75.600 künstliche Fälle mit `-SpeedBin` ausgeben](tests/Measure-SupportEdge.ps1). Zu den 25.170 angenommenen Meldungen kamen bei Intervallbreiten von 1, 2, 4 und 8 px/s jeweils 50, 40, 38 und null rechtzeitige Aktualisierungen hinzu. Auf diesem Raster wurde keine verspätete Meldung angenommen. Die ursprüngliche Vorauswahl blieb erhalten. Diese Rechnung setzt eine getrennte Messung der zusätzlichen Geschwindigkeit voraus. Weder laufende Sensoren noch Flugsteuerung nutzen diese Annahme.
+
 ## Ein früher gesehenes Paar behalten
 
 In [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) geht es um Beziehungen zwischen zwei Gegenständen. [Pepperberg untersuchte bei Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) Paare, die alle, einige oder keine der untersuchten Eigenschaften gemeinsam hatten. Unsere Frage ist enger gefasst. Kann ein verspätetes Bild einen vorher bestätigten Vergleich löschen?

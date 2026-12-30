@@ -190,6 +190,7 @@ namespace Tunek
                             r.FootDetail+="\nSol  "+PairLine(pads.Sequence(0))+"    Sağ  "+PairLine(pads.Sequence(1));
                         }
                     }
+                    r.FootDetail+=AcrossLine(pads.Opposite);
                     r.FootDetail+="\nKareler arasındaki yük tahmin edilir. Bunlar simülasyon değerleridir.";
                 }else r.FootDetail+="\nDuyu modeli · 250 ms kesintisiz ölçüm bekleniyor.";
             }
@@ -331,6 +332,17 @@ namespace Tunek
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}",
                 label,m.Windows,m.LastWeight,m.BlendError,m.EqualError,m.PoolError);
+        }
+        internal static string AcrossLine(ToeSequence.AcrossFeet memory){
+            var loss=memory.Mean;
+            if(!loss.HasValue&&memory.Completed==0&&memory.Bilateral==0)return "";
+            string counts=string.Format(Tr,
+                "\n125 ms içinde diğer ayakta artış · {0} tek taraflı başlangıç · {1} ortak başlangıç dışarıda",
+                memory.Completed,memory.Bilateral);
+            if(!loss.HasValue)return counts;
+            return counts+string.Format(Tr,
+                "\nTahmin hatası (0 en iyi) · Ayak / ilk parmak grubu / yakın geçmiş · {0:0.000} / {1:0.000} / {2:0.000} ({3} olay)",
+                loss.Value.Pooled,loss.Value.ByLead,loss.Value.Recent,memory.Scored);
         }
         static string PairLine(ToeSequence sequence){
             var loss=sequence.MeanPair;

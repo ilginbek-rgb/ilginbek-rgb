@@ -47,6 +47,76 @@ namespace Tunek
                 Recent+=(value.Recent-Recent)/count;
             }
         }
+        // One independent prediction per unilateral onset, across the two
+        // rising relay streams. The other foot has no leader in the opening
+        // pressure sample. A gap cancels the observation, even after a hit.
+        internal sealed class AcrossFeet
+        {
+            struct Record {
+                internal long Seen,Hits;
+                internal double Mass,Positive;
+                internal void Learn(bool hit){
+                    Seen++;
+                    if(hit)Hits++;
+                    Mass=Retain*Mass+1;
+                    Positive=Retain*Positive+(hit?1:0);
+                }
+                internal double Rate {get{return (1.0+Hits)/(2.0+Seen);}}
+                internal double Recent {get{return (1+Positive)/(2+Mass);}}
+            }
+            // Index 0 on each side pools all opening masks on that side.
+            readonly Record[] records=new Record[32];
+            int quiet,opening,remaining,side,group,first;
+            Loss prediction,mean;
+            bool score;
+            internal long Completed {get;private set;}
+            internal long Scored {get;private set;}
+            internal long Bilateral {get;private set;}
+            internal int LastDelay {get;private set;}
+            internal Loss? Last {get;private set;}
+            internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
+            internal void Interrupt(){
+                quiet=opening=remaining=first=LastDelay=0;
+                Last=null;
+            }
+            internal void Tick(int left,int right,bool endOfSample=true){
+                if((left|right)<0||(left|right)>15)throw new ArgumentOutOfRangeException("rising");
+                bool ready=quiet==QuietMs;
+                int input=left|(right<<4);
+                quiet=input==0?Math.Min(QuietMs,quiet+1):0;
+                if(remaining>0){
+                    if(first==0&&(side==0?right:left)!=0)first=HorizonMs-remaining+1;
+                    if(--remaining==0)Complete();
+                    return;
+                }
+                if(opening==0&&!ready)return;
+                opening|=input;
+                if(opening==0||!endOfSample)return;
+                int a=opening&15,b=opening>>4;
+                opening=0;
+                if(a!=0&&b!=0){Bilateral++;return;}
+                side=a!=0?0:16;
+                group=side+(a|b);
+                score=records[group].Seen>0;
+                prediction=new Loss{Pooled=records[side].Rate,ByLead=records[group].Rate,
+                    Recent=records[group].Recent};
+                first=0;remaining=HorizonMs;
+            }
+            void Complete(){
+                LastDelay=first;
+                Last=null;
+                bool hit=first!=0;
+                if(score){
+                    double y=hit?1:0;
+                    var loss=new Loss{Pooled=Square(prediction.Pooled-y),
+                        ByLead=Square(prediction.ByLead-y),Recent=Square(prediction.Recent-y)};
+                    mean.Include(loss,++Scored);
+                    Last=loss;
+                }
+                records[side].Learn(hit);records[group].Learn(hit);
+                Completed++;
+            }
+        }
         // Row 0 counts all events in which this digit was eligible.
         // Rows 1..14 group leaders known from the same pressure observation.
         readonly Evidence[] evidence=new Evidence[15*4];

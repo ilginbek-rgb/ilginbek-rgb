@@ -176,7 +176,81 @@ namespace Tunek
             }
             Check(baseline.HasValue,"Basınçtan ikili ilişkiye dört örnek aralığında ve tekrarlanan karelerde aynı hata kalıyor");
         }
+        static double RiseLoad(int ms){
+            return .9*Math.Max(0,Math.Min(20,Math.Min(ms-300,400-ms)))/20;
+        }
+        static double[][] AcrossFeetRows(){
+            var rows=new List<double[]>();
+            for(int series=0;series<3;series++){
+                var pads=new PlantarAfferents();
+                var input=new double[PlantarAfferents.Pads];
+                for(int i=0;i<160;i++){
+                    int side=i/2%2,digit=i%2;
+                    bool swap=series==1?i>=80:series==2&&i/4%2==1;
+                    bool answer=(digit==side)!=swap;
+                    pads.Clear();
+                    Array.Clear(input,0,input.Length);
+                    for(int t=0;t<=500;t++){
+                        for(int k=0;k<3;k++){
+                            input[side*GripMemory.Pads+3*digit+k]=RiseLoad(t);
+                            input[(1-side)*GripMemory.Pads+6+k]=answer?RiseLoad(t-60):0;
+                        }
+                        pads.Observe(t*.001,input);
+                    }
+                    var m=pads.Opposite;
+                    var loss=m.Last;
+                    var balance=HeatWaterBalance.RisingWindow(pads,.5,SensoryFlux(),.5,4,.5,
+                        ReserveUnit,2*ReserveUnit,.5*ReserveUnit);
+                    int left=pads.Pulses(0,1),right=pads.Pulses(1,1);
+                    if(m.Completed!=i+1||m.Bilateral!=0||loss.HasValue!=(i>=4)||
+                        m.LastDelay!=(answer?60:0)||m.Scored!=Math.Max(0,i-3)||
+                        (side==0?left:right)!=13||(side==0?right:left)!=(answer?13:0))
+                        throw new Exception("Cross-foot episode "+series+"/"+i);
+                    rows.Add(new[]{(double)series,i+1,side,digit+1,m.LastDelay,left,right,
+                        loss.HasValue?loss.Value.Pooled:-1,loss.HasValue?loss.Value.ByLead:-1,
+                        loss.HasValue?loss.Value.Recent:-1,(balance.MetabolicJ.Value-.5)/ReserveUnit,
+                        balance.StoredJ.Value,balance.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void AcrossFeetChecks(){
+            var rows=AcrossFeetRows();
+            var first=new ToeSequence.Loss();
+            foreach(var r in rows){
+                double cost=r[4]>0?229:114.5;
+                if(!Near(r[10],cost)||!Near(r[11],.1875+cost*ReserveUnit)||
+                    !Near(r[12],cost*ReserveUnit/8))throw new Exception("Rising balance");
+                if(r[0]==0&&r[1]>4&&r[1]<=80){
+                    first.Pooled+=r[7];first.ByLead+=r[8];first.Recent+=r[9];
+                }
+            }
+            Check(rows.Length==480&&Near(first.Pooled/76,.26613254714988466)&&
+                Near(first.ByLead/76,.018338464084693074)&&Near(first.Recent/76,.02945530352707634),
+                "480 basınç olayında diğer ayağın ilk yanıtı öğrenmeden önce puanlanıyor, enerji aynı yükseliş kanalından geliyor");
+            var m=new ToeSequence.AcrossFeet();
+            Action<int> quiet=count=>{for(int i=0;i<count;i++)m.Tick(0,0);};
+            quiet(249);m.Tick(1,0);quiet(250);
+            m.Tick(1,0,false);m.Tick(0,2,false);m.Tick(0,0);
+            quiet(250);m.Tick(15,0);m.Tick(0,1);quiet(123);m.Interrupt();
+            Check(m.Bilateral==1&&m.Completed==0&&!m.Mean.HasValue,
+                "Aynı örnekte iki ayak birlikte açılıyorsa veya aralık kesilirse tek taraflı kanıt eklenmiyor");
+            quiet(250);m.Tick(15,0);quiet(124);m.Tick(0,3);
+            bool once=m.LastDelay==125&&!m.Last.HasValue;
+            quiet(250);m.Tick(15,0);for(int i=0;i<125;i++)m.Tick(15,15);
+            string before=CareReading.AcrossLine(m);
+            Check(once&&m.LastDelay==1&&m.Completed==2&&m.Scored==1&&Near(m.Last.Value.ByLead,1.0/9)&&
+                before.Length>0&&before==CareReading.AcrossLine(m)&&m.Scored==1,
+                "İlk ve son milisaniye geçerli, iki ayaktaki tekrarlar ve panel okumaları yeni olay oluşturmuyor");
+            quiet(250);m.Tick(0,15);quiet(125);m.Tick(2,0);
+            Check(m.Completed==3&&m.LastDelay==0&&!m.Last.HasValue&&m.Scored==1,
+                "Ters yönde kayıt sıfırdan başlıyor, süre sonrasındaki atım sonucu değiştirmiyor");
+            var p=new PlantarAfferents();
+            Check(HeatWaterBalance.RisingWindow(p,0,SensoryFlux(),.5,4,.5,1,2,.5)==null,
+                "Kesintisiz ölçüm yoksa iki ayağın yükseliş maliyeti bilinmiyor");
+        }
         static void ToeSequenceChecks(){
+            AcrossFeetChecks();
             DigitPairChecks();
             ToeTimingChecks();
             var a=new ToeSequence();

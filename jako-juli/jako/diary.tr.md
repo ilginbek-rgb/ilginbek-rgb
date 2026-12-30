@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Bir ayaktaki basınç diğer ayaktan gelecek sinyali haber verir mi?
+
+Jako’nun [yeni duyu belleği](biology.tr.md#ayaklar-arasındaki-zaman-ilişkisini-öğrenmek) tahminini, sonraki 125 milisaniyede diğer ayaktan gelen sinyalle karşılaştırıyor. Yapay bir dizide başlangıçta bir parmağın ardından yanıt geliyor, diğerinin ardından gelmiyordu. Dizinin ortasında bu ilişkiyi tersine çevirdik. Yakın geçmişi kullanan tahmin daha çabuk uyum sağladı. İlk düzen devam ettiğindeyse bütün geçmişi kullanmak daha isabetliydi.
+
+Ayrıca [iki kare geciktiğinde nesnelerin karşılaştırmasını koruduk](research.tr.md#bakış-değişmeden-önce-ve-sonra-ulaşan-iki-ölçüm) ve ayrı bir geometri hesabında [yuvarlanmış hız ölçümünü](research.tr.md#hız-ölçümüyle-geri-kazanılan-bilgi) inceledik. Bu çalışmalar hareket seçmiyor. Çalışan kuşlara dokunmadık.
+
 ## 30 Aralık 2026 · Sözcüğün başında iki nesne vardı
 
 Önceki bir görüntü henüz işlenirken nesnelerden biri gözden kayboldu. Jako’nun sözcük belleği iki nesnenin sınıfını korudu ama [aralarındaki karşılaştırmayı](research.tr.md#daha-önce-görülen-çifti-hatırlamak) kaybetti. İki yüzeyin de ölçüleri aynı kalan sekiz gecikmeli durumda karşılaştırmayı koruduk. Gözden kaybolan nesne yeniden görünür sayılmadı.

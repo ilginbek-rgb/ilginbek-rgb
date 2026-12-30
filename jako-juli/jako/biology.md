@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Learning across the two feet
+
+After 250 ms without rising pressure signals from either foot, the [new predictor](src/ToeSequence.cs) waits for the first group of active toes. If only one foot responds in that pressure sample, it estimates whether the other will respond within the next 125 ms. It uses the original rising relay signals, separate from the [two recovery models](#one-millisecond-apart).
+
+The first encounter with each group supplies evidence. From the second encounter onward the prediction is scored **before** learning the result. Repeated spikes count once. Missing data cancel an unfinished observation, even after an early response. If both feet respond within the first sample, neither takes the lead. Slower sampling can therefore exclude more events. The [panel](src/CareReading.cs) shows errors and counts for this session. The estimates never enter movement selection.
+
+![After event 80 the pattern reverses. Recent history adapts sooner than full group history.](opposite-foot.svg)
+
+The horizontal axis gives the last event in each block of four. The vertical axis shows mean squared probability error, lower is better. A uses the first foot alone. B also uses the initial group of toes. C halves the weight of past evidence every four completed encounters with that group on that side.
+
+| Synthetic sequence | Events | A | B | C |
+|---|---:|---:|---:|---:|
+| Before reversal | 5–80 | 0.266 | 0.018 | 0.029 |
+| After reversal | 81–100 | 0.255 | 0.774 | 0.465 |
+| After reversal | 141–160 | 0.253 | 0.291 | 0.026 |
+| Same pattern throughout | 81–160 | 0.254 | 0.001 | 0.015 |
+| Pattern alternates every four events | 81–160 | 0.254 | 0.258 | 0.284 |
+
+[Export 480 episodes with `-AcrossFeet`](tests/Measure-ToeSequence.ps1). In each sequence the first four scores are blank. A pressure pulse on three pads of one toe produced 36 outgoing signals, 36 arrivals and 13 relay spikes. A second pulse on the other foot 60 ms later doubled the [estimated signal cost](src/HeatWaterBalance.cs) from 114.5 to 229 units. Over the same 250 ms, stored heat rose from 0.21545 to 0.24341 J/kg and net water gain from 0.00349 to 0.00699 mg/kg under fixed evaporation. The comparison excludes the cost of learning.
+
+[Pacific parrotlets adjusted their toes and claws after contact](https://elifesciences.org/articles/46415). [Two Australian parrot species were studied for thermal and water balance](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study establishes these timing windows, costs or a cross-foot learning rule in African greys. The numbers are model assumptions and synthetic outcomes.
+
 ## One millisecond apart
 
 [Exact coincidence](#the-same-count-on-each-foot) gives zero both for spikes one millisecond apart and for spikes far apart. The [foot panel](src/CareReading.cs) now also compares their timing over the last 250 ms.

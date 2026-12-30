@@ -1,13 +1,14 @@
 # Synthetic geometry only. Run against a separate public test build.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Rail,[switch]$Packet,[switch]$Fine,[switch]$Return,[switch]$Response,[switch]$Occupied,[switch]$Slope,[switch]$Lateral,[switch]$Braking,[switch]$Along,[switch]$Burst,[switch]$DepthGuard,[switch]$Timing,[switch]$Sampling,[switch]$Span,[switch]$MovingGate,[switch]$TurningGate,[switch]$Direction,[switch]$EntryBounds,[switch]$BeforeEntry,[switch]$ChangingEntry,[switch]$GridEntry,[switch]$AfterReport,[switch]$FirstReport,[switch]$DeliveryMargin,[switch]$JointMargin,[switch]$DelayedChange,[switch]$Reversal,[switch]$ApproachChange,[switch]$SpeedBin)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-if ($ApproachChange) {
-    $method = $tests.GetType('Tunek.Checks', $true).GetMethod('ApproachChangeRows', [Reflection.BindingFlags]'Static,NonPublic')
+if (@($Rail,$Packet,$Fine,$Return,$Response,$Occupied,$Slope,$Lateral,$Braking,$Along,$Burst,$DepthGuard,$Timing,$Sampling,$Span,$MovingGate,$TurningGate,$Direction,$EntryBounds,$BeforeEntry,$ChangingEntry,$GridEntry,$AfterReport,$FirstReport,$DeliveryMargin,$JointMargin,$DelayedChange,$Reversal,$ApproachChange,$SpeedBin | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+if ($SpeedBin -or $ApproachChange) {
+    $name = if ($SpeedBin) { 'SpeedBinRows' } else { 'ApproachChangeRows' }
+    $method = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
     foreach ($row in $method.Invoke($null, @())) {
-        [pscustomobject]@{
+        $result = [ordered]@{
             DirectionX = [int]$row[0]
             Hz = [int]$row[1]
             GridPx = $row[2]
@@ -25,6 +26,17 @@ if ($ApproachChange) {
             PerchOnlyRule = [bool]$row[14]
             JointRule = [bool]$row[15]
         }
+        if ($SpeedBin) {
+            $result.Floor1 = $row[16]
+            $result.Accept1 = [bool]$row[17]
+            $result.Floor2 = $row[18]
+            $result.Accept2 = [bool]$row[19]
+            $result.Floor4 = $row[20]
+            $result.Accept4 = [bool]$row[21]
+            $result.Floor8 = $row[22]
+            $result.Accept8 = [bool]$row[23]
+        }
+        [pscustomobject]$result
     }
     return
 }

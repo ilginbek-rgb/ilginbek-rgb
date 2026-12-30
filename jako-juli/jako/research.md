@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two reports on opposite sides of a turn
+
+[Alex’s comparison tasks](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapter 5 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/11) motivate keeping the original pair available for comparison. In the [earlier check](#keeping-an-earlier-pair-together) only one report was late. With two, a matching first report changed the latest capture time. That caused the second to erase a valid comparison.
+
+The two images were captured 1.25 and 0.25 seconds before the word. They arrived 0.125 and 0.875 seconds after it began. One object left view at 0.25 seconds. [Word memory](src/LanguageMemory.cs) now records how far both measurements agreed, without changing the original comparison time. One changed surface breaks the chain.
+
+[Export 192 cases with `-PairedReports`](tests/Measure-SightForecast.ps1). Eight lost comparisons were recovered. The other 184 cases were unchanged. All 88 delayed controls still withheld comparison credit. No hidden object reappeared. This checks timing and evidence retention alone.
+
+## What a speed reading can recover
+
+The [earlier approach calculation](#movement-during-delivery) allowed up to 400 px/s² of extra acceleration while a perch report was in transit. We now ask how much a separate, rounded reading of the extra speed at delivery could tell us. Even a final change of zero permits earlier movement. In 10 ms a point can speed up, brake and still travel an extra 0.01 px.
+
+[Export 75,600 synthetic cases with `-SpeedBin`](tests/Measure-SupportEdge.ps1). Starting from 25,170 accepted reports, bin widths of 1, 2, 4 and 8 px/s recovered 50, 40, 38 and zero timely updates respectively. None were late on this grid. We kept the earlier eligibility check. The calculation assumes that the additional speed can be measured separately. No live sensor or flight control uses this assumption.
+
 ## Keeping an earlier pair together
 
 In [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12), the question concerns a relation between two objects. [Pepperberg tested Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) on pairs that shared all, some or none of the tested attributes. Our narrower question is whether a delayed frame can erase a previously established pair.

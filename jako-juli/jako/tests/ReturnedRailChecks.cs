@@ -1380,7 +1380,54 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // The extra speed starts at zero. At time s it cannot exceed
+        // either limit*s or upper+limit*(lag-s), since it must still
+        // reach the reported interval at delivery. Integrate their minimum.
+        static double TravelCeiling(double lag,double observed,double width,double limit){
+            if(!(lag>=0&&width>=0&&limit>0))throw new ArgumentException("Speed interval");
+            double span=lag*limit;
+            double upper=Math.Min(span,observed+width*.5+1e-10);
+            if(!(upper>=Math.Max(-span,observed-width*.5-1e-10)))throw new ArgumentException("Speed report");
+            double drop=span-upper;
+            return .5*span*lag-drop*drop/(4*limit);
+        }
+        static double[][] SpeedBinRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                var result=new double[24];
+                Array.Copy(r,result,16);
+                double extra=.001*r[7];
+                for(int k=0;k<4;k++){
+                    double width=1<<k;
+                    // Acceleration is used by the synthetic instrument only.
+                    // The estimator receives an isolated rounded speed change.
+                    double observed=width*Math.Round(r[9]*extra/width);
+                    double lower=r[11]-TravelCeiling(extra,observed,width,400);
+                    result[16+2*k]=lower;
+                    result[17+2*k]=r[14]==1&&lower>0?1:0;
+                }
+                rows.Add(result);
+            }
+            return rows.ToArray();
+        }
+        static void SpeedBinChecks(){
+            var rows=SpeedBinRows();
+            int[] used=new int[4];
+            foreach(var r in rows)for(int k=0;k<4;k++){
+                double lower=r[16+2*k],accept=r[17+2*k];
+                if(lower>r[13]+1e-9||lower<r[12]-1e-9||accept<r[15]||accept==1&&r[13]<=0)
+                    throw new Exception("Unsafe speed report");
+                used[k]+=(int)accept;
+            }
+            Check(rows.Length==75600&&used[0]==25220&&used[1]==25210&&used[2]==25208&&used[3]==25170,
+                "Ek hızın yuvarlanmış ölçümü dört çözünürlükte ele alınıyor, güvenli kalan aralık daralmıyor");
+            bool rejected=false;
+            try {TravelCeiling(.01,5,1,400);}catch(ArgumentException){rejected=true;}
+            Check(rejected&&Near(TravelCeiling(.01,0,0,400),.01)&&Near(TravelCeiling(.01,-4,0,400),-.02),
+                "Sıfır ek hız daha önce kat edilen yolu silmiyor, erişilemez hız ölçümü reddediliyor");
+        }
         static void ApproachChangeChecks(){
+            SpeedBinChecks();
             var rows=ApproachChangeRows();
             int bad=0,late=0,prior=0,kept=0;
             for(int i=0;i<rows.Length;i++){

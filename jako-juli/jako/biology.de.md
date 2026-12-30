@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Lernen über beide Füße hinweg
+
+Nach 250 ms ohne Signal für steigenden Druck an beiden Füßen wartet die [neue Vorhersage](src/ToeSequence.cs) auf die erste aktive Zehengruppe. Antwortet bei dieser Druckmessung nur ein Fuß, schätzt sie die Wahrscheinlichkeit einer Antwort des anderen innerhalb der nächsten 125 ms. Dafür dienen die ursprünglichen Impulse der nachgeschalteten Zellen im Kanal für Druckanstieg, getrennt von den [beiden Erholungsmodellen](#eine-millisekunde-abstand).
+
+Die erste Beobachtung jeder Gruppe liefert Erfahrungswerte. Ab der zweiten wird die Vorhersage **vor dem Lernen des Ergebnisses** bewertet. Wiederholte Impulse zählen einmal. Eine Unterbrechung verwirft die unvollständige Beobachtung auch nach einer frühen Antwort. Antworten beide Füße innerhalb der ersten Messung, erhält keiner den Vorrang. Langsameres Abtasten kann deshalb mehr Ereignisse ausschließen. Die [Anzeige](src/CareReading.cs) zeigt Fehler und Anzahlen der laufenden Sitzung. Die Vorhersagen beeinflussen keine Bewegungsentscheidung.
+
+![Nach Ereignis 80 kehrt sich das Muster um. Die jüngere Erfahrung passt sich schneller an als die gesamte Gruppengeschichte.](opposite-foot.svg)
+
+Die waagerechte Achse nennt das letzte Ereignis jedes Viererblocks. Senkrecht steht der mittlere quadratische Fehler der Wahrscheinlichkeit. Kleinere Werte sind besser. A verwendet nur den ersten Fuß, B zusätzlich die erste Zehengruppe. C halbiert das Gewicht früherer Erfahrungen nach jeweils vier abgeschlossenen Beobachtungen derselben Gruppe auf derselben Seite.
+
+| Künstliche Folge | Ereignisse | A | B | C |
+|---|---:|---:|---:|---:|
+| Vor der Umkehr | 5–80 | 0,266 | 0,018 | 0,029 |
+| Nach der Umkehr | 81–100 | 0,255 | 0,774 | 0,465 |
+| Nach der Umkehr | 141–160 | 0,253 | 0,291 | 0,026 |
+| Durchgehend dasselbe Muster | 81–160 | 0,254 | 0,001 | 0,015 |
+| Wechsel nach jeweils vier Ereignissen | 81–160 | 0,254 | 0,258 | 0,284 |
+
+[480 Ereignisse mit `-AcrossFeet` ausgeben](tests/Measure-ToeSequence.ps1). Die ersten vier Bewertungen jeder Folge bleiben leer. Ein Druckimpuls auf drei Ballen einer Zehe führte zu 36 gesendeten und 36 angekommenen Signalen sowie 13 Impulsen der nachgeschalteten Zelle. Ein zweiter Druckimpuls am anderen Fuß 60 ms später verdoppelte die [geschätzten Signalkosten](src/HeatWaterBalance.cs) von 114,5 auf 229 Einheiten. Bei konstanter Verdunstung stieg im selben Zeitfenster von 250 ms die gespeicherte Wärme von 0,21545 auf 0,24341 J/kg und der Nettowassergewinn von 0,00349 auf 0,00699 mg/kg. Der Lernaufwand selbst bleibt unberücksichtigt.
+
+[Blaugenicksperlingspapageien passten nach dem Kontakt Zehen und Krallen an die Unterlage an](https://elifesciences.org/articles/46415). [Bei zwei australischen Papageienarten wurden Wärme- und Wasserhaushalt untersucht](https://pubmed.ncbi.nlm.nih.gov/29440360/). Keine dieser Studien belegt die Zeitfenster, Kosten oder diese Lernregel bei Graupapageien. Die Werte beruhen auf Modellannahmen und künstlichen Eingaben.
+
 ## Eine Millisekunde Abstand
 
 [Die Zahl gemeinsamer Millisekunden](#gleich-viele-impulse-an-jedem-fuß) kann sowohl bei einer Millisekunde Abstand als auch bei weit auseinanderliegenden Impulsen null sein. Die [Fußanzeige](src/CareReading.cs) vergleicht jetzt zusätzlich den zeitlichen Verlauf der letzten 250 ms.

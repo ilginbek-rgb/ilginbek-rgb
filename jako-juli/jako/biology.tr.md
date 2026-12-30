@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayaklar arasındaki zaman ilişkisini öğrenmek
+
+İki ayakta da 250 ms boyunca basınç artışı sinyali görülmezse [yeni tahmin hesabı](src/ToeSequence.cs) ilk etkin parmak grubunu bekliyor. O basınç örneğinde yalnız bir ayak yanıt verirse diğerinin sonraki 125 ms içinde yanıt verme olasılığını hesaplıyor. Bunun için [iki toparlanma modelinden](#bir-milisaniye-arayla) ayrı tutulan basınç artışı kanalının doğrudan ara nöron atımlarını kullanıyor.
+
+Her grubun ilk gözlemi kanıt sağlıyor. İkinci gözlemden itibaren tahmin, **sonuç öğrenilmeden önce** puanlanıyor. Tekrarlanan atımlar bir kez sayılıyor. Erken yanıt gelse bile veri kesilirse tamamlanmamış gözlem iptal ediliyor. İlk basınç örneğinde iki ayak birlikte yanıt verirse başlangıç tek bir ayağa yüklenmiyor. Yavaş örnekleme bu yüzden daha fazla olayı değerlendirme dışında bırakabilir. [Panel](src/CareReading.cs) oturumdaki hataları ve olay sayılarını gösteriyor. Tahminler hareket seçimine girmiyor.
+
+![80. olaydan sonra düzen tersine dönüyor. Yakın geçmişe dayalı tahmin, tüm grup geçmişini kullanan tahminden daha çabuk uyum sağlıyor.](opposite-foot.svg)
+
+Yatay eksen her dört olayın sonuncusunu gösteriyor. Dikey eksende ortalama karesel olasılık hatası var. Düşük değer daha iyi. A yalnızca ilk ayağı, B ayrıca ilk parmak grubunu kullanıyor. C aynı ayak ve grupta tamamlanan her dört karşılaşmada eski kanıtın ağırlığını yarıya indiriyor.
+
+| Yapay dizi | Olaylar | A | B | C |
+|---|---:|---:|---:|---:|
+| Düzen değişmeden önce | 5–80 | 0,266 | 0,018 | 0,029 |
+| Tersine döndükten sonra | 81–100 | 0,255 | 0,774 | 0,465 |
+| Tersine döndükten sonra | 141–160 | 0,253 | 0,291 | 0,026 |
+| Düzen hep aynı | 81–160 | 0,254 | 0,001 | 0,015 |
+| Her dört olayda bir değişiyor | 81–160 | 0,254 | 0,258 | 0,284 |
+
+[480 olayı `-AcrossFeet` ile incele](tests/Measure-ToeSequence.ps1). Her dizinin ilk dört puanı boş. Bir parmağın üç yastığına basınç uygulandığında 36 sinyal çıktı, 36 sinyal ulaştı ve ara nöron 13 atım üretti. Diğer ayağa 60 ms sonra gelen ikinci basınç [sinyal maliyetini](src/HeatWaterBalance.cs) 114,5 birimden 229’a çıkardı. Buharlaşmayı sabit tutunca aynı 250 ms içinde depolanan ısı 0,21545’ten 0,24341 J/kg’a, net su kazanımı 0,00349’dan 0,00699 mg/kg’a yükseldi. Öğrenmenin kendi maliyeti bu hesaba dahil değil.
+
+[Pasifik papağancıklarının temas sonrasında parmaklarını ve pençelerini tüneğe göre ayarladığı gözlendi](https://elifesciences.org/articles/46415). [Avustralya’daki iki papağan türünde ısı ve su dengesi incelendi](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalar Afrika grisinde bu zaman aralıklarını, maliyetleri veya ayaklar arasındaki öğrenme kuralını doğrulamıyor. Sayılar model varsayımlarından ve yapay girdilerden geliyor.
+
 ## Bir milisaniye arayla
 
 [Ortak milisaniye sayısı](#her-ayakta-aynı-sayıda-atım) hem bir milisaniye arayla gelen hem de birbirinden çok uzak atımlar için sıfır olabiliyor. [Ayak paneli](src/CareReading.cs) artık son 250 ms’deki atımların zamanlarını da karşılaştırıyor.

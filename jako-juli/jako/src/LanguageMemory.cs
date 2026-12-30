@@ -584,6 +584,12 @@ namespace Tunek
                 else if(item.Field.HueOptions!=null)foreach(var track in tracks)
                     item.Field.CheckOptions(track.Key,track.Value.HueOptions);
             }
+            // An identical correction may itself be followed by a later
+            // pre-word report. Keep a separate watermark, never re-date the
+            // original comparison or bridge an intervening mismatch.
+            if(item.Comparison!=null&&item.Field!=null&&item.Field.Items.Count==2&&
+                (item.MatchedThrough??item.Field.Captured)==previous&&
+                SamePairReport(report))item.MatchedThrough=lastCapture;
             if(item.Example!=null){
                 Track track;
                 if(contestedExample||tracks.Count!=1||!tracks.TryGetValue(item.Example.Kind,out track)||
@@ -592,6 +598,16 @@ namespace Tunek
                 else if(item.Field!=null&&(item.MatchedThrough??item.Field.Captured)==previous&&
                     SameSurface(track.Previous,delayed))item.MatchedThrough=lastCapture;
             }
+        }
+        bool SamePairReport(RoomItem[] report){
+            if(report==null||report.Length!=2||tracks.Count!=2||
+                report[0].Class==report[1].Class)return false;
+            foreach(var item in report){
+                Track track;
+                if(!tracks.TryGetValue(item.Class,out track)||track.Last!=lastCapture||
+                    !SameSurface(track.Previous,item))return false;
+            }
+            return true;
         }
         // A missing second member must never turn a comparison into
         // a single-object example. Check both class-labelled surfaces and
@@ -822,10 +838,11 @@ namespace Tunek
             foreach(var word in pending){
                 if(word.OpeningSeries!=CameraSeries||word.At<=lastCapture||
                     VisualClock.By(now,word.At)||now>=word.At+DeliveryLimit||
-                    word.Field==null||word.Field.Captured!=lastCapture||word.Field.Items.Count!=2||
+                    word.Field==null||(word.MatchedThrough??word.Field.Captured)!=lastCapture||word.Field.Items.Count!=2||
                     word.Comparison==null||word.Example!=null||
                     !CareReading.Recent(frame.At,lastFrame,SightLifetime+(now-word.At))||
-                    !word.Comparison.SameEncounter(PairAt(word.At,word.At)))continue;
+                    !word.Comparison.SameEncounter(PairAt(word.At,
+                        Math.Max(word.At,Math.Max(lost.Available,other.Available)))))continue;
                 word.InterruptedSurface=lost.Item;
                 word.InterruptedCompanion=other.Item;
             }

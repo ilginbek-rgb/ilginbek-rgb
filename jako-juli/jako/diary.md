@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Does pressure on one foot predict a signal from the other?
+
+Jako’s [new sensory memory](biology.md#learning-across-the-two-feet) compares predictions with what the other foot actually registers in the next 125 ms. In an artificial sequence, one toe initially predicted a response and another predicted silence. Halfway through, we reversed that relationship. The prediction using recent encounters recovered faster. When the original pattern continued, the full history was more accurate.
+
+We also [kept a comparison through two delayed frames](research.md#two-reports-on-opposite-sides-of-a-turn) and tested a [rounded speed reading](research.md#what-a-speed-reading-can-recover) in separate geometry. These changes do not choose a movement. We left the running birds alone.
+
 ## 30 December 2026 · Two objects at the start of a word
 
 One object disappeared while an earlier image was still being processed. Jako’s word memory kept the two object classes but lost the [comparison between them](research.md#keeping-an-earlier-pair-together). We recovered all eight delayed comparisons in which both measured surfaces were unchanged. The hidden one stayed out of sight.

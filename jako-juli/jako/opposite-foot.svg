@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="465" viewBox="0 0 968 465" role="img" aria-labelledby="heading">
+  <title id="heading">Average squared prediction error per block of four episodes. The simulated pattern reverses after episode 80. A uses the first foot, B the initial digit group, C recent group history. After the reversal C recovers faster than B.</title>
+  <rect width="968" height="465" rx="18" fill="#faf8f3"/>
+  <g font-family="Arial, sans-serif" fill="#20394e" font-size="18">
+    <rect x="485" y="61" width="440" height="323" fill="#ebf2ed"/>
+    <text x="52" y="36" text-anchor="middle" fill="#20394e" font-size="23" font-weight="bold">↓</text>
+    <path d="M75 384H925" stroke="#c3cfce" stroke-width="1"/>
+    <text x="38" y="390" text-anchor="middle" fill="#20394e" font-size="16">0.00</text>
+    <path d="M75 303.25H925" stroke="#c3cfce" stroke-width="1"/>
+    <text x="38" y="309.25" text-anchor="middle" fill="#20394e" font-size="16">0.25</text>
+    <path d="M75 222.5H925" stroke="#c3cfce" stroke-width="1"/>
+    <text x="38" y="228.5" text-anchor="middle" fill="#20394e" font-size="16">0.50</text>
+    <path d="M75 141.75H925" stroke="#c3cfce" stroke-width="1"/>
+    <text x="38" y="147.75" text-anchor="middle" fill="#20394e" font-size="16">0.75</text>
+    <path d="M75 61H925" stroke="#c3cfce" stroke-width="1"/>
+    <text x="38" y="67" text-anchor="middle" fill="#20394e" font-size="16">1.00</text>
+    <path d="M78 385v6" stroke="#506776"/>
+    <text x="78" y="411" text-anchor="middle" fill="#20394e" font-size="18">8</text>
+    <path d="M254 385v6" stroke="#506776"/>
+    <text x="254" y="411" text-anchor="middle" fill="#20394e" font-size="18">40</text>
+    <path d="M474 385v6" stroke="#506776"/>
+    <text x="474" y="411" text-anchor="middle" fill="#20394e" font-size="18">80</text>
+    <path d="M694 385v6" stroke="#506776"/>
+    <text x="694" y="411" text-anchor="middle" fill="#20394e" font-size="18">120</text>
+    <path d="M914 385v6" stroke="#506776"/>
+    <text x="914" y="411" text-anchor="middle" fill="#20394e" font-size="18">160</text>
+    <path d="M485 61V384" stroke="#456153" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="485" y="35" text-anchor="middle" fill="#20394e" font-size="17" font-weight="bold">80 | 81</text>
+    <path d="M305 442h52" stroke="#20394e" stroke-width="3" stroke-dasharray="3 5"/>
+    <text x="375" y="449" text-anchor="middle" fill="#20394e" font-size="20" font-weight="bold">A</text>
+    <path d="M78 285.49L100 290.89L122 293.78L144 295.58L166 296.80L188 297.69L210 298.36L232 298.89L254 299.31L276 299.66L298 299.96L320 300.20L342 300.42L364 300.60L386 300.77L408 300.91L430 301.04L452 301.15L474 301.26" stroke="#20394e" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="3 5"/>
+    <circle cx="78" cy="285.49" r="4.3" fill="#20394e"/>
+    <circle cx="474" cy="301.26" r="4.3" fill="#20394e"/>
+    <path d="M496 301.35L518 301.44L540 301.51L562 301.59L584 301.65L606 301.71L628 301.77L650 301.82L672 301.87L694 301.92L716 301.96L738 302.00L760 302.04L782 302.07L804 302.10L826 302.14L848 302.17L870 302.19L892 302.22L914 302.25" stroke="#20394e" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="3 5"/>
+    <circle cx="496" cy="301.35" r="4.3" fill="#20394e"/>
+    <circle cx="914" cy="302.25" r="4.3" fill="#20394e"/>
+    <path d="M474 442h52" stroke="#b74623" stroke-width="3" stroke-dasharray="11 4"/>
+    <text x="544" y="449" text-anchor="middle" fill="#b74623" font-size="20" font-weight="bold">B</text>
+    <path d="M78 348.11L100 363.81L122 371.08L144 375.03L166 377.41L188 378.95L210 380.01L232 380.77L254 381.33L276 381.76L298 382.09L320 382.35L342 382.56L364 382.74L386 382.88L408 383.00L430 383.11L452 383.19L474 383.27" stroke="#b74623" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="11 4"/>
+    <circle cx="78" cy="348.11" r="4.3" fill="#b74623"/>
+    <circle cx="474" cy="383.27" r="4.3" fill="#b74623"/>
+    <path d="M496 89.70L518 114.73L540 136.70L562 156.09L584 173.29L606 188.60L628 202.31L650 214.63L672 225.73L694 235.78L716 244.90L738 253.20L760 260.78L782 267.72L804 274.09L826 279.95L848 285.36L870 290.35L892 294.97L914 299.26" stroke="#b74623" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="11 4"/>
+    <circle cx="496" cy="89.70" r="4.3" fill="#b74623"/>
+    <circle cx="914" cy="299.26" r="4.3" fill="#b74623"/>
+    <path d="M643 442h52" stroke="#006c65" stroke-width="3"/>
+    <text x="713" y="449" text-anchor="middle" fill="#006c65" font-size="20" font-weight="bold">C</text>
+    <path d="M78 348.11L100 362.11L122 368.38L144 371.79L166 373.86L188 375.21L210 376.16L232 376.83L254 377.34L276 377.72L298 378.02L320 378.26L342 378.44L364 378.59L386 378.72L408 378.81L430 378.90L452 378.96L474 379.02" stroke="#006c65" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <circle cx="78" cy="348.11" r="4.3" fill="#006c65"/>
+    <circle cx="474" cy="379.02" r="4.3" fill="#006c65"/>
+    <path d="M496 135.93L518 200.52L540 247.00L562 280.66L584 305.18L606 323.16L628 336.44L650 346.31L672 353.71L694 359.29L716 363.54L738 366.80L760 369.32L782 371.28L804 372.82L826 374.04L848 375.01L870 375.78L892 376.41L914 376.91" stroke="#006c65" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <circle cx="496" cy="135.93" r="4.3" fill="#006c65"/>
+    <circle cx="914" cy="376.91" r="4.3" fill="#006c65"/>
+  </g>
+</svg>
