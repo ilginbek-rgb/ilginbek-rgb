@@ -1641,7 +1641,68 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A new rounding of the measured gap only. The original grid
+        // belongs to the earlier synthetic perch samples.
+        static double[] GapEnvelope(double measured,double width,double v,double d){
+            const double end=.010;
+            double low=Math.Max(0,measured-width/2),high=measured+width/2;
+            double fast=d-400,slow=d+400;
+            if(!(width>0&&measured>=0&&v>0&&v-slow*end>0))
+                throw new ArgumentOutOfRangeException();
+            var bounds=new[]{low,high,0.0,-1,-1,-1,-1};
+            if(low==0)bounds[2]=2; // The point could already be on the line.
+            else if(low>end*(v-.5*fast*end))bounds[2]=1;
+            else if(high>end*(v-.5*slow*end))bounds[2]=3;
+            else{
+                // At a fixed gap the extreme constant accelerations are
+                // sharp. With an unknown gap the speed extrema may both
+                // occur at the farther edge if the fastest case speeds up.
+                double quickest=Math.Sqrt(v*v-2*fast*low);
+                double slowest=Math.Sqrt(v*v-2*slow*high);
+                bounds[3]=2000*low/(v+quickest);
+                bounds[4]=2000*high/(v+slowest);
+                bounds[5]=slow>=0?slowest:Math.Sqrt(v*v-2*slow*low);
+                bounds[6]=fast>=0?quickest:Math.Sqrt(v*v-2*fast*high);
+            }
+            return bounds;
+        }
+        static double[][] RoundedGapRows(){
+            var rows=new List<double[]>();var prior=EntrySpeedRows();
+            for(int i=1;i<prior.Length;i+=3)foreach(double width in new[]{.25,.5,1.0,2.0}){
+                var r=prior[i];var row=new double[25];Array.Copy(r,row,16);
+                row[16]=width;row[17]=Math.Floor(r[13]/width+.5)*width;
+                var bounds=GapEnvelope(row[17],width,r[10],r[4]-r[6]);
+                Array.Copy(bounds,0,row,18,bounds.Length);rows.Add(row);
+            }
+            return rows.ToArray();
+        }
+        static void RoundedGapChecks(){
+            var rows=RoundedGapRows();var cases=new int[4,4];int faster=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int state=(int)r[20];cases[i%4,state]++;
+                if(r[13]<r[18]||r[13]>r[19])throw new Exception("Gap outside interval");
+                double d=r[4]-r[6];
+                if(state!=0){
+                    if(r[21]!=-1||r[24]!=-1)throw new Exception("Uncertain entry");
+                    continue;
+                }
+                foreach(double g in new[]{r[18],r[13],r[19]})foreach(double a in new[]{-400.0,400.0})
+                    foreach(double t in new[]{.003,.010}){
+                        var crossing=SwitchedEntry(g,r[10],d,a,t);
+                        if(!(crossing[0]>=r[21]-1e-9&&crossing[0]<=r[22]+1e-9&&
+                            crossing[1]>=r[23]-1e-9&&crossing[1]<=r[24]+1e-9))
+                            throw new Exception("Rounded gap envelope");
+                    }
+                if(d<400&&r[24]>Math.Sqrt(r[10]*r[10]-2*(d-400)*r[18]))faster++;
+            }
+            Check(rows.Length==7200&&cases[0,0]==1200&&cases[1,0]==1180&&cases[2,0]==830&&
+                cases[3,0]==400&&cases[3,1]==400&&cases[3,2]==200&&cases[3,3]==800,
+                "Mesafe yuvarlamasında olası başlangıç teması ve belirsiz geçiş ayrı tutuluyor");
+            Check(faster==910&&GapEnvelope(.5,1,240,1000)[2]==2&&GapEnvelope(2.4,.2,240,1000)[2]==3,
+                "Hızlanan 910 geometride en yüksek geçiş hızı aralığın uzak kenarında");
+        }
         static void SwitchedEntryChecks(){
+            RoundedGapChecks();
             var rows=SwitchedEntryRows();int hits=0,opposite=0;
             foreach(var r in rows){
                 double v=r[10],g=r[13],d=r[4]-r[6],gain=r[9];

@@ -117,9 +117,36 @@ namespace Tunek
             // Pool exactly the same known loads for the two forecasts. A
             // completed silent interval counts only in the first denominator.
             readonly long[] windows=new long[4*32];
+            // One incidence history per starting side and prior load, shared
+            // across opening masks. No digit identity crosses this boundary.
+            struct LoadHistory {
+                long n,hits;
+                double weight,positive,pastError,shortError;
+                internal void Forecast(int y,ref ResponseError e){
+                    double all=(1.0+hits)/(2.0+n),recent=(1+positive)/(2+weight);
+                    double a=Math.Exp(-2*pastError),b=Math.Exp(-2*shortError);
+                    e.LongProbability=all;e.ShortProbability=recent;e.ShortWeight=b/(a+b);
+                    e.MixedProbability=(a*all+b*recent)/(a+b);
+                    e.LongLoss=Square(all-y);e.ShortLoss=Square(recent-y);
+                    e.MixedLoss=Square(e.MixedProbability-y);
+                    // The weights above use only previous errors for this load.
+                    pastError=Retain*pastError+e.LongLoss;
+                    shortError=Retain*shortError+e.ShortLoss;
+                    n++;hits+=y;weight=Retain*weight+1;positive=Retain*positive+y;
+                }
+            }
+            readonly LoadHistory[] byLoad=new LoadHistory[8];
             internal struct ResponseError {
+                internal double LongProbability,ShortProbability,ShortWeight,MixedProbability;
+                internal double LongLoss,ShortLoss,MixedLoss,MixedJoint;
                 internal double Any,LoadedAny,Joint,LoadedJoint,Conditional;
                 internal void Include(ResponseError e,long n){
+                    LongProbability+=(e.LongProbability-LongProbability)/n;
+                    ShortProbability+=(e.ShortProbability-ShortProbability)/n;
+                    ShortWeight+=(e.ShortWeight-ShortWeight)/n;
+                    MixedProbability+=(e.MixedProbability-MixedProbability)/n;
+                    LongLoss+=(e.LongLoss-LongLoss)/n;ShortLoss+=(e.ShortLoss-ShortLoss)/n;
+                    MixedLoss+=(e.MixedLoss-MixedLoss)/n;MixedJoint+=(e.MixedJoint-MixedJoint)/n;
                     Any+=(e.Any-Any)/n;LoadedAny+=(e.LoadedAny-LoadedAny)/n;
                     Joint+=(e.Joint-Joint)/n;LoadedJoint+=(e.LoadedJoint-LoadedJoint)/n;
                     Conditional+=(e.Conditional-Conditional)/n;
@@ -144,6 +171,7 @@ namespace Tunek
                 double loaded=(1.0+(own==null?0:own.Responses(group)))/(2.0+windows[index]);
                 int observed=first==0?0:1;
                 var e=new ResponseError{Any=Square(any-observed),LoadedAny=Square(loaded-observed)};
+                byLoad[4*(side/16)+tonic].Forecast(observed,ref e);
                 for(int d=0;d<4;d++){
                     long seen=0;
                     for(int l=0;l<4;l++)
@@ -153,6 +181,7 @@ namespace Tunek
                     int y=(firstBits>>d)&1;
                     e.Joint+=.25*Square(any*p-y);
                     e.LoadedJoint+=.25*Square(loaded*q-y);
+                    e.MixedJoint+=.25*Square(e.MixedProbability*q-y);
                     e.Conditional+=.25*Square(q-y);
                 }
                 // RecordContext subsequently adds the observed first group,

@@ -14,6 +14,35 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Lastfolgen und derselbe Erholungszeitpunkt
+
+[Sensorische Fasern im Sprunggelenk von Hühnern passen sich unterschiedlich an Druck an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen bei Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Zwei australische Papageienarten lieferten Vergleichsdaten zu Stoffwechsel und Wasserverlust](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Kosten der Signale und die Nachfüllraten sind Modellannahmen ohne Kalibrierung für Graupapageien.
+
+Die [Bilanz](src/HeatWaterBalance.cs) integriert das Energiedefizit jedes Fußes über die Zeit. Für jede Millisekunde zählt der Mittelwert aus Anfangs- und Endstand. So lässt sich erfassen, wie viel Energie wie lange fehlte. Das erzeugt keinen weiteren Verbrauch. Eine Einheit entspricht 1/4096 J/kg.
+
+[2.400 Beobachtungen mit `-RepeatFoot` ausgeben](tests/Measure-ToeSequence.ps1). Wir wiederholten drei Druckverläufe. Die anfängliche Dauerlast auf einer separaten Zehe trat nur in der ersten Folge auf. Die Tabelle zeigt den antwortenden Fuß, der diese Last trug und die Hälfte der ungenutzten Nachfüllrate des anderen Fußes nutzen konnte.
+
+| Abstand der Startzeiten, ms | Höchster Reservebedarf, Einheiten | Defizitintegral, Einheiten mal Sekunden | Beide Speicher wieder voll, ms seit Beginn |
+|---:|---:|---:|---:|
+| 600 | 882,94 | 872,82 | 2.041 |
+| 800 | 674,25 | 696,07 | 2.041 |
+| 1.000 | 674,25 | 580,99 | 2.109 |
+
+Nach 3 s ergaben alle Durchläufe dieselbe Stoffwechselenergie (6,84408 J/kg), gespeicherte Wärme (3,09408 J/kg) und Nettowasserzunahme (0,10551 mg/kg). Eine einzelne Schlussmessung hätte die Unterschiede verdeckt.
+
+## Der Abstand zwischen zwei Pixeln
+
+[Rosenköpfchen passten den Anflug an eine bewegte Sitzstange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Bei [7.200 künstlichen Messungen mit `-RoundedGap`](tests/Measure-SupportEdge.ps1) rundeten wir den zuletzt gemessenen Abstand und ließen in beiden Richtungen einen halben Rasterschritt Fehler zu. Die anfängliche Annäherungsgeschwindigkeit ist bekannt. Die zusätzliche Beschleunigung kann 10 ms lang innerhalb von ±400 px/s² variieren.
+
+| Raster, px | Sicherer Durchgang | Nach 10 ms | Anfangskontakt möglich | Ankunft ungewiss |
+|---:|---:|---:|---:|---:|
+| 0,25 | 1.200 | 600 | 0 | 0 |
+| 0,5 | 1.180 | 600 | 0 | 20 |
+| 1 | 830 | 600 | 0 | 370 |
+| 2 | 400 | 400 | 200 | 800 |
+
+Die [Geometrieprüfung](tests/ReturnedRailChecks.cs) liefert Zeit- und Geschwindigkeitsgrenzen nur bei sicherem Durchgang aus positivem Abstand. Bei 910 der 3.610 sicheren Durchgänge nahm das Tempo auf der schnellsten Bahn zu. Dann lag die höchste Geschwindigkeit am fernen Rand des Intervalls, der früheste Durchgang dagegen am nahen Rand. Die Berechnung bleibt von Flug und Kollisionen der laufenden Version getrennt.
+
 ## Nach dem letzten Druckimpuls
 
 [Rezeptoren im Sprunggelenk von Hühnern passten sich unterschiedlich schnell an Reize an](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Blaugenicksperlingspapageien passten die Zehen bei Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Bei zwei australischen Papageienarten wurden Stoffwechsel und Wasserverlust durch Verdunstung gemessen](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Vergleiche regen getrennte Messungen an. Lasten, Umwandlungskosten und Zeiten sind Modellannahmen ohne Kalibrierung für Graupapageien.

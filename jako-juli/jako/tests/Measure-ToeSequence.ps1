@@ -1,17 +1,17 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Timing,[switch]$Pairs,[switch]$AcrossFeet,[switch]$AcrossTiming,[switch]$AcrossDigits,[switch]$AcrossOrder,[switch]$SupportContext,[switch]$AcrossTransfer,[switch]$LoadedReserve,[switch]$TransferWeights,[switch]$SteadyFoot,[switch]$RecentTransfer,[switch]$Unloading,[switch]$Response,[switch]$ReleasedFoot,[switch]$SharedLoad,[switch]$RepeatFoot)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$method = if ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
+if (@($Timing,$Pairs,$AcrossFeet,$AcrossTiming,$AcrossDigits,$AcrossOrder,$SupportContext,$AcrossTransfer,$LoadedReserve,$TransferWeights,$SteadyFoot,$RecentTransfer,$Unloading,$Response,$ReleasedFoot,$SharedLoad,$RepeatFoot | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$method = if ($SharedLoad) { 'SharedLoadRows' } elseif ($RepeatFoot) { 'RepeatFootRows' } elseif ($Response) { 'ResponseRows' } elseif ($ReleasedFoot) { 'ReleasedFootRows' } elseif ($RecentTransfer) { 'RecentTransferRows' } elseif ($Unloading) { 'UnloadingRows' } elseif ($SteadyFoot) { 'SteadyFootRows' } elseif ($TransferWeights) { 'TransferWeightRows' } elseif ($AcrossTransfer) { 'AcrossTransferRows' } elseif ($LoadedReserve) { 'LoadedReserveRows' } elseif ($SupportContext) { 'SupportContextRows' } elseif ($AcrossOrder) { 'AcrossOrderRows' } elseif ($AcrossDigits) { 'AcrossDigitRows' } elseif ($AcrossTiming) { 'AcrossTimingRows' } elseif ($AcrossFeet) { 'AcrossFeetRows' } elseif ($Pairs) { 'DigitPairRows' } elseif ($Timing) { 'ToeTimingRows' } else { 'ToeSequenceRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($method, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ToeSequenceChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($Response) {
-        [pscustomobject]@{
-            Schedule = @('Always','Selective','Reversed')[[int]$row[0]]
+    if ($Response -or $SharedLoad) {
+        $record = [ordered]@{
+            Schedule = @('Always','Selective','Reversed','ByMask')[[int]$row[0]]
             StartingFoot = @('Left','Right')[[int]$row[1]]
             Round = [int]$row[2]
             OpeningMask = [int]$row[3]
@@ -25,9 +25,14 @@ foreach ($row in $probe.Invoke($null, @())) {
             Windows = [int]$row[11]
             Quiet = [int]$row[12]
         }
+        if ($SharedLoad) {
+            $fields = 'LongProbability','ShortProbability','ShortWeight','MixedProbability','LongLoss','ShortLoss','MixedLoss','MixedJoint'
+            for ($k=0; $k -lt $fields.Count; $k++) { $record[$fields[$k]] = $row[13+$k] }
+        }
+        [pscustomobject]$record
         continue
     }
-    if ($SteadyFoot -or $Unloading -or $ReleasedFoot) {
+    if ($SteadyFoot -or $Unloading -or $ReleasedFoot -or $RepeatFoot) {
         $record = [ordered]@{
             StartingFoot = @('Left','Right')[[int]$row[0]]
             LoadedFoot = @('Left','Right')[[int]$row[1]]
@@ -42,6 +47,14 @@ foreach ($row in $probe.Invoke($null, @())) {
             HeatJPerKg = $row[10]
             WaterMgPerKg = $row[11]
             HeatAreaJsPerKg = $row[12]
+        }
+        if ($RepeatFoot) {
+            $record['Share'] = 0.5
+            $record['SpacingMs'] = [int]$row[2]
+            $record['LastDrawMs'] = $(if ($row[13] -ge 0) { [int]$row[13] })
+            $record['FullAgainMs'] = $(if ($row[14] -ge 0) { [int]$row[14] })
+            $record['LeftDebtUnitSeconds'] = $row[15]
+            $record['RightDebtUnitSeconds'] = $row[16]
         }
         if ($ReleasedFoot) {
             $record['LastDrawMs'] = $(if ($row[16] -ge 0) { [int]$row[16] })

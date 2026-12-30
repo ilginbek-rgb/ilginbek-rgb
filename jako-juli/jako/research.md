@@ -14,6 +14,35 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two loads and one recovery time
+
+[Chicken ankle afferents differ in how they adapt to pressure](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Two Australian parrot species provided comparative metabolic and water loss measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/). We chose the signal costs and replenishment rates for the simulation. These values have no African grey calibration.
+
+The [balance](src/HeatWaterBalance.cs) now integrates each foot’s outstanding energy deficit over time, averaging the endpoints of every millisecond. This quantity measures how much energy was missing and for how long. It adds no cost. One unit is 1/4096 J/kg.
+
+[Export 2,400 observations with `-RepeatFoot`](tests/Measure-ToeSequence.ps1). We repeated three pressure ramps, leaving the early sustained load on a separate toe in the first sequence only. With that load on the responding foot and half the other foot’s unused replenishment rate available, we got the following results for the responding foot.
+
+| Start spacing, ms | Peak reserve required, units | Deficit integral, unit seconds | Both stores full again, ms from start |
+|---:|---:|---:|---:|
+| 600 | 882.94 | 872.82 | 2,041 |
+| 800 | 674.25 | 696.07 | 2,041 |
+| 1,000 | 674.25 | 580.99 | 2,109 |
+
+At 3 s all runs had the same metabolic input (6.84408 J/kg), stored heat (3.09408 J/kg) and net water gain (0.10551 mg/kg). Taking the final reading alone would hide the differences.
+
+## The gap between two pixels
+
+[Lovebirds adjusted their approach to a moving support](https://pubmed.ncbi.nlm.nih.gov/40260591/). In [7,200 synthetic measurements with `-RoundedGap`](tests/Measure-SupportEdge.ps1) we rounded the last remaining gap and allowed half a grid step of error on either side. Closing speed starts at a known value. Additional acceleration can vary within ±400 px/s² for 10 ms.
+
+| Grid, px | Certain crossing | Beyond 10 ms | Possible initial contact | Uncertain arrival |
+|---:|---:|---:|---:|---:|
+| 0.25 | 1,200 | 600 | 0 | 0 |
+| 0.5 | 1,180 | 600 | 0 | 20 |
+| 1 | 830 | 600 | 0 | 370 |
+| 2 | 400 | 400 | 200 | 800 |
+
+The [geometry check](tests/ReturnedRailChecks.cs) gives time and speed bounds only for a guaranteed crossing from a positive gap. In 910 of the 3,610 guaranteed crossings the fastest path gained speed. The far edge of the interval then gave the highest speed even though the near edge gave the earliest crossing. This calculation stays separate from live flight and collision handling.
+
 ## After the last pressure pulse
 
 [Chicken ankle receptors varied in their adaptation to stimulation](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pacific parrotlets adjusted their toes upon contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Metabolism and evaporative water loss were measured in two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/). These comparisons motivate separate measurements. The loads, conversion costs and times below belong to a numerical model. They have no African grey calibration.

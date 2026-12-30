@@ -423,12 +423,17 @@ namespace Tunek
             return new HeatWaterBalance.FootSeries(pads,SensoryFlux(),.5,4,.5,
                 ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,share,falling);
         }
-        static void SteadyFootInput(PlantarAfferents pads,int side,int prior,int t,double[] input,bool release=false){
+        static void SteadyFootInput(PlantarAfferents pads,int side,int prior,int t,double[] input,bool release=false,int repeat=0){
             for(int k=0;k<3;k++){
                 input[prior*GripMemory.Pads+(side==prior?9:0)+k]=release&&t>=400 ? 0 : .4;
                 input[side*GripMemory.Pads+k]=RiseLoad(t);
                 input[(1-side)*GripMemory.Pads+6+k]=RiseLoad(t-20);
                 input[(1-side)*GripMemory.Pads+9+k]=RiseLoad(t-80);
+                if(repeat>0){
+                    input[side*GripMemory.Pads+k]+=RiseLoad(t-repeat);
+                    input[(1-side)*GripMemory.Pads+6+k]+=RiseLoad(t-20-repeat);
+                    input[(1-side)*GripMemory.Pads+9+k]+=RiseLoad(t-80-repeat);
+                }
             }
             pads.Observe(t*.001,input);
         }
@@ -464,7 +469,44 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] RepeatFootRows(){
+            var rows=new List<double[]>();
+            for(int side=0;side<2;side++)for(int prior=0;prior<2;prior++)for(int gap=600;gap<=1400;gap+=200){
+                var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                var series=OngoingFeet(pads,4096,.5,true);
+                for(int t=0;t<=3000;t++){
+                    SteadyFootInput(pads,side,prior,t,input,true,gap);
+                    if(t==0||t%25!=0)continue;
+                    var feet=series.Read(t*.001);var body=feet.Body;
+                    rows.Add(new[]{(double)side,prior,gap,t,feet.LeftMinimumJ/ReserveUnit,feet.RightMinimumJ/ReserveUnit,
+                        feet.LeftDebtJ/ReserveUnit,feet.RightDebtJ/ReserveUnit,
+                        (body.MetabolicJ.Value-2*t*.001)/ReserveUnit,body.MetabolicJ.Value,body.StoredJ.Value,
+                        body.WaterChangeMg.Value,body.HeatAreaJs.Value,feet.LastDrawMs??-1,feet.FullAgainMs??-1,
+                        feet.LeftDebtAreaJs/ReserveUnit,feet.RightDebtAreaJs/ReserveUnit});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void RepeatFootChecks(){
+            var rows=RepeatFootRows();int complete=0;
+            for(int i=0;i<rows.Length/2;i++){
+                var a=rows[i];int opposite=(1-(int)a[1])*600+1200+i%600;
+                var b=rows[opposite];
+                if(!NearToe(a[15],b[16])||!NearToe(a[16],b[15])||a[14]!=b[14]||
+                    !NearToe(a[12],b[12]))throw new Exception("Mirrored debt");
+                if(a[3]!=3000)continue;
+                if(a[13]!=a[2]+599||a[14]<a[13]||a[6]+a[7]!=0||
+                    !NearToe(a[10],3.09407552083333)||!NearToe(a[11],.105509440104167))
+                    throw new Exception("Repeated signal budget");
+                complete++;
+            }
+            Check(rows.Length==2400&&complete==10&&rows[119][14]==1973&&rows[239][14]==1973&&
+                NearToe(rows[119][16],691.09325)&&NearToe(rows[239][16],531.31125)&&
+                NearToe(rows[719][16],872.822125)&&NearToe(rows[719][5],882.9375),
+                "İki yük dizisinde toplam tüketim ve son dolum aynı kalırken yerel enerji açığının zaman integrali değişebiliyor");
+        }
         static void ReleasedFootChecks(){
+            RepeatFootChecks();
             var rows=ReleasedFootRows();
             var left=rows[169];var right=rows[469];
             Check(rows.Length==1200&&left[16]==599&&right[16]==599&&left[17]==1187&&
@@ -484,7 +526,8 @@ namespace Tunek
                 var state=everyTick.Read(.001*t);
                 if(t%250!=0)continue;
                 var block=blocks.Read(.001*t);
-                if(block.FullAgainMs!=state.FullAgainMs||block.LastDrawMs!=state.LastDrawMs||
+                if(block.LeftDebtAreaJs!=state.LeftDebtAreaJs||block.RightDebtAreaJs!=state.RightDebtAreaJs||
+                    block.FullAgainMs!=state.FullAgainMs||block.LastDrawMs!=state.LastDrawMs||
                     block.Body.StoredJ!=state.Body.StoredJ||block.Body.HeatAreaJs!=state.Body.HeatAreaJs||
                     block.Body.WaterChangeMg!=state.Body.WaterChangeMg)throw new Exception("Recharge partition");
                 if(t==1500&&block.FullAgainMs!=1256)throw new Exception("Recovery not carried");
@@ -556,23 +599,56 @@ namespace Tunek
             Check(NearToe(sparse.Read(.1).Body.Seconds,.1)&&small.Read(.1)!=null&&missed.Read(.1)!=null,
                 "Sayaç tekrarları, atlanan örnekler ve kapasite kaybı geçmişe sahte toparlanma eklemiyor");
         }
-        static double[][] ResponseRows(){
+        static double[][] ResponseRows(){return Responses(false);}
+        static double[][] SharedLoadRows(){return Responses(true);}
+        static double[][] Responses(bool shared){
             var rows=new List<double[]>();
-            for(int mode=0;mode<3;mode++)for(int side=0;side<2;side++){
+            for(int mode=0;mode<(shared?4:3);mode++)for(int side=0;side<2;side++){
                 var m=new ToeSequence.AcrossFeet();
                 for(int pass=0;pass<12;pass++)for(int mask=1;mask<=15;mask++)for(int j=0;j<4;j++){
                     int load=(j+pass)%4;
-                    bool present=mode==0||((load==0||load==3)^(mode==2&&pass>=6));
+                    bool present=mode==3 ? mask%2==1 : mode==0||((load==0||load==3)^(mode==2&&pass>=6));
                     int bits=present?1<<((mask+load)%4):0;
                     AcrossExample(m,side,mask,load,bits);
                     var e=m.LastResponse.Value;
-                    rows.Add(new[]{(double)mode,side,pass+1,mask,load,bits,e.Any,e.LoadedAny,
-                        e.Joint,e.LoadedJoint,e.Conditional,m.KnownWindows,m.QuietWindows});
+                    var row=new[]{(double)mode,side,pass+1,mask,load,bits,e.Any,e.LoadedAny,
+                        e.Joint,e.LoadedJoint,e.Conditional,m.KnownWindows,m.QuietWindows,
+                        e.LongProbability,e.ShortProbability,e.ShortWeight,e.MixedProbability,
+                        e.LongLoss,e.ShortLoss,e.MixedLoss,e.MixedJoint};
+                    if(!shared)Array.Resize(ref row,13);
+                    rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void SharedLoadChecks(){
+            var rows=SharedLoadRows();var sums=new double[4,4];
+            foreach(var r in rows){
+                if(r[2]>6)for(int j=0;j<4;j++)sums[(int)r[0],j]+=r[j+17]/720;
+                if(!NearToe(r[16],(1-r[15])*r[13]+r[15]*r[14])||
+                    !NearToe(r[19],Math.Pow(r[16]-(r[5]==0?0:1),2)))throw new Exception("Incidence mixture");
+            }
+            Check(rows.Length==5760&&Math.Abs(sums[2,2]-.055584100)<1e-8&&
+                Math.Abs(sums[2,3]-.045888624)<1e-8&&Math.Abs(sums[3,2]-.26318438)<1e-8&&
+                sums[0,0]<sums[0,2]&&sums[2,1]<sums[2,2],
+                "Yalnız yük ortaksa parmak grupları arası aktarım yararlı, yalnız parmaklar belirleyiciyse hata artıyor");
+            var m=new ToeSequence.AcrossFeet();
+            AcrossExample(m,0,1,1,1);
+            AcrossExample(m,0,2,1,0);
+            var prior=m.LastResponse.Value;
+            AcrossExample(m,1,2,1,4);
+            var side=m.LastResponse.Value;
+            AcrossExample(m,0,2,3,1);
+            var load=m.LastResponse.Value;
+            AcrossExample(m,0,1,-1,2);m.Interrupt();
+            AcrossExample(m,0,4,1,4);
+            Check(NearToe(prior.LongProbability,2.0/3)&&NearToe(prior.ShortWeight,.5)&&
+                NearToe(side.MixedProbability,.5)&&NearToe(load.MixedProbability,.5)&&
+                NearToe(m.LastResponse.Value.LongProbability,.5)&&m.KnownWindows==5,
+                "Yalnız aynı taraf ve yükteki tamamlanmış gözlemler ortak olasılığı güncelliyor");
+        }
         static void ResponseChecks(){
+            SharedLoadChecks();
             var rows=ResponseRows();
             var sums=new double[3,5];
             foreach(var r in rows)if(r[2]>6)for(int j=0;j<5;j++)sums[(int)r[0],j]+=r[j+6]/720;

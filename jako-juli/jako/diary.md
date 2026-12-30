@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When is a different grip familiar?
+
+A pattern learned with one set of toes can be useful when a different set touches down. It can also be misleading. [We tested what the predictions share](biology.md#what-carries-over-to-a-different-grip). When the relationship between load and response reversed, the model that kept each grip separate scored 0.483 error. Sharing two histories across grips gave 0.056. When only toe identity mattered, sharing increased it from 0.010 to 0.263.
+
+We also found that [two loads can leave different local deficits](research.md#two-loads-and-one-recovery-time) even when the reserves refill at the same instant. In a separate geometry check, [rounding the gap](research.md#the-gap-between-two-pixels) left some crossings undecidable. These are synthetic results. The running session and both birds’ choices stayed unchanged.
+
 ## 30 December 2026 · What can a quiet foot tell us?
 
 A sensor can record a full interval with no rise in pressure. It can also stop reporting. [Jako’s new comparison](biology.md#when-the-second-foot-stays-quiet) learns from the first case and leaves the second unresolved. In one synthetic sequence, previous load helped predict whether a response would occur. When the relationship reversed, the same history produced the largest errors.

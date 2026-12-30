@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Farklı bir tutuş ne zaman tanıdık gelir?
+
+Bir parmak grubuyla öğrenilen ilişki başka bir grup dala değdiğinde işe yarayabilir. Bazen de yanıltır. [Farklı tutuşların hangi bilgiyi paylaşabildiğini karşılaştırdık](biology.tr.md#bir-tutuştan-diğerine-ne-aktarılabilir). Yük ve yanıt arasındaki ilişki tersine döndüğünde her tutuşun ayrı öğrendiği hesapta ortalama hata 0,483’tü. Tutuşlar arasında hem yakın hem uzun geçmişi paylaşan hesapta 0,056 oldu. Yalnızca hangi parmağın bastığı önemli olduğunda ise hata 0,010’dan 0,263’e çıktı.
+
+[İki yük dizisinde depolar aynı anda dolsa bile](research.tr.md#farklı-yük-dizilerinde-aynı-dolum-anı) yerel enerji açığının farklı seyrettiğini gördük. Ayrı bir geometri hesabında [mesafeyi yuvarlamak](research.tr.md#pikseller-arasındaki-mesafe) bazı geçişleri belirsiz bıraktı. Bunlar yapay verilerle alınan sonuçlar. Canlı oturuma ve kuşların kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · İkinci ayaktan sinyal gelmezse
 
 Bir alıcı ölçüm boyunca basınç artışı kaydetmeyebilir. Ölçüm yarıda da kesilebilir. [Jako’nun yeni karşılaştırması](biology.tr.md#diğer-ayakta-basınç-artmayınca) ilk durumdan öğreniyor, ikinci durumu belirsiz bırakıyor. Yapay bir dizide önceki yük, yanıt gelip gelmeyeceğini kestirmeye yardımcı oldu. İlişki tersine dönünce en büyük hatayı aynı geçmişe dayanan tahmin yaptı.

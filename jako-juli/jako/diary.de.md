@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wann ist ein anderer Griff vertraut?
+
+Was eine Gruppe von Zehen gelernt hat, kann beim Aufsetzen anderer Zehen nützlich sein. Es kann auch in die Irre führen. [Wir untersuchten, welche Erfahrungen sich übertragen lassen](biology.de.md#was-lässt-sich-auf-einen-anderen-griff-übertragen). Nach der Umkehr des Zusammenhangs zwischen Last und Antwort ergaben getrennte Griffmuster einen mittleren Fehler von 0,483. Mit zwei gemeinsam genutzten Zeiträumen waren es 0,056. Als nur die beteiligte Zehe entscheidend war, stieg er von 0,010 auf 0,263.
+
+[Zwei Lastfolgen hinterließen unterschiedliche lokale Defizite](research.de.md#zwei-lastfolgen-und-derselbe-erholungszeitpunkt), obwohl die Speicher gleichzeitig wieder voll waren. In einer getrennten Geometrieprüfung ließ sich nach [Rundung des Abstands](research.de.md#der-abstand-zwischen-zwei-pixeln) bei einigen Bahnen kein sicherer Durchgang mehr feststellen. Die Ergebnisse stammen aus Modellrechnungen. Die laufende Sitzung und die Entscheidungen der beiden Vögel blieben unverändert.
+
 ## 30. Dezember 2026 · Was verrät ein ruhiger Fuß?
 
 Ein Sensor kann ein ganzes Zeitfenster ohne Druckanstieg erfassen. Er kann auch vorzeitig ausfallen. [Jakos neuer Vergleich](biology.de.md#wenn-der-druck-am-zweiten-fuß-nicht-steigt) lernt aus dem ersten Fall und lässt den zweiten offen. In einer künstlichen Folge half die vorherige Belastung, eine Antwort vorherzusagen. Als der Zusammenhang sich umkehrte, führte dieselbe Erfahrung zu den größten Fehlern.

@@ -14,6 +14,35 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Farklı yük dizilerinde aynı dolum anı
+
+[Tavuk ayak bileğindeki duyu lifleri basınca farklı hızlarda uyum gösteriyor](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünden metabolizma ve su kaybı ölçümleri karşılaştırma sağlıyor](https://pubmed.ncbi.nlm.nih.gov/29440360/). Sinyal maliyetleri ve yenilenme hızlarını simülasyon için seçtik. Bu değerlerin Afrika grisi için doğruluğu bilinmiyor.
+
+[Enerji hesabı](src/HeatWaterBalance.cs) her milisaniyenin başı ve sonundaki açıkların ortalamasını alarak her ayağın enerji açığını zaman boyunca topluyor. Bu ölçü ne kadar enerjinin ne kadar süre eksik kaldığını gösteriyor. Ek bir tüketim yaratmıyor. Bir birim 1/4096 J/kg.
+
+[`-RepeatFoot` ile 2.400 gözlemi çıkar](tests/Measure-ToeSequence.ps1). Basıncın yükselip düştüğü üç yapay sinyali tekrarladık. Ayrı bir parmaktaki sürekli yük yalnızca ilk dizide vardı. Aşağıdaki sonuçlar, bu yükü taşıyan yanıt ayağının diğer ayağın kullanmadığı yenileme hızının yarısından yararlanabildiği durumda alındı.
+
+| Başlangıçlar arası süre, ms | Gerekli en yüksek rezerv, birim | Açığın zaman integrali, birim saniye | İki deponun dolduğu an, başlangıçtan itibaren ms |
+|---:|---:|---:|---:|
+| 600 | 882,94 | 872,82 | 2.041 |
+| 800 | 674,25 | 696,07 | 2.041 |
+| 1.000 | 674,25 | 580,99 | 2.109 |
+
+Üçüncü saniyede tüm dizilerde metabolik girdi 6,84408 J/kg, depolanan ısı 3,09408 J/kg ve net su kazanımı 0,10551 mg/kg oldu. Yalnızca son ölçüme baksaydık önceki farkları kaçıracaktık.
+
+## Pikseller arasındaki mesafe
+
+[Sevda papağanları hareketli bir dala yaklaşırken uçuşlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [`-RoundedGap` ile 7.200 yapay ölçümde](tests/Measure-SupportEdge.ps1) son kalan mesafeyi yuvarladık. İki yönde de ölçüm adımının yarısı kadar hataya izin verdik. İlk yaklaşma hızı biliniyor. Ek ivme 10 ms boyunca ±400 px/s² içinde değişebiliyor.
+
+| Adım, piksel | Kesin geçiş | 10 ms dışında | Başlangıçta temas olası | Geçiş belirsiz |
+|---:|---:|---:|---:|---:|
+| 0,25 | 1.200 | 600 | 0 | 0 |
+| 0,5 | 1.180 | 600 | 0 | 20 |
+| 1 | 830 | 600 | 0 | 370 |
+| 2 | 400 | 400 | 200 | 800 |
+
+[Geometri hesabı](tests/ReturnedRailChecks.cs) yalnızca pozitif mesafeden kesin geçişte zaman ve hız sınırlarını veriyor. 3.610 kesin geçişin 910’unda en hızlı yol boyunca hız arttı. En erken geçiş yakın uçta olurken en yüksek hız uzak uçta elde edildi. Canlı uçuş ve çarpışma hesapları değişmedi.
+
 ## Basınç sıfıra indikten sonra
 
 [Tavuk ayak bileğindeki alıcılar uyarana farklı hızlarda uyum gösterdi](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Pasifik papağancıkları temasta parmaklarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [İki Avustralya papağanı türünde metabolizma ve buharlaşmayla su kaybı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu karşılaştırmalardan ayrı ölçümler tasarlarken yararlandık. Yükleri, dönüşüm maliyetlerini ve süreleri model için seçtik. Afrika grisi için bu değerlerin doğruluğu bilinmiyor.

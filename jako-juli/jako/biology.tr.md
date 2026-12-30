@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir tutuştan diğerine ne aktarılabilir?
+
+[Alex göreli büyüklük karşılaştırmasını yeni nesnelere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) çalışmasında ilk yanıtla sonraki öğrenmenin ayrı değerlendirilmesi modele bir soru sormamıza yardımcı oldu. Bir başlangıç örüntüsü diğeri hakkında ne anlatabilir? Burada ölçtüğümüz şey bir basınç sinyalinin belirli sürede gelip gelmediği. Düşük hata tek başına kavram öğrenildiğini göstermez.
+
+[Yeni karşılaştırma](src/ToeSequence.cs), başlangıçtaki parmak grupları arasında **125 ms içinde diğer ayakta herhangi bir basınç artışı olasılığını** paylaşıyor. Başlangıç tarafı ve önceki yük eşleşmeli. Hangi parmağın katılacağına ilişkin tahminler kendi grubunun geçmişini kullanıyor. Kesintiler ve eksik ölçümler yeni kanıt sayılmıyor.
+
+- **A** her başlangıç grubu ve yük için ayrı geçmiş tutuyor.
+- **B** yük aynıysa tüm başlangıç gruplarının geçmişinden yararlanıyor.
+- **C** B’yi daha kısa bir geçmişle birleştiriyor. Kısa geçmişte her gözlemin ağırlığı eşleşen dört pencereden sonra yarıya iniyor. İki tahmine ne kadar güvenileceğini yakın zamandaki karesel hatalar belirliyor. Yeni sonucu eklemeden önce iki tahminin exp(−2 × ağırlıklı hata toplamı) değerlerini toplamları bir olacak şekilde ölçekliyoruz. Hata toplamlarında da aynı yarılanma süresi geçerli.
+
+[`-SharedLoad` ile 5.760 pencereyi çıkar](tests/Measure-ToeSequence.ps1). Grafik 7. turda ilişkinin tersine döndüğü andan sonrasını gösteriyor. Her nokta tek başlangıç ayağı için art arda 20 tahminin ortalaması. Yatay eksen pencere sayısı, dikey eksen ortalama karesel olasılık hatası. Düşük değer daha iyi.
+
+![Değişimden sonra C ilk 20 pencerede 0,566 iken üçüncü grupta 0,048’e iniyor. Aynı grupta A ve B 0,75’in üzerinde.](shared-load.svg)
+
+| 7–12. turlar | A | B | Yalnız kısa geçmiş | C |
+|---|---:|---:|---:|---:|
+| Her seferinde yanıt | 0,00985 | 0,00006 | 0,01457 | 0,00348 |
+| Hep aynı iki yük durumunda yanıt | 0,00985 | 0,00006 | 0,01457 | 0,00348 |
+| Yük ilişkisi tersine dönüyor | 0,48262 | 0,49863 | 0,04919 | 0,05558 |
+| Yanıtı yalnızca 0 numaralı parmak belirliyor | 0,00985 | 0,25078 | 0,28206 | 0,26318 |
+
+Son dizide yalnızca başlangıç grubunda 0 numaralı parmak varsa yanıt geliyor. Bu, maskenin en düşük bitine karşılık geliyor. Gruplar arasında paylaşım önemli ayrımı kaybettiriyor. İlişkinin tersine döndüğü dizide bile kısa geçmiş tek başına C’den daha iyi. [Panel](src/CareReading.cs) B’nin, kısa geçmişin ve C’nin hatalarını gösteriyor. Hiçbir hesap hareket seçmiyor.
+
 ## Diğer ayakta basınç artmayınca
 
 [Alex iki nesnede sorulan özelliklerden hiçbirinin ortak olmadığını bildirebiliyordu](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının 6. bölümünden](https://ereader.perlego.com/1/book/1812692/12) daha dar bir ölçüm sorusu çıkardık. Sinyal gelmemesi ne zaman kanıt sayılır? Artışsız bir ölçüm yalnızca o kanaldaki etkinliği gösterir. Jako’nun yokluk kavramını anladığını göstermez.

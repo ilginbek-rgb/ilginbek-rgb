@@ -350,9 +350,10 @@ namespace Tunek
             if(joint.HasValue)counts+=string.Format(Tr,
                 "\nTam ölçümde ikinci ayak · {0} pencere, {1} artışsız"+
                 "\nTahmin hatası · Önceki yük hesaba katılmadan / katılarak"+
-                "\nArtış olasılığı {2:0.000} / {3:0.000} · İlk gruptaki parmaklar {4:0.000} / {5:0.000}",
+                "\nArtış olasılığı {2:0.000} / {3:0.000} · İlk gruptaki parmaklar {4:0.000} / {5:0.000}"+
+                "\nAynı yükte farklı başlangıçlar · Artış tahmin hatası (tüm geçmiş / yakın / birleşik) {6:0.000} / {7:0.000} / {8:0.000}",
                 memory.KnownWindows,memory.QuietWindows,joint.Value.Any,joint.Value.LoadedAny,
-                joint.Value.Joint,joint.Value.LoadedJoint);
+                joint.Value.Joint,joint.Value.LoadedJoint,joint.Value.LongLoss,joint.Value.ShortLoss,joint.Value.MixedLoss);
             var transfer=memory.MeanTransfer;
             if(transfer.HasValue)counts+=string.Format(Tr,
                 "\nYeni tarafta ilk yanıt hatası · Bu ayak / ayna / öğrenilen bağ / birleşik / yakın hatalarla · {0:0.000} / {1:0.000} / {2:0.000} / {3:0.000} / {4:0.000} ({5} olay)",

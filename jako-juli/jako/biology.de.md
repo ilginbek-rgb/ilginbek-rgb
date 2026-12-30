@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was lässt sich auf einen anderen Griff übertragen?
+
+[Alex konnte relative Größen auch bei unbekannten Objekten beurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/). Die Unterscheidung zwischen erster Antwort und späterem Lernen in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) wirft eine Frage für das Modell auf. Was verrät ein Anfangsmuster über ein anderes? Hier messen wir, ob innerhalb eines Zeitfensters ein Drucksignal eintrifft. Ein kleiner Fehler belegt kein Begriffslernen.
+
+Der [neue Vergleich](src/ToeSequence.cs) verwendet über verschiedene anfängliche Zehengruppen hinweg eine gemeinsame Wahrscheinlichkeit für **einen Druckanstieg am anderen Fuß innerhalb von 125 ms**. Ausgangsseite und vorherige Last müssen übereinstimmen. Die Vorhersage einzelner Zehen bleibt an das jeweilige Muster gebunden. Lücken und unvollständige Messungen liefern keine neue Evidenz.
+
+- **A** führt für jede Kombination aus Muster und Last einen eigenen Verlauf.
+- **B** nutzt bei gleicher Last die gesamte Vorgeschichte aller Muster.
+- **C** kombiniert B mit einem kürzeren Gedächtnis. Darin halbiert sich das Gewicht einer Beobachtung nach vier passenden Fenstern. Die jüngsten quadratischen Fehler bestimmen das Gewicht beider Schätzungen. Vor dem Eintragen des neuen Ergebnisses normieren wir exp(−2 × gewichtete Fehlersumme) über beide Schätzungen. Für die Fehlersummen gilt dieselbe Halbwertszeit.
+
+[5.760 Fenster mit `-SharedLoad` ausgeben](tests/Measure-ToeSequence.ps1). Die Grafik beginnt mit der Umkehr in Runde 7. Jeder Punkt steht für 20 aufeinanderfolgende Vorhersagen für einen Ausgangsfuß. Die waagerechte Achse zählt die Fenster, die senkrechte zeigt den mittleren quadratischen Fehler der Wahrscheinlichkeit. Kleinere Werte sind besser.
+
+![Nach dem Wechsel fällt C von 0,566 im ersten Block auf 0,048 im dritten. A und B liegen dort noch über 0,75.](shared-load.svg)
+
+| Runden 7–12 | A | B | Nur kurzes Gedächtnis | C |
+|---|---:|---:|---:|---:|
+| Immer eine Antwort | 0,00985 | 0,00006 | 0,01457 | 0,00348 |
+| Immer dieselben zwei Lastzustände | 0,00985 | 0,00006 | 0,01457 | 0,00348 |
+| Umkehr des Zusammenhangs mit der Last | 0,48262 | 0,49863 | 0,04919 | 0,05558 |
+| Nur Zehe 0 entscheidet über die Antwort | 0,00985 | 0,25078 | 0,28206 | 0,26318 |
+
+In der letzten Reihe folgt genau dann eine Antwort, wenn Zehe 0 zur Ausgangsgruppe gehört. Sie entspricht dem niedrigsten Bit der Maske. Die gemeinsame Auswertung der Gruppen verwischt diesen Unterschied. Selbst bei der Umkehr schneidet das kurze Gedächtnis allein besser ab als C. Die [Anzeige](src/CareReading.cs) meldet die Fehler für B, das kurze Gedächtnis und C, ohne eine Bewegung auszuwählen.
+
 ## Wenn der Druck am zweiten Fuß nicht steigt
 
 [Alex konnte angeben, dass zwei Objekte keines der geprüften Merkmale gemeinsam hatten](https://pubmed.ncbi.nlm.nih.gov/16812572/). Aus [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) leiten wir eine engere Messfrage ab. Wann darf ein ausgebliebenes Signal als Beobachtung zählen? Ein ruhiges Messfenster beschreibt nur die Aktivität dieses Kanals. Es belegt kein Verständnis von Abwesenheit bei Jako.

@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What carries over to a different grip?
+
+[Alex transferred a relative size judgment to unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). The distinction in [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/7) between an initial response and subsequent learning suggests a question for the model. What can one initial pattern tell us about another? Here we measure whether a pressure signal arrives within a time window. A low error on this task cannot establish concept learning.
+
+[The new comparison](src/ToeSequence.cs) shares the probability of **any rise on the other foot within 125 ms** across starting toe patterns. The starting side and previous load must match. Predictions of individual toes still use their own pattern. Gaps and incomplete observations supply no new evidence.
+
+- **A** keeps a separate history for each pattern and load.
+- **B** shares all earlier observations of the load across patterns.
+- **C** combines B with a shorter history. In that history each observation loses half its weight after four matching windows. Recent squared errors determine how much to trust each estimate. We normalize exp(−2 × discounted error sum) across the two estimates before adding the current result. The error sums use the same half-life.
+
+[Export 5,760 windows with `-SharedLoad`](tests/Measure-ToeSequence.ps1). Each point averages 20 consecutive predictions for one starting foot after the reversal in round 7. The horizontal axis counts windows. The vertical axis shows mean squared probability error. Lower is better.
+
+![After the switch, C drops from 0.566 in the first block to 0.048 in the third. A and B remain above 0.75 in that block.](shared-load.svg)
+
+| Rounds 7–12 | A | B | Short history alone | C |
+|---|---:|---:|---:|---:|
+| Always responds | 0.00985 | 0.00006 | 0.01457 | 0.00348 |
+| Same two load states | 0.00985 | 0.00006 | 0.01457 | 0.00348 |
+| Load relation reverses | 0.48262 | 0.49863 | 0.04919 | 0.05558 |
+| Presence of toe 0 determines response | 0.00985 | 0.25078 | 0.28206 | 0.26318 |
+
+In the last series a response occurs exactly when the opening group includes toe 0 (the lowest bit in the mask). Sharing across those groups discards the useful distinction. Even after reversal the short history alone beats C. The [panel](src/CareReading.cs) reports the errors for B, the short history and C without choosing a movement.
+
 ## When the second foot stays quiet
 
 [Alex reported when two objects shared no tested feature](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) motivated a narrower measurement question. When can the model treat an absent signal as evidence? A quiet sensor interval measures only activity in that channel. It gives no evidence that Jako understands absence.
