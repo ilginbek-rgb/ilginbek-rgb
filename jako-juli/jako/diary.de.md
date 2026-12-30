@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein späteres Kraftmaximum unter den Zehen
+
+Bei zwei simulierten Landungen waren Spitzenkraft, Impuls und Kontaktdauer gleich. In einem Fall stieg die Last langsamer an und fiel schneller ab. Die Relaiszelle für steigenden Druck feuerte erstmals nach 19 statt 18 ms. [Auch die Signalkosten änderten sich](biology.de.md#wenn-die-last-ihr-maximum-später-erreicht).
+
+Drei verschiedene Lerngeschichten für Laut und Gegenstand erhielten anschließend [dieselben neuen Beobachtungen](research.de.md#wie-lange-wirken-frühere-beobachtungen-nach). Waren zuvor nur bestätigende Ergebnisse sichtbar, prägte das die erste Schätzung deutlich. Am Ende der neuen Reihe lagen die drei mittleren Gewichte nahe beieinander. Die getrennten Testreihen steuern weder Flug noch Reaktion.
+
 ## 30. Dezember 2026 · Wie verlässlich ist ein kurzer Blick?
 
 Wenn Jako einen Laut hört, können zwei unterschiedliche Erinnerungen zu unterschiedlichen Vorhersagen für einen Gegenstand führen. Eine berücksichtigt nur vollständige Ansichten, die andere auch eindeutige Teile unvollständiger Szenen. [Eine dritte Schätzung](research.de.md#wie-viel-gewicht-bekommt-ein-kurzer-blick) lernt jetzt, wie sie die beiden Vorhersagen gewichten soll. Nur eine spätere vollständige Beobachtung kann das Gewicht ändern.

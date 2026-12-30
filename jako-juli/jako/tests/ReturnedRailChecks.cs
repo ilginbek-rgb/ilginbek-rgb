@@ -2426,7 +2426,102 @@ namespace Tunek
             Check(rows.Length==28620&&debt>0&&tail==20520,
                 "Hareketli dalda basınç sinyallerinin enerji, ısı ve su hesapları iki hız sınırında da kapanıyor");
         }
+        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric){
+            var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            var series=BreathingFeet(p,40);p.Observe(0,input);
+            int first=0;double impulse=0;
+            for(int t=1;t<=128;t++){
+                double a=(t-1)*.001,b=t*.001;
+                double force=symmetric?contact.Impact.MeanLoad(contact.Duration,a,b):contact.MeanLoad(a,b);
+                if(force<0||force>40||force>contact.Peak+1e-12)throw new Exception("Pad load");
+                impulse+=force*(b-a);
+                SetDigitLoad(input,0,0,force/40);p.Observe(b,input);
+                if(first==0&&p.RisingFoot(t,0).RelayPulses>0)first=t;
+            }
+            if(!Near(impulse,contact.Impact.ImpulsePerKg))throw new Exception("Lost impulse");
+            var snapshot=series.Read(.128);
+            var events=snapshot.Signals;
+            double cost=events.Emissions+2*events.Arrivals+.5*events.Relays;
+            var extra=series.Outstanding(.128,2).Value;
+            double heat=snapshot.Body.StoredJ.Value-.096+extra.HeatJ;
+            double water=snapshot.Body.WaterChangeMg.Value+extra.WaterMg;
+            if(!Near(heat,cost*ReserveUnit/.75*.625)||!Near(water,-cost*ReserveUnit/.75*.0625))
+                throw new Exception("Signal balance");
+            return new[]{(double)first,cost,snapshot.PendingBreathMg,heat,water};
+        }
+        // Both profiles receive exactly the same impulse, peak and
+        // duration. Their timing differs except in the elastic control.
+        static double[][] YieldingRows(){
+            var rows=new List<double[]>();var work=ClosingWorkRows();
+            foreach(double e in new[]{.25,.5,1.0}){
+                var seen=new Dictionary<double,double[]>();
+                for(int i=0;i<work.Length;i++)for(int edge=0;edge<2;edge++){
+                    double speed=work[i][12+edge]/1000;
+                    double[] x;
+                    if(!seen.TryGetValue(speed,out x)){
+                        var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
+                        var a=ContactShape(c,true);var b=ContactShape(c,false);
+                        x=new[]{1000*c.Duration,1000*c.Centroid,c.Peak,c.Impact.ImpulsePerKg,
+                            1000*c.MaxDeflection,1000*c.Residual,c.Impact.Dissipation.HeatJ,
+                            c.Impact.Dissipation.CoolingEquivalentMg,a[0],b[0],a[1],b[1],
+                            a[2],b[2],a[3],b[3],a[4],b[4]};
+                        seen.Add(speed,x);
+                    }
+                    rows.Add(new[]{i+1.0,edge,e,speed,x[0],x[1],x[2],x[3],x[4],x[5],x[6],x[7],
+                        x[8],x[9],x[10],x[11],x[12],x[13],x[14],x[15],x[16],x[17]});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void YieldingChecks(){
+            var c=new HeatWaterBalance.YieldingContact(.3,-.15,1,.5,.012,.25,2);
+            Check(Near(c.Impact.FinalMps,-.075)&&Near(c.Impact.SupportFinalMps,.075)&&
+                Near(c.MaxDeflection,.0072/Math.PI)&&Near(c.Residual,.75*c.MaxDeflection)&&
+                Near(c.Centroid,.006+.012/Math.PI)&&Near(.5*c.Peak*c.Residual,.016875),
+                "İki farklı eğimli yük eğrisinde çevrim alanı hız farkından hesaplanan enerji kaybına eşit");
+            int bins=0;
+            foreach(double e in new[]{0.0,.25,.5,.9,1.0})foreach(double ratio in new[]{.25,1.0,4.0}){
+                var x=new HeatWaterBalance.YieldingContact(.35,-.1,ratio,e,.01025,.25,2);
+                double loaded=x.MeanLoad(0,x.Compression)*x.Compression;
+                if(!Near(loaded,.35*ratio/(1+ratio))||x.MeanLoad(x.Duration,x.Duration+.001)!=0||
+                    !Near(x.MeanLoad(0,.1)*.1,x.Impact.ImpulsePerKg)||
+                    !Near(.5*x.Peak*x.Residual,x.Impact.Dissipation.EnergyJ))throw new Exception("Branch work");
+                foreach(double step in new[]{.00017,.001,.0047,.016,.051}){
+                    double total=0;
+                    for(double t=0;t<x.Duration;t+=step){
+                        double force=x.MeanLoad(t,t+step);
+                        if(force<0||force>x.Peak||e==1&&!Near(force,x.Impact.MeanLoad(x.Duration,t,t+step)))
+                            throw new Exception("Force shape");
+                        total+=force*step;
+                    }
+                    if(!Near(total,x.Impact.ImpulsePerKg))throw new Exception("Bin impulse");
+                    bins++;
+                }
+            }
+            Check(bins==75,"Temas tepesini ve bitişini kesen 75 örneklemede toplam itki aynı kalıyor");
+            int invalid=0;
+            foreach(double d in new[]{0.0,-.01,double.NaN,double.PositiveInfinity})
+                try{new HeatWaterBalance.YieldingContact(.3,0,1,.5,d,0,2);}
+                catch(ArgumentOutOfRangeException){invalid++;}
+            try{c.MeanLoad(.005,.005);}catch(ArgumentOutOfRangeException){invalid++;}
+            var still=new HeatWaterBalance.YieldingContact(0,-.1,1,0,.01,1,2);
+            Check(invalid==5&&still.MeanLoad(0,.01)==0&&still.Residual==0,
+                "Geçersiz süreler reddediliyor, bağıl hız sıfırken temas yükü oluşmuyor");
+            var rows=YieldingRows();int elastic=0,timing=0,demand=0;
+            foreach(var r in rows){
+                if(r[2]==1){
+                    for(int i=12;i<22;i+=2)if(!Near(r[i],r[i+1]))throw new Exception("Elastic control");
+                    elastic++;
+                }else{
+                    if(r[12]!=r[13])timing++;
+                    if(r[14]!=r[15])demand++;
+                }
+            }
+            Check(rows.Length==28620&&elastic==9540&&timing>0&&demand>0,
+                "Aynı itki ve tepede yükün zamana dağılımı ilk atımı ve enerji talebini değiştirebiliyor");
+        }
         static void FourthChecks(){
+            YieldingChecks();
             RecoveryCostChecks();
             var rows=FourthRows();int fixedYes=0,fixedNo=0,uncertain=0;
             foreach(var r in rows){

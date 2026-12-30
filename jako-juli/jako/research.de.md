@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie lange wirken frühere Beobachtungen nach?
+
+Wir verfolgten [das Gewicht für Teilbeobachtungen](#wie-viel-gewicht-bekommt-ein-kurzer-blick) über zwei Blöcke. Bei den ersten 128 Begegnungen stimmten die einbezogenen Teilergebnisse zur Hälfte, immer oder nie mit dem Laut überein. Für jede der 32 Reihenfolgen erhielten die drei Lerngeschichten anschließend exakt dieselben 128 neuen Begegnungen. Wir behielten sowohl die früheren Beobachtungen als auch die Gewichte bei. Der neue Block war insgesamt ausgewogen.
+
+| Frühere Teilbeobachtungen | Vor dem neuen Block | Nach 16 | Nach 64 | Nach 128 |
+|---|---:|---:|---:|---:|
+| Ausgewogen | 0,528 | 0,537 | 0,530 | 0,562 |
+| Nur bestätigend | 0,215 | 0,326 | 0,493 | 0,559 |
+| Nur widersprechend | 0,505 | 0,527 | 0,529 | 0,562 |
+
+Die Tabelle zeigt das mittlere Gewicht der Schätzung, die auch Teilbeobachtungen berücksichtigt. Die erste Vorhersage nutzte das vorhandene Gewicht. Die neue Begegnung konnte erst die nächste Vorhersage ändern. Ähnliche Mittelwerte am Ende belegen keine identischen Lerngeschichten. Die mittleren quadratischen Fehler im neuen Block betrugen der Reihe nach 0,26375, 0,26391 und 0,26367.
+
+[Die Rechnung](tests/Measure-PartialVisibility.ps1) mit `-CommonReturns -Offset 32` ausführen. Die 12.288 Zeilen enthalten nur den zweiten Block. Den Wert `PriorShare` der ersten Begegnung mit `NextShare` an den drei späteren Messpunkten vergleichen. [Pepperberg variierte die Alex vorgelegten Gegenstandspaare](https://pubmed.ncbi.nlm.nih.gov/16812572/). Wir trennen frühere Erfahrung und spätere Vergleiche bei der Untersuchung eines Detektors. Daraus lässt sich kein Verständnis eines Objektnamens bei Jako ableiten.
+
 ## Wie viel Gewicht bekommt ein kurzer Blick?
 
 Im [vorigen Vergleich](#welche-beobachtungen-zählen-als-beleg) konnten Teilbeobachtungen trotz gleicher Anzahl in die Irre führen. Die [neue Schätzung](src/SightForecast.cs) führt ein eigenes Gewicht für jede Kombination aus Laut und Objektdetektor. Beide Vorhersagen erhalten anfangs den gleichen Anteil. Vor jedem Lernschritt wird die ganze Begegnung bewertet. Bei ungeklärtem Ergebnis oder identischen Vorhersagen bleiben Gewicht und bisherige Beiträge unverändert.

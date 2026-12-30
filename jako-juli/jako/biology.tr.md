@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yük en yüksek değerine daha geç ulaşırsa
+
+77. sanal yaklaşmada ilk tahminden sonra ayağın hareketli dalla karşılaşma hızı değişebiliyordu. Üst sınır olan 0,31910 m/s hızda, yüzeye dik iki yükü karşılaştırdık. İkisi de 15,375 ms sürdü, 24,45 N/kg değerine ulaştı ve 0,23932 N·s/kg toplam itki verdi.
+
+![Turkuaz yük 7,688 ms, turuncu yük 10,250 ms sonunda en yüksek değerine ulaşıyor. Basınç artışını ileten ilk atımlar 18 ve 19. milisaniyede görülüyor.](contact-load.svg)
+
+Turkuaz eğri simetrik bir yarım sinüs. Turuncu eğride [temas modeli](src/HeatWaterBalance.cs) 10,25 ms süren sıkışmayı ve ardından daha kısa süren gevşemeyi hesaplıyor. Alttaki çizgiler yalnızca basınç artışını ileten ilk atımı işaretliyor. Üç basınç kanalının 128 ms boyunca toplam maliyeti sırasıyla **28,5 ve 19 birim** oldu. Enerji depoları dolup buharlaşma tamamlandığında ek ısı 0,00580 ve 0,00387 J/kg, su dengesindeki değişim −0,000580 ve −0,000387 mg/kg oldu. İki durumda da 0,00477 J/kg olan temas ısısı ayrı hesaplandı.
+
+| Geri sekme katsayısı e | İlk atım gecikti | Sinyal maliyeti arttı | Sinyal maliyeti azaldı |
+|---|---:|---:|---:|
+| 0,25 | 8.950 | 20 | 0 |
+| 0,50 | 8.240 | 0 | 1.160 |
+| 1,00 | 0 | 0 | 0 |
+
+Her satırda 4.770 sanal yaklaşmanın iki hız sınırında 9.540 karşılaştırma var. İlk artış atımının oluşup oluşmadığı hiçbir örnekte değişmedi. Tam esnek temas kontrolünde iki eğri çakıştı. [Ölçüm betiğini](tests/Measure-SupportEdge.ps1) ayrı test derlemesinde `-Yielding` ile çalıştırabilirsiniz.
+
+*e* = 0,50 değerinde her iki eğride de daha yüksek hız 4.770 çiftin hepsinde ilk atımı erkene aldı. Bu farkın büyüklüğü 1.220 çiftte eğriye göre değişti. Örneğin 75. yaklaşmada düşük hızda iki model de 20. milisaniyede ilk atımı üretti. Yüksek hızda ise simetrik eğride ilk atım 18, turuncu eğride 19. milisaniyede geldi.
+
+Sıkışma süresi *C* ise gevşeme *eC* sürüyor. Her evre bir çeyrek dalga. En büyük sıkışmanın *e²* kadarı geri alındığında kuvvet sıfırlanıyor. Kuvvet ile yer değiştirme grafiğinde yükleme ve boşaltma doğruları arasındaki alan, kaybedilen mekanik enerjiye eşit. Model temas sırasında iki yüzeyin birbirine ne kadar yaklaştığını hesaplıyor. Bu değer doku hasarı, kalıcı şekil değişimi veya dalın kavrandığı konusunda kanıt sunmuyor.
+
+[Pasifik papağancıkları iniş yüzeyine göre ayak hareketlerini uyarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Avustralya papağanlarının serinlemesi](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı bir çalışmada incelendi. Etkin kütlelerin eşitliği, yük eğrileri, %25 ısı payı ve [duyu sisteminin enerji ve su katsayıları](#enerji-depoları-dolduktan-sonra) model varsayımları. Bu değerler için elimizde Afrika grisinden alınmış ölçüm yok.
+
 ## Su dengesi ne zaman eksiye düşüyor?
 
 [Önceki hesapta](#enerji-depoları-dolduktan-sonra) duyu sisteminin harcadığı enerji yerine konurken oluşan ek buharlaşma için 40 ms zaman sabiti kullanmıştık. Her hızda basınç örneklerini sabit tutup yalnız bu katsayıyı değiştirdik. Tabloda 75. yaklaşmada, 16 ms süren yük altında, ek su dengesinin −10⁻¹² mg/kg altına ilk kez düştüğü milisaniye görülüyor.

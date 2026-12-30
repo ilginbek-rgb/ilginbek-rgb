@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the load peaks later
+
+In simulated approach 77, a moving branch and an approaching foot could meet at different speeds after the first prediction. At the upper limit of 0.31910 m/s we compared two normal loads lasting 15.375 ms. Both reached 24.45 N/kg and delivered 0.23932 N·s/kg.
+
+![The teal load peaks at 7.688 ms and the orange load at 10.250 ms. Their first rising pressure relay pulses occur at 18 and 19 ms.](contact-load.svg)
+
+The teal curve is a symmetric half sine. The orange curve follows [a contact model](src/HeatWaterBalance.cs) with a 10.25 ms compression and a shorter unloading phase. The lower traces mark only the first rising pressure pulse. Over 128 ms the two profiles cost **28.5 and 19 units** across the three pressure channels. After replenishment and evaporation, the corresponding extra heat was 0.00580 and 0.00387 J/kg, and the water changes were −0.000580 and −0.000387 mg/kg. Impact heat was 0.00477 J/kg in both cases and is tracked separately.
+
+| Restitution e | First pulse later | Higher signal cost | Lower signal cost |
+|---|---:|---:|---:|
+| 0.25 | 8,950 | 20 | 0 |
+| 0.50 | 8,240 | 0 | 1,160 |
+| 1.00 | 0 | 0 | 0 |
+
+Each row compares both speed limits of 4,770 synthetic approaches, giving 9,540 comparisons. We saw no change in whether a first rising pulse occurred. In the elastic control the two curves coincided. Run [the exporter](tests/Measure-SupportEdge.ps1) with `-Yielding` on an isolated build.
+
+At *e* = 0.50, the higher speed brought the first pulse forward in all 4,770 pairs under both profiles. The size of that advance depended on the profile in 1,220 pairs. For example, in approach 75 the lower speed produced a pulse at 20 ms in both models. At the higher speed the pulse arrived at 18 ms on the symmetric curve and 19 ms on the orange curve.
+
+For compression time *C*, unloading lasts *eC*. Each phase is a quarter wave. Force reaches zero after recovering a fraction *e²* of the maximum compression. The area between the loading and unloading lines in force versus displacement equals the mechanical energy loss. The displacement is a model of relative closure during contact. It does not establish tissue damage, lasting deformation or grip.
+
+[Pacific parrotlets adjusted their feet to the landing surface](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) was studied separately. Equal effective masses, the load curves, the 25% heat fraction and the [sensory energy and water factors](#after-the-reserves-refill) are model assumptions. We have no African grey measurements for these values.
+
 ## When does the water balance turn negative?
 
 The [previous calculation](#after-the-reserves-refill) used a 40 ms time constant for evaporation associated with replenishing sensory energy. We kept the pressure samples fixed for each approach speed and changed only this constant. Here is the first millisecond when the extra water balance fell below −10⁻¹² mg/kg in approach 75 with a 16 ms contact load.

@@ -622,6 +622,53 @@ namespace Tunek
                 return Finite(Math.Max(0,-u/curvature)).Value;
             }
         }
+        // An isolated compression and rebound with different linear
+        // stiffness on loading and unloading. The two quarter waves meet
+        // at zero relative speed. Nothing here changes the flight solver.
+        internal sealed class YieldingContact {
+            internal readonly FreeCapture Impact;
+            internal readonly double Compression,Duration,Peak,Centroid;
+            internal readonly double MaxDeflection,Residual;
+            internal YieldingContact(double speed,double support,double ratio,double restitution,
+                double compression,double heatFraction,double latent){
+                Validate(compression,"compression");
+                if(compression==0)throw new ArgumentOutOfRangeException("compression");
+                Impact=FreeCapture.Impact(speed,support,ratio,restitution,heatFraction,latent);
+                Compression=compression;
+                Duration=Finite(compression+restitution*compression).Value;
+                if(restitution>0&&Duration==compression)throw new ArgumentOutOfRangeException("compression");
+                Peak=Impact.PeakLoad(Duration);
+                double inverseFrequency=compression*(2/Math.PI);
+                MaxDeflection=Finite(speed*inverseFrequency).Value;
+                // Unloading stiffness is higher by 1/e^2. The force falls
+                // to zero after only e^2 of the compression has unwound.
+                Residual=MaxDeflection*(1-restitution)*(1+restitution);
+                Centroid=restitution*compression+(1-restitution)*inverseFrequency;
+            }
+            // Average a quarter sine over the loaded part of a bin. Use
+            // distance from the zero-force end for either direction.
+            static double Quarter(double distance,double width,double phase){
+                double half=(Math.PI/4)*(width/phase);
+                double mid=(Math.PI/2)*(distance/phase)+half;
+                return Math.Sin(mid)*(half==0?1:Math.Sin(half)/half);
+            }
+            internal double MeanLoad(double start,double end){
+                Validate(start,"start");Validate(end,"end");
+                if(end<=start)throw new ArgumentOutOfRangeException("end");
+                if(start>=Duration)return 0;
+                double last=Math.Min(end,Duration),mean=0;
+                if(start<Compression){
+                    double width=Math.Min(last,Compression)-start;
+                    mean=Quarter(start,width,Compression)*(width/(end-start));
+                }
+                // Restitution zero is the compression-only limit.
+                if(last>Compression){
+                    double width=last-Math.Max(start,Compression);
+                    mean+=Quarter(Duration-last,width,Duration-Compression)*(width/(end-start));
+                }
+                return Peak*Math.Min(1,mean);
+            }
+        }
         // Reconcile one forecast against the ring while its entire
         // interval is still available. Charge arrivals at arrival time.
         // Count spikes crossing the two edges separately from new spikes.

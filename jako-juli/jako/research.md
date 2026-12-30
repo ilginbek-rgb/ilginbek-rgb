@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How long does earlier visibility matter?
+
+We followed [the weight for partial observations](#how-much-should-a-glimpse-count) across two blocks. During the first 128 encounters the retained partial results were balanced, always agreed with the cue or always contradicted it. For each of 32 orders the three histories then received exactly the same 128 new encounters. We kept both the old histories and their weights. The new block was balanced overall.
+
+| Earlier partial evidence | Before the new block | After 16 | After 64 | After 128 |
+|---|---:|---:|---:|---:|
+| Balanced | 0.528 | 0.537 | 0.530 | 0.562 |
+| Only confirming | 0.215 | 0.326 | 0.493 | 0.559 |
+| Only contrary | 0.505 | 0.527 | 0.529 | 0.562 |
+
+These are mean weights on the estimate that includes partial evidence. The first prediction used the existing weight. The new encounter could change only the next one. Close final means do not establish that the histories became identical. The mean squared errors over the new block were 0.26375, 0.26391 and 0.26367 respectively.
+
+Run [the replay](tests/Measure-PartialVisibility.ps1) with `-CommonReturns -Offset 32`. The 12,288 rows contain only the second block. Compare `PriorShare` at return 1 with `NextShare` at the three later checkpoints. [Pepperberg varied the pairs Alex encountered](https://pubmed.ncbi.nlm.nih.gov/16812572/). We use the distinction between earlier experience and later comparisons to examine a detector. This test cannot show that Jako understands an object name.
+
 ## How much should a glimpse count?
 
 In [the earlier replay](#which-glimpses-become-evidence), partial views could be misleading even when every sequence contained the same number of observations. The [new estimate](src/SightForecast.cs) keeps a separate weight for each sound and object detector. It begins halfway between the two predictions. It scores the whole encounter before learning. Unresolved returns and identical predictions leave the weight and its history unchanged.

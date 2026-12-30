@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn die Last ihr Maximum später erreicht
+
+Beim simulierten Anflug 77 konnte sich die Geschwindigkeit, mit der der Fuß auf den beweglichen Ast traf, nach der ersten Vorhersage ändern. An der oberen Grenze von 0,31910 m/s verglichen wir zwei Normalkräfte. Beide wirkten 15,375 ms lang, erreichten 24,45 N/kg und übertrugen einen Impuls von 0,23932 N·s/kg.
+
+![Die türkise Kurve erreicht ihr Maximum nach 7,688 ms, die orange nach 10,250 ms. Die ersten Relaisimpulse für steigenden Druck folgen nach 18 und 19 ms.](contact-load.svg)
+
+Die türkise Kurve ist eine symmetrische Sinushalbwelle. Die orange Kurve folgt [einem Kontaktmodell](src/HeatWaterBalance.cs) mit 10,25 ms Kompression und einer kürzeren Entlastung. Die unteren Spuren zeigen nur den ersten Relaisimpuls für steigenden Druck. In 128 ms kosteten die beiden Verläufe über alle drei Druckkanäle **28,5 und 19 Einheiten**. Nach Auffüllung und Verdunstung betrug die zusätzliche Wärme 0,00580 und 0,00387 J/kg, die Änderung der Wasserbilanz −0,000580 und −0,000387 mg/kg. Die getrennt erfasste Aufprallwärme betrug in beiden Fällen 0,00477 J/kg.
+
+| Rückprallzahl e | Erster Impuls später | Signalkosten höher | Signalkosten niedriger |
+|---|---:|---:|---:|
+| 0,25 | 8.950 | 20 | 0 |
+| 0,50 | 8.240 | 0 | 1.160 |
+| 1,00 | 0 | 0 | 0 |
+
+Jede Zeile enthält 9.540 Vergleiche an beiden Geschwindigkeitsgrenzen von 4.770 simulierten Anflügen. Ob der erste Impuls überhaupt auftrat, änderte sich in keinem Fall. Bei vollkommen elastischem Kontakt deckten sich die beiden Kurven. [Den Export](tests/Measure-SupportEdge.ps1) mit `-Yielding` in einer separaten Testversion ausführen.
+
+Bei *e* = 0,50 trat der erste Impuls bei der höheren Geschwindigkeit für beide Kurven in allen 4.770 Paaren früher auf. Bei 1.220 Paaren hing die Größe des Zeitunterschieds von der Kurve ab. In Anflug 75 trat der erste Impuls bei niedrigerer Geschwindigkeit in beiden Modellen nach 20 ms auf. Bei höherer Geschwindigkeit waren es 18 ms für die symmetrische und 19 ms für die orange Kurve.
+
+Bei einer Kompressionsdauer *C* dauert die Entlastung *eC*. Jede Phase entspricht einer Viertelwelle. Die Kraft sinkt auf null, sobald der Anteil *e²* der größten Kompression zurückgegangen ist. Die Fläche zwischen Belastungs- und Entlastungsgerade im Kraft-Weg-Diagramm entspricht dem mechanischen Energieverlust. Der Weg beschreibt die Annäherung beider Oberflächen während des Kontakts. Daraus lassen sich weder Gewebeschäden noch eine bleibende Verformung oder ein sicherer Griff ableiten.
+
+[Blaugenick-Sperlingspapageien passten die Fußbewegungen an die Landefläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Kühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurde getrennt untersucht. Gleiche effektive Massen, die Kraftverläufe, der Wärmeanteil von 25 % und die [Faktoren für Energie und Wasser](#nach-dem-auffüllen-der-energiespeicher) sind Modellannahmen. Dafür liegen uns keine Messungen an Graupapageien vor.
+
 ## Wann wird die Wasserbilanz negativ?
 
 In der [vorigen Rechnung](#nach-dem-auffüllen-der-energiespeicher) verwendeten wir eine Zeitkonstante von 40 ms für die zusätzliche Verdunstung beim Auffüllen der sensorischen Energiespeicher. Bei jeder Anfluggeschwindigkeit hielten wir die Druckfolge fest und änderten nur die Zeitkonstante. Die Tabelle zeigt für Anflug 75 bei 16 ms Lastdauer die erste Millisekunde, in der die zusätzliche Wasserbilanz unter −10⁻¹² mg/kg fiel.

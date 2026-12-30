@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Parmakların altındaki yük daha geç zirveye çıkınca
+
+İki sanal inişte en yüksek kuvvet, toplam itki ve temas süresi aynıydı. Birinde yük daha yavaş arttı ve daha hızlı azaldı. Basınç artışını ileten hücre ilk atımını 18 yerine 19. milisaniyede verdi. [Sinyallerin enerji maliyeti de değişti](biology.tr.md#yük-en-yüksek-değerine-daha-geç-ulaşırsa).
+
+Geçmişleri farklı üç ses ve nesne kaydına da [aynı yeni gözlemleri](research.tr.md#eski-gözlemlerin-etkisi-ne-kadar-sürüyor) verdik. Daha önce yalnız sesi doğrulayan sonuçları görebilmek ilk tahminde belirgin bir iz bırakmıştı. Yeni dizinin sonunda üç ortalama ağırlık birbirine yaklaştı. Bu karşılaştırmalar ayrı test verileriyle yapıldı. Jako’nun uçuşunu veya tepkisini yönlendirmiyor.
+
 ## 30 Aralık 2026 · Bir gözlem kendi güvenilirliğini belirleyebilir mi?
 
 Jako bir ses duyduğunda iki farklı geçmiş bir nesne için farklı tahminler üretebiliyor. Biri yalnız tam görüşleri, diğeri kısmen görünen sahnelerin net bölümlerini de hatırlıyor. [Üçüncü tahmin](research.tr.md#kısmi-gözlemin-katkısı-ne-kadar-olmalı) artık ikisini hangi oranda birleştireceğini öğreniyor. Ağırlığı yalnızca daha sonraki tam bir karşılaşma değiştirebiliyor.

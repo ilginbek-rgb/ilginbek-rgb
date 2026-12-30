@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A later peak under the toes
+
+Two simulated landings reached the same peak force and delivered the same impulse in the same time. In one, the load built up more slowly and fell away faster. The first rising pressure signal reached the relay at 19 ms instead of 18 ms. [The signal costs differed too](biology.md#when-the-load-peaks-later).
+
+We also gave three sound and object histories [the same new evidence](research.md#how-long-does-earlier-visibility-matter). A history of seeing only confirming results initially left a clear mark on the next estimate. By the end of the new sequence, the three mean weights were close. These comparisons used separate test inputs. Neither directs a flight or a response.
+
 ## 30 December 2026 · A glimpse cannot grade itself
 
 When Jako hears a sound, two histories may predict an object differently. One uses complete views. The other also remembers the clear parts of incomplete views. [A third estimate](research.md#how-much-should-a-glimpse-count) now learns how to combine them. Only a later, complete view can change that weight.

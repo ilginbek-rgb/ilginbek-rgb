@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski gözlemlerin etkisi ne kadar sürüyor?
+
+[Kısmi gözlemin ağırlığını](#kısmi-gözlemin-katkısı-ne-kadar-olmalı) iki dizi boyunca izledik. İlk 128 karşılaşmada kullanılan kısmi sonuçların yarısı, tamamı veya hiçbiri sesle uyumluydu. 32 farklı sıralamanın her birinde bu üç geçmişe aynı 128 yeni karşılaşmayı verdik. Önceki kayıtlar ve ağırlıkları korundu. Yeni dizinin tamamında sonuçlar dengeliydi.
+
+| Önceki kısmi gözlemler | Yeni diziden önce | 16. karşılaşmadan sonra | 64. karşılaşmadan sonra | 128. karşılaşmadan sonra |
+|---|---:|---:|---:|---:|
+| Dengeli | 0,528 | 0,537 | 0,530 | 0,562 |
+| Yalnız doğrulayan | 0,215 | 0,326 | 0,493 | 0,559 |
+| Yalnız çelişen | 0,505 | 0,527 | 0,529 | 0,562 |
+
+Tablo kısmi kanıtı da kullanan tahminin ortalama ağırlığını gösteriyor. İlk tahmin mevcut ağırlıkla yapıldı. Yeni karşılaşma yalnızca bir sonraki tahmini değiştirebildi. Son ortalamaların yaklaşması geçmişlerin aynı hâle geldiğini göstermiyor. Yeni dizinin ortalama karesel hataları sırasıyla 0,26375, 0,26391 ve 0,26367 oldu.
+
+[Hesabı](tests/Measure-PartialVisibility.ps1) `-CommonReturns -Offset 32` ile çalıştırın. 12.288 satır yalnızca ikinci diziyi içeriyor. İlk karşılaşmadaki `PriorShare` değerini sonraki üç ölçümdeki `NextShare` ile karşılaştırın. [Pepperberg, Alex’in karşılaştığı nesne çiftlerini değiştirdi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Biz de bir algılayıcıyı incelerken eski deneyimi sonraki karşılaştırmalardan ayırdık. Bu ölçüm, Jako’nun bir nesnenin adını anlayabildiğini göstermiyor.
+
 ## Kısmi gözlemin katkısı ne kadar olmalı?
 
 [Önceki hesapta](#hangi-gözlemler-kanıt-sayılıyor) her dizide aynı sayıda gözlem olsa bile kısmi görüşler yanıltıcı olabiliyordu. [Yeni tahmin](src/SightForecast.cs) her ses ve nesne algılayıcısı çifti için ayrı bir ağırlık tutuyor. Başlangıçta iki tahmini eşit oranda kullanıyor. Öğrenmeden önce karşılaşmanın tamamını puanlıyor. Belirsiz kalan karşılaşmalar ve aynı sonucu veren tahminler ağırlığı ya da geçmişini değiştirmiyor.
