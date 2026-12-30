@@ -14,6 +14,23 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a glimpse reveals nothing
+
+We repeated [the comparison of three histories](#how-long-does-earlier-visibility-matter) with the same sound cue, order of complete observations and two partial views per encounter. In the new block we left both partial views unresolved. An unknown outcome supplied no evidence for or against the cue. In the earlier comparison one partial result per encounter was available.
+
+How much did the prediction error differ from using complete observations alone? Each entry is the mean absolute difference in squared error at that encounter over 32 orders and three histories.
+
+| Encounter in the new block | Neither view resolved | One result available |
+|---|---:|---:|
+| 1 | 0.017064 | 0.015040 |
+| 16 | 0.001519 | 0.012372 |
+| 64 | 0.00000031 | 0.013839 |
+| 128 | < 0.00000001 | 0.012702 |
+
+With no new partial results, the two estimates grew close even though the mean weight on the estimate using partial history still ranged from 0.493 to 0.501 at the end. A weight alone tells us little about the difference it makes to a prediction.
+
+Run [the replay](tests/Measure-PartialVisibility.ps1) separately with `-CompleteReturns -Offset 32` and `-CommonReturns -Offset 32`. Compare `CheckedLoss` and `FullOnlyLoss` in each of the 12,288 rows per run. [Pepperberg studied how Alex reported the absence of a shared or differing attribute](https://pubmed.ncbi.nlm.nih.gov/16812572/). Here we can distinguish an unavailable observation from a negative result in a detector. This supplies no evidence of concept learning in Jako.
+
 ## How long does earlier visibility matter?
 
 We followed [the weight for partial observations](#how-much-should-a-glimpse-count) across two blocks. During the first 128 encounters the retained partial results were balanced, always agreed with the cue or always contradicted it. For each of 32 orders the three histories then received exactly the same 128 new encounters. We kept both the old histories and their weights. The new block was balanced overall.

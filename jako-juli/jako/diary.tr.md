@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ayak hâlâ dalda mı?
+
+Bir iniş hesabında ilk basınç sinyali aktarma hücresinden çıktığında ayakla hareketli dal arasında 0,285 mm boşluk açılmıştı. Aynı yaklaşmanın üst hız sınırında ise sinyal çıktığı sırada ayak hâlâ yük taşıyordu. [İki sinyalin zaman çizelgesi](biology.tr.md#sinyal-ulaştığında-ayak-nerede) bu farkı gösteriyor.
+
+Ayrı bir [ses ve nesne karşılaştırmasında](research.tr.md#kısa-bakıştan-bilgi-gelmezse) nesnenin görünme fırsatlarını sabit tuttuk. Daha az gözlem sonuç verdiğinde önceki deneyimin tahmini ne kadar değiştirdiğini ölçtük. İki çalışma da canlı oturumdan ayrı yürütüldü. Jako’nun kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Parmakların altındaki yük daha geç zirveye çıkınca
 
 İki sanal inişte en yüksek kuvvet, toplam itki ve temas süresi aynıydı. Birinde yük daha yavaş arttı ve daha hızlı azaldı. Basınç artışını ileten hücre ilk atımını 18 yerine 19. milisaniyede verdi. [Sinyallerin enerji maliyeti de değişti](biology.tr.md#yük-en-yüksek-değerine-daha-geç-ulaşırsa).

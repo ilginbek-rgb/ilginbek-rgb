@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Steht der Fuß noch auf dem Ast?
+
+Bei einer simulierten Landung lagen bereits 0,285 mm zwischen Fuß und beweglichem Ast, als die Schaltzelle ihren ersten Impuls abgab. An der oberen Geschwindigkeitsgrenze desselben Anflugs trug der Fuß zu diesem Zeitpunkt noch Last. [Die beiden Signale im Zeitverlauf](biology.de.md#wo-ist-der-fuß-wenn-das-signal-ankommt) zeigen den Unterschied.
+
+Bei einem [Vergleich von Laut und Objekt](research.de.md#wenn-ein-kurzer-blick-nichts-verrät) blieben die Gelegenheiten zum Hinsehen gleich. Wir haben gemessen, wie viel frühere Erfahrungen an der Vorhersage ändern, wenn weniger Beobachtungen ein Ergebnis liefern. Beide Untersuchungen liefen getrennt von der aktiven Sitzung. Jakos Entscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Ein späteres Kraftmaximum unter den Zehen
 
 Bei zwei simulierten Landungen waren Spitzenkraft, Impuls und Kontaktdauer gleich. In einem Fall stieg die Last langsamer an und fiel schneller ab. Die Relaiszelle für steigenden Druck feuerte erstmals nach 19 statt 18 ms. [Auch die Signalkosten änderten sich](biology.de.md#wenn-die-last-ihr-maximum-später-erreicht).

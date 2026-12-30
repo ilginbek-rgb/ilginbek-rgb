@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sinyal ulaştığında ayak nerede?
+
+[Temas modeli](src/HeatWaterBalance.cs) artık ilk değme anından itibaren hem ayağın hem de hareketli dalın konumunu izliyor. Grafik 10. milisaniyeden başlıyor. Yeşil alan yükün sürdüğü aralığı gösteriyor. **E** basınç artışını algılayan kanalın ilk atımı, **A** bu atımın aktarma hücresine ulaşması, **R** ise o hücrenin ilk çıkış atımı. Süreler ilk temastan itibaren ölçülüyor.
+
+![0,190 m/s hızda hücre 22. milisaniyede atım ürettiğinde boşluk 0,285 mm. 0,251 m/s hızda 20. milisaniyede hâlâ 1,473 N/kg yük var. Yük 20,5 milisaniyede kalkıyor.](signal-time.svg)
+
+Tam esnek çarpışmayı modellediğimiz 4.770 yaklaşmanın 1.810’unda ilk çıkış atımı bir hız sınırında yük kalkmadan önce, diğerinde sonra geldi. Bu sınırlar ilk tahminden sonra hızın değişebilmesini hesaba katıyor. Belirli bir uçuşta her iki hıza da ulaşılabileceği henüz gösterilmiş değil.
+
+| Geri sekme katsayısı | Yükün kalktığı an | Yük varken R | Yük kalktıktan sonra R | R yok | Yük kalktıktan sonraki maliyet payı |
+|---|---:|---:|---:|---:|---:|
+| 0,25 | 12,8125 ms | 0 | 8.950 | 590 | %78,70 |
+| 0,50 | 15,375 ms | 0 | 9.540 | 0 | %48,32 |
+| 1,00 | 20,5 ms | 7.650 | 1.890 | 0 | %31,16 |
+
+Her satırda 9.540 hız sınırı değerlendirildi. Son sütunda üç basınç kanalının yük kalktıktan sonraki toplam sinyal maliyetini 128 milisaniyenin toplamına böldük. Algılayıcılar her milisaniye boyunca basıncı topluyor. Yük ve boşluk o aralığın sonunda ölçülüyor. Basınç sıfırlandıktan sonra da sinyal gelebiliyor. Sinyal çıkmaması da tek başına temas olmadığını göstermiyor.
+
+[Ölçüm betiği](tests/Measure-SupportEdge.ps1) `-SignalTime` ile çalıştırıldığında sinyal için harcanan enerjiyi yenilemenin ısı ve su dengesine etkisini de veriyor. Tek boyutlu hesapta yüzeyler ayrılırken kalan biçim değişimini sabit tutuyoruz. Buradan ayağın dalı kavrayıp kavramadığı çıkmıyor. [Küçük papağanlarda iniş](https://pubmed.ncbi.nlm.nih.gov/31385573/) ve [güvercinlerde bacak sinirlerinin izlediği yollar](https://pubmed.ncbi.nlm.nih.gov/7496821/) karşılaştırma sağlıyor. Kütleler, sinyal gecikmeleri ve enerji maliyetleri model varsayımı. Bu değerler için elimizde Afrika grisine özgü ölçüm yok.
+
 ## Yük en yüksek değerine daha geç ulaşırsa
 
 77. sanal yaklaşmada ilk tahminden sonra ayağın hareketli dalla karşılaşma hızı değişebiliyordu. Üst sınır olan 0,31910 m/s hızda, yüzeye dik iki yükü karşılaştırdık. İkisi de 15,375 ms sürdü, 24,45 N/kg değerine ulaştı ve 0,23932 N·s/kg toplam itki verdi.

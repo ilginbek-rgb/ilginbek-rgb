@@ -629,11 +629,15 @@ namespace Tunek
             internal readonly FreeCapture Impact;
             internal readonly double Compression,Duration,Peak,Centroid;
             internal readonly double MaxDeflection,Residual;
+            readonly double approach,bounce,bodyShare,railShare,drift;
             internal YieldingContact(double speed,double support,double ratio,double restitution,
                 double compression,double heatFraction,double latent){
                 Validate(compression,"compression");
                 if(compression==0)throw new ArgumentOutOfRangeException("compression");
                 Impact=FreeCapture.Impact(speed,support,ratio,restitution,heatFraction,latent);
+                approach=speed;bounce=restitution;
+                bodyShare=ratio/(1+ratio);railShare=1/(1+ratio);
+                drift=Finite(support+speed*railShare).Value;
                 Compression=compression;
                 Duration=Finite(compression+restitution*compression).Value;
                 if(restitution>0&&Duration==compression)throw new ArgumentOutOfRangeException("compression");
@@ -644,6 +648,44 @@ namespace Tunek
                 // to zero after only e^2 of the compression has unwound.
                 Residual=MaxDeflection*(1-restitution)*(1+restitution);
                 Centroid=restitution*compression+(1-restitution)*inverseFrequency;
+            }
+            internal struct Sample {
+                internal double BodyM,SupportM,BodyMps,SupportMps;
+                internal double DeflectionM,ClearanceM,ForcePerKg;
+                internal bool LoadingEnded;
+            }
+            // Normal displacements of the two masses from first touch.
+            // Their difference includes deformation. After unloading the
+            // residual set is held fixed and the masses coast freely.
+            internal Sample At(double seconds){
+                Validate(seconds,"seconds");
+                double relative,closure;
+                var point=new Sample();
+                if(seconds>=Duration){
+                    point.LoadingEnded=true;
+                    point.DeflectionM=Residual;
+                    relative=-bounce*approach;
+                    point.ClearanceM=Finite(-relative*(seconds-Duration)).Value;
+                    closure=Residual-point.ClearanceM;
+                }else if(seconds<Compression){
+                    double angle=(Math.PI/2)*(seconds/Compression);
+                    double rise=Math.Sin(angle);
+                    point.ForcePerKg=Peak*rise;
+                    closure=point.DeflectionM=MaxDeflection*rise;
+                    relative=approach*Math.Cos(angle);
+                }else{
+                    double angle=(Math.PI/2)*((seconds-Compression)/(Duration-Compression));
+                    double fall=Math.Cos(angle);
+                    point.ForcePerKg=Peak*fall;
+                    closure=point.DeflectionM=Residual+(MaxDeflection-Residual)*fall;
+                    relative=-bounce*approach*Math.Sin(angle);
+                }
+                double centre=Finite(drift*seconds).Value;
+                point.BodyM=Finite(centre+bodyShare*closure).Value;
+                point.SupportM=Finite(centre-railShare*closure).Value;
+                point.BodyMps=Finite(drift+bodyShare*relative).Value;
+                point.SupportMps=Finite(drift-railShare*relative).Value;
+                return point;
             }
             // Average a quarter sine over the loaded part of a bin. Use
             // distance from the zero-force end for either direction.

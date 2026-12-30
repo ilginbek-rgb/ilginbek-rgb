@@ -1,5 +1,5 @@
 # Selection of synthetic evidence in a test assembly. No devices or saved data.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Reliability,[switch]$CommonReturns,[switch]$CompleteReturns,
     [ValidateRange(0,1000000)][int]$Offset=0)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
@@ -24,8 +24,11 @@ function New-BalancedOrder([long]$seed) {
     }
     return ,$values
 }
-if ($CommonReturns -and $Reliability) { throw 'Choose one comparison.' }
-if ($CommonReturns) {
+if (@($CommonReturns,$CompleteReturns,$Reliability | Where-Object { $_ }).Count -gt 1) {
+    throw 'Choose one comparison.'
+}
+$second = $CommonReturns -or $CompleteReturns
+if ($second) {
     $observed = $fit.GetProperty('LastCoherentLoss',$flags)
     $extra = $fit.GetProperty('LastWithPartialLoss',$flags)
     $checked = $fit.GetProperty('LastCheckedLoss',$flags)
@@ -40,7 +43,7 @@ if ($Reliability) {
 foreach ($run in ($Offset+1)..($Offset+32)) {
     $later = New-BalancedOrder (11311 + $run)
     $keep = New-BalancedOrder (53117 + $run)
-    if ($CommonReturns) {
+    if ($second) {
         # The second block is identical for the three histories in a run.
         $later += New-BalancedOrder (73181 + $run)
         $keep += New-BalancedOrder (93739 + $run)
@@ -52,8 +55,11 @@ foreach ($run in ($Offset+1)..($Offset+32)) {
             # One aligned and one contrary result exist. Resolve only one.
             # The second object stays uncertain on both partial returns.
             $accept = if ($i -ge 128 -or $pattern -eq 'Balanced') { $keep[$i] } else { $pattern -eq 'AlignedOnly' }
+            # Keep the same number of windows in both replays. In the
+            # control neither partial window resolves either detector.
+            if ($CompleteReturns -and $i -ge 128) { $accept = $null }
             foreach ($value in $true,$false) {
-                $known = if ($value -eq $accept) { $value } else { $null }
+                $known = if ($null -ne $accept -and $value -eq $accept) { $value } else { $null }
                 [void]$start.Invoke($model,@(-1))
                 [void]$add.Invoke($model,@(41,1.0,1.0,0.5,0.5,$known))
                 [void]$add.Invoke($model,@(42,0.0,0.0,0.5,0.5,$null))
@@ -83,10 +89,11 @@ foreach ($run in ($Offset+1)..($Offset+32)) {
         $a = $full.GetValue($model)
         $b = $more.GetValue($model)
         if ($null -eq $reference) { $reference = $a }
-        if ($a -ne $reference -or $scored.GetValue($model) -ne $later.Length -or $updates.GetValue($model) -ne $later.Length) {
+        $expectedUpdates = if ($CompleteReturns) { 128 } else { $later.Length }
+        if ($a -ne $reference -or $scored.GetValue($model) -ne $later.Length -or $updates.GetValue($model) -ne $expectedUpdates) {
             throw 'Mismatched complete returns or evidence counts'
         }
-        if ($CommonReturns) { continue }
+        if ($second) { continue }
         $summary = [ordered]@{
             Run = $run
             Visibility = $pattern

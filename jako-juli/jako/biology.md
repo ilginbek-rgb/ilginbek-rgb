@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where is the foot when the signal arrives?
+
+The [contact model](src/HeatWaterBalance.cs) now follows both the foot and the moving branch from first touch. On the chart, green marks the loaded interval shown from 10 ms onward. **E** marks the first pulse emitted by the rising pressure channel, **A** its arrival at the relay, and **R** the first pulse emitted by the relay. Times start at first touch.
+
+![At 0.190 m/s the relay fires at 22 ms with a gap of 0.285 mm. At 0.251 m/s it fires at 20 ms under 1.473 N/kg of load. Unloading ends at 20.5 ms.](signal-time.svg)
+
+In 1,810 of 4,770 simulated approaches with elastic rebound, the two speed limits placed R on opposite sides of release. The limits allow for a change in speed after the first forecast. They bound the possibilities without establishing that both speeds can occur on a particular flight.
+
+| Restitution | Load ends | R under load | R after release | No R | Signal cost after release |
+|---|---:|---:|---:|---:|---:|
+| 0.25 | 12.8125 ms | 0 | 8,950 | 590 | 78.70% |
+| 0.50 | 15.375 ms | 0 | 9,540 | 0 | 48.32% |
+| 1.00 | 20.5 ms | 7,650 | 1,890 | 0 | 31.16% |
+
+Each row covers 9,540 speed limits. The last column divides the pooled cost after release by the total over 128 ms across all three pressure channels. The sensors integrate pressure over each millisecond. Load and clearance are sampled at the end of the tick. A pulse can arrive after pressure has vanished. Silence alone cannot rule out contact either.
+
+Run [the exporter](tests/Measure-SupportEdge.ps1) with `-SignalTime`. It also reports heat and water changes from replenishing signal energy. The one-dimensional model retains residual deformation as the surfaces separate. It makes no prediction about grip. [Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/) and [leg nerve pathways in pigeons](https://pubmed.ncbi.nlm.nih.gov/7496821/) provide comparisons. The masses, pulse delays and energy costs are assumptions for this calculation. Their values remain unmeasured here for African greys.
+
 ## When the load peaks later
 
 In simulated approach 77, a moving branch and an approaching foot could meet at different speeds after the first prediction. At the upper limit of 0.31910 m/s we compared two normal loads lasting 15.375 ms. Both reached 24.45 N/kg and delivered 0.23932 N·s/kg.

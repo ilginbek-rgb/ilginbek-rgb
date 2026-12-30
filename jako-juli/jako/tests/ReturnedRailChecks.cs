@@ -2426,17 +2426,26 @@ namespace Tunek
             Check(rows.Length==28620&&debt>0&&tail==20520,
                 "Hareketli dalda basınç sinyallerinin enerji, ısı ve su hesapları iki hız sınırında da kapanıyor");
         }
-        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric){
+        static double[] ContactShape(HeatWaterBalance.YieldingContact contact,bool symmetric,bool trace=false){
             var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
             var series=BreathingFeet(p,40);p.Observe(0,input);
-            int first=0;double impulse=0;
+            int first=0,emission=0,arrival=0;double impulse=0,after=0;
             for(int t=1;t<=128;t++){
                 double a=(t-1)*.001,b=t*.001;
                 double force=symmetric?contact.Impact.MeanLoad(contact.Duration,a,b):contact.MeanLoad(a,b);
                 if(force<0||force>40||force>contact.Peak+1e-12)throw new Exception("Pad load");
                 impulse+=force*(b-a);
                 SetDigitLoad(input,0,0,force/40);p.Observe(b,input);
-                if(first==0&&p.RisingFoot(t,0).RelayPulses>0)first=t;
+                var rise=p.RisingFoot(t,0);
+                if(emission==0&&rise.Emitted>0)emission=t;
+                if(arrival==0&&rise.Arrivals>0)arrival=t;
+                if(first==0&&rise.RelayPulses>0)first=t;
+                // The event belongs to the end of the sensor tick. Do
+                // not move it to the centre of its pressure interval.
+                if(trace&&b>=contact.Duration)for(int ch=0;ch<3;ch++){
+                    var w=p.RawFoot(t,0,ch);
+                    after+=w.Emitted+2*w.Arrivals+.5*w.RelayPulses;
+                }
             }
             if(!Near(impulse,contact.Impact.ImpulsePerKg))throw new Exception("Lost impulse");
             var snapshot=series.Read(.128);
@@ -2447,11 +2456,23 @@ namespace Tunek
             double water=snapshot.Body.WaterChangeMg.Value+extra.WaterMg;
             if(!Near(heat,cost*ReserveUnit/.75*.625)||!Near(water,-cost*ReserveUnit/.75*.0625))
                 throw new Exception("Signal balance");
+            if(trace){
+                if(symmetric)throw new Exception("Different force profile");
+                var a=contact.At(emission*.001);
+                var b=contact.At(arrival*.001);
+                var c=contact.At(first*.001);
+                return new[]{1000*contact.Duration,emission,arrival,first,
+                    a.ForcePerKg,b.ForcePerKg,c.ForcePerKg,c.BodyM*1000,c.SupportM*1000,
+                    c.BodyMps,c.SupportMps,c.DeflectionM*1000,c.ClearanceM*1000,
+                    cost,after,heat,water,snapshot.PendingBreathMg};
+            }
             return new[]{(double)first,cost,snapshot.PendingBreathMg,heat,water};
         }
         // Both profiles receive exactly the same impulse, peak and
         // duration. Their timing differs except in the elastic control.
-        static double[][] YieldingRows(){
+        static double[][] YieldingRows(){return ContactRows(false);}
+        static double[][] SignalTimeRows(){return ContactRows(true);}
+        static double[][] ContactRows(bool trace){
             var rows=new List<double[]>();var work=ClosingWorkRows();
             foreach(double e in new[]{.25,.5,1.0}){
                 var seen=new Dictionary<double,double[]>();
@@ -2460,11 +2481,14 @@ namespace Tunek
                     double[] x;
                     if(!seen.TryGetValue(speed,out x)){
                         var c=new HeatWaterBalance.YieldingContact(speed,-.15,1,e,.01025,.25,2);
-                        var a=ContactShape(c,true);var b=ContactShape(c,false);
-                        x=new[]{1000*c.Duration,1000*c.Centroid,c.Peak,c.Impact.ImpulsePerKg,
-                            1000*c.MaxDeflection,1000*c.Residual,c.Impact.Dissipation.HeatJ,
-                            c.Impact.Dissipation.CoolingEquivalentMg,a[0],b[0],a[1],b[1],
-                            a[2],b[2],a[3],b[3],a[4],b[4]};
+                        if(trace)x=ContactShape(c,false,true);
+                        else{
+                            var a=ContactShape(c,true);var b=ContactShape(c,false);
+                            x=new[]{1000*c.Duration,1000*c.Centroid,c.Peak,c.Impact.ImpulsePerKg,
+                                1000*c.MaxDeflection,1000*c.Residual,c.Impact.Dissipation.HeatJ,
+                                c.Impact.Dissipation.CoolingEquivalentMg,a[0],b[0],a[1],b[1],
+                                a[2],b[2],a[3],b[3],a[4],b[4]};
+                        }
                         seen.Add(speed,x);
                     }
                     rows.Add(new[]{i+1.0,edge,e,speed,x[0],x[1],x[2],x[3],x[4],x[5],x[6],x[7],
@@ -2473,7 +2497,53 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void SignalTimeChecks(){
+            var c=new HeatWaterBalance.YieldingContact(.3,-.15,1,.5,.012,.25,2);
+            var peak=c.At(c.Compression);var end=c.At(c.Duration);var later=c.At(.020);
+            Check(Near(peak.ForcePerKg,c.Peak)&&Near(peak.BodyMps,peak.SupportMps)&&!peak.LoadingEnded&&
+                end.LoadingEnded&&end.ForcePerKg==0&&end.ClearanceM==0&&
+                Near(later.ClearanceM,.0003)&&Near(later.BodyM-later.SupportM,c.Residual-.0003),
+                "İki kütlenin konum farkı, yük kalkınca arada açılan boşluktan ayrılıyor");
+            int count=0;
+            foreach(double m in new[]{.25,1.0,4.0})foreach(double e in new[]{0.0,.25,.5,1.0}){
+                var x=new HeatWaterBalance.YieldingContact(.35,-.1,m,e,.01025,.25,2);
+                for(int i=0;i<=200;i++){
+                    double t=i*.00015;var z=x.At(t);
+                    if(!Near(z.BodyM+m*z.SupportM,(.35-.1*(1+m))*t)||
+                        !Near(z.BodyMps+m*z.SupportMps,.35-.1*(1+m))||
+                        !Near(z.BodyM-z.SupportM,z.DeflectionM-z.ClearanceM)||
+                        !Near(z.BodyMps,.25-(t==0?0:t*x.MeanLoad(0,t)))||
+                        z.ForcePerKg<0||z.ClearanceM<0||
+                        (z.LoadingEnded&&(z.ForcePerKg!=0||!Near(z.BodyMps,x.Impact.FinalMps)||
+                         !Near(z.SupportMps,x.Impact.SupportFinalMps))))throw new Exception("Momentum or clearance");
+                    count++;
+                }
+            }
+            Check(count==2412,"Üç kütle oranında dal ve ayak hareketi, temasın iki tarafında da momentumla uyumlu");
+            int invalid=0;
+            foreach(double t in new[]{-.1,double.NaN,double.PositiveInfinity})
+                try{c.At(t);}catch(ArgumentOutOfRangeException){invalid++;}
+            Check(invalid==3,"Geçersiz temas zamanı durgunluk ölçümü sayılmıyor");
+            int early=0,late=0,missing=0;
+            var rows=SignalTimeRows();
+            foreach(var r in rows){
+                if(r[18]>r[17]||r[18]<0)throw new Exception("Tail charge");
+                if(r[5]>0&&r[6]!=r[5]+3)throw new Exception("Transit");
+                if(r[7]==0){missing++;continue;}
+                if(r[5]<=0||r[7]<r[6])throw new Exception("Signal order");
+                if(r[7]<r[4]){
+                    early++;
+                    if(r[10]<=0||r[16]!=0)throw new Exception("Missing load");
+                }else{
+                    late++;
+                    if(r[10]!=0||!Near(r[16],r[2]*r[3]*(r[7]-r[4])))throw new Exception("Delayed signal");
+                }
+            }
+            Check(rows.Length==28620&&early>0&&late>0&&missing==590,
+                "Sinyal ulaşırken yük sürebiliyor, kalkmış olabiliyor veya hiç artış atımı oluşmayabiliyor");
+        }
         static void YieldingChecks(){
+            SignalTimeChecks();
             var c=new HeatWaterBalance.YieldingContact(.3,-.15,1,.5,.012,.25,2);
             Check(Near(c.Impact.FinalMps,-.075)&&Near(c.Impact.SupportFinalMps,.075)&&
                 Near(c.MaxDeflection,.0072/Math.PI)&&Near(c.Residual,.75*c.MaxDeflection)&&

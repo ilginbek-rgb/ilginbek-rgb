@@ -14,6 +14,23 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein kurzer Blick nichts verrät
+
+Wir wiederholten [den Vergleich der drei Vorgeschichten](#wie-lange-wirken-frühere-beobachtungen-nach) mit demselben Laut, derselben Reihenfolge vollständiger Beobachtungen und zwei kurzen Einblicken pro Begegnung. Diesmal blieben im zweiten Abschnitt beide Einblicke ungeklärt. Ein unbekanntes Ergebnis lieferte weder Hinweise für noch gegen den Laut. Im vorigen Vergleich lieferte pro Begegnung ein Einblick ein Ergebnis.
+
+Wie stark wich der Vorhersagefehler vom Fehler bei ausschließlich vollständigen Beobachtungen ab? Jede Zahl ist der mittlere absolute Unterschied der quadratischen Fehler bei dieser Begegnung über 32 Reihenfolgen und drei Vorgeschichten.
+
+| Begegnung im neuen Abschnitt | Beide ungeklärt | Ein Ergebnis verfügbar |
+|---|---:|---:|
+| 1 | 0,017064 | 0,015040 |
+| 16 | 0,001519 | 0,012372 |
+| 64 | 0,00000031 | 0,013839 |
+| 128 | < 0,00000001 | 0,012702 |
+
+Ohne neue Teilergebnisse näherten sich die Schätzungen an. Das mittlere Gewicht der Schätzung, die auch frühere Teilbeobachtungen verwendet, lag am Ende noch zwischen 0,493 und 0,501. Am Gewicht allein lässt sich kaum ablesen, wie stark es die Vorhersage verändert.
+
+[Das Skript](tests/Measure-PartialVisibility.ps1) einmal mit `-CompleteReturns -Offset 32` und einmal mit `-CommonReturns -Offset 32` ausführen. In jeweils 12.288 Zeilen lassen sich `CheckedLoss` und `FullOnlyLoss` vergleichen. [Pepperberg untersuchte, wie Alex das Fehlen eines gemeinsamen oder unterschiedlichen Merkmals mitteilte](https://pubmed.ncbi.nlm.nih.gov/16812572/). Hier unterscheiden wir fehlende Informationen von einem negativen Ergebnis eines Detektors. Daraus lässt sich kein Begriffslernen bei Jako ableiten.
+
 ## Wie lange wirken frühere Beobachtungen nach?
 
 Wir verfolgten [das Gewicht für Teilbeobachtungen](#wie-viel-gewicht-bekommt-ein-kurzer-blick) über zwei Blöcke. Bei den ersten 128 Begegnungen stimmten die einbezogenen Teilergebnisse zur Hälfte, immer oder nie mit dem Laut überein. Für jede der 32 Reihenfolgen erhielten die drei Lerngeschichten anschließend exakt dieselben 128 neuen Begegnungen. Wir behielten sowohl die früheren Beobachtungen als auch die Gewichte bei. Der neue Block war insgesamt ausgewogen.

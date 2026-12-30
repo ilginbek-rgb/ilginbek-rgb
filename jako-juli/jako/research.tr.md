@@ -14,6 +14,23 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kısa bakıştan bilgi gelmezse
+
+[Üç farklı geçmişi](#eski-gözlemlerin-etkisi-ne-kadar-sürüyor) aynı ses ipucuyla yeniden karşılaştırdık. Tam gözlemlerin sırasını ve her karşılaşmadaki iki kısmi görüş fırsatını koruduk. Bu kez ikinci bölümde iki kısa bakış da belirsiz kaldı. Belirsizlik ses ipucunu destekleyen ya da çürüten bir kanıt sayılmadı. Önceki hesapta her karşılaşmada bir kısmi gözlem sonuç veriyordu.
+
+Yalnızca tam gözlemleri kullanan tahmine kıyasla hata ne kadar değişti? Her hücre, o karşılaşmada iki tahminin karesel hataları arasındaki mutlak farkın 32 sıralama ve üç geçmiş üzerinden ortalamasını gösteriyor.
+
+| Yeni bölümde karşılaşma | İki bakış da belirsiz | Bir sonuç var |
+|---|---:|---:|
+| 1 | 0,017064 | 0,015040 |
+| 16 | 0,001519 | 0,012372 |
+| 64 | 0,00000031 | 0,013839 |
+| 128 | < 0,00000001 | 0,012702 |
+
+Yeni kısmi bilgi gelmeyince iki tahmin birbirine yaklaştı. Oysa son karşılaşmanın ardından kısmi geçmişi de kullanan tahminin ortalama ağırlığı hâlâ 0,493 ile 0,501 arasındaydı. Bir bağlantının tahmini ne kadar değiştirdiğini anlamaya tek başına ağırlığı yetmiyor.
+
+[Karşılaştırmayı](tests/Measure-PartialVisibility.ps1) `-CompleteReturns -Offset 32` ve `-CommonReturns -Offset 32` ile ayrı ayrı çalıştırıp her birindeki 12.288 satırda `CheckedLoss` ile `FullOnlyLoss` değerlerini karşılaştırabilirsin. [Pepperberg, Alex’in ortak ya da farklı bir özelliğin yokluğunu nasıl bildirdiğini inceledi](https://pubmed.ncbi.nlm.nih.gov/16812572/). Burada yalnızca algılayıcının bilgi eksikliğiyle olumsuz sonucu ayırmasını inceliyoruz. Bu hesap Jako’nun bir kavram öğrendiğini göstermiyor.
+
 ## Eski gözlemlerin etkisi ne kadar sürüyor?
 
 [Kısmi gözlemin ağırlığını](#kısmi-gözlemin-katkısı-ne-kadar-olmalı) iki dizi boyunca izledik. İlk 128 karşılaşmada kullanılan kısmi sonuçların yarısı, tamamı veya hiçbiri sesle uyumluydu. 32 farklı sıralamanın her birinde bu üç geçmişe aynı 128 yeni karşılaşmayı verdik. Önceki kayıtlar ve ağırlıkları korundu. Yeni dizinin tamamında sonuçlar dengeliydi.

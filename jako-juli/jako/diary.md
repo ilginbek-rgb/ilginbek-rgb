@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · Is the foot still on the branch?
+
+In one simulated landing, the foot left the moving branch before the first pressure pulse passed through the relay. The gap was already 0.285 mm. At the higher approach speed, the relay fired while the foot still carried a load. [Follow the two signals](biology.md#where-is-the-foot-when-the-signal-arrives).
+
+In a separate [sound and object comparison](research.md#when-a-glimpse-reveals-nothing), we kept the same opportunities to see an object but left more observations unresolved. We measured how much earlier experience still changed the prediction. Both studies ran offline and left Jako’s decisions untouched.
+
 ## 30 December 2026 · A later peak under the toes
 
 Two simulated landings reached the same peak force and delivered the same impulse in the same time. In one, the load built up more slowly and fell away faster. The first rising pressure signal reached the relay at 19 ms instead of 18 ms. [The signal costs differed too](biology.md#when-the-load-peaks-later).

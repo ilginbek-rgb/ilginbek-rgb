@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo ist der Fuß, wenn das Signal ankommt?
+
+Das [Kontaktmodell](src/HeatWaterBalance.cs) verfolgt ab der ersten Berührung die Positionen von Fuß und beweglichem Ast. Die Grafik beginnt bei 10 ms. Grün markiert die Zeit unter Last. **E** bezeichnet den ersten Impuls des Kanals für steigenden Druck, **A** seine Ankunft an der Schaltzelle und **R** den ersten Impuls, den die Schaltzelle selbst abgibt. Die Zeit zählt ab der ersten Berührung.
+
+![Bei 0,190 m/s feuert die Schaltzelle nach 22 ms bei 0,285 mm Abstand. Bei 0,251 m/s feuert sie nach 20 ms unter 1,473 N/kg Last. Die Last endet nach 20,5 ms.](signal-time.svg)
+
+Bei 1.810 von 4.770 simulierten Anflügen mit elastischem Stoß lag R an einer Geschwindigkeitsgrenze vor und an der anderen nach dem Ende der Belastung. Die Grenzen berücksichtigen mögliche Geschwindigkeitsänderungen nach der ersten Vorhersage. Ob beide Werte in einem bestimmten Anflug erreichbar sind, bleibt offen.
+
+| Stoßzahl | Ende der Last | R unter Last | R nach Entlastung | Kein R | Kostenanteil nach Entlastung |
+|---|---:|---:|---:|---:|---:|
+| 0,25 | 12,8125 ms | 0 | 8.950 | 590 | 78,70 % |
+| 0,50 | 15,375 ms | 0 | 9.540 | 0 | 48,32 % |
+| 1,00 | 20,5 ms | 7.650 | 1.890 | 0 | 31,16 % |
+
+Jede Zeile umfasst 9.540 Grenzwerte. Für die letzte Spalte teilen wir die gesamten Signalkosten nach der Entlastung durch die Kosten über 128 ms für alle drei Druckkanäle. Die Sensoren integrieren den Druck jeweils über eine Millisekunde. Last und Abstand messen wir am Ende dieses Intervalls. Ein Impuls kann eintreffen, wenn der Druck bereits verschwunden ist. Auch ohne Impuls kann es eine Berührung gegeben haben.
+
+Das [Messskript](tests/Measure-SupportEdge.ps1) gibt mit `-SignalTime` auch an, wie sich das Auffüllen der verbrauchten Signalenergie auf Wärme und Wasser auswirkt. Das eindimensionale Modell hält die verbleibende Verformung beim Auseinandergehen der Flächen konstant. Ob der Fuß den Ast umgreift, bleibt offen. [Landungen von Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) und [Nervenbahnen im Bein von Tauben](https://pubmed.ncbi.nlm.nih.gov/7496821/) dienen zum Vergleich. Massen, Signalverzögerungen und Energiekosten sind Modellannahmen. Für diese Werte liegen uns keine Messungen an Graupapageien vor.
+
 ## Wenn die Last ihr Maximum später erreicht
 
 Beim simulierten Anflug 77 konnte sich die Geschwindigkeit, mit der der Fuß auf den beweglichen Ast traf, nach der ersten Vorhersage ändern. An der oberen Grenze von 0,31910 m/s verglichen wir zwei Normalkräfte. Beide wirkten 15,375 ms lang, erreichten 24,45 N/kg und übertrugen einen Impuls von 0,23932 N·s/kg.

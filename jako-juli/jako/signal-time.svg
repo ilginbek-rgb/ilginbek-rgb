@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>1 · e = 1 · 20.5 ms</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<rect x="150" y="62" width="577.5" height="293" rx="8" fill="#144441"/>
+<text x="33" y="38" text-anchor="start" font-size="20" fill="#edf6fa">1 · e = 1</text>
+<text x="727.5" y="38" text-anchor="middle" font-size="23" fill="#f2e6a8">20.5 ms</text>
+<path d="M727.5 52V359" stroke="#f2e6a8" stroke-dasharray="6 6" stroke-width="2.5"/>
+<path d="M150 62V358" stroke="#405663"/>
+<text x="150" y="393" text-anchor="middle" font-size="19" fill="#bed2df">10</text>
+<path d="M260 62V358" stroke="#405663"/>
+<text x="260" y="393" text-anchor="middle" font-size="19" fill="#bed2df">12</text>
+<path d="M370 62V358" stroke="#405663"/>
+<text x="370" y="393" text-anchor="middle" font-size="19" fill="#bed2df">14</text>
+<path d="M480 62V358" stroke="#405663"/>
+<text x="480" y="393" text-anchor="middle" font-size="19" fill="#bed2df">16</text>
+<path d="M590 62V358" stroke="#405663"/>
+<text x="590" y="393" text-anchor="middle" font-size="19" fill="#bed2df">18</text>
+<path d="M700 62V358" stroke="#405663"/>
+<text x="700" y="393" text-anchor="middle" font-size="19" fill="#bed2df">20</text>
+<path d="M810 62V358" stroke="#405663"/>
+<text x="810" y="393" text-anchor="middle" font-size="19" fill="#bed2df">22</text>
+<path d="M920 62V358" stroke="#405663"/>
+<text x="920" y="393" text-anchor="middle" font-size="19" fill="#bed2df">24</text>
+<text x="967" y="393" text-anchor="middle" font-size="18" fill="#edf6fa">ms</text>
+<text x="131" y="146" text-anchor="end" font-size="21" fill="#edf6fa">0.190 m/s</text>
+<path d="M150 139H920" stroke="#7793a3" stroke-width="2"/>
+<circle cx="370.0" cy="139" r="8" fill="#69e7cd"/>
+<text x="370.0" y="118" text-anchor="middle" font-size="22" fill="#69e7cd">E 14</text>
+<circle cx="535.0" cy="139" r="8" fill="#9dccff"/>
+<text x="535.0" y="118" text-anchor="middle" font-size="22" fill="#9dccff">A 17</text>
+<circle cx="810.0" cy="139" r="8" fill="#ffb478"/>
+<text x="810.0" y="118" text-anchor="middle" font-size="22" fill="#ffb478">R 22</text>
+<text x="810.0" y="177" text-anchor="middle" font-size="18" fill="#ffb478">0.285 mm</text>
+<text x="131" y="290" text-anchor="end" font-size="21" fill="#edf6fa">0.251 m/s</text>
+<path d="M150 283H920" stroke="#7793a3" stroke-width="2"/>
+<circle cx="260.0" cy="283" r="8" fill="#69e7cd"/>
+<text x="260.0" y="262" text-anchor="middle" font-size="22" fill="#69e7cd">E 12</text>
+<circle cx="425.0" cy="283" r="8" fill="#9dccff"/>
+<text x="425.0" y="262" text-anchor="middle" font-size="22" fill="#9dccff">A 15</text>
+<circle cx="700.0" cy="283" r="8" fill="#ffb478"/>
+<text x="700.0" y="262" text-anchor="middle" font-size="22" fill="#ffb478">R 20</text>
+<text x="700.0" y="321" text-anchor="middle" font-size="18" fill="#ffb478">1.473 N/kg</text>
+</g>
+</svg>
