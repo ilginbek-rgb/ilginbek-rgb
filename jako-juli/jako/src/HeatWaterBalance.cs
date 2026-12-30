@@ -656,11 +656,22 @@ namespace Tunek
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
             }
+            // No new emissions. A zero-charge projection is available as
+            // a control. Neither continuation updates the observed history.
+            internal FootBalance ProjectQuiet(double now,int ticks,bool includeTail=true){
+                if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                var start=Read(now);
+                if(start==null||ticks==0)return start;
+                return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
+                    total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
+                    includeTail?new PlantarAfferents.RawTail(pads):null);
+            }
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
-            Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null){
+            Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,long? quietUntil=null,
+            PlantarAfferents.RawTail tail=null){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -677,7 +688,8 @@ namespace Tunek
             double pendingBreath=prior==null?0:prior.PendingBreathMg;
             long? lastDraw=prior==null?null:prior.LastDrawMs;
             long? fullAgain=prior==null?null:prior.FullAgainMs;
-            for(long i=after+1;i<=pads.ElapsedMs;i++){
+            long end=quietUntil??pads.ElapsedMs;
+            for(long i=after+1;i<=end;i++){
                 double input=0;
                 double previousLeft=debt[0],previousRight=debt[1];
                 double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
@@ -686,9 +698,13 @@ namespace Tunek
                     // Combine simultaneous costs before checking inventory.
                     // The falling population can still fire long after a
                     // release. Bill its observed impulses, not the force sign.
-                    var pulses=pads.RisingFoot(i,foot);
-                    if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
-                    if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
+                    var pulses=new PlantarAfferents.ReleaseWindow();
+                    if(tail!=null)pulses=tail.Advance(foot,includeTonic,includeFalling);
+                    else if(!quietUntil.HasValue){
+                        pulses=pads.RisingFoot(i,foot);
+                        if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
+                        if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
+                    }
                     var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;
                     signals.Add(pulses);

@@ -840,15 +840,18 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static double[][] CueReturnRows(){
+        static double[][] CueReturnRows(){return ReturnTransferSeries(false);}
+        static double[][] SplitCueRows(){return ReturnTransferSeries(true);}
+        static double[][] ReturnTransferSeries(bool compare){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
-            foreach(int mask in new[]{1,3})for(int schedule=0;schedule<5;schedule++){
+            foreach(int mask in new[]{1,3})for(int schedule=0;schedule<(compare?7:5);schedule++){
                 var m=new SightForecast();double t=1;
                 var fit=distant?m.DistantBlend:m.DirectBlend;
                 var other=distant?m.DirectBlend:m.DistantBlend;
                 for(int i=0;i<128;i++){
-                    int cue=(schedule==4?i%4==3:i%2==1)?-4:-1;
+                    bool second=schedule==4?i%4==3:schedule==5?false:schedule==6?i%8>=4:i%2==1;
+                    int cue=second?-4:-1;
                     bool hit=schedule==0||(schedule==3?i<64:(cue==-1)^(schedule==2&&i>=64));
                     m.Interrupt();
                     for(int scene=0;scene<2;scene++){
@@ -863,6 +866,12 @@ namespace Tunek
                     if(fit.Windows!=i+1||other.Windows!=0||other.CueWeight(cue)!=.5||
                         fit.LastCueWeight!=before||!Near(fit.LastLoss,hit ? .0625 : .5625)||
                         !Near(fit.PoolError,.25))throw new Exception("Cue return forecast");
+                    if(compare){
+                        rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,second?1:0,hit?1:0,
+                            fit.LastOwn,fit.LastOthers,fit.LastSplit,fit.LastTransfer,fit.LastTransferLoss,
+                            fit.OwnError,fit.SplitError,fit.TransferError,fit.LastCueLoss});
+                        continue;
+                    }
                     rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,cue==-1?0:1,hit?1:0,
                         fit.LastRecentWeight,fit.LastCueWeight,fit.LastRecentLoss,fit.LastCueLoss,
                         fit.CueWeight(-1),fit.CueWeight(-4),fit.CueError});
@@ -874,7 +883,39 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void SplitCueChecks(){
+            var rows=SplitCueRows();double[] score=new double[7];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=7;j<16;j++)if(!Near(r[j],rows[i%896][j]))throw new Exception("Transfer clock");
+                if(r[3]==5&&(!Near(r[8],.5)||!Near(r[7],r[9])||!Near(r[10],.5)))
+                    throw new Exception("Cue influenced its own external prior");
+                if(r[4]>64)score[(int)r[3]]+=r[11]/512;
+            }
+            Check(rows.Length==7168&&Math.Abs(score[0]-.0625)<1e-8&&Math.Abs(score[1]-.161259871)<1e-8&&
+                Math.Abs(score[2]-.196298675)<1e-8&&Math.Abs(score[3]-.274608672)<1e-8&&
+                Math.Abs(score[4]-.116867329)<1e-8&&Math.Abs(score[5]-.072488526)<1e-8&&
+                Math.Abs(score[6]-.161259871)<1e-8,
+                "Sözcük kendi kanıtını diğer sözcüklerden gelen aktarımda yeniden kullanmıyor");
+            Check(Near(rows[2][10],731.0/1165)&&Near(rows[130][10],323.0/1165)&&
+                Near(rows[130][8],6.0/17)&&Near(rows[130][9],130.0/289),
+                "İlk iki sonuç üçüncü tahminde aktarımın payını farklı yönlere çekiyor");
+            var a=new SightForecast.ReturnBlend();
+            for(int i=0;i<2;i++){
+                a.Begin(-2);a.Observe(.75,.75,.5,.5,false);a.Complete();
+                a.Begin(-1);a.Observe(.75,.75,.5,.5,true);a.Complete();
+                a.Begin(-2);a.Observe(.25,.25,.5,.5,null);a.Complete();
+                a.Begin(-1);a.Observe(.75,.75,.5,.5,true);a.Complete();
+                if(i==0){
+                    double x=Math.Pow(.5,.25);
+                    if(!Near(a.LastOthers,(.5-x/8)/(1+x/16)))throw new Exception("Other clock");
+                }
+            }
+            Check(a.Windows==6&&a.IncompleteWindows==2&&a.TransferError>=0,
+                "Yarım gözlem iki geçmişin saatini de ilerletmiyor");
+        }
         static void CueReturnChecks(){
+            SplitCueChecks();
             var rows=CueReturnRows();var score=new double[5,2];
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

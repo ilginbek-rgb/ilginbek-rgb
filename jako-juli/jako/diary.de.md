@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was verrät ein anderes Wort?
+
+In einer künstlichen Folge kündigten zwei Laute denselben Gegenstand an. In einer zweiten Folge tat das nur der erste Laut. [Die visuelle Vorhersage lernte, im ersten Fall den Verlauf des anderen Lautes zu nutzen und ihn im zweiten beiseitezulassen](biology.de.md#kann-ein-wort-sich-selbst-bestätigen). Mit einem Laut allein wäre dieser Vergleich unmöglich.
+
+Nach einem simulierten Schnitt [waren noch drei Impulse unterwegs und die Relaiszellen feuerten elf weitere Male](research.de.md#was-nach-dem-letzten-impuls-bleibt). Beim [bewegten Ast](research.de.md#eine-halbe-millisekunde-zwischen-messungen) machte eine halbe Millisekunde Zeitunsicherheit 300 zuvor eindeutige Ergebnisse ungewiss. Alle Rechnungen liefen in einer getrennten Kopie. Die aktive Sitzung blieb unverändert.
+
 ## 30. Dezember 2026 · Wenn zwei Laute die Rollen tauschen
 
 In einer künstlichen Folge tauchte ein Gegenstand nach Laut A wieder auf, nach Laut B blieb er verschwunden. Auf halber Strecke vertauschten wir die Rollen. Beim sechsten weiteren Beobachtungspaar [überholte das Gewicht von B das von A](biology.de.md#wie-viel-lässt-sich-von-einem-wort-auf-ein-anderes-übertragen). Als beide Laute gleichzeitig ihre Aussagekraft verloren, passte sich die gemeinsame Schätzung schneller an.

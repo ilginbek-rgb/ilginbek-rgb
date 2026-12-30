@@ -1696,10 +1696,16 @@ namespace Tunek
         // same changes in closing speed as in the other entry comparisons.
         static double[][] PairedGapRows(){return GapHistory(0);}
         static double[][] ChangingGapRows(){return GapHistory(400);}
-        static double[][] GapHistory(double uncertainty){
+        static double[][] IntervalGapRows(){
+            var rows=new List<double[]>();
+            foreach(double errorMs in new[]{.5,1,2})rows.AddRange(GapHistory(400,errorMs));
+            return rows.ToArray();
+        }
+        static double[][] GapHistory(double uncertainty,double errorMs=0){
             var rows=new List<double[]>();
             foreach(var r in RoundedGapRows())foreach(double ms in new[]{25,40}){
-                var row=new double[31];Array.Copy(r,row,18);
+                var row=new double[errorMs>0?32:31];Array.Copy(r,row,18);
+                if(errorMs>0)row[31]=errorMs;
                 double h=ms/1000,d=r[4]-r[6],step=r[16],low=r[18],high=r[19];
                 double previous=r[13]+h*(r[10]+.5*d*h);
                 // Synthetic decimal half-grid ties round to the larger report.
@@ -1707,14 +1713,22 @@ namespace Tunek
                 // Keep exactly the same observations. Unknown slowing q
                 // in the past contributes integral((h-t)*q(-t),0,h)/h
                 // to the measured mean speed. The kernel is nonnegative.
-                double lower=(prior-step/2-high)/h-.5*(d+uncertainty)*h;
-                double upper=(prior+step/2-low)/h-.5*(d-uncertainty)*h;
+                // Only the interval between samples is uncertain. Verify
+                // decreasing speed with duration even for the smallest
+                // displacement and most negative admissible slowing.
+                double shortH=(ms-errorMs)/1000,longH=(ms+errorMs)/1000;
+                double near=prior-step/2-high,far=prior+step/2-low;
+                if(!(shortH>0&&longH>=shortH&&near>0&&near/(longH*longH)+.5*(d-uncertainty)>0))
+                    throw new ArgumentOutOfRangeException("errorMs");
+                double lower=near/longH-.5*(d+uncertainty)*longH;
+                double upper=far/shortH-.5*(d-uncertainty)*shortH;
                 var bounds=GapEnvelope(r[17],step,(lower+upper)/2,d,upper-lower);
                 row[30]=bounds[6];
                 // For prior U and present X, v=(U-X)/h-d*h/2. At constant
                 // slowing c the derivative of v^2-2cX in X is -2(v/h+c).
                 // Check its sign even for the most rapid acceleration.
-                if(!(lower+h*(d-400)>=0))throw new ArgumentOutOfRangeException();
+                if(!(lower+Math.Min(shortH*(d-400),longH*(d-400))>=0))
+                    throw new ArgumentOutOfRangeException();
                 if(bounds[2]==0){
                     bounds[5]=Math.Sqrt(lower*lower-2*(d+400)*high);
                     bounds[6]=Math.Sqrt(upper*upper-2*(d-400)*low);
@@ -1725,7 +1739,42 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void IntervalGapChecks(){
+            var rows=IntervalGapRows();var prior=ChangingGapRows();
+            int[] lost=new int[3],miss=new int[3];int tied=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int group=i/prior.Length,kind=(int)r[20];
+                var before=prior[i%prior.Length];
+                if(r[17]!=before[17]||r[27]!=before[27]||r[28]>=before[28]||r[29]<=before[29])
+                    throw new Exception("Time interval reports");
+                if(kind!=before[20]){
+                    if(kind!=3||before[20]==2)throw new Exception("Time interval class");
+                    if(before[20]==0)lost[group]++;else miss[group]++;
+                    if(Math.Abs(before[22]-10)<1e-8)tied++;
+                }
+                if(kind!=0&&kind!=1)continue;
+                double d=r[4]-r[6];
+                foreach(double old in new[]{r[27]-r[16]/2,r[27]+r[16]/2})
+                foreach(double g in new[]{r[18],r[19]})
+                foreach(double ms in new[]{r[25]-r[31],r[25],r[25]+r[31]})
+                foreach(double change in new[]{-400.0,400.0}){
+                    double h=ms/1000,v=(old-g)/h-.5*(d+change)*h;
+                    foreach(double gain in new[]{-400.0,400.0}){
+                        var crossing=SwitchedEntry(g,v,d,gain,.010);
+                        if(kind==0&&!(crossing[0]>=r[21]-1e-8&&crossing[0]<=r[22]+1e-8&&
+                            crossing[1]>=r[23]-1e-8&&crossing[1]<=r[24]+1e-8))
+                            throw new Exception("Time interval range");
+                        if(kind==1&&crossing[0]>=0)throw new Exception("Time interval arrival");
+                    }
+                }
+            }
+            Check(rows.Length==43200&&lost[0]==150&&lost[1]==280&&lost[2]==700&&tied==300,
+                "Ölçüm aralığındaki yarım milisaniyelik belirsizlik 150 kesin geçişi belirsiz kılıyor");
+            Check(miss[0]==150&&miss[1]==200&&miss[2]==640,
+                "İki milisaniyelik belirsizlikte 640 kesin gecikme artık kesin değil");
+        }
         static void ChangingGapChecks(){
+            IntervalGapChecks();
             var rows=ChangingGapRows();var reference=PairedGapRows();
             int[] totals=new int[4];int lost=0,miss=0,edge=0;
             for(int k=0;k<rows.Length;k++){

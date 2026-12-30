@@ -10,6 +10,34 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Kann ein Wort sich selbst bestätigen?
+
+[Alex wählte anhand zweier Merkmale einen Gegenstand aus und nannte ein weiteres Merkmal](https://pubmed.ncbi.nlm.nih.gov/1395498/). Angeregt durch die neuen Kombinationen in [Kapitel 4 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) trennten wir den eigenen Vorhersagewert eines Lautes vom Beitrag anderer Laute. Das Modell sagt voraus, ob ein Ziel erscheint. Daraus lassen sich die bei Alex untersuchten Fähigkeiten im Umgang mit Kategorien nicht ableiten.
+
+Im [bisherigen Vergleich](#wie-viel-lässt-sich-von-einem-wort-auf-ein-anderes-übertragen) ging das aktuelle Wort sowohl in den gemeinsamen als auch in den eigenen Verlauf ein. [Die neue Rechnung](src/SightForecast.cs) entfernt seinen Beitrag aus der gemeinsamen Schätzung, bevor sie diese als Ausgangswert verwendet. Jedes Wort behält seinen eigenen Verlauf. Die Belege anderer Wörter altern auf der gemeinsamen Zeitachse auch bei Beobachtungen des aktuellen Wortes. Eine unvollständige Beobachtung lässt beide Zeitachsen unverändert.
+
+Das Modell kombiniert zwei Vorhersagen. Die erste nutzt allein das Wort, die zweite berücksichtigt auch andere Wörter. Der Anteil der zweiten ergibt sich aus früheren Fehlern. Für jedes Ziel sei *x* die zweite Vorhersage abzüglich der ersten und *e* das Ergebnis abzüglich der ersten. Pro Rückkehr summieren wir die Mittelwerte von *xe* und *x²* getrennt auf. Der nächste Anteil beträgt (0,03125 + Σxe) / (0,0625 + Σx²), begrenzt auf [0, 1]. Die Konstanten für den neutralen Anfangswert von ½ haben wir selbst gewählt. Die [Beobachtungsansicht](src/CareReading.cs) zeigt den Anteil und die Fehler mit und ohne Übertragung.
+
+![Anteil vor jeder Rückkehr. Bei Übereinstimmung steigt er, bei Widerspruch sinkt er. Bei nur einem Laut bleibt er bei der Hälfte.](separate-cues.svg)
+
+**+** steht für ein sichtbares Ziel, **−** für bestätigte Abwesenheit. Vor der dritten Rückkehr lag der Anteil nach A+ B+ bei 62,7 % und nach A+ B− bei 27,7 %. Mit A allein stimmen beide Vorhersagen konstruktionsbedingt überein. 50 % sagen dann nichts über den Nutzen einer Übertragung aus.
+
+[Mit `-SplitCue` lassen sich 7.168 künstliche Rückkehren ausgeben](tests/Measure-SightForecast.ps1). Die Tabelle zeigt den mittleren quadratischen Fehler bei Rückkehr 65–128. Kleinere Werte sind besser.
+
+| Zielmuster | Wort allein | Andere stets einbezogen | Gelernter Anteil | Bisherige Überschneidung |
+|---|---:|---:|---:|---:|
+| A+ B+ | 0,07252 | 0,06250 | 0,06250 | 0,06250 |
+| A+ B− | 0,16126 | 0,18563 | 0,16126 | 0,17101 |
+| A+ B− dann A− B+ | 0,19630 | 0,22381 | 0,19630 | 0,20293 |
+| A+ B+ dann A− B− | 0,28387 | 0,27461 | 0,27461 | 0,27299 |
+| Dreimal A+ pro B− | 0,11687 | 0,14000 | 0,11687 | 0,11036 |
+| Nur A+ | 0,07249 | 0,07249 | 0,07249 | 0,06250 |
+| Viermal A+, viermal B− im Wechsel | 0,16126 | 0,18504 | 0,16126 | 0,17004 |
+
+In der zweiten Hälfte erreichte die Mischung jeweils den Fehler der besseren ihrer beiden Vorhersagen. In drei Zeilen schnitt die ältere Schätzung besser ab. Bei beiden Umkehrungen blieb erhalten, ob die Laute übereinstimmten.
+
+**Was passiert, wenn sich die Übereinstimmung selbst ändert?** In einer getrennten Rechnung wechselten sich A und B über 320 Rückkehren ab. Nach A erschien das Ziel immer. Ab Rückkehr 65 wechselte B von Anwesenheit zu Abwesenheit oder umgekehrt. Die beiden Grundvorhersagen blieben bei 0,75 und 0,50. Als die Übereinstimmung endete, sank der gelernte Anteil bei Rückkehr 90 erstmals unter die Hälfte. Als die Übereinstimmung begann, überstieg er die Hälfte erst bei Rückkehr 244. Die gesammelten Fehler können die erneute Nutzung anderer Wörter verzögern. Keine Schätzung steuert das Sprechen.
+
 ## Wie viel lässt sich von einem Wort auf ein anderes übertragen?
 
 [Ein trainierter Graupapagei unterschied das Benennen eines Gegenstands von der Bitte darum](https://doi.org/10.1017/S014271640000045X). [Kapitel 3 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) gab uns den Anstoß, die Vorgeschichte jedes Lautes einzeln zu berücksichtigen. Hier fragen wir, ob ein bestimmtes Wort die Vorhersage verbessert, was gleich zu sehen sein wird. Daraus lassen sich weder Absicht noch Wortverständnis ableiten.

@@ -14,6 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What outlasts the last impulse?
+
+[Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. [A rodent brain energy model](https://pubmed.ncbi.nlm.nih.gov/11598490/) distinguished the costs of impulses and postsynaptic activity. [Verdin measurements](https://pubmed.ncbi.nlm.nih.gov/9318103/) distinguished respiratory and skin losses. None supplies the numerical parameters for an African grey.
+
+We copied the [delay lines, currents and relay cells](src/PlantarAfferents.cs) at a chosen millisecond. In the copy we stopped new emissions. A second calculation stopped all new charges immediately. Both [energy budgets](src/HeatWaterBalance.cs) continued to replenish the two foot reserves and account for evaporative cooling. The original observation stream continued unchanged.
+
+At 400 ms, three impulses were still travelling. They arrived at 403 ms. The relays fired eleven more times, the last at 419 ms. With two units per arrival and half a unit per relay spike, stopping all charges missed 11.5 units of demand (one unit is 1/4096 J/kg).
+
+| Foot carrying the earlier load | Full reserves if all charges stop | Full reserves with residual activity | Respiratory loss still pending at refill, mg/kg |
+|---|---:|---:|---:|
+| Starting foot | 688 ms | 694 ms | 0.031512 |
+| Responding foot | 680 ms | 690 ms | 0.031535 |
+
+With the [600 ms respiratory time constant](#when-cooling-follows-a-signal) and the earlier load on the starting foot, 0.000675 mg/kg was still pending at 3 s. Stored heat was 2.42093 J/kg and water change was −0.01628 mg/kg. [Export all 144 comparisons with `-QuietTail`](tests/Measure-ToeSequence.ps1). At cuts of 900 and 1,300 ms no further spikes remained in these copies. Pressure on a real foot could still cause new emissions.
+
+## Half a millisecond between samples
+
+[Lovebirds adjusted approach velocity on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [geometry comparison](tests/ReturnedRailChecks.cs), the final capture and the following 10 ms deadline stay fixed. Only the time back to the earlier sample is uncertain. We checked that for these gaps a longer interval always implies a lower inferred closing speed. We retained [variable slowing before and after the sample](#the-speed-between-two-samples).
+
+| Uncertainty in elapsed time | Guaranteed crossings | Beyond 10 ms | Possible initial contact | Unresolved |
+|---|---:|---:|---:|---:|
+| Exact | 6,390 | 3,410 | 400 | 4,200 |
+| ±0.5 ms | 6,240 | 3,260 | 400 | 4,500 |
+| ±1 ms | 6,110 | 3,210 | 400 | 4,680 |
+| ±2 ms | 5,690 | 2,770 | 400 | 5,540 |
+
+[Export 43,200 synthetic cases with `-IntervalGap`](tests/Measure-SupportEdge.ps1). At ±0.5 ms, 150 previously certain crossings and 150 previously certain misses became uncertain. This says how much the calculation depends on timing. It gives no count of actual landing failures and changes no flight controls.
+
 ## When cooling follows a signal
 
 [Measurements in verdins separated water lost through breathing and skin](https://pubmed.ncbi.nlm.nih.gov/9318103/). [Two Australian parrot species showed changes in metabolism and evaporation in the heat](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study measured a respiratory response to signals from an African grey’s foot. The coupling, delay and rates below are modelling choices.

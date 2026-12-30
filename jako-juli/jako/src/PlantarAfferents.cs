@@ -110,6 +110,32 @@ namespace Tunek
             if(fixedCell.StepCurrent(fixedDrive))w.RelayPulses++;
             if(activeCell.StepCurrent(activeDrive))w.ActivityPulses++;
         }
+        // A detached continuation of the unweighted relay used by RawFoot.
+        // No more emissions. Previously emitted impulses still travel and
+        // existing currents and refractory intervals outlast the cutoff.
+        internal sealed class RawTail {
+            readonly Synapse[] endings;
+            readonly Cell[] cells;
+            internal RawTail(PlantarAfferents source){
+                endings=(Synapse[])source.terminals.Clone();
+                cells=(Cell[])source.relay.Clone();
+            }
+            internal ReleaseWindow Advance(int foot,bool tonic,bool falling){
+                var w=new ReleaseWindow();
+                for(int digit=foot*Toes;digit<(foot+1)*Toes;digit++){
+                    for(int c=tonic?0:1;c<=(falling?2:1);c++){
+                        double drive=0;
+                        for(int pad=3*digit;pad<3*digit+3;pad++){
+                            int i=pad*Channels+c;
+                            if(endings[i].Advance(false)>0)w.Arrivals++;
+                            drive+=endings[i].Conductance;
+                        }
+                        if(cells[digit*Channels+c].StepCurrent(drive))w.RelayPulses++;
+                    }
+                }
+                return w;
+            }
+        }
         // A detached continuation of one channel across the two feet.
         // Copy value types, including each delay line. Counts alone cannot
         // identify which terminal has recovered since its last arrival.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Başka bir sözcükten ne öğrenilebilir?
+
+Yapay bir dizide iki ses de aynı nesnenin görüneceğini haber veriyordu. İkinci dizide yalnızca ilk ses bunu yapıyordu. [Görsel tahmin modeli ilk durumda diğer sesin geçmişinden yararlanmayı, ikincisinde ise onu hesaba katmamayı öğrendi](biology.tr.md#bir-sözcük-kendi-kendini-doğrulayabilir-mi). Tek sesle bu karşılaştırmayı yapmak mümkün değildi.
+
+Simülasyonun bir kopyasında yeni sinyallerin çıkışı durduğunda [üç sinyalin hâlâ yolda olduğunu ve röle hücrelerinin on bir kez daha ateşlendiğini](research.tr.md#son-sinyalden-sonra-ne-devam-ediyor) gördük. [Hareketli tünek hesabında](research.tr.md#ölçümler-arasında-yarım-milisaniye) yarım milisaniyelik zaman belirsizliği, daha önce kesin görünen 300 sonucu belirsiz hâle getirdi. Açık oturumdaki kuşlara müdahale etmedik.
+
 ## 30 Aralık 2026 · İki ses yer değiştirince
 
 Yapay bir dizide nesne önce A sesinden sonra yeniden görünüyor, B sesinden sonra görünmüyordu. Dizinin ortasında bu ilişkiyi tersine çevirdik. [İki ses için ayrı hesaplanan ağırlıklarda](biology.tr.md#bir-sözcükten-öğrenilen-diğerine-ne-kadar-aktarılmalı) altıncı gözlem çiftinde B öne geçti. İki ses de aynı anda bilgi vermeyi bıraktığında ise ortak tahmin daha çabuk uyum sağladı.

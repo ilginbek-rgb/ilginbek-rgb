@@ -352,6 +352,16 @@ namespace Tunek
                 internal double Weight {
                     get{return WithPrior(.5);}
                 }
+                // Remove the contribution of the current word on the
+                // common clock before using other words as a prior.
+                internal double Without(Fit part,double decay){
+                    double x=cross-decay*part.cross;
+                    double z=Math.Max(0,square-decay*part.square);
+                    return z==0 ? .5 : Math.Max(0,Math.Min(1,(.5+x)/(1+z)));
+                }
+                internal double Transfer {
+                    get{return Math.Max(0,Math.Min(1,(.03125+cross)/(.0625+square)));}
+                }
                 internal double WithPrior(double prior){
                     return Math.Max(0,Math.Min(1,(prior+cross)/(1+square)));
                 }
@@ -376,6 +386,8 @@ namespace Tunek
                 internal double soundWeight,recentWeight,soundLoss,recentLoss;
                 internal int cue;
                 internal double specificWeight,specificLoss;
+                internal Fit transfer;
+                internal double own,others,split,mix,ownLoss,splitLoss,mixLoss;
                 internal int n;
             }
             Batch pendingBatch;
@@ -386,11 +398,24 @@ namespace Tunek
             Fit sound,recentSound;
             // Each cue has its own clock. Start from the recent pooled fit
             // until the cue has provided its own contrasting predictions.
-            readonly Dictionary<int,Fit> byCue=new Dictionary<int,Fit>();
-            internal double CueWeight(int cue){
-                Fit local;
-                return byCue.TryGetValue(cue,out local)?local.WithPrior(recentSound.Weight):recentSound.Weight;
+            struct CueHistory {
+                internal Fit own,common;
+                internal long last;
             }
+            readonly Dictionary<int,CueHistory> byCue=new Dictionary<int,CueHistory>();
+            Fit transfer;
+            internal double CueWeight(int cue){
+                CueHistory local;
+                return byCue.TryGetValue(cue,out local)?local.own.WithPrior(recentSound.Weight):recentSound.Weight;
+            }
+            internal double LastOwn {get;private set;}
+            internal double LastOthers {get;private set;}
+            internal double LastSplit {get;private set;}
+            internal double LastTransfer {get;private set;}
+            internal double LastTransferLoss {get;private set;}
+            internal double OwnError {get;private set;}
+            internal double SplitError {get;private set;}
+            internal double TransferError {get;private set;}
             internal double LastCueWeight {get;private set;}
             internal double LastCueLoss {get;private set;}
             internal double CueError {get;private set;}
@@ -417,7 +442,12 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
+                CueHistory prior;
+                bool known=byCue.TryGetValue(cue,out prior);
+                double others=known?recentSound.Without(prior.common,Math.Pow(Retain,Windows-prior.last)):
+                    recentSound.Weight;
                 pendingBatch=new Batch{cue=cue,specificWeight=CueWeight(cue),
+                    own=prior.own.Weight,others=others,split=prior.own.WithPrior(others),mix=transfer.Transfer,
                     weight=named.Weight,without=pooled.Weight,
                     soundWeight=sound.Weight,recentWeight=recentSound.Weight};
             }
@@ -442,6 +472,11 @@ namespace Tunek
                 pendingBatch.soundLoss+=pendingBatch.sound.Include(word,scene,hit,pendingBatch.soundWeight);
                 pendingBatch.recentLoss+=Loss(scene+pendingBatch.recentWeight*(word-scene),hit);
                 pendingBatch.specificLoss+=Loss(scene+pendingBatch.specificWeight*(word-scene),hit);
+                double own=scene+pendingBatch.own*(word-scene);
+                double split=scene+pendingBatch.split*(word-scene);
+                pendingBatch.ownLoss+=Loss(own,hit);
+                pendingBatch.splitLoss+=Loss(split,hit);
+                pendingBatch.mixLoss+=pendingBatch.transfer.Include(split,own,hit,pendingBatch.mix);
             }
             internal void Complete(){
                 int n=pendingBatch.n;
@@ -471,10 +506,21 @@ namespace Tunek
                 // batch returns above, without even ageing the recent fit.
                 LastCueWeight=pendingBatch.specificWeight;LastCueLoss=pendingBatch.specificLoss/n;
                 CueError+=(LastCueLoss-CueError)/Windows;
+                LastOwn=pendingBatch.own;LastOthers=pendingBatch.others;
+                LastSplit=pendingBatch.split;LastTransfer=pendingBatch.mix;
+                LastTransferLoss=pendingBatch.mixLoss/n;
+                OwnError+=(pendingBatch.ownLoss/n-OwnError)/Windows;
+                SplitError+=(pendingBatch.splitLoss/n-SplitError)/Windows;
+                TransferError+=(LastTransferLoss-TransferError)/Windows;
+                transfer.Learn(pendingBatch.transfer,n);
                 if(pendingBatch.cue<0){
-                    Fit local;
+                    CueHistory local;
                     byCue.TryGetValue(pendingBatch.cue,out local);
-                    local.Learn(pendingBatch.sound,n,Retain);
+                    local.own.Learn(pendingBatch.sound,n,Retain);
+                    // Lazy decay includes intervening returns with other
+                    // words. The per-word clock above skips those returns.
+                    local.common.Learn(pendingBatch.sound,n,Math.Pow(Retain,Windows-local.last));
+                    local.last=Windows;
                     byCue[pendingBatch.cue]=local;
                 }
                 sound.Learn(pendingBatch.sound,n);

@@ -573,7 +573,68 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] QuietTailRows(){
+            var rows=new List<double[]>();
+            for(int side=0;side<2;side++)for(int load=0;load<2;load++)foreach(int gap in new[]{100,200,600})
+            foreach(int tau in new[]{0,600}){
+                var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                var stream=BreathingFeet(pads,tau);var uninterrupted=BreathingFeet(pads,tau);
+                int start=rows.Count;
+                for(int t=0;t<=3000;t++){
+                    SteadyFootInput(pads,side,load,t,input,true,gap);
+                    if(t==0||t%100!=0)continue;
+                    double now=t*.001;
+                    var cut=stream.Read(now);var actual=uninterrupted.Read(now);
+                    if(t==3000){
+                        if(cut.PendingBreathMg!=actual.PendingBreathMg||cut.Body.JointSeconds!=actual.Body.JointSeconds||
+                            cut.Body.StoredJ!=actual.Body.StoredJ||cut.Signals.Relays!=actual.Signals.Relays)
+                            throw new Exception("Projection changed observation");
+                        for(int i=start;i<rows.Count;i++){
+                            rows[i][19]=actual.Body.WaterChangeMg.Value;
+                            rows[i][20]=actual.Body.StoredJ.Value;
+                        }
+                    }
+                    if(t!=400&&t!=900&&t!=1300)continue;
+                    foreach(bool tail in new[]{false,true}){
+                        var end=stream.ProjectQuiet(now,3000-t,tail);
+                        int full=(int)end.FullAgainMs.Value;
+                        var topped=stream.ProjectQuiet(now,full-t,tail);
+                        if(stream.Read(now)!=cut||stream.ProjectQuiet(now,0,tail)!=cut||
+                            end.Signals.Emissions!=cut.Signals.Emissions||
+                            end.LeftDebtJ!=0||end.RightDebtJ!=0||topped.LeftDebtJ!=0||topped.RightDebtJ!=0)
+                            throw new Exception("Projection state");
+                        rows.Add(new[]{(double)side,load,gap,tau,t,tail?1:0,cut.LeftDebtJ/ReserveUnit,
+                            cut.RightDebtJ/ReserveUnit,cut.PendingBreathMg,end.Signals.Arrivals-cut.Signals.Arrivals,
+                            end.Signals.Relays-cut.Signals.Relays,end.LastDrawMs.Value,full,topped.PendingBreathMg,
+                            end.PendingBreathMg,end.Body.MetabolicJ.Value,end.Body.StoredJ.Value,
+                            end.Body.WaterChangeMg.Value,end.Body.JointSeconds.Value,0,0});
+                    }
+                }
+            }
+            return rows.ToArray();
+        }
+        static void QuietTailChecks(){
+            var rows=QuietTailRows();int extra=0,matched=0;
+            foreach(var r in rows){
+                if(r[4]==400&&r[5]==1){
+                    bool same=r[0]==r[1];
+                    if(r[9]!=3||r[10]!=11||r[11]!=419||r[12]!=(same?694:690))
+                        throw new Exception("Residual impulses");
+                    extra++;
+                }else if(r[9]!=0||r[10]!=0)throw new Exception("Unobserved arrivals");
+                if(NearToe(r[17],r[19])&&NearToe(r[16],r[20]))matched++;
+                if(r[3]>0&&!NearToe(r[13]*Math.Exp((r[12]-3000)/r[3]),r[14]))
+                    throw new Exception("Lost breathing tail");
+            }
+            Check(rows.Length==144&&extra==24&&matched==80&&NearToe(rows[7][13],.03151202475041)&&
+                NearToe(rows[7][16],2.42092611504767)&&NearToe(rows[7][18],1.934208034800),
+                "Yeni sinyal çıkmasa da üç atım ulaşıyor ve on bir röle atımı daha oluşuyor");
+            Check(rows[6][12]==688&&rows[7][12]==694&&rows[42][12]==680&&rows[43][12]==690&&
+                rows[7][14]>0&&rows[7][14]<rows[7][13],
+                "Ayak depoları dolduğunda bekleyen solunum kaybı sürüyor, öngörüler gözlem akışını değiştirmiyor");
+        }
         static void BreathingChecks(){
+            QuietTailChecks();
             var rows=BreathingRows();var a=rows[719];var b=rows[1439];
             Check(rows.Length==2880&&NearToe(b[7],.008705244230261)&&NearToe(b[9],2.794957688981)&&
                 NearToe(b[10],-.044049475822)&&NearToe(b[13],1.315318364463)&&

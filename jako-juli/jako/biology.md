@@ -10,6 +10,34 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Can one word confirm itself?
+
+[Alex used two properties to select an object and report another property](https://pubmed.ncbi.nlm.nih.gov/1395498/). Following the emphasis on new combinations in [*The Alex Studies*, chapter 4](https://ereader.perlego.com/1/book/1812692/10), we separated what a sound predicts on its own from the information supplied by other sounds. The model forecasts whether a target will appear. It cannot demonstrate the category skills tested in Alex.
+
+The [previous comparison](#how-much-should-one-word-teach-another) included the current word in both the shared and individual histories. [The new comparison](src/SightForecast.cs) removes its contribution from the shared estimate before using that estimate as a starting point. Each word keeps its own history. Evidence from other words ages on the shared clock, including intervals filled by the current word. An incomplete observation advances neither clock.
+
+The model mixes two predictions, one using the word alone and one incorporating other words. It learns the share of the second from previous errors. For each target, *x* is the second prediction minus the first and *e* is the outcome minus the first prediction. We accumulate the per-return averages of *xe* and *x²*. The next share is (0.03125 + Σxe) / (0.0625 + Σx²), limited to [0, 1]. The constants set a neutral starting share of ½ and are model choices. The [panel](src/CareReading.cs) reports the share and both the resulting and unassisted errors.
+
+![Share before each return. It rises when cues agree, falls when they disagree and stays at half with only one cue.](separate-cues.svg)
+
+**+** marks a visible target and **−** a confirmed absence. Before the third return the share was 62.7% after A+ B+ and 27.7% after A+ B−. With only A, the two predictions agree by construction. A share of 50% there tells us nothing about transfer.
+
+[Export 7,168 synthetic returns with `-SplitCue`](tests/Measure-SightForecast.ps1). Mean squared error on returns 65–128 is shown below. Lower is better.
+
+| Target pattern | Word alone | Always include others | Learned share | Previous overlapping history |
+|---|---:|---:|---:|---:|
+| A+ B+ | 0.07252 | 0.06250 | 0.06250 | 0.06250 |
+| A+ B− | 0.16126 | 0.18563 | 0.16126 | 0.17101 |
+| A+ B− then A− B+ | 0.19630 | 0.22381 | 0.19630 | 0.20293 |
+| A+ B+ then A− B− | 0.28387 | 0.27461 | 0.27461 | 0.27299 |
+| A+ three times per B− | 0.11687 | 0.14000 | 0.11687 | 0.11036 |
+| A+ alone | 0.07249 | 0.07249 | 0.07249 | 0.06250 |
+| Four A+ then four B−, repeated | 0.16126 | 0.18504 | 0.16126 | 0.17004 |
+
+The learned share matched the better of its two inputs in the second half of these sequences. The older estimate still had lower error in three rows. Both reversals preserved whether the cues agreed.
+
+**What if agreement itself changes?** In a separate calculation we alternated A and B for 320 returns. A always predicted presence. After return 64, B switched from presence to absence or vice versa. We kept the two base predictions at 0.75 and 0.50. When agreement ended, the learned share first fell below half on return 90. When agreement began, it took until return 244 to exceed half. The cumulative fit can be slow to reuse information from other words. No estimate directs speech.
+
 ## How much should one word teach another?
 
 [A trained African grey distinguished naming an object from asking for it](https://doi.org/10.1017/S014271640000045X). [Chapter 3 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/9) motivated us to keep evidence tied to the particular sound. Here we ask a narrower question. Does hearing a particular word improve the forecast of what will come into view? The answer cannot establish intent or word comprehension.

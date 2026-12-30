@@ -14,6 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was nach dem letzten Impuls bleibt
+
+[Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. [Ein Energiemodell für das Gehirn von Nagetieren](https://pubmed.ncbi.nlm.nih.gov/11598490/) unterschied die Kosten von Impulsen und postsynaptischer Aktivität. [Messungen an *Auriparus flaviceps*](https://pubmed.ncbi.nlm.nih.gov/9318103/) trennten Wasserverlust durch Atmung und Haut. Keine dieser Quellen liefert die Zahlenwerte für einen Graupapagei.
+
+Wir kopierten [unterwegs befindliche Impulse, Ströme und den Zustand der Relaiszellen](src/PlantarAfferents.cs) zu einem bestimmten Zeitpunkt. In der Kopie unterbanden wir neue Aussendungen. Eine zweite Rechnung setzte sofort alle weiteren Signalkosten auf null. Beide [Energiebilanzen](src/HeatWaterBalance.cs) berücksichtigten weiterhin das Auffüllen beider Fußspeicher und die Verdunstungskühlung. Die ursprüngliche Beobachtung lief unverändert weiter.
+
+Bei 400 ms waren noch drei Impulse unterwegs. Sie kamen bei 403 ms an. Die Relaiszellen feuerten elf weitere Male, zuletzt bei 419 ms. Bei zwei Einheiten je Ankunft und einer halben Einheit je Relaisimpuls fehlten in der zweiten Rechnung 11,5 Einheiten. Eine Einheit entspricht 1/4096 J/kg.
+
+| Fuß mit früherer Last | Speicher voll bei sofortigem Kostenstopp | Speicher voll mit Restaktivität | Dann noch ausstehender Atemwasserverlust, mg/kg |
+|---|---:|---:|---:|
+| Zuerst aktiver Fuß | 688 ms | 694 ms | 0,031512 |
+| Reagierender Fuß | 680 ms | 690 ms | 0,031535 |
+
+Bei einer [Zeitkonstante der Atmung von 600 ms](#wenn-die-kühlung-dem-signal-folgt) und früherer Last auf dem zuerst aktiven Fuß standen nach 3 s noch 0,000675 mg/kg aus. Die gespeicherte Wärme betrug 2,42093 J/kg, die Wasseränderung −0,01628 mg/kg. [Mit `-QuietTail` lassen sich alle 144 Vergleiche ausgeben](tests/Measure-ToeSequence.ps1). Bei Schnitten nach 900 und 1.300 ms traten in diesen Kopien keine weiteren Impulse auf. Druck auf einen echten Fuß könnte weiterhin neue Impulse auslösen.
+
+## Eine halbe Millisekunde zwischen Messungen
+
+[Rosenköpfchen passten beim Landen auf einer schwingenden Stange die Anfluggeschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Im [Geometrievergleich](tests/ReturnedRailChecks.cs) bleiben die letzte Messung und die folgenden 10 ms fest. Nur die Dauer seit der vorherigen Messung ist ungewiss. Für diese Abstände haben wir geprüft, dass ein längeres Intervall immer eine geringere berechnete Annäherungsgeschwindigkeit ergibt. Die [variable Verzögerung vor und nach der Messung](#die-geschwindigkeit-zwischen-zwei-messungen) blieb erhalten.
+
+| Zeitunsicherheit | Sichere Durchgänge | Jenseits von 10 ms | Möglicher Anfangskontakt | Offen |
+|---|---:|---:|---:|---:|
+| Keine | 6.390 | 3.410 | 400 | 4.200 |
+| ±0,5 ms | 6.240 | 3.260 | 400 | 4.500 |
+| ±1 ms | 6.110 | 3.210 | 400 | 4.680 |
+| ±2 ms | 5.690 | 2.770 | 400 | 5.540 |
+
+[Mit `-IntervalGap` lassen sich 43.200 künstliche Fälle ausgeben](tests/Measure-SupportEdge.ps1). Bei ±0,5 ms wurden 150 zuvor sichere Durchgänge und 150 sichere Verspätungen ungewiss. Daraus lässt sich ablesen, wie empfindlich die Rechnung auf die Zeitangabe reagiert. Die Zahl tatsächlicher Landefehler bleibt unbekannt. Die Flugsteuerung blieb unverändert.
+
 ## Wenn die Kühlung dem Signal folgt
 
 [Bei *Auriparus flaviceps* wurde der Wasserverlust über Atmung und Haut getrennt gemessen](https://pubmed.ncbi.nlm.nih.gov/9318103/). [Bei zwei australischen Papageienarten änderten sich Stoffwechsel und Verdunstung in der Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/). Keine dieser Studien hat gemessen, wie die Atmung eines Graupapageis auf Signale vom Fuß reagiert. Kopplung, Zeitkonstanten und Raten sind Modellannahmen.

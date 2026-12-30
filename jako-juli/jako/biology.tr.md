@@ -10,6 +10,34 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir sözcük kendi kendini doğrulayabilir mi?
+
+[Alex, iki özelliğiyle tarif edilen nesneyi seçip başka bir özelliğini söyleyebildi](https://pubmed.ncbi.nlm.nih.gov/1395498/). [*The Alex Studies* kitabının dördüncü bölümünde](https://ereader.perlego.com/1/book/1812692/10) yeni birleşimlerin nasıl ele alındığından yola çıktık. Bir sesin kendi geçmişinden çıkan tahmini diğer seslerin katkısından ayırdık. Model yalnızca hedefin görünüp görünmeyeceğini tahmin ediyor. Buradan Alex’te incelenen kategori becerilerine sahip olduğu sonucu çıkmaz.
+
+[Önceki hesapta](#bir-sözcükten-öğrenilen-diğerine-ne-kadar-aktarılmalı) o an duyulan sözcük hem ortak hem de kendine özgü geçmişte yer alıyordu. [Yeni hesap](src/SightForecast.cs), ortak tahmini başlangıç değeri olarak kullanmadan önce o sözcüğün katkısını çıkarıyor. Her sözcüğün kendi geçmişi korunuyor. Başka sözcüklere ait eski kanıtların etkisi, o anki sözcüğün duyulduğu dönüşlerde de azalıyor. Eksik gözlem iki geçmişin de zamanını ilerletmiyor.
+
+Model biri yalnızca sözcüğün geçmişinden, diğeri başka sözcüklerin de katkısıyla hesaplanan iki tahmini birleştiriyor. İkincinin payını önceki hatalardan öğreniyor. Her hedef için *x* ikinci tahminle ilkinin farkı, *e* ise gözlenen sonuçla ilk tahminin farkı. Her dönüşte *xe* ve *x²* ortalamalarını ayrı ayrı topluyoruz. Sonraki pay (0,03125 + Σxe) / (0,0625 + Σx²) ile hesaplanıp [0, 1] aralığında tutuluyor. Başlangıç payının ½ olması için bu sabitleri biz seçtik. [Panel](src/CareReading.cs) son payı, aktarım kullanıldığında ve kullanılmadığında oluşan hataları gösteriyor.
+
+![Her dönüş öncesinde aktarımın payı. İki ses uyuştuğunda artıyor, çeliştiğinde düşüyor, tek ses olduğunda yarıda kalıyor.](separate-cues.svg)
+
+**+** hedefin göründüğünü, **−** ise görünmediğinin doğrulandığını gösteriyor. Üçüncü dönüşten önce aktarım payı A+ B+ sonrasında %62,7, A+ B− sonrasında %27,7 oldu. Yalnızca A varsa iki tahmin zaten aynı. Bu durumda %50 pay, aktarımın yararı hakkında bilgi vermiyor.
+
+[`-SplitCue` ile 7.168 yapay dönüşü inceleyebilirsiniz](tests/Measure-SightForecast.ps1). Tabloda 65–128. dönüşlerin ortalama karesel hatası var. Düşük değer daha iyi.
+
+| Hedefin görünme düzeni | Yalnız kendi geçmişi | Diğerleri hep dâhil | Öğrenilen pay | Önceki örtüşen geçmiş |
+|---|---:|---:|---:|---:|
+| A+ B+ | 0,07252 | 0,06250 | 0,06250 | 0,06250 |
+| A+ B− | 0,16126 | 0,18563 | 0,16126 | 0,17101 |
+| A+ B− ardından A− B+ | 0,19630 | 0,22381 | 0,19630 | 0,20293 |
+| A+ B+ ardından A− B− | 0,28387 | 0,27461 | 0,27461 | 0,27299 |
+| Her B− için üç A+ | 0,11687 | 0,14000 | 0,11687 | 0,11036 |
+| Yalnız A+ | 0,07249 | 0,07249 | 0,07249 | 0,06250 |
+| Dört A+ ve dört B− tekrarı | 0,16126 | 0,18504 | 0,16126 | 0,17004 |
+
+Dizilerin ikinci yarısında öğrenilen pay, iki tahminden daha iyi olanının hatasına ulaştı. Üç satırda eski hesabın hatası daha düşüktü. İlişkilerin tersine döndüğü iki dizide de seslerin birbiriyle uyuşup uyuşmadığı değişmedi.
+
+**Uyumun kendisi değişirse ne olur?** Ayrı bir hesapta A ve B’yi 320 dönüş boyunca sırayla kullandık. A’dan sonra hedef hep göründü. 64. dönüşün ardından B’den sonra görünen hedef kayboldu veya bunun tersi oldu. Temel tahminleri 0,75 ve 0,50’de tuttuk. Sesler çelişmeye başladığında öğrenilen pay ilk kez 90. dönüşte yarının altına indi. Sesler uyuşmaya başladığında ise yarıyı ancak 244. dönüşte geçti. Birikmiş hataları kullanan bu hesap, başka sözcüklerden yeniden yararlanmakta gecikebiliyor. Tahminler konuşmayı yönlendirmiyor.
+
 ## Bir sözcükten öğrenilen diğerine ne kadar aktarılmalı?
 
 [Eğitim alan bir Afrika grisi, bir nesnenin adını söylemekle onu istemeyi ayırt edebildi](https://doi.org/10.1017/S014271640000045X). [*The Alex Studies* kitabının üçüncü bölümü](https://ereader.perlego.com/1/book/1812692/9) bizi her sesin geçmişini ayrı tutmaya yöneltti. Buradaki soru daha dar. Belirli bir sözcüğü duymak, birazdan neyin görüneceğini tahmin etmeye yardımcı oluyor mu? Sonuçlardan niyet veya sözcüğün anlamını kavrama çıkarımı yapamayız.

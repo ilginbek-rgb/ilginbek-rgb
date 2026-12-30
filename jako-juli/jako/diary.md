@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What can another word tell us?
+
+In a synthetic sequence, two sounds predicted the same object. In a second sequence only the first sound did. [The visual forecast learned to use the other sound’s history in the first case and to set it aside in the second](biology.md#can-one-word-confirm-itself). One sound alone could never supply that comparison.
+
+We also found [three impulses still travelling and eleven more relay spikes](research.md#what-outlasts-the-last-impulse) after a simulated cutoff. In the [moving perch calculation](research.md#half-a-millisecond-between-samples), half a millisecond of timing uncertainty put 300 previously clear outcomes in doubt. The work stayed in an isolated copy. No changes were made to the running birds.
+
 ## 30 December 2026 · When two sounds trade places
 
 At first, an object reappeared after sound A and stayed out of sight after sound B. Halfway through a synthetic sequence we swapped the two. [The weights learned separately for A and B crossed](biology.md#how-much-should-one-word-teach-another) after six more pairs of observations. When both sounds lost their predictive value at once, the shared estimate adapted faster.

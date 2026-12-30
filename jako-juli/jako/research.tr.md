@@ -14,6 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son sinyalden sonra ne devam ediyor?
+
+[Tavukların ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. [Kemirgen beynine ait bir enerji modeli](https://pubmed.ncbi.nlm.nih.gov/11598490/) sinir atımlarının ve sinaps sonrası etkinliğin maliyetlerini ayrı ele aldı. [*Auriparus flaviceps* türünde](https://pubmed.ncbi.nlm.nih.gov/9318103/) solunum ve deri yoluyla su kaybı ayrı ölçüldü. Bu kaynaklar Afrika grisine özgü sayısal parametreler vermiyor.
+
+Seçilen milisaniyede [yoldaki sinyalleri, akımları ve röle hücrelerinin durumunu](src/PlantarAfferents.cs) kopyaladık. Kopyada yeni sinyal çıkışını durdurduk. Karşılaştırma için ikinci bir hesapta tüm yeni sinyal maliyetlerini anında kestik. Her iki [enerji hesabında](src/HeatWaterBalance.cs) ayaklardaki depoların dolması ve buharlaşmayla soğuma devam etti. Asıl gözlem akışı değişmedi.
+
+400. milisaniyede üç atım hâlâ yoldaydı. 403. milisaniyede ulaştılar. Röle hücreleri sonuncusu 419. milisaniyede olmak üzere on bir kez daha ateşlendi. Her varış iki birim, her röle atımı yarım birim olduğunda maliyeti aniden kesen hesap 11,5 birim eksik çıktı. Bir birim 1/4096 J/kg.
+
+| Önceki yükü taşıyan ayak | Maliyet kesilince dolum | Kalan etkinlikle dolum | Dolumda bekleyen solunum kaybı, mg/kg |
+|---|---:|---:|---:|
+| İlk ayak | 688 ms | 694 ms | 0,031512 |
+| Karşılık veren ayak | 680 ms | 690 ms | 0,031535 |
+
+[Solunumun zaman sabiti 600 ms](#duyu-sinyalinden-sonra-soğuma) ve önceki yük ilk ayaktayken 3. saniyede hâlâ 0,000675 mg/kg su buharlaşmayı bekliyordu. Depolanan ısı 2,42093 J/kg, su değişimi −0,01628 mg/kg oldu. [`-QuietTail` ile 144 karşılaştırmayı inceleyebilirsiniz](tests/Measure-ToeSequence.ps1). 900 ve 1.300 ms’de aldığımız kopyalarda ek atım kalmamıştı. Gerçek bir ayakta devam eden basınç yeni sinyaller üretebilir.
+
+## Ölçümler arasında yarım milisaniye
+
+[Sevda papağanları sallanan bir tüneğe konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Geometri hesabında](tests/ReturnedRailChecks.cs) son ölçüm anını ve ardından gelen 10 ms’lik süreyi sabit tuttuk. Yalnızca önceki ölçümle arasında geçen süreyi belirsiz bıraktık. Bu mesafelerde ölçüm aralığı uzadıkça hesaplanan yaklaşma hızının düştüğünü doğruladık. [Ölçüm öncesinde ve sonrasında değişken yavaşlamayı](#ölçümler-arasındaki-hız) koruduk.
+
+| Süredeki belirsizlik | Kesin geçiş | 10 ms’den sonra | Başlangıçta olası temas | Belirsiz |
+|---|---:|---:|---:|---:|
+| Yok | 6.390 | 3.410 | 400 | 4.200 |
+| ±0,5 ms | 6.240 | 3.260 | 400 | 4.500 |
+| ±1 ms | 6.110 | 3.210 | 400 | 4.680 |
+| ±2 ms | 5.690 | 2.770 | 400 | 5.540 |
+
+[`-IntervalGap` ile 43.200 yapay durumu inceleyebilirsiniz](tests/Measure-SupportEdge.ps1). ±0,5 ms belirsizlikle 150 kesin geçiş ve 150 kesin gecikme belirsiz hâle geldi. Bu sonuç hesabın zamana duyarlılığını gösteriyor. Canlı oturumdaki iniş hatalarının sayısını vermiyor. Uçuş denetimleri değişmedi.
+
 ## Duyu sinyalinden sonra soğuma
 
 [*Auriparus flaviceps* türünde solunumla ve deriden kaybedilen su ayrı ölçüldü](https://pubmed.ncbi.nlm.nih.gov/9318103/). [İki Avustralya papağanı türünde sıcak ortamda metabolizma ve buharlaşma değişti](https://pubmed.ncbi.nlm.nih.gov/29440360/). Bu çalışmalar Afrika grisinin ayağından gelen sinyallere solunumun nasıl yanıt verdiğini ölçmedi. Aşağıdaki bağlantıyı, zaman sabitini ve hızları model için biz seçtik.
