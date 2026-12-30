@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What was already on the way?
+
+At the end of a pressure sample, [the sensory model](src/PlantarAfferents.cs) counts outgoing impulses from the last three milliseconds. Each will arrive during the next 125 ms if the stream continues. A gap cancels the comparison. The [panel](src/CareReading.cs) shows the original estimate alongside the measured cost only after the interval closes.
+
+The [cost model](src/HeatWaterBalance.cs) charges 1 unit per emission, 2 per arrival and 0.5 per relay impulse. It starts with three times the [predicted emissions](#when-should-recent-experience-count-more). It adds twice the incoming count and learns the average remaining correction from earlier events with the same pressure pattern. This correction includes relay work and subtracts the arrival cost of impulses still travelling at the end. A prediction never spends energy.
+
+| Mean absolute error in relative units | Past mean cost | Emissions alone | With incoming impulses | With learned correction |
+|---|---:|---:|---:|---:|
+| Stable relation between feet | 58.66 | 16.01 | 14.24 | 14.29 |
+| One reversal | 58.66 | 51.12 | 51.12 | 49.82 |
+| Reversal every four events | 58.66 | 60.98 | 60.98 | 61.00 |
+| Only the changing foot carries the clue | 65.90 | 12.50 | 9.50 | 0.17 |
+
+[Reproduce with `-ExpectedDemand`](tests/Measure-ToeSequence.ps1), changing foot, events 17–32, 25 ms sampling. In the last row, event 17 cost 132.5 units. There were 39 new emissions, 42 arrivals and 19 relay impulses. The estimate was 132.69. At 1 ms sampling no impulses were in transit at the opening on that foot. The alignment of the measurement window matters.
+
+[Experiments on rat hippocampal axons](https://pubmed.ncbi.nlm.nih.gov/19745156/) examined ionic currents during spikes. Our prices are assumptions. We retain separate [heat and water calculations](research.md#after-both-stores-refill) based on actual model events. [Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [chapter 9](https://ereader.perlego.com/1/book/1812692/15) informed how we vary relationships between cues, without supplying physiological constants.
+
 ## When should recent experience count more?
 
 In a [comparison of two pressure histories](#how-long-should-an-earlier-pressure-pattern-count), recent experience helped after a single change and hurt when the relation kept reversing. The [new estimate](src/ToeSequence.cs) learns how to combine the two histories. Both forecasts cover the next 125 ms.

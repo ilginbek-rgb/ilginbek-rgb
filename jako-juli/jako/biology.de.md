@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Impulse waren schon unterwegs?
+
+Am Ende einer Druckmessung zählt das [Sinnesmodell](src/PlantarAfferents.cs) die in den letzten drei Millisekunden ausgesandten Impulse. Bei lückenloser Messung kommen sie in den nächsten 125 ms an. Eine Lücke beendet den Vergleich. Die [Anzeige](src/CareReading.cs) stellt die ursprüngliche Schätzung erst nach Ablauf des Intervalls den erfassten Kosten gegenüber.
+
+Das [Kostenmodell](src/HeatWaterBalance.cs) veranschlagt je 1 Einheit pro Aussendung, 2 pro Ankunft und 0,5 pro Impuls eines nachgeschalteten Neurons. Es beginnt mit dem Dreifachen der [erwarteten Aussendungen](#wann-zählen-jüngere-erfahrungen-mehr) und addiert zweimal die Zahl der bereits ankommenden Impulse. Die mittlere Korrektur lernt es aus früheren Ereignissen mit gleichem Druckmuster. Sie berücksichtigt nachgeschaltete Neuronen und zieht die Ankunftskosten der am Ende noch unterwegs befindlichen Impulse ab. Die Schätzung verbraucht keine Reserven.
+
+| Mittlerer absoluter Fehler in relativen Einheiten | Bisherige mittlere Kosten | Nur Aussendungen | Mit ankommenden Impulsen | Mit gelernter Korrektur |
+|---|---:|---:|---:|---:|
+| Stabile Beziehung zwischen den Füßen | 58,66 | 16,01 | 14,24 | 14,29 |
+| Ein Wechsel | 58,66 | 51,12 | 51,12 | 49,82 |
+| Wechsel alle vier Ereignisse | 58,66 | 60,98 | 60,98 | 61,00 |
+| Nur der Fuß mit wechselnder Last liefert den Hinweis | 65,90 | 12,50 | 9,50 | 0,17 |
+
+[Mit `-ExpectedDemand`](tests/Measure-ToeSequence.ps1) für den Fuß mit wechselnder Last bei Ereignis 17–32 und 25 ms Abtastabstand reproduzierbar. In der letzten Zeile kostete Ereignis 17 bei 39 Aussendungen, 42 Ankünften und 19 nachgeschalteten Impulsen 132,5 Einheiten. Die Schätzung lag bei 132,69. Bei 1 ms Abtastabstand war an diesem Fuß zu Beginn kein Impuls mehr unterwegs. Die Lage des Messfensters spielt eine Rolle.
+
+[Experimente an Axonen im Hippocampus von Ratten](https://pubmed.ncbi.nlm.nih.gov/19745156/) untersuchten Ionenströme während eines Aktionspotenzials. Die Kosten pro Impuls sind Modellannahmen. [Wärme und Wasser](research.de.md#wenn-beide-speicher-wieder-voll-sind) berechnen wir weiterhin aus den tatsächlich aufgetretenen Modellereignissen. [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Kapitel 9](https://ereader.perlego.com/1/book/1812692/15) gaben Anregungen zur Variation der Beziehungen zwischen Hinweisen. Sie liefern keine physiologischen Konstanten.
+
 ## Wann zählen jüngere Erfahrungen mehr?
 
 Beim [Vergleich zweier Auswertungen](#wie-lange-zählt-ein-früheres-druckmuster) halfen jüngere Erfahrungen nach einem Wechsel. Bei häufigen Wechseln stieg der Fehler. Die [neue Schätzung](src/ToeSequence.cs) lernt, wie sie beide Vorhersagen für die nächsten 125 ms gewichten soll.

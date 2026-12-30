@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Die Kosten beginnen vor der Vorhersage
+
+Drei Impulse hatten den Fuß bereits verlassen. Sie kamen erst im nächsten Zeitfenster von 125 ms an. Die [neue Schätzung](biology.de.md#welche-impulse-waren-schon-unterwegs) berücksichtigt diese Kosten im Voraus und lernt die übrige Korrektur aus früheren Beobachtungen. In einer künstlichen Folge schnitt der einfache Mittelwert besser ab.
+
+Auch [ein scheinbar sicherer Durchgang](research.de.md#die-fehlende-millisekunde) hing von der Zeitmessung ab. Zunächst ließen wir für jede Meldung nur 0 oder 2 ms Verzögerung zu. Die zusätzliche Möglichkeit von 1 ms änderte das Ergebnis. Alle Rechnungen liefen in einer separaten Kopie. Sie steuern weder Flug noch Fressen oder Aufmerksamkeit.
+
 ## 30. Dezember 2026 · Ein Fehler kann die nächste Vorhersage ändern
 
 Beim 17. Ereignis erwartete das Modell etwa 49 neue Impulse von einem Fuß und erhielt 84. [Wie viel Gewicht soll die jüngste Erfahrung bekommen?](biology.de.md#wann-zählen-jüngere-erfahrungen-mehr) Die öffentliche Version lernt das Gewicht aus früheren Vorhersagefehlern. Beim 19. Ereignis lag die Schätzung um 36 Impulse zu hoch. Eine überraschende Beobachtung kann also zu einem weiteren Fehler führen.

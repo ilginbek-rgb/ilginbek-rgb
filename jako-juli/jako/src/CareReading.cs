@@ -356,12 +356,16 @@ namespace Tunek
             if(!pads.LastDemand.HasValue)return "";
             var last=pads.LastDemand.Value;
             var a=last.Left;var b=last.Right;
+            var forecast=pads.Work.Last;
+            string expected=forecast.HasValue&&forecast.Value.Known?string.Format(Tr,
+                "\nAralık başında beklenen maliyet {0:0.#} / {1:0.#} birim",
+                forecast.Value.Left.Expected,forecast.Value.Right.Expected):"";
             return string.Format(Tr,
                 "\nSon tamamlanan 125 ms · {0} ms önce bitti · Sol / sağ"+
                 "\nYeni atım {1} / {2} · Önceden yola çıkan {3} / {4} · Sonda iletimde {5} / {6}"+
                 "\nGöreli duyu maliyeti {7:0.#} / {8:0.#} birim",
                 pads.ElapsedMs-last.EndMs,a.Emitted,b.Emitted,a.CarriedIn,b.CarriedIn,
-                a.InTransit,b.InTransit,a.Cost(1,2,.5),b.Cost(1,2,.5));
+                a.InTransit,b.InTransit,a.Cost(1,2,.5),b.Cost(1,2,.5))+expected;
         }
         internal static string ChangeLine(ToeSequence.ChangeForecast changes){
             if(changes.Scored==0)return "";

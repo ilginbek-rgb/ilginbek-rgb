@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi sinyaller zaten yoldaydı?
+
+[Ölçümün sonunda](src/PlantarAfferents.cs) duyu ağı son üç milisaniyede yola çıkan atımları sayıyor. Akış sürerse bu atımlar sonraki 125 ms içinde ulaşacak. Akış kesilirse karşılaştırma iptal ediliyor. [Panel](src/CareReading.cs) ancak süre dolduktan sonra ilk tahminle gerçekleşen maliyeti yan yana gösteriyor.
+
+[Maliyet hesabında](src/HeatWaterBalance.cs) her yeni atım 1, varış 2, ara nöron atımı 0,5 birim. Başlangıç değeri [beklenen yeni atım sayısının](#yakın-geçmiş-ne-zaman-daha-ağır-basıyor) üç katı. Buna zaten yolda olan atımların sayısının iki katı ekleniyor. Model aynı basınç örüntüsüyle tamamlanan eski olaylardan ortalama bir düzeltme öğreniyor. Düzeltme ara nöronların maliyetini ekliyor ve süre sonunda hâlâ yolda olan atımların varış maliyetini düşüyor. Tahmin enerji depolarından harcama yapmıyor.
+
+| Göreli birimle ortalama mutlak hata | Geçmiş maliyet ortalaması | Yalnızca yeni atımlar | Yoldakiler dahil | Öğrenilen düzeltmeyle |
+|---|---:|---:|---:|---:|
+| İki ayak arasında sabit ilişki | 58,66 | 16,01 | 14,24 | 14,29 |
+| Tek değişim | 58,66 | 51,12 | 51,12 | 49,82 |
+| Dört olayda bir değişim | 58,66 | 60,98 | 60,98 | 61,00 |
+| İpucu yalnızca yükü değişen ayakta | 65,90 | 12,50 | 9,50 | 0,17 |
+
+Tablo [`-ExpectedDemand`](tests/Measure-ToeSequence.ps1) çıktısında 25 ms arayla örneklenen dizilerin 17–32. olaylarını ve yükü değişen ayağı kapsıyor. Son satırın 17. olayında 39 yeni atım, 42 varış ve 19 ara nöron atımı toplam 132,5 birim tuttu. Tahmin 132,69’du. Örnekleme aralığı 1 ms olduğunda bu ayakta tahmin başlarken yolda atım yoktu. Ölçüm aralığının nerede başladığı sonucu etkiliyor.
+
+[Sıçan hipokampusundaki aksonlarda](https://pubmed.ncbi.nlm.nih.gov/19745156/) atım sırasındaki iyon akımları incelendi. Birim maliyetler bizim varsayımımız. [Isı ve su hesabı](research.tr.md#depolar-dolduktan-sonra) modelde gerçekleşen olaylara dayanıyor. [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [kitabın 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ipuçları arasındaki ilişkileri nasıl değiştirebileceğimize fikir verdi. Bu kaynaklardan fizyolojik sabit çıkarmadık.
+
 ## Yakın geçmiş ne zaman daha ağır basıyor?
 
 [Önceki karşılaştırmada](#eski-bir-basınç-örüntüsünün-etkisi-ne-kadar-sürmeli) yakın geçmişe ağırlık vermek tek değişimden sonra işe yaradı. İlişki sık sık tersine döndüğünde ise hata arttı. [Yeni hesap](src/ToeSequence.cs) önümüzdeki 125 ms için yapılan iki tahmini hangi oranda birleştireceğini öğreniyor.

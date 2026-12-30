@@ -389,6 +389,7 @@ namespace Tunek
         internal readonly ToeSequence.AcrossFeet Opposite=new ToeSequence.AcrossFeet();
         internal readonly ToeSequence.ChangeForecast Changes=new ToeSequence.ChangeForecast();
         ToeSequence.ChangeForecast.Pair tonicCounts;
+        internal readonly HeatWaterBalance.DemandMemory Work=new HeatWaterBalance.DemandMemory();
         internal HeatWaterBalance.ChangeDemand? LastDemand {get;private set;}
         double start,previous;
         bool valid;
@@ -434,7 +435,7 @@ namespace Tunek
             valid=false;ElapsedMs=0;Generation++;
             incoming=default(HeatWaterBalance.ArrivalTail);openingDebt=0;
             foreach(var sequence in sequences)sequence.Interrupt();
-            Opposite.Interrupt();Changes.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
+            Opposite.Interrupt();Changes.Interrupt();Work.Interrupt();LastDemand=null;tonicCounts=default(ToeSequence.ChangeForecast.Pair);
             Array.Clear(anchor,0,Pads);Array.Clear(strain,0,Pads);Array.Clear(reference,0,Pads);
             Array.Clear(sensors,0,sensors.Length);Array.Clear(relay,0,relay.Length);
             Array.Clear(terminals,0,terminals.Length);Array.Clear(digitTotals,0,digitTotals.Length);
@@ -489,9 +490,13 @@ namespace Tunek
                     // including a deadline in the middle of a sample.
                     if(completed!=Changes.Completed){
                         LastDemand=HeatWaterBalance.ChangeDemand.AtCompletion(this);
+                        Work.Complete(this,LastDemand);
                         completed=Changes.Completed;
                     }
                 }
+                // A prediction can only open at the end of a pressure sample.
+                if(Changes.Pending.HasValue&&!Work.Pending.HasValue)
+                    Work.Open(this,Changes.Pending.Value);
             }
             // Same-time pose corrections replace only the next interval's anchor.
             Array.Copy(pressure,anchor,Pads);previous=now;

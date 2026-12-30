@@ -1911,15 +1911,19 @@ namespace Tunek
         // Two discrete latency states per measurement. A late capture
         // changes its two adjacent intervals with opposite signs. Keep
         // each feasible history paired with its own age and crossing speed.
-        static double[][] JitterGapRows(){
+        static double[][] JitterGapRows(){return DelayCases(false);}
+        static double[][] MiddleGapRows(){return DelayCases(true);}
+        static double[][] DelayCases(bool middle){
+            var corners=middle?JitterGapRows():null;
             var rows=new List<double[]>();
             foreach(var r in ReceiptGapRows()){
                 int compatible=0;
                 double earliest=double.PositiveInfinity,latest=double.NegativeInfinity;
                 double minimum=double.PositiveInfinity,maximum=0;
                 bool contact=false;
-                for(int lags=0;lags<8;lags++){
-                    double a=(lags&1)*2,b=lags&2,c=(lags&4)/2;
+                int radix=middle?3:2,unit=middle?1:2;
+                for(int lags=0;lags<radix*radix*radix;lags++){
+                    double a=unit*(lags%radix),b=unit*(lags/radix%radix),c=unit*(lags/(radix*radix));
                     double h=(r[6]+b-a)/1000,k=(r[7]+c-b)/1000;
                     double t=h+k,scale=t*h*k/2,d=r[8],step=r[2],u=r[4],w=r[3];
                     double low=Math.Max(Math.Max(0,r[5]-step/2),(t*(u-step/2)-h*(w+step/2)+scale*(d-400))/k);
@@ -1938,14 +1942,45 @@ namespace Tunek
                     minimum=Math.Min(minimum,slow);maximum=Math.Max(maximum,fast);
                 }
                 // The two constant delay histories must still be possible.
-                if((compatible&129)!=129)throw new Exception("Missing constant latency");
+                int required=middle?1|(1<<13)|(1<<26):129;
+                if((compatible&required)!=required)throw new Exception("Missing constant latency");
                 int kind=contact?0:latest<=0?1:earliest<=0?2:latest<=10?3:earliest>10?4:5;
-                rows.Add(new[]{r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[13],r[14],
-                    compatible,r[18],kind,earliest,latest,minimum,maximum});
+                var record=new[]{r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[13],r[14],
+                    compatible,r[18],kind,earliest,latest,minimum,maximum};
+                if(middle){
+                    var original=corners[rows.Count];record[12]=original[13];
+                    Array.Resize(ref record,22);
+                    Array.Copy(original,14,record,18,4);
+                }
+                rows.Add(record);
             }
             return rows.ToArray();
         }
+        static void MiddleGapChecks(){
+            var rows=MiddleGapRows();
+            int feasible=0,broader=0,changed=0,kept=0,widerSpeed=0;
+            foreach(var r in rows){
+                for(int i=0;i<27;i++)if(((int)r[11]&(1<<i))!=0)feasible++;
+                if(r[14]>r[18]+1e-8||r[15]<r[19]-1e-8||r[16]>r[20]+1e-8||r[17]<r[21]-1e-8)
+                    throw new Exception("Middle lag lost an endpoint");
+                if(r[14]<r[18]-1e-8||r[15]>r[19]+1e-8)broader++;
+                if(r[12]!=r[13]){
+                    if(r[12]!=3||r[13]!=5||r[9]!=5||r[15]<=10||r[19]>10)
+                        throw new Exception("Unexpected jitter change");
+                    changed++;
+                }
+                if(r[13]==3){
+                    kept++;
+                    if(r[16]<r[20]-1e-8||r[17]>r[21]+1e-8)widerSpeed++;
+                }
+            }
+            Check(rows.Length==43200&&feasible==1088460&&broader==9420,
+                "Ölçüm gecikmesinin ara değeri, yalnızca uç değerlerle hesaplanan geçiş aralığını genişletebiliyor");
+            Check(changed==30&&kept==4770&&widerSpeed==1910,
+                "Orta gecikmeyle otuz geçişte süre aşımı mümkün, kesin kalanlarda da hız aralığı değişebiliyor");
+        }
         static void JitterGapChecks(){
+            MiddleGapChecks();
             var rows=JitterGapRows();int[] totals=new int[6];int excluded=0,passed=0,late=0;
             foreach(var r in rows){
                 int before=(int)r[12],kind=(int)r[13];totals[kind]++;

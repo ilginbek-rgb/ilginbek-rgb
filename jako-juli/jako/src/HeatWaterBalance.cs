@@ -526,6 +526,62 @@ namespace Tunek
                 return new ChangeDemand{Left=left.Value,Right=right.Value,EndMs=pads.ElapsedMs};
             }
         }
+        // Relative work in one forecast window. This uses the panel's
+        // illustrative prices (1 per emission, 2 per arrival, .5 per relay).
+        // No debit to a reserve and no change to the observed signal stream.
+        internal sealed class DemandMemory {
+            internal struct FootEstimate {
+                internal int Incoming;
+                internal double Baseline,EmissionOnly,Expected;
+                internal double WithIncoming {get{return EmissionOnly+2*Incoming;}}
+            }
+            internal struct Estimate {
+                internal long Generation,Start;
+                internal int Mask;
+                internal bool Known;
+                internal FootEstimate Left,Right;
+            }
+            struct Context {
+                internal long Count;
+                double mean,residual;
+                internal FootEstimate Predict(PlantarAfferents pads,int foot,double emitted){
+                    int incoming=0;
+                    for(int i=0;i<PlantarAfferents.DelayMs;i++)for(int c=0;c<3;c++)
+                        incoming+=pads.RawFoot(pads.ElapsedMs-i,foot,c).Emitted;
+                    return new FootEstimate{Incoming=incoming,Baseline=mean,EmissionOnly=3*emitted,
+                        Expected=2*incoming+Math.Max(0,3*emitted+residual)};
+                }
+                internal void Learn(FootDemand bill){
+                    Count++;
+                    mean+=(bill.Cost(1,2,.5)-mean)/Count;
+                    // Arrivals = carried in + new emissions - still in transit.
+                    // Estimate the two terms not known at the opening.
+                    residual+=(.5*bill.Relayed-2*bill.InTransit-residual)/Count;
+                }
+            }
+            readonly Context[] history=new Context[32];
+            internal Estimate? Pending {get;private set;}
+            internal Estimate? Last {get;private set;}
+            internal void Interrupt(){Pending=Last=null;}
+            internal void Open(PlantarAfferents pads,ToeSequence.ChangeForecast.Estimate forecast){
+                if(pads.ElapsedMs<PlantarAfferents.DelayMs)return;
+                int key=2*forecast.Mask;var counts=forecast.Combined;
+                Pending=new Estimate{Generation=pads.Generation,Start=pads.ElapsedMs,Mask=forecast.Mask,
+                    Known=forecast.Known&&history[key].Count>0,
+                    Left=history[key].Predict(pads,0,counts.Left),
+                    Right=history[key+1].Predict(pads,1,counts.Right)};
+            }
+            internal void Complete(PlantarAfferents pads,ChangeDemand? measured){
+                var frozen=Pending;Pending=Last=null;
+                if(!frozen.HasValue||!measured.HasValue)return;
+                var p=frozen.Value;var bill=measured.Value;
+                if(p.Generation!=pads.Generation||bill.EndMs-p.Start!=ToeSequence.HorizonMs||
+                    p.Left.Incoming!=bill.Left.CarriedIn||p.Right.Incoming!=bill.Right.CarriedIn)return;
+                Last=p;
+                history[2*p.Mask].Learn(bill.Left);
+                history[2*p.Mask+1].Learn(bill.Right);
+            }
+        }
         internal static FootDemand? ForecastDemand(PlantarAfferents pads,long generation,long opening,int foot){
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(pads==null||generation!=pads.Generation||opening<0||

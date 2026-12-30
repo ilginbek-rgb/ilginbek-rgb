@@ -762,7 +762,8 @@ namespace Tunek
         static double[][] PairedDemandRows(){return DemandHistory(false);}
         static double[][] RecentDemandRows(){return DemandHistory(true);}
         static double[][] CombinedDemandRows(){return DemandHistory(true,true);}
-        static double[][] DemandHistory(bool recovery,bool compare=false){
+        static double[][] ExpectedDemandRows(){return DemandHistory(true,true,true);}
+        static double[][] DemandHistory(bool recovery,bool compare=false,bool estimate=false){
             var lag=new HeatWaterBalance.RespiratoryLag(.1875,600);
             var rows=new List<double[]>();
             foreach(int step in new[]{1,25})foreach(bool repeat in new[]{false,true})
@@ -777,6 +778,7 @@ namespace Tunek
                     double held=high?.75:.50,initial=raised?.40:.25,finish=increase?.90:.10;
                     var series=BreathingFeet(pads,600);var input=new double[PlantarAfferents.Pads];
                     var frozen=default(ToeSequence.ChangeForecast.Estimate?);
+                    var work=default(HeatWaterBalance.DemandMemory.Estimate?);
                     for(int t=0;t<=600;t+=step){
                         for(int k=0;k<3;k++){
                             input[k+side*GripMemory.Pads]=held;
@@ -786,7 +788,7 @@ namespace Tunek
                         double now=t*.001;
                         pads.Observe(now,input);
                         if(repeat)pads.Observe(now,input);
-                        if(t==350)frozen=m.Pending;
+                        if(t==350){frozen=m.Pending;work=pads.Work.Pending;}
                         if(t>0&&t%100==0)series.Read(now);
                     }
                     var end=series.Read(.60);var body=end.Body;
@@ -846,12 +848,71 @@ namespace Tunek
                             !NearToe(row[41],row[52]+.00075*(1200-full)-2*released))
                             throw new Exception("Recovery after top up");
                     }
+                    if(estimate){
+                        var fixedCost=work.Value;
+                        var u=side==0?fixedCost.Left:fixedCost.Right;
+                        var v=side==0?fixedCost.Right:fixedCost.Left;
+                        if(!pads.Work.Last.Equals(work)||pads.Work.Pending.HasValue||fixedCost.Mask!=p.Mask||
+                            fixedCost.Start+125!=bill.EndMs||fixedCost.Generation!=pads.Generation||
+                            u.Incoming!=a.CarriedIn||v.Incoming!=b.CarriedIn||fixedCost.Known!=(i>0)||
+                            CareReading.DemandLine(pads).Contains("beklenen maliyet")!=(i>0))
+                            throw new Exception("Expected work chronology");
+                        Array.Resize(ref row,67);
+                        row[55]=u.Incoming;row[56]=a.InTransit;row[57]=a.Relayed;row[58]=b.Relayed;
+                        row[59]=u.Baseline;row[60]=v.Baseline;
+                        row[61]=u.EmissionOnly;row[62]=v.EmissionOnly;
+                        row[63]=u.WithIncoming;row[64]=v.WithIncoming;
+                        row[65]=u.Expected;row[66]=v.Expected;
+                    }
                     rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void ExpectedDemandChecks(){
+            var rows=ExpectedDemandRows();int carry=0,depart=0;double missing=0,known=0;
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int begin=i-i%32;
+                for(int f=0;f<2;f++){
+                    double incoming=r[f==0?55:19],outgoing=r[f==0?56:20];
+                    if(!NearToe(3*r[15+f]+2*(incoming-outgoing)+.5*r[57+f],r[17+f]))
+                        throw new Exception("Charge identity");
+                    if(incoming>0)carry++;
+                    if(outgoing>0)depart++;
+                    if(i==begin)continue;
+                    double prior=0,extra=0;
+                    for(int j=begin;j<i;j++){
+                        var a=rows[j];
+                        prior+=a[17+f];
+                        extra+=a[17+f]-3*a[15+f]-2*a[f==0?55:19];
+                    }
+                    if(!NearToe(r[59+f],prior/(i-begin))||!NearToe(r[61+f],3*r[46+f])||
+                        !NearToe(r[63+f],r[61+f]+2*incoming)||
+                        !NearToe(r[65+f],Math.Max(2*incoming,r[63+f]+extra/(i-begin))))
+                        throw new Exception("Future cost leak");
+                }
+                for(int j=55;j<67;j++)if(!NearToe(r[j],rows[i%128+i/512*512][j]))
+                    throw new Exception("Cost symmetry");
+                if(i>=112&&i<128){
+                    missing+=Math.Abs(r[62]-r[18]);known+=Math.Abs(r[66]-r[18]);
+                }
+            }
+            Check(rows.Length==1024&&carry>0&&depart>0&&rows[512][19]==3&&rows[0][19]==0,
+                "Ölçüm kapanırken yoldaki sinyallerin sonraki maliyeti, gelecek basıncı okumadan ayrılıyor");
+            Check(Math.Abs(missing/16-9.750236435)<1e-8&&Math.Abs(known/16-.613459721)<1e-8,
+                "Aynı örüntünün eski iletim ve ara nöron hataları yalnızca bir sonraki tahmine katılıyor");
+            var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            for(int t=0;t<=420;t++){
+                input[0]=input[1]=input[2]=.25+.25*Life.Unit((t-300)/25.0);
+                pads.Observe(t*.001,input);
+            }
+            if(!pads.Work.Pending.HasValue)throw new Exception("No cost prediction");
+            pads.Clear();
+            Check(!pads.Work.Pending.HasValue&&!pads.Work.Last.HasValue&&pads.Changes.Completed==0,
+                "Kesilen tahmin son maliyet olarak saklanmıyor");
+        }
         static void CombinedDemandChecks(){
+            ExpectedDemandChecks();
             var rows=CombinedDemandRows();
             int different=0;
             for(int i=0;i<rows.Length;i++){

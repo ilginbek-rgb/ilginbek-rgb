@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="318" viewBox="0 0 968 318" role="img" aria-labelledby="heading">
+  <title id="heading">Crossing window in milliseconds. Adding a possible one-millisecond lag moves the latest crossing past ten milliseconds.</title>
+  <rect width="968" height="318" fill="#faf8f3" rx="18"/>
+  <g font-family="Arial, sans-serif" font-size="18" fill="#15354b">
+    <rect x="790" y="46" width="118" height="216" rx="4" fill="#fae1d7"/>
+    <path d="M130 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="130" y="291" text-anchor="middle" font-size="18" fill="#1a4160">4</text>
+    <path d="M240 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="240" y="291" text-anchor="middle" font-size="18" fill="#1a4160">5</text>
+    <path d="M350 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="350" y="291" text-anchor="middle" font-size="18" fill="#1a4160">6</text>
+    <path d="M460 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="460" y="291" text-anchor="middle" font-size="18" fill="#1a4160">7</text>
+    <path d="M570 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="570" y="291" text-anchor="middle" font-size="18" fill="#1a4160">8</text>
+    <path d="M680 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="680" y="291" text-anchor="middle" font-size="18" fill="#1a4160">9</text>
+    <path d="M790 46V262" stroke="#9c3924" stroke-width="2"/>
+    <text x="790" y="291" text-anchor="middle" font-size="18" fill="#9c3924" font-weight="bold">10</text>
+    <path d="M900 46V262" stroke="#d5d9d4" stroke-width="1"/>
+    <text x="900" y="291" text-anchor="middle" font-size="18" fill="#1a4160">11</text>
+    <text x="790" y="31" text-anchor="middle" font-size="19" fill="#9c3924" font-weight="bold">10 ms</text>
+    <text x="105" y="115" text-anchor="end" font-size="20" fill="#1a4160" font-weight="bold">0 · 2</text>
+    <path d="M226.25 109H780.72" fill="none" stroke="#1a4160" stroke-width="8"/>
+    <text x="226.25" y="86" text-anchor="middle" font-size="20" fill="#1a4160" font-weight="bold">4.875</text>
+    <circle cx="226.25" cy="109" r="7" stroke="#1a4160" stroke-width="4" fill="#fff"/>
+    <text x="756.72" y="86" text-anchor="middle" font-size="20" fill="#1a4160" font-weight="bold">9.916</text>
+    <circle cx="780.72" cy="109" r="7" stroke="#1a4160" stroke-width="4" fill="#fff"/>
+    <text x="105" y="220" text-anchor="end" font-size="20" fill="#006459" font-weight="bold">0 · 1 · 2</text>
+    <path d="M174.72 214H839.12" fill="none" stroke="#006459" stroke-width="8"/>
+    <path d="M790 214H839.12" stroke="#9c3924" stroke-width="8"/>
+    <text x="174.72" y="191" text-anchor="middle" font-size="20" fill="#006459" font-weight="bold">4.407</text>
+    <circle cx="174.72" cy="214" r="7" stroke="#006459" stroke-width="4" fill="#fff"/>
+    <text x="839.12" y="191" text-anchor="middle" font-size="20" fill="#9c3924" font-weight="bold">10.447</text>
+    <circle cx="839.12" cy="214" r="7" stroke="#9c3924" stroke-width="4" fill="#fff"/>
+  </g>
+</svg>

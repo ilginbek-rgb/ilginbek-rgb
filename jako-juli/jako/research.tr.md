@@ -14,6 +14,16 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eksik bir milisaniye
+
+Çeyrek piksellik bir ızgarada dalın uzaklığı sırasıyla 28,5, 13,75 ve 4,75 piksel olarak bildiriliyor. Bildirim aralıkları 40 ve 25 ms. Son bildirimin yaşını 5 ± 0,5 ms, yavaşlamayı 200 ± 400 piksel/sn² varsayalım. Çizginin önümüzdeki 10 ms içinde geçileceğinden emin olabilir miyiz?
+
+![İki gecikme değeriyle 4,875–9,916 ms olan geçiş aralığı üçüncü değer eklendiğinde 4,407–10,447 ms oluyor.](middle-delay.svg)
+
+Soldaki sayılar her bildirimin olası gecikmelerini milisaniye olarak gösteriyor. Yalnızca 0 ve 2 ms için yanıt evetti. Gecikme sırasıyla 2, 1 ve 0 ms olabildiğinde ölçümler arasında 41 ve 26 ms geçmiş olabilir. Bu durumda en geç geçiş zamanı 10 ms sınırını aşıyor.
+
+[27 olasılığı hesaba katmak](tests/ReturnedRailChecks.cs) 43.200 yapay örneğin 9.420’sinde olası geçiş aralığını genişletti. Kesin geçiş sayısı 4.800’den 4.770’e indi. Değişen 30 örneğin hepsinde aynı mesafeler bildirilmişti. [`-MiddleGap`](tests/Measure-SupportEdge.ps1) çıktısındaki `FeasibleMask` alanında `a + 3b + 9c` numaralı bit, en yeni ölçümden en eskiye *a*, *b*, *c* milisaniyelik gecikmelerin verilerle uyumunu gösteriyor. Kesirli gecikmeler henüz incelenmedi. [Sevda papağanlarında](https://pubmed.ncbi.nlm.nih.gov/40260591/) hareketli tüneğe iniş ölçüldü. Buradaki hesap yalnızca çizginin geçileceği anı ele alıyor.
+
 ## Depolar dolduktan sonra
 
 [İki basınç dizisinde](#aynı-su-dengesi-farklı-toparlanma) 600. ms’den sonra yeni atım üretilmedi. Daha önce yola çıkan sinyallerin iletimi sürdü. Enerji depoları 821. ve 1.008. ms’de doldu. Bu anlarda solunumla kaybedilmesi beklenen ek su hâlâ 0,03899 ve 0,04155 mg/kg idi.

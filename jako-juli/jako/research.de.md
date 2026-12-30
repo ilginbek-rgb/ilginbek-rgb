@@ -14,6 +14,16 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die fehlende Millisekunde
+
+Auf einem Viertelpixelraster ergeben sich für einen Ast nacheinander Abstände von 28,5, 13,75 und 4,75 Pixeln. Die Meldungen liegen zuerst 40 und dann 25 ms auseinander. Wir nehmen ein Alter von 5 ± 0,5 ms und eine Verzögerung von 200 ± 400 px/s² an. Wird die Linie sicher innerhalb der nächsten 10 ms überquert?
+
+![Zeitfenster bei zwei möglichen Verzögerungen von 4,875 bis 9,916 ms, bei dreien von 4,407 bis 10,447 ms.](middle-delay.svg)
+
+Links stehen die möglichen Laufzeiten jeder Meldung in ms. Mit 0 und 2 war die Antwort ja. Bei Laufzeiten von 2, 1 und 0 ms in zeitlicher Reihenfolge können die Messungen 41 und 26 ms auseinanderliegen. Der späteste Durchgang fällt damit aus dem Zeitfenster.
+
+[Die Prüfung von 27 Kombinationen](tests/ReturnedRailChecks.cs) erweiterte die Zeitspanne in 9.420 von 43.200 künstlichen Fällen. Die Zahl der sicheren Durchgänge sank von 4.800 auf 4.770. Alle 30 Änderungen betrafen dieselben gemeldeten Abstände. Bei [`-MiddleGap`](tests/Measure-SupportEdge.ps1) steht Bit `a + 3b + 9c` in `FeasibleMask` für einen möglichen Verlauf mit den Laufzeiten *a*, *b*, *c* von der neuesten bis zur ältesten Meldung in ms. Bruchteile einer Millisekunde bleiben offen. [Die Studie an Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) betrachtete Landungen auf beweglichen Stangen. Unsere Rechnung erfasst den Zeitpunkt eines Liniendurchgangs.
+
 ## Wenn beide Speicher wieder voll sind
 
 In den [zwei Druckfolgen](#gleiche-wasserbilanz-unterschiedliche-erholung) entstanden ab 600 ms keine neuen Impulse. Frühere Signale durften noch ankommen. Bei 821 und 1.008 ms waren die Energiespeicher wieder voll. Zu diesen Zeitpunkten standen noch 0,03899 und 0,04155 mg/kg zusätzlicher Wasserverlust über die Atmung aus.

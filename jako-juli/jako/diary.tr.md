@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Tahminden önce yola çıkan üç sinyal
+
+Ayaktan çıkan üç sinyal, yeni tahmin yapılırken hâlâ yoldaydı. Üçü de sonraki 125 ms içinde ulaştı. [Yeni hesap](biology.tr.md#hangi-sinyaller-zaten-yoldaydı) bu maliyeti baştan hesaba katıyor. Geri kalan düzeltmeyi önceki gözlemlerden öğreniyor. Yapay dizilerin birinde basit ortalama yine daha iyi sonuç verdi.
+
+Dal ölçümlerinin programa ya hemen ya da 2 ms sonra ulaştığını varsaydığımızda [bir geçiş kesin görünüyordu](research.tr.md#eksik-bir-milisaniye). Gecikmenin 1 ms olabilmesi de hesaba katılınca sonuç değişti. Bunları ayrı bir derlemede inceledik. Bu tahminler uçuşu, beslenmeyi veya dikkati yönlendirmiyor.
+
 ## 30 Aralık 2026 · Bir hata sonraki tahmini değiştirebilir
 
 Model 17. olayda bir ayaktan yaklaşık 49 yeni atım bekledi, 84 atım geldi. [Yakın geçmişe ne kadar güvenmeli?](biology.tr.md#yakın-geçmiş-ne-zaman-daha-ağır-basıyor) Açık kaynak sürüm artık bu ağırlığı önceki tahmin hatalarından öğreniyor. 19. olayda bu kez 36 atım fazla tahmin etti. Beklenmedik bir sonuçtan ders çıkarmak yeni bir hataya da yol açabiliyor.

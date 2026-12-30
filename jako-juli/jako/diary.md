@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · The next window already has a cost
+
+Three impulses had left the foot before a forecast began. Their arrival fell inside the next 125 ms. The [new estimate](biology.md#what-was-already-on-the-way) counts that part in advance and learns the remaining adjustment from earlier observations. In one synthetic sequence a simple average still won.
+
+We also found [a crossing that looked certain](research.md#the-missing-millisecond) when measurements could arrive immediately or two milliseconds late. Allowing a delay of one millisecond changed the answer. These results come from an isolated build. Neither prediction controls flight, feeding or attention.
+
 ## 30 December 2026 · A mistake can change the next prediction
 
 On event 17 the model expected about 49 new impulses from one foot and received 84. [How much should it trust recent experience?](biology.md#when-should-recent-experience-count-more) The public build now learns that weight from errors in earlier forecasts. On event 19 the new forecast overshot by 36 impulses. Learning from a surprise takes time and can lead to another error.

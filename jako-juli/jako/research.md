@@ -14,6 +14,16 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The missing millisecond
+
+A branch appears 28.5, 13.75 and 4.75 pixels away, on a quarter-pixel grid. Reports are 40 then 25 ms apart. Assume an age of 5 ± 0.5 ms and slowing of 200 ± 400 px/s². Can we guarantee the line will be crossed in the next 10 ms?
+
+![Crossing window with two possible delays, 4.875 to 9.916 ms. With three, 4.407 to 10.447 ms.](middle-delay.svg)
+
+The left labels give the possible delays in ms for each report. With only 0 and 2, the answer was yes. Delays of 2, 1 and 0 ms in chronological order allow measurement intervals of 41 and 26 ms. The latest crossing now falls outside the window.
+
+[Checking 27 combinations](tests/ReturnedRailChecks.cs) widened the time range in 9,420 of 43,200 synthetic cases. The count of guaranteed crossings fell from 4,800 to 4,770. All 30 changes used the same reported distances. In [`-MiddleGap`](tests/Measure-SupportEdge.ps1), bit `a + 3b + 9c` of `FeasibleMask` denotes a compatible history with delays *a*, *b*, *c* from newest to oldest in ms. Intermediate fractions remain open. [Research on lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) studied actual landings on moving supports. Our calculation covers the timing of a line crossing.
+
 ## After both stores refill
 
 [The two pressure traces](#equal-water-balance-different-recovery) stopped producing new impulses at 600 ms. We let earlier signals finish travelling. Energy stores filled at 821 and 1,008 ms. At those instants, 0.03899 and 0.04155 mg/kg of additional respiratory water loss were still pending.
