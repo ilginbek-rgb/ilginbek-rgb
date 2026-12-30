@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A glimpse and a second look
+
+A sound recurs. One object appears twice in a row. A second flickers into view just once. Could the first observation still teach Jako anything? We now keep a separate estimate for the first object and wait until a later encounter settles both results before comparing predictions.
+
+[The extra evidence helped](research.md#can-one-clear-result-help-on-the-next-visit) on all 63 comparisons when the association stayed constant. When it switched every eight encounters, it hurt on 17 of 63. Both runs used synthetic inputs. We also [paired the two speed limits](biology.md#two-approach-speeds-for-the-same-branch) of each simulated landing to see how much the timing of a foot signal can change. Neither comparison controls Jako’s movements.
+
 ## 30 December 2026 · A one millisecond difference
 
 Two simulated contacts were identical through 17 ms. At 18 ms we changed the load on two small areas of a toe from **0.463** in one replay to **0.464** in the other. The first rising pressure response came at 22 ms in one case and 21 ms in the other.

@@ -353,6 +353,11 @@ namespace Tunek
                 "\nTers ilişkiyi ayrı dönüşlerdeki tutarlılığına göre ağırlıklandırınca hata {8:0.0000}.",
                 label,m.TargetWindows,m.TargetError,m.SharedError,m.AdaptiveError,m.AdaptiveContrasts,
                 m.SignedError,m.OpposingWindows,m.CoherentError);
+            if(m.PartialUpdates>0)note+=string.Format(Tr,
+                "\n{0} · Kısmi görüşte {1} sözcük–hedef bağı için {2} ek gözlem.",label,m.PartialLinks,m.PartialUpdates);
+            if(m.Rechecked>0)note+=string.Format(Tr,
+                "\nSonraki {0} tam dönüşte tahmin hatası · Yalnız tam görüşle {1:0.0000} · Ek gözlemlerle {2:0.0000}.",
+                m.Rechecked,m.FullOnlyError,m.WithPartialError);
             if(m.Windows==0)return note;
             return note+string.Format(Tr,"\n{0} · {1} gözlem · Son tam gözlemde eski sahnenin ağırlığı {2:0.000}"+
                 "\nGözlem başına hata · Öğrenilen {3:0.000} · Eşit ağırlık {4:0.000} · Sözcüksüz {5:0.000}"+

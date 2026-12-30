@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two approach speeds for the same branch
+
+For each simulated landing we paired the slower and faster limits allowed by a change in relative speed after prediction. We asked whether the first rising pressure relay pulse had occurred by 20 ms. Some limits may be unreachable.
+
+| Load duration | Both limits | Faster only | Slower only | Neither | More heat but lower partial signal cost at the faster limit |
+|---|---:|---:|---:|---:|---:|
+| 8 ms | 3,220 | 1,550 | 0 | 0 | 190 |
+| 16 ms | 0 | 1,740 | 0 | 3,030 | 350 |
+| 32 ms | 0 | 0 | 0 | 4,770 | 0 |
+
+[Reproduce the pairs](tests/Measure-PerchEndpoints.ps1) with `-ChecksFolder` pointing to an isolated test build. Each row covers 4,770 pairs. The last column is a separate comparison. A faster impact can move a pulse outside the times sampled for the partial cost. It tells us nothing about savings over a whole landing.
+
+For relative speed *v* in m/s the model assigns *v²/16* J/kg of heat and *v²/32* mg/kg as a cooling water equivalent. These are assumptions. Water use is unmeasured. [Roderick and colleagues](https://pubmed.ncbi.nlm.nih.gov/31385573/) documented surface-dependent foot and claw movements in Pacific parrotlets. The pulse times and energy factors here have no such calibration for African greys.
+
 ## When does the next pressure reading matter?
 
 A signal emitted in the next millisecond can reach a relay three milliseconds later. Before taking that measurement, the [sensor model](src/PlantarAfferents.cs) tries the lowest and highest allowed loads on a copy of each pressure sensor. It follows the signals through the existing synapses. Both copies share the same relay state until the fourth step.

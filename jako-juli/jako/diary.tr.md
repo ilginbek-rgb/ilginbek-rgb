@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki nesneden yalnız biri netse
+
+Aynı ses yeniden duyuluyor. Nesnelerden biri iki kare üst üste görünüyor. Diğeri yalnızca bir an beliriyor. İlk nesneden yine de bir şey öğrenilebilir mi? Artık ilk nesne için ayrı bir tahmin tutuyoruz. İki tahmini karşılaştırmak için sonraki bir karşılaşmada iki sonucun da netleşmesini bekliyoruz.
+
+Bağlantı sabit kaldığında [ek gözlem](research.tr.md#tek-bir-net-sonuç-sonraki-tahmine-yardım-eder-mi) 63 karşılaştırmanın tamamında hatayı düşürdü. Bağlantı sekiz karşılaşmada bir tersine dönünce 63 karşılaştırmanın 17’sinde hatayı artırdı. İki seride de yapay veriler kullandık. Ayaktan gelen sinyalin zamanını incelemek için her inişte [iki hız sınırını](biology.tr.md#aynı-dala-iki-yaklaşma-hızı) da karşılaştırdık. Bu hesaplar Jako’nun hareketlerini yönlendirmiyor.
+
 ## 30 Aralık 2026 · Bir milisaniyelik fark
 
 İki yapay temas ilk 17 ms boyunca aynıydı. 18. ms’de bir parmağın iki noktasına bir denemede **0,463**, diğerinde **0,464** yük uyguladık. Basınç artışını ileten hücrenin ilk yanıtı birinde 22. ms’de, diğerinde 21. ms’de geldi.

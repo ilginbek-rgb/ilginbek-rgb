@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tek bir net sonuç sonraki tahmine yardım eder mi?
+
+[Görsel karşılaştırmada](src/SightForecast.cs) bir hedefin doğrulanması için art arda iki karede algılanması gerekiyor. Tek kare belirsiz kalıyor. Değerlendirmeye uygun bir sürede hiç saptanmaması, algılayıcı için olumsuz sonuç sayılıyor. Bundan görüş alanı dışındaki bir nesnenin yok olduğu sonucunu çıkaramayız.
+
+Her ses ve hedef çifti için ikinci tahmin, önceki tam karşılaşmaların bir kopyasıyla başlıyor. Kısmi görüşte **yalnızca sonucu netleşen hedeften** ek kanıt alabiliyor. Ses hesaba katıldığında tahmin değişiyorsa bağlantının ağırlığı güncelleniyor. Belirsiz sonuç o bağlantıyı zayıflatmıyor. Her iki hesap da aynı ortak başlangıç tahminini kullanıyor. [Panel](src/CareReading.cs) görüntü veya ses kaydetmeden oturumun toplamlarını gösteriyor.
+
+Aynı bağlantı sonraki tam karşılaşmada yeniden kullanılıp sesi hesaba katan ve katmayan tahminler ayrıştığında, **öğrenmeden önce** iki hesabı puanlıyoruz. Tahmini değişmeyen hedefi de dahil ederek iki hedefin olasılık hatalarının karelerini ortalıyoruz. Düşük değer daha iyi.
+
+| Bağlantı | Yalnız tam görüş | Ek gözlemle | Hata azaldı | Hata arttı |
+|---|---:|---:|---:|---:|
+| Sabit | 0,15295 | 0,14787 | 63 | 0 |
+| 64. karşılaşmadan sonra tersine döndü | 0,19598 | 0,18146 | 62 | 1 |
+| Sekiz karşılaşmada bir tersine döndü | 0,26555 | 0,26275 | 46 | 17 |
+
+![128 karşılaşmada hata farkı. Son sırada sık değişimlerin ardından hatanın yeniden yükseldiği görülüyor.](visible-pair.svg)
+
+Sıralama tablodakiyle aynı. Her çubuk, ek gözlemle hesaplanan hatadan yalnız tam görüşle hesaplanan hatayı çıkarınca elde edilen farkı gösteriyor. Turkuaz sıfırın altında, turuncu üstünde. Tek değişimin ardından puanlanan ilk karşılaşmada, yani 66. sırada, hata 0,00354 arttı.
+
+[Ayrı bir test derlemesinde](tests/Measure-SightForecast.ps1) `-ResolvedTarget` seçeneğini kullanın. [Hesapta](tests/SightForecastChecks.cs) iki ses sırayla geliyor. Karma serilerde 64 kısmi, 64 tam karşılaşma var. Tam karşılaşmaların biri, ilgili sesin ilk kısmi gözleminden önce geliyor. Yalnız tam görüş olan kontrol serisinde karşılaştırma hiç başlamıyor. Hedefleri yer değiştirmek, başlangıcı geciktirmek ve araya başka bir sahne koymak puanları değiştirmedi. Bu tekrarlar aynı hesabın simetrisini denetliyor. Bağımsız gözlem sayısını artırmıyor.
+
+[Pepperberg’in Alex ile çalışmasında](https://pubmed.ncbi.nlm.nih.gov/16812572/) bir Afrika grisi iki nesnenin ortak veya farklı bir niteliği olup olmadığını bildirebildi. Bu bulgudan yola çıkarak kesin olumsuz sonuçla belirsizliği ayrı tutuyoruz. Burada algılayıcının sonucunu tahmin ediyoruz. Jako’nun yokluk kavramını anladığını buradan çıkaramayız.
+
 ## Dördüncü adımda hangi maliyetlerin sınırını hesaplayabiliriz?
 
 [Hareketli dal karşılaştırmasını](tests/Measure-SupportEdge.ps1) `-Fourth` ile çalıştırın. Yaklaşmanın ilk tahminden sonra değişebildiği 4.770 durumun her birinde bağıl hızın iki sınırını aldık. 16. ms’de veri girişini durdurduk, sınırları hesapladık ve sonra yeni yükü uyguladık. Her satır 9.540 hesaplanmış uç değeri kapsıyor. Bazı hız sınırlarına fiziksel olarak ulaşılamayabilir.

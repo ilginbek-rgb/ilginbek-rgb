@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can one clear result help on the next visit?
+
+In [the comparison](src/SightForecast.cs), two consecutive detections confirm a target. A single glimpse leaves it unresolved. No detection in an eligible window counts as a negative detector result. That tells us little about an object outside the field of view.
+
+For each sound cue and target, a second estimate starts as a copy of the complete history. It can also learn from a partial return **only for a target with a resolved result**. The weight changes only when predictions with and without the cue differ. A missing result cannot age that link. Both estimates use the same common prior. The [readout](src/CareReading.cs) reports session totals without recording images or audio.
+
+On the next complete return involving such a link and distinct predictions, we score both estimates **before** learning. We average squared probability errors over both targets, including the unchanged one. Lower is better.
+
+| Association | Full returns only | Including partial evidence | Lower error | Higher error |
+|---|---:|---:|---:|---:|
+| Stable | 0.15295 | 0.14787 | 63 | 0 |
+| Reversed after 64 | 0.19598 | 0.18146 | 62 | 1 |
+| Reversed every 8 | 0.26555 | 0.26275 | 46 | 17 |
+
+![Change in squared error over 128 encounters. The last row shows repeated losses after switches.](visible-pair.svg)
+
+Rows follow the table. Each bar is the error with extra evidence minus the full-only error. Teal falls below zero and orange rises above it. At encounter 66, the first scored return after the single reversal, the extra evidence raised the error by 0.00354.
+
+Run [the exporter](tests/Measure-SightForecast.ps1) with `-ResolvedTarget` on an isolated test build. The [fixture](tests/SightForecastChecks.cs) alternates two cues. Each mixed series has 64 partial and 64 complete returns. One complete return precedes its cue’s first partial observation. The complete-only control never starts a comparison. Switching target identities, delaying the opening or introducing an intervening scene reproduced the scores. These repeated arrangements check symmetry and do not provide independent observations.
+
+In [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/), a grey parrot reported whether two objects shared or differed in an attribute. This motivated keeping a definite negative separate from uncertainty. Our task measures detector predictions. It cannot establish comprehension of absence.
+
 ## Which costs can we bound at the fourth step?
 
 [Run the moving perch comparison](tests/Measure-SupportEdge.ps1) with `-Fourth`. We took both closing speed limits for each of 4,770 cases in which the approach could change after prediction. We stopped the input at 16 ms, calculated the limits, then supplied the next load. Each row describes 9,540 calculated endpoints. Some speed limits may be unreachable.

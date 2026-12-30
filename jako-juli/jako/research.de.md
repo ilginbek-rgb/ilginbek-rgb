@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Hilft ein einzelnes klares Ergebnis beim nächsten Mal?
+
+Im [Sehmodell](src/SightForecast.cs) bestätigen zwei aufeinanderfolgende Sichtungen ein Ziel. Eine einzelne Sichtung bleibt ungeklärt. Bleibt die Erkennung in einem auswertbaren Zeitfenster ganz aus, zählt das als negatives Ergebnis des Detektors. Über Gegenstände außerhalb des Blickfelds sagt das wenig aus.
+
+Für jedes Paar aus Laut und Ziel beginnt eine zweite Schätzung mit einer Kopie des bisherigen Verlaufs vollständiger Begegnungen. Bei unvollständiger Sicht lernt sie nur für **Ziele mit eindeutigem Ergebnis** dazu. Das Gewicht ändert sich nur, wenn sich die Vorhersagen mit und ohne Laut unterscheiden. Ein ungeklärtes Ergebnis lässt diese Verbindung nicht altern. Beide Schätzungen nutzen denselben gemeinsamen Ausgangswert. Die [Anzeige](src/CareReading.cs) fasst die Sitzung zusammen, ohne Bilder oder Ton zu speichern.
+
+Beim nächsten vollständigen Vergleich mit derselben Verbindung und unterschiedlichen Vorhersagen bewerten wir beide Schätzungen **vor** dem Lernen. Wir mitteln die quadrierten Wahrscheinlichkeitsfehler über beide Ziele, auch wenn eine Vorhersage gleich blieb. Kleinere Werte sind besser.
+
+| Zuordnung | Nur vollständige Sicht | Mit zusätzlichen Beobachtungen | Fehler kleiner | Fehler größer |
+|---|---:|---:|---:|---:|
+| Stabil | 0,15295 | 0,14787 | 63 | 0 |
+| Wechsel nach 64 Begegnungen | 0,19598 | 0,18146 | 62 | 1 |
+| Wechsel alle acht Begegnungen | 0,26555 | 0,26275 | 46 | 17 |
+
+![Änderung des Fehlers über 128 Begegnungen. In der letzten Reihe steigt der Fehler nach Wechseln wiederholt an.](visible-pair.svg)
+
+Die Reihen folgen der Tabelle. Jeder Balken zeigt den Fehler mit zusätzlicher Beobachtung abzüglich des Fehlers bei ausschließlich vollständiger Sicht. Türkis liegt unter null, Orange darüber. Beim ersten Vergleich nach dem einmaligen Wechsel, Begegnung 66, stieg der Fehler um 0,00354.
+
+[Den Export](tests/Measure-SightForecast.ps1) mit `-ResolvedTarget` in einer separaten Testversion ausführen. In der [Testreihe](tests/SightForecastChecks.cs) wechseln sich zwei Laute ab. Jede gemischte Reihe enthält 64 unvollständige und 64 vollständige Begegnungen. Eine vollständige Begegnung liegt vor der ersten unvollständigen Beobachtung ihres Lauts. Bei durchgehend vollständiger Sicht beginnt kein Vergleich. Vertauschte Ziele, ein verzögerter Beginn oder eine eingeschobene Szene ergaben dieselben Werte. Diese Wiederholungen prüfen die Symmetrie und liefern keine unabhängigen Beobachtungen.
+
+In [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) konnte ein Graupapagei angeben, ob zwei Gegenstände ein gemeinsames oder unterschiedliches Merkmal hatten. Das gab uns Anlass, ein eindeutiges negatives Ergebnis von Ungewissheit zu trennen. Die Vorhersage eines Detektorergebnisses belegt kein Verständnis von Abwesenheit.
+
 ## Welche Kosten lassen sich im vierten Schritt eingrenzen?
 
 Den [Vergleich am beweglichen Ast](tests/Measure-SupportEdge.ps1) mit `-Fourth` ausführen. Für 4.770 Fälle mit möglicher Änderung des Anflugtempos nach der ersten Schätzung untersuchten wir beide Grenzen der Annäherungsgeschwindigkeit. Wir hielten die Eingabe bei 16 ms an, berechneten die Grenzen und gaben erst dann den nächsten Lastwert ein. Jede Zeile umfasst 9.540 berechnete Grenzwerte. Manche Geschwindigkeiten sind möglicherweise unerreichbar.

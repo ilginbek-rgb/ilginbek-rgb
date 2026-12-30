@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<title>Δ = Brier (+) − Brier (0) · 63 × 3</title>
+<rect width="1000" height="420" rx="18" fill="#101f2a"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#edf6fa">
+<text x="26" y="35" text-anchor="start" font-size="23" fill="#edf6fa">Δ Brier</text>
+<text x="940" y="35" text-anchor="end" font-size="18" fill="#c4d2db">n = 63</text>
+<path d="M174 55V376" stroke="#30414d"/>
+<text x="174" y="404" text-anchor="middle" font-size="17" fill="#bed2df">1</text>
+<path d="M264 55V376" stroke="#30414d"/>
+<text x="264" y="404" text-anchor="middle" font-size="17" fill="#bed2df">16</text>
+<path d="M360 55V376" stroke="#30414d"/>
+<text x="360" y="404" text-anchor="middle" font-size="17" fill="#bed2df">32</text>
+<path d="M456 55V376" stroke="#30414d"/>
+<text x="456" y="404" text-anchor="middle" font-size="17" fill="#bed2df">48</text>
+<path d="M552 55V376" stroke="#30414d"/>
+<text x="552" y="404" text-anchor="middle" font-size="17" fill="#bed2df">64</text>
+<path d="M648 55V376" stroke="#30414d"/>
+<text x="648" y="404" text-anchor="middle" font-size="17" fill="#bed2df">80</text>
+<path d="M744 55V376" stroke="#30414d"/>
+<text x="744" y="404" text-anchor="middle" font-size="17" fill="#bed2df">96</text>
+<path d="M840 55V376" stroke="#30414d"/>
+<text x="840" y="404" text-anchor="middle" font-size="17" fill="#bed2df">112</text>
+<path d="M936 55V376" stroke="#30414d"/>
+<text x="936" y="404" text-anchor="middle" font-size="17" fill="#bed2df">128</text>
+<text x="19" y="98" text-anchor="start" font-size="21" fill="#edf6fa">A → A</text>
+<text x="155" y="65" text-anchor="end" font-size="15" fill="#bed2df">+.02</text>
+<path d="M168 60H942" stroke="#30414d"/>
+<text x="155" y="97" text-anchor="end" font-size="15" fill="#bed2df">0</text>
+<path d="M168 92H942" stroke="#91a5b4"/>
+<text x="155" y="153" text-anchor="end" font-size="15" fill="#bed2df">−.035</text>
+<path d="M168 148H942" stroke="#30414d"/>
+<path d="M186 92V127.26M204 92V101.71M210 92V134.41M228 92V105.11M234 92V131.88M252 92V105.83M258 92V125.61M276 92V105.34M282 92V120.99M300 92V104.33M306 92V118.78M324 92V103.1M330 92V115.88M348 92V101.84M354 92V112.91M372 92V100.63M378 92V110.11M396 92V99.5M402 92V107.58M420 92V98.48M426 92V105.33M444 92V97.57M450 92V103.37M468 92V96.77M474 92V101.67M492 92V96.07M498 92V100.21M516 92V95.47M522 92V98.95M540 92V94.95M546 92V97.88M564 92V94.5M570 92V96.97M588 92V94.12M594 92V96.2M612 92V93.79M618 92V95.54M636 92V93.52M642 92V94.99M660 92V93.28M666 92V94.52M684 92V93.08M690 92V94.12M708 92V92.91M714 92V93.79M732 92V92.77M738 92V93.51M756 92V92.65M762 92V93.27M780 92V92.55M786 92V93.07M804 92V92.46M810 92V92.9M828 92V92.39M834 92V92.76M852 92V92.33M858 92V92.64M876 92V92.27M882 92V92.54M900 92V92.23M906 92V92.45M924 92V92.19M930 92V92.38" stroke="#5de1c4" stroke-width="4"/>
+<text x="19" y="211" text-anchor="start" font-size="21" fill="#edf6fa">A → B</text>
+<text x="155" y="178" text-anchor="end" font-size="15" fill="#bed2df">+.02</text>
+<path d="M168 173H942" stroke="#30414d"/>
+<text x="155" y="210" text-anchor="end" font-size="15" fill="#bed2df">0</text>
+<path d="M168 205H942" stroke="#91a5b4"/>
+<text x="155" y="266" text-anchor="end" font-size="15" fill="#bed2df">−.035</text>
+<path d="M168 261H942" stroke="#30414d"/>
+<path d="M186 205V240.26M204 205V214.71M210 205V247.41M228 205V218.11M234 205V244.88M252 205V218.83M258 205V238.61M276 205V218.34M282 205V233.99M300 205V217.33M306 205V231.78M324 205V216.1M330 205V228.88M348 205V214.84M354 205V225.91M372 205V213.63M378 205V223.11M396 205V212.5M402 205V220.58M420 205V211.48M426 205V218.33M444 205V210.57M450 205V216.37M468 205V209.77M474 205V214.67M492 205V209.07M498 205V213.21M516 205V208.47M522 205V211.95M540 205V207.95M546 205V210.88M570 205V238.3M588 205V238.05M594 205V249.31M612 205V255.07M618 205V260.03M636 205V260.63M642 205V258.58M660 205V255.99M666 205V254.46M684 205V251.23M690 205V249.32M708 205V246.48M714 205V244.02M732 205V243.51M738 205V238.95M756 205V241.18M762 205V234.31M780 205V237.37M786 205V230.16M804 205V233.35M810 205V226.51M828 205V229.56M834 205V223.33M852 205V226.12M858 205V220.59M876 205V223.08M882 205V218.22M900 205V220.42M906 205V216.2M924 205V218.11M930 205V214.48" stroke="#5de1c4" stroke-width="4"/>
+<path d="M564 205V199.33" stroke="#ffb16b" stroke-width="4"/>
+<text x="19" y="324" text-anchor="start" font-size="21" fill="#edf6fa">A ⇄ B</text>
+<text x="155" y="291" text-anchor="end" font-size="15" fill="#bed2df">+.02</text>
+<path d="M168 286H942" stroke="#30414d"/>
+<text x="155" y="323" text-anchor="end" font-size="15" fill="#bed2df">0</text>
+<path d="M168 318H942" stroke="#91a5b4"/>
+<text x="155" y="379" text-anchor="end" font-size="15" fill="#bed2df">−.035</text>
+<path d="M168 374H942" stroke="#30414d"/>
+<path d="M186 318V353.26M204 318V327.71M210 318V360.41M234 318V318.87M252 318V329.24M258 318V333.77M282 318V330.47M306 318V344.02M330 318V324.34M348 318V330.4M354 318V336.68M378 318V325.77M402 318V341.23M426 318V324.58M444 318V327.63M450 318V337.03M474 318V324.74M492 318V319.59M498 318V340.95M522 318V324.13M540 318V325.63M546 318V336.94M570 318V324.53M588 318V320.8M594 318V341.07M618 318V323.77M636 318V324.49M642 318V336.83M666 318V324.51M684 318V321.48M690 318V341.2M714 318V323.55M732 318V323.88M738 318V336.76M762 318V324.51M780 318V321.84M786 318V341.27M810 318V323.43M828 318V323.56M834 318V336.72M858 318V324.52M876 318V322.03M882 318V341.32M906 318V323.37M924 318V323.41M930 318V336.71" stroke="#5de1c4" stroke-width="4"/>
+<path d="M228 318V292.68M276 318V296.51M300 318V316.62M324 318V304.54M372 318V296.37M396 318V317.75M420 318V302.28M468 318V297.93M516 318V299.78M564 318V299.06M612 318V298.23M660 318V299.72M708 318V297.38M756 318V300.06M804 318V296.94M852 318V300.24M900 318V296.71" stroke="#ffb16b" stroke-width="4"/>
+</g>
+</svg>

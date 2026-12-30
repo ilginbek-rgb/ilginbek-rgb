@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Ein flüchtiger Blick
+
+Ein Laut wiederholt sich. Ein Gegenstand erscheint in zwei aufeinanderfolgenden Bildern, ein zweiter blitzt nur kurz auf. Lässt sich aus der ersten Beobachtung trotzdem etwas lernen? Für den ersten Gegenstand führen wir jetzt eine zweite Schätzung. Wir vergleichen die Vorhersagen erst, wenn bei einer späteren Begegnung beide Ergebnisse feststehen.
+
+Bei einer stabilen Zuordnung [sank der Fehler](research.de.md#hilft-ein-einzelnes-klares-ergebnis-beim-nächsten-mal) in allen 63 Vergleichen. Wechselte die Zuordnung alle acht Begegnungen, stieg er in 17 von 63 Fällen. Beide Reihen beruhen auf synthetischen Daten. Für jede simulierte Landung haben wir auch [zwei Grenzgeschwindigkeiten](biology.de.md#zwei-anfluggeschwindigkeiten-am-selben-ast) verglichen, um den Zeitpunkt eines Signals vom Fuß einzugrenzen. Beide Vergleiche lassen Jakos Bewegungen unberührt.
+
 ## 30. Dezember 2026 · Eine Millisekunde Unterschied
 
 Zwei simulierte Kontakte waren während der ersten 17 ms identisch. Bei 18 ms belasteten wir zwei Stellen einer Zehe im ersten Durchlauf mit **0,463**, im zweiten mit **0,464**. Der erste Impuls im Kanal für steigenden Druck kam einmal bei 22 ms und einmal bei 21 ms.

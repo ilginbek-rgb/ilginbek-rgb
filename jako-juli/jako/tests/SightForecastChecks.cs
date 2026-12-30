@@ -986,7 +986,68 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] ResolvedTargetRows(){
+            var rows=new List<double[]>();
+            foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
+            foreach(bool mirror in new[]{false,true})for(int mode=0;mode<4;mode++){
+                var m=new SightForecast();double t=1;
+                var fit=distant?m.DistantBlend:m.DirectBlend;
+                for(int i=1;i<=128;i++){
+                    int cue=i%2==0?-4:-1;
+                    m.Interrupt();
+                    for(int scene=0;scene<2;scene++){
+                        if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
+                        for(int k=0;k<4;k++)BlendExample(m,k%2==0?cue:-2,t+=15,scene==0?8:75,k%2==0?3:0);
+                    }
+                    bool first=(cue==-1)^mirror^(mode==2&&i>64||mode==3&&(i-1)/8%2==1);
+                    int a=first?2:0,b=!first?2:0;
+                    bool hidden=mode!=0&&i%4<2;
+                    if(hidden){if(mirror)b=1;else a=1;}
+                    long before=fit.Rechecked;
+                    Glimpses(m,ref t,a,b,delayed,cue);
+                    rows.Add(new[]{distant?1.0:0,delayed?1:0,mirror?1:0,mode,i,cue==-1?0:1,a,b,
+                        fit.TargetWindows,fit.PartialUpdates,fit.PartialLinks,fit.Rechecked,
+                        fit.FullOnlyError,fit.WithPartialError,before==fit.Rechecked?-1:fit.LastCoherentLoss,
+                        before==fit.Rechecked?-1:fit.LastWithPartialLoss});
+                }
+                m.Clear();
+                if(m.DirectBlend.PartialLinks+m.DistantBlend.PartialLinks!=0)throw new Exception("Stale partial link");
+            }
+            return rows.ToArray();
+        }
+        static void ResolvedTargetChecks(){
+            var m=new SightForecast.ReturnBlend();
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,true);m.Complete();
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,true);
+            m.ObserveTarget(42,1,1,.5,.5,null);m.Complete();
+            Check(m.TargetWindows==1&&m.PartialLinks==1&&m.PartialUpdates==1&&m.Rechecked==0,
+                "Eksik sahnede yalnız sonucu bilinen hedefin karşılaştırma kopyası öğreniyor");
+            m.Begin(-1);m.ObserveTarget(41,.5,.5,.5,.5,false);
+            m.ObserveTarget(42,1,1,.5,.5,null);m.Complete();
+            m.Begin(-1);m.ObserveTarget(42,1,1,.5,.5,false);m.Complete();
+            m.Begin(-2);m.ObserveTarget(41,1,1,.5,.5,false);m.Complete();
+            Check(m.PartialUpdates==1&&m.Rechecked==0,
+                "Eşit öngörüler, diğer sözcük ve belirsiz kalan hedef ek izi kullanmıyor");
+            m.Begin(-1);m.ObserveTarget(41,1,1,.5,.5,false);
+            m.ObserveTarget(42,.5,.5,.5,.5,true);m.Complete();
+            double prior=m.LastOwn+m.LastRecentTransfer*(m.LastSplit-m.LastOwn);
+            double z=.25*(1+Math.Pow(.5,.25)),p=.5+.5*(prior+z)/(1+z),q=.5+.5*(prior+.25)/1.25;
+            Check(m.Rechecked==1&&Near(m.WithPartialError,(p*p+.25)/2)&&Near(m.FullOnlyError,(q*q+.25)/2)
+                &&m.WithPartialError>m.FullOnlyError,
+                "Aynı tam sahne önce iki geçmişle puanlanıyor, ek kanıt tersine dönüşte yanıltabiliyor");
+            var rows=ResolvedTargetRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=8;j<16;j++)if(!Near(r[j],rows[i%512][j]))throw new Exception("Partial symmetry");
+                if((r[6]==1||r[7]==1)&&(r[14]>=0||r[15]>=0))throw new Exception("Partial self-score");
+            }
+            Check(rows.Length==4096&&rows[127][8]==128&&rows[127][9]+rows[127][11]==0,
+                "Tam görüş serisi yeni bağ ya da karşılaştırma üretmiyor");
+            Check(rows[255][8]==64&&rows[255][9]==64&&rows[255][10]==2&&rows[255][11]==63,
+                "İlk ek gözlemlerden sonra iki sözcük ayrı ayrı aynı tam sahnelerde sınanıyor");
+        }
         static void CoherentTargetChecks(){
+            ResolvedTargetChecks();
             var rows=CoherentTargetRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

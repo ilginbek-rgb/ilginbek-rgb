@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Anfluggeschwindigkeiten am selben Ast
+
+Für jede simulierte Landung verglichen wir die untere und die obere Grenze der Relativgeschwindigkeit, wenn sich diese nach der ersten Vorhersage ändern konnte. Hatte die Relaiszelle für steigenden Druck bis einschließlich 20 ms ihren ersten Impuls abgegeben? Manche Grenzwerte sind möglicherweise unerreichbar.
+
+| Lastdauer | Beide | Nur schneller | Nur langsamer | Keiner | Beim schnelleren Anflug mehr Wärme und geringere Teilkosten der Signale |
+|---|---:|---:|---:|---:|---:|
+| 8 ms | 3.220 | 1.550 | 0 | 0 | 190 |
+| 16 ms | 0 | 1.740 | 0 | 3.030 | 350 |
+| 32 ms | 0 | 0 | 0 | 4.770 | 0 |
+
+Für den [Paarvergleich](tests/Measure-PerchEndpoints.ps1) mit `-ChecksFolder` das Verzeichnis einer separaten Testversion angeben. Jede Zeile umfasst 4.770 Paare. Die letzte Spalte zählt getrennt. Bei schnellerem Kontakt kann ein Impuls außerhalb der für die Teilkosten erfassten Zeitpunkte liegen. Daraus lässt sich keine Energieersparnis für die gesamte Landung ableiten.
+
+Für die Relativgeschwindigkeit *v* in m/s nimmt das Modell *v²/16* J/kg Wärme und *v²/32* mg/kg Wasser als Kühläquivalent an. Der Wasserverbrauch wurde nicht gemessen. [Roderick und Kollegen](https://pubmed.ncbi.nlm.nih.gov/31385573/) beobachteten bei Blaugenick-Sperlingspapageien, wie sich Fuß- und Krallenbewegungen je nach Oberfläche änderten. Die Impulszeiten und Energiefaktoren hier wurden nicht an Graupapageien gemessen.
+
 ## Wann macht der nächste Druckwert einen Unterschied?
 
 Ein Signal, das in der nächsten Millisekunde entsteht, kann die Relaiszelle drei Millisekunden später erreichen. Vor der nächsten Messung prüft das [Sinnesmodell](src/PlantarAfferents.cs) die kleinste und größte zulässige Last an einer Kopie jedes Drucksensors. Die Signale durchlaufen die vorhandenen Synapsen. Bis zum vierten Schritt bleibt der Zustand der Relaiszelle in beiden Kopien gleich.

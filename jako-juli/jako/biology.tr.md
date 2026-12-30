@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı dala iki yaklaşma hızı
+
+İlk tahminden sonra bağıl hızın değişebildiği her sanal inişte alt ve üst hız sınırlarını eşleştirdik. Basınç artışını ileten hücrenin ilk atımı 20. milisaniyeye kadar geldi mi? Bazı hız sınırlarına uygulamada ulaşılamayabilir.
+
+| Yük süresi | İkisinde de | Yalnız hızlıda | Yalnız yavaşta | İkisinde de yok | Hızlıda daha çok ısı ama daha düşük kısmi sinyal maliyeti |
+|---|---:|---:|---:|---:|---:|
+| 8 ms | 3.220 | 1.550 | 0 | 0 | 190 |
+| 16 ms | 0 | 1.740 | 0 | 3.030 | 350 |
+| 32 ms | 0 | 0 | 0 | 4.770 | 0 |
+
+[Eşleştirmeyi tekrarlamak](tests/Measure-PerchEndpoints.ps1) için `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. Her satır 4.770 çifti kapsıyor. Son sütun ayrı bir sayım. Daha hızlı temas bir atımı söz konusu maliyet hesabının kapsadığı anların dışına taşıyabilir. Bundan inişin tamamında enerji tasarrufu olduğu çıkarılamaz.
+
+Model, m/s cinsinden bağıl hız *v* için *v²/16* J/kg ısı ve bu ısının soğutma karşılığı olarak *v²/32* mg/kg su varsayıyor. Su tüketimi ölçülmedi. [Roderick ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/31385573/) Pasifik papağancıklarının ayak ve pençe hareketlerinin temas yüzeyine göre değiştiğini gösterdi. Buradaki atım zamanları ve enerji katsayıları Afrika grisinde ölçülmedi.
+
 ## Sıradaki basınç ölçümü ne zaman fark yaratır?
 
 Bir sonraki milisaniyede çıkacak sinyal üç milisaniye sonra aktarma hücresine ulaşabilir. [Duyu modeli](src/PlantarAfferents.cs) yeni ölçüm gelmeden her basınç algılayıcısının kopyasında mümkün olan en düşük ve en yüksek yükü deniyor. Sinyalleri mevcut sinapslardan geçiriyor. İki kopyada da aktarma hücresinin durumu dördüncü adıma kadar aynı kalıyor.

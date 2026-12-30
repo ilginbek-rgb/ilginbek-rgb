@@ -450,6 +450,17 @@ namespace Tunek
                 }
             }
             readonly Dictionary<long,TargetHistory> byTarget=new Dictionary<long,TargetHistory>();
+            // This comparison extends a copy of the complete-window link
+            // only after that link has evidence from a partial return.
+            readonly Dictionary<long,TargetHistory> extended=new Dictionary<long,TargetHistory>();
+            double extendedLoss;
+            bool reused;
+            internal long PartialUpdates {get;private set;}
+            internal int PartialLinks {get{return extended.Count;}}
+            internal long Rechecked {get;private set;}
+            internal double FullOnlyError {get;private set;}
+            internal double WithPartialError {get;private set;}
+            internal double LastWithPartialLoss {get;private set;}
             readonly List<TargetUpdate> updates=new List<TargetUpdate>();
             // The usefulness of a separate target weight can differ
             // by word. Freeze its share before seeing any return outcome.
@@ -486,7 +497,33 @@ namespace Tunek
             }
             internal double TargetWeights(int kind,out double coherent){
                 TargetHistory local;byTarget.TryGetValue((long)pendingBatch.cue*Kinds+kind,out local);
-                return local.Signed(pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own),out coherent);
+                return local.Signed(TargetPrior,out coherent);
+            }
+            double TargetPrior {
+                get{return pendingBatch.own+pendingBatch.recentMix*(pendingBatch.split-pendingBatch.own);}
+            }
+            void LearnResolved(int n){
+                if(updates.Count+pendingBatch.missing!=n)return;
+                bool incomplete=pendingBatch.missing>0;
+                // Score the entire later, complete window on both paths
+                // before changing either history. Keep ties in the sample.
+                if(!incomplete&&reused){
+                    Rechecked++;
+                    LastWithPartialLoss=extendedLoss/n;
+                    FullOnlyError+=(coherentLoss/n-FullOnlyError)/Rechecked;
+                    WithPartialError+=(LastWithPartialLoss-WithPartialError)/Rechecked;
+                }
+                foreach(var u in updates){
+                    if(!u.Evidence.Contrasts)continue;
+                    TargetHistory local;
+                    if(!extended.TryGetValue(u.Key,out local)){
+                        if(!incomplete)continue;
+                        byTarget.TryGetValue(u.Key,out local);
+                    }
+                    if(incomplete)PartialUpdates++;
+                    local.Learn(u.Evidence);
+                    extended[u.Key]=local;
+                }
             }
             void LearnTargets(int n){
                 if(updates.Count!=n)return;
@@ -577,6 +614,7 @@ namespace Tunek
             internal double OldError {get;private set;}
             internal double LatestError {get;private set;}
             internal void Begin(int cue=0){
+                extendedLoss=0;reused=false;
                 updates.Clear();targetLoss=useLoss=signedLoss=coherentLoss=0;opposing=false;
                 useEvidence=default(Fit);useShare=TargetShare(cue);
                 CueHistory prior;
@@ -625,6 +663,12 @@ namespace Tunek
                     signedLoss+=Loss(reverse,hit);
                     if(Math.Abs(reverse-individual)>1e-12)opposing=true;
                     u.Evidence.Add(word,scene,hit);
+                    TargetHistory history;
+                    if(u.Evidence.Contrasts&&extended.TryGetValue(u.Key,out history)){
+                        history.Signed(TargetPrior,out coherent);
+                        reused=true;
+                    }
+                    extendedLoss+=Loss(Math.Max(0,Math.Min(1,scene+coherent*(word-scene))),hit);
                     targetLoss+=Loss(individual,hit);
                     useLoss+=useEvidence.Include(individual,p,hit,useShare);
                     updates.Add(u);
@@ -651,6 +695,7 @@ namespace Tunek
                 int n=pendingBatch.n;
                 if(n==0)return;
                 CompareCue(pendingBatch);
+                LearnResolved(n);
                 long eligible=Windows+IncompleteWindows+1;
                 MinClockGap+=(pendingBatch.minGap/n-MinClockGap)/eligible;
                 MaxClockGap+=(pendingBatch.maxGap/n-MaxClockGap)/eligible;
