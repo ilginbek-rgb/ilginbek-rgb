@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How long can the relay run ahead?
+
+In this model a new pulse takes three steps to reach the next cell. From the end of step 14, the earliest new emission is at step 15 and the earliest it can arrive is step 18. For steps 15–17 a [copy of the relay](src/PlantarAfferents.cs) can use just the pulses in transit, residual conductance, membrane voltage and recovery time. The calculation assumes the stream continues.
+
+![Before reset, both voltages rise from 0.361 at 14 ms to 0.823 at 17 ms. At 18 ms, the blue trace stays below 1 and the orange trace crosses it.](relay-delay.svg)
+
+The plot shows voltage relative to threshold, just before any reset. In [one test](tests/ReturnedRailChecks.cs), three pads start at 0.420, 0.245 and 0.235. At 15 ms the first stays at 0.420 in blue and rises to 1 in orange. Only the orange case fires at 18 ms in the channel for sustained pressure.
+
+The [panel](src/CareReading.cs) separates what earlier contacts suggest from what the present state can resolve. If the copied relay stays quiet, the [memory](src/ToeSequence.cs) compares the remaining interval with earlier contacts still quiet at that later time. A missing comparison stays blank. This follows the distinction between absent evidence and a measured absence in *The Alex Studies*. [Alex’s experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) concerned shared attributes of objects. It supplies no nerve timing.
+
+[Recordings in duck bills](https://pubmed.ncbi.nlm.nih.gov/36607222/) showed currents and firing during changes in mechanical stimulation. Species, tissue and measurement differ here. The delay and voltage threshold are simulation parameters.
+
 ## What can be predicted before the next sample?
 
 [The readout](src/CareReading.cs) now asks two questions while the second foot’s rising pressure relay is quiet. How likely is a first pulse in the next 3 ms? How likely is one before the original 125 ms window ends? If only 1 ms remains, both questions cover that last millisecond.

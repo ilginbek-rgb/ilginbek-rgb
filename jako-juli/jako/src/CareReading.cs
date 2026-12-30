@@ -402,9 +402,18 @@ namespace Tunek
             string line=string.Format(Tr,"\n{0} ayakta henüz artış yok · Geçen süre {1} ms",
                 p.Foot==0?"Sol":"Sağ",p.Elapsed);
             if(incoming.HasValue)line+=string.Format(Tr," · Süre içinde ulaşacak {0} sinyal yolda",incoming.Value);
-            if(p.Support==0)return line+" · Benzer geçmiş yok";
-            return line+string.Format(Tr,"\n{0} benzer gözlem · Sonraki {1} ms içinde {2:P1} · 125. ms sonuna kadar {3:P1}",
+            if(p.Support==0)line+=" · Benzer geçmiş yok";
+            else line+=string.Format(Tr,"\nYalnız geçmişle ({0} gözlem) · Sonraki {1} ms içinde {2:P1} · 125. ms sonuna kadar {3:P1}",
                 p.Support,p.NearMs,p.Near,p.ByEnd);
+            var projection=pads.ProjectUpcoming();
+            if(!projection.HasValue)return line;
+            var q=projection.Value;
+            line+=string.Format(Tr,"\nMevcut sinyallerle sonraki {0} ms · {1}",p.NearMs,
+                q.Prefix.FirstMs==0?"Artış atımı yok":q.Prefix.FirstMs+" ms sonra ilk artış atımı");
+            if(q.LaterSupport.HasValue)line+=q.ByEnd.HasValue?
+                string.Format(Tr," · Kalan {0} örnekle 125. ms sonuna kadar {1:P1}",q.LaterSupport,q.ByEnd):
+                " · Kalan süre için örnek yok";
+            return line;
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

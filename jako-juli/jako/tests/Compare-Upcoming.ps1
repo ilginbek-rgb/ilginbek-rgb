@@ -1,7 +1,47 @@
 # Rebuild the comparison using completed synthetic trials in order.
 # Each age has its own history so seven reads never become seven trials.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Committed)
 $ErrorActionPreference = 'Stop'
+if ($Committed) {
+    $rows = @(& "$PSScriptRoot/Measure-SupportEdge.ps1" -ChecksFolder $ChecksFolder -Committed)
+    foreach ($series in $rows | Group-Object -Property FirstFoot,ElapsedMs) {
+        $open = $used = $noMemory = $noProjection = 0
+        $fixed = $residual = 0
+        $base = $next = $floor = $remaining = 0.0
+        foreach ($r in $series.Group) {
+            if ($null -eq $r.PrefixMs) { continue }
+            $open++
+            $floor += $r.CommittedCost
+            $remaining += $r.RemainingCost
+            if ($r.FirstInPrefixMs -gt 0) {
+                $fixed++
+                if ($r.DueArrivals -eq 0) { $residual++ }
+            }
+            if ($null -eq $r.MemoryEnd) { $noMemory++ }
+            if ($null -eq $r.ProjectedEnd) { $noProjection++ }
+            if ($null -eq $r.MemoryEnd -or $null -eq $r.ProjectedEnd) { continue }
+            $y = [int]($r.FirstDelayMs -gt 0)
+            $base += [Math]::Pow($r.MemoryEnd - $y, 2)
+            $next += [Math]::Pow($r.ProjectedEnd - $y, 2)
+            $used++
+        }
+        [pscustomobject]@{
+            FirstFoot = $series.Group[0].FirstFoot
+            ElapsedMs = $series.Group[0].ElapsedMs
+            Open = $open
+            NoMemory = $noMemory
+            NoProjection = $noProjection
+            Paired = $used
+            MemoryError = $(if ($used) { $base / $used })
+            ProjectedError = $(if ($used) { $next / $used })
+            RisingInPrefix = $fixed
+            WithoutArrival = $residual
+            CommittedCost = $floor
+            RemainingCost = $remaining
+        }
+    }
+    return
+}
 $rows = @(& "$PSScriptRoot/Measure-SupportEdge.ps1" -ChecksFolder $ChecksFolder -Upcoming)
 foreach ($series in $rows | Group-Object -Property FirstFoot,ElapsedMs) {
     $values = @($series.Group | Sort-Object Trial)

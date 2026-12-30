@@ -149,7 +149,9 @@ namespace Tunek
                 endings=(Synapse[])source.terminals.Clone();
                 cells=(Cell[])source.relay.Clone();
             }
+            internal int RisingMask {get;private set;}
             internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling){
+                RisingMask=0;
                 var w=new ReleaseWindow();
                 if(load!=null){
                     double part=Life.Unit((tick*Step-anchorTime)/duration);
@@ -169,11 +171,55 @@ namespace Tunek
                             if(endings[i].Advance(emitted)>0)w.Arrivals++;
                             drive+=endings[i].Conductance;
                         }
-                        if(cells[digit*Channels+c].StepCurrent(drive))w.RelayPulses++;
+                        if(!cells[digit*Channels+c].StepCurrent(drive))continue;
+                        w.RelayPulses++;
+                        if(c==1)RisingMask|=1<<(digit%Toes);
                     }
                 }
                 return w;
             }
+        }
+        // At time t, the earliest new emission is t+1. It cannot reach
+        // a relay before t+1+DelayMs. A copy therefore resolves the
+        // next DelayMs steps exactly, conditional on continued sampling.
+        internal struct RelayPrefix {
+            internal int Length,Arrivals,Pulses,FirstMs,FirstDigits;
+        }
+        internal RelayPrefix? Committed(int foot,int length){
+            if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+            if(length<1||length>DelayMs)throw new ArgumentOutOfRangeException("length");
+            if(!valid||ElapsedMs<DelayMs)return null;
+            var tail=new RawTail(this);
+            var result=new RelayPrefix{Length=length};
+            for(int i=1;i<=length;i++){
+                var step=tail.Advance(ElapsedMs+i,foot,true,true);
+                result.Arrivals+=step.Arrivals;
+                result.Pulses+=step.RelayPulses;
+                if(result.FirstMs!=0||tail.RisingMask==0)continue;
+                result.FirstMs=i;result.FirstDigits=tail.RisingMask;
+            }
+            return result;
+        }
+        internal struct RelayOutlook {
+            internal RelayPrefix Prefix;
+            internal long? LaterSupport;
+            internal double? ByEnd;
+        }
+        internal RelayOutlook? ProjectUpcoming(){
+            var now=Opposite.Upcoming();
+            if(!now.HasValue)return null;
+            var o=now.Value;
+            var prefix=Committed(o.Foot,o.NearMs);
+            if(!prefix.HasValue)return null;
+            var result=new RelayOutlook{Prefix=prefix.Value};
+            if(result.Prefix.FirstMs!=0)result.ByEnd=1;
+            else if(o.Elapsed+o.NearMs==ToeSequence.HorizonMs)result.ByEnd=0;
+            else{
+                var later=Opposite.AfterQuiet(o.NearMs).Value;
+                result.LaterSupport=later.Support;
+                result.ByEnd=later.ByEnd;
+            }
+            return result;
         }
         // A detached continuation of one channel across the two feet.
         // Copy value types, including each delay line. Counts alone cannot

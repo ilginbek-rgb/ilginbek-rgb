@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welcher Teil der Signalkosten steht bereits fest?
+
+[Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) mit `-Committed` ausführen und über `-ChecksFolder` das Verzeichnis der separaten Testversion angeben. Wir lasen jeden der 128 Kontakte zu sieben Zeitpunkten ab und vertauschten dann die Füße. Die Ergebnisse stimmten überein. Die Tabelle zeigt den mittleren quadratischen Fehler für die Wahrscheinlichkeit eines ersten Impulses im Kanal für steigenden Druck bis zum Ende der 125 ms. Nur Fälle mit beiden Schätzungen gehen in den Vergleich ein. Kleinere Werte sind besser.
+
+| Vergangen | Noch offen | Vergleichbar | Vorgeschichte | Zustand und Vorgeschichte |
+|---:|---:|---:|---:|---:|
+| 0 ms | 128 | 126 | 0,10930 | 0,10930 |
+| 4 ms | 96 | 93 | 0,12377 | 0,12456 |
+| 6 ms | 64 | 62 | 0,18684 | 0,18140 |
+| 8 ms | 48 | 47 | 0,23929 | 0,23929 |
+| 19 ms | 48 | 46 | 0,23483 | 0,00734 |
+| 20 ms | 16 | 15 | 0,02252 | 0,02252 |
+| 124 ms | 16 | 15 | 0,02252 | 0 |
+
+Bei 4 ms sanken **31** Fehler, **15** stiegen und **47** blieben gleich. Die Zunahmen überwogen in der Summe. Der große Unterschied bei 19 ms erklärt sich zum Teil daraus, dass viele Impulse in dieser Folge bereits einen Schritt später eintrafen.
+
+Bei 19 ms standen 32 weitere Relaisimpulse mit insgesamt 16 relativen Kosteneinheiten fest. Die [Kostenrechnung](src/HeatWaterBalance.cs) zählt sie einmal. Künftige Aussendungen sind noch offen. Den relativen Einheiten ist kein Gegenwert in Joule oder Wasser zugeordnet.
+
+Separat berechneten wir [Geschwindigkeitsgrenzen für einen beweglichen Ast](tests/Measure-SupportEdge.ps1) bei möglicher Änderung des Anflugtempos. Dazu in der Ausgabe von `-EntryPulse` die Belastungen mit 16 ms Dauer auswählen. Bei 7.800 von 9.540 Grenzwerten fehlte nach 20 ms noch der erste Impuls. In 4.080 dieser Fälle kam er bei 21–23 ms. Beide Grenzen jedes Bereichs zählen, auch wenn einzelne Werte unerreichbar sein können. [Bei Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) wurden Kräfte gemessen. Die Zahlen hier stammen aus simulierten Lasten.
+
 ## Wie weit kann sich die erste Antwort verschieben?
 
 Für 4.770 Fälle mit beweglichem Ast verglichen wir die untere und obere Grenze der Annäherungsgeschwindigkeit. Dabei kann sich das Tempo nach der ersten Schätzung ändern. Für beide Grenzen bestimmten wir den ersten Relaisimpuls nach dem Kontakt. Die Grenzen können weiter auseinanderliegen als die erreichbaren Geschwindigkeiten. Pro Fall liegen zwei Berechnungen vor.

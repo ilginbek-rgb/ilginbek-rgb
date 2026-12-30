@@ -512,12 +512,17 @@ namespace Tunek
                 internal long Support;
                 internal double? Near,ByEnd;
             }
-            internal Outlook? Upcoming(){
+            internal Outlook? Upcoming(){return AfterQuiet(0);}
+            // A detached relay calculation can rule out a first pulse
+            // over a known prefix. Never write that prefix into memory.
+            internal Outlook? AfterQuiet(int prefix){
+                if(prefix<0||prefix>PlantarAfferents.DelayMs)throw new ArgumentOutOfRangeException("prefix");
                 if(remaining==0||first!=0||transit<0)return null;
                 int age=HorizonMs-remaining;
-                if(age<held)return null;
+                if(age<held||prefix>=remaining)return null;
+                age+=prefix;
                 var r=new Outlook{Foot=side==0?1:0,Elapsed=age,
-                    NearMs=Math.Min(remaining,PlantarAfferents.DelayMs)};
+                    NearMs=Math.Min(remaining-prefix,PlantarAfferents.DelayMs)};
                 var past=byTransit[2*group+transit];
                 long earlier=0,soon=0;
                 for(int t=1;t<=age;t++)earlier+=past.CountAt(t);

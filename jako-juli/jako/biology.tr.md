@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hücrenin yanıtını ne kadar önceden hesaplayabiliriz?
+
+Modelde bir atımın sonraki hücreye ulaşması üç adım sürüyor. 14. adımın sonunda, ilk yeni sinyal en erken 15. adımda çıkıp 18. adımda ulaşabilir. Bu yüzden 15–17. adımları hesaplamak için [aktarma hücresinin kopyasına](src/PlantarAfferents.cs) yoldaki sinyaller, önceki atımlardan kalan iletkenlik, zar gerilimi ve toparlanma süresi yetiyor. Hesap, ölçümün kesintisiz süreceğini varsayıyor.
+
+![Sıfırlama öncesi gerilim iki durumda da 14. ms’de 0,361’den 17. ms’de 0,823’e yükseliyor. 18. ms’de mavi çizgi 1’in altında kalırken turuncu çizgi eşiği aşıyor.](relay-delay.svg)
+
+Grafikte her adımda sıfırlama öncesi gerilimin eşiğe oranı var. [Örnek hesapta](tests/ReturnedRailChecks.cs) üç temas noktasındaki başlangıç yükleri 0,420, 0,245 ve 0,235. 15. ms’de ilk noktanın yükü mavide 0,420’de kalıyor, turuncuda 1’e çıkıyor. Sürekli basınç kanalındaki hücre 18. ms’de yalnızca turuncu durumda ateşliyor.
+
+[Panel](src/CareReading.cs) geçmiş temaslara dayalı tahmini ve mevcut durumdan hesaplanabilen kısmı ayrı gösteriyor. Kopyadaki hücre sessiz kaldığında [bellek](src/ToeSequence.cs), kalan süreyi geçmişte o ana kadar sessiz kalmış örneklerle karşılaştırıyor. Örnek yoksa yüzde vermiyor. Burada *The Alex Studies* kitabındaki eksik gözlem ile yokluğun gözlenmesi ayrımını kullandık. [Alex’in deneyi](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) nesnelerin ortak özellikleriyle ilgiliydi. Sinir iletim süresi ölçülmedi.
+
+[Ördek gagasından alınan kayıtlarda](https://pubmed.ncbi.nlm.nih.gov/36607222/) mekanik uyaran değişirken elektrik akımı ve sinir atımları gözlendi. Tür, doku ve ölçüm farklı. Buradaki gecikme ve gerilim eşiği sayısal varsayımlar.
+
 ## Sıradaki ölçümden önce neyi tahmin edebiliriz?
 
 Diğer ayakta basınç artışını ileten hücre henüz yanıt vermemişken [panel](src/CareReading.cs) iki olasılık gösteriyor. İlk atım önümüzdeki 3 ms içinde gelir mi? Başlangıçtaki 125 ms dolmadan gelir mi? Son 1 ms kaldığında iki hesap da aynı süreyi kapsıyor.

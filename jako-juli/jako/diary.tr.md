@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Yolda sinyal kalmasa da hücre yanıt verebilir
+
+128 yapay temasın 48’inde, 19. ms’ye gelindiğinde ikinci ayağın ilk yanıtı henüz gelmemişti. Yolda yeni sinyal yoktu. Yine de bu 48 temasın **32’sinde** aktarma hücresi sonraki üç milisaniyede ateşledi. Önceden gelen sinyallerin etkisi sürüyordu.
+
+[Yeni hesap](biology.tr.md#hücrenin-yanıtını-ne-kadar-önceden-hesaplayabiliriz) sıradaki basınç ölçümü gelmeden duyu sisteminin o anki durumunu kopyalıyor. [Hareketli dal çalışmasında](research.tr.md#sinyal-maliyetinin-ne-kadarı-şimdiden-belli) bu durumdan kalan sinyal maliyetinin ne kadarını çıkarabildiğimizi inceledik. İki hesap da ayrı derlemede çalıştı. Hareket ve dikkat ayarlarını değiştirmedik.
+
 ## 30 Aralık 2026 · İkinci ayağın yanıtından önce
 
 **128 yapay teması** yeniden işlerken ilk ayağın sinyalinden 6 ms sonra hesaba baktık. 64 temasta diğer ayak zaten yanıt vermişti. İki örnekte karşılaştırılabilir geçmiş yoktu. Kalan 62’sinde Jako’nun [duyusal belleği](biology.tr.md#sıradaki-ölçümden-önce-neyi-tahmin-edebiliriz), bir sonraki basınç ölçümü gelmeden yanıt olasılığını hesaplayabildi.

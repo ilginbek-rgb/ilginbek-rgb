@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A pulse can arrive after the queue empties
+
+At 19 ms, 48 of 128 simulated contacts were still waiting for the second foot’s first response. No new signals were on their way. Yet in **32** of those 48, the relay fired in the next three milliseconds. The effect of earlier arrivals was still present.
+
+The [new calculation](biology.md#how-long-can-the-relay-run-ahead) uses a copy of the current sensor state before receiving the next pressure sample. A [moving perch calculation](research.md#what-is-already-in-the-signal-cost) checks how much of the remaining signal cost that state can explain. Both runs used isolated builds. No movement or attention settings changed.
+
 ## 30 December 2026 · Before the second foot responds
 
 In a replay of **128 contacts**, we paused the calculation 6 ms after the first foot signalled. The second foot had already responded in 64 cases. For two more there was no matching experience. In the remaining 62, Jako’s [sensory memory](biology.md#what-can-be-predicted-before-the-next-sample) could estimate the chance of a response before we supplied the next pressure reading.

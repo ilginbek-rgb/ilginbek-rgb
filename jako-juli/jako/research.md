@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What is already in the signal cost?
+
+Run [Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) with `-Committed` and `-ChecksFolder` pointing to the test build. We read each of 128 contacts seven times, then swapped the feet. Results matched. The table gives mean squared error for a first rising pulse by 125 ms. Only trials where both methods produced an estimate enter the comparison. A lower value is better.
+
+| Elapsed | Still open | Paired | History | Current state and history |
+|---:|---:|---:|---:|---:|
+| 0 ms | 128 | 126 | 0.10930 | 0.10930 |
+| 4 ms | 96 | 93 | 0.12377 | 0.12456 |
+| 6 ms | 64 | 62 | 0.18684 | 0.18140 |
+| 8 ms | 48 | 47 | 0.23929 | 0.23929 |
+| 19 ms | 48 | 46 | 0.23483 | 0.00734 |
+| 20 ms | 16 | 15 | 0.02252 | 0.02252 |
+| 124 ms | 16 | 15 | 0.02252 | 0 |
+
+At 4 ms, **31** errors fell, **15** rose and **47** stayed equal. The increases outweighed the decreases. At 19 ms the test sequence often placed a pulse just one step away. That timing explains much of the gain.
+
+At 19 ms the 32 pending relay pulses cost 16 relative units in total. The [cost calculation](src/HeatWaterBalance.cs) includes them once. It leaves future emissions open. The amounts have no assigned value in joules or water.
+
+Separately, we replayed [moving perch speed limits](tests/Measure-SupportEdge.ps1) after possible changes in approach. With `-EntryPulse`, select 16 ms loads. Of 9,540 speed limits, 7,800 had no first pulse by 20 ms. In 4,080 of those, it came at 21–23 ms. Both limits of each range count, even when a bound may be unreachable. [Pacific parrotlet landing data](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) concern measured forces. These counts come from simulated loads.
+
 ## How far can the first response shift?
 
 For each of 4,770 moving perch cases, we compared the lower and upper limits on closing speed when the approach can change after the initial estimate. We used the first rising relay pulse after contact at each limit. These limits can be conservative. They describe two calculations per case, not two observed flights.

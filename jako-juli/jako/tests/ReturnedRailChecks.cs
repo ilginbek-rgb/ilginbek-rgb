@@ -2227,7 +2227,9 @@ namespace Tunek
         }
         // Save each estimate before supplying the following pressure
         // samples. Compare to the measured outcome only after completion.
-        static double[][] UpcomingRows(){
+        static double[][] UpcomingRows(){return ReadOutlooks(false);}
+        static double[][] CommittedRows(){return ReadOutlooks(true);}
+        static double[][] ReadOutlooks(bool includePrefix){
             var rows=new List<double[]>();
             var hit=HeatWaterBalance.FreeCapture.Impact(.3,-.15,1,0,.25,2);
             int[] ages={0,4,6,8,19,20,124};
@@ -2241,6 +2243,7 @@ namespace Tunek
                     int offset=new[]{0,0,-2,-12,0,0,0,-2}[kind];
                     int j=0;
                     var saved=new ToeSequence.AcrossFeet.Outlook?[ages.Length];
+                    var projected=new PlantarAfferents.RelayOutlook?[ages.Length];
                     var due=new int[ages.Length];
                     for(int t=251;t<=411;t++){
                         int k=t-270;
@@ -2249,6 +2252,7 @@ namespace Tunek
                         pad.Observe(t*.001,input);
                         if(j>=ages.Length||t!=286+ages[j])continue;
                         saved[j]=pad.Opposite.Upcoming();
+                        if(includePrefix)projected[j]=pad.ProjectUpcoming();
                         due[j]=pad.DueFromQueue(1-lead,125-ages[j]).Value;
                         j++;
                     }
@@ -2260,6 +2264,29 @@ namespace Tunek
                             (r.HasValue&&(r.Value.Elapsed!=age||r.Value.Foot!=1-lead)))throw new Exception("Early result");
                         var cost=HeatWaterBalance.RemainingDemand(pad,pad.Generation,286,1-lead,age).Value;
                         if(due[j]!=cost.CarriedIn)throw new Exception("Arrival mismatch");
+                        if(includePrefix){
+                            var copy=projected[j];
+                            if(r.HasValue!=copy.HasValue)throw new Exception("Detached state");
+                            var q=copy.GetValueOrDefault();var z=q.Prefix;
+                            var bill=HeatWaterBalance.CommittedDemand(z);
+                            if(r.HasValue){
+                                int relays=0,first=0;
+                                for(int dt=1;dt<=r.Value.NearMs;dt++)for(int c=0;c<3;c++){
+                                    var w=pad.RawFoot(286+age+dt,1-lead,c);
+                                    relays+=w.RelayPulses;
+                                    if(c==1&&first==0&&w.RelayPulses!=0)first=dt;
+                                }
+                                if(z.Length!=r.Value.NearMs||z.FirstMs!=first||z.FirstDigits!=(first==0?0:1)||
+                                    bill.Arrived!=due[j]||bill.Relayed!=relays||bill.Emitted!=0||
+                                    bill.Cost(1,2,.5)>cost.Cost(1,2,.5))throw new Exception("Prefix cost");
+                            }
+                            rows.Add(new[]{(double)lead,i+1,age,m.LastTransit.Value,m.LastDelay,
+                                r.HasValue?r.Value.Support:-1,r.HasValue?r.Value.ByEnd??-1:-1,
+                                copy.HasValue?z.Length:-1,copy.HasValue?z.FirstMs:-1,q.LaterSupport??-1,q.ByEnd??-1,
+                                copy.HasValue?bill.Arrived:-1,copy.HasValue?bill.Relayed:-1,
+                                copy.HasValue?bill.Cost(1,2,.5):-1,cost.Cost(1,2,.5)});
+                            continue;
+                        }
                         rows.Add(new[]{(double)lead,i+1,age,m.LastTransit.Value,m.LastDelay,
                             r.HasValue?r.Value.Support:-1,r.HasValue?r.Value.NearMs:-1,
                             r.HasValue?r.Value.Near??-1:-1,r.HasValue?r.Value.ByEnd??-1:-1,
@@ -2269,7 +2296,80 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void CommittedChecks(){
+            var rows=CommittedRows();int resolved=0,unknown=0,n=0;double old=0,current=0;
+            for(int i=0;i<rows.Length/2;i++){
+                var r=rows[i];
+                for(int j=1;j<r.Length;j++)if(!Near(r[j],rows[i+rows.Length/2][j]))throw new Exception("Projection side");
+                if(r[5]<0)continue;
+                if(r[8]>0){
+                    if(r[10]!=1||r[9]!=-1||r[4]!=r[2]+r[8])throw new Exception("First pulse");
+                    if(r[11]==0)resolved++;
+                }
+                if(r[10]<0&&r[9]==0)unknown++;
+                if(r[2]==124&&(r[10]!=0||r[9]!=-1))throw new Exception("Final quiet tick");
+                if(r[2]!=19||r[6]<0||r[10]<0)continue;
+                int y=r[4]>0?1:0;n++;
+                old+=(r[6]-y)*(r[6]-y);current+=(r[10]-y)*(r[10]-y);
+            }
+            Check(rows.Length==1792&&resolved>0&&unknown>0,
+                "Kopyadaki iletkenlik yeni varış olmadan da atım üretebiliyor, örneksiz kalan süre açık bırakılıyor");
+            Check(n==46&&Math.Abs(old/n-.234828622327)<1e-10&&Math.Abs(current/n-.007343624806)<1e-10,
+                "19. ms sonrasında iki hesabın da öngörü verdiği aynı örnekler puanlanıyor");
+            var p=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+            p.Observe(0,input);p.Observe(.002,input);
+            bool early=!p.Committed(0,1).HasValue,invalid=false;
+            try{p.Committed(0,PlantarAfferents.DelayMs+1);}catch(ArgumentOutOfRangeException){invalid=true;}
+            p.Observe(.003,input);var last=p.Committed(1,1);
+            p.Clear();
+            Check(early&&invalid&&last.HasValue&&last.Value.Pulses==0&&!p.Committed(0,1).HasValue,
+                "Eksik geçmiş, gecikmenin ötesi ve kesinti aynı sinyal penceresi sayılmıyor");
+            int checkedFeet=0;
+            for(int lead=0;lead<2;lead++){
+                var a=new PlantarAfferents();var b=new PlantarAfferents();
+                var x=new double[PlantarAfferents.Pads];var y=new double[PlantarAfferents.Pads];
+                a.Observe(0,x);b.Observe(0,y);
+                for(int t=1;t<=300;t++){
+                    double value=t<=250?0:.46;
+                    SetDigitLoad(x,lead,1,value);SetDigitLoad(x,lead,3,value);
+                    Array.Copy(x,y,x.Length);
+                    a.Observe(.001*t,x);b.Observe(.001*t,y);
+                }
+                var prefix=a.Committed(lead,3).Value;
+                for(int i=0;i<500;i++)a.Committed(lead,3);
+                Array.Clear(y,0,y.Length);int fired=0,arrivals=0;
+                for(int dt=1;dt<=3;dt++){
+                    int t=300+dt;a.Observe(.001*t,x);b.Observe(.001*t,y);
+                    for(int c=0;c<3;c++){
+                        var m=a.RawFoot(t,lead,c);var k=b.RawFoot(t,lead,c);
+                        if(m.Arrivals!=k.Arrivals||m.RelayPulses!=k.RelayPulses)throw new Exception("New pressure");
+                        arrivals+=m.Arrivals;fired+=m.RelayPulses;
+                    }
+                }
+                if(prefix.Arrivals!=arrivals||prefix.Pulses!=fired)throw new Exception("Prefix mismatch");
+                checkedFeet++;
+            }
+            Check(checkedFeet==2,"Basınç bir anda kesilse de sürse de kopyayı tekrar okumak ilk üç adımı değiştirmiyor");
+            // First possible divergence. The tonic sensor in the first
+            // pad emits at tick 15 in just one continuation. Its effect
+            // reaches the relay at 18, one tick beyond the projection.
+            int cases=0;
+            foreach(double final in new[]{.42,1.0}){
+                p=new PlantarAfferents();input=new double[PlantarAfferents.Pads];
+                input[0]=.42;input[1]=.245;input[2]=.235;
+                for(int t=0;t<=14;t++)p.Observe(.001*t,input);
+                var fixedPart=p.Committed(0,3).Value;
+                input[0]=final;
+                for(int t=15;t<=18;t++)p.Observe(.001*t,input);
+                int extra=final==1?1:0;
+                var end=p.RawFoot(18,0,0);
+                if(fixedPart.Arrivals==2&&fixedPart.Pulses==0&&p.RawFoot(15,0,0).Emitted==extra&&
+                    end.Arrivals==extra&&end.RelayPulses==extra)cases++;
+            }
+            Check(cases==2,"Aynı ilk üç adımın ardından basınç değişimi dördüncü adımda tonik röleyi ayırabiliyor");
+        }
         static void UpcomingChecks(){
+            CommittedChecks();
             var rows=UpcomingRows();
             int[] scored=new int[7];double[] losses=new double[7];
             for(int i=0;i<rows.Length/2;i++){

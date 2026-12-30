@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="heading">
+  <title id="heading">Relay voltage before reset. Two loads give identical voltages through 17 ms. At 18 ms, only the larger load brings the relay above threshold.</title>
+  <rect width="1000" height="420" rx="18" fill="#faf8f3"/>
+  <rect x="189" y="23" width="510" height="336" fill="#e1efec" rx="10"/>
+  <g font-family="Arial, sans-serif" fill="#15354b" font-size="21">
+    <path d="M75 314.4H812" stroke="#bacbd2" stroke-width="1"/>
+    <text x="60" y="321.4" text-anchor="end">0.4</text>
+    <path d="M75 241.6H812" stroke="#bacbd2" stroke-width="1"/>
+    <text x="60" y="248.6" text-anchor="end">0.6</text>
+    <path d="M75 168.8H812" stroke="#bacbd2" stroke-width="1"/>
+    <text x="60" y="175.8" text-anchor="end">0.8</text>
+    <path d="M75 96H812" stroke="#795734" stroke-width="2" stroke-dasharray="7 7"/>
+    <text x="60" y="103" text-anchor="end">1.0</text>
+    <text x="445" y="56" text-anchor="middle" fill="#185c55" font-weight="bold">Δt = 3 ms</text>
+    <text x="104" y="395" text-anchor="middle">14 ms</text>
+    <text x="274" y="395" text-anchor="middle">15 ms</text>
+    <text x="444" y="395" text-anchor="middle">16 ms</text>
+    <text x="614" y="395" text-anchor="middle">17 ms</text>
+    <text x="784" y="395" text-anchor="middle">18 ms</text>
+    <path d="M104 328.53 L274 285.39 L444 216.17 L614 160.39" stroke="#15354b" stroke-width="4" fill="none"/>
+    <circle cx="104" cy="328.53" r="8" fill="#15354b"/>
+    <text x="90" y="306.53" text-anchor="middle" font-weight="bold">0.361</text>
+    <circle cx="274" cy="285.39" r="8" fill="#15354b"/>
+    <text x="260" y="263.39" text-anchor="middle" font-weight="bold">0.480</text>
+    <circle cx="444" cy="216.17" r="8" fill="#15354b"/>
+    <text x="430" y="194.17" text-anchor="middle" font-weight="bold">0.670</text>
+    <circle cx="614" cy="160.39" r="8" fill="#15354b"/>
+    <text x="600" y="138.39" text-anchor="middle" font-weight="bold">0.823</text>
+    <path d="M614 160.39 L784 116.24" stroke="#145aaa" stroke-width="4" fill="none"/>
+    <circle cx="784" cy="116.24" r="8" fill="#145aaa"/>
+    <text x="823" y="134.24" font-size="24" font-weight="bold" fill="#145aaa">0.944</text>
+    <path d="M614 160.39 L784 81.61" stroke="#ab3c1f" stroke-width="4" fill="none"/>
+    <circle cx="784" cy="81.61" r="8" fill="#ab3c1f"/>
+    <text x="823" y="85.61" font-size="24" font-weight="bold" fill="#ab3c1f">1.040</text>
+  </g>
+</svg>

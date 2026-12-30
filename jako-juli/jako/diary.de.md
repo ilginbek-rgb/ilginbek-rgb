@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Eine Zelle kann auch nach dem letzten Eingang feuern
+
+Bei 48 von 128 simulierten Kontakten fehlte nach 19 ms noch die erste Antwort des zweiten Fußes. Es war kein neues Signal mehr unterwegs. Trotzdem feuerte die Relaiszelle in **32** dieser 48 Fälle innerhalb der nächsten drei Millisekunden. Frühere Eingänge wirkten noch nach.
+
+Die [neue Berechnung](biology.de.md#wie-weit-kann-man-die-antwort-der-zelle-vorausberechnen) verwendet eine Kopie des aktuellen Zustands, bevor der nächste Druckwert eintrifft. In einer [Rechnung für einen beweglichen Ast](research.de.md#welcher-teil-der-signalkosten-steht-bereits-fest) untersuchten wir die damit erklärbaren Signalkosten. Beide Berechnungen liefen in einer separaten Testversion. Bewegung und Aufmerksamkeit blieben unverändert.
+
 ## 30. Dezember 2026 · Vor der Antwort des zweiten Fußes
 
 Bei **128 simulierten Kontakten** prüften wir den Stand 6 ms nach dem ersten Signal. In 64 Fällen hatte der andere Fuß schon reagiert. In zwei weiteren fehlten vergleichbare Erfahrungen. Für die übrigen 62 konnte Jakos [sensorisches Gedächtnis](biology.de.md#was-lässt-sich-vor-dem-nächsten-messwert-vorhersagen) die Wahrscheinlichkeit einer Antwort schätzen, bevor der nächste Druckwert eintraf.

@@ -632,6 +632,12 @@ namespace Tunek
                     RelayPulses=Relayed},false,emission,arrival,0,relay).Value;
             }
         }
+        // Conditional minimum inside the forecast. Only arrivals and
+        // relay pulses are fixed. Emissions during this interval depend
+        // on the next pressure input. Never add this to RemainingDemand.
+        internal static FootDemand CommittedDemand(PlantarAfferents.RelayPrefix prefix){
+            return new FootDemand{Arrived=prefix.Arrivals,CarriedIn=prefix.Arrivals,Relayed=prefix.Pulses};
+        }
         internal struct ChangeDemand {
             internal FootDemand Left,Right;
             internal long EndMs;

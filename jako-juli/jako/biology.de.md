@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie weit kann man die Antwort der Zelle vorausberechnen?
+
+Ein Impuls braucht in diesem Modell drei Schritte bis zur nächsten Zelle. Am Ende von Schritt 14 kann ein neuer Impuls frühestens bei Schritt 15 entstehen und bei Schritt 18 eintreffen. Für die Schritte 15–17 genügen einer [Kopie der Relaiszelle](src/PlantarAfferents.cs) die bereits unterwegs befindlichen Impulse, die verbliebene Leitfähigkeit, die Membranspannung und die Erholungszeit. Die Berechnung setzt voraus, dass die Messung weiterläuft.
+
+![Vor dem Zurücksetzen steigt die Spannung in beiden Fällen von 0,361 bei 14 ms auf 0,823 bei 17 ms. Bei 18 ms bleibt Blau unter 1 und Orange überschreitet die Schwelle.](relay-delay.svg)
+
+Die Grafik zeigt die Spannung relativ zur Schwelle unmittelbar vor einem möglichen Zurücksetzen. Im [Rechenbeispiel](tests/ReturnedRailChecks.cs) starten drei Kontaktstellen bei 0,420, 0,245 und 0,235. Bei 15 ms bleibt die erste Last in Blau bei 0,420. In Orange steigt sie auf 1. Nur im orangefarbenen Fall feuert die Zelle des Kanals für anhaltenden Druck bei 18 ms.
+
+[Die Anzeige](src/CareReading.cs) trennt die Schätzung aus früheren Kontakten von dem Anteil, der sich aus dem aktuellen Zustand berechnen lässt. Bleibt die Kopie still, zieht das [Gedächtnis](src/ToeSequence.cs) für die verbleibende Zeit frühere Kontakte heran, die bis dahin ebenfalls still waren. Ohne Vergleichsfälle entfällt die Prozentangabe. Wir greifen hier die Unterscheidung zwischen fehlender Beobachtung und beobachteter Abwesenheit aus *The Alex Studies* auf. [Alex’ Versuch](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) betraf gemeinsame Eigenschaften von Objekten. Er liefert keine Nervenleitzeiten.
+
+[Messungen an Entenschnäbeln](https://pubmed.ncbi.nlm.nih.gov/36607222/) zeigten elektrische Ströme und Nervenimpulse während der Veränderung mechanischer Reize. Art, Gewebe und Messung unterscheiden sich hier. Verzögerung und Spannungsschwelle sind Modellannahmen.
+
 ## Was lässt sich vor dem nächsten Messwert vorhersagen?
 
 Solange die Relaiszelle für steigenden Druck am zweiten Fuß noch still ist, zeigt das [Fenster](src/CareReading.cs) zwei Wahrscheinlichkeiten an. Kommt der erste Impuls in den nächsten 3 ms? Kommt er bis zum Ende der ursprünglichen 125 ms? Bleibt nur 1 ms, beziehen sich beide Fragen auf dieselbe Zeitspanne.

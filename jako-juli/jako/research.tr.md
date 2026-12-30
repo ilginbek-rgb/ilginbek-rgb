@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sinyal maliyetinin ne kadarı şimdiden belli?
+
+[Compare-Upcoming.ps1](tests/Compare-Upcoming.ps1) dosyasını `-Committed` ile çalıştırın ve `-ChecksFolder` ile ayrı test derlemesinin klasörünü belirtin. 128 temasın her birini yedi anda okuduk, sonra ayakların yerini değiştirdik. Sonuçlar aynı çıktı. Tablo, ilk artış atımının 125. ms sonuna kadar gelme olasılığı için ortalama karesel hatayı gösteriyor. Yalnız iki yöntemin de tahmin verdiği örnekler karşılaştırıldı. Düşük değer daha iyi.
+
+| Geçen süre | Yanıt gelmemiş | Ortak örnek | Geçmiş | Mevcut durum ve geçmiş |
+|---:|---:|---:|---:|---:|
+| 0 ms | 128 | 126 | 0,10930 | 0,10930 |
+| 4 ms | 96 | 93 | 0,12377 | 0,12456 |
+| 6 ms | 64 | 62 | 0,18684 | 0,18140 |
+| 8 ms | 48 | 47 | 0,23929 | 0,23929 |
+| 19 ms | 48 | 46 | 0,23483 | 0,00734 |
+| 20 ms | 16 | 15 | 0,02252 | 0,02252 |
+| 124 ms | 16 | 15 | 0,02252 | 0 |
+
+4. ms’de **31** hata azaldı, **15** hata arttı, **47** hata değişmedi. Artışların toplamı azalışların toplamını aştı. 19. ms’deki büyük farkın önemli bir nedeni, bu dizide çok sayıda atımın bir adım sonra gelmesiydi.
+
+19. ms’de geleceği belli olan 32 aktarma atımının maliyeti toplam 16 göreli birimdi. [Maliyet hesabı](src/HeatWaterBalance.cs) bu atımları bir kez sayıyor. İleride çıkabilecek yeni sinyallerin maliyeti henüz açık. Göreli birimlere jul veya su karşılığı vermedik.
+
+Ayrı hesapta yaklaşma hızının değişebildiği [hareketli dal örneklerini](tests/Measure-SupportEdge.ps1) kullandık. `-EntryPulse` çıktısında 16 ms’lik yükleri seçin. 9.540 hız sınırının 7.800’ünde ilk atım 20. ms sonuna kadar gelmemişti. Bunların 4.080’inde 21–23. ms arasında geldi. Her aralığın iki sınırı da sayıldı. Bazı sınırlara fiziksel olarak ulaşılamayabilir. [Pasifik papağancıklarının konma çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) kuvvet ölçüldü. Buradaki sayılar yapay yüklerden elde edildi.
+
 ## Hız ilk yanıtın zamanını ne kadar değiştiriyor?
 
 Hareketli bir dala yaklaşırken hızın ilk tahminden sonra değişebildiği 4.770 durumda bağıl hızın alt ve üst sınırlarını karşılaştırdık. İki sınırda da temastan sonraki ilk basınç artışı yanıtına baktık. Sınırlar fiziksel olarak ulaşılabilen aralıktan geniş olabilir. Her durum için iki ayrı hesap yaptık.
