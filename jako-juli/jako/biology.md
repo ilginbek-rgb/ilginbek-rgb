@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How long should an earlier pressure pattern count?
+
+[Alex transferred a relative size comparison to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following [chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15), we separate the first encounter with a changed relation from later performance. The pressure task and its time constants are our own choices.
+
+[Two forecasts](src/ToeSequence.cs) use both feet. **B** gives equal weight to all completed examples with the same pattern of increases and decreases. **C** halves an example’s weight after four more matching examples. Interrupted observations, repeated frames and other patterns leave the weights alone. The [panel](src/CareReading.cs) reports each forecast’s mean absolute error against new sensory impulses in the next 125 ms.
+
+![Error per foot over eight blocks. C improves after one reversal in I and often trails B with repeated reversals in II.](recent-demand.svg)
+
+Each block contains four events, sampled at 1 ms. The first event supplies the baseline. Shading marks the reversed relation. At event 17 in **I** the errors were 17.61 and 17.84 impulses per foot. The improvement came later.
+
+| Mean error over events 17–32 | B | C |
+|---|---:|---:|
+| Stable relation | 2.00 | 2.34 |
+| I · One reversal | 11.69 | 6.78 |
+| II · Reversal every four events | 8.37 | 9.67 |
+
+Use [`-RecentDemand`](tests/Measure-ToeSequence.ps1) to reproduce all 1,024 events. The export includes mirrored feet, repeated observations and 25 ms sampling. The table uses individual predictions. The error columns in the export are running averages.
+
+Both fits use a fixed penalty of one squared impulse. Older examples carry less total weight in C, so this penalty has more influence. As a check we rescaled the weights before each fit to sum to the number of earlier examples. The mean errors for I and II were then 6.77 and 9.67. The trade-off persisted.
+
 ## What can one foot tell us about the other?
 
 [Chapter 9 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) and [the relative size study with Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) suggested a way to vary context. Hold the first signal constant while changing its partner. Here we test whether another signal improves a numerical forecast. The experiment with Alex concerned comparisons between objects. It supplies no measurements of foot reflexes.

@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie lange zählt ein früheres Druckmuster?
+
+[Alex übertrug Größenvergleiche auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Nach dem Vorbild von [Kapitel 9 in *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) betrachten wir die erste Begegnung mit einer veränderten Beziehung getrennt vom späteren Abschneiden. Die Druckaufgabe und die Zeitkonstanten haben wir selbst gewählt.
+
+[Beide Schätzungen](src/ToeSequence.cs) nutzen die Signale beider Füße. **B** gewichtet alle abgeschlossenen Beispiele mit dem gleichen Muster aus Zu- und Abnahmen gleich. Bei **C** halbiert sich das Gewicht eines Beispiels nach vier weiteren passenden Beobachtungen. Abbrüche, doppelte Messungen und andere Muster ändern die Gewichte nicht. Die [Anzeige](src/CareReading.cs) nennt den mittleren absoluten Fehler für die Zahl neuer Sinnesimpulse in den nächsten 125 ms.
+
+![Fehler je Fuß über acht Blöcke. Nach einem Wechsel in I erholt sich C schneller. Bei wiederholtem Wechsel in II liegt B oft vorn.](recent-demand.svg)
+
+Jeder Block umfasst vier Ereignisse bei 1 ms Abtastabstand. Das erste Ereignis schafft die Ausgangsbasis. Schattierte Flächen kennzeichnen die umgekehrte Beziehung. Beim 17. Ereignis in **I** lagen die Fehler bei 17,61 und 17,84 Impulsen je Fuß. Erst danach verbesserte sich die Schätzung.
+
+| Mittlerer Fehler bei den Ereignissen 17–32 | B | C |
+|---|---:|---:|
+| Stabile Beziehung | 2,00 | 2,34 |
+| I · Ein Wechsel | 11,69 | 6,78 |
+| II · Wechsel alle vier Ereignisse | 8,37 | 9,67 |
+
+[`-RecentDemand`](tests/Measure-ToeSequence.ps1) erzeugt 1.024 Ereignisse einschließlich vertauschter Füße, wiederholter Messungen und einer Abtastung alle 25 ms. Die Tabelle verwendet einzelne Vorhersagen. Die Fehlerspalten im Export enthalten fortlaufende Mittelwerte.
+
+Beide Schätzungen verwenden einen festen Strafterm von einem Impuls zum Quadrat. Bei C erhalten frühere Beispiele zusammen weniger Gewicht. Der Strafterm wirkt daher stärker. Zur Kontrolle skalierten wir die Gewichte vor jeder Schätzung so, dass ihre Summe der Anzahl früherer Beispiele entsprach. Die mittleren Fehler für I und II lagen dann bei 6,77 und 9,67. Der Zielkonflikt blieb bestehen.
+
 ## Was verrät ein Fuß über den anderen?
 
 [Kapitel 9 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/15) und [die Studie zur relativen Größe mit Alex](https://pubmed.ncbi.nlm.nih.gov/1935007/) gaben uns eine Idee für den Kontextwechsel. Wir halten das erste Signal konstant und variieren das zweite. Hier prüfen wir, ob das zweite Signal eine numerische Vorhersage verbessert. Alex verglich in seinem Versuch Gegenstände. Dieser Versuch liefert keine Messwerte für Fußreflexe.

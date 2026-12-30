@@ -367,8 +367,8 @@ namespace Tunek
             if(changes.Scored==0)return "";
             return string.Format(Tr,
                 "\nBasınç değişiminden sonraki 125 ms · {0} karşılaştırma · Ayak başına yeni duyu atımı tahmininde ortalama mutlak hata"+
-                "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00} · İki ayağın geçmişiyle {5:0.00}",
-                changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError,changes.PairedError);
+                "\nHangi ayak değişti {1:0.00} · Basınç hangi ayakta arttı {2:0.00} · Artış ve azalış birlikte {3:0.00}\nÖnceki 125 ms’deki sürekli bası sinyaliyle {4:0.00} · İki ayağın geçmişiyle {5:0.00} · Son benzer olaylara daha çok ağırlık verince {6:0.00}",
+                changes.Scored,changes.ActiveError,changes.RisingError,changes.SignedError,changes.AdjustedError,changes.PairedError,changes.RecentError);
         }
         internal static string AcrossLine(ToeSequence.AcrossFeet memory){
             var loss=memory.Mean;

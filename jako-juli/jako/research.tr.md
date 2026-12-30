@@ -14,6 +14,18 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı su dengesi, farklı toparlanma
+
+[İki basınç dizisinde](tests/Measure-ToeSequence.ps1) bir ayağın yükü 0,50’de kaldı. Diğeri 0,40 ile başladı ve 0,10 veya 0,90 ile bitti. 600. ms’de ikisinde de net su değişimi +0,01637 mg/kg oldu. İkinci örnekte depoların enerji açığı 249 birim daha fazlaydı. Modelde bir birim 1/4096 J/kg.
+
+Sonraki 600 ms boyunca yeni atım üretilmediğini varsaydık. [Yoldaki sinyaller işlenmeye devam ettiğinde](src/HeatWaterBalance.cs) başlangıçtan itibaren net su değişimi −0,00352 ve +0,00070 mg/kg oldu. Ek sinyal maliyetini sıfırladığımız kontrol hesabında depolar sırasıyla 815. ve 998. ms’de doldu. Bu kontrolde 1.200. ms’de depolanan ısı 1,1821 ve 1,2509 J/kg oldu. [Güvercinler üzerinde yapılan araştırma](https://pubmed.ncbi.nlm.nih.gov/11719543/) solunum ve deri yoluyla kaybedilen suyu ayrı değerlendirdi. Solunum için kullandığımız 600 ms’lik zaman sabiti bir model varsayımı.
+
+## Dal ölçümü hangi ana ait?
+
+[Juli’nin aday sürümünde](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/21d3e06e3b90e54578147c107f62aa899a0420bf/jako-juli/juli/diary.tr.md#L11-L18) zaman damgası verinin ana işleme ulaştığı anı gösteriyor. Ölçüm daha eski olabilir. Üç yapay ölçümün aralıklarını sabit tuttuk. ±0,5 ms yuvarlama payına üçünü de eşit etkileyen 0–2 ms gecikme ekledik. 43.200 örnekte çizginin önümüzdeki 10 ms içinde kesin geçileceği durum sayısı 11.590’dan 5.980’e indi. Aradaki 5.610 durumda çizgi çoktan geçilmiş olabilirdi.
+
+[Sevda papağanlarının sallanan tüneğe inişi incelendi](https://pubmed.ncbi.nlm.nih.gov/40260591/). Bizim [`-ReceiptGap` hesabımız](tests/Measure-SupportEdge.ps1) yalnızca çizginin geçileceği anı ele alıyor. Ölçümden ölçüme değişen gecikmeyi, cihazın gerçek gecikmesini ve açık oturumdaki inişleri ölçmedik.
+
 ## Son tamamlanan tahminin maliyeti
 
 [Açık kaynak sürümün paneli](src/CareReading.cs) son tamamlanan 125 ms’lik tahminin bittiği andaki sinyal sayılarını ve göreli maliyeti saklıyor. Panelin daha geç yenilenmesi bu sınırı kaydırmıyor. Ölçüm kesildiğinde gösterge temizleniyor. [Yeni atımlarla varış sayısı](src/HeatWaterBalance.cs) farklı olabiliyor çünkü iletim zaman alıyor.

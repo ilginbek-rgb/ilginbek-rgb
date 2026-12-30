@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ya ilişki yeniden değişirse?
+
+Yapay bir basınç dizisinde diğer ayağın taşıdığı yük, 17. olaya kadar işe yarayan bir ipucuydu. [Yakın geçmişe daha çok ağırlık vermek](biology.tr.md#eski-bir-basınç-örüntüsünün-etkisi-ne-kadar-sürmeli) tek değişimden sonra işe yaradı. İlişki sık sık tersine döndüğünde ise hatayı artırdı. İki tahmin de ilk değişimi öngöremedi.
+
+Ayrıca [su dengesi aynıyken enerji açığı farklı olan iki örnek](research.tr.md#aynı-su-dengesi-farklı-toparlanma) bulduk. Ayrı bir hesapta [dalın konum bilgisi programa ulaşana kadar nelerin değişebileceğine](research.tr.md#dal-ölçümü-hangi-ana-ait) baktık. Bu karşılaştırmalar ayrı derlemede çalıştı. Hiçbiri hareket komutu üretmiyor.
+
 ## 30 Aralık 2026 · Yararlı bir ipucu ne zaman yanıltıyor?
 
 Bir ayaktaki basınç aynı şekilde değişirken öteki ayağın taşıdığı yük farklı olabilir. [Öteki ayaktan gelen sinyal ek bilgi veriyor mu?](biology.tr.md#bir-ayak-diğeri-hakkında-ne-söyleyebilir) Yapay dizide verdi. İlişki tersine döndüğünde ise sonraki 16 olayın ortalamasında iki ayağı kullanan tahmin daha fazla hata yaptı.

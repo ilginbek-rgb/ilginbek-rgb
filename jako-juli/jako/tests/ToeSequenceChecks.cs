@@ -759,7 +759,9 @@ namespace Tunek
         }
         // The forecast sees only sensor activity, never the schedule.
         // Train on each completed event after scoring the original pair.
-        static double[][] PairedDemandRows(){
+        static double[][] PairedDemandRows(){return DemandHistory(false);}
+        static double[][] RecentDemandRows(){return DemandHistory(true);}
+        static double[][] DemandHistory(bool recovery){
             var rows=new List<double[]>();
             foreach(int step in new[]{1,25})foreach(bool repeat in new[]{false,true})
             for(int side=0;side<2;side++)for(int schedule=0;schedule<4;schedule++){
@@ -792,19 +794,90 @@ namespace Tunek
                         bill.EndMs!=(step==1?460:475)||m.Observed.Left!=bill.Left.Emitted||
                         m.Observed.Right!=bill.Right.Emitted||CareReading.DemandLine(pads).Length==0)
                         throw new Exception("Pair chronology");
-                    rows.Add(new[]{(double)step,repeat?1:0,side,schedule,i+1,held,initial,finish,bill.EndMs,
+                    var row=new[]{(double)step,repeat?1:0,side,schedule,i+1,held,initial,finish,bill.EndMs,
                         side==0?p.Prior.Left:p.Prior.Right,side==0?p.Prior.Right:p.Prior.Left,
                         side==0?p.Adjusted.Left:p.Adjusted.Right,side==0?p.Adjusted.Right:p.Adjusted.Left,
                         side==0?p.Paired.Left:p.Paired.Right,side==0?p.Paired.Right:p.Paired.Left,
                         a.Emitted,b.Emitted,a.Cost(1,2,.5),b.Cost(1,2,.5),b.CarriedIn,b.InTransit,
                         m.AdjustedError,m.PairedError,end.Signals.Emissions+2*end.Signals.Arrivals+.5*end.Signals.Relays,
                         body.MetabolicJ.Value,body.StoredJ.Value,body.WaterChangeMg.Value,end.PendingBreathMg,
-                        (end.LeftDebtJ+end.RightDebtJ)/ReserveUnit});
+                        (end.LeftDebtJ+end.RightDebtJ)/ReserveUnit};
+                    if(!recovery){rows.Add(row);continue;}
+                    // Both continuations start at the identical observed state.
+                    // The first cuts all costs, the second keeps pending signals.
+                    var quiet=series.ProjectQuiet(.60,600,false);var tail=series.ProjectQuiet(.60,600);
+                    if(series.Read(.60)!=end||m.Completed!=i+1||!m.Last.Equals(frozen)||
+                        quiet.LeftDebtJ!=0||quiet.RightDebtJ!=0||tail.LeftDebtJ!=0||tail.RightDebtJ!=0)
+                        throw new Exception("Recovery touched the input or ended too early");
+                    Array.Resize(ref row,45);
+                    row[29]=side==0?p.Recent.Left:p.Recent.Right;
+                    row[30]=side==0?p.Recent.Right:p.Recent.Left;
+                    row[31]=m.RecentError;
+                    row[32]=(side==0?end.LeftDebtJ:end.RightDebtJ)/ReserveUnit;
+                    row[33]=(side==0?end.RightDebtJ:end.LeftDebtJ)/ReserveUnit;
+                    row[34]=quiet.FullAgainMs.Value;row[35]=quiet.Body.MetabolicJ.Value;
+                    row[36]=quiet.Body.StoredJ.Value;row[37]=quiet.Body.WaterChangeMg.Value;
+                    row[38]=quiet.PendingBreathMg;row[39]=tail.FullAgainMs.Value;
+                    row[40]=tail.Body.MetabolicJ.Value;row[41]=tail.Body.StoredJ.Value;
+                    row[42]=tail.Body.WaterChangeMg.Value;row[43]=tail.PendingBreathMg;
+                    row[44]=tail.Signals.Emissions+2*tail.Signals.Arrivals+.5*tail.Signals.Relays;
+                    rows.Add(row);
                 }
             }
             return rows.ToArray();
         }
+        static void RecentDemandChecks(){
+            var rows=RecentDemandRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];int origin=i%128+i/512*512;
+                for(int j=3;j<r.Length;j++)if(!NearToe(r[j],rows[origin][j]))throw new Exception("Recent symmetry");
+                if(!NearToe(r[32]+r[33],r[28])||!NearToe(r[25]-2*r[26]-.45,r[23]/4096)||
+                    !NearToe(r[36]-2*r[37]-.90,r[23]/4096)||!NearToe(r[41]-2*r[42]-.90,r[44]/4096)||
+                    !NearToe(r[35]-2.4,r[23]/3072)||!NearToe(r[40]-2.4,r[44]/3072)||
+                    !NearToe(r[37],r[38]-(r[35]-2.4)/16)||!NearToe(r[42],r[43]-(r[40]-2.4)/16)||
+                    r[44]<r[23]||r[39]<r[34])throw new Exception("Recovery closure");
+            }
+            Check(rows.Length==1024&&rows[1][5]==rows[68][5]&&rows[1][6]==rows[68][6]&&
+                rows[1][7]==.1&&rows[68][7]==.9&&rows[1][34]==815&&rows[68][34]==998&&NearToe(rows[1][26],rows[68][26])&&
+                NearToe(rows[1][37],-.0036025020061764)&&NearToe(rows[68][37],.0003915759392567),
+                "Aynı ilk su dengesi farklı enerji açıklarını saklayabiliyor, iki ayrı devamda ısı ve su hesabı kapanıyor");
+            int tested=0;
+            foreach(bool duplicate in new[]{false,true}){
+                var memory=new ToeSequence.ChangeForecast();
+                for(int i=0;i<=12;i++){
+                    int x=(i&2),z=duplicate?3*x+7:(i&1)*2;
+                    var prior=new ToeSequence.ChangeForecast.Pair{Left=x,Right=z};
+                    if(i>0&&i%4==0){
+                        var probe=new ToeSequence.ChangeForecast.Pair{Left=2,Right=duplicate?13:2};
+                        for(int k=0;k<250;k++)memory.Tick(0,true,0,0);
+                        memory.Tick(1,true,0,0,probe);
+                        var before=memory.Pending.Value;
+                        for(int k=0;k<124;k++)memory.Tick(0,true,99,99);
+                        memory.Interrupt();
+                        for(int k=0;k<250;k++)memory.Tick(0,true,0,0);
+                        memory.Tick(8,true,0,0,probe);
+                        for(int k=0;k<125;k++)memory.Tick(0,true,0,4);
+                        for(int k=0;k<250;k++)memory.Tick(0,true,0,0);
+                        memory.Tick(1,true,0,0,probe);
+                        if(!memory.Pending.Value.Equals(before))throw new Exception("Unrelated pattern aged a trace");
+                        var p=before.Recent.Left;
+                        if(!duplicate&&!NearToe(p,new[]{3.556424679284,1.440584753601,.773504533998}[i/4-1])||
+                            duplicate&&i==8&&!NearToe(p,1.432395275775))throw new Exception("Weighted moments");
+                        tested++;memory.Interrupt();
+                        if(i==12)break;
+                    }
+                    for(int k=0;k<250;k++)memory.Tick(0,true,0,0);
+                    memory.Tick(1,true,0,0,prior);
+                    int y=2*(duplicate?x:z);
+                    for(int k=0;k<125;k++)memory.Tick(0,true,k==0?(i<4?y:4-y):0,0);
+                }
+            }
+            Check(tested==6,"Yarım kalan pencere ve başka bir basınç örüntüsü eşleşen deneyimlerin ağırlığını azaltmıyor");
+            Check(rows[63][31]<rows[63][22]&&rows[575][31]<rows[575][22]&&rows[31][31]>rows[31][22],
+                "Yeni deneyimi öne almak tersine dönen ilişkide hatayı düşürürken sabit ilişkide artırabiliyor");
+        }
         static void PairedDemandChecks(){
+            RecentDemandChecks();
             var rows=PairedDemandRows();
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

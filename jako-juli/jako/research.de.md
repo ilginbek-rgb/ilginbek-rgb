@@ -14,6 +14,18 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Wasserbilanz, unterschiedliche Erholung
+
+In [zwei Druckfolgen](tests/Measure-ToeSequence.ps1) blieb die Last eines Fußes bei 0,50. Die des anderen begann bei 0,40 und endete bei 0,10 oder 0,90. Nach 600 ms betrug die Wasserbilanz in beiden Fällen +0,01637 mg/kg. Im zweiten Fall fehlten den Speichern noch 249 Energieeinheiten mehr. Eine Modelleinheit entspricht 1/4096 J/kg.
+
+Für weitere 600 ms nahmen wir an, dass keine neuen Impulse entstehen. [Bei fortgesetzter Verarbeitung der unterwegs befindlichen Signale](src/HeatWaterBalance.cs) ergaben sich seit Beginn −0,00352 und +0,00070 mg/kg. In einer Kontrollrechnung ohne weitere Signalkosten waren die Speicher nach 815 bzw. 998 ms wieder voll. Bei 1.200 ms lagen die gespeicherten Wärmemengen in dieser Kontrolle bei 1,1821 und 1,2509 J/kg. [Messungen an Tauben](https://pubmed.ncbi.nlm.nih.gov/11719543/) unterschieden Wasserverlust über Atemwege und Haut. Die Zeitkonstante von 600 ms für die Atmung ist eine Modellannahme.
+
+## Für welchen Zeitpunkt galt die Astposition?
+
+[Julis Testversion](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/21d3e06e3b90e54578147c107f62aa899a0420bf/jako-juli/juli/diary.de.md#L11-L18) vermerkt die Ankunft im Hauptprozess. Die Messung kann älter sein. Wir verschoben drei künstliche Messungen gemeinsam um 0–2 ms. Die Abstände blieben exakt, die Zeitrundung betrug ±0,5 ms. Von 43.200 Fällen blieb die Überquerung einer Linie in den nächsten 10 ms in 5.980 statt 11.590 Fällen sicher. In allen 5.610 weggefallenen Fällen konnte die Linie bereits passiert sein.
+
+[Bei Rosenköpfchen untersuchte man Landungen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die [Rechnung mit `-ReceiptGap`](tests/Measure-SupportEdge.ps1) untersucht nur den Zeitpunkt des Überquerens. Unterschiedliche Verzögerungen je Messung, tatsächliche Gerätelatenzen und Landungen im laufenden Programm wurden hier nicht gemessen.
+
 ## Die Kosten der letzten vollständigen Vorhersage
 
 Die [Anzeige der öffentlichen Version](src/CareReading.cs) hält die Signalzahlen und die relativen Kosten genau am Ende der letzten vollständigen 125 ms fest. Ein späterer Bildschirmaufbau verschiebt diese Grenze nicht. Eine Messlücke löscht die Anzeige. Die Zahl der [neuen und der angekommenen Impulse](src/HeatWaterBalance.cs) kann wegen der Laufzeit voneinander abweichen.

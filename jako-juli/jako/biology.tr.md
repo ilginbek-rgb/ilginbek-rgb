@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Eski bir basınç örüntüsünün etkisi ne kadar sürmeli?
+
+[Alex göreli büyüklük karşılaştırmasını yeni örneklere taşıyabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). [*The Alex Studies* kitabının 9. bölümünden](https://ereader.perlego.com/1/book/1812692/15) yola çıkarak bir ilişki değiştiğinde ilk karşılaşmayı sonraki sonuçlardan ayrı değerlendirdik. Basınç dizilerini ve zaman sabitlerini biz seçtik.
+
+[İki tahmin de](src/ToeSequence.cs) iki ayağın sinyallerini kullanıyor. **B** aynı artış ve azalış örüntüsüyle tamamlanmış bütün olaylara eşit ağırlık veriyor. **C** ise her dört yeni eşleşmede eski bir olayın ağırlığını yarıya indiriyor. Yarıda kalan gözlemler, yinelenen kareler ve başka örüntüler bu ağırlığı değiştirmiyor. [Panel](src/CareReading.cs) önümüzdeki 125 ms içinde üretilecek yeni duyu atımı sayısı için her iki tahminin ortalama mutlak hatasını gösteriyor.
+
+![Sekiz blokta ayak başına hata. I’deki tek değişimden sonra C daha hızlı toparlanıyor. II’de sık değişim olduğunda B çoğu kez daha isabetli.](recent-demand.svg)
+
+Her blokta 1 ms arayla örneklenen dört olay var. İlk olay başlangıç verisini sağlıyor. Gölgeli alanlarda ilişki tersine dönüyor. **I** dizisinin 17. olayında hatalar ayak başına 17,61 ve 17,84 atımdı. İyileşme daha sonra geldi.
+
+| 17–32. olaylardaki ortalama hata | B | C |
+|---|---:|---:|
+| Sabit ilişki | 2,00 | 2,34 |
+| I · Tek değişim | 11,69 | 6,78 |
+| II · Dört olayda bir değişim | 8,37 | 9,67 |
+
+[`-RecentDemand`](tests/Measure-ToeSequence.ps1) sağ ve sol ayağın yer değiştirdiği diziler, tekrarlanan gözlemler ve 25 ms arayla örneklenen diziler dahil 1.024 olayı yeniden üretiyor. Tabloyu tek tek tahminlerden hesapladık. Dışa aktarılan dosyadaki hata sütunları o ana kadarki ortalamayı gösteriyor.
+
+İki hesapta da katsayılara uygulanan ceza sabiti bir atımın karesi. C’de önceki örneklerin toplam ağırlığı daha düşük olduğu için ceza daha etkili. Kontrol için her tahminden önce ağırlıkları, toplamları o ana kadarki örnek sayısına eşit olacak şekilde ölçekledik. I ve II için ortalama hatalar bu kez 6,77 ve 9,67 oldu. Tek değişimdeki avantaj ve sık değişimdeki kayıp sürdü.
+
 ## Bir ayak diğeri hakkında ne söyleyebilir?
 
 [*The Alex Studies* kitabının 9. bölümü](https://ereader.perlego.com/1/book/1812692/15) ve [Alex ile yapılan göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) bağlamı değiştirmek için bir fikir verdi. İlk sinyali sabit tutup eşlik eden sinyali değiştirdik. Burada ikinci sinyalin sayısal tahmini iyileştirip iyileştirmediğine bakıyoruz. Alex’in deneyinde nesneler karşılaştırılmıştı. O deney ayak refleksleri hakkında ölçüm sunmuyor.

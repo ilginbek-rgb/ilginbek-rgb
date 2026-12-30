@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · What if the clue changes again?
+
+In a synthetic pressure series the other foot’s load was a useful clue until event 17. Giving more weight to recent events [helped after one reversal and hurt when the relation kept switching](biology.md#how-long-should-an-earlier-pressure-pattern-count). Neither estimate predicted the first switch.
+
+We also found two cases with [the same water balance and different energy deficits](research.md#equal-water-balance-different-recovery). In a separate calculation we checked [what can happen before a branch measurement reaches the program](research.md#when-did-the-branch-position-apply). These comparisons ran in an isolated build. They supply no movement commands.
+
 ## 30 December 2026 · When a useful clue becomes misleading
 
 Imagine the same change under one foot while the other supports more or less weight. [Does the second foot add information?](biology.md#what-can-one-foot-tell-us-about-the-other) On a synthetic sequence it did. When the relationship reversed, the two-foot estimate made larger errors than the one-foot estimate for the next 16 events on average.

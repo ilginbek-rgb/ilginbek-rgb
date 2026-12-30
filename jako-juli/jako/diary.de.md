@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Was geschieht beim nächsten Wechsel?
+
+In einer künstlichen Druckfolge verriet die Last des anderen Fußes bis zum 17. Ereignis etwas über den weiteren Verlauf. [Jüngere Beobachtungen stärker zu gewichten](biology.de.md#wie-lange-zählt-ein-früheres-druckmuster) half nach einem Wechsel. Bei häufigen Wechseln stieg der Fehler. Beide Schätzungen verfehlten den ersten Wechsel.
+
+Wir fanden zwei Fälle mit [gleicher Wasserbilanz und unterschiedlichen Energiedefiziten](research.de.md#gleiche-wasserbilanz-unterschiedliche-erholung). Eine getrennte Rechnung betraf [die Zeit bis zum Empfang einer Astposition](research.de.md#für-welchen-zeitpunkt-galt-die-astposition). Alle Vergleiche liefen in einer separaten Kopie. Sie liefern keine Bewegungsbefehle.
+
 ## 30. Dezember 2026 · Wann ein hilfreicher Hinweis in die Irre führt
 
 Unter einem Fuß ändert sich der Druck auf dieselbe Weise, während der andere unterschiedlich viel Last trägt. [Liefert der zweite Fuß zusätzliche Information?](biology.de.md#was-verrät-ein-fuß-über-den-anderen) In einer künstlichen Folge traf das zu. Als sich der Zusammenhang umkehrte, machte die Schätzung mit beiden Füßen über die nächsten 16 Ereignisse im Mittel größere Fehler.

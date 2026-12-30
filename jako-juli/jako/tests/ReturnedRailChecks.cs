@@ -1891,7 +1891,46 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A receipt timestamp can lag acquisition. Model only a common
+        // shift on all three observations, leaving both spacings exact.
+        static double[][] ReceiptGapRows(){
+            var rows=DeliveryGapRows();
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];Array.Resize(ref r,26);
+                double youngest=r[13]-r[14],oldest=r[13]+r[14]+2;
+                if(r[11]-(r[8]+400)*(oldest+10)*.001<=0)throw new Exception("Approach reversed");
+                int kind=AtDelivery(r[9],r[15],r[16],(oldest+youngest)/2,(oldest-youngest)/2);
+                r[17]=r[18];r[18]=kind;
+                r[19]=kind==3?r[15]-oldest:-1;r[20]=kind==3?r[16]-youngest:-1;
+                if(kind!=3)r[21]=r[22]=-1;
+                r[23]=2;r[24]=youngest;r[25]=oldest;
+                rows[i]=r;
+            }
+            return rows;
+        }
+        static void ReceiptGapChecks(){
+            var rows=ReceiptGapRows();int[] totals=new int[6];int lost=0,ambiguous=0;
+            foreach(var r in rows){
+                int previous=(int)r[17],kind=(int)r[18];totals[kind]++;
+                if(kind==2&&previous==3)lost++;
+                if(kind==5&&previous==4)ambiguous++;
+                if(kind==3&&(previous!=3||r[19]<=0||r[20]>10||r[19]>r[20]||r[21]<=0||r[22]<r[21]))
+                    throw new Exception("Wider age interval gained certainty");
+                double a=r[24]*.001,b=r[25]*.001;
+                double slow=r[8]+400,fast=r[8]-400;
+                bool past=a*(r[11]-.5*slow*a)>=r[10],possible=b*(r[12]-.5*fast*b)>=r[9];
+                a+=.010;b+=.010;
+                bool certain=a*(r[11]-.5*slow*a)>=r[10],reachable=b*(r[12]-.5*fast*b)>=r[9];
+                if(kind!=(r[9]==0?0:past?1:possible?2:certain?3:reachable?5:4))
+                    throw new Exception("Distance domain disagreement");
+            }
+            Check(rows.Length==43200&&totals[0]==1200&&totals[1]==4820&&totals[2]==20740&&
+                totals[3]==5980&&totals[4]==0&&totals[5]==10460,
+                "Ortak alım gecikmesi ölçüm aralıklarını değiştirmeden yaklaşma zamanını belirsizleştiriyor");
+            Check(lost==5610&&ambiguous==1010,"Ek iki ms belirsizlikte 5.610 geçişin çoktan gerçekleşmiş olma olasılığı doğuyor");
+        }
         static void DeliveryGapChecks(){
+            ReceiptGapChecks();
             var rows=DeliveryGapRows();int[] totals=new int[6];int changed=0,passed=0;
             foreach(var r in rows){
                 int exact=(int)r[17],kind=(int)r[18];totals[kind]++;

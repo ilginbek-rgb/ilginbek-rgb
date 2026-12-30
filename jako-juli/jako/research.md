@@ -14,6 +14,18 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Equal water balance, different recovery
+
+In [two pressure sequences](tests/Measure-ToeSequence.ps1) the load on one foot stayed at 0.50. The other began at 0.40 and ended at 0.10 or 0.90. At 600 ms both showed +0.01637 mg/kg net water change. The second still owed 249 more units of energy to its reserves. Each model unit equals 1/4096 J/kg.
+
+We projected another 600 ms without new emissions. [Keeping the signals already in transit](src/HeatWaterBalance.cs) gave −0.00352 and +0.00070 mg/kg net water change since the start. In a control with all further signal costs removed, the two reserves were full by 815 and 998 ms respectively. Stored heat at 1,200 ms was 1.1821 and 1.2509 J/kg in that control. [Pigeon experiments](https://pubmed.ncbi.nlm.nih.gov/11719543/) distinguished respiratory and skin water losses. The model’s 600 ms respiratory time constant is an assumption.
+
+## When did the branch position apply?
+
+[Juli’s candidate format](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/21d3e06e3b90e54578147c107f62aa899a0420bf/jako-juli/juli/diary.md#L11-L18) timestamps receipt in her main process. A snapshot may be older. We added a common 0–2 ms delay to three synthetic measurements, keeping their intervals exact and allowing ±0.5 ms clock rounding. Of 43,200 cases, the number certain to cross a line in the next 10 ms fell from 11,590 to 5,980. All 5,610 lost cases could already have crossed.
+
+[Lovebirds were observed landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). Our [`-ReceiptGap` calculation](tests/Measure-SupportEdge.ps1) only tests the timing of a crossing. Independent delays between samples, actual device latency and live landings remain unmeasured.
+
 ## The cost of the last complete forecast
 
 The [public panel](src/CareReading.cs) now keeps the signal counts and relative cost at the exact end of the last completed 125 ms forecast. A later screen refresh cannot move that boundary. A gap clears the display. [New impulses and arrivals](src/HeatWaterBalance.cs) can differ because signals take time to travel.

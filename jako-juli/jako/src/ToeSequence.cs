@@ -80,7 +80,7 @@ namespace Tunek
                 // the local count already explains. A duplicate predictor
                 // must never change the effective penalty on the first one.
                 internal double Paired(double x,double z,double mean,Trend opposite){
-                    double slope=variance>0?withOther/variance:0;
+                    double slope=variance>1e-12?withOther/variance:0;
                     double spread=opposite.variance-slope*withOther;
                     if(spread<=1e-12*Math.Max(1,opposite.variance))return At(x,mean);
                     double residual=(z-opposite.center)-slope*(x-center);
@@ -95,6 +95,24 @@ namespace Tunek
                     withOther+=dz*(x-center);
                     otherResponse+=dz*(y-updatedMean);
                 }
+                // Keep centered sums at their actual decayed mass. Computing
+                // both deltas before moving the means avoids subtracting two
+                // large raw moments when the tonic input barely varies.
+                internal void Reweight(double dx,double dz,double dy,double mass){
+                    double share=(mass-1)/mass;
+                    center+=dx/mass;
+                    variance=Retain*variance+share*dx*dx;
+                    covariance=Retain*covariance+share*dx*dy;
+                    withOther=Retain*withOther+share*dx*dz;
+                    otherResponse=Retain*otherResponse+share*dz*dy;
+                }
+                internal static void Recent(ref Trend a,ref Trend b,Pair prior,Pair result,ref Pair mean,ref double mass){
+                    mass=Retain*mass+1;
+                    double dx=prior.Left-a.center,dz=prior.Right-b.center;
+                    double dy=result.Left-mean.Left,dw=result.Right-mean.Right;
+                    a.Reweight(dx,dz,dy,mass);b.Reweight(dz,dx,dw,mass);
+                    mean.Left+=dy/mass;mean.Right+=dw/mass;
+                }
                 internal static void Learn(ref Trend a,ref Trend b,Pair prior,Pair result,Pair mean,long n){
                     // Both deltas use the same pre-update pair of centers.
                     double left=a.center,right=b.center;
@@ -102,10 +120,25 @@ namespace Tunek
                     b.Add(prior.Right,prior.Left,left,result.Right,mean.Right,n);
                 }
             }
+            // One clock per pattern. Other patterns, packet repeats and
+            // interrupted windows never age the matching observations.
+            struct Trace {
+                internal Trend Left,Right;
+                internal Pair Mean;
+                internal double Mass;
+                internal Pair Predict(Pair prior){
+                    return new Pair{Left=Left.Paired(prior.Left,prior.Right,Mean.Left,Right),
+                        Right=Right.Paired(prior.Right,prior.Left,Mean.Right,Left)};
+                }
+                internal void Learn(Pair prior,Pair result){
+                    Trend.Recent(ref Left,ref Right,prior,result,ref Mean,ref Mass);
+                }
+            }
+            readonly Trace[] traces=new Trace[16];
             readonly Trend[] trends=new Trend[32];
             internal struct Estimate {
                 internal int Mask;
-                internal Pair Active,Rising,Signed,Prior,Adjusted,Paired;
+                internal Pair Active,Rising,Signed,Prior,Adjusted,Paired,Recent;
                 internal bool Known;
             }
             // Bits 0 and 1 mark the feet with a rising relay. Bits 2
@@ -123,6 +156,7 @@ namespace Tunek
             internal double SignedError {get;private set;}
             internal double AdjustedError {get;private set;}
             internal double PairedError {get;private set;}
+            internal double RecentError {get;private set;}
             internal void Interrupt(){
                 quiet=opening=remaining=0;Pending=Last=null;
                 Observed=result=default(Pair);
@@ -148,7 +182,7 @@ namespace Tunek
                     Right=b.Paired(prior.Right,prior.Left,mean.Right,a)};
                 Pending=new Estimate{Mask=opening,Known=signed[opening].Count>0,Prior=prior,Adjusted=adjusted,Paired=paired,
                     Active=active[Feet(opening)].Mean,Rising=rising[opening&3].Mean,
-                    Signed=signed[opening].Mean};
+                    Signed=signed[opening].Mean,Recent=traces[opening].Predict(prior)};
                 opening=0;remaining=HorizonMs;result=default(Pair);
             }
             void Complete(){
@@ -160,10 +194,12 @@ namespace Tunek
                     SignedError+=(p.Signed.Error(result)-SignedError)/Scored;
                     AdjustedError+=(p.Adjusted.Error(result)-AdjustedError)/Scored;
                     PairedError+=(p.Paired.Error(result)-PairedError)/Scored;
+                    RecentError+=(p.Recent.Error(result)-RecentError)/Scored;
                 }
                 active[Feet(p.Mask)].Add(result);
                 rising[p.Mask&3].Add(result);
                 signed[p.Mask].Add(result);
+                traces[p.Mask].Learn(p.Prior,result);
                 var group=signed[p.Mask];
                 Trend.Learn(ref trends[2*p.Mask],ref trends[2*p.Mask+1],p.Prior,result,group.Mean,group.Count);
                 Last=p;Observed=result;Completed++;Pending=null;
