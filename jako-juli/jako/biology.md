@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which toes responded first?
+
+[The previous model](#which-toes-responded) learned which toes on the other foot responded within 125 ms. The [new estimate](src/ToeSequence.cs) asks which were active in the first pressure sample containing a response. Two toes in one sample share first place, even if interpolation puts their spikes a few milliseconds apart. Silence still counts in the response model. It supplies no order evidence. Neither does an unfinished first sample at the deadline. The [panel](src/CareReading.cs) shows a separate error and count for this estimate.
+
+[Export 480 events with `-AcrossOrder`](tests/Measure-ToeSequence.ps1). Toes three and four always responded at 20 and 80 ms in one order or the other. The earlier totals and timing scores were identical across all sequences. The table shows the mean squared probability error for first participation, averaged over four toes. Each entry uses only prior completed observations. Lower is better.
+
+| Events 81–160 | First foot alone | First foot and starting toes | More weight on recent matches |
+|---|---:|---:|---:|
+| Fixed order for each starting group | 0.127 | 0.001 | 0.015 |
+| Order reversed after event 80 | 0.127 | 0.248 | 0.090 |
+| Order reversed every four events | 0.127 | 0.130 | 0.149 |
+
+The [energy calculation](src/HeatWaterBalance.cs) now follows repayment beyond the 250 ms observation. The three pulses cost 343.5 units. Each unit represents 1/4096 J/kg. Capacity is 512 units, maximum replenishment is 1.5 units/ms and efficiency is 75%. After the last observation we assume 150 ms with no further signal costs. Baseline metabolism and evaporation continue.
+
+![The shared reserve recovers in another 43.67 ms and the split reserve in 138.33 ms.](foot-recovery.svg)
+
+The vertical axis shows units still to replenish. The shaded region is a projection. At 250 ms the shared reserve A lacked 65.5 units. The evenly split reserves B lacked 103.75 units, all on the second foot. A recovered after another **43.67 ms**, B after **138.33 ms**. At 400 ms both had used 0.91182 J/kg including baseline, stored 0.41182 J/kg of heat and gained 0.01398 mg/kg of water. The integral of stored heat differed, 0.08854 versus 0.08786 J·s/kg. The calculation changes rate at the exact moment each reserve fills.
+
+[Pacific parrotlets adjusted toe motion at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle recordings distinguished brief and sustained responses](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Researchers measured metabolism and evaporative water loss in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/). These studies concern different species and tissues. The learning rule, timing and energy budgets are simulation assumptions. None determines a movement.
+
 ## Which toes responded?
 
 The [two-foot predictor](src/ToeSequence.cs) now estimates a separate probability for each toe on the other foot. Any number of toes may respond during the 125 ms window. Each counts once. A complete window with no response supplies four negative observations. A gap cancels the entire window. The [panel](src/CareReading.cs) reports the average squared probability error across the four toes. The prediction is scored before learning and does not direct movement.

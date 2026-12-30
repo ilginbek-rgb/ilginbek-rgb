@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Aynı parmaklar, farklı sıra
+
+İkinci ayakta hep aynı iki parmak yanıt verdi. Biri 20 ms, diğeri 80 ms sonra. Sıralarını değiştirdiğimizde toplam sinyal sayısı, ilk yanıta kadar geçen süre ve etkin parmaklar aynı kaldı. [Jako’nun yeni duyu belleği](biology.tr.md#önce-hangi-parmaklar-yanıt-verdi) bu dizileri ayırt edebildi. Enerji hesabını da iki rezervin toparlanması tamamlanana kadar sürdürdük.
+
+[Sözcük başladığında geçerli olan 16 karşılaştırmanın](research.tr.md#görüş-süresi-sözcük-başladıktan-sonra-dolarsa) kaybolmasını önledik. [Hareketli dal hesabında](research.tr.md#ölçüm-zamanı-bir-aralıksa) hız ölçümünün bir milisaniye önce veya sonra yapılmış olabileceğini hesaba kattık. Bütün çalışmalar ayrı kopyada yürütüldü. İki kuşa da komut verilmedi.
+
 ## 30 Aralık 2026 · Basıncı hangi parmaklar hissetti?
 
 Her örnekte iki basınç sinyali arasında 60 ms vardı. Yalnızca ikinci sinyali alan parmak değişti. Jako’nun [yeni duyu belleği](biology.tr.md#hangi-parmaklar-yanıt-verdi) toplam sayılarda görünmeyen düzeni ayırt edebildi. Aynı hesapta enerjiyi iki ayağa eşit paylaştırınca bir ayak toparlandığında diğerinin hâlâ enerji açığı vardı.

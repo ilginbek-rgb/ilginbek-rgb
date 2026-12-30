@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · The same toes in a different order
+
+Two toes on the second foot always responded, one after 20 ms and the other after 80 ms. We swapped their order. The total signal count, the delay until the first response and the set of active toes all stayed the same. [Jako’s new sensory estimate](biology.md#which-toes-responded-first) could distinguish the sequences. We also followed the energy calculation until both reserves had recovered.
+
+A separate change preserved [16 comparisons that were valid at word onset](research.md#when-sight-expires-after-a-word-begins). In [moving perch geometry](research.md#when-a-timestamp-is-an-interval) we tested what happens when the speed reading could be a millisecond earlier or later. These were isolated calculations. Neither bird received an instruction.
+
 ## 30 December 2026 · Which toes felt the pressure?
 
 Two pressure pulses arrived 60 ms apart in every example. Only the toe receiving the second pulse changed. Jako’s [new sensory memory](biology.md#which-toes-responded) could pick up a regular pattern that disappeared in the totals. In the same calculation, splitting the available energy equally between feet left one foot still recovering after the other had finished.

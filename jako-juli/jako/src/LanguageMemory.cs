@@ -899,12 +899,16 @@ namespace Tunek
                     if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
-                    // A second clear withdrawal can close this same pair.
-                    // Expiry, missing frames and partial views cannot.
-                    if(tracks.Count==1&&fresh&&visible==null)
+                    // The second object may expire after speech began.
+                    // Only close an existing comparison. Check both clocks
+                    // at onset without extending the life of either track.
+                    if(tracks.Count==1&&visible==null&&frame!=null&&!bird.Paused&&bird.Action!=Act.Uyuyor)
                         foreach(var word in pending)
                             if(word.InterruptedCompanion==track.Item&&word.OpeningSeries==CameraSeries&&
-                                word.At<bird.ObservationTime&&bird.ObservationTime<word.At+DeliveryLimit)
+                                word.Comparison!=null&&track.Confirmed&&track.ConfirmedAt<=word.At&&
+                                !VisualClock.By(bird.ObservationTime,word.At)&&bird.ObservationTime<word.At+DeliveryLimit&&
+                                VisualClock.By(word.At,track.Last+SightLifetime)&&
+                                CareReading.Recent(frame.At,lastFrame,SightLifetime+(bird.ObservationTime-word.At)))
                                 word.BothWithdrawn=true;
                     // The view can expire after the word, before the turn.
                     // Check both clocks at onset only for the existing ticket.

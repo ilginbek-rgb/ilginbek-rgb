@@ -56,13 +56,44 @@ namespace Tunek
             readonly Evidence[] records=new Evidence[32];
             // A digit may rise on its own or with any of its neighbours.
             // Use one Bernoulli outcome per digit per completed window.
-            readonly long[] digitHits=new long[32*4];
-            readonly double[] recentHits=new double[32*4];
-            int quiet,opening,remaining,side,group,first,followers;
-            Loss digitMean;
+            sealed class DigitMemory {
+                readonly long[] trials=new long[32],hits=new long[32*4];
+                readonly double[] weight=new double[32],recent=new double[32*4];
+                Loss mean;
+                internal long Scored {get;private set;}
+                internal Loss? Mean {get{return Scored==0?(Loss?)null:mean;}}
+                internal Loss? Record(int side,int group,int bits){
+                    bool score=trials[group]>0;
+                    var loss=new Loss();
+                    for(int d=0;d<4;d++){
+                        int global=side*4+d,local=group*4+d;
+                        int y=(bits>>d)&1;
+                        if(score){
+                            loss.Pooled+=Square((1.0+hits[global])/(2.0+trials[side])-y);
+                            loss.ByLead+=Square((1.0+hits[local])/(2.0+trials[group])-y);
+                            loss.Recent+=Square((1+recent[local])/(2+weight[group])-y);
+                        }
+                        hits[global]+=y;hits[local]+=y;
+                        recent[local]=recent[local]*Retain+y;
+                    }
+                    trials[side]++;trials[group]++;
+                    weight[group]=weight[group]*Retain+1;
+                    if(!score)return null;
+                    loss.Pooled*=.25;loss.ByLead*=.25;loss.Recent*=.25;
+                    mean.Include(loss,++Scored);
+                    return loss;
+                }
+            }
+            readonly DigitMemory allDigits=new DigitMemory(),firstGroup=new DigitMemory();
+            int quiet,opening,remaining,side,group,first,followers,firstBits;
+            bool groupClosed;
             internal int LastDigits {get;private set;}
             internal Loss? LastDigitLoss {get;private set;}
-            internal Loss? MeanDigitLoss {get{return Scored==0?(Loss?)null:digitMean;}}
+            internal Loss? MeanDigitLoss {get{return allDigits.Mean;}}
+            internal int? FirstDigits {get;private set;}
+            internal Loss? LastFirstLoss {get;private set;}
+            internal Loss? MeanFirstLoss {get{return firstGroup.Mean;}}
+            internal long FirstScored {get{return firstGroup.Scored;}}
             Loss prediction,mean,timingMean;
             bool score;
             internal long Completed {get;private set;}
@@ -76,7 +107,8 @@ namespace Tunek
             internal void Interrupt(){
                 quiet=opening=remaining=first=LastDelay=0;
                 followers=LastDigits=0;
-                LastDigitLoss=null;
+                LastDigitLoss=LastFirstLoss=null;
+                firstBits=0;groupClosed=false;FirstDigits=null;
                 Last=LastTiming=null;
             }
             internal void Tick(int left,int right,bool endOfSample=true){
@@ -85,7 +117,14 @@ namespace Tunek
                 int input=left|(right<<4);
                 quiet=input==0?Math.Min(QuietMs,quiet+1):0;
                 if(remaining>0){
-                    followers|=side==0?right:left;
+                    int other=side==0?right:left;
+                    followers|=other;
+                    // Reconstructed ticks from one pressure sample do not
+                    // establish a reliable order among its active digits.
+                    if(!groupClosed){
+                        firstBits|=other;
+                        groupClosed=firstBits!=0&&endOfSample;
+                    }
                     if(first==0&&followers!=0)first=HorizonMs-remaining+1;
                     if(--remaining==0)Complete();
                     return;
@@ -101,26 +140,7 @@ namespace Tunek
                 score=records[group].Trials>0;
                 prediction=new Loss{Pooled=records[side].Probability,ByLead=records[group].Probability,
                     Recent=records[group].Recent};
-                followers=first=0;remaining=HorizonMs;
-            }
-            void RecordDigits(){
-                var digits=new Loss();
-                LastDigits=followers;LastDigitLoss=null;
-                for(int d=0;d<4;d++){
-                    int global=side*4+d,local=group*4+d;
-                    int y=(followers>>d)&1;
-                    if(score){
-                        digits.Pooled+=Square((1.0+digitHits[global])/(2.0+records[side].Trials)-y);
-                        digits.ByLead+=Square((1.0+digitHits[local])/(2.0+records[group].Trials)-y);
-                        digits.Recent+=Square((1+recentHits[local])/(2+records[group].Weight)-y);
-                    }
-                    digitHits[global]+=y;digitHits[local]+=y;
-                    recentHits[local]=recentHits[local]*Retain+y;
-                }
-                if(!score)return;
-                digits.Pooled*=.25;digits.ByLead*=.25;digits.Recent*=.25;
-                LastDigitLoss=digits;
-                digitMean.Include(digits,Scored);
+                followers=first=firstBits=0;groupClosed=false;remaining=HorizonMs;
             }
             void Complete(){
                 LastDelay=first;
@@ -140,7 +160,12 @@ namespace Tunek
                     LastTiming=timing;
                     timingMean.Include(timing,Scored);
                 }
-                RecordDigits();
+                LastDigits=followers;
+                LastDigitLoss=allDigits.Record(side,group,followers);
+                // Conditional on a complete first response sample. A silent
+                // or truncated window supplies no evidence about order.
+                FirstDigits=groupClosed?(int?)firstBits:null;
+                LastFirstLoss=groupClosed?firstGroup.Record(side,group,firstBits):null;
                 records[side].Add(first,false);records[group].Add(first,true);
                 Completed++;
             }

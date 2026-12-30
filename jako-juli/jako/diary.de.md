@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Dieselben Zehen in anderer Reihenfolge
+
+Am zweiten Fuß reagierten immer dieselben beiden Zehen, eine nach 20 ms, die andere nach 80 ms. Wir vertauschten die Reihenfolge. Die Zahl der Impulse, die Zeit bis zur ersten Antwort und die beteiligten Zehen blieben gleich. [Jakos neue sensorische Vorhersage](biology.de.md#welche-zehen-reagierten-zuerst) unterschied die Reihen. Außerdem verfolgten wir die Energiebilanz, bis beide Speicher wieder voll waren.
+
+Eine weitere Änderung erhielt [16 bei Wortbeginn gültige Vergleiche](research.de.md#wenn-die-sicht-nach-wortbeginn-abläuft). In der [Geometrie für einen bewegten Ast](research.de.md#wenn-der-messzeitpunkt-in-einem-intervall-liegt) untersuchten wir eine Zeitunsicherheit von einer Millisekunde in beide Richtungen. Alle Berechnungen liefen in einer getrennten Kopie. Keiner der Vögel erhielt einen Befehl.
+
 ## 30. Dezember 2026 · Welche Zehen spürten den Druck?
 
 In jedem Beispiel lagen zwischen den beiden Druckimpulsen genau 60 ms. Nur die Zehe, die den zweiten Impuls empfing, wechselte. Jakos [neues sensorisches Gedächtnis](biology.de.md#welche-zehen-reagierten) erkannte ein Muster, das in den Gesamtzahlen verborgen blieb. Teilten wir die verfügbare Energie gleichmäßig auf beide Füße auf, hatte sich der eine Fuß schon erholt, während der andere noch Energie brauchte.

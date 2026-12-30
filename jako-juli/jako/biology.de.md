@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Zehen reagierten zuerst?
+
+Das [bisherige Modell](#welche-zehen-reagierten) lernte, welche Zehen am anderen Fuß innerhalb von 125 ms reagierten. Die [neue Schätzung](src/ToeSequence.cs) erfasst zusätzlich, welche Zehen in der ersten Druckmessung mit einer Antwort aktiv waren. Zehen derselben Messung teilen sich den ersten Platz, auch wenn ihre interpolierten Impulse einige Millisekunden auseinanderliegen. Stille zählt weiterhin für die Frage, ob eine Antwort eintrat. Für die Reihenfolge liefert sie keinen Hinweis. Das gilt auch, wenn die erste Messung am Ende der Frist noch nicht abgeschlossen ist. Die [Anzeige](src/CareReading.cs) weist den Fehler und die Anzahl der Bewertungen getrennt aus.
+
+[480 Ereignisse mit `-AcrossOrder` exportieren](tests/Measure-ToeSequence.ps1). Die dritte und vierte Zehe reagierten nach 20 und 80 ms, in der einen oder der anderen Reihenfolge. Die bisherigen Werte für die Beteiligung und den Zeitpunkt waren in allen Reihen identisch. Die Tabelle zeigt den mittleren quadratischen Fehler der Vorhersage, welche Zehen zuerst beteiligt waren, gemittelt über vier Zehen. Jede Schätzung nutzt ausschließlich frühere abgeschlossene Beobachtungen. Kleinere Werte sind besser.
+
+| Ereignisse 81–160 | Nur erster Fuß | Erster Fuß und erste aktive Zehen | Mehr Gewicht auf jüngeren Erfahrungen |
+|---|---:|---:|---:|
+| Feste Reihenfolge je Ausgangsgruppe | 0,127 | 0,001 | 0,015 |
+| Umkehr nach Ereignis 80 | 0,127 | 0,248 | 0,090 |
+| Umkehr alle vier Ereignisse | 0,127 | 0,130 | 0,149 |
+
+Die [Energiebilanz](src/HeatWaterBalance.cs) verfolgt die Erholung jetzt über die 250 ms der Beobachtung hinaus. Die drei Druckimpulse kosteten zusammen 343,5 Einheiten. Eine Einheit steht für 1/4096 J/kg. Die Kapazität beträgt 512 Einheiten, die maximale Wiederauffüllung 1,5 Einheiten pro Millisekunde bei 75 % Wirkungsgrad. Für die anschließenden 150 ms nehmen wir keine weiteren Signalkosten an. Grundumsatz und Verdunstung laufen weiter.
+
+![Der gemeinsame Speicher braucht weitere 43,67 ms, die getrennten Speicher 138,33 ms.](foot-recovery.svg)
+
+Die senkrechte Achse zeigt die fehlenden Einheiten. Die schattierte Fläche kennzeichnet die Modellprojektion. Nach 250 ms fehlten im gemeinsamen Speicher A noch 65,5 Einheiten. Bei den gleich aufgeteilten Speichern B fehlten 103,75 Einheiten, alle am zweiten Fuß. A war nach weiteren **43,67 ms** voll, B nach **138,33 ms**. Nach 400 ms hatten beide Modelle einschließlich Grundumsatz 0,91182 J/kg verbraucht, 0,41182 J/kg Wärme gespeichert und 0,01398 mg/kg Wasser gewonnen. Die Zeitintegrale der gespeicherten Wärme unterschieden sich mit 0,08854 und 0,08786 J·s/kg. Die Rechnung wechselt die Ladeleistung genau dann, wenn der jeweilige Speicher voll ist.
+
+[Blaugenick-Sperlingspapageien passten die Zehenbewegung beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Am Sprunggelenk von Hühnern wurden kurze und anhaltende Antworten gemessen](https://pubmed.ncbi.nlm.nih.gov/1436491/). [Bei australischen Papageien untersuchten Forschende Stoffwechsel und Wasserverlust durch Verdunstung](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Studien betreffen unterschiedliche Arten und Gewebe. Lernregel, Zeiten und Energiewerte sind Modellannahmen. Sie bestimmen keine Bewegung.
+
 ## Welche Zehen reagierten?
 
 Das [Modell für beide Füße](src/ToeSequence.cs) berechnet jetzt für jede Zehe am anderen Fuß eine eigene Antwortwahrscheinlichkeit. Innerhalb von 125 ms können mehrere Zehen reagieren. Jede zählt einmal. Bleibt ein vollständig beobachtetes Zeitfenster still, gehen vier negative Beobachtungen ein. Eine Messlücke verwirft den gesamten Versuch. Die [Anzeige](src/CareReading.cs) zeigt den mittleren quadratischen Fehler der vier Wahrscheinlichkeiten. Jede Vorhersage wird vor dem Lernen bewertet. Die Bewertung steuert keine Bewegung.

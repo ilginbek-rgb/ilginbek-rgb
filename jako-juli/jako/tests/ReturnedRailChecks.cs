@@ -1464,7 +1464,83 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A maximum of acceleration estimates is unnecessary. One upper
+        // bound follows from positions at the ends and the midpoint of the
+        // preceding 100 ms. For a quadratic the second difference is exact.
+        static double GapSpeedBound(double[] x,int hz,double grid,double lag,double first,double last,double limit){
+            int mid=x.Length/2;
+            if(mid<1||x.Length!=2*mid+1||!(0<=first&&first<=last&&last<=lag))
+                throw new ArgumentException("Reading interval");
+            double step=mid/(double)hz;
+            double accelHigh=(x[0]-2*x[mid]+x[2*mid]+4*(grid*.5+1e-10))/(step*step);
+            double low,high;
+            SpeedBounds(x,hz,grid,1.0/hz+last,out low,out high);
+            // Lower bound on nominal speed plus maximum extra speed,
+            // valid at every possible reading time within the interval.
+            return low+limit*last-Math.Max(0,limit+accelHigh)*(last-first);
+        }
+        static double[][] UncertainSpeedRows(){
+            var rows=new List<double[]>();
+            foreach(var r in ApproachChangeRows()){
+                int hz=(int)r[1];
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],lag=r[7]*.001;
+                var x=new double[hz/10+1];
+                for(int i=0;i<x.Length;i++){
+                    double u=(i+1-x.Length)/(double)hz;
+                    double pos=(speed+2)*u-.5*(a+200)*u*u;
+                    x[i]=grid>0?side*Math.Round(side*pos/grid)*grid:pos;
+                }
+                const double limit=400;
+                double first=Math.Max(0,lag-.006),last=Math.Max(0,lag-.004);
+                double lower=GapSpeedBound(x,hz,grid,lag,first,last,limit);
+                double centre=Math.Max(0,lag-.005),low,high;
+                SpeedBounds(x,hz,grid,1.0/hz+centre,out low,out high);
+                var result=new double[34];
+                Array.Copy(r,result,16);
+                for(int k=0;k<6;k++){
+                    double width=k<3?1:4;
+                    // Only the simulated instrument knows the actual age.
+                    double sample=Math.Max(0,lag-(4+k%3)*.001);
+                    double speedAt=speed+2-(a+200)*(1.0/hz+sample)+r[9]*sample;
+                    double reading=width*Math.Round(speedAt/width);
+                    // A speed deficit already present by the latest possible
+                    // reading cannot be made up by accelerating at the limit.
+                    double deficit=Math.Max(0,lower-reading-width*.5-1e-10);
+                    double floor=r[12]+deficit*deficit/(4*limit)+deficit*(lag-last);
+                    // Negative control assumes the centre time exactly,
+                    // reverting to the blind bound if no motion could fit.
+                    double fixedFloor=r[12];
+                    if(reading-width*.5-high<=limit*centre+1e-10&&reading+width*.5-low>=-limit*centre-1e-10)
+                        fixedFloor=r[11]-TravelCeiling(lag,reading-.5*(low+high),width+high-low,limit,lag-centre);
+                    result[16+3*k]=reading;result[17+3*k]=floor;result[18+3*k]=fixedFloor;
+                }
+                rows.Add(result);
+            }
+            return rows.ToArray();
+        }
+        static void UncertainSpeedChecks(){
+            var rows=UncertainSpeedRows();
+            var used=new int[6];var late=new int[6];
+            foreach(var r in rows)for(int k=0;k<6;k++){
+                double floor=r[17+3*k];
+                if(floor>r[13]+1e-9||floor<r[12]-1e-9||r[15]==1&&floor<=0)
+                    throw new Exception("Invalid uncertain reading");
+                if(r[14]!=1)continue;
+                if(floor>0){
+                    if(r[13]<=0)throw new Exception("Crossed before delivery");
+                    used[k]++;
+                }
+                if(r[18+3*k]>0&&r[13]<=0)late[k]++;
+            }
+            Check(rows.Length==75600&&used[0]==25210&&used[1]==25180&&used[2]==25170&&
+                used[3]==25174&&used[4]==25172&&used[5]==25170,
+                "Hız ölçümünün zamanı bir milisaniye belirsiz olsa da hareket aralığı açıklık sınırını koruyor");
+            Check(late[0]==2&&late[3]==2&&late[1]+late[2]+late[4]+late[5]==0&&
+                GapSpeedBound(new double[]{0,0,0},20,0,.01,0,.01,400)<=0,
+                "Zaman aralığının ortasını kesin sayan hesap iki geç güncellemeyi kabul ediyor");
+        }
         static void AgedSpeedChecks(){
+            UncertainSpeedChecks();
             var rows=AgedSpeedRows();
             var used=new int[2,4];var stale=new int[2,4];
             foreach(var r in rows)for(int k=0;k<4;k++){

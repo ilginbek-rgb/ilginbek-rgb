@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Sicht nach Wortbeginn abläuft
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) und die [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führen zu einer praktischen Frage für das Modell. Wann waren beide Objekte für einen Vergleich sichtbar?
+
+Ein Paar wurde 2,5 Sekunden vor einem Wort bestätigt. Die aktuelle Sicht galt drei Sekunden lang. Verschwand das zweite Objekt 500 ms nach Wortbeginn, behielt das [Wortgedächtnis](src/LanguageMemory.cs) das Paar. Schon 0,125 ms später konnte eine passende Meldung aus der Zeit vor dem Wort den Vergleich löschen. Jetzt prüft das Modell auf beiden Zeitachsen, ob der bestehende Vergleich bei Wortbeginn gültig war. Es braucht weiterhin ein gültiges Bild, das das Verschwinden des zweiten Objekts belegt. Die aktuelle Sicht wird nicht verlängert.
+
+[1.152 Fälle mit `-CompanionAge` exportieren](tests/Measure-SightForecast.ps1). Bei 500,125 und 625 ms blieben insgesamt 16 zuvor verlorene Vergleiche erhalten. Die übrigen 1.136 Ergebnisse blieben unverändert. Keiner der 552 verzögerten Kontrollfälle erhielt eine Zuordnung. Der Test prüft die zeitliche Gültigkeit der Beobachtung. Er belegt kein Wortverständnis.
+
+## Wenn der Messzeitpunkt in einem Intervall liegt
+
+[Rosenköpfchen passten beim Landen auf einer schwingenden Stange ihre Anfluggeschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). In der [vorigen Rechnung](#wie-alt-ist-die-geschwindigkeitsmessung) war das Alter des Geschwindigkeitswerts bekannt. Jetzt beträgt es 5 ± 1 ms, begrenzt durch die verfügbare Zeit. Aus gerundeten Positionen und der Grenze von 400 Pixel/s² für zusätzliche Beschleunigung bestimmen wir eine Bewegungsgrenze für alle möglichen Messzeitpunkte. Nur das künstliche Messgerät kennt das tatsächliche Alter.
+
+[75.600 Geometrien mit `-UncertainSpeed` exportieren](tests/Measure-SupportEdge.ps1). Gezählt werden Meldungen, die die bisherigen Bedingungen erfüllen und eine positive Untergrenze für den verbleibenden Abstand haben.
+
+| Geschwindigkeitsauflösung | 4 ms | 5 ms | 6 ms |
+|---|---:|---:|---:|
+| 1 Pixel/s | 25.210 | 25.180 | 25.170 |
+| 4 Pixel/s | 25.174 | 25.172 | 25.170 |
+
+Bei einem tatsächlichen Alter von 4 ms ließ die Annahme von genau 5 ms in beiden Auflösungen je zwei verspätete Meldungen zu. Die Intervallrechnung ließ auf diesem Raster keine zu. Bei 6 ms kamen zu den 25.170 auch ohne Geschwindigkeitswert verwendbaren Meldungen keine weiteren hinzu. Das Ergebnis gilt für die separate Geometrieprüfung. Die Flugsteuerung blieb unverändert.
+
 ## Eine Meldung zwischen zwei Sichtverlusten
 
 [Alex’ Vergleiche zweier Objekte](https://pubmed.ncbi.nlm.nih.gov/16812572/) und die [Kapitel 5](https://ereader.perlego.com/1/book/1812692/11) und [6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) führen zu einer engeren Frage. Kann das Modell das Objektpaar behalten, das bei Wortbeginn zu sehen war?

@@ -88,7 +88,13 @@ namespace Tunek
                 rows.AddRange(PairReportSchedule(true,cover,offset));
             return rows.ToArray();
         }
-        static double[][] PairReportSchedule(bool twice,int cover=0,double offset=0){
+        static double[][] CompanionAgeRows(){
+            var rows=new List<double[]>();
+            foreach(double second in new[]{.5,.500125,.625})foreach(int cover in new[]{2,3})
+                rows.AddRange(PairReportSchedule(false,cover,0,second));
+            return rows.ToArray();
+        }
+        static double[][] PairReportSchedule(bool twice,int cover=0,double offset=0,double second=.375){
             var rows=new List<double[]>();
             using(var image=new D.Bitmap(240,180))using(var draw=D.Graphics.FromImage(image)){
                 for(int scene=0;scene<12;scene++)
@@ -140,7 +146,7 @@ namespace Tunek
                     // The earlier measurement can arrive before the first
                     // withdrawal or between the two. The last report is clear.
                     if(twice&&late&&(offset==0||scene==8))capture(CoverageOrigin-1.25,1.375,true);
-                    if(scene!=8)turn(CoverageOrigin+.25);
+                    if(scene!=8)turn(CoverageOrigin+second-.125);
                     if(late){
                         if(twice)capture(CoverageOrigin-.25,1.125,false);
                         else capture(CoverageOrigin-1.25,2.125,true);
@@ -155,7 +161,7 @@ namespace Tunek
                     var w=Learned(b,'x');
                     rows.Add(new[]{(double)scene,reversed?1:0,slow?1:0,timed?1:0,late?1:0,ready?1:0,
                         visible?1:0,w.Voice.Heard,w.Concepts.Mass,w.PairLink==null?0:1,b.Mind.Language.Pairs==null?0:b.Mind.Language.Pairs.Clock,
-                        cover,twice?1:0,leftVisible?1:0,1000*offset});
+                        cover,twice?1:0,leftVisible?1:0,1000*offset,1000*second});
                 }
             }
             return rows.ToArray();
@@ -387,8 +393,16 @@ namespace Tunek
                 "160 dizide kısmen görünen iki nesne de kaybolunca aradaki kesinti korunuyor":
                 "160 dizide son eşin de görüşten çıkması yalnız ilgili sınıfın görsel sürekliliğini kesiyor");
         }
+        static void CompanionAgeChecks(){
+            CheckSecondLoss(CompanionAgeRows(),
+                "İkinci nesnenin görünürlüğü sözcükten sonra sona erince eski karşılaştırma korunuyor, güncel görüş uzamıyor");
+        }
         static void BetweenLossChecks(){
-            var rows=BetweenLossRows();
+            CompanionAgeChecks();
+            CheckSecondLoss(BetweenLossRows(),
+                "İki nesne sırayla görüşten çıkarken araya giren aynı ölçüm çifti koruyor, çelişkili veya eksik kare korumuyor");
+        }
+        static void CheckSecondLoss(double[][] rows,string label){
             int retained=0,controls=0;
             foreach(var r in rows){
                 if(r[7]!=1)throw new Exception("Repeated sound");
@@ -401,8 +415,7 @@ namespace Tunek
                     controls++;
                 }
             }
-            Check(rows.Length==1152&&retained==48&&controls==552,
-                "İki nesne sırayla görüşten çıkarken araya giren aynı ölçüm çifti koruyor, çelişkili veya eksik kare korumuyor");
+            Check(rows.Length==1152&&retained==48&&controls==552,label);
         }
         static void BothHiddenChecks(){
             BetweenLossChecks();

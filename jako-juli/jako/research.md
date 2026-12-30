@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When sight expires after a word begins
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) raise a practical question for a model. When were both objects actually available for comparison?
+
+A pair was confirmed 2.5 seconds before a word. The current view expired after three seconds. If the second object left sight 500 ms after word onset, the [word memory](src/LanguageMemory.cs) kept the pair. Just 0.125 ms later, a matching report from before the word could erase it. The model now checks whether the existing comparison was valid at word onset on both clocks. It still requires a valid frame showing the second withdrawal. No current view is extended.
+
+[Export 1,152 cases with `-CompanionAge`](tests/Measure-SightForecast.ps1). At 500.125 and 625 ms, 16 lost comparisons were recovered in total. The other 1,136 outcomes stayed unchanged. All 552 delayed controls withheld credit. This tests the timing of evidence. It does not show that the model understood the word.
+
+## When a timestamp is an interval
+
+[Lovebirds adjusted approach velocity on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In the [previous calculation](#how-old-is-the-speed-reading) we knew the age of the speed reading. Here the reported age is 5 ± 1 ms, limited by the time available. We bound the motion across this whole interval using the rounded position history and the same 400 px/s² limit on extra acceleration. Only the synthetic instrument knows the actual age.
+
+[Export 75,600 geometries with `-UncertainSpeed`](tests/Measure-SupportEdge.ps1). Each count uses the original eligibility check and requires a positive lower bound on remaining distance.
+
+| Speed resolution | 4 ms | 5 ms | 6 ms |
+|---|---:|---:|---:|
+| 1 px/s | 25,210 | 25,180 | 25,170 |
+| 4 px/s | 25,174 | 25,172 | 25,170 |
+
+When the actual age was 4 ms, assuming exactly 5 ms admitted two late updates at each resolution. The interval calculation admitted none on this grid. At 6 ms it recovered no extra updates beyond the 25,170 available without a speed reading. This result is confined to the geometry check. Flight control is unchanged.
+
 ## A report between two losses of view
 
 [Alex’s comparisons of two objects](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [chapters 5](https://ereader.perlego.com/1/book/1812692/11) and [6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) motivate a narrower software question. Can the model keep the pair that was visible when a word began?

@@ -182,7 +182,8 @@ namespace Tunek
         static double[][] AcrossFeetRows(){return AcrossSchedule(false);}
         static double[][] AcrossTimingRows(){return AcrossSchedule(true);}
         static double[][] AcrossDigitRows(){return AcrossSchedule(true,true);}
-        static double[][] AcrossSchedule(bool timing,bool digits=false){
+        static double[][] AcrossOrderRows(){return AcrossSchedule(true,true,true);}
+        static double[][] AcrossSchedule(bool timing,bool digits=false,bool order=false){
             var rows=new List<double[]>();
             for(int series=0;series<3;series++){
                 var pads=new PlantarAfferents();
@@ -191,7 +192,7 @@ namespace Tunek
                     int side=i/2%2,digit=i%2;
                     bool swap=series==1?i>=80:series==2&&i/4%2==1;
                     bool answer=(digit==side)!=swap;
-                    int delay=digits?60:timing?(answer?20:80):(answer?60:0);
+                    int delay=order?20:digits?60:timing?(answer?20:80):(answer?60:0);
                     int follower=digits&&!answer?3:2;
                     pads.Clear();
                     Array.Clear(input,0,input.Length);
@@ -199,6 +200,7 @@ namespace Tunek
                         for(int k=0;k<3;k++){
                             input[side*GripMemory.Pads+3*digit+k]=RiseLoad(t);
                             input[(1-side)*GripMemory.Pads+3*follower+k]=delay>0?RiseLoad(t-delay):0;
+                            if(order)input[(1-side)*GripMemory.Pads+3*(5-follower)+k]=RiseLoad(t-80);
                         }
                         pads.Observe(t*.001,input);
                     }
@@ -209,7 +211,7 @@ namespace Tunek
                     int left=pads.Pulses(0,1),right=pads.Pulses(1,1);
                     if(m.Completed!=i+1||m.Bilateral!=0||loss.HasValue!=(i>=4)||
                         m.LastDelay!=delay||m.Scored!=Math.Max(0,i-3)||
-                        (side==0?left:right)!=13||(side==0?right:left)!=(delay>0?13:0))
+                        (side==0?left:right)!=13||(side==0?right:left)!=(order?26:delay>0?13:0))
                         throw new Exception("Cross-foot episode "+series+"/"+i);
                     if(timing){
                         var tLoss=m.LastTiming;
@@ -233,9 +235,10 @@ namespace Tunek
                                 ReserveUnit,2*ReserveUnit,.5*ReserveUnit,
                                 new HeatWaterBalance.SensoryReserve(512*ReserveUnit,2000*ReserveUnit,.75));
                             var body=split.Body;
-                            double debt=delay==20?0:delay==60?19.25:34.25;
-                            double gross=(229-debt)/.75;
-                            if(!Near(split.LeftMinimumJ/ReserveUnit,58)||!Near(split.RightMinimumJ/ReserveUnit,58)||
+                            double debt=order?103.75:delay==20?0:delay==60?19.25:34.25;
+                            double gross=((order?343.5:229)-debt)/.75;
+                            if(!Near(split.LeftMinimumJ/ReserveUnit,order&&side==1?127.5:58)||
+                                !Near(split.RightMinimumJ/ReserveUnit,order&&side==0?127.5:58)||
                                 !Near((side==0?split.RightDebtJ:split.LeftDebtJ)/ReserveUnit,debt)||
                                 !Near(body.UnreplenishedJ/ReserveUnit,debt)||!Near(body.StoredJ.Value,.1875+(gross+debt)*ReserveUnit)||
                                 !Near(body.WaterChangeMg.Value,gross*ReserveUnit/8)||!Near(body.MetabolicJ.Value,.5+gross*ReserveUnit))
@@ -246,7 +249,7 @@ namespace Tunek
                                 throw new Exception("Shared capacity leaked");
                             if(digits){
                                 var d=m.LastDigitLoss;
-                                if(m.LastDigits!=(1<<follower)||d.HasValue!=loss.HasValue)throw new Exception("Other digits");
+                                if(m.LastDigits!=(order?12:1<<follower)||d.HasValue!=loss.HasValue)throw new Exception("Other digits");
                                 Array.Resize(ref sample,31);
                                 sample[19]=m.LastDigits;
                                 sample[20]=d.HasValue?d.Value.Pooled:-1;
@@ -257,6 +260,11 @@ namespace Tunek
                                 sample[27]=(body.MetabolicJ.Value-.5)/ReserveUnit;
                                 sample[28]=body.StoredJ.Value;sample[29]=body.WaterChangeMg.Value;
                                 sample[30]=body.UnreplenishedJ/ReserveUnit;
+                                if(order){
+                                    if(m.FirstDigits!=(1<<follower)||m.LastFirstLoss.HasValue!=loss.HasValue)
+                                        throw new Exception("First pressure group");
+                                    AppendRecovery(ref sample,m,store,split,i==0);
+                                }
                             }
                         }
                         rows.Add(sample);
@@ -270,7 +278,66 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void AppendRecovery(ref double[] sample,ToeSequence.AcrossFeet m,
+            HeatWaterBalance store,HeatWaterBalance.FootBalance split,bool check){
+            var supply=new HeatWaterBalance.SensoryReserve(512*ReserveUnit,2000*ReserveUnit,.75);
+            var shared=new HeatWaterBalance.Recovery(store,supply);
+            var divided=new HeatWaterBalance.Recovery(split.Body,supply,split);
+            var a=shared.At(.15,SensoryFlux(),.5,4,.5);
+            var b=divided.At(.15,SensoryFlux(),.5,4,.5);
+            if(check){
+                var idle=new HeatWaterBalance.Recovery(store,new HeatWaterBalance.SensoryReserve(512*ReserveUnit,0));
+                if(idle.FullAfter.HasValue||!Near(idle.At(.15,SensoryFlux(),.5,4,.5).UnreplenishedJ,store.UnreplenishedJ)||
+                    divided.At(0,SensoryFlux(),.5,4,.5)!=split.Body||
+                    !Near(divided.At(.138,SensoryFlux(),.5,4,.5).UnreplenishedJ/ReserveUnit,.25)||
+                    divided.At(divided.FullAfter.Value,SensoryFlux(),.5,4,.5).UnreplenishedJ!=0)
+                    throw new Exception("Premature recovery");
+            }
+            Array.Resize(ref sample,45);
+            var loss=m.LastFirstLoss;
+            sample[31]=m.FirstDigits.Value;
+            sample[32]=loss.HasValue?loss.Value.Pooled:-1;
+            sample[33]=loss.HasValue?loss.Value.ByLead:-1;
+            sample[34]=loss.HasValue?loss.Value.Recent:-1;
+            sample[35]=1000*shared.FullAfter.Value;sample[36]=1000*divided.FullAfter.Value;
+            sample[37]=a.MetabolicJ.Value;sample[38]=b.MetabolicJ.Value;
+            sample[39]=a.StoredJ.Value;sample[40]=b.StoredJ.Value;
+            sample[41]=a.WaterChangeMg.Value;sample[42]=b.WaterChangeMg.Value;
+            sample[43]=a.HeatAreaJs.Value;sample[44]=b.HeatAreaJs.Value;
+        }
+        static void AcrossOrderChecks(){
+            var rows=AcrossOrderRows();
+            var sums=new double[3,3];
+            foreach(var r in rows){
+                for(int k=7;k<=12;k++)if(r[k]!=rows[(int)r[1]-1][k])throw new Exception("Timing changed");
+                for(int k=19;k<=22;k++)if(r[k]!=rows[(int)r[1]-1][k])throw new Exception("Participants changed");
+                if(r[1]>80)for(int k=0;k<3;k++)sums[(int)r[0],k]+=r[32+k]/80;
+                if(!Near(r[13],119)||!Near(r[14],65.5)||!Near(r[30],103.75)||!Near(r[18],343.5)||
+                    !Near(r[35],131.0/3)||!Near(r[36],415.0/3)||!Near(r[37],r[38])||!Near(r[39],r[40])||
+                    !Near(r[41],r[42])||!Near(r[43],.0885394015842014)||!Near(r[44],.0878567165798611))
+                    throw new Exception("Recovery "+string.Join(" ",r));
+            }
+            Check(rows.Length==480&&Near(sums[0,0],.127256521763)&&Near(sums[0,1],.001120401470)&&
+                Near(sums[1,2],.090201696014)&&Near(sums[2,2],.149432677209),
+                "Aynı iki parmak aynı sürelerde yanıt verse bile ilk örneğe katılan parmaklar ayrı öğreniliyor");
+            Check(Near(rows[0][37],.91181640625)&&Near(rows[0][39],.41181640625)&&Near(rows[0][41],.01397705078125),
+                "Toparlanma tamamlanınca enerji, ısı ve su eşitleniyor, ısının zaman integrali farklı kalıyor");
+            var m=new ToeSequence.AcrossFeet();
+            Action<int> quiet=count=>{for(int i=0;i<count;i++)m.Tick(0,0);};
+            quiet(250);m.Tick(1,0);m.Tick(0,4,false);m.Tick(0,8);quiet(123);
+            bool tied=m.FirstDigits==12&&!m.LastFirstLoss.HasValue;
+            quiet(250);m.Tick(1,0);quiet(125);
+            bool silent=!m.FirstDigits.HasValue&&m.LastDigitLoss.HasValue;
+            quiet(250);m.Tick(1,0);quiet(124);m.Tick(0,1,false);
+            bool cut=!m.FirstDigits.HasValue&&!m.LastFirstLoss.HasValue;
+            quiet(250);m.Tick(1,0);m.Tick(0,4);m.Interrupt();
+            quiet(250);m.Tick(1,0);quiet(124);m.Tick(0,12);
+            Check(tied&&cut&&silent&&m.FirstScored==1&&Near(m.LastFirstLoss.Value.ByLead,1.0/9)&&
+                Near(m.MeanFirstLoss.Value.Recent,1.0/9)&&CareReading.AcrossLine(m).Length>0&&m.FirstScored==1,
+                "Aynı basınç örneğindeki atımlar sıralanmıyor, sessizlik veya kesinti ilk yanıt sayılmıyor");
+        }
         static void AcrossDigitChecks(){
+            AcrossOrderChecks();
             var rows=AcrossDigitRows();
             var sums=new double[3,3];
             foreach(var r in rows){

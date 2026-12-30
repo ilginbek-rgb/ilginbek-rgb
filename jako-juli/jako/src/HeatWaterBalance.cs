@@ -505,6 +505,53 @@ namespace Tunek
                 LeftDebtJ=debt[0];RightDebtJ=debt[1];
             }
         }
+        // A hypothetical quiet continuation after a measured window.
+        // Query each time from the original end, never from another query.
+        internal sealed class Recovery {
+            readonly HeatWaterBalance start;
+            readonly double first,second,rate,efficiency;
+            internal double? FullAfter {
+                get{
+                    double debt=Math.Max(first,second);
+                    if(debt==0)return 0;
+                    return rate==0?null:Finite(debt/rate);
+                }
+            }
+            internal Recovery(HeatWaterBalance shared,SensoryReserve supply,FootBalance split=null){
+                if(shared==null||supply==null)throw new ArgumentNullException();
+                if(split!=null?split.Body!=shared:!shared.MinimumReserveJ.HasValue)
+                    throw new ArgumentException("Reserve history required");
+                start=shared;
+                first=split==null?shared.UnreplenishedJ:split.LeftDebtJ;
+                second=split==null?0:split.RightDebtJ;
+                efficiency=supply.Efficiency;
+                double fraction=split==null?1:.5;
+                if(Math.Max(first,second)>fraction*supply.CapacityJ)throw new ArgumentException("Capacity");
+                rate=fraction*supply.RechargeW*efficiency;
+            }
+            internal HeatWaterBalance At(double seconds,BodyFlux other,double baseline,double oxygenEnergy,double oxygenWater){
+                Validate(seconds,"seconds");Validate(baseline,"baseline");
+                Validate(oxygenEnergy,"oxygenEnergy");Validate(oxygenWater,"oxygenWater");
+                if(oxygenEnergy==0)throw new ArgumentOutOfRangeException("oxygenEnergy");
+                double at=0;
+                var current=start;
+                // Break exactly when each active store fills. Averaging the
+                // same input over the whole interval would change heat area.
+                double a=rate==0?seconds:Math.Min(seconds,Math.Min(first,second)/rate);
+                double b=rate==0?seconds:Math.Min(seconds,Math.Max(first,second)/rate);
+                foreach(double until in new[]{a,b,seconds}){
+                    double dt=until-at;
+                    if(dt<=0||current.Seconds+dt<=current.Seconds)continue;
+                    double debt=Math.Max(0,first-rate*until)+Math.Max(0,second-rate*until);
+                    if(FullAfter.HasValue&&until>=FullAfter.Value)debt=0;
+                    double input=(current.UnreplenishedJ-debt)/efficiency;
+                    current=current.ConvertOxygen(dt,other,baseline+input/oxygenEnergy/dt,
+                        oxygenEnergy,oxygenWater,debt);
+                    at=until;
+                }
+                return current;
+            }
+        }
         // Split both storage and recharge equally. Each side pays its
         // own costs. Apply the whole-body fluxes and baseline just once.
         internal static FootBalance SplitRisingWindow(PlantarAfferents pads,double now,BodyFlux other,

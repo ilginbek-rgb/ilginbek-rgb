@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Görüş süresi sözcük başladıktan sonra dolarsa
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve *The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) model açısından önemli bir soruya işaret ediyor. Hangi anda iki nesne birden karşılaştırılabilecek kadar iyi görülmüştü?
+
+İki nesne sözcükten 2,5 saniye önce doğrulandı. Güncel görüşün geçerlilik süresi üç saniyeydi. İkinci nesne sözcüğün başlangıcından 500 ms sonra görüşten çıkınca [sözcük belleği](src/LanguageMemory.cs) çifti koruyordu. Sadece 0,125 ms daha geç çıkınca sözcük öncesinden gelen uyumlu bir rapor karşılaştırmayı silebiliyordu. Model artık mevcut karşılaştırmanın sözcük başlarken geçerli olup olmadığını iki saat üzerinden denetliyor. İkinci nesnenin görüşten çıktığını gösteren geçerli bir kare hâlâ gerekli. Güncel görüşün süresi uzamıyor.
+
+[1.152 durumu `-CompanionAge` ile dışa aktar](tests/Measure-SightForecast.ps1). 500,125 ve 625 ms koşullarında toplam 16 karşılaştırma korundu. Diğer 1.136 sonuç aynı kaldı. Gecikmeli 552 kontrolün hiçbirine puan verilmedi. Bu ölçüm kanıtın zamanlamasını sınar. Sözcüğün anlaşıldığını göstermez.
+
+## Ölçüm zamanı bir aralıksa
+
+[Sevda papağanları sallanan bir dala konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Önceki hesapta](#hız-ne-zaman-ölçüldü) hızın ne zaman ölçüldüğünü biliyorduk. Bu kez ölçümün yaşı 5 ± 1 ms ve geçen süreyle sınırlı. Yuvarlanmış konum geçmişini ve 400 piksel/s² ek ivme sınırını kullanarak bütün olası ölçüm zamanları için hareket sınırı hesaplıyoruz. Gerçek zamanı yalnızca yapay ölçüm aracı biliyor.
+
+[75.600 geometriyi `-UncertainSpeed` ile dışa aktar](tests/Measure-SupportEdge.ps1). Tabloda önceki uygunluk koşulunu sağlayan ve kalan mesafenin alt sınırı sıfırdan büyük olan güncellemelerin sayısı var.
+
+| Hız çözünürlüğü | 4 ms | 5 ms | 6 ms |
+|---|---:|---:|---:|
+| 1 piksel/s | 25.210 | 25.180 | 25.170 |
+| 4 piksel/s | 25.174 | 25.172 | 25.170 |
+
+Gerçek yaş 4 ms iken tam 5 ms varsayımı her iki çözünürlükte ikişer geç güncellemeyi kabul etti. Aralık hesabı bu örneklerde geç güncelleme kabul etmedi. 6 ms’de hız ölçümü olmadan kabul edilen 25.170 güncellemeye yenisi eklenmedi. Bu sonuç yalnızca ayrı geometri hesabı için geçerli. Uçuş denetimi değişmedi.
+
 ## Bir nesne diğerinden önce kaybolunca
 
 [Alex’in iki nesneyi karşılaştırdığı çalışma](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve *The Alex Studies* kitabının [5.](https://ereader.perlego.com/1/book/1812692/11) ve [6. bölümleri](https://ereader.perlego.com/1/book/1812692/12) bizi daha dar bir soruya yöneltti. Sözcük başladığında görünen iki nesne bellekte birlikte kalabiliyor mu?
