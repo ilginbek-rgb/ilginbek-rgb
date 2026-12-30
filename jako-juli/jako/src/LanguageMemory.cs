@@ -686,8 +686,8 @@ namespace Tunek
             }
         }
         readonly Queue<ViewStamp> views=new Queue<ViewStamp>();
-        void RecordView(double captured,bool incomplete){
-            var stamp=new ViewStamp{At=captured,Incomplete=incomplete};
+        void RecordView(double captured,bool incomplete,ViewStamp stamp){
+            stamp.At=captured;stamp.Incomplete=incomplete;
             // Exclude already seen classes from future appearances even
             // when a missing twin prevents an exact object comparison.
             foreach(var entry in tracks)stamp.Add(entry.Key,entry.Value.Item.Twins!=null);
@@ -762,6 +762,7 @@ namespace Tunek
                     if(visible!=null)LaterObjects.RetainBounds(pair.Key,visible);
                     if(lost==null)lost=new List<int>();
                     lost.Add(pair.Key);
+                    withdrawnAt[pair.Key]=bird.ObservationTime;
                     continue;
                 }
                 // A new gaze can withdraw one member. It cannot grant an
@@ -789,6 +790,9 @@ namespace Tunek
         // class can remain valid when another member has disappeared.
         bool missingMember,partialWordField;
         double lastWithdrawal=Double.NegativeInfinity;
+        // A whole track has a different boundary from the loss of one
+        // member of a pair. Keep it per class until a new series begins.
+        readonly double[] withdrawnAt=new double[LanguageMemory.Dimensions-LanguageMemory.ObjectStart];
         double lastCapture=Double.NegativeInfinity;
         double lastVisualOutcome=Double.NegativeInfinity;
         double seriesStart=Double.PositiveInfinity;
@@ -805,6 +809,7 @@ namespace Tunek
             Covered.Clear();views.Clear();
             CameraSeries++;
             lastWithdrawal=Double.NegativeInfinity;
+            Array.Clear(withdrawnAt,0,withdrawnAt.Length);
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             recentContexts.Clear();
@@ -863,10 +868,18 @@ namespace Tunek
             lastFieldUnresolved=unresolved;
             Covered.Sample(items,sampled,bird.Mind.Vision.Continuity);
             var seen=new HashSet<int>();
+            var earlier=new ViewStamp();
             var map=bird.Mind.Language.VisualCodes;
             var capture=items.Length>1||items.Length==1&&items[0].Twins!=null?new VisualMap.Capture(map):null;
             foreach(var item in items){
                 if(item.Class<1||item.Class>=80||!seen.Add(item.Class))continue;
+                // This class was in the capture but has since left sight.
+                // Keep membership for exclusion at word onset. Do not join
+                // the old sample to the first new view across the break.
+                if(!VisualClock.By(withdrawnAt[item.Class],captured)){
+                    earlier.Add(item.Class,item.Twins!=null);
+                    continue;
+                }
                 Track track;
                 if(!tracks.TryGetValue(item.Class,out track)||!VisualClock.By(captured,track.Last+SightLifetime)){
                     viewIdentity=null;
@@ -983,7 +996,7 @@ namespace Tunek
             foreach(var id in tracks.Keys.Where(k=>!seen.Contains(k)).ToArray()){
                 viewIdentity=null;tracks.Remove(id);
             }
-            RecordView(captured,missing);
+            RecordView(captured,missing,earlier);
             foreach(var item in pending)if(item.OpeningSeries==CameraSeries&&VisualClock.By(captured,item.At)){
                 // Captures are strictly ordered. No post-word frame has
                 // contributed yet. Replace only the visual part of this
@@ -1548,6 +1561,7 @@ namespace Tunek
         public void Clear(){
             LaterObjects.Clear();
             lastWithdrawal=Double.NegativeInfinity;
+            Array.Clear(withdrawnAt,0,withdrawnAt.Length);
             missingMember=partialWordField=false;
             openingIncomplete=lastFieldUnresolved=contestedExample=false;
             Covered.Clear();views.Clear();

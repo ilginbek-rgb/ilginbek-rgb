@@ -1,15 +1,30 @@
 # Read the public fixture from the directory printed by build.ps1 -Test.
 # Windows PowerShell 5.1. No application, session or device input.
-param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst)
+param([Parameter(Mandatory=$true)][string]$ChecksFolder,[switch]$Recovery,[switch]$Budget,[switch]$Overlap,[switch]$Populations,[switch]$Reserve,[switch]$Efficiency,[switch]$PadPhase,[switch]$TonicTiming,[switch]$ArrivalCost,[switch]$RollingDemand,[switch]$Supply,[switch]$InFlight,[switch]$BurstGap,[switch]$WeightedBurst,[switch]$DigitCost)
 $ErrorActionPreference = 'Stop'
 $file = Resolve-Path -LiteralPath (Join-Path $ChecksFolder 'Dogrulama.exe')
 $tests = [Reflection.Assembly]::LoadFrom($file.ProviderPath)
-if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
-$name = if ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
+if (@($Recovery,$Budget,$Overlap,$Populations,$Reserve,$Efficiency,$PadPhase,$TonicTiming,$ArrivalCost,$RollingDemand,$Supply,$InFlight,$BurstGap,$WeightedBurst,$DigitCost | Where-Object { $_ }).Count -gt 1) { throw 'Choose one comparison.' }
+$name = if ($DigitCost) { 'DigitCostRows' } elseif ($WeightedBurst) { 'WeightedBurstRows' } elseif ($BurstGap) { 'BurstGapRows' } elseif ($InFlight) { 'InFlightRows' } elseif ($Supply) { 'SupplyRows' } elseif ($RollingDemand) { 'RollingDemandRows' } elseif ($ArrivalCost) { 'ArrivalCostRows' } elseif ($TonicTiming) { 'TonicTimingRows' } elseif ($PadPhase) { 'PadPhaseRows' } elseif ($Efficiency) { 'EfficiencyRows' } elseif ($Reserve) { 'ReserveRows' } elseif ($Populations) { 'PopulationRows' } elseif ($Overlap) { 'OverlapBudgetRows' } elseif ($Budget) { 'SensoryBudgetRows' } elseif ($Recovery) { 'RecoveryRows' } else { 'ReleaseRows' }
 $probe = $tests.GetType('Tunek.Checks', $true).GetMethod($name, [Reflection.BindingFlags]'Static,NonPublic')
 if (!$probe) { throw 'Include ReleaseChecks.cs in the test build.' }
 foreach ($row in $probe.Invoke($null, @())) {
-    if ($WeightedBurst) {
+    if ($DigitCost) {
+        [pscustomobject]@{
+            ActivityDependent = [bool]$row[0]
+            PeriodMs = [int]$row[1]
+            SeparateDigits = [bool]$row[2]
+            Emitted = [int]$row[3]
+            Arrivals = [int]$row[4]
+            ReleaseWeight = $row[5]
+            RelayPulses = [int]$row[6]
+            PulsesAfter400Ms = [int]$row[7]
+            InputAboveBaseline = $row[8]
+            StoredJPerKg = $row[9]
+            WaterChangeMgPerKg = $row[10]
+        }
+        continue
+    } elseif ($WeightedBurst) {
         [pscustomobject]@{
             ActivityDependent = [bool]$row[0]
             OffsetMs = [int]$row[1]

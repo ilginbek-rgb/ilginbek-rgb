@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo die Impulse zusammentreffen
+
+Können dieselben sensorischen Eingänge unterschiedlich viel Energie kosten? Vier simulierte Zehenballen erhielten identische Impulse. Pro Fuß liefen die Signale zweier Ballen entweder in einer Schaltzelle zusammen oder verteilten sich auf zwei Zehen. In der [separaten Berechnung](src/PlantarAfferents.cs) bleiben Membranspannung, Refraktärzeit und nachwirkende Eingangssignale erhalten. Letztere können auch nach dem letzten eintreffenden Impuls noch wirken.
+
+![Bei einem Abstand von 6 ms lösten 268 Impulse je nach Verschaltung 20 oder 4 Impulse bei fester Erholung und 68 oder 4 bei aktivitätsabhängiger Erholung aus. Das letzte Paar trat bei 407 ms auf.](digit-relay.svg)
+
+Jeder Punkt steht für einen Impuls. Die oberste Reihe zeigt die Eingänge. **A** steht für feste Erholung und **B** für aktivitätsabhängige Erholung. Bei **1** teilen sich die Ballen jedes Fußes eine Schaltzelle, bei **2** sind sie getrennt. Bei B1 kamen die letzten Signale nach 400 ms an. Die Schaltzellen feuerten nach 407 ms erneut.
+
+| Bei 6 ms Abstand | Impulse der Schaltzellen | Energie über dem Grundbedarf in Modelleinheiten | Gespeicherte Wärme, J/kg | Nettowasser, mg/kg |
+|---|---:|---:|---:|---:|
+| A1 | 20 | 832,42 | 0,76573 | +0,025403 |
+| A2 | 4 | 824,42 | 0,76377 | +0,025159 |
+| B1 | 68 | 869,90 | 0,77488 | +0,026547 |
+| B2 | 4 | 837,90 | 0,76706 | +0,025571 |
+
+[144 Fälle mit `-DigitCost` ausgeben](tests/Measure-Release.ps1). Das Zusammenführen erhöhte die Impulszahl bei 20 von 36 Abständen in A und bei 21 in B. In den übrigen Fällen war sie gleich. Wir verglichen auch Kopien aktiver Schaltzellen mit einem ununterbrochenen simulierten Druckverlauf. Energie, Wärme und Wasser stimmten in allen 980 einzelnen Millisekunden überein.
+
+[Messungen an Katzen](https://pubmed.ncbi.nlm.nih.gov/23409195/) zeigen, dass einige wenige Tastsignale die Antwort einer Schaltzelle dominieren können. [Bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden Stoffwechsel und Verdunstungskühlung bei Hitze untersucht. Daraus lassen sich weder die Verschaltung der Zehen noch die Energiekosten bei Graupapageien ableiten. Für die [Energierechnung](src/HeatWaterBalance.cs) nahmen wir 0,5 Einheiten pro Impuls einer Schaltzelle und eine sofortige Energieversorgung an. Die Bilanz umfasst 250 ms Ruhe und 500 ms Vergleich. Bei konstanter Verdunstung entsteht der Wasserunterschied durch die modellierte Stoffwechselproduktion.
+
 ## Die Kosten einer stärkeren Antwort
 
 Der [vorige Vergleich](#zwei-impulsfolgen-und-eine-reserve) berücksichtigte die Kosten für das Senden und die Ankunft jedes Impulses. Was ändert sich, wenn auch die am Nervenende freigesetzte Menge Energie kostet?

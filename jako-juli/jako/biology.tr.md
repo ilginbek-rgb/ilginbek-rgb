@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sinyaller nerede buluşuyor?
+
+Özdeş duyusal girdiler farklı miktarlarda enerji harcatabilir mi? İki ayakta ikişer tane olmak üzere dört sanal parmak yastığına aynı atımları verdik. Her ayakta iki yastığın sinyalleri ya aynı ara nöronda birleşti ya da ayrı parmaklara dağıldı. [Ayrı hesapta](src/PlantarAfferents.cs) nöronun zar gerilimini, yeniden ateşlenebilmesi için kalan süreyi ve önceki sinyallerden kalan etkiyi koruduk. Son etki, yeni atım gelmediğinde de sürebiliyor.
+
+![6 ms aralıklı 268 giriş atımı sabit toparlanmada 20 veya 4, etkinliğe bağlı toparlanmada 68 veya 4 ara nöron atımı üretti. Son iki atım 407 ms’de oluştu.](digit-relay.svg)
+
+Her nokta bir atım. Üst sıra girişi gösteriyor. **A** sabit, **B** etkinliğe bağlı toparlanmayı temsil ediyor. **1** her ayaktaki iki yastığın aynı ara nörona, **2** ayrı nöronlara bağlandığı düzen. B1’de son sinyaller 400 milisaniyede ulaştı, ara nöronlar 407 milisaniyede yeniden ateşlendi.
+
+| 6 ms aralıkta | Ara nöron atımı | Temel düzeyin üzerinde enerji, model birimi | Depolanan ısı, J/kg | Net su, mg/kg |
+|---|---:|---:|---:|---:|
+| A1 | 20 | 832,42 | 0,76573 | +0,025403 |
+| A2 | 4 | 824,42 | 0,76377 | +0,025159 |
+| B1 | 68 | 869,90 | 0,77488 | +0,026547 |
+| B2 | 4 | 837,90 | 0,76706 | +0,025571 |
+
+[`-DigitCost` ile 144 örneği incele](tests/Measure-Release.ps1). Aynı nöronda birleşme, 36 farklı atım aralığının A’da 20’sinde, B’de 21’inde atım sayısını artırdı. Diğer karşılaştırmalarda sayılar eşitti. Etkin nöronların kopyalarını kesintisiz yapay basınçla da karşılaştırdık. 980 ayrı milisaniyede enerji, ısı ve su değerleri aynı çıktı.
+
+[Kedilerdeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/23409195/) birkaç dokunma girdisinin bir ara nöronun yanıtında baskın olabildiğini gösteriyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcak ortamda metabolizma ve buharlaşmayla soğuma ölçüldü. Bu çalışmalardan Afrika grilerinin parmak bağlantılarını veya enerji maliyetlerini çıkaramayız. [Enerji hesabında](src/HeatWaterBalance.cs) her ara nöron atımı için 0,5 birim ve anında enerji sağlandığını varsaydık. Denge hesabı 250 milisaniye sessizliği ve 500 milisaniye karşılaştırmayı kapsıyor. Buharlaşma sabit olduğundan su farkı modeldeki metabolik üretimden geliyor.
+
 ## Daha güçlü bir yanıtın maliyeti
 
 [Önceki karşılaştırmada](#tek-rezerv-ve-iki-atım-dizisi) her atıma ve varışına bir maliyet vermiştik. Sinir ucundan salınan miktarın da enerji maliyeti olursa ne değişir?

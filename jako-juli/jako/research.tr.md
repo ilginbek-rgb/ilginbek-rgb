@@ -14,6 +14,42 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Görüş kesildikten sonraki ilk bakış
+
+[*The Alex Studies* kitabının 10. bölümü](https://ereader.perlego.com/1/book/1812692/16) ve [Afrika grilerinde saklanan nesneler üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/9090138/), eski anıyla yeni görüntünün kanıtını ayrı ele almamıza yardımcı oldu. Burada yalnızca yazılımın zaman bilgisini nasıl kullandığını inceliyoruz.
+
+Sözcük 0. saniyede başlıyor. Kamera −3,5 saniyede bir nesneyi doğruluyor, −1,5 saniyede yeniden görüntülüyor. Nesne −0,75 saniyede görüş alanından çıkıyor. +1 saniyede tek bir yeni karede tekrar görünüyor. Yanındaki ikinci nesne kesinti boyunca görünür kalıyor.
+
+| −1,5 saniyedeki karenin ulaşma zamanı | [Önceki kod](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/97abc1525fabc0735e03d439643f084bba0b07e6/jako-juli/jako/src/LanguageMemory.cs#L868-L880) | [Yeni kod](src/LanguageMemory.cs) |
+|---|---:|---:|
+| Anında | 0,767 | 0,767 |
+| Kesintiden sonra, +0,25 saniyede | 0,933 | 0,767 |
+| Aynı gecikme ve +2,5 saniyede bir yeni kare daha | 0,933 | 0,833 |
+
+Bunlar sözcükle çevre arasındaki bağlantı ağırlıkları. Kalan 0,767 önceki karşılaşmadan geliyor. Geç gelen kare, o nesne sınıfının eski görüntüde bulunduğunu hâlâ gösterebiliyor. Ancak dönüşü doğrulayamıyor. Başlangıçtaki görüş eksikse ayrı kamera karşılaştırması bu örneği değerlendirmiyor.
+
+[`-AcrossTurn` ile 64 örneği incele](tests/Measure-SightForecast.ps1). Yalnızca 12 sonuç değişti. Bunlarda gözden kaybolan nesne eski karede vardı ve o kare kesintiden sonra ulaştı. Yanındaki nesne 64 örnekte de +1 saniyede hâlâ görünüyordu. İşlem gecikince fazladan bir sınıfın görünmesini bekleyen [eski kontrolü de düzelttik](tests/MemberLossChecks.cs).
+
+## Her iki tahmin de geç kaldığında
+
+[Cennet papağanları sallanan bir tüneğe yaklaşmalarını dalın hareketine göre ayarlayabiliyor](https://pubmed.ncbi.nlm.nih.gov/40260591/). Ayrı bir doğrusal yaklaşma hesabında yeni konum bilgisi, tahmin edilen iki geçiş anından da önce geldiği hâlde geç kalabilir mi?
+
+Bir örnekte ölçüm 20,50 milisaniyede ulaştı. İki tahmin 21,04 ve 20,95 milisaniyeyi gösteriyordu. Oysa bağımsız referans hesabına göre geçiş 19,73 milisaniyede olmuştu.
+
+[540 yaklaşmanın](#tahminden-sonraki-ilk-konum) her birinde 0 ile 10 milisaniye arasında 13 farklı teslim gecikmesini inceledik. −100, −50 ve 0 milisaniyedeki yuvarlanmış konumlarla yeni ölçümün izin verdiği en düşük ivme değişiminden kalan aralığın alt sınırını hesapladık. Alt sınır sıfır veya altındaysa ilk tahmin korunuyor. Referans hareketi yalnızca sonucu değerlendirmekte kullandık.
+
+Aralığı bulmak için iki yuvarlanmış koordinatı birbirinden çıkarıyoruz. Bu yüzden hata bir tam ızgara adımına ulaşabiliyor. Alt sınırı bağımsız olarak kontrol etmek için üç konumun her birinde hatanın iki ucunu da denedik. Toplam 56.160 hesapta, her örnekteki sekiz tahminin en küçüğü alt sınırla uyuştu.
+
+| Ek gecikme | İki tahmine göre de yetişen güncelleme | Gerçekte geç kalan | Alt sınır pozitifken kullanılan |
+|---|---:|---:|---:|
+| 0 ms | 204 | 0 | 204 |
+| 3,7 ms | 186 | 8 | 176 |
+| 7,3 ms | 116 | 10 | 98 |
+| 8 ms | 64 | 2 | 62 |
+| 13 gecikmenin toplamı | 1.890 | 20 | 1.840 |
+
+Bu hesap geç kalan 20 güncellemenin tamamını dışarıda bıraktı. Zamanında yetişen 30 güncelleme de kullanılmadı. 7.020 örnekte yaklaşma hızına ilişkin ortalama karesel hatanın karekökü, hep ilk tahmini kullanmaya kıyasla 6,527’den 5,280 piksel/sn değerine düştü. Hesap, aralığın sürekli daraldığını, her zaman diliminde ivmenin sabit olduğunu ve yuvarlama hatasının sınırını bildiğimizi varsayıyor. [Verileri `-DeliveryMargin` ile incele](tests/Measure-SupportEdge.ps1). Hesap uçuşu yönlendirmiyor.
+
 ## Sözcük başladığında ne görünüyordu?
 
 [*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) ve [Afrika grilerinde etkileşimli öğretimle videoyu karşılaştıran çalışma](https://pubmed.ncbi.nlm.nih.gov/24897459/) öğrenme koşullarını düşünmemize yardımcı oldu. Bir sözcüğe hangi ipuçları eşlik ediyor? Yazılımda bu sorunun zamanlamayla ilgili küçük bir bölümünü inceledik.

@@ -14,6 +14,42 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One glimpse after a break in sight
+
+[Chapter 10 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) and [work on hidden objects in grey parrots](https://pubmed.ncbi.nlm.nih.gov/9090138/) prompted us to separate memory from a fresh sighting. The following comparison tests only how the software handles timestamps.
+
+A word starts at 0 s. The camera confirms an object at −3.5 s and captures it again at −1.5 s. At −0.75 s the object leaves the field of view. At +1 s it appears in a single new frame. A second object stays visible across the interruption.
+
+| Delivery of the −1.5 s frame | [Earlier code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/97abc1525fabc0735e03d439643f084bba0b07e6/jako-juli/jako/src/LanguageMemory.cs#L868-L880) | [Current code](src/LanguageMemory.cs) |
+|---|---:|---:|
+| Immediately | 0.767 | 0.767 |
+| After the interruption, at +0.25 s | 0.933 | 0.767 |
+| Same delay, another fresh frame at +2.5 s | 0.933 | 0.833 |
+
+These are weights linking a word to its surroundings. The remaining 0.767 comes from the earlier encounter. The delayed frame can still record that the class was in the old image, but it no longer confirms a return. The separate camera comparison abstains when the opening view was incomplete.
+
+[Export 64 cases with `-AcrossTurn`](tests/Measure-SightForecast.ps1). Only the 12 cases combining a lost object, its presence in the earlier image and delivery after the interruption changed. The other object was still visible at +1 s in all 64. We also [tightened a prior check](tests/MemberLossChecks.cs) that expected an extra visible class when processing was slow.
+
+## When two forecasts are both late
+
+[Lovebirds adjust their approaches to a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). In our separate straight-line example, can a new position arrive before both estimated crossing times and still be too late?
+
+Yes. In one case a reading reached the calculation at 20.50 ms. The two estimates were 21.04 and 20.95 ms. The reference crossing had already happened at 19.73 ms.
+
+For each of [540 approaches](#the-first-position-after-a-forecast) we tested 13 delivery delays from 0 to 10 ms. We bounded the remaining gap from three rounded positions at −100, −50 and 0 ms and the lowest change in acceleration consistent with the new reading. The estimator keeps the first prediction whenever the lower bound reaches zero. The reference path is used only for scoring.
+
+Each gap subtracts two rounded coordinates, so the gap can be off by a full grid step. We checked the bound independently by taking both error limits for each of the three positions. The smallest of the eight extrapolations agreed with the bound in every case, across 56,160 calculations.
+
+| Extra delay | Updates passing both time estimates | Already late | Retained with a positive lower bound |
+|---|---:|---:|---:|
+| 0 ms | 204 | 0 | 204 |
+| 3.7 ms | 186 | 8 | 176 |
+| 7.3 ms | 116 | 10 | 98 |
+| 8 ms | 64 | 2 | 62 |
+| All 13 delays | 1,890 | 20 | 1,840 |
+
+The bound excluded all 20 late updates and also passed up 30 timely ones. Across all 7,020 cases, the root mean square error for closing speed fell from 6.527 to 5.280 px/s relative to keeping the first prediction throughout. This relies on a steadily closing gap, quadratic motion in each interval and bounded rounding. [Export with `-DeliveryMargin`](tests/Measure-SupportEdge.ps1). The comparison never controls flight.
+
 ## What was visible when the word began?
 
 [Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [a grey parrot study comparing interactive teaching with video](https://pubmed.ncbi.nlm.nih.gov/24897459/) raise a question about learning conditions. What evidence actually accompanies a word? We tested a narrower timing problem in the software.

@@ -322,9 +322,11 @@ namespace Tunek
             var turns=TurnDelayRows();
             int acceptedTurns=0;
             foreach(var r in turns){
-                bool turn=r[0]==1,late=r[1]==1,second=r[2]==1;
+                bool turn=r[0]==1,second=r[2]==1;
                 bool compared=!turn||second,learnedPair=!turn||second&&r[3]!=0;
-                if(r[6]!=(turn&&!second&&!late?1:2)||r[7]!=(compared?1:0)||r[8]!=1||
+                // Even if the last pre-turn image finished processing
+                // afterwards, one new capture cannot confirm the lost class.
+                if(r[6]!=(turn&&!second?1:2)||r[7]!=(compared?1:0)||r[8]!=1||
                     r[9]!=(learnedPair?1:0)||r[10]!=(learnedPair?1:0)||r[11]!=0)
                     throw new Exception("Delayed pair "+String.Join(",",r));
                 if(learnedPair)acceptedTurns++;

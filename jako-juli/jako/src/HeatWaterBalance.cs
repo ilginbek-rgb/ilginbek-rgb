@@ -612,7 +612,7 @@ namespace Tunek
             internal HeatWaterBalance[] ProjectEmissions(double now,int[] sent){
                 if(sent==null)throw new ArgumentNullException("sent");
                 foreach(int n in sent)if(n<0)throw new ArgumentOutOfRangeException("sent");
-                if(release!=0)return null;
+                if(release!=0||relay!=0)return null;
                 return Project(now,sent.Length,i=>{
                     int from=i-PlantarAfferents.DelayMs;
                     return new PlantarAfferents.ReleaseWindow{
@@ -623,7 +623,7 @@ namespace Tunek
             }
             // One emission mask per millisecond, one bit per pad. The
             // chosen release model contributes its own cost upon arrival.
-            // Relay output is not available in a terminal-only comparison.
+            // A relay cost needs both the pad identities and the digit state.
             internal HeatWaterBalance[] ProjectTerminals(double now,int channel,int[] masks){
                 if(masks==null)throw new ArgumentNullException("masks");
                 if(!inputs.BothFeetOnly(channel))return null;
@@ -632,7 +632,7 @@ namespace Tunek
             }
             HeatWaterBalance[] Project(double now,int ticks,Func<int,PlantarAfferents.ReleaseWindow> read){
                 if(balance==null||generation!=source.Generation||!source.Ready(now)||
-                    end!=source.ElapsedMs||ShortfallMs.HasValue||relay!=0)return null;
+                    end!=source.ElapsedMs||ShortfallMs.HasValue)return null;
                 var result=new HeatWaterBalance[ticks+1];
                 var pending=tail;
                 result[0]=balance;

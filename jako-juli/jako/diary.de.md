@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Für den zweiten Blick braucht es ein neues Bild
+
+Ein Gegenstand verschwand aus dem Blickfeld und war danach nur einmal zu sehen. Kam ein altes Bild verspätet an, galt die Rückkehr schon nach diesem einen Blick als bestätigt. In [12 von 64 zeitlichen Abläufen](research.de.md#der-erste-blick-nach-einer-unterbrechung) fanden wir diesen Fehler. Die Korrektur erhält die frühere Erinnerung.
+
+Zwei weitere Ergebnisse überraschten uns. [Vier identische Impulsfolgen](biology.de.md#wo-die-impulse-zusammentreffen) lösten je nach Verschaltung 68 oder 4 Impulse aus. [20 Messungen eines bewegten Astes](research.de.md#wenn-beide-prognosen-zu-spät-liegen) kamen nach dem Übertritt an, obwohl laut beiden Prognosen noch Zeit war. Wir arbeiteten mit künstlichen Signalen in einer separaten Kopie. Beide Vögel blieben ohne Eingriff oder Neustart.
+
 ## 30. Dezember 2026 · Ein spätes Bild kann einen Hinweis ergänzen oder entfernen
 
 Ein Gegenstand war zu Beginn eines Wortes noch zu sehen. Im bisherigen Programm konnte eine kurze Bildverzögerung [diese Verknüpfung verhindern](research.de.md#was-war-zu-wortbeginn-sichtbar). War der Gegenstand schon verschwunden, konnte dieselbe Verzögerung den Hinweis fälschlich erhalten. Beide Fälle sind korrigiert. Ältere Erinnerungen blieben erhalten.

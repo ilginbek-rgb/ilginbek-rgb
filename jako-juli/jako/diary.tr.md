@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İkinci bakış için yeni bir görüntü gerekiyor
+
+Bir nesne gözden kayboldu. Sonra yalnızca bir kez göründü. Önceki sürümde geç gelen eski bir kare bu tek bakışı doğrulanmış bir dönüşe çevirebiliyordu. [64 zamanlamanın 12’sinde hatayı gördük](research.tr.md#görüş-kesildikten-sonraki-ilk-bakış) ve önceki anıyı silmeden düzelttik.
+
+İki sonuç daha dikkatimizi çekti. [Dört özdeş atım dizisi](biology.tr.md#sinyaller-nerede-buluşuyor), sinyallerin buluştuğu yere göre 68 ya da 4 atıma yol açtı. [Hareketli dal hakkında 20 güncelleme](research.tr.md#her-iki-tahmin-de-geç-kaldığında) iki tahmine göre de zamanında yetişmiş görünüyordu, oysa geçiş çoktan olmuştu. Ayrı bir derlemede yapay sinyaller kullandık. İki kuşa da uyaran vermedik ve oturumlarını yeniden başlatmadık.
+
 ## 30 Aralık 2026 · Geç gelen kare bir ipucunu ekleyebilir veya silebilir
 
 Sözcük başladığında nesne hâlâ görünüyordu. Önceki sürümde kısa bir görüntü gecikmesi [o sözcükle nesne arasındaki bağı ortadan kaldırabiliyordu](research.tr.md#sözcük-başladığında-ne-görünüyordu). Nesne gözden kaybolmuşsa aynı gecikme bu kez bağı yanlışlıkla koruyabiliyordu. Eski anılara dokunmadan iki durumu da düzelttik.

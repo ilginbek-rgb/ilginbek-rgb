@@ -1184,7 +1184,62 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // Before issue the relative gap is quadratic. Each measured gap
+        // is the difference of two rounded coordinates, so its error can
+        // reach a full grid step. At positive times the middle Lagrange
+        // coefficient is negative. Use its upper endpoint for a lower bound.
+        static double RemainingFloor(double[] past,double grid,double changeLow,double at){
+            double u=at/.05;
+            double error=grid+1e-10;
+            return .5*u*(u+1)*(past[0]-error)-u*(u+2)*(past[1]+error)+
+                .5*(u+1)*(u+2)*(past[2]-error)+.5*changeLow*at*at;
+        }
+        static double[][] DeliveryMarginRows(){
+            var rows=new List<double[]>();
+            foreach(var r in FirstReportRows()){
+                double side=r[0],grid=r[2],speed=r[3],a=r[4],t=.001*r[5];
+                double gap=(speed-.5*a*t)*t;
+                Func<double,double> read=x=>grid>0?Math.Round(x/grid)*grid:x;
+                var past=new double[3];
+                for(int i=0;i<3;i++){
+                    double u=.05*(i-2);
+                    double bird=read(side*((speed+2)*u-.5*(a+200)*u*u));
+                    double rail=read(side*(40+gap+2*u-100*u*u));
+                    past[i]=side*(rail-bird)-40;
+                }
+                foreach(double lag in new[]{0,1,2,3,3.7,4,5,6,7,7.3,8,9,10}){
+                    double delivery=r[7]+lag*.001;
+                    bool available=r[10]!=0&&delivery<Math.Min(r[11],r[12]);
+                    double floor=RemainingFloor(past,grid,r[8],delivery);
+                    bool use=available&&floor>0;
+                    // Reference trajectory is for scoring only. The fixture
+                    // remains strictly closing throughout these intervals.
+                    bool late=delivery>=r[13];
+                    double left=gap-speed*delivery+.5*(a+r[6])*delivery*delivery;
+                    rows.Add(new[]{side,r[1],grid,speed,a,r[5],r[6],lag,delivery,floor,
+                        available?1:0,use?1:0,late?1:0,left,r[14],r[15],r[16]});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DeliveryMarginChecks(){
+            var rows=DeliveryMarginRows();
+            int bad=0,accepted=0,rejected=0;
+            double before=0,after=0;
+            foreach(var r in rows){
+                if(r[9]>r[13]||r[11]>r[10]||r[11]==1&&r[12]==1)
+                    throw new Exception("Unbounded crossing "+string.Join(" ",r));
+                if(r[10]==1&&r[12]==1)bad++;
+                if(r[11]==1)accepted++;
+                if(r[10]==1&&r[11]==0&&r[12]==0)rejected++;
+                before+=Math.Pow(r[14]-r[16],2);
+                after+=Math.Pow((r[11]==1?r[15]:r[14])-r[16],2);
+            }
+            Check(rows.Length==7020&&bad==20&&accepted>0&&rejected>0&&after<before,
+                "Teslim gecikmesiyle geç kalan 20 güncelleme konum belirsizliği hesaba katıldığında kullanılmıyor");
+        }
         static void FirstReportChecks(){
+            DeliveryMarginChecks();
             var rows=FirstReportRows();
             int changed=0,identified=0;
             double prior=0,current=0;

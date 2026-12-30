@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Where the impulses meet
+
+Can identical sensory inputs cost different amounts of energy? We sent the same impulses to four simulated pads, two per foot. On each foot they either shared a relay or fed separate digits. In the [detached calculation](src/PlantarAfferents.cs), the relay keeps its membrane voltage, refractory time and residual input. That last quantity matters even after the final arrival.
+
+![At a period of 6 ms the 268 input spikes produced 20 or 4 relay spikes with fixed recovery, and 68 or 4 with activity-dependent recovery. The final pair fired at 407 ms.](digit-relay.svg)
+
+Each dot is one impulse. The top row shows the input. **A** uses fixed recovery and **B** uses activity-dependent recovery. **1** groups the pads on each foot and **2** separates them. In B1 the last impulses arrived at 400 ms and the relays fired again at 407 ms.
+
+| At a 6 ms period | Relay spikes | Energy above baseline, model units | Stored heat, J/kg | Net water, mg/kg |
+|---|---:|---:|---:|---:|
+| A1 | 20 | 832.42 | 0.76573 | +0.025403 |
+| A2 | 4 | 824.42 | 0.76377 | +0.025159 |
+| B1 | 68 | 869.90 | 0.77488 | +0.026547 |
+| B2 | 4 | 837.90 | 0.76706 | +0.025571 |
+
+[Across 144 cases](tests/Measure-Release.ps1) with `-DigitCost`, grouping increased the spike count at 20 of 36 periods in A and 21 in B. All other comparisons tied. We also compared copies of active relays with 980 individual milliseconds of uninterrupted simulated pressure. Energy, heat and water matched at every step.
+
+[Recordings in cats](https://pubmed.ncbi.nlm.nih.gov/23409195/) show that several tactile inputs can dominate one relay neuron. [Research on mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) measured metabolism and evaporative cooling under heat stress. Neither study supplies these digit connections or costs for African greys. For this [energy calculation](src/HeatWaterBalance.cs) we assumed 0.5 units per relay spike and immediate energy supply. The balance spans 250 ms of quiet and 500 ms of comparison. Evaporation stays fixed, so the water difference comes from modelled metabolic production.
+
 ## The cost of a stronger response
 
 The [previous comparison](#two-bursts-and-one-reserve) assigned a cost to each impulse and its arrival. What changes if the amount released at a terminal also carries a cost?

@@ -14,6 +14,42 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Der erste Blick nach einer Unterbrechung
+
+[Kapitel 10 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/16) und [Untersuchungen zu verdeckten Gegenständen bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/9090138/) gaben den Anstoß, Erinnerung und erneute Sichtung zu trennen. Dieser Vergleich prüft lediglich den Umgang der Software mit Zeitstempeln.
+
+Ein Wort beginnt bei 0 s. Die Kamera bestätigt einen Gegenstand bei −3,5 s und nimmt ihn bei −1,5 s erneut auf. Bei −0,75 s verschwindet er aus dem Blickfeld. Bei +1 s ist er wieder auf einem einzigen neuen Bild zu sehen. Ein zweiter Gegenstand bleibt während der Unterbrechung sichtbar.
+
+| Ankunft des Bildes von −1,5 s | [Bisheriger Code](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/97abc1525fabc0735e03d439643f084bba0b07e6/jako-juli/jako/src/LanguageMemory.cs#L868-L880) | [Aktueller Code](src/LanguageMemory.cs) |
+|---|---:|---:|
+| Sofort | 0,767 | 0,767 |
+| Nach der Unterbrechung bei +0,25 s | 0,933 | 0,767 |
+| Gleiche Verzögerung und weiteres neues Bild bei +2,5 s | 0,933 | 0,833 |
+
+Die Werte geben das Gewicht der Verknüpfung zwischen Wort und Umgebung an. Der verbleibende Wert von 0,767 stammt aus der früheren Begegnung. Das verspätete Bild kann weiterhin belegen, dass die Klasse auf der alten Aufnahme vorkam. Es bestätigt keine Rückkehr mehr. Bei unvollständiger Sicht zu Wortbeginn setzt der separate Kameravergleich aus.
+
+[64 Fälle mit `-AcrossTurn` ausgeben](tests/Measure-SightForecast.ps1). Nur 12 Ergebnisse änderten sich. In diesen Fällen war der verschwundene Gegenstand auf dem alten Bild zu sehen und das Bild traf erst nach der Unterbrechung ein. Das Nachbarobjekt war in allen 64 Fällen bei +1 s weiterhin sichtbar. Wir haben auch [eine ältere Prüfung](tests/MemberLossChecks.cs) korrigiert, die bei langsamer Verarbeitung eine zusätzliche sichtbare Klasse erwartete.
+
+## Wenn beide Prognosen zu spät liegen
+
+[Rosenköpfchen passen den Anflug an eine schwingende Sitzstange an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Kann in unserem geradlinigen Rechenbeispiel eine neue Position vor beiden geschätzten Übertrittszeiten eintreffen und trotzdem zu spät kommen?
+
+Bei einem Anflug kam die Messung nach 20,50 ms an. Die Prognosen lagen bei 21,04 und 20,95 ms. Laut unabhängiger Referenz war der Übertritt bereits nach 19,73 ms erfolgt.
+
+Für jeden der [540 Anflüge](#die-erste-position-nach-der-vorhersage) untersuchten wir 13 Verzögerungen zwischen 0 und 10 ms. Aus drei gerundeten Positionen bei −100, −50 und 0 ms sowie der kleinsten mit der Messung vereinbaren Beschleunigungsänderung ermittelten wir eine Untergrenze für den verbleibenden Abstand. Liegt sie bei null oder darunter, bleibt die erste Prognose bestehen. Die Referenzbahn dient nur der Auswertung.
+
+Jeder Abstand ergibt sich aus der Differenz zweier gerundeter Koordinaten. Der Fehler kann daher einen ganzen Rasterschritt betragen. Zur unabhängigen Kontrolle setzten wir für jede der drei Positionen beide Fehlergrenzen ein. Bei insgesamt 56.160 Berechnungen entsprach der kleinste der jeweils acht Werte in jedem Fall der Untergrenze.
+
+| Zusätzliche Verzögerung | Laut beiden Prognosen rechtzeitige Änderungen | Bereits zu spät | Bei positiver Untergrenze verwendet |
+|---|---:|---:|---:|
+| 0 ms | 204 | 0 | 204 |
+| 3,7 ms | 186 | 8 | 176 |
+| 7,3 ms | 116 | 10 | 98 |
+| 8 ms | 64 | 2 | 62 |
+| Alle 13 Verzögerungen | 1.890 | 20 | 1.840 |
+
+Die Grenze schloss alle 20 verspäteten und zusätzlich 30 rechtzeitige Änderungen aus. Gegenüber der unveränderten ersten Prognose sank die Wurzel des mittleren quadratischen Fehlers der Annäherungsgeschwindigkeit über 7.020 Fälle von 6,527 auf 5,280 Pixel/s. Vorausgesetzt sind eine stetige Annäherung, eine konstante Beschleunigung im jeweiligen Abschnitt und begrenzte Rundungsfehler. [Mit `-DeliveryMargin` ausgeben](tests/Measure-SupportEdge.ps1). Die Rechnung steuert keinen Flug.
+
 ## Was war zu Wortbeginn sichtbar?
 
 [Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [eine Studie mit Graupapageien zu interaktivem Lernen und Video](https://pubmed.ncbi.nlm.nih.gov/24897459/) regen zu einer Frage nach den Lernbedingungen an. Welche Hinweise begleiten ein Wort? Wir untersuchten einen zeitlichen Aspekt im Programm.

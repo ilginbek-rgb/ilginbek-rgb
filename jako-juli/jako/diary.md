@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · A second look needs a second image
+
+An object slipped out of view. One fresh glimpse followed. In the previous build, an old frame arriving late made that glimpse count as a confirmed return. We [found the error in 12 of 64 timing cases](research.md#one-glimpse-after-a-break-in-sight) and corrected it without erasing the earlier memory.
+
+Two other results surprised us. [Four identical trains of impulses](biology.md#where-the-impulses-meet) could produce 68 or 4 spikes depending on where the signals met. [Twenty updates about a moving branch](research.md#when-two-forecasts-are-both-late) arrived after the crossing even though two estimates said there was still time. We used synthetic signals in a separate build. Neither bird was prompted or restarted.
+
 ## 30 December 2026 · A late frame can add or remove a clue
 
 An object was still in view when a word began. In the previous build a brief camera delay [erased that link](research.md#what-was-visible-when-the-word-began). When the object had gone, the same delay could preserve the link by mistake. We corrected both cases without changing earlier memories.

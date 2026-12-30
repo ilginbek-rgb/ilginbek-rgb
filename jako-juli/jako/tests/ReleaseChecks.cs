@@ -573,7 +573,86 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static HeatWaterBalance.SensorySeries DigitSeries(PlantarAfferents pads,int channel,bool activity){
+            var inputs=new HeatWaterBalance.SensorySet().With(0,channel).With(1,channel);
+            return new HeatWaterBalance.SensorySeries(pads,inputs,activity,SensoryFlux(),.5,4,.5,
+                ReserveUnit,2*ReserveUnit,.25*ReserveUnit,.5*ReserveUnit);
+        }
+        // Keep the entire impulse train identical. Either two pads feed
+        // the same digit on each foot or each feeds a different digit.
+        static double[][] DigitCostRows(){
+            var rows=new List<double[]>();
+            var pads=new PlantarAfferents();
+            var load=new double[PlantarAfferents.Pads];
+            pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+            foreach(bool activity in new[]{false,true}){
+                var series=DigitSeries(pads,0,activity);
+                var before=series.Read(.25);
+                if(series.ProjectEmissions(.25,new[]{4})!=null)throw new Exception("Unidentified digits");
+                for(int period=5;period<=40;period++)foreach(bool split in new[]{false,true}){
+                    var copy=new PlantarAfferents.TerminalCopy(pads,0);
+                    var masks=new int[500];
+                    int mask=split?9:3,spikes=0,after=0;
+                    var sums=new PlantarAfferents.ReleaseWindow();
+                    for(int i=0;i<masks.Length;i++){
+                        if(i<400&&i%period==0)masks[i]=mask|(mask<<GripMemory.Pads);
+                        var w=copy.Advance(masks[i]);sums.Include(w);
+                        int n=activity?w.ActivityPulses:w.RelayPulses;
+                        spikes+=n;
+                        if(i>=400)after+=n;
+                    }
+                    var end=series.ProjectTerminals(.25,0,masks)[masks.Length];
+                    if(!ReferenceEquals(series.Read(.25),before))throw new Exception("Altered observation");
+                    double gross=(end.MetabolicJ.Value-2*end.Seconds)/ReserveUnit;
+                    rows.Add(new[]{activity?1.0:0,period,split?1:0,sums.Emitted,sums.Arrivals,
+                        activity?sums.ActivitySum:sums.Sum,spikes,after,gross,end.StoredJ.Value,end.WaterChangeMg.Value});
+                }
+            }
+            return rows.ToArray();
+        }
+        static void DigitCostChecks(){
+            var rows=DigitCostRows();
+            int[] different=new int[2];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];var group=rows[i-i%2];
+                if(r[3]!=4*Math.Ceiling(400/r[1])||r[4]!=r[3]||r[5]!=group[5]||r[6]>group[6]||
+                    !Near(r[8],3*r[3]+.25*r[5]+.5*r[6])||!Near(r[9],.5625+r[8]*ReserveUnit)||
+                    !Near(r[10],r[8]*ReserveUnit/8))throw new Exception("Digit cost "+string.Join(" ",r));
+                if(r[6]<group[6])different[(int)r[0]]++;
+                if(r[0]==1&&r[1]==6&&(r[6]!=(r[2]==0?68:4)||r[7]!=(r[2]==0?2:0)))
+                    throw new Exception("Delayed digit response");
+            }
+            Check(rows.Length==144&&different[0]==20&&different[1]==21,
+                "Eşit atım ve salımda yastıkların parmaklara dağılımı röle yanıtını ve enerji maliyetini değiştirebiliyor");
+            // Resume an active channel at different phases. Compare each
+            // tick with the original pressure stream, including quiet ticks.
+            int ticks=0;
+            foreach(bool activity in new[]{false,true})for(int phase=0;phase<7;phase++){
+                var pads=new PlantarAfferents();
+                var load=new double[PlantarAfferents.Pads];
+                load[0]=load[1]=load[2]=load[GripMemory.Pads]=.8;
+                var series=DigitSeries(pads,0,activity);
+                pads.Observe(0,load);pads.Observe(.125,load);pads.Observe(.25,load);
+                series.Read(.25);pads.Observe(.375,load);pads.Observe(.5,load);
+                series.Read(.5);
+                double now=(500+phase)*.001;
+                pads.Observe(now,load);series.Read(now);
+                int[] masks=new int[70];
+                for(int i=0;i<masks.Length;i++)if((501+phase+i-3)%7==0)masks[i]=7|(1<<GripMemory.Pads);
+                var predicted=series.ProjectTerminals(now,0,masks);
+                for(int j=1;j<=masks.Length;j++){
+                    double t=(500+phase+j)*.001;
+                    pads.Observe(t,load);
+                    var actual=series.Read(t);
+                    if(actual.MetabolicJ!=predicted[j].MetabolicJ||actual.StoredJ!=predicted[j].StoredJ||
+                        actual.WaterChangeMg!=predicted[j].WaterChangeMg)throw new Exception("Relay continuation");
+                    ticks++;
+                }
+            }
+            Check(ticks==980,"İki toparlanma modelinde yedi farklı anda kopyalanan aktif röleler sonraki 980 milisaniye hesabını aynen koruyor");
+        }
         static void WeightedBurstChecks(){
+            DigitCostChecks();
             var rows=WeightedBurstRows();
             int fit=0;double previous=0;
             foreach(var r in rows){

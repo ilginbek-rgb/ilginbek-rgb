@@ -171,7 +171,60 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] AcrossTurnRows(){
+            var rows=new List<double[]>();
+            foreach(bool blocked in new[]{false,true})foreach(bool present in new[]{false,true})
+            foreach(bool second in new[]{false,true})foreach(bool slow in new[]{false,true})
+            foreach(double delivery in new[]{-1.5,-.375,.25,.75}){
+                var b=Fresh();var s=b.Attention.Language;
+                Action<double,double,bool> frame=(t,delay,show)=>{
+                    At(b,CoverageOrigin+t);
+                    var other=CoverItem(55,0,1,100);
+                    CameraView(b,show?new[]{CoverItem(41,1,1),other}:new[]{other},delay);
+                };
+                frame(-5,0,true);frame(-3.5,0,true);
+                if(delivery< -1)frame(delivery,0,present);
+                At(b,CoverageOrigin-.75);
+                s.RestrictSight(CoverFrame(CoverageOrigin-.75,blocked?.14:0),b);
+                At(b,CoverageOrigin-.5);
+                s.RestrictSight(CoverFrame(CoverageOrigin-.5,0),b);
+                if(delivery> -1&&delivery<0)frame(delivery,delivery+1.5,present);
+                At(b,CoverageOrigin);var word=s.Begin(b,"s",false,true);
+                var wordsAtTurn=new List<HeardWord>{Symbol('x')};
+                if(!slow)s.Recognized(b,word,wordsAtTurn);
+                s.Mark(b,Surrounding.Water);s.Mark(b,Surrounding.OtherBird);
+                if(delivery>0)frame(delivery,delivery+1.5,present);
+                frame(1,0,true);
+                int seen=s.VisibleKinds(b.ObservationTime).Contains(41)?1:0;
+                int neighbour=s.VisibleKinds(b.ObservationTime).Contains(55)?1:0;
+                if(second)frame(2.5,0,true);
+                CoverageFrame(b,3);CoverageFrame(b,5);CoverageFrame(b,6);
+                At(b,CoverageOrigin+10);
+                if(slow)s.Recognized(b,word,wordsAtTurn);
+                s.Tick(b);
+                var m=b.Mind.Language;var w=m.Lookup(Symbol('x').Key);
+                rows.Add(new[]{blocked?1.0:0,present?1:0,second?1:0,slow?1:0,delivery,
+                    seen,neighbour,w.Scenes[TrendCue],w.Support[TrendCue],
+                    w.Receptive.Trials[2],m.ReceptivePool.Present[TrendCue],
+                    w.Scenes[1],w.Scenes[4],w.Voice.Heard});
+            }
+            return rows.ToArray();
+        }
+        static void AcrossTurnChecks(){
+            var rows=AcrossTurnRows();
+            foreach(var r in rows){
+                bool interrupted=r[0]==1,earlier=r[1]==1,second=r[2]==1;
+                bool continuous=earlier&&!interrupted;
+                double trial=interrupted&&earlier?0:1;
+                double expected=continuous?.18+.82*Math.Exp(-5.0/18):second?1-2.5/15:1-3.5/15;
+                if(r[5]!=(continuous?1:0)||r[6]!=1||!Near(r[7],expected)||!Near(r[8],expected)||
+                    r[9]!=trial||r[10]!=(continuous||second?trial:0)||r[11]!=1||r[12]!=1||r[13]!=1)
+                    throw new Exception("Sight across a turn "+string.Join(" ",r));
+            }
+            Check(rows.Length==64,"64 zamanlamada kaybolan sınıfın eski karesi yeni bakışı doğrulamıyor, yanındaki nesnenin izi kesilmiyor");
+        }
         static void OpeningContextChecks(){
+            AcrossTurnChecks();
             var rows=OpeningContextRows();
             double[] expected={.18+.82*Math.Exp(-7.5/18),0,.18+.82*Math.Exp(-3.625/18),1-2.375/15};
             foreach(var r in rows){

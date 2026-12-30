@@ -103,6 +103,13 @@ namespace Tunek
             internal double? ActivityMean {get{return Arrivals==0?(double?)null:ActivitySum/Arrivals;}}
             internal double? Mean {get{return Arrivals==0?(double?)null:Sum/Arrivals;}}
         }
+        // Both the observation and its detached continuation integrate
+        // all three pads before testing either threshold for this digit.
+        static void ReadDigit(double fixedDrive,double activeDrive,
+            ref Cell fixedCell,ref Cell activeCell,ref ReleaseWindow w){
+            if(fixedCell.StepCurrent(fixedDrive))w.RelayPulses++;
+            if(activeCell.StepCurrent(activeDrive))w.ActivityPulses++;
+        }
         // A detached continuation of one channel across the two feet.
         // Copy value types, including each delay line. Counts alone cannot
         // identify which terminal has recovered since its last arrival.
@@ -110,6 +117,8 @@ namespace Tunek
             readonly Synapse[] fixedRecovery=new Synapse[Pads];
             readonly ActivityRecovery[] alternative=new ActivityRecovery[Pads];
             readonly int[] refractory=new int[Pads];
+            readonly double[] drive=new double[Pads];
+            readonly Cell[] fixedCells=new Cell[Pads/3],activeCells=new Cell[Pads/3];
             long tick;
             internal TerminalCopy(PlantarAfferents source,int channel){
                 if(channel<0||channel>=Channels)throw new ArgumentOutOfRangeException("channel");
@@ -119,6 +128,12 @@ namespace Tunek
                     fixedRecovery[pad]=source.terminals[i];
                     alternative[pad]=source.recent[i];
                     refractory[pad]=source.sensors[i].Remaining;
+                    drive[pad]=source.activityDrive[i];
+                }
+                for(int digit=0;digit<fixedCells.Length;digit++){
+                    int i=digit*Channels+channel;
+                    fixedCells[digit]=source.weightedRelay[i];
+                    activeCells[digit]=source.activityRelay[i];
                 }
             }
             internal ReleaseWindow Advance(int mask){
@@ -133,9 +148,20 @@ namespace Tunek
                     if(pulse){total.Emitted++;refractory[pad]=DeadMs;}
                     else if(refractory[pad]>0)refractory[pad]--;
                     double weight=fixedRecovery[pad].Advance(pulse);
+                    drive[pad]*=Retain;
                     if(weight<=0)continue;
                     total.Arrivals++;total.Sum+=weight;
-                    total.ActivitySum+=alternative[pad].Receive(tick,ActivityRecovery.ExampleGain);
+                    double response=alternative[pad].Receive(tick,ActivityRecovery.ExampleGain);
+                    drive[pad]+=response;
+                    total.ActivitySum+=response;
+                }
+                // Conductance can drive a relay even on a silent tick.
+                for(int digit=0;digit<fixedCells.Length;digit++){
+                    int p=3*digit;
+                    double current=fixedRecovery[p].WeightedConductance+fixedRecovery[p+1].WeightedConductance+
+                        fixedRecovery[p+2].WeightedConductance;
+                    ReadDigit(current,drive[p]+drive[p+1]+drive[p+2],
+                        ref fixedCells[digit],ref activeCells[digit],ref total);
                 }
                 return total;
             }
@@ -365,9 +391,9 @@ namespace Tunek
                     int channel=(digit/Toes)*Channels+c;
                     double weighted=terminals[k].WeightedConductance+terminals[k+Channels].WeightedConductance+
                         terminals[k+2*Channels].WeightedConductance;
-                    if(weightedRelay[digit*Channels+c].StepCurrent(weighted))releases[slot+channel].RelayPulses++;
                     double alternative=activityDrive[k]+activityDrive[k+Channels]+activityDrive[k+2*Channels];
-                    if(activityRelay[digit*Channels+c].StepCurrent(alternative))releases[slot+channel].ActivityPulses++;
+                    ReadDigit(weighted,alternative,ref weightedRelay[digit*Channels+c],
+                        ref activityRelay[digit*Channels+c],ref releases[slot+channel]);
                     if(!relay[digit*Channels+c].StepCurrent(drive))continue;
                     int toe=digit%Toes;
                     digitTotals[channel*Toes+toe]++;
