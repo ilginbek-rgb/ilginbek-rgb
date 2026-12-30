@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ölçüm aralıkları değişince
+
+Yeni tahmin basınç düşüşünü ve `log2(1 + SpanMs)` değerini birlikte kullanıyor. İki eğim katsayısına da 0,25 büyüklüğünde karesel ceza uygulanıyor. Sabit terim serbest. Tahmini [0, 1] aralığına sınırlayıp öğrenmeden önce değerlendiriyoruz. Her dizinin ilk örneğiyle öğrenme başlıyor. Tabloda tek tek tahminlerin kare hatalarının ortalaması var.
+
+| Ölçüm düzeni | Tahmin sayısı | Yalnız düşüş | Zamanla birlikte |
+|---|---:|---:|---:|
+| 1 ms | 218 | 0,022040 | 0,022040 |
+| 4 ms | 194 | 0,060884 | 0,061982 |
+| 8 ms | 159 | 0,162344 | 0,160742 |
+| 16 ms | 121 | 0,027533 | 0,027810 |
+| Temaslar arasında değişen aralık | 695 | 0,133208 | 0,102856 |
+| Temas içinde 1 ve 16 ms | 119 | 0,116262 | 0,077643 |
+| Dal, başlangıç kayması 0,375 ms | 1740 | 0,018209 | 0,018608 |
+| Dal, başlangıç kayması 0,875 ms | 1509 | 0,016534 | 0,015459 |
+
+Aynı satırdaki iki hatayı karşılaştırmak gerekiyor. Ölçüm zamanı hangi temasların hesaba girebildiğini değiştiriyor. [Hareketli dal hesabında](tests/Measure-SupportEdge.ps1) `-PressureClock` seçeneği anında teslimi, 19 ve 21 ms paket sınırlarıyla aynı dizide birleştiriyor. Üç sıralama ve üç döngü başlangıcı her kayma için dokuz dizi veriyor. 0,375 ms kaymada hata 859 kez azaldı, 492 kez arttı, 389 kez eşit kaldı. Büyük hatalar kazanımları gölgede bıraktı. 0,875 ms kaymada dokuz dizinin tamamında ortalama hata azaldı.
+
+Bağımsız bir hesap 3456 yapay temas ve 15.066 dal örneğindeki tahminleri doğruladı. Dal örneklerini yeniden gruplamak her örneğin sinyallerini, yenileme enerjisini, ısı ve su değişimlerini korudu. [Pepperberg, Alex'in boyut karşılaştırmalarında örnekleri değiştirdi](https://pubmed.ncbi.nlm.nih.gov/1935007/). *The Alex Studies* kitabındaki bu ayrımdan yola çıkarak koşullar değiştiğinde alınan sonuçları ayrı gösteriyoruz. Buradaki görev basınç tahminiyle sınırlı.
+
 ## Sıfır hata neyi gizleyebilir?
 
 [Hareketli dal karşılaştırmasında](tests/Measure-SupportEdge.ps1) `-NextPressure` ile 279 hız sınırı, üç geri sekme katsayısı ve üç sıralama kullanılıyor. Her dizi boş bellekle başlıyor. Veri hemen ulaştığında (`ShiftMs = -4`) hedef sonraki 1 ms’lik aralığın ortalamasının pozitif olması. İlk sonuç modeli eğitiyor. Tabloda her sıralamadaki örnek sayıları ve üç sıralamanın ortalama kare hataları var.

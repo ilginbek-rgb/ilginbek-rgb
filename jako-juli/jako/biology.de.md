@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie lange dauerte der Druckabfall?
+
+[Jeder Fuß](src/PlantarAfferents.cs) erfasst beim Eintreffen der Druckdaten zwei Zeitspannen. Wie lange liegt der erste ansteigende Impuls zurück? Wie weit lagen die letzten beiden Messungen auseinander? Die Summe liefert eine ungefähre Zeitskala für die Vorhersage. Wert und Zeitpunkt der nächsten Messung bleiben unbekannt.
+
+Das Modell schätzt, welcher Anteil [derselben Zehen](#was-verrät-die-nächste-messung) weiterhin Druck meldet. Erst eine neue Messung schließt ein Beispiel ab. Jeder Fuß lernt die Gewichte während der Sitzung aus abgeschlossenen Beispielen. Ein fehlender Messwert liefert keinen Beleg dafür, dass der Druck auf null fiel.
+
+![Bei wechselnden Messabständen sinkt der kumulierte mittlere quadratische Fehler in beiden Reihen unter den der bisherigen Schätzung.](pressure-clock.svg)
+
+[Der Vergleich der Einzelmessungen](tests/Measure-PressurePoints.ps1) verwendet mit `-Cadence` 384 dreieckige Lastverläufe. Links geht jeder Verlauf bei vier Abtastraten in dieselbe Lernfolge ein. Rechts wechseln die Abstände während jedes Kontakts. Orange berücksichtigt nur den Druckabfall, Grün zusätzlich die Zeit. Die waagerechte Achse zählt bewertete Vorhersagen. Die Kurven beginnen bei zehn und enthalten auch die ersten neun Fehler.
+
+[Blaugenick-Sperlingspapageien passen beim Landen Zehen und Krallen an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Eine Studie an zwei australischen Papageienarten erfasste Verdunstung und Stoffwechsel bei Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/). Die Zeitgewichte und der Energiebedarf eines einzelnen Sinnesimpulses beim Graupapagei sind in beiden Studien ungemessen. Hier verwenden wir Modellannahmen.
+
 ## Was verrät die nächste Messung?
 
 [Das Fußmodell](src/PlantarAfferents.cs) verfolgt eine Impulsfolge, wenn dieser Fuß länger als 32 ms kein Signal für Druckanstieg weitergeleitet hat. Es wählt die Zehen aus, die zu Beginn gleichzeitig gefeuert haben und bei Ankunft des Datenpakets noch einen positiven Druckwert liefern. Erfüllen drei Zehen diese Bedingung und melden zwei bei der nächsten Messung noch Druck, beträgt das Ergebnis 2/3. Der Fuß lernt aus einem einzigen Beispiel.

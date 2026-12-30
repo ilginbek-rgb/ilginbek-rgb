@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Basınç düşüşü ne kadar sürdü?
+
+[Her ayak](src/PlantarAfferents.cs) basınç verisini aldığında iki süreyi izliyor. İlk yükselen sinyalin üzerinden ne kadar geçti? Son iki ölçüm arasında ne kadar zaman vardı? Toplamları tahmin için yaklaşık bir zaman ölçeği veriyor. Model bir sonraki ölçümün değerini ve zamanını önceden bilmiyor.
+
+Model, [aynı parmakların](#sonraki-ölçüm-bize-ne-söylüyor) ne kadarında basıncın süreceğini tahmin ediyor. Bir örneği ancak yeni bir ölçüm tamamlayabiliyor. Her ayak oturum boyunca tamamlanan örneklerden ağırlıkları öğreniyor. Eksik ölçüm, basıncın sıfıra düştüğü anlamına gelmiyor.
+
+![Değişken ölçüm aralığı kullanılan iki dizide de birikimli ortalama kare hata önceki tahminin altına iniyor.](pressure-clock.svg)
+
+[Anlık ölçüm karşılaştırmasında](tests/Measure-PressurePoints.ps1) `-Cadence` seçeneğiyle 384 üçgen yük eğrisi kullanılıyor. Solda her eğri dört farklı ölçüm sıklığında aynı belleğe giriyor. Sağda aralıklar her temas sırasında değişiyor. Turuncu eğri yalnızca basınç düşüşünü, yeşil eğri zamanı da hesaba katıyor. Yatay eksen değerlendirilen tahmin sayısını gösteriyor. Eğriler onuncu tahminden başlıyor ve ilk dokuz hatayı da içeriyor.
+
+[Pasifik papağancıkları konarken parmak ve tırnak hareketlerini yüzeye göre ayarlıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Avustralya'da iki papağan türünde sıcakta buharlaşma ve metabolizma ölçüldü](https://pubmed.ncbi.nlm.nih.gov/29440360/). Afrika grisinde bu zaman ağırlıkları ve tek bir duyu sinyalinin enerji maliyeti için iki çalışma da ölçüm sunmuyor. Bu değerler model varsayımları.
+
 ## Sonraki ölçüm bize ne söylüyor?
 
 [Ayak modeli](src/PlantarAfferents.cs), o ayakta 32 ms’den uzun süre basınç artışı atımı iletilmedikten sonra başlayan sinyal dizisini izliyor. Başlangıçta birlikte sinyal veren ve veri paketi ulaştığında hâlâ pozitif basınç girdisi olan parmakları seçiyor. Üçü bu koşulu sağlıyor ve sonraki ölçümde ikisinde basınç kalıyorsa sonuç 2/3 oluyor. Ayak bundan tek örnek olarak öğreniyor.

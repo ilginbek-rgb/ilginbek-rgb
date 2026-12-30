@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Mixing the sampling intervals
+
+The new estimate fits the pressure drop and `log2(1 + SpanMs)` together. Both slopes have a ridge penalty of 0.25. The intercept is free. We clip the estimate to [0, 1], score it before learning and pool squared errors over individual forecasts. The first example in each history trains the model.
+
+| Sampling | Scored | Drop alone | With time |
+|---|---:|---:|---:|
+| 1 ms | 218 | 0.022040 | 0.022040 |
+| 4 ms | 194 | 0.060884 | 0.061982 |
+| 8 ms | 159 | 0.162344 | 0.160742 |
+| 16 ms | 121 | 0.027533 | 0.027810 |
+| Rate changes between contacts | 695 | 0.133208 | 0.102856 |
+| 1 and 16 ms within contacts | 119 | 0.116262 | 0.077643 |
+| Branch, onset offset 0.375 ms | 1740 | 0.018209 | 0.018608 |
+| Branch, onset offset 0.875 ms | 1509 | 0.016534 | 0.015459 |
+
+Compare columns within a row. The clock changes which contacts qualify. [The moving branch replay](tests/Measure-SupportEdge.ps1) with `-PressureClock` mixes immediate delivery and two packet boundaries at 19 and 21 ms. Three orders and three rotations give nine histories per offset. At 0.375 ms the new estimate reduced error 859 times, raised it 492 times and tied 389 times. The larger misses outweighed the gains. At 0.875 ms all nine histories improved.
+
+An independent calculation reproduced the forecasts across 3456 synthetic contacts sampled at discrete times and 15,066 branch cases. Regrouping the latter left each case's signals, replenishment energy, heat and water changes intact. [Pepperberg varied the examples in Alex's size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/). Following that distinction in *The Alex Studies*, we report changed conditions separately. Here the task is limited to predicting pressure.
+
 ## When a perfect score hides a problem
 
 [The moving branch replay](tests/Measure-SupportEdge.ps1) with `-NextPressure` uses 279 speed bounds, three restitution values and three orders. Each sequence starts fresh. For immediate delivery (`ShiftMs = -4`), the target is whether the next 1 ms mean is positive. The first outcome trains the model. The table gives counts per order and mean squared errors averaged across orders.

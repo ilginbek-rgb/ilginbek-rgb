@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · How old is the signal from the foot?
+
+The same pressure drop can take one millisecond or sixteen. [The foot model now learns from that timing](biology.md#how-long-did-the-pressure-drop-take). It predicts how many of the toes still under load will feel pressure at the next reading. The panel shows the error alongside the earlier estimates.
+
+[Taking timing into account](research.md#mixing-the-sampling-intervals) helped in both runs with irregular point samples. In one moving branch replay, the new estimate won more often and still made larger errors on average. We kept both measurements visible. This change only affects sensory estimates in the public source. The running session and movement decisions stayed untouched.
+
 ## 30 December 2026 · Will the toe still carry a load?
 
 [The same pulse could arrive before or after separation](biology.md#where-the-energy-goes-during-contact). The foot model now learns whether the toes that sent it will [still have pressure at the next observation](biology.md#what-the-next-sample-can-tell-us). The observation panel compares two forecasts, one using the history of earlier outcomes and one that also uses the recent drop in pressure.

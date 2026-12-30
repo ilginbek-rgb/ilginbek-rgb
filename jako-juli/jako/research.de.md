@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich die Messabstände ändern
+
+Die neue Schätzung berücksichtigt den Druckabfall und `log2(1 + SpanMs)` gemeinsam. Für beide Steigungen beträgt der Ridge-Parameter 0,25. Der Achsenabschnitt bleibt frei. Wir begrenzen die Schätzung auf [0, 1] und bewerten sie vor dem Lernen. Das erste Beispiel jeder Reihe dient zum Lernen. Die Tabelle mittelt die quadrierten Fehler einzelner Vorhersagen.
+
+| Messung | Bewertet | Nur Druckabfall | Mit Zeit |
+|---|---:|---:|---:|
+| 1 ms | 218 | 0,022040 | 0,022040 |
+| 4 ms | 194 | 0,060884 | 0,061982 |
+| 8 ms | 159 | 0,162344 | 0,160742 |
+| 16 ms | 121 | 0,027533 | 0,027810 |
+| Wechsel zwischen Kontakten | 695 | 0,133208 | 0,102856 |
+| 1 und 16 ms je Kontakt | 119 | 0,116262 | 0,077643 |
+| Ast, Beginn um 0,375 ms versetzt | 1740 | 0,018209 | 0,018608 |
+| Ast, Beginn um 0,875 ms versetzt | 1509 | 0,016534 | 0,015459 |
+
+Vergleiche gelten innerhalb einer Zeile. Der Messzeitpunkt bestimmt mit, welche Kontakte eingehen. [Die Berechnung am bewegten Ast](tests/Measure-SupportEdge.ps1) mit `-PressureClock` mischt sofortige Übertragung mit Paketgrenzen bei 19 und 21 ms. Drei Reihenfolgen mit je drei Startpunkten im Zyklus ergeben neun Reihen pro Versatz. Bei 0,375 ms fiel der Fehler 859 Mal, stieg 492 Mal und blieb 389 Mal gleich. Die größeren Abweichungen überwogen. Bei 0,875 ms verbesserte sich der Mittelwert in allen neun Reihen.
+
+Eine unabhängige Rechnung bestätigte die Vorhersagen für 3456 synthetische Kontakte mit Einzelmessungen und 15.066 Fälle am Ast. Bei der neuen Gruppierung blieben Signale, Energie für die Wiederauffüllung, Wärme und Wasserbilanz jedes Falls gleich. [Pepperberg variierte bei Alex die Beispiele für Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/). Wie in *The Alex Studies* werten wir veränderte Bedingungen getrennt aus. Die Aufgabe hier beschränkt sich auf die Druckvorhersage.
+
 ## Was kann ein Fehler von null verbergen?
 
 [Der Vergleich am bewegten Ast](tests/Measure-SupportEdge.ps1) mit `-NextPressure` verwendet 279 Geschwindigkeitsgrenzen, drei Stoßzahlen und drei Reihenfolgen. Jede Folge beginnt ohne Vorerfahrung. Bei sofortiger Übermittlung (`ShiftMs = -4`) geht es darum, ob der nächste Mittelwert über 1 ms positiv ist. Das erste Ergebnis dient dem Lernen. Die Tabelle zeigt Fallzahlen pro Reihenfolge und die über drei Reihenfolgen gemittelten quadratischen Fehler.

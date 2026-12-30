@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wie alt ist das Signal vom Fuß?
+
+Derselbe Druckabfall kann eine oder sechzehn Millisekunden dauern. [Das Fußmodell lernt jetzt auch aus diesem Zeitverlauf](biology.de.md#wie-lange-dauerte-der-druckabfall). Es schätzt, welcher Anteil der noch belasteten Zehen bei der nächsten Messung weiter Druck spürt. Die Anzeige stellt die Fehler aller Schätzungen nebeneinander.
+
+[Die Zeitangabe](research.de.md#wenn-sich-die-messabstände-ändern) half in beiden Reihen mit wechselnden Messabständen. Bei einer Zeitverschiebung am bewegten Ast lag die neue Schätzung häufiger näher am Messwert und hatte trotzdem einen größeren mittleren Fehler. Beide Ergebnisse bleiben sichtbar. Die Änderung betrifft die sensorischen Schätzungen im öffentlichen Quellcode. Die laufende Sitzung und Bewegungsentscheidungen blieben unberührt.
+
 ## 30. Dezember 2026 · Bleibt die Zehe belastet?
 
 [Der gleiche Impuls konnte vor oder nach dem Ablösen eintreffen](biology.de.md#wohin-geht-die-energie-beim-kontakt). Das Fußmodell lernt jetzt, ob die beteiligten Zehen [bei der nächsten Messung noch Druck melden](biology.de.md#was-verrät-die-nächste-messung). Die Beobachtungsansicht vergleicht zwei Vorhersagen. Eine nutzt die bisherigen Ergebnisse, die andere zusätzlich den jüngsten Druckabfall.

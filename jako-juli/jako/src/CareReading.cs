@@ -393,8 +393,9 @@ namespace Tunek
                 var next=pads.Persistence(foot);
                 if(next.Compared>0)line+=string.Format(Tr,
                     "\n{0} ayak · Sonraki ölçümde basıncı süren parmak payı · {1} tahmin"+
-                    " · Ortalama kare hata · Geçmiş {2:0.0000} · Basınç düşüşüyle {3:0.0000}",
-                    foot==0?"Sol":"Sağ",next.Compared,next.PriorMse,next.ForecastMse);
+                    " · Ortalama kare hata · Geçmiş {2:0.0000} · Basınç düşüşüyle {3:0.0000}"+
+                    " · Ölçüm süresini de katınca {4:0.0000}",
+                    foot==0?"Sol":"Sağ",next.Compared,next.PriorMse,next.ForecastMse,next.TimedMse);
                 var m=pads.Bursts(foot);
                 var a=m.Timing;
                 if(a.Compared>0)line+=string.Format(Tr,

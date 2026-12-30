@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · Ayaktan gelen sinyal kaç milisaniyelik?
+
+Aynı basınç düşüşü bir milisaniyede de gerçekleşebilir, on altı milisaniyede de. [Ayak modeli artık bu zamanlamadan da öğreniyor](biology.tr.md#basınç-düşüşü-ne-kadar-sürdü). Hâlâ yük taşıyan parmakların ne kadarının bir sonraki ölçümde basınç hissedeceğini kestiriyor. Panelde yeni tahminin hatası eskilerin yanında görünüyor.
+
+[Zamanlamayı hesaba katmak](research.tr.md#ölçüm-aralıkları-değişince) düzensiz aralıklarla örneklenen iki dizide de hatayı azalttı. Hareketli dalda bir temas zamanlamasında yeni tahmin daha sık isabetli olsa da ortalama hata büyüdü. İki sonucu da görünür tuttuk. Değişiklik açık kaynak sürümündeki duyu tahminleriyle sınırlı. Canlı oturuma ve hareket kararlarına dokunmadık.
+
 ## 30 Aralık 2026 · Parmak yük taşımaya devam edecek mi?
 
 [Aynı atım ayak daldan ayrılmadan önce de sonra da gelebiliyordu](biology.tr.md#temas-sırasında-enerji-nereye-gidiyor). Ayak modeli artık o sinyali veren parmaklarda [bir sonraki ölçümde basınç kalıp kalmayacağını](biology.tr.md#sonraki-ölçüm-bize-ne-söylüyor) öğreniyor. Gözlem panelinde iki tahmini karşılaştırabiliyoruz. Biri önceki sonuçları, diğeri ayrıca basıncın son ölçümde ne kadar düştüğünü kullanıyor.

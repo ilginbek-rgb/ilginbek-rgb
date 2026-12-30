@@ -2623,7 +2623,8 @@ namespace Tunek
         static double[][] BurstTimingRows(){return TimedContacts(false);}
         static double[][] PressureLagRows(){return TimedContacts(true);}
         static double[][] NextPressureRows(){return TimedContacts(true,true);}
-        static double[][] TimedContacts(bool compareLag,bool nextPressure=false){
+        static double[][] PressureClockRows(){return TimedContacts(true,true,true);}
+        static double[][] TimedContacts(bool compareLag,bool nextPressure=false,bool mixed=false){
             var speeds=ClosingWorkRows().SelectMany(r=>new[]{r[12]/1000,r[13]/1000})
                 .Distinct().OrderBy(v=>v).ToArray();
             int n=3*speeds.Length;
@@ -2632,13 +2633,16 @@ namespace Tunek
             int[] shifts=compareLag?new[]{0,4,8,12,16,19,20,21,22,24,28}:new[]{-4,0,4,8,12,16,20,24,28};
             if(nextPressure)shifts=new[]{-4,19,21};
             foreach(double delay in compareLag?new[]{.375,.875}:new[]{.375})
-            for(int order=0;order<3;order++)foreach(int shift in shifts){
+            for(int order=0;order<3;order++)for(int cycle=0;cycle<shifts.Length;cycle++){
                 var pads=new PlantarAfferents(true);
                 var timing=pads.Bursts(0).Timing;
                 var seen=new HashSet<int>();
                 for(int i=0;i<n;i++){
                     int k=order==0?i:order==1?n-1-i:i*397%n;
                     if(!seen.Add(k))throw new Exception("Repeated speed pair");
+                    // Rotate the three delivery schedules within a sequence.
+                    // Across cycles each physical impact sees each schedule.
+                    int shift=shifts[mixed?(i/3+i%3+cycle)%3:cycle];
                     double v=speeds[k/3],e=recovery[k%3];
                     var contact=new HeatWaterBalance.YieldingContact(v,-.15,1,e,.01025,.25,2);
                     pads.Clear();pads.Observe(0,new double[PlantarAfferents.Pads]);
@@ -2661,8 +2665,11 @@ namespace Tunek
                         pads.Bursts(1).Timing.Completed!=0)throw new Exception("Timing clock");
                     if(first!=0&&shift<0){
                         var rolling=pads.Bursts(0).Last.Value;
-                        if(p.Age!=0||!Near(rolling.Actual,p.Actual)||p.Examples!=rolling.Examples||
-                            p.Examples>0&&(!Near(p.Timed,rolling.Conditional)||!Near(p.Uniform,p.Timed)))
+                        if(p.Age!=0||!Near(rolling.Actual,p.Actual))throw new Exception("Immediate cost");
+                        // The fixed and rolling histories coincide only
+                        // when every previous delivery was immediate too.
+                        if(!mixed&&(p.Examples!=rolling.Examples||
+                            p.Examples>0&&(!Near(p.Timed,rolling.Conditional)||!Near(p.Uniform,p.Timed))))
                             throw new Exception("Timing control");
                     }
                     double energy=p.Actual*ReserveUnit/.75;
@@ -2674,7 +2681,7 @@ namespace Tunek
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
                             first==0?0:p.Start-32,test.Mask,test.Examples,test.Drop,test.Prior,
                             test.Forecast,test.Observed,memory.Compared,memory.PriorMse,memory.ForecastMse,
-                            energy,energy*.625,-energy*.0625});
+                            energy,energy*.625,-energy*.0625,cycle,test.SpanMs,test.Timed,memory.TimedMse});
                     }else if(compareLag){
                         if(first>0&&p.PressureLag!=first-33)throw new Exception("Pressure lag");
                         rows.Add(new[]{delay,order,shift,i+1,v,e,first==0?0:first-32,
@@ -2972,7 +2979,45 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void PressureClockChecks(){
+            double x=0,y=0,z=0,xx=0,zz=0,xy=0,zy=0,xz=0,sum=0;
+            int n=0,lower=0,higher=0;
+            foreach(var r in PressureClockRows()){
+                if(r[3]==1){x=y=z=xx=zz=xy=zy=xz=sum=0;n=0;}
+                if(r[8]==0)continue;
+                double a=r[10],b=r[13],c=Math.Log(1+r[21],2);
+                if(r[21]!=1+r[7]-r[6]||r[9]!=n)throw new Exception("Pressure clock");
+                if(n>0){
+                    double s=xx-x*x/n+.25,t=zz-z*z/n+.25,u=xz-x*z/n;
+                    double v=xy-x*y/n,w=zy-z*y/n;
+                    double det=s*t-u*u;
+                    double estimate=y/n+((v*t-w*u)*(a-x/n)+(w*s-v*u)*(c-z/n))/det;
+                    double pred=Math.Max(0,Math.Min(1,estimate));
+                    sum+=(pred-b)*(pred-b);
+                    if(!Near(r[22],pred)||!Near(r[23],sum/n))throw new Exception("Later pressure evidence");
+                    if(Math.Abs(pred-b)<Math.Abs(r[12]-b)-1e-8)lower++;
+                    if(Math.Abs(pred-b)>Math.Abs(r[12]-b)+1e-8)higher++;
+                }
+                n++;x+=a;y+=b;z+=c;xx+=a*a;zz+=c*c;xy+=a*b;zy+=c*b;xz+=a*c;
+            }
+            Check(lower>0&&higher>0,"Aynı düşüşte teslim anının katkısı önceki örneklerden öğreniliyor, iki yöndeki hatalar da sayılıyor");
+            var memory=new PlantarAfferents.PressureMemory();
+            var load=new double[PlantarAfferents.Pads];
+            SetDigitLoad(load,0,0,.5);
+            for(int i=0;i<80;i++){
+                double span=i%2==0?1:16;
+                memory.Open(i,i,1,0,load,load,span);
+                var p=memory.Pending.Value;
+                if(i>10&&(i%2==0?p.Timed<.95:p.Timed>.05))throw new Exception("Identical pressure");
+                memory.Resolve(i%2==0?load:new double[PlantarAfferents.Pads],0);
+            }
+            Check(memory.TimedMse<memory.ForecastMse,"Düşüş aynı kalırken önceki ölçüm aralığı yükün sürmesini ayırt edebiliyor");
+            bool invalid=false;
+            try{memory.Open(1,1,1,0,load,load,double.NaN);}catch(ArgumentOutOfRangeException){invalid=true;}
+            Check(invalid&&!memory.Pending.HasValue,"Geçersiz süre tahmin açmıyor");
+        }
         static void NextPressureChecks(){
+            PressureClockChecks();
             var load=new double[PlantarAfferents.Pads];
             var before=new double[PlantarAfferents.Pads];
             SetDigitLoad(before,1,1,.8);SetDigitLoad(load,1,1,.2);

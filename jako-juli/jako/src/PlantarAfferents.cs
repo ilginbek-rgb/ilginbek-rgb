@@ -546,15 +546,27 @@ namespace Tunek
             internal struct Estimate {
                 internal long Onset,Start,Examples;
                 internal int Width,Mask;
-                internal double Drop,Prior,Forecast,Observed;
+                internal double Drop,Prior,Forecast,Observed,SpanMs,Timed;
             }
             sealed class Fit {
                 internal long N;
                 internal double X,Y,XX,XY;
-                internal void Learn(double x,double y){
-                    double dx=x-X;
-                    X+=dx/++N;Y+=(y-Y)/N;
+                double zMean,zz,xz,zy;
+                internal void Learn(double x,double y,double span){
+                    double z=Math.Log(1+span,2);
+                    double dx=x-X,dz=z-zMean;
+                    X+=dx/++N;Y+=(y-Y)/N;zMean+=dz/N;
                     XX+=dx*(x-X);XY+=dx*(y-Y);
+                    zz+=dz*(z-zMean);xz+=dx*(z-zMean);zy+=dz*(y-Y);
+                }
+                // Compare equal pressure drops at different times. Remove
+                // the part of elapsed time already explained by the drop.
+                // Keep the original estimate unclipped until the final sum.
+                internal double WithTime(double estimate,double drop,double span){
+                    double link=xz/(.25+XX);
+                    double slope=(zy-link*XY)/(.25+Math.Max(0,zz-link*xz));
+                    double extra=Math.Log(1+span,2)-zMean-link*(drop-X);
+                    return Math.Max(0,Math.Min(1,estimate+extra*slope));
                 }
             }
             // Index zero is a point observation. Each bin duration has
@@ -565,6 +577,7 @@ namespace Tunek
             internal long Compared {get;private set;}
             internal double PriorMse {get;private set;}
             internal double ForecastMse {get;private set;}
+            internal double TimedMse {get;private set;}
             internal void Interrupt(){Pending=Last=null;}
             static double Load(double[] input,int digit){
                 int first=digit*3;
@@ -584,11 +597,15 @@ namespace Tunek
                     Compared++;
                     PriorMse+=(a*a-PriorMse)/Compared;
                     ForecastMse+=(b*b-ForecastMse)/Compared;
+                    double error=p.Observed-p.Timed;
+                    TimedMse+=(error*error-TimedMse)/Compared;
                 }
                 Last=p;
-                fits[width].Learn(p.Drop,p.Observed);
+                fits[width].Learn(p.Drop,p.Observed,p.SpanMs);
             }
-            internal void Open(long onset,long start,int firing,int width,double[] before,double[] now){
+            internal void Open(long onset,long start,int firing,int width,double[] before,double[] now,
+                double spanMs=0){
+                if(!(spanMs>=0)||!SensoryTrace.Finite(spanMs))throw new ArgumentOutOfRangeException("spanMs");
                 int mask=0,count=0;
                 double drop=0;
                 for(int d=0;d<2*Toes;d++)if((firing&(1<<d))!=0){
@@ -604,7 +621,8 @@ namespace Tunek
                 // A quarter unit of regularisation on the slope only.
                 double estimate=f.Y+(drop-f.X)*f.XY/(.25+f.XX);
                 Pending=new Estimate{Mask=mask,Width=width,Onset=onset,Start=start,Drop=drop,
-                    Examples=f.N,Prior=f.Y,Forecast=Math.Max(0,Math.Min(1,estimate))};
+                    Examples=f.N,Prior=f.Y,Forecast=Math.Max(0,Math.Min(1,estimate)),SpanMs=spanMs,
+                    Timed=f.WithTime(estimate,drop,spanMs)};
             }
         }
         readonly PressureMemory[] persistence={new PressureMemory(),new PressureMemory()};
@@ -829,7 +847,11 @@ namespace Tunek
                         long onset=opened.Value.Onset;
                         int index=(int)((onset-1)%WindowMs);
                         int firing=history[(index*2+foot)*Channels+1]<<(foot*Toes);
-                        persistence[foot].Open(onset,ElapsedMs,firing,binMs,anchor,pressure);
+                        // Time since the rise plus one earlier sampling
+                        // interval. The next point's timestamp is unknown.
+                        double age=mean?ElapsedMs-onset:Math.Max(0,(now-start)/Step-onset);
+                        double spacing=mean?binMs:(now-previous)/Step;
+                        persistence[foot].Open(onset,ElapsedMs,firing,binMs,anchor,pressure,age+spacing);
                     }
                 }
                 lastWidth=binMs;

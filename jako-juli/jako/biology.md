@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## How long did the pressure drop take?
+
+[Each foot](src/PlantarAfferents.cs) keeps track of two times when pressure data arrive. How long ago did the first rising pulse occur? How far apart were the last two measurements? The sum gives a rough time scale for the prediction. The model has no access to the next reading or its timestamp.
+
+The model predicts the fraction of [the same toes](#what-the-next-sample-can-tell-us) that will still have positive input. Only a new measurement can complete an example. The foot learns the weights from completed examples during the session. A missing reading cannot teach that pressure fell to zero.
+
+![Cumulative mean squared error falls below the earlier estimate in both runs with changing sampling intervals.](pressure-clock.svg)
+
+[Point samples](tests/Measure-PressurePoints.ps1) with `-Cadence` use 384 triangular loads. On the left, each load appears at four rates in a shared history. On the right, intervals alternate within each load. Orange uses the pressure drop alone. Green adds time. The horizontal axis counts scored forecasts. Each curve starts at ten and includes the errors from the first nine.
+
+[Pacific parrotlets adjust toes and claws on landing](https://pubmed.ncbi.nlm.nih.gov/31385573/). [A study of two Australian parrots measured evaporation and metabolism in the heat](https://pubmed.ncbi.nlm.nih.gov/29440360/). Neither study measures these timing weights or the cost of a sensory pulse in an African grey. Those quantities are model assumptions.
+
 ## What the next sample can tell us
 
 [The foot model](src/PlantarAfferents.cs) follows a burst after more than 32 ms without a rising relay on that foot. It selects the toes that fired together at the start and still have a positive input when the packet arrives. If three qualify and two still have pressure at the next measurement, the result is 2/3. The foot learns from one example.
