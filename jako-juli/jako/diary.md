@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 December 2026 · When two sounds start agreeing again
+
+In the [last comparison](biology.md#can-one-word-confirm-itself), the model was slow to use information from another sound again. [A second estimate](biology.md#which-returns-should-age-the-evidence) now gives recent evidence more weight only when the two predictions differ. In the same synthetic sequence, its share crossed half on return 92. The original crossed on return 244. Frequent changes exposed a cost to faster adaptation.
+
+We also found that [removing pressure can generate new sensory impulses](research.md#what-happens-when-the-load-comes-off) and [a third distance measurement can rule out impossible approaches](research.md#three-distances-to-a-moving-perch). All results come from isolated calculations. No bird received a stimulus or a movement command.
+
 ## 30 December 2026 · What can another word tell us?
 
 In a synthetic sequence, two sounds predicted the same object. In a second sequence only the first sound did. [The visual forecast learned to use the other sound’s history in the first case and to set it aside in the second](biology.md#can-one-word-confirm-itself). One sound alone could never supply that comparison.

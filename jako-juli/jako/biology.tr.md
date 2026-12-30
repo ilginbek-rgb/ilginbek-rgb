@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi dönüşlerde eski kanıtın etkisi azalmalı?
+
+[Alex iki nesnenin ortak veya farklı özellikleri olup olmadığını bildirebildi](https://pubmed.ncbi.nlm.nih.gov/16812572/). [*The Alex Studies* kitabının altıncı bölümünden](https://ereader.perlego.com/1/book/1812692/12) hareketle modelde bir ayrım yaptık. Görüş açıksa hedefin görünmemesi bir sonuç sayılabilir. Eksik görüntüyle bu sonuca varılamaz. Sonuç açık olsa bile iki tahmin aynıysa hangisine güvenmek gerektiği konusunda kanıt elde edemeyiz. Bu karşılaştırma tahmin hatasını ölçüyor. Yokluk kavramının öğrenildiğini göstermiyor.
+
+[İki tahminden biri](src/SightForecast.cs) sözcüğün kendi geçmişini kullanıyor. Diğeri başka sözcüklerin sunduğu bilgiyi de hesaba katıyor. İkinci tahmine verilen payı izliyoruz. **A** [birikimli hesabı](#bir-sözcük-kendi-kendini-doğrulayabilir-mi) koruyor. **B** tahminlerin farklı olduğu 16 tam dönüşte eski kanıtın etkisini yarıya indiriyor. Bu süreyi ve 10⁻¹² sayısal toleransı model için biz seçtik. Bir dönüşte gözlenen hedef sayısı kaç olursa olsun o dönüş bir kez sayılıyor. Tahminler eşit olduğunda da tamamlanmış gözlemler ortalama hata hesabına giriyor. [Panel](src/CareReading.cs) tahminlerin kaç dönüşte ayrıştığını gösteriyor.
+
+![65. dönüşten itibaren iki ses aynı şeyi haber veriyor. B, 92. dönüşte, A ise 244. dönüşte yarıyı geçiyor.](transfer-clock.svg)
+
+Grafikte 60–320. dönüşler var. Hedef birinci sesten sonra hep göründü. İkinci sesten sonra başlangıçta görünmedi, 65. dönüşten itibaren görünmeye başladı. Her tahmin sonuçtan önce sabitlendi. %50’nin aşılması, diğer sözcükleri kullanan tahmine daha fazla ağırlık verilmesi anlamına geliyor. Bu bir tanıma eşiği olarak yorumlanamaz.
+
+[`-TransferClock` ile 17.920 yapay dönüşü inceleyebilirsiniz](tests/Measure-SightForecast.ps1). Tabloda 65–128. dönüşlerin ortalama karesel hatası var. Düşük değer daha iyi.
+
+| 65. dönüşten itibaren | A · Birikimli | B · Yakın geçmiş |
+|---|---:|---:|
+| Uyum bitiyor | 0,19368 | 0,18191 |
+| Uyum başlıyor | 0,09063 | 0,08338 |
+| Her 16 dönüşte değişiyor | 0,16262 | 0,16329 |
+
+Uyum 65. dönüşte başlayıp 129. dönüşte sona erdiğinde B, 129–192. dönüşlerde daha çok hata yaptı. A’nın hatası 0,17811, B’ninki 0,18130 oldu. Karşılaştırma için iki hesabı da koruyoruz. Bu hesaplar konuşmayı veya hareketi belirlemiyor.
+
 ## Bir sözcük kendi kendini doğrulayabilir mi?
 
 [Alex, iki özelliğiyle tarif edilen nesneyi seçip başka bir özelliğini söyleyebildi](https://pubmed.ncbi.nlm.nih.gov/1395498/). [*The Alex Studies* kitabının dördüncü bölümünde](https://ereader.perlego.com/1/book/1812692/10) yeni birleşimlerin nasıl ele alındığından yola çıktık. Bir sesin kendi geçmişinden çıkan tahmini diğer seslerin katkısından ayırdık. Model yalnızca hedefin görünüp görünmeyeceğini tahmin ediyor. Buradan Alex’te incelenen kategori becerilerine sahip olduğu sonucu çıkmaz.

@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was passiert bei der Entlastung?
+
+[Blaugenick-Sperlingspapageien passten die Zehen beim Kontakt an die Oberfläche an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. Die Reaktion eines Graupapageienfußes bei Entlastung bleibt damit offen.
+
+[Die bisherige Rechnung](#was-nach-dem-letzten-impuls-bleibt) ließ bereits ausgesandte Impulse ankommen und unterband neue Aussendungen. Jetzt kopieren wir [Gewebeverformung, den sich anpassenden Referenzwert, Sinneszellen und nachgeschaltete Signale](src/PlantarAfferents.cs) und senken den Druck linear auf null. Auch sinkender Druck kann Sinneszellen anregen. Beim erneuten Durchlauf aller [48 Druckfolgen](tests/Measure-ToeSequence.ps1) über den normalen Eingang stimmten Impulszahlen, Wärmeintegral und Wasseränderung mit der Projektion überein. Die Option `-PressureRelease` gibt die Daten aus.
+
+| Änderung ab 400 ms | Neue Impulse | Letzter Verbrauch | Beide Speicher voll | Gesamtkosten in Modelleinheiten |
+|---|---:|---:|---:|---:|
+| Keine neuen Impulse | 0 | 419 ms | 694 ms | 833,5 |
+| Entlastung in 1 ms | 111 | 520 ms | 945 ms | 1.188,5 |
+| Entlastung in 25 ms | 147 | 543 ms | 997 ms | 1.303,5 |
+| Entlastung in 100 ms | 231 | 591 ms | 1.223 ms | 1.572,5 |
+
+Der zuerst aktive Fuß trug die frühere Last. Eine Einheit entspricht 1/4096 J/kg. Bei Entlastung in 1 ms kamen nach dem Schnitt 114 Impulse an, darunter drei bereits unterwegs befindliche. Nach 3 s ergab die [Bilanz](src/HeatWaterBalance.cs) eine gespeicherte Wärme von 2,49427 J/kg und eine Wasseränderung von −0,02295 mg/kg. Die Zeiten und Kosten sind Modellannahmen.
+
+## Drei Abstände zu einem bewegten Ast
+
+[Rosenköpfchen passten beim Landen auf einer schwingenden Stange ihre Anfluggeschwindigkeit an](https://pubmed.ncbi.nlm.nih.gov/40260591/). Wir untersuchten, wie stark eine frühere Messung die [aus zwei gerundeten Abständen berechnete Geschwindigkeit](#die-geschwindigkeit-zwischen-zwei-messungen) eingrenzt. Die Messintervalle betragen hier genau 25 oder 40 ms. Die relative Verzögerung kann um ±400 px/s² schwanken.
+
+Nehmen wir im Abstand von 25 ms die auf 2 px gerundeten Werte 18, 8 und 2 px. Die letzte Messung allein lässt 3 px zu. Bei einer nominalen Verzögerung von 1.000 px/s² würden beide Intervalle zusammen für diesen Abstand mindestens 245 und höchstens 232,5 px/s verlangen. Nach Ausschluss unvereinbarer Abstände bleiben 1–2,375 px. Selbst der langsamste verbleibende Anflug erreicht die Linie innerhalb von 10 ms.
+
+[Mit `-ThirdGap` lassen sich 14.400 künstliche Fälle ausgeben](tests/Measure-SupportEdge.ps1). Von 4.200 offenen Fällen ergaben sich 330 sichere Durchgänge und 190 Ankünfte jenseits der 10 ms. [Die Rechnung](tests/ReturnedRailChecks.cs) liefert äußere Grenzen. Vereinbare Geschwindigkeiten allein belegen noch keinen einheitlichen Beschleunigungsverlauf für alle drei Messungen. Die Flugsteuerung blieb unverändert.
+
 ## Was nach dem letzten Impuls bleibt
 
 [Ableitungen am Sprunggelenk von Hühnern](https://pubmed.ncbi.nlm.nih.gov/1436491/) liefern Vergleichsdaten zur Sensorik. [Ein Energiemodell für das Gehirn von Nagetieren](https://pubmed.ncbi.nlm.nih.gov/11598490/) unterschied die Kosten von Impulsen und postsynaptischer Aktivität. [Messungen an *Auriparus flaviceps*](https://pubmed.ncbi.nlm.nih.gov/9318103/) trennten Wasserverlust durch Atmung und Haut. Keine dieser Quellen liefert die Zahlenwerte für einen Graupapagei.

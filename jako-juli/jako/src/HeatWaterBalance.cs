@@ -656,6 +656,17 @@ namespace Tunek
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
             }
+            // A mechanical release can generate new sensory signals. Its
+            // start is a known sample, never the age of an arbitrary poll.
+            internal FootBalance ProjectRelease(double now,int ticks,int releaseMs){
+                if(ticks<0||releaseMs<=0)throw new ArgumentOutOfRangeException();
+                if(!pads.AtAnchor(now))return null;
+                var start=Read(now);
+                if(start==null||ticks==0)return start;
+                return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
+                    total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
+                    new PlantarAfferents.RawTail(pads,releaseMs));
+            }
             // No new emissions. A zero-charge projection is available as
             // a control. Neither continuation updates the observed history.
             internal FootBalance ProjectQuiet(double now,int ticks,bool includeTail=true){
@@ -699,7 +710,7 @@ namespace Tunek
                     // The falling population can still fire long after a
                     // release. Bill its observed impulses, not the force sign.
                     var pulses=new PlantarAfferents.ReleaseWindow();
-                    if(tail!=null)pulses=tail.Advance(foot,includeTonic,includeFalling);
+                    if(tail!=null)pulses=tail.Advance(i,foot,includeTonic,includeFalling);
                     else if(!quietUntil.HasValue){
                         pulses=pads.RisingFoot(i,foot);
                         if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));

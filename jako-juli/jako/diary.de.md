@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30. Dezember 2026 · Wenn zwei Laute wieder übereinstimmen
+
+Im [letzten Vergleich](biology.de.md#kann-ein-wort-sich-selbst-bestätigen) nutzte das Modell die Information eines anderen Lautes erst spät wieder. [Eine zweite Schätzung](biology.de.md#welche-rückkehren-lassen-belege-altern) gewichtet neue Belege jetzt nur dann stärker, wenn die beiden Vorhersagen auseinanderliegen. In derselben künstlichen Folge überschritt ihr Anteil bei Rückkehr 92 die Hälfte. Die bisherige Schätzung brauchte bis Rückkehr 244. Bei häufigen Wechseln hatte die schnellere Anpassung auch Nachteile.
+
+Wir sahen außerdem, dass [eine Entlastung neue Sinnesimpulse auslösen kann](research.de.md#was-passiert-bei-der-entlastung) und [eine dritte Abstandsmessung unmögliche Anflüge ausschließt](research.de.md#drei-abstände-zu-einem-bewegten-ast). Alle Rechnungen liefen in einer getrennten Kopie. Kein Vogel erhielt einen Reiz oder Bewegungsbefehl.
+
 ## 30. Dezember 2026 · Was verrät ein anderes Wort?
 
 In einer künstlichen Folge kündigten zwei Laute denselben Gegenstand an. In einer zweiten Folge tat das nur der erste Laut. [Die visuelle Vorhersage lernte, im ersten Fall den Verlauf des anderen Lautes zu nutzen und ihn im zweiten beiseitezulassen](biology.de.md#kann-ein-wort-sich-selbst-bestätigen). Mit einem Laut allein wäre dieser Vergleich unmöglich.

@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yük kalktığında ne oluyor?
+
+[Pasifik papağancıkları yüzeye temas ettiklerinde ayak parmaklarını yüzeye göre ayarladı](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Tavuklarda ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. Bu çalışmalar, yük kalkarken Afrika grisinin ayağında nasıl bir yanıt oluştuğunu belirlemiyor.
+
+[Önceki hesapta](#son-sinyalden-sonra-ne-devam-ediyor) yoldaki atımlar ilerliyor ama yeni atım çıkmıyordu. Şimdi [dokudaki şekil değişimini, uyum sağlayan referans düzeyini, duyu hücrelerini ve iletimdeki sinyalleri](src/PlantarAfferents.cs) kopyalayıp basıncı doğrusal olarak sıfıra indiriyoruz. Basıncın azalması da duyu hücrelerini uyarabiliyor. [48 basınç dizisini](tests/Measure-ToeSequence.ps1) normal giriş yolundan yeniden işlediğimizde atım sayıları, ısı integrali ve net su değişimi öngörüyle aynı çıktı. Sonuçlar `-PressureRelease` ile incelenebilir.
+
+| 400. milisaniyede başlayan değişim | Yeni atım | Son enerji harcaması | İki deponun da dolduğu an | Toplam maliyet, model birimi |
+|---|---:|---:|---:|---:|
+| Yeni atım yok | 0 | 419 ms | 694 ms | 833,5 |
+| Basınç 1 ms’de kalkıyor | 111 | 520 ms | 945 ms | 1.188,5 |
+| Basınç 25 ms’de kalkıyor | 147 | 543 ms | 997 ms | 1.303,5 |
+| Basınç 100 ms’de kalkıyor | 231 | 591 ms | 1.223 ms | 1.572,5 |
+
+Önceki yükü ilk ayak taşıdı. Bir birim 1/4096 J/kg. Basınç 1 ms’de kalktığında, zaten yolda olan üç atımla birlikte toplam 114 atım daha ulaştı. Üçüncü saniyede [denge hesabı](src/HeatWaterBalance.cs) depolanan ısıyı 2,49427 J/kg, su değişimini −0,02295 mg/kg olarak verdi. Süreler ve maliyetler model varsayımları.
+
+## Hareketli tüneğe üç mesafe ölçümü
+
+[Sevda papağanları sallanan bir tüneğe konarken yaklaşma hızlarını ayarladı](https://pubmed.ncbi.nlm.nih.gov/40260591/). Daha eski bir ölçümün [iki yuvarlanmış mesafeden hesaplanan hızı](#ölçümler-arasındaki-hız) ne kadar dar bir aralığa indirebildiğini araştırdık. Burada ölçüm aralıkları tam 25 veya 40 ms. Bağıl yavaşlama ±400 piksel/s² değişebiliyor.
+
+25 ms arayla en yakın 2 piksele yuvarlanan mesafeler 18, 8 ve 2 piksel olsun. Son ölçüm tek başına 3 piksele izin veriyor. Varsayılan yavaşlama 1.000 piksel/s² ise bu mesafede iki zaman aralığı birlikte en az 245 ve en çok 232,5 piksel/s hız gerektiriyor. Bu çelişkiyi yaratan mesafeler elenince geriye 1–2,375 piksel kalıyor. Kalan en yavaş yaklaşma bile 10 ms içinde çizgiye ulaşıyor.
+
+[`-ThirdGap` ile 14.400 yapay durumu inceleyebilirsiniz](tests/Measure-SupportEdge.ps1). Önceden belirsiz olan 4.200 durumun 330’unda geçiş kesinleşti, 190’ında geçiş 10 ms’nin ötesinde kaldı. [Hesap](tests/ReturnedRailChecks.cs) olası sonuçlara dış sınır koyuyor. Hız aralıklarının uyuşması, üç ölçümü de aynı ivme geçmişinin ürettiğini tek başına kanıtlamıyor. Uçuş denetimleri değişmedi.
+
 ## Son sinyalden sonra ne devam ediyor?
 
 [Tavukların ayak bileğinden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) karşılaştırmalı duyu verisi sağlıyor. [Kemirgen beynine ait bir enerji modeli](https://pubmed.ncbi.nlm.nih.gov/11598490/) sinir atımlarının ve sinaps sonrası etkinliğin maliyetlerini ayrı ele aldı. [*Auriparus flaviceps* türünde](https://pubmed.ncbi.nlm.nih.gov/9318103/) solunum ve deri yoluyla su kaybı ayrı ölçüldü. Bu kaynaklar Afrika grisine özgü sayısal parametreler vermiyor.

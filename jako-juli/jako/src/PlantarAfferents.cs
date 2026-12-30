@@ -111,23 +111,53 @@ namespace Tunek
             if(activeCell.StepCurrent(activeDrive))w.ActivityPulses++;
         }
         // A detached continuation of the unweighted relay used by RawFoot.
-        // No more emissions. Previously emitted impulses still travel and
-        // existing currents and refractory intervals outlast the cutoff.
+        // Previously emitted impulses still travel. Optionally keep the
+        // afferents active as the last measured pressure falls to zero.
+        static void Deform(double level,ref double tissue,ref double baseline){
+            tissue+=Skin*(level-tissue);
+            baseline+=Adapt*(tissue-baseline);
+        }
+        static double PadDrive(int c,double tissue,double baseline){
+            if(c==0)return 6*tissue;
+            return 12*Math.Max(0,c==1?tissue-baseline:baseline-tissue);
+        }
+        internal bool AtAnchor(double now){
+            return Current(now)&&now-previous<=SensoryTrace.TimeTolerance;
+        }
         internal sealed class RawTail {
             readonly Synapse[] endings;
             readonly Cell[] cells;
-            internal RawTail(PlantarAfferents source){
+            readonly Cell[] sensors;
+            readonly double[] load,tissue,baseline;
+            readonly double anchorTime,duration;
+            internal RawTail(PlantarAfferents source,int releaseMs=0){
+                if(releaseMs<0)throw new ArgumentOutOfRangeException("releaseMs");
+                if(releaseMs>0){
+                    sensors=(Cell[])source.sensors.Clone();
+                    load=(double[])source.anchor.Clone();
+                    tissue=(double[])source.strain.Clone();
+                    baseline=(double[])source.reference.Clone();
+                    anchorTime=source.previous-source.start;
+                    duration=releaseMs*Step;
+                }
                 endings=(Synapse[])source.terminals.Clone();
                 cells=(Cell[])source.relay.Clone();
             }
-            internal ReleaseWindow Advance(int foot,bool tonic,bool falling){
+            internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling){
                 var w=new ReleaseWindow();
+                if(load!=null){
+                    double released=Life.Unit((tick*Step-anchorTime)/duration);
+                    for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++)
+                        Deform(load[pad]*(1-released),ref tissue[pad],ref baseline[pad]);
+                }
                 for(int digit=foot*Toes;digit<(foot+1)*Toes;digit++){
                     for(int c=tonic?0:1;c<=(falling?2:1);c++){
                         double drive=0;
                         for(int pad=3*digit;pad<3*digit+3;pad++){
                             int i=pad*Channels+c;
-                            if(endings[i].Advance(false)>0)w.Arrivals++;
+                            bool emitted=load!=null&&sensors[i].StepCurrent(PadDrive(c,tissue[pad],baseline[pad]));
+                            if(emitted)w.Emitted++;
+                            if(endings[i].Advance(emitted)>0)w.Arrivals++;
                             drive+=endings[i].Conductance;
                         }
                         if(cells[digit*Channels+c].StepCurrent(drive))w.RelayPulses++;
@@ -479,12 +509,8 @@ namespace Tunek
             }
             for(int i=0;i<Pads;i++){
                 double level=anchor[i]+part*(pressure[i]-anchor[i]);
-                strain[i]+=Skin*(level-strain[i]);
-                reference[i]+=Adapt*(strain[i]-reference[i]);
-                double change=strain[i]-reference[i];
-                Send(i*Channels,6*strain[i],slot);
-                Send(i*Channels+1,12*Math.Max(0,change),slot);
-                Send(i*Channels+2,12*Math.Max(0,-change),slot);
+                Deform(level,ref strain[i],ref reference[i]);
+                for(int c=0;c<3;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
                 // Steady input above 1/gain can reach threshold. A broad
                 // overlap keeps a load observable as one population saturates.
                 Send(i*Channels+Sensitive,24*strain[i],slot);

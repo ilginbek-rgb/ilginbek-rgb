@@ -842,17 +842,21 @@ namespace Tunek
         }
         static double[][] CueReturnRows(){return ReturnTransferSeries(false);}
         static double[][] SplitCueRows(){return ReturnTransferSeries(true);}
-        static double[][] ReturnTransferSeries(bool compare){
+        static double[][] TransferClockRows(){return ReturnTransferSeries(true,true);}
+        static double[][] ReturnTransferSeries(bool compare,bool clocks=false){
             var rows=new List<double[]>();
             foreach(bool distant in new[]{false,true})foreach(bool delayed in new[]{false,true})
             foreach(int mask in new[]{1,3})for(int schedule=0;schedule<(compare?7:5);schedule++){
                 var m=new SightForecast();double t=1;
                 var fit=distant?m.DistantBlend:m.DirectBlend;
                 var other=distant?m.DirectBlend:m.DistantBlend;
-                for(int i=0;i<128;i++){
-                    bool second=schedule==4?i%4==3:schedule==5?false:schedule==6?i%8>=4:i%2==1;
+                for(int i=0;i<(clocks?320:128);i++){
+                    bool second=clocks?i%2==1:schedule==4?i%4==3:schedule==5?false:schedule==6?i%8>=4:i%2==1;
                     int cue=second?-4:-1;
                     bool hit=schedule==0||(schedule==3?i<64:(cue==-1)^(schedule==2&&i>=64));
+                    if(clocks)hit=!second||schedule==0||schedule==2&&i<64||schedule==3&&i>=64||
+                        schedule==4&&(i<64||i>=128)||schedule==5&&i>=64&&i<128||
+                        schedule==6&&i/16%2==0;
                     m.Interrupt();
                     for(int scene=0;scene<2;scene++){
                         if(scene==1&&distant)BlendExample(m,-3,t+=15,20,0);
@@ -866,6 +870,13 @@ namespace Tunek
                     if(fit.Windows!=i+1||other.Windows!=0||other.CueWeight(cue)!=.5||
                         fit.LastCueWeight!=before||!Near(fit.LastLoss,hit ? .0625 : .5625)||
                         !Near(fit.PoolError,.25))throw new Exception("Cue return forecast");
+                    if(clocks){
+                        rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,second?1:0,hit?1:0,
+                            fit.LastOwn,fit.LastSplit,fit.LastTransfer,fit.LastRecentTransfer,
+                            fit.LastTransferLoss,fit.LastRecentTransferLoss,fit.TransferError,
+                            fit.RecentTransferError,fit.Contrasts});
+                        continue;
+                    }
                     if(compare){
                         rows.Add(new[]{distant?1.0:0,delayed?1:0,mask,schedule,i+1,second?1:0,hit?1:0,
                             fit.LastOwn,fit.LastOthers,fit.LastSplit,fit.LastTransfer,fit.LastTransferLoss,
@@ -883,7 +894,34 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static void TransferClockChecks(){
+            var rows=TransferClockRows();var score=new double[7,2,2];
+            for(int i=0;i<rows.Length;i++){
+                var r=rows[i];
+                for(int j=7;j<16;j++)if(!Near(r[j],rows[i%2240][j]))throw new Exception("Transfer clock replicas");
+                if(r[4]>64&&r[4]<=192)for(int j=0;j<2;j++)
+                    score[(int)r[3],r[4]<=128?0:1,j]+=r[11+j]/512;
+            }
+            int a=2*320,b=3*320;
+            Check(rows.Length==17920&&rows[a+71][10]>=.5&&rows[a+72][10]<.5&&
+                rows[b+90][10]<=.5&&rows[b+91][10]>.5&&rows[b+242][9]<=.5&&rows[b+243][9]>.5,
+                "Sözcükler yeniden uyuştuğunda yakın geçmişten öğrenilen aktarım 92. dönüşte yarıyı geçiyor");
+            Check(Math.Abs(score[2,0,1]-.181905782)<1e-8&&Math.Abs(score[3,0,1]-.083379282)<1e-8&&
+                score[5,1,1]>score[5,1,0]&&score[6,0,1]>score[6,0,0],
+                "Kısa geçmiş ilk değişimde yardımcı olabiliyor, sık değişimde hata artabiliyor");
+            var m=new SightForecast.ReturnBlend();
+            for(int k=1;k<=2;k++){
+                m.Begin(-k);m.Observe(.75,.75,.5,.5,true);m.Observe(.75,.75,.5,.5,true);m.Complete();
+            }
+            for(int k=0;k<80;k++){
+                m.Begin(-2);m.Observe(.5,.5,.5,.5,false);m.Complete();
+                m.Begin(-1);m.Observe(.75,.75,.5,.5,true);m.Observe(.75,.75,.5,.5,null);m.Complete();
+            }
+            Check(m.Contrasts==1&&m.Windows==82&&m.IncompleteWindows==80&&Near(m.LastRecentTransfer,731.0/1165),
+                "Aynı tahmini veren dönüşler, eksik hedefler ve ikinci hedef aktarım kanıtını yaşlandırmıyor");
+        }
         static void SplitCueChecks(){
+            TransferClockChecks();
             var rows=SplitCueRows();double[] score=new double[7];
             for(int i=0;i<rows.Length;i++){
                 var r=rows[i];

@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Rückkehren lassen Belege altern?
+
+[Alex konnte angeben, ob zwei Gegenstände eine Eigenschaft teilten oder sich unterschieden](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Kapitel 6 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) gab den Anstoß zu einer Unterscheidung im Modell. Bei freier Sicht kann ein fehlendes Ziel als Ergebnis gelten. Bei fehlender Sicht bleibt das Ergebnis offen. Selbst ein klares Ergebnis verrät bei zwei identischen Vorhersagen nichts darüber, welcher man mehr vertrauen sollte. Unser Vergleich misst Vorhersagefehler. Ein Verständnis von Abwesenheit lässt sich daraus nicht ableiten.
+
+[Die erste Vorhersage](src/SightForecast.cs) nutzt nur den Verlauf eines Wortes, die zweite bezieht weitere Wörter ein. Wir beobachten den Anteil der zweiten Vorhersage. **A** behält die [bisherige kumulative Schätzung](#kann-ein-wort-sich-selbst-bestätigen) bei. **B** halbiert den Einfluss älterer Belege nach 16 vollständigen Rückkehren mit unterschiedlichen Vorhersagen. Die Halbwertszeit und die numerische Toleranz von 10⁻¹² haben wir gewählt. Jede Rückkehr zählt unabhängig von der Zielzahl einmal. Auch bei gleichen Vorhersagen fließt ein vollständiges Ergebnis in den mittleren Fehler ein. Die [Beobachtungsansicht](src/CareReading.cs) zeigt, wie oft sich die Vorhersagen unterschieden.
+
+![Ab Rückkehr 65 stimmen die Laute wieder überein. B überschreitet die Hälfte bei 92, A bei 244.](transfer-clock.svg)
+
+Die Grafik zeigt die Rückkehren 60–320. Nach einem Laut erschien das Ziel immer. Nach dem zweiten fehlte es zunächst und erschien ab Rückkehr 65 ebenfalls. Die Schätzungen standen vor jedem Ergebnis fest. Oberhalb von 50 % erhält die Vorhersage mit weiteren Wörtern mehr Gewicht. Daraus lässt sich keine Erkennungsschwelle ableiten.
+
+[Mit `-TransferClock` lassen sich 17.920 künstliche Rückkehren ausgeben](tests/Measure-SightForecast.ps1). Die Tabelle zeigt den mittleren quadratischen Fehler bei Rückkehr 65–128. Kleinere Werte sind besser.
+
+| Beziehung ab Rückkehr 65 | A · Kumulativ | B · Jüngere Belege |
+|---|---:|---:|
+| Übereinstimmung endet | 0,19368 | 0,18191 |
+| Übereinstimmung beginnt | 0,09063 | 0,08338 |
+| Wechsel alle 16 Rückkehren | 0,16262 | 0,16329 |
+
+Als die Übereinstimmung bei 65 begann und bei 129 endete, schnitt B bei den Rückkehren 129–192 mit 0,18130 gegenüber 0,17811 schlechter ab. Beide Schätzungen bleiben zum Vergleich verfügbar. Keine bestimmt Sprache oder Bewegung.
+
 ## Kann ein Wort sich selbst bestätigen?
 
 [Alex wählte anhand zweier Merkmale einen Gegenstand aus und nannte ein weiteres Merkmal](https://pubmed.ncbi.nlm.nih.gov/1395498/). Angeregt durch die neuen Kombinationen in [Kapitel 4 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/10) trennten wir den eigenen Vorhersagewert eines Lautes vom Beitrag anderer Laute. Das Modell sagt voraus, ob ein Ziel erscheint. Daraus lassen sich die bei Alex untersuchten Fähigkeiten im Umgang mit Kategorien nicht ableiten.

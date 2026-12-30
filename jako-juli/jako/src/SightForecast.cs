@@ -388,6 +388,8 @@ namespace Tunek
                 internal double specificWeight,specificLoss;
                 internal Fit transfer;
                 internal double own,others,split,mix,ownLoss,splitLoss,mixLoss;
+                internal double recentMix,recentMixLoss;
+                internal bool contrasting;
                 internal int n;
             }
             Batch pendingBatch;
@@ -403,7 +405,12 @@ namespace Tunek
                 internal long last;
             }
             readonly Dictionary<int,CueHistory> byCue=new Dictionary<int,CueHistory>();
-            Fit transfer;
+            Fit transfer,recentTransfer;
+            static readonly double TransferRetention=Math.Pow(.5,1.0/16);
+            internal double LastRecentTransfer {get;private set;}
+            internal double LastRecentTransferLoss {get;private set;}
+            internal double RecentTransferError {get;private set;}
+            internal long Contrasts {get;private set;}
             internal double CueWeight(int cue){
                 CueHistory local;
                 return byCue.TryGetValue(cue,out local)?local.own.WithPrior(recentSound.Weight):recentSound.Weight;
@@ -448,6 +455,7 @@ namespace Tunek
                     recentSound.Weight;
                 pendingBatch=new Batch{cue=cue,specificWeight=CueWeight(cue),
                     own=prior.own.Weight,others=others,split=prior.own.WithPrior(others),mix=transfer.Transfer,
+                    recentMix=recentTransfer.Transfer,
                     weight=named.Weight,without=pooled.Weight,
                     soundWeight=sound.Weight,recentWeight=recentSound.Weight};
             }
@@ -477,6 +485,10 @@ namespace Tunek
                 pendingBatch.ownLoss+=Loss(own,hit);
                 pendingBatch.splitLoss+=Loss(split,hit);
                 pendingBatch.mixLoss+=pendingBatch.transfer.Include(split,own,hit,pendingBatch.mix);
+                pendingBatch.recentMixLoss+=Loss(own+pendingBatch.recentMix*(split-own),hit);
+                // Equal predictions cannot tell the two estimates apart.
+                // Do not advance this clock on floating point noise.
+                if(Math.Abs(split-own)>1e-12)pendingBatch.contrasting=true;
             }
             internal void Complete(){
                 int n=pendingBatch.n;
@@ -513,6 +525,14 @@ namespace Tunek
                 SplitError+=(pendingBatch.splitLoss/n-SplitError)/Windows;
                 TransferError+=(LastTransferLoss-TransferError)/Windows;
                 transfer.Learn(pendingBatch.transfer,n);
+                LastRecentTransfer=pendingBatch.recentMix;
+                LastRecentTransferLoss=pendingBatch.recentMixLoss/n;
+                RecentTransferError+=(LastRecentTransferLoss-RecentTransferError)/Windows;
+                if(pendingBatch.contrasting){
+                    // One completed return, however many targets it held.
+                    recentTransfer.Learn(pendingBatch.transfer,n,TransferRetention);
+                    Contrasts++;
+                }
                 if(pendingBatch.cue<0){
                     CueHistory local;
                     byCue.TryGetValue(pendingBatch.cue,out local);

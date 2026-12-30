@@ -1739,7 +1739,77 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        // A third distance at exactly twice the lookback. Both intervals
+        // share the current gap. The necessary constraints below allow
+        // different slowing histories, so these remain outer bounds.
+        static void ThirdSpeed(double[] r,double x,out double lower,out double upper){
+            double h=r[25]/1000,d=r[4]-r[6],step=r[16],u=r[27],w=r[32];
+            lower=Math.Max((u-step/2-x)/h-(d+400)*h/2,(w-step/2-x)/(2*h)-(d+400)*h);
+            upper=Math.Min((u+step/2-x)/h-(d-400)*h/2,(w+step/2-x)/(2*h)-(d-400)*h);
+        }
+        static double[][] ThirdGapRows(){
+            var rows=new List<double[]>();
+            foreach(var prior in ChangingGapRows()){
+                var r=new double[36];Array.Copy(prior,r,prior.Length);
+                double h=r[25]/1000,d=r[4]-r[6],step=r[16],u=r[27],fast=d-400,slow=d+400;
+                r[31]=r[13]+2*h*(r[10]+d*h);
+                double w=r[32]=step*(double)Math.Floor((decimal)r[31]/(decimal)step+.5m);
+                r[33]=prior[20];r[34]=prior[18];r[35]=prior[19];
+                // Remove X where either lower speed exceeds the other
+                // upper speed. Keep the two original gap bounds for audit.
+                double low=Math.Max(prior[18],2*(u-step/2)-(w+step/2)+(2*fast-slow)*h*h);
+                double high=Math.Min(prior[19],2*(u+step/2)-(w-step/2)+(2*slow-fast)*h*h);
+                if(!(high>low))throw new Exception("Inconsistent third gap");
+                double lower,upper,unused;
+                ThirdSpeed(r,high,out lower,out unused);
+                ThirdSpeed(r,low,out unused,out upper);
+                // Each speed envelope has slope -1/h or -1/(2h).
+                // Check monotonicity on both pieces of the fast bound.
+                if(lower+Math.Min(h*fast,2*h*fast)<0)throw new Exception("Third speed slope");
+                var bounds=GapEnvelope((low+high)/2,high-low,(lower+upper)/2,d,upper-lower);
+                r[30]=bounds[6];
+                if(bounds[2]==0){
+                    bounds[5]=Math.Sqrt(lower*lower-2*slow*high);
+                    bounds[6]=Math.Sqrt(upper*upper-2*fast*low);
+                }
+                r[28]=lower;r[29]=upper;
+                Array.Copy(bounds,0,r,18,7);rows.Add(r);
+            }
+            return rows.ToArray();
+        }
+        static void ThirdGapChecks(){
+            var rows=ThirdGapRows();int[] totals=new int[4];int gain=0,miss=0,shrunk=0,ties=0;
+            foreach(var r in rows){
+                int kind=(int)r[20];totals[kind]++;
+                if(kind!=r[33]){
+                    if(r[33]!=3||kind==2)throw new Exception("Third report contradiction");
+                    if(kind==0)gain++;else miss++;
+                }
+                if(r[18]>r[34]+1e-8||r[19]<r[35]-1e-8)shrunk++;
+                if(kind==0&&Math.Abs(r[22]-10)<1e-8)ties++;
+                if(r[13]<r[18]-1e-8||r[13]>r[19]+1e-8)throw new Exception("True gap excluded");
+                foreach(double x in new[]{r[18],r[13],r[19]}){
+                    double lower,upper;ThirdSpeed(r,x,out lower,out upper);
+                    if(lower>upper+1e-8||x==r[13]&&(r[10]<lower-1e-8||r[10]>upper+1e-8))
+                        throw new Exception("Third report interval");
+                    if(kind!=0&&kind!=1)continue;
+                    foreach(double v in new[]{lower,upper})foreach(double gainNow in new[]{-400.0,400.0})
+                    foreach(double change in new[]{.003,.010}){
+                        var crossing=SwitchedEntry(x,v,r[4]-r[6],gainNow,change);
+                        if(kind==0&&!(crossing[0]>=r[21]-1e-8&&crossing[0]<=r[22]+1e-8&&
+                            crossing[1]>=r[23]-1e-8&&crossing[1]<=r[24]+1e-8))
+                            throw new Exception("Three sample crossing");
+                        if(kind==1&&crossing[0]>=0)throw new Exception("Unexpected third crossing");
+                    }
+                }
+            }
+            Check(rows.Length==14400&&totals[0]==6720&&totals[1]==3600&&totals[2]==400&&totals[3]==3680,
+                "Üçüncü ölçüm daha önce belirsiz olan 330 geçiş ve 190 gecikmeyi ayırıyor");
+            Check(gain==330&&miss==190&&shrunk==110&&ties==110,
+                "Hız aralıklarının uyuşmadığı mesafeler eleniyor, son anda varanlar korunuyor");
+        }
         static void IntervalGapChecks(){
+            ThirdGapChecks();
             var rows=IntervalGapRows();var prior=ChangingGapRows();
             int[] lost=new int[3],miss=new int[3];int tied=0;
             for(int i=0;i<rows.Length;i++){

@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What happens when the load comes off?
+
+[Pacific parrotlets adjusted their toes at surface contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. Neither establishes the response of an African grey’s foot during unloading.
+
+The [previous calculation](#what-outlasts-the-last-impulse) let existing impulses finish travelling but stopped new emissions. We now copy [tissue strain, the adapting reference, sensory cells and downstream signals](src/PlantarAfferents.cs) and reduce pressure linearly to zero. A falling load can itself excite sensory cells. Replaying all [48 pressure traces](tests/Measure-ToeSequence.ps1) through the ordinary input path reproduced the projected counts, heat integral and net water change. Use `-PressureRelease` to inspect them.
+
+| Release starting at 400 ms | New impulses | Last charge | Both reserves full | Total cost in model units |
+|---|---:|---:|---:|---:|
+| No new emissions | 0 | 419 ms | 694 ms | 833.5 |
+| Release over 1 ms | 111 | 520 ms | 945 ms | 1,188.5 |
+| Release over 25 ms | 147 | 543 ms | 997 ms | 1,303.5 |
+| Release over 100 ms | 231 | 591 ms | 1,223 ms | 1,572.5 |
+
+The starting foot carried the earlier load. Each unit is 1/4096 J/kg. With a 1 ms release, 114 impulses arrived after the cut, including three already in transit. At 3 s the [balance](src/HeatWaterBalance.cs) showed 2.49427 J/kg of stored heat and a water change of −0.02295 mg/kg. All timings and costs are model assumptions.
+
+## Three distances to a moving perch
+
+[Lovebirds adjusted approach velocity on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/). We asked how much an earlier measurement can constrain the [speed inferred from two rounded distances](#the-speed-between-two-samples). Here the intervals are exact, 25 or 40 ms. Relative slowing can vary by ±400 px/s².
+
+Take reports of 18, 8 and 2 px at 25 ms intervals, rounded to the nearest 2 px. The last report alone admits 3 px. At that gap, with nominal slowing of 1,000 px/s², the two intervals together would require at least 245 px/s and at most 232.5 px/s. Removing incompatible gaps leaves 1–2.375 px. Even the slowest remaining approach reaches the line within 10 ms.
+
+[Export 14,400 synthetic cases with `-ThirdGap`](tests/Measure-SupportEdge.ps1). Of 4,200 uncertain cases, 330 became guaranteed crossings and 190 fell beyond 10 ms. The [calculation](tests/ReturnedRailChecks.cs) gives outer bounds. Compatible speed intervals alone cannot prove that one acceleration history produced all three reports. The flight controller is unchanged.
+
 ## What outlasts the last impulse?
 
 [Chicken ankle recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) provide comparative sensory data. [A rodent brain energy model](https://pubmed.ncbi.nlm.nih.gov/11598490/) distinguished the costs of impulses and postsynaptic activity. [Verdin measurements](https://pubmed.ncbi.nlm.nih.gov/9318103/) distinguished respiratory and skin losses. None supplies the numerical parameters for an African grey.

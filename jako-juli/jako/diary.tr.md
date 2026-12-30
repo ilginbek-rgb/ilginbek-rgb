@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 30 Aralık 2026 · İki ses yeniden aynı şeyi haber verdiğinde
+
+[Önceki karşılaştırmada](biology.tr.md#bir-sözcük-kendi-kendini-doğrulayabilir-mi) model başka bir sesin sunduğu bilgiden yeniden yararlanmakta gecikmişti. [İkinci hesap](biology.tr.md#hangi-dönüşlerde-eski-kanıtın-etkisi-azalmalı) artık yalnızca iki tahmin ayrıştığında yakın geçmişe daha çok ağırlık veriyor. Aynı yapay dizide aktarım payı yeni hesapta 92. dönüşte, önceki hesapta 244. dönüşte yarıyı geçti. Sık değişimlerde ise hızlı uyumun bir bedeli oldu.
+
+Ayrıca [basıncın kalkmasının yeni duyu sinyalleri üretebildiğini](research.tr.md#yük-kalktığında-ne-oluyor) ve [üçüncü bir mesafe ölçümünün olanaksız yaklaşmaları eleyebildiğini](research.tr.md#hareketli-tüneğe-üç-mesafe-ölçümü) gördük. Hesapları ayrı kopyada yaptık. Kuşlara uyaran veya hareket komutu vermedik.
+
 ## 30 Aralık 2026 · Başka bir sözcükten ne öğrenilebilir?
 
 Yapay bir dizide iki ses de aynı nesnenin görüneceğini haber veriyordu. İkinci dizide yalnızca ilk ses bunu yapıyordu. [Görsel tahmin modeli ilk durumda diğer sesin geçmişinden yararlanmayı, ikincisinde ise onu hesaba katmamayı öğrendi](biology.tr.md#bir-sözcük-kendi-kendini-doğrulayabilir-mi). Tek sesle bu karşılaştırmayı yapmak mümkün değildi.

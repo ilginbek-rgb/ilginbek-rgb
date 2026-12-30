@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which returns should age the evidence?
+
+[Alex reported whether two objects shared a property or differed](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Chapter 6 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/12) prompted a distinction in our model. A clear view with no target can count as an outcome. A missing view cannot. Even with a clear outcome, two identical forecasts give no evidence about which forecast to trust. Our comparison measures prediction errors, without testing a concept of absence.
+
+[The two forecasts](src/SightForecast.cs) use either a word’s own history or additional evidence from other words. We track the share assigned to the second forecast. **A** keeps [the cumulative estimate](#can-one-word-confirm-itself). **B** halves the influence of prior evidence after 16 complete returns on which the forecasts differ. We chose the half-life and a numerical tolerance of 10⁻¹². Each return counts once, regardless of target count. Complete ties still count toward mean error. The [panel](src/CareReading.cs) shows how many returns distinguished the forecasts.
+
+![After the two sounds start agreeing at return 65, B exceeds half at 92, A at 244.](transfer-clock.svg)
+
+The chart shows returns 60–320. A target appeared after one sound throughout. The second sound initially predicted absence, then presence from return 65 onward. The estimates were fixed before each outcome. Crossing 50% means giving the forecast that uses other words more weight. It says nothing about a recognition threshold.
+
+[Export 17,920 synthetic returns with `-TransferClock`](tests/Measure-SightForecast.ps1). The table shows mean squared probability error on returns 65–128. Lower is better.
+
+| Relation from return 65 | A · Cumulative | B · Recent |
+|---|---:|---:|
+| Agreement ends | 0.19368 | 0.18191 |
+| Agreement begins | 0.09063 | 0.08338 |
+| Alternates every 16 returns | 0.16262 | 0.16329 |
+
+When agreement began at 65 and ended at 129, B did worse on returns 129–192, scoring 0.18130 against 0.17811. Both estimates remain available for comparison. Neither selects speech or movement.
+
 ## Can one word confirm itself?
 
 [Alex used two properties to select an object and report another property](https://pubmed.ncbi.nlm.nih.gov/1395498/). Following the emphasis on new combinations in [*The Alex Studies*, chapter 4](https://ereader.perlego.com/1/book/1812692/10), we separated what a sound predicts on its own from the information supplied by other sounds. The model forecasts whether a target will appear. It cannot demonstrate the category skills tested in Alex.

@@ -613,7 +613,60 @@ namespace Tunek
             }
             return rows.ToArray();
         }
+        static double[][] PressureReleaseRows(){
+            var rows=new List<double[]>();
+            for(int side=0;side<2;side++)for(int load=0;load<2;load++)foreach(int cut in new[]{350,400,470})
+            foreach(int duration in new[]{1,10,25,100}){
+                var pads=new PlantarAfferents();var input=new double[PlantarAfferents.Pads];
+                var stream=BreathingFeet(pads,600);
+                for(int t=0;t<=cut;t++){
+                    SteadyFootInput(pads,side,load,t,input,true,600);
+                    if(t>0&&t%100==0)stream.Read(t*.001);
+                }
+                double now=cut*.001;
+                var opening=stream.Read(now);
+                if(stream.ProjectRelease(now+.001,1,duration)!=null)throw new Exception("Stale pressure");
+                var end=stream.ProjectRelease(now,3000-cut,duration);
+                var quiet=stream.ProjectQuiet(now,3000-cut);
+                if(stream.Read(now)!=opening)throw new Exception("Projection advanced observation");
+                // Replay the mechanical release through the ordinary tissue
+                // and membrane path without writing to the projected copy.
+                var sample=new double[input.Length];
+                for(int t=cut+1;t<=3000;t++){
+                    double scale=Math.Max(0,1-(double)(t-cut)/duration);
+                    for(int i=0;i<sample.Length;i++)sample[i]=input[i]*scale;
+                    pads.Observe(t*.001,sample);
+                    if(t%100==0)stream.Read(t*.001);
+                }
+                var actual=stream.Read(3);var b=end.Body;
+                if(actual.Signals.Emissions!=end.Signals.Emissions||actual.Signals.Arrivals!=end.Signals.Arrivals||
+                    actual.Signals.Relays!=end.Signals.Relays||actual.FullAgainMs!=end.FullAgainMs||
+                    actual.Body.HeatAreaJs!=b.HeatAreaJs||actual.Body.WaterChangeMg!=b.WaterChangeMg||
+                    actual.PendingBreathMg!=end.PendingBreathMg)throw new Exception("Release replay mismatch");
+                rows.Add(new[]{(double)side,load,cut,duration,end.Signals.Emissions-opening.Signals.Emissions,
+                    end.Signals.Arrivals-opening.Signals.Arrivals,end.Signals.Relays-opening.Signals.Relays,
+                    end.LastDrawMs.Value,end.FullAgainMs.Value,end.PendingBreathMg,
+                    end.Signals.Emissions+2*end.Signals.Arrivals+.5*end.Signals.Relays,
+                    b.StoredJ.Value,b.WaterChangeMg.Value,b.HeatAreaJs.Value,b.JointSeconds.Value,
+                    quiet.FullAgainMs.Value,quiet.Signals.Emissions+2*quiet.Signals.Arrivals+.5*quiet.Signals.Relays});
+            }
+            return rows.ToArray();
+        }
+        static void PressureReleaseChecks(){
+            var rows=PressureReleaseRows();
+            for(int i=0;i<24;i++)for(int j=2;j<17;j++)
+                if(!NearToe(rows[i][j],rows[i<12?i+36:i+12][j]))throw new Exception("Pressure reflection");
+            var a=rows[4];var b=rows[16];
+            Check(rows.Length==48&&a[4]==111&&a[5]==114&&a[6]==55&&a[7]==520&&
+                a[8]==945&&b[8]==950&&a[15]==694&&b[15]==690&&a[10]-a[16]==355&&
+                NearToe(a[11],2.494266463877)&&NearToe(b[12],-.022951518587),
+                "Basıncın kalkması yeni sinyal üretiyor, tüm atımların sustuğu varsayımından farklı bir toparlanma veriyor");
+            Check(rows[8][7]==596&&rows[9][7]==599&&rows[8][10]==rows[9][10]&&
+                NearToe(rows[8][13]-rows[9][13],.0000911865234375),
+                "Aynı enerji maliyetinde bile basıncın çözülme süresi ısı integralini etkileyebiliyor");
+        }
         static void QuietTailChecks(){
+            PressureReleaseChecks();
             var rows=QuietTailRows();int extra=0,matched=0;
             foreach(var r in rows){
                 if(r[4]==400&&r[5]==1){
