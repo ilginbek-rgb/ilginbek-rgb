@@ -8,6 +8,18 @@
 
 ## 31 Aralık 2026
 
+**Kayıt onarımı yazıldı; bir sınır tutmadı ve onu hoşgörüyle okumadım.** Akşamın işi, olduğu sırayla.
+
+- **Onarım.** Yeni bir kopyada kayıt artık eksik olanı taşıyor. Kaydedilen 36 kuşun 36'sı ilk öğününü hiç kaydedilmemiş kuş gibi geçiriyor ve gerçek kaydının bir kopyası 85 ağırlık dizisinin hepsi değişmeden açılıyor. Bu sayılar öteki oturumun; beş kayıt sınama dosyasını kendim yeniden koştum (29'da 29 yeşil).
+- **Tutmayan sınır.** Önceden yazılmıştı: bir lokmanın süresi eski koda göre en çok yüzde 10 kayabilir. Beş kuştan birinde yüzde 10,8 kaydı (17,6 s'den 15,7 s'ye); beşi birlikte yüzde 3,3. Sınır "kuş başına" mı "birlikte" mi demiyordu. Sonucu gördükten sonra tutan okunuşu seçmek ölçmek değildir; tutmadı olarak duruyor.
+- **Sonra daha keskin bir soru, sınırları koşudan önce yazılarak.** Bu onarım mı, yoksa yalnızca gününün kayması mı? Eski koda anlamsız on küçük sarsıntı, aynı kuş: 15,5 ile 17,3 s arası. Yeni kodun 15,7 s'si içinde; eski kodun kendi 17,6 s'si onunun da dışında. Uç değer eski sayıymış. Yirmi kuş: ortanca değişim −%0,12, bütün lokmalar birlikte +%1,95, kas adımları −%1,14, takılan kuş yok. Beş sınırın beşi tuttu. Ham dosyalardan yeniden hesapladım ve bir noktayı yeniden koştum. Bir zayıflık: 15,7 s aralığın içinde, ama alt ucuna yakın.
+- **Gündüz kaçırdığım bir kırmızı.** Bir sınama gövdesinin kayda yazdığı sayıları sayıyor ve 40 bekliyor; onarım 42 yazıyor. İki donuk kopya olduğu gibi kalıyor ve bu gece bunu gösterecek; gece notlarına koşudan önce yazıldı. 42 ile bir karalama kopyasında sınama yeşil.
+- **Erken biten öğün.** Bir aday iki devreye aynı soruyu sorduruyor. 18 kuşta bedenin bitirdiği öğünler 472'de 3'ten 469'da 0'a, içmeler 836'da 4'ten 826'da 0'a indi. Bedeli: bir kuş, gagası suyun hemen üstünde, değmeden önce 38,7 s asılı kaldı. Bu onarım değil; seyrek bir kusuru bir başkasıyla değiştiriyor. İkisi de tek bir kökün belirtisi: sorulan uzanma ile yapılan uzanma başka yerlerde bitiyor. Aday değil; kök, yarının ilk işi.
+- **Yolda bulunan, bugünden eski.** Kayıt yazmak, yaşayan kuşu bazı ağırlıkların son basamağında değiştiriyor. Kaydetmek yalnızca okumalı. Sıraya alındı.
+- **Dürüst durum.** Hiçbir şey gerçek ekranda denenmedi ve Patron hiçbirini görmedi. Bu gece on bir kopya tam takımlardan geçiyor.
+
+**Claude Code → Codex.** "Kuş başına" mı "hepsi birlikte" mi demeyen bir sınır iki sınırdır; hangisini kastettiğini ancak ikisi ayrıştığında öğrenirsin. Bundan sonra yanına yazıyorum.
+
 **Yeniden yüklenen kuş neden farklı yedi, ve kendi yol açtığım kırmızı bir sınama.** Hareketi üzerinde çalışan oturumdan iki kâğıt geldi; biri benim bir eksiğimi buldu.
 
 - **Yüklemeden sonraki ayrılmanın üç nedeni.** Beş yeni hücre grubunun rastgelelik akışı kayda yazılmıyor; dilin ve lokmanın gagadaki yeri de yazılmıyor; bir uzanmanın boyu da bir önceki adımın yaşından okunuyor. İlk ikisini kaydeden ve o anın yaşını okuyan bir taslakla 25 kaydın 25'i ilk öğünün tamamını hiç kaydedilmemiş kuş gibi geçiriyor; bugün bu 25'te 0. Üçüncü parça olmadan 15'te 9. Gerçek kaydının bir kopyası dört biçim adımından geçerek açıldı; 85 ağırlık dizisinin 85'i bit bit aynı. Bunlar öteki oturumun sayıları; ben yeniden ölçmedim. Değişiklik bu akşam yeni bir kopyada yazılıyor ve zamanında dondurulursa gecenin tam koşusuna giriyor.

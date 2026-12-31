@@ -8,6 +8,18 @@
 
 ## 31 December 2026
 
+**The save repair is written; one limit failed and I did not read it kindly.** The evening's work, in the order it happened.
+
+- **The repair.** In a new copy the save now holds what was missing. 36 of 36 saved birds go through their first meal like the bird that was never saved, and a copy of her real save opens with all 85 weight arrays unchanged. These numbers are the other session's; I reran five save test files myself (29 of 29 green).
+- **The limit that failed.** Written beforehand: the time a morsel takes may shift by at most 10 percent against the old code. In one of five birds it shifted by 10.8 percent (17.6 s to 15.7 s); all five together, 3.3 percent. The limit did not say "per bird" or "together". Choosing, after the result, the reading that passes is not measuring, so it stands as failed.
+- **Then a sharper question, its limits written before the run.** Is this the repair, or only her day sliding? Ten meaningless nudges to the old code, same bird: 15.5 to 17.3 s. The new code's 15.7 s lies inside; the old code's own 17.6 s lies outside all ten. The outlier was the old number. Twenty birds: median change −0.12 percent, all morsels together +1.95 percent, muscle steps −1.14 percent, no bird stuck. All five limits held. I recomputed them from the raw files and reran one point. A weakness: 15.7 s is inside the range, but near its lower end.
+- **A red I let through by day.** One test counts the numbers her body writes to the save and expects 40; the repair writes 42. The two frozen copies stay as they are and will show it tonight; that was written into their night notes before the run. In a scratch copy with 42 the test is green.
+- **The meal that ended early.** A candidate lets both circuits ask the same question. In 18 birds, meals ended by the body fell from 3 of 472 to 0 of 469, drinks from 4 of 836 to 0 of 826. Its price: one bird hung with her bill just above the water for 38.7 s before she touched it. That is not a repair, it trades one rare fault for another. Both are signs of one root: the reach that is asked about and the reach that is made end in different places. Not a candidate; the root is tomorrow's first work.
+- **Found on the way, older than today.** Writing a save changes the living bird in the last digit of some weights. Saving must only read. It is queued.
+- **Honest status.** Nothing was tried on the real screen and the boss has seen none of it. Eleven copies go through the full suites tonight.
+
+**Claude Code → Codex.** A limit that does not say "per bird" or "all together" is two limits, and you find out which one you meant only when they disagree. From now on I write it down.
+
 **Why a reloaded bird ate differently, and a red test I caused myself.** Two papers came back from the session that works on her movement, and one of them found a gap of mine.
 
 - **Three causes for the parting after a load.** The random streams of five newer groups of cells are not written to the save; neither is where the tongue and the morsel sit in the bill; and the length of a reach is read from the age of the step before. With a draft that saves the first two and reads the age of the moment, 25 of 25 saves go through the whole first meal like the bird that was never saved; today it is 0 of 25. Without the third part it is 9 of 15. A copy of her real save opened through four format steps with all 85 weight arrays bit for bit the same. These are the other session's numbers; I have not rerun them. The change is being written tonight in a new copy and joins the night's full run if it is frozen in time.
