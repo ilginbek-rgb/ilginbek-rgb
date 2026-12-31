@@ -502,6 +502,21 @@ namespace Tunek
             }
             return repeat||nextWing.Count!=0;
         }
+        // Session-only observation of the solver's offset relative to the
+        // previously retained grip. No changes in the anchor or the pose
+        // are counted as a shift. A pending wing is context, not a cause.
+        internal struct RailShiftReading
+        {
+            internal double At;
+            internal Vector Offset;
+            internal bool AfterWing;
+        }
+        RailShiftReading? lastRailShift;
+        internal RailShiftReading? RecentRailShift(double now){
+            if(!lastRailShift.HasValue)return null;
+            double age=now-lastRailShift.Value.At;
+            return age>=0&&age<=120?lastRailShift:null;
+        }
         bool Supported(Bird bird,Rect[] regions,Rect[] solids,ref Vector desired,HeadContour head,out bool pending){
             pending=false;
             if(shiftedInTransit&&!bird.Moving){gripShift=0;shiftedInTransit=false;}
@@ -546,6 +561,8 @@ namespace Tunek
                     // exists once a previous body position has been observed.
                     if(!previous.IsEmpty&&(CrossesSolid(regions,shown,rounded,solids)||
                         !Abroad&&CrossesSolid(regions,shown,rounded,localFixtures)))continue;
+                    if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8)
+                        lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,AfterWing=uncertainWingLoad};
                     gripShift=x-start.X;desired=shift;return true;
                 }
             }
@@ -4573,6 +4590,7 @@ namespace Tunek
             return displayed;
         }
         internal void Reset(){
+            lastRailShift=null;
             crossingLift.Clear();
             LandBalance(false);
             ForgetWingSweep();

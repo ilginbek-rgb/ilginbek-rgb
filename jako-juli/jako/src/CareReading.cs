@@ -131,6 +131,10 @@ namespace Tunek
                 ?"Yük taşıyan parmaklar  ·  Soldaki ayakta "+soles.BearingDigits(0)+"/4  ·  Sağdaki ayakta "+soles.BearingDigits(1)+"/4"
                 :"Ayak teması ölçülmedi";
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
+            if(fresh&&!b.Paused&&b.Vitals.Alive){
+                var correction=b.Room.RecentRailShift(t);
+                if(correction.HasValue)r.FootDetail+=RailShiftLine(correction.Value,t);
+            }
             if(fresh&&watch&&!covered&&!b.Paused&&b.Vitals.Alive&&b.Room.Peer!=null){
                 long now=NeighbourHabitat.Milliseconds(utc);
                 var exact=b.Room.Peer.PerchAt(now);
@@ -400,6 +404,11 @@ namespace Tunek
                 m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError,m.LastCueWeight,m.CueError,
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
+        }
+        internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
+            return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",
+                now-shift.At,shift.Offset.X,shift.Offset.Y)+
+                (shift.AfterWing?" Önceki ölçümde kanat teması belirsizdi.":"");
         }
         internal static string BurstLine(PlantarAfferents pads,double now){
             if(!pads.Ready(now))return "";

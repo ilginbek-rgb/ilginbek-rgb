@@ -315,6 +315,27 @@ namespace Tunek
                 WingEdgeChecks(bird,home,anchor,regions,pose,now,resting,sample,part,sign,scale);
                 WingEffortChecks(home,anchor,regions,wood,now,folded,report(500,true,false),report(500,true,false),report(1000,false,false));
                 PairedWingChecks(home,anchor,regions,wood,now,folded,part,pair,sign,scale);
+                // A 62-unit overlap with a sustained wing. The solver already
+                // changes the retained grip. The new readout must stay silent
+                // on the first report and never renew on a repeated position.
+                var measured=resting();
+                var testWing=part("wing",1600,877,196,109);
+                measured.UpdatePeer(sample(500,testWing,false));
+                if(measured.Position(bird,home)!=new Vector()||measured.RecentRailShift(bird.ObservationTime).HasValue)
+                    throw new Exception("Premature shift report");
+                measured.UpdatePeer(sample(1000,testWing,false));
+                var railDelta=measured.Position(bird,home);
+                double atShift=bird.ObservationTime;
+                var observed=measured.RecentRailShift(atShift);
+                if(!observed.HasValue||!observed.Value.AfterWing||observed.Value.Offset!=railDelta||
+                    railDelta.X*sign!=-62*scale||railDelta.Y!=0||!CareReading.RailShiftLine(observed.Value,atShift).Contains("kanat"))
+                    throw new Exception("Missing solver shift "+railDelta);
+                bird.Time+=.025;
+                if(measured.Position(bird,home)!=railDelta||measured.RecentRailShift(bird.ObservationTime).Value.At!=atShift||
+                    measured.RecentRailShift(atShift-.01).HasValue||measured.RecentRailShift(atShift+121).HasValue)
+                    throw new Exception("Duplicate or stale solver shift");
+                measured.Reset();
+                if(measured.RecentRailShift(atShift).HasValue)throw new Exception("Shift crossed session");
                 var r=resting();r.UpdatePeer(open);
                 var duplicate=report(500,true,false);
                 for(int i=0;i<60;i++){
