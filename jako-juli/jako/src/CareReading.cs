@@ -406,8 +406,18 @@ namespace Tunek
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
         }
         internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
+            var surfaces=new System.Collections.Generic.List<string>();
+            foreach(var kind in new[]{RoomTravel.RailSurfaceKind.WingBox,RoomTravel.RailSurfaceKind.PeerShape,
+                RoomTravel.RailSurfaceKind.Fixture,RoomTravel.RailSurfaceKind.Nest,RoomTravel.RailSurfaceKind.Other}){
+                if((shift.Surfaces&kind)==0)continue;
+                surfaces.Add(kind==RoomTravel.RailSurfaceKind.WingBox?"kanat sınırı":
+                    kind==RoomTravel.RailSurfaceKind.PeerShape?"diğer kuşun izdüşümü":
+                    kind==RoomTravel.RailSurfaceKind.Fixture?"sabit donanım":
+                    kind==RoomTravel.RailSurfaceKind.Nest?"yuva":"diğer yüzey");
+            }
             return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",
                 now-shift.At,shift.Offset.X,shift.Offset.Y)+
+                (surfaces.Count>0?" Çakışan sınırlar · "+string.Join(", ",surfaces)+".":"")+
                 (shift.AfterWing?" Önceki ölçümde kanat teması belirsizdi.":"");
         }
         internal static string BurstLine(PlantarAfferents pads,double now){

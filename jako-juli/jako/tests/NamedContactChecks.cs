@@ -328,6 +328,7 @@ namespace Tunek
                 double atShift=bird.ObservationTime;
                 var observed=measured.RecentRailShift(atShift);
                 if(!observed.HasValue||!observed.Value.AfterWing||observed.Value.Offset!=railDelta||
+                    observed.Value.Surfaces!=RoomTravel.RailSurfaceKind.WingBox||observed.Value.Sequence!=1||
                     railDelta.X*sign!=-62*scale||railDelta.Y!=0||!CareReading.RailShiftLine(observed.Value,atShift).Contains("kanat"))
                     throw new Exception("Missing solver shift "+railDelta);
                 bird.Time+=.025;
@@ -388,6 +389,9 @@ namespace Tunek
                     throw new Exception("Başın kendi teması doğrulanamadı");
                 r=resting();r.UpdatePeer(report(500,true,true));
                 if(r.Position(bird,home).X*sign>=0)throw new Exception("Gövde basıncı gecikti");
+                var mixed=r.RecentRailShift(bird.ObservationTime);
+                if(!mixed.HasValue||mixed.Value.Surfaces!=(RoomTravel.RailSurfaceKind.WingBox|RoomTravel.RailSurfaceKind.PeerShape))
+                    throw new Exception("Missing concurrent body and wing evidence");
                 r=resting();r.UpdatePeer(open);r.SetRail(wood,new[]{box(1650,880,19,30)});
                 if(r.Position(bird,home).X*sign>=0)throw new Exception("Sabit kap kanat sayıldı");
                 r=resting();r.UpdatePeer(open);r.Layout(home,anchor+new Vector(12*sign,0),regions);

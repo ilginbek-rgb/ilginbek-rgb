@@ -505,12 +505,29 @@ namespace Tunek
         // Session-only observation of the solver's offset relative to the
         // previously retained grip. No changes in the anchor or the pose
         // are counted as a shift. A pending wing is context, not a cause.
+        [Flags]
+        internal enum RailSurfaceKind { None=0,WingBox=1,PeerShape=2,Fixture=4,Nest=8,Other=16 }
+        RailSurfaceKind ShiftSurfaces(Rect[] regions,Vector at,Rect[] solids,HeadContour head){
+            var result=RailSurfaceKind.None;
+            foreach(var solid in solids){
+                if(!OverlapsPart(regions,at,solid,head))continue;
+                if(Nest!=null&&solid==Nest.Body)result|=RailSurfaceKind.Nest;
+                else if(Peer!=null&&Array.IndexOf(Peer.Fixtures,solid)>=0)result|=RailSurfaceKind.Fixture;
+                else if(Peer!=null&&Peer.WingEnvelope(solid))result|=RailSurfaceKind.WingBox;
+                else if(Peer!=null&&(Peer.IsBodyPart(solid)||Peer.Body==solid))result|=RailSurfaceKind.PeerShape;
+                else result|=RailSurfaceKind.Other;
+            }
+            return result;
+        }
         internal struct RailShiftReading
         {
             internal double At;
             internal Vector Offset;
             internal bool AfterWing;
+            internal RailSurfaceKind Surfaces;
+            internal long Sequence;
         }
+        long shiftSequence;
         RailShiftReading? lastRailShift;
         internal RailShiftReading? RecentRailShift(double now){
             if(!lastRailShift.HasValue)return null;
@@ -561,8 +578,12 @@ namespace Tunek
                     // exists once a previous body position has been observed.
                     if(!previous.IsEmpty&&(CrossesSolid(regions,shown,rounded,solids)||
                         !Abroad&&CrossesSolid(regions,shown,rounded,localFixtures)))continue;
-                    if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8)
-                        lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,AfterWing=uncertainWingLoad};
+                    if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8){
+                        var surfaces=ShiftSurfaces(regions,shown,constraints,head);
+                        if(!Abroad&&gripShift!=0&&HitsFixture(regions,shown))surfaces|=RailSurfaceKind.Fixture;
+                        lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,
+                            AfterWing=uncertainWingLoad,Surfaces=surfaces,Sequence=++shiftSequence};
+                    }
                     gripShift=x-start.X;desired=shift;return true;
                 }
             }
