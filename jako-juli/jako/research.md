@@ -14,6 +14,12 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can pressure predict the second grip?
+
+At 65% closure of the leading foot, how much pressure does the other foot already carry? [GripLoadTiming](src/GripLoadTiming.cs) compares two estimates of the time left until both feet grip. The first uses timing alone. The second uses the share of pressure on the trailing foot. Both predictions precede the outcome. A stable grip must confirm the landing before either receives a score. A change in the sign of the relationship clears the evidence for using pressure.
+
+In a [controlled replay](tests/GripLoadTimingChecks.cs) we deliberately made the interval depend on pressure and kept the early movement identical. After 48 examples, mean absolute error across **two new pressure levels** fell from 18.857 ms to 0.600 ms. Both started from the same saved state. This measures interpolation in that constructed example. We still need to learn whether the signal helps during ordinary landings. The estimate can be read in the observation panel. It cannot change a foot position or pick a destination.
+
 ## When both feet take weight
 
 The [foot sensors](src/PerchContact.cs) sample 12 pads on each foot. After both feet leave the wood, the [new timing memory](src/GripInterval.cs) measures how long the leading toes take to close from 25% to 65%. It then predicts the remaining interval until **both** feet are at least 90% closed and carry pressure on opposing digits. The reading needs another 50 ms of uninterrupted support. These thresholds define a simulation measurement. They have no calibration against a living bird.

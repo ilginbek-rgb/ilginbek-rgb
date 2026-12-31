@@ -31,6 +31,7 @@ namespace Tunek
             for(int i=0;i<4;i++)IntervalRead(r,1,1,hz,repeats);
         }
         static void GripIntervalChecks(){
+            GripLoadTimingChecks();
             string reference=null;
             foreach(int side in new[]{0,1})foreach(int repeats in new[]{1,8}){
                 var r=new ClosingRig(side);r.Edge(.1);

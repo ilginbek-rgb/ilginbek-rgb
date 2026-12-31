@@ -245,6 +245,9 @@ namespace Tunek
                 if(update){
                     if(!interval.HasValue||memory.GripTiming==null||memory.GripTiming.Landings!=1)
                         throw new Exception("Missing measured two-foot closure");
+                    var pressure=memory.GripTiming.Pressure;
+                    if(pressure==null||pressure.Pairs!=1||pressure.Gain.Checks!=0||!pressure.Valid(1))
+                        throw new Exception("Missing physical pressure or premature confidence");
                     shortest=Math.Min(shortest,interval.Value);
                     longest=Math.Max(longest,interval.Value);
                 }else if(interval.HasValue||memory.GripTiming!=null)throw new Exception("Blocked feet learned a closure");
@@ -261,6 +264,7 @@ namespace Tunek
                         stream.Position=0;
                         var copy=(TravelLearning)xml.Deserialize(stream);
                         if(!copy.Valid()||copy.GripTiming==null||copy.GripTiming.Delay!=interval.Value||
+                            copy.GripTiming.Pressure==null||copy.GripTiming.Pressure.Share!=memory.GripTiming.Pressure.Share||
                             !copy.CrossingTiming.Evidence.SequenceEqual(memory.CrossingTiming.Evidence)||
                             !copy.CrossingTiming.Seconds.SequenceEqual(memory.CrossingTiming.Seconds))
                             throw new Exception("Crossing memory changed after saving");

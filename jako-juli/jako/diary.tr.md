@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31 Aralık 2026 · Yana kayma
+
+Karşılaşmayı ayrı bir kopyada iki yönden ve iki ölçekte yeniden kurduk. Kanat sınırının ikinci ölçümde geri çekildiği 40 durumda ayaklar yerinde kaldı. Örtüşmenin sürdüğü diğer 40 durumda temas hesabı tutuşu tek adımda yana taşıdı. En büyük kayma 88 pikseldi. Bu, ortak odada arayacağımız olası bir neden. İki kuşu da denemeye katmadık.
+
 ## 31 Aralık 2026 · İnişin son anı
 
 Bir ayağın parmakları kapanırken öteki ayak henüz yük alıyordu. İlk ayağın hızından iki ayağın ne zaman kavrayacağını kestirebilir miyiz? [Altı simülasyon inişinden](research.tr.md#iki-ayak-ne-zaman-yük-alıyor) altı ölçüm aldık. Engellenen uçuşların hiçbirinde belleğe örnek eklenmedi.

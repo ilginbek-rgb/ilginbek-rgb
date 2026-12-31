@@ -172,6 +172,7 @@ namespace Tunek
                         gripTime.LastDelay.Value*1000);
                     if(gripTime.LastEstimate.HasValue)r.FootDetail+=string.Format(Tr,
                         " Önceden tahmin edilen süre {0:0} ms.",gripTime.LastEstimate.Value*1000);
+                    if(gripTime.LastUsedPressure)r.FootDetail+=" Tahminde ikinci ayağın erken basıncı da kullanıldı.";
                 }
                 var pads=soles.Afferents;
                 if(pads.Ready(t)){

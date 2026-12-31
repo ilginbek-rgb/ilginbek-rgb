@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31. Dezember 2026 · Seitlich verrutscht
+
+Wir haben eine Begegnung von beiden Seiten in zwei Maßstäben nachgestellt. In 40 Fällen zog sich der Flügelrand bei der nächsten Messung zurück. Die Füße blieben an Ort und Stelle. In den übrigen 40 Fällen blieb die Überlappung bestehen. Die Kontaktberechnung verschob den Griff in einem Schritt um bis zu 88 Pixel. Damit haben wir eine mögliche Ursache, nach der wir im gemeinsamen Raum suchen können. Beide Vögel blieben von dem Versuch unberührt.
+
 ## 31. Dezember 2026 · Der letzte Augenblick der Landung
 
 Ein Fuß schloss sich bereits, während der andere erst Gewicht aufnahm. Lässt sich aus dem Tempo des ersten Fußes abschätzen, wann beide greifen? [Sechs simulierte Landungen](research.de.md#wann-tragen-beide-füße-gewicht) lieferten sechs Messwerte. Die blockierten Flüge hinterließen keine Beispiele im Gedächtnis.

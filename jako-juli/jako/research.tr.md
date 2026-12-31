@@ -14,6 +14,12 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Basınç ikinci ayağın kavrama anını haber verir mi?
+
+Önde giden ayağın parmakları %65 kapandığında diğer ayak yükün ne kadarını taşıyor? [GripLoadTiming](src/GripLoadTiming.cs) her iki ayağın dalı kavramasına kalan süreyi iki yolla kestiriyor. İlki yalnızca zamanlamayı, ikincisi gerideki ayağın basınç payını kullanıyor. İki tahmin de sonuçtan önce oluşuyor. Karşılaştırma için tutuşun kararlı hale gelmesi gerekiyor. İlişkinin yönü tersine döndüğünde önceki başarı yeni tahmine güven kazandırmıyor.
+
+[Kontrollü denemede](tests/GripLoadTimingChecks.cs) ilk hareketi aynı tuttuk ve süreyi bilerek basınca bağladık. 48 örneğin ardından aynı bellek kaydından başlatılan **iki yeni basınç düzeyinde** ortalama mutlak hata 18,857 ms’den 0,600 ms’ye indi. Bu sonuç yalnızca kurduğumuz örnekte iki ara değerin kestirimini ölçüyor. Günlük inişlerde basıncın işe yarayıp yaramadığını henüz bilmiyoruz. Paneldeki tahmin ayakları oynatamaz veya hedef seçemez.
+
 ## İki ayak ne zaman yük alıyor?
 
 [Ayak duyusu](src/PerchContact.cs) her ayakta 12 noktadan basınç okuyor. İki ayak daldan ayrıldıktan sonra [yeni süre belleği](src/GripInterval.cs) ilk basan ayağın parmaklarının %25’ten %65’e ne kadar sürede kapandığını ölçüyor. Ardından **iki ayakta da** parmakların en az %90 kapanmasına ve dalın iki yanına basmasına kalan süreyi tahmin ediyor. Ölçümün kabulü için basıncın 50 ms daha kesintisiz sürmesi gerekiyor. Bu eşikler simülasyona ait. Canlı bir kuş üzerinde doğrulanmadı.

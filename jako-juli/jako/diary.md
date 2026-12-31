@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31 December 2026 · A sideways slip
+
+We replayed the same encounter from both sides at two scales. In 40 cases the edge of a wing withdrew on the next update. The feet stayed put. In the other 40 the overlap persisted. The contact solver moved the grip sideways in one step, by as much as 88 pixels. That gives us a possible cause to look for in the shared room. The birds took no part in this replay.
+
 ## 31 December 2026 · The last fraction of a second
 
 One foot was already closing while the other was still taking weight. Could the first foot predict when both would hold? [Six simulated landings](research.md#when-both-feet-take-weight) gave us six measurements. Each obstructed control left the memory empty.

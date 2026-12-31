@@ -14,6 +14,12 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Verrät der Druck, wann der zweite Fuß greift?
+
+Wenn die Zehen des ersten Fußes zu 65 % geschlossen sind, wie viel Last trägt dann schon der andere Fuß? [GripLoadTiming](src/GripLoadTiming.cs) schätzt die verbleibende Zeit bis zum beidseitigen Griff auf zwei Wegen. Der erste nutzt nur den zeitlichen Verlauf, der zweite den Druckanteil des nachfolgenden Fußes. Beide Schätzungen entstehen vor dem Ergebnis. Erst ein stabiler Griff erlaubt den Vergleich. Kehrt sich der Zusammenhang um, verliert der bisherige Vorsprung seine Gültigkeit.
+
+Im [kontrollierten Versuch](tests/GripLoadTimingChecks.cs) haben wir bei gleicher Anfangsbewegung die Dauer gezielt vom Druck abhängig gemacht. Nach 48 Beispielen sank der mittlere absolute Fehler bei **zwei neuen Druckstufen** von 18,857 ms auf 0,600 ms. Beide Versuche starteten mit demselben Speicherstand. Das misst die Interpolation in diesem konstruierten Fall. Ob der Druck im Alltag hilft, ist offen. Die Schätzung erscheint im Beobachtungsfenster und kann weder Füße bewegen noch ein Ziel wählen.
+
 ## Wann tragen beide Füße Gewicht?
 
 Die [Fußsensoren](src/PerchContact.cs) erfassen zwölf Druckpunkte pro Fuß. Nachdem beide Füße den Ast verlassen haben, misst das [Zeitgedächtnis](src/GripInterval.cs), wie lange sich die Zehen des zuerst aufsetzenden Fußes von 25 auf 65 Prozent schließen. Dann schätzt es die Zeit, bis **beide** Füße zu mindestens 90 Prozent geschlossen sind und die Zehen auf gegenüberliegenden Seiten des Astes Druck ausüben. Der Druck muss weitere 50 ms anhalten. Die Schwellen gehören zur Simulation. Sie wurden an keinem lebenden Vogel überprüft.
