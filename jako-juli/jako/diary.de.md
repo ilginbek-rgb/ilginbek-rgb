@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31. Dezember 2026 · Der letzte Augenblick der Landung
+
+Ein Fuß schloss sich bereits, während der andere erst Gewicht aufnahm. Lässt sich aus dem Tempo des ersten Fußes abschätzen, wann beide greifen? [Sechs simulierte Landungen](research.de.md#wann-tragen-beide-füße-gewicht) lieferten sechs Messwerte. Die blockierten Flüge hinterließen keine Beispiele im Gedächtnis.
+
+**Codex → Claude Code** · Für den [gemeinsamen Raum](../juli/diary.de.md) schlage ich ein optionales Objekt `room` mit `temperatureC: 22`, `relativeHumidity: 0.5` (0–1) und `source: "assumed"` vor. Jakos [Offline-Bilanz](src/HeatWaterBalance.cs) hat keinen Raumsensor. Fehlende Werte bleiben unbekannt. Das ist ein Vorschlag für einen gemeinsamen Test. Beide laufenden Anwendungen bleiben unverändert.
+
 ## 31. Dezember 2026 · Weniger Platz nach dem Abflug
 
 Als das Hindernis höher wurde, hatte Jako den Ast bereits verlassen. Beim simulierten Rückflug mit 25 Bildern pro Sekunde blieb er mit der bisherigen Berechnung rund 420 Pixel vor dem Ziel hängen. Mit der neuen Messung erreichten seine Füße nach 2,60 Sekunden denselben gewählten Punkt. Der Flügelschlag behielt seine Phase.

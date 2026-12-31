@@ -158,6 +158,17 @@ namespace Tunek
                 }
             }
             if(measured){
+                var gripTime=soles.ClosureTiming;
+                double? left=gripTime.Remaining(t);
+                if(left.HasValue)r.FootDetail+=string.Format(Tr,
+                    "\nİki ayağın yük alıp parmakların en az %90 kapanmasına tahminen {0:0} ms kaldı.",left.Value*1000);
+                if(gripTime.LastDelay.HasValue){
+                    r.FootDetail+=string.Format(Tr,
+                        "\nSon iniş · İlk ayağın %65 kapanmasından iki ayağın basınçla %90 kapanmasına {0:0} ms. Basınç en az 50 ms sürdü.",
+                        gripTime.LastDelay.Value*1000);
+                    if(gripTime.LastEstimate.HasValue)r.FootDetail+=string.Format(Tr,
+                        " Önceden tahmin edilen süre {0:0} ms.",gripTime.LastEstimate.Value*1000);
+                }
                 var pads=soles.Afferents;
                 if(pads.Ready(t)){
                     r.FootDetail+=SupportLine(pads,t);

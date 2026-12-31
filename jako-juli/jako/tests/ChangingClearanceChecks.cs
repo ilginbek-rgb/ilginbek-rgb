@@ -91,6 +91,7 @@ namespace Tunek
             CrossingLimits();
             CrossingMatrixChecks();
             ProjectedCrossingChecks();
+            GripIntervalChecks();
         }
         static int Intersections(RailCrossing trial,double start){
             var old=trial.Body(start);int count=0;
@@ -197,7 +198,7 @@ namespace Tunek
             Check(true,"64 geçiş ardından iki yeni süre deneniyor, her kareyi sekiz kez okumak belleği veya tahmini değiştirmiyor");
         }
         static void ProjectedCrossingChecks(){
-            int failed=0,landed=0;double worst=0;
+            int failed=0,landed=0;double worst=0,shortest=1,longest=0;
             foreach(int side in new[]{-1,1})foreach(int hz in new[]{17,25,60})foreach(bool update in new[]{false,true}){
                 var b=Fresh();var room=b.Room;b.Time=1000;b.Station=b.Target=side==1?Place.Yemlik:Place.Suluk;
                 var scene=new AviaryScene{Width=490,Height=268};ArrangeView(scene,490,268);scene.Pose(b);
@@ -232,6 +233,7 @@ namespace Tunek
                         if(update){room.CheckSupport(b);room.CheckSupport(b);}
                     }
                     var cur=frame();
+                    scene.SenseFeathers(b);
                     poses[i]=cur;touched[i]=room.Touchdown;
                     if(room.Blocked)blocked++;
                     if(update)worst=Math.Max(worst,(cur-last).Length*hz);
@@ -239,6 +241,13 @@ namespace Tunek
                 }
                 var memory=b.Mind.Travel;
                 bool touch=room.Touchdown;
+                var interval=b.Attention.Soles.ClosureTiming.LastDelay;
+                if(update){
+                    if(!interval.HasValue||memory.GripTiming==null||memory.GripTiming.Landings!=1)
+                        throw new Exception("Missing measured two-foot closure");
+                    shortest=Math.Min(shortest,interval.Value);
+                    longest=Math.Max(longest,interval.Value);
+                }else if(interval.HasValue||memory.GripTiming!=null)throw new Exception("Blocked feet learned a closure");
                 if(memory.CrossingTiming.Evidence.Sum()!=0)throw new Exception("Premature learning");
                 room.Arrive(b);room.Arrive(b);
                 double evidence=memory.CrossingTiming.Evidence.Sum();
@@ -251,7 +260,8 @@ namespace Tunek
                         xml.Serialize(stream,memory);
                         stream.Position=0;
                         var copy=(TravelLearning)xml.Deserialize(stream);
-                        if(!copy.Valid()||!copy.CrossingTiming.Evidence.SequenceEqual(memory.CrossingTiming.Evidence)||
+                        if(!copy.Valid()||copy.GripTiming==null||copy.GripTiming.Delay!=interval.Value||
+                            !copy.CrossingTiming.Evidence.SequenceEqual(memory.CrossingTiming.Evidence)||
                             !copy.CrossingTiming.Seconds.SequenceEqual(memory.CrossingTiming.Seconds))
                             throw new Exception("Crossing memory changed after saving");
                         copy.CrossingTiming.Seconds[0]=double.NaN;
@@ -263,6 +273,9 @@ namespace Tunek
                     Near(evidence,b.Traits.LearningRate)&&memory.CrossingTiming.Midflight!=null)landed++;
             }
             Console.WriteLine("    WPF · blocked controls {0}/6, clear arrivals {1}/6, peak {2:F2} px/s",failed,landed,worst);
+            Console.WriteLine("    Two-foot interval {0:F2} to {1:F2} ms",shortest*1000,longest*1000);
+            Check(shortest>.08&&longest<.16&&longest-shortest<.012,
+                "İki ayağın yük altında kapanması altı inişte birer kez ölçülüyor, engellenen altı uçuşta öğrenilmiyor");
             Check(failed==6&&landed==6&&worst<540,
                 "İki yönde üç çizim hızında takılmadan iniş, her tamamlanmış geçişten tek ve ayrı zaman ölçümü");
         }

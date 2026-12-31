@@ -14,6 +14,14 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## İki ayak ne zaman yük alıyor?
+
+[Ayak duyusu](src/PerchContact.cs) her ayakta 12 noktadan basınç okuyor. İki ayak daldan ayrıldıktan sonra [yeni süre belleği](src/GripInterval.cs) ilk basan ayağın parmaklarının %25’ten %65’e ne kadar sürede kapandığını ölçüyor. Ardından **iki ayakta da** parmakların en az %90 kapanmasına ve dalın iki yanına basmasına kalan süreyi tahmin ediyor. Ölçümün kabulü için basıncın 50 ms daha kesintisiz sürmesi gerekiyor. Bu eşikler simülasyona ait. Canlı bir kuş üzerinde doğrulanmadı.
+
+İlk dört tam örnekten sonra geçmiş sürelerin ortalaması kullanılabiliyor. İkinci tahmin, bu ortalamayı ilk ayağın o anki kapanma süresine göre değiştiriyor. İki tahmin de sonuç görülmeden sabitleniyor. İkinci tahmin ancak sonraki inişlerde mutlak hatayı tutarlı biçimde azaltırsa kullanılıyor. [Duyu denemelerinde](tests/GripIntervalChecks.cs) ilişki tersine dönünce bu avantaj kayboldu. Aynı kareyi sekiz kez okumak kaydı değiştirmedi. Sonuç ayak panelinde görülebilir. Hedef seçimi, uçuş ve kavrama komutlarına aktarılmıyor.
+
+[Çizim motorunda](tests/ChangingClearanceChecks.cs) iki yönde ve üç kare hızında tamamlanan altı inişte bu aralık 112–119 ms sürdü. Engellenen altı uçuş belleğe örnek eklemedi. Canlı konum verisi tek başına basıncı veya iki bildirim arasında ne olduğunu göstermez.
+
 ## Kalkıştan sonra açıklık
 
 Jako kendi dalı üzerinde uçarken veya geri dönerken başka bir gövde yoluna girse bile motor kalkış anında ölçtüğü boşluğu kullanıyordu. [WPF karşılaştırmasında](tests/ChangingClearanceChecks.cs) hedef, engel ve zamanlama iki uçuşta da aynı. Engelin üst kenarı 0,60 saniyede 88 piksel yükseliyor. **A** ilk rotayı koruyor ve 1,16 saniyede engele takılıyor. **B** geçişi yeniden ölçüyor ve ayaklar 2,60 saniyede hedefle hizalanıyor. Grafik, ayakların izdüşümüyle seçilmiş tutuş noktası arasındaki ekran mesafesini gösteriyor. Parmak basıncı ayrı ölçülüyor.

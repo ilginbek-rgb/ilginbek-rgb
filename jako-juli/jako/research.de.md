@@ -14,6 +14,14 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wann tragen beide Füße Gewicht?
+
+Die [Fußsensoren](src/PerchContact.cs) erfassen zwölf Druckpunkte pro Fuß. Nachdem beide Füße den Ast verlassen haben, misst das [Zeitgedächtnis](src/GripInterval.cs), wie lange sich die Zehen des zuerst aufsetzenden Fußes von 25 auf 65 Prozent schließen. Dann schätzt es die Zeit, bis **beide** Füße zu mindestens 90 Prozent geschlossen sind und die Zehen auf gegenüberliegenden Seiten des Astes Druck ausüben. Der Druck muss weitere 50 ms anhalten. Die Schwellen gehören zur Simulation. Sie wurden an keinem lebenden Vogel überprüft.
+
+Nach vier vollständigen Beispielen steht die mittlere Dauer zur Verfügung. Eine zweite Schätzung berücksichtigt zusätzlich die aktuelle Schließgeschwindigkeit. Beide werden vor dem Ergebnis festgehalten. Die zweite kommt erst zum Einsatz, wenn sie den absoluten Fehler bei späteren Landungen zuverlässig senkt. In den [Sensortests](tests/GripIntervalChecks.cs) verschwand der Vorteil, als sich der Zusammenhang umkehrte. Acht Auswertungen desselben Bildes ergaben identische Speicherwerte. Der Befund erscheint in der Fußanzeige. Zielwahl, Flugbahn und Griffsteuerung bleiben davon unabhängig.
+
+Bei sechs [gerenderten Rückflügen](tests/ChangingClearanceChecks.cs) in zwei Richtungen und mit drei Bildraten betrug das Intervall 112–119 ms. Die sechs blockierten Kontrollflüge lieferten keine Beispiele. Aus Positionsmeldungen allein lässt sich weder der Druck noch der genaue Verlauf zwischen zwei Meldungen ablesen.
+
 ## Freiraum nach dem Abflug
 
 Bei einem Flug über den eigenen Ast oder beim Rückflug konnte ein anderer Körper in die Flugbahn geraten, während die Berechnung noch vom Platz beim Start ausging. Im [WPF-Vergleich](tests/ChangingClearanceChecks.cs) bleiben Ziel, Hindernis und Zeitverlauf gleich. Nach 0,60 s steigt die Oberkante um 88 Pixel. **A** behält den ersten Bogen bei und stößt nach 1,16 s an. **B** misst den Freiraum neu. Nach 2,60 s erreichen die Füße den Zielpunkt. Die Grafik zeigt den Bildschirmabstand zwischen dem Bezugspunkt der Füße und der gewählten Griffstelle. Der Zehendruck wird getrennt gemessen.

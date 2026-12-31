@@ -82,6 +82,7 @@ namespace Tunek
         readonly GripTransfer[] steps={new GripTransfer(),new GripTransfer()};
         readonly LocalClosure closure=new LocalClosure();
         internal readonly PlantarAfferents Afferents=new PlantarAfferents();
+        internal readonly GripIntervalTrace ClosureTiming=new GripIntervalTrace();
         internal readonly LandingTrace Landing=new LandingTrace();
         internal readonly PosturalSense Posture=new PosturalSense();
         double stamp=double.NegativeInfinity;
@@ -95,7 +96,7 @@ namespace Tunek
         }
         void ClearContacts(){
             stamp=scoredAt=double.NegativeInfinity;
-            Landing.Clear();closure.Clear();Afferents.Clear();
+            Landing.Clear();closure.Clear();Afferents.Clear();ClosureTiming.Clear();
             foreach(var step in steps)step.Clear();
             palmX[0]=palmX[1]=double.NaN;
             Array.Clear(signals,0,signals.Length);
@@ -177,9 +178,12 @@ namespace Tunek
                 palmX[i]=SamplePads(f,signals,i*GripMemory.Pads,out valid);
                 measured=measured&&valid;
             }
-            // Only the read-only neural stream needs this continuity flag.
-            if(measured)Afferents.Observe(now,signals);
-            else Afferents.Clear();
+            if(measured){
+                Afferents.Observe(now,signals);
+                ClosureTiming.Observe(bird.Mind.Travel,pose,signals,now);
+            }else{
+                Afferents.Clear();ClosureTiming.Clear();
+            }
             // Corrected geometry can refresh the display at the same instant.
             // It cannot supply an extra step or score its own prediction.
             if(repeated)return;

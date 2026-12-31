@@ -14,6 +14,14 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When both feet take weight
+
+The [foot sensors](src/PerchContact.cs) sample 12 pads on each foot. After both feet leave the wood, the [new timing memory](src/GripInterval.cs) measures how long the leading toes take to close from 25% to 65%. It then predicts the remaining interval until **both** feet are at least 90% closed and carry pressure on opposing digits. The reading needs another 50 ms of uninterrupted support. These thresholds define a simulation measurement. They have no calibration against a living bird.
+
+After four completed examples the estimator can use the average delay. It compares this forecast with one scaled by the current closing time, freezing both before the outcome. The second estimate gains weight only if it consistently improves absolute error on later landings. Reversing the relation in the [sensor tests](tests/GripIntervalChecks.cs) removes that advantage. Reading the same frame eight times leaves identical saved statistics. The result is available in the foot panel. It has no connection to destination choice, steering or grip control.
+
+In the [rendered return flights](tests/ChangingClearanceChecks.cs) this interval measured 112–119 ms in six landings across two directions and three frame rates. Six obstructed controls supplied no examples. A live position report alone cannot verify pressure or show what happened between reports.
+
 ## Clearance after takeoff
 
 A moving body could enter a flight across the home rail or a return while the motor still used the space measured at launch. In the [paired WPF replay](tests/ChangingClearanceChecks.cs) both runs share the same destination, obstacle and clock. At 0.60 s the top edge rises by 88 pixels. **A** keeps the original arc and first meets the obstacle at 1.16 s. **B** updates the available space and reaches foot alignment at 2.60 s. The plot measures screen distance from the projected foot reference to the chosen grip. A toe pressure reading would be a separate measurement.

@@ -9,6 +9,7 @@ namespace Tunek
         public GripMemory[] Grips={new GripMemory(),new GripMemory()};
         public bool ShouldSerializeGrips(){return Grips.Any(g=>g.Transfers>0);}
         public LandingTouch[] Touchdowns={new LandingTouch(),new LandingTouch()};
+        public GripInterval GripTiming;
         public bool ShouldSerializeTouchdowns(){return Touchdowns.Any(t=>t.Contacts>0);}
         public FlightTiming Timing=new FlightTiming();
         // Distances here start at a measured in-flight correction. These
@@ -94,6 +95,7 @@ namespace Tunek
         }
         public bool Valid(){return Grips!=null&&Grips.Length==2&&Grips.All(g=>g!=null&&g.Valid())&&
             CrossingTiming!=null&&CrossingTiming.Valid()&&
+            (GripTiming==null||GripTiming.Valid())&&
             Touchdowns!=null&&Touchdowns.Length==2&&Touchdowns.All(t=>t!=null&&t.Valid())&&
             ValidGrip(RestGrip)&&ValidGrip(GoalGrip)&&Timing!=null&&Timing.Valid()&&Motor!=null&&Motor.Valid()&&Active>=-1&&Active<6&&ExploreSite>=-1&&ExploreSite<5&&Experience!=null&&Experience.Length==6&&Experience.All(x=>x>=0&&x<=1000000)
             &&Seconds!=null&&Seconds.Length==6&&Seconds.All(x=>x>=0&&x<=60)&&FatigueCost!=null&&FatigueCost.Length==6&&FatigueCost.All(x=>x>=0&&x<=1)
