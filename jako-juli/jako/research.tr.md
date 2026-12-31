@@ -14,6 +14,12 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## İki ölçüm, tek iniş
+
+Bir ayağın hızla kapanması ve diğer ayağın az yük alması farklı süreleri işaret edebilir. [GripCoordination](src/GripCoordination.cs) aynı doğrulanmış temaslardan üç tahmin çıkarıyor. İlk ikisi hız ve basıncı ayrı ayrı, üçüncüsü birlikte kullanıyor. Karşılaştırma ancak tutuş kararlı hale geldiğinde yapılıyor. İki sinyal hep birlikte değişirse ayrı etkileri anlaşılamadığı için birleşik tahmin kullanılmıyor.
+
+[Kontrollü denemede](tests/GripCoordinationChecks.cs) süreyi bilerek iki sinyale birden bağladık. 64 örnekten sonra daha önce karşılaşılmayan dört birleşimde ortalama mutlak hata **0,453 ms** oldu. Önceki kestirimde hata **14,300 ms** idi. Sürenin iki ölçümden bağımsız seçildiği 32 ayrı dizide, her biri 384 iniş boyunca, birleşik tahmin güven kazanmadı. Bu sonuçlar yalnızca tahmin yöntemini sınıyor. Canlı inişlerin iyileşip iyileşmediği henüz bilinmiyor. Panel kullanılan ipuçlarını gösteriyor. Tahmin hareketi veya hedef seçimini değiştiremiyor.
+
 ## Basınç ikinci ayağın kavrama anını haber verir mi?
 
 Önde giden ayağın parmakları %65 kapandığında diğer ayak yükün ne kadarını taşıyor? [GripLoadTiming](src/GripLoadTiming.cs) her iki ayağın dalı kavramasına kalan süreyi iki yolla kestiriyor. İlki yalnızca zamanlamayı, ikincisi gerideki ayağın basınç payını kullanıyor. İki tahmin de sonuçtan önce oluşuyor. Karşılaştırma için tutuşun kararlı hale gelmesi gerekiyor. İlişkinin yönü tersine döndüğünde önceki başarı yeni tahmine güven kazandırmıyor.

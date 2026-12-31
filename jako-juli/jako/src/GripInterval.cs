@@ -11,14 +11,17 @@ namespace Tunek
         [XmlAttribute] public double Closing,Delay;
         public PairedForecastScore Tempo=new PairedForecastScore();
         public GripLoadTiming Pressure;
+        public GripCoordination Coordination;
 
         internal struct Trial
         {
             internal double Mean,Scaled,ByPressure;
             internal double? Share;
             internal bool UseTempo,UsePressure;
+            internal GripCoordination.Trial Pair;
             internal double Reference {get{return UseTempo?Scaled:Mean;}}
-            internal double Expected {get{return UsePressure?ByPressure:Reference;}}
+            internal double Single {get{return UsePressure?ByPressure:Reference;}}
+            internal double Expected {get{return Pair.Trusted?Pair.Joint:Single;}}
         }
         internal Trial Predict(double closing,double? share=null){
             var trial=new Trial{Share=share};
@@ -32,12 +35,15 @@ namespace Tunek
             if(Pressure!=null&&share.HasValue){
                 trial.ByPressure=Pressure.Forecast(share.Value);
                 trial.UsePressure=trial.ByPressure>0&&Pressure.Gain.Useful;
+                if(Coordination!=null)trial.Pair=Coordination.Predict(closing,share.Value);
             }
             return trial;
         }
         internal void Complete(Trial trial,double closing,double delay){
             if(!(closing>0&&delay>0&&closing+delay<=1.5))return;
             if(trial.Share>0&&trial.Share<1){
+                if(Coordination==null)Coordination=new GripCoordination();
+                Coordination.Learn(trial,closing,delay);
                 if(Pressure==null)Pressure=new GripLoadTiming();
                 Pressure.Learn(trial,delay);
             }
@@ -57,6 +63,7 @@ namespace Tunek
         internal bool Valid(){
             return Landings>0&&Closing>0&&Delay>0&&Closing+Delay<=1.5+1e-10&&
                 (Pressure==null||Pressure.Valid(Landings))&&
+                (Coordination==null||Pressure!=null&&Coordination.Valid(Pressure.Pairs))&&
                 Tempo!=null&&Tempo.ValidScore(Math.Min(20,Math.Max(0,Landings-4)))&&
                 (Landings>4||Tempo.Checks==0)&&
                 Tempo.GapSecond<=Tempo.Checks+1e-10&&Tempo.WeightSquares<=Tempo.Checks*Tempo.Checks+1e-10;
@@ -97,6 +104,7 @@ namespace Tunek
         internal double? LastDelay {get;private set;}
         internal double? LastEstimate {get;private set;}
         internal bool LastUsedPressure {get;private set;}
+        internal bool LastUsedBoth {get;private set;}
         internal double? Remaining(double now){
             if(!seen||middle<0||settled>=0||trial.Expected<=0||now<last||
                 now-last>PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance)return null;
@@ -108,7 +116,7 @@ namespace Tunek
             trial=default(GripInterval.Trial);
         }
         internal void Clear(){
-            Disarm();seen=false;LastDelay=LastEstimate=null;LastUsedPressure=false;
+            Disarm();seen=false;LastDelay=LastEstimate=null;LastUsedPressure=LastUsedBoth=false;
         }
         double Crossing(int foot,double level,double now){
             double start=previous[foot].Grip;
@@ -141,6 +149,7 @@ namespace Tunek
                     if(air&&(middle<0||forecastAt==now)&&previous[i].Pressure!=current[i].Pressure){
                         ambiguousPressure=true;
                         trial.Share=null;trial.UsePressure=false;
+                        trial.Pair=default(GripCoordination.Trial);
                     }
                 }
                 return;
@@ -148,7 +157,7 @@ namespace Tunek
             if(!SensoryTrace.Finite(now)){Clear();return;}
             if(seen&&(now<last||now-last>PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance))Clear();
             if(current[0].Free&&current[1].Free){
-                Disarm();air=true;LastDelay=LastEstimate=null;LastUsedPressure=false;
+                Disarm();air=true;LastDelay=LastEstimate=null;LastUsedPressure=LastUsedBoth=false;
             }else if(air)Advance(memory,pose,pads,now);
             previous[0]=current[0];previous[1]=current[1];last=now;seen=true;
         }
@@ -192,7 +201,8 @@ namespace Tunek
             if(memory.GripTiming==null)memory.GripTiming=new GripInterval();
             memory.GripTiming.Complete(trial,middle-early,settled-middle);
             LastDelay=settled-middle;
-            LastUsedPressure=trial.UsePressure;
+            LastUsedBoth=trial.Pair.Trusted;
+            LastUsedPressure=trial.UsePressure||LastUsedBoth;
             if(trial.Expected>0)LastEstimate=trial.Expected;
             Disarm();
         }

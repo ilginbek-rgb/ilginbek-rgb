@@ -27,6 +27,13 @@ namespace Tunek
         }
 
         internal double Estimate(double early,double middle,double halfway){
+            double prediction=EstimateFraction(early,middle);
+            return prediction>0&&prediction>=halfway/16?halfway/prediction:0;
+        }
+
+        // The fit is dimensionless. Converting its result to a duration
+        // belongs to the individual sensory circuit.
+        internal double EstimateFraction(double early,double middle){
             double spread=EarlyVariance+MiddleVariance;
             if(Mass<6||spread<1e-8)return 0;
             // Regularize the two correlated inputs. With only one degree of
@@ -37,7 +44,7 @@ namespace Tunek
             double u=(b*x-Between*y)/det,v=(a*y-Between*x)/det;
             if(!(u*x+v*y<=9))return 0;
             double prediction=Fraction+u*EarlyEffect+v*MiddleEffect;
-            return prediction>0&&prediction<1&&prediction>=halfway/16?halfway/prediction:0;
+            return prediction>0&&prediction<1?prediction:0;
         }
 
         static bool Moment(double mean,double variance){

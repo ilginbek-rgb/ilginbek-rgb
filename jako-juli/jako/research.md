@@ -14,6 +14,12 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two measurements, one landing
+
+A quick first grip and a small load on the other foot can point to different landing times. [GripCoordination](src/GripCoordination.cs) now compares a forecast based on both signals with forecasts made from each one alone. They use the same confirmed contacts. The model scores each forecast only after a stable grip. If the cues always vary together, it cannot separate their effects and withholds the combined forecast.
+
+In [controlled replays](tests/GripCoordinationChecks.cs) we deliberately made the delay depend on both inputs. After 64 examples, the mean absolute error across four previously unseen combinations was **0.453 ms**, compared with **14.300 ms** for the earlier estimate. With independent random delays across 32 runs of 384 examples each, the combined forecast never earned trust. These are tests of the estimator. They give no evidence of improved live landings. The panel reports which cues contributed, with no route from this prediction to movement or destination selection.
+
 ## Can pressure predict the second grip?
 
 At 65% closure of the leading foot, how much pressure does the other foot already carry? [GripLoadTiming](src/GripLoadTiming.cs) compares two estimates of the time left until both feet grip. The first uses timing alone. The second uses the share of pressure on the trailing foot. Both predictions precede the outcome. A stable grip must confirm the landing before either receives a score. A change in the sign of the relationship clears the evidence for using pressure.

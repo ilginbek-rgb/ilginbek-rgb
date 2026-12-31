@@ -14,6 +14,12 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Messungen, eine Landung
+
+Ein rascher Griff des ersten Fußes und wenig Last auf dem zweiten Fuß können auf unterschiedliche Zeiten hindeuten. [GripCoordination](src/GripCoordination.cs) vergleicht Vorhersagen aus beiden Signalen mit Schätzungen aus jedem einzelnen. Alle beruhen auf denselben bestätigten Kontakten. Erst ein stabiler Griff erlaubt die Auswertung. Ändern sich die Signale immer gemeinsam, lassen sich die Einflüsse nicht trennen. Dann bleibt die gemeinsame Schätzung ungenutzt.
+
+Im [kontrollierten Versuch](tests/GripCoordinationChecks.cs) hing die Zeit absichtlich von beiden Signalen ab. Nach 64 Beispielen lag der mittlere absolute Fehler bei vier neuen Kombinationen bei **0,453 ms**. Die bisherige Schätzung lag bei **14,300 ms**. In 32 Durchgängen mit je 384 unabhängigen Zufallsbeispielen gewann das gemeinsame Modell nie ausreichend Vertrauen. Diese Versuche prüfen das Schätzverfahren. Ob die Landungen im laufenden Betrieb besser werden, bleibt offen. Das Beobachtungsfenster nennt die verwendeten Signale. Die Schätzung steuert weder Bewegung noch Zielwahl.
+
 ## Verrät der Druck, wann der zweite Fuß greift?
 
 Wenn die Zehen des ersten Fußes zu 65 % geschlossen sind, wie viel Last trägt dann schon der andere Fuß? [GripLoadTiming](src/GripLoadTiming.cs) schätzt die verbleibende Zeit bis zum beidseitigen Griff auf zwei Wegen. Der erste nutzt nur den zeitlichen Verlauf, der zweite den Druckanteil des nachfolgenden Fußes. Beide Schätzungen entstehen vor dem Ergebnis. Erst ein stabiler Griff erlaubt den Vergleich. Kehrt sich der Zusammenhang um, verliert der bisherige Vorsprung seine Gültigkeit.

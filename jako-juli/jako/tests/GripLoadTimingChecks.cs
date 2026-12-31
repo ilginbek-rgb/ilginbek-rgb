@@ -17,6 +17,7 @@ namespace Tunek
             readonly TravelLearning memory=new TravelLearning();
             internal GripInterval Map {get{return memory.GripTiming;} set{memory.GripTiming=value;}}
             internal bool UsedPressure {get{return trace.LastUsedPressure;}}
+            internal bool UsedBoth {get{return trace.LastUsedBoth;}}
             double now=100;
             internal LoadReplay(int foot,int repeats){
                 rig=new ClosingRig(foot);rig.Edge(.10);copies=repeats;
@@ -28,11 +29,11 @@ namespace Tunek
                 now+=step;
                 for(int i=0;i<copies;i++)trace.Observe(memory,rig.Pose,pads,now);
             }
-            internal double? Start(double amplitude,bool missing=false){
+            internal double? Start(double amplitude,bool missing=false,double closing=.04){
                 Read(0,0,1,.04);
                 Read(.25,0,1,.02);
-                Read(.45,missing?0:.10,amplitude,.02);
-                Read(missing?.70:.65,.25,amplitude,.02);
+                Read(.45,missing?0:.10,amplitude,closing/2);
+                Read(missing?.70:.65,.25,amplitude,closing/2);
                 return trace.Remaining(now);
             }
             internal void End(double seconds){
@@ -49,6 +50,7 @@ namespace Tunek
             }
         }
         static void GripLoadTimingChecks(){
+            GripCoordinationChecks();
             string reference=null;
             foreach(int foot in new[]{0,1})foreach(int repeats in new[]{1,8}){
                 var test=new LoadReplay(foot,repeats);
