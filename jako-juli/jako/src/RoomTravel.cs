@@ -1612,7 +1612,10 @@ namespace Tunek
             }
         }
         internal void CheckSupport(Bird b){
-            if(!(Abroad&&!Travelling||Travelling&&outbound))return;
+            // The resident grip is fixed, but its approach can change
+            // after toe-off, just like the approach to a foreign rail.
+            if(Travelling&&!outbound){CheckCrossing(b);return;}
+            if(!Travelling&&!Abroad)return;
             var surface=Surface(supportSession);
             if(surface!=null){
                 Point point=surface.Left+(surface.Right-surface.Left)*gripFraction;
@@ -2027,7 +2030,7 @@ namespace Tunek
             if(!resized&&solids.SequenceEqual(plannedSolids))return false;
             var previousSpan=ForecastBody(arrival,phase);
             for(int i=1;i<=8;i++){
-                double ahead=Math.Min(FlightPath.Contact,phase+i*.1/bird.Duration);
+                double ahead=Math.Min(FlightPath.Contact,phase+i*.1/LegSeconds(bird));
                 var span=ForecastBody(arrival,ahead);
                 // A fixed surface can enter the new body's swept volume even
                 // when its own coordinates are unchanged since takeoff.
@@ -2085,6 +2088,7 @@ namespace Tunek
                 Vector.Multiply(motion.Velocity,tangent/tangent.Length)*motion.Seconds/Math.Max(1,pathLength[PathSegments]))):0;
         }
         void PlanClearance(Point arrival){
+            crossingLift.Clear();
             gripClock=default(GripClock);
             // A new segment already starts at the last displayed position.
             ClearLoad();
@@ -2987,7 +2991,9 @@ namespace Tunek
             // AirProgress inverts distance along straight segments. Use the same
             // segments for altitude, too. Reapplying the fractional-power ramp
             // here gives an unbounded vertical speed next to either grip.
-            return crossings.Count==0?0:SamplePath(pathRise,u);
+            double rise=crossings.Count==0?0:SamplePath(pathRise,u);
+            foreach(var lift in crossingLift)rise+=lift.Height*lift.Weight(u);
+            return rise;
         }
         Point OnPath(Point arrival,double u){
             var p=departure+(arrival-departure)*u;p.Y-=Loft(u);
@@ -4407,7 +4413,10 @@ namespace Tunek
             if(outbound&&ValidSupport&&!Blocked&&(homeFeet+displayed-lastSupport).Length<3)
                 routeEffort.Record(supportSession,attemptFrom,lastSupport,branchScale,bird.ObservationTime,0,true);
             EndShiftedTrace(bird.ObservationTime);
-            if(timing!=null&&(!outbound||ValidSupport))timing.Finish(bird.Mind.Travel.Timing,bird.ObservationTime,bird.Traits.LearningRate);
+            if(timing!=null&&(!outbound||ValidSupport)&&(!AdjustedCrossing||Touchdown&&!Blocked&&!recovering)){
+                var history=AdjustedCrossing?bird.Mind.Travel.CrossingTiming:bird.Mind.Travel.Timing;
+                timing.Finish(history,bird.ObservationTime,bird.Traits.LearningRate);
+            }
             if(reachTrace!=null&&Touchdown&&!Blocked&&(!outbound||ValidSupport))
                 reachTrace.Finish(bird.Mind.Travel.Motor.Reach,bird.Traits.LearningRate);
             reachTrace=null;
@@ -4564,6 +4573,7 @@ namespace Tunek
             return displayed;
         }
         internal void Reset(){
+            crossingLift.Clear();
             LandBalance(false);
             ForgetWingSweep();
             previousRounding=new Vector();

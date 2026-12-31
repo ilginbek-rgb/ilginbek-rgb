@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31 December 2026 · A narrower gap after takeoff
+
+The bird had already left the rail when the obstacle rose. In a simulated return at 25 frames per second, the original path left Jako about 420 pixels short. With a new clearance measurement, the feet reached the chosen point at 2.60 seconds. The wingbeat kept its phase.
+
+[See both paths and the limits of the correction](research.md#clearance-after-takeoff). The six paired returns used the desktop renderer and a synthetic obstacle. A close flight with Juli has yet to confirm the result.
+
 ## 30 December 2026 · What if the pressure comes back?
 
 The foot had already lost contact, yet [three more signals were about to leave it](biology.md#after-the-pressure-disappears). Jako's public model now follows a copy of the tissue and nerve state forward under zero pressure. Each foot learns how much to trust that estimate.

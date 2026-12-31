@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kalkıştan sonra açıklık
+
+Jako kendi dalı üzerinde uçarken veya geri dönerken başka bir gövde yoluna girse bile motor kalkış anında ölçtüğü boşluğu kullanıyordu. [WPF karşılaştırmasında](tests/ChangingClearanceChecks.cs) hedef, engel ve zamanlama iki uçuşta da aynı. Engelin üst kenarı 0,60 saniyede 88 piksel yükseliyor. **A** ilk rotayı koruyor ve 1,16 saniyede engele takılıyor. **B** geçişi yeniden ölçüyor ve ayaklar 2,60 saniyede hedefle hizalanıyor. Grafik, ayakların izdüşümüyle seçilmiş tutuş noktası arasındaki ekran mesafesini gösteriyor. Parmak basıncı ayrı ölçülüyor.
+
+![A hedefe 420 piksel kala takılıyor. B aynı noktaya 2,60 saniyede ulaşıyor.](crossing-clearance.svg)
+
+İki yönde, saniyede 17, 25 ve 60 kareyle altı karşılaştırma yaptık. Eski hesapla altı uçuş da takıldı. [Yeni hesap](src/CrossingClearance.cs) eksik yüksekliği kalan yatay mesafeye yaydı ve altı uçuşta da hedefe ulaşıldı. Yatay ilerleme, tutuş hedefi ve kanat evresi korundu. Ek yükselişin tavana ve kalan sürede aşılabilecek mesafeye sığması gerekiyor. Gövde ve eklemlerin temas denetimi sürüyor.
+
+Ayrı bir taramada yönü, uçuş türünü, yüksekliği, yatay konumu ve bilginin geliş zamanını değiştirdik. Her satırda 120 yapay durum var. Son sütunda yer alan geçişlerde mevcut temas hesabı devrede kalıyor. Bu durumlarda takılma hâlâ mümkün.
+
+| Uçuşun geçen kısmı | Zaten açık | Düzeltmeyle açık | Temas hesabına kaldı |
+|---:|---:|---:|---:|
+| %12 | 28 | 68 | 24 |
+| %20 | 28 | 52 | 40 |
+| %26 | 28 | 44 | 48 |
+| %30 | 28 | 40 | 52 |
+| %34 | 36 | 28 | 56 |
+
+Kabul edilen her eğriyi 2.000 aralıkta yeniden kontrol ettik. [Süre belleği](src/TravelLearning.cs) takılmadan tamamlanan geçişte ilk düzeltmeden sonra kalan yolu bir kez öğreniyor. Aynı ölçümün tekrarı yeni uçuş sayılmıyor. Bu tahmin olağan uçuş sürelerinden ayrı tutuluyor ve hedef seçemiyor. [Modelleri kurduktan sonra](README.tr.md) Windows’ta `./build.ps1 -Test` ile tekrarlanabilir.
+
+Süreyi ayrıca sınamak için sağa dönüşte ölçülen konumları iki farklı zaman aralığıyla 64 kez oynattık. Ardından öğrenmeyi durdurup aynı yolun iki yeni hızını denedik. İlk düzeltme öncesindeki son kareden ayakların hizalanmasına kadar tahminler 1,913 ve 2,147 saniyeydi. İlk hizalı kareler 1,918 ve 2,152 saniyede geldi. Her kareyi bir kez veya sekiz kez okumak aynı kayıtlı belleği ve aynı tahminleri verdi. Yeni bir geometriye aktarım bu deneyde ölçülmedi.
+
 ## Aynı basınç geri geldiğinde
 
 Tahmin süresi artış kanalının ilk röle atımından 32 ms sonra bitiyor. Veri ulaştığında ayağın durumunu kopyalıyoruz. Kopyada kalan süre boyunca basınç sıfır. Doku gevşemesi, hücrelerin sıfırlanması ve yoldaki sinyaller hesaba katılıyor. Her ayak bu tahminin payını tamamlanan örneklerin hatalarından öğreniyor. Nokta ölçümleri ve aralık ortalamaları ile veri ulaştığında basınç olup olmaması ayrı değerlendiriliyor. Kesintide açık tahmin atılıyor. Kopya ayağı hareket ettiremiyor.

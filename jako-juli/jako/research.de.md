@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Freiraum nach dem Abflug
+
+Bei einem Flug über den eigenen Ast oder beim Rückflug konnte ein anderer Körper in die Flugbahn geraten, während die Berechnung noch vom Platz beim Start ausging. Im [WPF-Vergleich](tests/ChangingClearanceChecks.cs) bleiben Ziel, Hindernis und Zeitverlauf gleich. Nach 0,60 s steigt die Oberkante um 88 Pixel. **A** behält den ersten Bogen bei und stößt nach 1,16 s an. **B** misst den Freiraum neu. Nach 2,60 s erreichen die Füße den Zielpunkt. Die Grafik zeigt den Bildschirmabstand zwischen dem Bezugspunkt der Füße und der gewählten Griffstelle. Der Zehendruck wird getrennt gemessen.
+
+![A bleibt 420 Pixel vor dem Ziel hängen. B erreicht den Punkt nach 2,60 Sekunden.](crossing-clearance.svg)
+
+In beiden Richtungen bei 17, 25 und 60 Bildern pro Sekunde ergaben sich sechs blockierte Kontrollflüge und sechs Ankünfte mit der Aktualisierung. Die [Berechnung](src/CrossingClearance.cs) verteilt die fehlende Höhe auf die verbleibende horizontale Strecke. Horizontaler Verlauf, Griffziel und Flügelphase bleiben erhalten. Die Korrektur muss unter die Decke passen und in der verbleibenden Zeit erreichbar sein. Die Kontaktprüfung für Körper und Gliedmaßen bleibt aktiv.
+
+Eine weitere Reihe variiert Richtung, Flugart, Höhe, seitlichen Versatz und Meldezeitpunkt. Jede Zeile umfasst 120 künstliche Fälle. In der letzten Spalte greift weiterhin die bisherige Kontaktberechnung. Hier kann der Flug noch stocken.
+
+| Vergangene Flugzeit | Bereits frei | Nach Korrektur frei | Kontaktberechnung |
+|---:|---:|---:|---:|
+| 12 % | 28 | 68 | 24 |
+| 20 % | 28 | 52 | 40 |
+| 26 % | 28 | 44 | 48 |
+| 30 % | 28 | 40 | 52 |
+| 34 % | 36 | 28 | 56 |
+
+Jede akzeptierte Kurve wurde erneut in 2.000 Intervallen geprüft. Das [Zeitgedächtnis](src/TravelLearning.cs) lernt bei einem ohne Blockade abgeschlossenen Flug einmal aus dem gemessenen Restweg ab der ersten Korrektur. Wiederholte Meldungen zählen nicht als weitere Flüge. Die Schätzung bleibt von gewöhnlichen Flugzeiten getrennt und wählt kein Ziel. Nach der [Installation der Modelle](README.de.md) lässt sich der Versuch unter Windows mit `./build.ps1 -Test` wiederholen.
+
+Für eine eigene Zeitmessung spielten wir die gemessene Rückkehr nach rechts 64-mal in zwei Geschwindigkeiten ab. Dann hielten wir das Lernen an und prüften zwei neue Geschwindigkeiten auf derselben Bahn. Ab dem letzten Bild vor der Korrektur betrugen die vorhergesagten Zeiten bis zur Ausrichtung der Füße 1,913 und 2,147 Sekunden. Die ersten passenden Bilder kamen nach 1,918 und 2,152 Sekunden. Einmaliges und achtmaliges Lesen jedes Bildes ergab identische gespeicherte Werte und Vorhersagen. Die Übertragung auf eine andere Geometrie bleibt offen.
+
 ## Wenn derselbe Druck zurückkehrt
 
 Das Zeitfenster endet 32 ms nach dem ersten Impuls der Schaltzelle für Druckanstieg. Bei Dateneingang erhält eine Kopie des Fußes bis zu dieser Frist keinen weiteren Druck. Das Gewebe entspannt sich, Membranen setzen sich zurück und Signale unterwegs treffen ein. Jeder Fuß lernt das Gewicht dieser Schätzung aus abgeschlossenen Beobachtungen. Er unterscheidet Punktmessungen von Intervallmitteln und vorhandenen von fehlendem Druck bei Dateneingang. Bei Unterbrechung verfällt die offene Prognose. Die Kopie kann den Fuß nicht bewegen.

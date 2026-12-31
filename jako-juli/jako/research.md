@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Clearance after takeoff
+
+A moving body could enter a flight across the home rail or a return while the motor still used the space measured at launch. In the [paired WPF replay](tests/ChangingClearanceChecks.cs) both runs share the same destination, obstacle and clock. At 0.60 s the top edge rises by 88 pixels. **A** keeps the original arc and first meets the obstacle at 1.16 s. **B** updates the available space and reaches foot alignment at 2.60 s. The plot measures screen distance from the projected foot reference to the chosen grip. A toe pressure reading would be a separate measurement.
+
+![A ends 420 pixels short. B reaches the same point at 2.60 seconds.](crossing-clearance.svg)
+
+Both directions at 17, 25 and 60 frames per second gave six blocked controls and six arrivals with the update. The [clearance calculation](src/CrossingClearance.cs) spreads the missing height over the available horizontal run. It preserves horizontal travel, grip and wing phase. A correction must fit beneath ceilings and within the remaining travel budget. The body and articulated contact checks stay active.
+
+A separate grid varies direction, route, height, lateral offset and report time. Each row has 120 synthetic cases. The last column counts paths left to the existing contact solver. Those cases can still stall.
+
+| Fraction of flight elapsed | Already clear | Adjusted and clear | Left to contact solver |
+|---:|---:|---:|---:|
+| 12% | 28 | 68 | 24 |
+| 20% | 28 | 52 | 40 |
+| 26% | 28 | 44 | 48 |
+| 30% | 28 | 40 | 52 |
+| 34% | 36 | 28 | 56 |
+
+Each accepted curve passed a second sweep over 2,000 intervals. [Timing memory](src/TravelLearning.cs) learns once from the measured remainder of a completed, unobstructed correction. Repeated reports add no flights. The estimate is separate from ordinary flight timing and cannot select a destination. Run `./build.ps1 -Test` on Windows with the [models installed](README.md).
+
+For a separate timing check, we replayed the measured rightward return 64 times at two speeds. We then froze learning and tried two unseen speeds on the same path. From the last frame before correction, predicted times to foot alignment were 1.913 and 2.147 seconds. The first aligned frames arrived at 1.918 and 2.152 seconds. Reading each frame once or eight times yielded identical saved memory and predictions. Transfer to new geometry remains untested.
+
 ## When the same pressure comes back
 
 The forecast ends 32 ms after the first rising relay pulse. At delivery, a copy of the foot receives zero pressure until that deadline. Tissue relaxation, membrane resets and signals in transit still count. Each foot learns the weight of this estimate from completed errors, separately for point samples and interval means, and for pressure present or absent at delivery. An interruption discards the pending forecast. The copy cannot move the foot.

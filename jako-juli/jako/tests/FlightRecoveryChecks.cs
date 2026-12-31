@@ -3730,6 +3730,7 @@ namespace Tunek
             MeasuredRailChecks();
             ResidentContactChecks();
             ReboundChecks();
+            ChangingClearanceChecks();
             LoadedDishChecks();
             ResidentOverflightChecks();
             InterruptedWingbeat(-1,.74,25);InterruptedWingbeat(1,1.39,17);InterruptedWingbeat(-1,2.38,30);

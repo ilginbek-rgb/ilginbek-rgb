@@ -11,6 +11,10 @@ namespace Tunek
         public LandingTouch[] Touchdowns={new LandingTouch(),new LandingTouch()};
         public bool ShouldSerializeTouchdowns(){return Touchdowns.Any(t=>t.Contacts>0);}
         public FlightTiming Timing=new FlightTiming();
+        // Distances here start at a measured in-flight correction. These
+        // estimates never enter the choice of perch or the launch clock.
+        public FlightTiming CrossingTiming=new FlightTiming();
+        public bool ShouldSerializeCrossingTiming(){return CrossingTiming.Evidence.Any(x=>x>0);}
         public int[] Experience=new int[6];
         public double[] Seconds=new double[6],FatigueCost=new double[6],EnergyCost=new double[6];
         public int Active=-1,ExploreSite=-1;
@@ -89,6 +93,7 @@ namespace Tunek
             LastExplore=s.Time;
         }
         public bool Valid(){return Grips!=null&&Grips.Length==2&&Grips.All(g=>g!=null&&g.Valid())&&
+            CrossingTiming!=null&&CrossingTiming.Valid()&&
             Touchdowns!=null&&Touchdowns.Length==2&&Touchdowns.All(t=>t!=null&&t.Valid())&&
             ValidGrip(RestGrip)&&ValidGrip(GoalGrip)&&Timing!=null&&Timing.Valid()&&Motor!=null&&Motor.Valid()&&Active>=-1&&Active<6&&ExploreSite>=-1&&ExploreSite<5&&Experience!=null&&Experience.Length==6&&Experience.All(x=>x>=0&&x<=1000000)
             &&Seconds!=null&&Seconds.Length==6&&Seconds.All(x=>x>=0&&x<=60)&&FatigueCost!=null&&FatigueCost.Length==6&&FatigueCost.All(x=>x>=0&&x<=1)

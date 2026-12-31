@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31. Dezember 2026 · Weniger Platz nach dem Abflug
+
+Als das Hindernis höher wurde, hatte Jako den Ast bereits verlassen. Beim simulierten Rückflug mit 25 Bildern pro Sekunde blieb er mit der bisherigen Berechnung rund 420 Pixel vor dem Ziel hängen. Mit der neuen Messung erreichten seine Füße nach 2,60 Sekunden denselben gewählten Punkt. Der Flügelschlag behielt seine Phase.
+
+[Beide Flugbahnen und die Grenzen der Korrektur](research.de.md#freiraum-nach-dem-abflug). Die sechs Vergleiche liefen mit der Desktopgrafik und einem künstlichen Hindernis. Ein naher Vorbeiflug an Juli steht als Bestätigung noch aus.
+
 ## 30. Dezember 2026 · Was geschieht, wenn der Druck zurückkehrt?
 
 Der Fuß hatte den Kontakt schon verloren, doch [drei weitere Signale standen kurz bevor](biology.de.md#nach-dem-ende-des-drucks). Das öffentliche Modell von Jako rechnet jetzt mit einer Kopie des Gewebe- und Nervenzustands aus, was bei ausbleibendem Druck geschieht. Jeder Fuß lernt, wie stark diese Schätzung zählen soll.

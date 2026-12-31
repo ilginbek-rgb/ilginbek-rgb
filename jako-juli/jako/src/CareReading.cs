@@ -142,10 +142,14 @@ namespace Tunek
                 r.FootDetail+=string.Format(Tr,"\nSon uçuşta dal yer değiştirdi · İlk hedefe uzaklığın %5’e inmesi {0:0.000} sn sürdü."+
                     "\nBu ölçüm ayakların dala temas anını göstermez.",b.Room.LastShiftedNear.Value);
             if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Action==Act.Ucuyor){
+                if(b.Room.AdjustedCrossing)
+                    r.FootDetail+="\nGeçiş sırasında açıklık değişti. Uçuş yüksekliği aynı iniş noktası için yeniden hesaplandı.";
                 var remaining=b.Room.ApproachRemaining(t);
                 if(remaining>=.1){
                     r.FootContact+="\nHedefe yaklaşma tahmini · "+remaining.Value.ToString("0.0",Tr)+" sn kaldı";
-                    r.FootDetail+="\nGövdenin ilerleyişinden, kalan uzaklığın ilk mesafenin %5’ine ineceği an tahmin ediliyor.";
+                    r.FootDetail+=b.Room.AdjustedCrossing?
+                        "\nİlk düzeltmede kalan mesafenin %5’ine ne zaman ulaşılacağı tahmin ediliyor.":
+                        "\nGövdenin ilerleyişinden, kalan uzaklığın ilk mesafenin %5’ine ineceği an tahmin ediliyor.";
                 }
                 var alignment=b.Room.TouchdownRemaining(t);
                 if(alignment>=.1){

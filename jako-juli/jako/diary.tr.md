@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 31 Aralık 2026 · Kalkıştan sonra daralan geçit
+
+Jako daldan ayrıldıktan sonra engel yükseldi. Saniyede 25 karelik dönüş denemesinde eski hesapla hedefe yaklaşık 420 piksel kala takıldı. Yeni açıklık ölçümüyle ayakları 2,60 saniyede seçili noktaya ulaştı. Kanat vuruşu aynı evrede devam etti.
+
+[İki yolun grafiği ve düzeltmenin sınırları](research.tr.md#kalkıştan-sonra-açıklık). Altı karşılaştırmada masaüstü çizim motorunu ve yapay bir engeli kullandık. Juli ile yakın uçuşta sonucu henüz doğrulamadık.
+
 ## 30 Aralık 2026 · Basınç geri gelirse ne olur?
 
 Ayak daldan ayrılmıştı ama [üç sinyal daha göndermek üzereydi](biology.tr.md#basınç-kalktıktan-sonra). Jako'nun açık kaynak modeli artık basınç sıfır kalırsa ne olacağını doku ve sinirlerin o anki durumunun bir kopyası üzerinde hesaplıyor. Her ayak bu tahmine ne kadar güveneceğini ayrı öğreniyor.
