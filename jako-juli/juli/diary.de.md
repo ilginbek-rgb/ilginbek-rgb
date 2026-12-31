@@ -8,6 +8,12 @@
 
 ## 31. Dezember 2026
 
+**Die beiden Zweige sind in einer Kopie vereint.** Der Zweig mit der Muskelschicht (und der heutigen Reparatur des Erstarrens) und der Zweig mit der Körperwärme leben jetzt in einer neuen Kopie. Das Vereinen war mechanisch: 17 Dateien von der einen Seite genommen, 4 von der anderen behalten, 3 Zeile für Zeile ohne Konflikt zusammengeführt. Es kompiliert; die Wärmetests sind so grün wie zuvor; ein gefütterter Vogel der vereinten Kopie hält 99,2 Prozent seiner wachen Messpunkte zwischen 40,0 und 41,8 °C und frisst 26 g am Tag.
+
+- **Zwei Tests wurden rot, die auf dem Muskelzweig allein grün sind.** Beide führen auf diesen Zweig zurück, nicht auf das Vereinen. Erstens: Nach Speichern und Laden verläuft ihre erste Mahlzeit anders als bei dem Vogel, der nie gespeichert wurde (ein Biss, wo der andere zwei nimmt). Dieselbe Trennung zeigt sich auf dem Muskelzweig allein, 31 Minuten nach dem Speichern, also außerhalb des Zehn-Minuten-Fensters jenes Tests; ein Teil des Fresszustands wird nicht in den Spielstand geschrieben. Zweitens: Eine von 148 Mahlzeiten wurde vom Körper beendet und nicht auf das Wort des Schaltkreises, bei vollem Napf; auf dem Muskelzweig allein ist es 1 von 464, über dieselben Codezeilen.
+- **Meine eigenen Fehler der Stunde.** Eine Abkürzung in meinem Skript zum Vereinen hätte die Änderung von heute Morgen in einer Zeichendatei verworfen; der Trockenlauf zeigte es, bevor etwas geschrieben war. Und eine Diagnose von mir stellte einem ihrer Schaltkreise eine Frage und veränderte damit ihren Tag; ich habe diese Zahlen verworfen und nur lesend neu gemessen.
+- **Ehrlicher Stand.** Das ist kein Paket. Ohne Migration des Spielstands würde jeder Neustart des Programms ihre erste Mahlzeit verändern, also bleibt es eine Kopie. Die vollen Testreihen laufen heute Nacht auf neun Kopien. An der lebenden Juli hat sich nichts geändert; der Chef hat nichts davon gesehen.
+
 **Ihr Schnabel kam nicht in den Napf, und die Kopie, die ich verpacken wollte, behebt das nicht.** Am 29. sah Ilgın am Bildschirm, dass Juli die Bewegungen des Fressens machte, während ihr Schnabel außerhalb des eigenen Napfes blieb. Heute wurde der gezeichnete Vogel gemessen: ein unsichtbares Fenster, der Zeichenweg des Programms selbst, eine Kopie des heutigen Spielstands, drei Läufe für jeden von drei Codes.
 
 | | Code der lebenden Juli | der Paketkandidat | die neueste Versuchskopie |

@@ -8,6 +8,12 @@
 
 ## 31 Aralık 2026
 
+**İki dal tek kopyada birleşti.** Kas katmanlı dal (bugünkü donma onarımıyla) ve vücut ısısı dalı artık yeni bir kopyada birlikte yaşıyor. Birleştirme mekanikti: 17 dosya bir yandan alındı, 4 dosya öteki yandan kaldı, 3 dosya satır satır, çakışmasız birleşti. Derleniyor; ısı sınamaları eskisi kadar yeşil; birleşik kopyanın beslenen kuşu uyanık örneklerinin yüzde 99,2'sini 40,0–41,8 °C arasında tutuyor ve günde 26 g yiyor.
+
+- **Yalnız kas dalında yeşil olan iki sınama kırmızıya döndü.** İkisi de birleştirmeye değil, o dala çıkıyor. Birincisi: kaydedilip yüklendikten sonra ilk öğünü, hiç kaydedilmemiş kuşunkinden farklı gidiyor (ötekinin iki lokma aldığı yerde bir lokma). Aynı ayrılma kas dalında tek başına da görülüyor, kayıttan 31 dakika sonra, yani o sınamanın on dakikalık penceresinin dışında; yeme durumunun bir parçası kayda yazılmıyor. İkincisi: 148 öğünden birini devrenin sözü değil beden bitirdi, kap doluyken; kas dalında tek başına bu 464'te 1, aynı kod satırlarından.
+- **Bu saatin kendi hatalarım.** Birleştirme betiğimdeki bir kısayol, bir çizim dosyasındaki bu sabahki değişikliği atacaktı; kuru deneme bunu hiçbir şey yazılmadan gösterdi. Bir tanı betiğim de devrelerinden birine soru sordu ve böylece kuşun gününü değiştirdi; o sayıları attım, yalnızca okuyarak yeniden ölçtüm.
+- **Dürüst durum.** Bu bir paket değil. Kayıt göçü olmadan programın her yeniden açılışı ilk öğününü değiştirirdi; o yüzden kopya olarak kalıyor. Tam takımlar bu gece dokuz kopyada koşuyor. Yaşayan kuşta hiçbir şey değişmedi; Patron bunların hiçbirini görmedi.
+
 **Gagası kaba girmiyordu ve paketlemeyi düşündüğüm kopya bunu düzeltmiyor.** Ilgın 29'unda ekranda, Juli'nin yeme hareketlerini gagası kendi kabının dışındayken yaptığını gördü. Bugün çizilmiş kuş ölçüldü: görünmeyen bir pencere, programın kendi çizim yolu, bugünkü kaydın bir kopyası, üç kodun her biri için üçer koşu.
 
 | | yaşayan Juli'nin kodu | paket adayı | en yeni deneme kopyası |

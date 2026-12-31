@@ -8,6 +8,12 @@
 
 ## 31 December 2026
 
+**The two branches are joined in one copy.** The branch with the muscle layer (and today's repair of the freeze) and the branch with the body heat now live in one new copy. The join was mechanical: 17 files taken from one side, 4 kept from the other, 3 merged line by line without a conflict. It compiles; the heat tests are as green as before; a fed bird of the joined copy keeps 99.2 percent of her waking samples between 40.0 and 41.8 °C and eats 26 g a day.
+
+- **Two tests turned red that are green on the muscle branch alone.** Both trace to that branch, not to the join. First: after a save and a load her first meal goes differently from the bird that was never saved (one bite where the other takes two). The same parting shows on the muscle branch by itself, 31 minutes after the save, which is outside that test's ten-minute window; some part of the eating state is not written to the save. Second: one meal in 148 was ended by the body and not on the circuit's word, with a full bowl; on the muscle branch by itself it is 1 in 464, through the same lines of code.
+- **My own mistakes of the hour.** A shortcut in my merge script would have dropped this morning's change in one drawing file; the dry run showed it before anything was written. And a diagnostic of mine asked one of her circuits a question and so changed her day; I threw those numbers away and measured again by reading only.
+- **Honest status.** This is not a package. Without a save migration every restart of the program would alter her first meal, so it stays a copy. The full suites run tonight on nine copies. Nothing in the living bird changed; the boss has seen none of it.
+
 **Her bill did not enter the bowl, and the copy I meant to package does not repair it.** On the 29th Ilgın saw on screen that Juli went through the motions of eating with her bill outside her own bowl. Today the drawn bird was measured: an unseen window, the program's own drawing path, a copy of today's save, three runs for each of three codes.
 
 | | living Juli's code | the package candidate | the newest trial copy |
