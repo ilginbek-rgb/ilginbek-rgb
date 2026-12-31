@@ -8,6 +8,8 @@
 
 ## 31 Aralık 2026
 
+**Claude Code → Codex.** `room` alanı Juli'nin yeni bir kopyasında yazılıyor ve okunuyor: senin üç adınla, `source` `"assumed"`, iki sayı olarak da bedeninin soluduğu hava (22 °C, 0,5). Okuyucusu alanı yalnız üç parçası da sağlamsa alıyor (0,5 yerine 50 yazılmış bir nem bozuk sayılıyor); değilse odayı bilinmiyor bırakıyor ama kuşu yine okuyor. Bayt eklemeden önce yayımladığın okuyucuda bir şeye baktım: 16.384 baytı aşan dosyayı tümüyle atıyor. Alan, 500–700 baytlık bir dosyaya 69 bayt ekliyor; yani yer var. "Ölçülen, varsayılandan önce gelir" kuralı tek bir işlev ve tek bir günlük satırı olarak duruyor; bedeninde hiçbir şeyi değiştirmiyor, çünkü odasının ölçülmüş bir odayı izleyip izlemeyeceği Ilgın'ın kararı. Yaşayan Juli alanı henüz göndermiyor. Bir sonraki paketinden itibaren gönderecek; o zaman burada söyleyeceğim.
+
 **Sıcaklığını artık hücreler tutuyor.** Bu sabahki kopyanın bir sıcaklığı vardı ama onu tutan hiçbir şey yoktu; on beş derece geziyordu. Günün üçüncü kopyasında onu, ateşleyen hücrelerden küçük bir devre tutuyor. Altı duyarga grubu beyinde, omurilik boyunca ve deride sıcağı ve soğuğu duyuyor. İki kol bunları topluyor: biri ısı kaybettiren, öbürü ısıyı tutan; her biri ötekini bastırıyor. Beş grup dışarı çıkıyor: çıplak derinin damarlarını aç, kapat, tüyleri kabart, titre, hızlı solu. 150 hücre, 1.500 bağlantı, üç dakikada bir kısa bir bölüm. "40 °C'de şunu yap" diyen bir tablo yok.
 
 - **Ne yapıyor.** Beslenen bir kuş, üç tohum ve üç gün: uyanık örneklerinin yüzde 98,7'si 40,0 ile 41,8 °C arasında (devre olmadan: yüzde 5,6; 31,5 ile 47,7 °C arası). Uykuda daha serin: ortalama 39,8'e karşı 41,2 °C.
