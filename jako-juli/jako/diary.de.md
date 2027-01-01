@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiches Tempo, entgegengesetzte Richtungen
+
+Bei drei künstlichen Anflügen sank der Abstand um 80 Pixel pro Sekunde. Einer verlief geradeaus, die beiden anderen wichen in entgegengesetzte Richtungen ab. Ein [Vergleich der Bildschirmpositionen](research.de.md#gleiche-annäherung-trotz-richtungswechsel) machte den Unterschied sichtbar. In einem weiteren Fall ergaben sich zwei Pixel Abweichung allein durch Rundung. Die Beobachtung greift nicht in die Landung ein.
+
 ## 2. Januar 2027 · Was erholt sich zuerst?
 
 Nach dem Kontakt eines Ballens mit einem bewegten Ast konnten beide Energiespeicher voll sein, während einer Nervenendigung noch 46,7 % fehlten. Bei 20 simulierten Flügen [kehrte sich die Reihenfolge um](biology.de.md#voller-energiespeicher-und-eine-erschöpfte-endigung). Alle Endigungen hatten schon mindestens 95 % ihres Vorrats, lange bevor beide Speicher voll waren. Die Messungen an getrennten Kopien lassen Jakos Bewegungen unberührt.

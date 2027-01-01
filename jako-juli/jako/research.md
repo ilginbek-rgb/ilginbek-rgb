@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A turn hidden by the closing speed
+
+The gap fell from 6 to 4 pixels in 25 ms. In one approach the foot reference continued straight. In another it turned upward. In a third it turned downward. All three produced exactly the same [closing rate and shares](#which-end-of-the-gap-moved). What could tell them apart?
+
+The [observer](src/FlightTiming.cs) keeps the last two reports outside the circle marking the final 5% of the original flight distance. It measures the projected velocities of the foot reference and landing point separately. When the next report lands inside the circle, we compare both positions with where those velocities would have taken them over the actual interval. The table shows observed minus projected position in screen pixels. Positive values point right and down.
+
+| [Constructed approach](tests/ApproachResidualChecks.cs) | Closing rate | Foot horizontal | Foot vertical | Landing point, both axes |
+|---|---:|---:|---:|---:|
+| Straight | 80 px/s | 0 | 0 | 0 |
+| Upward | 80 px/s | +0.80 | −2.40 | 0 |
+| Downward | 80 px/s | +0.80 | +2.40 | 0 |
+
+In 648 isolated geometries we changed the two velocities independently after the forecast. We varied orientation and both intervals. In 144 cases equal changes cancelled in the relative position. In another 144, opposite changes doubled the relative deviation. A missing outside sample, a gap over 180 ms or an immediate return after an exit leaves the earlier two-point reading available without the extra comparison.
+
+**How much can rounding explain?** A point moving steadily through 91.5, 94.5 and 97.5 pixels at equal intervals can be reported at 92, 94 and 98 pixels. The first step now predicts 96. This alone gives a +2 pixel deviation. If each coordinate is rounded to the nearest pixel and the new interval is *r* times the previous one, the three errors enter with weights *r*, −(1 + *r*) and 1. The bound is 1 + *r* pixels per axis per point. We checked 576 combinations of endpoint errors. Subtracting two points can double the bound.
+
+**[Simulated landings](tests/RelativeApproachChecks.cs).** In all 72 eligible approaches the landing point had already stopped. The foot reference fell 0.473–0.634 pixels short of the constant-velocity projection horizontally. We saw no vertical deviation at this entry in these cases. This cannot rule out a jump elsewhere in a flight or a problem in the running application.
+
+The [panel](src/CareReading.cs) shows the comparison after landing, with a conditional rounding bound. [Bhagavatula and Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded motion and forces during peach-faced lovebird landings on a swinging perch. Our screen coordinates cannot establish contact force, claw grip or the cause of a turn. These measurements do not affect the route, timing memory or decisions.
+
 ## Which end of the gap moved?
 
 The [earlier flight clock](#when-the-perch-moves-after-the-forecast) measured entry into a circle around the original landing point. When a branch shifts, that circle can stay behind. The [observer](src/FlightTiming.cs) now also records the last pair of samples that went from outside to inside a circle centred on the updated landing point. Both radii are 5% of the original flight distance.

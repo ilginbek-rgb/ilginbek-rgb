@@ -237,13 +237,50 @@ namespace Tunek
             }
             last=now;actual=position;
         }
+        // The last outside interval supplies two velocities. Freeze them
+        // before the next report. The later clock selects the comparison
+        // time, but the new positions cannot refit either velocity.
+        internal struct OutsideMotion {
+            internal readonly double Seconds;
+            internal readonly Vector AnchorRate,GoalRate;
+            internal OutsideMotion(Vector anchor,Vector goal,double dt){
+                Seconds=dt;AnchorRate=anchor/dt;GoalRate=goal/dt;
+            }
+        }
+        internal struct ApproachResidual {
+            internal readonly double PriorSeconds,ExpectedGap,ObservedGap,UnitGridBound;
+            internal readonly Vector Anchor,Goal;
+            internal Vector Relative {get{return Anchor-Goal;}}
+            internal ApproachResidual(OutsideMotion prior,Vector before,Vector after,Vector anchor,Vector goal,double dt){
+                PriorSeconds=prior.Seconds;
+                // Conditional on rounding each position to the nearest
+                // pixel. Errors enter one coordinate with coefficients
+                // r, -(1+r), 1. This bound is per tracked point and axis.
+                UnitGridBound=1+dt/prior.Seconds;
+                Anchor=anchor-prior.AnchorRate*dt;
+                Goal=goal-prior.GoalRate*dt;
+                ExpectedGap=(before+(prior.GoalRate-prior.AnchorRate)*dt).Length;
+                ObservedGap=after.Length;
+            }
+            internal bool Valid {
+                get{
+                    return SensoryTrace.Finite(UnitGridBound)&&SensoryTrace.Finite(Anchor.LengthSquared)&&
+                        SensoryTrace.Finite(Goal.LengthSquared)&&
+                        SensoryTrace.Finite(Relative.LengthSquared)&&SensoryTrace.Finite(ExpectedGap)&&
+                        SensoryTrace.Finite(ObservedGap);
+                }
+            }
+        }
+
         // The two displayed endpoints bound an interval. A new report
         // can move the landing point while the bird stays still. Do not
         // infer a trajectory between reports or count a target shift as
         // a change in the bird's own velocity.
         internal struct NearChange {
             internal readonly double From,To,Anchor,Goal,Closing;
-            internal NearChange(double from,double to,Vector before,Vector after,Vector anchor,Vector goal,double dt){
+            internal readonly ApproachResidual? Residual;
+            internal NearChange(double from,double to,Vector before,Vector after,Vector anchor,Vector goal,double dt,
+                OutsideMotion? prior){
                 From=from;To=to;
                 double a=before.Length,b=after.Length;
                 // Difference of squared distances divided by a+b. This
@@ -252,6 +289,11 @@ namespace Tunek
                 Anchor=Vector.Multiply(projection,anchor)/dt;
                 Goal=-Vector.Multiply(projection,goal)/dt;
                 Closing=(a-b)/dt;
+                Residual=null;
+                if(prior.HasValue){
+                    var miss=new ApproachResidual(prior.Value,before,after,anchor,goal,dt);
+                    if(miss.Valid)Residual=miss;
+                }
             }
         }
 
@@ -262,6 +304,7 @@ namespace Tunek
             readonly string session;
             Point lastTarget;
             NearChange? relative;
+            OutsideMotion? prior;
             bool shifted,hasPose;
             internal MovingSupport(Point from,Point to,double scale,double now,string session){
                 this.session=session;lastTarget=to;
@@ -288,13 +331,21 @@ namespace Tunek
                 // The radius stays fixed at 5% of the takeoff distance.
                 // Require a sampled entry and continued proximity up to
                 // landing. A coarse jump can retain the original clock only.
-                if(trace.Radius(after.Length)>.05||!CameraTimeline.WithinGap(now,last,FineSampleGap))relative=null;
-                else if(hasPose&&trace.Radius(before.Length)>.05&&now-last>SensoryTrace.TimeTolerance){
+                bool outside=trace.Radius(after.Length)>.05;
+                bool fine=CameraTimeline.WithinGap(now,last,FineSampleGap);
+                bool approach=hasPose&&trace.Radius(before.Length)>.05&&now-last>SensoryTrace.TimeTolerance;
+                if(outside||!fine)relative=null;
+                else if(approach){
                     var change=new NearChange(last-trace.start,now-trace.start,before,after,
-                        position-anchor,currentTarget-lastTarget,now-last);
+                        position-anchor,currentTarget-lastTarget,now-last,prior);
                     if(change.To>change.From&&change.Closing>0&&SensoryTrace.Finite(change.Closing)&&
                         SensoryTrace.Finite(change.Anchor)&&SensoryTrace.Finite(change.Goal))relative=change;
                 }
+                // Require two consecutive outside reports. A departure
+                // from the circle cannot seed a prediction for re-entry.
+                prior=null;
+                if(outside&&fine&&approach)
+                    prior=new OutsideMotion(position-anchor,currentTarget-lastTarget,now-last);
                 hasPose=true;lastTarget=currentTarget;
             }
             internal double? TakeNear(Point finalTarget,double now,string currentSession,out NearChange? measured){

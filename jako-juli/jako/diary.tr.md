@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı hızda iki zıt dönüş
+
+Üç yapay yaklaşımda da mesafe saniyede 80 piksel azaldı. Birinde ayak izdüşümü düz ilerledi, diğer ikisinde zıt yönlere saptı. [Ekran konumlarını karşılaştırınca](research.tr.md#yaklaşma-hızının-gizlediği-dönüş) fark ortaya çıktı. Ayrı bir örnekte yalnızca yuvarlama iki piksel sapma yarattı. Gözlemci inişe müdahale etmiyor.
+
 ## 2 Ocak 2027 · Önce hangisi toparlanıyor?
 
 Tek parmak yastığı hareketli dala dokunduktan sonra iki enerji deposu da doluyken bir sinir ucunda hâlâ %46,7 açık olabiliyordu. Yirmi yapay uçuşta [sıra tersine döndü](biology.tr.md#enerji-deposu-dolunca-sinir-uçları-da-toparlanmış-oluyor-mu). Her iki depo dolmadan çok önce bütün sinir uçlarında kullanılabilir pay en az %95’e ulaşmıştı. Ölçümleri ayrı kopyalarda yaptık. Jako’nun hareketlerine dokunmadık.

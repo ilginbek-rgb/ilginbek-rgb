@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Annäherung trotz Richtungswechsel
+
+In 25 ms sank der Abstand von 6 auf 4 Pixel. Einmal bewegte sich der Bezugspunkt am Fuß geradeaus, einmal nach oben und einmal nach unten. Die [Annäherungsgeschwindigkeit und beide Beiträge](#welches-ende-des-abstands-bewegte-sich) waren jedes Mal gleich. Wie lassen sich diese Fälle unterscheiden?
+
+Die [Beobachtung](src/FlightTiming.cs) nutzt die letzten zwei Meldungen außerhalb des Kreises mit einem Radius von 5 % der ursprünglichen Flugstrecke. Sie bestimmt die Geschwindigkeiten von Fußbezugspunkt und Landeplatz getrennt. Liegt die nächste Meldung im Kreis, vergleichen wir beide Positionen mit der Fortschreibung dieser Geschwindigkeiten über das tatsächliche Zeitintervall. Die Tabelle zeigt die gemessene Position abzüglich der Vorhersage in Bildschirmpixeln. Positive Werte weisen nach rechts und unten.
+
+| [Konstruierter Anflug](tests/ApproachResidualChecks.cs) | Annäherung | Fuß horizontal | Fuß vertikal | Landeplatz, beide Achsen |
+|---|---:|---:|---:|---:|
+| Geradeaus | 80 px/s | 0 | 0 | 0 |
+| Nach oben | 80 px/s | +0,80 | −2,40 | 0 |
+| Nach unten | 80 px/s | +0,80 | +2,40 | 0 |
+
+In 648 getrennten Geometrien änderten wir beide Geschwindigkeiten nach der Vorhersage unabhängig voneinander. Wir variierten die Richtung und beide Zeitintervalle. In 144 Fällen hoben sich gleich große Änderungen in derselben Richtung in der Relativposition auf. In weiteren 144 Fällen verdoppelten entgegengesetzte Änderungen die relative Abweichung. Fehlt eine frühere Außenmessung, liegt sie über 180 ms zurück oder folgt der Wiedereintritt unmittelbar auf den Austritt, bleibt nur die Messung mit zwei Punkten.
+
+**Was kann die Rundung erklären?** Bei gleichmäßiger Bewegung können aus 91,5, 94,5 und 97,5 Pixeln die Werte 92, 94 und 98 werden. Aus dem ersten Schritt ergeben sich nun 96 als Vorhersage. Allein dadurch entstehen +2 Pixel Abweichung. Bei Rundung auf ganze Pixel und einem Verhältnis *r* von neuem zu altem Zeitintervall gehen die drei Fehler mit den Gewichten *r*, −(1 + *r*) und 1 ein. Die Grenze beträgt 1 + *r* Pixel je Achse und Punkt. Wir prüften 576 Kombinationen der Fehlergrenzen. Die Differenz zweier Punkte kann den Wert verdoppeln.
+
+**[Simulierte Landungen](tests/RelativeApproachChecks.cs).** In allen 72 auswertbaren Anflügen ruhte der Landeplatz bereits. Der Fußbezugspunkt blieb horizontal um 0,473–0,634 Pixel hinter der Vorhersage zurück. Vertikal sahen wir beim Eintritt in diesen Fällen keine Abweichung. Ein Sprung in einer anderen Flugphase oder ein Fehler in der laufenden Anwendung bleibt möglich.
+
+Die [Anzeige](src/CareReading.cs) nennt nach der Landung die Abweichungen und die mögliche Rundungsgrenze. [Bhagavatula und Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) erfassten Bewegung und Kräfte bei Landungen von Rosenköpfchen auf einer schwingenden Stange. Aus unseren Bildschirmkoordinaten lassen sich Kontaktkraft, Krallengriff und Ursache einer Drehung nicht ableiten. Flugbahn, Zeitgedächtnis und Entscheidungen bleiben unberührt.
+
 ## Welches Ende des Abstands bewegte sich?
 
 Die bisherige Zeitmessung bezog sich auf einen Kreis um den ursprünglichen Landepunkt. Verschiebt sich der Ast, kann der Kreis zurückbleiben. Die [neue Messung](src/FlightTiming.cs) erfasst zusätzlich das letzte Messpaar, bei dem der Bezugspunkt der Füße von außen in den Kreis um den aktualisierten Landepunkt gelangte. Beide Radien betragen 5 % der ursprünglichen Flugstrecke.

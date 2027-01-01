@@ -167,6 +167,14 @@ namespace Tunek
                         "\nGüncel iniş noktasına göre son %5’e giriş · {0:0.000}–{1:0.000} sn"+
                         "\nAralıkta ortalama yaklaşma {2:0.0} piksel/sn · Ayak izdüşümünün payı {3:+0.0;-0.0;0} · İniş noktasının payı {4:+0.0;-0.0;0}",
                         approach.From,approach.To,approach.Closing,approach.Anchor,approach.Goal);
+                    if(approach.Residual.HasValue){
+                        var miss=approach.Residual.Value;
+                        r.FootDetail+=string.Format(Tr,
+                            "\nÖnceki {0:0.#} ms boyunca ölçülen hız ve yöne göre sapma (sağa, aşağı · piksel)"+
+                            "\nAyak izdüşümü ({1:+0.00;-0.00;0} / {2:+0.00;-0.00;0}) · İniş noktası ({3:+0.00;-0.00;0} / {4:+0.00;-0.00;0})"+
+                            "\nKonumlar tam piksele yuvarlanırsa her değer yaklaşık ±{5:0.00} piksel değişebilir.",
+                            1000*miss.PriorSeconds,miss.Anchor.X,miss.Anchor.Y,miss.Goal.X,miss.Goal.Y,miss.UnitGridBound);
+                    }
                 }
                 r.FootDetail+="\nBu ölçüm ayakların dala temas anını göstermez.";
             }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same speed, opposite turns
+
+Three synthetic approaches closed the gap at 80 pixels per second. One stayed straight and the other two turned in opposite directions. [Comparing screen positions](research.md#a-turn-hidden-by-the-closing-speed) exposed the difference. We also found a case where rounding alone produced a two-pixel deviation. The observer never steers a landing.
+
 ## 2 January 2027 · Which recovers first?
 
 After a single pad touched a moving branch, both energy stores could be full while a nerve terminal still had a 46.7% deficit. On 20 simulated flights, the [order reversed](biology.md#a-full-reserve-and-a-depleted-terminal). Every terminal was within 5% of its resting supply well before both stores filled. These are measurements on separate copies. They leave Jako’s movements alone.

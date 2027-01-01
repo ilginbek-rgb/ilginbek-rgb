@@ -27,6 +27,7 @@ namespace Tunek
             double nearSpeed=0,reportSpeed=0,entry=0,localSpeed=0,exact=0;
             double relativeFrame=0,relativeSpeed=0;
             var priorGoal=goal;
+            Vector olderGap=new Vector(),expectedGap=new Vector(),measuredGap=new Vector();
             int chord=0;
             bool continued=false;
             var seed=b.Seed;var decision=b.Mind.Intention;
@@ -54,7 +55,12 @@ namespace Tunek
                 double gap=(pos-goal).Length,oldGap=(prior-priorGoal).Length;
                 if(oldGap>40&&gap<=40){
                     relativeFrame=age;relativeSpeed=40*(oldGap-gap);
+                    // This fixture has equal steps. Continue the previous
+                    // gap vector directly, independently of both speeds.
+                    expectedGap=2*(priorGoal-prior)-olderGap;
+                    measuredGap=goal-pos;
                 }
+                olderGap=priorGoal-prior;
                 priorGoal=goal;
                 // Independent bisection on the projected chord through the
                 // original 5% boundary, not the new distance to the perch.
@@ -93,6 +99,11 @@ namespace Tunek
             if(LastShiftedNear.HasValue!=LastRelativeApproach.HasValue)throw new Exception("Missing relative approach");
             if(LastRelativeApproach.HasValue){
                 var match=LastRelativeApproach.Value;
+                var residual=match.Residual.Value;
+                if(Math.Abs(residual.ExpectedGap-expectedGap.Length)>1e-8||
+                    Math.Abs(residual.ObservedGap-measuredGap.Length)>1e-8||
+                    (residual.Relative-(expectedGap-measuredGap)).Length>1e-8)
+                    throw new Exception("Prediction included a later sample");
                 if(Math.Abs(match.To-relativeFrame)>1e-10||Math.Abs(match.From-relativeFrame+.025)>1e-10||
                     Math.Abs(match.Closing-relativeSpeed)>1e-8||Math.Abs(match.Anchor-relativeSpeed)>1e-8||
                     Math.Abs(match.Goal)>1e-8)throw new Exception("Retimed support displacement");

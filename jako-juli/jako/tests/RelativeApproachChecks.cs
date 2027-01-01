@@ -6,6 +6,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void RelativeApproachChecks(){
+            ApproachResidualChecks();
             // Same change of gap in all five pairs. One point moves away
             // and another stays still. Mirror, rotate, rescale and translate
             // both points. No flight plan or bird is needed for this part.
@@ -29,6 +30,7 @@ namespace Tunek
                 var fixedTime=trace.TakeNear(moved,time+.35,"section",out sample);
                 if(!fixedTime.HasValue||!sample.HasValue)throw new Exception("Missing approach "+axis+" "+shift);
                 var r=sample.Value;
+                if(r.Residual.HasValue)throw new Exception("Launch used as a prior outside measurement");
                 if(Math.Abs(r.From-.3)>1e-9||Math.Abs(r.To-.325)>1e-9||
                     Math.Abs(r.Closing-50)>1e-5||Math.Abs(r.Anchor-40*(1.25+shift))>1e-5||
                     Math.Abs(r.Goal+40*shift)>1e-5||!NearToe(r.Anchor+r.Goal,r.Closing))
@@ -85,6 +87,7 @@ namespace Tunek
 
         static void RelativeRouteChecks(){
             int retained=0,outside=0,crossed=0;
+            double least=double.PositiveInfinity,most=0;
             foreach(int tick in new[]{40,60})foreach(int side in new[]{1,-1})
             foreach(bool depth in new[]{false,true})foreach(double speed in new[]{250,400,475})
             foreach(double shift in new[]{0,-.25,.25,1.5,1.51}){
@@ -97,6 +100,11 @@ namespace Tunek
                 }
                 retained++;
                 var r=sample.Value;
+                var miss=r.Residual.Value;
+                if(!NearToe(miss.PriorSeconds,.025)||miss.Goal.Length>1e-9||Math.Abs(miss.Anchor.Y)>1e-9||
+                    side*miss.Anchor.X>=0||miss.ExpectedGap>=miss.ObservedGap||miss.ObservedGap>40)
+                    throw new Exception("Unexpected deviation on the final approach");
+                least=Math.Min(least,miss.Relative.Length);most=Math.Max(most,miss.Relative.Length);
                 if(row[17]<r.From||row[17]>r.To)outside++;
                 if(speed==475&&!depth&&tick==40&&shift==1.5){
                     if(!NearToe(r.From,1.6)||!NearToe(r.To,1.625)||Math.Abs(r.Closing-243.55616074)>1e-6||
@@ -104,8 +112,10 @@ namespace Tunek
                     var stamp=new DateTime(2026,1,1);
                     Func<bool,string> read=fresh=>CareReading.Read(bird,stamp,new CareSignals(),fresh,false,stamp,0,false,false,stamp,0).FootDetail;
                     string detail=read(true);
-                    if(!detail.Contains("Ayak izdüşümünün payı")||detail!=read(true)||
-                        read(false).Contains("Ayak izdüşümünün payı"))throw new Exception("Relative panel");
+                    if(!detail.Contains("Ayak izdüşümünün payı")||detail!=read(true)||!detail.Contains("Önceki 25 ms")||
+                        !detail.Contains("±2,00 piksel")||
+                        read(false).Contains("Ayak izdüşümünün payı")||read(false).Contains("Önceki 25 ms"))
+                        throw new Exception("Relative panel");
                     bird.Room.Reset();
                     if(bird.Room.LastRelativeApproach.HasValue)throw new Exception("Stale relative approach");
                     crossed++;
@@ -113,6 +123,8 @@ namespace Tunek
             }
             Check(retained==72&&outside==2&&crossed==2,
                 "72 dal düzeltmesinin ikisinde ilk hedefe yaklaşma anı güncel iniş aralığının dışında kalıyor");
+            Check(Math.Abs(least-.47266055)<1e-7&&Math.Abs(most-.63415978)<1e-7,
+                "72 yaklaşmada ayak izdüşümü önceki hıza göre 0,473–0,634 piksel geride kalıyor, iniş noktası sabit");
         }
     }
 }

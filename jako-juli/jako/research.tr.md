@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yaklaşma hızının gizlediği dönüş
+
+Mesafe 25 ms içinde 6 pikselden 4 piksele düştü. Bir örnekte ayak izdüşümü düz ilerledi, birinde yukarı, diğerinde aşağı saptı. Üçünde de [yaklaşma hızı ve iki noktanın payları](#mesafe-hangi-uçtan-kapandı) aynıydı. Bunları nasıl ayırt edebiliriz?
+
+[Gözlemci](src/FlightTiming.cs) ilk uçuş mesafesinin %5’i kadar yarıçapı olan dairenin dışındaki son iki ölçümü kullanıyor. Ayak izdüşümüyle iniş noktasının hızını ve yönünü ayrı ayrı hesaplıyor. Sonraki ölçüm dairenin içindeyse geçen süre boyunca bu hız ve yön korunsaydı iki noktanın nerede olacağını hesaplıyor. Tablodaki sapma, ölçülen konumdan beklenen konumun çıkarılmasıyla bulunuyor. Pozitif değerler ekranda sağa ve aşağı yönü gösteriyor.
+
+| [Yapay yaklaşım](tests/ApproachResidualChecks.cs) | Yaklaşma hızı | Ayak yatay | Ayak dikey | İniş noktası, iki eksen |
+|---|---:|---:|---:|---:|
+| Düz | 80 piksel/sn | 0 | 0 | 0 |
+| Yukarı | 80 piksel/sn | +0,80 | −2,40 | 0 |
+| Aşağı | 80 piksel/sn | +0,80 | +2,40 | 0 |
+
+648 ayrı geometride tahminden sonra iki hızı birbirinden bağımsız değiştirdik. Yönü ve iki ölçüm aralığını da çeşitlendirdik. 144 örnekte aynı yöndeki eşit değişimler göreli konumda birbirini götürdü. Başka 144 örnekte zıt yönlü değişimler göreli sapmayı ikiye katladı. Önceki dış ölçüm eksikse, iki dış ölçüm arasında 180 ms’den fazla süre varsa veya daireden çıkar çıkmaz yeniden giriş görülürse yalnızca iki noktalı ölçüm korunuyor.
+
+**Yuvarlama ne kadar fark yaratabilir?** Eşit aralıklarla 91,5, 94,5 ve 97,5 pikselden geçen bir nokta 92, 94 ve 98 pikselde görünebilir. İlk adıma göre son konum 96 olmalıydı. Yalnızca yuvarlama +2 piksel sapma yarattı. Her konum en yakın tam piksele yuvarlanıyorsa ve yeni aralığın önceki aralığa oranı *r* ise üç hatanın katsayıları *r*, −(1 + *r*) ve 1 olur. Her noktanın her ekseninde sınır 1 + *r* pikseldir. Hata sınırlarının 576 birleşimini kontrol ettik. İki noktanın farkı alındığında sınır iki katına çıkabilir.
+
+**[Yapay inişlerde](tests/RelativeApproachChecks.cs)** karşılaştırmaya uygun 72 yaklaşımın tamamında iniş noktası önceden durmuştu. Ayak izdüşümü yatayda sabit hız tahmininin 0,473–0,634 piksel gerisinde kaldı. Bu örneklerde daireye girişte dikey sapma görülmedi. Bu sonuç, uçuşun başka bir aşamasında veya çalışan uygulamada sıçrama ihtimalini dışlamıyor.
+
+[Panel](src/CareReading.cs) inişten sonra sapmalarla olası yuvarlama payını gösteriyor. [Bhagavatula ve Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneğe konan sevda papağanlarında hareket ve kuvvet ölçtü. Ekran koordinatlarından temas kuvvetini, pençenin dalı nasıl kavradığını veya dönüşün nedenini belirleyemiyoruz. Bu ölçümler rotayı, zamanlama belleğini ve kararları etkilemiyor.
+
 ## Mesafe hangi uçtan kapandı?
 
 Önceki ölçüm, ilk iniş noktasının çevresindeki daireye giriş zamanını veriyordu. Dal kayınca bu daire geride kalabiliyor. [Yeni ölçüm](src/FlightTiming.cs) ayrıca ayakların referans noktasının güncel iniş noktasını çevreleyen daireye en son hangi iki gözlem arasında girdiğini kaydediyor. İki dairenin de yarıçapı başlangıçtaki uçuş mesafesinin %5’i.
