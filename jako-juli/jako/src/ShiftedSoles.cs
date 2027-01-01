@@ -105,15 +105,18 @@ namespace Tunek
 
         // Post-placement geometry only. Retain the solver's grip, body
         // transform, collision history and missing pressure observation.
+        internal bool MatchesHomePose(double now,Vector3D rendered){
+            if(lastPartsAt!=now||Abroad||Travelling||Blocked||rail==null||
+                !screenRight.HasValue||!screenUp.HasValue)return false;
+            var expected=screenRight.Value*Math.Round(displayed.X)-screenUp.Value*Math.Round(displayed.Y);
+            return (expected-rendered).LengthSquared<1e-16;
+        }
         internal bool FitHomeLegs(Bird b,BirdMotion pose,Vector3D rendered,Plumage rig){
             // A new, unconfirmed wing can touch the trunk while both legs
             // still clear it. Retest the already levelled grip against that
             // packet too. Uncertainty continues to suppress pressure.
-            if(Abroad||Travelling||Blocked||CanReachHome||gripShift==0||uncertainWingLoad&&gripHeight==0||
-                rail==null||b.Moving||b.Paused||!b.Vitals.Alive||rig.LegsFlexed||
-                !screenRight.HasValue||!screenUp.HasValue||lastPartsAt!=b.ObservationTime)return false;
-            var expected=screenRight.Value*Math.Round(displayed.X)-screenUp.Value*Math.Round(displayed.Y);
-            if(!((expected-rendered).LengthSquared<1e-16))return false;
+            if(CanReachHome||gripShift==0||uncertainWingLoad&&gripHeight==0||
+                b.Moving||b.Paused||!b.Vitals.Alive||rig.LegsFlexed||!MatchesHomePose(b.ObservationTime,rendered))return false;
             // Capture the original rigid comparison before any bone is replaced.
             SenseHomeShift(b,pose,rendered,rig);
             var barriers=Solids(true);

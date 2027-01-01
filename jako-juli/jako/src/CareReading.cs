@@ -127,10 +127,12 @@ namespace Tunek
             }
             var soles=b.Attention.Soles;
             bool measured=fresh&&!b.Paused&&b.Vitals.Alive&&soles.Current(t);
+            bool geometry=!measured&&fresh&&!b.Paused&&b.Vitals.Alive&&b.Attention.PadTouch.UnweighedAt(t).HasValue;
             r.FootContact=measured
                 ?"Yük taşıyan parmaklar  ·  Soldaki ayakta "+soles.BearingDigits(0)+"/4  ·  Sağdaki ayakta "+soles.BearingDigits(1)+"/4"
-                :"Ayak teması ölçülmedi";
-            r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
+                :geometry?"Ayak geometrisi ölçüldü · Yük bilinmiyor":"Ayak teması ölçülmedi";
+            r.FootDetail=geometry?"Her parmakta üç bölgenin dal yüzeyine göre konumu ölçülüyor.":
+                "Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
             if(fresh&&!b.Paused&&b.Vitals.Alive){
                 r.FootDetail+=NeckLine(b.Attention.Neck,t);
                 for(int i=0;i<2;i++)r.FootDetail+=HockLine(b.Attention.Hocks[i],t,i);
@@ -505,6 +507,16 @@ namespace Tunek
                 string.Format(Tr,"{0:0.#} ms içinde {1} sinapsa varış",1000*(part.LoadedAt.Value-part.ObservedAt),part.Arrivals);
         }
         internal static string PadOnsetLine(PadOnset touch,double now){
+            var skin=touch.UnweighedAt(now);
+            if(skin.HasValue){
+                string line=string.Format(Tr,"\nDal yüzeyiyle örtüşen yastık bölgeleri · sol {0}/12, sağ {1}/12. Basınç ölçülmedi.",
+                    ShiftedSoles.Count(skin.Value&((1<<GripMemory.Pads)-1)),ShiftedSoles.Count(skin.Value>>GripMemory.Pads));
+                var totals=touch.RecentSignals(now);
+                if(totals.HasValue)line+=string.Format(Tr,
+                    "\nSon 250 ms içinde iki ayağın deri sinyalleri · {0} duyusal atım, {1} sinapsa varış, {2} aktarma hücresi atımı.",
+                    totals.Value.Emissions,totals.Value.Arrivals,totals.Value.Relays);
+                return line;
+            }
             var sample=touch.Latest;
             if(!sample.HasValue||!(now>=sample.Value.At&&now-sample.Value.At<=30))return "";
             var p=sample.Value;

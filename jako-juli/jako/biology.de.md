@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Sichtbare Zehen bei unbekannter Last
+
+Nach einer [seitlichen Verschiebung](research.de.md#kürzeres-rutschen-auf-dem-eigenen-ast) kann das Modell die Zehen am Ast verorten, auch wenn sich die Kraft nicht bestimmen lässt. Bisher löschte diese Lücke die Hautsignale. Der [Hautschaltkreis](src/PadOnset.cs) erhält nun die Gewebereaktion und bereits unterwegs befindliche Impulse, solange sich die endgültige Haltung überprüfen lässt. Eine fehlende Druckmessung unterbricht weiterhin die Lernfolge für die Rückkehr der Last. Die [visuelle Zuordnung](src/FeatherRenderer.cs) nutzt die angepassten Fußpositionen zum Aufnahmezeitpunkt.
+
+Wir simulierten [dieselbe Flügelbewegung](tests/ShiftedSoleChecks.cs) mit zwei Verfahren. Beide passten die Füße an den Ast an. Nur eines prüfte die Reichweite der Beine vor der Wahl des Versatzes. Aus den sichtbaren Endpunkten der Glieder rekonstruierten wir alle 24 Ballenmitten in 14 Bildern im Abstand von 25 ms. Die Zählung umfasst die letzten 250 ms ab der ersten Korrektur. Jede Zeile steht für eine Simulation.
+
+| Platzierung und Skalierung | Hautimpulse gesendet / angekommen / weitergeleitet | Haut und Gelenke zusammen | Energie für vollständige Erholung (J/kg) | Gespeicherte Wärme am Ende (J/kg) | Wasseränderung am Ende (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Langer Versatz, 1× | 125 / 125 / 21 | 248 / 248 / 32 | 1,01333 | 0,91486 | −0,01632 |
+| Langer Versatz, 2× | 124 / 124 / 20 | 256 / 254 / 33 | 1,04067 | 0,93536 | −0,01632 |
+| Kurze Verschiebungen, 1× | 4 / 4 / 0 | 156 / 156 / 20 | 0,63733 | 0,63372 | −0,01589 |
+| Kurze Verschiebungen, 2× | 4 / 4 / 0 | 156 / 156 / 20 | 0,63733 | 0,63372 | −0,01589 |
+
+Bei den kürzeren Verschiebungen erreichten alle vier Hautimpulse die Synapsen, ohne eine Schaltzelle zum Feuern zu bringen. Die Gelenksignale lösten 20 Impulse in den Schaltzellen aus. Die Bewegung zwischen den Bildern bleibt unbekannt. Schon eine Korrektur innerhalb eines Bildes kann das Signal verändern.
+
+Die [separate Rechnung](tests/SkinBalanceChecks.cs) beginnt mit vollen Vorräten. Die Energie umfasst das vollständige Auffüllen für die gezählten Haut- und Gelenksignale. Wärme und Wasser enthalten den Grundumsatz einmal bis zum letzten Zeitschritt. Spätere Ankünfte und Muskelarbeit bleiben außen vor. [Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/), [Energie an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen unterschiedliche Messgrößen. Die [angenommenen Kosten und Verzögerungen](#ein-vorrat-für-den-gesamten-flug) sind für Graupapageien nicht kalibriert.
+
 ## Ein Vorrat für den gesamten Flug
 
 Ein einzelnes Fenster von 250 ms zeigt, was dieser Abschnitt bei vollen Speichern kosten würde. Bei acht solchen Rechnungen starten die Füße achtmal mit vollen Speichern. Die [fortlaufende Rechnung](src/SkinSeries.cs) übernimmt jetzt das Energiedefizit jedes Fußes und die noch ausstehende Verdunstung des Körpers. Überlappende Abfragen ergänzen nur neue Millisekunden. Bei einer Lücke, einem Sensorneustart oder unzureichendem Vorrat kann die Reihe nicht fortgesetzt werden. Die Rechnung läuft offline und kann keinen Flug stoppen.

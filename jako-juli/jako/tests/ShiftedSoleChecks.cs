@@ -181,11 +181,14 @@ namespace Tunek
             var flex=ProjectedShiftChecks(fresh(),anchor,folded,spread,sign,scale,true,true);
             Check(flex.Zip(rigid,(a,b)=>a!=b).Count(d=>d)==(sign>0?3:0),
                 "Aynı dokuz sahnede yalnız uzun kaymalar değişiyor · "+sign+" × "+scale);
-            if(sign>0)AdvancingWingChecks(fresh(),anchor,folded,spread,scale);
+            if(sign>0){
+                AdvancingWingChecks(fresh(),anchor,folded,spread,scale,false);
+                AdvancingWingChecks(fresh(),anchor,folded,spread,scale,true);
+            }
         }
 
         static void AdvancingWingChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
-            Func<int,int,NeighbourHabitat> spread,int scale){
+            Func<int,int,NeighbourHabitat> spread,int scale,bool articulated){
             scene.SetCamera(new Point3D(0,1.27,0),6.32,0,13);
             var b=Fresh();b.Action=Act.Dinleniyor;b.Station=b.Target=Place.Tunek;
             var room=b.Room;At(b,100);scene.Pose(b);
@@ -193,6 +196,7 @@ namespace Tunek
             var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
             room.SetRail(rail,null);
             var seed=b.Seed;var decision=b.Mind.Intention;
+            var replay=new PadOnset();var pads=b.Attention.PadTouch;
             for(int frame=0;frame<14;frame++){
                 At(b,100+frame*.025);
                 int extent=frame<5?38:frame<8?62:78;
@@ -203,26 +207,85 @@ namespace Tunek
                         anchor+(p.TopLeft-origin)*scale,anchor+(p.BottomRight-origin)*scale)).ToArray();
                     var bounds=regions.Aggregate(Rect.Empty,Rect.Union);
                     scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
-                    var delta=scene.PlaceBody(current,bounds,head);
+                    var delta=articulated?scene.PlaceBody(current,bounds,head):room.Position(current,bounds,head);
                     var shown=new Vector(Math.Round(delta.X),Math.Round(delta.Y));
-                    if(room.Blocked||shown!=new Vector((frame<3?0:frame<6?-26:-51)*scale,0))
+                    int dx=articulated?(frame<6?-26:-51)*scale:scale==1?-180:-381;
+                    if(room.Blocked||shown!=new Vector(frame<3?0:dx,0))
                         throw new Exception("Repeated obstruction lost the previous support height");
                     scene.ComposeLocal(shown/scale);
                 });
                 scene.SenseFeathers(b);
+                // Reconstruct from the installed visible segment endpoints
+                // and compare all 24 channels without consulting load.
+                double now=b.ObservationTime;
+                var depth=new double[24];
+                var eyes=scene.ReadEyes();
+                for(int i=0;i<24;i++){
+                    var leg=(Model3DGroup)rig.Children[1+i/12];
+                    var bone=leg.Children[2+5*(i%12/3)+i%3].Transform;
+                    var a=rig.Transform.Transform(bone.Transform(new Point3D()));
+                    var z=rig.Transform.Transform(bone.Transform(new Point3D(0,1,0)));
+                    depth[i]=PadOnset.Depth(a+.5*(z-a),i%3);
+                    if(i%3==0&&frame>=2){
+                        var palm=i<12?eyes.LeftPalm:eyes.RightPalm;
+                        if(!palm.HasValue||(palm.Value-a).Length>1e-10)
+                            throw new Exception("Visual grip and installed digit root disagree");
+                    }
+                }
+                replay.Observe(now,depth,null);
+                for(int i=0;i<24;i++){
+                    var p=pads.Read(i);var q=replay.Read(i);
+                    if(p.Sent!=q.Sent||p.Received!=q.Received||p.Relayed!=q.Relayed||p.Last!=q.Last||
+                        Math.Abs(p.Conductance-q.Conductance)>1e-10)throw new Exception("Skin signal disagrees with final bones");
+                }
+                if(pads.ElapsedMs!=25*frame||pads.Latest.HasValue||
+                    pads.UnweighedAt(now).HasValue!=(frame>=2)||b.Attention.ReturningLoad.Examples!=0)
+                    throw new Exception("Skin timing or pressure crossed an unknown load");
                 if(frame<3)continue;
                 // In particular, frame 5 has an unconfirmed wing at the
                 // trunk. Do not lose the old fit or infer a new load.
                 VerifyBarkPose(scene,rig);
                 var change=room.RecentRailShift(b.ObservationTime).Value;
-                if(!change.Level||change.Sequence!=(frame<6?1:2)||!change.Geometry.Value.Fitted||
+                if(change.Level!=articulated||change.Sequence!=(!articulated||frame<6?1:2)||!change.Geometry.Value.Fitted||
                     StandingClawDepth(rig)>0||b.Attention.Soles.Current(b.ObservationTime)||
                     b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
                     throw new Exception("Unstable support or inferred pressure after a second contact");
             }
+            ShiftSkinBalance(b,scale,articulated);
+            scene.ComposeLocal(new Vector());scene.SenseFeathers(b);
+            var stale=scene.ReadEyes();
+            if(pads.UnweighedAt(b.ObservationTime).HasValue||pads.ElapsedMs!=0||stale.LeftPalm.HasValue||stale.RightPalm.HasValue)
+                throw new Exception("Reused an unverified root transform");
             room.Reset();room.SetRail(rail,null);Vector held;
             Check(room.StationaryGrip(anchor,out held)&&held==new Vector(),
-                "İlerleyen kanat sınırında iki kayma, aradaki kare ve kanat ayrıldıktan sonraki tutuş · × "+scale);
+                "İlerleyen kanat sınırında ve kanat ayrıldıktan sonra tutuş ile deri sinyalleri · "+
+                (articulated?"esnek":"kontrol")+" × "+scale);
+        }
+
+        static void ShiftSkinBalance(Bird b,int scale,bool articulated){
+            double now=b.ObservationTime;
+            var pads=b.Attention.PadTouch;var hocks=b.Attention.Hocks;
+            var skin=SkinBill(pads,now);
+            var all=SkinBill(pads,now,40,hocks[0],hocks[1]);
+            var totals=pads.RecentSignals(now).Value;
+            var stamp=DateTime.UtcNow;
+            var panel=CareReading.Read(b,stamp,new CareSignals(),true,false,stamp,0,false,false,stamp,0);
+            var hidden=CareReading.Read(b,stamp,new CareSignals(),false,false,stamp,0,false,false,stamp,0);
+            if(!panel.FootContact.Contains("Yük bilinmiyor")||!panel.FootDetail.Contains("Basınç ölçülmedi")||
+                hidden.FootContact==panel.FootContact||hidden.FootDetail.Contains("iki ayağın deri sinyalleri"))
+                throw new Exception("Misleading or stale readout");
+            if(totals.Emissions!=skin.Signals.Emissions||totals.Arrivals!=skin.Signals.Arrivals||
+                totals.Relays!=skin.Signals.Relays||!CareReading.PadOnsetLine(pads,now).Contains("250 ms"))
+                throw new Exception("Different skin counts in the panel and balance");
+            double cost=SkinClosure(all);
+            Console.WriteLine("    Fitted skin x{0} bend {1} {2}/{3}/{4} combined {5}/{6}/{7} input {8:R} stored {9:R} water {10:R}",
+                scale,articulated,totals.Emissions,totals.Arrivals,totals.Relays,all.Signals.Emissions,
+                all.Signals.Arrivals,all.Signals.Relays,cost,all.Body.StoredJ,all.Body.WaterChangeMg);
+            if(totals.Emissions!=(articulated?4:scale==1?125:124)||totals.Arrivals!=totals.Emissions||
+                totals.Relays!=(articulated?0:scale==1?21:20)||all.Signals.Emissions!=(articulated?156:scale==1?248:256)||
+                all.Signals.Arrivals!=(articulated?156:scale==1?248:254)||all.Signals.Relays!=(articulated?20:scale==1?32:33)||
+                !NearToe(cost,(articulated?478:scale==1?760:780.5)/750))
+                throw new Exception("Unexpected sensory cost of displaced contact");
         }
 
         static Vector[] ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,

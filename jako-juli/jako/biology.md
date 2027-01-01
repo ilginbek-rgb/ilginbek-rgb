@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the toes are visible but the load is unknown
+
+After a [sideways shift](research.md#a-shorter-slide-on-the-home-branch), the model can locate each toe on the branch even when it cannot assign a force. Previously that gap erased the skin signals. The [skin circuit](src/PadOnset.cs) now keeps the tissue response and pulses already travelling to the synapses while the final pose remains verifiable. A missing pressure sample still breaks the sequence used to learn when load returns. The [visual record](src/FeatherRenderer.cs) uses the fitted palms at exposure time.
+
+We [replayed the same approaching wing](tests/ShiftedSoleChecks.cs) with two ways of placing the body. Both fitted the feet to the wood. Only one checked leg reach before choosing the displacement. We reconstructed all 24 pad centres from the visible link endpoints over 14 frames, 25 ms apart. The counts cover the final 250 ms, starting at the first correction. Each row represents one simulation.
+
+| Placement and scale | Skin emissions / arrivals / relay pulses | Skin and joints combined | Eventual input (J/kg) | Stored heat at the end (J/kg) | Water change at the end (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Long shift, 1× | 125 / 125 / 21 | 248 / 248 / 32 | 1.01333 | 0.91486 | −0.01632 |
+| Long shift, 2× | 124 / 124 / 20 | 256 / 254 / 33 | 1.04067 | 0.93536 | −0.01632 |
+| Short shifts, 1× | 4 / 4 / 0 | 156 / 156 / 20 | 0.63733 | 0.63372 | −0.01589 |
+| Short shifts, 2× | 4 / 4 / 0 | 156 / 156 / 20 | 0.63733 | 0.63372 | −0.01589 |
+
+With shorter shifts all four skin pulses reached their synapses without firing a skin relay. The leg joints still drove 20 relay pulses. Motion between frames is unknown. A correction in a single frame can itself change the signal.
+
+The [offline calculation](tests/SkinBalanceChecks.cs) starts this window with full reserves. Input includes eventual replenishment for the counted skin and joint events. Heat and water include the background once through the last tick. Later arrivals and muscle work are excluded. [Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/), [synaptic energy supply](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different measurements. The [assumed costs and delays](#one-reserve-across-a-flight) have no African grey calibration.
+
 ## One reserve across a flight
 
 An isolated 250 ms sample can tell us what that interval would cost with full reserves. Adding eight such samples quietly gives the feet eight fresh starts. The [continuous calculation](src/SkinSeries.cs) now carries each foot’s energy deficit and the body’s pending evaporation forward. Overlapping reads add only unseen milliseconds. A missing interval, restarted sensor or exhausted reserve prevents further accounting on that series. This calculation runs offline and cannot stop a flight.

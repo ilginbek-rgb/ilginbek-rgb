@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Vier Impulse an den Zehen
+
+Eine fehlende Druckmessung löschte bisher schon unterwegs befindliche Signale aus den Zehen. [Bei den kürzeren Verschiebungen](biology.de.md#sichtbare-zehen-bei-unbekannter-last) erreichten vier Hautimpulse ihre Synapsen. Keiner löste einen Impuls der Schaltzellen aus. Die Gelenkkanäle lösten zwanzig aus. Die Anzeige trennt die Lage der Zehen von der unbekannten Last.
+
 ## 1. Januar 2027 · Die Biegung unter den Füßen
 
 Als sich Flügel und Körper auf dem Bildschirm überdeckten, konnte die Neigung des Astes aus einer kleinen Korrektur einen langen Rutsch machen. [Die Vorprüfung beider Beine](research.de.md#kürzeres-rutschen-auf-dem-eigenen-ast) verkürzte alle sechs großen Verschiebungen in der Simulation. Die übrigen dreißig Positionen blieben gleich. Dabei saß der Vogel bereits auf dem Ast. Die Landung bleibt gesondert zu untersuchen.

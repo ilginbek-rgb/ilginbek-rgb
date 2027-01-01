@@ -35,6 +35,7 @@ namespace Tunek
         }
         static void PadOnsetChecks(){
             SkinBalanceChecks();
+            UnweighedChecks();
             int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;
@@ -85,6 +86,46 @@ namespace Tunek
             x[1]=double.NaN;s.Observe(.49,x,3);
             if(s.Latest.HasValue||s.Read(2).Sent!=0)throw new Exception("Invalid depth");
             Check(true,"İlk anda yük varsa, iki örtüşme aynı aralıktaysa veya arada veri eksikse temas sırası uydurulmuyor");
+        }
+        static void UnweighedChecks(){
+            var x=new double[24];var known=new PadOnset();var mixed=new PadOnset();
+            for(int i=0;i<=300;i++){
+                double now=i*.001;
+                x[0]=i>=20?.4:0;x[12]=i>=25?.3:0;
+                int bearing=i>=60?3:0;
+                known.Observe(now,x,bearing);
+                mixed.Observe(now,x,bearing);
+                if(i==32||i>=80){
+                    mixed.Observe(now,x,null);mixed.Observe(now,x,null);
+                    if(mixed.UnweighedAt(now)!=4097||mixed.Latest.HasValue||
+                        mixed.RecentSignals(now).HasValue!=(i>=250))throw new Exception("Invented load or incomplete skin clock");
+                }
+                if(i==60&&(!known.Latest.HasValue||mixed.Latest.HasValue))
+                    throw new Exception("Joined a load across an unknown interval");
+                if(i==100&&!CareReading.PadOnsetLine(mixed,now).Contains("sol 1/12, sağ 1/12"))
+                    throw new Exception("Geometry without load missing from panel");
+                for(int pad=0;pad<x.Length;pad++){
+                    var a=known.Read(pad);var b=mixed.Read(pad);
+                    if(a.Sent!=b.Sent||a.Received!=b.Received||a.Relayed!=b.Relayed||
+                        a.Last!=b.Last||a.Conductance!=b.Conductance)
+                        throw new Exception("Loss of pressure reset skin timing");
+                }
+            }
+            SameSkinAccount(SkinBill(known,.3),SkinBill(mixed,.3));
+            if(mixed.UnweighedAt(.426).HasValue||CareReading.PadOnsetLine(mixed,.426)!="")
+                throw new Exception("Stale skin reading");
+            Array.Clear(x,0,x.Length);mixed.Observe(.31,x,null);
+            if(mixed.UnweighedAt(.31)!=0)throw new Exception("Missing empty mask");
+            x[0]=x[12]=.4;mixed.Observe(.32,x,3);
+            if(mixed.Latest.HasValue||mixed.UnweighedAt(.32).HasValue)
+                throw new Exception("Unknown pressure armed the next onset");
+            Array.Clear(x,0,x.Length);mixed.Observe(.33,x,0);
+            x[0]=x[12]=.4;mixed.Observe(.34,x,null);mixed.Observe(.34,x,3);
+            if(!mixed.Latest.HasValue||mixed.Latest.Value.At!=.34||mixed.UnweighedAt(.34).HasValue)
+                throw new Exception("Same-time correction to a measured load");
+            mixed.Observe(.5,x,null);
+            Check(mixed.ElapsedMs==0&&mixed.Read(0).Sent==0&&!mixed.Latest.HasValue,
+                "Yük bilinmediğinde deri sinyalleri korunuyor, basınç dönüşü uydurulmuyor. Geometri de kesilirse iz sıfırlanıyor");
         }
         static void PadRoute(Bird b,PadOnset.Pair installed,PadTotals[] totals){
             var pose=new BirdMotion();var raw=new double[24];var depth=new double[24];

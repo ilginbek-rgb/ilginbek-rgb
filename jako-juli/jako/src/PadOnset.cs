@@ -71,6 +71,7 @@ namespace Tunek
             internal bool Armed;
             internal Pair Working;
             internal Pair? Complete;
+            internal int? Unweighed;
         }
         readonly double[] levels=new double[Pads];
         readonly Ending[] ends=new Ending[Pads];
@@ -80,6 +81,15 @@ namespace Tunek
         internal long ElapsedMs {get{return elapsed;}}
         internal long Generation {get;private set;}
         internal Pair? Latest {get{return current.Complete;}}
+        internal int? UnweighedAt(double now){
+            return now>=at&&now-at<=PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance?current.Unweighed:null;
+        }
+        internal HeatWaterBalance.SignalTotals? RecentSignals(double now){
+            if(!UnweighedAt(now).HasValue||elapsed<Window)return null;
+            var result=new HeatWaterBalance.SignalTotals();
+            for(int i=0;i<Window;i++)for(int side=0;side<2;side++)result.Add(Tick(i,side));
+            return result;
+        }
         internal StretchChannel Read(int pad){return ends[pad].Path;}
         internal void Clear(){
             if(double.IsNaN(at))return;
@@ -92,7 +102,11 @@ namespace Tunek
             int bearing=(soles.BearingDigits(0)>0?1:0)|(soles.BearingDigits(1)>0?2:0);
             Observe(now,levels,bearing);
         }
-        internal void Observe(double now,double[] input,int bearing){
+        internal void ObserveGeometry(double now,Plumage rig){
+            rig.HomePads(levels);
+            Observe(now,levels,null);
+        }
+        internal void Observe(double now,double[] input,int? bearing){
             if(!SensoryTrace.Finite(now)||input==null||input.Length!=Pads||bearing<0||bearing>3){Clear();return;}
             int mask=0;
             for(int i=0;i<Pads;i++){
@@ -122,7 +136,11 @@ namespace Tunek
                 ends[i].Held=input[i];
             }
             current=prior;
-            if(mask==0&&bearing==0){
+            // A fitted foot has a measured shape even when weight is
+            // unknown. Preserve the sensory clock and spikes in transit,
+            // but never join a pressure onset across that missing reading.
+            if(!bearing.HasValue)current=new Frame{Unweighed=mask};
+            else if(mask==0&&bearing==0){
                 current.Working=default(Pair);current.Armed=true;
                 current.Working.Left.ClearAt=current.Working.Right.ClearAt=now;
             }else if(current.Armed){
@@ -133,6 +151,7 @@ namespace Tunek
                     current.Complete=current.Working;current.Armed=false;
                 }
             }
+            if(bearing.HasValue)current.Unweighed=null;
             at=now;
         }
         bool ObserveSide(ref Onset side,double now,int offset,int mask,bool bearing){

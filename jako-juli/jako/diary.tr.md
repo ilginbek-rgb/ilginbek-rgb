@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Parmaklardan dört atım
+
+Basınç ölçümü kesildiğinde parmaklardan yola çıkmış sinyaller de siliniyordu. [Kısa kaymaların benzetiminde](biology.tr.md#parmakların-yeri-biliniyor-yük-bilinmiyor) dört deri atımı sinapslara ulaştı. Hiçbiri aktarma hücresini ateşlemedi. Eklem kanalları ise 20 aktarma atımı üretti. Panel artık parmakların yerinin bilindiğini ve yükün ölçülemediğini ayrı ayrı gösteriyor.
+
 ## 1 Ocak 2027 · İki ayağın altındaki eğim
 
 Ekranda kanatla gövde örtüşünce dalın eğimi küçük bir düzeltmeyi uzun bir kaymaya dönüştürebiliyordu. [İki bacağın erişimini önceden hesaplayınca](research.tr.md#kendi-dalında-daha-kısa-kayma) benzetimdeki altı uzun kaymanın tümü kısaldı. Diğer otuz konum aynı kaldı. Bu incelemede kuş zaten daldaydı. Uçarken dala nasıl konduğu ayrı bir soru.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Four pulses at the toes
+
+A gap in the pressure reading used to erase signals already travelling from the toes. [In the shorter shifts](biology.md#when-the-toes-are-visible-but-the-load-is-unknown), four skin pulses reached their synapses. None triggered a relay pulse. The joint channels produced twenty. The panel now distinguishes the position of the toes from the unknown load.
+
 ## 1 January 2027 · The bend under both feet
 
 When a wing pressed into the projected body, the slope of the branch could turn a small correction into a long slide. [Checking both legs first](research.md#a-shorter-slide-on-the-home-branch) shortened all six large shifts in the simulation. The other thirty positions stayed the same. This covers a bird already on the branch. A landing is a separate question.

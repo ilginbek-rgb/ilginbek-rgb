@@ -29,6 +29,7 @@ namespace Tunek
         Vector3D billDelta;
         double neckBaseError,poseAt=double.NaN;
         string poseOwner;
+        Vector3D? unweighedPose;
         internal double VocalOpening;
         Rect[] parts;
         readonly Rect[] surfaces=new Rect[ContactSweep.Count];
@@ -117,10 +118,13 @@ namespace Tunek
             // Placement can load the neck, change support and translate the whole rig.
             // Commit one contact sample after all three transforms are final.
             bool fitted=false;
+            unweighedPose=null;
             if(place!=null){
                 place(s);
                 var shift=new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ);
                 fitted=s.Room.FitHomeLegs(s,motion,shift,bird);
+                if(fitted||s.Room.UncertainHomeLoad&&s.Room.MatchesHomePose(t,shift))
+                    unweighedPose=shift;
                 if(fitted)parts=null;
             }
             furniture.UpdatePlaced(s,motion,bird.SceneHook,localPosition.OffsetX,fitted);
@@ -180,13 +184,17 @@ namespace Tunek
             if(s.Paused||!s.Vitals.Alive||s.Moving||s.Room.Travelling||s.Room.Abroad||
                 neckPeer==null||s.Room.Peer!=neckPeer||neckView!=lens.LookDirection)s.Attention.Neck.Clear();
             else s.Attention.Neck.Observe(poseAt,neckPeer.Session,neckView,neckOffset,neckConstrained);
-            if(!bird.LegsFlexed)
-                s.Room.SenseHomeShift(s,motion,new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ),bird);
+            var rendered=new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ);
+            if(!bird.LegsFlexed)s.Room.SenseHomeShift(s,motion,rendered,bird);
             s.Attention.Soles.Observe(s,motion);
             var shift=s.Room.RecentRailShift(poseAt);
-            if(s.Room.UncertainHomeLoad||shift.HasValue&&shift.Value.At==poseAt){
+            if(unweighedPose.HasValue||s.Room.UncertainHomeLoad||shift.HasValue&&shift.Value.At==poseAt){
                 s.Attention.ReturningLoad.Interrupt();
-                s.Attention.PadTouch.Clear();
+                if(unweighedPose==rendered&&s.Room.MatchesHomePose(poseAt,rendered)&&
+                    !s.Paused&&s.Vitals.Alive&&!s.Moving&&!motion.Crossing&&!bird.LegsFlexed&&
+                    motion.Feet[0].RemoteWeight==0&&motion.Feet[1].RemoteWeight==0)
+                    s.Attention.PadTouch.ObserveGeometry(poseAt,bird);
+                else s.Attention.PadTouch.Clear();
             }else{
                 s.Attention.ReturningLoad.Observe(poseAt,s.Attention.Hocks,s.Attention.Soles);
                 if(s.Room.CanReachHome&&!motion.Crossing&&motion.Feet[0].RemoteWeight==0&&motion.Feet[1].RemoteWeight==0)
@@ -215,8 +223,14 @@ namespace Tunek
         internal EyePose ReadEyes(){
             var shift=new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ);
             var sample=bird.Eyes(shift);sample.Shift=shift;
-            if(!bird.LegsFlexed&&motion.Feet[0].Lift==0&&motion.Feet[0].Grip>=.99)sample.LeftPalm=motion.Feet[0].Palm;
-            if(!bird.LegsFlexed&&motion.Feet[1].Lift==0&&motion.Feet[1].Grip>=.99)sample.RightPalm=motion.Feet[1].Palm;
+            // Delayed colour matching must refer to the same location on
+            // the wood as the pads, even after the hips have shifted.
+            if(!bird.LegsFlexed&&(!unweighedPose.HasValue||unweighedPose==shift)){
+                if(motion.Feet[0].Lift==0&&motion.Feet[0].Grip>=.99)
+                    sample.LeftPalm=unweighedPose.HasValue?bird.HomePalm(0):motion.Feet[0].Palm;
+                if(motion.Feet[1].Lift==0&&motion.Feet[1].Grip>=.99)
+                    sample.RightPalm=unweighedPose.HasValue?bird.HomePalm(1):motion.Feet[1].Palm;
+            }
             var toward=-lens.LookDirection;toward.Normalize();
             var axis=Vector3D.CrossProduct(lens.UpDirection,toward);axis.Normalize();
             sample.SetProjection(axis,toward,PerchSurface.Surface(0,0));

@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmakların yeri biliniyor, yük bilinmiyor
+
+[Yana kaymadan](research.tr.md#kendi-dalında-daha-kısa-kayma) sonra model, ayağın ne kadar kuvvet uyguladığını ölçemese de parmakların daldaki yerini belirleyebiliyor. Önceden yük ölçümü eksikse deri sinyalleri de siliniyordu. Artık son duruş doğrulanabildiği sürece [deri devresi](src/PadOnset.cs) doku tepkisini ve sinapslara doğru yola çıkmış atımları koruyor. Basınç ölçümü eksildiğinde yükün geri dönüşünü öğrenen dizi yine kesiliyor. [Görsel eşleştirme](src/FeatherRenderer.cs) kare alınırken ayakların dal üzerindeki son konumlarını kullanıyor.
+
+[Aynı kanat hareketini](tests/ShiftedSoleChecks.cs) iki farklı yerleşim hesabıyla inceledik. İkisi de ayakları dala uyarladı. Yalnız biri kayma mesafesini belirlemeden önce bacakların erişimini kontrol etti. 25 ms arayla alınan 14 karede, parmak eklemlerinin görünen uçlarından 24 yastık bölgesinin merkezini yeniden hesapladık. Sayımlar ilk düzeltmeyle başlayan son 250 ms’yi kapsıyor. Her satır tek bir benzetim.
+
+| Yerleşim ve ölçek | Deriden çıkan / sinapsa varan / aktarma hücresinden çıkan atımlar | Deri ve eklemler birlikte | Tam yenilenme için enerji (J/kg) | Son anda depolanan ısı (J/kg) | Son andaki su değişimi (mg/kg) |
+|---|---:|---:|---:|---:|---:|
+| Uzun kayma, 1× | 125 / 125 / 21 | 248 / 248 / 32 | 1,01333 | 0,91486 | −0,01632 |
+| Uzun kayma, 2× | 124 / 124 / 20 | 256 / 254 / 33 | 1,04067 | 0,93536 | −0,01632 |
+| Kısa kaymalar, 1× | 4 / 4 / 0 | 156 / 156 / 20 | 0,63733 | 0,63372 | −0,01589 |
+| Kısa kaymalar, 2× | 4 / 4 / 0 | 156 / 156 / 20 | 0,63733 | 0,63372 | −0,01589 |
+
+Kısa kaymalarda deriden çıkan dört atım da sinapslara ulaştı. Deri devresindeki aktarma hücreleri ateşlenmedi. Bacak eklemlerinden gelen sinyaller ise 20 aktarma atımı üretti. Kare aralarındaki hareketi bilmiyoruz. Tek karede yapılan düzeltme bile sinyali değiştirebilir.
+
+[Çevrimdışı hesap](tests/SkinBalanceChecks.cs) bu aralığa dolu enerji depolarıyla başlıyor. Enerji sütunu sayılan deri ve eklem sinyalleri için depoları tamamen doldurma maliyetini kapsıyor. Isı ve su hesabına son ana kadarki temel metabolizma bir kez giriyor. Daha sonra ulaşan sinyaller ve kasların yaptığı iş hesaba katılmıyor. [Pasifik papağancıklarının inişi](https://pubmed.ncbi.nlm.nih.gov/31385573/), [sinapslara enerji sağlanması](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçümlere dayanıyor. [Maliyet ve gecikme varsayımları](#uçuş-boyunca-tek-enerji-hesabı) Afrika grisi verileriyle kalibre edilmedi.
+
 ## Uçuş boyunca tek enerji hesabı
 
 Tek bir 250 ms’lik aralık, başlangıçta depolar doluysa o sürenin maliyetini verir. Bu hesabı sekiz kez ayrı ayrı yapınca ayaklar her defasında dolu depoyla başlıyor. [Kesintisiz hesap](src/SkinSeries.cs) artık her ayağın enerji açığını ve vücudun henüz buharlaştırmadığı suyu sonraki aralığa taşıyor. Örtüşen okumalarda yalnızca yeni milisaniyeler ekleniyor. Arada veri kaybı, sensörün yeniden başlaması veya yetersiz rezerv varsa o dizi sürdürülemiyor. Çevrimdışı çalışan bu hesap uçuşu durduramaz.
