@@ -14,7 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Eine durchgehende Kralle
+
+Bisher lief die Kralle schon in der Mitte spitz zu und wurde dann wieder breiter. [Beide Teile](src/Plumage.cs) teilen sich jetzt am Knick einen Ring. Der Desktop, der visuelle Eingang und die gemeinsame 3D-Szene verwenden dasselbe Profil. Zehenbahnen und Druckberechnung blieben unverändert.
+
+Wir prüften jeden Fuß an [119 Stellen des eigenen Astes](tests/ClawProfileChecks.cs) mit jeweils drei Griffstärken. Jede Zeile zählt Stellungen eines Fußes, in denen mindestens eine der vier Krallen das Kriterium erfüllte.
+
+| 714 statische Stellungen | [Bisheriges Profil](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako) | Durchgehendes Profil |
+|---|---:|---:|
+| Ein Dreieck der Kralle durchstößt die gezeichnete Rinde | 209 | 0 |
+| Ein Eckpunkt der Kralle liegt innerhalb der berechneten Oberfläche | 225 | 0 |
+
+Weitere 130 Stichproben erfassen das Öffnen und Schließen der Zehen an geneigten Ästen. Die Gelenkzentren und die Ränder der Naht stimmen bis auf weniger als 10⁻¹² Modelleinheiten überein. Kontakte in derselben Ebene und die Zeit zwischen den Stichproben sind damit nicht abgedeckt.
+
+**Die seitliche Verschiebung bleibt offen.** Bei [239 verschobenen Haltungen mit ausreichender Reichweite beider Beine](tests/BarkReachChecks.cs) lag in 214 Fällen noch ein Krallenpunkt im Holz. Erst als wir Kopien beider Füße einzeln an die Rinde anpassten, sank die Zahl auf null. Diese Rechnung versetzt Jako nicht.
+
+[Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) gaben den Anstoß, Zehen und Krallen beim Kontakt zu untersuchen. Die Form beruht auf Modellannahmen. Uns fehlen entsprechende Messungen an Graupapageien.
+
 ## Reichen beide Beine bis zum Ast?
+
+Die folgenden Ergebnisse beziehen sich auf das [frühere Krallenprofil](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako).
 
 Zehen können auf beiden Seiten des Astes liegen, obwohl das Bein dafür zu kurz wäre. Die [neue Reichweitenberechnung](src/BarkReach.cs) hält die dargestellten Hüften und die seitliche Position beider Füße fest. Sie berechnet die Zehen an Kopien der Füße mit Höhe, Tiefe und Radius der örtlichen Rinde neu. Erst wenn beide Beinsegmente ihre Länge behalten, prüft sie möglichen Druck an gegenüberliegenden Zehen. Die Anzeige trennt die Schätzung von der dargestellten Haltung. Bei fehlender Messung erhält das sensorische Netz keinen neuen Kontaktbeleg.
 

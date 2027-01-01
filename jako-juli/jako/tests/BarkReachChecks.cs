@@ -40,7 +40,7 @@ namespace Tunek
 
             // Different angles and offsets from the incoming-wing replay.
             // This grid samples the modelled branch directly, with no peer.
-            int cases=0,single=0,paired=0,oldDeep=0,remaining=0,lessDepth=0,cut=0;
+            int cases=0,single=0,paired=0,oldDeep=0,remaining=0,lessDepth=0,cut=0,initiallyInside=0;
             double maximum=0,maximumFit=0;
             var leg=new LegRig();
             foreach(Place station in Enum.GetValues(typeof(Place)))foreach(int elevation in new[]{9,17,25,33,41})
@@ -80,6 +80,7 @@ namespace Tunek
                 paired++;
                 if(beyond)cut++;
                 maximum=Math.Max(maximum,before);maximumFit=Math.Max(maximumFit,after);
+                if(before>0)initiallyInside++;
                 if(before>FootPose.TipPad)oldDeep++;
                 if(after>0)remaining++;
                 if(after<before)lessDepth++;
@@ -88,8 +89,9 @@ namespace Tunek
                 paired,single,maximum,maximumFit,oldDeep,remaining,lessDepth);
             Check(cases==250&&paired==239&&single==11&&cut==5,
                 "Beş konumda 250 geometri · yalnız tek bacağın eriştiği örnekler çift ayak desteğinden ayrılıyor");
-            Check(lessDepth>paired*.95&&oldDeep>0&&maximumFit<FootPose.TipPad&&remaining>0,
-                "Tırnak ağı ahşabın içine daha az girse de bütün kesişmeler ortadan kalkmıyor");
+            // Cases with zero intrusion at both placements cannot improve.
+            Check(lessDepth==initiallyInside&&oldDeep>0&&maximumFit==0&&remaining==0,
+                "İki ayağın eriştiği örneklerde yerel kabuğa uyan tırnak köşeleri yüzeyin dışında kalıyor");
         }
     }
 }

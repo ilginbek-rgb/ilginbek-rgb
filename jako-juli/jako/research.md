@@ -14,7 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One continuous claw
+
+The old claw narrowed to a point halfway along its length, then widened again. [The two pieces](src/Plumage.cs) now share a ring at the bend. The same taper appears in the desktop view, the visual input and the shared 3D scene. The toe paths and pressure signals keep their existing definitions.
+
+We checked [119 positions on the home branch](tests/ClawProfileChecks.cs) with each foot at three grip settings. Each row counts single-foot poses with at least one hit among the four claws.
+
+| 714 static poses | [Earlier profile](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako) | Joined profile |
+|---|---:|---:|
+| A claw triangle crosses the drawn bark | 209 | 0 |
+| A claw vertex lies inside the mathematical surface | 225 | 0 |
+
+Another 130 samples cover opening and closing over sloped supports. The joint centres and the two edges of the seam agree within 10⁻¹² model units. These checks do not cover coplanar contact or every instant between samples.
+
+**Sideways displacement is still an open problem.** In [239 shifted poses with both legs in reach](tests/BarkReachChecks.cs), 214 still had a claw vertex inside the wood. That count fell to zero only on copies fitted separately to the bark. The calculation does not reposition Jako.
+
+[Pacific parrotlet landing data](https://pubmed.ncbi.nlm.nih.gov/31385573/) motivate examining the toes and claws at contact. We chose the taper for this model. Its dimensions have not been measured in African greys.
+
 ## Can both legs reach the wood?
+
+The results below refer to the [earlier claw profile](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako).
 
 Two toes can appear to straddle the branch even when the leg would have to stretch beyond its length. [The reach estimate](src/BarkReach.cs) keeps the rendered hips and the lateral position of each foot fixed. It rebuilds the toes on copies at the local bark height, depth and radius. Both leg segments must keep their lengths. Only then do we check for possible pressure on opposing toes. The panel separates this estimate from the observed pose. A missing measurement still provides no evidence to the sensory network.
 

@@ -43,6 +43,7 @@ namespace Tunek
             ContactShadowAtEnds();
             LegFoldChecks();
             var leg=new LegRig();
+            ClawProfileChecks();
             DigitProfileChecks(leg);
             var foot=new FootPose{X=.18,RemoteX=.18,RemoteWeight=1,RemoteRadius=.085,Grip=1};
             var hip=foot.Palm+new Vector3D(.02,.23,.015);
@@ -91,7 +92,7 @@ namespace Tunek
         }
         static void DigitProfileChecks(LegRig leg){
             int cases=0;
-            foreach(int bone in new[]{2,5}){
+            foreach(int bone in new[]{2,5,6}){
                 var whole=(MeshGeometry3D)((GeometryModel3D)leg.FullShape.Children[bone]).Geometry;
                 int sides=bone==2?12:10,stride=sides+1;
                 var rings=whole.Positions.Where((p,i)=>i%stride==0).Select(p=>p.Y).ToArray();

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Where the claw bent
+
+A close look at the foot revealed a second point halfway along each claw. We joined the two pieces. In [714 static foot poses](research.md#one-continuous-claw), the number that cut through the drawn branch fell from 209 to zero. Moving the whole body sideways can still put a claw inside the wood. We left the bird’s choices and motion alone.
+
 ## 1 January 2027 · When one leg falls short
 
 We kept the hips still and checked whether each foot could reach the curved branch. In [11 of 250 new positions](research.md#can-both-legs-reach-the-wood), only one leg could reach. Even when both reached, the rigid claws still intersected the bark slightly. The panel now distinguishes potential reach from rendered contact.

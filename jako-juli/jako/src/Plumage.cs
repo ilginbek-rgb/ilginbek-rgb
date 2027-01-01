@@ -406,7 +406,11 @@ namespace Tunek
     {
         static readonly Material scales=Texture("Foot",.08),horn=ColorMaterial("#383634",.32),joints=Texture("Foot",.06);
         static readonly MeshGeometry3D shaft=Lathe(new double[,]{{.58,0},{.91,.08},{.84,.22},{.90,.26},{.77,.44},{.84,.48},{.72,.72},{.78,.76},{.59,.98},{.44,1}},12);
-        static readonly MeshGeometry3D claw=Lathe(new double[,]{{.72,0},{.77,.15},{.55,.47},{.24,.80},{.025,1}},10);
+        // A single horn profile across two links. Radii are relative to
+        // the last soft segment. The root starts at its final ring size.
+        const double BendRadius=.28;
+        static readonly MeshGeometry3D nailBase=Lathe(new double[,]{{.44,0},{.435,.15},{.405,.47},{.35,.80},{BendRadius,1}},10);
+        static readonly MeshGeometry3D nailTip=Lathe(new double[,]{{BendRadius,0},{.25,.15},{.17,.47},{.07,.80},{.012,1}},10);
         public readonly Model3DGroup Root=new Model3DGroup();
         internal readonly Model3DGroup FullShape=new Model3DGroup();
         readonly MatrixTransform3D[] bones=new MatrixTransform3D[2+4*5];
@@ -415,7 +419,8 @@ namespace Tunek
         public LegRig(){
             for(int i=0;i<bones.Length;i++){
                 bool nail=i>=2&&(i-2)%5>=3;bones[i]=new MatrixTransform3D();var mat=nail?horn:i<2?scales:joints;
-                var whole=new GeometryModel3D(nail?claw:shaft,mat){BackMaterial=mat,Transform=bones[i]};
+                var mesh=!nail?shaft:(i-2)%5==3?nailBase:nailTip;
+                var whole=new GeometryModel3D(mesh,mat){BackMaterial=mat,Transform=bones[i]};
                 FullShape.Children.Add(whole);
                 Root.Children.Add(new GeometryModel3D(whole.Geometry,mat){BackMaterial=mat,Transform=bones[i]});
             }
@@ -468,7 +473,7 @@ namespace Tunek
             return visible;
         }
         static MeshGeometry3D CutEnds(MeshGeometry3D whole,int prefix,int suffix){
-            int sides=whole==claw?10:12;
+            int sides=whole==shaft?12:10;
             var start=prefix==0?null:CutDigit(whole,sides,(double)prefix/Divisions,false);
             var end=suffix==Divisions?null:CutDigit(whole,sides,(double)suffix/Divisions,true);
             if(start==null)return end;
@@ -480,10 +485,29 @@ namespace Tunek
             mesh.Freeze();return mesh;
         }
         void SetSegment(int i,Point3D a,Point3D b,double radius,BranchView branch,BodyProjection test){
+            PlaceSegment(i,a,b,BoneMatrix(bones[i].Matrix,a,b,radius),branch,test);
+        }
+        void SetClaw(int i,Point3D root,Point3D bend,Point3D tip,BranchView branch,BodyProjection test){
+            // The common ring lies in the plane bisecting the bend. Carry
+            // one transverse frame so its vertices coincide even during a
+            // turn. Only the longitudinal columns follow the two axes.
+            var a=bend-root;var b=tip-bend;
+            var normal=a+b;
+            if(a.LengthSquared>1e-20&&b.LengthSquared>1e-20){
+                var sum=a/a.Length+b/b.Length;
+                if(sum.LengthSquared>1e-16)normal=sum;
+            }
+            var frame=BoneMatrix(bones[i].Matrix,root,root+normal,FootPose.EndRadius);
+            frame.M21=a.X;frame.M22=a.Y;frame.M23=a.Z;
+            PlaceSegment(i,root,bend,frame,branch,test);
+            frame.OffsetX=bend.X;frame.OffsetY=bend.Y;frame.OffsetZ=bend.Z;
+            frame.M21=b.X;frame.M22=b.Y;frame.M23=b.Z;
+            PlaceSegment(i+1,bend,tip,frame,branch,test);
+        }
+        void PlaceSegment(int i,Point3D a,Point3D b,Matrix3D matrix,BranchView branch,BodyProjection test){
             // The desktop and the other perch render in separate windows.
             // Clip only the desktop copy. Each eye resolves its own depth
             // against the full leg, which also supplies physical contact.
-            var matrix=BoneMatrix(bones[i].Matrix,a,b,radius);
             if(test!=null){
                 test.Add((MeshGeometry3D)((GeometryModel3D)FullShape.Children[i]).Geometry,matrix,BodyProjection.Feet);
                 return;
@@ -538,7 +562,7 @@ namespace Tunek
                     d=f.Toe(digit,FootPose.LastJoint),e=f.Toe(digit,.94),tip=f.Toe(digit,1);
                 SetSegment(j,a,b,FootPose.DigitRadius,branch,test);SetSegment(j+1,b,c,FootPose.MiddleRadius,branch,test);
                 SetSegment(j+2,c,d,FootPose.EndRadius,branch,test);
-                SetSegment(j+3,d,e,.017,branch,test);SetSegment(j+4,e,tip,.008,branch,test);
+                SetClaw(j+3,d,e,tip,branch,test);
             }
         }
     }

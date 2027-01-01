@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Tırnağın kıvrımında
+
+Yakından bakınca her tırnağın ortasında ikinci bir sivri uç bulduk. İki parçayı birleştirdik. [714 sabit ayak duruşunda](research.tr.md#tek-uçlu-tırnak) çizilen dalı kesen örneklerin sayısı 209’dan sıfıra indi. Gövde yana kaydığında tırnak hâlâ ahşabın içine girebiliyor. Jako’nun hareketlerine ve kararlarına dokunmadık.
+
 ## 1 Ocak 2027 · Bir bacağın yetmediği yer
 
 Kalçaları sabit tutup her ayağın kıvrımlı dala erişip erişemediğine baktık. [250 yeni konumun 11’inde](research.tr.md#her-iki-bacak-da-dala-erişebilir-mi) yalnız bir bacak yetti. İkisi de eriştiğinde bile sert tırnaklarla kabuk arasında küçük kesişmeler kaldı. Panel artık olası erişimi çizimde görülen temastan ayırıyor.

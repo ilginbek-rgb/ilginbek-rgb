@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Am Knick der Kralle
+
+Beim genauen Hinsehen entdeckten wir auf halber Länge jeder Kralle eine zweite Spitze. Wir verbanden die beiden Teile. Von [714 statischen Fußstellungen](research.de.md#eine-durchgehende-kralle) durchstießen vorher 209 den gezeichneten Ast, jetzt keine mehr. Wenn sich der ganze Körper seitlich verschiebt, kann eine Kralle weiterhin ins Holz geraten. Bewegung und Entscheidungen blieben unverändert.
+
 ## 1. Januar 2027 · Wenn ein Bein zu kurz ist
 
 Wir hielten die Hüften fest und prüften die Reichweite beider Beine am gekrümmten Ast. In [11 von 250 neuen Positionen](research.de.md#reichen-beide-beine-bis-zum-ast) reichte nur ein Bein bis zum Holz. Selbst bei ausreichender Reichweite beider Beine drangen die starren Krallen noch leicht in die Rinde ein. Die Anzeige unterscheidet nun mögliche Reichweite und dargestellten Kontakt.

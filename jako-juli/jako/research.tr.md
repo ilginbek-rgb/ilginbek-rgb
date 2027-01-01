@@ -14,7 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tek uçlu tırnak
+
+Eski tırnak daha ortasında sivriliyor, sonra yeniden genişliyordu. [İki parça](src/Plumage.cs) artık kıvrımda aynı halka üzerinde birleşiyor. Masaüstündeki görüntü, görme ağına giden veri ve ortak 3B sahne aynı biçimi kullanıyor. Parmakların izlediği yol ve basınç hesabı değişmedi.
+
+Her ayağı [Jako’nun dalında 119 ayrı noktada](tests/ClawProfileChecks.cs) üç kavrama düzeyinde inceledik. Her satırda dört tırnaktan en az birinde belirtilen durumu gördüğümüz tek ayak duruşlarını saydık.
+
+| 714 sabit duruş | [Önceki biçim](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako) | Birleşik biçim |
+|---|---:|---:|
+| Tırnağın bir üçgeni çizilen kabuğu kesiyor | 209 | 0 |
+| Tırnağın bir köşesi matematiksel yüzeyin içinde kalıyor | 225 | 0 |
+
+Eğimli dallarda parmakların açılıp kapanışını ayrıca 130 noktada örnekledik. Eklem merkezlerinin ve birleşen kenarların konum farkı 10⁻¹² model biriminin altında kaldı. Aynı düzlemdeki temasları ve örnekler arasındaki her anı bu yöntemle değerlendiremiyoruz.
+
+**Yana kayma sorunu hâlâ açık.** [İki bacağın da erişebildiği 239 kaydırılmış duruşun](tests/BarkReachChecks.cs) 214’ünde bir tırnak köşesi hâlâ ahşabın içindeydi. Sayı ancak iki ayağın kopyalarını ayrı ayrı kabuğa oturttuğumuz hesapta sıfıra indi. Bu hesap Jako’nun yerini değiştirmiyor.
+
+[Pasifik papağancıklarının inişleri üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/31385573/) temas sırasında parmaklarla tırnakları ayrı incelememize dayanak oldu. Tırnağın incelme oranını model için seçtik. Elimizde Afrika grisinden alınmış karşılık gelen ölçüler yok.
+
 ## Her iki bacak da dala erişebilir mi?
+
+Aşağıdaki sonuçlar [önceki tırnak biçimine](https://github.com/ilginbek-rgb/ilginbek-rgb/tree/a35d2ffba5e9d299a57eccac906033bd54d55f26/jako-juli/jako) aittir.
 
 Parmaklar dalın iki yanında görünse bile bacak o konuma erişemeyebilir. [Yeni erişim hesabı](src/BarkReach.cs) çizimdeki kalça konumlarını ve ayakların yatay yerlerini koruyor. Parmakların kopyalarını o noktadaki kabuğun yüksekliğine, derinliğine ve yarıçapına göre yeniden hesaplıyor. Bacağın her iki parçası da uzunluğunu koruyabiliyorsa karşılıklı parmaklarda basınç oluşup oluşamayacağına bakıyor. Panel bu tahmini çizilen duruştan ayrı gösteriyor. Ölçüm eksik kaldığında sinir ağına yeni temas kanıtı gitmiyor.
 
