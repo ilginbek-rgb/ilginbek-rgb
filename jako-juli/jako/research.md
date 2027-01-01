@@ -14,6 +14,16 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two needs at once
+
+Thirst can ease while fatigue rises. A single score can hide both changes. [Body memory](src/BodyOutcomes.cs) retains increases and decreases separately for hunger, thirst, fatigue, sleep pressure, social need, stress and feather sensation. Earlier affect records stay intact. The model learns the new channels only from subsequent observations.
+
+The model freezes its forecast at sensory onset and needs valid body readings bracketing its own choice. Repeated frames add no extra experience. To appear in the panel, a direction must beat both no change and the pooled forecast from other cues on the same later outcomes. The display also checks the spread of the readings. This path supplies no motor commands.
+
+[In synthetic sequences](tests/BodyOutcomeChecks.cs), each condition used 64 streams with 100 warm-up events each. In the next 14,080 events, perfectly separated cues yielded 14,080 correct forecasts. With an 80% association the panel showed 2,000 forecasts, of which 1,610 had the correct direction. Two uninformative controls yielded 4 and 9 spurious indications. These scores apply only to the artificial sequences.
+
+[Costa et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) reported an association between feather damaging behaviour and corticosterone metabolites in African greys. The simulation’s feather sensation does not measure that behaviour. Its stress variable has no hormonal calibration. The seven channels and confidence criteria are engineering choices.
+
 ## Moving without a step
 
 [Grip memory](src/GripContinuity.cs) tracks the distribution of pressure across 24 pads while both feet bear weight on the same support. Each foot needs measurable pressure on opposing toes. The previous pattern predicts the next sample. Elapsed time sets the rate of adaptation, so replaying the same frame adds no weight. The 250 ms time constant is an engineering choice.

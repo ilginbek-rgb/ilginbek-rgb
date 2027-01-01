@@ -262,7 +262,14 @@ namespace Tunek
         bool primed,baselineFrame;
         int eligible=-1,chosen=-1;
         OutcomeForecast onsetForecast,eligibleForecast;
+        BodyPrediction onsetBody,eligibleBody;
+        double[] beforeBody;
         double onsetExpectation;
+        internal BodyPrediction BodyExpectation(double now){
+            if(!primed||source<0||pending!=0||!Finite(now)||now<last||
+                now-last>MaxGap||now-sourceAt>Expiry)return null;
+            return onsetBody;
+        }
         internal double ExpectedBodyChange(double now){
             if(!primed||source<0||pending!=0||!Finite(now)||now<last||
                 now-last>MaxGap||now-sourceAt>Expiry)return 0;
@@ -270,6 +277,7 @@ namespace Tunek
         }
         double gain,chosenAt,usedAt=Double.NegativeInfinity;
         void DropPrediction(){
+            onsetBody=null;
             joint.Clear();timing.Clear();
             primed=false;pending=0;earlier=source=-1;unexpected=expected=pendingPlasticity=lastRate=0;
             previousMask=frameMask=sustainedMask=releasedMask=0;
@@ -278,6 +286,7 @@ namespace Tunek
         }
         internal void Clear(){
             DropPrediction();last=Double.NegativeInfinity;
+            eligibleBody=null;beforeBody=null;
             eligible=chosen=-1;gain=0;usedAt=Double.NegativeInfinity;
         }
         internal void OwnVoice(double now){
@@ -294,21 +303,25 @@ namespace Tunek
         internal void Prepare(double now,double salience){
             eligible=chosen=-1;gain=0;
             eligibleForecast=new OutcomeForecast();
+            eligibleBody=null;beforeBody=null;
             if(source<0||pending!=0||!Finite(now)||!Finite(salience)||
                 now<sourceAt||now-last>MaxGap||now-sourceAt>Expiry)return;
             eligible=source;
             eligibleForecast=onsetForecast;
+            eligibleBody=onsetBody;
             gain=Math.Exp(-(now-sourceAt)/3)*(.35+.65*salience);
         }
         internal double Value(SensoryCircuit circuit,int choice){
             return eligible<0?0:gain*circuit.Consequences[eligible*SensoryCircuit.Choices+choice];
         }
-        internal void Selected(int choice,double now){
+        internal void Selected(int choice,double now,Bird bird=null){
             if(eligible<0||sourceAt<=usedAt||!Finite(now)||choice<0||choice>=SensoryCircuit.Choices)return;
             usedAt=sourceAt;chosenAt=now;chosen=choice;
+            beforeBody=BodyOutcomes.Read(bird);
         }
-        internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,double? relief=null){
+        internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,double? relief=null,Bird bird=null){
             int prior=chosen;chosen=-1;
+            var initial=beforeBody;beforeBody=null;
             if(eligible<0||prior<0||choice!=prior||!Finite(now)||now<=chosenAt||now<last||now-last>MaxGap||
                 !Finite(learningRate)||learningRate<=0)return;
             double credit=gain*Math.Exp(-(now-chosenAt)/30);
@@ -322,8 +335,9 @@ namespace Tunek
                 circuit.Consequences[link]+=rate*(observed-circuit.Consequences[link]);
             }
             if(relief.HasValue&&Finite(relief.Value)){
-                circuit.Affect.Observe(eligible,relief.Value,now,credit,learningRate,eligibleForecast);
-                if(eligible==source&&sourceAt==usedAt)onsetExpectation=0;
+                circuit.Affect.Observe(eligible,relief.Value,now,credit,learningRate,eligibleForecast,
+                    eligibleBody,initial,initial==null?null:BodyOutcomes.Read(bird));
+                if(eligible==source&&sourceAt==usedAt){onsetExpectation=0;onsetBody=null;}
             }
         }
         internal double GroupPrediction(int mask,double now){
@@ -409,6 +423,7 @@ namespace Tunek
             double interval=pendingAt-sourceAt;
             source=channel;sourceAt=pendingAt;
             onsetForecast=circuit.Affect.Forecast(source);
+            onsetBody=circuit.Affect.Body==null?null:circuit.Affect.Body.Predict(source);
             onsetExpectation=circuit.Affect.Calibration==null?0:circuit.Affect.Calibration.Expectation(onsetForecast);
             circuit.Predict(earlier,source,forecast);
             timing.Ordered(circuit,earlier,source,interval,forecast);

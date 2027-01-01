@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Zwei Änderungen mit der Summe null
+
+Zwei Bedürfnisse änderten sich gleich stark in entgegengesetzte Richtungen. Die Summe blieb null. Das neue Gedächtnis erfasste beide Richtungen. Im [Versuch](research.de.md#zwei-bedürfnisse-zugleich) blieben die Gewichte bei Bildwiederholungen von 10 bis 80 Hz gleich. Alle 128 gepaarten Entscheidungen stimmten mit und ohne die neue Erwartung überein.
+
 ## 1. Januar 2027 · Was hat die Füße verschoben?
 
 In einem separaten Test ragte die Napfkante 42 Pixel in die Projektion des Körpers hinein. Die Physik verschob den Vogel seitlich, ohne dass er einen Schritt machte. Wir spiegelten die Szene und verdoppelten den Maßstab. Die Verschiebung wechselte die Richtung und betrug 84 Pixel. Die [neue Anzeige](research.de.md) unterscheidet die Grenzen von Futter- und Wassernapf am anderen Ast. Fehlt die Kennzeichnung, bleibt die Art offen. In anderen Begegnungen kann das Verrutschen andere Ursachen haben.

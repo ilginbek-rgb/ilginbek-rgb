@@ -47,7 +47,7 @@ namespace Tunek
     // structure crosses from the live model into the presentation layer.
     internal sealed class CareReading
     {
-        internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail,BillDetail;
+        internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail,BillDetail,BodyForecast="";
         internal string FaceLearning="",VoiceLearning="";
         internal string Name,Details,Clock,Action,Attention,Camera,Objects,Screen,Audio,Caption,Mood,Condition,Warning;
         internal bool Live,Low;
@@ -261,6 +261,7 @@ namespace Tunek
                 double expectation=b.Attention.Sequence.ExpectedBodyChange(t);
                 if(Math.Abs(expectation)>.10)
                     r.Mood+=expectation>0?" · duyum sonrası rahatlama beklentisi":" · duyum sonrası rahatsızlık beklentisi";
+                r.BodyForecast=BodyExpectationLine(b.Attention.Sequence.BodyExpectation(t));
             }
             bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
             bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
@@ -415,6 +416,20 @@ namespace Tunek
                 m.LastSoundWeight,m.LastRecentWeight,m.SoundError,m.RecentSoundError,m.LastCueWeight,m.CueError,
                 m.LastTransfer,m.TransferError,m.OwnError,
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
+        }
+        static readonly string[] NeedNames={"açlık","susuzluk","yorgunluk","uyku ihtiyacı","sosyal ihtiyaç","stres","tüy duyusu"};
+        internal static string BodyExpectationLine(BodyPrediction prediction){
+            if(prediction==null||prediction.Trusted==0)return "";
+            int easing=-1,rising=-1;
+            for(int i=0;i<BodyOutcomes.Size;i++)if((prediction.Trusted&(1<<i))!=0){
+                double value=prediction.Specific[i];
+                if(value>0&&(easing<0||value>prediction.Specific[easing]))easing=i;
+                if(value<0&&(rising<0||value<prediction.Specific[rising]))rising=i;
+            }
+            var changes=new List<string>();
+            if(easing>=0)changes.Add(NeedNames[easing]+" azalabilir");
+            if(rising>=0)changes.Add(NeedNames[rising]+" artabilir");
+            return changes.Count==0?"":"Bedensel beklenti · "+string.Join(", ",changes)+".";
         }
         internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
             var surfaces=new System.Collections.Generic.List<string>();

@@ -12,6 +12,7 @@ namespace Tunek
         public double Tone,Activation,Updated;
         public int Episodes;
         public OutcomeCalibration Calibration;
+        public BodyOutcomes Body;
         internal OutcomeForecast Forecast(int cue){
             if(cue<0||cue>=Count||Evidence[cue]<.35)return new OutcomeForecast();
             double support=0,total=0;
@@ -58,13 +59,15 @@ namespace Tunek
             double mismatch=.5*Math.Abs(MoodAt(tone,now-at)-mean);
             return 1+.22*ArousalAt(activation,now-at)+consistent*(.24*mismatch-.16);
         }
-        internal void Observe(int cue,double outcome,double now,double credit,double plasticity,OutcomeForecast forecast=default(OutcomeForecast)){
+        internal void Observe(int cue,double outcome,double now,double credit,double plasticity,OutcomeForecast forecast=default(OutcomeForecast),
+            BodyPrediction prediction=null,double[] beforeBody=null,double[] afterBody=null){
             if(cue<0||cue>=Count||!(now>=Updated&&now<=1e12)||!SensoryTrace.Finite(outcome)||
                 !SensoryTrace.Finite(credit)||!SensoryTrace.Finite(plasticity)||credit<=0||plasticity<=0)return;
             while(recent.Count>0&&now-recent[0].At>SensoryTrace.MaxGap)recent.RemoveAt(0);
             recent.Add(new Change{At=now,Previous=Updated,Cue=cue,Mean=Mean[cue],
                 Consistency=Evidence[cue]*Reliability(cue),Tone=Tone,Activation=Activation});
             double weight=Life.Unit(credit),rate=Math.Min(.35,.19*weight*plasticity);
+            BodyOutcomes.Record(this,cue,prediction,beforeBody,afterBody,rate);
             double value=Math.Tanh(outcome);
             if(forecast.Available&&forecast.Cue==cue){
                 if(Calibration==null)Calibration=new OutcomeCalibration();
@@ -80,7 +83,7 @@ namespace Tunek
             Updated=now;Episodes=Math.Min(1000000000,Episodes+1);
         }
         internal bool Valid(){
-            if(Calibration!=null&&!Calibration.Valid())return false;
+            if(Calibration!=null&&!Calibration.Valid()||Body!=null&&!Body.Valid(Episodes))return false;
             if(Mean==null||Second==null||Evidence==null||Mean.Length!=Count||Second.Length!=Count||Evidence.Length!=Count||
                 !(Math.Abs(Tone)<=1&&Activation>=0&&Activation<=1&&Updated>=0&&Updated<=1e12&&Episodes>=0&&Episodes<=1000000000))return false;
             for(int i=0;i<Count;i++)

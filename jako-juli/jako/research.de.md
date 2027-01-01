@@ -14,6 +14,16 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Bedürfnisse zugleich
+
+Der Durst kann nachlassen, während die Müdigkeit zunimmt. In einer Summe können sich beide Änderungen aufheben. Das [Körpergedächtnis](src/BodyOutcomes.cs) erfasst Zu- und Abnahmen getrennt für Hunger, Durst, Müdigkeit, Schlafdruck, soziales Bedürfnis, Stress und Federempfindung. Frühere Einträge bleiben erhalten. Die neuen Spuren entstehen erst aus späteren Beobachtungen.
+
+Die Vorhersage steht beim Einsetzen des Reizes fest. Für das Lernen braucht das Modell gültige Körperwerte vor und nach seiner eigenen Wahl. Wiederholte Bilder zählen nur einmal. Die Anzeige prüft, ob die Richtung bei denselben späteren Ereignissen sowohl den unveränderten Zustand als auch die gemeinsame Prognose der anderen Reize übertrifft. Auch die Streuung der Messwerte zählt. Der neue Pfad gibt keine Bewegungsbefehle.
+
+[Im synthetischen Test](tests/BodyOutcomeChecks.cs) begannen je 64 Reihen pro Bedingung mit 100 Lernereignissen. Bei eindeutiger Zuordnung stimmten alle 14.080 folgenden Prognosen. Bei einer Zuordnung mit 80 % Wahrscheinlichkeit erschienen 2.000 Prognosen, davon 1.610 mit richtiger Richtung. Die beiden Kontrollbedingungen ohne Informationsgehalt ergaben 4 und 9 irreführende Anzeigen. Die Zahlen gelten nur für diese künstlichen Reihen.
+
+[Costa et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) fanden bei Graupapageien einen Zusammenhang zwischen federschädigendem Verhalten und Corticosteronmetaboliten. Die simulierte Federempfindung erfasst dieses Verhalten nicht. Der Stresswert ist hormonell unkalibriert. Die sieben Kanäle und die Vertrauenskriterien sind Modellannahmen.
+
 ## Ortswechsel ohne Schritt
 
 Das [Griffgedächtnis](src/GripContinuity.cs) erfasst die Druckverteilung an 24 Kontaktpunkten, solange beide Füße auf derselben Unterlage lasten. An jedem Fuß müssen gegenüberliegende Zehen Druck melden. Das bisherige Muster liefert eine Vorhersage für die nächste Messung. Die Anpassung hängt von der verstrichenen Zeit ab. Eine Bildwiederholung hat kein zusätzliches Gewicht. Die Zeitkonstante von 250 ms ist eine technische Annahme.

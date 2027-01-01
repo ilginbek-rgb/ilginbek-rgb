@@ -19,6 +19,7 @@ namespace Tunek
         readonly ColumnDefinition[] bars=new ColumnDefinition[8];
         readonly Button[] buttons=new Button[7];
         readonly TextBlock name,details,clock,condition,mood,action,warning,feedback,stressChange;
+        readonly TextBlock bodyForecast;
         readonly TextBlock level,footContact,faceLearning,voiceLearning;
         readonly ColumnDefinition signal=new ColumnDefinition(),silence=new ColumnDefinition();
         readonly Brush quiet=Ink.Brush("#506960"),alert=Ink.Brush("#98501F");
@@ -134,6 +135,10 @@ namespace Tunek
             mood=Label("",13,"#46655A",true);
             var rowTitle=Pair(Label("Beden ve ruh hâli",18,"#153F37",true),mood);
             DockPanel.SetDock(condition,Dock.Right);rowTitle.Children.Insert(1,condition);body.Children.Add(rowTitle);
+            bodyForecast=Label("",13,"#46655A");
+            bodyForecast.TextWrapping=TextWrapping.Wrap;
+            bodyForecast.Visibility=Visibility.Collapsed;
+            body.Children.Add(bodyForecast);
             var metrics=new UniformGrid {Columns=4,Rows=2,Margin=new Thickness(-9,0,-9,0)};
             string[] names={"Sağlık","Açlık","Susuzluk","Stres","Yorgunluk","Merak","Güven","Sosyal ihtiyaç"};
             for(int i=0;i<8;i++){
@@ -196,6 +201,8 @@ namespace Tunek
         void Refresh(object sender,EventArgs e){
             var r=read();Set(name,r.Name);Set(details,r.Details);Set(clock,(r.Live?"●  Canlı    ":"Veri bekleniyor    ")+r.Clock);
             Set(condition,r.Condition);Set(mood,"Ruh hâli · "+r.Mood);Set(action,r.Action);
+            Set(bodyForecast,r.BodyForecast);
+            bodyForecast.Visibility=r.BodyForecast.Length==0?Visibility.Collapsed:Visibility.Visible;
             if(!Equals(action.ToolTip,r.BillDetail))action.ToolTip=r.BillDetail;
             Set(stressChange,r.StressChange);Set(footContact,r.FootContact);
             if(!Equals(footContact.ToolTip,r.FootDetail))footContact.ToolTip=r.FootDetail;

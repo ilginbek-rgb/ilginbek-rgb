@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Two changes that sum to zero
+
+Two needs changed equally in opposite directions. The total stayed at zero. The new memory retained both directions. In the [replay](research.md#two-needs-at-once), repeating frames at 10 to 80 Hz left the weights unchanged. All 128 paired choices agreed with and without the new expectation.
+
 ## 1 January 2027 · What moved the feet?
 
 In an isolated test we placed the edge of a bowl 42 pixels inside the projected body. The solver moved the bird sideways without a step. We mirrored the scene and doubled its scale. The shift reversed direction and reached 84 pixels. The [new readout](research.md) distinguishes food and water bowl boundaries on the other perch and leaves missing labels unknown. This gives us one possible cause of a slip. Other encounters may have different causes.

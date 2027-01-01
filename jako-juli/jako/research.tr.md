@@ -14,6 +14,16 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı anda iki farklı ihtiyaç
+
+Susuzluk azalırken yorgunluk artabilir. Bu iki değişim tek bir puanda birbirini götürebilir. [Yeni bellek](src/BodyOutcomes.cs) açlık, susuzluk, yorgunluk, uyku ihtiyacı, sosyal ihtiyaç, stres ve tüy duyusu için artışları ve azalışları ayrı tutuyor. Önceki duygu kaydı korunuyor. Eski toplamdan yeni ölçüm türetilmiyor.
+
+Öngörü, duyum başladığında sabitleniyor. Model yalnızca kendi seçiminin iki yanında geçerli beden ölçümleri varsa öğreniyor. Aynı görüntünün tekrarı ikinci deneyim sayılmıyor. Panelde bir yönün görünmesi için aynı sonraki örneklerde hem değişim olmayacağı tahminini hem de diğer duyumların ortak tahminini geçmesi gerekiyor. Ölçümler çok dağınıksa panel sessiz kalıyor. Bu yolu motor seçimine bağlamadık.
+
+[Yapay dizilerde](tests/BodyOutcomeChecks.cs) her koşul için 64 dizinin ilk 100 örneğini öğrenmeye ayırdık. Sonraki 14.080 örnekte iki yön tamamen ayrıştığında tüm tahminler doğruydu. Bağ %80 olasılıklı olduğunda model 2.000 kez tahmin gösterdi, 1.610 kez yönü doğru bildi. İpucunun bilgi taşımadığı iki kontrolde 4 ve 9 gereksiz tahmin görüldü. Bu sayılar gerçek bir papağanın başarısını ölçmüyor.
+
+[Costa ve arkadaşları (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) Afrika grilerinde tüye zarar verme davranışı ile kortikosteron metabolitleri arasında bir ilişki bildirdi. Simülasyondaki tüy duyusu bu davranışı, stres değeri de bir hormon ölçümünü temsil etmiyor. Yedi kanal ve güven ölçütleri model tasarımına ait.
+
 ## Adım atmadan yer değiştirmek
 
 [Taban belleği](src/GripContinuity.cs), aynı dalda iki ayak da yük taşırken 24 temas noktasındaki basıncın dağılımını izliyor. İki ayağın da ön ve arka parmaklarından ölçüm gerekiyor. Model, önceki basınç dağılımından yola çıkarak bir sonraki örneği tahmin ediyor. Bir örnekle kaç kere karşılaştığını değil, geçen süreyi kullanıyor. Belleğin 250 ms’lik zaman sabiti bir mühendislik tercihi.

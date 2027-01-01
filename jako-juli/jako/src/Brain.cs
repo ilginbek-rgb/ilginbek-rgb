@@ -130,7 +130,7 @@ namespace Tunek
             if(fired<0){Acting=false;Reason="Bu örnekte motor nöronu ateşlemedi.";return Intention;}
             Intent choice=(Intent)fired;
             Intention=choice;Before=d;Acting=true;LastChoice=s.Time;Feathers.Begin();
-            sequence.Selected((int)choice,s.ObservationTime);
+            sequence.Selected((int)choice,s.ObservationTime,s);
             for(int k=0;k<D;k++)Recurrent[k]=.8*Recurrent[k]+.2*d[k];
             Reason="Ateşlenen motor yolu · "+MotorNames[fired];
             return choice;
@@ -153,7 +153,7 @@ namespace Tunek
                 error+=Before[k]*residual;
                 Effects[j]=Math.Max(-.3,Math.Min(.4,Effects[j]+rate*residual));
             }
-            s.Attention.Sequence.Outcome(Senses,i,s.ObservationTime,error,s.Traits.LearningRate,relief);
+            s.Attention.Sequence.Outcome(Senses,i,s.ObservationTime,error,s.Traits.LearningRate,relief,s);
             for(int k=0;k<D;k++){
                 int j=i*D+k;
                 ContextWeights[j]=Math.Max(-.18,Math.Min(.18,ContextWeights[j]*.998+.012*error*Before[k]));

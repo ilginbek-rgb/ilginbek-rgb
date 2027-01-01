@@ -24,6 +24,7 @@ namespace Tunek
             return c;
         }
         static void AffectiveChecks(string dir){
+            BodyOutcomeChecks(Path.Combine(dir,"beden-izleri"));
             StressWindowChecks(Path.Combine(dir,"stres-degisimi"));
             ConsistencyChecks();
             OutcomeForecastChecks(Path.Combine(dir,"beden-beklentisi"));
