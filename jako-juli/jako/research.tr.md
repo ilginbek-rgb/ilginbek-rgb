@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Stres ve yorgunluk birlikte değiştiğinde
+
+Bir sesin ardından stres ve yorgunluğun bazen birlikte arttığını, bazen birlikte azaldığını düşünelim. Başka bir duyumdan sonra ise biri artarken diğeri azalıyor. Tek tek ortalamalara bakınca değişimler birbirini götürebilir. Bellek aradaki ilişkiyi yine de öğrenebilir mi?
+
+[Beden belleği](src/BodyCoupling.cs) yedi ölçümün oluşturduğu 21 çiftin her biri için **aynı deneyimdeki** iki değişimin çarpımını ortalamaya katıyor. Değişimi, başlangıç değerinin karesinden son değerin karesini çıkararak hesaplıyoruz. Yönler aynıysa çarpım pozitif. Büyük değişimler daha ağır basıyor. [Panel](src/CareReading.cs) yeterli desteği olan en güçlü örüntüyü gösterebiliyor. Bu bilgi davranış komutu üretmiyor.
+
+Duyum başladığında tahminleri sabitliyoruz. Sonuç geldiğinde karesel hatayı o deneyimdeki beş alternatifin en iyisiyle karşılaştırıyoruz. Bunlar sıfır, diğer duyumların tahmini, aynı duyum için iki ayrı ortalamanın çarpımı ve [karar anındaki beden ölçümlerine dayanan iki hesap](src/BodyContext.cs). Bu hesaplardan biri iki tahmini çarpıyor. Diğeri doğrudan çarpımı tahmin ediyor. Bellek karşılaştırmadan sonra güncelleniyor. Panel hem çarpımın hem de hata farkının dağılımını dikkate alıyor. Bu süzgeçler 21 çift arasında tesadüfi eşleşme olasılığını ortadan kaldırmıyor.
+
+| [Yapay deneyim dizisi](tests/BodyCouplingChecks.cs) | 3.520 olayda ilişkinin gösterildiği sayı |
+|---|---:|
+| Yalnız duyum ilişkiyi haber veriyor | 3.520 |
+| İki duyumun ardından aynı ilişki görülüyor | 0 |
+| Yönler birbirinden bağımsız değişiyor | 0 |
+| Başlangıçtaki susuzluk ilişkiyi açıklıyor | 0 |
+| İki başlangıç düzeyi ayrı ayrı yönleri açıklıyor | 0 |
+| İki başlangıç düzeyi birlikte yalnızca ilişkiyi açıklıyor | 0 |
+
+Her satırda 320 olaylık 16 dizinin son 220 olayını saydık. Tek başına hiçbir yön panel koşullarını karşılamadı. Susuzluk örneğinde beden ölçümlerinden gelen iki ayrı tahmini çarpınca ortalama karesel hata 0,000812 oldu. Çarpımı doğrudan tahmin edince hata 0,000000000001’in altına indi. Duyum ek bir üstünlük sağlamadı.
+
+**Yeni örneklerdeki sınır.** *The Alex Studies* ve [Pepperberg’in Alex ile yaptığı çalışmadaki](https://pubmed.ncbi.nlm.nih.gov/16812572/) tanıdık ve yeni örnek ayrımından yararlandık. İki değişimin büyüklüğünü 0,18’den 0,09’a düşürdük. Ek öğrenme olmadan 64 örneğin tamamında yön doğru kaldı fakat tahmin edilen çarpım dört kat büyüktü. Bu yapay veriler Afrika grisinin ne hissettiğini göstermez. Eski kayıtlardan eksik eşleşme türetmiyoruz.
+
 ## Yükü önce hangi ayak alıyor?
 
 [Uçuş modeli](src/BirdMotion.cs#L482-L514) sol ayağa daha erken temas zamanı veriyor. [İki temas zamanı](src/FlightMotor.cs#L127-L128) uçuş süresinin %86,5 ve %88,7’sine denk geliyor. İki saniyelik bir uçuşta aralarında **44 ms** var. Bunu, ilk basınç ölçümünde sol ayağın payını önceki eklem sinyallerinden tahmin edip edemeyeceğimizi araştırırken bulduk.

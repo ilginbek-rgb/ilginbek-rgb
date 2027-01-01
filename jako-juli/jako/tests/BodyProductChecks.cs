@@ -7,18 +7,24 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        static void BodyProductFitChecks(){
+        static void BodyProductFitChecks(bool coupled=false){
             // Recompute the weighted normal equations from the original
             // rows. The fit itself only sees the running moments.
             const int count=160,n=7,width=28;
-            var x=new double[count,width];var y=new double[count,n];
+            int outputs=coupled?21:n;
+            var x=new double[count,width];var y=new double[count,outputs];
             var weights=new double[count];var a=new double[n];var b=new double[n];
-            var rng=new Random(71003);var fit=new BodyProducts();
+            var rng=new Random(71003);BodyRegression fit=coupled?(BodyRegression)new BodyPairContext():new BodyProducts();
             for(int t=0;t<count;t++){
                 for(int i=0;i<n;i++){
                     a[i]=rng.NextDouble();b[i]=rng.NextDouble();
-                    x[t,i]=a[i]*a[i];y[t,i]=b[i]*b[i];
-                    for(int j=0;j<i;j++)x[t,n+i*(i-1)/2+j]=x[t,i]*x[t,j];
+                    x[t,i]=a[i]*a[i];
+                    if(!coupled)y[t,i]=b[i]*b[i];
+                    for(int j=0;j<i;j++){
+                        int index=i*(i-1)/2+j;
+                        x[t,n+index]=x[t,i]*x[t,j];
+                        if(coupled)y[t,index]=.5*(1+(x[t,i]-b[i]*b[i])*(x[t,j]-b[j]*b[j]));
+                    }
                 }
                 weights[t]=.01+.05*rng.NextDouble();
                 for(int j=0;j<t;j++)weights[j]*=1-weights[t];
@@ -26,23 +32,28 @@ namespace Tunek
                 if(!fit.Valid())throw new Exception("Invalid paired moments");
             }
             var frozen=fit.Freeze();double sum=weights.Sum();
-            var centre=new double[width+n];
+            var centre=new double[width+outputs];
             for(int j=0;j<centre.Length;j++){
                 for(int t=count-1;t>=0;t--)centre[j]+=weights[t]*(j<width?x[t,j]:y[t,j-width])/sum;
                 if(!NearToe(centre[j],frozen.Centre[j]))throw new Exception("Paired centre");
             }
-            for(int i=0;i<n;i++){
+            for(int i=0;i<outputs;i++){
                 var gradient=new double[width];
                 for(int t=0;t<count;t++){
                     double end=centre[width+i];
                     for(int j=0;j<width;j++)end+=frozen.Slopes[i*width+j]*(x[t,j]-centre[j]);
                     for(int j=0;j<width;j++)gradient[j]+=weights[t]*(y[t,i]-end)*(x[t,j]-centre[j])/sum;
-                    if(t==count-1&&!NearToe(frozen.Change(a,i),x[t,i]-Life.Unit(end)))
+                    if(t==count-1&&!(coupled?NearToe(frozen.JointChange(a,i),2*Life.Unit(end)-1):
+                        NearToe(frozen.Change(a,i),x[t,i]-Life.Unit(end))))
                         throw new Exception("Wrong pair ordering at prediction");
                 }
                 for(int j=0;j<width;j++)
                     if(Math.Abs(gradient[j]-1e-10*frozen.Slopes[i*width+j])>1e-12)
                         throw new Exception("Pair slopes");
+            }
+            if(coupled){
+                Check(frozen.Slopes.Length==588,"21 birlikte değişimin 588 katsayısı bağımsız ağırlıklı denklemlerle doğrulandı");
+                return;
             }
             double old=frozen.Change(a,5);
             fit.Learn(b,a,.31);
@@ -54,6 +65,7 @@ namespace Tunek
 
         static void BodyProductStoreChecks(AffectiveMemory source){
             var doc=XDocument.Parse(BodyXml(source.Body));
+            doc.Descendants("Coupling").Remove();doc.Descendants("PairContext").Remove();
             doc.Descendants("Products").Remove();doc.Descendants("AgainstProducts").Remove();
             var memory=new AffectiveMemory{Episodes=source.Episodes};
             using(var reader=doc.CreateReader())

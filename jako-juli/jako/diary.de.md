@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Was die Mittelwerte verdeckten
+
+In zwei künstlichen Signalen stiegen Stress und Müdigkeit mal gemeinsam und sanken mal gemeinsam. [Jakos Gedächtnis erkannte den Zusammenhang](research.de.md#wenn-stress-und-müdigkeit-sich-gemeinsam-verändern), obwohl keine Einzelrichtung verlässlich vorhersehbar war. Als der anfängliche Durst das Muster erklärte, blieb die Anzeige leer. Bei kleineren Veränderungen stimmte das Vorzeichen, doch das geschätzte Produkt war viermal zu groß.
+
 ## 1. Januar 2027 · Der erste Kontakt vor der Belastung
 
 Bei 20 simulierten Anflügen lagen die ersten Überschneidungen der Füße mit der Rinde [17 bis 41 ms auseinander](biology.de.md#bevor-der-fuß-gewicht-trägt). Wir erfassten jede Millisekunde. Das Modell setzte für den Beginn der Belastung weiterhin 44 ms Abstand an. Mit nur jeder hundertsten Messung blieb die Reihenfolge der Überschneidungen bei 13 Anflügen unklar.

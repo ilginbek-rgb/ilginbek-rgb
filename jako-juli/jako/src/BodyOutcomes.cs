@@ -17,12 +17,14 @@ namespace Tunek
         public PairedForecastScore[] AgainstStart=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstContext=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstProducts=new PairedForecastScore[BodyOutcomes.Size];
+        public BodyCoupling Coupling;
 
         bool ValidPair(PairedForecastScore s){
             return s==null||(s.ValidScore(Math.Min(20,Events-1))&&s.GapSecond<=s.Checks+1e-10&&
                 s.WeightSquares<=s.Checks*s.Checks+1e-10);
         }
         internal bool Valid(){
+            if(Coupling!=null&&!Coupling.Valid(this))return false;
             if(Cue<0||Cue>=SensoryCircuit.Channels||Events<=0||Events>1000000000||!(Evidence>0&&Evidence<=1)||
                 !(WeightSquares>0&&WeightSquares<=Evidence*Evidence+1e-10&&
                     WeightSquares*Events+1e-10>=Evidence*Evidence&&WeightSquares<=.35*Evidence+1e-10)||
@@ -84,7 +86,8 @@ namespace Tunek
     {
         internal int Cue,Trusted,CueOnly,OwnStart,Joint,CreditTested,CreditSupported;
         internal BodyStartEstimate[] Start;
-        internal BodyRegression.Estimate Context,Products;
+        internal BodyRegression.Estimate Context,Products,PairContext;
+        internal BodyCoupling.Estimate Coupling;
         internal readonly double[] Specific=new double[BodyOutcomes.Size],Other=new double[BodyOutcomes.Size];
     }
 
@@ -95,6 +98,7 @@ namespace Tunek
         public BodyStartEstimate[] Start=new BodyStartEstimate[Size];
         public BodyContext Context;
         public BodyProducts Products;
+        public BodyPairContext PairContext;
         internal static double[] Read(Bird bird){
             if(bird==null||bird.Paused||!bird.Vitals.Alive)return null;
             return new[]{bird.Hunger,bird.Thirst,bird.Fatigue,bird.SleepNeed,bird.Social,bird.Stress,bird.Mind.Feathers.Sensation};
@@ -121,6 +125,10 @@ namespace Tunek
             prediction.Start=(BodyStartEstimate[])Start.Clone();
             if(Context!=null)prediction.Context=Context.Freeze();
             if(Products!=null)prediction.Products=Products.Freeze();
+            if(prediction.Products!=null&&path.Coupling!=null&&PairContext!=null){
+                prediction.PairContext=PairContext.Freeze();
+                if(prediction.PairContext!=null)prediction.Coupling=path.Coupling.Freeze(Paths);
+            }
             for(int i=0;i<Size;i++){
                 prediction.Other[i]/=support;
                 prediction.Specific[i]=(path.Easing[i]-path.Rising[i])/path.Evidence;
@@ -169,6 +177,10 @@ namespace Tunek
             var paths=memory.Body.Paths;
             var path=paths.Find(p=>p.Cue==cue);
             if(path==null){path=new BodyPath{Cue=cue};paths.Add(path);}
+            if(path.Coupling==null)path.Coupling=new BodyCoupling();
+            path.Coupling.Learn(trial!=null&&trial.Cue==cue?trial:null,before,after,rate,credit);
+            if(memory.Body.PairContext==null)memory.Body.PairContext=new BodyPairContext();
+            memory.Body.PairContext.Learn(before,after,rate);
             for(int i=0;i<Size;i++){
                 double value=(before[i]-after[i])*(before[i]+after[i]);
                 if(trial!=null&&trial.Cue==cue&&path.Events>0){
@@ -222,13 +234,22 @@ namespace Tunek
             foreach(var fit in Start)if(!fit.Valid()||fit.Mass!=Start[0].Mass)return false;
             if(Context!=null&&(!Context.Valid()||Context.Mass>Start[0].Mass+1e-10))return false;
             if(Products!=null&&(Context==null||!Products.Valid()||Products.Mass>Context.Mass+1e-10))return false;
+            if(PairContext!=null&&(Products==null||!PairContext.Valid()||PairContext.Mass>Products.Mass+1e-10))return false;
+            double pairedMass=0;
             int seen=0;long sum=0;
             foreach(var p in Paths){
                 if(p==null||!p.Valid()||(seen&(1<<p.Cue))!=0)return false;
+                if(p.Coupling!=null&&(PairContext==null||p.Coupling.Mass>PairContext.Mass+1e-10))return false;
+                if(p.Coupling!=null)pairedMass+=p.Coupling.Mass;
                 if(Start[0].Mass<.35)foreach(var score in p.AgainstStart)if(score!=null)return false;
                 if(Context==null||Context.Mass<.35)foreach(var score in p.AgainstContext)if(score!=null)return false;
                 if(Products==null||Products.Mass<.35)foreach(var score in p.AgainstProducts)if(score!=null)return false;
                 seen|=1<<p.Cue;sum+=p.Events;
+            }
+            if(PairContext!=null){
+                if(pairedMass==0||PairContext.Mass>pairedMass+1e-10)return false;
+                foreach(var p in Paths)if(p.Coupling!=null&&p.Coupling.Scores[0]!=null&&
+                    pairedMass-p.Coupling.Mass<.35-1e-10)return false;
             }
             return Math.Min(sum,1000000000L)<=episodes;
         }

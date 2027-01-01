@@ -266,7 +266,10 @@ namespace Tunek
                 double expectation=b.Attention.Sequence.ExpectedBodyChange(t);
                 if(Math.Abs(expectation)>.10)
                     r.Mood+=expectation>0?" · duyum sonrası rahatlama beklentisi":" · duyum sonrası rahatsızlık beklentisi";
-                r.BodyForecast=BodyExpectationLine(b.Attention.Sequence.BodyExpectation(t));
+                var body=b.Attention.Sequence.BodyExpectation(t);
+                r.BodyForecast=BodyExpectationLine(body);
+                string together=BodyCouplingLine(body);
+                if(together.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+together;
             }
             bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
             bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
@@ -423,6 +426,12 @@ namespace Tunek
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
         }
         static readonly string[] NeedNames={"açlık","susuzluk","yorgunluk","uyku ihtiyacı","sosyal ihtiyaç","stres","tüy duyusu"};
+        internal static string BodyCouplingLine(BodyPrediction prediction){
+            var pair=prediction==null?null:prediction.Coupling;
+            if(pair==null||pair.First<0)return "";
+            return "Bu duyumdan sonraki ölçümlerde "+NeedNames[pair.First]+" ve "+NeedNames[pair.Second]+
+                (pair.Strongest>0?" için aynı yönde":" için zıt yönlerde")+" değişim ağır bastı.";
+        }
         internal static string BodyExpectationLine(BodyPrediction prediction){
             if(prediction==null||prediction.Trusted==0)return "";
             int easing=-1,rising=-1;

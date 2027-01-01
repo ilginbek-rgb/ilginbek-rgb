@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · What the averages missed
+
+We hid a relationship in two synthetic signals. Stress and fatigue sometimes rose together and sometimes fell together. [Jako’s memory picked up the link](research.md#when-stress-and-fatigue-change-together) even when it could predict neither direction alone. Starting thirst could explain the same pattern in another run. The panel then stayed quiet. With smaller changes the memory got the sign right but overestimated the product fourfold.
+
 ## 1 January 2027 · A toe can meet the branch before it carries weight
 
 In 20 simulated approaches the two feet first overlapped the bark [17 to 41 ms apart](biology.md#before-the-foot-bears-weight) at a sampling interval of 1 ms. The model still assigned a 44 ms gap to the start of loading. When we kept only every hundredth reading, the order of the two overlaps was unclear in 13 approaches.

@@ -153,6 +153,7 @@ namespace Tunek
             Check(Near(frozen.Start[1].Change(.25).Value,-.5)&&!Near(m.Body.Start[1].Change(.25).Value,-.5),
                 "Başlangıç modeli yeni ölçümle güncellenirken önceki öngörü sabit kalıyor");
             var xml=XDocument.Parse(history);
+            xml.Descendants("Coupling").Remove();xml.Descendants("PairContext").Remove();
             xml.Descendants("AgainstProducts").Remove();xml.Descendants("Products").Remove();
             xml.Descendants("AgainstContext").Remove();xml.Descendants("Context").Remove();
             BodyOutcomes earlier;
@@ -187,6 +188,7 @@ namespace Tunek
             BodyStartChecks();
             BodyContextChecks();
             BodyProductChecks();
+            BodyCouplingChecks();
             BodyDiscriminationChecks();
             string reference=null;
             var net=new SensoryCircuit();

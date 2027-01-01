@@ -9,13 +9,14 @@ namespace Tunek
     public abstract class BodyRegression
     {
         const int N=BodyOutcomes.Size;
-        readonly int inputs;
+        readonly int inputs,outputs;
         const double Ridge=1e-10;
         [XmlAttribute] public double Mass;
         public double[] Mean,Covariance;
-        internal BodyRegression(bool products){
+        internal BodyRegression(bool products,bool coupled=false){
             inputs=products?N*(N+1)/2:N;
-            int width=inputs+N;
+            outputs=coupled?BodyCoupling.Pairs:N;
+            int width=inputs+outputs;
             Mean=new double[width];Covariance=new double[width*(width+1)/2];
         }
 
@@ -23,10 +24,18 @@ namespace Tunek
         internal void Learn(double[] before,double[] after,double rate){
             Mass+=rate*(1-Mass);
             double k=rate/Mass;
-            var delta=new double[inputs+N];
+            var delta=new double[inputs+outputs];
+            int target=inputs;
             for(int i=0;i<N;i++){
                 delta[i]=before[i]*before[i];
-                delta[inputs+i]=after[i]*after[i];
+                if(outputs==N)delta[inputs+i]=after[i]*after[i];
+                else{
+                    // Store products of signed changes in [0,1] for the
+                    // same moment bounds as a single squared level.
+                    double change=delta[i]-after[i]*after[i];
+                    for(int j=0;j<i;j++)
+                        delta[target++]=.5+.5*change*(delta[j]-after[j]*after[j]);
+                }
             }
             if(inputs>N){
                 int kPair=N;
@@ -59,9 +68,9 @@ namespace Tunek
             internal readonly double[] Centre,Slopes;
             readonly int inputs;
             internal Estimate(double[] mean,int count){
-                inputs=count;Centre=(double[])mean.Clone();Slopes=new double[N*count];
+                inputs=count;Centre=(double[])mean.Clone();Slopes=new double[(mean.Length-count)*count];
             }
-            internal double Change(double[] before,int need){
+            double End(double[] before,int need){
                 double end=Centre[inputs+need];
                 int offset=need*inputs;
                 for(int j=0;j<N;j++)
@@ -73,7 +82,13 @@ namespace Tunek
                         end+=Slopes[offset+k]*(product-Centre[k]);
                     }
                 }
-                return before[need]*before[need]-Life.Unit(end);
+                return Life.Unit(end);
+            }
+            internal double Change(double[] before,int need){
+                return before[need]*before[need]-End(before,need);
+            }
+            internal double JointChange(double[] before,int pair){
+                return 2*End(before,pair)-1;
             }
         }
         internal Estimate Freeze(){
@@ -81,7 +96,7 @@ namespace Tunek
             var l=Factor(inputs);
             if(l==null)return null;
             var fit=new Estimate(Mean,inputs);
-            for(int need=0;need<N;need++){
+            for(int need=0;need<outputs;need++){
                 int offset=need*inputs;
                 for(int i=0;i<inputs;i++){
                     double v=Covariance[Index(inputs+need,i)];
@@ -97,7 +112,7 @@ namespace Tunek
             return fit;
         }
         internal bool Valid(){
-            int width=inputs+N;
+            int width=inputs+outputs;
             if(!(Mass>0&&Mass<=1)||Mean==null||Mean.Length!=width||
                 Covariance==null||Covariance.Length!=width*(width+1)/2)return false;
             if(inputs>N){
@@ -126,5 +141,12 @@ namespace Tunek
     public sealed class BodyProducts : BodyRegression
     {
         public BodyProducts():base(true){}
+    }
+
+    // Predict the product directly. Two individually unpredictable
+    // directions can still have a predictable relationship.
+    public sealed class BodyPairContext : BodyRegression
+    {
+        public BodyPairContext():base(true,true){}
     }
 }

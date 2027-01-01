@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When stress and fatigue change together
+
+Imagine a sound followed by stress and fatigue rising together on one occasion and falling together on another. After a different cue they move in opposite directions. Averages for each reading can cancel out. Can the memory still learn the relationship?
+
+[Body memory](src/BodyCoupling.cs) now keeps the product of two changes from **the same episode** for each of the 21 pairs of its seven readings. Each change is the initial squared level minus the final squared level. A positive product means the changes had the same sign. Larger changes carry more weight. The [panel](src/CareReading.cs) can show the strongest supported pattern. It gives no instruction to act.
+
+At cue onset we freeze the estimates. For each later outcome we compare the squared error with the best of five alternatives on that episode. These are zero, the other cues’ estimate, the product of the cue’s two separate means and [two estimates using the starting body readings](src/BodyContext.cs) at choice. One multiplies two predictions. The other predicts the product directly. We score before updating. The display checks the spread of both the product and the error advantage. These are model filters, with no guarantee against false positives across 21 pairs.
+
+| [Synthetic history](tests/BodyCouplingChecks.cs) | Episodes showing the relationship out of 3,520 |
+|---|---:|
+| The cue alone reveals the relationship | 3,520 |
+| Both cues precede the same relationship | 0 |
+| The signs vary independently | 0 |
+| Starting thirst reveals the relationship | 0 |
+| Two starting levels reveal the individual signs | 0 |
+| Two starting levels together reveal only the relationship | 0 |
+
+Each row counts the last 220 events in 16 sequences of 320. No individual direction passed the display checks. In the thirst example, multiplying two separate body predictions gave a mean squared error of 0.000812. Predicting the product directly brought the error below 0.000000000001. The cue offered no measurable improvement.
+
+**A limit on transfer.** The distinction between familiar and new examples in *The Alex Studies* and [Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated a separate check. We halved both changes from 0.18 to 0.09 in magnitude. In 64 probes without further learning the sign was correct every time, but the predicted product was four times too large. These artificial signals cannot establish what an African grey feels. Earlier records supply no invented pairings.
+
 ## Which foot takes the first load?
 
 The [flight model](src/BirdMotion.cs#L482-L514) assigns the left foot the earlier contact phase. The [two phases](src/FlightMotor.cs#L127-L128) are 86.5% and 88.7% of the flight. On a two-second path the gap is **44 ms**. We found this while asking whether the preceding leg signals could predict the left foot’s share of pressure at the first positive reading.

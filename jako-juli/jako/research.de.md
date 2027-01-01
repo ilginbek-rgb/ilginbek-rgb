@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn Stress und Müdigkeit sich gemeinsam verändern
+
+Nach einem Geräusch steigen Stress und Müdigkeit einmal gemeinsam und sinken beim nächsten Mal gemeinsam. Nach einem anderen Reiz entwickeln sie sich gegenläufig. Im Mittel kann sich bei jeder Messgröße beides aufheben. Bleibt der Zusammenhang erkennbar?
+
+Das [Körpergedächtnis](src/BodyCoupling.cs) speichert für alle 21 Paare der sieben Messgrößen das Produkt zweier Veränderungen **aus derselben Episode** als laufenden Mittelwert. Jede Veränderung ergibt sich aus dem Quadrat des Anfangswerts abzüglich des Quadrats des Endwerts. Bei gleichem Vorzeichen ist das Produkt positiv. Größere Veränderungen wiegen schwerer. Die [Anzeige](src/CareReading.cs) kann den am stärksten ausgeprägten hinreichend gestützten Zusammenhang zeigen. Sie löst keine Handlung aus.
+
+Beim Einsetzen des Reizes halten wir die Schätzungen fest. Für jedes spätere Ergebnis vergleichen wir den quadratischen Fehler mit der besten von fünf Alternativen in dieser Episode. Dazu gehören null, der Schätzwert der anderen Reize, das Produkt der beiden Einzelmittel für diesen Reiz und [zwei Schätzungen aus den Körperwerten zum Zeitpunkt der Entscheidung](src/BodyContext.cs). Die eine multipliziert zwei Vorhersagen. Die andere sagt das Produkt direkt vorher. Erst nach dem Vergleich lernt das Modell weiter. Für die Anzeige prüfen wir die Streuung des Produkts und des Fehlervorteils. Diese Filter schließen Zufallstreffer unter 21 Paaren nicht aus.
+
+| [Künstlicher Verlauf](tests/BodyCouplingChecks.cs) | Episoden mit Anzeige von 3.520 |
+|---|---:|
+| Nur der Reiz verrät den Zusammenhang | 3.520 |
+| Nach beiden Reizen besteht derselbe Zusammenhang | 0 |
+| Die Vorzeichen variieren unabhängig | 0 |
+| Der anfängliche Durst verrät den Zusammenhang | 0 |
+| Zwei Anfangswerte verraten beide Einzelrichtungen | 0 |
+| Zwei Anfangswerte zusammen verraten nur den Zusammenhang | 0 |
+
+Pro Zeile zählten wir die letzten 220 Ereignisse in 16 Folgen zu je 320. Keine Einzelrichtung erfüllte die Anzeigekriterien. Beim Durstbeispiel lag der mittlere quadratische Fehler beim Multiplizieren der Einzelvorhersagen aus den Körperwerten bei 0,000812. Die direkte Schätzung des Produkts senkte ihn auf unter 0,000000000001. Der Reiz brachte keinen messbaren Vorteil.
+
+**Grenze der Übertragung.** Die Unterscheidung zwischen vertrauten und neuen Beispielen in *The Alex Studies* und [Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) regte eine weitere Prüfung an. Wir halbierten die Beträge beider Veränderungen von 0,18 auf 0,09. Bei 64 Beispielen ohne weiteres Lernen stimmte das Vorzeichen immer. Das vorhergesagte Produkt war jedoch viermal zu groß. Was ein Graupapagei empfindet, bleibt offen. Aus alten Daten ergänzen wir keine fehlenden Paarungen.
+
 ## Welcher Fuß trägt zuerst Gewicht?
 
 Das [Flugmodell](src/BirdMotion.cs#L482-L514) weist dem linken Fuß den früheren Kontakt zu. Die [beiden Zeitpunkte](src/FlightMotor.cs#L127-L128) liegen bei 86,5 und 88,7 Prozent der Flugdauer. Bei zwei Sekunden Flugzeit beträgt der Abstand **44 ms**. Das fiel uns auf, als wir den Druckanteil des linken Fußes bei der ersten positiven Messung aus den vorherigen Beinsignalen vorhersagen wollten.
