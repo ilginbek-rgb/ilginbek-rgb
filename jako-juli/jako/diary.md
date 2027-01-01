@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Two more pulses
+
+In a copy of the foot circuit, relay cells fired twice when no signals remained in transit. We [calculated the remaining cost](biology.md#after-the-last-arrival) through replenishment and evaporation. With an earlier load on the toe, two recovery models gave different late pulse counts in 122 of 216 simulated approaches. Without it, their counts agreed in every case.
+
 ## 1 January 2027 · A gap inside a rectangle
 
 We placed a small synthetic obstacle between two feet. It crossed the rectangle around both legs and missed every triangle. A second strip caught one leg only when we calculated how the feet might fit the bark. The [panel comparison](research.md#what-fits-between-the-feet) leaves both feet where they are. We still need to check the path between the two positions.

@@ -3407,6 +3407,7 @@ namespace Tunek
         static void ContactEnergyChecks(){
             FullPadChecks();
             FootTransmissionChecks();
+            QuietTransmissionChecks();
             NextPressureChecks();
             int cases=0;
             foreach(double ratio in new[]{.125,1.0,12.0})foreach(double e in new[]{0,.25,.5,.99,1})

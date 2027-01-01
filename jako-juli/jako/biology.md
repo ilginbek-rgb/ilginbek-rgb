@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the last arrival
+
+In one simulation, a toe had been loaded for 5 ms. We stopped new emissions in a copy. Nothing was in transit. Two relay pulses still occurred more than 3 ms later, the last at 5 ms after the cut. At 12/4096 J/kg per pulse and 75% efficiency, those two pulses alone required another 0.0078125 J/kg of replenishment input.
+
+[The new calculation](src/HeatWaterBalance.cs) starts at the last complete millisecond. It follows delayed arrivals, synaptic release and relay activity in both feet. After the 3 ms delay, each input to a relay can only decay. Once all drives fall below threshold, the [membrane update](src/PlantarAfferents.cs) cannot cross threshold again. The calculation checks local supply each millisecond and withholds an estimate if it cannot cover the charges. Releasing pressure could generate more emissions, so it is a separate scenario.
+
+We [replayed 216 approaches to a moving branch](tests/QuietTransmissionChecks.cs) with and without an earlier 20 ms load on the same toe. We stopped emissions 9, 15 or 22 ms after the approach began. Each row counts cases with at least one relay pulse **later than 3 ms after the cut**.
+
+| Prior load | Fixed recovery | Activity-dependent recovery | Different late pulse counts |
+|---|---:|---:|---:|
+| Absent | 104 | 104 | 0 |
+| Present | 32 | 123 | 122 |
+
+The activity-dependent count was higher in all 122 differences. The earlier load alone gave equal late counts in both models at all three cuts. Changing approach speed after the forecast changed the late count in just one of 144 comparisons per row for the activity-dependent model. We also reconstructed relay voltages directly from the emission times across all 864 runs.
+
+Four of 24 separate two-foot runs still had an energy deficit after two seconds. At six seconds, the stepwise totals agreed with the calculated remaining energy, heat and water exchanges in all 24. With constant latent heat, the remaining stored heat change equals replenishment input minus the opening debt and evaporative cooling. Only the opening debt has already contributed heat.
+
+Work on [chick auditory synapses](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/), [ATP use at nerve terminals](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) informs separate parts of the model. The times and costs are simulation assumptions. We have no equivalent African grey foot measurements. The calculation runs offline and has no path to movement or choice.
+
 ## What a previous touch leaves behind
 
 A short load ended before the foot met a moving branch. Could that earlier contact still change how much the next one cost? We compared two models in [each foot’s reserve calculation](src/HeatWaterBalance.cs). In one, a terminal recovers at a fixed rate. In the other, recent arrivals temporarily speed up its recovery. The [same five pressure channels](src/PlantarAfferents.cs) drive both alternatives. We never add their costs together.

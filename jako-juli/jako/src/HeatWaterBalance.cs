@@ -1313,20 +1313,21 @@ namespace Tunek
                 return f;
             }
         }
-        // Additional exchanges above baseline if all signal charges end
-        // here and replenishment and evaporation run to completion. The
-        // stored heat already includes the initial draw from the reserves.
+        // Additional exchanges above baseline through full replenishment
+        // and evaporation. Only the opening debt has already released
+        // heat. Any future draw must first pass the local inventory test.
         internal struct OutstandingCost {
             internal double InputJ,ProducedMg,EvaporatedMg,HeatJ,WaterMg;
             internal static OutstandingCost? From(double debt,double pending,SensoryReserve supply,
-                RespiratoryLag respiratory,double energy,double water,double latent){
+                RespiratoryLag respiratory,double energy,double water,double latent,double futureDraw=0){
                 Validate(debt,"debt");Validate(pending,"pending");
+                Validate(futureDraw,"futureDraw");
                 Validate(energy,"energy");Validate(water,"water");Validate(latent,"latent");
                 if(energy==0||latent==0)throw new ArgumentOutOfRangeException();
                 if(supply==null)throw new ArgumentNullException("supply");
-                if(debt>0&&supply.RechargeW==0)return null;
+                if((debt>0||futureDraw>0)&&supply.RechargeW==0)return null;
                 if(respiratory==null&&pending>0)return null;
-                double input=Finite(debt/supply.Efficiency).Value;
+                double input=Finite((debt+futureDraw)/supply.Efficiency).Value;
                 double made=Finite(input/energy*water).Value;
                 double lost=respiratory==null?0:respiratory.EventualExtraLoss(pending,input);
                 return new OutstandingCost{InputJ=input,ProducedMg=made,EvaporatedMg=lost,
@@ -1423,6 +1424,15 @@ namespace Tunek
             return AdvanceFeet(pads,pads.ElapsedMs-PlantarAfferents.WindowMs,null,other,baseline,
                 oxygenEnergy,oxygenWater,emit,arrival,relay,total,share,includeTonic);
         }
+        // Event times are offsets from ThroughMs. Zero means no event.
+        // CheckedMs bounds the calculation, not the last firing time.
+        internal struct QuietTransmission {
+            internal long ThroughMs;
+            internal int LastArrivalMs,LastRelayMs,AfterDelay,CheckedMs;
+            internal SignalTotals Additional;
+            internal double DrawJ;
+            internal OutstandingCost Remaining;
+        }
         // A series starts at the first tick of a continuous observation.
         // Never infer a full store after a missed interval. An overrun
         // requires a new generation of the pressure stream.
@@ -1481,6 +1491,45 @@ namespace Tunek
                 return OutstandingCost.From(b.Body.UnreplenishedJ,b.PendingBreathMg,total,
                     respiratory,energy,water,latent);
             }
+            // Stop only new emissions at the last complete tick. Pressure
+            // release would be a different input. Keep any pulses in flight,
+            // synaptic charge and refractory periods on both sides.
+            internal QuietTransmission? IfEmissionsStop(double now,double latent){
+                var start=Read(now);
+                if(start==null)return null;
+                var tail=new PlantarAfferents.FootTail(pads,path:path);
+                var report=new QuietTransmission{ThroughMs=through};
+                var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
+                var debt=new[]{start.LeftDebtJ,start.RightDebtJ};
+                const double dt=PlantarAfferents.Step;
+                for(int t=1;t<=PlantarAfferents.FootTail.QuietLimitMs;t++){
+                    long tick=checked(through+t);
+                    double fromLeft=each.Spare(dt,debt[0],share),fromRight=each.Spare(dt,debt[1],share);
+                    for(int foot=0;foot<2;foot++){
+                        var w=tail.Advance(tick,foot,true,includeFalling,allChannels);
+                        var cost=SensoryCost(w,false,emit,arrival,releaseJ,relay);
+                        double spent;
+                        if(!cost.HasValue||!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,
+                            foot==0?fromRight:fromLeft))return null;
+                        report.Additional.Add(w);
+                        report.DrawJ+=cost.Value;
+                        if(w.Arrivals>0)report.LastArrivalMs=t;
+                        if(w.RelayPulses>0)report.LastRelayMs=t;
+                        if(t>PlantarAfferents.DelayMs)report.AfterDelay+=w.RelayPulses;
+                    }
+                    // Once the queue has drained, every drive decreases.
+                    // A subthreshold voltage mixed with a subthreshold
+                    // drive stays below threshold, also after a reset.
+                    if(t<PlantarAfferents.DelayMs||tail.LastHighDrive==tick)continue;
+                    report.CheckedMs=t;
+                    var remaining=OutstandingCost.From(start.Body.UnreplenishedJ,start.PendingBreathMg,
+                        total,respiratory,energy,water,latent,report.DrawJ);
+                    if(!remaining.HasValue)return null;
+                    report.Remaining=remaining.Value;
+                    return report;
+                }
+                return null;
+            }
             // A mechanical release can generate new sensory signals. Its
             // start is a known sample, never the age of an arbitrary poll.
             internal FootBalance ProjectRelease(double now,int ticks,int releaseMs){
@@ -1528,7 +1577,6 @@ namespace Tunek
                 minimum[0]=prior.LeftMinimumJ;minimum[1]=prior.RightMinimumJ;
             }
             const double dt=PlantarAfferents.Step;
-            double power=each.RechargeW*dt;
             double leftArea=prior==null?0:prior.LeftDebtAreaJs,rightArea=prior==null?0:prior.RightDebtAreaJs;
             var signals=prior==null?new SignalTotals():prior.Signals;
             double pendingBreath=prior==null?0:prior.PendingBreathMg;
@@ -1538,8 +1586,8 @@ namespace Tunek
             for(long i=after+1;i<=end;i++){
                 double input=0;
                 double previousLeft=debt[0],previousRight=debt[1];
-                double fromLeft=share*Math.Max(0,power-debt[0]/each.Efficiency);
-                double fromRight=share*Math.Max(0,power-debt[1]/each.Efficiency);
+                double fromLeft=each.Spare(dt,debt[0],share);
+                double fromRight=each.Spare(dt,debt[1],share);
                 for(int foot=0;foot<2;foot++){
                     // Combine simultaneous costs before checking inventory.
                     // The falling population can still fire long after a
@@ -1583,6 +1631,9 @@ namespace Tunek
                 Validate(capacityJ,"capacityJ");Validate(rechargeW,"rechargeW");
                 if(!(efficiency>0&&efficiency<=1))throw new ArgumentOutOfRangeException("efficiency");
                 CapacityJ=capacityJ;RechargeW=rechargeW;Efficiency=efficiency;
+            }
+            internal double Spare(double seconds,double debt,double share){
+                return share*Math.Max(0,RechargeW*seconds-debt/Efficiency);
             }
             internal bool TrySpend(double seconds,double joules,ref double debt,out double input,double extra=0){
                 input=0;

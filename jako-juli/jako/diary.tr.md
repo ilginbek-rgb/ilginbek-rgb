@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Yolda sinyal kalmadıktan sonra iki atım
+
+Ayak devresinin kopyasında yolda sinyal kalmadığı hâlde ara nöronlar iki kez daha ateşledi. Rezervlerin dolmasını ve buharlaşmayı da hesaba katarak [kalan maliyeti hesapladık](biology.tr.md#son-sinyal-ulaştıktan-sonra). Parmağa önceden yük bindiğinde iki toparlanma modelinin geç atım sayıları 216 sanal yaklaşımın 122’sinde farklı çıktı. Ön yük olmadığında tüm örneklerde eşleşti.
+
 ## 1 Ocak 2027 · Dikdörtgenin içindeki boşluk
 
 İki ayağın arasına küçük bir sanal engel koyduk. Bacakları çevreleyen dikdörtgenle kesişti ama hiçbir üçgene değmedi. İkinci bir şerit yalnızca ayakların dala ayrı ayrı oturduğu varsayımında tek bacakla örtüştü. [Paneldeki karşılaştırma](research.tr.md#ayakların-arasına-ne-sığar) iki ayağın da yerini koruyor. İki konum arasındaki geçişi ayrıca incelemek gerekiyor.

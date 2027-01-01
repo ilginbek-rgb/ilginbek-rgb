@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son sinyal ulaştıktan sonra
+
+Bir simülasyonda parmak 5 ms boyunca yük taşıdı. Kopyada yeni sinyal üretimini durdurduk. Yolda hiç sinyal kalmamıştı. Yine de 3 ms geçtikten sonra ara nöronlar iki kez daha ateşledi. Son atım durdurmadan 5 ms sonra geldi. Atım başına 12/4096 J/kg tüketim ve %75 verim varsayımıyla bu iki atımın tükettiği enerjiyi yerine koymak için 0,0078125 J/kg ek enerji gerekti.
+
+[Yeni hesap](src/HeatWaterBalance.cs) tamamlanan son milisaniyeden başlıyor. İki ayakta yoldaki sinyalleri, sinaptik salımı ve ara nöronların ateşlemesini izliyor. Üç milisaniyelik iletim süresi geçince her ara nörona gelen uyarım yalnızca azalabiliyor. Hepsi eşik altına düştüğünde [zar gerilimi modeli](src/PlantarAfferents.cs) artık eşiği aşamıyor. Hesap her milisaniyede yerel rezervleri kontrol ediyor. Enerji yetmezse tahmin vermiyor. Basıncın kalkması yeni sinyaller üretebileceği için onu ayrı ele alıyoruz.
+
+[Hareketli dala 216 yaklaşımı](tests/QuietTransmissionChecks.cs) önce doğrudan, sonra aynı parmağa önceden 20 ms yük uygulayarak hesapladık. Yaklaşma başladıktan 9, 15 veya 22 ms sonra yeni sinyal üretimini durdurduk. Her satır **durdurmadan 3 ms sonra hâlâ yeni atım üreten** örnekleri sayıyor.
+
+| Ön yük | Sabit hızla toparlanma | Etkinliğe bağlı toparlanma | Geç atım sayısı farklı olan örnekler |
+|---|---:|---:|---:|
+| Yok | 104 | 104 | 0 |
+| Var | 32 | 123 | 122 |
+
+Fark çıkan 122 örneğin tümünde etkinliğe bağlı model daha fazla geç atım üretti. Yalnızca ön yük uygulandığında her üç kesim anında da iki modelin geç atım sayıları eşitti. İlk tahminin ardından yaklaşma hızının değişmesi, etkinliğe bağlı modelde her satırdaki 144 karşılaştırmanın yalnızca birinde geç atım sayısını değiştirdi. Toplam 864 hesapta ara nöronların zar gerilimini ayrıca doğrudan sinyallerin çıkış zamanlarından hesapladık.
+
+İki ayağın birlikte incelendiği 24 ayrı örneğin dördünde iki saniye sonra hâlâ enerji açığı vardı. Altı saniyede, adım adım hesaplanan enerji, ısı ve su değişimleri 24 örneğin tümünde tahminle eşleşti. Buharlaşma ısısı sabitken depolanan ısıdaki kalan değişimi bulmak için dolum enerjisinden başlangıçtaki açığı ve buharlaşmayla kaybedilen ısıyı çıkarıyoruz. Yalnızca başlangıçtaki açığın ısısı önceden hesaba girmişti.
+
+[Civcivlerin işitme sinapsları](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/), [sinir uçlarında ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) çalışmaları modelin ayrı bölümlerine dayanak sağlıyor. Süreler ve maliyetler simülasyon varsayımları. Afrika grisinin ayağına özgü eşdeğer ölçümlerimiz yok. Hesap ayrı çalışıyor ve hareket ya da karar üretmiyor.
+
 ## Bir dokunuştan geriye ne kalıyor?
 
 Bilgisayarda oluşturduğumuz ayak modelinde parmak, hareketli dala değmeden önce kısa süreli bir yük taşıdı. İlk temas, bir sonrakinin enerji maliyetini değiştirebilir mi? [Her ayağın enerji hesabında](src/HeatWaterBalance.cs) iki modeli karşılaştırdık. İlkinde sinaps sabit hızla toparlanıyor. İkincisinde sinapsa yakın zamanda ulaşan atımlar toparlanmayı bir süre hızlandırıyor. İki model de [aynı beş basınç kanalını](src/PlantarAfferents.cs) kullanıyor. Maliyetlerini ayrı hesapladık.

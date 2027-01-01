@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Zwei Impulse bei leerer Warteschlange
+
+In einer Kopie des Fußmodells feuerten Relaiszellen noch zweimal, obwohl kein Signal mehr unterwegs war. Wir [berechneten den verbleibenden Aufwand](biology.de.md#nach-dem-letzten-eintreffenden-impuls) bis zur Auffüllung der Speicher und Verdunstung. Mit Vorbelastung der Zehe ergaben zwei Erholungsmodelle bei 122 von 216 simulierten Anflügen unterschiedliche Anzahlen später Impulse. Ohne Vorbelastung stimmten sie immer überein.
+
 ## 1. Januar 2027 · Eine Lücke im Rechteck
 
 Ein kleines künstliches Hindernis zwischen den Füßen schnitt das Rechteck um beide Beine und verfehlte jedes Dreieck. Ein zweiter Streifen schnitt ein Bein nur in der berechneten Anpassung an die Rinde. Der [Vergleich in der Anzeige](research.de.md#was-passt-zwischen-die-füße) lässt beide Füße an ihrem Platz. Der Weg zwischen den Lagen ist noch offen.

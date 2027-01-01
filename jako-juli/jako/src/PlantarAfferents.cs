@@ -148,6 +148,12 @@ namespace Tunek
             return !usingMeans&&Current(now)&&now-previous<=SensoryTrace.TimeTolerance;
         }
         internal sealed class FootTail {
+            // Three terminals per relay. Even without refractoriness each
+            // adds at most one unit per tick. After the last possible
+            // arrival this geometric upper bound only decays.
+            internal static readonly int QuietLimitMs=DelayMs+1+
+                (int)Math.Ceiling(Math.Log(3/(1-Retain))/-Math.Log(Retain));
+            internal long LastHighDrive {get;private set;}
             readonly Synapse[] endings;
             readonly Cell[] cells;
             readonly FootTransmission path;
@@ -220,6 +226,7 @@ namespace Tunek
                                 drive+=activityDrive[i];
                             }
                         }
+                        if(load==null&&drive>=1)LastHighDrive=tick;
                         if(!cells[digit*Channels+c].StepCurrent(drive))continue;
                         w.RelayPulses++;
                         if(c==1)RisingMask|=1<<(digit%Toes);

@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach dem letzten eintreffenden Impuls
+
+In einer Simulation war eine Zehe seit 5 ms belastet. In einer Kopie stoppten wir die Erzeugung neuer Impulse. Keiner war mehr unterwegs. Trotzdem feuerten Relaiszellen nach Ablauf von 3 ms noch zweimal, zuletzt nach 5 ms. Bei einem Verbrauch von 12/4096 J/kg pro Impuls und 75 % Wirkungsgrad erforderten diese beiden Impulse weitere 0,0078125 J/kg zur Auffüllung der Speicher.
+
+[Die neue Rechnung](src/HeatWaterBalance.cs) beginnt bei der letzten vollständigen Millisekunde. Sie verfolgt in beiden Füßen eintreffende Impulse, synaptische Freisetzung und Relaisaktivität. Nach der Laufzeit von 3 ms kann der Antrieb jeder Relaiszelle nur noch abklingen. Sobald alle Antriebe unter der Schwelle liegen, kann das [Membranmodell](src/PlantarAfferents.cs) diese Schwelle nicht mehr erreichen. Die Rechnung prüft die örtlichen Reserven jede Millisekunde. Reichen sie nicht aus, entfällt die Schätzung. Eine Entlastung könnte neue Impulse auslösen und wird separat betrachtet.
+
+Wir [wiederholten 216 Anflüge auf einen bewegten Ast](tests/QuietTransmissionChecks.cs) mit und ohne vorherige Belastung derselben Zehe für 20 ms. Nach 9, 15 oder 22 ms ab Anflugbeginn stoppten wir die Impulserzeugung. Jede Zeile zählt Fälle mit mindestens einem Relaisimpuls **mehr als 3 ms nach dem Schnitt**.
+
+| Vorbelastung | Feste Erholung | Aktivitätsabhängige Erholung | Unterschiedliche Zahl später Impulse |
+|---|---:|---:|---:|
+| Ohne | 104 | 104 | 0 |
+| Mit | 32 | 123 | 122 |
+
+In allen 122 Fällen mit abweichender Anzahl war der Wert bei aktivitätsabhängiger Erholung höher. Die Vorbelastung allein ergab bei allen drei Zeitpunkten die gleiche Anzahl später Impulse in beiden Modellen. Eine nachträgliche Änderung der Anfluggeschwindigkeit änderte die Anzahl bei aktivitätsabhängiger Erholung in nur einem von 144 Vergleichen je Zeile. Für alle 864 Durchläufe berechneten wir die Membranspannungen zusätzlich direkt aus den Sendezeiten.
+
+Bei vier von 24 gesonderten Durchläufen mit beiden Füßen fehlte nach zwei Sekunden noch Energie. Nach sechs Sekunden stimmten die schrittweise berechneten Energie-, Wärme- und Wasserbilanzen in allen 24 Fällen mit der Prognose überein. Bei konstanter Verdampfungswärme entspricht die verbleibende Änderung der gespeicherten Wärme der Energiezufuhr abzüglich Anfangsdefizit und Verdunstungskühlung. Nur das Anfangsdefizit hat bereits Wärme freigesetzt.
+
+Arbeiten über [Hörsynapsen bei Küken](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/), [ATP-Verbrauch an Nervenendigungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Teile des Modells. Die Zeiten und Kosten sind Modellannahmen. Vergleichbare Messungen am Fuß eines Graupapageis fehlen uns. Die Rechnung läuft getrennt und steuert weder Bewegung noch Entscheidungen.
+
 ## Was von einer Berührung bleibt
 
 Eine kurze Belastung endete, bevor der Fuß den bewegten Ast erreichte. Kann der erste Kontakt den Energiebedarf des nächsten verändern? Wir verglichen zwei Modelle für die [Energiereserve jedes Fußes](src/HeatWaterBalance.cs). Im ersten erholt sich die Synapse mit fester Rate. Im zweiten beschleunigen kürzlich eingetroffene Impulse die Erholung vorübergehend. Beide erhalten [dieselben fünf Drucksignale](src/PlantarAfferents.cs). Wir rechnen die Varianten getrennt ab.
