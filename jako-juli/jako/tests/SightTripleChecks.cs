@@ -45,6 +45,46 @@ namespace Tunek
             var store=new Store(dir);store.Save(b);
             var copy=Store.Read(store.FileName);
             var doc=XDocument.Load(store.FileName);
+            var patterns=history(copy).Patterns;
+            if(patterns.Updates!=2||!patterns.Weights.SequenceEqual(h.Patterns.Weights)||
+                !CareReading.PairedSightLine(pool).Contains("Olası örüntüler"))
+                throw new Exception("Pattern persistence or panel");
+            doc.Descendants("Triples").Elements("Patterns").Remove();
+            doc.Save(store.FileName);
+            var previous=Store.Read(store.FileName);
+            var priorHistory=history(previous);
+            if(priorHistory.Patterns!=null||priorHistory.Recurrence.Count!=2)
+                throw new Exception("Inferred past pattern scores");
+            for(int i=0;i<3;i++){
+                var test=DecodeSoloTest(previous,1050+20*i,"y"+(char)('p'+i));
+                if(i==2){
+                    var frozen=test.SoloTrials.Single().Pair.Sequence.Value.Context.Value;
+                    if(!NearToe(frozen.Pattern,.8*frozen.Calibrated+.1))throw new Exception("Missing neutral start");
+                }
+                SettleSolo(previous,test,i==1);
+            }
+            Check(priorHistory.Patterns.Updates==1&&previous.Mind.Language.Valid(previous.Time),
+                "Örüntü ağırlıkları saklanıyor. Önceki sürümde ilk yeni üçlüyle başlıyor, geçmişe sonuç yazılmıyor");
+            double[] saved=patterns.Weights;
+            foreach(double bad in new[]{double.NaN,double.NegativeInfinity,-.1,2.0,0.0}){
+                patterns.Weights=(double[])saved.Clone();
+                patterns.Weights[0]=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Invalid pattern posterior");
+            }
+            patterns.Weights=new double[33];
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Short pattern posterior");
+            patterns.Weights=saved;patterns.Updates=3;
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Excess pattern updates");
+            patterns.Updates=2;
+            var originalScores=history(copy).Recurrence;
+            history(copy).Recurrence=null;
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Unscored patterns");
+            history(copy).Recurrence=originalScores;
+            var subset=priorHistory.Patterns;
+            double neutral=subset.Weights[0];
+            subset.Weights[33]+=neutral-.01;
+            subset.Weights[0]=.01;
+            if(previous.Mind.Language.Valid(previous.Time))throw new Exception("Impossible first update");
             foreach(var item in doc.Descendants("Recurrence"))
                 item.Attributes().Where(a=>a.Name=="Evaluated"||a.Name=="Evidence"||a.Name=="Support").Remove();
             doc.Save(store.FileName);
@@ -121,6 +161,7 @@ namespace Tunek
             TripleMomentChecks();
             TriplePatternChecks();
             SightRecurrenceChecks();
+            PatternTransferChecks();
         }
 
         static void TripleMomentChecks(){

@@ -85,6 +85,36 @@ The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks 
 
 In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
 
+## When the next sighting breaks the pattern
+
+A familiar word has a different neighbour each time. Can the model revise what it expects to see if the relationship reverses? In [Pepperberg and Brezinsky’s study](https://pubmed.ncbi.nlm.nih.gov/1935007/), Alex applied a relative size comparison to new examples. That question of transfer in *The Alex Studies* motivated the changing neighbour here. A [separate experiment in pigeons](https://pubmed.ncbi.nlm.nih.gov/25227939/) found differences between visual and spatial tasks when rewards changed. We only forecast a detector result. Neither paper supplies the model’s rates.
+
+The [new estimate](src/SightPatterns.cs) considers all 16 ways to predict a binary result from the last two clear results. Each table gets two possible error rates, 1/16 and 1/4. The [previous estimate](#when-a-familiar-cue-loses-its-value) starts with 80% of the weight, equal odds with 4% and each of the 32 alternatives with 0.5%. The weights drift halfway back to those values per 16 hearings of the familiar word. These are engineering choices from pilot runs.
+
+For each word, position and detector, both estimates are fixed before resolving the image. We multiply each weight by the probability it assigned to the outcome, then normalize the weights. An older result arriving out of order still counts in the error comparison but cannot rewrite the newer sequence. [Older saves](tests/SightTripleChecks.cs) start with no reconstructed scores. The [read-only panel](src/CareReading.cs) counts each clear window once, averaging errors across eligible classes within it. No choice uses the new estimate.
+
+**[Synthetic comparison](tests/SightPatternChecks.cs).** In each of 32 runs with fresh seeds we interleaved two words in two positions, trained throughout and scored encounters 161–320. Lower mean squared error is better. The first eight rows give independent detection rates. “Switch” means differing from two observations earlier in the same stream. A single reversal occurs after encounter 160. Repeated reversals alternate the switch rate between 95% and 5%. The last row covers eight runs per table with 11% noise. The last column counts runs with lower or higher error.
+
+| Detection | Old | Mixture | Better / worse |
+|---|---:|---:|---:|
+| 5% | 0.048541 | 0.051211 | 0 / 32 |
+| 95% | 0.049826 | 0.052321 | 0 / 32 |
+| 25% | 0.191517 | 0.194139 | 1 / 31 |
+| 50% | 0.253508 | 0.254816 | 3 / 29 |
+| 5% → 50% | 0.279336 | 0.275006 | 32 / 0 |
+| 95% → 50% | 0.284564 | 0.279860 | 32 / 0 |
+| 5% → 95% | 0.114807 | 0.109233 | 32 / 0 |
+| 81% → 17% | 0.193136 | 0.190306 | 31 / 1 |
+| Switch 95% | 0.073572 | 0.069307 | 30 / 2 |
+| Switch 95% → 5% | 0.126965 | 0.113501 | 32 / 0 |
+| Switch 95% → 50% | 0.261430 | 0.263272 | 5 / 27 |
+| Reversal every 40 | 0.231041 | 0.223360 | 32 / 0 |
+| Reversal, 20% hidden | 0.150063 | 0.141438 | 31 / 1 |
+| Reversal, 50% hidden | 0.176760 | 0.176617 | 13 / 19 |
+| All 16 tables | 0.145014 | 0.129012 | 96 / 32 |
+
+An unclear result interrupts the sequence. With 20% hidden, 2,594 of 4,093 visible outcomes had two clear predecessors. Across **all** visible outcomes, keeping the previous estimate elsewhere, error fell from 0.165753 to 0.160287. At 50% hidden only 672 of 2,579 qualified and the difference almost vanished (0.198601 to 0.198564). Stable independent rates favoured the previous estimate in all four comparisons. A reversal and a loss of predictability have different costs.
+
 ## When a familiar cue loses its value
 
 Suppose a visual detector used to fire almost every time a sound occurred. Now the result is as unpredictable as a coin toss. How long should that old expectation persist? The [earlier comparison](#when-the-association-reverses) exposed a problem when a pattern disappeared. We added a [parallel estimate](src/SightRecurrence.cs) so we can measure the cost of becoming less certain.

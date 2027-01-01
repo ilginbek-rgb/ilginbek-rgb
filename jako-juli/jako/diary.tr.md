@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı sözcük, her seferinde yeni bir eşlikçi
+
+Tanıdık bir sözcüğün ardından görüntüde nadiren beliren bir işaret artık neredeyse her seferinde görülüyor. Sözcük çiftinin diğer üyesi her seferinde yeni. Bu yapay örnekte ilişki tersine döndükten sonra [yeni tahminin](research.tr.md#bir-sonraki-gözlem-örüntüyü-bozduğunda) hatası 32 dizinin hepsinde daha düşüktü. İşaret seyrek kalınca 32 dizinin tamamında eski tahmin daha iyiydi. İki hesabı da izleme panelinde tuttuk. Jako’nun tepkilerine karışmıyorlar.
+
 ## 2 Ocak 2027 · Aynı hızda iki zıt dönüş
 
 Üç yapay yaklaşımda da mesafe saniyede 80 piksel azaldı. Birinde ayak izdüşümü düz ilerledi, diğer ikisinde zıt yönlere saptı. [Ekran konumlarını karşılaştırınca](research.tr.md#yaklaşma-hızının-gizlediği-dönüş) fark ortaya çıktı. Ayrı bir örnekte yalnızca yuvarlama iki piksel sapma yarattı. Gözlemci inişe müdahale etmiyor.

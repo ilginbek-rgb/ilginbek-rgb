@@ -85,6 +85,36 @@ Hesap artık başın, üst ve alt gaganın birbiriyle tutarlı ölçümlerini u�
 
 İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
 
+## Bir sonraki gözlem örüntüyü bozduğunda
+
+Tanıdık bir sözcüğün yanına her defasında başka bir sözcük geliyor. Görüntüyle ilişki tersine döndüğünde model beklentisini yenileyebiliyor mu? [Pepperberg ve Brezinsky’nin çalışmasında](https://pubmed.ncbi.nlm.nih.gov/1935007/) Alex, büyüklük karşılaştırmasını yeni örneklere taşıyabildi. *The Alex Studies* kitabındaki bu aktarım sorusundan yola çıkarak eşlik eden sözcüğü değiştirdik. [Güvercinlerle yapılan ayrı bir deneyde](https://pubmed.ncbi.nlm.nih.gov/25227939/) ödül düzeni değiştiğinde görsel ve mekânsal görevlerde farklı sonuçlar alınmıştı. Burada yalnızca bir görüntü algılayıcısının sonucunu tahmin ediyoruz. Modelin sayısal ayarlarını bu iki çalışmadan çıkarmadık.
+
+[Yeni hesap](src/SightPatterns.cs), son iki net sonuçtan sonraki evet ya da hayır yanıtını tahmin etmenin 16 olası yolunu birlikte değerlendiriyor. Her tablo için 1/16 ve 1/4 olmak üzere iki hata oranı varsaydık. Başlangıç ağırlığının %80’i [önceki tahmine](#tanıdık-bir-ipucu-değerini-yitirince), %4’ü iki sonuca eşit olasılık veren tahmine, kalan %16’sı da 32 seçeneğe eşit dağılıyor. Tanıdık sözcük 16 kez duyulduğunda ağırlıkların başlangıç değerlerinden uzaklığı yarıya iniyor. Bu ayarları ön denemelerde seçtik.
+
+Her sözcük, konum ve algılayıcı için iki tahmin de görüntünün sonucu öğrenilmeden önce sabitleniyor. Ardından her ağırlık kendi tahmininin gerçekleşen sonuca verdiği olasılıkla çarpılıyor ve toplam yeniden bire eşitleniyor. Geç gelen eski sonuç hata hesabına katılıyor ama yeni sırayı değiştiremiyor. [Eski kayıtlara](tests/SightTripleChecks.cs) geriye dönük puan yazılmıyor. [İzleme paneli](src/CareReading.cs) aynı zaman aralığındaki sınıfların hatalarını ortalayıp aralığı bir kez sayıyor. Bu hesap Jako’nun kararlarını yönlendirmiyor.
+
+**[Yapay verilerle karşılaştırma](tests/SightPatternChecks.cs).** 32 yeni rastgele dizide iki sözcük ve iki konumu karışık sırayla kullandık. Öğrenme sürerken 161. karşılaşmadan 320. karşılaşmaya kadar olan sonuçları puanladık. Ortalama karesel hatanın düşük olması daha iyi. İlk sekiz satır bağımsız algılama olasılıklarını gösteriyor. “Değişim”, aynı sözcük ve konumda iki gözlem öncesinden farklı sonuç gelmesi demek. Tek seferlik dönüş 160. karşılaşmadan sonra gerçekleşiyor. Tekrarlanan dönüşlerde değişim olasılığı %95 ile %5 arasında gidip geliyor. Son satırda her tablo için sekiz dizi var ve sonuçlar %11 olasılıkla ters çevriliyor. Son sütun hatanın düştüğü ve arttığı dizi sayılarını gösteriyor.
+
+| Algılama | Önceki | Karışım | Daha iyi / kötü |
+|---|---:|---:|---:|
+| %5 | 0,048541 | 0,051211 | 0 / 32 |
+| %95 | 0,049826 | 0,052321 | 0 / 32 |
+| %25 | 0,191517 | 0,194139 | 1 / 31 |
+| %50 | 0,253508 | 0,254816 | 3 / 29 |
+| %5 → %50 | 0,279336 | 0,275006 | 32 / 0 |
+| %95 → %50 | 0,284564 | 0,279860 | 32 / 0 |
+| %5 → %95 | 0,114807 | 0,109233 | 32 / 0 |
+| %81 → %17 | 0,193136 | 0,190306 | 31 / 1 |
+| Değişim %95 | 0,073572 | 0,069307 | 30 / 2 |
+| Değişim %95 → %5 | 0,126965 | 0,113501 | 32 / 0 |
+| Değişim %95 → %50 | 0,261430 | 0,263272 | 5 / 27 |
+| 40 adımda bir tersine | 0,231041 | 0,223360 | 32 / 0 |
+| %95 → %5 değişim, %20 eksik | 0,150063 | 0,141438 | 31 / 1 |
+| %95 → %5 değişim, %50 eksik | 0,176760 | 0,176617 | 13 / 19 |
+| 16 tablonun tümü | 0,145014 | 0,129012 | 96 / 32 |
+
+Belirsiz sonuç diziyi kesiyor. Sonuçların %20’si gizlendiğinde görülebilen 4.093 sonucun 2.594’ünde önceki iki gözlem de netti. Diğerlerinde önceki tahmini koruyunca **tüm** görünür sonuçlarda hata 0,165753’ten 0,160287’ye indi. Yarısı gizlendiğinde 2.579 sonucun yalnız 672’si uygundu ve fark çok küçüldü (0,198601’den 0,198564’e). Sabit ve bağımsız dört olasılığın hepsinde önceki tahmin daha iyiydi.
+
 ## Tanıdık bir ipucu değerini yitirince
 
 Bir sesin ardından görsel algılayıcının neredeyse her seferinde aynı nesneyi saptadığını düşünelim. Şimdi nesneyi saptama ve saptamama olasılıkları eşit. Eski beklenti ne kadar sürmeli? [Önceki karşılaştırmada](#eşleşme-tersine-döndüğünde) örüntü kaybolduğunda hata artmıştı. [İkinci hesap](src/SightRecurrence.cs) tahmine duyulan güveni azaltmanın ne zaman işe yaradığını ölçüyor.

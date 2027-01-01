@@ -85,6 +85,36 @@ Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hinde
 
 In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
 
+## Wenn die nächste Beobachtung das Muster bricht
+
+Ein vertrautes Wort steht jedes Mal neben einem neuen. Wie schnell ändert sich die Erwartung, wenn sich der Zusammenhang umkehrt? Bei [Pepperberg und Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) übertrug Alex einen Größenvergleich auf neue Beispiele. Diese Frage aus *The Alex Studies* gab den Anstoß, das Nachbarwort zu wechseln. In einer [anderen Studie an Tauben](https://pubmed.ncbi.nlm.nih.gov/25227939/) wirkten sich wechselnde Belohnungen bei visuellen und räumlichen Aufgaben unterschiedlich aus. Hier sagen wir nur das Ergebnis eines Detektors voraus. Die Zahlen des Modells stammen aus keiner der beiden Studien.
+
+Die [neue Schätzung](src/SightPatterns.cs) berücksichtigt alle 16 Möglichkeiten, aus den letzten beiden eindeutigen Ergebnissen ein binäres Ergebnis vorherzusagen. Für jede Tabelle gibt es zwei angenommene Fehlerquoten, 1/16 und 1/4. Anfangs erhält die [bisherige Schätzung](#wenn-ein-vertrauter-hinweis-an-aussagekraft-verliert) 80 % des Gewichts, eine Prognose von 50 zu 50 erhält 4 % und jede der 32 Alternativen 0,5 %. Bei 16 weiteren Vorkommen des vertrauten Wortes halbiert sich der Abstand zu diesen Ausgangswerten. Diese Parameter haben wir in Vorversuchen gewählt.
+
+Für jedes Wort, jede Position und jeden Detektor stehen beide Prognosen vor der Bildauswertung fest. Danach multiplizieren wir jedes Gewicht mit der Wahrscheinlichkeit, die die jeweilige Hypothese dem Ergebnis zuwies, und normieren die Summe. Verspätete ältere Ergebnisse zählen im Fehlervergleich, schreiben aber die jüngere Folge nicht um. Bei [älteren Speicherständen](tests/SightTripleChecks.cs) beginnt die neue Rechnung ohne nachträgliche Wertung. Die [Anzeige](src/CareReading.cs) mittelt die Fehler der passenden Klassen je Zeitfenster und zählt jedes Fenster einmal. Die neue Schätzung steuert keine Entscheidung.
+
+**[Synthetischer Vergleich](tests/SightPatternChecks.cs).** In 32 Läufen mit neuen Zufallsfolgen wechselten sich zwei Wörter an zwei Positionen ab. Das Modell lernte durchgehend. Wir werteten die Begegnungen 161 bis 320 aus. Ein kleinerer mittlerer quadratischer Fehler ist besser. Die ersten acht Zeilen zeigen unabhängige Erkennungsraten. „Wechsel“ bezeichnet eine Abweichung vom vorletzten Ergebnis derselben Reihe. Eine einzelne Umkehr folgt auf Begegnung 160. Bei wiederholten Umkehrungen wechselt die Wahrscheinlichkeit zwischen 95 % und 5 %. Die letzte Zeile umfasst acht Läufe pro Tabelle mit 11 % zufällig umgekehrten Ergebnissen. Die letzte Spalte zählt die Läufe mit kleinerem oder größerem Fehler.
+
+| Detektion | Bisher | Mischung | Besser / schlechter |
+|---|---:|---:|---:|
+| 5 % | 0,048541 | 0,051211 | 0 / 32 |
+| 95 % | 0,049826 | 0,052321 | 0 / 32 |
+| 25 % | 0,191517 | 0,194139 | 1 / 31 |
+| 50 % | 0,253508 | 0,254816 | 3 / 29 |
+| 5 % → 50 % | 0,279336 | 0,275006 | 32 / 0 |
+| 95 % → 50 % | 0,284564 | 0,279860 | 32 / 0 |
+| 5 % → 95 % | 0,114807 | 0,109233 | 32 / 0 |
+| 81 % → 17 % | 0,193136 | 0,190306 | 31 / 1 |
+| Wechsel 95 % | 0,073572 | 0,069307 | 30 / 2 |
+| Wechsel 95 % → 5 % | 0,126965 | 0,113501 | 32 / 0 |
+| Wechsel 95 % → 50 % | 0,261430 | 0,263272 | 5 / 27 |
+| Umkehr alle 40 | 0,231041 | 0,223360 | 32 / 0 |
+| Umkehr, 20 % verdeckt | 0,150063 | 0,141438 | 31 / 1 |
+| Umkehr, 50 % verdeckt | 0,176760 | 0,176617 | 13 / 19 |
+| Alle 16 Tabellen | 0,145014 | 0,129012 | 96 / 32 |
+
+Ein unklarer Befund unterbricht die Folge. Bei 20 % verdeckten Ergebnissen hatten 2.594 von 4.093 sichtbaren Ergebnissen zwei eindeutige Vorgänger. Über **alle** sichtbaren Ergebnisse sank der Fehler von 0,165753 auf 0,160287. Bei unvollständiger Vorgeschichte blieb die alte Schätzung erhalten. Bei 50 % Verdeckung genügten nur 672 von 2.579 Ergebnissen und der Unterschied verschwand fast (0,198601 auf 0,198564). Bei allen vier konstanten unabhängigen Raten war die bisherige Schätzung besser.
+
 ## Wenn ein vertrauter Hinweis an Aussagekraft verliert
 
 Angenommen, nach einem Laut schlug ein visueller Detektor fast immer an. Jetzt sind Treffer und Ausbleiben gleich wahrscheinlich. Wie lange sollte die alte Erwartung bestehen bleiben? Im [vorigen Vergleich](#wenn-sich-die-zuordnung-umkehrt) traten Fehler auf, als ein Muster verschwand. Eine [zweite Schätzung](src/SightRecurrence.cs) zeigt, wann es hilft, die Zuversicht zu senken.

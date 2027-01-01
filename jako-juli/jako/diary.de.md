@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Dasselbe Wort, ein neuer Nachbar
+
+Ein Detektor, der bei einem vertrauten Wort selten anschlug, meldete plötzlich fast jedes Mal einen Treffer. In jedem Wortpaar war ein Wort neu. Nach dieser Umkehr fiel der Fehler der [neuen Prognose](research.de.md#wenn-die-nächste-beobachtung-das-muster-bricht) in allen 32 synthetischen Läufen kleiner aus. Blieben die Treffer selten, gewann die alte Prognose alle 32 Vergleiche. Beide bleiben in der Anzeige. Keine von beiden steuert Jakos Reaktion.
+
 ## 2. Januar 2027 · Gleiches Tempo, entgegengesetzte Richtungen
 
 Bei drei künstlichen Anflügen sank der Abstand um 80 Pixel pro Sekunde. Einer verlief geradeaus, die beiden anderen wichen in entgegengesetzte Richtungen ab. Ein [Vergleich der Bildschirmpositionen](research.de.md#gleiche-annäherung-trotz-richtungswechsel) machte den Unterschied sichtbar. In einem weiteren Fall ergaben sich zwei Pixel Abweichung allein durch Rundung. Die Beobachtung greift nicht in die Landung ein.

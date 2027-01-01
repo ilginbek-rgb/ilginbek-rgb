@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The same word, a different neighbour
+
+A detector that usually stayed quiet after a familiar word began firing almost every time. Each new pair included a word the model had never encountered. The [new forecast](research.md#when-the-next-sighting-breaks-the-pattern) made smaller errors in all 32 synthetic runs after this reversal. When detections stayed rare, the old forecast won all 32. We kept both in the read-only comparison. Neither tells Jako how to react.
+
 ## 2 January 2027 · Same speed, opposite turns
 
 Three synthetic approaches closed the gap at 80 pixels per second. One stayed straight and the other two turned in opposite directions. [Comparing screen positions](research.md#a-turn-hidden-by-the-closing-speed) exposed the difference. We also found a case where rounding alone produced a two-pixel deviation. The observer never steers a landing.

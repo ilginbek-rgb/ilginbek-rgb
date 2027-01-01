@@ -4,7 +4,7 @@ using System.Xml.Serialization;
 namespace Tunek
 {
     // Two earlier results, in order, and a later detection. Only weighted
-    // totals and counts survive a session. No current detector result,
+    // totals, counts and model weights survive a session. No current detector result,
     // companion identity, frame or word order is stored here.
     public sealed class SightTriples
     {
@@ -14,6 +14,7 @@ namespace Tunek
         [XmlAttribute] public double Mass,Squares,RecentSavings;
         public Contrast AgainstMix=new Contrast(),AgainstOne=new Contrast();
         public SightRecurrence Recurrence;
+        public SightPatterns Patterns;
 
         public sealed class Contrast
         {
@@ -40,12 +41,15 @@ namespace Tunek
 
         internal struct Trial {
             internal int Row;
-            internal double One,Two,Slow,Blend,Return,Revised,Calibrated;
+            internal double One,Two,Slow,Blend,Return,Revised,Calibrated,Pattern;
         }
         internal static Trial Forecast(bool older,bool previous,double mix,long hearing,SightTriples h){
             int row=(older?4:0)+(previous?2:0);
             var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix,Return=.5,Revised=mix,Calibrated=mix};
-            if(h==null)return t;
+            if(h==null){
+                t.Pattern=SightPatterns.Predict(null,t,0);
+                return t;
+            }
             long gap=Math.Max(0,hearing-h.Latest);
             double k=PairedSight.ScoreWeight(gap);
             // Hold the most recent result fixed. Pool both possible
@@ -64,6 +68,7 @@ namespace Tunek
             }
             t.Calibrated=t.Revised=t.Blend;
             if(h.Recurrence!=null)h.Recurrence.Forecast(ref t,gap);
+            t.Pattern=SightPatterns.Predict(h.Patterns,t,gap);
             return t;
         }
         internal void Score(Trial t,long hearing,double mix,bool hit){
@@ -80,6 +85,10 @@ namespace Tunek
             AgainstOne.Add(keep,w,t.One,t.Two,hit);
             if(Recurrence==null)Recurrence=new SightRecurrence();
             Recurrence.Score(t,hit,next-Latest,next-hearing);
+            if(hearing>Latest){
+                if(Patterns==null)Patterns=new SightPatterns();
+                Patterns.Learn(t,hit,hearing-Latest);
+            }
             Latest=next;
         }
 
@@ -110,7 +119,8 @@ namespace Tunek
                 Squares<=(1-PairedSight.ScoreWeight(2*count))/(1-ratio*ratio)+tol&&
                 Math.Abs(RecentSavings)<=(1-PairedSight.ShortWeight(count))/(1-PairedSight.ShortWeight(1))+tol&&
                 RecentSavings*RecentSavings<=Mass*AgainstMix.Second+tol&&
-                AgainstMix.Valid(Mass)&&AgainstOne.Valid(Mass)&&(Recurrence==null||Recurrence.Valid(this,count));
+                AgainstMix.Valid(Mass)&&AgainstOne.Valid(Mass)&&(Recurrence==null||Recurrence.Valid(this,count))&&
+                (Patterns==null||Recurrence!=null&&Patterns.Valid(Recurrence.Evaluated));
         }
     }
 }
