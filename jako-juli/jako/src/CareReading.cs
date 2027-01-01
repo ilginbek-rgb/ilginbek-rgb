@@ -431,6 +431,10 @@ namespace Tunek
             if(rising>=0)changes.Add(NeedNames[rising]+" artabilir");
             return changes.Count==0?"":"Bedensel beklenti · "+string.Join(", ",changes)+".";
         }
+        static string LegView(LegProjection.View view){
+            return view.Legs==3?"iki bacak":view.Legs==1?"sol bacak":view.Legs==2?"sağ bacak":
+                view.Box?"yalnız dış sınır":"çakışma yok";
+        }
         internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
             var surfaces=new System.Collections.Generic.List<string>();
             foreach(var kind in new[]{RoomTravel.RailSurfaceKind.WingBox,RoomTravel.RailSurfaceKind.PeerShape,
@@ -460,6 +464,11 @@ namespace Tunek
                     geometry+=string.Format(Tr,
                         "\nGövdenin konumu korunduğunda · Dala erişebilecek bacak {0}/2, iki yandan temas edebilecek ayak {1}/2. Gereken en büyük açıklık bacak uzunluğunun %{2:0.0} kadarı.",
                         fit.Reachable,fit.Opposed,100*fit.Longest/BarkReach.Span);
+                }
+                if(pair.Silhouette.HasValue){
+                    var view=pair.Silhouette.Value;
+                    geometry+="\nEkranda engellerle örtüşme · Önce "+LegView(view.Held)+", sonra "+LegView(view.Shown)+
+                        ", ayaklar dala uysaydı "+LegView(view.OnWood)+". Derinlik ve basınç bu karşılaştırmaya dahil değil.";
                 }
             }
             return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",

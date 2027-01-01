@@ -9,6 +9,7 @@ namespace Tunek
     {
         static void SoleSectionChecks(){
             BarkReachChecks();
+            LegProjectionChecks();
             var x=new ShiftedSoles.Section();
             var middle=PerchSurface.Surface(0,0);
             if(!x.Sample(0,middle,.02)||!x.Sample(6,PerchSurface.Surface(0,Math.PI,.04),.02)||
@@ -33,6 +34,7 @@ namespace Tunek
             scene.Measure(size);scene.Arrange(new Rect(size));scene.UpdateLayout();
             int cases=0,original=0,adjusted=0,deep=0,stillDeep=0,both=0,after=0;
             int separate=0,separateDeep=0,separateBoth=0;
+            int held=0,shown=0,wood=0;
             foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
                 scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
                 scene.ComposeLocal(new Vector());
@@ -61,6 +63,12 @@ namespace Tunek
                 }
                 var shift=room.RecentRailShift(b.ObservationTime).Value;
                 var pair=shift.Geometry.Value;
+                var views=pair.Silhouette.Value;
+                if(views.Held.Legs!=0)held++;
+                if(views.Shown.Legs!=0)shown++;
+                if(views.OnWood.Legs!=0)wood++;
+                if(!CareReading.RailShiftLine(shift,b.ObservationTime).Contains("Ekranda engellerle örtüşme"))
+                    throw new Exception("Missing silhouette comparison");
                 var reach=pair.Reach.Value;
                 if(reach.Reachable!=2||reach.Opposed!=2||!(reach.Longest<BarkReach.Span&&reach.MaxPalmChange>0)||
                     !CareReading.RailShiftLine(shift,b.ObservationTime).Contains("erişebilecek bacak 2/2"))
@@ -124,8 +132,56 @@ namespace Tunek
                 sign,scale,original,adjusted,deep,stillDeep,both,after);
             Console.WriteLine("    Independent {0} x{1} · surface {2} · deep {3} · opposed {4}",
                 sign,scale,separate,separateDeep,separateBoth);
+            Console.WriteLine("    Projected legs {0} x{1} · held {2} · shown {3} · wood {4}",sign,scale,held,shown,wood);
+            Check(held==3&&shown==0&&wood==0,"Kanat izdüşümü ve bacak üçgenleri aynı engellerle karşılaştırılıyor · "+sign+" × "+scale);
             Check(cases==9&&after>both&&stillDeep<deep&&separateDeep==0&&separateBoth>both,
                 "Aynı ekran konumunda derinlik ile taban geometrisi ayrı ölçülüyor · "+sign+" × "+scale);
+            ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale);
+        }
+
+        static void ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
+            Func<int,int,NeighbourHabitat> spread,int sign,int scale){
+            int shifts=0,eligible=0,held=0,shown=0,wood=0;
+            foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
+                scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
+                scene.ComposeLocal(new Vector());
+                var b=Fresh();b.Action=Act.Dinleniyor;b.Station=b.Target=Place.Tunek;
+                var room=b.Room;At(b,100);scene.Pose(b);
+                var origin=scene.GroundBelowFeet();
+                var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
+                room.SetRail(rail,null);
+                for(int frame=0;frame<4;frame++){
+                    At(b,100+frame*.025);
+                    room.UpdatePeer(frame<2?folded:spread(frame*500,jump));
+                    scene.Pose(b);
+                    var regions=scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(
+                        anchor+(p.TopLeft-origin)*scale,anchor+(p.BottomRight-origin)*scale)).ToArray();
+                    var bounds=regions.Aggregate(Rect.Empty,Rect.Union);
+                    scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
+                    var delta=room.Position(b,bounds);
+                    scene.ComposeLocal(new Vector(Math.Round(delta.X),Math.Round(delta.Y))/scale);
+                    var shift=room.RecentRailShift(b.ObservationTime);
+                    if(shift.HasValue&&shift.Value.At==b.ObservationTime){
+                        shifts++;
+                        // A new fixture arriving between composition and observation
+                        // must not be attributed to the just-completed correction.
+                        room.SetRail(rail,new[]{new Rect(anchor-new Vector(1000,1000),new Size(2000,2000))});
+                        scene.SenseFeathers(b);
+                        room.SetRail(rail,null);
+                        var pair=room.RecentRailShift(b.ObservationTime).Value.Geometry;
+                        if(!pair.HasValue||!pair.Value.Silhouette.HasValue)continue;
+                        eligible++;
+                        var v=pair.Value.Silhouette.Value;
+                        if(v.Held.Legs!=0)held++;
+                        if(v.Shown.Legs!=0)shown++;
+                        if(v.OnWood.Legs!=0)wood++;
+                    }else scene.SenseFeathers(b);
+                }
+            }
+            Console.WriteLine("    WPF legs {0} x{1} · shifts {2} · eligible {3} · held {4} · shown {5} · wood {6}",
+                sign,scale,shifts,eligible,held,shown,wood);
+            Check(shifts==9&&eligible==9&&held==3&&shown==0&&wood==0,
+                "WPF gövdesinde sonradan gelen engel önceki ayak geometrisine karışmıyor · "+sign+" × "+scale);
         }
     }
 }

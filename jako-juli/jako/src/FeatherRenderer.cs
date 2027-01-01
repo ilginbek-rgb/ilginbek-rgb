@@ -142,7 +142,7 @@ namespace Tunek
             }
             if(s.DrinkingAway)s.Room.WaterContact(s,motion);
             if(!bird.LegsFlexed)
-                s.Room.SenseHomeShift(s,motion,new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ));
+                s.Room.SenseHomeShift(s,motion,new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ),bird);
             s.Attention.Soles.Observe(s,motion);
             if(s.Paused||!s.Vitals.Alive||s.Room.Abroad||s.Room.Blocked||s.Room.Travelling)
                 s.Attention.Bill.Clear();

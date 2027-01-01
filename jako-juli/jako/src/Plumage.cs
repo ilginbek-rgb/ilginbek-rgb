@@ -201,6 +201,19 @@ namespace Tunek
             var tail=rectrices.Model.Transform.Value;tail.Append(torsoTransform.Matrix);
             rectrices.Fit(now,camera,tail,fits);
         }
+        internal bool ReadLegs(LegProjection sample,BirdMotion m,Vector3D? fit){
+            for(int i=0;i<2;i++){
+                sample.Side=i;
+                if(fit.HasValue){
+                    var hip=torsoTransform.Matrix.Transform(FootPose.Hip(i))+fit.Value;
+                    var f=BarkReach.OnBark(m.Feet[i],fit.Value.X);
+                    if(f==null||!BarkReach.Fits(hip,f.Palm,m.Yaw))return false;
+                    legs[i].Update(f,hip,m.Yaw,new Vector3D(),sample.Include);
+                }else foreach(GeometryModel3D bone in legs[i].FullShape.Children)
+                    sample.Include((MeshGeometry3D)bone.Geometry,bone.Transform.Value);
+            }
+            return true;
+        }
         internal void FitLegs(Bird s,BirdMotion m,GeneralTransform3DTo2D camera,Func<Rect[],int,bool> fits){
             double free=m.Crossing?s.Room.FreeLegRange(s):0;
             if(free<=0||camera==null||m.Feet[0].Load>0||m.Feet[1].Load>0){
@@ -214,9 +227,10 @@ namespace Tunek
             Rect left=Rect.Empty,right=Rect.Empty;
             if(fits!=null&&rise>0){
                 var test=new BodyProjection(camera);
-                legs[0].Update(m.Feet[0],a,m.Yaw,new Vector3D(),test);
+                Action<MeshGeometry3D,Matrix3D> project=(mesh,matrix)=>test.Add(mesh,matrix,BodyProjection.Feet);
+                legs[0].Update(m.Feet[0],a,m.Yaw,new Vector3D(),project);
                 left=test.Parts[BodyProjection.Feet];test.Parts[BodyProjection.Feet]=Rect.Empty;
-                legs[1].Update(m.Feet[1],b,m.Yaw,new Vector3D(),test);
+                legs[1].Update(m.Feet[1],b,m.Yaw,new Vector3D(),project);
                 right=test.Parts[BodyProjection.Feet];
             }
             legSpring.Fit(s.ObservationTime,free,rise,a.Y-m.Feet[0].Palm.Y,b.Y-m.Feet[1].Palm.Y,left,right,fits);
@@ -484,10 +498,10 @@ namespace Tunek
             foreach(int index in end.TriangleIndices)mesh.TriangleIndices.Add(index+offset);
             mesh.Freeze();return mesh;
         }
-        void SetSegment(int i,Point3D a,Point3D b,double radius,BranchView branch,BodyProjection test){
+        void SetSegment(int i,Point3D a,Point3D b,double radius,BranchView branch,Action<MeshGeometry3D,Matrix3D> test){
             PlaceSegment(i,a,b,BoneMatrix(bones[i].Matrix,a,b,radius),branch,test);
         }
-        void SetClaw(int i,Point3D root,Point3D bend,Point3D tip,BranchView branch,BodyProjection test){
+        void SetClaw(int i,Point3D root,Point3D bend,Point3D tip,BranchView branch,Action<MeshGeometry3D,Matrix3D> test){
             // The common ring lies in the plane bisecting the bend. Carry
             // one transverse frame so its vertices coincide even during a
             // turn. Only the longitudinal columns follow the two axes.
@@ -504,12 +518,12 @@ namespace Tunek
             frame.M21=b.X;frame.M22=b.Y;frame.M23=b.Z;
             PlaceSegment(i+1,bend,tip,frame,branch,test);
         }
-        void PlaceSegment(int i,Point3D a,Point3D b,Matrix3D matrix,BranchView branch,BodyProjection test){
+        void PlaceSegment(int i,Point3D a,Point3D b,Matrix3D matrix,BranchView branch,Action<MeshGeometry3D,Matrix3D> test){
             // The desktop and the other perch render in separate windows.
             // Clip only the desktop copy. Each eye resolves its own depth
             // against the full leg, which also supplies physical contact.
             if(test!=null){
-                test.Add((MeshGeometry3D)((GeometryModel3D)FullShape.Children[i]).Geometry,matrix,BodyProjection.Feet);
+                test((MeshGeometry3D)((GeometryModel3D)FullShape.Children[i]).Geometry,matrix);
                 return;
             }
             bones[i].Matrix=matrix;
@@ -551,7 +565,7 @@ namespace Tunek
             }
             return middle+fold*Math.Sqrt((link-distance*.5)*(link+distance*.5));
         }
-        public void Update(FootPose f,Point3D hip,double yaw,Vector3D eye,BodyProjection test=null){
+        public void Update(FootPose f,Point3D hip,double yaw,Vector3D eye,Action<MeshGeometry3D,Matrix3D> test=null){
             var palm=f.Palm;
             var hock=Hock(hip,palm,yaw);
             var branch=f.ProjectBranch(eye);

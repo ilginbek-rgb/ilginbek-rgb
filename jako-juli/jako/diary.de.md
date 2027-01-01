@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Eine Lücke im Rechteck
+
+Ein kleines künstliches Hindernis zwischen den Füßen schnitt das Rechteck um beide Beine und verfehlte jedes Dreieck. Ein zweiter Streifen schnitt ein Bein nur in der berechneten Anpassung an die Rinde. Der [Vergleich in der Anzeige](research.de.md#was-passt-zwischen-die-füße) lässt beide Füße an ihrem Platz. Der Weg zwischen den Lagen ist noch offen.
+
 ## 1. Januar 2027 · Spielt die Wortfolge eine Rolle?
 
 Wir kombinierten ein vertrautes Wort mit 96 neuen Begleitwörtern. In einem [simulierten Fall](research.de.md#ein-wort-mit-neuer-begleitung) erschien ein Objekt nur, wenn das vertraute Wort zuerst kam. Die Übertragung von der anderen Position schnitt am schlechtesten ab. Das Lernen aus Fehlern je Position half am meisten. In zwei anderen Fällen gewann eine einfachere Schätzung.

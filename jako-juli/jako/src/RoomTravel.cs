@@ -536,6 +536,7 @@ namespace Tunek
         }
         long shiftSequence;
         RailShiftReading? lastRailShift;
+        Rect[] shiftObstacles;
         internal RailShiftReading? RecentRailShift(double now){
             if(!lastRailShift.HasValue)return null;
             double age=now-lastRailShift.Value.At;
@@ -588,6 +589,9 @@ namespace Tunek
                     if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8){
                         NeighbourHabitat.BowlKind bowls;
                         var surfaces=ShiftSurfaces(regions,shown,constraints,head,out bowls);
+                        // Keep this observation's rectangles even if another
+                        // bird publishes a new outline before the readout.
+                        shiftObstacles=Abroad?null:solids.Concat(localFixtures??new Rect[0]).ToArray();
                         if(!Abroad&&gripShift!=0&&HitsFixture(regions,shown))surfaces|=RailSurfaceKind.Fixture;
                         lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,
                             RetainedPixels=shown,ResolvedPixels=rounded,
@@ -4620,7 +4624,7 @@ namespace Tunek
             return displayed;
         }
         internal void Reset(){
-            lastRailShift=null;
+            lastRailShift=null;shiftObstacles=null;
             crossingLift.Clear();
             LandBalance(false);
             ForgetWingSweep();

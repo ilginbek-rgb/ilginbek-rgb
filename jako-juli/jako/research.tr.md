@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ayakların arasına ne sığar?
+
+İki bacağı çevreleyen dikdörtgen aradaki boşluğu da kapsıyor. Jako’nun kendi dalındaki bir konum düzeltmesinde [yeni ölçüm](src/LegProjection.cs), her bacağın, parmakların ve pençelerin ekrana yansıyan üçgenlerini o andaki engel dikdörtgenleriyle karşılaştırıyor. Sadece kenarların değmesi örtüşme sayılmıyor. Her iki ayak da dalın karşılıklı yüzlerine erişebiliyorsa panel aynı duruş ve aynı engellerle üç konumu karşılaştırıyor.
+
+| Konum | En az bir bacağın ekrandaki engelle örtüştüğü örnekler |
+|---|---:|
+| Önceki konum | 12 / 36 |
+| Ekranda gösterilen konum | 0 / 36 |
+| Kalçalar yeni konumdayken her ayağın ayrı ayrı dala oturduğu varsayımı | 0 / 36 |
+
+[Aynı 36 yapay örneği](tests/ShiftedSoleChecks.cs) iki kez çalıştırdık. Çarpışma hesabında önce basitleştirilmiş bir gövde, ardından WPF’nin ekrana yansıttığı vücut bölgelerini kullandık. İki çalıştırmada da tablodaki toplamları bulduk. Başka vücut bölgeleri de düzeltmeye yol açabilir. Tablo yalnızca son konumları kapsıyor. [Ayrı kontrollerde](tests/LegProjectionChecks.cs) ince bir şerit yalnızca üçüncü konumda tek bacakla örtüştü. Ayaklar arasındaki engel yalnızca dış dikdörtgenle kesişti. Üç kamera açısı ve üç ölçekte izdüşüm sınırları WPF ile eşleşti.
+
+[Pasifik papağancıklarının inişlerini inceleyen çalışma](https://pubmed.ncbi.nlm.nih.gov/31385573/) ayak hareketlerini ve kuvvetleri ayrı ölçtü. Bizim karşılaştırmamız yalnızca geometriyi gösteriyor. Buradan kuvvet, derinlik veya Afrika grisine özgü bir ölçü çıkaramayız. Bu hesap ayağı oynatmıyor ve basınç sinyali üretmiyor.
+
 ## Tanıdık bir sözcüğün yanına yeni bir sözcük gelince
 
 Bir sözcük tek başına duyulduğunda kurulan görsel bağ, yanına ilk kez başka bir sözcük geldiğinde işe yarıyor mu? [*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) ve [Afrika grilerinde ortak dikkat çalışması](https://pubmed.ncbi.nlm.nih.gov/8858848/) bağlamın tahmine etkisini incelememize esin verdi. Algılayıcının kayıtlarından sözcük anlamının öğrenildiği sonucunu çıkaramayız.

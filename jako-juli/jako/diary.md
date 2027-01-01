@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A gap inside a rectangle
+
+We placed a small synthetic obstacle between two feet. It crossed the rectangle around both legs and missed every triangle. A second strip caught one leg only when we calculated how the feet might fit the bark. The [panel comparison](research.md#what-fits-between-the-feet) leaves both feet where they are. We still need to check the path between the two positions.
+
 ## 1 January 2027 · Does word order matter?
 
 We paired a familiar word with 96 new companions. In one [synthetic test](research.md#one-word-with-a-new-companion) an object appeared only when the familiar word came first. Using the opposite order gave the worst forecast. Learning from errors at each position gave the best. In two other conditions a simpler estimate won.

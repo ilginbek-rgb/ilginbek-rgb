@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was passt zwischen die Füße?
+
+Das Rechteck um beide Beine umfasst auch den Zwischenraum. Bei einer Korrektur auf dem eigenen Ast vergleicht die [neue Auswertung](src/LegProjection.cs) die projizierten Dreiecke jedes Beins samt Zehen und Krallen mit den damals erfassten Hindernisrechtecken. Eine gemeinsame Kante hat keine Fläche. Wenn beide Beine den Ast mit gegenüberliegenden Kontaktstellen erreichen könnten, vergleicht die Anzeige drei Lagen bei gleicher Haltung und denselben Hindernissen.
+
+| Lage | Fälle mit mindestens einem Bein im projizierten Hindernis |
+|---|---:|
+| Bisheriger Versatz | 12 / 36 |
+| Angezeigter Versatz | 0 / 36 |
+| Füße einzeln an die Rinde angepasst, Hüften in der neuen Lage, nur berechnet | 0 / 36 |
+
+Wir haben [dieselben 36 künstlichen Fälle](tests/ShiftedSoleChecks.cs) zweimal durchgespielt. Die Kollisionsrechnung verwendete zuerst einen vereinfachten Körper und dann die von WPF projizierten Körperteile. Beide Durchläufe ergaben die Zahlen in der Tabelle. Auch andere Körperteile können die Korrektur auslösen. Die Tabelle erfasst nur Endlagen. Bei [gesonderten Kontrollen](tests/LegProjectionChecks.cs) schnitt ein Streifen nur in der dritten Lage ein Bein. Ein Hindernis zwischen den Füßen schnitt allein das umschließende Rechteck. Die projizierten Grenzen stimmten bei drei Kamerawinkeln und drei Maßstäben mit WPF überein.
+
+[Landestudien an Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) erfassten Fußbewegungen und Kräfte getrennt. Unser Vergleich beschreibt nur die Geometrie. Kräfte, Tiefenlage und Messwerte für Graupapageien lassen sich daraus nicht ableiten. Die Auswertung bewegt keinen Fuß und erzeugt kein Drucksignal.
+
 ## Ein Wort mit neuer Begleitung
 
 Hilft eine visuelle Verknüpfung aus einzeln gehörten Wörtern beim ersten Auftreten eines neuen Wortpaars? [Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [eine Studie zur gemeinsamen Aufmerksamkeit bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) gaben den Anstoß, den Einfluss des Kontexts auf Vorhersagen zu prüfen. Aus den Detektormeldungen lässt sich kein Wortverständnis ableiten.

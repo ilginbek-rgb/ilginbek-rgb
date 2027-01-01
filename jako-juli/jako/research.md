@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What fits between the feet?
+
+A rectangle around two legs includes the gap between them. The [new observer](src/LegProjection.cs) compares the projected triangles of each leg, toes and claws with the obstacle rectangles saved at a correction on the home branch. A shared edge has zero area. When both legs can reach opposing sides of the wood, the panel compares three placements using the same pose and obstacles.
+
+| Placement | Cases with at least one leg overlapping a screen obstacle |
+|---|---:|
+| Previous offset | 12 / 36 |
+| Displayed offset | 0 / 36 |
+| Feet fitted separately to the bark at the shifted hips, calculated only | 0 / 36 |
+
+We ran the [same 36 synthetic cases](tests/ShiftedSoleChecks.cs) twice. The solver used a simplified body first, then the projected WPF body parts. Both runs gave the totals above. Other body parts can account for a correction. The table covers endpoints only. In [separate controls](tests/LegProjectionChecks.cs), a strip caught just one leg in the alternative placement, and an obstacle in the gap crossed only the bounding rectangle. The projected bounds agreed with WPF at three camera angles and three scales.
+
+[Pacific parrotlet landing experiments](https://pubmed.ncbi.nlm.nih.gov/31385573/) measured foot movements and forces separately. Our comparison is purely geometric. It provides no force measurement, depth test or calibration for African greys. The observer never moves a foot or supplies a pressure signal.
+
 ## One word with a new companion
 
 Can a visual association learned when a word was heard alone help the first time that word is heard with another? [Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [work on joint attention in grey parrots](https://pubmed.ncbi.nlm.nih.gov/8858848/) prompted a narrower test of how context affects prediction. Our detector reports support no conclusion about understanding a label.

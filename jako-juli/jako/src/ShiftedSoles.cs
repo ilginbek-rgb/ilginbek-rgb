@@ -31,6 +31,7 @@ namespace Tunek
         }
         internal Section Retained,Rendered;
         internal BarkReach? Reach;
+        internal LegProjection.Comparison? Silhouette;
         internal static int Count(int mask){
             int n=0;
             for(;mask!=0;mask&=mask-1)n++;
@@ -63,7 +64,7 @@ namespace Tunek
 
     internal sealed partial class RoomTravel
     {
-        internal void SenseHomeShift(Bird b,BirdMotion pose,Vector3D rendered){
+        internal void SenseHomeShift(Bird b,BirdMotion pose,Vector3D rendered,Plumage rig){
             if(!lastRailShift.HasValue||lastRailShift.Value.Geometry.HasValue||b.Paused||!b.Vitals.Alive||
                 b.Moving||Abroad||Travelling||Blocked||uncertainWingLoad||!screenRight.HasValue||!screenUp.HasValue)return;
             var change=lastRailShift.Value;
@@ -78,7 +79,11 @@ namespace Tunek
             if(!geometry.HasValue)return;
             var sample=geometry.Value;
             sample.Reach=BarkReach.Estimate(pose,rendered);
+            if(sample.Reach.HasValue&&sample.Reach.Value.Opposed==2&&shiftObstacles!=null)
+                sample.Silhouette=LegProjection.Compare(rig,pose,shiftObstacles,homeFeet,screenRight.Value,
+                    screenUp.Value,change.RetainedPixels,change.ResolvedPixels,rendered);
             change.Geometry=sample;
+            shiftObstacles=null;
             lastRailShift=change;
         }
     }
