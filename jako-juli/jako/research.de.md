@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn Durst auch Stress vorhersagt
+
+**Korrektur.** Im [früheren Beispiel](tests/BodyOutcomeChecks.cs) trat der Ton immer bei hohem Anfangsdurst auf, das Gesicht bei niedrigem. Danach sank oder stieg der Stress. Beim Vergleich allein mit dem anfänglichen Stress schien der Reiz zusätzliche Information zu liefern. Der Durst sagte jedoch dieselbe Richtung voraus. Die Beobachtungen lassen beide Erklärungen zu.
+
+Das [Körpergedächtnis](src/BodyOutcomes.cs) vergleicht den Reiz jetzt mit einer [gemeinsamen Prognose](src/BodyContext.cs) aus Hunger, Durst, Müdigkeit, Schlafdruck, sozialem Bedürfnis, Stress und Federempfindung. Das Modell lernt über alle Reize hinweg einen linearen Zusammenhang zwischen quadrierten Werten. Beim Reizbeginn hält es die Koeffizienten fest. Es verwendet die Körperwerte zum Zeitpunkt der Entscheidung und bewertet beide Vorhersagen, bevor es das Ergebnis lernt. Der neue Vergleich ergänzt die bisherigen Kontrollen. Ohne belastbaren Vorteil des Reizes zeigt die Anzeige keine Richtung an.
+
+Wir [wiederholten dieselben Reize und Stressänderungen](tests/BodyContextChecks.cs) mit verschiedenen Ausgangswerten. Jede Zeile zählt angezeigte Stressprognosen in 64 simulierten Folgen. Nach den ersten 100 Ereignissen werteten wir jeweils 220 weitere aus. Die Spalten unterscheiden sich nur in den geforderten Vergleichen.
+
+| Information zu Beginn | Bisherige Kontrollen | Mit gemeinsamem Vergleich |
+|---|---:|---:|
+| Durst und Müdigkeit verraten jeweils die Richtung | 14.080 | 0 |
+| Ihre quadrierten Werte verraten sie gemeinsam | 14.080 | 0 |
+| Beide variieren unabhängig von der Richtung | 14.080 | 14.080 |
+
+In der letzten Zeile stimmte jede angezeigte Richtung. Im Versuchsaufbau sagte der Reiz den Verlauf perfekt voraus. Die Zahlen prüfen, wie die Anzeige konkurrierende Erklärungen trennt. Daraus lässt sich keine emotionale Fähigkeit eines Papageis ableiten.
+
+**Was geschieht, wenn sich der Zusammenhang ändert?** In 64 weiteren Folgen lösten wir die Verbindung zwischen Ausgangswerten und Reiz und stellten sie dann wieder her. In den letzten 80 Beobachtungen jeder mittleren Phase erschienen alle 5.120 Prognosen. Im entsprechenden Abschnitt der letzten Phase erschien keine. Die Umstellung brauchte Zeit. In einer Folge ließ das Modell nach Wiederherstellung des Zusammenhangs noch 86 Anzeigen innerhalb von 320 Ereignissen zu.
+
+Ältere Aufzeichnungen behalten ihre bisherigen Werte. Der neue Vergleich lernt nur aus späteren Beobachtungen. Stimmung, Entscheidungen und Bewegung bleiben unverändert. Die [Studie über Corticosteron-Metaboliten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) liefert keine Kalibrierung für diesen simulierten Stresswert.
+
 ## Eine durchgehende Kralle
 
 Bisher lief die Kralle schon in der Mitte spitz zu und wurde dann wieder breiter. [Beide Teile](src/Plumage.cs) teilen sich jetzt am Knick einen Ring. Der Desktop, der visuelle Eingang und die gemeinsame 3D-Szene verwenden dasselbe Profil. Zehenbahnen und Druckberechnung blieben unverändert.
@@ -79,7 +99,7 @@ In den [synthetischen Reihen](tests/BodyOutcomeChecks.cs) blieben Reizfolge und 
 
 Die beiden rechten Kontrollen erzeugen noch vereinzelt irreführende Anzeigen. Ein linearer Vergleich kann nicht alle Störfaktoren ausschließen.
 
-Angeregt durch *The Alex Studies* und die [Studie von Pepperberg und Brezinsky zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) trennten wir Erstkontakte vom weiteren Lernen. Bei zwei neuen Ausgangswerten lag die bisherige Reizprognose für den Durst in zwei von vier Kombinationen falsch. Der neue Vergleich hielt alle vier Durstprognosen zurück und ließ die getrennte Stressprognose stehen. Der synthetische Versuch prüft die Zuordnung der Signale. In 128 gepaarten Entscheidungen blieben Handlung und Zustand des Zufallsgenerators gleich.
+Angeregt durch *The Alex Studies* und die [Studie von Pepperberg und Brezinsky zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) trennten wir Erstkontakte vom weiteren Lernen. Bei zwei neuen Ausgangswerten lag die bisherige Reizprognose für den Durst in zwei von vier Kombinationen falsch. Der Vergleich für ein einzelnes Bedürfnis hielt alle vier Durstprognosen zurück und ließ die Stressprognose stehen. Der [gemeinsame Vergleich](#wenn-durst-auch-stress-vorhersagt) hält auch die Stressprognose zurück. Der synthetische Versuch prüft die Zuordnung der Signale. In 128 gepaarten Entscheidungen blieben Handlung und Zustand des Zufallsgenerators gleich.
 
 ## Zwei Bedürfnisse zugleich
 

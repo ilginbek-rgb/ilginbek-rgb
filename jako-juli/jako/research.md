@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When thirst also predicts stress
+
+**Correction.** In [the earlier example](tests/BodyOutcomeChecks.cs), the sound always coincided with high initial thirst and the face with low initial thirst. Stress then fell or rose. Looking at initial stress alone made the cue look informative. Thirst predicted that same direction. Those observations cannot separate the two explanations.
+
+[Body memory](src/BodyOutcomes.cs) now compares the cue with a [joint prediction](src/BodyContext.cs) using the initial levels of hunger, thirst, fatigue, sleep pressure, social need, stress and feather sensation. The model learns a linear relationship between squared levels across all cues. It freezes the coefficients at cue onset, uses the body readings at choice time and scores both predictions before learning the outcome. The joint comparison supplements the existing controls. The panel withholds a direction when the cue has no reliable advantage.
+
+We [replayed the same cues and stress changes](tests/BodyContextChecks.cs) with different starting conditions. Each row counts displayed stress forecasts across 64 synthetic sequences, with 220 scored events per sequence after the first 100. The two columns differ only in which comparisons the forecast must pass.
+
+| Information present at the start | Earlier controls | With joint comparison |
+|---|---:|---:|
+| Thirst and fatigue each reveal the direction | 14,080 | 0 |
+| Their squared levels together reveal it | 14,080 | 0 |
+| Both vary independently of the direction | 14,080 | 14,080 |
+
+In the last row every displayed direction matched the constructed outcome. The cue was perfectly predictive by design. These counts measure how the display filters competing explanations. They do not measure a parrot’s emotional accuracy.
+
+**What happens when the relationship changes?** In 64 separate sequences we broke the association between the starting levels and the cue, then restored it. The cue forecast appeared in all 5,120 events across the final 80 observations of the middle phase and none of the last 5,120 in the final phase. Adjustment took time. In one sequence the panel still allowed 86 forecasts during the 320 events after the relationship returned.
+
+Older records retain the previous scores. The new comparison learns only from subsequent observations. This change leaves mood, choices and motion untouched. The [African grey study of corticosterone metabolites](https://pubmed.ncbi.nlm.nih.gov/27672512/) provides no calibration for this simulated stress variable.
+
 ## One continuous claw
 
 The old claw narrowed to a point halfway along its length, then widened again. [The two pieces](src/Plumage.cs) now share a ring at the bend. The same taper appears in the desktop view, the visual input and the shared 3D scene. The toe paths and pressure signals keep their existing definitions.
@@ -79,7 +99,7 @@ The last two rows exist only in the test. The common depth missed opposing conta
 
 The two rightmost controls still produce occasional spurious forecasts. A linear comparison cannot rule out every confound.
 
-Following the distinction in *The Alex Studies* and [Pepperberg and Brezinsky’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we also separated first encounters from further learning. At two unseen starting levels the earlier cue forecast got the direction of thirst wrong in two of four combinations. The new comparison withheld all four thirst indications and retained the separate stress forecast. This synthetic exercise tests attribution. In 128 paired choices the action and random state stayed identical.
+Following the distinction in *The Alex Studies* and [Pepperberg and Brezinsky’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we also separated first encounters from further learning. At two unseen starting levels the earlier cue forecast got the direction of thirst wrong in two of four combinations. The single-need comparison withheld all four thirst indications but retained the stress forecast. The [joint comparison](#when-thirst-also-predicts-stress) also withholds the stress forecast. This synthetic exercise tests attribution. In 128 paired choices the action and random state stayed identical.
 
 ## Two needs at once
 

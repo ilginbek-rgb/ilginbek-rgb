@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The sound or the thirst?
+
+We found a second explanation for a stress forecast in our earlier replay. The sound always came with high thirst. The [new comparison](research.md#when-thirst-also-predicts-stress) withholds the forecast when the starting body readings already explain it. When we varied those readings independently, the cue forecast returned. This changes what the panel can report. Jako’s decisions stayed untouched.
+
 ## 1 January 2027 · Two touches on one toe
 
 How much of a second response came from the first touch? We calculated each touch alone, then the pair. Even after subtracting both single effects, [the two recovery models](biology.md#what-a-previous-touch-leaves-behind) differed by extra relay pulses in 84 of 126 simulated approaches. We followed the cost through local reserves, heat and water. No contact was triggered in the live session.

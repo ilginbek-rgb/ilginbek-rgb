@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Der Ton oder der Durst?
+
+Für eine frühere Stressprognose fanden wir eine zweite Erklärung. Der Ton trat immer bei hohem Durst auf. Der [neue Vergleich](research.de.md#wenn-durst-auch-stress-vorhersagt) hält die Prognose zurück, wenn die anfänglichen Körperwerte sie bereits erklären. Als wir diese Werte unabhängig variierten, erschien die Prognose wieder. Das betrifft die Anzeige. Jakos Entscheidungen blieben unverändert.
+
 ## 1. Januar 2027 · Zwei Berührungen derselben Zehe
 
 Wie viel von der zweiten Antwort ging auf die erste Berührung zurück? Wir berechneten beide Kontakte einzeln und zusammen. Nach Abzug der Einzeleffekte unterschieden sich [die beiden Erholungsmodelle](biology.de.md#was-von-einer-berührung-bleibt) bei 84 von 126 simulierten Anflügen noch durch zusätzliche Nervenimpulse. Wir verfolgten die Folgen für Reserven, Wärme und Wasser. In der laufenden Sitzung lösten wir keinen Kontakt aus.

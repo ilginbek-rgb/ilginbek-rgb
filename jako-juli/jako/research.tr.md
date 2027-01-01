@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Susuzluk stresi de öngörüyorsa
+
+**Düzeltme.** [Önceki örnekte](tests/BodyOutcomeChecks.cs) ses her zaman başlangıçtaki susuzluk yüksekken, yüz ise düşükken ortaya çıkıyordu. Ardından stres azalıyor ya da artıyordu. Yalnız başlangıçtaki stresle karşılaştırınca ses ve yüz ek bilgi veriyor gibi görünüyordu. Oysa susuzluk da aynı yönü öngörüyordu. Bu gözlemler iki açıklamayı ayırmaya yetmiyordu.
+
+[Beden belleği](src/BodyOutcomes.cs) artık duyusal ipucunu açlık, susuzluk, yorgunluk, uyku ihtiyacı, sosyal ihtiyaç, stres ve tüy duyusunun başlangıç düzeylerinden [birlikte üretilen tahminle](src/BodyContext.cs) karşılaştırıyor. Model tüm ipuçlarından gelen örneklerde düzeylerin kareleri arasındaki doğrusal ilişkiyi öğreniyor. Katsayıları duyum başladığında sabitliyor, karar anındaki beden ölçülerini kullanıyor ve sonucu öğrenmeden önce iki tahmini de puanlıyor. Yeni karşılaştırma mevcut kontrollere ekleniyor. İpucu güvenilir bir üstünlük sağlamıyorsa panel yön göstermiyor.
+
+[Aynı ipuçlarını ve stres değişimlerini](tests/BodyContextChecks.cs) farklı başlangıç koşullarıyla tekrarladık. Her satır 64 yapay dizide panelin gösterebildiği stres tahminlerini sayıyor. Her dizide ilk 100 olayın ardından 220 olayı değerlendirdik. Sütunlar arasındaki tek fark, tahminin hangi karşılaştırmalardan geçmesi gerektiği.
+
+| Başlangıçta eldeki bilgi | Önceki kontroller | Ortak karşılaştırma eklenince |
+|---|---:|---:|
+| Susuzluk ve yorgunluk ayrı ayrı yönü gösteriyor | 14.080 | 0 |
+| İkisinin kareleri birlikte yönü gösteriyor | 14.080 | 0 |
+| İkisi de yönden bağımsız değişiyor | 14.080 | 14.080 |
+
+Son satırda gösterilen yönlerin hepsi doğruydu. Deneyde duyusal ipucunu sonucu her zaman doğru öngörecek biçimde oluşturduk. Sayılar panelin olası açıklamaları nasıl ayırdığını ölçüyor. Gerçek bir papağanın duygularını ne kadar doğru modellediğimizi göstermiyor.
+
+**Bağlantı değişirse ne oluyor?** Ayrı 64 dizide başlangıç düzeyleriyle ipucu arasındaki bağı kaldırdık, sonra yeniden kurduk. Orta evrenin son 80 gözleminde 5.120 tahminin tamamı gösterilebildi. Son evrenin aynı bölümünde hiçbiri gösterilmedi. Uyum zaman aldı. Bir dizide bağ yeniden kurulduktan sonraki 320 olayın 86’sında panel hâlâ tahmine izin verdi.
+
+Eski puanlar korunuyor. Yeni karşılaştırma yalnızca bundan sonraki gözlemlerden öğreniyor. Bu değişiklik ruh hâlini, kararları veya hareketi değiştirmiyor. [Afrika grilerinde kortikosteron metabolitlerini inceleyen çalışma](https://pubmed.ncbi.nlm.nih.gov/27672512/) simülasyondaki stres değeri için bir ölçü vermiyor.
+
 ## Tek uçlu tırnak
 
 Eski tırnak daha ortasında sivriliyor, sonra yeniden genişliyordu. [İki parça](src/Plumage.cs) artık kıvrımda aynı halka üzerinde birleşiyor. Masaüstündeki görüntü, görme ağına giden veri ve ortak 3B sahne aynı biçimi kullanıyor. Parmakların izlediği yol ve basınç hesabı değişmedi.
@@ -79,7 +99,7 @@ Son iki satır yalnızca ayrı deneyde hesaplandı. Ortak derinlikte çift ekran
 
 Sağdaki iki kontrolde hâlâ ara sıra yanıltıcı tahminler çıkıyor. Doğrusal karşılaştırma her karıştırıcı etkeni ayıramıyor.
 
-*The Alex Studies* ve [Pepperberg ile Brezinsky’nin göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımdan hareketle ilk karşılaşmaları sonraki öğrenmeden ayrı değerlendirdik. İki yeni başlangıç düzeyinde eski duyusal tahmin dört birleşimin ikisinde susuzluğun yönünü yanlış bildi. Yeni karşılaştırma susuzluk tahminlerinin dördünü de göstermedi, ayrı stres tahminini korudu. Bu yapay deney bir tahminin hangi veriye dayandığını inceliyor. Eşleştirilen 128 seçimde hem eylem hem de rastgele sayı üretecinin durumu aynı kaldı.
+*The Alex Studies* ve [Pepperberg ile Brezinsky’nin göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımdan hareketle ilk karşılaşmaları sonraki öğrenmeden ayrı değerlendirdik. İki yeni başlangıç düzeyinde eski duyusal tahmin dört birleşimin ikisinde susuzluğun yönünü yanlış bildi. İhtiyaçları ayrı ayrı değerlendiren karşılaştırma susuzluk tahminlerinin dördünü de göstermedi, stres tahminini korudu. [Ortak karşılaştırma](#susuzluk-stresi-de-öngörüyorsa) stres tahminini de göstermiyor. Bu yapay deney bir tahminin hangi veriye dayandığını inceliyor. Eşleştirilen 128 seçimde hem eylem hem de rastgele sayı üretecinin durumu aynı kaldı.
 
 ## Aynı anda iki farklı ihtiyaç
 

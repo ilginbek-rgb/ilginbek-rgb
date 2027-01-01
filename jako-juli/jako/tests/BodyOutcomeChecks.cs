@@ -120,8 +120,8 @@ namespace Tunek
         }
         static void BodyStartChecks(){
             BodyFitChecks();
-            // Thirst follows its own initial level. Stress changes with the cue
-            // across both initial levels. Neither ending enters the prediction.
+            // Thirst follows its own initial level. Initial thirst ALSO
+            // identifies the cue and so predicts the direction of stress.
             var m=new AffectiveMemory();
             var a=new double[7];var b=new double[7];
             for(int i=0;i<120;i++){
@@ -139,18 +139,32 @@ namespace Tunek
                 var p=m.Body.Predict(cue);
                 double change=2*x-1;
                 if(Math.Sign(p.Specific[1])!=Math.Sign(change))rawErrors++;
-                if(p.CueOnly!=34||p.Trusted!=32||!Near(p.Start[1].Change(x).Value,change)||
+                if(p.CueOnly!=34||p.OwnStart!=32||p.Trusted!=0||!Near(p.Start[1].Change(x).Value,change)||
                     !Near(p.Specific[5],cue==SoundCue?.2:-.2))throw new Exception("Start and cue not separated");
+                var test=new double[7];test[1]=Math.Sqrt(x);test[5]=Math.Sqrt(.5);
+                if(!(Math.Abs(p.Context.Change(test,5)-.8*(x-.5))<1e-8))throw new Exception("Wrong pooled stress fit");
                 probes++;
             }
             Check(probes==4&&rawErrors==2&&history==BodyXml(m.Body),
-                "İki yeni başlangıç düzeyinde susuzluk bedenle, stres örüntüsü duyumla ayrışıyor");
+                "İki yeni başlangıç düzeyinde ilk susuzluk hem kendi değişimini hem stres yönünü açıklayabiliyor");
             var frozen=m.Body.Predict(SoundCue);
             b[1]=a[1];
             m.Observe(SoundCue,0,120,.7,1,default(OutcomeForecast),frozen,a,b);
             Check(Near(frozen.Start[1].Change(.25).Value,-.5)&&!Near(m.Body.Start[1].Change(.25).Value,-.5),
                 "Başlangıç modeli yeni ölçümle güncellenirken önceki öngörü sabit kalıyor");
             var xml=XDocument.Parse(history);
+            xml.Descendants("AgainstContext").Remove();xml.Descendants("Context").Remove();
+            BodyOutcomes earlier;
+            using(var reader=xml.CreateReader())earlier=(BodyOutcomes)new XmlSerializer(typeof(BodyOutcomes)).Deserialize(reader);
+            var one=earlier.Predict(SoundCue);
+            Check(earlier.Valid(120)&&one.OwnStart==32&&one.Trusted==0&&earlier.Context==null,
+                "Önceki tek değişkenli puanlar korunuyor, ortak beden karşılaştırması geçmişe yazılmıyor");
+            var resumed=new AffectiveMemory{Body=earlier,Episodes=120};
+            resumed.Observe(SoundCue,0,121,.7,1,default(OutcomeForecast),one,a,b);
+            Check(resumed.Valid()&&NearToe(earlier.Context.Mass,.7*.19)&&
+                earlier.Paths.All(p=>p.AgainstContext.All(x=>x==null))&&
+                earlier.Paths.Single(p=>p.Cue==SoundCue).Events==61,
+                "Eski kaydın ilk yeni gözlemi yalnız yeni beden verisiyle başlıyor, sahte başarı puanı üretmiyor");
             xml.Descendants("AgainstStart").Remove();xml.Descendants("Start").Remove();
             BodyOutcomes old;
             using(var reader=xml.CreateReader())old=(BodyOutcomes)new XmlSerializer(typeof(BodyOutcomes)).Deserialize(reader);
@@ -161,11 +175,15 @@ namespace Tunek
             double saved=damaged.Advantage;damaged.Advantage=double.NaN;
             if(m.Valid())throw new Exception("Damaged comparison");
             damaged.Advantage=saved;
+            var context=m.Body.Context;m.Body.Context=null;
+            if(m.Valid())throw new Exception("Context score without its model");
+            m.Body.Context=context;
             m.Body.Start[1].XY=1;
             Check(!m.Valid(),"Geçersiz karşılaştırma ve imkânsız ortak moment reddediliyor");
         }
         static void BodyOutcomeChecks(string dir){
             BodyStartChecks();
+            BodyContextChecks();
             BodyDiscriminationChecks();
             string reference=null;
             var net=new SensoryCircuit();

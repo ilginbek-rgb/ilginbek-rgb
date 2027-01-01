@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Ses mi, susuzluk mu?
+
+Önceki yapay örnekte bir stres tahmininin ikinci bir açıklamasını bulduk. Ses hep susuzluk yüksekken geliyordu. [Yeni karşılaştırma](research.tr.md#susuzluk-stresi-de-öngörüyorsa) başlangıçtaki beden değerleri sonucu zaten açıklıyorsa panelde bu tahmini göstermiyor. Değerleri bağımsız değiştirdiğimizde tahmin geri geldi. Jako’nun kararlarına dokunmadık.
+
 ## 1 Ocak 2027 · Aynı parmağa iki dokunuş
 
 İlk dokunuş ikincisinin etkisini değiştiriyor mu? İki teması önce tek tek, sonra birlikte hesapladık. Ayrı etkileri çıkarınca bile 126 yapay yaklaşmanın 84’ünde [iki toparlanma modeli arasında](biology.tr.md#bir-dokunuştan-geriye-ne-kalıyor) ara nöronların atım sayısı farklıydı. Bunun enerji depolarına, ısıya ve suya etkisini izledik. Canlı oturumda hiçbir temas oluşturmadık.
