@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tanıdık bir sözcüğün yanına yeni bir sözcük gelince
+
+Bir sözcük tek başına duyulduğunda kurulan görsel bağ, yanına ilk kez başka bir sözcük geldiğinde işe yarıyor mu? [*The Alex Studies* kitabının 14. bölümü](https://ereader.perlego.com/1/book/1812692/20) ve [Afrika grilerinde ortak dikkat çalışması](https://pubmed.ncbi.nlm.nih.gov/8858848/) bağlamın tahmine etkisini incelememize esin verdi. Algılayıcının kayıtlarından sözcük anlamının öğrenildiği sonucunu çıkaramayız.
+
+[Yeni bellek](src/SoloVision.cs) zamanlaması bilinen, eksiksiz ve tek sözcüklü gözlemleri ayrı sayıyor. Doğrulanan görüntü bir kez sayılıyor. Nesne tek karede kalmışsa o sınıf belirsiz kalıyor. Eksiksiz izlenen boş sahne olumsuz bir algılama sonucu sayılıyor. İki sözcüklü örneklerde eşlik eden sözcüğün ilk bağımsız duyuluşu şart. Yeni iz, sözcük dizisini saklamadan her sıra için toplamları tutuyor.
+
+Ses çözüldüğünde model her uygun nesne için üç tahmini sabitliyor. İlki tek başına duyulan tüm sözcüklere dayanıyor. İkincisi tanıdık sözcüğün geçmişini örnek sayısına göre ağırlıklandırıyor. Üçüncüsü aradaki farkı tanıdık sözcüğün diğer sırada olduğu önceki örneklere göre ayarlıyor. Birleşik tahmin, aynı sıradaki geçmiş karesel hataların toplamı arttıkça ilgili tahminin ağırlığını üstel olarak azaltıyor. Yeni sonuç bu ağırlıkları ancak puanlandıktan sonra etkiliyor. Konuşmanın çevresindeki süreyi değerlendirdiğimiz için nesne ses çözülmeden önce görülmüş olabilir.
+
+[Yapay örnekte](tests/SoloVisionChecks.cs) algılayıcı nesneyi tek başına duyulan 16 X örneğinin tamamında doğruladı. 16 Y örneğinin hiçbirinde doğrulamadı. Ardından her koşulda 96 farklı yeni eşlikçi kullandık. Ortalama karesel hatanın düşük olması daha iyi.
+
+| İki sözcüklü örneklerde nesne | Tüm tek sözcükler | Yalnız X | Diğer sıra | Birleşik |
+|---|---:|---:|---:|---:|
+| Her zaman | 0,2500 | 0,0278 | 0,0487 | 0,0408 |
+| Her iki sırada da örneklerin yarısında | 0,2500 | 0,3611 | 0,2500 | 0,2556 |
+| Yalnız X ilk sıradaysa | 0,2500 | 0,3611 | 0,4444 | 0,1586 |
+
+Birleşik tahmin yalnız son koşulda en iyi sonucu verdi. Aynı koşulda diğer sıradan doğrudan aktarım özellikle yanıltıcıydı. Kamera kuyruğundan geçen sekiz ek örnekte erken ve geç ses çözümünde eksik görüntü akışı ile boş sahne ayrıldı. Eski kayıtlara geçmiş tek sözcük gözlemi eklenmiyor. Bu tahminler seslenme ve hareket seçimine karışmıyor.
+
 ## Susuzluk stresi de öngörüyorsa
 
 **Düzeltme.** [Önceki örnekte](tests/BodyOutcomeChecks.cs) ses her zaman başlangıçtaki susuzluk yüksekken, yüz ise düşükken ortaya çıkıyordu. Ardından stres azalıyor ya da artıyordu. Yalnız başlangıçtaki stresle karşılaştırınca ses ve yüz ek bilgi veriyor gibi görünüyordu. Oysa susuzluk da aynı yönü öngörüyordu. Bu gözlemler iki açıklamayı ayırmaya yetmiyordu.

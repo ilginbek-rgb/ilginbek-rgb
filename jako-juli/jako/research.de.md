@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Wort mit neuer Begleitung
+
+Hilft eine visuelle Verknüpfung aus einzeln gehörten Wörtern beim ersten Auftreten eines neuen Wortpaars? [Kapitel 14 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [eine Studie zur gemeinsamen Aufmerksamkeit bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/8858848/) gaben den Anstoß, den Einfluss des Kontexts auf Vorhersagen zu prüfen. Aus den Detektormeldungen lässt sich kein Wortverständnis ableiten.
+
+[Der neue Speicher](src/SoloVision.cs) zählt vollständige Einzelwörter mit bekannter Zeitlage getrennt. Eine bestätigte Sichtung zählt einmal. Ein einzelnes Bild lässt die Klasse offen. Eine vollständig beobachtete leere Szene zählt als negatives Detektorergebnis. Bei Wortpaaren muss das Begleitwort zum ersten Mal unabhängig erfasst worden sein. Die neue Spur speichert Summen je Position ohne Wortfolge.
+
+Bei der Dekodierung hält das Modell drei Schätzungen pro geeignetem Objekt fest. Die erste nutzt alle Einzelwörter. Die zweite nutzt das vertraute Wort und berücksichtigt den Umfang der bisherigen Daten. Die dritte gewichtet den Unterschied anhand früherer Paare mit dem vertrauten Wort an der anderen Position. Die Kombination gewichtet jede Schätzung mit der Exponentialfunktion ihrer negativen bisherigen Fehlerquadratsumme an der aktuellen Position. Erst die Auswertung verändert diese Gewichte. Eine Sichtung im Beobachtungsfenster kann der Dekodierung zeitlich vorausgehen.
+
+[In der Simulation](tests/SoloVisionChecks.cs) bestätigte der Detektor das Objekt bei X in allen 16 Einzelbeobachtungen, bei Y in keiner von 16. Danach verwendeten wir pro Bedingung 96 neue Begleitwörter. Kleinere mittlere quadratische Fehler sind besser.
+
+| Objekt bei Wortpaaren | Alle Einzelwörter | X allein | Andere Position | Kombination |
+|---|---:|---:|---:|---:|
+| Immer | 0,2500 | 0,0278 | 0,0487 | 0,0408 |
+| Bei jeder Position in der Hälfte der Fälle | 0,2500 | 0,3611 | 0,2500 | 0,2556 |
+| Nur bei X an erster Stelle | 0,2500 | 0,3611 | 0,4444 | 0,1586 |
+
+Nur in der letzten Bedingung schnitt die Kombination am besten ab. Die Übertragung von der anderen Position war hier besonders irreführend. Acht weitere Fälle mit früher und später Dekodierung trennten einen fehlenden Bildstrom von einer leeren Szene. Ältere Aufzeichnungen beginnen ohne Einzelwortbelege. Die Schätzungen greifen nicht in die Wahl von Lauten oder Bewegungen ein.
+
 ## Wenn Durst auch Stress vorhersagt
 
 **Korrektur.** Im [früheren Beispiel](tests/BodyOutcomeChecks.cs) trat der Ton immer bei hohem Anfangsdurst auf, das Gesicht bei niedrigem. Danach sank oder stieg der Stress. Beim Vergleich allein mit dem anfänglichen Stress schien der Reiz zusätzliche Information zu liefern. Der Durst sagte jedoch dieselbe Richtung voraus. Die Beobachtungen lassen beide Erklärungen zu.

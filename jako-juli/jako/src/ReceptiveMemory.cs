@@ -13,6 +13,7 @@ namespace Tunek
         internal readonly List<WordExperience> Active=new List<WordExperience>();
         internal readonly List<WordExperience> Repeated=new List<WordExperience>();
         internal int[] Sequence {get;private set;}
+        internal List<SoloVision.Trial> SoloTrials;
         internal bool Incomplete {get;private set;}
 
         // Snapshot the hearing counts here. By the time the camera result
@@ -36,7 +37,7 @@ namespace Tunek
         // instead of the grouped types. Only transient word numbers travel with
         // delayed observations. Never infer order from decoder arrival.
         internal void RecordSequence(LanguageMemory memory,IList<HeardWord> tokens,WordClock? clock,double now){
-            Sequence=null;FirstExcept=SecondExcept=null;
+            Sequence=null;FirstExcept=SecondExcept=null;SoloTrials=null;
             // Missing types and unknown timing are distinct. An untimed
             // but complete list still tells us which companions were heard.
             Incomplete=false;
@@ -301,12 +302,13 @@ namespace Tunek
         internal static int Band(int k){return k<4?0:k<LanguageMemory.ObjectStart?1:2;}
         public long[] Windows=new long[3];
         public long[] Present=new long[LanguageMemory.Dimensions];
+        public SoloVision Solo;
         [System.Xml.Serialization.XmlAttribute] public long[] Unresolved;
         internal bool Valid(){
             if(Windows==null||Windows.Length!=3||Present==null||Present.Length!=LanguageMemory.Dimensions)return false;
             if(Windows[0]<0||Windows[0]>1000000000000L||Windows[1]<0||Windows[2]<0||
                Windows[1]>Windows[0]||Windows[2]>Windows[0])return false;
-            if(!CameraOmissions.Valid(Unresolved,Windows[2]))return false;
+            if(!CameraOmissions.Valid(Unresolved,Windows[2])||Solo!=null&&!Solo.Valid(this))return false;
             for(int k=0;k<Present.Length;k++)if(Present[k]<0||Present[k]>Windows[Band(k)])return false;
             if(Unresolved!=null)for(int k=LanguageMemory.ObjectStart;k<Present.Length;k++)
                 if(CameraOmissions.Count(Unresolved,k)>Windows[2]-Present[k])return false;
@@ -314,6 +316,8 @@ namespace Tunek
         }
         internal void Observe(ReceptiveWindow window,double[] scene,int available,HashSet<int> unconfirmed=null){
             if(window.Active.Count==0)return;
+            if((available&Events)!=0&&Solo!=null)Solo.Freeze(window);
+            if((available&Camera)!=0)SoloVision.Record(this,window,scene,unconfirmed);
             var predictions=CueEnsemble.Predict(window,this,available);
             if(predictions!=null)for(int k=0;k<predictions.Length;k++){
                 if(predictions[k]==null||scene[k]<=0&&unconfirmed!=null&&unconfirmed.Contains(k))continue;
@@ -460,7 +464,7 @@ namespace Tunek
             if(active<=0||all<=active)return prior;
             return Shrink(prior,Conditional(active),active,all);
         }
-        static double Shrink(double prior,double conditional,long active,long all){
+        internal static double Shrink(double prior,double conditional,long active,long all){
             double effective=(double)active*(all-active)/all;
             // Same shrinkage as Weight. Before a trend exists this is
             // algebraically the original prior + weight * (all-active)/all.
@@ -523,6 +527,7 @@ namespace Tunek
     public sealed class ReceptiveNeuron
     {
         public long[] Trials=new long[3];
+        public SoloVision Solo;
         [System.Xml.Serialization.XmlAttribute] public long[] Unresolved;
         public List<ReceptiveSynapse> Links=new List<ReceptiveSynapse>();
         public ReceptiveExclusions Excluded;
@@ -567,6 +572,7 @@ namespace Tunek
                    link.Probes==0&&link.Advantage!=0||
                    link.Trend!=null&&(Trials[b]<=ReceptiveTrend.Span||!link.Trend.Valid()))return false;
             }
+            if(Solo!=null&&!Solo.Valid(pool,this))return false;
             if(pool.Unresolved!=null||Unresolved!=null){
                 for(int k=LanguageMemory.ObjectStart;k<LanguageMemory.Dimensions;k++){
                     long skipped=CameraOmissions.Count(Unresolved,k),all=UnresolvedWindows(pool,k);

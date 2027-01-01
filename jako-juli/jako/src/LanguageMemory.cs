@@ -121,7 +121,7 @@ namespace Tunek
                     ||!Range(m.Last,now)||!Range(m.Skill,1)||m.Trials==null||m.Trials.Count>32
                     ||m.Reinforcements==null||m.Reinforcements.Count>32)return false;
             }
-            return true;
+            return SoloVision.Balanced(ReceptivePool.Solo,Entries);
         }
         readonly Dictionary<string,WordExperience> byKey=new Dictionary<string,WordExperience>(StringComparer.Ordinal);
         readonly Dictionary<int,Motif> byNumber=new Dictionary<int,Motif>();

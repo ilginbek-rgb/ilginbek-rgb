@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Sözcüğün sırası önemli mi?
+
+Tanıdık bir sözcüğü 96 yeni sözcükle ayrı ayrı eşleştirdik. [Bir yapay örnekte](research.tr.md#tanıdık-bir-sözcüğün-yanına-yeni-bir-sözcük-gelince) nesne yalnız tanıdık sözcük ilk sıradaysa göründü. Diğer sıradan aktarım en yüksek hatayı verdi. Her sıranın kendi hatalarından öğrenen tahmin en iyi sonucu aldı. İki başka koşulda ise daha basit tahminler öne geçti.
+
 ## 1 Ocak 2027 · Ses mi, susuzluk mu?
 
 Önceki yapay örnekte bir stres tahmininin ikinci bir açıklamasını bulduk. Ses hep susuzluk yüksekken geliyordu. [Yeni karşılaştırma](research.tr.md#susuzluk-stresi-de-öngörüyorsa) başlangıçtaki beden değerleri sonucu zaten açıklıyorsa panelde bu tahmini göstermiyor. Değerleri bağımsız değiştirdiğimizde tahmin geri geldi. Jako’nun kararlarına dokunmadık.

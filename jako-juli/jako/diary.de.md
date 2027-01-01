@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Spielt die Wortfolge eine Rolle?
+
+Wir kombinierten ein vertrautes Wort mit 96 neuen Begleitwörtern. In einem [simulierten Fall](research.de.md#ein-wort-mit-neuer-begleitung) erschien ein Objekt nur, wenn das vertraute Wort zuerst kam. Die Übertragung von der anderen Position schnitt am schlechtesten ab. Das Lernen aus Fehlern je Position half am meisten. In zwei anderen Fällen gewann eine einfachere Schätzung.
+
 ## 1. Januar 2027 · Der Ton oder der Durst?
 
 Für eine frühere Stressprognose fanden wir eine zweite Erklärung. Der Ton trat immer bei hohem Durst auf. Der [neue Vergleich](research.de.md#wenn-durst-auch-stress-vorhersagt) hält die Prognose zurück, wenn die anfänglichen Körperwerte sie bereits erklären. Als wir diese Werte unabhängig variierten, erschien die Prognose wieder. Das betrifft die Anzeige. Jakos Entscheidungen blieben unverändert.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Does word order matter?
+
+We paired a familiar word with 96 new companions. In one [synthetic test](research.md#one-word-with-a-new-companion) an object appeared only when the familiar word came first. Using the opposite order gave the worst forecast. Learning from errors at each position gave the best. In two other conditions a simpler estimate won.
+
 ## 1 January 2027 · The sound or the thirst?
 
 We found a second explanation for a stress forecast in our earlier replay. The sound always came with high thirst. The [new comparison](research.md#when-thirst-also-predicts-stress) withholds the forecast when the starting body readings already explain it. When we varied those readings independently, the cue forecast returned. This changes what the panel can report. Jako’s decisions stayed untouched.

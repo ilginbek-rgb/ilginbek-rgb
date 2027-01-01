@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## One word with a new companion
+
+Can a visual association learned when a word was heard alone help the first time that word is heard with another? [Chapter 14 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [work on joint attention in grey parrots](https://pubmed.ncbi.nlm.nih.gov/8858848/) prompted a narrower test of how context affects prediction. Our detector reports support no conclusion about understanding a label.
+
+[The new memory](src/SoloVision.cs) counts complete, timed one-word observations separately. A confirmed sighting counts once. An isolated glimpse leaves that class unresolved. A complete empty view counts as a negative detector result. The model learns from a two-word example only when the companion has its first independent hearing. It keeps totals for each position without saving the sequence in this trace.
+
+At decoding, the model freezes three estimates for each eligible object. The first uses all isolated words. The second uses the familiar word, discounted for limited evidence. The third uses earlier pairs with the familiar word in the opposite position to scale the difference. The combined estimate weights the three by the exponential of their negative cumulative squared errors in the current position. Only a later score can change those weights. The comparison covers the observation window around speech, so a sighting may already have occurred before decoding.
+
+[In the replay](tests/SoloVisionChecks.cs) the detector confirmed the object in all 16 isolated X windows and none of the 16 Y windows. We then used 96 new companions in each condition. Lower mean squared error is better.
+
+| Object in the paired windows | All isolated words | X alone | Opposite position | Combined |
+|---|---:|---:|---:|---:|
+| Always | 0.2500 | 0.0278 | 0.0487 | 0.0408 |
+| Half the time in each position | 0.2500 | 0.3611 | 0.2500 | 0.2556 |
+| Only when X came first | 0.2500 | 0.3611 | 0.4444 | 0.1586 |
+
+Only the last condition favoured the combined estimate. Position can even make transfer misleading. Eight additional cases through the camera queue distinguished a missing stream from an empty view at both decoder delays. Older records start without isolated-word evidence. These estimates have no path to speech or movement selection.
+
 ## When thirst also predicts stress
 
 **Correction.** In [the earlier example](tests/BodyOutcomeChecks.cs), the sound always coincided with high initial thirst and the face with low initial thirst. Stress then fell or rose. Looking at initial stress alone made the cue look informative. Thirst predicted that same direction. Those observations cannot separate the two explanations.

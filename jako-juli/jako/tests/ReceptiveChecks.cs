@@ -9,6 +9,7 @@ namespace Tunek
     {
         static void ReceptiveChecks(string dir)
         {
+            SoloVisionChecks(Path.Combine(dir,"solo"));
             LocalContextChecks(Path.Combine(dir,"nearby"));
             CameraCoverageChecks(dir);
             SightForecastChecks(dir);
