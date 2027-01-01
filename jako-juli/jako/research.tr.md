@@ -173,7 +173,7 @@ Susuzluk azalırken yorgunluk artabilir. Bu iki değişim tek bir puanda birbiri
 
 [Taban belleği](src/GripContinuity.cs), aynı dalda iki ayak da yük taşırken 24 temas noktasındaki basıncın dağılımını izliyor. İki ayağın da ön ve arka parmaklarından ölçüm gerekiyor. Model, önceki basınç dağılımından yola çıkarak bir sonraki örneği tahmin ediyor. Bir örnekle kaç kere karşılaştığını değil, geçen süreyi kullanıyor. Belleğin 250 ms’lik zaman sabiti bir mühendislik tercihi.
 
-Fizik motoru konumu düzeltirse bu beklenti o anda güncellenmiyor. Panel, önceki basınç örüntüsüyle sonraki ilk geçerli örneği karşılaştırıyor. Her iki tarafta en fazla 125 ms aralık kabul ediliyor. Arada ne olduğuna ilişkin bir çıkarım yapılmıyor. Çıktı oturumla sınırlı. Hedef, adım ve uçuş seçimine bağlanmıyor.
+Fizik motoru konumu düzelttiğinde panel, kesintiden önceki son geçerli ölçümle sonraki ilk geçerli ölçümü karşılaştırıyor. [Önceki tahminlerin hatası ayrıca hesaplanıyor](biology.tr.md#ayaklardan-gelen-sinyal-bellekten-farklıysa). Her iki tarafta en fazla 125 ms aralık kabul ediliyor. Arada ne olduğuna ilişkin bir çıkarım yapılmıyor. Çıktı oturumla sınırlı. Hedef, adım ve uçuş seçimine bağlanmıyor.
 
 [Basınç kontrolleri](tests/GripContinuityChecks.cs) · [Kap ve kanat sınırları](tests/NamedContactChecks.cs)
 

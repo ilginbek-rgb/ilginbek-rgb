@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · İki ölçümde aynı tutuş mu?
+
+Bir simülasyonda tek ayağın basınçtaki payı ölçüm kesintisinden önce de sonra da %75’ti. Yakın geçmiş hâlâ %50’yi öngörüyordu. Artık [iki ölçüm arasındaki farkı üç ayrı tahminin hatasından ayırıyoruz](biology.tr.md#ayaklardan-gelen-sinyal-bellekten-farklıysa). Basınç yeniden eşit bölündüğünde sonuç tersine döndü. Eski tahmin doğru çıktı ve dağılım değişmişti.
+
 ## 1 Ocak 2027 · Bir kare geride kalan gölge
 
 Bir kanat tünekteki kuşla örtüştüğünde ayaklar yer değiştirirken gölgeleri geride kalabiliyordu. [36 konum düzeltmesini yeniden inceledik](research.tr.md#dalga-hangi-karede-oluştu). Eski gölgeler artık aynı karede kayboluyor. Sudaki ilk dalga da gaganın son konumuna uyuyor. Kuşun kendisi konum düzeltildiğinde hâlâ yana kayıyor.

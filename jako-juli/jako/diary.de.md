@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Zweimal derselbe Griff?
+
+In einer Simulation betrug der Druckanteil unter einem Fuß vor und nach einer Messlücke 75 %. Der bisherige Verlauf ließ noch 50 % erwarten. Wir [vergleichen die Messwerte jetzt getrennt von drei Vorhersagen](biology.de.md#wenn-die-füße-vom-gedächtnis-abweichen). Als sich der Druck wieder gleich verteilte, kehrte sich das Ergebnis um. Die alte Vorhersage stimmte und die Verteilung hatte sich geändert.
+
 ## 1. Januar 2027 · Der Schatten kam ein Bild zu spät
 
 Wenn ein Flügel den sitzenden Vogel überlagerte, konnten sich die Füße verschieben, während die Schatten zurückblieben. Bei [36 nachgestellten Korrekturen](research.de.md#in-welchem-bild-entsteht-die-welle) verschwinden die alten Schatten jetzt im selben Bild. Auch die erste Welle richtet sich nach der endgültigen Schnabelposition. Der Vogel verschiebt sich bei der Korrektur weiterhin seitlich.

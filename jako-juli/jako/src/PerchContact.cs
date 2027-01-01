@@ -180,13 +180,13 @@ namespace Tunek
                 palmX[i]=SamplePads(f,signals,i*GripMemory.Pads,out valid);
                 measured=measured&&valid;
             }
-            Continuity.Observe(bird,pose,measured?signals:null,now,bird.Room.RecentRailShift(now));
             if(measured){
                 Afferents.Observe(now,signals);
                 ClosureTiming.Observe(bird.Mind.Travel,pose,signals,now);
             }else{
                 Afferents.Clear();ClosureTiming.Clear();
             }
+            Continuity.Observe(bird,pose,measured?signals:null,now,bird.Room.RecentRailShift(now),Afferents);
             // Corrected geometry can refresh the display at the same instant.
             // It cannot supply an extra step or score its own prediction.
             if(repeated)return;

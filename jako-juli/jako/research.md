@@ -173,7 +173,7 @@ The [original replay](tests/BodyOutcomeChecks.cs) reproduced the opposing change
 
 [Grip memory](src/GripContinuity.cs) tracks the distribution of pressure across 24 pads while both feet bear weight on the same support. Each foot needs measurable pressure on opposing toes. The previous pattern predicts the next sample. Elapsed time sets the rate of adaptation, so replaying the same frame adds no weight. The 250 ms time constant is an engineering choice.
 
-A position correction freezes the prediction. The panel compares that earlier pattern with the first valid reading after the correction. Each side can be at most 125 ms away. Contact during the gap remains unknown. The comparison lasts for this session and supplies no input to target choice, stepping or flight.
+At a position correction, the panel compares the last valid measurement before the gap with the first valid measurement afterward. It [scores the earlier forecasts separately](biology.md#when-the-feet-disagree-with-memory). Each side can be at most 125 ms away. Contact during the gap remains unknown. The comparison lasts for this session and supplies no input to target choice, stepping or flight.
 
 [Pressure checks](tests/GripContinuityChecks.cs) · [Bowl and wing boundaries](tests/NamedContactChecks.cs)
 

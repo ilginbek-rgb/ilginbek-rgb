@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayaklardan gelen sinyal bellekten farklıysa
+
+Ölçüm kesintisinin iki yanında da bir ayağın toplam basınç sinyalindeki payı %75’ti. Yakın geçmişe dayanan tahmin hâlâ %50’ydi. [İzleme paneli](src/CareReading.cs) artık ölçülen dağılımdaki değişimi ve tahmin hatasını ayrı gösteriyor.
+
+[Tutuş belleği](src/GripContinuity.cs), [duyu hücrelerine](src/PlantarAfferents.cs) ulaşan doku deformasyonunun ve daha yavaş değişen uyum izinin birer kopyasını tutuyor. Her iz, 24 noktadaki bir sonraki dağılım için ayrı bir tahmin sağlıyor. Her örüntüyü kendi toplamına bölüp mutlak farkların toplamının yarısını alıyoruz. Tüm sinyaller yarıya inse de dağılım aynı kalıyor. Bu ölçü tek başına kavramanın gücünü gösteremiyor.
+
+[Ayrı hesapta](tests/GripComparisonChecks.cs) bir ayağın payı 100 ms içinde %50’den %75’e yükseldi. Yükselişin başında ve sonunda ölçüm aldık. 100 ms aradan sonra tekrar ölçtük. Bütün değerler yüzde cinsinden. Son üç sütun tahmin hatalarını gösteriyor.
+
+| Sonraki pay | Ölçülen değişim | Yakın geçmiş | Doku | Yavaş uyum |
+|---:|---:|---:|---:|---:|
+| 75 | 0 | 25 | 2,88 | 14,27 |
+| 50 | 25 | 0 | 22,12 | 10,73 |
+| 60 | 15 | 10 | 12,12 | 0,73 |
+| 87,5 | 12,5 | 37,5 | 15,38 | 26,77 |
+
+Hangi tahminin daha yakın olduğu sonraki ölçüme göre değişti. Biri düzensiz dört örnekleme düzeninde, aynı doğrusal yükseliş için iki doku izi de 64 örnekte bağımsız hesapla eşleşti. Yakın geçmiş hesabı iki ölçüm arasında son değeri sabit tuttuğundan örnekleme sıklığından etkilenebiliyor. Ölçüm boşluğunda fazladan sinir atımı veya adım üretilmiyor. Karşılaştırma yalnızca çalışma belleğinde kalıyor ve hareket kararlarına bağlanmıyor.
+
+[Pasifik papağancıklarında temas anında parmak ve tırnak hareketleri yüzeye göre değişti](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Tavuk ayak bileğindeki ölçümlerde hızlı uyum gösteren duyu lifleri gözlendi](https://pubmed.ncbi.nlm.nih.gov/1436491/). Bunlar farklı tür ve dokulara ait bulgular. 12, 60 ve 250 ms değerleri model varsayımları. Afrika grisinin parmak yastıkları için elimizde böyle bir ölçüm yok.
+
 ## Son sinyal ulaştıktan sonra
 
 Bir simülasyonda parmak 5 ms boyunca yük taşıdı. Kopyada yeni sinyal üretimini durdurduk. Yolda hiç sinyal kalmamıştı. Yine de 3 ms geçtikten sonra ara nöronlar iki kez daha ateşledi. Son atım durdurmadan 5 ms sonra geldi. Atım başına 12/4096 J/kg tüketim ve %75 verim varsayımıyla bu iki atımın tükettiği enerjiyi yerine koymak için 0,0078125 J/kg ek enerji gerekti.

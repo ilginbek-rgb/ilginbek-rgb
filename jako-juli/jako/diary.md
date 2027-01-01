@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The same grip twice?
+
+In one simulation, the share of pressure under one foot was 75% before a gap and 75% afterward. Recent history still predicted 50%. We now [compare the two measurements separately from three forecasts](biology.md#when-the-feet-disagree-with-memory). Returning to an even split reversed the result. The old forecast was right and the distribution had changed.
+
 ## 1 January 2027 · A shadow one frame behind
 
 When a wing overlapped the perched bird, the feet could move while the shadows stayed behind. We [replayed 36 corrections](research.md#which-frame-made-the-ripple). The old shadows now disappear in the same frame. Water ripples follow the final beak position too. The bird still shifts sideways during the correction.

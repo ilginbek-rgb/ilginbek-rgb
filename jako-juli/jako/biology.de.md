@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn die Füße vom Gedächtnis abweichen
+
+Ein Fuß trug vor und nach einer Messlücke 75 % zum gesamten Drucksignal bei. Die Vorhersage aus dem jüngsten Verlauf lag noch bei 50 %. Die [Anzeige](src/CareReading.cs) trennt jetzt die gemessene Änderung der Verteilung vom Vorhersagefehler.
+
+Das [Griffgedächtnis](src/GripContinuity.cs) speichert eine Kopie der Gewebeverformung und der langsameren Referenz, die in die [Sinneszellen](src/PlantarAfferents.cs) eingehen. Jede Spur liefert eine Schätzung für die nächste Verteilung über 24 Punkte. Wir teilen jedes Muster durch seine Summe und halbieren die Summe der absoluten Differenzen. Halbieren sich alle Signale, bleibt die Verteilung gleich. Das Maß sagt daher nichts über die Stärke des Griffs aus.
+
+In der [separaten Rechnung](tests/GripComparisonChecks.cs) stieg der Anteil eines Fußes in 100 ms von 50 auf 75 %. Wir erfassten Anfang und Ende des Anstiegs und maßen nach einer Lücke von 100 ms erneut. Alle Werte sind Prozentangaben. Die letzten drei Spalten zeigen Vorhersagefehler.
+
+| Nächster Anteil | Gemessene Änderung | Jüngster Verlauf | Gewebe | Langsame Referenz |
+|---:|---:|---:|---:|---:|
+| 75 | 0 | 25 | 2,88 | 14,27 |
+| 50 | 25 | 0 | 22,12 | 10,73 |
+| 60 | 15 | 10 | 12,12 | 0,73 |
+| 87,5 | 12,5 | 37,5 | 15,38 | 26,77 |
+
+Welche Schätzung am nächsten lag, hing vom nächsten Messwert ab. In 64 Fällen stimmten beide Gewebespuren bei vier Abtastfolgen mit einer unabhängigen Rechnung für denselben linearen Anstieg überein. Eine Folge hatte unregelmäßige Abstände. Der jüngste Verlauf hält den letzten Wert zwischen zwei Messungen fest und kann sich mit der Abtastfolge ändern. In der Lücke entstehen keine zusätzlichen Impulse oder Schritte. Der Vergleich bleibt im Arbeitsspeicher und hat keinen Einfluss auf Bewegungsentscheidungen.
+
+[Blaugenick-Sperlingspapageien passten ihre Zehen und Krallen beim Kontakt an](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Messungen am Sprunggelenk von Hühnern zeigten rasch adaptierende Nervenfasern](https://pubmed.ncbi.nlm.nih.gov/1436491/). Die Studien betreffen andere Arten und Gewebe. Die Zeitkonstanten von 12, 60 und 250 ms sind Modellannahmen. Für die Zehenballen von Graupapageien fehlt uns eine Kalibrierung.
+
 ## Nach dem letzten eintreffenden Impuls
 
 In einer Simulation war eine Zehe seit 5 ms belastet. In einer Kopie stoppten wir die Erzeugung neuer Impulse. Keiner war mehr unterwegs. Trotzdem feuerten Relaiszellen nach Ablauf von 3 ms noch zweimal, zuletzt nach 5 ms. Bei einem Verbrauch von 12/4096 J/kg pro Impuls und 75 % Wirkungsgrad erforderten diese beiden Impulse weitere 0,0078125 J/kg zur Auffüllung der Speicher.

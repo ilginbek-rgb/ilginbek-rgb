@@ -136,13 +136,11 @@ namespace Tunek
                 if(correction.HasValue){
                     r.FootDetail+=RailShiftLine(correction.Value,t);
                     var comparison=soles.Continuity.Across(correction.Value);
-                    if(comparison.HasValue)r.FootDetail+=string.Format(Tr,
-                        " Öncesinde ve sonrasında iki ayakta karşılıklı basınç var. Ölçüm aralığı {0:0} ms, önceki basınç örüntüsünden fark %{1:0.0}.",
-                        comparison.Value.Span*1000,comparison.Value.Redistributed*100);
+                    if(comparison.HasValue)r.FootDetail+=GripComparisonLine(comparison.Value);
                     else r.FootDetail+=" Düzeltmenin iki yanında ayak teması henüz doğrulanamadı.";
                 }
-                if(measured&&soles.Continuity.Error.HasValue)r.FootDetail+=string.Format(Tr,
-                    "\nSon tutuşa göre 24 temas noktasındaki basınç dağılımı farkı · %{0:0.0}",100*soles.Continuity.Error.Value);
+                if(measured&&soles.Continuity.Latest.HasValue)
+                    r.FootDetail+="\nSon tutuş · "+GripComparisonLine(soles.Continuity.Latest.Value,false);
             }
             if(fresh&&watch&&!covered&&!b.Paused&&b.Vitals.Alive&&b.Room.Peer!=null){
                 long now=NeighbourHabitat.Milliseconds(utc);
@@ -434,6 +432,14 @@ namespace Tunek
         static string LegView(LegProjection.View view){
             return view.Legs==3?"iki bacak":view.Legs==1?"sol bacak":view.Legs==2?"sağ bacak":
                 view.Box?"yalnız dış sınır":"çakışma yok";
+        }
+        internal static string GripComparisonLine(GripContinuity.Comparison pair,bool across=true){
+            var line=across?" Düzeltmenin iki yanında da iki ayakta karşılıklı basınç ölçüldü. Aradaki temas bilinmiyor. ":"";
+            line+=string.Format(Tr,"{0:0.##} ms arayla alınan iki örnekte dağılım farkı %{1:0.0}."+
+                "\n24 basınç noktasında tahmin hatası · yakın geçmiş %{2:0.0}",pair.Span*1000,pair.Redistributed*100,pair.ProfileError*100);
+            if(pair.TissueError.HasValue&&pair.ReferenceError.HasValue)line+=string.Format(Tr,
+                " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
+            return line;
         }
         internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
             var surfaces=new System.Collections.Generic.List<string>();

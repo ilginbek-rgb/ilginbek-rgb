@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the feet disagree with memory
+
+One foot carried 75% of the combined pad signal on both sides of a gap. The forecast based on recent history still put its share at 50%. The [observation panel](src/CareReading.cs) now separates a change in the measured distribution from an error in predicting it.
+
+[Grip memory](src/GripContinuity.cs) keeps copies of the tissue deformation and the slower reference that feed the [sensory cells](src/PlantarAfferents.cs). Each trace predicts the next distribution over 24 pads. We divide each pattern by its own sum and take half the sum of absolute differences. Thus halving every signal leaves the distribution unchanged. The measure cannot tell us whether the grip is strong.
+
+In this [isolated calculation](tests/GripComparisonChecks.cs), one foot’s share rose from 50% to 75% in 100 ms. We sampled the two ends of the rise, then measured again after a 100 ms gap. All entries are percentages. The final three columns show prediction errors.
+
+| Next share | Measured change | Recent history | Tissue | Slow reference |
+|---:|---:|---:|---:|---:|
+| 75 | 0 | 25 | 2.88 | 14.27 |
+| 50 | 25 | 0 | 22.12 | 10.73 |
+| 60 | 15 | 10 | 12.12 | 0.73 |
+| 87.5 | 12.5 | 37.5 | 15.38 | 26.77 |
+
+Which forecast came closest depended on what followed. Across 64 cases, the two tissue estimates matched an independent calculation for the same linear rise at four sampling schedules, including irregular times. Recent history holds the last sample between readings and can vary with the schedule. A missing interval adds no impulses or steps. The comparison runs in working memory and has no path to movement choices.
+
+[Pacific parrotlets adjusted their toes and claws at contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). [Chicken ankle recordings found rapidly adapting sensory fibres](https://pubmed.ncbi.nlm.nih.gov/1436491/). These studies concern different species and tissues. The 12, 60 and 250 ms time constants are model assumptions. We have no calibration for African grey toe pads.
+
 ## After the last arrival
 
 In one simulation, a toe had been loaded for 5 ms. We stopped new emissions in a copy. Nothing was in transit. Two relay pulses still occurred more than 3 ms later, the last at 5 ms after the cut. At 12/4096 J/kg per pulse and 75% efficiency, those two pulses alone required another 0.0078125 J/kg of replenishment input.

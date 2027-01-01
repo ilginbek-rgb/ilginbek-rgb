@@ -173,7 +173,7 @@ Der [erste Versuch](tests/BodyOutcomeChecks.cs) bildete die gegenläufigen Ände
 
 Das [Griffgedächtnis](src/GripContinuity.cs) erfasst die Druckverteilung an 24 Kontaktpunkten, solange beide Füße auf derselben Unterlage lasten. An jedem Fuß müssen gegenüberliegende Zehen Druck melden. Das bisherige Muster liefert eine Vorhersage für die nächste Messung. Die Anpassung hängt von der verstrichenen Zeit ab. Eine Bildwiederholung hat kein zusätzliches Gewicht. Die Zeitkonstante von 250 ms ist eine technische Annahme.
 
-Bei einer Positionskorrektur hält das Modell die Vorhersage fest. Die Anzeige vergleicht das frühere Muster mit dem ersten gültigen Messwert danach. Auf jeder Seite sind maximal 125 ms Abstand zulässig. Der Kontakt in der Lücke bleibt unbekannt. Der Vergleich gilt für diese Sitzung und hat keinen Einfluss auf Zielwahl, Schritte oder Flug.
+Bei einer Positionskorrektur vergleicht die Anzeige den letzten gültigen Messwert vor der Lücke mit dem ersten gültigen Wert danach. Sie [wertet die früheren Vorhersagen getrennt aus](biology.de.md#wenn-die-füße-vom-gedächtnis-abweichen). Auf jeder Seite sind maximal 125 ms Abstand zulässig. Der Kontakt in der Lücke bleibt unbekannt. Der Vergleich gilt für diese Sitzung und hat keinen Einfluss auf Zielwahl, Schritte oder Flug.
 
 [Druckprüfung](tests/GripContinuityChecks.cs) · [Napf- und Flügelgrenzen](tests/NamedContactChecks.cs)
 
