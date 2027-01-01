@@ -144,6 +144,28 @@ Bir nesne algılayıcısı iki kez nesne buluyor, ardından iki kez bulamıyor. 
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) öğrenilen ilişkinin yeni örneklerde de geçerli olup olmadığını sınamaya yöneltti. [Muhabbet kuşlarıyla yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/27325756/) yeni ses dizilerini inceledi. Burada sözcükleri yapay simgeler, görüntüleri algılayıcının ikili sonuçları temsil ediyor. Bu başarı bir Afrika grisinin sözcükleri anladığını veya soyut akıl yürüttüğünü göstermez.
 
+## Örüntü kaç gözlemdir sürüyor?
+
+Stres ve yorgunluk dört kez aynı yönde, ardından dört kez zıt yönlerde değişsin. Üçüncü gözlemden sonra bir tekrar daha, dördüncüden sonra bir değişim bekleriz. Yalnızca son sonucu bilmek bu ayrımı yapmaya yetmez. Aynı ritmi izleyen bir ses her şeyi açıklıyor gibi görünebilir.
+
+[Oturum belleği](src/BodyOrder.cs) artık 21 ölçüm çiftinin her biri için aynı örüntünün geçmişte kaç kez son dizinin uzunluğunu aştığını hesaplıyor. Yalnızca başı ve sonu gözlenmiş diziler sayılıyor. Eksik ölçüm diziyi kesiyor. [Panel](src/CareReading.cs) seçilen çift için son dizinin uzunluğunu ve ağırlıklandırılmamış sayıları gösteriyor. Dizi önceki örneklerin hepsinden uzunsa karşılaştırma yeniden yalnızca önceki gözleme dayanıyor. Panel bu durumda bir çoğunluk bildirirse bu sınırlamayı da belirtiyor.
+
+İki tahmin de sonraki sonuç gelmeden sabitleniyor. Tamamlanan her dizi aynı örüntünün eski dizilerinin ağırlığını %5 azaltıyor. İki tahmini de küçük olan toplam ağırlığa göre ölçekleyip her olasılığa yarım oy ekliyoruz. Böylece daha sık güncellenmek tek başına avantaj sağlamıyor. Panel [önceki kontrollerin](#sırayı-bilmek-yeterli-mi) yanında duyumun geçmişte bu uzunluk hesabından daha iyi tahmin sağlayıp sağlamadığına da bakıyor. Sayısal değerler model varsayımı.
+
+**[Ayrı ortamda karşılaştırma](tests/BodyOrderChecks.cs).** 2, 4 ve 8 gözlemlik dizilerin her biri için sekiz denemeye 160 düzenli gözlemle başladık. Her denemenin sonraki 160 gözlemiyle satır başına 3.840 tahmini değerlendirdik. Sütunlarda sıklıkla ilgili doğru ifadelerin sayısı ve gösterilen toplam ifade sayısı var. Çizgi hiçbir ifade gösterilmediğini belirtiyor. Son sütun, dizinin önceki bütün örneklerden uzun olduğu tahminleri sayıyor.
+
+| Sonraki gözlemler | Önceki kontrol | Uzunluk da hesaba katılınca | Bilinen uzunluğu aşan |
+|---|---:|---:|---:|
+| Düzenli diziler sürüyor | 3.840 / 3.840 | — | 0 |
+| Duyumlar karışıyor, ilişki korunuyor | 3.840 / 3.840 | 3.588 / 3.588 | 136 |
+| Duyumlar karışıyor, beden eski ritmi izliyor | 110 / 220 | — | 0 |
+| Duyumlar karışıyor, ilişki tersine dönüyor | 2.344 / 2.460 | 2.234 / 2.234 | 128 |
+| İki sıra bağımsız karışıyor | 124 / 241 | 9 / 17 | 145 |
+
+İlişki korunduğunda ek kontrol 252 doğru ifadeyi de göstermedi. Bağımsız karıştırmada sekiz hata kaldı. Aynı yapay geçmişler farklı satırlarda tekrar kullanıldı. Bu sayılar bir neden ortaya koymuyor ve bir kuşun ne hissettiğini göstermiyor. Karşılaştırma oturumla sınırlı. Hareketlere veya duygu durumuna sinyal göndermiyor.
+
+*The Alex Studies* sunum değiştiğinde öğrenilen ilişkinin korunup korunmadığını sınamaya yöneltti. [Göreli boyut çalışmasında](https://pubmed.ncbi.nlm.nih.gov/1935007/) Afrika grisi Alex’e yeni örnekler sunuldu. [Dört güvercinle yapılan ayrı bir renk seçimi çalışmasında](https://pubmed.ncbi.nlm.nih.gov/36650396/) hem zamanlama hem sonuç geri bildirimi rol oynadı. Burada geçen süreyi tahmin etmeden tamamlanmış gözlemleri sayıyoruz.
+
 ## Sırayı bilmek yeterli mi?
 
 Bir ses ve bir yüz sırayla beliriyor. Sesten sonra stres ve yorgunluk aynı yönde, yüzden sonra zıt yönlerde değişiyor. Hangi duyumun geldiğini bilirsek örüntüyü kusursuz tahmin edebiliriz. Bir önceki değişimi bilmek de aynı sonucu veriyor. Peki sıra karışırsa ne olur?

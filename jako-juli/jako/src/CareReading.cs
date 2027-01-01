@@ -463,13 +463,23 @@ namespace Tunek
                 " · Büyüklük, zamanlama ve dikkat hesaba katıldığında "+(pair.Strongest>0?"aynı yönde":"zıt yönlerde")+
                 " değişim ağır bastı.";
             int index=BodyDirections.Index(pair.Second,pair.First);
+            var order=prediction.Order;
+            if(order!=null&&order.Examples[index]>0){
+                int last=order.Previous[index];
+                string pattern=last>0?"ikisi aynı yönde değişti":last<0?"ikisi zıt yönlerde değişti":"en az biri değişmedi";
+                line+=string.Format(Tr,"\nDuyumdan önceki son {0} gözlemde {1}. Daha önce bu uzunluğa ulaşan {2} diziden {3} tanesi uzadı.",
+                    order.Length[index],pattern,order.Examples[index],order.Longer[index]);
+            }
             int? sign=pair.Frequency==null?null:pair.Frequency.Majority(index);
             if(!sign.HasValue)return line+"\nSıklık açısından ayırt edici bir eğilim henüz yok.";
             if(pair.Frequency.Initial==null||(pair.Frequency.BeyondStart&(1<<index))==0)
                 return line+"\nSıklık açısından duyumun, başlangıçtaki beden durumuna ek bilgi sağladığı henüz doğrulanmadı.";
-            if(prediction.Order!=null&&!prediction.Order.Confirms(index,sign.Value))
+            if(order!=null&&!order.BeyondPrevious(index,sign.Value))
                 return line+"\nBu duyumun sıklık tahmini, önceki bedensel değişime göre henüz belirgin bir üstünlük göstermedi.";
-            string note=prediction.Order==null?" (sıra etkisi bilinmiyor)":"";
+            if(order!=null&&!order.Confirms(index,sign.Value))
+                return line+"\nDuyumun, bedensel örüntünün kaç kez yinelendiğinden daha iyi bir ipucu olduğu henüz doğrulanmadı.";
+            string note=order==null?" (sıra etkisi bilinmiyor)":
+                (order.BackedOff&(1<<index))!=0?" (bu uzunlukta karşılaştırma yok)":"";
             return line+"\nYakın geçmişte daha sık görülen durum"+note+" · "+
                 (sign>0?"İkisi aynı yönde değişti.":sign<0?"İkisi zıt yönlerde değişti.":"En az biri değişmedi.");
         }

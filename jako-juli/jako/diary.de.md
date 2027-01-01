@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die vierte Wiederholung
+
+In einer künstlichen Folge sagte ein Geräusch jede Veränderung von Stress und Müdigkeit voraus. Das Zählen der Wiederholungen gelang genauso gut. Der [neue Vergleich](research.de.md#wie-lange-hält-das-muster-an) hielt die zusätzliche Aussage in allen 3.840 regelmäßigen Fällen zurück. Als wir Geräusche und Gesichter mischten und ihren Zusammenhang mit den Messwerten erhielten, zeigte das Panel 3.588 von 3.840 Mustern korrekt an. Bei den übrigen enthielt es sich. Jakos Entscheidungen blieben unberührt.
+
 ## 1. Januar 2027 · Wer nähert sich wem?
 
 Der Abstand im Bild schrumpfte um 50 Pixel pro Sekunde. Einmal blieb der Bezugspunkt der Füße stehen, ein anderes Mal entfernte er sich um 10 Pixel pro Sekunde. Die [getrennte Messung](research.de.md#welches-ende-des-abstands-bewegte-sich) zeigte, wie viel der Landepunkt beitrug. Die Beobachtung verändert weder den Flugweg noch die Entscheidungen des Vogels.

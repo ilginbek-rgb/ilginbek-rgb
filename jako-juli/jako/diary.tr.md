@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dördüncü tekrar
+
+Yapay bir dizide ses, stres ve yorgunluğun her seferinde nasıl değişeceğini doğru tahmin ettirdi. Tekrarları saymak da aynı sonucu verdi. [Yeni karşılaştırma](research.tr.md#örüntü-kaç-gözlemdir-sürüyor) düzenli 3.840 gözlemin hiçbirinde duyuma özgü ek bir sıklık bilgisi göstermedi. Seslerle yüzlerin sırasını karıştırıp ölçümlerle ilişkilerini koruduğumuzda panel 3.840 örüntünün 3.588’ini doğru bildirdi, kalanlarda yorum yapmadı. Jako’nun kararlarına dokunmadık.
+
 ## 1 Ocak 2027 · Kim kime yaklaşıyor?
 
 Ekrandaki mesafe saniyede 50 piksel azaldı. Bir örnekte ayakların referans noktası sabit kaldı. Başka birinde saniyede 10 piksel uzaklaştı. [İki katkıyı ayrı ölçünce](research.tr.md#mesafe-hangi-uçtan-kapandı) iniş noktasının arayı nasıl kapattığını gördük. Bu ölçüm uçuş yolunu veya Jako’nun kararlarını değiştirmiyor.

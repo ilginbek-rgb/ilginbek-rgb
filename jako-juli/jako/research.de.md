@@ -144,6 +144,28 @@ Im [früheren Versuch](tests/PairedSightChecks.cs) wechselte die Zuordnung alle 
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) geben Anlass, die Übertragung auf unbekannte Beispiele zu prüfen. [Bei Wellensittichen untersuchte man neue Lautfolgen](https://pubmed.ncbi.nlm.nih.gov/27325756/). Hier sind die Wörter künstliche Zeichen und die Beobachtungen binäre Detektorergebnisse. Der Versuch belegt weder Wortverständnis noch abstraktes Denken bei einem Graupapagei.
 
+## Wie lange hält das Muster an?
+
+Angenommen, Stress und Müdigkeit ändern sich viermal in dieselbe Richtung, dann viermal gegenläufig. Nach dem dritten Mal erwarten wir eine Wiederholung, nach dem vierten einen Wechsel. Das letzte Ergebnis allein verrät diesen Unterschied nicht. Ein Geräusch im gleichen Rhythmus könnte scheinbar alles erklären.
+
+Das [Sitzungsgedächtnis](src/BodyOrder.cs) prüft nun für jedes der 21 Messwertpaare, wie oft frühere Folgen desselben Musters über die aktuelle Länge hinausgingen. Nur Folgen mit beobachtetem Anfang und Ende zählen. Messlücken unterbrechen die Folge. Die [Anzeige](src/CareReading.cs) nennt für das ausgewählte Paar die aktuelle Länge und die ungewichteten Anzahlen. Dauert die Folge länger als alle bisherigen, dient wieder allein das letzte Ergebnis als Vergleich. Gibt die Anzeige dann eine Mehrheit an, kennzeichnet sie diese Einschränkung.
+
+Beide Vorhersagen stehen vor dem nächsten Ergebnis fest. Jede abgeschlossene Folge verringert das Gewicht älterer Folgen desselben Musters um 5 %. Wir skalieren beide Schätzungen auf das kleinere Gesamtgewicht und addieren dann pro Kategorie eine halbe Stimme. So entsteht kein Vorteil allein durch häufigere Aktualisierungen. Zusätzlich zu den [bisherigen Prüfungen](#reicht-die-reihenfolge-als-erklärung) muss der Sinnesreiz im Rückblick auch besser abschneiden als der Vergleich anhand der Länge. Diese Werte sind Modellannahmen.
+
+**[Getrennter Vergleich](tests/BodyOrderChecks.cs).** Je acht Durchläufe mit Folgen der Länge 2, 4 und 8 begannen mit 160 regelmäßigen Beobachtungen. Die nächsten 160 pro Durchlauf ergaben 3.840 Vorhersagen je Zeile. Die Spalten zeigen die Zahl richtiger Häufigkeitsaussagen im Verhältnis zu allen angezeigten Aussagen. Ein Strich bedeutet, dass keine erschien. Die letzte Spalte zählt Vorhersagen, bei denen die Folge länger war als alle bisherigen Beispiele.
+
+| Weitere Beobachtungen | Bisherige Prüfung | Mit Länge | Länger als bisher |
+|---|---:|---:|---:|
+| Feste Folgen bleiben bestehen | 3.840 / 3.840 | — | 0 |
+| Reize gemischt, Zusammenhang bleibt | 3.840 / 3.840 | 3.588 / 3.588 | 136 |
+| Reize gemischt, Körperwerte folgen dem alten Rhythmus | 110 / 220 | — | 0 |
+| Reize gemischt, Zusammenhang kehrt sich um | 2.344 / 2.460 | 2.234 / 2.234 | 128 |
+| Beide Reihen unabhängig gemischt | 124 / 241 | 9 / 17 | 145 |
+
+Bei stabilem Zusammenhang entfielen 252 richtige Aussagen. Bei unabhängig gemischten Reihen blieben acht Fehler. Die Zeilen verwenden konstruierte Verläufe mehrfach. Sie belegen weder eine Ursache noch Gefühle eines Vogels. Der Vergleich bleibt auf die Sitzung beschränkt und sendet kein Signal an Bewegung oder Stimmung.
+
+*The Alex Studies* gab den Anstoß, den Transfer bei geänderter Darbietung zu prüfen. Die [Studie zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) untersuchte neue Beispiele beim Graupapagei Alex. In einem [Farbwahlversuch mit vier Tauben](https://pubmed.ncbi.nlm.nih.gov/36650396/) spielten sowohl der zeitliche Ablauf als auch die Rückmeldung zum Ergebnis eine Rolle. Das Modell zählt abgeschlossene Beobachtungen, ohne die verstrichene Zeit zu schätzen.
+
 ## Reicht die Reihenfolge als Erklärung?
 
 Ein Ton und ein Gesicht wechseln sich ab. Nach dem Ton verändern sich Stress und Müdigkeit in dieselbe Richtung, nach dem Gesicht in entgegengesetzte Richtungen. Der Reiz sagt das Muster fehlerfrei voraus. Die Kenntnis des letzten Ergebnisses reicht dafür ebenfalls aus. Was geschieht bei einer anderen Reihenfolge?

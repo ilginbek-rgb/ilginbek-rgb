@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 
 namespace Tunek
 {
-    // A session-local comparison for the observation panel. Both histories
-    // see exactly the same completed transitions. Neither reads an action.
+    // Session-local comparisons for the observation panel. Score each
+    // competing pair on the same later outcomes. No access to actions.
     internal sealed class BodyOrder
     {
         const int Pairs=BodyCoupling.Pairs;
@@ -18,24 +19,79 @@ namespace Tunek
             internal BodyDirections.Distribution Estimate(){
                 return new BodyDirections.Distribution(Same,Opposite,Total);
             }
+            internal BodyDirections.Distribution AtMass(double mass){
+                return new BodyDirections.Distribution(mass*(Same/Total),mass*(Opposite/Total),mass);
+            }
+        }
+
+        // A run consists of consecutive completed episodes with the same
+        // joint sign. Only an observed switch can establish either edge.
+        // Keep weighted exits by length, never the episodes themselves.
+        sealed class Exits {
+            sealed class Bin {internal double Same,Opposite,Total;internal long Count;}
+            readonly Dictionary<long,Bin> bins=new Dictionary<long,Bin>();
+            internal void End(long length,int next){
+                foreach(var b in bins.Values){
+                    b.Same*=BodyDirections.Keep;
+                    b.Opposite*=BodyDirections.Keep;
+                    b.Total*=BodyDirections.Keep;
+                }
+                Bin row;
+                if(!bins.TryGetValue(length,out row))bins.Add(length,row=new Bin());
+                if(next>0)row.Same++;
+                if(next<0)row.Opposite++;
+                row.Total++;row.Count++;
+            }
+            internal Row After(long length,int prior,out long examples,out long longer){
+                var row=new Row();
+                examples=longer=0;
+                foreach(var item in bins){
+                    if(item.Key<length)continue;
+                    var b=item.Value;
+                    examples+=b.Count;
+                    if(item.Key>length)longer+=b.Count;
+                    // A longer completed run continued at this age. An
+                    // equally long one ended with the recorded replacement.
+                    row.Same+=item.Key==length?b.Same:prior>0?b.Total:0;
+                    row.Opposite+=item.Key==length?b.Opposite:prior<0?b.Total:0;
+                    row.Total+=b.Total;
+                }
+                return row;
+            }
         }
         readonly Row[,] byCue=new Row[SensoryCircuit.Channels,Pairs],byPrior=new Row[3,Pairs];
         readonly PairedForecastScore[,] scores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
+        readonly PairedForecastScore[,] runScores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
+        readonly Exits[,] exits=new Exits[3,Pairs];
+        readonly long[] lengths=new long[Pairs];
         int[] previous;
         double completed;
 
         internal sealed class Forecast {
             internal readonly BodyDirections.Distribution[] Cue=new BodyDirections.Distribution[Pairs];
             internal readonly BodyDirections.Distribution[] History=new BodyDirections.Distribution[Pairs];
+            internal readonly BodyDirections.Distribution[] Matched=new BodyDirections.Distribution[Pairs];
+            internal readonly BodyDirections.Distribution[] Run=new BodyDirections.Distribution[Pairs];
+            // Report the raw counts separately from the discounted estimates.
+            internal readonly long[] Length=new long[Pairs],Examples=new long[Pairs],Longer=new long[Pairs];
             internal int Comparable,Supported;
+            internal int RunComparable,RunSupported,BackedOff;
             internal readonly int Channel;
             internal readonly int[] Previous;
             internal Forecast(int cue,int[] prior){Channel=cue;Previous=prior;}
-            internal bool Confirms(int p,int sign){
+            internal bool BeyondPrevious(int p,int sign){
                 if((Supported&(1<<p))==0)return false;
                 var row=Cue[p];
                 return (sign>0?row.Same:sign<0?row.Opposite:row.Still)>.5;
             }
+            internal bool Confirms(int p,int sign){
+                return BeyondPrevious(p,sign)&&(RunSupported&(1<<p))!=0;
+            }
+        }
+
+        static bool Supports(PairedForecastScore score){
+            return score!=null&&score.Checks>2&&OutcomeCalibration.PairedAdvantage(score.Checks,
+                score.WeightSquares,score.Advantage,score.GapSecond)>1e-10;
         }
 
         // The confirmation frame can arrive after another outcome. Never
@@ -52,19 +108,31 @@ namespace Tunek
                 f.History[p]=b.Estimate();
                 if(a.Total==0||b.Total==0)continue;
                 f.Comparable|=1<<p;
-                var score=scores[cue,p];
-                if(score!=null&&score.Checks>2&&OutcomeCalibration.PairedAdvantage(score.Checks,
-                    score.WeightSquares,score.Advantage,score.GapSecond)>1e-10)f.Supported|=1<<p;
+                if(Supports(scores[cue,p]))f.Supported|=1<<p;
+                var runs=exits[previous[p]+1,p];
+                if(lengths[p]==0||runs==null)continue;
+                if(Supports(runScores[cue,p]))f.RunSupported|=1<<p;
+                f.Length[p]=lengths[p];
+                var r=runs.After(lengths[p],previous[p],out f.Examples[p],out f.Longer[p]);
+                // The run can outlast all known examples. In that case the
+                // order-only predictor still has the preceding observation.
+                if(r.Total<=0){r=b;f.BackedOff|=1<<p;}
+                // Equal smoothing prevents a cue seen every episode
+                // winning just because runs end less frequently.
+                double mass=Math.Min(a.Total,r.Total);
+                f.Matched[p]=a.AtMass(mass);f.Run[p]=r.AtMass(mass);
+                f.RunComparable|=1<<p;
             }
             return f;
         }
-        internal void Interrupt(){previous=null;}
+        internal void Interrupt(){previous=null;Array.Clear(lengths,0,Pairs);}
         internal void Observe(int cue,double onset,double now,Forecast frozen,double[] before,double[] after){
             if(cue<0||cue>=SensoryCircuit.Channels||!SensoryTrace.Finite(onset)||!SensoryTrace.Finite(now)||
                 !BodyOutcomes.Measured(before)||!BodyOutcomes.Measured(after)||!(now>onset)){
                 Interrupt();return;
             }
             bool follows=Follows(onset);
+            if(!follows)Interrupt();
             bool score=follows&&frozen!=null&&frozen.Channel==cue&&frozen.Previous==previous;
             var next=new int[Pairs];
             int p=0;
@@ -76,6 +144,19 @@ namespace Tunek
                     if(scores[cue,p]==null)scores[cue,p]=new PairedForecastScore();
                     scores[cue,p].Record(gap);
                 }
+                if(score&&(frozen.RunComparable&(1<<p))!=0){
+                    double gap=frozen.Run[p].Loss(sign)-frozen.Matched[p].Loss(sign);
+                    if(runScores[cue,p]==null)runScores[cue,p]=new PairedForecastScore();
+                    runScores[cue,p].Record(gap);
+                }
+                if(previous[p]!=sign){
+                    if(lengths[p]>0){
+                        int row=previous[p]+1;
+                        if(exits[row,p]==null)exits[row,p]=new Exits();
+                        exits[row,p].End(lengths[p],sign);
+                    }
+                    lengths[p]=1;
+                }else if(lengths[p]>0)lengths[p]++;
                 byCue[cue,p].Add(sign);
                 byPrior[previous[p]+1,p].Add(sign);
             }

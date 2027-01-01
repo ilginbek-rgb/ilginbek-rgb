@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The fourth repetition
+
+A sound predicted every change in a constructed sequence of stress and fatigue. Counting repetitions did just as well. The [new comparison](research.md#how-long-has-the-pattern-lasted) withheld the extra claim in all 3,840 regular cases. When we shuffled the sounds and faces but kept their relationship to the readings, the panel reported 3,588 of 3,840 patterns correctly and withheld the rest. Jako’s choices stayed untouched.
+
 ## 1 January 2027 · A gap can close from either end
 
 A projected gap shrank at 50 pixels per second. In one replay the foot reference stayed still. In another it moved away at 10 pixels per second. [Separating the two contributions](research.md#which-end-of-the-gap-moved) showed how the landing point made up the difference. This observation leaves the route and the bird’s choices intact.

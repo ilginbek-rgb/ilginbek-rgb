@@ -144,6 +144,28 @@ In the [earlier replay](tests/PairedSightChecks.cs) the association changed ever
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivate checking transfer on unfamiliar examples. [Budgerigars were tested on new sound sequences](https://pubmed.ncbi.nlm.nih.gov/27325756/). Here the words are synthetic tokens and the observations are binary detector outputs. Success on these sequences cannot establish word comprehension or abstract reasoning in an African grey.
 
+## How long has the pattern lasted?
+
+Suppose stress and fatigue move together four times, then in opposite directions four times. After the third repetition we can predict one more. After the fourth we expect a switch. Knowing only the last outcome misses that distinction. A sound that follows the same schedule can appear to explain everything.
+
+The [session memory](src/BodyOrder.cs) now asks how often earlier stretches of the same pattern continued past the current length. A stretch counts only if both its beginning and its end were observed. Missing data break the chain. The model tracks 21 pairs of readings. The [panel](src/CareReading.cs) can show the current length and raw counts for the selected pair. A longer stretch than any on record takes us back to the last outcome alone. The panel marks this limitation when it reports a majority.
+
+Both forecasts are fixed before the next outcome. Each completed stretch discounts older stretches of that pattern by 5%. Before adding half a vote per category, we scale both estimates to the smaller total weight so that more frequent updates alone cannot win. The panel retains the [earlier checks](#could-the-order-alone-predict-the-pattern) and also asks whether the cue historically beat this length comparison. These settings are modelling choices.
+
+**[Isolated comparison](tests/BodyOrderChecks.cs).** Eight runs at each of three lengths (2, 4 and 8) began with 160 regular episodes. We scored the next 160 in each run, giving 3,840 forecasts per row. The columns count correct frequency statements out of all those shown. A dash means none appeared. The last column counts forecasts where the current stretch exceeded all previous examples.
+
+| Later episodes | Previous check | With length | Beyond known lengths |
+|---|---:|---:|---:|
+| Fixed stretches continue | 3,840 / 3,840 | — | 0 |
+| Shuffle cues, preserve the relationship | 3,840 / 3,840 | 3,588 / 3,588 | 136 |
+| Shuffle cues, keep the body schedule | 110 / 220 | — | 0 |
+| Shuffle cues, reverse the relationship | 2,344 / 2,460 | 2,234 / 2,234 | 128 |
+| Shuffle both independently | 124 / 241 | 9 / 17 | 145 |
+
+When the relationship held, the extra check withheld 252 correct statements. With independent shuffles it still made eight errors. The rows reuse constructed histories. They do not measure causation or a bird’s feelings. The comparison stays in memory for the session and sends no signal to movement or mood.
+
+*The Alex Studies* motivated testing what transfers when the presentation changes. [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) used novel examples with an African grey. In a separate [study of four pigeons](https://pubmed.ncbi.nlm.nih.gov/36650396/), timing and outcome feedback both contributed to a colour sequence task. Here we count completed observations, without estimating elapsed time.
+
 ## Could the order alone predict the pattern?
 
 Imagine a sound and a face alternating. Stress and fatigue move together after the sound and in opposite directions after the face. The cue predicts the pattern perfectly. So does knowing what happened last time. What would happen if the cues arrived in a different order?
