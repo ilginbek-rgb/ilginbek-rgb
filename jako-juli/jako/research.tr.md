@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ayaklar dala nereden değiyor?
+
+Fizik motoru gövdeyi yana kaydırınca kuş ekrandaki dal çizgisini izleyebiliyor. Dal derinlikte de kıvrılıyor. Yapay bir karşılaşmada kamera açısı 21° iken gövde 62 piksel sola kaydı. Aynı parmak duruşunda dal yüzeyine yakın örnek sayısı 24’ten 5’e düştü. Dört örnek de ahşabın derininde kaldı.
+
+[Yeni ölçüm](src/ShiftedSoles.cs) aynı duruşu Jako’nun kendi dalındaki iki konumda karşılaştırıyor. Masaüstünde piksele yuvarlanan kaymayı çizimde kullanılan üç boyutlu dönüşümle doğruluyor. Her ayakta dört parmağın üçer bölgesini örnekliyoruz. Her bölgenin orta noktasının yüzeye radyal uzaklığını o bölgenin yarıçapıyla karşılaştırıyoruz. Bir yarıçaptan fazla içeri giren noktaları derinde sayıyoruz. Dalın iki yanında da yüzeye yakın örneği bulunan ayakları ayrıca sayıyoruz. Panel bu tahmini basınç ölçümünden ayrı gösteriyor. Ölçülemeyen basınç bilinmiyor olarak kalıyor.
+
+[36 WPF örneğinde](tests/ShiftedSoleChecks.cs) iki yönü, iki ekran ölçeğini, 13°, 21° ve 29° kamera açılarını ve üç farklı kanat konumunu birleştirdik. Yapay kanat sınırı art arda iki bildirimde gövdeyle çakıştı. Duruşu ve kıvrımlı dalı çizim motorundan aldık. Ekrandaki koordinatları koruyarak görüş doğrultusunda iki farklı derinlik hesabı da yaptık.
+
+| Konum | Yüzeye yakın örnek / 864 | Ahşabın derininde | İki ayağın da dalın iki yanına denk geldiği durum / 36 |
+|---|---:|---:|---:|
+| Düzeltmeden sonraki çizim | 236 | 185 | 5 |
+| İki ayak için ortak derinlik | 590 | 5 | 34 |
+| Her ayak için ayrı derinlik | 621 | 0 | 31 |
+
+Son iki satır yalnızca ayrı deneyde hesaplandı. Ortak derinlikte çift ekran ölçeğinde iki kez karşılıklı temas kayboldu. Ayakların derinliğini ayrı hesaplayınca derinde örnek kalmadı, ancak beş durumda karşılıklı temas eksik kaldı. İki hesap da bacakların erişimini, kuvvetleri veya bütün yüzeyi sınamıyor. Sonuç, dalda dururken görülen kaymanın olası bir nedenini gösteriyor. Belirli bir uçuşun nedenini açıklamıyor.
+
+[*Forpus coelestis* türü papağanlar farklı yüzeylere konarken parmak ve tırnak hareketlerini temasa göre uyarladı](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/). Bu karşılaştırmalı çalışma temasın kendisini incelememize dayanak sağlıyor. 24 örnek noktası ve geometrik ölçütler simülasyon tercihleri. Elimizde Afrika grisi için karşılık gelen ölçümler yok.
+
 ## Başlangıç düzeyi neyi açıklıyordu?
 
 **İlk deneye düzeltme.** Susuzluk yüksek başladığında hep azaldı, düşük başladığında hep arttı. Bir koşulda ipucu 14.080 değişimin yönünü doğru öngördü. Başlangıç düzeyi de tek başına aynı sonucu veriyordu. Bu deney ipucunun ne kadar ek bilgi sağladığını gösteremiyordu.

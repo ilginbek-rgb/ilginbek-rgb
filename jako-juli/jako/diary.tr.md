@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Ekranda aynı konum, dalda farklı tutuş
+
+[36 yapay düzeltmenin](research.tr.md#ayaklar-dala-nereden-değiyor) yalnızca beşinde iki ayağın da dalın iki yanında yüzeye yakın örnekleri kaldı. Ayrı bir hesapta yalnız derinliği değiştirince bu sayı 34’e çıktı. Beş örnek noktası hâlâ ahşabın derinindeydi. Ayak paneline ölçümü ekledik. İki olası düzeltmeyi de çizim motoruna uygulamadık.
+
 ## 1 Ocak 2027 · Bütün yönleri doğru bilmenin iki açıklaması
 
 İlk deneyde susuzluğun başlangıç düzeyi cevabı ele veriyordu. İpucu sırasını koruyarak [başlangıç düzeylerini değiştirdik](research.tr.md#başlangıç-düzeyi-neyi-açıklıyordu). Yeni karşılaştırma, başlangıç değerinin zaten açıkladığı tahminleri göstermedi. Başlangıcı sabit tutup ipucuyla sonuç arasında kesin bir bağ kurduğumuz dizilerde doğru tahminlerin tamamı korundu.

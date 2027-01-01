@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Same screen position, different grip
+
+In the [36 simulated corrections](research.md#where-the-feet-meet-the-branch), just five retained surface samples on both sides of the branch for both feet. Changing depth alone in a separate calculation brought that to 34. Five sample points still sat deep in the wood. We added a readout to the foot panel and kept both candidate adjustments outside the renderer.
+
 ## 1 January 2027 · A perfect score with two explanations
 
 Our first replay let the starting thirst level give away the answer. We [changed the starting levels](research.md#what-did-the-starting-level-already-predict) while keeping the same cue sequence. The new comparison withheld forecasts the initial level already explained. It retained every correct forecast in the clear association test with a fixed starting level.

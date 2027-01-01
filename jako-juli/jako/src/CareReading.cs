@@ -447,10 +447,19 @@ namespace Tunek
                     kind==RoomTravel.RailSurfaceKind.Fixture?"sabit donanım":
                     kind==RoomTravel.RailSurfaceKind.Nest?"yuva":"diğer yüzey");
             }
+            string geometry="";
+            if(shift.Geometry.HasValue){
+                var pair=shift.Geometry.Value;
+                geometry=string.Format(Tr,
+                    "\nAynı duruşta eski ve yeni konum · Dal yüzeyine denk gelen parmak bölgeleri {0} → {1} / 24, karşılıklı temas görünen ayaklar {2} → {3} / 2."+
+                    " Yeni konumda {4} örnek ahşabın içinde, {5} örnek dal ucunun ötesinde. Bu hesap yalnızca geometriyi gösterir.",
+                    ShiftedSoles.Count(pair.Retained.Surface),ShiftedSoles.Count(pair.Rendered.Surface),
+                    pair.Retained.Opposed,pair.Rendered.Opposed,ShiftedSoles.Count(pair.Rendered.Deep),ShiftedSoles.Count(pair.Rendered.PastEnd));
+            }
             return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",
                 now-shift.At,shift.Offset.X,shift.Offset.Y)+
                 (surfaces.Count>0?" Çakışan sınırlar · "+string.Join(", ",surfaces)+".":"")+
-                (shift.AfterWing?" Önceki ölçümde kanat teması belirsizdi.":"");
+                (shift.AfterWing?" Önceki ölçümde kanat teması belirsizdi.":"")+geometry;
         }
         internal static string BurstLine(PlantarAfferents pads,double now){
             if(!pads.Ready(now))return "";

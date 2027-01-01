@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Where the feet meet the branch
+
+A sideways correction can move the whole bird along the image of the branch. The wood also curves in depth. In one synthetic encounter the bird shifted 62 pixels left at a camera elevation of 21°. The same toes went from 24 sample points near the bark to five. Four more points were deep inside the wood.
+
+The [new readout](src/ShiftedSoles.cs) compares two placements of the same pose on the home branch. It checks the rounded desktop translation against the rendered 3D transform. Each foot has four toes with three sampled segments each. We compare the radial gap at each midpoint with the segment radius. Points farther inside than one radius count as deep. An opposed foot has a surface sample on each side of the branch. The foot panel reports these estimates separately from pressure. Missing pressure stays unknown.
+
+[36 WPF cases](tests/ShiftedSoleChecks.cs) combined two directions, two display scales, camera elevations of 13°, 21° and 29°, and three overlapping wing positions. A synthetic outline persisted across two reports. The renderer supplied the pose and the curved home branch. We also computed two alternatives along the viewing direction with identical screen coordinates.
+
+| Placement | Near surface out of 864 | Deep inside | Both feet opposed out of 36 |
+|---|---:|---:|---:|
+| Rendered after correction | 236 | 185 | 5 |
+| One depth based on both palms | 590 | 5 | 34 |
+| Separate depth for each palm | 621 | 0 | 31 |
+
+The last two rows exist only in the test. The common depth missed opposing contact twice at double scale. Separate depths removed the deep samples but lost opposing contact in five cases. Neither calculation checks leg reach, forces or the entire mesh. The result identifies a possible source of visible slipping during a stationary correction. It does not explain a particular flight.
+
+[Pacific parrotlets adjusted their toes and claws on contact with different surfaces](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/). That comparative study motivates checking the contact itself. The 24 sample points and geometric criteria are simulation choices. We have no corresponding African grey measurements.
+
 ## What did the starting level already predict?
 
 **Correction to our first test.** Every time thirst was high it fell, and every time it was low it rose. The cue could predict all 14,080 directions in one condition. So could the starting level alone. That result cannot show what the cue added.

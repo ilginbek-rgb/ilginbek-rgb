@@ -527,6 +527,8 @@ namespace Tunek
         {
             internal double At;
             internal Vector Offset;
+            internal Vector RetainedPixels,ResolvedPixels;
+            internal ShiftedSoles? Geometry;
             internal bool AfterWing;
             internal RailSurfaceKind Surfaces;
             internal NeighbourHabitat.BowlKind PeerBowls;
@@ -588,6 +590,7 @@ namespace Tunek
                         var surfaces=ShiftSurfaces(regions,shown,constraints,head,out bowls);
                         if(!Abroad&&gripShift!=0&&HitsFixture(regions,shown))surfaces|=RailSurfaceKind.Fixture;
                         lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,
+                            RetainedPixels=shown,ResolvedPixels=rounded,
                             AfterWing=uncertainWingLoad,Surfaces=surfaces,PeerBowls=bowls,Sequence=++shiftSequence};
                     }
                     gripShift=x-start.X;desired=shift;return true;

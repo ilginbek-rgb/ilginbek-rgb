@@ -269,6 +269,7 @@ namespace Tunek
         }
 
         static void IncomingWingChecks(string dir){
+            SoleSectionChecks();
             var file=Path.Combine(dir,"incoming-wing.json");
             var json=new JavaScriptSerializer();var now=DateTime.UtcNow;
             var bird=Fresh();bird.Action=Act.Dinleniyor;
@@ -305,6 +306,7 @@ namespace Tunek
                 regions[2]=box(1600,937,59,44);regions[BodyProjection.Feet]=box(1563,937,37,35);
                 var wood=new[]{new Point(left(1295,588),955*scale),new Point(left(1295,588)+588*scale,955*scale)};
                 var folded=report(0,false,false);var open=report(500,true,false);
+                ShiftedSoleChecks(home,anchor,regions,folded,(ms,step)=>sample(ms,part("wing",1662-step,877,196,109),false),sign,scale);
                 Func<RoomTravel> resting=()=>{
                     var room=new RoomTravel();room.SetRail(wood,null);room.Layout(home,anchor,regions);
                     room.UpdatePeer(folded);

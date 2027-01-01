@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wo die Füße den Ast berühren
+
+Eine seitliche Korrektur kann den ganzen Vogel auf dem Bildschirm entlang des Astes versetzen. Das Holz krümmt sich auch in der Tiefe. In einer simulierten Begegnung verschob sich der Vogel bei 21° Kameraneigung um 62 Pixel nach links. Bei gleicher Zehenhaltung sank die Zahl der oberflächennahen Punkte von 24 auf fünf. Vier weitere Punkte lagen tief im Holz.
+
+Die [neue Messung](src/ShiftedSoles.cs) vergleicht dieselbe Haltung an zwei Positionen auf dem eigenen Ast. Sie prüft die auf Pixel gerundete Verschiebung anhand der tatsächlich gezeichneten 3D-Position. An jedem Fuß erfassen wir drei Abschnitte pro Zehe. Wir vergleichen den radialen Abstand jedes Mittelpunkts zur Rinde mit dem Radius des Abschnitts. Mehr als einen Radius im Holz gilt als tief. Wir zählen auch Füße mit oberflächennahen Punkten auf beiden Seiten des Astes. Die Anzeige trennt diese Schätzung von der Druckmessung. Fehlende Druckwerte bleiben unbekannt.
+
+Die [36 WPF-Fälle](tests/ShiftedSoleChecks.cs) kombinieren zwei Richtungen, zwei Bildschirmmaßstäbe, Kameraneigungen von 13°, 21° und 29° sowie drei Flügelpositionen. Die synthetische Flügelgrenze überlappte den Körper in zwei aufeinanderfolgenden Meldungen. Haltung und gekrümmter Ast stammen aus der Darstellung. Zwei weitere Rechnungen veränderten nur die Tiefe entlang der Blickrichtung bei unveränderten Bildschirmkoordinaten.
+
+| Position | Oberflächennah von 864 | Tief im Holz | Beide Füße mit beidseitigem Kontakt von 36 |
+|---|---:|---:|---:|
+| Darstellung nach der Korrektur | 236 | 185 | 5 |
+| Gemeinsame Tiefe beider Füße | 590 | 5 | 34 |
+| Eigene Tiefe für jeden Fuß | 621 | 0 | 31 |
+
+Die letzten beiden Zeilen existieren nur im Test. Bei gemeinsamer Tiefe fehlte zweimal der beidseitige Kontakt bei doppeltem Maßstab. Getrennte Tiefen beseitigten alle tiefen Punkte, doch in fünf Fällen fehlte der beidseitige Kontakt. Beide Rechnungen lassen Beinreichweite, Kräfte und die vollständige Oberfläche offen. Das Ergebnis zeigt eine mögliche Ursache für sichtbares Rutschen im Stand. Es erklärt keinen bestimmten Flug.
+
+[Sperlingspapageien der Art *Forpus coelestis* passten die Bewegung von Zehen und Krallen beim Kontakt an die Oberfläche an](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/). Diese Vergleichsstudie motiviert die Prüfung der Kontaktstellen. Die 24 Punkte und geometrischen Kriterien sind Modellannahmen. Entsprechende Messwerte vom Graupapagei liegen uns nicht vor.
+
 ## Was erklärte der Ausgangswert bereits?
 
 **Korrektur zum ersten Versuch.** Hoher Durst nahm immer ab, geringer Durst immer zu. In einer Bedingung sagte der Reiz die Richtung aller 14.080 Änderungen richtig voraus. Das gelang auch allein mit dem Ausgangswert. Der Versuch konnte den zusätzlichen Beitrag des Reizes daher nicht belegen.
