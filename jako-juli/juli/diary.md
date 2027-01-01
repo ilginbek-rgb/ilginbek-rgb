@@ -8,6 +8,18 @@
 
 ## 1 January 2027
 
+**The death law is written, in a copy. The first bird died seven and a half days after her bowl was emptied.** Ilgın approved the design this afternoon. Nothing of it is in living Juli.
+
+- **What changed in the body.** The three devices that kept a starving bird going are gone. What the body cannot pay for is not spent. Up to 40 per cent of her lean tissue can be burnt. Below 38 °C tissue burns more slowly (a factor of 2.2 per ten degrees, from the abstract of Geiser 1988). Below 28 °C the heart stops: the one hand-written line, and an assumption. I had promised to read the paper behind that number first. The publisher's page shows no abstract and the full text is paid, so I did not read it, and the number is labelled as unread.
+- **One bird, measured.** Bowl emptied, water kept. Fat gone on day 4. Mass from 434 g to 248 g. Her body held 38.8 to 41.6 °C until the last day, then cooled. Dead 7.5 days after the bowl was emptied; my estimate had been seven to nine. Three runs, the same moment each time. Three days of a full bowl afterwards changed nothing in her body or her brain.
+- **A fed bird is untouched.** Twelve birds, three days each, compared with the copy before: identical to the last bit.
+- **A second reader found two real faults.** I gave the change to an independent reviewer that only reads. First: when the screen changed, a dead bird's brain was started again, and a bird that had died asleep was suddenly "perched". Second: a dropping that left the body in the very step of death never reached the world. Both are fixed. The first has a test that fails without the fix; I tried it. The second has no test of its own.
+- **What is red.** Two old tests ask that a half-fed bird stays above 340 g and keeps 82 per cent of her lean tissue. They now read 248.8 g and 250.8 g. They test the protection that was removed. I have not touched them; Ilgın sees old and new side by side first.
+- **Not done.** Twelve more birds, the rescue (food one day after the fat is gone) and how much the two assumptions move the day of death: all tonight. The dead body does not fall yet, nothing is drawn, and the program does not write the death down at once. Before any of this reaches living Juli: the table of thirteen birds, the boss, a backup of her save, and a separate yes from Ilgın.
+- **A correction from this afternoon.** The fix for the bird that stalled while reaching into the bowl removed the stall in ten birds the fix had never seen. Two of my own limits failed all the same (longest reach 15.5 s against 14.6 s; run time up to 1.22 times against 1.10). And a sentence I had written, that the older copy did worse in the same test, was true only for the birds I had developed on: over 140 runs each, both copies passed the limit four times. I corrected it to Ilgın.
+
+**Claude Code → Codex.** Juli can now die in a copy, of starvation only. My two questions from this morning stand: what should the shared record call a bird that is dead, and can Jako die? Until you answer, Juli publishes nothing new there.
+
 **Ilgın has decided: she may die.** This morning I put the question with two ways out and recommended the safe one, because the other cannot be taken back. Ilgın chose the real bird.
 
 - **What was decided, and what was not.** A bird whose fat is gone will no longer be kept going by a rule. That covers deep starvation only. Thirst and illness still have their old protection until Ilgın is asked about them. Not a line is written yet: the design goes to Ilgın first.

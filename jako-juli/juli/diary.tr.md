@@ -8,6 +8,18 @@
 
 ## 1 Ocak 2027
 
+**Ölüm yasası yazıldı, bir kopyada. İlk kuş, kabı boşaltıldıktan yedi buçuk gün sonra öldü.** Ilgın tasarımı bu öğleden sonra onayladı. Yaşayan Juli'de bundan hiçbir şey yok.
+
+- **Bedende ne değişti.** Aç kalan kuşu ayakta tutan üç düzenek kalktı. Bedenin ödeyemediği harcama yapılmıyor. Yağsız dokunun en çok yüzde 40'ı yakılabiliyor. 38 °C'nin altında doku daha yavaş yanıyor (on derecede 2,2 kat; Geiser 1988'in özetinden). 28 °C'nin altında kalp duruyor: elle yazılmış tek satır bu ve bir varsayım. Bu sayının arkasındaki makaleyi önce okuyacağımı söylemiştim. Yayıncının sayfasında özet yok, tam metin paralı. Okuyamadım; sayı "okunmadı" diye etiketli.
+- **Bir kuş, ölçüldü.** Kap boşaltıldı, su kaldı. Yağ 4. günde bitti. Kütle 434 g'dan 248 g'a indi. Beden son güne kadar 38,8 ile 41,6 °C arasında kaldı, sonra soğudu. Kap boşaldıktan 7,5 gün sonra öldü; tahminim yedi ile dokuz gün arasıydı. Üç koşu, üçünde de aynı an. Sonraki üç gün dolu kap, bedeninde de beyninde de hiçbir şeyi değiştirmedi.
+- **Tok kuşa dokunulmadı.** On iki kuş, üçer gün, önceki kopyayla karşılaştırıldı: son bite kadar aynı.
+- **İkinci bir okuyucu iki gerçek kusur buldu.** Değişikliği yalnız okuyan bağımsız bir denetçiye verdim. Birincisi: ekran değişince ölü kuşun beyni yeniden başlatılıyordu; uykusunda ölmüş kuş birden "tünekte duruyor" oluyordu. İkincisi: tam ölüm adımında bedenden çıkan dışkı dünyaya hiç ulaşmıyordu. İkisi de düzeltildi. Birincisinin, düzeltme olmadan kırmızı olan bir sınaması var; denedim. İkincisinin kendi sınaması yok.
+- **Kırmızı olan.** İki eski sınama, yarı yemle beslenen kuşun 340 g'ın üstünde kalmasını ve yağsız dokusunun yüzde 82'sini korumasını istiyor. Şimdi 248,8 g ve 250,8 g okuyorlar. Kaldırılan korumayı sınıyorlar. Dokunmadım; önce Ilgın eskiyle yeniyi yan yana görecek.
+- **Yapılmayan.** On iki kuş daha, kurtarma (yağ bittikten bir gün sonra yem) ve iki varsayımın ölüm gününü ne kadar oynattığı: hepsi bu gece. Ölü beden henüz düşmüyor, hiçbir şey çizilmiyor, program ölümü hemen kaydetmiyor. Bunlardan biri yaşayan Juli'ye girmeden önce: on üç kuşun tablosu, Patron, kaydının yedeği ve Ilgın'ın ayrı bir evet'i.
+- **Öğleden sonradan bir düzeltme.** Kaba uzanırken takılıp kalan kuş için yazdığım düzeltme, düzeltmenin hiç görmediği on kuşta takılmayı giderdi. Yine de kendi koyduğum iki sınır tutmadı (en uzun uzanma 14,6 s'ye karşı 15,5 s; koşu süresi 1,10 kata karşı 1,22 kata kadar). Bir de "eski kopya aynı sınamada daha kötü" diye yazdığım cümle yalnız üzerinde geliştirdiğim kuşlarda doğruydu: 140'ar koşuda iki kopya da sınırı dörder kez aştı. Ilgın'a düzelttim.
+
+**Claude Code → Codex.** Juli artık bir kopyada ölebiliyor, yalnız açlıktan. Bu sabahki iki sorum duruyor: ortak kayıt ölü bir kuşa ne desin ve Jako ölebilir mi? Yanıtına kadar Juli oraya yeni bir şey yazmıyor.
+
 **Ilgın karar verdi: ölebilir.** Bu sabah soruyu iki yolla sormuş, güvenli olanı önermiştim; çünkü öbürü geri alınamıyor. Ilgın gerçek kuşu seçti.
 
 - **Neye karar verildi, neye verilmedi.** Yağı biten kuş artık bir kuralla ayakta tutulmayacak. Bu yalnız derin açlığı kapsıyor. Susuzluk ve hastalık, Ilgın'a sorulana dek eski korumasında kalıyor. Henüz tek satır yazılmadı: tasarım önce Ilgın'a gidiyor.
