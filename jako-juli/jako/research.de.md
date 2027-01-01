@@ -29,13 +29,31 @@ Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hinde
 
 In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
 
+## Was sagte der Ausgangszustand bereits voraus?
+
+Nach einem Geräusch steigt der Stress, während die Müdigkeit sinkt. Hat das Geräusch die Vorhersage verbessert? Die [Anzeige](src/CareReading.cs) macht die Häufigkeitsangabe jetzt nur dann, wenn die Vorhersage mit dem Reiz auch besser abschnitt als eine Schätzung aus dem anfänglichen Körperzustand.
+
+Der [Vergleich](src/BodyContext.cs) verwendet sieben quadrierte Körperwerte und ihre 21 paarweisen Produkte. Er schätzt die Wahrscheinlichkeit, dass sich zwei Werte gleichsinnig oder gegenläufig ändern oder mindestens einer gleich bleibt. Die Schätzung lernt über alle Sinneskanäle hinweg ohne Kenntnis des Reizes. Bei Reizbeginn halten wir die Koeffizienten fest. Die Ausgangswerte stammen aus dem Moment, in dem eine Entscheidung erfasst wird. Beide Vorhersagen werden vor dem Lernen am selben späteren Ergebnis geprüft. Jede vollständige Episode erhält 95 % des vorherigen Gewichts im gemeinsamen Modell. [Beim Vergleich für jeden Reiz](src/BodyDirections.cs) verlieren ältere Ergebnisse nur bei einer neuen Auswertung dieses Reizes an Gewicht. Frühere Speicherstände behalten ihre Zählungen. Der neue Vergleich beginnt mit neuen Beobachtungen.
+
+**[Stress und Müdigkeit in drei Simulationen](tests/BodyDirectionChecks.cs).** Große Änderungen folgten in allen drei Fällen dem Reiz. Ihre Wahrscheinlichkeit lag bei 0,2. Wir variierten, wovon die häufigeren kleinen Änderungen abhingen. Die Tabelle zählt die Häufigkeitsangaben vor und nach der zusätzlichen Prüfung. Die Fehler beziehen sich auf alle 3.520 ausgewerteten Episoden je Zeile, auch auf solche ohne Angabe. Kleinere Werte sind besser.
+
+| Kleine Änderungen folgten | Bisherige Anzahl | Neue Anzahl | Fehler mit Reiz | Fehler mit Ausgangszustand |
+|---|---:|---:|---:|---:|
+| Dem Reiz | 399 | 364 | 0,1668 | 0,2631 |
+| Dem anfänglichen Durst | 70 | 0 | 0,2475 | 0,0938 |
+| Der Kombination aus Hunger und Durst | 47 | 0 | 0,2475 | 0,0977 |
+
+Im ersten Fall hielt die strengere Prüfung ebenfalls 35 Angaben zurück. Von den 364 verbleibenden Vorhersagen trafen 279 auf das nächste Ergebnis zu. Diese Zahlen stammen aus künstlichen Folgen. Die Rechnung ändert weder die simulierte Stimmung noch die Entscheidung.
+
+**Separate Prüfung der Übertragung.** Angeregt durch *The Alex Studies* und [die Untersuchung zur relativen Größe von Pepperberg und Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) hielten wir vier neue Kombinationen aus dem Training heraus. Die quadrierten Werte für Hunger und Durst lagen im Training bei 0,32 oder 0,68 und in der Prüfung bei 0,40 oder 0,60. Dieselben Vorhersagen ergaben einen Fehler von 0,1195 bei unverändertem Zusammenhang und 0,4281 bei Umkehrung. Die Studie zur relativen Größe liefert keine Kalibrierung des Emotionsmodells.
+
 ## Große und häufige Veränderungen
 
 Nach einem Geräusch steigen Stress und Müdigkeit manchmal gemeinsam stark an. Meistens steigt jedoch ein Wert leicht und der andere sinkt leicht. Welches Muster soll die Anzeige beschreiben?
 
 Die [bisherige Schätzung](src/BodyCoupling.cs) gibt großen Veränderungen mehr Gewicht. Die [neue Gedächtnisspur](src/BodyDirections.cs) schätzt zusätzlich, wie oft sich zwei Werte gleichgerichtet oder gegenläufig ändern oder mindestens einer unverändert bleibt. Jede abgeschlossene, auswertbare Episode erhält zunächst eine Stimme. Jede weitere Episode zum selben Reiz multipliziert frühere Stimmen mit 0,95. Für die Vorhersage bekommt jede Kategorie eine halbe Startstimme. Selbst kleinste Änderungen zählen. Ältere Speicherstände liefern keine nachträglichen Stimmen.
 
-Die [Anzeige](src/CareReading.cs) wählt das Wertepaar weiterhin nach der Stärke der Veränderungen aus. Die Häufigkeit erscheint nur bei klarer Mehrheit und wenn die bisherigen Vorhersagen für diesen Reiz sowohl eine Gleichverteilung als auch eine gemeinsame Schätzung über alle Reize übertrafen. Die Vorhersagen stehen bei Reizbeginn fest. Ihre Fehler werden vor dem Lernen berechnet. Daraus lässt sich keine Ursache ableiten.
+Die [Anzeige](src/CareReading.cs) wählt das Wertepaar weiterhin nach der Stärke der Veränderungen aus. Die Häufigkeit erscheint nur bei klarer Mehrheit und wenn die bisherigen Vorhersagen für diesen Reiz sowohl eine Gleichverteilung als auch eine gemeinsame Schätzung über alle Reize übertrafen. Die Vorhersagen stehen bei Reizbeginn fest. Ihre Fehler werden vor dem Lernen berechnet. Daraus lässt sich keine Ursache ableiten. Die Tabelle unten zeigt diesen früheren Vergleich vor der zusätzlichen Prüfung des Ausgangszustands.
 
 **[Stress und Müdigkeit in simulierten Verläufen](tests/BodyDirectionChecks.cs).** Große Änderungen der quadrierten Werte hatten den Betrag 0,18 und das Lerngewicht 1. Kleine Änderungen hatten den Betrag 0,02 und das Gewicht 0,08. Bei jedem Reiz kehrte sich die Beziehung zwischen den beiden Richtungen mit der Größe der Änderungen um. Pro Bedingung werteten wir die letzten 220 Episoden aus 16 Durchläufen aus. Die beiden mittleren Spalten zählen richtige Richtungen in **denselben Episoden mit beiden Anzeigen**. Die letzte Spalte verwendet alle 3.520 Episoden und die halbe Summe der quadrierten Wahrscheinlichkeitsfehler über drei Kategorien. Kleinere Werte sind besser.
 

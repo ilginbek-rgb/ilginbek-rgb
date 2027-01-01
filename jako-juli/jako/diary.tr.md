@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Susuzluğun açıklayabildiği değişimler
+
+Model artık stres ve yorgunluğun birlikte nasıl değişeceğini başlangıçtaki beden ölçümlerinin zaten öngörüp öngörmediğine bakıyor. [İki benzetimde](research.tr.md#başlangıç-durumu-değişimi-zaten-öngörüyor-muydu) önceki denetimden geçen 117 sıklık bilgisinin hiçbirini göstermedi. Duyum sık görülen değişimleri öngördüğünde 399 sonucun 364’ünü korudu.
+
 ## 1 Ocak 2027 · Parmaklardan dört atım
 
 Basınç ölçümü kesildiğinde parmaklardan yola çıkmış sinyaller de siliniyordu. [Kısa kaymaların benzetiminde](biology.tr.md#parmakların-yeri-biliniyor-yük-bilinmiyor) dört deri atımı sinapslara ulaştı. Hiçbiri aktarma hücresini ateşlemedi. Eklem kanalları ise 20 aktarma atımı üretti. Panel artık parmakların yerinin bilindiğini ve yükün ölçülemediğini ayrı ayrı gösteriyor.

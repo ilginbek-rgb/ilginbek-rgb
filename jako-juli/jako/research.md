@@ -29,13 +29,31 @@ The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks 
 
 In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
 
+## Did the starting state already predict the change?
+
+A sound precedes a rise in stress and a fall in fatigue. Did hearing it help predict that pattern? The [panel](src/CareReading.cs) now withholds the frequency claim unless the cue has also beaten a forecast based on the bird’s starting condition.
+
+The [comparison](src/BodyContext.cs) uses seven squared body readings and their 21 pairwise products. It estimates the probabilities that two readings will move together, move apart or leave at least one unchanged. It learns across sensory channels without seeing the cue. We freeze the coefficients at cue onset and supply the initial body levels measured when a choice is registered. Both predictions are scored on the same later observation before learning. Each new complete episode retains 95% of the earlier weight in the pooled fit. [The comparison for each cue](src/BodyDirections.cs) discounts earlier scores only when that cue is scored again. Older saves keep their votes and start this comparison with fresh evidence.
+
+**[Stress and fatigue in three simulations](tests/BodyDirectionChecks.cs).** Large changes followed the cue in every setup. They occurred with probability 0.2. The table varies what determined the more common small changes. The counts show how often a frequency statement qualified before and after the additional check. Error uses all 3,520 scored episodes per row, including those with no statement. Lower is better.
+
+| Small changes followed | Previous count | New count | Cue error | Starting state error |
+|---|---:|---:|---:|---:|
+| The cue | 399 | 364 | 0.1668 | 0.2631 |
+| Initial thirst | 70 | 0 | 0.2475 | 0.0938 |
+| The combination of hunger and thirst | 47 | 0 | 0.2475 | 0.0977 |
+
+The stricter comparison also withheld 35 statements in the first case. Of the 364 retained forecasts, 279 matched the next outcome. These are counts from constructed sequences. The calculation changes neither the simulated mood nor the choice.
+
+**A separate transfer check.** Following the question of transfer in *The Alex Studies* and [Pepperberg and Brezinsky’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we kept four new combinations out of training. Squared hunger and thirst levels moved from 0.32 or 0.68 in training to 0.40 or 0.60 in the probes. The same predictions scored 0.1195 when the relationship held and 0.4281 when it reversed. The study involved relative size. It provides no calibration for this emotional model.
+
 ## Large changes and frequent changes
 
 After a sound, stress and fatigue sometimes rise together sharply. On most other occasions one rises a little and the other falls a little. Which pattern should the panel describe?
 
 [The existing estimate](#when-stress-and-fatigue-change-together) gives larger changes more influence. The [new memory](src/BodyDirections.cs) also estimates how often two readings move together, move apart or leave at least one unchanged. Each completed, eligible episode starts with one vote. Every subsequent episode for the same cue multiplies earlier votes by 0.95. Each category starts with half a vote for prediction. The sign of even a very small nonzero change counts. Older records cannot supply missing votes.
 
-[The panel](src/CareReading.cs) still selects the pair using the magnitude test. It adds a frequency result only when one category has a clear majority and earlier predictions for this cue beat both a uniform forecast and a forecast pooled across cues. The estimates are frozen at onset and scored before updating. These checks reduce ambiguity but do not establish causality.
+[The panel](src/CareReading.cs) still selects the pair using the magnitude test. It adds a frequency result only when one category has a clear majority and earlier predictions for this cue beat both a uniform forecast and a forecast pooled across cues. The estimates are frozen at onset and scored before updating. These checks reduce ambiguity but do not establish causality. The table below records this earlier comparison before the additional check against the starting state.
 
 **[Stress and fatigue in synthetic histories](tests/BodyDirectionChecks.cs).** Large changes in squared levels had magnitude 0.18 and credit 1. Small changes had magnitude 0.02 and credit 0.08. Their directions were reversed relative to the large changes for each cue. We scored the last 220 episodes in 16 runs per condition. In the two middle columns we count correct directions on the **same subset** of episodes with both readouts. The last column uses all 3,520 episodes and half the sum of squared probability errors over three categories. Lower is better.
 

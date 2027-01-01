@@ -128,6 +128,8 @@ namespace Tunek
             if(prediction.Products!=null&&path.Coupling!=null&&PairContext!=null){
                 prediction.PairContext=PairContext.Freeze();
                 if(prediction.PairContext!=null)prediction.Coupling=path.Coupling.Freeze(Paths);
+                if(prediction.Coupling!=null&&prediction.Coupling.Frequency!=null&&PairContext.Frequency!=null)
+                    prediction.Coupling.Frequency.Initial=PairContext.Frequency.Freeze();
             }
             for(int i=0;i<Size;i++){
                 prediction.Other[i]/=support;
@@ -181,6 +183,8 @@ namespace Tunek
             path.Coupling.Learn(trial!=null&&trial.Cue==cue?trial:null,before,after,rate,credit);
             if(memory.Body.PairContext==null)memory.Body.PairContext=new BodyPairContext();
             memory.Body.PairContext.Learn(before,after,rate);
+            if(memory.Body.PairContext.Frequency==null)memory.Body.PairContext.Frequency=new BodyDirectionContext();
+            memory.Body.PairContext.Frequency.Learn(before,after,1-BodyDirections.Keep);
             for(int i=0;i<Size;i++){
                 double value=(before[i]-after[i])*(before[i]+after[i]);
                 if(trial!=null&&trial.Cue==cue&&path.Events>0){
@@ -235,6 +239,9 @@ namespace Tunek
             if(Context!=null&&(!Context.Valid()||Context.Mass>Start[0].Mass+1e-10))return false;
             if(Products!=null&&(Context==null||!Products.Valid()||Products.Mass>Context.Mass+1e-10))return false;
             if(PairContext!=null&&(Products==null||!PairContext.Valid()||PairContext.Mass>Products.Mass+1e-10))return false;
+            var frequency=PairContext==null?null:PairContext.Frequency;
+            if(frequency!=null&&!frequency.Valid())return false;
+            long votes=0;
             double pairedMass=0;
             int directionPaths=0;bool scoredDirection=false;
             int seen=0;long sum=0;
@@ -245,6 +252,8 @@ namespace Tunek
                 if(p.Coupling!=null&&p.Coupling.Directions!=null){
                     directionPaths++;
                     scoredDirection|=p.Coupling.Directions.Forecasts>0;
+                    votes+=p.Coupling.Directions.Events;
+                    if(p.Coupling.Directions.ContextChecks>0&&(frequency==null||frequency.Mass<.35))return false;
                 }
                 if(Start[0].Mass<.35)foreach(var score in p.AgainstStart)if(score!=null)return false;
                 if(Context==null||Context.Mass<.35)foreach(var score in p.AgainstContext)if(score!=null)return false;
@@ -256,6 +265,7 @@ namespace Tunek
                 foreach(var p in Paths)if(p.Coupling!=null&&p.Coupling.Scores[0]!=null&&
                     pairedMass-p.Coupling.Mass<.35-1e-10)return false;
             }
+            if(frequency!=null&&frequency.Mass>1-Math.Pow(BodyDirections.Keep,votes)+1e-10)return false;
             return (!scoredDirection||directionPaths>1)&&Math.Min(sum,1000000000L)<=episodes;
         }
     }

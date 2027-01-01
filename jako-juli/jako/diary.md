@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · What thirst could explain
+
+The model now asks whether the initial body readings already predicted how stress and fatigue would change together. In [two simulated histories](research.md#did-the-starting-state-already-predict-the-change) it withheld all 117 frequency statements that had passed the earlier checks. Where the cue carried information about the common changes, it kept 364 of 399.
+
 ## 1 January 2027 · Four pulses at the toes
 
 A gap in the pressure reading used to erase signals already travelling from the toes. [In the shorter shifts](biology.md#when-the-toes-are-visible-but-the-load-is-unknown), four skin pulses reached their synapses. None triggered a relay pulse. The joint channels produced twenty. The panel now distinguishes the position of the toes from the unknown load.

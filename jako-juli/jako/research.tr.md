@@ -29,13 +29,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
 
+## Başlangıç durumu değişimi zaten öngörüyor muydu?
+
+Bir sesin ardından stres artarken yorgunluk azalıyor. Sesi duymak bu örüntüyü tahmin etmeye yardımcı oldu mu? [Panel](src/CareReading.cs) artık sıklık bilgisini göstermek için duyuma dayalı tahminin, başlangıçtaki beden durumuyla yapılan tahmini de geçmesini bekliyor.
+
+[Karşılaştırma](src/BodyContext.cs) yedi beden ölçümünün karelerini ve bunların ikili çarpımlarından oluşan 21 değeri kullanıyor. İki ölçümün aynı yönde değişmesi, zıt yönlerde değişmesi veya en az birinin sabit kalması için olasılık hesaplıyor. Hangi duyumun geldiğini bilmeden tüm kanallardan öğreniyor. Katsayıları duyum başladığında sabitliyoruz. Başlangıç değerlerini karar kaydedildiği anda alıyoruz. Belleği güncellemeden önce iki tahmini de aynı sonuçla karşılaştırıyoruz. Tamamlanan her deneyimde ortak hesabın geçmiş ağırlığının %95’i korunuyor. [Duyuma özgü karşılaştırmada](src/BodyDirections.cs) ise eski sonuçların ağırlığı yalnızca aynı duyum yeniden değerlendirildiğinde azalıyor. Önceki kayıtların sıklık bilgisi korunuyor. Yeni karşılaştırma yeni gözlemlerle başlıyor.
+
+**[Üç benzetimde stres ve yorgunluk](tests/BodyDirectionChecks.cs).** Her düzende büyük değişimler duyuma bağlıydı ve %20 olasılıkla gerçekleşiyordu. Daha sık görülen küçük değişimlerin neye bağlı olduğunu değiştirdik. Tablodaki sayılar ek denetimden önce ve sonra sıklık bilgisinin kaç kez gösterilebildiğini belirtiyor. Hatalar, panelin sonuç vermediği örnekler dahil her satırdaki 3.520 deneyimin tamamını kapsıyor. Küçük değer daha iyi.
+
+| Küçük değişimlerin bağlı olduğu etken | Önceki sayı | Yeni sayı | Duyumla tahmin hatası | Başlangıç durumuyla tahmin hatası |
+|---|---:|---:|---:|---:|
+| Duyum | 399 | 364 | 0,1668 | 0,2631 |
+| Başlangıçtaki susuzluk | 70 | 0 | 0,2475 | 0,0938 |
+| Açlık ve susuzluk birlikte | 47 | 0 | 0,2475 | 0,0977 |
+
+Daha sıkı denetim ilk durumda da 35 sonucu göstermedi. Kalan 364 tahminin 279’u bir sonraki sonuçla eşleşti. Bu sayılar yapay dizilerden geliyor. Hesap, modeldeki duygu durumunu veya kararı değiştirmiyor.
+
+**Yeni örneklere aktarım.** *The Alex Studies* ve [Pepperberg ile Brezinsky’nin göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) aktarım sorusundan yola çıkarak dört yeni birleşimi öğrenme aşamasının dışında tuttuk. Açlık ve susuzluğun kareleri öğrenme sırasında 0,32 veya 0,68, yeni örneklerde 0,40 veya 0,60 idi. Aynı tahminlerin hatası ilişki korunduğunda 0,1195, tersine döndüğünde 0,4281 oldu. Göreli büyüklük çalışması bu duygu modeli için bir ölçü vermiyor.
+
 ## Büyük değişim ve sık görülen değişim
 
 Bir sesin ardından stres ve yorgunluk bazen birlikte çok yükseliyor. Çoğu karşılaşmada ise biri biraz artarken diğeri biraz azalıyor. Panel hangisini göstermeli?
 
 [Önceki hesapta](src/BodyCoupling.cs) büyük değişimlerin ağırlığı daha fazlaydı. [Yeni bellek](src/BodyDirections.cs) ayrıca iki ölçümün aynı yönde değişmesi, zıt yönlerde değişmesi ve en az birinin sabit kalması için ayrı olasılıklar öğreniyor. Değerlendirilebilir her tamamlanmış deneyim bir oyla başlıyor. Aynı duyumla ilgili her yeni deneyimde önceki oylar 0,95 ile çarpılıyor. Tahmin için her seçeneğe başlangıçta yarım oy veriliyor. Çok küçük değişimler de sayılıyor. Eski kayıtlara sonradan oy eklenmiyor.
 
-[Panel](src/CareReading.cs) ölçüm çiftini hâlâ değişimlerin büyüklüğüne göre seçiyor. Sıklık bilgisini göstermek için bir seçeneğin açık çoğunluğa ulaşması ve duyuma özgü geçmiş tahminlerin hem eşit olasılıkları hem tüm duyumları birleştiren hesabı geçmesi gerekiyor. Tahminler duyum başladığında sabitleniyor. Bellek güncellenmeden önce hata hesaplanıyor. Buradan neden sonuç ilişkisi çıkarılamaz.
+[Panel](src/CareReading.cs) ölçüm çiftini hâlâ değişimlerin büyüklüğüne göre seçiyor. Sıklık bilgisini göstermek için bir seçeneğin açık çoğunluğa ulaşması ve duyuma özgü geçmiş tahminlerin hem eşit olasılıkları hem tüm duyumları birleştiren hesabı geçmesi gerekiyor. Tahminler duyum başladığında sabitleniyor. Bellek güncellenmeden önce hata hesaplanıyor. Buradan neden sonuç ilişkisi çıkarılamaz. Aşağıdaki tablo başlangıç durumuna ilişkin ek denetimden önceki karşılaştırmayı gösteriyor.
 
 **[Yapay stres ve yorgunluk dizileri](tests/BodyDirectionChecks.cs).** Ölçümlerin karelerindeki büyük değişimler 0,18 büyüklüğünde ve 1 öğrenme ağırlığındaydı. Küçük değişimlerde bu değerler 0,02 ve 0,08 idi. Her duyum için büyük değişimlerde iki ölçüm aynı yönde ilerliyorsa küçüklerde zıt yönde ilerledi. Tersi de geçerliydi. Her koşulda 16 dizinin son 220’şer deneyimini değerlendirdik. Ortadaki iki sütun, **iki hesabın da sonuç verdiği aynı deneyimlerde** sonraki değişimin yönünü kaç kez doğru tahmin ettiklerini gösteriyor. Son sütunda 3.520 deneyimin tamamı için üç olasılığın hata kareleri toplamının yarısını ortaladık. Küçük değer daha iyi.
 

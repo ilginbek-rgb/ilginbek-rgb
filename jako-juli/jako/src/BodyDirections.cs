@@ -10,10 +10,11 @@ namespace Tunek
     public sealed class BodyDirections
     {
         const int Pairs=BodyCoupling.Pairs;
-        const double Keep=.95;
-        [XmlAttribute] public int Events,Forecasts;
+        internal const double Keep=.95;
+        [XmlAttribute] public int Events,Forecasts,ContextChecks;
         public double[] Same=new double[Pairs],Opposite=new double[Pairs];
         public double[] Advantage=new double[Pairs],Second=new double[Pairs];
+        public double[] ContextAdvantage=new double[Pairs],ContextSecond=new double[Pairs];
 
         static double Mass(int n){return (1-Math.Pow(Keep,n))/(1-Keep);}
         static double Squares(int n){return (1-Math.Pow(Keep*Keep,n))/(1-Keep*Keep);}
@@ -21,6 +22,9 @@ namespace Tunek
 
         internal struct Distribution {
             internal readonly double Same,Opposite,Still;
+            internal Distribution(double same,double opposite){
+                Same=same;Opposite=opposite;Still=Math.Max(0,1-same-opposite);
+            }
             internal Distribution(double same,double opposite,double total){
                 Same=(same+.5)/(total+1.5);
                 Opposite=(opposite+.5)/(total+1.5);
@@ -34,7 +38,8 @@ namespace Tunek
         }
         internal sealed class Estimate {
             internal readonly Distribution[] Cue=new Distribution[Pairs],Pooled=new Distribution[Pairs];
-            internal int Supported;
+            internal int Supported,BeyondStart;
+            internal BodyRegression.Estimate Initial;
             internal int? Majority(int pair){
                 if((Supported&(1<<pair))==0)return null;
                 var p=Cue[pair];
@@ -58,6 +63,7 @@ namespace Tunek
             if(total<=own)return null;
             var f=new Estimate();
             double checks=Mass(Forecasts),squares=Squares(Forecasts);
+            double contexts=Mass(ContextChecks),weights=Squares(ContextChecks);
             double effective=own*own/Squares(Events);
             for(int p=0;p<Pairs;p++){
                 f.Cue[p]=new Distribution(Same[p],Opposite[p],own);
@@ -68,6 +74,8 @@ namespace Tunek
                 if(checks>2&&effective>2&&share>.5+2*Math.Sqrt(share*(1-share)/(effective-1))&&
                     OutcomeCalibration.PairedAdvantage(checks,squares,Advantage[p],Second[p])>1e-10)
                     f.Supported|=1<<p;
+                if(contexts>2&&OutcomeCalibration.PairedAdvantage(contexts,weights,
+                    ContextAdvantage[p],ContextSecond[p])>1e-10)f.BeyondStart|=1<<p;
             }
             return f;
         }
@@ -82,27 +90,40 @@ namespace Tunek
                     double gap=Math.Min(1.0/3,prior.Pooled[p].Loss(sign))-prior.Cue[p].Loss(sign);
                     Advantage[p]=Keep*Advantage[p]+gap;
                     Second[p]=Keep*Second[p]+gap*gap;
+                    if(prior.Initial!=null){
+                        // Coefficients were frozen at onset. Only the
+                        // pre-outcome body sample can enter the prediction.
+                        double difference=prior.Initial.Direction(before,p).Loss(sign)-prior.Cue[p].Loss(sign);
+                        ContextAdvantage[p]=Keep*ContextAdvantage[p]+difference;
+                        ContextSecond[p]=Keep*ContextSecond[p]+difference*difference;
+                    }
                 }
                 Same[p]=Keep*Same[p]+(sign>0?1:0);
                 Opposite[p]=Keep*Opposite[p]+(sign<0?1:0);
             }
             Events=Math.Min(1000000000,Events+1);
             if(prior!=null)Forecasts=Math.Min(999999999,Forecasts+1);
+            if(prior!=null&&prior.Initial!=null)ContextChecks=Math.Min(999999999,ContextChecks+1);
         }
 
         internal bool Valid(int events){
             const double tolerance=1e-10;
             if(Events<=0||Events>events||Forecasts<0||Forecasts>=Events||
+                ContextChecks<0||ContextChecks>Forecasts||ContextAdvantage==null||ContextSecond==null||
+                ContextAdvantage.Length!=Pairs||ContextSecond.Length!=Pairs||
                 Same==null||Opposite==null||Advantage==null||Second==null||
                 Same.Length!=Pairs||Opposite.Length!=Pairs||Advantage.Length!=Pairs||Second.Length!=Pairs)
                 return false;
-            double total=Mass(Events),checks=Mass(Forecasts);
+            double total=Mass(Events),checks=Mass(Forecasts),contexts=Mass(ContextChecks);
             for(int p=0;p<Pairs;p++){
                 double gap=Advantage[p],s=Second[p];
                 if(!(Same[p]>=0&&Opposite[p]>=0&&Same[p]+Opposite[p]<=total+tolerance&&
                     gap>=-checks-tolerance&&gap<=checks/3+tolerance&&s>=0&&s<=checks+tolerance&&
                     gap*gap<=checks*s+tolerance&&s<=(checks-2*gap)/3+tolerance))return false;
                 if(Forecasts==0&&(gap!=0||s!=0))return false;
+                double d=ContextAdvantage[p],q=ContextSecond[p];
+                if(!(Math.Abs(d)<=contexts+tolerance&&q>=0&&q<=contexts+tolerance&&d*d<=contexts*q+tolerance)||
+                    ContextChecks==0&&(d!=0||q!=0))return false;
             }
             // The pairs share seven signed changes. If two agree with
             // the third, they cannot disagree with each other. These

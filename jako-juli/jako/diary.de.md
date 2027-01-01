@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Was der Durst erklären konnte
+
+Das Modell prüft jetzt, ob die anfänglichen Körperwerte schon vorhersagten, wie sich Stress und Müdigkeit gemeinsam verändern. In [zwei simulierten Verläufen](research.de.md#was-sagte-der-ausgangszustand-bereits-voraus) hielt es alle 117 bisher zugelassenen Häufigkeitsangaben zurück. Wo der Reiz die häufigen Veränderungen vorhersagte, blieben 364 von 399 Angaben erhalten.
+
 ## 1. Januar 2027 · Vier Impulse an den Zehen
 
 Eine fehlende Druckmessung löschte bisher schon unterwegs befindliche Signale aus den Zehen. [Bei den kürzeren Verschiebungen](biology.de.md#sichtbare-zehen-bei-unbekannter-last) erreichten vier Hautimpulse ihre Synapsen. Keiner löste einen Impuls der Schaltzellen aus. Die Gelenkkanäle lösten zwanzig aus. Die Anzeige trennt die Lage der Zehen von der unbekannten Last.

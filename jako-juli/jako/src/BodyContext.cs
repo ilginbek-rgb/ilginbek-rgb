@@ -13,9 +13,9 @@ namespace Tunek
         const double Ridge=1e-10;
         [XmlAttribute] public double Mass;
         public double[] Mean,Covariance;
-        internal BodyRegression(bool products,bool coupled=false){
+        internal BodyRegression(bool products,int targets=N){
             inputs=products?N*(N+1)/2:N;
-            outputs=coupled?BodyCoupling.Pairs:N;
+            outputs=targets;
             int width=inputs+outputs;
             Mean=new double[width];Covariance=new double[width*(width+1)/2];
         }
@@ -29,6 +29,15 @@ namespace Tunek
             for(int i=0;i<N;i++){
                 delta[i]=before[i]*before[i];
                 if(outputs==N)delta[inputs+i]=after[i]*after[i];
+                else if(outputs==2*BodyCoupling.Pairs){
+                    // The two indicators are mutually exclusive. Both are
+                    // zero if either reading stayed at its initial level.
+                    for(int j=0;j<i;j++){
+                        int sign=Math.Sign(before[i]-after[i])*Math.Sign(before[j]-after[j]);
+                        delta[target++]=sign>0?1:0;
+                        delta[target++]=sign<0?1:0;
+                    }
+                }
                 else{
                     // Store products of signed changes in [0,1] for the
                     // same moment bounds as a single squared level.
@@ -90,6 +99,13 @@ namespace Tunek
             internal double JointChange(double[] before,int pair){
                 return 2*End(before,pair)-1;
             }
+            internal BodyDirections.Distribution Direction(double[] before,int pair){
+                // Fit each indicator separately. Outside the observed
+                // range the two bounded estimates may still sum above one.
+                double same=End(before,2*pair),opposite=End(before,2*pair+1);
+                double scale=Math.Max(1,same+opposite);
+                return new BodyDirections.Distribution(same/scale,opposite/scale);
+            }
         }
         internal Estimate Freeze(){
             if(Mass<.35)return null;
@@ -122,6 +138,11 @@ namespace Tunek
             }
             for(int i=0;i<width;i++){
                 if(!(Mean[i]>=0&&Mean[i]<=1))return false;
+                if(outputs==2*BodyCoupling.Pairs&&i>=inputs){
+                    if(Math.Abs(Covariance[Index(i,i)]-Mean[i]*(1-Mean[i]))>Ridge)return false;
+                    if((i-inputs)%2==1&&(Mean[i]+Mean[i-1]>1+Ridge||
+                        Math.Abs(Covariance[Index(i,i-1)]+Mean[i]*Mean[i-1])>Ridge))return false;
+                }
                 for(int j=0;j<=i;j++){
                     double product=Covariance[Index(i,j)]+Mean[i]*Mean[j];
                     if(!(product>=Math.Max(0,Mean[i]+Mean[j]-1)-Ridge&&
@@ -147,6 +168,14 @@ namespace Tunek
     // directions can still have a predictable relationship.
     public sealed class BodyPairContext : BodyRegression
     {
-        public BodyPairContext():base(true,true){}
+        public BodyPairContext():base(true,BodyCoupling.Pairs){}
+        public BodyDirectionContext Frequency;
+    }
+
+    // Pooled across cues. Equal initial weight per complete event,
+    // independent of the credit used for the magnitude regression.
+    public sealed class BodyDirectionContext : BodyRegression
+    {
+        public BodyDirectionContext():base(true,2*BodyCoupling.Pairs){}
     }
 }

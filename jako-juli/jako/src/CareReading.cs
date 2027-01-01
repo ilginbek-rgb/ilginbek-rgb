@@ -450,6 +450,8 @@ namespace Tunek
             int index=BodyDirections.Index(pair.Second,pair.First);
             int? sign=pair.Frequency==null?null:pair.Frequency.Majority(index);
             if(!sign.HasValue)return line+"\nSıklık açısından ayırt edici bir eğilim henüz yok.";
+            if(pair.Frequency.Initial==null||(pair.Frequency.BeyondStart&(1<<index))==0)
+                return line+"\nSıklık açısından duyumun, başlangıçtaki beden durumuna ek bilgi sağladığı henüz doğrulanmadı.";
             return line+"\nYakın geçmişte daha sık görülen durum · "+
                 (sign>0?"İkisi aynı yönde değişti.":sign<0?"İkisi zıt yönlerde değişti.":"En az biri değişmedi.");
         }

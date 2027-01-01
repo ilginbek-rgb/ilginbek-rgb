@@ -7,23 +7,29 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        static void BodyProductFitChecks(bool coupled=false){
+        static void BodyProductFitChecks(bool coupled=false,bool directions=false){
             // Recompute the weighted normal equations from the original
             // rows. The fit itself only sees the running moments.
             const int count=160,n=7,width=28;
-            int outputs=coupled?21:n;
+            int outputs=directions?42:coupled?21:n;
             var x=new double[count,width];var y=new double[count,outputs];
             var weights=new double[count];var a=new double[n];var b=new double[n];
             var rng=new Random(71003);BodyRegression fit=coupled?(BodyRegression)new BodyPairContext():new BodyProducts();
+            if(directions)fit=new BodyDirectionContext();
             for(int t=0;t<count;t++){
                 for(int i=0;i<n;i++){
                     a[i]=rng.NextDouble();b[i]=rng.NextDouble();
                     x[t,i]=a[i]*a[i];
-                    if(!coupled)y[t,i]=b[i]*b[i];
+                    if(directions&&rng.Next(3)==0)b[i]=a[i];
+                    if(!coupled&&!directions)y[t,i]=b[i]*b[i];
                     for(int j=0;j<i;j++){
                         int index=i*(i-1)/2+j;
                         x[t,n+index]=x[t,i]*x[t,j];
-                        if(coupled)y[t,index]=.5*(1+(x[t,i]-b[i]*b[i])*(x[t,j]-b[j]*b[j]));
+                        if(directions){
+                            double product=(a[i]-b[i])*(a[j]-b[j]);
+                            y[t,2*index]=product>0?1:0;
+                            y[t,2*index+1]=product<0?1:0;
+                        }else if(coupled)y[t,index]=.5*(1+(x[t,i]-b[i]*b[i])*(x[t,j]-b[j]*b[j]));
                     }
                 }
                 weights[t]=.01+.05*rng.NextDouble();
@@ -43,13 +49,22 @@ namespace Tunek
                     double end=centre[width+i];
                     for(int j=0;j<width;j++)end+=frozen.Slopes[i*width+j]*(x[t,j]-centre[j]);
                     for(int j=0;j<width;j++)gradient[j]+=weights[t]*(y[t,i]-end)*(x[t,j]-centre[j])/sum;
-                    if(t==count-1&&!(coupled?NearToe(frozen.JointChange(a,i),2*Life.Unit(end)-1):
+                    if(!directions&&t==count-1&&!(coupled?NearToe(frozen.JointChange(a,i),2*Life.Unit(end)-1):
                         NearToe(frozen.Change(a,i),x[t,i]-Life.Unit(end))))
                         throw new Exception("Wrong pair ordering at prediction");
                 }
                 for(int j=0;j<width;j++)
                     if(Math.Abs(gradient[j]-1e-10*frozen.Slopes[i*width+j])>1e-12)
                         throw new Exception("Pair slopes");
+            }
+            if(directions){
+                for(int pair=0;pair<21;pair++){
+                    var q=frozen.Direction(a,pair);
+                    if(q.Same<0||q.Opposite<0||q.Still<0||!NearToe(q.Same+q.Opposite+q.Still,1))
+                        throw new Exception("Invalid direction probabilities");
+                }
+                Check(frozen.Slopes.Length==1176,"42 yön göstergesinin 1.176 katsayısı bağımsız ağırlıklı denklemlerle doğrulandı");
+                return;
             }
             if(coupled){
                 Check(frozen.Slopes.Length==588,"21 birlikte değişimin 588 katsayısı bağımsız ağırlıklı denklemlerle doğrulandı");
