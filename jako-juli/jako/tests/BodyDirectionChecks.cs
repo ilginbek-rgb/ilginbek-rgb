@@ -9,6 +9,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void BodyDirectionChecks(){
+            BodyOrderChecks();
             BodyProductFitChecks(directions:true);
             DirectionTransferChecks();
             DirectionContextChecks();

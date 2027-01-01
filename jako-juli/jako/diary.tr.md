@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Kusursuz bir tahminin iki açıklaması
+
+Bir ses, stres ve yorgunluğun birlikte nasıl değişeceğini haber veriyordu. Önceki gözlem de aynı başarıyla tahmin ediyordu. [Sırayı değiştirdiğimizde](research.tr.md#sırayı-bilmek-yeterli-mi) iki açıklamayı ayırabildik. Beden eski sırayı izlemeye devam ettiğinde panel 164 sıklık tahmininin tamamını geri tuttu. Duyum ve sonuçlar bağımsız karıştırıldığında dört hata kaldı.
+
 ## 1 Ocak 2027 · Son atımdan sonra
 
 Ölçüm bittiğinde hâlâ yolda olan sinyallere ne oluyor? [Deri ve eklem devrelerinin kopyalarını](biology.tr.md#hâlâ-yolda-olan-sinyaller) yeni alıcı atımı olmadan çalıştırdık. Beş zaman aralığında sinir ucuna hiç atım ulaşmadığı hâlde 3 ms geçtikten sonra bir aktarma hücresi ateşlendi. Kalan sinyallerin enerji, ısı ve su üzerindeki etkisini önceki açığın etkisinden ayrı ölçtük.

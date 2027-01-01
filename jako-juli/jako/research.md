@@ -96,6 +96,30 @@ In the [earlier replay](tests/PairedSightChecks.cs) the association changed ever
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivate checking transfer on unfamiliar examples. [Budgerigars were tested on new sound sequences](https://pubmed.ncbi.nlm.nih.gov/27325756/). Here the words are synthetic tokens and the observations are binary detector outputs. Success on these sequences cannot establish word comprehension or abstract reasoning in an African grey.
 
+## Could the order alone predict the pattern?
+
+Imagine a sound and a face alternating. Stress and fatigue move together after the sound and in opposite directions after the face. The cue predicts the pattern perfectly. So does knowing what happened last time. What would happen if the cues arrived in a different order?
+
+The [session memory](src/BodyOrder.cs) now compares those two predictions for each pair of body readings. One table uses the current cue. The other sees only the previous completed outcome for that pair. Both tables learn from the same transitions. Each row starts with half a vote for each of three possibilities, with changes in the same direction, changes in opposite directions or at least one unchanged reading. On each visit to a row, its earlier observations keep 95% of their weight. The half votes stay fixed.
+
+[At cue onset](src/SensoryCircuit.cs) the comparison freezes both forecasts. It scores them on the same later outcome before learning. The [panel](src/CareReading.cs) checks whether the cue has an advantage over order, allowing for the spread of past error differences. The cue estimate must also support the same majority as the longer history. Without a predecessor the panel labels the order effect unknown. Missing readings break the chain. This comparison stays in the session and supplies no motor or mood signal.
+
+**[Changing the order](tests/BodyOrderChecks.cs).** In 16 runs per condition, the first 160 episodes alternated perfectly. The next 160 episodes included each cue 80 times. We scored all 2,560 later episodes per condition while learning continued. The two error columns show mean half squared distance to the observed category. Lower is better. The last two columns count correct frequency statements out of all statements made. A dash means the panel withheld all of them.
+
+| Later episodes | Cue error | Order error | Before the check | With the check |
+|---|---:|---:|---:|---:|
+| Alternation continues | 0.0016 | 0.0016 | 2,560 / 2,560 | — |
+| Shuffled cues, relationship preserved | 0.0016 | 0.2837 | 2,560 / 2,560 | 2,389 / 2,389 |
+| Shuffled cues, body pattern still alternates | 0.2875 | 0.0016 | 70 / 164 | — |
+| Shuffled cues, relationship reversed | 0.1271 | 0.2833 | 1,617 / 1,707 | 1,503 / 1,503 |
+| Cues and outcomes shuffled independently | 0.2844 | 0.2812 | 94 / 189 | 2 / 6 |
+
+The check withheld 171 correct statements when the relationship held. After reversal it made no statement in the first 20 episodes of any run. With independent shuffles it still made four errors. These are overlapping histories from constructed sequences. Their counts cannot establish causation.
+
+**Separate compatibility replay.** Across 640 synthetic trials with nonzero feedback, missing readings, duplicate outcomes and interruptions, 577 affective episodes were recorded. All 640 sampled action values and the serialized sensory circuit matched the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7c53dc801883684f12bba78f655756dd3f7f039b) exactly. This comparison covered those inputs only.
+
+The question of transfer in *The Alex Studies* motivated changing the presentation order. [Pepperberg and Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) studied an African grey’s transfer of relative size judgments to new examples. Stress and fatigue here are simulation variables. This exercise cannot establish what a parrot feels.
+
 ## Did the starting state already predict the change?
 
 A sound precedes a rise in stress and a fall in fatigue. Did hearing it help predict that pattern? The [panel](src/CareReading.cs) now withholds the frequency claim unless the cue has also beaten a forecast based on the bird’s starting condition.

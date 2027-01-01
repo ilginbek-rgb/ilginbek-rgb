@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A perfect prediction with two explanations
+
+A sound predicted how stress and fatigue would change together. The previous observation predicted it just as well. [Changing the order](research.md#could-the-order-alone-predict-the-pattern) separated the explanations. When the body kept following the old sequence, the extra check withheld all 164 frequency statements. When cues and outcomes were independently shuffled, four errors remained.
+
 ## 1 January 2027 · After the last impulse
 
 What happens to a signal already on its way when a recording ends? We continued [copies of the skin and joint circuits](biology.md#signals-still-on-their-way) without new receptor pulses. In five windows a relay fired after more than 3 ms even though no pulse arrived. We traced the energy, heat and water associated with the remaining signals separately from earlier debts.

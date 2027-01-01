@@ -457,7 +457,10 @@ namespace Tunek
             if(!sign.HasValue)return line+"\nSıklık açısından ayırt edici bir eğilim henüz yok.";
             if(pair.Frequency.Initial==null||(pair.Frequency.BeyondStart&(1<<index))==0)
                 return line+"\nSıklık açısından duyumun, başlangıçtaki beden durumuna ek bilgi sağladığı henüz doğrulanmadı.";
-            return line+"\nYakın geçmişte daha sık görülen durum · "+
+            if(prediction.Order!=null&&!prediction.Order.Confirms(index,sign.Value))
+                return line+"\nBu duyumun sıklık tahmini, önceki bedensel değişime göre henüz belirgin bir üstünlük göstermedi.";
+            string note=prediction.Order==null?" (sıra etkisi bilinmiyor)":"";
+            return line+"\nYakın geçmişte daha sık görülen durum"+note+" · "+
                 (sign>0?"İkisi aynı yönde değişti.":sign<0?"İkisi zıt yönlerde değişti.":"En az biri değişmedi.");
         }
         internal static string BodyExpectationLine(BodyPrediction prediction){

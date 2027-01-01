@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Eine perfekte Vorhersage mit zwei Erklärungen
+
+Ein Ton sagte voraus, wie sich Stress und Müdigkeit gemeinsam verändern würden. Die vorige Beobachtung war ebenso gut. [Eine andere Reihenfolge](research.de.md#reicht-die-reihenfolge-als-erklärung) trennte die Erklärungen. Als die Körperwerte der alten Abfolge folgten, hielt die Anzeige alle 164 Häufigkeitsaussagen zurück. Bei unabhängiger Mischung blieben vier Fehler.
+
 ## 1. Januar 2027 · Nach dem letzten Impuls
 
 Was geschieht mit einem Impuls, der am Ende der Messung noch unterwegs ist? Wir ließen [Kopien der Haut- und Gelenkschaltkreise](biology.de.md#impulse-auf-dem-weg-zur-synapse) ohne neue Rezeptorimpulse weiterlaufen. In fünf Zeitfenstern feuerte eine Schaltzelle noch nach mehr als 3 ms, obwohl kein Impuls mehr eintraf. Wir erfassten den Einfluss dieser Signale auf Energie, Wärme und Wasser getrennt vom vorherigen Defizit.

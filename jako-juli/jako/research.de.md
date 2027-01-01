@@ -96,6 +96,30 @@ Im [früheren Versuch](tests/PairedSightChecks.cs) wechselte die Zuordnung alle 
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) geben Anlass, die Übertragung auf unbekannte Beispiele zu prüfen. [Bei Wellensittichen untersuchte man neue Lautfolgen](https://pubmed.ncbi.nlm.nih.gov/27325756/). Hier sind die Wörter künstliche Zeichen und die Beobachtungen binäre Detektorergebnisse. Der Versuch belegt weder Wortverständnis noch abstraktes Denken bei einem Graupapagei.
 
+## Reicht die Reihenfolge als Erklärung?
+
+Ein Ton und ein Gesicht wechseln sich ab. Nach dem Ton verändern sich Stress und Müdigkeit in dieselbe Richtung, nach dem Gesicht in entgegengesetzte Richtungen. Der Reiz sagt das Muster fehlerfrei voraus. Die Kenntnis des letzten Ergebnisses reicht dafür ebenfalls aus. Was geschieht bei einer anderen Reihenfolge?
+
+Das [Sitzungsgedächtnis](src/BodyOrder.cs) vergleicht beide Vorhersagen für jedes Paar von Körperwerten. Eine Tabelle kennt den aktuellen Reiz, die andere nur das letzte abgeschlossene Ergebnis des Paares. Beide lernen aus denselben Übergängen. Jede Zeile beginnt mit je einer halben Stimme für drei Möglichkeiten. Beide Werte ändern sich gleichsinnig, gegenläufig oder mindestens einer bleibt unverändert. Bei jeder erneuten Nutzung der Zeile behalten frühere Beobachtungen 95 % ihres Gewichts. Die halben Startstimmen bleiben erhalten.
+
+[Bei Reizbeginn](src/SensoryCircuit.cs) stehen beide Prognosen fest. Die Auswertung vergleicht sie vor dem Lernen mit demselben späteren Ergebnis. Die [Anzeige](src/CareReading.cs) prüft den Vorteil des Reizes gegenüber der Reihenfolge und berücksichtigt die Streuung der bisherigen Fehlerdifferenzen. Die Mehrheit der aktuellen Reizschätzung muss auch mit der längeren Vorgeschichte übereinstimmen. Fehlt ein Vorgänger, kennzeichnet die Anzeige den Einfluss der Reihenfolge als unbekannt. Fehlende Messwerte unterbrechen die Kette. Der Vergleich bleibt in der Sitzung und beeinflusst weder Stimmung noch Bewegung.
+
+**[Wechsel der Reihenfolge](tests/BodyOrderChecks.cs).** In 16 Durchläufen je Bedingung wechselten sich die Reize während der ersten 160 Episoden strikt ab. Die nächsten 160 Episoden enthielten jeden Reiz 80 Mal. Wir werteten alle 2.560 späteren Episoden je Bedingung bei fortgesetztem Lernen aus. Der Fehler ist die mittlere halbe quadrierte Distanz zur beobachteten Kategorie. Kleinere Werte sind besser. Die letzten Spalten zeigen die Zahl richtiger Häufigkeitsaussagen im Verhältnis zu allen angezeigten Aussagen. Ein Strich bedeutet, dass die Anzeige keine Aussage machte.
+
+| Spätere Episoden | Reizfehler | Reihenfolgefehler | Bisher | Mit Vergleich |
+|---|---:|---:|---:|---:|
+| Strikter Wechsel bleibt | 0,0016 | 0,0016 | 2.560 / 2.560 | — |
+| Gemischte Reize, Zusammenhang bleibt | 0,0016 | 0,2837 | 2.560 / 2.560 | 2.389 / 2.389 |
+| Gemischte Reize, Körpermuster wechselt weiter | 0,2875 | 0,0016 | 70 / 164 | — |
+| Gemischte Reize, Zusammenhang kehrt sich um | 0,1271 | 0,2833 | 1.617 / 1.707 | 1.503 / 1.503 |
+| Reize und Ergebnisse unabhängig gemischt | 0,2844 | 0,2812 | 94 / 189 | 2 / 6 |
+
+Bei erhaltenem Zusammenhang entfielen 171 richtige Aussagen. Nach der Umkehr erschien in den ersten 20 Episoden jedes Durchlaufs keine Aussage. Bei unabhängiger Mischung blieben vier Fehler. Die Beobachtungen stammen aus konstruierten Folgen mit überlappender Vorgeschichte. Sie belegen keine Ursache.
+
+**Gesonderter Kompatibilitätsvergleich.** In 640 simulierten Durchgängen mit Rückmeldungen, fehlenden Messwerten, wiederholten Ergebnissen und Unterbrechungen wurden 577 affektive Episoden erfasst. Alle 640 abgefragten Aktionswerte und der gespeicherte Zustand der sensorischen Schaltung stimmten für diese Eingaben exakt mit der [vorigen Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7c53dc801883684f12bba78f655756dd3f7f039b) überein.
+
+Die Frage der Übertragung in *The Alex Studies* gab den Anstoß zum Wechsel der Reihenfolge. [Pepperberg und Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) untersuchten, wie ein Graupapagei relative Größenurteile auf neue Beispiele übertrug. Stress und Müdigkeit sind hier Simulationsgrößen. Aus dem Versuch lässt sich kein Erleben eines Papageis ableiten.
+
 ## Was sagte der Ausgangszustand bereits voraus?
 
 Nach einem Geräusch steigt der Stress, während die Müdigkeit sinkt. Hat das Geräusch die Vorhersage verbessert? Die [Anzeige](src/CareReading.cs) macht die Häufigkeitsangabe jetzt nur dann, wenn die Vorhersage mit dem Reiz auch besser abschnitt als eine Schätzung aus dem anfänglichen Körperzustand.

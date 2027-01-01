@@ -88,6 +88,7 @@ namespace Tunek
         internal BodyStartEstimate[] Start;
         internal BodyRegression.Estimate Context,Products,PairContext;
         internal BodyCoupling.Estimate Coupling;
+        internal BodyOrder.Forecast Order;
         internal readonly double[] Specific=new double[BodyOutcomes.Size],Other=new double[BodyOutcomes.Size];
     }
 
@@ -166,7 +167,7 @@ namespace Tunek
             }
             return prediction;
         }
-        static bool Measured(double[] values){
+        internal static bool Measured(double[] values){
             if(values==null||values.Length!=Size)return false;
             foreach(double x in values)if(!(x>=0&&x<=1))return false;
             return true;

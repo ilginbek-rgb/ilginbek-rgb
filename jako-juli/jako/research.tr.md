@@ -96,6 +96,30 @@ Bir nesne algılayıcısı iki kez nesne buluyor, ardından iki kez bulamıyor. 
 
 [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) öğrenilen ilişkinin yeni örneklerde de geçerli olup olmadığını sınamaya yöneltti. [Muhabbet kuşlarıyla yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/27325756/) yeni ses dizilerini inceledi. Burada sözcükleri yapay simgeler, görüntüleri algılayıcının ikili sonuçları temsil ediyor. Bu başarı bir Afrika grisinin sözcükleri anladığını veya soyut akıl yürüttüğünü göstermez.
 
+## Sırayı bilmek yeterli mi?
+
+Bir ses ve bir yüz sırayla beliriyor. Sesten sonra stres ve yorgunluk aynı yönde, yüzden sonra zıt yönlerde değişiyor. Hangi duyumun geldiğini bilirsek örüntüyü kusursuz tahmin edebiliriz. Bir önceki değişimi bilmek de aynı sonucu veriyor. Peki sıra karışırsa ne olur?
+
+[Oturum belleği](src/BodyOrder.cs) artık her beden ölçümü çifti için iki tahmini karşılaştırıyor. Bir tablo o anki duyumu, diğeri yalnızca o çiftin son tamamlanmış gözleminde ne olduğunu biliyor. İkisi de aynı geçişlerden öğreniyor. Her satır üç olasılığa yarımşar oy vererek başlıyor. İki değer aynı yönde değişebilir, zıt yönlerde değişebilir veya en az biri sabit kalabilir. Satır her kullanıldığında eski gözlemler ağırlıklarının %95’ini koruyor. Başlangıçtaki yarım oylar sabit kalıyor.
+
+[Duyum başladığında](src/SensoryCircuit.cs) iki tahmin sabitleniyor. Öğrenme öncesinde ikisi de aynı sonuçla karşılaştırılıyor. [Panel](src/CareReading.cs) geçmiş hata farklarının ne kadar değişken olduğunu hesaba katarak duyumun sıraya göre bir avantajı olup olmadığına bakıyor. Oturumdaki duyum tahmini, uzun geçmişteki çoğunluğu da desteklemeli. Önceki gözlem yoksa panel sıra etkisinin bilinmediğini belirtiyor. Eksik ölçüm zinciri kesiyor. Bu karşılaştırma yalnızca oturum boyunca tutuluyor ve hareketi ya da duygu durumunu etkilemiyor.
+
+**[Sıra değiştiğinde](tests/BodyOrderChecks.cs).** Her koşulda 16 tekrar yaptık. İlk 160 gözlemde duyumlar düzenli olarak yer değiştirdi. Sonraki 160 gözlemde her duyum 80 kez yer aldı. Öğrenme sürerken her koşulda bu ikinci bölümdeki 2.560 gözlemin tümünü puanladık. Hata, gerçekleşen kategoriye olan uzaklığın karesinin yarısının ortalaması. Küçük değer daha iyi. Son iki sütun, doğru çıkan sıklık tahmini sayısını ve gösterilen toplam tahmin sayısını veriyor. Çizgi, panelin o koşulda hiçbir sıklık tahmini göstermediğini belirtiyor.
+
+| Sonraki gözlemler | Duyum hatası | Sıra hatası | Önce | Karşılaştırmayla |
+|---|---:|---:|---:|---:|
+| Düzenli sıra korundu | 0,0016 | 0,0016 | 2.560 / 2.560 | — |
+| Duyumlar karıştı, bağ korundu | 0,0016 | 0,2837 | 2.560 / 2.560 | 2.389 / 2.389 |
+| Duyumlar karıştı, beden eski sırayı izledi | 0,2875 | 0,0016 | 70 / 164 | — |
+| Duyumlar karıştı, bağ tersine döndü | 0,1271 | 0,2833 | 1.617 / 1.707 | 1.503 / 1.503 |
+| Duyumlar ve sonuçlar birbirinden bağımsız karıştırıldı | 0,2844 | 0,2812 | 94 / 189 | 2 / 6 |
+
+Bağ korunduğunda 171 doğru tahmin de elendi. Bağ tersine döndüğünde hiçbir tekrarda ilk 20 gözlem boyunca sıklık tahmini gösterilmedi. Bağımsız karıştırmada dört hata kaldı. Bunlar ortak geçmişe dayanan yapay diziler. Sayılar neden sonuç ilişkisini kanıtlamıyor.
+
+**Ayrı bir uyumluluk kontrolü.** Geribildirim, eksik ölçüm, yinelenen sonuç ve kesinti içeren 640 yapay denemede duygu belleği 577 olay kaydetti. Bu girdilerde okunan 640 eylem puanının tamamı ve duyu devresinin kayıt biçimine dönüştürülmüş hâli [önceki sürümle](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/7c53dc801883684f12bba78f655756dd3f7f039b) birebir aynıydı.
+
+Sunum sırasını değiştirme fikri *The Alex Studies* kitabındaki, öğrenilen bir ilişkinin yeni örneklere aktarılması sorusundan geldi. [Pepperberg ve Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) bir Afrika grisinin göreli büyüklük yargısını yeni örneklere nasıl aktardığını araştırdı. Buradaki stres ve yorgunluk simülasyon değişkenleri. Bu deney bir papağanın ne hissettiğini göstermez.
+
 ## Başlangıç durumu değişimi zaten öngörüyor muydu?
 
 Bir sesin ardından stres artarken yorgunluk azalıyor. Sesi duymak bu örüntüyü tahmin etmeye yardımcı oldu mu? [Panel](src/CareReading.cs) artık sıklık bilgisini göstermek için duyuma dayalı tahminin, başlangıçtaki beden durumuyla yapılan tahmini de geçmesini bekliyor.
