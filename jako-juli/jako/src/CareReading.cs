@@ -530,8 +530,8 @@ namespace Tunek
             if(shift.Geometry.HasValue){
                 var pair=shift.Geometry.Value;
                 geometry+=string.Format(Tr,
-                    "\nAynı duruşta eski ve yeni konum · Dal yüzeyine denk gelen parmak bölgeleri {0} → {1} / 24, karşılıklı temas görünen ayaklar {2} → {3} / 2."+
-                    " Yeni konumda {4} örnek ahşabın içinde, {5} örnek dal ucunun ötesinde. Bu hesap yalnızca geometriyi gösterir.",
+                    "\nAyak duruşu sabitken iki konumun karşılaştırması · Dal yüzeyine denk gelen parmak bölgeleri {0} → {1} / 24, karşılıklı temas görünen ayaklar {2} → {3} / 2."+
+                    " Duruş sabit kalsaydı {4} örnek ahşabın içinde, {5} örnek dal ucunun ötesinde olurdu. Bu hesap yalnızca geometriyi gösterir.",
                     ShiftedSoles.Count(pair.Retained.Surface),ShiftedSoles.Count(pair.Rendered.Surface),
                     pair.Retained.Opposed,pair.Rendered.Opposed,ShiftedSoles.Count(pair.Rendered.Deep),ShiftedSoles.Count(pair.Rendered.PastEnd));
                 if(pair.Reach.HasValue){
@@ -542,8 +542,9 @@ namespace Tunek
                 }
                 if(pair.Silhouette.HasValue){
                     var view=pair.Silhouette.Value;
-                    geometry+="\nEkranda engellerle örtüşme · Önce "+LegView(view.Held)+", sonra "+LegView(view.Shown)+
-                        ", ayaklar dala uysaydı "+LegView(view.OnWood)+". Derinlik ve basınç bu karşılaştırmaya dahil değil.";
+                    geometry+="\nEkranda engellerle örtüşme · Önce "+LegView(view.Held)+", sabit duruşta "+LegView(view.Shown)+
+                        ", dala uyarlanmış duruşta "+LegView(view.OnWood)+". Derinlik ve basınç bu karşılaştırmaya dahil değil.";
+                    if(pair.Fitted)geometry+=" İki ayağın geometrisi bu karede dala uyarlandı.";
                     geometry+="\nDüz kayma varsayımında yalnız ara konumlarda bir engelle örtüşme · "+
                         LegView(new LegProjection.View{Legs=view.Between})+".";
                     if(view.ClearTail.HasValue)geometry+=string.Format(Tr,

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Eine Kralle im Ast
+
+Der Ast hat unter jedem Fuß eine andere Form. Wir ließen die Hüften an ihrem Platz und [passten jeden Fuß an die Rinde unter ihm an](research.de.md#wo-die-krallen-die-rinde-berühren). Die Zahl der simulierten Haltungen mit einem Krallenpunkt im Holz sank von 72 auf null. Die lange seitliche Verschiebung bleibt im Modell bestehen.
+
 ## 1. Januar 2027 · Wie weit gibt der Hals nach?
 
 Der Hals allein [erreicht bei allen sechs langen Verschiebungen seine Grenze](research.de.md#reicht-der-hals-allein-aus). Der neue [sensorische Schaltkreis](biology.de.md#ein-signal-aus-dem-hals) empfängt nur die angewandte Verschiebung des Kopfes. In den sechs Simulationen kamen jeweils fünf Impulse an, obwohl sich der Platzbedarf entlang des Astes änderte.

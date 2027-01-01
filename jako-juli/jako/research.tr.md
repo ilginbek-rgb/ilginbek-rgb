@@ -14,6 +14,16 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tırnakların kabuğa değdiği yer
+
+Gövde yana kaydığında iki ayak da dal düzmüş gibi onunla birlikte taşınıyordu. Dalın kıvrıldığı yerde tırnaklar ahşabın içine girebiliyordu. [Yeni hesap](src/ShiftedSoles.cs) Jako kendi dalında dururken kalçaların kayma sonrasındaki konumunu ve her ayağın yatay yerini koruyor. Her ayağı ayrı ayrı o noktadaki yüksekliğe, derinliğe ve dalın yarıçapına uyduruyor.
+
+[36 yapay sahneyi](tests/ShiftedSoleChecks.cs) boyun temas hesabı açık ve kapalı olarak iki kez işledik. **72 karşılaştırmanın tamamında** uyarlamadan önce en az bir tırnağın 3B modelindeki bir köşe noktası ahşabın içindeydi. Uyarlamadan sonra **hiçbirinde** böyle bir nokta bulmadık. Bacak parçalarının uzunluklarını, parmak bağlantılarını ve iki temas gölgesini de denetledik. Köşelere bakarak yüzeylerin hiçbir yerde kesişmediği sonucuna varamayız.
+
+[Eklem modeli](src/Plumage.cs) iki bacağı birlikte güncelliyor. [Ayrı bir kümedeki 250 duruşun](tests/BarkReachChecks.cs) 234’ünde uyarlama uygulandı. 11’inde tek bacak dala yetişti, beşinde bir tırnak dalın ucunu aştı. [Yalnız bir ayağın önüne engel koyduğumuzda](tests/BarkPlacementChecks.cs) da iki bacak ilk duruşunu korudu. Ekrandaki ve paylaşılan 3B modeldeki eklem konumları aynı.
+
+Uyarlanmış duruş bir basınç ölçümü üretmiyor. Altı uzun yana kayma sürüyor. Bu denetimler dalda sabit duruşu kapsıyor. Canlı oturumdaki uçuş ve iniş henüz doğrulanmadı.
+
 ## Boynun esnemesi tek başına yeter mi?
 
 [Altı uzun kaymada](#eğri-dalda-uzun-bir-kayma) dalın eğrisi boyunca kanat sınırını aşmadan geçmek için gereken boyun esnemesinin alt sınırı bile modelin izin verdiği değeri geçti.
@@ -108,6 +118,8 @@ Her satırda 320 olaylık 32 dizinin son 220’şer olayını saydık. İpuçlar
 Eski kayıtların puanları korunuyor. Çarpım istatistikleri yeni gözlemlerle başlıyor. [Afrika grilerinde kortikosteron metabolitlerini inceleyen çalışma](https://pubmed.ncbi.nlm.nih.gov/27672512/) bu sanal stres değerini ölçmeye yarayan bir ölçek sunmuyor. Hesap duygu durumuna ve kararlara müdahale etmiyor.
 
 ## Ayakların arasına ne sığar?
+
+Bu ilk karşılaştırmada olası tutuşu ayakların kopyaları üzerinde hesapladık. Artık iki bacak da koşulları sağladığında [aynı geometri dalda duran kuşa uygulanıyor](#tırnakların-kabuğa-değdiği-yer).
 
 İki bacağı çevreleyen dikdörtgen aradaki boşluğu da kapsıyor. Jako’nun kendi dalındaki bir konum düzeltmesinde [yeni ölçüm](src/LegProjection.cs), her bacağın, parmakların ve pençelerin ekrana yansıyan üçgenlerini o andaki engel dikdörtgenleriyle karşılaştırıyor. Sadece kenarların değmesi örtüşme sayılmıyor. Her iki ayak da dalın karşılıklı yüzlerine erişebiliyorsa panel aynı duruş ve aynı engellerle üç konumu karşılaştırıyor.
 

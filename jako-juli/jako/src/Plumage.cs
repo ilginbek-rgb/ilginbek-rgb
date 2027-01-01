@@ -18,6 +18,7 @@ namespace Tunek
         internal int FreeWings {get;private set;}
         double lastFlightFrame=double.NegativeInfinity;
         readonly LegRig[] legs=new LegRig[2];
+        readonly Matrix3D[] fittedBones=new Matrix3D[2*LegRig.Bones];
         readonly LegCompliance legSpring=new LegCompliance();
         internal bool LegsFlexed {get{return legSpring.Left>0||legSpring.Right>0;}}
         readonly EyeRig[] eyes=new EyeRig[2];
@@ -212,6 +213,39 @@ namespace Tunek
                 }else foreach(GeometryModel3D bone in legs[i].FullShape.Children)
                     sample.Include((MeshGeometry3D)bone.Geometry,bone.Transform.Value);
             }
+            return true;
+        }
+        // Stage both articulated legs in world coordinates. Use exactly
+        // the matrices tested against the obstacles for both visible and
+        // full geometry. The bird root already supplies the translation.
+        internal bool FitBark(BirdMotion pose,Vector3D shift,LegProjection projection){
+            if(projection==null||LegsFlexed)return false;
+            var reach=BarkReach.Estimate(pose,shift);
+            if(!reach.HasValue||reach.Value.Opposed!=2)return false;
+            int count=0;bool outside=true;
+            Action<MeshGeometry3D,Matrix3D> stage=(mesh,world)=>{
+                // Both sections of each nail must clear the actual finite
+                // branch. Soft pads have their own compression model.
+                if(LegRig.IsClaw(count%LegRig.Bones))foreach(var vertex in mesh.Positions){
+                    var p=world.Transform(vertex);
+                    if(!(Math.Abs(p.X)<=PerchSurface.HalfLength&&PerchSurface.RadialError(p)>=0)){
+                        outside=false;break;
+                    }
+                }
+                projection.Include(mesh,world);
+                world.Translate(-shift);
+                fittedBones[count++]=world;
+            };
+            for(int i=0;i<2;i++){
+                var f=BarkReach.OnBark(pose.Feet[i],shift.X);
+                if(f==null||Math.Abs(f.X)+FootPose.DigitSpan+FootPose.DigitRadius>PerchSurface.HalfLength)return false;
+                var hip=torsoTransform.Matrix.Transform(FootPose.Hip(i))+shift;
+                if(!BarkReach.Fits(hip,f.Palm,pose.Yaw))return false;
+                projection.Side=i;
+                legs[i].Update(f,hip,pose.Yaw,new Vector3D(),stage);
+            }
+            if(!outside||count!=fittedBones.Length||!projection.Clear)return false;
+            for(int i=0;i<2;i++)legs[i].ApplyHome(fittedBones,i*LegRig.Bones);
             return true;
         }
         internal void FitLegs(Bird s,BirdMotion m,GeneralTransform3DTo2D camera,Func<Rect[],int,bool> fits){
@@ -427,16 +461,28 @@ namespace Tunek
         static readonly MeshGeometry3D nailTip=Lathe(new double[,]{{BendRadius,0},{.25,.15},{.17,.47},{.07,.80},{.012,1}},10);
         public readonly Model3DGroup Root=new Model3DGroup();
         internal readonly Model3DGroup FullShape=new Model3DGroup();
-        readonly MatrixTransform3D[] bones=new MatrixTransform3D[2+4*5];
-        readonly MeshGeometry3D[] clipped=new MeshGeometry3D[2+4*5];
-        readonly int[] lastCut=new int[2+4*5];
+        internal const int Bones=2+4*5;
+        readonly MatrixTransform3D[] bones=new MatrixTransform3D[Bones];
+        readonly MeshGeometry3D[] clipped=new MeshGeometry3D[Bones];
+        readonly int[] lastCut=new int[Bones];
+        internal static bool IsClaw(int i){return i>=2&&(i-2)%5>=3;}
         public LegRig(){
             for(int i=0;i<bones.Length;i++){
-                bool nail=i>=2&&(i-2)%5>=3;bones[i]=new MatrixTransform3D();var mat=nail?horn:i<2?scales:joints;
+                bool nail=IsClaw(i);bones[i]=new MatrixTransform3D();var mat=nail?horn:i<2?scales:joints;
                 var mesh=!nail?shaft:(i-2)%5==3?nailBase:nailTip;
                 var whole=new GeometryModel3D(mesh,mat){BackMaterial=mat,Transform=bones[i]};
                 FullShape.Children.Add(whole);
                 Root.Children.Add(new GeometryModel3D(whole.Geometry,mat){BackMaterial=mat,Transform=bones[i]});
+            }
+        }
+        internal void ApplyHome(Matrix3D[] matrices,int first){
+            // Both copies share their transforms. The local branch already
+            // participates in the depth buffer, so it needs no clipping.
+            for(int i=0;i<Bones;i++){
+                bones[i].Matrix=matrices[first+i];
+                var visible=(GeometryModel3D)Root.Children[i];
+                var whole=((GeometryModel3D)FullShape.Children[i]).Geometry;
+                if(visible.Geometry!=whole)visible.Geometry=whole;
             }
         }
         static Matrix3D BoneMatrix(Matrix3D prior,Point3D from,Point3D to,double radius){

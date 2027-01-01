@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Dalın içinde kalan tırnak
+
+İki ayağın altındaki dalın eğimi farklı. Kalçaları yerinde bırakıp [her ayağı altındaki kabuğa göre ayrı ayrı uyarladık](research.tr.md#tırnakların-kabuğa-değdiği-yer). Tırnak modelinin en az bir köşesi ahşabın içinde kalan yapay duruş sayısı 72’den sıfıra indi. Uzun yana kayma modelde hâlâ görülüyor.
+
 ## 1 Ocak 2027 · Boyun ne kadar esneyebilir?
 
 [Altı uzun kaymanın hiçbirinde](research.tr.md#boynun-esnemesi-tek-başına-yeter-mi) boynun tek başına esnemesi yetmedi. [Yeni duyu devresine](biology.tr.md#boyundan-gelen-sinyal) yalnızca başa uygulanan kayma ulaşıyor. Dal boyunca gereken açıklık değişse de altı yapay sahnenin her birinde sinapslara aynı sayıda, beş atım geldi.

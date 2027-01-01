@@ -33,6 +33,7 @@ namespace Tunek
             NeckClearanceChecks();
             NeckAfferentChecks();
             BarkReachChecks();
+            BarkPlacementChecks();
             LegProjectionChecks();
             var x=new ShiftedSoles.Section();
             var middle=PerchSurface.Surface(0,0);
@@ -173,6 +174,8 @@ namespace Tunek
         static void ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
             Func<int,int,NeighbourHabitat> spread,int sign,int scale,bool fitHead){
             int shifts=0,eligible=0,held=0,shown=0,wood=0,stale=0,paired=0,between=0;
+            int placed=0,inside=0;double before=0,after=0;
+            var rig=StandingRig(scene);
             foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
                 scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
                 scene.ComposeLocal(new Vector());
@@ -182,9 +185,12 @@ namespace Tunek
                 var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
                 room.SetRail(rail,null);
                 var seed=b.Seed;var decision=b.Mind.Intention;
-                for(int frame=0;frame<4;frame++){
+                // The neck integrates against the scene's monotonic clock.
+                // Advance beyond the original 75 ms only at the end of each run.
+                int frames=fitHead&&angle==29&&jump==78?6:4;
+                for(int frame=0;frame<frames;frame++){
                     At(b,100+frame*.025);
-                    room.UpdatePeer(frame<2?folded:spread(frame*500,jump));
+                    room.UpdatePeer(frame>=4?null:frame<2?folded:spread(frame*500,jump));
                     scene.Pose(b,current=>{
                         var head=fitHead?scene.FitHead(current,anchor-(Vector)origin*scale,scale,anchor):null;
                         var regions=scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(
@@ -193,12 +199,20 @@ namespace Tunek
                         scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
                         var delta=room.Position(current,bounds,head);
                         scene.ComposeLocal(new Vector(Math.Round(delta.X),Math.Round(delta.Y))/scale);
+                        if(frame==3){
+                            double penetration=StandingClawDepth(rig);
+                            if(penetration>0)inside++;
+                            before=Math.Max(before,penetration);
+                        }
                     });
                     var shift=room.RecentRailShift(b.ObservationTime);
                     if(frame==0&&VisibleFootShadows(scene)==2)paired++;
                     if(shift.HasValue&&shift.Value.At==b.ObservationTime){
                         shifts++;
-                        if(VisibleFootShadows(scene)>0)stale++;
+                        if(shift.Value.Geometry.HasValue&&shift.Value.Geometry.Value.Fitted){
+                            VerifyBarkPose(scene,rig);placed++;
+                            after=Math.Max(after,StandingClawDepth(rig));
+                        }else if(VisibleFootShadows(scene)>0)stale++;
                         // A new fixture arriving between composition and observation
                         // must not be attributed to the just-completed correction.
                         room.SetRail(rail,new[]{new Rect(anchor-new Vector(1000,1000),new Size(2000,2000))});
@@ -209,6 +223,9 @@ namespace Tunek
                         eligible++;
                         var v=pair.Value.Silhouette.Value;
                         var change=shift.Value;
+                        if(!pair.Value.Fitted||b.Attention.Soles.Current(b.ObservationTime)||
+                            !CareReading.RailShiftLine(change,b.ObservationTime).Contains("dala uyarlandı"))
+                            throw new Exception("Displayed grip or inferred pressure");
                         var tr=change.Trace.GetValueOrDefault();
                         // At 13 degrees, the loaded beak grazes the wing.
                         // A longer chord clears it once vertical rounding changes.
@@ -252,12 +269,21 @@ namespace Tunek
                     }else scene.SenseFeathers(b);
                     if(!fitHead&&b.Attention.Neck.Current(b.ObservationTime))
                         throw new Exception("An unmeasured neck is not a zero observation");
+                    if(frame>=4){
+                        VerifyBarkPose(scene,rig);
+                        if(room.CanReachHome||StandingClawDepth(rig)>0||b.Attention.Soles.Current(b.ObservationTime))
+                            throw new Exception("Lost the new geometry or inferred pressure after departure");
+                    }
                     if(b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
                         throw new Exception("Posture readout changed the bird");
                 }
                 room.UpdatePeer(null);scene.SenseFeathers(b);
                 if(b.Attention.Neck.Current(b.ObservationTime))throw new Exception("Neck pose survived the peer");
             }
+            Console.WriteLine("    Bark {0} x{1} head {2} placed {3} inside {4} before {5:R} after {6:R}",
+                sign,scale,fitHead,placed,inside,before,after);
+            Check(placed==9&&inside==9&&before>FootPose.TipPad&&after==0,
+                "Kayma sonrası bacak uzunlukları sabit ve tırnak köşeleri dalın dışında · "+sign+" × "+scale);
             Console.WriteLine("    WPF shadows {0} x{1} · paired {2} · stale {3}",sign,scale,paired,stale);
             Check(paired==9&&stale==0,"İki ayak gölgesi, destek kaydığı karede eski yerde kalmıyor · "+sign+" × "+scale);
             Console.WriteLine("    WPF legs {0} x{1} · shifts {2} · eligible {3} · held {4} · shown {5} · wood {6} · between {7}",

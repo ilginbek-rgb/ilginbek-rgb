@@ -4,8 +4,8 @@ using System.Windows.Media.Media3D;
 namespace Tunek
 {
     // At a fixed torso placement, could the existing legs span the gap
-    // to the wood at the two existing lateral coordinates? No foot,
-    // pressure sample or joint from this calculation enters the pose.
+    // to the wood at the two existing lateral coordinates? The estimate
+    // is read-only. Fitting the rig separately requires obstacle checks.
     internal struct BarkReach
     {
         internal const double Span=2*FootPose.LegLink;

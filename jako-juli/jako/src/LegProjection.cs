@@ -117,13 +117,18 @@ namespace Tunek
                 if(NeighbourHabitat.Penetrates(Bounds,r))return new View{Box=true,Legs=hits};
             return new View();
         }
-        internal static Comparison? Compare(Plumage rig,BirdMotion pose,Rect[] obstacles,Point anchor,
-            Vector3D right,Vector3D up,Vector held,Vector shown,Vector3D fit){
+        internal bool Clear {get{return !invalid&&!Bounds.IsEmpty&&hits==0;}}
+        internal static LegProjection Create(BirdMotion pose,Rect[] obstacles,Point anchor,Vector3D right,Vector3D up){
             if(!(right.LengthSquared>0&&up.LengthSquared>0&&
                 Math.Abs(Vector3D.DotProduct(right,up))<=1e-10*right.Length*up.Length))return null;
             foreach(var r in obstacles)
                 if(!r.IsEmpty&&!SensoryTrace.Finite(r.Left+r.Right+r.Top+r.Bottom))return null;
-            var sample=new LegProjection(obstacles,anchor,PerchSurface.Surface(pose.X,0),right,up);
+            return new LegProjection(obstacles,anchor,PerchSurface.Surface(pose.X,0),right,up);
+        }
+        internal static Comparison? Compare(Plumage rig,BirdMotion pose,Rect[] obstacles,Point anchor,
+            Vector3D right,Vector3D up,Vector held,Vector shown,Vector3D fit){
+            var sample=Create(pose,obstacles,anchor,right,up);
+            if(sample==null)return null;
             // The alternative is already in world space. A second screen
             // offset here would move its hips twice.
             var start=new int[obstacles.Length];var end=new int[obstacles.Length];var path=new int[obstacles.Length];

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A claw inside the branch
+
+The two feet rest on different bends of the same branch. We kept the hips in place and [fitted each foot to its own patch of bark](research.md#where-the-claws-meet-the-bark). The number of simulated poses with a claw vertex inside the wood fell from 72 to zero. The long sideways slide is still visible in the model.
+
 ## 1 January 2027 · How far can the neck give?
 
 The neck alone [runs out of room in all six long slides](research.md#can-the-neck-alone-clear-the-wing). The new [sensory circuit](biology.md#a-signal-from-the-neck) receives only the offset applied to the head. In the six simulations it registered the same five incoming pulses even as the clearance needed along the branch changed.

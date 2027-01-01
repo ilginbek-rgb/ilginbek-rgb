@@ -14,6 +14,16 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wo die Krallen die Rinde berühren
+
+Bei einer seitlichen Verschiebung des ganzen Vogels folgten die Füße einer geraden Linie. An einer Krümmung konnten Krallen im Holz verschwinden. Jetzt bleiben in der [Standpose](src/ShiftedSoles.cs) die verschobenen Hüften und die seitliche Lage jedes Fußes erhalten. Jeder Fuß passt sich an Höhe, Tiefe und Radius des eigenen Astes an seiner Stelle an.
+
+In [36 simulierten Anordnungen](tests/ShiftedSoleChecks.cs) prüften wir dieselbe Korrektur jeweils mit und ohne Anpassung des Halses bei Kontakt. In **allen 72 Vergleichen** lag vorher mindestens ein Eckpunkt einer Kralle im modellierten Holz. Danach fanden wir **keinen**. Wir prüften auch die Längen der Beinglieder, die Verbindungen der Zehen und beide Kontaktschatten. Einzelne Eckpunkte erfassen nicht jede mögliche Überschneidung zweier Flächen.
+
+Das [Gelenkmodell](src/Plumage.cs) übernimmt beide Beine gemeinsam. Von [250 weiteren Haltungen](tests/BarkReachChecks.cs) passten 234. In elf Fällen reichte nur ein Bein bis zum Ast, in fünf ragte eine Kralle über das Astende hinaus. Auch wenn [nur ein Fuß blockiert war](tests/BarkPlacementChecks.cs), blieben beide Beine in ihrer ursprünglichen Haltung. Die sichtbare und die geteilte Geometrie nutzen dieselben Gelenktransformationen.
+
+Aus der angepassten Haltung folgt kein Druckmesswert. Die sechs langen seitlichen Verschiebungen treten weiterhin auf. Die Prüfung betrifft den Stand. Flug und Landung im laufenden Betrieb bleiben ungeprüft.
+
 ## Reicht der Hals allein aus?
 
 Bei den [sechs langen Verschiebungen](#ein-langer-rutsch-auf-einem-gebogenen-ast) überschritt bereits die Untergrenze der nötigen Auslenkung entlang des gebogenen Astes die bisherige Grenze des Halsmodells.
@@ -108,6 +118,8 @@ Nach dem Vorbild von *The Alex Studies* und [der Studie zu relativen Größen](h
 Ältere Speicherstände behalten ihre Bewertungen. Die Produktstatistik beginnt mit neuen Beobachtungen. [Die Studie zu Corticosteronmetaboliten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) liefert keine Kalibrierung für diesen simulierten Stresswert. Die Rechnung beeinflusst weder Stimmung noch Entscheidungen.
 
 ## Was passt zwischen die Füße?
+
+Dieser frühere Vergleich prüfte eine mögliche Haltung an Kopien. [Heute übernimmt das Modell die Haltung im Stand](#wo-die-krallen-die-rinde-berühren), wenn beide Beine die Prüfungen bestehen.
 
 Das Rechteck um beide Beine umfasst auch den Zwischenraum. Bei einer Korrektur auf dem eigenen Ast vergleicht die [neue Auswertung](src/LegProjection.cs) die projizierten Dreiecke jedes Beins samt Zehen und Krallen mit den damals erfassten Hindernisrechtecken. Eine gemeinsame Kante hat keine Fläche. Wenn beide Beine den Ast mit gegenüberliegenden Kontaktstellen erreichen könnten, vergleicht die Anzeige drei Lagen bei gleicher Haltung und denselben Hindernissen.
 

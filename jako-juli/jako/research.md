@@ -14,6 +14,16 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Where the claws meet the bark
+
+Moving the whole bird sideways carried the feet along as if the branch were straight. A bend could put the tips of the claws inside the wood. The [standing pose](src/ShiftedSoles.cs) now keeps the displaced hips and the sideways position of each foot. It fits each foot to the local height, depth and radius of the home branch.
+
+In [36 simulated layouts](tests/ShiftedSoleChecks.cs), we checked the same correction with and without neck contact fitting. In **all 72 comparisons** at least one claw vertex lay inside the modelled wood before fitting. After fitting we found **zero** such vertices. We also checked both leg lengths, toe attachment and the two contact shadows. Vertex samples cannot rule out every possible intersection between surfaces.
+
+The [rig](src/Plumage.cs) applies both legs together. On a [separate grid of 250 poses](tests/BarkReachChecks.cs), it accepted 234. In 11 only one leg reached, and in five a claw extended past the cut end. [Blocking just one foot](tests/BarkPlacementChecks.cs) also kept both legs in their original pose. The visible and shared meshes use the same joint transforms.
+
+A fitted stance supplies no pressure measurement. The [six long sideways shifts](#a-long-slide-on-a-curved-branch) still occur. These checks cover standing geometry. Flight and landing in a live session remain unverified.
+
 ## Can the neck alone clear the wing?
 
 In the [six long shifts](#a-long-slide-on-a-curved-branch), even a lower bound on the displacement needed to clear the wing along the curved perch exceeded the existing neck limit.
@@ -108,6 +118,8 @@ Following the distinction between familiar and new examples in *The Alex Studies
 Older saves retain previous scores. Product statistics start with fresh observations. [Research on corticosterone metabolites in African greys](https://pubmed.ncbi.nlm.nih.gov/27672512/) provides no calibration for this simulated stress variable. This calculation changes neither mood nor decisions.
 
 ## What fits between the feet?
+
+This earlier comparison evaluated a proposed grip on copies. The [standing pose now uses that geometry](#where-the-claws-meet-the-bark) when both legs pass the checks.
 
 A rectangle around two legs includes the gap between them. The [new observer](src/LegProjection.cs) compares the projected triangles of each leg, toes and claws with the obstacle rectangles saved at a correction on the home branch. A shared edge has zero area. When both legs can reach opposing sides of the wood, the panel compares three placements using the same pose and obstacles.
 

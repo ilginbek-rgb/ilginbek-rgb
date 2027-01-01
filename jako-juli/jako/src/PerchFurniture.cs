@@ -220,8 +220,8 @@ namespace Tunek
             var tip=FeedingPose.Tip(m);
             UpdatePlaced(s,m,offset==null?tip:offset.Transform(tip),offset==null?0:offset.OffsetX);
         }
-        internal void UpdatePlaced(Bird s,BirdMotion m,Point3D tip,double shiftX){
-            for(int i=0;i<2;i++)contacts[i].Update(m.Feet[i],s.Room.CanReachHome,shiftX);
+        internal void UpdatePlaced(Bird s,BirdMotion m,Point3D tip,double shiftX,bool fitted=false){
+            for(int i=0;i<2;i++)contacts[i].Update(m.Feet[i],s.Room.CanReachHome||fitted,shiftX);
             double fill=Math.Min(1,s.WaterBowl/40);
             waterLevel.OffsetY=Contents(s,true).Y;
             double level=(waterLevel.OffsetY-Bottom)/Depth;

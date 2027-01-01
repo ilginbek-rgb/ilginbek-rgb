@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Media.Media3D;
 
 namespace Tunek
@@ -32,6 +33,7 @@ namespace Tunek
         internal Section Retained,Rendered;
         internal BarkReach? Reach;
         internal LegProjection.Comparison? Silhouette;
+        internal bool Fitted;
         internal static int Count(int mask){
             int n=0;
             for(;mask!=0;mask&=mask-1)n++;
@@ -64,6 +66,27 @@ namespace Tunek
 
     internal sealed partial class RoomTravel
     {
+        // Post-placement geometry only. Retain the solver's grip, body
+        // transform, collision history and missing pressure observation.
+        internal bool FitHomeLegs(Bird b,BirdMotion pose,Vector3D rendered,Plumage rig){
+            if(Abroad||Travelling||Blocked||CanReachHome||gripShift==0||uncertainWingLoad||
+                rail==null||b.Moving||b.Paused||!b.Vitals.Alive||rig.LegsFlexed||
+                !screenRight.HasValue||!screenUp.HasValue||lastPartsAt!=b.ObservationTime)return false;
+            var expected=screenRight.Value*Math.Round(displayed.X)-screenUp.Value*Math.Round(displayed.Y);
+            if(!((expected-rendered).LengthSquared<1e-16))return false;
+            // Capture the original rigid comparison before any bone is replaced.
+            SenseHomeShift(b,pose,rendered,rig);
+            var barriers=Solids(true);
+            if(localFixtures!=null)barriers=barriers.Concat(localFixtures);
+            var projection=LegProjection.Create(pose,barriers.ToArray(),homeFeet,screenRight.Value,screenUp.Value);
+            if(!rig.FitBark(pose,rendered,projection))return false;
+            if(lastRailShift.HasValue&&lastRailShift.Value.At==lastPartsAt&&lastRailShift.Value.Geometry.HasValue){
+                var shift=lastRailShift.Value;
+                var geometry=shift.Geometry.Value;geometry.Fitted=true;
+                shift.Geometry=geometry;lastRailShift=shift;
+            }
+            return true;
+        }
         internal void SenseHomeShift(Bird b,BirdMotion pose,Vector3D rendered,Plumage rig){
             if(!lastRailShift.HasValue||lastRailShift.Value.Geometry.HasValue||b.Paused||!b.Vitals.Alive||
                 b.Moving||Abroad||Travelling||Blocked||uncertainWingLoad||!screenRight.HasValue||!screenUp.HasValue)return;

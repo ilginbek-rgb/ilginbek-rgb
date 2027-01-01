@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Media.Media3D;
 
 namespace Tunek
@@ -43,6 +44,7 @@ namespace Tunek
             int cases=0,single=0,paired=0,oldDeep=0,remaining=0,lessDepth=0,cut=0,initiallyInside=0;
             double maximum=0,maximumFit=0;
             var leg=new LegRig();
+            var rig=new Plumage();int applied=0;
             foreach(Place station in Enum.GetValues(typeof(Place)))foreach(int elevation in new[]{9,17,25,33,41})
             foreach(int pixels in new[]{31,49,69,93,121})foreach(double sign in new[]{-1.0,1.0}){
                 var b=Fresh();b.Action=Act.Dinleniyor;b.Station=b.Target=station;At(b,100);
@@ -70,6 +72,17 @@ namespace Tunek
                     before=Math.Max(before,ClawDepth(leg,f,hip,pose.Yaw,shift,ref beyond));
                     after=Math.Max(after,ClawDepth(leg,fit,hip+shift,pose.Yaw,new Vector3D(),ref beyond));
                 }
+                // Compare the installed bones with the independent span
+                // bound and the cut ends measured on the full nail meshes.
+                rig.Pose(b,pose,new Vector3D(0,Math.Sin(angle),Math.Cos(angle)));
+                rig.Root.Transform=new TranslateTransform3D(shift);
+                var projection=LegProjection.Create(pose,new Rect[0],new Point(),new Vector3D(.01,0,0),.01*up);
+                bool fitted=rig.FitBark(pose,shift,projection);
+                if(fitted!=(expected==2&&!beyond))throw new Exception("Unreachable grip or cut end");
+                if(fitted){
+                    if(StandingClawDepth(rig.Root)!=0)throw new Exception("Installed claw inside wood");
+                    applied++;
+                }
                 if(expected!=sampled.Reachable||sampled.Opposed!=expected||pose.Feet[0].Palm!=first||
                     pose.Feet[1].Palm!=second||pose.Feet[0].Toe(0,FootPose.LastJoint)!=initial||
                     !BarkReach.Estimate(pose,shift).Value.Equals(sampled)||
@@ -89,6 +102,7 @@ namespace Tunek
                 paired,single,maximum,maximumFit,oldDeep,remaining,lessDepth);
             Check(cases==250&&paired==239&&single==11&&cut==5,
                 "Beş konumda 250 geometri · yalnız tek bacağın eriştiği örnekler çift ayak desteğinden ayrılıyor");
+            Check(applied==234,"234 duruşta iki bacak birlikte dala uyuyor. Erişimin yetmediği 11 ve dal ucunu aşan 5 duruş korunuyor");
             // Cases with zero intrusion at both placements cannot improve.
             Check(lessDepth==initiallyInside&&oldDeep>0&&maximumFit==0&&remaining==0,
                 "İki ayağın eriştiği örneklerde yerel kabuğa uyan tırnak köşeleri yüzeyin dışında kalıyor");

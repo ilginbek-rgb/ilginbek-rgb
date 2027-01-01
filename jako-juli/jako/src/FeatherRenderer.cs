@@ -116,8 +116,14 @@ namespace Tunek
             }
             // Placement can load the neck, change support and translate the whole rig.
             // Commit one contact sample after all three transforms are final.
-            if(place!=null)place(s);
-            furniture.UpdatePlaced(s,motion,bird.SceneHook,localPosition.OffsetX);
+            bool fitted=false;
+            if(place!=null){
+                place(s);
+                var shift=new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ);
+                fitted=s.Room.FitHomeLegs(s,motion,shift,bird);
+                if(fitted)parts=null;
+            }
+            furniture.UpdatePlaced(s,motion,bird.SceneHook,localPosition.OffsetX,fitted);
             poseAt=t;poseOwner=s.Id;
         }
         internal HeadContour FitHead(Bird s,Point origin,double scale,Point feet){
