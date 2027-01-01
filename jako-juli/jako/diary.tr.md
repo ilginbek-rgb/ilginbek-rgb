@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bir kare geride kalan gölge
+
+Bir kanat tünekteki kuşla örtüştüğünde ayaklar yer değiştirirken gölgeleri geride kalabiliyordu. [36 konum düzeltmesini yeniden inceledik](research.tr.md#dalga-hangi-karede-oluştu). Eski gölgeler artık aynı karede kayboluyor. Sudaki ilk dalga da gaganın son konumuna uyuyor. Kuşun kendisi konum düzeltildiğinde hâlâ yana kayıyor.
+
 ## 1 Ocak 2027 · Bedenin kendisi ne anlatıyor?
 
 7.040 yapay gözlemde duyusal ipucu stresin yönünü her seferinde doğru gösterdi. Susuzluk ve yorgunluk birlikte aynı bilgiyi veriyordu. [Yeni karşılaştırma](research.tr.md#stres-değişimini-iki-beden-sinyali-birlikte-açıklıyorsa) bu durumda ipucuna özgü tahminlerin tamamını geri tuttu. İki beden değerini sonuçtan bağımsız değiştirdiğimizde 7.040 tahminin hepsi yeni kontrolden de geçti.

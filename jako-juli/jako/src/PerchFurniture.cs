@@ -217,15 +217,18 @@ namespace Tunek
             return Mix(.228,.237,(height-.187)/.022);
         }
         public void Update(Bird s,BirdMotion m,TranslateTransform3D offset=null){
-            for(int i=0;i<2;i++)contacts[i].Update(m.Feet[i],s.Room.CanReachHome);
+            var tip=FeedingPose.Tip(m);
+            UpdatePlaced(s,m,offset==null?tip:offset.Transform(tip),offset==null?0:offset.OffsetX);
+        }
+        internal void UpdatePlaced(Bird s,BirdMotion m,Point3D tip,double shiftX){
+            for(int i=0;i<2;i++)contacts[i].Update(m.Feet[i],s.Room.CanReachHome,shiftX);
             double fill=Math.Min(1,s.WaterBowl/40);
             waterLevel.OffsetY=Contents(s,true).Y;
             double level=(waterLevel.OffsetY-Bottom)/Depth;
             // Interpolate the inner wall profile so low water stays inside the steel.
             double radius=InnerRadius(level);
             waterWidth.ScaleX=waterWidth.ScaleZ=Width*(radius-.003)/.213;
-            var tip=FeedingPose.Tip(m);
-            Ripple(s.ObservationTime,offset==null?tip:offset.Transform(tip),fill>=.0001);
+            Ripple(s.ObservationTime,tip,fill>=.0001);
             // An empty bowl exposes its metal interior, including from underneath.
             if(fill<.0001)Root.Children.Remove(surface);else if(!Root.Children.Contains(surface))Root.Children.Add(surface);
             double mass=s.Bowl[0]+s.Bowl[1]+s.Bowl[2]+s.Nuts;

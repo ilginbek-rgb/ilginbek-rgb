@@ -291,6 +291,14 @@ namespace Tunek
                 foot.Lift=.18;shadow.Update(foot);bool lifted=brush.Opacity==0;
                 foot.Lift=0;shadow.Update(foot);
                 Check(noSupport&&lifted&&brush.Opacity>0,"Dal ucunda temas gölgesi yalnız ahşap üzerinde kalıyor ve ayak kalkınca sönüyor · "+side);
+                foot.X=side*(PerchSurface.HalfLength-.08);
+                foot.ReleaseShift=new Vector3D(side*.003,0,0);
+                shadow.Update(foot,true,side*.01);
+                double centre=side*(PerchSurface.HalfLength-.067);
+                Check(mesh.Positions.Select((p,i)=>Near((p.X-centre+.108)/.216,mesh.TextureCoordinates[i].X)&&
+                    Math.Abs(p.X)<=PerchSurface.HalfLength+1e-10).All(ok=>ok)&&
+                    Near(foot.X,side*(PerchSurface.HalfLength-.08)),"Dal ucunda ayak ve sahne kayması gölgede yalnız birer kez hesaba katılıyor · "+side);
+                foot.ReleaseShift=new Vector3D();
             }
         }
         static void BranchOcclusionDuringTransfer(){

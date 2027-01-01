@@ -14,6 +14,12 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## In welchem Bild entsteht die Welle?
+
+Bisher berechnete die [Darstellung](src/FeatherRenderer.cs) Wasser und Fußschatten, bevor die [Position auf dem Desktop](src/Habitat.cs) feststand. Bei einer Korrektur konnte der Schatten für ein Bild an der alten Stelle bleiben. In [36 simulierten Überschneidungen mit einem Flügel](tests/ShiftedSoleChecks.cs) waren anfangs jeweils beide Schatten sichtbar. Die Zahl der Korrekturen mit zurückgebliebenem Schatten sank von 36 auf 0. Die seitliche Verschiebung selbst bleibt bestehen.
+
+Die [Wasseroberfläche](src/PerchFurniture.cs) erhält pro Haltung einmal die endgültige Position der Schnabelspitze aus derselben Geometrie wie der Schnabelsensor. In [drei getrennten Szenen](tests/PlacedFurnitureChecks.cs) bestimmte die erste Welle der Referenz das untersuchte Bild. Als der zweite Schnabel genau dann die Schale verfehlte, blieb das Wasser ruhig. Als der dritte wieder eintauchte, entstand sofort eine Welle. Die Höhen aller 855 Punkte pro Szene stimmten am Eingang des visuellen Systems mit der Darstellung überein. Sichtbarkeit und Erkennung folgen erst danach. Wassermenge und Entscheidungen blieben unverändert.
+
 ## Wenn die Kombination Stress vorhersagt
 
 In einem [künstlichen Beispiel](tests/BodyProductChecks.cs) sank der Stress, wenn Durst und Müdigkeit beide hoch oder beide niedrig waren. War nur einer der Werte hoch, stieg er. Ein Sinnesreiz sagte die Richtung immer voraus. Jeder Körperwert für sich war mehrdeutig. Auch die Summe ihrer einzelnen Beiträge erfasste das Muster nicht.

@@ -43,7 +43,8 @@ namespace Tunek
             var offset=new Vector3D(Math.Sin(a)*Math.Cos(e),Math.Sin(e),Math.Cos(a)*Math.Cos(e))*10;
             lens.Position=target+offset;lens.LookDirection=-offset;lens.UpDirection=new Vector3D(0,1,0);lens.Width=width;
         }
-        public void Pose(Bird s){
+        public void Pose(Bird s){Pose(s,null);}
+        internal void Pose(Bird s,Action<Bird> place){
             if(s.Paused||s.Moving||s.Room.Travelling||s.Room.Peer==null||!s.Room.Peer.Measured)pressure.Clear();
             double t=s.ObservationTime;
             bool left=s.Moving?s.Mind.Travel.To(s.Target)<s.Mind.Travel.From(s.Station):s.Station==Place.Yemlik||s.Station!=Place.Suluk&&wasLeft;
@@ -108,7 +109,10 @@ namespace Tunek
                     }
                 }
             }
-            furniture.Update(s,motion,localPosition);
+            // Placement can load the neck, change support and translate the whole rig.
+            // Commit one contact sample after all three transforms are final.
+            if(place!=null)place(s);
+            furniture.UpdatePlaced(s,motion,bird.SceneHook,localPosition.OffsetX);
             poseAt=t;poseOwner=s.Id;
         }
         internal HeadContour FitHead(Bird s,Point origin,double scale,Point feet){

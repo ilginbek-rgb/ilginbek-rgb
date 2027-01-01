@@ -216,6 +216,7 @@ namespace Tunek
         static void LiquidContactChecks(){
             LiquidCrossingChecks();
             LiquidMeshContact();
+            PlacedFurnitureChecks();
             int paths=0;
             foreach(double amount in new[]{1.0,20,39})foreach(int side in new[]{-1,1}){
                 var b=Fresh();var scene=new PerchFurniture();var pose=new BirdMotion();

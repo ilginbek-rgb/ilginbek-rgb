@@ -14,6 +14,12 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dalga hangi karede oluştu?
+
+[Çizim motoru](src/FeatherRenderer.cs), [masaüstündeki konum](src/Habitat.cs) kesinleşmeden suyu ve ayak gölgelerini hesaplıyordu. Konum düzeltildiğinde gölge bir kare boyunca dalın eski noktasında kalabiliyordu. [Sanal bir kanadın gövdeyle örtüştüğü 36 örneğin](tests/ShiftedSoleChecks.cs) tümünde başlangıçta iki ayak gölgesi de görünüyordu. Düzeltme anında eski yerde gölge kalan örnek sayısı 36’dan 0’a indi. Yana kayma hâlâ gerçekleşiyor.
+
+[Su yüzeyi](src/PerchFurniture.cs) artık her duruşta bir kez, gaga duyusunun da kullandığı son uç konumunu alıyor. [Üç ayrı sahnede](tests/PlacedFurnitureChecks.cs) karşılaştırma anını ilk sahnedeki dalganın başladığı kare belirledi. O karede ikinci gaga kabın dışına kayınca su durgun kaldı. Üçüncü gaga suya dönünce aynı karede dalga oluştu. Her sahnede su yüzeyinin 855 noktasının yüksekliği görsel ağın girişinde çizimle uyuştu. Bu ölçüm, görünürlük ve tanımadan önceki aşamayı kapsıyor. Su miktarı ve kararlar değişmedi.
+
 ## Stres değişimini iki beden sinyali birlikte açıklıyorsa
 
 [Yapay bir örnekte](tests/BodyProductChecks.cs) susuzluk ve yorgunluk birlikte yüksek veya birlikte düşükken stres azaldı. Biri yüksek, diğeri düşükken arttı. Duyusal ipucu her seferinde yönü doğru gösteriyordu. Beden sinyalleri tek başlarına belirsizdi. Ayrı ayrı etkilerini toplamak da örüntüyü yakalayamadı.

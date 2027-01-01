@@ -14,6 +14,12 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which frame made the ripple?
+
+The [renderer](src/FeatherRenderer.cs) used to sample the water and foot shadows before [desktop placement](src/Habitat.cs) finished. A correction could leave the shadow on the old patch of wood for one frame. In [36 simulated wing overlaps](tests/ShiftedSoleChecks.cs), both shadows were visible at the start of every case. The number of corrections with a lingering shadow fell from 36 to 0. This measures a drawing error. The underlying sideways displacement still occurs.
+
+The [water surface](src/PerchFurniture.cs) now receives the same final beak tip as the bill sensor, once per pose. In [three separate scenes](tests/PlacedFurnitureChecks.cs), the first ripple in a control marked the frame to inspect. Shifting a second beak clear of the bowl on that frame left the water still. Bringing a third back into the water produced a ripple immediately. We also compared all 855 water vertex heights per scene at the input to the visual system. This checks the geometry before visibility and recognition. The checks leave the water quantity and the bird’s choices intact.
+
 ## When the combination predicts stress
 
 In a [synthetic example](tests/BodyProductChecks.cs), stress eased when thirst and fatigue were both high or both low. It rose when one was high and the other low. A sensory cue always predicted the direction. Each body reading alone was ambiguous. Even adding their separate contributions missed the pattern.

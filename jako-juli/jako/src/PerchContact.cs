@@ -236,24 +236,25 @@ namespace Tunek
             fullUV.Freeze();patch.TextureCoordinates=fullUV;patch.TriangleIndices.Freeze();
             var material=new DiffuseMaterial(shade);Model=new GeometryModel3D(patch,material);
         }
-        public void Update(FootPose foot,bool supported=true)
+        public void Update(FootPose foot,bool supported=true,double shiftX=0)
         {
-            double left=Math.Max(-PerchSurface.HalfLength,foot.X-HalfWidth);
-            double right=Math.Min(PerchSurface.HalfLength,foot.X+HalfWidth);
+            double centre=foot.X+foot.ReleaseShift.X+shiftX;
+            double left=Math.Max(-PerchSurface.HalfLength,centre-HalfWidth);
+            double right=Math.Min(PerchSurface.HalfLength,centre+HalfWidth);
             double density=supported&&right>left?Math.Round((1-Smooth(.015,.16,foot.Lift))*(.36+.64*foot.Grip)*(.68+.32*foot.Load),2):0;
             if(shade.Opacity!=density)shade.Opacity=density;
-            bool clipped=left>foot.X-HalfWidth||right<foot.X+HalfWidth;
-            if(density<=0||foot.X==previousX||!clipped&&patch.TextureCoordinates==fullUV&&Math.Abs(foot.X-previousX)<.001)return;
+            bool clipped=left>centre-HalfWidth||right<centre+HalfWidth;
+            if(density<=0||centre==previousX||!clipped&&patch.TextureCoordinates==fullUV&&Math.Abs(centre-previousX)<.001)return;
             var ps=new Point3DCollection((Along+1)*(Around+1));
             var uv=clipped?new PointCollection((Along+1)*(Around+1)):fullUV;
             for(int j=0;j<=Along;j++)for(int i=0;i<=Around;i++){
                 double x=Mix(left,right,j/(double)Along);
                 double angle=-1.60+3.46*i/Around;
                 ps.Add(PerchSurface.Surface(x,angle,.0014));
-                if(clipped)uv.Add(new Point((x-foot.X+HalfWidth)/(2*HalfWidth),i/(double)Around));
+                if(clipped)uv.Add(new Point((x-centre+HalfWidth)/(2*HalfWidth),i/(double)Around));
             }
             if(clipped)uv.Freeze();
-            patch.TextureCoordinates=uv;patch.Positions=ps;previousX=foot.X;
+            patch.TextureCoordinates=uv;patch.Positions=ps;previousX=centre;
         }
     }
 }

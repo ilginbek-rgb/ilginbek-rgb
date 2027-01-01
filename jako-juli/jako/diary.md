@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A shadow one frame behind
+
+When a wing overlapped the perched bird, the feet could move while the shadows stayed behind. We [replayed 36 corrections](research.md#which-frame-made-the-ripple). The old shadows now disappear in the same frame. Water ripples follow the final beak position too. The bird still shifts sideways during the correction.
+
 ## 1 January 2027 · Could the body explain the cue?
 
 In 7,040 simulated observations a sensory cue predicted the direction of stress perfectly. Thirst and fatigue together carried the same information. The [new comparison](research.md#when-the-combination-predicts-stress) withheld every cue forecast in that case. When we varied the two body readings independently of the outcome, all 7,040 forecasts still passed.

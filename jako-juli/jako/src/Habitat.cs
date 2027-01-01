@@ -22,6 +22,7 @@ namespace Tunek
         internal const double DesktopOpacity=.60;
         public readonly Canvas Stage=new Canvas {Width=490,Height=268};
         public readonly AviaryScene Scene=new AviaryScene{Width=490,Height=268};
+        readonly Action<Bird> place;
         readonly Canvas marks=new Canvas();
         readonly Path falling=DroppingDrawing.Falling();
         string traceKey="";double fallingAt=-1;Point release;
@@ -53,6 +54,7 @@ namespace Tunek
         }
         public Habitat()
         {
+            place=PlaceBird;
             Title="Tünek · Masaüstü";AllowsTransparency=true;WindowStyle=WindowStyle.None;
             ResizeMode=ResizeMode.NoResize;Background=Brushes.Transparent;ShowInTaskbar=false;
             Topmost=true;ShowActivated=false;Opacity=DesktopOpacity;Width=490;Height=268;
@@ -97,8 +99,7 @@ namespace Tunek
         }
         public void Render(Bird s)
         {
-            double t=s.Time+s.Fraction;Scene.Pose(s);
-            if(IsVisible)PlaceBird(s);
+            double t=s.Time+s.Fraction;Scene.Pose(s,IsVisible?place:null);
             double age=t-s.LastDrop;
             bool fallingNow=s.Traces.Count>0&&age>=0&&age<DroppingDrawing.Fall;
             if(fallingNow&&BirdOffset.LengthSquared<1){

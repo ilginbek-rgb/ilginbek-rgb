@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Der Schatten kam ein Bild zu spät
+
+Wenn ein Flügel den sitzenden Vogel überlagerte, konnten sich die Füße verschieben, während die Schatten zurückblieben. Bei [36 nachgestellten Korrekturen](research.de.md#in-welchem-bild-entsteht-die-welle) verschwinden die alten Schatten jetzt im selben Bild. Auch die erste Welle richtet sich nach der endgültigen Schnabelposition. Der Vogel verschiebt sich bei der Korrektur weiterhin seitlich.
+
 ## 1. Januar 2027 · Was verrät der Körper schon?
 
 In 7.040 simulierten Beobachtungen sagte ein Sinnesreiz die Richtung der Stressänderung fehlerfrei voraus. Durst und Müdigkeit zusammen verrieten genauso viel. Der [neue Vergleich](research.de.md#wenn-die-kombination-stress-vorhersagt) hielt alle diese Vorhersagen zurück. Als die beiden Körperwerte unabhängig vom Ergebnis variierten, bestanden alle 7.040 Vorhersagen auch die neue Prüfung.
