@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Signals after separation
+
+A pulse in the channel sensitive to increasing pressure can arrive after the toe has left the branch. In **14 of 72 simulated contacts**, that channel even *emitted* a new pulse after the last interval containing pressure. The [sensor](src/PlantarAfferents.cs) compares tissue strain with a slower reference. A positive difference can persist as both decay. A pulse alone cannot establish that the foot is still touching the branch.
+
+We [replayed each approach](tests/UnloadedTransmissionChecks.cs) with an earlier 20 ms load on the same toe. This time the falling channel fired after all 72 contacts. When we removed the branch contact and kept just the earlier load, the same channel still fired in all 72 matched windows. Contact added pulses on that channel in 51 cases and left the count unchanged in 21. Changing the approach speed after the forecast changed the total number of subsequent sensory emissions in 2 of 48 comparisons with the earlier load.
+
+The [balance calculation](src/HeatWaterBalance.cs) now compares zero pressure from the next millisecond with stopping new emissions at that same boundary. Both copies retain pulses in transit and the relay state. Below 1/32 in both tissue traces on every pad, the strongest drive is at most 24/32 and cannot reach threshold under zero pressure. The calculation then drains the queue and checks the relay inputs. It withholds a result if a foot cannot cover its costs.
+
+| Synaptic recovery | Largest extra input (J/kg) | Extra heat retained (J/kg) | Net water difference (mg/kg) |
+|---|---:|---:|---:|
+| Fixed | 0.05128 | 0.03205 | −0.003205 |
+| Activity dependent | 0.05703 | 0.03564 | −0.003564 |
+
+Each row uses the case with the largest extra input after both loads. We kept the [previous cost assumptions](#what-a-previous-touch-leaves-behind). In both models the extra input exceeded the sum of the two isolated effects in 29 cases and fell below it in 43. We verified each projection against 400 ms of zero input, including outstanding replenishment and evaporation.
+
+[Recordings in duck bill skin](https://pubmed.ncbi.nlm.nih.gov/36607222/) show rapidly adapting firing during changes in mechanical stimulation. This comparison supplies no timing or cost measurements for an African grey foot. The calculation runs offline and leaves flight and grip unchanged.
+
 ## Which pressure trace deserves more weight?
 
 [The new connection](src/GripForecast.cs) learns a mixture of three distributions over 24 pads. Its inputs are the last pressure pattern, the faster tissue response and the slower adaptation trace. Their weights start equal, stay nonnegative and sum to one. The model scores each forecast with the weights it issued. Only then can that outcome influence another forecast.

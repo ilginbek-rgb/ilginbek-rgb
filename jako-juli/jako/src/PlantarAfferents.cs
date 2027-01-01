@@ -147,12 +147,34 @@ namespace Tunek
             // Its endpoint is unknown, even when the bin is one tick wide.
             return !usingMeans&&Current(now)&&now-previous<=SensoryTrace.TimeTolerance;
         }
+        // A completed bin suffices for a new constant input. A partial
+        // millisecond would mix the old and new loads in one integration.
+        internal bool AtTickBoundary(double now){
+            return Current(now)&&now-previous<=SensoryTrace.TimeTolerance&&
+                Math.Abs(previous-start-ElapsedMs*Step)<=SensoryTrace.TimeTolerance;
+        }
         internal sealed class FootTail {
             // Three terminals per relay. Even without refractoriness each
             // adds at most one unit per tick. After the last possible
             // arrival this geometric upper bound only decays.
             internal static readonly int QuietLimitMs=DelayMs+1+
                 (int)Math.Ceiling(Math.Log(3/(1-Retain))/-Math.Log(Retain));
+            // At zero load, tissue falls below 1/64 first. The slow trace
+            // is then bounded by 1/64 plus its decaying initial value.
+            // Both reference updates give the tissue weight at most Adapt.
+            internal static readonly int UnloadedLimitMs=QuietLimitMs+
+                (int)Math.Ceiling(Math.Log(64)*TissueTime/Step)+
+                (int)Math.Ceiling(Math.Log(64)*ReferenceTime/Step);
+            internal int RisingEmissions {get;private set;}
+            internal int FallingEmissions {get;private set;}
+            internal bool NoMoreEmissions(){
+                if(sensors==null)return true;
+                if(load!=null)return false;
+                // This envelope cannot grow at zero load. Even the most
+                // sensitive channel has drive <= 24/32, below threshold.
+                for(int i=0;i<Pads;i++)if(tissue[i]>1.0/32||baseline[i]>1.0/32)return false;
+                return true;
+            }
             internal long LastHighDrive {get;private set;}
             readonly Synapse[] endings;
             readonly Cell[] cells;
@@ -164,11 +186,12 @@ namespace Tunek
             readonly double anchorTime,duration;
             readonly bool coupled;
             internal FootTail(PlantarAfferents source,int transitionMs=0,double[] target=null,
-                FootTransmission path=FootTransmission.Raw){
+                FootTransmission path=FootTransmission.Raw,bool unloaded=false){
                 this.path=path;
                 coupled=source.coupled;
-                if(transitionMs<0||target!=null&&transitionMs==0)throw new ArgumentOutOfRangeException("transitionMs");
-                if(transitionMs>0){
+                if(transitionMs<0||target!=null&&transitionMs==0||unloaded&&transitionMs!=0)
+                    throw new ArgumentOutOfRangeException("transitionMs");
+                if(transitionMs>0||unloaded){
                     if(target!=null){
                         if(target.Length!=Pads)throw new ArgumentException("Pad count");
                         endpoint=(double[])target.Clone();
@@ -176,7 +199,7 @@ namespace Tunek
                             if(!(value>=0&&value<=1))throw new ArgumentOutOfRangeException("target");
                     }
                     sensors=(Cell[])source.sensors.Clone();
-                    load=(double[])source.anchor.Clone();
+                    if(!unloaded)load=(double[])source.anchor.Clone();
                     tissue=(double[])source.strain.Clone();
                     baseline=(double[])source.reference.Clone();
                     anchorTime=source.previous-source.start;
@@ -200,10 +223,10 @@ namespace Tunek
             internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling,bool allChannels=false){
                 RisingMask=0;
                 var w=new ReleaseWindow();
-                if(load!=null){
-                    double part=Life.Unit((tick*Step-anchorTime)/duration);
+                if(sensors!=null){
+                    double part=load==null?1:Life.Unit((tick*Step-anchorTime)/duration);
                     for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++){
-                        double level=load[pad]*(1-part);
+                        double level=load==null?0:load[pad]*(1-part);
                         if(endpoint!=null)level+=part*endpoint[pad];
                         Deform(level,ref tissue[pad],ref baseline[pad],coupled);
                     }
@@ -213,8 +236,12 @@ namespace Tunek
                         double drive=0;
                         for(int pad=3*digit;pad<3*digit+3;pad++){
                             int i=pad*Channels+c;
-                            bool emitted=load!=null&&sensors[i].StepCurrent(PadDrive(c,tissue[pad],baseline[pad]));
-                            if(emitted)w.Emitted++;
+                            bool emitted=sensors!=null&&sensors[i].StepCurrent(PadDrive(c,tissue[pad],baseline[pad]));
+                            if(emitted){
+                                w.Emitted++;
+                                if(c==1)RisingEmissions++;
+                                if(c==2)FallingEmissions++;
+                            }
                             double weight=endings[i].Advance(emitted);
                             if(weight>0)w.Arrivals++;
                             if(path==FootTransmission.Raw)drive+=endings[i].Conductance;

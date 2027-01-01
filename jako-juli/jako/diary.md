@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A pulse in midair
+
+The foot was clear of the branch. Why was the rising pressure channel still firing? In [14 of 72 simulations](biology.md#signals-after-separation) the tissue still differed enough from its slower reference to produce a new pulse. We can now follow the cost of those signals through recharge and evaporation without moving either bird.
+
 ## 1 January 2027 · A warning about timing
 
 What happens if stress stays flat just when a cue gets the most weight? In a [simulation](research.md#when-the-clearest-cue-precedes-no-change), keeping only forecasts supported by the extra weighting would have discarded 6,112 correct directions. The panel now marks that uncertainty alongside the forecast. We left the bird’s choices alone.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Ein Impuls in der Luft
+
+Der Fuß hatte den Ast verlassen. Warum feuerte der Kanal für steigenden Druck noch? In [14 von 72 Simulationen](biology.de.md#signale-nach-dem-abheben) reichte die Differenz zwischen Verformung und langsamem Referenzwert noch für einen neuen Impuls. Wir verfolgen die Kosten bis zur Auffüllung der Reserven und zur Verdunstung. Die Rechnung greift bei keinem der beiden Vögel in die Bewegung ein.
+
 ## 1. Januar 2027 · Wie viel zählt der Zeitpunkt?
 
 Was passiert, wenn der Stress gerade nach dem am stärksten gewichteten Reiz gleich bleibt? In einer [Simulation](research.de.md#wenn-dem-deutlichsten-reiz-keine-änderung-folgt) hätten wir 6.112 richtige Richtungsprognosen verworfen, wenn wir nur der zusätzlichen Gewichtung gefolgt wären. Die Anzeige nennt die Unsicherheit neben der Prognose. Die Entscheidungen des Vogels bleiben unberührt.

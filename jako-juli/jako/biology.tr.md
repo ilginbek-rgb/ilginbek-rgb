@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayak daldan ayrıldıktan sonra
+
+Basınç artışına duyarlı kanaldan gelen bir atım, parmak daldan ayrıldıktan sonra ulaşabilir. **72 yapay temasın 14’ünde** bu kanal, basınç içeren son aralık bittikten sonra bile yeni atım üretti. [Duyu hücresi](src/PlantarAfferents.cs) dokunun şekil değişimini daha yavaş değişen bir referansla karşılaştırıyor. İki değer azalırken aralarındaki fark hâlâ pozitif kalabiliyor. Tek bir atımdan ayağın dala değmeye devam ettiği sonucunu çıkaramayız.
+
+[Her yaklaşmayı](tests/UnloadedTransmissionChecks.cs) aynı parmağa daha önce 20 ms yük uygulayarak tekrarladık. Bu kez basınç azalışına duyarlı kanal 72 temasın tamamından sonra atım üretti. Dal temasını çıkarıp yalnızca önceki yükü bıraktığımızda da aynı 72 zaman aralığının hepsinde bu kanalda atım vardı. Dal teması 51 durumda bu atımların sayısını artırdı, 21 durumda sayı aynı kaldı. Ön yük varken tahminden sonra yaklaşma hızını değiştirmek 48 karşılaştırmanın ikisinde sonraki toplam duyusal atım sayısını değiştirdi.
+
+[Bedensel denge hesabı](src/HeatWaterBalance.cs) aynı milisaniye sınırından başlayan iki durumu karşılaştırıyor. Birinde basınç sıfırlanıyor, diğerinde yeni duyusal atım üretimi duruyor. İki kopyada da yoldaki atımlar ve ara nöronların durumu korunuyor. Tüm parmak yastıklarında iki doku değeri de 1/32’nin altına indiğinde en güçlü uyarım en fazla 24/32 oluyor. Basınç sıfırda kaldıkça eşiğe ulaşamıyor. Hesap son atımların ulaşmasını bekliyor ve ara nöron girişlerini kontrol ediyor. Bir ayağın rezervi yetmiyorsa sonuç vermiyor.
+
+| Sinapsın toparlanması | En yüksek ek enerji girdisi (J/kg) | Tutulan ek ısı (J/kg) | Net su farkı (mg/kg) |
+|---|---:|---:|---:|
+| Sabit | 0,05128 | 0,03205 | −0,003205 |
+| Etkinliğe bağlı | 0,05703 | 0,03564 | −0,003564 |
+
+Her satır iki yükten sonra ek enerji girdisinin en yüksek olduğu durumu gösteriyor. [Önceki maliyet varsayımlarını](#bir-dokunuştan-geriye-ne-kalıyor) koruduk. İki modelde de ek enerji girdisi 29 durumda iki ayrı etkinin toplamının üstünde, 43 durumda altında kaldı. Her tahmini 400 ms sıfır basınç vererek doğruladık. Kalan enerji açığını ve henüz buharlaşmamış suyu da hesaba kattık.
+
+[Ördek gagası derisindeki ölçümlerde](https://pubmed.ncbi.nlm.nih.gov/36607222/) mekanik uyaran değişirken hızla uyum sağlayan duyusal atımlar gözlendi. Bu çalışmadan Afrika grisinin ayağına özgü süre veya enerji değeri çıkaramayız. Hesap ayrı çalışıyor. Uçuş ve kavrama değişmedi.
+
 ## Hangi basınç izine daha çok ağırlık veriliyor?
 
 [Yeni bağlantı](src/GripForecast.cs), 24 noktadaki üç dağılımı birleştirmeyi öğreniyor. Girdileri son basınç örüntüsü, daha hızlı değişen doku tepkisi ve daha yavaş değişen uyum izi. Başlangıçta üçü eşit ağırlıkta. Ağırlıklar sıfırın altına inmiyor ve toplamları bir. Model her tahmini, yapıldığı andaki ağırlıklarla değerlendiriyor. Sonuç ancak bundan sonra yeni tahmini etkileyebiliyor.

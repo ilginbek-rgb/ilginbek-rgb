@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Signale nach dem Abheben
+
+Ein Impuls aus dem Kanal für steigenden Druck kann ankommen, wenn die Zehe den Ast schon verlassen hat. Bei **14 von 72 simulierten Kontakten** erzeugte dieser Kanal sogar nach dem letzten belasteten Intervall einen neuen Impuls. Der [Sensor](src/PlantarAfferents.cs) vergleicht die Gewebeverformung mit einem langsameren Referenzwert. Die Differenz kann positiv bleiben, während beide Werte abklingen. Ein Impuls allein belegt keinen fortbestehenden Kontakt.
+
+Wir [wiederholten jeden Anflug](tests/UnloadedTransmissionChecks.cs) mit einer früheren Belastung derselben Zehe über 20 ms. Nun feuerte der Kanal für sinkenden Druck nach allen 72 Kontakten. Auch die frühere Belastung allein löste in allen 72 entsprechenden Zeitfenstern Impulse dieses Kanals aus. Der Astkontakt erhöhte ihre Zahl in 51 Fällen. In 21 Fällen blieb sie gleich. Eine Änderung der Anfluggeschwindigkeit nach der Prognose änderte bei vorheriger Belastung in 2 von 48 Vergleichen die Gesamtzahl der späteren sensorischen Impulse.
+
+Die [Bilanz](src/HeatWaterBalance.cs) vergleicht nun zwei Fälle ab derselben Millisekundengrenze. In einem fällt der Druck auf null, im anderen enden die neuen sensorischen Impulse. Beide Kopien behalten die Impulse auf der Leitungsbahn und den Zustand der Schaltzellen. Liegen beide Gewebewerte an allen Polstern unter 1/32, beträgt die stärkste Anregung höchstens 24/32. Ohne Druck kann sie die Schwelle nicht mehr erreichen. Die Rechnung wartet die letzten Ankünfte ab und prüft die Eingänge der Schaltzellen. Reicht die Reserve eines Fußes nicht aus, bleibt das Ergebnis offen.
+
+| Erholung an der Synapse | Größter zusätzlicher Energiebedarf (J/kg) | Zusätzlich gespeicherte Wärme (J/kg) | Differenz der Wasserbilanz (mg/kg) |
+|---|---:|---:|---:|
+| Fest | 0,05128 | 0,03205 | −0,003205 |
+| Aktivitätsabhängig | 0,05703 | 0,03564 | −0,003564 |
+
+Jede Zeile zeigt den Fall mit dem größten Mehrbedarf nach beiden Belastungen. Wir behielten die [bisherigen Kostenannahmen](#was-von-einer-berührung-bleibt) bei. In beiden Modellen lag der Mehrbedarf in 29 Fällen über der Summe der beiden Einzeleffekte und in 43 darunter. Wir prüften jede Prognose mit 400 ms ohne Druck und berücksichtigten auch ausstehende Auffüllung und Verdunstung.
+
+[Messungen in der Schnabelhaut von Enten](https://pubmed.ncbi.nlm.nih.gov/36607222/) zeigen eine rasch adaptierende Impulsantwort bei Änderungen des mechanischen Reizes. Daraus lassen sich keine Zeiten oder Kosten für den Fuß eines Graupapageis ableiten. Die Rechnung läuft separat und lässt Flug und Griff unverändert.
+
 ## Welche Druckspur bekommt mehr Gewicht?
 
 [Die neue Verbindung](src/GripForecast.cs) lernt, drei Verteilungen über 24 Druckpunkte zu kombinieren. Die Eingänge sind das letzte Druckmuster, die schnellere Gewebereaktion und die langsamere Anpassung. Ihre Gewichte sind anfangs gleich, bleiben nichtnegativ und ergeben zusammen eins. Jede Vorhersage wird mit den ursprünglich verwendeten Gewichten bewertet. Erst danach kann das Ergebnis die nächste Vorhersage beeinflussen.

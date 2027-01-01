@@ -1426,9 +1426,13 @@ namespace Tunek
         }
         // Event times are offsets from ThroughMs. Zero means no event.
         // CheckedMs bounds the calculation, not the last firing time.
+        // Rising and Falling describe the sensor channel, not the sign
+        // of a new contact force. Pressure can already be zero.
         internal struct QuietTransmission {
             internal long ThroughMs;
             internal int LastArrivalMs,LastRelayMs,AfterDelay,CheckedMs;
+            internal int LastEmissionMs,Rising,Falling;
+            internal long Sustained {get{return Additional.Emissions-Rising-Falling;}}
             internal SignalTotals Additional;
             internal double DrawJ;
             internal OutstandingCost Remaining;
@@ -1495,14 +1499,25 @@ namespace Tunek
             // release would be a different input. Keep any pulses in flight,
             // synaptic charge and refractory periods on both sides.
             internal QuietTransmission? IfEmissionsStop(double now,double latent){
+                return Settle(now,latent,false);
+            }
+            // Zero pressure from the next full millisecond. Unlike a ramp
+            // this requires no unobserved endpoint of the preceding bin.
+            internal QuietTransmission? IfUnloaded(double now,double latent){
+                if(!pads.AtTickBoundary(now))return null;
+                return Settle(now,latent,true);
+            }
+            QuietTransmission? Settle(double now,double latent,bool unloaded){
                 var start=Read(now);
                 if(start==null)return null;
-                var tail=new PlantarAfferents.FootTail(pads,path:path);
+                var tail=new PlantarAfferents.FootTail(pads,path:path,unloaded:unloaded);
                 var report=new QuietTransmission{ThroughMs=through};
                 var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
                 var debt=new[]{start.LeftDebtJ,start.RightDebtJ};
                 const double dt=PlantarAfferents.Step;
-                for(int t=1;t<=PlantarAfferents.FootTail.QuietLimitMs;t++){
+                int limit=unloaded?PlantarAfferents.FootTail.UnloadedLimitMs:PlantarAfferents.FootTail.QuietLimitMs;
+                int silentFrom=tail.NoMoreEmissions()?0:-1;
+                for(int t=1;t<=limit;t++){
                     long tick=checked(through+t);
                     double fromLeft=each.Spare(dt,debt[0],share),fromRight=each.Spare(dt,debt[1],share);
                     for(int foot=0;foot<2;foot++){
@@ -1513,6 +1528,7 @@ namespace Tunek
                             foot==0?fromRight:fromLeft))return null;
                         report.Additional.Add(w);
                         report.DrawJ+=cost.Value;
+                        if(w.Emitted>0)report.LastEmissionMs=t;
                         if(w.Arrivals>0)report.LastArrivalMs=t;
                         if(w.RelayPulses>0)report.LastRelayMs=t;
                         if(t>PlantarAfferents.DelayMs)report.AfterDelay+=w.RelayPulses;
@@ -1520,8 +1536,14 @@ namespace Tunek
                     // Once the queue has drained, every drive decreases.
                     // A subthreshold voltage mixed with a subthreshold
                     // drive stays below threshold, also after a reset.
-                    if(t<PlantarAfferents.DelayMs||tail.LastHighDrive==tick)continue;
+                    if(silentFrom<0){
+                        if(tail.NoMoreEmissions())silentFrom=t;
+                        continue;
+                    }
+                    if(t-silentFrom<PlantarAfferents.DelayMs||tail.LastHighDrive==tick)continue;
                     report.CheckedMs=t;
+                    report.Rising=tail.RisingEmissions;
+                    report.Falling=tail.FallingEmissions;
                     var remaining=OutstandingCost.From(start.Body.UnreplenishedJ,start.PendingBreathMg,
                         total,respiratory,energy,water,latent,report.DrawJ);
                     if(!remaining.HasValue)return null;

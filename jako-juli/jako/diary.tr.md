@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Havada bir atım
+
+Ayak daldan ayrılmıştı. Basınç artışına duyarlı kanal neden hâlâ atım üretiyordu? [72 simülasyonun 14’ünde](biology.tr.md#ayak-daldan-ayrıldıktan-sonra) dokudaki şekil değişimiyle yavaş referans arasındaki fark yeni bir atıma yetti. Artık iki kuşun da hareketine dokunmadan bu sinyallerin maliyetini enerji rezervleri dolana ve su buharlaşana kadar izleyebiliyoruz.
+
 ## 1 Ocak 2027 · Zamanlama ne kadar önemli?
 
 En fazla ağırlık verdiğimiz ipucunun ardından stres aynı kalırsa ne olur? [Bir simülasyonda](research.tr.md#en-belirgin-ipucunun-ardından-hiçbir-şey-değişmezse) yalnızca ek ağırlıklandırmanın desteklediği tahminleri gösterseydik yönü doğru bilen 6.112 tahmini elerdik. Panel artık bu belirsizliği tahminin yanında belirtiyor. Jako’nun kararlarına dokunmadık.
