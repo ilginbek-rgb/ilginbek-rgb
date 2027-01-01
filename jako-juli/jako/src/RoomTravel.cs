@@ -715,8 +715,9 @@ namespace Tunek
         FlightTimingTrace timing;
         FlightTimingTrace.MovingSupport movingSupport;
         internal double? LastShiftedNear {get;private set;}
+        internal FlightTimingTrace.NearChange? LastRelativeApproach {get;private set;}
         void BeginShiftedTrace(Point from,Point goal,double scale,double now){
-            LastShiftedNear=null;
+            LastShiftedNear=null;LastRelativeApproach=null;
             movingSupport=outbound?new FlightTimingTrace.MovingSupport(from,goal,scale,now,supportSession):null;
         }
         // Only displayed positions can carry evidence. A succession of
@@ -730,8 +731,11 @@ namespace Tunek
         }
         void EndShiftedTrace(double now){
             if(movingSupport==null)return;
-            if(timing==null&&outbound&&Touchdown&&!Blocked&&!recovering&&ValidSupport)
-                LastShiftedNear=movingSupport.TakeNear(lastSupport,now,supportSession);
+            if(timing==null&&outbound&&Touchdown&&!Blocked&&!recovering&&ValidSupport){
+                FlightTimingTrace.NearChange? measured;
+                LastShiftedNear=movingSupport.TakeNear(lastSupport,now,supportSession,out measured);
+                LastRelativeApproach=measured;
+            }
             movingSupport=null;
         }
         internal double? ApproachRemaining(double now){
@@ -4699,7 +4703,7 @@ namespace Tunek
             ForgetWingSweep();
             previousRounding=new Vector();
             flightNeck.Clear();
-            movingSupport=null;LastShiftedNear=null;
+            movingSupport=null;LastShiftedNear=null;LastRelativeApproach=null;
             supportPhase=-1;direct=default(DirectApproach);gripClock=default(GripClock);
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();

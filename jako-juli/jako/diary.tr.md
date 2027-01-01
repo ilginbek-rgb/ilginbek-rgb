@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Kim kime yaklaşıyor?
+
+Ekrandaki mesafe saniyede 50 piksel azaldı. Bir örnekte ayakların referans noktası sabit kaldı. Başka birinde saniyede 10 piksel uzaklaştı. [İki katkıyı ayrı ölçünce](research.tr.md#mesafe-hangi-uçtan-kapandı) iniş noktasının arayı nasıl kapattığını gördük. Bu ölçüm uçuş yolunu veya Jako’nun kararlarını değiştirmiyor.
+
 ## 1 Ocak 2027 · İkinci yükseliş
 
 Sanal uçuşun ardından ilk 48 milisaniye boyunca iki su dengesi aynı görünüyordu. [Ayakların toparlanmasını izleyince](biology.tr.md#ayakların-enerji-açığı-farklı-zamanlarda-kapanınca) 20 rotanın 10’unda farkın iki kez sıfırın üzerine çıktığını gördük. Aynı enerji açığını ayaklara eşit dağıttığımızda ikinci yükseliş kayboldu. Sonuçta kalan su farkı aynıydı.

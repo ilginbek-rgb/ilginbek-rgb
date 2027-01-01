@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which end of the gap moved?
+
+The [earlier flight clock](#when-the-perch-moves-after-the-forecast) measured entry into a circle around the original landing point. When a branch shifts, that circle can stay behind. The [observer](src/FlightTiming.cs) now also records the last pair of samples that went from outside to inside a circle centred on the updated landing point. Both radii are 5% of the original flight distance.
+
+In [120 isolated examples](tests/RelativeApproachChecks.cs) the gap shrank by 1.25 pixels in 25 ms. Each row covers 24 combinations of direction, scale and clock origin. Positive contributions close the gap. A negative value widens it.
+
+| Projected foot reference (px/s) | Landing point (px/s) | Mean closing rate (px/s) |
+|---:|---:|---:|
+| −10 | +60 | 50 |
+| 0 | +50 | 50 |
+| +30 | +20 | 50 |
+| +70 | −20 | 50 |
+| +110 | −60 | 50 |
+
+For a turn, take the two vectors from the foot reference to the landing point. Divide their sum by the sum of their lengths. Take the dot product of this vector with the foot displacement and with the negative landing point displacement, then divide each by elapsed time. The two contributions sum to the measured decrease in distance per second. They describe the sampled projection. The path between reports and the instant of toe contact remain unknown.
+
+**A missed interval.** In [120 simulated approaches](tests/ReturnedRailChecks.cs), 72 small shifts qualified for comparison. In two mirrored cases, the original clock reported 1.59715 s. Entry relative to the updated point fell between 1.600 and 1.625 s. The moving point had already stopped, so it contributed zero during that interval. Twelve separate diagonal examples at a distant screen origin also exposed a rounding error at the 1.5 px limit. The observation now survives that error. All 48 excursions to 1.5000015 px still invalidated it.
+
+The [panel](src/CareReading.cs) shows a time interval and both contributions after a confirmed landing. It withholds the extra reading across a sampling gap over 180 ms at entry or during confirmation. No value enters flight control or timing memory. [Bhagavatula and Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded peach-faced lovebirds landing on a swinging perch. These pixel limits and simulated rates have no calibration for African greys.
+
 ## When a landing vanished every other frame
 
 A stationary strip of the other bird’s outline fitted into a gap between the skull and bill. On first foot contact, the [collision solver](src/RoomTravel.cs) discarded those separate outlines. Their enclosing rectangle filled the gap, pushed the body sideways and broke contact. Losing contact restored the outlines. The cycle repeated with both poses held still.

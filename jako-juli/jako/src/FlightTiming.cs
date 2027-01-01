@@ -192,9 +192,12 @@ namespace Tunek
             return endsInside||fraction<=1?(double?)Life.Unit(fraction):null;
         }
         internal void Observe(Point position,Point currentTarget,double now,bool? aligned=null){
+            ObserveSample(position,currentTarget,now,aligned,0);
+        }
+        void ObserveSample(Point position,Point currentTarget,double now,bool? aligned,double goalError){
             if(!usable)return;
             if(!SensoryTrace.Finite(now)||now<last||!CameraTimeline.WithinGap(now,last,.40)||
-                !((currentTarget-target).Length<=1.5)||!SensoryTrace.Finite(position.X)||!SensoryTrace.Finite(position.Y)){
+                !((currentTarget-target).Length<=1.5+goalError)||!SensoryTrace.Finite(position.X)||!SensoryTrace.Finite(position.Y)){
                 usable=false;return;
             }
             var step=position-actual;
@@ -234,12 +237,31 @@ namespace Tunek
             }
             last=now;actual=position;
         }
-        // Keep only an observation of the original near boundary. There is
-        // no timing memory, forecast, reach estimate or motor output here.
+        // The two displayed endpoints bound an interval. A new report
+        // can move the landing point while the bird stays still. Do not
+        // infer a trajectory between reports or count a target shift as
+        // a change in the bird's own velocity.
+        internal struct NearChange {
+            internal readonly double From,To,Anchor,Goal,Closing;
+            internal NearChange(double from,double to,Vector before,Vector after,Vector anchor,Vector goal,double dt){
+                From=from;To=to;
+                double a=before.Length,b=after.Length;
+                // Difference of squared distances divided by a+b. This
+                // symmetric split works even when the approach turns.
+                Vector projection=(before+after)/(a+b);
+                Anchor=Vector.Multiply(projection,anchor)/dt;
+                Goal=-Vector.Multiply(projection,goal)/dt;
+                Closing=(a-b)/dt;
+            }
+        }
+
+        // Both measurements are read-only. Neither enters timing memory,
+        // a reach estimate or a motor command.
         internal sealed class MovingSupport {
             readonly FlightTimingTrace trace;
             readonly string session;
             Point lastTarget;
+            NearChange? relative;
             bool shifted,hasPose;
             internal MovingSupport(Point from,Point to,double scale,double now,string session){
                 this.session=session;lastTarget=to;
@@ -251,16 +273,36 @@ namespace Tunek
                     (hasPose&&now==trace.last&&!((currentTarget-lastTarget).Length<=1e-6))){
                     trace.usable=false;return;
                 }
+                double last=trace.last;
+                Point anchor=trace.actual;
                 // Compare against takeoff, never the latest packet. Motion
                 // after entry cannot explain an earlier approach.
                 if(trace.crossing<0&&(currentTarget-trace.target).Length>1e-6)shifted=true;
-                trace.Observe(position,currentTarget,now);
+                // A rotated 1.5 px displacement can round just outside the
+                // circle at a distant origin. Use the bounded projection
+                // error only in this observer, never for flight planning.
+                trace.ObserveSample(position,currentTarget,now,null,trace.pixelError);
+                if(!trace.usable||hasPose&&now==last)return;
+                var before=lastTarget-anchor;
+                var after=currentTarget-position;
+                // The radius stays fixed at 5% of the takeoff distance.
+                // Require a sampled entry and continued proximity up to
+                // landing. A coarse jump can retain the original clock only.
+                if(trace.Radius(after.Length)>.05||!CameraTimeline.WithinGap(now,last,FineSampleGap))relative=null;
+                else if(hasPose&&trace.Radius(before.Length)>.05&&now-last>SensoryTrace.TimeTolerance){
+                    var change=new NearChange(last-trace.start,now-trace.start,before,after,
+                        position-anchor,currentTarget-lastTarget,now-last);
+                    if(change.To>change.From&&change.Closing>0&&SensoryTrace.Finite(change.Closing)&&
+                        SensoryTrace.Finite(change.Anchor)&&SensoryTrace.Finite(change.Goal))relative=change;
+                }
                 hasPose=true;lastTarget=currentTarget;
             }
-            internal double? TakeNear(Point finalTarget,double now,string currentSession){
+            internal double? TakeNear(Point finalTarget,double now,string currentSession,out NearChange? measured){
                 bool ok=shifted&&trace.crossing>0&&trace.CanFinish(now)&&currentSession==session&&
-                    (finalTarget-trace.target).Length<=1.5&&(finalTarget-lastTarget).Length<=1e-6&&
+                    (finalTarget-trace.target).Length<=1.5+trace.pixelError&&(finalTarget-lastTarget).Length<=1e-6&&
                     (trace.actual-finalTarget).Length<=2+trace.pixelError;
+                measured=ok&&CameraTimeline.WithinGap(now,trace.last,FineSampleGap)&&
+                    trace.Radius((finalTarget-trace.actual).Length)<=.05?relative:null;
                 trace.usable=false;
                 return ok?(double?)trace.crossing:null;
             }

@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Ende des Abstands bewegte sich?
+
+Die bisherige Zeitmessung bezog sich auf einen Kreis um den ursprünglichen Landepunkt. Verschiebt sich der Ast, kann der Kreis zurückbleiben. Die [neue Messung](src/FlightTiming.cs) erfasst zusätzlich das letzte Messpaar, bei dem der Bezugspunkt der Füße von außen in den Kreis um den aktualisierten Landepunkt gelangte. Beide Radien betragen 5 % der ursprünglichen Flugstrecke.
+
+In [120 getrennten Beispielen](tests/RelativeApproachChecks.cs) schrumpfte der Abstand in 25 ms um 1,25 Pixel. Jede Zeile umfasst 24 Kombinationen aus Richtung, Maßstab und Zeitursprung. Positive Beiträge verkleinern den Abstand, negative vergrößern ihn.
+
+| Projizierter Fußbezugspunkt (px/s) | Landepunkt (px/s) | Mittlere Annäherung (px/s) |
+|---:|---:|---:|
+| −10 | +60 | 50 |
+| 0 | +50 | 50 |
+| +30 | +20 | 50 |
+| +70 | −20 | 50 |
+| +110 | −60 | 50 |
+
+Bei einer Kurve addieren wir die beiden Vektoren vom Bezugspunkt der Füße zum Landepunkt und teilen durch die Summe ihrer Längen. Wir bilden das Skalarprodukt dieses Vektors mit der Verschiebung der Füße und mit der negativen Verschiebung des Landepunkts. Nach Division durch die Zeit ergibt die Summe beider Beiträge die gemessene Abstandsabnahme pro Sekunde. Der Verlauf zwischen den Bildern und der Zeitpunkt des Zehenkontakts bleiben offen.
+
+**Ein anderes Messintervall.** Bei [120 simulierten Anflügen](tests/ReturnedRailChecks.cs) ließen sich 72 kleine Verschiebungen vergleichen. In zwei spiegelbildlichen Fällen ergab die alte Messung 1,59715 s. Relativ zum aktualisierten Punkt lag der Eintritt zwischen 1,600 und 1,625 s. In diesem Intervall stand der Landepunkt bereits still. In zwölf separaten diagonalen Beispielen führte ein weit entfernter Bildschirmursprung zu Rundungsfehlern an der Grenze von 1,5 px. Die Messung bleibt nun erhalten. Alle 48 tatsächlichen Überschreitungen auf 1,5000015 px wurden weiterhin verworfen.
+
+Die [Anzeige](src/CareReading.cs) zeigt nach bestätigter Landung das Intervall und beide Beiträge. Bei einer Messlücke über 180 ms während des Eintritts oder der Bestätigung entfällt die zusätzliche Anzeige. Die Werte beeinflussen weder die Flugsteuerung noch das Zeitgedächtnis. [Bhagavatula und Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) untersuchten Rosenköpfchen bei der Landung auf einer schwingenden Stange. Die Pixelgrenzen und simulierten Geschwindigkeiten sind für Graupapageien nicht kalibriert.
+
 ## Warum bei der Landung jeder zweite Kontakt ausfiel
 
 Ein schmaler Streifen der Kontur des anderen Vogels passte in die Lücke zwischen Schädel und Schnabel. Beim ersten Fußkontakt verwarf die [Kollisionsberechnung](src/RoomTravel.cs) die getrennten Umrisse. Das gemeinsame Rechteck füllte die Lücke, schob den Körper zur Seite und unterbrach den Kontakt. Dadurch galten wieder die einzelnen Umrisse. Dieser Wechsel wiederholte sich, obwohl beide Posen stillstanden.

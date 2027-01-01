@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Mesafe hangi uçtan kapandı?
+
+Önceki ölçüm, ilk iniş noktasının çevresindeki daireye giriş zamanını veriyordu. Dal kayınca bu daire geride kalabiliyor. [Yeni ölçüm](src/FlightTiming.cs) ayrıca ayakların referans noktasının güncel iniş noktasını çevreleyen daireye en son hangi iki gözlem arasında girdiğini kaydediyor. İki dairenin de yarıçapı başlangıçtaki uçuş mesafesinin %5’i.
+
+[Ayrı geometride 120 örnekte](tests/RelativeApproachChecks.cs) mesafe 25 milisaniyede 1,25 piksel azaldı. Her satır 24 farklı yön, ölçek ve saat başlangıcı birleşimini kapsıyor. Pozitif katkı aralığı daraltıyor, negatif katkı genişletiyor.
+
+| Ayak izdüşümünün payı (piksel/sn) | İniş noktasının payı (piksel/sn) | Ortalama yaklaşma (piksel/sn) |
+|---:|---:|---:|
+| −10 | +60 | 50 |
+| 0 | +50 | 50 |
+| +30 | +20 | 50 |
+| +70 | −20 | 50 |
+| +110 | −60 | 50 |
+
+Dönüşte ayak referansından iniş noktasına uzanan iki gözlem vektörünü topluyor, uzunluklarının toplamına bölüyoruz. Bu vektörle ayakların yer değiştirmesinin ve iniş noktasının ters işaretli yer değiştirmesinin ayrı ayrı skaler çarpımını alıyoruz. Süreye böldüğümüzde iki katkının toplamı saniye başına ölçülen mesafe azalmasını veriyor. İki kare arasındaki yol ve parmakların dala değdiği an belirsiz kalıyor.
+
+**Farklı bir ölçüm aralığı.** [120 sanal yaklaşmada](tests/ReturnedRailChecks.cs) 72 küçük kaymayı karşılaştırabildik. Birbirinin ayna görüntüsü olan iki durumda ilk hedefe göre giriş zamanı 1,59715 saniyeydi. Güncel noktaya göre giriş ise 1,600 ile 1,625 saniye arasındaydı. Bu aralıkta iniş noktası çoktan durmuştu, katkısı sıfırdı. Ayrı bir hesapta ekranın koordinat başlangıcından uzaktaki 12 çapraz örnekte 1,5 piksel sınırındaki yuvarlama hatası yüzünden ölçüm kayboluyordu. Artık bu ölçümler korunuyor. Sınırın gerçekten aşıldığı 1,5000015 piksellik 48 örnek yine reddedildi.
+
+[Panel](src/CareReading.cs) iniş doğrulandıktan sonra zaman aralığını ve iki katkıyı gösteriyor. Giriş veya doğrulama sırasında ölçüm arası 180 ms’yi aşarsa ek bilgi gösterilmiyor. Değerler uçuş kontrolüne veya zamanlama belleğine aktarılmıyor. [Bhagavatula ve Biewener](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneğe konan pembe yüzlü cennet papağanlarını inceledi. Piksel sınırları ve sanal hızlar Afrika grisi için doğrulanmış değerler değil.
+
 ## Konarken her iki kareden birinde temas neden kesiliyordu
 
 Diğer kuşun dış çizgisindeki dar bir şerit, başla gaga arasındaki boşluğa sığıyordu. Ayaklar dala ilk değdiğinde [çarpışma hesabı](src/RoomTravel.cs) bu ayrı yüzeyleri tek bir dikdörtgende birleştiriyordu. Dikdörtgen boşluğu doldurunca gövde yana itiliyor, temas kesiliyordu. Temas kesilince ayrı yüzeyler geri geliyordu. İki kuşun duruşu da sabitken bu döngü tekrarlanıyordu.

@@ -25,6 +25,8 @@ namespace Tunek
             var original=goal;
             var prior=new Point();
             double nearSpeed=0,reportSpeed=0,entry=0,localSpeed=0,exact=0;
+            double relativeFrame=0,relativeSpeed=0;
+            var priorGoal=goal;
             int chord=0;
             bool continued=false;
             var seed=b.Seed;var decision=b.Mind.Intention;
@@ -46,6 +48,14 @@ namespace Tunek
                         (pos-OnPath(goal,AirProgress(phase))).Length>1e-7)
                         throw new Exception("Invalid revised route");
                 }
+                // Observe both distances directly. These reports precede
+                // the near boundary, so the endpoint is still in the
+                // crossing frame even though it moved earlier in flight.
+                double gap=(pos-goal).Length,oldGap=(prior-priorGoal).Length;
+                if(oldGap>40&&gap<=40){
+                    relativeFrame=age;relativeSpeed=40*(oldGap-gap);
+                }
+                priorGoal=goal;
                 // Independent bisection on the projected chord through the
                 // original 5% boundary, not the new distance to the perch.
                 if((prior-original).Length>40&&(pos-original).Length<=40){
@@ -80,6 +90,13 @@ namespace Tunek
             }
             ObserveShiftedTrace(goal,2.06,false);
             Touchdown=true;EndShiftedTrace(2.08);
+            if(LastShiftedNear.HasValue!=LastRelativeApproach.HasValue)throw new Exception("Missing relative approach");
+            if(LastRelativeApproach.HasValue){
+                var match=LastRelativeApproach.Value;
+                if(Math.Abs(match.To-relativeFrame)>1e-10||Math.Abs(match.From-relativeFrame+.025)>1e-10||
+                    Math.Abs(match.Closing-relativeSpeed)>1e-8||Math.Abs(match.Anchor-relativeSpeed)>1e-8||
+                    Math.Abs(match.Goal)>1e-8)throw new Exception("Retimed support displacement");
+            }
             if(b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||b.Target!=Place.Suluk||
                 b.Room.ApproachRemaining(2.08)!=null||b.Room.TouchdownRemaining(2.08)!=null)
                 throw new Exception("Passive reading changed the route");
@@ -5049,6 +5066,7 @@ namespace Tunek
                 "Kesintisiz izdüşümde üç nokta girişi daha iyi ölçüyor, çeyrek pikselde sık örnekleme hız hatasını artırabiliyor");
         }
         static void RevisedTimingChecks(){
+            RelativeApproachChecks();
             GateSamplingChecks();
             var rows=RevisedTimingRows();
             int retained=0,outside=0,crossed=0,discarded=0,passive=0;
@@ -5088,6 +5106,7 @@ namespace Tunek
             foreach(RoomTravel.ShiftCase mode in Enum.GetValues(typeof(RoomTravel.ShiftCase))){
                 var bird=Fresh();
                 double? sample=bird.Room.ShiftedObservation(mode);
+                if(bird.Room.LastRelativeApproach.HasValue)throw new Exception("Coarse or interrupted relative trace");
                 if(mode!=RoomTravel.ShiftCase.Observed){
                     if(sample.HasValue)throw new Exception("Unexpected shifted sample "+mode);
                     rejected++;continue;
@@ -5096,8 +5115,8 @@ namespace Tunek
                 var stamp=new DateTime(2026,1,1);
                 Func<bool,string> read=fresh=>CareReading.Read(bird,stamp,new CareSignals(),fresh,false,stamp,0,false,false,stamp,0).FootDetail;
                 string detail=read(true);
-                if(!detail.Contains("Son uçuşta dal yer değiştirdi")||detail!=read(true)||
-                    read(false).Contains("Son uçuşta dal yer değiştirdi"))
+                if(!detail.Contains("Son uçuşta iniş noktası değişti")||detail!=read(true)||
+                    read(false).Contains("Son uçuşta iniş noktası değişti"))
                     throw new Exception("Shifted panel");
                 bird.Room.Reset();
                 if(bird.Room.LastShiftedNear.HasValue)throw new Exception("Shifted reset");

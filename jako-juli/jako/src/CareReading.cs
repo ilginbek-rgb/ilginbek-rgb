@@ -158,9 +158,18 @@ namespace Tunek
                     "\nDiğer tünek · Dal uçlarının iki ölçümü arasındaki en büyük eksen farkı {0:0.000} piksel · Ölçüm yaşı {1} ms",
                     exact.Value.MaxAxisDifference,now-exact.Value.SampledMs);
             }
-            if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Room.LastShiftedNear.HasValue)
-                r.FootDetail+=string.Format(Tr,"\nSon uçuşta dal yer değiştirdi · İlk hedefe uzaklığın %5’e inmesi {0:0.000} sn sürdü."+
-                    "\nBu ölçüm ayakların dala temas anını göstermez.",b.Room.LastShiftedNear.Value);
+            if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Room.LastShiftedNear.HasValue){
+                r.FootDetail+=string.Format(Tr,"\nSon uçuşta iniş noktası değişti · İlk hedefe uzaklığın %5’e inmesi {0:0.000} sn sürdü.",
+                    b.Room.LastShiftedNear.Value);
+                if(b.Room.LastRelativeApproach.HasValue){
+                    var approach=b.Room.LastRelativeApproach.Value;
+                    r.FootDetail+=string.Format(Tr,
+                        "\nGüncel iniş noktasına göre son %5’e giriş · {0:0.000}–{1:0.000} sn"+
+                        "\nAralıkta ortalama yaklaşma {2:0.0} piksel/sn · Ayak izdüşümünün payı {3:+0.0;-0.0;0} · İniş noktasının payı {4:+0.0;-0.0;0}",
+                        approach.From,approach.To,approach.Closing,approach.Anchor,approach.Goal);
+                }
+                r.FootDetail+="\nBu ölçüm ayakların dala temas anını göstermez.";
+            }
             if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Action==Act.Ucuyor){
                 if(b.Room.AdjustedCrossing)
                     r.FootDetail+="\nGeçiş sırasında açıklık değişti. Uçuş yüksekliği aynı iniş noktası için yeniden hesaplandı.";

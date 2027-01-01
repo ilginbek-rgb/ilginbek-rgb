@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A gap can close from either end
+
+A projected gap shrank at 50 pixels per second. In one replay the foot reference stayed still. In another it moved away at 10 pixels per second. [Separating the two contributions](research.md#which-end-of-the-gap-moved) showed how the landing point made up the difference. This observation leaves the route and the bird’s choices intact.
+
 ## 1 January 2027 · The second rise
 
 The water balance looked identical for the first 48 milliseconds after a simulated flight. [Following both feet through recovery](biology.md#two-feet-recovering-at-different-times) revealed two separate rises in the difference on ten of twenty routes. Splitting the same energy deficit equally between the feet removed the second rise while preserving the final balance.

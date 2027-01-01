@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wer nähert sich wem?
+
+Der Abstand im Bild schrumpfte um 50 Pixel pro Sekunde. Einmal blieb der Bezugspunkt der Füße stehen, ein anderes Mal entfernte er sich um 10 Pixel pro Sekunde. Die [getrennte Messung](research.de.md#welches-ende-des-abstands-bewegte-sich) zeigte, wie viel der Landepunkt beitrug. Die Beobachtung verändert weder den Flugweg noch die Entscheidungen des Vogels.
+
 ## 1. Januar 2027 · Der zweite Anstieg
 
 In den ersten 48 Millisekunden nach einem simulierten Flug sahen beide Wasserbilanzen gleich aus. Als wir [die Erholung beider Füße weiterverfolgten](biology.de.md#zwei-füße-mit-unterschiedlicher-erholungszeit), stieg die Differenz auf zehn von zwanzig Strecken zweimal über null. Verteilten wir dasselbe Energiedefizit gleichmäßig auf beide Füße, verschwand der zweite Anstieg. Der Endwert blieb gleich.
