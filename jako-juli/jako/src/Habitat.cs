@@ -158,7 +158,7 @@ namespace Tunek
             var home=new Rect(Scene.PointToScreen(mesh.TopLeft),Scene.PointToScreen(mesh.BottomRight));
             var pieces=Scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(Scene.PointToScreen(p.TopLeft),Scene.PointToScreen(p.BottomRight))).ToArray();
             Scene.MeasureFlightLayout(s.Room,home,feet,pieces,scale);
-            var delta=s.Room.Position(s,home,head);
+            var delta=Scene.PlaceBody(s,home,head);
             BirdOffset=new Vector(Math.Round(delta.X),Math.Round(delta.Y));
             var moved=home;moved.Offset(BirdOffset);moved.Inflate(2,2);
             flightView=FlightBounds(house,moved,flightView);

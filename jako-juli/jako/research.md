@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A shorter slide on the home branch
+
+A wing rectangle arrived while both feet were planted. A nearby grip was clear, but moving the whole torso along the slope would take the bill through the wing. The [contact solver](src/RoomTravel.cs) used to slide the bird much farther until rounding put the torso back at its original height.
+
+In [36 paired layouts](tests/ShiftedSoleChecks.cs) we compared that calculation with one that lets the two legs absorb the change in height. Six placements changed, all in one direction at a camera elevation of 13°. Each column below shows the horizontal displacement in physical screen pixels for the same three wing positions.
+
+| Display scale | Rigid placement | With both legs checked first |
+|---|---|---|
+| 1× | 180, 180, 180 | 26, 51, 67 |
+| 2× | 381, 381, 381 | 52, 102, 134 |
+
+The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks for obstacles. It samples leg reach and opposing toe contact at one-pixel intervals and checks both fitted legs and claw vertices at the destination before accepting the shorter shift. Only the final joint angles reach the existing sensory circuit. The trial supplies no pressure measurement.
+
+In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
+
 ## Large changes and frequent changes
 
 After a sound, stress and fatigue sometimes rise together sharply. On most other occasions one rises a little and the other falls a little. Which pattern should the panel describe?
@@ -154,7 +169,7 @@ In [36 simulated layouts](tests/ShiftedSoleChecks.cs), we checked the same corre
 
 The [rig](src/Plumage.cs) applies both legs together. On a [separate grid of 250 poses](tests/BarkReachChecks.cs), it accepted 234. In 11 only one leg reached, and in five a claw extended past the cut end. [Blocking just one foot](tests/BarkPlacementChecks.cs) also kept both legs in their original pose. The visible and shared meshes use the same joint transforms.
 
-A fitted stance supplies no pressure measurement. The [six long sideways shifts](#a-long-slide-on-a-curved-branch) still occur. These checks cover standing geometry. Flight and landing in a live session remain unverified.
+A fitted stance supplies no pressure measurement. The [six long shifts](#a-long-slide-on-a-curved-branch) persisted when we fitted the feet only after placement. These checks cover standing geometry. Flight and landing in a live session remain unverified.
 
 ## Can the neck alone clear the wing?
 
@@ -167,11 +182,11 @@ In the [six long shifts](#a-long-slide-on-a-curved-branch), even a lower bound o
 
 We held the projected wing and the orientation of the head fixed. For the crown and bill separately, the [calculation](src/HeadContact.cs) starts from the unloaded head. Along each straight section, the distances to the contact boundaries vary linearly. We check the ends and every point where two distances exchange order. The largest of the separate requirements is a lower bound because the head and bill must clear the wing together. Passing this test alone cannot establish that a path is possible. [512 geometries](tests/NeckAfferentChecks.cs) also checked the bound against fixed positions, reversed travel and subdivided sections.
 
-In all six [simulated scenes](tests/ShiftedSoleChecks.cs) the applied offset was 0.03437 model units upwards. Over 75 ms the [neck circuit](biology.md#a-signal-from-the-neck) recorded five arrivals and one relay pulse in each scene. The larger hypothetical offsets never entered the circuit. How the legs and trunk could share the displacement remains open. The solver still allows the long slide.
+In all six [simulated scenes](tests/ShiftedSoleChecks.cs) the applied offset was 0.03437 model units upwards. Over 75 ms the [neck circuit](biology.md#a-signal-from-the-neck) recorded five arrivals and one relay pulse in each scene. The larger hypothetical offsets never entered the circuit. We then [checked both legs before placement](#a-shorter-slide-on-the-home-branch).
 
 ## A long slide on a curved branch
 
-The [perch solver](src/RoomTravel.cs) can move a planted body sideways to clear a persistent wing rectangle. We replayed [36 synthetic layouts](tests/ShiftedSoleChecks.cs) with the projected body and the normal neck contact calculation. We varied the camera elevation, display scale, direction and how far the wing extended. We checked the position one horizontal pixel closer to the original grip on the same side.
+In the original calculation, the [perch solver](src/RoomTravel.cs) can move a planted body sideways to clear a persistent wing rectangle. We replayed [36 synthetic layouts](tests/ShiftedSoleChecks.cs) with the projected body and the normal neck contact calculation. We varied the camera elevation, display scale, direction and how far the wing extended. We checked the position one horizontal pixel closer to the original grip on the same side.
 
 | What happened at that closer position? | Cases |
 |---|---:|
@@ -183,7 +198,7 @@ All six came from one direction at 13° elevation. The correction reached **180 
 
 The [path comparison](src/RailTrace.cs) holds the neck and wing fixed and checks every segment of the branch profile. It uses [separate outlines for crown and bill](src/HeadContact.cs). The [leg calculation](src/LegProjection.cs) found no extra leg crossings between clear endpoints in these 36 straight translations. A [separate narrow strip](tests/LegProjectionChecks.cs) did catch a leg only in the middle.
 
-These are possible paths in a screen projection. We did not observe a live flight or measure pressure. The panel reports the difference without changing the route, grip or decisions. A remaining question is how much passive neck movement the curved path would require within the existing joint limits.
+These are possible paths in a screen projection. We did not observe a live flight or measure pressure. The panel reports the difference without changing the route, grip or decisions. We later checked [the neck limit](#can-the-neck-alone-clear-the-wing).
 
 ## When the detector stays quiet
 

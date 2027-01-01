@@ -23,6 +23,9 @@ namespace Tunek
             var obstacle=new Rect(anchor+new Vector(47,-60),new Size(15,120));
             var blocked=new[]{obstacle};var open=new Rect[0];
             Func<Rect[],LegProjection> sample=boxes=>LegProjection.Create(motion,boxes,anchor,right,up);
+            Check(rig.FitBark(motion,offset,sample(open),false)&&
+                !rig.FitBark(motion,offset,sample(blocked),false)&&read().SequenceEqual(original),
+                "İki bacağın erişim kontrolü tek başına eklemleri değiştirmiyor");
             if(sample(blocked).Read(rig,motion,new Vector(),offset).Legs!=2||
                 rig.FitBark(motion,offset,sample(blocked))||!read().SequenceEqual(original))
                 throw new Exception("One blocked foot must reject both changes");

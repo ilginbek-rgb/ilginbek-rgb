@@ -218,7 +218,7 @@ namespace Tunek
         // Stage both articulated legs in world coordinates. Use exactly
         // the matrices tested against the obstacles for both visible and
         // full geometry. The bird root already supplies the translation.
-        internal bool FitBark(BirdMotion pose,Vector3D shift,LegProjection projection){
+        internal bool FitBark(BirdMotion pose,Vector3D shift,LegProjection projection,bool install=true){
             if(projection==null||LegsFlexed)return false;
             var reach=BarkReach.Estimate(pose,shift);
             if(!reach.HasValue||reach.Value.Opposed!=2)return false;
@@ -245,7 +245,7 @@ namespace Tunek
                 legs[i].Update(f,hip,pose.Yaw,new Vector3D(),stage);
             }
             if(!outside||count!=fittedBones.Length||!projection.Clear)return false;
-            for(int i=0;i<2;i++)legs[i].ApplyHome(fittedBones,i*LegRig.Bones);
+            if(install)for(int i=0;i<2;i++)legs[i].ApplyHome(fittedBones,i*LegRig.Bones);
             return true;
         }
         internal double? HockAngle(int side){return legs[side].Angle;}

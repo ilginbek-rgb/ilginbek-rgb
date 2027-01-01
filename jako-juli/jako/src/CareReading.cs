@@ -572,6 +572,7 @@ namespace Tunek
                     kind==RoomTravel.RailSurfaceKind.Nest?"yuva":"diğer yüzey");
             }
             string geometry="";
+            if(shift.Level)geometry+="\nGövde yüksekliği korundu. İki bacağın dala erişimi yerleşimden önce kontrol edildi.";
             if(shift.Inset.HasValue){
                 var areas=new System.Collections.Generic.List<string>();
                 var inset=shift.Inset.Value;

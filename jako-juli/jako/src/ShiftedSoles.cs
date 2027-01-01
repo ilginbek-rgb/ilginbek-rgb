@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Windows;
 using System.Windows.Media.Media3D;
 
 namespace Tunek
@@ -66,10 +67,49 @@ namespace Tunek
 
     internal sealed partial class RoomTravel
     {
+        // A rigid torso following the slope can drive the bill into a
+        // passing wing. At the nearest free grip on each side, check whether
+        // the two legs can instead take up the height difference. This is
+        // a static contact correction, never an airborne path or a step.
+        bool LevelSupport(Bird b,BirdMotion pose,Plumage rig,Rect[] regions,Rect[] solids,HeadContour head,
+            Vector from,Vector rigid,Vector exact){
+            if(Abroad||Travelling||b.Paused||b.Moving||!b.Vitals.Alive||gripShift!=0&&gripHeight==0||
+                pose==null||rig==null||rig.LegsFlexed||Peer==null||head==null||head.Peer!=Peer||
+                plantedPeer==null||regions.Length!=BodyProjection.PartCount||from.Y==rigid.Y||
+                !screenRight.HasValue||!screenUp.HasValue)return false;
+            var level=new Vector(rigid.X,from.Y);
+            if(level.LengthSquared<4||Overlap(regions,level,solids,head)||
+                Overlap(regions,exact,solids,head)||HitsFixture(regions,level,from)||
+                CrossesSolid(regions,from,level,solids)||CrossesSolid(regions,from,level,localFixtures))return false;
+            bool wing=false;
+            foreach(var solid in solids){
+                if(!Peer.IsBodyPart(solid)||head.Intersects(solid,from))continue;
+                if(RailTrace.Pass(head,solid,from,level)!=RailTrace.Region.None)return false;
+                if(Peer.WingEnvelope(solid)&&!head.Intersects(solid,rigid)&&
+                    RailTrace.Pass(head,solid,from,rigid)!=RailTrace.Region.None)wing=true;
+            }
+            if(!wing)return false;
+            var right=screenRight.Value;var up=screenUp.Value;
+            var barriers=localFixtures==null?solids:solids.Concat(localFixtures).ToArray();
+            var projection=LegProjection.Create(pose,barriers,homeFeet,right,up);
+            if(!rig.FitBark(pose,right*level.X-up*level.Y,projection,false))return false;
+            // Screen samples bound the spacing of the reach checks only.
+            // No intermediate bone transforms or pressure readings are installed.
+            int steps=(int)Math.Abs(level.X-from.X);
+            for(int i=0;i<steps;i++){
+                var reach=BarkReach.Estimate(pose,right*(from.X+(level.X-from.X)*i/steps)-up*from.Y);
+                if(!reach.HasValue||reach.Value.Opposed!=2)return false;
+            }
+            return true;
+        }
+
         // Post-placement geometry only. Retain the solver's grip, body
         // transform, collision history and missing pressure observation.
         internal bool FitHomeLegs(Bird b,BirdMotion pose,Vector3D rendered,Plumage rig){
-            if(Abroad||Travelling||Blocked||CanReachHome||gripShift==0||uncertainWingLoad||
+            // A new, unconfirmed wing can touch the trunk while both legs
+            // still clear it. Retest the already levelled grip against that
+            // packet too. Uncertainty continues to suppress pressure.
+            if(Abroad||Travelling||Blocked||CanReachHome||gripShift==0||uncertainWingLoad&&gripHeight==0||
                 rail==null||b.Moving||b.Paused||!b.Vitals.Alive||rig.LegsFlexed||
                 !screenRight.HasValue||!screenUp.HasValue||lastPartsAt!=b.ObservationTime)return false;
             var expected=screenRight.Value*Math.Round(displayed.X)-screenUp.Value*Math.Round(displayed.Y);

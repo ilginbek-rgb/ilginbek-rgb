@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · İki ayağın altındaki eğim
+
+Ekranda kanatla gövde örtüşünce dalın eğimi küçük bir düzeltmeyi uzun bir kaymaya dönüştürebiliyordu. [İki bacağın erişimini önceden hesaplayınca](research.tr.md#kendi-dalında-daha-kısa-kayma) benzetimdeki altı uzun kaymanın tümü kısaldı. Diğer otuz konum aynı kaldı. Bu incelemede kuş zaten daldaydı. Uçarken dala nasıl konduğu ayrı bir soru.
+
 ## 1 Ocak 2027 · En güçlü değişim seyrek olabilir
 
 Stres ve yorgunluktaki birkaç büyük değişim, zıt yöndeki pek çok küçük değişimi gölgeleyebiliyor. [Bir simülasyonda](research.tr.md#büyük-değişim-ve-sık-görülen-değişim) aynı 770 karşılaşmada sonraki sonucu sıklığa göre 576, büyüklüğe göre 194 kez doğru tahmin ettik. Olasılıklar eşitken duyumu bilmek genel bir avantaj sağlamadı.

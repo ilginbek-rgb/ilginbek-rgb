@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The bend under both feet
+
+When a wing pressed into the projected body, the slope of the branch could turn a small correction into a long slide. [Checking both legs first](research.md#a-shorter-slide-on-the-home-branch) shortened all six large shifts in the simulation. The other thirty positions stayed the same. This covers a bird already on the branch. A landing is a separate question.
+
 ## 1 January 2027 · The strongest change can be unusual
 
 A few large shifts in stress and fatigue can obscure many smaller shifts in the opposite direction. [In one simulation](research.md#large-changes-and-frequent-changes), frequency matched the next outcome 576 times and magnitude 194 times on the same 770 occasions. With equal odds, the cue offered no overall advantage.

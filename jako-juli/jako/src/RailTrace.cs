@@ -12,7 +12,7 @@ namespace Tunek
         internal Region Shorter,Direct,Curved;
         internal double DirectBound,CurvedBound,Limit;
 
-        static Region Pass(HeadContour head,Rect box,Vector a,Vector b){
+        internal static Region Pass(HeadContour head,Rect box,Vector a,Vector b){
             var start=a+head.Yield;var end=b+head.Yield;
             var mask=Region.None;
             if(head.Beak.Sweeps(box,start,end))mask|=Region.Bill;

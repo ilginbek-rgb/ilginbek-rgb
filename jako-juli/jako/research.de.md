@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Kürzeres Rutschen auf dem eigenen Ast
+
+Ein Flügelrechteck traf auf den Körper, während beide Füße auf dem Ast standen. Ein naher Griff war frei, doch auf dem geraden Weg dorthin hätte die Neigung des Astes den Schnabel in den Flügel geführt. Die [Kontaktberechnung](src/RoomTravel.cs) verschob den Vogel bisher so weit, bis der Rumpf nach dem Runden wieder auf der ursprünglichen Höhe lag.
+
+In [36 paarweise geprüften Anordnungen](tests/ShiftedSoleChecks.cs) verglichen wir diese Rechnung mit einer Variante, bei der beide Beine den Höhenunterschied ausgleichen können. Sechs Positionen änderten sich, alle in einer Richtung bei 13° Kamerahöhenwinkel. Die Werte zeigen den seitlichen Versatz in physischen Bildschirmpixeln für dieselben drei Flügelpositionen.
+
+| Skalierung | Starre Verschiebung | Mit vorheriger Prüfung beider Beine |
+|---|---|---|
+| 1× | 180, 180, 180 | 26, 51, 67 |
+| 2× | 381, 381, 381 | 52, 102, 134 |
+
+Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hindernisse am Ziel und auf dem Weg. Sie prüft in Abständen von einem Pixel, ob beide Beine den Ast erreichen und die Zehen von beiden Seiten anliegen können. Am Ziel werden beide Beine und die Eckpunkte der Krallen vorab geprüft. Nur die endgültigen Gelenkwinkel erreichen den sensorischen Schaltkreis. Die Vorprüfung liefert keinen Druckmesswert.
+
+In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
+
 ## Große und häufige Veränderungen
 
 Nach einem Geräusch steigen Stress und Müdigkeit manchmal gemeinsam stark an. Meistens steigt jedoch ein Wert leicht und der andere sinkt leicht. Welches Muster soll die Anzeige beschreiben?
@@ -154,7 +169,7 @@ In [36 simulierten Anordnungen](tests/ShiftedSoleChecks.cs) prüften wir dieselb
 
 Das [Gelenkmodell](src/Plumage.cs) übernimmt beide Beine gemeinsam. Von [250 weiteren Haltungen](tests/BarkReachChecks.cs) passten 234. In elf Fällen reichte nur ein Bein bis zum Ast, in fünf ragte eine Kralle über das Astende hinaus. Auch wenn [nur ein Fuß blockiert war](tests/BarkPlacementChecks.cs), blieben beide Beine in ihrer ursprünglichen Haltung. Die sichtbare und die geteilte Geometrie nutzen dieselben Gelenktransformationen.
 
-Aus der angepassten Haltung folgt kein Druckmesswert. Die sechs langen seitlichen Verschiebungen treten weiterhin auf. Die Prüfung betrifft den Stand. Flug und Landung im laufenden Betrieb bleiben ungeprüft.
+Aus der angepassten Haltung folgt kein Druckmesswert. Bei der nachträglichen Anpassung blieben die sechs langen Verschiebungen bestehen. Die Prüfung betrifft den Stand. Flug und Landung im laufenden Betrieb bleiben ungeprüft.
 
 ## Reicht der Hals allein aus?
 
@@ -167,11 +182,11 @@ Bei den [sechs langen Verschiebungen](#ein-langer-rutsch-auf-einem-gebogenen-ast
 
 Flügelprojektion und Kopforientierung bleiben fest. Die [Berechnung](src/HeadContact.cs) geht für Scheitel und Schnabel getrennt vom unbelasteten Kopf aus. Auf jedem geraden Teilstück ändern sich die Abstände zu den Kontaktgrenzen linear. Wir prüfen die Enden und alle Stellen, an denen zwei Abstände ihre Reihenfolge tauschen. Der größere der beiden Einzelwerte liefert eine Untergrenze, denn Kopf und Schnabel müssen gleichzeitig frei bleiben. Ein Wert innerhalb der Grenze garantiert noch keinen freien Weg. [512 Geometrien](tests/NeckAfferentChecks.cs) prüften das Ergebnis zusätzlich mit festen Positionen, umgekehrter Richtung und unterteilten Strecken.
 
-In allen sechs [simulierten Szenen](tests/ShiftedSoleChecks.cs) betrug die angewandte Verschiebung 0,03437 Modelleinheiten nach oben. Der [sensorische Schaltkreis für den Hals](biology.de.md#ein-signal-aus-dem-hals) verzeichnete in 75 ms je fünf ankommende Impulse und einen Impuls der Schaltzelle. Die größeren hypothetischen Werte flossen nicht ein. Offen bleibt, wie Beine und Rumpf die Verschiebung mittragen könnten. Das lange Rutschen ist weiterhin möglich.
+In allen sechs [simulierten Szenen](tests/ShiftedSoleChecks.cs) betrug die angewandte Verschiebung 0,03437 Modelleinheiten nach oben. Der [sensorische Schaltkreis für den Hals](biology.de.md#ein-signal-aus-dem-hals) verzeichnete in 75 ms je fünf ankommende Impulse und einen Impuls der Schaltzelle. Die größeren hypothetischen Werte flossen nicht ein. Anschließend [prüften wir die Beine vor der Platzierung](#kürzeres-rutschen-auf-dem-eigenen-ast).
 
 ## Ein langer Rutsch auf einem gebogenen Ast
 
-Die [Kontaktberechnung](src/RoomTravel.cs) kann einen sitzenden Vogel seitlich versetzen, wenn das Rechteck eines fremden Flügels ihn wiederholt überdeckt. Für [36 künstliche Anordnungen](tests/ShiftedSoleChecks.cs) nutzten wir den projizierten Körper und die übliche Berechnung der Halsbelastung. Wir variierten Kamerahöhenwinkel, Skalierung, Richtung und Flügelreichweite. Auf derselben Seite prüften wir die Stelle, die dem ursprünglichen Griff horizontal einen Pixel näher lag.
+Die ursprüngliche [Kontaktberechnung](src/RoomTravel.cs) kann einen sitzenden Vogel seitlich versetzen, wenn das Rechteck eines fremden Flügels ihn wiederholt überdeckt. Für [36 künstliche Anordnungen](tests/ShiftedSoleChecks.cs) nutzten wir den projizierten Körper und die übliche Berechnung der Halsbelastung. Wir variierten Kamerahöhenwinkel, Skalierung, Richtung und Flügelreichweite. Auf derselben Seite prüften wir die Stelle, die dem ursprünglichen Griff horizontal einen Pixel näher lag.
 
 | Was geschah an dieser näheren Stelle? | Fälle |
 |---|---:|
@@ -183,7 +198,7 @@ Alle sechs Fälle traten in einer Richtung bei 13° auf. Die Verschiebung betrug
 
 Der [Wegvergleich](src/RailTrace.cs) hält Hals und Flügel fest und prüft jedes Teilstück am Ast mit [getrennten Umrissen von Scheitel und Schnabel](src/HeadContact.cs). Die [Beinprojektion](src/LegProjection.cs) fand auf den 36 geraden Wegen keine zusätzlichen Überschneidungen zwischen freien Endpunkten. Ein [schmaler Teststreifen](tests/LegProjectionChecks.cs) erfasste ein Bein nur dazwischen.
 
-Es sind mögliche Wege in der Bildschirmprojektion. Wir haben dabei weder einen Flug im laufenden Programm beobachtet noch Druck gemessen. Die Anzeige lässt Wegwahl, Griff und Entscheidungen unverändert. Offen bleibt, wie weit der Hals innerhalb der vorhandenen Gelenkgrenzen auf dem gebogenen Weg passiv nachgeben müsste.
+Es sind mögliche Wege in der Bildschirmprojektion. Wir haben dabei weder einen Flug im laufenden Programm beobachtet noch Druck gemessen. Die Anzeige lässt Wegwahl, Griff und Entscheidungen unverändert. Anschließend untersuchten wir die Grenzen der passiven Halsbewegung.
 
 ## Wenn der Detektor stumm bleibt
 

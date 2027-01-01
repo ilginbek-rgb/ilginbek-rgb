@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kendi dalında daha kısa kayma
+
+İki ayak da daldayken diğer kuşun kanadını temsil eden dikdörtgen gövdeyle örtüştü. Yakında boş bir tutuş noktası vardı. Ancak gövde dalın eğimine göre yer değiştirince gaga yolda kanat sınırının içine giriyordu. [Temas hesabı](src/RoomTravel.cs) daha önce kuşu, piksel yuvarlamasından sonra gövde yeniden aynı yüksekliğe gelene kadar yana kaydırıyordu.
+
+[36 yapay düzenin](tests/ShiftedSoleChecks.cs) her birinde bu hesabı iki bacağın yükseklik farkını karşılayabildiği yeni hesapla karşılaştırdık. Yalnızca altı konum değişti. Altısı da 13° kamera açısında ve aynı yöndeydi. Tablodaki sayılar aynı üç kanat konumunda yatay kaymayı fiziksel ekran pikseliyle gösteriyor.
+
+| Ekran ölçeği | Bacaklar sabitken | İki bacağın erişimi önceden denetlendiğinde |
+|---|---|---|
+| 1× | 180, 180, 180 | 26, 51, 67 |
+| 2× | 381, 381, 381 | 52, 102, 134 |
+
+[Ek denetim](src/ShiftedSoles.cs) hem yol üzerindeki hem de son konumdaki engelleri hesaba katıyor. Birer piksel arayla iki bacağın dala yetişip yetişmediğini ve parmakların dala iki yandan temas edip edemeyeceğini hesaplıyor. Kısa kaymayı kabul etmeden önce yeni konumdaki iki bacağı ve tırnakların köşe noktalarını da denetliyor. Mevcut duyu devresine yalnızca son eklem açıları gidiyor. Ön hesap basınç ölçümü üretmiyor.
+
+İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
+
 ## Büyük değişim ve sık görülen değişim
 
 Bir sesin ardından stres ve yorgunluk bazen birlikte çok yükseliyor. Çoğu karşılaşmada ise biri biraz artarken diğeri biraz azalıyor. Panel hangisini göstermeli?
@@ -154,7 +169,7 @@ Gövde yana kaydığında iki ayak da dal düzmüş gibi onunla birlikte taşın
 
 [Eklem modeli](src/Plumage.cs) iki bacağı birlikte güncelliyor. [Ayrı bir kümedeki 250 duruşun](tests/BarkReachChecks.cs) 234’ünde uyarlama uygulandı. 11’inde tek bacak dala yetişti, beşinde bir tırnak dalın ucunu aştı. [Yalnız bir ayağın önüne engel koyduğumuzda](tests/BarkPlacementChecks.cs) da iki bacak ilk duruşunu korudu. Ekrandaki ve paylaşılan 3B modeldeki eklem konumları aynı.
 
-Uyarlanmış duruş bir basınç ölçümü üretmiyor. Altı uzun yana kayma sürüyor. Bu denetimler dalda sabit duruşu kapsıyor. Canlı oturumdaki uçuş ve iniş henüz doğrulanmadı.
+Uyarlanmış duruş bir basınç ölçümü üretmiyor. Ayakları yalnızca kayma bittikten sonra uyarladığımızda altı uzun kayma devam etti. Bu denetimler dalda sabit duruşu kapsıyor. Canlı oturumdaki uçuş ve iniş henüz doğrulanmadı.
 
 ## Boynun esnemesi tek başına yeter mi?
 
@@ -167,11 +182,11 @@ Uyarlanmış duruş bir basınç ölçümü üretmiyor. Altı uzun yana kayma s�
 
 Kanadın izdüşümünü ve başın yönünü sabit tuttuk. [Hesap](src/HeadContact.cs), başın üstü ve gaga için ayrı ayrı yüksüz duruştan başlıyor. Her düz parçada temas sınırlarına olan uzaklıklar doğrusal değişiyor. Parçanın uçlarını ve iki uzaklığın sıralamasının değiştiği her noktayı kontrol ediyoruz. Baş ve gaganın aynı anda açıkta kalması gerektiğinden iki ayrı sonucun büyüğü bir alt sınır veriyor. Bu değerin model sınırında kalması tek başına yolun açık olduğunu kanıtlamıyor. [512 geometride](tests/NeckAfferentChecks.cs) sabit konumlar, ters yön ve bölünmüş yollarla hesabı ayrıca kontrol ettik.
 
-[Altı yapay sahnenin](tests/ShiftedSoleChecks.cs) her birinde başa uygulanan kayma yukarı doğru 0,03437 model birimiydi. [Boyun devresinde](biology.tr.md#boyundan-gelen-sinyal) 75 ms içinde beş atım sinapslara ulaştı, aktarma hücresi bir kez ateşledi. Daha büyük varsayımsal değerler devreye girmedi. Bacakların ve gövdenin bu yer değiştirmeyi nasıl paylaşabileceği açık bir soru. Uzun kayma hâlâ mümkün.
+[Altı yapay sahnenin](tests/ShiftedSoleChecks.cs) her birinde başa uygulanan kayma yukarı doğru 0,03437 model birimiydi. [Boyun devresinde](biology.tr.md#boyundan-gelen-sinyal) 75 ms içinde beş atım sinapslara ulaştı, aktarma hücresi bir kez ateşledi. Daha büyük varsayımsal değerler devreye girmedi. Sonraki çalışmada [bacakların erişimini yerleşimden önce denetledik](#kendi-dalında-daha-kısa-kayma).
 
 ## Eğri dalda uzun bir kayma
 
-Diğer kuşun kanat sınırı üst üste birkaç ölçümde gövdeyle örtüştüğünde [temas hesabı](src/RoomTravel.cs) dalda duran kuşu yana kaydırabiliyor. [36 yapay düzende](tests/ShiftedSoleChecks.cs) gövdenin ekrana yansıyan biçimini ve uygulamadaki boyun esnemesi hesabını kullandık. Kamera açısını, ekran ölçeğini, yönü ve kanadın uzanma mesafesini değiştirdik. Her seferinde aynı yönde, ilk tutuşa yatayda bir piksel daha yakın konumu inceledik.
+İlk hesapta diğer kuşun kanat sınırı üst üste birkaç ölçümde gövdeyle örtüştüğünde [temas hesabı](src/RoomTravel.cs) dalda duran kuşu yana kaydırabiliyor. [36 yapay düzende](tests/ShiftedSoleChecks.cs) gövdenin ekrana yansıyan biçimini ve uygulamadaki boyun esnemesi hesabını kullandık. Kamera açısını, ekran ölçeğini, yönü ve kanadın uzanma mesafesini değiştirdik. Her seferinde aynı yönde, ilk tutuşa yatayda bir piksel daha yakın konumu inceledik.
 
 | Bir piksel daha yakın konumda ne oldu? | Örnek |
 |---|---:|
@@ -183,7 +198,7 @@ Altı örneğin hepsi aynı yönde ve 13° kamera açısında ortaya çıktı. K
 
 [Yol karşılaştırması](src/RailTrace.cs) boynu ve kanadı sabit tutarak dalın her parçasında [baş ve gaga sınırlarını ayrı ayrı](src/HeadContact.cs) inceliyor. [Bacakların izdüşümünde](src/LegProjection.cs) bu 36 düz kaymada yalnızca ara konumda ortaya çıkan ek bir örtüşme bulmadık. [Ayrı bir kontroldeki ince şerit](tests/LegProjectionChecks.cs) ise bacaklardan biriyle yalnızca arada örtüştü.
 
-Bunlar ekran üzerinde hesaplanan olası yollar. Canlı oturumda uçuş gözlemlemedik veya basınç ölçmedik. Panelin bu farkı göstermesi rotayı, tutuşu ya da kararları değiştirmiyor. Sıradaki soru, mevcut eklem sınırları içinde dalın eğrisini izlemek için boynun ne kadar esnemesi gerekeceği.
+Bunlar ekran üzerinde hesaplanan olası yollar. Canlı oturumda uçuş gözlemlemedik veya basınç ölçmedik. Panelin bu farkı göstermesi rotayı, tutuşu ya da kararları değiştirmiyor. Ardından boynun ne kadar esneyebileceğini inceledik.
 
 ## Algılayıcı bir nesne bildirmediğinde
 

@@ -170,15 +170,71 @@ namespace Tunek
             Check(cases==9&&after>both&&stillDeep<deep&&separateDeep==0&&separateBoth>both,
                 "Aynı ekran konumunda derinlik ile taban geometrisi ayrı ölçülüyor · "+sign+" × "+scale);
             ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale,false);
-            ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale,true);
+            // Both arms start with their own cervical clock and see the
+            // same sequence, including the frames after the wing leaves.
+            Func<AviaryScene> fresh=()=>{
+                var test=new AviaryScene();
+                test.Measure(size);test.Arrange(new Rect(size));test.UpdateLayout();
+                return test;
+            };
+            var rigid=ProjectedShiftChecks(fresh(),anchor,folded,spread,sign,scale,true);
+            var flex=ProjectedShiftChecks(fresh(),anchor,folded,spread,sign,scale,true,true);
+            Check(flex.Zip(rigid,(a,b)=>a!=b).Count(d=>d)==(sign>0?3:0),
+                "Aynı dokuz sahnede yalnız uzun kaymalar değişiyor · "+sign+" × "+scale);
+            if(sign>0)AdvancingWingChecks(fresh(),anchor,folded,spread,scale);
         }
 
-        static void ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
-            Func<int,int,NeighbourHabitat> spread,int sign,int scale,bool fitHead){
+        static void AdvancingWingChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
+            Func<int,int,NeighbourHabitat> spread,int scale){
+            scene.SetCamera(new Point3D(0,1.27,0),6.32,0,13);
+            var b=Fresh();b.Action=Act.Dinleniyor;b.Station=b.Target=Place.Tunek;
+            var room=b.Room;At(b,100);scene.Pose(b);
+            var origin=scene.GroundBelowFeet();var rig=StandingRig(scene);
+            var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
+            room.SetRail(rail,null);
+            var seed=b.Seed;var decision=b.Mind.Intention;
+            for(int frame=0;frame<14;frame++){
+                At(b,100+frame*.025);
+                int extent=frame<5?38:frame<8?62:78;
+                room.UpdatePeer(frame>=11?null:frame<2?folded:spread(frame*500,extent));
+                scene.Pose(b,current=>{
+                    var head=scene.FitHead(current,anchor-(Vector)origin*scale,scale,anchor);
+                    var regions=scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(
+                        anchor+(p.TopLeft-origin)*scale,anchor+(p.BottomRight-origin)*scale)).ToArray();
+                    var bounds=regions.Aggregate(Rect.Empty,Rect.Union);
+                    scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
+                    var delta=scene.PlaceBody(current,bounds,head);
+                    var shown=new Vector(Math.Round(delta.X),Math.Round(delta.Y));
+                    if(room.Blocked||shown!=new Vector((frame<3?0:frame<6?-26:-51)*scale,0))
+                        throw new Exception("Repeated obstruction lost the previous support height");
+                    scene.ComposeLocal(shown/scale);
+                });
+                scene.SenseFeathers(b);
+                if(frame<3)continue;
+                // In particular, frame 5 has an unconfirmed wing at the
+                // trunk. Do not lose the old fit or infer a new load.
+                VerifyBarkPose(scene,rig);
+                var change=room.RecentRailShift(b.ObservationTime).Value;
+                if(!change.Level||change.Sequence!=(frame<6?1:2)||!change.Geometry.Value.Fitted||
+                    StandingClawDepth(rig)>0||b.Attention.Soles.Current(b.ObservationTime)||
+                    b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
+                    throw new Exception("Unstable support or inferred pressure after a second contact");
+            }
+            room.Reset();room.SetRail(rail,null);Vector held;
+            Check(room.StationaryGrip(anchor,out held)&&held==new Vector(),
+                "İlerleyen kanat sınırında iki kayma, aradaki kare ve kanat ayrıldıktan sonraki tutuş · × "+scale);
+        }
+
+        static Vector[] ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
+            Func<int,int,NeighbourHabitat> spread,int sign,int scale,bool fitHead,bool articulated=false){
+            var offsets=new Vector[9];
             int shifts=0,eligible=0,held=0,shown=0,wood=0,stale=0,paired=0,between=0;
             int placed=0,inside=0;double before=0,after=0;
             var rig=StandingRig(scene);
-            foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
+            // Advance past 75 ms only on the last layout. Rewinding the
+            // timestamps cannot rewind an integrated cervical pose.
+            var views=fitHead&&sign>0?new[]{21.0,29,13}:new[]{13.0,21,29};
+            foreach(double angle in views)foreach(int jump in new[]{38,62,78}){
                 scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
                 scene.ComposeLocal(new Vector());
                 var b=Fresh();b.Action=Act.Dinleniyor;b.Station=b.Target=Place.Tunek;
@@ -187,20 +243,26 @@ namespace Tunek
                 var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
                 room.SetRail(rail,null);
                 var seed=b.Seed;var decision=b.Mind.Intention;
-                // The neck integrates against the scene's monotonic clock.
-                // Advance beyond the original 75 ms only at the end of each run.
-                int frames=fitHead&&angle==29&&jump==78?6:4;
+                bool bowed=fitHead&&sign>0&&angle==13;
+                bool level=articulated&&bowed;
+                int frames=fitHead&&angle==views.Last()&&jump==78?(bowed?8:6):4;
                 double originalA=0,originalB=0;
                 for(int frame=0;frame<frames;frame++){
                     At(b,100+frame*.025);
-                    room.UpdatePeer(frame>=4?null:frame<2?folded:spread(frame*500,jump));
+                    room.UpdatePeer(frame>=(bowed?6:4)?null:frame<2?folded:spread(frame*500,jump));
                     scene.Pose(b,current=>{
                         var head=fitHead?scene.FitHead(current,anchor-(Vector)origin*scale,scale,anchor):null;
                         var regions=scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(
                             anchor+(p.TopLeft-origin)*scale,anchor+(p.BottomRight-origin)*scale)).ToArray();
                         var bounds=regions.Aggregate(Rect.Empty,Rect.Union);
                         scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
-                        var delta=room.Position(current,bounds,head);
+                        var delta=articulated?scene.PlaceBody(current,bounds,head):room.Position(current,bounds,head);
+                        if(bowed&&frame>3){
+                            Vector next;
+                            if(room.Blocked||!room.StationaryGrip(anchor,out next)||next!=offsets[shifts-1]||
+                                new Vector(Math.Round(delta.X),Math.Round(delta.Y))!=next)
+                                throw new Exception("Lost the level correction on a later frame");
+                        }
                         scene.ComposeLocal(new Vector(Math.Round(delta.X),Math.Round(delta.Y))/scale);
                         if(frame==3){
                             originalA=HockSpanAngle(rig,0);originalB=HockSpanAngle(rig,1);
@@ -233,14 +295,24 @@ namespace Tunek
                         eligible++;
                         var v=pair.Value.Silhouette.Value;
                         var change=shift.Value;
+                        offsets[shifts-1]=change.ResolvedPixels;
                         if(!pair.Value.Fitted||b.Attention.Soles.Current(b.ObservationTime)||
                             !CareReading.RailShiftLine(change,b.ObservationTime).Contains("dala uyarlandı"))
                             throw new Exception("Displayed grip or inferred pressure");
                         var tr=change.Trace.GetValueOrDefault();
                         // At 13 degrees, the loaded beak grazes the wing.
                         // A longer chord clears it once vertical rounding changes.
-                        bool bowed=fitHead&&sign>0&&angle==13;
-                        if(bowed){
+                        if(change.Level!=level)throw new Exception("Unexpected support mode");
+                        if(level){
+                            var expected=new Vector(-(jump==38?26:jump==62?51:67)*scale,0);
+                            if(change.ResolvedPixels!=expected||change.RetainedPixels!=new Vector()||
+                                change.Inset!=RoomTravel.RailArea.Head||change.InsetSweep||
+                                !change.Trace.HasValue||tr.Direct!=RailTrace.Region.None||
+                                !CareReading.RailShiftLine(change,b.ObservationTime).Contains("Gövde yüksekliği korundu"))
+                                throw new Exception("Expected a shorter, clear path with a level trunk");
+                            Console.WriteLine("    Level x{0} jump {1} X {2} direct {3} curved {4}",
+                                scale,jump,change.ResolvedPixels.X,tr.Direct,tr.Curved);
+                        }else if(bowed){
                             if(change.Inset!=RoomTravel.RailArea.None||!change.InsetSweep||
                                 change.ResolvedPixels.X!=(scale==1?-180:-381)||change.ResolvedPixels.Y!=0||
                                 tr.Shorter!=RailTrace.Region.Bill||tr.Direct!=RailTrace.Region.None||
@@ -272,7 +344,8 @@ namespace Tunek
                         if(v.Shown.Legs!=0)shown++;
                         if(v.OnWood.Legs!=0)wood++;
                         if(v.Between!=0)between++;
-                        if(jump==78?!(bowed?v.ClearTail>.918&&v.ClearTail<.924:v.ClearTail>.786&&v.ClearTail<.801):v.ClearTail.HasValue)
+                        if(jump==78?!(level?v.ClearTail>.781&&v.ClearTail<.782:
+                            bowed?v.ClearTail>.918&&v.ClearTail<.924:v.ClearTail>.786&&v.ClearTail<.801):v.ClearTail.HasValue)
                             throw new Exception("Projected leg exit");
                         if(v.ClearTail.HasValue)Console.WriteLine("    WPF clear fraction {0} x{1} angle {2} · {3:F6}",
                             sign,scale,angle,v.ClearTail.Value);
@@ -300,6 +373,7 @@ namespace Tunek
                 sign,scale,shifts,eligible,held,shown,wood,between);
             Check(shifts==9&&eligible==9&&held==3&&shown==0&&wood==0&&between==0,
                 "WPF gövdesinde sonradan gelen engel önceki ayak geometrisine karışmıyor · "+sign+" × "+scale);
+            return offsets;
         }
     }
 }

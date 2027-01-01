@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Die Biegung unter den Füßen
+
+Als sich Flügel und Körper auf dem Bildschirm überdeckten, konnte die Neigung des Astes aus einer kleinen Korrektur einen langen Rutsch machen. [Die Vorprüfung beider Beine](research.de.md#kürzeres-rutschen-auf-dem-eigenen-ast) verkürzte alle sechs großen Verschiebungen in der Simulation. Die übrigen dreißig Positionen blieben gleich. Dabei saß der Vogel bereits auf dem Ast. Die Landung bleibt gesondert zu untersuchen.
+
 ## 1. Januar 2027 · Die stärkste Veränderung kann selten sein
 
 Wenige große Veränderungen bei Stress und Müdigkeit können viele kleine gegenläufige Veränderungen überdecken. [In einer Simulation](research.de.md#große-und-häufige-veränderungen) traf die Häufigkeit in denselben 770 Fällen das nächste Ergebnis 576 Mal, die Stärke 194 Mal. Bei gleichen Chancen brachte der Reiz insgesamt keinen Vorteil.

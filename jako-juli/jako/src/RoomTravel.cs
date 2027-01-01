@@ -296,7 +296,10 @@ namespace Tunek
         // the same occupied location on every frame.
         Point[] rail;
         Rect[] localFixtures;
-        double gripShift;
+        double gripShift,gripHeight;
+        Vector GripOffset(Point[] line,double x,double weight=1){
+            return OnRail(line,x+gripShift*weight)-OnRail(line,x)+new Vector(0,gripHeight*weight);
+        }
         NeighbourHabitat plantedPeer;
         Point plantedAt;
         // Freeze the overlap on this body, not the entire remote wing. A
@@ -450,7 +453,7 @@ namespace Tunek
             var line=SupportLine();
             if(line==null||line[line.Length-1].X<=line[0].X)return false;
             double x=feet.X+restOffset.X;
-            var hold=restOffset+(OnRail(line,x+(shiftedInTransit?0:gripShift))-OnRail(line,x));
+            var hold=restOffset+GripOffset(line,x,shiftedInTransit?0:1);
             shift=new Vector(Math.Round(hold.X),Math.Round(hold.Y));
             return true;
         }
@@ -557,7 +560,7 @@ namespace Tunek
             internal bool AfterWing;
             internal RailSurfaceKind Surfaces;
             internal RailArea? Inset;
-            internal bool InsetSweep;
+            internal bool InsetSweep,Level;
             internal RailTrace? Trace;
             internal NeighbourHabitat.BowlKind PeerBowls;
             internal long Sequence;
@@ -570,9 +573,10 @@ namespace Tunek
             double age=now-lastRailShift.Value.At;
             return age>=0&&age<=120?lastRailShift:null;
         }
-        bool Supported(Bird bird,Rect[] regions,Rect[] solids,ref Vector desired,HeadContour head,out bool pending){
+        bool Supported(Bird bird,Rect[] regions,Rect[] solids,ref Vector desired,HeadContour head,
+            BirdMotion pose,Plumage rig,out bool pending){
             pending=false;
-            if(shiftedInTransit&&!bird.Moving){gripShift=0;shiftedInTransit=false;}
+            if(shiftedInTransit&&!bird.Moving){gripShift=gripHeight=0;shiftedInTransit=false;}
             var line=SupportLine();if(line==null)return false;
             double left=line[0].X,right=line[line.Length-1].X;
             if(right<=left)return false;
@@ -581,13 +585,13 @@ namespace Tunek
                     shiftedInTransit=true;
                     double weight=1-AviaryGeometry.Smooth(0,1,(bird.Elapsed+bird.ObservedFraction)/Math.Max(1,bird.Duration));
                     double x=homeFeet.X+desired.X;
-                    desired+=OnRail(line,x+gripShift*weight)-OnRail(line,x);
+                    desired+=GripOffset(line,x,weight);
                 }
                 return false;
             }
             var start=homeFeet+desired;
             var initial=OnRail(line,start.X);
-            var keep=desired+OnRail(line,start.X+gripShift)-initial;
+            var keep=desired+GripOffset(line,start.X);
             var shown=new Vector(Math.Round(keep.X),Math.Round(keep.Y));
             var constraints=solids;
             if(Peer!=null&&AtOtherWater&&bird.DrinkingAway&&Rim!=null&&!Rim.Hit&&(displayed-keep).Length<.01)
@@ -613,10 +617,16 @@ namespace Tunek
                         !Abroad&&HitsFixture(regions,rounded))continue;
                     // The initial grip has no travel segment. A sweep only
                     // exists once a previous body position has been observed.
+                    double height=0;
                     if(!previous.IsEmpty&&(CrossesSolid(regions,shown,rounded,solids)||
                         !Abroad&&CrossesSolid(regions,shown,rounded,localFixtures))){
-                        if(side<0)leftSweep=distance;else rightSweep=distance;
-                        continue;
+                        bool first=side<0?leftSweep==0:rightSweep==0;
+                        if(!first||!LevelSupport(bird,pose,rig,regions,solids,head,shown,rounded,new Vector(shift.X,keep.Y))){
+                            if(side<0)leftSweep=distance;else rightSweep=distance;
+                            continue;
+                        }
+                        height=keep.Y-shift.Y;
+                        shift.Y=keep.Y;rounded.Y=shown.Y;
                     }
                     if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8){
                         NeighbourHabitat.BowlKind bowls;
@@ -636,11 +646,11 @@ namespace Tunek
                                 trace=RailTrace.Compare(head,constraints,line,centre,x,shown,pixel,rounded);
                         }
                         lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,
-                            RetainedPixels=shown,ResolvedPixels=rounded,Inset=inset,Trace=trace,
+                            RetainedPixels=shown,ResolvedPixels=rounded,Inset=inset,Trace=trace,Level=height!=0,
                             InsetSweep=inset.HasValue&&(side<0?leftSweep:rightSweep)==distance-1,
                             AfterWing=uncertainWingLoad,Surfaces=surfaces,PeerBowls=bowls,Sequence=++shiftSequence};
                     }
-                    gripShift=x-start.X;desired=shift;return true;
+                    gripShift=x-start.X;gripHeight=height;desired=shift;return true;
                 }
             }
             // A completely obstructed rail cannot provide another contact.
@@ -1853,7 +1863,7 @@ namespace Tunek
             movement.RestGrip=fraction;movement.GoalGrip=null;movement.Active=-1;movement.Motor.Pending=null;
             b.Attention.Flock.InterruptApproach();
             homeFeet=contact;homeBody=previous;parts=previousParts;hasTail=hasTrunk=false;
-            gripShift=0;loadedRailX=null;shiftedInTransit=false;displayed=restOffset=new Vector();Blocked=false;
+            gripShift=gripHeight=0;loadedRailX=null;shiftedInTransit=false;displayed=restOffset=new Vector();Blocked=false;
             return true;
         }
         internal void Recover(Bird b){
@@ -3112,7 +3122,7 @@ namespace Tunek
             var shift=restOffset;
             if(gripShift!=0&&rail!=null&&rail.Length>=2){
                 double weight=1-AviaryGeometry.Smooth(0,1,LegProgress(bird));
-                shift+=OnRail(rail,x+shift.X+gripShift*weight)-OnRail(rail,x+shift.X);
+                shift+=GripOffset(rail,x+shift.X,weight);
             }
             return shift;
         }
@@ -4518,11 +4528,11 @@ namespace Tunek
             // On our own branch TravelLearning.Arrive has already moved
             // the pose origin to the chosen grip. Do not shift it twice.
             LandBalance(Touchdown&&!Blocked);
-            Abroad=outbound;restOffset=outbound?to:new Vector();Travelling=false;contact=null;gripShift=0;pendingSupportX=0;
+            Abroad=outbound;restOffset=outbound?to:new Vector();Travelling=false;contact=null;gripShift=gripHeight=0;pendingSupportX=0;
             launchSupport=null;if(!Abroad)supportSession=null;
             bool retry=recovering;recovering=false;return retry;
         }
-        internal Vector Position(Bird bird,Rect home,HeadContour head=null){
+        internal Vector Position(Bird bird,Rect home,HeadContour head=null,BirdMotion pose=null,Plumage rig=null){
             // Read the same loaded geometry as the pose, before replacing
             // the preceding grip and contact patches with this frame's.
             var balance=SampleBalance(bird.ObservationTime,bird);
@@ -4556,7 +4566,7 @@ namespace Tunek
             var solids=Solids(onRail).ToArray();
             bool pending;
             bool sameGrip=continuous&&plantedPeer!=null&&!uncertainWingLoad&&homeFeet+displayed==plantedAt;
-            bool held=Supported(bird,regions,solids,ref desired,head,out pending);
+            bool held=Supported(bird,regions,solids,ref desired,head,continuous?pose:null,rig,out pending);
             uncertainWingLoad=pending;
             if(pending&&Peer!=plantedPeer){
                 var old=heldWing;heldWing=nextWing;nextWing=old;
@@ -4609,7 +4619,7 @@ namespace Tunek
                 if(Blocked&&SettleGrip(bird,regions,solids,desired-deflection)){
                     Blocked=false;ClearLoad();
                 }
-                if(Travelling||bird.Moving&&bird.Elapsed+bird.ObservedFraction>=bird.Duration-.05)gripShift=0;
+                if(Travelling||bird.Moving&&bird.Elapsed+bird.ObservedFraction>=bird.Duration-.05)gripShift=gripHeight=0;
             }
             if(contact!=null){
                 // The solver only corrects the residual error after damping.
@@ -4693,7 +4703,7 @@ namespace Tunek
             projectedRise=worldHeightPerPixel=null;
             ContactSample=null;measuredSupport=default(BranchReport);pendingSupportX=0;
             supportSpring=default(SupportSpring);
-            rail=null;localFixtures=null;gripShift=0;parts=previousParts=null;intended=null;Sights=new PerchSight[0];Nest=Peer=null;peerSamples.Clear();routeEffort=new RouteEffort();contact=null;timing=null;reachTrace=null;reach=null;supportSession=null;Seen=previous=homeBody=Rect.Empty;Abroad=Travelling=Blocked=recovering=Touchdown=false;restOffset=displayed=new Vector();Array.Clear(measured,0,measured.Length);
+            rail=null;localFixtures=null;gripShift=gripHeight=0;parts=previousParts=null;intended=null;Sights=new PerchSight[0];Nest=Peer=null;peerSamples.Clear();routeEffort=new RouteEffort();contact=null;timing=null;reachTrace=null;reach=null;supportSession=null;Seen=previous=homeBody=Rect.Empty;Abroad=Travelling=Blocked=recovering=Touchdown=false;restOffset=displayed=new Vector();Array.Clear(measured,0,measured.Length);
         }
     }
 }

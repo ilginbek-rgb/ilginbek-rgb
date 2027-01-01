@@ -126,6 +126,11 @@ namespace Tunek
             furniture.UpdatePlaced(s,motion,bird.SceneHook,localPosition.OffsetX,fitted);
             poseAt=t;poseOwner=s.Id;
         }
+        internal Vector PlaceBody(Bird s,Rect home,HeadContour head){
+            // Only this composition owns the posed legs. Never cache the
+            // rig or use an earlier frame to certify a new contact.
+            return s.Room.Position(s,home,head,motion,bird);
+        }
         internal HeadContour FitHead(Bird s,Point origin,double scale,Point feet){
             neckPeer=null;
             Vector grip;
