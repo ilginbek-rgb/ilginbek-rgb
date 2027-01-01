@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hareketli dalın iki ölçüm arasındaki hızı
+
+Dal, parmak yastığına aynı anda ve aynı noktada iki farklı hızla ulaşabilir. [200 yapay hareket çiftinde](tests/SkinBalanceChecks.cs) dal durgun başladı, sürenin yarısında yastığa değdi ve aynı son derinlikte durdu. İlk temas hızı birinde diğerinin beş katıydı. Hareketi ortak başlangıç ölçümünden sonra ayrı bir dal kesitinde değiştirdik. Kuşlara bu yolları seçtirmedik veya uçurmadık.
+
+Her derinlik ölçümü bir sonraki örneğe kadar geçerli kaldı. Referans hesapta her milisaniyede bir ölçüm aldık. Hareket sırasında alınan üç ölçüm iki yol için de aynı girdiyi verdi. **200 çiftin 186’sında** her iki yolun enerji maliyeti de düşük tahmin edildi. Son çeyreğin başına yakın bir ek ölçüm, ortalama mutlak hatayı 0,01945’ten 0,00749 J/kg’a düşürdü. 400 yolun 355’inde hata azaldı, 44’ünde aynı kaldı, birinde arttı.
+
+| Milisaniyelik ölçümlerin karşılaştırması | Çift sayısı |
+|---|---:|
+| Hızlı temas daha çok enerji gerektirdi | 159 |
+| Maliyet aynı kaldı | 38 |
+| Hızlı temas daha az enerji gerektirdi | 3 |
+
+**Su dengesindeki sıralama değişebiliyor.** Gönderilen, ulaşan ve aktarılan atımları 250 ms boyunca saydık. Her iki tarafta enerji deposu başlangıçta doluydu. Kalan enerji açığının kapanmasını ve gecikmeli buharlaşmayı hesaba katınca yedi çiftte iki yolun su dengeleri arasındaki fark yön değiştirdi. Bu son hesap yalnız sayılan olayları kapsıyor. Daha sonra gelebilecek sinyalleri içermiyor. Seçilen varsayımlarda eklenen her 1 J/kg metabolik enerji, depolanan ısıyı 0,625 J/kg artırdı ve su dengesini 0,0625 mg/kg düşürdü.
+
+Karşılaştırma için enerji deposunun dolum hızını koruyup ek suyun anında buharlaştığını varsaydık. Yedi çiftin birinde sıralama yine değişti. Gözlem bittiğinde enerji açığı hâlâ kapanmamış olabiliyor.
+
+[Ayrı hesapta](src/HeatWaterBalance.cs) enerji deposunun dolum verimini %75, solunum yanıtının zaman sabitini 40 ms aldık. [Sinapslardaki yerel enerji kaynağı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ile [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı sistemlerde ve ölçeklerde incelendi. Buradaki maliyet ve gecikme değerleri model varsayımları. Afrika grisinde bunlara karşılık gelen ölçümler elimizde yok.
+
+**Temas kontrolü.** Yuvarlama nedeniyle 5.043 tam teğet noktasının 1.641’i ahşabın çok az içinde görünüyordu. [Deri duyusu](src/PadOnset.cs) artık yastık yarıçapının 10⁻¹⁴’üne kadar olan örtüşmeleri yok sayıyor. Aynı noktaların tümünde yarıçapın 10⁻¹²’si kadar yer değiştirmeyi algıladı. [20 ayrı uçuş simülasyonunda](tests/HockReturnChecks.cs) deri kanalları 1,55–1,80 saniye arasında 34–77 atım gönderdi. Bacak sinyallerini aynı zaman aralığında eklerken temel enerji giderini bir kez saydık. Basınç ve hareket modelleri değişmedi.
+
 ## Ayak yük almadan önce
 
 [Uçuş modelinde](research.tr.md#yükü-önce-hangi-ayak-alıyor) iki saniyelik bir uçuşta ayakların yük almaya başlaması arasında 44 ms var. Parmak yastıkları dalın yüzeyine ne zaman ulaşıyor? [20 yapay yerel rotada](tests/PadOnsetChecks.cs) birer milisaniye arayla baktığımızda iki ayağın ilk örtüşme ölçümleri arasında **17–41 ms** vardı. İki ayakta da ilk örtüşme, yükün ilk kez ölçülmesinden önce görüldü.

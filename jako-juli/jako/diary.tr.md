@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Aynı noktada beş kat farklı hız
+
+Dalın parmağa ilk temas hızı bir yolda diğerinin beş katıydı. Üç derinlik ölçümü ise birebir aynıydı. [Dördüncü ölçüm](biology.tr.md#hareketli-dalın-iki-ölçüm-arasındaki-hızı) 400 yapay yaklaşmanın 355’inde enerji tahminini iyileştirdi. Birinde hatayı artırdı. Tam teğet noktalarını hafif örtüşme gibi gösteren yuvarlama hatasını da düzelttik.
+
 ## 1 Ocak 2027 · Ortalamaların sakladığı ilişki
 
 Yapay örneklerde stres ve yorgunluk bazen birlikte arttı, bazen birlikte azaldı. [Jako’nun belleği aradaki ilişkiyi öğrendi](research.tr.md#stres-ve-yorgunluk-birlikte-değiştiğinde). Tek tek yönleri kestiremiyordu. Başka bir dizide aynı örüntüyü başlangıçtaki susuzluk açıklayınca panel duyuma özgü bir ilişki göstermedi. Daha küçük değişimlerde ise yön doğru kaldı ama tahmin edilen çarpım dört kat büyüktü.

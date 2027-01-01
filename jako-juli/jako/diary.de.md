@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Gleicher Berührpunkt bei fünffacher Geschwindigkeit
+
+Drei Tiefenwerte stimmten genau überein, obwohl sich der Ast beim Kontakt auf einer Bahn fünfmal schneller auf die Zehe zubewegte. [Eine vierte Messung](biology.de.md#ein-bewegter-ast-zwischen-zwei-messungen) verbesserte die Energieschätzung bei 355 von 400 simulierten Annäherungen. Einmal verschlechterte sie sich. Wir korrigierten auch einen Rundungsfehler, der bei exakter Berührung eine minimale Überlappung ergab.
+
 ## 1. Januar 2027 · Was die Mittelwerte verdeckten
 
 In zwei künstlichen Signalen stiegen Stress und Müdigkeit mal gemeinsam und sanken mal gemeinsam. [Jakos Gedächtnis erkannte den Zusammenhang](research.de.md#wenn-stress-und-müdigkeit-sich-gemeinsam-verändern), obwohl keine Einzelrichtung verlässlich vorhersehbar war. Als der anfängliche Durst das Muster erklärte, blieb die Anzeige leer. Bei kleineren Veränderungen stimmte das Vorzeichen, doch das geschätzte Produkt war viermal zu groß.

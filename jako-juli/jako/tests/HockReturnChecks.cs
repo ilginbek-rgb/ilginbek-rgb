@@ -135,6 +135,7 @@ namespace Tunek
             var sparse=new HockReturn();var joints=new[]{new HockAfferents(),new HockAfferents()};
             int n=0,leftOnly=0;double minimum=1,maximum=0;
             var totals=new[]{new PadTotals(),new PadTotals(),new PadTotals()};
+            long fewest=long.MaxValue,most=0;
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
@@ -145,6 +146,10 @@ namespace Tunek
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);b.Time+=3*n;
                     scene.Pose(b);scene.SenseFeathers(b);
+                    if(i==72){
+                        long count=SkinFlightBill(b);
+                        fewest=Math.Min(fewest,count);most=Math.Max(most,count);
+                    }
                     var soles=b.Attention.Soles;double a=0,z=0;
                     if(!soles.Current(b.ObservationTime))throw new Exception("No sole observation");
                     for(int pad=0;pad<3;pad++)for(int digit=0;digit<4;digit++){
@@ -168,6 +173,8 @@ namespace Tunek
                 replay.Mind.Travel.Motor.Launch(replay);
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
+            Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
+            Check(fewest>0&&most>fewest,"20 inişte deri ve eklem sinyallerinin enerji hesabı aynı 250 ms içinde kapanıyor");
             foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5}",
                 p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed);
             Check(totals[0].BothEarly>0&&totals[0].BothArrived>0&&totals[0].ClearOrder>totals[2].ClearOrder,

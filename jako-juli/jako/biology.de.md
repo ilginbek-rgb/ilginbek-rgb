@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein bewegter Ast zwischen zwei Messungen
+
+Zehenballen und Ast können sich zur gleichen Zeit am gleichen Ort mit unterschiedlicher Geschwindigkeit berühren. In [200 simulierten Paaren](tests/SkinBalanceChecks.cs) startete der Ast aus der Ruhe, erreichte den Ballen nach der halben Zeit und hielt bei derselben Endtiefe an. Beim ersten Kontakt war er auf einer Bahn fünfmal so schnell wie auf der anderen. Wir änderten die Bewegung nach dem gemeinsamen Ausgangswert in einem getrennten radialen Querschnitt. Kein Vogel wählte oder flog diese Bahnen.
+
+Jeder Tiefenwert galt bis zur nächsten Abtastung. Die Referenz erfasste jede Millisekunde. Drei Messungen während der Bewegung ergaben für beide Bahnen die gleiche Eingabe. In **186 von 200 Paaren** unterschätzten sie bei beiden die Energiekosten. Eine zusätzliche Messung nahe dem Beginn des letzten Viertels senkte den mittleren absoluten Fehler von 0,01945 auf 0,00749 J/kg. Bei 400 Bahnen half sie 355 Mal, änderte 44 Mal nichts und erhöhte einmal den Fehler.
+
+| Vergleich beider Messreihen im Millisekundentakt | Paare |
+|---|---:|
+| Schnellerer Kontakt kostete mehr Energie | 159 |
+| Gleiche Kosten | 38 |
+| Schnellerer Kontakt kostete weniger | 3 |
+
+**Die Reihenfolge der Wasserbilanzen kann sich umkehren.** Wir erfassten gesendete, eingetroffene und weitergegebene Impulse in einem Zeitfenster von 250 ms. Beide Seiten begannen mit vollem Speicher. Bei sieben Paaren wechselte die Differenz der Wasserbilanzen ihr Vorzeichen, als wir die ausstehende Auffüllung und Verdunstung einrechneten. Die Rechnung berücksichtigt nur bereits erfasste Ereignisse. Pro zusätzlichem J/kg Stoffwechselenergie stieg die gespeicherte Wärme unter den gewählten Annahmen um 0,625 J/kg und die Wasserbilanz sank um 0,0625 mg/kg.
+
+Im Kontrolllauf verdunstete das zusätzliche Wasser sofort. Die Speicher füllten sich im gleichen Tempo wie zuvor. Eine der sieben Umkehrungen blieb bestehen. Am Ende des Messfensters konnten die Speicher noch teilweise entleert sein.
+
+Die [getrennte Rechnung](src/HeatWaterBalance.cs) nimmt einen Wirkungsgrad von 75 % beim Auffüllen und eine Zeitkonstante von 40 ms für die Atmung an. [Untersuchungen zur lokalen Energieversorgung an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [zur Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen andere Systeme und Größenordnungen. Die Kosten und Verzögerungen hier sind Modellannahmen. Messwerte vom Graupapagei liegen uns dafür nicht vor.
+
+**Kontaktprüfung.** Durch Rundung lagen 1.641 von 5.043 exakten Berührpunkten knapp im Holz. Der [Hautsensor](src/PadOnset.cs) verwirft nun Überlappungen bis zu 10⁻¹⁴ eines Ballenradius. Verschiebungen um 10⁻¹² Radien erkannte er im gesamten Raster. In [20 getrennten Flugsimulationen](tests/HockReturnChecks.cs) sendeten die Hautkanäle zwischen 1,55 und 1,80 s jeweils 34 bis 77 Impulse. Beim Zusammenführen mit den Beinsignalen fiel der Grundumsatz nur einmal an. Druck und Bewegung blieben unverändert.
+
 ## Bevor der Fuß Gewicht trägt
 
 Im [Flugmodell](research.de.md#welcher-fuß-trägt-zuerst-gewicht) beginnt die Belastung der beiden Füße bei einem Flug von zwei Sekunden mit 44 ms Abstand. Wann erreichen die weichen Zehenballen im Modell das Holz? Auf [20 simulierten lokalen Strecken](tests/PadOnsetChecks.cs) lagen die ersten gemessenen Überschneidungen der Füße bei 1 ms Auflösung **17 bis 41 ms auseinander**. Bei beiden Füßen trat die Überschneidung vor dem ersten positiven Lastwert auf.

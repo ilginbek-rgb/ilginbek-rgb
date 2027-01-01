@@ -18,17 +18,42 @@ namespace Tunek
             if(end>=radius)return 0;
             if(end>0)mid.X=Math.Sign(mid.X)*PerchSurface.HalfLength;
             double gap=Math.Max(0,PerchSurface.RadialError(mid));
-            return Math.Max(0,1-Math.Sqrt(gap*gap+end*end)/radius);
+            // A surface point reconstructed through atan2 and the bark
+            // radius can lie a few ulps inside its exact tangent. Do not
+            // arm a contact interval on this rounding residue alone.
+            double overlap=1-Math.Sqrt(gap*gap+end*end)/radius;
+            return overlap<=1e-14?0:overlap;
         }
         struct Ending {
             double tissue,reference;
             internal double Held;
             internal StretchChannel Path;
             internal void Start(double level){tissue=reference=level;}
-            internal void Advance(long tick){
+            internal void Advance(long tick,ref Traffic counts){
+                long sent=Path.Sent,received=Path.Received,relayed=Path.Relayed;
                 PlantarAfferents.Deform(Held,ref tissue,ref reference,true);
                 Path.Advance(12*(tissue-reference),tick);
+                counts.Sent+=(byte)(Path.Sent-sent);
+                counts.Arrived+=(byte)(Path.Received-received);
+                counts.Relayed+=(byte)(Path.Relayed-relayed);
             }
+        }
+        // Per foot and millisecond, at most 36 sensory emissions, 36
+        // arrivals and 12 relay pulses. Never store positions here.
+        struct Traffic {
+            internal byte Sent,Arrived,Relayed;
+        }
+        const int Window=PlantarAfferents.WindowMs;
+        readonly Traffic[] history=new Traffic[2*Window];
+        internal bool CompleteAt(double now){
+            return now==at&&elapsed>=Window&&Math.Abs(now-origin-elapsed*Step)<=SensoryTrace.TimeTolerance;
+        }
+        internal PlantarAfferents.ReleaseWindow Tick(int index,int foot){
+            if(elapsed<Window||index<0||index>=Window||foot<0||foot>1)
+                throw new ArgumentOutOfRangeException();
+            var counts=history[2*((elapsed+index)%Window)+foot];
+            return new PlantarAfferents.ReleaseWindow{Emitted=counts.Sent,Arrivals=counts.Arrived,
+                RelayPulses=counts.Relayed};
         }
         internal struct Onset {
             internal double ClearAt,ObservedAt;
@@ -78,7 +103,13 @@ namespace Tunek
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
                 while(elapsed<end){
                     elapsed++;
-                    for(int i=0;i<Pads;i++)ends[i].Advance(elapsed);
+                    int slot=2*(int)((elapsed-1)%Window);
+                    for(int foot=0;foot<2;foot++){
+                        var counts=new Traffic();
+                        int first=foot*GripMemory.Pads;
+                        for(int i=first;i<first+GripMemory.Pads;i++)ends[i].Advance(elapsed,ref counts);
+                        history[slot+foot]=counts;
+                    }
                 }
                 prior=current;
             }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The same touch at five times the speed
+
+Three depth readings matched exactly, even though the branch approached a toe five times faster at contact on one path. [A fourth reading](biology.md#a-moving-branch-between-readings) brought the energy estimate closer in 355 of 400 simulated approaches. In one it made the estimate worse. We also corrected a rounding error that registered a slight overlap at exact tangency.
+
 ## 1 January 2027 · What the averages missed
 
 We hid a relationship in two synthetic signals. Stress and fatigue sometimes rose together and sometimes fell together. [Jako’s memory picked up the link](research.md#when-stress-and-fatigue-change-together) even when it could predict neither direction alone. Starting thirst could explain the same pattern in another run. The panel then stayed quiet. With smaller changes the memory got the sign right but overestimated the product fourfold.

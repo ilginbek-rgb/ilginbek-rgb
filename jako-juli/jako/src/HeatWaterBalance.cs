@@ -1599,12 +1599,50 @@ namespace Tunek
                     includeTail?new PlantarAfferents.FootTail(pads,path:path):null,allChannels,path,releaseJ);
             }
         }
+        // Offline comparison of one complete skin window, optionally with
+        // the two joint populations. Start full once, use one shared clock
+        // and one background flux. No nominal pressure is billed here.
+        internal static FootBalance SkinWindow(PadOnset pads,double now,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
+            SensoryReserve total,RespiratoryLag respiratory=null,HockAfferents left=null,HockAfferents right=null){
+            if(total==null)throw new ArgumentNullException("total");
+            if(pads==null||!pads.CompleteAt(now))return null;
+            if((left!=null||right!=null)&&(left==null||right==null||left==right||
+                !left.CompleteAt(now)||!right.CompleteAt(now)))return null;
+            return AdvanceFootEvents(0,PlantarAfferents.WindowMs,null,other,baseline,oxygenEnergy,oxygenWater,
+                emit,arrival,relay,total,0,null,respiratory,0,(tick,foot)=>{
+                    int index=(int)tick-1;
+                    var events=pads.Tick(index,foot);
+                    if(left!=null){
+                        var joint=(foot==0?left:right).Tick(index);
+                        events.Emitted+=joint.Emitted;events.Arrivals+=joint.Arrived;
+                        events.RelayPulses+=joint.Relayed;
+                    }
+                    return events;
+                });
+        }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
             Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,long? quietUntil=null,
             PlantarAfferents.FootTail tail=null,bool allChannels=false,
             FootTransmission path=FootTransmission.Raw,double releaseJ=0){
+            return AdvanceFootEvents(after,quietUntil??pads.ElapsedMs,prior,other,baseline,oxygenEnergy,
+                oxygenWater,emit,arrival,relay,total,share,intervalFlux,respiratory,releaseJ,(i,foot)=>{
+                    if(tail!=null)return tail.Advance(i,foot,includeTonic,includeFalling,allChannels);
+                    var pulses=new PlantarAfferents.ReleaseWindow();
+                    if(!quietUntil.HasValue){
+                        int first=includeTonic||allChannels?0:1;
+                        int last=allChannels?PlantarAfferents.Channels-1:includeFalling?2:1;
+                        for(int c=first;c<=last;c++)pulses.Include(pads.FootTick(i,foot,c,path));
+                    }
+                    return pulses;
+                });
+        }
+        static FootBalance AdvanceFootEvents(long after,long end,FootBalance prior,BodyFlux other,
+            double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
+            SensoryReserve total,double share,Func<long,BodyFlux> intervalFlux,RespiratoryLag respiratory,
+            double releaseJ,Func<long,int,PlantarAfferents.ReleaseWindow> read){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -1620,7 +1658,6 @@ namespace Tunek
             double pendingBreath=prior==null?0:prior.PendingBreathMg;
             long? lastDraw=prior==null?null:prior.LastDrawMs;
             long? fullAgain=prior==null?null:prior.FullAgainMs;
-            long end=quietUntil??pads.ElapsedMs;
             for(long i=after+1;i<=end;i++){
                 double input=0;
                 double previousLeft=debt[0],previousRight=debt[1];
@@ -1628,15 +1665,7 @@ namespace Tunek
                 double fromRight=each.Spare(dt,debt[1],share);
                 for(int foot=0;foot<2;foot++){
                     // Combine simultaneous costs before checking inventory.
-                    // The falling population can still fire long after a
-                    // release. Bill its observed impulses, not the force sign.
-                    var pulses=new PlantarAfferents.ReleaseWindow();
-                    if(tail!=null)pulses=tail.Advance(i,foot,includeTonic,includeFalling,allChannels);
-                    else if(!quietUntil.HasValue){
-                        int first=includeTonic||allChannels?0:1;
-                        int last=allChannels?PlantarAfferents.Channels-1:includeFalling?2:1;
-                        for(int c=first;c<=last;c++)pulses.Include(pads.FootTick(i,foot,c,path));
-                    }
+                    var pulses=read(i,foot);
                     var cost=SensoryCost(pulses,false,emit,arrival,releaseJ,relay);
                     if(!cost.HasValue)return null;
                     signals.Add(pulses);

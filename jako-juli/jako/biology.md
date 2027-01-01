@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A moving branch between readings
+
+The pad and the branch can meet at the same time and position at two different speeds. In [200 simulated pairs](tests/SkinBalanceChecks.cs), the branch started at rest, reached the pad halfway through its movement and stopped at the same final depth. Speed at first contact differed by a factor of five. We changed the motion after the common starting observation in a separate radial section. No bird chose or flew these paths.
+
+We held each depth reading until the next sample. The reference sampled every millisecond. Three readings during the movement gave the same input for both paths. In **186 of 200 pairs** they underestimated the energy cost of both. An extra reading near the start of the final quarter reduced mean absolute error from 0.01945 to 0.00749 J/kg. Across 400 paths it helped in 355, tied in 44 and hurt in one.
+
+| Comparing the two 1 ms traces | Pairs |
+|---|---:|
+| Faster contact cost more energy | 159 |
+| Same cost | 38 |
+| Faster contact cost less | 3 |
+
+**Water can change the ranking.** We accounted for emissions, arrivals and relay pulses in a single 250 ms window. Each side started with a full reserve. In seven pairs the difference in water balance between the two paths changed sign after allowing for the remaining energy deficit and delayed evaporation. This calculation settles only the events already counted. It excludes later signals. Each additional J/kg of metabolic input ultimately added 0.625 J/kg of stored heat and reduced the water balance by 0.0625 mg/kg under the chosen assumptions.
+
+As a control we let the extra water evaporate immediately and kept the same replenishment schedule. One of those seven reversals remained. At the end of the observation the energy reserves could still be partly depleted.
+
+[The offline calculation](src/HeatWaterBalance.cs) uses a 75% replenishment efficiency and a 40 ms respiratory response. [Measurements of local energy supply at synapses](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different preparations and scales. None of the numerical costs or delays here are measurements from an African grey.
+
+**Contact check.** Rounding placed 1,641 of 5,043 exact tangencies just inside the wood. The [skin sensor](src/PadOnset.cs) now ignores overlaps up to 10⁻¹⁴ of a pad radius. It still detected all displacements of 10⁻¹² radii in that grid. In [20 separate flight simulations](tests/HockReturnChecks.cs) the skin channels sent 34–77 pulses from 1.55 to 1.80 s. We combined them with the leg signals on the same clock, charging the background once. The pressure and motion models are unchanged.
+
 ## Before the foot bears weight
 
 In the [flight model](research.md#which-foot-takes-the-first-load), a two-second path schedules the two feet to start taking weight 44 ms apart. When do the soft parts of the toes first meet the wood in the model? Across [20 synthetic local routes](tests/PadOnsetChecks.cs), the first sampled overlaps of the two feet were **17 to 41 ms apart** at 1 ms resolution. On both feet an overlap appeared before the first positive load reading.

@@ -34,8 +34,16 @@ namespace Tunek
             return touch;
         }
         static void PadOnsetChecks(){
+            SkinBalanceChecks();
+            int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;
+                for(int i=-20;i<=20;i++)for(int j=-20;j<=20;j++){
+                    var p=PerchSurface.Surface(i*.14,j*.15,r);
+                    if(PerchSurface.RadialError(p)<r)residue++;
+                    if(PadOnset.Depth(p,k)!=0||PadOnset.Depth(PerchSurface.Surface(i*.14,j*.15,r*(1-1e-12)),k)<=0)
+                        throw new Exception("Tangent rounding or missing displacement");
+                }
                 foreach(int side in new[]{-1,1}){
                     double edge=side*PerchSurface.HalfLength;
                     var p=PerchSurface.Surface(edge,.55,.3*r);
@@ -45,6 +53,8 @@ namespace Tunek
                     if(PadOnset.Depth(p,k)!=0)throw new Exception("Extended bark");
                 }
             }
+            Console.WriteLine("    Rounded tangents · {0} / 5043",residue);
+            Check(residue>0,"5.043 teğet noktası basıdan ayrılıyor ve yarıçapın trilyonda biri kadar örtüşme korunuyor");
             foreach(bool mirror in new[]{false,true})foreach(bool coarse in new[]{false,true}){
                 var touch=PadStep(mirror,coarse);
                 var p=touch.Latest.Value;
