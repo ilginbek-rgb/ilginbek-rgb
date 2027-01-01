@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Umkehr oder Verlust einer Zuordnung?
+
+Der [neue Vergleich im visuellen Gedächtnis](research.de.md#wenn-sich-die-zuordnung-umkehrt) senkte den Vorhersagefehler in beiden Richtungen einer Umkehr in jeweils allen 32 Simulationen. Als die Ergebnisse unabhängig wurden, schnitt die bisherige Vorhersage in 30 von 32 Durchläufen besser ab. Die beiden Veränderungen sind weiterhin schwer auseinanderzuhalten.
+
 ## 1. Januar 2027 · Die vorletzte Beobachtung
 
 Ein einzelnes Ergebnis gab in einer wiederkehrenden Folge keinen Aufschluss über das nächste. [Zwei frühere Beobachtungen](research.de.md#zwei-frühere-beobachtungen) halfen auch bei ständig wechselndem Begleitwort. Als sich die Zuordnung in einer weiteren Simulation abrupt umkehrte, verschlechterte die zusätzliche Information die Vorhersagen in allen 32 Durchläufen.

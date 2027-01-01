@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bağ tersine mi döndü, yoksa kayboldu mu?
+
+[Görsel belleğe eklenen karşılaştırma](research.tr.md#eşleşme-tersine-döndüğünde) eşleşme tersine döndüğünde her iki yönde de 32 denemenin tamamında tahmin hatasını azalttı. Sonuçlar bağımsız hâle gelince 32 denemenin 30’unda önceki tahmin daha iyiydi. Model bu iki değişimi ayırt etmekte hâlâ zorlanıyor.
+
 ## 1 Ocak 2027 · Bir öncekinden de önce
 
 Tekrarlanan bir dizide yalnızca son gözleme bakmak, sırada ne olduğu hakkında ipucu vermedi. [İki önceki sonucu kullanmak](research.tr.md#önceki-iki-gözlem) her seferinde yeni bir eşlikçi sözcükle karşılaşıldığında bile işe yaradı. Ayrı bir denemede ilişki aniden tersine dönünce ek bilgi 32 tekrarın hepsinde tahmini kötüleştirdi.

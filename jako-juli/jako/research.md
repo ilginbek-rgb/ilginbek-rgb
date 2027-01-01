@@ -29,6 +29,31 @@ The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks 
 
 In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
 
+## When the association reverses
+
+In the [previous experiment](#two-earlier-sightings), the model learned four different histories for a familiar word in a particular position. When a relationship reversed, some histories took a long time to recur. A [second estimate](src/SightRecurrence.cs) now asks a simpler question. How often did the detector give the same result as it did two encounters earlier? It can pool observations even when the intervening results differ.
+
+Each prediction uses only complete histories from the same word, position and detector class. We halve the weight of evidence every four hearings of the familiar word. With weighted counts *C* of changes in *N* complete triples, the estimated probability of change is (*C* + 0.5) / (*N* + 1). The estimate gains influence only when it has reduced squared error against the ordered estimate over both a short and a longer history. The longer comparison discounts uncertain gains and halves its weights every 32 hearings. These intervals are model settings. The [panel](src/CareReading.cs) displays the errors. No movement or vocal decision reads them.
+
+**[32 fresh replays per condition](tests/SightRecurrenceChecks.cs).** Two familiar words appeared in either position with a different companion each time. The percentages below give the probability that a result differs from the one two encounters earlier in that stream. We scored the last 160 of 320 encounters, 5,120 outcomes per row. Lower mean squared error is better. The final column compares the new blend with the ordered estimate on the same sequences.
+
+| Pattern | Ordered estimate | Recurrence alone | New blend | Better / tied / worse |
+|---|---:|---:|---:|---:|
+| 95% → 5% | 0.1571 | 0.1060 | 0.1310 | 32 / 0 / 0 |
+| 5% → 95% | 0.2646 | 0.0971 | 0.1508 | 32 / 0 / 0 |
+| 95% throughout | 0.0727 | 0.0640 | 0.0682 | 32 / 0 / 0 |
+| Switch every 40 encounters | 0.2339 | 0.1920 | 0.2293 | 27 / 0 / 5 |
+| Hit if the two differed, 5% exceptions | 0.1131 | 0.2509 | 0.1131 | 0 / 32 / 0 |
+| Independent, 5% hits | 0.0548 | 0.1110 | 0.0548 | 0 / 32 / 0 |
+| Independent, 50% hits | 0.25415 | 0.27277 | 0.25417 | 0 / 29 / 3 |
+| 95% → independent, 50% hits | 0.2581 | 0.2728 | 0.2594 | 2 / 0 / 30 |
+
+**Recovery took time.** In the first 24 encounters after the 95% → 5% reversal, error rose slightly from 0.2779 to 0.2793. Across the full second half the blend improved on the ordered estimate and also beat the older estimate based on one previous outcome (0.1468). When the relationship simply disappeared, the blend lost to the ordered estimate in 30 of 32 runs.
+
+**Missing views.** We hid results at random in the same 95% → 5% replays. A gap breaks the sequence. With a 20% chance of omission, 2,613 of 4,113 visible outcomes had two clear predecessors. Across all visible outcomes error fell from 0.1754 to 0.1681. At 50% omission just 619 of 2,547 remained eligible. The mean barely changed (0.2002 to 0.2001), and more runs got worse than improved.
+
+[Transfer to new examples in an African grey](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [colour reversals in two other parrot species](https://pubmed.ncbi.nlm.nih.gov/29656091/) motivated separate comparisons. The simulated observations here are tokens and detector flags. They cannot establish comprehension or measure an African grey’s flexibility.
+
 ## Two earlier sightings
 
 A detector reports two hits, then two misses, over and over. A hit can precede either outcome. The last **two** results identify the next one. Can the memory learn this distinction when each new utterance pairs a familiar word with a different companion?

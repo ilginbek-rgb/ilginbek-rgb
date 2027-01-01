@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A reversal or a lost association?
+
+The [new visual memory comparison](research.md#when-the-association-reverses) reduced prediction errors in all 32 simulations in each direction of a reversal. When the result became independent instead, the older prediction did better in 30 of 32 runs. A relationship changing direction and a relationship disappearing remain difficult to distinguish.
+
 ## 1 January 2027 · The sighting before last
 
 A single sighting gave no clue about the next result in one repeating sequence. [Using two earlier results](research.md#two-earlier-sightings) helped even as the companion word changed every time. When the relationship reversed abruptly in a separate simulation, the extra history made predictions worse in all 32 replays.

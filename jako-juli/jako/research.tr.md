@@ -29,6 +29,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
 
+## Eşleşme tersine döndüğünde
+
+[Önceki denemede](#önceki-iki-gözlem) model, tanıdık bir sözcüğün belirli bir konumda duyulmasıyla ilişkili dört farklı gözlem dizisini öğreniyordu. Eşleşme tersine döndüğünde bazı dizilerin yeniden görülmesi uzun sürüyordu. [İkinci hesap](src/SightRecurrence.cs) algılayıcının iki karşılaşma önceki sonucu ne sıklıkta tekrarladığına bakıyor. Böylece aradaki gözlemler farklı olduğunda da örnekler birlikte değerlendirilebiliyor.
+
+Her tahminde aynı sözcüğe, konuma ve nesne sınıfına ait eksiksiz diziler kullanılıyor. Sözcük her dört kez duyulduğunda önceki gözlemlerin ağırlığı yarıya iniyor. Ağırlıklı toplamlarla *N* tam üçlüde *C* değişim varsa değişim olasılığı (*C* + 0,5) / (*N* + 1) olarak hesaplanıyor. Bu tahmin ancak hem yakın hem daha uzun geçmişte sıralı tahminden daha düşük karesel hata verdiğinde etkili oluyor. Uzun karşılaştırma belirsiz kazançlara daha az güveniyor ve ağırlıkları 32 duyumda yarıya indiriyor. Bu süreler model varsayımı. [Panel](src/CareReading.cs) hataları gösteriyor. Hareket ve seslenme kararları bu değerleri kullanmıyor.
+
+**[Her koşulda 32 yeni deneme](tests/SightRecurrenceChecks.cs).** İki tanıdık sözcük iki farklı konumda her seferinde yeni bir eşlikçiyle sunuldu. Yüzdeler, bir sonucun aynı dizideki iki karşılaşma önceki sonuçtan farklı olma olasılığını gösteriyor. 320 karşılaşmanın son 160’ını, her satırda 5.120 sonucu puanladık. Ortalama karesel hatanın küçük olması daha iyi. Son sütun yeni birleşik tahmini aynı dizideki önceki sıralı tahminle karşılaştırıyor.
+
+| Örüntü | Sıralı tahmin | Yalnızca tekrar | Yeni birleşik tahmin | Daha iyi / eşit / daha kötü |
+|---|---:|---:|---:|---:|
+| %95 → %5 | 0,1571 | 0,1060 | 0,1310 | 32 / 0 / 0 |
+| %5 → %95 | 0,2646 | 0,0971 | 0,1508 | 32 / 0 / 0 |
+| Sürekli %95 | 0,0727 | 0,0640 | 0,0682 | 32 / 0 / 0 |
+| Her 40 karşılaşmada bir değişim | 0,2339 | 0,1920 | 0,2293 | 27 / 0 / 5 |
+| Son iki sonuç farklıysa olumlu, %5 istisna | 0,1131 | 0,2509 | 0,1131 | 0 / 32 / 0 |
+| Bağımsız, %5 olumlu | 0,0548 | 0,1110 | 0,0548 | 0 / 32 / 0 |
+| Bağımsız, %50 olumlu | 0,25415 | 0,27277 | 0,25417 | 0 / 29 / 3 |
+| %95 → bağımsız, %50 olumlu | 0,2581 | 0,2728 | 0,2594 | 2 / 0 / 30 |
+
+**Uyum zaman aldı.** %95’ten %5’e geçişin ardından ilk 24 karşılaşmada hata 0,2779’dan 0,2793’e yükseldi. İkinci yarının tamamında birleşik tahmin hem sıralı tahmini hem de yalnızca bir önceki sonucu kullanan daha eski hesabı (0,1468) geçti. İlişki tamamen kaybolduğunda ise 32 denemenin 30’unda sıralı tahmin daha iyiydi.
+
+**Eksik görüntüler.** %95’ten %5’e geçilen aynı denemelerde sonuçları rastgele gizledik. Bir boşluk diziyi kesiyor. Eksik sonuç olasılığı %20 iken görülebilen 4.113 sonucun 2.613’ünde önceki iki gözlem de açıktı. Görülebilen tüm sonuçlarda hata 0,1754’ten 0,1681’e düştü. Eksik sonuç olasılığı %50 iken 2.547 sonuçtan yalnızca 619’u karşılaştırmaya uygundu. Ortalama çok az değişti (0,2002’den 0,2001’e). Kötüleşen deneme sayısı iyileşenlerden fazlaydı.
+
+[Bir Afrika grisinde yeni örneklere aktarım](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [iki başka papağan türünde renk eşleşmelerinin tersine çevrilmesi](https://pubmed.ncbi.nlm.nih.gov/29656091/) üzerine çalışmalar ayrı karşılaştırmalara esin verdi. Burada yapay sözcük simgeleri ve ikili algılayıcı sonuçları kullanıldı. Bu deney, sözcüklerin anlaşıldığını göstermez ve bir Afrika grisinin zihinsel esnekliğini ölçmez.
+
 ## Önceki iki gözlem
 
 Bir nesne algılayıcısı iki kez nesne buluyor, ardından iki kez bulamıyor. Bu dizi tekrarlanıyor. Tek bir olumlu sonucun ardından iki olasılık da var. Son **iki** sonuç bir arada sonraki sonucu belirliyor. Tanıdık sözcüğün yanına her seferinde yeni bir sözcük geldiğinde bellek bu farkı öğrenebilir mi?

@@ -45,21 +45,43 @@ namespace Tunek
             var store=new Store(dir);store.Save(b);
             var copy=Store.Read(store.FileName);
             var doc=XDocument.Load(store.FileName);
+            doc.Descendants("Triples").Elements("Recurrence").Remove();
+            doc.Save(store.FileName);
+            var beforeRecurrence=Store.Read(store.FileName);
             doc.Descendants("Solo").Descendants("Transitions").Elements("Triples").Remove();
             doc.Save(store.FileName);
             var old=Store.Read(store.FileName);
             if(history(old)!=null||!h.Weights.SequenceEqual(history(copy).Weights)||
                 history(copy).RecentSavings!=h.RecentSavings)throw new Exception("Wrong context after load");
-            foreach(var bird in new[]{old,copy}){
+            if(history(beforeRecurrence).Recurrence!=null||history(copy).Recurrence.Changes!=h.Recurrence.Changes||
+                history(copy).Recurrence.RecentGain!=h.Recurrence.RecentGain||h.Recurrence.Count!=2||
+                !CareReading.PairedSightLine(pool).Contains("İki adım önceki"))throw new Exception("Recurrence migration");
+            foreach(var bird in new[]{old,beforeRecurrence,copy}){
                 for(int i=0;i<3;i++){
                     var w=DecodeSoloTest(bird,1050+20*i,"y"+(char)('p'+i));
                     if(row(w)!=(i==0?-2:i==1?-1:2))throw new Exception("Context leaked through storage");
+                    if(i==2&&bird!=copy){
+                        var t=w.SoloTrials.Single().Pair.Sequence.Value.Context.Value;
+                        if(t.Return!=.5||t.Revised!=t.Blend)throw new Exception("Reconstructed change history");
+                    }
                     SettleSolo(bird,w,i==1);
                 }
-                if(history(bird).Counts.Sum()!=(bird==old?1:3)||!bird.Mind.Language.Valid(bird.Time))
+                if(history(bird).Counts.Sum()!=(bird==old?1:3)||history(bird).Recurrence.Count!=(bird==copy?3:1)||
+                    !bird.Mind.Language.Valid(bird.Time))
                     throw new Exception("Invalid transition after upgrade");
             }
             Check(true,"Kayıttan yalnızca toplamlar dönüyor, eski kayıtta iki adımlı geçmiş ilk yeni üçlüyle başlıyor");
+            var rec=h.Recurrence;
+            double changes=rec.Changes;rec.Changes=rec.Recent;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Invented change");
+            rec.Changes=changes;double square=rec.Squares;rec.Squares=double.NaN;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Invalid weight square");
+            rec.Squares=square;double gain=rec.RecentGain;rec.RecentGain=rec.Recent+1;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Impossible gain");
+            rec.RecentGain=gain;rec.Count++;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Excess comparison");
+            rec.Count--;
+            Check(b.Mind.Language.Valid(b.Time),"Eski üçlü sayıları yeni karşılaştırmaya aktarılmıyor, imkânsız değişim, hata ve ağırlık reddediliyor");
             double w0=h.Weights[0];h.Weights[0]=.01;
             if(b.Mind.Language.Valid(b.Time))throw new Exception("Invented weight");
             h.Weights[0]=w0;
@@ -75,6 +97,7 @@ namespace Tunek
             Check(!b.Mind.Language.Valid(b.Time),"Eksik dizi, fazla geçiş, uydurma ağırlık ve tutarsız hata momenti reddediliyor");
             TripleMomentChecks();
             TriplePatternChecks();
+            SightRecurrenceChecks();
         }
 
         static void TripleMomentChecks(){

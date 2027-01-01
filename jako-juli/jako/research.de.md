@@ -29,6 +29,31 @@ Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hinde
 
 In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
 
+## Wenn sich die Zuordnung umkehrt
+
+Im [vorigen Versuch](#zwei-frühere-beobachtungen) lernte das Modell vier Vorgeschichten für ein vertrautes Wort an einer bestimmten Position. Nach einer Umkehr dauerte es teils lange, bis dieselbe Folge erneut auftrat. Eine [zweite Schätzung](src/SightRecurrence.cs) fragt jetzt, wie oft das Ergebnis des Detektors mit dem vorletzten übereinstimmte. So können auch Beobachtungen mit verschiedenen Zwischenergebnissen gemeinsam beitragen.
+
+Jede Vorhersage nutzt nur vollständige Folgen für dasselbe Wort, dieselbe Position und dieselbe Detektorklasse. Alle vier Vorkommen des Wortes halbiert sich das Gewicht früherer Beobachtungen. Bei gewichteten Anzahlen von *C* Änderungen in *N* vollständigen Dreierfolgen beträgt die geschätzte Änderungswahrscheinlichkeit (*C* + 0,5) / (*N* + 1). Die Schätzung gewinnt erst Einfluss, wenn ihr quadratischer Fehler über kurze und längere Zeit unter dem der bisherigen Auswertung nach Reihenfolge liegt. Der längere Vergleich berücksichtigt die Unsicherheit und halbiert seine Gewichte alle 32 Vorkommen. Diese Zeiträume sind Modellannahmen. Die [Anzeige](src/CareReading.cs) zeigt die Fehler. Sie steuern weder Bewegung noch Lautäußerung.
+
+**[32 neue Durchläufe je Bedingung](tests/SightRecurrenceChecks.cs).** Zwei vertraute Wörter erschienen an beiden Positionen mit jeweils neuem Begleitwort. Die Prozentwerte geben an, wie wahrscheinlich sich ein Ergebnis vom vorletzten in derselben Reihe unterscheidet. Wir werteten die letzten 160 von 320 Begegnungen aus, also 5.120 Ergebnisse je Zeile. Kleinere mittlere quadratische Fehler sind besser. Die letzte Spalte vergleicht die neue Mischung mit der bisherigen Schätzung an denselben Folgen.
+
+| Muster | Nach Reihenfolge | Nur Wiederkehr | Neue Mischung | Besser / gleich / schlechter |
+|---|---:|---:|---:|---:|
+| 95 % → 5 % | 0,1571 | 0,1060 | 0,1310 | 32 / 0 / 0 |
+| 5 % → 95 % | 0,2646 | 0,0971 | 0,1508 | 32 / 0 / 0 |
+| Durchgehend 95 % | 0,0727 | 0,0640 | 0,0682 | 32 / 0 / 0 |
+| Wechsel alle 40 Begegnungen | 0,2339 | 0,1920 | 0,2293 | 27 / 0 / 5 |
+| Treffer bei verschiedenen Ergebnissen, 5 % Ausnahmen | 0,1131 | 0,2509 | 0,1131 | 0 / 32 / 0 |
+| Unabhängig, 5 % Treffer | 0,0548 | 0,1110 | 0,0548 | 0 / 32 / 0 |
+| Unabhängig, 50 % Treffer | 0,25415 | 0,27277 | 0,25417 | 0 / 29 / 3 |
+| 95 % → unabhängig, 50 % Treffer | 0,2581 | 0,2728 | 0,2594 | 2 / 0 / 30 |
+
+**Die Anpassung brauchte Zeit.** In den ersten 24 Begegnungen nach dem Wechsel von 95 % auf 5 % stieg der Fehler leicht von 0,2779 auf 0,2793. Über die gesamte zweite Hälfte verbesserte sich die Mischung gegenüber der bisherigen Schätzung und unterbot auch die ältere Schätzung mit nur einem Vorgänger (0,1468). Als die Beziehung ganz verschwand, schnitt die Mischung in 30 von 32 Durchläufen schlechter ab als die Auswertung nach Reihenfolge.
+
+**Fehlende Bilder.** Wir blendeten in denselben Durchläufen mit dem Wechsel von 95 % auf 5 % zufällig Ergebnisse aus. Eine Lücke unterbricht die Folge. Bei 20 % Ausfallwahrscheinlichkeit hatten 2.613 von 4.113 sichtbaren Ergebnissen zwei eindeutige Vorgänger. Über alle sichtbaren Ergebnisse sank der Fehler von 0,1754 auf 0,1681. Bei 50 % blieben nur 619 von 2.547 geeignet. Der Mittelwert änderte sich kaum (0,2002 auf 0,2001). Mehr Durchläufe verschlechterten als verbesserten sich.
+
+[Übertragung auf neue Beispiele bei einem Graupapagei](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Umkehr beim Unterscheiden von Farben bei zwei anderen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29656091/) regten getrennte Vergleiche an. Hier verwenden wir künstliche Zeichen und binäre Detektorergebnisse. Daraus lassen sich weder Sprachverständnis noch die Flexibilität eines Graupapageis ableiten.
+
 ## Zwei frühere Beobachtungen
 
 Ein Detektor meldet immer wieder zwei Treffer und anschließend zwei Fehlschläge. Nach einem Treffer sind beide Ergebnisse möglich. Die letzten **zwei** Ergebnisse bestimmen zusammen das nächste. Kann der Speicher diesen Unterschied lernen, wenn das vertraute Wort jedes Mal mit einem neuen Begleitwort vorkommt?

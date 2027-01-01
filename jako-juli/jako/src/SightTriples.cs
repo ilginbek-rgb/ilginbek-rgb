@@ -13,6 +13,7 @@ namespace Tunek
         [XmlAttribute] public double[] Weights=new double[8];
         [XmlAttribute] public double Mass,Squares,RecentSavings;
         public Contrast AgainstMix=new Contrast(),AgainstOne=new Contrast();
+        public SightRecurrence Recurrence;
 
         public sealed class Contrast
         {
@@ -39,11 +40,11 @@ namespace Tunek
 
         internal struct Trial {
             internal int Row;
-            internal double One,Two,Slow,Blend;
+            internal double One,Two,Slow,Blend,Return,Revised;
         }
         internal static Trial Forecast(bool older,bool previous,double mix,long hearing,SightTriples h){
             int row=(older?4:0)+(previous?2:0);
-            var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix};
+            var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix,Return=.5,Revised=mix};
             if(h==null)return t;
             long gap=Math.Max(0,hearing-h.Latest);
             double k=PairedSight.ScoreWeight(gap);
@@ -53,15 +54,16 @@ namespace Tunek
             double yes=k*h.Weights[row+1],no=k*h.Weights[row];
             double altYes=k*h.Weights[other+1],altNo=k*h.Weights[other];
             t.One=(.5+yes+altYes)/(1+yes+no+altYes+altNo);
-            if(yes+no==0||altYes+altNo==0){t.Two=t.One;return t;}
-            t.Two=(.5+yes)/(1+yes+no);
-            double g=Math.Min(h.AgainstMix.Gain(h.Mass,h.Squares,k),h.AgainstOne.Gain(h.Mass,h.Squares,k));
-            t.Slow=Life.Unit(mix+g*(t.Two-mix));
-            // A learned pattern can reverse while its pooled evidence
-            // still looks persuasive. Fade its contribution when recent
-            // predictions stopped improving on the existing estimate.
-            double recent=Life.Unit(PairedSight.ShortWeight(gap)*h.RecentSavings/.25);
-            t.Blend=Life.Unit(mix+recent*(t.Slow-mix));
+            if(yes+no==0||altYes+altNo==0)t.Two=t.One;
+            else{
+                t.Two=(.5+yes)/(1+yes+no);
+                double g=Math.Min(h.AgainstMix.Gain(h.Mass,h.Squares,k),h.AgainstOne.Gain(h.Mass,h.Squares,k));
+                t.Slow=Life.Unit(mix+g*(t.Two-mix));
+                double recent=Life.Unit(PairedSight.ShortWeight(gap)*h.RecentSavings/.25);
+                t.Blend=Life.Unit(mix+recent*(t.Slow-mix));
+            }
+            t.Revised=t.Blend;
+            if(h.Recurrence!=null)h.Recurrence.Forecast(ref t,gap);
             return t;
         }
         internal void Score(Trial t,long hearing,double mix,bool hit){
@@ -76,6 +78,8 @@ namespace Tunek
                 PairedSight.ShortWeight(next-hearing)*(PairedSight.Loss(mix,hit)-PairedSight.Loss(t.Two,hit));
             AgainstMix.Add(keep,w,mix,t.Two,hit);
             AgainstOne.Add(keep,w,t.One,t.Two,hit);
+            if(Recurrence==null)Recurrence=new SightRecurrence();
+            Recurrence.Score(t,hit,next-Latest,next-hearing);
             Latest=next;
         }
 
@@ -106,7 +110,7 @@ namespace Tunek
                 Squares<=(1-PairedSight.ScoreWeight(2*count))/(1-ratio*ratio)+tol&&
                 Math.Abs(RecentSavings)<=(1-PairedSight.ShortWeight(count))/(1-PairedSight.ShortWeight(1))+tol&&
                 RecentSavings*RecentSavings<=Mass*AgainstMix.Second+tol&&
-                AgainstMix.Valid(Mass)&&AgainstOne.Valid(Mass);
+                AgainstMix.Valid(Mass)&&AgainstOne.Valid(Mass)&&(Recurrence==null||Recurrence.Valid(this,count));
         }
     }
 }
