@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Druckspur bekommt mehr Gewicht?
+
+[Die neue Verbindung](src/GripForecast.cs) lernt, drei Verteilungen über 24 Druckpunkte zu kombinieren. Die Eingänge sind das letzte Druckmuster, die schnellere Gewebereaktion und die langsamere Anpassung. Ihre Gewichte sind anfangs gleich, bleiben nichtnegativ und ergeben zusammen eins. Jede Vorhersage wird mit den ursprünglich verwendeten Gewichten bewertet. Erst danach kann das Ergebnis die nächste Vorhersage beeinflussen.
+
+Der [sensorische Schaltkreis](src/PlantarAfferents.cs) liefert alle 250 ms seiner internen Uhr eine Stichprobe. Ein Zwischenwert steht erst beim Eintreffen der zweiten Messung zur Verfügung. Die Anzeige kennzeichnet die Interpolation. Eine Unterbrechung verwirft ausstehende Beobachtungen. Wiederholte Bilder liefern keine zusätzliche Evidenz. Pro aussagekräftigem Beispiel erhalten ältere quadratische Fehler den Faktor 0,95. Die quadratische Abweichung von gleichen Gewichten geht mit 0,0001 ein. Das sind Modellannahmen. Die Gewichte bleiben im Arbeitsspeicher und haben keinen Einfluss auf Bewegungsentscheidungen.
+
+### Erste Vorhersage bei einem anderen Griff
+
+Im [separaten Versuch](tests/GripForecastChecks.cs) verlagerte sich der Druck bei 96 Vorhersagen zwischen den Füßen. Dann löschten wir den bisherigen Gewebeverlauf und behielten die Gewichte. Diesmal verlagerte sich der Druck **innerhalb jedes Fußes** zwischen gegenüberliegenden Zehen. Beide Füße trugen durchgehend gleich viel. Auch die Stärke der Druckschwankung änderte sich. Die Tabelle zeigt den ersten Fehler je neuem Muster in Prozent der normierten Verteilung.
+
+| Richtung im Intervall | Gelernte Gewichte | Gleiche Gewichte | Letztes Muster wiederholen |
+|---|---:|---:|---:|
+| Beibehalten | 1,65 % | 5,22 % | 9,00 % |
+| Umgekehrt | 15,25 % | 12,31 % | 9,00 % |
+
+Die gleiche Erfahrung half im ersten Fall und schadete im zweiten. In einer eigenen Reihe mit Richtungswechsel erreichte der Fehler bei Vorhersage 49 einen Wert von 16,36 %. Bei Vorhersage 96 lag das gesamte Gewicht auf dem letzten Druckmuster. Der Fehler betrug immer noch 12 %.
+
 ## Wenn die Füße vom Gedächtnis abweichen
 
 Ein Fuß trug vor und nach einer Messlücke 75 % zum gesamten Drucksignal bei. Die Vorhersage aus dem jüngsten Verlauf lag noch bei 50 %. Die [Anzeige](src/CareReading.cs) trennt jetzt die gemessene Änderung der Verteilung vom Vorhersagefehler.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wohin wanderte der Druck?
+
+Beide Füße trugen gleich viel, doch die Last wanderte zwischen den Zehen. Half die Erfahrung mit Lastwechseln zwischen den Füßen? Beim [ersten neuen Griff](biology.de.md#erste-vorhersage-bei-einem-anderen-griff) lag der Fehler mit den gelernten Gewichten bei 1,65 %, beim Wiederholen des letzten Musters bei 9 %. Nach Umkehr der Richtung stieg der Fehler der gelernten Schätzung auf 15,25 %. Die Angaben beziehen sich auf die simulierte Druckverteilung.
+
 ## 1. Januar 2027 · Zweimal derselbe Griff?
 
 In einer Simulation betrug der Druckanteil unter einem Fuß vor und nach einer Messlücke 75 %. Der bisherige Verlauf ließ noch 50 % erwarten. Wir [vergleichen die Messwerte jetzt getrennt von drei Vorhersagen](biology.de.md#wenn-die-füße-vom-gedächtnis-abweichen). Als sich der Druck wieder gleich verteilte, kehrte sich das Ergebnis um. Die alte Vorhersage stimmte und die Verteilung hatte sich geändert.

@@ -890,7 +890,8 @@ namespace Tunek
             }
             return true;
         }
-        internal void Observe(double now,double[] pressure){
+        internal void Observe(double now,double[] pressure,GripForecast.Sample grip=null){
+            if(grip!=null)grip.Tick=0;
             if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
             for(int i=0;i<Pads;i++)
                 if(!(pressure[i]>=0&&pressure[i]<=1)){Clear();return;}
@@ -905,9 +906,9 @@ namespace Tunek
                 Array.Copy(pressure,strain,Pads);Array.Copy(pressure,reference,Pads);
                 return;
             }
-            Integrate(now,pressure,0);
+            Integrate(now,pressure,0,0,grip);
         }
-        void Integrate(double now,double[] pressure,int binMs,int laterMs=0){
+        void Integrate(double now,double[] pressure,int binMs,int laterMs=0,GripForecast.Sample grip=null){
             bool mean=binMs!=0;
             if(now>previous){
                 // One grid per continuous stretch, never a new grid per frame.
@@ -933,6 +934,8 @@ namespace Tunek
                     origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
                     Advance(pressure,part,ElapsedMs+1==end,background,prior,laterMs);
                     ElapsedMs++;
+                    if(grip!=null&&!mean&&ElapsedMs%WindowMs==0)
+                        grip.Capture(ElapsedMs,now,(now-start)-at,anchor,pressure,part,strain,reference);
                     int rising=index*2*Channels+1;
                     bool delivered=ElapsedMs==end&&laterMs==0;
                     bursts[0].Tick(this,0,history[rising],positive[index]&15,delivered);

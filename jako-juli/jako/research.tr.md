@@ -14,6 +14,12 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı ayaklarda farklı bir örüntü
+
+[Pepperberg’in Alex ile çalışmasında](https://pubmed.ncbi.nlm.nih.gov/16812572/) eğitimde kullanılmayan nesne çiftleri de vardı. Buradan, önceki deneyimin yeni bir örneğe aktarılıp aktarılamayacağı sorusunu aldık. [Bizim karşılaştırmamız](biology.tr.md#farklı-bir-tutuşta-ilk-tahmin) simülasyondaki basınçla sınırlı. Bu sonuçla kavram öğrenildiğini ya da Afrika grisinin fizyolojisinin doğrulandığını söyleyemeyiz.
+
+[Üç yapay basınç eğrisinin](tests/GripForecastChecks.cs) her birinde 96 tahminin tamamı 20 Hz, 100 Hz ve her karenin sekiz kez okunduğu düzensiz örneklemede 10⁻¹⁰ tolerans içinde uyuştu. Her düzen eğimin değiştiği noktaları yakaladı. Düzensiz örneklemede aralık sınırındaki değerler 17 ms sonra ara değer hesabıyla elde edildi. Bir sonraki sınıra 233 ms kalmıştı. İki ölçüm arasında gizli kalan bir değişim yine de kaçabilir.
+
 ## Dalga hangi karede oluştu?
 
 [Çizim motoru](src/FeatherRenderer.cs), [masaüstündeki konum](src/Habitat.cs) kesinleşmeden suyu ve ayak gölgelerini hesaplıyordu. Konum düzeltildiğinde gölge bir kare boyunca dalın eski noktasında kalabiliyordu. [Sanal bir kanadın gövdeyle örtüştüğü 36 örneğin](tests/ShiftedSoleChecks.cs) tümünde başlangıçta iki ayak gölgesi de görünüyordu. Düzeltme anında eski yerde gölge kalan örnek sayısı 36’dan 0’a indi. Yana kayma hâlâ gerçekleşiyor.

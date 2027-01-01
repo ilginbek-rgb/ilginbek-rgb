@@ -14,6 +14,12 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein anderes Muster an denselben Füßen
+
+[In Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) kamen auch Objektpaare vor, die im Training fehlten. Wir übernahmen die Frage nach der Übertragung auf ein neues Beispiel. [Unser Vergleich](biology.de.md#erste-vorhersage-bei-einem-anderen-griff) betrifft simulierten Druck. Daraus lassen sich weder Begriffslernen noch die Physiologie eines Graupapageis ableiten.
+
+Bei drei [synthetischen Druckverläufen](tests/GripForecastChecks.cs) stimmten alle 96 Vorhersagen je Kurve bis auf 10⁻¹⁰ überein. Wir verglichen 20 Hz, 100 Hz und eine unregelmäßige Folge mit acht Auswertungen jedes Bildes. Alle Folgen erfassten jeden Steigungswechsel. Bei unregelmäßiger Abtastung standen die interpolierten Grenzwerte 17 ms später zur Verfügung. Bis zur nächsten Grenze blieben 233 ms. Eine zwischen den Messungen verborgene Änderung kann weiterhin verloren gehen.
+
 ## In welchem Bild entsteht die Welle?
 
 Bisher berechnete die [Darstellung](src/FeatherRenderer.cs) Wasser und Fußschatten, bevor die [Position auf dem Desktop](src/Habitat.cs) feststand. Bei einer Korrektur konnte der Schatten für ein Bild an der alten Stelle bleiben. In [36 simulierten Überschneidungen mit einem Flügel](tests/ShiftedSoleChecks.cs) waren anfangs jeweils beide Schatten sichtbar. Die Zahl der Korrekturen mit zurückgebliebenem Schatten sank von 36 auf 0. Die seitliche Verschiebung selbst bleibt bestehen.

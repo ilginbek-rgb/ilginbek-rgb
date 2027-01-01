@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Where did the pressure go?
+
+Both feet carried equal totals, yet the load shifted between toes. Could a link that learned from shifts between feet help? On the [first new grip](biology.md#first-forecast-on-a-different-grip), the learned estimate missed by 1.65% and simply repeating the last pattern missed by 9%. Reversing the direction pushed the learned error up to 15.25%. These are errors in a simulated pressure distribution.
+
 ## 1 January 2027 · The same grip twice?
 
 In one simulation, the share of pressure under one foot was 75% before a gap and 75% afterward. Recent history still predicted 50%. We now [compare the two measurements separately from three forecasts](biology.md#when-the-feet-disagree-with-memory). Returning to an even split reversed the result. The old forecast was right and the distribution had changed.

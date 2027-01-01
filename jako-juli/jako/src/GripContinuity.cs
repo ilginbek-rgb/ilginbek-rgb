@@ -12,7 +12,8 @@ namespace Tunek
         readonly double[] profile=new double[Count],instant=new double[Count],held=new double[Count];
         readonly double[] tissue=new double[Count],reference=new double[Count];
         bool haveTissue;
-        double last=double.NegativeInfinity,start,priorAt;
+        internal readonly GripForecast Forecast=new GripForecast();
+        double last=double.NegativeInfinity,start,priorAt,totalHeld,totalNow;
         string support;
         bool away,waiting;
         long sequence;
@@ -29,9 +30,10 @@ namespace Tunek
             return sequence==change.Sequence&&shiftedAt==change.At?result:null;
         }
         internal void Clear(){
-            Break();sequence=0;shiftedAt=0;result=null;
+            Break();Forecast.Clear();sequence=0;shiftedAt=0;result=null;
         }
         void Break(){
+            Forecast.Interrupt();
             last=double.NegativeInfinity;waiting=haveTissue=false;Latest=null;support=null;
         }
         static double Difference(double[] a,double[] b){
@@ -79,6 +81,7 @@ namespace Tunek
                 }
             }
             if(!SensoryTrace.Finite(total))return false;
+            totalNow=total;
             for(int i=0;i<Count;i++)instant[i]=pads[i]/total;
             return true;
         }
@@ -98,7 +101,7 @@ namespace Tunek
                 // Same-time or already stale pre-contact cannot count.
                 waiting=!waiting&&last<c.At&&c.At==now&&last-start>=.05-SensoryTrace.TimeTolerance&&
                     now-last<=PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance;
-                sequence=c.Sequence;shiftedAt=c.At;Latest=null;
+                sequence=c.Sequence;shiftedAt=c.At;Latest=null;Forecast.Interrupt();
                 if(waiting)priorAt=last;
                 else Break();
             }
@@ -115,20 +118,27 @@ namespace Tunek
             }
             if(double.IsNegativeInfinity(last)){
                 Array.Copy(instant,profile,Count);Array.Copy(instant,held,Count);
+                totalHeld=totalNow;
                 haveTissue=Snapshot(units,now);
                 start=last=now;away=b.Room.Abroad;support=b.Room.GripSession;
                 return;
             }
             if(dt==0){
-                if(Difference(held,instant)>1e-10){Break();if(now==resultAt)result=null;}
+                // A revised load can change tissue dynamics even if both
+                // feet retain exactly the same shares of that load.
+                if(Difference(held,instant)>1e-10||Math.Abs(totalNow-totalHeld)>1e-10){
+                    Break();if(now==resultAt)result=null;
+                }
                 return;
             }
             // Only the preceding pattern was available over this interval.
             // Score the new one before letting it drive the next interval.
+            Forecast.Observe(now,units);
             double gain=1-Math.Exp(-dt/Horizon);
             for(int i=0;i<Count;i++)profile[i]+=gain*(held[i]-profile[i]);
             if(now-start>=.05-SensoryTrace.TimeTolerance)Latest=Compare(dt);
             Array.Copy(instant,held,Count);
+            totalHeld=totalNow;
             haveTissue=Snapshot(units,now);
             last=now;
         }

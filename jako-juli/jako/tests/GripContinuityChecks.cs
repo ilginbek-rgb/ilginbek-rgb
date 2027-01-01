@@ -7,6 +7,7 @@ namespace Tunek
     {
         static void GripContinuityChecks(){
             GripComparisonChecks();
+            GripForecastChecks();
             var change=new RoomTravel.RailShiftReading{At=10.16,Sequence=1};
             int total=0;
             foreach(int side in new[]{0,1})foreach(int repeats in new[]{1,8})foreach(int hz in new[]{20,40,80}){

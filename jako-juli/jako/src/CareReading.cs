@@ -141,6 +141,9 @@ namespace Tunek
                 }
                 if(measured&&soles.Continuity.Latest.HasValue)
                     r.FootDetail+="\nSon tutuş · "+GripComparisonLine(soles.Continuity.Latest.Value,false);
+                var forecast=soles.Continuity.Forecast.Latest;
+                if(measured&&forecast.HasValue&&forecast.Value.Prior>0)
+                    r.FootDetail+=GripForecastLine(forecast.Value);
             }
             if(fresh&&watch&&!covered&&!b.Paused&&b.Vitals.Alive&&b.Room.Peer!=null){
                 long now=NeighbourHabitat.Milliseconds(utc);
@@ -432,6 +435,15 @@ namespace Tunek
         static string LegView(LegProjection.View view){
             return view.Legs==3?"iki bacak":view.Legs==1?"sol bacak":view.Legs==2?"sağ bacak":
                 view.Box?"yalnız dış sınır":"çakışma yok";
+        }
+        internal static string GripForecastLine(GripForecast.Trial trial){
+            var weights=trial.Issued;
+            return string.Format(Tr,"\n250 ms aralıklı tutuş tahmini{0} · {1} önceki örnek"+
+                "\nAğırlıklar · son dağılım %{2:0.0} · doku %{3:0.0} · uyum %{4:0.0}"+
+                "\nHata · öğrenilen %{5:0.0} · eşit ağırlık %{6:0.0} · son dağılımı koruma %{7:0.0}",
+                trial.IssueDelay>0||trial.OutcomeDelay>0?" (ara değer kullanıldı)":"",
+                trial.Prior,100*weights.Hold,100*weights.Fast,100*weights.Slow,
+                100*trial.Error,100*trial.EqualError,100*trial.HoldError);
         }
         internal static string GripComparisonLine(GripContinuity.Comparison pair,bool across=true){
             var line=across?" Düzeltmenin iki yanında da iki ayakta karşılıklı basınç ölçüldü. Aradaki temas bilinmiyor. ":"";

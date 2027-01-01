@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hangi basınç izine daha çok ağırlık veriliyor?
+
+[Yeni bağlantı](src/GripForecast.cs), 24 noktadaki üç dağılımı birleştirmeyi öğreniyor. Girdileri son basınç örüntüsü, daha hızlı değişen doku tepkisi ve daha yavaş değişen uyum izi. Başlangıçta üçü eşit ağırlıkta. Ağırlıklar sıfırın altına inmiyor ve toplamları bir. Model her tahmini, yapıldığı andaki ağırlıklarla değerlendiriyor. Sonuç ancak bundan sonra yeni tahmini etkileyebiliyor.
+
+[Ayak tabanındaki duyu devresi](src/PlantarAfferents.cs) kendi saatine göre 250 ms arayla örnek sağlıyor. İki ölçüm arasındaki bir değer ancak ikinci ölçüm geldiğinde hesaplanabiliyor. Panel bu durumu belirtiyor. Tutuş kesilirse bekleyen örnek iptal ediliyor. Aynı kareyi tekrar okumak yeni kanıt eklemiyor. Tahminlerin birbirinden ayrıldığı her örnekte eski hataların karelerinin ağırlığı 0,95 ile çarpılıyor. Eşit ağırlıktan sapmanın karesi için 0,0001 katsayısı kullanılıyor. Bunlar model varsayımları. Bağlantı ağırlıkları çalışma belleğinde kalıyor ve hareket kararlarına katılmıyor.
+
+### Farklı bir tutuşta ilk tahmin
+
+[Ayrı hesapta](tests/GripForecastChecks.cs) 96 tahmin boyunca basınç iki ayak arasında yer değiştirdi. Sonra doku geçmişini temizleyip bağlantı ağırlıklarını koruduk. Bu kez basınç **her ayağın kendi içinde**, karşılıklı parmaklar arasında yer değiştirdi. İki ayağın toplamları hep eşitti. Basınç değişiminin büyüklüğünü de değiştirdik. Tabloda her yeni örüntüdeki ilk hata, toplamı bire eşitlenmiş dağılımın yüzdesi olarak veriliyor.
+
+| Aralık içindeki yön | Öğrenilen ağırlıklar | Eşit ağırlıklar | Son örüntüyü tekrarlama |
+|---|---:|---:|---:|
+| Korundu | %1,65 | %5,22 | %9,00 |
+| Tersine döndü | %15,25 | %12,31 | %9,00 |
+
+Aynı deneyim ilk durumda yardımcı oldu, ikincisinde hata büyüdü. Yönün değiştiği ayrı bir dizide 49. tahminde hata %16,36’ya çıktı. 96. tahminde model bütün ağırlığı son basınç örüntüsüne vermişti. Hata hâlâ %12’ydi.
+
 ## Ayaklardan gelen sinyal bellekten farklıysa
 
 Ölçüm kesintisinin iki yanında da bir ayağın toplam basınç sinyalindeki payı %75’ti. Yakın geçmişe dayanan tahmin hâlâ %50’ydi. [İzleme paneli](src/CareReading.cs) artık ölçülen dağılımdaki değişimi ve tahmin hatasını ayrı gösteriyor.

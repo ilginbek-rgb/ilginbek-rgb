@@ -181,7 +181,7 @@ namespace Tunek
                 measured=measured&&valid;
             }
             if(measured){
-                Afferents.Observe(now,signals);
+                Afferents.Observe(now,signals,Continuity.Forecast.Input);
                 ClosureTiming.Observe(bird.Mind.Travel,pose,signals,now);
             }else{
                 Afferents.Clear();ClosureTiming.Clear();

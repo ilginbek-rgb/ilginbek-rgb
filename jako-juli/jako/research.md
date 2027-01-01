@@ -14,6 +14,12 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A different pattern on the same feet
+
+[In Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/), some object pairs were outside the training set. We borrowed the question of transfer to a new example. [Our comparison](biology.md#first-forecast-on-a-different-grip) concerns simulated pressure. It establishes no concept learning or African grey physiology.
+
+Across three [synthetic pressure curves](tests/GripForecastChecks.cs), each of 96 forecasts per curve agreed within 10⁻¹⁰ at 20 Hz, 100 Hz and an irregular schedule with eight readings of every frame. The schedules preserved each change of slope. Irregular readings supplied the boundary values 17 ms late through interpolation, leaving 233 ms until the next boundary. A change hidden between readings could still be lost.
+
 ## Which frame made the ripple?
 
 The [renderer](src/FeatherRenderer.cs) used to sample the water and foot shadows before [desktop placement](src/Habitat.cs) finished. A correction could leave the shadow on the old patch of wood for one frame. In [36 simulated wing overlaps](tests/ShiftedSoleChecks.cs), both shadows were visible at the start of every case. The number of corrections with a lingering shadow fell from 36 to 0. This measures a drawing error. The underlying sideways displacement still occurs.

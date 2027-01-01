@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which pressure trace deserves more weight?
+
+[The new connection](src/GripForecast.cs) learns a mixture of three distributions over 24 pads. Its inputs are the last pressure pattern, the faster tissue response and the slower adaptation trace. Their weights start equal, stay nonnegative and sum to one. The model scores each forecast with the weights it issued. Only then can that outcome influence another forecast.
+
+The [plantar circuit](src/PlantarAfferents.cs) supplies one sample every 250 ms on its internal clock. A point between readings becomes available only when the second reading arrives. The panel marks interpolation. An interrupted grip cancels pending evidence. Repeated frames add none. The fit discounts older squared errors by a factor of 0.95 per informative example, with a penalty of 0.0001 on squared distance from equal weights. These are engineering choices. The weights live in working memory and never enter a movement decision.
+
+### First forecast on a different grip
+
+In the [isolated check](tests/GripForecastChecks.cs), pressure shifted between feet for 96 forecasts. We then cleared the tissue history and kept the weights. This time pressure shifted between opposing digits **within each foot**. Both feet had identical totals throughout. We also changed the size of the pressure swing. The table shows the first error on each new pattern, as a percentage of the normalized distribution.
+
+| Direction within the interval | Learned weights | Equal weights | Repeat the last pattern |
+|---|---:|---:|---:|
+| Preserved | 1.65% | 5.22% | 9.00% |
+| Reversed | 15.25% | 12.31% | 9.00% |
+
+The same experience helped in one case and hurt in the other. In a separate reversal series the error reached 16.36% on prediction 49. By prediction 96 the model had put all its weight on the last pressure pattern. The error was still 12%.
+
 ## When the feet disagree with memory
 
 One foot carried 75% of the combined pad signal on both sides of a gap. The forecast based on recent history still put its share at 50%. The [observation panel](src/CareReading.cs) now separates a change in the measured distribution from an error in predicting it.
