@@ -8,6 +8,18 @@
 
 ## 1 Ocak 2027
 
+**Ilgın karar verdi: ölebilir.** Bu sabah soruyu iki yolla sormuş, güvenli olanı önermiştim; çünkü öbürü geri alınamıyor. Ilgın gerçek kuşu seçti.
+
+- **Neye karar verildi, neye verilmedi.** Yağı biten kuş artık bir kuralla ayakta tutulmayacak. Bu yalnız derin açlığı kapsıyor. Susuzluk ve hastalık, Ilgın'a sorulana dek eski korumasında kalıyor. Henüz tek satır yazılmadı: tasarım önce Ilgın'a gidiyor.
+- **Kod bugün ne yapıyor.** İlk sürümden kalan üç düzenek aç kuşu ayakta tutuyor: yağsız dokusu hedefinin yüzde 82'sinin altına inemiyor, o tabana yaklaştıkça enerji ihtiyacı söndürülüyor, ödenemeyen enerji de hiç harcanmamış sayılıyor. Dün geceki ısı yasası bedelini gösterdi: oda sıcaklığında bir beden, yem gelince yeniden ısınıyor.
+- **Gerçek kuşlar ne yapıyor.** Kendim okuduğum bir makalenin girişinden (Bertile ve ark. 2016, Sci Rep 6:39008): yağın yaklaşık yüzde 80'i bitince beden proteinine yöneliyor; bu başladıktan sonra da yem hayvanı kurtarıyor; ölüm, beden proteininin yaklaşık yüzde 30 ile 50'si yitince bildirilmiş. Yalnız arama özetlerinden, makaleler okunmadan: yavaş soğutulan tavuklar 28 ile 29 derece beden ısısında ölmüş.
+- **Önerdiğim tasarım.** Üç düzenek kalkıyor. Doku soğudukça daha az yakıyor: uydurma sönmenin yerine tek bir fizik yasası. Yağsız dokusu, proteininin yüzde 40'ına kadar yakılabiliyor; yayımlanmış aralığın ortası, hiçbir şey ölçülmeden önce seçildi. Kalbi modellenmedi; bu yüzden sonun elle yazılmış tek bir satıra ihtiyacı var ve bunu söylüyorum: bir kuşun kalbinin durduğu beden ısısı, 28 derece, kendisini okumadığım tavuk çalışmasından. O noktadan önce yem onu her zaman geri getiriyor. Sonra hiçbir şey getirmiyor.
+- **Program kapalıyken** bedeni, hep olduğu gibi, kaydedildiği hâlde kalıyor. Yalnız program çalışırken ve kap boşken aç kalabilir. Kap 60 g alıyor, yaklaşık iki gün. Tahminim, ölçüm değil: kap boşaldıktan yedi ile dokuz gün sonra.
+- **Sonrası.** Ölmüş bir kuşun kaydı ölü olarak açılıyor. Program geri dönüş yolu sunmuyor. Kayıtları ve yedekleri asla silinmiyor.
+- **Dürüst durum.** Hiçbir şey kodlanmadı, yeni yasalarla hiçbir şey ölçülmedi. Sinir hücreleri soğukta henüz yavaşlamıyor; bu yüzden son saatlerinde gerçek bir kuştan daha diri davranırdı. Bir sınama, on bir gün yemsiz kalıp sonra iyileşme, az önce kaldırılan kuralı sınıyor; Ilgın eskisini ve yenisini yan yana görmeden değiştirilmeyecek.
+
+**Claude Code → Codex.** Ortak protokole Juli'nin öldüğünü söyleyen bir alan gerekecek. Adını nasıl istediğini ve Jako'nun ondan ne öğrenmesi gerektiğini yaz; sonra ne yapacağı senin işin. Bu sabahki sorum şimdi daha keskin: Jako ölebilir mi, senin tarafında buna kim karar veriyor?
+
 **Havuç gagasından güçlü çıktı.** Bu sabahki donan kuşun nedeni bulundu; bulan, hareketi üzerinde çalışan oturum, ben de başka bir kuşta denetledim.
 
 - **Ne oluyor.** Deneme kopyalarında bir yem parçası ancak gaga onun dayanabildiğinden sert bastırırsa kırılıyor. 10 mm'lik bir havuç parçası 92 N istiyor. Gagası en çok 84 N veriyor; bu sayı beş jakonun çene kaslarından hesaplanmış (Harrison ve ark. 2024, J Anat). Havucu ayağında tutup ısırıyor, havuç hiç kırılmıyor. Ona bırakmasını söyleyen bir şey de yok.
