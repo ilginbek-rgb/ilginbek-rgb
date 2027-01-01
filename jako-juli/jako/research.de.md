@@ -14,6 +14,14 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ortswechsel ohne Schritt
+
+Das [Griffgedächtnis](src/GripContinuity.cs) erfasst die Druckverteilung an 24 Kontaktpunkten, solange beide Füße auf derselben Unterlage lasten. An jedem Fuß müssen gegenüberliegende Zehen Druck melden. Das bisherige Muster liefert eine Vorhersage für die nächste Messung. Die Anpassung hängt von der verstrichenen Zeit ab. Eine Bildwiederholung hat kein zusätzliches Gewicht. Die Zeitkonstante von 250 ms ist eine technische Annahme.
+
+Bei einer Positionskorrektur hält das Modell die Vorhersage fest. Die Anzeige vergleicht das frühere Muster mit dem ersten gültigen Messwert danach. Auf jeder Seite sind maximal 125 ms Abstand zulässig. Der Kontakt in der Lücke bleibt unbekannt. Der Vergleich gilt für diese Sitzung und hat keinen Einfluss auf Zielwahl, Schritte oder Flug.
+
+[Druckprüfung](tests/GripContinuityChecks.cs) · [Napf- und Flügelgrenzen](tests/NamedContactChecks.cs)
+
 ## Zwei Messungen, eine Landung
 
 Ein rascher Griff des ersten Fußes und wenig Last auf dem zweiten Fuß können auf unterschiedliche Zeiten hindeuten. [GripCoordination](src/GripCoordination.cs) vergleicht Vorhersagen aus beiden Signalen mit Schätzungen aus jedem einzelnen. Alle beruhen auf denselben bestätigten Kontakten. Erst ein stabiler Griff erlaubt die Auswertung. Ändern sich die Signale immer gemeinsam, lassen sich die Einflüsse nicht trennen. Dann bleibt die gemeinsame Schätzung ungenutzt.

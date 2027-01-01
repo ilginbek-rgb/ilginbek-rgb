@@ -14,6 +14,14 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Moving without a step
+
+[Grip memory](src/GripContinuity.cs) tracks the distribution of pressure across 24 pads while both feet bear weight on the same support. Each foot needs measurable pressure on opposing toes. The previous pattern predicts the next sample. Elapsed time sets the rate of adaptation, so replaying the same frame adds no weight. The 250 ms time constant is an engineering choice.
+
+A position correction freezes the prediction. The panel compares that earlier pattern with the first valid reading after the correction. Each side can be at most 125 ms away. Contact during the gap remains unknown. The comparison lasts for this session and supplies no input to target choice, stepping or flight.
+
+[Pressure checks](tests/GripContinuityChecks.cs) · [Bowl and wing boundaries](tests/NamedContactChecks.cs)
+
 ## Two measurements, one landing
 
 A quick first grip and a small load on the other foot can point to different landing times. [GripCoordination](src/GripCoordination.cs) now compares a forecast based on both signals with forecasts made from each one alone. They use the same confirmed contacts. The model scores each forecast only after a stable grip. If the cues always vary together, it cannot separate their effects and withholds the combined forecast.

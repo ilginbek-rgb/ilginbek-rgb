@@ -14,6 +14,14 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Adım atmadan yer değiştirmek
+
+[Taban belleği](src/GripContinuity.cs), aynı dalda iki ayak da yük taşırken 24 temas noktasındaki basıncın dağılımını izliyor. İki ayağın da ön ve arka parmaklarından ölçüm gerekiyor. Model, önceki basınç dağılımından yola çıkarak bir sonraki örneği tahmin ediyor. Bir örnekle kaç kere karşılaştığını değil, geçen süreyi kullanıyor. Belleğin 250 ms’lik zaman sabiti bir mühendislik tercihi.
+
+Fizik motoru konumu düzeltirse bu beklenti o anda güncellenmiyor. Panel, önceki basınç örüntüsüyle sonraki ilk geçerli örneği karşılaştırıyor. Her iki tarafta en fazla 125 ms aralık kabul ediliyor. Arada ne olduğuna ilişkin bir çıkarım yapılmıyor. Çıktı oturumla sınırlı. Hedef, adım ve uçuş seçimine bağlanmıyor.
+
+[Basınç kontrolleri](tests/GripContinuityChecks.cs) · [Kap ve kanat sınırları](tests/NamedContactChecks.cs)
+
 ## İki ölçüm, tek iniş
 
 Bir ayağın hızla kapanması ve diğer ayağın az yük alması farklı süreleri işaret edebilir. [GripCoordination](src/GripCoordination.cs) aynı doğrulanmış temaslardan üç tahmin çıkarıyor. İlk ikisi hız ve basıncı ayrı ayrı, üçüncüsü birlikte kullanıyor. Karşılaştırma ancak tutuş kararlı hale geldiğinde yapılıyor. İki sinyal hep birlikte değişirse ayrı etkileri anlaşılamadığı için birleşik tahmin kullanılmıyor.

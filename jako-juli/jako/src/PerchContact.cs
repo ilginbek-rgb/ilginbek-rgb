@@ -82,6 +82,7 @@ namespace Tunek
         readonly GripTransfer[] steps={new GripTransfer(),new GripTransfer()};
         readonly LocalClosure closure=new LocalClosure();
         internal readonly PlantarAfferents Afferents=new PlantarAfferents();
+        internal readonly GripContinuity Continuity=new GripContinuity();
         internal readonly GripIntervalTrace ClosureTiming=new GripIntervalTrace();
         internal readonly LandingTrace Landing=new LandingTrace();
         internal readonly PosturalSense Posture=new PosturalSense();
@@ -92,7 +93,7 @@ namespace Tunek
             return Current(now)&&now>=scoredAt&&now-scoredAt<=3?(double?)error:null;
         }
         internal void Clear(){
-            ClearContacts();Posture.Clear();
+            ClearContacts();Posture.Clear();Continuity.Clear();
         }
         void ClearContacts(){
             stamp=scoredAt=double.NegativeInfinity;
@@ -158,6 +159,7 @@ namespace Tunek
                 Clear();return;
             }
             if(!bird.Room.HasFootMeasurement(pose,utc)){
+                Continuity.Observe(bird,pose,null,now,bird.Room.RecentRailShift(now));
                 ClearContacts();
                 if(bird.Room.UncertainHomeLoad)Posture.Obscured(bird,pose,now);
                 else Posture.Clear();
@@ -178,6 +180,7 @@ namespace Tunek
                 palmX[i]=SamplePads(f,signals,i*GripMemory.Pads,out valid);
                 measured=measured&&valid;
             }
+            Continuity.Observe(bird,pose,measured?signals:null,now,bird.Room.RecentRailShift(now));
             if(measured){
                 Afferents.Observe(now,signals);
                 ClosureTiming.Observe(bird.Mind.Travel,pose,signals,now);

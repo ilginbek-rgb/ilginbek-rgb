@@ -133,7 +133,16 @@ namespace Tunek
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
             if(fresh&&!b.Paused&&b.Vitals.Alive){
                 var correction=b.Room.RecentRailShift(t);
-                if(correction.HasValue)r.FootDetail+=RailShiftLine(correction.Value,t);
+                if(correction.HasValue){
+                    r.FootDetail+=RailShiftLine(correction.Value,t);
+                    var comparison=soles.Continuity.Across(correction.Value);
+                    if(comparison.HasValue)r.FootDetail+=string.Format(Tr,
+                        " Öncesinde ve sonrasında iki ayakta karşılıklı basınç var. Ölçüm aralığı {0:0} ms, önceki basınç örüntüsünden fark %{1:0.0}.",
+                        comparison.Value.Span*1000,comparison.Value.Redistributed*100);
+                    else r.FootDetail+=" Düzeltmenin iki yanında ayak teması henüz doğrulanamadı.";
+                }
+                if(measured&&soles.Continuity.Error.HasValue)r.FootDetail+=string.Format(Tr,
+                    "\nSon tutuşa göre 24 temas noktasındaki basınç dağılımı farkı · %{0:0.0}",100*soles.Continuity.Error.Value);
             }
             if(fresh&&watch&&!covered&&!b.Paused&&b.Vitals.Alive&&b.Room.Peer!=null){
                 long now=NeighbourHabitat.Milliseconds(utc);
@@ -412,6 +421,12 @@ namespace Tunek
             foreach(var kind in new[]{RoomTravel.RailSurfaceKind.WingBox,RoomTravel.RailSurfaceKind.PeerShape,
                 RoomTravel.RailSurfaceKind.Fixture,RoomTravel.RailSurfaceKind.Nest,RoomTravel.RailSurfaceKind.Other}){
                 if((shift.Surfaces&kind)==0)continue;
+                if(kind==RoomTravel.RailSurfaceKind.Fixture&&shift.PeerBowls!=NeighbourHabitat.BowlKind.None){
+                    if((shift.PeerBowls&NeighbourHabitat.BowlKind.Food)!=0)surfaces.Add("diğer tüneğin yemliği");
+                    if((shift.PeerBowls&NeighbourHabitat.BowlKind.Water)!=0)surfaces.Add("diğer tüneğin suluğu");
+                    if((shift.PeerBowls&NeighbourHabitat.BowlKind.Unspecified)!=0)surfaces.Add("diğer tünekteki kap");
+                    continue;
+                }
                 surfaces.Add(kind==RoomTravel.RailSurfaceKind.WingBox?"kanat sınırı":
                     kind==RoomTravel.RailSurfaceKind.PeerShape?"diğer kuşun izdüşümü":
                     kind==RoomTravel.RailSurfaceKind.Fixture?"sabit donanım":

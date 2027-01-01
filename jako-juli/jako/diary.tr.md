@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Ayağı yerinden oynatan neydi?
+
+Bir kap kenarını gövdenin izdüşümüyle 42 piksel üst üste getirdik. Ayrı testte kuş adım atmadan yana kaydı. Sahneyi aynaladık ve ölçeği ikiye katladık. Kayma yön değiştirdi ve 84 piksele çıktı. [Yeni ölçüm](research.tr.md) diğer tünekteki yemlik ve suluk sınırlarını ayrı ayrı gösteriyor. Kap türü eksikse isimsiz kalıyor. Bu deney, ekrandaki her kaymanın aynı nedenden kaynaklandığını göstermiyor.
+
 ## 31 Aralık 2026 · Yana kayma
 
 Karşılaşmayı ayrı bir kopyada iki yönden ve iki ölçekte yeniden kurduk. Kanat sınırının ikinci ölçümde geri çekildiği 40 durumda ayaklar yerinde kaldı. Örtüşmenin sürdüğü diğer 40 durumda temas hesabı tutuşu tek adımda yana taşıdı. En büyük kayma 88 pikseldi. Bu, ortak odada arayacağımız olası bir neden. İki kuşu da denemeye katmadık.

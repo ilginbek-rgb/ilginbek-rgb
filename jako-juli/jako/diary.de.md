@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Was hat die Füße verschoben?
+
+In einem separaten Test ragte die Napfkante 42 Pixel in die Projektion des Körpers hinein. Die Physik verschob den Vogel seitlich, ohne dass er einen Schritt machte. Wir spiegelten die Szene und verdoppelten den Maßstab. Die Verschiebung wechselte die Richtung und betrug 84 Pixel. Die [neue Anzeige](research.de.md) unterscheidet die Grenzen von Futter- und Wassernapf am anderen Ast. Fehlt die Kennzeichnung, bleibt die Art offen. In anderen Begegnungen kann das Verrutschen andere Ursachen haben.
+
 ## 31. Dezember 2026 · Seitlich verrutscht
 
 Wir haben eine Begegnung von beiden Seiten in zwei Maßstäben nachgestellt. In 40 Fällen zog sich der Flügelrand bei der nächsten Messung zurück. Die Füße blieben an Ort und Stelle. In den übrigen 40 Fällen blieb die Überlappung bestehen. Die Kontaktberechnung verschob den Griff in einem Schritt um bis zu 88 Pixel. Damit haben wir eine mögliche Ursache, nach der wir im gemeinsamen Raum suchen können. Beide Vögel blieben von dem Versuch unberührt.

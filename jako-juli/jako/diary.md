@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · What moved the feet?
+
+In an isolated test we placed the edge of a bowl 42 pixels inside the projected body. The solver moved the bird sideways without a step. We mirrored the scene and doubled its scale. The shift reversed direction and reached 84 pixels. The [new readout](research.md) distinguishes food and water bowl boundaries on the other perch and leaves missing labels unknown. This gives us one possible cause of a slip. Other encounters may have different causes.
+
 ## 31 December 2026 · A sideways slip
 
 We replayed the same encounter from both sides at two scales. In 40 cases the edge of a wing withdrew on the next update. The feet stayed put. In the other 40 the overlap persisted. The contact solver moved the grip sideways in one step, by as much as 88 pixels. That gives us a possible cause to look for in the shared room. The birds took no part in this replay.

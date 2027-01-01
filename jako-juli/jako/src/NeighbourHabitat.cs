@@ -145,9 +145,19 @@ namespace Tunek
             }catch(FormatException){}
             return null;
         }
-        static Rect[] FixturesIn(IDictionary<string,object> data){
-            object value;if(!data.TryGetValue("bowls",out value))return new Rect[0];
+        [Flags]
+        internal enum BowlKind { None=0,Food=1,Water=2,Unspecified=4 }
+        BowlKind[] fixtureKinds;
+        internal BowlKind BowlAt(Rect bounds){
+            var result=BowlKind.None;
+            if(fixtureKinds!=null&&fixtureKinds.Length==Fixtures.Length)
+                for(int i=0;i<Fixtures.Length;i++)if(bounds==Fixtures[i])result|=fixtureKinds[i];
+            return result;
+        }
+        internal void ReadFixtures(IDictionary<string,object> data){
+            object value;data.TryGetValue("bowls",out value);
             var items=value as object[];var found=new List<Rect>();
+            var kinds=new List<BowlKind>();
             if(items!=null)foreach(var entry in items){
                 var item=entry as IDictionary<string,object>;if(item==null)continue;
                 var bounds=Fields(item,"bounds");
@@ -156,10 +166,14 @@ namespace Tunek
                     double w=bounds==null?2*Number(item,"radius"):Number(bounds,"width");
                     double h=bounds==null?Number(item,"depth"):Number(bounds,"height");
                     if(bounds==null)x-=w*.5;
-                    if(Math.Abs(x)<=131072&&Math.Abs(y)<=131072&&w>0&&w<=8192&&h>0&&h<=8192)found.Add(new Rect(x,y,w,h));
+                    if(Math.Abs(x)<=131072&&Math.Abs(y)<=131072&&w>0&&w<=8192&&h>0&&h<=8192){
+                        found.Add(new Rect(x,y,w,h));
+                        string kind=Label(item,"kind");
+                        kinds.Add(kind=="water"?BowlKind.Water:kind=="food"?BowlKind.Food:BowlKind.Unspecified);
+                    }
                 }catch(FormatException){} // An incomplete fixture does not withdraw the branch.
             }
-            return found.ToArray();
+            Fixtures=found.ToArray();fixtureKinds=kinds.ToArray();
         }
         static Rect[] BodyPartsIn(IDictionary<string,object> data,Rect body,out Rect feetBounds,out uint wingParts,out uint planted,
             out int torso,out uint cranial){
@@ -262,7 +276,8 @@ namespace Tunek
                 var sample=new NeighbourHabitat{Body=body,bodyParts=parts,wingMask=wings,plantedMask=planted,Feet=feet,PublishedMs=(long)stamp,Left=left,Right=right,Session=session,Scale=scale,Radius=radius,Water=water,
                     DepthPx=depth,Projection=projection,trunkIndex=torso,cranialMask=cranial,
                     Vent=vent,Contact=vent.HasValue?ReadContact(data,session,stamp):null,
-                    Opacity=opacity,Hollow=Fields(data,"entranceShape")!=null,Fixtures=FixturesIn(data)};
+                    Opacity=opacity,Hollow=Fields(data,"entranceShape")!=null};
+                sample.ReadFixtures(data);
                 sample.ReadSupport(data);
                 sample.ReadPrecision(data,received);
                 return sample;

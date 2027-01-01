@@ -315,6 +315,21 @@ namespace Tunek
                 WingEdgeChecks(bird,home,anchor,regions,pose,now,resting,sample,part,sign,scale);
                 WingEffortChecks(home,anchor,regions,wood,now,folded,report(500,true,false),report(500,true,false),report(1000,false,false));
                 PairedWingChecks(home,anchor,regions,wood,now,folded,part,pair,sign,scale);
+                foreach(string kind in new[]{"water","food","unknown"}){
+                    var fixtureRoom=resting();var next=report(500,false,false);
+                    var bounds=box(1620,937,60,24);
+                    var data=(System.Collections.Generic.IDictionary<string,object>)json.DeserializeObject(
+                        json.Serialize(new{bowls=new object[]{new{kind="water"},new{kind=kind,
+                            bounds=new{x=bounds.X,y=bounds.Y,width=bounds.Width,height=bounds.Height}}}}));
+                    next.ReadFixtures(data);fixtureRoom.UpdatePeer(next);
+                    var moved=fixtureRoom.Position(bird,home);
+                    var bowlShift=fixtureRoom.RecentRailShift(bird.ObservationTime);
+                    string expected=kind=="water"?"suluğu":kind=="food"?"yemliği":"tünekteki kap";
+                    if(!bowlShift.HasValue||moved.X*sign!=-42*scale||moved.Y!=0||
+                        bowlShift.Value.Surfaces!=RoomTravel.RailSurfaceKind.Fixture||
+                        !CareReading.RailShiftLine(bowlShift.Value,bird.ObservationTime).Contains(expected))
+                        throw new Exception("Bowl attribution "+kind+" "+moved+" count "+next.Fixtures.Length);
+                }
                 // A 62-unit overlap with a sustained wing. The solver already
                 // changes the retained grip. The new readout must stay silent
                 // on the first report and never renew on a repeated position.
