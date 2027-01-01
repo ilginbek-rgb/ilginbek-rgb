@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Same pulse count, different cost
+
+Two simulated contacts produced the same number of impulses. After a quarter of a second the faster one had cost slightly less energy. Half a second later it had cost slightly more. [Tracking what each nerve ending released](biology.md#what-each-pulse-releases) also showed how strongly the earlier reserve estimate depends on the assumed price of an arrival.
+
 ## 1 January 2027 · What thirst could explain
 
 The model now asks whether the initial body readings already predicted how stress and fatigue would change together. In [two simulated histories](research.md#did-the-starting-state-already-predict-the-change) it withheld all 117 frequency statements that had passed the earlier checks. Where the cue carried information about the common changes, it kept 364 of 399.

@@ -139,6 +139,8 @@ namespace Tunek
             int shortfall=0;
             double highestBlock=0,highestRoute=0;
             double minWaterGap=double.PositiveInfinity,maxWaterGap=0;
+            int weightedShortfall=0,higherReserve=0,lowerReserve=0,lowerBoth=0;
+            double weightedMax=0;
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
@@ -169,6 +171,11 @@ namespace Tunek
                 }
                 var t=full.Latest.Value;var u=sparse.Latest.Value;
                 if(route.RouteMinimum>1)shortfall++;
+                if(route.WeightedMinimum>1)weightedShortfall++;
+                weightedMax=Math.Max(weightedMax,route.WeightedMinimum);
+                if(route.WeightedMinimum>route.UniformMinimum+1e-10)higherReserve++;
+                if(route.WeightedMinimum<route.UniformMinimum-1e-10)lowerReserve++;
+                if(route.TimingHeat< -1e-10&&route.TimingWater< -1e-10)lowerBoth++;
                 highestBlock=Math.Max(highestBlock,route.BlockMinimum);
                 highestRoute=Math.Max(highestRoute,route.RouteMinimum);
                 minWaterGap=Math.Min(minWaterGap,route.WaterGap);
@@ -184,6 +191,11 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
+            Console.WriteLine("    Terminal shortfall {0} max {1:G9}",weightedShortfall,weightedMax);
+            Check(shortfall==10&&weightedShortfall==0&&Math.Abs(weightedMax-.811758365)<1e-8,
+                "Aynı 20 uçuşta gereken en yüksek ayak rezervi sinaptik salımın maliyet payıyla değişiyor");
+            Check(higherReserve==3&&lowerReserve==17&&lowerBoth==20,
+                "Eşit toplam maliyette salım miktarını varış başına ayrı hesaplamak 3 rotada daha yüksek ve 17 rotada daha düşük rezerv gerektiriyor");
             Console.WriteLine("    Skin route · shortfall {0} · max block {1:G9} route {2:G9} · water gap {3:G9} to {4:G9}",
                 shortfall,highestBlock,highestRoute,minWaterGap,maxWaterGap);
             Check(shortfall>0&&shortfall<n&&highestBlock<1&&highestRoute>1&&minWaterGap>0,

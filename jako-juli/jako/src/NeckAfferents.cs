@@ -14,10 +14,12 @@ namespace Tunek
         {
             PlantarAfferents.Cell sensor;
             PlantarAfferents.Synapse terminal;
-            internal double Advance(double drive,ref long sent,ref long received){
+            internal double Advance(double drive,ref long sent,ref long received,ref double release){
                 bool fired=sensor.StepCurrent(drive);
                 if(fired)sent++;
-                if(terminal.Advance(fired)>0)received++;
+                double weight=terminal.Advance(fired);
+                if(weight>0)received++;
+                release+=weight;
                 return terminal.WeightedConductance;
             }
         }
@@ -25,13 +27,16 @@ namespace Tunek
         PlantarAfferents.Cell relay;
         internal long Sent,Received,Relayed,Last;
         internal double Conductance {get;private set;}
-        internal void Advance(double drive,long tick){
+        // Return only the new release. Conductance also contains decaying
+        // contributions from previous ticks, which have already been counted.
+        internal double Advance(double drive,long tick){
             long before=Sent+Received+Relayed;
-            double input=Math.Max(0,drive);
-            Conductance=low.Advance(.5*input,ref Sent,ref Received)+
-                middle.Advance(input,ref Sent,ref Received)+high.Advance(2*input,ref Sent,ref Received);
+            double input=Math.Max(0,drive),release=0;
+            Conductance=low.Advance(.5*input,ref Sent,ref Received,ref release)+
+                middle.Advance(input,ref Sent,ref Received,ref release)+high.Advance(2*input,ref Sent,ref Received,ref release);
             if(relay.StepCurrent(Conductance))Relayed++;
             if(before!=Sent+Received+Relayed)Last=tick;
+            return release;
         }
     }
 

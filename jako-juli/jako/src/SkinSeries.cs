@@ -15,15 +15,19 @@ namespace Tunek
             readonly SensoryReserve total;
             readonly RespiratoryLag respiratory;
             readonly BodyFlux other;
-            readonly double baseline,energy,water,emit,arrival,relay;
+            readonly double baseline,energy,water,emit,arrival,relay,release;
             long generation,leftGeneration,rightGeneration,last,through;
             FootBalance snapshot;
             bool exhausted;
 
+            // Arrival is the fixed part of the price. ReleaseJ is per unit
+            // of fresh terminal output, never per unit of conductance.
             internal SkinSeries(PadOnset pads,BodyFlux other,double baseline,double energy,double water,
                 double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory=null,
-                HockAfferents left=null,HockAfferents right=null){
+                HockAfferents left=null,HockAfferents right=null,double releaseJ=0){
                 if(total==null)throw new ArgumentNullException("total");
+                Validate(releaseJ,"releaseJ");
+                release=releaseJ;
                 this.pads=pads;this.left=left;this.right=right;
                 this.other=other;this.baseline=baseline;this.energy=energy;this.water=water;
                 this.emit=emit;this.arrival=arrival;this.relay=relay;
@@ -43,14 +47,10 @@ namespace Tunek
                 if(count==0)return snapshot;
                 long end=checked(through+count);
                 var next=AdvanceFootEvents(through,end,snapshot,other,baseline,energy,water,emit,arrival,relay,
-                    total,0,null,respiratory,0,(tick,foot)=>{
+                    total,0,null,respiratory,release,(tick,foot)=>{
                         int index=Window-1-(int)(end-tick);
                         var events=pads.Tick(index,foot);
-                        if(left!=null){
-                            var joint=(foot==0?left:right).Tick(index);
-                            events.Emitted+=joint.Emitted;events.Arrivals+=joint.Arrived;
-                            events.RelayPulses+=joint.Relayed;
-                        }
+                        if(left!=null)events.Include((foot==0?left:right).Transmission(index));
                         return events;
                     });
                 // A failed inventory check cannot become a fresh, fully

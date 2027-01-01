@@ -1604,9 +1604,10 @@ namespace Tunek
         // and one background flux. No nominal pressure is billed here.
         internal static FootBalance SkinWindow(PadOnset pads,double now,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
-            SensoryReserve total,RespiratoryLag respiratory=null,HockAfferents left=null,HockAfferents right=null){
+            SensoryReserve total,RespiratoryLag respiratory=null,HockAfferents left=null,HockAfferents right=null,
+            double releaseJ=0){
             return new SkinSeries(pads,other,baseline,oxygenEnergy,oxygenWater,emit,arrival,relay,
-                total,respiratory,left,right).Read(now);
+                total,respiratory,left,right,releaseJ).Read(now);
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,

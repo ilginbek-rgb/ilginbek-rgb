@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was ein Impuls freisetzt
+
+Gleiche Impulszahlen können unterschiedliche Mengen an synaptischer Freisetzung verbergen. In [200 Paaren mit bewegtem Ast](tests/SkinReleaseChecks.cs) berührte das Zehenpolster das Holz jeweils zum gleichen Zeitpunkt mit zwei unterschiedlichen Geschwindigkeiten. Bei 38 Paaren stimmten nach 250 ms die Zahlen der ausgesandten, eingetroffenen und weitergeleiteten Impulse überein. **Bei zehn dieser Paare unterschied sich die Freisetzung.** Wir hielten die letzte Überlappung eine weitere halbe Sekunde konstant. Die drei Anzahlen stimmten innerhalb aller 38 Paare weiterhin überein. Die Freisetzung unterschied sich jetzt bei 17 Paaren.
+
+Bei einem Paar kehrte sich die Reihenfolge um. Die Bewegung dauerte 10 ms, die Überlappung erreichte 40 % des Polsterradius. Nach 250 ms zählten wir auf beiden Bahnen 16 ausgesandte, 15 eingetroffene und vier weitergeleitete Impulse. Beim schnelleren Kontakt kostete das vollständige Auffüllen für die bis dahin gezählten Signale 0,000478 J/kg weniger. Nach 750 ms lagen die Zahlen jeweils bei 28, 28 und fünf. Jetzt kostete der schnellere Kontakt 0,000026 J/kg mehr.
+
+Der [Sinneskanal](src/NeckAfferents.cs) leitet jeden Impuls mit 3 ms Verzögerung weiter. Das Gewicht *w* einer Freisetzung entspricht dem verfügbaren Anteil. Die Ankunft verbraucht ein Viertel dieses Anteils. Das Defizit klingt mit einer Zeitkonstante von 80 ms ab. Wir zählen jedes neue Gewicht einmal. Die verbleibende Leitfähigkeit wirkt weiter auf die Relaiszelle. Die [Offline-Rechnung](src/SkinSeries.cs) erfasst diese Gewichte für jeden Fuß getrennt und kann auch die Gelenksignale einbeziehen.
+
+| [20 simulierte Flüge](tests/HockReturnChecks.cs) von je zwei Sekunden | Feste Kosten je Ankunft | Anteil abhängig von der Freisetzung |
+|---|---:|---:|
+| Kosten je Ankunft (J/kg) | 0,002 | 0,001 + 0,001 × *w* |
+| Höchste erforderliche Anfangsreserve eines Fußes (J/kg) | 1,19825 | 0,81176 |
+| Strecken über angenommenen 1 J/kg je Fuß | 10 | 0 |
+
+**Welchen Anteil hat der zeitliche Verlauf?** Die zweite Formel senkt die Gesamtkosten, sobald *w* unter eins fällt. In einer [Kontrollrechnung](tests/SkinRoute.cs) blieben ihre Gesamtkosten je Fuß und Signalquelle gleich. Wir ersetzten jedes Gewicht durch den Mittelwert seiner Quelle über die gesamte Strecke. Gegenüber diesen gleichmäßigen Kosten erhöhten die einzelnen Gewichte den Reservebedarf auf drei Strecken und senkten ihn auf 17. Gespeicherte Wärme und Nettowasserbilanz lagen nach zwei Sekunden auf allen 20 Strecken niedriger. Nur die Kontrollrechnung nutzt den Mittelwert, der spätere Beobachtungen voraussetzt.
+
+[Versuche an kultivierten Rattenneuronen](https://pubmed.ncbi.nlm.nih.gov/24529383/) verknüpften einen großen Teil des aktivitätsabhängigen ATP-Bedarfs mit dem synaptischen Vesikelzyklus. [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen die Verdunstungskühlung. Freisetzungsregel, Kosten und Atemverzögerung sind Modellannahmen. Beide Rechnungen lassen die gesamte Flugmuskelarbeit offen und beeinflussen keine Bewegung. Eine Kalibrierung für Graupapageien fehlt.
+
 ## Sichtbare Zehen bei unbekannter Last
 
 Nach einer [seitlichen Verschiebung](research.de.md#kürzeres-rutschen-auf-dem-eigenen-ast) kann das Modell die Zehen am Ast verorten, auch wenn sich die Kraft nicht bestimmen lässt. Bisher löschte diese Lücke die Hautsignale. Der [Hautschaltkreis](src/PadOnset.cs) erhält nun die Gewebereaktion und bereits unterwegs befindliche Impulse, solange sich die endgültige Haltung überprüfen lässt. Eine fehlende Druckmessung unterbricht weiterhin die Lernfolge für die Rückkehr der Last. Die [visuelle Zuordnung](src/FeatherRenderer.cs) nutzt die angepassten Fußpositionen zum Aufnahmezeitpunkt.

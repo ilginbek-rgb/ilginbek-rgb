@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Aynı sayıda atım, farklı enerji maliyeti
+
+İki yapay temasta atım sayıları eşitti. Çeyrek saniye sonunda hızlı temas biraz daha az enerji gerektiriyordu. Yarım saniye sonra biraz daha fazla enerji gerektirdi. [Her sinir ucundaki salımı ayrı izleyince](biology.tr.md#bir-atım-ne-kadar-salıma-yol-açıyor) önceki rezerv hesabının varış başına varsayılan maliyete ne kadar bağlı olduğunu da gördük.
+
 ## 1 Ocak 2027 · Susuzluğun açıklayabildiği değişimler
 
 Model artık stres ve yorgunluğun birlikte nasıl değişeceğini başlangıçtaki beden ölçümlerinin zaten öngörüp öngörmediğine bakıyor. [İki benzetimde](research.tr.md#başlangıç-durumu-değişimi-zaten-öngörüyor-muydu) önceki denetimden geçen 117 sıklık bilgisinin hiçbirini göstermedi. Duyum sık görülen değişimleri öngördüğünde 399 sonucun 364’ünü korudu.

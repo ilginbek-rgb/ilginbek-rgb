@@ -5,12 +5,12 @@ namespace Tunek
     public static partial class Checks
     {
         static HeatWaterBalance.FootBalance SkinBill(PadOnset pads,double now,double tau=40,
-            HockAfferents left=null,HockAfferents right=null,double capacity=2){
+            HockAfferents left=null,HockAfferents right=null,double capacity=2,double scaled=0){
             var flux=SensoryFlux();flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
-            return HeatWaterBalance.SkinWindow(pads,now,flux,.5,4,.5,.001,.002,.0005,
+            return HeatWaterBalance.SkinWindow(pads,now,flux,.5,4,.5,.001,.002-scaled,.0005,
                 new HeatWaterBalance.SensoryReserve(capacity,2,.75),
-                new HeatWaterBalance.RespiratoryLag(.1875,tau),left,right);
+                new HeatWaterBalance.RespiratoryLag(.1875,tau),left,right,scaled);
         }
 
         static void SkinClockChecks(){
@@ -80,8 +80,9 @@ namespace Tunek
         // Account only for the events inside the window. After it,
         // settle the local deficits and outstanding evaporation without
         // charging unobserved spikes or another interval of background.
-        static double SkinClosure(HeatWaterBalance.FootBalance bill,double capacity=2){
+        static double SkinClosure(HeatWaterBalance.FootBalance bill,double capacity=2,double scaled=0){
             double demand=.001*bill.Signals.Emissions+.002*bill.Signals.Arrivals+.0005*bill.Signals.Relays;
+            demand+=scaled*(bill.Signals.ReleaseWeight-bill.Signals.Arrivals);
             var body=bill.Body;
             double paid=body.MetabolicJ.Value-2*body.Seconds;
             double debt=bill.LeftDebtJ+bill.RightDebtJ;
@@ -116,6 +117,7 @@ namespace Tunek
         static void SkinBalanceChecks(){
             SkinClockChecks();
             SkinSeriesChecks();
+            SkinReleaseChecks();
             int more=0,less=0,tied=0,below=0,opposite=0,better=0,worse=0,same=0;
             int immediate=0,shared=0;
             double coarse=0,extra=0;

@@ -32,7 +32,7 @@ namespace Tunek
             internal void Advance(long tick,ref Traffic counts){
                 long sent=Path.Sent,received=Path.Received,relayed=Path.Relayed;
                 PlantarAfferents.Deform(Held,ref tissue,ref reference,true);
-                Path.Advance(12*(tissue-reference),tick);
+                counts.Release+=Path.Advance(12*(tissue-reference),tick);
                 counts.Sent+=(byte)(Path.Sent-sent);
                 counts.Arrived+=(byte)(Path.Received-received);
                 counts.Relayed+=(byte)(Path.Relayed-relayed);
@@ -42,6 +42,7 @@ namespace Tunek
         // arrivals and 12 relay pulses. Never store positions here.
         struct Traffic {
             internal byte Sent,Arrived,Relayed;
+            internal double Release;
         }
         const int Window=PlantarAfferents.WindowMs;
         readonly Traffic[] history=new Traffic[2*Window];
@@ -53,7 +54,7 @@ namespace Tunek
                 throw new ArgumentOutOfRangeException();
             var counts=history[2*((elapsed+index)%Window)+foot];
             return new PlantarAfferents.ReleaseWindow{Emitted=counts.Sent,Arrivals=counts.Arrived,
-                RelayPulses=counts.Relayed};
+                RelayPulses=counts.Relayed,Sum=counts.Release};
         }
         internal struct Onset {
             internal double ClearAt,ObservedAt;

@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What each pulse releases
+
+Two identical counts of nerve impulses can hide different amounts of synaptic release. In [200 pairs of moving branch approaches](tests/SkinReleaseChecks.cs), the pad first touched the wood at the same instant at two different speeds. In 38 pairs the counts of emissions, arrivals and relay pulses matched at 250 ms. **Release differed in 10 of those pairs.** We held the final overlap for another half second. The three counts still matched within all 38 pairs, yet release differed in 17.
+
+In one pair the direction changed. With a 10 ms movement and final overlap of 40% of the pad radius, each path produced 16 emissions, 15 arrivals and four relay pulses by 250 ms. The faster contact cost 0.000478 J/kg less in eventual replenishment for the signals counted by then. At 750 ms, both paths had reached 28 emissions, 28 arrivals and five relay pulses. The faster one now cost 0.000026 J/kg more.
+
+The [sensory channel](src/NeckAfferents.cs) delivers each impulse after 3 ms. An arrival releases a weight *w* equal to the available fraction, then consumes a quarter of that fraction. The deficit decays with an 80 ms time constant. We count the new weight once. The signal that persists after release still drives the relay. The [offline calculation](src/SkinSeries.cs) reads these weights separately for each foot, including the joint signals when available.
+
+| [20 simulated flights](tests/HockReturnChecks.cs) of two seconds each | Fixed cost per arrival | Part of cost varies with release |
+|---|---:|---:|
+| Cost per arrival (J/kg) | 0.002 | 0.001 + 0.001 × *w* |
+| Largest opening reserve needed by either foot (J/kg) | 1.19825 | 0.81176 |
+| Routes exceeding an assumed 1 J/kg per foot | 10 | 0 |
+
+**How much of that difference comes from timing?** The second formula reduces the total cost whenever *w* falls below one. In a [separate control](tests/SkinRoute.cs) we kept its total cost for each foot and each source, replacing each weight by the mean for that source over the route. Compared with this uniform cost, the individual weights raised the required reserve on three routes and lowered it on 17. Stored heat and net water balance at two seconds were lower on all 20. The mean uses future observations and exists only in this comparison.
+
+[Experiments in cultured rat neurons](https://pubmed.ncbi.nlm.nih.gov/24529383/) linked much of the activity-dependent ATP demand to the synaptic vesicle cycle. [Measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern evaporative cooling. The release rule, costs and respiratory delay are model assumptions. Neither budget estimates total flight work or limits a bird’s movement. There is no African grey calibration.
+
 ## When the toes are visible but the load is unknown
 
 After a [sideways shift](research.md#a-shorter-slide-on-the-home-branch), the model can locate each toe on the branch even when it cannot assign a force. Previously that gap erased the skin signals. The [skin circuit](src/PadOnset.cs) now keeps the tissue response and pulses already travelling to the synapses while the final pose remains verifiable. A missing pressure sample still breaks the sequence used to learn when load returns. The [visual record](src/FeatherRenderer.cs) uses the fitted palms at exposure time.

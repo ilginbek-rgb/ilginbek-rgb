@@ -12,6 +12,9 @@ namespace Tunek
         const int Window=PlantarAfferents.WindowMs;
         static readonly double Adapt=1-Math.Exp(-Step/.060);
         readonly HeatWaterBalance.SignalTotals[] history=new HeatWaterBalance.SignalTotals[Window+1];
+        // Keep weights as increments. Subtracting two large lifetime
+        // totals can lose a small release or exceed the arrival count.
+        readonly double[] release=new double[Window];
         readonly long[] contrast=new long[Window+1];
         StretchChannel opening,closing;
         double origin,at=double.NaN,reference;
@@ -56,8 +59,8 @@ namespace Tunek
                     reference+=Adapt*(position-reference);
                     double change=ChangeGain*(position-reference);
                     ElapsedMs++;
-                    opening.Advance(StaticGain*position+change,ElapsedMs);
-                    closing.Advance(StaticGain*(1-position)-change,ElapsedMs);
+                    release[(ElapsedMs-1)%Window]=opening.Advance(StaticGain*position+change,ElapsedMs)+
+                        closing.Advance(StaticGain*(1-position)-change,ElapsedMs);
                     contrast[ElapsedMs%contrast.Length]=opening.Relayed-closing.Relayed;
                     history[ElapsedMs%history.Length]=new HeatWaterBalance.SignalTotals{
                         Emissions=opening.Sent+closing.Sent,Arrivals=opening.Received+closing.Received,
@@ -102,6 +105,11 @@ namespace Tunek
             if(ElapsedMs<Window||index<0||index>=Window)throw new ArgumentOutOfRangeException("index");
             long first=ElapsedMs-Window+index;
             return Between(first,first+1);
+        }
+        internal PlantarAfferents.ReleaseWindow Transmission(int index){
+            var x=Tick(index);
+            return new PlantarAfferents.ReleaseWindow{Emitted=x.Emitted,Arrivals=x.Arrived,
+                RelayPulses=x.Relayed,Sum=release[(ElapsedMs+index)%Window]};
         }
     }
 }

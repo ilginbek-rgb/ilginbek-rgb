@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir atım ne kadar salıma yol açıyor?
+
+Aynı sayıda sinir atımı farklı miktarlarda sinaptik salıma yol açabilir. [Hareketli dalın kullanıldığı 200 yaklaşma çiftinde](tests/SkinReleaseChecks.cs) parmak yastığı dala aynı anda iki farklı hızla değdi. 250 ms sonunda 38 çiftte çıkan, ulaşan ve aktarılan atım sayıları eşitti. **Bunların 10’unda salım miktarları farklıydı.** Son temas derinliğini yarım saniye daha koruduk. Üç sayı da 38 çiftin her birinde eşit kaldı. Salım miktarı bu kez 17 çiftte farklıydı.
+
+Bir çiftte sıralama tersine döndü. Hareket 10 ms sürdü ve son temas derinliği yastık yarıçapının %40’ına ulaştı. İlk 250 ms içinde her iki yolda da 16 atım çıktı, 15’i ulaştı ve aktarma hücresi dört atım üretti. O ana kadar sayılan sinyallerin harcadığı enerjiyi geri koymak, hızlı temasta 0,000478 J/kg daha az enerji gerektirdi. 750 ms sonunda her iki yolda da sayılar sırasıyla 28, 28 ve beş oldu. Bu kez hızlı temas 0,000026 J/kg daha fazla enerji gerektirdi.
+
+[Duyu kanalında](src/NeckAfferents.cs) atım sinir ucuna 3 ms sonra ulaşıyor. Salım ağırlığı *w* kullanılabilir paya eşit. Her varışta bu payın dörtte biri tüketiliyor. Açık 80 ms zaman sabitiyle azalıyor. Her yeni salımı bir kez sayıyoruz. Ardından süren iletkenlik aktarma hücresini etkilemeye devam ediyor. [Çevrimdışı hesap](src/SkinSeries.cs) bu ağırlıkları her ayak için ayrı izliyor ve ölçüm varsa eklem sinyallerini de hesaba katıyor.
+
+| İkişer saniyelik [20 yapay uçuş](tests/HockReturnChecks.cs) | Varış başına sabit maliyet | Bir bölümü salıma bağlı maliyet |
+|---|---:|---:|
+| Varış başına maliyet (J/kg) | 0,002 | 0,001 + 0,001 × *w* |
+| Tek ayak için gereken en yüksek başlangıç rezervi (J/kg) | 1,19825 | 0,81176 |
+| Ayak başına varsayılan 1 J/kg sınırını aşan rota | 10 | 0 |
+
+**Zamanlamanın payı ne?** İkinci formülde *w* birin altına düştüğünde toplam maliyet azalıyor. [Ayrı bir karşılaştırmada](tests/SkinRoute.cs) her ayağın deri ve eklem sinyallerinin toplam maliyetini ayrı ayrı koruduk. Her salım ağırlığının yerine aynı kaynağın rota boyunca hesaplanan ortalamasını koyduk. Tek tek ağırlıklarla hesaplandığında bu ortalamaya göre gereken rezerv üç rotada arttı, 17 rotada azaldı. İki saniye sonunda depolanan ısı ve net su dengesi 20 rotanın tamamında daha düşüktü. Sonraki gözlemleri de içeren ortalamayı yalnızca karşılaştırmada kullandık.
+
+[Kültürdeki sıçan sinir hücreleriyle yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/24529383/), etkinlikle artan ATP gereksiniminin büyük bölümünü sinaptik kesecik döngüsüyle ilişkilendirdi. [İki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) buharlaşmayla soğumayı inceliyor. Salım kuralı, maliyetler ve solunum gecikmesi model varsayımı. Uçuş kaslarının işi bu iki hesabın da dışında. Hesaplar hareketi etkilemiyor. Afrika grisi için kalibrasyon yok.
+
 ## Parmakların yeri biliniyor, yük bilinmiyor
 
 [Yana kaymadan](research.tr.md#kendi-dalında-daha-kısa-kayma) sonra model, ayağın ne kadar kuvvet uyguladığını ölçemese de parmakların daldaki yerini belirleyebiliyor. Önceden yük ölçümü eksikse deri sinyalleri de siliniyordu. Artık son duruş doğrulanabildiği sürece [deri devresi](src/PadOnset.cs) doku tepkisini ve sinapslara doğru yola çıkmış atımları koruyor. Basınç ölçümü eksildiğinde yükün geri dönüşünü öğrenen dizi yine kesiliyor. [Görsel eşleştirme](src/FeatherRenderer.cs) kare alınırken ayakların dal üzerindeki son konumlarını kullanıyor.

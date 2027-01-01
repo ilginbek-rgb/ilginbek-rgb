@@ -5,17 +5,18 @@ namespace Tunek
     public static partial class Checks
     {
         static HeatWaterBalance.SkinSeries SkinAccount(PadOnset pads,HockAfferents left=null,
-            HockAfferents right=null,double capacity=2){
+            HockAfferents right=null,double capacity=2,double scaled=0){
             var flux=SensoryFlux();flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
-            return new HeatWaterBalance.SkinSeries(pads,flux,.5,4,.5,.001,.002,.0005,
+            return new HeatWaterBalance.SkinSeries(pads,flux,.5,4,.5,.001,.002-scaled,.0005,
                 new HeatWaterBalance.SensoryReserve(capacity,2,.75),
-                new HeatWaterBalance.RespiratoryLag(.1875,40),left,right);
+                new HeatWaterBalance.RespiratoryLag(.1875,40),left,right,scaled);
         }
 
         static void SameSkinAccount(HeatWaterBalance.FootBalance a,HeatWaterBalance.FootBalance b){
             if(a==null||b==null||a.Signals.Emissions!=b.Signals.Emissions||
                 a.Signals.Arrivals!=b.Signals.Arrivals||a.Signals.Relays!=b.Signals.Relays||
+                a.Signals.ReleaseWeight!=b.Signals.ReleaseWeight||
                 a.LastDrawMs!=b.LastDrawMs||a.FullAgainMs!=b.FullAgainMs||
                 a.LeftMinimumJ!=b.LeftMinimumJ||a.RightMinimumJ!=b.RightMinimumJ||
                 a.LeftDebtJ!=b.LeftDebtJ||a.RightDebtJ!=b.RightDebtJ||

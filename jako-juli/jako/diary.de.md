@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Gleiche Impulszahl, andere Kosten
+
+Zwei simulierte Kontakte erzeugten gleich viele Impulse. Nach einer Viertelsekunde kostete der schnellere etwas weniger Energie. Eine halbe Sekunde später kostete er etwas mehr. Die [Freisetzung an den einzelnen Nervenendigungen](biology.de.md#was-ein-impuls-freisetzt) zeigt auch, wie stark die bisherige Reserveberechnung von den angenommenen Kosten je Ankunft abhängt.
+
 ## 1. Januar 2027 · Was der Durst erklären konnte
 
 Das Modell prüft jetzt, ob die anfänglichen Körperwerte schon vorhersagten, wie sich Stress und Müdigkeit gemeinsam verändern. In [zwei simulierten Verläufen](research.de.md#was-sagte-der-ausgangszustand-bereits-voraus) hielt es alle 117 bisher zugelassenen Häufigkeitsangaben zurück. Wo der Reiz die häufigen Veränderungen vorhersagte, blieben 364 von 399 Angaben erhalten.
