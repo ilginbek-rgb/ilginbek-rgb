@@ -249,6 +249,10 @@ namespace Tunek
             return true;
         }
         internal double? HockAngle(int side){return legs[side].Angle;}
+        internal void HomePads(double[] readings){
+            var world=Root.Transform.Value;
+            for(int i=0;i<2;i++)legs[i].HomePads(world,readings,i*GripMemory.Pads);
+        }
         internal void FitLegs(Bird s,BirdMotion m,GeneralTransform3DTo2D camera,Func<Rect[],int,bool> fits){
             double free=m.Crossing?s.Room.FreeLegRange(s):0;
             if(free<=0||camera==null||m.Feet[0].Load>0||m.Feet[1].Load>0){
@@ -468,6 +472,12 @@ namespace Tunek
         readonly int[] lastCut=new int[Bones];
         internal static bool IsClaw(int i){return i>=2&&(i-2)%5>=3;}
         internal double? Angle {get{return HockAfferents.Angle(bones[0].Matrix,bones[1].Matrix);}}
+        internal void HomePads(Matrix3D world,double[] readings,int offset){
+            for(int d=0;d<4;d++)for(int k=0;k<3;k++){
+                var middle=bones[2+5*d+k].Matrix.Transform(new Point3D(0,.5,0));
+                readings[offset+3*d+k]=PadOnset.Depth(world.Transform(middle),k);
+            }
+        }
         public LegRig(){
             for(int i=0;i<bones.Length;i++){
                 bool nail=IsClaw(i);bones[i]=new MatrixTransform3D();var mat=nail?horn:i<2?scales:joints;

@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayak yük almadan önce
+
+[Uçuş modelinde](research.tr.md#yükü-önce-hangi-ayak-alıyor) iki saniyelik bir uçuşta ayakların yük almaya başlaması arasında 44 ms var. Parmak yastıkları dalın yüzeyine ne zaman ulaşıyor? [20 yapay yerel rotada](tests/PadOnsetChecks.cs) birer milisaniye arayla baktığımızda iki ayağın ilk örtüşme ölçümleri arasında **17–41 ms** vardı. İki ayakta da ilk örtüşme, yükün ilk kez ölçülmesinden önce görüldü.
+
+[Yeni duyu devresi](src/PadOnset.cs) sekiz parmağın her birinde üç yumuşak parçanın orta noktasını [duruşun son hâlinden](src/Plumage.cs) okuyor. Her yastığın yarıçapının ne kadarının dalın kesiti içine girdiğini hesaplıyoruz. Dalın ucunda kesit düzlemine olan uzaklığı da hesaba katıyoruz. Bu yaklaşık hesapla kuvveti, derinin tamamını veya temasın kesin anını ölçemiyoruz. Tırnaklar bu devreye sinyal vermiyor.
+
+Her ölçüm alındığı andan itibaren geçerli. Doku yanıtının zaman sabiti 12 ms, ona uyum sağlayan referansınki 60 ms. Aralarındaki farkın pozitif kısmının 12 katı, her yastıktaki üç duyu ucunu besliyor. Her yastığın ayrı gecikmeli sinapsları ve aktarma hücresi var. Bunlar sayısal varsayımlar. [*Forpus coelestis* türünün yüksek hızlı çekimlerinde](https://pubmed.ncbi.nlm.nih.gov/31385573/) temas sırasındaki ayak ve tırnak hareketleri ayrı ayrı izlenmiş. Bu çalışmadan Afrika grisine özgü sinir hücresi ayarları çıkaramayız.
+
+| Ölçüm aralığı | Sırası ayırt edilebilen rotalar | İki ayakta da yükten önce örtüşme görülen rotalar | Bunların içinde ilk yük ölçümüne kadar iki tarafta da aktarma atımı görülenler |
+|---|---:|---:|---:|
+| 1 ms | 20 / 20 | 20 / 20 | 12 / 20 |
+| 25 ms | 19 / 20 | 20 / 20 | 9 / 20 |
+| 100 ms | 7 / 20 | 0 / 20 | Uygun çift yok |
+
+Aynı yaklaşmanın her 25. veya 100. ölçümünü tuttuk. 25 ms aralıkta çizilen bacakları ayrıca bağımsız hesaplanan parmak konumlarıyla karşılaştırdık. Her ayakta ilk örtüşme ölçümünden sonra başlayıp ilk yük ölçümünü de kapsayan aralıktaki atımları saydık. Bu aralıkta sinapsa varan bir atım daha önceki bir girdiden kaynaklanabilir.
+
+[Panel](src/CareReading.cs) başlangıcı son boşluk ile ilk örtüşme ölçümü arasına yerleştiriyor. İki ayak aynı aralıkta görünürse sıra belirsiz kalıyor. Örtüşme ve yük aynı karede başlarsa aradaki sinyali de bilemiyoruz. Devre yalnızca Jako’nun kendi dalını izliyor. Basınç girdisi, sabit iniş sırası ve hareket kararları değişmedi.
+
 ## Uçuşta bacaktan gelen sinyal
 
 Parmaklar yük taşımazken bacaktan sinyal gelebilir mi? Zıt yönlerdeki [iki yapay uçuşta](tests/HockAfferentChecks.cs) duruşu 25 ms arayla okuduk. Her uçuşta, 11 ölçümün hiçbirinde yük taşıyan parmak saptanmayan 52 adet 250 ms’lik aralık bulduk. Bu aralıklar birbiriyle örtüşüyor. 52 aralığın tamamında iki bacaktan da duyusal atımlar ulaştı. Uçuş başına 38 aralıkta her iki bacakta da en az bir aktarma hücresi ateşledi. Ölçümler arasında temas olup olmadığını bilmiyoruz.

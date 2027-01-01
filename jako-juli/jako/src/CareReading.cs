@@ -135,6 +135,7 @@ namespace Tunek
                 r.FootDetail+=NeckLine(b.Attention.Neck,t);
                 for(int i=0;i<2;i++)r.FootDetail+=HockLine(b.Attention.Hocks[i],t,i);
                 r.FootDetail+=ReturnLine(b.Attention.ReturningLoad,t);
+                r.FootDetail+=PadOnsetLine(b.Attention.PadTouch,t);
                 var correction=b.Room.RecentRailShift(t);
                 if(correction.HasValue){
                     r.FootDetail+=RailShiftLine(correction.Value,t);
@@ -470,6 +471,22 @@ namespace Tunek
             if(pair.TissueError.HasValue&&pair.ReferenceError.HasValue)line+=string.Format(Tr,
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
+        }
+        static string PadInterval(PadOnset.Onset part){
+            return part.LoadedAt==part.ObservedAt?"aynı karede, arası bilinmiyor":
+                string.Format(Tr,"{0:0.#} ms içinde {1} sinapsa varış",1000*(part.LoadedAt.Value-part.ObservedAt),part.Arrivals);
+        }
+        internal static string PadOnsetLine(PadOnset touch,double now){
+            var sample=touch.Latest;
+            if(!sample.HasValue||!(now>=sample.Value.At&&now-sample.Value.At<=30))return "";
+            var p=sample.Value;
+            bool left=p.Earliest>=0;
+            string order=left||p.Latest<=0?string.Format(Tr,"önce {0}, iki ayak arasında {1:0.#}–{2:0.#} ms",
+                left?"sol":"sağ",1000*(left?p.Earliest:-p.Latest),1000*(left?p.Latest:-p.Earliest)):
+                "aynı ölçüm aralığında, sıra belirsiz";
+            return string.Format(Tr,"\nParmak yastıklarının kendi dalıyla ilk örtüşmesi · {0}."+
+                "\nİlk örtüşmeden ilk yük ölçümüne kadar · sol {1}, sağ {2}.",
+                order,PadInterval(p.Left),PadInterval(p.Right));
         }
         internal static string ReturnLine(HockReturn memory,double now){
             var trial=memory.Latest;

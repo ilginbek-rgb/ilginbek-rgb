@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Before the foot bears weight
+
+In the [flight model](research.md#which-foot-takes-the-first-load), a two-second path schedules the two feet to start taking weight 44 ms apart. When do the soft parts of the toes first meet the wood in the model? Across [20 synthetic local routes](tests/PadOnsetChecks.cs), the first sampled overlaps of the two feet were **17 to 41 ms apart** at 1 ms resolution. On both feet an overlap appeared before the first positive load reading.
+
+The [new sensory circuit](src/PadOnset.cs) reads the centres of three soft links on each of eight toes from the [final pose](src/Plumage.cs). Each has a nominal pad radius. We measure how much of that radius crosses the radial outline of the branch. At a cut end, distance beyond the end face also counts. This geometric approximation cannot measure force, resolve the entire skin surface or establish the precise instant of contact. The claws supply no input here.
+
+The circuit holds each sample forward in time. A 12 ms tissue response and a 60 ms adapting reference drive three sensory endings per pad. The input is 12 times the positive difference between those two responses. Each pad has its own delayed synapses and relay. These are engineering choices. [High-speed recordings of Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) distinguish foot and claw motion around contact. They provide no calibration for these simulated African grey receptors.
+
+| Sample interval | Routes with a distinguishable order | Routes with an earlier overlap on both feet | Of those, routes with a relay pulse on each side before or at the first positive load reading |
+|---|---:|---:|---:|
+| 1 ms | 20 / 20 | 20 / 20 | 12 / 20 |
+| 25 ms | 19 / 20 | 20 / 20 | 9 / 20 |
+| 100 ms | 7 / 20 | 0 / 20 | No eligible pair |
+
+We kept every 25th or 100th sample of the same approach. At 25 ms we also checked the installed leg geometry against the independently sampled toe positions. For each foot the count covers the interval after its first sampled overlap through its first measured load. A pulse arriving during that interval can come from an earlier input.
+
+The [panel](src/CareReading.cs) brackets each onset between the last clear sample and the first overlap. A shared interval leaves order unknown. If overlap and load first appear together, the intervening signal is unknown too. The circuit observes the home branch only. It leaves the pressure input, the fixed landing sequence and all movement decisions unchanged.
+
 ## A leg signal in flight
 
 Can a leg still supply a signal when no toe is bearing weight? In [two simulated flights](tests/HockAfferentChecks.cs) in opposite directions, we sampled the model every 25 ms. In each flight we found 52 overlapping windows of 250 ms with no toe carrying a detectable load at any of the eleven readings. Both legs delivered sensory pulses in all 52 windows. At least one relay fired in each leg in 38 windows per flight. Contact between samples remains unknown.

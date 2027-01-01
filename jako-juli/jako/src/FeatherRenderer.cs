@@ -162,6 +162,7 @@ namespace Tunek
                 s.Attention.Soles.Clear();s.Attention.Neck.Clear();s.Attention.Bill.Clear();
                 foreach(var joint in s.Attention.Hocks)joint.Clear();
                 s.Attention.ReturningLoad.Interrupt();
+                s.Attention.PadTouch.Clear();
                 if(!s.Paused)s.Mind.Feathers.Contact.BeginTracking();
                 return;
             }
@@ -178,9 +179,15 @@ namespace Tunek
                 s.Room.SenseHomeShift(s,motion,new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ),bird);
             s.Attention.Soles.Observe(s,motion);
             var shift=s.Room.RecentRailShift(poseAt);
-            if(s.Room.UncertainHomeLoad||shift.HasValue&&shift.Value.At==poseAt)
+            if(s.Room.UncertainHomeLoad||shift.HasValue&&shift.Value.At==poseAt){
                 s.Attention.ReturningLoad.Interrupt();
-            else s.Attention.ReturningLoad.Observe(poseAt,s.Attention.Hocks,s.Attention.Soles);
+                s.Attention.PadTouch.Clear();
+            }else{
+                s.Attention.ReturningLoad.Observe(poseAt,s.Attention.Hocks,s.Attention.Soles);
+                if(s.Room.CanReachHome&&!motion.Crossing&&motion.Feet[0].RemoteWeight==0&&motion.Feet[1].RemoteWeight==0)
+                    s.Attention.PadTouch.Observe(poseAt,bird,s.Attention.Soles);
+                else s.Attention.PadTouch.Clear();
+            }
             if(s.Paused||!s.Vitals.Alive||s.Room.Abroad||s.Room.Blocked||s.Room.Travelling)
                 s.Attention.Bill.Clear();
             else{

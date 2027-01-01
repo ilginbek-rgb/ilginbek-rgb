@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A toe can meet the branch before it carries weight
+
+In 20 simulated approaches the two feet first overlapped the bark [17 to 41 ms apart](biology.md#before-the-foot-bears-weight) at a sampling interval of 1 ms. The model still assigned a 44 ms gap to the start of loading. When we kept only every hundredth reading, the order of the two overlaps was unclear in 13 approaches.
+
 ## 1 January 2027 · A very good guess for the wrong reason
 
 We wanted to know whether joint signals could predict the first load after flight. The average alone got every answer right after one example. [Twenty simulated routes](research.md#which-foot-takes-the-first-load) revealed why. The flight model gives the left foot a 44 ms lead on a two-second path. Keeping every fourth frame changed the measured share. It gave the memory the same number of examples.

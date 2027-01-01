@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Parmak dala ne zaman değiyor?
+
+20 yapay yaklaşmayı birer milisaniye arayla inceledik. İki ayağın yastıklarının dalla ilk örtüşmeleri arasında [17–41 ms](biology.tr.md#ayak-yük-almadan-önce) vardı. Modelin yük vermeye başladığı anlar arasındaki fark hâlâ 44 ms. Her yüz ölçümden birini tuttuğumuzda 13 yaklaşmada hangi ayağın önce değdiğini ayırt edemedik.
+
 ## 1 Ocak 2027 · Hep doğru çıkan tahminin sebebi
 
 Eklem sinyallerinin ilk yük dağılımını haber verip vermediğini merak ettik. Tek örnekten sonra geçmiş ortalama her seferinde doğru çıktı. [20 yapay rotada](research.tr.md#yükü-önce-hangi-ayak-alıyor) nedenini gördük. İki saniyelik uçuşta model sol ayağa 44 ms öncelik veriyor. Her dört kareden birini incelediğimizde ölçülen pay değişti. Belleğin öğrendiği örnek sayısı aynı kaldı.

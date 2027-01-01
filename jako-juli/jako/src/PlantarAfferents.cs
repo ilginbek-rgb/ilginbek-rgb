@@ -130,7 +130,7 @@ namespace Tunek
         }
         // Previously emitted impulses still travel during a continuation.
         // Optionally keep the afferents active as pressure changes.
-        static void Deform(double level,ref double tissue,ref double baseline,bool coupled){
+        internal static void Deform(double level,ref double tissue,ref double baseline,bool coupled){
             double before=tissue;
             tissue+=Skin*(level-tissue);
             if(coupled)baseline+=Adapt*(level-baseline)+Carry*(before-level);

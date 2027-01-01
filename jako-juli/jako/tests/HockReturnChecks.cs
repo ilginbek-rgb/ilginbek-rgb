@@ -75,6 +75,7 @@ namespace Tunek
             }
             Check(true,"İki yönde de ilişki değişince ilk 14 dönüşte geçmiş ortalama, sonraki 22 dönüşte eklem sinyalli tahmin daha yakın");
             ReturnClockChecks();
+            PadOnsetChecks();
             ReturnFlightChecks();
         }
         static void ReturnClockChecks(){
@@ -133,6 +134,7 @@ namespace Tunek
             var scene=new AviaryScene();var b=Fresh();var full=b.Attention.ReturningLoad;
             var sparse=new HockReturn();var joints=new[]{new HockAfferents(),new HockAfferents()};
             int n=0,leftOnly=0;double minimum=1,maximum=0;
+            var totals=new[]{new PadTotals(),new PadTotals(),new PadTotals()};
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
@@ -162,10 +164,19 @@ namespace Tunek
                     b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||b.Target!=to)
                     throw new Exception("Motor or sampling effect");
                 minimum=Math.Min(minimum,u.Observed);maximum=Math.Max(maximum,u.Observed);n++;
+                var replay=Fresh();replay.Station=from;replay.Target=to;replay.Duration=2;replay.Action=Act.Ucuyor;
+                replay.Mind.Travel.Motor.Launch(replay);
+                PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
+            foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5}",
+                p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed);
+            Check(totals[0].BothEarly>0&&totals[0].BothArrived>0&&totals[0].ClearOrder>totals[2].ClearOrder,
+                "20 yapay rotada çizilen yastıklar ile ayrı hesap uyuşuyor. Seyrek gözlemde sıra bilgisi kaybolabiliyor");
             Console.WriteLine("    Same flight frames · 40 Hz left only {0}/20 · 10 Hz left {1:F7} to {2:F7}",leftOnly,minimum,maximum);
             Check(n==20&&full.Examples==n&&sparse.Examples==n,
                 "20 yapay uçuşta iki ölçüm sıklığında da ilk basınç payı ham okumayla eşleşiyor ve bir kez öğreniliyor");
+            b.Attention.Clear();
+            if(b.Attention.PadTouch.Latest.HasValue)throw new Exception("Stale pad record");
         }
     }
 }

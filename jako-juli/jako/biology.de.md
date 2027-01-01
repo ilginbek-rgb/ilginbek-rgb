@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Bevor der Fuß Gewicht trägt
+
+Im [Flugmodell](research.de.md#welcher-fuß-trägt-zuerst-gewicht) beginnt die Belastung der beiden Füße bei einem Flug von zwei Sekunden mit 44 ms Abstand. Wann erreichen die weichen Zehenballen im Modell das Holz? Auf [20 simulierten lokalen Strecken](tests/PadOnsetChecks.cs) lagen die ersten gemessenen Überschneidungen der Füße bei 1 ms Auflösung **17 bis 41 ms auseinander**. Bei beiden Füßen trat die Überschneidung vor dem ersten positiven Lastwert auf.
+
+Der [neue Schaltkreis](src/PadOnset.cs) erfasst an jeder der acht Zehen die Mittelpunkte dreier weicher Glieder in der [endgültigen Haltung](src/Plumage.cs). Wir berechnen, welcher Anteil des jeweiligen Ballenradius in den radialen Querschnitt des Astes hineinragt. Am Astende zählt auch der Abstand zur Schnittfläche. Diese Näherung erfasst weder die gesamte Hautoberfläche noch Kräfte oder den genauen Kontaktzeitpunkt. Die Krallen liefern hier kein Signal.
+
+Jeder Messwert gilt ab seiner Erfassung. Eine Gewebereaktion mit 12 ms Zeitkonstante und ein Referenzwert mit 60 ms Zeitkonstante treiben drei sensorische Endigungen pro Ballen an. Ihr Eingang beträgt das Zwölffache der positiven Differenz. Jeder Ballen besitzt eigene verzögerte Synapsen und eine Schaltzelle. Das sind Modellannahmen. [Hochgeschwindigkeitsaufnahmen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) unterscheiden Fuß- und Krallenbewegungen beim Kontakt. Sie liefern keine Kalibrierung dieser simulierten Rezeptoren für Graupapageien.
+
+| Messabstand | Reihenfolge erkennbar | Überschneidung an beiden Füßen vor der Last | Davon mit Schaltimpuls auf beiden Seiten bis zur ersten gemessenen Last |
+|---|---:|---:|---:|
+| 1 ms | 20 / 20 | 20 / 20 | 12 / 20 |
+| 25 ms | 19 / 20 | 20 / 20 | 9 / 20 |
+| 100 ms | 7 / 20 | 0 / 20 | Kein auswertbares Paar |
+
+Wir behielten jede 25. oder 100. Messung desselben Anflugs. Bei 25 ms verglichen wir die Gelenkgeometrie zusätzlich mit den unabhängig berechneten Zehenpositionen. Für jeden Fuß zählen wir vom ersten erkannten Überlappen bis einschließlich der ersten gemessenen Last. Ein in dieser Zeit eintreffender Impuls kann auf ein früheres Signal zurückgehen.
+
+Die [Anzeige](src/CareReading.cs) grenzt den Beginn zwischen der letzten freien und der ersten überlappenden Messung ein. Im selben Intervall bleibt die Reihenfolge unklar. Erscheinen Überschneidung und Belastung erstmals zusammen, bleibt auch das Signal dazwischen unbekannt. Der Schaltkreis erfasst nur den eigenen Ast. Drucksignale, festgelegte Landereihenfolge und Bewegungsentscheidungen bleiben unverändert.
+
 ## Ein Beinsignal im Flug
 
 Liefert ein Bein noch Signale, wenn keine Zehe Gewicht trägt? Bei [zwei simulierten Flügen](tests/HockAfferentChecks.cs) in entgegengesetzte Richtungen erfassten wir alle 25 ms die Haltung. Pro Flug gab es 52 überlappende Zeitfenster von je 250 ms, in denen bei keiner der elf Messungen eine Zehe erkennbar belastet war. In allen 52 Fenstern kamen sensorische Impulse aus beiden Beinen an. In 38 Fenstern pro Flug feuerte in jedem Bein mindestens eine Schaltzelle. Kontakte zwischen den Messungen bleiben unbekannt.
