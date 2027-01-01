@@ -13,6 +13,7 @@ namespace Tunek
         public double[] Easing=new double[BodyOutcomes.Size],Rising=new double[BodyOutcomes.Size];
         public double[] Second=new double[BodyOutcomes.Size];
         public PairedForecastScore[] Scores=new PairedForecastScore[BodyOutcomes.Size];
+        public PairedForecastScore[] ByCredit=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstStart=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstContext=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstProducts=new PairedForecastScore[BodyOutcomes.Size];
@@ -28,6 +29,7 @@ namespace Tunek
                 Second==null||Second.Length!=BodyOutcomes.Size||
                 Easing==null||Rising==null||Scores==null||Easing.Length!=BodyOutcomes.Size||
                 Rising.Length!=BodyOutcomes.Size||Scores.Length!=BodyOutcomes.Size||
+                ByCredit==null||ByCredit.Length!=BodyOutcomes.Size||
                 AgainstStart==null||AgainstStart.Length!=BodyOutcomes.Size||
                 AgainstContext==null||AgainstContext.Length!=BodyOutcomes.Size||
                 AgainstProducts==null||AgainstProducts.Length!=BodyOutcomes.Size)return false;
@@ -36,6 +38,10 @@ namespace Tunek
                 if(!(Easing[i]>=0&&Rising[i]>=0&&magnitude<=Evidence+1e-10&&
                     Second[i]>=0&&Second[i]<=magnitude+1e-10&&magnitude*magnitude<=Evidence*Second[i]+1e-10))return false;
                 if(!ValidPair(Scores[i])||!ValidPair(AgainstStart[i])||!ValidPair(AgainstContext[i]))return false;
+                var weighted=ByCredit[i];
+                if(weighted!=null&&(!ValidPair(weighted)||Scores[i]==null||weighted.Checks<=0||
+                    weighted.Checks>Scores[i].Checks+1e-10||weighted.WeightSquares>Scores[i].WeightSquares+1e-10||
+                    weighted.WeightSquares*(Events-1)+1e-10<weighted.Checks*weighted.Checks))return false;
                 if(AgainstStart[i]!=null&&(Scores[i]==null||AgainstStart[i].Checks>Scores[i].Checks+1e-10))return false;
                 if(AgainstContext[i]!=null&&(AgainstStart[i]==null||AgainstContext[i].Checks>AgainstStart[i].Checks+1e-10))return false;
                 if(!ValidPair(AgainstProducts[i])||AgainstProducts[i]!=null&&
@@ -76,7 +82,7 @@ namespace Tunek
     // Only the trace of the current episode keeps a frozen prediction.
     internal sealed class BodyPrediction
     {
-        internal int Cue,Trusted,CueOnly,OwnStart,Joint;
+        internal int Cue,Trusted,CueOnly,OwnStart,Joint,CreditTested,CreditSupported;
         internal BodyStartEstimate[] Start;
         internal BodyRegression.Estimate Context,Products;
         internal readonly double[] Specific=new double[BodyOutcomes.Size],Other=new double[BodyOutcomes.Size];
@@ -131,7 +137,19 @@ namespace Tunek
                         if(prediction.Context!=null&&joint!=null&&joint.Useful){
                             prediction.Joint|=1<<i;
                             var pair=path.AgainstProducts[i];
-                            if(prediction.Products!=null&&pair!=null&&pair.Useful)prediction.Trusted|=1<<i;
+                            if(prediction.Products!=null&&pair!=null&&pair.Useful){
+                                prediction.Trusted|=1<<i;
+                                // At onset the delay until a future outcome is
+                                // unknown. Keep this sensitivity check separate
+                                // from the forecast for an ordinary encounter.
+                                var weighted=path.ByCredit[i];
+                                if(weighted!=null&&weighted.WeightSquares>0&&
+                                    weighted.Checks*weighted.Checks>2*weighted.WeightSquares){
+                                    prediction.CreditTested|=1<<i;
+                                    if(OutcomeCalibration.PairedAdvantage(weighted.Checks,weighted.WeightSquares,
+                                        weighted.Advantage,weighted.GapSecond)>0)prediction.CreditSupported|=1<<i;
+                                }
+                            }
                         }
                     }
                 }
@@ -144,9 +162,9 @@ namespace Tunek
             return true;
         }
         internal static void Record(AffectiveMemory memory,int cue,BodyPrediction trial,
-            double[] before,double[] after,double rate){
+            double[] before,double[] after,double rate,double credit=1){
             if(cue<0||cue>=SensoryCircuit.Channels||!(rate>0&&rate<=.35)||
-                !Measured(before)||!Measured(after))return;
+                !(credit>0&&credit<=1)||!Measured(before)||!Measured(after))return;
             if(memory.Body==null)memory.Body=new BodyOutcomes();
             var paths=memory.Body.Paths;
             var path=paths.Find(p=>p.Cue==cue);
@@ -158,7 +176,12 @@ namespace Tunek
                     // forecast of all other cues on the SAME later outcome.
                     double specific=value-trial.Specific[i],other=value-trial.Other[i];
                     if(path.Scores[i]==null)path.Scores[i]=new PairedForecastScore();
-                    path.Scores[i].Record((Math.Min(value*value,other*other)-specific*specific)/4);
+                    double advantage=(Math.Min(value*value,other*other)-specific*specific)/4;
+                    path.Scores[i].Record(advantage);
+                    // Same frozen forecasts and same competing errors as above.
+                    // Only the relative credit changes, never the plasticity rate.
+                    if(path.ByCredit[i]==null)path.ByCredit[i]=new PairedForecastScore();
+                    path.ByCredit[i].RecordWeighted(advantage,credit);
                     // Coefficients frozen at onset, initial load measured at
                     // choice. Score first, before either fit sees this outcome.
                     double? expected=trial.Start[i].Change(before[i]*before[i]);

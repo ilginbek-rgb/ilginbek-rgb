@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wie viel zählt der Zeitpunkt?
+
+Was passiert, wenn der Stress gerade nach dem am stärksten gewichteten Reiz gleich bleibt? In einer [Simulation](research.de.md#wenn-dem-deutlichsten-reiz-keine-änderung-folgt) hätten wir 6.112 richtige Richtungsprognosen verworfen, wenn wir nur der zusätzlichen Gewichtung gefolgt wären. Die Anzeige nennt die Unsicherheit neben der Prognose. Die Entscheidungen des Vogels bleiben unberührt.
+
 ## 1. Januar 2027 · Wohin wanderte der Druck?
 
 Beide Füße trugen gleich viel, doch die Last wanderte zwischen den Zehen. Half die Erfahrung mit Lastwechseln zwischen den Füßen? Beim [ersten neuen Griff](biology.de.md#erste-vorhersage-bei-einem-anderen-griff) lag der Fehler mit den gelernten Gewichten bei 1,65 %, beim Wiederholen des letzten Musters bei 9 %. Nach Umkehr der Richtung stieg der Fehler der gelernten Schätzung auf 15,25 %. Die Angaben beziehen sich auf die simulierte Druckverteilung.

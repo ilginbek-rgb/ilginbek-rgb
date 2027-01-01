@@ -14,6 +14,19 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn dem deutlichsten Reiz keine Änderung folgt
+
+Die [sensorische Spur](src/SensoryCircuit.cs) gewichtet auffällige Reize stärker, wenn zwischen Reiz, Wahl und Ergebnis wenig Zeit vergeht. Für jede der sieben Körpergrößen führt das [Körpergedächtnis](src/BodyOutcomes.cs) nun eine zweite Auswertung. Beide verwenden dieselben beim Reizbeginn festgehaltenen Prognosen und denselben späteren Messwert. Frühere Beiträge erhalten bei jeder Auswertung den Faktor 0,95. Als Vergleich dient die jeweils bessere Schätzung aus unverändertem Zustand und Vorhersage anhand der übrigen Reize. Nur die zweite Auswertung gewichtet die Fehlerdifferenz zusätzlich nach der sensorischen Spur. Die [Lernrate](src/AffectiveMemory.cs) bleibt gleich.
+
+In [16 synthetischen Verläufen](tests/BodyCreditChecks.cs) blieb der Stress bei einem von acht Reizpaaren pro Block gleich. Bei den übrigen sieben änderte sich der quadrierte Stresswert für die beiden Reize um jeweils 0,15 in entgegengesetzte Richtungen. Um den Einfluss der Position zu prüfen, gaben wir einem Paar das Gewicht 1 und den übrigen 0,08. Jeder Verlauf umfasste 320 Paare. Wir zählten ab dem 101. Paar. Ein unveränderter Wert galt bei beiden Richtungsprognosen als Fehler.
+
+| Paar mit vollem Gewicht | Richtige Richtungen unter den angezeigten Prognosen | Richtige Richtungen unter den zusätzlich bestätigten Prognosen |
+|---|---:|---:|
+| Paar ohne Änderung | 6.130 / 7.010 | 18 / 86 |
+| Nächstes Paar im Block, nach dem letzten wieder das erste | 6.160 / 7.040 | 6.160 / 7.040 |
+
+Eine Auswahl nach der zweiten Auswertung würde im ersten Fall 6.112 richtige Prognosen verwerfen. Bei Reizbeginn ist die Zeit bis zum nächsten Ergebnis noch unbekannt. Die [Anzeige](src/CareReading.cs) behält die Richtungen bei. Bleibt der gewichtete Vorteil bei einer effektiven Stichprobengröße über zwei unklar, weist sie auf den Einfluss von Zeit und Auffälligkeit hin. Bei älteren Speicherständen beginnt diese Auswertung mit dem nächsten messbaren Ergebnis. Der Vergleich betrifft simulierten Stress. Stimmung und Entscheidungen bleiben unverändert.
+
 ## Ein anderes Muster an denselben Füßen
 
 [In Pepperbergs Studie mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) kamen auch Objektpaare vor, die im Training fehlten. Wir übernahmen die Frage nach der Übertragung auf ein neues Beispiel. [Unser Vergleich](biology.de.md#erste-vorhersage-bei-einem-anderen-griff) betrifft simulierten Druck. Daraus lassen sich weder Begriffslernen noch die Physiologie eines Graupapageis ableiten.

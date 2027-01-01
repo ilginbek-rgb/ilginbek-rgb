@@ -94,11 +94,13 @@ namespace Tunek
         [XmlAttribute] public double Checks,WeightSquares,Advantage,GapSecond;
         internal bool Useful {get{return Checks>2&&OutcomeCalibration.PairedAdvantage(Checks,WeightSquares,Advantage,GapSecond)>0;}}
         internal void Record(double? gain){
-            double count=gain.HasValue?1:0,gap=gain.GetValueOrDefault();
+            RecordWeighted(gain.GetValueOrDefault(),gain.HasValue?1:0);
+        }
+        internal void RecordWeighted(double gap,double count){
             Checks=.95*Checks+count;
-            WeightSquares=.95*.95*WeightSquares+count;
-            Advantage=.95*Advantage+gap;
-            GapSecond=.95*GapSecond+gap*gap;
+            WeightSquares=.95*.95*WeightSquares+count*count;
+            Advantage=.95*Advantage+count*gap;
+            GapSecond=.95*GapSecond+count*gap*gap;
         }
         internal bool ValidScore(double total){
             return Checks>=0&&Checks<=total+1e-10&&WeightSquares>=0&&WeightSquares<=Checks&&

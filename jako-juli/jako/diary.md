@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A warning about timing
+
+What happens if stress stays flat just when a cue gets the most weight? In a [simulation](research.md#when-the-clearest-cue-precedes-no-change), keeping only forecasts supported by the extra weighting would have discarded 6,112 correct directions. The panel now marks that uncertainty alongside the forecast. We left the bird’s choices alone.
+
 ## 1 January 2027 · Where did the pressure go?
 
 Both feet carried equal totals, yet the load shifted between toes. Could a link that learned from shifts between feet help? On the [first new grip](biology.md#first-forecast-on-a-different-grip), the learned estimate missed by 1.65% and simply repeating the last pattern missed by 9%. Reversing the direction pushed the learned error up to 15.25%. These are errors in a simulated pressure distribution.

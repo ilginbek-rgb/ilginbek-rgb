@@ -67,7 +67,7 @@ namespace Tunek
             recent.Add(new Change{At=now,Previous=Updated,Cue=cue,Mean=Mean[cue],
                 Consistency=Evidence[cue]*Reliability(cue),Tone=Tone,Activation=Activation});
             double weight=Life.Unit(credit),rate=Math.Min(.35,.19*weight*plasticity);
-            BodyOutcomes.Record(this,cue,prediction,beforeBody,afterBody,rate);
+            BodyOutcomes.Record(this,cue,prediction,beforeBody,afterBody,rate,weight);
             double value=Math.Tanh(outcome);
             if(forecast.Available&&forecast.Cue==cue){
                 if(Calibration==null)Calibration=new OutcomeCalibration();

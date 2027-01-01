@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Zamanlama ne kadar önemli?
+
+En fazla ağırlık verdiğimiz ipucunun ardından stres aynı kalırsa ne olur? [Bir simülasyonda](research.tr.md#en-belirgin-ipucunun-ardından-hiçbir-şey-değişmezse) yalnızca ek ağırlıklandırmanın desteklediği tahminleri gösterseydik yönü doğru bilen 6.112 tahmini elerdik. Panel artık bu belirsizliği tahminin yanında belirtiyor. Jako’nun kararlarına dokunmadık.
+
 ## 1 Ocak 2027 · Basınç nereye kaydı?
 
 İki ayağın toplam yükü eşitti ama yük parmaklar arasında yer değiştiriyordu. Ayaklar arasındaki yük aktarımından öğrenilenler burada da işe yaradı mı? [İlk yeni tutuşta](biology.tr.md#farklı-bir-tutuşta-ilk-tahmin) öğrenilen bağlantının hatası %1,65, son örüntüyü tekrarlamanın hatası %9 oldu. Yönü tersine çevirdiğimizde öğrenilen bağlantının hatası %15,25’e çıktı. Bu oranlar simülasyondaki basınç dağılımının tahmin hataları.

@@ -14,6 +14,19 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the clearest cue precedes no change
+
+The [sensory trace](src/SensoryCircuit.cs) gives more weight to salient events with short delays from cue to choice and from choice to outcome. For each of seven body readings, [body memory](src/BodyOutcomes.cs) now keeps a second score. Both scores use the same forecasts fixed at onset, the same later measurement and the same decay of 0.95 per scored encounter. Both compare the cue against the better of predicting no change and using the other cues. Only the second score also weights each error difference by sensory credit. The [learning rate](src/AffectiveMemory.cs) stays the same.
+
+In [16 synthetic histories](tests/BodyCreditChecks.cs), each block of eight pairs had one pair with unchanged stress. The other seven shifted the squared stress level by 0.15 in opposite directions for the two cues. We assigned weight 1 to one pair and 0.08 to the rest to isolate the effect of where the weight falls. Each history had 320 pairs. We counted forecasts after the first 100 pairs. An unchanged outcome counted as a miss for either direction.
+
+| Pair given full weight | Correct directions among displayed forecasts | Correct directions among forecasts also supported by the second score |
+|---|---:|---:|
+| Unchanged pair | 6,130 / 7,010 | 18 / 86 |
+| Next pair in the block, wrapping at the end | 6,160 / 7,040 | 6,160 / 7,040 |
+
+Using the second score to select forecasts would discard 6,112 correct directions in the first case. The delay to the next outcome is still unknown at onset. The [panel](src/CareReading.cs) keeps the original directions and flags sensitivity to timing and salience when the weighted advantage is unclear after more than two effective observations. Older saves start accumulating this evidence on the next scored encounter. This is a check on a simulated stress signal. It changes no action or mood.
+
 ## A different pattern on the same feet
 
 [In Pepperberg’s study with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/), some object pairs were outside the training set. We borrowed the question of transfer to a new example. [Our comparison](biology.md#first-forecast-on-a-different-grip) concerns simulated pressure. It establishes no concept learning or African grey physiology.

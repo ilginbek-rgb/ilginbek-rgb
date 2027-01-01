@@ -430,7 +430,15 @@ namespace Tunek
             var changes=new List<string>();
             if(easing>=0)changes.Add(NeedNames[easing]+" azalabilir");
             if(rising>=0)changes.Add(NeedNames[rising]+" artabilir");
-            return changes.Count==0?"":"Bedensel beklenti · "+string.Join(", ",changes)+".";
+            if(changes.Count==0)return "";
+            string line="Bedensel beklenti · "+string.Join(", ",changes)+".";
+            int uncertain=prediction.CreditTested&~prediction.CreditSupported;
+            if(uncertain==0)return line;
+            var weak=new List<string>();
+            if(easing>=0&&(uncertain&(1<<easing))!=0)weak.Add(NeedNames[easing]);
+            if(rising>=0&&(uncertain&(1<<rising))!=0)weak.Add(NeedNames[rising]);
+            if(weak.Count>0)line+="\nSüre ve dikkat hesaba katıldığında ipucunun katkısı belirsiz · "+string.Join(", ",weak)+".";
+            return line;
         }
         static string LegView(LegProjection.View view){
             return view.Legs==3?"iki bacak":view.Legs==1?"sol bacak":view.Legs==2?"sağ bacak":

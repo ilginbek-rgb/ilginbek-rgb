@@ -183,6 +183,7 @@ namespace Tunek
             Check(!m.Valid(),"Geçersiz karşılaştırma ve imkânsız ortak moment reddediliyor");
         }
         static void BodyOutcomeChecks(string dir){
+            BodyCreditChecks();
             BodyStartChecks();
             BodyContextChecks();
             BodyProductChecks();

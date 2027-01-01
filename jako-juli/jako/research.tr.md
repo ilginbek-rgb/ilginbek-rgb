@@ -14,6 +14,19 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## En belirgin ipucunun ardından hiçbir şey değişmezse
+
+[Duyusal iz](src/SensoryCircuit.cs), belirgin ipuçlarına ve ipucu, seçim, sonuç arasında kısa süre geçen olaylara daha fazla ağırlık veriyor. [Beden belleği](src/BodyOutcomes.cs) artık yedi beden ölçümünün her biri için ikinci bir hesap tutuyor. İki hesap da ipucu belirdiğinde sabitlenen tahminleri aynı sonuçla karşılaştırıyor. Her değerlendirmede eski katkılar 0,95 ile çarpılıyor. Karşılaştırma için o olayda daha az hata yapan tahmin kullanılıyor. Biri düzeyin aynı kalacağını varsayıyor, diğeri öteki ipuçlarından yararlanıyor. İkinci hesap hata farkını ayrıca duyusal izin ağırlığıyla çarpıyor. [Öğrenme hızı](src/AffectiveMemory.cs) değişmiyor.
+
+[16 yapay geçmişte](tests/BodyCreditChecks.cs) sekiz ipucu çiftinden oluşan her grupta bir çiftin ardından stres aynı kaldı. Kalan yedi çiftte stres düzeyinin karesi iki ipucu için zıt yönlerde 0,15 değişti. Ağırlığın hangi çifte denk geldiğinin etkisini ayırmak için bir çifte 1, diğerlerine 0,08 ağırlık verdik. Her geçmişte 320 çift vardı. İlk 100 çiftten sonraki tahminleri saydık. Stresin aynı kalmasını her iki yön için de hata saydık.
+
+| Tam ağırlık verilen çift | Gösterilen tahminler içinde yönü doğru olanlar | İkinci hesabın da desteklediği tahminler içinde yönü doğru olanlar |
+|---|---:|---:|
+| Stresin değişmediği çift | 6.130 / 7.010 | 18 / 86 |
+| Gruptaki bir sonraki çift, sondaysa ilk çift | 6.160 / 7.040 | 6.160 / 7.040 |
+
+İlk durumda yalnızca ikinci hesabın desteklediği tahminleri seçseydik 6.112 doğru tahmini kaybederdik. İpucu belirdiğinde sonuca kadar ne kadar zaman geçeceği henüz bilinmiyor. [Panel](src/CareReading.cs) yönleri koruyor. Etkin örnek sayısı ikiyi geçtiğinde ağırlıklı hesapta ipucunun katkısı hâlâ belirsizse süre ve dikkatin etkisine işaret ediyor. Eski kayıtlarda yeni hesap ilk değerlendirilebilir sonuçla başlıyor. Bu karşılaştırma simülasyondaki stres sinyaliyle sınırlı. Duygu durumu ve kararlar değişmiyor.
+
 ## Aynı ayaklarda farklı bir örüntü
 
 [Pepperberg’in Alex ile çalışmasında](https://pubmed.ncbi.nlm.nih.gov/16812572/) eğitimde kullanılmayan nesne çiftleri de vardı. Buradan, önceki deneyimin yeni bir örneğe aktarılıp aktarılamayacağı sorusunu aldık. [Bizim karşılaştırmamız](biology.tr.md#farklı-bir-tutuşta-ilk-tahmin) simülasyondaki basınçla sınırlı. Bu sonuçla kavram öğrenildiğini ya da Afrika grisinin fizyolojisinin doğrulandığını söyleyemeyiz.
