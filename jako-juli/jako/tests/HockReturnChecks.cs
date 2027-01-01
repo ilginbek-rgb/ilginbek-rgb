@@ -136,16 +136,21 @@ namespace Tunek
             int n=0,leftOnly=0;double minimum=1,maximum=0;
             var totals=new[]{new PadTotals(),new PadTotals(),new PadTotals()};
             long fewest=long.MaxValue,most=0;
+            int shortfall=0;
+            double highestBlock=0,highestRoute=0;
+            double minWaterGap=double.PositiveInfinity,maxWaterGap=0;
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
                 b.Station=from;b.Target=to;b.Duration=2;b.Elapsed=0;b.Time=start;b.Fraction=0;
                 b.Action=Act.Ucuyor;b.Mind.Travel.Motor.Launch(b);
                 var seed=b.Seed;var decision=b.Mind.Intention;
+                var route=new SkinRoute(b.Attention.PadTouch,b.Attention.Hocks);
                 var shares=new double[81];
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);b.Time+=3*n;
                     scene.Pose(b);scene.SenseFeathers(b);
+                    route.Measure(i,b.ObservationTime);
                     if(i==72){
                         long count=SkinFlightBill(b);
                         fewest=Math.Min(fewest,count);most=Math.Max(most,count);
@@ -163,6 +168,11 @@ namespace Tunek
                     sparse.Observe(b.ObservationTime,joints,b.Attention.Soles);
                 }
                 var t=full.Latest.Value;var u=sparse.Latest.Value;
+                if(route.RouteMinimum>1)shortfall++;
+                highestBlock=Math.Max(highestBlock,route.BlockMinimum);
+                highestRoute=Math.Max(highestRoute,route.RouteMinimum);
+                minWaterGap=Math.Min(minWaterGap,route.WaterGap);
+                maxWaterGap=Math.Max(maxWaterGap,route.WaterGap);
                 VerifyReturn(t,shares,1,start);VerifyReturn(u,shares,4,start);
                 if(t.Observed==1)leftOnly++;
                 if(t.Prior!=n||u.Prior!=n||
@@ -174,6 +184,10 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
+            Console.WriteLine("    Skin route · shortfall {0} · max block {1:G9} route {2:G9} · water gap {3:G9} to {4:G9}",
+                shortfall,highestBlock,highestRoute,minWaterGap,maxWaterGap);
+            Check(shortfall>0&&shortfall<n&&highestBlock<1&&highestRoute>1&&minWaterGap>0,
+                "20 yapay uçuşun her birinde bağımsız pencereler gerekli rezervi ve net su kaybını eksik hesaplıyor");
             Check(fewest>0&&most>fewest,"20 inişte deri ve eklem sinyallerinin enerji hesabı aynı 250 ms içinde kapanıyor");
             foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5}",
                 p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed);

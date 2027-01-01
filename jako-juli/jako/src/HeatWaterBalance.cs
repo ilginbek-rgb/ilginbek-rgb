@@ -29,7 +29,7 @@ namespace Tunek
 
     // Offline accounting only. The application's water, reserve and pixel
     // scales have no calibrated conversion to these units. No Bird input.
-    internal sealed class HeatWaterBalance
+    internal sealed partial class HeatWaterBalance
     {
         internal readonly double Seconds;
         internal readonly double? MetabolicJ, WorkOutJ, DryOutJ, EvaporativeJ;
@@ -1605,21 +1605,8 @@ namespace Tunek
         internal static FootBalance SkinWindow(PadOnset pads,double now,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,RespiratoryLag respiratory=null,HockAfferents left=null,HockAfferents right=null){
-            if(total==null)throw new ArgumentNullException("total");
-            if(pads==null||!pads.CompleteAt(now))return null;
-            if((left!=null||right!=null)&&(left==null||right==null||left==right||
-                !left.CompleteAt(now)||!right.CompleteAt(now)))return null;
-            return AdvanceFootEvents(0,PlantarAfferents.WindowMs,null,other,baseline,oxygenEnergy,oxygenWater,
-                emit,arrival,relay,total,0,null,respiratory,0,(tick,foot)=>{
-                    int index=(int)tick-1;
-                    var events=pads.Tick(index,foot);
-                    if(left!=null){
-                        var joint=(foot==0?left:right).Tick(index);
-                        events.Emitted+=joint.Emitted;events.Arrivals+=joint.Arrived;
-                        events.RelayPulses+=joint.Relayed;
-                    }
-                    return events;
-                });
+            return new SkinSeries(pads,other,baseline,oxygenEnergy,oxygenWater,emit,arrival,relay,
+                total,respiratory,left,right).Read(now);
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,

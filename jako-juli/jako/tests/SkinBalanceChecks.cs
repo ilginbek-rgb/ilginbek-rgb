@@ -80,18 +80,18 @@ namespace Tunek
         // Account only for the events inside the window. After it,
         // settle the local deficits and outstanding evaporation without
         // charging unobserved spikes or another interval of background.
-        static double SkinClosure(HeatWaterBalance.FootBalance bill){
+        static double SkinClosure(HeatWaterBalance.FootBalance bill,double capacity=2){
             double demand=.001*bill.Signals.Emissions+.002*bill.Signals.Arrivals+.0005*bill.Signals.Relays;
             var body=bill.Body;
-            double paid=body.MetabolicJ.Value-.5;
+            double paid=body.MetabolicJ.Value-2*body.Seconds;
             double debt=bill.LeftDebtJ+bill.RightDebtJ;
             var after=HeatWaterBalance.OutstandingCost.From(debt,bill.PendingBreathMg,
-                new HeatWaterBalance.SensoryReserve(2,2,.75),new HeatWaterBalance.RespiratoryLag(.1875,40),4,.5,2).Value;
+                new HeatWaterBalance.SensoryReserve(capacity,2,.75),new HeatWaterBalance.RespiratoryLag(.1875,40),4,.5,2).Value;
             double energy=demand/.75;
             if(!NearToe(body.UnreplenishedJ,debt)||!NearToe(energy,paid+after.InputJ)||
-                !NearToe(body.StoredJ.Value+after.HeatJ-.1875,.625*energy)||
+                !NearToe(body.StoredJ.Value+after.HeatJ-.75*body.Seconds,.625*energy)||
                 !NearToe(body.WaterChangeMg.Value+after.WaterMg,-.0625*energy)||
-                !NearToe(body.EvaporatedMg.Value+after.EvaporatedMg-.0625,.1875*energy))
+                !NearToe(body.EvaporatedMg.Value+after.EvaporatedMg-.25*body.Seconds,.1875*energy))
                 throw new Exception("Skin energy, heat or water did not close");
             return energy;
         }
@@ -115,6 +115,7 @@ namespace Tunek
         }
         static void SkinBalanceChecks(){
             SkinClockChecks();
+            SkinSeriesChecks();
             int more=0,less=0,tied=0,below=0,opposite=0,better=0,worse=0,same=0;
             int immediate=0,shared=0;
             double coarse=0,extra=0;

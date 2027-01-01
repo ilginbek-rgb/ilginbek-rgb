@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Her çeyrek saniyede dolu depoyla başlamak
+
+Yapay uçuşların her çeyrek saniyesini ayrı hesapladığımızda varsaydığımız rezerv yetiyordu. [İki saniyeyi bir bütün olarak hesaplayınca](biology.tr.md#uçuş-boyunca-tek-enerji-hesabı) yirmi rotanın onunda daha fazlası gerekti. Devam eden toparlanmayı hesaba katmak yirmi rotanın hepsinde su dengesini değiştirdi. Bu ölçüm Jako’nun hareketlerine karışmıyor.
+
 ## 1 Ocak 2027 · Tek bir isabet yeter mi?
 
 Kısa bellek izinin tahmini değiştirmesi için bir kez doğru çıkması yetmiyor. [32 yeni simülasyonda](research.tr.md#değişim-sıklığı-değişince) değişimler sıklaştığında yeni hesap her seferinde önceki tahminden daha az hata yaptı. Algılayıcının seyrek ve birbirinden bağımsız saptamalarında bu üstünlük kayboldu.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Achtmal mit vollem Speicher
+
+Der angenommene Vorrat reichte für jede einzeln betrachtete Viertelsekunde der simulierten Flüge. [Über die vollen zwei Sekunden](biology.de.md#ein-vorrat-für-den-gesamten-flug) brauchten zehn von zwanzig Strecken mehr. Die fortlaufende Erholung veränderte die Wasserbilanz auf allen zwanzig Strecken. Die Rechnung erfasst Signale und greift in keine Bewegung ein.
+
 ## 1. Januar 2027 · Reicht ein Zufallstreffer?
 
 Ein einzelner günstiger Treffer reicht für eine Korrektur durch die kurze Gedächtnisspur nicht aus. Als die Wechsel häufiger wurden, war die neue Mischung in [allen 32 neuen Simulationen](research.de.md#wenn-sich-die-häufigkeit-von-wechseln-ändert) besser als die bisherige Schätzung. Bei seltenen unabhängigen Treffern verlor sie diesen Vorteil.

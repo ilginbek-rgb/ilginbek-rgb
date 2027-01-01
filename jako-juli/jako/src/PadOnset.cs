@@ -77,11 +77,13 @@ namespace Tunek
         Frame prior,current;
         double origin,at=double.NaN;
         long elapsed;
+        internal long ElapsedMs {get{return elapsed;}}
+        internal long Generation {get;private set;}
         internal Pair? Latest {get{return current.Complete;}}
         internal StretchChannel Read(int pad){return ends[pad].Path;}
         internal void Clear(){
             if(double.IsNaN(at))return;
-            prior=current=default(Frame);elapsed=0;at=double.NaN;
+            prior=current=default(Frame);elapsed=0;at=double.NaN;Generation++;
             Array.Clear(ends,0,ends.Length);
         }
         internal void Observe(double now,Plumage rig,PlantarSense soles){

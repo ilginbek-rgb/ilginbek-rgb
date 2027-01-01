@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Uçuş boyunca tek enerji hesabı
+
+Tek bir 250 ms’lik aralık, başlangıçta depolar doluysa o sürenin maliyetini verir. Bu hesabı sekiz kez ayrı ayrı yapınca ayaklar her defasında dolu depoyla başlıyor. [Kesintisiz hesap](src/SkinSeries.cs) artık her ayağın enerji açığını ve vücudun henüz buharlaştırmadığı suyu sonraki aralığa taşıyor. Örtüşen okumalarda yalnızca yeni milisaniyeler ekleniyor. Arada veri kaybı, sensörün yeniden başlaması veya yetersiz rezerv varsa o dizi sürdürülemiyor. Çevrimdışı çalışan bu hesap uçuşu durduramaz.
+
+**[Yirmi yapay uçuş](tests/HockReturnChecks.cs).** İki saniyelik her rotada deri ve bacak eklemlerinden gelen sinyalleri saydık. Ayak başına 1 J/kg varsaydığımızda her aralık tek başına bu bütçeye sığdı. Toparlanmayı kesintisiz izleyince **yirmi rotanın onunda bu rezerv yetmedi**. Tüm rotaları değerlendirmek için hesabı ayak başına 4 J/kg ile tekrarladık. Bütün değerler aynı vücut kütlesine göre hesaplandı.
+
+| Ölçüm | Sekiz ayrı başlangıç | Kesintisiz hesap |
+|---|---:|---:|
+| Tüm rotalarda tek ayak için gereken en yüksek başlangıç rezervi | 0,982 J/kg | 1,19825 J/kg |
+| İki saniye sonundaki net su kaybı | 20 rotanın tamamında daha az | 0,1041 ile 0,1161 mg/kg arası daha fazla |
+| Sayılan sinyaller için tam toparlanmaya kadar gereken toplam enerji girdisi | Aynı | Aynı |
+
+[Bağımsız hesap](tests/SkinRoute.cs) olası bütün kesintisiz aralıkları 1/4000 J/kg büyüklüğünde tam sayı birimleriyle kontrol etti. Her ayak bir milisaniyede üç birim geri kazanabiliyordu. Enerjinin o adımın dolumundan önce hazır olması gerekiyordu. Önceki enerji girdilerinden kalan buharlaşmayı ayrıca topladık. İlk aralıktan sonra 25 ms’de bir okumakla 250 ms’de bir okumak aynı sonucu verdi.
+
+**[Hareketli dal](tests/SkinSeriesChecks.cs).** Aşağıdaki 400 yaklaşmanın her birinde son temas geometrisini 250 ms daha sabit tuttuk. Derideki sinir uçları 355 durumda yeni atımlar üretti. 229 durumda kesintisiz hesabın gerektirdiği rezerv iki ayrı tahmini de aştı. Bir parmak yastığında ayrı hesaplar 0,03975 ve 0,02875 J/kg verirken kesintisiz hesap 0,067 J/kg verdi. 380 durumda 500 ms sonunda hem depolanan ısı hem net su dengesi kesintisiz hesapta daha düşüktü.
+
+Geri kazanım verimini %75, solunumun zaman sabitini 40 ms aldık. Bir sinyalin çıkışına 0,001, varışına 0,002 ve bir sonraki hücrede oluşan atıma 0,0005 J/kg ayırdık. [Sinapslardaki ATP ölçümleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ve [iki Avustralya papağanı türündeki ısı ve su ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçekleri inceliyor. Sayılar Afrika grisi için doğrulanmış değerler değil. Hesap yalnızca seçili duyu sinyallerini kapsıyor. Uçuş kaslarının yaptığı işi içermiyor.
+
 ## Hareketli dalın iki ölçüm arasındaki hızı
 
 Dal, parmak yastığına aynı anda ve aynı noktada iki farklı hızla ulaşabilir. [200 yapay hareket çiftinde](tests/SkinBalanceChecks.cs) dal durgun başladı, sürenin yarısında yastığa değdi ve aynı son derinlikte durdu. İlk temas hızı birinde diğerinin beş katıydı. Hareketi ortak başlangıç ölçümünden sonra ayrı bir dal kesitinde değiştirdik. Kuşlara bu yolları seçtirmedik veya uçurmadık.

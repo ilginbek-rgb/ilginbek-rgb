@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Vorrat für den gesamten Flug
+
+Ein einzelnes Fenster von 250 ms zeigt, was dieser Abschnitt bei vollen Speichern kosten würde. Bei acht solchen Rechnungen starten die Füße achtmal mit vollen Speichern. Die [fortlaufende Rechnung](src/SkinSeries.cs) übernimmt jetzt das Energiedefizit jedes Fußes und die noch ausstehende Verdunstung des Körpers. Überlappende Abfragen ergänzen nur neue Millisekunden. Bei einer Lücke, einem Sensorneustart oder unzureichendem Vorrat kann die Reihe nicht fortgesetzt werden. Die Rechnung läuft offline und kann keinen Flug stoppen.
+
+**[Zwanzig simulierte Flüge](tests/HockReturnChecks.cs).** Für jede zwei Sekunden lange Strecke erfassten wir die Signale der Haut und der Beingelenke. Bei angenommenen 1 J/kg pro Fuß reichte der Vorrat für jedes einzelne Fenster. Bei durchgehender Erholung über die Fenstergrenzen hinweg **überschritten zehn der zwanzig Strecken diesen Vorrat**. Zur Auswertung aller Strecken wiederholten wir die Rechnung mit 4 J/kg pro Fuß. Alle Werte beziehen sich auf dieselbe Körpermasse.
+
+| Messgröße | Acht Neustarts | Fortlaufende Rechnung |
+|---|---:|---:|
+| Größter benötigter Anfangsvorrat eines Fußes über alle Strecken | 0,982 J/kg | 1,19825 J/kg |
+| Netto-Wasserverlust nach zwei Sekunden | Auf allen 20 Strecken geringer | 0,1041 bis 0,1161 mg/kg mehr |
+| Energiezufuhr für die gezählten Signale nach vollständiger Erholung | Gleich | Gleich |
+
+Eine [unabhängige Rechnung](tests/SkinRoute.cs) prüfte alle zusammenhängenden Abschnitte in ganzzahligen Einheiten von 1/4000 J/kg. Jeder Fuß konnte pro Millisekunde drei Einheiten zurückgewinnen. Die Entnahme setzt voraus, dass die Energie vor der Auffüllung dieses Schritts vorhanden ist. Die ausstehende Verdunstung summierten wir getrennt für jede frühere Energiezufuhr. Abfragen alle 25 ms nach dem ersten Fenster und alle 250 ms ergaben identische Werte.
+
+**[Bewegter Ast](tests/SkinSeriesChecks.cs).** Nach jeder der unten beschriebenen 400 Annäherungen hielten wir die Endgeometrie weitere 250 ms konstant. In 355 Fällen sendeten die Hautrezeptoren weitere Impulse. In 229 Fällen lag der durchgehend benötigte Vorrat über beiden Einzelschätzungen. Bei einem Polster ergaben sich getrennt 0,03975 und 0,02875 J/kg, fortlaufend 0,067 J/kg. In 380 Fällen waren nach 500 ms sowohl die gespeicherte Wärme als auch die Netto-Wasserbilanz bei fortlaufender Rechnung niedriger.
+
+Wir verwendeten 75 % Wirkungsgrad, eine Atemzeitkonstante von 40 ms und Kosten von 0,001, 0,002 und 0,0005 J/kg für Aussendung, Ankunft und Weiterleitung eines Impulses. [Messungen von ATP an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Wärme- und Wassermessungen bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Größenordnungen. Die Zahlen sind für Graupapageien nicht kalibriert. Die Rechnung erfasst ausgewählte sensorische Signale. Die Arbeit der Flugmuskeln bleibt außen vor.
+
 ## Ein bewegter Ast zwischen zwei Messungen
 
 Zehenballen und Ast können sich zur gleichen Zeit am gleichen Ort mit unterschiedlicher Geschwindigkeit berühren. In [200 simulierten Paaren](tests/SkinBalanceChecks.cs) startete der Ast aus der Ruhe, erreichte den Ballen nach der halben Zeit und hielt bei derselben Endtiefe an. Beim ersten Kontakt war er auf einer Bahn fünfmal so schnell wie auf der anderen. Wir änderten die Bewegung nach dem gemeinsamen Ausgangswert in einem getrennten radialen Querschnitt. Kein Vogel wählte oder flog diese Bahnen.

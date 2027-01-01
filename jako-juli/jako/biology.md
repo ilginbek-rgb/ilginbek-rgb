@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One reserve across a flight
+
+An isolated 250 ms sample can tell us what that interval would cost with full reserves. Adding eight such samples quietly gives the feet eight fresh starts. The [continuous calculation](src/SkinSeries.cs) now carries each foot’s energy deficit and the body’s pending evaporation forward. Overlapping reads add only unseen milliseconds. A missing interval, restarted sensor or exhausted reserve prevents further accounting on that series. This calculation runs offline and cannot stop a flight.
+
+**[Twenty simulated flights](tests/HockReturnChecks.cs).** We counted signals from the skin and leg joints during each two-second route. At an illustrative 1 J/kg per foot, every individual interval fit the budget. **Ten of the twenty routes exceeded it** when recovery continued across boundaries. We repeated the accounting with 4 J/kg per foot to evaluate all routes. All quantities use the same reference body mass.
+
+| Measure | Eight fresh starts | One continuous account |
+|---|---:|---:|
+| Largest opening reserve needed by either foot across all routes | 0.982 J/kg | 1.19825 J/kg |
+| Net water loss by the two-second mark | Lower on all 20 routes | 0.1041 to 0.1161 mg/kg more |
+| Eventual energy input for the counted signals | Same | Same |
+
+An [independent calculation](tests/SkinRoute.cs) checked every contiguous interval in integer units of 1/4000 J/kg. Each foot could replenish three units per millisecond. A draw needs inventory before that tick’s refill. Separately we summed the remaining evaporation from each earlier input. Reading every 25 ms after the first interval or only every 250 ms gave identical results.
+
+**[Moving branch](tests/SkinSeriesChecks.cs).** After each of the 400 approaches below we held the final geometry for another 250 ms. Skin endings still emitted new pulses in 355 cases. In 229 cases the continuous minimum reserve exceeded both separate estimates. For one pad the separate minima were 0.03975 and 0.02875 J/kg. The continuous minimum was 0.067 J/kg. In 380 cases both stored heat and the net water balance at 500 ms were lower with continuous accounting.
+
+We assumed 75% recovery efficiency, a 40 ms respiratory time constant and costs of 0.001, 0.002 and 0.0005 J/kg per emission, arrival and relay pulse. [Synaptic ATP measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [heat and water measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) address different scales. These values have no calibration for African greys. The budget covers selected sensory signals, excluding flight muscle work.
+
 ## A moving branch between readings
 
 The pad and the branch can meet at the same time and position at two different speeds. In [200 simulated pairs](tests/SkinBalanceChecks.cs), the branch started at rest, reached the pad halfway through its movement and stopped at the same final depth. Speed at first contact differed by a factor of five. We changed the motion after the common starting observation in a separate radial section. No bird chose or flew these paths.
