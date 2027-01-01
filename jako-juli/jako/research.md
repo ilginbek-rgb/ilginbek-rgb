@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the detector stays quiet
+
+A detector reported the same object category in all 16 clear windows for an isolated word X and in none of the 16 for Y. Previously only X could contribute an object estimate when heard with a new companion. [The visual association model](src/SoloVision.cs) now gives Y a lower estimate too. Starting from a pooled rate of 1/2, shrinkage gives 5/6 for X and 1/6 for Y. The estimates concern detection around speech. An object outside the field of view could still be present.
+
+A missing camera window supplies no evidence. For an unresolved glimpse, we check the extremes. Would the sign of the difference survive if all unresolved glimpses for Y were hits and all others were misses? What if we reversed those assignments? A tie or reversal withholds this comparison. The first isolated detection later joins the existing error history. It cannot change a prediction already waiting for camera data.
+
+[An exhaustive check](tests/SoloContrastChecks.cs) covered all 315 ways of dividing four windows for one word and five for other words into detections, clear misses and unresolved views. The sign held in 65 cases each way. This admitted 34 previously excluded cases with zero detections and withheld 76 comparisons that depended on how the uncertain views resolved.
+
+We then held the isolated history fixed and varied the detector result across 96 new companions per condition. Lower mean squared error is better. The combined estimate also uses earlier errors for the word’s position and [transfer from the other position](#one-word-with-a-new-companion).
+
+| Detection in pairs containing Y | Pooled | Y alone | Combined |
+|---|---:|---:|---:|
+| Never | 0.2500 | 0.0278 | 0.0408 |
+| Half the time in each position | 0.2500 | 0.3611 | 0.2556 |
+| Only when Y came second | 0.2500 | 0.3611 | 0.1586 |
+| Always | 0.2500 | 0.6944 | 0.2581 |
+
+When the association reversed completely, the combined estimate still trailed the pooled rate. [Pepperberg studied how Alex reported the absence of similarity or difference between objects.](https://pubmed.ncbi.nlm.nih.gov/16812572/) Our simulation tests a narrower question about missing visual evidence. It establishes no concept of absence and does not select speech or movement.
+
 ## When the clearest cue precedes no change
 
 The [sensory trace](src/SensoryCircuit.cs) gives more weight to salient events with short delays from cue to choice and from choice to outcome. For each of seven body readings, [body memory](src/BodyOutcomes.cs) now keeps a second score. Both scores use the same forecasts fixed at onset, the same later measurement and the same decay of 0.95 per scored encounter. Both compare the cue against the better of predicting no change and using the other cues. Only the second score also weights each error difference by sensory credit. The [learning rate](src/AffectiveMemory.cs) stays the same.

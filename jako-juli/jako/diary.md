@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Sixteen clear views
+
+One word accompanied sixteen detections. Another accompanied sixteen clear views without a detection. [Both histories can now inform a forecast](research.md#when-the-detector-stays-quiet) when the familiar word appears beside a new one. Missing frames count neither way. When the association reversed, the overall detection rate was still a better guide.
+
 ## 1 January 2027 · The same count on eight toes
 
 We shifted the same four pulses to the other half of a 250 ms window. After 64 simulated grips, [a new pressure forecast](biology.md#four-pulses-early-or-late) could use that difference on a new distribution of pressure. Reversing the learned relationship nearly doubled the error compared with repeating the last pressure pattern. The forecast never steers the feet.

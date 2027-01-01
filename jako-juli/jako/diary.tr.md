@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · On altı net görüntü
+
+Bir sözcükle birlikte on altı kez aynı nesne algılandı. Diğerinde on altı net görüntünün hiçbirinde algılanmadı. Tanıdık sözcük yeni bir eşlikçiyle duyulduğunda artık [iki geçmiş de tahmine katkı verebiliyor](research.tr.md#algılayıcı-bir-nesne-bildirmediğinde). Eksik kareler iki yönde de sayılmıyor. İlişki tersine döndüğünde ortak oran daha isabetli kaldı.
+
 ## 1 Ocak 2027 · Sekiz parmakta eşit sayıda atım
 
 Dört atımı 250 ms’lik aralığın öbür yarısına kaydırdık. [Yeni basınç tahmini](biology.tr.md#dört-atım-erken-mi-geldi-geç-mi) 64 yapay tutuşun ardından bu farkı yeni bir yük dağılımında kullanabildi. Öğrenilen ilişkiyi tersine çevirdiğimizde hata, son dağılımı tekrarlamanın neredeyse iki katına çıktı. Tahmin ayakları yönlendirmiyor.

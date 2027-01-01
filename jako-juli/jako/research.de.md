@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Detektor stumm bleibt
+
+Der Detektor meldete dieselbe Objektklasse in allen 16 eindeutigen Zeitfenstern zum einzeln gehörten Wort X und in keinem der 16 zu Y. Bisher konnte nur X bei einem neuen Begleitwort eine Schätzung für diese Klasse liefern. Das [Modell der visuellen Verknüpfungen](src/SoloVision.cs) berücksichtigt nun auch die niedrigere Rate bei Y. Ausgehend von der gemeinsamen Rate 1/2 ergeben sich nach Abschwächung der Abweichung 5/6 für X und 1/6 für Y. Ein Gegenstand außerhalb des Sichtfelds kann weiterhin vorhanden sein.
+
+Fehlende Kameradaten liefern keine Evidenz. Für unklare Bilder prüfen wir beide Extremfälle. Bleibt die Richtung des Unterschieds erhalten, wenn alle unklaren Beobachtungen bei Y als Treffer gelten und alle anderen als Fehlschläge? Was passiert bei umgekehrter Zuordnung? Bei Gleichstand oder Richtungswechsel entfällt der Vergleich. Der erste spätere Treffer beim allein gehörten Wort übernimmt die bisherige Fehlerbilanz. Eine schon abgegebene Prognose bleibt unverändert.
+
+[Die Prüfung](tests/SoloContrastChecks.cs) umfasste alle 315 Aufteilungen von vier Zeitfenstern für ein Wort und fünf für andere Wörter in Treffer, eindeutige Fehlschläge und unklare Bilder. In jeweils 65 Fällen stand die Richtung fest. Damit kamen 34 zuvor ausgeschlossene Fälle ohne Treffer hinzu. 76 Vergleiche entfielen, weil ihr Ergebnis von den unklaren Bildern abhing.
+
+Bei gleicher Vorgeschichte variierten wir die Meldungen für 96 neue Begleitwörter je Bedingung. Ein kleinerer mittlerer quadratischer Fehler ist besser. Die Kombination berücksichtigt frühere Fehler an der jeweiligen Wortposition und die [Übertragung von der anderen Position](#ein-wort-mit-neuer-begleitung).
+
+| Meldung bei Wortpaaren mit Y | Gemeinsame Rate | Y allein | Kombination |
+|---|---:|---:|---:|
+| Nie | 0,2500 | 0,0278 | 0,0408 |
+| An jeder Position in der Hälfte der Fälle | 0,2500 | 0,3611 | 0,2556 |
+| Nur wenn Y an zweiter Stelle stand | 0,2500 | 0,3611 | 0,1586 |
+| Immer | 0,2500 | 0,6944 | 0,2581 |
+
+Bei vollständiger Umkehr der Zuordnung blieb die Kombination schlechter als die gemeinsame Rate. [Pepperberg untersuchte, wie Alex das Fehlen einer Gemeinsamkeit oder eines Unterschieds zwischen Gegenständen angab.](https://pubmed.ncbi.nlm.nih.gov/16812572/) Unsere Simulation prüft eine engere Frage zu fehlenden visuellen Hinweisen. Daraus lässt sich kein Verständnis von Abwesenheit ableiten. Die Berechnung wählt weder Äußerungen noch Bewegungen aus.
+
 ## Wenn dem deutlichsten Reiz keine Änderung folgt
 
 Die [sensorische Spur](src/SensoryCircuit.cs) gewichtet auffällige Reize stärker, wenn zwischen Reiz, Wahl und Ergebnis wenig Zeit vergeht. Für jede der sieben Körpergrößen führt das [Körpergedächtnis](src/BodyOutcomes.cs) nun eine zweite Auswertung. Beide verwenden dieselben beim Reizbeginn festgehaltenen Prognosen und denselben späteren Messwert. Frühere Beiträge erhalten bei jeder Auswertung den Faktor 0,95. Als Vergleich dient die jeweils bessere Schätzung aus unverändertem Zustand und Vorhersage anhand der übrigen Reize. Nur die zweite Auswertung gewichtet die Fehlerdifferenz zusätzlich nach der sensorischen Spur. Die [Lernrate](src/AffectiveMemory.cs) bleibt gleich.

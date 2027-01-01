@@ -38,11 +38,27 @@ namespace Tunek
         }
     }
 
-    public sealed class SoloObject
+    public class SoloContrast
     {
         [XmlAttribute] public int Cue;
-        [XmlAttribute] public long Hits,Unclear;
         public SoloDirection First,Second;
+        internal long Scored {get{return (First==null?0:First.Count)+(Second==null?0:Second.Count);}}
+        internal bool Fits(long available){
+            return (First==null||First.Valid(available))&&(Second==null||Second.Valid(available))&&Scored<=available;
+        }
+        internal void Score(bool first,double pooled,double word,double transfer,double combined,bool hit){
+            var direction=first?First:Second;
+            if(direction==null){
+                direction=new SoloDirection();
+                if(first)First=direction;else Second=direction;
+            }
+            direction.Score(pooled,word,transfer,combined,hit?1:0);
+        }
+    }
+
+    public sealed class SoloObject : SoloContrast
+    {
+        [XmlAttribute] public long Hits,Unclear;
     }
 
     // Denominators include clear negatives, even before the first hit.
@@ -51,7 +67,18 @@ namespace Tunek
     {
         [XmlAttribute] public long Windows;
         [XmlElement("Object")] public List<SoloObject> Objects=new List<SoloObject>();
+        // Never invent an isolated sighting to store a contrast. At the
+        // first real hit, carry the earlier errors into the ordinary row.
+        [XmlElement("BeforeHit")] public List<SoloContrast> BeforeHit=new List<SoloContrast>();
         internal SoloObject Find(int cue){return Objects.Find(item=>item.Cue==cue);}
+        SoloContrast Earlier(int cue){return BeforeHit.Find(item=>item.Cue==cue);}
+        SoloContrast ForScore(int cue){
+            var measured=Find(cue);
+            if(measured!=null&&measured.Hits>0)return measured;
+            var row=Earlier(cue);
+            if(row==null){row=new SoloContrast{Cue=cue};BeforeHit.Add(row);}
+            return row;
+        }
         void Observe(double[] scene,HashSet<int> uncertain){
             Windows++;
             for(int i=LanguageMemory.ObjectStart;i<LanguageMemory.Dimensions;i++){
@@ -59,13 +86,22 @@ namespace Tunek
                 if(!hit&&(uncertain==null||!uncertain.Contains(i)))continue;
                 var row=Find(i);
                 if(row==null){row=new SoloObject{Cue=i};Objects.Add(row);}
-                if(hit)row.Hits++;else row.Unclear++;
+                if(!hit){row.Unclear++;continue;}
+                if(row.Hits==0){
+                    var prior=Earlier(i);
+                    if(prior!=null){
+                        row.First=prior.First;row.Second=prior.Second;
+                        BeforeHit.Remove(prior);
+                    }
+                }
+                row.Hits++;
             }
         }
         internal bool Valid(ReceptiveMemory pool,ReceptiveNeuron word=null){
             long total=word==null?pool.Windows[2]:word.Trials[2];
-            if(Windows<1||Windows>total||Objects==null||
-                Objects.Count>LanguageMemory.Dimensions-LanguageMemory.ObjectStart)return false;
+            int limit=LanguageMemory.Dimensions-LanguageMemory.ObjectStart;
+            if(Windows<1||Windows>total||Objects==null||BeforeHit==null||
+                Objects.Count>limit||BeforeHit.Count>limit)return false;
             var seen=new HashSet<int>();
             foreach(var row in Objects){
                 if(row==null||row.Cue<LanguageMemory.ObjectStart||row.Cue>=LanguageMemory.Dimensions||
@@ -82,9 +118,22 @@ namespace Tunek
                 long clearPairs=total-Windows-(missed-row.Unclear);
                 long hits=link==null?0:link.Hits;
                 if(row.Unclear>missed||row.Hits>hits||hits-row.Hits>clearPairs||
-                    row.First!=null&&(!row.First.Valid(clearPairs)||row.Hits==0)||
-                    row.Second!=null&&(!row.Second.Valid(clearPairs)||row.Hits==0)||
-                    (row.First==null?0:row.First.Count)+(row.Second==null?0:row.Second.Count)>clearPairs)return false;
+                    !row.Fits(clearPairs)||row.Hits==0&&row.Scored!=0)return false;
+            }
+            seen.Clear();
+            foreach(var prior in BeforeHit){
+                if(word==null||pool.Solo==null||prior==null||prior is SoloObject||
+                    prior.Cue<LanguageMemory.ObjectStart||prior.Cue>=LanguageMemory.Dimensions||
+                    !seen.Add(prior.Cue))return false;
+                var group=pool.Solo.Find(prior.Cue);var own=Find(prior.Cue);
+                long unknown=own==null?0:own.Unclear;
+                // At least one clear miss and one hit with a different
+                // word must still be accounted for. The direction of a
+                // contrast can change later, so never regrade it here.
+                if(group==null||group.Hits==0||own!=null&&own.Hits!=0||Windows<=unknown)return false;
+                long eligible=total-Windows-(CameraOmissions.Count(word.Unresolved,prior.Cue)-unknown);
+                var link=word.Links.Find(x=>x.Cue==prior.Cue);
+                if(link!=null&&link.Hits>eligible||!prior.Fits(eligible)||prior.Scored==0)return false;
             }
             return true;
         }
@@ -107,16 +156,14 @@ namespace Tunek
             return true;
         }
         internal struct Trial {
-            internal SoloObject Row;
+            internal SoloVision Owner;
+            internal int Cue;
             internal bool First;
             internal double Pooled,Word,Transfer,Combined;
             internal void Score(bool hit){
-                var direction=First?Row.First:Row.Second;
-                if(direction==null){
-                    direction=new SoloDirection();
-                    if(First)Row.First=direction;else Row.Second=direction;
-                }
-                direction.Score(Pooled,Word,Transfer,Combined,hit?1:0);
+                // Two pending windows can both precede the very first
+                // score. Resolve the row once, without refitting either.
+                Owner.ForScore(Cue).Score(First,Pooled,Word,Transfer,Combined,hit);
             }
         }
         // The hearing counts are available at decoding. Freeze both
@@ -130,23 +177,32 @@ namespace Tunek
             var single=familiar==null?null:familiar.Receptive.Solo;
             if(single==null)return;
             bool first=w.Sequence[0]==id;
-            foreach(var row in single.Objects){
-                if(row.Hits==0)continue;
-                var total=Find(row.Cue);
-                long own=single.Windows-row.Unclear,all=Windows-total.Unclear;
+            foreach(var total in Objects){
+                if(total.Hits==0)continue;
+                var row=single.Find(total.Cue);
+                long hits=row==null?0:row.Hits,unknown=row==null?0:row.Unclear;
+                long own=single.Windows-unknown,all=Windows-total.Unclear;
                 if(own<=0||all<=own)continue;
+                // Require a direction even under both extreme assignments
+                // of the unresolved glimpses. Counts can reach 10^12 each.
+                // Decimal keeps the products exact, including endpoint ties.
+                long others=Windows-single.Windows,otherHits=total.Hits-hits;
+                bool lower=(decimal)(hits+unknown)*others<(decimal)otherHits*single.Windows;
+                bool higher=(decimal)hits*others>(decimal)(otherHits+total.Unclear-unknown)*single.Windows;
+                if(!lower&&!higher)continue;
+                SoloContrast history=hits==0?single.Earlier(total.Cue):row;
                 // Shrink the difference, not the two rates separately.
                 // An object always in view provides no contrast.
                 double pooled=(double)total.Hits/all;
-                double word=ReceptiveSynapse.Shrink(pooled,(double)row.Hits/own,own,all);
+                double word=ReceptiveSynapse.Shrink(pooled,(double)hits/own,own,all);
                 if(Math.Abs(word-pooled)<1e-12)continue;
-                var opposite=first?row.Second:row.First;
+                var opposite=history==null?null:first?history.Second:history.First;
                 double scale=opposite==null?0:opposite.Scale;
                 double transfer=pooled+scale*(word-pooled);
-                var local=first?row.First:row.Second;
+                var local=history==null?null:first?history.First:history.Second;
                 double combined=local==null?(pooled+word+transfer)/3:local.Combine(pooled,word,transfer);
                 if(w.SoloTrials==null)w.SoloTrials=new List<Trial>();
-                w.SoloTrials.Add(new Trial{Row=row,First=first,Pooled=pooled,Word=word,
+                w.SoloTrials.Add(new Trial{Owner=single,Cue=total.Cue,First=first,Pooled=pooled,Word=word,
                     Transfer=transfer,Combined=combined});
             }
         }
@@ -159,8 +215,8 @@ namespace Tunek
                 word.Solo.Observe(scene,uncertain);pool.Solo.Observe(scene,uncertain);
             }else if(w.SoloTrials!=null){
                 foreach(var t in w.SoloTrials){
-                    bool hit=scene[t.Row.Cue]>0;
-                    if(hit||uncertain==null||!uncertain.Contains(t.Row.Cue))t.Score(hit);
+                    bool hit=scene[t.Cue]>0;
+                    if(hit||uncertain==null||!uncertain.Contains(t.Cue))t.Score(hit);
                 }
                 w.SoloTrials=null;
             }

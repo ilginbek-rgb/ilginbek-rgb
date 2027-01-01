@@ -24,12 +24,13 @@ namespace Tunek
         }
         static void SoloCameraChecks(){
             int cases=0;
+            foreach(bool positive in new[]{false,true})
             foreach(bool late in new[]{false,true})foreach(string mode in new[]{"seen","missing","single","empty"}){
                 var b=IsolatedWords();var scenes=b.Attention.Language;
                 At(b,CoverageOrigin);scenes.NewCameraSeries(CoverageOrigin);
                 CoverageFrame(b,0);
                 var ep=scenes.Begin(b,"a",clock:new WordClock(CoverageOrigin,0,0,1.5));
-                var tokens=OrderedTokens("xa").ToList();
+                var tokens=OrderedTokens(positive?"xa":"ya").ToList();
                 if(!late)scenes.Recognized(b,ep,tokens);
                 if(mode!="missing"){
                     CoverageFrame(b,1,mode=="single"||mode=="seen");CoverageFrame(b,2,mode=="seen");
@@ -38,15 +39,19 @@ namespace Tunek
                 At(b,CoverageOrigin+10);
                 if(late)scenes.Recognized(b,ep,tokens);
                 scenes.Tick(b);scenes.Tick(b);
-                var score=IsolatedLink(b).First;
+                var before=SoloFor(b,'y').BeforeHit.SingleOrDefault();
+                var score=positive?IsolatedLink(b).First:before==null?null:before.First;
                 if(!b.Mind.Language.Valid(b.Time)||((score==null)!=(mode=="missing"||mode=="single"))||
-                    score!=null&&(score.Count!=1||!NearToe(score.WordLoss,(mode=="seen"?1:25)/36.0)))
+                    score!=null&&(score.Count!=1||!NearToe(score.WordLoss,((mode=="seen")==positive?1:25)/36.0)))
                     throw new Exception("Acquisition or decoder timing");
                 cases++;
             }
-            Check(cases==8,"Erken ve geç çözümde iki kare, boş görüntü, tek kare ve eksik akış ayrılıyor");
+            Check(cases==16,"Her iki yönde erken ve geç çözümde iki kare, boş görüntü, tek kare ve eksik akış ayrılıyor");
         }
         static void SoloVisionChecks(string dir){
+            SoloRangeChecks();
+            SoloMirrorChecks();
+            BeforeHitChecks(Path.Combine(dir,"contrasts"));
             SoloCameraChecks();
             var flat=IsolatedWords(true);
             Check(DecodeSoloTest(flat,800,"xa").SoloTrials==null,

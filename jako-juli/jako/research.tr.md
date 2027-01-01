@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Algılayıcı bir nesne bildirmediğinde
+
+Algılayıcı, tek başına duyulan X sözcüğüyle ilgili 16 net gözlemin hepsinde aynı nesne sınıfını bildirdi. Y ile ilgili 16 net gözlemin hiçbirinde bildirmedi. Önceden yeni bir sözcükle birlikte duyulduğunda yalnızca X bu sınıf için tahmin üretebiliyordu. [Görsel öğrenme modeli](src/SoloVision.cs) artık Y ile daha düşük bir oran da öğrenebiliyor. Ortak oran 1/2. Örnek sayısına göre farkı küçülttüğümüzde X için 5/6, Y için 1/6 elde ediyoruz. Bunlar konuşma çevresindeki algılama tahminleri. Görüş alanının dışında kalan nesne hâlâ orada olabilir.
+
+Kamera akışı eksikse kanıt eklenmiyor. Belirsiz görüntülerde iki uç olasılığı kontrol ediyoruz. Y ile ilgili bütün belirsiz gözlemlerde nesnenin algılandığını, diğerlerinde algılanmadığını varsaysak farkın yönü korunur mu? Tersini varsaysak ne olur? Eşitlik veya yön değişimi mümkünse o karşılaştırmayı yapmıyoruz. Sözcük tek başına duyulduğunda daha sonra gelen ilk doğrulanmış görüntü önceki hata geçmişini koruyor. Kamera sonucunu bekleyen tahmini değiştiremiyor.
+
+[Sayısal kontrolde](tests/SoloContrastChecks.cs) bir sözcük için dört, diğerleri için beş gözlemi doğrulanmış algılama, net görüntüde algılanmama ve belirsiz görüntü olarak dağıtmanın 315 yolunu inceledik. 65 durumda oran kesin olarak daha düşük, 65 durumda daha yüksekti. Daha önce dışarıda kalan ve nesnenin hiç algılanmadığı 34 durum hesaba katıldı. Belirsiz görüntülere göre sonucu değişebilen 76 karşılaştırma elendi.
+
+Tek sözcük geçmişini sabit tutup her koşulda 96 yeni eşlikçi için algılayıcının sonucunu değiştirdik. Ortalama karesel hatanın düşük olması daha iyi. Birleşik tahmin, sözcüğün bulunduğu sıradaki eski hataları ve [diğer sıradan aktarımı](#tanıdık-bir-sözcüğün-yanına-yeni-bir-sözcük-gelince) da kullanıyor.
+
+| Y içeren ikililerde algılama | Ortak oran | Y tek başına | Birleşik |
+|---|---:|---:|---:|
+| Hiçbirinde | 0,2500 | 0,0278 | 0,0408 |
+| Her sırada örneklerin yarısında | 0,2500 | 0,3611 | 0,2556 |
+| Y yalnızca ikinci sıradayken | 0,2500 | 0,3611 | 0,1586 |
+| Hepsinde | 0,2500 | 0,6944 | 0,2581 |
+
+İlişki tamamen tersine döndüğünde birleşik tahminin hatası hâlâ ortak oranın üzerindeydi. [Pepperberg, Alex’in nesneler arasında benzerlik ya da fark bulunmadığını nasıl bildirdiğini inceledi.](https://pubmed.ncbi.nlm.nih.gov/16812572/) Bu simülasyonda görsel kanıtın eksikliğiyle ilgili daha dar bir soruyu ele aldık. Sonuçlar Jako’nun yokluk kavramını anladığını göstermiyor. Hesap, konuşmasını veya hareketlerini yönlendirmiyor.
+
 ## En belirgin ipucunun ardından hiçbir şey değişmezse
 
 [Duyusal iz](src/SensoryCircuit.cs), belirgin ipuçlarına ve ipucu, seçim, sonuç arasında kısa süre geçen olaylara daha fazla ağırlık veriyor. [Beden belleği](src/BodyOutcomes.cs) artık yedi beden ölçümünün her biri için ikinci bir hesap tutuyor. İki hesap da ipucu belirdiğinde sabitlenen tahminleri aynı sonuçla karşılaştırıyor. Her değerlendirmede eski katkılar 0,95 ile çarpılıyor. Karşılaştırma için o olayda daha az hata yapan tahmin kullanılıyor. Biri düzeyin aynı kalacağını varsayıyor, diğeri öteki ipuçlarından yararlanıyor. İkinci hesap hata farkını ayrıca duyusal izin ağırlığıyla çarpıyor. [Öğrenme hızı](src/AffectiveMemory.cs) değişmiyor.

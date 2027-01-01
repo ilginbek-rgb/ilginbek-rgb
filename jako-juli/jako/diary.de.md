@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Sechzehn klare Bilder
+
+Bei einem Wort gab es sechzehn Treffer, beim anderen sechzehn klare Bilder ohne Treffer. [Beide Erfahrungen fließen nun in die Prognose ein](research.de.md#wenn-der-detektor-stumm-bleibt), wenn ein neues Begleitwort auftaucht. Fehlende Bilder zählen in keine Richtung. Als sich die Zuordnung umkehrte, war die gemeinsame Rate weiterhin genauer.
+
 ## 1. Januar 2027 · Gleich viele Impulse an acht Zehen
 
 Wir verschoben vier Impulse in die andere Hälfte eines Zeitfensters von 250 ms. Nach 64 simulierten Griffen konnte [die neue Druckprognose](biology.de.md#vier-frühe-oder-vier-späte-impulse) diesen Unterschied auf eine neue Lastverteilung übertragen. Als wir den Zusammenhang umkehrten, war der Fehler fast doppelt so groß wie beim Wiederholen der letzten Verteilung. Die Prognose steuert die Füße nicht.
