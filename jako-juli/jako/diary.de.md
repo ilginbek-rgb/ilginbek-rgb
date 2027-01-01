@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Was verrät der Körper schon?
+
+In 7.040 simulierten Beobachtungen sagte ein Sinnesreiz die Richtung der Stressänderung fehlerfrei voraus. Durst und Müdigkeit zusammen verrieten genauso viel. Der [neue Vergleich](research.de.md#wenn-die-kombination-stress-vorhersagt) hielt alle diese Vorhersagen zurück. Als die beiden Körperwerte unabhängig vom Ergebnis variierten, bestanden alle 7.040 Vorhersagen auch die neue Prüfung.
+
 ## 1. Januar 2027 · Zwei Impulse bei leerer Warteschlange
 
 In einer Kopie des Fußmodells feuerten Relaiszellen noch zweimal, obwohl kein Signal mehr unterwegs war. Wir [berechneten den verbleibenden Aufwand](biology.de.md#nach-dem-letzten-eintreffenden-impuls) bis zur Auffüllung der Speicher und Verdunstung. Mit Vorbelastung der Zehe ergaben zwei Erholungsmodelle bei 122 von 216 simulierten Anflügen unterschiedliche Anzahlen später Impulse. Ohne Vorbelastung stimmten sie immer überein.

@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Kombination Stress vorhersagt
+
+In einem [künstlichen Beispiel](tests/BodyProductChecks.cs) sank der Stress, wenn Durst und Müdigkeit beide hoch oder beide niedrig waren. War nur einer der Werte hoch, stieg er. Ein Sinnesreiz sagte die Richtung immer voraus. Jeder Körperwert für sich war mehrdeutig. Auch die Summe ihrer einzelnen Beiträge erfasste das Muster nicht.
+
+Das [Körpergedächtnis](src/BodyOutcomes.cs) vergleicht den Reiz jetzt zusätzlich mit einem [Modell über alle Reize](src/BodyContext.cs). Es verwendet die sieben quadrierten Anfangswerte und alle 21 Produkte aus je zwei verschiedenen Werten. Die Koeffizienten entstehen aus Erfahrung. Beim Auftreten des Reizes hält das Modell sie fest. Es verwendet die Körperwerte zum Zeitpunkt der Entscheidung und bewertet die Vorhersage, bevor es aus dem Ergebnis lernt. Alle bisherigen Vergleiche bleiben erhalten. Die neue Prüfung kann eine Anzeige zurückhalten.
+
+| Zusammenhang der beiden Anfangswerte mit dem Ergebnis | Vorhersagen nach bisherigen Prüfungen | Davon auch nach der neuen Prüfung |
+|---|---:|---:|
+| Zusammen sagen sie die Richtung immer voraus | 7.040 | 0 |
+| Sie variieren unabhängig von der Richtung | 7.040 | 7.040 |
+| Sie sagen die Richtung mit Wahrscheinlichkeit 0,8 voraus | 7.040 | 7.040 |
+
+Jede Zeile umfasst 32 Folgen von je 320 Ereignissen. Gezählt wurden jeweils die letzten 220. Reize und Stressverläufe waren in allen Zeilen gleich. In der ersten Zeile lässt sich der Beitrag des Reizes vom Körpermuster nicht trennen. Die Zahlen erlauben keinen Kausalschluss.
+
+Nach dem Vorbild von *The Alex Studies* und [der Studie zu relativen Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) prüften wir neue Beispiele getrennt. Für jede Folge der ersten Zeile verwendeten wir vier neue Kombinationen ohne weiteres Lernen. Bei den quadrierten Werten 0,41 und 0,59 statt 0,32 und 0,68 traf das lineare Modell die vorgegebene Richtung in 65 von 128 Fällen, das Modell mit Produkten in 128. Seine vorhergesagte Stärke sank von 0,18 auf etwa 0,045. Die richtige Richtung allein sagt wenig über die Größe der Änderung aus.
+
+**Die Anpassung braucht Zeit.** In 32 weiteren Folgen lösten wir den Zusammenhang auf und stellten ihn wieder her. Nach der Rückkehr erschien die alte Vorhersage noch bis zu 80 Mal in 320 Ereignissen. In den letzten 80 Ereignissen jeder Folge blieb sie aus.
+
+Ältere Speicherstände behalten ihre Bewertungen. Die Produktstatistik beginnt mit neuen Beobachtungen. [Die Studie zu Corticosteronmetaboliten bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) liefert keine Kalibrierung für diesen simulierten Stresswert. Die Rechnung beeinflusst weder Stimmung noch Entscheidungen.
+
 ## Was passt zwischen die Füße?
 
 Das Rechteck um beide Beine umfasst auch den Zwischenraum. Bei einer Korrektur auf dem eigenen Ast vergleicht die [neue Auswertung](src/LegProjection.cs) die projizierten Dreiecke jedes Beins samt Zehen und Krallen mit den damals erfassten Hindernisrechtecken. Eine gemeinsame Kante hat keine Fläche. Wenn beide Beine den Ast mit gegenüberliegenden Kontaktstellen erreichen könnten, vergleicht die Anzeige drei Lagen bei gleicher Haltung und denselben Hindernissen.

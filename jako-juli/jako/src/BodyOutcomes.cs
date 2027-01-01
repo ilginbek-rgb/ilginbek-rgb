@@ -15,6 +15,7 @@ namespace Tunek
         public PairedForecastScore[] Scores=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstStart=new PairedForecastScore[BodyOutcomes.Size];
         public PairedForecastScore[] AgainstContext=new PairedForecastScore[BodyOutcomes.Size];
+        public PairedForecastScore[] AgainstProducts=new PairedForecastScore[BodyOutcomes.Size];
 
         bool ValidPair(PairedForecastScore s){
             return s==null||(s.ValidScore(Math.Min(20,Events-1))&&s.GapSecond<=s.Checks+1e-10&&
@@ -28,7 +29,8 @@ namespace Tunek
                 Easing==null||Rising==null||Scores==null||Easing.Length!=BodyOutcomes.Size||
                 Rising.Length!=BodyOutcomes.Size||Scores.Length!=BodyOutcomes.Size||
                 AgainstStart==null||AgainstStart.Length!=BodyOutcomes.Size||
-                AgainstContext==null||AgainstContext.Length!=BodyOutcomes.Size)return false;
+                AgainstContext==null||AgainstContext.Length!=BodyOutcomes.Size||
+                AgainstProducts==null||AgainstProducts.Length!=BodyOutcomes.Size)return false;
             for(int i=0;i<BodyOutcomes.Size;i++){
                 double magnitude=Easing[i]+Rising[i];
                 if(!(Easing[i]>=0&&Rising[i]>=0&&magnitude<=Evidence+1e-10&&
@@ -36,6 +38,8 @@ namespace Tunek
                 if(!ValidPair(Scores[i])||!ValidPair(AgainstStart[i])||!ValidPair(AgainstContext[i]))return false;
                 if(AgainstStart[i]!=null&&(Scores[i]==null||AgainstStart[i].Checks>Scores[i].Checks+1e-10))return false;
                 if(AgainstContext[i]!=null&&(AgainstStart[i]==null||AgainstContext[i].Checks>AgainstStart[i].Checks+1e-10))return false;
+                if(!ValidPair(AgainstProducts[i])||AgainstProducts[i]!=null&&
+                    (AgainstContext[i]==null||AgainstProducts[i].Checks>AgainstContext[i].Checks+1e-10))return false;
             }
             return true;
         }
@@ -72,9 +76,9 @@ namespace Tunek
     // Only the trace of the current episode keeps a frozen prediction.
     internal sealed class BodyPrediction
     {
-        internal int Cue,Trusted,CueOnly,OwnStart;
+        internal int Cue,Trusted,CueOnly,OwnStart,Joint;
         internal BodyStartEstimate[] Start;
-        internal BodyContext.Estimate Context;
+        internal BodyRegression.Estimate Context,Products;
         internal readonly double[] Specific=new double[BodyOutcomes.Size],Other=new double[BodyOutcomes.Size];
     }
 
@@ -84,6 +88,7 @@ namespace Tunek
         [XmlElement("Path")] public List<BodyPath> Paths=new List<BodyPath>();
         public BodyStartEstimate[] Start=new BodyStartEstimate[Size];
         public BodyContext Context;
+        public BodyProducts Products;
         internal static double[] Read(Bird bird){
             if(bird==null||bird.Paused||!bird.Vitals.Alive)return null;
             return new[]{bird.Hunger,bird.Thirst,bird.Fatigue,bird.SleepNeed,bird.Social,bird.Stress,bird.Mind.Feathers.Sensation};
@@ -109,6 +114,7 @@ namespace Tunek
             if(support<.35)return null;
             prediction.Start=(BodyStartEstimate[])Start.Clone();
             if(Context!=null)prediction.Context=Context.Freeze();
+            if(Products!=null)prediction.Products=Products.Freeze();
             for(int i=0;i<Size;i++){
                 prediction.Other[i]/=support;
                 prediction.Specific[i]=(path.Easing[i]-path.Rising[i])/path.Evidence;
@@ -122,7 +128,11 @@ namespace Tunek
                     if(comparison!=null&&comparison.Useful){
                         prediction.OwnStart|=1<<i;
                         var joint=path.AgainstContext[i];
-                        if(prediction.Context!=null&&joint!=null&&joint.Useful)prediction.Trusted|=1<<i;
+                        if(prediction.Context!=null&&joint!=null&&joint.Useful){
+                            prediction.Joint|=1<<i;
+                            var pair=path.AgainstProducts[i];
+                            if(prediction.Products!=null&&pair!=null&&pair.Useful)prediction.Trusted|=1<<i;
+                        }
                     }
                 }
             }
@@ -162,6 +172,12 @@ namespace Tunek
                             double jointGap=(jointError*jointError-specific*specific)/4;
                             if(path.AgainstContext[i]==null)path.AgainstContext[i]=new PairedForecastScore();
                             path.AgainstContext[i].Record(Math.Abs(jointGap)<1e-12?0:jointGap);
+                            if(trial.Products!=null){
+                                double errorPair=value-trial.Products.Change(before,i);
+                                double gain=(errorPair*errorPair-specific*specific)/4;
+                                if(path.AgainstProducts[i]==null)path.AgainstProducts[i]=new PairedForecastScore();
+                                path.AgainstProducts[i].Record(Math.Abs(gain)<1e-12?0:gain);
+                            }
                         }
                     }
                 }
@@ -172,6 +188,8 @@ namespace Tunek
             }
             if(memory.Body.Context==null)memory.Body.Context=new BodyContext();
             memory.Body.Context.Learn(before,after,rate);
+            if(memory.Body.Products==null)memory.Body.Products=new BodyProducts();
+            memory.Body.Products.Learn(before,after,rate);
             path.Evidence+=rate*(1-path.Evidence);
             path.WeightSquares=(1-rate)*(1-rate)*path.WeightSquares+rate*rate;
             path.Events=Math.Min(1000000000,path.Events+1);
@@ -180,11 +198,13 @@ namespace Tunek
             if(Paths==null||Paths.Count==0||Paths.Count>SensoryCircuit.Channels||Start==null||Start.Length!=Size)return false;
             foreach(var fit in Start)if(!fit.Valid()||fit.Mass!=Start[0].Mass)return false;
             if(Context!=null&&(!Context.Valid()||Context.Mass>Start[0].Mass+1e-10))return false;
+            if(Products!=null&&(Context==null||!Products.Valid()||Products.Mass>Context.Mass+1e-10))return false;
             int seen=0;long sum=0;
             foreach(var p in Paths){
                 if(p==null||!p.Valid()||(seen&(1<<p.Cue))!=0)return false;
                 if(Start[0].Mass<.35)foreach(var score in p.AgainstStart)if(score!=null)return false;
                 if(Context==null||Context.Mass<.35)foreach(var score in p.AgainstContext)if(score!=null)return false;
+                if(Products==null||Products.Mass<.35)foreach(var score in p.AgainstProducts)if(score!=null)return false;
                 seen|=1<<p.Cue;sum+=p.Events;
             }
             return Math.Min(sum,1000000000L)<=episodes;

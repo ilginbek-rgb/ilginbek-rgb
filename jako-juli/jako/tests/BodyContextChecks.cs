@@ -63,11 +63,11 @@ namespace Tunek
         // Keep the cue and direction paired throughout. Only the relation
         // to the body changes. Check for both recovery and carry-over.
         static void BodyContextShiftChecks(){
-            int reopened=0,retained=0,most=0;
+            int reopened=0,retained=0,most=0,mostJoint=0;
             for(int run=0;run<64;run++){
                 var m=new AffectiveMemory();var rng=new Random(21541+run);
                 var a=new double[7];var b=new double[7];
-                int carried=0;
+                int carried=0,linear=0;
                 for(int t=0;t<960;t++){
                     int phase=t/320,sign=rng.Next(2)==0?1:-1;
                     int cue=sign==1?SoundCue:FaceCue;
@@ -78,7 +78,9 @@ namespace Tunek
                     a[2]=b[2]=Math.Sqrt(.5+.1*level-offset);
                     a[5]=Math.Sqrt(y);b[5]=Math.Sqrt(y-.2*sign);
                     var p=m.Body==null?null:m.Body.Predict(cue);
+                    if(p!=null&&phase==2&&(p.Joint&32)!=0)linear++;
                     if(p!=null&&(p.Trusted&32)!=0){
+                        if((p.Joint&32)==0)throw new Exception("Lost linear control");
                         if(phase==2)carried++;
                         if(t%320>=240){
                             if(phase==1)reopened++;
@@ -89,10 +91,11 @@ namespace Tunek
                     m.Observe(cue,0,t,.7,1,default(OutcomeForecast),p,a,b);
                 }
                 most=Math.Max(most,carried);
+                mostJoint=Math.Max(mostJoint,linear);
                 if(!m.Valid())throw new Exception("Invalid transition history");
             }
-            Console.WriteLine("    Context shift · recovered {0} · retained {1} · most carried {2}",reopened,retained,most);
-            Check(reopened==64*80&&retained==0&&most==86,
+            Console.WriteLine("    Context shift · recovered {0} · retained {1} · most carried {2} · linear {3}",reopened,retained,most,mostJoint);
+            Check(reopened==64*80&&retained==0&&mostJoint==86&&most==80,
                 "Başlangıç ilişkisi değişince güven yeniden kazanılıyor ve karşı kanıt biriktikçe geri çekiliyor");
         }
 

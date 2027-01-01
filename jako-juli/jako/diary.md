@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Could the body explain the cue?
+
+In 7,040 simulated observations a sensory cue predicted the direction of stress perfectly. Thirst and fatigue together carried the same information. The [new comparison](research.md#when-the-combination-predicts-stress) withheld every cue forecast in that case. When we varied the two body readings independently of the outcome, all 7,040 forecasts still passed.
+
 ## 1 January 2027 · Two more pulses
 
 In a copy of the foot circuit, relay cells fired twice when no signals remained in transit. We [calculated the remaining cost](biology.md#after-the-last-arrival) through replenishment and evaporation. With an earlier load on the toe, two recovery models gave different late pulse counts in 122 of 216 simulated approaches. Without it, their counts agreed in every case.

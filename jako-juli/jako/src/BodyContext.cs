@@ -6,21 +6,34 @@ namespace Tunek
     // Pooled across all cues. A different need can already predict a
     // change in this one. Keep centered moments of the squared levels,
     // never a list of episodes or their sounds, faces or choices.
-    public sealed class BodyContext
+    public abstract class BodyRegression
     {
-        const int N=BodyOutcomes.Size,Width=2*N,Entries=Width*(Width+1)/2;
+        const int N=BodyOutcomes.Size;
+        readonly int inputs;
         const double Ridge=1e-10;
         [XmlAttribute] public double Mass;
-        public double[] Mean=new double[Width],Covariance=new double[Entries];
+        public double[] Mean,Covariance;
+        internal BodyRegression(bool products){
+            inputs=products?N*(N+1)/2:N;
+            int width=inputs+N;
+            Mean=new double[width];Covariance=new double[width*(width+1)/2];
+        }
 
         static int Index(int row,int column){return row*(row+1)/2+column;}
         internal void Learn(double[] before,double[] after,double rate){
             Mass+=rate*(1-Mass);
             double k=rate/Mass;
-            var delta=new double[Width];
-            for(int i=0;i<Width;i++){
-                double level=i<N?before[i]:after[i-N];
-                delta[i]=level*level-Mean[i];
+            var delta=new double[inputs+N];
+            for(int i=0;i<N;i++){
+                delta[i]=before[i]*before[i];
+                delta[inputs+i]=after[i]*after[i];
+            }
+            if(inputs>N){
+                int kPair=N;
+                for(int i=1;i<N;i++)for(int j=0;j<i;j++)delta[kPair++]=delta[i]*delta[j];
+            }
+            for(int i=0;i<delta.Length;i++){
+                delta[i]-=Mean[i];
                 Mean[i]+=k*delta[i];
                 for(int j=0;j<=i;j++){
                     int at=Index(i,j);
@@ -43,39 +56,56 @@ namespace Tunek
             return l;
         }
         internal sealed class Estimate {
-            internal readonly double[] Centre,Slopes=new double[N*N];
-            internal Estimate(double[] mean){Centre=(double[])mean.Clone();}
+            internal readonly double[] Centre,Slopes;
+            readonly int inputs;
+            internal Estimate(double[] mean,int count){
+                inputs=count;Centre=(double[])mean.Clone();Slopes=new double[N*count];
+            }
             internal double Change(double[] before,int need){
-                double end=Centre[N+need];
+                double end=Centre[inputs+need];
+                int offset=need*inputs;
                 for(int j=0;j<N;j++)
-                    end+=Slopes[need*N+j]*(before[j]*before[j]-Centre[j]);
+                    end+=Slopes[offset+j]*(before[j]*before[j]-Centre[j]);
+                if(inputs>N){
+                    int k=N;
+                    for(int i=1;i<N;i++)for(int j=0;j<i;j++,k++){
+                        double product=(before[i]*before[i])*(before[j]*before[j]);
+                        end+=Slopes[offset+k]*(product-Centre[k]);
+                    }
+                }
                 return before[need]*before[need]-Life.Unit(end);
             }
         }
         internal Estimate Freeze(){
             if(Mass<.35)return null;
-            var l=Factor(N);
+            var l=Factor(inputs);
             if(l==null)return null;
-            var fit=new Estimate(Mean);
+            var fit=new Estimate(Mean,inputs);
             for(int need=0;need<N;need++){
-                int offset=need*N;
-                for(int i=0;i<N;i++){
-                    double v=Covariance[Index(N+need,i)];
+                int offset=need*inputs;
+                for(int i=0;i<inputs;i++){
+                    double v=Covariance[Index(inputs+need,i)];
                     for(int j=0;j<i;j++)v-=l[Index(i,j)]*fit.Slopes[offset+j];
                     fit.Slopes[offset+i]=v/l[Index(i,i)];
                 }
-                for(int i=N-1;i>=0;i--){
+                for(int i=inputs-1;i>=0;i--){
                     double v=fit.Slopes[offset+i];
-                    for(int j=i+1;j<N;j++)v-=l[Index(j,i)]*fit.Slopes[offset+j];
+                    for(int j=i+1;j<inputs;j++)v-=l[Index(j,i)]*fit.Slopes[offset+j];
                     fit.Slopes[offset+i]=v/l[Index(i,i)];
                 }
             }
             return fit;
         }
         internal bool Valid(){
-            if(!(Mass>0&&Mass<=1)||Mean==null||Mean.Length!=Width||
-                Covariance==null||Covariance.Length!=Entries)return false;
-            for(int i=0;i<Width;i++){
+            int width=inputs+N;
+            if(!(Mass>0&&Mass<=1)||Mean==null||Mean.Length!=width||
+                Covariance==null||Covariance.Length!=width*(width+1)/2)return false;
+            if(inputs>N){
+                int k=N;
+                for(int i=1;i<N;i++)for(int j=0;j<i;j++)
+                    if(Math.Abs(Mean[k++]-Mean[i]*Mean[j]-Covariance[Index(i,j)])>Ridge)return false;
+            }
+            for(int i=0;i<width;i++){
                 if(!(Mean[i]>=0&&Mean[i]<=1))return false;
                 for(int j=0;j<=i;j++){
                     double product=Covariance[Index(i,j)]+Mean[i]*Mean[j];
@@ -83,7 +113,18 @@ namespace Tunek
                         product<=Math.Min(Mean[i],Mean[j])+Ridge))return false;
                 }
             }
-            return Factor(Width)!=null;
+            return Factor(width)!=null;
         }
+    }
+    public sealed class BodyContext : BodyRegression
+    {
+        public BodyContext():base(false){}
+    }
+
+    // The pair moments start together. Never infer them from the older
+    // seven-input fit, which lacks the corresponding third and fourth moments.
+    public sealed class BodyProducts : BodyRegression
+    {
+        public BodyProducts():base(true){}
     }
 }

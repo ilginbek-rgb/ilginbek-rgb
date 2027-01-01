@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the combination predicts stress
+
+In a [synthetic example](tests/BodyProductChecks.cs), stress eased when thirst and fatigue were both high or both low. It rose when one was high and the other low. A sensory cue always predicted the direction. Each body reading alone was ambiguous. Even adding their separate contributions missed the pattern.
+
+[Body memory](src/BodyOutcomes.cs) now compares the cue against a [second pooled model](src/BodyContext.cs) with the seven squared starting levels and all 21 products of two different levels. The model learns the coefficients from experience. It freezes them at cue onset, uses starting measurements at choice and scores the prediction before learning the outcome. The previous comparisons remain in use. The new one can only withhold a forecast from the panel.
+
+| Relationship of the two starting levels to the outcome | Forecasts passing the earlier comparisons | Also passing the new one |
+|---|---:|---:|
+| Together they always predict direction | 7,040 | 0 |
+| They vary independently of the direction | 7,040 | 7,040 |
+| They predict direction with probability 0.8 | 7,040 | 7,040 |
+
+Each row covers 32 sequences of 320 events, counting the last 220 in each. The cues and stress outcomes were identical across rows. The first row leaves no way to separate the cue from the body pattern. No causal inference follows from these counts.
+
+Following the distinction between familiar and new examples in *The Alex Studies* and [the relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we also froze each first-row fit and tried four new combinations without learning from them. At squared levels 0.41 and 0.59 instead of 0.32 and 0.68, the linear estimate matched the constructed direction in 65 of 128 probes and the product estimate in 128. Its predicted magnitude fell from 0.18 to about 0.045. Getting the sign right does not establish the size of the change.
+
+**Adaptation takes time.** In 32 separate sequences we broke and restored the relationship. After it returned, the old cue forecast still appeared up to 80 times in 320 events. No such forecast remained in the final 80 events of any sequence.
+
+Older saves retain previous scores. Product statistics start with fresh observations. [Research on corticosterone metabolites in African greys](https://pubmed.ncbi.nlm.nih.gov/27672512/) provides no calibration for this simulated stress variable. This calculation changes neither mood nor decisions.
+
 ## What fits between the feet?
 
 A rectangle around two legs includes the gap between them. The [new observer](src/LegProjection.cs) compares the projected triangles of each leg, toes and claws with the obstacle rectangles saved at a correction on the home branch. A shared edge has zero area. When both legs can reach opposing sides of the wood, the panel compares three placements using the same pose and obstacles.

@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Stres değişimini iki beden sinyali birlikte açıklıyorsa
+
+[Yapay bir örnekte](tests/BodyProductChecks.cs) susuzluk ve yorgunluk birlikte yüksek veya birlikte düşükken stres azaldı. Biri yüksek, diğeri düşükken arttı. Duyusal ipucu her seferinde yönü doğru gösteriyordu. Beden sinyalleri tek başlarına belirsizdi. Ayrı ayrı etkilerini toplamak da örüntüyü yakalayamadı.
+
+[Beden belleği](src/BodyOutcomes.cs) artık ipucunu bütün deneyimlerden öğrenen [ikinci bir modelle](src/BodyContext.cs) de karşılaştırıyor. Bu model yedi başlangıç düzeyinin karelerini ve bunların ikişerli 21 çarpımını kullanıyor. Katsayıları deneyimle öğreniyor. İpucu belirdiğinde katsayıları sabitliyor, karar anındaki beden ölçümlerini kullanıyor ve sonuçtan öğrenmeden önce tahminini puanlıyor. Önceki kontroller korunuyor. Yeni karşılaştırma yalnızca paneldeki tahmini geri tutabiliyor.
+
+| İki başlangıç düzeyinin sonuçla ilişkisi | Önceki kontrollerden geçen tahmin | Yeni kontrolden de geçen |
+|---|---:|---:|
+| İkisi birlikte yönü her zaman gösteriyor | 7.040 | 0 |
+| İkisi de yönden bağımsız değişiyor | 7.040 | 7.040 |
+| İkisi birlikte yönü 0,8 olasılıkla gösteriyor | 7.040 | 7.040 |
+
+Her satırda 320 olaylık 32 dizinin son 220’şer olayını saydık. İpuçları ve stres değişimleri üç satırda da aynıydı. İlk satırda ipucunun katkısını beden örüntüsünden ayıramıyoruz. Bu sayılar neden sonuç ilişkisi göstermiyor.
+
+*The Alex Studies* ve [göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımdan yola çıkarak yeni örnekleri ayrıca inceledik. İlk satırdaki her dizinin ardından öğrenmeyi durdurup dört yeni birleşimi ölçtük. Kareleri 0,32 ve 0,68 olan düzeyler yerine 0,41 ve 0,59 kullandık. Doğrusal model 128 örneğin 65’inde, çarpımları kullanan model 128’inde de kurgulanan yönü buldu. Ancak ikinci modelin tahmin ettiği değişim 0,18’den yaklaşık 0,045’e düştü. Yönün doğru olması değişimin büyüklüğünü doğrulamıyor.
+
+**Uyum zaman alıyor.** Ayrı 32 dizide ilişkiyi bozup sonra geri getirdik. İlişki geri geldiğinde eski tahmin 320 olayda 80 kez daha görünebildi. Her dizinin son 80 olayında bu tahmin tamamen geri çekilmişti.
+
+Eski kayıtların puanları korunuyor. Çarpım istatistikleri yeni gözlemlerle başlıyor. [Afrika grilerinde kortikosteron metabolitlerini inceleyen çalışma](https://pubmed.ncbi.nlm.nih.gov/27672512/) bu sanal stres değerini ölçmeye yarayan bir ölçek sunmuyor. Hesap duygu durumuna ve kararlara müdahale etmiyor.
+
 ## Ayakların arasına ne sığar?
 
 İki bacağı çevreleyen dikdörtgen aradaki boşluğu da kapsıyor. Jako’nun kendi dalındaki bir konum düzeltmesinde [yeni ölçüm](src/LegProjection.cs), her bacağın, parmakların ve pençelerin ekrana yansıyan üçgenlerini o andaki engel dikdörtgenleriyle karşılaştırıyor. Sadece kenarların değmesi örtüşme sayılmıyor. Her iki ayak da dalın karşılıklı yüzlerine erişebiliyorsa panel aynı duruş ve aynı engellerle üç konumu karşılaştırıyor.
