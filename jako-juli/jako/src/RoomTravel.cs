@@ -894,6 +894,11 @@ namespace Tunek
             }
             return true;
         }
+        int FlightHeadPatch(Rect[] shape,int i){
+            if(!Travelling||shape!=strideParts||!hasHeadEdges||!hadHeadEdges||i>=shape.Length)return -1;
+            if(i==BodyProjection.Head)return 0;
+            return i>=contactParts.Length?i-contactParts.Length+1:-1;
+        }
         bool HeadCrossing(int patch,Rect start,Rect end,Rect obstacle,Vector shift,bool pixels,ref double entry){
             var from=lastHeadEdges[patch];
             var to=headEdges[patch];
@@ -3471,10 +3476,37 @@ namespace Tunek
                 return true;
             };
         }
+        // Check the whole adjustment in both coordinate systems. A clear
+        // rounded endpoint alone does not exclude crossing a thin corner.
+        bool ClearGripSweep(Rect[] regions,Rect[] solids,Vector shift,bool flightHead){
+            var drawn=new Vector(Math.Round(shift.X),Math.Round(shift.Y));
+            bool pixels=shift!=drawn||previousRounding.LengthSquared!=0;
+            foreach(var obstacle in solids){
+                Rect[] prior;var shape=SweepShape(regions,obstacle,out prior,flightHead);
+                for(int i=0;i<shape.Length;i++){
+                    if(shape[i].IsEmpty)continue;
+                    var start=prior[i];
+                    int patch=FlightHeadPatch(shape,i);
+                    for(int pass=0;pass<(pixels?2:1);pass++){
+                        var offset=pass==0?shift:drawn;
+                        var end=shape[i];end.Offset(offset);
+                        if(start.IsEmpty){
+                            if(NeighbourHabitat.Penetrates(end,obstacle))return false;
+                            continue;
+                        }
+                        if(pass!=0)start.Offset(previousRounding);
+                        double entry;
+                        if(NeighbourHabitat.ContactTime(start,end,obstacle,out entry)&&
+                            (patch<0||HeadCrossing(patch,start,end,obstacle,offset,pass!=0,ref entry)))return false;
+                    }
+                }
+            }
+            return true;
+        }
         // A small tangential correction while loading a foot is still a
         // landing. Only accept a support point reachable by both feet without
         // crossing any solid, including after the window rounds to pixels.
-        bool SettleGrip(Bird bird,Rect[] regions,Rect[] solids,Vector requested){
+        bool SettleGrip(Bird bird,Rect[] regions,Rect[] solids,Vector requested,bool flightHead){
             if(!Travelling||!outbound||LegProgress(bird)<FlightPath.Contact||previousParts==null||
                 previousParts.Length!=regions.Length)return false;
             var surface=Surface(supportSession);
@@ -3490,19 +3522,7 @@ namespace Tunek
                 if(fraction*length<margin||(1-fraction)*length<margin)continue;
                 var grip=surface.Left+line*fraction;
                 var shift=grip-homeFeet;
-                var rounded=new Vector(Math.Round(shift.X),Math.Round(shift.Y));
-                if(Overlap(regions,shift,solids)||Overlap(regions,rounded,solids))continue;
-                bool clear=true;
-                foreach(var obstacle in solids){
-                    Rect[] prior;var shape=SweepShape(regions,obstacle,out prior);
-                    for(int i=0;i<shape.Length;i++){
-                        if(shape[i].IsEmpty)continue;
-                        var next=shape[i];next.Offset(shift);
-                        if(NeighbourHabitat.Blocks(prior[i],next,obstacle)){clear=false;break;}
-                    }
-                    if(!clear)break;
-                }
-                if(!clear)continue;
+                if(!ClearGripSweep(regions,solids,shift,flightHead))continue;
                 supportSpring=default(SupportSpring);
                 gripFraction=fraction;lastSupport=grip;to=grip-HomeAnchor(perchStation);
                 displayed=shift;timing=null;movingSupport=null;reachTrace=null;
@@ -4388,11 +4408,7 @@ namespace Tunek
                         if(start.IsEmpty&&Travelling)start=end;
                         bool pixelHit=false;
                         bool hit=NeighbourHabitat.ContactTime(start,end,obstacle,out entry);
-                        int patch=-1;
-                        if(airborne&&shape==strideParts&&hasHeadEdges&&hadHeadEdges&&index<0){
-                            if(i==BodyProjection.Head)patch=0;
-                            else if(i>=contactParts.Length)patch=i-contactParts.Length+1;
-                        }
+                        int patch=FlightHeadPatch(shape,i);
                         if(hit&&patch>=0&&!HeadCrossing(patch,start,end,obstacle,desired,false,ref entry))hit=false;
                         if(!hit&&!skin&&Travelling&&obstacle==contactEdge&&PaddedPressure(start,end,obstacle)){
                             hit=true;entry=0;
@@ -4584,16 +4600,16 @@ namespace Tunek
             else{
                 Rect pressure;
                 bool airborne=Travelling&&!Touchdown&&part>PushOff;
+                // Toe loading changes the collision response, not the
+                // measured skull and bill. Dropping the patches on the
+                // first loaded frame can alternate support and blockage.
+                bool flightHead=Travelling&&part>PushOff&&continuous&&hasStride&&hadFlightHead&&Peer!=null&&Peer.Outline!=null;
                 bool stride=bird.Action==Act.Yuruyor&&!Travelling&&!Abroad&&continuous&&
                     hasTrunk&&hadTrunk&&hasStride&&hadStride;
                 if(airborne&&contactAt==bird.ObservationTime&&SameImpact(regions,solids,desired)){
                     pressure=contactEdge;Blocked=true;
                 }else{
                     impactSolids=null;impactOutline=null;
-                    // Only pair the skull and each bill surface across two
-                    // continuous projections of this flight. A missing patch
-                    // or a gap in either pose keeps the full head guard.
-                    bool flightHead=airborne&&continuous&&hasStride&&hadFlightHead&&Peer!=null&&Peer.Outline!=null;
                     displayed=Resolve(regions,desired,solids,airborne,airborne&&part<FlightPath.FootDescent,out pressure,stride||flightHead);
                 }
                 // Re-reading the same surface at the same instant must not
@@ -4616,7 +4632,7 @@ namespace Tunek
                 if(Blocked&&!Travelling&&!Abroad&&bird.Moving&&bearing&&AlongRail(regions,desired,solids,loaded,out side,stride)){
                     displayed=side;loadedRailX=homeFeet.X+side.X;
                 }
-                if(Blocked&&SettleGrip(bird,regions,solids,desired-deflection)){
+                if(Blocked&&SettleGrip(bird,regions,solids,desired-deflection,flightHead)){
                     Blocked=false;ClearLoad();
                 }
                 if(Travelling||bird.Moving&&bird.Elapsed+bird.ObservedFraction>=bird.Duration-.05)gripShift=gripHeight=0;
@@ -4644,7 +4660,7 @@ namespace Tunek
             for(int i=0;i<previousParts.Length;i++)if(!previousParts[i].IsEmpty)previousParts[i].Offset(displayed);
             hadTrunk=hasTrunk;
             hadStride=hasTrunk&&hasStride&&!Travelling&&!Abroad;
-            hadFlightHead=hasTrunk&&hasStride&&Travelling&&!Touchdown;
+            hadFlightHead=hasTrunk&&hasStride&&Travelling;
             hadHeadEdges=hadFlightHead&&hasHeadEdges;
             if(hadHeadEdges)for(int j=0;j<headEdges.Length;j++){
                 lastHeadEdges[j]=headEdges[j];

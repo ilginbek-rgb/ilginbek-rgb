@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · One landing, one memory
+
+A landing could disappear from timing memory even with both birds still. [Six replays](research.md#when-a-landing-vanished-every-other-frame) traced the interruption to the head outline changing when the feet touched down. Keeping the separate surfaces removed a 4.64 px sideways jump. Each uninterrupted landing then contributed exactly once.
+
 ## 1 January 2027 · A reversal or a lost association?
 
 The [new visual memory comparison](research.md#when-the-association-reverses) reduced prediction errors in all 32 simulations in each direction of a reversal. When the result became independent instead, the older prediction did better in 30 of 32 runs. A relationship changing direction and a relationship disappearing remain difficult to distinguish.

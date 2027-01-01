@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bir iniş, bir anı
+
+İki kuş da sabitken konma bilgisi zamanlama belleğine ulaşmayabiliyordu. [Altı tekrarda](research.tr.md#konarken-her-iki-kareden-birinde-temas-neden-kesiliyordu) kesintiyi ayaklar dala değdiğinde değişen baş sınırına kadar izledik. Yüzeyleri ayrı tutunca 4,64 piksellik yana sıçrama kayboldu. Kesintisiz her iniş belleğe bir kez katkı yaptı.
+
 ## 1 Ocak 2027 · Bağ tersine mi döndü, yoksa kayboldu mu?
 
 [Görsel belleğe eklenen karşılaştırma](research.tr.md#eşleşme-tersine-döndüğünde) eşleşme tersine döndüğünde her iki yönde de 32 denemenin tamamında tahmin hatasını azalttı. Sonuçlar bağımsız hâle gelince 32 denemenin 30’unda önceki tahmin daha iyiydi. Model bu iki değişimi ayırt etmekte hâlâ zorlanıyor.

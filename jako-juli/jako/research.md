@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a landing vanished every other frame
+
+A stationary strip of the other bird’s outline fitted into a gap between the skull and bill. On first foot contact, the [collision solver](src/RoomTravel.cs) discarded those separate outlines. Their enclosing rectangle filled the gap, pushed the body sideways and broke contact. Losing contact restored the outlines. The cycle repeated with both poses held still.
+
+We replayed the same [synthetic landing](tests/LandingHeadChecks.cs) from both sides at 19, 40 and 80 Hz. In each replay we counted the next eight samples after first contact. A separate [timing trace](src/FlightTiming.cs) received the measured positions and contact flags at unit learning weight. It could not influence the flight.
+
+| Measure | [Before](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/73450eae0bb1be43672da57d431fc77bc70cb829) | With continuous head measurements |
+|---|---:|---:|
+| Lost contacts per replay | 4 of 8 | 0 of 8 |
+| Largest sideways offset | 4.64 px | 0 px |
+| Replays contributing one confirmed landing interval | 0 of 6 | 6 of 6 |
+
+The solver now keeps matching head, upper bill and jaw surfaces through the last flight frame. Small grip adjustments must clear the full path in both fractional and rounded screen coordinates. All 18 interruptions by an actual surface remained ineligible for [fine timing memory](src/TouchdownTiming.cs). Missing or inconsistent measurements restore the conservative boundary. Target, intention, action and random seed stayed the same. This accounts for one source of sideways jitter in the simulation.
+
+**Biological comparison.** [Roderick and colleagues](https://elifesciences.org/articles/46415) filmed Pacific parrotlets and measured forces on the perch. After contact feet and claws moved differently on different surfaces. Our timing signal records alignment alone. It cannot tell us whether an African grey has a secure grip.
+
 ## A shorter slide on the home branch
 
 A wing rectangle arrived while both feet were planted. A nearby grip was clear, but moving the whole torso along the slope would take the bill through the wing. The [contact solver](src/RoomTravel.cs) used to slide the bird much farther until rounding put the torso back at its original height.

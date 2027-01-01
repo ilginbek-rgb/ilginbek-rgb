@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Konarken her iki kareden birinde temas neden kesiliyordu
+
+Diğer kuşun dış çizgisindeki dar bir şerit, başla gaga arasındaki boşluğa sığıyordu. Ayaklar dala ilk değdiğinde [çarpışma hesabı](src/RoomTravel.cs) bu ayrı yüzeyleri tek bir dikdörtgende birleştiriyordu. Dikdörtgen boşluğu doldurunca gövde yana itiliyor, temas kesiliyordu. Temas kesilince ayrı yüzeyler geri geliyordu. İki kuşun duruşu da sabitken bu döngü tekrarlanıyordu.
+
+Aynı [yapay inişi](tests/LandingHeadChecks.cs) iki yönde, 19, 40 ve 80 Hz hızlarında tekrarladık. Her seferinde ilk temasın ardından gelen sekiz kareyi saydık. Konumları ve temas bilgisini, öğrenme ağırlığı bir olan bağımsız bir [zamanlama belleğine](src/FlightTiming.cs) ilettik. Bu bellek uçuşu etkileyemiyordu.
+
+| Ölçüm | [Önce](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/73450eae0bb1be43672da57d431fc77bc70cb829) | Baş ölçümleri kesintisiz kullanıldığında |
+|---|---:|---:|
+| Her inişte temasın kesildiği kare sayısı | 8’de 4 | 8’de 0 |
+| En büyük yana kayma | 4,64 piksel | 0 piksel |
+| Tek bir doğrulanmış konma aralığı öğreten inişler | 6’da 0 | 6’da 6 |
+
+Hesap artık başın, üst ve alt gaganın birbiriyle tutarlı ölçümlerini uçuşun son karesine kadar kullanıyor. Küçük tutuş düzeltmelerinde yolun tamamı hem kesirli konumlarda hem de ekran pikseline yuvarlandığında açık olmalı. Bir yüzeyin teması gerçekten kestiği 18 denemenin hiçbirinde [hassas zamanlama belleği](src/TouchdownTiming.cs) bu aralığı öğrenmedi. Ölçüm eksik veya tutarsızsa geniş sınır yeniden devreye giriyor. Hedef, niyet, eylem ve rastgele sayı üretecinin başlangıç değeri aynı kaldı. Deney simülasyondaki yana titremenin bir nedenini açıklıyor.
+
+**Biyolojik karşılaştırma.** [Roderick ve çalışma arkadaşları](https://elifesciences.org/articles/46415) Pasifik papağancıklarını (*Forpus coelestis*) görüntüleyip tüneğe uyguladıkları kuvvetleri ölçtü. İlk temastan sonra ayak ve tırnak hareketleri yüzeye göre değişiyordu. Buradaki zamanlama sinyali yalnızca hizalanmayı izliyor. Bir Afrika grisinin dalı ne kadar sağlam kavradığını bu sinyalden çıkaramayız.
+
 ## Kendi dalında daha kısa kayma
 
 İki ayak da daldayken diğer kuşun kanadını temsil eden dikdörtgen gövdeyle örtüştü. Yakında boş bir tutuş noktası vardı. Ancak gövde dalın eğimine göre yer değiştirince gaga yolda kanat sınırının içine giriyordu. [Temas hesabı](src/RoomTravel.cs) daha önce kuşu, piksel yuvarlamasından sonra gövde yeniden aynı yüksekliğe gelene kadar yana kaydırıyordu.

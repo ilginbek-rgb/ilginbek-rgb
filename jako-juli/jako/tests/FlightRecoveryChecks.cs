@@ -2076,6 +2076,7 @@ namespace Tunek
                 var wall=new Rect(home+free+new Vector(side>0?20:-32,-35),new Size(12,5));
                 var outline=ProjectedWall(wall);
                 SlantedHeadChecks(side,home,body,launch,free,trunk,cranial);
+                LandingHeadChecks(side,home,body,launch,trunk,cranial);
                 foreach(int hz in new[]{19,41})foreach(int probe in cranial)
                 for(int mode=0;mode<11;mode++){
                     if(mode==9&&probe!=ContactSweep.Jaw)continue;
@@ -3714,7 +3715,7 @@ namespace Tunek
             LoadedCrownChecks();
             TipClearanceChecks();
             LoadedTailSeamChecks();
-            FlightHeadChecks();HeadIntervalChecks();WingWithdrawalChecks();
+            FlightHeadChecks();LandingPixelChecks();HeadIntervalChecks();WingWithdrawalChecks();
             TailLoadChecks();TailTransferChecks();
             TailPanelChecks();TailPressureChecks();TailSweepChecks();TailIntervalChecks();
             TailClearanceChecks();

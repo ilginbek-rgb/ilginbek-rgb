@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Eine Landung, eine Erinnerung
+
+Eine Landung konnte dem Zeitgedächtnis entgehen, obwohl beide Vögel stillstanden. In [sechs Durchläufen](research.de.md#warum-bei-der-landung-jeder-zweite-kontakt-ausfiel) wechselte beim Aufsetzen die berechnete Kopfform. Mit getrennten Flächen verschwand der seitliche Sprung von 4,64 Pixeln. Jede ununterbrochene Landung zählte genau einmal.
+
 ## 1. Januar 2027 · Umkehr oder Verlust einer Zuordnung?
 
 Der [neue Vergleich im visuellen Gedächtnis](research.de.md#wenn-sich-die-zuordnung-umkehrt) senkte den Vorhersagefehler in beiden Richtungen einer Umkehr in jeweils allen 32 Simulationen. Als die Ergebnisse unabhängig wurden, schnitt die bisherige Vorhersage in 30 von 32 Durchläufen besser ab. Die beiden Veränderungen sind weiterhin schwer auseinanderzuhalten.

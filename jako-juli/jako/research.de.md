@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Warum bei der Landung jeder zweite Kontakt ausfiel
+
+Ein schmaler Streifen der Kontur des anderen Vogels passte in die Lücke zwischen Schädel und Schnabel. Beim ersten Fußkontakt verwarf die [Kollisionsberechnung](src/RoomTravel.cs) die getrennten Umrisse. Das gemeinsame Rechteck füllte die Lücke, schob den Körper zur Seite und unterbrach den Kontakt. Dadurch galten wieder die einzelnen Umrisse. Dieser Wechsel wiederholte sich, obwohl beide Posen stillstanden.
+
+Wir wiederholten dieselbe [simulierte Landung](tests/LandingHeadChecks.cs) von beiden Seiten mit 19, 40 und 80 Hz. Pro Durchlauf werteten wir die acht Bilder nach dem ersten Kontakt aus. Eine unabhängige [Zeitmessung](src/FlightTiming.cs) erhielt die Positionen und Kontaktmeldungen mit einem Lerngewicht von eins. Sie konnte den Flug nicht beeinflussen.
+
+| Messgröße | [Vorher](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/73450eae0bb1be43672da57d431fc77bc70cb829) | Mit durchgehender Kopfmessung |
+|---|---:|---:|
+| Bilder ohne Kontakt je Durchlauf | 4 von 8 | 0 von 8 |
+| Größter seitlicher Versatz | 4,64 px | 0 px |
+| Durchläufe mit einem bestätigten Landeintervall | 0 von 6 | 6 von 6 |
+
+Die Berechnung verwendet die passenden Flächen von Kopf, Ober- und Unterschnabel bis zum letzten Flugbild. Bei kleinen Griffkorrekturen muss der gesamte Weg sowohl vor als auch nach der Rundung auf Bildschirmpixel frei sein. In allen 18 Fällen mit einer echten Unterbrechung durch eine Fläche verwarf das [Zeitgedächtnis](src/TouchdownTiming.cs) das feine Intervall. Bei fehlenden oder widersprüchlichen Messungen greift wieder die gröbere Begrenzung. Ziel, Absicht, Aktion und Zufallsstartwert blieben gleich. Der Versuch erklärt eine Ursache für seitliches Zittern in der Simulation.
+
+**Biologischer Vergleich.** [Roderick und Kollegen](https://elifesciences.org/articles/46415) filmten Blaugenick-Sperlingspapageien und maßen die Kräfte an der Sitzstange. Nach dem Aufsetzen bewegten sich Füße und Krallen je nach Oberfläche unterschiedlich. Unser Zeitsignal erfasst nur die Ausrichtung der Füße. Wie sicher ein Graupapagei zugreift, lässt sich daraus nicht ableiten.
+
 ## Kürzeres Rutschen auf dem eigenen Ast
 
 Ein Flügelrechteck traf auf den Körper, während beide Füße auf dem Ast standen. Ein naher Griff war frei, doch auf dem geraden Weg dorthin hätte die Neigung des Astes den Schnabel in den Flügel geführt. Die [Kontaktberechnung](src/RoomTravel.cs) verschob den Vogel bisher so weit, bis der Rumpf nach dem Runden wieder auf der ursprünglichen Höhe lag.
