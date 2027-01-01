@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Değişim sıklığı değişince
+
+[Önceki tahmin](#son-görüntünün-katkısı) eski örüntüye gereğinden uzun süre güveniyordu. [Yeni kısa bellek izi](src/SightChanges.cs), aynı sözcük aynı sırada duyulduğunda belirli bir nesne sınıfı için algılayıcı sonucunun ne sıklıkla değiştiğini izliyor. İki yöndeki değişimleri birlikte sayıyor. Sözcük dört kez daha duyulduğunda geçmişin ağırlığı yarıya iniyor. Sonraki tahmine kadar geçen duyumlar da hesaba katılıyor. Geciken kamera sonucu ilk duyumun sırasını koruyor.
+
+İki tahmin de sonuç değerlendirilmeden önce sabitleniyor. Kısa tahminin uzun tahminden farkı, uzun tahminin hatasını öngörebildiği ölçüde ağırlık kazanıyor. Farklarla hataların çarpımlarını topluyor, en büyük pozitif katkıyı çıkarıyoruz. Sonucu farkların kareleri toplamına 0,25 ekleyerek elde ettiğimiz sayıya bölüyor ve ağırlığı [0, 1] aralığında tutuyoruz. Böylece tek bir olumlu gözlem düzeltmeyi başlatamıyor. Yalnızca toplu değerler kaydediliyor. [Panel](src/CareReading.cs) aynı gözlemlerdeki hataları karşılaştırıyor. Hesap herhangi bir davranışı yönetmiyor.
+
+**[Düzensiz karşılaşmalar](tests/IrregularSightChecks.cs).** İki tanıdık sözcük, her defasında yeni bir eşlikçiyle, her iki konumda rastgele sırayla duyuldu. Dört dizinin her biri bağımsız olarak değişebildi. İlk incelemeden sonra 32 yeni başlangıç değeri kullandık. Öğrenme sürerken her dizilimde 240 karşılaşmanın son 120’sini değerlendirdik. Her satır 3.840 sonuçtaki ortalama karesel hatayı gösteriyor. Küçük değer daha iyi. Son iki kontrolde her sonuç bir öncekinden bağımsızdı.
+
+| İlk ve ikinci yarıda değişim olasılığı | Önceki tahmin | Yalnız kısa iz | En güçlü katkı dahil | Yeni birleşim | Öncekinden iyi olduğu deneme |
+|---|---:|---:|---:|---:|---:|
+| %95 → %5 | 0,1706 | 0,1110 | 0,1405 | **0,1534** | 32/32 |
+| %5 → %95 | 0,3147 | 0,1142 | 0,1593 | **0,2040** | 32/32 |
+| %95 → %95 | 0,0624 | 0,0708 | 0,0625 | **0,0622** | 24/32 |
+| Bağımsız, %50 saptama | 0,2553 | 0,2729 | 0,2578 | **0,2560** | 7/32 |
+| Bağımsız, %5 saptama | 0,0505 | 0,0941 | 0,0525 | **0,0507** | 0/32 |
+
+Değişimler sıklaştıktan sonraki ilk 24 karşılaşmada önceki tahminin hatası 0,3903, yeni birleşimin 0,3685, tek başına kısa izin 0,2687 oldu. En güçlü katkıyı dahil etmek birleşimin hatasını 0,3414’e indirdi ama iki bağımsız kontrolde de artırdı. Seyrek ve bağımsız saptamalarda yeni birleşim **hiçbir denemede önceki tahmini geçemedi**. Değişimlerin seyrekleştiği [eski sabit sıralı denemede](tests/SightTransitionChecks.cs) hata 0,1898’den 0,1765’e düştü. Önceki sonucu hiç kullanmayan hesap 0,1465 ile yine daha iyiydi.
+
+Parametreler ve algılayıcı sonuçları simülasyona ait. Başka iki papağan türündeki [yeniden öğrenme çalışması](https://pubmed.ncbi.nlm.nih.gov/29656091/) renk ayırt etme görevlerinde davranışı ölçtü. Bu çalışmadan modelin zaman sabiti ya da Jako’nun sözcükleri anladığı sonucu çıkarılamaz.
+
 ## Son görüntünün katkısı
 
 [Önceki denemede](#tanıdık-bir-sözcüğün-değişen-bağlamı) dört gözlemden oluşan her grupta iki tanıdık sözcük de her iki sırada yer aldı. Eşlik eden sözcükler hep yeniydi. Eşleşmeyi her grupta tersine çevirince aynı sözcüğün aynı konumdaki algılayıcı sonucu da her seferinde değişti. Model grup numarasını veya değişim takvimini bilmiyor.

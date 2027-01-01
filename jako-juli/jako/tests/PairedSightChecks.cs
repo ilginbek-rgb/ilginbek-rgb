@@ -191,8 +191,9 @@ namespace Tunek
                 }
             }
             var summary=new PairedSight.Comparison();
-            summary.Add(2,.5,.75);summary.Add(1,.125,.25);summary.Add(0,0,0);
-            Check(summary.Windows==2&&summary.Classes==3&&summary.Original==.1875&&summary.Adaptive==.3125,
+            summary.Add(2,.5,.75,1);summary.Add(1,.125,.25,.125);summary.Add(0,0,0);
+            Check(summary.Windows==2&&summary.Classes==3&&summary.Original==.1875&&summary.Adaptive==.3125&&
+                summary.Mixed==.3125,
                 "240 tahminde ağırlıklar doğrudan hesapla eşleşiyor, çok nesneli görüntü tek gözlem sayılıyor");
         }
     }

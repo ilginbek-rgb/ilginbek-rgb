@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the pace of change shifts
+
+[The previous estimate](#what-the-last-sighting-adds) kept trusting an old pattern. We added a [shorter memory](src/SightChanges.cs) that asks how often a detection changed to a miss or a miss to a detection. It pools both directions within one word, position and detector class. Its evidence halves every four hearings of that word, including the gap before the next prediction. An old camera response keeps its original hearing time.
+
+The two estimates are frozen before scoring. The shorter one gains weight when its departures from the longer one predict the latter’s errors. We subtract the strongest positive contribution from that sum and divide by the full sum of squared departures plus 0.25, limiting the weight to [0, 1]. One helpful observation cannot activate the correction alone. Only aggregate values persist. The [panel](src/CareReading.cs) compares errors on the same observations. No action depends on the score.
+
+**[Irregular encounters](tests/IrregularSightChecks.cs).** In each replay we randomly interleaved two familiar words in both positions, with a new companion every time. Each of the four streams could change independently. We scored the last 120 of 240 encounters while learning continued, using 32 new seeds after exploratory runs. Each row gives mean squared errors over 3,840 detections or misses. Lower is better. The last two controls draw the result independently of its predecessor.
+
+| Probability of change before and after the midpoint | Previous estimate | Short only | Mix without discount | New mix | Replays beating previous estimate |
+|---|---:|---:|---:|---:|---:|
+| 95% → 5% | 0.1706 | 0.1110 | 0.1405 | **0.1534** | 32/32 |
+| 5% → 95% | 0.3147 | 0.1142 | 0.1593 | **0.2040** | 32/32 |
+| 95% → 95% | 0.0624 | 0.0708 | 0.0625 | **0.0622** | 24/32 |
+| Independent, 50% detected | 0.2553 | 0.2729 | 0.2578 | **0.2560** | 7/32 |
+| Independent, 5% detected | 0.0505 | 0.0941 | 0.0525 | **0.0507** | 0/32 |
+
+In the first 24 encounters after changes became more frequent, the previous estimate scored 0.3903, the new mix 0.3685 and the short trace alone 0.2687. Keeping the strongest contribution gave the mix 0.3414 but raised its error on both independent controls. With rare independent detections, the new mix **never beat the previous estimate**. In the [earlier fixed-order replay](tests/SightTransitionChecks.cs) with fewer changes, error fell from 0.1898 to 0.1765. Ignoring the preceding result still did better at 0.1465.
+
+These are software settings and synthetic detector outcomes. [Research on reversal learning](https://pubmed.ncbi.nlm.nih.gov/29656091/) in two other parrot species measured behaviour in colour discrimination tasks. It supplies no time constant for this model or evidence of word comprehension in Jako.
+
 ## What the last sighting adds
 
 In the [earlier replay](#a-familiar-word-in-a-changing-pair) each block of four trials contained the two familiar words in both positions, always with new companions. Swapping the word association every block made the detector result alternate for each familiar word in each position. The model never sees the block number or the schedule.

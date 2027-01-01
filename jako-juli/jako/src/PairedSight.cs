@@ -24,12 +24,13 @@ namespace Tunek
         // the words, classes or order in the panel.
         internal struct Comparison {
             internal long Windows,Classes;
-            internal double Original,Adaptive;
-            internal void Add(int count,double original,double adaptive){
+            internal double Original,Adaptive,Mixed;
+            internal void Add(int count,double original,double adaptive,double mixed=0){
                 if(count<=0)return;
                 Windows++;Classes+=count;
                 Original+=(original/count-Original)/Windows;
                 Adaptive+=(adaptive/count-Adaptive)/Windows;
+                Mixed+=(mixed/count-Mixed)/Windows;
             }
         }
 
@@ -37,6 +38,7 @@ namespace Tunek
         // No camera frame counter, wall clock or other word advances them.
         const double ShortSpan=4,ScoreSpan=32;
         static double Keep(long gap,double span){return Math.Pow(.5,gap/span);}
+        internal static double ShortWeight(long gap){return Keep(gap,ShortSpan);}
         internal static double ScoreWeight(long gap){return Keep(gap,ScoreSpan);}
         static double Smoothed(double hits,double total){return (hits+.5)/(total+1);}
 
@@ -57,7 +59,8 @@ namespace Tunek
                 double c=Math.Exp(2*(best-own.ShortError)),d=Math.Exp(2*(best-own.OtherError));
                 t.Adaptive=Life.Unit((a*original+b*t.Long+c*t.Short+d*t.Other)/(a+b+c+d));
             }
-            if(previous.HasValue&&own!=null)t.Sequence=SightTransitions.Freeze(previous.Value,t.Adaptive,own.Transitions);
+            if(previous.HasValue&&own!=null)
+                t.Sequence=SightTransitions.Freeze(previous.Value,t.Adaptive,own.Transitions,hearing);
             return t;
         }
         internal static double Loss(double value,bool hit){
@@ -69,7 +72,7 @@ namespace Tunek
             // old aggregates and this contribution with the newest resolved
             // hearing. Never assign a late result the time of its delivery.
             long next=Math.Max(Latest,t.Hearing);
-            double retain=Keep(next-Latest,ShortSpan),add=Keep(next-t.Hearing,ShortSpan);
+            double retain=ShortWeight(next-Latest),add=ShortWeight(next-t.Hearing);
             Recent=retain*Recent+add;
             RecentHits=retain*RecentHits+(hit?add:0);
             double keep=ScoreWeight(next-Latest),w=ScoreWeight(next-t.Hearing);

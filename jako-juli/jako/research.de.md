@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich die Häufigkeit von Wechseln ändert
+
+Die [bisherige Schätzung](#was-die-letzte-sichtung-beiträgt) hielt zu lange am alten Muster fest. Eine [kurze Gedächtnisspur](src/SightChanges.cs) erfasst nun, wie oft auf einen Treffer eine Nichtentdeckung folgt oder umgekehrt. Sie fasst beide Richtungen für dasselbe Wort, dieselbe Position und dieselbe Objektklasse zusammen. Das Gewicht halbiert sich nach vier weiteren Vorkommen des Wortes. Auch der Abstand bis zur nächsten Vorhersage zählt. Bei verspäteten Kameradaten gilt der ursprüngliche Zeitpunkt des Hörens.
+
+Beide Schätzungen stehen vor der Auswertung fest. Die kurze Spur erhält mehr Gewicht, wenn ihre Abweichungen von der längeren Schätzung deren Fehler vorhersagen. Von der Summe der entsprechenden Produkte ziehen wir den größten positiven Beitrag ab. Wir teilen durch die volle Summe der quadrierten Abweichungen plus 0,25 und begrenzen das Gewicht auf [0, 1]. Eine einzelne günstige Beobachtung reicht somit nicht aus. Gespeichert werden nur zusammengefasste Werte. Die [Anzeige](src/CareReading.cs) vergleicht dieselben Beobachtungen. Die Berechnung steuert keine Handlung.
+
+**[Unregelmäßige Begegnungen](tests/IrregularSightChecks.cs).** Zwei bekannte Wörter kamen in beiden Positionen in zufälliger Folge vor, jeweils mit einem neuen Begleitwort. Jede der vier Folgen konnte sich unabhängig ändern. Nach ersten Versuchen nutzten wir 32 neue Startwerte und werteten jeweils die letzten 120 von 240 Begegnungen bei fortlaufendem Lernen aus. Jede Zeile zeigt die mittleren quadratischen Fehler bei 3.840 Ergebnissen. Kleinere Werte sind besser. In den letzten zwei Kontrollen war das Ergebnis vom vorherigen unabhängig.
+
+| Wechselwahrscheinlichkeit vor und nach der Hälfte | Bisher | Nur kurze Spur | Mischung ohne Abzug | Neue Mischung | Durchläufe besser als bisher |
+|---|---:|---:|---:|---:|---:|
+| 95 % → 5 % | 0,1706 | 0,1110 | 0,1405 | **0,1534** | 32/32 |
+| 5 % → 95 % | 0,3147 | 0,1142 | 0,1593 | **0,2040** | 32/32 |
+| 95 % → 95 % | 0,0624 | 0,0708 | 0,0625 | **0,0622** | 24/32 |
+| Unabhängig, 50 % Treffer | 0,2553 | 0,2729 | 0,2578 | **0,2560** | 7/32 |
+| Unabhängig, 5 % Treffer | 0,0505 | 0,0941 | 0,0525 | **0,0507** | 0/32 |
+
+In den ersten 24 Begegnungen nach dem Anstieg der Wechselhäufigkeit lag der Fehler der bisherigen Schätzung bei 0,3903, der neuen Mischung bei 0,3685 und der kurzen Spur allein bei 0,2687. Ohne Abzug des stärksten Beitrags erreichte die Mischung 0,3414, machte jedoch in beiden unabhängigen Kontrollen größere Fehler. Bei seltenen unabhängigen Treffern war die neue Mischung **in keinem Durchlauf besser als die bisherige Schätzung**. Im [früheren Versuch mit fester Reihenfolge](tests/SightTransitionChecks.cs) und seltener werdenden Wechseln sank der Fehler von 0,1898 auf 0,1765. Ohne das vorherige Ergebnis lag er mit 0,1465 noch niedriger.
+
+Die Parameter und Detektorergebnisse stammen aus der Simulation. [Eine Studie zum Umlernen](https://pubmed.ncbi.nlm.nih.gov/29656091/) bei zwei anderen Papageienarten untersuchte das Verhalten bei der Unterscheidung von Farben. Sie liefert weder eine Zeitkonstante für das Modell noch einen Nachweis von Wortverständnis bei Jako.
+
 ## Was die letzte Sichtung beiträgt
 
 Im [früheren Versuch](#ein-vertrautes-wort-in-wechselnden-paaren) kam jedes der beiden vertrauten Wörter pro Viererblock an beiden Positionen vor, immer mit neuen Begleitwörtern. Vertauschten wir die Zuordnung nach jedem Block, wechselte das Detektorergebnis für jedes vertraute Wort an jeder Position. Das Modell kennt weder die Blocknummer noch den Wechselplan.

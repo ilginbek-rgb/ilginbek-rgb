@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · Would one lucky guess change the prediction?
+
+A single successful prediction cannot shift the estimate towards the shorter memory. In [32 new simulated replays](research.md#when-the-pace-of-change-shifts), the combined estimate improved on the previous one every time changes became more frequent. It lost that advantage when detections were rare and independent.
+
 ## 1 January 2027 · When a reliable clue goes stale
 
 In a simulation the last detector result helped when a word association flipped every four observations. [Changing the interval to eight](research.md#what-the-last-sighting-adds) erased the benefit. In a separate replay, a previously useful clue made predictions worse in all 16 sequences when the flips became rare.

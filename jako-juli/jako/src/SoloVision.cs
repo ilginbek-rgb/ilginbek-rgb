@@ -237,7 +237,7 @@ namespace Tunek
                 word.Solo.Observe(scene,uncertain);pool.Solo.Observe(scene,uncertain);
             }else if(w.SoloTrials!=null){
                 int count=0;double original=0,adaptive=0;
-                int comparable=0;double baseline=0,adjusted=0;
+                int comparable=0;double baseline=0,adjusted=0,mixed=0;
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
                     if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
@@ -249,10 +249,11 @@ namespace Tunek
                         comparable++;
                         baseline+=PairedSight.Loss(t.Pair.Adaptive,hit);
                         adjusted+=PairedSight.Loss(t.Pair.Sequence.Value.Adjusted,hit);
+                        mixed+=PairedSight.Loss(t.Pair.Sequence.Value.Mixed,hit);
                     }
                 }
                 pool.Solo.Comparison.Add(count,original,adaptive);
-                pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted);
+                pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted,mixed);
                 w.SoloTrials=null;
             }
         }

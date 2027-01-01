@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Tek bir isabet yeter mi?
+
+Kısa bellek izinin tahmini değiştirmesi için bir kez doğru çıkması yetmiyor. [32 yeni simülasyonda](research.tr.md#değişim-sıklığı-değişince) değişimler sıklaştığında yeni hesap her seferinde önceki tahminden daha az hata yaptı. Algılayıcının seyrek ve birbirinden bağımsız saptamalarında bu üstünlük kayboldu.
+
 ## 1 Ocak 2027 · Eski bağ ne zaman yanıltıyor?
 
 Simülasyonda sözcük eşleşmesi dört gözlemde bir değiştiğinde son algılayıcı sonucu işe yaradı. [Aralık sekiz gözleme çıkınca](research.tr.md#son-görüntünün-katkısı) bu avantaj kayboldu. Ayrı bir denemede sık değişimler seyrekleşince daha önce yararlı olan bilgi 16 dizinin tamamında tahmini kötüleştirdi.

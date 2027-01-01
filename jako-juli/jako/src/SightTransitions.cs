@@ -25,6 +25,7 @@ namespace Tunek
         [XmlAttribute] public long AfterHit,AfterMiss,HitHit,MissHit,Latest;
         [XmlAttribute] public double Weight,Squares,Power,FromBase,FromMean,BaseLoss,MeanLoss;
         [XmlAttribute] public double BaseSecond,MeanSecond;
+        public SightChanges Changes;
         internal long Count {get{return AfterHit+AfterMiss;}}
         internal double Gain {
             get{
@@ -37,9 +38,9 @@ namespace Tunek
         }
         internal struct Trial {
             internal bool Previous;
-            internal double Mean,Conditional,Adjusted;
+            internal double Mean,Conditional,Adjusted,Recent,Mixed;
         }
-        internal static Trial Freeze(bool hit,double baseline,SightTransitions history){
+        internal static Trial Freeze(bool hit,double baseline,SightTransitions history,long hearing){
             double mean=.5,conditional=.5,gain=0;
             if(history!=null){
                 mean=(.5+history.HitHit+history.MissHit)/(1+history.Count);
@@ -47,8 +48,12 @@ namespace Tunek
                     (.5+history.MissHit)/(1+history.AfterMiss);
                 gain=history.Gain;
             }
-            return new Trial{Previous=hit,Mean=mean,Conditional=conditional,
-                Adjusted=Life.Unit(baseline+gain*(conditional-mean))};
+            var t=new Trial{Previous=hit,Mean=mean,Conditional=conditional,
+                Adjusted=Life.Unit(baseline+gain*(conditional-mean)),Recent=.5};
+            t.Mixed=t.Adjusted;
+            if(history!=null&&history.Changes!=null)
+                history.Changes.Forecast(ref t,Math.Max(0,hearing-history.Latest));
+            return t;
         }
         internal void Score(Trial t,long hearing,double baseline,bool hit){
             long next=Math.Max(hearing,Latest);
@@ -62,6 +67,8 @@ namespace Tunek
             FromBase=keep*FromBase+w*x*a;FromMean=keep*FromMean+w*x*b;
             BaseLoss=keep*BaseLoss+w*a*a;MeanLoss=keep*MeanLoss+w*b*b;
             BaseSecond=keep*BaseSecond+w*x*x*a*a;MeanSecond=keep*MeanSecond+w*x*x*b*b;
+            if(Changes==null)Changes=new SightChanges();
+            Changes.Score(t,hit,next-Latest,next-hearing);
             if(t.Previous){AfterHit++;if(hit)HitHit++;}
             else{AfterMiss++;if(hit)MissHit++;}
             Latest=next;
@@ -75,7 +82,8 @@ namespace Tunek
                 Count<1||Count>=parent.Count||Latest<=Count||Latest>parent.Latest||
                 HitHit+MissHit>parent.Hits||Count-HitHit-MissHit>parent.Count-parent.Hits)return false;
             double limit=(1-PairedSight.ScoreWeight(Count))/(1-PairedSight.ScoreWeight(1));
-            return Weight>=1&&Weight<=limit+tolerance&&Power>=0&&Power<=Weight+tolerance&&
+            return (Changes==null||Changes.Valid(this))&&
+                Weight>=1&&Weight<=limit+tolerance&&Power>=0&&Power<=Weight+tolerance&&
                 Squares>=1&&Squares<=Weight+tolerance&&Weight*Weight<=Count*Squares+tolerance&&
                 BaseLoss>=0&&BaseLoss<=Weight+tolerance&&MeanLoss>=0&&MeanLoss<=Weight+tolerance&&
                 BaseSecond>=0&&BaseSecond<=Math.Min(Power,BaseLoss)+tolerance&&
