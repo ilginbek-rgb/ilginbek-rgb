@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Die stärkste Veränderung kann selten sein
+
+Wenige große Veränderungen bei Stress und Müdigkeit können viele kleine gegenläufige Veränderungen überdecken. [In einer Simulation](research.de.md#große-und-häufige-veränderungen) traf die Häufigkeit in denselben 770 Fällen das nächste Ergebnis 576 Mal, die Stärke 194 Mal. Bei gleichen Chancen brachte der Reiz insgesamt keinen Vorteil.
+
 ## 1. Januar 2027 · Achtmal mit vollem Speicher
 
 Der angenommene Vorrat reichte für jede einzeln betrachtete Viertelsekunde der simulierten Flüge. [Über die vollen zwei Sekunden](biology.de.md#ein-vorrat-für-den-gesamten-flug) brauchten zehn von zwanzig Strecken mehr. Die fortlaufende Erholung veränderte die Wasserbilanz auf allen zwanzig Strecken. Die Rechnung erfasst Signale und greift in keine Bewegung ein.

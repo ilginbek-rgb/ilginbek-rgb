@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Large changes and frequent changes
+
+After a sound, stress and fatigue sometimes rise together sharply. On most other occasions one rises a little and the other falls a little. Which pattern should the panel describe?
+
+[The existing estimate](#when-stress-and-fatigue-change-together) gives larger changes more influence. The [new memory](src/BodyDirections.cs) also estimates how often two readings move together, move apart or leave at least one unchanged. Each completed, eligible episode starts with one vote. Every subsequent episode for the same cue multiplies earlier votes by 0.95. Each category starts with half a vote for prediction. The sign of even a very small nonzero change counts. Older records cannot supply missing votes.
+
+[The panel](src/CareReading.cs) still selects the pair using the magnitude test. It adds a frequency result only when one category has a clear majority and earlier predictions for this cue beat both a uniform forecast and a forecast pooled across cues. The estimates are frozen at onset and scored before updating. These checks reduce ambiguity but do not establish causality.
+
+**[Stress and fatigue in synthetic histories](tests/BodyDirectionChecks.cs).** Large changes in squared levels had magnitude 0.18 and credit 1. Small changes had magnitude 0.02 and credit 0.08. Their directions were reversed relative to the large changes for each cue. We scored the last 220 episodes in 16 runs per condition. In the two middle columns we count correct directions on the **same subset** of episodes with both readouts. The last column uses all 3,520 episodes and half the sum of squared probability errors over three categories. Lower is better.
+
+| Chance of a large change | Both readouts | Magnitude correct | Frequency correct | Cue error / pooled error |
+|---|---:|---:|---:|---:|
+| 12.5% | 125 | 11 | 114 | 0.1019 / 0.2516 |
+| 25% | 770 | 194 | 576 | 0.1877 / 0.2524 |
+| 50% | 32 | 12 | 20 | 0.2550 / 0.2534 |
+| 75% | 1,056 | 762 | 762 | 0.2011 / 0.2525 |
+| 87.5% | 3,107 | 2,685 | 2,685 | 0.1216 / 0.2513 |
+
+At equal odds there was no true majority. The filter still let 32 results through, and pooling gave lower error overall. A separate control kept stress unchanged during small changes for one cue. On 809 episodes with both readouts for that cue, frequency matched 620 outcomes and magnitude matched 189.
+
+[Research on African greys](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) measured corticosterone metabolites in droppings. Our stress variable has no calibration to those measurements. The simulation tests a memory of body readings. It changes no mood or decision.
+
 ## When the pace of change shifts
 
 [The previous estimate](#what-the-last-sighting-adds) kept trusting an old pattern. We added a [shorter memory](src/SightChanges.cs) that asks how often a detection changed to a miss or a miss to a detection. It pools both directions within one word, position and detector class. Its evidence halves every four hearings of that word, including the gap before the next prediction. An old camera response keeps its original hearing time.

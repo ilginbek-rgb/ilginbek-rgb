@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Große und häufige Veränderungen
+
+Nach einem Geräusch steigen Stress und Müdigkeit manchmal gemeinsam stark an. Meistens steigt jedoch ein Wert leicht und der andere sinkt leicht. Welches Muster soll die Anzeige beschreiben?
+
+Die [bisherige Schätzung](src/BodyCoupling.cs) gibt großen Veränderungen mehr Gewicht. Die [neue Gedächtnisspur](src/BodyDirections.cs) schätzt zusätzlich, wie oft sich zwei Werte gleichgerichtet oder gegenläufig ändern oder mindestens einer unverändert bleibt. Jede abgeschlossene, auswertbare Episode erhält zunächst eine Stimme. Jede weitere Episode zum selben Reiz multipliziert frühere Stimmen mit 0,95. Für die Vorhersage bekommt jede Kategorie eine halbe Startstimme. Selbst kleinste Änderungen zählen. Ältere Speicherstände liefern keine nachträglichen Stimmen.
+
+Die [Anzeige](src/CareReading.cs) wählt das Wertepaar weiterhin nach der Stärke der Veränderungen aus. Die Häufigkeit erscheint nur bei klarer Mehrheit und wenn die bisherigen Vorhersagen für diesen Reiz sowohl eine Gleichverteilung als auch eine gemeinsame Schätzung über alle Reize übertrafen. Die Vorhersagen stehen bei Reizbeginn fest. Ihre Fehler werden vor dem Lernen berechnet. Daraus lässt sich keine Ursache ableiten.
+
+**[Stress und Müdigkeit in simulierten Verläufen](tests/BodyDirectionChecks.cs).** Große Änderungen der quadrierten Werte hatten den Betrag 0,18 und das Lerngewicht 1. Kleine Änderungen hatten den Betrag 0,02 und das Gewicht 0,08. Bei jedem Reiz kehrte sich die Beziehung zwischen den beiden Richtungen mit der Größe der Änderungen um. Pro Bedingung werteten wir die letzten 220 Episoden aus 16 Durchläufen aus. Die beiden mittleren Spalten zählen richtige Richtungen in **denselben Episoden mit beiden Anzeigen**. Die letzte Spalte verwendet alle 3.520 Episoden und die halbe Summe der quadrierten Wahrscheinlichkeitsfehler über drei Kategorien. Kleinere Werte sind besser.
+
+| Wahrscheinlichkeit großer Änderungen | Beide Anzeigen | Stärke richtig | Häufigkeit richtig | Fehler je Reiz / gemeinsam |
+|---|---:|---:|---:|---:|
+| 12,5 % | 125 | 11 | 114 | 0,1019 / 0,2516 |
+| 25 % | 770 | 194 | 576 | 0,1877 / 0,2524 |
+| 50 % | 32 | 12 | 20 | 0,2550 / 0,2534 |
+| 75 % | 1.056 | 762 | 762 | 0,2011 / 0,2525 |
+| 87,5 % | 3.107 | 2.685 | 2.685 | 0,1216 / 0,2513 |
+
+Bei gleichen Chancen gab es keine echte Mehrheit. Trotzdem ließ der Filter 32 Ergebnisse durch. Die gemeinsame Schätzung hatte insgesamt den kleineren Fehler. In einer weiteren Kontrolle blieb der Stress bei kleinen Änderungen nach einem der Reize konstant. In den 809 Episoden mit beiden Anzeigen für diesen Reiz traf die Häufigkeit 620 Ergebnisse und die Stärke 189.
+
+[Eine Studie an Graupapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) maß Corticosteronmetaboliten in den Ausscheidungen. Der simulierte Stresswert ist daran nicht kalibriert. Die Rechnung prüft die Erinnerung an Körperwerte und ändert weder Stimmung noch Entscheidungen.
+
 ## Wenn sich die Häufigkeit von Wechseln ändert
 
 Die [bisherige Schätzung](#was-die-letzte-sichtung-beiträgt) hielt zu lange am alten Muster fest. Eine [kurze Gedächtnisspur](src/SightChanges.cs) erfasst nun, wie oft auf einen Treffer eine Nichtentdeckung folgt oder umgekehrt. Sie fasst beide Richtungen für dasselbe Wort, dieselbe Position und dieselbe Objektklasse zusammen. Das Gewicht halbiert sich nach vier weiteren Vorkommen des Wortes. Auch der Abstand bis zur nächsten Vorhersage zählt. Bei verspäteten Kameradaten gilt der ursprüngliche Zeitpunkt des Hörens.

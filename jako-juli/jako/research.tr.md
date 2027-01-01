@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Büyük değişim ve sık görülen değişim
+
+Bir sesin ardından stres ve yorgunluk bazen birlikte çok yükseliyor. Çoğu karşılaşmada ise biri biraz artarken diğeri biraz azalıyor. Panel hangisini göstermeli?
+
+[Önceki hesapta](src/BodyCoupling.cs) büyük değişimlerin ağırlığı daha fazlaydı. [Yeni bellek](src/BodyDirections.cs) ayrıca iki ölçümün aynı yönde değişmesi, zıt yönlerde değişmesi ve en az birinin sabit kalması için ayrı olasılıklar öğreniyor. Değerlendirilebilir her tamamlanmış deneyim bir oyla başlıyor. Aynı duyumla ilgili her yeni deneyimde önceki oylar 0,95 ile çarpılıyor. Tahmin için her seçeneğe başlangıçta yarım oy veriliyor. Çok küçük değişimler de sayılıyor. Eski kayıtlara sonradan oy eklenmiyor.
+
+[Panel](src/CareReading.cs) ölçüm çiftini hâlâ değişimlerin büyüklüğüne göre seçiyor. Sıklık bilgisini göstermek için bir seçeneğin açık çoğunluğa ulaşması ve duyuma özgü geçmiş tahminlerin hem eşit olasılıkları hem tüm duyumları birleştiren hesabı geçmesi gerekiyor. Tahminler duyum başladığında sabitleniyor. Bellek güncellenmeden önce hata hesaplanıyor. Buradan neden sonuç ilişkisi çıkarılamaz.
+
+**[Yapay stres ve yorgunluk dizileri](tests/BodyDirectionChecks.cs).** Ölçümlerin karelerindeki büyük değişimler 0,18 büyüklüğünde ve 1 öğrenme ağırlığındaydı. Küçük değişimlerde bu değerler 0,02 ve 0,08 idi. Her duyum için büyük değişimlerde iki ölçüm aynı yönde ilerliyorsa küçüklerde zıt yönde ilerledi. Tersi de geçerliydi. Her koşulda 16 dizinin son 220’şer deneyimini değerlendirdik. Ortadaki iki sütun, **iki hesabın da sonuç verdiği aynı deneyimlerde** sonraki değişimin yönünü kaç kez doğru tahmin ettiklerini gösteriyor. Son sütunda 3.520 deneyimin tamamı için üç olasılığın hata kareleri toplamının yarısını ortaladık. Küçük değer daha iyi.
+
+| Büyük değişim olasılığı | İki sonuç da var | Büyüklüğe göre doğru | Sıklığa göre doğru | Duyuma özgü hata / ortak hata |
+|---|---:|---:|---:|---:|
+| %12,5 | 125 | 11 | 114 | 0,1019 / 0,2516 |
+| %25 | 770 | 194 | 576 | 0,1877 / 0,2524 |
+| %50 | 32 | 12 | 20 | 0,2550 / 0,2534 |
+| %75 | 1.056 | 762 | 762 | 0,2011 / 0,2525 |
+| %87,5 | 3.107 | 2.685 | 2.685 | 0,1216 / 0,2513 |
+
+Olasılıklar eşitken gerçek bir çoğunluk yoktu. Yine de süzgeç 32 sonucun gösterilmesine izin verdi ve ortak hesap genel olarak daha az hata yaptı. Ayrı bir kontrolde duyumlardan birinin ardından küçük değişimlerde stres sabit kaldı. Bu duyum için her iki hesabın sonuç verdiği 809 deneyimde sıklık 620, büyüklük 189 sonucu doğru tahmin etti.
+
+[Afrika grilerindeki bir araştırmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) dışkıdaki kortikosteron metabolitleri ölçüldü. Simülasyondaki stres değeri bu ölçümlerle kalibre edilmedi. Çalışma beden ölçümlerinin bellekte nasıl tutulduğunu sınar. Duygu durumunu veya kararları değiştirmez.
+
 ## Değişim sıklığı değişince
 
 [Önceki tahmin](#son-görüntünün-katkısı) eski örüntüye gereğinden uzun süre güveniyordu. [Yeni kısa bellek izi](src/SightChanges.cs), aynı sözcük aynı sırada duyulduğunda belirli bir nesne sınıfı için algılayıcı sonucunun ne sıklıkla değiştiğini izliyor. İki yöndeki değişimleri birlikte sayıyor. Sözcük dört kez daha duyulduğunda geçmişin ağırlığı yarıya iniyor. Sonraki tahmine kadar geçen duyumlar da hesaba katılıyor. Geciken kamera sonucu ilk duyumun sırasını koruyor.

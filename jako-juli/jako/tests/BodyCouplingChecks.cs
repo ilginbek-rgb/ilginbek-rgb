@@ -10,6 +10,7 @@ namespace Tunek
         static void BodyCouplingChecks(){
             BodyProductFitChecks(true);
             CouplingTraceChecks();
+            BodyDirectionChecks();
             // Same signs, cues and outcome sizes across variants 0,3,4,5.
             // Only the starting information available to the model changes.
             for(int layout=0;layout<6;layout++){
@@ -95,7 +96,8 @@ namespace Tunek
                         for(int copy=0;copy<(hz==10?1:4);copy++)trace.Sample(c,time,i==hz?1<<cue:0,1);
                         if(i==2*hz){
                             string line=CareReading.BodyCouplingLine(trace.BodyExpectation(time));
-                            if(n>=64&&line.Contains(cue==SoundCue?"aynı yönde":"zıt yönlerde"))shown++;
+                            string relation=cue==SoundCue?"aynı yönde":"zıt yönlerde";
+                            if(n>=64&&line.Contains(relation)&&line.Contains("İkisi "+relation))shown++;
                             trace.Prepare(time,.7);trace.Selected(2,time,b);
                         }
                     }
@@ -144,6 +146,9 @@ namespace Tunek
             Check(m.Valid()&&prior.PairContext.JointChange(new double[7],12)==value&&prior.Coupling.Strongest>0&&
                 m.Body.Predict(SoundCue).Coupling.Strongest<0,
                 "İlişki tersine döndüğünde bellek uyum sağlıyor, eski tahmin değişmiyor");
+            Check(prior.Coupling.Frequency.Majority(12)==1&&
+                m.Body.Predict(SoundCue).Coupling.Frequency.Majority(12)==-1,
+                "Sık görülen yön de deneyimle tersine dönüyor, önceki tahmin sabit kalıyor");
         }
 
         static void CouplingCreditChecks(){

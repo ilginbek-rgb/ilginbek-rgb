@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The strongest change can be unusual
+
+A few large shifts in stress and fatigue can obscure many smaller shifts in the opposite direction. [In one simulation](research.md#large-changes-and-frequent-changes), frequency matched the next outcome 576 times and magnitude 194 times on the same 770 occasions. With equal odds, the cue offered no overall advantage.
+
 ## 1 January 2027 · The cost of eight fresh starts
 
 At the same assumed reserve, every quarter-second of each simulated flight passed on its own. [Across two full seconds](biology.md#one-reserve-across-a-flight), ten of twenty routes needed more. Accounting for the recovery still in progress changed the water balance on all twenty. The calculation reads the signals without directing the bird.

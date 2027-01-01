@@ -442,8 +442,14 @@ namespace Tunek
         internal static string BodyCouplingLine(BodyPrediction prediction){
             var pair=prediction==null?null:prediction.Coupling;
             if(pair==null||pair.First<0)return "";
-            return "Bu duyumdan sonraki ölçümlerde "+NeedNames[pair.First]+" ve "+NeedNames[pair.Second]+
-                (pair.Strongest>0?" için aynı yönde":" için zıt yönlerde")+" değişim ağır bastı.";
+            string line="Bu duyumdan sonra "+NeedNames[pair.First]+" ve "+NeedNames[pair.Second]+
+                " · Büyüklük, zamanlama ve dikkat hesaba katıldığında "+(pair.Strongest>0?"aynı yönde":"zıt yönlerde")+
+                " değişim ağır bastı.";
+            int index=BodyDirections.Index(pair.Second,pair.First);
+            int? sign=pair.Frequency==null?null:pair.Frequency.Majority(index);
+            if(!sign.HasValue)return line+"\nSıklık açısından ayırt edici bir eğilim henüz yok.";
+            return line+"\nYakın geçmişte daha sık görülen durum · "+
+                (sign>0?"İkisi aynı yönde değişti.":sign<0?"İkisi zıt yönlerde değişti.":"En az biri değişmedi.");
         }
         internal static string BodyExpectationLine(BodyPrediction prediction){
             if(prediction==null||prediction.Trusted==0)return "";

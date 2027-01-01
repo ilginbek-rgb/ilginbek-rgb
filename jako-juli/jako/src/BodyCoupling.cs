@@ -15,11 +15,13 @@ namespace Tunek
         [XmlAttribute] public double Mass,Squares;
         public double[] Single=new double[N],Together=new double[Pairs],Second=new double[Pairs];
         public PairedForecastScore[] Scores=new PairedForecastScore[Pairs];
+        public BodyDirections Directions;
 
         internal sealed class Estimate {
             internal readonly double[] Joint=new double[Pairs],Separate=new double[Pairs],Other=new double[Pairs];
             internal int First=-1,Second=-1;
             internal double Strongest;
+            internal BodyDirections.Estimate Frequency;
         }
 
         internal Estimate Freeze(List<BodyPath> paths){
@@ -33,6 +35,7 @@ namespace Tunek
                 for(int k=0;k<Pairs;k++)estimate.Other[k]+=other.Together[k];
             }
             if(rest<.35)return null;
+            if(Directions!=null)estimate.Frequency=Directions.Freeze(paths);
             double n=Mass*Mass/Squares;
             int p=0;
             for(int i=1;i<N;i++)for(int j=0;j<i;j++,p++){
@@ -56,6 +59,8 @@ namespace Tunek
 
         internal void Learn(BodyPrediction prediction,double[] before,double[] after,double rate,double credit){
             var frozen=prediction==null?null:prediction.Coupling;
+            if(Directions==null)Directions=new BodyDirections();
+            Directions.Learn(frozen==null?null:frozen.Frequency,before,after);
             var delta=new double[N];
             var baseline=frozen==null?null:new double[N];
             for(int i=0;i<N;i++){
@@ -96,7 +101,8 @@ namespace Tunek
                 Squares>0&&Squares<=Mass*Mass+tolerance&&Squares*Events+tolerance>=Mass*Mass&&
                 Squares<=.35*Mass+tolerance)||Single==null||Single.Length!=N||
                 Together==null||Together.Length!=Pairs||Second==null||Second.Length!=Pairs||
-                Scores==null||Scores.Length!=Pairs)return false;
+                Scores==null||Scores.Length!=Pairs||Directions!=null&&
+                (!Directions.Valid(Events)||Directions.Forecasts>0&&Scores[0]==null))return false;
             int p=0;
             for(int i=0;i<N;i++){
                 if(!(Math.Abs(Single[i])<=Mass+tolerance))return false;
