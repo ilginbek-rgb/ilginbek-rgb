@@ -240,7 +240,7 @@ namespace Tunek
             }else if(w.SoloTrials!=null){
                 int count=0;double original=0,adaptive=0;
                 int comparable=0;double baseline=0,adjusted=0,mixed=0;
-                int triples=0;double previous=0,one=0,two=0,revised=0;
+                int triples=0;double previous=0,one=0,two=0,revised=0,calibrated=0;
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
                     if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
@@ -260,12 +260,13 @@ namespace Tunek
                             one+=PairedSight.Loss(seq.Context.Value.One,hit);
                             two+=PairedSight.Loss(seq.Context.Value.Blend,hit);
                             revised+=PairedSight.Loss(seq.Context.Value.Revised,hit);
+                            calibrated+=PairedSight.Loss(seq.Context.Value.Calibrated,hit);
                         }
                     }
                 }
                 pool.Solo.Comparison.Add(count,original,adaptive);
                 pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted,mixed);
-                pool.Solo.ContextComparison.Add(triples,previous,one,two,revised);
+                pool.Solo.ContextComparison.Add(triples,previous,one,two,revised,calibrated);
                 w.SoloTrials=null;
             }
         }

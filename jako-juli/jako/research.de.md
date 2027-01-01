@@ -45,6 +45,34 @@ Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hinde
 
 In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
 
+## Wenn ein vertrauter Hinweis an Aussagekraft verliert
+
+Angenommen, nach einem Laut schlug ein visueller Detektor fast immer an. Jetzt sind Treffer und Ausbleiben gleich wahrscheinlich. Wie lange sollte die alte Erwartung bestehen bleiben? Im [vorigen Vergleich](#wenn-sich-die-zuordnung-umkehrt) traten Fehler auf, als ein Muster verschwand. Eine [zweite Schätzung](src/SightRecurrence.cs) zeigt, wann es hilft, die Zuversicht zu senken.
+
+Für jede vollständige Folge zählt die Wahrscheinlichkeit *p*, die das Modell dem später beobachteten Ergebnis vorab zugewiesen hat. Es addiert `ln(2p)` zu einer Summe *E*. Nur für diese Rechnung begrenzt es *p* auf 0,01 bis 0,99. Das Gewicht halbiert sich bei acht weiteren Begegnungen mit dem vertrauten Wort. Verspätete Ergebnisse behalten ihr ursprüngliches Alter. Bei negativem *E* multipliziert das Modell den Abstand der bisherigen Schätzung zu 0,5 mit `exp(2E)`. Die Richtung bleibt erhalten. Bei [älteren Speicherständen](tests/SightTripleChecks.cs) beginnt die Summe bei null.
+
+**[32 neue Folgen je Bedingung](tests/SightRecurrenceChecks.cs).** Zu jedem vertrauten Zeichen kam ein neues. Wir werteten die letzten 160 von 320 Begegnungen aus, insgesamt 5.120 Vorhersagen je Zeile. Kleinere mittlere quadratische Fehler sind besser. Die ersten sieben Zeilen zeigen Trefferquoten bei unabhängigen Ergebnissen. In den nächsten fünf bedeutet „Wechsel“ eine Abweichung vom vorletzten Ergebnis für dasselbe Zeichen an derselben Position. Rechts steht, wie oft die Anpassung gegenüber der bisherigen Schätzung besser oder schlechter abschnitt.
+
+| Treffermuster | Bisher | Angepasst | Besser / gleich / schlechter |
+|---|---:|---:|---:|
+| 5 % → 50 % | 0,293349 | 0,282850 | 30 / 0 / 2 |
+| 95 % → 50 % | 0,292802 | 0,280867 | 32 / 0 / 0 |
+| 5 % → 95 % | 0,114032 | 0,117345 | 3 / 0 / 29 |
+| 5 % | 0,045097 | 0,045904 | 0 / 10 / 22 |
+| 25 % | 0,186698 | 0,189805 | 1 / 0 / 31 |
+| 50 % | 0,254507 | 0,254147 | 21 / 0 / 11 |
+| 95 % | 0,050795 | 0,051500 | 0 / 9 / 23 |
+| 95 % Wechsel → unabhängig 50 % | 0,258861 | 0,258730 | 23 / 0 / 9 |
+| 95 % → 5 % Wechsel | 0,120199 | 0,120304 | 0 / 8 / 24 |
+| 5 % → 95 % Wechsel | 0,155674 | 0,155459 | 14 / 0 / 18 |
+| 95 % Wechsel | 0,076452 | 0,076491 | 1 / 21 / 10 |
+| Wechselrate ändert sich alle 40 Begegnungen | 0,224818 | 0,225339 | 7 / 0 / 25 |
+| Vorige Ergebnisse verschieden, 5 % Ausnahmen | 0,095988 | 0,095925 | 9 / 3 / 20 |
+
+Am meisten half die Anpassung, wenn eine starke Tendenz verschwand. Selbst dann schnitt ein konstanter Wert von 0,5 mit einem Fehler von 0,25 besser ab als beide Schätzungen. Beim ursprünglichen Problem des verschwundenen Zweischrittmusters war der Gewinn gering. Als seltene Treffer häufig wurden, schadete die Anpassung in 29 Durchläufen. Fehlten bei einer Umkehr 20 % bzw. 50 % der Beobachtungen, änderte sich der Fehler über alle sichtbaren Ergebnisse von 0,15719 auf 0,15743 bzw. von 0,19595 auf 0,19590.
+
+Die [Anzeige](src/CareReading.cs) vergleicht beide Fehler. Keiner steuert eine Reaktion. [Alex’ Übertragung auf unbekannte Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/) gab den Anstoß, das begleitende Zeichen jedes Mal zu wechseln. Die Parameter sind Modellannahmen. Die künstlichen Detektordaten belegen kein Wortverständnis.
+
 ## Wenn sich die Zuordnung umkehrt
 
 Im [vorigen Versuch](#zwei-frühere-beobachtungen) lernte das Modell vier Vorgeschichten für ein vertrautes Wort an einer bestimmten Position. Nach einer Umkehr dauerte es teils lange, bis dieselbe Folge erneut auftrat. Eine [zweite Schätzung](src/SightRecurrence.cs) fragt jetzt, wie oft das Ergebnis des Detektors mit dem vorletzten übereinstimmte. So können auch Beobachtungen mit verschiedenen Zwischenergebnissen gemeinsam beitragen.

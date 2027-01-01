@@ -45,6 +45,10 @@ namespace Tunek
             var store=new Store(dir);store.Save(b);
             var copy=Store.Read(store.FileName);
             var doc=XDocument.Load(store.FileName);
+            foreach(var item in doc.Descendants("Recurrence"))
+                item.Attributes().Where(a=>a.Name=="Evaluated"||a.Name=="Evidence"||a.Name=="Support").Remove();
+            doc.Save(store.FileName);
+            var beforeCalibration=Store.Read(store.FileName);
             doc.Descendants("Triples").Elements("Recurrence").Remove();
             doc.Save(store.FileName);
             var beforeRecurrence=Store.Read(store.FileName);
@@ -56,22 +60,41 @@ namespace Tunek
             if(history(beforeRecurrence).Recurrence!=null||history(copy).Recurrence.Changes!=h.Recurrence.Changes||
                 history(copy).Recurrence.RecentGain!=h.Recurrence.RecentGain||h.Recurrence.Count!=2||
                 !CareReading.PairedSightLine(pool).Contains("İki adım önceki"))throw new Exception("Recurrence migration");
-            foreach(var bird in new[]{old,beforeRecurrence,copy}){
+            var current=history(copy).Recurrence;
+            Check(history(beforeCalibration).Recurrence.Evaluated==0&&current.Evaluated==2&&
+                current.Evidence==h.Recurrence.Evidence&&current.Support==h.Recurrence.Support&&
+                CareReading.PairedSightLine(pool).Contains("güveni ayarlanınca"),
+                "Tahmin güveni yeni kayıtta korunuyor, eski kayda geçmişte verilmemiş tahminler yazılmıyor");
+            foreach(var bird in new[]{old,beforeRecurrence,beforeCalibration,copy}){
                 for(int i=0;i<3;i++){
                     var w=DecodeSoloTest(bird,1050+20*i,"y"+(char)('p'+i));
                     if(row(w)!=(i==0?-2:i==1?-1:2))throw new Exception("Context leaked through storage");
                     if(i==2&&bird!=copy){
                         var t=w.SoloTrials.Single().Pair.Sequence.Value.Context.Value;
-                        if(t.Return!=.5||t.Revised!=t.Blend)throw new Exception("Reconstructed change history");
+                        if(t.Calibrated!=t.Revised)throw new Exception("Reconstructed reliability");
+                        if(bird!=beforeCalibration&&(t.Return!=.5||t.Revised!=t.Blend))
+                            throw new Exception("Reconstructed change history");
                     }
                     SettleSolo(bird,w,i==1);
                 }
-                if(history(bird).Counts.Sum()!=(bird==old?1:3)||history(bird).Recurrence.Count!=(bird==copy?3:1)||
+                if(history(bird).Counts.Sum()!=(bird==old?1:3)||
+                    history(bird).Recurrence.Count!=(bird==copy||bird==beforeCalibration?3:1)||
+                    history(bird).Recurrence.Evaluated!=(bird==copy?3:1)||
                     !bird.Mind.Language.Valid(bird.Time))
                     throw new Exception("Invalid transition after upgrade");
             }
             Check(true,"Kayıttan yalnızca toplamlar dönüyor, eski kayıtta iki adımlı geçmiş ilk yeni üçlüyle başlıyor");
             var rec=h.Recurrence;
+            double evidence=rec.Evidence,support=rec.Support;
+            rec.Evidence=double.NaN;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Invalid evidence");
+            rec.Evidence=rec.Support;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Unattainable reliability");
+            rec.Evidence=evidence;rec.Support=double.PositiveInfinity;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Infinite support");
+            rec.Support=support;rec.Evaluated=0;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Reliability without forecasts");
+            rec.Evaluated=rec.Count;
             double changes=rec.Changes;rec.Changes=rec.Recent;
             if(b.Mind.Language.Valid(b.Time))throw new Exception("Invented change");
             rec.Changes=changes;double square=rec.Squares;rec.Squares=double.NaN;

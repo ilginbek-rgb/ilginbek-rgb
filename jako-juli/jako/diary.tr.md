@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bir beklenti ne zaman zayıflamalı?
+
+Bir sesin ardından görsel algılayıcı %95 olasılıkla bir nesne saptıyordu. Sonra oran %50’ye düştü. [Beklenmedik sonuçlardan sonra güveni azaltmak](research.tr.md#tanıdık-bir-ipucu-değerini-yitirince) 32 yapay dizinin tamamında hatayı düşürdü. Seyrek görülen bir sonuç sıklaşınca aynı ayar 32 dizinin 29’unda hatayı artırdı. İki tahmini de karşılaştırabilmek için koruduk.
+
 ## 1 Ocak 2027 · Kusursuz bir tahminin iki açıklaması
 
 Bir ses, stres ve yorgunluğun birlikte nasıl değişeceğini haber veriyordu. Önceki gözlem de aynı başarıyla tahmin ediyordu. [Sırayı değiştirdiğimizde](research.tr.md#sırayı-bilmek-yeterli-mi) iki açıklamayı ayırabildik. Beden eski sırayı izlemeye devam ettiğinde panel 164 sıklık tahmininin tamamını geri tuttu. Duyum ve sonuçlar bağımsız karıştırıldığında dört hata kaldı.

@@ -24,14 +24,15 @@ namespace Tunek
         // the words, classes or order in the panel.
         internal struct Comparison {
             internal long Windows,Classes;
-            internal double Original,Adaptive,Mixed,Revised;
-            internal void Add(int count,double original,double adaptive,double mixed=0,double revised=0){
+            internal double Original,Adaptive,Mixed,Revised,Calibrated;
+            internal void Add(int count,double original,double adaptive,double mixed=0,double revised=0,double calibrated=0){
                 if(count<=0)return;
                 Windows++;Classes+=count;
                 Original+=(original/count-Original)/Windows;
                 Adaptive+=(adaptive/count-Adaptive)/Windows;
                 Mixed+=(mixed/count-Mixed)/Windows;
                 Revised+=(revised/count-Revised)/Windows;
+                Calibrated+=(calibrated/count-Calibrated)/Windows;
             }
         }
 

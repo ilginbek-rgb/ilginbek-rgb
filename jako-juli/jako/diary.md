@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · When should an expectation fade?
+
+A sound used to precede a visual detection 95% of the time. Then the odds fell to half. [Reducing confidence after surprises](research.md#when-a-familiar-cue-loses-its-value) lowered prediction error in all 32 synthetic sequences. When a rare event became frequent, the same adjustment made 29 of 32 sequences worse. We kept both estimates so the cost stays visible.
+
 ## 1 January 2027 · A perfect prediction with two explanations
 
 A sound predicted how stress and fatigue would change together. The previous observation predicted it just as well. [Changing the order](research.md#could-the-order-alone-predict-the-pattern) separated the explanations. When the body kept following the old sequence, the extra check withheld all 164 frequency statements. When cues and outcomes were independently shuffled, four errors remained.

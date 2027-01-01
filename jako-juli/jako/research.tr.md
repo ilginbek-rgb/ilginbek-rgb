@@ -45,6 +45,34 @@ Hesap artık başın, üst ve alt gaganın birbiriyle tutarlı ölçümlerini u�
 
 İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
 
+## Tanıdık bir ipucu değerini yitirince
+
+Bir sesin ardından görsel algılayıcının neredeyse her seferinde aynı nesneyi saptadığını düşünelim. Şimdi nesneyi saptama ve saptamama olasılıkları eşit. Eski beklenti ne kadar sürmeli? [Önceki karşılaştırmada](#eşleşme-tersine-döndüğünde) örüntü kaybolduğunda hata artmıştı. [İkinci hesap](src/SightRecurrence.cs) tahmine duyulan güveni azaltmanın ne zaman işe yaradığını ölçüyor.
+
+Model, tamamlanmış her dizide gerçekleşen sonuca önceden verdiği *p* olasılığını kullanıyor. Yalnız bu hesapta *p* değerini 0,01 ile 0,99 arasında tutup `ln(2p)` değerini *E* toplamına ekliyor. Tanıdık sözcük her sekiz kez duyulduğunda önceki kanıtın ağırlığı yarıya iniyor. Geç gelen sonucun yaşı ilk duyumdan başlıyor. *E* sıfırın altına inerse önceki tahminin 0,5’e uzaklığı `exp(2E)` ile çarpılıyor. Tahminin yönü korunuyor. [Eski kayıtlarda](tests/SightTripleChecks.cs) toplam sıfırdan başlıyor.
+
+**[Her koşulda 32 yeni dizi](tests/SightRecurrenceChecks.cs).** Her duyumda tanıdık simgeye yeni bir simge eşlik etti. 320 karşılaşmanın son 160’ını değerlendirdik. Her satırda 5.120 tahmin var. Küçük ortalama karesel hata daha iyi. İlk yedi satır bağımsız saptama oranlarını veriyor. Sonraki beş satırda “değişim”, aynı konumdaki aynı simge için iki karşılaşma önceki sonuçtan farklı bir sonuç alınması demek. Sağ sütun yeni hesabın önceki tahmine göre kaç dizide daha iyi veya kötü olduğunu gösteriyor.
+
+| Saptama örüntüsü | Önceki | Güven ayarlı | Daha iyi / eşit / daha kötü |
+|---|---:|---:|---:|
+| %5 → %50 | 0,293349 | 0,282850 | 30 / 0 / 2 |
+| %95 → %50 | 0,292802 | 0,280867 | 32 / 0 / 0 |
+| %5 → %95 | 0,114032 | 0,117345 | 3 / 0 / 29 |
+| %5 | 0,045097 | 0,045904 | 0 / 10 / 22 |
+| %25 | 0,186698 | 0,189805 | 1 / 0 / 31 |
+| %50 | 0,254507 | 0,254147 | 21 / 0 / 11 |
+| %95 | 0,050795 | 0,051500 | 0 / 9 / 23 |
+| %95 değişim → bağımsız %50 | 0,258861 | 0,258730 | 23 / 0 / 9 |
+| %95 → %5 değişim | 0,120199 | 0,120304 | 0 / 8 / 24 |
+| %5 → %95 değişim | 0,155674 | 0,155459 | 14 / 0 / 18 |
+| %95 değişim | 0,076452 | 0,076491 | 1 / 21 / 10 |
+| Her 40 karşılaşmada değişim oranı değişiyor | 0,224818 | 0,225339 | 7 / 0 / 25 |
+| Önceki iki sonuç farklıysa saptama, %5 istisna | 0,095988 | 0,095925 | 9 / 3 / 20 |
+
+En belirgin iyileşme, güçlü bir eğilim kaybolduğunda görüldü. Bu durumda bile sürekli 0,5 tahmini yapmak 0,25 hatayla iki hesaptan da iyiydi. İlk sorumuzda, yani iki adımlı örüntünün kaybında kazanım küçüktü. Seyrek görülen sonuç sıklaşınca yeni hesap 29 dizide daha kötüydü. Eşleşme tersine döndüğünde görüntülerin %20’si eksikse tüm görülebilen sonuçlardaki hata 0,15719’dan 0,15743’e, %50’si eksikse 0,19595’ten 0,19590’a geçti.
+
+[Panel](src/CareReading.cs) iki hatayı karşılaştırıyor. İkisi de tepkiyi yönetmiyor. Her seferinde yeni bir eşlikçi kullanma fikri [Alex’in öğrendiğini yeni örneklere aktarmasıyla ilgili çalışmadan](https://pubmed.ncbi.nlm.nih.gov/1935007/) geliyor. Sayısal ayarlar model varsayımı. Bu yapay veriler sözcük anlamının kavrandığını göstermiyor.
+
 ## Eşleşme tersine döndüğünde
 
 [Önceki denemede](#önceki-iki-gözlem) model, tanıdık bir sözcüğün belirli bir konumda duyulmasıyla ilişkili dört farklı gözlem dizisini öğreniyordu. Eşleşme tersine döndüğünde bazı dizilerin yeniden görülmesi uzun sürüyordu. [İkinci hesap](src/SightRecurrence.cs) algılayıcının iki karşılaşma önceki sonucu ne sıklıkta tekrarladığına bakıyor. Böylece aradaki gözlemler farklı olduğunda da örnekler birlikte değerlendirilebiliyor.

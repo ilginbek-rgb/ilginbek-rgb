@@ -45,6 +45,34 @@ The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks 
 
 In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
 
+## When a familiar cue loses its value
+
+Suppose a visual detector used to fire almost every time a sound occurred. Now the result is as unpredictable as a coin toss. How long should that old expectation persist? The [earlier comparison](#when-the-association-reverses) exposed a problem when a pattern disappeared. We added a [parallel estimate](src/SightRecurrence.cs) so we can measure the cost of becoming less certain.
+
+For each complete sequence the model scores the probability *p* it assigned to the outcome before seeing it. It adds `ln(2p)` to a running sum *E*, clipping *p* to 0.01–0.99 for this calculation. Evidence halves every eight hearings of the familiar word. A late observation keeps its original age. When *E* falls below zero the new estimate multiplies the old forecast’s distance from 0.5 by `exp(2E)`. It preserves the direction and leaves the original estimate available for comparison. [Older saves](tests/SightTripleChecks.cs) start with zero evidence.
+
+**[32 fresh sequences per condition](tests/SightRecurrenceChecks.cs).** Each hearing paired a familiar symbol with a new one. We scored the last 160 of 320 encounters, 5,120 predictions per row. Lower mean squared error is better. The first seven rows give independent detection rates. In the next five, “switch” means a change from the result two encounters earlier for the same symbol and position. The last column counts runs for the parallel estimate against the previous blend.
+
+| Detection pattern | Previous | Adjusted | Better / tied / worse |
+|---|---:|---:|---:|
+| 5% → 50% | 0.293349 | 0.282850 | 30 / 0 / 2 |
+| 95% → 50% | 0.292802 | 0.280867 | 32 / 0 / 0 |
+| 5% → 95% | 0.114032 | 0.117345 | 3 / 0 / 29 |
+| 5% | 0.045097 | 0.045904 | 0 / 10 / 22 |
+| 25% | 0.186698 | 0.189805 | 1 / 0 / 31 |
+| 50% | 0.254507 | 0.254147 | 21 / 0 / 11 |
+| 95% | 0.050795 | 0.051500 | 0 / 9 / 23 |
+| 95% switch → independent 50% | 0.258861 | 0.258730 | 23 / 0 / 9 |
+| 95% → 5% switch | 0.120199 | 0.120304 | 0 / 8 / 24 |
+| 5% → 95% switch | 0.155674 | 0.155459 | 14 / 0 / 18 |
+| 95% switch | 0.076452 | 0.076491 | 1 / 21 / 10 |
+| Switch rate changes every 40 encounters | 0.224818 | 0.225339 | 7 / 0 / 25 |
+| Two preceding results differ, 5% exceptions | 0.095988 | 0.095925 | 9 / 3 / 20 |
+
+The clearest gains came when a strong bias vanished. Even then, both estimates still lost to a constant 0.5, which scores 0.25. For the original problem of a disappearing two-step pattern the improvement was small. When a rare event became frequent, the adjustment hurt in 29 runs. With 20% or 50% of views missing during a reversal, error over all visible results changed from 0.15719 to 0.15743 and from 0.19595 to 0.19590 respectively.
+
+The [panel](src/CareReading.cs) compares both errors. Neither score controls a response. [Alex’s transfer to unfamiliar examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated changing the companion each time. The parameters are simulation choices. These synthetic detector results cannot establish word comprehension.
+
 ## When the association reverses
 
 In the [previous experiment](#two-earlier-sightings), the model learned four different histories for a familiar word in a particular position. When a relationship reversed, some histories took a long time to recur. A [second estimate](src/SightRecurrence.cs) now asks a simpler question. How often did the detector give the same result as it did two encounters earlier? It can pool observations even when the intervening results differ.

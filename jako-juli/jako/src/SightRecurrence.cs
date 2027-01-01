@@ -12,6 +12,13 @@ namespace Tunek
         [XmlAttribute] public long Count;
         [XmlAttribute] public double Recent,Changes,RecentGain,Mass,Squares;
         public SightTriples.Contrast AgainstOrder=new SightTriples.Contrast();
+        // Zero in older files. The error of a past forecast cannot be
+        // reconstructed from the final counts without seeing its future.
+        [XmlAttribute] public long Evaluated;
+        [XmlAttribute] public double Evidence,Support;
+
+        const double Floor=.01;
+        static double Retain(long hearings){return Math.Pow(.5,hearings/8.0);}
 
         internal void Forecast(ref SightTriples.Trial t,long gap){
             double k=PairedSight.ShortWeight(gap);
@@ -23,6 +30,11 @@ namespace Tunek
             double gain=AgainstOrder.Gain(Mass,Squares,PairedSight.ScoreWeight(gap));
             double recent=Life.Unit(k*RecentGain/.25);
             t.Revised=Life.Unit(t.Blend+recent*gain*(t.Return-t.Blend));
+            // A detector can become unpredictable without reversing.
+            // Compare the unmodified estimate to equal odds. Negative
+            // evidence can soften a forecast, never invert or amplify it.
+            double logRatio=Retain(gap)*Evidence;
+            t.Calibrated=logRatio>=0?t.Revised:.5+Math.Exp(2*logRatio)*(t.Revised-.5);
         }
 
         internal void Score(SightTriples.Trial t,bool hit,long elapsed,long late){
@@ -33,6 +45,15 @@ namespace Tunek
             RecentGain=k*RecentGain+r*(PairedSight.Loss(t.Blend,hit)-PairedSight.Loss(t.Return,hit));
             Mass=keep*Mass+w;Squares=keep*keep*Squares+w*w;
             AgainstOrder.Add(keep,w,t.Blend,t.Return,hit);
+            // Score the forecast frozen at hearing time, not its softened
+            // version. Clip only for scoring so a surprise cannot lock out
+            // the older learner. Late reports keep their original age.
+            double assigned=hit?t.Revised:1-t.Revised;
+            double probability=Math.Max(Floor,Math.Min(1-Floor,assigned));
+            double decay=Retain(elapsed),weight=Retain(late);
+            Evidence=decay*Evidence+weight*Math.Log(2*probability);
+            Support=decay*Support+weight;
+            Evaluated++;
             Count++;
         }
 
@@ -44,6 +65,13 @@ namespace Tunek
             // The older memory can include triples from before this
             // comparison existed. Do not assign those a synthetic age.
             if(Count<1||Count>triples||AgainstOrder==null||!AgainstOrder.Valid(Mass))return false;
+            if(Evaluated<0||Evaluated>Count)return false;
+            if(Evaluated==0){
+                if(Support!=0||Evidence!=0)return false;
+            }else if(!(Support>=1&&Support<=Mass+tol&&
+                Support<=(1-Retain(Evaluated))/(1-Retain(1))+tol&&
+                (Evaluated<Count||Support+tol>=Recent)&&
+                Evidence>=Support*Math.Log(2*Floor)-tol&&Evidence<=Support*Math.Log(2*(1-Floor))+tol))return false;
             double changed=0,unchanged=0;
             for(int i=0;i<8;i++){
                 if((i>=4)!=((i&1)!=0))changed+=parent.Weights[i];

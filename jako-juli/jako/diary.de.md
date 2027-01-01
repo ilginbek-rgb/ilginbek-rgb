@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wann sollte eine Erwartung nachlassen?
+
+Auf einen Laut folgte zunächst in 95 % der Fälle ein visueller Treffer. Dann fiel die Quote auf die Hälfte aller Fälle. [Weniger Zuversicht nach überraschenden Ergebnissen](research.de.md#wenn-ein-vertrauter-hinweis-an-aussagekraft-verliert) senkte den Fehler in allen 32 künstlichen Folgen. Wurden seltene Treffer häufig, stieg der Fehler dagegen in 29 von 32 Folgen. Zum Vergleich bleiben beide Schätzungen sichtbar.
+
 ## 1. Januar 2027 · Eine perfekte Vorhersage mit zwei Erklärungen
 
 Ein Ton sagte voraus, wie sich Stress und Müdigkeit gemeinsam verändern würden. Die vorige Beobachtung war ebenso gut. [Eine andere Reihenfolge](research.de.md#reicht-die-reihenfolge-als-erklärung) trennte die Erklärungen. Als die Körperwerte der alten Abfolge folgten, hielt die Anzeige alle 164 Häufigkeitsaussagen zurück. Bei unabhängiger Mischung blieben vier Fehler.

@@ -40,11 +40,11 @@ namespace Tunek
 
         internal struct Trial {
             internal int Row;
-            internal double One,Two,Slow,Blend,Return,Revised;
+            internal double One,Two,Slow,Blend,Return,Revised,Calibrated;
         }
         internal static Trial Forecast(bool older,bool previous,double mix,long hearing,SightTriples h){
             int row=(older?4:0)+(previous?2:0);
-            var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix,Return=.5,Revised=mix};
+            var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix,Return=.5,Revised=mix,Calibrated=mix};
             if(h==null)return t;
             long gap=Math.Max(0,hearing-h.Latest);
             double k=PairedSight.ScoreWeight(gap);
@@ -62,7 +62,7 @@ namespace Tunek
                 double recent=Life.Unit(PairedSight.ShortWeight(gap)*h.RecentSavings/.25);
                 t.Blend=Life.Unit(mix+recent*(t.Slow-mix));
             }
-            t.Revised=t.Blend;
+            t.Calibrated=t.Revised=t.Blend;
             if(h.Recurrence!=null)h.Recurrence.Forecast(ref t,gap);
             return t;
         }
