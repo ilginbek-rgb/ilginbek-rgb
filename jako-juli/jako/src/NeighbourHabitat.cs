@@ -310,7 +310,7 @@ namespace Tunek
                 &&OverTime(start.Bottom-obstacle.Top,end.Bottom-obstacle.Top,ref enter,ref exit)
                 &&OverTime(obstacle.Bottom-start.Top,obstacle.Bottom-end.Top,ref enter,ref exit);
         }
-        static bool OverTime(double a,double b,ref double enter,ref double exit){
+        internal static bool OverTime(double a,double b,ref double enter,ref double exit){
             if(a<=0&&b<=0)return false;
             if(a<0)enter=Math.Max(enter,-a/(b-a));
             if(b<0)exit=Math.Min(exit,a/(a-b));

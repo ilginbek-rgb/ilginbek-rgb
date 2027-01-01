@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein langer Rutsch auf einem gebogenen Ast
+
+Die [Kontaktberechnung](src/RoomTravel.cs) kann einen sitzenden Vogel seitlich versetzen, wenn das Rechteck eines fremden Flügels ihn wiederholt überdeckt. Für [36 künstliche Anordnungen](tests/ShiftedSoleChecks.cs) nutzten wir den projizierten Körper und die übliche Berechnung der Halsbelastung. Wir variierten Kamerahöhenwinkel, Skalierung, Richtung und Flügelreichweite. Auf derselben Seite prüften wir die Stelle, die dem ursprünglichen Griff horizontal einen Pixel näher lag.
+
+| Was geschah an dieser näheren Stelle? | Fälle |
+|---|---:|
+| Der Rumpf überlappte das Flügelrechteck noch | 18 |
+| Der Kopf überlappte es noch | 12 |
+| Die Stelle war frei. Die Wegprüfung schloss sie aus | 6 |
+
+Alle sechs Fälle traten in einer Richtung bei 13° auf. Die Verschiebung betrug **180 Pixel bei 1× und 381 physische Pixel bei 2×**. Auf dem kürzeren Weg schnitt der Schnabel jeweils das Flügelrechteck. Die gewählten Endpunkte lagen nach der Rundung auf gleicher Höhe. Die Gerade blieb frei. Folgte die Rechnung zwischen denselben Pixeln dem Ast, überlappte der Schnabel das Rechteck in allen sechs Fällen, der Scheitel in vier.
+
+Der [Wegvergleich](src/RailTrace.cs) hält Hals und Flügel fest und prüft jedes Teilstück am Ast mit [getrennten Umrissen von Scheitel und Schnabel](src/HeadContact.cs). Die [Beinprojektion](src/LegProjection.cs) fand auf den 36 geraden Wegen keine zusätzlichen Überschneidungen zwischen freien Endpunkten. Ein [schmaler Teststreifen](tests/LegProjectionChecks.cs) erfasste ein Bein nur dazwischen.
+
+Es sind mögliche Wege in der Bildschirmprojektion. Wir haben dabei weder einen Flug im laufenden Programm beobachtet noch Druck gemessen. Die Anzeige lässt Wegwahl, Griff und Entscheidungen unverändert. Offen bleibt, wie weit der Hals innerhalb der vorhandenen Gelenkgrenzen auf dem gebogenen Weg passiv nachgeben müsste.
+
 ## Wenn der Detektor stumm bleibt
 
 Der Detektor meldete dieselbe Objektklasse in allen 16 eindeutigen Zeitfenstern zum einzeln gehörten Wort X und in keinem der 16 zu Y. Bisher konnte nur X bei einem neuen Begleitwort eine Schätzung für diese Klasse liefern. Das [Modell der visuellen Verknüpfungen](src/SoloVision.cs) berücksichtigt nun auch die niedrigere Rate bei Y. Ausgehend von der gemeinsamen Rate 1/2 ergeben sich nach Abschwächung der Abweichung 5/6 für X und 1/6 für Y. Ein Gegenstand außerhalb des Sichtfelds kann weiterhin vorhanden sein.

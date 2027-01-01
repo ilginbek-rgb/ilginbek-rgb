@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · One pixel closer
+
+In six of 36 simulated perch corrections, the spot one pixel closer to the original grip was clear. The bill would have crossed a wing rectangle on the way. [Tracing the curve of the branch](research.md#a-long-slide-on-a-curved-branch) exposed a problem with the much longer slide the solver accepted. The straight line missed the wing. The curve crossed it. The panel can now show that difference. The slide itself remains unresolved.
+
 ## 1 January 2027 · Sixteen clear views
 
 One word accompanied sixteen detections. Another accompanied sixteen clear views without a detection. [Both histories can now inform a forecast](research.md#when-the-detector-stays-quiet) when the familiar word appears beside a new one. Missing frames count neither way. When the association reversed, the overall detection rate was still a better guide.

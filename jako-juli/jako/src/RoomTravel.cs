@@ -508,6 +508,31 @@ namespace Tunek
         // are counted as a shift. A pending wing is context, not a cause.
         [Flags]
         internal enum RailSurfaceKind { None=0,WingBox=1,PeerShape=2,Fixture=4,Nest=8,Other=16 }
+        [Flags]
+        internal enum RailArea { None=0,Body=1,Head=2,Wing=4,Tail=8,Legs=16 }
+        // After selection only. Which projected parts would still overlap
+        // a peer wing box one horizontal pixel short of the chosen offset?
+        // This is the rounded position on the rail, not a second solver.
+        RailArea WingInset(Rect[] regions,Vector offset,Rect[] solids,HeadContour head){
+            var result=RailArea.None;
+            foreach(var solid in solids){
+                if(!Peer.WingEnvelope(solid))continue;
+                var shape=ContactShape(regions,solid);
+                for(int i=0;i<shape.Length;i++){
+                    if(shape[i].IsEmpty||!NeighbourHabitat.Penetrates(Rect.Offset(shape[i],offset),solid))continue;
+                    if(i==BodyProjection.Head){
+                        if(head==null||head.Intersects(solid,offset))result|=RailArea.Head;
+                    }else if(i==BodyProjection.Feet)result|=RailArea.Legs;
+                    else if(i==BodyProjection.Tail)result|=RailArea.Tail;
+                    else if(i>=BodyProjection.LeftWing&&i<BodyProjection.Feet)result|=RailArea.Wing;
+                    else if(i>=BodyProjection.PartCount){
+                        int site=TrunkSites[i-BodyProjection.PartCount+1];
+                        result|=site==(int)ContactSite.LeftWing||site==(int)ContactSite.RightWing?RailArea.Wing:RailArea.Body;
+                    }else result|=RailArea.Body;
+                }
+            }
+            return result;
+        }
         RailSurfaceKind ShiftSurfaces(Rect[] regions,Vector at,Rect[] solids,HeadContour head,out NeighbourHabitat.BowlKind bowls){
             bowls=NeighbourHabitat.BowlKind.None;
             var result=RailSurfaceKind.None;
@@ -531,6 +556,9 @@ namespace Tunek
             internal ShiftedSoles? Geometry;
             internal bool AfterWing;
             internal RailSurfaceKind Surfaces;
+            internal RailArea? Inset;
+            internal bool InsetSweep;
+            internal RailTrace? Trace;
             internal NeighbourHabitat.BowlKind PeerBowls;
             internal long Sequence;
         }
@@ -574,6 +602,7 @@ namespace Tunek
             var feet=regions.Length>BodyProjection.Feet?regions[BodyProjection.Feet]:Rect.Empty;
             double margin=feet.IsEmpty?12:Math.Max(6,feet.Width*.55);
             double centre=start.X+gripShift;
+            int leftSweep=0,rightSweep=0;
             for(int distance=1;distance<=right-left;distance++){
                 for(int side=-1;side<=1;side+=2){
                     double x=centre+distance*side;
@@ -585,7 +614,10 @@ namespace Tunek
                     // The initial grip has no travel segment. A sweep only
                     // exists once a previous body position has been observed.
                     if(!previous.IsEmpty&&(CrossesSolid(regions,shown,rounded,solids)||
-                        !Abroad&&CrossesSolid(regions,shown,rounded,localFixtures)))continue;
+                        !Abroad&&CrossesSolid(regions,shown,rounded,localFixtures))){
+                        if(side<0)leftSweep=distance;else rightSweep=distance;
+                        continue;
+                    }
                     if(!previous.IsEmpty&&!bird.Paused&&bird.Vitals.Alive&&(shift-keep).LengthSquared>1e-8){
                         NeighbourHabitat.BowlKind bowls;
                         var surfaces=ShiftSurfaces(regions,shown,constraints,head,out bowls);
@@ -593,8 +625,19 @@ namespace Tunek
                         // bird publishes a new outline before the readout.
                         shiftObstacles=Abroad?null:solids.Concat(localFixtures??new Rect[0]).ToArray();
                         if(!Abroad&&gripShift!=0&&HitsFixture(regions,shown))surfaces|=RailSurfaceKind.Fixture;
+                        RailArea? inset=null;
+                        RailTrace? trace=null;
+                        if(!Abroad&&distance>1&&regions.Length==BodyProjection.PartCount&&
+                            (surfaces&RailSurfaceKind.WingBox)!=0){
+                            var shorter=desired+OnRail(line,x-side)-initial;
+                            var pixel=new Vector(Math.Round(shorter.X),Math.Round(shorter.Y));
+                            inset=WingInset(regions,pixel,constraints,head);
+                            if(head!=null&&head.Peer==Peer)
+                                trace=RailTrace.Compare(head,constraints,line,centre,x,shown,pixel,rounded);
+                        }
                         lastRailShift=new RailShiftReading{At=bird.ObservationTime,Offset=shift-keep,
-                            RetainedPixels=shown,ResolvedPixels=rounded,
+                            RetainedPixels=shown,ResolvedPixels=rounded,Inset=inset,Trace=trace,
+                            InsetSweep=inset.HasValue&&(side<0?leftSweep:rightSweep)==distance-1,
                             AfterWing=uncertainWingLoad,Surfaces=surfaces,PeerBowls=bowls,Sequence=++shiftSequence};
                     }
                     gripShift=x-start.X;desired=shift;return true;

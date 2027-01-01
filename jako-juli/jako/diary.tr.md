@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bir piksel daha yakın
+
+Daldaki 36 yapay kaymanın altısında ilk tutuşa bir piksel daha yakın yer açıktı. Oraya giden yolda gaga kanat sınırını kesiyordu. [Dalın eğrisini hesaba kattığımızda](research.tr.md#eğri-dalda-uzun-bir-kayma) kabul edilen çok daha uzun kaymadaki sorunu gördük. Düz çizgi kanada değmeden geçiyor, dalın eğrisi kanat sınırını kesiyordu. Panel artık bu farkı gösterebiliyor. Kayma sorunu hâlâ açık.
+
 ## 1 Ocak 2027 · On altı net görüntü
 
 Bir sözcükle birlikte on altı kez aynı nesne algılandı. Diğerinde on altı net görüntünün hiçbirinde algılanmadı. Tanıdık sözcük yeni bir eşlikçiyle duyulduğunda artık [iki geçmiş de tahmine katkı verebiliyor](research.tr.md#algılayıcı-bir-nesne-bildirmediğinde). Eksik kareler iki yönde de sayılmıyor. İlişki tersine döndüğünde ortak oran daha isabetli kaldı.

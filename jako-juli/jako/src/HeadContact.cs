@@ -69,6 +69,21 @@ namespace Tunek
                 }
                 return push;
             }
+            // Same open slabs and contact tolerance as Separate. All eight
+            // axes must overlap at the same fraction of this translation.
+            internal bool Sweeps(Rect box,Vector start,Vector end){
+                if(Bounds.IsEmpty||box.IsEmpty||!(box.Width>0&&box.Height>0))return false;
+                double x=box.X+.5*box.Width-start.X,y=box.Y+.5*box.Height-start.Y;
+                double enter=0,exit=1;
+                for(int i=0;i<axes.Length;i++){
+                    double lowEdge,highEdge;
+                    Slab(box,x,y,i,out lowEdge,out highEdge);
+                    double delta=Vector.Multiply(end-start,axes[i]);
+                    if(!NeighbourHabitat.OverTime(-lowEdge-1e-7,delta-lowEdge-1e-7,ref enter,ref exit)||
+                       !NeighbourHabitat.OverTime(highEdge-1e-7,highEdge-delta-1e-7,ref enter,ref exit))return false;
+                }
+                return true;
+            }
         }
 
         // A strip and a head region exclude a convex polygon of translations.

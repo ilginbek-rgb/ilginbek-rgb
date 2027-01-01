@@ -306,6 +306,7 @@ namespace Tunek
                 regions[2]=box(1600,937,59,44);regions[BodyProjection.Feet]=box(1563,937,37,35);
                 var wood=new[]{new Point(left(1295,588),955*scale),new Point(left(1295,588)+588*scale,955*scale)};
                 var folded=report(0,false,false);var open=report(500,true,false);
+                CurvedRailChecks(open);
                 ShiftedSoleChecks(home,anchor,regions,folded,(ms,step)=>sample(ms,part("wing",1662-step,877,196,109),false),sign,scale);
                 Func<RoomTravel> resting=()=>{
                     var room=new RoomTravel();room.SetRail(wood,null);room.Layout(home,anchor,regions);
@@ -328,7 +329,8 @@ namespace Tunek
                     var bowlShift=fixtureRoom.RecentRailShift(bird.ObservationTime);
                     string expected=kind=="water"?"suluğu":kind=="food"?"yemliği":"tünekteki kap";
                     if(!bowlShift.HasValue||moved.X*sign!=-42*scale||moved.Y!=0||
-                        bowlShift.Value.Surfaces!=RoomTravel.RailSurfaceKind.Fixture||
+                        bowlShift.Value.Surfaces!=RoomTravel.RailSurfaceKind.Fixture||bowlShift.Value.Inset.HasValue||
+                        bowlShift.Value.Trace.HasValue||bowlShift.Value.InsetSweep||
                         !CareReading.RailShiftLine(bowlShift.Value,bird.ObservationTime).Contains(expected))
                         throw new Exception("Bowl attribution "+kind+" "+moved+" count "+next.Fixtures.Length);
                 }

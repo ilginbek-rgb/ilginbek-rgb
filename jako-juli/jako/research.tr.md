@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eğri dalda uzun bir kayma
+
+Diğer kuşun kanat sınırı üst üste birkaç ölçümde gövdeyle örtüştüğünde [temas hesabı](src/RoomTravel.cs) dalda duran kuşu yana kaydırabiliyor. [36 yapay düzende](tests/ShiftedSoleChecks.cs) gövdenin ekrana yansıyan biçimini ve uygulamadaki boyun esnemesi hesabını kullandık. Kamera açısını, ekran ölçeğini, yönü ve kanadın uzanma mesafesini değiştirdik. Her seferinde aynı yönde, ilk tutuşa yatayda bir piksel daha yakın konumu inceledik.
+
+| Bir piksel daha yakın konumda ne oldu? | Örnek |
+|---|---:|
+| Gövde hâlâ kanat sınırıyla örtüşüyordu | 18 |
+| Baş hâlâ kanat sınırıyla örtüşüyordu | 12 |
+| Konum açıktı. Geçiş kontrolü bu seçeneği eledi | 6 |
+
+Altı örneğin hepsi aynı yönde ve 13° kamera açısında ortaya çıktı. Kayma **1× ölçekte 180 piksele, 2× ölçekte 381 fiziksel piksele** ulaştı. Bir piksel daha kısa yolda gaga her seferinde kanat sınırının içinden geçiyordu. Seçilen yolun iki ucu yuvarlama sonrası aynı yükseklikte kaldı ve düz çizgide gaga kanat sınırına girmedi. Aynı iki piksel arasında dalın eğrisini izleyen hesapta altı örnekte gaga, dördünde başın üstü de kanat sınırıyla örtüştü.
+
+[Yol karşılaştırması](src/RailTrace.cs) boynu ve kanadı sabit tutarak dalın her parçasında [baş ve gaga sınırlarını ayrı ayrı](src/HeadContact.cs) inceliyor. [Bacakların izdüşümünde](src/LegProjection.cs) bu 36 düz kaymada yalnızca ara konumda ortaya çıkan ek bir örtüşme bulmadık. [Ayrı bir kontroldeki ince şerit](tests/LegProjectionChecks.cs) ise bacaklardan biriyle yalnızca arada örtüştü.
+
+Bunlar ekran üzerinde hesaplanan olası yollar. Canlı oturumda uçuş gözlemlemedik veya basınç ölçmedik. Panelin bu farkı göstermesi rotayı, tutuşu ya da kararları değiştirmiyor. Sıradaki soru, mevcut eklem sınırları içinde dalın eğrisini izlemek için boynun ne kadar esnemesi gerekeceği.
+
 ## Algılayıcı bir nesne bildirmediğinde
 
 Algılayıcı, tek başına duyulan X sözcüğüyle ilgili 16 net gözlemin hepsinde aynı nesne sınıfını bildirdi. Y ile ilgili 16 net gözlemin hiçbirinde bildirmedi. Önceden yeni bir sözcükle birlikte duyulduğunda yalnızca X bu sınıf için tahmin üretebiliyordu. [Görsel öğrenme modeli](src/SoloVision.cs) artık Y ile daha düşük bir oran da öğrenebiliyor. Ortak oran 1/2. Örnek sayısına göre farkı küçülttüğümüzde X için 5/6, Y için 1/6 elde ediyoruz. Bunlar konuşma çevresindeki algılama tahminleri. Görüş alanının dışında kalan nesne hâlâ orada olabilir.

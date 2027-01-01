@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A long slide on a curved branch
+
+The [perch solver](src/RoomTravel.cs) can move a planted body sideways to clear a persistent wing rectangle. We replayed [36 synthetic layouts](tests/ShiftedSoleChecks.cs) with the projected body and the normal neck contact calculation. We varied the camera elevation, display scale, direction and how far the wing extended. We checked the position one horizontal pixel closer to the original grip on the same side.
+
+| What happened at that closer position? | Cases |
+|---|---:|
+| The torso still overlapped the wing rectangle | 18 |
+| The head still overlapped it | 12 |
+| The position was clear. The path check rejected it | 6 |
+
+All six came from one direction at 13° elevation. The correction reached **180 pixels at 1× and 381 physical pixels at 2×**. In each case the shorter path took the bill through the projected wing. The selected endpoints rounded to the same height, so the straight line cleared it. Following the bends of the branch between those same pixels put the bill back inside the rectangle in all six cases, and the crown in four.
+
+The [path comparison](src/RailTrace.cs) holds the neck and wing fixed and checks every segment of the branch profile. It uses [separate outlines for crown and bill](src/HeadContact.cs). The [leg calculation](src/LegProjection.cs) found no extra leg crossings between clear endpoints in these 36 straight translations. A [separate narrow strip](tests/LegProjectionChecks.cs) did catch a leg only in the middle.
+
+These are possible paths in a screen projection. We did not observe a live flight or measure pressure. The panel reports the difference without changing the route, grip or decisions. A remaining question is how much passive neck movement the curved path would require within the existing joint limits.
+
 ## When the detector stays quiet
 
 A detector reported the same object category in all 16 clear windows for an isolated word X and in none of the 16 for Y. Previously only X could contribute an object estimate when heard with a new companion. [The visual association model](src/SoloVision.cs) now gives Y a lower estimate too. Starting from a pooled rate of 1/2, shrinkage gives 5/6 for X and 1/6 for Y. The estimates concern detection around speech. An object outside the field of view could still be present.

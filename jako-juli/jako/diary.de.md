@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Einen Pixel näher
+
+Bei sechs von 36 simulierten Verschiebungen war der Platz einen Pixel näher am ursprünglichen Griff frei. Unterwegs hätte der Schnabel ein Flügelrechteck durchquert. [Der Verlauf des Astes](research.de.md#ein-langer-rutsch-auf-einem-gebogenen-ast) zeigte ein Problem mit dem viel längeren Weg, den die Berechnung zuließ. Die Gerade verfehlte den Flügel. Die Kurve schnitt ihn. Die Anzeige macht den Unterschied sichtbar. Das Rutschen bleibt ungelöst.
+
 ## 1. Januar 2027 · Sechzehn klare Bilder
 
 Bei einem Wort gab es sechzehn Treffer, beim anderen sechzehn klare Bilder ohne Treffer. [Beide Erfahrungen fließen nun in die Prognose ein](research.de.md#wenn-der-detektor-stumm-bleibt), wenn ein neues Begleitwort auftaucht. Fehlende Bilder zählen in keine Richtung. Als sich die Zuordnung umkehrte, war die gemeinsame Rate weiterhin genauer.

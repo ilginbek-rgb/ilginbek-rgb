@@ -7,6 +7,28 @@ namespace Tunek
 {
     public static partial class Checks
     {
+        static void CurvedRailChecks(NeighbourHabitat peer){
+            var wing=peer.OccupiedBody.First(peer.WingEnvelope);
+            var shape=new HeadContour(peer,new Point(),1);
+            var p=wing.TopLeft+new Vector(10,-6);
+            shape.Add(p,2);shape.Add(p+new Vector(2,2),2);
+            shape.Add(p+new Vector(-10,-20),1);shape.Add(p+new Vector(-10,-18),1);
+            var line=new[]{new Point(),new Point(1,10),new Point(2,0),new Point(3,0)};
+            var start=new Vector();var end=new Vector(2.5,0);
+            var boxes=new[]{wing};
+            var a=RailTrace.Compare(shape,boxes,line,.25,2.75,start,end,start+end).Value;
+            var b=RailTrace.Compare(shape,boxes,line,2.75,.25,end,start,start).Value;
+            if(a.Direct!=RailTrace.Region.None||a.Curved!=RailTrace.Region.Bill||!a.Equals(b))
+                throw new Exception("Partial forward and reverse rail intervals");
+            shape.Yield=new Vector(0,-10);
+            if(RailTrace.Compare(shape,boxes,line,.25,2.75,start,end,end).Value.Curved!=RailTrace.Region.None||
+                RailTrace.Compare(shape,boxes,line,.25,2.75,start,end,new Vector(0,15)).HasValue||
+                RailTrace.Compare(shape,boxes,line,1,1,start,end,end).HasValue)
+                throw new Exception("Neck shift or overlapping endpoint");
+            if(shape.Beak.Sweeps(wing,start,new Vector(0,4))||
+                !shape.Beak.Sweeps(wing,start,new Vector(0,4.0001)))
+                throw new Exception("Bill tangency");
+        }
         static void SoleSectionChecks(){
             BarkReachChecks();
             LegProjectionChecks();
@@ -34,7 +56,7 @@ namespace Tunek
             scene.Measure(size);scene.Arrange(new Rect(size));scene.UpdateLayout();
             int cases=0,original=0,adjusted=0,deep=0,stillDeep=0,both=0,after=0;
             int separate=0,separateDeep=0,separateBoth=0;
-            int held=0,shown=0,wood=0;
+            int held=0,shown=0,wood=0,between=0;
             foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
                 scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
                 scene.ComposeLocal(new Vector());
@@ -64,10 +86,16 @@ namespace Tunek
                 var shift=room.RecentRailShift(b.ObservationTime).Value;
                 var pair=shift.Geometry.Value;
                 var views=pair.Silhouette.Value;
+                if(shift.Inset!=RoomTravel.RailArea.Body)throw new Exception("Simplified torso at inset");
                 if(views.Held.Legs!=0)held++;
                 if(views.Shown.Legs!=0)shown++;
                 if(views.OnWood.Legs!=0)wood++;
-                if(!CareReading.RailShiftLine(shift,b.ObservationTime).Contains("Ekranda engellerle örtüşme"))
+                if(views.Between!=0)between++;
+                if(jump==78?!(views.ClearTail>.797&&views.ClearTail<.813):views.ClearTail.HasValue)
+                    throw new Exception("Simplified leg exit");
+                var line=CareReading.RailShiftLine(shift,b.ObservationTime);
+                if(!line.Contains("Ekranda engellerle örtüşme")||!line.Contains("Ara konumlar gözlenmedi")||
+                    !line.Contains("kanat sınırıyla örtüşme · gövde")||line.Contains("Son örtüşmeden sonra")!=(jump==78))
                     throw new Exception("Missing silhouette comparison");
                 var reach=pair.Reach.Value;
                 if(reach.Reachable!=2||reach.Opposed!=2||!(reach.Longest<BarkReach.Span&&reach.MaxPalmChange>0)||
@@ -132,16 +160,17 @@ namespace Tunek
                 sign,scale,original,adjusted,deep,stillDeep,both,after);
             Console.WriteLine("    Independent {0} x{1} · surface {2} · deep {3} · opposed {4}",
                 sign,scale,separate,separateDeep,separateBoth);
-            Console.WriteLine("    Projected legs {0} x{1} · held {2} · shown {3} · wood {4}",sign,scale,held,shown,wood);
-            Check(held==3&&shown==0&&wood==0,"Kanat izdüşümü ve bacak üçgenleri aynı engellerle karşılaştırılıyor · "+sign+" × "+scale);
+            Console.WriteLine("    Projected legs {0} x{1} · held {2} · shown {3} · wood {4} · between {5}",sign,scale,held,shown,wood,between);
+            Check(held==3&&shown==0&&wood==0&&between==0,"Kanat izdüşümü ve bacak üçgenleri aynı engellerle karşılaştırılıyor · "+sign+" × "+scale);
             Check(cases==9&&after>both&&stillDeep<deep&&separateDeep==0&&separateBoth>both,
                 "Aynı ekran konumunda derinlik ile taban geometrisi ayrı ölçülüyor · "+sign+" × "+scale);
-            ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale);
+            ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale,false);
+            ProjectedShiftChecks(scene,anchor,folded,spread,sign,scale,true);
         }
 
         static void ProjectedShiftChecks(AviaryScene scene,Point anchor,NeighbourHabitat folded,
-            Func<int,int,NeighbourHabitat> spread,int sign,int scale){
-            int shifts=0,eligible=0,held=0,shown=0,wood=0,stale=0,paired=0;
+            Func<int,int,NeighbourHabitat> spread,int sign,int scale,bool fitHead){
+            int shifts=0,eligible=0,held=0,shown=0,wood=0,stale=0,paired=0,between=0;
             foreach(double angle in new[]{13.0,21,29})foreach(int jump in new[]{38,62,78}){
                 scene.SetCamera(new Point3D(0,1.27,0),6.32,0,angle);
                 scene.ComposeLocal(new Vector());
@@ -154,11 +183,12 @@ namespace Tunek
                     At(b,100+frame*.025);
                     room.UpdatePeer(frame<2?folded:spread(frame*500,jump));
                     scene.Pose(b,current=>{
+                        var head=fitHead?scene.FitHead(current,anchor-(Vector)origin*scale,scale,anchor):null;
                         var regions=scene.ContactParts().Select(p=>p.IsEmpty?Rect.Empty:new Rect(
                             anchor+(p.TopLeft-origin)*scale,anchor+(p.BottomRight-origin)*scale)).ToArray();
                         var bounds=regions.Aggregate(Rect.Empty,Rect.Union);
                         scene.MeasureFlightLayout(room,bounds,anchor,regions,scale);
-                        var delta=room.Position(current,bounds);
+                        var delta=room.Position(current,bounds,head);
                         scene.ComposeLocal(new Vector(Math.Round(delta.X),Math.Round(delta.Y))/scale);
                     });
                     var shift=room.RecentRailShift(b.ObservationTime);
@@ -175,17 +205,39 @@ namespace Tunek
                         if(!pair.HasValue||!pair.Value.Silhouette.HasValue)continue;
                         eligible++;
                         var v=pair.Value.Silhouette.Value;
+                        var change=shift.Value;
+                        var tr=change.Trace.GetValueOrDefault();
+                        // At 13 degrees, the loaded beak grazes the wing.
+                        // A longer chord clears it once vertical rounding changes.
+                        bool bowed=fitHead&&sign>0&&angle==13;
+                        if(bowed){
+                            if(change.Inset!=RoomTravel.RailArea.None||!change.InsetSweep||
+                                change.ResolvedPixels.X!=(scale==1?-180:-381)||change.ResolvedPixels.Y!=0||
+                                tr.Shorter!=RailTrace.Region.Bill||tr.Direct!=RailTrace.Region.None||
+                                tr.Curved!=(jump==38?RailTrace.Region.Bill:RailTrace.Region.Crown|RailTrace.Region.Bill)||
+                                !CareReading.RailShiftLine(change,b.ObservationTime).Contains("dal eğrisinde"))
+                                throw new Exception("A clear chord can conceal an overlap along the wood");
+                            Console.WriteLine("    Rail {0} x{1} jump {2} X {3} short {4} direct {5} curved {6}",
+                                sign,scale,jump,change.ResolvedPixels.X,tr.Shorter,tr.Direct,tr.Curved);
+                        }else if(change.Inset!=(sign>0?RoomTravel.RailArea.Head:RoomTravel.RailArea.Body)||
+                            change.InsetSweep||!fitHead&&change.Trace.HasValue||tr.Curved!=RailTrace.Region.None)
+                            throw new Exception("Projected head or torso one pixel short");
                         if(v.Held.Legs!=0)held++;
                         if(v.Shown.Legs!=0)shown++;
                         if(v.OnWood.Legs!=0)wood++;
+                        if(v.Between!=0)between++;
+                        if(jump==78?!(bowed?v.ClearTail>.918&&v.ClearTail<.924:v.ClearTail>.786&&v.ClearTail<.801):v.ClearTail.HasValue)
+                            throw new Exception("Projected leg exit");
+                        if(v.ClearTail.HasValue)Console.WriteLine("    WPF clear fraction {0} x{1} angle {2} · {3:F6}",
+                            sign,scale,angle,v.ClearTail.Value);
                     }else scene.SenseFeathers(b);
                 }
             }
             Console.WriteLine("    WPF shadows {0} x{1} · paired {2} · stale {3}",sign,scale,paired,stale);
             Check(paired==9&&stale==0,"İki ayak gölgesi, destek kaydığı karede eski yerde kalmıyor · "+sign+" × "+scale);
-            Console.WriteLine("    WPF legs {0} x{1} · shifts {2} · eligible {3} · held {4} · shown {5} · wood {6}",
-                sign,scale,shifts,eligible,held,shown,wood);
-            Check(shifts==9&&eligible==9&&held==3&&shown==0&&wood==0,
+            Console.WriteLine("    WPF legs {0} x{1} · shifts {2} · eligible {3} · held {4} · shown {5} · wood {6} · between {7}",
+                sign,scale,shifts,eligible,held,shown,wood,between);
+            Check(shifts==9&&eligible==9&&held==3&&shown==0&&wood==0&&between==0,
                 "WPF gövdesinde sonradan gelen engel önceki ayak geometrisine karışmıyor · "+sign+" × "+scale);
         }
     }

@@ -16,6 +16,12 @@ namespace Tunek
         internal struct Comparison
         {
             internal View Held,Shown,OnWood;
+            // Side bits for a rectangle cleared at BOTH endpoints, but
+            // crossed by this leg under straight translation of the pose.
+            internal int Between;
+            // Fraction of the displacement left after the last projected
+            // overlap. Undefined if there was none or a leg still overlaps.
+            internal double? ClearTail;
         }
         readonly Rect[] obstacles;
         readonly Vector3D right,down;
@@ -25,6 +31,9 @@ namespace Tunek
         Point at;
         bool invalid;
         int hits;
+        int[] byObstacle,swept;
+        Vector travel;
+        double lastExit;
         internal int Side;
         internal Rect Bounds {get;private set;}
 
@@ -33,21 +42,29 @@ namespace Tunek
             this.right=right/right.LengthSquared;down=-up/up.LengthSquared;
             Bounds=Rect.Empty;
         }
-        // The rectangle axes and the normals of the three triangle edges
-        // are sufficient. Require positive area, including at a cut corner.
-        static bool Separated(Point a,Point b,Point other,Rect r){
+        // Keep the part of the displacement for which the rectangle
+        // extends strictly inside this moving edge. The inward normal
+        // stays fixed because the entire triangle translates together.
+        static bool Inside(Point a,Point b,Point other,Rect r,Vector v,ref double enter,ref double exit){
             var edge=b-a;
             double side=Vector.CrossProduct(edge,other-a);
-            if(side==0)return true;
+            if(side==0)return false;
             if(side<0)edge=-edge;
             var corner=new Point(edge.Y>0?r.Left:r.Right,edge.X>0?r.Bottom:r.Top);
-            return Vector.CrossProduct(edge,corner-a)<=0;
+            double gap=Vector.CrossProduct(edge,corner-a);
+            return NeighbourHabitat.OverTime(gap,gap-Vector.CrossProduct(edge,v),ref enter,ref exit);
+        }
+        internal static bool Sweep(Point a,Point b,Point c,Rect r,Vector v,out double enter,out double exit){
+            enter=0;exit=1;
+            if(!(r.Width>0&&r.Height>0)||!SensoryTrace.Finite(v.X+v.Y))return false;
+            var box=new Rect(a,b);box.Union(c);
+            return NeighbourHabitat.ClipContact(box,Rect.Offset(box,v),r,ref enter,ref exit)&&
+                Inside(a,b,c,r,v,ref enter,ref exit)&&Inside(b,c,a,r,v,ref enter,ref exit)&&
+                Inside(c,a,b,r,v,ref enter,ref exit);
         }
         internal static bool Covers(Point a,Point b,Point c,Rect r){
-            return r.Width>0&&r.Height>0&&
-                Math.Min(a.X,Math.Min(b.X,c.X))<r.Right&&Math.Max(a.X,Math.Max(b.X,c.X))>r.Left&&
-                Math.Min(a.Y,Math.Min(b.Y,c.Y))<r.Bottom&&Math.Max(a.Y,Math.Max(b.Y,c.Y))>r.Top&&
-                !Separated(a,b,c,r)&&!Separated(b,c,a,r)&&!Separated(c,a,b,r);
+            double enter,exit;
+            return Sweep(a,b,c,r,new Vector(),out enter,out exit);
         }
         internal void Include(MeshGeometry3D mesh,Matrix3D matrix){
             if(invalid)return;
@@ -60,17 +77,40 @@ namespace Tunek
                 box.Union(pixel);vertices[n++]=pixel;
             }
             Bounds=Rect.Union(Bounds,box);
-            if((hits&(1<<Side))!=0)return;
-            foreach(var r in obstacles){
-                if(!NeighbourHabitat.Penetrates(box,r))continue;
+            int bit=1<<Side;
+            if(box.IsEmpty||byObstacle==null&&(hits&bit)!=0)return;
+            var destination=swept==null?box:Rect.Offset(box,travel);
+            for(int i=0;i<obstacles.Length;i++){
+                var r=obstacles[i];
+                bool endpoint=NeighbourHabitat.Penetrates(box,r)&&(byObstacle==null||(byObstacle[i]&bit)==0);
+                double first=0,last=1;
+                bool path=swept!=null&&NeighbourHabitat.ClipContact(box,destination,r,ref first,ref last)&&
+                    ((swept[i]&bit)==0||last>lastExit);
+                if(!endpoint&&!path)continue;
                 var t=mesh.TriangleIndices;
-                for(int j=0;j<t.Count;j+=3)
-                    if(Covers(vertices[t[j]],vertices[t[j+1]],vertices[t[j+2]],r)){
-                        hits|=1<<Side;return;
+                for(int j=0;(endpoint||path)&&j<t.Count;j+=3){
+                    Point a=vertices[t[j]],b=vertices[t[j+1]],c=vertices[t[j+2]];
+                    double enter,exit;
+                    if(endpoint&&Covers(a,b,c,r)){
+                        hits|=bit;
+                        if(byObstacle==null)return;
+                        byObstacle[i]|=bit;
+                        endpoint=false;
                     }
+                    if(path&&Sweep(a,b,c,r,travel,out enter,out exit)){
+                        swept[i]|=bit;lastExit=Math.Max(lastExit,exit);
+                        if(lastExit>=last)path=false;
+                    }
+                }
             }
         }
         internal View Read(Plumage rig,BirdMotion pose,Vector offset,Vector3D? fit){
+            return Read(rig,pose,offset,fit,null,null,new Vector());
+        }
+        View Read(Plumage rig,BirdMotion pose,Vector offset,Vector3D? fit,
+            int[] perBox,int[] along,Vector displacement){
+            byObstacle=perBox;swept=along;travel=displacement;
+            lastExit=0;
             Bounds=Rect.Empty;hits=0;at=anchor+offset;
             if(!rig.ReadLegs(this,pose,fit)||Bounds.IsEmpty)invalid=true;
             foreach(var r in obstacles)
@@ -86,8 +126,15 @@ namespace Tunek
             var sample=new LegProjection(obstacles,anchor,PerchSurface.Surface(pose.X,0),right,up);
             // The alternative is already in world space. A second screen
             // offset here would move its hips twice.
-            var result=new Comparison{Held=sample.Read(rig,pose,held,null),
-                Shown=sample.Read(rig,pose,shown,null),OnWood=sample.Read(rig,pose,new Vector(),fit)};
+            var start=new int[obstacles.Length];var end=new int[obstacles.Length];var path=new int[obstacles.Length];
+            var result=new Comparison{Held=sample.Read(rig,pose,held,null,start,path,shown-held)};
+            double exit=sample.lastExit;
+            result.Shown=sample.Read(rig,pose,shown,null,end,null,new Vector());
+            result.OnWood=sample.Read(rig,pose,new Vector(),fit);
+            // An endpoint hit against a different rectangle must not
+            // suppress the crossing. No intermediate pose was observed.
+            for(int i=0;i<path.Length;i++)result.Between|=path[i]&~(start[i]|end[i]);
+            if(exit>0&&result.Shown.Legs==0)result.ClearTail=1-exit;
             return sample.invalid?(Comparison?)null:result;
         }
     }

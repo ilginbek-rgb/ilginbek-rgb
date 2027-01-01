@@ -468,6 +468,11 @@ namespace Tunek
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
         }
+        static string HeadPass(RailTrace.Region mask){
+            if(mask==RailTrace.Region.None)return "yok";
+            if(mask==RailTrace.Region.Bill)return "gaga";
+            return mask==RailTrace.Region.Crown?"baş":"baş ve gaga";
+        }
         internal static string RailShiftLine(RoomTravel.RailShiftReading shift,double now){
             var surfaces=new System.Collections.Generic.List<string>();
             foreach(var kind in new[]{RoomTravel.RailSurfaceKind.WingBox,RoomTravel.RailSurfaceKind.PeerShape,
@@ -485,9 +490,28 @@ namespace Tunek
                     kind==RoomTravel.RailSurfaceKind.Nest?"yuva":"diğer yüzey");
             }
             string geometry="";
+            if(shift.Inset.HasValue){
+                var areas=new System.Collections.Generic.List<string>();
+                var inset=shift.Inset.Value;
+                if((inset&RoomTravel.RailArea.Body)!=0)areas.Add("gövde");
+                if((inset&RoomTravel.RailArea.Head)!=0)areas.Add("baş");
+                if((inset&RoomTravel.RailArea.Wing)!=0)areas.Add("kanat");
+                if((inset&RoomTravel.RailArea.Tail)!=0)areas.Add("kuyruk");
+                if((inset&RoomTravel.RailArea.Legs)!=0)areas.Add("bacaklar");
+                geometry+="\nDal boyunca yatayda 1 piksel daha az kayılsaydı diğer kuşun kanat sınırıyla örtüşme · "+
+                    (areas.Count==0?"yok":string.Join(", ",areas))+".";
+                if(shift.InsetSweep)geometry+=" Bu kısa konum geçiş kontrolünde elendi.";
+            }
+            if(shift.Trace.HasValue){
+                var trace=shift.Trace.Value;
+                if((trace.Curved|trace.Direct|trace.Shorter)!=RailTrace.Region.None)
+                    geometry+="\nBaş duruşu sabit varsayılırsa iki uçta açık kalan kanat sınırlarıyla örtüşme · "+
+                        "1 piksel kısa yolda "+HeadPass(trace.Shorter)+", düz yolda "+HeadPass(trace.Direct)+
+                        ", dal eğrisinde "+HeadPass(trace.Curved)+". Bunlar olası yollar.";
+            }
             if(shift.Geometry.HasValue){
                 var pair=shift.Geometry.Value;
-                geometry=string.Format(Tr,
+                geometry+=string.Format(Tr,
                     "\nAynı duruşta eski ve yeni konum · Dal yüzeyine denk gelen parmak bölgeleri {0} → {1} / 24, karşılıklı temas görünen ayaklar {2} → {3} / 2."+
                     " Yeni konumda {4} örnek ahşabın içinde, {5} örnek dal ucunun ötesinde. Bu hesap yalnızca geometriyi gösterir.",
                     ShiftedSoles.Count(pair.Retained.Surface),ShiftedSoles.Count(pair.Rendered.Surface),
@@ -502,6 +526,11 @@ namespace Tunek
                     var view=pair.Silhouette.Value;
                     geometry+="\nEkranda engellerle örtüşme · Önce "+LegView(view.Held)+", sonra "+LegView(view.Shown)+
                         ", ayaklar dala uysaydı "+LegView(view.OnWood)+". Derinlik ve basınç bu karşılaştırmaya dahil değil.";
+                    geometry+="\nDüz kayma varsayımında yalnız ara konumlarda bir engelle örtüşme · "+
+                        LegView(new LegProjection.View{Legs=view.Between})+".";
+                    if(view.ClearTail.HasValue)geometry+=string.Format(Tr,
+                        " Son örtüşmeden sonra mesafenin %{0:0.0} kadarı kalırdı.",100*view.ClearTail.Value);
+                    geometry+=" Ara konumlar gözlenmedi.";
                 }
             }
             return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",
