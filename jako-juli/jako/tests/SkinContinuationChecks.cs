@@ -87,6 +87,7 @@ namespace Tunek
             readonly int[] queued=new int[4],later=new int[4],higher=new int[4],lower=new int[4];
             readonly double[] input=new double[4],heat=new double[4],water=new double[4];
             readonly RecoveryStudy recovery=new RecoveryStudy();
+            internal readonly ActivityFlights Activity=new ActivityFlights();
 
             internal void Measure(int frame,PadOnset pads,HockAfferents left,HockAfferents right,
                 HeatWaterBalance.FootBalance start,HeatWaterBalance.SkinSeries.Continuation copy){
@@ -152,6 +153,7 @@ namespace Tunek
             }
 
             internal void Report(){
+                Activity.Report();
                 recovery.Report();
                 Console.WriteLine("    Next 3 ms verified {0}, new emissions {1}, late {2}, no arrivals {3}, last {4} ms",
                     verified,withNew,late,withoutArrivals,latest);

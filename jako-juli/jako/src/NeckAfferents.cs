@@ -8,17 +8,31 @@ namespace Tunek
     // calculation is shared. Each direction has its own membrane state.
     internal struct StretchChannel
     {
+        // The default stream keeps fixed recovery. A separate observer
+        // can compare another history without switching midway through it.
+        internal readonly bool ActivityDependent;
+        internal StretchChannel(bool activityDependent):this(){ActivityDependent=activityDependent;}
+        internal struct Rest {
+            internal double Deficit,Activity;
+            internal double After(int ticks){
+                if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                double left;
+                return Deficit*PlantarAfferents.ActivityRecovery.Residual(ticks,Activity,
+                    PlantarAfferents.ActivityRecovery.ExampleGain,out left);
+            }
+        }
         // Three sensitivities share one direction. Each ending has its
         // own refractory period, delivery queue and recovery state.
         struct Ending
         {
             PlantarAfferents.Cell sensor;
             PlantarAfferents.Synapse terminal;
-            internal double Deficit {get{return terminal.Deficit;}}
-            internal double Advance(double drive,ref long sent,ref long received,ref double release){
+            double activity;
+            internal Rest State {get{return new Rest{Deficit=terminal.Deficit,Activity=activity};}}
+            internal double Advance(double drive,bool active,ref long sent,ref long received,ref double release){
                 bool fired=sensor.StepCurrent(drive);
                 if(fired)sent++;
-                double weight=terminal.Advance(fired);
+                double weight=active?terminal.Advance(fired,ref activity):terminal.Advance(fired);
                 if(weight>0)received++;
                 release+=weight;
                 return terminal.WeightedConductance;
@@ -27,11 +41,12 @@ namespace Tunek
         Ending low,middle,high;
         // Read after any arrivals on this tick. The relay's conductance
         // decays on a different clock and cannot supply these fractions.
-        internal double Deficit(int ending){
+        internal double Deficit(int ending){return State(ending).Deficit;}
+        internal Rest State(int ending){
             switch(ending){
-                case 0:return low.Deficit;
-                case 1:return middle.Deficit;
-                case 2:return high.Deficit;
+                case 0:return low.State;
+                case 1:return middle.State;
+                case 2:return high.State;
                 default:throw new ArgumentOutOfRangeException("ending");
             }
         }
@@ -43,8 +58,9 @@ namespace Tunek
         internal double Advance(double drive,long tick){
             long before=Sent+Received+Relayed;
             double input=Math.Max(0,drive),release=0;
-            Conductance=low.Advance(.5*input,ref Sent,ref Received,ref release)+
-                middle.Advance(input,ref Sent,ref Received,ref release)+high.Advance(2*input,ref Sent,ref Received,ref release);
+            Conductance=low.Advance(.5*input,ActivityDependent,ref Sent,ref Received,ref release)+
+                middle.Advance(input,ActivityDependent,ref Sent,ref Received,ref release)+
+                high.Advance(2*input,ActivityDependent,ref Sent,ref Received,ref release);
             if(relay.StepCurrent(Conductance))Relayed++;
             if(before!=Sent+Received+Relayed)Last=tick;
             return release;

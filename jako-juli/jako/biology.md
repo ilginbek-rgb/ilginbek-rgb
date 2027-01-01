@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Faster synapses and a slower refill
+
+On the first simulated flight, all 84 nerve endings reached the recovery mark **56 ms earlier** when recent activity helped them recover. Yet the two energy reserves finished refilling **108 ms later**. The second model had released more in total and produced 186 extra pulses at the next neurons. We charged each model separately for what it transmitted.
+
+**[Twenty pairs of flights](tests/ActivityTerminalChecks.cs).** Both calculations used exactly the same skin depths, joint angles and incoming impulses over two seconds at 40 frames per second. We then stopped new emissions in detached copies and allowed the signals already on their way to arrive. Times below start at the last frame. A terminal reaches the mark when at least 95% of its supply is available. We start checking at 48 ms.
+
+| Measure | Fixed recovery | Recovery aided by recent activity |
+|---|---:|---:|
+| All endings reach the mark | 221–224 ms | 163–171 ms |
+| Both foot reserves full | 907–1,084 ms | 983–1,191 ms |
+
+On matched routes, the last ending recovered 53–61 ms earlier and the last reserve filled 66–108 ms later. The extra 159–187 relay pulses and greater release required 0.346–0.405 J/kg more input. After refill and delayed evaporation the difference was 0.216–0.253 J/kg more stored heat and 0.0216–0.0253 mg/kg less water. These estimates cover the modelled signals only. An increase in release has a cost here. We assigned no separate price to faster recovery itself.
+
+**Which endings matter?** Changing only the 12 joint endings accounted for 74–81% of the extra energy on each route, yet left the time for all endings to recover unchanged on every route. Changing only the 72 skin endings brought that time forward by just 1–7 ms. The two energy costs add up. The time depends on which ending is last.
+
+**[Moving branch](tests/SkinBalanceChecks.cs).** We matched first contact and final overlap in 200 pairs of single-pad approaches at two speeds. The recovery models disagreed on which speed reached the 95% mark first in 64 pairs. Only one pair reversed the order of total energy cost. With a 10 ms movement and half a pad radius of final overlap, slow and fast approaches took 218 and 224 ms with fixed recovery, then 167 and 166 ms with activity. A one-millisecond difference is one model step.
+
+**How the calculation works.** The [alternative observer](src/NeckAfferents.cs) keeps a separate activity value for every ending. An arrival adds one after the preceding interval has been integrated. With no new arrivals the activity decays with a 40 ms time constant. Over *t* milliseconds the starting deficit is multiplied by `exp(−[t + 0.25 × 40 × A × (1 − exp(−t/40))]/80)`, where *A* is the initial activity. Each arrival still uses a quarter of the available supply. We checked the [per-tick calculation](src/PlantarAfferents.cs) against a sum over individual arrival times and the [later estimates](src/SkinSeries.cs) against 400 successive milliseconds. On seven routes the larger deficit switched between skin and joint endings between the last possible arrival and the tick before recovery.
+
+**Evidence and limits.** [Recordings in the chick auditory brainstem](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) show recovery curves crossing after different stimulation histories. The real responses could also rise and fall during recovery. Our deficit always decreases without new arrivals. [Presynaptic ATP measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) concern vesicle cycling, and [galah and mulga parrot measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern whole-body cooling. These studies do not establish rates for African grey feet. All constants are modelling assumptions. The comparison leaves movement, care and decisions untouched.
+
 ## A full reserve and a depleted terminal
 
 In one [moving branch comparison](tests/SkinRecoveryChecks.cs), the same patch of skin met the wood at two different speeds. Both approaches cost the same energy to replenish (0.0113133 J/kg). Yet the last nerve terminal reached the same recovery mark after 168 ms in the slower approach and 158 ms in the faster one. These times start when new receptor impulses stop in a copy of the simulation.

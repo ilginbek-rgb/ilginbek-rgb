@@ -68,28 +68,47 @@ namespace Tunek
                 internal int Arrivals,RelayPulses;
                 internal double Release;
             }
-            // Local deficits just after the queue clears. Subsequent
-            // silent decay is identical for all fixed-recovery terminals,
-            // so the maximum and mean scale by exactly the same factor.
+            // After the queue clears only fixed-rate terminals share a
+            // decay factor. With an activity trace, the ending with the
+            // biggest initial deficit need not be the last to recover.
             internal struct TerminalGroup {
                 internal readonly int Count;
                 internal readonly double MeanDeficit,PeakDeficit;
+                readonly StretchChannel.Rest[] endings;
+                readonly int elapsed;
                 internal TerminalGroup(StretchChannel[] channels,int first,int count){
                     Count=3*count;
+                    elapsed=0;
+                    endings=channels[first].ActivityDependent?new StretchChannel.Rest[3*count]:null;
                     double sum=0,peak=0;
                     for(int i=first;i<first+count;i++)for(int j=0;j<3;j++){
-                        double d=channels[i].Deficit(j);
+                        var state=channels[i].State(j);
+                        if(endings!=null)endings[3*(i-first)+j]=state;
+                        double d=state.Deficit;
                         sum+=d;peak=Math.Max(peak,d);
                     }
                     MeanDeficit=sum/Count;PeakDeficit=peak;
                 }
-                TerminalGroup(TerminalGroup start,double fraction){
+                TerminalGroup(TerminalGroup start,int ticks){
                     Count=start.Count;
-                    MeanDeficit=start.MeanDeficit*fraction;
-                    PeakDeficit=start.PeakDeficit*fraction;
+                    endings=start.endings;
+                    elapsed=checked(start.elapsed+ticks);
+                    if(endings==null){
+                        double fraction=PlantarAfferents.ResidualFraction(ticks);
+                        MeanDeficit=start.MeanDeficit*fraction;
+                        PeakDeficit=start.PeakDeficit*fraction;
+                    }else{
+                        double sum=0,peak=0;
+                        foreach(var state in endings){
+                            double d=state.After(elapsed);
+                            sum+=d;peak=Math.Max(peak,d);
+                        }
+                        MeanDeficit=sum/Count;PeakDeficit=peak;
+                    }
                 }
                 internal TerminalGroup After(int ticks){
-                    return new TerminalGroup(this,PlantarAfferents.ResidualFraction(ticks));
+                    if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                    return new TerminalGroup(this,ticks);
                 }
             }
             internal sealed class Continuation {
@@ -126,24 +145,27 @@ namespace Tunek
                     // and pending evaporation are absolute at this tick.
                     internal Replenishment.Change Exchange;
                 }
+                double PeakAfter(int ticks){
+                    double peak=0;
+                    foreach(var g in groups)if(g.HasValue)peak=Math.Max(peak,g.Value.After(ticks).PeakDeficit);
+                    return peak;
+                }
                 // First whole tick at or beyond the quiet limit with every
                 // observed ending inside a caller-supplied tolerance. This
                 // is a reporting point, never a condition for taking action.
                 internal RecoveryPoint Within(double tolerance){
                     if(!(tolerance>0&&tolerance<=1))throw new ArgumentOutOfRangeException("tolerance");
-                    double peak=0;
-                    foreach(var g in groups)if(g.HasValue)peak=Math.Max(peak,g.Value.PeakDeficit);
                     int quiet=PlantarAfferents.FootTail.QuietLimitMs;
                     int low=quiet-PlantarAfferents.DelayMs,high=low;
-                    while(peak*PlantarAfferents.ResidualFraction(high)>tolerance)high=checked(high*2);
+                    while(PeakAfter(high)>tolerance)high=checked(high*2);
                     while(low<high){
                         int middle=low+(high-low)/2;
-                        if(peak*PlantarAfferents.ResidualFraction(middle)>tolerance)low=middle+1;
+                        if(PeakAfter(middle)>tolerance)low=middle+1;
                         else high=middle;
                     }
                     int elapsed=low+PlantarAfferents.DelayMs;
                     return new RecoveryPoint{SinceStopMs=elapsed,
-                        PeakDeficit=peak*PlantarAfferents.ResidualFraction(low),
+                        PeakDeficit=PeakAfter(low),
                         Exchange=AfterLimit.At(elapsed-quiet)};
                 }
             }

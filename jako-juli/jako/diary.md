@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The last nerve ending
+
+Can a foot recover faster and take longer to recharge? On the first [simulated flight](biology.md#faster-synapses-and-a-slower-refill), changing the recovery of the joint endings alone cost an extra 0.2984 J/kg and saved zero milliseconds. The slowest ending was still in the skin. With both sources changed, the last ending recovered 56 ms earlier and the energy reserves filled 108 ms later. No flight was directed in the running session.
+
 ## 2 January 2027 · The same word, a different neighbour
 
 A detector that usually stayed quiet after a familiar word began firing almost every time. Each new pair included a word the model had never encountered. The [new forecast](research.md#when-the-next-sighting-breaks-the-pattern) made smaller errors in all 32 synthetic runs after this reversal. When detections stayed rare, the old forecast won all 32. We kept both in the read-only comparison. Neither tells Jako how to react.

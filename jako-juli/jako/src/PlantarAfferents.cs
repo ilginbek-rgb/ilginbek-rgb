@@ -60,11 +60,23 @@ namespace Tunek
             int pending;
             internal double Deficit {get{return deficit;}}
             internal double Advance(bool pulse){
+                return Advance(pulse,Unrecovered);
+            }
+            // Same axon and release rule, with an optional activity trace.
+            // Only earlier arrivals can aid recovery over the current tick.
+            internal double Advance(bool pulse,ref double activity){
+                double left;
+                double fraction=ActivityRecovery.Residual(1,activity,ActivityRecovery.ExampleGain,out left);
+                double weight=Advance(pulse,fraction);
+                activity=activity*left+(weight>0?1:0);
+                return weight;
+            }
+            double Advance(bool pulse,double remaining){
                 pending=(pending<<1)|(pulse?1:0);
                 int arrived=pending>>DelayMs;
                 pending&=(1<<DelayMs)-1;
                 Conductance=Conductance*Retain+arrived;
-                deficit*=Unrecovered;
+                deficit*=remaining;
                 double weight=arrived*(1-deficit);
                 deficit+=Use*weight;
                 WeightedConductance=WeightedConductance*Retain+weight;
@@ -87,6 +99,13 @@ namespace Tunek
             const double RecoveryMs=80,ActivityMs=40;
             long previousMs;
             double deficit,activity;
+            // Fraction of an initial deficit remaining over an interval
+            // with no intervening arrival. Activity is local to one ending.
+            internal static double Residual(double dt,double initial,double gain,out double left){
+                left=Math.Exp(-dt/ActivityMs);
+                double area=initial*ActivityMs*(1-left);
+                return Math.Exp(-(dt+gain*area)/RecoveryMs);
+            }
             internal double Advance(long tick,bool arrived,ref double drive){
                 drive*=Retain;
                 if(!arrived)return 0;
@@ -97,11 +116,8 @@ namespace Tunek
             internal double Receive(long atMs,double gain){
                 if(atMs<0||(activity>0&&atMs<=previousMs))throw new ArgumentOutOfRangeException("atMs");
                 if(!SensoryTrace.Finite(gain)||gain<0)throw new ArgumentOutOfRangeException("gain");
-                double dt=atMs-previousMs;
-                double left=Math.Exp(-dt/ActivityMs);
-                // Integral of activity over the elapsed interval in ms.
-                double area=activity*ActivityMs*(1-left);
-                deficit*=Math.Exp(-(dt+gain*area)/RecoveryMs);
+                double left;
+                deficit*=Residual(atMs-previousMs,activity,gain,out left);
                 double weight=1-deficit;
                 deficit+=Use*weight;
                 activity=activity*left+1;

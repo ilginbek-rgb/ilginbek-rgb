@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die letzte Nervenendigung
+
+Können sich die Nervenendigungen schneller erholen, während das Auffüllen der Speicher länger dauert? Beim ersten [simulierten Flug](biology.de.md#früher-erholt-und-später-wieder-aufgefüllt) kostete die Umstellung der Gelenkendigungen allein 0,2984 J/kg mehr und sparte keine einzige Millisekunde. Die langsamste Endigung lag weiterhin in der Haut. Nach Umstellung beider Gruppen erholte sich die letzte Endigung 56 ms früher. Beide Energiespeicher waren 108 ms später voll. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Dasselbe Wort, ein neuer Nachbar
 
 Ein Detektor, der bei einem vertrauten Wort selten anschlug, meldete plötzlich fast jedes Mal einen Treffer. In jedem Wortpaar war ein Wort neu. Nach dieser Umkehr fiel der Fehler der [neuen Prognose](research.de.md#wenn-die-nächste-beobachtung-das-muster-bricht) in allen 32 synthetischen Läufen kleiner aus. Blieben die Treffer selten, gewann die alte Prognose alle 32 Vergleiche. Beide bleiben in der Anzeige. Keine von beiden steuert Jakos Reaktion.

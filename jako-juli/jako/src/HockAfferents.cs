@@ -17,6 +17,12 @@ namespace Tunek
         readonly double[] release=new double[Window];
         readonly long[] contrast=new long[Window+1];
         StretchChannel opening,closing;
+        readonly bool activityDependent;
+        internal HockAfferents():this(false){}
+        internal HockAfferents(bool activityDependent){
+            this.activityDependent=activityDependent;
+            opening=closing=new StretchChannel(activityDependent);
+        }
         double origin,at=double.NaN,reference;
         internal double Radians {get;private set;}
         internal long ElapsedMs {get;private set;}
@@ -41,7 +47,7 @@ namespace Tunek
         }
         internal void Clear(){
             if(double.IsNaN(at))return;
-            opening=closing=new StretchChannel();
+            opening=closing=new StretchChannel(activityDependent);
             Radians=reference=0;ElapsedMs=0;at=double.NaN;
             // Every other prefix will be overwritten before it can be read.
             history[0]=new HeatWaterBalance.SignalTotals();contrast[0]=0;Generation++;

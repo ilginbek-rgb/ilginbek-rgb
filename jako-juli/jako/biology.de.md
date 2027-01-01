@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Früher erholt und später wieder aufgefüllt
+
+Beim ersten simulierten Flug erreichten alle 84 Nervenendigungen die Erholungsmarke **56 ms früher**, wenn die jüngste Aktivität ihre Erholung beschleunigte. Beide Energiespeicher waren aber erst **108 ms später** wieder voll. Im zweiten Modell setzten die Endigungen insgesamt mehr frei und die nachgeschalteten Zellen erzeugten 186 zusätzliche Impulse. Jedes Modell erhielt eine eigene Energiebilanz.
+
+**[Zwanzig Flugpaare](tests/ActivityTerminalChecks.cs).** Über zwei Sekunden bei 40 Bildern pro Sekunde verwendeten beide Rechnungen dieselben Eindringtiefen der Zehenballen, Gelenkwinkel und ankommenden Impulse. Nach dem letzten Bild ließen wir in getrennten Kopien nur noch die bereits ausgesandten Impulse ankommen. Ab diesem Bild läuft die Zeit in der Tabelle. Eine Endigung erreicht die Marke, sobald mindestens 95 % ihres Vorrats verfügbar sind. Die Auswertung beginnt bei 48 ms.
+
+| Messgröße | Feste Erholungsrate | Durch Aktivität beschleunigt |
+|---|---:|---:|
+| Alle Endigungen an der Marke | 221–224 ms | 163–171 ms |
+| Beide Energiespeicher voll | 907–1.084 ms | 983–1.191 ms |
+
+Auf jeweils derselben Route erholte sich die letzte Endigung 53–61 ms früher. Der letzte Speicher füllte sich 66–108 ms später. Die 159–187 zusätzlichen Impulse der nachgeschalteten Zellen und die größere Freisetzung erforderten 0,346–0,405 J/kg mehr Energie. Nach dem Auffüllen und der verzögerten Verdunstung blieben 0,216–0,253 J/kg mehr Wärme und 0,0216–0,0253 mg/kg weniger Wasser. Die Rechnung umfasst nur die modellierten Signale. In die Bilanz fließt der Energiebedarf der Freisetzung ein. Für die schnellere Erholung selbst setzen wir keine zusätzlichen Kosten an.
+
+**Welche Endigungen sind entscheidend?** Allein die Umstellung der 12 Gelenkendigungen erklärte auf jeder Route 74–81 % der zusätzlichen Energie. Der Zeitpunkt, zu dem alle Endigungen die Marke erreichten, blieb dabei auf sämtlichen Routen gleich. Nur die 72 Hautendigungen umzustellen brachte 1–7 ms. Die Energiekosten addieren sich. Für die Zeit zählt die letzte Endigung.
+
+**[Bewegter Ast](tests/SkinBalanceChecks.cs).** Bei 200 Paaren mit zwei Geschwindigkeiten traf ein einzelner Ballen jeweils zum gleichen Zeitpunkt auf den Ast. Die Eindringtiefe am Ende war gleich. In 64 Paaren kehrte sich mit dem Modellwechsel die Reihenfolge der Erholungszeiten um. Beim gesamten Energiebedarf geschah das nur einmal. Bei einer Bewegung von 10 ms und einer Eindringtiefe von einem halben Ballenradius lagen die Zeiten für die langsame und die schnelle Annäherung bei 218 und 224 ms mit fester Rate sowie 167 und 166 ms mit Aktivität. Eine Millisekunde entspricht einem Rechenschritt.
+
+**Rechenweg.** Die [Vergleichsrechnung](src/NeckAfferents.cs) führt für jede Endigung einen eigenen Aktivitätswert. Jeder eintreffende Impuls erhöht ihn nach der Berechnung des vorangegangenen Intervalls um eins. Dazwischen klingt er mit einer Zeitkonstante von 40 ms ab. Nach *t* Millisekunden ohne weitere Impulse bleibt vom anfänglichen Defizit der Anteil `exp(−[t + 0,25 × 40 × A × (1 − exp(−t/40))]/80)`. *A* ist die Aktivität zu Beginn. Jede Ankunft verbraucht weiterhin ein Viertel des verfügbaren Vorrats. Wir verglichen die [Einzelschritte](src/PlantarAfferents.cs) mit einer Summe über alle Ankunftszeiten und die [spätere Erholung](src/SkinSeries.cs) mit 400 aufeinanderfolgenden Millisekunden. Bei sieben Routen wechselte das größte Defizit zwischen Haut und Gelenk, gemessen bei der letzten möglichen Ankunft und einen Schritt vor Erreichen der Marke.
+
+**Befunde und Grenzen.** [Im Hörsystem von Hühnerembryonen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) kreuzten sich Erholungskurven nach unterschiedlicher Reizung. Die Antworten konnten während der Erholung auch steigen und wieder sinken. Unser Defizit sinkt ohne neue Impulse monoton. [Präsynaptische ATP-Messungen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) betreffen den Vesikelzyklus, [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) die Kühlung des gesamten Körpers. Keine dieser Arbeiten liefert Parameter für Graupapageienfüße. Alle Zahlen im Modell beruhen auf Annahmen. Die Rechnung greift weder in Bewegung und Versorgung noch in Entscheidungen ein.
+
 ## Voller Energiespeicher und eine erschöpfte Endigung
 
 In einem [Vergleich am bewegten Ast](tests/SkinRecoveryChecks.cs) traf dieselbe Hautstelle mit zwei Geschwindigkeiten auf das Holz. Beide Male kostete das Auffüllen der Speicher 0,0113133 J/kg. Die letzte Nervenendigung erreichte denselben Erholungswert nach 168 ms beim langsameren und nach 158 ms beim schnelleren Kontakt. Die Zeit beginnt, sobald in einer Kopie der Simulation keine neuen Rezeptorimpulse mehr entstehen.

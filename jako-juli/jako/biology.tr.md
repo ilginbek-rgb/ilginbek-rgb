@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sinir uçları daha erken, enerji depoları daha geç toparlandı
+
+İlk yapay uçuşu iki farklı sinaps modeliyle inceledik. Yakın geçmişteki etkinliğin toparlanmayı hızlandırdığı modelde 84 sinir ucunun tamamı eşiğe **56 ms önce** ulaştı. İki enerji deposunun da dolması ise **108 ms daha uzun** sürdü. İkinci hesapta sinir uçları toplamda daha fazla salım yaptı ve sonraki hücrelerde 186 ek atım oluştu. İki modelin enerji hesabını ayrı tuttuk.
+
+**[20 uçuş çifti](tests/ActivityTerminalChecks.cs).** İki saniyelik uçuşları saniyede 40 kareyle örnekledik. İki hesapta da parmak yastıklarının çökme derinlikleri, eklem açıları ve sinir uçlarına ulaşan atımlar aynıydı. Son kareden sonra ayrı kopyalarda yeni duyu atımı üretimini durdurduk. Yola çıkmış atımların ulaşmasına izin verdik. Tablodaki süreler son karede başlıyor. Bir sinir ucunda kaynağın en az %95’i yeniden kullanılabildiğinde o uç eşiğe ulaşıyor. Ölçüm 48. milisaniyede başlıyor.
+
+| Ölçüm | Sabit toparlanma hızı | Son etkinlikle hızlanan toparlanma |
+|---|---:|---:|
+| Tüm sinir uçları eşiğe ulaştı | 221–224 ms | 163–171 ms |
+| İki ayağın enerji deposu da doldu | 907–1.084 ms | 983–1.191 ms |
+
+Aynı rotaları karşılaştırınca son sinir ucu 53–61 ms erken toparlandı, son depo 66–108 ms geç doldu. Sonraki hücrelerdeki 159–187 ek atım ve artan salım 0,346–0,405 J/kg ek enerji gerektirdi. Depolar dolup gecikmeli buharlaşma tamamlandığında 0,216–0,253 J/kg daha fazla ısı ve 0,0216–0,0253 mg/kg daha az su kaldı. Bunlar yalnızca modellenen sinyallerin maliyeti. Salıma enerji bedeli verdik. Toparlanmanın hızlanmasına ayrıca bedel eklemedik.
+
+**Hangi uçlar belirleyici?** Yalnızca eklemdeki 12 sinir ucunun hesabını değiştirmek her rotada ek enerjinin %74–81’ini açıkladı. Buna rağmen tüm uçların eşiğe ulaşma zamanı hiçbir rotada değişmedi. Yalnızca derideki 72 sinir ucunun hesabını değiştirince süre 1–7 ms kısaldı. Enerji maliyetleri toplanıyor. Süreyi en son toparlanan uç belirliyor.
+
+**[Hareketli dal](tests/SkinBalanceChecks.cs).** Tek parmak yastığına iki farklı hızda yaklaşan 200 dal çiftinde ilk temas anını ve son çökme derinliğini eşitledik. Toparlanma hesabı değişince hangi hızda %95 eşiğine daha erken ulaşıldığı 64 çiftte tersine döndü. Toplam enerji maliyeti sıralamasıysa yalnızca bir çiftte tersine döndü. Hareketin 10 ms sürdüğü, son çökmenin yastık yarıçapının yarısı olduğu örnekte yavaş ve hızlı yaklaşma için süreler sabit hesapta 218 ve 224 ms, etkinliği hesaba katınca 167 ve 166 ms oldu. Bir milisaniye, modelde tek hesap adımı.
+
+**Hesap yöntemi.** [İkinci hesap](src/NeckAfferents.cs) her sinir ucunun etkinliğini ayrı izliyor. Yeni bir atım gelince önce geride kalan süre hesaplanıyor, sonra etkinliğe bir ekleniyor. Etkinlik arada 40 ms zaman sabitiyle sönüyor. Başlangıç etkinliği *A* ise yeni atım gelmeden geçen *t* milisaniye sonunda başlangıçtaki açığın `exp(−[t + 0,25 × 40 × A × (1 − exp(−t/40))]/80)` kadarı kalıyor. Her varışta kullanılabilir kaynağın dörtte biri harcanıyor. [Her adımı](src/PlantarAfferents.cs) tek tek varış zamanlarından hesaplanan toplamla, [toparlanma tahminini](src/SkinSeries.cs) birer milisaniyelik 400 adımla karşılaştırdık. Son olası varıştan eşiğe ulaşmadan bir adım öncesine kadar geçen sürede yedi rotada en büyük açığın bulunduğu bölge deri ile eklem arasında değişti.
+
+**Kanıt ve sınırlar.** [Tavuk embriyolarının işitme sisteminde](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) farklı uyarı dizilerinden sonra toparlanma eğrileri kesişebiliyor. Ölçülen yanıtlar toparlanma sırasında yükselip tekrar düşebiliyor. Bizim modelde yeni atım gelmedikçe açık hep azalıyor. [Sinir ucundaki ATP ölçümleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) kesecik döngüsünü, [iki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin soğumasını inceliyor. Bunlar Afrika grisinin ayağına özgü hızları vermiyor. Modeldeki sabitler sayısal varsayımlar. Karşılaştırma Jako’nun hareketlerine, bakımına veya kararlarına müdahale etmiyor.
+
 ## Enerji deposu dolunca sinir uçları da toparlanmış oluyor mu?
 
 [Hareketli dal karşılaştırmasında](tests/SkinRecoveryChecks.cs) derinin aynı bölgesi ahşaba iki farklı hızda değdi. İki durumda da depoları doldurmak için 0,0113133 J/kg enerji gerekti. Son sinir ucu aynı toparlanma düzeyine yavaş temasta 168 ms, hızlı temasta 158 ms sonra ulaştı. Süreyi simülasyonun bir kopyasında yeni duyu atımlarının kesildiği andan başlattık.

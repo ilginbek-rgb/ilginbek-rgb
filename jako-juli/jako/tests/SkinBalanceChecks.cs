@@ -101,8 +101,8 @@ namespace Tunek
         // excursions start from rest after the same forecast. In normalized
         // time the derivative is u²(1-u)²[30 + k(14u(1-u)-3)], k=-48 or 0.
         // Both pass through the tangent halfway, at speeds in ratio 1:5.
-        static PadOnset MovingSkin(int duration,double depth,bool slow,int samples){
-            var pad=new PadOnset();var levels=new double[24];
+        static PadOnset MovingSkin(int duration,double depth,bool slow,int samples,bool activityDependent=false){
+            var pad=new PadOnset(activityDependent);var levels=new double[24];
             for(int t=0;t<=250;t++){
                 double u=Math.Max(0,Math.Min(1,1+(t-200)/(double)duration));
                 if(samples>0&&u>0&&u<1&&u!=.5&&(samples==3||t!=200-duration/4))continue;
@@ -120,6 +120,7 @@ namespace Tunek
             SkinReleaseChecks();
             SkinContinuationChecks();
             SkinRecoveryChecks();
+            ActivityTerminalChecks();
             int more=0,less=0,tied=0,below=0,opposite=0,better=0,worse=0,same=0;
             int immediate=0,shared=0;
             double coarse=0,extra=0;

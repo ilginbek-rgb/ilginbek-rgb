@@ -76,6 +76,9 @@ namespace Tunek
         }
         readonly double[] levels=new double[Pads];
         readonly Ending[] ends=new Ending[Pads];
+        readonly bool activityDependent;
+        internal PadOnset():this(false){}
+        internal PadOnset(bool activityDependent){this.activityDependent=activityDependent;}
         Frame prior,current;
         double origin,at=double.NaN;
         long elapsed;
@@ -92,6 +95,13 @@ namespace Tunek
             return result;
         }
         internal StretchChannel Read(int pad){return ends[pad].Path;}
+        // Transient geometry only. Do not copy the recovery state or
+        // infer a load from a visible overlap.
+        internal bool CopyDepths(double now,double[] depths){
+            if(double.IsNaN(at)||now!=at||depths==null||depths.Length!=Pads)return false;
+            for(int i=0;i<Pads;i++)depths[i]=ends[i].Held;
+            return true;
+        }
         internal void Clear(){
             if(double.IsNaN(at))return;
             prior=current=default(Frame);elapsed=0;at=double.NaN;Generation++;
@@ -116,7 +126,10 @@ namespace Tunek
             }
             if(now<at||now-at>PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance)Clear();
             if(now!=at){
-                if(double.IsNaN(at))origin=now;
+                if(double.IsNaN(at)){
+                    origin=now;
+                    if(activityDependent)for(int i=0;i<Pads;i++)ends[i].Path=new StretchChannel(true);
+                }
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
                 while(elapsed<end){
                     elapsed++;

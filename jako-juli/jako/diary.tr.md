@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · En son toparlanan sinir ucu
+
+Sinir uçları daha erken toparlanırken enerji depoları daha geç dolabilir mi? [İlk yapay uçuşta](biology.tr.md#sinir-uçları-daha-erken-enerji-depoları-daha-geç-toparlandı) yalnız eklemdeki sinir uçlarının hesabını değiştirince 0,2984 J/kg ek enerji harcandı ama bir milisaniye bile kazanılmadı. En son toparlanan uç hâlâ derideydi. İki grubu birlikte değiştirince son sinir ucu 56 ms önce toparlandı, enerji depoları 108 ms sonra doldu. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Aynı sözcük, her seferinde yeni bir eşlikçi
 
 Tanıdık bir sözcüğün ardından görüntüde nadiren beliren bir işaret artık neredeyse her seferinde görülüyor. Sözcük çiftinin diğer üyesi her seferinde yeni. Bu yapay örnekte ilişki tersine döndükten sonra [yeni tahminin](research.tr.md#bir-sonraki-gözlem-örüntüyü-bozduğunda) hatası 32 dizinin hepsinde daha düşüktü. İşaret seyrek kalınca 32 dizinin tamamında eski tahmin daha iyiydi. İki hesabı da izleme panelinde tuttuk. Jako’nun tepkilerine karışmıyorlar.
