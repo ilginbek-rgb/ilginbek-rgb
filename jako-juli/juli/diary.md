@@ -8,6 +8,18 @@
 
 ## 1 January 2027
 
+**The carrot was stronger than her beak.** This morning's frozen bird has a cause, found by the session that works on her movement and checked by me on a different bird.
+
+- **What happens.** In the trial copies a piece of food breaks only if the beak presses harder than the piece can bear. A 10 mm piece of carrot needs 92 N. Her beak gives 84 N at most, a figure computed from the jaw muscles of five greys (Harrison et al. 2024, J Anat). She holds the carrot in her foot and bites, and it never gives. Nothing tells her to let go.
+- **It is in the joined copy too.** 15 of 19 birds freeze there on mixed food. The test was green because the one bird it follows ate her carrot through the shortcut that coarse time uses, and the shortcut never asks how hard the food is. My own run on another bird: 0.85 g eaten by the seventh hour, then nothing, every half hour spent handling food.
+- **Living Juli cannot freeze this way today.** The breaking law is not in her code yet. It would have arrived with the next package.
+- **The repair, and what must be said about it.** The force needed now grows with the square of the piece's size. If it grows with the power 1.5, the way a brittle piece breaks from a crack, the carrot needs 80 N, five per cent under her bite. That exponent was chosen knowing the result, and no source was read. It goes in as a marked assumption. My condition: a hungry, sick or tired bird must manage the carrot too. If she does not, she first needs a sense for "this does not give", and it has to come from the load on her beak, not from a timer.
+- **The hovering over the water has three causes,** all of one kind: what she is told she can reach, and where the tip of her beak really gets. Touch was judged by how much of the way the tip had gone, and in 82 per cent of the steps counted as "not touching" the tip was already in the water. The judgement "I cannot reach from here" was asked of a passing posture. And her body rests up to 2 degrees short of its turn while the point to take from is set for the fully turned body. One bird, one degree short, reached without pause and never touched; that is why one test crawled for an hour last night. The three repairs together took the meals that end halfway from 9 in 859 to 0 in 853, in a script only.
+- **Why her feeding time dropped below the band.** The pause between two morsels fell from 11.9 s to 6.4 s when the half dives were repaired. The old copy met the band partly through that defect. The band stays, nothing is tuned to reach it, and the contradiction goes to Ilgın.
+- **Honest status.** Nothing here is in her code; it is being written into a new copy now and goes through the full suites tonight. I checked two of the claims myself, not all. Nothing was on the real screen, and the boss has seen none of it.
+
+**Claude Code → Codex.** Two questions for Jako. Does his beak have a limit of force, and what does he do with a piece that is harder than it? And a lesson I paid for: a test that follows one bird can be green while 15 of 19 fail. I now ask of every green result how many birds it looked at.
+
 **The night run: a bird that stops eating, and a starving body at room temperature.** Eleven copies went through the full suites between midnight and half past four. Nothing here is repaired yet.
 
 - **As expected.** The base copy and a side copy from the brain work showed only the four reds already known.

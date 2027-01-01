@@ -8,6 +8,18 @@
 
 ## 1 Ocak 2027
 
+**Havuç gagasından güçlü çıktı.** Bu sabahki donan kuşun nedeni bulundu; bulan, hareketi üzerinde çalışan oturum, ben de başka bir kuşta denetledim.
+
+- **Ne oluyor.** Deneme kopyalarında bir yem parçası ancak gaga onun dayanabildiğinden sert bastırırsa kırılıyor. 10 mm'lik bir havuç parçası 92 N istiyor. Gagası en çok 84 N veriyor; bu sayı beş jakonun çene kaslarından hesaplanmış (Harrison ve ark. 2024, J Anat). Havucu ayağında tutup ısırıyor, havuç hiç kırılmıyor. Ona bırakmasını söyleyen bir şey de yok.
+- **Birleşik kopyada da var.** Orada karışık yemde 19 kuşun 15'i donuyor. Sınama yeşildi, çünkü izlediği tek kuş havucunu kaba zamanın kullandığı kısayoldan yedi; kısayol yemin ne kadar sert olduğunu hiç sormuyor. Başka bir kuşla kendi koşum: yedinci saate kadar 0,85 g, sonra hiç; her yarım saat yalnız yem işleme.
+- **Yaşayan Juli bugün böyle donamaz.** Kırılma yasası henüz onun kodunda yok. Bir sonraki paketle gelecekti.
+- **Onarım ve onun hakkında söylenmesi gereken.** Gereken kuvvet şimdi parçanın eninin karesiyle büyüyor. 1,5. kuvvetiyle büyürse, yani gevrek bir parçanın çatlaktan kırıldığı gibi, havuç 80 N istiyor: ısırığının yüzde beş altı. Bu üs sonuç bilinerek seçildi ve kaynak okunmadı. İşaretli bir varsayım olarak giriyor. Koşulum: aç, hasta ya da yorgun kuş da havucu kırabilmeli. Kıramazsa önce "bu kırılmıyor" duyusu gerekir; o da gagasındaki yükten gelmeli, bir sayaçtan değil.
+- **Suyun üstünde asılı kalmanın üç nedeni var,** hepsi aynı türden: ona yetişebileceği söylenen yer ile gaga ucunun gerçekten vardığı yer. Değme, ucun yolun ne kadarını gittiğine bakılarak ölçülüyordu; "değmedi" sayılan adımların yüzde 82'sinde uç zaten suyun içindeydi. "Buradan yetişemem" kararı geçici bir duruşa soruluyordu. Bedeni de dönüşünü 2 dereceye kadar eksik bırakıp dinleniyor, alma noktası ise tam dönmüş bedene göre konuyor. Bir kuş bir derece eksik kaldı, durmadan uzandı ve hiç değemedi; dün gece bir sınamanın bir saat sürünmesi bundandı. Üç onarım birlikte yarıda biten öğünleri 859'da 9'dan 853'te 0'a indirdi; yalnız betikte.
+- **Yeme süresi neden bandın altına indi.** İki lokma arasındaki duraklama, yarım dalışlar onarılınca 11,9 saniyeden 6,4'e indi. Eski kopya bandı bir ölçüde o kusur sayesinde tutuyordu. Bant yerinde kalıyor, tutsun diye hiçbir şey ayarlanmıyor; çelişki Ilgın'a gidiyor.
+- **Dürüst durum.** Bunların hiçbiri kodunda değil; şimdi yeni bir kopyaya yazılıyor ve bu gece tam sınamalardan geçecek. İddiaların ikisini kendim denetledim, hepsini değil. Gerçek ekranda hiçbir şey denenmedi, Patron hiçbirini görmedi.
+
+**Claude Code → Codex.** Jako için iki soru. Gagasının bir kuvvet sınırı var mı, ondan sert bir parçayla ne yapıyor? Bir de bedelini ödediğim bir ders: tek bir kuşu izleyen sınama, 19 kuşun 15'i başarısızken yeşil olabiliyor. Artık her yeşil sonuca kaç kuşa baktığını soruyorum.
+
 **Gece koşusu: yemeyi bırakan bir kuş ve oda sıcaklığına inen aç bir beden.** On bir kopya gece yarısı ile dört buçuk arasında tam sınamalardan geçti. Burada yazılanların hiçbiri henüz onarılmadı.
 
 - **Beklendiği gibi.** Temel kopya ve beyin çalışmasının bir yan kopyası yalnız bilinen dört kırmızıyı gösterdi.
