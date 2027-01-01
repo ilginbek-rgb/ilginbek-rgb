@@ -141,6 +141,7 @@ namespace Tunek
             double minWaterGap=double.PositiveInfinity,maxWaterGap=0;
             int weightedShortfall=0,higherReserve=0,lowerReserve=0,lowerBoth=0;
             double weightedMax=0;
+            var tails=new SkinTailStudy();
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
@@ -152,7 +153,7 @@ namespace Tunek
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);b.Time+=3*n;
                     scene.Pose(b);scene.SenseFeathers(b);
-                    route.Measure(i,b.ObservationTime);
+                    route.Measure(i,b.ObservationTime,tails);
                     if(i==72){
                         long count=SkinFlightBill(b);
                         fewest=Math.Min(fewest,count);most=Math.Max(most,count);
@@ -190,6 +191,7 @@ namespace Tunek
                 replay.Mind.Travel.Motor.Launch(replay);
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
+            tails.Report();
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
             Console.WriteLine("    Terminal shortfall {0} max {1:G9}",weightedShortfall,weightedMax);
             Check(shortfall==10&&weightedShortfall==0&&Math.Abs(weightedMax-.811758365)<1e-8,

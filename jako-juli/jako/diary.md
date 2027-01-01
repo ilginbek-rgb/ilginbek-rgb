@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · After the last impulse
+
+What happens to a signal already on its way when a recording ends? We continued [copies of the skin and joint circuits](biology.md#signals-still-on-their-way) without new receptor pulses. In five windows a relay fired after more than 3 ms even though no pulse arrived. We traced the energy, heat and water associated with the remaining signals separately from earlier debts.
+
 ## 1 January 2027 · One landing, one memory
 
 A landing could disappear from timing memory even with both birds still. [Six replays](research.md#when-a-landing-vanished-every-other-frame) traced the interruption to the head outline changing when the feet touched down. Keeping the separate surfaces removed a 4.64 px sideways jump. Each uninterrupted landing then contributed exactly once.

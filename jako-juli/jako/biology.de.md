@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Impulse auf dem Weg zur Synapse
+
+Angenommen, die Rezeptoren der Haut und der Beingelenke senden keine neuen Impulse mehr. Ein Impuls auf dem Weg zur Synapse kann noch ankommen. Selbst ohne weitere Ankünfte kann der verbleibende synaptische Strom eine Schaltzelle über die Schwelle bringen. Wir [kopierten die Kanäle](src/SkinSeries.cs) an 71 Zeitpunkten auf jedem von 20 simulierten Flügen. Bewegung und Messverlauf blieben unverändert.
+
+**Die ersten 3 ms.** Mit der festen Verzögerung im Modell kann der nächste neue Impuls frühestens im vierten Schritt eintreffen. Für 1.400 Zeitpunkte ließen sich die Kopien mit den [nachfolgenden Messungen](tests/SkinContinuationChecks.cs) vergleichen. Ankünfte, Freisetzungsgewichte und Impulse der Schaltzellen stimmten in allen 8.400 Vergleichen über zwei Füße und drei Zeitschritte überein. In 1.217 Zeitfenstern sendeten die Rezeptoren bereits neue Impulse. In einem gesonderten Paar von Messreihen führte ein geänderter Beinwinkel im vierten Schritt zu zwei zusätzlichen Ankünften. Die ersten drei Schritte blieben gleich.
+
+**Nach 3 ms.** Die Kopien liefen ohne neue Rezeptorimpulse weiter. Bei 213 von 1.420 Ausgangszuständen feuerte eine Schaltzelle nach Ablauf der Verzögerung, zuletzt nach 13 ms. In fünf davon kam während der gesamten Fortsetzung kein Impuls mehr an. Die Zeitfenster überlappen sich. Diese Rechnung beschreibt den Schaltkreis unter einer Annahme. Spätere Bewegungen lassen sich daraus nicht vorhersagen.
+
+**Energie, Wärme und Wasser.** Eine zweite Kopie verwarf die verbleibenden Signale, behielt aber beide Energiedefizite und die ausstehende Verdunstung bei. Die Tabelle zeigt mittlere Unterschiede über 20 Strecken. Die Energiezufuhr umfasst das vollständige Auffüllen der Speicher. Die Wärme- und Wasserbilanz endet nach 48 ms. Dann reicht der verbleibende Strom im Modell für keinen weiteren Impuls aus.
+
+| Flugzeit | Strecken mit Impuls der Schaltzelle nach 3 ms | Zusätzliche Zufuhr (J/kg) | Zusätzlich gespeicherte Wärme (J/kg) | Wasserdifferenz (mg/kg) |
+|---|---:|---:|---:|---:|
+| 0,25 s | 3 | 0,004000 | 0,003492 | +0,000246 |
+| 1,00 s | 0 | 0,003452 | 0,002566 | −0,000012 |
+| 1,75 s | 18 | 0,007905 | 0,006119 | +0,000095 |
+| 2,00 s | 1 | 0,010221 | 0,007666 | 0 |
+
+Bei der Zwei-Sekunden-Marke brauchten beide Füße auf allen Strecken bereits die volle Nachlieferung für die folgenden 48 ms. Die zusätzlichen Impulse verbrauchten Reserven. Wasserbildung und Verdunstung blieben in beiden Kopien gleich. Mit den angenommenen 75 % Wirkungsgrad, 0,125 mg/J Stoffwechselwasser und 0,1875 mg/J verzögertem Verlust ergäbe sich nach vollständiger Erholung und Verdunstung eine mittlere Wasserdifferenz von −0,000639 mg/kg.
+
+In dieser [Rechnung](tests/SkinContinuationChecks.cs) beginnt jeder Fuß mit 4 J/kg und kann zum Auffüllen 1 W/kg aufnehmen. Die angenommenen Kosten in J/kg betragen 0,001 pro ausgesendetem Impuls, 0,001 × (1 + Freisetzungsgewicht) pro Ankunft und 0,0005 pro Impuls der Schaltzelle. Die Zeitkonstante der Atemreaktion beträgt 40 ms. Pro mg verdunstetes Wasser rechnen wir mit 2 J.
+
+[Hörneuronen von Küken](https://pubmed.ncbi.nlm.nih.gov/20826669/) zeigen veränderliche Schwellen und nichtlineare Summation. Hier ist die Schwelle fest. [ATP-Verbrauch an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen andere Systeme. Verzögerungen und Kosten sind Modellannahmen. Die Rechnung läuft offline und ist für Graupapageien nicht kalibriert.
+
 ## Was ein Impuls freisetzt
 
 Gleiche Impulszahlen können unterschiedliche Mengen an synaptischer Freisetzung verbergen. In [200 Paaren mit bewegtem Ast](tests/SkinReleaseChecks.cs) berührte das Zehenpolster das Holz jeweils zum gleichen Zeitpunkt mit zwei unterschiedlichen Geschwindigkeiten. Bei 38 Paaren stimmten nach 250 ms die Zahlen der ausgesandten, eingetroffenen und weitergeleiteten Impulse überein. **Bei zehn dieser Paare unterschied sich die Freisetzung.** Wir hielten die letzte Überlappung eine weitere halbe Sekunde konstant. Die drei Anzahlen stimmten innerhalb aller 38 Paare weiterhin überein. Die Freisetzung unterschied sich jetzt bei 17 Paaren.

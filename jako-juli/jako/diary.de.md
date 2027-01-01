@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Nach dem letzten Impuls
+
+Was geschieht mit einem Impuls, der am Ende der Messung noch unterwegs ist? Wir ließen [Kopien der Haut- und Gelenkschaltkreise](biology.de.md#impulse-auf-dem-weg-zur-synapse) ohne neue Rezeptorimpulse weiterlaufen. In fünf Zeitfenstern feuerte eine Schaltzelle noch nach mehr als 3 ms, obwohl kein Impuls mehr eintraf. Wir erfassten den Einfluss dieser Signale auf Energie, Wärme und Wasser getrennt vom vorherigen Defizit.
+
 ## 1. Januar 2027 · Eine Landung, eine Erinnerung
 
 Eine Landung konnte dem Zeitgedächtnis entgehen, obwohl beide Vögel stillstanden. In [sechs Durchläufen](research.de.md#warum-bei-der-landung-jeder-zweite-kontakt-ausfiel) wechselte beim Aufsetzen die berechnete Kopfform. Mit getrennten Flächen verschwand der seitliche Sprung von 4,64 Pixeln. Jede ununterbrochene Landung zählte genau einmal.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Son atımdan sonra
+
+Ölçüm bittiğinde hâlâ yolda olan sinyallere ne oluyor? [Deri ve eklem devrelerinin kopyalarını](biology.tr.md#hâlâ-yolda-olan-sinyaller) yeni alıcı atımı olmadan çalıştırdık. Beş zaman aralığında sinir ucuna hiç atım ulaşmadığı hâlde 3 ms geçtikten sonra bir aktarma hücresi ateşlendi. Kalan sinyallerin enerji, ısı ve su üzerindeki etkisini önceki açığın etkisinden ayrı ölçtük.
+
 ## 1 Ocak 2027 · Bir iniş, bir anı
 
 İki kuş da sabitken konma bilgisi zamanlama belleğine ulaşmayabiliyordu. [Altı tekrarda](research.tr.md#konarken-her-iki-kareden-birinde-temas-neden-kesiliyordu) kesintiyi ayaklar dala değdiğinde değişen baş sınırına kadar izledik. Yüzeyleri ayrı tutunca 4,64 piksellik yana sıçrama kayboldu. Kesintisiz her iniş belleğe bir kez katkı yaptı.

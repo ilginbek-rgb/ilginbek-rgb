@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Hâlâ yolda olan sinyaller
+
+Deri ve bacak eklemlerindeki alıcıların yeni atım göndermeyi bıraktığını varsayalım. Yola çıkmış bir atım yine de sinir ucuna ulaşabilir. Hatta yolda hiç atım kalmadığında bile süren sinaptik akım bir aktarma hücresini ateşleme eşiğinin üzerine çıkarabilir. 20 yapay uçuşun her birinde 71 ayrı anda [duyu kanallarının kopyasını aldık](src/SkinSeries.cs). Hareket ve duyusal geçmiş değişmedi.
+
+**İlk 3 ms.** Modelde iletim süresi sabit. Yeni bir atım en erken dördüncü adımda ulaşabiliyor. 1.400 anda aldığımız kopyaları [sonraki ölçümlerle karşılaştırabildik](tests/SkinContinuationChecks.cs). İki ayak ve üç zaman adımı için yapılan 8.400 karşılaştırmanın tamamında varışlar, salım ağırlıkları ve aktarma hücrelerinin atımları uyuştu. Bu aralıkların 1.217’sinde alıcılar yeni atımlar da üretti. Ayrı bir karşılaştırmada bacak açısını ölçüm sınırında değiştirince dördüncü adımda iki ek atım ulaştı. İlk üç adım yine aynı kaldı.
+
+**3 ms sonrasında.** Kopyaları yeni alıcı atımı olmadan çalıştırdık. 1.420 başlangıç anının 213’ünde iletim süresi geçtikten sonra da bir aktarma hücresi ateşlendi. En geç atım 13 ms sonra geldi. Bu 213 örneğin beşinde devam süresince sinir ucuna tek bir atım bile ulaşmadı. İncelediğimiz aralıklar örtüşüyor. Bu hesap devrenin belirli bir varsayım altında nasıl çalıştığını gösteriyor. Sonraki hareketleri öngörmüyor.
+
+**Enerji, ısı ve su.** İkinci kopyada kalan sinyalleri çıkardık. İki ayağın enerji açığı ve bekleyen buharlaşma aynı kaldı. Tablo 20 rotadaki ortalama farkları gösteriyor. Enerji girdisi depoların tamamen dolmasına kadar gereken miktarı kapsıyor. Isı ve su hesabı ise 48 ms sonunda bitiyor. Bu süre sonunda modelde kalan akım yeni bir atım üretmeye yetmiyor.
+
+| Uçuşta geçen süre | 3 ms sonrasında aktarma hücresi ateşlenen rota sayısı | Ek enerji girdisi (J/kg) | Ek depolanan ısı (J/kg) | Su farkı (mg/kg) |
+|---|---:|---:|---:|---:|
+| 0,25 sn | 3 | 0,004000 | 0,003492 | +0,000246 |
+| 1,00 sn | 0 | 0,003452 | 0,002566 | −0,000012 |
+| 1,75 sn | 18 | 0,007905 | 0,006119 | +0,000095 |
+| 2,00 sn | 1 | 0,010221 | 0,007666 | 0 |
+
+İkinci saniyede tüm rotalarda iki ayağın da önceki enerji açığı, izleyen 48 ms boyunca yenileme kapasitesinin tamamını kullanıyordu. Ek atımlar depolardan enerji çekti. İki kopyada su üretimi ve buharlaşma aynı kaldı. %75 verim, 0,125 mg/J metabolik su ve 0,1875 mg/J gecikmeli kayıp varsayımlarıyla depolar dolup buharlaşma tamamlandığında ortalama su farkı −0,000639 mg/kg olurdu.
+
+Bu [hesapta](tests/SkinContinuationChecks.cs) her ayağın başlangıç rezervi 4 J/kg, yenileme için alabileceği güç 1 W/kg. J/kg cinsinden maliyetler her çıkış için 0,001, her varış için 0,001 × (1 + salım ağırlığı), aktarma hücresinin her atımı için 0,0005. Solunum yanıtının zaman sabitini 40 ms, buharlaşmayla kaybedilen ısıyı 2 J/mg kabul ettik.
+
+[Civcivlerin işitme nöronlarında](https://pubmed.ncbi.nlm.nih.gov/20826669/) eşik değişebiliyor ve sinyaller doğrusal olmayan biçimde birleşiyor. Buradaki modelde eşik sabit. [Sinapsların ATP tüketimi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı sistemlere ait bulgular. Süreler ve maliyetler sayısal varsayım. Bu çevrimdışı hesap Afrika grisi ölçümleriyle kalibre edilmedi.
+
 ## Bir atım ne kadar salıma yol açıyor?
 
 Aynı sayıda sinir atımı farklı miktarlarda sinaptik salıma yol açabilir. [Hareketli dalın kullanıldığı 200 yaklaşma çiftinde](tests/SkinReleaseChecks.cs) parmak yastığı dala aynı anda iki farklı hızla değdi. 250 ms sonunda 38 çiftte çıkan, ulaşan ve aktarılan atım sayıları eşitti. **Bunların 10’unda salım miktarları farklıydı.** Son temas derinliğini yarım saniye daha koruduk. Üç sayı da 38 çiftin her birinde eşit kaldı. Salım miktarı bu kez 17 çiftte farklıydı.

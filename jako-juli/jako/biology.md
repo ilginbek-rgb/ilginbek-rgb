@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Signals still on their way
+
+Suppose the skin and leg receptors stop sending new pulses. An impulse already on the way can still reach a terminal. Even when the queue is empty, the remaining synaptic current can push a relay cell over threshold. We [copied the channels](src/SkinSeries.cs) at 71 points on each of 20 simulated flights, leaving the original motion and sensory history intact.
+
+**The first 3 ms.** With the model’s fixed delay, a new pulse can first arrive on tick four. For 1,400 snapshots we could [compare the copy with subsequent observations](tests/SkinContinuationChecks.cs). Arrivals, release weights and relay spikes agreed in all 8,400 comparisons across two feet and three ticks, including 1,217 windows with new receptor pulses. In a separate pair of traces, changing the leg angle at the boundary produced two extra arrivals on tick four. The first three ticks still agreed.
+
+**Beyond 3 ms.** We continued the copies without new receptor pulses. In 213 of 1,420 snapshots a relay fired after the delay, as late as 13 ms. Five of those had no arrivals at all during the continuation. These windows overlap. They describe the circuit under one assumption and cannot predict later movements.
+
+**Energy, heat and water.** We compared each copy with a second copy that discarded pending signals but retained both energy deficits and the same delayed evaporation. The table shows differences averaged over 20 routes. Input includes eventual replenishment. Heat and water stop at 48 ms, when the model’s remaining current is too weak to produce further spikes.
+
+| Time in flight | Routes with a relay after 3 ms | Extra input (J/kg) | Extra stored heat (J/kg) | Water difference (mg/kg) |
+|---|---:|---:|---:|---:|
+| 0.25 s | 3 | 0.004000 | 0.003492 | +0.000246 |
+| 1.00 s | 0 | 0.003452 | 0.002566 | −0.000012 |
+| 1.75 s | 18 | 0.007905 | 0.006119 | +0.000095 |
+| 2.00 s | 1 | 0.010221 | 0.007666 | 0 |
+
+At two seconds both feet already needed the entire 48 ms replenishment capacity on every route. The extra pulses drew on reserves while water production and evaporation stayed identical in both copies. With the assumed 75% efficiency, 0.125 mg/J of metabolic water and 0.1875 mg/J of delayed loss, the mean water difference after full repayment and evaporation would be −0.000639 mg/kg.
+
+In this [calculation](tests/SkinContinuationChecks.cs) each foot starts with 4 J/kg and can draw 1 W/kg for replenishment. The assumed charge in J/kg is 0.001 per emission, 0.001 × (1 + release weight) per arrival and 0.0005 per relay spike. The respiratory response has a 40 ms time constant. We use 2 J/mg of evaporated water.
+
+[Chick auditory neurons](https://pubmed.ncbi.nlm.nih.gov/20826669/) show dynamic thresholds and nonlinear integration. This simpler model uses a fixed threshold. [Synaptic ATP use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different systems. The delays and costs here are numerical assumptions. The calculation runs offline and has no African grey calibration.
+
 ## What each pulse releases
 
 Two identical counts of nerve impulses can hide different amounts of synaptic release. In [200 pairs of moving branch approaches](tests/SkinReleaseChecks.cs), the pad first touched the wood at the same instant at two different speeds. In 38 pairs the counts of emissions, arrivals and relay pulses matched at 250 ms. **Release differed in 10 of those pairs.** We held the final overlap for another half second. The three counts still matched within all 38 pairs, yet release differed in 17.

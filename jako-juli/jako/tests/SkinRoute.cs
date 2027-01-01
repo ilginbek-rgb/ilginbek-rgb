@@ -28,12 +28,14 @@ namespace Tunek
                 weighted=SkinAccount(pads,left,right,8,.001);
                 weightedBlocks=SkinAccount(pads,left,right,8,.001);
             }
-            internal void Measure(int frame,double now){
+            internal void Measure(int frame,double now,SkinTailStudy tails){
                 if(frame<10)return;
                 var current=frames.Read(now);
                 var w=weighted.Read(now);
-                if(current==null||!NearToe(current.Body.Seconds,.025*frame))
+                var copy=weighted.IfEmissionsStop(now);
+                if(current==null||copy==null||!NearToe(current.Body.Seconds,.025*frame))
                     throw new Exception("Skin route alignment");
+                tails.Measure(frame,pads,left,right,w,copy);
                 if(frame%10!=0)return;
                 SameSkinAccount(current,blocks.Read(now));
                 SameSkinAccount(w,weightedBlocks.Read(now));

@@ -61,6 +61,77 @@ namespace Tunek
                 last=pads.ElapsedMs;through=end;
                 return snapshot=next;
             }
+
+            // Only downstream events are already determined. In particular
+            // the next sensor emissions and their cost are still unknown.
+            internal struct Delivery {
+                internal int Arrivals,RelayPulses;
+                internal double Release;
+            }
+            internal sealed class Continuation {
+                readonly Delivery[] due;
+                internal readonly FootBalance AtDelay,AtLimit,WithoutTransmission;
+                internal readonly int LastRelayMs;
+                internal Continuation(Delivery[] due,FootBalance delay,FootBalance limit,FootBalance control,int lastRelay){
+                    this.due=due;AtDelay=delay;AtLimit=limit;WithoutTransmission=control;LastRelayMs=lastRelay;
+                }
+                internal Delivery Queued(int foot,int aheadMs){
+                    if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+                    if(aheadMs<1||aheadMs>PlantarAfferents.DelayMs)throw new ArgumentOutOfRangeException("aheadMs");
+                    return due[2*(aheadMs-1)+foot];
+                }
+            }
+
+            // Offline comparison at the last successful read. Copy the full
+            // membranes, queues and terminal deficits. Zero receptor drive
+            // suppresses new emissions. It does not simulate lifting a foot.
+            internal Continuation IfEmissionsStop(double now){
+                if(snapshot==null||last!=pads.ElapsedMs||Read(now)==null)return null;
+                int count=GripMemory.Pads+(left==null?0:2);
+                var channels=new StretchChannel[2*count];
+                for(int side=0;side<2;side++){
+                    for(int i=0;i<GripMemory.Pads;i++)
+                        channels[side*count+i]=pads.Read(side*GripMemory.Pads+i);
+                    if(left==null)continue;
+                    var leg=side==0?left:right;
+                    channels[side*count+GripMemory.Pads]=leg.Opening;
+                    channels[side*count+GripMemory.Pads+1]=leg.Closing;
+                }
+                int lastRelay=0;
+                var due=new Delivery[2*PlantarAfferents.DelayMs];
+                Func<long,int,PlantarAfferents.ReleaseWindow> advance=(tick,foot)=>{
+                    var w=new PlantarAfferents.ReleaseWindow();
+                    for(int i=foot*count;i<(foot+1)*count;i++){
+                        long received=channels[i].Received,relayed=channels[i].Relayed;
+                        w.Sum+=channels[i].Advance(0,tick);
+                        w.Arrivals+=(int)(channels[i].Received-received);
+                        w.RelayPulses+=(int)(channels[i].Relayed-relayed);
+                    }
+                    int ahead=(int)(tick-through);
+                    if(ahead<=PlantarAfferents.DelayMs)due[2*(ahead-1)+foot]=new Delivery{
+                        Arrivals=w.Arrivals,RelayPulses=w.RelayPulses,Release=w.Sum};
+                    if(w.RelayPulses>0)lastRelay=ahead;
+                    return w;
+                };
+                // New emissions cannot reach the relay during the first
+                // delay. Only downstream events are fixed over those ticks.
+                long edge=checked(through+PlantarAfferents.DelayMs);
+                var queued=AdvanceFootEvents(through,edge,snapshot,other,baseline,energy,water,emit,arrival,relay,
+                    total,0,null,respiratory,release,advance);
+                if(queued==null)return null;
+                // Each relay also has three terminals of at most unit
+                // release, so the same decay bound applies as in FootTail.
+                long end=checked(through+PlantarAfferents.FootTail.QuietLimitMs);
+                var quiet=AdvanceFootEvents(edge,end,queued,other,baseline,energy,water,emit,arrival,relay,
+                    total,0,null,respiratory,release,advance);
+                if(quiet==null)return null;
+                // Removing even the pending traffic is an artificial
+                // comparison. Preserve both debts, delayed evaporation
+                // and the same background fluxes over the full interval.
+                var control=AdvanceFootEvents(through,end,snapshot,other,baseline,energy,water,emit,arrival,relay,
+                    total,0,null,respiratory,release,(tick,foot)=>default(PlantarAfferents.ReleaseWindow));
+                return new Continuation(due,queued,quiet,control,lastRelay);
+            }
         }
     }
 }
