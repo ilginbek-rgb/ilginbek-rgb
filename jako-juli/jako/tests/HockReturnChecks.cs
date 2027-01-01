@@ -1,0 +1,171 @@
+using System;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static HockReturn.Trial ReturnExample(HockReturn m,int left,int right,double share,params double[] cadence){
+            var a=new HockAfferents();var b=new HockAfferents();
+            double now=0;int index=0;
+            long prior=m.Examples;
+            m.Interrupt();
+            foreach(double end in new[]{0,.25,.5,.55,.575}){
+                do{
+                    if(now<end)now=Math.Min(end,now+cadence[index++%cadence.Length]);
+                    a.Observe(now,Math.PI*(90+(now<.25?0:left))/180);
+                    b.Observe(now,Math.PI*(90+(now<.25?0:right))/180);
+                    double weight=now>=.25&&now<.55?0:1;
+                    // A provisional observation can be replaced. Only the
+                    // final snapshot at a given timestamp survives.
+                    m.Observe(now,a,b,1,1,0);
+                    for(int copy=0;copy<3;copy++)m.Observe(now,a,b,1,weight*share,weight*(1-share));
+                    if(now<=.55&&m.Examples!=prior)throw new Exception("Premature credit");
+                }while(now<end);
+            }
+            var t=m.Latest.Value;
+            if(m.Examples!=prior+1||t.Prior!=prior||t.Issued!=.5||t.At!=.55||Math.Abs(t.Observed-share)>1e-10)
+                throw new Exception("Episode timing");
+            return t;
+        }
+        static void HockReturnChecks(){
+            // Recompute the weighted regression directly from the history
+            // before each outcome, independently of the online update.
+            foreach(int mapping in new[]{1,-1})foreach(int sign in new[]{1,-1}){
+                var m=new HockReturn();
+                for(int n=0;n<=64;n++){
+                    int side=n==64?sign:n%2==0?1:-1;
+                    double answer=.5+mapping*side*(n==64?.24:.16);
+                    var t=ReturnExample(m,side*(n==64?8:10),n==64?-8*side:0,answer,.025);
+                    double mass=0,x=0,y=0,xx=0,xy=0;
+                    for(int i=0;i<n;i++){
+                        double w=Math.Pow(.95,n-1-i),cue=i%2==0?4:-4,observed=.5+mapping*.04*cue;
+                        mass+=w;x+=w*cue;y+=w*observed;xx+=w*cue*cue;xy+=w*cue*observed;
+                    }
+                    double mean=mass==0?.5:y/mass;
+                    double slope=mass==0?0:(xy-x*mean)/(1+xx-x*x/mass);
+                    double expected=mass==0?.5:mean+slope*(t.Contrast-x/mass);
+                    if(t.Contrast!=side*(n==64?6:4)||Math.Abs(t.Average-mean)>1e-10||
+                        Math.Abs(t.Prediction-expected)>1e-10||t.Varied!=(n>=2))
+                        throw new Exception("Return forecast changed with outcome or fit");
+                    if(n==64){
+                        double error=Math.Abs(t.Prediction-answer);
+                        double reversed=Math.Abs(t.Prediction-(1-answer));
+                        if(!(error<.001&&reversed>.479&&Math.Abs(t.Average-answer)>.23)||
+                            !CareReading.ReturnLine(m,.6).Contains("64 önceki")||CareReading.ReturnLine(m,31)!="")
+                            throw new Exception("Transfer or reversed association");
+                        Console.WriteLine("    Joint transfer {0} x{1} · average {2:F6} · fit {3:F6} · reversed {4:F6}",
+                            mapping,sign,Math.Abs(t.Average-answer),error,reversed);
+                        break;
+                    }
+                }
+                m.Clear();
+                if(m.Examples!=0||m.Latest.HasValue)throw new Exception("Session reset");
+            }
+            Check(true,"64 örnekten sonra ilk çift bacak örüntüsü geçmiş ilişkiyi kullanıyor. İlişki tersine dönünce hata büyüyor");
+            foreach(int mapping in new[]{1,-1}){
+                var m=new HockReturn();
+                for(int n=0;n<100;n++){
+                    int side=n%2==0?1:-1;
+                    double answer=.5+mapping*side*(n<64?.16:-.16);
+                    var t=ReturnExample(m,side*10,0,answer,.025);
+                    if(n<64)continue;
+                    bool closer=Math.Abs(t.Prediction-answer)<Math.Abs(t.Average-answer);
+                    if(closer!=(n>=78))throw new Exception("Recovery after a reversed relationship");
+                }
+            }
+            Check(true,"İki yönde de ilişki değişince ilk 14 dönüşte geçmiş ortalama, sonraki 22 dönüşte eklem sinyalli tahmin daha yakın");
+            ReturnClockChecks();
+            ReturnFlightChecks();
+        }
+        static void ReturnClockChecks(){
+            var m=new HockReturn();
+            foreach(var cadence in new[]{new[]{.001},new[]{.125},new[]{.0047,.023,.0326,.0715}}){
+                var t=ReturnExample(m,10,0,.7,cadence);
+                if(t.Contrast!=4||t.Varied||t.Prior>0&&(Math.Abs(t.Prediction-.7)>1e-10||
+                    !CareReading.ReturnLine(m,.6).Contains("çeşitlilik yok")))
+                    throw new Exception("Frame count or constant cue");
+            }
+            for(int fail=0;fail<7;fail++){
+                m.Interrupt();
+                var a=new HockAfferents();var b=new HockAfferents();
+                for(int i=0;i<=24;i++){
+                    double now=i*.025;
+                    if(fail==0&&i>=16&&i<=21)continue;
+                    if(fail==1&&i==21)a.Clear();
+                    if(fail==2&&i==21)b.Clear();
+                    if(fail==3&&i==23)m.Interrupt();
+                    a.Observe(now,Math.PI*.5);b.Observe(now,Math.PI*.5);
+                    double weight=(fail!=4&&i<10||i>=22)?1:0;
+                    if(fail==5&&i==22)weight=double.NaN;
+                    m.Observe(now,a,b,fail==6&&i>=22?2:1,weight,0);
+                }
+                if(m.Examples!=3||m.Latest.HasValue)throw new Exception("Interrupted return learned");
+            }
+            var l=new HockAfferents();var r=new HockAfferents();
+            m.Interrupt();
+            foreach(double t in new[]{0,.125,.25,.35,.45,.499,.525,.55,.6}){
+                l.Observe(t,t<.499?Math.PI*.5:Math.PI*110/180);r.Observe(t,Math.PI*.5);
+                m.Observe(t,l,r,2,t<.25||t>=.55?1:0,0);
+                if(t==.525&&(l.Opening.Relayed-l.Closing.Relayed!=2||m.Forecast.Value.Contrast!=0))
+                    throw new Exception("Included two relay pulses after the boundary");
+            }
+            var late=m.Latest.Value;
+            Check(late.Boundary==.5&&late.Issued==.525&&late.Contrast==0&&m.Examples==4,
+                "Tek basınç dönüşü bir örnek. Geç gelen ölçüm, tekrar ve boşluk yeni örnek üretmiyor");
+        }
+        // Check the observer against the first positive raw sample after
+        // unloading. The motor is free to land on either foot or both.
+        static void VerifyReturn(HockReturn.Trial t,double[] shares,int stride,double start){
+            int empty=0;
+            for(int i=0;i<shares.Length;i+=stride){
+                if(shares[i]<0){empty++;continue;}
+                if((empty-1)*stride>=10){
+                    if(Math.Abs(t.At-start-i*.025)>1e-8||Math.Abs(t.At-t.LastUnloaded-stride*.025)>1e-8||
+                        Math.Abs(t.Observed-shares[i])>1e-10||t.Issued>t.LastUnloaded)
+                        throw new Exception("Wrong pressure sample or late forecast");
+                    return;
+                }
+                empty=0;
+            }
+            throw new Exception("No measured return");
+        }
+        static void ReturnFlightChecks(){
+            var scene=new AviaryScene();var b=Fresh();var full=b.Attention.ReturningLoad;
+            var sparse=new HockReturn();var joints=new[]{new HockAfferents(),new HockAfferents()};
+            int n=0,leftOnly=0;double minimum=1,maximum=0;
+            var sites=(Place[])Enum.GetValues(typeof(Place));
+            foreach(var from in sites)foreach(var to in sites)if(from!=to){
+                double start=200+3*n;
+                b.Station=from;b.Target=to;b.Duration=2;b.Elapsed=0;b.Time=start;b.Fraction=0;
+                b.Action=Act.Ucuyor;b.Mind.Travel.Motor.Launch(b);
+                var seed=b.Seed;var decision=b.Mind.Intention;
+                var shares=new double[81];
+                for(int i=0;i<=80;i++){
+                    PoseAt(b,i/80.0);b.Time+=3*n;
+                    scene.Pose(b);scene.SenseFeathers(b);
+                    var soles=b.Attention.Soles;double a=0,z=0;
+                    if(!soles.Current(b.ObservationTime))throw new Exception("No sole observation");
+                    for(int pad=0;pad<3;pad++)for(int digit=0;digit<4;digit++){
+                        a+=soles.Signal(0,digit,pad);z+=soles.Signal(1,digit,pad);
+                    }
+                    shares[i]=soles.BearingDigits(0)+soles.BearingDigits(1)>0?a/(a+z):-1;
+                    if(i%4!=0)continue;
+                    // Decimate the same observations. Never rerun or alter
+                    // the motion with a different integration interval.
+                    for(int j=0;j<2;j++)joints[j].Observe(b.ObservationTime,b.Attention.Hocks[j].Radians);
+                    sparse.Observe(b.ObservationTime,joints,b.Attention.Soles);
+                }
+                var t=full.Latest.Value;var u=sparse.Latest.Value;
+                VerifyReturn(t,shares,1,start);VerifyReturn(u,shares,4,start);
+                if(t.Observed==1)leftOnly++;
+                if(t.Prior!=n||u.Prior!=n||
+                    b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||b.Target!=to)
+                    throw new Exception("Motor or sampling effect");
+                minimum=Math.Min(minimum,u.Observed);maximum=Math.Max(maximum,u.Observed);n++;
+            }
+            Console.WriteLine("    Same flight frames · 40 Hz left only {0}/20 · 10 Hz left {1:F7} to {2:F7}",leftOnly,minimum,maximum);
+            Check(n==20&&full.Examples==n&&sparse.Examples==n,
+                "20 yapay uçuşta iki ölçüm sıklığında da ilk basınç payı ham okumayla eşleşiyor ve bir kez öğreniliyor");
+        }
+    }
+}

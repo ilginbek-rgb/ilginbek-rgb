@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yükü önce hangi ayak alıyor?
+
+[Uçuş modeli](src/BirdMotion.cs#L482-L514) sol ayağa daha erken temas zamanı veriyor. [İki temas zamanı](src/FlightMotor.cs#L127-L128) uçuş süresinin %86,5 ve %88,7’sine denk geliyor. İki saniyelik bir uçuşta aralarında **44 ms** var. Bunu, ilk basınç ölçümünde sol ayağın payını önceki eklem sinyallerinden tahmin edip edemeyeceğimizi araştırırken bulduk.
+
+Beş yerel konum arasındaki [20 yönlü rotanın](tests/HockReturnChecks.cs) her birini bir kez işledik. Bir gözlemci her kareyi, öteki **aynı hareketin** her dört karesinden birini aldı. İki ölçümü de uçuşun ilk karesinde başlattık.
+
+| Örnekleme | Uçuş başlangıcından yükün ilk ölçüldüğü dönüşe kadar | Sol ayağın payı | Rota başına örnek |
+|---|---:|---:|---:|
+| 40 Hz | 1,750 sn | Her seferinde %100 | 1 |
+| 10 Hz | 1,800 sn | %96,98–97,94 | 1 |
+
+40 Hz’de ilk örnekten sonra geçmiş ortalama her sonucu tek başına doğru tahmin etti. 10 Hz’deki ilk ölçümde ikinci ayak da yük almaya başlamıştı. Bu sonuçlardan öğrenilmiş bir ayak tercihi veya Juli’nin yanına inişle ilgili bir sonuç çıkaramayız. [*Forpus coelestis* türünün inişlerini inceleyen çalışmada](https://pubmed.ncbi.nlm.nih.gov/31385573/) hareket ve kuvvetler ayrı ölçüldü. Bu çalışma Afrika grileri için böyle bir sıra veya süre vermiyor.
+
+**Modelin öğrendiği ilişki** ölçülen yük kalktığında [iki bacaktaki](biology.tr.md#uçuşta-bacaktan-gelen-sinyal) aktarma hücrelerinin atımlarına dayanıyor. [Oturum belleği](src/HockReturn.cs) yük ölçülmeden geçen her 250 ms sonunda tahminini yeniliyor. Soldaki açılma ve kapanma atımlarının farkından sağdaki farkı çıkarıyor. Ölçüm gecikse de zaman sınırından sonraki atımlar tahmine katılmıyor. Yük dönmeden önceki son tahmin yalnızca bir kez değerlendiriliyor. Daha sonraki geçerli kare sonucu kesinleştiriyor. Ölçüm eksikse dizi kesiliyor.
+
+[Panel](src/CareReading.cs) aynı geçmişten hesaplanan ağırlıklı ortalamayla doğrusal tahmini karşılaştırıyor. Her doğrulanmış örnekte önceki ağırlığın %95’i korunuyor. Eğim için bir birimlik düzenleme katsayısı kullanılıyor. Sinyal veya sonuç yeterince çeşitlenmediyse panel bunu belirtiyor. Bu hesap hareket komutu vermiyor.
+
+**Yeni bir örneğe aktarım.** *The Alex Studies* ve [Pepperberg ile Brezinsky’nin çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) aktarım sorusundan hareketle ayrı bir deneme yaptık. İlk 64 yapay örnekte bir eklem 90°’den ±10° değişti, diğeri sabit kaldı. Sol ayağın payı sırayla %34 ve %66 oldu. İlk kez gösterdiğimiz yeni çiftte iki eklem zıt yönlerde 8’er derece değişti. Pay %26 veya %74 oldu. İki eşlemeyi de her iki yönde denedik.
+
+Geçmiş ortalamanın hatası 23,59–24,41 yüzde puandı. Kurduğumuz ilişki korunduğunda eklem sinyalleriyle hata yaklaşık 0,08 puan, tersine döndüğünde **47,92 puan** oldu. İlk hareketleri koruyup ilişkiyi tersine çevirdiğimiz ayrı denemede ilk 14 dönüşte ortalama, sonraki 22 dönüşte eklem sinyalli tahmin daha yakındı. Bu sayılar kurduğumuz öğrenme örneğine özgü.
+
 ## Tırnakların kabuğa değdiği yer
 
 Gövde yana kaydığında iki ayak da dal düzmüş gibi onunla birlikte taşınıyordu. Dalın kıvrıldığı yerde tırnaklar ahşabın içine girebiliyordu. [Yeni hesap](src/ShiftedSoles.cs) Jako kendi dalında dururken kalçaların kayma sonrasındaki konumunu ve her ayağın yatay yerini koruyor. Her ayağı ayrı ayrı o noktadaki yüksekliğe, derinliğe ve dalın yarıçapına uyduruyor.

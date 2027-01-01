@@ -12,10 +12,12 @@ namespace Tunek
         const int Window=PlantarAfferents.WindowMs;
         static readonly double Adapt=1-Math.Exp(-Step/.060);
         readonly HeatWaterBalance.SignalTotals[] history=new HeatWaterBalance.SignalTotals[Window+1];
+        readonly long[] contrast=new long[Window+1];
         StretchChannel opening,closing;
         double origin,at=double.NaN,reference;
         internal double Radians {get;private set;}
         internal long ElapsedMs {get;private set;}
+        internal long Generation {get;private set;}
         internal StretchChannel Opening {get{return opening;}}
         internal StretchChannel Closing {get{return closing;}}
 
@@ -39,7 +41,7 @@ namespace Tunek
             opening=closing=new StretchChannel();
             Radians=reference=0;ElapsedMs=0;at=double.NaN;
             // Every other prefix will be overwritten before it can be read.
-            history[0]=new HeatWaterBalance.SignalTotals();
+            history[0]=new HeatWaterBalance.SignalTotals();contrast[0]=0;Generation++;
         }
         internal void Observe(double now,double? angle){
             if(!SensoryTrace.Finite(now)||!(angle>=0&&angle<=Math.PI)){Clear();return;}
@@ -56,6 +58,7 @@ namespace Tunek
                     ElapsedMs++;
                     opening.Advance(StaticGain*position+change,ElapsedMs);
                     closing.Advance(StaticGain*(1-position)-change,ElapsedMs);
+                    contrast[ElapsedMs%contrast.Length]=opening.Relayed-closing.Relayed;
                     history[ElapsedMs%history.Length]=new HeatWaterBalance.SignalTotals{
                         Emissions=opening.Sent+closing.Sent,Arrivals=opening.Received+closing.Received,
                         Relays=opening.Relayed+closing.Relayed};
@@ -64,6 +67,16 @@ namespace Tunek
             at=now;Radians=angle.Value;
             if(now==origin)reference=Radians/Math.PI;
         }
+        // Prefix through the last completed tick at a known boundary.
+        // Never include later pulses from the packet that crossed it.
+        internal long? ContrastAt(double now,double boundary){
+            if(!Current(now)||now!=at||boundary<origin-SensoryTrace.TimeTolerance||
+                !(boundary<=now+SensoryTrace.TimeTolerance))return null;
+            long tick=(long)Math.Floor((boundary-origin+SensoryTrace.TimeTolerance)/Step);
+            if(tick<0||tick<ElapsedMs-Window||tick>ElapsedMs)return null;
+            return contrast[tick%contrast.Length];
+        }
+        internal bool AtAnchor(double now){return now==at&&Current(now);}
         internal bool CompleteAt(double now){
             return Current(now)&&ElapsedMs>=Window&&now-at<=SensoryTrace.TimeTolerance&&
                 Math.Abs(now-origin-ElapsedMs*Step)<=SensoryTrace.TimeTolerance;

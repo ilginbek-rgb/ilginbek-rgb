@@ -33,6 +33,7 @@ namespace Tunek
             NeckClearanceChecks();
             NeckAfferentChecks();
             HockAfferentChecks();
+            HockReturnChecks();
             BarkReachChecks();
             BarkPlacementChecks();
             LegProjectionChecks();

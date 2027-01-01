@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which foot takes the first load?
+
+The [flight model](src/BirdMotion.cs#L482-L514) assigns the left foot the earlier contact phase. The [two phases](src/FlightMotor.cs#L127-L128) are 86.5% and 88.7% of the flight. On a two-second path the gap is **44 ms**. We found this while asking whether the preceding leg signals could predict the left foot’s share of pressure at the first positive reading.
+
+We ran [all 20 directed routes](tests/HockReturnChecks.cs) between five local stations once each. One observer saw every frame. The other saw every fourth frame of the **same motion**. Both clocks started at flight phase zero.
+
+| Sampling | First return of load, timed from flight start | Left share | Examples per route |
+|---|---:|---:|---:|
+| 40 Hz | 1.750 s | 100% in every case | 1 |
+| 10 Hz | 1.800 s | 96.98–97.94% | 1 |
+
+At 40 Hz the average alone predicted every outcome after the first. The later reading at 10 Hz already included pressure on the second foot. These runs give no evidence of a learned preference or of what happens beside Juli. [Pacific parrotlet landing experiments](https://pubmed.ncbi.nlm.nih.gov/31385573/) measured motion and forces separately. They do not establish this order or interval for African greys.
+
+**What learns.** After a measured load disappears, the [session memory](src/HockReturn.cs) compares opening and closing relay counts from the [two legs](biology.md#a-leg-signal-in-flight). Every completed 250 ms without measured pressure supplies a new forecast. The cue is the left opening count minus closing count, less the corresponding difference on the right. A late frame can deliver a forecast but cannot add pulses beyond its boundary. Only the last forecast issued before pressure returns can earn one update. A later valid frame confirms the outcome. Missing measurements interrupt the episode.
+
+The [panel](src/CareReading.cs) compares a weighted mean with a linear fit using the same history. Each confirmed example retains 95% of the previous weight. The slope has a unit ridge penalty. When the signal or outcome lacks variation, the panel flags the limitation. This calculation sends no movement command.
+
+**A separate transfer check.** Following the question of transfer in *The Alex Studies* and [Pepperberg and Brezinsky’s study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we reserved a new combination for the first forecast after 64 synthetic examples. Initially one joint changed by ±10° from 90° and the other stayed still. The left share alternated between 34% and 66%. In the new pair both joints changed by 8° in opposite directions, with shares of 26% or 74%. We tried both assignments and both signs.
+
+The average missed by 23.59–24.41 percentage points. The joint forecast missed by about 0.08 points when the constructed relationship held and **47.92 points** when reversed. In a separate reversal using the original movements, the mean was closer for 14 returns and the joint forecast for the following 22. These are properties of a constructed learning problem.
+
 ## Where the claws meet the bark
 
 Moving the whole bird sideways carried the feet along as if the branch were straight. A bend could put the tips of the claws inside the wood. The [standing pose](src/ShiftedSoles.cs) now keeps the displaced hips and the sideways position of each foot. It fits each foot to the local height, depth and radius of the home branch.

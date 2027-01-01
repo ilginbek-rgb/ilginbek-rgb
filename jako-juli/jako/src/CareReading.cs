@@ -134,6 +134,7 @@ namespace Tunek
             if(fresh&&!b.Paused&&b.Vitals.Alive){
                 r.FootDetail+=NeckLine(b.Attention.Neck,t);
                 for(int i=0;i<2;i++)r.FootDetail+=HockLine(b.Attention.Hocks[i],t,i);
+                r.FootDetail+=ReturnLine(b.Attention.ReturningLoad,t);
                 var correction=b.Room.RecentRailShift(t);
                 if(correction.HasValue){
                     r.FootDetail+=RailShiftLine(correction.Value,t);
@@ -469,6 +470,18 @@ namespace Tunek
             if(pair.TissueError.HasValue&&pair.ReferenceError.HasValue)line+=string.Format(Tr,
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
+        }
+        internal static string ReturnLine(HockReturn memory,double now){
+            var trial=memory.Latest;
+            if(!trial.HasValue||!(now>=trial.Value.At&&now-trial.Value.At<=30))return "";
+            var t=trial.Value;
+            string line=string.Format(Tr,"\nYükün geri döndüğü ilk ölçüm · {0:0.00} sn önce, sol ayağın payı %{1:0.0}."+
+                " Son yüksüz ölçümle arasında {2:0.#} ms var.",now-t.At,100*t.Observed,1000*(t.At-t.LastUnloaded));
+            if(t.Prior==0)return line+" Karşılaştırma için ilk örnek.";
+            if(!t.Varied)return line+" Önceki örneklerde eklem sinyallerinin katkısını ayırt edecek çeşitlilik yok.";
+            return line+string.Format(Tr," {0} önceki örnekle {1:0.#} ms önceki tahmin · "+
+                "eklem sinyalleriyle %{2:0.0}, geçmiş ortalamayla %{3:0.0}.",
+                t.Prior,1000*(t.At-t.Issued),100*t.Prediction,100*t.Average);
         }
         internal static string HockLine(HockAfferents joint,double now,int side){
             if(!joint.Current(now))return "";

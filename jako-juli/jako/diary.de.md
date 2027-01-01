@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Richtig geraten aus dem falschen Grund
+
+Können Gelenksignale die erste Belastung nach dem Flug vorhersagen? Nach einem Beispiel lag schon der Mittelwert immer richtig. [Zwanzig simulierte Strecken](research.de.md#welcher-fuß-trägt-zuerst-gewicht) zeigten den Grund. Bei zwei Sekunden Flugzeit gibt das Modell dem linken Fuß 44 ms Vorsprung. Wenn wir nur jedes vierte Bild auswerteten, änderte sich der gemessene Anteil. Die Zahl der Lernbeispiele blieb gleich.
+
 ## 1. Januar 2027 · Wenn die Zehen kein Gewicht tragen
 
 Bei zwei simulierten Flügen [lieferten beide Beine weiter Signale](biology.de.md#ein-beinsignal-im-flug). Der neue Schaltkreis erfasst die Beugung jedes Beins unabhängig vom Druck unter den Zehen. In einer separaten Rechnung endeten zwei Durchläufe mit derselben Energie- und Wasserbilanz. Je nach Zeitpunkt der Impulse erreichte die gespeicherte Wärme unterwegs unterschiedliche Höchstwerte.

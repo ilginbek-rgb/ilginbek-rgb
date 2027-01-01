@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welcher Fuß trägt zuerst Gewicht?
+
+Das [Flugmodell](src/BirdMotion.cs#L482-L514) weist dem linken Fuß den früheren Kontakt zu. Die [beiden Zeitpunkte](src/FlightMotor.cs#L127-L128) liegen bei 86,5 und 88,7 Prozent der Flugdauer. Bei zwei Sekunden Flugzeit beträgt der Abstand **44 ms**. Das fiel uns auf, als wir den Druckanteil des linken Fußes bei der ersten positiven Messung aus den vorherigen Beinsignalen vorhersagen wollten.
+
+Wir berechneten [alle 20 gerichteten Strecken](tests/HockReturnChecks.cs) zwischen fünf lokalen Positionen jeweils einmal. Ein Beobachter erhielt jedes Bild, der zweite jedes vierte Bild **derselben Bewegung**. Beide Uhren starteten bei Flugphase null.
+
+| Abtastung | Erneute Belastung ab Flugbeginn | Anteil links | Beispiele pro Strecke |
+|---|---:|---:|---:|
+| 40 Hz | 1,750 s | immer 100 % | 1 |
+| 10 Hz | 1,800 s | 96,98–97,94 % | 1 |
+
+Bei 40 Hz sagte der Mittelwert ab dem zweiten Versuch jedes Ergebnis richtig voraus. Bei 10 Hz war der zweite Fuß bei der ersten Messung bereits belastet. Daraus lässt sich weder eine erlernte Vorliebe noch eine Aussage über Landungen neben Juli ableiten. [Versuche mit Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) erfassten Bewegung und Kräfte getrennt. Sie belegen diese Reihenfolge oder Zeitspanne bei Graupapageien nicht.
+
+**Was das Modell lernt.** Wenn eine gemessene Belastung wegfällt, vergleicht der [Sitzungsspeicher](src/HockReturn.cs) die Impulse der Schaltzellen [beider Beine](biology.de.md#ein-beinsignal-im-flug). Nach jeweils 250 ms ohne gemessenen Druck entsteht eine neue Prognose. Von der Differenz zwischen Öffnen und Schließen links ziehen wir die entsprechende Differenz rechts ab. Bei verspäteter Abtastung zählen nur Impulse bis zur Zeitgrenze. Nur die letzte Prognose vor der erneuten Belastung kann einmal in die Rechnung eingehen. Eine spätere gültige Beobachtung bestätigt das Ergebnis. Messlücken unterbrechen die Folge.
+
+Die [Anzeige](src/CareReading.cs) vergleicht den gewichteten Mittelwert mit einer linearen Schätzung aus derselben Vorgeschichte. Nach jedem bestätigten Beispiel bleiben 95 % des vorherigen Gewichts erhalten. Die Steigung erhält eine Ridge-Strafe von eins. Fehlt bei Signal oder Ergebnis die nötige Streuung, weist die Anzeige darauf hin. Die Rechnung gibt keine Bewegungsbefehle.
+
+**Übertragung auf ein neues Beispiel.** Angeregt durch *The Alex Studies* und die [Studie von Pepperberg und Brezinsky](https://pubmed.ncbi.nlm.nih.gov/1935007/) hielten wir eine neue Kombination bis nach 64 synthetischen Beispielen zurück. Anfangs änderte sich ein Winkel ausgehend von 90° um ±10°, der andere blieb gleich. Der linke Anteil wechselte zwischen 34 und 66 %. Im neuen Paar änderten sich beide Winkel gegenläufig um 8°. Der Anteil lag bei 26 oder 74 %. Wir prüften beide Zuordnungen und beide Vorzeichen.
+
+Der mittlere Schätzwert verfehlte den Anteil um 23,59–24,41 Prozentpunkte. Der Fehler mit Gelenksignalen lag bei rund 0,08 Punkten, solange der konstruierte Zusammenhang galt, und bei **47,92 Punkten** nach seiner Umkehr. Bei einer getrennten Umkehr mit den ursprünglichen Bewegungen lag der Mittelwert 14 Mal näher, die Gelenkprognose danach 22 Mal. Diese Zahlen beschreiben die konstruierte Lernaufgabe.
+
 ## Wo die Krallen die Rinde berühren
 
 Bei einer seitlichen Verschiebung des ganzen Vogels folgten die Füße einer geraden Linie. An einer Krümmung konnten Krallen im Holz verschwinden. Jetzt bleiben in der [Standpose](src/ShiftedSoles.cs) die verschobenen Hüften und die seitliche Lage jedes Fußes erhalten. Jeder Fuß passt sich an Höhe, Tiefe und Radius des eigenen Astes an seiner Stelle an.

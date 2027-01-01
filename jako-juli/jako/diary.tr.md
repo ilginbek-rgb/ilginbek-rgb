@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Hep doğru çıkan tahminin sebebi
+
+Eklem sinyallerinin ilk yük dağılımını haber verip vermediğini merak ettik. Tek örnekten sonra geçmiş ortalama her seferinde doğru çıktı. [20 yapay rotada](research.tr.md#yükü-önce-hangi-ayak-alıyor) nedenini gördük. İki saniyelik uçuşta model sol ayağa 44 ms öncelik veriyor. Her dört kareden birini incelediğimizde ölçülen pay değişti. Belleğin öğrendiği örnek sayısı aynı kaldı.
+
 ## 1 Ocak 2027 · Parmaklar yük taşımadığında
 
 İki yapay uçuşta [her iki bacaktan da sinyal gelmeye devam etti](biology.tr.md#uçuşta-bacaktan-gelen-sinyal). Yeni devre her bacağın bükülmesini parmakların altındaki basınçtan bağımsız okuyor. Ayrı bir hesapta iki örneğin son enerji ve su dengeleri aynı çıktı. Atım zamanları değiştiğinde arada depolanan ısının ulaştığı en yüksek değer de değişti.

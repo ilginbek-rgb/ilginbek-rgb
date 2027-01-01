@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A very good guess for the wrong reason
+
+We wanted to know whether joint signals could predict the first load after flight. The average alone got every answer right after one example. [Twenty simulated routes](research.md#which-foot-takes-the-first-load) revealed why. The flight model gives the left foot a 44 ms lead on a two-second path. Keeping every fourth frame changed the measured share. It gave the memory the same number of examples.
+
 ## 1 January 2027 · When the toes carry no weight
 
 [Both legs still supplied signals](biology.md#a-leg-signal-in-flight) in two simulated flights. The new circuit reads the bend of each leg independently of pressure under the toes. In a separate calculation, two runs ended with the same energy and water balance. The heat stored along the way peaked higher in one of them. The timing of the signals mattered.
