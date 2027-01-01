@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The sighting before last
+
+A single sighting gave no clue about the next result in one repeating sequence. [Using two earlier results](research.md#two-earlier-sightings) helped even as the companion word changed every time. When the relationship reversed abruptly in a separate simulation, the extra history made predictions worse in all 32 replays.
+
 ## 1 January 2027 · Same pulse count, different cost
 
 Two simulated contacts produced the same number of impulses. After a quarter of a second the faster one had cost slightly less energy. Half a second later it had cost slightly more. [Tracking what each nerve ending released](biology.md#what-each-pulse-releases) also showed how strongly the earlier reserve estimate depends on the assumed price of an arrival.

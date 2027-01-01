@@ -98,6 +98,7 @@ namespace Tunek
             SightSwitchChecks(false);
             SightSwitchChecks(true);
             IrregularSightChecks();
+            SightTripleChecks(System.IO.Path.Combine(dir,"triples"));
         }
 
         static void SightGainChecks(){

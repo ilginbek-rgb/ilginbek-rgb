@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bir öncekinden de önce
+
+Tekrarlanan bir dizide yalnızca son gözleme bakmak, sırada ne olduğu hakkında ipucu vermedi. [İki önceki sonucu kullanmak](research.tr.md#önceki-iki-gözlem) her seferinde yeni bir eşlikçi sözcükle karşılaşıldığında bile işe yaradı. Ayrı bir denemede ilişki aniden tersine dönünce ek bilgi 32 tekrarın hepsinde tahmini kötüleştirdi.
+
 ## 1 Ocak 2027 · Aynı sayıda atım, farklı enerji maliyeti
 
 İki yapay temasta atım sayıları eşitti. Çeyrek saniye sonunda hızlı temas biraz daha az enerji gerektiriyordu. Yarım saniye sonra biraz daha fazla enerji gerektirdi. [Her sinir ucundaki salımı ayrı izleyince](biology.tr.md#bir-atım-ne-kadar-salıma-yol-açıyor) önceki rezerv hesabının varış başına varsayılan maliyete ne kadar bağlı olduğunu da gördük.

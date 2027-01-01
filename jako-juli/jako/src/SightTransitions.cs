@@ -3,17 +3,22 @@ using System.Xml.Serialization;
 
 namespace Tunek
 {
-    // One transient result per class for the preceding eligible word pair
-    // in this position. A new hearing replaces the slot before decoding
-    // its visual result. A late delivery can fill only its original slot.
+    // At most two transient results per class and position. Save the
+    // predecessor as it was known at decoding. A late camera delivery
+    // cannot fill a gap in a newer slot or extend a chain retroactively.
     internal sealed class PairedDetection
     {
         internal readonly int Series;
         readonly sbyte[] results=new sbyte[LanguageMemory.Dimensions-LanguageMemory.ObjectStart];
+        readonly sbyte[] earlier=new sbyte[LanguageMemory.Dimensions-LanguageMemory.ObjectStart];
         internal PairedDetection(int series){Series=series;}
-        internal void Complete(int cue,bool hit){results[cue-LanguageMemory.ObjectStart]=(sbyte)(hit?1:-1);}
-        internal bool? Result(int cue,int series){
-            int sign=results[cue-LanguageMemory.ObjectStart];
+        internal void Complete(int cue,bool hit,SightTransitions.Trial? sequence){
+            int i=cue-LanguageMemory.ObjectStart;
+            results[i]=(sbyte)(hit?1:-1);
+            if(sequence.HasValue)earlier[i]=(sbyte)(sequence.Value.Previous?1:-1);
+        }
+        internal bool? Result(int cue,int series,bool older=false){
+            int sign=(older?earlier:results)[cue-LanguageMemory.ObjectStart];
             return series!=Series||sign==0?(bool?)null:sign>0;
         }
     }
@@ -26,6 +31,7 @@ namespace Tunek
         [XmlAttribute] public double Weight,Squares,Power,FromBase,FromMean,BaseLoss,MeanLoss;
         [XmlAttribute] public double BaseSecond,MeanSecond;
         public SightChanges Changes;
+        public SightTriples Triples;
         internal long Count {get{return AfterHit+AfterMiss;}}
         internal double Gain {
             get{
@@ -39,8 +45,9 @@ namespace Tunek
         internal struct Trial {
             internal bool Previous;
             internal double Mean,Conditional,Adjusted,Recent,Mixed;
+            internal SightTriples.Trial? Context;
         }
-        internal static Trial Freeze(bool hit,double baseline,SightTransitions history,long hearing){
+        internal static Trial Freeze(bool hit,double baseline,SightTransitions history,long hearing,bool? older=null){
             double mean=.5,conditional=.5,gain=0;
             if(history!=null){
                 mean=(.5+history.HitHit+history.MissHit)/(1+history.Count);
@@ -53,6 +60,8 @@ namespace Tunek
             t.Mixed=t.Adjusted;
             if(history!=null&&history.Changes!=null)
                 history.Changes.Forecast(ref t,Math.Max(0,hearing-history.Latest));
+            if(older.HasValue)t.Context=SightTriples.Forecast(older.Value,hit,t.Mixed,hearing,
+                history==null?null:history.Triples);
             return t;
         }
         internal void Score(Trial t,long hearing,double baseline,bool hit){
@@ -69,6 +78,10 @@ namespace Tunek
             BaseSecond=keep*BaseSecond+w*x*x*a*a;MeanSecond=keep*MeanSecond+w*x*x*b*b;
             if(Changes==null)Changes=new SightChanges();
             Changes.Score(t,hit,next-Latest,next-hearing);
+            if(t.Context.HasValue){
+                if(Triples==null)Triples=new SightTriples();
+                Triples.Score(t.Context.Value,hearing,t.Mixed,hit);
+            }
             if(t.Previous){AfterHit++;if(hit)HitHit++;}
             else{AfterMiss++;if(hit)MissHit++;}
             Latest=next;
@@ -82,7 +95,7 @@ namespace Tunek
                 Count<1||Count>=parent.Count||Latest<=Count||Latest>parent.Latest||
                 HitHit+MissHit>parent.Hits||Count-HitHit-MissHit>parent.Count-parent.Hits)return false;
             double limit=(1-PairedSight.ScoreWeight(Count))/(1-PairedSight.ScoreWeight(1));
-            return (Changes==null||Changes.Valid(this))&&
+            return (Changes==null||Changes.Valid(this))&&(Triples==null||Triples.Valid(this))&&
                 Weight>=1&&Weight<=limit+tolerance&&Power>=0&&Power<=Weight+tolerance&&
                 Squares>=1&&Squares<=Weight+tolerance&&Weight*Weight<=Count*Squares+tolerance&&
                 BaseLoss>=0&&BaseLoss<=Weight+tolerance&&MeanLoss>=0&&MeanLoss<=Weight+tolerance&&

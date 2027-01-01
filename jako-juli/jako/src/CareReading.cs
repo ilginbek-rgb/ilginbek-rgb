@@ -439,6 +439,10 @@ namespace Tunek
             if(seq.Windows>0)line+=string.Format(Tr,
                 "\nAynı sıradaki {0} gözlemde hata · İlk tahmin {1:0.000} · Önceki sonuçla {2:0.000} · Son değişimlerle {3:0.000}",
                 seq.Windows,seq.Original,seq.Adaptive,seq.Mixed);
+            var context=memory.ContextComparison;
+            if(context.Windows>0)line+=string.Format(Tr,
+                "\nÖncesi bilinen {0} gözlemde hata · Önceki hesap {1:0.000} · Son sonuç tek başına {2:0.000} · İki sonucu da kullanabilen tahmin {3:0.000}",
+                context.Windows,context.Original,context.Adaptive,context.Mixed);
             return line;
         }
         internal static string BodyCouplingLine(BodyPrediction prediction){

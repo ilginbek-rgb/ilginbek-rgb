@@ -19,7 +19,7 @@ namespace Tunek
             for(int mode=0;mode<4;mode++){
                 var b=IsolatedWords();var language=b.Mind.Language;
                 var seed=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
-                var losses=new double[6];double original=0,adaptive=0,matched=0,adjusted=0;
+                var losses=new double[8];double original=0,adaptive=0,matched=0,adjusted=0;
                 for(int k=0;k<288;k++){
                     string novel=((char)(0x400+k)).ToString();
                     int side=k/2%2,phase=k/96;
@@ -38,6 +38,11 @@ namespace Tunek
                         matched+=Math.Pow(p[4]-(hit?1:0),2);
                         adjusted+=Math.Pow(p[5]-(hit?1:0),2);
                     }
+                    var seq=t.Sequence;
+                    double mix=seq.HasValue?seq.Value.Mixed:t.Adaptive;
+                    losses[6]+=PairedSight.Loss(mix,hit);
+                    losses[7]+=PairedSight.Loss(seq.HasValue&&seq.Value.Context.HasValue?
+                        seq.Value.Context.Value.Blend:mix,hit);
                     SettleSolo(b,w,hit);
                     if(k%96!=95)continue;
                     original+=losses[0];adaptive+=losses[4];
@@ -51,6 +56,7 @@ namespace Tunek
                         throw new Exception("Lost alternating control");
                     if(mode==2&&losses[5]>=losses[4]/2||mode==3&&!NearToe(losses[4],losses[5]))
                         throw new Exception("One previous result cannot resolve a two-step cycle");
+                    if(mode==3&&phase>0&&losses[7]>=losses[6]/2)throw new Exception("Missed longer cycle");
                     Array.Clear(losses,0,losses.Length);
                 }
                 var pool=language.ReceptivePool.Solo;

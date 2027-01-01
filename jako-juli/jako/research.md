@@ -29,6 +29,32 @@ The [additional check](src/ShiftedSoles.cs) keeps both endpoint and path checks 
 
 In a separate 14-frame sequence at each scale, a second contact moved the torso another 25 or 50 pixels. Both feet held their new position after the wing left. These corrections still occur within a frame. Sampling cannot establish continuous clearance or show how a live approach, flight or landing looks.
 
+## Two earlier sightings
+
+A detector reports two hits, then two misses, over and over. A hit can precede either outcome. The last **two** results identify the next one. Can the memory learn this distinction when each new utterance pairs a familiar word with a different companion?
+
+In the [earlier replay](tests/PairedSightChecks.cs) the association changed every eight utterances, with four streams interleaved. In the first 96 observations, mean squared error fell from 0.2643 to 0.1957. In the last 96 it fell from 0.2522 to 0.0075. The predictor receives neither a cycle length nor a rule for what comes next.
+
+[The new memory](src/SightTriples.cs) groups observations by familiar word, position and detector class. For each of the four possible histories it estimates the next detection rate, starting with half a hit and half a miss. It also pools histories ending in the same result. The longer history can contribute once both alternatives have occurred and its predictions have beaten both this pooled rate and the [existing estimate](#when-the-pace-of-change-shifts). A penalty discounts uncertain gains. Counts used for prediction and error comparisons have a half-life of 32 hearings of this word. A shorter comparison over four hearings per half-life can reduce the contribution when the benefit fades.
+
+[At decoding](src/SoloVision.cs) the estimates are fixed before the new image result arrives. An unresolved class, pending predecessor, camera change or restart breaks the chain. A late result keeps its original hearing number. Only aggregate history is saved. The [panel](src/CareReading.cs) compares errors on the same eligible observations. These estimates do not select an action.
+
+**[Random order](tests/SightTripleChecks.cs).** In each replay we randomly interleaved two words in two positions, always with a new companion. Each stream had its own history. After exploratory runs we used 32 new seeds and scored the final 160 of 320 encounters while learning continued. Each row covers 5,120 outcomes. Lower mean squared error is better.
+
+| How the next result was generated | Existing estimate | Two results alone | New blend | Replays better / tied / worse than existing |
+|---|---:|---:|---:|---:|
+| Opposite of two steps ago | 0.2528 | 0.0077 | 0.0082 | 32 / 0 / 0 |
+| Same pattern, 5% exceptions | 0.2530 | 0.0584 | 0.0800 | 32 / 0 / 0 |
+| Hit if the two differed, 5% exceptions | 0.2056 | 0.0597 | 0.1017 | 32 / 0 / 0 |
+| Opposite of the last result, 5% exceptions | 0.0595 | 0.0573 | 0.0595 | 0 / 32 / 0 |
+| Independent, 50% hits | 0.25456 | 0.26866 | 0.25459 | 0 / 29 / 3 |
+| Independent, 5% hits | 0.0503 | 0.0573 | 0.0503 | 0 / 32 / 0 |
+| Opposite of two steps ago with probability 95%, then 5% | 0.1421 | 0.1967 | 0.1534 | 0 / 0 / 32 |
+
+**The reversal still fooled the model.** Without the shorter comparison its error reached 0.1593. Limiting the old association helped, yet the blend lost to the existing estimate in every replay after reversal.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivate checking transfer on unfamiliar examples. [Budgerigars were tested on new sound sequences](https://pubmed.ncbi.nlm.nih.gov/27325756/). Here the words are synthetic tokens and the observations are binary detector outputs. Success on these sequences cannot establish word comprehension or abstract reasoning in an African grey.
+
 ## Did the starting state already predict the change?
 
 A sound precedes a rise in stress and a fall in fatigue. Did hearing it help predict that pattern? The [panel](src/CareReading.cs) now withholds the frequency claim unless the cue has also beaten a forecast based on the bird’s starting condition.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Die vorletzte Beobachtung
+
+Ein einzelnes Ergebnis gab in einer wiederkehrenden Folge keinen Aufschluss über das nächste. [Zwei frühere Beobachtungen](research.de.md#zwei-frühere-beobachtungen) halfen auch bei ständig wechselndem Begleitwort. Als sich die Zuordnung in einer weiteren Simulation abrupt umkehrte, verschlechterte die zusätzliche Information die Vorhersagen in allen 32 Durchläufen.
+
 ## 1. Januar 2027 · Gleiche Impulszahl, andere Kosten
 
 Zwei simulierte Kontakte erzeugten gleich viele Impulse. Nach einer Viertelsekunde kostete der schnellere etwas weniger Energie. Eine halbe Sekunde später kostete er etwas mehr. Die [Freisetzung an den einzelnen Nervenendigungen](biology.de.md#was-ein-impuls-freisetzt) zeigt auch, wie stark die bisherige Reserveberechnung von den angenommenen Kosten je Ankunft abhängt.

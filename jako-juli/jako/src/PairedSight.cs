@@ -43,7 +43,7 @@ namespace Tunek
         static double Smoothed(double hits,double total){return (hits+.5)/(total+1);}
 
         internal static Trial Freeze(long hearing,double original,SoloDirection local,SoloDirection opposite,
-            bool? previous=null){
+            bool? previous=null,bool? older=null){
             var own=local==null?null:local.Pairs;
             var other=opposite==null?null:opposite.Pairs;
             // Before the first resolved pair use the pre-existing estimate.
@@ -60,7 +60,7 @@ namespace Tunek
                 t.Adaptive=Life.Unit((a*original+b*t.Long+c*t.Short+d*t.Other)/(a+b+c+d));
             }
             if(previous.HasValue&&own!=null)
-                t.Sequence=SightTransitions.Freeze(previous.Value,t.Adaptive,own.Transitions,hearing);
+                t.Sequence=SightTransitions.Freeze(previous.Value,t.Adaptive,own.Transitions,hearing,older);
             return t;
         }
         internal static double Loss(double value,bool hit){

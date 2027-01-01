@@ -29,6 +29,32 @@ Die [zusätzliche Prüfung](src/ShiftedSoles.cs) berücksichtigt weiterhin Hinde
 
 In einer separaten Folge von 14 Bildern pro Skalierung verschob der zweite Kontakt den Rumpf um weitere 25 bzw. 50 Pixel. Beide Füße blieben nach dem Abzug des Flügels am neuen Ort. Die Korrektur erfolgt weiterhin innerhalb eines Bildes. Die Stichproben belegen weder durchgehende Kollisionsfreiheit noch den Verlauf einer Annäherung, eines Fluges oder einer Landung im laufenden Programm.
 
+## Zwei frühere Beobachtungen
+
+Ein Detektor meldet immer wieder zwei Treffer und anschließend zwei Fehlschläge. Nach einem Treffer sind beide Ergebnisse möglich. Die letzten **zwei** Ergebnisse bestimmen zusammen das nächste. Kann der Speicher diesen Unterschied lernen, wenn das vertraute Wort jedes Mal mit einem neuen Begleitwort vorkommt?
+
+Im [früheren Versuch](tests/PairedSightChecks.cs) wechselte die Zuordnung alle acht Äußerungen bei vier verschachtelten Reihen. Für die ersten 96 Beobachtungen sank der mittlere quadratische Fehler von 0,2643 auf 0,1957. Für die letzten 96 sank er von 0,2522 auf 0,0075. Die Vorhersage erhält weder die Periodenlänge noch eine Regel für das nächste Ergebnis.
+
+[Der neue Speicher](src/SightTriples.cs) trennt vertrautes Wort, Position und Detektorklasse. Für jede der vier möglichen Vorgeschichten schätzt er die nächste Trefferwahrscheinlichkeit. Die Rechnung beginnt mit einem halben Treffer und einem halben Fehlschlag. Als Vergleich fasst sie alle Folgen mit demselben letzten Ergebnis zusammen. Die längere Folge kann erst beitragen, wenn beide Varianten vorkamen und ihre Vorhersagen sowohl diesen Vergleich als auch die bisherige Schätzung übertrafen. Unsichere Vorteile erhalten weniger Gewicht. Für Häufigkeiten und Fehlervergleiche beträgt die Halbwertszeit 32 Vorkommen des Wortes. Ein zusätzlicher Vergleich mit vier Vorkommen als Halbwertszeit kann den Beitrag bei nachlassendem Vorteil reduzieren.
+
+[Beim Erkennen der Wörter](src/SoloVision.cs) stehen die Vorhersagen vor dem neuen Bildergebnis fest. Unklare Klassen, ausstehende Vorgänger, Kamerawechsel oder Neustart unterbrechen die Folge. Verspätete Ergebnisse behalten die ursprüngliche Nummer der Äußerung. Nur Summen bleiben gespeichert. Die [Anzeige](src/CareReading.cs) vergleicht die Fehler an denselben Beobachtungen. Die Vorhersagen steuern keine Handlung.
+
+**[Zufällige Reihenfolge](tests/SightTripleChecks.cs).** In jedem Durchlauf traten zwei Wörter in zwei Positionen mit immer neuen Begleitwörtern auf. Die vier Reihen hatten getrennte Vorgeschichten. Nach den Vorversuchen nutzten wir 32 neue Startwerte und werteten die letzten 160 von 320 Begegnungen bei fortlaufendem Lernen aus. Jede Zeile umfasst 5.120 Ergebnisse. Kleinere mittlere quadratische Fehler sind besser.
+
+| Erzeugung des nächsten Ergebnisses | Bisher | Nur zwei Ergebnisse | Neue Mischung | Durchläufe besser / gleich / schlechter als bisher |
+|---|---:|---:|---:|---:|
+| Gegenteil des vorletzten Ergebnisses | 0,2528 | 0,0077 | 0,0082 | 32 / 0 / 0 |
+| Dasselbe Muster, 5 % Ausnahmen | 0,2530 | 0,0584 | 0,0800 | 32 / 0 / 0 |
+| Treffer bei zwei verschiedenen Ergebnissen, 5 % Ausnahmen | 0,2056 | 0,0597 | 0,1017 | 32 / 0 / 0 |
+| Gegenteil des letzten Ergebnisses, 5 % Ausnahmen | 0,0595 | 0,0573 | 0,0595 | 0 / 32 / 0 |
+| Unabhängig, 50 % Treffer | 0,25456 | 0,26866 | 0,25459 | 0 / 29 / 3 |
+| Unabhängig, 5 % Treffer | 0,0503 | 0,0573 | 0,0503 | 0 / 32 / 0 |
+| Gegenteil des vorletzten Ergebnisses mit zunächst 95 %, dann 5 % Wahrscheinlichkeit | 0,1421 | 0,1967 | 0,1534 | 0 / 0 / 32 |
+
+**Die Umkehr blieb schwierig.** Ohne den kürzeren Vergleich erreichte der Fehler 0,1593. Die alte Zuordnung abzuschwächen half, doch die Mischung verlor nach der Umkehr in allen 32 Durchläufen gegen die bisherige Schätzung.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) geben Anlass, die Übertragung auf unbekannte Beispiele zu prüfen. [Bei Wellensittichen untersuchte man neue Lautfolgen](https://pubmed.ncbi.nlm.nih.gov/27325756/). Hier sind die Wörter künstliche Zeichen und die Beobachtungen binäre Detektorergebnisse. Der Versuch belegt weder Wortverständnis noch abstraktes Denken bei einem Graupapagei.
+
 ## Was sagte der Ausgangszustand bereits voraus?
 
 Nach einem Geräusch steigt der Stress, während die Müdigkeit sinkt. Hat das Geräusch die Vorhersage verbessert? Die [Anzeige](src/CareReading.cs) macht die Häufigkeitsangabe jetzt nur dann, wenn die Vorhersage mit dem Reiz auch besser abschnitt als eine Schätzung aus dem anfänglichen Körperzustand.

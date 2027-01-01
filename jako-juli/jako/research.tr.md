@@ -29,6 +29,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 İki ölçekte de ayrı ayrı incelediğimiz 14 karelik dizide ikinci temas gövdeyi 25 veya 50 piksel daha kaydırdı. Kanat uzaklaştıktan sonra iki ayak da yeni yerinde kaldı. Düzeltme hâlâ tek kare içinde gerçekleşiyor. Bu örnekler aradaki her konumun engelsiz olduğunu veya canlı oturumda yaklaşma, uçuş ve inişin nasıl göründüğünü göstermiyor.
 
+## Önceki iki gözlem
+
+Bir nesne algılayıcısı iki kez nesne buluyor, ardından iki kez bulamıyor. Bu dizi tekrarlanıyor. Tek bir olumlu sonucun ardından iki olasılık da var. Son **iki** sonuç bir arada sonraki sonucu belirliyor. Tanıdık sözcüğün yanına her seferinde yeni bir sözcük geldiğinde bellek bu farkı öğrenebilir mi?
+
+[Önceki denemede](tests/PairedSightChecks.cs) dört dizi iç içe geçiyor ve eşleşme her sekiz ifadede bir değişiyordu. İlk 96 gözlemde ortalama karesel hata 0,2643’ten 0,1957’ye düştü. Son 96 gözlemde 0,2522’den 0,0075’e indi. Tahmin devresine döngü uzunluğu veya sıradaki sonucu belirleyen kural verilmiyor.
+
+[Yeni bellek](src/SightTriples.cs) tanıdık sözcüğü, sözcüğün konumunu ve algılayıcının nesne sınıfını ayrı izliyor. Önceki iki gözlemin dört olası dizisi için ayrı olasılık hesaplıyor. Her hesap yarım olumlu ve yarım olumsuz sonuçla başlıyor. Karşılaştırma için son gözlemi aynı olan dizileri bir araya getiriyor. İki gözlemli tahmin, her iki olasılık da yaşandıktan ve hem bu karşılaştırmayı hem de mevcut tahmini geçtikten sonra katkı verebiliyor. Kazançtaki belirsizlik katkıyı azaltıyor. Sıklık ve hata hesabında aynı sözcüğün 32 kez duyulması eski kanıtın ağırlığını yarıya indiriyor. Dört duyumda yarıya inen ikinci bir karşılaştırma, son tahminler kötüleştiğinde katkıyı azaltabiliyor.
+
+[Sözcükler çözümlendiğinde](src/SoloVision.cs) yeni görüntünün sonucu gelmeden tahminler sabitleniyor. Belirsiz sınıf, henüz gelmemiş önceki sonuç, kamera değişimi veya yeniden açılış diziyi kesiyor. Geç gelen sonuç kendi duyum sırasını koruyor. Yalnızca toplu değerler kaydediliyor. [Panel](src/CareReading.cs) aynı gözlemlerdeki hataları karşılaştırıyor. Tahminler hareket veya seslenme kararı vermiyor.
+
+**[Rastgele sıra](tests/SightTripleChecks.cs).** Her denemede iki sözcük, iki farklı konumda ve her defasında yeni bir eşlikçiyle sunuldu. Bu dört dizinin geçmişi ayrı tutuldu. İlk incelemeden sonra 32 yeni rastgele başlangıç kullandık. Öğrenme sürerken 320 karşılaşmanın son 160’ını puanladık. Her satır 5.120 sonuç içeriyor. Ortalama karesel hatanın küçük olması daha iyi.
+
+| Bir sonraki sonucun üretilme biçimi | Önceki hesap | Yalnızca son iki sonuç | Yeni birleşik tahmin | Daha iyi / eşit / daha kötü deneme sayısı |
+|---|---:|---:|---:|---:|
+| İki adım öncekinin tersi | 0,2528 | 0,0077 | 0,0082 | 32 / 0 / 0 |
+| Aynı örüntü, %5 istisna | 0,2530 | 0,0584 | 0,0800 | 32 / 0 / 0 |
+| Son iki sonuç farklıysa olumlu, %5 istisna | 0,2056 | 0,0597 | 0,1017 | 32 / 0 / 0 |
+| Son sonucun tersi, %5 istisna | 0,0595 | 0,0573 | 0,0595 | 0 / 32 / 0 |
+| Bağımsız, %50 olumlu | 0,25456 | 0,26866 | 0,25459 | 0 / 29 / 3 |
+| Bağımsız, %5 olumlu | 0,0503 | 0,0573 | 0,0503 | 0 / 32 / 0 |
+| İki adım öncekinin tersi olma olasılığı önce %95, sonra %5 | 0,1421 | 0,1967 | 0,1534 | 0 / 0 / 32 |
+
+**İlişki tersine döndüğünde model zorlandı.** Kısa karşılaştırma olmadan hata 0,1593’e ulaştı. Eski bağın etkisini azaltmak işe yaradı, ancak yeni birleşik tahmin tersine dönüşten sonra 32 denemenin hepsinde önceki hesabın gerisinde kaldı.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) öğrenilen ilişkinin yeni örneklerde de geçerli olup olmadığını sınamaya yöneltti. [Muhabbet kuşlarıyla yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/27325756/) yeni ses dizilerini inceledi. Burada sözcükleri yapay simgeler, görüntüleri algılayıcının ikili sonuçları temsil ediyor. Bu başarı bir Afrika grisinin sözcükleri anladığını veya soyut akıl yürüttüğünü göstermez.
+
 ## Başlangıç durumu değişimi zaten öngörüyor muydu?
 
 Bir sesin ardından stres artarken yorgunluk azalıyor. Sesi duymak bu örüntüyü tahmin etmeye yardımcı oldu mu? [Panel](src/CareReading.cs) artık sıklık bilgisini göstermek için duyuma dayalı tahminin, başlangıçtaki beden durumuyla yapılan tahmini de geçmesini bekliyor.

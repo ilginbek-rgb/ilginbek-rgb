@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml.Linq;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static void SightTripleChecks(string dir){
+            var b=IsolatedWords();var pool=b.Mind.Language.ReceptivePool.Solo;
+            Func<int,ReceptiveWindow> next=i=>DecodeSoloTest(b,800+20*i,"y"+(char)('a'+i));
+            Func<ReceptiveWindow,int> row=w=>{
+                var s=w.SoloTrials.Single().Pair.Sequence;
+                return !s.HasValue?-2:!s.Value.Context.HasValue?-1:s.Value.Context.Value.Row;
+            };
+            SettleSolo(b,next(0),false);
+            var delayed=next(1);var blocked=next(2);
+            if(row(delayed)!=-1||row(blocked)!=-2)throw new Exception("Invented earlier observation");
+            SettleSolo(b,delayed,true);SettleSolo(b,blocked,true);
+            var first=next(3);
+            if(row(first)!=-1)throw new Exception("Backfilled late outcome");
+            SettleSolo(b,first,false);
+            var eligible=next(4);
+            if(row(eligible)!=4)throw new Exception("Reversed context");
+            SettleSolo(b,eligible,true);
+            var unknown=next(5);SettleSolo(b,unknown,false,true);
+            var cold=next(6);if(row(cold)!=-2)throw new Exception("Unknown treated as miss");
+            SettleSolo(b,cold,false);
+            var one=next(7);if(row(one)!=-1)throw new Exception("Jumped over unknown");
+            SettleSolo(b,one,true);
+            var two=next(8);if(row(two)!=2)throw new Exception("Fresh context missing");
+            SettleSolo(b,two,true);
+            var other=DecodeSoloTest(b,980,"zy");
+            if(row(other)!=-2)throw new Exception("Wrong position");
+            SettleSolo(b,other,true);
+            b.Attention.Language.NewCameraSeries(990);
+            var restart=next(10);if(row(restart)!=-2)throw new Exception("Wrong camera series");
+            SettleSolo(b,restart,false);
+            Func<Bird,SightTriples> history=x=>SoloFor(x,'y').BeforeHit.Single().First.Pairs.Transitions.Triples;
+            var h=history(b);
+            Check(pool.ContextComparison.Windows==2&&h.Counts.Sum()==2&&h.Counts[5]==1&&h.Counts[3]==1&&
+                CareReading.PairedSightLine(pool).Contains("Öncesi bilinen 2 gözlem")&&b.Mind.Language.Valid(b.Time),
+                "İki önceki görüntü için geç yanıt, belirsiz sonuç, konum ve kamera değişimi ayrı tutuluyor");
+            var store=new Store(dir);store.Save(b);
+            var copy=Store.Read(store.FileName);
+            var doc=XDocument.Load(store.FileName);
+            doc.Descendants("Solo").Descendants("Transitions").Elements("Triples").Remove();
+            doc.Save(store.FileName);
+            var old=Store.Read(store.FileName);
+            if(history(old)!=null||!h.Weights.SequenceEqual(history(copy).Weights)||
+                history(copy).RecentSavings!=h.RecentSavings)throw new Exception("Wrong context after load");
+            foreach(var bird in new[]{old,copy}){
+                for(int i=0;i<3;i++){
+                    var w=DecodeSoloTest(bird,1050+20*i,"y"+(char)('p'+i));
+                    if(row(w)!=(i==0?-2:i==1?-1:2))throw new Exception("Context leaked through storage");
+                    SettleSolo(bird,w,i==1);
+                }
+                if(history(bird).Counts.Sum()!=(bird==old?1:3)||!bird.Mind.Language.Valid(bird.Time))
+                    throw new Exception("Invalid transition after upgrade");
+            }
+            Check(true,"Kayıttan yalnızca toplamlar dönüyor, eski kayıtta iki adımlı geçmiş ilk yeni üçlüyle başlıyor");
+            double w0=h.Weights[0];h.Weights[0]=.01;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Invented weight");
+            h.Weights[0]=w0;
+            h.Counts[5]--;h.Counts[7]++;h.Weights[7]=h.Weights[5];h.Weights[5]=0;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Overused hit-hit");
+            h.Counts[7]--;h.Counts[5]++;h.Weights[5]=h.Weights[7];h.Weights[7]=0;
+            double keep=h.RecentSavings;h.RecentSavings=double.NaN;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Invalid short history");
+            h.RecentSavings=keep;double second=h.AgainstMix.Second;h.AgainstMix.Second=1+h.Mass;
+            if(b.Mind.Language.Valid(b.Time))throw new Exception("Unbounded paired gap");
+            h.AgainstMix.Second=second;
+            h.Counts=new long[7];
+            Check(!b.Mind.Language.Valid(b.Time),"Eksik dizi, fazla geçiş, uydurma ağırlık ve tutarsız hata momenti reddediliyor");
+            TripleMomentChecks();
+            TriplePatternChecks();
+        }
+
+        static void TripleMomentChecks(){
+            // Deliver the newest result first in each block. Compute all
+            // departures and spreads from a separate log of frozen trials.
+            var history=new SightTriples();
+            var log=new List<double[]>();int active=0;
+            for(int block=0;block<40;block++){
+                var pending=new List<double[]>();
+                var frozen=new SightTriples.Trial[4];
+                for(int j=0;j<4;j++){
+                    int at=block*15+j*3+3;
+                    var trial=SightTriples.Forecast(j>=2,j%2==1,.5,at,history);
+                    frozen[j]=trial;
+                    var table=new double[8];
+                    double m=0,s=0,shortGap=0;
+                    foreach(var r in log){
+                        double k=Math.Pow(.5,(at-r[0])/32);
+                        m+=k;s+=k*k;table[(int)r[1]]+=k;
+                        shortGap+=Math.Pow(.5,(at-r[0])/4)*(r[2]-r[4]);
+                    }
+                    double gain=1;
+                    for(int i=2;i<=3;i++){
+                        double gap=0,power=0,scatter=0;
+                        foreach(var r in log){
+                            double k=Math.Pow(.5,(at-r[0])/32);
+                            gap+=k*(r[i]-r[4]);power+=k*r[i+3];
+                        }
+                        foreach(var r in log)scatter+=Math.Pow(.5,(at-r[0])/32)*Math.Pow(r[i]-r[4]-gap/m,2);
+                        double n=s>0?m*m/s:0;
+                        double lower=n>2?gap-2*Math.Sqrt(m*scatter/(n-1)):0;
+                        gain=Math.Max(0,Math.Min(gain,lower/(.25+power)));
+                    }
+                    int p=2*j,q=p^4;
+                    double one=(.5+table[p+1]+table[q+1])/(1+table[p]+table[p+1]+table[q]+table[q+1]);
+                    double two=(.5+table[p+1])/(1+table[p]+table[p+1]);
+                    double result=.5+Math.Max(0,Math.Min(1,4*shortGap))*gain*(two-.5);
+                    if(trial.Row!=p||!NearToe(one,trial.One)||!NearToe(two,trial.Two)||
+                        !NearToe(result,trial.Blend))throw new Exception(string.Format(
+                            "Mismatch on delayed triples {0} · one {1:G14}/{2:G14} two {3:G14}/{4:G14} mix {5:G14}/{6:G14}",
+                            at,one,trial.One,two,trial.Two,result,trial.Blend));
+                    if(gain>0)active++;
+                    bool hit=(j==1||j==2)^(block%17==10);
+                    pending.Add(new[]{(double)at,p+(hit?1.0:0),.25,PairedSight.Loss(one,hit),
+                        PairedSight.Loss(two,hit),Math.Pow(.5-two,2),Math.Pow(one-two,2)});
+                }
+                for(int j=3;j>=0;j--){
+                    var r=pending[j];double y=r[1]%2;
+                    history.Score(frozen[j],(long)r[0],.5,y==1);log.Add(r);
+                }
+            }
+            Check(active>0&&SightTriples.Forecast(true,false,.1,100000,history).Blend==.1,
+                "Ters teslim edilen 160 tahmin bağımsız ağırlık hesabıyla uyuşuyor, uzun aradan sonra katkı sönüyor");
+        }
+
+        static void TriplePatternChecks(){
+            // Same draws for choosing a word, its position and noise
+            // in every condition. Always an unseen companion token.
+            foreach(string mode in new[]{"block","twostep","interaction","onestep","random","rare","reversal"}){
+                int wins=0,worse=0,samples=0;
+                var totals=new double[5];
+                for(int run=0;run<32;run++){
+                    var bird=IsolatedWords();var rng=new Random(4316092+run);
+                    var seed=bird.Seed;var decision=bird.Mind.Intention;var action=bird.Action;var goal=bird.Target;
+                    var older=new[]{false,false,true,true};var last=new[]{false,true,true,false};
+                    var summary=new double[3];
+                    double advantage=0;int comparisons=0;
+                    for(int i=0;i<320;i++){
+                        int id=rng.Next(4);double draw=rng.NextDouble();
+                        bool hit=mode=="rare"?draw<.05:mode=="random"?draw<.5:
+                            mode=="block"?!older[id]:mode=="onestep"?last[id]^(draw<.95):
+                            mode=="interaction"?last[id]^older[id]^(draw<.05):
+                            older[id]^(draw<(mode=="reversal"&&i>=160?.05:.95));
+                        string word=id<2?"x":"y",novel=((char)(0x400+i)).ToString();
+                        var w=DecodeSoloTest(bird,800+20*i,id%2==0?word+novel:novel+word);
+                        var t=w.SoloTrials.Single().Pair;
+                        if(t.Sequence.HasValue&&t.Sequence.Value.Context.HasValue){
+                            comparisons++;var seq=t.Sequence.Value;var q=seq.Context.Value;
+                            if(q.Row!=(older[id]?4:0)+(last[id]?2:0))throw new Exception("Sequence crossed words");
+                            double[] estimates={seq.Mixed,q.One,q.Two,q.Slow,q.Blend};
+                            summary[0]+=PairedSight.Loss(seq.Mixed,hit);
+                            summary[1]+=PairedSight.Loss(q.One,hit);
+                            summary[2]+=PairedSight.Loss(q.Blend,hit);
+                            if(i>=160){
+                                for(int j=0;j<5;j++)totals[j]+=PairedSight.Loss(estimates[j],hit);
+                                advantage+=PairedSight.Loss(seq.Mixed,hit)-PairedSight.Loss(q.Blend,hit);
+                                samples++;
+                            }
+                        }
+                        older[id]=last[id];last[id]=hit;
+                        SettleSolo(bird,w,hit);
+                    }
+                    var c=bird.Mind.Language.ReceptivePool.Solo.ContextComparison;
+                    if(comparisons!=312||c.Windows!=comparisons||c.Classes!=comparisons||
+                        !NearToe(c.Original,summary[0]/comparisons)||!NearToe(c.Adaptive,summary[1]/comparisons)||
+                        !NearToe(c.Mixed,summary[2]/comparisons)||!bird.Mind.Language.Valid(bird.Time)||
+                        bird.Seed!=seed||bird.Mind.Intention!=decision||bird.Action!=action||bird.Target!=goal)
+                        throw new Exception("Session score, history or action");
+                    if(advantage>1e-10)wins++;
+                    if(advantage< -1e-10)worse++;
+                }
+                Console.WriteLine("    Triple {0} · lower {1} higher {2} · {3} · mix, one, two, slow, final {4}",
+                    mode,wins,worse,samples,string.Join(" / ",totals.Select(v=>(v/samples).ToString("F6"))));
+                if(samples!=5120)throw new Exception("Missed encounters");
+                if((mode=="block"||mode=="twostep"||mode=="interaction")&&
+                    !(totals[4]<totals[0]&&totals[4]<totals[1]))throw new Exception("No context transfer");
+                if(mode=="reversal"&&totals[4]>=totals[3])throw new Exception("Missing recovery");
+            }
+            Check(true,"Yedi dizide toplam 35.840 yeni eşlikçi için duyumdan önceki iki sonucun katkısı ölçülüyor");
+        }
+    }
+}
