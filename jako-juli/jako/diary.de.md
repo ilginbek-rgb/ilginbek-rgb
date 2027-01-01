@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Gleich viele Impulse an acht Zehen
+
+Wir verschoben vier Impulse in die andere Hälfte eines Zeitfensters von 250 ms. Nach 64 simulierten Griffen konnte [die neue Druckprognose](biology.de.md#vier-frühe-oder-vier-späte-impulse) diesen Unterschied auf eine neue Lastverteilung übertragen. Als wir den Zusammenhang umkehrten, war der Fehler fast doppelt so groß wie beim Wiederholen der letzten Verteilung. Die Prognose steuert die Füße nicht.
+
 ## 1. Januar 2027 · Ein Impuls in der Luft
 
 Der Fuß hatte den Ast verlassen. Warum feuerte der Kanal für steigenden Druck noch? In [14 von 72 Simulationen](biology.de.md#signale-nach-dem-abheben) reichte die Differenz zwischen Verformung und langsamem Referenzwert noch für einen neuen Impuls. Wir verfolgen die Kosten bis zur Auffüllung der Reserven und zur Verdunstung. Die Rechnung greift bei keinem der beiden Vögel in die Bewegung ein.

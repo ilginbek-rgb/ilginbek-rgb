@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Dört atım erken mi geldi geç mi?
+
+Tahmin anında sekiz parmak yükü eşit paylaşıyordu. Her parmağın ara nöronlarından dört atım gelmişti. Atımların zamanı, 250 ms sonra hangi parmakların daha çok yük taşıyacağını öngörmeye yardım edebilir mi?
+
+[Ayak duyu devresi](src/PlantarAfferents.cs) basınç artışına ve azalışına duyarlı kanalların verilerini bir sonraki adım üzerlerine yazmadan alıyor. [Yeni bağlantılar](src/GripRelay.cs) her parmak için iki kanalın atım sayıları arasındaki farkı kullanıyor. İkinci hesap ayrıca bu farkın ilk ve son 125 ms arasında nasıl değiştiğine bakıyor. Ağırlıklar sıfırdan başlıyor. İki hesap da parmakların yük paylarının daha sonra nasıl değiştiğinden öğreniyor. Tüm parmaklarda ortak olan sinyalin etkisi birbirini götürüyor.
+
+[64 yapay tutuşta](tests/GripRelayChecks.cs) yük iki ayak arasında kaydı. İlk yeni tutuşta ise **her ayağın kendi parmakları arasında** kaydı. Başlangıçtaki basınç değişiminin büyüklüğü ve süresi de farklıydı. Ayrı dizilerde birbirine zıt iki ilişki öğrenildi. Her hücre iki ilişki ve iki zamanlama için toplam dört ilk tahminin ortalamasını gösteriyor. Hata, sekiz paydaki mutlak farklar toplamının yarısının yüzde karşılığı.
+
+| Yeni tutuşta parmak başına atım | Yalnız sayı farkı | Zamanlamayla, ilişki korununca | Zamanlamayla, ilişki tersine dönünce |
+|---|---:|---:|---:|
+| 0 | %10 | %10 | %10 |
+| 2 | %10 | %5,002 | %14,998 |
+| 4 | %10 | %0,004 | %19,996 |
+
+Son dağılımı tekrarlamanın hatası %10’du. [Önceki doku modelinin](src/GripForecast.cs) dört atımdaki hatası sırasıyla %8,924 ve %11,076 oldu. İlişki korunduğunda zamanlama işe yaradı. İlişki tersine döndüğünde hata, son dağılımı tekrarlamanın neredeyse iki katına çıktı. Örneklerde atım sayılarını özellikle eşleştirdik. Sonuçlar bu hesapla sınırlı.
+
+[Panel](src/CareReading.cs) dört tahmini de aynı sekiz parmak üzerinden karşılaştırıyor. Bir görüntü düzeltmesi henüz doğrulanmamış öğrenmeyi iptal edebiliyor. Ağırlıklar oturum belleğinde kalıyor ve hareketleri yönetmiyor. 125 ms’lik ayrım, bilgi taşıyan her aralıkta eski katkıları 0,95 ile çarpma ve 1 birimlik düzenlileştirme katsayısı model seçimleri. [Pepperberg, Alex’i eğitimde kullanılmayan nesne çiftleriyle sınadı.](https://pubmed.ncbi.nlm.nih.gov/16812572/) Biz de öğrenilen ilişkinin yeni örneğe aktarılıp aktarılmadığı sorusunu aldık. Çalışma ayaklara özgü zamanlama değerleri vermiyor.
+
 ## Ayak daldan ayrıldıktan sonra
 
 Basınç artışına duyarlı kanaldan gelen bir atım, parmak daldan ayrıldıktan sonra ulaşabilir. **72 yapay temasın 14’ünde** bu kanal, basınç içeren son aralık bittikten sonra bile yeni atım üretti. [Duyu hücresi](src/PlantarAfferents.cs) dokunun şekil değişimini daha yavaş değişen bir referansla karşılaştırıyor. İki değer azalırken aralarındaki fark hâlâ pozitif kalabiliyor. Tek bir atımdan ayağın dala değmeye devam ettiği sonucunu çıkaramayız.

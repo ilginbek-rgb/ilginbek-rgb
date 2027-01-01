@@ -12,6 +12,7 @@ namespace Tunek
         internal sealed class Sample
         {
             internal readonly double[] Pressure=new double[Pads],Fast=new double[Pads],Slow=new double[Pads];
+            internal readonly int[] Balance=new int[GripRelay.Toes],Phase=new int[GripRelay.Toes];
             internal long Tick;
             internal double Delivered,Delay;
             internal void Capture(long tick,double now,double delay,double[] from,double[] to,double part,
@@ -36,6 +37,7 @@ namespace Tunek
             internal Mixture Issued;
             internal long Prior;
             internal double Error,EqualError,HoldError,IssueDelay,OutcomeDelay;
+            internal GripRelay.Trial? Relays;
         }
         internal struct Mixture
         {
@@ -80,24 +82,28 @@ namespace Tunek
         Mixture issued;
         double issueDelay;
         Fit learned,next;
+        readonly GripRelay relays=new GripRelay();
+        GripRelay.Fit relayLearned,relayNext;
+        bool relayIssued;
+        internal long RelayExamples {get{return relayLearned.Examples;}}
         Trial? pending;
         internal Trial? Latest {get;private set;}
         internal long Examples {get{return learned.Examples;}}
         internal Mixture Weights {get{return learned.Solve();}}
 
         internal void Interrupt(){
-            startTick=0;Input.Tick=0;pending=Latest=null;
+            startTick=0;Input.Tick=0;pending=Latest=null;relayIssued=false;
         }
-        internal void Clear(){Interrupt();learned=default(Fit);}
+        internal void Clear(){Interrupt();learned=default(Fit);relayLearned=default(GripRelay.Fit);}
 
         // Called only for a later, valid two-foot observation. Wait for
         // this confirmation to exclude same-instant pose replacements.
-        internal void Observe(double now,PlantarAfferents units){
+        internal void Observe(double now,PlantarAfferents units,double gripStart){
             if(units==null||!units.AtAnchor(now)){Interrupt();return;}
             if(generation!=units.Generation){
                 startTick=0;pending=Latest=null;generation=units.Generation;
             }
-            if(pending.HasValue){learned=next;Latest=pending;pending=null;}
+            if(pending.HasValue){learned=next;relayLearned=relayNext;Latest=pending;pending=null;}
             var x=Input;
             if(x.Tick==0||x.Delivered!=now)return;
             if(startTick!=0&&x.Tick==startTick+Period){
@@ -110,12 +116,18 @@ namespace Tunek
                     score.HoldError+=.5*Math.Abs(y);
                     observation.Include(f,s,y);
                 }
+                relayNext=relayLearned;
+                if(relayIssued)score.Relays=relays.Score(x,ref relayNext);
                 pending=score;next=learned;next.Learn(observation);
             }
             // Freeze the forecast at delivery. The subsequent input cannot
             // change its weight. An interruption discards it and any pending fit.
             startTick=x.Tick;issueDelay=x.Delay;
             issued=pending.HasValue?next.Solve():learned.Solve();
+            // A correction may interrupt the grip while the sensory clock
+            // keeps running. Require a whole input window on this support.
+            relayIssued=now-x.Delay-gripStart>=Period*PlantarAfferents.Step-SensoryTrace.TimeTolerance;
+            if(relayIssued)relays.Issue(x,issued,pending.HasValue?relayNext:relayLearned);
             for(int i=0;i<Pads;i++){
                 held[i]=x.Pressure[i];slow[i]=x.Slow[i]-held[i];fast[i]=x.Fast[i]-held[i];
             }

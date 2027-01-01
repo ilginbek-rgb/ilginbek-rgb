@@ -814,6 +814,26 @@ namespace Tunek
             for(int d=0;d<Toes;d++)total+=digitTotals[offset+d];
             return total;
         }
+        // The circular buffer is in chronological order only at an
+        // exact window boundary. Capture here, before interpolation
+        // advances beyond that tick and evicts the earliest responses.
+        void CaptureRelays(GripForecast.Sample sample){
+            for(int foot=0;foot<2;foot++){
+                int rise=foot*Channels+1,fall=rise+1;
+                for(int digit=0;digit<Toes;digit++){
+                    int toe=foot*Toes+digit,mask=1<<digit;
+                    int total=digitTotals[rise*Toes+digit]-digitTotals[fall*Toes+digit];
+                    int early=0;
+                    for(int t=0;t<WindowMs/2;t++){
+                        int slot=t*2*Channels;
+                        if((history[slot+rise]&mask)!=0)early++;
+                        if((history[slot+fall]&mask)!=0)early--;
+                    }
+                    sample.Balance[toe]=total;
+                    sample.Phase[toe]=total-2*early;
+                }
+            }
+        }
         internal struct DigitWindow
         {
             internal readonly int Pulses;
@@ -961,8 +981,10 @@ namespace Tunek
                     origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
                     Advance(pressure,part,ElapsedMs+1==end,background,prior,laterMs);
                     ElapsedMs++;
-                    if(grip!=null&&!mean&&ElapsedMs%WindowMs==0)
+                    if(grip!=null&&!mean&&ElapsedMs%WindowMs==0){
                         grip.Capture(ElapsedMs,now,(now-start)-at,anchor,pressure,part,strain,reference);
+                        CaptureRelays(grip);
+                    }
                     int rising=index*2*Channels+1;
                     bool delivered=ElapsedMs==end&&laterMs==0;
                     bursts[0].Tick(this,0,history[rising],positive[index]&15,delivered);

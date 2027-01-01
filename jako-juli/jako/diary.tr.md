@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Sekiz parmakta eşit sayıda atım
+
+Dört atımı 250 ms’lik aralığın öbür yarısına kaydırdık. [Yeni basınç tahmini](biology.tr.md#dört-atım-erken-mi-geldi-geç-mi) 64 yapay tutuşun ardından bu farkı yeni bir yük dağılımında kullanabildi. Öğrenilen ilişkiyi tersine çevirdiğimizde hata, son dağılımı tekrarlamanın neredeyse iki katına çıktı. Tahmin ayakları yönlendirmiyor.
+
 ## 1 Ocak 2027 · Havada bir atım
 
 Ayak daldan ayrılmıştı. Basınç artışına duyarlı kanal neden hâlâ atım üretiyordu? [72 simülasyonun 14’ünde](biology.tr.md#ayak-daldan-ayrıldıktan-sonra) dokudaki şekil değişimiyle yavaş referans arasındaki fark yeni bir atıma yetti. Artık iki kuşun da hareketine dokunmadan bu sinyallerin maliyetini enerji rezervleri dolana ve su buharlaşana kadar izleyebiliyoruz.

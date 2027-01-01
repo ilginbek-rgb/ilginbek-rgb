@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The same count on eight toes
+
+We shifted the same four pulses to the other half of a 250 ms window. After 64 simulated grips, [a new pressure forecast](biology.md#four-pulses-early-or-late) could use that difference on a new distribution of pressure. Reversing the learned relationship nearly doubled the error compared with repeating the last pressure pattern. The forecast never steers the feet.
+
 ## 1 January 2027 · A pulse in midair
 
 The foot was clear of the branch. Why was the rising pressure channel still firing? In [14 of 72 simulations](biology.md#signals-after-separation) the tissue still differed enough from its slower reference to produce a new pulse. We can now follow the cost of those signals through recharge and evaporation without moving either bird.

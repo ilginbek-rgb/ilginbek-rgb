@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Four pulses early or late
+
+At the forecast boundary all eight toes carried equal shares of the load. Each had sent four relay pulses. Could *when* they fired help predict which toes would carry more weight 250 ms later?
+
+The [plantar circuit](src/PlantarAfferents.cs) now snapshots the rising and falling channels before the next tick can overwrite them. For each toe, the [new connections](src/GripRelay.cs) use the difference in pulse counts. A second fit also uses the change in that difference between the first and last 125 ms. Both start at zero. They learn from subsequent changes in each toe’s share of pressure. A signal common to all toes cancels out.
+
+In [64 synthetic grips](tests/GripRelayChecks.cs), pressure shifted between feet. In the first new grip it shifted **within each foot**. We changed how much the initial pressure varied and how long it lasted. We trained opposite associations in separate runs. Each cell below averages four first forecasts across those associations and the two timings. Error is half the sum of absolute differences in the eight shares, expressed as a percentage.
+
+| Pulses per toe on the new grip | Count difference alone | With timing, association preserved | With timing, association reversed |
+|---|---:|---:|---:|
+| 0 | 10% | 10% | 10% |
+| 2 | 10% | 5.002% | 14.998% |
+| 4 | 10% | 0.004% | 19.996% |
+
+Repeating the last distribution gave 10% error. With four pulses, the [earlier tissue model](src/GripForecast.cs) gave 8.924% and 11.076% respectively. Timing helped when the association held and nearly doubled the error of simply repeating the last distribution when it reversed. The signals in these examples were deliberately matched. The numbers describe this calculation alone.
+
+The [panel](src/CareReading.cs) compares all four forecasts at the same eight-toe resolution. A corrected frame can cancel a pending update. The learning stays in session memory and has no path to movement. The 125 ms split, 0.95 retention per informative grip window and unit ridge penalty are model choices. [Pepperberg tested Alex with object pairs outside training.](https://pubmed.ncbi.nlm.nih.gov/16812572/) We borrowed the question of transfer. The study supplies no timing parameters for the feet.
+
 ## Signals after separation
 
 A pulse in the channel sensitive to increasing pressure can arrive after the toe has left the branch. In **14 of 72 simulated contacts**, that channel even *emitted* a new pulse after the last interval containing pressure. The [sensor](src/PlantarAfferents.cs) compares tissue strain with a slower reference. A positive difference can persist as both decay. A pulse alone cannot establish that the foot is still touching the branch.

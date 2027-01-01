@@ -446,12 +446,19 @@ namespace Tunek
         }
         internal static string GripForecastLine(GripForecast.Trial trial){
             var weights=trial.Issued;
-            return string.Format(Tr,"\n250 ms aralıklı tutuş tahmini{0} · {1} önceki örnek"+
+            string line=string.Format(Tr,"\n250 ms aralıklı tutuş tahmini{0} · {1} önceki örnek"+
                 "\nAğırlıklar · son dağılım %{2:0.0} · doku %{3:0.0} · uyum %{4:0.0}"+
                 "\nHata · öğrenilen %{5:0.0} · eşit ağırlık %{6:0.0} · son dağılımı koruma %{7:0.0}",
                 trial.IssueDelay>0||trial.OutcomeDelay>0?" (ara değer kullanıldı)":"",
                 trial.Prior,100*weights.Hold,100*weights.Fast,100*weights.Slow,
                 100*trial.Error,100*trial.EqualError,100*trial.HoldError);
+            if(trial.Relays.HasValue){
+                var r=trial.Relays.Value;
+                line+=string.Format(Tr,"\n8 parmağa düşen payın tahmin hatası · {0} önceki atım örüntüsü"+
+                    "\nSon dağılım %{1:0.0} · doku karışımı %{2:0.0} · atım sayısı farkı %{3:0.0} · zamanlamayla %{4:0.0}",
+                    r.Prior,100*r.HoldError,100*r.TissueError,100*r.CountError,100*r.TimedError);
+            }
+            return line;
         }
         internal static string GripComparisonLine(GripContinuity.Comparison pair,bool across=true){
             var line=across?" Düzeltmenin iki yanında da iki ayakta karşılıklı basınç ölçüldü. Aradaki temas bilinmiyor. ":"";

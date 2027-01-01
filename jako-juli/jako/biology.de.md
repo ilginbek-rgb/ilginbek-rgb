@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Vier frühe oder vier späte Impulse
+
+Zum Zeitpunkt der Prognose trugen alle acht Zehen gleiche Anteile der Last. Pro Zehe hatte es vier Impulse der Schaltzellen gegeben. Hilft ihr Zeitpunkt vorherzusagen, welche Zehen 250 ms später mehr Last tragen?
+
+Der [sensorische Schaltkreis](src/PlantarAfferents.cs) erfasst die Kanäle für steigenden und sinkenden Druck, bevor der nächste Zeitschritt ihre Daten überschreibt. Die [neuen Verbindungen](src/GripRelay.cs) nutzen die Differenz der Impulszahlen pro Zehe. Eine zweite Schätzung berücksichtigt zusätzlich, wie sich diese Differenz zwischen den ersten und letzten 125 ms ändert. Beide beginnen mit Gewicht null und lernen aus der anschließenden Lastverteilung. Gleiche Signale an allen Zehen heben sich auf.
+
+Bei [64 simulierten Griffen](tests/GripRelayChecks.cs) verlagerte sich die Last zwischen den Füßen. Beim ersten neuen Griff verschob sie sich **innerhalb jedes Fußes**. Stärke und Dauer der anfänglichen Druckänderung waren ebenfalls neu. In getrennten Durchläufen lernten die Verbindungen entgegengesetzte Zuordnungen. Jede Zahl mittelt vier erste Prognosen über beide Zuordnungen und beide Zeitlagen. Der Fehler ist die halbe Summe der absoluten Abweichungen aller acht Anteile in Prozent.
+
+| Impulse pro Zehe beim neuen Griff | Nur Zähldifferenz | Mit Zeitpunkt, gleiche Zuordnung | Mit Zeitpunkt, umgekehrte Zuordnung |
+|---|---:|---:|---:|
+| 0 | 10 % | 10 % | 10 % |
+| 2 | 10 % | 5,002 % | 14,998 % |
+| 4 | 10 % | 0,004 % | 19,996 % |
+
+Die letzte Verteilung zu wiederholen ergab 10 % Fehler. Das [bisherige Gewebemodell](src/GripForecast.cs) erreichte bei vier Impulsen 8,924 % und 11,076 %. Bei gleicher Zuordnung half der Zeitpunkt. Bei umgekehrter Zuordnung verdoppelte sich der Fehler gegenüber einer Wiederholung der letzten Verteilung fast. Wir haben die Impulszahlen gezielt aufeinander abgestimmt. Die Werte gelten nur für diese Rechnung.
+
+Die [Anzeige](src/CareReading.cs) vergleicht alle vier Prognosen auf der Ebene der acht Zehen. Eine Bildkorrektur kann einen noch unbestätigten Lernschritt verwerfen. Die Gewichte bleiben im Sitzungsspeicher und steuern keine Bewegung. Die Aufteilung bei 125 ms, der Faktor 0,95 je informativem Zeitfenster und die Ridge-Strafe von 1 sind Modellannahmen. [Pepperberg prüfte Alex mit Objektpaaren außerhalb des Trainings.](https://pubmed.ncbi.nlm.nih.gov/16812572/) Wir übernahmen die Frage der Übertragung. Die Studie liefert keine Zeitparameter für die Füße.
+
 ## Signale nach dem Abheben
 
 Ein Impuls aus dem Kanal für steigenden Druck kann ankommen, wenn die Zehe den Ast schon verlassen hat. Bei **14 von 72 simulierten Kontakten** erzeugte dieser Kanal sogar nach dem letzten belasteten Intervall einen neuen Impuls. Der [Sensor](src/PlantarAfferents.cs) vergleicht die Gewebeverformung mit einem langsameren Referenzwert. Die Differenz kann positiv bleiben, während beide Werte abklingen. Ein Impuls allein belegt keinen fortbestehenden Kontakt.
