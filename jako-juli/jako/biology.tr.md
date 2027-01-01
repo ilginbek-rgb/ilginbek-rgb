@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayakların enerji açığı farklı zamanlarda kapanınca
+
+Sanal bir uçuşun ardından [ilk 48 ms boyunca](#hâlâ-yolda-olan-sinyaller) son sinir iletimleri enerji harcadı. İki ayak da depolarını doldurmak için mevcut gücün tamamını kullandığından iki kopyanın su dengesi aynı kaldı. Peki bir ayağın deposu daha önce dolarsa ne olur?
+
+[20 rotanın her birini iki kopyada](tests/SkinRecoveryChecks.cs) izledik. Uçuş bitince ikisine de yeni reseptör atımı gelmedi. İlk kopyada yoldaki sinyaller iletimini tamamladı. Kontrol kopyasında bu sinyalleri çıkardık. İki kopyanın ortak temel harcamalarını dışarıda tutarak net su değişimlerini karşılaştırdık. Pozitif fark, ilk kopyada biraz daha fazla su kaldığını gösteriyor.
+
+| İlk rotada uçuş bitiminden sonra geçen süre | Su dengesindeki fark |
+|---|---|
+| 0–829 ms | 10⁻¹⁰ mg/kg hesap eşiğinin altında |
+| 830–874 ms | Pozitif |
+| 875–1.060 ms | Negatif |
+| 1.061–1.092 ms | Yeniden pozitif |
+| 1.093 ms ile karşılaştırmanın bittiği 2.448 ms arası | Negatif |
+
+**Neden iki kez?** Kontrol kopyasında bir ayağın deposu dolduğunda diğer kopya aynı ayak için hâlâ enerji harcayabiliyor. Metabolik su hemen üretiliyor, buharlaşma gecikiyor. İkinci ayakta aynı süreç tekrarlanabiliyor. 20 rotada ilk fark 604–1.077 ms sonra ortaya çıktı. On rotada fark iki ayrı aralıkta pozitifti. Ayrı bir hesapta 48. milisaniyedeki toplam enerji açığını her kopyanın kendi iki ayağına eşit dağıttık. Bu kez 20 rotanın tamamında tek pozitif aralık kaldı. Son su farkı 10⁻¹⁰ mg/kg hassasiyetle aynıydı.
+
+**Gecikmenin etkisi.** 48. milisaniyedeki durumu sabit tutup sonraki altı saniye için buharlaşma hızını değiştirdik. Anında buharlaşmada fark hiç pozitif olmadı. 10, 40 ve 160 ms zaman sabitlerinin her birinde on rotada ikinci yükseliş görüldü. 320 ms’de bu sayı üçe düştü.
+
+**[Hareketli dalda](#hareketli-dalın-iki-ölçüm-arasındaki-hızı) ayrı hesap.** Ortak ilk gözlemden sonra hızı değiştirdik. 200 çiftin 34’ünde su dengesine göre iki hızın 298. milisaniyedeki sıralaması toparlanma sonundakinin tersiydi. 299. milisaniyede her örnekte iki ayak da enerji açığını kapatmıştı. 314. milisaniyede 15 çiftte sıralama hâlâ tersti. Eşitlikleri tersine dönüş saymadık. 2.298. milisaniyedeki son hesabı enerji, ısı ve su dengelerinin uzun vadeli toplamlarıyla doğruladık.
+
+[Çevrimdışı hesap](src/SkinSeries.cs) [eşit enerji girdisi olan milisaniyeleri](src/HeatWaterBalance.cs) birleştiriyor. Her rotada iki kopyayı da 2.401 zaman noktasında tek tek ilerleyen bağımsız hesapla karşılaştırdık. Ayak başına en fazla 1 W/kg güç ve %75 verim varsaydık. Her joule girdiyle 0,125 mg su üretiliyor, 40 ms zaman sabitiyle toplam 0,1875 mg su buharlaşıyor. Su ancak buharlaştığında 2 J/mg ısı uzaklaştırıyor. Bunlar sayısal varsayımlar. [Sinapslarda ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde incelendi. Bu süreler Afrika grisi için doğrulanmış değil. Hesap susuzluğu, beslenmeyi veya hareketi değiştirmiyor.
+
 ## Hâlâ yolda olan sinyaller
 
 Deri ve bacak eklemlerindeki alıcıların yeni atım göndermeyi bıraktığını varsayalım. Yola çıkmış bir atım yine de sinir ucuna ulaşabilir. Hatta yolda hiç atım kalmadığında bile süren sinaptik akım bir aktarma hücresini ateşleme eşiğinin üzerine çıkarabilir. 20 yapay uçuşun her birinde 71 ayrı anda [duyu kanallarının kopyasını aldık](src/SkinSeries.cs). Hareket ve duyusal geçmiş değişmedi.

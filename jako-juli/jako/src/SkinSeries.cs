@@ -71,9 +71,13 @@ namespace Tunek
             internal sealed class Continuation {
                 readonly Delivery[] due;
                 internal readonly FootBalance AtDelay,AtLimit,WithoutTransmission;
+                internal readonly Replenishment AfterLimit,AfterControl;
                 internal readonly int LastRelayMs;
-                internal Continuation(Delivery[] due,FootBalance delay,FootBalance limit,FootBalance control,int lastRelay){
+                internal Continuation(SkinSeries series,Delivery[] due,FootBalance delay,FootBalance limit,
+                    FootBalance control,int lastRelay){
                     this.due=due;AtDelay=delay;AtLimit=limit;WithoutTransmission=control;LastRelayMs=lastRelay;
+                    AfterLimit=new Replenishment(series,limit);
+                    AfterControl=new Replenishment(series,control);
                 }
                 internal Delivery Queued(int foot,int aheadMs){
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
@@ -130,7 +134,60 @@ namespace Tunek
                 // and the same background fluxes over the full interval.
                 var control=AdvanceFootEvents(through,end,snapshot,other,baseline,energy,water,emit,arrival,relay,
                     total,0,null,respiratory,release,(tick,foot)=>default(PlantarAfferents.ReleaseWindow));
-                return new Continuation(due,queued,quiet,control,lastRelay);
+                return new Continuation(this,due,queued,quiet,control,lastRelay);
+            }
+
+            // Extra exchange above the unchanged background, starting at
+            // the quiet limit. No further draws, no sharing between feet.
+            // Keep the delayed respiratory amount even when both feet fill.
+            internal sealed class Replenishment {
+                readonly double leftJ,rightJ,openingMg,rate,efficiency,oxygenEnergy,oxygenWater;
+                readonly double? latent;
+                readonly RespiratoryLag lag;
+                internal Replenishment(SkinSeries series,FootBalance start){
+                    if(start.Share!=0||start.HasRespiratoryResponse!=(series.respiratory!=null))
+                        throw new ArgumentException("Expected independent stores and the same respiratory model.");
+                    leftJ=start.LeftDebtJ;rightJ=start.RightDebtJ;openingMg=start.PendingBreathMg;
+                    efficiency=series.total.Efficiency;
+                    rate=.5*series.total.RechargeW*PlantarAfferents.Step*efficiency;
+                    oxygenEnergy=series.energy;oxygenWater=series.water;
+                    latent=series.other.LatentJPerMg;lag=series.respiratory;
+                }
+                internal struct Change {
+                    internal double LeftDebtJ,RightDebtJ,InputJ,ProducedMg,EvaporatedMg,PendingMg,WaterMg;
+                    internal double? HeatJ;
+                }
+                // The two trains of inputs may finish on different ticks.
+                // Convolve each separately and add the opening amount once.
+                double Pay(double debt,int ticks,ref Change result){
+                    if(debt==0||rate==0||ticks==0)return debt;
+                    int full=(int)Math.Min(ticks,Math.Floor(debt/rate));
+                    double paid=Math.Min(debt,full*rate);
+                    double last=full<ticks?debt-paid:0;
+                    result.InputJ=Finite(result.InputJ+(paid+last)/efficiency).Value;
+                    if(lag!=null){
+                        double remaining=0,lost=0;
+                        lag.Repeat(full,rate/efficiency,ref remaining,ref lost);
+                        if(last>0)lag.Repeat(1,last/efficiency,ref remaining,ref lost);
+                        lag.Repeat(ticks-full-(last>0?1:0),0,ref remaining,ref lost);
+                        result.EvaporatedMg=Finite(result.EvaporatedMg+lost).Value;
+                        result.PendingMg=Finite(result.PendingMg+remaining).Value;
+                    }
+                    return debt-paid-last;
+                }
+                internal Change At(int ticks){
+                    if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                    var result=new Change{PendingMg=openingMg};
+                    if(lag!=null)lag.Repeat(ticks,0,ref result.PendingMg,ref result.EvaporatedMg);
+                    result.LeftDebtJ=Pay(leftJ,ticks,ref result);
+                    result.RightDebtJ=Pay(rightJ,ticks,ref result);
+                    result.ProducedMg=Finite(result.InputJ/oxygenEnergy*oxygenWater).Value;
+                    result.WaterMg=Finite(result.ProducedMg-result.EvaporatedMg).Value;
+                    // The initial draw has already released its heat.
+                    result.HeatJ=Finite((1-efficiency)*result.InputJ-
+                        (result.EvaporatedMg==0?0:latent*result.EvaporatedMg));
+                    return result;
+                }
             }
         }
     }

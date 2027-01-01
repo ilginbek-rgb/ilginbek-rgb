@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two feet recovering at different times
+
+In [the first 48 ms](#signals-still-on-their-way) after a simulated flight, finishing the last nerve signals cost energy but made no difference to the water balance. Both feet still used all their available replenishment power. What happens when one fills first?
+
+We followed [two copies of each of 20 routes](tests/SkinRecoveryChecks.cs). At flight end both stopped receiving new receptor impulses. One finished the pending transmissions. The control discarded them. We tracked the difference in net water change between copies, excluding the common background. A positive value means the first copy retained slightly more water than the control.
+
+| Time after flight on the first route | Water difference |
+|---|---|
+| 0–829 ms | Undetectable at 10⁻¹⁰ mg/kg |
+| 830–874 ms | Positive |
+| 875–1,060 ms | Negative |
+| 1,061–1,092 ms | Positive again |
+| 1,093 ms through the end of the comparison at 2,448 ms | Negative |
+
+**Why twice?** Once the control has filled one foot, the other copy can still spend energy replenishing that foot. Metabolic water appears immediately and the associated evaporation follows. The second foot can repeat the sequence. Across the 20 routes the first difference appeared after 604–1,077 ms. Ten routes showed two positive intervals. In a separate calculation we divided each copy’s remaining energy deficit equally between the feet at 48 ms. All 20 then showed a single positive interval. The final water difference was unchanged within 10⁻¹⁰ mg/kg.
+
+**Timing matters.** We held the state at 48 ms fixed and varied the response over the next six seconds. Immediate evaporation removed every positive interval. With time constants of 10, 40 and 160 ms, ten routes showed a second rise in each comparison. With 320 ms only three did.
+
+**A separate [moving branch](#a-moving-branch-between-readings).** We varied speed after the common initial observation. Among 200 pairs, 34 ranked the two speeds in opposite order by water balance at 298 ms and after recovery. By 299 ms both feet had refilled in all cases. At 314 ms the ranking still differed in 15 pairs. We excluded ties from the reversal count. The comparison used a final reading at 2,298 ms and checked it against the limiting energy, heat and water totals.
+
+The [offline calculation](src/SkinSeries.cs) groups [milliseconds with equal input](src/HeatWaterBalance.cs). We verified the two copies against individual steps at 2,401 times per route. Each foot receives up to 1 W/kg at 75% efficiency. Per joule of input the model produces 0.125 mg of water and eventually loses 0.1875 mg with a 40 ms time constant. Only evaporated water removes heat at 2 J/mg. These are illustrative values. [Presynaptic ATP use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) were measured at different scales. Neither study establishes these timings for African greys. The calculation does not change thirst, feeding or movement.
+
 ## Signals still on their way
 
 Suppose the skin and leg receptors stop sending new pulses. An impulse already on the way can still reach a terminal. Even when the queue is empty, the remaining synaptic current can push a relay cell over threshold. We [copied the channels](src/SkinSeries.cs) at 71 points on each of 20 simulated flights, leaving the original motion and sensory history intact.

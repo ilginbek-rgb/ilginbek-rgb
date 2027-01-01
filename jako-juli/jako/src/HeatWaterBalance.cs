@@ -1318,6 +1318,32 @@ namespace Tunek
                 Validate(input,"input");Validate(pending,"pending");
                 return Finite(pending+perJ*input).Value;
             }
+            // Repeat the same extra input for a block of whole ticks. A
+            // block retains a fraction of the opening amount and adds the
+            // part of its own inputs that has not yet evaporated. Doubling
+            // the block lets a late query avoid stepping through every ms.
+            internal void Repeat(int ticks,double input,ref double pending,ref double lost){
+                if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                Validate(pending,"pending");Validate(lost,"lost");Validate(input,"input");
+                if(ticks==0)return;
+                double f=fraction,s=1-f;
+                double amount=EventualExtraLoss(0,input);
+                double added=s*amount,released=f*amount;
+                while(true){
+                    if((ticks&1)!=0){
+                        lost=Finite(lost+(f*pending+released)).Value;
+                        pending=Finite(s*pending+added).Value;
+                    }
+                    ticks>>=1;
+                    if(ticks==0)return;
+                    released=2*released+f*added;
+                    added+=s*added;
+                    // Track the smaller fraction directly. Subtraction
+                    // would erase slow loss or the last residual amount.
+                    if(f<.5){f*=2-f;s=1-f;}
+                    else{s*=s;f=1-s;}
+                }
+            }
             internal BodyFlux Step(BodyFlux f,double input,ref double pending){
                 if(f.EvaporationMgPerSec.HasValue)
                     throw new ArgumentException("Separate respiratory and skin baselines required");

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The second rise
+
+The water balance looked identical for the first 48 milliseconds after a simulated flight. [Following both feet through recovery](biology.md#two-feet-recovering-at-different-times) revealed two separate rises in the difference on ten of twenty routes. Splitting the same energy deficit equally between the feet removed the second rise while preserving the final balance.
+
 ## 1 January 2027 · When should an expectation fade?
 
 A sound used to precede a visual detection 95% of the time. Then the odds fell to half. [Reducing confidence after surprises](research.md#when-a-familiar-cue-loses-its-value) lowered prediction error in all 32 synthetic sequences. When a rare event became frequent, the same adjustment made 29 of 32 sequences worse. We kept both estimates so the cost stays visible.

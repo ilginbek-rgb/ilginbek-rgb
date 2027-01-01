@@ -86,6 +86,7 @@ namespace Tunek
             readonly int[] frames={10,40,70,80};
             readonly int[] queued=new int[4],later=new int[4],higher=new int[4],lower=new int[4];
             readonly double[] input=new double[4],heat=new double[4],water=new double[4];
+            readonly RecoveryStudy recovery=new RecoveryStudy();
 
             internal void Measure(int frame,PadOnset pads,HockAfferents left,HockAfferents right,
                 HeatWaterBalance.FootBalance start,HeatWaterBalance.SkinSeries.Continuation copy){
@@ -140,6 +141,7 @@ namespace Tunek
                     !NearToe(control.WaterChangeMg.Value-start.Body.WaterChangeMg.Value,.125*paid-lost))
                     throw new Exception("Debt or pending respiration was reset");
                 double extra=SkinClosure(end,8,.001)-SkinClosure(zero,8,.001);
+                if(frame==80)recovery.Compare(copy,extra);
                 double dh=end.Body.StoredJ.Value-control.StoredJ.Value;
                 double dw=end.Body.WaterChangeMg.Value-control.WaterChangeMg.Value;
                 if(!NearToe(SkinClosure(start,8,.001),SkinClosure(zero,8,.001))||
@@ -150,6 +152,7 @@ namespace Tunek
             }
 
             internal void Report(){
+                recovery.Report();
                 Console.WriteLine("    Next 3 ms verified {0}, new emissions {1}, late {2}, no arrivals {3}, last {4} ms",
                     verified,withNew,late,withoutArrivals,latest);
                 Check(verified==1400&&withNew==1217&&late==213&&withoutArrivals==5&&latest==13,

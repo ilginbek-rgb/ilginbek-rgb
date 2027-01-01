@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · İkinci yükseliş
+
+Sanal uçuşun ardından ilk 48 milisaniye boyunca iki su dengesi aynı görünüyordu. [Ayakların toparlanmasını izleyince](biology.tr.md#ayakların-enerji-açığı-farklı-zamanlarda-kapanınca) 20 rotanın 10’unda farkın iki kez sıfırın üzerine çıktığını gördük. Aynı enerji açığını ayaklara eşit dağıttığımızda ikinci yükseliş kayboldu. Sonuçta kalan su farkı aynıydı.
+
 ## 1 Ocak 2027 · Bir beklenti ne zaman zayıflamalı?
 
 Bir sesin ardından görsel algılayıcı %95 olasılıkla bir nesne saptıyordu. Sonra oran %50’ye düştü. [Beklenmedik sonuçlardan sonra güveni azaltmak](research.tr.md#tanıdık-bir-ipucu-değerini-yitirince) 32 yapay dizinin tamamında hatayı düşürdü. Seyrek görülen bir sonuç sıklaşınca aynı ayar 32 dizinin 29’unda hatayı artırdı. İki tahmini de karşılaştırabilmek için koruduk.

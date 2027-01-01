@@ -119,6 +119,7 @@ namespace Tunek
             SkinSeriesChecks();
             SkinReleaseChecks();
             SkinContinuationChecks();
+            SkinRecoveryChecks();
             int more=0,less=0,tied=0,below=0,opposite=0,better=0,worse=0,same=0;
             int immediate=0,shared=0;
             double coarse=0,extra=0;

@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Füße mit unterschiedlicher Erholungszeit
+
+In den [ersten 48 ms](#impulse-auf-dem-weg-zur-synapse) nach einem simulierten Flug kosteten die letzten Nervensignale Energie. Die Wasserbilanz blieb in beiden Kopien gleich, weil beide Füße die verfügbare Leistung zum Auffüllen der Speicher voll ausschöpften. Was passiert, wenn ein Speicher zuerst voll ist?
+
+Wir verfolgten [zwei Kopien jeder der 20 Flugbahnen](tests/SkinRecoveryChecks.cs). Am Flugende erhielten beide keine neuen Rezeptorimpulse mehr. Die erste verarbeitete ausstehende Signale, die Kontrollkopie verwarf sie. Wir verglichen die Änderungen der Wasserbilanz ohne den gemeinsamen Grundumsatz. Ein positiver Wert bedeutet, dass die erste Kopie etwas mehr Wasser behielt.
+
+| Zeit nach Flugende auf der ersten Strecke | Differenz der Wasserbilanz |
+|---|---|
+| 0–829 ms | Unter der Rechenschwelle von 10⁻¹⁰ mg/kg |
+| 830–874 ms | Positiv |
+| 875–1.060 ms | Negativ |
+| 1.061–1.092 ms | Wieder positiv |
+| 1.093 ms bis zum Ende des Vergleichs bei 2.448 ms | Negativ |
+
+**Warum zweimal?** Wenn die Kontrollkopie den ersten Speicher gefüllt hat, kann die andere Kopie noch Energie für diesen Fuß aufwenden. Stoffwechselwasser entsteht sofort, die Verdunstung folgt verzögert. Am zweiten Fuß kann sich der Ablauf wiederholen. Auf den 20 Strecken trat der erste Unterschied nach 604–1.077 ms auf. Zehn Strecken zeigten zwei positive Zeiträume. In einer gesonderten Rechnung verteilten wir nach 48 ms das verbleibende Energiedefizit jeder Kopie gleichmäßig auf beide Füße. Alle 20 Strecken zeigten dann nur einen positiven Zeitraum. Der Endwert der Wasserdifferenz blieb bis auf 10⁻¹⁰ mg/kg gleich.
+
+**Einfluss der Verzögerung.** Bei gleichem Ausgangszustand nach 48 ms änderten wir die Reaktionszeit für die nächsten sechs Sekunden. Bei sofortiger Verdunstung blieb die Differenz stets null oder negativ. Bei Zeitkonstanten von 10, 40 und 160 ms kam es jeweils auf zehn Strecken zu einem zweiten Anstieg, bei 320 ms nur noch auf drei.
+
+**Separater Versuch am [bewegten Ast](#ein-bewegter-ast-zwischen-zwei-messungen).** Nach der gemeinsamen Anfangsbeobachtung änderten wir die Geschwindigkeit. Bei 34 von 200 Paaren ergab die Wasserbilanz nach 298 ms die umgekehrte Rangfolge der beiden Geschwindigkeiten wie nach der Erholung. Bei 299 ms waren in allen Fällen beide Speicher voll. Bei 314 ms war die Reihenfolge noch in 15 Paaren umgekehrt. Gleichstände zählten nicht als Umkehr. Den Messpunkt bei 2.298 ms prüften wir gegen die Grenzwerte für Energie, Wärme und Wasser.
+
+Die [separate Rechnung](src/SkinSeries.cs) fasst [Millisekunden mit gleicher Zufuhr](src/HeatWaterBalance.cs) zusammen. Für beide Kopien prüften wir 2.401 Zeitpunkte pro Strecke anhand einzelner Schritte. Pro Fuß stehen bis zu 1 W/kg bei 75 % Wirkungsgrad zur Verfügung. Je zugeführtem Joule entstehen 0,125 mg Wasser, 0,1875 mg verdunsten mit einer Zeitkonstante von 40 ms. Erst die Verdunstung führt 2 J/mg Wärme ab. Das sind Modellannahmen. [Präsynaptischer ATP-Verbrauch](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden auf verschiedenen Ebenen untersucht. Die Zeitwerte sind für Graupapageien nicht belegt. Durst, Fressen und Bewegungen bleiben unverändert.
+
 ## Impulse auf dem Weg zur Synapse
 
 Angenommen, die Rezeptoren der Haut und der Beingelenke senden keine neuen Impulse mehr. Ein Impuls auf dem Weg zur Synapse kann noch ankommen. Selbst ohne weitere Ankünfte kann der verbleibende synaptische Strom eine Schaltzelle über die Schwelle bringen. Wir [kopierten die Kanäle](src/SkinSeries.cs) an 71 Zeitpunkten auf jedem von 20 simulierten Flügen. Bewegung und Messverlauf blieben unverändert.
