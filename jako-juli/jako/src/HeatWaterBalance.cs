@@ -501,8 +501,10 @@ namespace Tunek
         // with the observed signals even when the rolling buffer has moved.
         internal struct SignalTotals {
             internal long Emissions,Arrivals,Relays;
+            internal double ReleaseWeight;
             internal void Add(PlantarAfferents.ReleaseWindow w){
                 Emissions+=w.Emitted;Arrivals+=w.Arrivals;Relays+=w.RelayPulses;
+                ReleaseWeight+=w.Sum;
             }
         }
         // Normal motion in the support frame, per kg. A hypothetical
@@ -1428,6 +1430,8 @@ namespace Tunek
             readonly PlantarAfferents pads;
             readonly BodyFlux other;
             readonly double baseline,energy,water,emit,arrival,relay,share;
+            readonly FootTransmission path;
+            readonly double releaseJ;
             readonly SensoryReserve total;
             long generation,through;
             FootBalance snapshot;
@@ -1440,7 +1444,13 @@ namespace Tunek
             // reserves. All channels see the same millisecond of recovery.
             internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
                 double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false,
-                Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,bool allChannels=false){
+                Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,bool allChannels=false,
+                FootTransmission path=FootTransmission.Raw,double releaseJ=0){
+                if(path!=FootTransmission.Raw&&path!=FootTransmission.FixedRecovery&&
+                    path!=FootTransmission.ActivityRecovery)throw new ArgumentOutOfRangeException("path");
+                Validate(releaseJ,"releaseJ");
+                if(path==FootTransmission.Raw&&releaseJ!=0)throw new ArgumentException("Raw relay has no release weight");
+                this.path=path;this.releaseJ=releaseJ;
                 this.intervalFlux=intervalFlux;this.respiratory=respiratory;
                 this.includeFalling=includeFalling||allChannels;this.allChannels=allChannels;
                 if(pads==null||total==null)throw new ArgumentNullException();
@@ -1456,7 +1466,8 @@ namespace Tunek
                 if(last-after>PlantarAfferents.WindowMs)return null;
                 if(last==after)return snapshot;
                 var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
-                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux,respiratory,allChannels:allChannels);
+                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux,respiratory,
+                    allChannels:allChannels,path:path,releaseJ:releaseJ);
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
@@ -1488,7 +1499,7 @@ namespace Tunek
                 if(start==null||ticks==0)return start;
                 return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
                     total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
-                    new PlantarAfferents.RawTail(pads,changeMs,target),allChannels);
+                    new PlantarAfferents.FootTail(pads,changeMs,target,path),allChannels,path,releaseJ);
             }
             // No new emissions. A zero-charge projection is available as
             // a control. Neither continuation updates the observed history.
@@ -1498,14 +1509,15 @@ namespace Tunek
                 if(start==null||ticks==0)return start;
                 return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
                     total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
-                    includeTail?new PlantarAfferents.RawTail(pads):null,allChannels);
+                    includeTail?new PlantarAfferents.FootTail(pads,path:path):null,allChannels,path,releaseJ);
             }
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
             Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,long? quietUntil=null,
-            PlantarAfferents.RawTail tail=null,bool allChannels=false){
+            PlantarAfferents.FootTail tail=null,bool allChannels=false,
+            FootTransmission path=FootTransmission.Raw,double releaseJ=0){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -1535,15 +1547,11 @@ namespace Tunek
                     var pulses=new PlantarAfferents.ReleaseWindow();
                     if(tail!=null)pulses=tail.Advance(i,foot,includeTonic,includeFalling,allChannels);
                     else if(!quietUntil.HasValue){
-                        pulses=pads.RisingFoot(i,foot);
-                        if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
-                        if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
-                        if(allChannels){
-                            pulses.Include(pads.RawFoot(i,foot,PlantarAfferents.Sensitive));
-                            pulses.Include(pads.RawFoot(i,foot,PlantarAfferents.Resistant));
-                        }
+                        int first=includeTonic||allChannels?0:1;
+                        int last=allChannels?PlantarAfferents.Channels-1:includeFalling?2:1;
+                        for(int c=first;c<=last;c++)pulses.Include(pads.FootTick(i,foot,c,path));
                     }
-                    var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
+                    var cost=SensoryCost(pulses,false,emit,arrival,releaseJ,relay);
                     if(!cost.HasValue)return null;
                     signals.Add(pulses);
                     if(cost.Value>0){lastDraw=i;fullAgain=null;}

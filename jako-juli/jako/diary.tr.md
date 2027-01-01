@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Aynı parmağa iki dokunuş
+
+İlk dokunuş ikincisinin etkisini değiştiriyor mu? İki teması önce tek tek, sonra birlikte hesapladık. Ayrı etkileri çıkarınca bile 126 yapay yaklaşmanın 84’ünde [iki toparlanma modeli arasında](biology.tr.md#bir-dokunuştan-geriye-ne-kalıyor) ara nöronların atım sayısı farklıydı. Bunun enerji depolarına, ısıya ve suya etkisini izledik. Canlı oturumda hiçbir temas oluşturmadık.
+
 ## 1 Ocak 2027 · Tırnağın kıvrımında
 
 Yakından bakınca her tırnağın ortasında ikinci bir sivri uç bulduk. İki parçayı birleştirdik. [714 sabit ayak duruşunda](research.tr.md#tek-uçlu-tırnak) çizilen dalı kesen örneklerin sayısı 209’dan sıfıra indi. Gövde yana kaydığında tırnak hâlâ ahşabın içine girebiliyor. Jako’nun hareketlerine ve kararlarına dokunmadık.

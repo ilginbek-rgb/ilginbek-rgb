@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was von einer Berührung bleibt
+
+Eine kurze Belastung endete, bevor der Fuß den bewegten Ast erreichte. Kann der erste Kontakt den Energiebedarf des nächsten verändern? Wir verglichen zwei Modelle für die [Energiereserve jedes Fußes](src/HeatWaterBalance.cs). Im ersten erholt sich die Synapse mit fester Rate. Im zweiten beschleunigen kürzlich eingetroffene Impulse die Erholung vorübergehend. Beide erhalten [dieselben fünf Drucksignale](src/PlantarAfferents.cs). Wir rechnen die Varianten getrennt ab.
+
+[Der Vergleich](tests/FootTransmissionChecks.cs) umfasst 126 simulierte Anflüge. Jeder lief einmal allein und einmal nach 20 ms Druck auf dieselbe Zehe. Wir berechneten auch die erste Belastung allein. Bei allen 252 Verläufen mit Landung stieg mit schnellerer Erholung die Summe der Freisetzungsgewichte. In 126 Verläufen blieb die Zahl der Impulse der nachgeschalteten Zellen gleich. Auch ein stärkeres Signal kann unter der nächsten Schwelle bleiben.
+
+Für jeden Verlauf zogen wir das Ergebnis bei fester Erholung von dem bei aktivitätsabhängiger Erholung ab. Dann zogen wir vom gemeinsamen Effekt beide Einzeleffekte ab. **In 84 von 126 Paaren blieben zusätzliche Impulse der nachgeschalteten Zellen übrig.** In den übrigen 42 änderte sich nur die Freisetzung. Eine Änderung der Anfluggeschwindigkeit beeinflusste den Kostenunterschied in 14 von 168 Vergleichen mit einem Anflug bei konstanter Geschwindigkeit.
+
+| Wechselwirkung nach Abzug beider Kontrollen | Kleinster Mehrbedarf | Größter Mehrbedarf |
+|---|---:|---:|
+| Energie zum Auffüllen (J/kg) | 0,00179 | 0,01150 |
+| Gespeicherte Wärme (J/kg) | 0,00112 | 0,00719 |
+| Nettoänderung des Wassers (mg/kg) | −0,000112 | −0,000719 |
+
+Die Rechnung enthält die ausstehende Auffüllung und die verzögerte Verdunstung nach dem 144-ms-Verlauf. Für Aussendung, Ankunft, Freisetzungsgewicht und nachgeschalteten Impuls setzten wir 1, 2, 4 und 12 Einheiten an. Eine Einheit entspricht 1/4096 J/kg, der Wirkungsgrad beträgt 75 %. Aufprallwärme bleibt außen vor.
+
+Bei 64 separaten Lastwechseln stimmten die vorhergesagten Reserven und Körperbilanzen mit der passenden Eingabe überein. In 32 Fällen hatte das 250-ms-Fenster bereits ältere Werte überschrieben. Ein Intervallmittel liefert keinen Anfangswert für einen Druckverlauf. Bereits unterwegs befindliche Impulse können weiterhin eintreffen.
+
+[Hörsynapsen beim Küken](https://pubmed.ncbi.nlm.nih.gov/21409439/), [präsynaptischer ATP-Verbrauch](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Anhaltspunkte für unterschiedliche Modellteile. Die Zahlen stammen aus der Simulation. Entsprechende Messungen am Fuß eines Graupapageis fehlen uns. Die Rechnung läuft offline und greift nicht in Flug oder Griff ein.
+
 ## Zwei weitere Signale im Fuß
 
 Bei einem simulierten Kontakt kosteten die drei ursprünglichen Druckkanäle vor und nach einer kleinen Änderung der Anfluggeschwindigkeit je 9,5 Einheiten. Mit zwei zusätzlichen Zellgruppen stieg der Wert im selben Vergleich von 28,5 auf 38,5 Einheiten. Beide reagieren auf anhaltenden Druck, erreichen ihre Schwelle aber bei unterschiedlicher Belastung.

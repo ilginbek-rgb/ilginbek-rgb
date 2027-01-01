@@ -3137,7 +3137,7 @@ namespace Tunek
                         input[i]=t<150?(t%50<25?1:0):random.NextDouble();
                     pads.Observe(.001*t,input);
                     if(t<3)continue;
-                    var copy=new PlantarAfferents.RawTail(pads);
+                    var copy=new PlantarAfferents.FootTail(pads);
                     var prefix=new PlantarAfferents.RelayPrefix[2];
                     for(int step=1;step<=PlantarAfferents.DelayMs;step++)for(int foot=0;foot<2;foot++){
                         var w=copy.Advance(t+step,foot,true,true);
@@ -3406,6 +3406,7 @@ namespace Tunek
         }
         static void ContactEnergyChecks(){
             FullPadChecks();
+            FootTransmissionChecks();
             NextPressureChecks();
             int cases=0;
             foreach(double ratio in new[]{.125,1.0,12.0})foreach(double e in new[]{0,.25,.5,.99,1})

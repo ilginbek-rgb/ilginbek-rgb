@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Zwei Berührungen derselben Zehe
+
+Wie viel von der zweiten Antwort ging auf die erste Berührung zurück? Wir berechneten beide Kontakte einzeln und zusammen. Nach Abzug der Einzeleffekte unterschieden sich [die beiden Erholungsmodelle](biology.de.md#was-von-einer-berührung-bleibt) bei 84 von 126 simulierten Anflügen noch durch zusätzliche Nervenimpulse. Wir verfolgten die Folgen für Reserven, Wärme und Wasser. In der laufenden Sitzung lösten wir keinen Kontakt aus.
+
 ## 1. Januar 2027 · Am Knick der Kralle
 
 Beim genauen Hinsehen entdeckten wir auf halber Länge jeder Kralle eine zweite Spitze. Wir verbanden die beiden Teile. Von [714 statischen Fußstellungen](research.de.md#eine-durchgehende-kralle) durchstießen vorher 209 den gezeichneten Ast, jetzt keine mehr. Wenn sich der ganze Körper seitlich verschiebt, kann eine Kralle weiterhin ins Holz geraten. Bewegung und Entscheidungen blieben unverändert.

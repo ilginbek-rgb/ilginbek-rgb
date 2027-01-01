@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir dokunuştan geriye ne kalıyor?
+
+Bilgisayarda oluşturduğumuz ayak modelinde parmak, hareketli dala değmeden önce kısa süreli bir yük taşıdı. İlk temas, bir sonrakinin enerji maliyetini değiştirebilir mi? [Her ayağın enerji hesabında](src/HeatWaterBalance.cs) iki modeli karşılaştırdık. İlkinde sinaps sabit hızla toparlanıyor. İkincisinde sinapsa yakın zamanda ulaşan atımlar toparlanmayı bir süre hızlandırıyor. İki model de [aynı beş basınç kanalını](src/PlantarAfferents.cs) kullanıyor. Maliyetlerini ayrı hesapladık.
+
+[Karşılaştırmada](tests/FootTransmissionChecks.cs) 126 yapay yaklaşmanın her birini önce tek başına, sonra aynı parmağa 20 ms basınç uyguladıktan sonra hesapladık. İlk basıncı tek başına da inceledik. İniş içeren 252 kaydın hepsinde daha hızlı toparlanma toplam salım ağırlığını artırdı. Bunların 126’sında ara nöronların atım sayısı aynı kaldı. Sinyal güçlense de bir sonraki atım için gereken eşiğe ulaşmayabiliyor.
+
+Her kayıtta etkinliğe bağlı modelin sonucundan sabit modelin sonucunu çıkardık. İki temasın birlikte yarattığı farktan da her birinin tek başına yarattığı farkı çıkardık. **126 çiftin 84’ünde bu işlemden sonra da ek ara nöron atımı kaldı.** Diğer 42’sinde salım değişti, ek atım oluşmadı. Sabit hızlı yaklaşma ile değişken hızlı yaklaşmayı karşılaştırdığımız 168 örneğin 14’ünde iki model arasındaki maliyet farkı değişti.
+
+| İki kontrolün etkisi çıkarıldıktan sonra | En düşük ek maliyet | En yüksek ek maliyet |
+|---|---:|---:|
+| Depoyu doldurmak için gereken enerji (J/kg) | 0,00179 | 0,01150 |
+| Tutulan ısı (J/kg) | 0,00112 | 0,00719 |
+| Net su değişimi (mg/kg) | −0,000112 | −0,000719 |
+
+Hesap, 144 ms sonrasında kalan enerji açığının kapanmasını ve gecikmeli buharlaşmayı da içeriyor. Atımın çıkışı, varışı, salım ağırlığı ve ara nöron atımı için sırasıyla 1, 2, 4 ve 12 birim kullandık. Bir birim 1/4096 J/kg, dolum verimi %75. Çarpışma ısısını hesaba katmadık.
+
+Ayrı bir çalışmada 64 yük değişimi için kopyalarla hesaplanan enerji depoları ve beden dengesi, aynı girdinin devamında elde edilen değerlerle uyuştu. Bunların 32’sinde 250 ms süren kayıt penceresi eski örnekleri silmeye başlamıştı. Bir zaman aralığının ortalamasından basıncın son değerini çıkarmıyoruz. Daha önce yola çıkan atımlar yine de sinapsa ulaşabiliyor.
+
+[Civcivlerin işitme sinapsları](https://pubmed.ncbi.nlm.nih.gov/21409439/), [sinaps uçlarında ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) modelin farklı bölümlerine dayanak sağlıyor. Sayılar simülasyondan geliyor. Afrika grisinin ayağına ait karşılık gelen ölçümler elimizde yok. Bu hesap çevrimdışı çalışıyor ve uçuş ya da kavrama kararlarına karışmıyor.
+
 ## Ayakta iki ek sinyal
 
 Bir temas örneğinde yaklaşma hızı biraz değiştiğinde ilk üç basınç kanalının maliyeti 9,5 birimde kaldı. İki ek hücre grubunu da hesaba katınca aynı karşılaştırmada maliyet 28,5 birimden 38,5 birime çıktı. İkisi de süren basınca duyarlı, ancak farklı yüklerde uyarılma eşiğine ulaşıyorlar.

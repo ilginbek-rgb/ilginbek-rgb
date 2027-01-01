@@ -2,6 +2,9 @@ using System;
 
 namespace Tunek
 {
+    // Alternative readouts of the same impulses, never concurrent costs.
+    internal enum FootTransmission { Raw, FixedRecovery, ActivityRecovery }
+
     // Private to one observation stream. The inputs are simulated pad loads,
     // not forces in newtons. No anatomical count or measured grey-parrot
     // membrane constant is implied by these engineering parameters.
@@ -78,6 +81,13 @@ namespace Tunek
             const double RecoveryMs=80,ActivityMs=40;
             long previousMs;
             double deficit,activity;
+            internal double Advance(long tick,bool arrived,ref double drive){
+                drive*=Retain;
+                if(!arrived)return 0;
+                double weight=Receive(tick,ExampleGain);
+                drive+=weight;
+                return weight;
+            }
             internal double Receive(long atMs,double gain){
                 if(atMs<0||(activity>0&&atMs<=previousMs))throw new ArgumentOutOfRangeException("atMs");
                 if(!SensoryTrace.Finite(gain)||gain<0)throw new ArgumentOutOfRangeException("gain");
@@ -118,9 +128,8 @@ namespace Tunek
             if(fixedCell.StepCurrent(fixedDrive))w.RelayPulses++;
             if(activeCell.StepCurrent(activeDrive))w.ActivityPulses++;
         }
-        // A detached continuation of the unweighted relay used by RawFoot.
-        // Previously emitted impulses still travel. Optionally keep the
-        // afferents active while pressure changes across the two feet.
+        // Previously emitted impulses still travel during a continuation.
+        // Optionally keep the afferents active as pressure changes.
         static void Deform(double level,ref double tissue,ref double baseline,bool coupled){
             double before=tissue;
             tissue+=Skin*(level-tissue);
@@ -134,16 +143,23 @@ namespace Tunek
             return 12*Math.Max(0,c==1?tissue-baseline:baseline-tissue);
         }
         internal bool AtAnchor(double now){
-            return Current(now)&&now-previous<=SensoryTrace.TimeTolerance;
+            // An interval mean supplies the tissue drive during that bin.
+            // Its endpoint is unknown, even when the bin is one tick wide.
+            return !usingMeans&&Current(now)&&now-previous<=SensoryTrace.TimeTolerance;
         }
-        internal sealed class RawTail {
+        internal sealed class FootTail {
             readonly Synapse[] endings;
             readonly Cell[] cells;
+            readonly FootTransmission path;
+            readonly ActivityRecovery[] recent;
+            readonly double[] activityDrive;
             readonly Cell[] sensors;
             readonly double[] load,tissue,baseline,endpoint;
             readonly double anchorTime,duration;
             readonly bool coupled;
-            internal RawTail(PlantarAfferents source,int transitionMs=0,double[] target=null){
+            internal FootTail(PlantarAfferents source,int transitionMs=0,double[] target=null,
+                FootTransmission path=FootTransmission.Raw){
+                this.path=path;
                 coupled=source.coupled;
                 if(transitionMs<0||target!=null&&transitionMs==0)throw new ArgumentOutOfRangeException("transitionMs");
                 if(transitionMs>0){
@@ -161,7 +177,18 @@ namespace Tunek
                     duration=transitionMs*Step;
                 }
                 endings=(Synapse[])source.terminals.Clone();
-                cells=(Cell[])source.relay.Clone();
+                // Include drive from arrivals before the cut and each
+                // relay's own voltage and refractory time at that instant.
+                switch(path){
+                    case FootTransmission.Raw: cells=(Cell[])source.relay.Clone();break;
+                    case FootTransmission.FixedRecovery: cells=(Cell[])source.weightedRelay.Clone();break;
+                    case FootTransmission.ActivityRecovery:
+                        cells=(Cell[])source.activityRelay.Clone();
+                        recent=(ActivityRecovery[])source.recent.Clone();
+                        activityDrive=(double[])source.activityDrive.Clone();
+                        break;
+                    default:throw new ArgumentOutOfRangeException("path");
+                }
             }
             internal int RisingMask {get;private set;}
             internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling,bool allChannels=false){
@@ -182,8 +209,16 @@ namespace Tunek
                             int i=pad*Channels+c;
                             bool emitted=load!=null&&sensors[i].StepCurrent(PadDrive(c,tissue[pad],baseline[pad]));
                             if(emitted)w.Emitted++;
-                            if(endings[i].Advance(emitted)>0)w.Arrivals++;
-                            drive+=endings[i].Conductance;
+                            double weight=endings[i].Advance(emitted);
+                            if(weight>0)w.Arrivals++;
+                            if(path==FootTransmission.Raw)drive+=endings[i].Conductance;
+                            else if(path==FootTransmission.FixedRecovery){
+                                w.Sum+=weight;
+                                drive+=endings[i].WeightedConductance;
+                            }else{
+                                w.Sum+=recent[i].Advance(tick,weight>0,ref activityDrive[i]);
+                                drive+=activityDrive[i];
+                            }
                         }
                         if(!cells[digit*Channels+c].StepCurrent(drive))continue;
                         w.RelayPulses++;
@@ -386,11 +421,9 @@ namespace Tunek
                     if(pulse){total.Emitted++;refractory[pad]=DeadMs;}
                     else if(refractory[pad]>0)refractory[pad]--;
                     double weight=fixedRecovery[pad].Advance(pulse);
-                    drive[pad]*=Retain;
+                    double response=alternative[pad].Advance(tick,weight>0,ref drive[pad]);
                     if(weight<=0)continue;
                     total.Arrivals++;total.Sum+=weight;
-                    double response=alternative[pad].Receive(tick,ActivityRecovery.ExampleGain);
-                    drive[pad]+=response;
                     total.ActivitySum+=response;
                 }
                 // Conductance can drive a relay even on a silent tick.
@@ -432,6 +465,17 @@ namespace Tunek
             for(int dt=1;dt<=Math.Min(DelayMs,aheadMs);dt++)
                 for(int c=0;c<(allChannels?Channels:3);c++)n+=ReleaseTick(ElapsedMs+dt-DelayMs,foot,c).Emitted;
             return n;
+        }
+        // Match FootTail. The chosen path always occupies Sum and
+        // RelayPulses. Never add both experimental paths to one foot.
+        internal ReleaseWindow FootTick(long tick,int foot,int channel,FootTransmission path){
+            if(path==FootTransmission.Raw)return RawFoot(tick,foot,channel);
+            if(path!=FootTransmission.FixedRecovery&&path!=FootTransmission.ActivityRecovery)
+                throw new ArgumentOutOfRangeException("path");
+            var w=ReleaseTick(tick,foot,channel);
+            bool active=path==FootTransmission.ActivityRecovery;
+            return new ReleaseWindow{Emitted=w.Emitted,Arrivals=w.Arrivals,
+                Sum=active?w.ActivitySum:w.Sum,RelayPulses=active?w.ActivityPulses:w.RelayPulses};
         }
         internal ReleaseWindow RawFoot(long tick,int foot,int channel){
             var w=ReleaseTick(tick,foot,channel);
@@ -922,7 +966,7 @@ namespace Tunek
         void Send(int index,double current,int slot){
             bool emitted=sensors[index].StepCurrent(current);
             double weight=terminals[index].Advance(emitted);
-            activityDrive[index]*=Retain;
+            double response=recent[index].Advance(ElapsedMs+1,weight>0,ref activityDrive[index]);
             if(!emitted&&weight==0)return;
             int foot=index/(GripMemory.Pads*Channels);
             int k=slot+foot*Channels+index%Channels;
@@ -931,8 +975,6 @@ namespace Tunek
             if(weight==0)return;
             releases[k].Arrivals++;
             releases[k].Sum+=weight;
-            double response=recent[index].Receive(ElapsedMs+1,ActivityRecovery.ExampleGain);
-            activityDrive[index]+=response;
             releases[k].ActivitySum+=response;
         }
         // Read after this tick's emissions and before advancing the

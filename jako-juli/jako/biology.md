@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What a previous touch leaves behind
+
+A short load ended before the foot met a moving branch. Could that earlier contact still change how much the next one cost? We compared two models in [each foot’s reserve calculation](src/HeatWaterBalance.cs). In one, a terminal recovers at a fixed rate. In the other, recent arrivals temporarily speed up its recovery. The [same five pressure channels](src/PlantarAfferents.cs) drive both alternatives. We never add their costs together.
+
+[The comparison](tests/FootTransmissionChecks.cs) uses 126 synthetic approaches. Each ran alone and after 20 ms of pressure on the same toe. We also ran the early pressure alone. Across all 252 traces with a landing, faster recovery increased total release weight. In 126 traces the relay count stayed the same. A larger signal can still fall short of the next firing threshold.
+
+For each trace we subtracted the fixed model from the activity-dependent model. Then we subtracted both isolated effects from the paired effect. **In 84 of 126 pairs the difference still included extra relay pulses.** The other 42 showed a change in release without extra pulses. Changing the approach speed altered the cost difference in 14 of 168 comparisons with a constant-speed approach.
+
+| Interaction after subtracting both controls | Smallest extra cost | Largest extra cost |
+|---|---:|---:|
+| Replenishment input (J/kg) | 0.00179 | 0.01150 |
+| Heat retained (J/kg) | 0.00112 | 0.00719 |
+| Net water change (mg/kg) | −0.000112 | −0.000719 |
+
+These numbers include the remaining recharge and delayed evaporation after the 144 ms trace. We assigned 1, 2, 4 and 12 units to emission, arrival, release weight and relay firing, respectively. One unit is 1/4096 J/kg with 75% recharge efficiency. The assumptions exclude collision heat.
+
+In 64 separate load changes the copies predicted the same local reserves and body exchanges as the matching input, including 32 after the 250 ms history had rolled over. An interval average cannot start a pressure ramp. Pulses already in transit can still arrive.
+
+[Chick auditory synapses](https://pubmed.ncbi.nlm.nih.gov/21409439/), [presynaptic ATP use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate different parts of the model. The numerical estimates are simulation results. We have no corresponding African grey foot measurements. This comparison runs offline and leaves flight and grip decisions alone.
+
 ## Two more signals in the foot
 
 At one simulated contact the three original pressure channels cost 9.5 units both before and after a small change in approach speed. Counting two more populations changed the comparison from 28.5 to 38.5 units. Both sense sustained pressure, but they reach threshold at different loads.
