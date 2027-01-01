@@ -132,6 +132,7 @@ namespace Tunek
                 :"Ayak teması ölçülmedi";
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
             if(fresh&&!b.Paused&&b.Vitals.Alive){
+                r.FootDetail+=NeckLine(b.Attention.Neck,t);
                 var correction=b.Room.RecentRailShift(t);
                 if(correction.HasValue){
                     r.FootDetail+=RailShiftLine(correction.Value,t);
@@ -468,6 +469,18 @@ namespace Tunek
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
         }
+        internal static string NeckLine(NeckAfferents neck,double now){
+            if(!neck.Current(now))return "";
+            long sent=0,received=0,relayed=0,last=0;
+            for(int i=0;i<4;i++){
+                var c=neck.Read(i);
+                sent+=c.Sent;received+=c.Received;relayed+=c.Relayed;last=Math.Max(last,c.Last);
+            }
+            if(neck.Offset.LengthSquared==0&&(last==0||neck.ElapsedMs-last>250))return "";
+            return string.Format(Tr,"\nBoyun esnemesi · {0:0.0000} model birimi. Kesintisiz {1:0.000} sn içinde "+
+                "{2} duyusal atım, {3} sinapsa varış, {4} aktarma hücresi atımı. Basınç ölçümü yok.",
+                neck.Offset.Length,neck.ElapsedMs*.001,sent,received,relayed);
+        }
         static string HeadPass(RailTrace.Region mask){
             if(mask==RailTrace.Region.None)return "yok";
             if(mask==RailTrace.Region.Bill)return "gaga";
@@ -508,6 +521,11 @@ namespace Tunek
                     geometry+="\nBaş duruşu sabit varsayılırsa iki uçta açık kalan kanat sınırlarıyla örtüşme · "+
                         "1 piksel kısa yolda "+HeadPass(trace.Shorter)+", düz yolda "+HeadPass(trace.Direct)+
                         ", dal eğrisinde "+HeadPass(trace.Curved)+". Bunlar olası yollar.";
+                if(trace.Curved!=RailTrace.Region.None&&trace.Limit>0){
+                    geometry+=string.Format(Tr,"\nBoyun esnemesi için hesaplanan alt sınır · Düz yolda {0:0.00} px, "+
+                        "dal eğrisinde {1:0.00} px. Model sınırı {2:0.00} px.",trace.DirectBound,trace.CurvedBound,trace.Limit);
+                    if(trace.CurvedBound>trace.Limit)geometry+=" Bu duruşta boynun tek başına esnemesi yetmez.";
+                }
             }
             if(shift.Geometry.HasValue){
                 var pair=shift.Geometry.Value;

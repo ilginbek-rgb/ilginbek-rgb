@@ -14,6 +14,19 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Boynun esnemesi tek başına yeter mi?
+
+[Altı uzun kaymada](#eğri-dalda-uzun-bir-kayma) dalın eğrisi boyunca kanat sınırını aşmadan geçmek için gereken boyun esnemesinin alt sınırı bile modelin izin verdiği değeri geçti.
+
+| Ekran ölçeği | Düz çizgi | Dalın eğrisi | Model sınırı |
+|---|---:|---:|---:|
+| 1× | 3,44 px | 6,00–8,99 px | 5,37 px |
+| 2× | 6,87 px | 12,05–18,14 px | 10,75 px |
+
+Kanadın izdüşümünü ve başın yönünü sabit tuttuk. [Hesap](src/HeadContact.cs), başın üstü ve gaga için ayrı ayrı yüksüz duruştan başlıyor. Her düz parçada temas sınırlarına olan uzaklıklar doğrusal değişiyor. Parçanın uçlarını ve iki uzaklığın sıralamasının değiştiği her noktayı kontrol ediyoruz. Baş ve gaganın aynı anda açıkta kalması gerektiğinden iki ayrı sonucun büyüğü bir alt sınır veriyor. Bu değerin model sınırında kalması tek başına yolun açık olduğunu kanıtlamıyor. [512 geometride](tests/NeckAfferentChecks.cs) sabit konumlar, ters yön ve bölünmüş yollarla hesabı ayrıca kontrol ettik.
+
+[Altı yapay sahnenin](tests/ShiftedSoleChecks.cs) her birinde başa uygulanan kayma yukarı doğru 0,03437 model birimiydi. [Boyun devresinde](biology.tr.md#boyundan-gelen-sinyal) 75 ms içinde beş atım sinapslara ulaştı, aktarma hücresi bir kez ateşledi. Daha büyük varsayımsal değerler devreye girmedi. Bacakların ve gövdenin bu yer değiştirmeyi nasıl paylaşabileceği açık bir soru. Uzun kayma hâlâ mümkün.
+
 ## Eğri dalda uzun bir kayma
 
 Diğer kuşun kanat sınırı üst üste birkaç ölçümde gövdeyle örtüştüğünde [temas hesabı](src/RoomTravel.cs) dalda duran kuşu yana kaydırabiliyor. [36 yapay düzende](tests/ShiftedSoleChecks.cs) gövdenin ekrana yansıyan biçimini ve uygulamadaki boyun esnemesi hesabını kullandık. Kamera açısını, ekran ölçeğini, yönü ve kanadın uzanma mesafesini değiştirdik. Her seferinde aynı yönde, ilk tutuşa yatayda bir piksel daha yakın konumu inceledik.

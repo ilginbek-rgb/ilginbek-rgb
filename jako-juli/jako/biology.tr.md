@@ -10,6 +10,16 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Boyundan gelen sinyal
+
+Dalda duran kuşun boynu, temas hesabı sonucunda ne kadar esniyor? [Görüntü motoru](src/FeatherRenderer.cs) başa uygulanan pasif yer değiştirmeyi model birimiyle [dört yön kanalına](src/NeckAfferents.cs) iletiyor. Kuşun başını kendisinin çevirmesi ya da olası bir yolun hesaplanması bu kanallara girdi sağlamıyor.
+
+Her yönde duyarlılık katsayıları model birimi başına 32, 64 ve 128 olan üç sanal duyu ucu var. Bunlar yer değiştirmeyi 60 ms zaman sabitiyle uyum sağlayan bir referansla karşılaştırıyor. Yük kalkarken mevcut boyun modelinin 50 ms gevşeme süresini kullanıyoruz. Atımlar [ayrı sinapslardan](src/PlantarAfferents.cs) gecikmeli olarak bir aktarma hücresine ulaşıyor. Yeni ölçüm yalnızca sonraki adımları etkiliyor. Ölçüm arası 125 ms’yi geçerse, kamera yönü değişirse veya diğer kuş yeni oturuma geçerse iz sıfırlanıyor.
+
+[Sayısal kontrolde](tests/NeckAfferentChecks.cs) baş 350 ms boyunca 0,05 model birimi ötede kaldı. O yöndeki kanal 17 atım gönderdi, aktarma hücresi dört kez ateşledi. 300 ms’lik gevşeme sırasında ters yöndeki kanal 15 atım gönderdi, aktarma hücresi iki kez ateşledi. Dört yönde de 1, 20 ve 100 ms aralıklarla ve düzensiz ölçümlerde sayılar aynı çıktı. Her dizi yükün başladığı ve kalktığı anı içeriyordu. Ölçümler arasındaki değişimler yine de kaçabilir.
+
+[Hareketli tünekte güvercinlerle yapılan çalışmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) baş, gövde ve tünek ayrı izlendi. Güvercinler başlarını dönmeye karşı doğrusal yer değiştirmeye kıyasla daha iyi sabitledi. Burada yalnızca temas hesabının oluşturduğu yer değiştirmenin izdüşümünü ölçüyoruz. Süreler, katsayılar ve hücre sayıları model varsayımları. Bu gösterge hareket komutu vermiyor.
+
 ## Dört atım erken mi geldi geç mi?
 
 Tahmin anında sekiz parmak yükü eşit paylaşıyordu. Her parmağın ara nöronlarından dört atım gelmişti. Atımların zamanı, 250 ms sonra hangi parmakların daha çok yük taşıyacağını öngörmeye yardım edebilir mi?

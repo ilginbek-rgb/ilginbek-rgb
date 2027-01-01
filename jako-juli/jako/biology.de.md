@@ -10,6 +10,16 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Signal aus dem Hals
+
+Wie weit gibt der Hals bei einem simulierten Kontakt auf dem Ast nach? Die [Darstellung](src/FeatherRenderer.cs) übergibt die passive Verschiebung des Kopfes in Modelleinheiten an [vier Richtungskanäle](src/NeckAfferents.cs). Eine aktive Kopfdrehung und hypothetische Wege liefern dafür keine Eingabe.
+
+Jede Richtung hat drei simulierte sensorische Endigungen mit Verstärkungen von 32, 64 und 128 pro Modelleinheit. Sie vergleichen die Verschiebung mit einem Referenzwert, der sich mit einer Zeitkonstante von 60 ms anpasst. Beim Nachlassen der Belastung verwendet das Modell seine bisherige Zeitkonstante von 50 ms. Getrennte [Synapsen mit Leitungsverzögerung](src/PlantarAfferents.cs) übertragen Impulse an eine Schaltzelle. Ein Messwert wirkt erst auf die folgenden Schritte. Nach mehr als 125 ms Unterbrechung, einem Wechsel der Kamerarichtung oder einer neuen Sitzung des anderen Vogels beginnt die Messung von vorn.
+
+Im [Rechentest](tests/NeckAfferentChecks.cs) blieb der Kopf 350 ms um 0,05 Modelleinheiten verschoben. Der zugehörige Kanal sendete 17 Impulse, die Schaltzelle feuerte viermal. In 300 ms Entlastung sendete der Gegenkanal 15 Impulse, seine Schaltzelle feuerte zweimal. In allen vier Richtungen stimmten die Zahlen bei Messabständen von 1, 20 und 100 ms sowie bei unregelmäßiger Abtastung überein. Alle Reihen erfassten Beginn und Ende der Belastung. Änderungen dazwischen können unbemerkt bleiben.
+
+[Versuche mit Tauben auf einer bewegten Sitzstange](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) erfassten Kopf, Körper und Stange getrennt. Die Tiere stabilisierten den Kopf bei Drehungen besser als bei Verschiebungen. Hier erfassen wir nur die projizierte Verschiebung durch die Kontaktberechnung. Zeitkonstanten, Verstärkungen und Zellzahlen sind Modellannahmen. Die Anzeige steuert keine Bewegung.
+
 ## Vier frühe oder vier späte Impulse
 
 Zum Zeitpunkt der Prognose trugen alle acht Zehen gleiche Anteile der Last. Pro Zehe hatte es vier Impulse der Schaltzellen gegeben. Hilft ihr Zeitpunkt vorherzusagen, welche Zehen 250 ms später mehr Last tragen?

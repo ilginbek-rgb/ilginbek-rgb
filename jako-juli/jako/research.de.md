@@ -14,6 +14,19 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Reicht der Hals allein aus?
+
+Bei den [sechs langen Verschiebungen](#ein-langer-rutsch-auf-einem-gebogenen-ast) überschritt bereits die Untergrenze der nötigen Auslenkung entlang des gebogenen Astes die bisherige Grenze des Halsmodells.
+
+| Skalierung | Gerade | Gebogener Ast | Modellgrenze |
+|---|---:|---:|---:|
+| 1× | 3,44 px | 6,00–8,99 px | 5,37 px |
+| 2× | 6,87 px | 12,05–18,14 px | 10,75 px |
+
+Flügelprojektion und Kopforientierung bleiben fest. Die [Berechnung](src/HeadContact.cs) geht für Scheitel und Schnabel getrennt vom unbelasteten Kopf aus. Auf jedem geraden Teilstück ändern sich die Abstände zu den Kontaktgrenzen linear. Wir prüfen die Enden und alle Stellen, an denen zwei Abstände ihre Reihenfolge tauschen. Der größere der beiden Einzelwerte liefert eine Untergrenze, denn Kopf und Schnabel müssen gleichzeitig frei bleiben. Ein Wert innerhalb der Grenze garantiert noch keinen freien Weg. [512 Geometrien](tests/NeckAfferentChecks.cs) prüften das Ergebnis zusätzlich mit festen Positionen, umgekehrter Richtung und unterteilten Strecken.
+
+In allen sechs [simulierten Szenen](tests/ShiftedSoleChecks.cs) betrug die angewandte Verschiebung 0,03437 Modelleinheiten nach oben. Der [sensorische Schaltkreis für den Hals](biology.de.md#ein-signal-aus-dem-hals) verzeichnete in 75 ms je fünf ankommende Impulse und einen Impuls der Schaltzelle. Die größeren hypothetischen Werte flossen nicht ein. Offen bleibt, wie Beine und Rumpf die Verschiebung mittragen könnten. Das lange Rutschen ist weiterhin möglich.
+
 ## Ein langer Rutsch auf einem gebogenen Ast
 
 Die [Kontaktberechnung](src/RoomTravel.cs) kann einen sitzenden Vogel seitlich versetzen, wenn das Rechteck eines fremden Flügels ihn wiederholt überdeckt. Für [36 künstliche Anordnungen](tests/ShiftedSoleChecks.cs) nutzten wir den projizierten Körper und die übliche Berechnung der Halsbelastung. Wir variierten Kamerahöhenwinkel, Skalierung, Richtung und Flügelreichweite. Auf derselben Seite prüften wir die Stelle, die dem ursprünglichen Griff horizontal einen Pixel näher lag.

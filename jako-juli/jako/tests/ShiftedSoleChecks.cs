@@ -30,6 +30,8 @@ namespace Tunek
                 throw new Exception("Bill tangency");
         }
         static void SoleSectionChecks(){
+            NeckClearanceChecks();
+            NeckAfferentChecks();
             BarkReachChecks();
             LegProjectionChecks();
             var x=new ShiftedSoles.Section();
@@ -179,6 +181,7 @@ namespace Tunek
                 var origin=scene.GroundBelowFeet();
                 var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
                 room.SetRail(rail,null);
+                var seed=b.Seed;var decision=b.Mind.Intention;
                 for(int frame=0;frame<4;frame++){
                     At(b,100+frame*.025);
                     room.UpdatePeer(frame<2?folded:spread(frame*500,jump));
@@ -219,6 +222,22 @@ namespace Tunek
                                 throw new Exception("A clear chord can conceal an overlap along the wood");
                             Console.WriteLine("    Rail {0} x{1} jump {2} X {3} short {4} direct {5} curved {6}",
                                 sign,scale,jump,change.ResolvedPixels.X,tr.Shorter,tr.Direct,tr.Curved);
+                            Console.WriteLine("    Clearance x{0} jump {1} direct {2:F6} curved {3:F6} limit {4:F6}",
+                                scale,jump,tr.DirectBound,tr.CurvedBound,tr.Limit);
+                            var neck=b.Attention.Neck;
+                            if(!(tr.DirectBound<tr.Limit&&tr.CurvedBound>tr.Limit)||
+                                Math.Abs(tr.Limit/scale-5.372951)>1e-5||
+                                Math.Abs(tr.DirectBound/scale-3.436619)>1e-5||
+                                !CareReading.RailShiftLine(change,b.ObservationTime).Contains("tek başına esnemesi yetmez"))
+                                throw new Exception("Passive flexion budget");
+                            if(!neck.Current(b.ObservationTime)||neck.ElapsedMs!=75||
+                                Math.Abs(neck.Offset.Y+.03436618647)>1e-8||neck.Offset.X!=0||
+                                neck.Read(2).Sent!=5||neck.Read(2).Received!=5||neck.Read(2).Relayed!=1||
+                                neck.Read(3).Sent+neck.Read(1).Sent+neck.Read(0).Sent!=0||
+                                !CareReading.NeckLine(neck,b.ObservationTime).Contains("Boyun esnemesi"))
+                                throw new Exception("Only the measured neck offset can supply the afferents");
+                            Console.WriteLine("    Actual neck {0} ms {1} upward {2}/{3}/{4} downward {5}",
+                                neck.Offset,neck.ElapsedMs,neck.Read(2).Sent,neck.Read(2).Received,neck.Read(2).Relayed,neck.Read(3).Sent);
                         }else if(change.Inset!=(sign>0?RoomTravel.RailArea.Head:RoomTravel.RailArea.Body)||
                             change.InsetSweep||!fitHead&&change.Trace.HasValue||tr.Curved!=RailTrace.Region.None)
                             throw new Exception("Projected head or torso one pixel short");
@@ -231,7 +250,13 @@ namespace Tunek
                         if(v.ClearTail.HasValue)Console.WriteLine("    WPF clear fraction {0} x{1} angle {2} · {3:F6}",
                             sign,scale,angle,v.ClearTail.Value);
                     }else scene.SenseFeathers(b);
+                    if(!fitHead&&b.Attention.Neck.Current(b.ObservationTime))
+                        throw new Exception("An unmeasured neck is not a zero observation");
+                    if(b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
+                        throw new Exception("Posture readout changed the bird");
                 }
+                room.UpdatePeer(null);scene.SenseFeathers(b);
+                if(b.Attention.Neck.Current(b.ObservationTime))throw new Exception("Neck pose survived the peer");
             }
             Console.WriteLine("    WPF shadows {0} x{1} · paired {2} · stale {3}",sign,scale,paired,stale);
             Check(paired==9&&stale==0,"İki ayak gölgesi, destek kaydığı karede eski yerde kalmıyor · "+sign+" × "+scale);

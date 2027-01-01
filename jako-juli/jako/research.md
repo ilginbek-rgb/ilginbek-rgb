@@ -14,6 +14,19 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can the neck alone clear the wing?
+
+In the [six long shifts](#a-long-slide-on-a-curved-branch), even a lower bound on the displacement needed to clear the wing along the curved perch exceeded the existing neck limit.
+
+| Display scale | Straight line | Curved branch | Model limit |
+|---|---:|---:|---:|
+| 1× | 3.44 px | 6.00–8.99 px | 5.37 px |
+| 2× | 6.87 px | 12.05–18.14 px | 10.75 px |
+
+We held the projected wing and the orientation of the head fixed. For the crown and bill separately, the [calculation](src/HeadContact.cs) starts from the unloaded head. Along each straight section, the distances to the contact boundaries vary linearly. We check the ends and every point where two distances exchange order. The largest of the separate requirements is a lower bound because the head and bill must clear the wing together. Passing this test alone cannot establish that a path is possible. [512 geometries](tests/NeckAfferentChecks.cs) also checked the bound against fixed positions, reversed travel and subdivided sections.
+
+In all six [simulated scenes](tests/ShiftedSoleChecks.cs) the applied offset was 0.03437 model units upwards. Over 75 ms the [neck circuit](biology.md#a-signal-from-the-neck) recorded five arrivals and one relay pulse in each scene. The larger hypothetical offsets never entered the circuit. How the legs and trunk could share the displacement remains open. The solver still allows the long slide.
+
 ## A long slide on a curved branch
 
 The [perch solver](src/RoomTravel.cs) can move a planted body sideways to clear a persistent wing rectangle. We replayed [36 synthetic layouts](tests/ShiftedSoleChecks.cs) with the projected body and the normal neck contact calculation. We varied the camera elevation, display scale, direction and how far the wing extended. We checked the position one horizontal pixel closer to the original grip on the same side.

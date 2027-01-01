@@ -15,6 +15,10 @@ namespace Tunek
         readonly GazeMotion gaze=new GazeMotion();
         readonly CervicalMotor cervical=new CervicalMotor();
         readonly NeckContact pressure=new NeckContact();
+        NeighbourHabitat neckPeer;
+        Vector neckOffset;
+        Vector3D neckView;
+        bool neckConstrained;
         readonly OrthographicCamera lens=new OrthographicCamera();
         readonly Model3DGroup world=new Model3DGroup();
         readonly TranslateTransform3D localPosition=new TranslateTransform3D();
@@ -45,6 +49,7 @@ namespace Tunek
         }
         public void Pose(Bird s){Pose(s,null);}
         internal void Pose(Bird s,Action<Bird> place){
+            neckPeer=null;
             if(s.Paused||s.Moving||s.Room.Travelling||s.Room.Peer==null||!s.Room.Peer.Measured)pressure.Clear();
             double t=s.ObservationTime;
             bool left=s.Moving?s.Mind.Travel.To(s.Target)<s.Mind.Travel.From(s.Station):s.Station==Place.Yemlik||s.Station!=Place.Suluk&&wasLeft;
@@ -116,6 +121,7 @@ namespace Tunek
             poseAt=t;poseOwner=s.Id;
         }
         internal HeadContour FitHead(Bird s,Point origin,double scale,Point feet){
+            neckPeer=null;
             Vector grip;
             var peer=s.Room.Peer;
             double pixelsPerUnit=scale*ActualWidth/lens.Width;
@@ -123,14 +129,21 @@ namespace Tunek
                 !s.Room.StationaryGrip(feet,out grip)){pressure.Clear();return null;}
             var head=ContactParts()[BodyProjection.Head];
             if(head.IsEmpty){pressure.Clear();return null;}
+            neckView=lens.LookDirection;
             var box=new Rect(origin+(Vector)head.TopLeft*scale+grip,origin+(Vector)head.BottomRight*scale+grip);
             bool near=pressure.Loaded;
             var barriers=s.Room.Abroad?peer.OccupiedBody:peer.RailBody;
             foreach(var region in barriers)if(NeighbourHabitat.Penetrates(box,region)){near=true;break;}
-            if(!near)return null;
+            if(!near){
+                neckPeer=peer;neckOffset=new Vector();neckConstrained=false;
+                return null;
+            }
             var contour=new HeadContour(peer,origin,scale,barriers);
             bird.MeasureHead(((ModelVisual3D)Children[0]).TransformToAncestor(this),contour);
             var give=pressure.Fit(contour,grip,s.ObservationTime,pixelsPerUnit);
+            if(!contour.Crown.Bounds.IsEmpty&&!contour.Beak.Bounds.IsEmpty){
+                neckPeer=peer;neckOffset=give/pixelsPerUnit;neckConstrained=pressure.Constrained;
+            }
             if(give.LengthSquared>0){
                 bird.LoadNeck(ScreenShift(give/scale),motion);parts=null;
             }
@@ -140,11 +153,14 @@ namespace Tunek
             // The projected layout may already have the new timestamp
             // while the mesh still belongs to the previous observation.
             if(poseAt!=s.ObservationTime||poseOwner!=s.Id){
-                s.Attention.Soles.Clear();s.Attention.Bill.Clear();
+                s.Attention.Soles.Clear();s.Attention.Neck.Clear();s.Attention.Bill.Clear();
                 if(!s.Paused)s.Mind.Feathers.Contact.BeginTracking();
                 return;
             }
             if(s.DrinkingAway)s.Room.WaterContact(s,motion);
+            if(s.Paused||!s.Vitals.Alive||s.Moving||s.Room.Travelling||s.Room.Abroad||
+                neckPeer==null||s.Room.Peer!=neckPeer||neckView!=lens.LookDirection)s.Attention.Neck.Clear();
+            else s.Attention.Neck.Observe(poseAt,neckPeer.Session,neckView,neckOffset,neckConstrained);
             if(!bird.LegsFlexed)
                 s.Room.SenseHomeShift(s,motion,new Vector3D(localPosition.OffsetX,localPosition.OffsetY,localPosition.OffsetZ),bird);
             s.Attention.Soles.Observe(s,motion);

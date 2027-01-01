@@ -1,0 +1,87 @@
+using System;
+using System.Windows;
+using System.Windows.Media.Media3D;
+
+namespace Tunek
+{
+    // Session-local observer of passive neck displacement in the projected
+    // rig. A head turn or a hypothetical path is not a measurement here.
+    // Gain and adaptation time are model assumptions.
+    internal sealed class NeckAfferents
+    {
+        const double Step=PlantarAfferents.Step,Gain=64,ReferenceSeconds=.060;
+        static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
+        // Three sensitivities share one direction. Each ending has its
+        // own refractory period, delivery queue and recovery state.
+        struct Ending
+        {
+            PlantarAfferents.Cell sensor;
+            PlantarAfferents.Synapse terminal;
+            internal double Advance(double drive,ref long sent,ref long received){
+                bool fired=sensor.StepCurrent(drive);
+                if(fired)sent++;
+                if(terminal.Advance(fired)>0)received++;
+                return terminal.WeightedConductance;
+            }
+        }
+        internal struct Channel
+        {
+            Ending low,middle,high;
+            PlantarAfferents.Cell relay;
+            internal long Sent,Received,Relayed,Last;
+            internal double Conductance {get;private set;}
+            internal void Advance(double drive,long tick){
+                long before=Sent+Received+Relayed;
+                double input=Math.Max(0,drive)*Gain;
+                Conductance=low.Advance(.5*input,ref Sent,ref Received)+
+                    middle.Advance(input,ref Sent,ref Received)+high.Advance(2*input,ref Sent,ref Received);
+                if(relay.StepCurrent(Conductance))Relayed++;
+                if(before!=Sent+Received+Relayed)Last=tick;
+            }
+        }
+        readonly Channel[] channels=new Channel[4];
+        internal Channel Read(int index){return channels[index];}
+        internal Vector Reference {get;private set;}
+        internal Vector Offset {get;private set;}
+        internal long ElapsedMs {get;private set;}
+        double origin,at=double.NaN;
+        string peer;
+        Vector3D view;
+        bool held;
+        internal bool Current(double now){
+            return now>=at&&now-at<=PlantarAfferents.MaxGap+SensoryTrace.TimeTolerance;
+        }
+        internal void Clear(){
+            if(double.IsNaN(at))return;
+            Array.Clear(channels,0,channels.Length);
+            Offset=Reference=new Vector();ElapsedMs=0;at=double.NaN;peer=null;
+        }
+        internal void Observe(double now,string session,Vector3D camera,Vector measured,bool constrained){
+            if(string.IsNullOrEmpty(session)||!SensoryTrace.Finite(now)||!(camera.LengthSquared>0)||
+                !SensoryTrace.Finite(camera.LengthSquared)||!SensoryTrace.Finite(measured.LengthSquared)){
+                Clear();return;
+            }
+            if(!Current(now)||session!=peer||camera!=view){
+                Clear();origin=now;peer=session;view=camera;
+            }else{
+                // The incoming offset applies from now onward. Never spend the
+                // preceding interval at a load first observed at its end.
+                // An unconstrained neck relaxes between observations.
+                long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
+                while(ElapsedMs<end){
+                    double age=Math.Max(0,(++ElapsedMs)*Step-(at-origin));
+                    var input=held?Offset:Offset*Math.Exp(-age/NeckContact.ReleaseTime);
+                    Reference+=Adapt*(input-Reference);
+                    var change=input-Reference;
+                    channels[0].Advance(-change.X,ElapsedMs);
+                    channels[1].Advance( change.X,ElapsedMs);
+                    channels[2].Advance(-change.Y,ElapsedMs);
+                    channels[3].Advance( change.Y,ElapsedMs);
+                }
+            }
+            // Same-time revisions replace only the anchor for the next step.
+            if(now==origin)Reference=measured;
+            at=now;Offset=measured;held=constrained;
+        }
+    }
+}

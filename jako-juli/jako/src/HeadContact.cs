@@ -11,6 +11,7 @@ namespace Tunek
     internal sealed class HeadContour
     {
         static readonly Vector[] axes=Normals();
+        const double TouchTolerance=1e-7;
         static Vector[] Normals(){
             var result=new Vector[8];
             for(int i=0;i<result.Length;i++){
@@ -63,7 +64,7 @@ namespace Tunek
                 double best=Double.PositiveInfinity;var push=new Vector();
                 for(int i=0;i<axes.Length;i++){
                     double from,to;Slab(box,x,y,i,out from,out to);
-                    if(from>=-1e-7||to<=1e-7)return new Vector();
+                    if(from>=-TouchTolerance||to<=TouchTolerance)return new Vector();
                     if(-from<best){best=-from;push=from*axes[i];}
                     if(to<best){best=to;push=to*axes[i];}
                 }
@@ -79,10 +80,52 @@ namespace Tunek
                     double lowEdge,highEdge;
                     Slab(box,x,y,i,out lowEdge,out highEdge);
                     double delta=Vector.Multiply(end-start,axes[i]);
-                    if(!NeighbourHabitat.OverTime(-lowEdge-1e-7,delta-lowEdge-1e-7,ref enter,ref exit)||
-                       !NeighbourHabitat.OverTime(highEdge-1e-7,highEdge-delta-1e-7,ref enter,ref exit))return false;
+                    if(!NeighbourHabitat.OverTime(-lowEdge-TouchTolerance,delta-lowEdge-TouchTolerance,ref enter,ref exit)||
+                       !NeighbourHabitat.OverTime(highEdge-TouchTolerance,highEdge-delta-TouchTolerance,ref enter,ref exit))return false;
                 }
                 return true;
+            }
+        }
+
+        // For a single convex contact, the shortest translation to a free
+        // boundary is the least signed depth over the unit face normals.
+        // Along one straight segment these depths are affine. Their minimum
+        // peaks at an endpoint or where two faces exchange order.
+        internal sealed class Clearance
+        {
+            readonly double[] depth=new double[2*axes.Length],rate=new double[2*axes.Length];
+            double At(double t){
+                double nearest=double.PositiveInfinity;
+                for(int i=0;i<depth.Length;i++){
+                    nearest=Math.Min(nearest,depth[i]+t*rate[i]);
+                    if(nearest<=0)return 0;
+                }
+                return nearest;
+            }
+            internal double Peak(Envelope region,Rect box,Vector start,Vector end){
+                if(!region.Sweeps(box,start,end))return 0;
+                double x=box.X+.5*box.Width-start.X,y=box.Y+.5*box.Height-start.Y;
+                for(int i=0;i<axes.Length;i++){
+                    double lo,hi;
+                    region.Slab(box,x,y,i,out lo,out hi);
+                    depth[2*i]=-lo-TouchTolerance;
+                    depth[2*i+1]=hi-TouchTolerance;
+                    rate[2*i]=Vector.Multiply(end-start,axes[i]);
+                    rate[2*i+1]=-rate[2*i];
+                }
+                double peak=Math.Max(At(0),At(1));
+                for(int i=0;i<depth.Length;i++)for(int j=0;j<i;j++){
+                    double slope=rate[i]-rate[j];
+                    if(slope==0)continue;
+                    double t=(depth[j]-depth[i])/slope;
+                    if(t>0&&t<1&&depth[i]+t*rate[i]>peak)peak=Math.Max(peak,At(t));
+                }
+                return peak;
+            }
+            // These are lower bounds from the original, unloaded mesh.
+            // Moving away from one region could move the other into a box.
+            internal double Required(HeadContour head,Rect box,Vector start,Vector end){
+                return Math.Max(Peak(head.Beak,box,start,end),Peak(head.Crown,box,start,end));
             }
         }
 
@@ -410,10 +453,11 @@ namespace Tunek
         string session;
         double last=Double.NaN;
         internal bool Loaded {get{return strain.LengthSquared>0;}}
+        internal bool Constrained {get;private set;}
         internal static double YieldLimit(Rect head){return .12*Math.Min(head.Width,head.Height);}
         internal const double ReleaseTime=1.0/20;
         internal static double Relaxation(double dt){return dt>0&&dt<=.25?Math.Exp(-dt/ReleaseTime):0;}
-        internal void Clear(){strain=relaxed=new Vector();session=null;last=Double.NaN;}
+        internal void Clear(){strain=relaxed=new Vector();session=null;last=Double.NaN;Constrained=false;}
         internal Vector Fit(HeadContour shape,Vector grip,double now,double pixelsPerUnit=1){
             var peer=shape.Peer;
             if(shape.Crown.Bounds.IsEmpty||shape.Beak.Bounds.IsEmpty||!peer.Measured||
@@ -429,7 +473,9 @@ namespace Tunek
             var shift=relaxed.LengthSquared<1e-10?new Vector():relaxed*pixelsPerUnit;
             last=now;session=peer.Session;
             double limit=YieldLimit(shape.Crown.Bounds);
+            var free=shift;
             shift=space.Fit(shape,grip,shift,limit);
+            Constrained=shift!=free;
             strain=shift/pixelsPerUnit;
             shape.Yield=shift;
             return shift;

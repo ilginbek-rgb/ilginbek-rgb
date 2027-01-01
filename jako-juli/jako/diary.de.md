@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wie weit gibt der Hals nach?
+
+Der Hals allein [erreicht bei allen sechs langen Verschiebungen seine Grenze](research.de.md#reicht-der-hals-allein-aus). Der neue [sensorische Schaltkreis](biology.de.md#ein-signal-aus-dem-hals) empfängt nur die angewandte Verschiebung des Kopfes. In den sechs Simulationen kamen jeweils fünf Impulse an, obwohl sich der Platzbedarf entlang des Astes änderte.
+
 ## 1. Januar 2027 · Einen Pixel näher
 
 Bei sechs von 36 simulierten Verschiebungen war der Platz einen Pixel näher am ursprünglichen Griff frei. Unterwegs hätte der Schnabel ein Flügelrechteck durchquert. [Der Verlauf des Astes](research.de.md#ein-langer-rutsch-auf-einem-gebogenen-ast) zeigte ein Problem mit dem viel längeren Weg, den die Berechnung zuließ. Die Gerade verfehlte den Flügel. Die Kurve schnitt ihn. Die Anzeige macht den Unterschied sichtbar. Das Rutschen bleibt ungelöst.

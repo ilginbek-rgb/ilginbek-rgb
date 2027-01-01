@@ -10,6 +10,16 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A signal from the neck
+
+A wing can appear next to a bird on its perch. How much does the neck actually move under the simulated contact? The [renderer](src/FeatherRenderer.cs) now passes the passive offset applied to the posed head to [four directional channels](src/NeckAfferents.cs). They read that displacement in model units. Neither a voluntary turn nor a hypothetical path supplies an input.
+
+Each direction has three simulated sensory endings with gains of 32, 64 and 128 per model unit. They compare displacement with a reference that adapts over 60 ms. During release the model uses its existing 50 ms relaxation time. Pulses travel through separate [delayed synapses](src/PlantarAfferents.cs) to a relay cell. A new measurement only affects subsequent steps. A break longer than 125 ms clears the trace, as does a change of viewing direction or peer session.
+
+In a [numerical check](tests/NeckAfferentChecks.cs), a displacement of 0.05 model units lasted 350 ms. The channel in that direction sent 17 pulses and its relay fired four times. During 300 ms of relaxation the opposite channel sent 15 pulses and its relay fired twice. All four directions gave the same counts with 1, 20 and 100 ms observations and an irregular schedule. The schedules shared the onset and release times. Changes between observations can still be missed.
+
+[Experiments with pigeons on a moving perch](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) tracked the head, body and perch separately. The birds stabilized their heads more effectively against rotation than translation. This model measures only projected translation caused by the contact calculation. Its times, gains and cell counts are engineering choices. The display has no connection to motor commands.
+
 ## Four pulses early or late
 
 At the forecast boundary all eight toes carried equal shares of the load. Each had sent four relay pulses. Could *when* they fired help predict which toes would carry more weight 250 ms later?
