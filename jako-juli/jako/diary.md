@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · A perfect score with two explanations
+
+Our first replay let the starting thirst level give away the answer. We [changed the starting levels](research.md#what-did-the-starting-level-already-predict) while keeping the same cue sequence. The new comparison withheld forecasts the initial level already explained. It retained every correct forecast in the clear association test with a fixed starting level.
+
 ## 1 January 2027 · What three channels missed
 
 A slight change in approach speed left the cost of the original three pressure channels unchanged in one comparison. [Two additional groups](biology.md#two-more-signals-in-the-foot) revealed a ten-unit difference. We traced the extra demand through each foot’s reserves, heat and water in an isolated calculation. Jako’s movements stayed outside the experiment.

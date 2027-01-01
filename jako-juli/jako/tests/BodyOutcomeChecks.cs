@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using System.Xml.Serialization;
 
 namespace Tunek
@@ -18,7 +19,7 @@ namespace Tunek
         static BodyPrediction BodyEpisode(SensoryCircuit circuit,int cue,double start,bool water,
             int hz=20,int copies=1,bool drop=false,bool muted=false){
             var trace=new SensoryTrace();var b=Fresh();
-            b.Water=water?7:21;b.Fatigue=water?.25:.75;
+            b.Water=14;b.Fatigue=.5;
             double[] initial=BodyOutcomes.Read(b);
             BodyPrediction frozen=null;
             for(int step=0;step<=3*hz;step++){
@@ -34,9 +35,11 @@ namespace Tunek
                     if(drop)trace.Clear();
                 }
             }
-            b.Water=28-b.Water;b.Fatigue=1-b.Fatigue;
+            double low=.25,high=Math.Sqrt(.4375);
+            b.Water=28*(1-(water?low:high));b.Fatigue=water?high:low;
             double[] after=BodyOutcomes.Read(b);
-            if(!Near(initial[1],after[2])||!Near(initial[2],after[1]))throw new Exception("Unbalanced test");
+            if(!Near(initial[1],initial[2])||!Near(initial[1]*initial[1]+initial[2]*initial[2],
+                after[1]*after[1]+after[2]*after[2]))throw new Exception("Unbalanced test");
             for(int n=0;n<copies;n++)trace.Outcome(circuit,2,start+3,0,1,0,b);
             if(trace.BodyExpectation(start+3)!=null)throw new Exception("Expired body forecast");
             return frozen;
@@ -44,8 +47,11 @@ namespace Tunek
         // Separate random streams from the exploratory run. Mode 3 has
         // frequent relief but the cue carries no information about it.
         static void BodyDiscriminationChecks(){
-            for(int mode=0;mode<4;mode++){
-                int shown=0,matched=0,total=0;
+            // Repeat identical cue and outcome sequences. In layout 0
+            // the starting levels alone reveal the future direction.
+            // In layouts 1 and 2, the starts are independent of direction.
+            for(int layout=0;layout<3;layout++)for(int mode=0;mode<4;mode++){
+                int raw=0,shown=0,matched=0,total=0;
                 for(int series=0;series<64;series++){
                     var random=new Random(99317+series);var memory=new AffectiveMemory();
                     var a=new double[7];var b=new double[7];
@@ -56,23 +62,110 @@ namespace Tunek
                             mode==2?random.NextDouble()<(cue==1?.8:.2):random.NextDouble()<.91;
                         if(step>=100){
                             total++;
+                            if(prediction!=null&&(prediction.CueOnly&2)!=0)raw++;
                             if(prediction!=null&&(prediction.Trusted&2)!=0){
                                 shown++;if((prediction.Specific[1]>0)==eases)matched++;
                             }
                         }
                         a[1]=b[2]=eases?.65:.35;b[1]=a[2]=eases?.35:.65;
+                        if(layout>0){
+                            double q=layout==1?.5:(step%2==0?.4:.6);
+                            a[1]=a[2]=Math.Sqrt(q);
+                            b[1]=Math.Sqrt(q+(eases?-.30:.30));b[2]=Math.Sqrt(q+(eases?.30:-.30));
+                        }
                         memory.Observe(cue,0,step,.7,1,default(OutcomeForecast),prediction,a,b);
                     }
                     if(!memory.Valid())throw new Exception("Invalid outcome record");
                 }
-                Console.WriteLine("    Beden dizisi {0} · gösterim {1}/{2}, aynı yönde {3}",mode,shown,total,matched);
-                bool ok=mode==1?shown==total&&matched==total:
+                Console.WriteLine("    Başlangıç {0} · dizi {1} · önce {2}, gösterim {3}/{4}, aynı yönde {5}",
+                    layout,mode,raw,shown,total,matched);
+                bool ok=layout==0?shown==0&&raw>0:mode==1?shown==total&&matched==total:
                     mode==2?shown>total/20&&matched>.7*shown:shown<total/100;
-                Check(ok,new[]{"Bağımsız sonuçlarda seyrek beklenti","Ayrışan iki bedensel sonuç",
+                Check(ok&&shown<=raw,layout==0?"Başlangıç düzeyi sonucu öngörünce ek duyusal kanıt sayılmıyor · "+mode:
+                    new[]{"Bağımsız sonuçlarda seyrek beklenti","Ayrışan iki bedensel sonuç",
                     "Kısmi ilişkide yön ve kapsama","Yaygın değişim tek başına güven vermiyor"}[mode]);
             }
         }
+        static void BodyFitChecks(){
+            // Directly refit from the complete sequence, centering the
+            // observations instead of using the online raw moments.
+            var fit=new BodyStartEstimate();
+            var x=new double[96];var y=new double[96];var w=new double[96];
+            int comparisons=0;
+            for(int i=0;i<x.Length;i++){
+                x[i]=(i*37%97)/96.0;y[i]=.6*(1-x[i])+.4*(i*73%97)/96.0;
+                double rate=.03+.01*(i*17%32);
+                for(int j=0;j<i;j++)w[j]*=1-rate;
+                w[i]=rate;
+                fit.Learn(x[i],y[i],rate);
+                double total=w.Sum();
+                if(!fit.Valid()||!Near(fit.Mass,total))throw new Exception("Invalid running fit");
+                if(total<.35){
+                    if(fit.Change(.5)!=null)throw new Exception("Insufficient prior evidence");
+                    continue;
+                }
+                double a=0,b=0,cross=0,spread=0;
+                for(int j=0;j<=i;j++){a+=w[j]*x[j]/total;b+=w[j]*y[j]/total;}
+                for(int j=0;j<=i;j++){
+                    cross+=w[j]*(x[j]-a)*(y[j]-b);
+                    spread+=w[j]*(x[j]-a)*(x[j]-a);
+                }
+                foreach(double initial in new[]{.1,.5,.9}){
+                    double end=Math.Max(0,Math.Min(1,b+cross*(initial-a)/spread));
+                    if(Math.Abs(fit.Change(initial).Value-initial+end)>1e-10)throw new Exception("Inconsistent body estimate");
+                    comparisons++;
+                }
+            }
+            Check(comparisons>270,"Değişken öğrenme hızında başlangıç modeli bağımsız ağırlıklı hesapla uyuşuyor");
+        }
+        static void BodyStartChecks(){
+            BodyFitChecks();
+            // Thirst follows its own initial level. Stress changes with the cue
+            // across both initial levels. Neither ending enters the prediction.
+            var m=new AffectiveMemory();
+            var a=new double[7];var b=new double[7];
+            for(int i=0;i<120;i++){
+                bool even=i%2==0;
+                int cue=even?SoundCue:FaceCue;
+                double x=even?.75:.25,y=i%4<2?.3:.7;
+                a[1]=Math.Sqrt(x);b[1]=Math.Sqrt(1-x);
+                a[5]=Math.Sqrt(y);b[5]=Math.Sqrt(y+(even?-.2:.2));
+                var prior=m.Body==null?null:m.Body.Predict(cue);
+                m.Observe(cue,0,i,.7,1,default(OutcomeForecast),prior,a,b);
+            }
+            int rawErrors=0,probes=0;
+            string history=BodyXml(m.Body);
+            foreach(int cue in new[]{SoundCue,FaceCue})foreach(double x in new[]{.4,.6}){
+                var p=m.Body.Predict(cue);
+                double change=2*x-1;
+                if(Math.Sign(p.Specific[1])!=Math.Sign(change))rawErrors++;
+                if(p.CueOnly!=34||p.Trusted!=32||!Near(p.Start[1].Change(x).Value,change)||
+                    !Near(p.Specific[5],cue==SoundCue?.2:-.2))throw new Exception("Start and cue not separated");
+                probes++;
+            }
+            Check(probes==4&&rawErrors==2&&history==BodyXml(m.Body),
+                "İki yeni başlangıç düzeyinde susuzluk bedenle, stres örüntüsü duyumla ayrışıyor");
+            var frozen=m.Body.Predict(SoundCue);
+            b[1]=a[1];
+            m.Observe(SoundCue,0,120,.7,1,default(OutcomeForecast),frozen,a,b);
+            Check(Near(frozen.Start[1].Change(.25).Value,-.5)&&!Near(m.Body.Start[1].Change(.25).Value,-.5),
+                "Başlangıç modeli yeni ölçümle güncellenirken önceki öngörü sabit kalıyor");
+            var xml=XDocument.Parse(history);
+            xml.Descendants("AgainstStart").Remove();xml.Descendants("Start").Remove();
+            BodyOutcomes old;
+            using(var reader=xml.CreateReader())old=(BodyOutcomes)new XmlSerializer(typeof(BodyOutcomes)).Deserialize(reader);
+            var priorOnly=old.Predict(SoundCue);
+            Check(old.Valid(120)&&priorOnly.CueOnly==34&&priorOnly.Trusted==0&&old.Start[1].Mass==0,
+                "Eski kayıtta duyusal izler korunuyor, başlangıç karşılaştırması uydurulmuyor");
+            var damaged=m.Body.Paths[0].AgainstStart[5];
+            double saved=damaged.Advantage;damaged.Advantage=double.NaN;
+            if(m.Valid())throw new Exception("Damaged comparison");
+            damaged.Advantage=saved;
+            m.Body.Start[1].XY=1;
+            Check(!m.Valid(),"Geçersiz karşılaştırma ve imkânsız ortak moment reddediliyor");
+        }
         static void BodyOutcomeChecks(string dir){
+            BodyStartChecks();
             BodyDiscriminationChecks();
             string reference=null;
             var net=new SensoryCircuit();
@@ -88,7 +181,7 @@ namespace Tunek
                 string text=CareReading.BodyExpectationLine(read);
                 if(read.Trusted!=6||map.Predict(SoundCue).Trusted!=6||
                     !text.Contains("susuzluk azalabilir")||!text.Contains("yorgunluk artabilir")||
-                    !Near(read.Specific[1],.5)||!Near(read.Specific[2],-.5)||!net.Valid()||
+                    !Near(read.Specific[1],.1875)||!Near(read.Specific[2],-.1875)||!net.Valid()||
                     net.Affect.Episodes!=80||net.Affect.Tone!=0||net.Affect.Activation!=0||
                     net.Consequences.Any(x=>x!=0))throw new Exception("Mixed outcome "+text);
                 string xml=BodyXml(map);

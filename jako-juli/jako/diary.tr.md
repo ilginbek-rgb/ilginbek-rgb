@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Bütün yönleri doğru bilmenin iki açıklaması
+
+İlk deneyde susuzluğun başlangıç düzeyi cevabı ele veriyordu. İpucu sırasını koruyarak [başlangıç düzeylerini değiştirdik](research.tr.md#başlangıç-düzeyi-neyi-açıklıyordu). Yeni karşılaştırma, başlangıç değerinin zaten açıkladığı tahminleri göstermedi. Başlangıcı sabit tutup ipucuyla sonuç arasında kesin bir bağ kurduğumuz dizilerde doğru tahminlerin tamamı korundu.
+
 ## 1 Ocak 2027 · Üç kanalın kaçırdığı fark
 
 Bir örnekte yaklaşma hızı biraz değiştiğinde ilk üç basınç kanalının maliyeti aynı kaldı. [İki ek hücre grubu](biology.tr.md#ayakta-iki-ek-sinyal) on birimlik farkı ortaya çıkardı. Ayrı bir hesapta bu farkın iki ayağın enerji depolarına, ısıya ve suya nasıl yansıdığını izledik. Jako’nun hareketlerine dokunmadık.

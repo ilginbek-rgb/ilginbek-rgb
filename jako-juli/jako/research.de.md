@@ -14,13 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was erklärte der Ausgangswert bereits?
+
+**Korrektur zum ersten Versuch.** Hoher Durst nahm immer ab, geringer Durst immer zu. In einer Bedingung sagte der Reiz die Richtung aller 14.080 Änderungen richtig voraus. Das gelang auch allein mit dem Ausgangswert. Der Versuch konnte den zusätzlichen Beitrag des Reizes daher nicht belegen.
+
+Das [Körpergedächtnis](src/BodyOutcomes.cs) berechnet für jedes der sieben Bedürfnisse eine eigene Gerade über alle Reize hinweg. Aus dem quadrierten Anfangswert schätzt es den quadrierten Endwert. Bei konstanten Eingaben nutzt es den mittleren Endwert. Koeffizienten und Reizprognose stehen bei Reizbeginn fest. Der Vergleich nutzt den Ausgangswert zum Zeitpunkt der Wahl. Erst nach der Bewertung beider Prognosen am selben späteren Ergebnis lernen beide Modelle daraus. Die Anzeige verlangt auch gegenüber dieser zusätzlichen Schätzung einen verlässlichen Rückgang des quadratischen Fehlers. Alte Aufzeichnungen behalten ihre Reizspuren und beginnen ohne Vergleichswerte.
+
+In den [synthetischen Reihen](tests/BodyOutcomeChecks.cs) blieben Reizfolge und Änderungen der quadrierten Werte gleich. Jede Zelle umfasst 64 Reihen mit je 220 bewerteten Ereignissen nach 100 anfänglichen Beobachtungen. Die Zahlen geben die anzeigefähigen Durstprognosen an, in Klammern die mit richtiger Richtung.
+
+| Ausgangswerte | Eindeutiger Reiz | 80 % Zuordnung | Zufälliges Ergebnis | Gemeinsamer Trend |
+|---|---:|---:|---:|---:|
+| Verraten die Richtung | 0 | 0 | 0 | 0 |
+| Konstant | 14.080 (14.080) | 1.970 (1.588) | 4 (2) | 9 (8) |
+| Unabhängig wechselnd | 14.080 (14.080) | 1.945 (1.565) | 4 (2) | 9 (8) |
+
+Die beiden rechten Kontrollen erzeugen noch vereinzelt irreführende Anzeigen. Ein linearer Vergleich kann nicht alle Störfaktoren ausschließen.
+
+Angeregt durch *The Alex Studies* und die [Studie von Pepperberg und Brezinsky zur relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) trennten wir Erstkontakte vom weiteren Lernen. Bei zwei neuen Ausgangswerten lag die bisherige Reizprognose für den Durst in zwei von vier Kombinationen falsch. Der neue Vergleich hielt alle vier Durstprognosen zurück und ließ die getrennte Stressprognose stehen. Der synthetische Versuch prüft die Zuordnung der Signale. In 128 gepaarten Entscheidungen blieben Handlung und Zustand des Zufallsgenerators gleich.
+
 ## Zwei Bedürfnisse zugleich
 
 Der Durst kann nachlassen, während die Müdigkeit zunimmt. In einer Summe können sich beide Änderungen aufheben. Das [Körpergedächtnis](src/BodyOutcomes.cs) erfasst Zu- und Abnahmen getrennt für Hunger, Durst, Müdigkeit, Schlafdruck, soziales Bedürfnis, Stress und Federempfindung. Frühere Einträge bleiben erhalten. Die neuen Spuren entstehen erst aus späteren Beobachtungen.
 
 Die Vorhersage steht beim Einsetzen des Reizes fest. Für das Lernen braucht das Modell gültige Körperwerte vor und nach seiner eigenen Wahl. Wiederholte Bilder zählen nur einmal. Die Anzeige prüft, ob die Richtung bei denselben späteren Ereignissen sowohl den unveränderten Zustand als auch die gemeinsame Prognose der anderen Reize übertrifft. Auch die Streuung der Messwerte zählt. Der neue Pfad gibt keine Bewegungsbefehle.
 
-[Im synthetischen Test](tests/BodyOutcomeChecks.cs) begannen je 64 Reihen pro Bedingung mit 100 Lernereignissen. Bei eindeutiger Zuordnung stimmten alle 14.080 folgenden Prognosen. Bei einer Zuordnung mit 80 % Wahrscheinlichkeit erschienen 2.000 Prognosen, davon 1.610 mit richtiger Richtung. Die beiden Kontrollbedingungen ohne Informationsgehalt ergaben 4 und 9 irreführende Anzeigen. Die Zahlen gelten nur für diese künstlichen Reihen.
+Der [erste Versuch](tests/BodyOutcomeChecks.cs) bildete die gegenläufigen Änderungen ab. Auch die Ausgangswerte verrieten die Richtung. Der Vergleich oben trennt diese Effekte.
 
 [Costa et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) fanden bei Graupapageien einen Zusammenhang zwischen federschädigendem Verhalten und Corticosteronmetaboliten. Die simulierte Federempfindung erfasst dieses Verhalten nicht. Der Stresswert ist hormonell unkalibriert. Die sieben Kanäle und die Vertrauenskriterien sind Modellannahmen.
 

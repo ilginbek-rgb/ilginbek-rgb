@@ -14,13 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What did the starting level already predict?
+
+**Correction to our first test.** Every time thirst was high it fell, and every time it was low it rose. The cue could predict all 14,080 directions in one condition. So could the starting level alone. That result cannot show what the cue added.
+
+[Body memory](src/BodyOutcomes.cs) now fits a separate line for each of the seven needs, pooling all cues. It predicts the final squared level from the initial squared level. With constant inputs it uses the mean final level. The coefficients and cue forecast freeze at sensory onset. The comparison uses the initial reading at the time of the choice. Both predictions face the same later reading before either model learns from it. The panel requires a reliable reduction in squared error over this additional comparison. Older records keep their sensory traces and start with no comparison scores.
+
+[Replays](tests/BodyOutcomeChecks.cs) kept the same cue order and changes in squared load. Each cell below covers 64 streams of 220 scored events after 100 initial observations each. The figures count eligible thirst forecasts, with correct directions in parentheses.
+
+| Starting levels | Perfect cue | 80% association | Random outcome | Common trend |
+|---|---:|---:|---:|---:|
+| Reveal the direction | 0 | 0 | 0 | 0 |
+| Fixed | 14,080 (14,080) | 1,970 (1,588) | 4 (2) | 9 (8) |
+| Alternate independently | 14,080 (14,080) | 1,945 (1,565) | 4 (2) | 9 (8) |
+
+The two rightmost controls still produce occasional spurious forecasts. A linear comparison cannot rule out every confound.
+
+Following the distinction in *The Alex Studies* and [Pepperberg and Brezinsky’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/), we also separated first encounters from further learning. At two unseen starting levels the earlier cue forecast got the direction of thirst wrong in two of four combinations. The new comparison withheld all four thirst indications and retained the separate stress forecast. This synthetic exercise tests attribution. In 128 paired choices the action and random state stayed identical.
+
 ## Two needs at once
 
 Thirst can ease while fatigue rises. A single score can hide both changes. [Body memory](src/BodyOutcomes.cs) retains increases and decreases separately for hunger, thirst, fatigue, sleep pressure, social need, stress and feather sensation. Earlier affect records stay intact. The model learns the new channels only from subsequent observations.
 
 The model freezes its forecast at sensory onset and needs valid body readings bracketing its own choice. Repeated frames add no extra experience. To appear in the panel, a direction must beat both no change and the pooled forecast from other cues on the same later outcomes. The display also checks the spread of the readings. This path supplies no motor commands.
 
-[In synthetic sequences](tests/BodyOutcomeChecks.cs), each condition used 64 streams with 100 warm-up events each. In the next 14,080 events, perfectly separated cues yielded 14,080 correct forecasts. With an 80% association the panel showed 2,000 forecasts, of which 1,610 had the correct direction. Two uninformative controls yielded 4 and 9 spurious indications. These scores apply only to the artificial sequences.
+The [original replay](tests/BodyOutcomeChecks.cs) reproduced the opposing changes. Its starting levels also revealed the direction. The comparison above separates these effects.
 
 [Costa et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) reported an association between feather damaging behaviour and corticosterone metabolites in African greys. The simulation’s feather sensation does not measure that behaviour. Its stress variable has no hormonal calibration. The seven channels and confidence criteria are engineering choices.
 

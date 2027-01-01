@@ -14,13 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Başlangıç düzeyi neyi açıklıyordu?
+
+**İlk deneye düzeltme.** Susuzluk yüksek başladığında hep azaldı, düşük başladığında hep arttı. Bir koşulda ipucu 14.080 değişimin yönünü doğru öngördü. Başlangıç düzeyi de tek başına aynı sonucu veriyordu. Bu deney ipucunun ne kadar ek bilgi sağladığını gösteremiyordu.
+
+[Beden belleği](src/BodyOutcomes.cs) artık yedi ihtiyacın her biri için bütün ipuçlarından gelen ölçümleri birleştiriyor. Başlangıç düzeyinin karesinden son düzeyin karesini doğrusal bir modelle tahmin ediyor. Başlangıç sabitse son değerlerin ortalamasını kullanıyor. Katsayılar ve duyusal tahmin, duyum başladığında sabitleniyor. Karşılaştırma için ilk ölçüm seçim anında alınıyor. İki tahmini de aynı sonuçla karşılaştırdıktan sonra belleği güncelliyoruz. Panelde bir yönün görünebilmesi için duyusal tahminin bu ek karşılaştırmada da karesel hatayı tutarlı biçimde azaltması gerekiyor. Eski kayıtların duyusal izleri korunuyor, yeni karşılaştırma puanları sıfırdan başlıyor.
+
+[Yapay dizilerde](tests/BodyOutcomeChecks.cs) ipuçlarının sırası ve yüklerin karelerindeki değişimler aynı kaldı. Her hücre 64 diziyi kapsıyor. Her dizide 100 başlangıç gözleminden sonraki 220 olayı değerlendirdik. Tabloda gösterim ölçütünü geçen susuzluk tahminleri, parantez içinde ise yönü doğru olanlar var.
+
+| Başlangıç düzeyi | Kesin bağ | %80 olasılıklı bağ | Rastgele sonuç | Ortak eğilim |
+|---|---:|---:|---:|---:|
+| Yönü ele veriyor | 0 | 0 | 0 | 0 |
+| Sabit | 14.080 (14.080) | 1.970 (1.588) | 4 (2) | 9 (8) |
+| Yönden bağımsız değişiyor | 14.080 (14.080) | 1.945 (1.565) | 4 (2) | 9 (8) |
+
+Sağdaki iki kontrolde hâlâ ara sıra yanıltıcı tahminler çıkıyor. Doğrusal karşılaştırma her karıştırıcı etkeni ayıramıyor.
+
+*The Alex Studies* ve [Pepperberg ile Brezinsky’nin göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımdan hareketle ilk karşılaşmaları sonraki öğrenmeden ayrı değerlendirdik. İki yeni başlangıç düzeyinde eski duyusal tahmin dört birleşimin ikisinde susuzluğun yönünü yanlış bildi. Yeni karşılaştırma susuzluk tahminlerinin dördünü de göstermedi, ayrı stres tahminini korudu. Bu yapay deney bir tahminin hangi veriye dayandığını inceliyor. Eşleştirilen 128 seçimde hem eylem hem de rastgele sayı üretecinin durumu aynı kaldı.
+
 ## Aynı anda iki farklı ihtiyaç
 
 Susuzluk azalırken yorgunluk artabilir. Bu iki değişim tek bir puanda birbirini götürebilir. [Yeni bellek](src/BodyOutcomes.cs) açlık, susuzluk, yorgunluk, uyku ihtiyacı, sosyal ihtiyaç, stres ve tüy duyusu için artışları ve azalışları ayrı tutuyor. Önceki duygu kaydı korunuyor. Eski toplamdan yeni ölçüm türetilmiyor.
 
 Öngörü, duyum başladığında sabitleniyor. Model yalnızca kendi seçiminin iki yanında geçerli beden ölçümleri varsa öğreniyor. Aynı görüntünün tekrarı ikinci deneyim sayılmıyor. Panelde bir yönün görünmesi için aynı sonraki örneklerde hem değişim olmayacağı tahminini hem de diğer duyumların ortak tahminini geçmesi gerekiyor. Ölçümler çok dağınıksa panel sessiz kalıyor. Bu yolu motor seçimine bağlamadık.
 
-[Yapay dizilerde](tests/BodyOutcomeChecks.cs) her koşul için 64 dizinin ilk 100 örneğini öğrenmeye ayırdık. Sonraki 14.080 örnekte iki yön tamamen ayrıştığında tüm tahminler doğruydu. Bağ %80 olasılıklı olduğunda model 2.000 kez tahmin gösterdi, 1.610 kez yönü doğru bildi. İpucunun bilgi taşımadığı iki kontrolde 4 ve 9 gereksiz tahmin görüldü. Bu sayılar gerçek bir papağanın başarısını ölçmüyor.
+[İlk deney](tests/BodyOutcomeChecks.cs) karşıt değişimleri yeniden üretti. Başlangıç düzeyleri de yönü ele veriyordu. Yukarıdaki karşılaştırma bu iki etkiyi ayırıyor.
 
 [Costa ve arkadaşları (2016)](https://pubmed.ncbi.nlm.nih.gov/27672512/) Afrika grilerinde tüye zarar verme davranışı ile kortikosteron metabolitleri arasında bir ilişki bildirdi. Simülasyondaki tüy duyusu bu davranışı, stres değeri de bir hormon ölçümünü temsil etmiyor. Yedi kanal ve güven ölçütleri model tasarımına ait.
 

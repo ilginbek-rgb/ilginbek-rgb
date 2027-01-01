@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Zwei Erklärungen für eine perfekte Trefferquote
+
+Im ersten Versuch verriet der anfängliche Durst schon die Antwort. Wir [änderten die Ausgangswerte](research.de.md#was-erklärte-der-ausgangswert-bereits) bei gleicher Reizfolge. Der neue Vergleich hielt Vorhersagen zurück, die der Anfangswert bereits erklärte. Bei festem Anfangswert und eindeutiger Zuordnung zum Reiz blieben alle richtigen Prognosen erhalten.
+
 ## 1. Januar 2027 · Was drei Kanäle übersahen
 
 In einem Vergleich änderte sich die Anfluggeschwindigkeit leicht, der Aufwand der drei Druckkanäle blieb gleich. [Zwei weitere Zellgruppen](biology.de.md#zwei-weitere-signale-im-fuß) machten einen Unterschied von zehn Einheiten sichtbar. In einer getrennten Rechnung verfolgten wir die Folgen für die Reserven beider Füße sowie für Wärme und Wasser. Jakos Bewegungen blieben unberührt.
