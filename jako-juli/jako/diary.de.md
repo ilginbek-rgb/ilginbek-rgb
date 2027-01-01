@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Dieselbe Folge von Erkennungen
+
+Wir behielten die Folge der Detektormeldungen bei und vertauschten die zugehörigen vertrauten Wörter. Jedes Begleitwort war neu. [Nach dem Wechsel](research.de.md#ein-vertrautes-wort-in-wechselnden-paaren) sank der mittlere quadratische Fehler in der Simulation von 0,4554 auf 0,1215. Wechselte die Zuordnung alle vier Beobachtungen, schnitt die bisherige Schätzung besser ab.
+
 ## 1. Januar 2027 · Gleicher Berührpunkt bei fünffacher Geschwindigkeit
 
 Drei Tiefenwerte stimmten genau überein, obwohl sich der Ast beim Kontakt auf einer Bahn fünfmal schneller auf die Zehe zubewegte. [Eine vierte Messung](biology.de.md#ein-bewegter-ast-zwischen-zwei-messungen) verbesserte die Energieschätzung bei 355 von 400 simulierten Annäherungen. Einmal verschlechterte sie sich. Wir korrigierten auch einen Rundungsfehler, der bei exakter Berührung eine minimale Überlappung ergab.

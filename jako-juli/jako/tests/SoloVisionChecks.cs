@@ -49,6 +49,7 @@ namespace Tunek
             Check(cases==16,"Her iki yönde erken ve geç çözümde iki kare, boş görüntü, tek kare ve eksik akış ayrılıyor");
         }
         static void SoloVisionChecks(string dir){
+            PairedSightChecks(Path.Combine(dir,"pair-vision"));
             SoloRangeChecks();
             SoloMirrorChecks();
             BeforeHitChecks(Path.Combine(dir,"contrasts"));
@@ -97,8 +98,10 @@ namespace Tunek
             pool.Observe(add,frame,ReceptiveMemory.Camera,unknown);
             var two=DecodeSoloTest(b,1080,"xf");
             if(two.SoloTrials.Count!=2)throw new Exception("Missing second class");
+            var before=pool.Solo.Comparison;
             pool.Observe(two,frame,ReceptiveMemory.Camera,unknown);
-            Check(solo.Find(TrendCue+1).First.Count==1&&row.First.Count==1&&row.Unclear==2&&m.Valid(b.Time),
+            Check(pool.Solo.Comparison.Windows==before.Windows+1&&pool.Solo.Comparison.Classes==before.Classes+1&&
+                solo.Find(TrendCue+1).First.Count==1&&row.First.Count==1&&row.Unclear==2&&m.Valid(b.Time),
                 "Belirsiz nesne aynı görüntüde doğrulanan komşunun öğrenmesini durdurmuyor");
 
             var store=new Store(dir);store.Save(b);

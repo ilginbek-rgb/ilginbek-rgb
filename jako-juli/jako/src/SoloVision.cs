@@ -10,6 +10,7 @@ namespace Tunek
     public sealed class SoloDirection
     {
         [XmlAttribute] public long Count;
+        public PairedSight Pairs;
         [XmlAttribute] public double Cross,Energy,PooledLoss,WordLoss,TransferLoss,CombinedLoss;
         internal double Scale {get{return Life.Unit(Cross/(1+Energy));}}
         // All three candidates receive the same held-out result. Use
@@ -43,16 +44,24 @@ namespace Tunek
         [XmlAttribute] public int Cue;
         public SoloDirection First,Second;
         internal long Scored {get{return (First==null?0:First.Count)+(Second==null?0:Second.Count);}}
-        internal bool Fits(long available){
-            return (First==null||First.Valid(available))&&(Second==null||Second.Valid(available))&&Scored<=available;
+        internal bool Fits(long available,long hits,long hearings){
+            var a=First==null?null:First.Pairs;var b=Second==null?null:Second.Pairs;
+            long observed=(a==null?0:a.Hits)+(b==null?0:b.Hits);
+            long tested=(a==null?0:a.Count)+(b==null?0:b.Count);
+            return (First==null||First.Valid(available))&&(Second==null||Second.Valid(available))&&Scored<=available&&
+                (a==null||a.Valid(First,hearings))&&(b==null||b.Valid(Second,hearings))&&
+                observed<=hits&&tested-observed<=available-hits;
         }
-        internal void Score(bool first,double pooled,double word,double transfer,double combined,bool hit){
+        internal void Score(SoloVision.Trial trial,bool hit){
+            bool first=trial.First;
             var direction=first?First:Second;
             if(direction==null){
                 direction=new SoloDirection();
                 if(first)First=direction;else Second=direction;
             }
-            direction.Score(pooled,word,transfer,combined,hit?1:0);
+            direction.Score(trial.Pooled,trial.Word,trial.Transfer,trial.Combined,hit?1:0);
+            if(direction.Pairs==null)direction.Pairs=new PairedSight();
+            direction.Pairs.Score(trial.Pair,hit);
         }
     }
 
@@ -66,6 +75,7 @@ namespace Tunek
     public sealed class SoloVision
     {
         [XmlAttribute] public long Windows;
+        internal PairedSight.Comparison Comparison;
         [XmlElement("Object")] public List<SoloObject> Objects=new List<SoloObject>();
         // Never invent an isolated sighting to store a contrast. At the
         // first real hit, carry the earlier errors into the ordinary row.
@@ -118,7 +128,7 @@ namespace Tunek
                 long clearPairs=total-Windows-(missed-row.Unclear);
                 long hits=link==null?0:link.Hits;
                 if(row.Unclear>missed||row.Hits>hits||hits-row.Hits>clearPairs||
-                    !row.Fits(clearPairs)||row.Hits==0&&row.Scored!=0)return false;
+                    !row.Fits(clearPairs,hits-row.Hits,word.Trials[0])||row.Hits==0&&row.Scored!=0)return false;
             }
             seen.Clear();
             foreach(var prior in BeforeHit){
@@ -133,7 +143,7 @@ namespace Tunek
                 if(group==null||group.Hits==0||own!=null&&own.Hits!=0||Windows<=unknown)return false;
                 long eligible=total-Windows-(CameraOmissions.Count(word.Unresolved,prior.Cue)-unknown);
                 var link=word.Links.Find(x=>x.Cue==prior.Cue);
-                if(link!=null&&link.Hits>eligible||!prior.Fits(eligible)||prior.Scored==0)return false;
+                if(link!=null&&link.Hits>eligible||!prior.Fits(eligible,link==null?0:link.Hits,word.Trials[0])||prior.Scored==0)return false;
             }
             return true;
         }
@@ -160,10 +170,11 @@ namespace Tunek
             internal int Cue;
             internal bool First;
             internal double Pooled,Word,Transfer,Combined;
+            internal PairedSight.Trial Pair;
             internal void Score(bool hit){
                 // Two pending windows can both precede the very first
                 // score. Resolve the row once, without refitting either.
-                Owner.ForScore(Cue).Score(First,Pooled,Word,Transfer,Combined,hit);
+                Owner.ForScore(Cue).Score(this,hit);
             }
         }
         // The hearing counts are available at decoding. Freeze both
@@ -203,7 +214,8 @@ namespace Tunek
                 double combined=local==null?(pooled+word+transfer)/3:local.Combine(pooled,word,transfer);
                 if(w.SoloTrials==null)w.SoloTrials=new List<Trial>();
                 w.SoloTrials.Add(new Trial{Owner=single,Cue=total.Cue,First=first,Pooled=pooled,Word=word,
-                    Transfer=transfer,Combined=combined});
+                    Transfer=transfer,Combined=combined,
+                    Pair=PairedSight.Freeze(familiar.Receptive.Trials[0]+1,combined,local,opposite)});
             }
         }
         internal static void Record(ReceptiveMemory pool,ReceptiveWindow w,double[] scene,HashSet<int> uncertain){
@@ -214,10 +226,16 @@ namespace Tunek
                 if(pool.Solo==null)pool.Solo=new SoloVision();
                 word.Solo.Observe(scene,uncertain);pool.Solo.Observe(scene,uncertain);
             }else if(w.SoloTrials!=null){
+                int count=0;double original=0,adaptive=0;
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
-                    if(hit||uncertain==null||!uncertain.Contains(t.Cue))t.Score(hit);
+                    if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
+                    t.Score(hit);
+                    count++;
+                    original+=PairedSight.Loss(t.Pair.Original,hit);
+                    adaptive+=PairedSight.Loss(t.Pair.Adaptive,hit);
                 }
+                pool.Solo.Comparison.Add(count,original,adaptive);
                 w.SoloTrials=null;
             }
         }

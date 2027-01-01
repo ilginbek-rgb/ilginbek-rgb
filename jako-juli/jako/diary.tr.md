@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Görüntü sırası sabit kaldı
+
+Algılayıcının sonuç sırasını koruyup eşleşen tanıdık sözcüklerin yerini değiştirdik. Yanlarındaki sözcük her seferinde yeniydi. [Eşleşmenin tersine döndüğü bölümde](research.tr.md#tanıdık-bir-sözcüğün-değişen-bağlamı) simülasyonun ortalama karesel hatası 0,4554’ten 0,1215’e düştü. Eşleşme dört gözlemde bir değiştiğinde ise önceki hesap daha iyiydi.
+
 ## 1 Ocak 2027 · Aynı noktada beş kat farklı hız
 
 Dalın parmağa ilk temas hızı bir yolda diğerinin beş katıydı. Üç derinlik ölçümü ise birebir aynıydı. [Dördüncü ölçüm](biology.tr.md#hareketli-dalın-iki-ölçüm-arasındaki-hızı) 400 yapay yaklaşmanın 355’inde enerji tahminini iyileştirdi. Birinde hatayı artırdı. Tam teğet noktalarını hafif örtüşme gibi gösteren yuvarlama hatasını da düzelttik.

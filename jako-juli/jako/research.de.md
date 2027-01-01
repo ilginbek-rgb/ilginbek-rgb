@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein vertrautes Wort in wechselnden Paaren
+
+Der Objektdetektor meldete abwechselnd eine ausbleibende Erkennung und einen Treffer. Wir änderten, welches vertraute Wort zum jeweiligen Ergebnis gehörte. Das Begleitwort war jedes Mal neu. Konnte das Modell die Umkehr trotz unveränderter Trefferquote erkennen?
+
+Das [Gedächtnis für Wortpaare und Sichtungen](src/PairedSight.cs) unterscheidet, ob das vertraute Wort zuerst oder zuletzt kam. Pro geeigneter Objektklasse vergleicht es die [bisherige Schätzung](src/SoloVision.cs), die Trefferquote der früheren Paare an dieser Position, eine stärker auf die jüngste Vergangenheit gewichtete Quote und die Quote an der anderen Position. Jede Quote beginnt rechnerisch mit je einem halben Treffer und Fehltreffer. Fehlen Daten, gilt die bisherige Schätzung. Die vier Gewichte sind proportional zu exp(−2 × zeitlich gewichteter Summe der quadratischen Fehler).
+
+Für die jüngeren Beobachtungen halbiert sich das Gewicht nach vier unabhängigen Vorkommen des vertrauten Wortes, für die Fehler nach 32. Bezugspunkt ist das jüngste Vorkommen mit geklärtem Ergebnis. Auch verspätete Kameradaten behalten die ursprüngliche Reihenfolge der gehörten Wörter. Die Schätzung steht bei der Worterkennung fest. Fehlende Beobachtungen und ungeklärte Klassen zählen nicht als Ergebnis. Die Zeitspannen sind Modellannahmen. Alte Daten erhalten keine nachträglich erfundene Reihenfolge.
+
+| [Simulation](tests/PairedSightChecks.cs) · mittlerer quadratischer Fehler | Bisher | Alle Paare an dieser Position | Jüngere Paare | Gewichtete Mischung |
+|---|---:|---:|---:|---:|
+| Erste 96 Begleitwörter | 0,0537 | 0,0123 | 0,0226 | 0,0169 |
+| Nächste 96 mit umgekehrter Zuordnung | 0,4554 | 0,5050 | 0,0876 | 0,1215 |
+| Letzte 96 mit ursprünglicher Zuordnung | 0,1901 | 0,1707 | 0,0876 | 0,0876 |
+| Getrennter Lauf, Wechsel alle vier Beobachtungen, erste 96 | 0,2589 | 0,2820 | 0,3276 | 0,2652 |
+
+**Grenzen.** In zwölf Zufallsfolgen mit 80 % Übereinstimmung kehrten wir die Zuordnung nach 96 Beobachtungen um und werteten die folgenden 96 aus. In allen zwölf schlug die Mischung die bisherige Schätzung. Mit 0,2282 lag ihr Fehler über den 0,1948 der jüngeren Paare. Bei rein zufälliger Zuordnung half die Mischung nur in drei von zwölf Folgen. Ihr Fehler von 0,2555 lag auch über den 0,2500 einer konstanten Schätzung von 0,5.
+
+Die [Anzeige](src/CareReading.cs) mittelt die Fehler der Objektklassen pro Beobachtung und gewichtet jede Beobachtung gleich. Sichtungen rund um die Sprache können schon vor der Worterkennung liegen. Diese Statistik speichert keine Aufnahmen oder Kennungen der Begleitwörter und gibt keine Handlungen vor.
+
+Die Frage zum Kontext geht auf [*The Alex Studies*, Kapitel 14](https://ereader.perlego.com/1/book/1812692/20) und [Pepperberg und Wilcox zum Erlernen von Farbbezeichnungen für bereits benannte Gegenstände](https://pubmed.ncbi.nlm.nih.gov/10994837/) zurück. Der Vergleich liefert keinen Nachweis für Sprachverständnis.
+
 ## Wenn Stress und Müdigkeit sich gemeinsam verändern
 
 Nach einem Geräusch steigen Stress und Müdigkeit einmal gemeinsam und sinken beim nächsten Mal gemeinsam. Nach einem anderen Reiz entwickeln sie sich gegenläufig. Im Mittel kann sich bei jeder Messgröße beides aufheben. Bleibt der Zusammenhang erkennbar?

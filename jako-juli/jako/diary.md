@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · The same sequence of detections
+
+We kept the detector results in the same order and swapped which familiar word went with them. Each companion word was new. [During the reversal](research.md#a-familiar-word-in-a-changing-pair), average squared error fell from 0.4554 to 0.1215 in the simulation. When the mapping changed every four observations, the older estimate did better.
+
 ## 1 January 2027 · The same touch at five times the speed
 
 Three depth readings matched exactly, even though the branch approached a toe five times faster at contact on one path. [A fourth reading](biology.md#a-moving-branch-between-readings) brought the energy estimate closer in 355 of 400 simulated approaches. In one it made the estimate worse. We also corrected a rounding error that registered a slight overlap at exact tangency.

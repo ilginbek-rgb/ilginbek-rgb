@@ -334,6 +334,7 @@ namespace Tunek
                     firstPair.LastChangingWeight,firstPair.ChangingError);
                 r.ObjectDetail+=BlendLine("Tek ara sahne",after.DirectBlend);
                 r.ObjectDetail+=BlendLine("Birden fazla ara sahne",after.DistantBlend);
+                r.ObjectDetail+=PairedSightLine(b.Mind.Language.ReceptivePool.Solo);
             }
             r.Screen=!watch?"Ekran izni kapalı":asleep?"Uyuyor":covered?"Masaüstü örtülü":!desktop?"Yeni tarama bekleniyor":
                 visible==0?"Kuş algılanmadı":visible+" kuş"+(b.ScreenBird?(b.ScreenLeft?" · hedef solda":" · hedef sağda"):"");
@@ -426,6 +427,13 @@ namespace Tunek
                 m.Contrasts,m.LastRecentTransfer,m.RecentTransferError);
         }
         static readonly string[] NeedNames={"açlık","susuzluk","yorgunluk","uyku ihtiyacı","sosyal ihtiyaç","stres","tüy duyusu"};
+        internal static string PairedSightLine(SoloVision memory){
+            if(memory==null||memory.Comparison.Windows==0)return "";
+            var c=memory.Comparison;
+            return string.Format(Tr,"\nTanıdık sözcük ve ilk kez duyulan eşlikçi · Bu oturumda {0} gözlem, {1} sınıf karşılaştırması"+
+                "\nKonuşma çevresindeki görüntü için ortalama karesel hata · Önceki hesap {2:0.000} · Çift belleğiyle {3:0.000}",
+                c.Windows,c.Classes,c.Original,c.Adaptive);
+        }
         internal static string BodyCouplingLine(BodyPrediction prediction){
             var pair=prediction==null?null:prediction.Coupling;
             if(pair==null||pair.First<0)return "";

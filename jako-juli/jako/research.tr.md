@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tanıdık bir sözcüğün değişen bağlamı
+
+Nesne algılayıcısı bir gözlemde nesneyi saptadı, diğerinde saptamadı. Bu sırayı koruyup sonuçlarla eşleşen tanıdık sözcükleri değiştirdik. Yanlarındaki sözcük her seferinde yeniydi. Toplam saptama oranı sabit kalırken model ilişkinin tersine döndüğünü öğrenebilecek miydi?
+
+[Yeni görsel bellek](src/PairedSight.cs) tanıdık sözcüğün ilk ve ikinci sırada duyulduğu deneyimleri ayrı tutuyor. Her uygun nesne sınıfı için dört tahmini karşılaştırıyor. Bunlar [önceki hesap](src/SoloVision.cs), aynı sıradaki tüm eski çiftlerin saptama oranı, yakın geçmişe ağırlık veren oran ve diğer sıranın oranı. Oranlara başlangıçta yarım olumlu ve yarım olumsuz gözlem payı ekleniyor. Veri yoksa o aday önceki hesabı kullanıyor. Dört ağırlık, geçmiş karesel hataların zamanla azalan toplamına göre exp(−2 × toplam) ile hesaplanıyor.
+
+Yakın geçmişteki ölçümlerin ağırlığı tanıdık sözcük bağımsız olarak dört kez duyulduğunda, hataların ağırlığı ise 32 kez duyulduğunda yarıya iniyor. Sonucu belli olan en yeni duyumu referans alıyoruz. Geç gelen görüntü, sözcüğün asıl duyulma sırasındaki ağırlığını koruyor. Tahmin sözcük çözüldüğünde sabitleniyor. Eksik gözlemler ve belirsiz sınıflar sonuç sayılmıyor. Bu süreler model varsayımları. Eski kayıtlara sonradan sıra bilgisi eklenmiyor.
+
+| [Yapay gözlemler](tests/PairedSightChecks.cs) · ortalama karesel hata | Önceki hesap | Aynı sıradaki tüm çiftler | Yakın geçmiş | Öğrenilen karışım |
+|---|---:|---:|---:|---:|
+| İlk 96 eşlikçi | 0,0537 | 0,0123 | 0,0226 | 0,0169 |
+| Eşleşmenin tersine döndüğü sonraki 96 | 0,4554 | 0,5050 | 0,0876 | 0,1215 |
+| İlk eşleşmeye dönülen son 96 | 0,1901 | 0,1707 | 0,0876 | 0,0876 |
+| Ayrı dizi, dört gözlemde bir yön değişimi, ilk 96 | 0,2589 | 0,2820 | 0,3276 | 0,2652 |
+
+**Karışımın geride kaldığı durumlar.** Eşleşme olasılığı %80 olan 12 rastgele dizide ilk 96 gözlemden sonra ilişkiyi tersine çevirdik ve sonraki 96 gözlemi ölçtük. Karışım 12 dizinin tamamında önceki hesabı geçti. Ancak 0,2282 hata ile yakın geçmişin 0,1948 değerinin gerisinde kaldı. Eşleşme rastgele olduğunda önceki hesabı yalnızca 3 dizide geçti. Sabit 0,5 tahmini bile 0,2500 hatayla karışımın 0,2555 değerinden iyiydi.
+
+[Panel](src/CareReading.cs) önce her gözlemdeki sınıfların hatalarını ortalıyor, sonra her gözleme eşit ağırlık veriyor. Konuşma çevresindeki görüntülere sözcük çözülmeden önceki anlar da girebiliyor. Bu istatistikler görüntü, ses veya eşlikçi kimliği saklamıyor. Kuşa hareket veya konuşma komutu vermiyor.
+
+Bağlam sorusu için [*The Alex Studies* kitabının 14. bölümünden](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg ile Wilcox’un daha önce adlandırılan nesneler için renk adlarının öğrenilmesini inceleyen çalışmasından](https://pubmed.ncbi.nlm.nih.gov/10994837/) yararlandık. Bu karşılaştırmadan sözcüğün anlamının kavrandığı sonucunu çıkaramayız.
+
 ## Stres ve yorgunluk birlikte değiştiğinde
 
 Bir sesin ardından stres ve yorgunluğun bazen birlikte arttığını, bazen birlikte azaldığını düşünelim. Başka bir duyumdan sonra ise biri artarken diğeri azalıyor. Tek tek ortalamalara bakınca değişimler birbirini götürebilir. Bellek aradaki ilişkiyi yine de öğrenebilir mi?

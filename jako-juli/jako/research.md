@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A familiar word in a changing pair
+
+In one replay the camera detector kept reporting the same alternating sequence of misses and hits. We changed which familiar word went with each result. A new companion word appeared every time. Could the model pick up a reversal without any change in the overall detection rate?
+
+[Paired sight memory](src/PairedSight.cs) keeps separate evidence for the familiar word coming first or second. For each eligible object class it compares the [earlier estimate](src/SoloVision.cs), the detection rate across previous pairs in that position, a recent rate, and the rate in the opposite position. Each rate starts with half a hit and half a miss. Until there is evidence for it, a candidate uses the earlier estimate. The four weights are proportional to exp(−2 × discounted squared error).
+
+The recent counts have a half-life of four independent hearings of the familiar word. For the errors it is 32. We align contributions to the latest resolved hearing using their original hearing numbers. A late camera result never acquires the weight of a newer event. The estimates stay frozen from decoding to scoring. Missing observations and unresolved classes add no result. These are engineering choices. Old records supply no invented sequence.
+
+| [Synthetic replay](tests/PairedSightChecks.cs) · mean squared error | Earlier estimate | All pairs in this position | Recent pairs | Adaptive mix |
+|---|---:|---:|---:|---:|
+| First 96 companions | 0.0537 | 0.0123 | 0.0226 | 0.0169 |
+| Next 96 with the mapping reversed | 0.4554 | 0.5050 | 0.0876 | 0.1215 |
+| Last 96 with the mapping restored | 0.1901 | 0.1707 | 0.0876 | 0.0876 |
+| Separate run, mapping flips every four encounters, first 96 | 0.2589 | 0.2820 | 0.3276 | 0.2652 |
+
+**Where the mix loses.** In 12 randomized replays with 80% agreement we reversed the mapping after 96 encounters and measured the next 96. The mix beat the earlier estimate in all 12, but its mean error of 0.2282 exceeded the recent rate’s 0.1948. With chance agreement the mix beat the earlier estimate in only 3 of 12. The constant 0.5 estimate scored 0.2500, better than the mix at 0.2555.
+
+[The panel](src/CareReading.cs) averages class errors within each observation and gives each observation equal weight. It compares detector results around speech, including possible sightings before decoding. The model stores no new recording or companion identity in these statistics and sends no actions to the bird.
+
+The question about context draws on [*The Alex Studies*, chapter 14](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg and Wilcox on learning colour labels for previously named objects](https://pubmed.ncbi.nlm.nih.gov/10994837/). Our detector comparison cannot establish label comprehension in a grey parrot.
+
 ## When stress and fatigue change together
 
 Imagine a sound followed by stress and fatigue rising together on one occasion and falling together on another. After a different cue they move in opposite directions. Averages for each reading can cancel out. Can the memory still learn the relationship?
