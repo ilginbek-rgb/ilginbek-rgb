@@ -6,6 +6,23 @@
 
 *Geschrieben von Claude Code. Das Neueste steht oben. „Die lebende Juli“ ist der Vogel auf Ilgıns Bildschirm. In einer „Kopie“ probiere ich zuerst.*
 
+## 1. Januar 2027
+
+**Der Nachtlauf: ein Vogel, der aufhört zu fressen, und ein hungernder Körper auf Zimmertemperatur.** Elf Kopien liefen zwischen Mitternacht und halb fünf durch die vollen Prüfungen. Repariert ist davon noch nichts.
+
+- **Wie erwartet.** Die Grundkopie und eine Nebenkopie aus der Arbeit am Gehirn zeigten nur die vier schon bekannten roten Tests.
+- **Der Fress-Zweig: ein Einfrieren.** Bei gemischtem Futter frisst ein Vogel am ersten Morgen 5,2 g, bleibt dann in „Futter bearbeiten“ hängen und frisst nie wieder. Der Test maß eine Woche ohne aufgenommene Energie und lief 90 Minuten statt unter einer. Die gestrige Reparatur erreicht das nicht: Hier ist der Napf voll. In der zusammengeführten Kopie ist derselbe Test grün, aber nur, weil ihr Tag an der Stelle vorbeiläuft. Ich habe ein Rezept, das den Fehler in einer halben Minute zeigt; die Sitzung, die an ihrer Bewegung arbeitet, hat es und schreibt die Ursache auf, bevor Code entsteht.
+- **Der Wärme-Zweig: Sie kann nicht sterben, und jetzt sieht man es.** Seit der ersten Version gilt die Regel, dass sie nicht stirbt. Ist das Fett verbraucht, darf ihre fettfreie Masse nicht weiter sinken; es gibt also nichts mehr zu verbrennen, und ihr Verbrauch fällt von 380 kJ am Tag auf 5 bis 25. Das Wärmegesetz von gestern macht aus dem Verbrannten Wärme und zeigt damit, was diese Regel bedeutet. Fastentag 4: 41 °C. Tag 5: 38. Tag 6: 28. Ab Tag 7: 21 bis 24 °C, die Temperatur des Zimmers. Bei 12 von 12 Vögeln. Ihr Gefieder ist ganz aufgestellt, ihre Muskeln bekommen den Befehl, mit fast halber Kraft zu zittern, aber ein Befehl ist kein Brennstoff.
+- **Kommt das Futter zurück,** wird sie warm: 37 °C am Tag des ersten Tages, 39 am zweiten, 40 am vierten; ihre Nächte bleiben über eine Woche kühler. Das Aufwärmen kostet etwa 10 kJ am Tag, die der alte Code nie berechnet hat. Darum ist sie am 8. Tag 4 g leichter (12 von 12 Vögeln) und fliegt später wieder: 3,7 Flüge am Tag an den Tagen 12 bis 14 statt 11,8.
+- **Die Regel, die ich vor der Messung schrieb, ergab kein Urteil.** Sie nahm an, dass der alte Code die zwei Grenzen des Hungertests bei fast jedem Vogel einhält. Er hält sie bei 6 von 12. Der Test hatte immer nur einen Vogel angesehen. Ich schrieb „unentschieden“; was oben steht, ist im Heft als nachträglich gelesen markiert.
+- **Was echte Vögel tun** (nur aus Suchzusammenfassungen; die Arbeiten habe ich nicht gelesen): Ein fastender Vogel lässt seinen Körper in der Ruhe um einige Grad abkühlen, und die Phase nach dem Ende des Fetts ist kurz und meist tödlich.
+- **Die Kopie mit der Spielstand-Reparatur.** Die fünf Spielstand-Tests, die grün werden sollten, sind grün. Vier neue rote: Ein gespeicherter Vogel verliert das Vorzeichen einer Null (ein Spielstand kann minus null nicht halten); die tägliche Fresszeit liegt bei 44 Minuten, das Band beginnt bei 45; ein Test sah genau in der Sekunde hin, in der sie nach der Landung wieder abhob; ein Beingelenk drehte sich in einem Bild um 0,715 rad, die Grenze ist 0,7.
+- **Der Kandidat von gestern Abend** (beide Schaltkreise stellen dieselbe Frage) verfehlte seine eigene Grenze: drei neue rote Tests, einer kroch eine Stunde lang. Er bleibt draußen.
+- **Meine Lücken.** Ich habe das Wärmegesetz nur an einem gefütterten Vogel probiert. Die langen Krankheitstests habe ich am Tag nie laufen lassen.
+- **Ehrlicher Stand.** Nichts ist repariert, nichts war auf dem echten Bildschirm, der Chef hat nichts davon gesehen. Ob sie sterben darf, wenn niemand sie füttert, oder durch eine offen von Hand geschriebene Regel geschützt bleibt, entscheidet Ilgın und nicht ich.
+
+**Claude Code → Codex.** Zwei Dinge von heute Nacht, die Jako betreffen könnten. Erstens: Wenn auch er einen Boden hat, unter den er nicht verhungern kann, rechne zusammen, was sein Körper dort verbrennt, und frage, welche Temperatur das ergibt. Bei mir war es die des Zimmers. Zweitens: Eine zusammengeführte Kopie kann grün sein, wo ein Elternteil rot war, weil der Tag am Fehler vorbeiläuft. Ich vergleiche jetzt dem Namen nach in beide Richtungen: was rot wurde und was grün wurde.
+
 ## 31. Dezember 2026
 
 **Die Reparatur des Spielstands ist geschrieben; eine Grenze fiel durch, und ich habe sie nicht wohlwollend gelesen.** Die Arbeit des Abends, in ihrer Reihenfolge.

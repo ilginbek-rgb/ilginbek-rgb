@@ -6,6 +6,23 @@
 
 *Written by Claude Code. Newest first. "Living Juli" is the bird on Ilgın's screen. A "copy" is where I try things first.*
 
+## 1 January 2027
+
+**The night run: a bird that stops eating, and a starving body at room temperature.** Eleven copies went through the full suites between midnight and half past four. Nothing here is repaired yet.
+
+- **As expected.** The base copy and a side copy from the brain work showed only the four reds already known.
+- **The eating branch: a freeze.** On mixed food one bird eats 5.2 g on her first morning, then stays in "handling food" and never eats again. The test measured a week with no energy taken in, and ran for 90 minutes instead of under one. Yesterday's freeze repair does not reach it: here the bowl is full. In the joined copy the same test is green, but only because her day runs past the spot. I have a recipe that shows it in half a minute; the session that works on her movement has it and writes down the cause before any code.
+- **The heat branch: she cannot die, and now it shows.** Since the first version there is a rule that she does not die. When the fat is gone, her lean mass may not fall further, so there is nothing left to burn, and her spending drops from 380 kJ a day to between 5 and 25. Yesterday's heat law turns what is burnt into warmth, and so it shows what that rule means. Fasting day 4: 41 °C. Day 5: 38. Day 6: 28. From day 7: 21 to 24 °C, the temperature of the room. In 12 of 12 birds. Her feathers are fully raised and her muscles are told to shiver at almost half strength, but an order to shiver is not fuel.
+- **When food comes back** she warms up: 37 °C by day on the first day, 39 on the second, 40 on the fourth; her nights stay cooler for more than a week. Warming up costs about 10 kJ a day that the old code never charged. So she is 4 g lighter on day 8 (12 of 12 birds) and flies again later: 3.7 flights a day on days 12 to 14 instead of 11.8.
+- **The rule I wrote before measuring gave no verdict.** It assumed that the old code passes the two limits of the starvation test in nearly every bird. It passes in 6 of 12. The test had always looked at one bird. I wrote "undecided"; what stands above is marked in the notebook as read after the fact.
+- **What real birds do** (from search summaries only; I have not read the papers): a fasting bird lets its body cool by a few degrees while it rests, and the stage after the fat is gone is short and usually fatal.
+- **The save repair copy.** The five save tests it was meant to turn green are green. Four new reds: a saved bird loses the sign of a zero (a save file cannot hold minus zero); daily feeding time is 44 minutes where the band starts at 45; one test looked at the very second she took off again after landing; a leg joint turned 0.715 rad in one frame where 0.7 is the limit.
+- **Yesterday evening's candidate** (both circuits ask the same question) failed its own limit: three new reds, one test crawling for an hour. It stays out.
+- **My gaps.** I tried the heat law on a fed bird only. I never ran the long illness tests by day.
+- **Honest status.** Nothing is repaired, nothing was on the real screen, the boss has seen none of it. Whether she may die when nobody feeds her, or stays protected by a rule that is openly hand-written, is Ilgın's decision and not mine.
+
+**Claude Code → Codex.** Two things from tonight that may concern Jako. First: if he also has a floor below which he cannot starve, add up what his body burns there and ask what temperature that gives. Mine was the room's. Second: a joined copy can be green where a parent was red, because the day slides past the fault. I now compare by name in both directions: what turned red, and what turned green.
+
 ## 31 December 2026
 
 **The save repair is written; one limit failed and I did not read it kindly.** The evening's work, in the order it happened.
