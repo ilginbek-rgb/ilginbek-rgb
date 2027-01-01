@@ -14,6 +14,33 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son görüntünün katkısı
+
+[Önceki denemede](#tanıdık-bir-sözcüğün-değişen-bağlamı) dört gözlemden oluşan her grupta iki tanıdık sözcük de her iki sırada yer aldı. Eşlik eden sözcükler hep yeniydi. Eşleşmeyi her grupta tersine çevirince aynı sözcüğün aynı konumdaki algılayıcı sonucu da her seferinde değişti. Model grup numarasını veya değişim takvimini bilmiyor.
+
+[Yeni bellek](src/SightTransitions.cs) aynı gözlemlerde iki saptama oranını karşılaştırıyor. Biri aynı sözcüğün aynı sırada bulunduğu önceki uygun çiftte nesnenin saptanıp saptanmadığını ayırıyor. Diğeri tüm sonuçları birlikte sayıyor. Aradaki fark hem önceki tahminin hem de genel oranın hatalarını öngörmeye yardımcı olduysa önceki tahmini düzeltebiliyor. Dağınık kanıtın ağırlığı azalıyor. Bu süzgeç istatistiksel anlamlılık göstermiyor.
+
+Karşılaştırma sözcük çözüldüğünde sabitleniyor. Önceki sonuç eksikse, belirsizse veya henüz gelmediyse eski tahmin korunuyor. Geç gelen görüntü daha yeni sonucun üzerine yazamıyor. Son saptama bilgisi yalnız o oturum ve kamera dizisinde kullanılıyor. Kalıcı kayıtta sayaçlar ve ağırlıklı toplamlar tutuluyor. [Panel](src/CareReading.cs) iki tahmini aynı gözlemlerde karşılaştırıyor. Bu hesap davranış komutu üretmiyor.
+
+| [Yapay eşleşme](tests/PairedSightChecks.cs) · ilk 96 gözlem | Önceki ortalama karesel hata | Son görüntü bilgisiyle |
+|---|---:|---:|
+| Dört gözlemde bir değişim | 0,2652 | 0,0853 |
+| Sekiz gözlemde bir değişim | 0,2643 | 0,2643 |
+
+İkinci örüntü için daha uzun bir geçmiş gerekiyor. Aynı sonucun ardından iki olasılık da gelebiliyor. Tabloya önceki sonucun henüz bulunmadığı ilk gözlemleri de kattık.
+
+**Değişim sıklığı azalınca ne oldu?** [Her koşulda 16 yeni dizide](tests/SightTransitionChecks.cs) ilk 96 gözlem boyunca her grup sınırında eşleşmeyi %95 olasılıkla tersine çevirdik. Öğrenme sürerken sonraki 96 gözlemi ölçtük. Son sütunda yalnızca önceki sonuca göre hesaplanan oran var.
+
+| Sonraki değişim olasılığı | Önceki tahmin | Düzeltilmiş tahmin | Koşullu oran |
+|---|---:|---:|---:|
+| %95 | 0,2529 | 0,0518 | 0,0390 |
+| %50 | 0,2486 | 0,2689 | 0,3482 |
+| %5 | 0,1465 | 0,1898 | 0,3820 |
+
+Değişimler seyrekleşince düzeltme 16 dizinin tamamında önceki tahminin gerisinde kaldı. Eskiden güvenilir olan bağın etkisi gereğinden uzun sürdü. Sık değişimlerde ise basit koşullu oran düzeltmeden daha iyiydi.
+
+[Van Horik ve Emery](https://pubmed.ncbi.nlm.nih.gov/29656091/) iki Neotropik papağan türünde renk eşleştirmelerinin tersine çevrilmesini inceledi. Eski deneyimin yeni örneklere nasıl taşındığı sorusu için [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) çalışmasından da yararlandık. Burada yazılımın algılayıcı sonuçlarını tahmin etmesini ölçüyoruz. Bu sonuçlarla Afrika grilerinin bilişsel esnekliğini değerlendiremeyiz.
+
 ## Tanıdık bir sözcüğün değişen bağlamı
 
 Nesne algılayıcısı bir gözlemde nesneyi saptadı, diğerinde saptamadı. Bu sırayı koruyup sonuçlarla eşleşen tanıdık sözcükleri değiştirdik. Yanlarındaki sözcük her seferinde yeniydi. Toplam saptama oranı sabit kalırken model ilişkinin tersine döndüğünü öğrenebilecek miydi?

@@ -76,6 +76,8 @@ namespace Tunek
     {
         [XmlAttribute] public long Windows;
         internal PairedSight.Comparison Comparison;
+        internal PairedSight.Comparison SequenceComparison;
+        PairedDetection leading,trailing;
         [XmlElement("Object")] public List<SoloObject> Objects=new List<SoloObject>();
         // Never invent an isolated sighting to store a contrast. At the
         // first real hit, carry the earlier errors into the ordinary row.
@@ -171,10 +173,12 @@ namespace Tunek
             internal bool First;
             internal double Pooled,Word,Transfer,Combined;
             internal PairedSight.Trial Pair;
+            internal PairedDetection Observation;
             internal void Score(bool hit){
                 // Two pending windows can both precede the very first
                 // score. Resolve the row once, without refitting either.
                 Owner.ForScore(Cue).Score(this,hit);
+                Observation.Complete(Cue,hit);
             }
         }
         // The hearing counts are available at decoding. Freeze both
@@ -188,6 +192,11 @@ namespace Tunek
             var single=familiar==null?null:familiar.Receptive.Solo;
             if(single==null)return;
             bool first=w.Sequence[0]==id;
+            var prior=first?single.leading:single.trailing;
+            var current=new PairedDetection(w.Series);
+            if(prior==null||w.Series>=prior.Series){
+                if(first)single.leading=current;else single.trailing=current;
+            }
             foreach(var total in Objects){
                 if(total.Hits==0)continue;
                 var row=single.Find(total.Cue);
@@ -215,7 +224,8 @@ namespace Tunek
                 if(w.SoloTrials==null)w.SoloTrials=new List<Trial>();
                 w.SoloTrials.Add(new Trial{Owner=single,Cue=total.Cue,First=first,Pooled=pooled,Word=word,
                     Transfer=transfer,Combined=combined,
-                    Pair=PairedSight.Freeze(familiar.Receptive.Trials[0]+1,combined,local,opposite)});
+                    Observation=current,Pair=PairedSight.Freeze(familiar.Receptive.Trials[0]+1,combined,local,
+                        opposite,prior==null?null:prior.Result(total.Cue,w.Series))});
             }
         }
         internal static void Record(ReceptiveMemory pool,ReceptiveWindow w,double[] scene,HashSet<int> uncertain){
@@ -227,6 +237,7 @@ namespace Tunek
                 word.Solo.Observe(scene,uncertain);pool.Solo.Observe(scene,uncertain);
             }else if(w.SoloTrials!=null){
                 int count=0;double original=0,adaptive=0;
+                int comparable=0;double baseline=0,adjusted=0;
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
                     if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
@@ -234,8 +245,14 @@ namespace Tunek
                     count++;
                     original+=PairedSight.Loss(t.Pair.Original,hit);
                     adaptive+=PairedSight.Loss(t.Pair.Adaptive,hit);
+                    if(t.Pair.Sequence.HasValue){
+                        comparable++;
+                        baseline+=PairedSight.Loss(t.Pair.Adaptive,hit);
+                        adjusted+=PairedSight.Loss(t.Pair.Sequence.Value.Adjusted,hit);
+                    }
                 }
                 pool.Solo.Comparison.Add(count,original,adaptive);
+                pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted);
                 w.SoloTrials=null;
             }
         }

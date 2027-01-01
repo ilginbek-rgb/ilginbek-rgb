@@ -430,9 +430,14 @@ namespace Tunek
         internal static string PairedSightLine(SoloVision memory){
             if(memory==null||memory.Comparison.Windows==0)return "";
             var c=memory.Comparison;
-            return string.Format(Tr,"\nTanıdık sözcük ve ilk kez duyulan eşlikçi · Bu oturumda {0} gözlem, {1} sınıf karşılaştırması"+
+            string line=string.Format(Tr,"\nTanıdık sözcük ve ilk kez duyulan eşlikçi · Bu oturumda {0} gözlem, {1} sınıf karşılaştırması"+
                 "\nKonuşma çevresindeki görüntü için ortalama karesel hata · Önceki hesap {2:0.000} · Çift belleğiyle {3:0.000}",
                 c.Windows,c.Classes,c.Original,c.Adaptive);
+            var seq=memory.SequenceComparison;
+            if(seq.Windows>0)line+=string.Format(Tr,
+                "\nAynı sırada önceki sonuç da biliniyorsa · {0} gözlem · Hata {1:0.000} · Önceki sonuçla {2:0.000}",
+                seq.Windows,seq.Original,seq.Adaptive);
+            return line;
         }
         internal static string BodyCouplingLine(BodyPrediction prediction){
             var pair=prediction==null?null:prediction.Coupling;

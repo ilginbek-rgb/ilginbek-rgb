@@ -14,6 +14,33 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What the last sighting adds
+
+In the [earlier replay](#a-familiar-word-in-a-changing-pair) each block of four trials contained the two familiar words in both positions, always with new companions. Swapping the word association every block made the detector result alternate for each familiar word in each position. The model never sees the block number or the schedule.
+
+The [new memory](src/SightTransitions.cs) compares two detection rates on the same trials. One groups outcomes by whether the preceding eligible pair for that word and position had a detection. The other ignores that distinction. Their difference can adjust the earlier estimate when it has helped predict errors in **both** the earlier estimate and the ungrouped rate. The gain discounts scattered evidence. This filter has no statistical significance interpretation.
+
+We freeze the comparison at decoding. If the preceding result was missing, unresolved or still pending, we keep the earlier estimate. An old camera response cannot replace a newer result. The last detection flag stays within the session and camera series. Only aggregate counts and weighted sums persist. [The panel](src/CareReading.cs) compares the two estimates on matched observations. The calculation issues no commands.
+
+| [Synthetic mapping](tests/PairedSightChecks.cs) · first 96 observations | Earlier mean squared error | With the preceding result |
+|---|---:|---:|
+| Swap every four observations | 0.2652 | 0.0853 |
+| Swap every eight observations | 0.2643 | 0.2643 |
+
+The second pattern needs more history. The same previous result can precede either outcome. The table includes the initial observations before any predecessor was available.
+
+**A change in how often the association flips.** In [16 additional sequences per condition](tests/SightTransitionChecks.cs) the mapping flipped with probability 0.95 at each block boundary during the first 96 observations. We scored the following 96 while learning continued. The last column uses the conditional rate by itself.
+
+| Later flip probability | Earlier estimate | Adjusted estimate | Conditional rate |
+|---|---:|---:|---:|
+| 0.95 | 0.2529 | 0.0518 | 0.0390 |
+| 0.50 | 0.2486 | 0.2689 | 0.3482 |
+| 0.05 | 0.1465 | 0.1898 | 0.3820 |
+
+When flips became rare the adjustment lost to the earlier estimate in all 16 sequences. A relationship that had been reliable kept influencing the estimate for too long. Even with frequent flips the simpler conditional rate beat the adjustment.
+
+[Van Horik and Emery](https://pubmed.ncbi.nlm.nih.gov/29656091/) studied reversals in colour discrimination in two Neotropical parrot species. Our exercise asks how earlier experience carries over to new examples, a question also raised by [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20). It tests detector predictions in software. It provides no species-specific estimate of cognitive flexibility in African greys.
+
 ## A familiar word in a changing pair
 
 In one replay the camera detector kept reporting the same alternating sequence of misses and hits. We changed which familiar word went with each result. A new companion word appeared every time. Could the model pick up a reversal without any change in the overall detection rate?

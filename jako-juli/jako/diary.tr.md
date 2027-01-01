@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Eski bağ ne zaman yanıltıyor?
+
+Simülasyonda sözcük eşleşmesi dört gözlemde bir değiştiğinde son algılayıcı sonucu işe yaradı. [Aralık sekiz gözleme çıkınca](research.tr.md#son-görüntünün-katkısı) bu avantaj kayboldu. Ayrı bir denemede sık değişimler seyrekleşince daha önce yararlı olan bilgi 16 dizinin tamamında tahmini kötüleştirdi.
+
 ## 1 Ocak 2027 · Görüntü sırası sabit kaldı
 
 Algılayıcının sonuç sırasını koruyup eşleşen tanıdık sözcüklerin yerini değiştirdik. Yanlarındaki sözcük her seferinde yeniydi. [Eşleşmenin tersine döndüğü bölümde](research.tr.md#tanıdık-bir-sözcüğün-değişen-bağlamı) simülasyonun ortalama karesel hatası 0,4554’ten 0,1215’e düştü. Eşleşme dört gözlemde bir değiştiğinde ise önceki hesap daha iyiydi.

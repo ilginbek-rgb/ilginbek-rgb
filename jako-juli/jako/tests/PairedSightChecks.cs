@@ -9,28 +9,34 @@ namespace Tunek
     public static partial class Checks
     {
         static void PairedSightChecks(string dir){
+            SightTransitionChecks(System.IO.Path.Combine(dir,"transition"));
             PairDeliveryChecks(dir);
             PairErrorChecks();
             PairNoiseChecks();
             // Each run has the same 288 new companions, position schedule
             // and detector results (miss, hit, miss, hit...). Only the
             // assignment of the familiar word to the same observation varies.
-            for(int mode=0;mode<3;mode++){
+            for(int mode=0;mode<4;mode++){
                 var b=IsolatedWords();var language=b.Mind.Language;
                 var seed=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
-                var losses=new double[5];double original=0,adaptive=0;
+                var losses=new double[6];double original=0,adaptive=0,matched=0,adjusted=0;
                 for(int k=0;k<288;k++){
                     string novel=((char)(0x400+k)).ToString();
                     int side=k/2%2,phase=k/96;
                     bool hit=k%2==1;
-                    bool reversed=mode==0?phase==1:mode==1?side==1:k/4%2==1;
+                    bool reversed=mode==0?phase==1:mode==1?side==1:mode==2?k/4%2==1:k/8%2==1;
                     string word=hit^reversed?"x":"y";
                     var w=DecodeSoloTest(b,800+20*k,side==0?word+novel:novel+word);
                     var t=w.SoloTrials.Single().Pair;
-                    var p=new[]{t.Original,t.Long,t.Short,t.Other,t.Adaptive};
-                    for(int i=0;i<5;i++){
+                    var p=new[]{t.Original,t.Long,t.Short,t.Other,t.Adaptive,
+                        t.Sequence.HasValue?t.Sequence.Value.Adjusted:t.Adaptive};
+                    for(int i=0;i<p.Length;i++){
                         if(!(p[i]>=0&&p[i]<=1))throw new Exception("Invalid paired estimate");
                         losses[i]+=Math.Pow(p[i]-(hit?1:0),2);
+                    }
+                    if(t.Sequence.HasValue){
+                        matched+=Math.Pow(p[4]-(hit?1:0),2);
+                        adjusted+=Math.Pow(p[5]-(hit?1:0),2);
                     }
                     SettleSolo(b,w,hit);
                     if(k%96!=95)continue;
@@ -43,16 +49,21 @@ namespace Tunek
                         throw new Exception("Different positions");
                     if(mode==2&&!(losses[4]>24&&losses[4]>losses[0]))
                         throw new Exception("Lost alternating control");
+                    if(mode==2&&losses[5]>=losses[4]/2||mode==3&&!NearToe(losses[4],losses[5]))
+                        throw new Exception("One previous result cannot resolve a two-step cycle");
                     Array.Clear(losses,0,losses.Length);
                 }
                 var pool=language.ReceptivePool.Solo;
                 Check(pool.Comparison.Windows==288&&pool.Comparison.Classes==288&&
                     NearToe(pool.Comparison.Original,original/288)&&NearToe(pool.Comparison.Adaptive,adaptive/288)&&
-                    (adaptive<original)==(mode!=2)&&b.Seed==seed&&b.Mind.Intention==decision&&b.Action==action&&
+                    pool.SequenceComparison.Windows==284&&NearToe(pool.SequenceComparison.Original,matched/284)&&
+                    NearToe(pool.SequenceComparison.Adaptive,adjusted/284)&&(adaptive<original)==(mode<2)&&
+                    b.Seed==seed&&b.Mind.Intention==decision&&b.Action==action&&
                     b.Target==goal&&language.Valid(b.Time),
                     new[]{"Görüntü sırası değişmeden tersine dönen sözcük bağı yeni eşlikçilerle yeniden öğreniliyor",
                         "Aynı sözcüğün iki konumdaki deneyimleri karşıt yönleri koruyor",
-                        "Dört gözlemde bir yön değiştiğinde çift belleğinin ek hatası da ölçülüyor"}[mode]);
+                        "Dört gözlemde bir yön değiştiğinde bir önceki sonuç ek bilgi sağlıyor",
+                        "Sekiz gözlemde bir değişimi tek önceki sonuç ayırt edemiyor"}[mode]);
             }
         }
 
@@ -61,7 +72,7 @@ namespace Tunek
             // layouts. Score only the second block, after the mapping flips.
             foreach(bool informative in new[]{true,false}){
                 int count=0,wins=0;
-                var totals=new double[5];
+                var totals=new double[6];
                 for(int run=0;run<12;run++){
                     var b=IsolatedWords();var rng=new Random(847153+run);
                     double difference=0;
@@ -73,7 +84,8 @@ namespace Tunek
                         var w=DecodeSoloTest(b,800+20*k,first?word+novel:novel+word);
                         var t=w.SoloTrials.Single().Pair;
                         if(k>=96){
-                            double[] values={t.Original,t.Long,t.Short,t.Other,t.Adaptive};
+                            double[] values={t.Original,t.Long,t.Short,t.Other,t.Adaptive,
+                                t.Sequence.HasValue?t.Sequence.Value.Adjusted:t.Adaptive};
                             for(int i=0;i<values.Length;i++)totals[i]+=Math.Pow((hit?1:0)-values[i],2);
                             difference+=Math.Pow((hit?1:0)-t.Original,2)-Math.Pow((hit?1:0)-t.Adaptive,2);
                             count++;
@@ -126,7 +138,10 @@ namespace Tunek
             var a=DecodeSoloTest(b,1000,"yk");var c=DecodeSoloTest(copy,1000,"yk");
             var z=DecodeSoloTest(old,1000,"yk");
             var held=a.SoloTrials.Single().Pair;
-            if(!held.Equals(c.SoloTrials.Single().Pair)||!NearToe(held.Short,(hits+.5)/(mass+1))||
+            // Only accumulated evidence survives. The last visual result
+            // cannot serve as the first predecessor in the next session.
+            var persistent=held;persistent.Sequence=null;
+            if(!held.Sequence.HasValue||!persistent.Equals(c.SoloTrials.Single().Pair)||!NearToe(held.Short,(hits+.5)/(mass+1))||
                 z.SoloTrials.Single().Pair.Adaptive!=held.Original)
                 throw new Exception("Memory did not survive load");
             CompanyEpisode(b,1020,"y",true);

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · When a reliable clue goes stale
+
+In a simulation the last detector result helped when a word association flipped every four observations. [Changing the interval to eight](research.md#what-the-last-sighting-adds) erased the benefit. In a separate replay, a previously useful clue made predictions worse in all 16 sequences when the flips became rare.
+
 ## 1 January 2027 · The same sequence of detections
 
 We kept the detector results in the same order and swapped which familiar word went with them. Each companion word was new. [During the reversal](research.md#a-familiar-word-in-a-changing-pair), average squared error fell from 0.4554 to 0.1215 in the simulation. When the mapping changed every four observations, the older estimate did better.

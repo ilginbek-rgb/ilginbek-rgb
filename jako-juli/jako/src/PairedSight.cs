@@ -12,10 +12,12 @@ namespace Tunek
         [XmlAttribute] public double Recent,RecentHits,Weight;
         [XmlAttribute] public double OriginalError,LongError,ShortError,OtherError;
         [XmlAttribute] public double OriginalLoss,LongLoss,ShortLoss,OtherLoss,AdaptiveLoss;
+        public SightTransitions Transitions;
 
         internal struct Trial {
             internal long Hearing;
             internal double Original,Long,Short,Other,Adaptive;
+            internal SightTransitions.Trial? Sequence;
         }
         // A clear speech window has unit weight in the session summary
         // whether it contains one eligible class or many. Do not retain
@@ -35,9 +37,11 @@ namespace Tunek
         // No camera frame counter, wall clock or other word advances them.
         const double ShortSpan=4,ScoreSpan=32;
         static double Keep(long gap,double span){return Math.Pow(.5,gap/span);}
+        internal static double ScoreWeight(long gap){return Keep(gap,ScoreSpan);}
         static double Smoothed(double hits,double total){return (hits+.5)/(total+1);}
 
-        internal static Trial Freeze(long hearing,double original,SoloDirection local,SoloDirection opposite){
+        internal static Trial Freeze(long hearing,double original,SoloDirection local,SoloDirection opposite,
+            bool? previous=null){
             var own=local==null?null:local.Pairs;
             var other=opposite==null?null:opposite.Pairs;
             // Before the first resolved pair use the pre-existing estimate.
@@ -53,6 +57,7 @@ namespace Tunek
                 double c=Math.Exp(2*(best-own.ShortError)),d=Math.Exp(2*(best-own.OtherError));
                 t.Adaptive=Life.Unit((a*original+b*t.Long+c*t.Short+d*t.Other)/(a+b+c+d));
             }
+            if(previous.HasValue&&own!=null)t.Sequence=SightTransitions.Freeze(previous.Value,t.Adaptive,own.Transitions);
             return t;
         }
         internal static double Loss(double value,bool hit){
@@ -67,13 +72,17 @@ namespace Tunek
             double retain=Keep(next-Latest,ShortSpan),add=Keep(next-t.Hearing,ShortSpan);
             Recent=retain*Recent+add;
             RecentHits=retain*RecentHits+(hit?add:0);
-            double keep=Keep(next-Latest,ScoreSpan),w=Keep(next-t.Hearing,ScoreSpan);
+            double keep=ScoreWeight(next-Latest),w=ScoreWeight(next-t.Hearing);
             double a=Loss(t.Original,hit),b=Loss(t.Long,hit),c=Loss(t.Short,hit),d=Loss(t.Other,hit);
             Weight=keep*Weight+w;
             OriginalError=keep*OriginalError+w*a;LongError=keep*LongError+w*b;
             ShortError=keep*ShortError+w*c;OtherError=keep*OtherError+w*d;
             OriginalLoss+=a;LongLoss+=b;ShortLoss+=c;OtherLoss+=d;AdaptiveLoss+=Loss(t.Adaptive,hit);
             Latest=next;Count++;if(hit)Hits++;
+            if(t.Sequence.HasValue){
+                if(Transitions==null)Transitions=new SightTransitions();
+                Transitions.Score(t.Sequence.Value,t.Hearing,t.Adaptive,hit);
+            }
         }
 
         static bool Bounded(double value,double upper){return value>=0&&value<=upper+1e-10;}
@@ -88,7 +97,8 @@ namespace Tunek
             // A discounted sum cannot exceed either its total loss or
             // the effective mass. A legacy direction may contain earlier
             // errors for which the order of the outcomes is unknown.
-            return Bounded(Recent,Limit(Count,ShortSpan))&&Bounded(RecentHits,Limit(Hits,ShortSpan))&&
+            return (Transitions==null||Transitions.Valid(this))&&
+                Bounded(Recent,Limit(Count,ShortSpan))&&Bounded(RecentHits,Limit(Hits,ShortSpan))&&
                 Bounded(Recent-RecentHits,Limit(Count-Hits,ShortSpan))&&
                 Bounded(Weight,Limit(Count,ScoreSpan))&&Bounded(OriginalError,Math.Min(Weight,OriginalLoss))&&
                 Bounded(LongError,Math.Min(Weight,LongLoss))&&Bounded(ShortError,Math.Min(Weight,ShortLoss))&&

@@ -14,6 +14,33 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die letzte Sichtung beiträgt
+
+Im [früheren Versuch](#ein-vertrautes-wort-in-wechselnden-paaren) kam jedes der beiden vertrauten Wörter pro Viererblock an beiden Positionen vor, immer mit neuen Begleitwörtern. Vertauschten wir die Zuordnung nach jedem Block, wechselte das Detektorergebnis für jedes vertraute Wort an jeder Position. Das Modell kennt weder die Blocknummer noch den Wechselplan.
+
+Das [neue Gedächtnis](src/SightTransitions.cs) vergleicht zwei Trefferquoten aus denselben Beobachtungen. Eine unterscheidet, ob beim vorherigen geeigneten Paar für dieses Wort an derselben Position ein Treffer vorlag. Die andere fasst alle Fälle zusammen. Die Differenz kann die bisherige Schätzung korrigieren, wenn sie die Fehler **beider** Ausgangswerte vorhersagen half. Bei stark streuenden Ergebnissen fällt die Korrektur kleiner aus. Der Filter ist kein Signifikanztest.
+
+Der Vergleich steht bei der Worterkennung fest. Fehlt das frühere Ergebnis, ist es unklar oder steht es noch aus, gilt die bisherige Schätzung. Eine verspätete Meldung überschreibt kein neueres Ergebnis. Das letzte Erkennungsmerkmal gilt nur in derselben Sitzung und Kameraserie. Dauerhaft bleiben Zähler und gewichtete Summen. Die [Anzeige](src/CareReading.cs) vergleicht beide Schätzungen anhand derselben Beobachtungen. Daraus entstehen keine Handlungsbefehle.
+
+| [Simulierte Zuordnung](tests/PairedSightChecks.cs) · erste 96 Beobachtungen | Bisheriger mittlerer quadratischer Fehler | Mit dem vorherigen Ergebnis |
+|---|---:|---:|
+| Wechsel alle vier Beobachtungen | 0,2652 | 0,0853 |
+| Wechsel alle acht Beobachtungen | 0,2643 | 0,2643 |
+
+Das zweite Muster erfordert mehr Vorgeschichte. Auf dasselbe vorherige Ergebnis kann beides folgen. Die Tabelle enthält auch die ersten Beobachtungen ohne Vorgänger.
+
+**Wenn die Wechselhäufigkeit sinkt.** In [16 weiteren Folgen je Bedingung](tests/SightTransitionChecks.cs) wechselte die Zuordnung während der ersten 96 Beobachtungen an jeder Blockgrenze mit einer Wahrscheinlichkeit von 0,95. Wir werteten die nächsten 96 aus, während das Lernen weiterlief. Die letzte Spalte verwendet allein die bedingte Trefferquote.
+
+| Spätere Wechselwahrscheinlichkeit | Bisherige Schätzung | Korrigierte Schätzung | Bedingte Quote |
+|---|---:|---:|---:|
+| 0,95 | 0,2529 | 0,0518 | 0,0390 |
+| 0,50 | 0,2486 | 0,2689 | 0,3482 |
+| 0,05 | 0,1465 | 0,1898 | 0,3820 |
+
+Bei seltenen Wechseln war die Korrektur in allen 16 Folgen schlechter als die bisherige Schätzung. Der Einfluss des zuvor zuverlässigen Zusammenhangs hielt zu lange an. Bei häufigen Wechseln schnitt die einfache bedingte Quote besser ab als die Korrektur.
+
+[Van Horik und Emery](https://pubmed.ncbi.nlm.nih.gov/29656091/) untersuchten wechselnde Farbzuordnungen bei zwei neotropischen Papageienarten. Wie sich frühere Erfahrungen auf neue Beispiele übertragen, ist auch eine Frage aus [*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20). Wir prüfen Vorhersagen für Detektormeldungen in Software. Daraus lässt sich die kognitive Flexibilität von Graupapageien nicht bestimmen.
+
 ## Ein vertrautes Wort in wechselnden Paaren
 
 Der Objektdetektor meldete abwechselnd eine ausbleibende Erkennung und einen Treffer. Wir änderten, welches vertraute Wort zum jeweiligen Ergebnis gehörte. Das Begleitwort war jedes Mal neu. Konnte das Modell die Umkehr trotz unveränderter Trefferquote erkennen?
