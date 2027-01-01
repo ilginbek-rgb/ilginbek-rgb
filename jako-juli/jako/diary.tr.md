@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Önce hangisi toparlanıyor?
+
+Tek parmak yastığı hareketli dala dokunduktan sonra iki enerji deposu da doluyken bir sinir ucunda hâlâ %46,7 açık olabiliyordu. Yirmi yapay uçuşta [sıra tersine döndü](biology.tr.md#enerji-deposu-dolunca-sinir-uçları-da-toparlanmış-oluyor-mu). Her iki depo dolmadan çok önce bütün sinir uçlarında kullanılabilir pay en az %95’e ulaşmıştı. Ölçümleri ayrı kopyalarda yaptık. Jako’nun hareketlerine dokunmadık.
+
 ## 2 Ocak 2027 · Dördüncü tekrar
 
 Yapay bir dizide ses, stres ve yorgunluğun her seferinde nasıl değişeceğini doğru tahmin ettirdi. Tekrarları saymak da aynı sonucu verdi. [Yeni karşılaştırma](research.tr.md#örüntü-kaç-gözlemdir-sürüyor) düzenli 3.840 gözlemin hiçbirinde duyuma özgü ek bir sıklık bilgisi göstermedi. Seslerle yüzlerin sırasını karıştırıp ölçümlerle ilişkilerini koruduğumuzda panel 3.840 örüntünün 3.588’ini doğru bildirdi, kalanlarda yorum yapmadı. Jako’nun kararlarına dokunmadık.

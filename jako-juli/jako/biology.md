@@ -10,6 +10,31 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A full reserve and a depleted terminal
+
+In one [moving branch comparison](tests/SkinRecoveryChecks.cs), the same patch of skin met the wood at two different speeds. Both approaches cost the same energy to replenish (0.0113133 J/kg). Yet the last nerve terminal reached the same recovery mark after 168 ms in the slower approach and 158 ms in the faster one. These times start when new receptor impulses stop in a copy of the simulation.
+
+**What the mark means.** Each [terminal](src/PlantarAfferents.cs) releases a weight equal to its available fraction when an impulse arrives. The model then consumes one quarter of that fraction. We now read the deficit of each of the [three endings per channel](src/NeckAfferents.cs). A deficit of 5% leaves 95% available at that instant. We do not send a test impulse.
+
+The [offline calculation](src/SkinSeries.cs) waits for the 3 ms transmission queue to clear. It tracks the mean and largest deficit separately for each foot’s 36 skin terminals and, when observed, six joint terminals. Without further arrivals each deficit decays with the same assumed 80 ms time constant. We report the first whole millisecond at or after 48 ms when every observed terminal is within a chosen tolerance. By 48 ms the relay can no longer fire in this continuation.
+
+**One pad.** We compared 200 pairs of approaches matched for first contact time and final overlap. Only one pad was exposed. At 49 ms both energy reserves were full in all 400 traces. In the 380 traces with release, the largest deficit reached 46.7% while the mean over the affected foot stayed below 3.65%. In every one of those 380 traces at least one terminal was still above 5%. The other 20 had no release.
+
+At the higher contact speed the last terminal reached the 5% mark earlier in 94 pairs, later in 75 and on the same tick in 31. In 32 pairs the times differed even though the eventual energy inputs matched within 10⁻¹⁰ J/kg. The opening example used a 100 ms movement and final overlap of 10% of the pad radius.
+
+**[Twenty simulated flights](tests/TerminalRecoveryChecks.cs).** Here the order reversed. All 84 terminals reached the 5% mark while both energy reserves still needed replenishment. The last terminal was in the skin on every route.
+
+| Recovery measure | Time since the last frame |
+|---|---:|
+| Each terminal at or below 10% deficit | 165–169 ms |
+| Each terminal at or below 5% deficit | 221–224 ms |
+| Each terminal at or below 1% deficit | 350–353 ms |
+| Both energy reserves full | 907–1,084 ms |
+
+From the 5% mark to the end of recovery, the model still needed 1.066–1.469 J/kg of input. After metabolic water production and delayed evaporation, net water fell by another 0.0815–0.1067 mg/kg and stored heat by 0.163–0.213 J/kg after subtracting the shared background. We checked these changes against [individual millisecond steps](tests/SkinRecoveryChecks.cs).
+
+[Chick auditory synapses](https://pubmed.ncbi.nlm.nih.gov/21409439/) showed multiple recovery rates and dependence on prior activity. [Presynaptic energy measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) linked ATP use to vesicle cycling. [Galah and mulga parrot measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/) concerned whole-body cooling. None calibrates African grey feet. The thresholds are for comparing calculations. No signal goes to movement or care.
+
 ## Two feet recovering at different times
 
 In [the first 48 ms](#signals-still-on-their-way) after a simulated flight, finishing the last nerve signals cost energy but made no difference to the water balance. Both feet still used all their available replenishment power. What happens when one fills first?

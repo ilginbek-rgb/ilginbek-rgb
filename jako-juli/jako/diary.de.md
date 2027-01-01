@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Was erholt sich zuerst?
+
+Nach dem Kontakt eines Ballens mit einem bewegten Ast konnten beide Energiespeicher voll sein, während einer Nervenendigung noch 46,7 % fehlten. Bei 20 simulierten Flügen [kehrte sich die Reihenfolge um](biology.de.md#voller-energiespeicher-und-eine-erschöpfte-endigung). Alle Endigungen hatten schon mindestens 95 % ihres Vorrats, lange bevor beide Speicher voll waren. Die Messungen an getrennten Kopien lassen Jakos Bewegungen unberührt.
+
 ## 2. Januar 2027 · Die vierte Wiederholung
 
 In einer künstlichen Folge sagte ein Geräusch jede Veränderung von Stress und Müdigkeit voraus. Das Zählen der Wiederholungen gelang genauso gut. Der [neue Vergleich](research.de.md#wie-lange-hält-das-muster-an) hielt die zusätzliche Aussage in allen 3.840 regelmäßigen Fällen zurück. Als wir Geräusche und Gesichter mischten und ihren Zusammenhang mit den Messwerten erhielten, zeigte das Panel 3.588 von 3.840 Mustern korrekt an. Bei den übrigen enthielt es sich. Jakos Entscheidungen blieben unberührt.

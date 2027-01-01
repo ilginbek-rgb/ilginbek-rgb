@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Which recovers first?
+
+After a single pad touched a moving branch, both energy stores could be full while a nerve terminal still had a 46.7% deficit. On 20 simulated flights, the [order reversed](biology.md#a-full-reserve-and-a-depleted-terminal). Every terminal was within 5% of its resting supply well before both stores filled. These are measurements on separate copies. They leave Jako’s movements alone.
+
 ## 2 January 2027 · The fourth repetition
 
 A sound predicted every change in a constructed sequence of stress and fatigue. Counting repetitions did just as well. The [new comparison](research.md#how-long-has-the-pattern-lasted) withheld the extra claim in all 3,840 regular cases. When we shuffled the sounds and faces but kept their relationship to the readings, the panel reported 3,588 of 3,840 patterns correctly and withheld the rest. Jako’s choices stayed untouched.

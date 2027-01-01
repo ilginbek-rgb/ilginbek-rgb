@@ -47,12 +47,18 @@ namespace Tunek
         // 25% use and 80 ms recovery are numerical assumptions. A delayed
         // arrival consumes a fraction of what remained, after the time step.
         const double Use=.25;
-        static readonly double Unrecovered=Math.Exp(-Step/.080);
+        static readonly double Unrecovered=ResidualFraction(1);
+        // Fixed recovery only, after the last in-flight impulse has arrived.
+        internal static double ResidualFraction(int ticks){
+            if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+            return Math.Exp(-ticks*Step/.080);
+        }
         internal struct Synapse
         {
             internal double Conductance,WeightedConductance;
             double deficit;
             int pending;
+            internal double Deficit {get{return deficit;}}
             internal double Advance(bool pulse){
                 pending=(pending<<1)|(pulse?1:0);
                 int arrived=pending>>DelayMs;

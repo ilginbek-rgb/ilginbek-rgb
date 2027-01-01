@@ -73,21 +73,28 @@ namespace Tunek
                     throw new Exception("Unknown latent heat or missing respiratory response");
             }
             Check(true,"Buharlaşma ısısı bilinmese de yenilenme ve su üretimi hesaplanabiliyor");
+            TerminalRecoveryChecks();
             BranchRecoveryChecks();
         }
 
         static void BranchRecoveryChecks(){
+            var terminals=new TerminalStudy();
             int changed=0,unpaid=0,after16=0,ties=0;
+            int earlier=0,later=0,sameInput=0,opposed=0;
             for(int duration=10;duration<=100;duration+=10)for(int scale=1;scale<=20;scale++){
                 var balance=new double[2,3];
+                var elapsed=new int[2];var energy=new double[2];
                 bool open=false;
                 for(int j=0;j<2;j++){
                     var series=SkinAccount(MovingSkin(duration,.05*scale,j==0,0),capacity:8,scaled:.001);
                     var start=series.Read(.25);
                     var tail=series.IfEmissionsStop(.25);
+                    terminals.Measure(tail,false);
                     var quiet=tail.AtLimit;
                     double water=quiet.Body.WaterChangeMg.Value;
                     double cost=SkinClosure(quiet,8,.001);
+                    elapsed[j]=tail.Within(.05).SinceStopMs;
+                    energy[j]=cost;
                     var tick=tail.AfterLimit.At(1);
                     var final=tail.AfterLimit.At(2000);
                     if(quiet.LeftDebtJ>0)open=true;
@@ -98,11 +105,21 @@ namespace Tunek
                     balance[j,2]=water+final.WaterMg;
                 }
                 if(open)unpaid++;
+                int shift=elapsed[1]-elapsed[0],price=BalanceSign(energy[1]-energy[0]);
+                if(shift<0)earlier++;
+                if(shift>0)later++;
+                if(price==0&&shift!=0)sameInput++;
+                if(price*shift<0)opposed++;
+                if(duration==100&&scale==2&&(elapsed[0]!=168||elapsed[1]!=158||price!=0||
+                    !NearToe(energy[0],.0113132874423)))throw new Exception("Equal input example");
                 int last=BalanceSign(balance[1,2]-balance[0,2]);
                 if(last==0)ties++;
                 if(last*BalanceSign(balance[1,0]-balance[0,0])<0)changed++;
                 if(last*BalanceSign(balance[1,1]-balance[0,1])<0)after16++;
             }
+            terminals.Report(false);
+            Check(earlier==94&&later==75&&sameInput==32&&opposed==53,
+                "Hızlı yaklaşımda son sinir ucu 94 çiftte erken, 75 çiftte geç toparlanıyor. Eşit enerjide 32 süre farkı var");
             Check(unpaid==1&&changed==34&&after16==15&&ties==42,
                 "200 dal hız çiftinde bir adımda iki ayak da doluyor, 16 ms sonra 15 çiftin su sırası hâlâ sonucun tersi");
         }
@@ -110,6 +127,7 @@ namespace Tunek
         static int BalanceSign(double value){return Math.Abs(value)<=1e-10?0:Math.Sign(value);}
 
         sealed class RecoveryStudy {
+            readonly TerminalStudy terminals=new TerminalStudy();
             int once,three,firstMin=int.MaxValue,firstMax,fullMin=int.MaxValue,fullMax;
             readonly double[] taus={0,10,40,160,320};
             readonly int[] twice=new int[5];
@@ -134,6 +152,7 @@ namespace Tunek
                 }
             }
             internal void Compare(HeatWaterBalance.SkinSeries.Continuation copy,double extra){
+                terminals.Measure(copy,true);
                 VaryLag(copy,extra);
                 int limit=PlantarAfferents.FootTail.QuietLimitMs;
                 var direct=new RecoverySum(copy.AtLimit);
@@ -179,6 +198,7 @@ namespace Tunek
                 fullMin=Math.Min(fullMin,full);fullMax=Math.Max(fullMax,full);
             }
             internal void Report(){
+                terminals.Report(true);
                 Console.WriteLine("    Recovery first {0}-{1}, full {2}-{3}, single/triple {4}/{5}",
                     firstMin,firstMax,fullMin,fullMax,once,three);
                 Check(firstMin==604&&firstMax==1077&&fullMin==907&&fullMax==1084&&once==10&&three==10,

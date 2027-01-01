@@ -10,6 +10,31 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Enerji deposu dolunca sinir uçları da toparlanmış oluyor mu?
+
+[Hareketli dal karşılaştırmasında](tests/SkinRecoveryChecks.cs) derinin aynı bölgesi ahşaba iki farklı hızda değdi. İki durumda da depoları doldurmak için 0,0113133 J/kg enerji gerekti. Son sinir ucu aynı toparlanma düzeyine yavaş temasta 168 ms, hızlı temasta 158 ms sonra ulaştı. Süreyi simülasyonun bir kopyasında yeni duyu atımlarının kesildiği andan başlattık.
+
+**Neyi ölçüyoruz?** Her atım ulaştığında [sinir ucunun](src/PlantarAfferents.cs) o an kullanılabilir olan payı salım ağırlığını belirliyor. Model ardından bu payın dörtte birini tüketiyor. Artık [kanal başına üç sinir ucunun](src/NeckAfferents.cs) her birindeki açığı okuyabiliyoruz. Açık %5 ise o anda %95 kullanılabilir pay var. Bunu ölçmek için yeni bir atım göndermiyoruz.
+
+[Ayrı hesap](src/SkinSeries.cs) önce yoldaki atımların ulaşması için 3 ms bekliyor. Her ayakta deriye ait 36 sinir ucunun ve ölçüm varsa ekleme ait altı sinir ucunun ortalama ve en büyük açıklarını ayrı ayrı izliyor. Yeni atım gelmeyince her açık aynı 80 ms zaman sabitiyle azalıyor. Bu bir model varsayımı. Bu hesapta 48 ms sonrasında ara hücre yeni bir atım üretemiyor. Bu yüzden 48 ms’den başlayarak gözlenen bütün uçların seçilen sınır içinde kaldığı ilk tam milisaniyeyi buluyoruz.
+
+**Tek yastık.** İlk temas anı ve son örtüşme miktarı eşit olan 200 yaklaşım çiftini karşılaştırdık. Yalnızca bir parmak yastığı yük aldı. 49 ms sonra 400 örneğin tümünde iki enerji deposu da doluydu. Salımın görüldüğü 380 örnekte en büyük yerel açık %46,7’ye kadar çıktı. Yük alan ayağın ortalaması ise %3,65’in altında kaldı. Bu 380 örneğin her birinde en az bir sinir ucunun açığı hâlâ %5’in üzerindeydi. Kalan 20 örnekte salım olmadı.
+
+Temas hızı yükseldiğinde son sinir ucu %5 sınırına 94 çiftte daha erken, 75 çiftte daha geç, 31 çiftte ise aynı anda ulaştı. 32 çiftte toplam enerji girdileri 10⁻¹⁰ J/kg hassasiyetle aynı olmasına rağmen süreler farklıydı. Baştaki örnekte hareket 100 ms sürdü ve son örtüşme yastık yarıçapının %10’u kadardı.
+
+**[Yirmi yapay uçuşta](tests/TerminalRecoveryChecks.cs) sıra tersine döndü.** Her iki depoda hâlâ enerji açığı varken 84 sinir ucunun tamamı %5 sınırına ulaşmıştı. Her rotada bu sınıra en son ulaşan sinir ucu derideydi.
+
+| Toparlanma ölçüsü | Son kareden itibaren geçen süre |
+|---|---:|
+| Her sinir ucunda en fazla %10 açık | 165–169 ms |
+| Her sinir ucunda en fazla %5 açık | 221–224 ms |
+| Her sinir ucunda en fazla %1 açık | 350–353 ms |
+| Her iki enerji deposu da dolu | 907–1.084 ms |
+
+%5 sınırından sonra modelin hâlâ 1,066–1,469 J/kg enerjiye ihtiyacı vardı. Ortak arka planı çıkardığımızda, metabolik su üretimi ve gecikmeli buharlaşmayla net su miktarı 0,0815–0,1067 mg/kg daha azaldı. Depolanan ısı 0,163–0,213 J/kg düştü. Bu değişimleri [birer milisaniyelik adımlarla](tests/SkinRecoveryChecks.cs) doğruladık.
+
+[Civcivlerin işitme sinapslarında](https://pubmed.ncbi.nlm.nih.gov/21409439/) birden fazla toparlanma hızı ve önceki etkinliğin etkisi gözlendi. [Sinir uçlarında yapılan ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ATP kullanımıyla kesecik döngüsü arasında bağlantı gösterdi. [İki Avustralya papağanı türüyle yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin soğuması incelendi. Bu çalışmalar Afrika grisinin ayağına özgü sayısal değerler vermiyor. Seçilen sınırlar yalnızca karşılaştırma için kullanılıyor. Hareketlere ve bakıma etkileri yok.
+
 ## Ayakların enerji açığı farklı zamanlarda kapanınca
 
 Sanal bir uçuşun ardından [ilk 48 ms boyunca](#hâlâ-yolda-olan-sinyaller) son sinir iletimleri enerji harcadı. İki ayak da depolarını doldurmak için mevcut gücün tamamını kullandığından iki kopyanın su dengesi aynı kaldı. Peki bir ayağın deposu daha önce dolarsa ne olur?

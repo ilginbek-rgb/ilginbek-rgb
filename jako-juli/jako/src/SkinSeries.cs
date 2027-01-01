@@ -68,14 +68,40 @@ namespace Tunek
                 internal int Arrivals,RelayPulses;
                 internal double Release;
             }
+            // Local deficits just after the queue clears. Subsequent
+            // silent decay is identical for all fixed-recovery terminals,
+            // so the maximum and mean scale by exactly the same factor.
+            internal struct TerminalGroup {
+                internal readonly int Count;
+                internal readonly double MeanDeficit,PeakDeficit;
+                internal TerminalGroup(StretchChannel[] channels,int first,int count){
+                    Count=3*count;
+                    double sum=0,peak=0;
+                    for(int i=first;i<first+count;i++)for(int j=0;j<3;j++){
+                        double d=channels[i].Deficit(j);
+                        sum+=d;peak=Math.Max(peak,d);
+                    }
+                    MeanDeficit=sum/Count;PeakDeficit=peak;
+                }
+                TerminalGroup(TerminalGroup start,double fraction){
+                    Count=start.Count;
+                    MeanDeficit=start.MeanDeficit*fraction;
+                    PeakDeficit=start.PeakDeficit*fraction;
+                }
+                internal TerminalGroup After(int ticks){
+                    return new TerminalGroup(this,PlantarAfferents.ResidualFraction(ticks));
+                }
+            }
             internal sealed class Continuation {
                 readonly Delivery[] due;
+                readonly TerminalGroup?[] groups;
                 internal readonly FootBalance AtDelay,AtLimit,WithoutTransmission;
                 internal readonly Replenishment AfterLimit,AfterControl;
                 internal readonly int LastRelayMs;
-                internal Continuation(SkinSeries series,Delivery[] due,FootBalance delay,FootBalance limit,
+                internal Continuation(SkinSeries series,Delivery[] due,TerminalGroup?[] groups,FootBalance delay,FootBalance limit,
                     FootBalance control,int lastRelay){
-                    this.due=due;AtDelay=delay;AtLimit=limit;WithoutTransmission=control;LastRelayMs=lastRelay;
+                    this.due=due;this.groups=groups;
+                    AtDelay=delay;AtLimit=limit;WithoutTransmission=control;LastRelayMs=lastRelay;
                     AfterLimit=new Replenishment(series,limit);
                     AfterControl=new Replenishment(series,control);
                 }
@@ -83,6 +109,42 @@ namespace Tunek
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                     if(aheadMs<1||aheadMs>PlantarAfferents.DelayMs)throw new ArgumentOutOfRangeException("aheadMs");
                     return due[2*(aheadMs-1)+foot];
+                }
+                // Time since emissions stopped, including the axonal delay.
+                // No joint observation is different from a rested joint.
+                internal TerminalGroup? Terminals(int foot,bool joint,int aheadMs){
+                    if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+                    if(aheadMs<PlantarAfferents.DelayMs)throw new ArgumentOutOfRangeException("aheadMs");
+                    var group=groups[2*foot+(joint?1:0)];
+                    if(!group.HasValue)return null;
+                    return group.Value.After(aheadMs-PlantarAfferents.DelayMs);
+                }
+                internal struct RecoveryPoint {
+                    internal int SinceStopMs;
+                    internal double PeakDeficit;
+                    // Above background since the quiet limit. Both debts
+                    // and pending evaporation are absolute at this tick.
+                    internal Replenishment.Change Exchange;
+                }
+                // First whole tick at or beyond the quiet limit with every
+                // observed ending inside a caller-supplied tolerance. This
+                // is a reporting point, never a condition for taking action.
+                internal RecoveryPoint Within(double tolerance){
+                    if(!(tolerance>0&&tolerance<=1))throw new ArgumentOutOfRangeException("tolerance");
+                    double peak=0;
+                    foreach(var g in groups)if(g.HasValue)peak=Math.Max(peak,g.Value.PeakDeficit);
+                    int quiet=PlantarAfferents.FootTail.QuietLimitMs;
+                    int low=quiet-PlantarAfferents.DelayMs,high=low;
+                    while(peak*PlantarAfferents.ResidualFraction(high)>tolerance)high=checked(high*2);
+                    while(low<high){
+                        int middle=low+(high-low)/2;
+                        if(peak*PlantarAfferents.ResidualFraction(middle)>tolerance)low=middle+1;
+                        else high=middle;
+                    }
+                    int elapsed=low+PlantarAfferents.DelayMs;
+                    return new RecoveryPoint{SinceStopMs=elapsed,
+                        PeakDeficit=peak*PlantarAfferents.ResidualFraction(low),
+                        Exchange=AfterLimit.At(elapsed-quiet)};
                 }
             }
 
@@ -123,6 +185,11 @@ namespace Tunek
                 var queued=AdvanceFootEvents(through,edge,snapshot,other,baseline,energy,water,emit,arrival,relay,
                     total,0,null,respiratory,release,advance);
                 if(queued==null)return null;
+                var groups=new TerminalGroup?[4];
+                for(int side=0;side<2;side++){
+                    groups[2*side]=new TerminalGroup(channels,side*count,GripMemory.Pads);
+                    if(left!=null)groups[2*side+1]=new TerminalGroup(channels,side*count+GripMemory.Pads,2);
+                }
                 // Each relay also has three terminals of at most unit
                 // release, so the same decay bound applies as in FootTail.
                 long end=checked(through+PlantarAfferents.FootTail.QuietLimitMs);
@@ -134,7 +201,7 @@ namespace Tunek
                 // and the same background fluxes over the full interval.
                 var control=AdvanceFootEvents(through,end,snapshot,other,baseline,energy,water,emit,arrival,relay,
                     total,0,null,respiratory,release,(tick,foot)=>default(PlantarAfferents.ReleaseWindow));
-                return new Continuation(this,due,queued,quiet,control,lastRelay);
+                return new Continuation(this,due,groups,queued,quiet,control,lastRelay);
             }
 
             // Extra exchange above the unchanged background, starting at

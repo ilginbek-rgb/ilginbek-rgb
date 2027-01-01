@@ -10,6 +10,31 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Voller Energiespeicher und eine erschöpfte Endigung
+
+In einem [Vergleich am bewegten Ast](tests/SkinRecoveryChecks.cs) traf dieselbe Hautstelle mit zwei Geschwindigkeiten auf das Holz. Beide Male kostete das Auffüllen der Speicher 0,0113133 J/kg. Die letzte Nervenendigung erreichte denselben Erholungswert nach 168 ms beim langsameren und nach 158 ms beim schnelleren Kontakt. Die Zeit beginnt, sobald in einer Kopie der Simulation keine neuen Rezeptorimpulse mehr entstehen.
+
+**Was messen wir?** Bei jedem eintreffenden Impuls entspricht das Freisetzungsgewicht dem verfügbaren Anteil der [Endigung](src/PlantarAfferents.cs). Ein Viertel dieses Anteils wird anschließend verbraucht. Wir lesen das Defizit an jeder der [drei Endigungen pro Kanal](src/NeckAfferents.cs) ab. Bei 5 % Defizit sind in diesem Augenblick 95 % verfügbar. Wir senden keinen Testimpuls.
+
+Die [getrennte Rechnung](src/SkinSeries.cs) wartet die 3 ms Leitungsverzögerung ab. Pro Fuß erfasst sie Mittelwert und größtes Defizit getrennt für 36 Hautendigungen und, sofern beobachtet, sechs Gelenkendigungen. Ohne weitere Impulse klingt jedes Defizit mit derselben angenommenen Zeitkonstante von 80 ms ab. Wir bestimmen die erste volle Millisekunde ab 48 ms, in der alle beobachteten Endigungen innerhalb einer gewählten Toleranz liegen. Ab 48 ms kann die nachgeschaltete Zelle in dieser Rechnung keinen weiteren Impuls mehr auslösen.
+
+**Ein Ballen.** Wir verglichen 200 Paare mit gleichem Zeitpunkt des Erstkontakts und gleicher Überlappung am Ende. Nur ein Ballen wurde belastet. Nach 49 ms waren beide Energiespeicher in allen 400 Verläufen voll. In den 380 Verläufen mit Freisetzung erreichte das größte Defizit 46,7 %, während der Mittelwert des betroffenen Fußes unter 3,65 % blieb. In jedem dieser 380 Fälle lag mindestens eine Endigung noch über 5 %. In den übrigen 20 kam es zu keiner Freisetzung.
+
+Bei höherer Kontaktgeschwindigkeit erreichte die letzte Endigung die 5 % in 94 Paaren früher, in 75 später und in 31 im gleichen Zeitschritt. In 32 Paaren unterschieden sich die Zeiten trotz gleichem Energieaufwand bis auf 10⁻¹⁰ J/kg. Im Eingangsbeispiel dauerte die Bewegung 100 ms. Die Überlappung erreichte 10 % des Ballenradius.
+
+**[Zwanzig simulierte Flüge](tests/TerminalRecoveryChecks.cs).** Hier kehrte sich die Reihenfolge um. Alle 84 Endigungen lagen schon innerhalb der 5 %, als beide Speicher noch Energie benötigten. Auf jeder Strecke lag die letzte Endigung in der Haut.
+
+| Maß der Erholung | Zeit seit dem letzten Bild |
+|---|---:|
+| Alle Endigungen bei höchstens 10 % Defizit | 165–169 ms |
+| Alle Endigungen bei höchstens 5 % Defizit | 221–224 ms |
+| Alle Endigungen bei höchstens 1 % Defizit | 350–353 ms |
+| Beide Energiespeicher voll | 907–1.084 ms |
+
+Ab der 5-%-Marke benötigte das Modell noch 1,066–1,469 J/kg. Nach Abzug des gemeinsamen Hintergrunds ergaben Stoffwechselwasser und verzögerte Verdunstung einen weiteren Nettoverlust von 0,0815–0,1067 mg/kg Wasser. Die gespeicherte Wärme sank um 0,163–0,213 J/kg. Wir prüften diese Änderungen mit [einzelnen Millisekundenschritten](tests/SkinRecoveryChecks.cs).
+
+[Hörsynapsen von Küken](https://pubmed.ncbi.nlm.nih.gov/21409439/) erholten sich mit mehreren Geschwindigkeiten und abhängig von der vorherigen Aktivität. [Präsynaptische Messungen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) zeigten einen Zusammenhang zwischen ATP-Verbrauch und Vesikelzyklus. [Messungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) untersuchten die Kühlung des ganzen Körpers. Daraus ergeben sich keine Messwerte für Graupapageienfüße. Die Toleranzen dienen nur dem Vergleich. Bewegung und Versorgung bleiben unverändert.
+
 ## Zwei Füße mit unterschiedlicher Erholungszeit
 
 In den [ersten 48 ms](#impulse-auf-dem-weg-zur-synapse) nach einem simulierten Flug kosteten die letzten Nervensignale Energie. Die Wasserbilanz blieb in beiden Kopien gleich, weil beide Füße die verfügbare Leistung zum Auffüllen der Speicher voll ausschöpften. Was passiert, wenn ein Speicher zuerst voll ist?

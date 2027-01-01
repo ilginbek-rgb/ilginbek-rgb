@@ -14,6 +14,7 @@ namespace Tunek
         {
             PlantarAfferents.Cell sensor;
             PlantarAfferents.Synapse terminal;
+            internal double Deficit {get{return terminal.Deficit;}}
             internal double Advance(double drive,ref long sent,ref long received,ref double release){
                 bool fired=sensor.StepCurrent(drive);
                 if(fired)sent++;
@@ -24,6 +25,16 @@ namespace Tunek
             }
         }
         Ending low,middle,high;
+        // Read after any arrivals on this tick. The relay's conductance
+        // decays on a different clock and cannot supply these fractions.
+        internal double Deficit(int ending){
+            switch(ending){
+                case 0:return low.Deficit;
+                case 1:return middle.Deficit;
+                case 2:return high.Deficit;
+                default:throw new ArgumentOutOfRangeException("ending");
+            }
+        }
         PlantarAfferents.Cell relay;
         internal long Sent,Received,Relayed,Last;
         internal double Conductance {get;private set;}
