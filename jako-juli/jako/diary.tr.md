@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Üç kanalın kaçırdığı fark
+
+Bir örnekte yaklaşma hızı biraz değiştiğinde ilk üç basınç kanalının maliyeti aynı kaldı. [İki ek hücre grubu](biology.tr.md#ayakta-iki-ek-sinyal) on birimlik farkı ortaya çıkardı. Ayrı bir hesapta bu farkın iki ayağın enerji depolarına, ısıya ve suya nasıl yansıdığını izledik. Jako’nun hareketlerine dokunmadık.
+
 ## 1 Ocak 2027 · Toplam sıfır, iki değişim
 
 İki ihtiyacı aynı miktarda ters yönde değiştirdiğimizde toplam puan sıfır kaldı. Yeni bellek her iki yönü de ayırt etti. [Deneyde](research.tr.md#aynı-anda-iki-farklı-ihtiyaç) aynı kareyi 10 ile 80 Hz arasında tekrarlamak bağlantıların ağırlıklarını değiştirmedi. Beklentinin etkin olduğu 128 eşlenmiş kararda aynı eylemler seçildi.

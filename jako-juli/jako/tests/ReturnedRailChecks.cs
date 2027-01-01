@@ -3405,6 +3405,7 @@ namespace Tunek
             Check(samples>0&&absent>0,"Basınç tahmini yalnız önceki örneklerden öğreniyor, yükü biten parmak için örnek uydurmuyor");
         }
         static void ContactEnergyChecks(){
+            FullPadChecks();
             NextPressureChecks();
             int cases=0;
             foreach(double ratio in new[]{.125,1.0,12.0})foreach(double e in new[]{0,.25,.5,.99,1})

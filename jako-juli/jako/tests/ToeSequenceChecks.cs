@@ -530,13 +530,13 @@ namespace Tunek
             }
             return rows.ToArray();
         }
-        static HeatWaterBalance.FootSeries BreathingFeet(PlantarAfferents pads,double tau){
+        static HeatWaterBalance.FootSeries BreathingFeet(PlantarAfferents pads,double tau,bool allChannels=false){
             var total=new HeatWaterBalance.SensoryReserve(4096*ReserveUnit,2000*ReserveUnit,.75);
             var baseline=SensoryFlux();baseline.EvaporationMgPerSec=null;
             baseline.SkinMgPerSec=baseline.RespiratoryMgPerSec=.125;
             var response=new HeatWaterBalance.RespiratoryLag(.1875,tau);
             return new HeatWaterBalance.FootSeries(pads,baseline,.5,4,.5,
-                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,.5,true,null,response);
+                ReserveUnit,2*ReserveUnit,.5*ReserveUnit,total,.5,true,null,response,allChannels);
         }
         static double[][] BreathingRows(){
             var rows=new List<double[]>();int[] times={0,50,250,600};

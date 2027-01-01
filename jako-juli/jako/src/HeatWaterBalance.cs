@@ -1431,16 +1431,18 @@ namespace Tunek
             readonly SensoryReserve total;
             long generation,through;
             FootBalance snapshot;
-            readonly bool includeFalling;
+            readonly bool includeFalling,allChannels;
             // Optional recorded flux at the END of each millisecond in
             // this uninterrupted stream. The function must be repeatable.
             readonly Func<long,BodyFlux> intervalFlux;
             readonly RespiratoryLag respiratory;
+            // Opt in to both extra tonic channels for the same two local
+            // reserves. All channels see the same millisecond of recovery.
             internal FootSeries(PlantarAfferents pads,BodyFlux other,double baseline,double energy,double water,
                 double emit,double arrival,double relay,SensoryReserve total,double share,bool includeFalling=false,
-                Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null){
+                Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,bool allChannels=false){
                 this.intervalFlux=intervalFlux;this.respiratory=respiratory;
-                this.includeFalling=includeFalling;
+                this.includeFalling=includeFalling||allChannels;this.allChannels=allChannels;
                 if(pads==null||total==null)throw new ArgumentNullException();
                 if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
                 this.pads=pads;this.other=other;this.baseline=baseline;this.energy=energy;this.water=water;
@@ -1454,7 +1456,7 @@ namespace Tunek
                 if(last-after>PlantarAfferents.WindowMs)return null;
                 if(last==after)return snapshot;
                 var next=AdvanceFeet(pads,after,fresh?null:snapshot,other,baseline,energy,water,
-                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux,respiratory);
+                    emit,arrival,relay,total,share,true,includeFalling,intervalFlux,respiratory,allChannels:allChannels);
                 if(next==null)return null;
                 snapshot=next;generation=pads.Generation;through=last;
                 return snapshot;
@@ -1486,7 +1488,7 @@ namespace Tunek
                 if(start==null||ticks==0)return start;
                 return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
                     total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
-                    new PlantarAfferents.RawTail(pads,changeMs,target));
+                    new PlantarAfferents.RawTail(pads,changeMs,target),allChannels);
             }
             // No new emissions. A zero-charge projection is available as
             // a control. Neither continuation updates the observed history.
@@ -1496,14 +1498,14 @@ namespace Tunek
                 if(start==null||ticks==0)return start;
                 return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
                     total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
-                    includeTail?new PlantarAfferents.RawTail(pads):null);
+                    includeTail?new PlantarAfferents.RawTail(pads):null,allChannels);
             }
         }
         static FootBalance AdvanceFeet(PlantarAfferents pads,long after,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,bool includeTonic,bool includeFalling=false,
             Func<long,BodyFlux> intervalFlux=null,RespiratoryLag respiratory=null,long? quietUntil=null,
-            PlantarAfferents.RawTail tail=null){
+            PlantarAfferents.RawTail tail=null,bool allChannels=false){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -1531,11 +1533,15 @@ namespace Tunek
                     // The falling population can still fire long after a
                     // release. Bill its observed impulses, not the force sign.
                     var pulses=new PlantarAfferents.ReleaseWindow();
-                    if(tail!=null)pulses=tail.Advance(i,foot,includeTonic,includeFalling);
+                    if(tail!=null)pulses=tail.Advance(i,foot,includeTonic,includeFalling,allChannels);
                     else if(!quietUntil.HasValue){
                         pulses=pads.RisingFoot(i,foot);
                         if(includeTonic)pulses.Include(pads.RawFoot(i,foot,0));
                         if(includeFalling)pulses.Include(pads.RawFoot(i,foot,2));
+                        if(allChannels){
+                            pulses.Include(pads.RawFoot(i,foot,PlantarAfferents.Sensitive));
+                            pulses.Include(pads.RawFoot(i,foot,PlantarAfferents.Resistant));
+                        }
                     }
                     var cost=SensoryCost(pulses,false,emit,arrival,0,relay);
                     if(!cost.HasValue)return null;

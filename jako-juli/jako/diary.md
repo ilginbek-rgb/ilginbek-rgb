@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · What three channels missed
+
+A slight change in approach speed left the cost of the original three pressure channels unchanged in one comparison. [Two additional groups](biology.md#two-more-signals-in-the-foot) revealed a ten-unit difference. We traced the extra demand through each foot’s reserves, heat and water in an isolated calculation. Jako’s movements stayed outside the experiment.
+
 ## 1 January 2027 · Two changes that sum to zero
 
 Two needs changed equally in opposite directions. The total stayed at zero. The new memory retained both directions. In the [replay](research.md#two-needs-at-once), repeating frames at 10 to 80 Hz left the weights unchanged. All 128 paired choices agreed with and without the new expectation.

@@ -129,6 +129,8 @@ namespace Tunek
         }
         static double PadDrive(int c,double tissue,double baseline){
             if(c==0)return 6*tissue;
+            if(c==Sensitive)return 24*tissue;
+            if(c==Resistant)return 2.25*tissue;
             return 12*Math.Max(0,c==1?tissue-baseline:baseline-tissue);
         }
         internal bool AtAnchor(double now){
@@ -162,7 +164,7 @@ namespace Tunek
                 cells=(Cell[])source.relay.Clone();
             }
             internal int RisingMask {get;private set;}
-            internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling){
+            internal ReleaseWindow Advance(long tick,int foot,bool tonic,bool falling,bool allChannels=false){
                 RisingMask=0;
                 var w=new ReleaseWindow();
                 if(load!=null){
@@ -174,7 +176,7 @@ namespace Tunek
                     }
                 }
                 for(int digit=foot*Toes;digit<(foot+1)*Toes;digit++){
-                    for(int c=tonic?0:1;c<=(falling?2:1);c++){
+                    for(int c=tonic||allChannels?0:1;c<=(allChannels?Channels-1:falling?2:1);c++){
                         double drive=0;
                         for(int pad=3*digit;pad<3*digit+3;pad++){
                             int i=pad*Channels+c;
@@ -420,16 +422,15 @@ namespace Tunek
         internal ReleaseWindow RisingFoot(long tick,int foot){
             return RawFoot(tick,foot,1);
         }
-        // Only the three channels in the energy balance, excluding the
-        // alternative tonic populations. Near the end of
-        // a forecast only the oldest part of the queue may be due.
-        internal int? DueFromQueue(int foot,int aheadMs){
+        // Match the channels selected for the foot balance. Near the end
+        // of a forecast only the oldest part of the queue may be due.
+        internal int? DueFromQueue(int foot,int aheadMs,bool allChannels=false){
             if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
             if(aheadMs<0)throw new ArgumentOutOfRangeException("aheadMs");
             if(!valid||ElapsedMs<DelayMs)return null;
             int n=0;
             for(int dt=1;dt<=Math.Min(DelayMs,aheadMs);dt++)
-                for(int c=0;c<3;c++)n+=ReleaseTick(ElapsedMs+dt-DelayMs,foot,c).Emitted;
+                for(int c=0;c<(allChannels?Channels:3);c++)n+=ReleaseTick(ElapsedMs+dt-DelayMs,foot,c).Emitted;
             return n;
         }
         internal ReleaseWindow RawFoot(long tick,int foot,int channel){
@@ -969,11 +970,9 @@ namespace Tunek
                 double level=usingMeans?pressure[i]:anchor[i]+part*(pressure[i]-anchor[i]);
                 if(level>0)present|=1<<(i/3);
                 Deform(level,ref strain[i],ref reference[i],coupled);
-                for(int c=0;c<3;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
                 // Steady input above 1/gain can reach threshold. A broad
                 // overlap keeps a load observable as one population saturates.
-                Send(i*Channels+Sensitive,24*strain[i],slot);
-                Send(i*Channels+Resistant,2.25*strain[i],slot);
+                for(int c=0;c<Channels;c++)Send(i*Channels+c,PadDrive(c,strain[i],reference[i]),slot);
             }
             for(int digit=0;digit<Pads/3;digit++){
                 for(int c=0;c<Channels;c++){

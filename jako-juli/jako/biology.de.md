@@ -10,6 +10,18 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei weitere Signale im Fuß
+
+Bei einem simulierten Kontakt kosteten die drei ursprünglichen Druckkanäle vor und nach einer kleinen Änderung der Anfluggeschwindigkeit je 9,5 Einheiten. Mit zwei zusätzlichen Zellgruppen stieg der Wert im selben Vergleich von 28,5 auf 38,5 Einheiten. Beide reagieren auf anhaltenden Druck, erreichen ihre Schwelle aber bei unterschiedlicher Belastung.
+
+Die [optionale Berechnung für jeden Fuß](src/HeatWaterBalance.cs) erfasst das Aussenden, die Ankunft und die Weiterleitung der [Impulse](src/PlantarAfferents.cs). Bei Entlastung und beim Lastwechsel auf den anderen Fuß stimmten alle 16 Vorhersagen mit dem anschließend fortgeführten Signalverlauf überein. Gesonderte Prüfungen erfassten die Ankunft bereits unterwegs befindlicher Impulse, nachdem keine neuen mehr ausgesendet wurden.
+
+Für die [bewegliche Auflage](tests/FullPadChecks.cs) verglichen wir 102 Referenzkontakte mit 204 Varianten, bei denen sich die Geschwindigkeit nach der ersten Vorhersage änderte. Die zusätzlichen Gruppen erhöhten den Aufwand in allen 306 Durchläufen. Der **Unterschied zur Referenz** änderte sich nur in zwei Vergleichen. Beide begannen mit 190 Pixeln/s und einer Stoßzahl von 0,5. Kein Unterschied wechselte das Vorzeichen.
+
+Der größte Zuschlag betrug 48 Einheiten. Wir gewichten Aussenden, Ankunft und Weiterleitung mit 1, 2 und 0,5. Bei 1/4096 J/kg je Einheit und 75 % Wirkungsgrad erfordert das Auffüllen zusätzlich 0,015625 J/kg. Nach Erholung und verzögerter Verdunstung bleiben im Modell etwa 0,00977 J/kg mehr Wärme gespeichert und 0,000977 mg/kg mehr Wasser gehen verloren. Wärme aus dem Aufprall ist ausgeklammert.
+
+Studien zum [Energieumsatz an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und zur [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivieren einzelne Teile der Rechnung. Schwellen, Kosten und Atemverzögerung sind Modellannahmen. Uns fehlen dafür Messwerte vom Graupapagei. Die Rechnung steuert weder Flug noch Griff.
+
 ## Nach dem Ende des Drucks
 
 Bei [Kontakt 569 auf dem bewegten Ast](tests/ReturnedRailChecks.cs), Versatz 0,375 ms, Reihenfolge 0, Zyklus 0, war der Druck nach 19 ms verschwunden. Beim [Fortrechnen der Gewebe- und Membranzustände](src/PlantarAfferents.cs) ohne weitere Last entstanden noch drei Aussendungen, drei Ankünfte und zwei Impulse der Schaltzellen. Zusammen sind das zehn Signaleinheiten. Die bisherige Prognose betrug 0,33. Mit dem gelernten Anteil ergaben sich 9,61.

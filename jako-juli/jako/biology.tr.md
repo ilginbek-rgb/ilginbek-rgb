@@ -10,6 +10,18 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayakta iki ek sinyal
+
+Bir temas örneğinde yaklaşma hızı biraz değiştiğinde ilk üç basınç kanalının maliyeti 9,5 birimde kaldı. İki ek hücre grubunu da hesaba katınca aynı karşılaştırmada maliyet 28,5 birimden 38,5 birime çıktı. İkisi de süren basınca duyarlı, ancak farklı yüklerde uyarılma eşiğine ulaşıyorlar.
+
+[Her ayak için ayrı yürütülen isteğe bağlı hesap](src/HeatWaterBalance.cs), [sinyalin](src/PlantarAfferents.cs) çıkışını, varışını ve sonraki hücreye iletimini izliyor. Basıncın kalktığı ya da yükün öbür ayağa geçtiği 16 öngörü, aynı girdilerle ilerleyen asıl akışla uyuştu. Yeni sinyaller kesildiğinde yolda olanların varışını ayrıca denetledik.
+
+[Hareketli destek hesabında](tests/FullPadChecks.cs) 102 başlangıç temasıyla ilk tahminden sonra hızın değiştiği 204 durumu karşılaştırdık. İki ek grup 306 koşunun tamamında maliyeti artırdı. **Başlangıç durumuna göre fark** yalnızca iki karşılaştırmada değişti. İkisinde de ilk hız 190 piksel/sn, geri sekme katsayısı 0,5 idi. Hiçbir fark yön değiştirmedi.
+
+En büyük ek maliyet 48 birimdi. Çıkış, varış ve sonraki iletim için sırasıyla 1, 2 ve 0,5 ağırlık, birim başına 1/4096 J/kg ve %75 yenilenme verimi varsaydık. Bu durumda 0,015625 J/kg ek enerji gerekiyor. Yenilenme ve gecikmeli buharlaşma tamamlandığında modelde yaklaşık 0,00977 J/kg daha fazla ısı kalıyor ve 0,000977 mg/kg daha fazla su kayboluyor. Çarpışma ısısı bu karşılaştırmanın dışında.
+
+[Sinapslarda enerji tüketimi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) çalışmaları hesabın farklı bölümlerine dayanak sağlıyor. Eşikler, maliyetler ve solunuma ait gecikme model varsayımları. Bu değerler için elimizde Afrika grisine ait ölçüm yok. Hesap uçuşu veya kavramayı yönlendirmiyor.
+
 ## Basınç kalktıktan sonra
 
 [Hareketli dalda 569. örnekte](tests/ReturnedRailChecks.cs) zaman kayması 0,375 ms, sıra 0, döngü 0. Basınç 19. milisaniyede bitmişti. [Doku ve hücre zarlarının durumunu](src/PlantarAfferents.cs) sıfır yükle ilerlettiğimizde üç sinyal çıktı, üç sinyal ulaştı ve iki röle atımı oluştu. Toplam on sinyal birimi. Önceki tahmin 0,33 iken öğrenilen payla tahmin 9,61 oldu.

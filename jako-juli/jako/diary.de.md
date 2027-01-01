@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Was drei Kanäle übersahen
+
+In einem Vergleich änderte sich die Anfluggeschwindigkeit leicht, der Aufwand der drei Druckkanäle blieb gleich. [Zwei weitere Zellgruppen](biology.de.md#zwei-weitere-signale-im-fuß) machten einen Unterschied von zehn Einheiten sichtbar. In einer getrennten Rechnung verfolgten wir die Folgen für die Reserven beider Füße sowie für Wärme und Wasser. Jakos Bewegungen blieben unberührt.
+
 ## 1. Januar 2027 · Zwei Änderungen mit der Summe null
 
 Zwei Bedürfnisse änderten sich gleich stark in entgegengesetzte Richtungen. Die Summe blieb null. Das neue Gedächtnis erfasste beide Richtungen. Im [Versuch](research.de.md#zwei-bedürfnisse-zugleich) blieben die Gewichte bei Bildwiederholungen von 10 bis 80 Hz gleich. Alle 128 gepaarten Entscheidungen stimmten mit und ohne die neue Erwartung überein.

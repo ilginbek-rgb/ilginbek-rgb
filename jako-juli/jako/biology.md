@@ -10,6 +10,18 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two more signals in the foot
+
+At one simulated contact the three original pressure channels cost 9.5 units both before and after a small change in approach speed. Counting two more populations changed the comparison from 28.5 to 38.5 units. Both sense sustained pressure, but they reach threshold at different loads.
+
+The [optional calculation for each foot](src/HeatWaterBalance.cs) follows each [pulse](src/PlantarAfferents.cs) from emission through arrival and relay. In 16 continuations, releasing the load or shifting it to the other foot gave the same result as advancing the original stream. Separate checks kept pulses already in transit when new emissions stopped.
+
+The [moving support calculation](tests/FullPadChecks.cs) paired 102 reference contacts with 204 changes after the initial forecast. The two populations added cost in all 306 runs. They changed the **difference from the reference** in only two pairs. In both, the initial speed was 190 px/s and restitution was 0.5. No difference reversed sign.
+
+The largest addition was 48 units. With weights of 1, 2 and 0.5 for emission, arrival and relay, 1/4096 J/kg per unit and 75% recovery efficiency, that requires 0.015625 J/kg extra input. After recovery and delayed evaporation the model retains about 0.00977 J/kg more heat and loses 0.000977 mg/kg more water. This comparison excludes collision heat.
+
+Experiments on [energy use at synapses](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate separate parts of the calculation. The thresholds, costs and respiratory delay are model assumptions. We have no African grey measurements for these values. The calculation does not steer flight or grip.
+
 ## After the pressure disappears
 
 In [moving branch case 569](tests/ReturnedRailChecks.cs), offset 0.375 ms, order 0, cycle 0, the load was gone at 19 ms. [Continuing the tissue and membrane states](src/PlantarAfferents.cs) with zero input still produced three emissions, three arrivals and two relay pulses. That adds up to ten signal units. The earlier forecast was 0.33. The learned combination predicted 9.61.
