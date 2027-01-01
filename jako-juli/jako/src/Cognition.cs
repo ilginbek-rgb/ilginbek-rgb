@@ -159,6 +159,7 @@ namespace Tunek
         internal readonly SomaticState BodySense=new SomaticState();
         internal readonly PlantarSense Soles=new PlantarSense();
         internal readonly NeckAfferents Neck=new NeckAfferents();
+        internal readonly HockAfferents[] Hocks={new HockAfferents(),new HockAfferents()};
         internal readonly BillSense Bill=new BillSense();
         internal readonly TouchSense Touch=new TouchSense();
         internal readonly SensoryTrace Sequence=new SensoryTrace();
@@ -210,6 +211,7 @@ namespace Tunek
         public void Clear()
         {
             Touch.Clear();Sequence.Clear();Recall.Clear();Speaker.Clear();BodySense.Clear();Soles.Clear();Neck.Clear();Bill.Clear();
+            foreach(var joint in Hocks)joint.Clear();
             SocialFocus.Clear();Flock.Clear();Language.Clear();candidates.Clear();sounds.Clear();previousPulses.Clear();cue = null; strength = 0; heardAt = lostAt = Double.NegativeInfinity;
         }
         public void Tick(Bird bird,bool deferLanguage=false)

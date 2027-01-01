@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Uçuşta bacaktan gelen sinyal
+
+Parmaklar yük taşımazken bacaktan sinyal gelebilir mi? Zıt yönlerdeki [iki yapay uçuşta](tests/HockAfferentChecks.cs) duruşu 25 ms arayla okuduk. Her uçuşta, 11 ölçümün hiçbirinde yük taşıyan parmak saptanmayan 52 adet 250 ms’lik aralık bulduk. Bu aralıklar birbiriyle örtüşüyor. 52 aralığın tamamında iki bacaktan da duyusal atımlar ulaştı. Uçuş başına 38 aralıkta her iki bacakta da en az bir aktarma hücresi ateşledi. Ölçümler arasında temas olup olmadığını bilmiyoruz.
+
+[Yeni devre](src/HockAfferents.cs) iki bacak parçası arasındaki açıyı [duruş son hâlini aldıktan sonra](src/FeatherRenderer.cs) okuyor. [Daldaki 72 duruş düzeltmesinde](tests/ShiftedSoleChecks.cs) aynı açıyı bir de kalça ile ayak arasındaki uzaklıktan hesapladık. İki yöntem uyuştu. Bir parça eklemden ayrılmış ya da uzamışsa o bacaktan ölçüm alınmıyor. 125 ms’yi aşan kesinti o bacağın sinyal geçmişini temizliyor.
+
+[Evcil ördeklerdeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/5500993/) kas iğciklerinin ve tendon organlarının yanıtlarını ayrı ayrı ele aldı. Modelde gerilmeyi eklem açısıyla yaklaşık olarak temsil ediyoruz. Kas uzunluğunu veya tendon kuvvetini ölçmüyoruz. Bu ayarları Afrika grisine özgü ölçümlerle doğrulamadık.
+
+* x, eklem açıklığının 180°’ye bölümüdür. Her milisaniyede r değeri 60 ms’lik zaman sabitiyle x’e yaklaşır. Açılma ve kapanma kanalları sırasıyla 2x + 32(x − r) ve 2(1 − x) − 32(x − r) ifadelerinin pozitif kısmını alır.
+* Her kanalda [üç duyu ucu ve bir aktarma hücresi](src/NeckAfferents.cs) var. İletim 3 ms sürüyor. 90°’den 110°’ye ve 90°’den 70°’ye geçişlerde yönler yer değiştirirken atım zamanları aynı kaldı. Dört örnekleme düzeninde de değişim anını koruduk. [Panel](src/CareReading.cs) son 250 ms için göreli maliyeti gösteriyor. Her gönderim 1, varış 2, aktarma hücresi atımı 0,5 birim.
+
+**Zamanlama ve ısı.** [Ayrı hesapta](src/HeatWaterBalance.cs) iki eklem de 90°’den başladı. 250 ms sonra ilki 110°’ye açıldı. İkinci eklemin gecikmesini 0 ile 249 ms arasında birer milisaniye artırdık. Sonraki 250 ms boyunca olay sayıları ve aralık sınırlarını aşan atım sayıları eşleşen en az ikişer örnekten 39 grup oluştu. Bunların 33’ünde depolanan ısının tepe değeri değişti. Aşağıdaki iki örnek aynı gruptan.
+
+| Gecikme | Sonda depolanan ısı (J/kg) | En yüksek değer (J/kg) | Son su değişimi (mg/kg) |
+|---|---:|---:|---:|
+| 95 ms | 0,06450 | 0,06975 | −0,015375 |
+| 170 ms | 0,06450 | 0,06450 | −0,015375 |
+
+Örnek hesapta maliyet birimi başına 0,001 J/kg, sıfır temel oksijen tüketimi, ml oksijen başına 4 J ve 0,5 mg metabolik su, 0,25 W/kg mekanik güç, 0,5 W/kg kuru ısı kaybı ve 2 J/mg ile 0,25 mg/kg/sn buharlaşma kullandık. Diğer su akışları sıfır. Bu varsayımlar kuşun enerji ve su depolarını, kararlarını veya hareketlerini değiştirmiyor.
+
 ## Boyundan gelen sinyal
 
 Dalda duran kuşun boynu, temas hesabı sonucunda ne kadar esniyor? [Görüntü motoru](src/FeatherRenderer.cs) başa uygulanan pasif yer değiştirmeyi model birimiyle [dört yön kanalına](src/NeckAfferents.cs) iletiyor. Kuşun başını kendisinin çevirmesi ya da olası bir yolun hesaplanması bu kanallara girdi sağlamıyor.

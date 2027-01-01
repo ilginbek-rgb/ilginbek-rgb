@@ -160,10 +160,16 @@ namespace Tunek
             // while the mesh still belongs to the previous observation.
             if(poseAt!=s.ObservationTime||poseOwner!=s.Id){
                 s.Attention.Soles.Clear();s.Attention.Neck.Clear();s.Attention.Bill.Clear();
+                foreach(var joint in s.Attention.Hocks)joint.Clear();
                 if(!s.Paused)s.Mind.Feathers.Contact.BeginTracking();
                 return;
             }
             if(s.DrinkingAway)s.Room.WaterContact(s,motion);
+            for(int i=0;i<2;i++){
+                var joint=s.Attention.Hocks[i];
+                if(s.Paused||!s.Vitals.Alive)joint.Clear();
+                else joint.Observe(poseAt,bird.HockAngle(i));
+            }
             if(s.Paused||!s.Vitals.Alive||s.Moving||s.Room.Travelling||s.Room.Abroad||
                 neckPeer==null||s.Room.Peer!=neckPeer||neckView!=lens.LookDirection)s.Attention.Neck.Clear();
             else s.Attention.Neck.Observe(poseAt,neckPeer.Session,neckView,neckOffset,neckConstrained);

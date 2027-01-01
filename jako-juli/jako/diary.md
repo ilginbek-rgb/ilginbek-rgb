@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · When the toes carry no weight
+
+[Both legs still supplied signals](biology.md#a-leg-signal-in-flight) in two simulated flights. The new circuit reads the bend of each leg independently of pressure under the toes. In a separate calculation, two runs ended with the same energy and water balance. The heat stored along the way peaked higher in one of them. The timing of the signals mattered.
+
 ## 1 January 2027 · A claw inside the branch
 
 The two feet rest on different bends of the same branch. We kept the hips in place and [fitted each foot to its own patch of bark](research.md#where-the-claws-meet-the-bark). The number of simulated poses with a claw vertex inside the wood fell from 72 to zero. The long sideways slide is still visible in the model.

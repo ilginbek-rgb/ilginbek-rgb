@@ -133,6 +133,7 @@ namespace Tunek
             r.FootDetail="Ekrandaki iki ayakta, dal üzerinde basınç algılanan parmak sayısı. Modelin anlık tahminidir.";
             if(fresh&&!b.Paused&&b.Vitals.Alive){
                 r.FootDetail+=NeckLine(b.Attention.Neck,t);
+                for(int i=0;i<2;i++)r.FootDetail+=HockLine(b.Attention.Hocks[i],t,i);
                 var correction=b.Room.RecentRailShift(t);
                 if(correction.HasValue){
                     r.FootDetail+=RailShiftLine(correction.Value,t);
@@ -468,6 +469,16 @@ namespace Tunek
             if(pair.TissueError.HasValue&&pair.ReferenceError.HasValue)line+=string.Format(Tr,
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
+        }
+        internal static string HockLine(HockAfferents joint,double now,int side){
+            if(!joint.Current(now))return "";
+            string line=string.Format(Tr,"\n{0} bacak eklemi · {1:0.0}° açıklık",side==0?"Sol":"Sağ",joint.Radians*180/Math.PI);
+            var recent=joint.Recent(now);
+            if(!recent.HasValue)return line;
+            var w=recent.Value;
+            return line+string.Format(Tr," · Son 250 ms içinde {0} duyusal atım, {1} sinapsa varış, "+
+                "{2} aktarma hücresi atımı · Göreli sinyal maliyeti {3:0.#}",
+                w.Emitted,w.Arrived,w.Relayed,w.Cost(1,2,.5));
         }
         internal static string NeckLine(NeckAfferents neck,double now){
             if(!neck.Current(now))return "";

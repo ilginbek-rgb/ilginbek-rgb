@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Beinsignal im Flug
+
+Liefert ein Bein noch Signale, wenn keine Zehe Gewicht trägt? Bei [zwei simulierten Flügen](tests/HockAfferentChecks.cs) in entgegengesetzte Richtungen erfassten wir alle 25 ms die Haltung. Pro Flug gab es 52 überlappende Zeitfenster von je 250 ms, in denen bei keiner der elf Messungen eine Zehe erkennbar belastet war. In allen 52 Fenstern kamen sensorische Impulse aus beiden Beinen an. In 38 Fenstern pro Flug feuerte in jedem Bein mindestens eine Schaltzelle. Kontakte zwischen den Messungen bleiben unbekannt.
+
+Die [neue Messung](src/HockAfferents.cs) erfasst den Winkel zwischen den beiden Beingliedern in der [endgültigen Haltung](src/FeatherRenderer.cs). Bei [72 Korrekturen am Ast](tests/ShiftedSoleChecks.cs) stimmte der Winkel mit einer unabhängigen Rechnung aus dem Abstand zwischen Hüfte und Fuß überein. Bei einem getrennten oder überdehnten Glied entfällt die Messung dieses Beins. Eine Lücke von mehr als 125 ms löscht seine Signalspur.
+
+[Messungen an Hausenten](https://pubmed.ncbi.nlm.nih.gov/5500993/) unterschieden die Antworten von Muskelspindeln und Sehnenorganen. Im Modell dient der Gelenkwinkel als Näherung für Dehnung. Es misst weder Muskellänge noch Sehnenkraft. Für Graupapageien fehlt uns eine Kalibrierung dieser Parameter.
+
+* x steht für den Öffnungswinkel geteilt durch 180°. Jede Millisekunde folgt ein Referenzwert r dem Wert x mit einer Zeitkonstante von 60 ms. Die Kanäle für Öffnen und Schließen erhalten die positiven Anteile von 2x + 32(x − r) und 2(1 − x) − 32(x − r).
+* Jeder Kanal hat [drei Endigungen und eine Schaltzelle](src/NeckAfferents.cs). Die Übertragung dauert 3 ms. Ein Sprung von 90° auf 110° und sein Spiegelbild ergaben bei vertauschten Richtungen dieselben Impulszeiten. Vier Abtastfolgen enthielten jeweils den Zeitpunkt des Sprungs. Die [Anzeige](src/CareReading.cs) bewertet die letzten 250 ms mit 1 pro Aussendung, 2 pro Ankunft und 0,5 pro Impuls der Schaltzelle.
+
+**Zeitverlauf und Wärme.** In einer [separaten Rechnung](src/HeatWaterBalance.cs) starteten beide Gelenke bei 90°. Nach 250 ms öffnete sich das erste auf 110°. Das zweite folgte mit einer Verzögerung von 0 bis 249 ms in Schritten von 1 ms. Für die nächsten 250 ms ergaben sich 39 Gruppen mit mindestens zwei Versuchen, in denen die Ereigniszahlen und die Impulse über die Fenstergrenzen hinweg übereinstimmten. In 33 Gruppen unterschied sich der Höchstwert der gespeicherten Wärme. Zwei Beispiele stammen aus derselben Gruppe.
+
+| Verzögerung | Wärme am Ende (J/kg) | Höchstwert (J/kg) | Wasseränderung am Ende (mg/kg) |
+|---|---:|---:|---:|
+| 95 ms | 0,06450 | 0,06975 | −0,015375 |
+| 170 ms | 0,06450 | 0,06450 | −0,015375 |
+
+Das Rechenbeispiel verwendet 0,001 J/kg pro Kosteneinheit, keinen Grundverbrauch an Sauerstoff, 4 J und 0,5 mg Stoffwechselwasser pro ml Sauerstoff, 0,25 W/kg mechanische Leistung, 0,5 W/kg trockene Wärmeabgabe und 0,25 mg/kg/s Verdunstung bei 2 J/mg. Sonstige Wasserflüsse sind null. Diese Annahmen verändern weder Reserven noch Entscheidungen oder Bewegungen.
+
 ## Ein Signal aus dem Hals
 
 Wie weit gibt der Hals bei einem simulierten Kontakt auf dem Ast nach? Die [Darstellung](src/FeatherRenderer.cs) übergibt die passive Verschiebung des Kopfes in Modelleinheiten an [vier Richtungskanäle](src/NeckAfferents.cs). Eine aktive Kopfdrehung und hypothetische Wege liefern dafür keine Eingabe.

@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A leg signal in flight
+
+Can a leg still supply a signal when no toe is bearing weight? In [two simulated flights](tests/HockAfferentChecks.cs) in opposite directions, we sampled the model every 25 ms. In each flight we found 52 overlapping windows of 250 ms with no toe carrying a detectable load at any of the eleven readings. Both legs delivered sensory pulses in all 52 windows. At least one relay fired in each leg in 38 windows per flight. Contact between samples remains unknown.
+
+The [new observer](src/HockAfferents.cs) reads the angle between the two leg segments after the [final pose](src/FeatherRenderer.cs). In [72 corrections on the branch](tests/ShiftedSoleChecks.cs) that angle agreed with an independent calculation from the distance between hip and foot. A disconnected or stretched link invalidates that leg’s observation. A gap longer than 125 ms clears its history.
+
+[Recordings in domestic ducks](https://pubmed.ncbi.nlm.nih.gov/5500993/) distinguished responses of muscle spindles and tendon organs. Our two directions use joint angle as a proxy for stretch. The model measures neither muscle length nor tendon force. We have no African grey calibration for these settings.
+
+* Let x be the opening angle divided by 180°. Each millisecond, a reference r follows x with a 60 ms time constant. The opening and closing channels receive the positive parts of 2x + 32(x − r) and 2(1 − x) − 32(x − r).
+* Each channel has [three endings and a relay](src/NeckAfferents.cs) with a 3 ms transmission delay. A 90° to 110° step and its mirror produced identical pulse times with the directions exchanged at four sampling schedules that preserved the step. The [panel](src/CareReading.cs) reports the last 250 ms. Its relative costs are 1 per emission, 2 per arrival and 0.5 per relay pulse.
+
+**Timing and heat.** In a separate [offline calculation](src/HeatWaterBalance.cs) both joints started at 90°. After 250 ms the first opened to 110°. We delayed the other by 0 to 249 ms in 1 ms steps. During the next 250 ms, 39 groups of two or more trials matched in event counts and pulses crossing the window boundaries. Peak stored heat differed within 33 groups. Two examples from the same group follow.
+
+| Delay | Final stored heat (J/kg) | Peak stored heat (J/kg) | Final water change (mg/kg) |
+|---|---:|---:|---:|
+| 95 ms | 0.06450 | 0.06975 | −0.015375 |
+| 170 ms | 0.06450 | 0.06450 | −0.015375 |
+
+The example uses 0.001 J/kg per cost unit, zero baseline oxygen use, 4 J and 0.5 mg metabolic water per ml oxygen, 0.25 W/kg mechanical output, 0.5 W/kg dry heat loss and 0.25 mg/kg/s evaporation at 2 J/mg. Other water flows are zero. These illustrative inputs do not change the bird’s reserves, decisions or movements.
+
 ## A signal from the neck
 
 A wing can appear next to a bird on its perch. How much does the neck actually move under the simulated contact? The [renderer](src/FeatherRenderer.cs) now passes the passive offset applied to the posed head to [four directional channels](src/NeckAfferents.cs). They read that displacement in model units. Neither a voluntary turn nor a hypothetical path supplies an input.

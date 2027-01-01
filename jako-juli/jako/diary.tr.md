@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 Ocak 2027 · Parmaklar yük taşımadığında
+
+İki yapay uçuşta [her iki bacaktan da sinyal gelmeye devam etti](biology.tr.md#uçuşta-bacaktan-gelen-sinyal). Yeni devre her bacağın bükülmesini parmakların altındaki basınçtan bağımsız okuyor. Ayrı bir hesapta iki örneğin son enerji ve su dengeleri aynı çıktı. Atım zamanları değiştiğinde arada depolanan ısının ulaştığı en yüksek değer de değişti.
+
 ## 1 Ocak 2027 · Dalın içinde kalan tırnak
 
 İki ayağın altındaki dalın eğimi farklı. Kalçaları yerinde bırakıp [her ayağı altındaki kabuğa göre ayrı ayrı uyarladık](research.tr.md#tırnakların-kabuğa-değdiği-yer). Tırnak modelinin en az bir köşesi ahşabın içinde kalan yapay duruş sayısı 72’den sıfıra indi. Uzun yana kayma modelde hâlâ görülüyor.

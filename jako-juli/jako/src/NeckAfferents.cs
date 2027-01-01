@@ -4,13 +4,10 @@ using System.Windows.Media.Media3D;
 
 namespace Tunek
 {
-    // Session-local observer of passive neck displacement in the projected
-    // rig. A head turn or a hypothetical path is not a measurement here.
-    // Gain and adaptation time are model assumptions.
-    internal sealed class NeckAfferents
+    // Both neck displacement and leg angle use this relay. Only the
+    // calculation is shared. Each direction has its own membrane state.
+    internal struct StretchChannel
     {
-        const double Step=PlantarAfferents.Step,Gain=64,ReferenceSeconds=.060;
-        static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
         // Three sensitivities share one direction. Each ending has its
         // own refractory period, delivery queue and recovery state.
         struct Ending
@@ -24,23 +21,29 @@ namespace Tunek
                 return terminal.WeightedConductance;
             }
         }
-        internal struct Channel
-        {
-            Ending low,middle,high;
-            PlantarAfferents.Cell relay;
-            internal long Sent,Received,Relayed,Last;
-            internal double Conductance {get;private set;}
-            internal void Advance(double drive,long tick){
-                long before=Sent+Received+Relayed;
-                double input=Math.Max(0,drive)*Gain;
-                Conductance=low.Advance(.5*input,ref Sent,ref Received)+
-                    middle.Advance(input,ref Sent,ref Received)+high.Advance(2*input,ref Sent,ref Received);
-                if(relay.StepCurrent(Conductance))Relayed++;
-                if(before!=Sent+Received+Relayed)Last=tick;
-            }
+        Ending low,middle,high;
+        PlantarAfferents.Cell relay;
+        internal long Sent,Received,Relayed,Last;
+        internal double Conductance {get;private set;}
+        internal void Advance(double drive,long tick){
+            long before=Sent+Received+Relayed;
+            double input=Math.Max(0,drive);
+            Conductance=low.Advance(.5*input,ref Sent,ref Received)+
+                middle.Advance(input,ref Sent,ref Received)+high.Advance(2*input,ref Sent,ref Received);
+            if(relay.StepCurrent(Conductance))Relayed++;
+            if(before!=Sent+Received+Relayed)Last=tick;
         }
-        readonly Channel[] channels=new Channel[4];
-        internal Channel Read(int index){return channels[index];}
+    }
+
+    // Session-local observer of passive neck displacement in the projected
+    // rig. A head turn or a hypothetical path is not a measurement here.
+    // Gain and adaptation time are model assumptions.
+    internal sealed class NeckAfferents
+    {
+        const double Step=PlantarAfferents.Step,Gain=64,ReferenceSeconds=.060;
+        static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
+        readonly StretchChannel[] channels=new StretchChannel[4];
+        internal StretchChannel Read(int index){return channels[index];}
         internal Vector Reference {get;private set;}
         internal Vector Offset {get;private set;}
         internal long ElapsedMs {get;private set;}
@@ -72,7 +75,7 @@ namespace Tunek
                     double age=Math.Max(0,(++ElapsedMs)*Step-(at-origin));
                     var input=held?Offset:Offset*Math.Exp(-age/NeckContact.ReleaseTime);
                     Reference+=Adapt*(input-Reference);
-                    var change=input-Reference;
+                    var change=Gain*(input-Reference);
                     channels[0].Advance(-change.X,ElapsedMs);
                     channels[1].Advance( change.X,ElapsedMs);
                     channels[2].Advance(-change.Y,ElapsedMs);

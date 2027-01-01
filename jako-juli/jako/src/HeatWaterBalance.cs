@@ -466,6 +466,22 @@ namespace Tunek
             return new HeatWaterBalance().AddSensory(seconds,observed,activity,other,baselineOxygenMlPerSec,
                 energyJPerMl,waterMgPerMl,emitJ,arrivalJ,releaseJ,relayJ);
         }
+        // Offline replay of two completed angle traces. Apply one common
+        // baseline per millisecond. Charge a pulse in transit for its
+        // emission and arrival on the respective sides of the delay.
+        internal static HeatWaterBalance HockWindow(HockAfferents left,HockAfferents right,double now,
+            BodyFlux other,double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay){
+            if(left==null||right==null||left==right||!left.CompleteAt(now)||!right.CompleteAt(now))return null;
+            var body=new HeatWaterBalance();
+            for(int i=0;i<PlantarAfferents.WindowMs;i++){
+                var a=left.Tick(i);var b=right.Tick(i);
+                var events=new PlantarAfferents.ReleaseWindow{Emitted=a.Emitted+b.Emitted,
+                    Arrivals=a.Arrived+b.Arrived,RelayPulses=a.Relayed+b.Relayed};
+                body=body.AddSensory(PlantarAfferents.Step,events,false,other,baseline,oxygenEnergy,oxygenWater,
+                    emit,arrival,0,relay);
+            }
+            return body;
+        }
         // Same rising population used by the across-foot prediction.
         // Price raw relay spikes directly. No weighted alternative, synaptic
         // release term or inferred cost of learning enters this comparison.

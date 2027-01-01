@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wenn die Zehen kein Gewicht tragen
+
+Bei zwei simulierten Flügen [lieferten beide Beine weiter Signale](biology.de.md#ein-beinsignal-im-flug). Der neue Schaltkreis erfasst die Beugung jedes Beins unabhängig vom Druck unter den Zehen. In einer separaten Rechnung endeten zwei Durchläufe mit derselben Energie- und Wasserbilanz. Je nach Zeitpunkt der Impulse erreichte die gespeicherte Wärme unterwegs unterschiedliche Höchstwerte.
+
 ## 1. Januar 2027 · Eine Kralle im Ast
 
 Der Ast hat unter jedem Fuß eine andere Form. Wir ließen die Hüften an ihrem Platz und [passten jeden Fuß an die Rinde unter ihm an](research.de.md#wo-die-krallen-die-rinde-berühren). Die Zahl der simulierten Haltungen mit einem Krallenpunkt im Holz sank von 72 auf null. Die lange seitliche Verschiebung bleibt im Modell bestehen.

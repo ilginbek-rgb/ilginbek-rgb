@@ -32,6 +32,7 @@ namespace Tunek
         static void SoleSectionChecks(){
             NeckClearanceChecks();
             NeckAfferentChecks();
+            HockAfferentChecks();
             BarkReachChecks();
             BarkPlacementChecks();
             LegProjectionChecks();
@@ -188,6 +189,7 @@ namespace Tunek
                 // The neck integrates against the scene's monotonic clock.
                 // Advance beyond the original 75 ms only at the end of each run.
                 int frames=fitHead&&angle==29&&jump==78?6:4;
+                double originalA=0,originalB=0;
                 for(int frame=0;frame<frames;frame++){
                     At(b,100+frame*.025);
                     room.UpdatePeer(frame>=4?null:frame<2?folded:spread(frame*500,jump));
@@ -200,6 +202,7 @@ namespace Tunek
                         var delta=room.Position(current,bounds,head);
                         scene.ComposeLocal(new Vector(Math.Round(delta.X),Math.Round(delta.Y))/scale);
                         if(frame==3){
+                            originalA=HockSpanAngle(rig,0);originalB=HockSpanAngle(rig,1);
                             double penetration=StandingClawDepth(rig);
                             if(penetration>0)inside++;
                             before=Math.Max(before,penetration);
@@ -220,6 +223,12 @@ namespace Tunek
                         room.SetRail(rail,null);
                         var pair=room.RecentRailShift(b.ObservationTime).Value.Geometry;
                         if(!pair.HasValue||!pair.Value.Silhouette.HasValue)continue;
+                        var hocks=b.Attention.Hocks;
+                        if(!hocks.All(j=>j.Current(b.ObservationTime))||
+                            Math.Abs(hocks[0].Radians-HockSpanAngle(rig,0))>1e-8||
+                            Math.Abs(hocks[1].Radians-HockSpanAngle(rig,1))>1e-8||
+                            Math.Abs(hocks[0].Radians-originalA)+Math.Abs(hocks[1].Radians-originalB)<1e-6)
+                            throw new Exception("Expected final joint angles after bark fitting");
                         eligible++;
                         var v=pair.Value.Silhouette.Value;
                         var change=shift.Value;
