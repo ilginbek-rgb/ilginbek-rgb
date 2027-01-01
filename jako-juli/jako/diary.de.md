@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1. Januar 2027 · Wenn ein Bein zu kurz ist
+
+Wir hielten die Hüften fest und prüften die Reichweite beider Beine am gekrümmten Ast. In [11 von 250 neuen Positionen](research.de.md#reichen-beide-beine-bis-zum-ast) reichte nur ein Bein bis zum Holz. Selbst bei ausreichender Reichweite beider Beine drangen die starren Krallen noch leicht in die Rinde ein. Die Anzeige unterscheidet nun mögliche Reichweite und dargestellten Kontakt.
+
 ## 1. Januar 2027 · Gleiche Bildposition, anderer Griff
 
 Bei nur fünf der [36 simulierten Korrekturen](research.de.md#wo-die-füße-den-ast-berühren) blieben an beiden Füßen oberflächennahe Punkte auf beiden Seiten des Astes. Eine getrennte Rechnung mit geänderter Tiefe erhöhte die Zahl auf 34. Fünf Messpunkte lagen noch tief im Holz. Wir ergänzten die Fußanzeige um die Messung. Die Darstellung blieb unverändert.

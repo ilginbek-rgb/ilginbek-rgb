@@ -508,7 +508,7 @@ namespace Tunek
             }
             if(model.Geometry!=clipped[i])model.Geometry=clipped[i];
         }
-        static Point3D Hock(Point3D hip,Point3D palm,double yaw){
+        internal static Point3D Hock(Point3D hip,Point3D palm,double yaw){
             const double link=FootPose.LegLink;
             var span=palm-hip;double distance=span.Length;
             var middle=hip+.5*span;

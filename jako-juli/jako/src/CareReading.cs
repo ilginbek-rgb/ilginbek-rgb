@@ -455,6 +455,12 @@ namespace Tunek
                     " Yeni konumda {4} örnek ahşabın içinde, {5} örnek dal ucunun ötesinde. Bu hesap yalnızca geometriyi gösterir.",
                     ShiftedSoles.Count(pair.Retained.Surface),ShiftedSoles.Count(pair.Rendered.Surface),
                     pair.Retained.Opposed,pair.Rendered.Opposed,ShiftedSoles.Count(pair.Rendered.Deep),ShiftedSoles.Count(pair.Rendered.PastEnd));
+                if(pair.Reach.HasValue){
+                    var fit=pair.Reach.Value;
+                    geometry+=string.Format(Tr,
+                        "\nGövdenin konumu korunduğunda · Dala erişebilecek bacak {0}/2, iki yandan temas edebilecek ayak {1}/2. Gereken en büyük açıklık bacak uzunluğunun %{2:0.0} kadarı.",
+                        fit.Reachable,fit.Opposed,100*fit.Longest/BarkReach.Span);
+                }
             }
             return string.Format(Tr,"\nDalda dururken son fizik düzeltmesi · {0:0.0} sn önce · Yatay {1:+0.0;-0.0;0} px, dikey {2:+0.0;-0.0;0} px (sağ ve aşağı pozitif).",
                 now-shift.At,shift.Offset.X,shift.Offset.Y)+

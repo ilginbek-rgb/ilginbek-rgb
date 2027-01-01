@@ -14,6 +14,18 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Can both legs reach the wood?
+
+Two toes can appear to straddle the branch even when the leg would have to stretch beyond its length. [The reach estimate](src/BarkReach.cs) keeps the rendered hips and the lateral position of each foot fixed. It rebuilds the toes on copies at the local bark height, depth and radius. Both leg segments must keep their lengths. Only then do we check for possible pressure on opposing toes. The panel separates this estimate from the observed pose. A missing measurement still provides no evidence to the sensory network.
+
+All [36 earlier synthetic corrections](tests/ShiftedSoleChecks.cs) allowed both legs to reach in that calculation. The earlier count of 5 out of 36 describes the geometry actually rendered. We did not apply the alternative to the bird.
+
+Following the distinction in *The Alex Studies* and [Pepperberg and Brezinsky’s work on new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/), we kept the [next 250 geometries](tests/BarkReachChecks.cs) separate. They cover five starting stations, five other camera inclinations and five new offsets in both directions. **Both legs reached in 239 cases. Only one reached in 11.** This checks a geometric constraint, with no inference about the bird’s intelligence.
+
+We inspected vertices of both rigid claw pieces on each toe in the 239 paired cases. Refitting reduced the deepest intrusion in 238 cases. The maximum over the grid fell from 0.09734 to 0.00232 in model units. All 239 retained some overlap. Vertices beyond a cut end were excluded in five cases. The calculation samples the analytic bark surface and cannot establish collision-free motion between poses.
+
+[Pacific parrotlets use their toe pads and claws differently during contact](https://pubmed.ncbi.nlm.nih.gov/31385573/). We check them separately for that reason. The segment lengths and pressure estimates belong to Jako’s model. We have no equivalent African grey measurements.
+
 ## Where the feet meet the branch
 
 A sideways correction can move the whole bird along the image of the branch. The wood also curves in depth. In one synthetic encounter the bird shifted 62 pixels left at a camera elevation of 21°. The same toes went from 24 sample points near the bark to five. Four more points were deep inside the wood.

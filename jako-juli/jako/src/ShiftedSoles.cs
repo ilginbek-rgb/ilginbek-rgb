@@ -30,6 +30,7 @@ namespace Tunek
             }
         }
         internal Section Retained,Rendered;
+        internal BarkReach? Reach;
         internal static int Count(int mask){
             int n=0;
             for(;mask!=0;mask&=mask-1)n++;
@@ -73,7 +74,11 @@ namespace Tunek
             var prior=screenRight.Value*change.RetainedPixels.X-screenUp.Value*change.RetainedPixels.Y;
             var expected=screenRight.Value*change.ResolvedPixels.X-screenUp.Value*change.ResolvedPixels.Y;
             if(!((expected-rendered).LengthSquared<1e-16))return;
-            change.Geometry=ShiftedSoles.Compare(pose,prior,rendered);
+            var geometry=ShiftedSoles.Compare(pose,prior,rendered);
+            if(!geometry.HasValue)return;
+            var sample=geometry.Value;
+            sample.Reach=BarkReach.Estimate(pose,rendered);
+            change.Geometry=sample;
             lastRailShift=change;
         }
     }

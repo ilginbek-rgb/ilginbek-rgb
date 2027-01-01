@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 1 January 2027 · When one leg falls short
+
+We kept the hips still and checked whether each foot could reach the curved branch. In [11 of 250 new positions](research.md#can-both-legs-reach-the-wood), only one leg could reach. Even when both reached, the rigid claws still intersected the bark slightly. The panel now distinguishes potential reach from rendered contact.
+
 ## 1 January 2027 · Same screen position, different grip
 
 In the [36 simulated corrections](research.md#where-the-feet-meet-the-branch), just five retained surface samples on both sides of the branch for both feet. Changing depth alone in a separate calculation brought that to 34. Five sample points still sat deep in the wood. We added a readout to the foot panel and kept both candidate adjustments outside the renderer.

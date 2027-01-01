@@ -14,6 +14,18 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Reichen beide Beine bis zum Ast?
+
+Zehen können auf beiden Seiten des Astes liegen, obwohl das Bein dafür zu kurz wäre. Die [neue Reichweitenberechnung](src/BarkReach.cs) hält die dargestellten Hüften und die seitliche Position beider Füße fest. Sie berechnet die Zehen an Kopien der Füße mit Höhe, Tiefe und Radius der örtlichen Rinde neu. Erst wenn beide Beinsegmente ihre Länge behalten, prüft sie möglichen Druck an gegenüberliegenden Zehen. Die Anzeige trennt die Schätzung von der dargestellten Haltung. Bei fehlender Messung erhält das sensorische Netz keinen neuen Kontaktbeleg.
+
+Bei allen [36 bisherigen simulierten Korrekturen](tests/ShiftedSoleChecks.cs) konnten in dieser Rechnung beide Beine den Ast erreichen. Der frühere Wert von 5 aus 36 beschreibt die tatsächlich gezeichnete Haltung. Jakos Haltung blieb unverändert.
+
+Angeregt durch *The Alex Studies* und die [Arbeit von Pepperberg und Brezinsky mit neuen Beispielen](https://pubmed.ncbi.nlm.nih.gov/1935007/) werteten wir die [nächsten 250 Geometrien](tests/BarkReachChecks.cs) getrennt aus. Sie umfassen fünf Ausgangspositionen, fünf andere Kameraneigungen und fünf neue Verschiebungen in beide Richtungen. **In 239 Fällen reichten beide Beine bis zum Ast, in 11 nur eines.** Der Versuch prüft eine geometrische Bedingung. Er erlaubt keine Aussage über die Intelligenz des Vogels.
+
+In den 239 Fällen mit beidseitiger Reichweite untersuchten wir die Eckpunkte der beiden starren Krallenteile jeder Zehe. Die größte Eindringtiefe sank in 238 Fällen. Das Maximum im gesamten Feld fiel von 0,09734 auf 0,00232 Modelleinheiten. In allen 239 Fällen blieb eine Überschneidung. In fünf Fällen schlossen wir Punkte jenseits der Schnittfläche aus. Die Rechnung prüft die analytische Rindenoberfläche und kann keine kollisionsfreie Bewegung zwischen den Haltungen nachweisen.
+
+[Sperlingspapageien der Art *Forpus coelestis* setzen Zehenballen und Krallen beim Greifen unterschiedlich ein](https://pubmed.ncbi.nlm.nih.gov/31385573/). Deshalb prüfen wir beides getrennt. Segmentlängen und Druckschätzungen stammen aus Jakos Modell. Vergleichbare Messwerte vom Graupapagei liegen uns nicht vor.
+
 ## Wo die Füße den Ast berühren
 
 Eine seitliche Korrektur kann den ganzen Vogel auf dem Bildschirm entlang des Astes versetzen. Das Holz krümmt sich auch in der Tiefe. In einer simulierten Begegnung verschob sich der Vogel bei 21° Kameraneigung um 62 Pixel nach links. Bei gleicher Zehenhaltung sank die Zahl der oberflächennahen Punkte von 24 auf fünf. Vier weitere Punkte lagen tief im Holz.

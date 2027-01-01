@@ -14,6 +14,18 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Her iki bacak da dala erişebilir mi?
+
+Parmaklar dalın iki yanında görünse bile bacak o konuma erişemeyebilir. [Yeni erişim hesabı](src/BarkReach.cs) çizimdeki kalça konumlarını ve ayakların yatay yerlerini koruyor. Parmakların kopyalarını o noktadaki kabuğun yüksekliğine, derinliğine ve yarıçapına göre yeniden hesaplıyor. Bacağın her iki parçası da uzunluğunu koruyabiliyorsa karşılıklı parmaklarda basınç oluşup oluşamayacağına bakıyor. Panel bu tahmini çizilen duruştan ayrı gösteriyor. Ölçüm eksik kaldığında sinir ağına yeni temas kanıtı gitmiyor.
+
+[Önceki 36 yapay düzeltmenin](tests/ShiftedSoleChecks.cs) tamamında bu hesaba göre iki bacağın da erişimi yeterliydi. Önceki 5/36 sonucu ekranda gerçekten çizilen duruşa aitti. Alternatif duruşu kuşa uygulamadık.
+
+*The Alex Studies* ile [Pepperberg ve Brezinsky’nin yeni örneklerle yaptığı çalışmadaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrımdan hareketle [sonraki 250 geometriyi](tests/BarkReachChecks.cs) ayrı değerlendirdik. Beş başlangıç konumu, beş farklı kamera açısı ve iki yönde beş yeni kayma miktarı kullandık. **239 durumda iki bacak, 11 durumda yalnız bir bacak dala erişebildi.** Bu deney geometrik erişimi inceliyor. Kuşun zekâsı hakkında sonuç vermiyor.
+
+İki bacağın eriştiği 239 durumda her parmağın iki sert tırnak parçasındaki köşe noktalarını inceledik. Dal yüzeyine göre yeniden hesaplayınca 238 durumda en derin kesişme azaldı. En büyük değer model biriminde 0,09734’ten 0,00232’ye indi. 239 durumun tamamında küçük bir kesişme kaldı. Beş durumda dal ucunun ötesindeki noktaları hesaptan çıkardık. Bu hesap kabuğun matematiksel yüzeyini örnekliyor. İki duruş arasındaki hareketin çarpışmasız olduğunu göstermiyor.
+
+[*Forpus coelestis* türü papağanlar tutunurken parmak yastıklarını ve tırnaklarını farklı biçimlerde kullanıyor](https://pubmed.ncbi.nlm.nih.gov/31385573/). Bu nedenle ikisini ayrı inceliyoruz. Bacak boyları ve basınç tahminleri Jako’nun modeline ait. Elimizde Afrika grisi için eşdeğer ölçümler yok.
+
 ## Ayaklar dala nereden değiyor?
 
 Fizik motoru gövdeyi yana kaydırınca kuş ekrandaki dal çizgisini izleyebiliyor. Dal derinlikte de kıvrılıyor. Yapay bir karşılaşmada kamera açısı 21° iken gövde 62 piksel sola kaydı. Aynı parmak duruşunda dal yüzeyine yakın örnek sayısı 24’ten 5’e düştü. Dört örnek de ahşabın derininde kaldı.

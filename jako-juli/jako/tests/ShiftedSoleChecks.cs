@@ -8,6 +8,7 @@ namespace Tunek
     public static partial class Checks
     {
         static void SoleSectionChecks(){
+            BarkReachChecks();
             var x=new ShiftedSoles.Section();
             var middle=PerchSurface.Surface(0,0);
             if(!x.Sample(0,middle,.02)||!x.Sample(6,PerchSurface.Surface(0,Math.PI,.04),.02)||
@@ -60,6 +61,10 @@ namespace Tunek
                 }
                 var shift=room.RecentRailShift(b.ObservationTime).Value;
                 var pair=shift.Geometry.Value;
+                var reach=pair.Reach.Value;
+                if(reach.Reachable!=2||reach.Opposed!=2||!(reach.Longest<BarkReach.Span&&reach.MaxPalmChange>0)||
+                    !CareReading.RailShiftLine(shift,b.ObservationTime).Contains("erişebilecek bacak 2/2"))
+                    throw new Exception("Missing fixed-hip comparison");
                 if(ShiftedSoles.Count(pair.Retained.Surface)!=24||pair.Retained.Opposed!=2||
                     b.Attention.Soles.Current(b.ObservationTime)||!CareReading.RailShiftLine(shift,b.ObservationTime).Contains("/ 24"))
                     throw new Exception("Geometry mistaken for measured pressure");
