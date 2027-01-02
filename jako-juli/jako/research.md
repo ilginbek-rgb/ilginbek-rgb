@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the last stripe disappears
+
+In the [first comparison](#a-stripe-on-the-other-side), sliding four stripes by one pixel inside a fixed square cost 888 direct matches out of 4,096. Could the same colours still account for the difference? [FormOffsets](src/FormOffsets.cs) measures the contributions at the edges of the visible patch, including holes. It estimates the effect of shifting the colours up, down, left or right by at most one pixel. At a newly exposed edge the calculation keeps the visible edge colour. It never samples behind an occluder.
+
+**Two checks on the same view.** Colour averages and spatial moments each give a displacement estimate. Each estimate must reduce the error in the other set of measurements. [Form memory](src/FormMemory.cs) only tries this outside the direct match radius. It requires a residual below 0.19125, a lead of at least 0.035 over the next candidate and two prior visits with spatial colour data. A close contest stays unresolved. The [observation panel](src/CareReading.cs) counts possible matches separately. A hypothesis cannot add visits or train a stored appearance. The new view can still be learned from its own encounters.
+
+**[Two bands of stripes](tests/FormOffsetStudy.cs).** Each row covers 2,048 synthetic squares with two palettes, four possible directions and a variable dividing line. The colour cast changes red and blue in opposite directions by four levels. The width of the final stripe before the shift determines whether any of it survives.
+
+| After a one-pixel shift | Direct | Possible | Unresolved |
+|---|---:|---:|---:|
+| One pixel of the stripe remains | 2,030 | 18 | 0 |
+| One remains, with cast | 1,752 | 248 | 48 |
+| Stripe gone | 1,776 | 2 | 270 |
+| Stripe gone, with cast | 1,234 | 8 | 806 |
+
+[Recomputing 19,968 coefficients from moved pixels](tests/FormOffsetChecks.cs) gave a maximum absolute discrepancy below 7 × 10⁻¹⁶. In the [original set](tests/GradedFormStudy.cs) all 888 missed shifts became possible matches. Reversal and total palette replacement produced no extra matches. Changing a single stripe without moving it produced one possible match. A resemblance alone cannot establish motion or identity.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivate separating colour from shape. [Four pigeons tested on drawings](https://pubmed.ncbi.nlm.nih.gov/9438964/) provide a separate comparison for rearranging or removing parts. The displacement model and thresholds are engineering assumptions. The checks used no live birds or sessions and changed no action selection.
+
 ## A stripe on the other side
 
 A grey surface changed from 127 to 128 on each RGB channel. The [old colour bins](src/Flock.cs) put all its pixels in a different group. Meanwhile four stripes in reverse order produced exactly the same histogram. In the [new form memory](src/FormMemory.cs), adjacent colours can share a response. Each appearance also carries a coarse record of where its colours were strongest.

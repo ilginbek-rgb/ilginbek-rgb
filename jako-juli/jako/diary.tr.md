@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir piksel kalınca
+
+Çizgiler kayıp renkler de değiştiğinde kenar çizgisinin tek pikseli görünür kaldıysa doğrudan eşleşmeyen 296 görünümün 248’inde olası bir eşleşme bulundu. Çizgi bütünüyle kaybolunca bu sayı 814’te 8’e düştü. [Yeni karşılaştırma](research.tr.md#son-çizgi-kaybolunca) bu olasılıkları öğrenilmiş görünümlerden ayrı tutuyor.
+
 ## 2 Ocak 2027 · Dört çizginin sırası değişince
 
 Grinin tonundaki küçük bir değişiklik aynı görünümü ikiye bölebiliyordu. Dört renkli çizginin sırasını ters çevirmek ise fark edilmiyordu. [Renk ve konumu birlikte değerlendirdiğimizde](research.tr.md#bir-çizgi-öbür-tarafa-geçince) simülasyondaki 4.096 ters dizilimin yalnız 31’i tanıdık geldi. Aynı hassasiyet çizgiler kare içinde bir piksel kaydığında 888 eşleşmenin kaybolmasına yol açtı.

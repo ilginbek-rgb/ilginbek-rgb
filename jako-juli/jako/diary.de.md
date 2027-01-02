@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein Pixel bleibt
+
+Nach einer Verschiebung mit Farbstich ergab sich bei 248 von 296 verfehlten Ansichten noch ein möglicher Treffer, solange ein Pixel des Randstreifens blieb. Verschwand er ganz, waren es 8 von 814. Der [neue Vergleich](research.de.md#wenn-der-letzte-streifen-verschwindet) hält Vermutungen und gelernte Ansichten getrennt.
+
 ## 2. Januar 2027 · Vier Streifen in umgekehrter Reihenfolge
 
 Eine winzige Änderung im Grauton konnte ein Erscheinungsbild aufspalten. Vier Farbstreifen in umgekehrter Reihenfolge blieben unauffällig. Mit [Farbe und Position zusammen](research.de.md#ein-streifen-auf-der-anderen-seite) wirkten in der Simulation noch 31 von 4.096 umgekehrten Mustern vertraut. Dieselbe Empfindlichkeit kostete 888 Treffer, als die Streifen im Quadrat um ein Pixel verrutschten.

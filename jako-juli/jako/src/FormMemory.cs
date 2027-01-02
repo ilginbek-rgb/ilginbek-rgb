@@ -51,7 +51,7 @@ namespace Tunek
             internal double Acquired;
             internal bool External;
             internal string Stream;
-            internal int Copies=1;
+            internal int Match,Copies=1;
         }
         struct Measurement {
             internal int Match;
@@ -85,9 +85,10 @@ namespace Tunek
             return true;
         }
         internal int Familiar {get;private set;}
+        internal int Shifted {get;private set;}
         internal int Observed {get;private set;}
         internal void Break(){
-            previous.Clear();Familiar=Observed=0;checkedAt=DateTime.MinValue;
+            previous.Clear();Familiar=Observed=Shifted=0;checkedAt=DateTime.MinValue;
             pending.Clear();
         }
         int Match(FormSignal code){
@@ -100,6 +101,20 @@ namespace Tunek
             }
             if(first>Radius)return Novel;
             return second-first>=.035?winner:Ambiguous;
+        }
+        // A tentative recall can never resolve an ambiguous direct match
+        // or supply a training label. One-visit forms still compete.
+        bool PossibleShift(FormSignal code,FormOffsets offsets){
+            if(offsets==null||code.Graded==null||offsets.Reach<Radius*.25)return false;
+            var nearest=Neighbour.Empty;
+            double limit=Radius*.75+.035+offsets.Reach+1e-12;
+            for(int i=0;i<Patterns.Count;i++){
+                var known=Patterns[i].Signal;
+                if(known.Graded!=null&&known.Distance(code)<=limit)
+                    nearest.Consider(i,offsets.Distance(known,code));
+            }
+            return nearest.Clear&&nearest.Second-nearest.First>=.035&&
+                Patterns[nearest.Index].GradedPigment.Visits>=2;
         }
         FormSignal? AgreedMean(FormSignal earlier,FormSignal current,int match){
             if(match==Ambiguous||Match(earlier)!=match)return null;
@@ -177,7 +192,7 @@ namespace Tunek
             if(frame.Eyes.Closure>.55||frame.Evidence==null){Break();return;}
             bool evaluate=(frame.At-checkedAt).TotalSeconds>=.42;
             if(evaluate)checkedAt=frame.At;
-            Familiar=Observed=0;
+            Familiar=Observed=Shifted=0;
             previous.RemoveAll(p=>!CareReading.Recent(frame.At,p.Delivered,3));
             var surfaces=new List<Candidate>();
             foreach(var sample in frame.Evidence.Forms){
@@ -190,8 +205,10 @@ namespace Tunek
                 var code=new FormSignal(sample.Values,sample.Graded);
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
+                int match=same==null?Match(code):same.Match;
+                if(match==Novel&&PossibleShift(code,sample.Offsets))Shifted++;
                 if(same!=null)same.Copies++;
-                else surfaces.Add(new Candidate{Appearance=code,Sample=stamp,Delivered=frame.At,
+                else surfaces.Add(new Candidate{Appearance=code,Match=match,Sample=stamp,Delivered=frame.At,
                     Acquired=Math.Max(0,now-lag),External=external,Stream=stream});
             }
             var pairs=Associate(previous,surfaces,false);
@@ -205,7 +222,7 @@ namespace Tunek
                 var prior=pairs[i];
                 // Report current visibility on every render. The slower
                 // learning clock controls only the write to long-term memory.
-                int match=Match(code);
+                int match=surface.Match;
                 Observed+=surface.Copies;
                 if(match>=0&&Patterns[match].Pattern.Visits>=2)Familiar+=surface.Copies;
                 // Intervening renders can disprove continuity. They cannot

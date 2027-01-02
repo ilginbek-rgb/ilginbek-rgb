@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der letzte Streifen verschwindet
+
+Im [ersten Vergleich](#ein-streifen-auf-der-anderen-seite) gingen 888 von 4.096 direkten Treffern verloren, als die Streifen innerhalb eines Quadrats um ein Pixel verrutschten. Könnten dieselben Farben den Unterschied erklären? [FormOffsets](src/FormOffsets.cs) erfasst die Beiträge an den Rändern der sichtbaren Fläche, auch an Lücken. Die Rechnung verschiebt die Farben gedanklich um höchstens ein Pixel nach oben, unten, links oder rechts. An einer neu freiliegenden Stelle bleibt die sichtbare Randfarbe erhalten. Verdeckte Farben gehen nicht ein.
+
+**Zwei Prüfungen derselben Ansicht.** Farbmittelwerte und räumliche Momente liefern je eine Schätzung. Jede muss den Fehler der jeweils anderen Messgrößen verringern. Das [Formgedächtnis](src/FormMemory.cs) prüft dies nur außerhalb des direkten Trefferradius. Es verlangt einen Restabstand unter 0,19125, mindestens 0,035 Vorsprung vor dem nächsten Kandidaten und zwei frühere Begegnungen mit räumlichen Farbdaten. Enge Entscheidungen bleiben offen. Die [Beobachtungsansicht](src/CareReading.cs) zählt mögliche Treffer getrennt. Eine Vermutung erhöht weder den Besuchszähler noch verändert sie eine gespeicherte Ansicht. Die neue Ansicht kann aus eigenen Begegnungen gelernt werden.
+
+**[Zwei Streifenfelder](tests/FormOffsetStudy.cs).** Jede Zeile umfasst 2.048 synthetische Quadrate mit zwei Paletten, vier möglichen Richtungen und variabler Trennlinie. Der Farbstich verändert Rot und Blau gegenläufig um vier Stufen. Die ursprüngliche Breite des letzten Streifens bestimmt, ob ein Teil sichtbar bleibt.
+
+| Nach einem Pixel Versatz | Direkt | Möglich | Offen |
+|---|---:|---:|---:|
+| Ein Pixel des Streifens bleibt | 2.030 | 18 | 0 |
+| Ein Pixel bleibt, mit Farbstich | 1.752 | 248 | 48 |
+| Streifen verschwunden | 1.776 | 2 | 270 |
+| Streifen verschwunden, mit Farbstich | 1.234 | 8 | 806 |
+
+Die [Neuberechnung von 19.968 Koeffizienten mit verschobenen Pixeln](tests/FormOffsetChecks.cs) ergab eine maximale absolute Abweichung unter 7 × 10⁻¹⁶. Im [ersten Datensatz](tests/GradedFormStudy.cs) waren alle 888 verfehlten Verschiebungen mögliche Treffer. Die umgekehrte Reihenfolge und der vollständige Austausch der Farben brachten keine zusätzlichen Treffer. Das Umfärben eines einzelnen Streifens ohne Bewegung ergab einen möglichen Treffer. Ähnlichkeit allein belegt weder Bewegung noch Identität.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß, Farbe und Form getrennt zu prüfen. [Versuche mit vier Tauben und Zeichnungen](https://pubmed.ncbi.nlm.nih.gov/9438964/) bieten einen eigenen Vergleich für umgestellte oder entfernte Teile. Modell und Schwellenwerte sind technische Annahmen. Die Prüfungen liefen getrennt von der laufenden Sitzung und ohne Eingriff in die Verhaltenswahl.
+
 ## Ein Streifen auf der anderen Seite
 
 Eine graue Fläche wechselte auf jedem RGB-Kanal von 127 auf 128. Die [bisherige Einteilung](src/Flock.cs) ordnete damit alle Pixel einer anderen Gruppe zu. Vier Streifen in umgekehrter Reihenfolge ergaben dagegen genau dasselbe Histogramm. Im [neuen Formgedächtnis](src/FormMemory.cs) können benachbarte Farben gemeinsam einen Kanal anregen. Zu jedem Erscheinungsbild bleibt auch grob erhalten, wo seine Farben am stärksten waren.

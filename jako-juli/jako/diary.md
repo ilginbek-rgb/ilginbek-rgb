@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · One pixel left
+
+After a shift and a colour cast, 248 of 296 missed views still had a possible match when one pixel of the edge stripe remained. With that stripe gone, only 8 of 814 did. The [new comparison](research.md#when-the-last-stripe-disappears) keeps these guesses separate from learned appearances.
+
 ## 2 January 2027 · Four stripes in reverse
 
 A tiny change in grey used to split one appearance in two. Reversing four coloured stripes could pass unnoticed. With [colour and position together](research.md#a-stripe-on-the-other-side), only 31 of 4,096 reversed patterns still looked familiar in simulation. The same sensitivity cost 888 matches when the stripes shifted by one pixel inside the square.

@@ -31,10 +31,21 @@ namespace Tunek
                     int k=3*(4*Math.Max(0,x-(shifted?1:0))/width);
                     for(int i=0;i<3;i++)input.Bgr[p+i]=(byte)Math.Max(0,Math.Min(255,colours[k+i]+cast*(i-1)));
                 }
-                double[] graded;
-                var raw=(shape?wide:square).Features(input,out graded);
-                return new EyeEvidence.Sample{Values=raw,Graded=graded};
+                return ReadSurface(shape?wide:square);
             }
+            internal EyeEvidence.Sample ReadPixels(int[] pixels,int cast=0){
+                for(int y=0;y<8;y++)for(int x=0;x<8;x++){
+                    int p=4*((y+15)*SpatialFrame.W+15+x);
+                    for(int i=0;i<3;i++)input.Bgr[p+i]=(byte)Math.Max(0,Math.Min(255,pixels[3*(8*y+x)+i]+cast*(i-1)));
+                }
+                return ReadSurface(square);
+            }
+            EyeEvidence.Sample ReadSurface(EyeSurface surface){
+                double[] graded;FormOffsets offsets;
+                var raw=surface.Features(input,out graded,out offsets);
+                return new EyeEvidence.Sample{Values=raw,Graded=graded,Offsets=offsets};
+            }
+            internal int Tentative {get;private set;}
             internal int Test(EyeEvidence.Sample known,EyeEvidence.Sample query,bool graded){
                 var memory=new FormMemory();
                 for(int i=0;i<5;i++){
@@ -46,6 +57,9 @@ namespace Tunek
                 var form=memory.Patterns.Single();
                 if(form.Pattern.Visits!=2||graded!=(form.GradedPigment!=null))
                     throw new Exception("Test presentation increased familiarity");
+                Tentative=memory.Shifted;
+                if(memory.Familiar+Tentative>1||!graded&&Tentative!=0)
+                    throw new Exception("Repeated or unsupported identity");
                 return memory.Familiar;
             }
         }
@@ -63,7 +77,7 @@ namespace Tunek
         static void GradedFormStudy(DateTime at,int seed,int count){
             var rng=new Random(seed);
             var trials=new ColourTrials(at);
-            int[] prior=new int[10],now=new int[10],both=new int[10];
+            int[] prior=new int[10],now=new int[10],both=new int[10],tentative=new int[10];
             for(int run=0;run<count;run++){
                 var a=SurfacePalette(rng);var b=SurfacePalette(rng);
                 var train=trials.Read(a);
@@ -74,12 +88,14 @@ namespace Tunek
                     var query=i<5?trials.Read(a,(run%2==0?1:-1)*(1<<i)):
                         i==5?trials.Read(b):i==6?trials.Read(part):i==7?trials.Read(reverse):i==8?trials.Read(a,0,true):trials.Read(a,shifted:true);
                     int x=trials.Test(train,query,false),y=trials.Test(train,query,true);
-                    prior[i]+=x;now[i]+=y;both[i]+=x*y;
+                    prior[i]+=x;now[i]+=y;both[i]+=x*y;tentative[i]+=trials.Tentative;
                 }
             }
             string[] names={"1","2","4","8","16","replacement","quarter","reordered","shape","shift"};
             for(int i=0;i<10;i++)
-                Console.WriteLine("    Palette {0} n {1} old {2} new {3} both {4}",names[i],count,prior[i],now[i],both[i]);
+                Console.WriteLine("    Palette {0} n {1} old {2} new {3} both {4} tentative {5}",names[i],count,prior[i],now[i],both[i],tentative[i]);
+            Check(tentative[9]>0&&tentative[9]+now[9]==count&&tentative[5]+tentative[7]+tentative[8]==0,
+                "Hareket olasılığı doğrudan tanımadan ayrı. Ters dizilim ve farklı dış hat ek eşleşme üretmiyor");
             Check(now[0]>=prior[0]&&now[2]>prior[2]&&now[7]<count/10&&prior[7]==count&&
                 now[5]<=prior[5]&&now[6]<prior[6]&&now[8]==0&&prior[8]==0&&now[9]>count/2,
                 "Hafif renk kaymasında görünüm daha sık tanınıyor. Renklerin dizilimi ters çevrildiğinde benzerlik düşüyor");

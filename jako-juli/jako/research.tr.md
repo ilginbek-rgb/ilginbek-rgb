@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son çizgi kaybolunca
+
+[Önceki karşılaştırmada](#bir-çizgi-öbür-tarafa-geçince) çizgiler sabit bir karenin içinde bir piksel kayınca 4.096 doğrudan eşleşmenin 888’i kayboldu. Farkı aynı renklerin yer değiştirmesi açıklayabilir mi? [FormOffsets](src/FormOffsets.cs), boşlukların çevresi dahil, görünen yüzeyin kenarlarındaki renklerin ölçüme katkısını hesaplıyor. Renklerin yukarı, aşağı, sağa veya sola en fazla bir piksel kaymasının etkisini tahmin ediyor. Yeni açılan yerde görünen kenar rengini koruyor. Örtünün arkasından renk almıyor.
+
+**Aynı görünüm için iki kontrol.** Renk ortalamaları ve renklerin yüzeydeki dağılımı ayrı ayrı bir kayma miktarı veriyor. Her tahmin diğer ölçüm grubundaki hatayı azaltmalı. [Biçim belleği](src/FormMemory.cs) bu hesabı yalnızca doğrudan eşleşme sınırının dışında yapıyor. Kalan uzaklığın 0,19125’ten küçük olması, ikinci adayla en az 0,035 fark bulunması ve renklerin konumunu içeren iki eski karşılaşma gerekiyor. Birbirine çok yakın adaylar belirsiz kalıyor. [Gözlem paneli](src/CareReading.cs) olası eşleşmeleri ayrı sayıyor. Olasılık, karşılaşma sayısını veya kayıtlı görünümü değiştirmiyor. Yeni görünüm kendi karşılaşmalarıyla öğrenilebiliyor.
+
+**[İki ayrı çizgi grubu](tests/FormOffsetStudy.cs).** Her satırda iki renk paleti, dört olası yön ve değişken ayırma çizgisiyle üretilen 2.048 yapay kare var. Renk değişimi kırmızı ve maviyi ters yönlerde dört basamak oynatıyor. Son çizginin ilk genişliği, kaymadan sonra bir parçasının görünür kalıp kalmayacağını belirliyor.
+
+| Bir piksel kayınca | Doğrudan | Olası | Belirsiz |
+|---|---:|---:|---:|
+| Çizginin bir pikseli kaldı | 2.030 | 18 | 0 |
+| Bir piksel kaldı, renk de değişti | 1.752 | 248 | 48 |
+| Çizgi kayboldu | 1.776 | 2 | 270 |
+| Çizgi kayboldu, renk de değişti | 1.234 | 8 | 806 |
+
+[19.968 katsayıyı pikselleri tek tek kaydırarak yeniden hesapladığımızda](tests/FormOffsetChecks.cs) en büyük mutlak fark 7 × 10⁻¹⁶’nın altında kaldı. [Önceki dizide](tests/GradedFormStudy.cs) kaçan 888 kaymanın tamamı olası eşleşme verdi. Sırayı ters çevirince veya tüm renkleri değiştirince ek eşleşme çıkmadı. Kayma olmadan tek çizginin rengini değiştirmek bir olası eşleşme üretti. Benzerlik tek başına hareketi veya nesnenin kimliğini kanıtlamıyor.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) renk ve şekli ayrı incelememize esin verdi. [Dört güvercinle yapılan çizim çalışması](https://pubmed.ncbi.nlm.nih.gov/9438964/) parçaların yerini değiştirmekle parçaları çıkarmayı ayrı incelemek için karşılaştırma sağlıyor. Kayma hesabı ve eşikler mühendislik varsayımları. Denetimler açık oturumdan ayrı yürütüldü. Eylem seçimi değişmedi.
+
 ## Bir çizgi öbür tarafa geçince
 
 Gri bir yüzeyin üç RGB değeri de 127’den 128’e çıktı. [Önceki renk hesabı](src/Flock.cs) bütün pikselleri başka bir gruba taşıdı. Öte yandan dört çizginin sırası ters çevrildiğinde renk dağılımı hiç değişmiyordu. [Yeni biçim belleğinde](src/FormMemory.cs) komşu renkler aynı kanala katkıda bulunabiliyor. Her görünümde renklerin nerede yoğunlaştığına dair kaba bir iz de kalıyor.
