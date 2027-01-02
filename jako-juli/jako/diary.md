@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The first twenty seconds between alerts
+
+[An unfamiliar interval](research.md#a-gap-the-model-has-never-seen) carried useful information in 65 of 96 synthetic sequences where the timing relationship held. When it reversed, the same memory increased average error. Only the readout of simulated stress changed. The live session was untouched.
+
 ## 2 January 2027 · The point that missed
 
 [The point nearest the branch](biology.md#which-part-of-the-toe-arrives-first) missed by 33 µm while another part of the pad made contact. In a separate set of 128 approaches, aligning the bark pattern at touch reduced consistent reversals of the sensory signal from 15 to one. The work stayed in the separate landing model.

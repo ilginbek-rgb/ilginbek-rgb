@@ -791,6 +791,12 @@ namespace Tunek
                             last+=string.Format(Tr,"\n{0:0} sn aralık da hesaba katıldığında 4→5 tahmini {1:+0.000000;-0.000000;0.000000}"+
                                 " · geçmiş hata (önce / aralıkla) {2:0.000000} / {3:0.000000}",
                                 detail.OrderGap,interval.Adaptive,interval.StartError,interval.AdaptiveError);
+                        }else if(detail.Interpolated.GetValueOrDefault().Comparable&&detail.Interpolated.Value.Share>0){
+                            var between=detail.Interpolated.Value;
+                            last+=string.Format(Tr,"\n{0:0} sn için {1:0} ve {2:0} sn aralıklarından 4→5 tahmini {3:+0.000000;-0.000000;0.000000}"+
+                                " · geçmiş hata (önce / ara tahminle) {4:0.000000} / {5:0.000000}",
+                                detail.OrderGap,detail.LowerGap,detail.UpperGap,between.Adaptive,
+                                between.StartError,between.AdaptiveError);
                         }
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;

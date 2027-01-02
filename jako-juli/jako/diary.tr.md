@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İlk kez yirmi saniye arayla
+
+[İki uyarı arasındaki yeni süre](research.tr.md#daha-önce-ölçülmeyen-bir-aralık), zaman ilişkisinin sürdüğü 96 yapay dizinin 65’inde tahmini iyileştirdi. İlişki tersine dönünce aynı bellek ortalama hatayı artırdı. Yalnızca simülasyondaki stresin nasıl yorumlandığı değişti. Canlı oturuma dokunulmadı.
+
 ## 2 Ocak 2027 · Dalı ıskalayan nokta
 
 [Başlangıçta dala en yakın nokta](biology.tr.md#parmağın-hangi-kısmı-önce-değiyor) dalı 33 µm farkla ıskaladı. Yastığın başka bir noktası temas etti. Ayrı bir çalışmada 128 yaklaşma için kabuk desenini temas anında eşleyince duyu sinyalinin tutarlı biçimde tersine döndüğü örnek sayısı 15’ten bire düştü. Hesabı canlı oturumdan ayrı tuttuk.

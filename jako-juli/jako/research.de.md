@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein neuer Abstand
+
+Zum ersten Mal liegen zwischen zwei Hörsignalen 20 Sekunden. Helfen frühere Abstände von 16 und 24 Sekunden, die nächste Änderung des simulierten Stresswerts vorherzusagen?
+
+Der [Beobachter](src/StressSpacing.cs) misst die Zeit zwischen den jeweils zweiten Körpermessungen zweier aufeinanderfolgender Episoden. Er gruppiert frühere Vorhersagefehler nach Sinneskanal, Stärkebereich, dem aktuell dominierenden Signal und danach, ob dieses Signal gleich blieb oder wechselte. Er lässt den gesuchten Abstand aus, interpoliert die mittleren Fehler seiner beiden nächsten ausreichend belegten Nachbarn und zieht den gewichteten Mittelwert über alle übrigen ausreichend belegten Abstände ab.
+
+Jeder Nachbar braucht sechs effektive Beispiele. Pro geeignetem Paar mit gleichem Kanal, Stärkebereich und aktuell dominierendem Signal bleiben 97 % des bisherigen Gewichts erhalten. Der Beobachter prüft die Interpolation auch bei bekannten Abständen. Er legt die Schätzung bei der zweiten Messung fest. Erst nach sechs effektiven Vergleichen mit bestätigten Ergebnissen können frühere Fehler der Korrektur Gewicht geben. Die [Anzeige](src/CareReading.cs) bevorzugt die Schätzung für den genauen Abstand, sobald sie auswertbar ist.
+
+**[Erste Begegnungen in künstlichen Folgen](tests/StressBetweenChecks.cs)**
+
+Jede der 96 Folgen begann mit 384 Episoden in Abständen von 8, 16, 24 und 32 Sekunden. Bei größeren Abständen erzeugte das Modell bei der fünften Messung häufiger ein weiteres Signal. Danach kamen 12, 20 und 28 Sekunden jeweils einmal vor. Nach jedem Ergebnis konnte das Modell weiterlernen. Jede Zeile umfasst alle 288 Vorhersagen einschließlich der unveränderten. Ein kleinerer mittlerer quadratischer Fehler für die Änderung von Messung vier zu fünf ist besser. Die Einheit ist 10⁻⁸.
+
+| Muster | Frühere Schätzung | Mit Interpolation | Angewandte Korrekturen |
+|---|---:|---:|---:|
+| Zusammenhang blieb bestehen | 5,919 | 5,603 | 199 |
+| Zusammenhang kehrte sich bei neuen Abständen um | 5,946 | 6,338 | 188 |
+| Zusammenhang verschwand | 5,946 | 6,075 | 194 |
+| Durchgehend zufällig | 6,086 | 6,093 | 113 |
+| Durchgehend gegenläufig bei Wiederholung und Wechsel | 6,079 | 6,052 | 154 |
+
+In der ersten Zeile sank der Fehler in 65 von 96 Folgen. Bei unerwarteter Umkehr stieg der mittlere Fehler. In getrennten Kontrollen gab es außerhalb des beobachteten Bereichs, bei unpassenden Signalfolgen oder nach dem Lernen mit nur zwei Randwerten keine Korrektur. Eine unabhängige Rechnung bestätigte 692 Schätzungen mit einer Abweichung unter 3 × 10⁻¹⁶.
+
+**Was lässt sich übertragen?** [Alex verglich auch neue Beispiele nach ihrer relativen Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/). Diese Frage der Übertragung prägte den Versuch. Bei einer anderen Aufgabe [übertrugen Zebrafinken die Regelmäßigkeit nicht auf ein neues Tempo](https://pubmed.ncbi.nlm.nih.gov/25725348/). Eine [Studie an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) maß Corticosteronmetaboliten im Kot. Keine dieser Studien kalibriert den Stresswert, die Interpolation oder die Zeitskala. Der Beobachter behält die Daten nur für die Sitzung und greift nicht in Entscheidungen ein.
+
 ## Länger oder kürzer
 
 Erst kurz, dann lang. Oder erst lang, dann kurz. In beiden Fällen ändert sich die Dauer. Hilft der Betrag dieser Änderung, das Spektrum des nächsten Lauts vorherzusagen, wenn die Richtung wenig verrät?

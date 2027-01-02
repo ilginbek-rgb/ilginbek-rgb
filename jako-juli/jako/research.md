@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A gap the model has never seen
+
+Two auditory alerts arrive 20 seconds apart for the first time. Can earlier gaps of 16 and 24 seconds help predict the next change in simulated stress?
+
+The [observer](src/StressSpacing.cs) measures the time between the second body readings of consecutive episodes. It groups previous forecast errors by sensory channel, strength band, current leading signal and whether that signal repeated or changed. It leaves out the requested duration, interpolates the mean errors at the nearest supported gaps on either side and subtracts the weighted mean across all supported remaining gaps.
+
+Each neighbour needs six effective examples. Older evidence retains 97% of its weight per eligible pair in the same channel, band and current signal. The observer tests interpolation even at familiar gaps, fixing its forecast at reading two. Six effective comparisons with confirmed outcomes are needed before earlier errors can give the correction any weight. The [panel](src/CareReading.cs) gives priority to the estimate for the exact interval when available.
+
+**[First encounters in synthetic sequences](tests/StressBetweenChecks.cs)**
+
+Each of 96 sequences began with 384 episodes using gaps of 8, 16, 24 and 32 seconds. The generator made another alert at reading five more likely after longer gaps. We then tried 12, 20 and 28 seconds once each, continuing to learn after each outcome. The table counts all 288 forecasts per row, including those left unchanged. Lower mean squared error for the change from reading four to five is better. Units are 10⁻⁸.
+
+| Pattern | Earlier estimate | With interpolation | Corrections used |
+|---|---:|---:|---:|
+| Relationship continued | 5.919 | 5.603 | 199 |
+| Relationship reversed at the new gaps | 5.946 | 6.338 | 188 |
+| Relationship disappeared | 5.946 | 6.075 | 194 |
+| Random throughout | 6.086 | 6.093 | 113 |
+| Opposite relationships for repeats and switches throughout | 6.079 | 6.052 | 154 |
+
+The first row improved in 65 of 96 sequences. An unexpected reversal made the average worse. In separate checks the observer made no adjustment outside the observed range, across incompatible signal sequences or after training on just two endpoints. An independent calculation reproduced 692 forecasts within 3 × 10⁻¹⁶.
+
+**What transfers?** [Alex applied relative size to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). The question of transfer informed our test design. In a separate task, [zebra finches did not generalize regularity across tempo changes](https://pubmed.ncbi.nlm.nih.gov/25725348/). [Research on African greys](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured corticosterone metabolites in droppings. None of these studies calibrates this stress variable, interpolation or time scale. The observer runs in session memory and has no path to action selection.
+
 ## Longer or shorter
 
 A short clip followed by a long one and a long clip followed by a short one have something in common. Both pairs contain a change. Can its size predict the spectrum of the next clip even when the direction tells us little?

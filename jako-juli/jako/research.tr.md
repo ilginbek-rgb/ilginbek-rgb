@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Daha önce ölçülmeyen bir aralık
+
+İki işitsel uyarı ilk kez 20 saniye arayla geldi. Önceden ölçülen 16 ve 24 saniyelik aralıklar, simülasyondaki stres değerinin nasıl değişeceğini tahmin etmeye yardımcı olabilir mi?
+
+[Gözlemci](src/StressSpacing.cs) art arda iki olayın ikinci beden ölçümleri arasında geçen süreyi kullanıyor. Önceki tahmin hatalarını duyu kanalına, şiddet aralığına, o an baskın olan sinyale ve bu sinyalin değişip değişmediğine göre ayırıyor. Aranan süreyi dışarıda bırakıyor. İki yandaki yeterli örneği bulunan en yakın sürelerin ortalama hatalarından bir ara değer hesaplıyor. Ardından yeterli örneği olan diğer tüm sürelerin ağırlıklı ortalamasını bu değerden çıkarıyor.
+
+Her komşu süre için en az altı etkin örnek gerekiyor. Aynı kanal, şiddet aralığı ve güncel baskın sinyalde her uygun çiftle birlikte eski kanıt ağırlığının %97’sini koruyor. Gözlemci bilinen sürelerde de ara tahmini sınayıp ikinci ölçümde sabitliyor. Geçmiş hataların düzeltmeye ağırlık kazandırabilmesi için sonucu doğrulanmış en az altı etkin karşılaştırma gerekiyor. [Panel](src/CareReading.cs) aynı süreye ait tahmin değerlendirilebildiğinde ona öncelik veriyor.
+
+**[Yapay dizilerde ilk karşılaşmalar](tests/StressBetweenChecks.cs)**
+
+96 dizinin her birinde ilk 384 olay arasında 8, 16, 24 veya 32 saniye vardı. Yapay veri üreticisi daha uzun aralıklarda beşinci ölçüme daha sık yeni bir uyarı ekledi. Ardından 12, 20 ve 28 saniye birer kez denendi. Her sonuçtan sonra öğrenme devam etti. Her satır değişmeden kalanlar dahil 288 tahmin içeriyor. Dördüncü ölçümden beşinciye değişimin ortalama karesel hatası ne kadar düşükse tahmin o kadar iyi. Birim 10⁻⁸.
+
+| Örüntü | Önceki tahmin | Ara tahminle | Uygulanan düzeltme |
+|---|---:|---:|---:|
+| İlişki sürdü | 5,919 | 5,603 | 199 |
+| Yeni sürelerde ilişki tersine döndü | 5,946 | 6,338 | 188 |
+| İlişki kayboldu | 5,946 | 6,075 | 194 |
+| Baştan sona rastgele | 6,086 | 6,093 | 113 |
+| Tekrar ve değişimde baştan sona ters yönlü ilişkiler | 6,079 | 6,052 | 154 |
+
+İlk satırda 96 dizinin 65’inde hata azaldı. Beklenmedik bir tersine dönüşte ise ortalama hata arttı. Ayrı kontrollerde gözlenen aralığın dışında, sinyal sıraları uyuşmadığında veya yalnızca iki uç süreyle öğrenildiğinde düzeltme yapılmadı. Bağımsız bir hesap 692 tahmini 3 × 10⁻¹⁶’dan küçük farkla doğruladı.
+
+**Ne aktarılabiliyor?** [Alex göreli büyüklük karşılaştırmasını yeni örneklere taşıyabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). Bu aktarım sorusu kontrolün tasarımına yön verdi. Başka bir görevde [zebra ispinozları ritmik düzeni tempo değiştiğinde genelleyemedi](https://pubmed.ncbi.nlm.nih.gov/25725348/). [Afrika grileriyle yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki kortikosteron metabolitleri ölçüldü. Bu çalışmalar simülasyondaki stres değerini, ara hesabı veya zaman ölçeğini doğrulamıyor. Gözlemci bilgiyi oturum boyunca tutuyor ve kararlara müdahale etmiyor.
+
 ## Uzadı mı kısaldı mı
 
 Önce kısa sonra uzun bir sesle, önce uzun sonra kısa bir sesin ortak yanı var. İki durumda da süre değişiyor. Değişimin yönü pek bilgi vermediğinde büyüklüğü bir sonraki sesin tayfını tahmin etmeye yardımcı olur mu?

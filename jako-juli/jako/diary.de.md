@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zum ersten Mal zwanzig Sekunden Abstand
+
+[Ein neuer Abstand](research.de.md#ein-neuer-abstand) half in 65 von 96 künstlichen Folgen, wenn der zeitliche Zusammenhang bestehen blieb. Bei einer Umkehr erhöhte dieselbe Erinnerung den mittleren Fehler. Die Änderung betrifft die Auswertung des simulierten Stresswerts. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Knapp am Ast vorbei
 
 [Der anfangs nächste Punkt](biology.de.md#welcher-teil-der-zehe-zuerst-aufsetzt) verfehlte den Ast um 33 µm. Ein anderer Teil des Ballens setzte auf. Bei 128 weiteren Anflügen sank die Zahl der beständigen Umkehrungen des sensorischen Signals von 15 auf eine, wenn das Rindenmuster beim Aufsetzen übereinstimmte. Die Rechnung blieb im getrennten Landemodell.

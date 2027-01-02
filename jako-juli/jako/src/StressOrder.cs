@@ -67,7 +67,7 @@ namespace Tunek
 
             sealed class Interval {
                 internal long At;
-                internal GapResidual Residual;
+                internal GapResidual Residual,Repeats,Switches;
                 internal readonly Fit Long=new Fit(),Short=new Fit();
             }
             readonly Dictionary<double,Interval> times=new Dictionary<double,Interval>();
@@ -109,7 +109,7 @@ namespace Tunek
                 t.Long.Add(row,same,w,Math.Pow(retention,elapsed));
                 double decay=Math.Pow(Keep,elapsed);
                 t.Short.Add(row,same,w,decay);
-                RecordGap(t,decay,frozen,observed,w);
+                RecordGap(t,decay,same,frozen,observed,w);
                 t.At=confirmed;
                 scores.Add(frozen.Order,observed,w);
                 transferScores.Add(frozen.Borrowed,observed,w);
@@ -148,6 +148,7 @@ namespace Tunek
             result.Revision=fit.History.Predict(result.Borrowed);
             result.Calibrated=scales[cue,index].Predict(start,result.Revision,scales[cue,index^1]);
             result.Spacing=fit.AtGap(gap,result.WithoutSpacing);
+            fit.BetweenGaps(gap,same,ref result);
         }
         void ConfirmOrder(DetailForecast frozen,double observed){
             if(!frozen.Blend.HasValue||!frozen.Blend.Value.Comparable)return;

@@ -216,7 +216,7 @@ namespace Tunek
         }
 
         static void StressSpacingChecks(){
-            PauseBatch();PauseClockChecks();
+            PauseBatch();PauseClockChecks();StressBetweenChecks();
             foreach(SpacingCase mode in Enum.GetValues(typeof(SpacingCase)))SpacingSeries(mode);
         }
     }
