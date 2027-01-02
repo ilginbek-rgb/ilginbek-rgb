@@ -12,6 +12,10 @@ We let a small group of simulated toe neurons adjust their sensitivity using onl
 
 Two points on a toe fired in sequence even when the branch rolled without slipping. Unequal pressures could cross the firing threshold at different times. Our [moving branch comparison](biology.md#which-part-of-the-toe-fired-first) shows why a neural delay alone cannot establish that Jako lost his grip.
 
+## 2 January 2027 · The sound or its strength
+
+When every medium alert came from a novel word, two explanations fitted the same history. We [separated the signals](research.md#when-the-middle-signal-always-comes-from-a-word) in a simulation. Comparing similar strengths helped in all 32 runs when strength mattered. When the source mattered, the older estimate won 30 times and tied once. The panel now marks insufficient evidence at the current strength.
+
 ## 2 January 2027 · The same rise twice
 
 An acoustic pattern and a novel word produced identical early stress readings in our [synthetic comparison](research.md#two-reasons-for-the-same-rise). When the stronger signal predicted a later rise, remembering that distinction helped in all 32 runs. When the link disappeared, the old association kept adding error. The observer leaves Jako’s responses untouched.

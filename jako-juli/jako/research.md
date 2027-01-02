@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the middle signal always comes from a word
+
+Suppose word novelty supplies every medium alert and sound patterns supply every low and high alert. The [pooled forecast](#two-reasons-for-the-same-rise) could compare sources in all 3,840 test episodes. The [new comparison](src/StressSignal.cs) found **zero** examples with enough evidence to separate them at similar strengths. It could still forecast the later change in simulated stress.
+
+**What reaches memory.** At the second body reading the observer takes the larger internal alert before the body scales its effect by the remaining stress range. This value is distinct from microphone volume. Within each sensory channel we estimate a separate baseline in seven bands, each 0.05 wide above 0.65. Only deviations within bands contribute to the shared slopes. Both sources need six effective observations each in the current band. Ties and zero rises provide no evidence. The [panel](src/CareReading.cs) flags a lack of local support. Its combined forecast can still use the pooled estimate. The mixing weight comes from previous errors on the same episodes.
+
+**[Changing conditions](tests/StressPeakStudy.cs).** In 32 runs, starting stress changed from 0.31 or 0.54 to 0.34 or 0.57 after 240 episodes. Alert levels 0.72, 0.82 and 0.92 rose by 0.007. For 120 more episodes, learning continued. A medium alert or a stronger word signal predicted an 80% chance of a later rise versus 20% otherwise. Joint trials averaged those probabilities. In the two “then” rows, strength and source first travelled together and then varied independently. Mean squared errors for change from reading 4 to 5 are in units of 10⁻⁸. Wins count runs where the blend beat pooling.
+
+| Predictor | Pooled | By band | Blend | Wins / 32 |
+|---|---:|---:|---:|---:|
+| Linked | 3.125 | 3.053 | 3.102 | 22 |
+| Then strength | 4.445 | 3.061 | 3.132 | 32 |
+| Then source | 3.152 | 4.143 | 3.231 | 1 |
+| Strength throughout | 4.339 | 3.059 | 3.099 | 32 |
+| Source throughout | 3.155 | 3.244 | 3.174 | 6 |
+| Both | 4.218 | 3.994 | 4.015 | 29 |
+| Independent | 4.524 | 4.617 | 4.552 | 4 |
+| Linked within one band | 3.129 | 3.129 | 3.129 | 0 |
+
+**Where it fails.** When source alone remained predictive after separation, the blend lost 30 runs and tied one. When all three initial levels (0.810, 0.822, 0.834) fitted in one band, both models missed the ambiguity. [Independent equations](tests/StressPeakChecks.cs) reproduced 442 comparisons. The statistics last one session and cannot drive a response.
+
+[Alex’s comparisons with unfamiliar features](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the transfer check. [African grey stress research](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured hormone metabolites in droppings. [Zebra finch work](https://pubmed.ncbi.nlm.nih.gov/26407661/) compared responses to calls from different males. The bands and stress equation are simulation choices. These forecasts cannot establish what a bird feels.
+
 ## Two reasons for the same rise
 
 Two sounds can raise simulated stress by the same amount. Does it help to know which input was stronger, acoustic pattern or word novelty? Within each selected sensory channel, [the observer](src/StressSignal.cs) freezes two forecasts at reading 2 for the change from reading 4 to 5. Both use the starting level, auditory rise and remaining change from 1 to 2. Only the second distinguishes the two inputs. The [body equation](src/Life.cs) stays the same.

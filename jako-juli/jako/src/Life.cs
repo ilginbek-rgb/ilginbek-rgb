@@ -352,7 +352,8 @@ namespace Tunek
             if(!s.Vitals.Alive)return;
             s.Reproduction.Tick(s);
             if(!away&&s.Action!=Act.Uyuyor)
-                s.Attention.Sequence.Relief.Course.Sample(s.Time,s.Stress,s.RecentStress.SignedRise(s.Time));
+                s.Attention.Sequence.Relief.Course.Sample(s.Time,s.Stress,
+                    s.RecentStress.SignedRise(s.Time),s.RecentStress.Peak(s.Time));
             if(!s.Moving&&s.Mind.Sleep.SleepDominant){
                 if(s.Action!=Act.Uyuyor){
                     s.Mind.Learn(s);s.Mind.Signals.Rest();

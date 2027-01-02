@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn das mittlere Signal immer von einem Wort stammt
+
+Die Neuheit eines Wortes liefert jede mittlere Aktivierung, das Klangmuster jede niedrige und hohe. Die [gemeinsame Schätzung](#zwei-gründe-für-denselben-anstieg) erlaubte in allen 3.840 Testfolgen einen Quellenvergleich. Der [neue Vergleich](src/StressSignal.cs) fand bei ähnlicher Stärke **keine einzige** Folge mit genügend Belegen für eine Trennung. Die spätere Änderung des simulierten Stresses ließ sich dennoch schätzen.
+
+**Was im Gedächtnis ankommt.** Beim zweiten Körpermesswert erfasst der Beobachter die stärkere interne Aktivierung, bevor der Körper ihre Wirkung nach dem verbleibenden Stressbereich skaliert. Dieser Wert unterscheidet sich vom Mikrofonpegel. Je Sinneskanal erhält jeder der sieben Bereiche mit Breite 0,05 oberhalb von 0,65 einen eigenen Grundwert. Nur Abweichungen innerhalb der Bereiche tragen zu den gemeinsamen Steigungen bei. Im aktuellen Bereich braucht jede Quelle mindestens sechs effektive Beobachtungen. Gleichstand und fehlender Anstieg zählen nicht. Die [Anzeige](src/CareReading.cs) weist auf fehlende lokale Belege hin. Die kombinierte Prognose darf die gemeinsame Schätzung weiter nutzen. Frühere Fehler an denselben Folgen bestimmen die Gewichtung.
+
+**[Veränderte Bedingungen](tests/StressPeakStudy.cs).** In 32 Läufen wechselte der Anfangsstress nach 240 Folgen von 0,31 oder 0,54 auf 0,34 oder 0,57. Die Aktivierungen 0,72, 0,82 und 0,92 stiegen um 0,007. In 120 weiteren Folgen lief das Lernen weiter. Mittlere Aktivierung oder ein stärkeres Wortsignal sagte einen späteren Anstieg mit 80 % statt 20 % Wahrscheinlichkeit voraus. Bei beiden zusammen galt der Mittelwert der Wahrscheinlichkeiten. In den Zeilen mit „danach“ waren Stärke und Quelle erst gekoppelt, dann unabhängig. Die mittleren quadratischen Fehler für die Änderung von Messwert 4 zu 5 stehen in Einheiten von 10⁻⁸. Erfolge zählen Läufe, in denen die Mischung die gemeinsame Schätzung übertraf.
+
+| Prädiktor | Gemeinsam | Nach Bereich | Mischung | Erfolge / 32 |
+|---|---:|---:|---:|---:|
+| Gekoppelt | 3,125 | 3,053 | 3,102 | 22 |
+| Danach Stärke | 4,445 | 3,061 | 3,132 | 32 |
+| Danach Quelle | 3,152 | 4,143 | 3,231 | 1 |
+| Stets Stärke | 4,339 | 3,059 | 3,099 | 32 |
+| Stets Quelle | 3,155 | 3,244 | 3,174 | 6 |
+| Beide | 4,218 | 3,994 | 4,015 | 29 |
+| Unabhängig | 4,524 | 4,617 | 4,552 | 4 |
+| Gekoppelt in einem Bereich | 3,129 | 3,129 | 3,129 | 0 |
+
+**Grenzen.** Wenn nach der Trennung allein die Quelle zählte, verlor die Mischung 30 Läufe und erzielte einen Gleichstand. Lagen alle drei Ausgangswerte (0,810, 0,822, 0,834) in einem Bereich, übersahen beide Modelle die Mehrdeutigkeit. [Unabhängige Gleichungen](tests/StressPeakChecks.cs) bestätigten 442 Vergleiche. Die Statistik gilt für eine Sitzung und steuert keine Reaktion.
+
+[Alex’ Vergleiche mit unbekannten Merkmalen](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten den Wechsel an. Eine [Studie an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) untersuchte Hormonmetaboliten im Kot. Bei [Zebrafinken](https://pubmed.ncbi.nlm.nih.gov/26407661/) wurden Reaktionen auf Rufe unterschiedlicher Männchen verglichen. Bereiche und Stressgleichung sind Modellannahmen. Daraus lässt sich das Empfinden eines Vogels nicht ableiten.
+
 ## Zwei Gründe für denselben Anstieg
 
 Zwei Geräusche können den simulierten Stress gleich stark erhöhen. Hilft es zu wissen, ob das Klangmuster oder die Neuheit eines Wortes das stärkere Signal lieferte? Für jeden gewählten Sinneskanal hält der [Beobachter](src/StressSignal.cs) beim zweiten Messwert zwei Prognosen für die Änderung von Messwert 4 zu 5 fest. Beide berücksichtigen den Anfangswert, den akustischen Anstieg und die restliche Änderung von 1 zu 2. Nur die zweite unterscheidet die Quellen. Die [Körpergleichung](src/Life.cs) bleibt gleich.

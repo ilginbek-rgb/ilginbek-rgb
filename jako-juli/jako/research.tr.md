@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Orta güçteki sinyal hep sözcükten gelirse
+
+Orta güçteki her sinyali sözcük yeniliğinin, düşük ve yüksek sinyalleri ses örüntüsünün oluşturduğunu düşünelim. [Önceki hesap](#aynı-yükselişin-iki-kaynağı) 3.840 örneğin tamamında kaynakları karşılaştırabildi. [Yeni hesap](src/StressSignal.cs) benzer güçte iki kaynağı ayırmaya yetecek **tek bir örnek bile bulamadı**. Buna rağmen modeldeki stresin sonraki değişimini tahmin edebildi.
+
+**Belleğe ulaşan bilgi.** Gözlemci ikinci beden ölçümünde iki iç sinyalin güçlü olanını, beden bu sinyalin etkisini kalan stres aralığına göre ölçeklemeden önce alıyor. Bu değer mikrofon ses düzeyinden farklı. Her duyu kanalında 0,65 üzerindeki değerler 0,05 genişliğinde yedi aralığa ayrılıyor. Her aralığın kendi başlangıç tahmini var. Ortak katsayılar yalnızca aralık içindeki farklardan öğreniliyor. Mevcut aralıkta her iki kaynağın da etkin örnek sayısı en az altı olmalı. Eşit sinyaller ve artışsız anlar sayılmıyor. [Panel](src/CareReading.cs) o aralıkta yeterli geçmiş yoksa belirtiyor. Birleşik tahmin tüm düzeylerin ortak hesabından da yararlanabiliyor. Ağırlıklar aynı örneklerdeki geçmiş hatalara dayanıyor.
+
+**[Koşullar değişince](tests/StressPeakStudy.cs)** 32 koşuda başlangıç stresi 240 örnekten sonra 0,31 veya 0,54’ten 0,34 veya 0,57’ye geçti. 0,72, 0,82 ve 0,92 olan sinyal düzeyleri 0,007 arttı. Sonraki 120 örnekte öğrenme sürdü. Orta güçte sinyal ya da baskın sözcük sinyali, sonraki artış olasılığını %20’den %80’e çıkarıyordu. İkisi birlikte etkiliyken olasılıkların ortalaması alındı. “Sonra” satırlarında güç ve kaynak önce birbirine bağlıydı, ardından bağımsız değişti. Tabloda 4. ölçümden 5. ölçüme geçişin ortalama karesel hatası 10⁻⁸ biriminde veriliyor. Son sütun birleşik tahminin ortak hesaptan daha iyi olduğu koşu sayısı.
+
+| Belirleyici | Ortak | Aralığa göre | Birleşik | Kazanç / 32 |
+|---|---:|---:|---:|---:|
+| Birbirine bağlı | 3,125 | 3,053 | 3,102 | 22 |
+| Sonra güç | 4,445 | 3,061 | 3,132 | 32 |
+| Sonra kaynak | 3,152 | 4,143 | 3,231 | 1 |
+| Hep güç | 4,339 | 3,059 | 3,099 | 32 |
+| Hep kaynak | 3,155 | 3,244 | 3,174 | 6 |
+| İkisi birlikte | 4,218 | 3,994 | 4,015 | 29 |
+| Bağımsız | 4,524 | 4,617 | 4,552 | 4 |
+| Tek aralıkta birbirine bağlı | 3,129 | 3,129 | 3,129 | 0 |
+
+**Sınırlar.** Ayrışmadan sonra yalnızca kaynak belirleyici olduğunda birleşik tahmin 30 koşuda daha fazla hata yaptı, bir koşuda eşit kaldı. Üç başlangıç değeri (0,810, 0,822, 0,834) tek aralığa sığdığında iki model de belirsizliği kaçırdı. [Bağımsız denklemler](tests/StressPeakChecks.cs) 442 karşılaştırmayı doğruladı. İstatistikler tek oturumluk ve hiçbir tepkiyi yönlendirmiyor.
+
+Koşulları değiştirme fikri [Alex’in tanımadığı özelliklerle yaptığı karşılaştırmalardan](https://pubmed.ncbi.nlm.nih.gov/16812572/) geldi. [Afrika grisi çalışması](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki hormon metabolitlerini inceledi. [Zebra ispinozu çalışması](https://pubmed.ncbi.nlm.nih.gov/26407661/) farklı erkeklerin çağrılarına verilen tepkileri karşılaştırdı. Aralıklar ve stres denklemi model varsayımları. Bu tahminlerden bir kuşun ne hissettiği çıkarılamaz.
+
 ## Aynı yükselişin iki kaynağı
 
 İki ses, modeldeki stresi aynı miktarda artırabilir. Ses örüntüsünün mü yoksa sözcük yeniliğinin mi daha güçlü olduğunu bilmek sonraki değişimi tahmin etmeye yarıyor mu? [Gözlemci](src/StressSignal.cs) seçilen her duyu kanalında ikinci ölçümde iki tahmini sabitliyor. İkisi de 4. ölçümden 5. ölçüme geçişi öngörmek için başlangıç düzeyini, işitsel artışı ve ilk iki ölçüm arasındaki değişimin kalanını kullanıyor. İkincisi ayrıca iki kaynağı ayırıyor. [Beden denklemi](src/Life.cs) aynı kaldı.

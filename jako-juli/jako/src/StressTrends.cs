@@ -16,6 +16,7 @@ namespace Tunek
             internal double FirstChange,LastChange;
             internal TrendForecast? Before;
             internal Forecast? Signal;
+            internal PeakForecast? Peak;
         }
 
         // Separate level trends per sensory channel. Pool only within-
@@ -110,7 +111,8 @@ namespace Tunek
         }
         void CompleteTrend(){
             double finalChange=last-fourth;
-            Trend=new TrendReading{FirstChange=firstChange,LastChange=finalChange,Before=PendingTrend,Signal=PendingSignal};
+            Trend=new TrendReading{FirstChange=firstChange,LastChange=finalChange,Before=PendingTrend,
+                Signal=PendingSignal,Peak=PendingPeak};
             ConfirmSignal(finalChange);
             for(int i=0;i<changes.Length;i++){
                 double w=i==cue?weight:0;

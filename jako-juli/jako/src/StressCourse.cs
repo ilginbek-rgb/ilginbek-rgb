@@ -109,6 +109,8 @@ namespace Tunek
         internal void Clear(){
             Cancel();three.Clear();five.Clear();ResetTrend();
             Array.Clear(signals,0,signals.Length);
+            Array.Clear(peaks,0,peaks.Length);
+            Array.Clear(peakScores,0,peakScores.Length);
         }
         // Freeze cue strength at selection. A delay between the end of
         // a measured window and validation must not reweight that window.
@@ -118,11 +120,12 @@ namespace Tunek
                 !(strength>0&&strength<=1))return;
             cue=index;tick=Math.Floor(now);weight=strength;
         }
-        internal void Sample(double at,double stress,double rise=0){
+        internal void Sample(double at,double stress,double rise=0,double peak=0){
             if(cue<0)return;
             if(at==tick){
                 if(count>0&&stress!=last)Cancel();
                 else if(count==2&&rise!=signedRise)CancelSignal();
+                else if(count==2&&peak!=signalPeak)CancelPeak();
                 return;
             }
             if(count==5&&at>tick&&SensoryTrace.Finite(at))return;
@@ -132,7 +135,7 @@ namespace Tunek
                 initial=stress;
                 three.Freeze(cue,initial);five.Freeze(cue,initial);
             }else if(count<5){
-                if(count==2){firstChange=stress-initial;PendingTrend=PredictTrend();FreezeSignal(rise);}
+                if(count==2){firstChange=stress-initial;PendingTrend=PredictTrend();FreezeSignal(rise,peak);}
                 if(count==3)early=middle-.5*(initial+stress);
                 if(count==4)fourth=stress;
                 middle+=stress;

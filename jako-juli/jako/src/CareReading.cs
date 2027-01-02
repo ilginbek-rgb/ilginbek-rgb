@@ -663,9 +663,25 @@ namespace Tunek
                     }else last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000} · geçmiş hata (başlangıç / birleşik) {1:0.000000} / {2:0.000000}",
                         p.Combined,p.LevelError,p.CombinedError);
                 }
-                if(trend.Signal.HasValue&&trend.Signal.Value.Comparable){
+                if(trend.Peak.HasValue){
+                    var matched=trend.Peak.Value;
+                    if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
+                        var q=matched.Blend.Value;
+                        last+=string.Format(Tr,"\nİşitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
+                            " · geçmiş hata (tüm düzeyler / benzer düzeylerle birlikte) {1:0.000000} / {2:0.000000}",
+                            q.Adaptive,q.StartError,q.AdaptiveError);
+                        if(!matched.Source.HasValue||!matched.Source.Value.Comparable)
+                            last+=" · bu düzeyde kaynak ayrımı için yeterli geçmiş yok";
+                    }else if(matched.Source.HasValue&&matched.Source.Value.Comparable){
+                        var q=matched.Source.Value;
+                        last+=string.Format(Tr,"\nBenzer işitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
+                            " · geçmiş hata (kaynak ayrımı olmadan / ayrımla) {1:0.000000} / {2:0.000000}",
+                            q.Adaptive,q.StartError,q.AdaptiveError);
+                    }else last+=string.Format(Tr,"\nBenzer işitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
+                        " · ses örüntüsü ile sözcük yeniliğini ayırmak için yeterli geçmiş yok",matched.Body);
+                }else if(trend.Signal.HasValue&&trend.Signal.Value.Comparable){
                     var q=trend.Signal.Value;
-                    last+=string.Format(Tr,"\nSes örüntüsü ve sözcük yeniliği · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
+                    last+=string.Format(Tr,"\nTüm işitsel uyarılma düzeyleri · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
                         " · geçmiş hata (kaynak ayrımı olmadan / ayrımla) {1:0.000000} / {2:0.000000}",
                         q.Adaptive,q.StartError,q.AdaptiveError);
                 }

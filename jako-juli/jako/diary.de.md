@@ -12,6 +12,10 @@ Eine kleine Gruppe simulierter Nervenzellen an der Zehe passte ihre Empfindlichk
 
 Zwei Stellen der Zehe feuerten nacheinander, obwohl der Ast ohne Schlupf rollte. Unterschiedlich starke Drucksignale konnten die Schwelle zu verschiedenen Zeiten überschreiten. Der [Vergleich am bewegten Ast](biology.de.md#welche-stelle-der-zehe-zuerst-feuerte) zeigt, warum der Zeitversatz allein keinen verlorenen Halt belegt.
 
+## 2. Januar 2027 · Das Signal oder seine Stärke
+
+Wenn jede mittlere Aktivierung von einem neuen Wort kam, passten zwei Erklärungen zur selben Vorgeschichte. Wir [trennten die Signale](research.de.md#wenn-das-mittlere-signal-immer-von-einem-wort-stammt) in der Simulation. Wenn die Stärke zählte, half der Vergleich ähnlicher Werte in allen 32 Läufen. Wenn die Quelle zählte, gewann die frühere Schätzung 30 Mal und lag einmal gleichauf. Die Anzeige kennzeichnet fehlende Belege bei der aktuellen Stärke.
+
 ## 2. Januar 2027 · Zweimal derselbe Anstieg
 
 Im [künstlichen Vergleich](research.de.md#zwei-gründe-für-denselben-anstieg) führten ein Klangmuster und ein neues Wort zu identischen frühen Stresswerten. Wenn das stärkere Signal einen späteren Anstieg vorhersagte, half die Unterscheidung in allen 32 Läufen. Als der Zusammenhang entfiel, verursachte die alte Zuordnung weiterhin Fehler. Der Beobachter greift nicht in Jakos Reaktionen ein.

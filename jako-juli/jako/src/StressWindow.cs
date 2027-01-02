@@ -13,7 +13,7 @@ namespace Tunek
             public double Baseline,Sound,Word,Both,Care;
             public double Total {get{return Baseline+Sound+Word+Both+Care;}}
         }
-        struct Bucket {internal long At;internal Change Change;}
+        struct Bucket {internal long At;internal Change Change;internal double Peak;}
         readonly Bucket[] samples=new Bucket[60];
         long last=-1;
         internal void Clear(){Array.Clear(samples,0,samples.Length);last=-1;}
@@ -28,6 +28,10 @@ namespace Tunek
             int i=Slot(now);
             if(samples[i].Change.Seconds!=0)return;
             samples[i].Change.Seconds=1;samples[i].Change.Baseline=baseline;
+            // This is the stronger internal alert before multiplication
+            // by the remaining stress range. It is not microphone volume.
+            if(rise>0&&sound!=word&&sound>=0&&sound<=1&&word>=0&&word<=1)
+                samples[i].Peak=Math.Max(sound,word);
             if(sound>word)samples[i].Change.Sound=rise;
             else if(word>sound)samples[i].Change.Word=rise;
             else samples[i].Change.Both=rise;
@@ -35,11 +39,16 @@ namespace Tunek
         internal void Care(double now,double delta){samples[Slot(now)].Change.Care+=delta;}
         // A tie stays unattributed. Reading a missing second must not
         // allocate a slot, move the clock or reuse an earlier bucket.
-        internal double SignedRise(double now){
-            if(!(now>=0&&now<=last&&now==Math.Floor(now)))return 0;
+        Bucket Recorded(double now){
+            if(!(now>=0&&now<=last&&now==Math.Floor(now)))return default(Bucket);
             var sample=samples[(int)((long)now%samples.Length)];
-            return sample.At==now?sample.Change.Sound-sample.Change.Word:0;
+            return sample.At==now?sample:default(Bucket);
         }
+        internal double SignedRise(double now){
+            var sample=Recorded(now).Change;
+            return sample.Sound-sample.Word;
+        }
+        internal double Peak(double now){return Recorded(now).Peak;}
         internal Change Read(double now){
             var value=new Change();
             foreach(var s in samples){

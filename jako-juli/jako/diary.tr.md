@@ -12,6 +12,10 @@ Parmağın küçük bir sinir hücresi grubunda duyarlılığın yalnızca önce
 
 Dal kaymadan yuvarlanırken bile parmağın iki bölgesi farklı zamanlarda sinyal verdi. Farklı şiddetteki basınçlar sinir hücresinin eşiğini farklı anlarda aşabildi. [Hareketli dal hesabı](biology.tr.md#parmağın-hangi-bölgesi-önce-sinyal-verdi) bu gecikmenin tek başına Jako’nun ayağının kaydığını göstermeye yetmediğini ortaya koydu.
 
+## 2 Ocak 2027 · Ses mi gücü mü
+
+Orta güçteki her sinyal yeni bir sözcükten geldiğinde aynı geçmişe iki açıklama da uyuyordu. [Sinyalleri yapay dizilerde ayırdık](research.tr.md#orta-güçteki-sinyal-hep-sözcükten-gelirse). Güç belirleyiciyken benzer düzeyleri karşılaştırmak 32 koşunun tamamında işe yaradı. Kaynak belirleyiciyken eski tahmin 30 koşuda daha iyiydi, bir koşuda sonuçlar eşitti. Panelin yeni sürümü o düzeyde yeterli geçmiş olmadığını belirtiyor.
+
 ## 2 Ocak 2027 · İki kez aynı yükseliş
 
 [Yapay karşılaştırmada](research.tr.md#aynı-yükselişin-iki-kaynağı) bir ses örüntüsü ve yeni bir sözcük ilk ölçümlerde aynı stres artışını oluşturdu. Hangi sinyalin güçlü olduğu sonraki artışı öngörmeye yaradığında, bu ayrımı hatırlamak 32 koşunun tamamında hatayı azalttı. Bağ kaybolduğunda eski ilişki ek hataya yol açtı. Gözlemci Jako’nun tepkilerine karışmıyor.

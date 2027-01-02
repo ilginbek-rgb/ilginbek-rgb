@@ -19,7 +19,7 @@ namespace Tunek
             window.Step(t+2,(.29-x)*.00008,rise,word ? .4 : peak,word ? peak : .4);
             double second=SignalStep(x,peak);
             m.Open(SoundCue,t+.1,weight);
-            m.Sample(t+1,x);m.Sample(t+2,second,window.SignedRise(t+2));
+            m.Sample(t+1,x);m.Sample(t+2,second,window.SignedRise(t+2),window.Peak(t+2));
             var before=m.PendingSignal;
             double third=SignalStep(second,0),fourth=SignalStep(third,0);
             m.Sample(t+3,third);m.Sample(t+4,fourth);
@@ -114,9 +114,9 @@ namespace Tunek
         static void SignalBodyClock(bool word){
             var b=Fresh();var plain=Fresh();
             var m=b.Attention.Sequence.Relief.Course;
-            for(int i=0;i<96;i++){
+            for(int i=0;i<120;i++){
                 double x=.3+.05*(i%3);
-                SignalSequence(m,8*i,x,.74+.1*(i%5)/2,i%2==0,i%2==0,.8);
+                SignalSequence(m,8*i,x,i%4<2 ? .8 : 1,i%2==0,i%2==0,.8);
             }
             foreach(var bird in new[]{b,plain}){
                 bird.Time=1000;bird.Action=Act.Bakiniyor;bird.Trust=.25;
@@ -128,14 +128,16 @@ namespace Tunek
                     scene.Recognized(bird,scene.Begin(bird,"study"),new System.Collections.Generic.List<HeardWord>{Symbol('x')});
                 }else bird.Attention.Hear(bird,new Motif(),bird.Time);
                 Life.Advance(bird,1);
-                if(!(bird.RecentStress.SignedRise(1002)*(word?-1:1)>0))throw new Exception("Missing auditory rise");
+                if(!(bird.RecentStress.SignedRise(1002)*(word?-1:1)>0)||bird.RecentStress.Peak(1002)!=1)
+                    throw new Exception("Missing auditory rise");
                 Life.Advance(bird,3);
             }
             m.Close(SoundCue,1005);
             var prior=m.Trend.Value.Signal;
             var text=CareReading.CourseReport(m,1005);
             if(!prior.HasValue||!prior.Value.Comparable||(prior.Value.WithCue-prior.Value.Start)*(word?1:-1)<=0||
-                !text.Contains("kaynak ayrımı")||text!=CareReading.CourseReport(m,1005)||CareReading.CourseReport(m,1030)!=""||
+                !m.Trend.Value.Peak.HasValue||!m.Trend.Value.Peak.Value.Source.HasValue||
+                !text.Contains("benzer düzeylerle birlikte")||text!=CareReading.CourseReport(m,1005)||CareReading.CourseReport(m,1030)!=""||
                 b.Stress!=plain.Stress||b.Water!=plain.Water||b.Energy!=plain.Energy||b.Seed!=plain.Seed||
                 b.Action!=plain.Action||b.Target!=plain.Target||b.Mind.Intention!=plain.Mind.Intention)
                 throw new Exception("Signal observer changed the body, clock or decisions");
