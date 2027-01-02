@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · X duyulmadan önceki ilk uzun ara
+
+Görüntü değişimini haber verdiğini düşündüğümüz sözcük hep daha uzun bir aradan sonra duyuluyorsa hangisi ipucu? İkisi hep birlikteyken [yeni gözlemci](research.tr.md#sözcük-mü-yoksa-aradaki-süre-mi) katkılarını ayıramadı. Yapay dizilerde aralıkları değiştirince süre belirleyiciyse tahminleri birleştirmek 32 dizinin tamamında işe yaradı. Sözcük belirleyici kaldığındaysa her seferinde eski model daha iyi çıktı. Tahminler Jako’nun kararlarını yönlendirmiyor.
+
 ## 2 Ocak 2027 · Erken biten karşılaşmalar
 
 Yapay dizilerde yalnız uzun karşılaşmaları seçmek, bir ipucunun beklenen doğruluğunu %50’den %90’a çıkardı. [Yeni kısa tahmin](research.tr.md#kısa-karşılaşmalar-ne-öğretebilir) beşinci ölçümü beklemeden, üç ölçümü tamamlanan ve sonucu doğrulanan karşılaşmalardan öğreniyor. 32 dizinin tamamında hata azaldı. Panel kısa ve uzun ölçümleri ayrı gösteriyor. Jako’nun tepkilerine müdahale etmiyor.

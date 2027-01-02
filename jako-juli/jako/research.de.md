@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Das Wort oder die Pause
+
+Auf eine kurze Pause folgt immer X, auf eine lange immer Y. Nach X meldet der Bilddetektor häufig dasselbe Ergebnis wie zuvor, nach Y wechselt es. Beide Wörter kamen schon nach Treffern und nach Fehlschlägen vor. Alle vier Gruppen im [bisherigen Vergleich](#wenn-ein-vertrautes-wort-einen-wechsel-ankündigt) sind besetzt. Was passiert, wenn X zum ersten Mal nach einer langen Pause kommt?
+
+**Der Vergleich.** Der [Beobachter](src/SightIntervals.cs) misst den Abstand zwischen zwei auswertbaren Sprachaufnahmen. Für vorangegangene Treffer und Fehlschläge lernt er getrennt einen linearen Trend im Logarithmus des Abstands. Er rechnet diesen Trend sowohl aus dem Detektorergebnis als auch aus dem Kennzeichen für das aktuelle Wort heraus. Bleibt in einer Gruppe keine Streuung des Wortmerkmals übrig, lässt sich die zusätzliche Wechselwirkung nicht schätzen. Die [Anzeige](src/CareReading.cs) zählt die auswertbaren Vergleiche getrennt. Nichtlineare Zusammenhänge können unentdeckt bleiben.
+
+Die [Prognosen](src/SightContinuity.cs) gehen vom selben Kontext und derselben Bildfolge aus. Das bisherige Modell ergänzt die Wechselwirkung zwischen Wort und vorigem Ergebnis. Das Zeitmodell ergänzt den Abstand. Die nächste Spalte ergänzt das Zeitmodell um die verbleibende Wechselwirkung. Die Mischung gewichtet die bisherige und diese letzte Prognose nach ihren früheren Fehlern. Der Logarithmus des Gewichtsverhältnisses zugunsten der letzten Prognose ist die doppelte abgezinste Summe der quadratischen Fehlerdifferenzen (alt minus neu). Das Gewicht halbiert sich nach 32 abgeschlossenen Übergängen. Das Modell lernt auch in der zweiten Hälfte nach jeder Prognose weiter.
+
+**[Künstliche Folgen](tests/SightIntervalStudy.cs).** In jedem Paar steht neben X oder Y ein neues Wort. Nach 160 Paaren wechselt das vertraute Wort für weitere 160 Paare vom ersten auf den zweiten Platz. Die ersten drei Zeilen beginnen mit X nach 12 Sekunden und Y nach 48. In Zeile zwei und drei variieren die Abstände danach unabhängig vom Wort, in den übrigen vier von Anfang an. Die Wiederholungswahrscheinlichkeit liegt je nach Bedingung für X oder einen kurzen Abstand bei 80 %, für Y oder einen langen bei 20 %. Wenn beides zählt, gilt der Mittelwert. Pro Zeile stehen 5.120 Prognosen aus der zweiten Hälfte von 32 Durchläufen. Kleinere mittlere quadratische Fehler sind besser.
+
+| Muster | Bisher | Zeit | Zeit mit Wechselwirkung | Mischung |
+|---|---:|---:|---:|---:|
+| Immer gekoppelt | 0,18501 | 0,18510 | 0,18510 | 0,18482 |
+| Getrennt, Zeit zählt | 0,25943 | 0,17787 | 0,17794 | 0,18040 |
+| Getrennt, Wort zählt | 0,18501 | 0,24896 | 0,19969 | 0,18769 |
+| Durchgehend Zeit | 0,25599 | 0,17624 | 0,17632 | 0,17650 |
+| Durchgehend Wort | 0,18501 | 0,24457 | 0,18599 | 0,18527 |
+| Durchgehend beides | 0,24553 | 0,24400 | 0,23369 | 0,23568 |
+| Unabhängige Ergebnisse | 0,25607 | 0,25610 | 0,25613 | 0,25608 |
+
+Bei fester Kopplung ließ sich der Wortbeitrag in **0 von 5.120** Fällen trennen. Als nach der Trennung der Abstand entscheidend war, schnitt die Mischung in allen 32 Durchläufen besser ab als das bisherige Modell. Blieb das Wort entscheidend, gelang das in keinem Durchlauf. Dann sank der Mehrfehler von 0,01714 in den ersten 16 Paaren auf 0,00053 in den letzten 80. Nach Vertauschen der Wörter bei gleicher Position, gleichem Abstand und gleichem aktuellem Ergebnis änderte die zusätzliche Wechselwirkung den mittleren Fehler in jeder Zeile um weniger als 0,0003. [Unabhängige Matrixrechnungen](tests/SightIntervalChecks.cs) prüfen die laufende Schätzung. Die neuen Werte gelten nur für diese Sitzung und steuern keine Handlung.
+
+**Grenzen.** [Pepperberg (1988)](https://pubmed.ncbi.nlm.nih.gov/16812572/) prüfte Alex’ Urteile über Gleichheit und Unterschiede an neuen Objektpaaren. Davon übernehmen wir die Idee, die Paarungen zu wechseln. Bei [Tauben](https://pubmed.ncbi.nlm.nih.gov/6842137/) stieg die Genauigkeit bei längeren Pausen, während der Zusammenhang aufeinanderfolgender Entscheidungen keine messbare Abhängigkeit von der Pausenlänge zeigte. Zeiten, Wahrscheinlichkeiten und Gewichte sind Modellannahmen. Ein vorhergesagtes Detektorsignal belegt kein Wortverständnis.
+
 ## Was kurze Begegnungen zeigen
 
 Bei den Stresswerten 0,50, 0,56, 0,50, 0,44 und 0,50 ergibt die [Auswertung aller fünf Werte](#was-zwischen-zwei-gleichen-stresswerten-geschah) null. In den ersten drei Messungen liegt der mittlere Wert um 0,06 über dem Mittel der Randwerte. Diesen Anstieg können wir auch beobachten, wenn die Begegnung nach der dritten Messung endet.

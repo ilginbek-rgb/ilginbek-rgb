@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A word or a pause
+
+Suppose X always follows a short pause and Y a long one. The visual detector tends to repeat its last result after X and switch after Y. Both words have followed both detections and misses. All four cells in the [earlier comparison](#when-a-familiar-word-predicts-a-change) are full. What happens when X follows a long pause for the first time?
+
+**The comparison.** The [observer](src/SightIntervals.cs) measures the time between eligible speech captures. It learns a linear trend in log time separately after a detection and a miss. For each group it removes this trend from both the detector outcome and the indicator for the current word. If either group has no word variation left, the extra interaction cannot be estimated. The [panel](src/CareReading.cs) counts windows with an estimable contrast separately. This check can miss nonlinear confounding.
+
+The [forecasts](src/SightContinuity.cs) start from the same context and detector history. The old model adds the interaction of word and previous result. The time model adds the interval correction instead. The next column adds the remaining interaction to the time model. The blend weights the old and this last forecast by past performance. Its log odds for the latter are twice the discounted sum of old minus new squared errors. Evidence halves every 32 completed transitions. Forecasts precede scoring and keep learning in the second half.
+
+**[Synthetic sequences](tests/SightIntervalStudy.cs).** In every pair X or Y has a new companion. After 160 pairs the familiar word moves from first to second position for 160 more. The first three rows start with X after 12 seconds and Y after 48. In rows two and three, timing then varies independently of the word. In the remaining rows they vary independently throughout. The chance of repeating a result is 80% for X or a short gap and 20% for Y or a long gap, according to which cue applies. The joint condition averages the two chances. Each row gives the mean squared error for 5,120 second-half forecasts across 32 runs. Lower is better.
+
+| Pattern | Old | Time | Time plus interaction | Blend |
+|---|---:|---:|---:|---:|
+| Always paired | 0.18501 | 0.18510 | 0.18510 | 0.18482 |
+| Split, time predicts | 0.25943 | 0.17787 | 0.17794 | 0.18040 |
+| Split, word predicts | 0.18501 | 0.24896 | 0.19969 | 0.18769 |
+| Time throughout | 0.25599 | 0.17624 | 0.17632 | 0.17650 |
+| Word throughout | 0.18501 | 0.24457 | 0.18599 | 0.18527 |
+| Both throughout | 0.24553 | 0.24400 | 0.23369 | 0.23568 |
+| Independent outcomes | 0.25607 | 0.25610 | 0.25613 | 0.25608 |
+
+With perfect pairing the observer found **0 of 5,120** independent word contrasts. After the split the blend beat the old model in all 32 runs when timing predicted repetition and in none when the word did. In that second case the excess error fell from 0.01714 over the first 16 pairs to 0.00053 over the last 80. After shuffling words within position, interval and current outcome, the extra interaction changed mean error by less than 0.0003 in every row. [Independent matrix fits](tests/SightIntervalChecks.cs) check the online calculation. The added estimates stay in the session and never select an action.
+
+**Evidence limits.** [Pepperberg (1988)](https://pubmed.ncbi.nlm.nih.gov/16812572/) tested Alex’s same and different judgments with new object pairs. We borrow the idea of varying the pairing. In [pigeons](https://pubmed.ncbi.nlm.nih.gov/6842137/), longer intervals improved accuracy while the association between successive choices showed no detectable dependence on interval length. Our timings, probabilities and weights are engineering choices. Predicting a detector reading cannot establish word comprehension.
+
 ## What short encounters can teach
 
 Imagine stress readings of 0.50, 0.56, 0.50, 0.44 and 0.50. The [five-reading score](#what-happened-between-two-equal-stress-readings) is zero. The first three readings show a rise of 0.06 above the mean of their endpoints. We can also observe that rise when the encounter ends after the third reading.

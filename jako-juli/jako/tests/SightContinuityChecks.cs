@@ -72,7 +72,13 @@ namespace Tunek
             frame[a]=0;
             pool.Observe(three,frame,ReceptiveMemory.Camera,hidden);
             var report=pool.Solo.Continuity;
-            if(report.Windows!=2||report.Classes!=3||report.Matched!=0||
+            if(report.Windows!=2||report.Classes!=3||report.Matched!=0||report.Distinct!=0||
+                !NearToe(report.Timed,(PairedSight.Loss(ta.Timed,true)+PairedSight.Loss(tz.Timed,false))*.25+
+                    PairedSight.Loss(zb.Timed,false)*.5)||
+                !NearToe(report.Separated,(PairedSight.Loss(ta.Separated,true)+PairedSight.Loss(tz.Separated,false))*.25+
+                    PairedSight.Loss(zb.Separated,false)*.5)||
+                !NearToe(report.Combined,(PairedSight.Loss(ta.Combined,true)+PairedSight.Loss(tz.Combined,false))*.25+
+                    PairedSight.Loss(zb.Combined,false)*.5)||
                 !NearToe(report.Related,(PairedSight.Loss(ta.Related,true)+PairedSight.Loss(tz.Related,false))*.25+
                     PairedSight.Loss(zb.Related,false)*.5)||
                 !NearToe(report.Context,(PairedSight.Loss(ta.Context,true)+PairedSight.Loss(tz.Context,false))*.25+

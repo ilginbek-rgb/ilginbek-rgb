@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The first long pause before X
+
+What if the word that seemed to predict a visual change always came after a longer pause? The [new observer](research.md#a-word-or-a-pause) found no way to separate them while they always occurred together. When we varied the pauses in synthetic sequences, combining forecasts helped in all 32 runs driven by timing. When the word remained the clue, the older prediction won every time. Neither estimate directs Jako.
+
 ## 2 January 2027 · The encounters that ended early
 
 A chance cue had an expected accuracy of 90% in the longer encounters because of which encounters lasted. The [new short forecast](research.md#what-short-encounters-can-teach) learns from three confirmed readings without needing a fifth. It reduced that error in all 32 synthetic runs. The panel keeps early and later readings separate. Neither forecast chooses a response.

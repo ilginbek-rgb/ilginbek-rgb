@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sözcük mü yoksa aradaki süre mi
+
+Kısa bir aradan sonra hep X, uzun bir aradan sonra hep Y duyulduğunu düşünelim. Görsel algılayıcı X’ten sonra çoğunlukla önceki sonucu tekrarlıyor, Y’den sonra sonuç değişiyor. İki sözcük de hem olumlu hem olumsuz algı sonuçlarından sonra duyulmuş. [Önceki karşılaştırmanın](#tanıdık-bir-sözcük-değişimi-haber-verdiğinde) dört grubu da dolu. Peki ilk kez uzun bir aradan sonra X duyulursa ne olur?
+
+**Karşılaştırma.** [Gözlemci](src/SightIntervals.cs), değerlendirmeye giren iki konuşmanın algılandığı anlar arasındaki süreyi ölçüyor. Önceki görsel sonuç olumluysa ve olumsuzsa ayrı ayrı, sürenin logaritmasıyla doğrusal değişimi öğreniyor. Bu değişimi hem algılayıcı sonucundan hem o sözcüğün duyulup duyulmadığını gösteren değerden çıkarıyor. İki gruptan birinde bile sözcükler arasında fark kalmazsa ek etkileşim hesaplanamıyor. [Panel](src/CareReading.cs) hesaplanabilen çiftleri ayrıca sayıyor. Doğrusal olmayan ilişkiler gözden kaçabilir.
+
+[Tahminlerin](src/SightContinuity.cs) başlangıç noktası aynı bağlam ve algı geçmişi. Eski model sözcük ile önceki sonucun etkileşimini, süre modeli aradaki zamanın katkısını ekliyor. Sonraki sütunda süre modeline geriye kalan etkileşim de ekleniyor. Birleşim, eski tahmin ile bu son tahmini geçmiş hatalarına göre ağırlıklandırıyor. Son tahminin ağırlığının eskiye oranının doğal logaritması, kare hatalar arasındaki farkın (eski eksi yeni) zamanla ağırlığı azalan toplamının iki katı. Her 32 tamamlanmış geçişte geçmişin ağırlığı yarıya iniyor. İkinci yarıda da her tahmin sonuçtan önce yapılıyor ve öğrenme sürüyor.
+
+**[Yapay diziler](tests/SightIntervalStudy.cs).** Her çiftte X veya Y’nin yanına yeni bir sözcük geliyor. İlk 160 çiftten sonra tanıdık sözcük 160 çift boyunca ikinci sıraya geçiyor. İlk üç satırda başlangıçta X hep 12, Y hep 48 saniye sonra geliyor. İkinci ve üçüncü satırda bundan sonra, son dört satırda ise baştan itibaren süre sözcükten bağımsız değişiyor. Geçerli ipucuna göre tekrar olasılığı X veya kısa süre için %80, Y veya uzun süre için %20. İkisi birlikte etkiliyse olasılıkların ortalaması kullanılıyor. Her satır 32 dizinin ikinci yarısındaki 5.120 tahminin ortalama kare hatasını gösteriyor. Küçük değer daha iyi.
+
+| Örüntü | Eski | Süre | Süre ve etkileşim | Birleşim |
+|---|---:|---:|---:|---:|
+| Hep eşleşiyor | 0,18501 | 0,18510 | 0,18510 | 0,18482 |
+| Ayrılınca süre etkili | 0,25943 | 0,17787 | 0,17794 | 0,18040 |
+| Ayrılınca sözcük etkili | 0,18501 | 0,24896 | 0,19969 | 0,18769 |
+| Baştan beri süre | 0,25599 | 0,17624 | 0,17632 | 0,17650 |
+| Baştan beri sözcük | 0,18501 | 0,24457 | 0,18599 | 0,18527 |
+| Baştan beri ikisi | 0,24553 | 0,24400 | 0,23369 | 0,23568 |
+| Bağımsız sonuçlar | 0,25607 | 0,25610 | 0,25613 | 0,25608 |
+
+Süre ve sözcük hep eşleştiğinde **5.120 karşılaştırmanın hiçbirinde** sözcüğün ek katkısını ayırmak mümkün olmadı. Ayrışmadan sonra süre belirleyiciyse birleşim 32 dizinin tamamında eski modelden daha az hata yaptı. Sözcük belirleyiciyse hiçbirinde eski modeli geçemedi. Bu durumda ek hata ilk 16 çiftte 0,01714 iken son 80 çiftte 0,00053’e indi. Konumu, süreyi ve o anki algı sonucunu koruyarak sözcükleri karıştırınca ek etkileşim her satırda ortalama hatayı 0,0003’ten az değiştirdi. [Bağımsız matris hesapları](tests/SightIntervalChecks.cs) adım adım yapılan hesabı doğruluyor. Yeni değerler yalnızca oturum boyunca tutuluyor ve davranış seçimine katılmıyor.
+
+**Kanıtın sınırı.** [Pepperberg (1988)](https://pubmed.ncbi.nlm.nih.gov/16812572/) Alex’in benzerlik ve farklılık değerlendirmelerini yeni nesne çiftleriyle inceledi. Burada eşleşmeleri değiştirme fikrinden yararlandık. [Güvercinlerde](https://pubmed.ncbi.nlm.nih.gov/6842137/) denemeler arasındaki süre uzadığında doğruluk arttı. Ardışık seçimler arasındaki ilişkinin gücünde süreye bağlı bir değişim saptanmadı. Buradaki süreler, olasılıklar ve ağırlıklar model varsayımları. Algılayıcı sonucunu tahmin etmek, sözcüğün anlaşıldığını göstermiyor.
+
 ## Kısa karşılaşmalar ne öğretebilir
 
 Stres değerlerinin 0,50, 0,56, 0,50, 0,44 ve 0,50 olduğunu düşünelim. [Beş ölçümlük hesap](#aynı-stres-düzeyine-dönerken) sıfır veriyor. İlk üç ölçümde ise orta değer iki ucun ortalamasından 0,06 yüksek. Karşılaşma üçüncü ölçümden sonra bitse bile bu yükselişi görebiliyoruz.

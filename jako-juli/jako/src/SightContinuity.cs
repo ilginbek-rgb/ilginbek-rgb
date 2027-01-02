@@ -3,18 +3,20 @@ namespace Tunek
     // One session-local observer per detector. Order is over eligible
     // pair windows, irrespective of the familiar word or its position.
     // Only the most recent window can supply the next predecessor.
-    internal sealed class SightContinuity
+    internal sealed partial class SightContinuity
     {
         static readonly double Keep=PairedSight.ScoreWeight(1);
         struct Row {
             internal double Hits,Mass;
+            internal Intervals Time;
             internal Row Scale(double weight){
-                return new Row{Hits=Hits*weight,Mass=Mass*weight};
+                var r=this;
+                r.Hits*=weight;r.Mass*=weight;r.Time.Fade(weight);
+                return r;
             }
-            internal Row Without(Row part){
-                return new Row{Hits=Hits-part.Hits,Mass=Mass-part.Mass};
-            }
-            internal void Update(bool include,bool hit){
+            internal void Update(bool include,bool hit,double gap){
+                Time.Fade(Keep);
+                if(include)Time.Add(Keep*Mass,Keep*Hits,gap,hit);
                 Hits=Keep*Hits+(include&&hit?1:0);
                 Mass=Keep*Mass+(include?1:0);
             }
@@ -28,16 +30,18 @@ namespace Tunek
             Row afterHit,afterMiss;
             internal Binding(int camera){this.camera=camera;}
             internal bool Current(int series){return camera==series;}
-            internal void Add(long step,bool previous,bool hit){
+            internal void Add(long step,bool previous,bool hit,double gap){
                 double weight=PairedSight.ScoreWeight(step-updated-1);
                 afterHit=afterHit.Scale(weight);afterMiss=afterMiss.Scale(weight);
-                afterHit.Update(previous,hit);afterMiss.Update(!previous,hit);
+                afterHit.Update(previous,hit,gap);afterMiss.Update(!previous,hit,gap);
                 updated=step;
             }
-            internal double? Difference(SightContinuity stream,bool previous){
-                if(!Current(stream.series))return null;
+            internal void Compare(SightContinuity stream,bool previous,ref Trial t){
+                if(!Current(stream.series))return;
                 double weight=PairedSight.ScoreWeight(stream.completed-updated);
-                return Contrast(afterHit.Scale(weight),afterMiss.Scale(weight),stream.afterHit,stream.afterMiss,previous);
+                var yes=afterHit.Scale(weight);var no=afterMiss.Scale(weight);
+                t.Difference=Contrast(yes,no,stream.afterHit,stream.afterMiss,previous);
+                t.SeparateWord=Separate(yes,no,stream.afterHit,stream.afterMiss,previous,t.LogGap);
             }
         }
         // The four cells cross this word vs others with previous hit vs
@@ -46,12 +50,12 @@ namespace Tunek
         // cell mass. Penalize the squared difference of the two slopes
         // with unit weight. No contrast is identifiable from three cells.
         static double? Contrast(Row yes,Row no,Row allYes,Row allNo,bool previous){
-            var otherYes=allYes.Without(yes);var otherNo=allNo.Without(no);
+            double otherYes=allYes.Mass-yes.Mass,otherNo=allNo.Mass-no.Mass;
             const double floor=1e-8;
-            if(yes.Mass<floor||no.Mass<floor||otherYes.Mass<floor||otherNo.Mass<floor)return null;
+            if(yes.Mass<floor||no.Mass<floor||otherYes<floor||otherNo<floor)return null;
             double slope=yes.Hits/yes.Mass-no.Hits/no.Mass;
-            double other=otherYes.Hits/otherYes.Mass-otherNo.Hits/otherNo.Mass;
-            double sum=1/yes.Mass+1/no.Mass+1/otherYes.Mass+1/otherNo.Mass;
+            double other=(allYes.Hits-yes.Hits)/otherYes-(allNo.Hits-no.Hits)/otherNo;
+            double sum=1/yes.Mass+1/no.Mass+1/otherYes+1/otherNo;
             double cell=previous?1/yes.Mass:-1/no.Mass;
             return (slope-other)*cell/(sum*(1+sum));
         }
@@ -69,6 +73,8 @@ namespace Tunek
             internal double Context,Rate,Conditional,Adjusted;
             internal double? Difference;
             internal double Related;
+            internal double LogGap,IntervalCorrection,Timed,Separated,Combined;
+            internal double? SeparateWord;
         }
         internal static Trial? Freeze(ref SightContinuity[] models,int cue,int camera,double at,double context,
                                       Binding word=null){
@@ -79,6 +85,11 @@ namespace Tunek
             if(m==null||m.series<camera)models[index]=m=new SightContinuity(camera);
             if(m.series!=camera||at<=m.latest)return null;
             var t=new Trial{Previous=m.result,Context=context};
+            if(t.Previous.HasValue){
+                double gap=at-m.latest;
+                if(!SensoryTrace.Finite(gap))return null;
+                t.LogGap=System.Math.Log(gap);
+            }
             m.latest=at;m.result=null;
             // Decoding consumes the predecessor even when the new result
             // never arrives. A late outcome cannot fill this slot later.
@@ -91,11 +102,15 @@ namespace Tunek
             // competes to explain residual error in the word forecast.
             double gain=Life.Unit(m.cross/(1+m.energy));
             t.Adjusted=Life.Unit(context+gain*(t.Conditional-t.Rate));
-            if(word!=null)t.Difference=word.Difference(m,t.Previous.Value);
+            if(word!=null)word.Compare(m,t.Previous.Value,ref t);
             // Share only the reliability of this correction across words.
             // The contrast itself can have either sign for a given word.
             double share=Life.Unit(m.relationCross/(1+m.relationEnergy));
             t.Related=Life.Unit(t.Adjusted+share*t.Difference.GetValueOrDefault());
+            t.IntervalCorrection=row.Time.Correction(t.LogGap);
+            t.Timed=m.intervalGain.Apply(t.Adjusted,t.IntervalCorrection);
+            t.Separated=m.separatedGain.Apply(t.Timed,t.SeparateWord.GetValueOrDefault());
+            t.Combined=m.Combine(t.Related,t.Separated);
             return t;
         }
 
@@ -105,12 +120,12 @@ namespace Tunek
             if(camera!=m.series||at!=m.latest||m.result.HasValue)return;
             m.result=hit;
             if(!t.Previous.HasValue)return;
-            m.afterHit.Update(t.Previous.Value,hit);
-            m.afterMiss.Update(!t.Previous.Value,hit);
+            m.afterHit.Update(t.Previous.Value,hit,t.LogGap);
+            m.afterMiss.Update(!t.Previous.Value,hit,t.LogGap);
             m.completed++;
             if(word!=null){
                 if(word.Binding==null||!word.Binding.Current(camera))word.Binding=new Binding(camera);
-                word.Binding.Add(m.completed,t.Previous.Value,hit);
+                word.Binding.Add(m.completed,t.Previous.Value,hit,t.LogGap);
             }
             double x=t.Conditional-t.Rate,y=(hit?1:0)-t.Context;
             m.cross=Keep*m.cross+x*y;
@@ -118,6 +133,9 @@ namespace Tunek
             double delta=t.Difference.GetValueOrDefault();
             m.relationCross=Keep*m.relationCross+delta*((hit?1:0)-t.Adjusted);
             m.relationEnergy=Keep*m.relationEnergy+delta*delta;
+            m.intervalGain.Add(t.IntervalCorrection,t.Adjusted,hit);
+            m.separatedGain.Add(t.SeparateWord.GetValueOrDefault(),t.Timed,hit);
+            m.Compare(t.Related,t.Separated,hit);
         }
 
         // Every speech window has unit weight in the report, regardless
@@ -127,6 +145,8 @@ namespace Tunek
             internal double Context,Rate,Conditional,Adjusted;
             internal long Matched;
             internal double Related;
+            internal long Distinct;
+            internal double Timed,Separated,Combined;
             internal void Include(Trial t,bool hit){
                 if(!t.Previous.HasValue)return;
                 Classes++;
@@ -136,6 +156,10 @@ namespace Tunek
                 Adjusted+=PairedSight.Loss(t.Adjusted,hit);
                 Related+=PairedSight.Loss(t.Related,hit);
                 if(t.Difference.HasValue)Matched=1;
+                Timed+=PairedSight.Loss(t.Timed,hit);
+                Separated+=PairedSight.Loss(t.Separated,hit);
+                Combined+=PairedSight.Loss(t.Combined,hit);
+                if(t.SeparateWord.HasValue)Distinct=1;
             }
             internal void AddWindow(Summary window){
                 if(window.Classes==0)return;
@@ -146,6 +170,10 @@ namespace Tunek
                 Adjusted+=(window.Adjusted/window.Classes-Adjusted)/Windows;
                 Related+=(window.Related/window.Classes-Related)/Windows;
                 Matched+=window.Matched;
+                Timed+=(window.Timed/window.Classes-Timed)/Windows;
+                Separated+=(window.Separated/window.Classes-Separated)/Windows;
+                Combined+=(window.Combined/window.Classes-Combined)/Windows;
+                Distinct+=window.Distinct;
             }
         }
     }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die erste lange Pause vor X
+
+Was, wenn das Wort, das einen Bildwechsel ankündigte, immer nach einer längeren Pause kam? Solange beides zusammenfiel, konnte der [neue Beobachter](research.de.md#das-wort-oder-die-pause) die Beiträge nicht trennen. Als wir die Pausen in künstlichen Folgen variierten, half die Mischung in allen 32 Durchläufen, in denen die Zeit entscheidend war. Blieb das Wort der Hinweis, gewann jedes Mal das bisherige Modell. Die Prognosen steuern Jako nicht.
+
 ## 2. Januar 2027 · Die Begegnungen mit frühem Ende
 
 Ein Hinweis mit 50 % Trefferwahrscheinlichkeit kam in der Auswahl langer Begegnungen rechnerisch auf 90 %. Die [neue kurze Prognose](research.de.md#was-kurze-begegnungen-zeigen) lernt aus drei bestätigten Messungen und benötigt keine fünfte. In allen 32 simulierten Läufen sank dadurch der Fehler. Die Anzeige trennt die Zeitfenster. Beide Prognosen lassen die Reaktion offen.
