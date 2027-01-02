@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wie sich die Last zusammensetzt
+
+Hinter gleicher Gesamtlast können verschiedene Bedürfnisse stehen. Bei [192 künstlichen Paaren](research.de.md#gleiche-belastung-bei-unterschiedlichen-bedürfnissen) mit neuen Kombinationen gab das bisherige Modell beiden Varianten stets denselben Wert. Das neue Sitzungsgedächtnis ordnete 190 Paare richtig. Als der Zusammenhang verschwand, vertraute es der Aufteilung zu lange. Die Prognose dient nur der Anzeige.
+
 ## 2. Januar 2027 · Gleiche Impulse und unterschiedliche Wärme
 
 In [181 von 512 simulierten Landungspaaren](biology.de.md#wärme-beim-gleiten-einer-zehe) änderte allein die Geschwindigkeit entlang der Oberfläche die Wärmebilanz, obwohl in jeder Millisekunde dieselben Signalsummen eingingen. Wir nahmen an, dass ein Viertel der Gleitverluste in den Fuß gelangt. Der tatsächliche Anteil ist unbekannt. Laufende Sitzung und Flugsteuerung blieben unverändert.

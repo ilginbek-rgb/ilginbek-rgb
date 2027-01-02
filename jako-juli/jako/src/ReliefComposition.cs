@@ -1,0 +1,101 @@
+using System;
+
+namespace Tunek
+{
+    internal sealed partial class ReliefHistory
+    {
+        internal struct MixForecast {
+            internal double Baseline,Candidate,Share,Combined;
+            internal bool Comparable;
+            internal double BaseError,CombinedError;
+        }
+
+        // A per-cue comparison in this session only. A high total load
+        // does not say which of the six drives contributed most of it.
+        // Remove the part of their distribution explained by the total
+        // and previous relief before fitting the remaining differences.
+        sealed class Composition {
+            const int First=5,Result=First+6,N=Result+1;
+            readonly double[] mean=new double[N],delta=new double[N];
+            readonly double[,] moments=new double[N,N],work=new double[N,N];
+            const double ScoreKeep=.85;
+            double mass,squares,cross,power,baseLoss,combinedLoss;
+
+            internal static double[] Capture(double[] drives,double load,double previous){
+                var row=new double[N];
+                row[0]=load;row[1]=previous;
+                row[2]=load*load;row[3]=previous*previous;row[4]=load*previous;
+                for(int i=0;i<6;i++)row[First+i]=drives[i]*drives[i]-load/6;
+                return row;
+            }
+            // Eliminate a single predictor from every remaining column
+            // and the new point. Only the upper triangle is maintained.
+            void Remove(int i,double pivot){
+                for(int j=i+1;j<=Result;j++){
+                    double ratio=work[i,j]/pivot;
+                    if(j<Result)delta[j]-=ratio*delta[i];
+                    for(int k=j;k<=Result;k++)work[j,k]-=ratio*work[i,k];
+                }
+            }
+            internal MixForecast? Predict(double[] row,double baseline){
+                Array.Copy(moments,work,work.Length);
+                for(int i=0;i<Result;i++)delta[i]=row[i]-mean[i];
+                for(int i=0;i<First;i++){
+                    if(work[i,i]>1e-14)Remove(i,work[i,i]);
+                    else if(Math.Abs(delta[i])>1e-6)return null;
+                }
+                // A fixed split, even one that varies quadratically with
+                // the starting conditions, cannot establish a contribution.
+                double variation=0;
+                for(int i=First;i<Result;i++)variation+=work[i,i];
+                if(variation<=1e-12)return null;
+                double change=0,distance=0;
+                for(int i=First;i<Result;i++){
+                    double pivot=work[i,i]+Ridge;
+                    double coefficient=delta[i]/pivot;
+                    change+=coefficient*work[i,Result];
+                    distance+=coefficient*delta[i];
+                    Remove(i,pivot);
+                }
+                if(!(distance>=0&&distance<=25))return null;
+
+                // Both estimates have the same physical bounds. The six
+                // final squared drives can sum to anything from 0 to 6.
+                double low=Math.Tanh(row[0]-6),high=Math.Tanh(row[0]);
+                double start=Math.Max(low,Math.Min(high,baseline));
+                double next=Math.Max(low,Math.Min(high,start+change));
+                bool ready=mass>=1&&squares>0&&mass*mass>=6*squares;
+                // Minimise past paired squared error with a linear cost
+                // for a positive share. The cost scales with baseline
+                // error and falls with the effective number of pairs.
+                double share=ready&&power>1e-16*mass?
+                    Life.Unit((cross-2*baseLoss*squares/(mass*mass))/power):0;
+                return new MixForecast{Baseline=start,Candidate=next,Share=share,
+                    Combined=start+share*(next-start),Comparable=ready,
+                    BaseError=ready?Math.Sqrt(baseLoss/mass):0,
+                    CombinedError=ready?Math.Sqrt(combinedLoss/mass):0};
+            }
+            internal void Add(double[] row,double value,double rate,double weight,MixForecast? before){
+                // First score the frozen estimates. Unsupported cases age
+                // the paired scores without inventing a comparison.
+                mass*=ScoreKeep;squares*=ScoreKeep*ScoreKeep;
+                cross*=ScoreKeep;power*=ScoreKeep;
+                baseLoss*=ScoreKeep;combinedLoss*=ScoreKeep;
+                if(before.HasValue){
+                    var p=before.Value;
+                    double x=p.Candidate-p.Baseline,y=value-p.Baseline,e=value-p.Combined;
+                    mass+=weight;squares+=weight*weight;
+                    cross+=weight*x*y;power+=weight*x*x;
+                    baseLoss+=weight*y*y;combinedLoss+=weight*e*e;
+                }
+                row[Result]=value;
+                for(int i=0;i<N;i++){
+                    double d=row[i]-mean[i];
+                    for(int j=i;j<N;j++)
+                        moments[i,j]+=rate*((1-rate)*d*(row[j]-mean[j])-moments[i,j]);
+                    mean[i]+=rate*d;
+                }
+            }
+        }
+    }
+}

@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı yük farklı ihtiyaçlar
+
+Az suyla geçen sakin bir öğleden sonra ile yorucu bir uçuş, modelde aynı toplam yükü bırakabilir. İki durumda da aynı sesin ardından aynı rahatlamayı mı bekleriz? Yeni [oturum belleği](src/ReliefComposition.cs), toplamı oluşturan altı payın ek bilgi verip vermediğini öğreniyor. Bu bilgiye verdiği ağırlık sıfıra kadar inebiliyor.
+
+**[İlk kez görülen birleşim](tests/ReliefCompositionStudy.cs)**
+
+Altı ihtiyacın karelerini üç çiftte topladık. İlk 192 yapay karşılaşmada her seferinde yalnız bir çiftin içindeki eşit dağılım değişti. Sonra ilk kez iki çift birlikte değişti. Aynı geçmişin iki kopyasına toplamı ve önceki sonucu aynı kalan zıt dağılımlar verdik. İki tahmini de yeni sonuçlar görülmeden sabitledik.
+
+Model **192 çiftin 190’ında** hangi sonucun daha büyük olacağını doğru sıraladı. 186 çiftte iki tahminin ortalama karesel hatası azaldı. Eski model her çiftte iki örneğe aynı değeri vermişti. Ortalama karesel hata 0,005760’tan 0,000533’e düştü. Tahminlere dokunmadan **sonuçların yerini değiştirince** hata 0,017635’e çıktı. Öğrenme örneklerinde rastgele gürültü vardı. İlk karşılaştırmada örnekleri üreten ilişkiyi yeni gürültü eklemeden kullandık.
+
+**[İlişki değişirse](tests/ReliefCompositionStudy.cs)**
+
+Her satırda 64 yeni dizi var. Her dizide 192 ilk karşılaşmayı 128 yeni karşılaşma izliyor. Sonraki karşılaşmalar boyunca öğrenme sürüyor. Kanıt yetmediğinde eski tahmine dönülen örnekler de hesaba dahil. Tabloda küçük ortalama karesel hata daha iyi.
+
+| Sonraki karşılaşmalar | Önceki model | Tam düzeltme | Öğrenilen ağırlıkla |
+|---|---:|---:|---:|
+| İlişki sabit | 0,019927 | 0,005844 | 0,006843 |
+| Yeni birleşimler | 0,015028 | 0,005679 | 0,006551 |
+| İlişki tersine döndü | 0,019670 | 0,013679 | 0,012214 |
+| İlişki kayboldu | 0,004969 | 0,007156 | 0,005181 |
+| Başından beri bağımsız | 0,004902 | 0,005137 | 0,004901 |
+
+İlişki tersine döndüğünde öğrenilen ağırlık ilk 16 karşılaşmada hatayı önceki modele göre 0,003696 artırdı. İlişki kaybolduğunda ise 64 dizinin yalnız 5’inde önceki modelden daha iyi sonuç verdi. O evrede dağılımın ortalama ağırlığı 0,059’a düştü.
+
+**[Panel neyi karşılaştırıyor](src/CareReading.cs)**
+
+[Rahatlama](src/ReliefHistory.cs), ihtiyaçların kareleri toplamındaki azalmanın hiperbolik tanjantı. Her duyum kanalı ayrı öğreniyor. Başlangıç yükünün ve önceki rahatlamanın doğrusal ve karesel etkileriyle ikisinin çarpımını ayırıyoruz. Kalan farkları 0,0001 ceza katsayısıyla düzenlileştirilmiş doğrusal regresyonla inceliyoruz. Paylar sabit olduğunda veya yalnızca toplam yükün karesel bir fonksiyonuyla belirlendiğinde ek karşılaştırma çıkmadı. Düzenlileştirilmiş uzaklığın karesi 25’i aştığında da karşılaştırma yapılmıyor.
+
+Her uygun güncellemede önceki ağırlığın tahmin hesabında %97’si, hata karşılaştırmasında %85’i kalıyor. Altı etkin tahmin çiftinden sonra model sıfır ile bir arasında bir ağırlık seçiyor. Ortalama karesel hataya bir ceza ekleyip toplamı en aza indiriyor. Ceza, ağırlıkla temel hatanın çarpımının dört katının etkin örnek sayısına bölünmesiyle hesaplanıyor. Her iki tahmin de mümkün olan rahatlama aralığıyla sınırlı. Bu sayılar ön denemelere dayanan tasarım tercihleri. Panel, sonuçtan önce sabitlenen tahmini ve geçmiş hataların karelerinin ortalamasının karekökünü gösteriyor. [Bağımsız hesap](tests/ReliefCompositionChecks.cs) 437 tahminde 4 × 10⁻¹⁴’ten küçük fark verdi. [4 ve 40 Hz tekrarlarında](tests/ReliefHistoryChecks.cs) puanlar ve kalıcı kayıt aynı kaldı.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex’le çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni birleşimleri sınamamıza esin verdi. [Pompilio ve Kacelnik](https://doi.org/10.1016/j.anbehav.2004.12.009) sığırcıklarda öğrenme sırasındaki açlığı inceledi. Bu çalışmalar modelin katsayılarını veya öznel bir rahatlama hissini doğrulamıyor. Karşılaştırma kararları etkilemiyor. Çalışan oturuma dokunulmadı.
+
 ## Köşeler renk değiştirince
 
 [D çiftinde](colour-centres.svg) köşeler ve merkez, kalan bölümlerle renk değiştiriyor. Renklerin kapladığı alan, ağırlık merkezleri ve ikinci momentleri aynı kalıyor. Model artık doygun kırmızı ve mavide [iki deseni ayrı ayrı öğrenebiliyor](tests/FormSpreadChecks.cs).

@@ -5,7 +5,7 @@ namespace Tunek
     // Adjacent changes can have a common endpoint. Compare the preceding
     // change with the load already present at selection, using exactly the
     // same cue, episodes and weights. Session-local and observation only.
-    internal sealed class ReliefHistory
+    internal sealed partial class ReliefHistory
     {
         const double Keep=.97,Ridge=.0001;
         internal struct Estimates {
@@ -28,6 +28,7 @@ namespace Tunek
         }
         internal struct Prediction {
             internal Estimates Expected,PriorErrors;
+            internal MixForecast? Mix;
             internal double Influence;
             internal bool Comparable;
         }
@@ -51,16 +52,18 @@ namespace Tunek
             double x,z,y,xx,xz,zz,xy,zy;
             double improvement,contrast;
             Estimates errors;
-            internal Prediction? Predict(double load,double previous){
+            Composition mix;
+            internal Prediction? Predict(double load,double previous,double[] row){
                 if(!samples.Ready)return null;
                 double a=xx+Ridge,b=zz+Ridge,det=a*b-xz*xz;
                 double dx=load-x,dz=previous-z;
                 double both=y+((b*xy-xz*zy)*dx+(a*zy-xz*xy)*dz)/det;
                 double influence=Life.Unit(improvement/(contrast+Ridge));
-                return new Prediction{Expected=new Estimates(y,y+zy*dz/b,y+xy*dx/a,both,influence),
-                    Influence=influence,PriorErrors=errors,Comparable=scored.Ready};
+                var estimates=new Estimates(y,y+zy*dz/b,y+xy*dx/a,both,influence);
+                return new Prediction{Expected=estimates,Influence=influence,PriorErrors=errors,
+                    Comparable=scored.Ready,Mix=mix.Predict(row,estimates.Adaptive)};
             }
-            internal void Learn(double load,double previous,double value,double credit,Prediction? frozen){
+            internal void Learn(double load,double previous,double value,double credit,Prediction? frozen,double[] row){
                 if(frozen.HasValue){
                     // Did adding the previous outcome help on forecasts
                     // issued earlier? Fit a bounded fraction of the extra
@@ -72,6 +75,8 @@ namespace Tunek
                     errors.Update(p.Errors(value),rate);
                 }
                 double k=samples.Add(credit),dx=load-x,dz=previous-z,dy=value-y;
+                if(mix==null)mix=new Composition();
+                mix.Add(row,value,k,credit,frozen.GetValueOrDefault().Mix);
                 x+=k*dx;z+=k*dz;y+=k*dy;
                 xx+=k*((1-k)*dx*dx-xx);zz+=k*((1-k)*dz*dz-zz);
                 xz+=k*((1-k)*dx*dz-xz);
@@ -85,11 +90,13 @@ namespace Tunek
         int cue=-1;
         bool linked;
         double load,previous,at=double.NaN,opened;
+        double[] distribution;
         internal Prediction? Pending {get;private set;}
         internal Reading? Latest {get;private set;}
         internal void Interrupt(){
             Balance.Interrupt();
             Course.Cancel();
+            distribution=null;
             cue=-1;at=double.NaN;linked=false;previous=load=opened=0;Pending=null;Latest=null;
         }
         internal void Clear(){
@@ -114,7 +121,8 @@ namespace Tunek
             // available, even if its confirmation arrived afterwards.
             linked=onset-at>SensoryTrace.TimeTolerance;
             cue=channel;opened=now;
-            Pending=linked?fits[cue].Predict(load,previous):null;
+            distribution=linked?Composition.Capture(drives,load,previous):null;
+            Pending=linked?fits[cue].Predict(load,previous,distribution):null;
             // The balance forecast needs no previous outcome, but an
             // overlapping episode would use evidence newer than the cue.
             if(linked||double.IsNaN(at)){
@@ -134,8 +142,9 @@ namespace Tunek
             Latest=null;
             if(linked){
                 if(Pending.HasValue)Latest=new Reading{Before=Pending.Value,Value=value,At=now};
-                fits[cue].Learn(load,previous,value,credit,Pending);
+                fits[cue].Learn(load,previous,value,credit,Pending,distribution);
             }
+            distribution=null;
             previous=value;at=now;cue=-1;Pending=null;
         }
     }

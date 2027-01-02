@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Belastung bei unterschiedlichen Bedürfnissen
+
+Ein ruhiger Nachmittag mit wenig Wasser und ein anstrengender Flug könnten im Modell dieselbe Gesamtbelastung ergeben. Würde derselbe Laut in beiden Fällen dieselbe Entlastung vorhersagen? Das neue [Sitzungsgedächtnis](src/ReliefComposition.cs) lernt, ob die sechs Anteile an der Summe zusätzliche Information liefern. Ihr Gewicht kann auf null fallen.
+
+**[Die erste unbekannte Kombination](tests/ReliefCompositionStudy.cs)**
+
+Wir fassten die sechs quadrierten Werte zu drei Paaren zusammen. Während 192 künstlicher Begegnungen wich jeweils nur ein Paar von der Gleichverteilung ab. Dann änderten sich erstmals zwei Paare gleichzeitig. Zwei Kopien jeder Vorgeschichte erhielten entgegengesetzte Verteilungen bei gleicher Summe und gleichem vorherigem Ergebnis. Beide Prognosen standen vor dem neuen Ergebnis fest.
+
+Bei **192 Paaren** stimmte die vorhergesagte Reihenfolge 190 Mal. In 186 Paaren sank der mittlere quadratische Fehler. Das alte Modell gab beiden Varianten jeweils denselben Wert. Der mittlere quadratische Fehler sank von 0,005760 auf 0,000533. **Vertauschten wir die Ergebnisse** bei unveränderten Prognosen, stieg er auf 0,017635. Die Lerndaten enthielten Zufallsrauschen. Für den ersten Vergleich verwendeten wir die zugrunde liegende Regel ohne neues Rauschen.
+
+**[Wenn der Zusammenhang wechselt](tests/ReliefCompositionStudy.cs)**
+
+Jede Zeile umfasst 64 neue Durchläufe mit 192 anfänglichen und 128 späteren Begegnungen. Die späteren Werte enthalten weiteres Lernen und den Rückgriff auf das bisherige Modell. Kleinere mittlere quadratische Fehler sind besser.
+
+| Spätere Begegnungen | Bisheriges Modell | Volle Korrektur | Gelerntes Gewicht |
+|---|---:|---:|---:|
+| Stabiler Zusammenhang | 0,019927 | 0,005844 | 0,006843 |
+| Neue Kombinationen | 0,015028 | 0,005679 | 0,006551 |
+| Umkehrung | 0,019670 | 0,013679 | 0,012214 |
+| Wegfall | 0,004969 | 0,007156 | 0,005181 |
+| Durchgehend unabhängig | 0,004902 | 0,005137 | 0,004901 |
+
+Nach der Umkehr schadete die Gewichtung zunächst. Bei den ersten 16 Begegnungen lag der Fehler um 0,003696 höher als beim bisherigen Modell. Nach dem Wegfall des Zusammenhangs schnitt sie in nur 5 von 64 Durchläufen besser ab. Ihr mittleres Gewicht sank in dieser Phase auf 0,059.
+
+**[Was die Anzeige vergleicht](src/CareReading.cs)**
+
+[Entlastung](src/ReliefHistory.cs) ist der hyperbolische Tangens der Abnahme der Summe der Quadrate. Jeder Sinneskanal lernt getrennt. Wir rechnen lineare und quadratische Beiträge von Anfangsbelastung und vorheriger Entlastung samt Wechselwirkung heraus. Für die verbleibenden Unterschiede verwenden wir eine Ridge-Regression mit 0,0001 als Strafparameter. Bei fester oder quadratisch durch die Gesamtlast bestimmter Aufteilung gab es keinen Vergleich. Auch bei einem regularisierten quadratischen Abstand über 25 entfällt er.
+
+Bei jeder geeigneten Aktualisierung bleiben 97 % des bisherigen Gewichts in der Schätzung und 85 % im Fehlervergleich erhalten. Nach sechs effektiven Prognosepaaren wählt das Modell ein Gewicht zwischen null und eins. Es minimiert den mittleren quadratischen Fehler zuzüglich des vierfachen Produkts aus Gewicht und Basisfehler geteilt durch die effektive Anzahl. Beide Varianten beachten die möglichen Grenzen der Entlastung. Die Werte sind technische Annahmen aus Vorversuchen. Die Anzeige zeigt die vorab festgelegte Prognose und frühere Fehler als Wurzel des mittleren Fehlerquadrats. [Unabhängige Rechnungen](tests/ReliefCompositionChecks.cs) bestätigten 437 Prognosen mit Abweichungen unter 4 × 10⁻¹⁴. [Wiederholungen](tests/ReliefHistoryChecks.cs) mit 4 und 40 Hz ergaben dieselben Bewertungen und denselben gespeicherten Zustand.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten den Vergleich unbekannter Kombinationen an. [Pompilio und Kacelnik](https://doi.org/10.1016/j.anbehav.2004.12.009) untersuchten Hunger beim Lernen von Staren. Daraus folgen weder diese Gewichte noch ein subjektives Erleben von Entlastung. Der Vergleich beeinflusst keine Entscheidung. Die laufende Sitzung blieb unverändert.
+
 ## Wenn die Ecken die Farbe wechseln
 
 Bei [Paar D](colour-centres.svg) tauschen Ecken und Mitte ihre Farben mit den übrigen Flächen. Farbanteile, Schwerpunkte und zweite Momente bleiben gleich. Bei gesättigtem Rot und Blau kann das Modell jetzt [beide Muster getrennt lernen](tests/FormSpreadChecks.cs).

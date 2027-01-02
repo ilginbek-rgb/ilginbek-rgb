@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        sealed class ProfileEvent {
+            internal double[] Parts;
+            internal double Previous,Measured,Weight;
+            internal ReliefHistory.MixForecast? Frozen;
+        }
+
+        // Recreate the fit from individual synthetic rows. Orthogonalise
+        // the design columns including a constant. Then solve the ridge
+        // problem with sequential inverse updates on the raw components.
+        static double ProfileCorrection(List<ProfileEvent> past,ProfileEvent current){
+            int n=past.Count;
+            var w=new double[n];var a=new double[n+1,13];
+            for(int i=0;i<=n;i++){
+                var row=i==n?current:past[i];
+                double x=row.Parts.Sum(),z=row.Previous;
+                a[i,0]=1;a[i,1]=x;a[i,2]=z;a[i,3]=x*x;a[i,4]=z*z;a[i,5]=x*z;
+                for(int j=0;j<6;j++)a[i,6+j]=row.Parts[j];
+                if(i==n)break;
+                a[i,12]=row.Measured;
+                w[i]=Math.Pow(.97,n-i-1)*row.Weight;
+            }
+            double sum=w.Sum();
+            for(int k=0;k<6;k++){
+                double norm=0;
+                for(int i=0;i<n;i++)norm+=w[i]*a[i,k]*a[i,k];
+                if(norm<1e-14*sum)continue;
+                for(int j=k+1;j<13;j++){
+                    double product=0;
+                    for(int i=0;i<n;i++)product+=w[i]*a[i,k]*a[i,j];
+                    for(int i=0;i<=n;i++)a[i,j]-=a[i,k]*(product/norm);
+                }
+            }
+            var p=new double[6,6];var coefficients=new double[6];var u=new double[6];
+            for(int i=0;i<6;i++)p[i,i]=10000;
+            for(int t=0;t<n;t++){
+                double denominator=sum/w[t],error=a[t,12];
+                for(int j=0;j<6;j++){
+                    u[j]=0;
+                    for(int k=0;k<6;k++)u[j]+=p[j,k]*a[t,k+6];
+                    denominator+=u[j]*a[t,j+6];
+                    error-=coefficients[j]*a[t,j+6];
+                }
+                for(int j=0;j<6;j++){
+                    coefficients[j]+=u[j]*error/denominator;
+                    for(int k=0;k<6;k++)p[j,k]-=u[j]*u[k]/denominator;
+                }
+            }
+            double change=0;
+            for(int i=0;i<6;i++)change+=coefficients[i]*a[n,6+i];
+            return change;
+        }
+
+        static double ProfileReference(List<ProfileEvent> past,ProfileEvent current,double adaptive){
+            var forecast=current.Frozen.Value;
+            double load=current.Parts.Sum(),low=Math.Tanh(load-6),high=Math.Tanh(load);
+            double b=Math.Max(low,Math.Min(high,adaptive));
+            double c=Math.Max(low,Math.Min(high,b+ProfileCorrection(past,current)));
+            double worst=Math.Max(Math.Abs(forecast.Baseline-b),Math.Abs(forecast.Candidate-c));
+            double mass=0,squares=0,baseLoss=0,mixedLoss=0,energy=0,gain=0;
+            for(int i=0;i<past.Count;i++){
+                var item=past[i];
+                if(!item.Frozen.HasValue)continue;
+                var f=item.Frozen.Value;
+                double w=Math.Pow(.85,past.Count-1-i)*item.Weight;
+                double a=f.Candidate-f.Baseline,y=item.Measured-f.Baseline;
+                mass+=w;squares+=w*w;
+                baseLoss+=w*y*y;mixedLoss+=w*Math.Pow(item.Measured-f.Combined,2);
+                energy+=w*a*a;gain+=w*a*y;
+            }
+            bool ready=mass>=1&&mass*mass>=6*squares;
+            if(ready!=forecast.Comparable)throw new Exception("Mismatched paired history");
+            double share=0;
+            if(ready){
+                worst=Math.Max(worst,Math.Abs(Math.Sqrt(baseLoss/mass)-forecast.BaseError));
+                worst=Math.Max(worst,Math.Abs(Math.Sqrt(mixedLoss/mass)-forecast.CombinedError));
+                if(energy>1e-16*mass){
+                    double left=0,right=1;
+                    for(int j=0;j<60;j++){
+                        double mid=(left+right)*.5;
+                        double derivative=2*(energy*mid-gain)+4*baseLoss/(mass*mass/squares);
+                        if(derivative<0)left=mid;else right=mid;
+                    }
+                    share=left;
+                }
+            }
+            worst=Math.Max(worst,Math.Abs(forecast.Share-share));
+            return Math.Max(worst,Math.Abs(forecast.Combined-(b+share*(c-b))));
+        }
+
+        static void ProfileBatch(){
+            var history=new ReliefHistory();var mirror=new ReliefHistory();
+            var log=new List<ProfileEvent>();var rng=new Random(462835);
+            double previous=0,worst=0;int comparisons=0,scored=0;
+            for(int i=0;i<480;i++){
+                if(i==240){history.Clear();mirror.Clear();log.Clear();}
+                double t=i*4;
+                var drives=Enumerable.Range(0,6).Select(k=>.15+.7*rng.NextDouble()).ToArray();
+                var parts=drives.Select(x=>x*x).ToArray();
+                history.Open(FaceCue,t,t+1,drives);
+                Array.Reverse(drives);mirror.Open(FaceCue,t,t+1,drives);
+                Array.Clear(drives,0,6);
+                double raw=.6*(parts[0]-parts[4])+.15*(rng.NextDouble()-.5);
+                var e=new ProfileEvent{Parts=parts,Measured=Math.Tanh(raw),Previous=previous,
+                    Weight=.25+.75*rng.NextDouble(),Frozen=history.Pending.GetValueOrDefault().Mix};
+                var swapped=mirror.Pending.GetValueOrDefault().Mix;
+                if(e.Frozen.HasValue!=swapped.HasValue)throw new Exception("Changed support under relabelling");
+                if(e.Frozen.HasValue){
+                    worst=Math.Max(worst,ProfileReference(log,e,history.Pending.Value.Expected.Adaptive));
+                    worst=Math.Max(worst,Math.Abs(e.Frozen.Value.Combined-swapped.Value.Combined));
+                    comparisons++;
+                    if(e.Frozen.Value.Comparable)scored++;
+                }
+                history.Observe(t+2,raw,e.Weight);mirror.Observe(t+2,raw,e.Weight);
+                if(!Nullable.Equals(history.Latest.GetValueOrDefault().Before.Mix,e.Frozen))
+                    throw new Exception("Updated a frozen comparison");
+                var text=CareReading.ReliefLine(history.Latest,t+2);
+                if(text.Contains("dağılımın ağırlığı")!=e.Frozen.GetValueOrDefault().Comparable||
+                    text!=CareReading.ReliefLine(history.Latest,t+2)||
+                    CareReading.ReliefLine(history.Latest,t+8).Length!=0)
+                    throw new Exception("Mix display not tied to a confirmed reading");
+                if(i%240!=0)log.Add(e);
+                previous=e.Measured;
+            }
+            Console.WriteLine("    Profile batch {0} scored {1} worst {2:E6}",comparisons,scored,worst);
+            Check(comparisons>300&&scored>250&&worst<1e-8,
+                "Yük bileşimi, tahmin ağırlığı ve önceki hatalar ayrı hesapla uyuşuyor. İhtiyaçların sıralaması sonucu değiştirmiyor");
+        }
+
+        static void ProfileBoundaries(){
+            var h=new ReliefHistory();
+            double[] d={.4,.4,.4,.4,.4,.4};
+            for(int i=0;i<100;i++){
+                double offset=(i%2==0?.04:-.04);
+                d[0]=Math.Sqrt(.16+offset);d[1]=Math.Sqrt(.16-offset);
+                h.Open(FaceCue,4*i,4*i+1,d);
+                h.Observe(4*i+2,offset*(1+(i%7)*.15),1);
+            }
+            // Supply a new split in two drives that have never changed.
+            if(!h.Latest.Value.Before.Mix.GetValueOrDefault().Comparable)
+                throw new Exception("No supported comparison");
+            d[2]=Math.Sqrt(.31);d[3]=Math.Sqrt(.01);
+            h.Open(FaceCue,400,401,d);
+            if(!h.Pending.HasValue||h.Pending.Value.Mix.HasValue)throw new Exception("Unseen direction");
+            h.Interrupt();
+            h.Open(FaceCue,404,405,d);
+            if(h.Pending.HasValue)throw new Exception("Bridged interruption");
+            h.Observe(406,.2,1);
+            h.Open(FaceCue,405.9,407,d);
+            if(h.Pending.HasValue)throw new Exception("Overlapping observation");
+            h.Observe(408,.1,1);
+            h.Open(SoundCue,410,411,d);
+            if(h.Pending.HasValue)throw new Exception("Crossed cue boundary");
+            h.Clear();
+            Check(!h.Pending.HasValue&&!h.Latest.HasValue,
+                "Yeni dağılıma uzak örnekler, örtüşen zamanlar ve ayrı duyumlar bir karşılaştırma oluşturmuyor");
+        }
+    }
+}

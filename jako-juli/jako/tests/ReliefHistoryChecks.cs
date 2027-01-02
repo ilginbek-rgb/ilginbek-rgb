@@ -155,7 +155,7 @@ namespace Tunek
             Check(!h.Pending.HasValue,"Örtüşen ölçüm, eksik sonuç ve sıfırlanan oturum önceki rahatlama sinyalini taşımıyor");
         }
 
-        static string ReliefReplay(int hz,int copies,bool observe,out double comparison){
+        static string ReliefReplay(int hz,int copies,bool observe,out double comparison,bool varySplit=false){
             var b=Fresh();var c=new SensoryCircuit();var trace=new SensoryTrace();
             int seed=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
             comparison=0;
@@ -163,6 +163,10 @@ namespace Tunek
                 int cue=n%3==0?SoundCue:FaceCue;
                 double start=3*n;
                 b.Fatigue=Math.Sqrt(ReliefLevel(n*.7));
+                if(varySplit){
+                    double offset=.17*Math.Sin(n*1.17);
+                    b.Social=Math.Sqrt(.3+offset);b.Stress=Math.Sqrt(.3-offset);
+                }
                 var drives=new[]{b.Hunger,b.Thirst,b.Fatigue,b.SleepNeed,b.Social,b.Stress};
                 for(int i=0;i<=3*hz;i++){
                     double now=start+i/(double)hz;
@@ -185,7 +189,10 @@ namespace Tunek
                 if(line.Length==0||line!=CareReading.ReliefLine(latest,start+3)||
                     CareReading.ReliefLine(latest,start+2).Length!=0||CareReading.ReliefLine(latest,start+9).Length!=0)
                     throw new Exception("Relief panel clock");
-                comparison+=item.Before.PriorErrors.Both;
+                if(varySplit){
+                    var mix=item.Before.Mix.GetValueOrDefault();
+                    if(mix.Comparable)comparison+=mix.CombinedError+mix.Share;
+                }else comparison+=item.Before.PriorErrors.Both;
             }
             if(!c.Valid()||c.Affect.Episodes!=72||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=action||
                 b.Target!=goal||trace.Relief.Latest.HasValue!=observe)throw new Exception("Relief observer changed state");
@@ -207,6 +214,11 @@ namespace Tunek
             var b=ReliefReplay(40,4,true,out fast);
             Check(a==baseline&&b==a&&slow>0&&NearToe(slow,fast),
                 "4 ve 40 Hz, yinelenen kare ve sonuçlarda geçmiş hata aynı, kayıtlı duygu ve duyum belleği değişmiyor");
+            baseline=ReliefReplay(4,1,false,out off,true);
+            a=ReliefReplay(4,1,true,out slow,true);
+            b=ReliefReplay(40,4,true,out fast,true);
+            Check(a==baseline&&b==a&&slow>0&&NearToe(slow,fast),
+                "İhtiyaç dağılımının karşılaştırması kare hızından bağımsız. Kalıcı bellek ve seçim durumu aynı kalıyor");
         }
     }
 }

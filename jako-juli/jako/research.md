@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Same load with different needs
+
+A quiet afternoon with little water and a tiring flight could end with the same total strain in the model. Would the same sound predict the same relief in both cases? The new [session memory](src/ReliefComposition.cs) learns whether the six contributions to the total tell us anything more. It can give them zero weight.
+
+**[The first unfamiliar combination](tests/ReliefCompositionStudy.cs)**
+
+We grouped the six squared drives into three pairs. During 192 synthetic encounters only one pair at a time moved away from an even split. Next, two pairs changed together for the first time. Two copies of each history received opposite splits with equal totals and the same previous outcome. Neither copy saw the new outcome before scoring.
+
+Across **192 pairs**, the forecast ranked the two outcomes correctly 190 times and reduced the average squared error within 186 pairs. The old forecast tied every pair. Mean squared error fell from 0.005760 to 0.000533. **Swapping the outcomes** while keeping the forecasts raised it to 0.017635. The synthetic training outcomes contained noise. The first comparison used the underlying rule without new noise.
+
+**[When the pattern changes](tests/ReliefCompositionStudy.cs)**
+
+Each row covers 64 new runs of 192 initial and 128 later encounters. These later scores include continued learning and fallbacks. Lower mean squared error is better.
+
+| Later encounters | Earlier model | Full correction | Learned weight |
+|---|---:|---:|---:|
+| Stable link | 0.019927 | 0.005844 | 0.006843 |
+| New combinations | 0.015028 | 0.005679 | 0.006551 |
+| Reversed link | 0.019670 | 0.013679 | 0.012214 |
+| Lost link | 0.004969 | 0.007156 | 0.005181 |
+| No link throughout | 0.004902 | 0.005137 | 0.004901 |
+
+After reversal the learned weight initially hurt. Over the first 16 encounters its error exceeded the earlier model by 0.003696. After the link disappeared it beat that model in just 5 of 64 runs. Its mean weight fell to 0.059 across that phase.
+
+**[What the panel compares](src/CareReading.cs)**
+
+[Relief](src/ReliefHistory.cs) is the hyperbolic tangent of the decrease in total squared load. Each sensory channel learns separately. We remove linear and quadratic contributions of starting load and previous relief, including their interaction, before fitting the remaining differences with ridge penalty 0.0001. A fixed or quadratic split determined by total load produced no comparison. We also skip distant splits above a regularised squared distance of 25.
+
+Each eligible update retains 97% of the earlier weight in the fit and 85% in the error comparison. After six effective paired forecasts, the model chooses a weight from zero to one. It minimises mean squared error plus four times that weight times the baseline error divided by the effective count. Both candidates respect the range of possible relief. These numbers are design choices informed by preliminary runs. The panel shows the frozen comparison and earlier root mean square errors. [Independent calculations](tests/ReliefCompositionChecks.cs) reproduced 437 forecasts within 4 × 10⁻¹⁴. [Replaying the input](tests/ReliefHistoryChecks.cs) at 4 and 40 Hz left the scores and saved state unchanged.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the check on unfamiliar combinations. [Pompilio and Kacelnik](https://doi.org/10.1016/j.anbehav.2004.12.009) studied hunger during learning in starlings. Neither study establishes these weights or a subjective feeling of relief. The comparison has no path to action selection. The running session was untouched.
+
 ## When the corners change colour
 
 Look at [pair D](colour-centres.svg). The corners and the centre trade colours with the remaining patches. The colour totals, centres and second moments stay the same. In saturated red and blue the model can now [learn both patterns separately](tests/FormSpreadChecks.cs).

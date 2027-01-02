@@ -25,6 +25,9 @@ namespace Tunek
         }
         static void AffectiveChecks(string dir){
             ReliefHistoryChecks();
+            ProfileBatch();
+            ProfileBoundaries();
+            ReliefCompositionStudy();
             OpposedLoadChecks();
             StressCourseChecks();
             EarlyCourseChecks();

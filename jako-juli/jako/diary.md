@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · What made up the load
+
+The same total load can hide different needs. In [192 synthetic pairs](research.md#same-load-with-different-needs) with new combinations, the earlier model predicted a tie every time. The new session memory put 190 pairs in the right order. It also kept relying on the split for too long when the relationship disappeared. The forecast only goes to the observation panel.
+
 ## 2 January 2027 · Same impulses, different heat
 
 In [181 of 512 simulated landing pairs](biology.md#heat-from-a-sliding-toe), changing only the speed along the surface changed the heat estimate even though the same totals reached the sensory energy account each millisecond. We assumed a quarter of sliding loss entered the foot. The amount is unknown. We left the live session and flight controls untouched.

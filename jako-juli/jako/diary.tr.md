@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Yükün dağılımı
+
+Aynı toplam yük farklı ihtiyaçlardan doğabiliyor. Yeni birleşimlerden oluşan [192 yapay çiftte](research.tr.md#aynı-yük-farklı-ihtiyaçlar) önceki model her seferinde eşitlik öngördü. Yeni oturum belleği 190 çiftte hangi durumda daha fazla rahatlama olacağını doğru sıraladı. İlişki kaybolduğunda ise dağılıma gereğinden uzun süre güvendi. Bu tahmin yalnızca gözlem paneline gidiyor.
+
 ## 2 Ocak 2027 · Aynı atımlar ve farklı ısı
 
 [512 yapay iniş çiftinin 181’inde](biology.tr.md#parmak-kayarken-oluşan-ısı) yalnızca yüzey boyunca hız değiştiğinde her milisaniyedeki toplam sinyal yükü aynı kaldığı hâlde ısı hesabı değişti. Kaymada kaybolan enerjinin dörtte birinin ayağa geçtiğini varsaydık. Gerçek pay bilinmiyor. Canlı oturuma ve uçuş kararlarına dokunmadık.

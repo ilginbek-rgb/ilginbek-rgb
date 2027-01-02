@@ -628,10 +628,16 @@ namespace Tunek
             var r=reading.Value;
             if(!r.Before.Comparable||!(now>=r.At&&now-r.At<=SensoryTrace.Expiry))return "";
             var past=r.Before.PriorErrors;
-            return string.Format(Tr,"Son rahatlama tahmini {0:0.000} · ölçüm {1:0.000} · mutlak hata {2:0.000}\n"+
+            string line=string.Format(Tr,"Son rahatlama tahmini {0:0.000} · ölçüm {1:0.000} · mutlak hata {2:0.000}\n"+
                 "Aynı duyumda önceki tipik hata · başlangıç yüküyle {3:0.000} · önceki sonuç da eklenince {4:0.000} · öğrenilen ağırlıkla {5:0.000}",
                 r.Before.Expected.Adaptive,r.Value,Math.Abs(r.Value-r.Before.Expected.Adaptive),
                 Math.Sqrt(past.Start),Math.Sqrt(past.Both),Math.Sqrt(past.Adaptive));
+            var mix=r.Before.Mix.GetValueOrDefault();
+            if(mix.Comparable)line+=string.Format(Tr,
+                "\nYük dağılımını da hesaba katan tahmin {0:0.000} · dağılımın ağırlığı %{1:0}"+
+                "\nAynı örneklerde geçmiş hata · dağılım hariç {2:0.000} · dahil {3:0.000}",
+                mix.Combined,100*mix.Share,mix.BaseError,mix.CombinedError);
+            return line;
         }
         static string LeadingDrive(int? index){
             if(!index.HasValue)return "";
