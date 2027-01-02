@@ -28,18 +28,18 @@ namespace Tunek
             // the reserve and completing respiratory evaporation.
             static double[] Finish(Account a){
                 var b=a.Balance;
-                var due=HeatWaterBalance.OutstandingCost.From(b.LeftDebtJ,b.PendingBreathMg,
-                    shearSupply,shearLag,4,.5,2,a.PendingJ).Value;
+                if(!a.Limit.HasValue)throw new Exception("Contact still open");
+                var due=a.Limit.Value.Cost;
                 return new[]{b.Body.MetabolicJ.Value+due.InputJ,b.Body.StoredJ.Value+due.HeatJ,
                     b.Body.WaterChangeMg.Value+due.WaterMg};
             }
             double[][] Read(Record r,Power power){
                 var readings=new double[3][];
-                var before=RecoveryBill(r,power,0,mechanical:true);
+                var before=RecoveryBill(r,power,0,mechanical:true,checkLimit:true);
                 var settled=Finish(before);
                 readings[0]=Snapshot(before);
                 for(int j=1;j<=2;j++){
-                    var after=RecoveryBill(r,power,.5*j,mechanical:true);
+                    var after=RecoveryBill(r,power,.5*j,mechanical:true,checkLimit:true);
                     SameRefillTraffic(before.Balance,after.Balance);
                     var end=Finish(after);
                     for(int i=0;i<3;i++)worst=Math.Max(worst,Math.Abs(end[i]-settled[i]));

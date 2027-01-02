@@ -19,6 +19,9 @@ namespace Tunek
                     forward=site.forward;back=site.back;
                     spread=site.spread;relayGain=site.relayGain;recovery=site.recovery;
                 }
+                internal bool BelowThreshold(){
+                    return forward.BelowThreshold(spread,relayGain)&&back.BelowThreshold(spread,relayGain);
+                }
                 internal double Advance(ref Traffic signals){
                     int mask;
                     signals.Include(forward.Step(0,recovery,spread,relayGain,out mask));
@@ -28,7 +31,7 @@ namespace Tunek
             }
 
             internal sealed partial class ContactTrace {
-                sealed class QuietTail {
+                sealed partial class QuietTail {
                     readonly QuietSite[] sites;
                     internal double MissingUnits {get;private set;}
                     internal double PreviousUnits {get;private set;}

@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son sinyal ulaştığında
+
+Parmak daldan ayrıldı. Gönderdiği bütün sinyaller ulaştı. **Başka bir hücre hâlâ ateşleyebilir mi?** Simülasyonda 512 temasın 122’sinde bir ara hücre daha sonra ateşledi. 11’inde başlangıçta gereken asgari enerji rezervi arttı. Son sinyal ulaştıktan sonra ara hücreyi uyaran akım bir süre daha sürebiliyor.
+
+[128 yaklaşmayı](tests/ContactLimitStudy.cs) ayrı geometride hesapladık. Dalın 4 ve 16 m/s² ivmelendiği iki grupta 64’er yaklaşma vardı. Her biri için ilk temas zamanını ve dal üzerindeki noktayı sabit tuttuk. İlk tahminle birlikte dört durum elde etmek için yüzeye paralel hızı, dik hızı veya ikisini birden değiştirdik. Her dörtlüde tüm temasların ve sinyal varışlarının bittiği ortak anı geriye dönük belirledik.
+
+**Su dengesi ters yönde görünebilir.** İki hız bileşenini birlikte düzelttiğimizde, 32 ms sonra ölçülen su farkı **128 karşılaştırmanın 82’sinde** toparlanma sonundaki farkın ters işaretini taşıdı. Enerji girişi aynı kalıp buharlaşma anında gerçekleştiğinde bu sayı **15** oldu. 79 çiftte gecikmeli ölçüm yönü ters gösterirken anlık hesap sonucun yönüyle uyuştu.
+
+![Toparlanma sonuna göre su dengesinin sıralaması 67, 82, 8 ve 0 çiftte ters. Anında buharlaşmada 32 ms sonra sayı 15’e iniyor.](contact-limit.svg)
+
+İki farktan birinin mutlak değeri 10⁻¹⁰ mg/kg veya altındaysa eşit saydık. İlk dört satırda solunum yoluyla su kaybının zaman sabiti 40 ms. Yalnızca dik hız değiştiğinde 32. milisaniyedeki ters sıralama sayısı anlık buharlaşmayla 57’den 8’e, yalnızca paralel hız değiştiğinde 74’ten 9’a indi. İki hız da değiştiğinde yüzeyi 256 yerine 64 noktada örneklemek 32. milisaniyede üç sınıflandırmayı değiştirdi.
+
+[Yeni hesap](src/ContactLimit.cs) ancak tüm sinyaller ulaştığında, bir sonraki adımda ara hücreleri uyaran akımlar eşik altında kaldığında ve ayağın rezervi kalan işe yettiğinde sonuç veriyor. Her sinir ucunun yenilenme maliyeti bu aşamadan sonra her adımda düşüyor. Bir sonraki adımın enerji maliyeti ve sağlanabilen asgari güç, gerekli rezervin üst sınırını belirliyor. Ortak anda 26 kayıtta, 32 ms sonra 512 kaydın tamamında hesap kapanabildi. Toparlanmanın biteceği zamanı varsaymadan temel düzeyin üzerindeki toplam maliyeti bulabiliyoruz.
+
+[Üç saniyelik adım adım hesap](tests/ContactLimitChecks.cs) 36 sonucu doğruladı. Modelde her ek joule 0,125 mg su üretiyor. Sonunda 0,1875 mg su buharlaşıyor ve her mg 2 J ısı götürüyor. Bu değerler ve süreler varsayım. [Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) günlük su alımını ölçüyor. [Pasifik papağancıklarının inişleri](https://elifesciences.org/articles/46415), [sinir uçlarında ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağan türünde buharlaşma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı tür ve ölçeklerde incelendi. Bu ayrı hesap uçuş ve su içme kararlarını etkilemiyor.
+
 ## Tek parmağın altındaki iki sinyal
 
 Aynı parmağın altındaki iki temas noktası arasında yük kaydırdık. [Yapay kavramada](tests/GripOppositionStudy.cs) basınç artışı ve azalışına duyarlı kanallar ikişer atım üretti. Atımların zamanları da aynıydı. İki sinyali birbirinden çıkarınca geriye hiçbir şey kalmadı. Hiç atım üretmeyen parmak da aynı sonucu veriyordu.

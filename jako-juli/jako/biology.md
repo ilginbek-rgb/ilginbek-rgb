@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the last impulse arrives
+
+A toe leaves the branch. All the signals it sent have arrived. **Can another cell still fire?** In 122 of 512 simulated contacts, a relay fired later. In 11 the minimum starting reserve rose. The electrical drive at a relay can persist after the last arrival.
+
+We [replayed 128 approaches](tests/ContactLimitStudy.cs), 64 at each branch acceleration of 4 and 16 m/s². Each had four versions. We kept touchdown time and the patch of wood fixed, changing the forecast speed across the surface, into it, or both. The common zero in each set is the end of contact and arrivals for all four, located retrospectively.
+
+**Water can give the opposite answer.** For both speeds revised, 32 ms later the difference in water balance had the opposite sign from the final difference in **82 of 128** comparisons. With the same energy input and immediate evaporation it happened in **15**. In 79 pairs the delayed reading pointed the wrong way and the immediate one agreed with the final result. The delay changes when water and heat leave the system.
+
+![Water balance ranking compared with full recovery. Opposite signs in 67, 82, 8 and 0 pairs. Immediate evaporation gives 15 at 32 ms.](contact-limit.svg)
+
+The chart counts a tie if either difference is within 10⁻¹⁰ mg/kg of zero. The first four rows assume a 40 ms respiratory time constant. At 32 ms with only the inward speed revised, the count fell from 57 to 8 with immediate evaporation. For the tangential speed alone it fell from 74 to 9. Reducing the surface samples from 256 to 64 changed three classifications at 32 ms when both speeds changed.
+
+The [new calculation](src/ContactLimit.cs) leaves the result open until every impulse has arrived, all relay drives are safely below threshold for the next step and the foot can cover the remaining work. Each release site then needs less energy each step. The first remaining draw and the minimum power available bound the future reserve requirement. Only 26 traces passed the checks at the cut. All 512 passed 32 ms later. This gives a limiting cost above baseline without assuming when recovery finishes.
+
+[Direct replays](tests/ContactLimitChecks.cs) checked 36 limits over three seconds. Here each extra joule of input yields 0.125 mg of water and eventually costs 0.1875 mg in evaporation, which carries off 2 J per mg. These numbers and delays are assumptions. [African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) measure daily intake. [Parrotlet landings](https://elifesciences.org/articles/46415), [presynaptic ATP use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporation in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different species and scales. This isolated comparison changes no flight or thirst decisions.
+
 ## Two signals under one toe
 
 Pressure moves from one pad to another on the same toe. In the [synthetic grip](tests/GripOppositionStudy.cs) the rising channel fired twice and the falling channel twice. Even their timing matched. Subtracting them erased the entire signal. A quiet toe gave the same reading.

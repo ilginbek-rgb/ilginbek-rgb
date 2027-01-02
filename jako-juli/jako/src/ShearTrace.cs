@@ -72,6 +72,7 @@ namespace Tunek
                 PlantarAfferents.Synapse terminal;
                 double activity;
                 internal double Missing {get{return terminal.Deficit;}}
+                internal double NextWithoutArrival {get{return terminal.WeightedConductance*PlantarAfferents.Retain;}}
                 internal Ending(int ms):this(){terminal=new PlantarAfferents.Synapse(ms);}
                 internal double Step(double input,FootTransmission recovery,ref Traffic events,ref int mask,int bit){
                     bool fired=sensor.StepCurrent(input);
@@ -92,6 +93,14 @@ namespace Tunek
                 readonly bool staggered;
                 internal double Missing(double spread){
                     return spread==0&&!staggered?3*middle.Missing:low.Missing+middle.Missing+high.Missing;
+                }
+                // ContactTrace uses the weighted current. In the absence
+                // of further arrivals the next drive is the largest left.
+                internal bool BelowThreshold(double spread,double gain){
+                    double x=middle.NextWithoutArrival;
+                    if(spread==0&&!staggered)x*=3;
+                    else {x+=low.NextWithoutArrival;x+=high.NextWithoutArrival;}
+                    return gain*x<1;
                 }
                 internal Path(FibreDelays delays):this(){
                     low=new Ending(delays.Low);middle=new Ending(delays.Middle);high=new Ending(delays.High);

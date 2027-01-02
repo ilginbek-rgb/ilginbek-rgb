@@ -82,6 +82,7 @@ namespace Tunek
             readonly SlidingHeatStudy sliding=new SlidingHeatStudy();
             readonly ImpactHeatStudy impact=new ImpactHeatStudy();
             readonly ContactRefillStudy terminals=new ContactRefillStudy();
+            readonly ContactLimitStudy limits=new ContactLimitStudy();
             internal void Entry(int k,Impact planned,Impact observed,Impact tangent,Impact normal,
                 double time,double phase,int samples,double gain){
                 // Substitute entry velocities only. The original acquisition
@@ -90,6 +91,7 @@ namespace Tunek
                 var x=ContactSample(before,128+time,phase,samples,gain);
                 var y=ContactSample(after,128+time,phase,samples,gain);
                 var original=ContactBill(x,Source.Combined,law);
+                if((k/64+k%64)%8==0)limits.Note(k,planned,observed,tangent,normal,time,phase,samples,gain,law);
                 terminals.Note(k,x,y,law);
                 terminals.Shift(k,before,after,128+time,phase,samples,gain,law);
                 entry.Note(k,ContactBill(x,Source.Pressure,law),ContactBill(y,Source.Pressure,law),
@@ -117,6 +119,7 @@ namespace Tunek
                 sliding.Report(samples,coarse==null?null:coarse.sliding);
                 impact.Report(samples,coarse==null?null:coarse.impact);
                 terminals.Report(samples,coarse==null?null:coarse.terminals);
+                limits.Report(samples,coarse==null?null:coarse.limits);
                 hold.Report("hold",samples,coarse==null?null:coarse.hold);
                 fixedHold.Report("full",samples,coarse==null?null:coarse.fixedHold);
                 if(coarse!=null){

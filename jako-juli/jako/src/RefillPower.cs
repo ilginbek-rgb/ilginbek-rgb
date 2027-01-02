@@ -9,6 +9,7 @@ namespace Tunek
         // to an unused offer. One millisecond per step, in J/kg.
         internal sealed class RefillPower {
             readonly double standby,increment,unit,rate;
+            internal double StandbyShare {get{return standby;}}
             internal RefillPower(double standbyShare,double tauMs,double fullDrawJ){
                 Validate(tauMs,"tauMs");Validate(fullDrawJ,"fullDrawJ");
                 if(!(standbyShare>0&&standbyShare<=1))throw new ArgumentOutOfRangeException("standbyShare");

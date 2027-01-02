@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der letzte Impuls ankommt
+
+Die Zehe hat den Ast verlassen. Alle ihre Signale sind angekommen. **Kann eine weitere Zelle noch feuern?** Bei 122 von 512 simulierten Kontakten feuerte später eine Schaltzelle. Bei 11 stieg die erforderliche Anfangsreserve. Der Strom an einer Schaltzelle kann über die letzte Ankunft hinaus anhalten.
+
+Wir [berechneten 128 Anflüge](tests/ContactLimitStudy.cs), jeweils 64 bei 4 und 16 m/s² Astbeschleunigung. Für jeden Anflug gab es vier Varianten. Bei gleichem Kontaktzeitpunkt und gleicher Holzstelle änderten wir die geschätzte Geschwindigkeit entlang der Oberfläche, senkrecht darauf oder beides. Den gemeinsamen Nullpunkt bestimmten wir im Rückblick, als alle vier Kontakte und alle Signalankünfte beendet waren.
+
+**Die Wasserbilanz kann die Reihenfolge umkehren.** Nach Korrektur beider Geschwindigkeiten hatte die Differenz nach 32 ms in **82 von 128** Vergleichen das entgegengesetzte Vorzeichen zum Endwert. Bei gleicher Energiezufuhr und sofortiger Verdunstung waren es **15**. In 79 Paaren stimmte nur der Wert bei sofortiger Verdunstung mit der endgültigen Richtung überein.
+
+![Wasserbilanz im Vergleich zur vollständigen Erholung. Umgekehrte Reihenfolge bei 67, 82, 8 und 0 Paaren. Bei sofortiger Verdunstung sind es nach 32 ms 15.](contact-limit.svg)
+
+Ein Gleichstand liegt vor, wenn mindestens eine Differenz im Betrag höchstens 10⁻¹⁰ mg/kg erreicht. Für den Wasserverlust über die Atmung gilt in den ersten vier Zeilen eine Zeitkonstante von 40 ms. Für die Normalkomponente allein fiel die Zahl der Umkehrungen nach 32 ms bei sofortiger Verdunstung von 57 auf 8, für die Tangentialkomponente von 74 auf 9. Bei Änderung beider Komponenten und 64 statt 256 Abtastpunkten auf der Oberfläche wechselten nach 32 ms drei Zuordnungen.
+
+Die [neue Rechnung](src/ContactLimit.cs) lässt das Ergebnis offen, bis alle Impulse angekommen sind, beim nächsten Schritt alle Schaltzellen unter der Reizschwelle bleiben und die Reserve die restliche Arbeit deckt. Der Bedarf jeder Freisetzungsstelle nimmt dann mit jedem Schritt ab. Die erste ausstehende Entnahme und die gesicherte Mindestleistung begrenzen die erforderliche Reserve. Am Nullpunkt ließen sich 26 Verläufe abschließen, 32 ms später alle 512. So ergibt sich der Grenzwert der Zusatzkosten ohne festen Zeitpunkt für das Ende der Erholung.
+
+[Drei Sekunden direkte Rechnung](tests/ContactLimitChecks.cs) bestätigten 36 Grenzwerte. Im Modell entstehen pro zusätzlichem Joule 0,125 mg Wasser, 0,1875 mg verdunsten und entziehen dabei 2 J je mg. Diese Zahlen und Verzögerungen sind Annahmen. [Daten zu Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) erfassen die tägliche Aufnahme. [Landungen von Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415), [präsynaptischer ATP-Verbrauch](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen andere Arten und Maßstäbe. Die getrennte Rechnung steuert weder Flug noch Trinken.
+
 ## Zwei Signale unter einer Zehe
 
 Der Druck verlagert sich zwischen zwei Ballen derselben Zehe. Beim [simulierten Griff](tests/GripOppositionStudy.cs) feuerten die Kanäle für Be- und Entlastung je zweimal. Selbst die Zeitpunkte stimmten überein. Nach der Subtraktion sah die Zehe genauso aus wie eine Zehe ohne Impulse.

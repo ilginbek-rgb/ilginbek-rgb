@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The last arrival
+
+All the impulses had arrived, yet a relay fired later in 122 of 512 simulated contacts. A second delay mattered too. Changing only when water evaporated, while keeping the energy input fixed, [changed which approach appeared to conserve more water](biology.md#when-the-last-impulse-arrives). We ran these comparisons in separate geometry without sending any signal to the birds.
+
 ## 2 January 2027 · The cost of an old expectation
 
 When we swapped the sounds that followed two familiar patterns, the old association made the first predictions worse. Across 64 synthetic runs, [the advantage of tracking order returned](research.md#which-tone-comes-next) in the third block of eight pairs. With unrelated sounds there was no clear gain. We checked the public source in isolation and left the running birds undisturbed.

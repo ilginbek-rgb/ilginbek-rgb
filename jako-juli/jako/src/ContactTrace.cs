@@ -94,8 +94,9 @@ namespace Tunek
                     // The releases and relay spikes resulting from these
                     // impulses have not been priced in PendingJ.
                     internal long InTransit {get{return Balance.Signals.Emissions-Balance.Signals.Arrivals;}}
-                    internal RecoveryAccount(FootBalance balance,double pending){
-                        Balance=balance;PendingJ=pending;
+                    internal readonly QuietLimit? Limit;
+                    internal RecoveryAccount(FootBalance balance,double pending,QuietLimit? limit){
+                        Balance=balance;PendingJ=pending;Limit=limit;
                     }
                 }
                 // One opening reserve and one power response, even when
@@ -111,7 +112,7 @@ namespace Tunek
                 internal RecoveryAccount Account(Source source,int foot,BodyFlux other,double baseline,
                     double energy,double water,double emit,double arrival,double relay,double releaseJ,
                     SensoryReserve total,RespiratoryLag respiratory,RefillPower power,double recoveryShare,
-                    double heatShare=0,bool includeImpactHeat=false,int afterInputMs=0){
+                    double heatShare=0,bool includeImpactHeat=false,int afterInputMs=0,bool checkLimit=false){
                     if(afterInputMs<0)throw new ArgumentOutOfRangeException("afterInputMs");
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                     if(!(recoveryShare>=0&&recoveryShare<=1))throw new ArgumentOutOfRangeException("recoveryShare");
@@ -152,7 +153,14 @@ namespace Tunek
                         releaseWork:work,availablePower:new RefillPower.Replay(power,foot));
                     if(balance==null)return null;
                     double due=recoveryShare*(tail==null?Missing(Window,source):tail.MissingUnits);
-                    return new RecoveryAccount(balance,Finite(due*releaseJ).Value);
+                    double pending=Finite(due*releaseJ).Value;
+                    QuietLimit? limit=null;
+                    if(checkLimit&&balance.Signals.Emissions==balance.Signals.Arrivals&&other.LatentJPerMg.HasValue){
+                        var copy=tail??new QuietTail(this,source);
+                        limit=copy.Finish(balance,pending,recoveryShare*releaseJ,total,power,
+                            respiratory,energy,water,other.LatentJPerMg.Value);
+                    }
+                    return new RecoveryAccount(balance,pending,limit);
                 }
             }
         }

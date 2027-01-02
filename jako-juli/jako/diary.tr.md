@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Son sinyalden sonra
+
+Bütün sinyaller ulaştığı hâlde 512 yapay temasın 122’sinde bir ara hücre sonradan ateşledi. İkinci bir gecikme de önemliydi. Enerji girişi aynıyken yalnızca buharlaşmanın zamanını değiştirmek, [hangi yaklaşmada daha fazla su kaldığına dair ilk sonucu tersine çevirebildi](biology.tr.md#son-sinyal-ulaştığında). Hesabı ayrı geometride yaptık. Kuşlara sinyal göndermedik.
+
 ## 2 Ocak 2027 · Eski beklentinin bedeli
 
 İki tanıdık örüntünün ardından gelen sesleri yer değiştirince eski bağ ilk tahminleri kötüleştirdi. 64 yapay dizinin ortalamasında [sırayı ayırt etmek](research.tr.md#sıradaki-ses) sekizer çiftlik üçüncü grupta yeniden avantaj sağladı. Bağımsız seslerde belirgin bir kazanç yoktu. Açık kaynak sürümünü ayrı bir kopyada doğruladık. Canlı oturuma dokunmadık.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die letzte Ankunft
+
+Obwohl alle Impulse angekommen waren, feuerte in 122 von 512 simulierten Kontakten später noch eine Schaltzelle. Auch eine zweite Verzögerung spielte eine Rolle. Allein der Zeitpunkt der Verdunstung konnte bei gleicher Energiezufuhr [die Reihenfolge in der Wasserbilanz umkehren](biology.de.md#wenn-der-letzte-impuls-ankommt). Die getrennte Rechnung sendete kein Signal an die Vögel.
+
 ## 2. Januar 2027 · Der Preis einer alten Erwartung
 
 Als wir die Folgetöne zweier vertrauter Muster vertauschten, verschlechterte die alte Zuordnung die ersten Vorhersagen. Im Mittel über 64 synthetische Durchläufe [half die Reihenfolge wieder](research.de.md#welcher-ton-folgt), sobald der dritte Block von acht Paaren ausgewertet war. Bei unabhängigen Lauten gab es keinen klaren Vorteil. Die Prüfung lief getrennt von den laufenden Anwendungen.
