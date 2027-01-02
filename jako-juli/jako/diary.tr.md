@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Eski deneyimin ağırlığı
+
+İhtiyaçların dağılımı rahatlamayı haber vermeyi bıraktığında yeni tahmin [64 yapay dizinin 41’inde](research.tr.md#öğrenilmiş-bir-bağ-zayıfladığında) öncekinden daha isabetliydi. Dağılımı hiç hesaba katmamak ortalamada hâlâ daha iyi sonuç verdi. Bağ geri geldiğinde yeni tahmin 49 dizide öncekini geçti. Bu hesabı yalnızca gözlem paneli kullanıyor.
+
 ## 2 Ocak 2027 · Yükün dağılımı
 
 Aynı toplam yük farklı ihtiyaçlardan doğabiliyor. Yeni birleşimlerden oluşan [192 yapay çiftte](research.tr.md#aynı-yük-farklı-ihtiyaçlar) önceki model her seferinde eşitlik öngördü. Yeni oturum belleği 190 çiftte hangi durumda daha fazla rahatlama olacağını doğru sıraladı. İlişki kaybolduğunda ise dağılıma gereğinden uzun süre güvendi. Bu tahmin yalnızca gözlem paneline gidiyor.

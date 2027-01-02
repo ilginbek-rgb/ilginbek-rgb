@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Öğrenilmiş bir bağ zayıfladığında
+
+Diyelim ki bir sesin ardından özellikle susuzluk yüksekken bedensel yük hafifliyordu. Artık aynı ses susuzken de yorucu bir uçuştan sonra da pek bilgi vermiyorsa eski deneyim ne kadar ağırlık taşımalı? [Oturum belleği](src/ReliefComposition.cs), öğrendiği bağı silmeden altı ihtiyacın dağılımına bir sonraki tahminde daha az ağırlık verebiliyor.
+
+**Tek bir beklenmedik sonuç.** Üç kopyada da yapay geçmiş ve beklenmedik sonuç aynıydı. Gözlemin ağırlığı 0,01, 0,5 ve 1 olduğunda ihtiyaç dağılımının **sonraki** tahmindeki payı sırasıyla 0,871, 0,579 ve 0,221 oldu. [Önceden yapılmış tahmin değişmedi](tests/ReliefCompositionChecks.cs).
+
+**[Zaman içinde ne değişti](tests/ReliefCompositionStudy.cs)**
+
+İlk 192 karşılaşmadan sonraki 128 karşılaşmanın ortalama karesel hatasını ölçtük. Her satır, başlangıç değeri olarak bu kez 3519741 kullanan 64 yapay diziyi kapsıyor. İlk sayısal sütun dağılımı hesaba katmıyor. İkincisi aynı gözlemlerde önceki ağırlığı kullanıyor. Küçük değer daha iyi.
+
+| Rahatlamayla ilişki | Dağılım olmadan | Önceki | Yeni |
+|---|---:|---:|---:|
+| Sabit | 0,019699 | 0,006605 | 0,006433 |
+| Dörtte bir güçte | 0,005774 | 0,005522 | 0,005367 |
+| Kayboluyor | 0,004901 | 0,005162 | 0,005128 |
+| 32 karşılaşma sonra geri geliyor | 0,016127 | 0,007734 | 0,007585 |
+| Tersine dönüyor | 0,019848 | 0,012350 | 0,012369 |
+
+Bağ kaybolduğunda yeni hesap 41 dizide öncekinden daha iyi sonuç verdi. Dağılımı hiç kullanmamak ortalamada hâlâ daha iyiydi. Bağ geri geldiğinde yeni hesap 49 dizide öncekini geçti. Bağ tersine döndüğünde ilk 16 karşılaşmanın hatası 0,023072’den 0,022772’ye indi ama 128 karşılaşmanın tamamında biraz yükseldi. [Yeni bileşimlerin ilk karşılaşmasında](#aynı-yük-farklı-ihtiyaçlar) doğru sıralama 192 çiftte 190’dan 189’a, ortalama karesel hata ise 0,000533’ten 0,000424’e indi.
+
+**Ağırlık nasıl değişiyor?** Her duyu kanalı, sonuç belli olmadan önce yaptığı iki tahmini karşılaştırıyor. Hataların kareleri arasındaki farkı, önceki çiftlerdeki küçük hata karelerinin hareketli ortalamasının iki katına bölüyor. İlk çiftte ölçek olarak daha büyük hata karesini kullanıyor. Logaritmik olasılık oranındaki değişim en fazla gözlem ağırlığının dört katı. Her güncellemede değer, 1/8 başlangıç noktasına doğru %2 yaklaşıyor. Bu noktayı aşan kısmın kalan aralığa oranı, önceki pay ile tam düzeltmenin ortalamasını çarpıyor. Örnek sayısı ve uzaklık koşulları aynı. Bu sayılar ön denemelerde seçilen mühendislik değerleri. [Bağımsız hesap](tests/ReliefCompositionChecks.cs) 436 tahminde 5 × 10⁻¹⁴’ten az fark verdi.
+
+[Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni bileşimleri ayrı incelememize esin verdi. [Güvercinlerde tersine öğrenme çalışması](https://pubmed.ncbi.nlm.nih.gov/32212774/) değişim sırasındaki hatalar için bir karşılaştırma sunuyor. İki çalışma da bu ağırlıkları Afrika grilerinde ölçmedi. Tahmin yalnızca gözlem paneline gidiyor. Açık oturuma ve hareket seçimine dokunulmadı.
+
 ## Aynı yük farklı ihtiyaçlar
 
 Az suyla geçen sakin bir öğleden sonra ile yorucu bir uçuş, modelde aynı toplam yükü bırakabilir. İki durumda da aynı sesin ardından aynı rahatlamayı mı bekleriz? Yeni [oturum belleği](src/ReliefComposition.cs), toplamı oluşturan altı payın ek bilgi verip vermediğini öğreniyor. Bu bilgiye verdiği ağırlık sıfıra kadar inebiliyor.

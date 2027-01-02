@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wenn eine Erfahrung an Wert verliert
+
+Als die Verteilung der Bedürfnisse keine Entlastung mehr vorhersagte, war die neue Prognose in [41 von 64 künstlichen Durchläufen](research.de.md#wenn-ein-vertrautes-muster-an-aussagekraft-verliert) besser als die bisherige. Die Verteilung ganz wegzulassen blieb im Mittel günstiger. Bei Rückkehr des Zusammenhangs schnitt die neue Prognose 49 Mal besser ab als die bisherige. Nur die Beobachtungsanzeige nutzt diese Schätzung.
+
 ## 2. Januar 2027 · Wie sich die Last zusammensetzt
 
 Hinter gleicher Gesamtlast können verschiedene Bedürfnisse stehen. Bei [192 künstlichen Paaren](research.de.md#gleiche-belastung-bei-unterschiedlichen-bedürfnissen) mit neuen Kombinationen gab das bisherige Modell beiden Varianten stets denselben Wert. Das neue Sitzungsgedächtnis ordnete 190 Paare richtig. Als der Zusammenhang verschwand, vertraute es der Aufteilung zu lange. Die Prognose dient nur der Anzeige.

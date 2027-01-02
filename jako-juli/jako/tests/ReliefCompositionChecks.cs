@@ -58,6 +58,35 @@ namespace Tunek
             return change;
         }
 
+        // Rebuild every earlier error scale from the raw rows, then
+        // accumulate the comparison in log odds. No fitted moments here.
+        static double ProfileEvidence(List<ProfileEvent> past){
+            double p=1.0/8;
+            for(int i=0;i<past.Count;i++){
+                var row=past[i];
+                if(row.Frozen.HasValue){
+                    double total=0,loss=0;
+                    for(int j=0;j<i;j++){
+                        var older=past[j];
+                        if(!older.Frozen.HasValue)continue;
+                        var m=older.Frozen.Value;
+                        double smaller=Math.Min(Math.Abs(m.Baseline-older.Measured),
+                            Math.Abs(m.Candidate-older.Measured));
+                        double w=older.Weight*Math.Pow(.85,i-1-j);
+                        total+=w;loss+=w*smaller*smaller;
+                    }
+                    var f=row.Frozen.Value;
+                    double a=Math.Pow(row.Measured-f.Baseline,2),b=Math.Pow(row.Measured-f.Candidate,2);
+                    double scale=total==0?Math.Max(a,b):loss/total;
+                    double change=(a-b)/(2*scale+2e-16);
+                    double logOdds=Math.Log(p/(1-p))+row.Weight*Math.Min(4,Math.Max(-4,change));
+                    p=1/(1+Math.Exp(-logOdds));
+                }
+                p=.98*p+.02/8;
+            }
+            return Math.Max(0,(8*p-1)/7);
+        }
+
         static double ProfileReference(List<ProfileEvent> past,ProfileEvent current,double adaptive){
             var forecast=current.Frozen.Value;
             double load=current.Parts.Sum(),low=Math.Tanh(load-6),high=Math.Tanh(load);
@@ -91,6 +120,8 @@ namespace Tunek
                     share=left;
                 }
             }
+            worst=Math.Max(worst,Math.Abs(forecast.Regression-share));
+            share=ready&&energy>1e-16*mass?ProfileEvidence(past)*(.5+share*.5):0;
             worst=Math.Max(worst,Math.Abs(forecast.Share-share));
             return Math.Max(worst,Math.Abs(forecast.Combined-(b+share*(c-b))));
         }
@@ -107,7 +138,9 @@ namespace Tunek
                 history.Open(FaceCue,t,t+1,drives);
                 Array.Reverse(drives);mirror.Open(FaceCue,t,t+1,drives);
                 Array.Clear(drives,0,6);
-                double raw=.6*(parts[0]-parts[4])+.15*(rng.NextDouble()-.5);
+                double signal=.6*(parts[0]-parts[4]);
+                int phase=i%240;
+                double raw=(phase<80?signal:phase<128?0:-signal)+.15*(rng.NextDouble()-.5);
                 var e=new ProfileEvent{Parts=parts,Measured=Math.Tanh(raw),Previous=previous,
                     Weight=.25+.75*rng.NextDouble(),Frozen=history.Pending.GetValueOrDefault().Mix};
                 var swapped=mirror.Pending.GetValueOrDefault().Mix;
@@ -134,7 +167,34 @@ namespace Tunek
                 "Yük bileşimi, tahmin ağırlığı ve önceki hatalar ayrı hesapla uyuşuyor. İhtiyaçların sıralaması sonucu değiştirmiyor");
         }
 
+        // All three histories are identical until a single contrary
+        // observation. Compare the next weights before another outcome.
+        static double ProfileSurprise(double credit){
+            var h=new ReliefHistory();var rng=new Random(54321);
+            for(int i=0;i<130;i++){
+                double x=.14*(2*rng.NextDouble()-1);
+                if(i==128)x=.14;
+                double[] drives={Math.Sqrt(.3+x),Math.Sqrt(.3-x),.5,.5,.5,.5};
+                h.Open(FaceCue,3*i,3*i+1,drives);
+                if(i==129)return h.Pending.Value.Mix.Value.Share;
+                double raw=x;
+                if(i==128){
+                    var issued=h.Pending.Value.Mix.Value;
+                    if(issued.Share<.85)throw new Exception("Missing original evidence");
+                    raw=-x;
+                    h.Observe(3*i+2,raw,credit);
+                    if(!issued.Equals(h.Latest.Value.Before.Mix.Value))
+                        throw new Exception("Evidence leaked into the past");
+                }else h.Observe(3*i+2,raw,1);
+            }
+            throw new Exception("Missing next forecast");
+        }
+
         static void ProfileBoundaries(){
+            double slight=ProfileSurprise(.01),half=ProfileSurprise(.5),full=ProfileSurprise(1);
+            Console.WriteLine("    Profile contrary credit {0:F5} {1:F5} {2:F5}",slight,half,full);
+            Check(slight>half&&half>full&&full>=0&&slight<=1,
+                "Aynı aykırı gözlemin ağırlığı arttıkça dağılıma verilen pay bir sonraki tahminde azalıyor");
             var h=new ReliefHistory();
             double[] d={.4,.4,.4,.4,.4,.4};
             for(int i=0;i<100;i++){

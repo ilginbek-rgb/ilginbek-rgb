@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A lesson can lose its value
+
+When the distribution of needs stopped predicting relief, the new forecast improved on its predecessor in [41 of 64 synthetic runs](research.md#when-a-familiar-pattern-stops-helping). Ignoring the distribution altogether still did better on average. When the link returned, the update improved on the previous model in 49 runs. Only the observer uses this estimate.
+
 ## 2 January 2027 · What made up the load
 
 The same total load can hide different needs. In [192 synthetic pairs](research.md#same-load-with-different-needs) with new combinations, the earlier model predicted a tie every time. The new session memory put 190 pairs in the right order. It also kept relying on the split for too long when the relationship disappeared. The forecast only goes to the observation panel.

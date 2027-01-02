@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein vertrautes Muster an Aussagekraft verliert
+
+Angenommen, nach einem Laut ließ die Belastung früher besonders bei starkem Durst nach. Wie viel zählt diese Erfahrung noch, wenn der Laut bei Durst inzwischen genauso wenig vorhersagt wie nach einem anstrengenden Flug? Das [Sitzungsmodell](src/ReliefComposition.cs) kann den Beitrag der sechs einzelnen Bedürfnisse zur nächsten Schätzung verringern. Die gelernte Beziehung bleibt dabei erhalten.
+
+**Eine unerwartete Beobachtung.** Drei Kopien erhielten dieselbe künstliche Vorgeschichte und dasselbe überraschende Ergebnis. Bei Beobachtungsgewichten von 0,01, 0,5 und 1 erhielt die Verteilung der Bedürfnisse in der **nächsten** Prognose Gewichte von 0,871, 0,579 und 0,221. [Die bereits abgegebene Prognose blieb unverändert](tests/ReliefCompositionChecks.cs).
+
+**[Verlauf](tests/ReliefCompositionStudy.cs)**
+
+Nach 192 anfänglichen Begegnungen messen wir den mittleren quadratischen Fehler über 128 weitere. Jede Zeile umfasst 64 künstliche Durchläufe mit dem neuen Startwert 3519741. Die erste Zahlenspalte lässt die Verteilung außer Acht. Die zweite verwendet die bisherige Gewichtung bei denselben Beobachtungen. Kleinere Werte sind besser.
+
+| Zusammenhang mit Entlastung | Ohne Verteilung | Bisher | Neu |
+|---|---:|---:|---:|
+| Stabil | 0,019699 | 0,006605 | 0,006433 |
+| Ein Viertel der Stärke | 0,005774 | 0,005522 | 0,005367 |
+| Verschwindet | 0,004901 | 0,005162 | 0,005128 |
+| Kehrt nach 32 Begegnungen zurück | 0,016127 | 0,007734 | 0,007585 |
+| Kehrt sich um | 0,019848 | 0,012350 | 0,012369 |
+
+Als der Zusammenhang verschwand, schlug die neue Gewichtung die alte in 41 Durchläufen. Im Mittel war es weiterhin besser, die Verteilung wegzulassen. Bei Rückkehr des Zusammenhangs gewann die neue Gewichtung 49 Mal gegen die alte. Bei Umkehr sank der Fehler in den ersten 16 Begegnungen von 0,023072 auf 0,022772, stieg aber über alle 128 leicht an. Bei der [ersten neuen Kombination](#gleiche-belastung-bei-unterschiedlichen-bedürfnissen) sank die Zahl der richtigen Reihenfolgen von 190 auf 189 von 192, der mittlere quadratische Fehler von 0,000533 auf 0,000424.
+
+**Wie sich das Gewicht ändert.** Jeder Sinneskanal vergleicht zwei vorher festgehaltene Prognosen. Die Differenz der Fehlerquadrate geteilt durch den doppelten gleitenden Mittelwert der jeweils kleineren Fehlerquadrate ändert die logarithmierten Chancen um höchstens das Vierfache des Beobachtungsgewichts. Beim ersten Paar dient das größere Fehlerquadrat als Maßstab. Jeder Schritt führt den Wert um 2 % zum Ausgangspunkt 1/8 zurück. Der darüberliegende Anteil am verbleibenden Bereich multipliziert den Mittelwert aus bisherigem Gewicht und voller Korrektur. Die bisherigen Kriterien für Stichprobengröße und Abstand gelten weiter. Diese Parameter stammen aus technischen Vorversuchen. Eine [unabhängige Nachrechnung](tests/ReliefCompositionChecks.cs) wich bei 436 Prognosen um weniger als 5 × 10⁻¹⁴ ab.
+
+[Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) regte die Prüfung neuer Kombinationen an. Eine [Studie zum Umlernen bei Tauben](https://pubmed.ncbi.nlm.nih.gov/32212774/) dient als Vergleich für Fehler bei einem Wechsel. Keine der Studien hat diese Gewichte bei Graupapageien gemessen. Die Schätzung erscheint nur im Beobachtungsfenster. Laufende Sitzung und Handlungswahl blieben unberührt.
+
 ## Gleiche Belastung bei unterschiedlichen Bedürfnissen
 
 Ein ruhiger Nachmittag mit wenig Wasser und ein anstrengender Flug könnten im Modell dieselbe Gesamtbelastung ergeben. Würde derselbe Laut in beiden Fällen dieselbe Entlastung vorhersagen? Das neue [Sitzungsgedächtnis](src/ReliefComposition.cs) lernt, ob die sechs Anteile an der Summe zusätzliche Information liefern. Ihr Gewicht kann auf null fallen.

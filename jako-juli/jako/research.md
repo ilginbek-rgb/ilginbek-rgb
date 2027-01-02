@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a familiar pattern stops helping
+
+Suppose a sound used to precede a drop in strain when thirst was high. Should that history still matter if the sound now predicts just as little as it does after a tiring flight? The [session model](src/ReliefComposition.cs) can now reduce the contribution of the six individual needs to its next estimate while keeping the underlying fit.
+
+**One contrary observation.** Three copies saw the same synthetic history and the same unexpected outcome. With observation weights of 0.01, 0.5 and 1, the **next** forecast gave the distribution of needs weights of 0.871, 0.579 and 0.221. [The issued forecast stayed unchanged](tests/ReliefCompositionChecks.cs).
+
+**[What happens over time](tests/ReliefCompositionStudy.cs)**
+
+These are mean squared errors over the next 128 encounters after 192 initial ones. Each row covers 64 synthetic runs with a new seed of 3519741. The first numeric column ignores the distribution. The second uses the previous weighting on the same observations. Lower is better.
+
+| Link to relief | Without split | Previous | Updated |
+|---|---:|---:|---:|
+| Stable | 0.019699 | 0.006605 | 0.006433 |
+| One quarter as strong | 0.005774 | 0.005522 | 0.005367 |
+| Disappears | 0.004901 | 0.005162 | 0.005128 |
+| Returns after 32 encounters | 0.016127 | 0.007734 | 0.007585 |
+| Reverses | 0.019848 | 0.012350 | 0.012369 |
+
+After disappearance, the update beat the previous weighting in 41 runs but ignoring the split still won on average. After return, the update beat the previous weighting in 49 runs. After reversal, error fell from 0.023072 to 0.022772 over the first 16 encounters but rose slightly across all 128. On the [earlier first-combination task](#same-load-with-different-needs), correct order fell from 190 to 189 out of 192 while mean squared error fell from 0.000533 to 0.000424.
+
+**How evidence changes.** Each sensory channel compares two forecasts fixed before the outcome. The difference in squared errors, divided by twice the recent mean of the smaller squared errors, changes log odds by at most four times the observation weight. The first pair uses the larger squared error as its scale. Each update moves support 2% back towards 1/8. Above that starting point, the excess scaled to the remaining range multiplies the midpoint of the previous share and full correction. The earlier sample and distance checks still apply. These are engineering choices from pilot runs. [Independent reconstruction](tests/ReliefCompositionChecks.cs) agreed within 5 × 10⁻¹⁴ on 436 forecasts.
+
+[Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the check on unfamiliar combinations. A [reversal study in pigeons](https://pubmed.ncbi.nlm.nih.gov/32212774/) provides a comparison for errors around a change. Neither measured these weights in African greys. The estimate feeds only the observation panel. The running session and action selection were untouched.
+
 ## Same load with different needs
 
 A quiet afternoon with little water and a tiring flight could end with the same total strain in the model. Would the same sound predict the same relief in both cases? The new [session memory](src/ReliefComposition.cs) learns whether the six contributions to the total tell us anything more. It can give them zero weight.

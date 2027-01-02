@@ -5,7 +5,7 @@ namespace Tunek
     internal sealed partial class ReliefHistory
     {
         internal struct MixForecast {
-            internal double Baseline,Candidate,Share,Combined;
+            internal double Baseline,Candidate,Regression,Share,Combined;
             internal bool Comparable;
             internal double BaseError,CombinedError;
         }
@@ -18,7 +18,8 @@ namespace Tunek
             const int First=5,Result=First+6,N=Result+1;
             readonly double[] mean=new double[N],delta=new double[N];
             readonly double[,] moments=new double[N,N],work=new double[N,N];
-            const double ScoreKeep=.85;
+            const double ScoreKeep=.85,Prior=.125;
+            double evidence=Prior,smallerLoss;
             double mass,squares,cross,power,baseLoss,combinedLoss;
 
             internal static double[] Capture(double[] drives,double load,double previous){
@@ -68,9 +69,14 @@ namespace Tunek
                 // Minimise past paired squared error with a linear cost
                 // for a positive share. The cost scales with baseline
                 // error and falls with the effective number of pairs.
-                double share=ready&&power>1e-16*mass?
+                bool supported=ready&&power>1e-16*mass;
+                double regression=supported?
                     Life.Unit((cross-2*baseLoss*squares/(mass*mass))/power):0;
-                return new MixForecast{Baseline=start,Candidate=next,Share=share,
+                // Use the midpoint of the fitted fraction and full
+                // correction, scaled by support above the starting level.
+                double support=Life.Unit((evidence-Prior)/(1-Prior));
+                double share=supported?support*(1+regression)*.5:0;
+                return new MixForecast{Baseline=start,Candidate=next,Regression=regression,Share=share,
                     Combined=start+share*(next-start),Comparable=ready,
                     BaseError=ready?Math.Sqrt(baseLoss/mass):0,
                     CombinedError=ready?Math.Sqrt(combinedLoss/mass):0};
@@ -78,16 +84,31 @@ namespace Tunek
             internal void Add(double[] row,double value,double rate,double weight,MixForecast? before){
                 // First score the frozen estimates. Unsupported cases age
                 // the paired scores without inventing a comparison.
+                bool history=mass>0;
+                double scale=history?smallerLoss/mass:0;
+                smallerLoss*=ScoreKeep;
                 mass*=ScoreKeep;squares*=ScoreKeep*ScoreKeep;
                 cross*=ScoreKeep;power*=ScoreKeep;
                 baseLoss*=ScoreKeep;combinedLoss*=ScoreKeep;
                 if(before.HasValue){
                     var p=before.Value;
                     double x=p.Candidate-p.Baseline,y=value-p.Baseline,e=value-p.Combined;
+                    double miss=value-p.Candidate;
+                    double a=y*y,b=miss*miss;
+                    // Score both alternatives against the same outcome.
+                    // Keep the scale from earlier pairs, with a conservative
+                    // first pair and bounded log odds per observation.
+                    double reference=history?scale:Math.Max(a,b);
+                    double score=Math.Max(-4,Math.Min(4,.5*(a-b)/(reference+1e-16)));
+                    evidence/=evidence+(1-evidence)*Math.Exp(-weight*score);
+                    smallerLoss+=weight*Math.Min(a,b);
                     mass+=weight;squares+=weight*weight;
                     cross+=weight*x*y;power+=weight*x*x;
                     baseLoss+=weight*y*y;combinedLoss+=weight*e*e;
                 }
+                // Retain a path back after a reversal or a long gap in
+                // comparable observations. The underlying fit is separate.
+                evidence+=.02*(Prior-evidence);
                 row[Result]=value;
                 for(int i=0;i<N;i++){
                     double d=row[i]-mean[i];
