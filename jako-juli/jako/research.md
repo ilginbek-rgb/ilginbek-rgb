@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The strip behind the screen
+
+![Blue strips A and B have different slopes. A nearer screen hides ten of the 36 columns in X. The measured axes of A and X both round to 11.42 degrees.](form-axis.svg)
+
+**X is a partial view of A.** A memory trained only on B used to accept X too. Adding the orientation of the visible area raised the distance between B and X from 0.241 to 0.354, above the 0.255 match threshold. After two visits with both strips visible, the [updated memory](src/FormMemory.cs) kept them separate and matched each one under cover.
+
+| [768 synthetic scenes per comparison](tests/FormFlankChecks.cs) | Earlier memory | With orientation |
+|---|---:|---:|
+| Same strip under cover, direct matches | 591 | 591 |
+| Same strip, tentative matches | 177 | 177 |
+| Different slope under cover, direct matches | 638 | 221 |
+| Different slope, tentative matches | 34 | 0 |
+
+**The cost of distinguishing views.** We also presented [pairs of ellipses](tests/FormAxisChecks.cs) that differed by 7–15° in orientation, then reduced their size by a quarter and shifted their alignment with the pixel grid. In 33 of 1,024 pairs at least one view was too small to qualify. Among the remaining 991, correct recall of both views rose from **150 to 495 pairs**. No nearly circular pair was distinguished.
+
+If the same object simply turns, that sensitivity can work against recognition. With only one orientation in memory, matches to the turned ellipse fell from 817 to 480. Matches at the original angle held at 985. Partial cover also cost three tentative matches in 1,024 irregular patches and one in 1,024 wavy bands.
+
+**What is stored?** [Two numbers](src/FormAxis.cs) describe the long axis and how strongly it stands out. They come from the spread of the visible pixel area in the retinal plane. A circle contributes no direction. The [calculation across a gap](src/FormGap.cs) works on a copy. Only measured orientations from confirmed visits enter memory. Earlier records keep their own visit counts. The checks used synthetic data and left the running session and action selection untouched.
+
+[Alex compared attributes of objects](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin was tested on partly hidden shapes](https://pubmed.ncbi.nlm.nih.gov/27206312/). A [pigeon study](https://pubmed.ncbi.nlm.nih.gov/3365942/) considered orientation and reflection. The software distances and angular sensitivity are engineering choices, with no measured African grey threshold implied.
+
 ## When the prediction stops fitting
 
 Suppose thirst exceeds the stress signal and sleep pressure exceeds hunger. After one cue, large rises in some needs used to balance large falls in others. Now the same pattern predicts much smaller changes. How long does the old association mislead the observer?

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="772" height="326" viewBox="0 0 772 326" role="img" aria-labelledby="title description">
+  <title id="title">Two orientations and a partial view</title>
+  <desc id="description">Two blue strips, A and B, have different slopes. An opaque screen covers ten columns of A in X. The measured major axis is 11.42 degrees in A and X, and 22.22 degrees in B.</desc>
+  <rect width="772" height="326" rx="14" fill="#f3f6f5"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#18384b" text-anchor="middle">
+    <g transform="translate(32 54)">
+      <text x="108" y="-17" font-size="23" font-weight="600">A</text>
+      <rect width="216" height="216" rx="8" fill="#ffffff" stroke="#becdd1"/>
+      <path d="M108 0V216M0 108H216" stroke="#cfdbdd" stroke-dasharray="3 4"/>
+      <path fill="#6078a8" d="M0 72h6v30h-6ZM6 72h6v30h-6ZM12 72h6v30h-6ZM18 72h6v30h-6ZM24 72h6v30h-6ZM30 78h6v30h-6ZM36 78h6v30h-6ZM42 78h6v30h-6ZM48 78h6v30h-6ZM54 78h6v30h-6ZM60 84h6v30h-6ZM66 84h6v30h-6ZM72 84h6v30h-6ZM78 84h6v30h-6ZM84 84h6v30h-6ZM90 90h6v30h-6ZM96 90h6v30h-6ZM102 90h6v30h-6ZM108 90h6v30h-6ZM114 90h6v30h-6ZM120 96h6v30h-6ZM126 96h6v30h-6ZM132 96h6v30h-6ZM138 96h6v30h-6ZM144 96h6v30h-6ZM150 102h6v30h-6ZM156 102h6v30h-6ZM162 102h6v30h-6ZM168 102h6v30h-6ZM174 102h6v30h-6ZM180 108h6v30h-6ZM186 108h6v30h-6ZM192 108h6v30h-6ZM198 108h6v30h-6ZM204 108h6v30h-6ZM210 114h6v30h-6Z"/>
+      <text x="108" y="249" font-size="21">11.42°</text>
+    </g>
+    <g transform="translate(278 54)">
+      <text x="108" y="-17" font-size="23" font-weight="600">B</text>
+      <rect width="216" height="216" rx="8" fill="#ffffff" stroke="#becdd1"/>
+      <path d="M108 0V216M0 108H216" stroke="#cfdbdd" stroke-dasharray="3 4"/>
+      <path fill="#6078a8" d="M0 48h6v30h-6ZM6 48h6v30h-6ZM12 54h6v30h-6ZM18 54h6v30h-6ZM24 60h6v30h-6ZM30 60h6v30h-6ZM36 60h6v30h-6ZM42 66h6v30h-6ZM48 66h6v30h-6ZM54 72h6v30h-6ZM60 72h6v30h-6ZM66 72h6v30h-6ZM72 78h6v30h-6ZM78 78h6v30h-6ZM84 84h6v30h-6ZM90 84h6v30h-6ZM96 84h6v30h-6ZM102 90h6v30h-6ZM108 90h6v30h-6ZM114 96h6v30h-6ZM120 96h6v30h-6ZM126 96h6v30h-6ZM132 102h6v30h-6ZM138 102h6v30h-6ZM144 108h6v30h-6ZM150 108h6v30h-6ZM156 108h6v30h-6ZM162 114h6v30h-6ZM168 114h6v30h-6ZM174 120h6v30h-6ZM180 120h6v30h-6ZM186 120h6v30h-6ZM192 126h6v30h-6ZM198 126h6v30h-6ZM204 132h6v30h-6ZM210 132h6v30h-6Z"/>
+      <text x="108" y="249" font-size="21">22.22°</text>
+    </g>
+    <g transform="translate(524 54)">
+      <text x="108" y="-17" font-size="23" font-weight="600">X</text>
+      <rect width="216" height="216" rx="8" fill="#ffffff" stroke="#becdd1"/>
+      <path d="M108 0V216M0 108H216" stroke="#cfdbdd" stroke-dasharray="3 4"/>
+      <path fill="#6078a8" d="M0 72h6v30h-6ZM6 72h6v30h-6ZM12 72h6v30h-6ZM18 72h6v30h-6ZM24 72h6v30h-6ZM30 78h6v30h-6ZM36 78h6v30h-6ZM42 78h6v30h-6ZM48 78h6v30h-6ZM54 78h6v30h-6ZM120 96h6v30h-6ZM126 96h6v30h-6ZM132 96h6v30h-6ZM138 96h6v30h-6ZM144 96h6v30h-6ZM150 102h6v30h-6ZM156 102h6v30h-6ZM162 102h6v30h-6ZM168 102h6v30h-6ZM174 102h6v30h-6ZM180 108h6v30h-6ZM186 108h6v30h-6ZM192 108h6v30h-6ZM198 108h6v30h-6ZM204 108h6v30h-6ZM210 114h6v30h-6Z"/>
+      <rect x="60" width="60" height="216" fill="#d9b67a"/>
+      <path d="M60 0V216M120 0V216" stroke="#ab7e41" stroke-width="1.5"/>
+      <text x="108" y="249" font-size="21">11.42°</text>
+    </g>
+  </g>
+</svg>

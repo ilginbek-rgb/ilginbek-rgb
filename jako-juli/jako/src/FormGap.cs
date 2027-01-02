@@ -75,13 +75,13 @@ namespace Tunek
             int count,FormSignal seen,FormContrast local){
             if(gaps==null||gaps.Count>count)return null;
             var raw=(double[])seen.Raw.Clone();
-            var extra=new int[16];
+            var extra=new int[16];var axis=local.Axis;
             double x=0,y=0,vertical=0;
             foreach(int k in gaps){
                 int i=k%SpatialFrame.W-left,j=k/SpatialFrame.W-top;
                 double u=(i+.5)/width,v=(j+.5)/height;
                 x+=Math.Abs(2*u-1);y+=Math.Abs(2*v-1);vertical+=v;
-                local.AddArea(extra,i,j);
+                local.AddArea(extra,i,j);axis.Add(i,j);
             }
             int total=count+gaps.Count;
             raw[13]=(count*raw[13]+x)/total;
@@ -90,7 +90,7 @@ namespace Tunek
             raw[16]=(double)total/(width*height);
             double[] cross,detail;
             var outline=local.OutlineWith(extra,out cross,out detail);
-            return new FormSignal(raw,seen.Graded,seen.Spread,seen.Contrast,outline,cross,detail);
+            return new FormSignal(raw,seen.Graded,seen.Spread,seen.Contrast,outline,cross,detail,axis.Read());
         }
     }
 }

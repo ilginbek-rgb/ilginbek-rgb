@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Der Streifen hinter der Blende
+
+![Die blauen Streifen A und B haben unterschiedliche Neigungen. Bei X verdeckt eine Blende zehn von 36 Spalten. Die Achsen von A und X liegen gerundet bei 11,42 Grad.](form-axis.svg)
+
+**X zeigt einen Teil von A.** Hatte der Speicher nur B gelernt, akzeptierte er bisher auch X. Mit der Neigung der sichtbaren Fläche stieg der Abstand zwischen B und X von 0,241 auf 0,354 und überschritt die Grenze von 0,255. Nach zwei Begegnungen mit beiden Streifen hielt der [neue Speicher](src/FormMemory.cs) sie auseinander und erkannte beide bei teilweiser Verdeckung wieder.
+
+| [768 simulierte Szenen je Vergleich](tests/FormFlankChecks.cs) | Bisher | Mit Ausrichtung |
+|---|---:|---:|
+| Gleicher Streifen unter der Blende, direkte Treffer | 591 | 591 |
+| Gleicher Streifen, vorläufige Zuordnungen | 177 | 177 |
+| Andere Neigung unter der Blende, direkte Zuordnungen | 638 | 221 |
+| Andere Neigung, vorläufige Zuordnungen | 34 | 0 |
+
+**Was kostet die Unterscheidung?** [Je zwei Ellipsen](tests/FormAxisChecks.cs) unterschieden sich um 7–15° in der Ausrichtung. Dann verkleinerten wir sie um ein Viertel und verschoben sie im Pixelraster. Bei 33 von 1.024 Paaren war mindestens eine Ansicht zu klein für die Auswertung. Unter den übrigen 991 stieg die Zahl der Paare mit zwei korrekten Zuordnungen von **150 auf 495**. Bei den fast kreisrunden Ellipsen gelang die Unterscheidung in keinem Paar.
+
+Dreht sich derselbe Gegenstand, kann die Empfindlichkeit stören. War nur eine Ausrichtung gespeichert, sank die Zahl der Treffer bei gedrehter Ellipse von 817 auf 480. Beim ursprünglichen Winkel blieb sie bei 985. Unter einer Blende entfielen außerdem drei vorläufige Treffer bei 1.024 unregelmäßigen Flächen und einer bei 1.024 welligen Bändern.
+
+**Was bleibt gespeichert?** [Zwei Zahlen](src/FormAxis.cs) beschreiben die Längsachse und wie deutlich sie hervortritt. Sie ergeben sich aus der Verteilung der sichtbaren Pixelfläche auf der Netzhautebene. Ein Kreis trägt keine Richtung bei. Die [Ergänzung hinter der Blende](src/FormGap.cs) arbeitet mit einer Kopie. Nur gemessene Ausrichtungen aus bestätigten Begegnungen gelangen in den Speicher. Ältere Einträge behalten ihre Besuchszähler. Die Versuche mit künstlichen Daten ließen die laufende Sitzung und die Handlungswahl unverändert.
+
+[Alex verglich Merkmale von Gegenständen](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin sah teilweise verdeckte Formen](https://pubmed.ncbi.nlm.nih.gov/27206312/). Eine [Studie an Tauben](https://pubmed.ncbi.nlm.nih.gov/3365942/) untersuchte Ausrichtung und Spiegelung. Die Schwellenwerte der Software sind technische Annahmen. Daraus lässt sich keine Winkelauflösung für Graupapageien ablesen.
+
 ## Wenn die Vorhersage nicht mehr passt
 
 Der Durst ist stärker als das Stresssignal und der Schlafdruck größer als der Hunger. Nach einem bestimmten Reiz glichen starke Anstiege einiger Bedürfnisse früher starke Rückgänge anderer aus. Nun kündigt dieselbe Konstellation viel kleinere Änderungen an. Wie lange führt die alte Zuordnung in die Irre?

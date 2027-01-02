@@ -64,6 +64,7 @@ namespace Tunek
             var rng=new Random(4161601);
             var same=new DiagonalTrials();var close=new DiagonalTrials();
             int separate=0,confused=0;
+            int priorApart=0;
             for(int i=0;i<768;i++){
                 int direction=i%2==0?1:-1,slope=direction*rng.Next(2,5);
                 int shift=(i%4<2?1:-1)*rng.Next(1,7),phase=rng.Next(20);
@@ -72,6 +73,9 @@ namespace Tunek
                 var known=SlantedStrip(f,slope,radius,0,transpose,.4f,0,phase);
                 var other=SlantedStrip(f,slope+direction*(1+i%3),radius,0,transpose,.4f,0,phase);
                 var view=SlantedStrip(f,slope,radius,strip,transpose,.4f,shift,phase);
+                // Supply the same query to a 13-channel outline learned
+                // without the axis. The query cannot retrain either side.
+                if(trials.Test(OlderAxis(other),known,true)==0)priorApart++;
                 bool distinct=trials.Test(other,known,true)==0;
                 same.Note(trials,known,view,false);
                 int earlier=close.Interpolated;
@@ -80,6 +84,13 @@ namespace Tunek
             }
             same.Report("offset");close.Report("close");
             Console.WriteLine("    Flank apart={0} new errors={1}",separate,confused);
+            int held=same.Axial+same.Extra+same.Interpolated,wrong=close.Axial+close.Extra+close.Interpolated;
+            int priorSame=same.BeforeAxis,priorHeld=same.BeforeAxisTotal-priorSame;
+            int priorClose=close.BeforeAxis,priorWrong=close.BeforeAxisTotal-priorClose;
+            Console.WriteLine("    Axis bands matched before/after full changed {0}/{1} hidden same {2}/{3} tentative {4}/{5} hidden changed {6}/{7} tentative {8}/{9}",
+                same.Total-priorApart,same.Total-separate,priorSame,same.Direct,priorHeld,held,priorClose,close.Direct,priorWrong,wrong);
+            Check(separate>priorApart&&priorSame==same.Direct&&priorHeld==held&&close.Direct<priorClose&&wrong<priorWrong,
+                "768 örtüde aynı şeridin eşleşmeleri korunuyor. Eğim değiştiğinde daha az doğrudan ve olası eşleşme var");
             Check(same.Interpolated>close.Interpolated&&separate>0&&confused==0&&same.Total==768,
                 "Kaydırılmış örtüde doğru ek olasılıklar ve yakın eğimlerdeki karışmalar ayrı sayılıyor");
         }

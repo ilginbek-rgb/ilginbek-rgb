@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki mavi şerit
+
+[Şeridin eğimini hatırlamak](research.tr.md#örtünün-arkasındaki-şerit) kısmen örtülü 768 yapay görüntüde doğrudan yanlış eşleşme sayısını 638’den 221’e indirdi. Aynı nesne döndüğünde ise tanımak zorlaştı. Belleğe yalnızca görülen ve doğrulanan ölçümler giriyor. Açık oturuma dokunmadık.
+
 ## 2 Ocak 2027 · İlk şaşkınlık
 
 Tanıdık bir ipucunun ihtiyaçlardaki değişimle ilişkisi tersine döndüğünde [son hatalardan öğrenmek](research.tr.md#eski-beklenti-yanılttığında) 256 karşılaşmanın ortalamasında işe yaradı. İlk tahmin ise kötüleşti. İlişki sekiz karşılaşmada bir değiştiğinde yalnızca 24 diziden birinde fayda gördük. Bunlar yapay örnekler. Yeni tahmini yalnızca izleme paneli kullanıyor.

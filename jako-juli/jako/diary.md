@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Two blue strips
+
+[Remembering the tilt](research.md#the-strip-behind-the-screen) cut direct mismatches under partial cover from 638 to 221 in 768 simulated views. It also made a turned object harder to recognize. Only confirmed visible measurements enter memory. We left the live session untouched.
+
 ## 2 January 2027 · The first surprise
 
 When a familiar cue began predicting a different balance of needs, [learning from recent errors](research.md#when-the-prediction-stops-fitting) helped over 256 encounters but made the first prediction worse. With a switch every eight encounters it helped in only one of 24 runs. These are synthetic observations. The new estimate only appears in the readout.

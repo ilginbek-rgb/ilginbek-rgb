@@ -12,7 +12,7 @@ namespace Tunek
             return new FormSignal(v.Raw,v.Graded,v.Spread,v.Contrast,v.Outline,v.CrossBands);
         }
         static EyeEvidence.Sample WithoutDetail(EyeEvidence.Sample view){
-            var s=AxisOnly(view);s.Detail=null;
+            var s=AxisOnly(view);s.Detail=null;s.Axis=null;
             s.AcrossGap=DropDetail(view.AcrossGap);
             s.ExtendedGap=DropDetail(view.ExtendedGap);
             return s;

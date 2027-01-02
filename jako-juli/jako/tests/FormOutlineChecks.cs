@@ -160,6 +160,7 @@ namespace Tunek
             OutlineConflict(at);
             CrossBandStorage(at,dir);
             DetailStorage(at,dir);
+            AxisMoments(at);AxisStorage(at,dir);AxisExample(at);AxisOvals(at);
             DetailStudy(at);
             CrossBandTransfer(at);
             OutlineCatalogue(at);

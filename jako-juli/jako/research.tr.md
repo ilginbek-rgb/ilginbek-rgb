@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Örtünün arkasındaki şerit
+
+![Mavi A ve B şeritlerinin eğimleri farklı. X’te 36 sütunun onu örtülü. A ve X’in ölçülen eksenleri yuvarlandığında 11,42 derece.](form-axis.svg)
+
+**X, A’nın kısmen örtülü hâli.** Eskiden bellekte yalnız B varsa X de onunla eşleşiyordu. Görünen alanın eğimini ekleyince B ile X arasındaki fark 0,241’den 0,354’e çıktı ve 0,255’lik eşleşme sınırını geçti. [Yeni bellek](src/FormMemory.cs) iki şeridi birlikte gördüğü iki karşılaşmadan sonra ikisini ayrı tuttu. Kısmen örtüldüklerinde de her birini doğru eşleştirdi.
+
+| [Her karşılaştırmada 768 yapay sahne](tests/FormFlankChecks.cs) | Önceki bellek | Eğimle birlikte |
+|---|---:|---:|
+| Örtü altında aynı şeritle doğrudan eşleşme | 591 | 591 |
+| Aynı şeritle olası eşleşme | 177 | 177 |
+| Örtü altında farklı eğimle doğrudan eşleşme | 638 | 221 |
+| Farklı eğimle olası eşleşme | 34 | 0 |
+
+**Bu ayrımın bedeli ne?** [Elips çiftlerinde](tests/FormAxisChecks.cs) iki görünümün eğimi arasında 7–15° fark vardı. Elipsleri dörtte bir oranında küçültüp piksel ızgarasına göre biraz kaydırdık. 1.024 çiftin 33’ünde en az bir görüntü ölçüm için fazla küçüktü. Kalan 991 çift arasında iki görünümü de doğru hatırlanan çift sayısı **150’den 495’e** çıktı. Daireye yakın elipslerde hiçbir çift ayırt edilemedi.
+
+Aynı nesne döndüğünde bu hassasiyet tanımayı zorlaştırabiliyor. Bellekte yalnız bir yön varken döndürülmüş elipsle eşleşme sayısı 817’den 480’e düştü. İlk açıdaki eşleşme sayısı 985’te kaldı. Kısmi örtü altında 1.024 düzensiz yüzeyde üç, 1.024 dalgalı şeritte bir olası eşleşme kaybedildi.
+
+**Bellekte ne kalıyor?** [İki sayı](src/FormAxis.cs) uzun eksenin yönünü ve ne kadar belirgin olduğunu gösteriyor. Bunları retina düzlemindeki görünür piksel alanının dağılımından hesaplıyoruz. Daire yön bilgisi vermiyor. [Örtü arkasına ilişkin hesap](src/FormGap.cs) bir kopya üzerinde yapılıyor. Yalnızca doğrulanmış karşılaşmalarda ölçülen yönler belleğe giriyor. Eski kayıtların karşılaşma sayıları korunuyor. Yapay verilerle yürüttüğümüz kontroller açık oturuma ve hareket seçimine dokunmadı.
+
+[Alex nesnelerin özelliklerini karşılaştırdı](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin kısmen örtülü şekillerle çalıştı](https://pubmed.ncbi.nlm.nih.gov/27206312/). [Güvercinlerle yapılan başka bir çalışma](https://pubmed.ncbi.nlm.nih.gov/3365942/) yönü ve ayna görüntüsünü inceledi. Yazılımdaki eşikler teknik tercihler. Bu sonuçlardan Afrika grilerinin kaç derecelik farkı ayırt edebildiğini çıkaramayız.
+
 ## Eski beklenti yanılttığında
 
 Susuzluk stres sinyalinden, uyku ihtiyacı açlıktan daha güçlü olsun. Belirli bir duyumdan sonra bazı ihtiyaçlardaki büyük artışları diğerlerindeki büyük düşüşler dengeliyordu. Şimdi aynı koşullarda çok daha küçük değişimler oluyor. Eski beklenti ne kadar süreyle yanıltır?

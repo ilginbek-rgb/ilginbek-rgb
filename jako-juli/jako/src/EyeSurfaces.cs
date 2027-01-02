@@ -237,7 +237,9 @@ namespace Tunek
                 int first=y0*SpatialFrame.W+x0;
                 var columns=FormGap.Between(f,group,first,1,SpatialFrame.W,w,h,points.Count);
                 var rows=FormGap.Between(f,group,first,SpatialFrame.W,1,h,w,points.Count);
-                var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands,offsets.Detail);
+                sample.Axis=local.Axis.Read();
+                var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,
+                    offsets.Outline,offsets.CrossBands,offsets.Detail,sample.Axis);
                 sample.ExtendedGap=null;
                 sample.AcrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,seen,local);
                 sample.AcrossColumns=FormGap.Estimate(columns,x0,y0,w,h,points.Count,seen,local);
@@ -284,7 +286,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands,Detail;
+            internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands,Detail,Axis;
             internal FormSignal? AcrossGap,ExtendedGap,AcrossColumns,AcrossRows;
             internal FormOffsets Offsets;
             internal bool External;

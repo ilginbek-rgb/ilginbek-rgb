@@ -7,7 +7,7 @@ namespace Tunek
     {
         static EyeEvidence.Sample AxisOnly(EyeEvidence.Sample sample){
             var plain=WithoutOutline(sample);
-            plain.Outline=sample.Outline;plain.CrossBands=sample.CrossBands;plain.Detail=sample.Detail;
+            plain.Outline=sample.Outline;plain.CrossBands=sample.CrossBands;plain.Detail=sample.Detail;plain.Axis=sample.Axis;
             plain.AcrossGap=sample.AcrossGap;
             return plain;
         }
@@ -15,7 +15,7 @@ namespace Tunek
         sealed class DiagonalTrials {
             internal int Total,Direct,Axial,Extra,Offered,WrongView,Missing;
             internal int PriorDirect,PriorTotal,Lost,Gained;
-            internal int Interpolated,OfferedFlank;
+            internal int Interpolated,OfferedFlank,BeforeAxis,BeforeAxisTotal;
             internal void Note(ColourTrials trials,EyeEvidence.Sample known,EyeEvidence.Sample query,bool distinct){
                 Total++;
                 if(query==null){Missing++;return;}
@@ -33,6 +33,8 @@ namespace Tunek
                     direct+shift+axis+extra>1)throw new Exception("Unmatched single-prototype comparison");
                 Direct+=direct;Axial+=axis;Extra+=extra;
                 if(query.AcrossRows.HasValue||query.AcrossColumns.HasValue)OfferedFlank++;
+                int previous=trials.Test(OlderAxis(known),query,true);
+                BeforeAxis+=previous;BeforeAxisTotal+=previous+trials.PossibleBehind;
                 int result=trials.Test(known,query,true);
                 int added=trials.PossibleBehind-axis-extra;
                 if(result!=direct||added<0||trials.Tentative!=shift)
@@ -45,6 +47,8 @@ namespace Tunek
                 if(distinct)WrongView+=extra;
             }
             internal void Report(string label){
+                Console.WriteLine("    Axis {0} direct={1}/{2} with hypotheses={3}/{4}",label,
+                    BeforeAxis,Direct,BeforeAxisTotal,Direct+Axial+Extra+Interpolated);
                 Console.WriteLine("    Span {0} offered={1} added={2}",label,OfferedFlank,Interpolated);
                 Console.WriteLine("    Diagonal {0} n={1} extended={2} direct={3} axial={4} extra={5} distinct-extra={6} missing={7}",
                     label,Total,Offered,Direct,Axial,Extra,WrongView,Missing);

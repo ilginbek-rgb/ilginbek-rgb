@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwei blaue Streifen
+
+Mit der [gespeicherten Neigung](research.de.md#der-streifen-hinter-der-blende) sank die Zahl direkter Verwechslungen bei Teilverdeckung in 768 simulierten Ansichten von 638 auf 221. Gedrehte Gegenstände waren dafür schwerer wiederzuerkennen. Nur bestätigte sichtbare Merkmale gelangen in den Speicher. Die laufende Sitzung blieb unverändert.
+
 ## 2. Januar 2027 · Die erste Überraschung
 
 Als sich die Beziehung zwischen Reiz und Bedürfnissen umkehrte, half [die Auswertung jüngster Fehler](research.de.md#wenn-die-vorhersage-nicht-mehr-passt) über 256 Begegnungen. Die erste Prognose wurde jedoch schlechter. Bei einem Wechsel alle acht Begegnungen half die Anpassung in nur einem von 24 Durchläufen. Die Daten sind simuliert. Nur die Anzeige nutzt den neuen Schätzwert.

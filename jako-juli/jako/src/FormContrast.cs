@@ -12,6 +12,7 @@ namespace Tunek
         // comparison one fifth the squared weight of that average.
         internal const double Weight=.05;
         readonly int w,h;
+        internal FormAxis Axis;
         readonly int[] area=new int[16];
         readonly int[] rgb=new int[5*48];
         internal FormContrast(int width,int height){w=width;h=height;}
@@ -48,6 +49,7 @@ namespace Tunek
         // On a missing neighbour it instead fills the exposed edge of
         // the opposite translation. Never read a hidden colour.
         internal void Add(int x,int y,Color c,bool left,bool right,bool up,bool down){
+            Axis.Add(x,y);
             Pool(0,x,y,c);
             if(left)Pool(1,x-1,y,c);else Pool(2,x,y,c);
             if(right)Pool(2,x+1,y,c);else Pool(1,x,y,c);
