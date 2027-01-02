@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die Pause verrät
+
+Ein simulierter Ton kam immer eine halbe Sekunde nach der letzten Körpermessung. Bei einem Gesicht betrug die Pause immer zwei Sekunden. Stress und Müdigkeit veränderten sich nach dem Ton gleichsinnig, nach dem Gesicht gegenläufig. Der Reiz sagte jedes Ergebnis richtig voraus. Die Pause allein schaffte das auch.
+
+Die [Auswertung](src/BodyOrder.cs) vergleicht beide Vorhersagen für alle 21 Paare von Körpersignalen. Sie misst die Pause bis zum Reizbeginn, hält beide Schätzungen mit gleichem Beobachtungsgewicht fest und bewertet sie am selben späteren Ergebnis. Erst dann lernt sie daraus. Das [Beobachtungsfenster](src/CareReading.cs) nennt die häufigere Richtung nur, wenn der Reiz sowohl längerfristig als auch zuletzt besser abschnitt. Die separate Angabe zur Stärke der Änderungen bleibt sichtbar. Bei älteren Schätzungen ohne Sitzungsverlauf bleibt die Reihenfolge als unbekannt gekennzeichnet.
+
+| Zweite Hälfte der [Simulation](tests/BodyIntervalChecks.cs) | Richtig / angezeigt ohne Zeitvergleich | Richtig / angezeigt mit Zeitvergleich |
+|---|---:|---:|
+| Reiz und Pause bleiben gekoppelt | 1.920 / 1.920 | Keine Anzeige |
+| Pausen gemischt, Reiz bleibt aussagekräftig | 1.920 / 1.920 | 1.803 / 1.803 |
+| Reize gemischt, Pause bleibt aussagekräftig | 50 / 103 | Keine Anzeige |
+| Beide unabhängig vom Ergebnis | 59 / 115 | 6 / 9 |
+| Zusammenhang mit dem Reiz kehrt sich bei unabhängigen Pausen um | 1.176 / 1.227 | 1.171 / 1.195 |
+
+Pro Zeile gab es zwölf Durchläufe mit je 160 anfänglichen und 160 weiteren Episoden. Das Lernen lief bei der Auswertung weiter. Nach der Umkehr sank die Fehlerzahl von 51 auf 24. Auch fünf richtige Anzeigen entfielen. Zufallstreffer bleiben möglich. Wiederholte Pausen werden auf Millisekunden gerundet. Bei neuen Pausen zählen benachbarte Werte mit acht Schritten pro Verdopplung. Der kurzfristige Vergleich halbiert das Gewicht älterer Beiträge bei jeder Wertung. Diese technischen Annahmen gelten für die laufende Sitzung. Der Vergleich wirkt sich auf keine Handlungswahl aus.
+
+Alex übertrug relative Größenvergleiche auf unbekannte Beispiele. [Pepperberg, 1991](https://pubmed.ncbi.nlm.nih.gov/1935007/). Diese Frage der Übertragbarkeit motivierte das Mischen. In einem anderen Versuch mit Tauben verringerte sich der Einfluss der Zeit bei zusätzlichen aussagekräftigen Reizen. [McMillan & Roberts, 2013](https://pubmed.ncbi.nlm.nih.gov/23627800/). Wie ein Graupapagei solche simulierten Körperveränderungen erlebt, bleibt offen.
+
 ## Warum die Füße nach der Landung verrutschten
 
 Im Sinkflug streifte eine Feder den Kopf des Nachbarn. Der spätere Versatz hatte eine andere Ursache. Beim Vorbeugen zum Wasser erreichte der Schwanz den rechten Rand des inzwischen ruhenden Rumpfs. Ohne Biegung nach der Landung betrug die erste Überlappung in sechs Durchläufen nur 0,16–0,68 px. In der [vorigen Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) konnten die Schäfte im Flug nachgeben. Sobald die Zehen Halt hatten, konnten sie sich nur noch entspannen. Beim nächsten Kontakt verschob sich der ganze Vogel.

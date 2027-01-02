@@ -492,7 +492,7 @@ namespace Tunek
             var pair=prediction==null?null:prediction.Coupling;
             if(pair==null||pair.First<0)return "";
             string line="Bu duyumdan sonra "+NeedNames[pair.First]+" ve "+NeedNames[pair.Second]+
-                " · Büyüklük, zamanlama ve dikkat hesaba katıldığında "+(pair.Strongest>0?"aynı yönde":"zıt yönlerde")+
+                " · Değişimin büyüklüğü, sonuç gecikmesi ve dikkat hesaba katıldığında "+(pair.Strongest>0?"aynı yönde":"zıt yönlerde")+
                 " değişim ağır bastı.";
             int index=BodyDirections.Index(pair.Second,pair.First);
             var order=prediction.Order;
@@ -512,8 +512,14 @@ namespace Tunek
                 return line+"\nDuyumun, bedensel örüntünün kaç kez yinelendiğinden daha iyi bir ipucu olduğu henüz doğrulanmadı.";
             if(order!=null&&((order.TransitionComparable&(1<<index))==0||(order.UnseenTransition&(1<<index))!=0))
                 return line+"\nÖnceki iki bedensel değişimle karşılaştırmak için yeterli gözlem yok.";
-            if(order!=null&&!order.Confirms(index,sign.Value))
+            if(order!=null&&!order.BeyondTransition(index,sign.Value))
                 return line+"\nÖnceki iki bedensel değişimi hesaba katınca bu duyumun ek bilgi sağladığı henüz doğrulanmadı.";
+            if(order!=null&&(order.IntervalComparable&(1<<index))==0)
+                return line+"\nÖnceki ölçümden bu duyuma kadar geçen süreye benzer bir aralık henüz karşılaştırılamadı.";
+            if(order!=null&&order.BroadInterval)
+                line+="\nBu süre ilk kez görüldü. Karşılaştırmada yakın süreler kullanıldı.";
+            if(order!=null&&!order.Confirms(index,sign.Value))
+                return line+"\nGeçen süreyi hesaba katınca bu eğilimi duyumla ilişkilendirmek için yeterli ek kanıt yok.";
             string note=order==null?" (sıra etkisi bilinmiyor)":
                 (order.BackedOff&(1<<index))!=0?" (bu uzunlukta karşılaştırma yok)":"";
             return line+"\nYakın geçmişte daha sık görülen durum"+note+" · "+

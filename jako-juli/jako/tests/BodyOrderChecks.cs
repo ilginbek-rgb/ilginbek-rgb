@@ -243,6 +243,7 @@ namespace Tunek
         }
 
         static void BodyOrderChecks(){
+            IntervalChecks();
             TransitionChecks();
             BodyRunChecks();
             OrderClockChecks();

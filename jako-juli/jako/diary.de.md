@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Uhr wusste jede Antwort
+
+Verrieten Ton und Gesicht, wie sich Stress und Müdigkeit gemeinsam verändern würden? Auch ohne die Reize zu kennen, ließen sich alle 1.920 simulierten Ergebnisse allein aus der Wartezeit vorhersagen. Als wir [die Wartezeiten mischten](research.de.md#was-die-pause-verrät), zeigte die neue Auswertung 1.803 richtige Vorhersagen an und hielt 117 zurück. Als nur die Wartezeit die Antwort lieferte, hielt sie alle zurück.
+
 ## 2. Januar 2027 · Gleiche Zahl, anderes Signal?
 
 Mit der zweiten Berührung ein Impuls, ohne sie ebenfalls einer. Bei [108 von 400 simulierten Annäherungen](biology.de.md#ein-impuls-in-beiden-fällen) kam dieser Impuls mit dem neuen Kontakt früher. Bei wechselnden ersten Berührungen und Annäherungen gab es neun Fälle mit verschobenem Zeitpunkt. Beide Ergebnisse stammen aus dem experimentellen Erholungsmodell. Bei gröberer Abtastung fehlte mitunter das Zeitfenster für den Vergleich.

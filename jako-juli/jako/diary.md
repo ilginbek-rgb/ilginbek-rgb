@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The clock got every answer right
+
+Could a sound or a face tell us how stress and fatigue would change together? We compared that forecast with one that had no cue labels. The wait alone predicted all 1,920 simulated outcomes. When we [shuffled the waits](research.md#what-the-pause-predicts), the updated observer made 1,803 correct reports and withheld the other 117. When only the clock had the answer, it withheld them all.
+
 ## 2 January 2027 · Same count, different message?
 
 One relay pulse with a second touch. One without it. In [108 of 400 simulated approaches](biology.md#one-pulse-either-way), that pulse came earlier with the new contact. With different initial touches and approaches, pulse timing differed in nine cases. Both results use an experimental recovery model. The listening window matters too. At coarser sampling we sometimes had no interval to compare.

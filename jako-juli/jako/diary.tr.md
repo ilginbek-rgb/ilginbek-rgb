@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Saate bakmak yetti
+
+Stresle yorgunluğun nasıl değişeceğini ses ve yüz mü haber veriyordu? Simülasyonda duyumun hangisi olduğunu bilmeden, yalnızca süreye bakarak 1.920 sonucun tamamını öngörmek mümkündü. [Süreleri karıştırdığımızda](research.tr.md#geçen-süre-neyi-haber-veriyor) yeni gözlemci 1.803 doğru tahmin gösterdi, 117 kez yorum yapmadı. Yalnızca süre sonucu haber verdiğinde ise hiçbir tahmini duyuma bağlamadı.
+
 ## 2 Ocak 2027 · Atım sayısı aynıysa sinyal de aynı mı?
 
 İkinci temas varken bir atım, yokken yine bir atım. Deneysel toparlanma modelinde [400 yaklaşmanın 108’inde](biology.tr.md#her-iki-durumda-da-tek-atım) yeni temasla atım daha erken geldi. İlk teması ve yaklaşma yollarını değiştirdiğimiz seride dokuz örnekte zaman farkı gördük. Ölçümler seyrekleştiğinde bazen karşılaştırılacak bir aralık bile kalmadı.

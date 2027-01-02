@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Geçen süre neyi haber veriyor
+
+Simülasyonda ses hep son beden ölçümünden yarım saniye sonra geldi. Yüz için bu aralık hep iki saniyeydi. Sesin ardından stres ve yorgunluk aynı yönde, yüzün ardından zıt yönlerde değişti. Duyum her sonucu doğru öngördü. Yalnızca geçen süreye bakmak da aynı sonucu verdi.
+
+[Oturum içindeki gözlemci](src/BodyOrder.cs) yedi beden sinyalinin oluşturduğu 21 çift için iki tahmini karşılaştırıyor. Süreyi duyumun başladığı ana kadar ölçüyor. Geçmiş gözlemlerin ağırlığını eşitleyip iki tahmini o anda sabitliyor. İkisini de aynı sonraki sonuçla değerlendiriyor ve ardından bu sonuçtan öğreniyor. [Panel](src/CareReading.cs) hangi yönün daha sık görüldüğünü ancak duyumun üstünlüğü hem uzun hem yakın geçmişte destekleniyorsa bildiriyor. Değişimin büyüklüğünü özetleyen ayrı satır görünür kalıyor. Oturum geçmişi bulunmayan eski tahminlerde sıranın etkisinin bilinmediği ayrıca yazıyor.
+
+| [Yapay dizilerin](tests/BodyIntervalChecks.cs) ikinci yarısı | Süre kontrolü öncesinde doğru / gösterilen | Süre kontrolüyle doğru / gösterilen |
+|---|---:|---:|
+| Duyumla süre birlikte değişti | 1.920 / 1.920 | Bildirim yok |
+| Süreler karıştı, duyum sonucu öngörmeye devam etti | 1.920 / 1.920 | 1.803 / 1.803 |
+| Duyumlar karıştı, süre sonucu öngörmeye devam etti | 50 / 103 | Bildirim yok |
+| İkisi de sonuçtan bağımsızdı | 59 / 115 | 6 / 9 |
+| Süreler bağımsızken duyumla sonuç arasındaki bağ tersine döndü | 1.176 / 1.227 | 1.171 / 1.195 |
+
+Her satırda 12 ayrı dizi var. Her birinde ilk 160 bölümün ardından gelen 160 bölüm boyunca öğrenme sürdü. Bağ tersine döndüğünde yanlış sayısı 51’den 24’e düştü. Beş doğru bildirim de kaybedildi. Rastlantısal eşleşmeler hâlâ görülebiliyor. Tekrarlanan süreler milisaniyeye yuvarlanıyor. Yeni sürelerde komşu örnekler kullanılıyor ve sürenin iki katına çıktığı aralık sekiz basamağa ayrılıyor. Kısa dönem hesabında her puanlamada eski katkıların ağırlığı yarıya iniyor. Bu sayılar mühendislik tercihi. Karşılaştırma yalnızca oturum belleğinde tutuluyor ve hareket seçimine aktarılmıyor.
+
+Alex, göreli büyüklük karşılaştırmasını yeni örneklere taşıyabilmişti. [Pepperberg, 1991](https://pubmed.ncbi.nlm.nih.gov/1935007/). Burada süreleri ve duyumları karıştırma fikri bu aktarım sorusundan geldi. Güvercinlerle yapılan ayrı bir çalışmada başka ipuçları sonucu haber verdiğinde sürenin etkisi azaldı. [McMillan ve Roberts, 2013](https://pubmed.ncbi.nlm.nih.gov/23627800/). Bu çalışmalar bir Afrika grisinin simülasyondaki beden değişimlerini nasıl hissedeceğini göstermiyor.
+
 ## Konduktan sonra ayaklar neden kaydı
 
 İniş sırasında bir telek diğer kuşun başına sürtündü. Sonraki kaymanın kaynağı farklıydı. Model suya eğilirken kuyruğu, artık hareketsiz duran diğer gövdenin sağ kenarına ulaştı. İniş sonrası esnemeyi devre dışı bıraktığımız altı denemede ilk örtüşme yalnızca 0,16–0,68 pikseldi. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) telekler uçuşta esneyebiliyordu. Parmaklar dalı kavrayınca telekler yalnızca eski şekillerine dönebiliyordu. Sonraki temas bütün gövdeyi yana kaydırıyordu.

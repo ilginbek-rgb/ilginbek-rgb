@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What the pause predicts
+
+A simulated sound always arrived half a second after the last body reading. For a face, the gap was always two seconds. Stress and fatigue changed together after the sound and in opposite directions after the face. The cue predicted every outcome. So did the pause.
+
+The [session observer](src/BodyOrder.cs) now compares those two forecasts for all 21 pairs of body signals. It measures the gap up to cue onset, freezes both estimates with equal evidence weight, then scores them on the same later outcome before learning from it. The [panel](src/CareReading.cs) requires a sustained advantage for the cue that also holds over recent comparisons before it reports a more frequent direction. The separate magnitude summary remains visible. Older estimates without session history still carry an unknown-order notice.
+
+| Second half of the [synthetic replay](tests/BodyIntervalChecks.cs) | Correct / shown before the timing check | Correct / shown with it |
+|---|---:|---:|
+| Cue and gap stay linked | 1,920 / 1,920 | No reports |
+| Gaps shuffled, cue remains predictive | 1,920 / 1,920 | 1,803 / 1,803 |
+| Cues shuffled, gap remains predictive | 50 / 103 | No reports |
+| Both independent of outcome | 59 / 115 | 6 / 9 |
+| Cue relationship reverses with independent gaps | 1,176 / 1,227 | 1,171 / 1,195 |
+
+Each row covers 12 runs of 160 initial and 160 later episodes. Learning continues during scoring. After reversal, errors fell from 51 to 24 and five correct reports were also lost. A report can still occur by chance. Repeated intervals use millisecond rounding. New intervals draw on nearby examples with eight steps per doubling. Recent evidence halves its weight per scored comparison. These are engineering choices. The comparison stays in session memory and has no path to action selection.
+
+Alex transferred relative size comparisons to unfamiliar examples. [Pepperberg, 1991](https://pubmed.ncbi.nlm.nih.gov/1935007/). That transfer question inspired the shuffle here. In a separate pigeon experiment, other predictive cues reduced the influence of time. [McMillan & Roberts, 2013](https://pubmed.ncbi.nlm.nih.gov/23627800/). Neither study establishes how an African grey experiences these simulated body changes.
+
 ## When the feet slipped after landing
 
 During descent a feather grazed the other head. The later shift had a different source. As the model leaned towards the water, its tail reached the right edge of the stationary torso. With bending after landing disabled, the first overlap measured just 0.16–0.68 px across six runs. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) let the shafts flex in flight. Once the toes held the branch, the tail could only relax. The next contact displaced the whole bird.
