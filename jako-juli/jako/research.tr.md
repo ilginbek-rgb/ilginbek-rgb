@@ -14,6 +14,40 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tanıdık bir ipucu zayıfladığında
+
+[Tersine dönüş karşılaştırmasında](#bir-örüntü-tersine-döndüğünde) bir sorun gördük. Tanıdık bir sözcük görsel algılayıcının sonucunu artık öngöremediğinde, tersine dönüş tahmini 48 dizinin 45’inde önceki sıklık tahmininden daha çok yanıldı. Gözlemci hatalarındaki artışı zamanında fark edebilir mi?
+
+[Yeni hesap](src/SightPolarity.cs), tersine dönüş tahmininin sürekli %50 olasılık vermeye göre karesel hatayı ne kadar azalttığını izliyor. Her sözcük, konum ve algılayıcı için iki ağırlıklı ortalama tutuyor. Ağırlıklar sözcük 4 ve 64 kez duyulduğunda yarıya iniyor. Uzun dönem kazancı pozitifken yakın dönemin kazancı bunun yarısının altına düşerse, ayrı bir tahmin %50’ye yaklaşıyor. Karşı tarafa geçmiyor. Aralık uzadıkça düzeltmenin etkisi azalıyor. Hesap yalnızca ilk tahminin hatasından öğreniyor. Böylece düzeltme kendi kendini ödüllendiremiyor.
+
+İki tahmin de [görüntü sonucu gelmeden kesinleşiyor](src/SightTriples.cs). Eski kayıtlara geriye dönük puan verilmiyor. [Panel](src/CareReading.cs) hataları karşılaştırıyor. İki tahmin de hareket ve seslenme kararlarından ayrı tutuluyor.
+
+**[Yapay diziler](tests/SightPolarityChecks.cs).** İlk on bir satır önceki karşılaştırmayı tekrarlıyor. Her satırda 48 dizinin 161–320. karşılaşmalarını değerlendirdik. Her seferinde tanıdık sözcüğün yanına yeni bir sözcük geldi. Son dört satır aynı yeni rastgele başlangıç değerlerini kullanıyor. Bunların ilk üçünde 161. karşılaşmadan itibaren sonuçlar bağımsız, görülme olasılıkları sırasıyla %50, %50 ve %25. Son satırda yalnızca 81–160. karşılaşmalarda sonuçlar rastgele. Ortalama karesel hata ne kadar düşükse o kadar iyi. Son sütun, ayarlı tahminin tersine dönüş tahminine göre daha az ve daha çok yanıldığı dizi sayılarını gösteriyor. Eşitlikler hariç.
+
+| Görsel örüntü | Uygun / net | Sıklık | Tersine dönüş | Ayarlı | Eşit dağılım¹ | Düşük / yüksek |
+|---|---:|---:|---:|---:|---:|---:|
+| Sabit | 7680/7680 | 0,070078 | 0,059244 | 0,061274 | 0,060375 | 0/48 |
+| Tek tersine dönüş | 7680/7680 | 0,114178 | 0,106903 | 0,108393 | 0,108619 | 0/48 |
+| Her 40 adımda dönüş | 7680/7680 | 0,223429 | 0,182023 | 0,182525 | 0,182207 | 2/46 |
+| Düzensiz dönüş | 7680/7680 | 0,215487 | 0,181123 | 0,181667 | 0,181334 | 1/47 |
+| 16 başlangıç kuralı | 7680/7680 | 0,201045 | 0,181010 | 0,181590 | 0,181169 | 2/46 |
+| Bağımsız kurallar | 7680/7680 | 0,163032 | 0,162680 | 0,163111 | 0,163204 | 11/37 |
+| Bağ koptu | 7680/7680 | 0,262841 | 0,264230 | 0,263336 | 0,262035 | 44/4 |
+| Bağımsız %25 | 7680/7680 | 0,200198 | 0,199807 | 0,200113 | 0,199769 | 14/34 |
+| Bağımsız %50 | 7680/7680 | 0,256188 | 0,254518 | 0,254517 | 0,254517 | 17/3 |
+| Dönüş, %20 eksik | 3864/6097 | 0,233639 | 0,226357 | 0,226352 | 0,226357 | 17/31 |
+| Dönüş, %50 eksik | 968/3822 | 0,246744 | 0,246751 | 0,246638 | 0,246680 | 23/16 |
+| Kopma, yeni diziler | 7680/7680 | 0,261389 | 0,262775 | 0,262014 | 0,260745 | 41/7 |
+| Kopma, %20 eksik | 3826/6073 | 0,258184 | 0,260112 | 0,259914 | 0,259243 | 32/16 |
+| Kopma sonrası %25 | 7680/7680 | 0,224213 | 0,229436 | 0,229689 | 0,228785 | 24/24 |
+| Bağ geri geldi | 7680/7680 | 0,124255 | 0,122473 | 0,122700 | 0,122812 | 4/44 |
+
+¹ Her dizi bitince toplam düzeltmeyi puanlanan karşılaşmalara eşit dağıttık. Bu hesap gelecekteki bilgileri kullanıyor ve yalnızca zamanlamayı sınamaya yarıyor.
+
+**Sonuç.** Bağ koptuğunda ayarlı tahmin 48 yeni dizinin 41’inde tersine dönüş tahmininden daha az yanıldı. Sıklık tahmini ve eşit dağıtılmış düzeltme ortalamada daha iyi sonuç verdi. Bağ sabit kaldığında ayarlama 48 dizinin tamamında hatayı artırdı. Güveni azaltmak bazen işe yarıyor. Gözlemcinin doğru anı seçebildiğini henüz gösteremedik.
+
+**Model varsayımları.** Uzun dönem ortalaması *b* pozitifken, yakın dönem ortalaması *r* ve sözcüğün duyulma sayısıyla ölçülen aralık *g* için %50’ye yaklaşma payı *2^(−g/4) × 4b × clamp(8 × (b/2 − r), 0, 1)*. Zaman ölçeklerini ve katsayıları ön denemelerde seçtik. Bu sonuçlar bir algılayıcı simülasyonuna ait. Sözcük anlama, duygu veya biyolojik eşdeğerlik konusunda kanıt sunmuyor.
+
 ## Bir örüntü tersine döndüğünde
 
 Tanıdık bir sözcüğün yanında yeni bir sözcük duyuluyor. Nesne algılayıcısı iki kez üst üste sinyal vermedi. Geçen sefer böyle olduğunda ardından bir sinyal gelmişti. Başka dizilerde ilişki tersine döndüyse gözlemci bu bilgiyle yeni sonucu öngörebilir mi?

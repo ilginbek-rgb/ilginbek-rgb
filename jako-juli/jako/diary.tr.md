@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Tahmine güven ne zaman azalmalı?
+
+Bir sözcükten sonra beliren görsel ipucu artık rastgele ortaya çıkıyor. Son hatalara göre güveni azaltmak 48 yeni yapay dizinin 41’inde hatayı düşürdü. Bağ sabit kaldığında 48 dizinin tamamında hata arttı. Bağ koptuktan sonra düzeltmeyi geriye dönük eşit dağıtmak bile ortalamada daha iyi sonuç verdi.
+
+[Panelde iki tahmini de](src/CareReading.cs) koruduk. İkisi de kararlardan ayrı. [Zamanlama karşılaştırması](research.tr.md#tanıdık-bir-ipucu-zayıfladığında) hangi koşullarda yanıldığımızı gösteriyor.
+
 ## 2 Ocak 2027 · Bağ tersine mi döndü, yoksa koptu mu?
 
 Görsel örüntü düzensiz aralıklarla değişti. Gözlemciye önceden haber verilmedi. Bağ tekrar tekrar tersine döndüğünde [48 yapay dizinin tamamında](research.tr.md#bir-örüntü-tersine-döndüğünde) tahmin hatası azaldı. Bağ tamamen kaybolduğunda ise 45 dizide hata arttı. Eski bir bağlantının zayıflamasıyla tersinin öğrenilmesini ayrı ayrı izliyoruz.

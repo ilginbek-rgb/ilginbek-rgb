@@ -83,6 +83,42 @@ namespace Tunek
             sign.Updates=2;sign.Support=1;
             if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Missing sign evidence");
             sign.Support=rates.Support;
+            var confidence=sign.Confidence;
+            var original=h.Patterns.Rates.Polarity.Confidence;
+            if(confidence.Updates!=2||confidence.Fast!=original.Fast||confidence.Slow!=original.Slow||
+               confidence.FastMass!=original.FastMass||confidence.SlowMass!=original.SlowMass||
+               !CareReading.PairedSightLine(pool).Contains("zayıflayan bağa"))throw new Exception("Confidence storage");
+            foreach(double bad in new[]{double.NaN,double.NegativeInfinity,-2.0,1.0}){
+                confidence.Fast=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Impossible recent savings");
+                confidence.Fast=original.Fast;confidence.SlowMass=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Impossible confidence support");
+                confidence.SlowMass=original.SlowMass;
+            }
+            confidence.Slow=confidence.Fast+.5*(confidence.SlowMass-confidence.FastMass);
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Impossible difference in savings");
+            confidence.Slow=original.Slow;
+            confidence.Updates=3;
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Extra confidence updates");
+            confidence.Updates=original.Updates;
+            if(!copy.Mind.Language.Valid(copy.Time))throw new Exception("Damaged confidence history");
+            doc.Descendants("Polarity").Elements("Confidence").Remove();
+            doc.Save(store.FileName);
+            var beforeConfidence=Store.Read(store.FileName);
+            var previousSign=history(beforeConfidence).Patterns.Rates.Polarity;
+            if(previousSign.Confidence!=null||!previousSign.Weights.SequenceEqual(signed))
+                throw new Exception("Invented earlier reliability");
+            for(int i=0;i<3;i++){
+                var test=DecodeSoloTest(beforeConfidence,1050+20*i,"y"+(char)('p'+i));
+                if(i==2){
+                    var t=test.SoloTrials.Single().Pair.Sequence.Value.Context.Value;
+                    if(t.Damped!=t.Polarity)throw new Exception("Damped without evidence");
+                }
+                SettleSolo(beforeConfidence,test,i==1);
+            }
+            Check(previousSign.Confidence.Updates==1&&previousSign.Updates==3&&
+                beforeConfidence.Mind.Language.Valid(beforeConfidence.Time),
+                "Önceki yön belleği korunuyor. Güven hesabı geçmişe puan vermeden ilk geçerli üçlüyle başlıyor");
             doc.Descendants("Rates").Elements("Polarity").Remove();
             doc.Save(store.FileName);
             var beforeSign=Store.Read(store.FileName);

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wann sollte das Vertrauen sinken?
+
+Ein Wort kündigte einen visuellen Hinweis an. Dann erschien der Hinweis zufällig. Die Anpassung anhand neuer Fehler senkte den Prognosefehler in 41 von 48 neuen Simulationen. Bei stabilem Signal stieg er in allen 48. Nach Signalverlust war sogar die nachträglich gleichmäßig verteilte Korrektur im Mittel besser.
+
+[Beide Schätzungen](src/CareReading.cs) bleiben sichtbar und von Entscheidungen getrennt. Der [Vergleich](research.de.md#wenn-ein-vertrauter-hinweis-nachlässt) zeigt die Grenzen der zeitlichen Anpassung.
+
 ## 2. Januar 2027 · Umkehr oder verlorener Hinweis?
 
 Das Muster des Bilddetektors änderte sich ohne Vorwarnung. Bei wiederholter unregelmäßiger Umkehr sank der Fehler in [allen 48 Simulationen](research.de.md#wenn-sich-ein-muster-umkehrt). Als der Zusammenhang ganz verschwand, stieg er in 45 Durchläufen. Eine alte Verbindung zu vergessen und ihr Gegenteil zu lernen sind zwei verschiedene Aufgaben.

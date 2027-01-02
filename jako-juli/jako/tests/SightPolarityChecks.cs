@@ -81,10 +81,13 @@ namespace Tunek
             history.Score(newest,hearing+2,.9,true);
             var p=history.Patterns.Rates.Polarity;
             var weights=(double[])p.Weights.Clone();
+            var reliability=p.Confidence;
+            double fast=reliability.Fast,slow=reliability.Slow;
             double support=p.Support;
             history.Score(early,hearing+1,.1,false);
             var far=SightTriples.Forecast(true,true,.3,hearing+1000000,history);
-            Check(p.Updates==257&&p.Weights.SequenceEqual(weights)&&p.Support==support&&far.Polarity==far.RateMix,
+            Check(p.Updates==257&&p.Weights.SequenceEqual(weights)&&p.Support==support&&far.Polarity==far.RateMix&&
+                reliability.Updates==257&&fast==reliability.Fast&&slow==reliability.Slow&&far.Damped==far.Polarity,
                 "256 adımda yön değişimi ayrı hesapla uyuşuyor. Geç gelen görüntü yeni sırayı yeniden yazmıyor");
         }
 
@@ -98,29 +101,72 @@ namespace Tunek
                 var t=new SightTriples.Trial{Row=2*rng.Next(4),RateMix=rng.Next(9)/8.0};
                 var u=new SightTriples.Trial{Row=6-t.Row,RateMix=1-t.RateMix};
                 bool hit=i<2048||i>4096&&rng.Next(2)==0;
-                double frozen=a.Predict(t,gap);
-                if(!NearToe(frozen,1-b.Predict(u,gap))||frozen!=a.Predict(t,gap))
+                t.Polarity=a.Predict(t,gap);u.Polarity=b.Predict(u,gap);
+                if(!NearToe(t.Polarity,1-u.Polarity)||t.Polarity!=a.Predict(t,gap)||
+                    i>1&&!NearToe(a.Confidence.Predict(t.Polarity,gap),1-b.Confidence.Predict(u.Polarity,gap)))
                     throw new Exception("Sign symmetry or repeated read");
                 a.Learn(t,hit,gap);b.Learn(u,!hit,gap);
                 a.Learn(t,!hit,0);
-                if(a.Updates!=i||a.Support!=b.Support||!a.Valid(i,b.Support)||!b.Valid(i,a.Support))
+                if(a.Updates!=i||a.Confidence.Updates!=i||a.Support!=b.Support||!a.Valid(i,b.Support)||!b.Valid(i,a.Support))
                     throw new Exception("Long sign history");
             }
             Check(true,"8.192 gözlemde var ve yok kodlarını değiş tokuş etmek tahmini tam tersine çeviriyor. Yinelenen okuma ek kanıt vermiyor");
         }
 
-        enum SightSchedule { Stable, Once, Repeat, Irregular, RandomTable, Unrelated, Lost, Quarter, Fair, Missing20, Missing50 }
+        static void ReliabilityChecks(){
+            var r=new SightPolarity.Reliability();
+            var times=new long[160];var gains=new double[times.Length];
+            long now=0;
+            var rng=new Random(332040);
+            bool weakened=false,recovered=false;
+            for(int i=0;i<times.Length;i++){
+                long gap=rng.Next(1,4);now+=gap;
+                double f=0,s=0,n=0,m=0;
+                // Recompute each sum from the original observations.
+                for(int j=0;j<i;j++){
+                    double age=times[i-1]-times[j];
+                    double a=Math.Pow(2,-age/4),b=Math.Pow(2,-age/64);
+                    f+=a*gains[j];s+=b*gains[j];n+=a;m+=b;
+                }
+                if(!NearToe(f,r.Fast)||!NearToe(s,r.Slow)||!NearToe(n,r.FastMass)||!NearToe(m,r.SlowMass)||
+                   r.Updates!=i)throw new Exception("Confidence evidence");
+                double p=.75+.2*rng.NextDouble();
+                double expected=p;
+                if(i>0&&s>0&&f/n<s/m/2){
+                    double weight=Math.Pow(2,-gap/4.0)*(4*s/m)*Math.Min(1,4*s/m-8*f/n);
+                    expected=(1-weight)*p+.5*weight;
+                }
+                double forecast=r.Predict(p,gap);
+                if(!NearToe(expected,forecast)||forecast!=r.Predict(p,gap)||p!=r.Predict(p,1000000))
+                    throw new Exception("Confidence prediction or stale evidence");
+                if(i>60&&i<68&&forecast<p)weakened=true;
+                if(i>140&&forecast==p)recovered=true;
+                bool hit=i<60||i>=68;
+                r.Learn(p,hit,gap);r.Learn(p,!hit,0);r.Learn(p,!hit,-1);
+                double residual=hit?1-p:p;
+                times[i]=now;gains[i]=.25-residual*residual;
+            }
+            Check(weakened&&recovered&&r.Updates==times.Length,
+                "Tahminin güveni son hatalarla düşebiliyor ve yeni kanıtla geri gelebiliyor. Aynı gözlem ikinci kez sayılmıyor");
+        }
+
+        enum SightSchedule { Stable, Once, Repeat, Irregular, RandomTable, Unrelated, Lost, Quarter, Fair, Missing20, Missing50,
+            LostAgain, LostMissing, LostBiased, Restored }
         static void PolarityTransferChecks(){
             PolarityClockChecks();
             PolaritySymmetryChecks();
+            ReliabilityChecks();
             foreach(SightSchedule mode in Enum.GetValues(typeof(SightSchedule))){
                 const int runs=48,half=160;
                 int usable=0,clear=0,better=0,worse=0,vsStay=0,vsAny=0;
+                int helped=0,hurt=0,adjusted=0;
+                double damped=0,constant=0;
+                bool fresh=mode>=SightSchedule.LostAgain;
                 int returns=0;double baseReturn=0,signReturn=0,randomReturn=0;
                 double prior=0,current=0,staticRule=0,anyRule=0;
                 for(int run=0;run<runs;run++){
-                    var b=IsolatedWords();var rng=new Random(604728+run);
-                    var gaps=new Random(229046+run);var changes=new Random(738617+run);
+                    var b=IsolatedWords();var rng=new Random((fresh?348147:604728)+run);
+                    var gaps=new Random((fresh?716873:229046)+run);var changes=new Random(738617+run);
                     var seed=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
                     int[] context={0,1,2,3},streak=new int[4];
                     // Phase markers exist only in the scorer. Keep track of
@@ -130,7 +176,9 @@ namespace Tunek
                     var stay=new SignControl[4];var any=new SignControl[4];
                     for(int i=0;i<4;i++){stay[i]=new SignControl();any[i]=new SignControl();}
                     int nextChange=changes.Next(16,65),table=mode==SightSchedule.RandomTable?run%16:3;
-                    int seen=0;double all=0,l0=0,l1=0,l2=0,l3=0;
+                    int seen=0;double all=0,l0=0,l1=0,l2=0,l3=0,l4=0,allDamped=0;
+                    int scored=0;
+                    double shrink=0,distance=0;
                     for(int i=0;i<2*half;i++){
                         bool scheduled=mode==SightSchedule.Once&&i==half||
                             i>0&&i%40==0&&(mode==SightSchedule.Repeat||mode==SightSchedule.Missing20||mode==SightSchedule.Missing50);
@@ -145,10 +193,15 @@ namespace Tunek
                             nextChange+=changes.Next(16,65);
                         }
                         int stream=rng.Next(4);double draw=rng.NextDouble();
-                        bool hidden=gaps.NextDouble()<(mode==SightSchedule.Missing20?.2:mode==SightSchedule.Missing50?.5:0);
+                        bool hidden=gaps.NextDouble()<(mode==SightSchedule.Missing20||mode==SightSchedule.LostMissing?.2:
+                            mode==SightSchedule.Missing50?.5:0);
                         bool bit=(table&(1<<context[stream]))!=0;
                         bool hit=mode==SightSchedule.Quarter?draw<.25:
                             mode==SightSchedule.Fair||mode==SightSchedule.Lost&&i>=half?draw<.5:bit^(draw<.05);
+                        // The observer receives only a detection or a miss.
+                        // For recovery, randomize 81–160 and score 161–320.
+                        if(fresh&&(mode==SightSchedule.Restored?i>=half/2&&i<half:i>=half))
+                            hit=draw<(mode==SightSchedule.LostBiased?.25:.5);
                         string word=stream<2?"x":"y",newWord=((char)(0x400+i)).ToString();
                         var w=DecodeSoloTest(b,800+20*i,stream%2==0?word+newWord:newWord+word);
                         var pair=w.SoloTrials.Single().Pair;
@@ -164,8 +217,18 @@ namespace Tunek
                             bool transfer=rows[stream]!=0&&(rows[stream]&bitIndex)==0&&(lastRows[stream]&bitIndex)!=0;
                             rows[stream]|=bitIndex;
                             double error=PairedSight.Loss(t.Polarity,hit);
+                            double reduced=PairedSight.Loss(t.Damped,hit);
+                            if(!(t.Damped>=Math.Min(.5,t.Polarity)&&t.Damped<=Math.Max(.5,t.Polarity)))
+                                throw new Exception("Confidence changed sign");
+                            allDamped+=reduced;
                             all+=error;seen++;
                             if(i>=half){
+                                l4+=reduced;
+                                scored++;
+                                double delta=t.Polarity-.5;
+                                distance+=delta*delta;
+                                if(delta!=0)shrink+=(t.Polarity-t.Damped)/delta;
+                                if(t.Polarity!=t.Damped)adjusted++;
                                 if(transfer){
                                     returns++;baseReturn+=PairedSight.Loss(t.RateMix,hit);
                                     signReturn+=error;randomReturn+=PairedSight.Loss(anyP,hit);
@@ -179,15 +242,29 @@ namespace Tunek
                         streak[stream]=hidden?0:streak[stream]+1;
                     }
                     var result=b.Mind.Language.ReceptivePool.Solo.ContextComparison;
-                    if(result.Windows!=seen||result.Classes!=seen||!NearToe(result.Polarity,all/seen)||
+                    if(result.Windows!=seen||result.Classes!=seen||!NearToe(result.Polarity,all/seen)||!NearToe(result.Damped,allDamped/seen)||
                        !b.Mind.Language.Valid(b.Time)||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=action||b.Target!=goal)
                         throw new Exception("Panel score, clock or decision");
                     prior+=l0;current+=l1;staticRule+=l2;anyRule+=l3;
+                    damped+=l4;
+                    // Retrospective control only. Spread this run's total
+                    // shrinkage evenly. The squared loss of a mixture is
+                    // the mixed losses minus the between-forecast variance.
+                    if(scored>0){
+                        double a=shrink/scored;
+                        constant+=(1-a)*l1+a*.25*scored-a*(1-a)*distance;
+                    }
+                    if(l4<l1-1e-10)helped++;
+                    if(l4>l1+1e-10)hurt++;
                     if(l1<l0-1e-10)better++;
                     if(l1>l0+1e-10)worse++;
                     if(l1<l2-1e-10)vsStay++;
                     if(l1<l3-1e-10)vsAny++;
                 }
+                Console.WriteLine("    Confidence {0} · {1}/{2} · affected {3} · rate {4:F6} raw {5:F6} adjusted {6:F6} · lower/higher {7}/{8} · uniform {9:F6}",
+                    mode,usable,clear,adjusted,prior/usable,current/usable,damped/usable,helped,hurt,constant/usable);
+                if((mode==SightSchedule.Lost||mode==SightSchedule.LostAgain)&&
+                   (damped>=current||helped<=hurt))throw new Exception("No reduction after signal loss");
                 Console.WriteLine("    Polarity {0} · {1}/{2} · base {3:F6} stay {4:F6} reset {5:F6} inverse {6:F6} · lower/higher {7}/{8} · wins {9} {10}",
                     mode,usable,clear,prior/usable,staticRule/usable,anyRule/usable,current/usable,better,worse,vsStay,vsAny);
                 if(returns>0)Console.WriteLine("    Context return {0} · {1} base {2:F6} reset {3:F6} inverse {4:F6}",

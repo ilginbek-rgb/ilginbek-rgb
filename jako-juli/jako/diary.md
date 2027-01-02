@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · When should confidence fall?
+
+A word once predicted a visual cue. Now the cue appears at random. Tracking recent mistakes lowered forecast error in 41 of 48 new simulations. On a stable signal it raised error in all 48. Even spreading the correction evenly after the fact worked better on average after the cue lost its meaning.
+
+We kept [both estimates visible](src/CareReading.cs) and separate from decisions. The [timing comparison](research.md#when-a-familiar-clue-fades) shows where the adjustment falls short.
+
 ## 2 January 2027 · A reversal or a lost clue?
 
 The detector’s pattern changed at unpredictable times. The observer got no warning. In [48 simulated runs](research.md#when-the-pattern-reverses) it made better forecasts every time the relationship repeatedly reversed. When the connection disappeared entirely, it did worse in 45 runs. Forgetting an old link and learning its opposite pose different problems.

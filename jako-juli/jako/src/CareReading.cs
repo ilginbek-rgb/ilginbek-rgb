@@ -463,9 +463,10 @@ namespace Tunek
                 "\nÖncesi bilinen {0} gözlemde hata · Önceki hesap {1:0.000} · Son sonuç tek başına {2:0.000}"+
                 "\nSon iki gözlemin sırasına göre {3:0.000} · İki adım önceki sonuçla benzerlik eklenince {4:0.000}"+
                 "\nSon tahminlerin güveni ayarlanınca {5:0.000} · Olası örüntüler birlikte değerlendirilince {6:0.000}"+
-                "\nGörülme sıklığı da hesaba katılınca {7:0.000} · Bağın tersine dönme olasılığı eklenince {8:0.000}",
+                "\nGörülme sıklığı da hesaba katılınca {7:0.000} · Bağın tersine dönme olasılığı eklenince {8:0.000}"+
+                "\nSon gözlemlerde zayıflayan bağa daha az güvenince {9:0.000}",
                 context.Windows,context.Original,context.Adaptive,context.Mixed,context.Revised,context.Calibrated,
-                context.Pattern,context.RateMix,context.Polarity);
+                context.Pattern,context.RateMix,context.Polarity,context.Damped);
             return line;
         }
         internal static string FlightBendLine(FlightBend.Report report,bool flying){

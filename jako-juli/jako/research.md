@@ -14,6 +14,40 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a familiar clue fades
+
+The [reversal study](#when-the-pattern-reverses) left a problem. When a familiar word stopped predicting what a visual detector would report, the reversal estimate did worse than the earlier rate estimate in 45 of 48 runs. Could the observer notice its own errors in time?
+
+The [new comparison](src/SightPolarity.cs) tracks how much squared error the original reversal estimate saves over always predicting 50%. For each word, position and detector, it keeps two weighted averages with half-lives of 4 and 64 hearings. If the slower average is positive and the recent advantage falls below half of it, a separate estimate moves toward 50%. It never switches sides. The adjustment fades across gaps. Only the original forecast earns evidence, so the adjustment cannot reward itself.
+
+Both estimates are [frozen before detection](src/SightTriples.cs). Older saves start with no reconstructed scores. The [panel](src/CareReading.cs) compares errors. Neither estimate selects actions or speech.
+
+**[Synthetic comparison](tests/SightPolarityChecks.cs).** The first eleven rows reuse the earlier design. Each row scores encounters 161–320 in 48 runs, with a new companion word each time. The last four rows share fresh random seeds. In the first three of those rows the pattern gives way to independent outcomes at encounter 161, with a hit rate of 50%, 50% or 25%. In the last row the signal goes random only during encounters 81–160. Lower mean squared error is better. The final column counts runs with lower or higher adjusted error than the reversal estimate. Ties are omitted.
+
+| Detection pattern | Eligible / clear | Rate mix | Reversal | Adjusted | Uniform¹ | Lower / higher |
+|---|---:|---:|---:|---:|---:|---:|
+| Stable | 7680/7680 | 0.070078 | 0.059244 | 0.061274 | 0.060375 | 0/48 |
+| One reversal | 7680/7680 | 0.114178 | 0.106903 | 0.108393 | 0.108619 | 0/48 |
+| Reversals every 40 | 7680/7680 | 0.223429 | 0.182023 | 0.182525 | 0.182207 | 2/46 |
+| Irregular reversals | 7680/7680 | 0.215487 | 0.181123 | 0.181667 | 0.181334 | 1/47 |
+| 16 starting rules | 7680/7680 | 0.201045 | 0.181010 | 0.181590 | 0.181169 | 2/46 |
+| Unrelated rules | 7680/7680 | 0.163032 | 0.162680 | 0.163111 | 0.163204 | 11/37 |
+| Signal lost | 7680/7680 | 0.262841 | 0.264230 | 0.263336 | 0.262035 | 44/4 |
+| Independent 25% | 7680/7680 | 0.200198 | 0.199807 | 0.200113 | 0.199769 | 14/34 |
+| Independent 50% | 7680/7680 | 0.256188 | 0.254518 | 0.254517 | 0.254517 | 17/3 |
+| Reversals, 20% missing | 3864/6097 | 0.233639 | 0.226357 | 0.226352 | 0.226357 | 17/31 |
+| Reversals, 50% missing | 968/3822 | 0.246744 | 0.246751 | 0.246638 | 0.246680 | 23/16 |
+| Loss, fresh runs | 7680/7680 | 0.261389 | 0.262775 | 0.262014 | 0.260745 | 41/7 |
+| Loss, 20% missing | 3826/6073 | 0.258184 | 0.260112 | 0.259914 | 0.259243 | 32/16 |
+| Loss to 25% | 7680/7680 | 0.224213 | 0.229436 | 0.229689 | 0.228785 | 24/24 |
+| Signal restored | 7680/7680 | 0.124255 | 0.122473 | 0.122700 | 0.122812 | 4/44 |
+
+¹ After each run we spread its total adjustment evenly over the scored encounters. This comparison uses future information. It is only a check on timing.
+
+**What held up?** After signal loss the adjusted estimate improved on the reversal estimate in 41 of 48 fresh runs. The rate estimate and the uniform comparison both had lower average error still. With a stable signal the adjustment increased error in all 48 runs. We have evidence that less confidence sometimes helps. We have yet to show that the observer picks the right moments.
+
+**Model choices.** For a positive long average *b*, recent average *r* and hearing gap *g*, the fraction moved toward 50% is *2^(−g/4) × 4b × clamp(8 × (b/2 − r), 0, 1)*. We chose the time scales and gain in pilot runs. The scores describe a simulated detector. They cannot establish word comprehension, emotion or biological equivalence.
+
 ## When the pattern reverses
 
 A familiar word appears beside a new one. The visual detector was silent twice. Last time that happened it fired next. If the pattern has reversed elsewhere, can the observer use that evidence before it sees the answer here?

@@ -14,6 +14,40 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein vertrauter Hinweis nachlässt
+
+Im [Versuch zur Umkehr](#wenn-sich-ein-muster-umkehrt) blieb eine Frage offen. Als ein vertrautes Wort seine Vorhersagekraft für den visuellen Detektor verlor, schnitt das Umkehrmodell in 45 von 48 Läufen schlechter ab als die frühere Häufigkeitsschätzung. Erkennt der Beobachter diesen Fehler rechtzeitig?
+
+Der [neue Vergleich](src/SightPolarity.cs) misst, wie viel quadratischen Fehler die ursprüngliche Umkehrprognose gegenüber einer konstanten Prognose von 50 % einspart. Für jedes Wort, jede Position und jeden Detektor speichert er zwei gewichtete Mittelwerte mit Halbwertszeiten von 4 und 64 Wortvorkommen. Ist der langsamere Mittelwert positiv und fällt der jüngste Vorteil unter die Hälfte dieses Werts, nähert sich eine zweite Schätzung der Marke von 50 %. Sie überschreitet diese Marke nie. Der Einfluss klingt über Lücken ab. Nur die ursprüngliche Prognose liefert die Fehler für die nächsten Schritte.
+
+Beide Prognosen [stehen vor dem Ergebnis fest](src/SightTriples.cs). Bei älteren Speicherständen beginnt die Auswertung ohne nachträglich vergebene Punkte. Die [Anzeige](src/CareReading.cs) vergleicht die Fehler. Beide Schätzungen bleiben von Handlungen und Lautäußerungen getrennt.
+
+**[Simulierte Folgen](tests/SightPolarityChecks.cs).** Die ersten elf Zeilen wiederholen den früheren Vergleich. Jede Zeile umfasst die Begegnungen 161–320 aus 48 Läufen, jeweils mit einem neuen Begleitwort. Die letzten vier Zeilen verwenden dieselben neuen Zufallsstartwerte. In den ersten drei dieser vier Reihen treten ab Begegnung 161 unabhängige Treffer mit einer Wahrscheinlichkeit von 50 %, 50 % oder 25 % auf. In der letzten Reihe ist das Signal nur bei den Begegnungen 81–160 zufällig. Ein kleinerer mittlerer quadratischer Fehler ist besser. Die letzte Spalte zählt die Läufe mit geringerem oder höherem Fehler als beim Umkehrmodell. Gleichstände bleiben außen vor.
+
+| Muster | Nutzbar / klar | Häufigkeit | Umkehr | Angepasst | Gleichmäßig¹ | Niedriger / höher |
+|---|---:|---:|---:|---:|---:|---:|
+| Stabil | 7680/7680 | 0,070078 | 0,059244 | 0,061274 | 0,060375 | 0/48 |
+| Eine Umkehr | 7680/7680 | 0,114178 | 0,106903 | 0,108393 | 0,108619 | 0/48 |
+| Umkehr alle 40 | 7680/7680 | 0,223429 | 0,182023 | 0,182525 | 0,182207 | 2/46 |
+| Unregelmäßige Umkehr | 7680/7680 | 0,215487 | 0,181123 | 0,181667 | 0,181334 | 1/47 |
+| 16 Startregeln | 7680/7680 | 0,201045 | 0,181010 | 0,181590 | 0,181169 | 2/46 |
+| Unabhängige Regeln | 7680/7680 | 0,163032 | 0,162680 | 0,163111 | 0,163204 | 11/37 |
+| Signalverlust | 7680/7680 | 0,262841 | 0,264230 | 0,263336 | 0,262035 | 44/4 |
+| Unabhängig 25 % | 7680/7680 | 0,200198 | 0,199807 | 0,200113 | 0,199769 | 14/34 |
+| Unabhängig 50 % | 7680/7680 | 0,256188 | 0,254518 | 0,254517 | 0,254517 | 17/3 |
+| Umkehr, 20 % fehlen | 3864/6097 | 0,233639 | 0,226357 | 0,226352 | 0,226357 | 17/31 |
+| Umkehr, 50 % fehlen | 968/3822 | 0,246744 | 0,246751 | 0,246638 | 0,246680 | 23/16 |
+| Verlust, neue Läufe | 7680/7680 | 0,261389 | 0,262775 | 0,262014 | 0,260745 | 41/7 |
+| Verlust, 20 % fehlen | 3826/6073 | 0,258184 | 0,260112 | 0,259914 | 0,259243 | 32/16 |
+| Verlust auf 25 % | 7680/7680 | 0,224213 | 0,229436 | 0,229689 | 0,228785 | 24/24 |
+| Signal kehrt zurück | 7680/7680 | 0,124255 | 0,122473 | 0,122700 | 0,122812 | 4/44 |
+
+¹ Nach jedem Lauf haben wir die gesamte Anpassung gleichmäßig auf die gewerteten Begegnungen verteilt. Dieser Vergleich nutzt zukünftige Informationen und dient nur zur Prüfung des Zeitpunkts.
+
+**Ergebnis.** Nach Signalverlust sank der Fehler gegenüber dem Umkehrmodell in 41 von 48 neuen Läufen. Die Häufigkeitsschätzung und die gleichmäßige Verteilung schnitten im Mittel noch besser ab. Bei stabilem Signal stieg der Fehler in allen 48 Läufen. Weniger Vertrauen kann helfen. Ob der Beobachter den richtigen Zeitpunkt erkennt, bleibt offen.
+
+**Modellannahmen.** Für einen positiven langfristigen Mittelwert *b*, einen kurzfristigen Mittelwert *r* und den Abstand *g* in Wortvorkommen beträgt der Anteil der Verschiebung in Richtung 50 % genau *2^(−g/4) × 4b × clamp(8 × (b/2 − r), 0, 1)*. Zeitskalen und Verstärkung stammen aus Vorversuchen. Die Werte eines simulierten Detektors erlauben keine Aussage über Sprachverständnis, Gefühle oder biologische Gleichwertigkeit.
+
 ## Wenn sich ein Muster umkehrt
 
 Ein bekanntes Wort steht neben einem neuen. Zweimal blieb der Bilddetektor stumm. Beim letzten Mal folgte darauf ein Treffer. Kann die Auswertung eine Umkehr in anderen Fällen nutzen, bevor sie das Ergebnis für diese Folge kennt?
