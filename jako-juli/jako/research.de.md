@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Rufe im gleichen Abstand
+
+In einem Zimmer mit zwei Vögeln passt ein Laut gleich gut zu zwei erlernten Mustern. Kann die Rundung im Rechner einer Erinnerung eine zusätzliche Stimme geben?
+
+In **3.520 von 5.120 gezielt konstruierten Gleichständen** verstärkte die [bisherige Fassung](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57899c38a4411bc28fd2ed9202813f3a72d3994a/jako-juli/jako/src/PeerRecognition.cs#L145-L185) eine der beiden Spuren. Mit der neuen Rechnung blieben beide in allen 5.120 Fällen unverändert. Wie häufig solche Gleichstände in einem Zimmer vorkommen, ist offen.
+
+![In einem Drittel des Rufs verengt sich A von vier auf drei Bänder, B verbreitert sich von vier auf sechs. Beide haben am Ende den Abstand 0,3125 zu Q.](call-shares.svg)
+
+**[Wie die zusätzliche Stimme entstand](src/PeerRecognition.cs#L145-L201)**
+
+Jeder Ruf hat drei aufeinanderfolgende Spektren. Die Grafik zeigt acht der zwölf Bänder eines Spektrums. A und B beginnen mit je vier gleich starken Bändern. Die nächste Begegnung trägt ein Viertel zum neuen Gedächtnisbild bei. Nach der Rundung ergeben drei Bänder zusammen 255 und sechs Bänder 252. Beim direkten Mischen der Zahlen bekam die Beobachtung mit sechs Bändern weniger Gewicht. Dadurch schien B etwas näher an Q zu liegen.
+
+Jako lernt jetzt den **Anteil jedes Bandes** im jeweiligen Drittel. Dieselbe Größe nutzt er beim Vergleich. Betragen die Summen der gespeicherten und neuen Werte `a` und `b`, erfordert der gewünschte Anteil `g` einen Schritt von `g·a / ((1−g)·b + g·a)` auf den Zahlenwerten. Im Beispiel überlappen sich beide Muster mit Q zu 11/16. Ein kleinerer Abstand bedeutet eine bessere Übereinstimmung. Bei Gleichstand greift die bisherige Regel und lässt beide Spuren unverändert.
+
+| Künstlicher Vergleich | Vorher | Jetzt |
+|---|---:|---:|
+| [Gleichstände](tests/CallMixStudy.cs) mit einer zusätzlichen Stimme | 3.520 / 5.120 | 0 / 5.120 |
+| Ein Band in einem Drittel abgeschwächt. Nur die nähere Spur erhält eine Stimme | 30.720 / 30.720 | 30.720 / 30.720 |
+| [Gleichstand zwischen Besuch und Raum](tests/CallMixHistory.cs) mit scheinbarem Vorteil für den Besuch über 10⁻¹⁴ | 440 / 1.280 | 0 / 1.280 |
+
+Der frühere Vorteil für den Besuch blieb unter 0,00088. Die zusätzliche Stimme konnte länger nachwirken. Wir variierten die Frequenzlage sowie die Reihenfolge der Aktualisierungen und der gespeicherten Muster. In einer getrennten Prüfung verglichen wir 512 künstliche Verläufe mit je 32 Beobachtungen mit jeweils fünf neuen Spektren. Gegenüber einer direkten Rechnung mit Anteilen sank der größte Abstandsfehler von 0,0005104 auf unter 3 × 10⁻¹⁶. Auch 180 Teilschritte über 45 Sekunden mit erneutem Laden in der Mitte erhielten die Anteile. Alte Schätzungen bleiben bis zur nächsten neuen Beobachtung erhalten.
+
+[Kapitel 15 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) gab den Anstoß zum akustischen Vergleich. [Giret und Kollegen](https://pubmed.ncbi.nlm.nih.gov/21361465/) klassifizierten Graupapageienlaute am Rechner. [Versuche mit Wellensittichen](https://pubmed.ncbi.nlm.nih.gov/4075778/) untersuchten spektrale und zeitliche Hinweise. Drei Spektren und ihre Lerngewichte sind Modellannahmen. Wir verwendeten keine Aufnahmen. Ob Jako Juli erkennt, bleibt offen. Verhaltensregeln und laufende Sitzung blieben unverändert.
+
 ## Wenn ein anderer Hinweis zählt
 
 Auf ein Geräusch folgte im Modell mehr Entlastung, wenn der Hunger den Durst überwog. Was passiert, wenn stattdessen Müdigkeit und Schlafdruck aussagekräftiger werden? In diesem künstlichen Beispiel wechselte **das informative Paar von Bedürfnissen**. Die Prognose erhielt weder den Zeitpunkt noch die Identität des neuen Paares.

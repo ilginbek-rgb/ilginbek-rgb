@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="366" viewBox="0 0 912 366" role="img" aria-labelledby="t d">
+<title id="t">A, B and Q · d(A,Q) = d(B,Q) = 5/16</title>
+<desc id="d">Each row shows the stored codes in eight of twelve frequency bands during one third of a synthetic call. Both templates start with four bands. A narrows to three and B widens to six. After a quarter update they overlap Q equally.</desc>
+<rect width="912" height="366" rx="14" fill="#f7f8f2"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#1c343b" text-anchor="middle" font-size="17">
+<rect x="176" y="12" width="244" height="273" rx="9" fill="#e1ebe4"/>
+<path d="M24 144H888M24 241H888M604 20V280" stroke="#b3c5bf"/>
+<text x="82" y="37">f →</text><text x="547" y="37">Σ</text><text x="751" y="37">d(·, Q)</text>
+<text x="145" y="37">1</text>
+<text x="206" y="37">2</text>
+<text x="267" y="37">3</text>
+<text x="328" y="37">4</text>
+<text x="389" y="37">5</text>
+<text x="450" y="37">6</text>
+<text x="511" y="37">7</text>
+<text x="572" y="37">8</text>
+<g transform="translate(0 69)"><text x="43" y="6" fill="#186481" font-weight="bold" font-size="21">A</text><text x="88" y="6" font-size="20">¾</text><text x="547" y="6">256</text>
+<rect x="119" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="145" y="6" fill="white">64</text>
+<rect x="180" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="206" y="6" fill="white">64</text>
+<rect x="241" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="267" y="6" fill="white">64</text>
+<rect x="302" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="328" y="6" fill="white">64</text>
+</g>
+<g transform="translate(0 113)"><text x="43" y="6" fill="#186481" font-weight="bold" font-size="21">A</text><text x="88" y="6" font-size="20">¼</text><text x="547" y="6">255</text>
+<rect x="119" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="145" y="6" fill="white">85</text>
+<rect x="180" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="206" y="6" fill="white">85</text>
+<rect x="241" y="-17" width="52" height="34" rx="5" fill="#186481"/><text x="267" y="6" fill="white">85</text>
+</g>
+<g transform="translate(0 170)"><text x="43" y="6" fill="#875127" font-weight="bold" font-size="21">B</text><text x="88" y="6" font-size="20">¾</text><text x="547" y="6">256</text>
+<rect x="241" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="267" y="6" fill="white">64</text>
+<rect x="302" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="328" y="6" fill="white">64</text>
+<rect x="363" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="389" y="6" fill="white">64</text>
+<rect x="424" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="450" y="6" fill="white">64</text>
+</g>
+<g transform="translate(0 214)"><text x="43" y="6" fill="#875127" font-weight="bold" font-size="21">B</text><text x="88" y="6" font-size="20">¼</text><text x="547" y="6">252</text>
+<rect x="241" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="267" y="6" fill="white">42</text>
+<rect x="302" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="328" y="6" fill="white">42</text>
+<rect x="363" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="389" y="6" fill="white">42</text>
+<rect x="424" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="450" y="6" fill="white">42</text>
+<rect x="485" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="511" y="6" fill="white">42</text>
+<rect x="546" y="-17" width="52" height="34" rx="5" fill="#875127"/><text x="572" y="6" fill="white">42</text>
+</g>
+<g transform="translate(0 265)"><text x="43" y="6" fill="#196557" font-weight="bold" font-size="21">Q</text><text x="88" y="6" font-size="20"></text><text x="547" y="6">256</text>
+<rect x="180" y="-17" width="52" height="34" rx="5" fill="#196557"/><text x="206" y="6" fill="white">64</text>
+<rect x="241" y="-17" width="52" height="34" rx="5" fill="#196557"/><text x="267" y="6" fill="white">64</text>
+<rect x="302" y="-17" width="52" height="34" rx="5" fill="#196557"/><text x="328" y="6" fill="white">64</text>
+<rect x="363" y="-17" width="52" height="34" rx="5" fill="#196557"/><text x="389" y="6" fill="white">64</text>
+</g>
+<text x="751" y="97" font-size="21">0.312317 → <tspan fill="#196557" font-weight="bold">0.312500</tspan></text>
+<text x="751" y="198" font-size="21">0.311765 → <tspan fill="#196557" font-weight="bold">0.312500</tspan></text>
+<text x="751" y="271">0</text>
+<rect x="24" y="302" width="864" height="47" rx="7" fill="#e1ebe4"/>
+<text x="456" y="333" fill="#134d44" font-size="20" font-weight="bold">d(A, Q) = d(B, Q) = 5/16</text>
+</g></svg>

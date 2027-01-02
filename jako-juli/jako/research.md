@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two calls at the same distance
+
+A sound comes from a room shared by two birds. It fits two learned patterns equally well. Can the way the computer rounds numbers give one memory an extra vote?
+
+In **3,520 of 5,120 deliberately tied comparisons**, the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57899c38a4411bc28fd2ed9202813f3a72d3994a/jako-juli/jako/src/PeerRecognition.cs#L145-L185) strengthened one memory. With the new calculation both remained unchanged in all 5,120. These are constructed cases. Their frequency in a room is unknown.
+
+![In one third of the call, A narrows from four bands to three and B widens from four to six. Both end up at distance 0.3125 from Q.](call-shares.svg)
+
+**[Where the extra vote came from](src/PeerRecognition.cs#L145-L201)**
+
+Each call has three successive spectra. The picture shows eight of twelve bands in one spectrum. A and B each start with four equal bands. The next encounter contributes a quarter of the new memory. Rounding gives three bands a total of 255 and six bands a total of 252. Mixing the codes directly gave the six-band observation less influence. B then looked slightly closer to Q.
+
+Jako now learns the **share of each band** in its own third, the same quantity he compares. If the stored and incoming codes sum to `a` and `b`, a desired share `g` requires a step of `g·a / ((1−g)·b + g·a)` on the codes. In the example both memories now overlap Q by 11/16. A smaller distance means a closer match. The existing tie rule can leave both alone.
+
+| Synthetic comparison | Before | Now |
+|---|---:|---:|
+| [Equal matches](tests/CallMixStudy.cs) that gained an extra vote | 3,520 / 5,120 | 0 / 5,120 |
+| Lower one band in one third. Only the closer memory gains one vote | 30,720 / 30,720 | 30,720 / 30,720 |
+| [Equal visitor and room matches](tests/CallMixHistory.cs) with an apparent visitor advantage above 10⁻¹⁴ | 440 / 1,280 | 0 / 1,280 |
+
+The old visitor advantage peaked below 0.00088. The extra vote mattered more because it could persist. We varied the frequency position, update order and memory order. In a separate check, 512 synthetic histories of 32 observations each faced five new spectra. Against a direct calculation using proportions, the largest distance error fell from 0.0005104 to below 3 × 10⁻¹⁶. Splitting 45 seconds of new room evidence into 180 steps and reloading midway preserved the learned proportions. Older memories keep their previous estimates until new evidence arrives.
+
+[Chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) motivated a closer look at acoustic comparisons. [Giret and colleagues](https://pubmed.ncbi.nlm.nih.gov/21361465/) classified African grey vocalizations computationally. [Budgerigar experiments](https://pubmed.ncbi.nlm.nih.gov/4075778/) tested sensitivity to spectral and temporal cues. The three spectra and their learning weights are design choices. We used no recordings and drew no conclusion about whether Jako recognizes Juli. No action rule or live session changed.
+
 ## When the useful clue changes
 
 A sound used to predict more relief when hunger outweighed thirst. What if fatigue and sleep pressure become more informative instead? In this synthetic example we changed **which pair of needs carried information**. The forecast received neither the switch time nor the identity of the new pair.

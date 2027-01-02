@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir ses iki anıya eşit uzaklıkta
+
+İki kuşun paylaştığı odadan bir ses geliyor. Bu ses, geçmişte öğrenilen iki örüntüye de aynı ölçüde benziyor. Bilgisayar sayıları yuvarladığı için bu iki anıdan biri fazladan güçlenebilir mi?
+
+Özellikle eşitlik oluşturacak şekilde hazırladığımız **5.120 karşılaştırmanın 3.520’sinde** [önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/57899c38a4411bc28fd2ed9202813f3a72d3994a/jako-juli/jako/src/PeerRecognition.cs#L145-L185) bir ses izini güçlendirdi. Yeni hesapta 5.120 eşitliğin tamamında iki iz de değişmeden kaldı. Odada böyle bir eşitliğin ne sıklıkta yaşandığını bilmiyoruz.
+
+![Çağrının bir bölümünde A dört banttan üçe daralıyor, B dört banttan altıya genişliyor. İkisinin de Q’ya uzaklığı 0,3125 oluyor.](call-shares.svg)
+
+**[Bir iz neden fazladan güçleniyordu](src/PeerRecognition.cs#L145-L201)**
+
+Her çağrı art arda gelen üç zaman dilimine ayrılıyor. Çizim bir dilimdeki on iki frekans bandının sekizini gösteriyor. A ve B başlangıçta eşit güçte dörder banttan oluşuyor. Sonraki karşılaşmanın güncellenen bellekteki payı dörtte bir. Yuvarlama sonrası üç bandın toplamı 255, altı bandın toplamı 252 ediyor. Kodları doğrudan karıştırınca altı bantlı ölçümün etkisi azalıyordu. Bu yüzden B, yeni duyulan Q’ya biraz daha yakın görünüyordu.
+
+Jako artık **her bandın kendi zaman dilimindeki payını** öğreniyor. Karşılaştırırken de aynı ölçüyü kullanıyor. Eski ve yeni kodların toplamları sırasıyla `a` ve `b` ise yeni ölçüme `g` kadar pay vermek için kodları `g·a / ((1−g)·b + g·a)` oranında güncelliyoruz. Örnekte her iki izin Q ile örtüşme oranı 11/16 oluyor. Küçük uzaklık daha iyi eşleşme demek. Böylece mevcut eşitlik kuralı iki izi de olduğu gibi bırakabiliyor.
+
+| Yapay karşılaştırma | Önce | Şimdi |
+|---|---:|---:|
+| [Eşitlikte](tests/CallMixStudy.cs) bir izin fazladan güçlendiği durumlar | 3.520 / 5.120 | 0 / 5.120 |
+| Tek dilimde bir bant zayıflatıldığında yalnızca daha yakın izin bir kez güçlendiği durumlar | 30.720 / 30.720 | 30.720 / 30.720 |
+| [Ziyaret ve ortam eşitken](tests/CallMixHistory.cs) ziyaret lehine 10⁻¹⁴ üzerinde fark çıkan durumlar | 440 / 1.280 | 0 / 1.280 |
+
+Eski hesapta ziyaret lehine fark 0,00088’in altındaydı. Bir izin fazladan güçlenmesi ise sonraki karşılaşmalara taşınabiliyordu. Bantların konumunu, öğrenme sırasını ve izlerin bellekteki sırasını değiştirdik. Ayrı bir hesapta 32 gözlemden oluşan 512 yapay geçmişin her birini beş yeni ses örüntüsüyle karşılaştırdık. Doğrudan bant paylarını kullanan bağımsız hesaba göre en büyük uzaklık hatası 0,0005104’ten 3 × 10⁻¹⁶’nın altına indi. 45 saniyelik yeni ortam bilgisini 180 parçaya bölüp belleği yarı yolda yeniden açtığımızda da öğrenilen paylar korundu. Eski kayıtlar yeni kanıt gelene kadar olduğu gibi kalıyor.
+
+[*The Alex Studies* kitabının 15. bölümü](https://ereader.perlego.com/1/book/1812692/21) ses karşılaştırmalarını incelememize yön verdi. [Giret ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/21361465/) Afrika grilerinin seslerini bilgisayarla sınıflandırdı. [Muhabbet kuşlarıyla yapılan deneyler](https://pubmed.ncbi.nlm.nih.gov/4075778/) frekans ve zaman ipuçlarını araştırdı. Üç zaman dilimi ve öğrenme ağırlıkları bizim model tercihlerimiz. Ses kaydı kullanmadık. Bu sonuçlar Jako’nun Juli’yi tanıdığını göstermiyor. Davranış kurallarına ve canlı oturuma dokunmadık.
+
 ## Belirleyici ipucu değişince
 
 Modelde açlık susuzluktan baskınken aynı sesin ardından daha fazla rahatlama geliyordu. Peki ya sonra yorgunluk ve uyku ihtiyacı daha iyi ipucu verirse? Bu yapay örnekte **sonucu haber veren ihtiyaç çiftini** değiştirdik. Sinyali işleyen modele değişimin zamanını veya yeni çiftin hangisi olduğunu söylemedik.

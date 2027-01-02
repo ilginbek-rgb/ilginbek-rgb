@@ -7,6 +7,10 @@ namespace Tunek
     public static partial class Checks
     {
         static void CallBalanceChecks(){
+            CallMixStudy();
+            CallMixHistory();
+            CallMixRivals();
+            CallMixPersistence();
             var rows=CallBalanceSweep();
             Check(rows.Length==1000&&rows.All(r=>r[4]==r[5]&&r[4]>=0&&r[4]<=1&&Math.Abs(r[4]-r[3])<1e-14),
                 "1.000 bant çiftinde uzaklık simetrik, sınırlı ve ortak payla uyumlu");
@@ -31,9 +35,9 @@ namespace Tunek
                     PeerCall.Record(calls,two,45);
                     PeerCall.Record(calls,three,90);
                 }
-                // The third band gained a quarter of 85. The other two
-                // started at 128 each, so the new total is 255.75.
-                var call=calls.Single();double moved=21.25/255.75;
+                // The third band gained a quarter of its one-third share,
+                // even though the original two bands totalled 256.
+                var call=calls.Single();double moved=.25/3;
                 Check(Near(call.Distance(two),moved)&&Near(call.Distance(three),1.0/3-moved)&&
                     Near(PeerCall.Evidence(calls,two),2.0/3*(1-moved/.42))&&PeerCall.Valid(calls,ambient),
                     (ambient?"Ortam":"Ziyaret")+" ortalamasındaki kesirler eşleşme hesabına yuvarlanmadan giriyor");

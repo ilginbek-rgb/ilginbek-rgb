@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir ses izine fazladan ağırlık
+
+[İki ses izinin](research.tr.md#bir-ses-iki-anıya-eşit-uzaklıkta) eşit ölçüde benzediği 5.120 yapay örneğin 3.520’sinde yalnızca yuvarlama yüzünden biri güçleniyordu. Artık tüm eşitlikler korunuyor. Sesin tek bölümünde bir frekans bandını zayıflattığımızda 30.720 karşılaştırmanın tamamında yine yalnızca daha yakın iz bir kez güçlendi.
+
 ## 2 Ocak 2027 · İki ölçüm arasında
 
 Ayakta daha fazla enerji rezervi gerekecek mi? Simülasyondaki 128 yaklaşmanın 14’ünde [tek ölçüm](biology.tr.md#aynı-iniş-farklı-örnekleme-anları) ile 128 farklı örnekleme anının ortalaması bu soruya ters yanıt verdi. 71 yaklaşmada tüm ölçümler aynı yönü gösterdi. Hesap uçuşa veya dalı kavramaya müdahale etmiyor.

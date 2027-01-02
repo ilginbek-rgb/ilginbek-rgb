@@ -152,10 +152,7 @@ namespace Tunek
                 if(closest.Shape.SequenceEqual(shape))return;
                 closest.VisitMean=Array.ConvertAll(closest.Shape,x=>(double)x);
             }
-            for(int i=0;i<shape.Length;i++){
-                closest.VisitMean[i]+=.25*(shape[i]-closest.VisitMean[i]);
-                closest.Shape[i]=AmbientCoverage.Rounded(closest.VisitMean[i]);
-            }
+            closest.Blend(closest.VisitMean,shape,.25);
         }
         internal static void RecordAmbient(List<PeerCall> sounds,byte[] shape,double at,bool copyOnWrite=false){
             if(!(at>=0&&at<=1e12)||shape==null||shape.Length!=Bands*Phases)return;
@@ -177,9 +174,27 @@ namespace Tunek
             sound.Votes=(int)(coverage.Samples/AmbientCoverage.Span);
             if(added==0)return;
             double gain=1-Math.Pow(.75,added/(double)AmbientCoverage.Span);
-            for(int i=0;i<shape.Length;i++){
-                coverage.Mean[i]+=gain*(shape[i]-coverage.Mean[i]);
-                sound.Shape[i]=AmbientCoverage.Rounded(coverage.Mean[i]);
+            sound.Blend(coverage.Mean,shape,gain);
+        }
+
+        // Distance compares proportions within each third. Learn in
+        // those same units while keeping the legacy byte-scale mean.
+        // For old and new totals a,b the incoming share after blending
+        // is step*b / ((1-step)*a + step*b). Solve for the desired gain.
+        // This keeps every stored channel a convex mix of valid codes.
+        void Blend(double[] mean,byte[] incoming,double gain){
+            for(int start=0;start<Bands*Phases;start+=Bands){
+                double a=0,b=0;
+                for(int i=start;i<start+Bands;i++){
+                    a+=mean[i];b+=incoming[i];
+                }
+                // A blank legacy third has no proportions to compare.
+                // Keep its existing fade in or out and never invent mass.
+                double step=a>0&&b>0&&a!=b?gain*a/((1-gain)*b+gain*a):gain;
+                for(int i=start;i<start+Bands;i++){
+                    mean[i]+=step*(incoming[i]-mean[i]);
+                    Shape[i]=AmbientCoverage.Rounded(mean[i]);
+                }
             }
         }
         internal static bool Valid(List<PeerCall> sounds,bool ambient=false){

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine zusätzliche Stimme für einen vertrauten Laut
+
+Bei 3.520 von 5.120 gezielt erzeugten Gleichständen verstärkte allein die Rundung eine von zwei gleich gut passenden [Lautspuren](research.de.md#zwei-rufe-im-gleichen-abstand). Jetzt bleiben alle 5.120 Gleichstände erhalten. Schwächten wir in einem Drittel des Lauts ein Frequenzband ab, erhielt weiterhin in allen 30.720 Vergleichen nur die nähere Spur eine Stimme.
+
 ## 2. Januar 2027 · Zwischen zwei Messungen
 
 Bei 14 von 128 simulierten Anflügen ergaben [eine Einzelmessung](biology.de.md#eine-landung-mit-verschiedenen-abtastzeiten) und der Mittelwert über 128 Zeitversätze gegensätzliche Antworten auf die Frage, ob der Fuß mehr oder weniger Reserve braucht. Bei 71 Anflügen blieb die Richtung über alle Versätze erhalten. Die Rechnung greift weder in Flug noch Griff ein.
