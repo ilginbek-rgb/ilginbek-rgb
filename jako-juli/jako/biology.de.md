@@ -10,6 +10,43 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Signale an einem Fuß
+
+Ein Fuß berührt einen bewegten Ast. Spielt es eine Rolle, welche Impulse gemeinsam eine Nervenzelle erreichen? Über zwei Gruppen von Simulationen hinweg hielten wir **in jeder Millisekunde** die Zahl der ankommenden Impulse und die Summe der synaptischen Freisetzung gleich. Nur die Verteilung innerhalb der Gruppen änderte sich.
+
+**[Versuchsaufbau](src/PadConduction.cs).** Drei unterschiedlich empfindliche Nervenendigungen senden ihre [ursprünglichen Impulse](src/NeckAfferents.cs) an Kopien der Schaltzelle. In einer Gruppe brauchen alle drei Signale gleich lang, jeweils 3, 4 oder 5 ms. Jede Variante zählt doppelt. In der zweiten Gruppe verteilen wir die drei Laufzeiten auf alle sechs möglichen Arten. So kommt jede Laufzeit an jeder Endigung zweimal vor. Wir vergleichen die Summen der Ausgangsimpulse über jeweils sechs Durchläufe. Die Berechnung greift nicht in die Flugsteuerung ein.
+
+**[Ein bewegter Ast](tests/PadConductionChecks.cs).** In 200 simulierten Anflugpaaren erreichte der Ast den Zehenballen zur gleichen Zeit und am Ende dieselbe Eindrücktiefe. Die Geschwindigkeiten beim Kontakt unterschieden sich aus gleicher Ausgangslage um den Faktor fünf. Wir erfassten die Tiefe jede Millisekunde. Nach 50 ms sperrten wir neue Impulse an den Endigungen und verfolgten die verbleibende Aktivität weitere 50 ms. Im Hauptvergleich war die Schwelle spannungsabhängig mit dem Faktor 0,25. Die Erholung folgte einer festen Zeitkonstante.
+
+| Wirkung unterschiedlicher Laufzeiten | Anflüge von 400 |
+|---|---:|
+| Weniger Ausgangsimpulse | 37 |
+| Mehr Ausgangsimpulse | 32 |
+| Gleiche Anzahl, andere Zeitpunkte | 259 |
+| Gleiche Anzahl und Zeitpunkte | 72 |
+
+Insgesamt waren es 6.696 und 6.694 Impulse. Nach 50 ms unterschieden sich die Anzahlen bei 62 Anflügen. Nach Abklingen der Aktivität waren es 69. Nur 14 Anflüge gehörten zu beiden Gruppen. Bei aktivitätsabhängiger Erholung ergaben sich 6.936 und 6.986 Impulse. Selbst die Richtung des Unterschieds hängt vom Erholungsmodell ab.
+
+**Was verpasst die Abtastung?** Wir begrenzten die Geschwindigkeitsänderung auf ein kurzes Intervall um den Kontakt. Innerhalb von ±*w* folgt die langsamere Bahn der schnelleren zum Zeitpunkt *t × [1 − 0,8 × (1 − (t/w)²)³]*. An beiden Grenzen treffen die Bahnen exakt zusammen. Wir begrenzen *w* auf die halbe Anflugdauer. Beim ersten Kontakt bleibt das Geschwindigkeitsverhältnis 1 zu 5. Wie oft ändert die Geschwindigkeit den Unterschied in der Impulszahl zwischen den beiden Laufzeitgruppen?
+
+| Halbe Intervallbreite *w* | Abtastintervall | Paare mit veränderter Differenz von 200 |
+|---|---:|---:|
+| 1 ms | 1 ms | 0 |
+| 5 ms | 1 ms | 21 |
+| 10 ms | 1 ms | 38 |
+| 20 ms | 1 ms | 45 |
+| 5 ms | 5 ms | 0 |
+
+In der letzten Zeile fällt der erste Messpunkt nach dem Kontakt genau auf das Ende der Abweichung. Verschieben wir die Abtastung um 1, 2, 3 oder 4 ms, erhalten wir **32, 31, 26 oder 7** Paare. Eine Null kann bedeuten, dass die gesamte Änderung zwischen zwei Messungen lag.
+
+**[Zwanzig Landegeometrien](tests/ConductionLandingChecks.cs).** Für jeden Fuß erfassten wir die Zeit von der ersten Überlappung eines Ballens mit dem Ast bis zur ersten gemessenen Belastung. Bei einem Abtastintervall von 1 ms ergaben beide Gruppen jeweils 184 Ausgangsimpulse über 40 Fußintervalle. In einem Intervall stieg die Zahl, in einem sank sie. In elf weiteren Intervallen änderten sich bei gleicher Anzahl die Zeitpunkte. Bei 25 ms waren es noch sieben. Bei 100 ms enthielten nur sieben Intervalle einen vollständigen Rechenschritt.
+
+**[Energie, Wärme und Wasser](src/HeatWaterBalance.cs).** Bei 331 Anflügen mit gleicher Impulszahl im Hauptvergleich unterschied sich der maximale Reservebedarf in 281 Fällen und die Wasserbilanz nach 100 ms in 188 Fällen. Wir verglichen Summen über je sechs Durchläufe mit einer Toleranz von 10⁻¹⁰ J/kg bzw. mg/kg. Bei 0,0005 J/kg je Ausgangsimpuls und 75 % Wirkungsgrad beim Auffüllen sparten die zwei Impulse über 2.400 Durchläufe im Mittel 0,56 µJ/kg zugeführte Energie. Nach 100 ms speicherte das Modell im Mittel noch 9,64 µJ/kg mehr Wärme. Nach Auffüllen der Reserve und Verdunstung blieben 0,35 µJ/kg weniger Wärme und 0,035 ng/kg mehr Wasser. Für eine längere Laufzeit setzen wir keine zusätzlichen Kosten an.
+
+**Forschungsstand und Grenzen.** [Messungen am Sprunggelenk von Hühnern](https://www.sciencedirect.com/science/article/pii/030645229290374B) zeigen unterschiedliche Leitungsgeschwindigkeiten sensorischer Nervenfasern. [Rosenköpfchen landeten auf schwingenden Stangen](https://pubmed.ncbi.nlm.nih.gov/40260591/). Die [Kühlungsmessungen an zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) beziehen sich auf den ganzen Körper. [Wie Alex Gelerntes auf neue Beispiele übertrug](https://pubmed.ncbi.nlm.nih.gov/1935007/), gab die Idee für den separaten Vergleich an Landegeometrien. Keine dieser Studien misst Laufzeiten oder Energiekosten im Fuß eines Graupapageis. Die Zahlenwerte sind Modellannahmen.
+
+**Nachrechnen.** In einer separaten Arbeitskopie `./build.ps1 -Test` ausführen und nach `Window`, `Transit` und `Transit feet` suchen. Die [Geometrie](tests/SkinBalanceChecks.cs) umfasst zehn Dauern von 10 bis 100 ms und zwanzig Tiefen von 5 bis 100 % eines Ballenradius. `Window 0` steht für Änderungen über den gesamten Anflug. Im zusätzlichen Durchgang (`new True`) reichen die Dauern von 9 bis 99 ms und die Tiefen von 2,5 bis 97,5 %. Hier ergaben die beiden Gruppen 6.498 und 6.493 Impulse. Die kürzeren Änderungen folgen der oben beschriebenen Zeitanpassung auf der schnellen Bahn. Beim Geschwindigkeitswechsel bleiben die Laufzeiten, die Erholungsregel und der Abtasttakt innerhalb eines Vergleichs gleich.
+
 ## Eine Schwelle mit kurzem Gedächtnis
 
 Können zwei Nervenzellen bei gleichem Eingang gleich oft und doch zu anderen Zeiten feuern? In einem [separaten Modell](src/RelayThreshold.cs) steigt die Schwelle mit der jüngsten Membranspannung. Ein Impuls setzt die Spannung zurück. Die Spannungsspur klingt auch während der vier folgenden stummen Schritte ab. Der ursprüngliche Schaltkreis behält seine feste Schwelle. Der Vergleich steuert keine Fußbewegung.

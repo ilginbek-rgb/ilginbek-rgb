@@ -10,6 +10,43 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek ayakta üç sinyal
+
+Ayak hareketli dala dokunduğunda hangi sinyallerin sinir hücresine birlikte ulaştığı önemli mi? İki simülasyon grubunda **her milisaniyede** hücreye varan toplam atım sayısını ve sinapslardan salınan toplam miktarı aynı tuttuk. Yalnızca atımların grup içinde nasıl dağıldığı değişti.
+
+**[Karşılaştırma](src/PadConduction.cs).** Duyarlılıkları farklı üç sinir ucundan çıkan [aynı atımları](src/NeckAfferents.cs) aktarma hücresinin ayrı kopyalarına gönderdik. Bir grupta üç iletim yolu için de aynı süreyi kullandık. Süre 3, 4 veya 5 ms idi ve her örneği iki kez saydık. Diğer grupta üç süreyi üç yola altı farklı şekilde dağıttık. Böylece her sinir ucu her süreyi iki kez aldı. Her iki grupta altışar denemenin çıkış atımlarını topladık. Bu hesap uçuşu yönlendirmiyor.
+
+**[Hareketli dal](tests/PadConductionChecks.cs).** 200 yapay yaklaşma çiftinde dal aynı anda parmak yastığına değdi ve son bası derinliği aynı kaldı. Aynı başlangıç konumundan sonra temas anındaki hızlar beş kat farklıydı. Derinliği her milisaniyede ölçtük. 50 ms sonra sinir uçlarından yeni atım çıkışını durdurduk ve kalan etkinliği 50 ms daha izledik. Ana karşılaştırmada eşik gerilime göre 0,25 katsayısıyla değişti. Sinapsların toparlanma süresi sabitti.
+
+| İletim sürelerini farklı dağıtmanın etkisi | 400 yaklaşmada sayı |
+|---|---:|
+| Daha az çıkış atımı | 37 |
+| Daha çok çıkış atımı | 32 |
+| Aynı sayı, farklı zamanlama | 259 |
+| Aynı sayı ve zamanlama | 72 |
+
+İki grupta toplam 6.696 ve 6.694 atım vardı. İlk 50 ms sonunda 62 yaklaşmada sayılar farklıydı. Kalan etkinlik sona erdiğinde 69 yaklaşmada fark vardı. İki kümede ortak olan yalnızca 14 yaklaşma vardı. Toparlanma hızını sinir etkinliğine bağladığımızda toplamlar 6.936 ve 6.986 oldu. Farkın yönü bile toparlanma modeline bağlı.
+
+**Ölçüm neyi kaçırdı?** Hız değişimini temas anının çevresindeki kısa bir aralıkla sınırladık. Yavaş yol, ±*w* aralığında hızlı yolun *t × [1 − 0,8 × (1 − (t/w)²)³]* anındaki konumundan geçiyor. Yollar iki sınırda tam olarak birleşiyor. *w* en fazla yaklaşma süresinin yarısı. İlk temasta hız oranı yine 1’e 5. Hız değişince iki iletim düzeni arasındaki atım sayısı farkının kaç çiftte değiştiğine baktık.
+
+| Temasın iki yanındaki süre *w* | Ölçüm aralığı | Farkın değiştiği çift sayısı, toplam 200 |
+|---|---:|---:|
+| 1 ms | 1 ms | 0 |
+| 5 ms | 1 ms | 21 |
+| 10 ms | 1 ms | 38 |
+| 20 ms | 1 ms | 45 |
+| 5 ms | 5 ms | 0 |
+
+Son satırda temastan sonraki ilk ölçüm tam yolların yeniden birleştiği ana denk geldi. Ölçüm zamanlarını 1, 2, 3 veya 4 ms kaydırdığımızda sırasıyla **32, 31, 26 ve 7** çiftte fark değişti. Sıfır sonucu, değişimin tamamının iki ölçüm arasında kalmasından kaynaklanabiliyor.
+
+**[Yirmi iniş geometrisi](tests/ConductionLandingChecks.cs).** Her ayakta parmak yastığıyla dalın ilk örtüşmesinden ilk yük ölçümüne kadar geçen süreyi inceledik. 1 ms aralıkla ölçtüğümüzde 40 ayak aralığında iki grupta da toplam 184 çıkış atımı saydık. Bir aralıkta sayı arttı, diğerinde azaldı. Başka 11 aralıkta sayı aynı kalırken zamanlama değişti. 25 ms aralıkla ölçtüğümüzde bu sayı yediye düştü. 100 ms aralıkla ölçtüğümüzde yalnızca yedi aralıkta tam bir sinir adımı vardı.
+
+**[Enerji, ısı ve su](src/HeatWaterBalance.cs).** Ana karşılaştırmada atım sayıları eşit olan 331 yaklaşmanın 281’inde gereken en yüksek enerji rezervi, 188’inde ise 100 ms sonundaki su dengesi farklıydı. Altışar denemenin toplamlarını 10⁻¹⁰ J/kg veya mg/kg toleransla karşılaştırdık. Çıkış atımı başına 0,0005 J/kg maliyet ve rezervin yenilenmesinde %75 verim varsayımıyla, 2.400 denemede iki atımın eksilmesi enerji girdisini ortalama 0,56 µJ/kg azalttı. Model 100 ms sonunda hâlâ ortalama 9,64 µJ/kg daha fazla ısı tutuyordu. Rezerv dolup buharlaşma tamamlandığında 0,35 µJ/kg daha az ısı ve 0,035 ng/kg daha fazla su kaldı. İletimin uzun sürmesine ayrıca maliyet eklemedik.
+
+**Dayanak ve sınırlar.** [Tavuk ayak bileği ölçümlerinde](https://www.sciencedirect.com/science/article/pii/030645229290374B) eklemden gelen duyu liflerinin iletim hızları değişiyordu. [Sevda papağanlarının sallanan tüneğe inişi](https://pubmed.ncbi.nlm.nih.gov/40260591/) ayrı bir çalışmada incelendi. [İki Avustralya papağanı türündeki soğuma ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedene ait. [Alex’in öğrendiği bir ilişkiyi yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ayrı iniş geometrilerinde karşılaştırma fikrine ilham verdi. Bu çalışmaların hiçbiri Afrika grisinin ayağındaki iletim süresini veya enerji maliyetini ölçmüyor. Sayısal ayarlar simülasyon varsayımları.
+
+**Tekrarlamak için** ayrı bir çalışma kopyasında `./build.ps1 -Test` komutunu çalıştırıp `Window`, `Transit` ve `Transit feet` satırlarına bakabilirsiniz. [Dal geometrisi](tests/SkinBalanceChecks.cs) 10 ile 100 ms arasında on süre ve parmak yastığı yarıçapının %5’i ile %100’ü arasında yirmi derinlik içeriyor. `Window 0` yaklaşmanın tamamını kapsayan değişimleri gösteriyor. Ek karşılaştırmada (`new True`) süreler 9 ile 99 ms, derinlikler %2,5 ile %97,5 arasında. Bu dizide iki grupta 6.498 ve 6.493 atım saydık. Daha kısa değişimlerde hızlı yolun zamanını yukarıdaki gibi ayarlıyoruz. Hız değiştiğinde her karşılaştırmanın kendi iletim süreleri, toparlanma kuralı ve ölçüm aralığı sabit kalıyor.
+
 ## Kısa süreli belleği olan bir eşik
 
 Aynı sinyali alan iki sinir hücresi aynı sayıda ama farklı anlarda atım üretebilir mi? [Ayrı bir modelde](src/RelayThreshold.cs) aktarma hücresinin eşiği, yakın geçmişteki zar gerilimiyle yükseliyor. Atım gerilimi sıfırlıyor. Gerilimin izi sonraki dört sessiz adımda da sönmeye devam ediyor. Ana devrenin eşiği sabit kaldı. Karşılaştırma ayak hareketlerini yönetmiyor.

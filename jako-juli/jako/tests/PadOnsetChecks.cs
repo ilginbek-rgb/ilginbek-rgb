@@ -40,6 +40,7 @@ namespace Tunek
             ResidualBranchChecks();
             ResidualVariationChecks();
             AccommodationChecks();
+            ConductionChecks();
             int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;

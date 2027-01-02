@@ -33,8 +33,8 @@ namespace Tunek
             PlantarAfferents.Synapse terminal;
             double activity;
             internal Rest State {get{return new Rest{Deficit=terminal.Deficit,Activity=activity};}}
-            internal double Advance(double drive,bool active,ref long sent,ref long received,ref double release){
-                bool fired=sensor.StepCurrent(drive);
+            internal double Advance(double drive,bool active,ref long sent,ref long received,ref double release,out bool fired){
+                fired=sensor.StepCurrent(drive);
                 if(fired)sent++;
                 double weight=active?terminal.Advance(fired,ref activity):terminal.Advance(fired);
                 if(weight>0)received++;
@@ -61,11 +61,19 @@ namespace Tunek
         // Return only the new release. Conductance also contains decaying
         // contributions from previous ticks, which have already been counted.
         internal double Advance(double drive,long tick){
+            int unused;
+            return Advance(drive,tick,out unused);
+        }
+        // A detached receiver can follow the same three spikes without
+        // advancing the sensors twice or inferring timing from a total.
+        internal double Advance(double drive,long tick,out int emissions){
             long before=Sent+Received+Relayed;
             double input=Math.Max(0,drive),release=0;
-            Conductance=low.Advance(.5*input,ActivityDependent,ref Sent,ref Received,ref release)+
-                middle.Advance(input,ActivityDependent,ref Sent,ref Received,ref release)+
-                high.Advance(2*input,ActivityDependent,ref Sent,ref Received,ref release);
+            bool a,b,c;
+            Conductance=low.Advance(.5*input,ActivityDependent,ref Sent,ref Received,ref release,out a)+
+                middle.Advance(input,ActivityDependent,ref Sent,ref Received,ref release,out b)+
+                high.Advance(2*input,ActivityDependent,ref Sent,ref Received,ref release,out c);
+            emissions=(a?1:0)|(b?2:0)|(c?4:0);
             if(threshold.Step(ref relay,Conductance,ref meanVoltage))Relayed++;
             if(before!=Sent+Received+Relayed)Last=tick;
             return release;

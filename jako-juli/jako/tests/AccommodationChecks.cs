@@ -315,10 +315,12 @@ namespace Tunek
         // Compare first pulses strictly within measured contact-to-load
         // intervals. No elapsed tick means no timing comparison.
         sealed class RelayLanding {
+            readonly ConductionLanding conduction=new ConductionLanding();
             readonly PadOnset adaptive=new PadOnset(false,new RelayThreshold(.25,false));
             readonly PadOnset fitted=new PadOnset(false,new RelayThreshold(RelayFit/2000.0,true));
             int pairs,adaptiveBoth,fittedBoth,feet,both,earlier,later,onlyA,onlyC;
             internal void Observe(double now,double[] depth,int bearing){
+                conduction.Observe(now,depth);
                 adaptive.Observe(now,depth,bearing);fitted.Observe(now,depth,bearing);
             }
             void Compare(PadOnset.Onset original,PadOnset.Onset a,PadOnset.Onset b){
@@ -335,6 +337,7 @@ namespace Tunek
             }
             internal void Add(PadOnset.Pair original){
                 var a=adaptive.Latest.Value;var b=fitted.Latest.Value;
+                conduction.Add(a);
                 Compare(original.Left,a.Left,b.Left);
                 Compare(original.Right,a.Right,b.Right);
                 if(a.Left.Ticks>0&&a.Right.Ticks>0)pairs++;
@@ -343,6 +346,7 @@ namespace Tunek
                 adaptive.Clear();fitted.Clear();
             }
             internal void Report(int stride){
+                conduction.Report(stride);
                 Console.WriteLine("    Relay landing "+stride+" ms · complete {0} both feet {1} {2} · feet {3} matched {4} earlier {5} later {6} only {7} {8}",
                     pairs,adaptiveBoth,fittedBoth,feet,both,earlier,later,onlyA,onlyC);
                 bool expected=stride==1?pairs==20&&feet==40&&both==20&&adaptiveBoth==6&&later==4&&onlyC==1:

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki ölçüm arasında
+
+İki yapay yaklaşmada dal aynı anda parmak yastığına değdi. Birinde temas hızı beş kat fazlaydı. Aradaki fark tam iki ölçüm arasına sığdı. İletim sürelerini farklı dağıttığımızda atım sayısı ne kadar değişiyordu? Ölçüm temas anına denk gelince 200 çiftin tamamında yavaş ve hızlı yaklaşma için aynı yanıtı aldık. Ölçümü bir milisaniye kaydırınca [32 çiftte fark çıktı](biology.tr.md#tek-ayakta-üç-sinyal).
+
+Karşılaştırmayı 20 iniş yolunda tekrarladık. En sık ölçümde iki grupta da toplam 184 atım saydık. Ayakların yük almadan önceki 11 temas aralığında sayı aynı kalırken zamanlama değişti. Gözlemci ayaklara ve uçuşa müdahale etmiyor.
+
 ## 2 Ocak 2027 · Tahmine güven ne zaman azalmalı?
 
 Bir sözcükten sonra beliren görsel ipucu artık rastgele ortaya çıkıyor. Son hatalara göre güveni azaltmak 48 yeni yapay dizinin 41’inde hatayı düşürdü. Bağ sabit kaldığında 48 dizinin tamamında hata arttı. Bağ koptuktan sonra düzeltmeyi geriye dönük eşit dağıtmak bile ortalamada daha iyi sonuç verdi.

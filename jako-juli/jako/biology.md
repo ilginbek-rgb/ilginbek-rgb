@@ -10,6 +10,43 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three signals at one foot
+
+A foot touches a moving branch. Does it matter which impulses reach a relay together? We kept the number of arrivals and the amount released at the synapses identical **at each millisecond across two sets of replays**. Only the grouping within each set changed.
+
+**[How the comparison works](src/PadConduction.cs).** Three endings with different sensitivities send their [original impulses](src/NeckAfferents.cs) to separate copies of the relay. In one set, all three paths take the same time, either 3, 4 or 5 ms. We count each case twice. In the other, we give the three paths different delays and use all six permutations. Each ending therefore gets each delay twice. We compare the sum of relay pulses over six replays on either side. The observer sits outside the flight controller.
+
+**[One moving branch](tests/PadConductionChecks.cs).** In 200 pairs of simulated approaches, the branch reached the pad at the same instant and ended at the same depth. Contact speeds differed fivefold after a common starting pose. We sampled depth every millisecond and stopped new emissions at 50 ms. We let the remaining activity run another 50 ms. The main comparison uses a voltage-dependent threshold with gain 0.25 and fixed recovery.
+
+| Result of distributing the delays | Approaches out of 400 |
+|---|---:|
+| Fewer relay pulses | 37 |
+| More relay pulses | 32 |
+| Same total, different timing | 259 |
+| Same total and timing | 72 |
+
+The pooled totals were 6,696 and 6,694. At 50 ms, counts differed in 62 approaches. After pending activity finished, they differed in 69. Only 14 approaches belonged to both groups. With activity-dependent recovery, the totals were 6,936 and 6,986. Even the direction of the difference depends on the recovery model.
+
+**What did the clock miss?** We confined the speed change to a short interval around contact. The slower path follows the faster path at time *t × [1 − 0.8 × (1 − (t/w)²)³]* within ±*w*, and rejoins it exactly at the boundaries. We cap *w* at half the approach duration. At the tangent the speed ratio stays 1 to 5. We asked how often speed changed the difference in pulse counts between the two delay sets.
+
+| Half-width *w* | Sampling interval | Pairs with a changed difference, out of 200 |
+|---|---:|---:|
+| 1 ms | 1 ms | 0 |
+| 5 ms | 1 ms | 21 |
+| 10 ms | 1 ms | 38 |
+| 20 ms | 1 ms | 45 |
+| 5 ms | 5 ms | 0 |
+
+For that last row, the first reading after contact came exactly as the paths rejoined. Shifting the sampling grid by 1, 2, 3 or 4 ms gave **32, 31, 26 or 7** pairs respectively. A zero can come from missing the entire change.
+
+**[Twenty landing geometries](tests/ConductionLandingChecks.cs).** We measured the interval from first pad overlap to the first reading of load on each foot. At 1 ms sampling, both sets yielded 184 relay pulses across 40 foot intervals. One interval gained pulses and one lost pulses. Eleven more had equal counts with different timing. At 25 ms that last number fell to seven. At 100 ms only seven intervals contained a complete tick.
+
+**[Energy, heat and water](src/HeatWaterBalance.cs).** Of the 331 approaches with equal counts in the main comparison, 281 differed in peak reserve requirement and 188 in water balance at 100 ms. These are differences between sums over six replays, with a tolerance of 10⁻¹⁰ in J/kg or mg/kg. At 0.0005 J/kg per relay pulse and 75% refill efficiency, the two pulses saved across 2,400 replays reduced mean input by 0.56 µJ/kg. At 100 ms the model still held 9.64 µJ/kg more heat on average. After refill and evaporation, it held 0.35 µJ/kg less heat and retained 0.035 ng/kg more water. We assign no extra cost to transit time itself.
+
+**Evidence and limits.** [Chicken ankle recordings](https://www.sciencedirect.com/science/article/pii/030645229290374B) distinguish conduction speeds in joint afferents. [Lovebirds landed on swinging supports](https://pubmed.ncbi.nlm.nih.gov/40260591/). [Cooling measurements in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern the whole animal. [Alex’s transfer to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the separate comparison on landing geometries. None of these studies measures transmission delays or energy costs in an African grey foot. The numerical settings are simulation assumptions.
+
+**Reproduction.** In a separate build, run `./build.ps1 -Test` and look for `Window`, `Transit` and `Transit feet`. The [branch geometry](tests/SkinBalanceChecks.cs) spans ten durations from 10 to 100 ms and twenty depths from 5% to 100% of one pad radius. `Window 0` denotes changes over the full approach. In the additional grid (`new True`) durations run from 9 to 99 ms and depths from 2.5% to 97.5%. There, the two sets gave 6,498 and 6,493 pulses. The shorter changes use the same fast path with the time adjustment above. Delay values, identical recovery laws within each comparison and the sensor clock stay fixed when we change speed.
+
 ## A threshold with a short memory
 
 Can two relays receive identical inputs and fire equally often but at different times? In a [separate model](src/RelayThreshold.cs) the threshold rises with recent membrane voltage. A pulse resets the voltage. The trace fades through the four silent steps that follow. The original circuit keeps its fixed threshold. Neither comparison controls the feet.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwischen zwei Messungen
+
+Zwei simulierte Anflüge erreichten denselben Ast im selben Augenblick. Einer war beim Kontakt fünfmal so schnell. Der Unterschied passte genau zwischen zwei Messungen. Bei der ersten Abtastung zum Kontaktzeitpunkt änderte das Tempo in keinem der 200 Paare den Einfluss der drei Laufzeiten auf die Impulszahl. Verschoben wir die Messung um eine Millisekunde, [waren es 32 Paare](biology.de.md#drei-signale-an-einem-fuß).
+
+Wir wiederholten den Vergleich an 20 simulierten Landungen. Beim feinsten Abtastintervall ergaben beide Gruppen jeweils 184 Impulse. In elf einzelnen Fußintervallen änderte sich bei gleicher Anzahl die zeitliche Verteilung. Der Beobachter lässt die Füße und die Flugbahn unverändert.
+
 ## 2. Januar 2027 · Wann sollte das Vertrauen sinken?
 
 Ein Wort kündigte einen visuellen Hinweis an. Dann erschien der Hinweis zufällig. Die Anpassung anhand neuer Fehler senkte den Prognosefehler in 41 von 48 neuen Simulationen. Bei stabilem Signal stieg er in allen 48. Nach Signalverlust war sogar die nachträglich gleichmäßig verteilte Korrektur im Mittel besser.

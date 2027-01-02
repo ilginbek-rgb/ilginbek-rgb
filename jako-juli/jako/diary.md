@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Between two readings
+
+In a pair of simulated approaches, each foot met the moving branch at the same instant. One contact speed was five times the other. The difference lasted just long enough to fit between readings. With the clock aligned to contact, none of 200 pairs showed a change in how the three signal delays affected relay counts. Move the clock by one millisecond and [32 pairs did](biology.md#three-signals-at-one-foot).
+
+We repeated the comparison on 20 landing paths. The two sets of delays produced 184 pulses each at the finest sampling interval. In eleven individual foot intervals the totals agreed while the timing changed. The observer leaves the feet and the flight path alone.
+
 ## 2 January 2027 · When should confidence fall?
 
 A word once predicted a visual cue. Now the cue appears at random. Tracking recent mistakes lowered forecast error in 41 of 48 new simulations. On a stable signal it raised error in all 48. Even spreading the correction evenly after the fact worked better on average after the cue lost its meaning.
