@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zweimal derselbe Anstieg
+
+Im [künstlichen Vergleich](research.de.md#zwei-gründe-für-denselben-anstieg) führten ein Klangmuster und ein neues Wort zu identischen frühen Stresswerten. Wenn das stärkere Signal einen späteren Anstieg vorhersagte, half die Unterscheidung in allen 32 Läufen. Als der Zusammenhang entfiel, verursachte die alte Zuordnung weiterhin Fehler. Der Beobachter greift nicht in Jakos Reaktionen ein.
+
 ## 2. Januar 2027 · Ein Wort in der Mitte
 
 Ein Wort folgte auf mittlere Pausen, das andere auf kurze und lange. Der Vergleich ähnlicher Abstände zeigte in [5.120 simulierten Fällen](research.de.md#wenn-die-mittlere-pause-zählt), dass die Wörter nie im Zeitfenster des anderen aufgetreten waren. Als Wort und Zeit später auseinanderfielen, half die neue Prognose, wenn die Zeit die nächste Sichtung vorhersagte. War das Wort entscheidend, schnitt die alte Prognose besser ab.

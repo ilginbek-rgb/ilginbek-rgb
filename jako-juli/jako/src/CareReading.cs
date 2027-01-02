@@ -663,6 +663,12 @@ namespace Tunek
                     }else last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000} · geçmiş hata (başlangıç / birleşik) {1:0.000000} / {2:0.000000}",
                         p.Combined,p.LevelError,p.CombinedError);
                 }
+                if(trend.Signal.HasValue&&trend.Signal.Value.Comparable){
+                    var q=trend.Signal.Value;
+                    last+=string.Format(Tr,"\nSes örüntüsü ve sözcük yeniliği · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
+                        " · geçmiş hata (kaynak ayrımı olmadan / ayrımla) {1:0.000000} / {2:0.000000}",
+                        q.Adaptive,q.StartError,q.AdaptiveError);
+                }
             }
             if(first.Length==0)return last;
             return last.Length==0?first:first+"\n"+last;

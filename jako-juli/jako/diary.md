@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The same rise twice
+
+An acoustic pattern and a novel word produced identical early stress readings in our [synthetic comparison](research.md#two-reasons-for-the-same-rise). When the stronger signal predicted a later rise, remembering that distinction helped in all 32 runs. When the link disappeared, the old association kept adding error. The observer leaves Jako’s responses untouched.
+
 ## 2 January 2027 · A word in the middle
 
 One word followed medium pauses. Another followed short and long pauses. In [5,120 synthetic comparisons](research.md#when-the-middle-pause-matters), matching similar intervals revealed that the words had never traded places in time. When the timing and word later diverged, the new forecast helped if timing predicted the next sighting. The older forecast did better if the word predicted it.

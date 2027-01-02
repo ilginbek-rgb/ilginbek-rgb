@@ -33,6 +33,13 @@ namespace Tunek
             else samples[i].Change.Both=rise;
         }
         internal void Care(double now,double delta){samples[Slot(now)].Change.Care+=delta;}
+        // A tie stays unattributed. Reading a missing second must not
+        // allocate a slot, move the clock or reuse an earlier bucket.
+        internal double SignedRise(double now){
+            if(!(now>=0&&now<=last&&now==Math.Floor(now)))return 0;
+            var sample=samples[(int)((long)now%samples.Length)];
+            return sample.At==now?sample.Change.Sound-sample.Change.Word:0;
+        }
         internal Change Read(double now){
             var value=new Change();
             foreach(var s in samples){

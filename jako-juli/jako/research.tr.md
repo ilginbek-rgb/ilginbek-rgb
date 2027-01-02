@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı yükselişin iki kaynağı
+
+İki ses, modeldeki stresi aynı miktarda artırabilir. Ses örüntüsünün mü yoksa sözcük yeniliğinin mi daha güçlü olduğunu bilmek sonraki değişimi tahmin etmeye yarıyor mu? [Gözlemci](src/StressSignal.cs) seçilen her duyu kanalında ikinci ölçümde iki tahmini sabitliyor. İkisi de 4. ölçümden 5. ölçüme geçişi öngörmek için başlangıç düzeyini, işitsel artışı ve ilk iki ölçüm arasındaki değişimin kalanını kullanıyor. İkincisi ayrıca iki kaynağı ayırıyor. [Beden denklemi](src/Life.cs) aynı kaldı.
+
+**Deneyim.** Beş ölçümü tamamlanan her geçerli gözlem, aynı kanaldaki eski ağırlığın %97’sini koruyor. Eşit sinyaller ve artışsız anlar bu karşılaştırmayı ilerletmiyor. İki kaynağın da etkin örnek sayısı en az altı olmalı. Diğer değişkenler kaynağı doğrusal bir ilişkiyle bütünüyle açıklıyorsa karşılaştırma yapılmıyor. Doğrusal olmayan ilişkiler hâlâ yanıltabilir. Birleşik tahmin, önceki hatalardan öğrenirken belirsiz tahminlerin payını azaltıyor. Gözlemci yalnızca oturumluk istatistik tutuyor ve hareketleri yönlendirmiyor.
+
+**[Yapay diziler](tests/StressSignalStudy.cs).** 32 koşuda ilk 240 örnekten sonra başlangıç düzeyleri 0,36 ve 0,54’ten 0,38 ve 0,56’ya geçti. Son adımda yükseliş olasılığı, sözcük sinyali güçlüyken 0,8 ve ses örüntüsü güçlüyken 0,2 idi. Bağımsız dizide olasılık hep 0,5’ti. Öğrenmenin sürdüğü sonraki 120 örnekte ilişki korundu, tersine döndü veya kayboldu. Kontrol dizisinde yalnızca aynı evre, başlangıç düzeyi ve ilk tepe değerindeki kaynaklar karıştırıldı. Beş stres ölçümü de aynı kaldı. Tabloda satır başına 3.840 tahminin ortalama karesel hatası 10⁻⁸ biriminde veriliyor. Son sütun birleşik tahminin beden modelinden daha iyi olduğu koşu sayısı.
+
+| İlişki | Beden | Kaynak eklenince | Birleşik | Kaynaklar karışınca | Kazanç / 32 |
+|---|---:|---:|---:|---:|---:|
+| Sabit | 4,250 | 2,850 | 2,935 | 4,261 | 32 |
+| Tersine döndü | 4,247 | 3,703 | 3,726 | 4,257 | 32 |
+| Kayboldu | 4,249 | 4,455 | 4,346 | 4,254 | 4 |
+| Bağımsız | 4,246 | 4,295 | 4,262 | 4,247 | 0 |
+
+İlişki tersine döndüğünde birleşik tahmin ilk 12 örnekte hatayı 1,671 birim artırdı, son 60 örnekte 1,213 birim azalttı. İlişki kaybolduğunda son 60 örnekte hâlâ 0,018 birim ek hata vardı. [Bağımsız hesap](tests/StressSignalChecks.cs) iki kanalda 277 tahmini denetledi. Sayılar yazılıma ait.
+
+**Bilimsel kapsam.** [Afrika grisi çalışması](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıyla atılan kortikosteron metabolitlerini tüy hasarıyla birlikte inceledi. [Zebra ispinozu çalışması](https://pubmed.ncbi.nlm.nih.gov/26407661/) eşin ve yabancı erkeklerin çağrılarına verilen tepkileri karşılaştırdı. Koşulları değiştirme fikri [Alex’in tanımadığı özelliklerle yaptığı karşılaştırmalardan](https://pubmed.ncbi.nlm.nih.gov/16812572/) geldi. Zaman ölçeği, kaynak ayrımı ve ağırlıklar model varsayımı. Gösterge konuşanı belirleyemez, hormon ölçemez ve neden kanıtlayamaz.
+
 ## Orta uzunluktaki beklemenin etkisi
 
 22–26 saniyelik beklemeden sonra X, 11–13 veya 44–52 saniye sonra Y duyulduğunu düşünelim. Süreyi bilince sözcüğü de biliyoruz. Yine de [eski doğrusal hesap](#sözcük-mü-yoksa-aradaki-süre-mi) 5.120 deneme çiftinin tamamında sözcük etkisini ayrı hesaplayabildiğini gösteriyordu. Tek bir doğru, ortadaki yükselişi yakalayamadı. [Yeni hesap](src/SightNeighbours.cs) benzer süreleri karşılaştırınca aynı çiftlerin **hiçbirinde** sözcük ile süreyi ayıracak örnek bulmadı.

@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Gründe für denselben Anstieg
+
+Zwei Geräusche können den simulierten Stress gleich stark erhöhen. Hilft es zu wissen, ob das Klangmuster oder die Neuheit eines Wortes das stärkere Signal lieferte? Für jeden gewählten Sinneskanal hält der [Beobachter](src/StressSignal.cs) beim zweiten Messwert zwei Prognosen für die Änderung von Messwert 4 zu 5 fest. Beide berücksichtigen den Anfangswert, den akustischen Anstieg und die restliche Änderung von 1 zu 2. Nur die zweite unterscheidet die Quellen. Die [Körpergleichung](src/Life.cs) bleibt gleich.
+
+**Erfahrung.** Jede bestätigte Folge von fünf Messungen erhält 97 % des bisherigen Gewichts im jeweiligen Kanal. Gleichstand und fehlender Anstieg zählen nicht. Für beide Quellen sind jeweils mindestens sechs effektive Beobachtungen nötig. Erklären die Kontrollgrößen die Quelle vollständig durch eine lineare Beziehung, entfällt der Vergleich. Nichtlineare Zusammenhänge können ihn weiterhin verfälschen. Die Mischung lernt aus früheren Fehlern mit einem Abschlag für unsichere Schätzungen. Der Beobachter speichert nur Statistiken für die Sitzung und steuert keine Handlung.
+
+**[Künstliche Folgen](tests/StressSignalStudy.cs).** In 32 Läufen wechselten die Anfangswerte nach 240 Folgen von 0,36 und 0,54 auf 0,38 und 0,56. Die Wahrscheinlichkeit eines letzten Anstiegs lag beim stärkeren Wortsignal bei 0,8 und beim stärkeren Klangmuster bei 0,2. Bei Unabhängigkeit betrug sie durchgehend 0,5. Für 120 weitere Folgen blieb der Zusammenhang bestehen, kehrte sich um oder entfiel. Das Lernen lief weiter. Die Kontrolle vertauscht nur die Quellen bei gleicher Phase, gleichem Anfangswert und gleicher früher Signalspitze. Alle fünf Messwerte bleiben erhalten. Die Tabelle zeigt mittlere quadratische Fehler in Einheiten von 10⁻⁸ für je 3.840 Prognosen. Erfolge zählen Läufe, in denen die Mischung besser abschnitt als das Körpermodell.
+
+| Zusammenhang | Körper | Mit Quelle | Mischung | Vertauscht | Erfolge / 32 |
+|---|---:|---:|---:|---:|---:|
+| Stabil | 4,250 | 2,850 | 2,935 | 4,261 | 32 |
+| Umgekehrt | 4,247 | 3,703 | 3,726 | 4,257 | 32 |
+| Entfallen | 4,249 | 4,455 | 4,346 | 4,254 | 4 |
+| Unabhängig | 4,246 | 4,295 | 4,262 | 4,247 | 0 |
+
+Nach der Umkehr kostete die Mischung bei den ersten 12 Prognosen 1,671 zusätzliche Einheiten und sparte bei den letzten 60 je 1,213. Entfiel der Zusammenhang, kostete sie zuletzt noch 0,018. Eine [unabhängige Rechnung](tests/StressSignalChecks.cs) prüfte 277 Prognosen über zwei Kanäle. Alle Zahlen betreffen die Software.
+
+**Einordnung.** Eine [Studie an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) untersuchte ausgeschiedene Corticosteronmetaboliten im Zusammenhang mit Gefiederschäden. Bei [Zebrafinken](https://pubmed.ncbi.nlm.nih.gov/26407661/) wurden Reaktionen auf Rufe des Partners und fremder Männchen verglichen. [Alex’ Vergleiche mit unbekannten Merkmalen](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten den Wechsel der Bedingungen an. Zeitskala, Quellen und Gewichte sind Modellannahmen. Die Anzeige bestimmt weder Sprecher noch Hormonwerte oder Ursachen.
+
 ## Wenn die mittlere Pause zählt
 
 Auf 22–26 Sekunden Pause folgt X, auf 11–13 oder 44–52 Sekunden folgt Y. Damit ist das Wort durch die Pause bestimmt. Der [bisherige lineare Vergleich](#das-wort-oder-die-pause) ergab dennoch für alle 5.120 Testpaare einen schätzbaren Wortkontrast. Eine Gerade erfasst den Gipfel in der Mitte nicht. Der [neue lokale Vergleich](src/SightNeighbours.cs) fand bei denselben Paaren **keine einzige Gelegenheit**, Wort und Zeit getrennt auszuwerten.

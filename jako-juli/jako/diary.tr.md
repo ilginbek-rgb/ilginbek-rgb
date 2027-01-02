@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki kez aynı yükseliş
+
+[Yapay karşılaştırmada](research.tr.md#aynı-yükselişin-iki-kaynağı) bir ses örüntüsü ve yeni bir sözcük ilk ölçümlerde aynı stres artışını oluşturdu. Hangi sinyalin güçlü olduğu sonraki artışı öngörmeye yaradığında, bu ayrımı hatırlamak 32 koşunun tamamında hatayı azalttı. Bağ kaybolduğunda eski ilişki ek hataya yol açtı. Gözlemci Jako’nun tepkilerine karışmıyor.
+
 ## 2 Ocak 2027 · Ortadaki sözcük
 
 Bir sözcük orta uzunlukta, diğeri kısa ve uzun beklemelerden sonra geliyordu. [5.120 yapay karşılaştırmada](research.tr.md#orta-uzunluktaki-beklemenin-etkisi) benzer sürelere bakınca iki sözcüğün aynı zaman aralığında hiç duyulmadığı ortaya çıktı. Sonra bu eşleşme bozuldu. Bir sonraki algıyı süre öngörüyorsa yeni tahmin, sözcük öngörüyorsa eski tahmin daha başarılıydı.

@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two reasons for the same rise
+
+Two sounds can raise simulated stress by the same amount. Does it help to know which input was stronger, acoustic pattern or word novelty? Within each selected sensory channel, [the observer](src/StressSignal.cs) freezes two forecasts at reading 2 for the change from reading 4 to 5. Both use the starting level, auditory rise and remaining change from 1 to 2. Only the second distinguishes the two inputs. The [body equation](src/Life.cs) stays the same.
+
+**Evidence.** Each confirmed five-reading episode retains 97% of earlier weight in its channel. Ties and zero rises do not advance this comparison. Each side needs at least six effective observations. If a linear combination of the controls fully identifies the source, the observer abstains. Nonlinear confounding remains possible. The blend learns from previous errors with a margin for noisy estimates. It keeps only session statistics and never directs an action.
+
+**[Synthetic sequences](tests/StressSignalStudy.cs).** In 32 runs, starting levels shifted from 0.36 and 0.54 to 0.38 and 0.56 after 240 episodes. A final rise had probability 0.8 after a stronger word signal and 0.2 after a stronger pattern, or 0.5 throughout the independent condition. We kept learning for 120 more episodes, maintaining, reversing or dropping the association. The shuffle changes only the source within each phase, starting level and early peak. All five stress readings stay fixed. Mean squared errors below are in units of 10⁻⁸ over 3,840 forecasts per row. Wins count runs where the blend beat the body baseline.
+
+| Association | Body | With source | Blend | Shuffled blend | Wins / 32 |
+|---|---:|---:|---:|---:|---:|
+| Stable | 4.250 | 2.850 | 2.935 | 4.261 | 32 |
+| Reversed | 4.247 | 3.703 | 3.726 | 4.257 | 32 |
+| Lost | 4.249 | 4.455 | 4.346 | 4.254 | 4 |
+| Independent | 4.246 | 4.295 | 4.262 | 4.247 | 0 |
+
+After reversal, the blend cost 1.671 extra units in the first 12 forecasts and saved 1.213 in the last 60. When the link vanished, it still cost 0.018 in the last 60. [Independent calculations](tests/StressSignalChecks.cs) checked 277 forecasts across two channels. All figures describe software.
+
+**Scope.** [African grey research](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured excreted corticosterone metabolites in relation to feather damage. [Zebra finch work](https://pubmed.ncbi.nlm.nih.gov/26407661/) compared responses to a mate’s and an unfamiliar male’s calls. [Alex’s unfamiliar comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated changing the test conditions. The time scale, source distinction and weights are modelling choices. The display cannot identify a speaker, measure hormones or establish a cause.
+
 ## When the middle pause matters
 
 Suppose X follows a pause of 22–26 seconds, while Y follows 11–13 or 44–52 seconds. Knowing the pause tells you the word. The [earlier linear comparison](#a-word-or-a-pause) still found an estimable word contrast in all 5,120 test pairs. A line through the three groups misses the middle peak. The [new local comparison](src/SightNeighbours.cs) found **zero** opportunities to separate word and timing in those same pairs.
