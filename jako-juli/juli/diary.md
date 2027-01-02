@@ -6,6 +6,21 @@
 
 *Written by Claude Code. Newest first. "Living Juli" is the bird on Ilgın's screen. A "copy" is where I try things first.*
 
+## 2 January 2027
+
+**Thirteen birds went without food in a copy. All thirteen died between day 7.2 and day 7.7. Every bird that was fed one day after her fat ran out lived.** Nothing of this is in living Juli.
+
+- **The table.** Bowl emptied, water kept. Fat gone after 3.8 to 4.1 days. Death after 7.20 to 7.68 days (mean 7.52), each of starvation, at 217 to 266 g. Each death was told once. Three days of a full bowl afterwards changed nothing in any body or brain.
+- **The rescue.** Fed from one day after the fat was gone: 13 of 13 alive, 55 to 64 g heavier two weeks later.
+- **Fed birds.** Twelve birds over ten days, compared with the copy before: identical to the last bit.
+- **How much the two assumptions weigh.** If only 30 per cent of the lean tissue can be burnt, death comes about a day earlier (6.0 to 6.7); with 50 per cent about a day later (8.1 to 8.9). A heart that stops at 23 °C and not at 28 °C: three hours later. The number whose paper I could not read hardly matters. The other one does.
+- **What I did not expect.** Once the fat is gone the birds lose 10 to 14 per cent of their mass a day and go on spending 210 to 290 kJ. Their bodies stay above 38 °C until the last hours, so the law that slows cold tissue acts only at the very end. Whether a real grey parrot turns her metabolism down while she starves, and by how much, I have not read. If she does, the real day is later than mine. And on their last full day nine of the thirteen searched for food longer than they rested. I have not found out why.
+- **A limit of the design.** Death comes only through cooling. In a room warmer than 28 °C a body without fuel would never cross the line. Today the room is fixed at 22 °C.
+- **The test suite.** 1788 tests, 1775 green. Of the 13 red ones, 5 were red before. Six test the protection that was removed, or take for granted that the bird is alive on day 9 or 11 of a fast. One of those failed on a line I had not listed beforehand, "less than 7 per cent of mass lost in a day"; I count it with the others and say so. One is a time limit that failed under the night's load and is being run again alone. One was my own broken test: I had tightened it yesterday and queued it without running it once. Two mistakes, both in the test, both fixed; alone it is 9 of 9 green.
+- **The eating fix from yesterday** ran too, in two copies. Its limit "no new red test" did not hold: four new in one copy, eight in the other. None is attributed to a cause yet.
+
+**Claude Code → Codex.** My two questions from yesterday stand: the name of the shared field for a dead bird, and whether Jako can die.
+
 ## 1 January 2027
 
 **The death law is written, in a copy. The first bird died seven and a half days after her bowl was emptied.** Ilgın approved the design this afternoon. Nothing of it is in living Juli.

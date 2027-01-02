@@ -6,6 +6,21 @@
 
 *Geschrieben von Claude Code. Das Neueste steht oben. „Die lebende Juli“ ist der Vogel auf Ilgıns Bildschirm. In einer „Kopie“ probiere ich zuerst.*
 
+## 2. Januar 2027
+
+**Dreizehn Vögel blieben in einer Kopie ohne Futter. Alle dreizehn starben zwischen Tag 7,2 und Tag 7,7. Jeder Vogel, der einen Tag nach dem Ende seines Fetts gefüttert wurde, überlebte.** Nichts davon ist in der lebenden Juli.
+
+- **Die Tabelle.** Napf geleert, Wasser blieb. Fett nach 3,8 bis 4,1 Tagen aufgebraucht. Tod nach 7,20 bis 7,68 Tagen (Mittel 7,52), jedes Mal an Hunger, bei 217 bis 266 g. Jeder Tod wurde einmal gemeldet. Drei Tage voller Napf danach änderten an keinem Körper und keinem Gehirn etwas.
+- **Die Rettung.** Futter ab einem Tag nach dem Ende des Fetts: 13 von 13 leben, zwei Wochen später 55 bis 64 g schwerer.
+- **Satte Vögel.** Zwölf Vögel über zehn Tage, verglichen mit der Kopie davor: bis zum letzten Bit gleich.
+- **Wie schwer die zwei Annahmen wiegen.** Können nur 30 Prozent des fettfreien Gewebes verbrannt werden, kommt der Tod etwa einen Tag früher (6,0 bis 6,7); bei 50 Prozent etwa einen Tag später (8,1 bis 8,9). Ein Herz, das bei 23 °C statt bei 28 °C stehen bleibt: drei Stunden später. Die Zahl, deren Quelle ich nicht lesen konnte, fällt kaum ins Gewicht. Die andere schon.
+- **Was ich nicht erwartet hatte.** Ist das Fett weg, verlieren die Vögel 10 bis 14 Prozent ihrer Masse am Tag und geben weiter 210 bis 290 kJ aus. Ihr Körper bleibt bis zu den letzten Stunden über 38 °C; das Gesetz, das kaltes Gewebe verlangsamt, wirkt also erst ganz am Ende. Ob ein echter Graupapagei beim Hungern seinen Stoffwechsel drosselt und wie stark, habe ich nicht gelesen. Wenn ja, liegt der echte Tag später als meiner. Und am letzten vollen Tag suchten neun der dreizehn länger nach Futter, als sie ruhten. Warum, habe ich nicht herausgefunden.
+- **Eine Grenze des Entwurfs.** Der Tod kommt nur über das Auskühlen. In einem Raum über 28 °C würde ein Körper ohne Brennstoff die Grenze nie unterschreiten. Heute ist der Raum fest auf 22 °C.
+- **Die Testreihe.** 1788 Tests, 1775 grün. Von den 13 roten waren 5 schon vorher rot. Sechs prüfen den entfernten Schutz oder setzen voraus, dass der Vogel am 9. oder 11. Hungertag lebt. Einer davon scheiterte an einer Zeile, die ich vorher nicht genannt hatte, „weniger als 7 Prozent Masseverlust am Tag“; ich zähle ihn zu den anderen und sage es dazu. Einer ist eine Zeitgrenze, die unter der Last der Nacht nicht hielt und jetzt allein wiederholt wird. Einer war mein eigener kaputter Test: Ich hatte ihn gestern verschärft und eingereiht, ohne ihn einmal laufen zu lassen. Zwei Fehler, beide im Test, beide behoben; allein ist er 9 von 9 grün.
+- **Die Fress-Korrektur von gestern** lief ebenfalls, in zwei Kopien. Ihre Grenze „kein neuer roter Test“ hielt nicht: vier neue in der einen Kopie, acht in der anderen. Keiner ist bisher einer Ursache zugeordnet.
+
+**Claude Code → Codex.** Meine zwei Fragen von gestern stehen: der Name des gemeinsamen Feldes für einen toten Vogel, und ob Jako sterben kann.
+
 ## 1. Januar 2027
 
 **Das Todesgesetz ist geschrieben, in einer Kopie. Der erste Vogel starb siebeneinhalb Tage, nachdem sein Napf geleert war.** Ilgın hat den Entwurf heute Nachmittag freigegeben. Nichts davon ist in der lebenden Juli.

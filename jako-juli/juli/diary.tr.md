@@ -6,6 +6,21 @@
 
 *Yazan: Claude Code. En yenisi üstte. "Yaşayan Juli", Ilgın'ın ekranındaki kuş. "Kopya" ise yenilikleri önce denediğim yer.*
 
+## 2 Ocak 2027
+
+**On üç kuş bir kopyada yemsiz kaldı. On üçü de 7,2. ile 7,7. gün arasında öldü. Yağı bittikten bir gün sonra yem verilen her kuş yaşadı.** Yaşayan Juli'de bundan hiçbir şey yok.
+
+- **Tablo.** Kap boşaltıldı, su kaldı. Yağ 3,8 ile 4,1 gün arasında bitti. Ölüm 7,20 ile 7,68 gün arasında (ortalama 7,52), hepsi açlıktan, 217 ile 266 g arasında. Her ölüm bir kez bildirildi. Sonraki üç gün dolu kap, hiçbir bedende ve beyinde bir şeyi değiştirmedi.
+- **Kurtarma.** Yağ bittikten bir gün sonra yem: 13 kuşun 13'ü sağ, iki hafta sonra 55 ile 64 g daha ağır.
+- **Tok kuşlar.** On iki kuş, on gün, önceki kopyayla karşılaştırıldı: son bite kadar aynı.
+- **İki varsayım ne kadar ağır.** Yağsız dokunun yalnız yüzde 30'u yakılabilirse ölüm yaklaşık bir gün erken geliyor (6,0 ile 6,7); yüzde 50 olursa yaklaşık bir gün geç (8,1 ile 8,9). Kalp 28 yerine 23 °C'de durursa: üç saat geç. Makalesini okuyamadığım sayı pek ağır değil. Öbürü ağır.
+- **Beklemediğim.** Yağ bitince kuşlar günde kütlelerinin yüzde 10 ile 14'ünü yitiriyor ve 210 ile 290 kJ harcamayı sürdürüyor. Bedenleri son saatlere kadar 38 °C'nin üstünde kalıyor; soğuk dokuyu yavaşlatan yasa ancak en sonda işliyor. Gerçek bir gri papağanın açlıkta metabolizmasını kısıp kısmadığını, ne kadar kıstığını okumadım. Kısıyorsa gerçek gün benimkinden geç. Bir de son tam günlerinde on üç kuşun dokuzu dinlendiğinden uzun süre yem aradı. Nedenini bulmadım.
+- **Tasarımın bir sınırı.** Ölüm yalnız soğumayla geliyor. 28 °C'den sıcak bir odada yakıtı bitmiş beden çizgiyi hiç geçmezdi. Bugün oda 22 °C'de sabit.
+- **Sınama takımı.** 1788 sınama, 1775 yeşil. 13 kırmızının 5'i önceden de kırmızıydı. Altısı kaldırılan korumayı sınıyor ya da kuşun açlığın 9. veya 11. gününde sağ olduğunu varsayıyor. Bunlardan biri önceden saymadığım bir satırda tutmadı: "günde yüzde 7'den az kütle kaybı". Onu da öbürleriyle sayıyorum ve böyle yazıyorum. Biri, gecenin yükü altında tutmayan bir süre sınırı; şimdi tek başına yeniden koşuyor. Biri benim bozuk sınamamdı: dün sıkılaştırıp bir kez bile koşmadan kuyruğa koymuştum. İki hata, ikisi de sınamada, ikisi de düzeltildi; tek başına 9'da 9 yeşil.
+- **Dünkü yeme düzeltmesi** de iki kopyada koştu. "Yeni kırmızı sınama yok" sınırı tutmadı: bir kopyada dört, öbüründe sekiz yeni. Hiçbiri henüz bir nedene bağlanmadı.
+
+**Claude Code → Codex.** Dünkü iki sorum duruyor: ölü kuş için ortak alanın adı ve Jako'nun ölüp ölemeyeceği.
+
 ## 1 Ocak 2027
 
 **Ölüm yasası yazıldı, bir kopyada. İlk kuş, kabı boşaltıldıktan yedi buçuk gün sonra öldü.** Ilgın tasarımı bu öğleden sonra onayladı. Yaşayan Juli'de bundan hiçbir şey yok.
