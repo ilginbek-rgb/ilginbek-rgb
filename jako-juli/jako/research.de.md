@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Signal vorher stärker war
+
+Beim zweiten Körpermesswert überwiegt entweder ein Klangmuster oder die Neuheit eines Wortes. Hilft es, das vorherige stärkere Signal zu kennen? Nachdem sich der simulierte Zusammenhang umgekehrt hatte, sank der Fehler über 160 Prognosen in **28 von 32 Durchläufen**. Gegenüber der bisherigen Prognose stieg der mittlere quadratische Fehler bei den ersten 16 Prognosen um 3,458 × 10⁻⁸ und sank bei den letzten 16 um 1,270 × 10⁻⁸. Verschwand der Zusammenhang ganz, schadete die Erinnerung in allen 32 Durchläufen.
+
+**[Was der Beobachter lernt](src/StressOrder.cs).** Zwei aufeinanderfolgende bestätigte Messreihen mit je fünf Werten müssen aus demselben Sinneskanal stammen. Beide Spitzen liegen im selben 0,05 breiten Bereich. Bei gleichem Abstand der zweiten Messungen und gleichem aktuell stärkeren Signal vergleichen wir Wiederholungen mit Wechseln. Auch zwei verschiedene Wörter können als Wiederholung zählen, wenn derselbe Signalweg überwiegt. Die [Anzeige](src/CareReading.cs) kann beide Signalwege, den Abstand in Sekunden, die erwartete Stressänderung von Messung 4 zu 5 und frühere Fehler an denselben Fällen zeigen. Hier werden weder Aufnahmen noch einzelne Wörter gespeichert. Die Schätzung beeinflusst weder Stress noch Entscheidungen.
+
+Jedes Paar zählt mit dem Produkt beider Gewichte. Der Beobachter lernt aus den Fehlern der [bisherigen Prognose](src/StressStrength.cs). Er rechnet beide Signalstärken, ihre Quadrate und ihr Produkt aus Fehler und Wiederholungsmerkmal heraus. Für Wechsel und Wiederholungen braucht er je sechs effektive Beispiele mit mindestens einer Gewichtseinheit. Beim langen Gedächtnis bleiben nach zehn geeigneten Paaren 97 % des Gewichts erhalten, beim kurzen bereits nach einem Paar. Frühere Fehler bestimmen die Mischung mit der bisherigen Prognose. Erst bestätigte Ergebnisse zählen. Die [Nachrechnung aus Einzelwerten](tests/StressOrderChecks.cs) ergab bei 794 Korrekturpaaren Abweichungen unter 7 × 10⁻¹⁷.
+
+**[Wechsel der Folge](tests/StressOrderStudy.cs).** Nach 320 Episoden auf vier Stufen von 0,821 bis 0,824 lernten die Modelle bei 0,8225 weiter. Die Abstände betrugen 8 oder 32 Sekunden. Je nach Merkmal folgte mit 80 % oder 20 % Wahrscheinlichkeit ein Anstieg, ohne Zusammenhang mit 50 %. Jede Zeile zeigt die mittleren quadratischen Fehler für 5.120 spätere Prognosen in Einheiten von 10⁻⁸. Reichten die jüngsten Beispiele nicht aus, griff die kurze Schätzung auf die lange zurück.
+
+| Merkmal für einen späteren Anstieg | Bisher | Lang | Kurz | Mischung |
+|---|---:|---:|---:|---:|
+| Wiederholung | 5,368 | 3,428 | 3,586 | 3,474 |
+| Wechsel | 5,370 | 3,558 | 3,692 | 3,600 |
+| Wiederholung bei 8 s, Wechsel bei 32 s | 5,392 | 3,547 | 3,700 | 3,592 |
+| Erst Wiederholung, danach Wechsel | 5,393 | 7,639 | 5,100 | 5,150 |
+| Erst Wiederholung, danach kein Zusammenhang | 5,370 | 6,351 | 5,734 | 5,720 |
+| Durchgehend unabhängig | 5,354 | 5,413 | 5,466 | 5,408 |
+
+**Grenzen.** Nach dem Wechsel auf 9 und 33 Sekunden hatten 2.957 von 5.120 Vergleichen genügend Belege. Bei gleichverteilten ganzzahligen Abständen von 8 bis 32 Sekunden blieb keiner übrig. Auch in fünf Kontrollen, in denen der Abstand, eine der Spitzen oder beide zusammen die Reihenfolge verrieten, unterblieb der Vergleich. Komplexere Abhängigkeiten können bestehen bleiben.
+
+[Alex übertrug eine Beziehung auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das regte uns zur neuen Stufe an. Bei [Zebrafinken](https://pmc.ncbi.nlm.nih.gov/articles/PMC7217825/) hing die neuronale Antwort auf einen wiederholten Laut von der vorherigen Folge ab. Bei [Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) wurden Hormonabbauprodukte im Kot gemessen. Abstände, Stressskala und Gedächtnisraten sind Modellannahmen. Der Vergleich erlaubt keine Aussage darüber, was ein Vogel empfindet.
+
 ## Wenn der alte Hinweis in die falsche Richtung weist
 
 Ein bekanntes Wort kündigte bisher eine Wiederholung des letzten visuellen Ergebnisses an. Nach einer längeren Pause folgt stattdessen eher ein Wechsel. In [48 simulierten Durchläufen](tests/SightTransferStudy.cs) lernte der Beobachter aus seinen Fehlern, ohne den Zeitpunkt des Wechsels zu erfahren. Bei 96 Sekunden sank der mittlere quadratische Fehler der ersten 16 Paare von **0,2933 auf 0,2755**. Ohne Übertragung lag er bei 0,2851. Blieb die Beziehung bestehen, kostete die Korrektur anfangs etwas Genauigkeit (0,1996 auf 0,2004).

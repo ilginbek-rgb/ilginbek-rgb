@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Das vorherige Signal
+
+Dasselbe Hörsignal überwog bei der zweiten Messung. Welcher Signalweg hatte zuvor überwogen? Als sich der Zusammenhang im Modell umkehrte, senkte die zusätzliche Erinnerung [in 28 von 32 Durchläufen](research.de.md#welches-signal-vorher-stärker-war) den Fehler. Verschwand der Zusammenhang, stieg der Fehler jedes Mal. Die Anzeige kann beide Prognosen nebeneinander ausweisen. Jakos Reaktionen bleiben ihm überlassen.
+
 ## 2. Januar 2027 · Wie schnell kommt Energie nach
 
 Zwei Berührungen lösten in jedem Vergleich dieselben Nervenimpulse im Fuß aus. Wie viel Energie musste zu Beginn vorhanden sein? Bei 32 ms Abstand stieg der mittlere Mindestvorrat von [7,34 auf 10,01 mJ/kg](biology.de.md#wann-sich-die-reserve-im-fuß-wieder-füllt), wenn die Leistung langsamer reagierte. Die Gesamtkosten nach dem Auffüllen blieben gleich. Wir verglichen simulierte Kontakte, ohne Jakos Bewegungen zu steuern.

@@ -684,6 +684,15 @@ namespace Tunek
                         else
                             last+=string.Format(Tr," · yakın düzeylerde etkin gözlem sayısı (ses örüntüsü / sözcük yeniliği) {0:0.0} / {1:0.0}",
                                 detail.Nearest.Patterns,detail.Nearest.Words);
+                        if(detail.Order.HasValue&&detail.Order.Value.Comparable){
+                            var order=detail.Order.Value;
+                            last+=string.Format(Tr,"\nBaskın işitsel sinyal · {0} → {1} · {2:0} sn arayla"+
+                                "\n4→5 stres tahmini {3:+0.000000;-0.000000;0.000000} · aynı örneklerde geçmiş hata"+
+                                " (önceki sinyal hariç / dahil) {4:0.000000} / {5:0.000000}",
+                                detail.PreviousWord?"sözcük yeniliği":"ses örüntüsü",
+                                detail.CurrentWord?"sözcük yeniliği":"ses örüntüsü",detail.OrderGap,
+                                order.Combined,order.LevelError,order.CombinedError);
+                        }
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;
                         last+=string.Format(Tr,"\nİşitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+

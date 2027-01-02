@@ -102,6 +102,7 @@ namespace Tunek
         internal Forecast? PendingEarly {get{return three.Pending;}}
         internal Reading? Early {get{return three.Latest;}}
         internal void Cancel(){
+            priorAlert=default(PreviousAlert);
             cue=-1;count=0;initial=middle=tick=last=early=weight=0;
             firstChange=fourth=0;PendingTrend=null;
             three.Cancel();five.Cancel();CancelSignal();
@@ -115,13 +116,15 @@ namespace Tunek
             Array.Clear(neighbours,0,neighbours.Length);
             Array.Clear(residualScores,0,residualScores.Length);
             Array.Clear(detailScores,0,detailScores.Length);
+            Array.Clear(orders,0,orders.Length);
         }
         // Freeze cue strength at selection. A delay between the end of
         // a measured window and validation must not reweight that window.
         internal void Open(int index,double now,double strength=1){
-            Cancel();
+            if(cue>=0)Cancel();
             if(index<0||index>=SensoryCircuit.Channels||!SensoryTrace.Finite(now)||
-                !(strength>0&&strength<=1))return;
+                !(strength>0&&strength<=1)){Cancel();return;}
+            if(now<=priorAlert.Confirmed)priorAlert=default(PreviousAlert);
             cue=index;tick=Math.Floor(now);weight=strength;
         }
         internal void Sample(double at,double stress,double rise=0,double peak=0){
@@ -149,14 +152,18 @@ namespace Tunek
         // observed end before the next body tick. A missing tick with
         // the episode still open is a gap and invalidates the interval.
         internal void Close(int index,double now){
+            PreviousAlert next=default(PreviousAlert);
             if(cue==index&&count>=3&&SensoryTrace.Finite(now)&&now>=tick&&(count==5||now<tick+1)){
                 three.Complete(cue,tick-(count-3),now,initial,early,weight);
                 if(count==5){
                     five.Complete(cue,tick,now,initial,middle/3-.5*(initial+last),weight);
                     CompleteTrend();
+                    if(signalPeak>0)next=new PreviousAlert{Valid=true,Cue=cue,Word=signedRise<0,
+                        Band=PeakIndex(signalPeak),At=tick-3,Confirmed=now,Weight=weight,Peak=signalPeak};
                 }else Trend=null;
             }
             Cancel();
+            priorAlert=next;
         }
     }
 }

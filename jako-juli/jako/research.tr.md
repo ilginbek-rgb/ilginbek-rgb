@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Önce hangi sinyal baskındı
+
+İkinci beden ölçümünde ses örüntüsü ya da sözcük yeniliği daha güçlü bir sinyal veriyor. Bir önceki ölçüm dizisinde hangisinin baskın olduğunu bilmek işe yarıyor mu? Yapay örneklerde ilişki tersine döndüğünde önceki yönteme göre ortalama kare hata ilk 16 tahminde 3,458 × 10⁻⁸ arttı, son 16 tahminde 1,270 × 10⁻⁸ azaldı. 160 tahminin ortalamasına bakınca **32 denemenin 28’inde** hata azaldı. İlişki tamamen kaybolduğunda geçmişi hesaba katmak 32 denemenin tamamında hatayı artırdı.
+
+**[Gözlemci ne öğreniyor?](src/StressOrder.cs)** Aynı duyu kanalında art arda doğrulanan beşer ölçümlük iki diziye bakıyoruz. Her iki tepe değeri de 0,05 genişliğinde aynı aralıkta olmalı. İkinci ölçümler arasında aynı süre geçmişse ve şu an baskın olan sinyal aynıysa tekrar ile geçişi karşılaştırıyoruz. Aynı sinir yolu baskın kaldığında iki ayrı sözcük de tekrar sayılabilir. [Panel](src/CareReading.cs) iki sinyali, aradan geçen saniyeyi, 4. ölçümden 5. ölçüme beklenen stres değişimini ve aynı örneklerdeki geçmiş hataları gösterebiliyor. Bu hesapta ses kaydı veya sözcük kimliği tutulmuyor. Tahminler stresi ve kararları değiştirmiyor.
+
+Her çiftin ağırlığı, iki gözlemin ağırlıklarının çarpımı. Gözlemci [önceki tahminin](src/StressStrength.cs) hatalarından öğreniyor. İki sinyal gücünün, karelerinin ve çarpımlarının etkisini hem hatadan hem tekrar göstergesinden ayırıyor. Tekrar ve geçiş için ayrı ayrı en az altı etkin örnek ve bir birim ağırlık gerekiyor. Uzun bellek on uygun çiftte, kısa bellek bir uygun çiftte önceki ağırlığın %97’sini koruyor. Eski hatalar bu iki tahminin ilk tahmine ne ölçüde katılacağını belirliyor. Yalnızca doğrulanmış sonuçlar öğrenmeye giriyor. [Tek tek örneklerden yapılan hesapta](tests/StressOrderChecks.cs) 794 düzeltme çiftinde en büyük fark 7 × 10⁻¹⁷ değerinin altında kaldı.
+
+**[Sıra değiştiğinde](tests/StressOrderStudy.cs)** her denemeye 0,821 ile 0,824 arasındaki dört düzeyde 320 gözlemle başladık. Ardından 0,8225 düzeyinde öğrenme sürdü. Aralar 8 veya 32 saniyeydi. İncelenen özellik varsa sonradan yükselme olasılığı %80, yoksa %20 idi. Bağımsız örneklerde olasılık %50 idi. Her satır sonraki 5.120 tahminin ortalama kare hatasını 10⁻⁸ biriminde gösteriyor. Yakın geçmişte yeterli kanıt yoksa kısa bellek uzun belleğin tahminini kullanıyor.
+
+| Sonraki yükselmeyi öngören özellik | Önceki | Uzun | Kısa | Birleşik |
+|---|---:|---:|---:|---:|
+| Tekrar | 5,368 | 3,428 | 3,586 | 3,474 |
+| Geçiş | 5,370 | 3,558 | 3,692 | 3,600 |
+| 8 saniyede tekrar, 32 saniyede geçiş | 5,392 | 3,547 | 3,700 | 3,592 |
+| Önce tekrar, sonra geçiş | 5,393 | 7,639 | 5,100 | 5,150 |
+| Önce tekrar, sonra ilişki yok | 5,370 | 6,351 | 5,734 | 5,720 |
+| Baştan sona bağımsız | 5,354 | 5,413 | 5,466 | 5,408 |
+
+**Sınırlar.** Araları 9 ve 33 saniyeye değiştirince 5.120 karşılaştırmanın 2.957’sinde yeterli kanıt birikti. Süreleri 8 ile 32 arasındaki tam saniyelerden eşit olasılıkla seçince hiçbirinde yeterli kanıt birikmedi. Sürenin, iki tepe değerinden birinin veya bunların birleşiminin sırayı ele verdiği beş kontrolde de gözlemci ek tahminde bulunmadı. Daha karmaşık bağlar gözden kaçabilir.
+
+[Alex’in öğrendiği bir ilişkiyi yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni düzeyi denememize fikir verdi. [Zebra ispinozlarında](https://pmc.ncbi.nlm.nih.gov/articles/PMC7217825/) tekrarlanan sese verilen sinirsel yanıt önceki ses dizisine göre değişti. [Afrika grilerinde](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki hormon metabolitleri ölçüldü. Buradaki süreler, stres ölçeği ve bellek hızları model varsayımları. Bu karşılaştırmadan bir kuşun ne hissettiğini çıkaramayız.
+
 ## Eski ipucu tersini söylediğinde
 
 Tanıdık bir sözcük önceden son görsel algı sonucunun tekrarlanacağını haber veriyordu. Uzun bir aradan sonra aynı sözcük bu kez değişime işaret etti. [48 yapay dizide](tests/SightTransferStudy.cs) gözlemciye ilişkinin ne zaman değiştiğini söylemedik. Kendi hatalarından öğrenince 96 saniyelik aralarda ilk 16 çiftin ortalama karesel hatası **0,2933’ten 0,2755’e** indi. Aktarımı kaldırınca hata 0,2851’di. Eski ilişki sürdüğünde ise yeni tahmin başlangıçta biraz daha fazla yanıldı (0,1996’dan 0,2004’e).

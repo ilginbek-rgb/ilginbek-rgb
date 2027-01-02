@@ -24,6 +24,9 @@ namespace Tunek
         internal struct DetailForecast {
             internal double Body;
             internal Forecast? Candidate,Correction,Blend;
+            internal TrendForecast? Order;
+            internal double OrderGap;
+            internal bool PreviousWord,CurrentWord;
             internal StrengthSupport Nearest;
             internal Forecast? Source {get{return Nearest.Mixed?Candidate:null;}}
             internal double Local {
@@ -92,12 +95,20 @@ namespace Tunek
                 result.Correction=MixPeaks(residualScores[cue],result.Body,BoundChange(result.Body+result.Nearest.Bias.Value));
             if(broad.Blend.HasValue&&broad.Blend.Value.Comparable)
                 result.Blend=MixPeaks(detailScores[cue],broad.Blend.Value.Adaptive,result.Local);
+            if(result.Blend.HasValue&&result.Blend.Value.Comparable)
+                result.Order=PredictOrder(result.Blend.Value.Adaptive);
+            if(result.Order.HasValue){
+                result.OrderGap=tick-priorAlert.At;
+                result.PreviousWord=priorAlert.Word;
+                result.CurrentWord=signedRise<0;
+            }
             return result;
         }
 
         void ConfirmDetail(double change){
             var detail=PendingPeak.GetValueOrDefault().Detail;
             var frozen=detail.GetValueOrDefault();
+            ConfirmOrder(frozen,change);
             detailScores[cue].Add(frozen.Blend,change,weight);
             residualScores[cue].Add(frozen.Correction,change,weight);
             if(details[cue]==null){

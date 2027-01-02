@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which signal came before
+
+At the second body reading the stronger auditory signal comes from a sound pattern or from word novelty. Does it help to know which one was stronger last time? After a simulated reversal, using that history reduced error in **28 of 32 runs** over 160 forecasts. Mean squared error increased by 3.458 × 10⁻⁸ over the first 16 forecasts and fell by 1.270 × 10⁻⁸ over the last 16, relative to the earlier forecast. When the association disappeared completely, keeping that history cost accuracy in all 32 runs.
+
+**[What the observer learns](src/StressOrder.cs).** Take two consecutive confirmed five-reading windows from the same sensory channel with both peaks in one 0.05 band. Compare repeats and switches at the same gap between second readings, holding the current dominant input fixed. A repeat means the same pathway dominated. Two different words can count as a repeat. The [panel](src/CareReading.cs) can show the two pathways, elapsed seconds, predicted stress change from reading 4 to 5 and past errors on matched cases. The session keeps no recordings or word identities here. These estimates have no path to action selection or stress itself.
+
+Each pair contributes the product of its two weights. The observer learns from errors of the [earlier forecast](src/StressStrength.cs), removing linear, squared and joint effects of both strengths from error and repetition. Each order needs six effective examples and a weight of at least one. Long and recent histories retain 97% over ten and one eligible pairs respectively. Earlier paired errors determine the mixture with the original forecast. Learning waits for confirmation. [Rebuilding the estimates](tests/StressOrderChecks.cs) from individual examples reproduced 794 pairs of corrections within 7 × 10⁻¹⁷.
+
+**[Changing the sequence](tests/StressOrderStudy.cs).** Each run started with 320 episodes at four alert levels from 0.821 to 0.824. We then used 0.8225 and kept learning. Gaps were 8 or 32 seconds. A later rise had an 80% chance with the listed feature and 20% without it. Independent outcomes had a 50% chance. Each row gives mean squared errors over 5,120 later forecasts in units of 10⁻⁸. The recent estimate uses the longer history where recent evidence is insufficient.
+
+| Predictor of a later rise | Earlier forecast | Long | Recent | Mixture |
+|---|---:|---:|---:|---:|
+| Repeat | 5.368 | 3.428 | 3.586 | 3.474 |
+| Switch | 5.370 | 3.558 | 3.692 | 3.600 |
+| Repeat at 8 s, switch at 32 s | 5.392 | 3.547 | 3.700 | 3.592 |
+| Repeat, then switch after training | 5.393 | 7.639 | 5.100 | 5.150 |
+| Repeat, then no association | 5.370 | 6.351 | 5.734 | 5.720 |
+| No association throughout | 5.354 | 5.413 | 5.466 | 5.408 |
+
+**Limits.** Changing the gaps to 9 and 33 seconds left 2,957 supported comparisons out of 5,120. With gaps drawn uniformly from 8 to 32 whole seconds there were none. The observer also withheld every comparison in five controls where timing, either peak or their combination determined the order. More complicated dependencies can remain.
+
+[Alex’s transfer to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated the new level. [Zebra finch recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC7217825/) show that the response to a repeated sound can depend on the preceding sequence. [African grey research](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured hormone metabolites in droppings. Our intervals, stress scale and memory rates are assumptions. This comparison cannot determine what a bird feels.
+
 ## When the old cue points the wrong way
 
 A familiar word used to predict a repeat of the last visual detection. After a longer pause it predicts a change instead. In [48 simulated runs](tests/SightTransferStudy.cs) the observer learned from its own errors without receiving the switch time. At 96 seconds the mean squared error over the first 16 pairs fell from **0.2933 to 0.2755**. Omitting transfer scored 0.2851. When the old association held, the new estimate initially cost a little accuracy (0.1996 to 0.2004).

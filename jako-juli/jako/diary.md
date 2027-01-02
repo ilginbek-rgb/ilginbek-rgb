@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Remembering the previous sound
+
+The same auditory pathway led at the second reading in two episodes. Which one led the time before? In a simulation where the relationship reversed, using both episodes [reduced error in 28 of 32 runs](research.md#which-signal-came-before). When the relationship disappeared, remembering it hurt every time. The observer can now show both predictions together. It leaves Jako’s responses alone.
+
 ## 2 January 2027 · The timing of a refill
 
 The same two touches sent the same impulses through the foot. Could a different supply schedule change how much stored energy they needed? At 32 ms spacing, the mean minimum reserve rose from [7.34 to 10.01 mJ/kg](biology.md#when-the-foot-refills-its-reserve) when power took longer to respond. The total settled cost stayed the same. We used simulated contacts and left Jako’s movements alone.
