@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wie lange der Ton dauert
+
+Drei Töne beginnen in gleichen Abständen. Der zweite dauert dreimal so lange wie der erste. Hilft das bei der Vorhersage des nächsten Spektrums? Die [Segmentierung](src/Hearing.cs) behält vor und nach jedem Ton auch leise Abschnitte. Der Beobachter kennt die Länge des so entstandenen Ausschnitts.
+
+![Die grünen Töne dauern 160, 480 und 280 ms, die blauen Ausschnitte 320, 640 und 440 ms. Nach dem mittleren Ausschnitt bleiben 480 ms.](call-length.svg)
+
+**Von den Abtastwerten zur Vorhersage.** Wir ließen [künstliche Wellenformen](tests/CallLengthWave.cs) im Arbeitsspeicher segmentieren und spektral kodieren. Jede der acht Folgen wechselte nach 56 Gruppen in einen neuen Frequenzbereich. Der Beobachter bekam keine Gruppenmarken. Über die folgenden 960 Töne sank der mittlere Fehler mit der Längeninformation von **0,638 auf 0,523**. Alle acht Folgen profitierten. Bei zufälliger zyklischer Verschiebung der drei Längen pro Gruppe ergaben beide Verfahren 0,638. Der Fehler ist der über drei Tonabschnitte gemittelte Totalvariationsabstand. Null bedeutet volle Übereinstimmung.
+
+**Wie viel Zeit bleibt?** Wir berechneten dieselbe Folge von 288 Ausschnitten mit zwei künstlichen Verarbeitungszeiten. War die Vorhersage einen Abtastschritt vor Ende der kürzesten Lücke fertig, blieben 285 vollständige Viererfolgen. Einen Abtastschritt zu spät blieb keine übrig, obwohl noch 191 Paare vorlagen. Die Lücke von 480 ms gehört zu diesem Beispiel. Am laufenden Gerät haben wir keine Latenz gemessen.
+
+**Ein Muster kann täuschen.** Ein [weiterer Versuch mit künstlichen Spektren](tests/CallLengthStudy.cs) umfasste 64 Folgen pro Bedingung. Bei einem wiederkehrenden Muster sank der Fehler über 9.216 Vorhersagen von 0,656 auf 0,522. In 964 Fällen blieb die bisherige Schätzung bestehen. Verschoben wir die Längen im neuen Bereich um eine Position, stieg der Fehler am ersten Gruppenende von 0,649 auf 0,936. Selbst über alle 3.072 Gruppenenden stieg er von 0,549 auf 0,556.
+
+**Helfen beide Zeitangaben zusammen?** In zwei Vergleichsreihen verlängerten wir vor etwa der Hälfte der Gruppen den Einsatzabstand. Nur die Anordnung der Ausschnittslängen unterschied sich zwischen den Zeilen. Jede Zeile umfasst 9.216 Vorhersagen.
+
+| Ausschnittslängen | Spektrum | + Einsatzabstände | + Ausschnittslängen |
+|---|---:|---:|---:|
+| Wiederkehrend | 0,656 | 0,620 | 0,542 |
+| Zufällig verschoben | 0,656 | 0,620 | 0,621 |
+
+In einer weiteren Kontrolle erklärte das Modell der Einsatzabstände schon sämtliche Längenkontraste. Der Beobachter nahm keine zusätzliche Korrektur vor.
+
+Der [Sitzungsspeicher](src/CallLength.cs) teilt die Differenz der letzten beiden abgeschlossenen Ausschnittslängen durch ihre Summe. Für jeden Abschnitt und jede eingehende Bandverschiebung zieht er ab, was eine quadratische Anpassung an die [Einsatzabstände](src/CallSpacing.cs) bereits erklärt. Nur die übrige Variation kann neue Information liefern. Frühere Fehler bestimmen das Gewicht vor dem nächsten Ton. Eine [unabhängige Rechnung](tests/CallLengthChecks.cs) bestätigte 44 Vorhersagen mit Abweichungen unter 6 × 10⁻¹⁵. Nur die [Anzeige](src/CareReading.cs) nutzt das Ergebnis.
+
+Arten und Aufgaben unterscheiden sich. [Zwei Wellensittiche](https://pubmed.ncbi.nlm.nih.gov/690338/) unterschieden Tonlängen. [Alex’ Größenvergleich](https://pubmed.ncbi.nlm.nih.gov/1935007/) gab die Anregung zum Übertragungstest. Keine der Studien belegt diesen Mechanismus bei einem Graupapagei.
+
 ## Wenn zwei Vergleiche übereinstimmen
 
 Der Durst ist stärker als das Kontaktbedürfnis. Lässt sich daraus vorhersagen, wie stark die Zunahme einiger Bedürfnisse die Abnahme anderer ausgleicht? In unserem synthetischen Beispiel kommt es auch darauf an, ob die Müdigkeit das Stresssignal übersteigt. In allen vier Fällen bleibt die Gesamtlast gleich. Die Nettoänderung beträgt null.

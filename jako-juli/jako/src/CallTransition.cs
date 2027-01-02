@@ -20,7 +20,7 @@ namespace Tunek
         readonly double[] input=new double[Size],next=new double[Size];
         readonly double[] flat=new double[Size],ordered=new double[Size];
         double weight,power,cross,share;
-        double previousStart,previousEnd,issued;
+        double previousStart,previousEnd,previousLength,issued;
         bool pending,hardware;
         CallShift shifts;
         internal long Triples {get{return shifts==null?0:shifts.Triples;}}
@@ -29,7 +29,7 @@ namespace Tunek
         internal Trial? Latest {get;private set;}
 
         internal void Interrupt(){
-            pending=false;Latest=null;
+            pending=false;Latest=null;previousLength=0;
             if(shifts!=null)shifts.Interrupt();
             Array.Clear(input,0,Size);Array.Clear(next,0,Size);
         }
@@ -129,12 +129,16 @@ namespace Tunek
                 Learn();
             }else if(shifts!=null)shifts.Interrupt();
             if(Pairs>0)Predict(next);
+            // Use capture samples rather than subtracting two large
+            // device timestamps or using the decoder's delivery delay.
+            double length=device?Math.Round(clip.DeviceTime.Value.Duration*Acoustics.Rate)/Acoustics.Rate:end-start;
             if(connected){
                 if(shifts==null)shifts=new CallShift();
-                shifts.Issue(input,next,flat,ordered,share,start-previousStart);
+                double contrast=(length-previousLength)/(length+previousLength);
+                shifts.Issue(input,next,flat,ordered,share,start-previousStart,contrast);
             }
             Array.Copy(next,input,Size);
-            previousStart=start;previousEnd=end;hardware=device;pending=true;
+            previousStart=start;previousEnd=end;previousLength=length;hardware=device;pending=true;
             issued=device?(clock==null?SpeakerBinding.Clock:clock()):now;
             if(!(issued>=available&&issued<=1e12))Interrupt();
         }

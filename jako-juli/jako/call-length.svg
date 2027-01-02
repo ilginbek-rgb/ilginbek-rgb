@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="826" height="232" viewBox="0 0 826 232" role="img" aria-labelledby="title description">
+  <title id="title">Three synthetic pulses and the clips that contain them</title>
+  <desc id="description">Sound onsets are 1120 milliseconds apart. Pulses of 160, 480 and 280 milliseconds sit inside clips of 320, 640 and 440 milliseconds. The gap after the middle clip is 480 milliseconds.</desc>
+  <rect width="826" height="232" rx="14" fill="#f3f6f5"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#193953">
+    <g transform="translate(54 0)">
+      <path d="M30 43V100" fill="none" stroke="#799097" stroke-dasharray="4 4"/>
+      <rect x="0" y="94" width="80" height="58" rx="6" fill="#b9d1df"/>
+      <rect x="30" y="100" width="40" height="46" rx="3" fill="#00685e"/>
+      <text x="50" y="82" fill="#00685e">160 ms</text>
+      <text x="40" y="183">320 ms</text>
+    </g>
+    <path d="M84 37h280m-280 -6v12m280 -12v12" fill="none" stroke="#365569" stroke-width="1.5"/>
+    <text x="224" y="27">1120 ms</text>
+    <g transform="translate(334 0)">
+      <path d="M30 43V100" fill="none" stroke="#799097" stroke-dasharray="4 4"/>
+      <rect x="0" y="94" width="160" height="58" rx="6" fill="#b9d1df"/>
+      <rect x="30" y="100" width="120" height="46" rx="3" fill="#00685e"/>
+      <text x="90" y="82" fill="#00685e">480 ms</text>
+      <text x="80" y="183">640 ms</text>
+    </g>
+    <path d="M364 37h280m-280 -6v12m280 -12v12" fill="none" stroke="#365569" stroke-width="1.5"/>
+    <text x="504" y="27">1120 ms</text>
+    <g transform="translate(614 0)">
+      <path d="M30 43V100" fill="none" stroke="#799097" stroke-dasharray="4 4"/>
+      <rect x="0" y="94" width="110" height="58" rx="6" fill="#b9d1df"/>
+      <rect x="30" y="100" width="70" height="46" rx="3" fill="#00685e"/>
+      <text x="65" y="82" fill="#00685e">280 ms</text>
+      <text x="55" y="183">440 ms</text>
+    </g>
+    <path d="M494 123h120m-120 -6v12m120 -12v12" fill="none" stroke="#924013" stroke-width="2"/>
+    <text x="554" y="110" fill="#924013">480 ms</text>
+    <path d="M54 202h670" stroke="#c6d3d5"/>
+  </g>
+</svg>

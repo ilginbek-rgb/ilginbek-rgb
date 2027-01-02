@@ -382,6 +382,9 @@ namespace Tunek
                             var timing=shift.Timing.Value;
                             r.CallLearning+=string.Format(Tr,"\nSon iki başlangıç aralığı da hesaba katılınca hata %{0:0.0}",
                                 100*timing.Error);
+                            if(shift.Duration.HasValue)
+                                r.CallLearning+=string.Format(Tr,"\nÖnceki iki kesitin süresi de hesaba katılınca hata %{0:0.0}",
+                                    100*shift.Duration.Value.Error);
                         }
                     }
                 }

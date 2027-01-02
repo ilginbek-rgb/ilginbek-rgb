@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sesin ne kadar sürdüğü
+
+Üç ses eşit aralıklarla başlıyor. İkinci ses ilkinin üç katı sürüyor. Bu bilgi bir sonraki sesin frekans dağılımını tahmin etmeyi kolaylaştırır mı? [Sesi kesitlere ayıran yazılım](src/Hearing.cs) her tonun başında ve sonunda sessiz örnekler de bırakıyor. Gözlemci bu kesitlerin süresini ölçüyor.
+
+![Yeşil sesler 160, 480 ve 280 ms, mavi kesitler 320, 640 ve 440 ms sürüyor. Ortadaki kesitten sonra 480 ms boşluk kalıyor.](call-length.svg)
+
+**Ses örneklerinden tahmine.** [Yapay ses dalgalarını](tests/CallLengthWave.cs) bellekte kesitlere ayırıp frekans dağılımlarını kodladık. Sekiz dizinin her birinde 56 gruptan sonra yeni bir frekans aralığına geçtik. Gözlemciye grup sınırlarını göstermedik. Sonraki toplam 960 seste kesit süreleri hesaba katılınca ortalama hata **0,638’den 0,523’e** düştü. Sekiz dizinin tümünde iyileşme oldu. Her grupta üç sürenin yerini döngüsel olarak rastgele kaydırınca iki yöntemin de hatası 0,638 çıktı. Hata, sesin üç bölümündeki frekans dağılımları arasındaki toplam değişim uzaklığının ortalaması. Sıfır, tam eşleşme demek.
+
+**Tahmin için ne kadar zaman var?** Aynı 288 kesitlik diziyi iki yapay işlem gecikmesiyle hesapladık. En kısa boşluk kapanmadan bir örnek önce tahmin hazırsa 285 tam dörtlü kaldı. Bir örnek geç kalınca 191 ses çifti kalmasına rağmen dördüncü ses için tek bir geçerli tahmin kalmadı. 480 ms bu örnekteki boşluk. Canlı cihazda gecikme ölçmedik.
+
+**Geçmiş yanıltabilir.** [Yapay frekans dağılımlarıyla yapılan ayrı çalışmada](tests/CallLengthStudy.cs) her koşul için 64 dizi kullandık. Tekrarlanan düzende 9.216 tahminin hatası 0,656’dan 0,522’ye düştü. Önceki tahminin korunduğu 964 örnek de hesaba dahil. Yeni aralıkta süreler bir sıra kayınca ilk grubun son sesindeki hata 0,649’dan 0,936’ya çıktı. 3.072 grup sonunun tamamında bile hata 0,549’dan 0,556’ya yükseldi.
+
+**İki zaman bilgisi birlikte işe yarıyor mu?** İki koşulda da grupların yaklaşık yarısından önceki başlangıç aralığını uzattık. Satırlar arasında yalnızca kesit sürelerinin dizilişi değişti. Her satır 9.216 tahmini kapsıyor.
+
+| Kesit süreleri | Frekans dağılımı | + başlangıç aralıkları | + kesit süreleri |
+|---|---:|---:|---:|
+| Tekrarlanan | 0,656 | 0,620 | 0,542 |
+| Rastgele kaydırılan | 0,656 | 0,620 | 0,621 |
+
+Ayrı bir kontrolde başlangıç aralıkları modeli bütün göreli süre farklarını açıklayabildi. Gözlemci hiçbir ek düzeltme yapmadı.
+
+[Oturum belleği](src/CallLength.cs), tamamlanmış son iki kesitin süre farkını sürelerin toplamına bölüyor. Her ses bölümü ve frekans bandı kayması için [başlangıç aralıklarına](src/CallSpacing.cs) dayanan ikinci dereceden modelin açıkladığı kısmı çıkarıyor. Yalnızca geriye kalan değişim yeni bilgi sağlayabiliyor. Sonraki ses başlamadan önce düzeltmenin ağırlığını geçmiş hatalar belirliyor. [Bağımsız hesap](tests/CallLengthChecks.cs) 44 tahminde 6 × 10⁻¹⁵’ten az fark verdi. Sonucu yalnızca [panel](src/CareReading.cs) kullanıyor.
+
+Türler ve görevler farklı. [İki muhabbet kuşu](https://pubmed.ncbi.nlm.nih.gov/690338/) ton sürelerini ayırt edebildi. Yeni aralıkta deneme fikri [Alex’in göreli büyüklük çalışmasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. Bu çalışmalar Afrika grisinde böyle bir zamanlama mekanizmasını doğrulamıyor.
+
 ## Karşılaştırmalar aynı yönü gösterdiğinde
 
 Susuzluk sosyal temas ihtiyacından yüksek. Bazı ihtiyaçlardaki artışın diğerlerindeki azalmayı ne kadar dengeleyeceğini buradan kestirebilir miyiz? Bu yapay örnekte yanıt, yorgunluğun stres sinyalini aşıp aşmadığına da bağlı. Dört durumda da toplam yük aynı, net değişim sıfır.

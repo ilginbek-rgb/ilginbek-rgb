@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The sound between two onsets
+
+At equal onset intervals, [the lengths of earlier clips](research.md#how-long-the-sound-lasted) helped predict the next spectrum in eight synthetic streams. Randomly shifting the lengths erased almost all of the gain. A late prediction could still break the sequence. No live audio or action selection was involved.
+
 ## 2 January 2027 · Same total, different expectations
 
 In [720 unfamiliar orders of six needs](research.md#when-two-comparisons-agree), the observer ranked two cues correctly 710 times when it learned interactions, up from 290. When the synthetic relation reversed, that extra memory initially made forecasts worse. The running session and action selection were untouched.

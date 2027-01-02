@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How long the sound lasted
+
+Three tones start at equal intervals. The second lasts three times as long as the first. Can that help predict the spectrum of the next sound? The [segmenter](src/Hearing.cs) keeps some quiet samples around each tone. The observer sees the length of the resulting clip.
+
+![Synthetic pulses in green last 160, 480 and 280 ms. Their blue clips last 320, 640 and 440 ms. The gap after the middle clip is 480 ms.](call-length.svg)
+
+**From samples to a prediction.** We passed [generated waveforms](tests/CallLengthWave.cs) through segmentation and spectral encoding in memory. Each of eight streams moved to a new frequency range after 56 groups. The observer saw no group boundaries. Across the next 960 sounds, adding clip lengths reduced average error from **0.638 to 0.523**. All eight streams improved. Randomly rotating the three lengths within each group gave 0.638 with either method. Error is total variation averaged across three parts of a sound. Zero is an exact match.
+
+**A deadline matters.** We replayed one 288-clip sequence with two simulated processing delays. Finishing one sample before the shortest gap closed left 285 complete four-clip sequences. Finishing one sample late broke every fourth-sound prediction, although 191 pairs remained. The 480 ms gap belongs to this example. We did not measure latency on a live device.
+
+**A pattern can mislead.** A separate [test with synthetic spectra](tests/CallLengthStudy.cs) used 64 streams per condition. With a repeating pattern the error fell from 0.656 to 0.522 across 9,216 forecasts, including 964 that kept the previous estimate. When the durations moved one position in the new range, the first group ending became harder to predict. Error rose from 0.649 to 0.936. Even across all 3,072 endings it rose from 0.549 to 0.556.
+
+**Do both time cues help together?** In two matched series we lengthened the onset interval before roughly half the groups. Only the arrangement of clip lengths differed between rows. Each row covers 9,216 forecasts.
+
+| Clip lengths | Spectrum | + onset spacing | + clip lengths |
+|---|---:|---:|---:|
+| Repeating | 0.656 | 0.620 | 0.542 |
+| Rotated at random | 0.656 | 0.620 | 0.621 |
+
+In a separate control where the onset model could already predict every length contrast, the observer made zero extra corrections.
+
+The [session memory](src/CallLength.cs) divides the difference between the two completed clip lengths by their sum. For each phase and incoming band shift it removes what a quadratic fit to [onset spacing](src/CallSpacing.cs) already explains. Only the remaining variation can add evidence. Earlier errors set the weight before the next sound begins. [An independent reconstruction](tests/CallLengthChecks.cs) matched 44 forecasts within 6 × 10⁻¹⁵. Only the [readout](src/CareReading.cs) uses the result.
+
+Species and tasks differ. [Two budgerigars](https://pubmed.ncbi.nlm.nih.gov/690338/) discriminated tone durations. [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the transfer test. Neither study establishes this timing mechanism in an African grey.
+
 ## When two comparisons agree
 
 Thirst exceeds social need. Does that tell us how much an increase in some needs will offset a decrease in others? In this synthetic example the answer also depends on whether fatigue exceeds the stress signal. All four cases have the same total load and zero net change.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwischen zwei Einsätzen
+
+Bei gleichen Einsatzabständen half [die Länge der vorherigen Ausschnitte](research.de.md#wie-lange-der-ton-dauert) in acht künstlichen Folgen, das nächste Spektrum vorherzusagen. Zufälliges Verschieben der Längen ließ den Vorteil fast verschwinden. Verspätete Vorhersagen konnten die Kette unterbrechen. Der Versuch lief ohne Live-Ton und ohne Eingriff in die Handlungswahl.
+
 ## 2. Januar 2027 · Gleiche Summe, andere Erwartungen
 
 Bei [720 unbekannten Rangfolgen von sechs Bedürfnissen](research.de.md#wenn-zwei-vergleiche-übereinstimmen) ordnete der Beobachter zwei Reize mit erlernten Wechselwirkungen 710 Mal richtig ein, zuvor 290 Mal. Als sich der künstliche Zusammenhang umkehrte, verschlechterte diese Erfahrung zunächst die Vorhersagen. Die laufende Sitzung und die Handlungswahl blieben unverändert.

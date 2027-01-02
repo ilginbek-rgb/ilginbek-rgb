@@ -95,6 +95,7 @@ namespace Tunek
             CallTransitionStudy();
             CallShiftChecks();
             CallSpacingChecks();
+            CallLengthChecks();
         }
 
         // Recompute each estimate from the entire synthetic history.
@@ -174,6 +175,7 @@ namespace Tunek
                 read(true,true,false).Contains("Önceki 3 ses çifti")&&
                 read(true,true,false).Contains("Önceki 2 ses üçlüsü")&&
                 read(true,true,false).Contains("Son iki başlangıç aralığı")&&
+                !read(true,true,false).Contains("Önceki iki kesitin süresi")&&
                 read(false,true,false)==""&&read(true,false,false)==""&&read(true,true,true)==""&&
                 seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Aynı örnekler ikinci kez öğrenilmiyor, salt okunur gösterge güncel izin ve görünüm gerektiriyor");
@@ -186,6 +188,20 @@ namespace Tunek
             f.Clear();
             Check(f.Sequence.Pairs==0&&f.Sequence.Triples==0&&f.Sequence.Timed==0,
                 "Algı temizlendiğinde geçiş belleği de temizleniyor");
+            At(b,107);f.Attend(b,empty);
+            for(int i=0;i<32;i++){
+                double length=i%3==0?.125:i%3==1?.5:.25;
+                double t=108+i+length;
+                At(b,t);f.Attend(b,empty);
+                var exposure=f.Listening(b,new WordClock(t,0,0,length));
+                f.Heard(b,exposure,i%2==0?before:after);
+                f.Heard(b,exposure,before);
+            }
+            string line=read(true,true,false);
+            Check(f.Sequence.Timed==29&&line.Contains("Önceki iki kesitin süresi")&&
+                read(true,true,false)==line&&read(false,true,false)==""&&read(true,false,false)==""&&
+                read(true,true,true)==""&&seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
+                "Süre katkısı yalnız geçerli izinlerle görünüyor. Okumalar, tekrarlar ve tahminler kararı değiştirmiyor");
         }
     }
 }

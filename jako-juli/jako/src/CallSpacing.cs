@@ -11,11 +11,12 @@ namespace Tunek
 
         // Two intervals already complete at issue. No duration or
         // onset from the sound being predicted enters this comparison.
-        internal sealed class SpacingMemory
+        internal sealed partial class SpacingMemory
         {
             const double Ridge=.1;
-            struct Row {
+            partial struct Row {
                 internal double Mass,Sum,Square,Third,Fourth;
+                double duration,duration2,durationX,durationXX;
                 internal bool Slopes(double x,out double mean,out double mean2,out double linear,out double quadratic){
                     mean=mean2=linear=quadratic=0;
                     if(Mass<=0)return false;
@@ -32,9 +33,11 @@ namespace Tunek
                 }
                 internal void Fade(){
                     Mass*=Retain;Sum*=Retain;Square*=Retain;Third*=Retain;Fourth*=Retain;
+                    FadeLengths();
                 }
-                internal void Include(double w,double x){
+                internal void Include(double w,double x,double length){
                     Mass+=w;Sum+=w*x;Square+=w*x*x;Third+=w*x*x*x;Fourth+=w*x*x*x*x;
+                    AddLength(w,x,length);
                 }
             }
             readonly Row[] moments=new Row[Parts*Offsets];
@@ -47,12 +50,12 @@ namespace Tunek
             internal long Observations {get;private set;}
 
             internal void Interrupt(){
-                pending=false;
+                pending=false;ForgetLength();
                 Array.Clear(original,0,Size);Array.Clear(correction,0,Size);
             }
 
-            internal void Issue(double[] first,double[] middle,double[] baseline,double before,double recent){
-                pending=true;
+            internal void Issue(double[] first,double[] middle,double[] baseline,double before,double recent,double length=0){
+                pending=true;BeginLength(length);
                 double x=(recent-before)/(recent+before);
                 issued=new TimingTrial{Prior=Observations,Contrast=x,Share=blend.Share};
                 if(Observations==0)return;
@@ -67,6 +70,7 @@ namespace Tunek
                         if(pair==0)continue;
                         int index=p*Offsets+Zero+j-i;
                         double mean,mean2,slope,curve;
+                        LengthCorrection(start,j,index,pair,x);
                         if(!moments[index].Slopes(x,out mean,out mean2,out slope,out curve))continue;
                         for(int k=0;k<Bands;k++){
                             int q=index*Offsets+Zero+k-j;
@@ -87,23 +91,25 @@ namespace Tunek
                     }
                     for(int k=start;k<start+Bands;k++)correction[k]=correction[k]/total-original[k];
                 }
+                FinishLengthPrediction();
             }
 
             void Learn(double[] first,double[] middle,double[] end){
                 double x=issued.Contrast;
                 for(int i=0;i<moments.Length;i++)moments[i].Fade();
-                for(int i=0;i<moves.Length;i++){moves[i]*=Retain;timed[i]*=Retain;curvature[i]*=Retain;}
+                for(int i=0;i<moves.Length;i++){moves[i]*=Retain;timed[i]*=Retain;curvature[i]*=Retain;byLength[i]*=Retain;}
                 for(int p=0;p<Parts;p++){
                     int start=p*Bands;
                     for(int i=0;i<Bands;i++)for(int j=0;j<Bands;j++){
                         double pair=first[start+i]*middle[start+j];
                         if(pair==0)continue;
                         int index=p*Offsets+Zero+j-i;
-                        moments[index].Include(pair,x);
+                        moments[index].Include(pair,x,lengthTrial.Contrast);
                         for(int k=0;k<Bands;k++){
                             int q=index*Offsets+Zero+k-j;
                             double vote=pair*end[start+k];
                             moves[q]+=vote;timed[q]+=x*vote;curvature[q]+=x*x*vote;
+                            byLength[q]+=lengthTrial.Contrast*vote;
                         }
                     }
                 }
@@ -123,6 +129,7 @@ namespace Tunek
                         xx+=d*d;xy+=y*d;
                     }
                     blend.Observe(xx,xy);
+                    ScoreLength(end);
                 }
                 Learn(first,middle,end);
                 return t.Prior==0?(TimingTrial?)null:t;
