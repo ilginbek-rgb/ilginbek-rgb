@@ -40,9 +40,11 @@ namespace Tunek
                 }
                 var sample=EyeEvidence.Read(f).Forms.Single();
                 if(sample.Contrast==null)sparse++;
-                if(!FormOutline.Valid(sample.Outline)||!FormOutline.ValidCross(sample.CrossBands))
+                if(!FormOutline.Valid(sample.Outline)||!FormOutline.ValidCross(sample.CrossBands)||
+                    !FormOutline.ValidDetail(sample.Detail))
                     throw new Exception("Invalid shape");
                 var reference=new int[8];int columns=0,rows=0;
+                var detail=new int[3];
                 for(int y=0;y<4*h;y++)for(int x=0;x<4*w;x++){
                     int k=SpatialFrame.W*(10+y/4)+26+x/4;
                     if(f.Source[k]<15)continue;
@@ -53,6 +55,9 @@ namespace Tunek
                     reference[6]+=x/w%2==0?1:-1;reference[7]+=y/h%2==0?1:-1;
                     columns+=(x/w+y/(2*h))%2==0?1:-1;
                     rows+=(y/h+x/(2*w))%2==0?1:-1;
+                    detail[0]+=(y/h%2==0)==outerX?1:-1;
+                    detail[1]+=(x/w%2==0)==outerY?1:-1;
+                    detail[2]+=(x/w+y/h)%2==0?1:-1;
                 }
                 for(int j=0;j<8;j++){
                     worst=Math.Max(worst,Math.Abs(sample.Outline[j]-(.5+reference[j]/(16.0*w*h))));
@@ -60,15 +65,17 @@ namespace Tunek
                 }
                 worst=Math.Max(worst,Math.Abs(sample.CrossBands[0]-(.5+columns/(16.0*w*h))));
                 worst=Math.Max(worst,Math.Abs(sample.CrossBands[1]-(.5+rows/(16.0*w*h))));
-                total+=2;
+                for(int i=0;i<3;i++)worst=Math.Max(worst,Math.Abs(sample.Detail[i]-(.5+detail[i]/(16.0*w*h))));
+                total+=5;
                 rng.NextBytes(f.Bgr);
                 var other=EyeEvidence.Read(f).Forms.Single();
-                if(!sample.Outline.SequenceEqual(other.Outline)||!sample.CrossBands.SequenceEqual(other.CrossBands))
+                if(!sample.Outline.SequenceEqual(other.Outline)||!sample.CrossBands.SequenceEqual(other.CrossBands)||
+                    !sample.Detail.SequenceEqual(other.Detail))
                     throw new Exception("Colour changed the outline");
             }
             Console.WriteLine("    Outline area {0} worst {1:E5} sparse {2}",total,worst,sparse);
-            Check(total==1920&&worst<1e-12&&sparse>0,
-                "Görünen alanın on ölçümü bağımsız alan hesabıyla uyuşuyor. Renk ve yerel karşıtlık gerekmiyor");
+            Check(total==2496&&worst<1e-12&&sparse>0,
+                "Görünen alanın 13 ölçümü bağımsız alan hesabıyla uyuşuyor. Renk ve yerel karşıtlık gerekmiyor");
         }
 
         static void OutlineStorage(DateTime at,string dir){
@@ -152,6 +159,8 @@ namespace Tunek
             OutlineStorage(at,dir);
             OutlineConflict(at);
             CrossBandStorage(at,dir);
+            DetailStorage(at,dir);
+            DetailStudy(at);
             CrossBandTransfer(at);
             OutlineCatalogue(at);
             OutlineTransfer(at);

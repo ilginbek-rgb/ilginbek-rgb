@@ -7,7 +7,7 @@ namespace Tunek
     public static partial class Checks
     {
         static FormSignal GapView(EyeEvidence.Sample sample){
-            return new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline,sample.CrossBands);
+            return new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline,sample.CrossBands,sample.Detail);
         }
         // Project rectangles by their slopes. Swapping the depth of the
         // narrow bar changes neither its footprint nor its colour.
@@ -51,7 +51,7 @@ namespace Tunek
             Check(true,"Aynı görünümde yalnız öndeki engel olası eşleşme veriyor. Arkadaki yüzeyin kesintisiz olduğu bilinmiyor");
 
             var m=new FormMemory();var control=new FormMemory();
-            var plain=WithoutOutline(front);plain.Outline=front.Outline;plain.CrossBands=front.CrossBands;
+            var plain=WithoutOutline(front);plain.Outline=front.Outline;plain.CrossBands=front.CrossBands;plain.Detail=front.Detail;
             foreach(int ms in new[]{0,600,3000,26000,26600,28000,28100,52000,52600,78000,78600,80000}){
                 bool hidden=ms==3000||ms>=28000;
                 int original=ms==28100?28000:ms;

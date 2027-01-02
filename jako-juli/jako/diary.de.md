@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Biegung im Ring
+
+Bei 512 simulierten Paaren erhöhten [drei feinere Konturwerte](research.de.md#zwei-ringe-im-gedächtnis) die Zahl der getrennt gespeicherten und verkleinert wiedererkannten Paare von 76 auf 118. Hinter einem Streifen gingen dabei auch richtige Treffer verloren. Nur bestätigte sichtbare Merkmale gehen ins Gedächtnis ein.
+
 ## 2. Januar 2027 · Der letzte Druckwert
 
 [Bei gleicher Drucksumme an jedem Kontaktpunkt](biology.de.md#welcher-fuß-wird-zuerst-entlastet) können unterschiedliche Signale im Fuß entstehen. Nach dem Tausch der Zeitverläufe zwischen den Füßen änderte sich in 41 von 216 simulierten Vergleichen, welcher Kontakt mehr Energie erforderte. Die Rechnung lief getrennt von der aktiven Sitzung.

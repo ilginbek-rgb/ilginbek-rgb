@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Halkadaki kıvrım
+
+512 yapay çiftte [üç yeni dış hat ölçümüyle](research.tr.md#bellekte-iki-halka) ayrı ayrı öğrenilen ve küçük boyutta da tanınan çift sayısı 76’dan 118’e çıktı. Bunun karşılığında şerit arkasındaki bazı doğru eşleşmeler kayboldu. Belleğe yalnızca görülen ve doğrulanan özellikler giriyor.
+
 ## 2 Ocak 2027 · Son basınç ölçümü
 
 [Her temas noktasındaki basınç toplamı aynıyken](biology.tr.md#önce-hangi-ayaktaki-yük-azalıyor) ayakta farklı sinyaller oluşabiliyor. İki ayaktaki basıncın azalma zamanlarını değiş tokuş edince 216 yapay karşılaştırmanın 41’inde hangi temasın daha fazla enerji gerektirdiği değişti. Hesabı canlı oturumdan ayrı yaptık.

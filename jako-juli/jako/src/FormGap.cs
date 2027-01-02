@@ -84,9 +84,9 @@ namespace Tunek
             raw[14]=(count*raw[14]+y)/total;
             raw[15]=(count*raw[15]+vertical)/total;
             raw[16]=(double)total/(width*height);
-            double[] cross;
-            var outline=local.OutlineWith(extra,out cross);
-            return new FormSignal(raw,seen.Graded,seen.Spread,seen.Contrast,outline,cross);
+            double[] cross,detail;
+            var outline=local.OutlineWith(extra,out cross,out detail);
+            return new FormSignal(raw,seen.Graded,seen.Spread,seen.Contrast,outline,cross,detail);
         }
     }
 }

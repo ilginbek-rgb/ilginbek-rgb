@@ -19,6 +19,7 @@ namespace Tunek
         internal double[] Contrast {get;private set;}
         internal double[] Outline {get;private set;}
         internal double[] CrossBands {get;private set;}
+        internal double[] Detail {get;private set;}
         double[] contrastDelta;
         internal double ContrastChange(int direction,int index){
             return contrastDelta[direction*FormContrast.Width+index];
@@ -64,8 +65,8 @@ namespace Tunek
         // displace the surviving ones and keep the exposed edge in place.
         // Holes and disjoint patches have their own entering/leaving edges.
         internal void Finish(FormSignal view,int count,int width,int height,double meanX,FormContrast local){
-            double[] cross;
-            Outline=local.Outline(out cross);CrossBands=cross;
+            double[] cross,detail;
+            Outline=local.Outline(out cross,out detail);CrossBands=cross;Detail=detail;
             Contrast=local.Finish(out contrastDelta);
             for(int j=0;j<3;j++){
                 position[j]/=count;

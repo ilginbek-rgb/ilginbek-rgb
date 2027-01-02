@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The bend in the ring
+
+Across 512 simulated pairs, [three finer shape measurements](research.md#two-rings-in-memory) raised the number of pairs distinguished and recognized at the smaller size from 76 to 118. They also cost some correct matches behind a strip. Only confirmed visible evidence enters memory.
+
 ## 2 January 2027 · The last pressure sample
 
 [The same total pressure at each pad](biology.md#which-foot-unloads-first) can leave different signals in the foot. Swapping the timing between feet changed which entry cost more energy in 41 of 216 synthetic comparisons. We ran the calculation separately from the live session.

@@ -239,7 +239,7 @@ namespace Tunek
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
             offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count,local);
             if(gaps!=null||diagonal!=null){
-                var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands);
+                var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands,offsets.Detail);
                 acrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,seen,local);
                 if(diagonal!=null){
                     if(gaps!=null)diagonal.UnionWith(gaps);
@@ -283,7 +283,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands;
+            internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands,Detail;
             internal FormSignal? AcrossGap,ExtendedGap;
             internal FormOffsets Offsets;
             internal bool External;
@@ -302,7 +302,7 @@ namespace Tunek
                     double[] graded;FormOffsets offsets;FormSignal? acrossGap,extendedGap;
                     var code=parts[i].Features(f,out graded,out offsets,out acrossGap,out extendedGap);
                     if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
-                        Contrast=offsets.Contrast,Outline=offsets.Outline,CrossBands=offsets.CrossBands,
+                        Contrast=offsets.Contrast,Outline=offsets.Outline,CrossBands=offsets.CrossBands,Detail=offsets.Detail,
                         Offsets=offsets,AcrossGap=acrossGap,ExtendedGap=extendedGap,
                         External=i>=9&&i<=13});
                 }

@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two rings in memory
+
+These two blue rings have nearly the same area. At the larger size, A occupies 340 pixels and B occupies 342. The difference is where the edge turns.
+
+![Trial 24. A has three lobes and B has four. Both appear on a 33 by 33 grid and then on a 23 by 23 grid.](form-detail.svg)
+
+In this example the distance between the larger shapes rose from 0.240 to 0.270. The threshold for combining similar appearances stayed at 0.255. The [visual memory](src/FormMemory.cs) kept two records and matched both smaller rings to their respective records.
+
+**[How often did this work?](tests/FormDetailStudy.cs)** Each of 512 synthetic pairs appeared together on two visits. We reversed their presentation order between samples. We then showed each ring separately at the smaller scale. The observer retained two distinct records and matched both probes in **118 pairs**, up from **76**. No pair with two established records switched identities. In the other 394 cases the new signals still failed to separate the pair. This comparison does not establish that the model counts lobes.
+
+**A cost when part of a shape disappears.** In the [earlier strip experiment](tests/FormDiagonalStudy.cs), we compared the same input against a single familiar shape with ten or thirteen outline measurements. Each row has 1,024 trials. The table counts direct matches and tentative continuations separately. The last two rows show different shapes, so fewer matches are preferable there.
+
+| Behind a strip | Direct, 10 → 13 | Tentative, 10 → 13 |
+|---|---:|---:|
+| Same wavy band | 815 → 815 | 116 → 107 |
+| Same irregular patch | 740 → 731 | 180 → 167 |
+| Patch reflected | 85 → 44 | 0 → 0 |
+| Bend reversed | 551 → 506 | 36 → 25 |
+
+The [three new responses](src/FormOutline.cs) compare alternating rows between outer and inner columns, make the transposed comparison and measure a checkerboard contrast. Each uses area within the same four by four grid. Only confirmed visible views update them. [Storage checks](tests/FormDetailChecks.cs) verified that older records acquire these values on later visits, with no credit for earlier visits or redraws. A tentative outline cannot train the memory.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) in the research behind *The Alex Studies* motivated changing one attribute. [Griffin](https://pubmed.ncbi.nlm.nih.gov/27206312/), a different grey, was tested on partly hidden polygons. [Pigeons](https://pubmed.ncbi.nlm.nih.gov/25447512/) were tested with images filtered at different spatial frequencies. The grid and thresholds are model choices. These isolated source checks did not change the live session or direct a response.
+
 ## Which need was stronger
 
 Swap the starting levels of fatigue and the stress signal, which includes feather sensation. The total load stays the same. Could that swap change how much the observer expects a rise in some needs to cancel a fall in others?

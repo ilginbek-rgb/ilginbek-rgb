@@ -16,11 +16,15 @@ namespace Tunek
         // A saved eight-channel outline has no evidence in the two
         // new directions. They have their own encounter count.
         public VisualUnit CrossBands;
+        // Only confirmed views with all three finer shape responses
+        // contribute here. An old outline supplies no implied visits.
+        public VisualUnit ShapeDetail;
         public double Last;
         internal FormSignal Signal {
             get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre,
                 PigmentSpread==null?null:PigmentSpread.Centre,LocalContrast==null?null:LocalContrast.Centre,
-                VisibleShape==null?null:VisibleShape.Centre,CrossBands==null?null:CrossBands.Centre);}
+                VisibleShape==null?null:VisibleShape.Centre,CrossBands==null?null:CrossBands.Centre,
+                ShapeDetail==null?null:ShapeDetail.Centre);}
         }
         internal void Learn(FormSignal observation){
             if(Pattern==null)Pattern=new VisualUnit{Centre=observation.Raw,Visits=1};
@@ -37,6 +41,10 @@ namespace Tunek
                 if(observation.CrossBands!=null){
                     if(CrossBands==null)CrossBands=new VisualUnit{Centre=observation.CrossBands,Visits=1};
                     else CrossBands.Adjust(observation.CrossBands);
+                    if(observation.Detail!=null){
+                        if(ShapeDetail==null)ShapeDetail=new VisualUnit{Centre=observation.Detail,Visits=1};
+                        else ShapeDetail.Adjust(observation.Detail);
+                    }
                 }
             }
             if(observation.Contrast==null)return;
@@ -51,6 +59,8 @@ namespace Tunek
                 LocalContrast.Visits>PigmentSpread.Visits||!FormContrast.Valid(LocalContrast.Centre)))return false;
             if(CrossBands!=null&&(VisibleShape==null||CrossBands.Visits<1||CrossBands.Visits>VisibleShape.Visits||
                 !FormOutline.ValidCross(CrossBands.Centre)))return false;
+            if(ShapeDetail!=null&&(CrossBands==null||ShapeDetail.Visits<1||ShapeDetail.Visits>CrossBands.Visits||
+                !FormOutline.ValidDetail(ShapeDetail.Centre)))return false;
             if(g==null)return PigmentSpread==null;
             if(PigmentSpread!=null&&(PigmentSpread.Visits<1||PigmentSpread.Visits>g.Visits||
                 !FormSpread.Valid(PigmentSpread.Centre)))return false;
@@ -182,15 +192,19 @@ namespace Tunek
             // Preserve the shared evidence but defer the shape update if
             // the silhouettes would reject each other as direct matches.
             if(mean.Outline==null)return mean;
-            bool conflict=false;
+            bool conflict=false,fineConflict=false;
             for(int i=1;i<distinct.Count;i++)for(int j=0;j<i;j++){
                 var a=distinct[i];var b=distinct[j];
                 if(FormOutline.Squared(a.Outline,b.Outline)>Radius*Radius)
                     return new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast);
-                if(mean.CrossBands!=null&&a.ShapeSquared(b)>Radius*Radius)conflict=true;
+                if(mean.CrossBands!=null&&FormOutline.Squared(a.Outline,b.Outline,
+                    a.CrossBands,b.CrossBands)>Radius*Radius)conflict=true;
+                if(mean.Detail!=null&&a.ShapeSquared(b)>Radius*Radius)fineConflict=true;
             }
             // Simultaneous views may agree in the old directions only.
-            return conflict?new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast,mean.Outline):mean;
+            if(conflict)return new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast,mean.Outline);
+            return fineConflict?new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast,
+                mean.Outline,mean.CrossBands):mean;
         }
         void Recruit(List<Measurement> unseen){
             var centres=new List<LearnedForm>();
@@ -265,7 +279,7 @@ namespace Tunek
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
                 var code=new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,
-                    sample.Outline,sample.CrossBands);
+                    sample.Outline,sample.CrossBands,sample.Detail);
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;

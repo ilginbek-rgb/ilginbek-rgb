@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Ringe im Gedächtnis
+
+Diese blauen Ringe haben fast dieselbe Fläche. Im größeren Bild belegt A 340 Pixel und B 342. Sie unterscheiden sich darin, wo sich der Rand biegt.
+
+![Versuch 24. A hat drei Ausbuchtungen, B vier. Beide erscheinen erst auf 33 mal 33 und dann auf 23 mal 23 Bildpunkten.](form-detail.svg)
+
+In diesem Beispiel stieg der Abstand zwischen den größeren Formen von 0,240 auf 0,270. Die Grenze für das Zusammenfassen ähnlicher Ansichten blieb bei 0,255. Das [visuelle Gedächtnis](src/FormMemory.cs) behielt zwei Einträge und ordnete beide kleineren Ringe richtig zu.
+
+**[Wie oft gelang das?](tests/FormDetailStudy.cs)** Bei zwei Begegnungen erschienen die beiden Ringe jedes der 512 künstlichen Paare zusammen. Zwischen den Aufnahmen kehrten wir ihre Reihenfolge um. Dann zeigten wir die kleineren Ringe einzeln. In **118 Paaren** blieben zwei Einträge erhalten und beide Zuordnungen gelangen. Zuvor waren es **76**. Bei zwei gefestigten Einträgen gab es keine Verwechslung. Die übrigen 394 Paare trennte auch das neue Verfahren nicht. Daraus lässt sich keine Fähigkeit zum Zählen von Ausbuchtungen ableiten.
+
+**Verluste bei Verdeckung.** Im [früheren Versuch mit einem Streifen](tests/FormDiagonalStudy.cs) verglichen wir dieselbe Eingabe mit einer bekannten Form anhand von zehn oder dreizehn Konturwerten. Jede Zeile umfasst 1.024 Versuche. Direkte Treffer und mögliche Fortsetzungen sind getrennt aufgeführt. In den letzten beiden Zeilen sind die Formen verschieden. Dort sind weniger Treffer besser.
+
+| Hinter dem Streifen | Direkt, 10 → 13 | Möglich, 10 → 13 |
+|---|---:|---:|
+| Gleiches gewelltes Band | 815 → 815 | 116 → 107 |
+| Gleiche unregelmäßige Fläche | 740 → 731 | 180 → 167 |
+| Gespiegelte Fläche | 85 → 44 | 0 → 0 |
+| Umgekehrte Biegung | 551 → 506 | 36 → 25 |
+
+Die [drei neuen Messwerte](src/FormOutline.cs) vergleichen abwechselnde Zeilen in äußeren und inneren Spalten, tauschen für den zweiten Vergleich die Achsen und erfassen einen Schachbrettkontrast. Alle verwenden Flächen im selben 4-mal-4-Raster. Nur bestätigte sichtbare Ansichten liefern Lernwerte. [Speichertests](tests/FormDetailChecks.cs) zeigten, dass ältere Einträge diese Werte erst bei neuen Begegnungen erwerben. Frühere Besuche und erneutes Zeichnen zählen dafür nicht. Vermutete Konturen gehen nicht ins Gedächtnis ein.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) aus der Forschung zu *The Alex Studies* regten an, ein Merkmal zu ändern. [Griffin](https://pubmed.ncbi.nlm.nih.gov/27206312/), ein anderer Graupapagei, sah teilweise verdeckte Vielecke. Bei [Tauben](https://pubmed.ncbi.nlm.nih.gov/25447512/) wurden Bilder nach räumlichen Frequenzen gefiltert. Raster und Schwellen sind Modellannahmen. Die getrennten Prüfungen änderten weder die laufende Sitzung noch die Auswahl einer Reaktion.
+
 ## Welches Bedürfnis war stärker
 
 Wir vertauschen die Ausgangswerte für Müdigkeit und das Stresssignal, in das auch die Empfindungen am Gefieder eingehen. Die Gesamtlast bleibt gleich. Ändert sich die Vorhersage darüber, wie stark gegenläufige Änderungen der Bedürfnisse einander aufheben?

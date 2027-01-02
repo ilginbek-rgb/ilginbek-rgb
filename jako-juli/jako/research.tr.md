@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bellekte iki halka
+
+Bu mavi halkaların alanları neredeyse aynı. Büyük görüntüde A 340, B ise 342 piksel kaplıyor. Kenarları farklı noktalarda kıvrılıyor.
+
+![24. örnekte A’nın üç, B’nin dört çıkıntısı var. İkisi de önce 33 × 33, sonra 23 × 23 pikselde gösteriliyor.](form-detail.svg)
+
+Bu örnekte iki büyük şekil arasındaki uzaklık 0,240’tan 0,270’e çıktı. Benzer görünümleri birleştirme eşiği 0,255’te kaldı. [Görsel bellek](src/FormMemory.cs) iki ayrı kayıt tuttu ve küçük halkaları doğru kayıtlarla eşleştirdi.
+
+**[Kaç kez başardı?](tests/FormDetailStudy.cs)** 512 yapay çiftin her birinde iki halkayı iki ayrı karşılaşmada birlikte gösterdik. Örnekler arasında sunum sırasını ters çevirdik. Ardından küçük halkaları tek tek gösterdik. İki ayrı kaydın korunduğu ve iki küçük halkanın da doğru eşleştiği çift sayısı **76’dan 118’e** çıktı. İki yerleşik kayıt oluştuğunda halkalar karışmadı. Kalan 394 çifti yeni ölçümlerle de ayıramadı. Buradan modelin çıkıntıları sayabildiği sonucunu çıkaramayız.
+
+**Örtü arkasındaki kayıplar.** [Önceki şerit çalışmasında](tests/FormDiagonalStudy.cs) aynı girdiyi tek bir tanıdık şekille karşılaştırdık. Bir hesapta on, diğerinde on üç dış hat ölçümü kullandık. Her satır 1.024 denemeyi kapsıyor. Doğrudan ve olası eşleşmeleri ayrı saydık. Son iki satırdaki şekiller farklı olduğu için bu satırlarda daha az eşleşme daha iyi.
+
+| Şeridin arkasında | Doğrudan, 10 → 13 | Olası, 10 → 13 |
+|---|---:|---:|
+| Aynı dalgalı bant | 815 → 815 | 116 → 107 |
+| Aynı düzensiz şekil | 740 → 731 | 180 → 167 |
+| Düzensiz şeklin ayna görüntüsü | 85 → 44 | 0 → 0 |
+| Kıvrım yönü ters bant | 551 → 506 | 36 → 25 |
+
+[Üç yeni ölçüm](src/FormOutline.cs) aynı 4 × 4 ızgaradaki alanlardan hesaplanıyor. İlki tek ve çift satırlar arasındaki farkı dış ve iç sütunlarda karşılaştırıyor. İkincisi eksenleri değiştiriyor. Üçüncüsü dama tahtasının iki renginin yerlerine denk gelen alanları karşılaştırıyor. [Bellek kontrollerinde](tests/FormDetailChecks.cs) eski kayıtlara bu ölçümler ancak yeni ve doğrulanmış karşılaşmalarla eklendi. Önceki ziyaretler ve aynı görüntünün yeniden çizilmesi sayılmadı. Örtünün ardına ilişkin varsayımlar belleği eğitmiyor.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) tek özelliği değiştirme fikrine esin verdi. Başka bir Afrika grisi olan [Griffin](https://pubmed.ncbi.nlm.nih.gov/27206312/) kısmen örtülü çokgenlerle sınandı. [Güvercinlerde](https://pubmed.ncbi.nlm.nih.gov/25447512/) farklı uzamsal frekanslara göre süzülmüş görüntüler kullanıldı. Izgara ve eşikler model varsayımları. Açık kaynağı canlı oturumdan ayrı sınadık. Tepki seçimine dokunmadık.
+
 ## Hangi ihtiyaç ağır basıyordu
 
 Yorgunluk ile tüy duyusunu da içeren stres sinyalinin başlangıç değerlerini birbiriyle değiştirelim. Toplam yük aynı kalıyor. Bazı ihtiyaçlardaki artışın diğerlerindeki azalmayı ne ölçüde dengeleyeceğine ilişkin tahmin değişir mi?

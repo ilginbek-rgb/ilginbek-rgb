@@ -7,16 +7,22 @@ namespace Tunek
     {
         static EyeEvidence.Sample AxisOnly(EyeEvidence.Sample sample){
             var plain=WithoutOutline(sample);
-            plain.Outline=sample.Outline;plain.CrossBands=sample.CrossBands;
+            plain.Outline=sample.Outline;plain.CrossBands=sample.CrossBands;plain.Detail=sample.Detail;
             plain.AcrossGap=sample.AcrossGap;
             return plain;
         }
 
         sealed class DiagonalTrials {
             internal int Total,Direct,Axial,Extra,Offered,WrongView,Missing;
+            internal int PriorDirect,PriorTotal,Lost,Gained;
             internal void Note(ColourTrials trials,EyeEvidence.Sample known,EyeEvidence.Sample query,bool distinct){
                 Total++;
                 if(query==null){Missing++;return;}
+                // The old ten-channel record competes against the same
+                // new evidence. No missing contrasts are reconstructed.
+                int old=trials.Test(WithoutDetail(known),query,true);
+                int prior=old+trials.PossibleBehind;
+                PriorDirect+=old;PriorTotal+=prior;
                 int before=trials.Test(known,AxisOnly(query),true);
                 int axis=trials.PossibleBehind,shift=trials.Tentative;
                 int direct=trials.Test(known,query,true);
@@ -24,12 +30,17 @@ namespace Tunek
                 if(direct!=before||shift!=trials.Tentative||extra<0||
                     direct+shift+axis+extra>1)throw new Exception("Unmatched single-prototype comparison");
                 Direct+=direct;Axial+=axis;Extra+=extra;
+                if(direct>old)throw new Exception("Stricter distance added a direct match");
+                if(direct+axis+extra<prior)Lost++;
+                if(direct+axis+extra>prior)Gained++;
                 if(query.ExtendedGap.HasValue)Offered++;
                 if(distinct)WrongView+=extra;
             }
             internal void Report(string label){
                 Console.WriteLine("    Diagonal {0} n={1} extended={2} direct={3} axial={4} extra={5} distinct-extra={6} missing={7}",
                     label,Total,Offered,Direct,Axial,Extra,WrongView,Missing);
+                Console.WriteLine("    Fine {0} direct={1}/{2} incl-gap={3}/{4} lost={5} gained={6}",
+                    label,PriorDirect,Direct,PriorTotal,Direct+Axial+Extra,Lost,Gained);
             }
         }
 
@@ -78,6 +89,9 @@ namespace Tunek
                 }
             }
             original.Report("wave");reflected.Report("reflection");unrelated.Report("other");changed.Report("bend");
+            Check(changed.Direct<changed.PriorDirect&&unrelated.Direct<unrelated.PriorDirect&&
+                original.Direct==original.PriorDirect&&original.Lost<original.Total*.02,
+                "İnce ayrıntılar farklı kıvrımları daha sık ayırıyor. Aynı bantta kaybedilen olasılıklar ayrıca sayılıyor");
             Check(original.Total==runs&&original.Extra>0&&original.Extra>reflected.Extra+unrelated.Extra,
                 "Eğik örtüde çapraz kanıtın ek katkısı, yansıma ve farklı şekil kontrolleriyle ayrı ölçülüyor");
         }

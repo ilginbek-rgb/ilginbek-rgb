@@ -17,13 +17,15 @@ namespace Tunek
         internal FormContrast(int width,int height){w=width;h=height;}
         // Empty cells are evidence about the visible shape even when
         // they provide too little light to measure a colour contrast.
-        internal double[] Outline(out double[] cross){return FormOutline.Project(area,w*h,out cross);}
+        internal double[] Outline(out double[] cross,out double[] detail){
+            return FormOutline.Project(area,w*h,out cross,out detail);
+        }
         internal void AddArea(int[] extra,int x,int y){
             Pool(0,x,y,default(Color),extra);
         }
-        internal double[] OutlineWith(int[] extra,out double[] cross){
+        internal double[] OutlineWith(int[] extra,out double[] cross,out double[] detail){
             for(int k=0;k<16;k++)extra[k]+=area[k];
-            return FormOutline.Project(extra,w*h,out cross);
+            return FormOutline.Project(extra,w*h,out cross,out detail);
         }
 
         // In units of a quarter pixel the four equal bins have integer
