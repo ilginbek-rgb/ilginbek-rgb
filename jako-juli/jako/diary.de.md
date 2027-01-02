@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwei Pixel am Schwanz
+
+Beide Überflüge, die mit dem kurzen Intervall zuerst gescheitert waren, bestanden nun die Prüfung. [Die gemeinsame Messung der Federstreifen](research.de.md#die-breite-des-schwanzes) sparte bei 24 Hz zwei Pixel seitliche Korrektur auf dem Bildschirm. Bei 30 Hz sank der Rumpf weiter. Ziel und Landung blieben in diesen getrennten Durchläufen gleich. Die früher angegebenen 24 gestützten Posen verteilten sich auf drei Landungen mit je acht Posen.
+
 ## 2. Januar 2027 · Die Reihenfolge zweier Bilder
 
 Bei konstanten 24 Hz verschwand der [Sprung an der Ecke](research.de.md#wenn-eine-gerade-die-ecke-schneidet). Abwechselnd 50 und 33,3 Millisekunden ergaben denselben Mittelwert. Kam das kürzere Intervall zuerst, überschritt der seitliche Rückweg die Prüfgrenze. Beim nächsten Vergleich zählt also auch die Reihenfolge.

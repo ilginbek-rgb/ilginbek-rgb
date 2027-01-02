@@ -120,28 +120,54 @@ namespace Tunek
             return true;
         }
 
-        // Spend at most the length of the original constrained step on
-        // the two legs combined. Preserve the lateral stop exactly. Check
-        // that budget again after the window translation is rounded.
-        internal static Vector CornerBudget(Vector step,Vector rounding,Vector free,Vector stop){
-            var held=step+stop;
-            if(held.Y>=0||step.Y+free.Y<=0)return stop;
-            double remaining=held.Length-Math.Abs(held.X);
-            var prior=step-rounding;
-            var shown=prior+new Vector(Math.Round(stop.X),Math.Round(stop.Y));
-            double pixel=Math.Floor(shown.Length-Math.Abs(shown.X)-prior.Y);
-            double y=Math.Min(free.Y,Math.Min(remaining-step.Y,pixel+.5-1e-7));
-            if(!SensoryTrace.Finite(y)||step.Y+y<0||y<=stop.Y||
-                Math.Abs(shown.X)+Math.Abs(prior.Y+Math.Round(y))>shown.Length+1e-8)return stop;
-            return new Vector(stop.X,y);
+        // The enclosing fan can extend past every measured strip. Use the
+        // nearest whole translation that clears ALL strips on the same side.
+        // With a fractional stop the release can start half a pixel inside
+        // the displayed column. The first longer interval exposes that gap.
+        internal static double TailColumn(Rect[] strips,Rect wall,double free,double stop){
+            double side=Math.Sign(stop-free),column=free;
+            if(side==0||wall.IsEmpty)return stop;
+            foreach(var strip in strips){
+                if(strip.IsEmpty)continue;
+                double x=StopPixel(strip.X,strip.Width,wall.Left,wall.Right,side,false);
+                if(side*(x-column)>0)column=x;
+            }
+            return column!=free&&side*(stop-column)>0?column:stop;
         }
 
-        Vector CornerSlide(Rect[] regions,Rect[] solids,Vector free,Vector stop,bool splitHead){
+        // Spend at most the length of the original constrained step on
+        // the two legs combined. Debit the proposed lateral distance from
+        // that budget separately for continuous and rounded coordinates.
+        internal static Vector CornerBudget(Vector step,Vector rounding,Vector free,Vector stop,double column){
+            var held=step+stop;
+            if(held.Y>=0||step.Y+free.Y<=0||column<Math.Min(free.X,stop.X)||column>Math.Max(free.X,stop.X))
+                return stop;
+            double remaining=held.Length-Math.Abs(step.X+column);
+            var prior=step-rounding;
+            var shown=prior+new Vector(Math.Round(stop.X),Math.Round(stop.Y));
+            double lateral=Math.Abs(prior.X+Math.Round(column));
+            double pixel=Math.Floor(shown.Length-lateral-prior.Y);
+            double y=Math.Min(free.Y,Math.Min(remaining-step.Y,pixel+.5-1e-7));
+            if(!SensoryTrace.Finite(y)||step.Y+y<0||y<=stop.Y||
+                lateral+Math.Abs(prior.Y+Math.Round(y))>shown.Length+1e-8)return stop;
+            return new Vector(column,y);
+        }
+
+        Vector CornerSlide(Rect[] regions,Rect[] solids,Vector free,Vector stop,bool splitHead,Rect wall){
             if(previousParts==null||previousParts.Length!=regions.Length||
                 previousParts[0].IsEmpty||regions[0].IsEmpty)return stop;
             var step=((regions[0].TopLeft-previousParts[0].TopLeft)+
                       (regions[0].BottomRight-previousParts[0].BottomRight))*.5;
-            var next=CornerBudget(step,previousRounding,free,stop);
+            if(step.Y+stop.Y>=0||step.Y+free.Y<=0)return stop;
+            double column=TailColumn(tailPanels,wall,free.X,stop.X);
+            if(column!=stop.X){
+                var edge=CornerBudget(step,previousRounding,free,stop,column);
+                if(SmallerCorrection(regions,free,stop,edge)&&ClearSlide(regions,solids,edge,splitHead))
+                    return edge;
+            }
+            // A second surface can still block the shorter slide. Retry
+            // the previously checked column before keeping the full stop.
+            var next=CornerBudget(step,previousRounding,free,stop,stop.X);
             if(!SmallerCorrection(regions,free,stop,next)||!ClearSlide(regions,solids,next,splitHead))return stop;
             return next;
         }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Two pixels at the tail
+
+The two crossings that failed with short intervals first now pass. [Measuring the strips together](research.md#the-width-of-the-tail) saved two pixels of sideways correction on screen at 24 Hz. At 30 Hz the trunk kept descending. The target and landing stayed the same in these isolated runs. The previous count of 24 supported poses covered three landings, eight poses each.
+
 ## 2 January 2027 · The order of two frames
 
 At a steady 24 Hz, the [upward bounce at the corner](research.md#when-a-straight-line-cuts-a-corner) disappeared. Alternating 50 and 33.3 milliseconds kept the average the same. Starting with the shorter interval pushed the sideways reversal above the test limit. The order of the samples belongs in the next comparison.

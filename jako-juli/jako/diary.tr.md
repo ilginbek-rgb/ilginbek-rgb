@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Kuyrukta iki piksel
+
+Kısa aralıkla başladığında daha önce takılan iki geçiş de kontrolü geçti. [Tüy şeritlerini birlikte ölçünce](research.tr.md#kuyruğun-genişliği) 24 Hz’de ekrandaki yana itme iki piksel azaldı. 30 Hz’de gövde alçalmaya devam etti. Bu ayrı denemelerde hedef ve iniş değişmedi. Önceki 24 destekli duruş sayısı üç inişin toplamıydı. Her iniş için sekiz duruş ölçtük.
+
 ## 2 Ocak 2027 · İki karenin sırası
 
 Sabit 24 Hz’de [köşedeki sıçrama](research.tr.md#doğru-çizgi-köşeyi-kestiğinde) kayboldu. 50 ve 33,3 milisaniyelik aralıkları sırayla kullandığımızda ortalama aynı kaldı. Kısa aralık önce gelince yatayda geri alınan yol sınırı aştı. Bir sonraki karşılaştırmada aralıkların sırası da önemli.

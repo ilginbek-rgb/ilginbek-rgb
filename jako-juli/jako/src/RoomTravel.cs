@@ -4542,7 +4542,7 @@ namespace Tunek
                 sliding=slide;
                 desired=resolved;
             }
-            if(clear&&sliding)return CornerSlide(regions,solids,free,desired,splitHead);
+            if(clear&&sliding)return CornerSlide(regions,solids,free,desired,splitHead,pressure);
             return desired;
         }
         internal bool Arrive(Bird bird){

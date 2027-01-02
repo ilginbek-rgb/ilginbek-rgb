@@ -28,24 +28,42 @@ namespace Tunek
                 if(RoomTravel.ClearCornerLegs(Rect.Offset(a,new Vector(0,.3*scale)),b,wall,true)||
                     RoomTravel.ClearCornerLegs(a,Rect.Offset(b,new Vector(-sign*.8*scale,0)),wall,true))
                     throw new Exception("Unsafe translated corner");
+                // Both flanks, fractional origins, a gap in the fan and
+                // a strip farther in than the one that touched first.
+                var deep=box(-3.25,.25,1.5,.75);
+                var near=box(-.75,1,.5,.5);
+                double lateral=sign*9;
+                var fan=new[]{near,Rect.Empty,deep};
+                var column=RoomTravel.TailColumn(fan,wall,0,lateral);
+                if(column!=Math.Round(column)||sign*column<=0||sign*column>=9||
+                    column!=RoomTravel.TailColumn(new[]{deep,near},wall,0,lateral)||
+                    RoomTravel.TailColumn(new[]{near},wall,0,lateral)==column||
+                    RoomTravel.TailColumn(fan,wall,0,sign*.5)!=sign*.5||
+                    RoomTravel.TailColumn(fan,wall,sign*8,lateral)!=lateral||
+                    RoomTravel.TailColumn(new[]{Rect.Empty},wall,0,lateral)!=lateral)
+                    throw new Exception("Slide crossed the free pose or left the old bound");
+                Func<double,bool> clear=x=>sign>0?deep.Left+x>=wall.Right:deep.Left+x+deep.Width<=wall.Left;
+                if(!clear(column)||clear(column-sign))throw new Exception("Not the nearest clear whole column");
                 geometry++;
             }
             Check(geometry==18,"18 köşede yalnız dışa kayan teleğin iki parçası da açık olduğunda geçiş korunuyor");
 
-            int cases=0,accepted=0;
+            int cases=0,accepted=0,narrow=0;
             foreach(double x in new[]{-9.5,-1.7,.0,2.4,8.5})
             foreach(double y in new[]{-12.5,-.4,0,3.8,11.5})
             foreach(double rx in new[]{-.5,-.17,0,.13,.5})
             foreach(double ry in new[]{-.5,-.17,0,.13,.5})
             foreach(double rise in new[]{-.5,0,.01,.75,3,10})
-            foreach(double descent in new[]{-1.0,0,.125,1.5,12}){
+            foreach(double descent in new[]{-1.0,0,.125,1.5,12})
+            foreach(double column in new[]{1.75,1.0,2.0,-.25}){
                 var step=new Vector(x,y);var rounding=new Vector(rx,ry);
                 var free=new Vector(0,descent-y);var stop=new Vector(1.75,-rise-y);
-                var candidate=RoomTravel.CornerBudget(step,rounding,free,stop);
+                var candidate=RoomTravel.CornerBudget(step,rounding,free,stop,column);
                 cases++;
                 if(candidate==stop)continue;
-                if(rise<=0||descent<=0||candidate.X!=stop.X||candidate.Y<=stop.Y||
+                if(rise<=0||descent<=0||candidate.X!=column||column<free.X||column>stop.X||candidate.Y<=stop.Y||
                     candidate.Y>free.Y||candidate.Y+y<0)throw new Exception("Changed an unrelated displacement");
+                if(column!=stop.X)narrow++;
                 foreach(bool drawn in new[]{false,true}){
                     var start=drawn?rounding-step:-step;
                     var held=drawn?new Vector(Math.Round(stop.X),Math.Round(stop.Y)):stop;
@@ -56,9 +74,9 @@ namespace Tunek
                 }
                 accepted++;
             }
-            Console.WriteLine("    Corner budgets {0} · accepted {1}",cases,accepted);
-            Check(cases==18750&&accepted>0&&accepted<cases,
-                "18.750 karşılaştırmada sürekli ve yuvarlanmış yol, eski temas adımını aşmıyor");
+            Console.WriteLine("    Corner budgets {0} · accepted {1} · narrower {2}",cases,accepted,narrow);
+            Check(cases==75000&&narrow>0&&accepted>narrow&&accepted<cases,
+                "75.000 karşılaştırmada yana kayma kısalsa da sürekli ve yuvarlanmış yol eski temas adımını aşmıyor");
         }
 
         static void FlightBendChecks(){

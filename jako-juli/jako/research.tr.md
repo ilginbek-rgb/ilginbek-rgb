@@ -14,15 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kuyruğun genişliği
+
+[Önceki geçişte](#doğru-çizgi-köşeyi-kestiğinde) kuyruk tüyleri başı geçmiş olsa bile kuyruğu çevreleyen dikdörtgen gövdeyi biraz daha yana itiyordu. Kısa aralıkla başlayan 24 Hz örneğinde eski düzeltme 21,5 pikseldi. Ekrana 22 piksel olarak yansıyordu. Ölçülen bütün tüy şeritlerini kurtaran [en küçük tam piksel kayması](src/TailTangent.cs) ise 20 pikseldi. Böylece temas çözülürken hesap ve çizim aynı noktadan başlıyor. İki yol parçası da engellerden uzak kalmalı ve toplamları yuvarlamadan önce de sonra da ilk yol uzunluğunu aşmamalı.
+
+| İlk aralık kısa | Yatay geri dönüş (px) | Yukarı sıçrama (px) | İki boyutlu sapma (px) |
+|---|---:|---:|---:|
+| 24 Hz | 1,12 → 0,13 | 0 → 0 | 4,78 → 3,52 |
+| 30 Hz | 0,81 → 0,38 | 0,87 → 0 | 5,64 → 4,04 |
+
+[İniş kontrolü](tests/FlightRecoveryChecks.cs) 12 sabit hızın yanında altı hızda normal sürenin %80’i ve %120’si kadar aralıkları iki sırayla da deniyor. 24 geçişin hepsinde ayak referans noktası inişten sonraki sekiz ölçümde sabit kaldı. Önceki notlarda üç inişteki toplam 24 ölçümü yanlışlıkla tek bir inişe yazmıştık. [Ölçümler](tests/FlightBendChecks.cs) aynı 1,90–2,42 saniye aralığını kapsıyor. Sabit 17 Hz’de 2,38 piksel yatay geri dönüş sürüyor. Ayrı bir çalıştırmada 12 ek hızda iki sıra da aynı kontrolleri geçti. Hareketli bir komşunun etkisi ayrı bir soru.
+
 ## Doğru çizgi köşeyi kestiğinde
 
 24 Hz’de gövde 11,30 piksel alçaldıktan sonra 9,21 piksel yukarı sıçrıyordu. Yeni [geçişte](tests/FlightRecoveryChecks.cs) önce 11,30, ardından 3,79 piksel alçaldı. Her iki geçişte de kuyruğun altındaki baş sabitti. Uçuş hedefi değişmedi.
 
 İki açık konumu birleştiren doğru, aradaki köşeyi kesebiliyor. [Temas hesabı](src/RoomTravel.cs) tüyün dışa doğru kayabileceğini doğruladığı hâlde gövdenin alçalmasını tersine çeviriyorsa artık [ikinci bir yol](src/TailTangent.cs) denetleniyor. Her parçanın ekrandaki izdüşümü önce eski yüksekliğinde yana, sonra yeni konumunda dikey yönde ilerleyebilmeli. Yalnızca kuyruk tüylerinin şeritleri bu yolla engellenmiş bir çapraz geçişin yerine geçebiliyor. Diğer parçaların çapraz yolu da açık kalmalı. İki bölümün toplamı, gövde merkezinin ilk düzeltmeyle aldığı yolu yuvarlamadan önce de sonra da aşamıyor. Bu, iki örnek arasındaki geometriyi denetliyor. Araya görüntü eklenmiyor.
 
-[Karşılaştırma](tests/FlightBendChecks.cs) aynı yapay geçişte 1,90 ile 2,42 saniye arasını 12 sabit güncelleme hızında kapsıyor. 24 Hz’de iki boyutlu en büyük sapma 10,51 pikselden 4,41 piksele indi. Yatayda geri alınan yol 0,98 pikselde kaldı. On iki hızda da bu aralıkta en büyük dikey geri dönüş 0,022 pikseli aşmadı. Her inişte sonraki 24 duruş boyunca tutuş korundu. Canlı oturumdaki belirli bir karşılaşma hakkında buradan sonuç çıkaramayız.
+[Karşılaştırma](tests/FlightBendChecks.cs) aynı yapay geçişte 1,90 ile 2,42 saniye arasını 12 sabit güncelleme hızında kapsıyor. 24 Hz’de iki boyutlu en büyük sapma 10,51 pikselden 4,41 piksele indi. Yatayda geri alınan yol 0,98 pikselde kaldı. On iki hızda da bu aralıkta en büyük dikey geri dönüş 0,022 pikseli aşmadı. Her inişte sonraki sekiz duruş boyunca tutuş korundu. Canlı oturumdaki belirli bir karşılaşma hakkında buradan sonuç çıkaramayız.
 
-**Kare aralıkları değişince sorun sürüyor.** Ayrı deneme ortamında `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},-.2)` çağrısını ve ardından ayrı bir çalıştırmada `new[]{30,50,68}` dizisini kullanın. Kısa aralık önce geldiğinde ortalama 24 Hz’de yatayda 1,12 piksel geri dönüş ve iki boyutta 4,78 piksel sapma ölçüldü. Ortalama 30 Hz’de dikey geri dönüş 0,87 pikseldi. İki seri de ilk başarısız hızda durdu. Aralıkların sırası `+.2` ile ters çevrildiğinde altı kontrol geçti. Eşikler bu düzene özgü.
+**[9b79abf](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/9b79abf8aa00bb900a5629a3418496ea454384bd) sürümünde değişken aralıklar.** Ayrı deneme ortamında `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},-.2)` çağrısını ve ardından ayrı bir çalıştırmada `new[]{30,50,68}` dizisini kullanın. Kısa aralık önce geldiğinde ortalama 24 Hz’de yatayda 1,12 piksel geri dönüş ve iki boyutta 4,78 piksel sapma ölçüldü. Ortalama 30 Hz’de dikey geri dönüş 0,87 pikseldi. İki seri de ilk başarısız hızda durdu. Aralıkların sırası `+.2` ile ters çevrildiğinde altı kontrol geçti. Eşikler bu düzene özgü.
 
 ## Kuyruk tüyü köşeyi dönerken
 
@@ -38,11 +49,11 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 
 Tüy zaten dışa doğru kayıyorsa [geometri hesabı](src/TailTangent.cs) köşeden geçen ve kuyruğu hareketin hem başında hem sonunda engelin dışında tutan bir doğru arıyor. Kesirli konumla ekrana yuvarlanan konum ayrı ayrı denetleniyor. Daha küçük bir düzeltmenin kabulü için gövdenin o adımda daha fazla yol almaması ve hareketin tamamının bütün katı yüzeylerle tekrar kontrol edilmesi gerekiyor. [Temasın etkisi azalırken](src/RoomTravel.cs) artık gövde engellenmişken serbest rotanın ne kadar ilerlediği de hesaba katılıyor. Hızlı alçalışta hafif bir sürtünmeden sonra bu pay eksik kalıyordu.
 
-[İniş kontrolü](tests/FlightRecoveryChecks.cs) artık 17 ile 144 Hz arasında dokuz farklı hızda çalışıyor. Dokuzunda da iniş tamamlandı ve sonraki 24 duruşta tutuş korundu. Ayak referans noktasının en yüksek hızı 68 Hz’de 509,88’den 432,64 piksel/sn değerine, 90 Hz’de 513,67’den 438,57’ye, 144 Hz’de 537,55’ten 486,41’e indi. 500 piksel/sn sınırı bu düzene özgü. Bu sürümde 24 Hz’de belirgin sıçrama sürüyordu. Sadece temas mekaniğini değiştirdik. Uçuş kararı vermedik ve canlı oturuma dokunmadık.
+[İniş kontrolü](tests/FlightRecoveryChecks.cs) artık 17 ile 144 Hz arasında dokuz farklı hızda çalışıyor. Dokuzunda da iniş tamamlandı ve sonraki sekiz duruşta tutuş korundu. Ayak referans noktasının en yüksek hızı 68 Hz’de 509,88’den 432,64 piksel/sn değerine, 90 Hz’de 513,67’den 438,57’ye, 144 Hz’de 537,55’ten 486,41’e indi. 500 piksel/sn sınırı bu düzene özgü. Bu sürümde 24 Hz’de belirgin sıçrama sürüyordu. Sadece temas mekaniğini değiştirdik. Uçuş kararı vermedik ve canlı oturuma dokunmadık.
 
 ## Konmadan önce gözden kaçan sıçrama
 
-Ayaklar dala ulaştı ve sonraki 24 duruşta da tutuş korundu. Birkaç kare önceyse gövde 12,44 piksel yukarı çıkıp hemen 18,76 piksel aşağı inmişti. Bu iki ölçüm **aynı geçişten** geliyor. Saniyede 17 kez güncellenen [ayrı bir düzende](tests/FlightRecoveryChecks.cs) kuyruk, altı parçayla temsil edilen sabit bir komşunun başını sıyırıyor. İnişin tamamlanması ve tepe hızının 500 piksel/sn altında kalması, bu sıçramanın gözden kaçmasına yol açmıştı.
+Ayaklar dala ulaştı ve sonraki sekiz duruşta da tutuş korundu. Birkaç kare önceyse gövde 12,44 piksel yukarı çıkıp hemen 18,76 piksel aşağı inmişti. Bu iki ölçüm **aynı geçişten** geliyor. Saniyede 17 kez güncellenen [ayrı bir düzende](tests/FlightRecoveryChecks.cs) kuyruk, altı parçayla temsil edilen sabit bir komşunun başını sıyırıyor. İnişin tamamlanması ve tepe hızının 500 piksel/sn altında kalması, bu sıçramanın gözden kaçmasına yol açmıştı.
 
 [Yeni ölçüm](src/FlightBend.cs) geçiş engellense veya kuş geri dönse bile gövdeyi çevreleyen dikdörtgenin ekrandaki merkezini izliyor. Üç ardışık karede ilk ve son konumu birleştiriyoruz. Ortadaki karenin yüksekliğini, o an için doğru üzerindeki yükseklikle karşılaştırıyoruz. Aşağı yön pozitif. İkinci adımın ilk adımın ne kadarını geri aldığını da ayrıca ölçüyoruz. Hızlanarak alçalan bir gövdede yön hiç değişmeden büyük bir sapma görülebiliyor.
 

@@ -475,6 +475,12 @@ namespace Tunek
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,68,120});
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,90,144});
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{25,40,50});
+            // Same elapsed time per pair. A longer frame after a short
+            // contact can expose a reversal hidden by the other order.
+            foreach(double first in new[]{-.2,.2}){
+                ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},first);
+                ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{30,50,68},first);
+            }
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,42),LandingEdge.Wrist);
             ResidentOverflightChecks(MeasuredVisitor(dir,-8,68),LandingEdge.Wrist);
             WithdrawalChecks();
@@ -591,6 +597,8 @@ namespace Tunek
             if(alternating!=0&&(!corner||!SensoryTrace.Finite(alternating)||
                 Math.Abs(alternating)>=1||rates.Any(rate=>rate%2!=0)))
                 throw new ArgumentException("Expected paired intervals for the tail fixture");
+            if(corner)Console.WriteLine("    First interval ×{0:F2} · {1} / {2} / {3} Hz",
+                1+alternating,rates[0],rates[1],rates[2]);
             double fastestTip=0,fastestBody=0;
             int paths=0;
             double minAdvance=Double.PositiveInfinity,maxAdvance=0,peakRetraction=0;
@@ -692,7 +700,7 @@ namespace Tunek
                     if(measured!=null&&room.LegProgress(b)>=.50&&room.LegProgress(b)<FlightPath.Contact){
                         double wrist=room.WingExtension(0);
                         if(!Double.IsNaN(previousWrist))
-                            peakRetraction=Math.Max(peakRetraction,(previousWrist-wrist)*hz);
+                            peakRetraction=Math.Max(peakRetraction,(previousWrist-wrist)/interval);
                         previousWrist=wrist;
                     }
                     if(measured!=null&&Double.IsNaN(advance)&&departure.Y-foot.Y>=60){
@@ -722,7 +730,7 @@ namespace Tunek
                     if(room.Travelling||room.Abroad||b.Station!=target||b.Seed!=seed||b.Mind.Intention!=intent)
                         throw new Exception("Sabit tutuş yeni bir uçuşa veya hedefe dönüştü");
                     for(int i=1;i<=8;i++){
-                        b.Fraction=i/(double)hz;
+                        b.Fraction=(i+(i%2==0?0:alternating))/hz;
                         if((frame()-foot).Length>1e-6||room.Blocked)
                             throw new Exception("İlk destekli duruşta boş köşe yeniden engel oldu");
                     }
@@ -742,7 +750,7 @@ namespace Tunek
             }
             if(corner){
                 Check(paths==3,"Kuyruk ucu baş kenarına sürtündüğünde üç kare hızında da ilk ayak teması gerçekleşiyor");
-                Check(held==3,"Gövde kutusunun boş köşesi başa denk gelse de üç kare hızında son tutuş ve 24 destekli poz korunuyor");
+                Check(held==3,"Gövde kutusunun boş köşesi başa denk gelse de üç hızın her birinde inişten sonraki sekiz pozda tutuş korunuyor");
             }
             else if(wristEdge){
                 Console.WriteLine("    Bilek kenarı · tepe hız ayak referansı {0:F2}, kanat ucu {1:F2} px/s",fastestBody,fastestTip);
