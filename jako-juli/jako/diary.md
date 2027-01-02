@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The clue hidden in four numbers
+
+Could the observer tell which sound mattered just by knowing how strong it was? At four alternating levels, it could. We [withheld 3,840 misleading comparisons](research.md#when-strength-gives-away-the-source) while keeping a forecast of the simulated stress change. With 64 levels in random order, more experience reduced the misleading comparisons from 1,531 to 50. The observer remains separate from Jako’s decisions.
+
 ## 2 January 2027 · Remembering how strong a signal was
 
 A fading alert let the observer refine [2,089 stress forecasts](research.md#when-two-alerts-almost-coincide). Only six cases supported a closer comparison of sound patterns with word novelty. The longer memory helped estimate the size of a change, but could also hold on too long to an association that had changed. The study used simulated signals only.

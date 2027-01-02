@@ -112,6 +112,8 @@ namespace Tunek
             Array.Clear(peaks,0,peaks.Length);
             Array.Clear(peakScores,0,peakScores.Length);
             Array.Clear(details,0,details.Length);
+            Array.Clear(neighbours,0,neighbours.Length);
+            Array.Clear(residualScores,0,residualScores.Length);
             Array.Clear(detailScores,0,detailScores.Length);
         }
         // Freeze cue strength at selection. A delay between the end of

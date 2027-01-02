@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When strength gives away the source
+
+At four successive alert levels, **0.821 to 0.824**, the stronger input alternated between a sound pattern and word novelty. The [previous estimate](#when-two-alerts-almost-coincide) allowed all 3,840 comparisons even though strength alone identified the input. The [new estimate](src/StressStrength.cs) held back all 3,840. When source varied independently and predicted later stress, it retained all 3,840 comparisons. These were [synthetic sequences](tests/StressStrengthStudy.cs).
+
+**How prior experience counts.** Within each sensory channel the [observer](src/StressNeighbours.cs) searches earlier confirmed internal alerts less than 0.01 away, nearest first, including ties. In the first six effective observations each source must contribute at least half a typical weight (sum of squared weights divided by total weight). It looks for 24 effective observations overall and requires six per source with at least one unit of weight each. The effective count is total weight squared divided by the sum of squared weights. If comparison fails, past errors near this strength can still refine the body forecast, pooled across sources. The wider estimate can still use source information. The [panel](src/CareReading.cs) distinguishes missing local evidence. This session memory records neither audio nor word identities. It cannot select an action.
+
+**How much history helps?** In [16 runs](tests/StressNeighbourChecks.cs) we varied 64 levels by up to 4% of their spacing. Each row counts fine comparisons over the next 120 episodes per run. Learning continued after every confirmed outcome.
+
+| Relation and order | Earlier episodes per run | Wider neighbourhood alone | Both neighbourhoods |
+|---|---:|---:|---:|
+| Fixed by strength, cyclic | 240 | 1,920 | 1,920 |
+| Fixed by strength, cyclic | 960 | 1,920 | 0 |
+| Fixed by strength, random | 240 | 1,884 | 1,531 |
+| Fixed by strength, random | 960 | 1,853 | 50 |
+| Independent, random | 960 | 1,917 | 1,882 |
+
+The 50 remaining comparisons show what sparse exposure can hide. In the four-level example the mean squared error for the stress change from reading 4 to 5 fell from 3.118 to 3.104 in units of 10⁻⁸. With a fading alert it rose from 3.486 to 3.501. A separate calculation reproduced 492 neighbourhood histories to within 6 × 10⁻¹⁴.
+
+[Alex’s transfer tests](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the use of unfamiliar values. [African grey researchers](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured hormone metabolites in droppings. [Zebra finch recordings](https://pubmed.ncbi.nlm.nih.gov/18287545/) distinguished surprise from acoustic intensity. The thresholds and stress variable here are model choices. [Matching research](https://pubmed.ncbi.nlm.nih.gov/4005368/) explains why retaining more comparisons can weaken their interpretation.
+
 ## When two alerts almost coincide
 
 In 3,840 simulated episodes the word signal was stronger only at the middle of three alert levels, 0.821, 0.822 and 0.823. The earlier observer allowed a source comparison every time. The [finer estimate](src/StressStrength.cs) allowed **none**. Knowing the strength already identified the source. It could still predict the later change in simulated stress.

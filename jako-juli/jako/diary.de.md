@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Hinweis in vier Zahlen
+
+Reichte die Stärke aus, um die Quelle zu erkennen? Bei vier wechselnden Stufen war das möglich. Wir konnten [3.840 irreführende Vergleiche ausschließen](research.de.md#wenn-die-stärke-die-quelle-verrät) und die simulierte Stressänderung weiterhin schätzen. Bei 64 Stufen in zufälliger Reihenfolge sank die Zahl solcher Vergleiche mit zunehmender Erfahrung von 1.531 auf 50. Der Beobachter greift nicht in Jakos Entscheidungen ein.
+
 ## 2. Januar 2027 · Die Stärke eines Signals im Gedächtnis
 
 Bei einem abklingenden Signal konnte der Beobachter [2.089 Stressprognosen](research.de.md#wenn-zwei-signale-fast-gleich-stark-sind) verfeinern. Nur sechs Fälle ermöglichten einen engeren Vergleich von Klangmuster und Wortneuheit. Die längere Erinnerung half, die Größe einer Änderung zu schätzen. Manchmal hielt sie zu lange an einer früheren Beziehung fest. Alle Signale waren simuliert.

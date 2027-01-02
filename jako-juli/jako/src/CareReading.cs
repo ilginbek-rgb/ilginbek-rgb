@@ -674,8 +674,13 @@ namespace Tunek
                         last+=string.Format(Tr,"\nİşitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+
                             " · geçmiş hata (geniş aralıklar / benzer düzeylerle birlikte) {1:0.000000} / {2:0.000000}",
                             q.Adaptive,q.StartError,q.AdaptiveError);
-                        if(!detail.Source.HasValue||!detail.Source.Value.Comparable)
+                        if(detail.Candidate.HasValue&&!detail.Nearest.Mixed)
+                            last+=" · en yakın düzeylerde iki kaynağı karşılaştırmak için yeterli geçmiş yok";
+                        else if(!detail.Source.HasValue||!detail.Source.Value.Comparable)
                             last+=" · yakın şiddetlerde ses örüntüsü ile sözcük yeniliğini ayırmak için yeterli geçmiş yok";
+                        else
+                            last+=string.Format(Tr," · yakın düzeylerde etkin gözlem sayısı (ses örüntüsü / sözcük yeniliği) {0:0.0} / {1:0.0}",
+                                detail.Nearest.Patterns,detail.Nearest.Words);
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;
                         last+=string.Format(Tr,"\nİşitsel uyarılma · 4→5 stres tahmini {0:+0.000000;-0.000000;0.000000}"+

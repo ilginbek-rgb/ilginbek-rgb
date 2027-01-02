@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Stärke die Quelle verrät
+
+Bei vier aufeinanderfolgenden Signalstärken von **0,821 bis 0,824** war abwechselnd das Klangmuster oder die Neuheit eines Wortes stärker. Die [vorige Schätzung](#wenn-zwei-signale-fast-gleich-stark-sind) ließ alle 3.840 Vergleiche zu, obwohl die Stärke allein die Quelle verriet. Die [neue Schätzung](src/StressStrength.cs) ließ keinen davon zu. Variierte die Quelle unabhängig und sagte die spätere Stressänderung voraus, blieben alle 3.840 Vergleiche erhalten. Wir verwendeten [simulierte Folgen](tests/StressStrengthStudy.cs).
+
+**Wie Erfahrung zählt.** Der [Beobachter](src/StressNeighbours.cs) sucht je Sinneskanal frühere bestätigte Signale mit einem Abstand unter 0,01. Er beginnt beim kleinsten Abstand und behandelt gleiche Abstände gemeinsam. Bei den ersten sechs effektiven Beobachtungen muss jede Quelle mindestens ein halbes typisches Gewicht beitragen. Das typische Gewicht ist die Summe der Gewichtsquadrate geteilt durch das Gesamtgewicht. Der Beobachter sucht insgesamt 24 effektive Beobachtungen und verlangt je Quelle sechs mit zusammen mindestens einer Gewichtseinheit. Die effektive Anzahl ist das Quadrat des Gesamtgewichts geteilt durch die Summe der Gewichtsquadrate. Fehlt die Grundlage für den Vergleich, können frühere Fehler bei ähnlicher Stärke die Körperprognose weiterhin verfeinern. Dabei werden beide Quellen zusammengefasst. Die breitere Schätzung kann die Quelle weiterhin berücksichtigen. Die [Anzeige](src/CareReading.cs) nennt fehlende lokale Belege. Dieser Sitzungsspeicher enthält weder Tonaufnahmen noch Wortidentitäten und wählt keine Handlung aus.
+
+**Wie viel Erfahrung hilft?** In [16 Durchläufen](tests/StressNeighbourChecks.cs) schwankten 64 Stufen um bis zu 4 % ihres Abstands. Jede Zeile zählt die feineren Vergleiche in den nächsten 120 Episoden pro Durchlauf. Nach jedem bestätigten Ergebnis lernte der Beobachter weiter.
+
+| Zuordnung und Reihenfolge | Frühere Episoden je Durchlauf | Nur größeres Umfeld | Beide Bereiche |
+|---|---:|---:|---:|
+| Durch Stärke bestimmt, zyklisch | 240 | 1.920 | 1.920 |
+| Durch Stärke bestimmt, zyklisch | 960 | 1.920 | 0 |
+| Durch Stärke bestimmt, zufällig | 240 | 1.884 | 1.531 |
+| Durch Stärke bestimmt, zufällig | 960 | 1.853 | 50 |
+| Unabhängig, zufällig | 960 | 1.917 | 1.882 |
+
+Die übrigen 50 Vergleiche zeigen die Grenze bei dünner Datenlage. Bei vier Stufen sank der mittlere quadratische Fehler für die Stressänderung von Messung 4 zu 5 in Einheiten von 10⁻⁸ von 3,118 auf 3,104. Bei einem abklingenden Signal stieg er von 3,486 auf 3,501. Eine unabhängige Rechnung bestätigte 492 Auswertungen mit Abweichungen unter 6 × 10⁻¹⁴.
+
+[Alex’ Transfertests](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten Versuche mit unbekannten Werten an. Bei [Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) wurden Hormonabbauprodukte in Ausscheidungen gemessen. [Messungen an Zebrafinken](https://pubmed.ncbi.nlm.nih.gov/18287545/) unterschieden Überraschung und Schallintensität. Schwellen und Stresswert sind Modellannahmen. [Forschung zur Vergleichbarkeit](https://pubmed.ncbi.nlm.nih.gov/4005368/) zeigt, wie zusätzliche Vergleiche an Aussagekraft verlieren können.
+
 ## Wenn zwei Signale fast gleich stark sind
 
 In 3.840 simulierten Episoden überwog das Wortsignal nur bei der mittleren von drei Stufen, 0,821, 0,822 und 0,823. Der bisherige Beobachter ließ jedes Mal einen Quellenvergleich zu. Die [feinere Schätzung](src/StressStrength.cs) ließ **keinen** zu. Die Stärke allein verriet schon die Quelle. Die spätere Änderung des simulierten Stresses ließ sich weiterhin schätzen.

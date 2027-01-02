@@ -60,7 +60,9 @@ namespace Tunek
                     var f=item.Prior;
                     var mix=f.Blend.Value;
                     double a=IntervalFit(matrix,item.Row,7),b=IntervalFit(matrix,item.Row,8);
-                    error=Math.Max(error,Math.Max(Math.Abs(a-f.Body),Math.Abs(b-f.Source.Value.WithCue)));
+                    // The matrix tests the proposed coefficient before
+                    // the separate overlap check decides whether to use it.
+                    error=Math.Max(error,Math.Max(Math.Abs(a-f.Body),Math.Abs(b-f.Candidate.Value.WithCue)));
                     double share=Life.Unit((cross+.5e-12*total)/(power+1e-12*total));
                     if(!mix.Comparable||Math.Abs(mix.Share-share)>1e-8||mix.Start!=frozen.Value.Blend.Value.Adaptive||
                         !NearToe(mix.Adaptive,mix.Start+share*(f.Local-mix.Start))||
@@ -114,7 +116,7 @@ namespace Tunek
         }
 
         static void StressStrengthChecks(){
-            StrengthReference();StrengthLimits();StrengthStudy();
+            StrengthReference();StrengthLimits();StrengthStudy();StressNeighbourChecks();
         }
     }
 }

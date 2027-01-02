@@ -52,6 +52,12 @@ namespace Tunek
                         var d=q.Detail.Value;
                         local++;current=d.Local;
                         if(d.Source.HasValue)mixed++;
+                        if(i==train+test-1){
+                            string report=CareReading.CourseReport(m,8*i+5.25);
+                            if(four&&!report.Contains("en yakın düzeylerde")||
+                                pattern==StrengthPattern.BySource&&!report.Contains("etkin gözlem sayısı"))
+                                throw new Exception("Displayed comparison does not match local support");
+                        }
                         if(d.Blend.HasValue&&d.Blend.Value.Comparable){
                             matched++;next=d.Blend.Value.Adaptive;
                             if(d.Blend.Value.Start!=old)throw new Exception("Unpaired strength baseline");
@@ -81,8 +87,8 @@ namespace Tunek
                 Check(matched>n/2&&fastMatches<n/10&&mixed<matched/10&&combined<prior,
                     "Farklı sürelerde sönen uyarılmada düzeyi öğrenebilmek ses kaynaklarını ayırmaya yetmiyor");
             else if(pattern==StrengthPattern.Alternating)
-                Check(broad==n&&matched==n&&combined<prior,
-                    "Dört yakın düzey sırayla değiştiğinde tahmin başarısı tek başına kaynakları ayırmayı kanıtlamıyor");
+                Check(broad==n&&matched==n&&mixed==0&&combined<prior,
+                    "Dört yakın düzey sırayla değiştiğinde kaynakları ayırmadan da tahmin iyileşebiliyor");
             else if(pattern==StrengthPattern.Noise)
                 Check(Math.Abs(combined-prior)<.05*prior,"Bağımsız sonuçlarda ortalama hatadaki fark küçük kalıyor");
             else Check(mixed>.9*n&&combined<prior&&wins>24,

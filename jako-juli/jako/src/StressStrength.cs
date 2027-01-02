@@ -23,8 +23,12 @@ namespace Tunek
 
         internal struct DetailForecast {
             internal double Body;
-            internal Forecast? Source,Blend;
-            internal double Local {get{return Source.HasValue?Source.Value.Adaptive:Body;}}
+            internal Forecast? Candidate,Correction,Blend;
+            internal StrengthSupport Nearest;
+            internal Forecast? Source {get{return Nearest.Mixed?Candidate:null;}}
+            internal double Local {
+                get{return Source.HasValue?Source.Value.Adaptive:Correction.HasValue?Correction.Value.Adaptive:Body;}
+            }
         }
         // Spacing is a tenth of the old width. Retain the same fraction
         // of a local trace over ten times as many confirmed alerts.
@@ -38,6 +42,7 @@ namespace Tunek
         }
         readonly SignalFit[] details=new SignalFit[SensoryCircuit.Channels];
         readonly Errors[] detailScores=new Errors[SensoryCircuit.Channels];
+        readonly Errors[] residualScores=new Errors[SensoryCircuit.Channels];
 
         static Forecast MixPeaks(Errors e,double start,double next){
             bool ready=Ready(e.Mass,e.Squares);
@@ -71,21 +76,35 @@ namespace Tunek
             // without a source comparison contributes only its baseline.
             if(coverage<.5)return null;
             var result=new DetailForecast{Body=body/coverage};
+            // A nonlinear ordering of peaks can identify the source
+            // even after the curved fit. Check the nearest exposures
+            // before crediting or validating a source correction.
+            result.Nearest=neighbours[cue].Read(signalPeak);
             if(mixed>=.5&&broad.Source.HasValue){
                 source.Start=result.Body;
                 source.WithCue=BoundChange(result.Body+extra/coverage);
                 source.Adaptive=source.Start+source.Share*(source.WithCue-source.Start);
-                result.Source=source;
+                result.Candidate=source;
             }
+            // Strength may remain informative when the source cannot be
+            // isolated. Validate that correction on its own earlier errors.
+            if(!result.Source.HasValue&&result.Nearest.Bias.HasValue)
+                result.Correction=MixPeaks(residualScores[cue],result.Body,BoundChange(result.Body+result.Nearest.Bias.Value));
             if(broad.Blend.HasValue&&broad.Blend.Value.Comparable)
                 result.Blend=MixPeaks(detailScores[cue],broad.Blend.Value.Adaptive,result.Local);
             return result;
         }
 
         void ConfirmDetail(double change){
-            var frozen=PendingPeak.GetValueOrDefault().Detail.GetValueOrDefault();
+            var detail=PendingPeak.GetValueOrDefault().Detail;
+            var frozen=detail.GetValueOrDefault();
             detailScores[cue].Add(frozen.Blend,change,weight);
-            if(details[cue]==null)details[cue]=new SignalFit(StrengthSites.Count,detailKeep);
+            residualScores[cue].Add(frozen.Correction,change,weight);
+            if(details[cue]==null){
+                details[cue]=new SignalFit(StrengthSites.Count,detailKeep);
+                neighbours[cue]=new StrengthNeighbours(detailKeep);
+            }
+            neighbours[cue].Record(signalPeak,signedRise<0,weight,detail.HasValue?(double?)(change-frozen.Body):null);
             var at=new StrengthSites(signalPeak);
             details[cue].Add(at.Lower,initial,firstChange,signedRise,change,weight,frozen.Source,
                 at.UpperWeight,signalPeak);

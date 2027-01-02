@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sinyalin gücü kaynağı ele verdiğinde
+
+**0,821 ile 0,824** arasındaki dört ardışık düzeyde bir ses örüntüsü, bir sözcük yeniliği daha baskındı. Sinyalin gücü tek başına kaynağı ele verdiği hâlde [önceki hesap](#yakın-güçte-iki-sinyal) 3.840 karşılaştırmanın tümüne izin verdi. [Yeni hesap](src/StressStrength.cs) bu koşulda hiçbirine izin vermedi. Kaynak sinyal gücünden bağımsız değişip sonraki stresi öngördüğünde 3.840 karşılaştırmanın tamamı korundu. [Yapay sinyaller](tests/StressStrengthStudy.cs) kullandık.
+
+**Deneyimin ağırlığı.** [Gözlemci](src/StressNeighbours.cs) her duyu kanalında daha önce doğrulanmış, güç farkı 0,01’den küçük sinyalleri en yakından başlayarak tarıyor. Eşit uzaklıktakileri birlikte sayıyor. İlk altı etkin gözlemde iki kaynağın da en az yarım tipik ağırlıkla temsil edilmesi gerekiyor. Tipik ağırlık, ağırlık kareleri toplamının toplam ağırlığa bölünmesiyle bulunuyor. Gözlemci toplamda 24 etkin gözlem arıyor. Her kaynak için en az altı etkin gözlem ve en az bir birim toplam ağırlık gerekiyor. Etkin sayı, toplam ağırlığın karesinin ağırlık kareleri toplamına oranı. Karşılaştırma yapılamadığında benzer güçteki eski tahmin hataları iki kaynak birlikte ele alınarak beden tahminini düzeltebiliyor. Geniş aralıklı tahmin hâlâ kaynak bilgisi kullanabiliyor. [Panel](src/CareReading.cs) yakın düzeylerde veri eksikliğini gösteriyor. Bu oturum belleği ses kaydı veya sözcük kimliği tutmuyor, eylem seçmiyor.
+
+**Ne kadar deneyim işe yaradı?** [16 tekrarda](tests/StressNeighbourChecks.cs) 64 düzeye aralarındaki mesafenin en fazla %4’ü kadar sapma ekledik. Her satır, tekrar başına sonraki 120 karşılaşmada yapılabilen dar kapsamlı karşılaştırmaları gösteriyor. Her doğrulanmış sonuçtan sonra öğrenme sürdü.
+
+| İlişki ve sıra | Tekrar başına önceki karşılaşma | Yalnız geniş çevre | İki çevre birlikte |
+|---|---:|---:|---:|
+| Kaynağı güç belirliyor, sıralı | 240 | 1.920 | 1.920 |
+| Kaynağı güç belirliyor, sıralı | 960 | 1.920 | 0 |
+| Kaynağı güç belirliyor, rastgele | 240 | 1.884 | 1.531 |
+| Kaynağı güç belirliyor, rastgele | 960 | 1.853 | 50 |
+| Bağımsız, rastgele | 960 | 1.917 | 1.882 |
+
+Kalan 50 karşılaştırma seyrek deneyimin sınırını gösteriyor. Dört düzeyli örnekte dördüncü ölçümden beşinciye stres değişimi için ortalama karesel hata 10⁻⁸ biriminde 3,118’den 3,104’e indi. Sönen sinyalde 3,486’dan 3,501’e çıktı. Bağımsız hesap 492 karşılaştırmada 6 × 10⁻¹⁴’ten küçük fark verdi.
+
+[Alex’in öğrenileni yeni örneklere aktarma çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) daha önce karşılaşılmamış değerleri kullanmamıza ilham verdi. [Afrika grilerinde](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki hormon metabolitleri ölçüldü. [Zebra ispinozlarındaki kayıtlar](https://pubmed.ncbi.nlm.nih.gov/18287545/) beklenmedik oluş ile ses şiddetini ayırdı. Buradaki eşikler ve stres değişkeni model varsayımları. [Eşleştirme araştırması](https://pubmed.ncbi.nlm.nih.gov/4005368/) daha çok karşılaştırma yapmanın sonuçları yorumlamayı neden zorlaştırabildiğini açıklıyor.
+
 ## Yakın güçte iki sinyal
 
 3.840 yapay olayda sözcük sinyali yalnızca 0,821, 0,822 ve 0,823 düzeylerinin ortasında daha güçlüydü. Önceki gözlemci her olayda kaynakları karşılaştırabildiğini varsayıyordu. [Daha dar aralıklı hesap](src/StressStrength.cs) bu olayların **hiçbirinde** kaynak ayrımına yeterli kanıt bulmadı. Düzeyi bilmek kaynağı zaten ele veriyordu. Simülasyonda stresin sonraki değişimini yine de tahmin edebildi.

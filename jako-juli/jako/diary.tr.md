@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dört sayının sakladığı ipucu
+
+Gözlemci yalnızca sinyalin gücüne bakarak kaynağı ayırt edebilir mi? Sırayla değişen dört düzeyde bu mümkündü. [Yanıltıcı 3.840 karşılaştırmayı dışarıda bıraktık](research.tr.md#sinyalin-gücü-kaynağı-ele-verdiğinde) ve simülasyondaki stres değişimini tahmin etmeyi sürdürdük. Rastgele sırayla gelen 64 düzeyde deneyim arttıkça bu tür karşılaştırmalar 1.531’den 50’ye düştü. Gözlemci Jako’nun kararlarına karışmıyor.
+
 ## 2 Ocak 2027 · Sinyalin gücünü hatırlamak
 
 Sönen bir sinyalde gözlemci [2.089 stres tahminini](research.tr.md#yakın-güçte-iki-sinyal) daha dar aralıklardaki geçmişle birleştirebildi. Yalnızca altısında ses örüntüsüyle sözcük yeniliğini yakından karşılaştıracak veri vardı. Uzun bellek değişimin büyüklüğünü tahmin etmeye yardımcı oldu. Bazen de eski ilişkiyi gereğinden uzun süre korudu. Çalışmada yalnızca yapay sinyaller kullandık.
