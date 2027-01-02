@@ -635,8 +635,10 @@ namespace Tunek
             var mix=r.Before.Mix.GetValueOrDefault();
             if(mix.Comparable)line+=string.Format(Tr,
                 "\nYük dağılımını da hesaba katan tahmin {0:0.000} · dağılımın ağırlığı %{1:0}"+
-                "\nAynı örneklerde geçmiş hata · dağılım hariç {2:0.000} · dahil {3:0.000}",
-                mix.Combined,100*mix.Share,mix.BaseError,mix.CombinedError);
+                "\nYakın deneyimlerle tahmin {4:0.000} · yakın deneyimlerin payı %{5:0}"+
+                "\nAynı örneklerde geçmiş hata · dağılım hariç {2:0.000} · dahil {3:0.000} · yakın deneyimlerle {6:0.000}",
+                mix.Combined,100*mix.Share,mix.BaseError,mix.CombinedError,
+                mix.Revised,100*mix.RecentShare,mix.RevisedError);
             return line;
         }
         static string LeadingDrive(int? index){

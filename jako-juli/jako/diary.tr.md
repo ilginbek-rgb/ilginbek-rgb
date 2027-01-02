@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Başka bir ipucundan öğrenmek
+
+Rahatlamayı farklı bir ihtiyaç çifti haber vermeye başladığında [yeni tahmin](research.tr.md#belirleyici-ipucu-değişince) tam ağırlıklı 64 yapay geçmişin 63’ünde daha iyi sonuç verdi. Kazanç ilk 64 karşılaşmada yoğunlaştı. İlişki sabitken ek tahmin bazen hatayı biraz artırdı.
+
 ## 2 Ocak 2027 · Ulaşılamayan eşik
 
 Eskiden her gözlemin ağırlığı 0,1 olunca [karşılaştırma eşiğine](research.tr.md#zayıf-ipuçları-birikince) hiç ulaşılamıyordu. Şimdi zayıf ipuçları birikebiliyor. İlişki sabitken tahminler iyileşti. Tersine döndüğünde eski deneyimlerin etkisi daha uzun sürdü.

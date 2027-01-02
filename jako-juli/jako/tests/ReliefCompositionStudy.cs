@@ -97,6 +97,7 @@ namespace Tunek
         // Mirroring the split preserves total load and previous relief.
         static void FirstCombination(){
             int n=0,supported=0,closer=0,ordered=0;
+            int ranked=0;double revised=0;
             double prior=0,mixed=0,reverse=0;
             for(int run=0;run<192;run++){
                 var a=new ReliefHistory();var b=new ReliefHistory();
@@ -125,13 +126,16 @@ namespace Tunek
                     var firstFit=a.Pending.Value;var secondFit=b.Pending.Value;
                     double old=firstFit.Expected.Adaptive;
                     if(!NearToe(old,secondFit.Expected.Adaptive))throw new Exception("Different initial totals");
-                    double x=old,y=old;
+                    double x=old,y=old,left=old,right=old;
                     if(firstFit.Mix.GetValueOrDefault().Comparable&&secondFit.Mix.GetValueOrDefault().Comparable){
                         supported++;x=firstFit.Mix.Value.Combined;y=secondFit.Mix.Value.Combined;
+                        left=firstFit.Mix.Value.Revised;right=secondFit.Mix.Value.Revised;
                     }
                     double u=Math.Tanh(baseLine+contrast),v=Math.Tanh(baseLine-contrast);
                     double p=.5*(Math.Pow(u-old,2)+Math.Pow(v-old,2));
                     double q=.5*(Math.Pow(u-x,2)+Math.Pow(v-y,2));
+                    revised+=.5*(Math.Pow(u-left,2)+Math.Pow(v-right,2));
+                    if((left-right)*(u-v)>0)ranked++;
                     prior+=p;mixed+=q;reverse+=.5*(Math.Pow(v-x,2)+Math.Pow(u-y,2));
                     if(q<p)closer++;
                     if((x-y)*(u-v)>0)ordered++;
@@ -140,7 +144,9 @@ namespace Tunek
             }
             Console.WriteLine("    Profile first {0} supported {1} closer {2} ordered {3} base {4:F7} blend {5:F7} reversed {6:F7}",
                 n,supported,closer,ordered,prior/n,mixed/n,reverse/n);
-            Check(n==192&&supported>160&&closer>n/2&&ordered>n/2&&mixed<prior&&reverse>prior,
+            Console.WriteLine("    Recent novel {0} ranked {1} prior {2:F8} revised {3:F8}",n,ranked,mixed/n,revised/n);
+            Check(n==192&&supported>160&&closer>n/2&&ordered>n/2&&mixed<prior&&reverse>prior&&
+                ranked>n/2&&revised<prior,
                 "Yeni iki bileşen birlikte ilk kez görülürken tahminler farklılaşabiliyor. Sonuç ilişkisi ters çevrilince bu bilgi yanıltıyor");
         }
         static void ReliefCompositionStudy(){

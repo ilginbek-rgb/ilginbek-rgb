@@ -14,6 +14,39 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Belirleyici ipucu değişince
+
+Modelde açlık susuzluktan baskınken aynı sesin ardından daha fazla rahatlama geliyordu. Peki ya sonra yorgunluk ve uyku ihtiyacı daha iyi ipucu verirse? Bu yapay örnekte **sonucu haber veren ihtiyaç çiftini** değiştirdik. Sinyali işleyen modele değişimin zamanını veya yeni çiftin hangisi olduğunu söylemedik.
+
+![Değişimden sonraki altı grupta 32’şer tahmin var. Kanıt zayıfken yeşil çubuklar sonradan kısalıyor. Tam ağırlıkta önce kısalıp son dört grupta çok az uzuyor.](relief-switch.svg)
+
+**[Değişim nasıl okunur?](tests/ReliefResidualChecks.cs)**
+
+Mavi A [önceki tahmin](#zayıf-ipuçları-birikince). Yeşil B yakın geçmişteki hatalardan da yararlanabiliyor. Çubuklar ortalama karesel hatanın 1.000 ile çarpılmış değerini gösteriyor. Kısa çubuk daha düşük hata demek. Her grup 64 geçmişin her birinde 32 sonucu kapsıyor. Değişimden önceki karşılaşma sayısını 260 ile 380 arasında değiştirdik.
+
+Ağırlık 0,1 iken ilk 32 tahminin ortalama hatası aynı kaldı. Son 32 tahminde hata 0,008095’ten 0,005126’ya düştü. Tam ağırlıkta yarar erken ortaya çıktı ve sonra kayboldu. 192 sonuç birlikte değerlendirildiğinde B, düşük ağırlıkta **64 dizinin 64’ünde**, tam ağırlıkta **64 dizinin 63’ünde** hatayı azalttı. Yalnızca 48 zayıf gözlemden sonra eski çift tekrar önem kazandığında iki hata virgülden sonra sekiz basamağa kadar aynıydı.
+
+**[Aynı ipucunun anlamı tersine dönünce](tests/ReliefCreditChecks.cs)**
+
+Önceki karşılaştırmayı 4791356 ve 9270441 başlangıç değerleriyle yeniden yaptık. Her satır 128 yapay geçmişin ortalaması. Her birinde önce 320 sonuç, ardından 192 tahmin var. İlişkinin tersine döndüğü satırların her birinde B, 128 dizinin tamamında ortalama karesel hatayı düşürdü. Tam ağırlıkta ilişki sabit kaldığında veya baştan ilişki olmadığında hata biraz yükseldi.
+
+| İlişki | Önceki → sonraki ağırlık | A | B |
+|---|---:|---:|---:|
+| Tersine döndü | 0,1 → 0,1 | 0,012535 | 0,009583 |
+| Tersine döndü | 0,1 → 1 | 0,006808 | 0,006081 |
+| Tersine döndü | 1 → 0,1 | 0,012464 | 0,010010 |
+| Tersine döndü | 1 → 1 | 0,007073 | 0,006205 |
+| Sabit | 1 → 1 | 0,005260 | 0,005268 |
+| İlişkisiz | 1 → 1 | 0,004130 | 0,004138 |
+
+**[Yakın deneyimler nasıl ağırlık kazanıyor?](src/ReliefComposition.cs)**
+
+Her duyu kanalı [altı ek katsayı](src/ReliefResidual.cs) tutuyor. Bunlar, ihtiyaç dağılımının toplam yük ve önceki rahatlamayla açıklanamayan kısmından öğreniyor. İki tahmin de sonuç görülmeden kesinleşiyor. Hızlı tahminin payı, önceki karşılaştırmalardaki hatayı ve bu payı artırmanın maliyetini birlikte en aza indirecek şekilde hesaplanıyor. Gürültüden kaynaklanan değişimleri sınırlamak için ön çalışmada maliyet katsayısını üç seçtik. Pay sıfıra kadar inebiliyor. [Panel](src/CareReading.cs) yalnızca gözlem amaçlı. Açık oturuma, kayıtlı belleğe ve kararlara dokunulmadı.
+
+Sabit bir güncellemeyi 37 parçaya bölünce katsayılar arasındaki fark 7 × 10⁻¹⁵’in altında kaldı. Bağımsız sayısal hesapla yapılan 768 karşılaştırmada fark 7 × 10⁻⁹’u aşmadı. [Yeni bileşimlerde](tests/ReliefCompositionStudy.cs) doğru sıralama sayısı 192 çiftin 190’ında kaldı.
+
+[Alex’in yeni çiftlerle yaptığı karşılaştırmalar](https://pubmed.ncbi.nlm.nih.gov/16812572/) aktarım çalışmasına esin verdi. [Güvercin araştırmasında](https://pubmed.ncbi.nlm.nih.gov/26886221/) pekiştirme koşullarının değiştiği zaman incelendi. [Maymunların beyin kabuğundaki ölçümlerde](https://www.nature.com/articles/nn.2752) geçmiş ödüllerin farklı zaman ölçeklerinde iz bıraktığı görüldü. Buradaki denklemler ve hızlar birer mühendislik tercihi. Bu çalışmalar Afrika grilerinin rahatlamayı nasıl yaşadığını göstermiyor.
+
 ## Zayıf ipuçları birikince
 
 Aynı sesin ardından yalnızca belli bir ihtiyaç güçlüyken rahatlama görülebilir. Model çok sayıda zayıf ipucuyla bu ilişkiyi öğrenebilir mi? Eskiden her sonucun ağırlığı 0,1 olduğunda [altı ihtiyacın dağılımını karşılaştırmak](src/ReliefComposition.cs) için gereken eşiğe **hiçbir zaman ulaşılamıyordu**.

@@ -8,6 +8,8 @@ namespace Tunek
     {
         sealed class ProfileEvent {
             internal double[] Parts;
+            internal double[] Residual;
+            internal double Amplitude;
             internal double Previous,Measured,Weight,End;
             internal ReliefHistory.MixForecast? Frozen;
         }
@@ -38,6 +40,8 @@ namespace Tunek
                     for(int i=0;i<=n;i++)a[i,j]-=a[i,k]*(product/norm);
                 }
             }
+            current.Residual=new double[6];
+            for(int j=0;j<6;j++)current.Residual[j]=a[n,6+j];
             var p=new double[6,6];var coefficients=new double[6];var u=new double[6];
             for(int i=0;i<6;i++)p[i,i]=10000;
             for(int t=0;t<n;t++){
@@ -148,7 +152,14 @@ namespace Tunek
                 var swapped=mirror.Pending.GetValueOrDefault().Mix;
                 if(e.Frozen.HasValue!=swapped.HasValue)throw new Exception("Changed support under relabelling");
                 if(e.Frozen.HasValue){
+                    var m=e.Frozen.Value;
+                    if(!(m.RecentShare>=0&&m.RecentShare<=1)||!m.Comparable&&m.RecentShare!=0||
+                        !(m.Revised>=Math.Min(m.Combined,m.Recent)-1e-14&&
+                          m.Revised<=Math.Max(m.Combined,m.Recent)+1e-14))
+                        throw new Exception("Invalid weight for recent evidence");
                     worst=Math.Max(worst,ProfileReference(log,e,history.Pending.Value.Expected.Adaptive));
+                    worst=Math.Max(worst,RecentReference(log,e));
+                    worst=Math.Max(worst,Math.Abs(e.Frozen.Value.Revised-swapped.Value.Revised));
                     worst=Math.Max(worst,Math.Abs(e.Frozen.Value.Combined-swapped.Value.Combined));
                     comparisons++;
                     if(e.Frozen.Value.Comparable)scored++;
@@ -158,6 +169,7 @@ namespace Tunek
                     throw new Exception("Updated a frozen comparison");
                 var text=CareReading.ReliefLine(history.Latest,t+2);
                 if(text.Contains("dağılımın ağırlığı")!=e.Frozen.GetValueOrDefault().Comparable||
+                    text.Contains("Yakın deneyimlerle tahmin")!=e.Frozen.GetValueOrDefault().Comparable||
                     text!=CareReading.ReliefLine(history.Latest,t+2)||
                     CareReading.ReliefLine(history.Latest,t+8).Length!=0)
                     throw new Exception("Mix display not tied to a confirmed reading");

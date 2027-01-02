@@ -14,6 +14,39 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein anderer Hinweis zählt
+
+Auf ein Geräusch folgte im Modell mehr Entlastung, wenn der Hunger den Durst überwog. Was passiert, wenn stattdessen Müdigkeit und Schlafdruck aussagekräftiger werden? In diesem künstlichen Beispiel wechselte **das informative Paar von Bedürfnissen**. Die Prognose erhielt weder den Zeitpunkt noch die Identität des neuen Paares.
+
+![Sechs Gruppen mit je 32 Prognosen nach dem Wechsel. Bei geringem Gewicht werden die grünen Balken erst später kürzer. Bei vollem Gewicht sind sie zuerst kürzer und in den letzten vier Gruppen geringfügig länger.](relief-switch.svg)
+
+**[Den Wechsel ablesen](tests/ReliefResidualChecks.cs)**
+
+A (blau) ist die [bisherige Schätzung](#wenn-kleine-beiträge-sich-summieren). B (grün) kann zusätzlich aus jüngeren Fehlern lernen. Die Balken zeigen mittlere quadratische Fehler, multipliziert mit 1.000. Kleinere Werte sind besser. Jede Gruppe umfasst 32 Ergebnisse aus jedem von 64 Verläufen. Der Wechsel erfolgte nach 260 bis 380 Begegnungen.
+
+Bei Gewicht 0,1 war der mittlere Fehler der ersten 32 Prognosen gleich. Über die letzten 32 sank er von 0,008095 auf 0,005126. Bei vollem Gewicht kam der Vorteil früh und klang wieder ab. Über alle 192 Ergebnisse verbesserte B die Prognose in **64 von 64** Verläufen bei geringem und **63 von 64** bei vollem Gewicht. Wurde schon nach 48 schwachen Beobachtungen wieder das alte Paar wichtig, stimmten die Fehler auf acht Nachkommastellen überein.
+
+**[Wenn derselbe Hinweis das Vorzeichen wechselt](tests/ReliefCreditChecks.cs)**
+
+Wir wiederholten die frühere Umkehraufgabe mit zwei neuen Startwerten, 4791356 und 9270441. Jede Zeile mittelt über 128 Verläufe mit je 320 anfänglichen Ergebnissen und 192 anschließenden Prognosen. Bei jeder Umkehr verringerte B den mittleren quadratischen Fehler in allen 128 Verläufen der jeweiligen Zeile. Bei vollem Gewicht stieg der Fehler leicht, wenn der Zusammenhang stabil blieb oder fehlte.
+
+| Zusammenhang | Gewicht vorher → nachher | A | B |
+|---|---:|---:|---:|
+| Umkehr | 0,1 → 0,1 | 0,012535 | 0,009583 |
+| Umkehr | 0,1 → 1 | 0,006808 | 0,006081 |
+| Umkehr | 1 → 0,1 | 0,012464 | 0,010010 |
+| Umkehr | 1 → 1 | 0,007073 | 0,006205 |
+| Stabil | 1 → 1 | 0,005260 | 0,005268 |
+| Keiner | 1 → 1 | 0,004130 | 0,004138 |
+
+**[Wie neue Erfahrungen Gewicht erhalten](src/ReliefComposition.cs)**
+
+Jeder Sinneskanal speichert [sechs zusätzliche Koeffizienten](src/ReliefResidual.cs). Sie lernen aus dem Teil der Verteilung, der nach Berücksichtigung der Gesamtlast und der vorigen Entlastung übrig bleibt. Beide Prognosen stehen vor der Messung fest. Das Gewicht der schnelleren Schätzung minimiert den bisherigen paarweisen Fehler mit einem Zuschlag für ihren Einsatz. Den Faktor drei wählten wir in Vorversuchen, um Schwankungen durch Rauschen zu begrenzen. Das Gewicht kann auf null sinken. Die [Anzeige](src/CareReading.cs) dient nur der Beobachtung. Laufende Sitzung, gespeichertes Gedächtnis und Entscheidungen blieben unverändert.
+
+Die Aufteilung eines festen Lernschritts in 37 Teile veränderte die Koeffizienten um weniger als 7 × 10⁻¹⁵. Eine unabhängige numerische Integration stimmte in 768 Vergleichen bis auf 7 × 10⁻⁹ überein. Bei den [neuen Kombinationen](tests/ReliefCompositionStudy.cs) blieb die Trefferzahl bei 190 von 192 Paaren.
+
+[Alex’ Vergleich unbekannter Paare](https://pubmed.ncbi.nlm.nih.gov/16812572/) gab den Anstoß zur Übertragungsprüfung. [Versuche mit Tauben](https://pubmed.ncbi.nlm.nih.gov/26886221/) untersuchten den Zeitpunkt wechselnder Verstärkung. [Messungen im Kortex von Affen](https://www.nature.com/articles/nn.2752) ergaben verschiedene Zeitskalen für frühere Belohnungen. Die Gleichungen und Raten sind technische Festlegungen. Wie sich Entlastung bei Graupapageien entwickelt, bleibt offen.
+
 ## Wenn kleine Beiträge sich summieren
 
 Vielleicht folgt auf dasselbe Geräusch nur dann Entlastung, wenn ein bestimmtes Bedürfnis besonders stark ist. Kann das Modell diesen Zusammenhang aus vielen schwachen Hinweisen lernen? Hatte jedes Ergebnis das Gewicht 0,1, erreichte der [Vergleich der sechs Bedürfnisse](src/ReliefComposition.cs) bisher **nie** das erforderliche Mindestgewicht, auch bei beliebig vielen aussagekräftigen Beispielen.

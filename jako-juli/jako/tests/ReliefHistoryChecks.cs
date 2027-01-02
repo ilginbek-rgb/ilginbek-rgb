@@ -214,7 +214,8 @@ namespace Tunek
                     throw new Exception("Relief panel clock");
                 if(varySplit){
                     var mix=item.Before.Mix.GetValueOrDefault();
-                    if(mix.Comparable)comparison+=mix.CombinedError+mix.Share;
+                    if(mix.Comparable)comparison+=mix.CombinedError+mix.Share+
+                        mix.RevisedError+mix.RecentShare+Math.Abs(mix.Revised);
                 }else comparison+=item.Before.PriorErrors.Both;
             }
             if(!c.Valid()||c.Affect.Episodes!=episodes||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=action||

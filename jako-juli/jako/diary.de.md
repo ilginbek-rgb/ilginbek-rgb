@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein anderer Hinweis
+
+Als ein anderes Paar von Bedürfnissen die Entlastung vorhersagte, verbesserte sich die [neue Schätzung](research.de.md#wenn-ein-anderer-hinweis-zählt) bei vollem Gewicht in 63 von 64 künstlichen Verläufen. Der Vorteil lag vor allem in den ersten beiden Gruppen von je 32 Begegnungen. Bei stabilen Verläufen fiel die Schätzung manchmal etwas schlechter aus.
+
 ## 2. Januar 2027 · Eine unerreichbare Schwelle
 
 Selbst beliebig viele Beobachtungen mit Gewicht 0,1 reichten bisher für den [Vergleich](research.de.md#wenn-kleine-beiträge-sich-summieren) nicht aus. Jetzt können sie sich summieren. Bei stabilen Zusammenhängen wurden die Prognosen genauer. Nach einer Umkehr wirkten alte Erfahrungen länger nach.

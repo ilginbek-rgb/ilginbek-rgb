@@ -65,11 +65,13 @@ namespace Tunek
         static void CreditSeries(int seed,int pattern,double initial,double later){
             const int runs=64,train=320,test=192;
             double plain=0,mixed=0,early=0,late=0,share=0;
+            double revised=0,first=0,last=0,recentShare=0;
+            int improved=0,worse=0;
             int comparable=0,available=0,wins=0;
             for(int run=0;run<runs;run++){
                 var h=new ReliefHistory();
                 var rng=new Random(seed+run);
-                double improvement=0;
+                double improvement=0,change=0;
                 for(int i=0;i<train+test;i++){
                     double level=.28+.18*rng.NextDouble(),x=.15*(2*rng.NextDouble()-1);
                     double[] drives={Math.Sqrt(level+x),Math.Sqrt(level-x),.5,.4,.7,.5};
@@ -82,25 +84,37 @@ namespace Tunek
                     h.Observe(t+2,raw,after?later:initial);
                     if(!after)continue;
                     var p=before.Value;
-                    double a=p.Expected.Adaptive,b=a;
+                    double a=p.Expected.Adaptive,b=a,c=a;
                     if(p.Mix.HasValue){
                         var m=p.Mix.Value;
                         a=m.Baseline;b=m.Combined;share+=m.Share;
+                        c=m.Revised;recentShare+=m.RecentShare;
                         if(m.Comparable)comparable++;
                         if(m.Share>0)available++;
                     }
                     double y=Math.Tanh(raw);
                     double loss=(b-y)*(b-y),prior=(a-y)*(a-y);
                     mixed+=loss;plain+=prior;improvement+=prior-loss;
-                    if(i<train+32)early+=loss;
-                    if(i>=train+test-32)late+=loss;
+                    double updated=(c-y)*(c-y);
+                    revised+=updated;change+=loss-updated;
+                    if(i<train+32){early+=loss;first+=updated;}
+                    if(i>=train+test-32){late+=loss;last+=updated;}
                 }
                 if(improvement>1e-10)wins++;
+                if(change>1e-10)improved++;
+                if(change< -1e-10)worse++;
             }
             int n=runs*test;
+            Console.WriteLine("    Recent {0} sign {1} {2}/{3} prior {4:F8} revised {5:F8} early {6:F8}/{7:F8} late {8:F8}/{9:F8} share {10:F6} wins {11} worse {12}",
+                seed,pattern,initial,later,mixed/n,revised/n,early/(32*runs),first/(32*runs),
+                late/(32*runs),last/(32*runs),recentShare/n,improved,worse);
             Console.WriteLine("    Credit run {0} sign {1} {2}/{3} n {4} supported {5} active {6} base {7:F7} blend {8:F7} early {9:F7} late {10:F7} mean {11:F5} wins {12}",
                 seed,pattern,initial,later,n,comparable,available,plain/n,mixed/n,early/(32*runs),late/(32*runs),share/n,wins);
             if(comparable<n*.95||!(mixed>=0&&plain>=0))throw new Exception("Missing weighted forecasts");
+            if(pattern<0)Check(revised<mixed&&improved>runs/2&&last<first,
+                "İlişki değişince son deneyimleri de kullanan tahmin daha çok dizide daha az hata yapıyor");
+            else Check(recentShare/n<.05&&revised<mixed*1.02,
+                "Sabit veya ilgisiz bir örüntüde hızlı tahminin katkısı sınırlı kalıyor");
             if(pattern==1)Check(wins>=60&&mixed<plain*.6,
                 "Düşük ağırlıklı tutarlı deneyimler zamanla yük dağılımını tahmine katıyor");
             else if(pattern==0)Check(share/n<.05&&mixed<plain*1.01,
@@ -113,6 +127,16 @@ namespace Tunek
         static void CreditStudy(){
             foreach(int seed in new[]{2011703,6298540,7842169}){
                 foreach(int pattern in new[]{1,-1,0})CreditSeries(seed,pattern,.1,.1);
+                CreditSeries(seed,-1,.1,1);
+                CreditSeries(seed,-1,1,.1);
+            }
+            // Separate from the pilot histories. Include stable and
+            // unrelated outcomes at full as well as fractional credit.
+            foreach(int seed in new[]{4791356,9270441}){
+                foreach(int pattern in new[]{1,-1,0}){
+                    CreditSeries(seed,pattern,.1,.1);
+                    CreditSeries(seed,pattern,1,1);
+                }
                 CreditSeries(seed,-1,.1,1);
                 CreditSeries(seed,-1,1,.1);
             }

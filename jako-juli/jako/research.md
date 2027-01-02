@@ -14,6 +14,39 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the useful clue changes
+
+A sound used to predict more relief when hunger outweighed thirst. What if fatigue and sleep pressure become more informative instead? In this synthetic example we changed **which pair of needs carried information**. The forecast received neither the switch time nor the identity of the new pair.
+
+![Six consecutive groups of 32 forecasts after the switch. With weak evidence the green bars become shorter later. With full credit they are shorter at first and slightly taller in the final four groups.](relief-switch.svg)
+
+**[Reading the change](tests/ReliefResidualChecks.cs)**
+
+A (blue) is the [earlier estimate](#when-small-observations-add-up). B (green) can also use recent errors. Lower bars mean smaller mean squared errors, multiplied by 1,000. Each group covers 32 outcomes in each of 64 histories. We varied the switch point between 260 and 380 initial encounters.
+
+At credit 0.1, the first 32 estimates had the same mean error. Over the last 32, error fell from 0.008095 to 0.005126. At full credit, the benefit arrived early and then faded. Over 192 outcomes, B improved on A in **64 of 64** histories at low credit and **63 of 64** at full credit. When the old pair became useful again after just 48 weak observations, the two errors agreed to eight decimal places.
+
+**[When the same clue changes sign](tests/ReliefCreditChecks.cs)**
+
+We also repeated the previous reversal task with two new random seeds, 4791356 and 9270441. Each row averages 128 histories, each with 320 initial outcomes followed by 192 forecasts. On a reversal, B reduced the mean squared error in all 128 histories in each row. It also introduced a small cost when strong evidence stayed consistent or carried no useful information.
+
+| Relation | Credit before → after | A | B |
+|---|---:|---:|---:|
+| Reverses | 0.1 → 0.1 | 0.012535 | 0.009583 |
+| Reverses | 0.1 → 1 | 0.006808 | 0.006081 |
+| Reverses | 1 → 0.1 | 0.012464 | 0.010010 |
+| Reverses | 1 → 1 | 0.007073 | 0.006205 |
+| Stable | 1 → 1 | 0.005260 | 0.005268 |
+| Unrelated | 1 → 1 | 0.004130 | 0.004138 |
+
+**[How recent evidence earns weight](src/ReliefComposition.cs)**
+
+Each sensory channel keeps [six additional coefficients](src/ReliefResidual.cs). They learn from the part of the need distribution left after accounting for total load and previous relief. Both forecasts are frozen before the outcome. The weight on the faster estimate minimises past paired error with a penalty for using it. We chose a penalty factor of three in pilot runs to limit shifts under noise. It can reduce the weight to zero. The [panel](src/CareReading.cs) reports these estimates for observation only. The live session, saved memory and decisions were untouched.
+
+Dividing a fixed update into 37 parts changed coefficients by less than 7 × 10⁻¹⁵. Independent numerical integration agreed within 7 × 10⁻⁹ across 768 comparisons. On [unfamiliar combinations](tests/ReliefCompositionStudy.cs) the number of correctly ordered pairs stayed at 190 out of 192.
+
+[Alex’s work on unfamiliar pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the transfer check. [Pigeon experiments](https://pubmed.ncbi.nlm.nih.gov/26886221/) examined changes in reinforcement timing. [Monkey cortical recordings](https://www.nature.com/articles/nn.2752) found several timescales for reward history. The equations and rates here are engineering choices. These studies do not establish the dynamics of relief in African greys.
+
 ## When small observations add up
 
 The same sound might be followed by relief only when one need is particularly strong. Could the model pick up that pattern from many weak links? Previously, if each outcome carried a weight of 0.1, the [comparison of six needs](src/ReliefComposition.cs) **could never qualify**, even with an unbroken run of informative examples.

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="354" viewBox="0 0 912 354" role="img" aria-labelledby="title description">
+  <title id="title">Error after a different pair of needs starts predicting relief</title>
+  <desc id="description">Mean squared errors in six consecutive blocks of 32 forecasts after a switch. Blue is the earlier forecast, green the revised one. With credit 0.1 the benefit appears later than with credit 1.</desc>
+  <rect width="912" height="354" rx="14" fill="#f3f6f4"/>
+  <g fill="#203f48" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <path d="M456 24V292" stroke="#bfd3d4"/>
+    <g transform="translate(0 0)">
+      <text x="231" y="46" font-weight="bold" font-size="21">c = 0.1</text>
+      <path d="M66 266H422" stroke="#bfd3d4"/><text x="52" y="271" text-anchor="end">0</text>
+      <path d="M66 196H422" stroke="#bfd3d4"/><text x="52" y="201" text-anchor="end">5</text>
+      <path d="M66 126H422" stroke="#bfd3d4"/><text x="52" y="131" text-anchor="end">10</text>
+      <path d="M66 56H422" stroke="#bfd3d4"/><text x="52" y="61" text-anchor="end">15</text>
+      <rect x="75" y="71.77" width="18" height="194.23" rx="2" fill="#486795"/>
+      <rect x="99" y="71.77" width="18" height="194.23" rx="2" fill="#087467"/>
+      <rect x="132" y="112.29" width="18" height="153.71" rx="2" fill="#486795"/>
+      <rect x="156" y="112.70" width="18" height="153.30" rx="2" fill="#087467"/>
+      <rect x="189" y="118.06" width="18" height="147.94" rx="2" fill="#486795"/>
+      <rect x="213" y="137.04" width="18" height="128.96" rx="2" fill="#087467"/>
+      <rect x="246" y="122.93" width="18" height="143.07" rx="2" fill="#486795"/>
+      <rect x="270" y="170.99" width="18" height="95.01" rx="2" fill="#087467"/>
+      <rect x="303" y="136.89" width="18" height="129.11" rx="2" fill="#486795"/>
+      <rect x="327" y="188.10" width="18" height="77.90" rx="2" fill="#087467"/>
+      <rect x="360" y="152.67" width="18" height="113.33" rx="2" fill="#486795"/>
+      <rect x="384" y="194.24" width="18" height="71.76" rx="2" fill="#087467"/>
+      <text x="96" y="289">1</text>
+      <text x="153" y="289">2</text>
+      <text x="210" y="289">3</text>
+      <text x="267" y="289">4</text>
+      <text x="324" y="289">5</text>
+      <text x="381" y="289">6</text>
+    </g>
+    <g transform="translate(456 0)">
+      <text x="231" y="46" font-weight="bold" font-size="21">c = 1</text>
+      <path d="M66 266H422" stroke="#bfd3d4"/><text x="52" y="271" text-anchor="end">0</text>
+      <path d="M66 196H422" stroke="#bfd3d4"/><text x="52" y="201" text-anchor="end">5</text>
+      <path d="M66 126H422" stroke="#bfd3d4"/><text x="52" y="131" text-anchor="end">10</text>
+      <path d="M66 56H422" stroke="#bfd3d4"/><text x="52" y="61" text-anchor="end">15</text>
+      <rect x="75" y="105.13" width="18" height="160.87" rx="2" fill="#486795"/>
+      <rect x="99" y="135.64" width="18" height="130.36" rx="2" fill="#087467"/>
+      <rect x="132" y="173.49" width="18" height="92.51" rx="2" fill="#486795"/>
+      <rect x="156" y="182.08" width="18" height="83.92" rx="2" fill="#087467"/>
+      <rect x="189" y="188.25" width="18" height="77.75" rx="2" fill="#486795"/>
+      <rect x="213" y="188.05" width="18" height="77.95" rx="2" fill="#087467"/>
+      <rect x="246" y="191.88" width="18" height="74.12" rx="2" fill="#486795"/>
+      <rect x="270" y="191.64" width="18" height="74.36" rx="2" fill="#087467"/>
+      <rect x="303" y="194.64" width="18" height="71.36" rx="2" fill="#486795"/>
+      <rect x="327" y="194.41" width="18" height="71.59" rx="2" fill="#087467"/>
+      <rect x="360" y="194.75" width="18" height="71.25" rx="2" fill="#486795"/>
+      <rect x="384" y="194.67" width="18" height="71.33" rx="2" fill="#087467"/>
+      <text x="96" y="289">1</text>
+      <text x="153" y="289">2</text>
+      <text x="210" y="289">3</text>
+      <text x="267" y="289">4</text>
+      <text x="324" y="289">5</text>
+      <text x="381" y="289">6</text>
+    </g>
+    <rect x="190" y="316" width="17" height="17" rx="2" fill="#486795"/><text x="225" y="330" font-weight="bold">A</text>
+    <rect x="277" y="316" width="17" height="17" rx="2" fill="#087467"/><text x="312" y="330" font-weight="bold">B</text>
+    <text x="459" y="330">1–6   ×   32</text><text x="664" y="330">MSE  ×  1000</text>
+  </g>
+</svg>

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Learning from a different clue
+
+When a different pair of needs began to predict relief, [the newer estimate](research.md#when-the-useful-clue-changes) improved in 63 of 64 full-weight synthetic histories. The advantage was concentrated in the first two groups of 32 encounters. On stable histories, the extra estimate sometimes made things slightly worse.
+
 ## 2 January 2027 · A threshold out of reach
 
 Even an unlimited run of observations at weight 0.1 used to fall short of the [comparison threshold](research.md#when-small-observations-add-up). Now they can accumulate. Stable links gave better forecasts. When the relationship reversed, the older evidence took longer to lose its influence.
