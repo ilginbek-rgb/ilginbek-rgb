@@ -97,6 +97,7 @@ namespace Tunek
             OpposedPressureChecks();
             GripOppositionStudy();
             OppositionNoise();
+            GripCentreChecks();
             int paths=0;
             for(int mode=0;mode<3;mode++){
                 var rows=GripCurve(mode,0,1);
@@ -105,6 +106,10 @@ namespace Tunek
                     for(int i=0;i<rows.Length;i++){
                         var a=rows[i];var b=other[i];
                         var ra=a.Relays.Value;var rb=b.Relays.Value;
+                        var ca=ra.OpposedTime;var cb=rb.OpposedTime;
+                        if(ca.Distinct!=cb.Distinct||ca.Prior!=cb.Prior||!NearToe(ca.Error,cb.Error)||
+                            !NearToe(ca.SlowGain,cb.SlowGain)||!NearToe(ca.RecentGain,cb.RecentGain))
+                            throw new Exception("Opposing channel centres moved with delivery");
                         if(ra.QuadraticPrior!=rb.QuadraticPrior||!NearToe(ra.QuadraticGain,rb.QuadraticGain)||
                             !NearToe(ra.FullLevel,rb.FullLevel)||!NearToe(ra.FullTime,rb.FullTime)||
                             !NearToe(ra.MatchedError,rb.MatchedError)||!NearToe(ra.QuadraticError,rb.QuadraticError))
@@ -138,6 +143,7 @@ namespace Tunek
             ObservedGripForecast(.22,10,false);
             ObservedGripForecast(.45,10,true);
             ObservedGripForecast(.32,8,true);
+            ObservedGripForecast(.4,4,true);
         }
 
         static void InterruptedForecasts(){
@@ -164,7 +170,7 @@ namespace Tunek
                 }
                 g.Read(mode==9?630:550,.5);
                 if(g.Memory.Examples!=0||g.Memory.RelayExamples!=0||g.Memory.MomentExamples!=0||
-                    g.Memory.QuadraticExamples!=0||g.Memory.OpposedExamples!=0||g.Memory.Latest.HasValue||
+                    g.Memory.QuadraticExamples!=0||g.Memory.OpposedExamples!=0||g.Memory.OpposedTimeExamples!=0||g.Memory.Latest.HasValue||
                     !Near(g.Memory.Weights.Hold,1.0/3))
                     throw new Exception("Learning across invalid contact "+mode);
                 blocked++;
@@ -172,7 +178,7 @@ namespace Tunek
             var flat=new ForecastGrip();
             for(int t=0;t<=1600;t+=50)flat.Read(t,.5,8);
             Check(blocked==10&&flat.Memory.Examples==0&&flat.Memory.RelayExamples==0&&
-                flat.Memory.QuadraticExamples==0&&flat.Memory.OpposedExamples==0&&flat.Memory.Latest.HasValue,
+                flat.Memory.QuadraticExamples==0&&flat.Memory.OpposedExamples==0&&flat.Memory.OpposedTimeExamples==0&&flat.Memory.Latest.HasValue,
                 "Aynı andaki yük düzeltmesi, destek kaybı ve kesintiler bekleyen öğrenmeyi iptal ediyor, aynı tahminler kanıt eklemiyor");
         }
 
@@ -192,7 +198,7 @@ namespace Tunek
             var forecast=soles.Continuity.Forecast;
             long relayCount=forecast.RelayExamples;
             long moments=forecast.MomentExamples;
-            long squared=forecast.QuadraticExamples,opposed=forecast.OpposedExamples;
+            long squared=forecast.QuadraticExamples,opposed=forecast.OpposedExamples,centres=forecast.OpposedTimeExamples;
             var score=forecast.Latest.Value;
             Func<bool,string> read=fresh=>CareReading.Read(b,utc,new CareSignals(),fresh,false,utc,0,false,false,utc,0).FootDetail;
             string panel=read(true);
@@ -200,6 +206,10 @@ namespace Tunek
                 soles.Observe(b,m,utc);
                 if(read(true)!=panel)throw new Exception("Repeated sample");
             }
+            var timing=score.Relays.Value.OpposedTime;
+            Check(forecast.OpposedTimeExamples==centres&&panel.Contains("ortalama zamanı")==timing.Distinct&&
+                !read(false).Contains("ortalama zamanı")&&(period!=4||timing.Distinct&&timing.Prior>0),
+                "İki yönlü atımların zamanı yalnızca ayırt edici ve güncel olduğunda gösteriliyor");
             var pair=score.Relays.Value.Opposition;
             Check(forecast.OpposedExamples==opposed&&panel.Contains("Aynı parmakta")==pair.Distinct&&
                 !read(false).Contains("Aynı parmakta")&&(period!=8||pair.Distinct&&pair.Prior>0),
@@ -225,7 +235,7 @@ namespace Tunek
                 "Kaymada eski tahmin gizleniyor, doğrulanan örnekler korunuyor");
             soles.Clear();
             Check(forecast.Examples==0&&forecast.RelayExamples==0&&forecast.MomentExamples==0&&
-                forecast.QuadraticExamples==0&&forecast.OpposedExamples==0&&!forecast.Latest.HasValue,
+                forecast.QuadraticExamples==0&&forecast.OpposedExamples==0&&forecast.OpposedTimeExamples==0&&!forecast.Latest.HasValue,
                 "Duyu oturumu temizlenince geçici tutuş bağlantıları kaldırılıyor");
         }
     }

@@ -898,21 +898,29 @@ namespace Tunek
                 for(int digit=0;digit<Toes;digit++){
                     int toe=foot*Toes+digit,mask=1<<digit;
                     int up=digitTotals[rise*Toes+digit],down=digitTotals[fall*Toes+digit];
-                    int early=0,moment=0,quadratic=0;
+                    int early=0,moment=0,quadratic=0,risingMoment=0;
                     for(int t=0;t<WindowMs;t++){
                         int slot=t*2*Channels;
-                        int pulse=((history[slot+rise]&mask)!=0?1:0)-((history[slot+fall]&mask)!=0?1:0);
+                        int risePulse=(history[slot+rise]&mask)!=0?1:0;
+                        int pulse=risePulse-((history[slot+fall]&mask)!=0?1:0);
                         if(t<WindowMs/2)early+=pulse;
                         // Twice the signed distance from the window centre.
                         // Keep this exact even when the two counts cancel.
                         int k=2*t+1-WindowMs;
                         moment+=pulse*k;
+                        risingMoment+=risePulse*k;
                         // Signed second moment about the window centre.
                         // Subtract the uniform mean before aggregating.
                         quadratic+=pulse*(3*k*k-(WindowMs*WindowMs-1));
                     }
                     sample.Balance[toe]=up-down;
                     sample.Opposed[toe]=Math.Min(up,down);
+                    // Mean of the two channel centres, in half-window
+                    // units. A larger count in one channel gives it no
+                    // extra weight. A missing channel excludes this toe.
+                    int fallingMoment=risingMoment-moment;
+                    sample.OpposedTime[toe]=up==0||down==0?0:
+                        (risingMoment/(double)up+fallingMoment/(double)down)/(2*WindowMs);
                     sample.Phase[toe]=up-down-2*early;
                     sample.Moment[toe]=moment;
                     sample.Quadratic[toe]=quadratic;

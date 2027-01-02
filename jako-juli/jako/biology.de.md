@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der zweite Impuls eintrifft
+
+Jede Zehe lieferte auf zwei Kanälen je zwei Impulse. Alle begannen in derselben Millisekunde. Beim Subtrahieren der Signale für fallenden und steigenden Druck verschwanden beide Folgen. **Der zweite Impuls kam in einer Gruppe 28 ms später.**
+
+![A und B beginnen gleichzeitig. Der zweite Impuls verschiebt den Mittelwert von 108,5 auf 122,5 ms.](grip-centre.svg)
+
+Die [Sensorik](src/PlantarAfferents.cs) mittelt die Zeiten für jeden Kanal getrennt und gewichtet beide Mittelwerte gleich. Die [Auswertung](src/GripOpposition.cs) vergleicht nur Zehen mit beiden Signalen. Eine gemeinsame Verzögerung fällt heraus. Alle anderen Zehen behalten ihren Lastanteil. Zwei Lernverläufe nutzen die verbleibenden Fehler der Zählmethode. Erst eine spätere gültige Beobachtung bestätigt das Ergebnis.
+
+**[Übertragung auf einen bewegten Ast](tests/GripCentreStudy.cs)** · Nach 32 simulierten Griffen verlegten wir den Zeitunterschied zwischen den Füßen auf Zehen desselben Fußes. Zwei Druckänderungen ersetzten eine. Nach 250 ms sagte das Modell eine Verschiebung um 2,30 Prozentpunkte zur späteren Gruppe voraus. Bei 450 ms erreichte ein neuer Astabschnitt die Ballen. Die Tabelle zeigt den Fehler nach 500 ms in Prozentpunkten, die halbe Summe der absoluten Abweichungen aller Zehenanteile.
+
+| Eintrittsgeschwindigkeit | Ohne mittlere Zeit | Gleicher Zusammenhang | Umgekehrter Zusammenhang |
+|---|---:|---:|---:|
+| 1× | 4,77 | 2,46 | 7,07 |
+| 5× | 7,93 | 5,63 | 10,23 |
+
+**Insgesamt kein Vorteil bei [45 schwingenden Lastverläufen](tests/GripCentreChecks.cs).** Mit der Fußgeometrie der Anwendung unterschieden sich die Zeiten in 258 von 1.305 Fenstern. Vier Verläufe wurden besser, sechs schlechter. Der mittlere Fehler stieg von 20,0039 auf 20,0046 Punkte. Die [Anzeige](src/CareReading.cs) vergleicht die Fehler ohne den Griff zu steuern.
+
+**Energie, Wärme und Wasser.** Bei gleichbleibendem Zusammenhang waren bei beiden Geschwindigkeiten die Impulszahlen und die Wasserbilanz nach 500 ms gleich. Wenn die an den Synapsen freigesetzte Menge in die Kosten einging, ergaben sich beim langsameren Kontakt nach Ausgleich der offenen Kosten zusätzlich 0,595 mJ/kg Energiezufuhr, 0,372 mJ/kg gespeicherte Wärme und 0,037 µg/kg Wasserverlust. Die künftige Ankunft von zwölf Impulsen bleibt offen. Bei festen Kosten je Ereignis verschwand der Energieunterschied.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) aus den Studien zu *The Alex Studies* regten den Wechsel der Anordnung an. [Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) bewegten beim Kontakt ihre Zehen je nach Oberfläche. [Messungen an menschlichen Fingerkuppen](https://pubmed.ncbi.nlm.nih.gov/14730306/) untersuchten erste Impulse. Die Zeitmittelung und die Kosten sind Modellannahmen. Wir prüften den öffentlichen Quellcode getrennt vom laufenden System.
+
 ## Wenn der letzte Impuls ankommt
 
 Die Zehe hat den Ast verlassen. Alle ihre Signale sind angekommen. **Kann eine weitere Zelle noch feuern?** Bei 122 von 512 simulierten Kontakten feuerte später eine Schaltzelle. Bei 11 stieg die erforderliche Anfangsreserve. Der Strom an einer Schaltzelle kann über die letzte Ankunft hinaus anhalten.

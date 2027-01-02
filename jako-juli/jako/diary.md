@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The second pulse
+
+Every toe gave the same first signal. The [timing of the next one](biology.md#when-the-second-pulse-arrives) helped predict where the load would move in a constructed example. Reversing the link made the first prediction worse. With 45 oscillating loads and the model’s own foot geometry, there was no overall benefit.
+
 ## 2 January 2027 · A line across a gap
 
 The two visible tips shared no row or column. [Following their diagonal](research.md#the-diagonal-behind-the-strip) gave 72 more tentative matches in 1,024 covered patches. The 740 direct matches stayed the same. A shape with a different bend can still fool the comparison, so the hidden part stays out of memory.

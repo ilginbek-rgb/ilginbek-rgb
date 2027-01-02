@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sonraki atımın zamanı
+
+Her parmakta basınç artışını ve azalışını izleyen iki kanal da ikişer atım verdi. İlk atımlar aynı milisaniyedeydi. Kanalları birbirinden çıkarınca iki dizinin de izi kayboldu. **Bir gruptaki ikinci atım diğer gruptakinden 28 ms geç geldi.**
+
+![A ve B aynı anda başlıyor. İkinci atım, ortalamayı 108,5 ms’den 122,5 ms’ye taşıyor.](grip-centre.svg)
+
+[Ayak duyusu](src/PlantarAfferents.cs) her kanalın atım zamanlarını ayrı ayrı ortalıyor. İki ortalamaya eşit ağırlık veriyor. [Tahmin devresi](src/GripOpposition.cs) yalnızca iki yönde de sinyal veren parmakların zamanlarını karşılaştırıyor. Bütün parmaklara aynı gecikme eklenirse fark değişmiyor. Diğer parmakların yük payı korunuyor. Kısa ve uzun süreli iki bellek, sayıya dayalı tahminden geriye kalan hatayı öğreniyor. Güncelleme ancak daha sonra gelen geçerli bir ölçümle kesinleşiyor.
+
+**[Hareketli dalda yeni bir düzen](tests/GripCentreStudy.cs)** · 32 yapay kavramadan sonra iki ayak arasındaki zaman farkını her ayağın kendi parmakları arasına taşıdık. Tek basınç değişiminin yerini iki değişim aldı. Model 250. milisaniyede yükün geç sinyal veren gruba doğru 2,30 yüzde puan kayacağını öngördü. Dalın yeni bölümü 450. milisaniyede parmaklara değdi. Tabloda 500. milisaniyedeki hata yüzde puan olarak veriliyor. Bu değer, parmakların yük paylarındaki mutlak hataların toplamının yarısı.
+
+| Temas hızı | Ortalama zaman olmadan | Bağlantı aynı kaldığında | Bağlantı tersine döndüğünde |
+|---|---:|---:|---:|
+| 1× | 4,77 | 2,46 | 7,07 |
+| 5× | 7,93 | 5,63 | 10,23 |
+
+**[45 salınımlı yük dizisinde](tests/GripCentreChecks.cs) genel bir iyileşme olmadı.** Uygulamanın ayak geometrisiyle 1.305 aralığın 258’inde parmakların zamanları ayrıştı. Dört dizide tahmin iyileşti, altısında kötüleşti. Ortalama hata 20,0039 puandan 20,0046 puana çıktı. [Panel](src/CareReading.cs) karşılaştırmayı gösteriyor. Kavramayı yönlendirmiyor.
+
+**Enerji, ısı ve su.** Bağlantı aynı kaldığında iki hızda da atım sayıları ve 500. milisaniyedeki su dengesi aynıydı. Toparlanan sinapslarda salınan miktarı hesaba katınca, mevcut maliyetler karşılandıktan sonra yavaş temasta 0,595 mJ/kg ek enerji girişi, 0,372 mJ/kg ek ısı birikimi ve 0,037 µg/kg ek su kaybı çıktı. Yoldaki 12 atımın ilerideki varış maliyeti bu hesabın dışında. Olay başına sabit maliyette enerji farkı kayboldu.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) düzeni değiştirme fikrini verdi. [Pasifik papağancıklarında](https://pubmed.ncbi.nlm.nih.gov/31385573/) temas anındaki parmak hareketi yüzeye göre değişti. [İnsan parmak ucundaki ölçümler](https://pubmed.ncbi.nlm.nih.gov/14730306/) ilk atımları inceledi. Zaman ortalaması ve enerji maliyetleri model varsayımları. Açık kaynağı canlı oturumdan ayrı sınadık.
+
 ## Son sinyal ulaştığında
 
 Parmak daldan ayrıldı. Gönderdiği bütün sinyaller ulaştı. **Başka bir hücre hâlâ ateşleyebilir mi?** Simülasyonda 512 temasın 122’sinde bir ara hücre daha sonra ateşledi. 11’inde başlangıçta gereken asgari enerji rezervi arttı. Son sinyal ulaştıktan sonra ara hücreyi uyaran akım bir süre daha sürebiliyor.

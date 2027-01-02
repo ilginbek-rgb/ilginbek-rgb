@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the second pulse arrives
+
+Each toe sent two pulses on each of two channels. All started in the same millisecond. Subtracting falling from rising activity erased both trains. **The second pulses were 28 ms apart between groups.**
+
+![A and B start together. The second pulse shifts the mean from 108.5 to 122.5 ms.](grip-centre.svg)
+
+The [foot circuit](src/PlantarAfferents.cs) averages the times on each channel separately, then gives the two means equal weight. The [observer](src/GripOpposition.cs) compares these times across toes with both signals. A common delay cancels. Other toes keep their original shares. Two histories learn from errors remaining after the count comparison. Only a later valid observation confirms the update.
+
+**[Transfer to a moving branch](tests/GripCentreStudy.cs)** · After 32 synthetic grips, we moved the cue from between feet to within each foot. Two pressure excursions replaced one. The observer predicted a shift of 2.30 percentage points toward the later group at 250 ms. A new section of branch reached the pads at 450 ms. The table shows error at 500 ms, half the sum of absolute differences in toe shares, in percentage points.
+
+| Entry speed | Without mean time | Same association | Reversed association |
+|---|---:|---:|---:|
+| 1× | 4.77 | 2.46 | 7.07 |
+| 5× | 7.93 | 5.63 | 10.23 |
+
+**No overall gain in [45 oscillating load sequences](tests/GripCentreChecks.cs).** Using the application's foot geometry, the cue differed across toes in 258 of 1,305 windows. Four sequences improved and six got worse. Mean error went from 20.0039 to 20.0046 points. The [panel](src/CareReading.cs) reports the comparison. It cannot change a grip.
+
+**Energy, heat and water.** With the association intact, both speeds gave the same counts and the same water reading at 500 ms. Pricing the amount released at recovering synapses gave the slower case an extra 0.595 mJ/kg of input, 0.372 mJ/kg of retained heat and 0.037 µg/kg more water loss after settling existing costs. The calculation excludes future arrivals of 12 impulses in transit. With fixed prices per event, the energy difference vanished.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) in the research behind *The Alex Studies* motivated changing the arrangement. [Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) showed surface-dependent toe motion at contact. [Human fingertip recordings](https://pubmed.ncbi.nlm.nih.gov/14730306/) tested first spikes. The mean time rule and metabolic prices are model assumptions. We tested the public source in isolation.
+
 ## When the last impulse arrives
 
 A toe leaves the branch. All the signals it sent have arrived. **Can another cell still fire?** In 122 of 512 simulated contacts, a relay fired later. In 11 the minimum starting reserve rose. The electrical drive at a relay can persist after the last arrival.

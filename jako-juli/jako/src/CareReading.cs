@@ -610,7 +610,13 @@ namespace Tunek
                     if(pair.Prior>0)line+=string.Format(Tr," · iki yönü de sayınca hata %{0:0.0}, farkla %{1:0.0}",
                         100*pair.Error,100*r.QuadraticError);
                 }
-                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment&&!r.HasQuadratic&&!pair.Distinct)
+                var timing=r.OpposedTime;
+                if(timing.Distinct){
+                    line+=string.Format(Tr,"\nİki yönde atım veren parmakların ortalama zamanı · {0} önceki örüntü",timing.Prior);
+                    if(timing.Prior>0)line+=string.Format(Tr," · bu zaman bilgisiyle hata %{0:0.0}, onsuz %{1:0.0}",
+                        100*timing.Error,100*pair.Error);
+                }
+                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment&&!r.HasQuadratic&&!pair.Distinct&&!timing.Distinct)
                     return line+"\nBu aralıkta atım sayısı ve zamanlaması parmakları ayırt etmiyor.";
                 if(r.HasCount||r.HasPhase){
                     line+=string.Format(Tr,"\nİki yarıya göre · {0} önceki örüntü",r.Prior);

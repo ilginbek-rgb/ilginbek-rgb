@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der zweite Impuls
+
+Die ersten Signale aller Zehen waren gleich. [Der Zeitpunkt des zweiten Impulses](biology.de.md#wenn-der-zweite-impuls-eintrifft) half in einem konstruierten Beispiel, die Lastverlagerung vorherzusagen. Als sich der Zusammenhang umkehrte, stieg der erste Fehler. Bei 45 schwingenden Lastverläufen mit der Fußgeometrie des Modells gab es insgesamt keinen Vorteil.
+
 ## 2. Januar 2027 · Eine Linie über der Lücke
 
 Die sichtbaren Enden hatten keine Zeile oder Spalte gemeinsam. [Die Diagonale](research.de.md#die-diagonale-hinter-dem-streifen) ergab bei 1.024 verdeckten Flächen 72 weitere mögliche Treffer. Die 740 direkten Treffer blieben gleich. Eine andere Krümmung kann den Vergleich noch täuschen. Der verdeckte Teil bleibt deshalb außerhalb des Speichers.

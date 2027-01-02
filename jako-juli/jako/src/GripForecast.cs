@@ -15,6 +15,7 @@ namespace Tunek
             internal readonly int[] Balance=new int[GripRelay.Toes],Phase=new int[GripRelay.Toes];
             internal readonly int[] Moment=new int[GripRelay.Toes],Quadratic=new int[GripRelay.Toes];
             internal readonly int[] Opposed=new int[GripRelay.Toes];
+            internal readonly double[] OpposedTime=new double[GripRelay.Toes];
             internal long Tick;
             internal double Delivered,Delay;
             internal void Capture(long tick,double now,double delay,double[] from,double[] to,double part,
@@ -94,6 +95,7 @@ namespace Tunek
         internal long MomentExamples {get{return relayLearned.MomentExamples;}}
         internal long QuadraticExamples {get{return relayLearned.QuadraticExamples;}}
         internal long OpposedExamples {get{return relayLearned.Opposition.Examples;}}
+        internal long OpposedTimeExamples {get{return relayLearned.OpposedTime.Examples;}}
         Trial? pending;
         internal Trial? Latest {get;private set;}
         internal long Examples {get{return learned.Examples;}}

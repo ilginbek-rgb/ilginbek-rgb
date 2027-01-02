@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İkinci atım
+
+Bütün parmakların ilk sinyali aynıydı. Yapay bir örnekte [ikinci atımın zamanı](biology.tr.md#sonraki-atımın-zamanı) yükün nereye kayacağını tahmin etmeye yardımcı oldu. Bağlantı tersine dönünce ilk tahmin kötüleşti. Modelin kendi ayak geometrisiyle 45 salınımlı yük dizisinde genel bir kazanç görmedik.
+
 ## 2 Ocak 2027 · Boşluğun iki ucu
 
 Görünen uçların ortak satırı veya sütunu yoktu. [Çapraz doğrultuyu izlemek](research.tr.md#şeridin-arkasındaki-çapraz-çizgi) 1.024 örtülü şekilde 72 ek olası eşleşme sağladı. Doğrudan eşleşme sayısı 740’ta kaldı. Kıvrımı farklı bir şekil hâlâ yanıltabildiği için örtülü bölüm belleğe yazılmıyor.

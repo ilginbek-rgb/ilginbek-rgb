@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="914" height="308" viewBox="0 0 914 308" role="img" aria-labelledby="name detail">
+  <title id="name">One toe · Eine Zehe · Bir parmak</title>
+  <desc id="detail">A and B each have two rising and two falling pulses. Their centres are 108.5 ms and 122.5 ms.</desc>
+  <rect x="1" y="1" width="912" height="306" rx="18" fill="#112c35"/>
+  <g font-family="system-ui, sans-serif" fill="#eff9f7" font-size="16">
+    <text x="32" y="35" font-size="17" font-weight="600">250 ms</text>
+    <circle cx="160" cy="29" r="6" fill="#80dfd3"/>
+    <text x="177" y="35">Pulse · Impuls · Atım</text>
+    <path d="M398 21l8 8-8 8-8-8z" fill="#ffd384"/>
+    <text x="417" y="35">Mean time · Mittlere Zeit · Ortalama zaman</text>
+    <path d="M88 60v198" stroke="#31505b"/>
+    <text x="88" y="283" text-anchor="middle" fill="#bdd5db">0</text>
+    <path d="M238 60v198" stroke="#31505b"/>
+    <text x="238" y="283" text-anchor="middle" fill="#bdd5db">50</text>
+    <path d="M388 60v198" stroke="#31505b"/>
+    <text x="388" y="283" text-anchor="middle" fill="#bdd5db">100</text>
+    <path d="M538 60v198" stroke="#31505b"/>
+    <text x="538" y="283" text-anchor="middle" fill="#bdd5db">150</text>
+    <path d="M688 60v198" stroke="#31505b"/>
+    <text x="688" y="283" text-anchor="middle" fill="#bdd5db">200</text>
+    <path d="M838 60v198" stroke="#31505b"/>
+    <text x="838" y="283" text-anchor="middle" fill="#bdd5db">250</text>
+    <text x="872" y="283" fill="#bdd5db">ms</text>
+    <g transform="translate(0 102)">
+      <text x="23" y="7" font-weight="700" font-size="24">A</text>
+      <text x="56" y="-10">↑</text><text x="56" y="25">↓</text>
+      <path d="M88 -17h750M88 17h750" stroke="#6c8c95"/>
+      <path d="M414 -28v56" stroke="#ffd384" stroke-dasharray="3 3"/>
+      <path d="M414 -8l8 8-8 8-8-8z" fill="#ffd384"/>
+      <text x="431" y="5" fill="#ffd384">108.5 ms</text>
+      <circle cx="222" cy="-17" r="7" fill="#80dfd3"/><circle cx="222" cy="17" r="7" fill="#80dfd3"/>
+      <circle cx="606" cy="-17" r="7" fill="#80dfd3"/><circle cx="606" cy="17" r="7" fill="#80dfd3"/>
+    </g>
+    <g transform="translate(0 203)">
+      <text x="23" y="7" font-weight="700" font-size="24">B</text>
+      <text x="56" y="-10">↑</text><text x="56" y="25">↓</text>
+      <path d="M88 -17h750M88 17h750" stroke="#6c8c95"/>
+      <path d="M456 -28v56" stroke="#ffd384" stroke-dasharray="3 3"/>
+      <path d="M456 -8l8 8-8 8-8-8z" fill="#ffd384"/>
+      <text x="473" y="5" fill="#ffd384">122.5 ms</text>
+      <circle cx="222" cy="-17" r="7" fill="#80dfd3"/><circle cx="222" cy="17" r="7" fill="#80dfd3"/>
+      <circle cx="690" cy="-17" r="7" fill="#80dfd3"/><circle cx="690" cy="17" r="7" fill="#80dfd3"/>
+    </g>
+  </g>
+</svg>
