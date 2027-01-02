@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Depo dolana kadar
+
+Aynı iki temasta ayaktan geçen sinir darbelerini sabit tuttuk. Enerjinin ne zaman yerine konduğu, başlangıçta ne kadar enerji gerektiğini değiştirir mi? 32 ms aralıklı yaklaşmalarda ikmal yavaşlayınca gereken en düşük enerji ortalama [7,34’ten 10,01 mJ/kg’a](biology.tr.md#ayağın-enerji-deposu-ne-zaman-doluyor) çıktı. Depo dolduğunda toplam maliyet aynı kaldı. Yapay temasları karşılaştırırken Jako’nun hareketlerine dokunmadık.
+
 ## 2 Ocak 2027 · Yanlış tahminden öğrenmek
 
 Bir sözcük çiftin başından sonuna geçti. Görsel sonuçla ilişkisini yalnızca daha uzun aralarda tersine çevirdik. Gözlemci benzer sürelerdeki eski hatalarından öğrenince [32 yapay dizinin hepsinde](research.tr.md#eski-ipucu-tersini-söylediğinde) daha az yanıldı. İlişki aynı kaldığında tüm geçmişi birlikte değerlendirmek daha iyi sonuç verdi. Bu tahminler Jako’nun tepkilerini belirlemiyor.

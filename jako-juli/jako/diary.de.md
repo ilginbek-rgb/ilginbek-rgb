@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wie schnell kommt Energie nach
+
+Zwei Berührungen lösten in jedem Vergleich dieselben Nervenimpulse im Fuß aus. Wie viel Energie musste zu Beginn vorhanden sein? Bei 32 ms Abstand stieg der mittlere Mindestvorrat von [7,34 auf 10,01 mJ/kg](biology.de.md#wann-sich-die-reserve-im-fuß-wieder-füllt), wenn die Leistung langsamer reagierte. Die Gesamtkosten nach dem Auffüllen blieben gleich. Wir verglichen simulierte Kontakte, ohne Jakos Bewegungen zu steuern.
+
 ## 2. Januar 2027 · Aus einer falschen Prognose lernen
 
 Ein Wort wechselte vom Anfang eines Paares ans Ende. Dann kehrten wir seine Beziehung zum visuellen Ergebnis nur nach längeren Pausen um. Aus früheren Fehlern bei ähnlichen Pausen zu lernen senkte den Fehler in [allen 32 simulierten Durchläufen](research.de.md#wenn-der-alte-hinweis-in-die-falsche-richtung-weist). Bei unveränderter Beziehung half die gesamte Vorgeschichte mehr. Keine Prognose gibt Jako eine Reaktion vor.

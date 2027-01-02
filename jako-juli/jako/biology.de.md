@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann sich die Reserve im Fuß wieder füllt
+
+Bei gleicher mittlerer Leistung kann ein Fuß unterschiedlich große Energiereserven brauchen. In [1.534 von 1.536 Vergleichen](tests/RefillPowerStudy.cs) genügte ein kleinerer Anfangsvorrat, wenn die Leistung der bisherigen Nervenaktivität mit einer Zeitkonstante von 32 ms folgte, als bei einem konstanten Angebot mit demselben Mittelwert. In **allen 1.536 Fällen** brauchte die Reaktion im nächsten Schritt weniger Vorrat als die Variante mit 32 ms.
+
+Für jeden Anflugabstand wiederholten wir [512 Paare gleitender Kontakte](tests/RecontactChecks.cs) an einem simulierten beweglichen Ast. Zwei Stellen eines Fußes teilten sich einen Vorrat. Für jedes Paar blieben die Impulse und Freisetzungsmengen in allen Rechnungen gleich. Die Tabelle zeigt den mittleren erforderlichen Mindestvorrat zu Beginn in mJ/kg. Die letzte Spalte zählt die Fälle mit einem Restdefizit nach 250 ms.
+
+| Abstand | Stets volle Leistung | Nächster Schritt | Reaktion mit 32 ms | Konstant beim Mittel des 32-ms-Angebots | Restdefizit bei nächstem Schritt / 32 ms |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 4,510 | 7,342 | 10,011 | 11,580 | 58 / 58 |
+| 64 ms | 3,633 | 5,011 | 6,861 | 8,056 | 41 / 45 |
+| 128 ms | 3,597 | 4,156 | 5,789 | 6,096 | 187 / 214 |
+
+**[Schritte von einer Millisekunde](src/RefillPower.cs).** Jede Entnahme braucht vorhandenen Vorrat. Nur ein früheres Defizit kann ausgeglichen werden. Die Leistung beginnt bei 25 %. Ab einer Entnahme von 0,275 mJ/kg liegt der Zielwert bei 100 %, darunter steigt er anteilig. Die Anpassung für den nächsten Schritt erfolgt sofort oder mit einer Zeitkonstante von 32 ms. Nur die genutzte Leistung geht in die Energiebilanz ein. Der konstante Vergleich benötigt alle 250 ms. [Unabhängige Summen](tests/RefillPowerChecks.cs) prüften 10.500 Schritte und 672 Schätzungen der Zeit bis zum vollen Vorrat ohne weitere Entnahmen.
+
+**Eine Änderung nach der Prognose.** Bei 32 ms Anflugabstand und 32 ms Zeitkonstante veränderte ein geänderter zweiter Anflug den Mindestvorrat in 31 von 512 Paaren um mindestens 0,1 mJ/kg. Bei getrennter Auswertung erreichte in zwölf dieser Fälle nur die Geschwindigkeit diese Schwelle, in zwölf weiteren nur der Zeitpunkt. Dreimal genügte jede Änderung für sich, viermal erst die Kombination. In sieben weiteren Fällen schwächten sich die Effekte zusammen bis unter die Schwelle ab. Bei 128 ms Abstand hätte das Auffüllen ohne weitere Entnahmen nach Messende im Mittel noch 6,74 ms gedauert, einschließlich bereits voller Vorräte.
+
+Bei 128 ms Abstand hatte die langsamere Variante bis zum Messende im Mittel 0,165 mJ/kg weniger verbraucht, aber 0,252 mJ/kg mehr Wärme und 126 ng/kg mehr Wasser gespeichert. Ohne die zusätzliche Verdunstung kehrten sich beide Vorzeichen um (−0,041 mJ/kg und −21 ng/kg). Mit unseren Koeffizienten ist die Wärmedifferenz in J/kg doppelt so groß wie die Wasserdifferenz in mg/kg. Beide bilden eine einzige Konsistenzprüfung. Nach vollständigem Auffüllen und Abklingen der Verdunstungsantwort stimmen die Gesamtkosten überein.
+
+An [Synapsen der Maus](https://pubmed.ncbi.nlm.nih.gov/40916622/) kann das präsynaptische ATP bei Aktivität sinken. Für [Vielfarbensittiche und Rosakakadus](https://pubmed.ncbi.nlm.nih.gov/29440360/) liegen Messungen zu Stoffwechsel und Verdunstung bei Hitze vor. Leistungsgrenzen, Kosten pro Signal und Zeitkonstanten sind Modellannahmen. Entsprechende Messwerte an Zehen von Graupapageien fehlen uns. Die Rechnung läuft getrennt von Flug und Greifen.
+
 ## Was von der ersten Berührung bleibt
 
 Bei **508 von 512** simulierten Gleitkontakten trafen während der zweiten Messung an allen zwölf Nervenendigungen dieselben Impulse zu denselben Zeiten ein wie bei einem einzelnen Kontakt. In **222** dieser Fälle änderte sich das Reihenfolgesignal der Relaiszellen. Es verschwand 150-mal, trat 30-mal neu auf und kehrte sich 42-mal um. Der erste Kontakt allein erzeugte in diesen 222 Messfenstern keinen Relaisimpuls.

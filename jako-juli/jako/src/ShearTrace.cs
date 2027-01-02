@@ -145,7 +145,7 @@ namespace Tunek
             // event. Pending impulses are billed only on arrival.
             internal FootBalance Balance(int foot,BodyFlux other,double baseline,double energy,double water,
                 double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory,
-                double releaseJ=0,ShearTrace secondSite=null){
+                double releaseJ=0,ShearTrace secondSite=null,RefillPower power=null){
                 if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                 if(secondSite==this||secondSite!=null&&secondSite.Ticks!=Ticks)
                     throw new ArgumentException("Expected two synchronous sites","secondSite");
@@ -158,7 +158,7 @@ namespace Tunek
                             sum.Include(secondSite.plus[tick-1]);sum.Include(secondSite.minus[tick-1]);
                         }
                         return sum;
-                    });
+                    },availablePower:power==null?null:new RefillPower.Replay(power,foot));
             }
         }
     }

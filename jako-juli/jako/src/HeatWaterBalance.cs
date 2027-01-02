@@ -1381,6 +1381,8 @@ namespace Tunek
             internal readonly HeatWaterBalance Body;
             internal readonly double PendingBreathMg;
             internal readonly bool HasRespiratoryResponse;
+            internal readonly bool HasPowerResponse;
+            internal readonly int? QuietRefillMs;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
             internal readonly double Share;
             // Milliseconds on the current uninterrupted sensory timeline.
@@ -1391,7 +1393,9 @@ namespace Tunek
             internal readonly double LeftDebtAreaJs,RightDebtAreaJs;
             internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share,
                 long? lastDraw=null,long? fullAgain=null,double leftArea=0,double rightArea=0,
-                SignalTotals signals=default(SignalTotals),double pendingBreath=0,bool response=false){
+                SignalTotals signals=default(SignalTotals),double pendingBreath=0,bool response=false,
+                bool powerResponse=false,int? quietRefillMs=null){
+                HasPowerResponse=powerResponse;QuietRefillMs=quietRefillMs;
                 PendingBreathMg=pendingBreath;HasRespiratoryResponse=response;
                 Signals=signals;
                 LeftDebtAreaJs=leftArea;RightDebtAreaJs=rightArea;
@@ -1421,6 +1425,8 @@ namespace Tunek
                     throw new ArgumentException("Reserve history required");
                 if(split!=null&&split.HasRespiratoryResponse)
                     throw new ArgumentException("Continue the paired sensory timeline for variable respiration");
+                if(split!=null&&split.HasPowerResponse)
+                    throw new ArgumentException("Constant power cannot continue activity-dependent supply");
                 start=shared;share=split==null?0:split.Share;
                 first=split==null?shared.UnreplenishedJ:split.LeftDebtJ;
                 second=split==null?0:split.RightDebtJ;
@@ -1657,7 +1663,9 @@ namespace Tunek
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,Func<long,BodyFlux> intervalFlux,RespiratoryLag respiratory,
             double releaseJ,Func<long,int,PlantarAfferents.ReleaseWindow> read,
-            Func<int,double,double> releaseWork=null){
+            Func<int,double,double> releaseWork=null,RefillPower.Replay availablePower=null){
+            if(prior!=null&&prior.HasPowerResponse||availablePower!=null&&(prior!=null||after!=0))
+                throw new ArgumentException("Expected a complete power replay from rest");
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -1689,7 +1697,8 @@ namespace Tunek
                     minimum[foot]=Math.Max(minimum[foot],debt[foot]+cost.Value);
                     double spent;
                     double unused=foot==0?fromRight:fromLeft;
-                    if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,unused))return null;
+                    double fraction=availablePower==null?1:availablePower.Offer(foot,cost.Value);
+                    if(!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,unused,fraction))return null;
                     input+=spent;
                 }
                 leftArea+=.5*dt*(previousLeft+debt[0]);
@@ -1702,8 +1711,10 @@ namespace Tunek
                 current=current.ConvertOxygen(dt,flux,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
+            int? refill=availablePower==null?null:availablePower.QuietTicks(debt[availablePower.Side],
+                (each.RechargeW*dt+each.Spare(dt,0,share))*each.Efficiency);
             return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals,
-                pendingBreath,respiratory!=null);
+                pendingBreath,respiratory!=null,availablePower!=null,refill);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is
@@ -1718,10 +1729,14 @@ namespace Tunek
             internal double Spare(double seconds,double debt,double share){
                 return share*Math.Max(0,RechargeW*seconds-debt/Efficiency);
             }
-            internal bool TrySpend(double seconds,double joules,ref double debt,out double input,double extra=0){
+            internal bool TrySpend(double seconds,double joules,ref double debt,out double input,double extra=0,
+                double available=1){
+                if(!(available>=0&&available<=1))throw new ArgumentOutOfRangeException("available");
                 input=0;
                 if(joules>CapacityJ-debt)return false;
-                double budget=Finite(RechargeW*seconds+extra).Value;
+                // A local limit also applies to spare input from the other
+                // foot. It can never make a current draw payable sooner.
+                double budget=available*Finite(RechargeW*seconds+extra).Value;
                 double restored=Math.Min(debt,budget*Efficiency);
                 input=Math.Min(budget,restored/Efficiency);
                 debt=(debt-restored)+joules;

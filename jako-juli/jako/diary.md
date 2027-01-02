@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The timing of a refill
+
+The same two touches sent the same impulses through the foot. Could a different supply schedule change how much stored energy they needed? At 32 ms spacing, the mean minimum reserve rose from [7.34 to 10.01 mJ/kg](biology.md#when-the-foot-refills-its-reserve) when power took longer to respond. The total settled cost stayed the same. We used simulated contacts and left Jako’s movements alone.
+
 ## 2 January 2027 · Learning from a wrong prediction
 
 A word at the start of a pair moved to the end. Then we made its association with a visual result reverse only after longer pauses. The observer made smaller errors in [all 32 simulated runs](research.md#when-the-old-cue-points-the-wrong-way) when it could learn from previous mistakes at similar pauses. When the relationship stayed the same, pooling the full history worked better. No forecast tells Jako how to react.

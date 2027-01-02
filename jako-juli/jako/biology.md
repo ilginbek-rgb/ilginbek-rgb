@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the foot refills its reserve
+
+A foot that receives the same average power can still need a larger energy reserve. In [1,534 of 1,536 comparisons](tests/RefillPowerStudy.cs), power that followed earlier nerve activity with a 32 ms time constant required less initial stock than a constant supply with the same mean offer. In **all 1,536**, the next-tick response needed less stock than the 32 ms response.
+
+We repeated [512 pairs of sliding contacts](tests/RecontactChecks.cs) at each approach spacing on a simulated moving branch. Both sites on one foot shared a reserve. Every supply calculation received the same impulses and releases for a given pair. The table shows the mean minimum initial reserve in mJ/kg. The last column counts records still short at 250 ms.
+
+| Spacing | Always full power | Next tick | 32 ms response | Constant at the mean of the 32 ms offer | Short at next tick / 32 ms setting |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 4.510 | 7.342 | 10.011 | 11.580 | 58 / 58 |
+| 64 ms | 3.633 | 5.011 | 6.861 | 8.056 | 41 / 45 |
+| 128 ms | 3.597 | 4.156 | 5.789 | 6.096 | 187 / 214 |
+
+**[One millisecond at a time](src/RefillPower.cs).** Each draw needs stock already present. Only an earlier deficit can be refilled. Power starts at 25%. A draw of 0.275 mJ/kg or more sets a target of 100%, with proportionally smaller increases below that. The response moves towards the target for the following tick, either in one step or with a 32 ms time constant. Only used power enters the energy balance. The constant comparison needs the full 250 ms record. [Independent sums](tests/RefillPowerChecks.cs) checked 10,500 steps and 672 estimates of time to full stock if no further draws occur.
+
+**A change after the forecast.** At 32 ms approach spacing, a change in the second approach shifted the required reserve by at least 0.1 mJ/kg in 31 of 512 pairs under the 32 ms response. Replaying speed and arrival time separately, speed alone crossed that threshold in 12 of the 31, timing alone in another 12, either in three and only the combination in four. Seven further changes cancelled enough to fall below threshold. At 128 ms spacing, replenishment after the cutoff would take another 6.74 ms on average, including cases already full, assuming no new draws.
+
+At 128 ms spacing, the slower response used 0.165 mJ/kg less by the cutoff, yet retained 0.252 mJ/kg more heat and 126 ng/kg more water on average. Removing only extra evaporation reversed both differences (−0.041 mJ/kg and −21 ng/kg). With our coefficients the heat difference in J/kg equals twice the water difference in mg/kg. They give a single consistency check. Once the reserve and delayed evaporation settle, both schedules have the same total cost.
+
+[Mouse synapses](https://pubmed.ncbi.nlm.nih.gov/40916622/) show that presynaptic ATP can fall during activity. [Mulga parrots and galahs](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body data on metabolism and evaporation under heat. The power limits, event costs and time constants here are simulation assumptions. We have no corresponding African grey toe measurements. The comparison runs separately from flight and grip control.
+
 ## What the first touch leaves behind
 
 In **508 of 512** simulated slides, all twelve nerve endings received the same impulses at the same times during a second readout as during an isolated contact. In **222** of those matches the relay order signal changed. It disappeared 150 times, appeared 30 times and reversed 42 times. A previous touch alone produced no relay spikes in those 222 readouts.

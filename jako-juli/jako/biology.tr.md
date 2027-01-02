@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayağın enerji deposu ne zaman doluyor
+
+Ortalama güç aynı kalsa bile ayağın başlangıçta ihtiyaç duyduğu enerji değişebiliyor. [1.536 karşılaştırmanın 1.534’ünde](tests/RefillPowerStudy.cs) ikmal gücü önceki sinir etkinliğini 32 ms zaman sabitiyle izlediğinde, aynı ortalama gücü sürekli sunan modele kıyasla daha küçük bir depo yetti. Güç bir sonraki adımda hedefe ulaştığında **1.536 örneğin tamamında** 32 ms’lik yanıta göre daha az enerjiyle başlamak mümkün oldu.
+
+Hareketli bir dal modelinde her yaklaşma aralığı için [512 çift kayma temasını](tests/RecontactChecks.cs) tekrarladık. Aynı ayağın iki bölgesi tek depoyu paylaştı. Her çift için sinir darbelerini ve sinaptik salım miktarlarını sabit tuttuk. Tablo, başlangıçta gereken en az enerjinin ortalamasını mJ/kg cinsinden gösteriyor. Son sütun 250 ms sonunda hâlâ açığı olan kayıtları sayıyor.
+
+| Aralık | Sürekli tam güç | Sonraki adım | 32 ms yanıt | 32 ms modelinin sunduğu ortalamada sabit güç | Açık kalan kayıtlar, sonraki adım / 32 ms |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 4,510 | 7,342 | 10,011 | 11,580 | 58 / 58 |
+| 64 ms | 3,633 | 5,011 | 6,861 | 8,056 | 41 / 45 |
+| 128 ms | 3,597 | 4,156 | 5,789 | 6,096 | 187 / 214 |
+
+**[Birer milisaniyelik adımlar](src/RefillPower.cs).** Her harcama o anda depoda bulunan enerjiden karşılanıyor. Yalnızca önceki açık kapatılabiliyor. Güç %25’ten başlıyor. Bir adımda 0,275 mJ/kg ve üzeri harcama hedefi %100’e çıkarıyor. Daha küçük harcamalarda artış orantılı. Güç bir sonraki adım için hedefe ya tek seferde ya da 32 ms zaman sabitiyle yaklaşıyor. Yalnızca kullanılan güç enerji hesabına giriyor. Sabit güç karşılaştırması için 250 ms’lik kaydın tamamını bilmek gerekiyor. [Bağımsız hesapla](tests/RefillPowerChecks.cs) 10.500 adımı ve yeni harcama olmazsa deponun kaç milisaniyede dolacağını gösteren 672 tahmini kontrol ettik.
+
+**Tahminden sonra değişen yaklaşma.** Yaklaşma aralığı da yanıtın zaman sabiti de 32 ms iken ikinci yaklaşmadaki değişim, 512 çiftin 31’inde gereken enerjiyi en az 0,1 mJ/kg değiştirdi. Hızı ve temas anını ayrı ayrı değiştirince bu 31 örneğin 12’sinde yalnızca hız, 12’sinde yalnızca zaman bu eşiğe ulaştı. Üçünde her biri tek başına yeterliydi. Dördünde ancak ikisi birlikte etkiliydi. Başka yedi örnekte iki etki birbirini zayıflattı ve fark eşiğin altına indi. 128 ms aralıkta, yeni harcama olmazsa ölçüm sonrasında deponun dolması ortalama 6,74 ms daha sürecekti. Bu ortalamaya dolmuş depolar da dahil.
+
+128 ms aralıkta yavaş yanıt veren model ölçüm sonuna kadar ortalama 0,165 mJ/kg daha az enerji kullanırken 0,252 mJ/kg daha fazla ısı ve 126 ng/kg daha fazla su tuttu. Yalnızca ek buharlaşmayı kaldırınca iki fark da yön değiştirdi (−0,041 mJ/kg ve −21 ng/kg). Seçtiğimiz katsayılar nedeniyle J/kg cinsinden ısı farkı, mg/kg cinsinden su farkının iki katı. İki değer tek bir tutarlılık kontrolü sağlıyor. Depo dolup ek buharlaşma tamamlandığında toplam maliyetler eşitleniyor.
+
+[Fare sinapslarında](https://pubmed.ncbi.nlm.nih.gov/40916622/) etkinlik sırasında sinir ucundaki ATP azalabiliyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcak ortamda metabolizma ve buharlaşma ölçülmüş. Buradaki güç sınırları, sinyal maliyetleri ve zaman sabitleri model varsayımları. Afrika grisinin ayak parmakları için karşılık gelen ölçümler elimizde yok. Hesap uçuş ve kavrama denetiminden ayrı çalışıyor.
+
 ## Bir önceki temasın izi
 
 Simülasyondaki **512 kaymanın 508’inde** ikinci ölçüm sırasında on iki sinir ucuna da tek başına temastaki darbelerin aynısı, aynı anlarda ulaştı. Bu eşleşmelerin **222’sinde** aktarım hücrelerinin sıra sinyali değişti. Sinyal 150 kez kayboldu, 30 kez ortaya çıktı ve 42 kez yön değiştirdi. İlk temas tek başına bu 222 ölçüm aralığında hiçbir aktarım darbesi üretmedi.
