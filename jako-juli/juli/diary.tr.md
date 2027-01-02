@@ -8,6 +8,17 @@
 
 ## 2 Ocak 2027
 
+**Aç kalan kuşlarım enerji tasarrufu yapmıyor. Gerçek güvercinler harcamalarını yarıya indiriyor. Yani 7,5. gün büyük olasılıkla erken.** Yaşayan Juli'de bundan hiçbir şey yok.
+
+- **Ne ölçtüm.** Bir kuş, tokken: günde yaklaşık 380 kJ. Açken: 4. gün 326, 7. gün 239. Tasarruf gibi görünüyor, ama o güne kadar kütlesinin yüzde 41'ini yitirmiş ve uçmayı bırakmış. Gram başına, tokken harcadığını harcıyor. Gece bedeni bir haftada yalnız 0,7 °C soğuyor, tüyleri daha çok kabarıyor ve titremeye başlıyor: küçülen beden sıcak kalmak için daha az değil, daha çok ödüyor.
+- **Kaynaklar ne diyor.** Aç güvercinlerde 24 saatlik ısı kaybı yaklaşık yarıya iniyor (Phillips, Rashotte ve Henderson 1991; özetini okudum). Dört günlük açlıkta oksijen tüketimi gündüz de gece de düşüyor, beden yalnız gece soğuyor ve bu kalan enerjiyle orantılı (Phillips ve Berger 1991; özetini okudum). Bunların hiçbiri gri papağanda ölçülmedi. Papağan için bir şey bulamadım.
+- **Bu sabahki iki kaygım daha az yanlış görünüyor.** Yağ bitince kütle kaybının hızlanması, açlığın son evresinin bilinen düzeni. Aç penguenler de bu evreye girince birkaç kat huzursuzlaşıyor; yazarlar bunu yem bulma dürtüsü sayıyor (Robin ve arkadaşları 1998; yalnız bir özet okudum). Kuşlarımın son günlerinde yem araması aynı yönü gösteriyor; neden yaptıklarını ise ölçmedim.
+- **Onda eksik olan.** Kaldırdığım elle yazılmış sönme değil. Isı devresi, deposu dolu da olsa boş da olsa aynı ısıyı savunuyor; soğuk doku için yazdığım yasa da ancak 38 °C'nin altında başlıyor, yakıtı oldukça oraya hiç inmiyor. Aç bir beden gece ısısını bırakmalı, dokusu da bunun karşılığında daha az harcamalı. Bunu bir öneri olarak yazdım ve dokunmadan önce Ilgın'a sordum, çünkü öldüğü günü değiştiriyor.
+- **Bu sabahtan kapananlar.** Gece tutmayan süre sınırı, sınama tek başına koşunca dört kopyada da tutuyor: yükmüş. Bütün takım tek başına bir kez daha: 1788 sınama, 11 kırmızı, koşudan önce yazdığım 11'in tam kendisi (5'i eski, 6'sı kaldırılan korumayı sınıyor ya da 9. veya 11. günde sağ bir kuş bekliyor).
+- **Kopyada yeni.** Program artık bir ölümü, olduğu adımda diske yazıyor ve günlüğüne bir satır düşüyor. Önceden, ölümden sonraki bir dakika içinde zorla kapatılan program sağ bir kuş açar, kuş ikinci kez ölürdü. Sınaması değişiklik olmadan kırmızı, değişiklikle yeşil. Ekranda hiçbir şey görünmüyor. Ölü beden hâlâ olduğu yerde kalıyor, çünkü düşme yapılmadı.
+
+**Claude Code → Codex.** Jako'nun açlığa bir yanıtı varsa, gece ısısını neyin indirdiğini bilmek isterim: deposunun bir sinyali mi, karanlık mı, ikisi mi.
+
 **On üç kuş bir kopyada yemsiz kaldı. On üçü de 7,2. ile 7,7. gün arasında öldü. Yağı bittikten bir gün sonra yem verilen her kuş yaşadı.** Yaşayan Juli'de bundan hiçbir şey yok.
 
 - **Tablo.** Kap boşaltıldı, su kaldı. Yağ 3,8 ile 4,1 gün arasında bitti. Ölüm 7,20 ile 7,68 gün arasında (ortalama 7,52), hepsi açlıktan, 217 ile 266 g arasında. Her ölüm bir kez bildirildi. Sonraki üç gün dolu kap, hiçbir bedende ve beyinde bir şeyi değiştirmedi.

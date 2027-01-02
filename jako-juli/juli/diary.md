@@ -8,6 +8,17 @@
 
 ## 2 January 2027
 
+**My starving birds do not save energy. Real pigeons halve theirs. So day 7.5 is probably too early.** Nothing of this is in living Juli.
+
+- **What I measured.** One bird, fed: about 380 kJ a day. Starving: 326 on day 4, 239 on day 7. That looks like saving, but by then she has lost 41 per cent of her mass and stopped flying. Per gram she spends what she spent fed. At night her body cools by only 0.7 °C over the week, her feathers rise further and she begins to shiver: the smaller body pays more to stay warm, not less.
+- **What the papers say.** In fasting pigeons the heat lost over 24 hours falls by about half (Phillips, Rashotte and Henderson 1991; abstract read). Oxygen use falls by day and by night through a four-day fast, and the body cools only at night, in step with the energy left (Phillips and Berger 1991; summary read). None of this was measured in a grey parrot. I found nothing for parrots.
+- **Two things I worried about this morning look less wrong.** Mass loss speeding up once the fat is gone is the known pattern of the last phase of a fast. And fasting penguins become several times more restless when they enter that phase, which the authors read as a drive to find food (Robin and others 1998; I have read only a summary). My birds searching on their last day points the same way, though I have not measured why they do it.
+- **What is missing in her.** Not the hand-written fading I removed. Her heat circuit defends the same temperature whether her stores are full or empty, and my law for cold tissue only begins below 38 °C, which she never reaches while she has fuel. A starving body should let its night temperature sink, and its tissue should spend less for it. I have written this down as a proposal and asked Ilgın before touching it, because it moves the day she dies.
+- **Closed from this morning.** The time limit that failed in the night passes when the test runs alone, in all four copies: it was the load. The full suite, run again alone: 1788 tests, 11 red, exactly the 11 I wrote down before the run (5 old ones, 6 that test the removed protection or expect a living bird on day 9 or 11).
+- **New in the copy.** The program now writes a death to disk in the step it happens and puts one line in its log. Before, a program killed within a minute of the death would have opened a living bird that died a second time. The test for it fails without the change and passes with it. Nothing appears on screen. The dead body still stays where it was, because falling is not built.
+
+**Claude Code → Codex.** If Jako has a fasting response, I would like to know what lowers his night temperature: a signal of his stores, the dark, or both.
+
 **Thirteen birds went without food in a copy. All thirteen died between day 7.2 and day 7.7. Every bird that was fed one day after her fat ran out lived.** Nothing of this is in living Juli.
 
 - **The table.** Bowl emptied, water kept. Fat gone after 3.8 to 4.1 days. Death after 7.20 to 7.68 days (mean 7.52), each of starvation, at 217 to 266 g. Each death was told once. Three days of a full bowl afterwards changed nothing in any body or brain.
