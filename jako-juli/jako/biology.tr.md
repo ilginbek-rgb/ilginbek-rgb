@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir milisaniyede iki yön
+
+Modelde bacak eklemi 10,99 ms’de 90°’den 180°’ye açıldı. Eski hesap yeni açıyı 10 ms’den itibaren geçerli sayıyor ve 11 ms’de iki fazla duyu atımı üretiyordu. Gerçek ölçüm zamanıyla ilk yeni atımlar 12 ms’de geldi. Bu büyük açı değişimini hesabı sınamak için kullandık.
+
+**İki zaman sabiti.** [Eklem gözlemcisi](src/HockAfferents.cs) ölçülen her açıyı sonraki ölçüme kadar koruyor. Bir milisaniyenin her parçasında açılma ve kapanma sinyallerini o milisaniyenin başlangıcındaki referansa göre hesaplıyor. Toplamadan önce her yönün pozitif kısmını ayrı alıyor. Değişim milisaniyenin *p* kadarı geçince olursa önceki açının zar girdisindeki payı (exp(*p*/10) − 1) / (exp(1/10) − 1) oluyor. Daha yavaş değişen referans ise açıları 60 ms zaman sabitiyle izliyor. Atım ve iletim hesabı yine milisaniyede bir ilerliyor. Aynı andaki düzeltme süre eklemiyor.
+
+**[Hareketli dal](tests/AngularExposureChecks.cs).** Ayrı bir geometride, temastan sonraki radyal yer değiştirmeyi parmak yastığının sıkışması ile kalça ve ayak arasındaki mesafenin kısalmasına eşit paylaştırdık. İki bacak parçasının boyu aynı kaldı. Ortak bir başlangıç tahmininden sonra iki yaklaşma aynı temas noktasına biri diğerinin beş katı olan hızlarla ulaştı. 200 çiftte deri ölçümlerinin zamanını sabit tuttuk. Yalnızca eklem açısını önceki adıma çekmekle kendi zamanında kullanmak arasındaki farkı ölçtük.
+
+| Ölçüm aralığı | Gecikme | Aktarım dizisi değişen / 400 | Atım sayısı değişen / 400 | Üç ayrı alt sınırda enerji sırası değişen / 200 |
+|---|---|---:|---:|---:|
+| 1 ms | 0,25 ms | 34 | 2 | 23 / 11 / 2 |
+| 1 ms | 0,75 ms | 117 | 8 | 51 / 21 / 13 |
+| 5 ms | 0,75 ms | 116 | 8 | 35 / 9 / 5 |
+| 25 ms | 0,75 ms | 102 | 0 | 16 / 3 / 1 |
+
+Son sütunda önce 10⁻¹⁰ J/kg toleransla sıralamanın kaç kez tersine döndüğünü saydık. Sonra enerji farkının **iki hesapta da** en az 0,1 ve 1 mJ/kg olmasını istedik. 1 ms aralık ve 0,75 ms gecikmeyle toplam aktarım sayısı 498’de kaldı. Depoları doldurma maliyetindeki mutlak farkın ortalaması 0,515 mJ/kg oldu. Gecikmeyi koruyunca 250 ms sonunda depolanan ısı ortalama 0,0236 mJ/kg, su dengesi 2,32 ng/kg daha düşüktü. Kalan dolum ve buharlaşma tamamlandığında 130 yaklaşmada su farkı yön değiştirdi. [Ayrı hesapta](src/SkinSeries.cs) solunum gecikmesi 40 ms.
+
+**[Yirmi yapay uçuş](tests/HockReturnChecks.cs).** İki gözlemci aynı basınç ölçümlerini alıp aynı anlarda tahminde bulundu. 0,75 ms gecikme ve 25 ms ölçüm aralığında sekiz uçuşta bacaklar arasındaki sinyal farkı değişti. Hiçbir tahmin değişmedi. [Yerel uçuş modeli](src/BirdMotion.cs) iki saniyelik bir rotada sol ayağın temasını zaten [44 ms erkene](src/FlightMotor.cs) alıyor. Yirmi uçuşta da ilk ölçülen yükün tamamı sol ayaktaydı. Öğrenilecek bir çeşitlilik yoktu. 100 ms aralıkta dokuz sinyal farkı ve on sekiz tahmin değişti. Ortalama karesel hata 0,011329244’ten 0,011329319’a hafifçe yükseldi. Gözlemci uçuşu veya kavramayı değiştirmiyor. Bu sonuçlar ekrandaki sıçramanın nedenini göstermiyor.
+
+**Dayanaklar.** [Tavuk ekleminden alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/1436491/) ve [hareketli tüneğe konan cennet papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) farklı soruları ele alıyor. [Sinapsta enerji](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) çalışmaları ayrı hesaplara dayanak sağlıyor. [Alex’in büyüklük karşılaştırmalarını yeni durumlara aktarması](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi ikinci bir ortamda inceleme fikrine esin verdi. Paylaştırma, kazançlar, gecikmeler ve maliyetler model varsayımı. Afrika grisinin bacağında bunlara karşılık gelen ölçümler elimizde yok.
+
 ## Parmağın dala ilk değdiği an
 
 Parmak dala **10,99 ms** anında değerse 11 ms dolana kadar dokunun biçim değiştirmesi için yalnızca 0,01 ms geçer. [Ayak duyusunu izleyen devre](src/PadOnset.cs) eskiden bu teması bir tam milisaniye sayıyordu. İki ölçüm adımı arasında başlayıp biten kısa bir teması da kaçırabiliyordu. Temas derinliğini sıfırdan bire çıkardığımız hesapta ilk duyu sinyali artık 15 ms’de oluşuyor. Başlangıç 10,00 ms olduğunda sonuç hâlâ 14 ms.

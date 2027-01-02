@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Anderes Signal und gleiche Prognose
+
+Zwischen zwei Takten kann sich das Gelenk öffnen und wieder schließen. Der [Beobachter](biology.de.md#zwei-richtungen-in-einer-millisekunde) berücksichtigt jetzt die Dauer jeder Richtung, wenn Messwerte dafür vorliegen.
+
+Bei zwanzig simulierten Landungen änderte die Zeitkorrektur achtmal die Differenz der Beinsignale. Keine Prognose änderte sich. Das Flugmodell gibt dem linken Fuß auf diesen Strecken bereits 44 ms Vorsprung. Bei einem Messabstand von 25 ms lag die erste gemessene Last immer links. Dem Beobachter fehlten andere Ergebnisse, aus denen er hätte lernen können. Griff und Flugbahn blieben unberührt.
+
 ## 2. Januar 2027 · Ist Erleichterung vorhersehbar?
 
 Auf eine sinkende Belastung folgte oft ein Anstieg, selbst bei zufällig gewählten Werten. Zwei Veränderungen teilten sich einen Messpunkt. War die Anfangslast bekannt, half die vorherige Änderung nur in drei von 32 Durchläufen.

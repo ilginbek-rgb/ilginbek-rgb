@@ -85,6 +85,7 @@ namespace Tunek
                 throw new Exception("Restart or long clock");
             Check(true,"Bacak eklemlerinde açılma ve kapanma iki ayrı yönde kodlanıyor. Dört örnekleme düzeninde atım zamanları aynı");
             HockBalanceChecks();
+            AngularChecks();
             HockFlightChecks();
         }
         static void HockFlightChecks(){

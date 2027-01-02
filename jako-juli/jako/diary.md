@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A different signal and the same forecast
+
+The leg can start opening and closing between two ticks. The [joint observer](biology.md#two-directions-in-one-millisecond) now counts the time spent in each direction when those readings exist.
+
+Across twenty simulated landings, correcting the timing changed the difference between the two leg signals eight times. The forecast never changed. The flight model already gives the left foot a 44 ms lead on these paths. At 25 ms intervals the first measured load always fell on the left foot. The observer had no different outcome to learn from. The grip and flight path stayed untouched.
+
 ## 2 January 2027 · Is relief predictable?
 
 A drop in body load often preceded a rise, even when we drew every level at random. Two changes shared a measurement. Once the observer knew the starting load, the previous change helped in only three of 32 runs.

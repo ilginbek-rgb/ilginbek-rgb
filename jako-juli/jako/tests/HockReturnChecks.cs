@@ -142,6 +142,7 @@ namespace Tunek
             int weightedShortfall=0,higherReserve=0,lowerReserve=0,lowerBoth=0;
             double weightedMax=0;
             var tails=new SkinTailStudy();
+            var regularReturns=new AngularReturns();var sparseReturns=new AngularReturns();
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
                 double start=200+3*n;
@@ -164,13 +165,16 @@ namespace Tunek
                         a+=soles.Signal(0,digit,pad);z+=soles.Signal(1,digit,pad);
                     }
                     shares[i]=soles.BearingDigits(0)+soles.BearingDigits(1)>0?a/(a+z):-1;
+                    regularReturns.Sample(i,b.Attention.Hocks,shares[i]);
                     if(i%4!=0)continue;
+                    sparseReturns.Sample(i,b.Attention.Hocks,shares[i]);
                     // Decimate the same observations. Never rerun or alter
                     // the motion with a different integration interval.
                     for(int j=0;j<2;j++)joints[j].Observe(b.ObservationTime,b.Attention.Hocks[j].Radians);
                     sparse.Observe(b.ObservationTime,joints,b.Attention.Soles);
                 }
                 var t=full.Latest.Value;var u=sparse.Latest.Value;
+                regularReturns.Compare(t);sparseReturns.Compare(u);
                 if(route.RouteMinimum>1)shortfall++;
                 if(route.WeightedMinimum>1)weightedShortfall++;
                 weightedMax=Math.Max(weightedMax,route.WeightedMinimum);
@@ -192,6 +196,7 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             tails.Report();
+            regularReturns.Report(25);sparseReturns.Report(100);
             for(int i=0;i<totals.Length;i++)totals[i].Landing.Report(PadStrides[i]);
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
             Console.WriteLine("    Terminal shortfall {0} max {1:G9}",weightedShortfall,weightedMax);

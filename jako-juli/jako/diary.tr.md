@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Farklı sinyal ve aynı tahmin
+
+Eklem bir milisaniye içinde açılıp yeniden kapanabilir. [Gözlemci](biology.tr.md#bir-milisaniyede-iki-yön) artık ölçüm varsa her iki yönde geçen süreyi ayrı hesaba katıyor.
+
+Yirmi yapay inişte zamanlamayı düzeltince sekiz kez iki bacağın sinyalleri arasındaki fark değişti. Tahminler aynı kaldı. Bu rotalarda uçuş modeli sol ayağın temasını zaten 44 ms erkene alıyor. 25 ms aralıkla baktığımızda ilk yük her defasında sol ayağa düşüyordu. Gözlemcinin öğrenebileceği farklı bir sonuç yoktu. Kavramaya ve uçuşa dokunmadık.
+
 ## 2 Ocak 2027 · Rahatlamayı öngörebilir miyiz?
 
 Beden yükünü her seferinde rastgele seçtiğimizde bile düşüşün ardından sık sık yükseliş geldi. İki değişimde aynı ölçüm kullanılıyordu. Başlangıç yükünü hesaba katınca önceki değişim 32 dizinin yalnızca üçünde işe yaradı.

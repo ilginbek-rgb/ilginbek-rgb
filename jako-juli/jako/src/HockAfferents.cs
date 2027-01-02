@@ -10,7 +10,50 @@ namespace Tunek
     {
         const double Step=PlantarAfferents.Step,StaticGain=2,ChangeGain=32;
         const int Window=PlantarAfferents.WindowMs;
-        static readonly double Adapt=1-Math.Exp(-Step/.060);
+        const double ReferenceSeconds=.060,Membrane=PlantarAfferents.MembraneSeconds;
+        static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
+        static readonly double Leak=1-Math.Exp(-Step/Membrane);
+        // The existing one-step encoder evaluates each held angle against
+        // the reference at the start of the tick. Rectify the two drives
+        // separately so opening and closing within one tick cannot cancel.
+        static double Drives(double angle,double start,out double up,out double down){
+            double next=start+Adapt*(angle-start);
+            double change=ChangeGain*(angle-next);
+            up=Math.Max(0,StaticGain*angle+change);
+            down=Math.Max(0,StaticGain*(1-angle)-change);
+            return next;
+        }
+
+        // One unfinished millisecond. Keep the final constant segment
+        // open across redundant frames. The prefix of each exponential
+        // filter has a different weight at the same physical time.
+        struct Exposure {
+            double level,membraneWeight,adaptWeight,opening,closing,shift;
+            internal void Hold(double position,double phase,double start){
+                if(phase>SensoryTrace.TimeTolerance&&level!=position){
+                    double up,down;
+                    Drives(level,start,out up,out down);
+                    double m=1-(1-Math.Exp((phase-Step)/Membrane))/Leak;
+                    double a=Adapt-(1-Math.Exp((phase-Step)/ReferenceSeconds));
+                    opening+=(m-membraneWeight)*up;
+                    closing+=(m-membraneWeight)*down;
+                    shift+=(a-adaptWeight)*(level-start);
+                    membraneWeight=m;adaptWeight=a;
+                }
+                level=position;
+            }
+            internal void Complete(ref double reference,out double up,out double down){
+                double next=Drives(level,reference,out up,out down);
+                if(membraneWeight>0){
+                    up=opening+(1-membraneWeight)*up;
+                    down=closing+(1-membraneWeight)*down;
+                    next=reference+shift+(Adapt-adaptWeight)*(level-reference);
+                    opening=closing=shift=membraneWeight=adaptWeight=0;
+                }
+                reference=next;
+            }
+        }
+        Exposure exposure;
         readonly HeatWaterBalance.SignalTotals[] history=new HeatWaterBalance.SignalTotals[Window+1];
         // Keep weights as increments. Subtracting two large lifetime
         // totals can lose a small release or exceed the arrival count.
@@ -49,6 +92,7 @@ namespace Tunek
             if(double.IsNaN(at))return;
             opening=closing=new StretchChannel(activityDependent);
             Radians=reference=0;ElapsedMs=0;at=double.NaN;
+            exposure=default(Exposure);
             // Every other prefix will be overwritten before it can be read.
             history[0]=new HeatWaterBalance.SignalTotals();contrast[0]=0;Generation++;
         }
@@ -56,17 +100,16 @@ namespace Tunek
             if(!SensoryTrace.Finite(now)||!(angle>=0&&angle<=Math.PI)){Clear();return;}
             if(!Current(now)){
                 Clear();origin=now;
-            }else{
-                // The latest observation applies only to future ticks.
-                // Repeated samples at one timestamp revise the held angle.
+            }else if(now>at){
+                // Commit the last reading only once it spans time. A
+                // same-time revision therefore contributes no exposure.
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
-                double position=Radians/Math.PI;
+                exposure.Hold(Radians/Math.PI,(at-origin)-ElapsedMs*Step,reference);
                 while(ElapsedMs<end){
-                    reference+=Adapt*(position-reference);
-                    double change=ChangeGain*(position-reference);
+                    double up,down;
+                    exposure.Complete(ref reference,out up,out down);
                     ElapsedMs++;
-                    release[(ElapsedMs-1)%Window]=opening.Advance(StaticGain*position+change,ElapsedMs)+
-                        closing.Advance(StaticGain*(1-position)-change,ElapsedMs);
+                    release[(ElapsedMs-1)%Window]=opening.Advance(up,ElapsedMs)+closing.Advance(down,ElapsedMs);
                     contrast[ElapsedMs%contrast.Length]=opening.Relayed-closing.Relayed;
                     history[ElapsedMs%history.Length]=new HeatWaterBalance.SignalTotals{
                         Emissions=opening.Sent+closing.Sent,Arrivals=opening.Received+closing.Received,

@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two directions in one millisecond
+
+At 10.99 ms the model leg opened from 90° to 180°. The old calculation applied the new angle from 10 ms and produced two extra sensory impulses at 11 ms. With the actual timestamp the first new impulses came at 12 ms. This large step is a numerical check.
+
+**Two clocks.** The [joint observer](src/HockAfferents.cs) holds each measured angle until the next sample. For each portion of a millisecond it evaluates the [existing opening and closing responses](#a-leg-signal-in-flight) against the reference at the start of that millisecond. Each direction keeps its positive part before summation. A change at fraction *p* leaves the preceding angle a share (exp(*p*/10) − 1) / (exp(1/10) − 1) of the membrane input. The slower reference follows the angles with a separate 60 ms time constant. Firing and signal transmission still advance once per millisecond. A correction at the same timestamp adds no duration.
+
+**[Moving branch](tests/AngularExposureChecks.cs).** In a separate geometry we split the radial displacement after contact equally between pad compression and shortening of the hip-to-foot distance. The two leg links stayed equal in length. After a common forecast, the two approaches reached the same tangent at speeds in a ratio of 1 to 5. We compared 200 pairs, keeping skin timing fixed and changing only whether the joint reading was moved back to the preceding tick.
+
+| Sample interval | Offset | Changed joint relay sequences / 400 | Changed counts / 400 | Energy ranking reversals / 200 at three margins |
+|---|---|---:|---:|---:|
+| 1 ms | 0.25 ms | 34 | 2 | 23 / 11 / 2 |
+| 1 ms | 0.75 ms | 117 | 8 | 51 / 21 / 13 |
+| 5 ms | 0.75 ms | 116 | 8 | 35 / 9 / 5 |
+| 25 ms | 0.75 ms | 102 | 0 | 16 / 3 / 1 |
+
+The last column counts reversals first with a numerical tolerance of 10⁻¹⁰ J/kg, then requiring **both** energy gaps to reach 0.1 and 1 mJ/kg. At 1 ms sampling and 0.75 ms offset, total relay counts stayed at 498. The mean absolute difference in replenishment cost was 0.515 mJ/kg. By 250 ms, keeping the offset lowered stored heat by 0.0236 mJ/kg and the water balance by 2.32 ng/kg on average. In 130 approaches the water difference reversed sign once the outstanding refill and evaporation settled. This [offline balance](src/SkinSeries.cs) uses a 40 ms respiratory lag.
+
+**[Twenty simulated flights](tests/HockReturnChecks.cs).** Both observers received the same pressure samples and issued forecasts at the same times. With a 0.75 ms offset and readings every 25 ms, eight joint contrasts changed. No forecast changed. The [local flight model](src/BirdMotion.cs) already gives the left foot a [44 ms lead](src/FlightMotor.cs) on a two-second path. The first detected load was entirely on the left in all twenty cases, leaving no variation to learn. At 100 ms, nine contrasts and eighteen forecasts changed. Mean squared error rose slightly from 0.011329244 to 0.011329319. The observer changes neither the flight path nor the grip. These results cannot diagnose a visible jump.
+
+**Evidence.** [Chicken joint recordings](https://pubmed.ncbi.nlm.nih.gov/1436491/) and [lovebird landings on moving perches](https://pubmed.ncbi.nlm.nih.gov/40260591/) address different parts of the problem. [Synaptic energy](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate separate accounts. [Alex’s transfer of size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired checking a relationship in a second setting. The split, gains, delays and costs are model assumptions. We have no corresponding calibration in African grey legs.
+
 ## When a toe first touches wood
 
 Suppose a toe first touches a branch at **10.99 ms**. At the 11 ms mark the tissue has had 0.01 ms to deform. The [foot observer](src/PadOnset.cs) used to give it a full millisecond. A brief contact that ended before the next tick could also disappear. In a unit step test the first sensory impulse now falls at 15 ms. Starting at 10.00 ms still gives 14 ms.

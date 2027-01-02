@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Richtungen in einer Millisekunde
+
+Bei 10,99 ms öffnete sich das Modellgelenk von 90° auf 180°. Die alte Rechnung setzte den neuen Winkel schon bei 10 ms an und erzeugte bei 11 ms zwei zusätzliche sensorische Impulse. Mit dem tatsächlichen Zeitstempel kamen die ersten neuen Impulse bei 12 ms. Der große Winkelsprung dient der Rechenkontrolle.
+
+**Zwei Zeitkonstanten.** Der [Beobachter](src/HockAfferents.cs) hält jeden gemessenen Winkel bis zum nächsten Messwert. Für jeden Abschnitt einer Millisekunde berechnet er Öffnung und Schließung mit der Referenz vom Beginn dieser Millisekunde. Vor der Summierung zählt für jede Richtung nur der positive Anteil. Bei einer Änderung nach dem Anteil *p* der Millisekunde erhält der vorige Winkel das Gewicht (exp(*p*/10) − 1) / (exp(1/10) − 1) am Membraneingang. Die langsamere Referenz folgt den Winkeln mit einer Zeitkonstante von 60 ms. Impulse und Übertragung laufen weiter im Millisekundentakt. Eine Korrektur zum selben Zeitpunkt verlängert die Einwirkung nicht.
+
+**[Bewegter Ast](tests/AngularExposureChecks.cs).** In einer separaten Geometrie verteilten wir die radiale Verschiebung nach dem Kontakt zu gleichen Teilen auf die Kompression des Ballens und die Verkürzung des Abstands zwischen Hüfte und Fuß. Beide Beinsegmente blieben gleich lang. Nach derselben Vorhersage erreichten zwei Annäherungen denselben Berührpunkt mit Geschwindigkeiten im Verhältnis 1 zu 5. Bei 200 Paaren blieb die Zeit der Hautmessung gleich. Nur die Gelenkmessung wurde entweder dem vorigen Takt oder ihrem tatsächlichen Zeitpunkt zugeordnet.
+
+| Messabstand | Versatz | Geänderte Impulsfolgen nach Weiterleitung / 400 | Geänderte Anzahl / 400 | Umkehr der Energierangfolge / 200 bei drei Grenzen |
+|---|---|---:|---:|---:|
+| 1 ms | 0,25 ms | 34 | 2 | 23 / 11 / 2 |
+| 1 ms | 0,75 ms | 117 | 8 | 51 / 21 / 13 |
+| 5 ms | 0,75 ms | 116 | 8 | 35 / 9 / 5 |
+| 25 ms | 0,75 ms | 102 | 0 | 16 / 3 / 1 |
+
+Die letzte Spalte zählt Umkehrungen zuerst mit einer Toleranz von 10⁻¹⁰ J/kg, dann mit Mindestabständen von 0,1 und 1 mJ/kg in **beiden** Rechnungen. Bei 1 ms Messabstand und 0,75 ms Versatz blieb die Impulszahl bei 498. Der mittlere absolute Unterschied der Auffüllkosten betrug 0,515 mJ/kg. Mit Versatz lagen bei 250 ms die gespeicherte Wärme im Mittel um 0,0236 mJ/kg und die Wasserbilanz um 2,32 ng/kg niedriger. Bei 130 Annäherungen wechselte die Differenz der Wasserbilanz nach vollständiger Auffüllung und Verdunstung das Vorzeichen. Die [separate Bilanz](src/SkinSeries.cs) verwendet 40 ms Atemverzögerung.
+
+**[Zwanzig simulierte Flüge](tests/HockReturnChecks.cs).** Beide Beobachter erhielten dieselben Druckwerte und gaben ihre Prognosen zur selben Zeit ab. Bei 0,75 ms Versatz und 25 ms Messabstand änderten sich acht Differenzen der Gelenksignale und keine Prognose. Im [lokalen Flugmodell](src/BirdMotion.cs) hat der linke Fuß bei zwei Sekunden Flugdauer bereits [44 ms Vorsprung](src/FlightMotor.cs). Bei allen zwanzig Flügen lag die erste gemessene Last vollständig auf dem linken Fuß. Damit fehlte die Variation zum Lernen. Bei 100 ms änderten sich neun Differenzen und achtzehn Prognosen. Der mittlere quadratische Fehler stieg leicht von 0,011329244 auf 0,011329319. Der Beobachter verändert weder Flugbahn noch Griff. Die Ursache eines sichtbaren Sprungs bleibt offen.
+
+**Belege.** [Gelenkmessungen beim Huhn](https://pubmed.ncbi.nlm.nih.gov/1436491/) und [Landungen von Rosenköpfchen auf bewegten Stangen](https://pubmed.ncbi.nlm.nih.gov/40260591/) betreffen verschiedene Aspekte. [Synaptische Energie](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivieren getrennte Bilanzen. [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Vergleich in einer zweiten Situation an. Aufteilung, Verstärkung, Verzögerungen und Kosten sind Modellannahmen. Eine entsprechende Kalibrierung am Bein eines Graupapageis fehlt.
+
 ## Der erste Kontakt mit dem Ast
 
 Berührt eine Zehe den Ast bei **10,99 ms**, bleiben dem Gewebe bis zur nächsten Millisekunde 0,01 ms. Der [Beobachter](src/PadOnset.cs) rechnete bisher eine volle Millisekunde an. Ein kurzer Kontakt zwischen zwei Takten konnte ganz verschwinden. Bei einem Sprung der Kontakttiefe von null auf eins liegt der erste sensorische Impuls jetzt bei 15 ms. Bei Beginn um 10,00 ms bleibt es bei 14 ms.
