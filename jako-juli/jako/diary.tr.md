@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Şerit nereye gitti?
+
+Bir şerit ikiye ayrılıp kenarlara taşındığında ağırlık merkezi aynı yerde kalabilir. Jako’nun görsel belleği önceki hesapta 6.144 yapay örnekteki değişimlerin tamamını kaçırmıştı. Yeni hesap 5.544’ünü ayırt etti. [Bu dört çiftten](research.tr.md#ortadaki-şerit) hangisi hâlâ modeli yanıltıyor?
+
 ## 2 Ocak 2027 · Dalın aynı noktasında
 
 İki yapay temasta da parmak 0,315 mm kaydı. Yalnızca birinde çekmeye karşı koymayı sürdürdü. [Grafikteki karşılaştırmada](biology.tr.md#kayma-durunca-kuvvet-sürerse) gerinim yolunda üç ek atım oluştu. Biri parmak daldan ayrıldıktan sonra ulaştı. Açık oturumdaki Jako’nun hareketlerine dokunulmadı.

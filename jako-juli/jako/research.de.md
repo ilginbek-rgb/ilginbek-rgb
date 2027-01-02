@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Streifen in der Mitte
+
+Lies jede Spalte von oben nach unten. Die Hälfte jedes Quadrats ist goldgelb. Der Schwerpunkt dieser Farbe bleibt gleich, selbst wenn der Streifen in zwei Teile zerfällt. Bisher erschienen alle vertauschten Muster in A–C vertraut. Mit dem neuen Vergleich waren es noch **600 von 6.144**.
+
+![Oben und unten tauschen die Farben. A und B vertauschen Mitte und Rand, C die Diagonalen, D die Ecken und die Mitte mit den übrigen Flächen.](colour-centres.svg)
+
+**[Vergleiche mit künstlichen Mustern](tests/FormSpreadChecks.cs)**
+
+Jeder Versuch bestand aus zwei früheren Begegnungen mit einer Fläche von 8 × 8 Pixeln und einer weiteren Ansicht. Jede Zeile umfasst 2.048 neue Farbpaare. Die Grafik zeigt die Anordnungen. In der letzten Spalte blieb das Muster gleich, Rot und Blau änderten sich um jeweils vier Stufen in entgegengesetzte Richtungen. Beide Versionen ergaben hier dieselben Anzahlen.
+
+| Anordnung | Vertauscht, bisher | Vertauscht, jetzt | Gleiches Muster mit Farbstich |
+|---|---:|---:|---:|
+| A · links und rechts | 2.048 | 176 | 1.996 |
+| B · oben und unten | 2.048 | 176 | 1.981 |
+| C · Diagonalen | 2.048 | 248 | 1.973 |
+
+Keine Vertauschung galt als mögliche Verschiebung. **D täuscht das Modell weiterhin**, selbst mit gesättigtem Rot und Blau. Jede Zeile und Spalte enthält gleich viel von beiden Farben. Das Muster ist an beiden Achsen spiegelsymmetrisch. Alle drei neuen Messwerte heben sich auf. Die Identität bleibt damit offen.
+
+[Die neuen Messwerte](src/FormSpread.cs) erfassen für 13 Farbsignale den Zusammenhang mit x², y² und xy auf den sichtbaren Pixeln. Die Koordinaten reichen von −1 bis 1. Der größere der beiden Abstände zählt. Die neue Messung reagiert stärker auf Kanten und erhält deshalb die halbe Amplitude. [Die beiden Schätzungen einer Verschiebung](src/FormOffsets.cs) stammen weiterhin aus Farbanteilen und Positionen. Beide müssen auch zur Verteilung passen. Die [direkte Nachrechnung](tests/FormOffsetChecks.cs) ergab bei 39.936 Änderungen auf unregelmäßigen Flächen Abweichungen unter 10⁻¹². [Ältere Erinnerungen](src/FormMemory.cs) erhalten die 39 Zahlen erst bei einer neuen bestätigten Begegnung. Diese Spur enthält weder Bilder noch Handlungen.
+
+[Alex verglich](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) Farbe, Form und Material. Die [Messungen zur Orientierung bei Tauben](https://pubmed.ncbi.nlm.nih.gov/20463233/) stammen von einer anderen Art. Formeln und Gewichte sind technische Annahmen. Die Zahlen stammen aus einem getrennten Programmlauf. Die laufenden Vögel blieben unberührt.
+
 ## Wenn eine Wiederholung etwas anderes ankündigt
 
 Zunächst stieg der simulierte Stress meist nach einer Wiederholung. Später kündigte ein Wechsel des stärkeren Hörsignals den Anstieg an. In **allen 40 neuen Durchläufen** verringerte die kurze Erinnerung an bestätigte Ergebnisse den mittleren quadratischen Fehler nach dieser Umkehr. Verschwand der Zusammenhang einfach, stieg der Fehler im Mittel leicht.

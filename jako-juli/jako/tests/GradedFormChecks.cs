@@ -67,8 +67,23 @@ namespace Tunek
                         worst=Math.Max(worst,Math.Abs(moment-.5*(reported-.5)));
                     }
                 }
+                // Centre the colour response instead of the position.
+                // This also checks the normalisation on asymmetric masks.
+                if(!FormSpread.Valid(sample.Spread))throw new Exception("Invalid spread");
+                for(int ch=0;ch<13;ch++){
+                    double mean=0;
+                    for(int i=0;i<n;i++)mean+=rows[i,ch]/n;
+                    for(int j=0;j<3;j++){
+                        double cov=0;
+                        for(int i=0;i<n;i++){
+                            double x=2*rows[i,13]-1,y=2*rows[i,14]-1;
+                            cov+=(rows[i,ch]-mean)*(j==0?x*x:j==1?y*y:x*y)/n;
+                        }
+                        worst=Math.Max(worst,Math.Abs(cov-(sample.Spread[13*j+ch]-.5)));
+                    }
+                }
             }
-            Console.WriteLine("    Colour moments 6656 max {0:E5}",worst);
+            Console.WriteLine("    Colour moments 6656 linear and 9984 quadratic max {0:E5}",worst);
             Check(worst<1e-12,"Örtülen pikseller yön bilgisine katılmıyor. Renklerin konumu yalnız görünen alanın merkezine göre ölçülüyor");
         }
         // Select adjacent RGB values on opposite sides of each legacy

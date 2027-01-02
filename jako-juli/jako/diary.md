@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Where did the stripe go?
+
+A stripe can split and move to both edges without moving its centre. Jako’s visual memory previously missed every swap across 6,144 synthetic comparisons. Now it caught 5,544. [Try the four pairs](research.md#a-stripe-in-the-middle) and see which one still fools the model.
+
 ## 2 January 2027 · Same spot on the branch
 
 Both simulated toes slid 0.315 mm. Only one still had to resist a pull. In [one illustrated comparison](biology.md#traction-without-sliding), the strain pathway sent three extra impulses. One arrived after the toe had already left the branch. Jako’s live movements were untouched.

@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A stripe in the middle
+
+Follow each column down. Half of every square is gold. The centre of that colour stays put, even when the stripe splits in two. The previous visual memory matched every inverted pattern in A–C. In the new comparison **600 of 6,144** still looked familiar.
+
+![The top and bottom patterns swap colours. A and B exchange the middle and edges, C reverses a diagonal, D exchanges the corners and centre with the remaining patches.](colour-centres.svg)
+
+**[Synthetic comparisons](tests/FormSpreadChecks.cs)**
+
+Each trial used an 8 × 8 surface, two prior encounters and one query. Each row uses 2,048 new colour pairs. The diagram illustrates the layouts. The last column keeps the layout and shifts red and blue in opposite directions by four levels. Both versions gave the same counts in that control.
+
+| Layout | Inverted, before | Inverted, now | Same layout under a colour cast |
+|---|---:|---:|---:|
+| A · left and right | 2,048 | 176 | 1,996 |
+| B · top and bottom | 2,048 | 176 | 1,981 |
+| C · diagonals | 2,048 | 248 | 1,973 |
+
+None of the inversions produced a tentative displacement match. **D still fools the model** even in saturated red and blue. Every row and column is balanced and both axes are mirror symmetric. All three new measurements cancel. The model cannot infer identity from this evidence alone.
+
+[The new measurements](src/FormSpread.cs) compare each of 13 colour responses with x², y² and xy over visible pixels. The coordinates span −1 to 1. The model uses the larger of the old distance and the new distance, with half amplitude for the more edge-sensitive measurement. [Displacement estimates](src/FormOffsets.cs) still come from colour amounts and positions. Both estimates must also fit the spread. [Direct recalculation](tests/FormOffsetChecks.cs) agreed within 10⁻¹² on 39,936 changes across irregular masks. [Earlier memories](src/FormMemory.cs) acquire the 39 numbers only on a confirmed new encounter. No image or action is stored in this trace.
+
+[Alex’s comparisons](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) concerned colour, shape and material. [Orientation responses in pigeons](https://pubmed.ncbi.nlm.nih.gov/20463233/) come from another species. The equations and weights are engineering choices. The counts describe an isolated program run, with no test on the running birds.
+
 ## When the meaning of a repeat changes
 
 At first, a repeated auditory signal usually preceded a rise in simulated stress. Later, the other signal taking the lead predicted that rise. Across **40 new runs**, a short history of confirmed outcomes reduced the mean squared error in every run after this reversal. When the association simply vanished, the short history made the average error slightly worse.

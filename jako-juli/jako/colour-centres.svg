@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="282" viewBox="0 0 864 282" role="img" aria-labelledby="title description">
+  <title id="title">Four pairs with equal colour areas and centres</title>
+  <desc id="description">Read each column from top to bottom. In A and B the stripe moves to the margins. In C the diagonal changes. In D both axes are symmetric and the model misses the inversion.</desc>
+  <rect width="864" height="282" rx="14" fill="#eff3ef"/>
+  <g fill="#203849" font-size="17" font-weight="bold" font-family="sans-serif" text-anchor="middle">
+    <text x="108" y="28">A</text>
+    <text x="324" y="28">B</text>
+    <text x="540" y="28">C</text>
+    <text x="756" y="28">D</text>
+  </g>
+  <path d="M216 20v242M432 20v242M648 20v242" stroke="#c3cfca"/>
+  <g fill="#203849">
+    <path d="M56 42h104v104H56zM272 42h104v104H272zM488 42h104v104H488zM704 42h104v104H704z"/>
+    <path d="M56 160h104v104H56zM272 160h104v104H272zM488 160h104v104H488zM704 160h104v104H704z" fill="#f3b443"/>
+  </g>
+  <g fill="#f3b443">
+    <path d="M82 42h52v104H82z"/>
+    <path d="M272 68h104v52H272z"/>
+    <path d="M488 42h52v52h-52zM540 94h52v52h-52z"/>
+    <path d="M704 42h26v26h-26zM782 42h26v26h-26zM730 68h52v52h-52zM704 120h26v26h-26zM782 120h26v26h-26z"/>
+  </g>
+  <g fill="#203849" transform="translate(0 118)">
+    <path d="M82 42h52v104H82z"/>
+    <path d="M272 68h104v52H272z"/>
+    <path d="M488 42h52v52h-52zM540 94h52v52h-52z"/>
+    <path d="M704 42h26v26h-26zM782 42h26v26h-26zM730 68h52v52h-52zM704 120h26v26h-26zM782 120h26v26h-26z"/>
+  </g>
+</svg>

@@ -37,15 +37,17 @@ namespace Tunek
                     for(int i=0;i<39;i++){
                         double change=i<36?moved[i]-original[i]:r[i-26]-raw[i-26];
                         worst=Math.Max(worst,Math.Abs(offsets.Change(direction,i)-change));
+                        double spread=ignored.Spread[i]-offsets.Spread[i];
+                        worst=Math.Max(worst,Math.Abs(offsets.SpreadChange(direction,i)-spread));
                         n++;
                     }
                     for(int i=13;i<18;i++)if(r[i]!=raw[i])throw new Exception("Changed outline");
                     Array.Copy(pixels,f.Bgr,pixels.Length);
                 }
             }
-            Console.WriteLine("    Offset coefficients {0} worst {1:E5}",n,worst);
+            Console.WriteLine("    Offset coefficients {0} and {0} quadratic worst {1:E5}",n,worst);
             Check(n==19968&&worst<1e-12,
-                "Dört yöndeki 19.968 değişim, örtü ve deliklerin kenarlarını aşmadan yeniden hesaplanan renklerle uyuşuyor");
+                "Dört yöndeki 39.936 değişim, örtü ve deliklerin kenarlarını aşmadan yeniden hesaplanan renk ve konum ölçüleriyle uyuşuyor");
         }
 
         static void OffsetEvidence(DateTime at){
@@ -53,11 +55,11 @@ namespace Tunek
             var palette=new[]{0,0,255,255,0,0,0,255,0,255,255,0};
             var train=trials.Read(palette);
             var test=trials.Read(palette,shifted:true);
-            var known=new FormSignal(train.Values,train.Graded);
-            var novel=new FormSignal(test.Values,test.Graded);
+            var known=new FormSignal(train.Values,train.Graded,train.Spread);
+            var novel=new FormSignal(test.Values,test.Graded,test.Spread);
             if(known.Distance(novel)<=.255||test.Offsets.Distance(known,novel)>1e-7)
                 throw new Exception("Expected a displaced pigment profile");
-            var without=new EyeEvidence.Sample{Values=test.Values,Graded=test.Graded};
+            var without=new EyeEvidence.Sample{Values=test.Values,Graded=test.Graded,Spread=test.Spread};
             int cases=0;
             foreach(bool duplicate in new[]{false,true})foreach(bool reverse in new[]{false,true})
             foreach(int reviews in new[]{1,2})foreach(bool old in new[]{false,true}){
@@ -69,7 +71,7 @@ namespace Tunek
                 }
                 var source=memory.Patterns.Single();
                 if(duplicate)memory.Patterns.Add(new LearnedForm{Pattern=source.Pattern,
-                    GradedPigment=source.GradedPigment,Last=source.Last});
+                    GradedPigment=source.GradedPigment,PigmentSpread=source.PigmentSpread,Last=source.Last});
                 var first=reverse?without:test;var next=reverse?test:without;
                 int expected=!duplicate&&!old&&reviews==2?1:0;
                 for(int i=0;i<8;i++){

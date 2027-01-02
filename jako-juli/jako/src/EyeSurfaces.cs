@@ -209,7 +209,7 @@ namespace Tunek
                 code[10]+=r/255.0;code[11]+=g/255.0;code[12]+=b/255.0;
                 double u=(k%SpatialFrame.W+.5-x0)/w,v=(k/SpatialFrame.W+.5-y0)/h;
                 xSum+=u;
-                FormSignal.AddColour(colour,graded,u,v);
+                offsets.Observe(colour,graded,u,v);
                 // Clipped surfaces have already been excluded. Use only
                 // the membership of a neighbour, never its hidden colour.
                 if(SpatialRetina.SurfaceGroup(f.Source[k-1])!=group)offsets.Boundary(0,colour,u,v);
@@ -258,7 +258,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded;
+            internal double[] Values,Graded,Spread;
             internal FormOffsets Offsets;
             internal bool External;
         }
@@ -275,7 +275,8 @@ namespace Tunek
                 }else if(EyeSurface.IsForm(i)){
                     double[] graded;FormOffsets offsets;
                     var code=parts[i].Features(f,out graded,out offsets);
-                    if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Offsets=offsets,External=i>=9&&i<=13});
+                    if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
+                        Offsets=offsets,External=i>=9&&i<=13});
                 }
             }
             return input;

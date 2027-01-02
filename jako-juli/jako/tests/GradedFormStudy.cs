@@ -43,7 +43,7 @@ namespace Tunek
             EyeEvidence.Sample ReadSurface(EyeSurface surface){
                 double[] graded;FormOffsets offsets;
                 var raw=surface.Features(input,out graded,out offsets);
-                return new EyeEvidence.Sample{Values=raw,Graded=graded,Offsets=offsets};
+                return new EyeEvidence.Sample{Values=raw,Graded=graded,Spread=offsets.Spread,Offsets=offsets};
             }
             internal int Tentative {get;private set;}
             internal int Test(EyeEvidence.Sample known,EyeEvidence.Sample query,bool graded){

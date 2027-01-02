@@ -10,9 +10,11 @@ namespace Tunek
     {
         public VisualUnit Pattern;
         public VisualUnit GradedPigment;
+        public VisualUnit PigmentSpread;
         public double Last;
         internal FormSignal Signal {
-            get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre);}
+            get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre,
+                PigmentSpread==null?null:PigmentSpread.Centre);}
         }
         internal void Learn(FormSignal observation){
             if(Pattern==null)Pattern=new VisualUnit{Centre=observation.Raw,Visits=1};
@@ -20,10 +22,15 @@ namespace Tunek
             if(observation.Graded==null)return;
             if(GradedPigment==null)GradedPigment=new VisualUnit{Centre=observation.Graded,Visits=1};
             else GradedPigment.Adjust(observation.Graded);
+            if(observation.Spread==null)return;
+            if(PigmentSpread==null)PigmentSpread=new VisualUnit{Centre=observation.Spread,Visits=1};
+            else PigmentSpread.Adjust(observation.Spread);
         }
         internal bool ValidPigment(){
             var g=GradedPigment;
-            if(g==null)return true;
+            if(g==null)return PigmentSpread==null;
+            if(PigmentSpread!=null&&(PigmentSpread.Visits<1||PigmentSpread.Visits>g.Visits||
+                !FormSpread.Valid(PigmentSpread.Centre)))return false;
             if(g.Visits<=0||g.Visits>Pattern.Visits||g.Centre==null||g.Centre.Length!=FormSignal.Width||
                 !g.Centre.All(x=>x>=0&&x<=1.000001)||Math.Abs(g.Centre.Take(FormSignal.Bins).Sum()-1)>=1e-6)
                 return false;
@@ -202,7 +209,7 @@ namespace Tunek
                 // A publisher restart interrupts a pair of capture samples.
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
-                var code=new FormSignal(sample.Values,sample.Graded);
+                var code=new FormSignal(sample.Values,sample.Graded,sample.Spread);
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;

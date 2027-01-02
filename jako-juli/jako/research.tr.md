@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ortadaki şerit
+
+Her sütuna yukarıdan aşağıya bak. Her karenin yarısı sarı. Şerit ikiye ayrılsa bile sarının ağırlık merkezi aynı yerde kalıyor. Önceki görsel bellek A–C sütunlarındaki renkleri yer değiştirmiş örneklerin hepsini tanıdık saydı. Yeni hesapta **6.144 örneğin 600’ü** hâlâ tanıdık geldi.
+
+![Alt sırada renkler yer değiştiriyor. A ve B’de orta şerit kenarlara geçiyor, C’de çapraz yön değişiyor. D’de köşeler ve merkez diğer alanlarla renk değiştiriyor.](colour-centres.svg)
+
+**[Yapay desenlerle karşılaştırma](tests/FormSpreadChecks.cs)**
+
+Her denemede 8 × 8 piksellik bir yüzeyle iki ayrı karşılaşmanın ardından belleğe bir görüntü daha sunuldu. Her satırda 2.048 yeni renk çifti kullanıldı. Çizim desenlerin yerleşimini gösteriyor. Son sütunda yerleşim korundu, kırmızı ile mavi zıt yönlerde dörder basamak değişti. Bu kontrolde iki sürümün eşleşme sayıları aynı kaldı.
+
+| Düzen | Renkler yer değiştirince önce | Renkler yer değiştirince şimdi | Aynı desen, hafif renk kayması |
+|---|---:|---:|---:|
+| A · sol ve sağ | 2.048 | 176 | 1.996 |
+| B · üst ve alt | 2.048 | 176 | 1.981 |
+| C · çaprazlar | 2.048 | 248 | 1.973 |
+
+Renklerin yer değiştirdiği örneklerin hiçbiri olası konum kayması olarak işaretlenmedi. **D hâlâ modeli yanıltıyor.** Doygun kırmızı ve mavide bile her satır ve sütunda iki renk eşit yer kaplıyor. Desen her iki eksende simetrik olduğundan üç yeni ölçüm de sıfırlanıyor. Bu bilgiler tek başına iki görünümü ayırmaya yetmiyor.
+
+[Yeni ölçüm](src/FormSpread.cs) görünen piksellerde 13 renk sinyalinin x², y² ve xy ile birlikte nasıl değiştiğini hesaplıyor. Koordinatlar −1 ile 1 arasında. İki uzaklığın büyüğü kullanılıyor. Kenarlara daha duyarlı olan yeni ölçümün genliği yarıya indiriliyor. [İki kayma tahmini](src/FormOffsets.cs) hâlâ renk oranlarından ve konumlarından geliyor. İkisinin de dağılımla uyuşması gerekiyor. Düzensiz yüzeylerde 39.936 değişim [doğrudan yeniden hesaplandığında](tests/FormOffsetChecks.cs) fark 10⁻¹²’nin altında kaldı. [Eski bellek izlerine](src/FormMemory.cs) 39 sayı ancak doğrulanmış yeni bir karşılaşmada ekleniyor. Bu izde görüntü ya da eylem saklanmıyor.
+
+[Alex’in karşılaştırmaları](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) renk, şekil ve malzemeyle ilgiliydi. [Yön seçiciliği ölçümleri](https://pubmed.ncbi.nlm.nih.gov/20463233/) başka bir türe, güvercinlere ait. Formüller ve ağırlıklar mühendislik tercihleri. Sayılar ayrı bir yazılım çalışmasından geldi. Açık oturumdaki kuşlara uyaran verilmedi.
+
 ## Tekrarın anlamı değişince
 
 Önce aynı işitsel sinyalin yeniden baskın olması çoğunlukla simülasyondaki stresin artışından önce geliyordu. Sonra artışı diğer sinyalin öne geçmesi haber verdi. Bu değişimden sonra son doğrulanmış sonuçları da hesaba katmak **40 yeni denemenin tamamında** ortalama karesel hatayı düşürdü. İlişki tersine dönmeden ortadan kalktığında ise hata ortalaması biraz yükseldi.
