@@ -3436,6 +3436,11 @@ namespace Tunek
             SlipQuadrature();
             SlipLimits();
             SlipSignals();
+            ShearIntegration();
+            ShearLimits();
+            ShearSignals();
+            ShearPhase();
+            ShearPairs();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

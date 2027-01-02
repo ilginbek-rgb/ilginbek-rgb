@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Can a toe signal slip before it ends
+
+In the [previous calculation](#when-the-foot-slides-along-the-branch), every relay pulse arrived too late. We gave two [directional circuits](src/ShearTrace.cs) the same signed tangential load from 918 simulated contacts. One responds to deformation, the other to how quickly it changes. At the highest gain the second circuit sent a relay pulse during sliding in **20 contacts**. The longest lead was **1.51 ms**. Only 12 leads lasted a full millisecond. In two of the 20 cases sliding stopped by separation. In the other 18 the foot was still sliding when it left the surface. An early pulse alone cannot establish a secure grip.
+
+**[Matched comparison](tests/ShearStudy.cs).** The two middle columns count contacts with a pulse in the loading direction, then the subset with a pulse before sliding ended. Costs cover both directions and include replenishment. Each row uses all 918 contacts. Here both circuits integrate the current within each tick. The earlier five-channel comparison sampled the current at the end of each tick and charged for additional channels. Its costs are separate.
+
+| Gain | Strain, total / early | Rate, total / early | Mean mJ/kg, strain / rate |
+| ---: | ---: | ---: | ---: |
+| 6 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 12 | 0 / 0 | 186 / 0 | 0 / 0.627 |
+| 24 | 622 / 0 | 673 / 20 | 2.095 / 2.510 |
+
+**Timing matters.** We shifted the sampling clock in eighths of a millisecond. Across eight offsets 26 contacts gave an early pulse at least once, only 15 every time. At the original offset the rate circuit at gain 24 also fired in the opposite direction in 72 cases as the tissue relaxed. The foot never reversed. Among 612 comparisons with changed acceleration after prediction, the number of forward pulses changed five times. None coincided with the two changes in whether sliding stopped.
+
+**[Repeated loads](tests/ShearChecks.cs).** We replayed two force pulses, keeping emissions and arrivals identical between two synaptic calculations. With 25% use and 80 ms recovery, the second relay response shifted later in 112 of 306 pairs at 32 ms spacing, 123 at 64 ms and none at 128 ms. The longest shift was 2 ms. At 128 ms release was still reduced in 123 pairs. Total pulse counts, energy, stored heat and water balance after refill and delayed evaporation were unchanged between calculations at each spacing. This cost model charges for events and assigns no separate cost to release quantity.
+
+**Assumptions.** Signed force per kg divided by 40 N/kg gives the input *u*. Strain *s* follows 12 ms × *ds/dt* = *u* − *s*. The two calculations separate opposite signs of *s* or *u* − *s* before integrating a 10 ms membrane. Three identical endings per direction feed one relay after a 3 ms transmission delay. This is a separate calculation with no motor output. [Parrotlet landing mechanics](https://elifesciences.org/articles/46415), [rapidly adapting duck bill receptors](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/), [strain rates in human fingertips](https://elifesciences.org/articles/64679) and [synaptic recovery in rat auditory tissue](https://pmc.ncbi.nlm.nih.gov/articles/PMC2278747/) motivate separate questions. None measures these parameters in an African grey toe.
+
 ## When the foot slides along the branch
 
 **Can pressure alone tell us when sliding stops?** In [306 synthetic approaches](tests/SlipSignals.cs) we kept the entire normal force trace fixed within each comparison. Changing the friction coefficient from 0.2 to 0.6 changed whether the foot stopped sliding by separation in **294 pairs**. Even when sliding stops, the foot can still bounce away.

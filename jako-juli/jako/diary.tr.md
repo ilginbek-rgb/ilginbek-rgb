@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Kayma bitmeden bir milisaniye önce
+
+Dokunun ne hızla şekil değiştirdiğini izleyen devre, en yüksek kazançta 918 yapay temasın 20’sinde [kayma sürerken ilk atımı](biology.tr.md#ayak-kaymayı-ne-kadar-erken-algılayabilir) iletti. Ölçüm zamanını bir milisaniyeden az kaydırdığımızda 15 temasın sonucu her denemede korundu. 72 temasta doku gevşerken ters yönde de atım geldi. Oysa ayak hiç yön değiştirmedi. Bu hesap uçuş ve kavrama kararlarından bağımsız çalışıyor.
+
 ## 2 Ocak 2027 · İlk sinyal geldiğinde kayma bitmişti
 
 [306 çiftin 294’ünde](biology.tr.md#ayak-dal-boyunca-kayarken) aynı basınç altında ayak bir yüzeyde kayarak daldan ayrıldı, diğerinde kayma en geç ayrılma anında durdu. Bazı çiftleri ancak ilk atımın zamanına bakarak ayırabildik. Ek devrenin verdiği tüm sinyaller o kaymayı haber vermek için geç kaldı. Hesabı ayrı yürüttük. Jako’nun hareketlerine dokunmadık.

@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wie früh meldet ein Zeh das Rutschen
+
+In der [vorigen Rechnung](#wenn-der-fuß-am-ast-entlangrutscht) kamen alle Relaisimpulse zu spät. Zwei [Richtungsschaltungen](src/ShearTrace.cs) erhielten dieselbe vorzeichenbehaftete Tangentialkraft aus 918 simulierten Kontakten. Eine reagiert auf die Verformung, die andere auf deren Änderungsrate. Bei höchster Verstärkung lieferte die zweite Schaltung in **20 Fällen** schon während des Rutschens einen Impuls. Der größte Vorsprung betrug **1,51 ms**. Nur zwölfmal blieb eine volle Millisekunde. In zwei der 20 Fälle endete das Gleiten spätestens beim Ablösen. In den übrigen 18 rutschte der Fuß beim Ablösen noch. Ein früher Impuls allein belegt keinen sicheren Griff.
+
+**[Vergleich unter gleichen Bedingungen](tests/ShearStudy.cs).** Die mittleren Spalten zählen Kontakte mit Impuls in Belastungsrichtung und davon die Fälle mit Impuls vor Ende des Gleitens. Die Energiekosten umfassen beide Richtungen und das Auffüllen des Speichers. Jede Zeile enthält alle 918 Kontakte. Hier integrieren beide Schaltungen den Strom innerhalb jedes Zeitschritts. Der frühere Vergleich mit fünf Kanälen erfasste den Strom am Ende jedes Schritts und berechnete Kosten für weitere Kanäle. Die Kosten sind daher gesondert ausgewiesen.
+
+| Verstärkung | Dehnung, gesamt / früh | Änderungsrate, gesamt / früh | Mittel in mJ/kg, Dehnung / Änderungsrate |
+| ---: | ---: | ---: | ---: |
+| 6 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 12 | 0 / 0 | 186 / 0 | 0 / 0,627 |
+| 24 | 622 / 0 | 673 / 20 | 2,095 / 2,510 |
+
+**Zeitauflösung.** Wir verschoben den Messtakt in Schritten von einer Achtelmillisekunde. Bei acht Versätzen kam der Impuls in 26 Fällen mindestens einmal früh, nur in 15 jedes Mal. Beim ursprünglichen Takt und Verstärkung 24 lieferte die Ratenschaltung in 72 Fällen beim Entspannen des Gewebes auch einen Impuls in Gegenrichtung. Der Fuß kehrte seine Richtung nie um. Bei 612 Vergleichen mit veränderter Beschleunigung nach der Prognose änderte sich die Zahl der Vorwärtsimpulse fünfmal. Keiner dieser Fälle betraf die beiden Wechsel beim Gleitstopp.
+
+**[Wiederholte Last](tests/ShearChecks.cs).** Bei zwei Kraftimpulsen blieben Aussendung und Ankunft in beiden Synapsenrechnungen identisch. Bei 25 % Verbrauch und 80 ms Erholungszeit verschob sich die zweite Relaisantwort nach hinten. Bei 32 ms Abstand geschah das in 112 von 306 Paaren, bei 64 ms in 123 und bei 128 ms in keinem. Die größte Verzögerung betrug 2 ms. Bei 128 ms war die Freisetzung noch in 123 Paaren vermindert. Impulszahl, Energie, gespeicherte Wärme und Wasserbilanz stimmten nach Auffüllen der Reserve und verzögerter Verdunstung bei jedem Abstand überein. Das Modell berechnet Kosten pro Ereignis. Die freigesetzte Menge hat keinen eigenen Preis.
+
+**Annahmen.** Die gerichtete Kraft je kg geteilt durch 40 N/kg ergibt den Eingang *u*. Für die Dehnung *s* gilt 12 ms × *ds/dt* = *u* − *s*. Die Schaltungen trennen die Vorzeichen von *s* oder *u* − *s* vor der Integration an einer Membran mit 10 ms Zeitkonstante. Drei gleiche Endigungen je Richtung speisen nach 3 ms ein Relais. Die Rechnung läuft getrennt und steuert keine Bewegung. [Landungen von Sperlingspapageien](https://elifesciences.org/articles/46415), [rasch adaptierende Rezeptoren im Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/), [Dehnungsraten an menschlichen Fingerkuppen](https://elifesciences.org/articles/64679) und [synaptische Erholung in der Hörbahn der Ratte](https://pmc.ncbi.nlm.nih.gov/articles/PMC2278747/) liefern Vergleichsdaten. Keine dieser Arbeiten misst die verwendeten Parameter im Zeh eines Graupapageis.
+
 ## Wenn der Fuß am Ast entlangrutscht
 
 **Verrät allein der Druck, wann der Fuß zum Stillstand kommt?** Bei [306 simulierten Anflügen](tests/SlipSignals.cs) blieb der Verlauf der Normalkraft innerhalb jedes Vergleichs gleich. Ein Wechsel des Reibungskoeffizienten von 0,2 auf 0,6 änderte bei **294 Paaren**, ob der Fuß spätestens beim Ablösen aufhörte zu rutschen. Auch nach einem Gleitstopp kann der Fuß noch abprallen.

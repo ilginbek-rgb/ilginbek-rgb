@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A millisecond before the slide ended
+
+Watching how quickly tissue deformed gave a [first pulse during sliding](biology.md#can-a-toe-signal-slip-before-it-ends) in 20 of 918 simulated contacts at the highest gain. Moving the measurement clock by fractions of a millisecond narrowed that to 15 cases that held up at every offset. In 72 contacts the circuit sent a pulse in the opposite direction as tissue relaxed, even though the foot never reversed. The calculation runs separately from flight and grip.
+
 ## 2 January 2027 · The foot slipped before the signal arrived
 
 The same pressure trace can accompany two different outcomes. In [294 of 306 pairs](biology.md#when-the-foot-slides-along-the-branch), changing friction changed whether sliding stopped before or at separation. Our experimental shear channel sometimes distinguished the two only by the timing of its first pulse. Every such pulse arrived too late to warn of the same slide. This was an offline calculation. Jako’s movements stayed untouched.

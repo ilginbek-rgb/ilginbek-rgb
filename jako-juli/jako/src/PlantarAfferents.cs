@@ -16,7 +16,8 @@ namespace Tunek
         internal const int Sensitive=3,Resistant=4,Channels=5;
         internal const int DelayMs=3,DeadMs=4;
         internal const double Step=.001,MaxGap=.125;
-        const double TissueTime=.012,ReferenceTime=.060;
+        internal const double TissueTime=.012;
+        const double ReferenceTime=.060;
         // Integrate a held depth for its actual duration. For coupled
         // tissue the slow reference follows the entire strain trajectory.
         // Adjacent slices at a constant depth compose to one longer slice.

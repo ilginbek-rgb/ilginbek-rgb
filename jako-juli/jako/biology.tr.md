@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayak kaymayı ne kadar erken algılayabilir
+
+[Önceki hesapta](#ayak-dal-boyunca-kayarken) ilk aktarım atımlarının hepsi geç gelmişti. Bu kez 918 yapay temasta dal boyunca etkiyen kuvveti yönüyle birlikte [iki devreye](src/ShearTrace.cs) verdik. Biri dokunun gerinimine, diğeri gerinimin değişim hızına duyarlı. En yüksek kazançta ikinci devre **20 temasta** kayma sürerken atım üretti. En büyük zaman farkı **1,51 ms** idi. Yalnızca 12 örnekte en az bir milisaniye kaldı. Bu 20 örneğin ikisinde kayma en geç ayrılma anında durdu. Diğer 18’inde ayak daldan ayrılırken hâlâ kayıyordu. Erken gelen atım tek başına güvenli kavramayı göstermiyor.
+
+**[Eş koşullarda karşılaştırma](tests/ShearStudy.cs).** Ortadaki sütunlarda önce yük yönünde atım gelen temas sayısı, sonra bunların kaçında atımın kayma bitmeden geldiği yazıyor. Maliyet iki yönü ve enerji rezervinin yenilenmesini kapsıyor. Her satır 918 temasın tamamını içeriyor. Burada iki devre de akımı her adımın süresi boyunca topluyor. Önceki beş kanallı karşılaştırmada akım adımın sonunda ölçülüyor ve diğer kanalların maliyeti de hesaba katılıyordu. Bu yüzden iki çalışmanın maliyetlerini ayrı gösterdik.
+
+| Kazanç | Gerinim, toplam / erken | Değişim hızı, toplam / erken | Ortalama mJ/kg, gerinim / değişim hızı |
+| ---: | ---: | ---: | ---: |
+| 6 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 12 | 0 / 0 | 186 / 0 | 0 / 0,627 |
+| 24 | 622 / 0 | 673 / 20 | 2,095 / 2,510 |
+
+**Ölçüm zamanı.** Ölçüm saatini milisaniyenin sekizde biri kadar adımlarla kaydırdık. Sekiz farklı konumda 26 temasta en az bir kez, yalnızca 15’inde her seferinde erken atım geldi. İlk saat ayarında ve 24 kazançta, doku gevşerken değişim hızına duyarlı devre 72 temasta ters yönde de atım üretti. Ayak hiç yön değiştirmedi. Tahmin sonrası ivmeyi değiştirdiğimiz 612 karşılaştırmanın beşinde ileri yöndeki atım sayısı değişti. Bunların hiçbiri kaymanın durup durmadığının değiştiği iki örnekle örtüşmedi.
+
+**[Yük yinelendiğinde](tests/ShearChecks.cs).** Ardışık iki kuvvet darbesinde sinaps hesaplarının ikisine de aynı çıkış ve varış zamanlarını verdik. %25 kullanım ve 80 ms toparlanma süresiyle ikinci aktarım yanıtı gecikti. 32 ms arayla 306 çiftin 112’sinde, 64 ms arayla 123’ünde gecikme oldu. En büyük gecikme 2 ms idi. 128 ms arayla 123 çiftte salım hâlâ azalmıştı ama hiçbirinde aktarım zamanı değişmedi. Her aralıkta iki hesabın toplam atım sayısı, rezerv yenilendikten ve gecikmeli buharlaşma tamamlandıktan sonraki enerji, depolanan ısı ve su dengesi aynıydı. Model her olay için maliyet hesaplıyor. Salım miktarına ayrı bir maliyet yüklemiyor.
+
+**Varsayımlar.** Kilogram başına yönlü kuvveti 40 N/kg’a bölerek *u* girdisini elde ettik. Gerinim *s* için 12 ms × *ds/dt* = *u* − *s*. Devreler *s* veya *u* − *s* değerinin iki yönünü ayırıp 10 ms zaman sabitli hücre zarında biriktiriyor. Her yönde üç özdeş sinir ucu, 3 ms iletim gecikmesiyle tek bir aktarım hücresini besliyor. Bu ayrı hesap hiçbir hareketi yönetmiyor. [Pasifik papağancıklarının inişi](https://elifesciences.org/articles/46415), [ördek gagasındaki hızlı uyum sağlayan alıcılar](https://pmc.ncbi.nlm.nih.gov/articles/PMC1350217/), [insan parmak ucunda gerinim hızı](https://elifesciences.org/articles/64679) ve [sıçanın işitme yolunda sinaps toparlanması](https://pmc.ncbi.nlm.nih.gov/articles/PMC2278747/) farklı karşılaştırmalara dayanak sağlıyor. Bu çalışmaların hiçbiri kullandığımız değerleri Afrika grisinin ayak parmağında ölçmüyor.
+
 ## Ayak dal boyunca kayarken
 
 **Kaymanın ne zaman durduğunu yalnız basınçtan anlayabilir miyiz?** [306 yapay yaklaşmanın](tests/SlipSignals.cs) her birinde dala dik kuvvetin zaman içindeki değişimini sabit tuttuk. **294 çiftte** sürtünme katsayısı 0,2 iken ayak daldan ayrılırken hâlâ kayıyordu. Katsayı 0,6 iken kayma en geç ayrılma anında durdu. Kayma dursa bile ayak geri sekebilir.

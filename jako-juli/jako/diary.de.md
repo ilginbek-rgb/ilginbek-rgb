@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Millisekunde vor dem Ende des Rutschens
+
+Die Änderungsrate der Verformung lieferte bei höchster Verstärkung in 20 von 918 simulierten Kontakten einen [ersten Impuls während des Rutschens](biology.de.md#wie-früh-meldet-ein-zeh-das-rutschen). Als wir die Messung um Bruchteile einer Millisekunde verschoben, blieb das Ergebnis in 15 Fällen bei jedem Versatz bestehen. In 72 Fällen erzeugte die Entspannung des Gewebes auch einen Gegenimpuls, obwohl der Fuß nie die Richtung wechselte. Die Rechnung läuft unabhängig von Flug und Griff.
+
 ## 2. Januar 2027 · Der Fuß rutschte vor dem ersten Signal
 
 Bei gleichem Druckverlauf änderte die Reibung in [294 von 306 Paaren](biology.de.md#wenn-der-fuß-am-ast-entlangrutscht), ob der Fuß spätestens beim Ablösen aufhörte zu rutschen. Manchmal unterschied erst der Zeitpunkt des ersten Impulses die beiden Fälle. Jeder Impuls der zusätzlichen Schaltung kam zu spät, um vor diesem Rutschen zu warnen. Die Rechnung lief getrennt und änderte Jakos Bewegungen nicht.
