@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Ortak ölçümün iki değişime etkisi
+
+Beden yükü 0,8’den 0,2’ye düşüp 0,6’ya yükseldi. Rahatlamanın ardından genellikle rahatsızlık mı geliyor? Yalnızca ortadaki ölçüm bu izlenimi yaratabilir. İlk farkta eksi, ikinci farkta artı işaretiyle yer alıyor. Ölçümler birbirinden bağımsız ve varyansları eşit olsa bile ardışık ham farkların korelasyonu −0,5.
+
+**Gözlemci ne öğreniyor?** Jako seçimini yaptıktan sonra [duyu devresi](src/SensoryCircuit.cs), [beden hesabında](src/Brain.cs) kullanılan altı başlangıç değerini alıyor. Karelerinin toplamı başlangıç yükü. Yükteki işaretli azalmayı duygusal bellekteki gibi hiperbolik tanjantla sınırlıyoruz. Pozitif değer modelde rahatlama anlamına geliyor. Önceki sonuç, yeni duyum başlamadan önce belli olmalı.
+
+Her duyum için [beş tahmin](src/ReliefHistory.cs) aynı deneyimleri kullanıyor. İlki ortalamayı alıyor. Üç doğrusal model önceki sonucu, başlangıç yükünü veya ikisini birlikte kullanıyor. Beşincisi başlangıç tahmininden ortak tahmine ne kadar yaklaşacağını öğreniyor. Geçmişteki her tahmin için *d* ortak tahmin ile başlangıç tahmininin, *e* ise ölçüm ile başlangıç tahmininin farkı. Öğrenilen payı bulmak için *d × e* değerinin ağırlıklı ortalamasını, *d²* değerinin ağırlıklı ortalamasına 0,0001 ekleyerek elde ettiğimiz sayıya bölüp sonucu [0, 1] aralığında tutuyoruz. Her güncelleme deneyimin duyusal ağırlığını kullanıyor ve eski ağırlıkların %97’sini koruyor. Eğimler için de 0,0001 ceza katsayısı kullandık.
+
+**[Yapay ölçümler](tests/ReliefHistoryChecks.cs).** Her satırda 32 dizinin her birindeki 256 değişimin son 128’ini sonuç geldikçe değerlendirdik. Yük 0,5 + 0,3 cos(θ) biçimindeydi. Açıyı her defasında bağımsız seçtik veya dizi boyunca 0,45 ile 1,35 radyan arasında sabit bir adımla ilerlettik. Son satırda dizi yarılandığında rastgele açılara geçtik. Beş hata sütunu 4.096 tahminin ortalama karesel hatasını, son sütun öğrenilen ortalama payı gösteriyor.
+
+| Yük dizisi | Ortalama | Önceki sonuç | Başlangıç | İkisi | Öğrenilen | Pay |
+|---|---:|---:|---:|---:|---:|---:|
+| Bağımsız rastgele ölçüm çiftleri | 0,083181 | 0,084322 | 0,040520 | 0,041118 | 0,040788 | 0,162 |
+| Ortak uçlu rastgele ölçümler | 0,082673 | 0,061642 | 0,040823 | 0,041393 | 0,041087 | 0,151 |
+| Düzenli salınım | 0,035448 | 0,025812 | 0,026964 | 0,000009 | 0,000009 | 1,000 |
+| Salınım, sonra rastgele ölçümler | 0,083027 | 0,069805 | 0,043551 | 0,049154 | 0,047099 | 0,418 |
+
+Ortak uçlu rastgele ölçümlerde önceki sonuç 32 dizinin hepsinde ortalamadan iyi tahmin verdi. Başlangıç yüküne eklendiğinde ise yalnızca üçünde yararlı oldu. Öğrenilen pay ortalama hatayı azalttı ama tek başına başlangıç yükünü geçemedi. Düzen bozulunca öğrenilen tahmin 32 dizinin tamamında ortak tahminden, yalnızca birinde başlangıç tahmininden daha iyi çıktı.
+
+[Panel](src/CareReading.cs) son öğrenilmiş tahmini, ölçümü ve mutlak hatayı en fazla beş saniye gösteriyor. Tipik hata, **önceki** tahminlerin ağırlıklı ortalama karesel hatasının karekökü. Hem model hem hata geçmişi için etkin örnek sayısı en az altı, toplam ağırlık en az bir olmalı. Eksik sonuç diziyi kesiyor. Duyu izi sıfırlanınca modeller siliniyor. 4 ve 40 Hz’de yinelenen bildirimlerle yapılan hesapta kaydedilen duyu devresi aynı kaldı. Gözlemci ruh hâlini ve kararları yönetmiyor.
+
+**Kapsam.** [Zebra ispinozlarında](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) ötüş sırasında ölçülen hata sinyallerinin büyüklüğü, sesin bozulma olasılığına bağlıydı. [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni durumlarda göreli büyüklükle ilgiliydi. Bu çalışmalar beklenti ve aktarım sorularına esin verdi. Afrika grisinde rahatlama ölçümü sağlamıyorlar. Buradaki bütün katsayılar model varsayımı.
+
 ## Bir sözcükten diğerine aktarım
 
 X sözcüğü duyulduğunda görüntüdeki tanıdık örüntü birden kaybolursa Y sözcüğünde ne görüleceğini kestirmek de zorlaşır mı? [Önceki karşılaştırma](#tanıdık-bir-ipucu-zayıfladığında) her sözcüğü ve sözcüğün ikili içindeki yerini ayrı ele alıyordu.

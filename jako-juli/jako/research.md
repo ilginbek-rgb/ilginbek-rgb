@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two changes share a measurement
+
+The load falls from 0.8 to 0.2 and then rises to 0.6. Does relief tend to precede discomfort? The middle measurement alone can create that impression. It enters the first difference with a minus sign and the next with a plus sign. Even for independent levels with the same variance, the correlation between adjacent raw differences is −0.5.
+
+**What the observer learns.** After a choice, the [sensory trace](src/SensoryCircuit.cs) receives the six initial drive levels already used by the [body calculation](src/Brain.cs). Their squared sum is the starting load. The target is the signed drop in load, bounded by the same hyperbolic tangent used in affective memory. Positive values indicate relief in the model. The previous completed result must predate the current cue, even if the cue took time to confirm.
+
+For each cue, [five predictions](src/ReliefHistory.cs) share the same episodes. The first uses the mean. Three linear fits use the previous result, starting load or both. The fifth learns how far to move from the start-only forecast toward the joint forecast. For each earlier prediction let *d* be the joint forecast minus the start forecast and *e* the outcome minus the start forecast. The fraction is the weighted mean of *d × e* divided by (the weighted mean of *d²* + 0.0001), clipped to [0, 1]. Each update uses the episode’s sensory weight and retains 97% of earlier weights. Slopes also use a 0.0001 penalty.
+
+**[Synthetic comparison](tests/ReliefHistoryChecks.cs).** In each of 32 runs per row we scored the last 128 of 256 changes as they arrived. Loads followed 0.5 + 0.3 cos(θ). The angle was drawn independently or advanced by a fixed step between 0.45 and 1.35 radians per run. In the last row it became random halfway through. The five errors are mean squared errors over 4,096 predictions. The last column gives the mean learned fraction.
+
+| Load sequence | Mean | Previous | Start | Both | Learned | Fraction |
+|---|---:|---:|---:|---:|---:|---:|
+| Separate random endpoints | 0.083181 | 0.084322 | 0.040520 | 0.041118 | 0.040788 | 0.162 |
+| Random levels, shared endpoint | 0.082673 | 0.061642 | 0.040823 | 0.041393 | 0.041087 | 0.151 |
+| Smooth oscillation | 0.035448 | 0.025812 | 0.026964 | 0.000009 | 0.000009 | 1.000 |
+| Oscillation, then random levels | 0.083027 | 0.069805 | 0.043551 | 0.049154 | 0.047099 | 0.418 |
+
+With shared random endpoints, the previous result beat the mean in all 32 runs. Adding it to the starting load helped in only three. The learned fraction reduced the average penalty but still lost to the starting load alone. Once the smooth pattern broke, the adaptive forecast beat the joint forecast in all 32 runs and beat the start forecast in only one.
+
+The [panel](src/CareReading.cs) shows the latest adaptive prediction, measurement and absolute error for up to five seconds. Typical errors are weighted root mean squares from **earlier** forecasts. The fit and the error history each need an effective sample size of six and weight of at least one. Missing outcomes break the sequence. Clearing the sensory trace removes the fits. Replays at 4 Hz and 40 Hz with duplicate reports preserved the saved sensory circuit. The observer never sets mood or selects an action.
+
+**Scope.** [Recordings in zebra finches](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) show performance error signals sensitive to the probability of distorted song feedback. [Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) concerned relative size in new situations. These studies motivate questions about expectation and transfer. They supply no measurements of relief in African greys. All settings here are numerical assumptions.
+
 ## What carries over to another word
 
 Suppose a visual detector stops following the familiar pattern for word X. Should its next result for word Y also be harder to predict? The [earlier comparison](#when-a-familiar-clue-fades) considered each word and position separately.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Is relief predictable?
+
+A drop in body load often preceded a rise, even when we drew every level at random. Two changes shared a measurement. Once the observer knew the starting load, the previous change helped in only three of 32 runs.
+
+We now let [past forecast errors](research.md#when-two-changes-share-a-measurement) determine how much that earlier result counts. It helped in all 32 smoothly oscillating runs. After the rhythm broke, the starting load alone usually did better. The panel can show the difference without changing Jako’s mood or choices.
+
 ## 2 January 2027 · The missing fraction of a millisecond
 
 How long has a toe been touching wood when the clock reads 11 ms? If contact began at 10.99 ms, our [foot model](biology.md#when-a-toe-first-touches-wood) used to count 100 times the elapsed time. It now counts the final 0.01 ms.

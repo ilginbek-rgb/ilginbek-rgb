@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn zwei Veränderungen einen Messpunkt teilen
+
+Die Belastung sinkt von 0,8 auf 0,2 und steigt dann auf 0,6. Folgt auf Erleichterung häufig Unbehagen? Schon der mittlere Messwert kann diesen Eindruck erzeugen. Er geht mit einem Minuszeichen in die erste Differenz und mit einem Pluszeichen in die nächste ein. Selbst bei unabhängigen Werten gleicher Varianz beträgt die Korrelation benachbarter Rohdifferenzen −0,5.
+
+**Was der Beobachter lernt.** Nach der Wahl erhält die [sensorische Spur](src/SensoryCircuit.cs) die sechs Ausgangswerte der [Körperberechnung](src/Brain.cs). Die Summe ihrer Quadrate ergibt die Anfangslast. Wie im affektiven Gedächtnis begrenzt der hyperbolische Tangens die vorzeichenbehaftete Abnahme der Last. Positive Werte stehen im Modell für Erleichterung. Das vorherige Ergebnis muss schon vor Beginn des neuen Reizes vorliegen, auch wenn dessen Bestätigung später eintrifft.
+
+Für jeden Reiz nutzen [fünf Vorhersagen](src/ReliefHistory.cs) dieselben Episoden. Die erste verwendet den Mittelwert. Drei lineare Modelle nutzen das vorherige Ergebnis, die Anfangslast oder beides. Die fünfte lernt, wie weit sie von der Vorhersage aus der Anfangslast zur gemeinsamen Vorhersage gehen soll. Für jede frühere Prognose bezeichnet *d* die gemeinsame Prognose abzüglich der Startprognose und *e* das Ergebnis abzüglich der Startprognose. Der Anteil ist das gewichtete Mittel von *d × e* geteilt durch das um 0,0001 erhöhte gewichtete Mittel von *d²*, begrenzt auf [0, 1]. Jede Aktualisierung nutzt das sensorische Gewicht der Episode und behält 97 % der früheren Gewichte. Auch die Steigungen werden mit 0,0001 regularisiert.
+
+**[Simulation](tests/ReliefHistoryChecks.cs).** In 32 Durchläufen je Zeile werteten wir die letzten 128 von 256 Änderungen fortlaufend aus. Die Last folgte 0,5 + 0,3 cos(θ). Der Winkel wurde unabhängig gezogen oder je Durchlauf in festen Schritten von 0,45 bis 1,35 Radiant erhöht. In der letzten Zeile wechselte er ab der Hälfte zufällig. Die fünf Fehler sind mittlere quadratische Fehler über 4.096 Vorhersagen. Die letzte Spalte zeigt den mittleren gelernten Anteil.
+
+| Belastungsverlauf | Mittel | Voriges Ergebnis | Anfang | Beide | Gelernt | Anteil |
+|---|---:|---:|---:|---:|---:|---:|
+| Getrennte Zufallswerte | 0,083181 | 0,084322 | 0,040520 | 0,041118 | 0,040788 | 0,162 |
+| Zufallswerte, gemeinsamer Messpunkt | 0,082673 | 0,061642 | 0,040823 | 0,041393 | 0,041087 | 0,151 |
+| Gleichmäßige Schwingung | 0,035448 | 0,025812 | 0,026964 | 0,000009 | 0,000009 | 1,000 |
+| Schwingung, dann Zufallswerte | 0,083027 | 0,069805 | 0,043551 | 0,049154 | 0,047099 | 0,418 |
+
+Bei Zufallswerten mit gemeinsamem Messpunkt schlug das vorige Ergebnis den Mittelwert in allen 32 Durchläufen. Als Ergänzung zur Anfangslast half es nur dreimal. Der gelernte Anteil verringerte den mittleren Nachteil, blieb aber hinter der Anfangslast allein zurück. Als die Schwingung endete, schlug die adaptive Prognose in allen 32 Durchläufen das gemeinsame Modell und nur einmal die Startprognose.
+
+Das [Beobachtungsfenster](src/CareReading.cs) zeigt bis zu fünf Sekunden lang die letzte adaptive Prognose, den Messwert und den absoluten Fehler. Die typischen Fehler sind Wurzeln der gewichteten mittleren Fehlerquadrate **früherer** Prognosen. Modell und Fehlerverlauf benötigen jeweils eine effektive Stichprobengröße von sechs und ein Gewicht von mindestens eins. Fehlende Ergebnisse unterbrechen die Folge. Das Löschen der sensorischen Spur entfernt die Modelle. Bei 4 und 40 Hz mit Mehrfachmeldungen blieb der gespeicherte sensorische Schaltkreis gleich. Der Beobachter steuert weder Stimmung noch Handlungen.
+
+**Einordnung.** [Messungen an Zebrafinken](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) zeigen Fehlersignale, deren Stärke von der Wahrscheinlichkeit verzerrter Gesangsrückmeldung abhing. [Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) betrafen relative Größe in neuen Situationen. Die Studien regen Fragen zu Erwartung und Übertragung an. Sie liefern keine Messwerte zur Erleichterung bei Graupapageien. Alle Parameter sind Modellannahmen.
+
 ## Was sich auf ein anderes Wort übertragen lässt
 
 Bei Wort X passt ein visueller Detektor plötzlich nicht mehr zum vertrauten Muster. Wird damit auch seine nächste Meldung bei Wort Y schwerer vorherzusagen? Der [frühere Vergleich](#wenn-ein-vertrauter-hinweis-nachlässt) betrachtete jedes Wort an jeder Position einzeln.

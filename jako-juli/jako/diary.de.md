@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ist Erleichterung vorhersehbar?
+
+Auf eine sinkende Belastung folgte oft ein Anstieg, selbst bei zufällig gewählten Werten. Zwei Veränderungen teilten sich einen Messpunkt. War die Anfangslast bekannt, half die vorherige Änderung nur in drei von 32 Durchläufen.
+
+Jetzt bestimmen [frühere Prognosefehler](research.de.md#wenn-zwei-veränderungen-einen-messpunkt-teilen), wie stark das vorige Ergebnis zählt. Bei gleichmäßiger Schwingung half es in allen 32 Durchläufen. Als der Rhythmus abbrach, war die Anfangslast allein meist besser. Das Fenster zeigt den Unterschied, ohne Jakos Stimmung oder Entscheidungen zu beeinflussen.
+
 ## 2. Januar 2027 · Der fehlende Bruchteil einer Millisekunde
 
 Wie lange berührt die Zehe bei 11 ms schon den Ast? Bei einem Kontakt ab 10,99 ms rechnete unser [Fußmodell](biology.de.md#der-erste-kontakt-mit-dem-ast) bisher mit dem Hundertfachen der verstrichenen Zeit. Jetzt zählt es die letzten 0,01 ms.

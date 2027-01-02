@@ -264,6 +264,7 @@ namespace Tunek
         OutcomeForecast onsetForecast,eligibleForecast;
         BodyPrediction onsetBody,eligibleBody;
         BodyOrder bodyOrder;
+        internal readonly ReliefHistory Relief=new ReliefHistory();
         double[] beforeBody;
         double onsetExpectation;
         internal BodyPrediction BodyExpectation(double now){
@@ -288,6 +289,7 @@ namespace Tunek
         internal void Clear(){
             DropPrediction();last=Double.NegativeInfinity;
             bodyOrder=null;
+            Relief.Clear();
             eligibleBody=null;beforeBody=null;
             eligible=chosen=-1;gain=0;usedAt=Double.NegativeInfinity;
         }
@@ -303,6 +305,7 @@ namespace Tunek
         // Only the prediction residual of the actually selected action trains
         // that connection. A later cue cannot replace the one at choice time.
         internal void Prepare(double now,double salience){
+            if(chosen>=0)Relief.Interrupt();
             if(chosen>=0&&bodyOrder!=null)bodyOrder.Interrupt();
             eligible=chosen=-1;gain=0;
             eligibleForecast=new OutcomeForecast();
@@ -317,10 +320,14 @@ namespace Tunek
         internal double Value(SensoryCircuit circuit,int choice){
             return eligible<0?0:gain*circuit.Consequences[eligible*SensoryCircuit.Choices+choice];
         }
-        internal void Selected(int choice,double now,Bird bird=null){
-            if(eligible<0||sourceAt<=usedAt||!Finite(now)||choice<0||choice>=SensoryCircuit.Choices)return;
+        internal void Selected(int choice,double now,Bird bird=null,double[] drives=null){
+            if(eligible<0||sourceAt<=usedAt||!Finite(now)||choice<0||choice>=SensoryCircuit.Choices){
+                if(chosen<0)Relief.Interrupt();
+                return;
+            }
             usedAt=sourceAt;chosenAt=now;chosen=choice;
             beforeBody=BodyOutcomes.Read(bird);
+            Relief.Open(eligible,usedAt,now,BodyOutcomes.Measured(beforeBody)?drives:null);
         }
         internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,double? relief=null,Bird bird=null){
             int prior=chosen;chosen=-1;
@@ -328,11 +335,13 @@ namespace Tunek
             if(prior<0)return;
             if(eligible<0||choice!=prior||!Finite(now)||now<=chosenAt||now<last||now-last>MaxGap||
                 !Finite(learningRate)||learningRate<=0){
+                Relief.Interrupt();
                 if(bodyOrder!=null)bodyOrder.Interrupt();
                 return;
             }
             double credit=gain*Math.Exp(-(now-chosenAt)/30);
             if(!Finite(credit)||credit<=0){
+                Relief.Interrupt();
                 if(bodyOrder!=null)bodyOrder.Interrupt();
                 return;
             }
@@ -348,12 +357,18 @@ namespace Tunek
                 var final=initial==null?null:BodyOutcomes.Read(bird);
                 circuit.Affect.Observe(eligible,relief.Value,now,credit,learningRate,eligibleForecast,
                     eligibleBody,initial,final);
+                if(circuit.Affect.Updated==now&&BodyOutcomes.Measured(final))
+                    Relief.Observe(now,relief.Value,Life.Unit(credit));
+                else Relief.Interrupt();
                 if(circuit.Affect.Updated==now&&initial!=null&&final!=null){
                     if(bodyOrder==null)bodyOrder=new BodyOrder();
                     bodyOrder.Observe(eligible,usedAt,now,eligibleBody==null?null:eligibleBody.Order,initial,final);
                 }else if(bodyOrder!=null)bodyOrder.Interrupt();
                 if(eligible==source&&sourceAt==usedAt){onsetExpectation=0;onsetBody=null;}
-            }else if(bodyOrder!=null)bodyOrder.Interrupt();
+            }else{
+                Relief.Interrupt();
+                if(bodyOrder!=null)bodyOrder.Interrupt();
+            }
         }
         internal double GroupPrediction(int mask,double now){
             if(source>=0||pending!=0||!primed||!Finite(now)||now<last||now-last>MaxGap)return 0;

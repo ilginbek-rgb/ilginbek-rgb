@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Rahatlamayı öngörebilir miyiz?
+
+Beden yükünü her seferinde rastgele seçtiğimizde bile düşüşün ardından sık sık yükseliş geldi. İki değişimde aynı ölçüm kullanılıyordu. Başlangıç yükünü hesaba katınca önceki değişim 32 dizinin yalnızca üçünde işe yaradı.
+
+Artık önceki sonuca ne kadar ağırlık verileceğini [geçmiş tahmin hataları](research.tr.md#ortak-ölçümün-iki-değişime-etkisi) belirliyor. Düzenli salınımda 32 dizinin hepsinde bu bilgi yararlı oldu. Düzen bozulunca başlangıç yükü tek başına çoğu kez daha iyi tahmin verdi. Panel bu farkı Jako’nun ruh hâline ve kararlarına karışmadan gösteriyor.
+
 ## 2 Ocak 2027 · Bir milisaniyenin eksik parçası
 
 Parmak dala 10,99 ms’de değdiyse 11 ms dolduğunda ne kadar süredir orada? [Ayak modeli](biology.tr.md#parmağın-dala-ilk-değdiği-an) eskiden geçen süreyi yüz katına çıkarıyordu. Artık o son 0,01 ms’yi sayıyor.

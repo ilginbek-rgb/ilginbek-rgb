@@ -130,7 +130,7 @@ namespace Tunek
             if(fired<0){Acting=false;Reason="Bu örnekte motor nöronu ateşlemedi.";return Intention;}
             Intent choice=(Intent)fired;
             Intention=choice;Before=d;Acting=true;LastChoice=s.Time;Feathers.Begin();
-            sequence.Selected((int)choice,s.ObservationTime,s);
+            sequence.Selected((int)choice,s.ObservationTime,s,d);
             for(int k=0;k<D;k++)Recurrent[k]=.8*Recurrent[k]+.2*d[k];
             Reason="Ateşlenen motor yolu · "+MotorNames[fired];
             return choice;

@@ -291,6 +291,8 @@ namespace Tunek
                 r.BodyForecast=BodyExpectationLine(body);
                 string together=BodyCouplingLine(body);
                 if(together.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+together;
+                string relief=ReliefLine(b.Attention.Sequence.Relief.Latest,t);
+                if(relief.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+relief;
             }
             bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
             bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
@@ -580,6 +582,16 @@ namespace Tunek
             if(pair.TissueError.HasValue&&pair.ReferenceError.HasValue)line+=string.Format(Tr,
                 " · doku izi %{0:0.0} · yavaş uyum izi %{1:0.0}",pair.TissueError.Value*100,pair.ReferenceError.Value*100);
             return line;
+        }
+        internal static string ReliefLine(ReliefHistory.Reading? reading,double now){
+            if(!reading.HasValue)return "";
+            var r=reading.Value;
+            if(!r.Before.Comparable||!(now>=r.At&&now-r.At<=SensoryTrace.Expiry))return "";
+            var past=r.Before.PriorErrors;
+            return string.Format(Tr,"Son rahatlama tahmini {0:0.000} · ölçüm {1:0.000} · mutlak hata {2:0.000}\n"+
+                "Aynı duyumda önceki tipik hata · başlangıç yüküyle {3:0.000} · önceki sonuç da eklenince {4:0.000} · öğrenilen ağırlıkla {5:0.000}",
+                r.Before.Expected.Adaptive,r.Value,Math.Abs(r.Value-r.Before.Expected.Adaptive),
+                Math.Sqrt(past.Start),Math.Sqrt(past.Both),Math.Sqrt(past.Adaptive));
         }
         static string PadInterval(PadOnset.Onset part){
             if(part.LoadedAt==part.ObservedAt)return "aynı karede, arası bilinmiyor";
