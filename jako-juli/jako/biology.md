@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three pads on one toe
+
+The sum of pressures on a toe can hide a difference. Across 144 simulated pairs, **120** changed the energy needed to replenish the sensory reserve by at least 0.01 mJ/kg. In **52 of those 120**, the numbers of emissions, arrivals and relay impulses matched. What differed was how much the terminals released. We chose the cutoff to show the scale.
+
+![The outside pads exchange a steady and a delayed decline over 64 ms. The middle pad and the sum remain identical.](pad-release.svg)
+
+**What stayed the same?** Each curve starts at the same height. A and B have identical sums at every millisecond. Each pad also gets the same area under its curve. Before release, pressure had shifted between pads 1 and 3 over one complete cycle. When we omitted that shift, all 48 symmetric controls agreed.
+
+[Four moving branch paths](tests/PadRollStudy.cs) · Three previous cycle lengths (12, 24 and 48 ms), three amplitudes and four declines (8, 16, 32 and 64 ms). We chose the largest absolute difference among pairs with matching spike counts for the table. Both produced 646 new sensory impulses and 195 relay impulses. Total release rose from 363.768 to 363.863 model units.
+
+| Time after release begins | Additional input B − A (mJ/kg) | Retained heat B − A (mJ/kg) | Water B − A (µg/kg) |
+|---|---:|---:|---:|
+| 64 ms | 0 | +0.0529 | 0 |
+| 223 ms | 0 | +0.0942 | 0 |
+| Reserves full at 44.094 s | +0.1257 | +0.1245 | +0.0151 |
+| 1.2 s later | +0.1257 | +0.0785 | −0.0079 |
+
+Both feet could initially draw on stored energy. At refill, extra evaporation was still pending. [The balance](src/HeatWaterBalance.cs) uses a 40 ms respiratory time constant, an input limit of 1 W/kg per foot and 75% efficiency. These assumptions set the times and magnitudes.
+
+**One millisecond can reverse the result.** After a further hold of 1,024 ms at fixed pressure, the outer pads’ tissue strains differed by less than 10⁻¹⁰. Conductance in a sustained channel still differed by more than 10⁻⁶ in 32 of 36 histories. Starting release one tick later reversed the energy ranking in 30 of 144 pairs, with both differences at least 0.01 mJ/kg. This sensitivity limits interpretation of the deterministic model.
+
+[48 direct replays](tests/PadRollChecks.cs) reproduced 336 intermediate balances and all final totals. The [24 pressure curves](src/PlantarAfferents.cs) run on a copy. Nothing commands the feet. [Alex’s comparison tasks](https://pubmed.ncbi.nlm.nih.gov/16812572/) inspired the controls. [Parrotlet foot contact](https://elifesciences.org/articles/46415), [synaptic energy use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporation in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context across species. No study here measures these costs in an African grey.
+
 ## One more reading before the load shifts
 
 The [earlier estimate](#four-pulses-under-a-toe) put 59.22% of the load on the first foot in all four cases. Then the branch moved. With 25 ms left, tissue deformation already differed. A second estimate came closer in three cases. On the fast positive path, the first estimate was closer by 0.28 percentage points.

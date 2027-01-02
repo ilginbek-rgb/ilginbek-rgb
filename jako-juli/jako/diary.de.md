@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Impulszahl, anderer Bedarf
+
+[Zwei Druckverläufe an einer Zehe](biology.de.md#drei-polster-einer-zehe) konnten gleich viele Impulse erzeugen und trotzdem unterschiedlich viel Energie erfordern. In einem simulierten Paar wechselte die Differenz der Wasserbilanz nach dem Auffüllen der Energiespeicher das Vorzeichen. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Zwischen zwei Einsätzen
 
 Bei gleichen Einsatzabständen half [die Länge der vorherigen Ausschnitte](research.de.md#wie-lange-der-ton-dauert) in acht künstlichen Folgen, das nächste Spektrum vorherzusagen. Zufälliges Verschieben der Längen ließ den Vorteil fast verschwinden. Verspätete Vorhersagen konnten die Kette unterbrechen. Der Versuch lief ohne Live-Ton und ohne Eingriff in die Handlungswahl.

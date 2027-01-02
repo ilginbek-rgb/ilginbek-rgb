@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir parmakta üç yastık
+
+Bir parmaktaki basınçların toplamı bir farkı gizleyebiliyor. **144 yapay karşılaştırmanın 120’sinde** duyu devresinin enerji deposunu doldurmak için gereken enerji en az 0,01 mJ/kg değişti. **Bu 120 örneğin 52’sinde** çıkan, ulaşan ve aktarılan sinyallerin sayıları aynıydı. Sinir uçlarındaki toplam salım miktarı farklıydı. Eşiği farkın büyüklüğünü göstermek için seçtik.
+
+![64 ms boyunca dıştaki iki yastığın basınç düşüşleri yer değiştiriyor. Ortadaki yastık ve basınç toplamı aynı kalıyor.](pad-release.svg)
+
+**Neyi sabit tuttuk?** Eğrilerin başlangıç düzeyleri aynı. A ve B’de basınçların toplamı her milisaniyede eşit. Her yastığın eğrisinin altında kalan alan da korunuyor. Basınç düşmeye başlamadan önce yük bir döngü boyunca 1. ve 3. yastık arasında kaymıştı. Bu kaymayı kaldırdığımızda 48 simetrik kontrolün tamamında sonuçlar eşleşti.
+
+[Dört dal hareketi](tests/PadRollStudy.cs) · Üç döngü süresi (12, 24 ve 48 ms), üç genlik ve dört düşüş süresi (8, 16, 32 ve 64 ms). Tablo için sinyal sayıları eşit olan çiftler arasından mutlak enerji farkı en büyük olanı seçtik. Her iki durumda da 646 yeni duyu sinyali ve 195 aktarma hücresi sinyali oluştu. Toplam salım 363,768’den 363,863 model birimine çıktı.
+
+| Basınç düşmeye başladıktan sonra | Ek enerji girişi B − A (mJ/kg) | Tutulan ısı B − A (mJ/kg) | Su B − A (µg/kg) |
+|---|---:|---:|---:|
+| 64 ms | 0 | +0,0529 | 0 |
+| 223 ms | 0 | +0,0942 | 0 |
+| Depolar dolduğunda, 44,094 saniye | +0,1257 | +0,1245 | +0,0151 |
+| 1,2 saniye sonra | +0,1257 | +0,0785 | −0,0079 |
+
+Başlangıçta iki ayak da depolanmış enerjiyi kullanabildi. Depolar dolduğunda ek buharlaşmanın bir bölümü henüz gerçekleşmemişti. [Hesapta](src/HeatWaterBalance.cs) solunum için 40 ms zaman sabiti, ayak başına 1 W/kg giriş sınırı ve %75 verim kullandık. Süreleri ve büyüklükleri bu varsayımlar belirliyor.
+
+**Bir milisaniye sıralamayı tersine çevirebiliyor.** Basınç 1.024 ms daha sabit tutulduğunda dıştaki yastıkların doku şekil değişimleri arasındaki fark 10⁻¹⁰’un altındaydı. 36 geçmişin 32’sinde sürekli bası kanallarından birindeki iletkenlik farkı hâlâ 10⁻⁶’dan büyüktü. Basınç düşüşünü bir milisaniye geciktirince 144 çiftin 30’unda daha çok enerji gerektiren taraf değişti. Her iki fark da en az 0,01 mJ/kg idi. Bu hassasiyet, deterministik modelin sonuçlarını yorumlarken dikkate alınmalı.
+
+[48 doğrudan tekrarda](tests/PadRollChecks.cs) 336 ara hesap ve tüm son değerler eşleşti. [24 basınç eğrisi](src/PlantarAfferents.cs) bir kopyada işleniyor. Ayaklara komut gitmiyor. Kontrol fikri [Alex’in karşılaştırma görevlerinden](https://pubmed.ncbi.nlm.nih.gov/16812572/) geldi. [Pasifik papağanlarında ayak teması](https://elifesciences.org/articles/46415), [sinapslarda enerji tüketimi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı türlerden karşılaştırmalar sağlıyor. Bu çalışmalar Afrika grisinde bu maliyetleri ölçmüyor.
+
 ## Yük kaymadan önce bir ölçüm daha
 
 [İlk tahminde](#bir-parmağın-altındaki-dört-atım) dört durumda da yükün %59,22’si ilk ayağa düşüyordu. Ardından dal hareket etti. Hedef ana 25 ms kala doku biçimindeki değişimler artık farklıydı. İkinci tahmin dört durumun üçünde sonuca daha yakındı. Artı yöndeki hızlı harekette ilk tahmin 0,28 yüzde puan daha isabetliydi.

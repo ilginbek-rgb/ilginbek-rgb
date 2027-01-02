@@ -228,7 +228,7 @@ namespace Tunek
             return Current(now)&&now-previous<=SensoryTrace.TimeTolerance&&
                 Math.Abs(previous-start-ElapsedMs*Step)<=SensoryTrace.TimeTolerance;
         }
-        // A hypothetical pressure trace on one foot, measured from a
+        // A hypothetical pressure trace at one pad, measured from a
         // sampled tick. The hold can be zero. The first lower reading is
         // at hold + 1 and the first zero on this ramp is at hold + fall.
         internal struct PressureFall {
@@ -243,6 +243,29 @@ namespace Tunek
                 if(age<=HoldMs)return 1;
                 return age>=EndMs?0:(EndMs-age)/(double)FallMs;
             }
+        }
+        // Every measured pad has its own end time. The same schedule
+        // can be replayed for a finite window or all the way to silence.
+        internal sealed class PadRelease {
+            readonly PressureFall[] ramps;
+            internal readonly int EndMs;
+            PadRelease(PressureFall[] values){
+                ramps=values;
+                foreach(var r in ramps)EndMs=Math.Max(EndMs,r.EndMs);
+            }
+            internal static PadRelease From(PressureFall[] values){
+                if(values==null||values.Length!=Pads)return null;
+                var copy=(PressureFall[])values.Clone();
+                foreach(var r in copy)if(r.FallMs==0)return null;
+                return new PadRelease(copy);
+            }
+            internal static PadRelease Feet(PressureFall left,PressureFall right){
+                if(left.FallMs==0||right.FallMs==0)return null;
+                var a=new PressureFall[Pads];
+                for(int i=0;i<Pads;i++)a[i]=i<GripMemory.Pads?left:right;
+                return new PadRelease(a);
+            }
+            internal double Fraction(int pad,long age){return ramps[pad].Fraction(age);}
         }
         internal sealed class FootTail {
             // Three terminals per relay. Even without refractoriness each
@@ -276,13 +299,13 @@ namespace Tunek
             readonly double[] load,tissue,baseline,endpoint;
             readonly double anchorTime,duration;
             readonly double[] releaseAnchor;
-            readonly PressureFall left,right;
+            readonly PadRelease release;
             readonly long origin;
             bool rampPending;
-            internal FootTail(PlantarAfferents source,FootTransmission path,PressureFall left,PressureFall right)
+            internal FootTail(PlantarAfferents source,FootTransmission path,PadRelease schedule)
                 :this(source,path:path,unloaded:true){
-                if(left.FallMs==0||right.FallMs==0)throw new ArgumentException("Missing pressure duration");
-                this.left=left;this.right=right;
+                if(schedule==null)throw new ArgumentNullException("schedule");
+                release=schedule;
                 origin=source.ElapsedMs;
                 releaseAnchor=(double[])source.anchor.Clone();
                 rampPending=true;
@@ -328,17 +351,13 @@ namespace Tunek
                 var w=new ReleaseWindow();
                 if(sensors!=null){
                     double part=load==null?1:Life.Unit((tick*Step-anchorTime)/duration);
-                    double fraction=0;
-                    if(releaseAnchor!=null){
-                        long age=tick-origin;
-                        fraction=(foot==0?left:right).Fraction(age);
-                        // Settlement checks both feet only after the second
-                        // half of a tick, even if the tissue was quiet at onset.
-                        rampPending=age<left.EndMs||age<right.EndMs;
-                    }
+                    long age=tick-origin;
+                    if(release!=null)rampPending=age<release.EndMs;
                     for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++){
                         double level=load==null?0:load[pad]*(1-part);
-                        if(releaseAnchor!=null)level=releaseAnchor[pad]*fraction;
+                        // Each pad deforms separately. A digit still has just
+                        // one relay per channel, evaluated after all three pads.
+                        if(release!=null)level=releaseAnchor[pad]*release.Fraction(pad,age);
                         if(endpoint!=null)level+=part*endpoint[pad];
                         Deform(level,ref tissue[pad],ref baseline[pad],coupled);
                     }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı sinyal sayısı, farklı enerji ihtiyacı
+
+[Bir parmaktaki iki basınç dağılımı](biology.tr.md#bir-parmakta-üç-yastık) aynı sayıda sinyal üretse bile farklı miktarda enerji gerektirebildi. Yapay örneklerden birinde enerji depoları dolduktan sonra su dengesindeki farkın yönü değişti. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · İki ses başlangıcı arasında
 
 Sesler eşit aralıklarla başladığında [önceki kesitlerin süresi](research.tr.md#sesin-ne-kadar-sürdüğü) sekiz yapay dizide bir sonraki sesin frekans dağılımını tahmin etmeyi kolaylaştırdı. Süreler rastgele kaydırılınca kazanım neredeyse kayboldu. Geç kalan bir tahmin diziyi koparabildi. Canlı ses kullanmadık ve karar mekanizmasına dokunmadık.

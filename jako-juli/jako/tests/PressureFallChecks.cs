@@ -89,6 +89,7 @@ namespace Tunek
         }
 
         static void PressureFallChecks(){
+            PadRollChecks();
             var p=new PlantarAfferents(true);var load=new double[24];
             var stream=FallSeries(p,FootTransmission.ActivityRecovery,true);
             var r=new Ramp(2,7);

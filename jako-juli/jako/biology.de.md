@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Polster einer Zehe
+
+Die Summe der Drücke an einer Zehe kann einen Unterschied verdecken. In **120 von 144** simulierten Paaren änderte sich der Energiebedarf zum Auffüllen der sensorischen Reserve um mindestens 0,01 mJ/kg. In **52 dieser 120** stimmten die Zahlen der ausgesandten, angekommenen und weitergeleiteten Impulse überein. Die Nervenendigungen setzten jedoch unterschiedliche Mengen frei. Die Schwelle dient der Einordnung der Größenordnung.
+
+![Über 64 ms tauschen die äußeren Polster einen gleichmäßigen und einen verzögerten Abfall. Das mittlere Polster und die Summe bleiben gleich.](pad-release.svg)
+
+**Was blieb gleich?** Alle Kurven beginnen auf gleicher Höhe. Bei A und B ist die Summe in jeder Millisekunde gleich. Auch die Fläche unter der Kurve jedes Polsters bleibt erhalten. Vor der Entlastung hatte sich der Druck einen Zyklus lang zwischen den Polstern 1 und 3 verlagert. Ohne diese Verlagerung stimmten alle 48 symmetrischen Kontrollen überein.
+
+[Vier Bewegungen des Astes](tests/PadRollStudy.cs) · Drei Zykluslängen (12, 24 und 48 ms), drei Amplituden und vier Abfallzeiten (8, 16, 32 und 64 ms). Die Tabelle zeigt unter den Paaren mit gleichen Impulszahlen das mit dem größten absoluten Unterschied. Beide Varianten erzeugten 646 neue sensorische Impulse und 195 Relaisimpulse. Die gesamte Freisetzung stieg von 363,768 auf 363,863 Modelleinheiten.
+
+| Zeit seit Beginn der Entlastung | Zusätzliche Zufuhr B − A (mJ/kg) | Gespeicherte Wärme B − A (mJ/kg) | Wasser B − A (µg/kg) |
+|---|---:|---:|---:|
+| 64 ms | 0 | +0,0529 | 0 |
+| 223 ms | 0 | +0,0942 | 0 |
+| Reserven voll nach 44,094 s | +0,1257 | +0,1245 | +0,0151 |
+| 1,2 s später | +0,1257 | +0,0785 | −0,0079 |
+
+Anfangs konnten beide Füße gespeicherte Energie nutzen. Als die Reserven voll waren, stand noch zusätzliche Verdunstung aus. [Die Bilanz](src/HeatWaterBalance.cs) setzt für die Atmung eine Zeitkonstante von 40 ms, je Fuß höchstens 1 W/kg Zufuhr und 75 % Wirkungsgrad an. Diese Annahmen bestimmen Zeiten und Größenordnungen.
+
+**Eine Millisekunde kann die Reihenfolge umkehren.** Nach weiteren 1.024 ms bei festem Druck unterschied sich die Gewebeverformung der äußeren Polster um weniger als 10⁻¹⁰. In 32 von 36 Verläufen unterschied sich die Leitfähigkeit eines dauerhaft aktiven Kanals noch um mehr als 10⁻⁶. Eine Millisekunde später kehrte sich die Reihenfolge beim Energiebedarf in 30 von 144 Paaren um. Beide Differenzen erreichten mindestens 0,01 mJ/kg. Diese Empfindlichkeit begrenzt die Aussagekraft des deterministischen Modells.
+
+[48 direkte Wiederholungen](tests/PadRollChecks.cs) bestätigten 336 Zwischenbilanzen und alle Endwerte. Die [24 Druckkurven](src/PlantarAfferents.cs) laufen auf einer Kopie ohne Einfluss auf die Füße. [Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die Kontrollen an. [Fußkontakt bei Sperlingspapageien](https://elifesciences.org/articles/46415), [synaptischer Energiebedarf](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern artübergreifende Vergleiche. Keine dieser Studien misst diese Kosten beim Graupapagei.
+
 ## Eine weitere Messung vor der Lastverlagerung
 
 Die [erste Schätzung](#vier-impulse-unter-einer-zehe) legte in allen vier Fällen 59,22 % der Last auf den ersten Fuß. Dann bewegte sich der Ast. 25 ms vor dem Zielzeitpunkt unterschied sich die Gewebeverformung bereits. Die zweite Schätzung lag dreimal näher am Ergebnis. Bei der schnellen positiven Bewegung war die erste um 0,28 Prozentpunkte genauer.

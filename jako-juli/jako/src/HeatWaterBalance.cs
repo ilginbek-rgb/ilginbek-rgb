@@ -1563,17 +1563,28 @@ namespace Tunek
             // partial tick would mix measured and assumed inputs.
             internal QuietTransmission? IfPressureFalls(double now,double latent,
                 PlantarAfferents.PressureFall left,PlantarAfferents.PressureFall right){
-                if(!pads.AtAnchor(now)||!pads.AtTickBoundary(now))return null;
-                if(left.FallMs==0||right.FallMs==0)return null;
-                return Settle(now,latent,true,left,right);
+                return IfPressureFalls(now,latent,PlantarAfferents.PadRelease.Feet(left,right));
             }
-            QuietTransmission? Settle(double now,double latent,bool unloaded,
-                PlantarAfferents.PressureFall left=default(PlantarAfferents.PressureFall),
-                PlantarAfferents.PressureFall right=default(PlantarAfferents.PressureFall)){
+            internal QuietTransmission? IfPressureFalls(double now,double latent,PlantarAfferents.PadRelease release){
+                if(release==null||!pads.AtAnchor(now)||!pads.AtTickBoundary(now))return null;
+                return Settle(now,latent,true,release);
+            }
+            // A finite horizon still has outstanding refill and evaporation.
+            // Always start at the observed anchor, including on repeated reads.
+            internal FootBalance ProjectPadRelease(double now,int ticks,PlantarAfferents.PadRelease release){
+                if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
+                if(release==null||!pads.AtAnchor(now)||!pads.AtTickBoundary(now))return null;
+                var start=Read(now);
+                if(start==null||ticks==0)return start;
+                return AdvanceFeet(pads,through,start,other,baseline,energy,water,emit,arrival,relay,
+                    total,share,true,includeFalling,intervalFlux,respiratory,checked(through+ticks),
+                    new PlantarAfferents.FootTail(pads,path,release),allChannels,path,releaseJ);
+            }
+            QuietTransmission? Settle(double now,double latent,bool unloaded,PlantarAfferents.PadRelease release=null){
                 var start=Read(now);
                 if(start==null)return null;
-                int end=Math.Max(left.EndMs,right.EndMs);
-                var tail=end>0?new PlantarAfferents.FootTail(pads,path,left,right):
+                int end=release==null?0:release.EndMs;
+                var tail=release!=null?new PlantarAfferents.FootTail(pads,path,release):
                     new PlantarAfferents.FootTail(pads,path:path,unloaded:unloaded);
                 var report=new QuietTransmission{ThroughMs=through};
                 var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);

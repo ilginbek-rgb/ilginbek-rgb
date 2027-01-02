@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same pulses, different cost
+
+[Two pressure patterns on one toe](biology.md#three-pads-on-one-toe) could produce equal spike counts yet require different amounts of energy. In one synthetic pair the difference in water balance changed sign after the energy stores refilled. We calculated the alternatives off the running session.
+
 ## 2 January 2027 · The sound between two onsets
 
 At equal onset intervals, [the lengths of earlier clips](research.md#how-long-the-sound-lasted) helped predict the next spectrum in eight synthetic streams. Randomly shifting the lengths erased almost all of the gain. A late prediction could still break the sequence. No live audio or action selection was involved.
