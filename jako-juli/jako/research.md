@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Eight seconds or twenty-four
+
+Suppose two internal auditory alerts are eight seconds apart. Would the same alerts 24 seconds apart predict a different change in simulated stress? The [earlier comparison](src/StressOrder.cs) asked whether the **order** of two signals mattered at a fixed interval. It could miss a pattern shared by repeats and switches.
+
+The [new observer](src/StressSpacing.cs) learns from the errors left over after the earlier forecast, including any contribution from order. It compares the average error at this interval with the average over all intervals for the same sensory channel, strength band and current leading input. Six effective examples at this interval and six at other intervals are required. The gap runs from the second body reading of one confirmed episode to the second of the next. It does not measure silence.
+
+**[What the comparison found](tests/StressSpacingChecks.cs)**
+
+Each row covers 48 fresh runs of 320 initial encounters followed by 160 forecasts at a new alert strength. The simulated probability of a later rise was 0.8 after 24 seconds and 0.2 after eight seconds unless indicated. The table shows mean squared error for the change from reading four to five in units of 10⁻⁸. All 7,680 forecasts count, including fallbacks.
+
+| Later pattern | Earlier | With interval | Runs improved |
+|---|---:|---:|---:|
+| Same relationship | 5.444 | 3.774 | 48 |
+| Reversed | 5.440 | 5.169 | 39 |
+| Relationship disappeared | 5.459 | 5.691 | 0 |
+| New gaps of 10 and 26 seconds | 5.437 | 4.153 | 48 |
+| Random throughout | 5.452 | 5.461 | 7 |
+| Order alone mattered | 3.656 | 3.655 | 13 |
+| Order and duration always coincided | 5.411 | 3.733 | 48 |
+
+**A misleading memory.** After reversal, error rose by 3.070 over the first 16 forecasts and fell by 1.522 over the last 16 in the same units. After disappearance the older forecast won in every run. When order and duration coincided, the model could predict the outcome but could not attribute it to either feature. On all 96 first encounters with new intervals the new adjustment was absent.
+
+Each confirmed pair retains 97% of the earlier weight. Earlier paired errors set the adjustment between zero and the full measured difference. A penalty equivalent to four examples of baseline error was chosen in preliminary comparisons. An independent calculation reproduced 1,312 estimates within 2 × 10⁻¹⁵. The [panel](src/CareReading.cs) shows a prediction fixed at reading two. This session memory stores no audio and changes neither stress nor decisions.
+
+[Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the unfamiliar examples. [Zebra finches](https://pubmed.ncbi.nlm.nih.gov/25725348/) had difficulty generalizing across tempo changes in a different task. [African grey researchers](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured hormone metabolites in droppings. These studies do not establish the model’s timing or stress scale.
+
 ## The strip behind the screen
 
 ![Blue strips A and B have different slopes. A nearer screen hides ten of the 36 columns in X. The measured axes of A and X both round to 11.42 degrees.](form-axis.svg)

@@ -47,6 +47,7 @@ namespace Tunek
             TransferRevisionStudy();
             OrderScaleChecks();
             OrderScaleStudy();
+            StressSpacingChecks();
             BodyOutcomeChecks(Path.Combine(dir,"beden-izleri"));
             StressWindowChecks(Path.Combine(dir,"stres-degisimi"));
             ConsistencyChecks();

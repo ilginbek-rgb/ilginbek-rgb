@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Zeit zwischen zwei Signalen
+
+[Den Abstand zu berücksichtigen](research.de.md#acht-oder-vierundzwanzig-sekunden) verbesserte die Stressvorhersage in allen 48 Simulationen mit stabilem Zusammenhang. Verschwand er, gewann die frühere Schätzung in allen 48. Die Änderung betrifft die Beobachtung im Quellcode. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Gleiche Landung, andere Signale
 
 Das [Beinsignal klingt jetzt auch innerhalb einer Millisekunde ab](biology.de.md#ein-veränderliches-signal-bei-gleichem-winkel). Das änderte die Impulsfolge der Relaiszellen bei allen 20 simulierten Flügen. Die Vorhersage der ersten Belastung blieb gleich. Bei der ersten Messung trug immer der linke Fuß die Last. Die laufende Sitzung blieb unberührt.

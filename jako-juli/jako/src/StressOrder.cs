@@ -67,6 +67,7 @@ namespace Tunek
 
             sealed class Interval {
                 internal long At;
+                internal GapResidual Residual;
                 internal readonly Fit Long=new Fit(),Short=new Fit();
             }
             readonly Dictionary<double,Interval> times=new Dictionary<double,Interval>();
@@ -100,18 +101,19 @@ namespace Tunek
                 return result;
             }
 
-            internal void Add(double gap,double x,double y,bool same,double w,double error,
-                TrendForecast? before,TrendForecast? borrowed,TransferForecast? revision,double observed){
+            internal void Add(double gap,double x,double y,bool same,double w,DetailForecast frozen,double observed){
                 Interval t;
                 if(!times.TryGetValue(gap,out t))times[gap]=t=new Interval();
-                Input(x,y,same,error);
+                Input(x,y,same,observed-frozen.Blend.Value.Adaptive);
                 long elapsed=++confirmed-t.At;
                 t.Long.Add(row,same,w,Math.Pow(retention,elapsed));
-                t.Short.Add(row,same,w,Math.Pow(Keep,elapsed));
+                double decay=Math.Pow(Keep,elapsed);
+                t.Short.Add(row,same,w,decay);
+                RecordGap(t,decay,frozen,observed,w);
                 t.At=confirmed;
-                scores.Add(before,observed,w);
-                transferScores.Add(borrowed,observed,w);
-                History.Add(borrowed,revision,same,observed,w);
+                scores.Add(frozen.Order,observed,w);
+                transferScores.Add(frozen.Borrowed,observed,w);
+                History.Add(frozen.Borrowed,frozen.Revision,same,observed,w);
                 if(confirmed%256==0){
                     var stale=new List<double>();
                     foreach(var pair in times){
@@ -145,6 +147,7 @@ namespace Tunek
             if(!result.Order.HasValue)result.Borrowed=fit.Transfer(gap,priorAlert.Peak,signalPeak,same,start);
             result.Revision=fit.History.Predict(result.Borrowed);
             result.Calibrated=scales[cue,index].Predict(start,result.Revision,scales[cue,index^1]);
+            result.Spacing=fit.AtGap(gap,result.WithoutSpacing);
         }
         void ConfirmOrder(DetailForecast frozen,double observed){
             if(!frozen.Blend.HasValue||!frozen.Blend.Value.Comparable)return;
@@ -154,8 +157,7 @@ namespace Tunek
             double paired=weight*priorAlert.Weight;
             scales[cue,index].Add(frozen.Blend.Value.Adaptive,frozen.Revision,frozen.Calibrated,observed,paired);
             scales[cue,index^1].Age();
-            orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,paired,
-                observed-frozen.Blend.Value.Adaptive,frozen.Order,frozen.Borrowed,frozen.Revision,observed);
+            orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,paired,frozen,observed);
         }
     }
 }

@@ -27,6 +27,17 @@ namespace Tunek
             internal TrendForecast? Order,Borrowed;
             internal TransferForecast? Revision;
             internal OrderEstimate? Calibrated;
+            internal Forecast? Spacing;
+            // Exactly the forecast available before the gap correction,
+            // including the fallback when the order is unidentified.
+            internal double WithoutSpacing {
+                get {
+                    if(Calibrated.HasValue)return Calibrated.Value.Estimate;
+                    if(Revision.GetValueOrDefault().Comparable)return Revision.Value.Estimate;
+                    var order=(Order??Borrowed).GetValueOrDefault();
+                    return order.Comparable?order.Combined:Blend.Value.Adaptive;
+                }
+            }
             internal double OrderGap;
             internal bool PreviousWord,CurrentWord;
             internal StrengthSupport Nearest;
@@ -99,7 +110,7 @@ namespace Tunek
                 result.Blend=MixPeaks(detailScores[cue],broad.Blend.Value.Adaptive,result.Local);
             if(result.Blend.HasValue&&result.Blend.Value.Comparable)
                 PredictOrder(result.Blend.Value.Adaptive,ref result);
-            if(result.Order.HasValue||result.Borrowed.HasValue){
+            if(result.Order.HasValue||result.Borrowed.HasValue||result.Spacing.HasValue){
                 result.OrderGap=tick-priorAlert.At;
                 result.PreviousWord=priorAlert.Word;
                 result.CurrentWord=signedRise<0;

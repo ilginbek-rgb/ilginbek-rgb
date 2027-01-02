@@ -765,8 +765,7 @@ namespace Tunek
                             var order=sequence.Value;
                             var recent=detail.Revision.GetValueOrDefault();
                             var adjusted=detail.Calibrated;
-                            double estimate=adjusted.HasValue?adjusted.Value.Estimate:
-                                recent.Comparable?recent.Estimate:order.Combined;
+                            double estimate=detail.WithoutSpacing;
                             last+=string.Format(Tr,"\nBaskın işitsel sinyal · {0} → {1} · {2:0} sn arayla"+
                                 "\n4→5 stres tahmini {3:+0.000000;-0.000000;0.000000}",
                                 detail.PreviousWord?"sözcük yeniliği":"ses örüntüsü",
@@ -783,6 +782,12 @@ namespace Tunek
                                     recent.PriorError,recent.EstimateError);
                             }else last+=string.Format(Tr," · aynı örneklerde geçmiş hata (önceki sinyal hariç / dahil) "+
                                 "{0:0.000000} / {1:0.000000}",order.LevelError,order.CombinedError);
+                        }
+                        if(detail.Spacing.GetValueOrDefault().Comparable){
+                            var interval=detail.Spacing.Value;
+                            last+=string.Format(Tr,"\n{0:0} sn aralık da hesaba katıldığında 4→5 tahmini {1:+0.000000;-0.000000;0.000000}"+
+                                " · geçmiş hata (önce / aralıkla) {2:0.000000} / {3:0.000000}",
+                                detail.OrderGap,interval.Adaptive,interval.StartError,interval.AdaptiveError);
                         }
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;

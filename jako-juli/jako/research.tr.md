@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sekiz saniye mi yirmi dört saniye mi
+
+İşitme devresinde iki sinyal sekiz saniye arayla geldi. Aynı sinyaller 24 saniye arayla gelse model stresin farklı değişeceğini öngörebilir mi? [Önceki hesap](src/StressOrder.cs) süreyi sabit tutup **sıranın** bilgi taşıyıp taşımadığına bakıyordu. Tekrarda da değişimde de görülen bir örüntüyü kaçırabiliyordu.
+
+[Yeni hesap](src/StressSpacing.cs), varsa sinyal sırasının katkısı da dahil olmak üzere önceki tahminin hatalarından öğreniyor. Aynı duyu kanalı, şiddet aralığı ve o an baskın olan işitsel girdi için bu süredeki ortalama hatayı tüm sürelerin ortalamasıyla karşılaştırıyor. Hem bu sürede hem de diğer sürelerde en az altışar etkin örnek gerekiyor. Süreyi art arda doğrulanmış iki olayın ikinci beden ölçümleri arasında hesaplıyoruz. Ortamdaki sessizliğin uzunluğunu ölçmüyoruz.
+
+**[Simülasyon sonuçları](tests/StressSpacingChecks.cs)**
+
+Her satırda 48 yeni dizinin her biri 320 karşılaşmayla başladı. Ardından yeni bir uyarı şiddetinde 160 tahmin yapıldı. Aksi belirtilmedikçe daha sonra bir yükseliş olasılığı 24 saniyede 0,8 ve sekiz saniyede 0,2 idi. Tabloda dördüncü ölçümden beşinciye değişimin ortalama karesel hatası 10⁻⁸ biriminde veriliyor. Eski tahminin korunduğu durumlar dahil 7.680 tahminin tamamını saydık.
+
+| Sonraki örüntü | Önceki | Süreyle birlikte | İyileşen dizi |
+|---|---:|---:|---:|
+| İlişki aynı | 5,444 | 3,774 | 48 |
+| İlişki tersine döndü | 5,440 | 5,169 | 39 |
+| İlişki kayboldu | 5,459 | 5,691 | 0 |
+| Yeni süreler 10 ve 26 saniye | 5,437 | 4,153 | 48 |
+| Baştan sona rastgele | 5,452 | 5,461 | 7 |
+| Yalnız sıra bilgi taşıyor | 3,656 | 3,655 | 13 |
+| Sıra ve süre hep örtüşüyor | 5,411 | 3,733 | 48 |
+
+**Bellek ne zaman yanıltıyor?** İlişki tersine döndüğünde aynı birimle hata ilk 16 tahminde 3,070 arttı, son 16 tahminde 1,522 azaldı. İlişki kaybolduğunda önceki hesap her dizide daha başarılıydı. Sıra ve süre örtüştüğünde sonucu öngörmek mümkündü ama hangisinin etkili olduğunu ayırmak mümkün değildi. Yeni sürelerle 96 ilk karşılaşmanın hiçbirinde yeni düzeltme uygulanmadı.
+
+Her doğrulanmış çiftte önceki ağırlığın %97’si korunuyor. Aynı örneklerdeki geçmiş hatalar, ölçülen farkın ne kadarının kullanılacağını belirliyor. Ön karşılaştırmalarda, eski tahminin dört örnekteki hatasına eşdeğer bir ceza seçtik. Bağımsız hesap 1.312 tahmini 2 × 10⁻¹⁵’ten küçük farkla doğruladı. [Panel](src/CareReading.cs) ikinci ölçümde sabitlenen tahmini gösteriyor. Bu oturum belleği ses kaydetmiyor, stresi veya kararları değiştirmiyor.
+
+[Alex’in boyut karşılaştırmasını yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni sürelerle çalışmaya esin verdi. [Zebra ispinozları](https://pubmed.ncbi.nlm.nih.gov/25725348/) farklı bir görevde tempo değiştiğinde zorlandı. [Afrika grisi çalışmasında](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki hormon metabolitleri ölçüldü. Bu araştırmalar modelin sürelerini veya stres ölçeğini doğrulamıyor.
+
 ## Örtünün arkasındaki şerit
 
 ![Mavi A ve B şeritlerinin eğimleri farklı. X’te 36 sütunun onu örtülü. A ve X’in ölçülen eksenleri yuvarlandığında 11,42 derece.](form-axis.svg)

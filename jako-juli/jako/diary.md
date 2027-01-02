@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The time between two alerts
+
+[Learning from the interval](research.md#eight-seconds-or-twenty-four) improved stress forecasts in all 48 synthetic runs with a stable relationship. When that relationship disappeared, the old estimate won all 48. We changed the observer in source only and left the live session untouched.
+
 ## 2 January 2027 · Same landing, different signals
 
 Letting the [leg signal fade during each millisecond](biology.md#a-changing-signal-at-a-fixed-angle) changed the sequence of relay spikes on all 20 simulated flights. The prediction of which foot would take the first load stayed the same. Every first reading favoured the left foot. The live session was untouched.

@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Acht oder vierundzwanzig Sekunden
+
+Zwischen zwei internen Hörsignalen liegen acht Sekunden. Würden dieselben Signale im Abstand von 24 Sekunden eine andere Änderung des simulierten Stresses erwarten lassen? Der [bisherige Vergleich](src/StressOrder.cs) prüfte die **Reihenfolge** bei gleichem Abstand. Ein Muster, das für Wiederholungen und Wechsel gleichermaßen gilt, konnte ihm entgehen.
+
+Die [neue Schätzung](src/StressSpacing.cs) lernt aus den Fehlern der bisherigen Vorhersage einschließlich eines möglichen Beitrags der Reihenfolge. Sie vergleicht den mittleren Fehler bei diesem Abstand mit dem Mittel über alle Abstände für denselben Sinneskanal, denselben Stärkebereich und das aktuell stärkere Eingangssignal. Nötig sind jeweils sechs effektive Beispiele bei diesem und bei anderen Abständen. Als Abstand zählt die Zeit zwischen den zweiten Körpermessungen zweier aufeinanderfolgender bestätigter Episoden. Sie sagt nichts über die Dauer von Stille aus.
+
+**[Ergebnisse der Simulation](tests/StressSpacingChecks.cs)**
+
+Jede Zeile umfasst 48 neue Durchläufe mit je 320 anfänglichen Begegnungen und 160 Vorhersagen bei einer neuen Signalstärke. Die Wahrscheinlichkeit eines späteren Anstiegs lag, sofern nicht anders angegeben, nach 24 Sekunden bei 0,8 und nach acht Sekunden bei 0,2. Angegeben ist der mittlere quadratische Fehler für die Änderung von Messung vier zu fünf in Einheiten von 10⁻⁸. Alle 7.680 Vorhersagen zählen, auch wenn die frühere Schätzung stehen blieb.
+
+| Späteres Muster | Bisher | Mit Abstand | Bessere Durchläufe |
+|---|---:|---:|---:|
+| Unverändert | 5,444 | 3,774 | 48 |
+| Umgekehrt | 5,440 | 5,169 | 39 |
+| Zusammenhang verschwunden | 5,459 | 5,691 | 0 |
+| Neue Abstände von 10 und 26 Sekunden | 5,437 | 4,153 | 48 |
+| Durchgehend zufällig | 5,452 | 5,461 | 7 |
+| Nur die Reihenfolge zählte | 3,656 | 3,655 | 13 |
+| Reihenfolge und Abstand fielen immer zusammen | 5,411 | 3,733 | 48 |
+
+**Wenn die Erinnerung täuscht.** Nach der Umkehr stieg der Fehler bei den ersten 16 Vorhersagen um 3,070 und sank bei den letzten 16 um 1,522 in denselben Einheiten. Verschwand der Zusammenhang, gewann die frühere Schätzung in jedem Durchlauf. Fielen Reihenfolge und Abstand zusammen, ließ sich das Ergebnis vorhersagen, aber keiner der beiden Eigenschaften eindeutig zuschreiben. Bei allen 96 ersten Begegnungen mit neuen Abständen blieb die Korrektur aus.
+
+Mit jedem bestätigten Paar bleiben 97 % des Gewichts der älteren Beispiele erhalten. Frühere Fehler auf denselben Beispielen bestimmen, wie viel der gemessenen Differenz die Schätzung übernimmt. Aus Vorvergleichen stammt eine Dämpfung im Umfang von vier Beispielen des bisherigen Fehlers. Eine unabhängige Rechnung bestätigte 1.312 Schätzungen mit Abweichungen unter 2 × 10⁻¹⁵. Die [Anzeige](src/CareReading.cs) zeigt die bei Messung zwei festgehaltene Vorhersage. Der Sitzungsspeicher enthält keine Tonaufnahmen und ändert weder Stress noch Entscheidungen.
+
+[Alex’ Übertragung von Größenurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die neuen Beispiele an. [Zebrafinken](https://pubmed.ncbi.nlm.nih.gov/25725348/) hatten in einer anderen Aufgabe Schwierigkeiten mit Tempowechseln. Bei [Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) wurden Hormonabbauprodukte im Kot gemessen. Aus diesen Arbeiten lassen sich die Zeitabstände und die Stressskala des Modells nicht ableiten.
+
 ## Der Streifen hinter der Blende
 
 ![Die blauen Streifen A und B haben unterschiedliche Neigungen. Bei X verdeckt eine Blende zehn von 36 Spalten. Die Achsen von A und X liegen gerundet bei 11,42 Grad.](form-axis.svg)
