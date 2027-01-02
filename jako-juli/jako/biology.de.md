@@ -10,6 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Ast aufhört sich zu drehen
+
+Nach 6 ms berührt eine Zehe einen runden Ast. In **A** drehte er sich nie. In **B** drehte er sich kurz und kam beim Kontakt zum Stillstand. Zeitpunkt, Normalgeschwindigkeit und anfängliche Gleitgeschwindigkeit sind gleich. In B liegt ein anderes Stück Rinde unter der Zehe.
+
+![Links der zurückgelegte Bogen, rechts die Umfangsgeschwindigkeit. B endet nach 180 µm in Ruhe. C erreicht die ursprüngliche Stelle mit 60 mm/s. D endet nach 180 µm bei 60 mm/s.](rim-motion.svg)
+
+Das [Kontaktmodell](src/RoundEntry.cs) integriert die Drehung bis zum ersten Eintritt in den Kreis. Der Bogen bestimmt die Stelle auf der Rinde. Die momentane Umfangsgeschwindigkeit geht in die Reibungsrechnung ein. Beim Kontakt endet der vorgegebene Antrieb. Dann bestimmt die Reibung die weitere Drehung. [Unabhängige Rechnungen](tests/RimMotionChecks.cs) prüften Position, Geschwindigkeit, Arbeit und Impuls für 2.048 Anflüge.
+
+**[Was die zwei Messstellen erfassen](tests/RimMotionStudy.cs)**
+
+In jeder der 96 Gruppen blieben die Bahnen von Zehe und Astmitte gleich. Die Grafik zeigt eine Drehrichtung, die Hälfte der Gruppen verwendete die Gegenrichtung. Für jeden Vergleich mit A nutzten wir acht Zeitversätze eines Takts von 1 ms und jeweils 64 und 256 Abtastpunkte je Kontaktfläche.
+
+| Zustand beim Kontakt | Gleitrichtung anfangs umgekehrt | Anderes Relaissignal | Durchgehend entgegengesetzte Vorzeichen |
+|---|---:|---:|---:|
+| B · 180 µm, in Ruhe | 0 | 46 | 11 |
+| C · Ursprüngliche Stelle, 60 mm/s | 48 | 49 | 4 |
+| D · 180 µm, 60 mm/s | 48 | 41 | 3 |
+
+Die Zahlen beziehen sich jeweils auf 96 Gruppen. Der [Relaiswert](src/RelayOrder.cs) gewichtet Impulspaare nach Polarität und zeitlichem Abstand. Ein Wechsel zwischen positiv, negativ und null musste in allen 16 Messungen auftreten. Für die letzte Spalte musste die Richtung der Umkehr gleich bleiben und beide Werte mussten von null verschieden sein. In B kehrte sich das Signal elfmal durchgehend um, **ohne dass die Gleitrichtung wechselte**. In C fiel das nur in drei von vier Fällen mit einer Umkehr der Gleitrichtung zusammen.
+
+Bei 256 Abtastpunkten betrug die mittlere absolute Änderung von A nach B nach Auffüllen der Reserven und Verdunstung **3,979 mJ/kg** für die Signalenergie, **2,487 mJ/kg** für die gespeicherte Wärme und **249 ng/kg** für die Wasserbilanz. In 428 von 768 Vergleichen änderte sich der Energiebedarf von C nach D in die entgegengesetzte Richtung wie von A nach B. Beide Differenzen betrugen dann mindestens 0,1 mJ/kg. Mechanische Arbeit und Stoßverluste werden getrennt bilanziert.
+
+[Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die Paarvergleiche an. [Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) passten den Fußkontakt der Oberfläche an. [Energiebedarf von Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern weitere Vergleichsdaten. Die Bahnen, Nervensignale und Kosten sind Modellannahmen. Die Rechnung läuft getrennt vom Flug und misst nichts in der laufenden Sitzung.
+
 ## Ein veränderliches Signal bei gleichem Winkel
 
 Auch bei festem Gelenkwinkel kann die Antwort auf die letzte Bewegung abklingen. Bisher setzte das [Modell](src/HockAfferents.cs) für eine ganze Millisekunde die Antwort am Ende dieses Zeitraums an. Im [neuen Quellcode](src/Cognition.cs) passt sich der Referenzwert mit einer Zeitkonstante von 60 ms an, während sich die Membran mit 10 ms auflädt. Wird eine Richtung erst im Verlauf des Intervalls aktiv, zählt nur die restliche Zeit. Die Auflösung für Impulse bleibt bei einer Millisekunde. Bei 202 Nulldurchgängen und zwei Verläufen von je 500 ms blieb die absolute Abweichung des normierten Eingangssignals gegenüber einer unabhängigen numerischen Integration unter 1,3 × 10⁻⁹.

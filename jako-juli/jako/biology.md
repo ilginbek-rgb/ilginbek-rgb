@@ -10,6 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the branch stops turning
+
+A toe meets a round branch at 6 ms. In **A** the branch never turned. In **B** the branch turned briefly and stopped just as the toe arrived. Both give the same contact time, normal speed and initial sliding speed. In B a different patch of bark lies under the toe.
+
+![The left graph shows the arc travelled by the bark and the right graph its speed. B ends at 180 µm and zero speed. C returns to the original patch at 60 mm/s. D ends at 180 µm and 60 mm/s.](rim-motion.svg)
+
+The [contact model](src/RoundEntry.cs) now integrates rotation up to the first inward crossing. The arc locates the bark. The instantaneous surface speed enters the friction calculation. The prescribed rotation ends at contact, when friction takes over. [Independent calculations](tests/RimMotionChecks.cs) checked position, speed, work and impulse in 2,048 approaches.
+
+**[What the two sensory sites registered](tests/RimMotionStudy.cs)**
+
+We held the toe and branch centre paths fixed within each of 96 sets. The figure shows one direction of rotation. Half the sets used the opposite direction. We compared each case with A at eight offsets of a 1 ms clock and at 64 and 256 samples across each contact patch.
+
+| State at contact | Initial slip reversed | Different relay outcome | Consistent strict reversal |
+|---|---:|---:|---:|
+| B · 180 µm, stopped | 0 | 46 | 11 |
+| C · Original patch, 60 mm/s | 48 | 49 | 4 |
+| D · 180 µm, 60 mm/s | 48 | 41 | 3 |
+
+Each count is out of 96. The [relay score](src/RelayOrder.cs) weighs pairs of impulses by polarity and timing. We counted a change between positive, negative and tied only if it appeared in all 16 readings. A strict reversal required opposite nonzero signs in the same direction throughout. In B all 11 strict reversals occurred **without any reversal of sliding**. In C only three of four coincided with reversed slip.
+
+At 256 samples, switching from A to B changed the cost of sensory transmission by an average absolute **3.979 mJ/kg**, stored heat by **2.487 mJ/kg** and net water by **249 ng/kg** after replenishment and evaporation. In 428 of 768 comparisons the energy change from C to D had the opposite sign to that from A to B, with both differences at least 0.1 mJ/kg. Mechanical work and impact losses are accounted for separately.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) inspired the paired controls. [Pacific parrotlets](https://elifesciences.org/articles/46415) adjusted foot contact to the surface. [Synaptic energy demand](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context. These paths, neural responses and costs are model assumptions. The comparison runs separately from flight and makes no measurement of the live birds.
+
 ## A changing signal at a fixed angle
 
 Even if the angle of a leg stays fixed, the response to its last movement can fade. Until now the [joint observer](src/HockAfferents.cs) estimated that response at the end of a millisecond and used it for the whole interval. In the [updated model](src/Cognition.cs), the reference adapts over 60 ms while the sensory membrane charges over 10 ms. If a direction becomes active partway through, only the remaining time contributes. Spikes are still resolved once per millisecond. Independent numerical integration across 202 zero crossings and two 500 ms traces gave a maximum absolute difference below 1.3 × 10⁻⁹ in the normalized input.

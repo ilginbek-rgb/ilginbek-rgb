@@ -10,23 +10,59 @@ namespace Tunek
         // seconds. Translation may accelerate until first contact. The
         // existing impact model takes over in the local tangent plane.
         internal sealed class RoundEntry {
-            internal readonly double Time,Closing,Tangent,NormalSupport,TangentSupport,Rim;
+            // Tangential speed (m/s) and two prescribed accelerations
+            // (m/s²) at the rim before contact. These are R times the
+            // corresponding angular quantities. The drive ends at impact.
+            internal struct RimMotion {
+                readonly double initial,first,second;
+                internal readonly double SwitchAt;
+                internal RimMotion(double speed,double a,double change,double b){
+                    Validate(speed,"speed",true);Validate(a,"a",true);
+                    Validate(change,"change");Validate(b,"b",true);
+                    initial=speed;first=a;SwitchAt=change;second=b;
+                }
+                internal double Travel(double time,out double speed){
+                    Validate(time,"time");
+                    double before=Math.Min(time,SwitchAt),after=time-before;
+                    double mid=Finite(initial+first*before).Value;
+                    speed=Finite(mid+second*after).Value;
+                    return Finite(before*(initial+.5*first*before)+after*(mid+.5*second*after)).Value;
+                }
+            }
+
+            internal readonly double Time,Closing,Tangent,NormalSupport,TangentSupport,Rim,RimTravel;
             internal readonly Vector Outward;
+            readonly double radius,angle;
             // Shift of the initial nearest material point to the contact
             // coordinate, modulo the circumference, in the positive tangent.
             internal readonly double MaterialM;
-            RoundEntry(double time,double radius,Vector start,Vector at,Vector toe,Vector support,double rim){
-                Time=time;Rim=rim;
+            RoundEntry(double time,double radius,Vector start,Vector at,Vector toe,Vector support,RimMotion motion){
+                Time=time;
+                RimTravel=motion.Travel(time,out Rim);
                 Outward=at/at.Length;
                 var along=new Vector(-Outward.Y,Outward.X);
                 Closing=-Vector.Multiply(Outward,toe-support);
                 Tangent=Vector.Multiply(along,toe-support);
                 NormalSupport=-Vector.Multiply(Outward,support);
                 TangentSupport=Vector.Multiply(along,support);
-                double angle=Math.Atan2(Vector.CrossProduct(start,Outward),Vector.Multiply(start,Outward));
-                MaterialM=Finite(radius*angle-rim*time).Value;
+                this.radius=radius;
+                angle=Math.Atan2(Vector.CrossProduct(start,Outward),Vector.Multiply(start,Outward));
+                MaterialM=Finite(radius*angle-RimTravel).Value;
                 Finite(Closing);Finite(Tangent);Finite(NormalSupport);Finite(TangentSupport);
                 if(!(Closing>0))throw new InvalidOperationException("No resolved inward speed");
+            }
+
+            // An integer number of texture periods closes the circle.
+            // Remove whole revolutions before combining a potentially long
+            // rim travel with the much smaller geometric contact offset.
+            internal double SurfacePhase(int periods,double initial){
+                Validate(initial,"initial");
+                if(initial>=1||periods<=0)throw new ArgumentOutOfRangeException();
+                double remaining=RimTravel%(2*Math.PI*radius);
+                double cycles=periods*((angle-remaining/radius)/(2*Math.PI));
+                double phase=initial+(cycles%1);
+                phase-=Math.Floor(phase);
+                return phase<1?phase:0;
             }
 
             internal ObliqueContact Impact(double ratio,double restitution,double compression,double friction,
@@ -115,9 +151,19 @@ namespace Tunek
             internal static RoundEntry First(double radius,Vector offset,Vector toe,Vector centre,
                 Vector acceleration,double turn,double horizon,double rim,
                 Vector toeAcceleration,double toeFirst,double toeSecond){
+                return First(radius,offset,toe,centre,acceleration,turn,horizon,
+                    new RimMotion(rim,0,0,0),toeAcceleration,toeFirst,toeSecond);
+            }
+
+            // Rotating a circular cross section does not alter its outline.
+            // Find the crossing once, then evaluate the bark position and
+            // velocity at that instant, even if a drive change lies ahead.
+            internal static RoundEntry First(double radius,Vector offset,Vector toe,Vector centre,
+                Vector acceleration,double turn,double horizon,RimMotion motion,
+                Vector toeAcceleration,double toeFirst,double toeSecond){
                 Validate(radius,"radius");Validate(turn,"turn");Validate(horizon,"horizon");
-                Validate(rim,"rim",true);Validate(toeFirst,"toeFirst");Validate(toeSecond,"toeSecond");
-                if(radius==0||horizon==0||turn>horizon||toeFirst>toeSecond||toeSecond>horizon)
+                Validate(toeFirst,"toeFirst");Validate(toeSecond,"toeSecond");
+                if(radius==0||horizon==0||turn>horizon||motion.SwitchAt>horizon||toeFirst>toeSecond||toeSecond>horizon)
                     throw new ArgumentOutOfRangeException();
                 foreach(var v in new[]{offset,toe,centre,acceleration,toeAcceleration}){
                     Validate(v.X,"x",true);Validate(v.Y,"y",true);
@@ -141,7 +187,7 @@ namespace Tunek
                     if(f.HasValue){
                         double dt=span*f.Value;
                         return new RoundEntry(clock+dt,radius,start,part.Point(f.Value),
-                            toe+foot*dt,centre+a*dt,rim);
+                            toe+foot*dt,centre+a*dt,motion);
                     }
                     offset+=span*((toe-centre)-.5*span*relative);
                     toe+=foot*span;centre+=a*span;clock=end;

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The moving bark
+
+A branch can stop turning by the time a foot lands yet put different bark under the toe. In [11 of 96 simulated approaches](biology.md#when-the-branch-stops-turning), the sensory score consistently reversed while the initial slide stayed the same. We left the running session and grip untouched.
+
 ## 2 January 2027 · The time between two alerts
 
 [Learning from the interval](research.md#eight-seconds-or-twenty-four) improved stress forecasts in all 48 synthetic runs with a stable relationship. When that relationship disappeared, the old estimate won all 48. We changed the observer in source only and left the live session untouched.

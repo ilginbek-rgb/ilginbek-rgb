@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Bewegte Rinde
+
+Ein Ast kann beim Aufsetzen schon wieder stillstehen und doch ein anderes Stück Rinde unter die Zehe bringen. Bei [11 von 96 simulierten Anflügen](biology.de.md#wenn-der-ast-aufhört-sich-zu-drehen) kehrte sich das Signal durchgehend um, obwohl die Zehe anfangs gleich glitt. Die laufende Sitzung und der Griff blieben unverändert.
+
 ## 2. Januar 2027 · Die Zeit zwischen zwei Signalen
 
 [Den Abstand zu berücksichtigen](research.de.md#acht-oder-vierundzwanzig-sekunden) verbesserte die Stressvorhersage in allen 48 Simulationen mit stabilem Zusammenhang. Verschwand er, gewann die frühere Schätzung in allen 48. Die Änderung betrifft die Beobachtung im Quellcode. Die laufende Sitzung blieb unberührt.

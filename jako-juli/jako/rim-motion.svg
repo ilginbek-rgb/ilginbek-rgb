@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="396" viewBox="0 0 984 396" role="img" aria-labelledby="title detail">
+  <title id="title">Surface travel and speed up to first contact</title>
+  <desc id="detail">Four prescribed rotations of the same circular support. At six milliseconds A and C have zero displacement, while B and D reach 180 micrometres. A and B have stopped, while C and D move at 60 millimetres per second.</desc>
+  <rect width="984" height="396" rx="14" fill="#f3f6f5"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#23363c" font-size="17">
+    <g font-weight="bold" font-size="20">
+      <text x="34" y="40">µm</text>
+      <text x="505" y="40">mm/s</text>
+      <text x="439" y="365">ms</text>
+      <text x="927" y="365">ms</text>
+    </g>
+    <g text-anchor="end">
+      <text x="64" y="88">180</text><text x="64" y="148">120</text>
+      <text x="64" y="208">60</text><text x="64" y="268">0</text><text x="64" y="328">−60</text>
+      <text x="552" y="88">60</text><text x="552" y="169">30</text>
+      <text x="552" y="250">0</text><text x="552" y="331">−30</text>
+    </g>
+    <g stroke="#c3d1cf" fill="none">
+      <path d="M82 82H418 M82 142H418 M82 202H418 M82 322H418 M82 68V338 M418 68V338"/>
+      <path d="M570 82H906 M570 163H906 M570 325H906 M570 68V338 M906 68V338"/>
+      <path d="M250 68V338 M738 68V338" stroke-dasharray="4 4"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="82" y="365">0</text><text x="250" y="365">3</text><text x="418" y="365">6</text>
+      <text x="570" y="365">0</text><text x="738" y="365">3</text><text x="906" y="365">6</text>
+    </g>
+    <g fill="none" stroke-width="4" stroke-linejoin="round">
+      <path d="M82 262H418 M570 244H906" stroke="#525c66" stroke-dasharray="4 5"/>
+      <path d="M82 262 Q166 262 250 172 Q334 82 418 82 M570 244L738 82L906 244" stroke="#007464"/>
+      <path d="M82 262 Q166 262 250 307 Q334 352 418 262 M570 244L738 325L906 82" stroke="#ad481d" stroke-dasharray="12 5"/>
+      <path d="M82 262 Q250 262 418 82 M570 244L906 82" stroke="#4b51b6" stroke-dasharray="14 5 3 5"/>
+    </g>
+    <g font-size="19" font-weight="bold">
+      <g fill="#525c66"><text x="432" y="258">A</text><text x="920" y="266">A</text></g>
+      <g fill="#007464"><text x="432" y="78">B</text><text x="920" y="240">B</text></g>
+      <g fill="#ad481d"><text x="432" y="283">C</text><text x="920" y="104">C</text></g>
+      <g fill="#4b51b6"><text x="432" y="103">D</text><text x="920" y="78">D</text></g>
+    </g>
+  </g>
+</svg>

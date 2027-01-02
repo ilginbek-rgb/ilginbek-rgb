@@ -10,6 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Dalın dönüşü durduğunda
+
+Bir ayak parmağı 6 ms sonra yuvarlak bir dala değiyor. **A** örneğinde dal hiç dönmedi. **B** örneğinde kısa süre dönüp tam temas anında durdu. Temas zamanı, yüzeye dik hız ve ilk kayma hızı aynı. B’de parmağın altına kabuğun başka bir bölgesi geliyor.
+
+![Solda kabuğun aldığı yay uzunluğu, sağda çevresel hızı var. B 180 µm sonra duruyor. C ilk konuma 60 mm/sn hızla dönüyor. D 180 µm sonunda 60 mm/sn hıza ulaşıyor.](rim-motion.svg)
+
+[Temas modeli](src/RoundEntry.cs) dalın dönüşünü ilk içe geçişe kadar hesaplıyor. Yay uzunluğu, parmağın altına gelen kabuk bölgesini belirliyor. Sürtünme hesabına o andaki çevresel hız giriyor. Temasla birlikte dışarıdan uygulanan tork kesiliyor ve sürtünme devreye giriyor. [Bağımsız hesap](tests/RimMotionChecks.cs) 2.048 yaklaşmada konumu, hızı, işi ve itkiyi doğruladı.
+
+**[İki duyu noktasına ne ulaştı?](tests/RimMotionStudy.cs)**
+
+96 grubun her birinde parmağın ve dal merkezinin izlediği yolları sabit tuttuk. Grafik bir dönüş yönünü gösteriyor. Grupların yarısında yön tersiydi. Her durumu A ile karşılaştırırken 1 ms aralıklı ölçüm saatini sekiz farklı noktadan başlattık. Her temas alanında 64 ve 256 örnek kullandık.
+
+| Temas anındaki durum | İlk kayma yönü tersine döndü | Aktarım sonucu değişti | Tutarlı biçimde ters işaret |
+|---|---:|---:|---:|
+| B · 180 µm, durmuş | 0 | 46 | 11 |
+| C · İlk konum, 60 mm/sn | 48 | 49 | 4 |
+| D · 180 µm, 60 mm/sn | 48 | 41 | 3 |
+
+Sayılar 96 grup üzerinden hesaplandı. [Aktarım puanı](src/RelayOrder.cs) atım çiftlerini kutuplarına ve zaman farkına göre ağırlıklandırıyor. Pozitif, negatif ve eşit sonuçlar arasındaki değişimi yalnız 16 ölçümün hepsinde gördüysek saydık. Son sütunda iki puanın da sıfırdan farklı olması ve tersine dönüş yönünün korunması gerekiyordu. B’de 11 tutarlı tersine dönüşün tamamında **kayma yönü aynı kaldı**. C’de dört tersine dönüşün yalnız üçünde kayma yönü de değişti.
+
+256 örnekle A’dan B’ye geçince, rezervlerin yenilenmesi ve buharlaşma tamamlandığında ortalama mutlak farklar sinyal enerjisinde **3,979 mJ/kg**, depolanan ısıda **2,487 mJ/kg**, net suda **249 ng/kg** oldu. 768 karşılaştırmanın 428’inde C’den D’ye enerji değişimi A’dan B’ye değişimin ters yönündeydi. Bu sayımda iki fark da en az 0,1 mJ/kg idi. Mekanik iş ve darbe kaybı ayrı hesaplanıyor.
+
+[Alex’in karşılaştırma çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) eşleştirilmiş örneklere esin verdi. [Pasifik papağancıkları](https://elifesciences.org/articles/46415) ayak temasını yüzeye göre ayarladı. [Sinapsların enerji ihtiyacı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı karşılaştırma kaynakları. Buradaki yollar, sinir yanıtları ve maliyetler model varsayımları. Çalışma uçuş motorundan ayrı yürütüldü. Canlı oturumda ölçüm yapılmadı.
+
 ## Açı sabitken değişen sinyal
 
 Bacak açısı sabit kalsa bile son hareketin duyusal etkisi azalabilir. [Eklem modeli](src/HockAfferents.cs) eskiden bir milisaniyenin sonundaki yanıtı o sürenin tamamına uyguluyordu. [Yeni kaynakta](src/Cognition.cs) referans değer 60 ms zaman sabitiyle değişirken duyu hücresinin zarı 10 ms zaman sabitiyle yükleniyor. Bir yön aralığın ortasında sinyal üretmeye başlarsa yalnızca kalan süre hesaba giriyor. Atımların zaman çözünürlüğü hâlâ bir milisaniye. 202 sıfır geçişini ve 500’er milisaniyelik iki diziyi bağımsız sayısal integralle karşılaştırdık. Normalleştirilmiş girdideki en büyük mutlak fark 1,3 × 10⁻⁹’un altındaydı.
