@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Viertelmillisekunde
+
+Bei [29 simulierten Paaren](biology.de.md#nach-der-letzten-freisetzung) entschied der Zeitpunkt des Energieverbrauchs an den Nervenendigungen darüber, welcher Anflug die größere Reserve benötigte. Bei 27 Paaren blieb die Umkehr bei geänderter räumlicher Auflösung erhalten. Keine bestand zu allen vier Abtastzeitpunkten. Das begrenzt die Aussagekraft für eine Landung.
+
 ## 2. Januar 2027 · Was der Streifen verdeckt
 
 Bei [A und C](research.de.md#hinter-dem-streifen) stimmen sogar die Tiefenwerte überein. Nur eine Szene enthält ein ganzes Quadrat. Die Anzeige kann jetzt eine mögliche Übereinstimmung melden, ohne Jako die verborgene Form beizubringen. Von 123 zuvor ausgebliebenen Treffern tragen jetzt 94 dieses Fragezeichen.

@@ -116,6 +116,7 @@ namespace Tunek
             HoldWaveExample();
             ContactLimits();
             ContactReference();
+            ContactRefillChecks();
             SlidingHeatChecks();
             ImpactHeatChecks();
             BandQuadrature(true);

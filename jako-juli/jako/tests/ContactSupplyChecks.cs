@@ -55,7 +55,7 @@ namespace Tunek
         // Recreate the two groups independently, then convolve past draws
         // directly. Compute debt by reflecting cumulative draw minus supply
         // at zero. No access to the four traces inside the combined record.
-        static void ContactReference(){
+        static void ContactReference(double fraction=0){
             var rng=new Random(58215);
             var law=new Power(.25,32,FootTickJ);
             var s=new Shear(true,24);
@@ -78,12 +78,18 @@ namespace Tunek
                 var activity=new double[250];
                 for(int t=0;t<250;t++){
                     v.Observe(w,(t-onset)*.001);u.Observe(w,(t-onset)*.001);
+                }
+                var pressure=RemainingReleases(p.Low,p.High);var shear=RemainingReleases(v,u);
+                for(int t=0;t<250;t++){
+                    worst=Math.Max(worst,Math.Abs(pressure[t+1]-x.Missing(t+1,Source.Pressure)));
+                    worst=Math.Max(worst,Math.Abs(shear[t+1]-x.Missing(t+1,Source.Traction)));
                     var a=SiteTraffic(p.Low,p.High,t+1);var b=SiteTraffic(v,u,t+1);
                     if(!SameContactTick(a,x.Read(t+1,Source.Pressure))||!SameContactTick(b,x.Read(t+1,Source.Traction)))
                         throw new Exception("Contact component moved to another tick");
                     a.Include(b);
                     if(!SameContactTick(a,x.Read(t+1,Source.Combined)))throw new Exception("Merged signals changed");
                     double r=PowerDraw(p.Low,p.High,t+1),q=PowerDraw(v,u,t+1),cost=r+q;
+                    cost+=fraction*ReserveUnit*(pressure[t]-pressure[t+1]+shear[t]-shear[t+1]);
                     if(r>0&&q>0)both++;
                     activity[t]=Math.Min(1,cost/FootTickJ);
                     double state=0;
@@ -97,7 +103,9 @@ namespace Tunek
                     breath+=.1875*input*Math.Exp((t-250)/40.0);
                     debt=next;paid+=input;total++;
                 }
-                var bill=ContactBill(x,Source.Combined,law,i%2);
+                var account=RecoveryBill(x,law,fraction,i%2);
+                var bill=account.Balance;
+                worst=Math.Max(worst,Math.Abs(account.PendingJ-fraction*ReserveUnit*(pressure[250]+shear[250])));
                 if(bill.Signals.Emissions>bill.Signals.Arrivals)pending++;
                 double lost=.1875*paid-breath;
                 foreach(double error in new[]{peak-bill.LeftMinimumJ-bill.RightMinimumJ,
@@ -107,9 +115,9 @@ namespace Tunek
                     bill.Body.WaterChangeMg.Value-quiet.WaterChangeMg.Value-(paid/8-lost)})
                     worst=Math.Max(worst,Math.Abs(error));
             }
-            Console.WriteLine("    Contact reference {0} simultaneous {1} in transit {2} worst {3:E5}",total,both,pending,worst);
+            Console.WriteLine("    Contact reference {0} simultaneous {1} in transit {2} worst {3:E5} share {4}",total,both,pending,worst,fraction);
             Check(total==16000&&both>0&&pending>0&&worst<1e-10,
-                "Basınç ve tutunma atımları aynı ayakta bir kez sayılıyor. Gecikmeli güç, ısı ve su hesabı bağımsız toplamla uyuşuyor");
+                fraction+" · Basınç ve tutunma atımları aynı ayakta bir kez sayılıyor. Gecikmeli güç, ısı ve su hesabı bağımsız toplamla uyuşuyor");
         }
     }
 }

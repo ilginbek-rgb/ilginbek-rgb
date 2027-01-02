@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="280" viewBox="0 0 940 280" role="img" aria-labelledby="title description">
+  <title id="title">Change in minimum starting reserve after revising both entry speeds</title>
+  <desc id="description">Rows show the fraction of release cost assigned to recovery. For 0%, 50% and 100%, the differences in microjoules per kilogram are −111.20, −1.80 and +90.05 in pair 10, and −221.40, −71.66 and +79.22 in pair 42.</desc>
+  <rect width="940" height="280" rx="14" fill="#f3f6f4"/>
+  <path d="M470 18V262" stroke="#baced1"/>
+  <g font-family="sans-serif" font-size="15" text-anchor="middle" fill="#254047">
+  <g transform="translate(0 0)">
+    <text x="232" y="34" font-size="21" font-weight="bold">4 m/s²  ·  #10</text>
+    <g transform="translate(22 0)">
+    <path d="M128 62V210M203.5 62V210M354.5 62V210" stroke="#baced1" stroke-dasharray="3 4"/>
+    <path d="M279 62V210" stroke="#476267"/>
+    <text x="32" y="96" text-anchor="end">0%</text>
+    <path d="M279 91H195.04" stroke="#344d75" stroke-width="14"/>
+    <text x="188.04" y="96" fill="#344d75" text-anchor="end" font-weight="bold">−111.20</text>
+    <text x="32" y="145" text-anchor="end">50%</text>
+    <path d="M279 140H277.64" stroke="#344d75" stroke-width="14"/>
+    <text x="270.64" y="145" fill="#344d75" text-anchor="end" font-weight="bold">−1.80</text>
+    <text x="32" y="194" text-anchor="end">100%</text>
+    <path d="M279 189H346.99" stroke="#087467" stroke-width="14"/>
+    <text x="353.99" y="194" fill="#087467" text-anchor="start" font-weight="bold">+90.05</text>
+    <g fill="#546d74" font-size="14">
+      <text x="128" y="230">−200</text><text x="203.5" y="230">−100</text>
+      <text x="279" y="230">0</text><text x="354.5" y="230">+100</text>
+      <text x="210" y="259" font-size="16">Δ (µJ/kg)</text>
+    </g>
+    </g>
+  </g>
+  <g transform="translate(470 0)">
+    <text x="232" y="34" font-size="21" font-weight="bold">16 m/s²  ·  #42</text>
+    <g transform="translate(22 0)">
+    <path d="M128 62V210M203.5 62V210M354.5 62V210" stroke="#baced1" stroke-dasharray="3 4"/>
+    <path d="M279 62V210" stroke="#476267"/>
+    <text x="32" y="96" text-anchor="end">0%</text>
+    <path d="M279 91H111.84" stroke="#344d75" stroke-width="14"/>
+    <text x="104.84" y="96" fill="#344d75" text-anchor="end" font-weight="bold">−221.40</text>
+    <text x="32" y="145" text-anchor="end">50%</text>
+    <path d="M279 140H224.90" stroke="#344d75" stroke-width="14"/>
+    <text x="217.90" y="145" fill="#344d75" text-anchor="end" font-weight="bold">−71.66</text>
+    <text x="32" y="194" text-anchor="end">100%</text>
+    <path d="M279 189H338.81" stroke="#087467" stroke-width="14"/>
+    <text x="345.81" y="194" fill="#087467" text-anchor="start" font-weight="bold">+79.22</text>
+    <g fill="#546d74" font-size="14">
+      <text x="128" y="230">−200</text><text x="203.5" y="230">−100</text>
+      <text x="279" y="230">0</text><text x="354.5" y="230">+100</text>
+      <text x="210" y="259" font-size="16">Δ (µJ/kg)</text>
+    </g>
+    </g>
+  </g>
+  </g>
+</svg>

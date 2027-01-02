@@ -10,6 +10,33 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Son salımdan sonra
+
+Sinapsın enerjiyi **ne zaman** kullandığı, aynı iniş için gereken en düşük enerji rezervini değiştirdi. 10. örnekte iki hızı düzeltince, salımın bütün maliyeti sinyalin ulaştığı an hesaba katıldığında gereken rezerv 111 µJ/kg azaldı. Enerji tüketimini sinir uçlarının toparlanmasına yaydığımızda ise 90 µJ/kg arttı. İki yaklaşmayı da çeyrek milisaniye kaydırınca bu yön değişimi kayboldu.
+
+![İki hız düzeltildikten sonra gereken en düşük rezervdeki fark. Toparlanma sırasında harcanan pay yüzde sıfırdan yüzde yüze yükseldikçe 10 ve 42 numaralı örneklerde fark eksiden artıya geçiyor.](terminal-cost.svg)
+
+**[Enerji ne zaman harcanıyor?](src/ContactTrace.cs)**
+
+İki basınç bölgesinde ve kayma kuvvetine duyarlı iki yolda toplam 24 sinir ucu var. Her [sinir ucu](src/ShearTrace.cs) kendi geçmiş sinyallerine göre toparlanıyor. Her milisaniyede başlangıçtaki açığa yeni salımı ekleyip sondaki açığı çıkardığımızda yenilenen miktarı buluyoruz. Model artık salım maliyetinin bir bölümünü bu yenilenmeye bağlayabiliyor. Yeni gelen sinyal sonraki toparlanmayı hızlandırabiliyor. Aynı aralıkta daha önce gerçekleşen toparlanma değişmiyor.
+
+250. milisaniyede sinir uçlarının yenilenmesi için ileride gerekecek enerjiyle ayağın rezervinden o ana kadar kullanılan enerjiyi ayrı tutuyoruz. Yalnızca kullanılan enerji o ana kadar ısıya katkıda bulundu. [Beden hesabı](src/HeatWaterBalance.cs) oksijen tüketimini, depolanan ısıyı ve gecikmeli buharlaşmayı birlikte izliyor. 4 m/s² serisinde salım maliyetinin tamamını toparlanmaya yaydığımızda ortalama 0,713 mJ/kg iş hâlâ bekliyordu. Bu iş, rezervin yeniden dolması ve buharlaşma hesaba katıldığında üç zamanlamanın sonuçları arasındaki fark J/kg ve mg/kg cinsinden 10⁻¹⁰’un altında kaldı.
+
+**[Farkın yönü kaç kez değişti?](tests/ContactRefillStudy.cs)**
+
+[Hareketli dal karşılaştırmasını](#temas-anında-iki-hız) her ivme için 512 tahmin ve düzeltilmiş yaklaşma çiftiyle tekrarladık. Her yaklaşmanın sinir atımlarını, salım miktarlarını ve mekanik ısısını sabit tuttuk. Tablo, maliyetin hemen hesaba katıldığı duruma kıyasla hız düzeltmesinin etkisinin kaç kez tersine döndüğünü gösteriyor. Her iki farkın mutlak değerinin de J/kg veya mg/kg cinsinden 10⁻¹⁰’u aşmasını şart koştuk. Grafikte her seri için iki mutlak farktan küçüğünün en büyük olduğu örneği seçtik.
+
+| İvme | Toparlanma sırasındaki pay | En düşük rezerv | Metabolik enerji girişi | Depolanan ısı | Net su dengesi |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | %50 | 12 | 29 | 12 | 47 |
+| 4 m/s² | %100 | 17 | 62 | 15 | 101 |
+| 16 m/s² | %50 | 5 | 32 | 1 | 81 |
+| 16 m/s² | %100 | 12 | 63 | 4 | 165 |
+
+Maliyetin tamamını toparlanmaya yaydığımızda rezervdeki 29 yön değişiminin 27’sini bölge başına 256 yerine 64 noktada da gördük. Dört zaman kaydırmasının (0, 0,25, 0,50 ve 0,75 ms) tamamında aynı yönde süren **tek bir örnek çıkmadı**. Sonuç örnekleme anına duyarlı. Sinyallerin varış zamanlarından yapılan [bağımsız hesap](tests/ContactRefillChecks.cs) her zamanlama için 16.000 adımı denetledi.
+
+[Afrika grisi ölçümleri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su tüketimini gösteriyor. Dalla temas konusunda [Pasifik papağancıklarıyla yapılan çalışma](https://elifesciences.org/articles/46415) karşılaştırma sağlıyor. [Hipokampus nöronlarında](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) vezikül geri dönüşümünün enerji ihtiyacı, [beyincik sinapslarında](https://www.jneurosci.org/content/jneuro/18/16/6147.full.pdf) iletimin toparlanması incelendi. İki süreci birbirine bağlamak model varsayımı. Afrika grisinin ayağındaki süreleri ve enerji paylarını bilmiyoruz. Bu ayrı hesap uçuşa, kavramaya veya davranışa müdahale etmiyor.
+
 ## Temas anında iki hız
 
 İki hız değişiminin etkilerini ayrı hesaplayıp topladığımızda 250. milisaniyede **791 µJ/kg daha fazla** ısı depolanacağını öngördük. İki hızı birlikte güncellediğimizde ise **838 µJ/kg daha az** ısı depolandı. İki değişimin mutlak değerlerinden küçük olanı esas aldığımızda bu, 4 m/s² serisindeki en büyük yön değişimiydi. Temas zamanını dört farklı noktaya kaydırdığımızda da sürdü.

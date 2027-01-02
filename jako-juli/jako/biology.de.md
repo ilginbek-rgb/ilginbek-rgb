@@ -10,6 +10,33 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach der letzten Freisetzung
+
+Der **Zeitpunkt** des Energieverbrauchs an einer Synapse verändert die geschätzte Mindestreserve für dieselbe Landung. In Paar 10 sank sie nach Korrektur beider Geschwindigkeiten um 111 µJ/kg, wenn der Aufwand für die Freisetzung sofort anfiel. Verteilten wir ihn über die Erholung der Nervenendigungen, stieg sie um 90 µJ/kg. Als wir beide Anflüge um eine Viertelmillisekunde verschoben, verschwand die Umkehr.
+
+![Änderung der Mindestreserve nach Korrektur beider Geschwindigkeiten. Der Anteil während der Erholung steigt von 0 auf 100 Prozent. In den Beispielen 10 und 42 wechselt die Differenz von negativ zu positiv.](terminal-cost.svg)
+
+**[Wann der Aufwand anfällt](src/ContactTrace.cs)**
+
+Zwei Druckstellen und zwei Bahnen für Scherkräfte liefern 24 Endigungen. Jede [Endigung](src/ShearTrace.cs) erholt sich abhängig von ihren eigenen früheren Impulsen. Pro Millisekunde ergibt sich die wieder aufgefüllte Menge aus dem anfänglichen Fehlbestand plus neuer Freisetzung abzüglich des abschließenden Fehlbestands. Das Modell kann jetzt einen Anteil des Energieaufwands dieser Auffüllung zuordnen. Ein neuer Impuls kann die spätere Erholung beschleunigen. Die bereits vergangene Zeit im selben Intervall bleibt davon unberührt.
+
+Nach 250 ms unterscheiden wir zwischen noch ausstehender Arbeit an den Endigungen und bereits verbrauchter Energie aus der Reserve des Fußes. Nur die bereits verbrauchte Energie hat zur Wärme beigetragen. Die [Körperbilanz](src/HeatWaterBalance.cs) erfasst gemeinsam Sauerstoffverbrauch, gespeicherte Wärme und verzögerte Verdunstung. Bei 4 m/s² standen im Mittel noch 0,713 mJ/kg aus, wenn der gesamte Aufwand für die Freisetzung während der Erholung anfiel. Nach Einrechnung dieser Arbeit, der Wiederauffüllung der Reserve und der Verdunstung stimmten die drei Bilanzen über alle Zeitpläne bis auf 10⁻¹⁰ in J/kg und mg/kg überein.
+
+**[Wie oft das Vorzeichen wechselte](tests/ContactRefillStudy.cs)**
+
+Wir wiederholten den [Vergleich am bewegten Ast](#zwei-geschwindigkeiten-beim-ersten-kontakt) für je 512 Paare aus Prognose und korrigiertem Anflug. Die Impulse, Freisetzungsmengen und mechanischen Wärmebeiträge jedes Anflugs blieben gleich. Die Tabelle zählt, wie oft sich die Wirkung der Korrektur gegenüber der sofortigen Anrechnung umkehrte. Beide Beträge mussten 10⁻¹⁰ in J/kg oder mg/kg überschreiten. Die Grafik zeigt pro Serie die stärkste Umkehr der Mindestreserve, gemessen am kleineren der beiden absoluten Beträge.
+
+| Beschleunigung | Anteil während der Erholung | Mindestreserve | Stoffwechselenergie | Gespeicherte Wärme | Wasserbilanz |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 50 % | 12 | 29 | 12 | 47 |
+| 4 m/s² | 100 % | 17 | 62 | 15 | 101 |
+| 16 m/s² | 50 % | 5 | 32 | 1 | 81 |
+| 16 m/s² | 100 % | 12 | 63 | 4 | 165 |
+
+Bei vollständiger Verlagerung traten 27 der 29 Umkehrungen der Mindestreserve auch bei 64 statt 256 räumlichen Messpunkten je Stelle auf. **Keine** blieb bei allen vier Zeitverschiebungen (0, 0,25, 0,50 und 0,75 ms) in derselben Richtung erhalten. Der Abtastzeitpunkt beeinflusst den Vergleich. Eine [unabhängige Berechnung](tests/ContactRefillChecks.cs) aus den Ankunftszeiten prüfte 16.000 Schritte pro Zeitplan.
+
+[Messungen an Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) erfassen die tägliche Trinkmenge. [Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) liefern Vergleichsdaten zum Kontakt mit dem Ast. An [Hippocampusneuronen](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) wurde der Energiebedarf beim Vesikelrecycling untersucht, an [Kleinhirnsynapsen](https://www.jneurosci.org/content/jneuro/18/16/6147.full.pdf) die Erholung der Signalübertragung. Die Kopplung beider Vorgänge ist eine Modellannahme. Zeitverlauf und Energieanteile im Fuß eines Graupapageis sind unbekannt. Die getrennte Rechnung lässt Flug, Griff und Verhalten unverändert.
+
 ## Zwei Geschwindigkeiten beim ersten Kontakt
 
 Nach 250 ms ergab die Summe zweier einzeln berechneter Geschwindigkeitsänderungen **791 µJ/kg mehr** gespeicherte Wärme. Bei gemeinsamer Aktualisierung waren es **838 µJ/kg weniger**. Das war bei 4 m/s² die stärkste Umkehr, gemessen am kleineren Betrag der beiden Änderungen. Sie blieb bei allen vier zeitlichen Verschiebungen erhalten.

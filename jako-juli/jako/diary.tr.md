@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Çeyrek milisaniye
+
+[29 yapay karşılaştırmada](biology.tr.md#son-salımdan-sonra) sinir uçlarının enerjiyi ne zaman kullandığı, hangi yaklaşmanın daha fazla rezerv gerektirdiğini tersine çevirdi. Mekânsal çözünürlüğü değiştirince 27 örnekte bu sonuç korundu. Dört örnekleme zamanının tamamında ise hiçbiri aynı kalmadı. Tek bir ölçümden iniş hakkında çıkarım yaparken bu sınır önemli.
+
 ## 2 Ocak 2027 · Şeridin gizlediği parça
 
 [A ve C’de](research.tr.md#şeridin-arkasında) derinlik ölçümleri bile aynı. Sadece birinde tam bir kare var. Panel artık gizli şekli Jako’ya öğretmeden olası bir eşleşmeyi gösterebiliyor. Önceki 123 kaybın 94’ünde bu olasılık belirdi.

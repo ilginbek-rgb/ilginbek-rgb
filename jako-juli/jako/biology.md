@@ -10,6 +10,33 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the last release
+
+Changing **when** a synapse uses energy changed the estimated reserve needed for the same landing. In pair 10, correcting both entry speeds reduced the required reserve by 111 µJ/kg if all the release cost fell at arrival. When the cost followed terminal recovery, the correction increased it by 90 µJ/kg. Shifting both approaches by a quarter of a millisecond removed that reversal.
+
+![Change in minimum starting reserve after correcting the two speeds. The share charged during recovery rises from 0% to 100%. The differences go from negative to positive in examples 10 and 42.](terminal-cost.svg)
+
+**[What the timing changes](src/ContactTrace.cs)**
+
+Two pressure sites and two traction pathways supply 24 endings. Each [terminal](src/ShearTrace.cs) recovers according to its own earlier arrivals. In each millisecond, the amount restored equals the opening shortfall plus new release minus the closing shortfall. The model can now assign a fraction of the release cost to that restoration. A new arrival can accelerate subsequent recovery. It cannot change recovery earlier in the same interval.
+
+At 250 ms, work still due at the terminals and energy already drawn from the foot reserve are separate quantities. Only the latter has already contributed heat. The [body calculation](src/HeatWaterBalance.cs) tracks oxygen use, stored heat and delayed evaporation together. In the 4 m/s² series, assigning all release cost to recovery left an average of 0.713 mJ/kg of work still to come. Once that work, reserve replenishment and evaporation were included, all three totals agreed across the three schedules within 10⁻¹⁰ in J/kg and mg/kg.
+
+**[How often the comparison reversed](tests/ContactRefillStudy.cs)**
+
+We repeated [the moving branch comparison](#two-speeds-at-first-touch) with 512 forecast and revised pairs per acceleration. We kept the impulses, release weights and mechanical heat for each approach fixed. Counts show how often the revision changed sign compared with charging at arrival. Both magnitudes had to exceed 10⁻¹⁰ in J/kg or mg/kg. The figure selects the strongest reserve reversal in each series by the smaller absolute change on either side.
+
+| Acceleration | Cost during recovery | Minimum reserve | Metabolic input | Stored heat | Net water |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 50% | 12 | 29 | 12 | 47 |
+| 4 m/s² | 100% | 17 | 62 | 15 | 101 |
+| 16 m/s² | 50% | 5 | 32 | 1 | 81 |
+| 16 m/s² | 100% | 12 | 63 | 4 | 165 |
+
+At full deferral, 27 of 29 reserve reversals also appeared at 64 instead of 256 spatial samples per site. **None** appeared in the same direction at all four time offsets (0, 0.25, 0.50 and 0.75 ms). The comparison is sensitive to the sampling clock. [An independent reconstruction](tests/ContactRefillChecks.cs) from arrival times checked 16,000 steps per schedule.
+
+[African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) describe daily drinking. [Pacific parrotlets](https://elifesciences.org/articles/46415) provide the comparison for contact with a perch. [Hippocampal neurons](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) show an energy requirement for vesicle recycling. [Cerebellar recordings](https://www.jneurosci.org/content/jneuro/18/16/6147.full.pdf) address recovery of synaptic transmission. We link the two processes by assumption. Their timing and energy shares in the foot of an African grey remain unknown. This isolated comparison leaves flight, grip and behaviour unchanged.
+
 ## Two speeds at first touch
 
 At 250 ms, adding the effects of two speed changes predicted **791 µJ/kg more** stored heat. Updating the two speeds together gave **838 µJ/kg less**. This was the largest reversal at 4 m/s² when ranked by the smaller absolute change on either side. It survived all four shifts of the contact clock.

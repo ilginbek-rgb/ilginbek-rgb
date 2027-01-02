@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A quarter of a millisecond
+
+In [29 simulated pairs](biology.md#after-the-last-release), changing when the nerve endings used energy reversed which approach needed the larger reserve. In 27 pairs the reversal survived a change of spatial resolution. None survived all four sampling times. That timing sensitivity limits what we can infer about a landing.
+
 ## 2 January 2027 · What the strip hides
 
 In [A and C](research.md#behind-the-strip), even the depth readings agree. Only one scene contains a whole square. The panel can now show a possible match without teaching Jako the hidden shape. Of 123 earlier misses, 94 now carry that question mark.

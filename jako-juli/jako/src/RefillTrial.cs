@@ -74,7 +74,7 @@ namespace Tunek
                                 next.RelayPulses+=(int)(detached[i].Relayed-relayed);
                             }
                             return next;
-                        },(foot,weight)=>{
+                        },(tick,foot,weight)=>{
                             if(fraction==0||s.release==0)return weight;
                             double previous=foot==0?a:b,missing=0;
                             for(int j=0;j<count;j++)

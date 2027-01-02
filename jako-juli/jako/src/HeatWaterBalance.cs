@@ -1663,7 +1663,7 @@ namespace Tunek
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,Func<long,BodyFlux> intervalFlux,RespiratoryLag respiratory,
             double releaseJ,Func<long,int,PlantarAfferents.ReleaseWindow> read,
-            Func<int,double,double> releaseWork=null,RefillPower.Replay availablePower=null){
+            Func<long,int,double,double> releaseWork=null,RefillPower.Replay availablePower=null){
             if(prior!=null&&prior.HasPowerResponse||availablePower!=null&&(prior!=null||after!=0))
                 throw new ArgumentException("Expected a complete power replay from rest");
             Validate(baseline,"baseline");
@@ -1695,7 +1695,7 @@ namespace Tunek
                     // Combine simultaneous costs before checking inventory.
                     var pulses=read(i,foot);
                     var cost=SensoryCost(pulses,false,emit,arrival,releaseJ,relay,
-                        releaseLoad:releaseWork==null?(double?)null:releaseWork(foot,pulses.Sum));
+                        releaseLoad:releaseWork==null?(double?)null:releaseWork(i,foot,pulses.Sum));
                     if(!cost.HasValue)return null;
                     signals.Add(pulses);
                     if(cost.Value>0){lastDraw=i;fullAgain=null;}
@@ -1716,7 +1716,9 @@ namespace Tunek
                 current=current.ConvertOxygen(dt,flux,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            int? refill=availablePower==null?null:paired?
+            // A release charge following terminal recovery can draw power
+            // after the last signal. The quiet formula assumes no new draw.
+            int? refill=availablePower==null||(releaseWork!=null&&signals.ReleaseWeight>0)?null:paired?
                 availablePower.QuietBoth(debt[0],debt[1],each.RechargeW*dt*each.Efficiency,share):
                 availablePower.QuietTicks(debt[availablePower.Side],
                     (each.RechargeW*dt+each.Spare(dt,0,share))*each.Efficiency);

@@ -71,6 +71,7 @@ namespace Tunek
                 PlantarAfferents.Cell sensor;
                 PlantarAfferents.Synapse terminal;
                 double activity;
+                internal double Missing {get{return terminal.Deficit;}}
                 internal Ending(int ms):this(){terminal=new PlantarAfferents.Synapse(ms);}
                 internal double Step(double input,FootTransmission recovery,ref Traffic events,ref int mask,int bit){
                     bool fired=sensor.StepCurrent(input);
@@ -89,6 +90,9 @@ namespace Tunek
                 Ending middle,low,high;
                 PlantarAfferents.Cell relay;
                 readonly bool staggered;
+                internal double Missing(double spread){
+                    return spread==0&&!staggered?3*middle.Missing:low.Missing+middle.Missing+high.Missing;
+                }
                 internal Path(FibreDelays delays):this(){
                     low=new Ending(delays.Low);middle=new Ending(delays.Middle);high=new Ending(delays.High);
                     staggered=delays.Low!=delays.Middle||delays.High!=delays.Middle;
@@ -113,6 +117,9 @@ namespace Tunek
                 }
             }
             Path forward,back;
+            // Available immediately after recording the current millisecond.
+            // In units of a full release, across both polarities.
+            double MissingUnits {get{return (forward.Missing(spread)+back.Missing(spread))/PlantarAfferents.Use;}}
             const int Window=PlantarAfferents.WindowMs;
             readonly Traffic[] plus=new Traffic[Window],minus=new Traffic[Window];
             // Counts alone can conceal a swap between two terminals.
