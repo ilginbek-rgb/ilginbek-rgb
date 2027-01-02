@@ -930,6 +930,7 @@ namespace Tunek
         // exact window boundary. Capture here, before interpolation
         // advances beyond that tick and evicts the earliest responses.
         void CaptureRelays(GripForecast.Sample sample){
+            Array.Clear(sample.Profile,0,sample.Profile.Length);
             for(int foot=0;foot<2;foot++){
                 int rise=foot*Channels+1,fall=rise+1;
                 for(int digit=0;digit<Toes;digit++){
@@ -940,6 +941,8 @@ namespace Tunek
                         int slot=t*2*Channels;
                         int risePulse=(history[slot+rise]&mask)!=0?1:0;
                         int pulse=risePulse-((history[slot+fall]&mask)!=0?1:0);
+                        // Tonic relay, before the two change channels.
+                        if((history[slot+rise-1]&mask)!=0)GripPulseProfile.Add(sample.Profile,toe,t);
                         if(t<WindowMs/2)early+=pulse;
                         // Twice the signed distance from the window centre.
                         // Keep this exact even when the two counts cancel.

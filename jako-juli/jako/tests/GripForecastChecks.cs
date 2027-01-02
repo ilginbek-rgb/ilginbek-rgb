@@ -108,6 +108,10 @@ namespace Tunek
                         var a=rows[i];var b=other[i];
                         var ra=a.Relays.Value;var rb=b.Relays.Value;
                         var left=a.History.Value;var right=b.History.Value;
+                        if(left.Profile.Prior!=right.Profile.Prior||!NearToe(left.Profile.Weight,right.Profile.Weight)||
+                            !NearToe(left.Profile.Error,right.Profile.Error)||!NearToe(left.Profile.CountError,right.Profile.CountError)||
+                            !NearToe(left.Profile.FirstFoot,right.Profile.FirstFoot))
+                            throw new Exception("Tonic profile changed with delivery");
                         if(left.Prior!=right.Prior||!NearToe(left.Last,right.Last)||!NearToe(left.Previous,right.Previous)||
                             !NearToe(left.MeanError,right.MeanError)||!NearToe(left.TrendError,right.TrendError)||
                             !NearToe(left.FirstFoot,right.FirstFoot)||!NearToe(left.Error,right.Error))
@@ -183,7 +187,9 @@ namespace Tunek
             }
             var flat=new ForecastGrip();
             for(int t=0;t<=1600;t+=50)flat.Read(t,.5,8);
-            Check(blocked==10&&flat.Memory.Examples==0&&flat.Memory.RelayExamples==0&&
+            var quiet=flat.Memory.Latest.Value.History.Value;
+            Check(!quiet.Profile.Distinct&&quiet.Profile.Prior==0&&quiet.Profile.Error==quiet.Error&&
+                blocked==10&&flat.Memory.Examples==0&&flat.Memory.RelayExamples==0&&
                 flat.Memory.QuadraticExamples==0&&flat.Memory.OpposedExamples==0&&flat.Memory.OpposedTimeExamples==0&&flat.Memory.Latest.HasValue,
                 "Aynı andaki yük düzeltmesi, destek kaybı ve kesintiler bekleyen öğrenmeyi iptal ediyor, aynı tahminler kanıt eklemiyor");
         }
@@ -213,6 +219,9 @@ namespace Tunek
                 if(read(true)!=panel)throw new Exception("Repeated sample");
             }
             var h=score.History.Value;
+            Check(panel.Contains("Sürekli basınç sinyali")==(h.Profile.Distinct&&h.Profile.Prior>0)&&
+                !read(false).Contains("Sürekli basınç sinyali"),
+                "Sürekli basınç atımlarının zamanına bağlı hata yalnızca güncel tahminde gösteriliyor");
             Check(panel.Contains("Aynı tutuşta yük değişimi")==(h.Prior>0)&&!read(false).Contains("Aynı tutuşta yük değişimi"),
                 "Tutuş geçmişi ancak doğrulanmış ve güncel tahminle gösteriliyor");
             var timing=score.Relays.Value.OpposedTime;

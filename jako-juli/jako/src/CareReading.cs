@@ -619,6 +619,10 @@ namespace Tunek
                     if(h.Prior>0)line+=string.Format(Tr,
                         "\nAynı tutuşta yük değişimi · {0} önceki örnek · birleşik hata %{1:0.0}, sinyal tahmini %{2:0.0}",
                         h.Prior,100*h.Error,100*r.OpposedTime.Error);
+                    var p=h.Profile;
+                    if(p.Distinct&&p.Prior>0)line+=string.Format(Tr,
+                        "\nSürekli basınç sinyali · {0} önceki örnek · atım sayısıyla hata %{1:0.0}, zamanlamayla %{2:0.0}",
+                        p.Prior,100*p.CountError,100*p.Error);
                 }
                 var pair=r.Opposition;
                 if(pair.Distinct){

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı sayı, farklı ritim
+
+[Basınç atımlarının zamanlaması](biology.tr.md#bir-parmağın-altındaki-dört-atım) 45 yapay tutuşun 38’inde bir sonraki yük tahminini iyileştirdi. Dalın hareketi tahminden sonra değiştiğinde ise dört yolda da ilk ayağa düşen payı fazla tahmin etti. İki hata ölçüsünü de görünür tuttuk. Hareket kararlarına dokunmadık.
+
 ## 2 Ocak 2027 · Boşluğun ardında ne olabilir?
 
 İnce mavi bir şerit gri bir yüzeyin arkasında kayboluyor. [İki kenarı birlikte izlemek](research.tr.md#bir-şeridin-iki-ucu), ortası kapalı 384 görüntüde 168 ek olası eşleşme sağladı. Daha zor bir karşılaştırmada eğim değişince 24 yanlış olasılık daha çıktı. Tahminler ve görünmeyen pikseller belleğe yazılmadı.

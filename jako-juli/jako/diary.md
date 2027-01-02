@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same count, different rhythm
+
+[The timing of pressure impulses](biology.md#four-pulses-under-a-toe) improved the next load estimate in 38 of 45 simulated grips. A later change in branch motion exposed a weakness. The estimate overshot in all four paths. We kept both errors visible and left movement decisions alone.
+
 ## 2 January 2027 · What might be behind the gap?
 
 A narrow blue strip disappears behind a grey panel. [Following its two edges](research.md#two-ends-of-a-band) added 168 tentative matches in 384 centred views. A harder test exposed 24 extra false suggestions when the slope changed. Neither the guesses nor the hidden pixels entered the saved memory.

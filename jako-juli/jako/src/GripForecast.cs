@@ -14,6 +14,7 @@ namespace Tunek
             internal readonly double[] Pressure=new double[Pads],Fast=new double[Pads],Slow=new double[Pads];
             internal readonly int[] Balance=new int[GripRelay.Toes],Phase=new int[GripRelay.Toes];
             internal readonly int[] Moment=new int[GripRelay.Toes],Quadratic=new int[GripRelay.Toes];
+            internal readonly int[] Profile=new int[GripRelay.Toes*GripPulseProfile.Knots];
             internal readonly int[] Opposed=new int[GripRelay.Toes];
             internal readonly double[] OpposedTime=new double[GripRelay.Toes];
             internal long Tick;
@@ -151,7 +152,7 @@ namespace Tunek
             relayIssued=now-x.Delay-gripStart>=Period*PlantarAfferents.Step-SensoryTrace.TimeTolerance;
             if(relayIssued){
                 relays.Issue(x,issued,pending.HasValue?relayNext:relayLearned);
-                history.Issue(x.Pressure,relays.Estimate);
+                history.Issue(x.Pressure,relays.Estimate,x.Profile);
             }else history.Clear();
             for(int i=0;i<Pads;i++){
                 held[i]=x.Pressure[i];slow[i]=x.Slow[i]-held[i];fast[i]=x.Fast[i]-held[i];

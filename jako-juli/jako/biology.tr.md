@@ -10,6 +10,34 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir parmağın altındaki dört atım
+
+İki parmak da dört atım gönderdi. Atımların ortalama zamanı, zamana yayılışı ve çeyrek saniyenin her yarısına düşen sayısı aynıydı. Yine de atımların dizilişinden bir sonraki yükün hangi parmağa kayacağı anlaşılabilir mi?
+
+![A dizisindeki atımlar 20, 110, 170 ve 200. B dizisindekiler 50, 80, 140 ve 230. Kesikli çizgiler beş referans zamanını gösteriyor.](grip-pulse-profile.svg)
+
+[Kurgulanmış örnekte](tests/GripPulseProfileChecks.cs) 32 zaman aralığı boyunca bu iki dizinin ardından farklı yükler geldi. Sonra ayrımı iki ayak arasından her ayağın kendi parmakları arasına taşıdık. Yalnızca sayıyı kullanan ek hesabın hatası 10,00 puandı. Zamanlama eklenince hata **0,98** puana düştü. Bir sonraki denemede ilişki tersine dönünce aynı geçmiş hatayı **19,02** puana çıkardı. Temas kesilince bu bağlantı silindi.
+
+**Başka hangi koşullarda işe yaradı?** [Ayak geometrisi çalışmasında](tests/GripHistoryStudy.cs) atımları basınç üretti. Tabloda ilk tahmin dahil tüm tahminlerin ortalama hatası var. Hata, sekiz parmağın yük paylarındaki mutlak farklar toplamının yarısı ve birimi yüzde puan. İlk satırda 45 tutuş ve 1.305 tahmin, sonraki her satırda 32 tutuş ve 1.888 tahmin var. Son iki koşulu filtreyi seçtikten sonra yeni bir rastgele sayı dizisiyle ekledik.
+
+| Yük | Önceki tahmin | Atım sayısıyla | Zamanlamayla |
+|---|---:|---:|---:|
+| İlk salınımlar | 6,63 | 6,11 | 4,70 |
+| Farklı periyotlar | 2,99 | 2,48 | 2,12 |
+| Yarıda değişen periyot | 6,77 | 5,89 | 4,00 |
+| İki dalga | 7,74 | 7,62 | 7,10 |
+| Bağımsız örnekler | 12,28 | 12,39 | 12,40 |
+| Rastgele kayma | 6,68 | 6,80 | 6,78 |
+| Duran salınım | 3,45 | 3,02 | 2,71 |
+| Gürültülü dalga | 7,13 | 6,97 | 6,91 |
+| Ani faz değişimleri | 11,64 | 10,80 | 10,27 |
+
+Ani faz değişimlerinde zamanlama 32 tutuşun 30’unda önceki tahmini iyileştirdi. Rastgele kaymada 32 tutuşun 29’unda hata arttı. [Hareketli dalın dört ayrı yolunda](tests/GripHistoryBranch.cs) yollar ayrılmadan önce ilk ayağın beklenen payı %58,28’den **%59,22’ye** çıktı. Dört sonuç da bunun altında kaldı ve dört tahmin de kötüleşti. Atımları okumak enerji, ısı ve su hesabına giren verileri hiçbir milisaniyede değiştirmedi. Tahmin hesabının kendi metabolik maliyetine ilişkin ölçümümüz yok.
+
+**Tutuş sırasında ne değişiyor?** [Filtre](src/GripPulseProfile.cs) sürekli basınç kanalındaki her atımı en yakın iki kesikli çizgiye uzaklığına göre paylaştırıyor. Sekiz parmağın paylaştığı beş ağırlık sonraki hatalardan öğreniyor. Ağırlıklar eşit tutulduğunda yalnızca atım sayısının katkısını ölçüyoruz. Bilgi taşıyan her güncellemede önceki kanıtın %50’si korunuyor. Düzeltmenin ne kadar kullanılacağını öğrenen ikinci hesapta bu oran %95. [Panel](src/CareReading.cs) doğrulanmış hataları gösteriyor. İki tahmin de harekete komut vermiyor.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) eşleştirilmiş örneklere fikir verdi. [İnsan parmak ucunda sinyal zamanlaması](https://pubmed.ncbi.nlm.nih.gov/14730306/), [ördek gagasında dokunma reseptörleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) ve [sallanan tüneğe inen sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) başka türlerden karşılaştırmalar sunuyor. Beş zaman noktası ve öğrenme hızları model varsayımları. Çalışma ayrı kopyada yapıldı.
+
 ## Önce hangi ayaktaki yük azalıyor
 
 [Hareketli dal karşılaştırmasında](#yükteki-son-iki-değişim) yönlerden birinde hızlı temasın ardından 12 sinyal hâlâ yoldaydı. Yeni atım oluşmadığını varsayıp yoldaki sinyalleri ve aktarıcı hücrelerde süren etkinliği ekleyince hızlı temasın ek enerji gereksinimi 15,64’ten **42,23 mJ/kg** düzeyine çıktı. Ayaklardaki basınç azalırken alıcılar yeniden ateşleyebiliyor. O zaman farkın **işareti** bile değişebiliyor.

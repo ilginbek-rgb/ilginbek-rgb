@@ -17,13 +17,23 @@ namespace Tunek
         }
         static HistoryBranchResult HistoryBranch(bool slow,bool reverse,int copies){
             const int issue=3000,end=issue+250;
-            var g=new ForecastGrip();
+            var g=new ForecastGrip();var unobserved=new PlantarAfferents();
             var traffic=new[]{new Window[end],new Window[end]};
             double shift=0;
             for(int t=0;t<=end;t++){
                 shift=BranchShift(t,slow,reverse);
                 g.Read(t,.5+shift,copies);
-                if(t>0&&t%250==0)CentreBill(g,traffic,t,FootTransmission.ActivityRecovery);
+                unobserved.Observe(10+t/1000.0,g.Pads);
+                if(t>0&&t%250==0){
+                    CentreBill(g,traffic,t,FootTransmission.ActivityRecovery);
+                    for(int ms=t-249;ms<=t;ms++)for(int foot=0;foot<2;foot++){
+                        var check=new Window();
+                        for(int c=0;c<3;c++)
+                            check.Include(unobserved.FootTick(ms,foot,c,FootTransmission.ActivityRecovery));
+                        if(!check.Equals(traffic[foot][ms-1]))
+                            throw new Exception("Reading tonic pulses changed the energy inputs");
+                    }
+                }
             }
             if(g.Memory.Latest.Value.Tick!=issue)throw new Exception("Unconfirmed score escaped");
             g.Read(end+1,.5+shift,copies);
@@ -51,6 +61,12 @@ namespace Tunek
             foreach(bool slow in new[]{true,false})foreach(bool reverse in new[]{false,true}){
                 var r=HistoryBranch(slow,reverse,3);
                 var a=r.Trial;var b=reference.Trial;
+                var p=a.Profile;
+                if(!NearToe(p.FirstFoot,b.Profile.FirstFoot)||p.Weight!=b.Profile.Weight||p.Prior!=11||
+                    !NearToe(p.Error,Math.Abs(p.FirstFoot-.5-BranchShift(3250,slow,reverse))))
+                    throw new Exception("Branch outcome changed an earlier pulse estimate");
+                Console.WriteLine("    Profile branch slow {0} reversed {1} forecast {2:F9} error {3:F9} count {4:F9}",
+                    slow,reverse,p.FirstFoot,p.Error,p.CountError);
                 if(!NearToe(a.FirstFoot,b.FirstFoot)||!a.Weights.Equals(b.Weights)||
                     a.Last!=b.Last||a.Previous!=b.Previous)throw new Exception("A future speed changed the forecast");
                 if(slow&&!reverse&&r.Input!=reference.Input)throw new Exception("Repeated work");

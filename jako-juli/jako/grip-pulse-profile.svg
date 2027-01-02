@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="254" viewBox="0 0 968 254" role="img" aria-labelledby="title desc">
+  <title id="title">Two groups of four pulses</title>
+  <desc id="desc">The numbered ticks have the same mean and sum of squares. A uses 20, 110, 170 and 200. B uses 50, 80, 140 and 230. Dashed lines mark five reference times.</desc>
+  <rect width="968" height="254" rx="14" fill="#f3f7f6"/>
+  <g font-family="system-ui,sans-serif" font-size="18" text-anchor="middle" fill="#405866">
+    <g stroke="#b6c8ca" stroke-dasharray="4 5">
+      <path d="M100 18V212 M300 18V212 M500 18V212 M700 18V212 M900 18V212"/>
+    </g>
+    <g transform="translate(0 78)">
+      <text x="54" y="6" fill="#085a73" font-size="21" font-weight="700">A</text>
+      <path d="M100 0H900" stroke="#a8babd" stroke-width="2"/>
+      <g transform="translate(162.4 0)">
+        <path d="M0 0V-26" stroke="#085a73" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#085a73"/><text y="-42" fill="#085a73" font-weight="700">20</text>
+      </g>
+      <g transform="translate(450.4 0)">
+        <path d="M0 0V-26" stroke="#085a73" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#085a73"/><text y="-42" fill="#085a73" font-weight="700">110</text>
+      </g>
+      <g transform="translate(642.4 0)">
+        <path d="M0 0V-26" stroke="#085a73" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#085a73"/><text y="-42" fill="#085a73" font-weight="700">170</text>
+      </g>
+      <g transform="translate(738.4 0)">
+        <path d="M0 0V-26" stroke="#085a73" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#085a73"/><text y="-42" fill="#085a73" font-weight="700">200</text>
+      </g>
+    </g>
+    <g transform="translate(0 181)">
+      <text x="54" y="6" fill="#984017" font-size="21" font-weight="700">B</text>
+      <path d="M100 0H900" stroke="#a8babd" stroke-width="2"/>
+      <g transform="translate(258.4 0)">
+        <path d="M0 0V-26" stroke="#984017" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#984017"/><text y="-42" fill="#984017" font-weight="700">50</text>
+      </g>
+      <g transform="translate(354.4 0)">
+        <path d="M0 0V-26" stroke="#984017" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#984017"/><text y="-42" fill="#984017" font-weight="700">80</text>
+      </g>
+      <g transform="translate(546.4 0)">
+        <path d="M0 0V-26" stroke="#984017" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#984017"/><text y="-42" fill="#984017" font-weight="700">140</text>
+      </g>
+      <g transform="translate(834.4 0)">
+        <path d="M0 0V-26" stroke="#984017" stroke-width="4"/>
+        <circle cy="-26" r="6" fill="#984017"/><text y="-42" fill="#984017" font-weight="700">230</text>
+      </g>
+    </g>
+    <g font-size="16" transform="translate(0 233)">
+      <text x="100">0</text><text x="300">62.5</text><text x="500">125</text><text x="700">187.5</text><text x="900">250 ms</text>
+    </g>
+  </g>
+</svg>

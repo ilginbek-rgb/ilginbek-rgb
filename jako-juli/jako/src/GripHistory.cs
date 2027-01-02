@@ -11,10 +11,12 @@ namespace Tunek
             internal long Prior;
             internal double Last,Previous,FirstFoot,TrendError,MeanError,Error;
             internal GripForecast.Mixture Weights;
+            internal GripPulseProfile.Trial Profile;
         }
         readonly double[] current=new double[Toes],last=new double[Toes],previous=new double[Toes];
         readonly double[] mean=new double[Toes],trend=new double[Toes],baseline=new double[Toes];
         readonly double[] prediction=new double[Toes];
+        readonly GripPulseProfile profile=new GripPulseProfile();
         GripForecast.Fit changes,blend;
         Trial issued;
         int filled;
@@ -24,11 +26,11 @@ namespace Tunek
         // delivery, is local to this continuous support. If the boundary
         // is replaced, nothing from it can survive into the next grip.
         internal void Clear(){
-            filled=0;mass=0;
+            filled=0;mass=0;profile.Clear();
             changes=blend=default(GripForecast.Fit);
         }
 
-        internal void Issue(double[] pads,double[] estimate){
+        internal void Issue(double[] pads,double[] estimate,int[] pulses){
             issued=new Trial{Prior=changes.Examples,Weights=blend.Solve(preferBaseline:true)};
             changes.SolveChanges(out issued.Last,out issued.Previous);
             mass=GripForecast.Fit.Retain*mass+1;
@@ -51,10 +53,12 @@ namespace Tunek
                 prediction[i]=w.Hold*baseline[i]+w.Fast*trend[i]+w.Slow*mean[i];
                 if(i<Toes/2)issued.FirstFoot+=prediction[i];
             }
+            profile.Issue(pulses,prediction);
         }
 
         internal Trial Score(double[] pads){
             var t=issued;
+            t.Profile=profile.Score(pads);
             var step=new GripForecast.Fit();var compared=new GripForecast.Fit();
             for(int i=0;i<Toes;i++){
                 double y=GripRelay.Share(pads,i);

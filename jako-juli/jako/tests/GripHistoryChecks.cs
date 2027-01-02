@@ -27,7 +27,7 @@ namespace Tunek
             inputs.Add(HistoryShares(rng));
             for(int n=0;n<120;n++){
                 var current=inputs[n];var baseline=HistoryShares(rng);
-                model.Issue(HistoryPads(current),baseline);
+                model.Issue(HistoryPads(current),baseline,new int[8*GripPulseProfile.Knots]);
                 var next=n%19<4?current:HistoryShares(rng);
                 var t=model.Score(HistoryPads(next));
                 double a=.01,b=0,c=.01,d=0,e=0;
@@ -104,12 +104,14 @@ namespace Tunek
                     if(score.HasValue&&score.Value.History.HasValue){first=score.Value.History;break;}
                 }
                 if(!first.HasValue||first.Value.Prior!=0||first.Value.Weights.Hold!=1||
+                    first.Value.Profile.Prior!=0||first.Value.Profile.Weight!=0||
                     first.Value.Last!=0||first.Value.Previous!=0)throw new Exception("Carried a grip across a break "+mode);
             }
             Check(true,"Saat sıfırlaması, aynı anda düzeltme, destek kaybı ve oturum temizliği sonrası eski yük değişimleri yeni tutuşa taşınmıyor");
         }
 
         static void GripHistoryChecks(){
+            ProfileChecks();
             HistoryFitChecks();
             HistoryResetChecks();
             HistoryBranchChecks();

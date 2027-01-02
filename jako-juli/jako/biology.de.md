@@ -10,6 +10,34 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Vier Impulse unter einer Zehe
+
+Beide Zehen meldeten vier Impulse. Der mittlere Zeitpunkt, die Streuung und die Anzahl in jeder Hälfte der Viertelsekunde waren gleich. Verrät der zeitliche Verlauf trotzdem, welche Zehe als Nächstes mehr Last trägt?
+
+![A meldet Impulse bei 20, 110, 170 und 200. B bei 50, 80, 140 und 230. Gestrichelte Linien markieren fünf Bezugszeiten.](grip-pulse-profile.svg)
+
+Im [konstruierten Beispiel](tests/GripPulseProfileChecks.cs) folgten auf zwei Muster über 32 Zeitfenster unterschiedliche Lasten. Dann verlagerten wir den Unterschied von den beiden Füßen auf Zehen innerhalb jedes Fußes. Der Fehler sank von 10,00 Punkten bei reiner Zählung auf **0,98** mit Zeitangaben. Als sich der Zusammenhang im nächsten Versuch umkehrte, stieg er auf **19,02**. Eine Unterbrechung des Kontakts löschte die Zuordnung.
+
+**Wo gelang die Übertragung?** Im [Versuch mit der Fußgeometrie](tests/GripHistoryStudy.cs) erzeugt der Druck die Impulse. Die Tabelle zeigt den mittleren Fehler aller Vorhersagen ab der ersten. Er entspricht der halben Summe der absoluten Abweichungen aller acht Lastanteile in Prozentpunkten. Die erste Zeile umfasst 45 Griffe und 1.305 Vorhersagen, jede weitere 32 Griffe und 1.888 Vorhersagen. Die letzten beiden Bedingungen kamen nach der Filterwahl mit einem neuen Zufallsstartwert hinzu.
+
+| Last | Bisherige Vorhersage | Mit Impulszahl | Mit Zeitverlauf |
+|---|---:|---:|---:|
+| Ursprüngliche Schwingungen | 6,63 | 6,11 | 4,70 |
+| Andere Perioden | 2,99 | 2,48 | 2,12 |
+| Periodenwechsel zur Hälfte | 6,77 | 5,89 | 4,00 |
+| Zwei Wellen | 7,74 | 7,62 | 7,10 |
+| Unabhängige Werte | 12,28 | 12,39 | 12,40 |
+| Zufällige Drift | 6,68 | 6,80 | 6,78 |
+| Schwingung endet | 3,45 | 3,02 | 2,71 |
+| Welle mit Rauschen | 7,13 | 6,97 | 6,91 |
+| Plötzliche Phasenwechsel | 11,64 | 10,80 | 10,27 |
+
+Bei Phasenwechseln verbesserte der Zeitverlauf 30 von 32 Griffen gegenüber der bisherigen Vorhersage. Bei zufälliger Drift verschlechterte er 29 von 32. Auf den [vier Bahnen des bewegten Astes](tests/GripHistoryBranch.cs) lag die Prognose für den ersten Fuß vor der Aufteilung bei **59,22 %** statt 58,28 %. Das lag über allen vier Ergebnissen und erhöhte jeden Fehler. Die Eingaben für Energie, Wärme und Wasser blieben beim Auslesen in jeder Millisekunde gleich. Für die Berechnung der Vorhersage selbst fehlt ein gemessener Stoffwechselaufwand.
+
+**Was ändert sich während des Griffs?** Der [Filter](src/GripPulseProfile.cs) verteilt jeden Impuls des anhaltenden Drucksignals anteilig auf die beiden nächsten gestrichelten Linien. Fünf gemeinsame Gewichte für alle Zehen lernen aus späteren Fehlern. Gleiche Gewichte ergeben den Vergleich nach Anzahl. Pro aussagekräftigem Schritt bleiben 50 % der früheren Evidenz erhalten. Eine zweite Schätzung behält 95 % und lernt die Stärke der Korrektur. Die [Anzeige](src/CareReading.cs) meldet bestätigte Fehler. Beide Schätzungen bleiben ohne Einfluss auf die Bewegung.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben die Idee für die aufeinander abgestimmten Beispiele. Studien an [menschlichen Fingerkuppen](https://pubmed.ncbi.nlm.nih.gov/14730306/), [Tastrezeptoren im Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/) und [Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) liefern Vergleichsdaten anderer Arten. Die fünf Zeitpunkte und Lernraten sind Modellannahmen. Die Prüfungen liefen in einer getrennten Kopie.
+
 ## Welcher Fuß wird zuerst entlastet
 
 Beim [Vergleich am bewegten Ast](#zwei-laständerungen) waren in einer Richtung nach dem schnelleren Kontakt noch zwölf Impulse unterwegs. Mit den ausstehenden Ankünften und der verbleibenden Relaisaktivität stieg der zusätzliche Energiebedarf dieser Variante von 15,64 auf **42,23 mJ/kg**, sofern keine neuen Impulse entstehen. Beim Entlasten können die Rezeptoren erneut feuern. Dann kann sogar das **Vorzeichen** des Unterschieds wechseln.

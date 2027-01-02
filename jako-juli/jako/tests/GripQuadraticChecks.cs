@@ -7,15 +7,15 @@ namespace Tunek
     {
         // Recreate both weighted least squares problems from the individual
         // toe rows. Givens rotations never build the model's normal matrix.
-        static double[] ToeTimeQr(List<double[][]> history,int columns){
+        static double[] ToeTimeQr(List<double[][]> history,int columns,double retain=.95){
             var triangle=new double[columns,columns+1];
             for(int i=0;i<columns;i++)triangle[i,i]=1;
             var v=new double[columns+1];
             for(int at=0;at<history.Count;at++){
-                double w=Math.Pow(.95,.5*(history.Count-1-at));
+                double w=Math.Pow(retain,.5*(history.Count-1-at));
                 foreach(var row in history[at]){
                     for(int i=0;i<columns;i++)v[i]=w*row[i];
-                    v[columns]=w*row[3];
+                    v[columns]=w*row[row.Length-1];
                     for(int i=0;i<columns;i++){
                         double a=triangle[i,i],b=v[i],norm=Math.Sqrt(a*a+b*b);
                         for(int j=i;j<=columns;j++){
