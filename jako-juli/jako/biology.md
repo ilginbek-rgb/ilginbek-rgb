@@ -10,6 +10,31 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Three fibres with the same mean delay
+
+The foot slid the same way twice. The timing signal changed direction. In **41 of 71 reversals** with delays of 4, 2 and 3 ms, even the total energy bill stayed the same. Counting spikes or measuring the total cost would miss these changes.
+
+**[What changed](src/ShearTrace.cs).** Three endings with sensitivities 12, 24 and 36 can now have different [conduction times](src/PlantarAfferents.cs). Each keeps its own queue and release history. Both sites and both polarities use the same assignment. The normal observation path retains 3 ms throughout. Only the detached comparison varies these times.
+
+**[Moving branch](tests/FibreDelayStudy.cs).** We froze the [previously learned gain](tests/SiteGainStudy.cs) in each of 16 runs. Each row repeats the same 1,024 slides and 1,024 rolling contacts without slip on a 1.35 mm pattern. We read the order of relay spikes at 250 ms. Aligned and opposite refer to sliding. The remaining cases have zero score. Reversals count changes from one nonzero sign to the other relative to 3 / 3 / 3. Either sign counts in the rolling control. Peak is the mean minimum local energy reserve needed for a slide.
+
+| Delay by sensitivity (ms) | Aligned | Opposite | Reversals | Unchanged cost among reversals | Signal without slip | Peak (mJ/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 / 3 / 3 | 476 | 231 | 0 | 0 | 249 | 3.552 |
+| 4 / 4 / 4 | 476 | 231 | 0 | 0 | 249 | 3.371 |
+| 2 / 3 / 4 | 519 | 261 | 47 | 38 | 252 | 3.610 |
+| 2 / 4 / 3 | 509 | 201 | 32 | 28 | 222 | 3.470 |
+| 3 / 2 / 4 | 478 | 227 | 27 | 16 | 277 | 3.563 |
+| 3 / 4 / 2 | 461 | 213 | 52 | 22 | 193 | 3.489 |
+| 4 / 2 / 3 | 453 | 331 | 71 | 41 | 252 | 3.635 |
+| 4 / 3 / 2 | 443 | 268 | 62 | 33 | 222 | 3.550 |
+
+**When the energy is needed.** Delaying all three fibres by 1 ms preserved every final sign. Aligned signals before separation fell from 249 to 184. Emission costs stayed at their original times while arrival costs moved. In 888 slides the required reserve fell, in 35 it rose. We independently summed every interval between draws, allowing replenishment only on intervening ticks. After refill and evaporation, both uniform layouts averaged 10.740 mJ/kg of extra input, 6.713 mJ/kg of stored heat and 671 ng/kg of net water loss. The model charges by event and released amount. It assigns no cost to axon length.
+
+**Changes after the forecast.** For 2 / 3 / 4 the final sign changed in 22 approaches including transitions through zero. In four, changing only entry speed sufficed and changing only contact time did not. The reverse held in eleven. Either change alone shifted the sign in five. Two required both together. In three further approaches combining the changes hid a difference seen separately. These comparisons leave the flight path and grip untouched.
+
+[Independent histories](tests/FibreDelayChecks.cs) reproduced 72,000 channel steps. [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated changing conditions. [Pacific parrotlet landings](https://elifesciences.org/articles/46415), [chicken ankle afferents](https://pubmed.ncbi.nlm.nih.gov/1436491/), [synaptic energy use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide separate comparisons. The delays, their assignment to sensitivity and the costs are simulation assumptions. We have no calibration for African grey toes.
+
 ## When a quieter relay hides an error
 
 An apparently better result on the [rolling branch](#which-part-of-the-toe-fired-first) had a cost. With three equally sensitive endings, 5,712 contacts showed an order signal despite zero slip. Spreading their sensitivities cut that to 432. In all **6,912** remaining rolling contacts, at least one of the two sites sent no relay pulse at all.

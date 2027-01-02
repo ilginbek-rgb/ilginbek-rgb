@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Millisekunde später
+
+Jede simulierte Sinnesfaser leitete ihren Impuls eine Millisekunde später weiter. Das endgültige Richtungssignal und der gesamte Energiebedarf blieben bei allen 1.024 Gleitkontakten gleich. Die nötige Reserve für den Augenblick der höchsten Belastung änderte sich in [923 Fällen](biology.de.md#drei-fasern-mit-gleicher-mittlerer-laufzeit). Die Rechnung am bewegten Ast läuft getrennt von Jakos Flug.
+
 ## 2. Januar 2027 · Die erste lange Pause
 
 Nach 96 Sekunden tauchte das vertraute Wort an neuer Stelle auf. In [48 simulierten Umkehrungen](research.de.md#nach-einer-längeren-pause) machte der Beobachter anfangs weniger Fehler, wenn er einen Bruch im bisherigen Zusammenhang zuließ. Die Kontrolle zeigte, warum. Ohne die übertragene Prognose sank der Fehler nach einer Umkehr weiter. Bei stabilem Zusammenhang stieg er. Jako musste auf nichts reagieren.

@@ -19,16 +19,18 @@ namespace Tunek
             }
             return fired;
         }
-        static Traffic[] PopulationReference(double[] current,double gain,double spread,bool weighted){
+        static Traffic[] PopulationReference(double[] current,double gain,double spread,bool weighted,int[] delays=null){
             int ticks=current.Length;
             var expected=new Traffic[ticks];
             var drive=new double[ticks];
+            int fibre=0;
             foreach(double scale in new[]{1-spread,1.0,1+spread}){
+                int delay=delays==null?3:delays[fibre++];
                 var fired=PopulationPulses(current,gain*scale);
                 var release=new double[ticks];
                 for(int t=0;t<ticks;t++){
                     if(fired[t])expected[t].Emitted++;
-                    if(t<3||!fired[t-3])continue;
+                    if(t<delay||!fired[t-delay])continue;
                     expected[t].Arrivals++;
                     // Every past release removed one quarter of that
                     // amount from this ending alone. Recover each loss

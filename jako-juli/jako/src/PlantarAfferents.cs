@@ -72,8 +72,7 @@ namespace Tunek
         static readonly double Leak=1-Math.Exp(-Step/MembraneSeconds);
         internal static readonly double Retain=Math.Exp(-Step/.012);
 
-        // Voltage in threshold units. The last three bits of each axon
-        // carry pending pulses. Delay and reset are measured in ms.
+        // Voltage in threshold units. Delay and reset are measured in ms.
         internal struct Cell
         {
             internal double Voltage;
@@ -101,6 +100,15 @@ namespace Tunek
             internal double Conductance,WeightedConductance;
             double deficit;
             int pending;
+            // A zero-initialized terminal always uses DelayMs. Only the
+            // isolated shear comparison constructs alternative axons.
+            // The queue length cannot change with an impulse in transit.
+            readonly int offset;
+            internal Synapse(int delayMs):this(){
+                // Bit delayMs is the arrival bit, below the sign bit.
+                if(delayMs<1||delayMs>30)throw new ArgumentOutOfRangeException("delayMs");
+                offset=delayMs-DelayMs;
+            }
             internal double Deficit {get{return deficit;}}
             internal double Advance(bool pulse){
                 return Advance(pulse,Unrecovered);
@@ -120,8 +128,9 @@ namespace Tunek
             }
             double Advance(bool pulse,double remaining){
                 pending=(pending<<1)|(pulse?1:0);
-                int arrived=pending>>DelayMs;
-                pending&=(1<<DelayMs)-1;
+                int delay=DelayMs+offset;
+                int arrived=pending>>delay;
+                pending&=(1<<delay)-1;
                 Conductance=Conductance*Retain+arrived;
                 deficit*=remaining;
                 double weight=arrived*(1-deficit);

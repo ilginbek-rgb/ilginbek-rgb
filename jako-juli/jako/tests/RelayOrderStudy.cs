@@ -9,9 +9,9 @@ namespace Tunek
         // Only the test geometry knows the order in which the material
         // is moving. Both sites cover 0.25 mm, centres 0.25 mm apart.
         static Shear SiteRecord(Impact m,double start,double cycles,double pitch,double[] input=null,
-            double spread=0,double relayGain=1){
+            double spread=0,double relayGain=1,Shear.FibreDelays? delays=null){
             var band=new Shear.Bands(m,40,pitch,.00025,cycles-Math.Floor(cycles),.6);
-            var trace=new Shear(true,24,true,spread,relayGain);
+            var trace=new Shear(true,24,true,spread,relayGain,delays);
             for(int t=0;t<250;t++){
                 double signed=trace.ObserveBands(band,(t-start)*.001);
                 if(input!=null)input[t]=signed;
@@ -58,9 +58,13 @@ namespace Tunek
         }
 
         static double PairCost(Shear a,Shear b,HeatWaterBalance.FootBalance quiet){
+            HeatWaterBalance.FootBalance bill;
+            return PairCost(a,b,quiet,out bill);
+        }
+        static double PairCost(Shear a,Shear b,HeatWaterBalance.FootBalance quiet,out HeatWaterBalance.FootBalance bill){
             var flux=SensoryFlux();flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
-            var bill=a.Balance(0,flux,.5,4,.5,ReserveUnit,ReserveUnit,.5*ReserveUnit,
+            bill=a.Balance(0,flux,.5,4,.5,ReserveUnit,ReserveUnit,.5*ReserveUnit,
                 shearSupply,shearLag,ReserveUnit,b);
             var tail=HeatWaterBalance.OutstandingCost.From(bill.LeftDebtJ,bill.PendingBreathMg,
                 shearSupply,shearLag,4,.5,2).Value;

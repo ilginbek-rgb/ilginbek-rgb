@@ -3453,6 +3453,7 @@ namespace Tunek
             BandStudy();
             RelayOrderChecks();
             SiteDiversityChecks();
+            FibreDelayChecks();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

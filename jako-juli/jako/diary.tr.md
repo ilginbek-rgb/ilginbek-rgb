@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir milisaniye sonra
+
+Simülasyondaki her duyu lifinin iletim süresini bir milisaniye uzattık. 1.024 kayma temasının tamamında son yön sinyali ve toplam enerji gideri aynı kaldı. En yoğun anda gereken rezerv ise [923 temasta](biology.tr.md#ortalama-iletim-süresi-aynı-olan-üç-lif) değişti. Hareketli dal hesabını Jako’nun uçuşundan ayrı yürüttük.
+
 ## 2 Ocak 2027 · İlk uzun sessizlik
 
 96 saniye sonra aynı sözcük bu kez ikinci sırada duyuldu. [Bağın tersine döndüğü 48 yapay dizide](research.tr.md#daha-uzun-bir-aradan-sonra) gözlemci eski ilişkinin değişmiş olabileceğini hesaba katınca başlangıçta daha az yanıldı. Aktarım seçeneğini kaldırınca hata biraz daha düştü. Bağ korunduğunda ise bu seçeneği kaldırmak hatayı artırdı. Canlı Jako’ya uyaran vermedik.

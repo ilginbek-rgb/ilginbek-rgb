@@ -10,6 +10,31 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Drei Fasern mit gleicher mittlerer Laufzeit
+
+Der Fuß glitt zweimal in dieselbe Richtung. Das Zeitsignal wechselte das Vorzeichen. Bei Laufzeiten von 4, 2 und 3 ms blieb in **41 von 71 Umkehrungen** sogar der gesamte Energiebedarf gleich. Allein an der Impulszahl oder den Gesamtkosten wären diese Wechsel nicht zu erkennen.
+
+**[Was sich ändert](src/ShearTrace.cs).** Drei Nervenendigungen mit den Empfindlichkeiten 12, 24 und 36 können jetzt unterschiedliche [Leitungszeiten](src/PlantarAfferents.cs) haben. Jede hat eine eigene Warteschlange und Freisetzungsgeschichte. Für beide Messstellen und beide Polaritäten gilt dieselbe Zuordnung. Der normale Beobachtungspfad behält durchgehend 3 ms. Nur die getrennte Rechnung variiert die Laufzeiten.
+
+**[Bewegter Ast](tests/FibreDelayStudy.cs).** In 16 Durchläufen hielten wir die [zuvor gelernte Verstärkung](tests/SiteGainStudy.cs) jeweils konstant. Jede Zeile wiederholt dieselben 1.024 Gleitkontakte und 1.024 Rollkontakte ohne Gleiten auf einem Muster mit 1,35 mm Periode. Wir bestimmten die Reihenfolge der Relaisimpulse nach 250 ms. Passend und entgegengesetzt beziehen sich auf die Gleitrichtung. Der Rest ergab null. Umkehrungen zählen nur Wechsel zwischen zwei entgegengesetzten Vorzeichen gegenüber 3 / 3 / 3. Beim Rollen zählt jedes von null verschiedene Signal. Die Spitze bezeichnet den Mittelwert der jeweils kleinsten nötigen lokalen Energiereserve beim Gleiten.
+
+| Laufzeiten nach Empfindlichkeit (ms) | Passend | Entgegengesetzt | Umkehrungen | Davon kostengleich | Signal ohne Gleiten | Spitze (mJ/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 / 3 / 3 | 476 | 231 | 0 | 0 | 249 | 3,552 |
+| 4 / 4 / 4 | 476 | 231 | 0 | 0 | 249 | 3,371 |
+| 2 / 3 / 4 | 519 | 261 | 47 | 38 | 252 | 3,610 |
+| 2 / 4 / 3 | 509 | 201 | 32 | 28 | 222 | 3,470 |
+| 3 / 2 / 4 | 478 | 227 | 27 | 16 | 277 | 3,563 |
+| 3 / 4 / 2 | 461 | 213 | 52 | 22 | 193 | 3,489 |
+| 4 / 2 / 3 | 453 | 331 | 71 | 41 | 252 | 3,635 |
+| 4 / 3 / 2 | 443 | 268 | 62 | 33 | 222 | 3,550 |
+
+**Wann die Energie gebraucht wird.** Mit 1 ms mehr für alle drei Fasern blieb jedes endgültige Vorzeichen erhalten. Vor Kontaktende sank die Zahl passender Signale von 249 auf 184. Die Kosten der Aussendung fielen weiter zur selben Zeit an, die der Ankunft später. Bei 888 Gleitkontakten sank die nötige Reserve, bei 35 stieg sie. Zur Gegenprobe summierten wir alle Intervalle zwischen Entnahmen und ließen Nachschub nur in den Zwischenschritten zu. Nach Auffüllung und Verdunstung ergaben beide einheitlichen Varianten im Mittel 10,740 mJ/kg zusätzliche Energiezufuhr, 6,713 mJ/kg gespeicherte Wärme und 671 ng/kg Netto-Wasserverlust. Das Modell berechnet Kosten für Ereignisse und Freisetzungsmenge. Die Axonlänge geht nicht in die Kosten ein.
+
+**Nach der Prognose.** Bei 2 / 3 / 4 änderte sich das endgültige Vorzeichen in 22 Anflügen einschließlich der Wechsel zu oder von null. In vier Fällen genügte allein die geänderte Auftreffgeschwindigkeit, in elf allein der geänderte Kontaktzeitpunkt. In fünf Fällen reichte jede Änderung für sich. Zwei brauchten beide zusammen. In drei weiteren Anflügen verdeckte die Kombination einen einzeln sichtbaren Unterschied. Flugbahn und Griff bleiben unberührt.
+
+[Unabhängige Berechnungen](tests/FibreDelayChecks.cs) bestätigten 72.000 Kanalschritte. [Alex übertrug Größenurteile auf neue Situationen](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das regte den Wechsel der Bedingungen an. [Landungen von Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415), [Gelenkafferenzen beim Huhn](https://pubmed.ncbi.nlm.nih.gov/1436491/), [Energiebedarf von Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung australischer Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern getrennte Vergleiche. Laufzeiten, Zuordnung zur Empfindlichkeit und Kosten sind Modellannahmen ohne Kalibrierung für die Zehen von Graupapageien.
+
 ## Wenn ein stilles Relais einen Fehler verdeckt
 
 Beim [rollenden Ast](#welche-stelle-der-zehe-zuerst-feuerte) sah das Ergebnis zunächst besser aus. Mit drei gleich empfindlichen Endigungen ergaben 5.712 Kontakte ohne Gleiten ein Richtungssignal. Bei breiter Streuung waren es nur 432. Bei allen **6.912** übrigen Rollkontakten blieb jedoch das Relais an mindestens einer der beiden Stellen stumm.

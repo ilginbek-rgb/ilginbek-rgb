@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · One millisecond later
+
+We delayed each simulated sensory fibre by one millisecond. The final direction signal and total energy stayed the same in all 1,024 sliding contacts. The reserve needed to cover the busiest moment changed in [923 of them](biology.md#three-fibres-with-the-same-mean-delay). The moving branch calculation runs separately from Jako’s flight.
+
 ## 2 January 2027 · The first long silence
 
 After 96 seconds the same word returned in a new position. In [48 simulated reversals](research.md#after-a-longer-pause) the observer made fewer early errors when it allowed for a broken association. The strongest clue came from the control. Removing the transferred prediction helped after a reversal but cost accuracy when the association lasted. No response was requested from Jako.

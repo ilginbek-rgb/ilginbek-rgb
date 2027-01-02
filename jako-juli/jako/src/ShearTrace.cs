@@ -19,12 +19,22 @@ namespace Tunek
             readonly double gain,spread,relayGain;
             double strain;
             internal int Ticks {get;private set;}
-            internal ShearTrace(bool rate,double gain,bool recovery=false,double spread=0,double relayGain=1){
+            // Ordered by sensitivity. Both polarities at this site use
+            // the same layout but never share axons or release pools.
+            internal struct FibreDelays {
+                internal readonly int Low,Middle,High;
+                internal FibreDelays(int low,int middle,int high){
+                    Low=low;Middle=middle;High=high;
+                }
+            }
+            internal ShearTrace(bool rate,double gain,bool recovery=false,double spread=0,double relayGain=1,
+                FibreDelays? delays=null){
                 if(!(spread>=0&&spread<1))throw new ArgumentOutOfRangeException("spread");
                 if(!(relayGain>=.5&&relayGain<=2))throw new ArgumentOutOfRangeException("relayGain");
                 Validate(gain,"gain");Finite(2*gain*(1+spread));
                 this.spread=spread;this.relayGain=relayGain;
                 this.rate=rate;this.gain=gain;this.recovery=recovery;
+                if(delays.HasValue)forward=back=new Path(delays.Value);
             }
 
             // For a held u and initial x, s(t)=u+(x-u)exp(-t/T).
@@ -54,6 +64,7 @@ namespace Tunek
             struct Ending {
                 PlantarAfferents.Cell sensor;
                 PlantarAfferents.Synapse terminal;
+                internal Ending(int ms):this(){terminal=new PlantarAfferents.Synapse(ms);}
                 internal double Step(double input,bool recovery,ref Traffic events){
                     bool fired=sensor.StepCurrent(input);
                     double release=terminal.Advance(fired);
@@ -66,16 +77,21 @@ namespace Tunek
             struct Path {
                 Ending middle,low,high;
                 PlantarAfferents.Cell relay;
+                readonly bool staggered;
+                internal Path(FibreDelays delays):this(){
+                    low=new Ending(delays.Low);middle=new Ending(delays.Middle);high=new Ending(delays.High);
+                    staggered=delays.Low!=delays.Middle||delays.High!=delays.Middle;
+                }
                 internal Traffic Step(double input,bool recovery,double spread,double outputGain){
                     var events=new Traffic();
                     double drive=middle.Step(input,recovery,ref events);
-                    if(spread==0){
+                    if(spread==0&&!staggered){
                         // Identical states remain synchronous. Preserve
                         // the original single calculation and triple cost.
                         drive*=3;
                         events.Emitted*=3;events.Arrivals*=3;events.Sum*=3;
                     }else{
-                        // Three sensitivities, unchanged total input.
+                        // Three independent paths, unchanged total input.
                         drive+=low.Step(input*(1-spread),recovery,ref events);
                         drive+=high.Step(input*(1+spread),recovery,ref events);
                     }

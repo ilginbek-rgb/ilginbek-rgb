@@ -10,6 +10,31 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ortalama iletim süresi aynı olan üç lif
+
+Ayak iki kez aynı yönde kaydı. Sinyallerin zaman sırası tersine döndü. İletim süreleri 4, 2 ve 3 ms olduğunda **71 tersine dönüşün 41’inde** toplam enerji gideri de aynı kaldı. Yalnızca darbe sayısına veya toplam gidere baksaydık bu değişimleri kaçıracaktık.
+
+**[Ne değişti](src/ShearTrace.cs)** — Duyarlılıkları 12, 24 ve 36 olan üç sinir ucuna farklı [iletim süreleri](src/PlantarAfferents.cs) atanabiliyor. Her uç kendi iletim kuyruğunu ve salım geçmişini tutuyor. Her iki ölçüm noktasında ve her iki sinyal yönünde aynı dağılım kullanılıyor. Normal gözlem yolunda süre 3 ms olarak kaldı. Süreleri yalnızca ayrı hesapta değiştirdik.
+
+**[Hareketli dal](tests/FibreDelayStudy.cs)** — 16 dizinin her birinde [önceden öğrenilen kazancı](tests/SiteGainStudy.cs) sabit tuttuk. Her satırda 1,35 mm aralıklarla tekrarlayan yüzey deseni üzerinde aynı 1.024 kayma ve 1.024 kaymasız yuvarlanma temasını kullandık. Aktarım hücrelerinin darbe sırasını 250 ms sonunda okuduk. İlk iki sayı kayma yönüyle uyumu, kalanlar sıfır puanı gösteriyor. İşaret değişimi yalnızca 3 / 3 / 3 düzenine göre artıdan eksiye veya eksiden artıya geçişleri sayıyor. Kaymasız kontrolde her iki yönü de saydık. Tepe sütunu her kaymada gereken en düşük yerel enerji rezervinin ortalamasını veriyor.
+
+| Duyarlılığa göre süreler (ms) | Aynı yön | Ters yön | İşaret değişimi | Bunlardan gideri aynı kalan | Kayma yokken sinyal | Tepe (mJ/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 / 3 / 3 | 476 | 231 | 0 | 0 | 249 | 3,552 |
+| 4 / 4 / 4 | 476 | 231 | 0 | 0 | 249 | 3,371 |
+| 2 / 3 / 4 | 519 | 261 | 47 | 38 | 252 | 3,610 |
+| 2 / 4 / 3 | 509 | 201 | 32 | 28 | 222 | 3,470 |
+| 3 / 2 / 4 | 478 | 227 | 27 | 16 | 277 | 3,563 |
+| 3 / 4 / 2 | 461 | 213 | 52 | 22 | 193 | 3,489 |
+| 4 / 2 / 3 | 453 | 331 | 71 | 41 | 252 | 3,635 |
+| 4 / 3 / 2 | 443 | 268 | 62 | 33 | 222 | 3,550 |
+
+**Enerjiye ne zaman ihtiyaç duyuldu?** Üç lifin de iletim süresini 1 ms uzatınca son işaretler aynı kaldı. Temas bitmeden kayma yönüyle uyuşan sinyal sayısı 249’dan 184’e düştü. Darbelerin çıkış giderleri aynı anda, varış giderleri daha geç oluştu. Gereken rezerv 888 kaymada azaldı, 35’inde arttı. Bağımsız doğrulamada her iki harcama arasındaki toplamı hesapladık. Rezervin yenilenmesine yalnızca aradaki adımlarda izin verdik. Yenilenme ve buharlaşma tamamlandığında eşit süreli iki düzende de kayma başına ortalama ek enerji girişi 10,740 mJ/kg, depolanan ısı 6,713 mJ/kg, net su kaybı 671 ng/kg oldu. Model olaylara ve salım miktarına maliyet biçiyor. Akson uzunluğuna ayrı maliyet yüklemiyor.
+
+**Tahmin sonrasında** 2 / 3 / 4 düzeninde sıfıra geçişler ve sıfırdan çıkışlar dahil 22 yaklaşmada son işaret değişti. Bunların dördünde yalnızca giriş hızını, on birinde yalnızca temas zamanını değiştirmek yeterliydi. Beşinde iki değişiklikten herhangi biri yetti. İkisinde ikisi birlikte gerekti. Üç ayrı yaklaşmada ise ikisi birlikte uygulanınca tek başına görülen fark kayboldu. Uçuş rotası ve kavrama değişmedi.
+
+[Bağımsız hesap](tests/FibreDelayChecks.cs) 72.000 kanal adımını doğruladı. [Alex’in büyüklük karşılaştırmasını yeni koşullara taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) koşulları değiştirme fikrine kaynaklık etti. [Pasifik papağancıklarının inişleri](https://elifesciences.org/articles/46415), [tavukta ayak bileğinden gelen duyu lifleri](https://pubmed.ncbi.nlm.nih.gov/1436491/), [sinapsların enerji kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı karşılaştırmalar sunuyor. İletim süreleri, duyarlılıkla eşleşmeleri ve giderler simülasyon varsayımları. Afrika grisinin ayak parmaklarına özgü ölçümlerle kalibre edilmediler.
+
 ## Sessizlik hatayı örttüğünde
 
 [Yuvarlanan dalda](#parmağın-hangi-bölgesi-önce-sinyal-verdi) sonuç ilk bakışta daha iyiydi. Üç sinir ucunun duyarlılığı eşitken, kayma olmadığı hâlde 5.712 temasta yön sinyali çıktı. Duyarlılıkları birbirinden uzaklaştırınca bu sayı 432’ye düştü. Ancak kalan **6.912** temasın tamamında iki bölgeden en az birinin aktarım hücresi hiç atım üretmemişti.
