@@ -10,6 +10,22 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A touch between two frames
+
+A point on the toe starts **150 µm above a fixed branch**. At constant zero velocity it stays there. With a brief change of speed it hits the surface after **6.46 ms**. Without the collision the point would return to the same position and velocity at 20 ms. Looking only at the two ends of the free path would miss the impact.
+
+![Distance to the surface over 20 ms. Blue is the stationary reference. Green stops at first touch. The dashed curve shows what would happen without a branch.](toe-entry.svg)
+
+In this example the acceleration towards the surface is +8, −8 and +8 m/s² for 5, 10 and 5 ms. From 200 µm the same point would just graze the surface at rest. The [contact calculation](src/RoundEntry.cs) now allows the toe and the branch to change speed independently. It passes both velocities at first touch to the impact model. We worked backwards from [2,048 known contacts](tests/ToeApproachChecks.cs) to check timing, direction, momentum and energy.
+
+**What reaches the sensory relay?** In a separate comparison we shortened the free paths to 10 ms and let the branch acceleration of 4 m/s² reverse at 3 ms. In each of 128 pairs the branch followed the same path. One toe kept its initial velocity and the other varied it as above for 2.5, 5 and 2.5 ms. The mean absolute shift in first touch was 122 µs. Initial sliding never reversed between partners.
+
+We varied the start of the 1 ms sampling clock across eight offsets. The [order score](src/RelayOrder.cs) compares relay spikes from two sites on the toe, weighting their polarity and delay over a 3 ms time scale. Each contact patch had either 64 or 256 spatial samples. In **22 of 128 pairs** the score switched between positive, negative or tied at every offset on both grids. Only **two** showed the same strict reversal everywhere. A reversal in this signal alone cannot establish that the toe slipped the other way.
+
+At 256 samples the mean absolute differences across 1,024 paired readings were **1.106 mJ/kg** of metabolic input, **0.691 mJ/kg** of stored heat and **69.1 ng/kg** of net water. The [balance](tests/RoundEntryStudy.cs) includes later replenishment and evaporation. The assumed conversion factors link all three results. They cover signalling alone and exclude muscle work and impact losses.
+
+[Pacific parrotlets](https://elifesciences.org/articles/46415#fig3) began closing their toes before touchdown. [Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) inspired the matched conditions. The paths, neural responses and costs here are synthetic. This isolated calculation neither drives Jako’s feet nor measures a landing in the running session.
+
 ## Three pads on one toe
 
 The sum of pressures on a toe can hide a difference. Across 144 simulated pairs, **120** changed the energy needed to replenish the sensory reserve by at least 0.01 mJ/kg. In **52 of those 120**, the numbers of emissions, arrivals and relay impulses matched. What differed was how much the terminals released. We chose the cutoff to show the scale.

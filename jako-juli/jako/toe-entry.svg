@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-labelledby="title detail">
+  <title id="title">First touch between two samples</title>
+  <desc id="detail">A stationary toe would remain 150 micrometres above the surface. An accelerating point reaches the surface after 6.46 milliseconds. Only without a collision would the path continue along the dashed curve.</desc>
+  <rect width="840" height="340" rx="14" fill="#f3f6f5"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#15354b">
+    <text x="54" y="46" font-weight="600">µm</text>
+    <rect x="100" y="222" width="640" height="56" fill="#e1d7c6"/>
+    <path d="M100 54V278H740 M100 138H740 M100 180H740 M100 264H740 M260 54V278 M420 54V278 M580 54V278 M740 54V278" stroke="#bccbcf" fill="none"/>
+    <g text-anchor="end">
+      <text x="83" y="102">150</text>
+      <text x="83" y="144">100</text>
+      <text x="83" y="186">50</text>
+      <text x="83" y="228" font-weight="600">0</text>
+      <text x="83" y="270">−50</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="100" y="308">0</text>
+      <text x="260" y="308">5</text>
+      <text x="420" y="308">10</text>
+      <text x="580" y="308">15</text>
+      <text x="740" y="308">20</text>
+      <text x="782" y="308" font-weight="600">ms</text>
+    </g>
+    <path d="M100 96H740" fill="none" stroke="#426394" stroke-width="3"/>
+    <path d="M100 222H740" stroke="#896138" stroke-width="3" fill="none"/>
+    <path d="M306.8629 222 Q443.4315 323.397 580 180 Q660 96 740 96" stroke="#61778a" stroke-dasharray="7 6" stroke-width="3" fill="none"/>
+    <path d="M100 96 Q180 96 260 180 Q283.4315 204.603 306.8629 222" stroke="#007267" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g stroke="#15354b" fill="#fff" stroke-width="3">
+      <circle cx="100" cy="96" r="6"/>
+      <circle cx="740" cy="96" r="6"/>
+    </g>
+    <path d="M306.8629 222L351 161" fill="none" stroke="#a43619" stroke-width="2"/>
+    <circle cx="306.8629" cy="222" r="7" stroke="#fff" stroke-width="2" fill="#a43619"/>
+    <rect x="346" y="130" width="146" height="43" rx="8" fill="#fff" stroke="#dfc7ba"/>
+    <text x="419" y="159" text-anchor="middle" fill="#963018" font-size="22" font-weight="700">6.46 ms</text>
+  </g>
+</svg>

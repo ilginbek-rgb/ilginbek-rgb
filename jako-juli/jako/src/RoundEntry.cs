@@ -102,31 +102,49 @@ namespace Tunek
                 }
             }
 
-            // offset = toe minus centre at the forecast. Only the support
-            // accelerates. Its acceleration changes sign once at 'turn'.
-            // Constant rim speed before contact. No future measurements.
+            // The original forecast assumes a constant toe velocity.
             internal static RoundEntry First(double radius,Vector offset,Vector toe,Vector centre,
                 Vector acceleration,double turn,double horizon,double rim){
+                return First(radius,offset,toe,centre,acceleration,turn,horizon,rim,new Vector(),0,0);
+            }
+
+            // offset = toe minus centre at the forecast. Compare prescribed
+            // free paths up to the first inward crossing. The support
+            // acceleration reverses at turn. The toe acceleration reverses
+            // between toeFirst and toeSecond. Rim speed stays constant.
+            internal static RoundEntry First(double radius,Vector offset,Vector toe,Vector centre,
+                Vector acceleration,double turn,double horizon,double rim,
+                Vector toeAcceleration,double toeFirst,double toeSecond){
                 Validate(radius,"radius");Validate(turn,"turn");Validate(horizon,"horizon");
-                Validate(rim,"rim",true);
-                if(radius==0||horizon==0||turn>horizon)throw new ArgumentOutOfRangeException();
-                foreach(var v in new[]{offset,toe,centre,acceleration}){
+                Validate(rim,"rim",true);Validate(toeFirst,"toeFirst");Validate(toeSecond,"toeSecond");
+                if(radius==0||horizon==0||turn>horizon||toeFirst>toeSecond||toeSecond>horizon)
+                    throw new ArgumentOutOfRangeException();
+                foreach(var v in new[]{offset,toe,centre,acceleration,toeAcceleration}){
                     Validate(v.X,"x",true);Validate(v.Y,"y",true);
                 }
                 var start=offset/radius;
                 double clock=0;
-                for(int i=0;i<2;i++){
-                    double span=(i==0?turn:horizon)-clock;
-                    var a=i==0?acceleration:-acceleration;
-                    if(span==0)continue;
+                bool pulse=toeFirst<toeSecond&&(toeAcceleration.X!=0||toeAcceleration.Y!=0);
+                while(clock<horizon){
+                    // Take each common boundary once. Advance to the exact
+                    // cut rather than adding rounded durations to the clock.
+                    double end=clock<turn?turn:horizon;
+                    if(pulse&&clock<toeSecond)end=Math.Min(end,clock<toeFirst?toeFirst:toeSecond);
+                    double span=end-clock;
+                    var a=clock<turn?acceleration:-acceleration;
+                    var foot=clock>=toeFirst&&clock<toeSecond?-toeAcceleration:toeAcceleration;
+                    var relative=a-foot;
                     var part=new Piece{P=offset/radius,U=(toe-centre)*span/radius,
-                        H=-.5*span*span*a/radius};
+                        H=-.5*span*span*relative/radius};
                     Finite(part.P.LengthSquared+part.U.LengthSquared+part.H.LengthSquared);
                     var f=part.First();
-                    if(f.HasValue)return new RoundEntry(clock+span*f.Value,radius,start,part.Point(f.Value),
-                        toe,centre+a*(span*f.Value),rim);
-                    offset+=span*((toe-centre)-.5*span*a);
-                    centre+=a*span;clock+=span;
+                    if(f.HasValue){
+                        double dt=span*f.Value;
+                        return new RoundEntry(clock+dt,radius,start,part.Point(f.Value),
+                            toe+foot*dt,centre+a*dt,rim);
+                    }
+                    offset+=span*((toe-centre)-.5*span*relative);
+                    toe+=foot*span;centre+=a*span;clock=end;
                 }
                 return null;
             }

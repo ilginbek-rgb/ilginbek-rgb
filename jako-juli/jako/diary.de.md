@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Was zwischen zwei Bildern passiert
+
+[Eine beschleunigte Zehe](biology.de.md#eine-berührung-zwischen-zwei-bildern) traf nach 6,46 ms auf einen festen Ast. Anfang und Ende der freien Bahn ließen den Aufprall nicht erkennen. Am bewegten Ast konnte das Vorzeichen des Messwerts für die Signalfolge wechseln, obwohl die Gleitrichtung gleich blieb. Die Rechnung lief getrennt von Jakos Flugsteuerung.
+
 ## 2. Januar 2027 · Gleiche Impulszahl, anderer Bedarf
 
 [Zwei Druckverläufe an einer Zehe](biology.de.md#drei-polster-einer-zehe) konnten gleich viele Impulse erzeugen und trotzdem unterschiedlich viel Energie erfordern. In einem simulierten Paar wechselte die Differenz der Wasserbilanz nach dem Auffüllen der Energiespeicher das Vorzeichen. Die laufende Sitzung blieb unberührt.

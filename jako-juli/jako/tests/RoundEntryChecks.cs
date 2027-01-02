@@ -30,6 +30,8 @@ namespace Tunek
 
         static void RoundGeometry(){
             RoundResolution();
+            ToeApproachGeometry();
+            ToeApproachStudy(256,ToeApproachStudy(64,null));
             var zero=new Vector();
             Func<Vector,Vector,Vector,double,Round> unit=(p,v,a,t)=>
                 Round.First(1,p,v,zero,a,t,1,0);

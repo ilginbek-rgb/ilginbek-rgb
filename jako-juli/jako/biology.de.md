@@ -10,6 +10,22 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Berührung zwischen zwei Bildern
+
+Ein Punkt an der Zehe ruht **150 µm über einem festen Ast**. Ändert sich seine Geschwindigkeit kurzzeitig, trifft er nach **6,46 ms** auf die Oberfläche. Ohne Kollision hätte der Punkt nach 20 ms wieder dieselbe Position und Geschwindigkeit. Wer nur Anfang und Ende der freien Bahn betrachtet, übersieht den Aufprall.
+
+![Abstand zur Oberfläche über 20 ms. Blau zeigt den ruhenden Punkt. Grün endet bei der ersten Berührung. Die gestrichelte Kurve zeigt die freie Bahn ohne Ast.](toe-entry.svg)
+
+Die Beschleunigung zum Ast beträgt nacheinander +8, −8 und +8 m/s² für 5, 10 und 5 ms. Aus 200 µm Abstand würde der Punkt die Oberfläche gerade mit Geschwindigkeit null berühren. In der [Kontaktrechnung](src/RoundEntry.cs) können Zehe und Ast ihre Geschwindigkeit jetzt unabhängig voneinander ändern. Beide Geschwindigkeiten beim ersten Kontakt gehen in die Stoßrechnung ein. Von [2.048 bekannten Kontakten](tests/ToeApproachChecks.cs) aus rechneten wir zurück und prüften Zeitpunkt, Richtung, Impuls und Energie.
+
+**Was erreicht die sensorische Schaltstelle?** In einem zweiten Vergleich dauerten die freien Bahnen 10 ms. Die Beschleunigung des Astes von 4 m/s² wechselte nach 3 ms die Richtung. Innerhalb jedes der 128 Paare bewegte sich der Ast gleich. Eine Zehe behielt ihre Geschwindigkeit bei, die andere änderte sie wie oben für 2,5, 5 und 2,5 ms. Der erste Kontakt verschob sich im Mittel um 122 µs im Betrag. Die anfängliche Gleitrichtung blieb in jedem Paar gleich.
+
+Wir verschoben den 1-ms-Takt auf acht verschiedene Startzeiten und verwendeten 64 oder 256 Messpunkte pro Kontaktfläche. Der [Vergleich](src/RelayOrder.cs) der weitergeleiteten Impulse zweier Stellen gewichtet Vorzeichen und Zeitabstand mit einer Zeitkonstante von 3 ms. Bei **22 von 128 Paaren** änderte sich bei jeder Verschiebung auf beiden Rastern die Einstufung der Reihenfolge. Dabei zählt auch Gleichstand als eigene Kategorie. Nur **zwei** Paare zeigten durchgehend dieselbe eindeutige Umkehr. Aus der Signalfolge allein lässt sich daher kein Wechsel der Gleitrichtung ableiten.
+
+Bei 256 Messpunkten betrug der mittlere absolute Unterschied über 1.024 Vergleichspaare **1,106 mJ/kg** beim Stoffwechselaufwand, **0,691 mJ/kg** bei der gespeicherten Wärme und **69,1 ng/kg** in der Wasserbilanz. Die [Rechnung](tests/RoundEntryStudy.cs) berücksichtigt das spätere Auffüllen der Speicher und die Verdunstung. Die gewählten Umrechnungsfaktoren verknüpfen die drei Werte. Sie umfassen nur die Signalübertragung, ohne Muskelarbeit und Stoßverluste.
+
+[Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415#fig3) begannen schon vor dem Aufsetzen, die Zehen zu schließen. [Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben die Idee für die Vergleichspaare. Bahnen, Nervensignale und Kosten sind Modellannahmen und Rechenergebnisse. Die separate Rechnung steuert Jakos Füße nicht und erfasst keine Landung im laufenden Programm.
+
 ## Drei Polster einer Zehe
 
 Die Summe der Drücke an einer Zehe kann einen Unterschied verdecken. In **120 von 144** simulierten Paaren änderte sich der Energiebedarf zum Auffüllen der sensorischen Reserve um mindestens 0,01 mJ/kg. In **52 dieser 120** stimmten die Zahlen der ausgesandten, angekommenen und weitergeleiteten Impulse überein. Die Nervenendigungen setzten jedoch unterschiedliche Mengen frei. Die Schwelle dient der Einordnung der Größenordnung.

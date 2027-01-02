@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki karenin kaçırdığı an
+
+[Hızı değişen parmak ucu](biology.tr.md#kareler-arasındaki-temas) sabit dala 6,46 ms sonra değdi. Serbest hareketin başı ve sonu bu teması göstermiyordu. Hareketli dalda ise kayma yönü aynı kalırken iki noktadan gelen sinyallerin sıra puanı işaret değiştirebildi. Hesabı ayrı yürüttük, Jako’nun uçuşuna dokunmadık.
+
 ## 2 Ocak 2027 · Aynı sinyal sayısı, farklı enerji ihtiyacı
 
 [Bir parmaktaki iki basınç dağılımı](biology.tr.md#bir-parmakta-üç-yastık) aynı sayıda sinyal üretse bile farklı miktarda enerji gerektirebildi. Yapay örneklerden birinde enerji depoları dolduktan sonra su dengesindeki farkın yönü değişti. Canlı oturuma dokunmadık.

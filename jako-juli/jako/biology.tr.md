@@ -10,6 +10,22 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Kareler arasındaki temas
+
+Parmak ucundaki bir nokta sabit dalın **150 µm üzerinde** duruyor. Hızı kısa bir süre değişirse **6,46 ms sonra** dala çarpıyor. Dal olmasaydı nokta 20 ms sonunda aynı konuma ve hıza dönecekti. Serbest hareketin yalnızca başına ve sonuna bakarsak çarpmayı kaçırıyoruz.
+
+![20 ms boyunca yüzeye uzaklık. Mavi çizgi sabit noktayı gösteriyor. Yeşil çizgi ilk temasta bitiyor. Kesikli çizgi dal olmasaydı izlenecek yolu gösteriyor.](toe-entry.svg)
+
+Bu örnekte yüzeye doğru ivme 5, 10 ve 5 ms boyunca sırasıyla +8, −8 ve +8 m/s². Başlangıç uzaklığı 200 µm olsaydı nokta yüzeye tam hızı sıfırlandığında değecek, darbe oluşmayacaktı. [Temas hesabında](src/RoundEntry.cs) parmak ve dal artık birbirinden bağımsız hız değiştirebiliyor. Darbe hesabına ikisinin de ilk temas anındaki hızı giriyor. [2.048 bilinen temastan](tests/ToeApproachChecks.cs) geriye doğru hesap yaparak zamanı, yönü, momentumu ve enerjiyi kontrol ettik.
+
+**Duyu sinyallerinin sırası değişiyor mu?** Ayrı bir karşılaştırmada serbest hareket süresini 10 ms aldık. Dalın 4 m/s² büyüklüğündeki ivmesi 3. milisaniyede yön değiştirdi. 128 çiftin her birinde iki yaklaşımda da dal aynı yolu izledi. Birinde parmağın hızı sabit kaldı. Diğerinde yukarıdaki ivmeleri 2,5, 5 ve 2,5 ms boyunca uyguladık. İlk temas zamanı ortalama 122 µs kaydı. Bu değer mutlak farkların ortalaması. Hiçbir çiftte ilk kayma yönü tersine dönmedi.
+
+Ölçümleri 1 ms aralıkla sekiz farklı başlangıç zamanında tekrarladık. [Sıra puanı](src/RelayOrder.cs) iki noktadan iletilen sinyallerin işaretini ve aralarındaki gecikmeyi 3 ms zaman sabitiyle hesaba katıyor. Temas alanını hem 64 hem 256 noktada örnekledik. **128 çiftin 22’sinde** her iki çözünürlükte ve sekiz zaman ayarının tamamında sıra puanı değişik bir sonuç verdi. Puan pozitif, negatif veya sıfıra çok yakın olabiliyor. Yalnızca **iki çiftte** puanın işareti bütün ölçümlerde aynı yönde tersine döndü. Puanın işaret değiştirmesi tek başına parmağın ters yönde kaydığını göstermiyor.
+
+256 noktada yapılan 1.024 eşleştirmede ortalama mutlak farklar metabolik girdide **1,106 mJ/kg**, depolanan ısıda **0,691 mJ/kg**, net su dengesinde **69,1 ng/kg** oldu. [Hesap](tests/RoundEntryStudy.cs) daha sonra enerji depolarının dolmasını ve buharlaşmayı da içeriyor. Seçtiğimiz dönüşüm katsayıları bu üç sonucu birbirine bağlıyor. Yalnızca sinyal iletiminin maliyeti hesaba katıldı. Kasların yaptığı iş ve çarpışmada kaybolan enerji bunun dışında.
+
+[Pasifik papağancıkları](https://elifesciences.org/articles/46415#fig3) dala değmeden önce parmaklarını kapatmaya başlıyor. [Alex’in karşılaştırma çalışmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) koşulları eşleştirme fikrine kaynak oldu. Buradaki yollar, sinir sinyalleri ve maliyetler yapay örneklere dayanıyor. Bu ayrı hesap Jako’nun ayaklarını yönetmiyor ve açık oturumdaki inişleri ölçmüyor.
+
 ## Bir parmakta üç yastık
 
 Bir parmaktaki basınçların toplamı bir farkı gizleyebiliyor. **144 yapay karşılaştırmanın 120’sinde** duyu devresinin enerji deposunu doldurmak için gereken enerji en az 0,01 mJ/kg değişti. **Bu 120 örneğin 52’sinde** çıkan, ulaşan ve aktarılan sinyallerin sayıları aynıydı. Sinir uçlarındaki toplam salım miktarı farklıydı. Eşiği farkın büyüklüğünü göstermek için seçtik.
