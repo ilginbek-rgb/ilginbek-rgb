@@ -10,6 +10,23 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Ast weiter beschleunigt
+
+Die Zehe kam auf dem Ast zum Halt und rutschte beim Nachlassen der Normalkraft erneut. **In 459 simulierten Kontakten änderte diese letzte Bewegung keine einzige Impulsankunft.** Wirkte der Antrieb hingegen ab der ersten Berührung weiter, änderten sich die Ankünfte in 435 von 512 Vergleichen. Der Zeitpunkt der Beschleunigung spielt also eine Rolle.
+
+**[Nach der ersten Berührung](src/DrivenSlip.cs).** In der [Geometrie des runden Asts](src/RoundEntry.cs) kehrt sich die Beschleunigung des Mittelpunkts nach 3 ms um. Ab dem Kontakt vergleichen wir einen frei beweglichen Ast mit einem, an dem die äußere Kraft entlang der Tangente weiterzieht. Geschwindigkeit, Kontaktstelle und Drehung stimmen anfangs überein, der Verlauf der Normalkraft bleibt gleich. Die Reibungsgrenze ist das Produkt aus Reibungskoeffizient und Normalkraft. Bei Relativgeschwindigkeit null haftet die Zehe, solange diese Kraft für die aufgeprägte Beschleunigung ausreicht. Die [Druckberechnung](src/SurfaceBands.cs) verfolgt jeden Wegabschnitt, auch den Rückweg über denselben Holzstreifen. Die Tangentialebene bleibt fest. Aktives Beugen der Zehen ist ausgeklammert.
+
+**[Zwei Vergleiche](tests/DrivenSlipStudy.cs).** Jede Zeile umfasst 512 Anflüge mit 256 Punkten je Druckstelle. Die zuvor gelernte Verstärkung der Relaiszellen bleibt innerhalb eines Paars gleich. Die erste Spalte gibt den Betrag der Beschleunigung vor der Projektion auf die Tangente an. Die nächsten drei vergleichen anhaltenden Antrieb und freie Bewegung. Für die letzte Spalte schalten wir den Antrieb erst zu Beginn der Haftung ab, um das späte Rutschen zu isolieren.
+
+| Beschleunigung | Andere Impulsankünfte | Vorzeichenwechsel im zeitlichen Relaissignal | Mittlere absolute Änderung der Energiezufuhr für Signale | Andere Ankünfte durch spätes Rutschen |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 435 | 79 | 1,436 mJ/kg | 0 von 459 |
+| 16 m/s² | 483 | 90 | 2,361 mJ/kg | 3 von 393 |
+
+Der späte Gleitweg betrug bei 4 m/s² im Mittel 0,127 µm und bei 16 m/s² 6,35 µm. Nur zwei der drei geänderten Ankunftsfolgen änderten sich auch bei 64 Punkten je Stelle. Das späte Rutschen allein kehrte bei keiner Auflösung das Vorzeichen des Relaissignals um. Im Vergleich ab der ersten Berührung bei 4 m/s² betrugen die mittleren absoluten Unterschiede nach Auffüllen der Reserven und Verdunstung 0,898 mJ/kg gespeicherte Wärme und 89,8 ng/kg Wasser. Diese Größen folgen aus den angenommenen Signalkosten. Reibungsverluste zählen getrennt.
+
+[Eine unabhängige Rechnung](tests/DrivenSlipChecks.cs) verwendete 32.768 Zeitschritte je Kontakt. Bei 256 Kontakten blieb die größte gemessene Ortsabweichung unter 8 × 10⁻¹² m. Das prüft die Rechnung. [Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) passten Zehen und Krallen der Landefläche an. [Daten zu Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Wasseraufnahme. Beide Studien lassen die hier eingesetzten Beschleunigungen, Reizschwellen und Kosten offen. Die Rechnung läuft getrennt von Flug und Griffsteuerung.
+
 ## Wenn der zweite Fuß aufsetzt
 
 Wir verschoben die gesamte Signalfolge des zweiten Fußes um drei Millisekunden. Impulse, Freisetzung und nachgeschaltete Signale blieben gleich. Trotzdem **sank die größere der beiden erforderlichen Anfangsreserven in 130 Paaren, stieg in 54 und blieb in 72 gleich**. Bei getrennter Versorgung blieben beide Reserven in allen 256 Paaren unverändert.

@@ -51,13 +51,13 @@ namespace Tunek
                 :this(new Impact(speed*.001,-.15,1,bounce,.01025,.13,-.05,friction,.25,2,roll?2:0,roll?.13:0),
                     start,centre,roll){}
             internal RecontactLoad(Impact m,double start,double centre,bool? roll=null,
-                int samples=Shear.Bands.DefaultSamples){
+                int samples=Shear.Bands.DefaultSamples,Impact.DrivenSlip driven=null){
                 const double pitch=.00135,offset=.000125/pitch;
                 if(roll.HasValue&&roll.Value!=(m.SlipAt(.03)==0))throw new Exception("Wrong material motion");
                 Start=start;End=start+m.Normal.Duration*1000;
                 double x=centre-offset,y=centre+offset;
-                a=new Shear.Bands(m,40,pitch,.00025,x-Math.Floor(x),.6,samples);
-                b=new Shear.Bands(m,40,pitch,.00025,y-Math.Floor(y),.6,samples);
+                a=new Shear.Bands(m,40,pitch,.00025,x-Math.Floor(x),.6,samples,driven);
+                b=new Shear.Bands(m,40,pitch,.00025,y-Math.Floor(y),.6,samples,driven);
             }
             internal void Advance(Shear low,Shear high,double ms){
                 low.ObserveBands(a,ms*.001);high.ObserveBands(b,ms*.001);

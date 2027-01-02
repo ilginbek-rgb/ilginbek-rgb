@@ -22,8 +22,9 @@ namespace Tunek
                 // Phase in cycles at the footprint centre. Both lanes
                 // use the same midpoint rule, including on refinement.
                 internal Bands(ObliqueContact m,double scale,double period,double width,
-                    double phase,double contrast,int samples=DefaultSamples){
+                    double phase,double contrast,int samples=DefaultSamples,ObliqueContact.DrivenSlip driven=null){
                     if(m==null)throw new ArgumentNullException("m");
+                    if(driven!=null&&driven.Contact!=m)throw new ArgumentException("Different impact","driven");
                     if(samples<1||samples>512)throw new ArgumentOutOfRangeException("samples");
                     Validate(scale,"scale");Validate(period,"period");Validate(width,"width");
                     Validate(phase,"phase");Validate(contrast,"contrast");
@@ -36,12 +37,35 @@ namespace Tunek
                     if(contrast==0||m.Normal.Peak==0||width==period)return;
 
                     double last=m.Stop??end,travel=m.SlipAt(last);
-                    int direction=travel<0?-1:1;
-                    double distance=Math.Abs(travel),cycles=distance/period;
+                    double cycles=(driven==null?Math.Abs(travel):driven.Distance)/period;
                     // Bound work for this explicit edge enumeration. Never
                     // silently undersample an unresolved spatial pattern.
                     if(cycles>4096||cycles*samples>4096*DefaultSamples)
                         throw new ArgumentOutOfRangeException("period");
+                    double amplitude=(m.Normal.Peak/scale)*contrast/samples;
+                    if(driven==null){
+                        Run(0,last,end,0,travel,m.SlipAt,phase,period,width,samples,amplitude);
+                        return;
+                    }
+                    // A reversal can cross a band twice even at zero net
+                    // travel. Keep every monotone interval and its phase.
+                    double from=0,x=0;
+                    for(int i=0;i<driven.Count;i++){
+                        double to=driven.End(i),next=driven.SlipAt(to);
+                        double start=phase+x/period;
+                        // Keep the approached side of an exact edge during
+                        // a hold, just as in the unforced impact.
+                        double through=to;
+                        while(i+1<driven.Count&&driven.Direction(i+1)==0)through=driven.End(++i);
+                        Run(from,to,through,x,next-x,driven.SlipAt,start-Math.Floor(start),
+                            period,width,samples,amplitude);
+                        from=through;x=next;
+                    }
+                }
+                void Run(double from,double last,double through,double origin,double travel,
+                    Func<double,double> slip,double phase,double period,double width,int samples,double amplitude){
+                    int direction=travel<0?-1:1;
+                    double distance=Math.Abs(travel);
                     var edges=new List<Edge>();
                     int level=0;
                     for(int i=0;i<samples;i++){
@@ -59,14 +83,14 @@ namespace Tunek
                         }
                     }
                     edges.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
-                    double amplitude=(m.Normal.Peak/scale)*contrast/samples,previous=0;
+                    double previous=from;
                     for(int i=0;i<edges.Count;){
                         // Slip is monotone through the last sliding instant.
                         double x=edges[i].Distance,lo=previous,hi=last;
                         for(int j=0;j<52;j++){
                             double mid=lo+(hi-lo)*.5;
                             if(mid==lo||mid==hi)break;
-                            if(Math.Abs(m.SlipAt(mid))<x)lo=mid;else hi=mid;
+                            if(Math.Abs(slip(mid)-origin)<x)lo=mid;else hi=mid;
                         }
                         double crossing=lo+(hi-lo)*.5;
                         Append(previous,crossing,level*amplitude);
@@ -75,7 +99,7 @@ namespace Tunek
                     }
                     // When sliding stops the last contrast persists while
                     // loaded. The material does not return to its first band.
-                    Append(previous,end,level*amplitude);
+                    Append(previous,through,level*amplitude);
                 }
                 void Append(double from,double to,double peak){
                     if(to>from)spans.Add(new Span{Start=from,End=to,Peak=peak});

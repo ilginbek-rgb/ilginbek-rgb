@@ -6,7 +6,7 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        static void BandQuadrature(){
+        static void BandQuadrature(bool driven=false){
             int cases=0,mixed=0;
             double error=0,skin=0;
             const int count=16384;
@@ -20,8 +20,10 @@ namespace Tunek
                 var m=new Impact(.26,-.1,1,e,.01025,tangent,.15,.4,.25,2,2,rim);
                 double pitch=.00017+.001*rng.NextDouble(),width=i%7==0?0:pitch*.45;
                 double phase=rng.NextDouble();
-                var bands=new Shear.Bands(m,40,pitch,width,phase,.7);
+                var path=driven?new Impact.DrivenSlip(m,(i%2==0?1:-1)*(3+i%17)):null;
+                var bands=new Shear.Bands(m,40,pitch,width,phase,.7,driven:path);
                 double start=new[]{0,m.Normal.Compression,m.Stop??.005,m.Normal.Duration}[i%4]-.001*rng.NextDouble();
+                if(driven&&i%3!=0)start=path.End(Math.Max(0,path.Count-2))-.00025;
                 double x=.2*(rng.NextDouble()-.5);
                 var a=new ShearState{Skin=x};var b=a;
                 // Direct spatial sampling. No boundary search, segments
@@ -29,7 +31,7 @@ namespace Tunek
                 for(int j=0;j<count;j++){
                     double t=start+(j+.5)*dt*.001,u=0;
                     if(t>0&&t<m.Normal.Duration){
-                        double pos=m.At(t).SlipM;
+                        double pos=driven?path.SlipAt(t):m.At(t).SlipM;
                         double force=m.Normal.At(t).ForcePerKg;
                         double left=0,right=0;
                         for(int k=0;k<8;k++){
@@ -53,7 +55,9 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Bands numeric {0} mixed {1} strain {2:E6} drive {3:E6}",cases,mixed,skin,error);
-            Check(cases==192&&mixed==24&&skin<1e-6&&error<1e-5,
+            if(driven)Check(cases==192&&mixed>0&&skin<1e-6&&error<1e-5,
+                "İvmelenen dalda basınç farkının iki yönü doğrudan uzamsal örneklemeyle uyuşuyor");
+            else Check(cases==192&&mixed==24&&skin<1e-6&&error<1e-5,
                 "İki bölgenin toplam yükü korunuyor. Şerit geçişleri doğrudan uzamsal örneklemeyle uyuşuyor");
         }
 

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein zweites Rutschen
+
+Eine Zehe kann beim Entlasten erneut rutschen. Bei geringerer Beschleunigung blieben die simulierten Impulsankünfte bei [459 späten Gleitbewegungen](biology.de.md#wenn-der-ast-weiter-beschleunigt) gleich. Begann der Vergleich schon bei der ersten Berührung, änderten sie sich in 435 von 512 Kontakten. Beide Zeitpunkte lassen sich nun getrennt untersuchen, ohne eine Landung vorzugeben.
+
 ## 2. Januar 2027 · Ein Pixel bleibt
 
 Nach einer Verschiebung mit Farbstich ergab sich bei 248 von 296 verfehlten Ansichten noch ein möglicher Treffer, solange ein Pixel des Randstreifens blieb. Verschwand er ganz, waren es 8 von 814. Der [neue Vergleich](research.de.md#wenn-der-letzte-streifen-verschwindet) hält Vermutungen und gelernte Ansichten getrennt.

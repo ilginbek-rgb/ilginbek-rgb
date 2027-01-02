@@ -10,6 +10,23 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the branch keeps accelerating
+
+The toe stopped sliding, held briefly and slipped again as the normal force fell. **In 459 simulated contacts that last movement changed no nerve impulse arrivals.** Continuing the same drive from first touch, however, changed arrivals in 435 of 512 comparisons. When the branch accelerates matters.
+
+**[After first touch](src/DrivenSlip.cs).** In the [round branch geometry](src/RoundEntry.cs) the centre reverses its acceleration after 3 ms. At contact we compare a freely moving branch with one still pulled along the local tangent. Both start with the same velocity, surface position, spin and normal load history. The largest opposing force is friction coefficient times normal force. Once relative speed reaches zero, contact holds for as long as that force can sustain the imposed acceleration. The [pressure calculation](src/SurfaceBands.cs) follows every stretch of travel, including returns across the same strip of wood. We keep the tangent plane fixed and omit active toe flexion.
+
+**[Two comparisons](tests/DrivenSlipStudy.cs).** Each row uses 512 approaches, 256 points per pressure site and the same previously learned relay gain within a pair. The first column gives the magnitude of the approach acceleration before projection onto the tangent. The next three compare continued drive with free motion. The last column isolates late slip by switching off the drive only once a hold begins.
+
+| Acceleration | Different impulse arrivals | Reversed relay timing signal | Mean absolute change in signalling input | Late slip changed arrivals |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 435 | 79 | 1.436 mJ/kg | 0 of 459 |
+| 16 m/s² | 483 | 90 | 2.361 mJ/kg | 3 of 393 |
+
+At 4 m/s² the late slip averaged 0.127 µm. At 16 m/s² it averaged 6.35 µm. Only two of the three changed arrival records also changed at 64 points per site. Late slip alone never changed the sign of the relay signal at either resolution. The larger comparison at 4 m/s² changed stored heat by 0.898 mJ/kg and water by 89.8 ng/kg on average in absolute terms after replenishment and evaporation. These figures follow from the assumed signalling costs. Frictional loss is accounted for separately.
+
+[An independent integration](tests/DrivenSlipChecks.cs) used 32,768 time steps per contact. Across 256 contacts the largest sampled position discrepancy was below 8 × 10⁻¹² m. This checks the calculation. [Pacific parrotlets](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) adjusted their toes and claws to the landing surface. [African grey measurements](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) cover daily water intake. Neither study sets the acceleration, sensory thresholds or costs here. This model runs separately from flight and grip control.
+
 ## When the second foot touches down
 
 We moved the second foot’s entire signal history three milliseconds later. Each ending sent the same impulses, with the same releases and relay pulses. Yet the larger of the two minimum starting reserves **fell in 130 pairs, rose in 54 and stayed the same in 72**. With separate supplies, the required reserves stayed the same in all 256 pairs.

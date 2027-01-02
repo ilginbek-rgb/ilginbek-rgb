@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Parmak yeniden kayınca
+
+Yük azalınca parmak yeniden kayabiliyor. Düşük ivmede [459 geç kaymanın](biology.tr.md#dal-hızlanmaya-devam-edince) hiçbirinde simülasyondaki sinir atımlarının gelişi değişmedi. Karşılaştırmayı ilk temastan başlatınca 512 temasın 435’inde fark gördük. Bu iki anı inişe müdahale etmeden ayrı inceleyebiliyoruz.
+
 ## 2 Ocak 2027 · Bir piksel kalınca
 
 Çizgiler kayıp renkler de değiştiğinde kenar çizgisinin tek pikseli görünür kaldıysa doğrudan eşleşmeyen 296 görünümün 248’inde olası bir eşleşme bulundu. Çizgi bütünüyle kaybolunca bu sayı 814’te 8’e düştü. [Yeni karşılaştırma](research.tr.md#son-çizgi-kaybolunca) bu olasılıkları öğrenilmiş görünümlerden ayrı tutuyor.

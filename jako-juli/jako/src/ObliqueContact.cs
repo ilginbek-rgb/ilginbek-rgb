@@ -7,7 +7,7 @@ namespace Tunek
         // Offline oblique impact in a fixed local tangent plane. The
         // support centre translates freely. Optional rotation about the
         // centre responds to shear only. No grip or external impulse.
-        internal sealed class ObliqueContact
+        internal sealed partial class ObliqueContact
         {
             internal readonly YieldingContact Normal;
             // Relative sliding speed first reaches zero during the

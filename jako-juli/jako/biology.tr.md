@@ -10,6 +10,23 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Dal hızlanmaya devam edince
+
+Parmak dalda kaymayı bıraktı, kısa süre tutundu ve yüzeye dik kuvvet azalınca yeniden kaydı. **Simülasyondaki 459 temasta bu son kayma, sinir uçlarına ulaşan atımların hiçbirini değiştirmedi.** Kuvvetin ilk temastan itibaren sürmesi ise 512 karşılaştırmanın 435’inde atımların gelişini değiştirdi. Dalın ne zaman ivmelendiği önemli.
+
+**[İlk temastan sonra](src/DrivenSlip.cs).** [Yuvarlak dal hesabında](src/RoundEntry.cs) dal merkezinin ivmesi 3 ms sonra yön değiştiriyor. Temasla birlikte serbestçe hareket eden dalı, teğet doğrultusunda çekilmeye devam eden dalla karşılaştırıyoruz. Başlangıç hızı, temas noktası, dönüş hızı ve yüzeye dik kuvvetin zaman içindeki seyri aynı. Sürtünme sınırı, yüzeye dik kuvvetle sürtünme katsayısının çarpımı. Göreli hız sıfıra indiğinde bu kuvvet uygulanan ivmeye ayak uydurmaya yettiği sürece parmak kaymıyor. [Basınç hesabı](src/SurfaceBands.cs) aynı ahşap şeritten geri geçişi de izliyor. İlk temasın teğet düzlemini sabit tutuyoruz. Parmağın etkin olarak bükülmesini hesaba katmıyoruz.
+
+**[İki karşılaştırma](tests/DrivenSlipStudy.cs).** Her satırda 512 yaklaşma ve her basınç bölgesinde 256 örnek noktası var. Önceki temaslardan öğrenilen sinyal kazancı her çiftte aynı. İlk sütun yaklaşma ivmesinin teğet doğrultusuna izdüşümü alınmadan önceki büyüklüğünü veriyor. Sonraki üç sütunda çekmeye devam edilen dalla serbest dalı karşılaştırıyoruz. Son sütunda yalnızca geç kaymanın etkisini ayırmak için kuvveti ilk tutunma anında kesiyoruz.
+
+| İvme | Atımların gelişi değişti | Zamanlama sinyali işaret değiştirdi | Sinyaller için sağlanan enerjide ortalama mutlak fark | Geç kayma atımların gelişini değiştirdi |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 435 | 79 | 1,436 mJ/kg | 459’da 0 |
+| 16 m/s² | 483 | 90 | 2,361 mJ/kg | 393’te 3 |
+
+Geç kayma mesafesi 4 m/s²’de ortalama 0,127 µm, 16 m/s²’de 6,35 µm oldu. Fark görülen üç diziden yalnızca ikisinde bölge başına 64 noktayla da fark çıktı. Geç kayma tek başına iki çözünürlükte de zamanlama sinyalinin işaretini değiştirmedi. İlk temastan başlayan 4 m/s² karşılaştırmasında rezervler dolup buharlaşma tamamlandığında ortalama mutlak fark depolanan ısıda 0,898 mJ/kg, suda 89,8 ng/kg oldu. Bu değerler varsayılan sinyal maliyetlerinden geliyor. Sürtünme kaybı ayrı hesaplanıyor.
+
+[Bağımsız hesapta](tests/DrivenSlipChecks.cs) her temas için 32.768 zaman adımı kullanıldı. 256 temasta ölçülen en büyük konum farkı 8 × 10⁻¹² m’nin altında kaldı. Bu sonuç sayısal hesabı denetliyor. [Pasifik papağancıkları](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) parmak ve tırnak hareketlerini kondukları yüzeye göre ayarladı. [Afrika grisi ölçümleri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su alımını kapsıyor. Buradaki ivme, duyu eşikleri ve maliyetler iki çalışmadan da çıkarılamaz. Hesap uçuş ve kavrama kontrolünden ayrı çalışıyor.
+
 ## Dala ikinci ayak değdiğinde
 
 İkinci ayağın bütün sinyallerini üç milisaniye geciktirdik. Her sinir ucunun gönderdiği darbeler, salım miktarları ve sonraki hücrelerin darbeleri aynı kaldı. Yine de iki ayağın ihtiyaç duyduğu başlangıç rezervlerinden **büyük olanı 130 çiftte azaldı, 54 çiftte arttı, 72 çiftte değişmedi**. Güç kaynaklarını ayırınca 256 çiftin hiçbirinde rezerv ihtiyacı değişmedi.
