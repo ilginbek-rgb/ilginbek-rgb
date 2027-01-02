@@ -12,6 +12,7 @@ namespace Tunek
             // loading. The normal pulse, recoil and free spin are unchanged.
             internal sealed class DrivenSlip
             {
+                internal enum DriveLimit { Separation, HoldStart, HoldEnd }
                 readonly ObliqueContact hit;
                 readonly double drive;
                 struct Part {
@@ -25,12 +26,18 @@ namespace Tunek
                 internal double Distance {get;private set;}
                 internal double Stuck {get;private set;}
                 internal readonly double DriveSeconds;
+                // Signed force per bird mass acting on the support. A
+                // drive can start slip even at zero initial relative speed.
+                internal double ShearLimit {get{return hit.friction*hit.Normal.Peak;}}
+                internal readonly double HoldShear;
                 internal double LossJ {get;private set;}
                 internal double Impulse {get;private set;}
                 double speed,position;
 
-                internal DrivenSlip(ObliqueContact contact,double acceleration,bool cutOnHold=false){
+                internal DrivenSlip(ObliqueContact contact,double acceleration,DriveLimit until=DriveLimit.Separation){
                     if(contact==null)throw new ArgumentNullException("contact");
+                    if(until!=DriveLimit.Separation&&until!=DriveLimit.HoldStart&&until!=DriveLimit.HoldEnd)
+                        throw new ArgumentOutOfRangeException("until");
                     Validate(acceleration,"acceleration",true);
                     if(contact.Normal.Peak==0)throw new ArgumentException("Expected a loaded contact");
                     hit=contact;drive=acceleration;
@@ -53,10 +60,12 @@ namespace Tunek
                         double enter=rise*f,leave=end-(end-rise)*f;
                         Resolve(0,enter,false);
                         Resolve(enter,leave,true);
-                        // Matched control. Remove the external drive at the
-                        // first sustained hold. Without it slip cannot resume.
-                        if(cutOnHold&&Stuck>0){
-                            DriveSeconds=leave-Stuck;
+                        // Matched controls. The two cuts leave exactly the
+                        // same material under the toe. Only the later cut
+                        // needs traction to keep relative speed at zero.
+                        if(until!=DriveLimit.HoldStart&&Stuck>0)HoldShear=-drive*hit.share;
+                        if(until!=DriveLimit.Separation&&Stuck>0){
+                            DriveSeconds=until==DriveLimit.HoldStart?leave-Stuck:leave;
                             Add(leave,end,0,false);
                         }else Resolve(leave,end,false);
                     }

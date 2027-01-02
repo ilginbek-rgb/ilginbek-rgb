@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Traction without sliding
+
+The toe stopped on the same patch of wood in two simulations. The signal from pressure across the surface was identical. Yet the endings sensitive to tissue strain sent **three additional impulses** in one case. The last arrived 8 ms after separation.
+
+![Both toes slide 0.315 mm. Only B still carries 3 N/kg of shear during the hold. Its strain impulses arrive at 16, 20 and 28 ms.](hold-shear.svg)
+
+**[One matched pair](tests/HoldWaveStudy.cs).** In A the external pull stops when the toe stops sliding at 7.88 ms. In B it continues until 17.50 ms, the last moment friction can keep the toe and surface together. Both contacts end at 20 ms. The two impulses from the separate strain rate pathway arrive at 10 ms in both cases. White lines show identical forces. The arrows show arrivals from the strain pathway alone.
+
+**[How the force reaches the endings](src/ShearWave.cs).** While sliding, the tangential force follows the normal load with the sign of slip. During a hold it balances the imposed acceleration after accounting for translation and rotation. [Removing the pull at either boundary](src/DrivenSlip.cs) leaves the same slip and frictional loss. We integrate both directions of tissue response within each millisecond. Neither the speed nor the boundary times are inputs to the nerve endings.
+
+**[Replaying the previous approaches](tests/DrivenSlipStudy.cs).** The table counts contacts with a difference in which impulses arrived or when. We shifted the sampling clock by 0, 0.25, 0.5 and 0.75 ms. Each column counts the same simulated contacts. In the last column the pull continues past the hold, isolating the [late slip](#when-the-branch-keeps-accelerating) from the load during the hold.
+
+| Approach acceleration | Holds | A vs B at original timing | A vs B at all four timings | Late slip at all four timings |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 459 | 163 | 145 | 1 |
+| 16 m/s² | 393 | 297 | 287 | 90 |
+
+At 4 m/s² the two hold conditions differed in 680 of 1,836 replays. Only 96 had different relay pulses. After refill and evaporation, mean absolute differences across all replays were 0.146 mJ/kg in energy input, 0.091 mJ/kg in stored heat and 9.12 ng/kg in water. These estimates count the two shear pathways separately from the pressure experiment.
+
+[An independent momentum calculation](tests/HoldWaveChecks.cs) reproduced 768 membrane comparisons within 6 × 10⁻⁸ in normalized drive. [Pacific parrotlet landings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) informed the friction question. [Human fingertip recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6763843/) provide comparative evidence for directional sensitivity. [African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) measure daily water intake. The sensory gains, delays and costs are assumptions. This calculation runs separately from flight and grip control.
+
 ## When the branch keeps accelerating
 
 The toe stopped sliding, held briefly and slipped again as the normal force fell. **In 459 simulated contacts that last movement changed no nerve impulse arrivals.** Continuing the same drive from first touch, however, changed arrivals in 435 of 512 comparisons. When the branch accelerates matters.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Dieselbe Stelle am Ast
+
+Beide simulierten Zehen glitten 0,315 mm. Nur eine musste weiterhin einem Zug standhalten. Im [abgebildeten Vergleich](biology.de.md#haftkraft-ohne-gleiten) sendete die Dehnungsbahn drei zusätzliche Impulse. Einer traf erst nach dem Kontaktende ein. Jakos Bewegungen in der laufenden Sitzung blieben unberührt.
+
 ## 2. Januar 2027 · Lernen nach einer Umkehr
 
 Als ein Wechsel ankündigte, was zuvor eine Wiederholung vorhergesagt hatte, senkten [jüngere Erfahrungen](research.de.md#wenn-eine-wiederholung-etwas-anderes-ankündigt) den Fehler in allen 40 simulierten Durchläufen. Verschwand der Zusammenhang einfach, war die bisherige Schätzung etwas besser. Beide Vorhersagen bleiben von Jakos Entscheidungen getrennt.

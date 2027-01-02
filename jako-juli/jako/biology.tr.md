@@ -10,6 +10,33 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Kayma durunca kuvvet sürerse
+
+İki simülasyonda parmak dalın aynı noktasında durdu. Yüzeydeki basınç dağılımından gelen sinyal aynıydı. Buna rağmen doku gerinimine duyarlı sinir uçları bir durumda **üç ek atım** gönderdi. Sonuncusu temas bittikten 8 ms sonra ulaştı.
+
+![Her iki örnekte parmak 0,315 mm kayıyor. Tutunma sırasında yalnızca B’de 3 N/kg teğet kuvvet sürüyor. Gerinim yolundaki atımlar 16, 20 ve 28 ms’de ulaşıyor.](hold-shear.svg)
+
+**[Örnek temas çifti](tests/HoldWaveStudy.cs)**
+
+A’da parmağın kayması 7,88 ms’de durunca dalı çeken kuvvet kesiliyor. B’de çekme, sürtünmenin kaymayı önleyebildiği son an olan 17,50 ms’ye kadar sürüyor. İki temas da 20 ms’de bitiyor. Gerinimin değişim hızına duyarlı ayrı yoldaki iki atım her iki durumda da 10 ms’de ulaşıyor. Beyaz çizgiler kuvvetlerin eşit olduğu bölümleri, oklar yalnızca gerinim yolundaki varışları gösteriyor.
+
+**[Kuvvet sinir uçlarına nasıl yansıyor](src/ShearWave.cs)**
+
+Kayma sırasında dala uygulanan teğet kuvvet, yüzeye dik yükle orantılı ve kayma yönünde. Tutunma sırasında dalın ötelenmesi ve dönüşü hesaba katılarak dış ivmeyi dengeliyor. [Çekmeyi iki ayrı anda kesmek](src/DrivenSlip.cs) aynı kayma mesafesini ve sürtünme kaybını veriyor. Her milisaniyenin içinde dokunun iki yöndeki tepkisi ayrı hesaplanıyor. Sinir uçlarına hız veya tutunmanın başlangıç ve bitiş zamanları verilmiyor.
+
+**[Aynı yaklaşmaların yeniden hesaplanması](tests/DrivenSlipStudy.cs)**
+
+Tabloda hangi atımların ulaştığı veya varış zamanları değişen temasları saydık. Örnekleme saatini 0, 0,25, 0,5 ve 0,75 ms kaydırdık. Sütunlar aynı yapay temaslara ait. Son sütunda [geç kaymayı](#dal-hızlanmaya-devam-edince) ayrı incelemek için B ile tutunmadan sonra da çekmenin sürdüğü durumu karşılaştırdık.
+
+| Yaklaşma ivmesi | Tutunma sayısı | İlk zamanlamada A ve B farklı | Dört zamanlamada da A ve B farklı | Geç kayma dört zamanlamada da fark yarattı |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 459 | 163 | 145 | 1 |
+| 16 m/s² | 393 | 297 | 287 | 90 |
+
+4 m/s²’de 1.836 tekrarın 680’inde varışlar farklıydı. Yalnızca 96’sında aktarma hücrelerinin atımları değişti. Rezervler dolup buharlaşma tamamlandığında tüm tekrarlardaki ortalama mutlak fark enerji girişinde 0,146 mJ/kg, depolanan ısıda 0,091 mJ/kg ve suda 9,12 ng/kg oldu. Teğet kuvveti algılayan iki yolun maliyeti basınç deneyinden ayrı hesaplandı.
+
+[Momentum değişimine dayanan bağımsız hesapta](tests/HoldWaveChecks.cs) 768 hücre zarı karşılaştırmasında ölçeklenmiş girdi farkı 6 × 10⁻⁸’in altında kaldı. [Pasifik papağancıklarının inişleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) sürtünme sorusuna esin verdi. [İnsan parmak ucundaki ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC6763843/) yön duyarlılığı için karşılaştırma sağlıyor. [Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su alımını kapsıyor. Duyu kazançları, gecikmeler ve maliyetler varsayım. Bu hesap uçuş ve kavrama kontrolünden ayrı çalışıyor.
+
 ## Dal hızlanmaya devam edince
 
 Parmak dalda kaymayı bıraktı, kısa süre tutundu ve yüzeye dik kuvvet azalınca yeniden kaydı. **Simülasyondaki 459 temasta bu son kayma, sinir uçlarına ulaşan atımların hiçbirini değiştirmedi.** Kuvvetin ilk temastan itibaren sürmesi ise 512 karşılaştırmanın 435’inde atımların gelişini değiştirdi. Dalın ne zaman ivmelendiği önemli.

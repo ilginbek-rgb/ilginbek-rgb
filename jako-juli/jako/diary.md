@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same spot on the branch
+
+Both simulated toes slid 0.315 mm. Only one still had to resist a pull. In [one illustrated comparison](biology.md#traction-without-sliding), the strain pathway sent three extra impulses. One arrived after the toe had already left the branch. Jako’s live movements were untouched.
+
 ## 2 January 2027 · Learning after a reversal
 
 When a switch began to predict what a repeat once did, [recent experience](research.md#when-the-meaning-of-a-repeat-changes) reduced error in all 40 simulated runs. When the relationship simply disappeared, the older estimate did slightly better. Both forecasts remain separate from Jako’s decisions.

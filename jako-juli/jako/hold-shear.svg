@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="516" viewBox="0 0 1152 516" role="img" aria-labelledby="title desc">
+  <title id="title">Traction during a hold · Tangentialkraft beim Haften · Tutunma sırasında teğet kuvvet</title>
+  <desc id="desc">Two simulated contacts stop sliding at 7.876 ms after 0.315 mm. Only B continues to transmit 3 N/kg of shear until 17.505 ms. A sends no strain impulses. In B three arrive at 16, 20 and 28 ms. Separation occurs at 20 ms.</desc>
+  <rect width="1152" height="516" rx="18" fill="#102632"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#eef7f7" font-size="20" text-anchor="middle">
+    <text x="40" y="45" text-anchor="start" font-size="25" font-weight="600">Traction · Tangentialkraft · Teğet kuvvet</text>
+    <path d="M738 37h55" stroke-dasharray="9 6" stroke="#ffbf7e" stroke-width="4"/>
+    <text x="813" y="44" fill="#ffbf7e">A</text>
+    <path d="M874 37h55" stroke="#78e4d7" stroke-width="4"/>
+    <text x="950" y="44" fill="#78e4d7">B</text>
+    <rect x="366.29" y="91" width="288.85999999999996" height="161" fill="#1e3e4a"/>
+    <path d="M130 91V252 M130 361V465" stroke="#294752"/>
+    <text x="130" y="489">0</text>
+    <path d="M280 91V252 M280 361V465" stroke="#294752"/>
+    <text x="280" y="489">5</text>
+    <path d="M430 91V252 M430 361V465" stroke="#294752"/>
+    <text x="430" y="489">10</text>
+    <path d="M580 91V252 M580 361V465" stroke="#294752"/>
+    <text x="580" y="489">15</text>
+    <path d="M730 91V252 M730 361V465" stroke="#93b7c8" stroke-dasharray="4 5"/>
+    <text x="730" y="489">20</text>
+    <path d="M880 91V252 M880 361V465" stroke="#294752"/>
+    <text x="880" y="489">25</text>
+    <path d="M1030 91V252 M1030 361V465" stroke="#294752"/>
+    <text x="1030" y="489">30</text>
+    <path d="M130 91V252H1030M130 192H1030M130 132H1030" stroke="#3b5662" fill="none"/>
+    <text x="72" y="103">N/kg</text>
+    <text x="103" y="139">6</text><text x="103" y="199">3</text><text x="103" y="259">0</text>
+    <text x="511" y="133" font-size="21">v<tspan baseline-shift="sub" font-size="14">rel</tspan> = 0</text>
+    <text x="511" y="180" fill="#78e4d7">3 N/kg</text>
+    <text x="511" y="240" fill="#ffbf7e">0 N/kg</text>
+    <path d="M130 252 L136.56 246.6 L143.13 241.21 L149.69 235.83 L156.25 230.47 L162.82 225.14 L169.38 219.84 L175.95 214.57 L182.51 209.35 L189.07 204.18 L195.64 199.07 L202.2 194.02 L208.76 189.04 L215.33 184.13 L221.89 179.3 L228.46 174.56 L235.02 169.91 L241.58 165.36 L248.15 160.91 L254.71 156.56 L261.27 152.33 L267.84 148.22 L274.4 144.23 L280.97 140.37 L287.53 136.64 L294.09 133.04 L300.66 129.59 L307.22 126.28 L313.78 123.12 L320.35 120.11 L326.91 117.25 L333.48 114.56 L340.04 112.03 L346.6 109.66 L353.17 107.46 L359.73 105.43 L366.29 103.58" fill="none" stroke="#e1edef" stroke-width="4"/>
+    <path d="M366.29 103.58V192 H655.15V252" fill="none" stroke="#78e4d7" stroke-width="4"/>
+    <path d="M366.29 192V252 H655.15" fill="none" stroke="#ffbf7e" stroke-width="4" stroke-dasharray="9 6"/>
+    <path d="M655.15 252H1030" stroke="#e1edef" stroke-width="4"/>
+    <text x="366.29" y="280">7.88 ms</text><text x="655.15" y="280">17.50 ms</text>
+    <rect x="786" y="112" width="188" height="71" rx="8" fill="#102632"/>
+    <text x="880" y="139" fill="#c6d9df">Δx<tspan baseline-shift="sub" font-size="14">A</tspan> = Δx<tspan baseline-shift="sub" font-size="14">B</tspan></text>
+    <text x="880" y="170" fill="#c6d9df">0.315 mm</text>
+    <path d="M40 305H1112" stroke="#385463"/>
+    <text x="40" y="341" text-anchor="start" font-weight="600" font-size="23">Strain · Dehnung · Gerinim</text>
+    <text x="730" y="341" fill="#c6d9df">20 ms</text>
+    <text x="94" y="385" fill="#ffbf7e">A</text><text x="94" y="460" fill="#78e4d7">B</text>
+    <path d="M130 378H1030" stroke="#ffbf7e" stroke-dasharray="9 6" stroke-width="2"/>
+    <path d="M130 452H1030" stroke="#78e4d7" stroke-width="2"/>
+    <path d="M610 452v-31m-7 7 7-7 7 7" fill="none" stroke="#78e4d7" stroke-width="3"/>
+    <text x="610" y="412" fill="#92f3e8">16</text>
+    <path d="M730 452v-31m-7 7 7-7 7 7" fill="none" stroke="#78e4d7" stroke-width="3"/>
+    <text x="730" y="412" fill="#92f3e8">20</text>
+    <path d="M970 452v-31m-7 7 7-7 7 7" fill="none" stroke="#78e4d7" stroke-width="3"/>
+    <text x="970" y="412" fill="#92f3e8">28</text>
+    <text x="1083" y="489">ms</text>
+  </g>
+</svg>

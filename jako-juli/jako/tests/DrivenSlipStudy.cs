@@ -22,6 +22,7 @@ namespace Tunek
             var results=new int[512];
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
             var all=new PhaseComparison();var late=new PhaseComparison();
+            var traction=samples==256?new TractionStudy():null;
             int reverse=0,held=0,back=0,renewed=0,still=0,agree=0,persist=0;
             double distance=0,maximum=0,loss=0;
             for(int run=0;run<8;run++){
@@ -43,7 +44,7 @@ namespace Tunek
                     // The support has already switched from +a to -a.
                     // Keep only the component along the entry tangent.
                     double drive=-Vector.CrossProduct(hit.Outward,a);
-                    var path=new Motion(m,drive);var cut=new Motion(m,drive,true);
+                    var path=new Motion(m,drive);var cut=new Motion(m,drive,Motion.DriveLimit.HoldStart);
                     double end=m.Normal.Duration,at=1000*hit.Time,start=phase+hit.MaterialM/pitch;
                     Func<Motion,RecontactReading> read=motion=>RecontactRecord(null,
                         new RecontactLoad(m,at,start,samples:samples,driven:motion),96,at,history.Value,true);
@@ -62,6 +63,12 @@ namespace Tunek
                             NearToe(path.Distance-cut.Distance,extra)))
                             throw new Exception("Different movement before hold");
                         var pinned=read(cut);
+                        if(traction!=null){
+                            var release=new Motion(m,drive,Motion.DriveLimit.HoldEnd);
+                            if(RoundDifference(pinned,read(release)))
+                                throw new Exception("Stationary surface changed pressure events");
+                            traction.Add(cut,release,path,at);
+                        }
                         late.Add(pinned,actual,power);
                         changed=RoundDifference(pinned,actual);
                     }else if(!NearToe(cut.Distance,path.Distance))throw new Exception("Cut without hold");
@@ -79,6 +86,7 @@ namespace Tunek
                 1e6*loss/renewed,agree,persist);
             DrivenReport(acceleration,samples,"entry",all);
             DrivenReport(acceleration,samples,"resume",late);
+            if(traction!=null)traction.Report(acceleration);
             if(all.Total!=512||still+all.Arrivals!=512||renewed!=held||renewed!=late.Total||
                 back>reverse||late.Input>late.Arrivals||late.Orders>late.Arrivals)
                 throw new Exception("Inconsistent sliding comparisons");

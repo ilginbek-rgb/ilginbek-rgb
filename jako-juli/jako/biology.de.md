@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Haftkraft ohne Gleiten
+
+Die Zehe kam in zwei Simulationen auf derselben Stelle des Asts zum Halt. Die Druckverteilung lieferte dasselbe Signal. Die auf Gewebedehnung empfindlichen Nervenendigungen sendeten in einem Fall dennoch **drei zusätzliche Impulse**. Der letzte traf 8 ms nach dem Kontaktende ein.
+
+![Beide Zehen gleiten 0,315 mm. Nur B überträgt während der Haftung weiterhin 3 N/kg Tangentialkraft. Die Impulse der Dehnungsbahn treffen nach 16, 20 und 28 ms ein.](hold-shear.svg)
+
+**[Ein Beispielpaar](tests/HoldWaveStudy.cs).** In A endet der äußere Zug nach 7,88 ms, sobald die Zehe aufhört zu gleiten. In B bleibt er bis 17,50 ms bestehen. Bis dahin reicht die Haftreibung aus. Beide Kontakte enden nach 20 ms. Die beiden Impulse der getrennten Bahn für die Dehnungsrate treffen in beiden Fällen nach 10 ms ein. Weiß markiert gleiche Kräfte. Die Pfeile zeigen nur die Ankünfte aus der Dehnungsbahn.
+
+**[Wie die Kraft die Nervenendigungen erreicht](src/ShearWave.cs).** Beim Gleiten folgt die Tangentialkraft der Normalkraft mit dem Vorzeichen der Gleitbewegung. Beim Haften gleicht sie die äußere Beschleunigung unter Berücksichtigung von Verschiebung und Drehung aus. [Beide Abschaltzeitpunkte](src/DrivenSlip.cs) ergeben denselben Gleitweg und Reibungsverlust. Wir integrieren beide Richtungen der Gewebereaktion innerhalb jeder Millisekunde. Die Nervenendigungen erhalten weder die Geschwindigkeit noch die Zeitpunkte der Übergänge.
+
+**[Dieselben Anflüge erneut berechnet](tests/DrivenSlipStudy.cs).** Die Tabelle zählt Kontakte, bei denen andere Impulse eintrafen oder sich ihre Ankunftszeit änderte. Wir verschoben die Abtastung um 0, 0,25, 0,5 und 0,75 ms. Die Spalten beziehen sich auf dieselben simulierten Kontakte. Die letzte Spalte vergleicht B mit weiter anhaltendem Zug, um das [späte Rutschen](#wenn-der-ast-weiter-beschleunigt) getrennt zu erfassen.
+
+| Beschleunigung beim Anflug | Haftphasen | A und B bei ursprünglicher Abtastung verschieden | Bei allen vier Abtastungen verschieden | Spätes Rutschen bei allen vier Abtastungen erkennbar |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 459 | 163 | 145 | 1 |
+| 16 m/s² | 393 | 297 | 287 | 90 |
+
+Bei 4 m/s² unterschieden sich die Ankünfte in 680 von 1.836 Wiederholungen. Nur in 96 Fällen änderten sich die Impulse der Relaiszellen. Nach Auffüllen der Reserven und Verdunstung betrugen die mittleren absoluten Unterschiede über alle Wiederholungen 0,146 mJ/kg Energiezufuhr, 0,091 mJ/kg gespeicherte Wärme und 9,12 ng/kg Wasser. Die beiden Bahnen für Tangentialkraft werden getrennt vom Druckversuch abgerechnet.
+
+[Eine unabhängige Rechnung aus der Impulsänderung](tests/HoldWaveChecks.cs) ergab bei 768 Membranvergleichen Abweichungen unter 6 × 10⁻⁸ im normierten Eingang. [Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) gaben den Anstoß zur Reibungsfrage. [Messungen an menschlichen Fingerkuppen](https://pmc.ncbi.nlm.nih.gov/articles/PMC6763843/) liefern Vergleichsdaten zur Richtungsempfindlichkeit. [Messungen an Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Wasseraufnahme. Verstärkung, Verzögerungen und Kosten sind Annahmen. Die Rechnung läuft getrennt von Flug und Griffsteuerung.
+
 ## Wenn der Ast weiter beschleunigt
 
 Die Zehe kam auf dem Ast zum Halt und rutschte beim Nachlassen der Normalkraft erneut. **In 459 simulierten Kontakten änderte diese letzte Bewegung keine einzige Impulsankunft.** Wirkte der Antrieb hingegen ab der ersten Berührung weiter, änderten sich die Ankünfte in 435 von 512 Vergleichen. Der Zeitpunkt der Beschleunigung spielt also eine Rolle.

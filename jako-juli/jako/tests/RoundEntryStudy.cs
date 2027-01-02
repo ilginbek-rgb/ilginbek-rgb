@@ -39,7 +39,7 @@ namespace Tunek
                     throw new Exception("Unbalanced cost of signalling");
                 Heat+=Math.Abs(stored);Water+=Math.Abs(change);Paid+=Math.Abs(extra);
             }
-            static double[] Cost(Balance x){
+            internal static double[] Cost(Balance x){
                 var due=HeatWaterBalance.OutstandingCost.From(x.LeftDebtJ,x.PendingBreathMg,
                     shearSupply,shearLag,4,.5,2).Value;
                 return new[]{x.Body.MetabolicJ.Value+due.InputJ,x.Body.StoredJ.Value+due.HeatJ,

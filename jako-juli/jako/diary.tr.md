@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dalın aynı noktasında
+
+İki yapay temasta da parmak 0,315 mm kaydı. Yalnızca birinde çekmeye karşı koymayı sürdürdü. [Grafikteki karşılaştırmada](biology.tr.md#kayma-durunca-kuvvet-sürerse) gerinim yolunda üç ek atım oluştu. Biri parmak daldan ayrıldıktan sonra ulaştı. Açık oturumdaki Jako’nun hareketlerine dokunulmadı.
+
 ## 2 Ocak 2027 · Eski ilişki tersine dönünce
 
 Önce aynı işitsel sinyalin baskın kalması, sonra diğerinin öne geçmesi stres artışını haber verdi. Bu değişimin ardından [yakın geçmişi hesaba katmak](research.tr.md#tekrarın-anlamı-değişince) 40 yapay denemenin tamamında hatayı düşürdü. İlişki ortadan kalktığında önceki hesap biraz daha başarılıydı. İki tahmin de Jako’nun kararlarından ayrı tutuluyor.

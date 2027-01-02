@@ -11,7 +11,7 @@ namespace Tunek
             var m=new Impact(.25,-.1,1,1,.01,.04,.12,.4,.25,2,2);
             var zero=new Impact(0,0,1,.5,.01,.05,0,.4,.25,2);
             var p=new Motion(m,4);
-            var cut=new Motion(m,4,true);
+            var cut=new Motion(m,4,Motion.DriveLimit.HoldStart);
             double end=m.Normal.Duration;
             int refused=0;
             try{new Motion(null,1);}catch(ArgumentNullException){refused++;}
@@ -110,6 +110,9 @@ namespace Tunek
         static void DrivenSlipChecks(){
             DrivenLimits();
             DrivenReference();
+            HoldWaveLimits();
+            HoldWaveReference();
+            HoldWaveExample();
             BandQuadrature(true);
             DrivenComparisons();
         }
