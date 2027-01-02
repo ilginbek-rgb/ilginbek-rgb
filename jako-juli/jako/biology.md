@@ -10,6 +10,21 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A changing signal at a fixed angle
+
+Even if the angle of a leg stays fixed, the response to its last movement can fade. Until now the [joint observer](src/HockAfferents.cs) estimated that response at the end of a millisecond and used it for the whole interval. In the [updated model](src/Cognition.cs), the reference adapts over 60 ms while the sensory membrane charges over 10 ms. If a direction becomes active partway through, only the remaining time contributes. Spikes are still resolved once per millisecond. Independent numerical integration across 202 zero crossings and two 500 ms traces gave a maximum absolute difference below 1.3 × 10⁻⁹ in the normalized input.
+
+**What changed on landing?** We replayed the same leg angles and sole measurements through both calculations during [20 simulated flights](tests/HockIntegrationChecks.cs). At 40 frames per second, the relay sequence changed in all 20 and the total count changed in 14. The left–right contrast used to predict the first load changed in four. **No prediction changed.** In all 20 flights only the left foot carried the first measured load. These trials cannot show whether either calculation predicts a right-foot landing better.
+
+| Both legs over 20 flights | Previous calculation | Continuous adaptation |
+|---|---:|---:|
+| Sensory spikes | 20,504 | 20,537 |
+| Relay spikes | 2,515 | 2,532 |
+
+We kept the same skin input and [balanced each run separately](tests/SkinBalanceChecks.cs). The energy needed to replenish the signals rose in 16 flights and fell in four. Mean changes were +5.53 mJ/kg for eventual replenishment, +3.66 mJ/kg for heat stored at two seconds and −0.242 µg/kg for net water at two seconds. These are assumed signal costs. The calculation cannot change the flight, grip or water supply.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the distinction between a changed signal and an unchanged outcome. [Muscle recordings in ducks](https://pubmed.ncbi.nlm.nih.gov/5500993/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern other species. Angle is a proxy for stretch. Neither the time constants nor the costs have been measured here in African greys. The older comparisons below retain their original calculation.
+
 ## A touch between two frames
 
 A point on the toe starts **150 µm above a fixed branch**. At constant zero velocity it stays there. With a brief change of speed it hits the surface after **6.46 ms**. Without the collision the point would return to the same position and velocity at 20 ms. Looking only at the two ends of the free path would miss the impact.

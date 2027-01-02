@@ -10,6 +10,21 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein veränderliches Signal bei gleichem Winkel
+
+Auch bei festem Gelenkwinkel kann die Antwort auf die letzte Bewegung abklingen. Bisher setzte das [Modell](src/HockAfferents.cs) für eine ganze Millisekunde die Antwort am Ende dieses Zeitraums an. Im [neuen Quellcode](src/Cognition.cs) passt sich der Referenzwert mit einer Zeitkonstante von 60 ms an, während sich die Membran mit 10 ms auflädt. Wird eine Richtung erst im Verlauf des Intervalls aktiv, zählt nur die restliche Zeit. Die Auflösung für Impulse bleibt bei einer Millisekunde. Bei 202 Nulldurchgängen und zwei Verläufen von je 500 ms blieb die absolute Abweichung des normierten Eingangssignals gegenüber einer unabhängigen numerischen Integration unter 1,3 × 10⁻⁹.
+
+**Was änderte sich bei der Landung?** Beide Rechnungen erhielten in [20 simulierten Flügen](tests/HockIntegrationChecks.cs) dieselben Gelenkwinkel und Sohlenmessungen. Bei 40 Bildern pro Sekunde änderte sich in allen 20 Flügen die Impulsfolge der Relaiszellen und in 14 die Gesamtzahl. Viermal änderte sich die Differenz zwischen den Beinen, aus der das Modell die erste Lastverteilung schätzt. **Alle Vorhersagen blieben gleich.** Bei der ersten gemessenen Belastung trug immer nur der linke Fuß Gewicht. Für Landungen mit dem rechten Fuß lässt sich daraus kein Vorteil ableiten.
+
+| Beide Beine über 20 Flüge | Bisherige Rechnung | Kontinuierliche Anpassung |
+|---|---:|---:|
+| Sensorische Impulse | 20.504 | 20.537 |
+| Impulse der Relaiszellen | 2.515 | 2.532 |
+
+Die Hautsignale blieben gleich. Wir [bilanzierten jeden Lauf getrennt](tests/SkinBalanceChecks.cs). Der Energiebedarf zum Auffüllen der Reserven stieg in 16 Flügen und sank in vier. Im Mittel ergaben sich +5,53 mJ/kg bis zum vollständigen Ausgleich. Nach zwei Sekunden lagen die Unterschiede bei +3,66 mJ/kg gespeicherter Wärme und −0,242 µg/kg in der Wasserbilanz. Die angenommenen Signalkosten ändern weder Flug noch Griff oder Wasservorrat.
+
+[Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten an, Signal und Ergebnis getrennt zu vergleichen. [Muskelmessungen bei Enten](https://pubmed.ncbi.nlm.nih.gov/5500993/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen andere Arten. Der Winkel dient als Näherung für Dehnung. Für Graupapageien fehlen uns Messwerte für diese Zeitkonstanten und Kosten. Die älteren Vergleiche weiter unten behalten ihre ursprüngliche Rechnung.
+
 ## Eine Berührung zwischen zwei Bildern
 
 Ein Punkt an der Zehe ruht **150 µm über einem festen Ast**. Ändert sich seine Geschwindigkeit kurzzeitig, trifft er nach **6,46 ms** auf die Oberfläche. Ohne Kollision hätte der Punkt nach 20 ms wieder dieselbe Position und Geschwindigkeit. Wer nur Anfang und Ende der freien Bahn betrachtet, übersieht den Aufprall.

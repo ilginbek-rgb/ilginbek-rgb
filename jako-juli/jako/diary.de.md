@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Landung, andere Signale
+
+Das [Beinsignal klingt jetzt auch innerhalb einer Millisekunde ab](biology.de.md#ein-veränderliches-signal-bei-gleichem-winkel). Das änderte die Impulsfolge der Relaiszellen bei allen 20 simulierten Flügen. Die Vorhersage der ersten Belastung blieb gleich. Bei der ersten Messung trug immer der linke Fuß die Last. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Zwei blaue Streifen
 
 Mit der [gespeicherten Neigung](research.de.md#der-streifen-hinter-der-blende) sank die Zahl direkter Verwechslungen bei Teilverdeckung in 768 simulierten Ansichten von 638 auf 221. Gedrehte Gegenstände waren dafür schwerer wiederzuerkennen. Nur bestätigte sichtbare Merkmale gelangen in den Speicher. Die laufende Sitzung blieb unverändert.

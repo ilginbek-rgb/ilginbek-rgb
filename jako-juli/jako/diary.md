@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same landing, different signals
+
+Letting the [leg signal fade during each millisecond](biology.md#a-changing-signal-at-a-fixed-angle) changed the sequence of relay spikes on all 20 simulated flights. The prediction of which foot would take the first load stayed the same. Every first reading favoured the left foot. The live session was untouched.
+
 ## 2 January 2027 · Two blue strips
 
 [Remembering the tilt](research.md#the-strip-behind-the-screen) cut direct mismatches under partial cover from 638 to 221 in 768 simulated views. It also made a turned object harder to recognize. Only confirmed visible measurements enter memory. We left the live session untouched.

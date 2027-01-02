@@ -10,10 +10,10 @@ namespace Tunek
     {
         const double Step=PlantarAfferents.Step,StaticGain=2,ChangeGain=32;
         const int Window=PlantarAfferents.WindowMs;
-        const double ReferenceSeconds=.060,Membrane=PlantarAfferents.MembraneSeconds;
+        const double Membrane=PlantarAfferents.MembraneSeconds,ReferenceSeconds=6*Membrane;
         static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
         static readonly double Leak=1-Math.Exp(-Step/Membrane);
-        // The existing one-step encoder evaluates each held angle against
+        // Historical control for comparisons. Evaluate each held angle against
         // the reference at the start of the tick. Rectify the two drives
         // separately so opening and closing within one tick cannot cancel.
         static double Drives(double angle,double start,out double up,out double down){
@@ -53,7 +53,63 @@ namespace Tunek
                 reference=next;
             }
         }
+        // In the integrated observer the reference keeps moving while
+        // the membrane charges. For a held angle the unrectified input
+        // is b + h exp(-t/R). Only a negative h can cross zero.
+        internal struct ContinuousExposure {
+            struct Slice {
+                readonly double duration,baseWeight,initialWeight;
+                internal readonly double Slow,Retained;
+                internal Slice(double seconds){
+                    duration=seconds;
+                    double q=Slow=Math.Exp(-seconds/ReferenceSeconds);
+                    Retained=Math.Exp(-seconds/Membrane);
+                    // R = 6 M. Factor the two integrals into nonnegative
+                    // weights for b and b+h. This also resolves a very
+                    // short active tail without subtracting two leaks.
+                    double d=1-q;
+                    baseWeight=.2*d*d*(5+q*(4+q*(3+q*(2+q))));
+                    // Both weights sum to the membrane leak, including
+                    // at a constant angle exactly on a firing threshold.
+                    initialWeight=Math.Max(0,(1-Retained)-baseWeight);
+                }
+                internal double Charge(double b,double h){
+                    if(b+h>=0)return b*baseWeight+(b+h)*initialWeight;
+                    if(b==0||b+h*Slow<=0)return 0;
+                    // At the crossing the initial drive is exactly zero.
+                    double tail=duration-ReferenceSeconds*Math.Log(-h/b);
+                    return tail>0?b*new Slice(tail).baseWeight:0;
+                }
+            }
+            static readonly Slice Whole=new Slice(Step);
+            double level,consumed,opening,closing;
+            void Append(double end,ref double reference){
+                double dt=end-consumed;
+                if(dt<=0)return;
+                var slice=dt==Step?Whole:new Slice(dt);
+                double change=ChangeGain*(level-reference);
+                opening=opening*slice.Retained+slice.Charge(StaticGain*level,change);
+                closing=closing*slice.Retained+slice.Charge(StaticGain*(1-level),-change);
+                reference=level+(reference-level)*slice.Slow;
+                consumed=end;
+            }
+            internal void Hold(double position,double phase,ref double reference){
+                if(level!=position&&phase>SensoryTrace.TimeTolerance)
+                    Append(Math.Min(phase,Step),ref reference);
+                level=position;
+            }
+            internal void Complete(ref double reference,out double up,out double down){
+                Append(Step,ref reference);
+                up=opening/Leak;down=closing/Leak;
+                consumed=opening=closing=0;
+            }
+        }
         Exposure exposure;
+        ContinuousExposure continuous;
+        readonly bool integrated;
+        internal static HockAfferents Integrated(bool activityDependent=false){
+            return new HockAfferents(activityDependent,true);
+        }
         readonly HeatWaterBalance.SignalTotals[] history=new HeatWaterBalance.SignalTotals[Window+1];
         // Keep weights as increments. Subtracting two large lifetime
         // totals can lose a small release or exceed the arrival count.
@@ -62,7 +118,9 @@ namespace Tunek
         StretchChannel opening,closing;
         readonly bool activityDependent;
         internal HockAfferents():this(false){}
-        internal HockAfferents(bool activityDependent){
+        internal HockAfferents(bool activityDependent):this(activityDependent,false){}
+        HockAfferents(bool activityDependent,bool integrated){
+            this.integrated=integrated;
             this.activityDependent=activityDependent;
             opening=closing=new StretchChannel(activityDependent);
         }
@@ -92,7 +150,7 @@ namespace Tunek
             if(double.IsNaN(at))return;
             opening=closing=new StretchChannel(activityDependent);
             Radians=reference=0;ElapsedMs=0;at=double.NaN;
-            exposure=default(Exposure);
+            exposure=default(Exposure);continuous=default(ContinuousExposure);
             // Every other prefix will be overwritten before it can be read.
             history[0]=new HeatWaterBalance.SignalTotals();contrast[0]=0;Generation++;
         }
@@ -104,10 +162,13 @@ namespace Tunek
                 // Commit the last reading only once it spans time. A
                 // same-time revision therefore contributes no exposure.
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
-                exposure.Hold(Radians/Math.PI,(at-origin)-ElapsedMs*Step,reference);
+                double phase=(at-origin)-ElapsedMs*Step;
+                if(integrated)continuous.Hold(Radians/Math.PI,phase,ref reference);
+                else exposure.Hold(Radians/Math.PI,phase,reference);
                 while(ElapsedMs<end){
                     double up,down;
-                    exposure.Complete(ref reference,out up,out down);
+                    if(integrated)continuous.Complete(ref reference,out up,out down);
+                    else exposure.Complete(ref reference,out up,out down);
                     ElapsedMs++;
                     release[(ElapsedMs-1)%Window]=opening.Advance(up,ElapsedMs)+closing.Advance(down,ElapsedMs);
                     contrast[ElapsedMs%contrast.Length]=opening.Relayed-closing.Relayed;

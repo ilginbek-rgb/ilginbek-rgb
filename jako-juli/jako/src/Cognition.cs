@@ -159,7 +159,7 @@ namespace Tunek
         internal readonly SomaticState BodySense=new SomaticState();
         internal readonly PlantarSense Soles=new PlantarSense();
         internal readonly NeckAfferents Neck=new NeckAfferents();
-        internal readonly HockAfferents[] Hocks={new HockAfferents(),new HockAfferents()};
+        internal readonly HockAfferents[] Hocks={HockAfferents.Integrated(),HockAfferents.Integrated()};
         internal readonly HockReturn ReturningLoad=new HockReturn();
         internal readonly PadOnset PadTouch=PadOnset.Integrated();
         internal readonly BillSense Bill=new BillSense();

@@ -143,6 +143,7 @@ namespace Tunek
             double weightedMax=0;
             var tails=new SkinTailStudy();
             var membrane=new PadDoseStudy();
+            var integration=new HockIntegrationStudy();
             var regularReturns=new AngularReturns();var sparseReturns=new AngularReturns();
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
@@ -153,12 +154,14 @@ namespace Tunek
                 // Keep the older terminal, delay and energy studies on
                 // their common endpoint input. Compare it with the installed
                 // membrane on exactly the same geometry and joint readings.
-                membrane.Start(b.Attention.PadTouch,b.Attention.Hocks);
-                var route=new SkinRoute(membrane.Endpoint,b.Attention.Hocks);
+                integration.Start(b);
+                membrane.Start(b.Attention.PadTouch,integration.Control);
+                var route=new SkinRoute(membrane.Endpoint,integration.Control);
                 var shares=new double[81];
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);b.Time+=3*n;
                     scene.Pose(b);scene.SenseFeathers(b);
+                    integration.Measure(b,i);
                     membrane.Measure(i,b.ObservationTime,b.Attention.Soles);
                     route.Measure(i,b.ObservationTime,tails);
                     if(i==72){
@@ -182,7 +185,7 @@ namespace Tunek
                     sparse.Observe(b.ObservationTime,joints,b.Attention.Soles);
                 }
                 var t=full.Latest.Value;var u=sparse.Latest.Value;
-                regularReturns.Compare(t);sparseReturns.Compare(u);
+                regularReturns.Compare(integration.Prior.Latest.Value);sparseReturns.Compare(u);
                 if(route.RouteMinimum>1)shortfall++;
                 if(route.WeightedMinimum>1)weightedShortfall++;
                 weightedMax=Math.Max(weightedMax,route.WeightedMinimum);
@@ -204,7 +207,7 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             tails.Report();
-            membrane.Report();
+            membrane.Report();integration.Report();
             regularReturns.Report(25);sparseReturns.Report(100);
             for(int i=0;i<totals.Length;i++)totals[i].Landing.Report(PadStrides[i]);
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);

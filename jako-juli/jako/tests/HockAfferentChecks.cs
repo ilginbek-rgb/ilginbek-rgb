@@ -86,6 +86,7 @@ namespace Tunek
             Check(true,"Bacak eklemlerinde açılma ve kapanma iki ayrı yönde kodlanıyor. Dört örnekleme düzeninde atım zamanları aynı");
             HockBalanceChecks();
             AngularChecks();
+            HockIntegralChecks();
             HockFlightChecks();
         }
         static void HockFlightChecks(){
@@ -95,7 +96,8 @@ namespace Tunek
                 b.Duration=2;b.Action=Act.Ucuyor;b.Mind.Travel.Motor.Launch(b);
                 var seed=b.Seed;var decision=b.Mind.Intention;var target=b.Target;
                 var joints=b.Attention.Hocks;var soles=b.Attention.Soles;
-                int clear=0,bearing=0,run=0,windows=0,relayed=0;
+                var control=new[]{new HockAfferents(),new HockAfferents()};
+                int clear=0,bearing=0,run=0,windows=0,relayed=0,oldRelayed=0;
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);scene.Pose(b);scene.SenseFeathers(b);
                     double now=b.ObservationTime;
@@ -104,6 +106,7 @@ namespace Tunek
                     for(int k=0;k<2;k++)
                         if(!(Math.Abs(joints[k].Radians-HockSpanAngle(rig,k))<1e-8))
                             throw new Exception("Wrong angle in flight");
+                    for(int k=0;k<2;k++)control[k].Observe(now,joints[k].Radians);
                     if(soles.BearingDigits(0)+soles.BearingDigits(1)>0){bearing++;run=0;continue;}
                     clear++;
                     // Eleven consecutive unloaded readings span ten intervals.
@@ -111,8 +114,9 @@ namespace Tunek
                     windows++;
                     if(!joints.All(j=>j.Recent(now).Value.Arrived>0))throw new Exception("No joint signal");
                     if(joints.All(j=>j.Recent(now).Value.Relayed>0))relayed++;
+                    if(control.All(j=>j.Recent(now).Value.Relayed>0))oldRelayed++;
                 }
-                if(clear!=62||bearing!=19||windows!=52||relayed!=38||b.Seed!=seed||
+                if(clear!=62||bearing!=19||windows!=52||oldRelayed!=38||relayed!=(forward?38:39)||b.Seed!=seed||
                     b.Mind.Intention!=decision||b.Action!=Act.Ucuyor||b.Target!=target)throw new Exception("Flight trace");
                 var end=b.ObservationTime;var original=joints[0].Recent(end).Value;
                 for(int i=0;i<20;i++){scene.SenseFeathers(b);CareReading.HockLine(joints[0],end,0);}

@@ -10,6 +10,21 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Açı sabitken değişen sinyal
+
+Bacak açısı sabit kalsa bile son hareketin duyusal etkisi azalabilir. [Eklem modeli](src/HockAfferents.cs) eskiden bir milisaniyenin sonundaki yanıtı o sürenin tamamına uyguluyordu. [Yeni kaynakta](src/Cognition.cs) referans değer 60 ms zaman sabitiyle değişirken duyu hücresinin zarı 10 ms zaman sabitiyle yükleniyor. Bir yön aralığın ortasında sinyal üretmeye başlarsa yalnızca kalan süre hesaba giriyor. Atımların zaman çözünürlüğü hâlâ bir milisaniye. 202 sıfır geçişini ve 500’er milisaniyelik iki diziyi bağımsız sayısal integralle karşılaştırdık. Normalleştirilmiş girdideki en büyük mutlak fark 1,3 × 10⁻⁹’un altındaydı.
+
+**Konarken ne değişti?** [20 yapay uçuşta](tests/HockIntegrationChecks.cs) iki hesaba da aynı eklem açılarını ve ayak tabanı ölçümlerini verdik. Saniyede 40 karede aktarma hücrelerinin atım dizisi 20 uçuşun tamamında, toplam atım sayısı 14 uçuşta değişti. İlk yük dağılımını öngörmek için kullanılan sol ve sağ bacak sinyalleri arasındaki fark dört uçuşta değişti. **Tahminlerin hepsi aynı kaldı.** İlk ölçülen yükü her seferinde yalnız sol ayak taşıdı. Sağ ayağın önce konduğu bir durumda hangi hesabın daha iyi tahmin yapacağını bu uçuşlardan çıkaramayız.
+
+| 20 uçuşta iki bacağın toplamı | Önceki hesap | Sürekli uyum |
+|---|---:|---:|
+| Duyu hücresi atımı | 20.504 | 20.537 |
+| Aktarma hücresi atımı | 2.515 | 2.532 |
+
+Deri sinyallerini sabit tuttuk ve [her uçuşun dengesini ayrı hesapladık](tests/SkinBalanceChecks.cs). Sinyallerin tükettiği rezervi yenilemek için gereken enerji 16 uçuşta arttı, dördünde azaldı. Yenileme tamamlanana kadar gereken enerji ortalama 5,53 mJ/kg arttı. İkinci saniyenin sonunda depolanan ısı farkı ortalama +3,66 mJ/kg, net su farkı −0,242 µg/kg oldu. Varsayımsal sinyal maliyetleri uçuşu, kavrayışı veya su miktarını değiştirmiyor.
+
+[Alex’in karşılaştırma çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) sinyaldeki değişimle sonuçtaki değişimi ayrı incelememize esin verdi. [Ördeklerdeki kas ölçümleri](https://pubmed.ncbi.nlm.nih.gov/5500993/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) başka türlere ait. Açıyı kasın gerilmesine yaklaşık bir gösterge olarak kullanıyoruz. Bu süreler ve maliyetler için Afrika grisine özgü ölçümümüz yok. Aşağıdaki eski karşılaştırmalar kendi dönemlerindeki hesabı koruyor.
+
 ## Kareler arasındaki temas
 
 Parmak ucundaki bir nokta sabit dalın **150 µm üzerinde** duruyor. Hızı kısa bir süre değişirse **6,46 ms sonra** dala çarpıyor. Dal olmasaydı nokta 20 ms sonunda aynı konuma ve hıza dönecekti. Serbest hareketin yalnızca başına ve sonuna bakarsak çarpmayı kaçırıyoruz.

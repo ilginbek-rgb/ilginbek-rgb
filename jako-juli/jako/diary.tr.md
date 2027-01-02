@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı konma, farklı sinyaller
+
+[Bacaktan gelen sinyalin bir milisaniye içinde nasıl azaldığını](biology.tr.md#açı-sabitken-değişen-sinyal) hesaba katınca 20 yapay uçuşun tamamında aktarma hücrelerinin atım dizisi değişti. İlk yükün hangi ayağa bineceğine ilişkin tahmin aynı kaldı. İlk ölçümde yükü hep sol ayak taşıdı. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · İki mavi şerit
 
 [Şeridin eğimini hatırlamak](research.tr.md#örtünün-arkasındaki-şerit) kısmen örtülü 768 yapay görüntüde doğrudan yanlış eşleşme sayısını 638’den 221’e indirdi. Aynı nesne döndüğünde ise tanımak zorlaştı. Belleğe yalnızca görülen ve doğrulanan ölçümler giriyor. Açık oturuma dokunmadık.

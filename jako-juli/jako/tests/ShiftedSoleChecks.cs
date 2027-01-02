@@ -198,6 +198,7 @@ namespace Tunek
             var seed=b.Seed;var decision=b.Mind.Intention;
             var replay=PadOnset.Integrated();var pads=b.Attention.PadTouch;
             var endpoint=new PadOnset();
+            var control=new[]{new HockAfferents(),new HockAfferents()};
             for(int frame=0;frame<14;frame++){
                 At(b,100+frame*.025);
                 int extent=frame<5?38:frame<8?62:78;
@@ -235,6 +236,7 @@ namespace Tunek
                 }
                 replay.Observe(now,depth,null);
                 endpoint.Observe(now,depth,null);
+                for(int side=0;side<2;side++)control[side].Observe(now,b.Attention.Hocks[side].Radians);
                 for(int i=0;i<24;i++){
                     var p=pads.Read(i);var q=replay.Read(i);
                     if(p.Sent!=q.Sent||p.Received!=q.Received||p.Relayed!=q.Relayed||p.Last!=q.Last||
@@ -253,7 +255,7 @@ namespace Tunek
                     b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
                     throw new Exception("Unstable support or inferred pressure after a second contact");
             }
-            ShiftSkinBalance(b,scale,articulated,endpoint);
+            ShiftSkinBalance(b,scale,articulated,endpoint,control);
             scene.ComposeLocal(new Vector());scene.SenseFeathers(b);
             var stale=scene.ReadEyes();
             if(pads.UnweighedAt(b.ObservationTime).HasValue||pads.ElapsedMs!=0||stale.LeftPalm.HasValue||stale.RightPalm.HasValue)
@@ -264,11 +266,18 @@ namespace Tunek
                 (articulated?"esnek":"kontrol")+" × "+scale);
         }
 
-        static void ShiftSkinBalance(Bird b,int scale,bool articulated,PadOnset endpoint){
+        static void ShiftSkinBalance(Bird b,int scale,bool articulated,PadOnset endpoint,HockAfferents[] control){
             double now=b.ObservationTime;
             var pads=b.Attention.PadTouch;var hocks=b.Attention.Hocks;
             var skin=SkinBill(pads,now);
-            var all=SkinBill(pads,now,40,hocks[0],hocks[1]);
+            var current=SkinBill(pads,now,40,hocks[0],hocks[1]);
+            if(current.Signals.Emissions!=(articulated?157:scale==1?248:257)||
+                current.Signals.Arrivals!=(articulated?157:scale==1?248:254)||
+                current.Signals.Relays!=(articulated?21:scale==1?32:33)||
+                !NearToe(SkinClosure(current),(articulated?481.5:scale==1?760:781.5)/750))
+                throw new Exception("Integrated joint signals during wing passage");
+            // Compare the two skin encoders on their original joint input.
+            var all=SkinBill(pads,now,40,control[0],control[1]);
             var totals=pads.RecentSignals(now).Value;
             var stamp=DateTime.UtcNow;
             var panel=CareReading.Read(b,stamp,new CareSignals(),true,false,stamp,0,false,false,stamp,0);
@@ -286,7 +295,7 @@ namespace Tunek
             // At double scale on the rigid control a single extra
             // emission and arrival contribute 0.003 J/kg before refill.
             int extra=!articulated&&scale==2?1:0;
-            var old=SkinBill(endpoint,now,40,hocks[0],hocks[1]);
+            var old=SkinBill(endpoint,now,40,control[0],control[1]);
             if(old.Signals.Emissions+extra!=all.Signals.Emissions||old.Signals.Arrivals+extra!=all.Signals.Arrivals||
                 old.Signals.Relays!=all.Signals.Relays||!NearToe(SkinClosure(old)+extra*.003/.75,cost)||
                 totals.Emissions!=(articulated?4:125)||totals.Arrivals!=totals.Emissions||
