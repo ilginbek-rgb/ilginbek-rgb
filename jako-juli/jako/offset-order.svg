@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="384" viewBox="0 0 816 384" role="img" aria-labelledby="title description">
+  <title id="title">Mean squared error · Mittlerer quadratischer Fehler · Ortalama karesel hata</title>
+  <desc id="description">After a reversal, using relative drive levels worsened the first 96 predictions on average. The next four groups of 48 have lower mean error with relative levels. Each group combines 48 histories.</desc>
+  <rect width="816" height="384" rx="14" fill="#f3f7f5"/>
+  <g font-family="Segoe UI,DejaVu Sans,sans-serif" fill="#203841" font-size="15">
+    <g font-weight="600">
+      <rect x="74" y="24" width="19" height="16" rx="2" fill="#465978"/>
+      <text x="103" y="37">Earlier · Bisher · Önceki</text>
+      <rect x="396" y="24" width="19" height="16" rx="2" fill="#086758"/>
+      <text x="425" y="37">With ranks · Mit Rängen · Sıralamayla</text>
+    </g>
+    <g text-anchor="end">
+      <path d="M66 319H784" stroke="#79938f"/><text x="54" y="324">0.0</text>
+      <path d="M66 273.7H784" stroke="#c9d8d6"/><text x="54" y="278.7">0.1</text>
+      <path d="M66 228.4H784" stroke="#c9d8d6"/><text x="54" y="233.4">0.2</text>
+      <path d="M66 183.1H784" stroke="#c9d8d6"/><text x="54" y="188.1">0.3</text>
+      <path d="M66 137.8H784" stroke="#c9d8d6"/><text x="54" y="142.8">0.4</text>
+      <path d="M66 92.5H784" stroke="#c9d8d6"/><text x="54" y="97.5">0.5</text>
+    </g>
+    <g text-anchor="middle">
+      <rect x="84" y="161.11" width="37" height="157.89" rx="2" fill="#465978"/>
+      <text x="102.5" y="154.11" font-size="13">0.349</text>
+      <rect x="129" y="93.18" width="37" height="225.82" rx="2" fill="#086758"/>
+      <text x="147.5" y="86.18" font-size="13">0.499</text>
+      <text x="125" y="347" font-weight="600">1–48</text>
+      <rect x="204" y="163.97" width="37" height="155.03" rx="2" fill="#465978"/>
+      <text x="222.5" y="156.97" font-size="13">0.342</text>
+      <rect x="249" y="153.60" width="37" height="165.40" rx="2" fill="#086758"/>
+      <text x="267.5" y="146.60" font-size="13">0.365</text>
+      <text x="245" y="347" font-weight="600">49–96</text>
+      <rect x="324" y="164.96" width="37" height="154.04" rx="2" fill="#465978"/>
+      <text x="342.5" y="157.96" font-size="13">0.340</text>
+      <rect x="369" y="168.94" width="37" height="150.06" rx="2" fill="#086758"/>
+      <text x="387.5" y="161.94" font-size="13">0.331</text>
+      <text x="365" y="347" font-weight="600">97–144</text>
+      <rect x="444" y="165.12" width="37" height="153.88" rx="2" fill="#465978"/>
+      <text x="462.5" y="158.12" font-size="13">0.340</text>
+      <rect x="489" y="179.53" width="37" height="139.47" rx="2" fill="#086758"/>
+      <text x="507.5" y="172.53" font-size="13">0.308</text>
+      <text x="485" y="347" font-weight="600">145–192</text>
+      <rect x="564" y="164.79" width="37" height="154.21" rx="2" fill="#465978"/>
+      <text x="582.5" y="157.79" font-size="13">0.340</text>
+      <rect x="609" y="193.98" width="37" height="125.02" rx="2" fill="#086758"/>
+      <text x="627.5" y="186.98" font-size="13">0.276</text>
+      <text x="605" y="347" font-weight="600">193–240</text>
+      <rect x="684" y="165.19" width="37" height="153.81" rx="2" fill="#465978"/>
+      <text x="702.5" y="158.19" font-size="13">0.340</text>
+      <rect x="729" y="211.00" width="37" height="108.00" rx="2" fill="#086758"/>
+      <text x="747.5" y="204.00" font-size="13">0.238</text>
+      <text x="725" y="347" font-weight="600">241–288</text>
+    </g>
+  </g>
+</svg>

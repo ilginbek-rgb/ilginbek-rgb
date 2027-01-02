@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which need was stronger
+
+Swap the starting levels of fatigue and the stress signal, which includes feather sensation. The total load stays the same. Could that swap change how much the observer expects a rise in some needs to cancel a fall in others?
+
+**[Two opposing histories](tests/OffsetOrderStudy.cs)**
+
+For cue A, more fatigue than stress went with a larger cancellation. For B, the relation ran the other way. After 600 synthetic episodes we tried four combinations at new levels, without giving the model any of the four outcomes. The table shows average forecasts over 48 runs. Within each row only the two indicated levels trade places.
+
+| Cue | Earlier forecast in both cases | Fatigue higher | Stress signal higher |
+|---|---:|---:|---:|
+| A | 0.836 | 1.240 | 0.429 |
+| B | 0.834 | 0.443 | 1.246 |
+
+All 96 comparisons had the expected direction. The forecasts still underestimated the larger cancellation of 1.631. These are changes in squared model readings, with zero net change.
+
+**When experience misleads.** A separate series used three cues and a different pair of needs per cue. After 600 examples we changed all six levels and scored the next 288 predictions in each of 48 runs. With a stable relation, mean squared error fell from 0.341 to 0.123. With independent outcomes both estimates scored 0.341. When the result depended on whether two comparisons agreed, the linear correction also gave no improvement.
+
+![After a reversal, adding relative levels raises error in the first two blocks and reduces it from forecasts 97–144 onwards.](offset-order.svg)
+
+Here every relation reversed. Each pair of bars covers 2,304 forecasts. Blue uses the [earlier estimate](src/OpposedLoad.cs), green adds [relative levels](src/OffsetOrder.cs). The model continued learning. The 35 forecasts without sufficient support kept the earlier estimate and stayed in the scores.
+
+For each of six needs we average its comparisons with the other five. A difference below 0.04 in squared levels reduces that pair’s contribution linearly to zero at a tie. For each cue a centred ridge fit (penalty 0.02) predicts the remaining error as a fraction of the available capacity, weighting by capacity squared. Each unit of evidence retains 97% of history. Only earlier paired errors set the correction weight. [Independent QR calculations](tests/OffsetOrderChecks.cs) reproduced 319 forecasts within 4 × 10⁻¹⁵. This session memory feeds the [panel](src/CareReading.cs) and cannot select actions.
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) in the research behind *The Alex Studies* motivated testing new levels. In [starlings](https://doi.org/10.1016/j.anbehav.2004.12.009), hunger during learning influenced later preference. Neither study tested these drive rankings. The equations are modelling choices and the scores cannot establish a bird’s feelings.
+
 ## Before the fourth sound
 
 The [earlier comparison](#two-calls-before-the-next-one) showed that marking the ends of groups made the task much easier. What happens when we remove every marker and leave the timing intact?

@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Hangi ihtiyaç ağır basıyordu
+
+Yorgunluk ile tüy duyusunu da içeren stres sinyalinin başlangıç değerlerini birbiriyle değiştirelim. Toplam yük aynı kalıyor. Bazı ihtiyaçlardaki artışın diğerlerindeki azalmayı ne ölçüde dengeleyeceğine ilişkin tahmin değişir mi?
+
+**[Birbirine ters iki deneyim](tests/OffsetOrderStudy.cs)**
+
+A ipucunda yorgunluk stresten yüksek olduğunda dengelenen miktar daha büyüktü. B’de ilişki ters yöndeydi. 600 yapay deneyimin ardından modeli dört yeni durumla karşılaştırdık. Dördünün de sonucunu modele göstermedik. Tablo 48 tekrarın ortalamasını veriyor. Her satırda yalnızca bu iki düzey yer değiştiriyor.
+
+| İpucu | Her iki durumda önceki tahmin | Yorgunluk daha yüksek | Stres sinyali daha yüksek |
+|---|---:|---:|---:|
+| A | 0,836 | 1,240 | 0,429 |
+| B | 0,834 | 0,443 | 1,246 |
+
+Model 96 karşılaştırmanın tamamında farkın yönünü doğru tahmin etti. Yine de iki durumdan daha yüksek olan 1,631’lik dengeleme miktarını olduğundan düşük hesapladı. Sayılar modeldeki değerlerin karelerinde oluşan değişimi gösteriyor. Net değişim sıfır.
+
+**Geçmiş ne zaman yanıltıyor?** Ayrı bir çalışmada üç ipucunun her birini farklı bir ihtiyaç çiftiyle eşleştirdik. 600 örnekten sonra altı düzeyi de değiştirdik ve 48 tekrarın her birinde sonraki 288 tahmini puanladık. İlişki aynı kaldığında ortalama karesel hata 0,341’den 0,123’e düştü. Sonuçlar bağımsız olduğunda iki tahminde de hata 0,341 oldu. Sonucun iki karşılaştırmanın aynı yönde olup olmadığına bağlı olduğu durumda da doğrusal düzeltme fayda sağlamadı.
+
+![İlişkiler tersine dönünce göreli düzeyler ilk iki grupta hatayı artırdı. 97–144 grubundan itibaren hata önceki tahminin altına indi.](offset-order.svg)
+
+Grafikte tüm ilişkiler tersine çevrildi. Her sütun çifti 2.304 tahmini kapsıyor. Mavi [önceki hesabı](src/OpposedLoad.cs), yeşil [göreli düzeyleri](src/OffsetOrder.cs) de kullanan hesabı gösteriyor. Model öğrenmeye devam etti. Yeterli dayanağı olmayan 35 tahminde önceki değer korundu ve puana dahil edildi.
+
+Altı ihtiyacın her birini diğer beşiyle karşılaştırıp ortalamasını alıyoruz. Değerlerin kareleri arasındaki fark 0,04’ün altına düşünce çiftin katkısı doğrusal olarak azalıyor ve eşitlikte sıfırlanıyor. Her ipucu için merkezlenmiş ridge regresyonu (ceza katsayısı 0,02) kalan hatanın olası en yüksek dengelemeye oranını öğreniyor. Ağırlık bu üst sınırın karesiyle orantılı. Her birim kanıtta geçmişin %97’si korunuyor. Düzeltmenin payını yalnızca geçmiş hata çiftleri belirliyor. [Bağımsız QR hesabı](tests/OffsetOrderChecks.cs) 319 tahminde 4 × 10⁻¹⁵’ten az fark verdi. Bu oturum belleği [panele](src/CareReading.cs) bilgi sağlıyor. Eylem seçimine katılmıyor.
+
+*The Alex Studies* kapsamındaki [Alex’in göreli boyut karşılaştırması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni düzeyleri denememize esin verdi. [Sığırcıklarda](https://doi.org/10.1016/j.anbehav.2004.12.009) öğrenme sırasındaki açlık daha sonraki tercihi etkiledi. İki çalışma da bu ihtiyaç sıralamasını sınamadı. Denklemler model varsayımları. Sonuçlardan bir kuşun ne hissettiğini çıkaramayız.
+
 ## Dördüncü sesten önce
 
 [Önceki karşılaştırmada](#sonraki-sesten-önceki-iki-ses) grupların nerede bittiğini belirtmek tahmini kolaylaştırmıştı. Bu kez bütün işaretleri kaldırıp seslerin zamanlamasını koruduk.

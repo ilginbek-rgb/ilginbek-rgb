@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welches Bedürfnis war stärker
+
+Wir vertauschen die Ausgangswerte für Müdigkeit und das Stresssignal, in das auch die Empfindungen am Gefieder eingehen. Die Gesamtlast bleibt gleich. Ändert sich die Vorhersage darüber, wie stark gegenläufige Änderungen der Bedürfnisse einander aufheben?
+
+**[Zwei gegensätzliche Erfahrungen](tests/OffsetOrderStudy.cs)**
+
+Bei Reiz A ging ein höherer Müdigkeitswert mit stärkerem Ausgleich einher, bei B war es umgekehrt. Nach 600 synthetischen Episoden fragten wir vier Kombinationen mit neuen Werten ab. Das Modell erfuhr keines der vier Ergebnisse. Die Tabelle zeigt Mittelwerte aus 48 Durchläufen. Pro Reiz tauschen nur die beiden genannten Werte ihre Plätze.
+
+| Reiz | Bisherige Schätzung in beiden Fällen | Müdigkeit höher | Stresssignal höher |
+|---|---:|---:|---:|
+| A | 0,836 | 1,240 | 0,429 |
+| B | 0,834 | 0,443 | 1,246 |
+
+Die Richtung stimmte in allen 96 Vergleichen. Den größeren Ausgleich von 1,631 unterschätzte das Modell dennoch. Die Zahlen beziehen sich auf Änderungen der quadrierten Modellwerte bei einer Nettoänderung von null.
+
+**Wenn Erfahrung in die Irre führt.** In einer weiteren Reihe stand jeder von drei Reizen für ein anderes Paar von Bedürfnissen. Nach 600 Beispielen änderten wir alle sechs Werte und bewerteten in 48 Durchläufen jeweils die nächsten 288 Vorhersagen. Bei stabiler Beziehung sank der mittlere quadratische Fehler von 0,341 auf 0,123. Bei unabhängigen Ergebnissen lagen beide Schätzungen bei 0,341. Hing das Ergebnis davon ab, ob zwei Vergleiche übereinstimmten, brachte die lineare Korrektur ebenfalls keinen Vorteil.
+
+![Nach der Umkehr erhöht die Rangfolge den Fehler in den ersten beiden Gruppen. Ab Gruppe 97–144 sinkt er unter den bisherigen Wert.](offset-order.svg)
+
+Hier kehrten sich alle Beziehungen um. Jedes Balkenpaar umfasst 2.304 Vorhersagen. Blau zeigt die [bisherige Schätzung](src/OpposedLoad.cs), Grün berücksichtigt auch die [Rangfolge](src/OffsetOrder.cs). Das Modell lernte weiter. Bei 35 Vorhersagen fehlte die nötige Grundlage. Die bisherige Schätzung zählte in diesen Fällen für beide Verfahren.
+
+Für jedes der sechs Bedürfnisse mitteln wir die Vergleiche mit den anderen fünf. Unter einer Differenz von 0,04 zwischen quadrierten Werten sinkt der Beitrag des Paares linear bis auf null bei Gleichstand. Eine zentrierte Ridge-Regression pro Reiz (Strafparameter 0,02) schätzt den Restfehler als Anteil des möglichen Ausgleichs, gewichtet mit dessen quadrierter Obergrenze. Pro Evidenzeinheit bleiben 97 % der Vorgeschichte erhalten. Nur frühere Fehlerpaare bestimmen das Gewicht der Korrektur. Eine [unabhängige QR-Rechnung](tests/OffsetOrderChecks.cs) bestätigte 319 Vorhersagen mit einer Abweichung unter 4 × 10⁻¹⁵. Dieser Sitzungsspeicher versorgt die [Anzeige](src/CareReading.cs) und wählt keine Handlungen aus.
+
+[Alex übertrug relative Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) in der Forschung zu *The Alex Studies*. Das regte den Wechsel der Werte an. Bei [Staren](https://doi.org/10.1016/j.anbehav.2004.12.009) beeinflusste Hunger beim Lernen die spätere Präferenz. Keine der Studien prüfte diese Rangfolge von Bedürfnissen. Die Gleichungen sind Modellannahmen. Die Ergebnisse erlauben keinen Schluss auf Gefühle eines Vogels.
+
 ## Vor dem vierten Laut
 
 Im [vorigen Vergleich](#zwei-rufe-vor-dem-nächsten) erleichterten markierte Gruppengrenzen die Aufgabe erheblich. Was passiert ohne Markierungen, wenn die zeitlichen Abstände erhalten bleiben?

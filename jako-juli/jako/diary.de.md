@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Summe, entgegengesetzte Erwartungen
+
+Als wir [Müdigkeit und Stresssignal vertauschten](research.de.md#welches-bedürfnis-war-stärker), änderten sich die Schätzungen für zwei Reize je nach Vorgeschichte in entgegengesetzte Richtungen. Nach der Umkehr der Beziehungen schadete die Erfahrung in den ersten beiden Gruppen mit je 48 Vorhersagen. Wir prüften den offenen Quellcode mit synthetischen Daten getrennt von der laufenden Sitzung.
+
 ## 2. Januar 2027 · Vor dem nächsten Einsatz
 
 Ohne markierte Gruppen senkten die [Abstände der vorigen Laute](research.de.md#vor-dem-vierten-laut) den Vorhersagefehler in einer künstlichen Folge von 0,656 auf 0,534. Lag der lange Abstand an zufälliger Stelle, verschwand fast der ganze Vorteil. Die laufende Sitzung blieb unverändert.

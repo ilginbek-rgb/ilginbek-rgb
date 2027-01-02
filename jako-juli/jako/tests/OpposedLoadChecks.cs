@@ -239,6 +239,7 @@ namespace Tunek
             OpposedBounds();OpposedBatch();OpposedBreaks();
             OpposedReadiness();OpposedPartition();OpposedCreditStudy();
             OffsetSwitchChecks();
+            OffsetOrderChecks();
             foreach(OpposedMode mode in Enum.GetValues(typeof(OpposedMode)))OpposedSeries(mode);
             double off,a,b;
             var baseline=OpposedReplay(4,1,false,out off);
