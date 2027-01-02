@@ -178,6 +178,8 @@ namespace Tunek
                 }
                 r.FootDetail+="\nBu ölçüm ayakların dala temas anını göstermez.";
             }
+            if(fresh&&!b.Paused&&b.Vitals.Alive)
+                r.FootDetail+=FlightBendLine(b.Room.ProjectedBend,b.Room.Travelling);
             if(fresh&&!b.Paused&&b.Vitals.Alive&&b.Action==Act.Ucuyor){
                 if(b.Room.AdjustedCrossing)
                     r.FootDetail+="\nGeçiş sırasında açıklık değişti. Uçuş yüksekliği aynı iniş noktası için yeniden hesaplandı.";
@@ -463,6 +465,26 @@ namespace Tunek
                 "\nSon tahminlerin güveni ayarlanınca {5:0.000} · Olası örüntüler birlikte değerlendirilince {6:0.000}",
                 context.Windows,context.Original,context.Adaptive,context.Mixed,context.Revised,context.Calibrated,context.Pattern);
             return line;
+        }
+        internal static string FlightBendLine(FlightBend.Report report,bool flying){
+            if(report.Triples==0)return "";
+            var p=report.Largest;
+            string detail=string.Format(Tr,
+                "\n{0} · Gövdenin ekrandaki en büyük dikey sapması {1:+0.00;-0.00;0} piksel · Başlangıçtan {2:0.000} sn sonra"+
+                "\nOrta karenin iki komşusunu birleştiren çizgiye göre farkı. Eksi yukarı, artı aşağı."+
+                "\n{3:0.#} ve {4:0.#} ms aralıklarla hareket {5:+0.00;-0.00;0} ve {6:+0.00;-0.00;0} piksel"+
+                "\nSapmanın payları · Rota {7:+0.00;-0.00;0} · Önceki temas {8:+0.00;-0.00;0} · Yerleşim {9:+0.00;-0.00;0}"+
+                "\nGövde duruşu {10:+0.00;-0.00;0} · Yuvarlama {11:+0.00;-0.00;0} piksel"+
+                "\nUçuş boyunca temas ve yerleşimin birlikte en büyük payı {12:0.00} piksel"+
+                "\nTek karede geri alınan en büyük dikey mesafe {13:0.00} piksel · Yuvarlama öncesi {14:0.00}",
+                flying?"Geçiş":"Son geçiş",p.Screen,p.SinceStart,
+                1000*p.First,1000*p.Second,p.In,p.Out,p.Path,p.Carry,p.Solve,p.Pose,p.Pixel,
+                report.LargestPlacement,report.LargestTurn,report.LargestUnroundedTurn);
+            if(p.Goal.HasValue)detail+=string.Format(Tr,
+                "\nAynı üç karede hedefin kendi dikey sapması {0:+0.00;-0.00;0} piksel",p.Goal.Value);
+            if(p.Blocked)detail+="\nBu üç karede en az bir kez engel kaydı var.";
+            if(p.Recovery)detail+="\nBu üç kare geri dönüşün bir bölümünü içeriyor.";
+            return detail;
         }
         internal static string BodyCouplingLine(BodyPrediction prediction){
             var pair=prediction==null?null:prediction.Coupling;

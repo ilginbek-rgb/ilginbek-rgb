@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A missed bounce before touchdown
+
+The feet reached the branch and stayed there for 24 more poses. A few frames earlier the trunk had risen 12.44 pixels and dropped 18.76. Both observations come from **one isolated crossing** at 17 Hz. The [fixture](tests/FlightRecoveryChecks.cs) brings the tail past the head of a stationary six-part neighbour. A successful grip and a peak speed under 500 px/s had let the bounce go undetected.
+
+The [new observer](src/FlightBend.cs) follows the centre of the projected trunk bounds, even during a blocked approach or a return. For three consecutive samples it compares the middle height with a straight line between the outer two at the same time. Down is positive. We also measure how much of a step the next step retraces. A rapidly accelerating descent can have a large deviation and zero reversal.
+
+At 2.118 s the undisturbed foot reference had advanced 14.89 px down. The [placement pass](src/RoomTravel.cs) corrected it by 27.39 px up in that single sample. The next sample still carried 24.11 px of upward displacement.
+
+| Update rate | Steps at the largest deviation (px) | Deviation (px) | Previous contact and fresh placement together (px) | Reversal before rounding (px) |
+|---|---:|---:|---:|---:|
+| 17 Hz | −12.44, +18.76 | −15.60 | −15.34 | 12.10 |
+| 30 Hz | +9.05, −3.81 | +6.43 | +6.08 | 3.53 |
+| 60 Hz | −5.78, +1.41 | −3.60 | −3.14 | 0.98 |
+
+At 17 Hz the other contributions were +1.00 from the free path, −0.63 from posture and −0.63 from rounding. [Independent checks](tests/FlightBendChecks.cs) separate the terms across 4,374 geometries. Observing every other frame of the 60 Hz run gave an 8.31 px peak deviation in magnitude. Recomputing the whole crossing at 30 Hz gave 6.43 px.
+
+**Open failure.** To reproduce the extra series in the test harness, run `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})`. At 68 Hz the foot reference reached 509.88 px/s. The existing limit for this geometry is 500 px/s. In the interval ending at 2.176 s there was no new vertical correction. Downward speed included 205.73 px/s of free descent and 304.02 px/s from the release of an earlier offset. These are differences between successive samples of `Path` and `Carry` multiplied by 68.
+
+The [panel](src/CareReading.cs) reports the current or last crossing. Nothing feeds back into steering. These are screen coordinates in a model. A [study of peach-faced lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded both flight trajectories and perch forces. These pixels cannot establish grip force, a biological speed limit for African greys or what happened in a live session.
+
 ## A turn hidden by the closing speed
 
 The gap fell from 6 to 4 pixels in 25 ms. In one approach the foot reference continued straight. In another it turned upward. In a third it turned downward. All three produced exactly the same [closing rate and shares](#which-end-of-the-gap-moved). What could tell them apart?

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ayaklar tuttu, gövde sıçradı
+
+İniş bütün tutuş kontrollerinden geçti. Üç kareye bakınca neyi kaçırdığımızı gördük. [Ayrı bir geçişte](research.tr.md#konmadan-önce-gözden-kaçan-sıçrama) gövde 12,44 piksel yukarı çıktı, ardından 18,76 piksel aşağı indi. Serbest rota bu sırada hep aşağı iniyordu. Artık temas düzeltmesinin payını ölçebiliyoruz. Uçuş hareketi değişmedi.
+
 ## 2 Ocak 2027 · En son toparlanan sinir ucu
 
 Sinir uçları daha erken toparlanırken enerji depoları daha geç dolabilir mi? [İlk yapay uçuşta](biology.tr.md#sinir-uçları-daha-erken-enerji-depoları-daha-geç-toparlandı) yalnız eklemdeki sinir uçlarının hesabını değiştirince 0,2984 J/kg ek enerji harcandı ama bir milisaniye bile kazanılmadı. En son toparlanan uç hâlâ derideydi. İki grubu birlikte değiştirince son sinir ucu 56 ms önce toparlandı, enerji depoları 108 ms sonra doldu. Canlı oturuma dokunmadık.

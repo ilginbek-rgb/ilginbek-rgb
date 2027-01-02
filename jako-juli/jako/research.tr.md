@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Konmadan önce gözden kaçan sıçrama
+
+Ayaklar dala ulaştı ve sonraki 24 duruşta da tutuş korundu. Birkaç kare önceyse gövde 12,44 piksel yukarı çıkıp hemen 18,76 piksel aşağı inmişti. Bu iki ölçüm **aynı geçişten** geliyor. Saniyede 17 kez güncellenen [ayrı bir düzende](tests/FlightRecoveryChecks.cs) kuyruk, altı parçayla temsil edilen sabit bir komşunun başını sıyırıyor. İnişin tamamlanması ve tepe hızının 500 piksel/sn altında kalması, bu sıçramanın gözden kaçmasına yol açmıştı.
+
+[Yeni ölçüm](src/FlightBend.cs) geçiş engellense veya kuş geri dönse bile gövdeyi çevreleyen dikdörtgenin ekrandaki merkezini izliyor. Üç ardışık karede ilk ve son konumu birleştiriyoruz. Ortadaki karenin yüksekliğini, o an için doğru üzerindeki yükseklikle karşılaştırıyoruz. Aşağı yön pozitif. İkinci adımın ilk adımın ne kadarını geri aldığını da ayrıca ölçüyoruz. Hızlanarak alçalan bir gövdede yön hiç değişmeden büyük bir sapma görülebiliyor.
+
+Başlangıçtan 2,118 saniye sonra serbest rotadaki ayak referans noktası önceki kareye göre 14,89 piksel alçalmıştı. [Temas hesabı](src/RoomTravel.cs) bu tek karede konumu 27,39 piksel yukarı düzeltti. Sonraki kareye bu düzeltmenin 24,11 pikseli taşındı.
+
+| Güncelleme | En büyük sapmadaki iki adım (piksel) | Sapma (piksel) | Önceki temas ve yeni yerleşimin toplam payı (piksel) | Yuvarlama öncesi geri alınan yol (piksel) |
+|---|---:|---:|---:|---:|
+| 17 Hz | −12,44 ve +18,76 | −15,60 | −15,34 | 12,10 |
+| 30 Hz | +9,05 ve −3,81 | +6,43 | +6,08 | 3,53 |
+| 60 Hz | −5,78 ve +1,41 | −3,60 | −3,14 | 0,98 |
+
+17 Hz’de sapmaya serbest rotanın katkısı +1,00 piksel, duruşun −0,63 ve yuvarlamanın −0,63 pikseldi. [Bağımsız hesap](tests/FlightBendChecks.cs) 4.374 farklı geometride bu payları ayırdı. 60 Hz’lik geçişte her iki kareden birine bakınca en büyük mutlak sapma 8,31 pikseldi. Aynı geçişi baştan 30 Hz’de hesaplayınca 6,43 piksel çıktı.
+
+**Açık hata.** Ek seriyi deneme ortamında `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` ile tekrarlamak mümkün. Ayak referans noktasının hızı 68 Hz’de 509,88 piksel/sn değerine ulaştı. Bu geometri için mevcut sınır 500 piksel/sn. 2,176 saniyede biten aralıkta yeni bir dikey düzeltme yoktu. Aşağı yönlü hızın 205,73 piksel/sn kadarı serbest alçalmadan, 304,02 piksel/sn kadarı da önceki düzeltmenin çözülmesinden geldi. Bu payları ardışık iki `Path` ve iki `Carry` değeri arasındaki farkları 68 ile çarparak bulduk.
+
+[Panel](src/CareReading.cs) o anki veya son geçişi gösteriyor. Ölçüm uçuşu yönlendirmiyor. [Agapornis roseicollis ile yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/40260591/) uçuş rotası ve tüneğe uygulanan kuvvet birlikte ölçülmüş. Modeldeki piksellerden kavrama kuvvetini, Afrika grileri için biyolojik bir hız sınırını veya canlı oturumda ne yaşandığını çıkaramayız.
+
 ## Yaklaşma hızının gizlediği dönüş
 
 Mesafe 25 ms içinde 6 pikselden 4 piksele düştü. Bir örnekte ayak izdüşümü düz ilerledi, birinde yukarı, diğerinde aşağı saptı. Üçünde de [yaklaşma hızı ve iki noktanın payları](#mesafe-hangi-uçtan-kapandı) aynıydı. Bunları nasıl ayırt edebiliriz?

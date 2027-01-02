@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        static void FlightBendChecks(){
+            var trace=new FlightBend();
+            int cases=0,unseen=0;
+            // Independent changes of approach speed and support speed
+            // after the middle report. Superimpose a single-frame pose,
+            // carried load and placement correction in separate amounts.
+            foreach(double epoch in new[]{0.0,1234567.0})
+            foreach(double first in new[]{.01,.025,.04})
+            foreach(double second in new[]{.01,.025,.04})
+            foreach(int dv in new[]{-140,0,140})
+            foreach(int support in new[]{-45,0,45})
+            foreach(int carry in new[]{-2,0,2})
+            foreach(int placement in new[]{-4,0,4})
+            foreach(int pose in new[]{-6,0,6}){
+                trace.Begin(epoch);
+                double baseline=epoch==0?100:-2160;
+                var screen=new double[3];
+                for(int i=0;i<3;i++){
+                    double t=i==0?-first:i==1?0:second;
+                    double at=epoch+first+t;
+                    double path=baseline-41.3+80*t+dv*Math.Max(0,t);
+                    double goal=baseline+14*t+support*Math.Max(0,t);
+                    double foot=baseline+.2*i;
+                    int mid=i==1?1:0;
+                    double offset=path-foot+mid*(carry+placement);
+                    double centre=foot-65+mid*pose;
+                    screen[i]=centre+Math.Round(offset);
+                    var sample=new FlightBend.Sample(at,path,carry*mid,foot,offset,centre,goal,
+                        mid==1&&placement!=0,false);
+                    trace.Observe(sample);trace.Observe(sample);
+                }
+                var report=trace.Read();var p=report.Largest;
+                double change=-first*second/(first+second);
+                double measured=(screen[1]-screen[0])*second/(first+second)-
+                    (screen[2]-screen[1])*first/(first+second);
+                if(report.Triples!=1||Math.Abs(p.Screen-measured)>1e-6||Math.Abs(p.Path-dv*change)>1e-6||
+                    Math.Abs(p.Goal.Value-support*change)>1e-6||!NearToe(p.Carry,carry)||!NearToe(p.Pose,pose)||
+                    !NearToe(p.Solve,placement)||p.Blocked!=(placement!=0)||Math.Abs(p.Pixel)>1+1e-10||
+                    !NearToe(report.LargestPlacement,Math.Abs(carry+placement))||
+                    !NearToe(p.Path+p.Carry+p.Solve+p.Pose+p.Pixel,p.Screen))
+                    throw new Exception("Incorrect projection or time weighting");
+                if(Math.Abs(p.Screen)<1e-6&&report.LargestPlacement>1)unseen++;
+                cases++;
+            }
+            Console.WriteLine("    Isolated bends {0} · hidden corrections {1}",cases,unseen);
+            Check(cases==4374&&unseen>0,
+                "Farklı kare aralıklarında rota, temas, yerleşim, duruş ve piksel payları gövdenin dikey sapmasını veriyor");
+
+            Func<double,double,FlightBend.Sample> sampleAt=(t,y)=>
+                new FlightBend.Sample(t,y,0,0,y,0,0,false,false);
+            trace.Begin(0);
+            trace.Observe(sampleAt(0,0));trace.Observe(sampleAt(.025,0));
+            trace.Observe(sampleAt(.050,16));
+            if(trace.Read().Largest.Screen!=-8)throw new Exception("Pending triple");
+            trace.Observe(sampleAt(.050,0));
+            trace.Observe(new FlightBend.Sample(.075,0,-1,0,5,0,200,true,true));
+            var changed=trace.Read();
+            if(changed.Triples!=2||Math.Abs(changed.Largest.Screen+2.5)>1e-8||changed.Largest.Goal.HasValue||
+                !changed.Largest.Blocked||!changed.Largest.Recovery||!NearToe(changed.LargestPlacement,2.5))
+                throw new Exception("Correction counted twice or two goals combined");
+            trace.Finish();trace.Finish();
+            if(trace.Read().Triples!=2)throw new Exception("Repeated close");
+            foreach(double gap in new[]{.0000001,.180001,.18}){
+                trace.Begin(0);
+                trace.Observe(sampleAt(0,.5));trace.Observe(sampleAt(.02,1.5));
+                trace.Observe(sampleAt(.02+gap,2.5));
+                if(trace.Read().Triples!=(gap==.18?1:0))throw new Exception("Interval boundary");
+            }
+            trace.Begin(0);
+            trace.Observe(sampleAt(0,.5));trace.Observe(sampleAt(.025,1.5));
+            trace.Observe(sampleAt(.050,2.5));
+            var rounding=trace.Read().Largest;
+            if(!NearToe(rounding.Screen,1)||!NearToe(rounding.Pixel,1)||rounding.Path!=0)
+                throw new Exception("Offset rounding bound");
+            trace.Observe(sampleAt(.075,double.NaN));trace.Observe(sampleAt(.100,2.5));
+            trace.Observe(sampleAt(.125,3.5));
+            if(trace.Read().Triples!=1)throw new Exception("Bridged missing measurement");
+            trace.Begin(0);
+            for(int i=0;i<3;i++){
+                double free=-.35+.60*i;
+                trace.Observe(new FlightBend.Sample(i*.025,free,0,0,free,.2-.4*i,0,false,false));
+            }
+            if(!NearToe(trace.Read().LargestTurn,.4)||trace.Read().LargestUnroundedTurn!=0)
+                throw new Exception("Rounding created a turn");
+            trace.Begin(0);
+            trace.Observe(sampleAt(0,0));
+            trace.Observe(new FlightBend.Sample(.025,0,-1,0,-12,0,0,true,false));
+            trace.Observe(new FlightBend.Sample(.025,0,-12,0,-12,0,0,true,false));
+            trace.Observe(sampleAt(.050,0));
+            var contact=trace.Read().Largest;
+            if(contact.Turn!=12||contact.BeforeRounding!=12||contact.Carry!=-1||contact.Solve!=-11)
+                throw new Exception("Repaint shifted this correction into the past");
+            trace.Begin(1);
+            Check(trace.Read().Triples==0&&CareReading.FlightBendLine(trace.Read(),true)=="",
+                "Aynı andaki düzeltme önceki sonucu değiştiriyor, kesintiler ve farklı iniş hedefleri birbirine bağlanmıyor");
+        }
+
+        // Reconstruct from the actual projected trunk box and the overlay's
+        // integer translation. This reference never reads the route or solver.
+        sealed class BendAudit {
+            readonly List<Point> samples=new List<Point>();
+            readonly List<double> smooth=new List<double>();
+            internal void Add(double now,Rect trunk,Vector shift){
+                samples.Add(new Point(now,(trunk.Top+trunk.Bottom)/2+Math.Round(shift.Y)));
+                smooth.Add((trunk.Top+trunk.Bottom)/2+shift.Y);
+            }
+            static double Outside(double a,double b,double c){
+                return Math.Max(0,Math.Max(b-Math.Max(a,c),Math.Min(a,c)-b));
+            }
+            internal void Verify(Bird b,int hz,string shape){
+                var report=b.Room.ProjectedBend;var p=report.Largest;
+                double maximum=0,turn=0,raw=0;
+                bool found=false;
+                for(int i=1;i<samples.Count-1;i++){
+                    var a=samples[i-1];var c=samples[i+1];var mid=samples[i];
+                    double v=(mid.Y-a.Y)/(mid.X-a.X),w=(c.Y-mid.Y)/(c.X-mid.X);
+                    double bend=(v-w)/(1/(mid.X-a.X)+1/(c.X-mid.X));
+                    maximum=Math.Max(maximum,Math.Abs(bend));
+                    turn=Math.Max(turn,Outside(a.Y,mid.Y,c.Y));
+                    raw=Math.Max(raw,Outside(smooth[i-1],smooth[i],smooth[i+1]));
+                    if(NearToe(mid.X-samples[0].X,p.SinceStart)&&NearToe(bend,p.Screen)&&
+                        NearToe(mid.Y-a.Y,p.In)&&NearToe(c.Y-mid.Y,p.Out))found=true;
+                }
+                if(!found||report.Triples!=samples.Count-2||!NearToe(maximum,Math.Abs(p.Screen))||
+                    !NearToe(turn,report.LargestTurn)||!NearToe(raw,report.LargestUnroundedTurn)||
+                    !NearToe(p.Screen,p.Path+p.Carry+p.Solve+p.Pose+p.Pixel)||Math.Abs(p.Pixel)>1+1e-10)
+                    throw new Exception("Independent overlay "+shape+" "+hz+" "+report.Triples+" "+samples.Count);
+                // Change only the spacing of the observer on the same
+                // trajectory. No new contact calculation is made.
+                foreach(int rate in new[]{17,30,60})if(hz>rate&&hz%rate==0){
+                    double bend=0,retraced=0;int hop=hz/rate;
+                    for(int i=hop;i<samples.Count-hop;i+=hop){
+                        double a=samples[i-hop].Y,m=samples[i].Y,c=samples[i+hop].Y;
+                        bend=Math.Max(bend,Math.Abs(m-.5*(a+c)));
+                        retraced=Math.Max(retraced,Outside(a,m,c));
+                    }
+                    Console.WriteLine("    Observed {0} {1} at {2} Hz · bend {3:F6}, turn {4:F6}",
+                        shape,hz,rate,bend,retraced);
+                }
+                Console.WriteLine("    Turn {0} {1} {2:F6} {3:F6} at peak {4:F6} {5:F6}",
+                    shape,hz,turn,raw,p.Turn,p.BeforeRounding);
+                var stamp=new DateTime(2026,1,1);
+                Func<bool,string> read=fresh=>CareReading.Read(b,stamp,new CareSignals(),fresh,false,stamp,0,false,false,stamp,0).FootDetail;
+                string detail=read(true);
+                if(!detail.Contains("dikey sapması")||detail!=read(true)||read(false).Contains("dikey sapması")||
+                    b.Room.ProjectedBend.Triples!=report.Triples)throw new Exception("Read-only bend summary");
+                Console.WriteLine("    Bend {0} {1} {2} {3:F6} {4:F6} {5:F6} {6:F6} {7:F6} {8:F6} {9:F6} {10:F6} {11:F6} {12:F6} {13}",
+                    shape,hz,report.Triples,p.SinceStart,p.Screen,p.In,p.Out,p.Path,p.Carry,p.Solve,
+                    p.Pose,p.Pixel,report.LargestPlacement,p.Blocked);
+            }
+        }
+    }
+}

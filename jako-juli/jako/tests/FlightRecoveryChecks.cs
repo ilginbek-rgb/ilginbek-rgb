@@ -536,14 +536,19 @@ namespace Tunek
             return peer;
         }
         enum LandingEdge { None, Tail, Wrist }
-        static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None){
+        static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None,int[] rates=null){
+            // Repeat a three-rate series at additional cadences without
+            // changing the regression bounds or the original fixture.
+            if(rates==null)rates=new[]{17,30,60};
+            if(rates.Length!=3||rates.Distinct().Count()!=3||rates.Any(rate=>rate<=0))
+                throw new ArgumentException("Expected three different positive rates");
             bool corner=edge==LandingEdge.Tail,wristEdge=edge==LandingEdge.Wrist;
             double fastestTip=0,fastestBody=0;
             int paths=0;
             double minAdvance=Double.PositiveInfinity,maxAdvance=0,peakRetraction=0;
             int held=0;
             var directions=measured==null?new[]{1,-1}:new[]{1};
-            foreach(int side in directions)foreach(int hz in new[]{17,30,60}){
+            foreach(int side in directions)foreach(int hz in rates){
                 var b=Fresh();var room=b.Room;b.Time=1000;b.Station=b.Target=side==1?Place.Yemlik:Place.Suluk;
                 var scene=new AviaryScene{Width=490,Height=268};ArrangeView(scene,490,268);scene.Pose(b);
                 double scale=588/Math.Abs((scene.BranchTip(true)-scene.BranchTip(false)).X);
@@ -559,13 +564,18 @@ namespace Tunek
                     Left=new Point(807,942),Right=new Point(1217,942)};
                 bool blocked=false,independent=false,firstTouch=false,coarseOverlap=false;
                 double peakSpeed=0,repaint=0;
+                double peakTime=0;
+                var peakMotion=new Vector();
+                bool peakBlocked=false;
                 Point previousTip=default(Point);
                 int contacts=0;
+                var vertical=new BendAudit();
                 Func<Point> frame=()=>{
                     scene.Pose(b);var body=box(scene.BirdBounds());var feet=project(scene.GroundBelowFeet());
                     var parts=scene.ContactParts().Select(box).ToArray();
                     scene.MeasureFlightLayout(room,body,feet,parts,scale);
                     var shift=room.Position(b,body);
+                    if(room.Travelling)vertical.Add(b.ObservationTime,parts[0],shift);
                     if(wristEdge&&b.Moving){
                         double phase=room.LegProgress(b);
                         var tip=parts[BodyProjection.LeftWing+2].TopLeft+shift;
@@ -589,7 +599,12 @@ namespace Tunek
                     }
                     if(corner&&room.Blocked&&room.LegProgress(b)<FlightPath.FootDescent){
                         contacts++;
+                        var firstPass=room.ProjectedBend;
                         repaint=Math.Max(repaint,(room.Position(b,body)-shift).Length);
+                        var secondPass=room.ProjectedBend;
+                        if(firstPass.Triples!=secondPass.Triples||!NearToe(firstPass.Largest.Carry,secondPass.Largest.Carry)||
+                            !NearToe(firstPass.Largest.Solve,secondPass.Largest.Solve))
+                            throw new Exception("Aynı kare ikinci kez işlenince temasın kaynağı değişti");
                         if(!room.Blocked)throw new Exception("Aynı anda tekrar çizince kuyruk teması silindi");
                     }
                     blocked|=room.Blocked;
@@ -614,7 +629,13 @@ namespace Tunek
                     foot=frame();
                     if(corner||wristEdge){
                         double phase=room.LegProgress(b);
-                        if(phase>.50&&phase<FlightPath.Contact)peakSpeed=Math.Max(peakSpeed,(foot-previous).Length*hz);
+                        if(phase>.50&&phase<FlightPath.Contact){
+                            double speed=(foot-previous).Length*hz;
+                            if(speed>peakSpeed){
+                                peakTime=at;peakMotion=(foot-previous)*hz;peakBlocked=room.Blocked;
+                            }
+                            peakSpeed=Math.Max(peakSpeed,speed);
+                        }
                         firstTouch|=room.Touchdown;
                     }
                     if(measured!=null&&room.LegProgress(b)>=.50&&room.LegProgress(b)<FlightPath.Contact){
@@ -631,16 +652,20 @@ namespace Tunek
                         minAdvance=Math.Min(minAdvance,advance);maxAdvance=Math.Max(maxAdvance,advance);
                     }
                 }
+                vertical.Verify(b,hz,measured==null?"outline"+side:edge.ToString());
                 if(wristEdge){
                     fastestBody=Math.Max(fastestBody,peakSpeed);
                     if(!firstTouch||b.Seed!=seed||b.Target!=target)throw new Exception("Bilek payı hedefi değiştirdi");
                 }
                 if(corner){
+                    Console.WriteLine("    Tail {0} Hz · foot reference peak {1:F6} px/s at {2:F6} s · x {3:F6}, y {4:F6}, blocked {5}",
+                        hz,peakSpeed,peakTime,peakMotion.X,peakMotion.Y,peakBlocked);
                     if(!firstTouch||!coarseOverlap||contacts==0||repaint>1e-7||peakSpeed>500||
                         b.Seed!=seed||b.Target!=target)
                         throw new Exception("Kuyruk köşede asılı kaldı veya aynı poz değişti "+hz+" / "+contacts+" / "+peakSpeed+" / "+repaint);
                     Console.WriteLine("    Kuyruk kenarı {0} Hz · tepe {1:F2} px/s, yeniden çizim {2:F6} px",hz,peakSpeed,repaint);
                     var intent=b.Mind.Intention;
+                    var end=room.ProjectedBend;
                     Life.AfterRoomFrame(b);
                     if(room.Travelling||room.Abroad||b.Station!=target||b.Seed!=seed||b.Mind.Intention!=intent)
                         throw new Exception("Sabit tutuş yeni bir uçuşa veya hedefe dönüştü");
@@ -649,6 +674,10 @@ namespace Tunek
                         if((frame()-foot).Length>1e-6||room.Blocked)
                             throw new Exception("İlk destekli duruşta boş köşe yeniden engel oldu");
                     }
+                    if(room.ProjectedBend.Triples!=end.Triples||room.ProjectedBend.Largest.Screen!=end.Largest.Screen)
+                        throw new Exception("Resting poses changed a completed projection");
+                    room.Reset();
+                    if(room.ProjectedBend.Triples!=0)throw new Exception("Stale flight after room reset");
                     held++;paths++;continue;
                 }
                 if(blocked||!room.Touchdown||(foot-project(scene.Support(target))).Length>1||
@@ -660,7 +689,7 @@ namespace Tunek
                 paths++;
             }
             if(corner){
-                Check(paths==3,"Kuyruk ucu baş kenarına sürtündüğünde üç kare hızında gövde sıçramadan ilk ayak temasına ulaşıyor");
+                Check(paths==3,"Kuyruk ucu baş kenarına sürtündüğünde üç kare hızında da ilk ayak teması gerçekleşiyor");
                 Check(held==3,"Gövde kutusunun boş köşesi başa denk gelse de üç kare hızında son tutuş ve 24 destekli poz korunuyor");
             }
             else if(wristEdge){

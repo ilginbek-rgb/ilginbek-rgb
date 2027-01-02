@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The feet held, the body bounced
+
+The landing passed every grip check. Three frames told a different story. In the [isolated crossing](research.md#a-missed-bounce-before-touchdown), the trunk went 12.44 pixels up and then 18.76 down. The free path was descending the whole time. We can now see how much of that reversal came from contact. The motion itself is unchanged.
+
 ## 2 January 2027 · The last nerve ending
 
 Can a foot recover faster and take longer to recharge? On the first [simulated flight](biology.md#faster-synapses-and-a-slower-refill), changing the recovery of the joint endings alone cost an extra 0.2984 J/kg and saved zero milliseconds. The slowest ending was still in the skin. With both sources changed, the last ending recovered 56 ms earlier and the energy reserves filled 108 ms later. No flight was directed in the running session.

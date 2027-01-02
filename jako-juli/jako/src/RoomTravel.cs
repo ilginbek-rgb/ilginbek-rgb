@@ -714,6 +714,8 @@ namespace Tunek
         Vector displayed,previousRounding;
         FlightTimingTrace timing;
         FlightTimingTrace.MovingSupport movingSupport;
+        readonly FlightBend flightBend=new FlightBend();
+        internal FlightBend.Report ProjectedBend {get{return flightBend.Read();}}
         internal double? LastShiftedNear {get;private set;}
         internal FlightTimingTrace.NearChange? LastRelativeApproach {get;private set;}
         void BeginShiftedTrace(Point from,Point goal,double scale,double now){
@@ -1415,6 +1417,7 @@ namespace Tunek
             lastCurve=default(ToeCurve);
             departure=homeFeet+displayed;var arrival=HomeAnchor(goal)+to;
             attemptStart=s.ObservationTime;attemptFrom=departure;attemptTo=arrival;
+            flightBend.Begin(attemptStart);
             contact=outbound?new FlightContact():null;
             foldedAtFeet=homeBody;foldedAtFeet.Offset(-(Vector)homeFeet);
             MeasureFoldedProfile(s,homeBody,true);
@@ -1876,6 +1879,7 @@ namespace Tunek
             return true;
         }
         internal void Recover(Bird b){
+            if(!Travelling)flightBend.Begin(b.ObservationTime);
             supportSpring=default(SupportSpring);
             drinking=null;wetAt=double.NegativeInfinity;
             NestReport.End(false);
@@ -4537,6 +4541,7 @@ namespace Tunek
             if(outbound&&ValidSupport&&!Blocked&&(homeFeet+displayed-lastSupport).Length<3)
                 routeEffort.Record(supportSession,attemptFrom,lastSupport,branchScale,bird.ObservationTime,0,true);
             EndShiftedTrace(bird.ObservationTime);
+            flightBend.Finish();
             if(timing!=null&&(!outbound||ValidSupport)&&(!AdjustedCrossing||Touchdown&&!Blocked&&!recovering)){
                 var history=AdjustedCrossing?bird.Mind.Travel.CrossingTiming:bird.Mind.Travel.Timing;
                 timing.Finish(history,bird.ObservationTime,bird.Traits.LearningRate);
@@ -4574,11 +4579,14 @@ namespace Tunek
             }
             Vector desired=restOffset,deflection=new Vector();
             double part=Travelling?LegProgress(bird):0;
+            double pathY=0,goalY=0;
             if(Travelling){
                 var arrival=HomeAnchor(bird.Target)+to;
                 double u=AirProgress(part);
                 deflection=ContactOffset(bird,part);
-                desired=OnPath(arrival,u)-homeFeet+deflection;
+                var path=OnPath(arrival,u);
+                pathY=path.Y;goalY=arrival.Y;
+                desired=path-homeFeet+deflection;
             }
             Blocked=false;
             var regions=parts??new[]{home};
@@ -4693,6 +4701,14 @@ namespace Tunek
             if(timing!=null)timing.Observe(homeFeet+displayed,HomeAnchor(bird.Target)+to,bird.ObservationTime,Touchdown);
             if(movingSupport!=null)ObserveShiftedTrace(HomeAnchor(bird.Target)+to,bird.ObservationTime,
                 !double.IsNegativeInfinity(contactAt)||deflection.LengthSquared>0);
+            // The timing observer rejects blocked flights. Keep a separate
+            // measurement of the actual placement, even on those frames.
+            if(Travelling){
+                if(bird.Paused||parts==null||parts.Length!=BodyProjection.PartCount||parts[0].IsEmpty)
+                    flightBend.Finish();
+                else flightBend.Observe(new FlightBend.Sample(bird.ObservationTime,pathY,deflection.Y,
+                    homeFeet.Y,displayed.Y,parts[0].Top+.5*parts[0].Height,goalY,Blocked,recovering));
+            }
             SenseBalance(bird,balance,sameGrip);
             return displayed;
         }
@@ -4704,6 +4720,7 @@ namespace Tunek
             previousRounding=new Vector();
             flightNeck.Clear();
             movingSupport=null;LastShiftedNear=null;LastRelativeApproach=null;
+            flightBend.Begin(double.NaN);
             supportPhase=-1;direct=default(DirectApproach);gripClock=default(GripClock);
             turnTime=null;releaseRate=FlightPath.ReleaseRate;LaunchGrade=0;
             revisionVelocity=new Vector();

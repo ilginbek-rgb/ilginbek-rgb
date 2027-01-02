@@ -7,6 +7,7 @@ namespace Tunek
     {
         static void RelativeApproachChecks(){
             ApproachResidualChecks();
+            FlightBendChecks();
             // Same change of gap in all five pairs. One point moves away
             // and another stays still. Mirror, rotate, rescale and translate
             // both points. No flight plan or bird is needed for this part.

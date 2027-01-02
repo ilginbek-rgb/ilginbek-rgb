@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Füße hielten, der Rumpf sprang
+
+Die Landung bestand alle Griffprüfungen. Drei Bilder zeigten, was uns entgangen war. Beim [isolierten Überflug](research.de.md#ein-übersehener-ruck-vor-der-landung) stieg der Rumpf um 12,44 Pixel und fiel dann um 18,76. Die freie Flugbahn führte die ganze Zeit abwärts. Jetzt können wir den Anteil der Kontaktkorrektur messen. Die Bewegung selbst blieb unverändert.
+
 ## 2. Januar 2027 · Die letzte Nervenendigung
 
 Können sich die Nervenendigungen schneller erholen, während das Auffüllen der Speicher länger dauert? Beim ersten [simulierten Flug](biology.de.md#früher-erholt-und-später-wieder-aufgefüllt) kostete die Umstellung der Gelenkendigungen allein 0,2984 J/kg mehr und sparte keine einzige Millisekunde. Die langsamste Endigung lag weiterhin in der Haut. Nach Umstellung beider Gruppen erholte sich die letzte Endigung 56 ms früher. Beide Energiespeicher waren 108 ms später voll. Die laufende Sitzung blieb unberührt.

@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein übersehener Ruck vor der Landung
+
+Die Füße erreichten den Ast und hielten ihn für weitere 24 Posen. Wenige Bilder zuvor war der Rumpf um 12,44 Pixel gestiegen und gleich danach um 18,76 Pixel gefallen. Beides geschah im **selben isolierten Überflug** bei 17 Hz. Im [Versuchsaufbau](tests/FlightRecoveryChecks.cs) streift der Schwanz den Kopf eines unbewegten Gegenübers aus sechs Körperflächen. Der sichere Halt und ein Spitzentempo unter 500 px/s hatten den Ruck verdeckt.
+
+Die [neue Messung](src/FlightBend.cs) verfolgt die Mitte des projizierten Rumpfrechtecks auch bei einer Blockade oder auf dem Rückweg. Für drei aufeinanderfolgende Messungen vergleichen wir die mittlere Höhe mit der zeitlich passenden Höhe auf der Geraden zwischen den äußeren Punkten. Positive Werte weisen nach unten. Zusätzlich messen wir, wie viel Weg der nächste Schritt wieder zurücknimmt. Eine beschleunigte Abwärtsbewegung kann stark von der Geraden abweichen und trotzdem ihre Richtung beibehalten.
+
+Nach 2,118 s hatte sich der Fußreferenzpunkt auf der freien Bahn um 14,89 Pixel nach unten bewegt. Die [Kontaktberechnung](src/RoomTravel.cs) versetzte ihn in diesem einzelnen Bild um 27,39 Pixel nach oben. Im nächsten Bild blieben davon noch 24,11 Pixel übrig.
+
+| Takt | Schritte bei größter Abweichung (px) | Abweichung (px) | Nachwirkung des Kontakts und neue Korrektur zusammen (px) | Rückweg vor der Rundung (px) |
+|---|---:|---:|---:|---:|
+| 17 Hz | −12,44 und +18,76 | −15,60 | −15,34 | 12,10 |
+| 30 Hz | +9,05 und −3,81 | +6,43 | +6,08 | 3,53 |
+| 60 Hz | −5,78 und +1,41 | −3,60 | −3,14 | 0,98 |
+
+Bei 17 Hz trug die freie Bahn +1,00 Pixel bei, die Haltung −0,63 und die Rundung −0,63. [Unabhängige Prüfungen](tests/FlightBendChecks.cs) trennen die Anteile in 4.374 Geometrien. Werteten wir nur jedes zweite Bild des Laufs bei 60 Hz aus, betrug die größte absolute Abweichung 8,31 Pixel. Eine Neuberechnung bei 30 Hz ergab 6,43 Pixel.
+
+**Offener Fehler.** Die Zusatzreihe lässt sich mit `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` im Prüfprogramm wiederholen. Bei 68 Hz erreichte der Fußreferenzpunkt 509,88 px/s. Der bisherige Grenzwert für diese Geometrie liegt bei 500 px/s. Im Intervall bis 2,176 s gab es keine neue vertikale Korrektur. Zum Abwärtstempo trugen der freie Sinkflug 205,73 px/s und der Abbau des früheren Versatzes 304,02 px/s bei. Das sind die Differenzen aufeinanderfolgender Werte von `Path` und `Carry`, jeweils mit 68 multipliziert.
+
+Die [Anzeige](src/CareReading.cs) zeigt den aktuellen oder den letzten Überflug. Die Messung greift nicht in die Steuerung ein. Eine [Studie an Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) erfasste Flugbahnen und Kräfte am Landeast. Aus den Pixeln des Modells lassen sich weder Griffkraft noch eine biologische Geschwindigkeitsgrenze für Graupapageien oder der Verlauf einer laufenden Sitzung ableiten.
+
 ## Gleiche Annäherung trotz Richtungswechsel
 
 In 25 ms sank der Abstand von 6 auf 4 Pixel. Einmal bewegte sich der Bezugspunkt am Fuß geradeaus, einmal nach oben und einmal nach unten. Die [Annäherungsgeschwindigkeit und beide Beiträge](#welches-ende-des-abstands-bewegte-sich) waren jedes Mal gleich. Wie lassen sich diese Fälle unterscheiden?
