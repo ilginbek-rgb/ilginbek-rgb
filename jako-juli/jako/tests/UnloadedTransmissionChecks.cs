@@ -113,6 +113,7 @@ namespace Tunek
         }
 
         static void UnloadedTransmissionChecks(){
+            PressureFallChecks();
             UnloadedBoundaryChecks();
             foreach(var path in new[]{FootTransmission.FixedRecovery,FootTransmission.ActivityRecovery}){
                 int cases=0,rising=0,higher=0,changed=0,relayChanges=0,longest=0,more=0,less=0;

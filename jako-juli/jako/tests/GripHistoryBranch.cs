@@ -11,14 +11,17 @@ namespace Tunek
             internal GripHistory.Trial Trial;
             internal double Input;
         }
+        static double BranchShift(int t,bool slow,bool reverse){
+            return t<=3000?.10*Math.Sin(2*Math.PI*t/1000):
+                (reverse?-.10:.10)*BranchDepth(Life.Unit((t-3100)/200.0),1,slow);
+        }
         static HistoryBranchResult HistoryBranch(bool slow,bool reverse,int copies){
             const int issue=3000,end=issue+250;
             var g=new ForecastGrip();
             var traffic=new[]{new Window[end],new Window[end]};
             double shift=0;
             for(int t=0;t<=end;t++){
-                shift=t<=issue?.10*Math.Sin(2*Math.PI*t/1000):
-                    (reverse?-.10:.10)*BranchDepth(Life.Unit((t-issue-100)/200.0),1,slow);
+                shift=BranchShift(t,slow,reverse);
                 g.Read(t,.5+shift,copies);
                 if(t>0&&t%250==0)CentreBill(g,traffic,t,FootTransmission.ActivityRecovery);
             }
@@ -43,6 +46,7 @@ namespace Tunek
         }
 
         static void HistoryBranchChecks(){
+            PressureBranchStudy();
             var reference=HistoryBranch(true,false,1);
             foreach(bool slow in new[]{true,false})foreach(bool reverse in new[]{false,true}){
                 var r=HistoryBranch(slow,reverse,3);

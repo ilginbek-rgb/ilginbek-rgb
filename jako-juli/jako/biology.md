@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which foot unloads first
+
+The [moving branch comparison](#two-changes-in-load) stopped with 12 impulses in transit after the faster entry in one direction. Including arrivals and relay activity already underway raised the extra input for that path from 15.64 to **42.23 mJ/kg**, assuming no new emissions. Unloading the feet lets the receptors fire again. Then even the **sign** of the difference can change.
+
+**[Two declines with equal area](tests/PressureBranchStudy.cs)** · A begins immediately. B starts later but reaches zero sooner. The open circle is the last observation. Both curves integrate to 8 ms at the original pressure. Their 16 subsequent samples also have identical sums, equivalent to 7.5 at full pressure.
+
+![A falls over 16 ms. B holds for 4 ms and falls over 8 ms. Both reach half pressure at 8 ms.](pressure-fall.svg)
+
+We used the opposite branch direction for this example, with equal pressure across the pads of each foot. At 3,250 ms we gave the more loaded foot A and the other B, then swapped them. Each number is the faster entry minus the slower one after replenishment and evaporation. Positive water means less water lost.
+
+| More loaded foot | Energy input (mJ/kg) | Retained heat (mJ/kg) | Water balance (µg/kg) |
+|---|---:|---:|---:|
+| A | +44.96 | +28.10 | −2.81 |
+| B | −3.62 | −2.26 | +0.23 |
+
+**How often did the sign change?** We tried durations of 4, 16, 32 and 64 ms. Holding for *h* whole milliseconds shortened the decline by *2h*, leaving at least one step. With both branch directions and two distributions under each toe, **41 of 216** swaps reversed the energy ranking. In 31, both differences reached at least 1 mJ/kg in magnitude. In the example direction, spreading the same toe load unevenly across its three pads reduced reversals from 22/54 to 2/54. These are counts on a selected grid.
+
+The [copy of the foot circuit](src/PlantarAfferents.cs) needs a measured endpoint on a complete tick. It carries tissue deformation, queued impulses and local synaptic recovery forward. The [energy calculation](src/HeatWaterBalance.cs) counts activity after both pressures reach zero once, inside the total. [72 direct replays](tests/PressureFallChecks.cs) checked signal timing, energy, heat and water. No projection enters the grip history or changes a movement.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) in the research behind *The Alex Studies* motivated holding one property constant. [African grey intake data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) cover days. [Parrotlet landings](https://elifesciences.org/articles/46415), [duck bill recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/), [synaptic energy demand](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide comparisons. Pressure profiles and metabolic prices are assumptions. The table covers sensory costs alone.
+
 ## Two changes in load
 
 The last [timing comparison](#when-the-second-pulse-arrives) found no overall gain in 45 simulated grips. We kept the same foot geometry and loads. This time the observer also knew how each toe’s share had changed over the two preceding intervals. **Error fell in 40 grips, with five ties.** Across all 1,305 forecasts the mean fell from 20.00 to 6.63 percentage points.

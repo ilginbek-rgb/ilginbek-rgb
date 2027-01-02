@@ -1482,6 +1482,9 @@ namespace Tunek
             internal int LastEmissionMs,Rising,Falling;
             internal long Sustained {get{return Additional.Emissions-Rising-Falling;}}
             internal SignalTotals Additional;
+            // A subset of Additional, strictly later than the final
+            // zero endpoint when both feet have explicit pressure ramps.
+            internal SignalTotals AfterBoth;
             internal double DrawJ;
             internal OutstandingCost Remaining;
         }
@@ -1555,15 +1558,28 @@ namespace Tunek
                 if(!pads.AtTickBoundary(now))return null;
                 return Settle(now,latent,true);
             }
-            QuietTransmission? Settle(double now,double latent,bool unloaded){
+            // Compare a pair of finite declines without changing support.
+            // A bin average cannot identify the opening pressure, and a
+            // partial tick would mix measured and assumed inputs.
+            internal QuietTransmission? IfPressureFalls(double now,double latent,
+                PlantarAfferents.PressureFall left,PlantarAfferents.PressureFall right){
+                if(!pads.AtAnchor(now)||!pads.AtTickBoundary(now))return null;
+                if(left.FallMs==0||right.FallMs==0)return null;
+                return Settle(now,latent,true,left,right);
+            }
+            QuietTransmission? Settle(double now,double latent,bool unloaded,
+                PlantarAfferents.PressureFall left=default(PlantarAfferents.PressureFall),
+                PlantarAfferents.PressureFall right=default(PlantarAfferents.PressureFall)){
                 var start=Read(now);
                 if(start==null)return null;
-                var tail=new PlantarAfferents.FootTail(pads,path:path,unloaded:unloaded);
+                int end=Math.Max(left.EndMs,right.EndMs);
+                var tail=end>0?new PlantarAfferents.FootTail(pads,path,left,right):
+                    new PlantarAfferents.FootTail(pads,path:path,unloaded:unloaded);
                 var report=new QuietTransmission{ThroughMs=through};
                 var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
                 var debt=new[]{start.LeftDebtJ,start.RightDebtJ};
                 const double dt=PlantarAfferents.Step;
-                int limit=unloaded?PlantarAfferents.FootTail.UnloadedLimitMs:PlantarAfferents.FootTail.QuietLimitMs;
+                int limit=unloaded?end+PlantarAfferents.FootTail.UnloadedLimitMs:PlantarAfferents.FootTail.QuietLimitMs;
                 int silentFrom=tail.NoMoreEmissions()?0:-1;
                 for(int t=1;t<=limit;t++){
                     long tick=checked(through+t);
@@ -1575,6 +1591,7 @@ namespace Tunek
                         if(!cost.HasValue||!each.TrySpend(dt,cost.Value,ref debt[foot],out spent,
                             foot==0?fromRight:fromLeft))return null;
                         report.Additional.Add(w);
+                        if(end>0&&t>end)report.AfterBoth.Add(w);
                         report.DrawJ+=cost.Value;
                         if(w.Emitted>0)report.LastEmissionMs=t;
                         if(w.Arrivals>0)report.LastArrivalMs=t;

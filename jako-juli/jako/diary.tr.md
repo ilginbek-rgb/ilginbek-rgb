@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Son basınç ölçümü
+
+[Her temas noktasındaki basınç toplamı aynıyken](biology.tr.md#önce-hangi-ayaktaki-yük-azalıyor) ayakta farklı sinyaller oluşabiliyor. İki ayaktaki basıncın azalma zamanlarını değiş tokuş edince 216 yapay karşılaştırmanın 41’inde hangi temasın daha fazla enerji gerektirdiği değişti. Hesabı canlı oturumdan ayrı yaptık.
+
 ## 2 Ocak 2027 · Aynı toplamla iki farklı beklenti
 
 [Yorgunlukla stres sinyalinin değerlerini birbiriyle değiştirince](research.tr.md#hangi-ihtiyaç-ağır-basıyordu) iki farklı geçmişe sahip ipucunun tahminleri ters yönlerde değişti. İlişkiler tersine döndüğünde eski deneyimler 48’er tahminlik ilk iki grupta hatayı artırdı. Açık kaynağı yapay verilerle canlı oturumdan ayrı sınadık.

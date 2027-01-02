@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The last pressure sample
+
+[The same total pressure at each pad](biology.md#which-foot-unloads-first) can leave different signals in the foot. Swapping the timing between feet changed which entry cost more energy in 41 of 216 synthetic comparisons. We ran the calculation separately from the live session.
+
 ## 2 January 2027 · Same total, opposite expectations
 
 [Swapping fatigue and the stress signal](research.md#which-need-was-stronger) moved the forecast in opposite directions for two cues with different histories. Once the associations reversed, relying on past experience hurt for the first two groups of 48 forecasts. We tested the public source with synthetic inputs, separate from the running session.

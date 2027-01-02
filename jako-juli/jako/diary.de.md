@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der letzte Druckwert
+
+[Bei gleicher Drucksumme an jedem Kontaktpunkt](biology.de.md#welcher-fuß-wird-zuerst-entlastet) können unterschiedliche Signale im Fuß entstehen. Nach dem Tausch der Zeitverläufe zwischen den Füßen änderte sich in 41 von 216 simulierten Vergleichen, welcher Kontakt mehr Energie erforderte. Die Rechnung lief getrennt von der aktiven Sitzung.
+
 ## 2. Januar 2027 · Gleiche Summe, entgegengesetzte Erwartungen
 
 Als wir [Müdigkeit und Stresssignal vertauschten](research.de.md#welches-bedürfnis-war-stärker), änderten sich die Schätzungen für zwei Reize je nach Vorgeschichte in entgegengesetzte Richtungen. Nach der Umkehr der Beziehungen schadete die Erfahrung in den ersten beiden Gruppen mit je 48 Vorhersagen. Wir prüften den offenen Quellcode mit synthetischen Daten getrennt von der laufenden Sitzung.

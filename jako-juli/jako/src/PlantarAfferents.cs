@@ -228,6 +228,22 @@ namespace Tunek
             return Current(now)&&now-previous<=SensoryTrace.TimeTolerance&&
                 Math.Abs(previous-start-ElapsedMs*Step)<=SensoryTrace.TimeTolerance;
         }
+        // A hypothetical pressure trace on one foot, measured from a
+        // sampled tick. The hold can be zero. The first lower reading is
+        // at hold + 1 and the first zero on this ramp is at hold + fall.
+        internal struct PressureFall {
+            internal readonly int HoldMs,FallMs,EndMs;
+            internal PressureFall(int holdMs,int fallMs){
+                if(holdMs<0)throw new ArgumentOutOfRangeException("holdMs");
+                if(fallMs<1||fallMs>=int.MaxValue-FootTail.UnloadedLimitMs-holdMs)
+                    throw new ArgumentOutOfRangeException("fallMs");
+                HoldMs=holdMs;FallMs=fallMs;EndMs=holdMs+fallMs;
+            }
+            internal double Fraction(long age){
+                if(age<=HoldMs)return 1;
+                return age>=EndMs?0:(EndMs-age)/(double)FallMs;
+            }
+        }
         internal sealed class FootTail {
             // Three terminals per relay. Even without refractoriness each
             // adds at most one unit per tick. After the last possible
@@ -244,7 +260,7 @@ namespace Tunek
             internal int FallingEmissions {get;private set;}
             internal bool NoMoreEmissions(){
                 if(sensors==null)return true;
-                if(load!=null)return false;
+                if(load!=null||rampPending)return false;
                 // This envelope cannot grow at zero load. Even the most
                 // sensitive channel has drive <= 24/32, below threshold.
                 for(int i=0;i<Pads;i++)if(tissue[i]>1.0/32||baseline[i]>1.0/32)return false;
@@ -259,6 +275,18 @@ namespace Tunek
             readonly Cell[] sensors;
             readonly double[] load,tissue,baseline,endpoint;
             readonly double anchorTime,duration;
+            readonly double[] releaseAnchor;
+            readonly PressureFall left,right;
+            readonly long origin;
+            bool rampPending;
+            internal FootTail(PlantarAfferents source,FootTransmission path,PressureFall left,PressureFall right)
+                :this(source,path:path,unloaded:true){
+                if(left.FallMs==0||right.FallMs==0)throw new ArgumentException("Missing pressure duration");
+                this.left=left;this.right=right;
+                origin=source.ElapsedMs;
+                releaseAnchor=(double[])source.anchor.Clone();
+                rampPending=true;
+            }
             readonly bool coupled;
             internal FootTail(PlantarAfferents source,int transitionMs=0,double[] target=null,
                 FootTransmission path=FootTransmission.Raw,bool unloaded=false){
@@ -300,8 +328,17 @@ namespace Tunek
                 var w=new ReleaseWindow();
                 if(sensors!=null){
                     double part=load==null?1:Life.Unit((tick*Step-anchorTime)/duration);
+                    double fraction=0;
+                    if(releaseAnchor!=null){
+                        long age=tick-origin;
+                        fraction=(foot==0?left:right).Fraction(age);
+                        // Settlement checks both feet only after the second
+                        // half of a tick, even if the tissue was quiet at onset.
+                        rampPending=age<left.EndMs||age<right.EndMs;
+                    }
                     for(int pad=foot*GripMemory.Pads;pad<(foot+1)*GripMemory.Pads;pad++){
                         double level=load==null?0:load[pad]*(1-part);
+                        if(releaseAnchor!=null)level=releaseAnchor[pad]*fraction;
                         if(endpoint!=null)level+=part*endpoint[pad];
                         Deform(level,ref tissue[pad],ref baseline[pad],coupled);
                     }

@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Önce hangi ayaktaki yük azalıyor
+
+[Hareketli dal karşılaştırmasında](#yükteki-son-iki-değişim) yönlerden birinde hızlı temasın ardından 12 sinyal hâlâ yoldaydı. Yeni atım oluşmadığını varsayıp yoldaki sinyalleri ve aktarıcı hücrelerde süren etkinliği ekleyince hızlı temasın ek enerji gereksinimi 15,64’ten **42,23 mJ/kg** düzeyine çıktı. Ayaklardaki basınç azalırken alıcılar yeniden ateşleyebiliyor. O zaman farkın **işareti** bile değişebiliyor.
+
+**[Alanları eşit iki eğri](tests/PressureBranchStudy.cs)** · A’da basınç hemen düşmeye başlıyor. B’de daha geç başlayıp daha erken sıfırlanıyor. İçi boş daire son ölçüm. İki eğrinin altında kalan alan da başlangıç basıncında 8 milisaniyeye eşit. Sonraki 16 örneğin toplamı her iki durumda da başlangıç değerinin 7,5 katı.
+
+![A’da basınç 16 milisaniyede sıfırlanıyor. B’de 4 milisaniye sabit kalıp 8 milisaniyede düşüyor. İkisi de 8. milisaniyede yarıya iniyor.](pressure-fall.svg)
+
+Bu örnekte dalın hareket yönünü ters çevirdik. Her ayağın kendi temas noktalarında basınç eşitti. Başlangıçtan 3.250 milisaniye sonra daha yüklü ayağa A, diğerine B eğrisini uyguladık. Sonra eğrilerin yerini değiştirdik. Tabloda depolar yeniden dolup buharlaşma tamamlandığında hızlı temasın değerinden yavaş temasın değerini çıkardık. Suda artı işareti daha az kayıp demek.
+
+| Daha yüklü ayak | Enerji girişi (mJ/kg) | Tutulan ısı (mJ/kg) | Su dengesi (µg/kg) |
+|---|---:|---:|---:|
+| A | +44,96 | +28,10 | −2,81 |
+| B | −3,62 | −2,26 | +0,23 |
+
+**İşaret kaç kez değişti?** 4, 16, 32 ve 64 milisaniyelik süreleri denedik. Basıncı *h* tam milisaniye sabit tuttuğumuzda düşüşü en az bir adım kalacak şekilde *2h* kadar kısalttık. İki yön ve parmak başına iki farklı yük dağılımında **216 karşılaştırmanın 41’inde** hangi temasın daha çok enerji gerektirdiği değişti. Bunların 31’inde her iki farkın büyüklüğü en az 1 mJ/kg idi. Örnekteki yönde aynı parmak yükünü üç temas noktasına eşit olmayan biçimde dağıtınca tersine dönüş sayısı 54’te 22’den 54’te 2’ye indi. Sayılar seçtiğimiz koşullara ait.
+
+[Ayak devresinin kopyası](src/PlantarAfferents.cs) tamamlanmış bir zaman adımındaki basınç ölçümünden başlıyor. Dokunun şekil değişimi, yoldaki sinyaller ve sinapsların yerel toparlanması hesaba katılıyor. [Enerji hesabı](src/HeatWaterBalance.cs) iki ayakta da basınç sıfırlandıktan sonraki etkinliği toplam içinde bir kez sayıyor. [72 ayrı yapay kayıttan hesaplanan sonuçlarla](tests/PressureFallChecks.cs) sinyal zamanlarını, enerji, ısı ve suyu doğruladık. Tahminler tutuş belleğini veya hareketi değiştirmiyor.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) bir özelliği sabit tutma fikrine esin verdi. [Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük tüketimi kapsıyor. [Küçük papağanların inişleri](https://elifesciences.org/articles/46415), [ördek gagasındaki ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/), [sinapsların enerji ihtiyacı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) karşılaştırma sağlıyor. Basınç eğrileri ve enerji katsayıları model varsayımları. Tablo yalnızca duyusal iletimin maliyetini kapsıyor.
+
 ## Yükteki son iki değişim
 
 Önceki [zaman karşılaştırmasında](#sonraki-atımın-zamanı) 45 yapay kavramada genel bir kazanç görmemiştik. Ayak geometrisini ve yükleri aynı tuttuk. Bu kez model her parmağın yük payının son iki aralıkta nasıl değiştiğini de hesaba kattı. **40 kavramada hata azaldı, beşinde aynı kaldı.** Toplam 1.305 tahminde ortalama hata 20,00 puandan 6,63 puana indi.

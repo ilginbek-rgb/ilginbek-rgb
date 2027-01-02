@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welcher Fuß wird zuerst entlastet
+
+Beim [Vergleich am bewegten Ast](#zwei-laständerungen) waren in einer Richtung nach dem schnelleren Kontakt noch zwölf Impulse unterwegs. Mit den ausstehenden Ankünften und der verbleibenden Relaisaktivität stieg der zusätzliche Energiebedarf dieser Variante von 15,64 auf **42,23 mJ/kg**, sofern keine neuen Impulse entstehen. Beim Entlasten können die Rezeptoren erneut feuern. Dann kann sogar das **Vorzeichen** des Unterschieds wechseln.
+
+**[Zwei Kurven mit gleicher Fläche](tests/PressureBranchStudy.cs)** · Bei A fällt der Druck sofort. Bei B beginnt der Abfall später und endet früher. Der offene Kreis markiert die letzte Messung. Die Fläche entspricht jeweils 8 ms bei Ausgangsdruck. Auch die 16 folgenden Messwerte ergeben dieselbe Summe von 7,5 Ausgangswerten.
+
+![Bei A fällt der Druck über 16 ms. Bei B bleibt er 4 ms konstant und fällt dann über 8 ms. Nach 8 ms sind beide bei 50 Prozent.](pressure-fall.svg)
+
+Für dieses Beispiel wählten wir die entgegengesetzte Richtung bei gleichmäßigem Druck innerhalb jedes Fußes. Bei 3.250 ms bekam der stärker belastete Fuß A und der andere B. Dann tauschten wir die Kurven. Die Tabelle zeigt jeweils den schnelleren minus den langsameren Kontakt nach Auffüllen der Speicher und Verdunstung. Ein positiver Wasserwert bedeutet weniger Verlust.
+
+| Stärker belasteter Fuß | Energiezufuhr (mJ/kg) | Gespeicherte Wärme (mJ/kg) | Wasserbilanz (µg/kg) |
+|---|---:|---:|---:|
+| A | +44,96 | +28,10 | −2,81 |
+| B | −3,62 | −2,26 | +0,23 |
+
+**Wie oft wechselte das Vorzeichen?** Wir prüften 4, 16, 32 und 64 ms. Blieb die Last *h* ganze Millisekunden konstant, verkürzte sich die Abfallzeit um *2h*. Mindestens ein Schritt blieb übrig. Über beide Richtungen und zwei Druckverteilungen pro Zehe kehrte sich die Reihenfolge des Energiebedarfs in **41 von 216** Vergleichen um. In 31 davon lagen beide Beträge bei mindestens 1 mJ/kg. In der gezeigten Richtung sank die Zahl der Umkehrungen von 22/54 auf 2/54, wenn wir dieselbe Zehenlast ungleich auf drei Kontaktpunkte verteilten. Die Zahlen gelten für dieses Prüfraster.
+
+Die [Kopie des Fußmodells](src/PlantarAfferents.cs) braucht einen gemessenen Endwert an einer vollständigen Zeitschrittgrenze. Sie führt Gewebeverformung, laufende Impulse und lokale Erholung der Synapsen fort. In der [Energiebilanz](src/HeatWaterBalance.cs) zählt die Aktivität nach vollständiger Entlastung beider Füße einmal zur Gesamtsumme. [72 direkte Vergleichsläufe](tests/PressureFallChecks.cs) prüften Signalzeiten, Energie, Wärme und Wasser. Keine Projektion verändert das Griffgedächtnis oder die Bewegung.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) aus der Forschung zu *The Alex Studies* regten an, eine Eigenschaft konstant zu halten. Für [Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) liegen Tageswerte zur Aufnahme vor. Vergleichsdaten betreffen [Landungen von Sperlingspapageien](https://elifesciences.org/articles/46415), [Messungen am Entenschnabel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9833821/), [synaptischen Energiebedarf](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/). Druckverläufe und Stoffwechselkosten sind Annahmen. Die Tabelle erfasst nur den Aufwand für die Sensorik.
+
 ## Zwei Laständerungen
 
 Im letzten [Zeitvergleich](#wenn-der-zweite-impuls-eintrifft) gab es bei 45 simulierten Griffen insgesamt keinen Vorteil. Fußgeometrie und Lasten blieben gleich. Nun kann die Auswertung zusätzlich berücksichtigen, wie sich der Lastanteil jeder Zehe in den beiden vorherigen Intervallen änderte. **Bei 40 Griffen sank der Fehler, bei fünf blieb er gleich.** Über alle 1.305 Vorhersagen sank der Mittelwert von 20,00 auf 6,63 Prozentpunkte.
