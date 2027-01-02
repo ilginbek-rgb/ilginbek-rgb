@@ -13,9 +13,9 @@ namespace Tunek
         // Ten colour responses and the horizontal and vertical moments
         // of those ten responses and the three original colour channels.
         internal const int Bins=10,Channels=Bins+3,Width=Bins+2*Channels;
-        internal readonly double[] Raw,Graded,Spread;
-        internal FormSignal(double[] raw,double[] graded,double[] spread=null){
-            Raw=raw;Graded=graded;Spread=spread;
+        internal readonly double[] Raw,Graded,Spread,Contrast;
+        internal FormSignal(double[] raw,double[] graded,double[] spread=null,double[] contrast=null){
+            Raw=raw;Graded=graded;Spread=spread;Contrast=contrast;
         }
         static void Vote(double[] bins,int channel,double weight,double u,double v,double[] spread){
             bins[channel]+=weight;
@@ -68,7 +68,8 @@ namespace Tunek
         internal bool Same(FormSignal other){
             return Raw.SequenceEqual(other.Raw)&&(Graded==null?other.Graded==null:
                 other.Graded!=null&&Graded.SequenceEqual(other.Graded))&&
-                (Spread==null?other.Spread==null:other.Spread!=null&&Spread.SequenceEqual(other.Spread));
+                (Spread==null?other.Spread==null:other.Spread!=null&&Spread.SequenceEqual(other.Spread))&&
+                (Contrast==null?other.Contrast==null:other.Contrast!=null&&Contrast.SequenceEqual(other.Contrast));
         }
         internal double Distance(FormSignal other){
             if(Graded==null||other.Graded==null)return VisualUnit.Distance(Raw,other.Raw);
@@ -89,6 +90,8 @@ namespace Tunek
                 }
                 sum=Math.Max(sum,extra);
             }
+            if(Contrast!=null&&other.Contrast!=null)
+                sum=Math.Max(sum,FormContrast.Squared(Contrast,other.Contrast));
             return Math.Sqrt(sum);
         }
         // Never reconstruct a graded histogram from a stored average.
@@ -96,17 +99,21 @@ namespace Tunek
         internal static FormSignal Average(IList<FormSignal> views){
             var raw=new double[18];var graded=new double[Width];
             var spread=new double[FormSpread.Width];
+            var contrast=new double[FormContrast.Width];
             foreach(var view in views){
                 for(int i=0;i<18;i++)raw[i]+=view.Raw[i];
                 if(view.Graded==null)graded=null;
                 if(graded!=null)for(int i=0;i<Width;i++)graded[i]+=view.Graded[i];
                 if(view.Spread==null)spread=null;
                 if(spread!=null)for(int i=0;i<spread.Length;i++)spread[i]+=view.Spread[i];
+                if(view.Contrast==null)contrast=null;
+                if(contrast!=null)for(int i=0;i<contrast.Length;i++)contrast[i]+=view.Contrast[i];
             }
             for(int i=0;i<18;i++)raw[i]/=views.Count;
             if(graded!=null)for(int i=0;i<Width;i++)graded[i]/=views.Count;
             if(spread!=null)for(int i=0;i<spread.Length;i++)spread[i]/=views.Count;
-            return new FormSignal(raw,graded,spread);
+            if(contrast!=null)for(int i=0;i<contrast.Length;i++)contrast[i]/=views.Count;
+            return new FormSignal(raw,graded,spread,contrast);
         }
     }
 }

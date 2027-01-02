@@ -723,6 +723,7 @@ namespace Tunek
             GradedFormStudy(at,399123,4096);
             FormOffsetChecks(at);
             FormSpreadChecks(at,dir);
+            FormContrastChecks(at,dir);
             FormLightStability(at);
             FormPartialCover(at);
             FormInterleavedCaptures(at);

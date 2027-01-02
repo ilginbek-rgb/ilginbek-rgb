@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the corners change colour
+
+Look at [pair D](colour-centres.svg). The corners and the centre trade colours with the remaining patches. The colour totals, centres and second moments stay the same. In saturated red and blue the model can now [learn both patterns separately](tests/FormSpreadChecks.cs).
+
+**[How far that goes](tests/FormContrastStudy.cs)**
+
+We drew every 4 × 4 arrangement with eight red and eight blue cells at 8 × 8 pixels. The 12,870 arrangements formed 8,663 groups by colour moments. We compared each distinct pair within a group once. For the controls we moved each original by one pixel in four directions, extending the edge inside the same outline.
+
+| Synthetic query | Previous direct matches | With local contrast |
+|---|---:|---:|
+| Different patterns with equal moments | 7,263 / 7,263 | 2,276 / 7,263 |
+| Original shifted by one pixel | 50,960 / 51,480 | 50,960 / 51,480 |
+| Pair D with varied colours | 4,096 / 4,096 | 2,288 / 4,096 |
+| Pair D swapped and shifted | 4,096 / 4,096 | 3,390 / 4,096 |
+| Original D with a small colour cast | 3,975 / 4,096 | 3,975 / 4,096 |
+| Random black and white patterns shifted | 3,977 / 4,096 | 3,977 / 4,096 |
+
+The first shift control also gave 512 tentative matches in both versions. Eight shifts went unmatched. We used the catalogue to choose the weighting. An early version gave local differences too much weight and kept only 40,608 direct matches on that control. These are development results. A finer pattern with both colours balanced inside each small cell [still fools the model](tests/FormContrastChecks.cs).
+
+**[What enters memory](src/FormContrast.cs)**
+
+Inside each quadrant we compare the left–right colour difference at the top with the one at the bottom. This gives twelve signed RGB responses encoded between zero and one. A change common to all channels counts once. The squared distance has weight 0.05. [The larger distance counts](src/FormSignal.cs) so a difference also visible at another scale is not added twice. Both [independent shift estimates](src/FormOffsets.cs) must also fit the local contrast. Direct area calculations agreed within 10⁻¹² for 3,840 values. If less than half of any cell is visible, the new measurement is absent. [An older trace](src/FormMemory.cs) gains it only after another confirmed encounter. No frame or identity label is saved in this trace.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s comparison task with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivate checking unfamiliar pairs. [Cavoto and Cook](https://pubmed.ncbi.nlm.nih.gov/11199512/) studied local and global letters in four pigeons. The grid and weights are engineering choices. The comparisons establish neither an African grey’s visual thresholds nor an understanding of sameness. No live session or decision rule changed.
+
 ## When the order stops helping
 
 Suppose a repeat often precedes a rise in simulated stress. Then the association disappears. How long does the model keep using it? In the first 16 encounters after the change the new estimate made **larger errors** than the previous one. Over the next phase as a whole, its error was lower in **52 of 64** synthetic runs. Leaving order out entirely still worked best on average in that condition.
@@ -62,7 +87,7 @@ Each trial used an 8 × 8 surface, two prior encounters and one query. Each row 
 | B · top and bottom | 2,048 | 176 | 1,981 |
 | C · diagonals | 2,048 | 248 | 1,973 |
 
-None of the inversions produced a tentative displacement match. **D still fools the model** even in saturated red and blue. Every row and column is balanced and both axes are mirror symmetric. All three new measurements cancel. The model cannot infer identity from this evidence alone.
+None of the inversions produced a tentative displacement match. **D fooled the model at this stage** even in saturated red and blue. Every row and column is balanced and both axes are mirror symmetric. All three new measurements cancel. The model cannot infer identity from this evidence alone. [Local contrast](#when-the-corners-change-colour) adds evidence within each quarter.
 
 [The new measurements](src/FormSpread.cs) compare each of 13 colour responses with x², y² and xy over visible pixels. The coordinates span −1 to 1. The model uses the larger of the old distance and the new distance, with half amplitude for the more edge-sensitive measurement. [Displacement estimates](src/FormOffsets.cs) still come from colour amounts and positions. Both estimates must also fit the spread. [Direct recalculation](tests/FormOffsetChecks.cs) agreed within 10⁻¹² on 39,936 changes across irregular masks. [Earlier memories](src/FormMemory.cs) acquire the 39 numbers only on a confirmed new encounter. No image or action is stored in this trace.
 

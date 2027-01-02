@@ -16,6 +16,11 @@ namespace Tunek
         readonly double[][] second={new double[Q],new double[Q],new double[Q],new double[Q]};
         readonly double[] position=new double[3];
         internal readonly double[] Spread=new double[Q];
+        internal double[] Contrast {get;private set;}
+        double[] contrastDelta;
+        internal double ContrastChange(int direction,int index){
+            return contrastDelta[direction*FormContrast.Width+index];
+        }
         internal double Reach {get;private set;}
         internal void Observe(Color c,double[] graded,double u,double v){
             double x=2*u-1,y=2*v-1;
@@ -56,7 +61,8 @@ namespace Tunek
         // For each step remove the points that would leave the mask,
         // displace the surviving ones and keep the exposed edge in place.
         // Holes and disjoint patches have their own entering/leaving edges.
-        internal void Finish(FormSignal view,int count,int width,int height,double meanX){
+        internal void Finish(FormSignal view,int count,int width,int height,double meanX,FormContrast local){
+            Contrast=local.Finish(out contrastDelta);
             for(int j=0;j<3;j++){
                 position[j]/=count;
                 for(int i=0;i<C;i++){
@@ -93,6 +99,12 @@ namespace Tunek
                 for(int i=0;i<delta.Length;i++)
                     length+=(i>=B&&i<N?3:1)*delta[i]*delta[i];
                 for(int i=0;i<Q;i++)length+=FormSpread.Weight(i)*extra[i]*extra[i];
+                // Counting shared channel changes in full here keeps
+                // this pruning bound conservative.
+                if(Contrast!=null)for(int i=0;i<FormContrast.Width;i++){
+                    double d=ContrastChange(direction,i);
+                    length+=FormContrast.Weight*d*d;
+                }
                 Reach=Math.Max(Reach,Math.Sqrt(length));
             }
         }
@@ -137,6 +149,12 @@ namespace Tunek
                     for(int i=0;i<Q;i++)spread.Add(known.Spread[i]-current.Spread[i],
                         second[direction][i],FormSpread.Weight(i));
                     loss=Math.Max(loss,Math.Max(spread.Residual(a),spread.Residual(b)));
+                }
+                if(loss<best&&Contrast!=null&&known.Contrast!=null&&current.Contrast!=null){
+                    int start=direction*FormContrast.Width;
+                    loss=Math.Max(loss,Math.Max(
+                        FormContrast.Squared(known.Contrast,current.Contrast,contrastDelta,start,a),
+                        FormContrast.Squared(known.Contrast,current.Contrast,contrastDelta,start,b)));
                 }
                 best=Math.Min(best,loss);
             }

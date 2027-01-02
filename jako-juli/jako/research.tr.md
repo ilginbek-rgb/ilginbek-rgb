@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Köşeler renk değiştirince
+
+[D çiftinde](colour-centres.svg) köşeler ve merkez, kalan bölümlerle renk değiştiriyor. Renklerin kapladığı alan, ağırlık merkezleri ve ikinci momentleri aynı kalıyor. Model artık doygun kırmızı ve mavide [iki deseni ayrı ayrı öğrenebiliyor](tests/FormSpreadChecks.cs).
+
+**[Bu ayrımın sınırı](tests/FormContrastStudy.cs)**
+
+Sekiz kırmızı ve sekiz mavi kareyle oluşturulabilen bütün 4 × 4 desenleri 8 × 8 pikselde çizdik. 12.870 desen, renk momentlerine göre 8.663 gruba ayrıldı. Her gruptaki farklı desen çiftlerini birer kez karşılaştırdık. Kontrol için her özgün deseni dört yönde birer piksel kaydırdık. Dış hat sabit kaldı, boşalan yerleri kenar rengi doldurdu.
+
+| Yapay örnek | Önceki doğrudan eşleşmeler | Yerel karşıtlıkla |
+|---|---:|---:|
+| Momentleri eşit farklı desenler | 7.263 / 7.263 | 2.276 / 7.263 |
+| Bir piksel kaydırılan özgün desen | 50.960 / 51.480 | 50.960 / 51.480 |
+| Farklı renklerle D çifti | 4.096 / 4.096 | 2.288 / 4.096 |
+| Renkleri yer değiştirip kaydırılan D | 4.096 / 4.096 | 3.390 / 4.096 |
+| Renk tonu hafifçe değişen özgün D | 3.975 / 4.096 | 3.975 / 4.096 |
+| Kaydırılan rastgele siyah beyaz desenler | 3.977 / 4.096 | 3.977 / 4.096 |
+
+İlk kaydırma kontrolünde her iki sürüm de ayrıca 512 olası eşleşme buldu. Sekiz örnek eşleşmedi. Ağırlığı seçerken aynı desen kümesini kullandık. İlk denemede yerel farklara fazla ağırlık verdiğimiz için bu kontrolde yalnızca 40.608 doğrudan eşleşme kalmıştı. Bunlar geliştirme sırasında alınan sonuçlar. Her küçük bölmede iki rengin eşit yer kapladığı daha ince bir desen [modeli hâlâ yanıltıyor](tests/FormContrastChecks.cs).
+
+**[Belleğe ne giriyor](src/FormContrast.cs)**
+
+Her çeyreğin üst kısmındaki sağ ve sol renk farkını alt kısımdaki farkla karşılaştırıyoruz. Böylece yönü de gösteren on iki RGB değeri elde edip bunları sıfır ile bir arasında kodluyoruz. Üç kanalda ortak olan değişimi bir kez sayıyoruz. Uzaklığın karesine 0,05 ağırlık veriyoruz. Aynı fark iki ölçekte birden görünürse iki kez eklenmesin diye [büyük olan uzaklığı kullanıyoruz](src/FormSignal.cs). [İki bağımsız kayma tahmininin](src/FormOffsets.cs) de yerel karşıtlıkla uyuşması gerekiyor. Bağımsız alan hesabıyla karşılaştırılan 3.840 değerde fark 10⁻¹²’nin altında kaldı. Tek bir bölmenin bile yarısından azı görünüyorsa bu ölçümü kullanmıyoruz. [Eski bir bellek izi](src/FormMemory.cs) bu bilgiyi ancak yeni bir karşılaşma doğrulanırsa ediniyor. Bu izde görüntü veya kimlik etiketi saklanmıyor.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex’le yaptığı karşılaştırma çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni çiftleri de incelememize esin verdi. [Cavoto ve Cook](https://pubmed.ncbi.nlm.nih.gov/11199512/) dört güvercinde küçük harflerden oluşan büyük harflerin algılanmasını inceledi. Izgara ve ağırlıklar mühendislik tercihi. Bu karşılaştırmalar Afrika grisinin görme eşiğini ölçmüyor ve aynılık kavramının öğrenildiğini göstermiyor. Canlı oturuma ve karar kurallarına dokunulmadı.
+
 ## Sıra artık işe yaramadığında
 
 Diyelim ki bir tekrardan sonra simülasyondaki stres sık sık artıyor. Sonra bu ilişki kayboluyor. Model eski bağlantıya ne kadar güveniyor? Değişimden sonraki ilk 16 karşılaşmada yeni tahminin hatası **daha büyüktü**. İkinci dönemin tümüne bakınca 64 yapay dizinin **52’sinde** önceki yönteme göre hata azaldı. Bu koşulda en düşük ortalama hatayı hâlâ sırayı tamamen dışarıda bırakan hesap verdi.
@@ -62,7 +87,7 @@ Her denemede 8 × 8 piksellik bir yüzeyle iki ayrı karşılaşmanın ardından
 | B · üst ve alt | 2.048 | 176 | 1.981 |
 | C · çaprazlar | 2.048 | 248 | 1.973 |
 
-Renklerin yer değiştirdiği örneklerin hiçbiri olası konum kayması olarak işaretlenmedi. **D hâlâ modeli yanıltıyor.** Doygun kırmızı ve mavide bile her satır ve sütunda iki renk eşit yer kaplıyor. Desen her iki eksende simetrik olduğundan üç yeni ölçüm de sıfırlanıyor. Bu bilgiler tek başına iki görünümü ayırmaya yetmiyor.
+Renklerin yer değiştirdiği örneklerin hiçbiri olası konum kayması olarak işaretlenmedi. **D bu aşamada modeli yanıltıyordu.** Doygun kırmızı ve mavide bile her satır ve sütunda iki renk eşit yer kaplıyor. Desen her iki eksende simetrik olduğundan üç yeni ölçüm de sıfırlanıyor. Bu bilgiler tek başına iki görünümü ayırmaya yetmiyor. [Yerel karşıtlık](#köşeler-renk-değiştirince) her çeyreğin içinden ek bilgi sağlıyor.
 
 [Yeni ölçüm](src/FormSpread.cs) görünen piksellerde 13 renk sinyalinin x², y² ve xy ile birlikte nasıl değiştiğini hesaplıyor. Koordinatlar −1 ile 1 arasında. İki uzaklığın büyüğü kullanılıyor. Kenarlara daha duyarlı olan yeni ölçümün genliği yarıya indiriliyor. [İki kayma tahmini](src/FormOffsets.cs) hâlâ renk oranlarından ve konumlarından geliyor. İkisinin de dağılımla uyuşması gerekiyor. Düzensiz yüzeylerde 39.936 değişim [doğrudan yeniden hesaplandığında](tests/FormOffsetChecks.cs) fark 10⁻¹²’nin altında kaldı. [Eski bellek izlerine](src/FormMemory.cs) 39 sayı ancak doğrulanmış yeni bir karşılaşmada ekleniyor. Bu izde görüntü ya da eylem saklanmıyor.
 

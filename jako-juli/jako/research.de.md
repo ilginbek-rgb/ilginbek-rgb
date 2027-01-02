@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Ecken die Farbe wechseln
+
+Bei [Paar D](colour-centres.svg) tauschen Ecken und Mitte ihre Farben mit den übrigen Flächen. Farbanteile, Schwerpunkte und zweite Momente bleiben gleich. Bei gesättigtem Rot und Blau kann das Modell jetzt [beide Muster getrennt lernen](tests/FormSpreadChecks.cs).
+
+**[Wie weit das reicht](tests/FormContrastStudy.cs)**
+
+Wir zeichneten alle 4 × 4 Muster mit acht roten und acht blauen Feldern auf 8 × 8 Pixeln. Nach den Farbmomenten ergaben die 12.870 Muster 8.663 Gruppen. Innerhalb jeder Gruppe verglichen wir jedes unterschiedliche Paar einmal. Als Kontrolle verschoben wir jedes Original um einen Pixel in vier Richtungen. Die Randfarbe füllte die frei werdenden Stellen innerhalb desselben Umrisses.
+
+| Synthetische Abfrage | Direkte Treffer vorher | Mit lokalem Kontrast |
+|---|---:|---:|
+| Verschiedene Muster mit gleichen Momenten | 7.263 / 7.263 | 2.276 / 7.263 |
+| Original um einen Pixel verschoben | 50.960 / 51.480 | 50.960 / 51.480 |
+| Paar D mit wechselnden Farben | 4.096 / 4.096 | 2.288 / 4.096 |
+| Paar D vertauscht und verschoben | 4.096 / 4.096 | 3.390 / 4.096 |
+| Original D mit leichtem Farbstich | 3.975 / 4.096 | 3.975 / 4.096 |
+| Zufällige Schwarzweißmuster verschoben | 3.977 / 4.096 | 3.977 / 4.096 |
+
+Bei der ersten Verschiebungskontrolle kamen in beiden Versionen 512 mögliche Treffer hinzu. Acht Fälle blieben ohne Treffer. Der Katalog diente zur Wahl der Gewichtung. Eine frühe Fassung gewichtete lokale Unterschiede zu stark und behielt bei dieser Kontrolle nur 40.608 direkte Treffer. Die Zahlen stammen aus der Entwicklung. Ein feineres Muster mit gleichen Farbanteilen in jedem kleinen Feld [täuscht das Modell weiterhin](tests/FormContrastChecks.cs).
+
+**[Was ins Gedächtnis gelangt](src/FormContrast.cs)**
+
+In jedem Viertel vergleichen wir den Farbunterschied zwischen links und rechts oben mit dem unten. So entstehen zwölf vorzeichenbehaftete RGB-Werte, kodiert zwischen null und eins. Eine gemeinsame Änderung aller Kanäle zählt einmal. Der quadratische Abstand erhält das Gewicht 0,05. [Der größere Abstand zählt](src/FormSignal.cs), damit derselbe Unterschied auf zwei Skalen nur einmal eingeht. Beide [unabhängigen Schätzungen der Verschiebung](src/FormOffsets.cs) müssen auch zum lokalen Kontrast passen. Die direkte Flächenrechnung stimmte bei 3.840 Werten bis auf weniger als 10⁻¹² überein. Ist weniger als die Hälfte eines Feldes sichtbar, fehlt die neue Messung. [Eine ältere Spur](src/FormMemory.cs) erhält sie erst nach einer weiteren bestätigten Begegnung. Die Spur enthält weder ein Bild noch eine Identitätsangabe.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Vergleichsaufgabe mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) regen dazu an, unbekannte Paare zu prüfen. [Cavoto und Cook](https://pubmed.ncbi.nlm.nih.gov/11199512/) untersuchten lokale und globale Buchstaben bei vier Tauben. Raster und Gewichte sind technische Annahmen. Die Vergleiche belegen weder Sehschwellen eines Graupapageis noch ein Verständnis von Gleichheit. Laufende Sitzung und Entscheidungsregeln blieben unverändert.
+
 ## Wenn die Reihenfolge nicht mehr hilft
 
 Angenommen, nach einer Wiederholung steigt oft der simulierte Stress. Dann verschwindet dieser Zusammenhang. Wie lange verlässt sich das Modell noch darauf? In den ersten 16 Begegnungen danach machte die neue Schätzung **größere Fehler** als die bisherige. Über die gesamte zweite Phase schnitt sie in **52 von 64** künstlichen Durchläufen besser ab. Im Mittel war es in diesem Fall am besten, die Reihenfolge ganz wegzulassen.
@@ -62,7 +87,7 @@ Jeder Versuch bestand aus zwei früheren Begegnungen mit einer Fläche von 8 × 
 | B · oben und unten | 2.048 | 176 | 1.981 |
 | C · Diagonalen | 2.048 | 248 | 1.973 |
 
-Keine Vertauschung galt als mögliche Verschiebung. **D täuscht das Modell weiterhin**, selbst mit gesättigtem Rot und Blau. Jede Zeile und Spalte enthält gleich viel von beiden Farben. Das Muster ist an beiden Achsen spiegelsymmetrisch. Alle drei neuen Messwerte heben sich auf. Die Identität bleibt damit offen.
+Keine Vertauschung galt als mögliche Verschiebung. **D täuschte das damalige Modell**, selbst mit gesättigtem Rot und Blau. Jede Zeile und Spalte enthält gleich viel von beiden Farben. Das Muster ist an beiden Achsen spiegelsymmetrisch. Alle drei neuen Messwerte heben sich auf. Die Identität bleibt damit offen. [Lokaler Kontrast](#wenn-die-ecken-die-farbe-wechseln) liefert zusätzliche Hinweise innerhalb jedes Viertels.
 
 [Die neuen Messwerte](src/FormSpread.cs) erfassen für 13 Farbsignale den Zusammenhang mit x², y² und xy auf den sichtbaren Pixeln. Die Koordinaten reichen von −1 bis 1. Der größere der beiden Abstände zählt. Die neue Messung reagiert stärker auf Kanten und erhält deshalb die halbe Amplitude. [Die beiden Schätzungen einer Verschiebung](src/FormOffsets.cs) stammen weiterhin aus Farbanteilen und Positionen. Beide müssen auch zur Verteilung passen. Die [direkte Nachrechnung](tests/FormOffsetChecks.cs) ergab bei 39.936 Änderungen auf unregelmäßigen Flächen Abweichungen unter 10⁻¹². [Ältere Erinnerungen](src/FormMemory.cs) erhalten die 39 Zahlen erst bei einer neuen bestätigten Begegnung. Diese Spur enthält weder Bilder noch Handlungen.
 

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The corners gave it away
+
+Swap the red and blue parts of [pattern D](colour-centres.svg). All the old measurements agree. The new memory can keep both versions apart by comparing colour differences inside each quarter. Across [7,263 pairs that previously looked alike](research.md#when-the-corners-change-colour) it separated 4,987. The rest still matched. Shifting the originals by one pixel left the direct match count unchanged.
+
 ## 2 January 2027 · Learning to give a repeat less weight
 
 When a repeat stopped predicting a rise in simulated stress, [the new estimate](research.md#when-the-order-stops-helping) initially did worse. Over the full second phase it improved on the previous model in 52 of 64 runs. The panel now shows how strongly past errors shaped the prediction. The calculation cannot change Jako’s stress or decisions.

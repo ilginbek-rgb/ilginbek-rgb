@@ -201,6 +201,7 @@ namespace Tunek
             var code=new double[18];
             graded=new double[FormSignal.Width];double xSum=0;
             offsets=new FormOffsets();
+            var local=new FormContrast(w,h);
             int group=SpatialRetina.SurfaceGroup(f.Source[points[0]]);
             foreach(int k in points){
                 int r=f.SurfaceChannel(k,2,open),g=f.SurfaceChannel(k,1,open),b=f.SurfaceChannel(k,0,open);
@@ -212,16 +213,21 @@ namespace Tunek
                 offsets.Observe(colour,graded,u,v);
                 // Clipped surfaces have already been excluded. Use only
                 // the membership of a neighbour, never its hidden colour.
-                if(SpatialRetina.SurfaceGroup(f.Source[k-1])!=group)offsets.Boundary(0,colour,u,v);
-                if(SpatialRetina.SurfaceGroup(f.Source[k+1])!=group)offsets.Boundary(1,colour,u,v);
-                if(SpatialRetina.SurfaceGroup(f.Source[k-SpatialFrame.W])!=group)offsets.Boundary(2,colour,u,v);
-                if(SpatialRetina.SurfaceGroup(f.Source[k+SpatialFrame.W])!=group)offsets.Boundary(3,colour,u,v);
+                bool left=SpatialRetina.SurfaceGroup(f.Source[k-1])==group;
+                bool right=SpatialRetina.SurfaceGroup(f.Source[k+1])==group;
+                bool up=SpatialRetina.SurfaceGroup(f.Source[k-SpatialFrame.W])==group;
+                bool down=SpatialRetina.SurfaceGroup(f.Source[k+SpatialFrame.W])==group;
+                if(!left)offsets.Boundary(0,colour,u,v);
+                if(!right)offsets.Boundary(1,colour,u,v);
+                if(!up)offsets.Boundary(2,colour,u,v);
+                if(!down)offsets.Boundary(3,colour,u,v);
+                local.Add(k%SpatialFrame.W-x0,k/SpatialFrame.W-y0,colour,left,right,up,down);
                 code[13]+=Math.Abs(u-.5)*2;code[14]+=Math.Abs(v-.5)*2;code[15]+=v;
             }
             for(int i=0;i<16;i++)code[i]/=points.Count;
             FormSignal.Finish(graded,code,points.Count,xSum/points.Count);
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
-            offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count);
+            offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count,local);
             return code;
         }
         internal ParrotSight Silhouette(SpatialFrame f,Rectangle body,DateTime stamp){
@@ -258,7 +264,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded,Spread;
+            internal double[] Values,Graded,Spread,Contrast;
             internal FormOffsets Offsets;
             internal bool External;
         }
@@ -276,7 +282,7 @@ namespace Tunek
                     double[] graded;FormOffsets offsets;
                     var code=parts[i].Features(f,out graded,out offsets);
                     if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
-                        Offsets=offsets,External=i>=9&&i<=13});
+                        Contrast=offsets.Contrast,Offsets=offsets,External=i>=9&&i<=13});
                 }
             }
             return input;

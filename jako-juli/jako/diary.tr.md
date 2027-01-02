@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Farkı köşeler ele verdi
+
+[D deseninde](colour-centres.svg) kırmızıyla mavi yer değiştirdiğinde önceki ölçümler aynı kalıyor. Yeni görsel bellek, her çeyreğin içindeki renk farklarını karşılaştırarak iki görünümü ayırabiliyor. [Daha önce karıştırdığı 7.263 yapay desen çiftinin](research.tr.md#köşeler-renk-değiştirince) 4.987’sini ayırdı. Kalanlar hâlâ eşleşti. Özgün desenler bir piksel kaydırıldığında doğrudan eşleşme sayısı değişmedi.
+
 ## 2 Ocak 2027 · Tekrara daha az ağırlık vermeyi öğrenmek
 
 Bir tekrar simülasyondaki stres artışını artık haber vermediğinde [yeni tahminin](research.tr.md#sıra-artık-işe-yaramadığında) hatası önce arttı. İkinci dönemin tamamında ise 64 yapay dizinin 52’sinde hata önceki yöntemin altına indi. Panel, geçmiş hatalara göre sıranın tahminde ne kadar ağırlık kazandığını gösteriyor. Hesap Jako’nun stresini veya kararlarını değiştirmiyor.

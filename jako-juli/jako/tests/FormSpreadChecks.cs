@@ -25,21 +25,24 @@ namespace Tunek
                 var b=trials.ReadPixels(BalancedTiles(colours,axis,true));
                 if(VisualUnit.Distance(a.Graded,b.Graded)>1e-12||VisualUnit.Distance(a.Values,b.Values)>1e-12)
                     throw new Exception("Unequal centroids");
-                // The fourth layout and its inverse are balanced in every
-                // row and column and mirror-symmetric in each axis. Even
-                // the new measurements must leave this pair unresolved.
-                if(trials.Test(a,b,true)!=(axis==3?1:0)||trials.Tentative!=0)
+                // Verify the old ambiguity before adding local evidence.
+                if(axis==3&&trials.Test(WithoutContrast(a),WithoutContrast(b),true)!=1)
+                    throw new Exception("Unbalanced fourth pair");
+                if(trials.Test(a,b,true)!=0||trials.Tentative!=0)
                     throw new Exception("Unexpected evidence for a balanced pair");
-                if(axis==3)continue;
                 var m=new FormMemory();
                 foreach(int ms in new[]{0,600,26000,26600,52000,52600,78000,78600})
                     ShowColour(m,at,ms,ms,true,(ms/26000)%2==0?a:b);
                 ShowColour(m,at,80000,80000,true,a,b);
                 if(m.Patterns.Count!=2||m.Familiar!=2||!m.Valid(200)||
-                    m.Patterns.Any(p=>p.PigmentSpread.Visits!=2||p.Pattern.Visits!=2))
+                    m.Patterns.Any(p=>p.PigmentSpread.Visits!=2||p.LocalContrast.Visits!=2||p.Pattern.Visits!=2))
                     throw new Exception("Merged centre and border or diagonal views");
             }
-            Check(true,"Merkez ve kenar ile iki çapraz düzen ayrı öğreniliyor. İkinci derecede de eşit olan çift ayırt edilemiyor");
+            Check(true,"Dört kırmızı ve mavi çiftin her iki görünümü de ayrı öğreniliyor. Son çift için yerel karşıtlık gerekiyor");
+        }
+        static EyeEvidence.Sample WithoutContrast(EyeEvidence.Sample sample){
+            return new EyeEvidence.Sample{Values=sample.Values,Graded=sample.Graded,Spread=sample.Spread,
+                Offsets=sample.Offsets};
         }
         static void SpreadStudy(ColourTrials trials){
             var rng=new Random(731019);
