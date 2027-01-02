@@ -101,16 +101,20 @@ namespace Tunek
         // excursions start from rest after the same forecast. In normalized
         // time the derivative is u²(1-u)²[30 + k(14u(1-u)-3)], k=-48 or 0.
         // Both pass through the tangent halfway, at speeds in ratio 1:5.
+        static double BranchDepth(double u,double depth,bool slow){
+            double h=u*u*u*(10-15*u+6*u*u-(slow?48:0)*Math.Pow(1-u,3)*(2*u-1));
+            var centre=PerchSurface.Surface(.31,.3,.024*(1+depth*(1-2*h)));
+            double level=PadOnset.Depth(centre,0);
+            if(!NearToe(level,Math.Max(0,depth*(2*h-1))))throw new Exception("Radial depth");
+            return level;
+        }
         static PadOnset MovingSkin(int duration,double depth,bool slow,int samples,bool activityDependent=false,
                                     Action<PadOnset,int> observe=null){
             var pad=new PadOnset(activityDependent);var levels=new double[24];
             for(int t=0;t<=250;t++){
                 double u=Math.Max(0,Math.Min(1,1+(t-200)/(double)duration));
                 if(samples>0&&u>0&&u<1&&u!=.5&&(samples==3||t!=200-duration/4))continue;
-                double h=u*u*u*(10-15*u+6*u*u-(slow?48:0)*Math.Pow(1-u,3)*(2*u-1));
-                var centre=PerchSurface.Surface(.31,.3,.024*(1+depth*(1-2*h)));
-                levels[0]=PadOnset.Depth(centre,0);
-                if(!NearToe(levels[0],Math.Max(0,depth*(2*h-1))))throw new Exception("Radial depth");
+                levels[0]=BranchDepth(u,depth,slow);
                 pad.Observe(t*.001,levels,0);
                 if(observe!=null)observe(pad,t);
             }

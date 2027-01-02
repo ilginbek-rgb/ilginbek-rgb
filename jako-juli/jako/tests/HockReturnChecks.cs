@@ -204,9 +204,11 @@ namespace Tunek
                 "20 yapay uçuşun her birinde bağımsız pencereler gerekli rezervi ve net su kaybını eksik hesaplıyor");
             Check(fewest>0&&most>fewest,"20 inişte deri ve eklem sinyallerinin enerji hesabı aynı 250 ms içinde kapanıyor");
             Check(n==20,"20 uçuşta aynı sinir atımlarıyla yenilenme sırasında ödeme daha düşük tepe rezervi gerektiriyor ve sessizlikte sürüyor");
-            foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5}",
-                p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed);
-            Check(totals[0].BothEarly>0&&totals[0].BothArrived>0&&totals[0].ClearOrder>totals[2].ClearOrder,
+            foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5} residual {6}",
+                p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed,p.Residual);
+            Check(totals[0].BothEarly==20&&totals[1].BothEarly==20&&totals[2].BothEarly==0&&
+                totals[0].Residual==0&&totals[1].Residual==0&&totals[0].BothArrived>0&&
+                totals[0].ClearOrder>totals[2].ClearOrder,
                 "20 yapay rotada çizilen yastıklar ile ayrı hesap uyuşuyor. Seyrek gözlemde sıra bilgisi kaybolabiliyor");
             Console.WriteLine("    Same flight frames · 40 Hz left only {0}/20 · 10 Hz left {1:F7} to {2:F7}",leftOnly,minimum,maximum);
             Check(n==20&&full.Examples==n&&sparse.Examples==n,

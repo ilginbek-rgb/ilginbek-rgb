@@ -29,13 +29,14 @@ namespace Tunek
             internal double Held;
             internal StretchChannel Path;
             internal void Start(double level){tissue=reference=level;}
-            internal void Advance(long tick,ref Traffic counts){
+            internal bool Advance(long tick,ref Traffic counts){
                 long sent=Path.Sent,received=Path.Received,relayed=Path.Relayed;
                 PlantarAfferents.Deform(Held,ref tissue,ref reference,true);
                 counts.Release+=Path.Advance(12*(tissue-reference),tick);
                 counts.Sent+=(byte)(Path.Sent-sent);
                 counts.Arrived+=(byte)(Path.Received-received);
                 counts.Relayed+=(byte)(Path.Relayed-relayed);
+                return Path.Relayed!=relayed;
             }
         }
         // Per foot and millisecond, at most 36 sensory emissions, 36
@@ -70,6 +71,10 @@ namespace Tunek
             internal double ClearAt,ObservedAt;
             internal double? LoadedAt;
             internal long Emissions,Arrivals,Relays;
+            internal long Ticks,ClearArrivals,ClearRelays,Coincident;
+            // One-based steps from the last completed tick at overlap.
+            // Zero means no pulse in the interval.
+            internal long FirstRelay,FirstClearRelay;
             internal int Mask;
         }
         internal struct Pair {
@@ -86,6 +91,10 @@ namespace Tunek
         }
         readonly double[] levels=new double[Pads];
         readonly Ending[] ends=new Ending[Pads];
+        // A copy of each foot at its own first overlap. Keep the prior
+        // tissue strain, queues, conductances and refractory periods.
+        // Only the new overlap is absent from this comparison.
+        Ending[] clear;
         readonly bool activityDependent;
         internal PadOnset():this(false){}
         internal PadOnset(bool activityDependent){this.activityDependent=activityDependent;}
@@ -115,6 +124,7 @@ namespace Tunek
         internal void Clear(){
             if(double.IsNaN(at))return;
             prior=current=default(Frame);elapsed=0;at=double.NaN;Generation++;
+            clear=null;
             Array.Clear(ends,0,ends.Length);
         }
         internal void Observe(double now,Plumage rig,PlantarSense soles){
@@ -126,6 +136,28 @@ namespace Tunek
         internal void ObserveGeometry(double now,Plumage rig){
             rig.HomePads(levels);
             Observe(now,levels,null);
+        }
+        void AdvanceSide(ref Onset side,int first,int slot){
+            var counts=new Traffic();
+            if(current.Armed&&side.Mask!=0&&!side.LoadedAt.HasValue){
+                // Compare pulses in the same pad and millisecond. Equal
+                // totals alone can hide a change of timing or location.
+                var absent=new Traffic();
+                for(int i=first;i<first+GripMemory.Pads;i++){
+                    bool observed=ends[i].Advance(elapsed,ref counts);
+                    bool comparison=clear[i].Advance(elapsed,ref absent);
+                    if(observed&&comparison)side.Coincident++;
+                }
+                side.Ticks++;
+                side.ClearArrivals+=absent.Arrived;
+                side.ClearRelays+=absent.Relayed;
+                if(counts.Relayed>0&&side.FirstRelay==0)side.FirstRelay=side.Ticks;
+                if(absent.Relayed>0&&side.FirstClearRelay==0)side.FirstClearRelay=side.Ticks;
+            }else{
+                for(int i=first;i<first+GripMemory.Pads;i++)ends[i].Advance(elapsed,ref counts);
+            }
+            // Only measured traffic enters the energy and water balance.
+            history[slot]=counts;
         }
         internal void Observe(double now,double[] input,int? bearing){
             if(!SensoryTrace.Finite(now)||input==null||input.Length!=Pads||bearing<0||bearing>3){Clear();return;}
@@ -144,12 +176,8 @@ namespace Tunek
                 while(elapsed<end){
                     elapsed++;
                     int slot=2*(int)((elapsed-1)%Window);
-                    for(int foot=0;foot<2;foot++){
-                        var counts=new Traffic();
-                        int first=foot*GripMemory.Pads;
-                        for(int i=first;i<first+GripMemory.Pads;i++)ends[i].Advance(elapsed,ref counts);
-                        history[slot+foot]=counts;
-                    }
+                    AdvanceSide(ref current.Working.Left,0,slot);
+                    AdvanceSide(ref current.Working.Right,GripMemory.Pads,slot+1);
                 }
                 prior=current;
             }
@@ -186,7 +214,9 @@ namespace Tunek
             if(side.LoadedAt.HasValue)return true;
             if(side.Mask==0){
                 side.Mask=mask;side.ObservedAt=now;
+                if(!bearing&&clear==null)clear=new Ending[Pads];
                 for(int i=offset;i<offset+GripMemory.Pads;i++){
+                    if(!bearing){clear[i]=ends[i];clear[i].Held=0;}
                     side.Emissions-=ends[i].Path.Sent;side.Arrivals-=ends[i].Path.Received;
                     side.Relays-=ends[i].Path.Relayed;
                 }

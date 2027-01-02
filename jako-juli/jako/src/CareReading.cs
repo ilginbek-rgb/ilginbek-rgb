@@ -569,8 +569,20 @@ namespace Tunek
             return line;
         }
         static string PadInterval(PadOnset.Onset part){
-            return part.LoadedAt==part.ObservedAt?"aynı karede, arası bilinmiyor":
-                string.Format(Tr,"{0:0.#} ms içinde {1} sinapsa varış",1000*(part.LoadedAt.Value-part.ObservedAt),part.Arrivals);
+            if(part.LoadedAt==part.ObservedAt)return "aynı karede, arası bilinmiyor";
+            if(part.Ticks==0)return "bir sinir adımı tamamlanmadı";
+            return string.Format(Tr,"{0:0.#} ms içinde {1} sinapsa varış, {2} aktarma atımı",
+                1000*(part.LoadedAt.Value-part.ObservedAt),part.Arrivals,part.Relays);
+        }
+        static string PadComparison(string side,PadOnset.Onset part){
+            if(part.Ticks==0||part.ClearRelays==0&&part.ClearArrivals==0)return "";
+            string line=string.Format(Tr,"\n{0} ayakta yeni temas olmasaydı · {1} sinapsa varış, {2} aktarma atımı."+
+                "\nAynı bölgede ve anda eşleşen aktarma atımı sayısı {3}.",
+                side,part.ClearArrivals,part.ClearRelays,part.Coincident);
+            long lead=part.FirstClearRelay-part.FirstRelay;
+            if(part.FirstRelay>0&&part.FirstClearRelay>0&&lead!=0)
+                line+=string.Format(Tr," Temasla ilk atım {0} ms daha {1}.",Math.Abs(lead),lead>0?"erken":"geç");
+            return line;
         }
         internal static string PadOnsetLine(PadOnset touch,double now){
             var skin=touch.UnweighedAt(now);
@@ -591,8 +603,9 @@ namespace Tunek
                 left?"sol":"sağ",1000*(left?p.Earliest:-p.Latest),1000*(left?p.Latest:-p.Earliest)):
                 "aynı ölçüm aralığında, sıra belirsiz";
             return string.Format(Tr,"\nParmak yastıklarının kendi dalıyla ilk örtüşmesi · {0}."+
-                "\nİlk örtüşmeden ilk yük ölçümüne kadar · sol {1}, sağ {2}.",
-                order,PadInterval(p.Left),PadInterval(p.Right));
+                "\nİlk örtüşmeden ilk yük ölçümüne kadar\nSol ayak · {1}\nSağ ayak · {2}",
+                order,PadInterval(p.Left),PadInterval(p.Right))+
+                PadComparison("Sol",p.Left)+PadComparison("Sağ",p.Right);
         }
         internal static string ReturnLine(HockReturn memory,double now){
             var trial=memory.Latest;

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Atım sayısı aynıysa sinyal de aynı mı?
+
+İkinci temas varken bir atım, yokken yine bir atım. Deneysel toparlanma modelinde [400 yaklaşmanın 108’inde](biology.tr.md#her-iki-durumda-da-tek-atım) yeni temasla atım daha erken geldi. İlk teması ve yaklaşma yollarını değiştirdiğimiz seride dokuz örnekte zaman farkı gördük. Ölçümler seyrekleştiğinde bazen karşılaştırılacak bir aralık bile kalmadı.
+
 ## 2 Ocak 2027 · Bir kuyruk teleği ayağı nasıl kaydırdı
 
 Kuş suya eğilirken ayakları kaydı. O sırada diğer kuş bir saniyeden uzun süredir hareketsizdi. Kaymanın izini sürünce [kuyruktaki teması](research.tr.md#konduktan-sonra-ayaklar-neden-kaydı) bulduk. Telekler konduktan sonra da esneyebilince simülasyondaki altı inişin hepsinde ayaklar gözlem boyunca yerinde kaldı. Her tutuşu bir saniyeye yakın izledik.

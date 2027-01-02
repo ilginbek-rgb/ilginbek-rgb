@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Zahl, anderes Signal?
+
+Mit der zweiten Berührung ein Impuls, ohne sie ebenfalls einer. Bei [108 von 400 simulierten Annäherungen](biology.de.md#ein-impuls-in-beiden-fällen) kam dieser Impuls mit dem neuen Kontakt früher. Bei wechselnden ersten Berührungen und Annäherungen gab es neun Fälle mit verschobenem Zeitpunkt. Beide Ergebnisse stammen aus dem experimentellen Erholungsmodell. Bei gröberer Abtastung fehlte mitunter das Zeitfenster für den Vergleich.
+
 ## 2. Januar 2027 · Eine Schwanzfeder und ein rutschender Fuß
 
 Die Füße rutschten, als sich der Vogel zum Wasser beugte. Der Nachbar stand da schon über eine Sekunde still. Die Spur führte zum [Kontakt am Schwanz](research.de.md#warum-die-füße-nach-der-landung-verrutschten). Seit die Schäfte auch nach der Landung nachgeben können, blieb der Griff bei allen sechs simulierten Landungen fast eine Sekunde lang am selben Ort.

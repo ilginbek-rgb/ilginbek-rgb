@@ -36,6 +36,9 @@ namespace Tunek
         static void PadOnsetChecks(){
             SkinBalanceChecks();
             UnweighedChecks();
+            ResidualClockChecks();
+            ResidualBranchChecks();
+            ResidualVariationChecks();
             int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;
@@ -165,11 +168,14 @@ namespace Tunek
         static bool MatchPad(PadOnset.Onset planned,PadOnset.Onset installed){
             return planned.Mask==installed.Mask&&planned.Emissions==installed.Emissions&&
                 planned.Arrivals==installed.Arrivals&&planned.Relays==installed.Relays&&
+                planned.Ticks==installed.Ticks&&planned.ClearArrivals==installed.ClearArrivals&&
+                planned.ClearRelays==installed.ClearRelays&&planned.Coincident==installed.Coincident&&
+                planned.FirstRelay==installed.FirstRelay&&planned.FirstClearRelay==installed.FirstClearRelay&&
                 Math.Abs((planned.LoadedAt.Value-planned.ObservedAt)-
                          (installed.LoadedAt.Value-installed.ObservedAt))<1e-9;
         }
         sealed class PadTotals {
-            internal int ClearOrder,BothEarly,BothArrived,BothRelayed;
+            internal int ClearOrder,BothEarly,BothArrived,BothRelayed,Residual;
             internal double Min=double.PositiveInfinity,Max=double.NegativeInfinity;
             internal void Add(PadOnset.Pair p){
                 double delta=1000*(p.Right.ObservedAt-p.Left.ObservedAt);
@@ -178,6 +184,7 @@ namespace Tunek
                 if(p.Left.ObservedAt<p.Left.LoadedAt&&p.Right.ObservedAt<p.Right.LoadedAt)BothEarly++;
                 if(p.Left.Arrivals>0&&p.Right.Arrivals>0)BothArrived++;
                 if(p.Left.Relays>0&&p.Right.Relays>0)BothRelayed++;
+                if(p.Left.ClearArrivals+p.Right.ClearArrivals+p.Left.ClearRelays+p.Right.ClearRelays>0)Residual++;
             }
         }
     }

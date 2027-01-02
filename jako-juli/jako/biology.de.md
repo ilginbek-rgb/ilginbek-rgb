@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Impuls in beiden Fällen
+
+Ein Zehenpolster berührt den Ast erneut. Eine Schaltzelle feuert. Hätte sie das auch ohne den neuen Kontakt getan? Die [Hautschaltung](src/PadOnset.cs) verfolgt für jeden Fuß eine Kopie von der ersten Überlappung bis zur ersten gemessenen Belastung. Gewebeverformung, laufende Impulse, Synapsenzustand und Membranspannungen bleiben erhalten. Nur die neue Überlappung fehlt. Die [Anzeige](src/CareReading.cs) kann Restaktivität und den Zeitunterschied der ersten Impulse zeigen. Als Übereinstimmung zählt nur derselbe Ort in derselben Millisekunde. Die Ursache eines einzelnen Impulses bleibt offen.
+
+**[Zwei Geschwindigkeiten am bewegten Ast](tests/PadResidualChecks.cs).** Eine erste Eindrückung um 65 % des Polsterradius dauerte 16 ms und endete 8 ms vor dem nächsten Berührpunkt. Wir kombinierten zehn Bewegungsdauern mit zwanzig Endtiefen und jeweils zwei Geschwindigkeiten. Wir verglichen die ersten 16 Modellschritte nach sichtbarer Überlappung. In den letzten beiden Zeilen variierten wir bei 200 neuen Paaren Tiefe und Dauer des ersten Kontakts, die Pause und die Annäherungswege.
+
+| Erster Kontakt und Erholung | Beide stumm | Identische Impulse | Gleiche Zahl, andere Zeit | Mehr mit Kontakt |
+|---|---:|---:|---:|---:|
+| Gleichbleibender Kontakt, feste Erholung | 213 | 0 | 0 | 187 |
+| Gleichbleibender Kontakt, Aktivität beschleunigt Erholung | 0 | 292 | 108 | 0 |
+| Wechselnder Kontakt, feste Erholung | 182 | 163 | 9 | 46 |
+| Wechselnder Kontakt, Aktivität beschleunigt Erholung | 179 | 162 | 9 | 50 |
+
+In der zweiten Zeile feuerten beide Varianten in jedem Versuch genau einmal. Mit Kontakt kam der Impuls bei 31 langsamen und 77 schnellen Annäherungen **1–4 ms früher**. Bei 46 Paaren änderte sich der Zeitpunkt nur bei einer Geschwindigkeit. Wir wählten Zeitfenster und ersten Kontakt nach Vorversuchen. Die letzten beiden Zeilen zeigen, wie stark das Ergebnis vom Versuchsaufbau abhängt.
+
+**Wärme und Wasser.** Bei diesen 108 Fällen hielt das Modell beim ersten Lastwert 0,00328–0,01560 J/kg mehr Wärme und 0,000380–0,000401 mg/kg mehr Wasser zurück. In getrennten Kopien stoppten wir die Erzeugung neuer Impulse. Laufende Impulse kamen noch an, die Reserven füllten sich wieder und die verzögerte Verdunstung klang ab. Der zusätzliche Energiebedarf betrug 0,00336–0,02450 J/kg. Der Wasserunterschied wechselte in allen Fällen das Vorzeichen. In die laufende Bilanz geht nur das Original ein.
+
+**Grenzen.** Bei [20 simulierten Flügen](tests/HockReturnChecks.cs) kamen in der Kopie ohne neuen Kontakt bei 1 oder 25 ms Abtastabstand keine Impulse an und keine Schaltzelle feuerte im Messfenster. Bei 100 ms ließen sich auf keiner Strecke beide Zeitfenster bestimmen. Fehlende Intervalle bleiben unbekannt. Die Standardschaltung nutzt feste Erholung. Bewegung und Entscheidungen bleiben unverändert. [Messungen am Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/), [Versuche an Hörsynapsen](https://pubmed.ncbi.nlm.nih.gov/21409439/) und [Kühlung bei zwei Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Vorgänge. Für die Zeitkonstanten und Kosten fehlen uns Messwerte an Graupapageienfüßen.
+
 ## Wann die Erholung Energie kostet
 
 Bei einem [bewegten Ast](tests/RefillChecks.cs) brauchte der Fuß beim schnelleren Anflug **weniger** Reserve, wenn die Kosten sofort bei der Freisetzung anfielen. Derselbe Anflug brauchte **mehr**, wenn die Kosten beim Wiederauffüllen anfielen. Für jede Geschwindigkeit erhielten beide Rechnungen dieselben Nervenimpulse.

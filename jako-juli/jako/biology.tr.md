@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her iki durumda da tek atım
+
+Parmak yastığı dala ikinci kez değdiğinde bir aktarma hücresi ateşlendi. Yeni temas olmasa da ateşlenir miydi? [Deri devresi](src/PadOnset.cs) artık her ayak için ilk örtüşmeden ilk yük ölçümüne kadar ayrı bir kopyayı izliyor. Dokunun şekli, yoldaki sinyaller, sinapsların durumu ve hücre zarlarının gerilimi korunuyor. Kopyada yalnızca yeni örtüşme yok. [Panel](src/CareReading.cs) önceki etkinlikten kalan sinyalleri ve ilk atımların zaman farkını gösterebiliyor. İki atımın eşleşmesi için aynı bölgede ve aynı milisaniyede oluşmaları gerekiyor. Bu karşılaştırma tek bir atımın nedenini kanıtlamıyor.
+
+**[Hareketli dala iki hızda yaklaşma](tests/PadResidualChecks.cs).** İlk temasta yastık yarıçapının %65’i kadar sıkışma 16 ms sürdü ve bir sonraki teğet anından 8 ms önce bitti. On hareket süresini ve yirmi son derinliği ikişer hızda denedik. İlk görünür örtüşmeden sonraki 16 model adımını karşılaştırdık. Son iki satırdaki 200 yeni çiftte ilk temasın derinliğini ve süresini, aradaki boşluğu ve yaklaşma yollarını değiştirdik.
+
+| İlk temas ve toparlanma | İkisi de sessiz | Atımlar aynı | Sayı aynı, zaman farklı | Temasla daha çok atım |
+|---|---:|---:|---:|---:|
+| İlk temas sabit, toparlanma hızı sabit | 213 | 0 | 0 | 187 |
+| İlk temas sabit, etkinlik toparlanmayı hızlandırıyor | 0 | 292 | 108 | 0 |
+| İlk temas değişken, toparlanma hızı sabit | 182 | 163 | 9 | 46 |
+| İlk temas değişken, etkinlik toparlanmayı hızlandırıyor | 179 | 162 | 9 | 50 |
+
+İkinci satırda her denemede iki hesap da birer atım üretti. Temas varken atım 31 yavaş ve 77 hızlı yaklaşmada **1–4 ms erken** geldi. 46 çiftte yalnızca bir hızda zamanlama değişti. İlk teması ve gözlem süresini birkaç aralığı denedikten sonra seçtik. Son iki satır sonucun bu seçime ne kadar duyarlı olduğunu gösteriyor.
+
+**Isı ve su.** Bu 108 durumda ilk yük ölçümünde modelde 0,00328–0,01560 J/kg daha fazla ısı ve 0,000380–0,000401 mg/kg daha fazla su vardı. Ardından ayrı kopyalarda yeni atım üretimini durdurduk. Yoldaki sinyaller ulaştı, rezervler doldu ve gecikmiş buharlaşma tamamlandı. Ek enerji gereksinimi 0,00336–0,02450 J/kg oldu. Su farkı her seferinde tersine döndü. Devam eden enerji hesabına yalnızca asıl devre giriyor.
+
+**Sınırlar.** [20 yapay uçuşta](tests/HockReturnChecks.cs) 1 ve 25 ms aralıkla örnekleme yaptığımızda yeni teması çıkardığımız kopyada ölçüm boyunca sinapsa varış veya aktarma atımı görülmedi. 100 ms aralıkla hiçbir rotada iki ayağın da temas süresi ayırt edilemedi. Ölçülemeyen aralıklar belirsiz kalıyor. Varsayılan devrede toparlanma hızı sabit. Hareketler ve kararlar değişmedi. [Ördek gagasındaki kayıtlar](https://pubmed.ncbi.nlm.nih.gov/36607222/), [işitme sinapsı deneyleri](https://pubmed.ncbi.nlm.nih.gov/21409439/) ve [iki papağan türündeki soğuma ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı süreçleri inceliyor. Süreler ve maliyetler Afrika grisinin ayağına özgü ölçümlerle doğrulanmamış model varsayımları.
+
 ## Sinir ucu yenilenirken harcanan enerji
 
 [Hareketli dal örneğinde](tests/RefillChecks.cs) salımın maliyetini hemen hesaba kattığımızda hızlı yaklaşım **daha az** ayak rezervi gerektirdi. Aynı maliyeti sinir ucundaki kaynak yenilendikçe hesaba kattığımızda hızlı yaklaşım **daha fazla** rezerv gerektirdi. Her hız için iki hesap da aynı sinir atımlarını kullandı.

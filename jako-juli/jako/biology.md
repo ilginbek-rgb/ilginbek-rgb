@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One pulse either way
+
+A pad meets the branch a second time. One relay neuron fires. Would it have fired anyway? The [skin circuit](src/PadOnset.cs) now follows a copy of each foot from its first overlap until the first reading of load. The copy keeps the tissue strain, impulses in transit, synaptic state and membrane voltages. It receives no new overlap. The [panel](src/CareReading.cs) can show activity in this comparison and the time difference between the first pulses. A match requires the same pad and millisecond. It cannot tell us what caused an individual pulse.
+
+**[Two approaches to a moving branch](tests/PadResidualChecks.cs).** An earlier indentation of 65% of one pad radius lasted 16 ms and ended 8 ms before the next tangent. We paired two speeds at each of ten durations and twenty final depths. We compared the first 16 model steps after visible overlap. In the last two rows we varied the earlier indentation, its duration, the gap and the approach paths in 200 new pairs.
+
+| Earlier touch and recovery | Both silent | Identical pulses | Same count, different timing | More with contact |
+|---|---:|---:|---:|---:|
+| Fixed touch, fixed recovery | 213 | 0 | 0 | 187 |
+| Fixed touch, activity aids recovery | 0 | 292 | 108 | 0 |
+| Varied touch, fixed recovery | 182 | 163 | 9 | 46 |
+| Varied touch, activity aids recovery | 179 | 162 | 9 | 50 |
+
+In the second row, both versions fired once in every trial. Contact brought that pulse forward by **1–4 ms** in 31 slow and 77 fast approaches. In 46 pairs only one speed changed the timing. The window and the earlier touch were chosen after exploring several intervals. The last two rows show how sensitive this result is to the setup.
+
+**Heat and water.** In those 108 cases the model held 0.00328–0.01560 J/kg more heat and 0.000380–0.000401 mg/kg more water at the load reading. We then stopped new emissions in detached copies, delivered queued pulses and settled the reserves and delayed evaporation. The extra energy input was 0.00336–0.02450 J/kg. The water difference reversed in every case. Only the original stream contributes to the running balance.
+
+**Limits.** On [20 simulated flights](tests/HockReturnChecks.cs) the comparison without new contact showed no arrivals or relay pulses with 1 or 25 ms sampling. At 100 ms no route resolved both intervals. A missing interval is unknown. The default circuit uses fixed recovery. Movement and decisions are unchanged. [Duck bill recordings](https://pubmed.ncbi.nlm.nih.gov/36607222/), [auditory synapse experiments](https://pubmed.ncbi.nlm.nih.gov/21409439/) and [cooling measurements in two parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) address different processes. The time constants and costs here are model assumptions without calibration for African grey feet.
+
 ## When recovery costs energy
 
 In a [moving branch example](tests/RefillChecks.cs), a faster approach needed **less** reserve when the foot paid for release immediately. The same approach needed **more** when the charge followed recovery. The nerve impulses were identical across the two calculations for each speed.

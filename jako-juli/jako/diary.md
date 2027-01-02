@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same count, different message?
+
+One relay pulse with a second touch. One without it. In [108 of 400 simulated approaches](biology.md#one-pulse-either-way), that pulse came earlier with the new contact. With different initial touches and approaches, pulse timing differed in nine cases. Both results use an experimental recovery model. The listening window matters too. At coarser sampling we sometimes had no interval to compare.
+
 ## 2 January 2027 · A tail feather and a slipping foot
 
 The feet moved just as the bird leaned down to drink. By then the neighbour had been still for over a second. We traced the shift to [contact at the tail](research.md#when-the-feet-slipped-after-landing). With room for the shafts to bend after touchdown, the feet held their place in all six simulated landings. We followed each grip for almost a second.
