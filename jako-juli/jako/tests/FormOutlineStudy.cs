@@ -102,7 +102,7 @@ namespace Tunek
         static void OutlineCatalogue(DateTime at){
             var trials=new ColourTrials(at);var f=new SpatialFrame(EyeSample(0),at);
             var groups=new Dictionary<int,List<EyeEvidence.Sample>>();
-            int total=0,pairs=0,ties=0,before=0,after=0,maybe=0;
+            int total=0,pairs=0,ties=0,before=0,after=0,maybe=0,baseMatches=0;
             int scale=0,oldOdd=0,odd=0,cover=0,oldKept=0,kept=0;
             for(int bits=0;bits<65536;bits++){
                 int key=OutlineGroup(bits);
@@ -113,6 +113,7 @@ namespace Tunek
                 foreach(var b in group){
                     pairs++;
                     before+=trials.Test(previous,WithoutOutline(b),true);
+                    baseMatches+=trials.Test(WithoutCross(a),WithoutCross(b),true);
                     after+=trials.Test(a,b,true);maybe+=trials.Tentative;
                     if(FormOutline.Squared(a.Outline,b.Outline)==0)ties++;
                 }
@@ -137,8 +138,8 @@ namespace Tunek
                 total,groups.Count,pairs,before,after,maybe,ties);
             Console.WriteLine("    Outline scale {0} odd {1}/{2} single cover {3} retained {4}/{5}",
                 scale,oldOdd,odd,cover,oldKept,kept);
-            Check(total==7943&&groups.Count==891&&pairs==64771&&before==pairs&&after==11873&&
-                ties==59&&after>=ties&&maybe==0,"Aynı renk, doluluk ve önceki biçim ölçülerine sahip siluetlerin bir kısmı ayrılıyor");
+            Check(total==7943&&groups.Count==891&&pairs==64771&&before==pairs&&baseMatches==11873&&
+                ties==59&&after==0&&maybe==0,"Sekiz ölçümle eşleşen 11.873 çiftin tamamı bu 4 × 4 katalogda ayrılıyor");
             Check(scale==total&&oldOdd==total&&odd==total&&kept==oldKept&&kept==cover&&cover==76304,
                 "Farklı yerde ve ölçekte aynı şekil yeniden tanınıyor. Tek bölme örtülünce eski eşleşmeler korunuyor");
         }

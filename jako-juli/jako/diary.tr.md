@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir şeklin iki yanı
+
+1.024 yeni [ayna görüntüsünden](research.tr.md#aynadaki-iki-şekle-yeniden-bakış) aslıyla eşleşenlerin sayısı 245’ten 129’a indi. Küçültülen asıl şekillerin tamamı eşleşti. Ortayı bir şerit kapattığında ise on asıl şekil daha doğrudan eşleşmenin dışında kaldı.
+
 ## 2 Ocak 2027 · Bir ses izine fazladan ağırlık
 
 [İki ses izinin](research.tr.md#bir-ses-iki-anıya-eşit-uzaklıkta) eşit ölçüde benzediği 5.120 yapay örneğin 3.520’sinde yalnızca yuvarlama yüzünden biri güçleniyordu. Artık tüm eşitlikler korunuyor. Sesin tek bölümünde bir frekans bandını zayıflattığımızda 30.720 karşılaştırmanın tamamında yine yalnızca daha yakın iz bir kez güçlendi.

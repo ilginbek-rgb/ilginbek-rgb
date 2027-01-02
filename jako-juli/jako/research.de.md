@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Das Spiegelpaar im zweiten Vergleich
+
+Bei [Paar C](#die-richtung-einer-silhouette) stimmten bisher alle acht Umrisswerte überein. Linke und rechte Hälfte gleichen sich aus. Auch die abwechselnd gezählten Spalten halten sich die Waage. Was passiert, wenn wir die Spalten **oberhalb und unterhalb der Mitte** vergleichen?
+
+![Die beiden gespiegelten Umrisse in C. Der erste ergibt 0,25 für X und 0,75 für Y, der zweite 0,75 und 0,25. Nur belegte Felder zählen.](shape-bands.svg)
+
+Bei **X** wechselt das Vorzeichen von Spalte zu Spalte und kehrt sich in der unteren Hälfte um. Bei **Y** wechselt es von Zeile zu Zeile und kehrt sich rechts um. Nur die belegte Fläche zählt. Im ersten X-Bild tragen zwei Felder positiv und sechs negativ bei. Das ergibt ½ + (2 − 6)/16 = ¼. Mit den [zwei zusätzlichen Messungen](src/FormOutline.cs) steigt der Abstand des Paars von null auf 0,707. Die Grenze bleibt bei 0,255.
+
+**[Wie weit das Ergebnis trägt](tests/FormBandChecks.cs)**
+
+Für die Wahl der Richtungen nutzten wir den [4 × 4-Katalog](tests/FormOutlineStudy.cs). Alle 11.873 bisher verwechselten Paare unterschiedlicher Umrisse lassen sich darin jetzt trennen. Alle 76.304 Varianten mit einem fehlenden Feld und unverändertem Außenrahmen passten weiterhin zum Original. Für eine getrennte Prüfung ließen wir 1.024 neue asymmetrische Formen auf einem 8 × 8-Raster wachsen, jeweils um ein Nachbarfeld. Jedem Vergleich gingen zwei bestätigte Begegnungen voraus.
+
+| Übereinstimmungen mit dem Original | [Acht Messungen](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7ecc33467e4a5c347231df4c6032abbd2efd7eca/jako-juli/jako/src/FormOutline.cs) | Zehn Messungen |
+|---|---:|---:|
+| Original von 32 auf 23 Pixel verkleinert | 1.024 | 1.024 |
+| Waagerecht gespiegelt | 245 | 129 |
+| Original hinter einem zwei Spalten breiten Streifen | 750 | 740 |
+| Spiegelbild hinter demselben Streifen | 174 | 85 |
+| Verdecktes Original einschließlich möglicher Treffer | 860 | 848 |
+
+Die zusätzlichen Werte trennten 116 weitere Spiegelbilder. Bei verdeckten Originalen gingen zugleich zehn direkte Treffer verloren. Auch unter Einbezug [möglicher Treffer](#hinter-dem-streifen) blieben zwölf zuvor zugeordnete Ansichten ohne Treffer. Eine spiegelverkehrte Ansicht kann denselben Gegenstand zeigen. Hier messen wir die Empfindlichkeit gegenüber dem Erscheinungsbild.
+
+[Ältere Einträge](src/FormMemory.cs) erhalten die beiden Werte erst bei einer neuen bestätigten Begegnung. Erneutes Zeichnen zählt nicht. Stimmen gleichzeitige Ansichten im alten Umriss überein, widersprechen sich aber in den neuen Messungen, aktualisiert sich nur der gemeinsame Anteil. Eine vermutete Fortsetzung hinter einem Streifen gelangt nie ins Gedächtnis. Die zwei Werte enthalten weder Bild noch Objektnamen.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Arbeit mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß zur Prüfung an unbekannten Kombinationen. [Lohmann und Kollegen](https://pubmed.ncbi.nlm.nih.gov/3365942/) untersuchten Spiegelung und Orientierung bei Tauben. Die Messverfahren sind technische Annahmen. Die Prüfung mit künstlichen Szenen ließ die laufende Sitzung und die Handlungswahl unverändert.
+
 ## Zwei Rufe im gleichen Abstand
 
 In einem Zimmer mit zwei Vögeln passt ein Laut gleich gut zu zwei erlernten Mustern. Kann die Rundung im Rechner einer Erinnerung eine zusätzliche Stimme geben?

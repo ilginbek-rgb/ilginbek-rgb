@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A mirror pair revisited
+
+[Pair C](#the-direction-of-a-silhouette) used to produce the same eight outline readings. The left and right halves balance each other. So do the alternating columns. What changes if we compare the columns **above and below the middle**?
+
+![The two reflected silhouettes in C. The first scores 0.25 for X and 0.75 for Y, the second 0.75 and 0.25. Only solid tiles count.](shape-bands.svg)
+
+For **X**, the signs alternate by column and reverse in the bottom half. For **Y**, they alternate by row and reverse in the right half. Only occupied area contributes. In the first X diagram two squares count positively and six negatively. The reading is ½ + (2 − 6)/16 = ¼. The [two additional measurements](src/FormOutline.cs) bring the distance between the pair from zero to 0.707. The same matching radius of 0.255 applies.
+
+**[How much carries over](tests/FormBandChecks.cs)**
+
+We used [the 4 × 4 catalogue](tests/FormOutlineStudy.cs) to choose these directions. All 11,873 formerly matching pairs with different silhouettes now separate on that catalogue. All 76,304 single-tile removals that preserved the outer box still matched. A more demanding check used 1,024 new asymmetric patches grown one neighbouring square at a time on an 8 × 8 grid. Each query followed two confirmed visits.
+
+| Matches to the original | [Eight measurements](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7ecc33467e4a5c347231df4c6032abbd2efd7eca/jako-juli/jako/src/FormOutline.cs) | Ten measurements |
+|---|---:|---:|
+| Same patch resized from 32 to 23 pixels | 1,024 | 1,024 |
+| Horizontal reflection | 245 | 129 |
+| Original behind a strip two columns wide | 750 | 740 |
+| Reflection behind the same strip | 174 | 85 |
+| Covered original, including tentative matches | 860 | 848 |
+
+The extra detail separated 116 more reflections. It also cost ten direct matches when part of the original disappeared. Including [tentative matches](#behind-the-strip), twelve previously supported views lost all support. A mirrored view can still depict the same object. These counts measure sensitivity to its appearance.
+
+[Older records](src/FormMemory.cs) acquire the two values on a new confirmed encounter. Redrawing a frame adds nothing. If simultaneous views agree on the old outline but conflict in the new measurements, only the shared evidence updates. An inferred continuation behind a strip never enters memory. The two values store neither a picture nor a surface label.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s work with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the check on unfamiliar combinations. [Lohmann and colleagues](https://pubmed.ncbi.nlm.nih.gov/3365942/) studied reflection and orientation in pigeons. The measurements here are engineering choices. The check used synthetic scenes and left the running session and action selection untouched.
+
 ## Two calls at the same distance
 
 A sound comes from a room shared by two birds. It fits two learned patterns equally well. Can the way the computer rounds numbers give one memory an extra vote?

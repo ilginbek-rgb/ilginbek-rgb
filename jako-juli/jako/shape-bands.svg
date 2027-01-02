@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="418" viewBox="0 0 912 418" role="img" aria-labelledby="t d">
+<title id="t">C₁ / C₂ · 0.000 → 0.707</title>
+<desc id="d">Two reflected silhouettes with identical earlier measures. Alternating columns switch sign halfway down. Alternating rows switch sign halfway across. The scores change from one quarter and three quarters to three quarters and one quarter.</desc>
+<rect width="912" height="418" rx="14" fill="#f3f6f4"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#254047" font-size="18" text-anchor="middle">
+<text x="146" y="34" font-weight="bold">C</text>
+<text x="370" y="34" font-weight="bold">X</text><text x="726" y="34" font-weight="bold">Y</text>
+<path d="M253 18V395M570 18V395M24 208H888" stroke="#bfd0cb"/>
+<text x="39" y="126" font-size="19" font-weight="bold">1</text>
+<g transform="translate(78 51)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="0" width="33" height="33" fill="#285660"/>
+<rect x="68" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="0" y="34" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="34" width="33" height="33" fill="#285660"/>
+<rect x="68" y="34" width="33" height="33" fill="#285660"/>
+<rect x="102" y="34" width="33" height="33" fill="#285660"/>
+<rect x="0" y="68" width="33" height="33" fill="#285660"/>
+<rect x="34" y="68" width="33" height="33" fill="#285660"/>
+<rect x="68" y="68" width="33" height="33" fill="#285660"/>
+<rect x="102" y="68" width="33" height="33" fill="#dae5e3"/>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="102" width="33" height="33" fill="#dae5e3"/>
+<rect x="68" y="102" width="33" height="33" fill="#285660"/>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/>
+</g>
+<g transform="translate(302 51)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="34" y="0" width="33" height="33" fill="#9d491f"/><text x="50.5" y="23" fill="white" font-size="20">−</text>
+<rect x="68" y="0" width="33" height="33" fill="#dae5e3"/><text x="84.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="0" y="34" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="57" fill="#647778" font-size="20">+</text>
+<rect x="34" y="34" width="33" height="33" fill="#9d491f"/><text x="50.5" y="57" fill="white" font-size="20">−</text>
+<rect x="68" y="34" width="33" height="33" fill="#006e62"/><text x="84.5" y="57" fill="white" font-size="20">+</text>
+<rect x="102" y="34" width="33" height="33" fill="#9d491f"/><text x="118.5" y="57" fill="white" font-size="20">−</text>
+<rect x="0" y="68" width="33" height="33" fill="#9d491f"/><text x="16.5" y="91" fill="white" font-size="20">−</text>
+<rect x="34" y="68" width="33" height="33" fill="#006e62"/><text x="50.5" y="91" fill="white" font-size="20">+</text>
+<rect x="68" y="68" width="33" height="33" fill="#9d491f"/><text x="84.5" y="91" fill="white" font-size="20">−</text>
+<rect x="102" y="68" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="91" fill="#647778" font-size="20">+</text>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="34" y="102" width="33" height="33" fill="#dae5e3"/><text x="50.5" y="125" fill="#647778" font-size="20">+</text>
+<rect x="68" y="102" width="33" height="33" fill="#9d491f"/><text x="84.5" y="125" fill="white" font-size="20">−</text>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="125" fill="#647778" font-size="20">+</text>
+<path d="M-5 67.5H140" stroke="#263b40" stroke-width="2"/>
+<text x="198" y="76" font-size="22" font-weight="bold">0.25</text>
+</g>
+<g transform="translate(658 51)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="34" y="0" width="33" height="33" fill="#006e62"/><text x="50.5" y="23" fill="white" font-size="20">+</text>
+<rect x="68" y="0" width="33" height="33" fill="#dae5e3"/><text x="84.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="0" y="34" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="57" fill="#647778" font-size="20">−</text>
+<rect x="34" y="34" width="33" height="33" fill="#9d491f"/><text x="50.5" y="57" fill="white" font-size="20">−</text>
+<rect x="68" y="34" width="33" height="33" fill="#006e62"/><text x="84.5" y="57" fill="white" font-size="20">+</text>
+<rect x="102" y="34" width="33" height="33" fill="#006e62"/><text x="118.5" y="57" fill="white" font-size="20">+</text>
+<rect x="0" y="68" width="33" height="33" fill="#006e62"/><text x="16.5" y="91" fill="white" font-size="20">+</text>
+<rect x="34" y="68" width="33" height="33" fill="#006e62"/><text x="50.5" y="91" fill="white" font-size="20">+</text>
+<rect x="68" y="68" width="33" height="33" fill="#9d491f"/><text x="84.5" y="91" fill="white" font-size="20">−</text>
+<rect x="102" y="68" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="91" fill="#647778" font-size="20">−</text>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="34" y="102" width="33" height="33" fill="#dae5e3"/><text x="50.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="68" y="102" width="33" height="33" fill="#006e62"/><text x="84.5" y="125" fill="white" font-size="20">+</text>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="125" fill="#647778" font-size="20">+</text>
+<path d="M67.5 -5V140" stroke="#263b40" stroke-width="2"/>
+<text x="185" y="76" font-size="22" font-weight="bold">0.75</text>
+</g>
+<text x="39" y="300" font-size="19" font-weight="bold">2</text>
+<g transform="translate(78 225)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="68" y="0" width="33" height="33" fill="#285660"/>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/>
+<rect x="0" y="34" width="33" height="33" fill="#285660"/>
+<rect x="34" y="34" width="33" height="33" fill="#285660"/>
+<rect x="68" y="34" width="33" height="33" fill="#285660"/>
+<rect x="102" y="34" width="33" height="33" fill="#dae5e3"/>
+<rect x="0" y="68" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="68" width="33" height="33" fill="#285660"/>
+<rect x="68" y="68" width="33" height="33" fill="#285660"/>
+<rect x="102" y="68" width="33" height="33" fill="#285660"/>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/>
+<rect x="34" y="102" width="33" height="33" fill="#285660"/>
+<rect x="68" y="102" width="33" height="33" fill="#dae5e3"/>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/>
+</g>
+<g transform="translate(302 225)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="34" y="0" width="33" height="33" fill="#dae5e3"/><text x="50.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="68" y="0" width="33" height="33" fill="#006e62"/><text x="84.5" y="23" fill="white" font-size="20">+</text>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="0" y="34" width="33" height="33" fill="#006e62"/><text x="16.5" y="57" fill="white" font-size="20">+</text>
+<rect x="34" y="34" width="33" height="33" fill="#9d491f"/><text x="50.5" y="57" fill="white" font-size="20">−</text>
+<rect x="68" y="34" width="33" height="33" fill="#006e62"/><text x="84.5" y="57" fill="white" font-size="20">+</text>
+<rect x="102" y="34" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="57" fill="#647778" font-size="20">−</text>
+<rect x="0" y="68" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="91" fill="#647778" font-size="20">−</text>
+<rect x="34" y="68" width="33" height="33" fill="#006e62"/><text x="50.5" y="91" fill="white" font-size="20">+</text>
+<rect x="68" y="68" width="33" height="33" fill="#9d491f"/><text x="84.5" y="91" fill="white" font-size="20">−</text>
+<rect x="102" y="68" width="33" height="33" fill="#006e62"/><text x="118.5" y="91" fill="white" font-size="20">+</text>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="34" y="102" width="33" height="33" fill="#006e62"/><text x="50.5" y="125" fill="white" font-size="20">+</text>
+<rect x="68" y="102" width="33" height="33" fill="#dae5e3"/><text x="84.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="125" fill="#647778" font-size="20">+</text>
+<path d="M-5 67.5H140" stroke="#263b40" stroke-width="2"/>
+<text x="198" y="76" font-size="22" font-weight="bold">0.75</text>
+</g>
+<g transform="translate(658 225)">
+<rect x="0" y="0" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="34" y="0" width="33" height="33" fill="#dae5e3"/><text x="50.5" y="23" fill="#647778" font-size="20">+</text>
+<rect x="68" y="0" width="33" height="33" fill="#9d491f"/><text x="84.5" y="23" fill="white" font-size="20">−</text>
+<rect x="102" y="0" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="23" fill="#647778" font-size="20">−</text>
+<rect x="0" y="34" width="33" height="33" fill="#9d491f"/><text x="16.5" y="57" fill="white" font-size="20">−</text>
+<rect x="34" y="34" width="33" height="33" fill="#9d491f"/><text x="50.5" y="57" fill="white" font-size="20">−</text>
+<rect x="68" y="34" width="33" height="33" fill="#006e62"/><text x="84.5" y="57" fill="white" font-size="20">+</text>
+<rect x="102" y="34" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="57" fill="#647778" font-size="20">+</text>
+<rect x="0" y="68" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="91" fill="#647778" font-size="20">+</text>
+<rect x="34" y="68" width="33" height="33" fill="#006e62"/><text x="50.5" y="91" fill="white" font-size="20">+</text>
+<rect x="68" y="68" width="33" height="33" fill="#9d491f"/><text x="84.5" y="91" fill="white" font-size="20">−</text>
+<rect x="102" y="68" width="33" height="33" fill="#9d491f"/><text x="118.5" y="91" fill="white" font-size="20">−</text>
+<rect x="0" y="102" width="33" height="33" fill="#dae5e3"/><text x="16.5" y="125" fill="#647778" font-size="20">−</text>
+<rect x="34" y="102" width="33" height="33" fill="#9d491f"/><text x="50.5" y="125" fill="white" font-size="20">−</text>
+<rect x="68" y="102" width="33" height="33" fill="#dae5e3"/><text x="84.5" y="125" fill="#647778" font-size="20">+</text>
+<rect x="102" y="102" width="33" height="33" fill="#dae5e3"/><text x="118.5" y="125" fill="#647778" font-size="20">+</text>
+<path d="M67.5 -5V140" stroke="#263b40" stroke-width="2"/>
+<text x="185" y="76" font-size="22" font-weight="bold">0.25</text>
+</g>
+</g></svg>

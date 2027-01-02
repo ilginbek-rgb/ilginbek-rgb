@@ -13,11 +13,14 @@ namespace Tunek
         public VisualUnit PigmentSpread;
         public VisualUnit LocalContrast;
         public VisualUnit VisibleShape;
+        // A saved eight-channel outline has no evidence in the two
+        // new directions. They have their own encounter count.
+        public VisualUnit CrossBands;
         public double Last;
         internal FormSignal Signal {
             get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre,
                 PigmentSpread==null?null:PigmentSpread.Centre,LocalContrast==null?null:LocalContrast.Centre,
-                VisibleShape==null?null:VisibleShape.Centre);}
+                VisibleShape==null?null:VisibleShape.Centre,CrossBands==null?null:CrossBands.Centre);}
         }
         internal void Learn(FormSignal observation){
             if(Pattern==null)Pattern=new VisualUnit{Centre=observation.Raw,Visits=1};
@@ -31,6 +34,10 @@ namespace Tunek
             if(observation.Outline!=null){
                 if(VisibleShape==null)VisibleShape=new VisualUnit{Centre=observation.Outline,Visits=1};
                 else VisibleShape.Adjust(observation.Outline);
+                if(observation.CrossBands!=null){
+                    if(CrossBands==null)CrossBands=new VisualUnit{Centre=observation.CrossBands,Visits=1};
+                    else CrossBands.Adjust(observation.CrossBands);
+                }
             }
             if(observation.Contrast==null)return;
             if(LocalContrast==null)LocalContrast=new VisualUnit{Centre=observation.Contrast,Visits=1};
@@ -42,6 +49,8 @@ namespace Tunek
                 VisibleShape.Visits>PigmentSpread.Visits||!FormOutline.Valid(VisibleShape.Centre)))return false;
             if(LocalContrast!=null&&(PigmentSpread==null||LocalContrast.Visits<1||
                 LocalContrast.Visits>PigmentSpread.Visits||!FormContrast.Valid(LocalContrast.Centre)))return false;
+            if(CrossBands!=null&&(VisibleShape==null||CrossBands.Visits<1||CrossBands.Visits>VisibleShape.Visits||
+                !FormOutline.ValidCross(CrossBands.Centre)))return false;
             if(g==null)return PigmentSpread==null;
             if(PigmentSpread!=null&&(PigmentSpread.Visits<1||PigmentSpread.Visits>g.Visits||
                 !FormSpread.Valid(PigmentSpread.Centre)))return false;
@@ -164,10 +173,16 @@ namespace Tunek
             // An older trace can match several shapes by colour alone.
             // Preserve the shared evidence but defer the shape update if
             // the silhouettes would reject each other as direct matches.
-            if(mean.Outline!=null&&distinct.Any(a=>distinct.Any(b=>
-                FormOutline.Squared(a.Outline,b.Outline)>Radius*Radius)))
-                return new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast);
-            return mean;
+            if(mean.Outline==null)return mean;
+            bool conflict=false;
+            for(int i=1;i<distinct.Count;i++)for(int j=0;j<i;j++){
+                var a=distinct[i];var b=distinct[j];
+                if(FormOutline.Squared(a.Outline,b.Outline)>Radius*Radius)
+                    return new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast);
+                if(mean.CrossBands!=null&&a.ShapeSquared(b)>Radius*Radius)conflict=true;
+            }
+            // Simultaneous views may agree in the old directions only.
+            return conflict?new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast,mean.Outline):mean;
         }
         void Recruit(List<Measurement> unseen){
             var centres=new List<LearnedForm>();
@@ -241,7 +256,8 @@ namespace Tunek
                 // A publisher restart interrupts a pair of capture samples.
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
-                var code=new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline);
+                var code=new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,
+                    sample.Outline,sample.CrossBands);
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;

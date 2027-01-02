@@ -238,7 +238,7 @@ namespace Tunek
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
             offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count,local);
             if(gaps!=null)acrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,
-                new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline),local);
+                new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands),local);
             return code;
         }
         internal ParrotSight Silhouette(SpatialFrame f,Rectangle body,DateTime stamp){
@@ -275,7 +275,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded,Spread,Contrast,Outline;
+            internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands;
             internal FormSignal? AcrossGap;
             internal FormOffsets Offsets;
             internal bool External;
@@ -294,7 +294,8 @@ namespace Tunek
                     double[] graded;FormOffsets offsets;FormSignal? acrossGap;
                     var code=parts[i].Features(f,out graded,out offsets,out acrossGap);
                     if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
-                        Contrast=offsets.Contrast,Outline=offsets.Outline,Offsets=offsets,AcrossGap=acrossGap,
+                        Contrast=offsets.Contrast,Outline=offsets.Outline,CrossBands=offsets.CrossBands,
+                        Offsets=offsets,AcrossGap=acrossGap,
                         External=i>=9&&i<=13});
                 }
             }

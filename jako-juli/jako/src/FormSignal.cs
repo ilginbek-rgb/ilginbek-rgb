@@ -13,9 +13,14 @@ namespace Tunek
         // Ten colour responses and the horizontal and vertical moments
         // of those ten responses and the three original colour channels.
         internal const int Bins=10,Channels=Bins+3,Width=Bins+2*Channels;
-        internal readonly double[] Raw,Graded,Spread,Contrast,Outline;
-        internal FormSignal(double[] raw,double[] graded,double[] spread=null,double[] contrast=null,double[] outline=null){
+        internal readonly double[] Raw,Graded,Spread,Contrast,Outline,CrossBands;
+        internal FormSignal(double[] raw,double[] graded,double[] spread=null,double[] contrast=null,
+            double[] outline=null,double[] crossBands=null){
             Raw=raw;Graded=graded;Spread=spread;Contrast=contrast;Outline=outline;
+            CrossBands=outline==null?null:crossBands;
+        }
+        internal double ShapeSquared(FormSignal other){
+            return FormOutline.Squared(Outline,other.Outline,CrossBands,other.CrossBands);
         }
         static void Vote(double[] bins,int channel,double weight,double u,double v,double[] spread){
             bins[channel]+=weight;
@@ -70,7 +75,8 @@ namespace Tunek
                 other.Graded!=null&&Graded.SequenceEqual(other.Graded))&&
                 (Spread==null?other.Spread==null:other.Spread!=null&&Spread.SequenceEqual(other.Spread))&&
                 (Contrast==null?other.Contrast==null:other.Contrast!=null&&Contrast.SequenceEqual(other.Contrast))&&
-                (Outline==null?other.Outline==null:other.Outline!=null&&Outline.SequenceEqual(other.Outline));
+                (Outline==null?other.Outline==null:other.Outline!=null&&Outline.SequenceEqual(other.Outline))&&
+                (CrossBands==null?other.CrossBands==null:other.CrossBands!=null&&CrossBands.SequenceEqual(other.CrossBands));
         }
         internal double Distance(FormSignal other){
             if(Graded==null||other.Graded==null)return VisualUnit.Distance(Raw,other.Raw);
@@ -93,7 +99,7 @@ namespace Tunek
             }
             if(Contrast!=null&&other.Contrast!=null)
                 sum=Math.Max(sum,FormContrast.Squared(Contrast,other.Contrast));
-            return Math.Sqrt(Math.Max(sum,FormOutline.Squared(Outline,other.Outline)));
+            return Math.Sqrt(Math.Max(sum,ShapeSquared(other)));
         }
         // Never reconstruct a graded histogram from a stored average.
         // Old observations contribute to the old profile only.
@@ -102,6 +108,7 @@ namespace Tunek
             var spread=new double[FormSpread.Width];
             var contrast=new double[FormContrast.Width];
             var outline=new double[FormOutline.Width];
+            var cross=new double[FormOutline.CrossWidth];
             foreach(var view in views){
                 for(int i=0;i<18;i++)raw[i]+=view.Raw[i];
                 if(view.Graded==null)graded=null;
@@ -110,6 +117,8 @@ namespace Tunek
                 if(spread!=null)for(int i=0;i<spread.Length;i++)spread[i]+=view.Spread[i];
                 if(view.Contrast==null)contrast=null;
                 if(contrast!=null)for(int i=0;i<contrast.Length;i++)contrast[i]+=view.Contrast[i];
+                if(view.CrossBands==null)cross=null;
+                if(cross!=null)for(int i=0;i<cross.Length;i++)cross[i]+=view.CrossBands[i];
                 if(view.Outline==null)outline=null;
                 if(outline!=null)for(int i=0;i<outline.Length;i++)outline[i]+=view.Outline[i];
             }
@@ -118,7 +127,8 @@ namespace Tunek
             if(spread!=null)for(int i=0;i<spread.Length;i++)spread[i]/=views.Count;
             if(contrast!=null)for(int i=0;i<contrast.Length;i++)contrast[i]/=views.Count;
             if(outline!=null)for(int i=0;i<outline.Length;i++)outline[i]/=views.Count;
-            return new FormSignal(raw,graded,spread,contrast,outline);
+            if(cross!=null)for(int i=0;i<cross.Length;i++)cross[i]/=views.Count;
+            return new FormSignal(raw,graded,spread,contrast,outline,cross);
         }
     }
 }

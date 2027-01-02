@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynadaki iki şekle yeniden bakış
+
+[C çiftindeki](#siluetin-yönü) iki şekil, önceki sekiz siluet ölçümünde aynı sonucu veriyordu. Sağ ve sol yarılar dengede. Sütunları bir artı bir eksi sayınca da fark çıkmıyor. Peki sütunların dağılımını **üst ve alt yarıda ayrı ayrı** karşılaştırırsak ne olur?
+
+![C çiftindeki yansımaların ilkinde X değeri 0,25 ve Y değeri 0,75. İkincisinde X 0,75 ve Y 0,25. Yalnızca dolu kareler hesaba giriyor.](shape-bands.svg)
+
+**X** için işaret her sütunda değişiyor ve alt yarıda tersine dönüyor. **Y** için her satırda değişiyor ve sağ yarıda tersine dönüyor. Yalnızca dolu alanı sayıyoruz. İlk X çiziminde iki kare artı, altı kare eksi. Sonuç ½ + (2 − 6)/16 = ¼. [Eklenen iki ölçümle](src/FormOutline.cs) çiftin arasındaki uzaklık sıfırdan 0,707’ye çıkıyor. Eşleşme sınırı hâlâ 0,255.
+
+**[Yeni şekillerde sonuç](tests/FormBandChecks.cs)**
+
+Yönleri seçerken [4 × 4 kataloğundan](tests/FormOutlineStudy.cs) yararlandık. Bu katalogda daha önce eşleşen 11.873 farklı siluet çifti artık birbirinden ayrılıyor. Dış sınırları değiştirmeden tek karenin çıkarıldığı 76.304 örnek de aslıyla eşleşmeye devam etti. Ayrı bir kontrolde 8 × 8 ızgarada her adımda komşu bir kare ekleyerek 1.024 yeni asimetrik şekil oluşturduk. Her karşılaştırmadan önce iki ayrı karşılaşma doğrulandı.
+
+| Aslıyla eşleşenler | [Sekiz ölçüm](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/7ecc33467e4a5c347231df4c6032abbd2efd7eca/jako-juli/jako/src/FormOutline.cs) | On ölçüm |
+|---|---:|---:|
+| Aynı şekil 32 pikselden 23 piksele küçültüldü | 1.024 | 1.024 |
+| Sağ ve sol yer değiştirdi | 245 | 129 |
+| Asıl şekil iki sütun genişliğinde bir şeridin arkasında | 750 | 740 |
+| Yansıma aynı şeridin arkasında | 174 | 85 |
+| Örtülü asıl şekil, olası eşleşmeler dahil | 860 | 848 |
+
+Yeni ölçümler 116 yansımayı daha ayırt etti. Asıl şeklin bir kısmı örtüldüğünde ise on doğrudan eşleşme kayboldu. [Olası eşleşmeleri](#şeridin-arkasında) de sayınca daha önce karşılık bulunan on iki görünüm artık eşleşmedi. Yansıma aynı nesneyi gösterebilir. Bu sayılar görünüş farkına duyarlılığı ölçüyor.
+
+[Eski anılar](src/FormMemory.cs) iki yeni değeri ancak yeni bir karşılaşma doğrulandığında ediniyor. Aynı görüntünün yeniden çizilmesi sayılmıyor. Eşzamanlı iki görünüm eski siluette uyuşup yeni ölçümlerde çelişirse yalnız ortak bilgi güncelleniyor. Şeridin arkasında varsayılan devam belleğe yazılmıyor. İki değer de görüntü veya nesne adı içermiyor.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex ile çalışması](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni birleşimlerle karşılaştırma fikrine yön verdi. [Lohmann ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/3365942/) güvercinlerde yansıma ve yön ayrımını inceledi. Buradaki ölçümler teknik tasarım tercihlerimiz. Yapay sahnelerle çalıştık. Canlı oturuma ve hareket seçimine dokunmadık.
+
 ## Bir ses iki anıya eşit uzaklıkta
 
 İki kuşun paylaştığı odadan bir ses geliyor. Bu ses, geçmişte öğrenilen iki örüntüye de aynı ölçüde benziyor. Bilgisayar sayıları yuvarladığı için bu iki anıdan biri fazladan güçlenebilir mi?

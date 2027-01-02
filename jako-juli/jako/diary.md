@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The two sides of a shape
+
+Of 1,024 new [mirror images](research.md#a-mirror-pair-revisited), 129 still matched the original, down from 245. The smaller original matched every time. When a strip hid the middle, ten fewer originals matched directly.
+
 ## 2 January 2027 · An extra vote for a familiar sound
 
 Rounding alone used to strengthen one of two equally good [sound memories](research.md#two-calls-at-the-same-distance) in 3,520 of 5,120 constructed ties. All 5,120 now stay tied. When we weakened one frequency band in just one third of the sound, the closer memory still gained a single vote in all 30,720 comparisons.

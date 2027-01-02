@@ -7,7 +7,7 @@ namespace Tunek
     public static partial class Checks
     {
         static FormSignal GapView(EyeEvidence.Sample sample){
-            return new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline);
+            return new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline,sample.CrossBands);
         }
         // Project rectangles by their slopes. Swapping the depth of the
         // narrow bar changes neither its footprint nor its colour.
@@ -51,7 +51,7 @@ namespace Tunek
             Check(true,"Aynı görünümde yalnız öndeki engel olası eşleşme veriyor. Arkadaki yüzeyin kesintisiz olduğu bilinmiyor");
 
             var m=new FormMemory();var control=new FormMemory();
-            var plain=WithoutOutline(front);plain.Outline=front.Outline;
+            var plain=WithoutOutline(front);plain.Outline=front.Outline;plain.CrossBands=front.CrossBands;
             foreach(int ms in new[]{0,600,3000,26000,26600,28000,28100,52000,52600,78000,78600,80000}){
                 bool hidden=ms==3000||ms>=28000;
                 int original=ms==28100?28000:ms;
@@ -112,7 +112,7 @@ namespace Tunek
                 double x=0,y=0;
                 for(int i=0;i<w;i++)x+=Math.Abs((2*i+1.0)/w-1)/w;
                 for(int j=0;j<h;j++)y+=Math.Abs((2*j+1.0)/h-1)/h;
-                worst=Math.Max(worst,profile.Outline.Max(z=>Math.Abs(z-.5)));
+                worst=Math.Max(worst,profile.Outline.Concat(profile.CrossBands).Max(z=>Math.Abs(z-.5)));
                 foreach(double error in new[]{profile.Raw[13]-x,profile.Raw[14]-y,profile.Raw[15]-.5,
                     profile.Raw[16]-1,profile.Raw[17]-w/(double)(w+h)})
                     worst=Math.Max(worst,Math.Abs(error));

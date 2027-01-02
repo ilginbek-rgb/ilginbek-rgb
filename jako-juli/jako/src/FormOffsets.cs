@@ -18,6 +18,7 @@ namespace Tunek
         internal readonly double[] Spread=new double[Q];
         internal double[] Contrast {get;private set;}
         internal double[] Outline {get;private set;}
+        internal double[] CrossBands {get;private set;}
         double[] contrastDelta;
         internal double ContrastChange(int direction,int index){
             return contrastDelta[direction*FormContrast.Width+index];
@@ -63,7 +64,8 @@ namespace Tunek
         // displace the surviving ones and keep the exposed edge in place.
         // Holes and disjoint patches have their own entering/leaving edges.
         internal void Finish(FormSignal view,int count,int width,int height,double meanX,FormContrast local){
-            Outline=local.Outline();
+            double[] cross;
+            Outline=local.Outline(out cross);CrossBands=cross;
             Contrast=local.Finish(out contrastDelta);
             for(int j=0;j<3;j++){
                 position[j]/=count;
@@ -162,7 +164,7 @@ namespace Tunek
             }
             // Translating pigments within a fixed mask cannot repair a
             // mismatch in the shape of the mask itself.
-            return Math.Sqrt(Math.Max(best,FormOutline.Squared(known.Outline,current.Outline)));
+            return Math.Sqrt(Math.Max(best,known.ShapeSquared(current)));
         }
     }
 }
