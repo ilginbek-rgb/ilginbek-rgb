@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Sinyalin gücünü hatırlamak
+
+Sönen bir sinyalde gözlemci [2.089 stres tahminini](research.tr.md#yakın-güçte-iki-sinyal) daha dar aralıklardaki geçmişle birleştirebildi. Yalnızca altısında ses örüntüsüyle sözcük yeniliğini yakından karşılaştıracak veri vardı. Uzun bellek değişimin büyüklüğünü tahmin etmeye yardımcı oldu. Bazen de eski ilişkiyi gereğinden uzun süre korudu. Çalışmada yalnızca yapay sinyaller kullandık.
+
 ## 2 Ocak 2027 · Bir milisaniye sonra
 
 Simülasyondaki her duyu lifinin iletim süresini bir milisaniye uzattık. 1.024 kayma temasının tamamında son yön sinyali ve toplam enerji gideri aynı kaldı. En yoğun anda gereken rezerv ise [923 temasta](biology.tr.md#ortalama-iletim-süresi-aynı-olan-üç-lif) değişti. Hareketli dal hesabını Jako’nun uçuşundan ayrı yürüttük.

@@ -14,6 +14,34 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn zwei Signale fast gleich stark sind
+
+In 3.840 simulierten Episoden überwog das Wortsignal nur bei der mittleren von drei Stufen, 0,821, 0,822 und 0,823. Der bisherige Beobachter ließ jedes Mal einen Quellenvergleich zu. Die [feinere Schätzung](src/StressStrength.cs) ließ **keinen** zu. Die Stärke allein verriet schon die Quelle. Die spätere Änderung des simulierten Stresses ließ sich weiterhin schätzen.
+
+**Lernen aus einer Begegnung.** Oberhalb von 0,65 aktiviert das interne Signal bis zu zwei benachbarte Messstellen im Abstand von 0,005. Sie teilen das Gewicht einer Beobachtung nach Abstand auf. Die [Schätzung](src/StressSignal.cs) berücksichtigt den Ausgangsstress, den hörbedingten Anstieg, den Rest der ersten Änderung und einen quadratischen Verlauf über die Stärke. Ein Quellenvergleich erfordert je sechs effektive Beobachtungen beider Eingänge an derselben Stelle. Geeignete Stellen müssen mindestens die Hälfte des Anfragegewichts abdecken. Auch der breitere Vergleich muss möglich sein. Von der feinen Erinnerung bleiben nach zehn geeigneten Episoden 97 % erhalten, von den Prognosefehlern nach jeder Episode 97 %. Jedes bestätigte Ergebnis zählt nur einmal. Die [Anzeige](src/CareReading.cs) meldet fehlende Vergleichsdaten. Die Prognosen steuern keine Reaktion.
+
+**[Wechsel der Bedingungen](tests/StressStrengthStudy.cs).** In 32 Durchläufen mit jeweils 240 ersten und 120 weiteren Episoden wechselte der Ausgangsstress von 0,31 oder 0,54 auf 0,34 oder 0,57. Die mittlere Stufe (0,810, 0,822 und 0,834) oder ein stärkeres Wortsignal sagte einen erneuten Anstieg mit 80 % statt 20 % Wahrscheinlichkeit voraus. Bei gemeinsamer Wirkung galt der Mittelwert. In den beiden Zeilen „Danach“ variierten Quelle und Stärke nach anfänglicher Kopplung unabhängig. Bei der Verschiebung stiegen alle Stufen um 0,007. Die Tabelle zeigt mittlere quadratische Fehler für die Änderung von Messung 4 zu 5 in Einheiten von 10⁻⁸. Beide feinen Varianten nutzen bei fehlenden Vergleichsdaten die bisherige Prognose. Die kurze Erinnerung behält 97 % pro Episode. Die letzte Spalte zählt mögliche Quellenvergleiche mit längerer Erinnerung.
+
+| Prädiktor für den späteren Anstieg | Bisher | Fein, kurze Erinnerung | Fein, längere Erinnerung | Quellenvergleiche |
+|---|---:|---:|---:|---:|
+| Gekoppelt | 3,302 | 3,275 | 3,126 | 0 |
+| Gekoppelt, Stufen verschoben | 3,300 | 3,323 | 3,232 | 0 |
+| Danach Stärke | 4,513 | 3,300 | 3,134 | 2542 |
+| Danach Quelle | 3,367 | 3,464 | 3,481 | 2542 |
+| Immer Stärke | 4,421 | 3,271 | 3,107 | 3840 |
+| Immer Quelle | 3,361 | 3,373 | 3,261 | 3840 |
+| Beide | 4,390 | 4,172 | 3,968 | 3840 |
+| Zufall | 4,615 | 4,641 | 4,537 | 3840 |
+| Drei enge Stufen | 3,302 | 3,275 | 3,126 | 0 |
+| Vier abwechselnde Stufen | 3,211 | 3,242 | 3,118 | 3840 |
+| Abklingendes Signal | 3,739 | 3,739 | 3,486 | 6 |
+
+**Eine Grenze.** Bei vier abwechselnden Stufen von 0,821 bis 0,824 verriet die Stärke erneut die Quelle. Die quadratische Korrektur übersah das Muster in allen 3.840 Fällen. Als nach der Trennung allein die Quelle informativ blieb, war die längere Erinnerung nur in einem von 32 Durchläufen genauer als die bisherige Schätzung.
+
+**Abklingendes Signal.** Wir erfassten ein Signal der Anfangsstärke eins nach zufälligen Zeiten bis 0,45 s mit der [vorhandenen Abklingfunktion](src/Cognition.cs). Ein Wert zwischen 0,78 und 0,88 sagte den späteren Anstieg voraus. Für 3.561 von 3.840 Fällen lag eine bisherige Vergleichsprognose vor. Davon erlaubten mit längerer Erinnerung 2.089 eine kombinierte Prognose, mit kurzer keine. Nur sechs erlaubten den feinen Quellenvergleich. [Unabhängige Rechnungen](tests/StressStrengthChecks.cs) bestätigten 417 Prognosen in zwei Kanälen.
+
+[Alex verglich Objekte mit ungewohnten Merkmalen](https://pubmed.ncbi.nlm.nih.gov/16812572/). Das regte den Wechsel der Bedingungen an. [Eine Graupapageienstudie](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) maß Corticosteronmetaboliten im Kot. [Messungen an Zebrafinken](https://pubmed.ncbi.nlm.nih.gov/18287545/) verglichen Überraschung und Schallintensität. Internes Signal, Abstände und Gedächtniszeiten sind Modellannahmen. Sie messen kein subjektives Erleben.
+
 ## Nach einer längeren Pause
 
 Ein vertrautes Wort steht in einem neuen Paar plötzlich am Ende. Zum ersten Mal dauert die Pause 96 Sekunden. Wiederholt der Bilddetektor sein letztes Ergebnis? Als sich der Zusammenhang umkehrte, lag der Fehler der neuen Mischung bei den ersten 16 Paaren in allen 48 Simulationen unter dem bisherigen Wert. **Ohne die übertragene Prognose war der mittlere Fehler noch kleiner.** Blieb der Zusammenhang bestehen, schnitt die bisherige Schätzung am besten ab.

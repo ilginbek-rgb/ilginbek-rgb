@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Remembering how strong a signal was
+
+A fading alert let the observer refine [2,089 stress forecasts](research.md#when-two-alerts-almost-coincide). Only six cases supported a closer comparison of sound patterns with word novelty. The longer memory helped estimate the size of a change, but could also hold on too long to an association that had changed. The study used simulated signals only.
+
 ## 2 January 2027 · One millisecond later
 
 We delayed each simulated sensory fibre by one millisecond. The final direction signal and total energy stayed the same in all 1,024 sliding contacts. The reserve needed to cover the busiest moment changed in [923 of them](biology.md#three-fibres-with-the-same-mean-delay). The moving branch calculation runs separately from Jako’s flight.

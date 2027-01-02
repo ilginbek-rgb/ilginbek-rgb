@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Stärke eines Signals im Gedächtnis
+
+Bei einem abklingenden Signal konnte der Beobachter [2.089 Stressprognosen](research.de.md#wenn-zwei-signale-fast-gleich-stark-sind) verfeinern. Nur sechs Fälle ermöglichten einen engeren Vergleich von Klangmuster und Wortneuheit. Die längere Erinnerung half, die Größe einer Änderung zu schätzen. Manchmal hielt sie zu lange an einer früheren Beziehung fest. Alle Signale waren simuliert.
+
 ## 2. Januar 2027 · Eine Millisekunde später
 
 Jede simulierte Sinnesfaser leitete ihren Impuls eine Millisekunde später weiter. Das endgültige Richtungssignal und der gesamte Energiebedarf blieben bei allen 1.024 Gleitkontakten gleich. Die nötige Reserve für den Augenblick der höchsten Belastung änderte sich in [923 Fällen](biology.de.md#drei-fasern-mit-gleicher-mittlerer-laufzeit). Die Rechnung am bewegten Ast läuft getrennt von Jakos Flug.

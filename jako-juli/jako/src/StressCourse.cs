@@ -111,6 +111,8 @@ namespace Tunek
             Array.Clear(signals,0,signals.Length);
             Array.Clear(peaks,0,peaks.Length);
             Array.Clear(peakScores,0,peakScores.Length);
+            Array.Clear(details,0,details.Length);
+            Array.Clear(detailScores,0,detailScores.Length);
         }
         // Freeze cue strength at selection. A delay between the end of
         // a measured window and validation must not reweight that window.

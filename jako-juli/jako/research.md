@@ -14,6 +14,34 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two alerts almost coincide
+
+In 3,840 simulated episodes the word signal was stronger only at the middle of three alert levels, 0.821, 0.822 and 0.823. The earlier observer allowed a source comparison every time. The [finer estimate](src/StressStrength.cs) allowed **none**. Knowing the strength already identified the source. It could still predict the later change in simulated stress.
+
+**Learning from one encounter.** Above 0.65 the internal alert activates up to two neighbouring sites spaced 0.005 apart. They split one observation by distance. The [fit](src/StressSignal.cs) accounts for initial stress, the auditory rise, the rest of the first change and a quadratic response to strength. For a source comparison, both inputs need six effective observations each at the same site, covering at least half the query weight. The wider comparison must also be possible. We retain 97% of the fine history over ten eligible episodes. Prediction errors retain 97% per episode. One confirmed outcome updates those errors once. The [panel](src/CareReading.cs) flags missing support. No forecast drives a response.
+
+**[Changing conditions](tests/StressStrengthStudy.cs).** In 32 runs of 240 initial and 120 later episodes, starting stress changed from 0.31 or 0.54 to 0.34 or 0.57. The middle of three levels (0.810, 0.822 and 0.834) or a stronger word signal predicted an 80% chance of another rise versus 20% otherwise. Joint trials averaged those probabilities. In the two “then” rows, source and strength varied independently after initially coinciding. In the shifted row all three levels increased by 0.007. The table gives mean squared errors for change from reading 4 to 5 in units of 10⁻⁸. Both fine columns use the earlier forecast when the new blend lacks evidence. Short memory retains 97% per episode. Counts refer to comparisons available with longer memory.
+
+| What predicts the later rise | Earlier | Fine, short memory | Fine, longer memory | Source comparisons |
+|---|---:|---:|---:|---:|
+| Linked | 3.302 | 3.275 | 3.126 | 0 |
+| Linked, levels shifted | 3.300 | 3.323 | 3.232 | 0 |
+| Then strength | 4.513 | 3.300 | 3.134 | 2542 |
+| Then source | 3.367 | 3.464 | 3.481 | 2542 |
+| Strength throughout | 4.421 | 3.271 | 3.107 | 3840 |
+| Source throughout | 3.361 | 3.373 | 3.261 | 3840 |
+| Both | 4.390 | 4.172 | 3.968 | 3840 |
+| Random | 4.615 | 4.641 | 4.537 | 3840 |
+| Three close levels | 3.302 | 3.275 | 3.126 | 0 |
+| Four alternating levels | 3.211 | 3.242 | 3.118 | 3840 |
+| Decaying alert | 3.739 | 3.739 | 3.486 | 6 |
+
+**A limit.** With four alternating levels from 0.821 to 0.824 the source was again predictable from strength alone. The quadratic adjustment missed that pattern in all 3,840 cases. When only source remained informative after separation, longer memory beat the earlier estimate in only one of 32 runs.
+
+**A fading signal.** We sampled a unit alert at random ages up to 0.45 s using the [existing decay law](src/Cognition.cs). A value between 0.78 and 0.88 predicted the later rise. Of 3,840 cases, 3,561 had an earlier comparison. On those same cases longer memory supported 2,089 combined forecasts versus zero with short memory. Only six offered a fine source comparison. [Independent equations](tests/StressStrengthChecks.cs) reproduced 417 forecasts in two channels.
+
+[Alex’s comparisons with unfamiliar features](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the change of conditions. [African grey research](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) measured corticosterone metabolites in droppings. [Zebra finch recordings](https://pubmed.ncbi.nlm.nih.gov/18287545/) compared surprise and acoustic intensity. Our internal alert, spacing and memory times are simulation choices. They give no measure of a bird’s subjective experience.
+
 ## After a longer pause
 
 A familiar word moves to the end of a new pair. The pause stretches to 96 seconds for the first time. Should the observer still expect the visual detector to repeat its last result? Across 48 simulated reversals the new blend made smaller errors than the earlier estimate in all 48 runs over the first 16 pairs. **Omitting the transferred prediction did even better on average.** When the association held, the earlier estimate remained best.

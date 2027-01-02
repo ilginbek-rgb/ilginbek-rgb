@@ -7,27 +7,28 @@ namespace Tunek
     public static partial class Checks
     {
         // Batch fit using the original columns, without residualizing.
-        // Columns: intercept, previous, time, previous*time, word,
-        // word*previous. Only the last coefficient gets a penalty.
+        // For a full design only the final coefficient gets a penalty.
+        // Smaller nested fits use the same outcome column.
         static double IntervalFit(double[,] sums,double[] query,int n){
             var v=(double[,])sums.Clone();
-            if(n==6)v[5,5]+=1;
+            int rhs=v.GetLength(1)-1;
+            if(n==rhs)v[n-1,n-1]+=1;
             for(int i=0;i<n;i++){
                 int best=i;
                 for(int j=i+1;j<n;j++)if(Math.Abs(v[j,i])>Math.Abs(v[best,i]))best=j;
-                for(int k=0;k<=6;k++){
+                for(int k=0;k<=rhs;k++){
                     double tmp=v[i,k];v[i,k]=v[best,k];v[best,k]=tmp;
                 }
                 double pivot=v[i,i];
                 if(Math.Abs(pivot)<1e-10)throw new Exception("Insufficient independent timing data");
-                for(int k=0;k<=6;k++)v[i,k]/=pivot;
+                for(int k=0;k<=rhs;k++)v[i,k]/=pivot;
                 for(int j=0;j<n;j++)if(i!=j){
                     double amount=v[j,i];
-                    for(int k=0;k<=6;k++)v[j,k]-=amount*v[i,k];
+                    for(int k=0;k<=rhs;k++)v[j,k]-=amount*v[i,k];
                 }
             }
             double result=0;
-            for(int j=0;j<n;j++)result+=query[j]*v[j,6];
+            for(int j=0;j<n;j++)result+=query[j]*v[j,rhs];
             return result;
         }
         sealed class IntervalLog {

@@ -14,20 +14,21 @@ namespace Tunek
         internal struct PeakForecast {
             internal double Body;
             internal Forecast? Source,Blend;
+            internal DetailForecast? Detail;
             internal double Local {get{return Source.HasValue?Source.Value.Adaptive:Body;}}
         }
 
         sealed class SignalFit {
-            const int Source=3,Target=4,N=5;
+            const int Source=5,Target=6,N=7;
             sealed class Band {
                 internal readonly double[] Mean=new double[N];
                 internal double Sound,Word,SoundSquares,WordSquares;
                 internal double Mass {get{return Sound+Word;}}
                 internal bool Mixed {get{return Ready(Sound,SoundSquares)&&Ready(Word,WordSquares);}}
-                internal void Advance(double rise,double weight){
-                    Sound=Keep*Sound+(rise>0?weight:0);Word=Keep*Word+(rise<0?weight:0);
-                    SoundSquares=Keep*Keep*SoundSquares+(rise>0?weight*weight:0);
-                    WordSquares=Keep*Keep*WordSquares+(rise<0?weight*weight:0);
+                internal void Advance(double rise,double weight,double decay){
+                    Sound=decay*Sound+(rise>0?weight:0);Word=decay*Word+(rise<0?weight:0);
+                    SoundSquares=decay*decay*SoundSquares+(rise>0?weight*weight:0);
+                    WordSquares=decay*decay*WordSquares+(rise<0?weight*weight:0);
                 }
             }
 
@@ -41,22 +42,29 @@ namespace Tunek
             Errors errors;
             double products;
 
-            internal SignalFit(int count){bands=new Band[count];}
-            void Input(double[] mean,double level,double first,double rise,double last){
+            readonly double decay;
+            internal SignalFit(int count,double decay=Keep){bands=new Band[count];this.decay=decay;}
+            void Input(double[] mean,double level,double first,double rise,double last,double strength){
                 delta[0]=level-mean[0];
                 delta[1]=Math.Abs(rise)-mean[1];
                 delta[2]=first-Math.Abs(rise)-mean[2];
+                // In the fine fit remove a linear and a curved response
+                // to strength. A middle peak can identify the source
+                // perfectly even within one overlapping neighbourhood.
+                double s=strength==0?0:200*(strength-.825);
+                delta[3]=s-mean[3];
+                delta[4]=s*s-mean[4];
                 delta[Source]=(rise<0?1:0)-mean[Source];
                 delta[Target]=last-mean[Target];
             }
-            internal PeakForecast? Predict(int index,double level,double first,double rise){
+            internal PeakForecast? Predict(int index,double level,double first,double rise,double strength=0){
                 var band=bands[index];
                 if(band==null||!Ready(band.Mass,band.SoundSquares+band.WordSquares))return null;
-                Input(band.Mean,level,first,rise,0);
+                Input(band.Mean,level,first,rise,0,strength);
                 Array.Copy(sums,work,sums.Length);
                 // Residualize both the source indicator and outcome on
-                // initial level, size of auditory rise and the remainder
-                // of step 1->2. The remainder can duplicate the level.
+                // initial level, size of auditory rise, the remainder
+                // of step 1->2 and any continuous strength terms.
                 for(int k=0;k<Source;k++){
                     double floor=1e-20*mass+1e-10*sums[k,k];
                     if(work[k,k]<=floor){
@@ -91,19 +99,31 @@ namespace Tunek
                     AdaptiveError=ready?Math.Sqrt(errors.Learned/errors.Mass):0};
                 return result;
             }
-            internal void Add(int index,double level,double first,double rise,double last,double w,Forecast? before){
+            // Advance one or two local means against their own prior
+            // mass. The shared covariance and forecast errors age once
+            // per episode, regardless of how its weight is divided.
+            void Accumulate(int index,double level,double first,double rise,double last,double w,double strength){
                 if(bands[index]==null)bands[index]=new Band();
                 var band=bands[index];var mean=band.Mean;
-                Input(mean,level,first,rise,last);
-                double old=Keep*band.Mass,fraction=w/(old+w);
+                Input(mean,level,first,rise,last,strength);
+                double old=decay*band.Mass,fraction=w/(old+w);
                 for(int i=0;i<N;i++){
                     mean[i]+=fraction*delta[i];
                     for(int j=0;j<N;j++)
-                        sums[i,j]=Keep*sums[i,j]+old*fraction*delta[i]*delta[j];
+                        sums[i,j]+=old*fraction*delta[i]*delta[j];
                 }
+            }
+            internal void Add(int index,double level,double first,double rise,double last,double w,Forecast? before,
+                double upper=0,double strength=0){
+                for(int i=0;i<N;i++)for(int j=0;j<N;j++)sums[i,j]*=decay;
+                double right=w*upper,left=w-right;
+                if(left>0)Accumulate(index,level,first,rise,last,left,strength);
+                if(right>0)Accumulate(index+1,level,first,rise,last,right,strength);
                 mass=0;
-                foreach(var group in bands)if(group!=null){
-                    group.Advance(rise,group==band?w:0);
+                for(int i=0;i<bands.Length;i++){
+                    var group=bands[i];
+                    if(group==null)continue;
+                    group.Advance(rise,i==index?left:i==index+1?right:0,decay);
                     mass+=group.Mass;
                 }
                 products*=Keep;
@@ -147,16 +167,9 @@ namespace Tunek
                 // Compare only forecasts made on the same examples.
                 // Sparse bands can lose a genuine association shared
                 // across levels. Estimate a mixture from earlier errors.
-                double start=PendingSignal.Value.Adaptive;
-                var e=peakScores[cue];
-                bool ready=Ready(e.Mass,e.Squares);
-                double ridge=1e-12*e.Mass;
-                double share=ready?Life.Unit((e.Cross+.5*ridge)/(e.Power+ridge)):.5;
-                p.Blend=new Forecast{Start=start,WithCue=p.Local,Share=share,
-                    Adaptive=start+share*(p.Local-start),Comparable=ready,
-                    StartError=ready?Math.Sqrt(e.Base/e.Mass):0,
-                    AdaptiveError=ready?Math.Sqrt(e.Learned/e.Mass):0};
+                p.Blend=MixPeaks(peakScores[cue],PendingSignal.Value.Adaptive,p.Local);
             }
+            p.Detail=PredictDetail(p);
             PendingPeak=p;
         }
         void ConfirmSignal(double change){
@@ -164,6 +177,7 @@ namespace Tunek
             if(signals[cue]==null)signals[cue]=new SignalFit(1);
             signals[cue].Add(0,initial,firstChange,signedRise,change,weight,PendingSignal);
             if(signalPeak==0)return;
+            ConfirmDetail(change);
             peakScores[cue].Add(PendingPeak.GetValueOrDefault().Blend,change,weight);
             if(peaks[cue]==null)peaks[cue]=new SignalFit(7);
             peaks[cue].Add(PeakIndex(signalPeak),initial,firstChange,signedRise,change,weight,

@@ -14,6 +14,34 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Yakın güçte iki sinyal
+
+3.840 yapay olayda sözcük sinyali yalnızca 0,821, 0,822 ve 0,823 düzeylerinin ortasında daha güçlüydü. Önceki gözlemci her olayda kaynakları karşılaştırabildiğini varsayıyordu. [Daha dar aralıklı hesap](src/StressStrength.cs) bu olayların **hiçbirinde** kaynak ayrımına yeterli kanıt bulmadı. Düzeyi bilmek kaynağı zaten ele veriyordu. Simülasyonda stresin sonraki değişimini yine de tahmin edebildi.
+
+**Tek karşılaşmadan öğrenme.** İç uyarılma 0,65’i aşınca aralarında 0,005 fark olan en fazla iki komşu birim etkinleşiyor. Tek gözlemin ağırlığını uzaklığa göre paylaşıyorlar. [Hesap](src/StressSignal.cs) başlangıç stresini, işitmeden gelen artışı, ilk değişimin geri kalanını ve uyarılma düzeyinin doğrusal ve karesel etkilerini hesaba katıyor. Kaynakları karşılaştırmak için aynı birimde iki kaynağın da en az altışar etkin gözlemi bulunmalı. Uygun birimler o anki ağırlığın en az yarısını karşılamalı. Geniş aralıkta da karşılaştırma mümkün olmalı. Dar aralıklardaki geçmişin on uygun olayda %97’si, tahmin hatalarının ise her olayda %97’si korunuyor. Doğrulanan bir sonuç hataları bir kez güncelliyor. [Panel](src/CareReading.cs) kanıtın yetersiz kaldığını belirtiyor. Tahminler tepki seçimine bağlanmadı.
+
+**[Koşullar değişince](tests/StressStrengthStudy.cs)** 32 dizinin her birinde ilk 240 olaydan sonra başlangıç stresi 0,31 veya 0,54’ten 0,34 veya 0,57’ye geçti. Ardından 120 olay daha izlendi. Üç düzeyin (0,810, 0,822 ve 0,834) ortasında ya da sözcük sinyali daha güçlüyken yeni artış olasılığı %80, diğer durumlarda %20 idi. Birlikte etki durumunda bu olasılıkların ortalaması kullanıldı. “Sonra” satırlarında başlangıçta örtüşen kaynak ve düzey daha sonra bağımsız değişti. Kayma durumunda üç düzey de 0,007 arttı. Tabloda 4. ölçümden 5. ölçüme değişimin ortalama karesel hatası 10⁻⁸ biriminde veriliyor. İki dar aralıklı hesap da yeterli kanıt olmayınca önceki tahmini kullanıyor. Kısa bellek her olayda geçmişin %97’sini koruyor. Son sütun uzun bellekte yapılabilen kaynak karşılaştırmalarını sayıyor.
+
+| Sonraki artışı öngören bilgi | Önceki | Dar, kısa bellek | Dar, uzun bellek | Kaynak karşılaştırması |
+|---|---:|---:|---:|---:|
+| Örtüşme | 3,302 | 3,275 | 3,126 | 0 |
+| Örtüşme, düzeyler kaydı | 3,300 | 3,323 | 3,232 | 0 |
+| Sonra düzey | 4,513 | 3,300 | 3,134 | 2542 |
+| Sonra kaynak | 3,367 | 3,464 | 3,481 | 2542 |
+| Hep düzey | 4,421 | 3,271 | 3,107 | 3840 |
+| Hep kaynak | 3,361 | 3,373 | 3,261 | 3840 |
+| İkisi birlikte | 4,390 | 4,172 | 3,968 | 3840 |
+| Rastgele | 4,615 | 4,641 | 4,537 | 3840 |
+| Üç yakın düzey | 3,302 | 3,275 | 3,126 | 0 |
+| Dört dönüşümlü düzey | 3,211 | 3,242 | 3,118 | 3840 |
+| Sönen uyarılma | 3,739 | 3,739 | 3,486 | 6 |
+
+**Bir sınır.** 0,821 ile 0,824 arasındaki dört düzeyde kaynak sırayla değiştiğinde düzey yine kaynağı ele veriyordu. Karesel düzeltme 3.840 olayın tamamında bu örüntüyü kaçırdı. Başlangıçtaki örtüşme sona erince yalnızca kaynağın bilgi taşıdığı durumda uzun bellek 32 dizinin yalnızca birinde önceki tahminden daha isabetliydi.
+
+**Sönen sinyal.** Başlangıç değeri bir olan sinyali 0,45 saniyeye kadar rastgele sürelerde [mevcut sönüm hesabıyla](src/Cognition.cs) örnekledik. 0,78 ile 0,88 arası sonraki artışı öngörüyordu. 3.840 olayın 3.561’inde önceki karşılaştırma vardı. Bu olayların 2.089’unda uzun bellek birleşik tahmine yetti. Kısa bellekle bu sayı sıfırdı. Yalnızca altısında dar aralıkta kaynak karşılaştırması yapılabildi. [Bağımsız hesap](tests/StressStrengthChecks.cs) iki kanalda 417 tahmini doğruladı.
+
+[Alex’in yabancı özelliklerle yaptığı karşılaştırmalar](https://pubmed.ncbi.nlm.nih.gov/16812572/) koşulları değiştirme fikrine kaynaklık etti. [Afrika grisi çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) dışkıdaki kortikosteron metabolitleri ölçüldü. [Zebra ispinozu kayıtlarında](https://pubmed.ncbi.nlm.nih.gov/18287545/) şaşırtıcılık ve ses şiddeti karşılaştırıldı. İç uyarılma, aralıklar ve bellek süreleri simülasyon varsayımları. Kuşun ne hissettiğini ölçmüyorlar.
+
 ## Daha uzun bir aradan sonra
 
 Tanıdık sözcük yeni bir çiftin sonuna geçti. İlk kez 96 saniye ara verildi. Görüntü algılayıcısı son sonucunu yineleyecek mi? Bağın tersine döndüğü 48 yapay dizinin hepsinde yeni birleşim ilk 16 çiftte önceki tahminden daha az yanıldı. **Aktarım seçeneğini çıkarınca ortalama hata daha da düştü.** Bağ korunduğunda en iyi sonucu önceki tahmin verdi.
