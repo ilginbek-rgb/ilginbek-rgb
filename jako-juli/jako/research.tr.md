@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir çizgi öbür tarafa geçince
+
+Gri bir yüzeyin üç RGB değeri de 127’den 128’e çıktı. [Önceki renk hesabı](src/Flock.cs) bütün pikselleri başka bir gruba taşıdı. Öte yandan dört çizginin sırası ters çevrildiğinde renk dağılımı hiç değişmiyordu. [Yeni biçim belleğinde](src/FormMemory.cs) komşu renkler aynı kanala katkıda bulunabiliyor. Her görünümde renklerin nerede yoğunlaştığına dair kaba bir iz de kalıyor.
+
+**[Yüzeyden belleğe](src/EyeSurfaces.cs).** Görünen pikseller örtüşen parlaklık ve renk tonu kanallarına katkı veriyor. Renk çemberi kırmızıda birleşiyor. En yüksek ve en düşük RGB değeri arasındaki fark 16,5 ile 40,5 basamak arasında büyüdükçe ağırlık parlaklıktan renk tonuna kayıyor. İki eksenin merkezini yüzeyin görünen kısmına göre hesaplıyoruz. [Ek iz](src/FormSignal.cs), on kanal ortalaması ile bu kanalların ve üç RGB bileşeninin yatay ve dikey dağılımını özetleyen 26 sayı tutuyor. Fotoğraf saklamıyor. Eski kayıtlar okunabiliyor. Kayıtlı bir biçim bu izi ancak yeni bir doğrulanmış karşılaşmayla ediniyor. Aynı görüntünün yeniden çizilmesi ziyaret sayısını artırmıyor.
+
+**[İki ziyaretten sonraki ilk bakış](tests/GradedFormStudy.cs).** İki model de eşit genişlikte dört çizgisi olan aynı kareyi öğrendi. Tablo, 4.096 yapay renk paletiyle yaptığımız ikinci çalışmada bir sonraki görünümün kaç kez tanıdık geldiğini gösteriyor. Renk kaymasında kırmızı belirtilen basamak kadar artarken mavi aynı miktarda azalıyor veya tersi oluyor.
+
+| Karedeki değişim | Önceki | Renk ve konum birlikte |
+|---|---:|---:|
+| 4 basamak renk kayması | 2.129 | 4.057 |
+| 8 basamak renk kayması | 1.169 | 2.363 |
+| Bir çizginin rengini değiştirme | 414 | 363 |
+| Dört rengi de değiştirme | 7 | 0 |
+| Çizgi sırasını ters çevirme | 4.096 | 31 |
+| Sekiz sütun içinde çizgileri bir piksel kaydırma | 4.096 | 3.208 |
+| Dış hattı geniş bir dikdörtgene dönüştürme | 0 | 0 |
+
+**Sınırı nerede?** Bir piksellik kayma son çizginin bir bölümünü örttü ve ilk çizgiyi genişletti. Yeni hesap bu durumda 888 eşleşmeyi kaybetti. Bir görünümün tanıdık gelmesi, dönen bir nesnenin aynı nesne olduğunu tek başına kanıtlamıyor.
+
+[Yerel ve paylaşılan 120 üç boyutlu karşılaştırmada](tests/GradedFormChecks.cs) renk sınırını tek basamakla geçmek eski bellekte 120 görünümün tümünü ayırdı. Yeni bellekte hiçbirini ayırmadı. Ayrı hesaplarla 8.192 rengi ve kısmen örtülü yüzeylerde 6.656 konum katsayısını kontrol ettik. Girdiler yapaydı. Bu değişiklik uçuşa, dikkat seçimine ve seslenmeye müdahale etmiyor.
+
+[Afrika grisi Alex’in renk, biçim ve malzeme karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) ayrı kontroller için fikir verdi. [Tavuklarla yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/25609782/) farklı aydınlatmalarda renk ayırt etme eşikleri ölçüldü. RGB aralıkları ve konum ağırlıkları mühendislik varsayımları. Ekran morötesi ışık ölçümü sağlamıyor.
+
 ## Sesler arasındaki süre değişince
 
 İki ses uyarısı arasında on saniye var. Daha önce dokuz ya da on bir saniye arayla gelen uyarılar ne anlatabilir? Aralıklar 8 ile 32 saniye arasında değiştiğinde [önceki karşılaştırmada](#önce-hangi-sinyal-baskındı) aynı süre için **5.120 tahminin hiçbirinde** yeterli örnek yoktu. [Yeni gözlemci](src/StressOrderTransfer.cs) bunların 4.779’unda başka sürelerdeki karşılaştırmalardan yararlanabildi. Burada tekrar, iki seferde de aynı sinyalin baskın olması demek. Ses örüntüsü ya da sözcük yeniliği öne çıkabiliyor. İki farklı sözcük de tekrar sayılabilir.

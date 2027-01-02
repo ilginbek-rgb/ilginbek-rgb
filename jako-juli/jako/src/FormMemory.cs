@@ -9,7 +9,34 @@ namespace Tunek
     public sealed class LearnedForm
     {
         public VisualUnit Pattern;
+        public VisualUnit GradedPigment;
         public double Last;
+        internal FormSignal Signal {
+            get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre);}
+        }
+        internal void Learn(FormSignal observation){
+            if(Pattern==null)Pattern=new VisualUnit{Centre=observation.Raw,Visits=1};
+            else Pattern.Adjust(observation.Raw);
+            if(observation.Graded==null)return;
+            if(GradedPigment==null)GradedPigment=new VisualUnit{Centre=observation.Graded,Visits=1};
+            else GradedPigment.Adjust(observation.Graded);
+        }
+        internal bool ValidPigment(){
+            var g=GradedPigment;
+            if(g==null)return true;
+            if(g.Visits<=0||g.Visits>Pattern.Visits||g.Centre==null||g.Centre.Length!=FormSignal.Width||
+                !g.Centre.All(x=>x>=0&&x<=1.000001)||Math.Abs(g.Centre.Take(FormSignal.Bins).Sum()-1)>=1e-6)
+                return false;
+            // The pixel votes sum to one, so their centred spatial
+            // moments must cancel along each axis, also after learning.
+            for(int j=0;j<2;j++){
+                int start=FormSignal.Bins+j*FormSignal.Channels;
+                double sum=0;
+                for(int i=0;i<FormSignal.Bins;i++)sum+=g.Centre[start+i]-.5;
+                if(Math.Abs(sum)>1e-6)return false;
+            }
+            return true;
+        }
     }
 
     public sealed class FormMemory
@@ -19,7 +46,7 @@ namespace Tunek
         const int Novel=-1,Ambiguous=-2;
         sealed class Candidate
         {
-            internal double[] Appearance;
+            internal FormSignal Appearance;
             internal DateTime Sample,Delivered;
             internal double Acquired;
             internal bool External;
@@ -28,7 +55,7 @@ namespace Tunek
         }
         struct Measurement {
             internal int Match;
-            internal double[] Appearance;
+            internal FormSignal Appearance;
             internal double Acquired;
         }
         struct Neighbour
@@ -63,35 +90,30 @@ namespace Tunek
             previous.Clear();Familiar=Observed=0;checkedAt=DateTime.MinValue;
             pending.Clear();
         }
-        int Match(double[] code){
+        int Match(FormSignal code){
             int winner=Novel;
             double first=double.PositiveInfinity,second=first;
             for(int i=0;i<Patterns.Count;i++){
-                double d=Patterns[i].Pattern.Distance(code);
+                double d=Patterns[i].Signal.Distance(code);
                 if(d<first){second=first;first=d;winner=i;}
                 else second=Math.Min(second,d);
             }
             if(first>Radius)return Novel;
             return second-first>=.035?winner:Ambiguous;
         }
-        double[] AgreedMean(double[] earlier,double[] current,int match){
+        FormSignal? AgreedMean(FormSignal earlier,FormSignal current,int match){
             if(match==Ambiguous||Match(earlier)!=match)return null;
-            var mean=new double[current.Length];
-            for(int i=0;i<mean.Length;i++)mean[i]=.5*(earlier[i]+current[i]);
+            var mean=FormSignal.Average(new[]{earlier,current});
             // Two unseen surfaces can lie on opposite sides of a known
             // appearance. Do not recruit its average as a new form.
-            return Match(mean)==match?mean:null;
+            return Match(mean)==match?(FormSignal?)mean:null;
         }
-        static double[] SceneMean(IEnumerable<double[]> measurements){
-            var distinct=new List<double[]>();
+        static FormSignal SceneMean(IEnumerable<FormSignal> measurements){
+            var distinct=new List<FormSignal>();
             foreach(var code in measurements)
-                if(!distinct.Any(other=>other.SequenceEqual(code)))distinct.Add(code);
+                if(!distinct.Any(other=>other.Same(code)))distinct.Add(code);
             if(distinct.Count==1)return distinct[0];
-            var mean=new double[distinct[0].Length];
-            foreach(var code in distinct)
-                for(int i=0;i<mean.Length;i++)mean[i]+=code[i];
-            for(int i=0;i<mean.Length;i++)mean[i]/=distinct.Count;
-            return mean;
+            return FormSignal.Average(distinct);
         }
         void Recruit(List<Measurement> unseen){
             var centres=new List<LearnedForm>();
@@ -100,19 +122,21 @@ namespace Tunek
                 unseen.RemoveAt(unseen.Count-1);
                 for(int i=0;i<group.Count;i++){
                     for(int j=unseen.Count-1;j>=0;j--){
-                        if(VisualUnit.Distance(group[i].Appearance,unseen[j].Appearance)>Radius)continue;
+                        if(group[i].Appearance.Distance(unseen[j].Appearance)>Radius)continue;
                         group.Add(unseen[j]);unseen.RemoveAt(j);
                     }
                 }
                 // A resembles B and B resembles C does not establish that
                 // all three belong to one previously unseen appearance.
-                if(group.Any(a=>Match(a.Appearance)!=Novel||group.Any(b=>VisualUnit.Distance(a.Appearance,b.Appearance)>Radius)))continue;
+                if(group.Any(a=>Match(a.Appearance)!=Novel||group.Any(b=>a.Appearance.Distance(b.Appearance)>Radius)))continue;
                 var centre=SceneMean(group.Select(m=>m.Appearance));
-                if(Match(centre)==Novel)centres.Add(new LearnedForm{
-                    Pattern=new VisualUnit{Centre=centre,Visits=1},Last=group.Max(m=>m.Acquired)});
+                if(Match(centre)==Novel){
+                    var learned=new LearnedForm{Last=group.Max(m=>m.Acquired)};
+                    learned.Learn(centre);centres.Add(learned);
+                }
             }
             foreach(var centre in centres){
-                if(centres.Any(other=>other!=centre&&centre.Pattern.Distance(other.Pattern.Centre)<=Radius))continue;
+                if(centres.Any(other=>other!=centre&&centre.Signal.Distance(other.Signal)<=Radius))continue;
                 Patterns.Add(centre);
             }
         }
@@ -129,7 +153,7 @@ namespace Tunek
                     var c=earlier[j];
                     if(c.External!=surface.External||c.Stream!=surface.Stream)continue;
                     if(sameCapture?surface.Sample!=c.Sample:!CareReading.Recent(surface.Sample,c.Sample,3))continue;
-                    double distance=VisualUnit.Distance(c.Appearance,surface.Appearance);
+                    double distance=c.Appearance.Distance(surface.Appearance);
                     backward[i].Consider(j,distance);forward[j].Consider(i,distance);
                 }
             }
@@ -139,8 +163,8 @@ namespace Tunek
             }
             return links;
         }
-        bool Consistent(Candidate first,double[] code,int match){
-            return first!=null&&(first.Appearance.SequenceEqual(code)||Patterns.Count==0||
+        bool Consistent(Candidate first,FormSignal code,int match){
+            return first!=null&&(first.Appearance.Same(code)||Patterns.Count==0||
                 AgreedMean(first.Appearance,code,match)!=null);
         }
         internal void Observe(SpatialFrame frame,double now){
@@ -163,9 +187,9 @@ namespace Tunek
                 // A publisher restart interrupts a pair of capture samples.
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
-                var code=sample.Values;
+                var code=new FormSignal(sample.Values,sample.Graded);
                 double lag=(frame.At-stamp).TotalSeconds;
-                var same=surfaces.Find(c=>c.External==external&&c.Appearance.SequenceEqual(code));
+                var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Sample=stamp,Delivered=frame.At,
                     Acquired=Math.Max(0,now-lag),External=external,Stream=stream});
@@ -197,14 +221,14 @@ namespace Tunek
                 current.Add(surface);
                 if(prior==null||prior.Sample>=stamp||match==Ambiguous||
                     match>=0&&!VisualClock.By(Patterns[match].Last+25,surface.Acquired))continue;
-                var mean=prior.Appearance.SequenceEqual(code)?(double[])code.Clone():AgreedMean(prior.Appearance,code,match);
-                if(mean!=null)measurements.Add(new Measurement{Match=match,Appearance=mean,Acquired=surface.Acquired});
+                var mean=AgreedMean(prior.Appearance,code,match);
+                if(mean.HasValue)measurements.Add(new Measurement{Match=match,Appearance=mean.Value,Acquired=surface.Acquired});
             }
             // Recognition describes what was familiar on arrival. Only after
             // every surface has been read can this encounter change memory.
             foreach(var group in measurements.Where(m=>m.Match>=0).GroupBy(m=>m.Match)){
                 var winner=Patterns[group.Key];
-                winner.Pattern.Adjust(SceneMean(group.Select(m=>m.Appearance)));
+                winner.Learn(SceneMean(group.Select(m=>m.Appearance)));
                 winner.Last=group.Max(m=>m.Acquired);
             }
             if(measurements.Any(m=>m.Match==Novel))
@@ -214,7 +238,8 @@ namespace Tunek
         internal bool Valid(double now){
             return Patterns!=null&&Patterns.All(p=>p!=null&&p.Last>=0&&p.Last<=now&&p.Pattern!=null&&
                 p.Pattern.Visits>0&&p.Pattern.Visits<=10000&&p.Pattern.Centre!=null&&p.Pattern.Centre.Length==18&&
-                p.Pattern.Centre.All(x=>x>=0&&x<=1.000001)&&Math.Abs(p.Pattern.Centre.Take(10).Sum()-1)<.000001);
+                p.Pattern.Centre.All(x=>x>=0&&x<=1.000001)&&Math.Abs(p.Pattern.Centre.Take(10).Sum()-1)<.000001&&
+                p.ValidPigment());
         }
     }
 }

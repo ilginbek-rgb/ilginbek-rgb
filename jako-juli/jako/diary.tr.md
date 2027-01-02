@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dört çizginin sırası değişince
+
+Grinin tonundaki küçük bir değişiklik aynı görünümü ikiye bölebiliyordu. Dört renkli çizginin sırasını ters çevirmek ise fark edilmiyordu. [Renk ve konumu birlikte değerlendirdiğimizde](research.tr.md#bir-çizgi-öbür-tarafa-geçince) simülasyondaki 4.096 ters dizilimin yalnız 31’i tanıdık geldi. Aynı hassasiyet çizgiler kare içinde bir piksel kaydığında 888 eşleşmenin kaybolmasına yol açtı.
+
 ## 2 Ocak 2027 · İki ayak arasında üç milisaniye
 
 İkinci ayak dala biraz daha geç değdi. İlk ayağa daha fazla enerji kalır mı? [İki depo aynı güç kaynağından yararlandığında](biology.tr.md#dala-ikinci-ayak-değdiğinde) gereken iki başlangıç rezervinden büyük olanı 256 yapay temas çiftinin 130’unda azaldı, 54’ünde arttı. Aynı sinyalleri ayrı kaynaklarla işleyince fark kayboldu. Bu hesap ayakların ne zaman konacağını belirlemiyor.

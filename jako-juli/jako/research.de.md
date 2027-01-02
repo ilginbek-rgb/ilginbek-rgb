@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Ein Streifen auf der anderen Seite
+
+Eine graue Fläche wechselte auf jedem RGB-Kanal von 127 auf 128. Die [bisherige Einteilung](src/Flock.cs) ordnete damit alle Pixel einer anderen Gruppe zu. Vier Streifen in umgekehrter Reihenfolge ergaben dagegen genau dasselbe Histogramm. Im [neuen Formgedächtnis](src/FormMemory.cs) können benachbarte Farben gemeinsam einen Kanal anregen. Zu jedem Erscheinungsbild bleibt auch grob erhalten, wo seine Farben am stärksten waren.
+
+**[Was von der Fläche bleibt](src/EyeSurfaces.cs).** Sichtbare Pixel tragen zu überlappenden Helligkeits- und Farbtonkanälen bei. Der Farbkreis schließt sich bei Rot. Zwischen 16,5 und 40,5 Stufen Abstand vom kleinsten zum größten RGB-Wert geht das Gewicht allmählich von Helligkeit zu Farbton über. Der sichtbare Teil der Fläche liefert den Mittelpunkt für beide Achsen. Die [zusätzliche Spur](src/FormSignal.cs) enthält zehn mittlere Antworten und 26 räumliche Momente, je zwei pro Antwort und pro RGB-Komponente. Sie speichert keine Bilder. Das bisherige Profil bleibt lesbar. Ein gespeichertes Muster erhält die neue Spur erst nach einer weiteren bestätigten Begegnung. Das erneute Zeichnen derselben Aufnahme zählt keinen Besuch hinzu.
+
+**[Erster Blick nach zwei Besuchen](tests/GradedFormStudy.cs).** Beide Modelle lernten dasselbe Quadrat mit vier gleich breiten Streifen. Die Tabelle zählt, wie oft die nächste Ansicht in einer zweiten Reihe von 4.096 synthetischen Farbpaletten vertraut wirkte. Beim Farbstich steigt Rot um die angegebene Stufenzahl und Blau sinkt entsprechend oder umgekehrt.
+
+| Änderung am Quadrat | Bisher | Mit Farbe und Position |
+|---|---:|---:|
+| Farbstich um 4 Stufen | 2.129 | 4.057 |
+| Farbstich um 8 Stufen | 1.169 | 2.363 |
+| Einen Streifen ersetzen | 414 | 363 |
+| Alle vier Farben ersetzen | 7 | 0 |
+| Reihenfolge umkehren | 4.096 | 31 |
+| Streifen in acht Spalten um ein Pixel verschieben | 4.096 | 3.208 |
+| Umriss in ein breites Rechteck ändern | 0 | 0 |
+
+**Die Grenze.** Die Verschiebung verdeckte einen Teil des letzten Streifens und verbreiterte den ersten. Dadurch gingen 888 Treffer verloren. Eine vertraute Ansicht allein belegt die Identität eines gedrehten Objekts noch nicht.
+
+Bei [120 lokalen und geteilten 3D-Vergleichen](tests/GradedFormChecks.cs) trennte ein Sprung um eine Farbstufe über eine Grenze bisher alle 120 Ansichten. Im neuen Modell blieben alle verbunden. Weitere Prüfungen umfassten 8.192 Farben und 6.656 räumliche Koeffizienten teilweise verdeckter Flächen. Alle Eingaben waren synthetisch. Flug, Aufmerksamkeit und Lautwahl bleiben unverändert.
+
+[Alex’ Vergleiche von Farbe, Form und Material](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die getrennten Kontrollen an. [Versuche mit Hühnern](https://pubmed.ncbi.nlm.nih.gov/25609782/) maßen Farbschwellen bei unterschiedlicher Beleuchtung. RGB-Bereiche und räumliche Gewichte sind technische Annahmen. Der Bildschirm liefert keinen Messwert für ultraviolettes Licht.
+
 ## Wenn sich die Pause ändert
 
 Zwei Hörsignale liegen zehn Sekunden auseinander. Was verraten uns frühere Pausen von neun und elf Sekunden? Bei Pausen von 8 bis 32 Sekunden reichte die Datenlage im [bisherigen Vergleich](#welches-signal-vorher-stärker-war) bei **keiner von 5.120 Prognosen** für genau diesen Zeitabstand. Der [neue Beobachter](src/StressOrderTransfer.cs) konnte bei 4.779 davon andere Abstände einbeziehen. Wiederholung bedeutet, dass zweimal derselbe Signalweg überwog, entweder ein Klangmuster oder die Neuheit eines Wortes. Dabei können zwei verschiedene Wörter vorkommen.

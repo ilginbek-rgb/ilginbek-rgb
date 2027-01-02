@@ -718,6 +718,9 @@ namespace Tunek
         }
 
         static void EyeFormChecks(string dir,DateTime at){
+            GradedFormChecks(at,dir);
+            GradedFormStudy(at,886513,1024);
+            GradedFormStudy(at,399123,4096);
             FormLightStability(at);
             FormPartialCover(at);
             FormInterleavedCaptures(at);

@@ -192,20 +192,26 @@ namespace Tunek
         }
         // Normalized colour distribution, silhouette density, elongation and
         // spatial moments. It is never necessary to store the raster or the mask.
-        internal double[] Features(SpatialFrame f){
+        internal double[] Features(SpatialFrame f,out double[] graded){
+            graded=null;
             int w=x1-x0,h=y1-y0;
             if(points.Count<42||w<5||h<4||x0==0||y0==0||x1==SpatialFrame.W||y1==SpatialFrame.H)return null;
             double open=1-f.Eyes.Closure;
             if(!(open>0&&open<=1))return null;
             var code=new double[18];
+            graded=new double[FormSignal.Width];double xSum=0;
             foreach(int k in points){
                 int r=f.SurfaceChannel(k,2,open),g=f.SurfaceChannel(k,1,open),b=f.SurfaceChannel(k,0,open);
-                code[ParrotSight.PigmentBin(Color.FromArgb(r,g,b))]++;
+                var colour=Color.FromArgb(r,g,b);
+                code[ParrotSight.PigmentBin(colour)]++;
                 code[10]+=r/255.0;code[11]+=g/255.0;code[12]+=b/255.0;
                 double u=(k%SpatialFrame.W+.5-x0)/w,v=(k/SpatialFrame.W+.5-y0)/h;
+                xSum+=u;
+                FormSignal.AddColour(colour,graded,u,v);
                 code[13]+=Math.Abs(u-.5)*2;code[14]+=Math.Abs(v-.5)*2;code[15]+=v;
             }
             for(int i=0;i<16;i++)code[i]/=points.Count;
+            FormSignal.Finish(graded,code,points.Count,xSum/points.Count);
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
             return code;
         }
@@ -243,7 +249,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values;
+            internal double[] Values,Graded;
             internal bool External;
         }
         internal readonly List<Sample> Forms=new List<Sample>();
@@ -257,8 +263,9 @@ namespace Tunek
                     var sight=parts[i].Silhouette(f,i==8?f.Body:proposal.Bounds,i==8?f.MeshAt:proposal.CapturedUtc);
                     if(sight!=null){sight.MeshSample=i==8;input.Birds.Add(sight);}
                 }else if(EyeSurface.IsForm(i)){
-                    var code=parts[i].Features(f);
-                    if(code!=null)input.Forms.Add(new Sample{Values=code,External=i>=9&&i<=13});
+                    double[] graded;
+                    var code=parts[i].Features(f,out graded);
+                    if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,External=i>=9&&i<=13});
                 }
             }
             return input;

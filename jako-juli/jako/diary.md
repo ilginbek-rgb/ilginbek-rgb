@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Four stripes in reverse
+
+A tiny change in grey used to split one appearance in two. Reversing four coloured stripes could pass unnoticed. With [colour and position together](research.md#a-stripe-on-the-other-side), only 31 of 4,096 reversed patterns still looked familiar in simulation. The same sensitivity cost 888 matches when the stripes shifted by one pixel inside the square.
+
 ## 2 January 2027 · Three milliseconds between feet
 
 The second foot touched down a little later. Would that leave more energy for the first? With [two stores drawing on shared power](biology.md#when-the-second-foot-touches-down), the larger starting reserve fell in 130 of 256 simulated pairs and rose in 54. Replaying the same signals with independent supplies erased the difference. Nothing in this calculation sets when either foot lands.

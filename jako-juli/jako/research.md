@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A stripe on the other side
+
+A grey surface changed from 127 to 128 on each RGB channel. The [old colour bins](src/Flock.cs) put all its pixels in a different group. Meanwhile four stripes in reverse order produced exactly the same histogram. In the [new form memory](src/FormMemory.cs), adjacent colours can share a response. Each appearance also carries a coarse record of where its colours were strongest.
+
+**[What the surface contributes](src/EyeSurfaces.cs).** Visible pixels vote in overlapping brightness and hue channels. Hue wraps around red. The two sets blend as the spread between the highest and lowest RGB components rises from 16.5 to 40.5. We centre horizontal and vertical positions on the visible part of the patch. The [additional trace](src/FormSignal.cs) holds ten mean responses and 26 spatial moments, two for each response and each RGB component. It stores no pictures. The original profile remains usable. A saved form gains the new trace only after another qualifying encounter. Repainting one capture adds no visit.
+
+**[First look after two visits](tests/GradedFormStudy.cs).** Each model learned the same square with four equal stripes. The table counts familiar readings on the next presentation in a second set of 4,096 synthetic palettes. A colour cast adds the indicated number of levels to red and subtracts it from blue, or vice versa.
+
+| Change to the square | Original | With colour and position |
+|---|---:|---:|
+| Cast of 4 levels | 2,129 | 4,057 |
+| Cast of 8 levels | 1,169 | 2,363 |
+| Replace one stripe | 414 | 363 |
+| Replace all four colours | 7 | 0 |
+| Reverse stripe order | 4,096 | 31 |
+| Shift stripes one pixel within eight columns | 4,096 | 3,208 |
+| Change outline to a wide rectangle | 0 | 0 |
+
+**The tradeoff.** The shift hid part of the last stripe and extended the first. The new comparison lost 888 matches. A familiar appearance is evidence about a view. It cannot establish the identity of an object that has turned around.
+
+In [120 local and shared 3D comparisons](tests/GradedFormChecks.cs) a one-level step across a bin boundary split all 120 appearances in the original memory and none in the new one. Separate checks covered 8,192 colours and 6,656 spatial coefficients on partly covered surfaces. The tests used synthetic input. The change leaves flight, attention and speech selection untouched.
+
+[Alex’s comparisons of colour, shape and material](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the separate controls. [Chicken experiments](https://pubmed.ncbi.nlm.nih.gov/25609782/) measured colour thresholds under different illumination. The RGB widths and spatial weights are engineering choices. The display supplies no ultraviolet measurement.
+
 ## When the pause changes
 
 If two sound alerts arrive ten seconds apart, what can nine and eleven seconds tell us? In the [earlier comparison](#which-signal-came-before), gaps varied from 8 to 32 seconds and **none of 5,120 forecasts** had enough evidence at the exact interval. The [new observer](src/StressOrderTransfer.cs) could compare 4,779 of those forecasts using other intervals. A repeat here means that the same pathway led twice, either sound pattern or word novelty. It says nothing about whether two words were identical.
