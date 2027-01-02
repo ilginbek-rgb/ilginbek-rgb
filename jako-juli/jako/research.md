@@ -14,6 +14,26 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the same shape turns
+
+An ellipse tilts 12°. The last image alone cannot tell us whether we saw the original ellipse turn or a second one at a different angle. Can the preceding images help?
+
+[Alex compared attributes across objects](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin transferred shape labels to images with incomplete contours](https://pubmed.ncbi.nlm.nih.gov/27206312/). Both were African greys. A [study in pigeons](https://pubmed.ncbi.nlm.nih.gov/19364233/) found poorer recognition with increasing rotation in depth. Here the rotation is **in the image plane**. These studies motivate separate tests of discrimination and transfer. They supply no timing or angle thresholds for this model.
+
+[Form memory](src/FormTurn.cs) estimates angular speed from two or more nearby, elongated views directly matched to a learned form. If the next view misses only on orientation, the remaining features must still point to one candidate. A prediction must be within 2° and have less than half the error of assuming no turn. The capture times count, even if the display redraws an old frame. These are engineering choices.
+
+| [Same 991 final images](tests/FormTurnChecks.cs) | Direct matches | Additional tentative turns |
+|---|---:|---:|
+| Halfway angle, then another 200 ms | 480 | 329 |
+| Same images, last interval 150 ms | 480 | 230 |
+| Same images, last interval 60 ms | 480 | 0 |
+| First step reversed, 200 ms | 480 | 0 |
+| First image repeated, 200 ms | 480 | 0 |
+
+We reused the [earlier ellipses](tests/FormAxisChecks.cs) with one orientation in memory and 7–15° total rotation. The first interval was 200 ms. Four halfway views fell below the extraction criteria and stayed in the denominator. The 150 ms case shows that a moderate speed change can still fit the tolerance. A substitution with the same visible sequence would also pass.
+
+The [panel](src/CareReading.cs) reports the possibility separately for the current capture. It cannot seed another prediction, train the stored form or direct the bird. A check compared the saved memory before and after the probe. All results came from synthetic inputs.
+
 ## Eight seconds or twenty-four
 
 Suppose two internal auditory alerts are eight seconds apart. Would the same alerts 24 seconds apart predict a different change in simulated stress? The [earlier comparison](src/StressOrder.cs) asked whether the **order** of two signals mattered at a fixed interval. It could miss a pattern shared by repeats and switches.

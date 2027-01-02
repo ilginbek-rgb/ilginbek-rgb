@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki kare arasında bir dönüş
+
+[Aynı 991 son karede](research.tr.md#aynı-şekil-döndüğünde) her karşılaştırmada 480 doğrudan eşleşme çıktı. Hız sabitken önceki görüntüler 329 ek olası dönüşe işaret etti. İlk adım ters yöndeyken bu sayı sıfıra indi. Ölçümler ayrı kopyada yapıldı. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Parmağın altındaki kabuk
 
 Dal temas anında durmuş olsa bile parmağın altına kabuğun başka bir bölgesi gelebiliyor. [96 yapay yaklaşmanın 11’inde](biology.tr.md#dalın-dönüşü-durduğunda) ilk kayma aynı kalırken duyusal puanın işareti bütün ölçümlerde tersine döndü. Canlı oturuma veya kavrayışa dokunmadık.

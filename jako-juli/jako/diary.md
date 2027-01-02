@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A turn between frames
+
+The [same 991 final images](research.md#when-the-same-shape-turns) produced 480 direct matches in every comparison. The earlier views suggested a further 329 possible turns at a steady speed. Reversing the first step left none. These are offline measurements. The live session stayed untouched.
+
 ## 2 January 2027 · The moving bark
 
 A branch can stop turning by the time a foot lands yet put different bark under the toe. In [11 of 96 simulated approaches](biology.md#when-the-branch-stops-turning), the sensory score consistently reversed while the initial slide stayed the same. We left the running session and grip untouched.

@@ -238,6 +238,7 @@ namespace Tunek
                 var columns=FormGap.Between(f,group,first,1,SpatialFrame.W,w,h,points.Count);
                 var rows=FormGap.Between(f,group,first,SpatialFrame.W,1,h,w,points.Count);
                 sample.Axis=local.Axis.Read();
+                sample.Area=new FormFootprint{X=x0+w*xSum/points.Count,Y=y0+h*code[15],Pixels=points.Count};
                 var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,
                     offsets.Outline,offsets.CrossBands,offsets.Detail,sample.Axis);
                 sample.ExtendedGap=null;
@@ -289,6 +290,7 @@ namespace Tunek
             internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands,Detail,Axis;
             internal FormSignal? AcrossGap,ExtendedGap,AcrossColumns,AcrossRows;
             internal FormOffsets Offsets;
+            internal FormFootprint Area;
             internal bool External;
         }
         internal readonly List<Sample> Forms=new List<Sample>();

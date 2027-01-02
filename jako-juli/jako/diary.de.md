@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Drehung zwischen zwei Bildern
+
+[Dieselben 991 Schlussbilder](research.de.md#wenn-sich-dieselbe-form-dreht) ergaben in jedem Vergleich 480 direkte Treffer. Bei gleichmäßigem Tempo deuteten die vorherigen Bilder auf 329 weitere mögliche Drehungen hin. Nach einem ersten Schritt in Gegenrichtung blieb keine übrig. Wir prüften das Modell getrennt von der laufenden Sitzung.
+
 ## 2. Januar 2027 · Bewegte Rinde
 
 Ein Ast kann beim Aufsetzen schon wieder stillstehen und doch ein anderes Stück Rinde unter die Zehe bringen. Bei [11 von 96 simulierten Anflügen](biology.de.md#wenn-der-ast-aufhört-sich-zu-drehen) kehrte sich das Signal durchgehend um, obwohl die Zehe anfangs gleich glitt. Die laufende Sitzung und der Griff blieben unverändert.

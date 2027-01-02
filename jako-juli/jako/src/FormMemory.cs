@@ -87,7 +87,7 @@ namespace Tunek
         }
     }
 
-    public sealed class FormMemory
+    public sealed partial class FormMemory
     {
         public List<LearnedForm> Patterns=new List<LearnedForm>();
         const double Radius=.255;
@@ -99,7 +99,9 @@ namespace Tunek
             internal double Acquired;
             internal bool External;
             internal string Stream;
-            internal int Match,Copies=1;
+            internal int Match,Copies=1,TurnIndex;
+            internal FormFootprint Area;
+            internal bool Covered;
         }
         struct Measurement {
             internal int Match;
@@ -138,6 +140,7 @@ namespace Tunek
         internal int Observed {get;private set;}
         internal void Break(){
             previous.Clear();Familiar=Observed=Shifted=PossibleBehind=0;checkedAt=DateTime.MinValue;
+            turns.Clear();PossibleTurn=0;
             pending.Clear();
         }
         int Match(FormSignal code){
@@ -301,14 +304,17 @@ namespace Tunek
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;
+                bool covered=sample.AcrossGap.HasValue||sample.ExtendedGap.HasValue||
+                    sample.AcrossColumns.HasValue||sample.AcrossRows.HasValue;
                 if(match==Novel){
-                    if(PossibleShift(code,sample.Offsets))Shifted++;
+                    if(PossibleShift(code,sample.Offsets)){Shifted++;covered=true;}
                     else if(PossibleCover(sample))PossibleBehind++;
                 }
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Match=match,Sample=stamp,Delivered=frame.At,
-                    Acquired=Math.Max(0,now-lag),External=external,Stream=stream});
+                    Acquired=Math.Max(0,now-lag),External=external,Stream=stream,Area=sample.Area,Covered=covered});
             }
+            ReadTurns(surfaces,lastRoom,lastMesh);
             var pairs=Associate(previous,surfaces,false);
             var held=Associate(pending,surfaces,true);
             pending.Clear();

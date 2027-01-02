@@ -14,6 +14,26 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı şekil döndüğünde
+
+Bir elips 12° eğildi. Son kareye bakarak ilk elipsin döndüğünü mü, yoksa farklı açıda duran ikinci bir elips gördüğümüzü mü söyleyebiliriz? Önceki kareler ne kadar yardımcı olur?
+
+Afrika grilerinden [Alex nesnelerin özelliklerini karşılaştırdı](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin öğrendiği şekil adlarını eksik konturlu görüntülere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/27206312/). [Güvercinlerle yapılan bir çalışmada](https://pubmed.ncbi.nlm.nih.gov/19364233/) nesne derinlik yönünde döndükçe tanıma başarısı düştü. Buradaki dönüş **görüntü düzleminde**. Bu araştırmalar ayırt etme ve yeni görünümlere aktarımı ayrı ölçme fikrine dayanak sağlıyor. Modelin açı ve zaman eşiklerini biz belirledik.
+
+[Şekil belleği](src/FormTurn.cs) birbirine yakın konumlarda doğrudan tanıdığı en az iki uzun ve dar görünümden açısal hızı tahmin ediyor. Bir sonraki görünüm yalnızca yönü yüzünden eşleşmezse diğer özelliklerin hâlâ tek adayı göstermesi gerekiyor. Tahminin hatası en fazla 2° olmalı ve şekli sabit varsaymanın yol açtığı hatanın yarısından küçük kalmalı. Ekran aynı kareyi tekrar çizse bile hesapta ilk ölçüm zamanı geçerli.
+
+| [Aynı 991 son kare](tests/FormTurnChecks.cs) | Doğrudan tanınan | Ek olası dönüş |
+|---|---:|---:|
+| Açının yarısı, ardından 200 ms | 480 | 329 |
+| Aynı görüntüler, son aralık 150 ms | 480 | 230 |
+| Aynı görüntüler, son aralık 60 ms | 480 | 0 |
+| İlk adım ters yönde, 200 ms | 480 | 0 |
+| İlk kare tekrarlandı, 200 ms | 480 | 0 |
+
+[Önceki elipslerin](tests/FormAxisChecks.cs) her biri için bellekte tek yön vardı. Toplam dönüş 7–15°, ilk aralık 200 ms idi. Dört ara görünüm ölçüm koşullarını karşılamasa da toplamda kaldı. Son aralığın 150 ms olması, hız biraz değiştiğinde de tahminin bazen kabul edildiğini gösteriyor. Aynı görüntü dizisini veren bir nesne değişimini bu yöntem ayıramaz.
+
+[Panel](src/CareReading.cs) olasılığı o anki ölçüm için ayrı gösteriyor. Olasılık yeni bir tahmine dayanak oluşturmuyor, kayıtlı şekli değiştirmiyor ve hareketi yönlendirmiyor. Bir kontrolde sorgu öncesi ve sonrası kayıtlı belleği karşılaştırdık. Tüm sonuçlar yapay girdilerden geldi.
+
 ## Sekiz saniye mi yirmi dört saniye mi
 
 İşitme devresinde iki sinyal sekiz saniye arayla geldi. Aynı sinyaller 24 saniye arayla gelse model stresin farklı değişeceğini öngörebilir mi? [Önceki hesap](src/StressOrder.cs) süreyi sabit tutup **sıranın** bilgi taşıyıp taşımadığına bakıyordu. Tekrarda da değişimde de görülen bir örüntüyü kaçırabiliyordu.

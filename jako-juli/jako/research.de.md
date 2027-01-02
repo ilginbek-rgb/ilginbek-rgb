@@ -14,6 +14,26 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich dieselbe Form dreht
+
+Eine Ellipse kippt um 12°. Am letzten Bild allein lässt sich kaum erkennen, ob sich die erste Ellipse gedreht hat oder ob jetzt eine zweite, anders geneigte zu sehen ist. Was verraten die Bilder davor?
+
+[Alex verglich Merkmale von Gegenständen](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Griffin übertrug Formbezeichnungen auf Bilder mit unvollständigen Konturen](https://pubmed.ncbi.nlm.nih.gov/27206312/). Beide waren Graupapageien. In einer [Studie an Tauben](https://pubmed.ncbi.nlm.nih.gov/19364233/) sank die Erkennungsleistung mit zunehmender Drehung in die Tiefe. Hier dreht sich die Form **in der Bildebene**. Die Arbeiten regen dazu an, Unterscheidung und Übertragung getrennt zu prüfen. Aus ihnen stammen keine Zeit- oder Winkelgrenzen des Modells.
+
+Das [Formgedächtnis](src/FormTurn.cs) schätzt die Winkelgeschwindigkeit aus mindestens zwei benachbarten, länglichen Ansichten, die direkt zu einer gelernten Form passen. Weicht die nächste Ansicht nur in der Ausrichtung ab, müssen die übrigen Merkmale weiterhin genau einen Kandidaten ergeben. Der Vorhersagefehler darf höchstens 2° betragen und muss kleiner als die Hälfte des Fehlers bei angenommener Ruhe sein. Maßgeblich sind die Aufnahmezeiten, auch wenn ein altes Bild erneut erscheint. Das sind technische Festlegungen.
+
+| [Dieselben 991 Schlussbilder](tests/FormTurnChecks.cs) | Direkt erkannt | Zusätzlich mögliche Drehungen |
+|---|---:|---:|
+| Halber Winkel, dann weitere 200 ms | 480 | 329 |
+| Gleiche Bilder, letzter Abstand 150 ms | 480 | 230 |
+| Gleiche Bilder, letzter Abstand 60 ms | 480 | 0 |
+| Erster Schritt in Gegenrichtung, 200 ms | 480 | 0 |
+| Erstes Bild wiederholt, 200 ms | 480 | 0 |
+
+Bei den [Ellipsen aus dem früheren Versuch](tests/FormAxisChecks.cs) war jeweils eine Ausrichtung gespeichert. Die Gesamtdrehung betrug 7–15°, der erste Abstand 200 ms. Vier Zwischenbilder erfüllten die Messkriterien nicht und blieben in der Gesamtzahl. Bei 150 ms lag ein mäßiger Geschwindigkeitswechsel oft noch innerhalb der Toleranz. Ein Austausch mit identischer Bildfolge bliebe ebenfalls unentdeckt.
+
+Die [Anzeige](src/CareReading.cs) führt die Vermutung für die aktuelle Aufnahme getrennt auf. Sie liefert keine Grundlage für weitere Vorhersagen, verändert die gespeicherte Form nicht und steuert keine Handlung. Ein Vergleich prüfte den gespeicherten Zustand vor und nach der Abfrage. Alle Eingaben waren synthetisch.
+
 ## Acht oder vierundzwanzig Sekunden
 
 Zwischen zwei internen Hörsignalen liegen acht Sekunden. Würden dieselben Signale im Abstand von 24 Sekunden eine andere Änderung des simulierten Stresses erwarten lassen? Der [bisherige Vergleich](src/StressOrder.cs) prüfte die **Reihenfolge** bei gleichem Abstand. Ein Muster, das für Wiederholungen und Wechsel gleichermaßen gilt, konnte ihm entgehen.
