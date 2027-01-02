@@ -9,6 +9,7 @@ namespace Tunek
     {
         const int Pads=PlantarAfferents.Pads;
         const double Step=PlantarAfferents.Step;
+        static readonly double ToDrive=12/(1-Math.Exp(-Step/PlantarAfferents.MembraneSeconds));
         internal static double Depth(Point3D mid,int segment){
             if(!SensoryTrace.Finite(mid.X+mid.Y+mid.Z))return double.NaN;
             double radius=segment==0?FootPose.DigitRadius:segment==1?FootPose.MiddleRadius:FootPose.EndRadius;
@@ -25,17 +26,22 @@ namespace Tunek
             return overlap<=1e-14?0:overlap;
         }
         struct Ending {
-            double tissue,reference;
+            double tissue,reference,dose;
+            bool integrate;
             internal double Held;
             internal StretchChannel Path;
-            internal void Start(double level){tissue=reference=level;}
+            internal void Start(double level,bool integrated){tissue=reference=level;integrate=integrated;}
             internal void Deform(PlantarAfferents.TissueStep slice){
+                if(integrate)dose=slice.Positive(Held,tissue,reference,dose);
                 slice.Apply(Held,ref tissue,ref reference);
             }
             internal bool Advance(long tick,PlantarAfferents.TissueStep slice,ref Traffic counts){
                 long sent=Path.Sent,received=Path.Received,relayed=Path.Relayed;
                 Deform(slice);
-                counts.Release+=Path.Advance(12*(tissue-reference),tick);
+                // StepCurrent applies the leak once, so supply the
+                // equivalent constant drive for the completed tick.
+                counts.Release+=Path.Advance(integrate?ToDrive*dose:12*(tissue-reference),tick);
+                dose=0;
                 counts.Sent+=(byte)(Path.Sent-sent);
                 counts.Arrived+=(byte)(Path.Received-received);
                 counts.Relayed+=(byte)(Path.Relayed-relayed);
@@ -100,6 +106,12 @@ namespace Tunek
         Ending[] clear;
         readonly bool activityDependent;
         readonly RelayThreshold threshold;
+        // Historical comparisons use the end-of-tick approximation.
+        // The installed observer integrates the whole stimulus. A stream
+        // cannot change its integration rule halfway through a contact.
+        readonly bool integrated;
+        internal static PadOnset Integrated(bool active=false){return new PadOnset(active,true);}
+        PadOnset(bool active,bool integrate):this(active){integrated=integrate;}
         internal PadOnset():this(false){}
         internal PadOnset(bool activityDependent){this.activityDependent=activityDependent;}
         internal PadOnset(bool activityDependent,RelayThreshold threshold):this(activityDependent){
@@ -215,7 +227,7 @@ namespace Tunek
             // A same-time correction replaces the observation and the
             // next held drive. It cannot change the completed intervals.
             for(int i=0;i<Pads;i++){
-                if(now==origin)ends[i].Start(input[i]);
+                if(now==origin)ends[i].Start(input[i],integrated);
                 ends[i].Held=input[i];
             }
             current=prior;

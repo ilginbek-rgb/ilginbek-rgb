@@ -22,11 +22,39 @@ namespace Tunek
         // Adjacent slices at a constant depth compose to one longer slice.
         internal struct TissueStep {
             readonly double skin,adapt,carry;
+            readonly double time,leak,fastGain,slowGain;
+            const double Scale=ReferenceTime/(ReferenceTime-TissueTime);
+            // Convolution with the membrane leak over this slice. Keep
+            // both gains even when the slice ends between two ticks.
             internal TissueStep(double seconds){
                 if(!(seconds>0&&seconds<=Step))throw new ArgumentOutOfRangeException("seconds");
-                skin=1-Math.Exp(-seconds/TissueTime);
-                adapt=1-Math.Exp(-seconds/ReferenceTime);
+                time=seconds;
+                double fast=Math.Exp(-seconds/TissueTime),slow=Math.Exp(-seconds/ReferenceTime);
+                skin=1-fast;
+                adapt=1-slow;
                 carry=TissueTime/(ReferenceTime-TissueTime)*(skin-adapt);
+                leak=Math.Exp(-seconds/MembraneSeconds);
+                fastGain=TissueTime/(TissueTime-MembraneSeconds)*(fast-leak);
+                slowGain=ReferenceTime/(ReferenceTime-MembraneSeconds)*(slow-leak);
+            }
+            // For a held depth, strain minus reference is the sum of two
+            // decaying exponentials. Its sign can change at most once.
+            // Rectify before integration, including the early positive
+            // part when the difference crosses zero during unloading.
+            internal double Positive(double level,double tissue,double baseline,double prefix){
+                double first=tissue-baseline,a=Scale*(tissue-level);
+                double last=first*(1-adapt)+a*(adapt-skin);
+                double total=first*slowGain+a*(fastGain-slowGain);
+                if(first*last<0){
+                    double zero=Math.Log(a/(a-first))/(1/TissueTime-1/ReferenceTime);
+                    if(zero>0&&zero<time){
+                        var head=new TissueStep(zero);
+                        double early=(first*head.slowGain+a*(head.fastGain-head.slowGain))*
+                            Math.Exp((zero-time)/MembraneSeconds);
+                        total=first>0?early:total-early;
+                    }
+                }
+                return leak*prefix+Math.Max(0,total);
             }
             internal void Apply(double level,ref double tissue,ref double baseline,bool coupled=true){
                 double before=tissue;

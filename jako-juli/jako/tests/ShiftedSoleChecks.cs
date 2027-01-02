@@ -196,7 +196,8 @@ namespace Tunek
             var rail=scene.BranchProfile().Select(p=>anchor+(p-origin)*scale).ToArray();
             room.SetRail(rail,null);
             var seed=b.Seed;var decision=b.Mind.Intention;
-            var replay=new PadOnset();var pads=b.Attention.PadTouch;
+            var replay=PadOnset.Integrated();var pads=b.Attention.PadTouch;
+            var endpoint=new PadOnset();
             for(int frame=0;frame<14;frame++){
                 At(b,100+frame*.025);
                 int extent=frame<5?38:frame<8?62:78;
@@ -233,6 +234,7 @@ namespace Tunek
                     }
                 }
                 replay.Observe(now,depth,null);
+                endpoint.Observe(now,depth,null);
                 for(int i=0;i<24;i++){
                     var p=pads.Read(i);var q=replay.Read(i);
                     if(p.Sent!=q.Sent||p.Received!=q.Received||p.Relayed!=q.Relayed||p.Last!=q.Last||
@@ -251,7 +253,7 @@ namespace Tunek
                     b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=Act.Dinleniyor||b.Target!=Place.Tunek)
                     throw new Exception("Unstable support or inferred pressure after a second contact");
             }
-            ShiftSkinBalance(b,scale,articulated);
+            ShiftSkinBalance(b,scale,articulated,endpoint);
             scene.ComposeLocal(new Vector());scene.SenseFeathers(b);
             var stale=scene.ReadEyes();
             if(pads.UnweighedAt(b.ObservationTime).HasValue||pads.ElapsedMs!=0||stale.LeftPalm.HasValue||stale.RightPalm.HasValue)
@@ -262,7 +264,7 @@ namespace Tunek
                 (articulated?"esnek":"kontrol")+" × "+scale);
         }
 
-        static void ShiftSkinBalance(Bird b,int scale,bool articulated){
+        static void ShiftSkinBalance(Bird b,int scale,bool articulated,PadOnset endpoint){
             double now=b.ObservationTime;
             var pads=b.Attention.PadTouch;var hocks=b.Attention.Hocks;
             var skin=SkinBill(pads,now);
@@ -281,10 +283,16 @@ namespace Tunek
             Console.WriteLine("    Fitted skin x{0} bend {1} {2}/{3}/{4} combined {5}/{6}/{7} input {8:R} stored {9:R} water {10:R}",
                 scale,articulated,totals.Emissions,totals.Arrivals,totals.Relays,all.Signals.Emissions,
                 all.Signals.Arrivals,all.Signals.Relays,cost,all.Body.StoredJ,all.Body.WaterChangeMg);
-            if(totals.Emissions!=(articulated?4:scale==1?125:124)||totals.Arrivals!=totals.Emissions||
-                totals.Relays!=(articulated?0:scale==1?21:20)||all.Signals.Emissions!=(articulated?156:scale==1?248:256)||
-                all.Signals.Arrivals!=(articulated?156:scale==1?248:254)||all.Signals.Relays!=(articulated?20:scale==1?32:33)||
-                !NearToe(cost,(articulated?478:scale==1?760:780.5)/750))
+            // At double scale on the rigid control a single extra
+            // emission and arrival contribute 0.003 J/kg before refill.
+            int extra=!articulated&&scale==2?1:0;
+            var old=SkinBill(endpoint,now,40,hocks[0],hocks[1]);
+            if(old.Signals.Emissions+extra!=all.Signals.Emissions||old.Signals.Arrivals+extra!=all.Signals.Arrivals||
+                old.Signals.Relays!=all.Signals.Relays||!NearToe(SkinClosure(old)+extra*.003/.75,cost)||
+                totals.Emissions!=(articulated?4:125)||totals.Arrivals!=totals.Emissions||
+                totals.Relays!=(articulated?0:scale==1?21:20)||all.Signals.Emissions!=(articulated?156:scale==1?248:257)||
+                all.Signals.Arrivals!=(articulated?156:scale==1?248:255)||all.Signals.Relays!=(articulated?20:scale==1?32:33)||
+                !NearToe(cost,(articulated?478:scale==1?760:783.5)/750))
                 throw new Exception("Unexpected sensory cost of displaced contact");
         }
 

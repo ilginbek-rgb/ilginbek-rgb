@@ -202,12 +202,12 @@ namespace Tunek
             trace.Observe(150,x);trace.Finish();
             return trace;
         }
-        static void ExposureContinuations(){
+        static void ExposureContinuations(bool integrate=false){
             var random=new Random(27517);
             long residual=0,relayed=0;
             foreach(bool activity in new[]{true,false})for(int run=0;run<32;run++){
-                var p=new PadOnset(activity);
-                var left=new PadControl(activity);var right=new PadControl(activity);
+                var p=integrate?PadOnset.Integrated(activity):new PadOnset(activity);
+                var left=new PadControl(activity,integrate);var right=new PadControl(activity,integrate);
                 var blank=new double[24];var x=new double[24];var history=new double[24];
                 for(int pad=0;pad<24;pad++){
                     x[pad]=random.NextDouble();history[pad]=random.NextDouble();
@@ -236,7 +236,8 @@ namespace Tunek
                 residual+=left.ClearRelays+right.ClearRelays;
                 relayed+=left.Relays+right.Relays;
             }
-            Check(residual>0&&relayed>0,"Kesirli temas sırasında iki ayakta da önceki yükün izi kesintisiz karşılaştırmayla uyuşuyor");
+            Check(residual>0&&relayed>0,(integrate?"Zaman boyunca hesaplanan akım":"Adım sonu akımı")+
+                " · iki ayakta da önceki yükün izi kesintisiz karşılaştırmayla uyuşuyor");
         }
         static void ExposureChecks(){
             Check(FirstExposure(10)==14&&FirstExposure(10.99)==15,

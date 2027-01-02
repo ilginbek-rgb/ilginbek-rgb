@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Das erste Signal vor der gemessenen Last
+
+**Wann feuerte die Relaiszelle?** Bei [20 simulierten Landungen](tests/PadDoseStudy.cs) verfolgten wir jeden Fuß von der ersten beobachteten Überlappung mit dem Ast bis zur ersten gemessenen Last. Bei 15 von 40 Füßen blieb das Relais in beiden Rechnungen still. Bei den übrigen 25 registrierten beide einen Impuls. Bei zehn Füßen blieb der erste Impuls im selben Zeitschritt, bei **15 kam er eine Millisekunde später**. Die Landeposen und Druckwerte blieben gleich. Der Kontakt kann zwischen zwei Beobachtungen begonnen haben.
+
+**Innerhalb eines Zeitschritts.** Früher galt im [Hautmodell](src/PadOnset.cs) der letzte Stromwert für die ganze Millisekunde. Jetzt integriert der [Schaltkreis](src/Cognition.cs) den positiven Strom während der Verformung. Bei einem späten Anstieg bleibt weniger Zeit, die Membran aufzuladen. Auch ein kurzer Strom trägt bei, wenn er am Ende schon abgeklungen ist. Die Schwellenprüfung erfolgt weiterhin einmal pro Millisekunde.
+
+Für eine konstante Eindrücktiefe *h* seien *s* die anfängliche Verformung, *r* ihr gleitender Referenzwert und *a* = 1,25(*s* − *h*). Nach *t* Millisekunden beträgt die Differenz *a* exp(−*t*/12) + (*s* − *r* − *a*) exp(−*t*/60). Die [Berechnung](src/PlantarAfferents.cs) teilt das Intervall am Vorzeichenwechsel und berücksichtigt, wie weit frühere Beiträge mit einer Zeitkonstante von 10 ms abklingen. Bei 4.096 Teilintervallen wich die normierte Ladung um weniger als 4 × 10⁻¹² von einer unabhängigen [Runge-Kutta-Rechnung](tests/PadDoseChecks.cs) ab.
+
+**Ein bewegter Ast im separaten Modell.** Nach derselben Prognose erreichten zwei Bewegungen bei 100 ms den Berührpunkt. Eine war dabei fünfmal so schnell wie die andere. Wir kombinierten zehn Bewegungsdauern mit zwanzig Tiefen. Während der Bewegung traf jede Millisekunde ein Messwert mit der angegebenen Verzögerung ein. Bei 200,25 ms wurde der Ast in beiden Fällen entfernt. Jede Zeile umfasst 400 Verläufe von je 250 ms. Die Zahlen zeigen erst den Endwertansatz, dann die Integration.
+
+| Verzögerung | Sensorische Impulse | Relaisimpulse | Verläufe mit anderer zeitlicher Folge oder Anzahl am Relais | Verläufe mit anderer Anzahl am Relais |
+|---|---:|---:|---:|---:|
+| 0 ms | 10.252 → 10.248 | 2.165 → 2.167 | 275 | 38 |
+| 0,75 ms | 10.196 → 10.194 | 2.161 → 2.167 | 280 | 26 |
+
+**Energie, Wärme und Wasser.** In der ersten Zeile stieg der geschätzte Energiebedarf für das Auffüllen der Reserven in 155 Fällen und sank in 138. Bei den 20 vollständigen Flügen sank er jedes Mal, im Mittel um 0,00830 J/kg. Nach zwei Sekunden war die gespeicherte Wärme im Mittel um 0,00622 J/kg geringer und die Wasserbilanz um 0,00000207 mg/kg höher. Jede [Bilanz](tests/SkinSeriesChecks.cs) enthält ein Hautmodell und dieselben beiden Gelenksignale. Der Energiebedarf umfasst noch ausstehende Kosten. Wärme und Wasser beziehen sich auf das Beobachtungsende. Bewegung und Reserven bleiben unverändert.
+
+[Alex übertrug Größenvergleiche auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das regte die Prüfung mit einer zweiten Geometrie an. Zum Gewebe gibt es [Messungen am Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/). [Rosenköpfchen auf pendelnden Stangen](https://pubmed.ncbi.nlm.nih.gov/40260591/), [Energie an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen getrennte Fragen. Zeitkonstanten, Schwellen und Kosten sind Modellannahmen. Für diese Signale im Fuß eines Graupapageis fehlen uns Messwerte.
+
 ## Eine Millisekunde in der Mitte des Griffs
 
 Vier Impulse verschieben sich um eine Millisekunde. Einer überschreitet die Grenze zwischen den beiden 125-ms-Hälften des bisherigen [Beobachters](src/GripRelay.cs). In einer kontrollierten Rechnung änderte sich der vorhergesagte Druckanteil einer Zehengruppe um **3,998 Prozentpunkte**. Mit der neuen Zeitauswertung waren es **0,091 Punkte**. Das betrifft die Prognose.

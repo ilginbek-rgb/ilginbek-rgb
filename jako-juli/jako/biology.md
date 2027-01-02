@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## The first signal before measured load
+
+**When did the relay fire?** Across [20 simulated landings](tests/PadDoseStudy.cs), we followed each foot from the first observed overlap with the branch through the first measured load. Of 40 feet, 15 produced no relay impulse in that interval under either calculation. Both calculations registered an impulse for the other 25. The first impulse stayed on the same tick for ten feet and came **one millisecond later for 15** with the revised calculation. The landing poses and pressure readings were identical. Contact could have started between observations.
+
+**Inside a tick.** The [skin observer](src/PadOnset.cs) used to apply the final current to the entire millisecond. Now the [installed circuit](src/Cognition.cs) integrates positive current as the pad deforms. A late change has less time to charge a membrane. A short positive current can contribute even if it is gone at the next tick. Threshold checks still occur once per millisecond.
+
+For a held indentation *h*, let *s* be the initial strain, *r* its adapting reference and *a* = 1.25(*s* − *h*). After *t* milliseconds the difference equals *a* exp(−*t*/12) + (*s* − *r* − *a*) exp(−*t*/60). The [integrator](src/PlantarAfferents.cs) splits at a sign change and weights earlier current by how much of its contribution remains after decay with a 10 ms time constant. An independent [Runge–Kutta calculation](tests/PadDoseChecks.cs) agreed within 4 × 10⁻¹² in normalized charge across 4,096 partial intervals.
+
+**A separate moving branch.** After a common forecast, two approaches reached the tangent at 100 ms with a fivefold difference in speed. We paired ten durations with twenty depths. Readings arrived every millisecond during motion, with the indicated delay. Both conditions withdrew the branch at 200.25 ms. Each row covers 400 traces of 250 ms. Counts show the endpoint calculation first and the integrated calculation second.
+
+| Delay | Sensory impulses | Relay impulses | Traces with different relay timing or count | Traces with different relay count |
+|---|---:|---:|---:|---:|
+| 0 ms | 10,252 → 10,248 | 2,165 → 2,167 | 275 | 38 |
+| 0.75 ms | 10,196 → 10,194 | 2,161 → 2,167 | 280 | 26 |
+
+**Energy, heat and water.** In the first row the estimated input to replenish reserves rose in 155 traces and fell in 138. In the 20 full flights it fell each time, on average by 0.00830 J/kg. At two seconds, mean stored heat was 0.00622 J/kg lower and mean water balance 0.00000207 mg/kg higher. Each [account](tests/SkinSeriesChecks.cs) includes one skin model and the same two joint signals. Replenishment includes outstanding costs. Heat and water refer to the end of observation. The comparison leaves reserves and movement untouched.
+
+[Alex’s transfer of size relations](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the check on a second geometry. The tissue comparison draws on [duck bill recordings](https://pubmed.ncbi.nlm.nih.gov/36607222/). [Lovebirds on moving perches](https://pubmed.ncbi.nlm.nih.gov/40260591/), [synaptic energy measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) inform separate questions. The time constants, thresholds and costs are model assumptions. We have no African grey measurements for these foot signals.
+
 ## A millisecond at the middle of a grip
 
 Four pulses move one millisecond later. One crosses the boundary between the two 125 ms halves used by the earlier [grip observer](src/GripRelay.cs). In a controlled replay the predicted share carried by one group of toes moved by **3.998 percentage points**. With the new timing estimate the same shift moved it by **0.091 points**. These changes concern the predicted distribution.

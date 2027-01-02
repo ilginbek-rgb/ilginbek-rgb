@@ -142,6 +142,7 @@ namespace Tunek
             int weightedShortfall=0,higherReserve=0,lowerReserve=0,lowerBoth=0;
             double weightedMax=0;
             var tails=new SkinTailStudy();
+            var membrane=new PadDoseStudy();
             var regularReturns=new AngularReturns();var sparseReturns=new AngularReturns();
             var sites=(Place[])Enum.GetValues(typeof(Place));
             foreach(var from in sites)foreach(var to in sites)if(from!=to){
@@ -149,11 +150,16 @@ namespace Tunek
                 b.Station=from;b.Target=to;b.Duration=2;b.Elapsed=0;b.Time=start;b.Fraction=0;
                 b.Action=Act.Ucuyor;b.Mind.Travel.Motor.Launch(b);
                 var seed=b.Seed;var decision=b.Mind.Intention;
-                var route=new SkinRoute(b.Attention.PadTouch,b.Attention.Hocks);
+                // Keep the older terminal, delay and energy studies on
+                // their common endpoint input. Compare it with the installed
+                // membrane on exactly the same geometry and joint readings.
+                membrane.Start(b.Attention.PadTouch,b.Attention.Hocks);
+                var route=new SkinRoute(membrane.Endpoint,b.Attention.Hocks);
                 var shares=new double[81];
                 for(int i=0;i<=80;i++){
                     PoseAt(b,i/80.0);b.Time+=3*n;
                     scene.Pose(b);scene.SenseFeathers(b);
+                    membrane.Measure(i,b.ObservationTime,b.Attention.Soles);
                     route.Measure(i,b.ObservationTime,tails);
                     if(i==72){
                         long count=SkinFlightBill(b);
@@ -198,6 +204,7 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             tails.Report();
+            membrane.Report();
             regularReturns.Report(25);sparseReturns.Report(100);
             for(int i=0;i<totals.Length;i++)totals[i].Landing.Report(PadStrides[i]);
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);

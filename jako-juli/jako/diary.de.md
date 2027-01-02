@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Was eine Zehe zwischen zwei Bildern spürt
+
+Ein kurzer Strom kann vor der nächsten Messung abklingen. Das [Hautmodell](biology.de.md#das-erste-signal-vor-der-gemessenen-last) berücksichtigt seinen Beitrag zur Ladung der Membran. Bei 20 simulierten Landungen kam der erste Relaisimpuls bei 15 von 40 Füßen eine Millisekunde später. Posen und gemessene Lasten blieben gleich. Die genauere Rechnung verändert die Flugbahn nicht.
+
 ## 2. Januar 2027 · Zwei Wege zur Null
 
 Alles blieb gleich. Oder die Ermüdung sank so stark, wie die Belastung stieg. Beide Fälle können denselben Nettowert ergeben. Ein [neuer Beobachter](research.de.md#wenn-sich-entlastung-und-belastung-ausgleichen) erfasst die Änderungen getrennt und lernt, wie viel sich beim nächsten Mal ausgleichen könnte. Bei einer simulierten Umkehr verschlechterte der Reiz zunächst die Prognose. Das Fenster zeigt die Unterschiede, ohne Stimmung oder Handlungen zu steuern.

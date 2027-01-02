@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yük ölçümünden önceki ilk sinyal
+
+**Aktarma hücresi ne zaman ateşledi?** [20 yapay inişte](tests/PadDoseStudy.cs) her ayağı, yastıkla dalın ilk kez örtüştüğü gözlemden ilk yük ölçümüne kadar izledik. 40 ayağın 15’inde iki hesapta da bu aralıkta aktarma atımı yoktu. Diğer 25 ayakta iki hesap da atım verdi. İlk atım on ayakta aynı anda kaldı, **15 ayakta bir milisaniye daha geç** geldi. İniş pozları ve basınç değerleri aynıydı. Modelde temas iki gözlem arasında başlamış olabilir.
+
+**Bir milisaniyenin içinde.** [Deri modeli](src/PadOnset.cs) eskiden son akım değerini bütün milisaniyeye yayıyordu. Şimdi [devre](src/Cognition.cs), parmak yastığı biçim değiştirirken pozitif akımın zara katkısını süre boyunca hesaplıyor. Geç yükselen akımın zarı yüklemek için daha az zamanı var. Adım bitmeden sönen kısa bir akım da iz bırakabiliyor. Eşik hâlâ milisaniyede bir kontrol ediliyor.
+
+Sabit girinti derinliğine *h*, başlangıçtaki şekil değişimine *s*, ona uyum sağlayan referansa *r* diyelim. *a* = 1,25(*s* − *h*) için *t* milisaniye sonra fark *a* exp(−*t*/12) + (*s* − *r* − *a*) exp(−*t*/60) olur. [Hesap](src/PlantarAfferents.cs) işaretin değiştiği anda aralığı bölüyor. Önceki katkıların 10 ms zaman sabitiyle sönmesini hesaba katıyor. 4.096 kısmi aralıkta normalize edilmiş yük ile bağımsız [Runge–Kutta çözümü](tests/PadDoseChecks.cs) arasındaki fark 4 × 10⁻¹²’nin altında kaldı.
+
+**Ayrı bir hareketli dal modeli.** Aynı ilk tahminden sonra iki hareket de 100 ms’de teğet noktaya ulaştı. Biri o anda diğerinden beş kat hızlıydı. On hareket süresini yirmi derinlikle eşleştirdik. Hareket sırasında ölçümler birer milisaniye arayla ve tabloda belirtilen gecikmeyle geldi. Dal iki durumda da 200,25 ms’de geri çekildi. Her satır 250 ms süren 400 izi kapsıyor. Sayılarda önce adım sonu hesabı, sonra süre boyunca yapılan hesap yer alıyor.
+
+| Gecikme | Duyusal atım | Aktarma atımı | Aktarma zamanı veya sayısı değişen iz | Aktarma sayısı değişen iz |
+|---|---:|---:|---:|---:|
+| 0 ms | 10.252 → 10.248 | 2.165 → 2.167 | 275 | 38 |
+| 0,75 ms | 10.196 → 10.194 | 2.161 → 2.167 | 280 | 26 |
+
+**Enerji, ısı ve su.** İlk satırda rezervi yenilemek için gereken tahmini enerji 155 izde arttı, 138 izde azaldı. Tam uçuşların 20’sinde de azaldı. Ortalama azalma 0,00830 J/kg oldu. İki saniye sonunda ortalama depolanan ısı 0,00622 J/kg daha düşük, su dengesi 0,00000207 mg/kg daha yüksekti. Her [hesapta](tests/SkinSeriesChecks.cs) tek deri modeli ve aynı iki eklem sinyali var. Yenileme hesabına henüz karşılanmamış enerji de dahil. Isı ve su değerleri gözlem sonuna ait. Karşılaştırma hareketleri ve rezervleri değiştirmiyor.
+
+[Alex’in boyut ilişkisini yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) ikinci bir geometride karşılaştırma fikrini verdi. Doku için [ördek gagasındaki kayıtları](https://pubmed.ncbi.nlm.nih.gov/36607222/) inceledik. [Sallanan tüneğe konan sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/), [sinapslarda enerji kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı sorulara ışık tutuyor. Zaman sabitleri, eşikler ve maliyetler model varsayımları. Afrika grisinin ayağında bu sinyallerin karşılıklarını gösteren ölçümler elimizde yok.
+
 ## Kavrayışın ortasında bir milisaniye
 
 Dört sinir atımını bir milisaniye ileri kaydırdık. İçlerinden biri [önceki hesabın](src/GripRelay.cs) kullandığı 125 milisaniyelik iki yarının sınırını geçti. Bir parmak grubuna düşeceği tahmin edilen basınç payı **3,998 yüzde puan** değişti. Yeni zaman hesabında aynı kaymanın etkisi **0,091 yüzde puan** oldu. Bu fark tahmine ait.

@@ -161,7 +161,7 @@ namespace Tunek
         internal readonly NeckAfferents Neck=new NeckAfferents();
         internal readonly HockAfferents[] Hocks={new HockAfferents(),new HockAfferents()};
         internal readonly HockReturn ReturningLoad=new HockReturn();
-        internal readonly PadOnset PadTouch=new PadOnset();
+        internal readonly PadOnset PadTouch=PadOnset.Integrated();
         internal readonly BillSense Bill=new BillSense();
         internal readonly TouchSense Touch=new TouchSense();
         internal readonly SensoryTrace Sequence=new SensoryTrace();

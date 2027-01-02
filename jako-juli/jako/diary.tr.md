@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki kare arasında parmağın duyduğu temas
+
+Kısa bir akım sonraki ölçümden önce sönebilir. [Deri modeli](biology.tr.md#yük-ölçümünden-önceki-ilk-sinyal) artık bu akımın zarda bıraktığı yükü de hesaba katıyor. 20 yapay inişte aynı pozlar ve yük ölçümleriyle 40 ayağın 15’inde ilk aktarma atımı bir milisaniye daha geç geldi. Değişiklik dokunma hesabıyla sınırlı. Uçuş yolu aynı kaldı.
+
 ## 2 Ocak 2027 · Sıfırın iki anlamı
 
 Hiçbir şey değişmemiş olabilir. Ya da yorgunluk azalırken stres aynı ölçüde artmış olabilir. İkisinde de net sonuç sıfır çıkabilir. [Yeni devre](research.tr.md#rahatlama-ve-yük-artışı-birbirini-dengelediğinde) değişimleri ayrı ölçüyor ve bir sonraki karşılaşmada ne kadarının dengelenebileceğini öğreniyor. Yapay veride ilişki tersine döndüğünde duyuma güvenmek başta tahminleri kötüleştirdi. Panel farkı gösteriyor. Duygu durumuna ve eylem seçimine müdahale etmiyor.

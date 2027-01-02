@@ -11,8 +11,9 @@ namespace Tunek
             readonly long[] last=new long[24],other=new long[24];
             internal long Arrivals,Without,Relays,ClearRelays,Matches;
             internal int First,ClearFirst;
-            internal PadControl(bool active){
-                Observed=new PadOnset(active);Absent=new PadOnset(active);
+            internal PadControl(bool active,bool integrate=false){
+                Observed=integrate?PadOnset.Integrated(active):new PadOnset(active);
+                Absent=integrate?PadOnset.Integrated(active):new PadOnset(active);
             }
             internal void Step(int t,int onset,int limit,int first,double[] input,double[] prior){
                 Observed.Observe(.001*t,input,null);

@@ -43,6 +43,7 @@ namespace Tunek
             ConductionChecks();
             SensitivityChecks();
             ExposureChecks();
+            PadDoseChecks();
             int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;
@@ -138,6 +139,7 @@ namespace Tunek
         static void PadRoute(Bird b,PadOnset.Pair installed,PadTotals[] totals){
             var pose=new BirdMotion();var raw=new double[24];var depth=new double[24];
             var traces=new[]{new PadOnset(),new PadOnset(),new PadOnset()};
+            var integrated=PadOnset.Integrated();
             // Same landing path sampled at 1 ms. The two coarser observers
             // take subsets. No extra updates of the scene or the bird's senses.
             for(int i=1400;i<=1800;i++){
@@ -157,6 +159,7 @@ namespace Tunek
                     }
                 }
                 for(int k=0;k<PadStrides.Length;k++)if(i%PadStrides[k]==0){
+                    if(k==1)integrated.Observe(.001*i,depth,bearing);
                     traces[k].Observe(.001*i,depth,bearing);
                     totals[k].Landing.Observe(.001*i,depth,bearing);
                 }
@@ -168,9 +171,10 @@ namespace Tunek
                 if(fine.Left.ObservedAt<=p.Left.ClearAt||fine.Left.ObservedAt>p.Left.ObservedAt||
                     fine.Right.ObservedAt<=p.Right.ClearAt||fine.Right.ObservedAt>p.Right.ObservedAt)
                     throw new Exception("Coarse bounds missed a finer sample");
-                if(k==1&&(!MatchPad(p.Left,installed.Left)||!MatchPad(p.Right,installed.Right)))
-                    throw new Exception("Final leg geometry disagrees with independently sampled midpoints");
             }
+            var active=integrated.Latest.Value;
+            if(!MatchPad(active.Left,installed.Left)||!MatchPad(active.Right,installed.Right))
+                throw new Exception("Final leg geometry disagrees with independently sampled midpoints");
         }
         static bool MatchPad(PadOnset.Onset planned,PadOnset.Onset installed){
             return planned.Mask==installed.Mask&&planned.Emissions==installed.Emissions&&
