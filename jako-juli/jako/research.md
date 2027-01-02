@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Before the fourth sound
+
+The [earlier comparison](#two-calls-before-the-next-one) showed that marking the ends of groups made the task much easier. What happens when we remove every marker and leave the timing intact?
+
+The [observer](src/CallSpacing.cs) now compares the last two intervals between sound onsets. A and B have different speeds but the same relative change. In C the spacing stays constant. The question marks have no time stamp. The fourth sound has yet to begin.
+
+![Three known onsets give two intervals. The contrast is minus one third in A and B and zero in C.](call-spacing.svg)
+
+In [64 continuous runs per condition](tests/CallSpacingStudy.cs), the model heard synthetic spectra in bands 2–6, then in bands 7–11. Each row scores all 9,216 sounds in the second range. Lower error means a closer spectrum, measured by total variation averaged over three sections. Each column uses the same sounds.
+
+| Onset intervals | Spectrum alone | With timing |
+|---|---:|---:|
+| A repeating | 0.656 | 0.534 |
+| A changes to B | 0.656 | 0.534 |
+| A with each interval varied by up to 30% | 0.656 | 0.570 |
+| C repeating | 0.656 | 0.656 |
+| Long interval in a random position | 0.656 | 0.656 |
+| A with an extra peak per frame | 0.520 | 0.491 |
+
+**Timing could mislead.** We moved the long interval from before the first sound to before the third. For the first ending in the new range, average error rose from 0.649 to 0.864 with timing. Across all 48 endings per run it fell from 0.549 to 0.381. With independent bands, timing helped in only 20 of 64 runs.
+
+For each incoming band shift, the model learns how interval contrast and its square predict the distribution of outgoing shifts. It centres both inputs within that shift and keeps 95% of prior evidence per eligible update. The two ridge penalties are 0.1 and 0.1 × 4/15. Earlier errors set the weight of the correction. [Checks](tests/CallSpacingChecks.cs) reconstructed 39 predictions by QR decomposition. Changing only future onset, delivery speed, clip duration or repeated reads left the tested prediction unchanged.
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) in the work behind *The Alex Studies* motivated testing new ranges. In [experiments with budgerigars and zebra finches](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.00730/full), tempo changes reduced discrimination. The equal contrasts here follow from the formula. They do not establish rhythm perception in a grey. The [panel](src/CareReading.cs) can report the error. This session memory cannot direct a response.
+
 ## Two calls before the next one
 
 Suppose a sound shifts up one frequency band. Does that help predict where the next sound will fall? **The answer depended strongly on whether the simulation marked the breaks between groups.**

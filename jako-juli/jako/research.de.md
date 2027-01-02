@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Vor dem vierten Laut
+
+Im [vorigen Vergleich](#zwei-rufe-vor-dem-nächsten) erleichterten markierte Gruppengrenzen die Aufgabe erheblich. Was passiert ohne Markierungen, wenn die zeitlichen Abstände erhalten bleiben?
+
+Die [Auswertung](src/CallSpacing.cs) vergleicht die letzten beiden Abstände zwischen den Einsätzen. A und B haben unterschiedliche Tempi, aber dieselbe relative Änderung. Bei C bleiben die Abstände gleich. Die Fragezeichen haben keinen Zeitstempel. Der vierte Laut hat noch nicht begonnen.
+
+![Drei bekannte Einsätze liefern zwei Abstände. Der Kontrast beträgt bei A und B minus ein Drittel und bei C null.](call-spacing.svg)
+
+In [64 durchgehenden Folgen je Bedingung](tests/CallSpacingStudy.cs) erhielt das Modell künstliche Spektren zunächst in den Bändern 2–6 und dann in den Bändern 7–11. Jede Zeile erfasst alle 9.216 Laute im zweiten Bereich. Der Fehler ist die über drei Abschnitte gemittelte Totalvariationsdistanz. Kleinere Werte sind besser. Beide Spalten verwenden dieselben Laute.
+
+| Abstände | Nur Spektrum | Mit Zeitinformation |
+|---|---:|---:|
+| A wiederholt | 0,656 | 0,534 |
+| Wechsel von A zu B | 0,656 | 0,534 |
+| A mit bis zu 30 % Abweichung je Abstand | 0,656 | 0,570 |
+| C wiederholt | 0,656 | 0,656 |
+| Langer Abstand an zufälliger Stelle | 0,656 | 0,656 |
+| A mit zusätzlicher Spitze je Messfenster | 0,520 | 0,491 |
+
+**Das Zeitmuster konnte täuschen.** Wir verschoben den langen Abstand vom Anfang der Dreiergruppe vor den dritten Laut. Beim ersten Gruppenende im neuen Bereich stieg der mittlere Fehler mit Zeitinformation von 0,649 auf 0,864. Über alle 48 Enden je Folge sank er von 0,549 auf 0,381. Bei unabhängigen Bändern half die Zeitinformation nur in 20 von 64 Folgen.
+
+Für jede eingehende Bandverschiebung lernt das Modell, wie der zeitliche Kontrast und sein Quadrat die Verteilung der nächsten Verschiebung vorhersagen. Es zentriert beide Größen je Verschiebung und behält bei jedem gültigen Lernschritt 95 % des vorherigen Gewichts. Die Ridge-Parameter sind 0,1 und 0,1 × 4/15. Frühere Fehler bestimmen das Gewicht der Korrektur. [Prüfungen](tests/CallSpacingChecks.cs) rekonstruierten 39 Prognosen durch QR-Zerlegung. Änderungen am nächsten Einsatz, an der Zustellgeschwindigkeit, der Lautdauer und der Zahl der Lesevorgänge ließen die geprüfte Prognose unverändert.
+
+[Alex’ Übertragung relativer Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) aus der Forschung zu *The Alex Studies* regte den Bereichswechsel an. Bei [Wellensittichen und Zebrafinken](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.00730/full) erschwerten Tempoänderungen die Unterscheidung. Die gleichen Kontraste folgen hier aus der Formel. Sie belegen kein Rhythmusempfinden eines Graupapageis. Die [Anzeige](src/CareReading.cs) kann den Fehler zeigen. Das Sitzungsgedächtnis steuert keine Reaktion.
+
 ## Zwei Rufe vor dem nächsten
 
 Ein Laut verschiebt sich um ein Frequenzband nach oben. Hilft das bei der Vorhersage des nächsten Lauts? **Das Ergebnis hing stark davon ab, ob die Simulation die Grenzen zwischen den Gruppen vorgab.**

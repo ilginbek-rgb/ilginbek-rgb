@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Sonraki sesi beklerken
+
+Grup sınırlarını belirtmeden verdiğimiz yapay ses dizisinde [önceki seslerin başlangıç aralıkları](research.tr.md#dördüncü-sesten-önce) tahmin hatasını 0,656’dan 0,534’e indirdi. Uzun aralığın yerini rastgele seçince kazanç neredeyse kayboldu. Açık kaynağı canlı oturumdan ayrı sınadık.
+
 ## 2 Ocak 2027 · Ses grubu nerede bitiyor
 
 Aynı 3.072 yapay son seste [grup sınırlarını kaldırınca](research.tr.md#sonraki-sesten-önceki-iki-ses) tahmin hatası 0,049’dan 0,549’a çıktı. Ek bir frekans tepesi içeren kesintisiz akışta önceki iki sesin bilgisi, tüm seslerde hatayı 0,537’den 0,520’ye indirdi. Canlı oturuma dokunmadık.

@@ -20,10 +20,11 @@ namespace Tunek
         readonly double[] input=new double[Size],next=new double[Size];
         readonly double[] flat=new double[Size],ordered=new double[Size];
         double weight,power,cross,share;
-        double previousEnd,issued;
+        double previousStart,previousEnd,issued;
         bool pending,hardware;
         CallShift shifts;
         internal long Triples {get{return shifts==null?0:shifts.Triples;}}
+        internal long Timed {get{return shifts==null?0:shifts.Timed;}}
         internal long Pairs {get;private set;}
         internal Trial? Latest {get;private set;}
 
@@ -130,10 +131,10 @@ namespace Tunek
             if(Pairs>0)Predict(next);
             if(connected){
                 if(shifts==null)shifts=new CallShift();
-                shifts.Issue(input,next,flat,ordered,share);
+                shifts.Issue(input,next,flat,ordered,share,start-previousStart);
             }
             Array.Copy(next,input,Size);
-            previousEnd=end;hardware=device;pending=true;
+            previousStart=start;previousEnd=end;hardware=device;pending=true;
             issued=device?(clock==null?SpeakerBinding.Clock:clock()):now;
             if(!(issued>=available&&issued<=1e12))Interrupt();
         }

@@ -94,6 +94,7 @@ namespace Tunek
             SequenceReading(up,low);
             CallTransitionStudy();
             CallShiftChecks();
+            CallSpacingChecks();
         }
 
         // Recompute each estimate from the entire synthetic history.
@@ -159,7 +160,7 @@ namespace Tunek
             var b=Fresh();var f=b.Attention.Flock;var empty=new PeerTrack[0];
             At(b,100);f.Attend(b,empty);
             int seed=b.Seed;var action=b.Action;var intention=b.Mind.Intention;int focus=f.Focus;
-            for(int i=0;i<4;i++){
+            for(int i=0;i<5;i++){
                 double t=101+i;
                 At(b,t);f.Attend(b,empty);
                 var exposure=f.Listening(b,new WordClock(t,0,0,.25));
@@ -169,19 +170,22 @@ namespace Tunek
             var stamp=CameraEpoch;
             Func<bool,bool,bool,string> read=(listen,watch,covered)=>CareReading.Read(b,stamp,new CareSignals(),
                 true,listen,stamp,0,watch,covered,stamp,0).CallLearning;
-            Check(f.Sequence.Pairs==3&&f.Sequence.Triples==2&&read(true,true,false).Contains("Önceki 2 ses çifti")&&
-                read(true,true,false).Contains("Önceki 1 ses üçlüsü")&&
+            Check(f.Sequence.Pairs==4&&f.Sequence.Triples==3&&f.Sequence.Timed==2&&
+                read(true,true,false).Contains("Önceki 3 ses çifti")&&
+                read(true,true,false).Contains("Önceki 2 ses üçlüsü")&&
+                read(true,true,false).Contains("Son iki başlangıç aralığı")&&
                 read(false,true,false)==""&&read(true,false,false)==""&&read(true,true,true)==""&&
                 seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Aynı örnekler ikinci kez öğrenilmiyor, salt okunur gösterge güncel izin ve görünüm gerektiriyor");
-            At(b,104.1);f.Attend(b,empty,2);
-            At(b,104.2);f.Attend(b,empty);
-            At(b,105);f.Attend(b,empty);
-            f.Heard(b,f.Listening(b,new WordClock(105,0,0,.25)),after);
-            Check(f.Sequence.Pairs==3&&f.Sequence.Triples==2&&read(true,true,false)=="",
+            At(b,105.1);f.Attend(b,empty,2);
+            At(b,105.2);f.Attend(b,empty);
+            At(b,106);f.Attend(b,empty);
+            f.Heard(b,f.Listening(b,new WordClock(106,0,0,.25)),after);
+            Check(f.Sequence.Pairs==4&&f.Sequence.Triples==3&&f.Sequence.Timed==2&&read(true,true,false)=="",
                 "Belirsiz görüntünün iki yanındaki sesler bağlanmıyor");
             f.Clear();
-            Check(f.Sequence.Pairs==0&&f.Sequence.Triples==0,"Algı temizlendiğinde geçiş belleği de temizleniyor");
+            Check(f.Sequence.Pairs==0&&f.Sequence.Triples==0&&f.Sequence.Timed==0,
+                "Algı temizlendiğinde geçiş belleği de temizleniyor");
         }
     }
 }

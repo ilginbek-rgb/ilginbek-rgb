@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Dördüncü sesten önce
+
+[Önceki karşılaştırmada](#sonraki-sesten-önceki-iki-ses) grupların nerede bittiğini belirtmek tahmini kolaylaştırmıştı. Bu kez bütün işaretleri kaldırıp seslerin zamanlamasını koruduk.
+
+[Gözlem devresi](src/CallSpacing.cs) son üç sesin başlangıçları arasındaki iki süreyi karşılaştırıyor. A ve B farklı hızlarda ilerliyor ama aralıkların göreli değişimi aynı. C’de süreler eşit. Soru işaretlerinin zaman bilgisi yok. Dördüncü ses henüz başlamadı.
+
+![Bilinen üç başlangıç iki aralık veriyor. Göreli değişim A ve B’de eksi üçte bir, C’de sıfır.](call-spacing.svg)
+
+[Her koşulda 64 kesintisiz dizide](tests/CallSpacingStudy.cs) önce 2–6, sonra 7–11 arasındaki bantlarda yapay tayflar kullandık. Her satır ikinci aralıktaki 9.216 sesin tamamını kapsıyor. Hata, üç bölümdeki toplam değişim uzaklığının ortalaması. Değer küçüldükçe tahmin gerçek girdiye yaklaşıyor. İki sütunda da aynı sesler var.
+
+| Başlangıç aralıkları | Yalnızca tayf | Zamanlamayla |
+|---|---:|---:|
+| A tekrarlanıyor | 0,656 | 0,534 |
+| A’dan B’ye geçiliyor | 0,656 | 0,534 |
+| A’daki her aralık en fazla %30 değişiyor | 0,656 | 0,570 |
+| C tekrarlanıyor | 0,656 | 0,656 |
+| Uzun aralığın yeri rastgele | 0,656 | 0,656 |
+| A’da her ölçüm karesinde ek bir tepe var | 0,520 | 0,491 |
+
+**Zamanlama yanıltıcı da olabiliyor.** Uzun aralığı üçlünün başından üçüncü sesin önüne taşıdık. Yeni bantlarda ilk üçlünün son sesinde zamanlama bilgisi ortalama hatayı 0,649’dan 0,864’e çıkardı. Dizi başına 48 son sesin tamamında ise hata 0,549’dan 0,381’e indi. Bantlar bağımsız seçildiğinde zamanlama 64 dizinin yalnızca 20’sinde yardımcı oldu.
+
+Model her bant kayması için göreli süre değişiminin ve karesinin sonraki kayma dağılımını nasıl öngördüğünü öğreniyor. Her değerden o kaymaya ait ortalamasını çıkarıyor. Geçerli her güncellemede eski ağırlığın %95’ini koruyor. Düzenlileştirme katsayıları 0,1 ve 0,1 × 4/15. Düzeltmenin ağırlığı önceki hatalara bağlı. [Kontrollerde](tests/CallSpacingChecks.cs) 39 tahmini QR ayrıştırmasıyla yeniden hesapladık. Sonraki sesin başlangıcı, verinin ulaşma hızı, ses süresi ve tekrar okuma sayısı değiştiğinde sınanan tahmin aynı kaldı.
+
+*The Alex Studies* kapsamındaki [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni aralıklar deneme fikrini verdi. [Muhabbet kuşları ve zebra ispinozlarıyla deneylerde](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.00730/full) tempo değişikliği ayırt etmeyi zorlaştırdı. Buradaki eşitlik hesap yönteminden geliyor. Afrika grisinde ritim algısına kanıt oluşturmuyor. [Panel](src/CareReading.cs) hatayı gösterebiliyor. Bu oturum belleği tepkileri yönlendirmiyor.
+
 ## Sonraki sesten önceki iki ses
 
 Bir sesin en güçlü bileşeni bir frekans bandı yukarı kayıyor. Bu bilgi sonraki sesi tahmin etmeye yardımcı olur mu? **Sonuç, simülasyonun ses grupları arasındaki sınırları belirtip belirtmemesine çok bağlıydı.**

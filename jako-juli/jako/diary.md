@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Before the next onset
+
+With no group markers, the [spacing of earlier sounds](research.md#before-the-fourth-sound) reduced prediction error from 0.656 to 0.534 in a repeating synthetic stream. Randomizing the long interval removed almost all the gain. We tested the public source separately from the running session.
+
 ## 2 January 2027 · Where one group ends
 
 On the same 3,072 synthetic endings, [removing the breaks](research.md#two-calls-before-the-next-one) raised prediction error from 0.049 to 0.549. In a continuous stream with an extra spectral peak, using two preceding sounds reduced error across all sounds from 0.537 to 0.520. The running session was untouched.

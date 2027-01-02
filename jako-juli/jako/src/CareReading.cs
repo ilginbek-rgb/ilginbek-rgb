@@ -378,6 +378,11 @@ namespace Tunek
                         var shift=q.Shift.Value;
                         r.CallLearning+=string.Format(Tr,"\nÖnceki {0} ses üçlüsü · bant kayması da hesaba katılınca hata %{1:0.0}",
                             shift.Prior,100*shift.Error);
+                        if(shift.Timing.HasValue){
+                            var timing=shift.Timing.Value;
+                            r.CallLearning+=string.Format(Tr,"\nSon iki başlangıç aralığı da hesaba katılınca hata %{0:0.0}",
+                                100*timing.Error);
+                        }
                     }
                 }
             }
