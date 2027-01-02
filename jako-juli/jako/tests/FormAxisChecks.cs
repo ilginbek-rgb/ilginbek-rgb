@@ -113,13 +113,14 @@ namespace Tunek
 
         // Rotate the sampling grid relative to an ellipse. Its major
         // and minor radii scale together. Subpixel phase changes too.
-        static EyeEvidence.Sample AxisOval(SpatialFrame f,double angle,double radius,double aspect,double u,double v){
+        static EyeEvidence.Sample AxisOval(SpatialFrame f,double angle,double radius,double aspect,double u,double v,
+            int offsetX=0,int offsetY=0){
             Array.Clear(f.Source,0,f.Source.Length);
             double c=Math.Cos(angle),s=Math.Sin(angle);
             for(int i=-18;i<=18;i++)for(int j=-18;j<=18;j++){
                 double x=(i-u)*c+(j-v)*s,y=((j-v)*c-(i-u)*s)/aspect;
                 if(x*x+y*y>radius*radius)continue;
-                int k=(j+36)*SpatialFrame.W+i+56;
+                int k=(j+36+offsetY)*SpatialFrame.W+i+56+offsetX;
                 f.Source[k]=3;f.Distance[k]=.6f;
                 f.Bgr[4*k]=168;f.Bgr[4*k+1]=120;f.Bgr[4*k+2]=96;
             }

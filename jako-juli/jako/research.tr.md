@@ -14,6 +14,39 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Farklı yollarda aynı dönüş
+
+İki elips de her adımda 6° dönüyor. Son iki görüntüleri aynı. A’da merkez aşağı inmeyi sürdürüyor. B’de başlangıç yüksekliğine geri dönüyor. Şeklin geçmişine göre hangi yolu öngörmek daha kolaydı?
+
+![200 ms arayla üç görüntü. A iki kez üçer piksel aşağı iniyor. B üç piksel yukarı çıkıp geri dönüyor.](form-drift.svg)
+
+[Görsel bellek](src/FormDrift.cs) son ölçülen hızı −1 ile 1 arasında bir katsayıyla çarpmayı öğreniyor. Adımların süresini görüntünün alındığı anlara göre hesaplıyor. Pozitif katsayı hareketin süreceğini, negatif katsayı yönünün tersine döneceğini öngörüyor. Bir adım çiftinden öğrenmek için tanıdık ve uzun bir şeklin üç kez açıkça ve doğrudan eşleşmesi gerekiyor. Aynı görüntünün yeniden çizilmesi ek kanıt sağlamıyor. Oda ve ortak sahne için ayrı tutulan bilgiler oturumla sınırlı.
+
+**[Yatay örneklerden dikey harekete](tests/FormDriftChecks.cs)**
+
+Her şekil için 16 yatay örneğin ardından [aynı 991 son görüntüyü](tests/FormTurnChecks.cs) dikey hareketle kullandık. Her koşulda 480 doğrudan eşleşme ve 329 olası dönüş çıktı. [Panel](src/CareReading.cs) olası dönüşlerde konum tahmininin son konumu korumaya göre daha iyi mi daha kötü mü uyduğunu gösteriyor. İki hata arasında en az bir piksel fark gerekiyor.
+
+| Yatay hareket geçmişi | Dikey yol | Destekliyor | Çelişiyor | 329 olasılıkta kararsız |
+|---|---|---:|---:|---:|
+| Devam | A | 325 | 0 | 4 |
+| Devam | B | 0 | 329 | 0 |
+| Geri dönüş | A | 0 | 329 | 0 |
+| Geri dönüş | B | 329 | 0 | 0 |
+| Sırayla ikisi | A veya B | 0 | 0 | 329 |
+
+**Eski tahmin yanıltırsa ne oluyor?** Ayrı bir yapay hareket hesabında katsayının en az altı etkin örnekle son konumu korumaktan daha iyi sonuç vermesini şart koştuk. Geçmiş hataları 45 saniyelik bir zaman sabitiyle ağırlıklandırdık. İkinci hesapta aynı iyileşmeyi 5 saniyelik zaman sabitinde de aradık. Kanıt yetmezse son konumu kullandık. Her satır yatay örneklerin ardından yapılan 6.144 dikey tahminin tamamında ortalama karesel uzaklığı piksel² cinsinden gösteriyor.
+
+| İkinci hızın ilk hıza oranı | Son konum | Sabit hız | Yalnızca 45 sn | İki zaman ölçeği |
+|---|---:|---:|---:|---:|
+| %70 olarak sürdü | 3,111 | 0,621 | 0,070 | 0,070 |
+| Geçişte yön tersine döndü | 3,113 | 18,066 | 1,975 | 1,446 |
+| Yön baştan sona rastgele | 3,125 | 9,603 | 3,143 | 3,141 |
+| Geçişte durdu | 0,060 | 6,291 | 0,498 | 0,156 |
+
+Yön tersine dönünce iki zaman ölçeğini birlikte kullanan hesap ilk sekiz tahminde son konuma göre **1,848 piksel²** daha fazla hata yaptı. Son sekiz tahminde ise hata 2,990 piksel² daha düşüktü. Rastgele yön değişiminde ve duruşta son konum genel olarak daha iyi sonuç verdi.
+
+[Alex öğrendiği bir karşılaştırmayı yeni örneklere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). Buradaki eksen değişikliğini bu sorudan yola çıkarak seçtik. [Güvercinler öngörülebilir ve karışık hızları farklı biçimde takip etti](https://pubmed.ncbi.nlm.nih.gov/20658305/). Katsayı, süreler ve piksel eşikleri model varsayımları. Gözün hareketi de görüntüyü kaydırabilir. Tahmin nesnenin kimliğini belirlemiyor, kayıtlı şekli değiştirmiyor ve hareketi yönlendirmiyor.
+
 ## Daha önce ölçülmeyen bir aralık
 
 İki işitsel uyarı ilk kez 20 saniye arayla geldi. Önceden ölçülen 16 ve 24 saniyelik aralıklar, simülasyondaki stres değerinin nasıl değişeceğini tahmin etmeye yardımcı olabilir mi?

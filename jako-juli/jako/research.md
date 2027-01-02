@@ -14,6 +14,39 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Same turn and a different path
+
+Both ellipses turn 6° per step. Their last two images are identical. In A the centre continues down. In B it returns to its starting height. Can the history of the shape help tell which path was more predictable?
+
+![Three captures 200 ms apart. A moves down three pixels twice. B moves up three pixels and back down.](form-drift.svg)
+
+The [visual memory](src/FormDrift.cs) learns a multiplier between −1 and 1 for the last measured velocity. It compares steps using capture times. A positive multiplier predicts continuation and a negative one predicts reversal. Only three unambiguous direct views of a familiar elongated shape can teach a step pair. A replay earns no credit. The room and the shared scene have separate histories, held for this session.
+
+**[Horizontal practice, vertical test](tests/FormDriftChecks.cs)**
+
+We used 16 horizontal examples per shape, then the [same 991 final images](tests/FormTurnChecks.cs) with a vertical displacement. Every condition gave 480 direct matches and 329 tentative turns. The [panel](src/CareReading.cs) reports whether the predicted position fits a tentative turn better or worse than keeping the last position. It requires at least one pixel of difference.
+
+| Horizontal history | Vertical path | Supports | Conflicts | No verdict among 329 |
+|---|---|---:|---:|---:|
+| Continue | A | 325 | 0 | 4 |
+| Continue | B | 0 | 329 | 0 |
+| Reverse | A | 0 | 329 | 0 |
+| Reverse | B | 329 | 0 | 0 |
+| Alternating | Either | 0 | 0 | 329 |
+
+**What if the old prediction fails?** On a separate set of synthetic displacements the multiplier had to beat the last position on previous observations, with at least six effective samples. We compared counting errors on a 45 s decay clock alone with also requiring improvement on a 5 s clock. A failed check kept the last position. Each row includes 6,144 vertical forecasts after horizontal practice, averaged as squared distance in pixels².
+
+| Second velocity relative to first | Last position | Constant velocity | 45 s alone | Both clocks |
+|---|---:|---:|---:|---:|
+| Remains at 70% | 3.111 | 0.621 | 0.070 | 0.070 |
+| Reverses at transfer | 3.113 | 18.066 | 1.975 | 1.446 |
+| Random sign throughout | 3.125 | 9.603 | 3.143 | 3.141 |
+| Stops at transfer | 0.060 | 6.291 | 0.498 | 0.156 |
+
+After reversal the two clocks still cost **1.848 pixels²** above holding position over the first eight predictions. Over the final eight they saved 2.990 pixels². Random changes and stops still favoured the last position overall.
+
+[Alex transferred a comparison to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). That motivated the change of axis. [Pigeons tracked predictable and mixed velocities differently](https://pubmed.ncbi.nlm.nih.gov/20658305/). The multiplier, timing and pixel thresholds are engineering assumptions. Eye motion also moves the image. This evidence cannot establish identity, train a shape from a prediction or steer movement.
+
 ## A gap the model has never seen
 
 Two auditory alerts arrive 20 seconds apart for the first time. Can earlier gaps of 16 and 24 seconds help predict the next change in simulated stress?

@@ -1268,7 +1268,9 @@ namespace Tunek
                 reading.Forms=forms.Familiar+" / "+forms.Observed+" tanıdık 3B görünüm"+
                     (forms.Shifted>0?" · "+forms.Shifted+" olası eşleşme (kayma hesabı)":"")+
                     (forms.PossibleBehind>0?" · "+forms.PossibleBehind+" olası eşleşme (kısmen örtülü)":"")+
-                    (forms.PossibleTurn>0?" · "+forms.PossibleTurn+" olası eşleşme (dönüş tahmini)":"");
+                    (forms.PossibleTurn>0?" · "+forms.PossibleTurn+" olası eşleşme (dönüş tahmini)":"")+
+                    (forms.TurnSupported>0?" · "+forms.TurnSupported+" konum tahminiyle uyumlu":"")+
+                    (forms.TurnConflicted>0?" · "+forms.TurnConflicted+" konum tahminiyle çelişiyor":"");
             if(reading.Live&&input!=null&&input.Current(utc)&&Bird.Mind.Vision.Support.Recalling){
                 reading.Objects+="\nAz önce görülen desteğin yeri kısa süreli bellekte.";
                 var expectation=Bird.Mind.Vision.Support.Expectation(Bird.Mind.Vision.Continuity);

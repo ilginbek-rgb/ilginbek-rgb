@@ -102,6 +102,7 @@ namespace Tunek
         // with both coherent and conflicting intermediate measurements.
         static void FormTurnChecks(DateTime at){
             TurnClock(at);
+            FormDriftChecks(at);
             var v=new TurnViews(at);var f=new SpatialFrame(EyeSample(0),at);
             var rng=new Random(55027);var extra=new Random(55447);
             int total=0,middle=0,direct=0,possible=0,reverse=0,still=0,fast=0,early=0,changed=0;

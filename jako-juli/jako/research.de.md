@@ -14,6 +14,39 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Gleiche Drehung auf verschiedenen Bahnen
+
+Beide Ellipsen drehen sich pro Schritt um 6°. Die letzten beiden Bilder sind identisch. Bei A wandert die Mitte weiter nach unten. Bei B kehrt sie auf die Ausgangshöhe zurück. Welche Bahn war nach den bisherigen Beobachtungen besser vorhersehbar?
+
+![Drei Aufnahmen im Abstand von 200 ms. A wandert zweimal drei Pixel nach unten. B wandert drei Pixel nach oben und wieder zurück.](form-drift.svg)
+
+Das [visuelle Gedächtnis](src/FormDrift.cs) lernt für die zuletzt gemessene Geschwindigkeit einen Faktor zwischen −1 und 1. Die Aufnahmezeiten bestimmen die Intervalle. Ein positiver Faktor sagt eine Fortsetzung voraus, ein negativer eine Umkehr. Für ein Schrittpaar braucht es drei eindeutige direkte Ansichten einer vertrauten länglichen Form. Ein erneut dargestelltes Bild zählt nicht mit. Raum und gemeinsame Szene haben für die Dauer der Sitzung getrennte Speicher.
+
+**[Horizontal lernen, vertikal prüfen](tests/FormDriftChecks.cs)**
+
+Auf 16 horizontale Beispiele je Form folgten [dieselben 991 Schlussbilder](tests/FormTurnChecks.cs) mit einer vertikalen Verschiebung. In jeder Bedingung gab es 480 direkte Treffer und 329 mögliche Drehungen. Die [Anzeige](src/CareReading.cs) vergleicht bei möglichen Drehungen die vorhergesagte Position mit der zuletzt beobachteten. Der Unterschied der Fehler muss mindestens ein Pixel betragen.
+
+| Bisher horizontal | Vertikale Bahn | Stützt | Widerspricht | Offen von 329 |
+|---|---|---:|---:|---:|
+| Weiter | A | 325 | 0 | 4 |
+| Weiter | B | 0 | 329 | 0 |
+| Umkehr | A | 0 | 329 | 0 |
+| Umkehr | B | 329 | 0 | 0 |
+| Abwechselnd | A oder B | 0 | 0 | 329 |
+
+**Was passiert, wenn die Vorhersage nicht mehr passt?** In einer getrennten Reihe künstlicher Verschiebungen musste der Faktor bei mindestens sechs effektiven Beispielen die letzte Position als Schätzung übertreffen. Wir gewichteten vergangene Fehler mit einer Zeitkonstante von 45 s und verlangten im zweiten Modell zusätzlich einen Vorteil mit 5 s Zeitkonstante. Sonst galt die letzte Position. Jede Zeile enthält den mittleren quadratischen Abstand in Pixel² für alle 6.144 vertikalen Vorhersagen nach dem horizontalen Lernen.
+
+| Zweite Geschwindigkeit im Verhältnis zur ersten | Letzte Position | Konstante Geschwindigkeit | Nur 45 s | Beide Zeitskalen |
+|---|---:|---:|---:|---:|
+| Bleibt bei 70 % | 3,111 | 0,621 | 0,070 | 0,070 |
+| Umkehr beim Wechsel | 3,113 | 18,066 | 1,975 | 1,446 |
+| Vorzeichen durchgehend zufällig | 3,125 | 9,603 | 3,143 | 3,141 |
+| Stillstand beim Wechsel | 0,060 | 6,291 | 0,498 | 0,156 |
+
+Nach der Umkehr lag der Fehler mit beiden Zeitskalen bei den ersten acht Vorhersagen noch **1,848 Pixel²** über dem der letzten Position. Bei den letzten acht lag er 2,990 Pixel² darunter. Bei zufälligen Änderungen und Stillstand schnitt die letzte Position insgesamt besser ab.
+
+[Alex übertrug einen Vergleich auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das regte den Achsenwechsel an. [Tauben verfolgten vorhersagbare und gemischte Geschwindigkeiten unterschiedlich](https://pubmed.ncbi.nlm.nih.gov/20658305/). Faktor, Zeitkonstanten und Pixelschwellen sind Modellannahmen. Auch Augenbewegungen verschieben das Bild. Die Schätzung legt keine Identität fest, verändert die gespeicherte Form nicht und steuert keine Bewegung.
+
 ## Ein neuer Abstand
 
 Zum ersten Mal liegen zwischen zwei Hörsignalen 20 Sekunden. Helfen frühere Abstände von 16 und 24 Sekunden, die nächste Änderung des simulierten Stresswerts vorherzusagen?

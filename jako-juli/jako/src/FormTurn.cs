@@ -43,6 +43,8 @@ namespace Tunek
             internal Candidate View;
             internal TurnPoint First,Last;
             internal bool Tentative;
+            internal DriftWindow Window;
+            internal DriftScore Drift;
         }
         readonly List<TurnTrace> turns=new List<TurnTrace>();
         internal int PossibleTurn {get;private set;}
@@ -57,7 +59,7 @@ namespace Tunek
             return Match(new FormSignal(a.Raw,a.Graded,a.Spread,a.Contrast,a.Outline,a.CrossBands,a.Detail));
         }
         void ReadTurns(List<Candidate> views,DateTime lastRoom,DateTime lastMesh){
-            PossibleTurn=0;
+            PossibleTurn=TurnSupported=TurnConflicted=0;
             var next=new List<TurnTrace>();
             foreach(var c in views)c.TurnIndex=TurnIndex(c);
             foreach(var c in views){
@@ -75,7 +77,7 @@ namespace Tunek
                     if(prior!=null&&c.Sample==prior.Last.At&&c.Area.Equals(prior.Last.Area)&&
                         c.Appearance.Same(prior.View.Appearance)&&c.Match==prior.View.Match){
                         next.Add(prior);
-                        if(prior.Tentative)PossibleTurn++;
+                        if(prior.Tentative)ReportTurn(prior);
                     }
                     continue;
                 }
@@ -83,8 +85,10 @@ namespace Tunek
                     CareReading.Recent(point.At,prior.Last.At,1.5);
                 if(c.Match==Novel){
                     if(!follow||!prior.First.Predicts(prior.Last,point))continue;
-                    PossibleTurn++;
-                    next.Add(new TurnTrace{Index=index,View=c,Last=point,Tentative=true});
+                    var tentative=new TurnTrace{Index=index,View=c,Last=point,Tentative=true};
+                    tentative.Drift=CompareDrift(prior,tentative);
+                    ReportTurn(tentative);
+                    next.Add(tentative);
                     continue;
                 }
                 var start=point;
@@ -98,7 +102,9 @@ namespace Tunek
                     else if(!CareReading.Recent(point.At,start.At,1.5)||
                         start.AngleTo(prior.Last)*step<0)start=prior.Last;
                 }
-                next.Add(new TurnTrace{Index=index,View=c,First=start,Last=point});
+                var direct=new TurnTrace{Index=index,View=c,First=start,Last=point};
+                CompareDrift(follow?prior:null,direct);
+                next.Add(direct);
             }
             turns.Clear();turns.AddRange(next);
         }

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="843" height="327" viewBox="0 0 843 327" role="img" aria-labelledby="title description">
+  <title id="title">Two motions with identical turns</title>
+  <desc id="description">Over three captures the centre in A moves down three pixels twice. In B it moves up three pixels and returns. Both ellipses turn six degrees per step and end in the same position.</desc>
+  <rect width="843" height="327" rx="12" fill="#faf8f1"/>
+  <g fill="#283f46" font-family="Segoe UI, sans-serif" font-size="18" text-anchor="middle">
+    <text x="179" y="29">0 ms</text>
+    <text x="437" y="29">200 ms</text>
+    <text x="695" y="29">400 ms</text>
+    <text x="40" y="114" font-size="24" font-weight="bold">A</text>
+    <rect x="68" y="44" width="222" height="124" rx="9" fill="#f1efe6"/>
+    <path d="M79 106h200M179 54v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="179" cy="85" rx="84" ry="18.48" transform="rotate(0 179 85)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="179" cy="85" r="5" fill="#fffdf3"/>
+    <path d="M298 106h18m-6 -6l6 6 -6 6" fill="none" stroke="#55716e" stroke-width="2"/>
+    <rect x="326" y="44" width="222" height="124" rx="9" fill="#f1efe6"/>
+    <path d="M337 106h200M437 54v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="437" cy="106" rx="84" ry="18.48" transform="rotate(6 437 106)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="437" cy="106" r="5" fill="#fffdf3"/>
+    <path d="M556 106h18m-6 -6l6 6 -6 6" fill="none" stroke="#55716e" stroke-width="2"/>
+    <rect x="584" y="44" width="222" height="124" rx="9" fill="#e1eee9"/>
+    <path d="M595 106h200M695 54v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="695" cy="127" rx="84" ry="18.48" transform="rotate(12 695 127)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="695" cy="127" r="5" fill="#fffdf3"/>
+    <text x="40" y="253" font-size="24" font-weight="bold">B</text>
+    <rect x="68" y="183" width="222" height="124" rx="9" fill="#f1efe6"/>
+    <path d="M79 245h200M179 193v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="179" cy="266" rx="84" ry="18.48" transform="rotate(0 179 266)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="179" cy="266" r="5" fill="#fffdf3"/>
+    <path d="M298 245h18m-6 -6l6 6 -6 6" fill="none" stroke="#55716e" stroke-width="2"/>
+    <rect x="326" y="183" width="222" height="124" rx="9" fill="#f1efe6"/>
+    <path d="M337 245h200M437 193v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="437" cy="245" rx="84" ry="18.48" transform="rotate(6 437 245)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="437" cy="245" r="5" fill="#fffdf3"/>
+    <path d="M556 245h18m-6 -6l6 6 -6 6" fill="none" stroke="#55716e" stroke-width="2"/>
+    <rect x="584" y="183" width="222" height="124" rx="9" fill="#e1eee9"/>
+    <path d="M595 245h200M695 193v104" fill="none" stroke="#9faaa9" stroke-dasharray="4 5"/>
+    <ellipse cx="695" cy="266" rx="84" ry="18.48" transform="rotate(12 695 266)" fill="#6278a3" stroke="#3b5376" stroke-width="2"/>
+    <circle cx="695" cy="266" r="5" fill="#fffdf3"/>
+  </g>
+</svg>

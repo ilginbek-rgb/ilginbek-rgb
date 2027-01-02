@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Dasselbe Schlussbild
+
+[Wohin wanderte die Mitte?](research.de.md#gleiche-drehung-auf-verschiedenen-bahnen) Nach horizontalen Beispielen stützte die Position bei fortgesetzter vertikaler Bewegung 325 von 329 möglichen Drehungen. Bei der Rückkehr widersprach sie allen 329. Die direkte Erkennung blieb gleich. Die Bilder waren künstlich, die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Die Kontaktfläche wandert weiter
 
 [Zwei abrollende Flächen](biology.de.md#wenn-die-zehe-ohne-gleiten-abrollt) können trotz gleichem Gleitverlauf verschiedene Stellen der Rinde berühren. Bei 12 von 128 simulierten Anflügen kehrte sich das Vorzeichen des weitergeleiteten Signals durchgehend um, wenn auch die Zehe rotierte. Flugsteuerung und laufende Sitzung blieben unverändert.

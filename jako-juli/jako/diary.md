@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same final image
+
+[Which way did the centre move?](research.md#same-turn-and-a-different-path) After horizontal practice, position supported 325 of 329 possible turns on a continuing vertical path. It contradicted all 329 on the return path. Direct recognition was unchanged. These were synthetic views outside the live session.
+
 ## 2 January 2027 · The patch keeps moving
 
 [Two rolling surfaces](biology.md#when-the-toe-rolls-without-sliding) can produce exactly the same sliding history yet leave different bark under the foot. In 12 of 128 simulated approaches the relay signal consistently reversed sign when the toe shared the rotation. The flight controller and live session were unchanged.

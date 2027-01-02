@@ -140,7 +140,7 @@ namespace Tunek
         internal int Observed {get;private set;}
         internal void Break(){
             previous.Clear();Familiar=Observed=Shifted=PossibleBehind=0;checkedAt=DateTime.MinValue;
-            turns.Clear();PossibleTurn=0;
+            turns.Clear();PossibleTurn=TurnSupported=TurnConflicted=0;
             pending.Clear();
         }
         int Match(FormSignal code){
@@ -313,6 +313,9 @@ namespace Tunek
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Match=match,Sample=stamp,Delivered=frame.At,
                     Acquired=Math.Max(0,now-lag),External=external,Stream=stream,Area=sample.Area,Covered=covered});
+            }
+            if(mesh&&driftStream!=frame.MeshSession){
+                meshDrift.Clear();driftStream=frame.MeshSession;
             }
             ReadTurns(surfaces,lastRoom,lastMesh);
             var pairs=Associate(previous,surfaces,false);
