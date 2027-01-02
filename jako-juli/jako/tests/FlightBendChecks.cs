@@ -47,8 +47,9 @@ namespace Tunek
                 geometry++;
             }
             Check(geometry==18,"18 köşede yalnız dışa kayan teleğin iki parçası da açık olduğunda geçiş korunuyor");
+            RotatingTipChecks();
 
-            int cases=0,accepted=0,narrow=0;
+            int cases=0,accepted=0,narrow=0,descending=0;
             foreach(double x in new[]{-9.5,-1.7,.0,2.4,8.5})
             foreach(double y in new[]{-12.5,-.4,0,3.8,11.5})
             foreach(double rx in new[]{-.5,-.17,0,.13,.5})
@@ -61,8 +62,13 @@ namespace Tunek
                 var candidate=RoomTravel.CornerBudget(step,rounding,free,stop,column);
                 cases++;
                 if(candidate==stop)continue;
-                if(rise<=0||descent<=0||candidate.X!=column||column<free.X||column>stop.X||candidate.Y<=stop.Y||
+                if(descent<=0||candidate.X!=column||column<free.X||column>stop.X||candidate.Y<=stop.Y||
                     candidate.Y>free.Y||candidate.Y+y<0)throw new Exception("Changed an unrelated displacement");
+                if(rise<=0){
+                    if(column>=stop.X||x<=0||Math.Abs(x-rx+Math.Round(candidate.X))>=Math.Abs(x-rx+Math.Round(stop.X))||
+                        y-ry+Math.Round(candidate.Y)<0)throw new Exception("Descending shortcut did not reduce lateral travel");
+                    descending++;
+                }
                 if(column!=stop.X)narrow++;
                 foreach(bool drawn in new[]{false,true}){
                     var start=drawn?rounding-step:-step;
@@ -75,8 +81,54 @@ namespace Tunek
                 accepted++;
             }
             Console.WriteLine("    Corner budgets {0} · accepted {1} · narrower {2}",cases,accepted,narrow);
-            Check(cases==75000&&narrow>0&&accepted>narrow&&accepted<cases,
+            Check(cases==75000&&descending>0&&narrow>descending&&accepted>narrow&&accepted<cases,
                 "75.000 karşılaştırmada yana kayma kısalsa da sürekli ve yuvarlanmış yol eski temas adımını aşmıyor");
+        }
+
+        static void RotatingTipChecks(){
+            int cases=0,accepted=0;
+            foreach(int side in new[]{-1,1})
+            foreach(double origin in new[]{-1920.5,0,320.75}){
+                Func<double,double,Rect> strip=(x,y)=>new Rect(new Point(origin+side*x,y),
+                    new Point(origin+side*(x+3),y+1));
+                var wall=new Rect(new Point(origin-20*side,0),new Point(origin,20));
+                var from=strip(-1,-2);var to=strip(-2,3);
+                double reach=RoomTravel.ExposedCorner(from,to,wall);
+                if(reach!=3*side||RoomTravel.ExposedCorner(strip(-4,-2),to,wall)!=0||
+                    RoomTravel.ExposedCorner(from,strip(-4,3),wall)!=0||
+                    RoomTravel.ExposedCorner(from,strip(-10,3),wall)!=0||
+                    RoomTravel.ExposedCorner(from,strip(-.25,3),wall)!=0||
+                    RoomTravel.ExposedCorner(strip(-1,0),to,wall)!=0||
+                    RoomTravel.ExposedCorner(from,Rect.Empty,wall)!=0)
+                    throw new Exception("Unexposed corner");
+                foreach(double x in new[]{-1,0,.25,1.5})
+                foreach(double rise in new[]{-1,0,1.5,5,8})
+                foreach(double dx in new[]{-.5,0,.5})
+                foreach(double dy in new[]{-.5,0,.5})
+                foreach(double distance in new[]{-1,0,1.5,2,3,4}){
+                    var step=new Vector(side*x,6);
+                    var rounding=new Vector(dx,dy);
+                    var stop=new Vector(0,-6-rise);
+                    var candidate=RoomTravel.CornerBudget(step,rounding,new Vector(),stop,distance*side,reach);
+                    cases++;
+                    if(candidate==stop)continue;
+                    if(x<=0||rise<=0||distance<2||distance>3||candidate.X!=distance*side||
+                        candidate.Length>=stop.Length||candidate.Y>0||
+                        !RoomTravel.ClearCornerLegs(from,Rect.Offset(to,new Vector(candidate.X,0)),wall,true))
+                        throw new Exception("Reversed trunk or left the near edge");
+                    foreach(bool drawn in new[]{false,true}){
+                        var start=drawn?rounding-step:-step;
+                        var end=drawn?new Vector(candidate.X,Math.Round(candidate.Y)):candidate;
+                        var held=drawn?new Vector(0,Math.Round(stop.Y)):stop;
+                        double travel=side*(end.X-start.X)+end.Y-start.Y;
+                        if((end.X-start.X)*side<=0||end.Y<start.Y||travel>(held-start).Length+1e-8)
+                            throw new Exception("Escaped travel bound");
+                    }
+                    accepted++;
+                }
+            }
+            Check(cases==6480&&accepted>0&&accepted<cases,
+                "6.480 köşe örneğinde içe dönen telek gövdeyi ters yöne süremiyor, adım boyu iki izdüşümde de korunuyor");
         }
 
         static void FlightBendChecks(){
@@ -194,7 +246,7 @@ namespace Tunek
                 return (samples[i].X-samples[i-hop].X)/(samples[i+hop].X-samples[i-hop].X);
             }
             internal void CheckCrossing(int hz){
-                // Watch both axes around the stationary head. Replacing
+                // Watch both axes around the other head. Replacing
                 // vertical bounce with a sideways jump is still a failure.
                 double turnX=0,turnY=0,bend=0;int observed=0;
                 for(int i=1;i<samples.Count-1;i++){

@@ -4391,6 +4391,7 @@ namespace Tunek
             int folded=0;
             var free=desired;
             bool sliding=false;
+            double cornerReach=0;
             for(int pass=0;pass<passes;pass++){
                 double first=2;Vector resolved=desired;
                 bool slide=false;
@@ -4528,10 +4529,16 @@ namespace Tunek
                         // the same face. A new wall or normal ends the slide.
                         slide=sliding&&index>=0&&obstacle==pressure&&push.Y<0;
                         if(canSlide&&hasMesh&&hadMesh&&index>=0&&pass==0&&resolved.Y<desired.Y){
+                            cornerReach=0;
                             resolved.X=desired.X+TailSlide(start,end,regions[BodyProjection.Tail],obstacle,desired.X,desired.Y-resolved.Y);
                             if(airborne&&axis.LengthSquared==0&&resolved.X!=desired.X){
                                 resolved=TailTangent(regions,solids,obstacle,desired,resolved,part.Width,splitHead);
                                 slide=allowCorner&&NotFixture(obstacle);
+                            }else if(airborne&&allowCorner&&axis.LengthSquared==0&&NotFixture(obstacle)){
+                                // Keep the normal stop for now. Only the winning
+                                // surface may offer a shorter exit after all passes.
+                                cornerReach=ExposedCorner(start,end,obstacle);
+                                slide=cornerReach!=0;
                             }
                         }
                         first=entry;measured=obstacle;
@@ -4542,7 +4549,7 @@ namespace Tunek
                 sliding=slide;
                 desired=resolved;
             }
-            if(clear&&sliding)return CornerSlide(regions,solids,free,desired,splitHead,pressure);
+            if(clear&&sliding)return CornerSlide(regions,solids,free,desired,splitHead,pressure,cornerReach);
             return desired;
         }
         internal bool Arrive(Bird bird){

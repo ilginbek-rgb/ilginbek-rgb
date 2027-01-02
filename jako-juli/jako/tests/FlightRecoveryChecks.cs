@@ -481,6 +481,7 @@ namespace Tunek
                 ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},first);
                 ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{30,50,68},first);
             }
+            MovingVisitorChecks(dir);
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,42),LandingEdge.Wrist);
             ResidentOverflightChecks(MeasuredVisitor(dir,-8,68),LandingEdge.Wrist);
             WithdrawalChecks();
@@ -583,9 +584,44 @@ namespace Tunek
             if(peer==null||peer.OccupiedBody.Count()!=6)throw new Exception("Gövde alanları eksik");
             return peer;
         }
+        static void MovingVisitorChecks(string dir){
+            // Same six rectangles, translated together in whole pixels
+            // over 240 ms. Keep the final report through grip confirmation.
+            foreach(int dx in new[]{-1,-3}){
+                var views=Enumerable.Range(0,7).Select(i=>MeasuredVisitor(dir,
+                    -18+(int)Math.Round(i*dx/6.0),-8)).ToArray();
+                Console.WriteLine("    Visitor displacement {0} px",dx);
+                ResidentOverflightChecks(views[0],LandingEdge.Tail,new[]{24,30,60},0,
+                    at=>views[(int)Math.Round(6*Life.Unit((at-1.90)/.24))]);
+            }
+        }
+        static void LaterSupportChecks(Bird b,Func<Point> frame,Point landed,int hz){
+            // Eight poses cover different amounts of time. Extend the
+            // same landing through the duration of eight frames at 17 Hz.
+            const double horizon=8.0/17;
+            double first=double.NaN;
+            var delta=new Vector();
+            var room=b.Room;
+            for(int i=9;i<=Math.Ceiling(hz*horizon);i++){
+                b.Fraction=Math.Min(i/(double)hz,horizon);
+                var previous=delta;
+                delta=frame()-landed;
+                if(room.Travelling||room.Blocked||Math.Abs(delta.X)>4.000001||Math.Abs(delta.Y)>.01)
+                    throw new Exception("Lost support after initial hold");
+                if((delta-previous).Length<=1e-6)continue;
+                var shift=room.RecentRailShift(b.ObservationTime);
+                if(!shift.HasValue||!NearToe(shift.Value.At,b.ObservationTime)||
+                    shift.Value.Surfaces!=RoomTravel.RailSurfaceKind.PeerShape||
+                    (shift.Value.Offset-(delta-previous)).Length>1e-6)
+                    throw new Exception("Unaccounted motion after touchdown");
+                if(double.IsNaN(first))first=b.Fraction;
+            }
+            Console.WriteLine("    Support {0} Hz · first shift {1:F6} s · at {2:F6} s ({3:F4}, {4:F4}) px",
+                hz,first,horizon,delta.X,delta.Y);
+        }
         enum LandingEdge { None, Tail, Wrist }
         static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None,
-                                             int[] rates=null,double alternating=0){
+                                             int[] rates=null,double alternating=0,Func<double,NeighbourHabitat> visitor=null){
             // Repeat a three-rate series at additional cadences without
             // changing the regression bounds or the original fixture.
             if(rates==null)rates=new[]{17,30,60};
@@ -605,6 +641,7 @@ namespace Tunek
             int held=0;
             var directions=measured==null?new[]{1,-1}:new[]{1};
             foreach(int side in directions)foreach(int hz in rates){
+                if(visitor!=null)measured=visitor(0);
                 var b=Fresh();var room=b.Room;b.Time=1000;b.Station=b.Target=side==1?Place.Yemlik:Place.Suluk;
                 var scene=new AviaryScene{Width=490,Height=268};ArrangeView(scene,490,268);scene.Pose(b);
                 double scale=588/Math.Abs((scene.BranchTip(true)-scene.BranchTip(false)).X);
@@ -683,6 +720,7 @@ namespace Tunek
                 for(int n=0;n<=duration*hz;n++){
                     double at=(n+(n%2==0?0:alternating))/hz;
                     double interval=at-priorTime;priorTime=at;
+                    if(visitor!=null)room.Peer=measured=visitor(at);
                     b.Elapsed=(int)at;b.Time=1000+b.Elapsed;b.Fraction=at-b.Elapsed;
                     var previous=foot;
                     foot=frame();
@@ -734,6 +772,7 @@ namespace Tunek
                         if((frame()-foot).Length>1e-6||room.Blocked)
                             throw new Exception("İlk destekli duruşta boş köşe yeniden engel oldu");
                     }
+                    if(visitor!=null)LaterSupportChecks(b,frame,foot,hz);
                     if(room.ProjectedBend.Triples!=end.Triples||room.ProjectedBend.Largest.Screen!=end.Largest.Screen)
                         throw new Exception("Resting poses changed a completed projection");
                     room.Reset();

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Gövde uzaklaşırken bir telek geri dönüyor
+
+Gövde diğer kuşun başından uzaklaşırken bir kuyruk teleği başa doğru döndü. Simülasyonda [3,80 ve 10,21 piksellik iki yukarı sıçramayı](research.tr.md#diğer-kuş-iniş-sırasında-yer-değiştirince) yeniden ürettik. Her ikisi de kenardan daha kısa bir yolla geçince kayboldu. İnişten sonra her koşuyu eşit süre izleyince ilk sekiz karede görünmeyen 1–4 piksellik bir kayma daha bulduk.
+
 ## 2 Ocak 2027 · Sık görülen bir şey örüntü gibi görünebilir
 
 Tanıdık bir sözcüğün yanına her karşılaşmada farklı bir sözcük koyduk. Algılayıcı birbirinden bağımsız olarak %25 olasılıkla sinyal verdiğinde [görülme sıklığını hesaba katmak](research.tr.md#görülme-sıklığı-ve-sıra) 64 yapay koşunun 63’ünde hatayı azalttı. Sıra ilişkisi her 40 karşılaşmada bir tersine dönünce 64 koşunun 62’sinde hata arttı. İki tahmini de panelde ayrı ayrı karşılaştırabiliyoruz.

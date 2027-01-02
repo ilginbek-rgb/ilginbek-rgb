@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Feder dreht sich zurück
+
+Der Rumpf entfernte sich schon vom anderen Kopf, als sich eine Schwanzfeder zu ihm drehte. In der Simulation konnten wir [zwei Rücksprünge nach oben](research.de.md#wenn-der-nachbar-im-sinkflug-die-position-wechselt) von 3,80 und 10,21 Pixeln nachstellen. Beide verschwanden mit einem kürzeren Weg um die Kante. Erst bei gleicher Beobachtungsdauer nach der Landung zeigte sich eine spätere Verschiebung um 1–4 Pixel, die in acht Bildern unbemerkt blieb.
+
 ## 2. Januar 2027 · Wenn Häufigkeit wie ein Muster aussieht
 
 Bei jeder Begegnung wechselte das Wort neben dem vertrauten Wort. Bei unabhängigen Treffern mit 25 % Wahrscheinlichkeit senkte die [zusätzliche Schätzung der Häufigkeit](research.de.md#was-die-reihenfolge-verrät) den Vorhersagefehler in 63 von 64 simulierten Läufen. Kehrte sich die Folge alle 40 Begegnungen um, stieg der Fehler in 62 von 64 Läufen. Beide Schätzungen bleiben zum Vergleich sichtbar.

@@ -124,23 +124,48 @@ namespace Tunek
         // nearest whole translation that clears ALL strips on the same side.
         // With a fractional stop the release can start half a pixel inside
         // the displayed column. The first longer interval exposes that gap.
-        internal static double TailColumn(Rect[] strips,Rect wall,double free,double stop){
-            double side=Math.Sign(stop-free),column=free;
-            if(side==0||wall.IsEmpty)return stop;
+        static double OutsideColumn(Rect[] strips,Rect wall,double free,double side){
+            double column=free;
             foreach(var strip in strips){
                 if(strip.IsEmpty)continue;
                 double x=StopPixel(strip.X,strip.Width,wall.Left,wall.Right,side,false);
                 if(side*(x-column)>0)column=x;
             }
+            return column;
+        }
+        internal static double TailColumn(Rect[] strips,Rect wall,double free,double stop){
+            double side=Math.Sign(stop-free);
+            if(side==0||wall.IsEmpty)return stop;
+            double column=OutsideColumn(strips,wall,free,side);
             return column!=free&&side*(stop-column)>0?column:stop;
+        }
+
+        // A rotating feather may be closing in while the trunk is already
+        // leaving. Only consider a strip straddling the same exposed corner
+        // in both projections, with the old pose still above the surface.
+        internal static double ExposedCorner(Rect start,Rect end,Rect wall){
+            if(start.IsEmpty||end.IsEmpty||wall.IsEmpty||start.Bottom>wall.Top||end.Bottom<=wall.Top)return 0;
+            double mid=wall.Left+.5*wall.Width;
+            if(end.Left>mid&&end.Left<=start.Left&&start.Left<wall.Right&&
+               Math.Min(start.Right,end.Right)>wall.Right)return end.Width;
+            if(end.Right<mid&&end.Right>=start.Right&&start.Right>wall.Left&&
+               Math.Max(start.Left,end.Left)<wall.Left)return -end.Width;
+            return 0;
         }
 
         // Spend at most the length of the original constrained step on
         // the two legs combined. Debit the proposed lateral distance from
         // that budget separately for continuous and rounded coordinates.
-        internal static Vector CornerBudget(Vector step,Vector rounding,Vector free,Vector stop,double column){
+        internal static Vector CornerBudget(Vector step,Vector rounding,Vector free,Vector stop,double column,double reach=0){
             var held=step+stop;
-            if(held.Y>=0||step.Y+free.Y<=0||column<Math.Min(free.X,stop.X)||column>Math.Max(free.X,stop.X))
+            if(step.Y+free.Y<=0)return stop;
+            if(reach==0){
+                if(column<Math.Min(free.X,stop.X)||column>Math.Max(free.X,stop.X))return stop;
+                // A step can continue down yet overshoot sideways. Shorten
+                // that slide only along the trunk's existing outward motion.
+                if(held.Y>=0&&(column==stop.X||(step.X+free.X)*(column-free.X)<=0))return stop;
+            }else if(held.Y>=0||stop.X!=free.X||held.X*reach<=0||column!=Math.Round(column)||
+                     (column-free.X)*reach<=0||Math.Abs(column-free.X)>Math.Min(Math.Abs(reach),free.Y-stop.Y))
                 return stop;
             double remaining=held.Length-Math.Abs(step.X+column);
             var prior=step-rounding;
@@ -148,17 +173,27 @@ namespace Tunek
             double lateral=Math.Abs(prior.X+Math.Round(column));
             double pixel=Math.Floor(shown.Length-lateral-prior.Y);
             double y=Math.Min(free.Y,Math.Min(remaining-step.Y,pixel+.5-1e-7));
+            if(reach!=0&&((prior.X+column)*reach<=0||prior.Y+Math.Round(y)<0))return stop;
+            if(held.Y>=0&&(prior.Y+Math.Round(y)<0||lateral>=Math.Abs(shown.X)))return stop;
             if(!SensoryTrace.Finite(y)||step.Y+y<0||y<=stop.Y||
                 lateral+Math.Abs(prior.Y+Math.Round(y))>shown.Length+1e-8)return stop;
             return new Vector(column,y);
         }
 
-        Vector CornerSlide(Rect[] regions,Rect[] solids,Vector free,Vector stop,bool splitHead,Rect wall){
+        Vector CornerSlide(Rect[] regions,Rect[] solids,Vector free,Vector stop,bool splitHead,Rect wall,double reach){
             if(previousParts==null||previousParts.Length!=regions.Length||
                 previousParts[0].IsEmpty||regions[0].IsEmpty)return stop;
             var step=((regions[0].TopLeft-previousParts[0].TopLeft)+
                       (regions[0].BottomRight-previousParts[0].BottomRight))*.5;
-            if(step.Y+stop.Y>=0||step.Y+free.Y<=0)return stop;
+            if(step.Y+free.Y<=0)return stop;
+            // Without a lateral stop, require an actual whole column
+            // clearing the fan. Do not retry the old vertical line.
+            if(reach!=0){
+                double outside=OutsideColumn(tailPanels,wall,free.X,Math.Sign(reach));
+                var candidate=CornerBudget(step,previousRounding,free,stop,outside,reach);
+                return SmallerCorrection(regions,free,stop,candidate)&&ClearSlide(regions,solids,candidate,splitHead)
+                    ?candidate:stop;
+            }
             double column=TailColumn(tailPanels,wall,free.X,stop.X);
             if(column!=stop.X){
                 var edge=CornerBudget(step,previousRounding,free,stop,column);
@@ -167,6 +202,7 @@ namespace Tunek
             }
             // A second surface can still block the shorter slide. Retry
             // the previously checked column before keeping the full stop.
+            if(step.Y+stop.Y>=0)return stop;
             var next=CornerBudget(step,previousRounding,free,stop,stop.X);
             if(!SmallerCorrection(regions,free,stop,next)||!ClearSlide(regions,solids,next,splitHead))return stop;
             return next;

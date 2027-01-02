@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the other bird shifts during descent
+
+The [six rectangles representing the other bird](tests/FlightRecoveryChecks.cs) moved one pixel left during descent. At 30 Hz a feather rotated towards the corner of the head while the trunk was already moving away. The previous solver stopped the descent by lifting the entire bird. Moving the same silhouette three pixels left produced a larger reversal at 24 Hz.
+
+We replayed both shifts at 24, 30 and 60 Hz with the [earlier solver](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/0ba13b7c8c7a02d0830c18ccbd41d1903957a6b6) and the [revised one](src/TailTangent.cs). All six body regions move together in whole pixels over 240 ms starting at 1.90 s. The branch stays fixed. We measured the distance the centre of the trunk retraced vertically between successive frames in the 1.90–2.42 s window. The last column gives the largest two-dimensional departure from a straight line between the adjacent samples.
+
+| Leftward shift | Rate | Vertical reversal in px | Deviation in px |
+|---|---:|---:|---:|
+| 1 px | 30 Hz | 3.80 → 0 | 6.46 → 4.72 |
+| 3 px | 24 Hz | 10.21 → 0 | 10.76 → 3.04 |
+
+The other four runs showed zero vertical reversal with either solver. A strip must straddle the same exposed edge before and after the rotation. The [solver](src/RoomTravel.cs) can keep the trunk moving outwards only if the whole bird clears both segments of the slide, before and after pixel rounding. The shift cannot exceed the strip width or the original vertical correction. If the bird is still descending but the old slide went too far sideways, a nearer clear column can shorten it. [Geometry checks](tests/FlightBendChecks.cs) bound travel in both projections.
+
+**What happened after landing?** The foot reference stayed still for the first eight supported frames in all six runs. At 60 Hz that covers only 133 ms. We followed each run for the same 471 ms after the flight ended. The first later shift appeared at 400–467 ms. The model attributed each shift to overlap with the other body’s projected shape, which was stationary by then.
+
+| Other body | Foot reference moved right at 24 / 30 / 60 Hz |
+|---|---:|
+| 1 px left | 1 / 1 / 1 px |
+| 3 px left | 3 / 4 / 3 px |
+
+The difference of one pixel at 30 Hz remains open. The contact calculation checks each received pose. It cannot reconstruct the other body’s path between reports. [Pacific parrotlet experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured foot forces on instrumented perches. These simulated coordinates cannot establish toe force or grip quality in an African grey. We left the live session and decisions untouched.
+
 ## How much does order tell us
 
 Imagine hearing the same word next to a different word each time. The camera detector fires in one encounter out of four. Would the order of the last two results help predict the next one? [Alex transferred a comparison of relative size to new examples.](https://pubmed.ncbi.nlm.nih.gov/1935007/) That question about transfer in *The Alex Studies* motivated changing the accompanying word. Our model predicts a binary detection. The score cannot establish word comprehension.

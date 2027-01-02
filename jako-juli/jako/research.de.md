@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der Nachbar im Sinkflug die Position wechselt
+
+Die [sechs Rechtecke des anderen Vogels](tests/FlightRecoveryChecks.cs) rückten im Sinkflug um einen Pixel nach links. Bei 30 Hz drehte sich eine Feder zur Kopfkante hin, während sich der Rumpf schon entfernte. Die bisherige Kollisionsberechnung hob den ganzen Vogel an. Bei drei Pixeln Versatz nach links trat bei 24 Hz ein stärkerer Rücksprung auf.
+
+Wir verglichen beide Verschiebungen bei 24, 30 und 60 Hz mit der [bisherigen](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/0ba13b7c8c7a02d0830c18ccbd41d1903957a6b6) und der [neuen Berechnung](src/TailTangent.cs). Ab 1,90 s bewegen sich alle sechs Bereiche über 240 ms gemeinsam in ganzen Pixeln. Der Ast bleibt fest. Zwischen 1,90 und 2,42 s maßen wir, wie weit die Rumpfmitte den vorigen vertikalen Schritt zurücklief. Die letzte Spalte zeigt die größte zweidimensionale Abweichung von der Geraden zwischen den beiden Nachbarbildern.
+
+| Versatz nach links | Bildrate | Vertikaler Rücksprung in px | Abweichung in px |
+|---|---:|---:|---:|
+| 1 px | 30 Hz | 3,80 → 0 | 6,46 → 4,72 |
+| 3 px | 24 Hz | 10,21 → 0 | 10,76 → 3,04 |
+
+In den vier übrigen Läufen gab es bei beiden Verfahren keinen vertikalen Rücksprung. Der Federstreifen muss vor und nach der Drehung dieselbe freie Kante überragen. Die [Berechnung](src/RoomTravel.cs) lässt den Rumpf nur weiter nach außen gleiten, wenn der ganze Körper auf beiden Teilstrecken vor und nach der Pixelrundung frei bleibt. Den Versatz begrenzen Streifenbreite und ursprüngliche Höhenkorrektur. Geht die Abwärtsbewegung weiter, kann eine nähere freie Position einen zu großen seitlichen Schritt verkürzen. [Geometrieprüfungen](tests/FlightBendChecks.cs) begrenzen den Weg in beiden Projektionen.
+
+**Wie ging es nach der Landung weiter?** In allen sechs Läufen blieb der Fußbezugspunkt in den ersten acht Bildern mit Halt am Ast stehen. Bei 60 Hz sind das nur 133 ms. Deshalb beobachteten wir jeden Lauf bis 471 ms nach Flugende. Die erste spätere Verschiebung trat nach 400–467 ms auf. Die Berechnung führte sie jeweils auf eine Überlappung mit dem projizierten Körper des anderen Vogels zurück, der inzwischen stillstand.
+
+| Anderer Körper | Verschiebung des Fußbezugspunkts nach rechts bei 24 / 30 / 60 Hz |
+|---|---:|
+| 1 px nach links | 1 / 1 / 1 px |
+| 3 px nach links | 3 / 4 / 3 px |
+
+Der Unterschied von einem Pixel bei 30 Hz bleibt offen. Wir prüfen die gemeldeten Positionen. Der Weg des anderen Körpers dazwischen bleibt unbekannt. [Versuche mit *Forpus coelestis*](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) erfassten Kräfte an Messstangen. Aus den simulierten Koordinaten lassen sich weder Zehenkräfte noch die Qualität des Griffs eines Graupapageis ableiten. Die laufende Sitzung und die Entscheidungen blieben unverändert.
+
 ## Was die Reihenfolge verrät
 
 Ein vertrautes Wort bekommt jedes Mal ein anderes Nachbarwort. Der Detektor schlägt in einem Viertel der Fälle an. Hilft die Reihenfolge der beiden letzten Ergebnisse bei der nächsten Vorhersage? [Alex übertrug einen Größenvergleich auf neue Beispiele.](https://pubmed.ncbi.nlm.nih.gov/1935007/) Diese Frage zur Übertragung aus *The Alex Studies* gab den Anstoß zum Wechsel des Nachbarworts. Wir schätzen die Wahrscheinlichkeit eines Detektortreffers. Wortverständnis lässt sich daraus nicht ableiten.

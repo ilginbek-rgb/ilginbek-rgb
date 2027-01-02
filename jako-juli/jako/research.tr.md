@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Diğer kuş iniş sırasında yer değiştirince
+
+[Diğer kuşu temsil eden altı dikdörtgeni](tests/FlightRecoveryChecks.cs) iniş sırasında bir piksel sola kaydırdık. 30 Hz’de gövde başın kenarından uzaklaşırken bir kuyruk teleği o kenara doğru döndü. Eski temas hesabı inişi durdurmak için kuşun tamamını yukarı kaldırdı. Aynı silueti üç piksel sola kaydırınca 24 Hz’de daha büyük bir geri sıçrama ortaya çıktı.
+
+İki kaymayı da 24, 30 ve 60 Hz’de [önceki](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/0ba13b7c8c7a02d0830c18ccbd41d1903957a6b6) ve [yeni hesapla](src/TailTangent.cs) karşılaştırdık. Altı bölge 1,90 saniye geçtikten sonra 240 ms içinde birlikte tam piksellerle ilerliyor. Dal sabit. 1,90–2,42 saniye arasında gövde merkezinin bir önceki dikey adımı ne kadar geri aldığını ölçtük. Son sütunda gövde merkezinin iki komşu kareyi birleştiren çizgiden ne kadar saptığı görülüyor.
+
+| Sola kayma | Kare hızı | Dikey geri sıçrama (piksel) | Sapma (piksel) |
+|---|---:|---:|---:|
+| 1 piksel | 30 Hz | 3,80 → 0 | 6,46 → 4,72 |
+| 3 piksel | 24 Hz | 10,21 → 0 | 10,76 → 3,04 |
+
+Diğer dört koşuda iki hesapta da dikey geri sıçrama görülmedi. Teleğin aynı bölümü dönüşten önce ve sonra aynı açık kenarın iki yanına uzanmalı. [Temas hesabı](src/RoomTravel.cs) gövdenin dışa doğru hareketini ancak tüm gövde iki aşamada da engellere girmeden geçebiliyorsa sürdürüyor. Kontrol piksele yuvarlamadan önce ve sonra yapılıyor. Yana düzeltme ne telek şeridinin genişliğini ne de ilk dikey düzeltmeyi aşabiliyor. İniş sürerken gereğinden fazla yana kayan gövde için daha yakın bir boşluk da sınanıyor. [Geometri kontrolleri](tests/FlightBendChecks.cs) iki izdüşümde de alınan yolu sınırlıyor.
+
+**İnişten sonra ne oldu?** Altı koşuda da ayak referans noktası dala tutunduktan sonraki ilk sekiz karede sabit kaldı. 60 Hz’de bu süre yalnızca 133 ms. Bu yüzden her koşuyu uçuş bittikten sonra 471 ms boyunca izledik. İlk kayma 400–467 ms arasında ortaya çıktı. Temas hesabı her kaymayı diğer gövdenin izdüşümüyle örtüşmeye bağladı. Diğer gövde o sırada durmuştu.
+
+| Diğer gövde | Ayak referans noktasının sağa kayması, 24 / 30 / 60 Hz |
+|---|---:|
+| 1 piksel sola | 1 / 1 / 1 piksel |
+| 3 piksel sola | 3 / 4 / 3 piksel |
+
+30 Hz’deki bir piksellik farkın nedenini henüz belirleyemedik. Temas hesabı her bildirilen konumu denetliyor. İki bildirim arasında diğer gövdenin izlediği yolu bilmiyoruz. [*Forpus coelestis* türüyle yapılan araştırmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) tünek üzerindeki kuvvetler ölçüldü. Buradaki yapay koordinatlardan bir Afrika grisinin parmak kuvveti veya kavrama kalitesi çıkarılamaz. Canlı oturuma ve kararlara dokunmadık.
+
 ## Görülme sıklığı ve sıra
 
 Tanıdık bir sözcüğün yanına her seferinde başka bir sözcük geliyor. Görsel algılayıcı dört karşılaşmadan birinde sinyal veriyor. Son iki sonucun sırası, bir sonrakini tahmin etmeye yardımcı olur mu? [Alex, büyüklük karşılaştırmasını yeni örneklere aktarabildi.](https://pubmed.ncbi.nlm.nih.gov/1935007/) *The Alex Studies* kitabındaki aktarım sorusu, eşlik eden sözcüğü değiştirmemize esin verdi. Burada yalnızca algılayıcının sinyal verme olasılığını ölçüyoruz. Bu ölçüm, sözcüğün anlaşıldığını göstermez.
