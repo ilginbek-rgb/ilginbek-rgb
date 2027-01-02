@@ -5,10 +5,9 @@ namespace Tunek
 {
     internal sealed partial class HeatWaterBalance
     {
-        // Detached single-contact comparison. Input is a signed, normalized
-        // tangential load averaged over the last millisecond. Neither the
-        // eventual stop time nor the direction of slip is an input.
-        internal sealed class ShearTrace
+        // Detached contact comparison. Both the held and the continuous
+        // calculation deliver one pair of membrane drives per millisecond.
+        internal sealed partial class ShearTrace
         {
             const double Dt=PlantarAfferents.Step,Tissue=PlantarAfferents.TissueTime;
             const double Membrane=PlantarAfferents.MembraneSeconds;
@@ -66,6 +65,9 @@ namespace Tunek
                 if(Ticks==Window)throw new InvalidOperationException("Shear window full");
                 double a,b;
                 strain=Integrate(strain,load,rate,out a,out b);
+                Record(a,b);
+            }
+            void Record(double a,double b){
                 plus[Ticks]=forward.Step(gain*a,recovery);
                 minus[Ticks]=back.Step(gain*b,recovery);
                 Ticks++;
@@ -78,11 +80,11 @@ namespace Tunek
             // Costs only for events observed through this tick. Any
             // undelivered impulse will be billed only on its arrival.
             internal FootBalance Balance(int foot,BodyFlux other,double baseline,double energy,double water,
-                double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory){
+                double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory,double releaseJ=0){
                 if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                 if(Ticks==0)return null;
                 return AdvanceFootEvents(0,Ticks,null,other,baseline,energy,water,emit,arrival,relay,
-                    total,.5,null,respiratory,0,(tick,side)=>{
+                    total,.5,null,respiratory,releaseJ,(tick,side)=>{
                         if(side!=foot)return new Traffic();
                         var sum=plus[tick-1];sum.Include(minus[tick-1]);
                         return sum;

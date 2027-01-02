@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayak daldan ayrıldıktan sonra gelen sinyal
+
+**918 yapay temasın 162’sinde** uygulanan kuvvetin ters yönüne duyarlı aktarım hücresi sinyal verdi. Bu atımların hepsi ayağın daldan ayrıldığı anda veya sonrasında geldi. Ayak hiç yön değiştirmedi. Teğetsel yük azalırken doku gevşedi. Bu sinyali geriye kaymayı düzeltme komutu olarak yorumlamak yanıltıcı olurdu.
+
+**[Bir milisaniyenin içinde](src/ShearWave.cs).** Her milisaniyede kuvveti ortalamasında sabit tutan [önceki hesapta](#ayak-kaymayı-ne-kadar-erken-algılayabilir) bu tür 72 atım vardı. Yeni hesapta kayma sürtünmesi sona erene kadar [temas kuvvetinin](src/ObliqueContact.cs) yükselişini ve düşüşünü izliyoruz. Her aralıkta gerinimi ve hücre zarında biriken yükü hesaplıyor, akım yön değiştirdiği anda iki yönü ayırıyoruz. [Aktarım hücresi](src/ShearTrace.cs) eşiği yine milisaniyede bir kontrol ediyor. [Bağımsız sayısal hesapla](tests/ShearWaveChecks.cs) yapılan 1.280 karşılaştırmada ölçeklenmiş girdideki en büyük mutlak fark 10⁻⁸’in altında kaldı.
+
+**[Hareketli dal](tests/ShearWaveStudy.cs).** Kazanç 24 iken kuvvetin seyrini izlemek, gerinim hızına duyarlı devrede 157 temasın atım zamanlarını veya sayısını değiştirdi. Bunların 147’sinde yalnızca ters yöndeki sinyal değişti. İlk ölçüm düzeninde aynı 20 temasta erken atım geldi. Ölçüm saatini sekiz farklı konuma kaydırınca 918 temasın 16’sında her seferinde erken atım görüldü. Yalnızca gerinimi izleyen devrede dokuz dizi değişti, erken atım gelmedi.
+
+Aynı tahminden sonra ivmeyi değiştirdik. 612 karşılaştırmanın 15’inde gerinim hızı devresinin atım dizisi değişti. Giriş hızını ve ilk temas anını ayrı ayrı da değiştirdik. Beşinde yalnız hız, üçünde yalnız temas anı, yedisinde her biri tek başına fark yarattı. Kaymanın durup durmadığının değiştiği iki karşılaştırmayı iki devre de ayırt edemedi.
+
+**Yinelenen yük.** Dokunun ve sinapsların durumunu koruyarak aynı kuvveti iki kez uyguladık. Her satır 306 eşleştirilmiş karşılaştırma içeriyor. Maliyetler, rezervlerin yenilenmesi ve gecikmeli buharlaşma tamamlandığında kg başına ortalamalar. Depolanan ek ısı ve ek su kaybı ortalama kuvvetle yapılan hesaba göre verildi. Son sütun, salınan miktara bakmadan her varışa sabit maliyet verildiğinde gözden kaçan enerji farklarını sayıyor.
+
+| Başlangıçlar arası süre (ms) | Değişen atım dizisi | Ortalama kuvvetle maliyet (mJ) | Kuvvet eğrisiyle maliyet (mJ) | Ek ısı (mJ) | Ek su kaybı (ng) | Gözden kaçan fark |
+|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 131 | 6,0042 | 6,3024 | 0,1864 | 18,64 | 19 |
+| 64 | 70 | 5,1355 | 5,6108 | 0,2971 | 29,71 | 19 |
+| 128 | 48 | 5,0127 | 5,5541 | 0,3384 | 33,84 | 0 |
+
+Bir atımın çıkışına, varışına ve bir tam salıma ayrı ayrı 1/4096 J/kg maliyet verdik. Aktarım hücresinin bir atımı bunun yarısı. Yenilenme verimi %75. Bunlar model varsayımları. [Alex’in büyüklük ilişkilerini yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) koşulları değiştirme fikrine esin verdi. [Pasifik papağancıklarının ayak mekaniği](https://elifesciences.org/articles/46415), [insan parmak ucundan gelen sinyaller](https://elifesciences.org/articles/64679), [sinapsların enerji kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçekleri inceliyor. Hiçbiri bu devreyi Afrika grisinin ayağına göre ayarlamak için ölçüm sağlamıyor. Hesap uçuş ve karar süreçlerinden ayrı çalışıyor.
+
 ## Ayak kaymayı ne kadar erken algılayabilir
 
 [Önceki hesapta](#ayak-dal-boyunca-kayarken) ilk aktarım atımlarının hepsi geç gelmişti. Bu kez 918 yapay temasta dal boyunca etkiyen kuvveti yönüyle birlikte [iki devreye](src/ShearTrace.cs) verdik. Biri dokunun gerinimine, diğeri gerinimin değişim hızına duyarlı. En yüksek kazançta ikinci devre **20 temasta** kayma sürerken atım üretti. En büyük zaman farkı **1,51 ms** idi. Yalnızca 12 örnekte en az bir milisaniye kaldı. Bu 20 örneğin ikisinde kayma en geç ayrılma anında durdu. Diğer 18’inde ayak daldan ayrılırken hâlâ kayıyordu. Erken gelen atım tek başına güvenli kavramayı göstermiyor.

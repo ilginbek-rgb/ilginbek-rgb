@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The foot never reversed
+
+A toe signal pointed the other way in [162 simulated contacts](biology.md#a-pulse-after-the-foot-leaves). All 162 pulses arrived at or after separation as the tissue relaxed. Following the force within each millisecond revealed more of these pulses. When a change in approach altered whether sliding stopped, the relays missed both cases. This separate calculation leaves Jako’s flight untouched.
+
 ## 2 January 2027 · The first long pause before X
 
 What if the word that seemed to predict a visual change always came after a longer pause? The [new observer](research.md#a-word-or-a-pause) found no way to separate them while they always occurred together. When we varied the pauses in synthetic sequences, combining forecasts helped in all 32 runs driven by timing. When the word remained the clue, the older prediction won every time. Neither estimate directs Jako.

@@ -3441,6 +3441,11 @@ namespace Tunek
             ShearSignals();
             ShearPhase();
             ShearPairs();
+            WaveQuadrature();
+            WaveBoundaries();
+            WaveSpeed(true);
+            WaveSpeed(false);
+            WaveRepeats();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

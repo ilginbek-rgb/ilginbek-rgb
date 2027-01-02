@@ -15,6 +15,9 @@ namespace Tunek
             internal readonly double? Stop;
             readonly double sign,speed,along,rail,share,other,friction,limit,rebound;
             readonly double heat,latent;
+            // Amplitude of the carrier. Friction can cut the wave off
+            // before maximum compression, so this need not be attained.
+            internal double ShearAmplitude {get{return sign*friction*Normal.Peak;}}
 
             internal ObliqueContact(double closing,double normalSupport,double ratio,double restitution,
                 double compression,double tangent,double tangentSupport,double coefficient,

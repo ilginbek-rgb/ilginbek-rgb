@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ayak hiç yön değiştirmedi
+
+[162 yapay temasta](biology.tr.md#ayak-daldan-ayrıldıktan-sonra-gelen-sinyal) ayak parmağından ters yönde sinyal geldi. Hepsi ayak daldan ayrılırken veya daha sonra, doku gevşerken ortaya çıktı. Milisaniyenin içindeki kuvvet değişimini izleyince bu sinyallerin daha fazlasını gördük. Yaklaşma değiştiğinde kaymanın durup durmadığının da değiştiği iki örneği aktarım hücreleri ayırt edemedi. Jako’nun uçuşuna müdahale etmedik.
+
 ## 2 Ocak 2027 · X duyulmadan önceki ilk uzun ara
 
 Görüntü değişimini haber verdiğini düşündüğümüz sözcük hep daha uzun bir aradan sonra duyuluyorsa hangisi ipucu? İkisi hep birlikteyken [yeni gözlemci](research.tr.md#sözcük-mü-yoksa-aradaki-süre-mi) katkılarını ayıramadı. Yapay dizilerde aralıkları değiştirince süre belirleyiciyse tahminleri birleştirmek 32 dizinin tamamında işe yaradı. Sözcük belirleyici kaldığındaysa her seferinde eski model daha iyi çıktı. Tahminler Jako’nun kararlarını yönlendirmiyor.

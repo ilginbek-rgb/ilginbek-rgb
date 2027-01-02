@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein Impuls nach dem Abheben
+
+Bei **162 von 918 simulierten Kontakten** feuerte eine Relaiszelle für die Gegenrichtung zur wirkenden Kraft. Jeder dieser Impulse kam frühestens beim Abheben. Der Fuß wechselte nie die Richtung. Das Gewebe entspannte sich mit nachlassender Scherkraft. Wer das Signal als Aufforderung versteht, ein Zurückrutschen zu korrigieren, würde es falsch deuten.
+
+**[Innerhalb einer Millisekunde](src/ShearWave.cs).** In der [früheren Rechnung](#wie-früh-meldet-ein-zeh-das-rutschen) ergab die je Millisekunde gemittelte Kraft 72 solche Impulse. Nun verfolgen wir zusätzlich den Verlauf der [Kontaktkraft](src/ObliqueContact.cs) bis zum Ende der Gleitreibung. Wir integrieren Dehnung und Membranladung abschnittsweise und trennen die Ströme beim Vorzeichenwechsel. Das [Relais](src/ShearTrace.cs) prüft seine Schwelle weiterhin einmal pro Millisekunde. Bei 1.280 [unabhängigen numerischen Vergleichen](tests/ShearWaveChecks.cs) blieb die maximale absolute Abweichung im normierten Eingang unter 10⁻⁸.
+
+**[Bewegter Ast](tests/ShearWaveStudy.cs).** Bei Verstärkung 24 änderte der Kraftverlauf in 157 Kontakten die Zeiten oder Anzahl der Relaisimpulse für die Dehnungsrate. In 147 davon änderte sich nur die Gegenrichtung. Beim ursprünglichen Messtakt lieferten dieselben 20 Kontakte einen frühen Impuls. Bei acht Verschiebungen des Takts gelang das in 16 Fällen jedes Mal. Bei der Dehnung allein änderten sich neun Folgen. Frühe Impulse blieben aus.
+
+Nach einer gemeinsamen Prognose variierten wir die Beschleunigung. In 15 von 612 Vergleichen änderte sich die Impulsfolge für die Dehnungsrate. Wir variierten Auftreffgeschwindigkeit und Kontaktzeitpunkt auch einzeln. In fünf Fällen wirkte nur die Geschwindigkeit, in drei nur der Zeitpunkt und in sieben jeder Faktor für sich. Zweimal änderte sich, ob der Fuß zu rutschen aufhörte. Beide Relaismodelle verfehlten diese Unterschiede.
+
+**Wiederholte Last.** Zwei identische Kraftverläufe folgten aufeinander. Gewebe und Synapsen behielten ihren Zustand. Jede Zeile umfasst 306 Paarvergleiche. Die Kosten sind Mittelwerte pro kg nach Auffüllen der Reserven und verzögerter Verdunstung. Zusätzliche gespeicherte Wärme und Wasserverluste beziehen sich auf die Rechnung mit gemittelter Kraft. Die letzte Spalte zählt Kostenunterschiede, die bei einem Festpreis pro Ankunft unabhängig von der freigesetzten Menge verschwinden.
+
+| Abstand der Anfänge (ms) | Geänderte Impulsfolgen | Kosten bei mittlerer Kraft (mJ) | Kosten mit Kraftverlauf (mJ) | Zusätzliche Wärme (mJ) | Mehrverlust an Wasser (ng) | Verdeckte Unterschiede |
+|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 131 | 6,0042 | 6,3024 | 0,1864 | 18,64 | 19 |
+| 64 | 70 | 5,1355 | 5,6108 | 0,2971 | 29,71 | 19 |
+| 128 | 48 | 5,0127 | 5,5541 | 0,3384 | 33,84 | 0 |
+
+Aussenden, Ankunft und volle Freisetzung kosten jeweils 1/4096 J/kg. Ein Relaisimpuls kostet die Hälfte. Der Wirkungsgrad beim Auffüllen beträgt 75 %. Das sind Modellannahmen. [Alex’ Übertragung von Größenverhältnissen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regt den Wechsel der Bedingungen an. [Fußmechanik bei Sperlingspapageien](https://elifesciences.org/articles/46415), [Signale aus menschlichen Fingerkuppen](https://elifesciences.org/articles/64679), [Energieverbrauch an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Ebenen. Keine dieser Arbeiten liefert eine Kalibrierung für Graupapageienzehen. Die Rechnung beeinflusst weder Flug noch Entscheidungen.
+
 ## Wie früh meldet ein Zeh das Rutschen
 
 In der [vorigen Rechnung](#wenn-der-fuß-am-ast-entlangrutscht) kamen alle Relaisimpulse zu spät. Zwei [Richtungsschaltungen](src/ShearTrace.cs) erhielten dieselbe vorzeichenbehaftete Tangentialkraft aus 918 simulierten Kontakten. Eine reagiert auf die Verformung, die andere auf deren Änderungsrate. Bei höchster Verstärkung lieferte die zweite Schaltung in **20 Fällen** schon während des Rutschens einen Impuls. Der größte Vorsprung betrug **1,51 ms**. Nur zwölfmal blieb eine volle Millisekunde. In zwei der 20 Fälle endete das Gleiten spätestens beim Ablösen. In den übrigen 18 rutschte der Fuß beim Ablösen noch. Ein früher Impuls allein belegt keinen sicheren Griff.

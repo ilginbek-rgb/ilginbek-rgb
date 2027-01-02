@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A pulse after the foot leaves
+
+In **162 of 918 synthetic contacts**, a relay fired in the direction opposite to the applied force. Every one of those pulses came at or after separation. The foot never reversed. The tissue relaxed as the tangential load fell. Reading the pulse as a command to correct a backward slide would misinterpret the signal.
+
+**[What changes inside a millisecond](src/ShearWave.cs).** In the [earlier calculation](#can-a-toe-signal-slip-before-it-ends), holding the mean force for each millisecond produced 72 such pulses. We now also follow the rise and fall of the [contact force](src/ObliqueContact.cs) until friction cuts off. We integrate strain and membrane charge on each part of the wave, separating opposite currents where their sign changes. The same [relay](src/ShearTrace.cs) still checks threshold once per millisecond. Across 1,280 [independent numerical comparisons](tests/ShearWaveChecks.cs) the largest absolute difference in normalized drive was below 10⁻⁸.
+
+**[Moving support](tests/ShearWaveStudy.cs).** With gain 24, following the wave changed the timing or count of relay pulses in 157 contacts for the strain rate channel. In 147 of those, only the opposing channel changed. The same 20 contacts still gave an early pulse at the original clock offset. Across eight offsets 16 gave one every time. For strain alone, nine traces changed and none gave early signals.
+
+We then varied acceleration after a common forecast. Of 612 matched comparisons, 15 changed the rate relay sequence. We tested entry speed and contact time separately. Only speed had an effect in five comparisons, only timing in three and both separately in seven. In the two cases where the change affected whether sliding stopped, both relay models missed the distinction.
+
+**Repeated loading.** We applied the same force profile twice, retaining tissue and terminal state. Each row covers 306 paired comparisons. Costs are means per kg after reserve refill and delayed evaporation. Extra stored heat and water lost compare the wave with the held mean. The last column counts differences in metabolic input that disappear when every arrival costs the same regardless of release.
+
+| Gap between starts (ms) | Relay traces changed | Cost with mean force (mJ) | Cost with force curve (mJ) | Extra heat (mJ) | Extra water lost (ng) | Hidden differences |
+|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 131 | 6.0042 | 6.3024 | 0.1864 | 18.64 | 19 |
+| 64 | 70 | 5.1355 | 5.6108 | 0.2971 | 29.71 | 19 |
+| 128 | 48 | 5.0127 | 5.5541 | 0.3384 | 33.84 | 0 |
+
+One emission, one arrival and one full release each cost 1/4096 J/kg. A relay pulse costs half that. Refill efficiency is 75%. These are simulation assumptions. [Alex’s transfer of size relations](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivates changing conditions. [Parrotlet foot mechanics](https://elifesciences.org/articles/46415), [human fingertip signals](https://elifesciences.org/articles/64679), [synaptic energy use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) address different scales. None calibrates this circuit in African grey toes. The calculation runs separately from flight and decisions.
+
 ## Can a toe signal slip before it ends
 
 In the [previous calculation](#when-the-foot-slides-along-the-branch), every relay pulse arrived too late. We gave two [directional circuits](src/ShearTrace.cs) the same signed tangential load from 918 simulated contacts. One responds to deformation, the other to how quickly it changes. At the highest gain the second circuit sent a relay pulse during sliding in **20 contacts**. The longest lead was **1.51 ms**. Only 12 leads lasted a full millisecond. In two of the 20 cases sliding stopped by separation. In the other 18 the foot was still sliding when it left the surface. An early pulse alone cannot establish a secure grip.
