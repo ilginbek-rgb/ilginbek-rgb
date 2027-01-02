@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the same cue returns
+
+Imagine five sounds in rotation. After one, fatigue often falls as the stress signal rises. The two changes can cancel in the total. Can the [observer](src/OpposedLoad.cs) learn how much cancels when a sound only has a weak link to the outcome?
+
+**A threshold that was out of reach.** Give every observation weight 0.1. Previously, each erased 3% of the earlier evidence. Just before the same cue returned, its retained weight could never exceed 0.1 × 0.97⁴ / (1 − 0.97⁵) ≈ 0.63. The minimum is 1. Now [evidence of weight c](src/ReliefHistory.cs) retains 0.97ᶜ of prior evidence. Only the matching cue gains weight. With the same room for change every time, the [first forecast](tests/OpposedCreditChecks.cs) arrives at observation 326. There are enough earlier forecasts to compare errors at 651.
+
+**What if the relationship reverses?** We also track squared errors of the pooled and cue estimates with retention 0.85ᶜ. When the cue has done worse recently, its learned share falls in proportion to pooled error divided by cue error. Only predictions made before the outcome count.
+
+![After a reversal, adding the cue starts to help in the third block of 100 observations.](opposed-credit.svg)
+
+The [synthetic study](tests/OpposedCreditStudy.cs) kept total squared load at three and varied which components changed. In each of 32 runs we scored 500 forecasts after 1,000 observations. At weight 0.1, the [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/58ac054abf9fd229245ff84de09f81dce1412c26/jako-juli/jako/src/OpposedLoad.cs) could score none. Lower mean squared error is better.
+
+| Relation | Pooled | With cue |
+|---|---:|---:|
+| Stable | 0.10479 | 0.00612 |
+| Reversed | 0.10464 | 0.10749 |
+| Unrelated | 0.10454 | 0.10495 |
+
+The cost of reversal persisted over the full 500 observations. Omitting the recent error adjustment raised that error to 0.11833. At weight 0.2 the old model adapted faster overall (0.02225 versus 0.06230). Splitting each observation into 2, 10 or 37 parts preserved the four underlying estimates to within 5 × 10⁻¹⁴ in 594 comparisons. Interim forecasts can change the error history.
+
+[Alex’s comparisons](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) in the research behind *The Alex Studies* motivated varying the components while preserving a relation. [Monkey cortical recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC3079398/) show several timescales for reward history. Both rates are modeling choices. The observer estimates changes in simulated needs, makes no diagnosis of emotion and has no path to action selection. The live session was untouched.
+
 ## A mirror pair revisited
 
 [Pair C](#the-direction-of-a-silhouette) used to produce the same eight outline readings. The left and right halves balance each other. So do the alternating columns. What changes if we compare the columns **above and below the middle**?
@@ -727,7 +749,7 @@ Fatigue falls from 0.8 to 0.2 while the stress channel rises from 0.2 to 0.8. Ea
 
 **What can cancel?** We use the six [drive levels](src/Brain.cs) that already enter the relief signal. The stress channel includes feather sensation. Add the decreases in squared levels and separately add the increases. The smaller total is the offset. To find its upper bound from the starting state, assign the largest *k* squared levels to the falling group. This maximizes both the room to fall and the remaining group’s room to rise. Take the best split over *k* from 1 to 5. Searching all 64 assignments gave the same maximum for each of [729 starting states](tests/OpposedLoadChecks.cs).
 
-**Learning from earlier errors.** At selection, the [sensory trace](src/SensoryCircuit.cs) freezes two forecasts. One uses the earlier mean offset capped at the current maximum. The other multiplies that maximum by a fraction fitted by least squares through the origin. Past errors determine the blend. The same blend is applied to the history of the current cue. A second learned weight controls how far the baseline moves toward that cue estimate. Both weights use the weighted sum of forecast differences times prior residuals divided by the weighted sum of squared differences plus 0.0001 times total weight, bounded to [0, 1]. Each informative outcome retains 97% of previous weight. Only session statistics survive an episode.
+**Learning from earlier errors.** At selection, the [sensory trace](src/SensoryCircuit.cs) freezes two forecasts. One uses the earlier mean offset capped at the current maximum. The other multiplies that maximum by a fraction fitted by least squares through the origin. Past errors determine the blend. The same blend is applied to the history of the current cue. A second learned weight controls how far the baseline moves toward that cue estimate. Both weights use the weighted sum of forecast differences times prior residuals divided by the weighted sum of squared differences plus 0.0001 times total weight, bounded to [0, 1]. The initial version retained 97% of previous weight per informative outcome. [Fractional weights](#when-the-same-cue-returns) now control how fast evidence fades. Only session statistics survive an episode.
 
 **[Equal net load](tests/OpposedLoadChecks.cs).** In 32 synthetic sequences of 256 episodes per row, the squared levels sum to three at both endpoints. At episode 129 the three falling drives exchange roles with the other three. We report mean squared error over episodes 129–256 in each run, 4,096 predictions per row, while learning continues. Values below 0.0000005 round to zero.
 

@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı ipucu yeniden geldiğinde
+
+Beş sesin sırayla geldiğini düşünelim. Birinin ardından yorgunluk azalırken stres sinyali sık sık artıyor. Toplam aynı kalabilir. Sesle sonuç arasındaki bağ zayıf olsa bile [gözlemci](src/OpposedLoad.cs) bu iki değişimin birbirini ne ölçüde dengeleyeceğini öğrenebilir mi?
+
+**Ulaşılamayan eşik.** Her gözlemin ağırlığı 0,1 olsun. Eskiden her gözlem önceki birikimin %3’ünü siliyordu. Aynı ses yeniden gelmeden hemen önce o sese ait ağırlık 0,1 × 0,97⁴ / (1 − 0,97⁵) ≈ 0,63 değerini aşamıyordu. Gereken alt sınır 1. Artık [ağırlığı c olan bir gözlem](src/ReliefHistory.cs) geçmişin 0,97ᶜ kadarını koruyor. Yalnızca eşleşen ipucu yeni ağırlık kazanıyor. Değişim kapasitesi sabitken [ilk tahmin](tests/OpposedCreditChecks.cs) 326. gözlemde oluşuyor. Hataları karşılaştırmaya yetecek sayıda tahmin 651. gözlemde birikiyor.
+
+**Bağlantı tersine dönerse ne olur?** Genel tahminin ve ipucuna özgü tahminin hata karelerini ayrıca 0,85ᶜ katsayısıyla izliyoruz. Son dönemde ipucunun hatası daha büyükse öğrendiği payı genel hatanın ipucu hatasına oranıyla çarpıp azaltıyoruz. Yalnızca sonuçtan önce yapılmış tahminleri hesaba katıyoruz.
+
+![Bağlantı tersine döndükten sonra ipucunu hesaba katmak yüz gözlemlik üçüncü grupta yarar sağlamaya başlıyor.](opposed-credit.svg)
+
+[Yapay verilerde](tests/OpposedCreditStudy.cs) hangi bileşenlerin değiştiğini çeşitlendirdik. Yüklerin kareleri toplamı hep üçtü. 32 ayrı dizinin her birinde 1.000 gözlemden sonraki 500 tahmini puanladık. Ağırlık 0,1 iken [önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/58ac054abf9fd229245ff84de09f81dce1412c26/jako-juli/jako/src/OpposedLoad.cs) bunların hiçbirini puanlayamamıştı. Tablodaki ortalama hata karesi küçüldükçe tahmin iyileşiyor.
+
+| Bağlantı | Genel | İpucuyla |
+|---|---:|---:|
+| Sabit | 0,10479 | 0,00612 |
+| Tersine dönen | 0,10464 | 0,10749 |
+| İlişkisiz | 0,10454 | 0,10495 |
+
+Tersine dönüşten sonraki 500 gözlemin tamamında ipucunu kullanmanın maliyeti hâlâ görülüyor. Yakın geçmişteki hataları hesaba katmayınca hata 0,11833’e çıktı. Ağırlık 0,2 iken eski sürüm değişime daha hızlı uyum sağlıyordu (0,02225 ve 0,06230). Aynı gözlemi 2, 10 ve 37 parçaya böldüğümüzde 594 karşılaştırmada dört temel tahminin farkı 5 × 10⁻¹⁴ değerinin altında kaldı. Aradaki ek tahminler hata geçmişini değiştirebilir.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), ilişkiyi koruyarak bileşenleri değiştirme fikrine kaynak oldu. [Maymunlarda yapılan ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC3079398/) geçmiş ödüllerin farklı zaman ölçeklerinde iz bıraktığını gösteriyor. İki katsayı da model varsayımı. Gözlemci simülasyondaki ihtiyaçların değişimini tahmin ediyor. Duygu tanısı koymuyor ve eylem seçimine katılmıyor. Canlı oturuma dokunmadık.
+
 ## Aynadaki iki şekle yeniden bakış
 
 [C çiftindeki](#siluetin-yönü) iki şekil, önceki sekiz siluet ölçümünde aynı sonucu veriyordu. Sağ ve sol yarılar dengede. Sütunları bir artı bir eksi sayınca da fark çıkmıyor. Peki sütunların dağılımını **üst ve alt yarıda ayrı ayrı** karşılaştırırsak ne olur?
@@ -731,7 +753,7 @@ Yorgunluk 0,8’den 0,2’ye düşerken stres sinyali 0,2’den 0,8’e çıkıy
 
 **Ne kadarı dengelenebilir?** Rahatlama hesabına giren aynı altı [gereksinim düzeyini](src/Brain.cs) kullanıyoruz. Stres sinyaline tüy duyusu da katılıyor. Düzeylerin karelerindeki azalışları ve artışları ayrı topluyoruz. İki toplamdan küçüğü dengelenen kısım. Üst sınırı bulmak için başlangıçtaki en büyük *k* kareyi azalan gruba ayırıyoruz. Böylece hem bu grubun azalabileceği hem de geri kalanların artabileceği miktar en yüksek oluyor. *k* için 1’den 5’e kadar tüm değerleri karşılaştırıp en yüksek sınırı alıyoruz. [729 başlangıç durumunun](tests/OpposedLoadChecks.cs) her birinde 64 olası yön dağılımını tek tek hesaplamak da aynı sonucu verdi.
 
-**Önceki hatalardan öğrenme.** [Duyu devresi](src/SensoryCircuit.cs) seçim anında iki tahmini sabitliyor. İlki geçmiş ortalamayı güncel üst sınırla kısıtlıyor. İkincisi üst sınırı, sıfırdan geçen bir doğruya en küçük kareler yöntemiyle uydurulan oranla çarpıyor. Geçmiş hatalar bu iki tahminin ağırlıklarını belirliyor. Aynı karışımı o duyuma özgü geçmişe de uyguluyoruz. İkinci bir katsayı, temel tahmini bu sonuca ne kadar yaklaştıracağımızı belirliyor. İki katsayı için de tahmin farkıyla önceki hatanın çarpımlarını ağırlıklı topluyoruz. Bu toplamı, farkların karelerinin ağırlıklı toplamına toplam ağırlığın 0,0001 katını ekleyerek elde ettiğimiz sayıya bölüyoruz. Katsayıları 0 ile 1 arasında tutuyoruz. Bilgi taşıyan her yeni sonuçta eski ağırlığın %97’si korunuyor. İstatistikler yalnızca o oturumda tutuluyor.
+**Önceki hatalardan öğrenme.** [Duyu devresi](src/SensoryCircuit.cs) seçim anında iki tahmini sabitliyor. İlki geçmiş ortalamayı güncel üst sınırla kısıtlıyor. İkincisi üst sınırı, sıfırdan geçen bir doğruya en küçük kareler yöntemiyle uydurulan oranla çarpıyor. Geçmiş hatalar bu iki tahminin ağırlıklarını belirliyor. Aynı karışımı o duyuma özgü geçmişe de uyguluyoruz. İkinci bir katsayı, temel tahmini bu sonuca ne kadar yaklaştıracağımızı belirliyor. İki katsayı için de tahmin farkıyla önceki hatanın çarpımlarını ağırlıklı topluyoruz. Bu toplamı, farkların karelerinin ağırlıklı toplamına toplam ağırlığın 0,0001 katını ekleyerek elde ettiğimiz sayıya bölüyoruz. Katsayıları 0 ile 1 arasında tutuyoruz. İlk sürümde bilgi taşıyan her yeni sonuçta eski ağırlığın %97’si korunuyordu. Şimdi geçmişin zayıflama hızını [sonucun ağırlığı](#aynı-ipucu-yeniden-geldiğinde) belirliyor. İstatistikler yalnızca o oturumda tutuluyor.
 
 **[Net yük sabitken](tests/OpposedLoadChecks.cs)** her satırda 256’şar karşılaşmadan oluşan 32 yapay dizi kullandık. Her karşılaşmanın başında ve sonunda kareler toplamı üç. 129. karşılaşmada azalan üç sinyal diğer üçüyle yer değiştiriyor. Öğrenme sürerken her dizinin 129–256. karşılaşmalarındaki ortalama karesel hatayı ölçtük. Satır başına 4.096 tahmin var. 0,0000005’ten küçük değerler sıfıra yuvarlandı.
 

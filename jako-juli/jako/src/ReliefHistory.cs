@@ -39,8 +39,12 @@ namespace Tunek
         // One unit of outcome credit advances one step. Both moments
         // integrate the same amount of evidence. Splitting a constant
         // input cannot increase its effective sample count.
-        struct EvidenceStep {
+        internal struct EvidenceStep {
             internal readonly double Retain,Added,Squared;
+            EvidenceStep(double retain){Retain=retain;Added=Squared=0;}
+            // Other cues age on the same clock, without receiving a
+            // measurement. So do scores before a forecast is available.
+            internal EvidenceStep AgeOnly {get{return new EvidenceStep(Retain);}}
             internal EvidenceStep(double keep,double credit){
                 if(credit==1){Retain=keep;Added=Squared=1;return;}
                 Retain=Math.Pow(keep,credit);

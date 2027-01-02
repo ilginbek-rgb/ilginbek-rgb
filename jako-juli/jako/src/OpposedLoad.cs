@@ -1,4 +1,5 @@
 using System;
+using Step=Tunek.ReliefHistory.EvidenceStep;
 
 namespace Tunek
 {
@@ -65,16 +66,23 @@ namespace Tunek
         struct Weight {
             internal double Sum,Squares;
             internal bool Ready {get{return Sum>=1&&Sum*Sum>=6*Squares;}}
-            internal void Add(double w){Sum=Keep*Sum+w;Squares=Keep*Keep*Squares+w*w;}
+            internal void Add(Step step){
+                Sum=step.Retain*Sum+step.Added;
+                Squares=step.Retain*step.Retain*Squares+step.Squared;
+            }
         }
         struct Fit {
             Weight mass;
             double sum,xy,xx,xxSquares;
-            internal void Add(double cap,double amount,double w){
-                mass.Add(w);sum=Keep*sum+w*amount;
-                double x=w*cap*cap;
-                xx=Keep*xx+x;xxSquares=Keep*Keep*xxSquares+x*x;
-                xy=Keep*xy+w*cap*amount;
+            internal void Add(double cap,double amount,Step step){
+                mass.Add(step);
+                sum=step.Retain*sum+step.Added*amount;
+                double x=cap*cap;
+                xx=step.Retain*xx+step.Added*x;
+                // Integrate squared weights over the same evidence
+                // interval. Squaring the integral rewards subdivision.
+                xxSquares=step.Retain*step.Retain*xxSquares+step.Squared*x*x;
+                xy=step.Retain*xy+step.Added*cap*amount;
             }
             // A few very large capacities must not stand in for a
             // well-supported proportional fit.
@@ -91,13 +99,15 @@ namespace Tunek
             internal bool Ready {get{return scores.Ready;}}
             internal double Mass {get{return scores.Sum;}}
             internal double Value {get{return Ready?Life.Unit(cross/(power+.0001*scores.Sum)):0;}}
-            internal void Add(double d,double y,double w){
-                scores.Add(w);
-                cross=Keep*cross+w*d*y;power=Keep*power+w*d*d;
+            internal void Add(double d,double y,Step step){
+                scores.Add(step);
+                cross=step.Retain*cross+step.Added*d*y;
+                power=step.Retain*power+step.Added*d*d;
             }
         }
         struct Calibration {
             Fraction fraction;
+            double recentBody,recentSpecific;
             double baseLoss,learnedLoss;
             internal Prediction? Freeze(double cap,Fit pool,Fit local,double scale){
                 if(!pool.Ready||!local.Ready)return null;
@@ -105,17 +115,23 @@ namespace Tunek
                 double mean=pool.Mean(cap),own=local.Mean(cap);
                 double baseline=mean+scale*(b-mean),specific=own+scale*(c-own);
                 double share=fraction.Value;
+                // Paired errors from already issued forecasts only. A
+                // short loss history can reduce the long fit, never raise it.
+                if(recentSpecific>recentBody)share*=recentBody/recentSpecific;
                 return new Prediction{Mean=mean,CueMean=own,Scale=scale,Baseline=baseline,Specific=specific,
                     Body=b,Cue=c,Share=share,Adaptive=baseline+share*(specific-baseline),Comparable=fraction.Ready,
                     BodyError=fraction.Ready?Math.Sqrt(baseLoss/fraction.Mass):0,
                     AdaptiveError=fraction.Ready?Math.Sqrt(learnedLoss/fraction.Mass):0};
             }
-            internal void Add(Prediction? forecast,double amount,double credit){
+            internal void Add(Prediction? forecast,double amount,Step step,Step fast){
                 var p=forecast.GetValueOrDefault();
-                double w=forecast.HasValue?credit:0;
+                if(!forecast.HasValue){step=step.AgeOnly;fast=fast.AgeOnly;}
                 double d=p.Specific-p.Baseline,y=amount-p.Baseline,e=amount-p.Adaptive;
-                fraction.Add(d,y,w);
-                baseLoss=Keep*baseLoss+w*y*y;learnedLoss=Keep*learnedLoss+w*e*e;
+                fraction.Add(d,y,step);
+                recentBody=fast.Retain*recentBody+fast.Added*y*y;
+                recentSpecific=fast.Retain*recentSpecific+fast.Added*(y-d)*(y-d);
+                baseLoss=step.Retain*baseLoss+step.Added*y*y;
+                learnedLoss=step.Retain*learnedLoss+step.Added*e*e;
             }
         }
         readonly Fit[] fits=new Fit[SensoryCircuit.Channels];
@@ -144,11 +160,13 @@ namespace Tunek
             // for the pooled and cue fits. No extra updates per frame.
             if(limit>1e-10){
                 var p=Pending.GetValueOrDefault();
-                scale.Add(p.Body-p.Mean,s.Offset-p.Mean,Pending.HasValue?credit:0);
-                pooled.Add(limit,s.Offset,credit);
+                var step=new Step(Keep,credit);
+                scale.Add(p.Body-p.Mean,s.Offset-p.Mean,Pending.HasValue?step:step.AgeOnly);
+                pooled.Add(limit,s.Offset,step);
+                var fast=new Step(0.85,credit);
                 for(int i=0;i<fits.Length;i++){
-                    fits[i].Add(limit,s.Offset,i==cue?credit:0);
-                    gains[i].Add(i==cue?Pending:null,s.Offset,credit);
+                    fits[i].Add(limit,s.Offset,i==cue?step:step.AgeOnly);
+                    gains[i].Add(i==cue?Pending:null,s.Offset,step,fast);
                 }
             }
             limit=0;Pending=null;

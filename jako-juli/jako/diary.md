@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The fifth sound
+
+A weak cue recurring every fifth observation used to fade too quickly to qualify. In [32 synthetic histories](research.md#when-the-same-cue-returns) the cue helped every time the relationship held. When it reversed, the first 100 forecasts were about twice as costly as ignoring the cue.
+
 ## 2 January 2027 · The two sides of a shape
 
 Of 1,024 new [mirror images](research.md#a-mirror-pair-revisited), 129 still matched the original, down from 245. The smaller original matched every time. When a strip hid the middle, ten fewer originals matched directly.

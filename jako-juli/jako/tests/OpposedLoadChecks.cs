@@ -41,7 +41,7 @@ namespace Tunek
         // Full-history recalculation of both blends, with different
         // credit and delays between occurrences of a cue.
         static void OpposedBatch(){
-            const int count=180;
+            const int count=320;
             var random=new Random(61772);var h=new ReliefHistory();
             var cap=new double[count];var amount=new double[count];var weight=new double[count];
             var cue=new int[count];var past=new OpposedLoad.Prediction?[count];
@@ -58,8 +58,11 @@ namespace Tunek
                 if(frozen.HasValue&&frozen.Value.Comparable){
                     double total=0,sum=0,xx=0,xy=0,local=0,own=0,lxx=0,lxy=0;
                     double a=0,b=0,c=0,d=0,body=0,adaptive=0,scored=0;
-                    for(int i=0;i<n;i++){
-                        double w=weight[i]*Math.Pow(.97,n-i-1);
+                    double age=0,fastBody=0,fastSpecific=0;
+                    for(int i=n-1;i>=0;i--){
+                        double w=(Math.Pow(.97,age)-Math.Pow(.97,age+weight[i]))/.03;
+                        double recent=(Math.Pow(.85,age)-Math.Pow(.85,age+weight[i]))/.15;
+                        age+=weight[i];
                         total+=w;sum+=w*amount[i];xx+=w*cap[i]*cap[i];xy+=w*cap[i]*amount[i];
                         if(cue[n]==cue[i]){
                             local+=w;own+=w*amount[i];lxx+=w*cap[i]*cap[i];lxy+=w*cap[i]*amount[i];
@@ -69,6 +72,8 @@ namespace Tunek
                         double z=p.Body-p.Mean;
                         a+=w*z*(amount[i]-p.Mean);b+=w*(z*z+.0001);
                         if(cue[n]!=cue[i])continue;
+                        fastBody+=recent*Math.Pow(amount[i]-p.Baseline,2);
+                        fastSpecific+=recent*Math.Pow(amount[i]-p.Specific,2);
                         double v=p.Specific-p.Baseline;
                         c+=w*v*(amount[i]-p.Baseline);d+=w*(v*v+.0001);
                         body+=w*Math.Pow(amount[i]-p.Baseline,2);
@@ -76,6 +81,7 @@ namespace Tunek
                         scored+=w;
                     }
                     double scale=Life.Unit(a/b),share=Life.Unit(c/d);
+                    if(fastSpecific>fastBody)share*=fastBody/fastSpecific;
                     double baseLine=(1-scale)*Math.Min(sum/total,cap[n])+scale*cap[n]*xy/xx;
                     double specific=(1-scale)*Math.Min(own/local,cap[n])+scale*cap[n]*lxy/lxx;
                     var f=frozen.Value;
@@ -90,7 +96,7 @@ namespace Tunek
                 if(!NearToe(latest.Limit,cap[n])||!latest.Before.Equals(frozen)||h.Balance.Pending.HasValue)
                     throw new Exception("Opposing forecast changed at settlement");
             }
-            Check(tested>110,"İki öğrenilen ağırlık ve duyuma özgü geçmiş hatalar, 180 sonucun ayrı hesaplanan geçmişiyle uyuşuyor");
+            Check(tested>110,"İki zaman ölçeğindeki ağırlıklar ve duyuma özgü hatalar, 320 sonucun ayrı hesaplanan geçmişiyle uyuşuyor");
         }
 
         enum OpposedMode { Capacity,Constant,Cue,Independent,Reversal,Swap }
@@ -227,6 +233,7 @@ namespace Tunek
 
         static void OpposedLoadChecks(){
             OpposedBounds();OpposedBatch();OpposedBreaks();
+            OpposedReadiness();OpposedPartition();OpposedCreditStudy();
             foreach(OpposedMode mode in Enum.GetValues(typeof(OpposedMode)))OpposedSeries(mode);
             double off,a,b;
             var baseline=OpposedReplay(4,1,false,out off);

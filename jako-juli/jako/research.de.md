@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn derselbe Reiz wiederkehrt
+
+Fünf Geräusche wechseln sich ab. Nach einem davon sinkt oft die Müdigkeit, während das Stresssignal steigt. In der Summe können sich die Änderungen aufheben. Kann der [Beobachter](src/OpposedLoad.cs) vorhersagen, wie viel sich ausgleicht, selbst wenn der Zusammenhang mit dem einzelnen Geräusch unsicher ist?
+
+**Eine unerreichbare Schwelle.** Jede Beobachtung erhält das Gewicht 0,1. Bisher gingen bei jeder Beobachtung 3 % der früheren Evidenz verloren. Vor der Wiederkehr desselben Reizes blieb sein Gewicht stets unter 0,1 × 0,97⁴ / (1 − 0,97⁵) ≈ 0,63. Das Minimum liegt bei 1. Jetzt bleibt bei [Gewicht c](src/ReliefHistory.cs) der Anteil 0,97ᶜ erhalten. Nur der passende Reiz gewinnt Gewicht hinzu. Bei konstantem Spielraum für Veränderungen entsteht die [erste Prognose](tests/OpposedCreditChecks.cs) bei Beobachtung 326. Ab Beobachtung 651 reichen die früheren Prognosen für einen Fehlervergleich.
+
+**Was passiert, wenn sich der Zusammenhang umkehrt?** Wir verfolgen die quadratischen Fehler der allgemeinen und der reizspezifischen Schätzung auch mit dem Faktor 0,85ᶜ. Schneidet die reizspezifische Schätzung zuletzt schlechter ab, multiplizieren wir ihren erlernten Anteil mit dem Verhältnis des allgemeinen zum reizspezifischen Fehler. Nur vor dem Ergebnis abgegebene Prognosen zählen.
+
+![Nach der Umkehr hilft die Information über den Reiz ab dem dritten Block von 100 Beobachtungen.](opposed-credit.svg)
+
+In der [synthetischen Studie](tests/OpposedCreditStudy.cs) blieb die Summe der quadrierten Belastungen bei drei, während die beteiligten Komponenten wechselten. Jeder der 32 Durchläufe umfasste 1.000 Beobachtungen und anschließend 500 bewertete Prognosen. Bei Gewicht 0,1 konnte die [vorige Version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/58ac054abf9fd229245ff84de09f81dce1412c26/jako-juli/jako/src/OpposedLoad.cs) keine davon bewerten. Kleinere mittlere quadratische Fehler sind besser.
+
+| Zusammenhang | Allgemein | Mit Reiz |
+|---|---:|---:|
+| Stabil | 0,10479 | 0,00612 |
+| Umgekehrt | 0,10464 | 0,10749 |
+| Unabhängig | 0,10454 | 0,10495 |
+
+Über alle 500 Beobachtungen blieb nach der Umkehr ein Nachteil. Ohne Korrektur anhand der jüngsten Fehler stieg der Fehler auf 0,11833. Bei Gewicht 0,2 passte sich die alte Version insgesamt schneller an (0,02225 gegenüber 0,06230). Eine Teilung in 2, 10 oder 37 Abschnitte änderte die vier Grundschätzungen in 594 Vergleichen um weniger als 5 × 10⁻¹⁴. Zusätzliche Zwischenprognosen können den Fehlerverlauf verändern.
+
+[Alex’ Vergleiche](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) aus der Forschung zu *The Alex Studies* regten dazu an, bei gleicher Beziehung einzelne Merkmale zu variieren. [Messungen an Affen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3079398/) zeigen mehrere Zeitskalen für frühere Belohnungen. Beide Faktoren sind Modellannahmen. Der Beobachter schätzt Veränderungen simulierter Bedürfnisse. Er diagnostiziert keine Gefühle und wählt keine Handlungen aus. Die laufende Sitzung blieb unverändert.
+
 ## Das Spiegelpaar im zweiten Vergleich
 
 Bei [Paar C](#die-richtung-einer-silhouette) stimmten bisher alle acht Umrisswerte überein. Linke und rechte Hälfte gleichen sich aus. Auch die abwechselnd gezählten Spalten halten sich die Waage. Was passiert, wenn wir die Spalten **oberhalb und unterhalb der Mitte** vergleichen?
@@ -727,7 +749,7 @@ Die Ermüdung sinkt von 0,8 auf 0,2, während der Stresskanal von 0,2 auf 0,8 st
 
 **Wie viel Ausgleich ist möglich?** Wir verwenden dieselben sechs [Bedürfniswerte](src/Brain.cs) wie bei der Entlastungsrechnung. In den Stresskanal geht auch die Gefiederempfindung ein. Wir addieren die Abnahmen der quadrierten Werte und getrennt davon die Zunahmen. Die kleinere Summe ergibt den Ausgleich. Zur Berechnung der Obergrenze ordnen wir die *k* größten quadrierten Anfangswerte der fallenden Gruppe zu. Damit maximieren wir zugleich den möglichen Rückgang und den Spielraum für die Zunahme der übrigen Werte. Wir wählen die beste Aufteilung für *k* von 1 bis 5. Die Suche über alle 64 Zuordnungen ergab bei jedem der [729 Anfangszustände](tests/OpposedLoadChecks.cs) dieselbe Obergrenze.
 
-**Lernen aus früheren Fehlern.** Bei der Auswahl hält die [sensorische Spur](src/SensoryCircuit.cs) zwei Prognosen fest. Die erste begrenzt den bisherigen Mittelwert auf das aktuelle Maximum. Die zweite multipliziert das Maximum mit einem durch lineare Regression ohne Achsenabschnitt geschätzten Anteil. Frühere Fehler bestimmen die Mischung. Dieselbe Mischung gilt für die Vorgeschichte des aktuellen Reizes. Ein zweites gelerntes Gewicht bestimmt den Einfluss dieser reizspezifischen Schätzung. Für beide Gewichte teilen wir die gewichtete Summe der Produkte aus Prognosedifferenz und bisherigem Restfehler durch die gewichtete Summe der quadrierten Differenzen plus 0,0001 mal Gesamtgewicht. Die Gewichte liegen zwischen 0 und 1. Nach jedem informativen Ergebnis bleiben 97 % des vorherigen Gewichts erhalten. Die Statistik gilt nur für die Sitzung.
+**Lernen aus früheren Fehlern.** Bei der Auswahl hält die [sensorische Spur](src/SensoryCircuit.cs) zwei Prognosen fest. Die erste begrenzt den bisherigen Mittelwert auf das aktuelle Maximum. Die zweite multipliziert das Maximum mit einem durch lineare Regression ohne Achsenabschnitt geschätzten Anteil. Frühere Fehler bestimmen die Mischung. Dieselbe Mischung gilt für die Vorgeschichte des aktuellen Reizes. Ein zweites gelerntes Gewicht bestimmt den Einfluss dieser reizspezifischen Schätzung. Für beide Gewichte teilen wir die gewichtete Summe der Produkte aus Prognosedifferenz und bisherigem Restfehler durch die gewichtete Summe der quadrierten Differenzen plus 0,0001 mal Gesamtgewicht. Die Gewichte liegen zwischen 0 und 1. In der ersten Version blieben nach jedem informativen Ergebnis 97 % des vorherigen Gewichts erhalten. Heute bestimmt [das Gewicht jedes Ergebnisses](#wenn-derselbe-reiz-wiederkehrt), wie schnell die Spur verblasst. Die Statistik gilt nur für die Sitzung.
 
 **[Gleiche Nettobelastung](tests/OpposedLoadChecks.cs).** In 32 simulierten Folgen mit je 256 Episoden pro Zeile beträgt die Summe der Quadrate am Anfang und Ende jeweils drei. Ab Episode 129 tauschen die drei fallenden Werte ihre Rollen mit den übrigen drei. Die Tabelle zeigt den mittleren quadratischen Fehler der Episoden 129–256, insgesamt 4.096 Prognosen pro Zeile. Das Lernen läuft weiter. Werte unter 0,0000005 erscheinen gerundet als null.
 

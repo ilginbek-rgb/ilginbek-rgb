@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Beşinci ses
+
+Beş gözlemde bir geri gelen zayıf bir ipucunun izi eskiden yeterince birikemiyordu. Bağlantı sabitken ipucu [32 yapay dizinin hepsinde](research.tr.md#aynı-ipucu-yeniden-geldiğinde) tahmini iyileştirdi. Bağlantı tersine dönünce ilk 100 tahmindeki ortalama hata karesi, ipucunu kullanmayan tahminin yaklaşık iki katıydı.
+
 ## 2 Ocak 2027 · Bir şeklin iki yanı
 
 1.024 yeni [ayna görüntüsünden](research.tr.md#aynadaki-iki-şekle-yeniden-bakış) aslıyla eşleşenlerin sayısı 245’ten 129’a indi. Küçültülen asıl şekillerin tamamı eşleşti. Ortayı bir şerit kapattığında ise on asıl şekil daha doğrudan eşleşmenin dışında kaldı.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Das fünfte Geräusch
+
+Ein schwacher Reiz bei jeder fünften Beobachtung verblasste bisher zu schnell. Bei stabilem Zusammenhang half er in [allen 32 synthetischen Verläufen](research.de.md#wenn-derselbe-reiz-wiederkehrt). Nach der Umkehr war der mittlere quadratische Fehler der ersten 100 Prognosen etwa doppelt so hoch wie ohne den Reiz.
+
 ## 2. Januar 2027 · Die beiden Seiten einer Form
 
 Von 1.024 neuen [Spiegelbildern](research.de.md#das-spiegelpaar-im-zweiten-vergleich) passten noch 129 zum Original, zuvor waren es 245. Das verkleinerte Original passte jedes Mal. Verdeckte ein Streifen die Mitte, gab es zehn direkte Treffer weniger bei den Originalen.
