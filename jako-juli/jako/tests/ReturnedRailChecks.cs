@@ -3456,6 +3456,7 @@ namespace Tunek
             FibreDelayChecks();
             RecontactChecks();
             RefillPowerChecks();
+            RoundEntryChecks();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

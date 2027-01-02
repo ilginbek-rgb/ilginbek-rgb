@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which patch of the branch meets the toe
+
+The foot slid the same distance in the same direction. Only the starting patch of wood under the toe changed. In **43 of 512** simulated contacts the [timing signal comparing relay pulses at two sites](src/RelayOrder.cs) reversed. This is a reason to keep the surface coordinate when updating a landing forecast. A reversal alone cannot establish that the foot changed direction.
+
+**[Finding first touch](src/RoundEntry.cs).** In a cross section of a round branch, the toe moves at constant velocity. The centre of the branch accelerates and reverses its acceleration after 3 ms. The rim moves at +0.06 or −0.06 m/s relative to the centre. We split the 10 ms approach at every radial turning point and find the first inward crossing. This catches contact even when both endpoint samples are clear. At entry we resolve the relative velocity along the normal and tangent. The material coordinate advances by the radius times the change in angle, less rim travel. The [impact model](src/ObliqueContact.cs) then uses the tangent plane at first touch. It omits subsequent curvature and active grasping.
+
+**[What the forecast missed](tests/RoundEntryStudy.cs).** The forecast used a constant centre velocity. We replayed the updated impact twice, once retaining the forecast material coordinate and once updating it. The two replays share the same impact time, velocities and forces. The pattern repeats 64 times around the branch, every 1.35 mm. Two pressure sites 0.25 mm apart feed twelve simulated nerve endings. Their [relay gain](tests/SiteGainStudy.cs) came from earlier contacts and stayed fixed during each comparison.
+
+| Acceleration magnitude | Mean absolute timing shift | Mean absolute surface shift | Arrival pattern changed | Order signal changed | Reversed sign |
+|---|---:|---:|---:|---:|---:|
+| 0.4 m/s² | 9.16 μs | 2.49 μm | 170 | 17 | 9 |
+| 4 m/s² | 91.63 μs | 24.90 μm | 420 | 113 | 43 |
+
+Each row covers 512 pairs at 256 spatial samples per site. At 4 m/s² the mean absolute changes in normal and tangential speed were 2.14 and 2.29 mm/s. The timing shift compares the two trajectories. The last three columns isolate the surface shift. Changes include a signal appearing or disappearing. With 4 m/s², keeping the old patch masked 76 differences from the forecast, introduced 23 and gave a third result in 14 cases.
+
+At 64 samples per site and 4 m/s² we also changed one quantity at a time from the original forecast. Updating velocities alone changed 89 order signals, time alone 30 and material coordinate alone 115. Updating all three changed 151. These effects overlap.
+
+**[Resolution matters](src/SurfaceBands.cs).** In the second row, 8, 64 and 256 samples per site yielded 123, 118 and 113 changes respectively. All **43 reversals** at 256 points also appeared with the same signs at 64 points. In the first row just 7 of 9 persisted. [Independent checks](tests/RoundEntryChecks.cs) reconstructed 4,096 entries from known points of contact and verified that surface speed relative to the toe joins continuously to the sliding calculation.
+
+**[Cost of signalling](src/RefillPower.cs).** In the second row the minimum initial reserve differed by at least 0.1 mJ/kg in 318 pairs. After refill and evaporation, mean absolute differences were 0.809 mJ/kg in input, 0.506 mJ/kg in retained heat and 50.55 ng/kg in water. These follow from the same assumed conversion factors. Mechanical losses were identical within each pair.
+
+[Lovebirds on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) and [Pacific parrotlets on different surfaces](https://elifesciences.org/articles/46415) motivate separate measurements of approach and contact. [Alex’s transfer experiments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the use of earlier experience on new examples. No African grey measurements calibrate these bands, accelerations or nerve responses. All trajectories are synthetic and separate from flight control.
+
 ## When the foot refills its reserve
 
 A foot that receives the same average power can still need a larger energy reserve. In [1,534 of 1,536 comparisons](tests/RefillPowerStudy.cs), power that followed earlier nerve activity with a 32 ms time constant required less initial stock than a constant supply with the same mean offer. In **all 1,536**, the next-tick response needed less stock than the 32 ms response.

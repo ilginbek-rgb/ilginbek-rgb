@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmağın dala ilk değdiği yer
+
+Ayak aynı yönde ve aynı mesafede kaydı. Yalnızca ilk anda parmağın altına gelen ahşap bölgesi değişti. **512 yapay temasın 43’ünde** [iki bölgenin sinirsel iletim sırasını gösteren işaret](src/RelayOrder.cs) tersine döndü. Bu yüzden konma tahmini güncellenirken yüzeydeki temas yerini de izlemek gerekiyor. Sinyalin tek başına tersine dönmesi, ayağın yön değiştirdiğini göstermiyor.
+
+**[İlk teması bulmak](src/RoundEntry.cs)** için yuvarlak bir dalın enine kesitinde parmak ucunu sabit hızla hareket eden bir nokta olarak ele aldık. Dal merkezinin ivmesi 3 ms sonra yön değiştiriyor. Dönme nedeniyle yüzeyin merkeze göre hızı +0,06 veya −0,06 m/s. Yaklaşmanın son 10 milisaniyesini merkeze uzaklığın artıştan azalışa ya da azalıştan artışa geçtiği yerlerde bölüp içeri doğru ilk geçişi buluyoruz. Böylece iki ölçümde de dışarıda kalan bir parmağın aradaki temasını yakalayabiliyoruz. Temas anındaki bağıl hızı yüzeye dik ve teğet bileşenlere ayırıyoruz. Yarıçap ile açı değişiminin çarpımından yüzeyin dönerek aldığı yolu çıkarınca ahşap üzerindeki yer değişimini buluyoruz. [Darbe modeli](src/ObliqueContact.cs) bundan sonra ilk temasın teğet düzlemini kullanıyor. Sonraki eğrilik ve etkin kavrama bu hesaba girmiyor.
+
+**[Tahmin ile karşılaştırma](tests/RoundEntryStudy.cs)** için ilk hesapta dal merkezinin sabit hızla ilerleyeceğini varsaydık. Güncellenmiş darbeyi iki kez hesapladık. Birinde yüzeyde ilk tahmin edilen bölgeyi koruduk, diğerinde temas edilen bölgeyi de güncelledik. İki hesapta temas anı, hızlar ve kuvvetler aynıydı. Desen dalın çevresinde 1,35 mm arayla 64 kez tekrarlanıyor. Birbirinden 0,25 mm uzaktaki iki basınç bölgesi on iki sinir ucuna sinyal gönderiyor. [Aktarım kazancı](tests/SiteGainStudy.cs) önceki temaslardan öğrenildi ve her karşılaştırmada sabit tutuldu.
+
+| İvme büyüklüğü | Ortalama mutlak zaman farkı | Yüzeyde ortalama mutlak konum farkı | Darbe varışları değişti | Sıra sinyali değişti | İşaret tersine döndü |
+|---|---:|---:|---:|---:|---:|
+| 0,4 m/s² | 9,16 μs | 2,49 μm | 170 | 17 | 9 |
+| 4 m/s² | 91,63 μs | 24,90 μm | 420 | 113 | 43 |
+
+Her satırda bölge başına 256 noktadan örneklenen 512 çift var. 4 m/s² ivmede ortalama mutlak hız farkı yüzeye dik yönde 2,14 mm/s, teğet yönde 2,29 mm/s oldu. Zaman farkı iki yaklaşmayı karşılaştırıyor. Son üç sütun yalnızca ahşap üzerindeki konumun etkisini gösteriyor. Sinyalin belirmesi veya kaybolması da değişim sayılıyor. 4 m/s² ivmede eski konumu koruyunca ilk tahmine göre 76 fark gizlendi, 23 ek fark oluştu ve 14 örnekte üçüncü bir sonuç çıktı.
+
+64 noktada ve 4 m/s² ivmede ilk tahminin her bir bileşenini ayrı ayrı güncelledik. Yalnızca hızlar değiştiğinde 89, yalnızca zaman değiştiğinde 30, yalnızca yüzey konumu değiştiğinde 115 sıra sinyali değişti. Üçünü birlikte güncellediğimizde 151 sinyal değişti. Bu etkiler örtüşüyor.
+
+**[Örnekleme sıklığı](src/SurfaceBands.cs)** ikinci satırda sonucu etkiledi. Bölge başına 8, 64 ve 256 nokta kullanınca sırasıyla 123, 118 ve 113 değişim gördük. 256 noktada gördüğümüz **43 ters dönüşün tamamında** iki işaret de 64 noktadakiyle aynıydı. İlk satırda ise 9 ters dönüşten 7’si bu koşulu sağladı. [Bağımsız hesap](tests/RoundEntryChecks.cs) temas noktası bilinen 4.096 yaklaşmayı yeniden kurdu ve yüzeyin parmağa göre bağıl hızının kayma hesabına kesintisiz geçtiğini doğruladı.
+
+**[Sinirsel enerji hesabında](src/RefillPower.cs)** ikinci satırdaki 318 çiftte gereken başlangıç enerjisi en az 0,1 mJ/kg değişti. Depo dolup ek buharlaşma tamamlandığında ortalama mutlak farklar enerji girişinde 0,809 mJ/kg, tutulan ısıda 0,506 mJ/kg ve suda 50,55 ng/kg oldu. Üç değer aynı model katsayılarından türedi. Her çiftte mekanik kayıplar eşitti.
+
+[Sallanan tüneğe konan sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) ile [farklı yüzeylere konan Pasifik papağancıkları](https://elifesciences.org/articles/46415) üzerine çalışmalar, yaklaşma ve teması ayrı incelememize dayanak oldu. [Alex’in öğrendiği bir ilişkiyi yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) önceki deneyimi yeni örneklerde kullanmamıza fikir verdi. Desen, ivmeler ve sinir yanıtları Afrika grisi ölçümleriyle kalibre edilmemiş model varsayımları. Tüm yaklaşımlar yapay ve uçuş denetiminden bağımsız.
+
 ## Ayağın enerji deposu ne zaman doluyor
 
 Ortalama güç aynı kalsa bile ayağın başlangıçta ihtiyaç duyduğu enerji değişebiliyor. [1.536 karşılaştırmanın 1.534’ünde](tests/RefillPowerStudy.cs) ikmal gücü önceki sinir etkinliğini 32 ms zaman sabitiyle izlediğinde, aynı ortalama gücü sürekli sunan modele kıyasla daha küçük bir depo yetti. Güç bir sonraki adımda hedefe ulaştığında **1.536 örneğin tamamında** 32 ms’lik yanıta göre daha az enerjiyle başlamak mümkün oldu.

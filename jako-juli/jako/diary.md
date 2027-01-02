@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The wood under the toe
+
+A moving branch brought a slightly different patch of wood under the same toe. In [43 of 512 simulated contacts](biology.md#which-patch-of-the-branch-meets-the-toe) the order signal reversed even though the foot slid the same way. We can now track the point of first contact between frames. Jako’s flight choices stay untouched.
+
 ## 2 January 2027 · Remembering the previous sound
 
 The same auditory pathway led at the second reading in two episodes. Which one led the time before? In a simulation where the relationship reversed, using both episodes [reduced error in 28 of 32 runs](research.md#which-signal-came-before). When the relationship disappeared, remembering it hurt every time. The observer can now show both predictions together. It leaves Jako’s responses alone.

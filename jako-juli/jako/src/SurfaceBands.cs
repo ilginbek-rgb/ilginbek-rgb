@@ -17,13 +17,14 @@ namespace Tunek
                 struct Span {internal double Start,End,Peak;}
                 readonly double rise,end;
                 readonly List<Span> spans=new List<Span>();
-                const int Samples=8;
+                internal const int DefaultSamples=8;
 
-                // Phase in cycles at the footprint centre. Eight points
-                // sample the same length of material on both lanes.
+                // Phase in cycles at the footprint centre. Both lanes
+                // use the same midpoint rule, including on refinement.
                 internal Bands(ObliqueContact m,double scale,double period,double width,
-                    double phase,double contrast){
+                    double phase,double contrast,int samples=DefaultSamples){
                     if(m==null)throw new ArgumentNullException("m");
+                    if(samples<1||samples>512)throw new ArgumentOutOfRangeException("samples");
                     Validate(scale,"scale");Validate(period,"period");Validate(width,"width");
                     Validate(phase,"phase");Validate(contrast,"contrast");
                     if(scale==0||m.Normal.Peak>scale)throw new ArgumentOutOfRangeException("scale");
@@ -39,11 +40,12 @@ namespace Tunek
                     double distance=Math.Abs(travel),cycles=distance/period;
                     // Bound work for this explicit edge enumeration. Never
                     // silently undersample an unresolved spatial pattern.
-                    if(cycles>4096)throw new ArgumentOutOfRangeException("period");
+                    if(cycles>4096||cycles*samples>4096*DefaultSamples)
+                        throw new ArgumentOutOfRangeException("period");
                     var edges=new List<Edge>();
                     int level=0;
-                    for(int i=0;i<Samples;i++){
-                        double offset=((i+.5)/Samples-.5)*(width/period);
+                    for(int i=0;i<samples;i++){
+                        double offset=((i+.5)/samples-.5)*(width/period);
                         double start=direction*2*(phase+offset);
                         int band=(int)Math.Floor(start);
                         int value=(band%2==0?1:-1)*direction;
@@ -57,7 +59,7 @@ namespace Tunek
                         }
                     }
                     edges.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
-                    double amplitude=(m.Normal.Peak/scale)*contrast/Samples,previous=0;
+                    double amplitude=(m.Normal.Peak/scale)*contrast/samples,previous=0;
                     for(int i=0;i<edges.Count;){
                         // Slip is monotone through the last sliding instant.
                         double x=edges[i].Distance,lo=previous,hi=last;

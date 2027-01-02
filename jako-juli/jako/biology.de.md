@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wo die Zehe den Ast berührt
+
+Der Fuß glitt gleich weit in dieselbe Richtung. Nur die Stelle auf dem Holz, die zu Beginn unter der Zehe lag, änderte sich. Bei **43 von 512** simulierten Kontakten kehrte sich das [Signal für die Reihenfolge der Nervenimpulse](src/RelayOrder.cs) um. Bei der Aktualisierung einer Landeprognose lohnt es sich also, auch die Kontaktstelle zu bestimmen. Eine Umkehr des Signals allein belegt keinen Richtungswechsel des Fußes.
+
+**[Erster Kontakt](src/RoundEntry.cs).** Im Querschnitt eines runden Astes bewegt sich die Zehe mit konstanter Geschwindigkeit. Die Beschleunigung der Astmitte wechselt nach 3 ms ihr Vorzeichen. Durch die Drehung bewegt sich die Oberfläche relativ zur Mitte mit +0,06 oder −0,06 m/s. Wir teilen die 10 ms der Annäherung an den Extremstellen des Abstands auf und suchen den ersten Eintritt. So erkennen wir einen Kontakt auch zwischen zwei Messungen außerhalb des Astes. Wir zerlegen die Relativgeschwindigkeit in Normal- und Tangentialrichtung. Die Verschiebung auf dem Material ergibt sich aus dem Radius mal Winkeländerung abzüglich des Drehwegs. Das [Stoßmodell](src/ObliqueContact.cs) verwendet danach die Tangentialebene beim ersten Kontakt. Weitere Krümmung und aktives Greifen bleiben unberücksichtigt.
+
+**[Abweichung von der Prognose](tests/RoundEntryStudy.cs).** Die Prognose setzte eine konstante Geschwindigkeit der Astmitte voraus. Den aktualisierten Stoß berechneten wir einmal mit der vorhergesagten und einmal mit der aktualisierten Stelle auf dem Holz. Zeitpunkt, Geschwindigkeiten und Kräfte waren gleich. Das Muster wiederholt sich 64 Mal am Umfang, alle 1,35 mm. Zwei Druckstellen im Abstand von 0,25 mm speisen zwölf simulierte Nervenenden. Die [Verstärkung der Weiterleitung](tests/SiteGainStudy.cs) stammte aus früheren Kontakten und blieb innerhalb jedes Vergleichs konstant.
+
+| Betrag der Beschleunigung | Mittlere absolute Zeitabweichung | Mittlere absolute Ortsabweichung | Anderes Ankunftsmuster | Anderes Reihenfolgesignal | Vorzeichen umgekehrt |
+|---|---:|---:|---:|---:|---:|
+| 0,4 m/s² | 9,16 μs | 2,49 μm | 170 | 17 | 9 |
+| 4 m/s² | 91,63 μs | 24,90 μm | 420 | 113 | 43 |
+
+Jede Zeile umfasst 512 Paare mit 256 räumlichen Abtastpunkten je Druckstelle. Bei 4 m/s² betrug die mittlere absolute Geschwindigkeitsänderung in Normalrichtung 2,14 mm/s und in Tangentialrichtung 2,29 mm/s. Die Zeitabweichung vergleicht die beiden Bahnen. Die letzten drei Spalten isolieren den Einfluss des Ortes auf dem Holz. Auch das Auftauchen oder Verschwinden eines Signals zählt als Änderung. Bei 4 m/s² verdeckte die alte Stelle 76 Abweichungen von der Prognose, erzeugte 23 und ergab in 14 Fällen einen dritten Wert.
+
+Bei 64 Punkten und 4 m/s² änderten wir auch jede Größe einzeln gegenüber der ursprünglichen Prognose. Allein durch die Geschwindigkeiten änderten sich 89 Reihenfolgesignale, durch den Zeitpunkt 30 und durch den Ort auf dem Holz 115. Zusammen änderten sie 151 Signale. Die Effekte überschneiden sich.
+
+**[Auflösung](src/SurfaceBands.cs).** In der zweiten Zeile ergaben 8, 64 und 256 Abtastpunkte je Druckstelle 123, 118 und 113 Änderungen. Bei **allen 43 Umkehrungen** mit 256 Punkten stimmten beide Vorzeichen schon bei 64 Punkten überein. In der ersten Zeile galt das für 7 von 9. [Unabhängige Rechnungen](tests/RoundEntryChecks.cs) rekonstruierten 4.096 bekannte Kontakte und bestätigten den stetigen Übergang der Relativgeschwindigkeit zum Gleiten.
+
+**[Energie der Signale](src/RefillPower.cs).** In der zweiten Zeile unterschied sich der nötige Anfangsvorrat bei 318 Paaren um mindestens 0,1 mJ/kg. Nach Auffüllen und Verdunstung betrugen die mittleren absoluten Unterschiede 0,809 mJ/kg bei der Energiezufuhr, 0,506 mJ/kg bei der gespeicherten Wärme und 50,55 ng/kg beim Wasser. Alle drei Werte folgen aus denselben Modellkoeffizienten. Die mechanischen Verluste waren innerhalb jedes Paares gleich.
+
+[Aufnahmen von Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) und [Blaugenick-Sperlingspapageien auf unterschiedlichen Oberflächen](https://elifesciences.org/articles/46415) motivieren die getrennte Betrachtung von Anflug und Kontakt. [Alex’ Transferaufgaben](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten uns an, frühere Erfahrung auf neue Beispiele anzuwenden. Muster, Beschleunigungen und Nervensignale sind Modellannahmen ohne Kalibrierung an Graupapageien. Die synthetischen Bahnen bleiben von der Flugsteuerung getrennt.
+
 ## Wann sich die Reserve im Fuß wieder füllt
 
 Bei gleicher mittlerer Leistung kann ein Fuß unterschiedlich große Energiereserven brauchen. In [1.534 von 1.536 Vergleichen](tests/RefillPowerStudy.cs) genügte ein kleinerer Anfangsvorrat, wenn die Leistung der bisherigen Nervenaktivität mit einer Zeitkonstante von 32 ms folgte, als bei einem konstanten Angebot mit demselben Mittelwert. In **allen 1.536 Fällen** brauchte die Reaktion im nächsten Schritt weniger Vorrat als die Variante mit 32 ms.

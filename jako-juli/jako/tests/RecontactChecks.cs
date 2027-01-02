@@ -47,14 +47,17 @@ namespace Tunek
         sealed class RecontactLoad {
             readonly Shear.Bands a,b;
             internal readonly double Start,End;
-            internal RecontactLoad(double speed,double start,double centre,double bounce,double friction,bool roll){
+            internal RecontactLoad(double speed,double start,double centre,double bounce,double friction,bool roll)
+                :this(new Impact(speed*.001,-.15,1,bounce,.01025,.13,-.05,friction,.25,2,roll?2:0,roll?.13:0),
+                    start,centre,roll){}
+            internal RecontactLoad(Impact m,double start,double centre,bool? roll=null,
+                int samples=Shear.Bands.DefaultSamples){
                 const double pitch=.00135,offset=.000125/pitch;
-                var m=new Impact(speed*.001,-.15,1,bounce,.01025,.13,-.05,friction,.25,2,roll?2:0,roll?.13:0);
-                if(roll!=(m.SlipAt(.03)==0))throw new Exception("Wrong material motion");
+                if(roll.HasValue&&roll.Value!=(m.SlipAt(.03)==0))throw new Exception("Wrong material motion");
                 Start=start;End=start+m.Normal.Duration*1000;
                 double x=centre-offset,y=centre+offset;
-                a=new Shear.Bands(m,40,pitch,.00025,x-Math.Floor(x),.6);
-                b=new Shear.Bands(m,40,pitch,.00025,y-Math.Floor(y),.6);
+                a=new Shear.Bands(m,40,pitch,.00025,x-Math.Floor(x),.6,samples);
+                b=new Shear.Bands(m,40,pitch,.00025,y-Math.Floor(y),.6,samples);
             }
             internal void Advance(Shear low,Shear high,double ms){
                 low.ObserveBands(a,ms*.001);high.ObserveBands(b,ms*.001);
