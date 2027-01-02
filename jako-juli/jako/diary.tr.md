@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki atım arasındaki süre
+
+İki sinyal dizisinde hem atım sayısı hem de ortalama zaman aynı olabilir. [Kavrayış tahmini](biology.tr.md#atımlar-birbirine-yakın-mı-uzak-mı) artık atımların zaman aralığının ortasına uzaklığından da öğreniyor. Bu bilgi yeni yapay tutuşlarda hatayı azalttı, bağ tersine döndüğünde artırdı. İki yapay sinyal dizisiyle yaptığımız ayrı hesapta tahmin 12 yeni sonuçtan sonra yön değiştirdi. Tahminler Jako’nun hareketlerini etkilemiyor.
+
 ## 2 Ocak 2027 · Sayı aynı kaldı, zamanlama değişti
 
 [Parmağın altındaki iki bölge](biology.tr.md#parmağın-altında-ne-değişiyor) aynı yükü farklı oranlarda paylaştı. 3.666 yapay karşılaştırmada iki kanalda da darbe sayısı aynı kaldı ama zamanlama değişti. Kayma mesafesiyle birlikte desen aralığı ve temas uzunluğu da arttığında fark kayboldu. Bu sinyal Jako’nun davranışlarını etkilemiyor.

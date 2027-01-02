@@ -55,9 +55,13 @@ namespace Tunek
                 if(x.Tick!=250)throw new Exception("Missing full window");
                 for(int i=0;i<8;i++){
                     int sign=i<4?1:-1;
-                    int sum=0;
-                    foreach(int lag in new[]{20,27,36,45})sum+=sign*(2*(start+lag)-251);
-                    if(x.Balance[i]!=4*sign||x.Moment[i]!=sum)throw new Exception("Signed pulse moment");
+                    int sum=0,squared=0;
+                    foreach(int lag in new[]{20,27,36,45}){
+                        int k=2*(start+lag)-251;
+                        sum+=sign*k;squared+=sign*(3*k*k-62499);
+                    }
+                    if(x.Balance[i]!=4*sign||x.Moment[i]!=sum||x.Quadratic[i]!=squared)
+                        throw new Exception("Signed pulse moments");
                 }
                 if(start>1){
                     if(x.Moment[0]-lastMoment!=8)throw new Exception("Discontinuous clock");

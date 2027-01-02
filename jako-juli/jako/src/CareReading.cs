@@ -587,7 +587,7 @@ namespace Tunek
                 var r=trial.Relays.Value;
                 line+=string.Format(Tr,"\n8 parmağa düşen payın tahmin hatası · Son dağılım %{0:0.0} · doku karışımı %{1:0.0}",
                     100*r.HoldError,100*r.TissueError);
-                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment)
+                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment&&!r.HasQuadratic)
                     return line+"\nBu aralıkta atım sayısı ve zamanlaması parmakları ayırt etmiyor.";
                 if(r.HasCount||r.HasPhase){
                     line+=string.Format(Tr,"\nİki yarıya göre · {0} önceki örüntü",r.Prior);
@@ -597,6 +597,11 @@ namespace Tunek
                 if(r.HasCount||r.HasMoment){
                     line+=string.Format(Tr,"\nPencere içindeki atım zamanlarına göre · {0} önceki örüntü",r.MomentPrior);
                     if(r.MomentPrior>0)line+=string.Format(Tr," · hata %{0:0.0}",100*r.MomentError);
+                }
+                if(r.HasQuadratic){
+                    line+=string.Format(Tr,"\nAtımların zaman aralığının ortasına uzaklığı · {0} önceki örüntü",r.QuadraticPrior);
+                    if(r.QuadraticPrior>0)line+=string.Format(Tr," · uzaklıkla hata %{0:0.0}, uzaklık olmadan %{1:0.0}",
+                        100*r.QuadraticError,100*r.MatchedError);
                 }
             }
             return line;

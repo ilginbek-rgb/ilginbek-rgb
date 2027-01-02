@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two pulses close together or far apart
+
+On one toe, impulses at 61 and 190 ms have the same count, the same split between halves and the same time sum as impulses at 100 and 151 ms. The [previous estimate](#a-millisecond-at-the-middle-of-a-grip) treats these pairs alike. Jako’s [pressure observer](src/GripRelay.cs) now also learns whether distance in time from the middle of the window helps predict how much load each toe will carry 250 ms later.
+
+**Changing an association.** We first gave the observer 32 synthetic examples with the more widely spaced pairs on the more heavily loaded toes, then reversed the load distribution while keeping the impulses unchanged. Error rose to 15.89 percentage points on the first reversal. After **12 confirmed updates** it fell below the 8 points of the simpler estimate. After 32 it was 2.66 points. The crossover follows from the model’s retention of 95% of prior evidence per informative update. It gives no biological learning time.
+
+**[Transfer to a moving support](tests/GripQuadraticStudy.cs).** In a separate calculation the [toe circuit](src/PlantarAfferents.cs) received two 30 ms pressure changes. We trained on 32 shifts between feet with gaps of 86 or 146 ms between starts. On the first new grip the split moved inside each foot, with gaps of 80 or 140 ms. Signed counts, half differences and linear time sums matched between the two histories. After prediction a moving section reached the foot at 450 ms at one of two speeds in a 1:5 ratio. Errors at 500 ms are half the absolute differences summed over eight toe shares, averaged across both gaps, in percentage points.
+
+| Association | Entry | Count and linear time | With squared time |
+|---|---|---:|---:|
+| Preserved | Slow | 4.77 | 2.78 |
+| Preserved | Fast | 7.93 | 1.64 |
+| Reversed | Slow | 4.77 | 12.31 |
+| Reversed | Fast | 7.93 | 15.48 |
+
+**[Controls](tests/GripQuadraticChecks.cs).** For tick *t* from 1 to 250, the new weight is proportional to `3(2t − 251)² − 62499`. Its mean square is one after normalization. Rising and falling signals enter with opposite signs. The two estimates share the same history and ridge penalty. Independent QR solutions agreed within 10⁻¹⁰ across 101 fits. The [panel](src/CareReading.cs) compares these errors when the new signal differs across toes. The memory lasts for the session. Repeated readings add no observations and no estimate controls movement.
+
+**Energy and evidence.** With the association preserved, the original three channels per foot required 6.221 and 6.229 J/kg of modelled input for slow and fast entry over the 500 ms records, including refill. After delayed evaporation that corresponds to 3.888 and 3.893 J/kg of retained heat and 0.3888 and 0.3893 mg/kg of water loss above baseline. Separate fixed and activity-dependent recovery models gave 4.843/4.851 and 5.247/5.255 J/kg. We never add these alternatives or charge a second time for reading the same spikes. Processing costs are unspecified.
+
+[Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the unfamiliar test. [Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/) and [timing in human fingertip afferents](https://pubmed.ncbi.nlm.nih.gov/14730306/) concern different species. The clock, fit and budgets are numerical assumptions. We have no African grey measurements for these coefficients.
+
 ## What changes under the toe
 
 The [rolling perch comparison](#when-the-surface-turns) left 918 pairs with identical shear despite a twofold difference in sliding distance. Could pressure at different parts of a toe reveal what total force missed?

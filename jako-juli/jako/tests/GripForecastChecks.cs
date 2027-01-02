@@ -92,6 +92,8 @@ namespace Tunek
         static void GripForecastChecks(){
             RelayTransferChecks();
             GripMomentChecks();
+            ToeTimeFitChecks();
+            ToeTimeBranchChecks();
             int paths=0;
             for(int mode=0;mode<3;mode++){
                 var rows=GripCurve(mode,0,1);
@@ -100,6 +102,10 @@ namespace Tunek
                     for(int i=0;i<rows.Length;i++){
                         var a=rows[i];var b=other[i];
                         var ra=a.Relays.Value;var rb=b.Relays.Value;
+                        if(ra.QuadraticPrior!=rb.QuadraticPrior||!NearToe(ra.QuadraticGain,rb.QuadraticGain)||
+                            !NearToe(ra.FullLevel,rb.FullLevel)||!NearToe(ra.FullTime,rb.FullTime)||
+                            !NearToe(ra.MatchedError,rb.MatchedError)||!NearToe(ra.QuadraticError,rb.QuadraticError))
+                            throw new Exception("Quadratic clock moved with delivery");
                         if(ra.MomentPrior!=rb.MomentPrior||!NearToe(ra.LevelGain,rb.LevelGain)||
                             !NearToe(ra.MomentGain,rb.MomentGain)||!NearToe(ra.MomentError,rb.MomentError))
                             throw new Exception("Within-window timing moved with delivery");
@@ -155,13 +161,14 @@ namespace Tunek
                 }
                 g.Read(mode==9?630:550,.5);
                 if(g.Memory.Examples!=0||g.Memory.RelayExamples!=0||g.Memory.MomentExamples!=0||
-                    g.Memory.Latest.HasValue||!Near(g.Memory.Weights.Hold,1.0/3))
+                    g.Memory.QuadraticExamples!=0||g.Memory.Latest.HasValue||!Near(g.Memory.Weights.Hold,1.0/3))
                     throw new Exception("Learning across invalid contact "+mode);
                 blocked++;
             }
             var flat=new ForecastGrip();
             for(int t=0;t<=1600;t+=50)flat.Read(t,.5,8);
-            Check(blocked==10&&flat.Memory.Examples==0&&flat.Memory.RelayExamples==0&&flat.Memory.Latest.HasValue,
+            Check(blocked==10&&flat.Memory.Examples==0&&flat.Memory.RelayExamples==0&&
+                flat.Memory.QuadraticExamples==0&&flat.Memory.Latest.HasValue,
                 "Aynı andaki yük düzeltmesi, destek kaybı ve kesintiler bekleyen öğrenmeyi iptal ediyor, aynı tahminler kanıt eklemiyor");
         }
 
@@ -181,6 +188,7 @@ namespace Tunek
             var forecast=soles.Continuity.Forecast;
             long relayCount=forecast.RelayExamples;
             long moments=forecast.MomentExamples;
+            long squared=forecast.QuadraticExamples;
             var score=forecast.Latest.Value;
             Func<bool,string> read=fresh=>CareReading.Read(b,utc,new CareSignals(),fresh,false,utc,0,false,false,utc,0).FootDetail;
             string panel=read(true);
@@ -195,6 +203,8 @@ namespace Tunek
                 same&=comparison.Pulses(side,channel)==soles.Afferents.Pulses(side,channel);
             Check(same&&forecast.Examples==5&&score.Prior==4&&score.Equals(forecast.Latest.Value)&&
                 score.Relays.HasValue&&forecast.RelayExamples==relayCount&&forecast.MomentExamples==moments&&(moments>0)==signal&&
+                forecast.QuadraticExamples==squared&&panel.Contains("ortasına uzaklığı")==score.Relays.Value.HasQuadratic&&
+                !read(false).Contains("ortasına uzaklığı")&&
                 panel.Contains("8 parmağa")&&!read(false).Contains("8 parmağa")&&
                 panel.Contains("Pencere içindeki atım")==signal&&!read(false).Contains("Pencere içindeki atım")&&
                 panel.Contains("parmakları ayırt etmiyor")!=signal&&
@@ -206,7 +216,8 @@ namespace Tunek
             Check(forecast.Examples==5&&!forecast.Latest.HasValue&&!read(true).Contains("250 ms aralıklı tutuş tahmini"),
                 "Kaymada eski tahmin gizleniyor, doğrulanan örnekler korunuyor");
             soles.Clear();
-            Check(forecast.Examples==0&&forecast.RelayExamples==0&&forecast.MomentExamples==0&&!forecast.Latest.HasValue,
+            Check(forecast.Examples==0&&forecast.RelayExamples==0&&forecast.MomentExamples==0&&
+                forecast.QuadraticExamples==0&&!forecast.Latest.HasValue,
                 "Duyu oturumu temizlenince geçici tutuş bağlantıları kaldırılıyor");
         }
     }

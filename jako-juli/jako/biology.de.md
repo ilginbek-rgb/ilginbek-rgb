@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Impulse mit kleinem oder großem Abstand
+
+Impulse bei 61 und 190 ms haben dieselbe Anzahl, dieselbe Verteilung auf beide Hälften und dieselbe Zeitsumme wie Impulse bei 100 und 151 ms. Die [bisherige Schätzung](#eine-millisekunde-in-der-mitte-des-griffs) behandelt diese Paare gleich. Jakos [Druckprognose](src/GripRelay.cs) lernt jetzt auch, ob der zeitliche Abstand zur Fenstermitte hilft, den Lastanteil jeder Zehe 250 ms später vorherzusagen.
+
+**Wenn sich der Zusammenhang ändert.** In 32 simulierten Beispielen trugen die Zehen mit den weiter auseinanderliegenden Impulsen mehr Last. Dann kehrten wir die Lastverteilung bei unveränderten Impulsen um. Der Fehler stieg zunächst auf 15,89 Prozentpunkte. Nach **12 bestätigten Aktualisierungen** fiel er unter die 8 Punkte der einfacheren Schätzung. Nach 32 lag er bei 2,66 Punkten. Dieser Verlauf ergibt sich aus der Gewichtung bisheriger Beobachtungen mit 95 % pro aussagekräftiger Aktualisierung. Eine biologische Lerndauer lässt sich daraus nicht ableiten.
+
+**[Übertragung auf eine bewegte Stange](tests/GripQuadraticStudy.cs).** In einer getrennten Rechnung erhielt die [Zehenschaltung](src/PlantarAfferents.cs) zwei Druckänderungen von je 30 ms. Bei 32 Lastwechseln zwischen den Füßen lagen die Anfänge 86 oder 146 ms auseinander. Beim ersten neuen Griff wechselte die Last innerhalb jedes Fußes, mit Abständen von 80 oder 140 ms. Vorzeichenbehaftete Anzahl, Differenz der Hälften und lineare Zeitsumme stimmten überein. Nach der Prognose erreichte ein beweglicher Abschnitt den Fuß bei 450 ms mit zwei möglichen Geschwindigkeiten im Verhältnis 1:5. Der Fehler bei 500 ms entspricht der halben Summe der absoluten Abweichungen über acht Zehen, gemittelt über beide Abstände, in Prozentpunkten.
+
+| Zusammenhang | Kontakt | Anzahl und lineare Zeit | Mit quadratischer Zeit |
+|---|---|---:|---:|
+| Erhalten | Langsam | 4,77 | 2,78 |
+| Erhalten | Schnell | 7,93 | 1,64 |
+| Umgekehrt | Langsam | 4,77 | 12,31 |
+| Umgekehrt | Schnell | 7,93 | 15,48 |
+
+**[Kontrollen](tests/GripQuadraticChecks.cs).** Für den Zeitschritt *t* von 1 bis 250 ist das neue Gewicht proportional zu `3(2t − 251)² − 62499`. Das mittlere Quadrat beträgt nach Normierung eins. Steigende und fallende Signale gehen mit umgekehrten Vorzeichen ein. Beide Schätzungen nutzen dieselbe Vorgeschichte und Regularisierung. In 101 Anpassungen betrug die Abweichung von unabhängigen QR-Lösungen weniger als 10⁻¹⁰. Die [Anzeige](src/CareReading.cs) vergleicht die Fehler, wenn sich das neue Signal zwischen Zehen unterscheidet. Der Speicher gilt für die Sitzung. Wiederholtes Auslesen fügt keine Beobachtungen hinzu. Die Prognosen steuern keine Bewegung.
+
+**Energie und Befunde.** Bei erhaltenem Zusammenhang benötigten die drei ursprünglichen Kanäle pro Fuß für die 500-ms-Aufzeichnungen einschließlich Auffüllen im Modell insgesamt 6,221 und 6,229 J/kg bei langsamem und schnellem Kontakt. Nach verzögerter Verdunstung blieben zusätzlich 3,888 und 3,893 J/kg Wärme und 0,3888 und 0,3893 mg/kg Wasserverlust. Getrennte Modelle für feste und aktivitätsabhängige Erholung ergaben 4,843/4,851 und 5,247/5,255 J/kg. Die Alternativen bleiben getrennt. Dieselben Impulse werden nur einmal berechnet. Die Kosten der Auswertung bleiben offen.
+
+[Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die neue Aufgabe an. [Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) und [zeitliche Signale menschlicher Fingerkuppen](https://pubmed.ncbi.nlm.nih.gov/14730306/) betreffen andere Arten. Zeitskala, Anpassung und Energiebilanzen sind Modellannahmen. Messwerte für diese Koeffizienten bei Graupapageien fehlen.
+
 ## Was sich unter der Zehe ändert
 
 Beim [Vergleich mit drehbarer Stange](#wenn-sich-die-oberfläche-dreht) ergaben 918 Paare trotz doppeltem Gleitweg dieselbe Scherkraft. Verrät der Druck an zwei Stellen der Zehe mehr als die gesamte Kraft?

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The gap between two pulses
+
+Two patterns can have the same count and the same average time. The [grip observer](biology.md#two-pulses-close-together-or-far-apart) now learns from how far the pulses fall from the middle of the interval. That helped on new synthetic grips and hurt when the relationship reversed. In a separate pair of simulated pulse trains the prediction changed direction after 12 new outcomes. Jako’s movements stay independent of these forecasts.
+
 ## 2 January 2027 · Same count, different timing
 
 [Two patches under the toe](biology.md#what-changes-under-the-toe) shared the same load in different ways. In 3,666 synthetic comparisons the pulse counts matched in both channels but the timing differed. When the pattern and footprint grew in proportion to the slide, the distinction disappeared. The new signal leaves Jako’s actions unchanged.

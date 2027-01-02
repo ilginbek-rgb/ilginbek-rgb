@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Abstand zwischen zwei Impulsen
+
+Zwei Muster können dieselbe Impulszahl und denselben mittleren Zeitpunkt haben. Die [Griffprognose](biology.de.md#zwei-impulse-mit-kleinem-oder-großem-abstand) lernt jetzt auch aus dem Abstand zur Fenstermitte. Das half bei neuen simulierten Griffen und schadete bei umgekehrtem Zusammenhang. In einem getrennten Versuch mit zwei simulierten Impulsfolgen wechselte die Prognose nach zwölf neuen Ergebnissen die Richtung. Jakos Bewegungen bleiben davon unabhängig.
+
 ## 2. Januar 2027 · Gleiche Anzahl, andere Zeiten
 
 [Zwei Flächen unter der Zehe](biology.de.md#was-sich-unter-der-zehe-ändert) teilten dieselbe Last unterschiedlich auf. In 3.666 simulierten Vergleichen stimmte die Impulszahl in beiden Kanälen überein, doch die Zeitpunkte unterschieden sich. Als Muster und Kontaktfläche mit dem Gleitweg wuchsen, verschwand der Unterschied. Das zusätzliche Signal beeinflusst Jakos Verhalten nicht.

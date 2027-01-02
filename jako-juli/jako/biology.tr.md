@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Atımlar birbirine yakın mı uzak mı
+
+Bir parmakta 61 ve 190. milisaniyede gelen iki atımla 100 ve 151. milisaniyede gelen iki atımın sayısı, iki yarıya dağılımı ve zaman toplamı aynı. [Önceki hesap](#kavrayışın-ortasında-bir-milisaniye) bu çiftleri ayıramıyordu. Jako’nun [basınç tahmini](src/GripRelay.cs) artık atımların zaman aralığının ortasına uzaklığının, 250 milisaniye sonra her parmağa düşecek yükü öngörmeye katkısını da öğreniyor.
+
+**Bağ değiştiğinde** ilk 32 yapay örnekte aralıklı atımların geldiği parmaklar daha fazla yük taşıyordu. Sonra atımları aynı tutup yük dağılımını tersine çevirdik. İlk tahminin hatası 15,89 yüzde puana çıktı. **12 doğrulanmış güncellemeden sonra** daha basit tahminin 8 puanlık hatasının altına indi. 32 güncellemeden sonra 2,66 puana düştü. Bu süre, modelin bilgi sağlayan her güncellemede önceki kanıtın %95’ini korumasından kaynaklanıyor. Buradan bir papağanın öğrenme süresi çıkarılamaz.
+
+**[Hareketli dalda yeni bir kavrayış](tests/GripQuadraticStudy.cs).** Ayrı bir hesapta [parmak devresine](src/PlantarAfferents.cs) her biri 30 ms süren iki basınç değişimi verdik. İki ayak arasındaki 32 yük değişiminde başlangıçlar 86 veya 146 ms aralıklıydı. İlk yeni kavrayışta yük her ayağın kendi parmakları arasında değişti. Bu kez aralıklar 80 veya 140 ms idi. Artış ve azalış atımlarının sayıları arasındaki fark, iki yarının farkı ve işaretli zaman toplamı iki örüntüde aynıydı. Tahminden sonra hareketli dal kesiti 450. milisaniyede ayağa ulaştı. Hızlı girişte temas hızı yavaş girişin beş katıydı. Tabloda 500. milisaniyede sekiz parmağın yük paylarındaki mutlak hataların toplamının yarısını iki aralık üzerinden ortaladık. Birim yüzde puan.
+
+| Öğrenilen bağ | Giriş | Sayı ve doğrusal zaman | Zamanın karesi de hesaba katıldığında |
+|---|---|---:|---:|
+| Korundu | Yavaş | 4,77 | 2,78 |
+| Korundu | Hızlı | 7,93 | 1,64 |
+| Tersine döndü | Yavaş | 4,77 | 12,31 |
+| Tersine döndü | Hızlı | 7,93 | 15,48 |
+
+**[Kontroller](tests/GripQuadraticChecks.cs).** 1 ile 250 arasındaki *t* adımı için yeni ağırlık `3(2t − 251)² − 62499` ile orantılı. Ölçeklemeden sonra ağırlıkların karelerinin ortalaması bir. Basınç artışı ve azalışı zıt işaretlerle hesaba giriyor. İki tahminde de aynı geçmiş ve aynı düzenlileştirme kullanılıyor. 101 hesapta bağımsız QR çözümünden sapma 10⁻¹⁰’un altında kaldı. [Panel](src/CareReading.cs) yeni sinyal parmaklar arasında farklıysa iki hatayı karşılaştırıyor. Bellek oturum boyunca korunuyor. Aynı ölçümü tekrar okumak yeni örnek eklemiyor. Tahminler hareketleri yönetmiyor.
+
+**Enerji ve dayanaklar.** Bağ korunduğunda, iki ayağın her birindeki üç asıl kanalın 500 ms boyunca toplam enerji ihtiyacı rezervin yeniden dolmasıyla birlikte yavaş ve hızlı girişte sırasıyla 6,221 ve 6,229 J/kg oldu. Gecikmeli buharlaşma tamamlandığında temel düzeyin üzerinde 3,888 ve 3,893 J/kg ısı depolandı, 0,3888 ve 0,3893 mg/kg su kaybedildi. Sabit ve etkinliğe bağlı toparlanma hesapları ayrı ayrı 4,843/4,851 ve 5,247/5,255 J/kg verdi. Bu seçenekler toplanmıyor. Aynı atımları bir kez hesaba katıyoruz. Tahmini hesaplamanın enerji maliyeti bilinmiyor.
+
+Yeni örneğe aktarım fikri [Alex’in büyüklük karşılaştırmasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. [Pasifik papağancıklarının inişleri](https://pubmed.ncbi.nlm.nih.gov/31385573/) ve [insan parmak uçlarındaki sinyallerin zamanlaması](https://pubmed.ncbi.nlm.nih.gov/14730306/) başka türlere ait. Zaman ölçeği, katsayılar ve enerji değerleri model varsayımları. Bu katsayılar için Afrika grisinden alınmış ölçümümüz yok.
+
 ## Parmağın altında ne değişiyor
 
 [Dönen tünek hesabında](#yüzey-döndüğünde) kayma mesafesi iki katına çıktığı hâlde 918 çiftin tamamında teğetsel kuvvet aynı kalmıştı. Parmağın iki bölgesindeki basınç farkı bu kez kaymayı ayırt etmeye yarayabilir mi?
