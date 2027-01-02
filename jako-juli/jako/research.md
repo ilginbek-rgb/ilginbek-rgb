@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What happened between two equal stress readings
+
+A sequence of 0.40, 0.46, 0.46, 0.46, 0.40 ends where it started. The [new observer](src/StressCourse.cs) still records a deviation of +0.06. It subtracts the mean of the two ends from the mean of the three middle readings. A straight trend scores zero. Different paths can give the same score.
+
+**When learning happens.** After a sensory cue qualifies and Jako selects an action, the first of five successive [body steps](src/Life.cs) fixes the forecast. We use the raw simulation stress variable. A step lasts one simulated second. Only a [validated outcome](src/ReliefHistory.cs) with all five readings updates the fit. This excludes short episodes and can bias which cues are represented. The [panel](src/CareReading.cs) dates the measurement to step five and compares earlier prediction errors. The fit lasts one session and has no path back into stress, mood or action selection.
+
+**What the cue adds.** The baseline fits a line to the first reading. A second fit adds an indicator for the current cue, with a penalty of one on its squared coefficient. If starting level already explains the indicator exactly, we withhold the comparison. Both groups need weight of at least one and effective sample size of at least six. Once the same support thresholds are met for past forecasts, their errors set a mixing weight between zero and one. The panel reports root mean squared errors for this cue. Each eligible completion retains 97% of earlier weight. Additional camera frames add no observations.
+
+**[Transfer to new starting levels](tests/StressCourseChecks.cs).** In 32 fresh synthetic runs per row we trained on levels 0.41 and 0.59, then switched to 0.32 and 0.68. Given the cue, the chance of starting above 0.5 was either 75% or 25%. Both ends were always identical. The three middle values shared a linear start effect, noise and, depending on the row, an offset of ±0.04. Each row gives mean squared error for 4,096 forecasts after the switch, with learning continuing.
+
+| Pattern | Start alone | Learned blend | Runs with lower error |
+| --- | ---: | ---: | ---: |
+| Stable cue effect | 0.001269 | 0.000091 | 32/32 |
+| Cue effect reverses | 0.001448 | 0.000927 | 32/32 |
+| Cue effect disappears | 0.000139 | 0.000196 | 3/32 |
+| Starting level only | 0.000049 | 0.000049 | 6/32 |
+| Independent offset | 0.001721 | 0.001736 | 4/32 |
+
+The reversal hurt at first. The blended error exceeded the baseline by 0.001289 over the first eight new episodes and fell below it by 0.001072 over the last 64. When the relationship disappeared, the old cue still hurt on average. Replays at 4 and 40 Hz, including duplicate readings, gave the same predictions and identical serialized sensory memory.
+
+**Evidence.** [Alex’s relative-size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated testing a relation on new examples. A [study in African greys](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) examined feather damage and corticosterone metabolite excretion. A [zebra finch study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11193425/) followed metabolite changes over hours. Neither calibrates this five-step score. It cannot establish a hormone level, a felt emotion or the cause of the change.
+
 ## When a familiar word predicts a change
 
 Could a familiar sound help predict **whether the last visual result will repeat**, even if it says little about what will be visible? We gave the model synthetic decoded tokens and a single detector. X usually accompanied a repeat, Y a switch. After training we moved the familiar token from the first to the second position. Each companion was new.

@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was zwischen zwei gleichen Stresswerten geschah
+
+Die Folge 0,40, 0,46, 0,46, 0,46, 0,40 endet beim Ausgangswert. Der [neue Beobachter](src/StressCourse.cs) erfasst trotzdem eine Abweichung von +0,06. Er zieht vom Mittel der drei inneren Messwerte das Mittel der beiden Randwerte ab. Ein gerader Verlauf ergibt null. Verschiedene Verläufe können denselben Wert ergeben.
+
+**Wann das Modell lernt.** Nach einem auswertbaren Sinnesreiz und Jakos eigener Wahl legt der erste von fünf aufeinanderfolgenden [Körperschritten](src/Life.cs) die Prognose fest. Wir lesen die unveränderte Stressvariable der Simulation. Ein Schritt dauert eine simulierte Sekunde. Nur ein [bestätigtes Ergebnis](src/ReliefHistory.cs) mit allen fünf Messwerten zählt. Das schließt kurze Episoden aus und kann die Auswahl der Reize verzerren. Die [Anzeige](src/CareReading.cs) datiert den Wert auf Schritt fünf und vergleicht frühere Prognosefehler. Das Modell bleibt auf die Sitzung beschränkt und beeinflusst weder Stress noch Stimmung oder Aktionswahl.
+
+**Beitrag des Reizes.** Die Grundrechnung passt eine Gerade an den ersten Messwert an. Ein zweites Modell ergänzt einen Indikator für den aktuellen Reiz und gewichtet das Quadrat seines Koeffizienten mit einem Strafgewicht von eins. Erklärt der Ausgangswert den Indikator vollständig, entfällt der Vergleich. Beide Gruppen benötigen ein Gesamtgewicht von mindestens eins und einen effektiven Stichprobenumfang von mindestens sechs. Sobald auch genügend frühere Prognosen vorliegen, bestimmen deren Fehler das Mischgewicht zwischen null und eins. Die Anzeige nennt für diesen Reiz die Wurzel des mittleren quadratischen Fehlers. Pro gültigem Abschluss bleiben 97 % des bisherigen Gewichts erhalten. Zusätzliche Kamerabilder zählen nicht.
+
+**[Übertragung auf neue Ausgangswerte](tests/StressCourseChecks.cs).** In 32 neuen simulierten Folgen je Zeile wechselten die Ausgangswerte von 0,41 und 0,59 auf 0,32 und 0,68. Der Reiz sagte mit 75 % Wahrscheinlichkeit voraus, auf welcher Seite von 0,5 der Start lag. Die beiden Randwerte waren immer gleich. Die Mitte enthielt einen linearen Anfangseffekt, Rauschen und je nach Bedingung eine reizabhängige Abweichung von ±0,04. Jede Zeile zeigt den mittleren quadratischen Fehler von 4.096 Prognosen nach dem Wechsel. Das Lernen lief weiter.
+
+| Muster | Nur Ausgangswert | Gelernte Mischung | Läufe mit kleinerem Fehler |
+| --- | ---: | ---: | ---: |
+| Stabiler Zusammenhang | 0,001269 | 0,000091 | 32/32 |
+| Zusammenhang kehrt sich um | 0,001448 | 0,000927 | 32/32 |
+| Zusammenhang verschwindet | 0,000139 | 0,000196 | 3/32 |
+| Nur Ausgangswert | 0,000049 | 0,000049 | 6/32 |
+| Unabhängige Abweichung | 0,001721 | 0,001736 | 4/32 |
+
+Nach der Umkehr lag der Fehler der Mischung in den ersten acht neuen Episoden um 0,001289 höher und in den letzten 64 um 0,001072 niedriger. Verschwand der Zusammenhang ganz, erhöhte der alte Hinweis im Mittel den Fehler. Bei 4 und 40 Hz blieben Prognosen und gespeichertes sensorisches Gedächtnis auch bei mehrfach gemeldeten Werten identisch.
+
+**Forschung.** [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivierten den Test mit neuen Beispielen. Eine [Studie an Graupapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) untersuchte Gefiederschäden und die Ausscheidung von Corticosteronmetaboliten. Eine [Studie an Zebrafinken](https://pmc.ncbi.nlm.nih.gov/articles/PMC11193425/) verfolgte Veränderungen der Metaboliten über Stunden. Keine der Arbeiten kalibriert diesen Modellwert. Er belegt weder einen Hormonspiegel noch ein Gefühl oder die Ursache der Veränderung.
+
 ## Wenn ein vertrautes Wort einen Wechsel ankündigt
 
 Hilft ein vertrauter Laut vorherzusagen, **ob sich der letzte visuelle Befund wiederholt**, auch wenn er wenig darüber verrät, was zu sehen sein wird? Wir verwendeten synthetische Wortkennungen und einen Detektor. X begleitete meistens eine Wiederholung, Y einen Wechsel. Nach der ersten Hälfte rückte das vertraute Wort von der ersten an die zweite Stelle. Jedes Begleitwort war neu.

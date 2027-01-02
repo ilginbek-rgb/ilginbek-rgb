@@ -26,6 +26,7 @@ namespace Tunek
         static void AffectiveChecks(string dir){
             ReliefHistoryChecks();
             OpposedLoadChecks();
+            StressCourseChecks();
             BodyOutcomeChecks(Path.Combine(dir,"beden-izleri"));
             StressWindowChecks(Path.Combine(dir,"stres-degisimi"));
             ConsistencyChecks();

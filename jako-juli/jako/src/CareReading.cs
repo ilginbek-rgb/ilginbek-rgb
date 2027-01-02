@@ -295,6 +295,8 @@ namespace Tunek
                 if(relief.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+relief;
                 string balance=OpposedLine(b.Attention.Sequence.Relief.Balance.Latest,t);
                 if(balance.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+balance;
+                string course=CourseLine(b.Attention.Sequence.Relief.Course.Latest,t);
+                if(course.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+course;
             }
             bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
             bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
@@ -627,6 +629,16 @@ namespace Tunek
             var p=r.Before.Value;
             return line+string.Format(Tr,"\nDengelenen kısım için önceki tahmin {0:0.000} · geçmişteki tipik hata yalnız bedenle {1:0.000}, duyum da eklenince {2:0.000}",
                 p.Adaptive,p.BodyError,p.AdaptiveError);
+        }
+        internal static string CourseLine(StressCourse.Reading? reading,double now){
+            if(!reading.HasValue)return "";
+            var r=reading.Value;
+            if(!(now>=r.At&&now-r.At<=SensoryTrace.Expiry))return "";
+            string line=string.Format(Tr,"Son tamamlanan beş stres ölçümü · orta üçünün ortalaması eksi ilk ve son ölçümün ortalaması {0:+0.0000;-0.0000;0.0000}",r.Deviation);
+            if(!r.Before.HasValue||!r.Before.Value.Comparable)return line;
+            var p=r.Before.Value;
+            return line+string.Format(Tr," · önceki tahmin {0:+0.0000;-0.0000;0.0000}\nGeçmiş tahmin hatası · başlangıç düzeyiyle {1:0.0000} · duyum da eklenince {2:0.0000}",
+                p.Adaptive,p.StartError,p.AdaptiveError);
         }
         static string PadInterval(PadOnset.Onset part){
             if(part.LoadedAt==part.ObservedAt)return "aynı karede, arası bilinmiyor";

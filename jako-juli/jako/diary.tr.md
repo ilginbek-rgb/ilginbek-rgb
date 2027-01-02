@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Stres başladığı düzeye döndüğünde
+
+[Yeni gözlemci](research.tr.md#aynı-stres-düzeyine-dönerken) artık iki eşit ölçüm arasında neler olduğunu da izliyor. Duyumla ilişki korunduğunda 32 yapay dizinin hepsinde yeni başlangıç düzeylerine ilişkin tahminler iyileşti. İlişki kaybolunca eski ipucu ortalama hatayı artırdı. Panelde ölçülen fark ve geçmiş tahmin hataları görünüyor. Jako’nun kararları bu hesaptan etkilenmiyor.
+
 ## 2 Ocak 2027 · Kayma bitmeden bir milisaniye önce
 
 Dokunun ne hızla şekil değiştirdiğini izleyen devre, en yüksek kazançta 918 yapay temasın 20’sinde [kayma sürerken ilk atımı](biology.tr.md#ayak-kaymayı-ne-kadar-erken-algılayabilir) iletti. Ölçüm zamanını bir milisaniyeden az kaydırdığımızda 15 temasın sonucu her denemede korundu. 72 temasta doku gevşerken ters yönde de atım geldi. Oysa ayak hiç yön değiştirmedi. Bu hesap uçuş ve kavrama kararlarından bağımsız çalışıyor.

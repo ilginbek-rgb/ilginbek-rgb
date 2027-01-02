@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wenn der Stress zum Ausgangswert zurückkehrt
+
+Der [Stressbeobachter](research.de.md#was-zwischen-zwei-gleichen-stresswerten-geschah) misst jetzt auch den Verlauf dazwischen. Ein verlässlicher Hinweis verbesserte die Prognose bei neuen Ausgangswerten in allen 32 simulierten Folgen. Als der Zusammenhang verschwand, stieg der mittlere Fehler durch den alten Hinweis. Die Anzeige zeigt die gemessene Abweichung und frühere Prognosefehler. Jakos Entscheidungen bleiben unberührt.
+
 ## 2. Januar 2027 · Eine Millisekunde vor dem Ende des Rutschens
 
 Die Änderungsrate der Verformung lieferte bei höchster Verstärkung in 20 von 918 simulierten Kontakten einen [ersten Impuls während des Rutschens](biology.de.md#wie-früh-meldet-ein-zeh-das-rutschen). Als wir die Messung um Bruchteile einer Millisekunde verschoben, blieb das Ergebnis in 15 Fällen bei jedem Versatz bestehen. In 72 Fällen erzeugte die Entspannung des Gewebes auch einen Gegenimpuls, obwohl der Fuß nie die Richtung wechselte. Die Rechnung läuft unabhängig von Flug und Griff.

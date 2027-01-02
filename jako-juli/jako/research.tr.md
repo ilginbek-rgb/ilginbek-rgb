@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı stres düzeyine dönerken
+
+0,40 ile başlayıp üç ölçüm boyunca 0,46’da kalan stres değeri tekrar 0,40’a dönebilir. [Yeni gözlemci](src/StressCourse.cs) bu örnekte +0,06 fark ölçüyor. Ortadaki üç ölçümün ortalamasından ilk ve son ölçümün ortalamasını çıkarıyor. Doğrusal değişimde sonuç sıfır. Farklı seyirler aynı sonucu verebilir.
+
+**Ne zaman öğreniyor?** Uygun bir duyumdan ve Jako’nun kendi seçiminden sonra art arda gelen beş [beden adımının](src/Life.cs) ilkinde tahmin kesinleşiyor. Her adım bir simülasyon saniyesi sürüyor. Simülasyondaki ham stres değerini okuyoruz. Yalnızca beş ölçümü de bulunan [doğrulanmış sonuçlar](src/ReliefHistory.cs) öğrenmeye katılıyor. Bu koşul kısa deneyimleri dışarıda bıraktığı için bazı duyumlar daha çok temsil edilebilir. [Panel](src/CareReading.cs) ölçümü beşinci adıma tarihlendiriyor ve geçmiş tahmin hatalarını karşılaştırıyor. Öğrenilen değerler oturumla sınırlı. Stresi, duygu durumunu veya eylem seçimini değiştirmiyor.
+
+**Duyumun katkısı.** İlk hesap, başlangıç değerinden doğrusal tahmin yapıyor. İkincisi buna o anki duyumun varlığını gösteren bir değişken ekliyor. Yeni katsayının karesine bir birim ceza uygulanıyor. Başlangıç düzeyi bu değişkeni tümüyle açıklıyorsa karşılaştırma yapılmıyor. İki grubun da toplam ağırlığı en az bir, etkin örnek sayısı en az altı olmalı. Geçmiş tahminler de aynı eşikleri karşılayınca hatalara göre sıfırla bir arasında bir ağırlık öğreniliyor. Panelde bu duyum için ortalama kare hatanın karekökü gösteriliyor. Her geçerli sonuçtan sonra önceki ağırlığın %97’si korunuyor. Fazladan kamera kareleri yeni deneyim sayılmıyor.
+
+**[Yeni başlangıç düzeylerine aktarım](tests/StressCourseChecks.cs).** Her satır için 32 yeni yapay dizide önce 0,41 ve 0,59 ile, ardından 0,32 ve 0,68 ile başladık. Duyum, başlangıç değerinin 0,5’in hangi tarafında olduğunu %75 olasılıkla haber veriyordu. İlk ve son değerler hep aynıydı. Orta ölçümlere başlangıç düzeyiyle doğrusal değişen bir bileşen, gürültü ve ilgili koşullarda duyuma bağlı ±0,04 fark ekledik. Her satır geçişten sonraki 4.096 tahminin ortalama kare hatasını gösteriyor. Öğrenme devam etti.
+
+| Örüntü | Yalnız başlangıç | Öğrenilen birleşim | Hatanın azaldığı dizi |
+| --- | ---: | ---: | ---: |
+| İlişki aynı kaldı | 0,001269 | 0,000091 | 32/32 |
+| İlişki tersine döndü | 0,001448 | 0,000927 | 32/32 |
+| İlişki kayboldu | 0,000139 | 0,000196 | 3/32 |
+| Yalnız başlangıç düzeyi | 0,000049 | 0,000049 | 6/32 |
+| Bağımsız rastgele fark | 0,001721 | 0,001736 | 4/32 |
+
+İlişki tersine döndüğünde birleşik tahminin hatası ilk sekiz yeni deneyimde 0,001289 daha yüksek, son 64’ünde 0,001072 daha düşüktü. İlişki tamamen kaybolduğunda eski ipucu ortalama hatayı artırdı. 4 ve 40 Hz’de tekrarlanan bildirimlerle de tahminler ve kaydedilen duyusal bellek aynı kaldı.
+
+**Araştırma sınırı.** [Alex’in göreli büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) ilişkiyi yeni örneklerde sınama fikrini verdi. [Afrika grilerindeki çalışma](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) tüy hasarı ve kortikosteron metabolitlerinin atılımını inceledi. [Zebra ispinozlarındaki çalışma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11193425/) metabolit değişimini saatler boyunca izledi. Bu araştırmalar beş adımlık puanın biyolojik karşılığını vermiyor. Puandan hormon düzeyi, hissedilen duygu veya değişimin nedeni çıkarılamaz.
+
 ## Tanıdık bir sözcük değişimi haber verdiğinde
 
 Tanıdık bir ses, ne görüleceği hakkında pek az bilgi verdiği hâlde **önceki görsel sonucun tekrarlanıp tekrarlanmayacağını** öngörmeye yardım edebilir mi? Tek bir algılayıcı ve yapay sözcük kodları kullandık. X çoğunlukla tekrara, Y değişime eşlik etti. İkinci yarıda tanıdık sözcüğü ilk sıradan ikinci sıraya taşıdık. Her çiftte yanına yeni bir sözcük geldi.
