@@ -6,6 +6,61 @@ namespace Tunek
 {
     public static partial class Checks
     {
+        static void CornerSlideChecks(){
+            int geometry=0;
+            foreach(double scale in new[]{.5,1.0,1.75})
+            foreach(int sign in new[]{-1,1})
+            foreach(double origin in new[]{-1920.5,0,320.75}){
+                Func<double,double,double,double,Rect> box=(x,y,w,h)=>new Rect(
+                    new Point(origin+sign*x*scale,y*scale),new Point(origin+sign*(x+w)*scale,(y+h)*scale));
+                var wall=box(-10,0,10,10);
+                var a=box(-3,-.6,.4,.4);var b=box(.75,4,.55,.3);
+                if(!NeighbourHabitat.Blocks(a,b,wall)||!RoomTravel.ClearCornerLegs(a,b,wall,true)||
+                    RoomTravel.ClearCornerLegs(a,b,wall,false)||RoomTravel.ClearCornerLegs(b,a,wall,true)||
+                    RoomTravel.ClearCornerLegs(a,Rect.Empty,wall,true))
+                    throw new Exception("Unmatched, inward or non-feather corner slide");
+                // Each needle misses the chord and both end poses. One
+                // crosses only the first leg and the other only the last.
+                foreach(var needle in new[]{box(-1.3,-.5,.01,.1),box(.8,2,.02,.1)}){
+                    if(NeighbourHabitat.Blocks(a,b,needle)||RoomTravel.ClearCornerLegs(a,b,needle,true))
+                        throw new Exception("Missed an intermediate obstacle");
+                }
+                if(RoomTravel.ClearCornerLegs(Rect.Offset(a,new Vector(0,.3*scale)),b,wall,true)||
+                    RoomTravel.ClearCornerLegs(a,Rect.Offset(b,new Vector(-sign*.8*scale,0)),wall,true))
+                    throw new Exception("Unsafe translated corner");
+                geometry++;
+            }
+            Check(geometry==18,"18 köşede yalnız dışa kayan teleğin iki parçası da açık olduğunda geçiş korunuyor");
+
+            int cases=0,accepted=0;
+            foreach(double x in new[]{-9.5,-1.7,.0,2.4,8.5})
+            foreach(double y in new[]{-12.5,-.4,0,3.8,11.5})
+            foreach(double rx in new[]{-.5,-.17,0,.13,.5})
+            foreach(double ry in new[]{-.5,-.17,0,.13,.5})
+            foreach(double rise in new[]{-.5,0,.01,.75,3,10})
+            foreach(double descent in new[]{-1.0,0,.125,1.5,12}){
+                var step=new Vector(x,y);var rounding=new Vector(rx,ry);
+                var free=new Vector(0,descent-y);var stop=new Vector(1.75,-rise-y);
+                var candidate=RoomTravel.CornerBudget(step,rounding,free,stop);
+                cases++;
+                if(candidate==stop)continue;
+                if(rise<=0||descent<=0||candidate.X!=stop.X||candidate.Y<=stop.Y||
+                    candidate.Y>free.Y||candidate.Y+y<0)throw new Exception("Changed an unrelated displacement");
+                foreach(bool drawn in new[]{false,true}){
+                    var start=drawn?rounding-step:-step;
+                    var held=drawn?new Vector(Math.Round(stop.X),Math.Round(stop.Y)):stop;
+                    var end=drawn?new Vector(Math.Round(candidate.X),Math.Round(candidate.Y)):candidate;
+                    var mid=new Vector(end.X,start.Y);
+                    if((mid-start).Length+(end-mid).Length>(held-start).Length+1e-8)
+                        throw new Exception("Corner added travel");
+                }
+                accepted++;
+            }
+            Console.WriteLine("    Corner budgets {0} · accepted {1}",cases,accepted);
+            Check(cases==18750&&accepted>0&&accepted<cases,
+                "18.750 karşılaştırmada sürekli ve yuvarlanmış yol, eski temas adımını aşmıyor");
+        }
+
         static void FlightBendChecks(){
             var trace=new FlightBend();
             int cases=0,unseen=0;
@@ -117,15 +172,20 @@ namespace Tunek
             static double Outside(double a,double b,double c){
                 return Math.Max(0,Math.Max(b-Math.Max(a,c),Math.Min(a,c)-b));
             }
+            double Fraction(int i,int hop){
+                return (samples[i].X-samples[i-hop].X)/(samples[i+hop].X-samples[i-hop].X);
+            }
             internal void CheckCrossing(int hz){
                 // Watch both axes around the stationary head. Replacing
                 // vertical bounce with a sideways jump is still a failure.
-                double turnX=0,turnY=0,bend=0;
+                double turnX=0,turnY=0,bend=0;int observed=0;
                 for(int i=1;i<samples.Count-1;i++){
                     double t=samples[i].X-samples[0].X;
                     if(t<1.90-1e-8||t>2.42+1e-8)continue;
-                    double dx=horizontal[i]-.5*(horizontal[i-1]+horizontal[i+1]);
-                    double dy=samples[i].Y-.5*(samples[i-1].Y+samples[i+1].Y);
+                    observed++;
+                    double q=Fraction(i,1);
+                    double dx=horizontal[i]-((1-q)*horizontal[i-1]+q*horizontal[i+1]);
+                    double dy=samples[i].Y-((1-q)*samples[i-1].Y+q*samples[i+1].Y);
                     bend=Math.Max(bend,Math.Sqrt(dx*dx+dy*dy));
                     turnX=Math.Max(turnX,Outside(horizontal[i-1],horizontal[i],horizontal[i+1]));
                     turnY=Math.Max(turnY,Outside(samples[i-1].Y,samples[i].Y,samples[i+1].Y));
@@ -133,8 +193,9 @@ namespace Tunek
                 Console.WriteLine("    Corner {0} Hz · reversal x {1:F6} y {2:F6} · combined bend {3:F6}",
                     hz,turnX,turnY,bend);
                 // Regression limits for this projected scale and fixture.
-                if(hz==17&&(turnY>1||turnX>2.5||bend>8)||
-                   hz==30&&(turnY>2||turnX>1||bend>6))
+                if(observed==0||turnY>.05||turnX>2.5||bend>8||
+                   hz==30&&(turnX>1||bend>6)||
+                   (hz==24||hz==25)&&(turnX>1||bend>4.5))
                     throw new Exception("Tail corner reversed the projected trunk "+hz);
             }
             internal void Verify(Bird b,int hz,string shape){
@@ -161,7 +222,8 @@ namespace Tunek
                     double bend=0,retraced=0;int hop=hz/rate;
                     for(int i=hop;i<samples.Count-hop;i+=hop){
                         double a=samples[i-hop].Y,m=samples[i].Y,c=samples[i+hop].Y;
-                        bend=Math.Max(bend,Math.Abs(m-.5*(a+c)));
+                        double q=Fraction(i,hop);
+                        bend=Math.Max(bend,Math.Abs(m-((1-q)*a+q*c)));
                         retraced=Math.Max(retraced,Outside(a,m,c));
                     }
                     Console.WriteLine("    Observed {0} {1} at {2} Hz · bend {3:F6}, turn {4:F6}",

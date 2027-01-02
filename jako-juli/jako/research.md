@@ -14,6 +14,16 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a straight line cuts a corner
+
+At 24 Hz, the trunk descended 11.30 pixels and then rose 9.21. In the revised [crossing](tests/FlightRecoveryChecks.cs) it descended 11.30 and then 3.79. The head under the tail stayed still in both runs. Nothing changed in the flight target.
+
+A segment connecting two clear positions can cut through a corner. When the [solver](src/RoomTravel.cs) has already found a valid outward tail slide but its vertical correction reverses a descent, it now checks a [second path](src/TailTangent.cs). Every projected part must be able to travel sideways at its old height and then vertically at the new column. Only the feather strips can replace an obstructed diagonal. Other parts must also clear their original diagonals. The two legs together may travel no farther at the trunk centre than the original corrected step, both before and after rounding. This is a geometric check between samples. No extra frame is drawn.
+
+The [comparison](tests/FlightBendChecks.cs) covers 1.90–2.42 s of the same synthetic crossing at 12 fixed rates. At 24 Hz the largest two-dimensional deviation fell from 10.51 to 4.41 pixels. The lateral reversal remained 0.98 px. Across all twelve rates the largest vertical reversal in that interval was 0.022 px. All twelve landings held through 24 subsequent poses. This says nothing about a particular live encounter.
+
+**Uneven intervals still matter.** In the isolated test harness call `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},-.2)`. Then repeat separately with `new[]{30,50,68}`. The short interval first gave 1.12 px of lateral reversal and 4.78 px of combined deviation at nominal 24 Hz. At nominal 30 Hz the vertical reversal was 0.87 px. Both series stopped at the first failing rate. Reversing the interval order with `+.2` passed all six checks. The limits are specific to this geometry.
+
 ## A feather clears the corner
 
 At 17 Hz the trunk kept descending as the tail passed the stationary head. The [earlier replay](#a-missed-bounce-before-touchdown) had reversed upward by 12.44 pixels at that corner. There is a trade-off. The largest sideways reversal in the same interval grew from 1.64 to 2.38 pixels. We now check both axes together.
@@ -28,7 +38,7 @@ The [two-axis check](tests/FlightBendChecks.cs) uses the rounded trunk projectio
 
 When a feather is already sliding outwards, [the geometry](src/TailTangent.cs) looks for a line through the corner with the tail on its free side at both ends of the interval. It checks continuous and rounded placement separately. A smaller correction must also keep the trunk step within the previous bound and pass a fresh sweep against every solid. The [release calculation](src/RoomTravel.cs) now includes the distance the free path advanced while the body was constrained. That distance had been missing when a light brush was followed by a fast descent.
 
-The [landing check](tests/FlightRecoveryChecks.cs) now runs at nine rates from 17 to 144 Hz. All nine retained the landing and 24 further supported poses. Peak foot-reference speeds fell from 509.88 to 432.64 px/s at 68 Hz, 513.67 to 438.57 at 90 Hz and 537.55 to 486.41 at 144 Hz. The 500 px/s limit belongs to this fixture. **The 24 Hz bounce remains.** We changed contact mechanics only, without selecting a flight or testing on the running birds.
+The [landing check](tests/FlightRecoveryChecks.cs) now runs at nine rates from 17 to 144 Hz. All nine retained the landing and 24 further supported poses. Peak foot-reference speeds fell from 509.88 to 432.64 px/s at 68 Hz, 513.67 to 438.57 at 90 Hz and 537.55 to 486.41 at 144 Hz. The 500 px/s limit belongs to this fixture. At this stage the 24 Hz bounce remained. We changed contact mechanics only, without selecting a flight or testing on the running birds.
 
 ## A missed bounce before touchdown
 

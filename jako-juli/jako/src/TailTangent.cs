@@ -79,5 +79,71 @@ namespace Tunek
             var checkedPose=SolveSweep(regions,best,solids,true,false,out hit,splitHead,new Vector(),out safe);
             return safe&&hit.IsEmpty&&checkedPose==best?best:stop;
         }
+
+        // A straight chord may cut the corner even when a descending
+        // feather can slide to its exposed side and leave from there.
+        // Use the same intermediate projection for the entire bird. Edges
+        // take their final x at the initial y, then lower to their final y.
+        // Only the matched feather strips can replace a blocked chord.
+        internal static bool ClearCornerLegs(Rect start,Rect end,Rect wall,bool feather){
+            if(start.IsEmpty||end.IsEmpty)return start.IsEmpty&&end.IsEmpty;
+            var middle=new Rect(end.Left,start.Top,end.Width,start.Height);
+            return !NeighbourHabitat.Blocks(start,middle,wall)&&!NeighbourHabitat.Blocks(middle,end,wall)&&
+                (feather||!NeighbourHabitat.Blocks(start,end,wall));
+        }
+
+        bool ClearSlide(Rect[] regions,Rect[] solids,Vector next,bool splitHead){
+            var rounded=new Vector(Math.Round(next.X),Math.Round(next.Y));
+            foreach(var solid in solids){
+                bool skin=Peer.IsBodyPart(solid)&&NotFixture(solid);
+                Rect[] prior;
+                var shape=SweepShape(regions,solid,out prior,splitHead);
+                if(prior==null||prior.Length!=shape.Length)return false;
+                var wall=solid;
+                if(!skin)wall.Inflate(1,1);
+                // A fixture retains the full fan envelope and its margin.
+                // All strips, including ones clear on the original straight
+                // path, must clear both legs against every body surface.
+                int count=shape.Length+(skin?tailPanels.Length:0);
+                for(int i=0;i<count;i++){
+                    if(skin&&i==BodyProjection.Tail)continue;
+                    int j=i-shape.Length;
+                    var a=j>=0?lastTail[j]:prior[i];
+                    var b=j>=0?tailPanels[j]:shape[i];
+                    if(a.IsEmpty&&b.IsEmpty)continue;
+                    if(a.IsEmpty||b.IsEmpty||
+                       !ClearCornerLegs(a,Rect.Offset(b,next),wall,j>=0)||
+                       !ClearCornerLegs(Rect.Offset(a,previousRounding),Rect.Offset(b,rounded),wall,j>=0))
+                        return false;
+                }
+            }
+            return true;
+        }
+
+        // Spend at most the length of the original constrained step on
+        // the two legs combined. Preserve the lateral stop exactly. Check
+        // that budget again after the window translation is rounded.
+        internal static Vector CornerBudget(Vector step,Vector rounding,Vector free,Vector stop){
+            var held=step+stop;
+            if(held.Y>=0||step.Y+free.Y<=0)return stop;
+            double remaining=held.Length-Math.Abs(held.X);
+            var prior=step-rounding;
+            var shown=prior+new Vector(Math.Round(stop.X),Math.Round(stop.Y));
+            double pixel=Math.Floor(shown.Length-Math.Abs(shown.X)-prior.Y);
+            double y=Math.Min(free.Y,Math.Min(remaining-step.Y,pixel+.5-1e-7));
+            if(!SensoryTrace.Finite(y)||step.Y+y<0||y<=stop.Y||
+                Math.Abs(shown.X)+Math.Abs(prior.Y+Math.Round(y))>shown.Length+1e-8)return stop;
+            return new Vector(stop.X,y);
+        }
+
+        Vector CornerSlide(Rect[] regions,Rect[] solids,Vector free,Vector stop,bool splitHead){
+            if(previousParts==null||previousParts.Length!=regions.Length||
+                previousParts[0].IsEmpty||regions[0].IsEmpty)return stop;
+            var step=((regions[0].TopLeft-previousParts[0].TopLeft)+
+                      (regions[0].BottomRight-previousParts[0].BottomRight))*.5;
+            var next=CornerBudget(step,previousRounding,free,stop);
+            if(!SmallerCorrection(regions,free,stop,next)||!ClearSlide(regions,solids,next,splitHead))return stop;
+            return next;
+        }
     }
 }

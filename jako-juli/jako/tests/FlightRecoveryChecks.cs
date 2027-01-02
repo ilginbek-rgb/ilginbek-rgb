@@ -470,9 +470,11 @@ namespace Tunek
             TrunkContactChecks(original);
             ResidentOverflightChecks(original);
             TailLineChecks();
+            CornerSlideChecks();
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail);
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,68,120});
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,90,144});
+            ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{25,40,50});
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,42),LandingEdge.Wrist);
             ResidentOverflightChecks(MeasuredVisitor(dir,-8,68),LandingEdge.Wrist);
             WithdrawalChecks();
@@ -576,13 +578,19 @@ namespace Tunek
             return peer;
         }
         enum LandingEdge { None, Tail, Wrist }
-        static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None,int[] rates=null){
+        static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None,
+                                             int[] rates=null,double alternating=0){
             // Repeat a three-rate series at additional cadences without
             // changing the regression bounds or the original fixture.
             if(rates==null)rates=new[]{17,30,60};
             if(rates.Length!=3||rates.Distinct().Count()!=3||rates.Any(rate=>rate<=0))
                 throw new ArgumentException("Expected three different positive rates");
             bool corner=edge==LandingEdge.Tail,wristEdge=edge==LandingEdge.Wrist;
+            // Optional cadence probe. Keep total duration and each pair
+            // of intervals fixed, changing which of the two comes first.
+            if(alternating!=0&&(!corner||!SensoryTrace.Finite(alternating)||
+                Math.Abs(alternating)>=1||rates.Any(rate=>rate%2!=0)))
+                throw new ArgumentException("Expected paired intervals for the tail fixture");
             double fastestTip=0,fastestBody=0;
             int paths=0;
             double minAdvance=Double.PositiveInfinity,maxAdvance=0,peakRetraction=0;
@@ -663,16 +671,19 @@ namespace Tunek
                 if(duration<=0||b.Target!=target||b.Seed!=seed)throw new Exception("Uçuş rotası veya hedef değişti");
                 b.Duration=duration;
                 double advance=Double.NaN,previousWrist=Double.NaN;
+                double priorTime=0;
                 for(int n=0;n<=duration*hz;n++){
-                    double at=n/(double)hz;b.Elapsed=(int)at;b.Time=1000+b.Elapsed;b.Fraction=at-b.Elapsed;
+                    double at=(n+(n%2==0?0:alternating))/hz;
+                    double interval=at-priorTime;priorTime=at;
+                    b.Elapsed=(int)at;b.Time=1000+b.Elapsed;b.Fraction=at-b.Elapsed;
                     var previous=foot;
                     foot=frame();
                     if(corner||wristEdge){
                         double phase=room.LegProgress(b);
                         if(phase>.50&&phase<FlightPath.Contact){
-                            double speed=(foot-previous).Length*hz;
+                            double speed=(foot-previous).Length/interval;
                             if(speed>peakSpeed){
-                                peakTime=at;peakMotion=(foot-previous)*hz;peakBlocked=room.Blocked;
+                                peakTime=at;peakMotion=(foot-previous)/interval;peakBlocked=room.Blocked;
                             }
                             peakSpeed=Math.Max(peakSpeed,speed);
                         }

@@ -14,6 +14,16 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn eine Gerade die Ecke schneidet
+
+Bei 24 Hz sank der Rumpf zunächst um 11,30 Pixel und sprang dann um 9,21 Pixel nach oben. Im geänderten [Überflug](tests/FlightRecoveryChecks.cs) sank er um 11,30 und anschließend um 3,79 Pixel. Der Kopf unter dem Schwanz blieb in beiden Durchläufen unbewegt. Das Flugziel blieb gleich.
+
+Eine Gerade zwischen zwei freien Positionen kann die Ecke schneiden. Hat die [Kontaktberechnung](src/RoomTravel.cs) bereits ein Gleiten nach außen gefunden, kehrt dabei aber die Sinkbewegung um, prüfen wir einen [zweiten Weg](src/TailTangent.cs). Alle projizierten Körperteile müssen sich zuerst auf alter Höhe seitlich und dann an der neuen Position senkrecht bewegen können. Nur die Federstreifen dürfen eine blockierte Diagonale ersetzen. Für die anderen Körperteile muss auch die Diagonale frei sein. Beide Abschnitte zusammen dürfen den Weg der Rumpfmitte gegenüber dem ursprünglichen korrigierten Schritt weder vor noch nach der Rundung verlängern. Das ist eine geometrische Prüfung zwischen zwei Messungen. Es wird kein Zwischenbild gezeichnet.
+
+Der [Vergleich](tests/FlightBendChecks.cs) erfasst den Zeitraum von 1,90 bis 2,42 s im gleichen simulierten Überflug bei zwölf festen Frequenzen. Bei 24 Hz sank die größte Abweichung über beide Achsen von 10,51 auf 4,41 Pixel. Der seitliche Rückweg blieb bei 0,98 Pixeln. Über alle zwölf Frequenzen erreichte der vertikale Rückweg in diesem Abschnitt höchstens 0,022 Pixel. Alle zwölf Landungen hielten für 24 weitere Posen. Über eine konkrete Begegnung im laufenden Programm lässt sich daraus nichts ableiten.
+
+**Ungleiche Zeitabstände bleiben relevant.** Im Prüfprogramm zuerst `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,40,60},-.2)` und getrennt davon dieselbe Prüfung mit `new[]{30,50,68}` ausführen. Beim kurzen Intervall zuerst ergaben sich bei nominell 24 Hz seitlich 1,12 Pixel Rückweg und 4,78 Pixel Abweichung über beide Achsen. Bei nominell 30 Hz betrug der vertikale Rückweg 0,87 Pixel. Beide Reihen brachen beim ersten Fehler ab. In umgekehrter Reihenfolge mit `+.2` bestanden alle sechs Prüfungen. Die Grenzen gelten für diesen Aufbau.
+
 ## Eine Feder gleitet um die Ecke
 
 Bei 17 Hz sank der Rumpf weiter, während der Schwanz den unbewegten Kopf passierte. Im [früheren Durchlauf](#ein-übersehener-ruck-vor-der-landung) war der Rumpf hier um 12,44 Pixel nach oben gesprungen. Dafür wuchs im selben Abschnitt der größte seitliche Rückweg von 1,64 auf 2,38 Pixel. Wir prüfen jetzt beide Achsen zusammen.
@@ -28,7 +38,7 @@ Die [Prüfung beider Achsen](tests/FlightBendChecks.cs) erfasst die Rumpfmitte m
 
 Gleitet eine Feder bereits nach außen, sucht die [Geometrieberechnung](src/TailTangent.cs) eine Gerade durch die Ecke. Auf deren freier Seite muss der Schwanz zu Beginn und am Ende des Intervalls liegen. Wir prüfen die genaue und die gerundete Lage getrennt. Die kleinere Korrektur darf den Rumpfschritt nicht verlängern. Außerdem wird die ganze Bewegung erneut gegen alle festen Flächen geprüft. Beim [Abbau der Verschiebung](src/RoomTravel.cs) zählt nun auch der Weg, um den die freie Flugbahn dem aufgehaltenen Körper vorausgeeilt ist. Dieser Anteil fehlte nach einer leichten Berührung im schnellen Sinkflug.
 
-Die [Landeprüfung](tests/FlightRecoveryChecks.cs) umfasst jetzt neun Frequenzen von 17 bis 144 Hz. In allen neun Fällen blieben die Landung und weitere 24 gestützte Posen erhalten. Das Spitzentempo des Fußreferenzpunkts sank bei 68 Hz von 509,88 auf 432,64 px/s, bei 90 Hz von 513,67 auf 438,57 und bei 144 Hz von 537,55 auf 486,41. Die Grenze von 500 px/s gilt für diese Anordnung. **Bei 24 Hz bleibt ein deutlicher Ruck.** Die Änderung betrifft die Kontaktmechanik. Wir haben keinen Flug vorgegeben und die laufende Sitzung unberührt gelassen.
+Die [Landeprüfung](tests/FlightRecoveryChecks.cs) umfasst jetzt neun Frequenzen von 17 bis 144 Hz. In allen neun Fällen blieben die Landung und weitere 24 gestützte Posen erhalten. Das Spitzentempo des Fußreferenzpunkts sank bei 68 Hz von 509,88 auf 432,64 px/s, bei 90 Hz von 513,67 auf 438,57 und bei 144 Hz von 537,55 auf 486,41. Die Grenze von 500 px/s gilt für diese Anordnung. In diesem Stand blieb der Ruck bei 24 Hz bestehen. Die Änderung betrifft die Kontaktmechanik. Wir haben keinen Flug vorgegeben und die laufende Sitzung unberührt gelassen.
 
 ## Ein übersehener Ruck vor der Landung
 

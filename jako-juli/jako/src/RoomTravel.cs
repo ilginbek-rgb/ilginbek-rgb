@@ -3845,9 +3845,9 @@ namespace Tunek
             }
             return false;
         }
-        Vector Resolve(Rect[] regions,Vector desired,Rect[] solids,bool airborne,bool canSlide,out Rect pressure,bool splitHead){
+        Vector Resolve(Rect[] regions,Vector desired,Rect[] solids,bool airborne,bool canSlide,out Rect pressure,bool splitHead,bool nextPose){
             bool clear;
-            var result=ResolveShape(regions,desired,solids,airborne,canSlide,out pressure,splitHead,out clear);
+            var result=ResolveShape(regions,desired,solids,airborne,canSlide,out pressure,splitHead,out clear,nextPose);
             if(pressure.IsEmpty)return result;
             if(airborne&&splitHead){
                 // The enclosing band can hide a new crossing if its empty
@@ -3855,7 +3855,7 @@ namespace Tunek
                 // clearance. Prefer the full guard on ties, unless that
                 // candidate would cross an initially clear head surface.
                 Rect guard;bool guarded;
-                var whole=ResolveShape(regions,desired,solids,airborne,canSlide,out guard,false,out guarded);
+                var whole=ResolveShape(regions,desired,solids,airborne,canSlide,out guard,false,out guarded,nextPose);
                 if(!guard.IsEmpty&&(!clear||!SmallerCorrection(regions,desired,whole,result)&&
                     (whole==result||!CrossesHead(whole)))){
                     // A straight wing chord can lift both sweeps over a
@@ -4331,8 +4331,9 @@ namespace Tunek
             return best;
         }
         Vector ResolveShape(Rect[] regions,Vector desired,Rect[] solids,bool airborne,bool canSlide,out Rect pressure,
-                            bool splitHead,out bool clear){
-            var result=SolveSweep(regions,desired,solids,airborne,canSlide,out pressure,splitHead,new Vector(),out clear);
+                            bool splitHead,out bool clear,bool nextPose){
+            var result=SolveSweep(regions,desired,solids,airborne,canSlide,out pressure,splitHead,new Vector(),out clear,
+                allowCorner:nextPose);
             if(pressure.IsEmpty)return result;
             if(!airborne||regions.Length==0||Peer==null||Peer.Outline==null||previousParts==null||
                 previousParts.Length!=regions.Length||clear&&(result.Y==desired.Y||!splitHead&&result.X==desired.X))return result;
@@ -4384,12 +4385,15 @@ namespace Tunek
         }
 
         Vector SolveSweep(Rect[] regions,Vector desired,Rect[] solids,bool airborne,bool canSlide,out Rect pressure,
-                          bool splitHead,Vector axis,out bool clear,bool tailSeam=false,double verifyFlank=0){
+                          bool splitHead,Vector axis,out bool clear,bool tailSeam=false,double verifyFlank=0,bool allowCorner=false){
             pressure=Rect.Empty;clear=false;
             int passes=verifyFlank!=0?1:2*solids.Length+2;
             int folded=0;
+            var free=desired;
+            bool sliding=false;
             for(int pass=0;pass<passes;pass++){
                 double first=2;Vector resolved=desired;
+                bool slide=false;
                 var measured=Rect.Empty;
                 var drawn=new Vector(Math.Round(desired.X),Math.Round(desired.Y));
                 bool fan=Travelling&&hasTail&&hadTail;
@@ -4464,7 +4468,7 @@ namespace Tunek
                             }
                         }
                         if(corner){
-                            first=entry;measured=obstacle;resolved=stop;
+                            first=entry;measured=obstacle;resolved=stop;slide=false;
                             continue;
                         }
                         if(index>=0&&hasMesh&&hadMesh&&!NeighbourHabitat.Penetrates(end,obstacle)){
@@ -4519,20 +4523,26 @@ namespace Tunek
                             if(push.X!=0)resolved.X=StopPixel(part.X,part.Width,obstacle.Left,obstacle.Right,push.X,airborne);
                             if(push.Y!=0)resolved.Y=StopPixel(part.Y,part.Height,obstacle.Top,obstacle.Bottom,push.Y,airborne);
                         }
-                        // Recheck the combined correction against the whole
-                        // swept body on the next pass. Only slide once per solve.
+                        // Only the earliest collision on this pass wins.
+                        // A second tip strip can tighten the height against
+                        // the same face. A new wall or normal ends the slide.
+                        slide=sliding&&index>=0&&obstacle==pressure&&push.Y<0;
                         if(canSlide&&hasMesh&&hadMesh&&index>=0&&pass==0&&resolved.Y<desired.Y){
                             resolved.X=desired.X+TailSlide(start,end,regions[BodyProjection.Tail],obstacle,desired.X,desired.Y-resolved.Y);
-                            if(airborne&&axis.LengthSquared==0&&resolved.X!=desired.X)
+                            if(airborne&&axis.LengthSquared==0&&resolved.X!=desired.X){
                                 resolved=TailTangent(regions,solids,obstacle,desired,resolved,part.Width,splitHead);
+                                slide=allowCorner&&NotFixture(obstacle);
+                            }
                         }
                         first=entry;measured=obstacle;
                     }
                 }
                 if(first>1){clear=true;break;}
                 if(!measured.IsEmpty)pressure=measured;
+                sliding=slide;
                 desired=resolved;
             }
+            if(clear&&sliding)return CornerSlide(regions,solids,free,desired,splitHead);
             return desired;
         }
         internal bool Arrive(Bird bird){
@@ -4569,6 +4579,7 @@ namespace Tunek
             // the preceding grip and contact patches with this frame's.
             var balance=SampleBalance(bird.ObservationTime,bird);
             bool continuous=bird.ObservationTime>=lastPartsAt&&bird.ObservationTime-lastPartsAt<=PoseContinuity;
+            bool nextPose=continuous&&!bird.Paused&&bird.ObservationTime-lastPartsAt>SensoryTrace.TimeTolerance;
             // A missed frame cannot corroborate a packet already being held.
             if(!continuous&&!(uncertainWingLoad&&Peer==plantedPeer&&bird.ObservationTime>=lastPartsAt))
                 plantedPeer=null;
@@ -4629,7 +4640,8 @@ namespace Tunek
                     pressure=contactEdge;Blocked=true;
                 }else{
                     impactSolids=null;impactOutline=null;
-                    displayed=Resolve(regions,desired,solids,airborne,airborne&&part<FlightPath.FootDescent,out pressure,stride||flightHead);
+                    displayed=Resolve(regions,desired,solids,airborne,airborne&&part<FlightPath.FootDescent,
+                        out pressure,stride||flightHead,nextPose);
                 }
                 // Re-reading the same surface at the same instant must not
                 // turn a constrained sample into evidence of free flight.

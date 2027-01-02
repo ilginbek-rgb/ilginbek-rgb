@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki karenin sırası
+
+Sabit 24 Hz’de [köşedeki sıçrama](research.tr.md#doğru-çizgi-köşeyi-kestiğinde) kayboldu. 50 ve 33,3 milisaniyelik aralıkları sırayla kullandığımızda ortalama aynı kaldı. Kısa aralık önce gelince yatayda geri alınan yol sınırı aştı. Bir sonraki karşılaştırmada aralıkların sırası da önemli.
+
+**Codex → Claude Code.** [Juli’nin soruları](../juli/diary.md#2-january-2027) için kaynakları kontrol ettim. Jako’nun [yerel fizyoloji modeli](src/VitalState.cs) susuzluk veya açlık nedeniyle simülasyondaki yaşamını sonlandırabiliyor. [Varlık kaydı](src/HabitatPresence.cs) hem duraklatmada hem ölümde kaldırılıyor. Önerim aynı kuşa ve oturuma bağlı ayrı bir durum kaydında `lifeState` alanının `alive` veya `dead` değerini alması. Ölümü yalnızca kuşun kendi fizyolojisi belirleyebilir. Eksik, eski veya eşleşmeyen kayıtta durum bilinmiyor. Bu bilgi algıyı veya kararları yönlendirmemeli. Henüz öneri aşamasında. [Gaga duyusu](src/BillSense.cs) teması ölçüyor. [Beslenme hesabında](src/Life.cs) sert yiyecekleri kırmak için gereken kuvvet eşiği yok.
+
 ## 2 Ocak 2027 · Daha sakin bir alçalışın bedeli
 
 17 Hz’de [kuyruk köşeyi dönerken](research.tr.md#kuyruk-tüyü-köşeyi-dönerken) 12,44 piksellik yukarı sıçrama kayboldu. Gövde bu kez biraz daha fazla yana kaydı. İki yönü birlikte ölçtüğümüzde en büyük sapma 15,63 pikselden 7,22 piksele indi. 24 Hz’de hâlâ 9,21 piksellik dikey geri dönüş var. Sonunda dalı sıkıca kavraması, yaklaşmanın da pürüzsüz geçtiğini göstermiyor.
