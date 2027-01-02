@@ -1,0 +1,57 @@
+using System;
+using Window=Tunek.PlantarAfferents.ReleaseWindow;
+
+namespace Tunek
+{
+    public static partial class Checks
+    {
+        // Three identical loading cycles end on an even split. Only
+        // after the 3000 ms forecast do the four contact paths diverge.
+        struct HistoryBranchResult {
+            internal GripHistory.Trial Trial;
+            internal double Input;
+        }
+        static HistoryBranchResult HistoryBranch(bool slow,bool reverse,int copies){
+            const int issue=3000,end=issue+250;
+            var g=new ForecastGrip();
+            var traffic=new[]{new Window[end],new Window[end]};
+            double shift=0;
+            for(int t=0;t<=end;t++){
+                shift=t<=issue?.10*Math.Sin(2*Math.PI*t/1000):
+                    (reverse?-.10:.10)*BranchDepth(Life.Unit((t-issue-100)/200.0),1,slow);
+                g.Read(t,.5+shift,copies);
+                if(t>0&&t%250==0)CentreBill(g,traffic,t,FootTransmission.ActivityRecovery);
+            }
+            if(g.Memory.Latest.Value.Tick!=issue)throw new Exception("Unconfirmed score escaped");
+            g.Read(end+1,.5+shift,copies);
+            var score=g.Memory.Latest.Value;
+            var h=score.History.Value;
+            if(score.Tick!=end||h.Prior!=9||
+                !NearToe(h.TrendError,Math.Abs(shift-.1*(h.Last-h.Previous)))||
+                !NearToe(h.Error,Math.Abs(.5+shift-h.FirstFoot)))
+                throw new Exception("Inconsistent branch score");
+            // Only the recorded impulses enter the energy account.
+            // Settle work already drawn in this interval, excluding
+            // any future cost of signals still travelling at its end.
+            var balance=HeatWaterBalance.TransitBill(traffic[0],SensoryFlux(),traffic[1],96,.001);
+            double input=SkinClosure(balance,96,.001);
+            Console.WriteLine("    Load history branch slow {0} reversed {1} copies {2} predicted {3:F9} target {4:F9} "+
+                "error {5:F9} input {6:F9} heat {7:F9} water {8:F9} travelling {9}",slow,reverse,copies,
+                h.FirstFoot,shift+.5,h.Error,input,.625*input,-.0625*input,
+                balance.Signals.Emissions-balance.Signals.Arrivals);
+            return new HistoryBranchResult{Trial=h,Input=input};
+        }
+
+        static void HistoryBranchChecks(){
+            var reference=HistoryBranch(true,false,1);
+            foreach(bool slow in new[]{true,false})foreach(bool reverse in new[]{false,true}){
+                var r=HistoryBranch(slow,reverse,3);
+                var a=r.Trial;var b=reference.Trial;
+                if(!NearToe(a.FirstFoot,b.FirstFoot)||!a.Weights.Equals(b.Weights)||
+                    a.Last!=b.Last||a.Previous!=b.Previous)throw new Exception("A future speed changed the forecast");
+                if(slow&&!reverse&&r.Input!=reference.Input)throw new Exception("Repeated work");
+            }
+            Check(reference.Trial.FirstFoot>.5,"Üç yük döngüsünden sonraki tahmin, dalın daha sonra değişen giriş hızını ve yükün yönünü önceden görmüyor");
+        }
+    }
+}

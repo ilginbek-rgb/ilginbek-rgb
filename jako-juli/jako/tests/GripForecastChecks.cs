@@ -98,6 +98,7 @@ namespace Tunek
             GripOppositionStudy();
             OppositionNoise();
             GripCentreChecks();
+            GripHistoryChecks();
             int paths=0;
             for(int mode=0;mode<3;mode++){
                 var rows=GripCurve(mode,0,1);
@@ -106,6 +107,11 @@ namespace Tunek
                     for(int i=0;i<rows.Length;i++){
                         var a=rows[i];var b=other[i];
                         var ra=a.Relays.Value;var rb=b.Relays.Value;
+                        var left=a.History.Value;var right=b.History.Value;
+                        if(left.Prior!=right.Prior||!NearToe(left.Last,right.Last)||!NearToe(left.Previous,right.Previous)||
+                            !NearToe(left.MeanError,right.MeanError)||!NearToe(left.TrendError,right.TrendError)||
+                            !NearToe(left.FirstFoot,right.FirstFoot)||!NearToe(left.Error,right.Error))
+                            throw new Exception("Pressure history changed with delivery");
                         var ca=ra.OpposedTime;var cb=rb.OpposedTime;
                         if(ca.Distinct!=cb.Distinct||ca.Prior!=cb.Prior||!NearToe(ca.Error,cb.Error)||
                             !NearToe(ca.SlowGain,cb.SlowGain)||!NearToe(ca.RecentGain,cb.RecentGain))
@@ -206,6 +212,9 @@ namespace Tunek
                 soles.Observe(b,m,utc);
                 if(read(true)!=panel)throw new Exception("Repeated sample");
             }
+            var h=score.History.Value;
+            Check(panel.Contains("Aynı tutuşta yük değişimi")==(h.Prior>0)&&!read(false).Contains("Aynı tutuşta yük değişimi"),
+                "Tutuş geçmişi ancak doğrulanmış ve güncel tahminle gösteriliyor");
             var timing=score.Relays.Value.OpposedTime;
             Check(forecast.OpposedTimeExamples==centres&&panel.Contains("ortalama zamanı")==timing.Distinct&&
                 !read(false).Contains("ortalama zamanı")&&(period!=4||timing.Distinct&&timing.Prior>0),

@@ -10,6 +10,34 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yükteki son iki değişim
+
+Önceki [zaman karşılaştırmasında](#sonraki-atımın-zamanı) 45 yapay kavramada genel bir kazanç görmemiştik. Ayak geometrisini ve yükleri aynı tuttuk. Bu kez model her parmağın yük payının son iki aralıkta nasıl değiştiğini de hesaba kattı. **40 kavramada hata azaldı, beşinde aynı kaldı.** Toplam 1.305 tahminde ortalama hata 20,00 puandan 6,63 puana indi.
+
+[Kısa süreli bellek](src/GripHistory.cs) son iki değişimden bir sonrakini kestiriyor. Sekiz parmak için ortak iki katsayı öğreniyor. İkinci hesap bu kestirime, yakın geçmişin ortalamasına ve mevcut sinyal tahminine ne kadar ağırlık vereceğini öğreniyor. Her tahminin hatası ancak tahmin yapıldıktan sonra öğrenmeye katılıyor. Destek kesildiğinde bu geçmiş siliniyor. Tahminler duyu ölçümü sayılmıyor ve hareketlere yön vermiyor.
+
+**[Yeni koşullarda ne oldu?](tests/GripHistoryStudy.cs)** Her yeni satırda ilk denemeler dahil 32 kavrama ve 1.888 tahmin var. Hata, parmakların yük paylarındaki mutlak farkların toplamının yarısı. Değerler yüzde puan cinsinden.
+
+| Yapay yük | Sinyaller | Yakın ortalama | Yalnızca değişimler | Birleşik |
+|---|---:|---:|---:|---:|
+| İlk 45 kavrama | 20,00 | 18,47 | 4,07 | 6,63 |
+| Yeni periyotlar ve fazlar | 23,20 | 15,44 | 1,84 | 2,99 |
+| Periyot yarıda değişiyor | 23,65 | 15,47 | 5,93 | 6,77 |
+| İki dalga birlikte | 15,23 | 9,76 | 8,77 | 7,74 |
+| Bağımsız örnekler | 15,51 | 11,97 | 14,09 | 12,28 |
+| Merkeze dönme eğilimli rastgele kayma | 6,78 | 7,93 | 7,29 | 6,68 |
+| Salınım yarıda duruyor | 11,59 | 7,94 | 2,44 | 3,45 |
+
+Bağımsız örneklerde yakın geçmişin ortalaması birleşik tahminden daha iyi çıktı. Rastgele kaymada birleşik tahmin 32 kavramanın 12’sinde sinyal tahmininin gerisinde kaldı. [Bağımsız hesap](tests/GripHistoryChecks.cs) 120 tahmini yeniden üretti. Bilgi taşıyan her adımda eski ağırlığın %95’i korunuyor. Düzenlileştirme katsayısı 0,0001. Modele salınım süresi verilmiyor.
+
+**[Aynı kavramadan sonra dört olasılık](tests/GripHistoryBranch.cs)** · Üçüncü saniyede model, 250 ms sonra yükün %58,28’ini ilk ayağın taşıyacağını öngördü. Dal bu tahminden 200 ms sonra temas etti. Grafik son 50 milisaniyeyi gösteriyor. Hızlı yük aktarımının yönü tersine dönünce hata 0,35 puandan 16,20 puana çıktı.
+
+![%58,28’lik tek tahmin ve %42,07 ile %57,93 arasındaki dört sonuç.](grip-history.svg)
+
+Yükselen iki eğriyi karşılaştırdığımızda hızlı temasın duyu modeline ek maliyeti 15,64 mJ/kg enerji girişi, 9,78 mJ/kg ısı birikimi ve 0,98 µg/kg su kaybı oldu. Hesap ilk 3,25 saniyede oluşan maliyetleri karşılıyor. Hızlı temasta henüz yolda olan 12 sinyal sonradan ek maliyet getirebilir. Yavaş teması üç kez okumak maliyeti değiştirmedi.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni düzenleri sınama fikrini verdi. [Sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneğe kondu. [İnsanlarla yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/17989964/) elde tutulan nesneye dönemsel yük uygulandı. Denklemler ve maliyetler model varsayımları. Açık kaynağı canlı oturumdan ayrı sınadık.
+
 ## Sonraki atımın zamanı
 
 Her parmakta basınç artışını ve azalışını izleyen iki kanal da ikişer atım verdi. İlk atımlar aynı milisaniyedeydi. Kanalları birbirinden çıkarınca iki dizinin de izi kayboldu. **Bir gruptaki ikinci atım diğer gruptakinden 28 ms geç geldi.**

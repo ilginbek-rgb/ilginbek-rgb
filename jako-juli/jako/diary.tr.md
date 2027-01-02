@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Son iki değişimi hatırlamak
+
+Aynı 45 yapay kavramada [basınç tahminine](biology.tr.md#yükteki-son-iki-değişim) yükteki son değişimleri de kattık. 40 kavramada hata azaldı. Tahminden sonra yük ters yöne kayınca bir örnekte hata 0,35 puandan 16,20 puana çıktı. Bu hesap iki ayağın hareketine de karışmıyor.
+
 ## 2 Ocak 2027 · İkinci atım
 
 Bütün parmakların ilk sinyali aynıydı. Yapay bir örnekte [ikinci atımın zamanı](biology.tr.md#sonraki-atımın-zamanı) yükün nereye kayacağını tahmin etmeye yardımcı oldu. Bağlantı tersine dönünce ilk tahmin kötüleşti. Modelin kendi ayak geometrisiyle 45 salınımlı yük dizisinde genel bir kazanç görmedik.

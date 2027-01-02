@@ -104,8 +104,9 @@ namespace Tunek
         readonly double[] moment=new double[Toes],byMoment=new double[Toes];
         readonly double[] quadratic=new double[Toes],byPair=new double[Toes],byThree=new double[Toes];
         readonly GripOpposition opposition=new GripOpposition(),opposedTime=new GripOpposition();
+        internal double[] Estimate {get{return opposedTime.Forecast;}}
         Trial issued;
-        static double Share(double[] pads,int toe){
+        internal static double Share(double[] pads,int toe){
             int i=3*toe;
             return pads[i]+pads[i+1]+pads[i+2];
         }

@@ -132,6 +132,7 @@ namespace Tunek
         // A second test uses the application's foot geometry. No
         // relationship is imposed between the relay times and later load.
         static void CentreGeometry(){
+            var history=new HistoryStats();
             int active=0,all=0,runs=0,useful=0,worse=0;
             double prior=0,withTime=0;
             foreach(double amplitude in new[]{.12,.24,.32,.4,.45}){
@@ -152,8 +153,10 @@ namespace Tunek
                         var r=score.Value.Relays.Value;
                         if(r.OpposedTime.Distinct)range++;
                         else if(r.Opposition.Error!=r.OpposedTime.Error)throw new Exception("Unobserved timing");
+                        history.Note(score.Value);
                         all++;before+=r.Opposition.Error;after+=r.OpposedTime.Error;
                     }
+                    history.End();
                     runs++;prior+=before;withTime+=after;
                     if(after<before-1e-10)useful++;
                     if(after>before+1e-10)worse++;
@@ -163,6 +166,7 @@ namespace Tunek
             }
             Console.WriteLine("    Centre geometry runs {0} usable {1}/{2} improved {3} worse {4} error {5:F9}/{6:F9}",
                 runs,active,all,useful,worse,prior/all,withTime/all);
+            history.Report("grid",29);
             Check(all==runs*29&&active>0&&active<all&&useful>0&&worse>0,
                 "45 yapay yük dizisinde ayak geometrisinin sağladığı zaman bilgisi ve tahmin hatası iki yönde de ölçüldü");
         }

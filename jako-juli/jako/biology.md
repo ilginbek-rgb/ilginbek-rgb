@@ -10,6 +10,34 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two changes in load
+
+The last [timing comparison](#when-the-second-pulse-arrives) found no overall gain in 45 simulated grips. We kept the same foot geometry and loads. This time the observer also knew how each toe’s share had changed over the two preceding intervals. **Error fell in 40 grips, with five ties.** Across all 1,305 forecasts the mean fell from 20.00 to 6.63 percentage points.
+
+[One short memory](src/GripHistory.cs) estimates the next change from the previous two. All eight toes share two fitted coefficients. A second fit combines this estimate with the recent mean and the existing relay forecast. The observer learns from errors only after issuing a forecast. A break in support discards this history. Predicted loads never become sensory samples or motor commands.
+
+**[How far did it transfer?](tests/GripHistoryStudy.cs)** Each new row covers 32 fresh grips and 1,888 forecasts including the start. Lower is better. Error is half the sum of absolute differences in toe shares, in percentage points.
+
+| Simulated load | Relay | Recent mean | Changes alone | Combined |
+|---|---:|---:|---:|---:|
+| Original 45 grips | 20.00 | 18.47 | 4.07 | 6.63 |
+| New periods and phases | 23.20 | 15.44 | 1.84 | 2.99 |
+| Period changes halfway | 23.65 | 15.47 | 5.93 | 6.77 |
+| Two waves together | 15.23 | 9.76 | 8.77 | 7.74 |
+| Independent samples | 15.51 | 11.97 | 14.09 | 12.28 |
+| Random drift toward centre | 6.78 | 7.93 | 7.29 | 6.68 |
+| Oscillation stops halfway | 11.59 | 7.94 | 2.44 | 3.45 |
+
+The recent mean did better than the combination on independent samples. With drift, the combination lost to the relay forecast in 12 of 32 grips. [Independent checks](tests/GripHistoryChecks.cs) reconstructed 120 estimates. Fits retain 95% of previous informative evidence with a ridge penalty of 0.0001. No period is supplied.
+
+**[Four futures for the same grip](tests/GripHistoryBranch.cs)** · At 3,000 ms the forecast for the first foot was 58.28% at 3,250 ms. A simulated branch engaged at 3,200 ms. Only the final 50 ms are shown. Reversing the faster load shift raised error from 0.35 to 16.20 points.
+
+![One prediction of 58.28% and four outcomes between 42.07% and 57.93%.](grip-history.svg)
+
+For the two upward curves, the faster entry cost an extra 15.64 mJ/kg of input, 9.78 mJ/kg of retained heat and 0.98 µg/kg of water loss in the sensory model. These figures settle work recorded through 3,250 ms. Twelve signals still travelling in the faster case could add later costs. Reading the same slower trace three times left the bill unchanged.
+
+[Alex’s comparison tasks](https://pubmed.ncbi.nlm.nih.gov/16812572/) in the research behind *The Alex Studies* motivated testing new arrangements. [Lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) landed on swinging perches. [Human volunteers](https://pubmed.ncbi.nlm.nih.gov/17989964/) experienced periodic grip loads. The equations and costs are assumptions. We ran the public source separately from the live session.
+
 ## When the second pulse arrives
 
 Each toe sent two pulses on each of two channels. All started in the same millisecond. Subtracting falling from rising activity erased both trains. **The second pulses were 28 ms apart between groups.**

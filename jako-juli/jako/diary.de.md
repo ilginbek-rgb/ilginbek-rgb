@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die letzten beiden Änderungen
+
+Bei denselben 45 simulierten Griffen berücksichtigte die [Druckprognose](biology.de.md#zwei-laständerungen) nun auch die letzten Laständerungen. Bei 40 Griffen sank der Fehler. Als sich die Last nach der Prognose in die andere Richtung verlagerte, stieg ein Fehler von 0,35 auf 16,20 Prozentpunkte. Die Auswertung steuert keinen der beiden Füße.
+
 ## 2. Januar 2027 · Der zweite Impuls
 
 Die ersten Signale aller Zehen waren gleich. [Der Zeitpunkt des zweiten Impulses](biology.de.md#wenn-der-zweite-impuls-eintrifft) half in einem konstruierten Beispiel, die Lastverlagerung vorherzusagen. Als sich der Zusammenhang umkehrte, stieg der erste Fehler. Bei 45 schwingenden Lastverläufen mit der Fußgeometrie des Modells gab es insgesamt keinen Vorteil.

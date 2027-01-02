@@ -10,6 +10,34 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Laständerungen
+
+Im letzten [Zeitvergleich](#wenn-der-zweite-impuls-eintrifft) gab es bei 45 simulierten Griffen insgesamt keinen Vorteil. Fußgeometrie und Lasten blieben gleich. Nun kann die Auswertung zusätzlich berücksichtigen, wie sich der Lastanteil jeder Zehe in den beiden vorherigen Intervallen änderte. **Bei 40 Griffen sank der Fehler, bei fünf blieb er gleich.** Über alle 1.305 Vorhersagen sank der Mittelwert von 20,00 auf 6,63 Prozentpunkte.
+
+Ein [Kurzzeitgedächtnis](src/GripHistory.cs) schätzt die nächste Änderung aus den letzten beiden. Zwei gelernte Koeffizienten gelten für alle acht Zehen. Eine zweite Schätzung gewichtet diesen Wert, den gleitenden Mittelwert und die bisherige Prognose aus den Nervensignalen. Erst nach Abgabe einer Prognose fließt ihr Fehler ins Lernen ein. Bei Kontaktverlust verfällt dieser Verlauf. Vorhersagen gelangen weder in die Messwerte noch in die Bewegungssteuerung.
+
+**[Wie weit reichte die Übertragung?](tests/GripHistoryStudy.cs)** Jede neue Reihe umfasst 32 Griffe und 1.888 Vorhersagen ab dem ersten Versuch. Der Fehler in Prozentpunkten entspricht der halben Summe der absoluten Abweichungen aller Zehenanteile.
+
+| Simulierte Last | Signale | Mittelwert | Nur Änderungen | Kombiniert |
+|---|---:|---:|---:|---:|
+| Ursprüngliche 45 Griffe | 20,00 | 18,47 | 4,07 | 6,63 |
+| Neue Perioden und Phasen | 23,20 | 15,44 | 1,84 | 2,99 |
+| Periodenwechsel zur Halbzeit | 23,65 | 15,47 | 5,93 | 6,77 |
+| Zwei Wellen zusammen | 15,23 | 9,76 | 8,77 | 7,74 |
+| Unabhängige Messwerte | 15,51 | 11,97 | 14,09 | 12,28 |
+| Zufällige Drift mit Rückkehr zur Mitte | 6,78 | 7,93 | 7,29 | 6,68 |
+| Schwingung endet zur Halbzeit | 11,59 | 7,94 | 2,44 | 3,45 |
+
+Bei unabhängigen Werten war der Mittelwert genauer als die Kombination. Bei Drift verlor die Kombination in 12 von 32 Griffen gegen die bisherige Prognose. [Unabhängige Prüfungen](tests/GripHistoryChecks.cs) rekonstruierten 120 Schätzungen. Pro aussagekräftigem Schritt bleiben 95 % des vorherigen Gewichts erhalten. Der Ridge-Parameter beträgt 0,0001. Das Modell kennt die Periodendauer nicht.
+
+**[Vier mögliche Verläufe](tests/GripHistoryBranch.cs)** · Nach 3.000 ms erwartete das Modell für den ersten Fuß bei 3.250 ms einen Anteil von 58,28 %. Bei 3.200 ms kam ein simulierter Ast in Kontakt. Die Grafik zeigt die letzten 50 ms. Als sich die schnellere Lastverschiebung umkehrte, stieg der Fehler von 0,35 auf 16,20 Punkte.
+
+![Eine Prognose von 58,28 % und vier Ergebnisse zwischen 42,07 % und 57,93 %.](grip-history.svg)
+
+Bei den beiden ansteigenden Kurven ergab der schnellere Kontakt zusätzlich 15,64 mJ/kg Energiezufuhr, 9,78 mJ/kg gespeicherte Wärme und 0,98 µg/kg Wasserverlust im sensorischen Modell. Die Bilanz gleicht die bis 3.250 ms entstandenen Kosten aus. Zwölf noch laufende Signale können beim schnelleren Kontakt später weitere Kosten verursachen. Dreifaches Lesen der langsameren Kurve änderte die Bilanz nicht.
+
+[Alex’ Vergleichsaufgaben](https://pubmed.ncbi.nlm.nih.gov/16812572/) aus den Arbeiten zu *The Alex Studies* regten den Wechsel der Anordnung an. [Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) landeten auf schwingenden Stangen. [Menschen](https://pubmed.ncbi.nlm.nih.gov/17989964/) hielten periodisch belastete Gegenstände. Gleichungen und Kosten sind Modellannahmen. Die Prüfungen liefen getrennt von der aktiven Sitzung.
+
 ## Wenn der zweite Impuls eintrifft
 
 Jede Zehe lieferte auf zwei Kanälen je zwei Impulse. Alle begannen in derselben Millisekunde. Beim Subtrahieren der Signale für fallenden und steigenden Druck verschwanden beide Folgen. **Der zweite Impuls kam in einer Gruppe 28 ms später.**

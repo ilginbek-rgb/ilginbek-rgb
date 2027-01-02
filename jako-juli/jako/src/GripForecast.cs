@@ -41,6 +41,7 @@ namespace Tunek
             internal long Prior;
             internal double Error,EqualError,HoldError,IssueDelay,OutcomeDelay;
             internal GripRelay.Trial? Relays;
+            internal GripHistory.Trial? History;
         }
         internal struct Mixture
         {
@@ -53,7 +54,8 @@ namespace Tunek
             // Fit a convex combination of the last pressure, tissue and
             // reference. Equal regularisation on all three coefficients
             // becomes a coupled penalty after eliminating the first one.
-            const double Ridge=.0001,Retain=.95;
+            const double Ridge=.0001;
+            internal const double Retain=.95;
             double ff,fs,ss,fy,sy;
             internal long Examples;
             internal void Include(double f,double s,double y){
@@ -64,6 +66,12 @@ namespace Tunek
                 ff=Retain*ff+observation.ff;ss=Retain*ss+observation.ss;fs=Retain*fs+observation.fs;
                 fy=Retain*fy+observation.fy;sy=Retain*sy+observation.sy;
                 if(Examples<long.MaxValue)Examples++;
+            }
+            // Changes can reverse direction. Both gains may therefore
+            // be negative, unlike shares in the convex combination.
+            internal void SolveChanges(out double last,out double previous){
+                double a=ff+Ridge,b=ss+Ridge,det=a*b-fs*fs;
+                last=(b*fy-fs*sy)/det;previous=(a*sy-fs*fy)/det;
             }
             // The original tissue fit starts with equal weights. For
             // optional corrections, shrink toward the baseline instead.
@@ -89,6 +97,7 @@ namespace Tunek
         double issueDelay;
         Fit learned,next;
         readonly GripRelay relays=new GripRelay();
+        readonly GripHistory history=new GripHistory();
         GripRelay.Fit relayLearned,relayNext;
         bool relayIssued;
         internal long RelayExamples {get{return relayLearned.Examples;}}
@@ -102,7 +111,7 @@ namespace Tunek
         internal Mixture Weights {get{return learned.Solve();}}
 
         internal void Interrupt(){
-            startTick=0;Input.Tick=0;pending=Latest=null;relayIssued=false;
+            startTick=0;Input.Tick=0;pending=Latest=null;relayIssued=false;history.Clear();
         }
         internal void Clear(){Interrupt();learned=default(Fit);relayLearned=default(GripRelay.Fit);}
 
@@ -111,7 +120,7 @@ namespace Tunek
         internal void Observe(double now,PlantarAfferents units,double gripStart){
             if(units==null||!units.AtAnchor(now)){Interrupt();return;}
             if(generation!=units.Generation){
-                startTick=0;pending=Latest=null;generation=units.Generation;
+                startTick=0;pending=Latest=null;generation=units.Generation;relayIssued=false;history.Clear();
             }
             if(pending.HasValue){learned=next;relayLearned=relayNext;Latest=pending;pending=null;}
             var x=Input;
@@ -127,9 +136,12 @@ namespace Tunek
                     observation.Include(f,s,y);
                 }
                 relayNext=relayLearned;
-                if(relayIssued)score.Relays=relays.Score(x,ref relayNext);
+                if(relayIssued){
+                    score.Relays=relays.Score(x,ref relayNext);
+                    score.History=history.Score(x.Pressure);
+                }
                 pending=score;next=learned;next.Learn(observation);
-            }
+            }else history.Clear();
             // Freeze the forecast at delivery. The subsequent input cannot
             // change its weight. An interruption discards it and any pending fit.
             startTick=x.Tick;issueDelay=x.Delay;
@@ -137,7 +149,10 @@ namespace Tunek
             // A correction may interrupt the grip while the sensory clock
             // keeps running. Require a whole input window on this support.
             relayIssued=now-x.Delay-gripStart>=Period*PlantarAfferents.Step-SensoryTrace.TimeTolerance;
-            if(relayIssued)relays.Issue(x,issued,pending.HasValue?relayNext:relayLearned);
+            if(relayIssued){
+                relays.Issue(x,issued,pending.HasValue?relayNext:relayLearned);
+                history.Issue(x.Pressure,relays.Estimate);
+            }else history.Clear();
             for(int i=0;i<Pads;i++){
                 held[i]=x.Pressure[i];slow[i]=x.Slow[i]-held[i];fast[i]=x.Fast[i]-held[i];
             }

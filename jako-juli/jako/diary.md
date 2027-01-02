@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Remembering the last two changes
+
+The same 45 simulated grips gave a different answer when the [pressure forecast](biology.md#two-changes-in-load) could use recent changes in load. Error fell in 40 grips. When the load shifted the other way after the prediction, one error jumped from 0.35 to 16.20 percentage points. The observer has no control over either foot.
+
 ## 2 January 2027 · The second pulse
 
 Every toe gave the same first signal. The [timing of the next one](biology.md#when-the-second-pulse-arrives) helped predict where the load would move in a constructed example. Reversing the link made the first prediction worse. With 45 oscillating loads and the model’s own foot geometry, there was no overall benefit.

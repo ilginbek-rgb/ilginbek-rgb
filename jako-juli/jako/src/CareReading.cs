@@ -604,6 +604,12 @@ namespace Tunek
                 var r=trial.Relays.Value;
                 line+=string.Format(Tr,"\n8 parmağa düşen payın tahmin hatası · Son dağılım %{0:0.0} · doku karışımı %{1:0.0}",
                     100*r.HoldError,100*r.TissueError);
+                if(trial.History.HasValue){
+                    var h=trial.History.Value;
+                    if(h.Prior>0)line+=string.Format(Tr,
+                        "\nAynı tutuşta yük değişimi · {0} önceki örnek · birleşik hata %{1:0.0}, sinyal tahmini %{2:0.0}",
+                        h.Prior,100*h.Error,100*r.OpposedTime.Error);
+                }
                 var pair=r.Opposition;
                 if(pair.Distinct){
                     line+=string.Format(Tr,"\nAynı parmakta yük artışı ve azalışı · {0} önceki örüntü",pair.Prior);
