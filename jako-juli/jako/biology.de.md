@@ -10,6 +10,25 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welche Stelle der Zehe zuerst feuerte
+
+**Ein Zeitversatz kann auch ohne Gleiten entstehen.** Bei einem Oberflächenmuster von 1 mm meldeten zwei Stellen der simulierten Zehe in 5.712 von 7.344 Rollkontakten ohne Schlupf nacheinander Impulse. Die Druckdifferenzen hatten den gleichen zeitlichen Verlauf mit unterschiedlichen Amplituden. Vor der Impulsschwelle war das Maß für die Reihenfolge null. Die beiden Stellen konnten die Schwelle zu verschiedenen Zeiten überschreiten.
+
+Der [neue Beobachter](src/RelayOrder.cs) vergleicht zwei [Druckdifferenzen](src/SurfaceBands.cs) im Abstand von 0,25 mm. Pro Stelle zieht er die Impulse der negativen von denen der positiven Richtung ab. Für jedes Zeitpaar gewichtet er das Produkt mit exp(−Zeitabstand / 3 ms). Führt die Stelle mit der höheren Koordinate, addiert er das Ergebnis, andernfalls zieht er es ab. Gleichzeitige Impulse tragen nichts bei. Die Abweichung zur [direkten Summe](tests/RelayOrderChecks.cs) blieb in 960 Vergleichen unter 10⁻¹⁰. Die Bewegungsrichtung erhält der Beobachter nicht.
+
+**[Getrennte Geometrie am bewegten Ast](tests/RelayOrderStudy.cs).** Jede Zeile umfasst 918 Gleitkontakte an acht Startpositionen und ebenso viele Rollkontrollen. Die Tabelle gilt für Bewegung in positiver Richtung. Die Gegenrichtung wurde getrennt geprüft. Die erste Anzahl berücksichtigt nur volle Zeitschritte vor der Trennung. Die nächsten beiden umfassen 250 ms samt verzögerten Impulsen. Die letzte zählt beide Vorzeichen bei reinem Rollen. Beträge unter 10⁻¹⁰ zählen als null.
+
+| Periode (mm) | Passend vor Trennung | Passend bei 250 ms | Gegenläufig bei 250 ms | Ausschlag ohne Gleiten |
+|---:|---:|---:|---:|---:|
+| 0,50 | 0 | 0 | 0 | 0 |
+| 0,75 | 2508 | 6946 | 62 | 3264 |
+| 1,00 | 3108 | 7216 | 124 | 5712 |
+| 2,00 | 3088 | 6406 | 542 | 0 |
+
+Bei 1 mm passten nur **1.080** Werte schon während des Gleitens. Ohne Unterscheidung der Polarität ergaben sich bei 250 ms je 3.526 Werte pro Vorzeichen. Bei 0,5 mm waren die Druckänderungen genau entgegengesetzt und der Wert blieb null. In 4.896 Vergleichen bei 1 mm veränderte eine spätere Änderung des Anflugs das endgültige Vorzeichen einschließlich null 24 Mal. Bei getrennter Variation änderte sich das Vorzeichen in zwölf dieser Fälle nur mit der Geschwindigkeit und in vier nur mit dem Kontaktzeitpunkt. In vier Fällen genügte jede Änderung für sich, in vier weiteren brauchte es beide zusammen.
+
+**Kosten und Grenzen.** Bei 1 mm brauchten Gleiten und Rollen zusätzlich 10,852 bzw. 9,984 mJ/kg. Nach der Erholung blieben 6,783 bzw. 6,240 mJ/kg Wärme und ein Wasserverlust von 678 bzw. 624 ng/kg. Der [gemeinsame Vorrat](src/ShearTrace.cs) wird je Ereignis einmal belastet. Die Berechnung der Reihenfolge hat keinen eigenen Kostenansatz. [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Maßstabswechsel an. [Landungen von Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415), [Tastsinn bei Makaken](https://pmc.ncbi.nlm.nih.gov/articles/PMC2814823/), [Energie an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Kühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen getrennte Fragen. Abstände, Verzögerungen und Kosten sind Modellannahmen ohne Kalibrierung am Graupapagei. Der Wert steuert weder Flug noch Griff.
+
 ## Zwei Impulse mit kleinem oder großem Abstand
 
 Impulse bei 61 und 190 ms haben dieselbe Anzahl, dieselbe Verteilung auf beide Hälften und dieselbe Zeitsumme wie Impulse bei 100 und 151 ms. Die [bisherige Schätzung](#eine-millisekunde-in-der-mitte-des-griffs) behandelt diese Paare gleich. Jakos [Druckprognose](src/GripRelay.cs) lernt jetzt auch, ob der zeitliche Abstand zur Fenstermitte hilft, den Lastanteil jeder Zehe 250 ms später vorherzusagen.

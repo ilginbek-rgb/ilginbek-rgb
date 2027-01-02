@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Kaymadan gelen zaman farkı
+
+Dal kaymadan yuvarlanırken bile parmağın iki bölgesi farklı zamanlarda sinyal verdi. Farklı şiddetteki basınçlar sinir hücresinin eşiğini farklı anlarda aşabildi. [Hareketli dal hesabı](biology.tr.md#parmağın-hangi-bölgesi-önce-sinyal-verdi) bu gecikmenin tek başına Jako’nun ayağının kaydığını göstermeye yetmediğini ortaya koydu.
+
 ## 2 Ocak 2027 · İki kez aynı yükseliş
 
 [Yapay karşılaştırmada](research.tr.md#aynı-yükselişin-iki-kaynağı) bir ses örüntüsü ve yeni bir sözcük ilk ölçümlerde aynı stres artışını oluşturdu. Hangi sinyalin güçlü olduğu sonraki artışı öngörmeye yaradığında, bu ayrımı hatırlamak 32 koşunun tamamında hatayı azalttı. Bağ kaybolduğunda eski ilişki ek hataya yol açtı. Gözlemci Jako’nun tepkilerine karışmıyor.

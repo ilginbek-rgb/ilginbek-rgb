@@ -105,12 +105,15 @@ namespace Tunek
                 }
             }
 
-            internal void ObserveBands(Bands bands,double start){
+            // Return the signed drive for a separate, pre-threshold
+            // reference calculation. The relay observer sees only spikes.
+            internal double ObserveBands(Bands bands,double start){
                 if(bands==null)throw new ArgumentNullException("bands");
                 if(Ticks==Window)throw new InvalidOperationException("Shear window full");
                 double a,b;
                 strain=bands.Drive(strain,start,rate,out a,out b);
                 Record(a,b);
+                return a-b;
             }
         }
     }

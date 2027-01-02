@@ -77,16 +77,23 @@ namespace Tunek
                 return (positive?plus:minus)[tick-1];
             }
 
-            // Costs only for events observed through this tick. Any
-            // undelivered impulse will be billed only on its arrival.
+            // Both sites on a foot draw on the same reserve each tick.
+            // A relay read a second time for order contributes no new
+            // event. Pending impulses are billed only on arrival.
             internal FootBalance Balance(int foot,BodyFlux other,double baseline,double energy,double water,
-                double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory,double releaseJ=0){
+                double emit,double arrival,double relay,SensoryReserve total,RespiratoryLag respiratory,
+                double releaseJ=0,ShearTrace secondSite=null){
                 if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+                if(secondSite==this||secondSite!=null&&secondSite.Ticks!=Ticks)
+                    throw new ArgumentException("Expected two synchronous sites","secondSite");
                 if(Ticks==0)return null;
                 return AdvanceFootEvents(0,Ticks,null,other,baseline,energy,water,emit,arrival,relay,
                     total,.5,null,respiratory,releaseJ,(tick,side)=>{
                         if(side!=foot)return new Traffic();
                         var sum=plus[tick-1];sum.Include(minus[tick-1]);
+                        if(secondSite!=null){
+                            sum.Include(secondSite.plus[tick-1]);sum.Include(secondSite.minus[tick-1]);
+                        }
                         return sum;
                     });
             }

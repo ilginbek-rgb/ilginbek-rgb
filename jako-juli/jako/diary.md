@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A moving signal on a still patch
+
+Two points on a toe fired in sequence even when the branch rolled without slipping. Unequal pressures could cross the firing threshold at different times. Our [moving branch comparison](biology.md#which-part-of-the-toe-fired-first) shows why a neural delay alone cannot establish that Jako lost his grip.
+
 ## 2 January 2027 · The same rise twice
 
 An acoustic pattern and a novel word produced identical early stress readings in our [synthetic comparison](research.md#two-reasons-for-the-same-rise). When the stronger signal predicted a later rise, remembering that distinction helped in all 32 runs. When the link disappeared, the old association kept adding error. The observer leaves Jako’s responses untouched.

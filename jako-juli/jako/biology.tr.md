@@ -10,6 +10,25 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmağın hangi bölgesi önce sinyal verdi
+
+**Kayma olmadan da zaman farkı oluşabiliyor.** Yüzey deseni 1 mm arayla tekrarlandığında, dalın kaymadan yuvarlandığı 7.344 yapay temasın 5.712’sinde parmağın iki bölgesi farklı sırada sinyal verdi. İki bölgedeki basınç farklarının zamana göre değişimi aynı biçimdeydi ama genlikleri farklıydı. Sinir hücresi eşiğinden önce sıra ölçüsü sıfırdı. Bölgeler eşiği farklı anlarda aşabildi.
+
+[Yeni gözlemci](src/RelayOrder.cs) birbirinden 0,25 mm uzaktaki iki [basınç farkını](src/SurfaceBands.cs) karşılaştırıyor. Her bölgede pozitif kanaldaki aktarım atımlarından negatif kanaldakileri çıkarıyor. Her zaman çifti için çarpımı exp(−zaman farkı / 3 ms) ile ağırlıklandırıyor. Koordinatı büyük bölge önceyse sonucu topluyor, küçük bölge önceyse çıkarıyor. Eşzamanlı atımların katkısı sıfır. [Doğrudan toplamla](tests/RelayOrderChecks.cs) arasındaki fark 960 karşılaştırmada 10⁻¹⁰ altında kaldı. Gözlemci hareket yönünü girdi olarak almıyor.
+
+**[Ayrı hareketli dal hesabı](tests/RelayOrderStudy.cs).** Her satırda 918 kayma temasını sekiz başlangıç konumunda ve aynı sayıda kaymasız yuvarlanma örneğiyle inceledik. Tabloda kayma pozitif yönde. Ters yönü ayrıca sınadık. İlk sayı yalnızca ayrılmadan önce tamamlanan adımları kapsıyor. Sonraki ikisi gecikmiş atımlarla birlikte 250 ms’yi kapsıyor. Son sütun kayma yokken iki yöndeki sinyalleri de sayıyor. Mutlak değeri 10⁻¹⁰ altındaki sonuçlar sıfır kabul edildi.
+
+| Desen aralığı (mm) | Ayrılmadan önce aynı yön | 250 ms sonunda aynı yön | 250 ms sonunda ters yön | Kayma yokken sinyal |
+|---:|---:|---:|---:|---:|
+| 0,50 | 0 | 0 | 0 | 0 |
+| 0,75 | 2508 | 6946 | 62 | 3264 |
+| 1,00 | 3108 | 7216 | 124 | 5712 |
+| 2,00 | 3088 | 6406 | 542 | 0 |
+
+1 mm aralıkta kayma sürerken yalnızca **1.080** sonuç aynı yöndeydi. Kanal işaretlerini yok sayınca 250 ms sonunda iki yönde de 3.526 sonuç çıktı. Yarım milimetrede iki bölgedeki basınç değişimi tam zıttı ve sıra ölçüsü sıfır kaldı. 1 mm aralıktaki 4.896 karşılaştırmada, ilk tahminden sonra yaklaşma değişince sıfır dâhil son işaret 24 kez değişti. Değişkenleri ayrı ayrı incelediğimizde bu 24 örneğin 12’sinde yalnızca giriş hızı, dördünde yalnızca temas anı işareti değiştirdi. Dördünde iki değişkenden herhangi biri yeterliydi. Kalan dördünde ikisinin birlikte değişmesi gerekti.
+
+**Maliyet ve sınırlar.** 1 mm aralıkta sırasıyla kayma ve kaymasız yuvarlanmada ek enerji 10,852 ve 9,984 mJ/kg, toparlanma sonrası depolanan ısı 6,783 ve 6,240 mJ/kg, su kaybı 678 ve 624 ng/kg oldu. [Ortak rezerv](src/ShearTrace.cs) her olayı bir kez karşılıyor. Sıra hesabına ayrıca maliyet atanmadı. Ölçek değiştirme fikri [Alex’in büyüklük karşılaştırmalarını yeni durumlara taşımasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. [Pasifik papağancığı inişleri](https://elifesciences.org/articles/46415), [makaklarda dokunmayla hareket algısı](https://pmc.ncbi.nlm.nih.gov/articles/PMC2814823/), [sinaps enerjisi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı konuları inceliyor. Mesafe, gecikme ve maliyetler Afrika grisinde ölçülmemiş model varsayımları. Bu ölçü uçuşu veya kavramayı yönetmiyor.
+
 ## Atımlar birbirine yakın mı uzak mı
 
 Bir parmakta 61 ve 190. milisaniyede gelen iki atımla 100 ve 151. milisaniyede gelen iki atımın sayısı, iki yarıya dağılımı ve zaman toplamı aynı. [Önceki hesap](#kavrayışın-ortasında-bir-milisaniye) bu çiftleri ayıramıyordu. Jako’nun [basınç tahmini](src/GripRelay.cs) artık atımların zaman aralığının ortasına uzaklığının, 250 milisaniye sonra her parmağa düşecek yükü öngörmeye katkısını da öğreniyor.

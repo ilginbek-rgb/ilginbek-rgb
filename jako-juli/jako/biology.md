@@ -10,6 +10,25 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which part of the toe fired first
+
+**A delay can appear without sliding.** With a 1 mm surface pattern, different parts of a simulated toe signalled in sequence in 5,712 of 7,344 rolling contacts without slip. The pressure differences at the two sites followed the same time course at different amplitudes. The order score was zero before the spike thresholds. The two sites could cross threshold at different times.
+
+The [new observer](src/RelayOrder.cs) compares two [pressure contrasts](#what-changes-under-the-toe) 0.25 mm apart. At each site it subtracts negative from positive relay pulses. For each pair of ticks it weights the product by exp(−delay / 3 ms), adding when the site farther along the positive axis leads and subtracting for the opposite order. Simultaneous events contribute zero. A [direct sum](tests/RelayOrderChecks.cs) agreed within 10⁻¹⁰ in 960 comparisons. The observer never receives the direction of travel.
+
+**[Separate moving branch geometry](tests/RelayOrderStudy.cs).** Each row covers 918 sliding contacts at eight starting positions and equally many rolling controls. Counts refer to positive slip, with reversed motion checked separately. The first count uses only whole ticks before separation. The next two use 250 ms, including delayed signals. The last counts either sign with zero slip. Scores below 10⁻¹⁰ in magnitude count as zero.
+
+| Period (mm) | Aligned before separation | Aligned at 250 ms | Opposite at 250 ms | Nonzero without slip |
+|---:|---:|---:|---:|---:|
+| 0.50 | 0 | 0 | 0 | 0 |
+| 0.75 | 2508 | 6946 | 62 | 3264 |
+| 1.00 | 3108 | 7216 | 124 | 5712 |
+| 2.00 | 3088 | 6406 | 542 | 0 |
+
+With a 1 mm period only **1,080** scores aligned while sliding was still in progress. Ignoring polarity gave 3,526 of each sign at 250 ms. At half a millimetre the sites saw exactly complementary pressure changes and the score vanished. In 4,896 comparisons at 1 mm, changing the approach after the forecast changed the final sign including zero 24 times. We then varied speed and contact time separately. Only speed changed the sign in 12 of these cases, only timing in four and either variable independently in four. Four required both changes together.
+
+**Cost and limits.** At 1 mm, sliding and rolling respectively used 10.852 and 9.984 mJ/kg above baseline, retained 6.783 and 6.240 mJ/kg as heat and lost 678 and 624 ng/kg of water after recovery. The [shared reserve](src/ShearTrace.cs) pays once per event. We assign no cost to calculating order. [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the scale change. [Pacific parrotlet landings](https://elifesciences.org/articles/46415), [macaque tactile motion](https://pmc.ncbi.nlm.nih.gov/articles/PMC2814823/), [synaptic energy](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) address separate questions. Spacing, delays and costs are assumptions without African grey calibration. The score does not control flight or grip.
+
 ## Two pulses close together or far apart
 
 On one toe, impulses at 61 and 190 ms have the same count, the same split between halves and the same time sum as impulses at 100 and 151 ms. The [previous estimate](#a-millisecond-at-the-middle-of-a-grip) treats these pairs alike. Jako’s [pressure observer](src/GripRelay.cs) now also learns whether distance in time from the middle of the window helps predict how much load each toe will carry 250 ms later.

@@ -3451,6 +3451,7 @@ namespace Tunek
             BandLimits();
             BandQuadrature();
             BandStudy();
+            RelayOrderChecks();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

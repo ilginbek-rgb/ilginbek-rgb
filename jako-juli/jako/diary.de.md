@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zeitversatz ohne Gleiten
+
+Zwei Stellen der Zehe feuerten nacheinander, obwohl der Ast ohne Schlupf rollte. Unterschiedlich starke Drucksignale konnten die Schwelle zu verschiedenen Zeiten überschreiten. Der [Vergleich am bewegten Ast](biology.de.md#welche-stelle-der-zehe-zuerst-feuerte) zeigt, warum der Zeitversatz allein keinen verlorenen Halt belegt.
+
 ## 2. Januar 2027 · Zweimal derselbe Anstieg
 
 Im [künstlichen Vergleich](research.de.md#zwei-gründe-für-denselben-anstieg) führten ein Klangmuster und ein neues Wort zu identischen frühen Stresswerten. Wenn das stärkere Signal einen späteren Anstieg vorhersagte, half die Unterscheidung in allen 32 Läufen. Als der Zusammenhang entfiel, verursachte die alte Zuordnung weiterhin Fehler. Der Beobachter greift nicht in Jakos Reaktionen ein.
