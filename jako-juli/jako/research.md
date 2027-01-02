@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When a familiar word predicts a change
+
+Could a familiar sound help predict **whether the last visual result will repeat**, even if it says little about what will be visible? We gave the model synthetic decoded tokens and a single detector. X usually accompanied a repeat, Y a switch. After training we moved the familiar token from the first to the second position. Each companion was new.
+
+**[What the observer learns](src/SightContinuity.cs).** In eligible [word pairs](src/SoloVision.cs), the observer groups earlier transitions by familiar word (this one or others) and previous detector result (hit or miss). The previous result comes from the preceding eligible pair for that detector, even if the word was different. Both positions contribute. The four groups let us distinguish a joint pattern from separate effects of the word and the previous result. A hit means that the detector reported its class. A miss requires usable evidence.
+
+Within each word group we subtract the hit rate following a miss from the hit rate following a hit. Let *D* be the difference between these two contrasts, current word first. Let *S* be the sum of the four inverse group weights and *n* the weight of the group matching the current input. The correction *d* is *D* / [*nS*(1 + *S*)] after a hit and its negative after a miss. It is withheld when any group weighs less than 10⁻⁸. A [separate calculation](tests/SightBindingChecks.cs) recovers it by subtracting an additive regression from a regression with a unit penalty on the interaction coefficient.
+
+The baseline already uses word context and visual sequence. A detector learns how much correction to add from earlier errors. Its gain is the weighted sum of *d* times the baseline residual divided by one plus the weighted sum of *d*². Gain and probability stay within [0, 1]. Evidence halves in 32 completed transitions. Forecasts freeze at decoding. Pending or unclear results interrupt the sequence. Changing camera series starts a new fit. The [panel](src/CareReading.cs) counts each speech window once and shows both errors over the same windows. This addition keeps only session statistics and cannot trigger a reaction.
+
+**[Transfer check](tests/SightBindingChecks.cs).** After eight exploratory runs, we used 32 new seeds and 320 pairs per run. Each row gives mean squared error over the 5,120 predictions in the second position, with learning continuing. The last column gives the change from adding the interaction after shuffling the word labels within each position and outcome. This preserves the entire detector sequence and the hit counts for each word. Negative changes indicate lower error.
+
+| Synthetic pattern | Baseline | With interaction | Runs with lower error | Change after shuffling |
+|---|---:|---:|---:|---:|
+| X repeats, Y switches | 0.246098 | 0.185185 | 32/32 | −0.000010 |
+| Relationship reverses | 0.244268 | 0.224389 | 32/32 | +0.000100 |
+| Relationship gives way to word alone | 0.168303 | 0.171833 | 1/32 | +0.000021 |
+| Word alone | 0.165073 | 0.165070 | 6/32 | −0.000026 |
+| Previous result alone | 0.179929 | 0.179995 | 2/32 | +0.000022 |
+| Separate additive effects | 0.220234 | 0.220305 | 2/32 | +0.000084 |
+| Independent | 0.255976 | 0.256039 | 6/32 | +0.000016 |
+
+The repeat or switch rule held with probability 0.8. For the word alone, the hit probability was 0.8 with X and 0.2 with Y. With the previous result alone, it repeated with probability 0.8. The independent case used 0.5. The additive case started at 0.2 and added 0.3 each for X and a previous hit. With the relation preserved, error fell by 0.054731 on average on the very first pair in the new position. **After reversal, the history hurt at first.** Error rose by 0.069339 over the first 16 pairs and fell by 0.046362 over the last 80, relative to baseline.
+
+[Alex’s comparisons with unfamiliar objects](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the transfer question. [Crow recordings](https://pubmed.ncbi.nlm.nih.gov/27864088/) address audiovisual associations in another species. The rule, decay and penalty here are engineering choices. Predicting a detector bit does not establish that Jako understands a word or the concepts of same and different.
+
 ## When relief and strain cancel
 
 Fatigue falls from 0.8 to 0.2 while the stress channel rises from 0.2 to 0.8. Each squared reading changes by 0.6. Net relief is zero, just as if both had stayed still. The [new observer](src/OpposedLoad.cs) measures the part that cancels, 0.6 in this example. The [panel](src/CareReading.cs) also names the largest rise and fall when each has a unique leader at display precision.

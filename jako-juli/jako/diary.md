@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The same sound in a new position
+
+In a synthetic sequence one token usually accompanied a repeated visual result. Another usually accompanied a change. We [moved both to the end of new pairs](research.md#when-a-familiar-word-predicts-a-change). When the relationship held, the new forecast cut mean squared error in all 32 runs. When it reversed, the old association hurt over the first 16 pairs. The model learned from subsequent results without choosing a response.
+
 ## 2 January 2027 · What a toe feels between frames
 
 A brief current can fade before the next reading. The [skin model](biology.md#the-first-signal-before-measured-load) now keeps its contribution as the membrane charges. Across 20 simulated landings the first relay impulse came one millisecond later for 15 of 40 feet. We held the poses and measured loads fixed. This improves the calculation of touch and leaves the flight path alone.

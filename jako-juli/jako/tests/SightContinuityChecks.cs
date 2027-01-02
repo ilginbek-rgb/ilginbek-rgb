@@ -72,7 +72,9 @@ namespace Tunek
             frame[a]=0;
             pool.Observe(three,frame,ReceptiveMemory.Camera,hidden);
             var report=pool.Solo.Continuity;
-            if(report.Windows!=2||report.Classes!=3||
+            if(report.Windows!=2||report.Classes!=3||report.Matched!=0||
+                !NearToe(report.Related,(PairedSight.Loss(ta.Related,true)+PairedSight.Loss(tz.Related,false))*.25+
+                    PairedSight.Loss(zb.Related,false)*.5)||
                 !NearToe(report.Context,(PairedSight.Loss(ta.Context,true)+PairedSight.Loss(tz.Context,false))*.25+
                     PairedSight.Loss(zb.Context,false)*.5))
                 throw new Exception("Unequal weight for a two-class window");

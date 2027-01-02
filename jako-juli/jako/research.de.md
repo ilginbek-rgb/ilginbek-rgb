@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn ein vertrautes Wort einen Wechsel ankündigt
+
+Hilft ein vertrauter Laut vorherzusagen, **ob sich der letzte visuelle Befund wiederholt**, auch wenn er wenig darüber verrät, was zu sehen sein wird? Wir verwendeten synthetische Wortkennungen und einen Detektor. X begleitete meistens eine Wiederholung, Y einen Wechsel. Nach der ersten Hälfte rückte das vertraute Wort von der ersten an die zweite Stelle. Jedes Begleitwort war neu.
+
+**[Was der Beobachter lernt](src/SightContinuity.cs).** Bei geeigneten [Wortpaaren](src/SoloVision.cs) gruppiert das Modell die bisherigen Übergänge nach dem vertrauten Wort (dieses oder andere) und dem vorigen Detektorergebnis (Treffer oder kein Treffer). Dieses Ergebnis stammt aus dem vorigen geeigneten Paar für diesen Detektor, auch bei einem anderen Wort. Beide Positionen zählen. Mit den vier Gruppen lässt sich ein gemeinsames Muster von getrennten Einflüssen unterscheiden. Ein Treffer bedeutet, dass der Detektor seine Klasse meldete. Auch ein negativer Befund erfordert eine verwertbare Beobachtung.
+
+Für jede Wortgruppe ziehen wir die Trefferquote nach einem negativen Befund von der Quote nach einem Treffer ab. *D* ist die Differenz der beiden Kontraste, das aktuelle Wort zuerst. *S* ist die Summe der vier Kehrwerte der Gruppengewichte, *n* das Gewicht der aktuell passenden Gruppe. Nach einem Treffer beträgt die Korrektur *d* = *D* / [*nS*(1 + *S*)], nach einem negativen Befund hat sie das umgekehrte Vorzeichen. Bei einem Gewicht unter 10⁻⁸ in einer Gruppe entfällt sie. Eine [unabhängige Rechnung](tests/SightBindingChecks.cs) ergibt denselben Wert aus der Differenz zweier Regressionen. Die erste enthält eine Wechselwirkung mit Strafgewicht eins, die zweite nur additive Terme.
+
+Die bisherige Prognose berücksichtigt schon Wortkontext und visuelle Reihenfolge. Aus früheren Fehlern lernt der Detektor, wie viel der Korrektur er übernehmen kann. Das Gewicht ergibt sich aus der gewichteten Summe von *d* mal dem bisherigen Prognosefehler, geteilt durch eins plus die gewichtete Summe von *d*². Gewicht und Wahrscheinlichkeit bleiben zwischen null und eins. Nach 32 abgeschlossenen Übergängen halbiert sich der Beitrag älterer Beobachtungen. Die Prognose steht bei der Worterkennung fest. Ausstehende und unklare Ergebnisse unterbrechen die Folge. Eine neue Kameraserie beginnt mit einer neuen Schätzung. Die [Anzeige](src/CareReading.cs) zählt jedes Sprachfenster einmal und vergleicht dieselben Fenster. Die Ergänzung speichert nur Statistiken der Sitzung und löst keine Reaktion aus.
+
+**[Übertragung](tests/SightBindingChecks.cs).** Auf acht Vorläufe folgten 32 neue Zufallsfolgen mit je 320 Paaren. Jede Zeile zeigt den mittleren quadratischen Fehler für 5.120 Prognosen an zweiter Stelle. Das Lernen ging dabei weiter. Die letzte Spalte zeigt die Fehleränderung durch die Wechselwirkung, nachdem wir Wortkennungen innerhalb derselben Position und desselben Ergebnisses vertauscht hatten. Die gesamte Detektorfolge und die Trefferzahlen je Wort blieben erhalten. Negative Änderungen bedeuten geringere Fehler.
+
+| Simuliertes Muster | Bisher | Mit Wechselwirkung | Läufe mit kleinerem Fehler | Änderung nach dem Mischen |
+|---|---:|---:|---:|---:|
+| X wiederholt, Y wechselt | 0,246098 | 0,185185 | 32/32 | −0,000010 |
+| Umkehr der Beziehung | 0,244268 | 0,224389 | 32/32 | +0,000100 |
+| Danach zählt nur das Wort | 0,168303 | 0,171833 | 1/32 | +0,000021 |
+| Nur das Wort | 0,165073 | 0,165070 | 6/32 | −0,000026 |
+| Nur der vorige Befund | 0,179929 | 0,179995 | 2/32 | +0,000022 |
+| Getrennte additive Beiträge | 0,220234 | 0,220305 | 2/32 | +0,000084 |
+| Unabhängig | 0,255976 | 0,256039 | 6/32 | +0,000016 |
+
+Die Regel für Wiederholung oder Wechsel galt mit Wahrscheinlichkeit 0,8. Beim Wort allein betrug die Trefferwahrscheinlichkeit für X 0,8 und für Y 0,2. Beim vorigen Befund allein lag die Wahrscheinlichkeit einer Wiederholung bei 0,8. Im unabhängigen Fall betrug die Trefferwahrscheinlichkeit 0,5. Im additiven Fall kamen zu 0,2 jeweils 0,3 für X und für einen vorigen Treffer hinzu. Bei erhaltener Beziehung sank der Fehler im ersten Paar an neuer Position im Mittel um 0,054731. **Nach der Umkehr schadete die Erfahrung zunächst.** Gegenüber der bisherigen Prognose stieg der Fehler in den ersten 16 Paaren um 0,069339 und sank in den letzten 80 um 0,046362.
+
+[Alex’ Vergleiche mit unbekannten Objekten](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß zur Frage nach der Übertragung. [Messungen an Krähen](https://pubmed.ncbi.nlm.nih.gov/27864088/) betreffen audiovisuelle Verknüpfungen bei einer anderen Art. Lernregel, Abklingen und Strafgewicht sind Modellannahmen. Die Vorhersage eines binären Detektorergebnisses belegt kein Verständnis eines Wortes oder der Begriffe gleich und verschieden.
+
 ## Wenn sich Entlastung und Belastung ausgleichen
 
 Die Ermüdung sinkt von 0,8 auf 0,2, während der Stresskanal von 0,2 auf 0,8 steigt. Beide quadrierten Werte ändern sich um 0,6. Die Nettoentlastung ist null, genau wie bei unveränderten Werten. Der [neue Beobachter](src/OpposedLoad.cs) misst den Anteil, der sich ausgleicht, hier 0,6. Das [Fenster](src/CareReading.cs) nennt auch die größte Zu- und Abnahme, sofern sie bei der angezeigten Genauigkeit eindeutig sind.

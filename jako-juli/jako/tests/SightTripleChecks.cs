@@ -47,6 +47,7 @@ namespace Tunek
             var doc=XDocument.Load(store.FileName);
             if(doc.Descendants("BackgroundTrust").Any()||doc.Descendants("SightBackground").Any()||
                doc.Descendants("Continuity").Any()||doc.Descendants("SightContinuity").Any()||
+               doc.Descendants("Binding").Any()||doc.Descendants("Related").Any()||
                pool.Continuity.Windows==0||copy.Mind.Language.ReceptivePool.Solo.Continuity.Windows!=0||
                copy.Mind.Language.ReceptivePool.Solo.ContextComparison.Windows!=0)
                 throw new Exception("Session confidence leaked into saved model");
@@ -270,6 +271,7 @@ namespace Tunek
             PolarityTransferChecks();
             SightBackgroundChecks();
             SightContinuityChecks();
+            SightBindingChecks();
         }
 
         static void TripleMomentChecks(){

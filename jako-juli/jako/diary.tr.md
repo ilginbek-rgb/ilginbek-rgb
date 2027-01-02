@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı ses yeni bir konumda
+
+Yapay bir dizide sözcüklerden birine çoğunlukla önceki görsel sonucun tekrarı, diğerine değişim eşlik etti. [İkisini de yeni çiftlerin sonuna taşıdık](research.tr.md#tanıdık-bir-sözcük-değişimi-haber-verdiğinde). İlişki korunduğunda 32 dizinin tamamında ortalama karesel hata azaldı. İlişki tersine döndüğünde eski bağ ilk 16 çiftte hatayı artırdı. Devre sonraki sonuçlardan öğrenmeye devam etti. Herhangi bir tepki seçmedi.
+
 ## 2 Ocak 2027 · İki kare arasında parmağın duyduğu temas
 
 Kısa bir akım sonraki ölçümden önce sönebilir. [Deri modeli](biology.tr.md#yük-ölçümünden-önceki-ilk-sinyal) artık bu akımın zarda bıraktığı yükü de hesaba katıyor. 20 yapay inişte aynı pozlar ve yük ölçümleriyle 40 ayağın 15’inde ilk aktarma atımı bir milisaniye daha geç geldi. Değişiklik dokunma hesabıyla sınırlı. Uçuş yolu aynı kaldı.

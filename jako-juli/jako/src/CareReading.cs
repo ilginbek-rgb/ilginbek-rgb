@@ -478,6 +478,9 @@ namespace Tunek
                 "\nÖnceki algı sonucu bilinen {0} sözcük çiftinde hata · Sözcük bağlamı {1:0.000} · Görülme sıklığı {2:0.000}"+
                 "\nYalnızca son görsel sonuçla {3:0.000} · Sözcük bağlamına görsel sıranın katkısı eklenince {4:0.000}",
                 stream.Windows,stream.Context,stream.Rate,stream.Conditional,stream.Adjusted);
+            if(stream.Matched>0)line+=string.Format(Tr,
+                "\nSözcük ile önceki algı birlikte değerlendirilince aynı çiftlerde hata {0:0.000}."+
+                " Dört karşılaştırma grubu için de veri bulunan çift sayısı {1}.",stream.Related,stream.Matched);
             return line;
         }
         internal static string FlightBendLine(FlightBend.Report report,bool flying){

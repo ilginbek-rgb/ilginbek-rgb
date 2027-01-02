@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tanıdık bir sözcük değişimi haber verdiğinde
+
+Tanıdık bir ses, ne görüleceği hakkında pek az bilgi verdiği hâlde **önceki görsel sonucun tekrarlanıp tekrarlanmayacağını** öngörmeye yardım edebilir mi? Tek bir algılayıcı ve yapay sözcük kodları kullandık. X çoğunlukla tekrara, Y değişime eşlik etti. İkinci yarıda tanıdık sözcüğü ilk sıradan ikinci sıraya taşıdık. Her çiftte yanına yeni bir sözcük geldi.
+
+**[Devre ne öğreniyor?](src/SightContinuity.cs)** Model, uygun [sözcük çiftlerindeki](src/SoloVision.cs) geçmiş geçişleri tanıdık sözcüğe (bu sözcük veya diğerleri) ve önceki algı sonucuna (saptandı veya saptanmadı) göre ayırıyor. Önceki sonuç, sözcük farklı olsa bile aynı algılayıcı için uygun olan bir önceki çiftten geliyor. Her iki konum da hesaba katılıyor. Dört grup sayesinde ipuçlarının birlikte verdiği bilgiyi ayrı ayrı katkılarından ayırabiliyoruz. Olumlu sonuç, algılayıcının ilgili nesne sınıfını bildirdiğini gösteriyor. Olumsuz sonuç için de kullanılabilir gözlem gerekiyor.
+
+Her sözcük grubunda, önceki sonuç olumluyken görülen saptama oranından önceki sonuç olumsuzken görülen oranı çıkarıyoruz. Bu iki farkın, mevcut sözcükten başlanarak hesaplanan farkına *D* diyelim. Her grubun ağırlığını *nᵢ* ile gösterelim. Dört grup için 1/*nᵢ* değerlerinin toplamı *S*, mevcut duruma uyan grubun ağırlığı *n* olsun. Önceki sonuç olumluysa düzeltme *d* = *D* / [*nS*(1 + *S*)], olumsuzsa bunun ters işaretlisi. Herhangi bir grubun ağırlığı 10⁻⁸’in altındaysa düzeltme yapılmıyor. [Bağımsız bir hesap](tests/SightBindingChecks.cs), etkileşim katsayısına birim ceza uygulayan regresyon ile yalnızca ayrı etkileri kullanan regresyonun tahminlerini birbirinden çıkararak aynı değere ulaştı.
+
+Önceki tahmin zaten sözcük bağlamını ve görsel sırayı içeriyor. Algılayıcı, düzeltmeye ne kadar güveneceğini geçmiş hatalardan öğreniyor. Her geçmiş adım için *d* ile tahmin hatasını çarpıp ağırlıklı toplamını alıyoruz. Bu toplamı, *d*² değerlerinin ağırlıklı toplamına bir ekleyerek elde ettiğimiz sayıya bölüyoruz. Ağırlık ve olasılık sıfır ile bir arasında kalıyor. Geçmiş gözlemlerin katkısı tamamlanan 32 geçişte yarıya iniyor. Tahmin sözcük çözümlendiğinde sabitleniyor. Bekleyen veya belirsiz sonuçlar diziyi kesiyor. Yeni kamera dizisiyle hesap sıfırdan başlıyor. [Panel](src/CareReading.cs) her konuşma aralığını bir kez sayıyor ve hataları aynı aralıklarda karşılaştırıyor. Eklenen devre yalnızca oturumluk istatistik tutuyor, tepki başlatamıyor.
+
+**[Yeni konuma aktarım](tests/SightBindingChecks.cs).** Sekiz ön denemeden sonra her biri 320 çift içeren 32 yeni rastgele dizi kullandık. Her satır, öğrenme devam ederken ikinci konumda yapılan 5.120 tahminin ortalama karesel hatasını gösteriyor. Son sütunda aynı konum ve sonuç içindeki sözcük etiketlerini karıştırdıktan sonra etkileşimi eklemenin hatayı ne kadar değiştirdiği yer alıyor. Algı sonuçlarının tüm sırası ve her sözcüğün saptama sayısı korundu. Eksi değer hatanın azaldığını gösteriyor.
+
+| Yapay örüntü | Önceki hesap | Etkileşimle | Hatası azalan dizi | Karıştırdıktan sonra değişim |
+|---|---:|---:|---:|---:|
+| X tekrar, Y değişim | 0,246098 | 0,185185 | 32/32 | −0,000010 |
+| İlişki tersine dönüyor | 0,244268 | 0,224389 | 32/32 | +0,000100 |
+| İlişkinin yerini yalnızca sözcük alıyor | 0,168303 | 0,171833 | 1/32 | +0,000021 |
+| Yalnızca sözcük | 0,165073 | 0,165070 | 6/32 | −0,000026 |
+| Yalnızca son sonuç | 0,179929 | 0,179995 | 2/32 | +0,000022 |
+| İki ayrı katkının toplamı | 0,220234 | 0,220305 | 2/32 | +0,000084 |
+| Bağımsız | 0,255976 | 0,256039 | 6/32 | +0,000016 |
+
+Tekrar veya değişim kuralı 0,8 olasılıkla geçerliydi. Yalnızca sözcük belirleyiciyken saptama olasılığı X için 0,8 ve Y için 0,2 idi. Yalnızca son sonuç belirleyiciyken tekrar olasılığı 0,8 idi. Bağımsız durumda saptama olasılığı 0,5 idi. Ayrı katkıları toplarken 0,2’ye X için 0,3 ve önceki olumlu sonuç için 0,3 ekledik. İlişki korunduğunda yeni konumdaki ilk çiftte ortalama hata 0,054731 azaldı. **İlişki tersine döndüğünde geçmiş deneyim başlangıçta yanıltıcı oldu.** Önceki hesaba göre hata ilk 16 çiftte 0,069339 arttı, son 80 çiftte 0,046362 azaldı.
+
+[Alex’in tanımadığı nesnelerle yaptığı karşılaştırmalar](https://pubmed.ncbi.nlm.nih.gov/16812572/) aktarım sorusuna esin verdi. [Kargalardaki sinir hücresi kayıtları](https://pubmed.ncbi.nlm.nih.gov/27864088/) başka bir türde işitsel ve görsel ilişkileri ele alıyor. Öğrenme kuralı, sönüm ve ceza katsayısı model seçimleri. İki olası algı sonucundan birini tahmin edebilmek, Jako’nun bir sözcüğün anlamını ya da aynı ve farklı kavramlarını öğrendiğini kanıtlamıyor.
+
 ## Rahatlama ve yük artışı birbirini dengelediğinde
 
 Yorgunluk 0,8’den 0,2’ye düşerken stres sinyali 0,2’den 0,8’e çıkıyor. İki değerin karesi de 0,6 değişiyor. Net rahatlama sıfır. İkisi de sabit kalsaydı yine sıfır çıkacaktı. [Yeni gözlem devresi](src/OpposedLoad.cs) birbirini dengeleyen kısmı ölçüyor. Bu örnekte sonuç 0,6. [Panel](src/CareReading.cs) gösterilen hassasiyette eşitlik yoksa en fazla artan ve azalan sinyalleri de isimleriyle gösteriyor.
