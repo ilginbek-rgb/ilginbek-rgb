@@ -17,8 +17,9 @@ namespace Tunek
             internal readonly int[] Profile=new int[GripRelay.Toes*GripPulseProfile.Knots];
             internal readonly int[] Opposed=new int[GripRelay.Toes];
             internal readonly double[] OpposedTime=new double[GripRelay.Toes];
+            internal readonly double[] PreviousStrain=new double[GripRelay.Toes];
             internal long Tick;
-            internal double Delivered,Delay;
+            internal double Delivered,Delay,StrainAt;
             internal void Capture(long tick,double now,double delay,double[] from,double[] to,double part,
                 double[] tissue,double[] reference){
                 Tick=0;
@@ -43,6 +44,7 @@ namespace Tunek
             internal double Error,EqualError,HoldError,IssueDelay,OutcomeDelay;
             internal GripRelay.Trial? Relays;
             internal GripHistory.Trial? History;
+            internal GripRevision.Trial? Revision;
         }
         internal struct Mixture
         {
@@ -70,6 +72,7 @@ namespace Tunek
             }
             // Changes can reverse direction. Both gains may therefore
             // be negative, unlike shares in the convex combination.
+            internal double SingleChange {get{return fy/(ff+Ridge);}}
             internal void SolveChanges(out double last,out double previous){
                 double a=ff+Ridge,b=ss+Ridge,det=a*b-fs*fs;
                 last=(b*fy-fs*sy)/det;previous=(a*sy-fs*fy)/det;
@@ -99,6 +102,7 @@ namespace Tunek
         Fit learned,next;
         readonly GripRelay relays=new GripRelay();
         readonly GripHistory history=new GripHistory();
+        readonly GripRevision revision=new GripRevision();
         GripRelay.Fit relayLearned,relayNext;
         bool relayIssued;
         internal long RelayExamples {get{return relayLearned.Examples;}}
@@ -111,21 +115,25 @@ namespace Tunek
         internal long Examples {get{return learned.Examples;}}
         internal Mixture Weights {get{return learned.Solve();}}
 
+        void ClearHistory(){history.Clear();revision.Clear();}
         internal void Interrupt(){
-            startTick=0;Input.Tick=0;pending=Latest=null;relayIssued=false;history.Clear();
+            startTick=0;Input.Tick=0;pending=Latest=null;relayIssued=false;ClearHistory();
         }
         internal void Clear(){Interrupt();learned=default(Fit);relayLearned=default(GripRelay.Fit);}
 
         // Called only for a later, valid two-foot observation. Wait for
         // this confirmation to exclude same-instant pose replacements.
-        internal void Observe(double now,PlantarAfferents units,double gripStart){
+        internal void Observe(double now,PlantarAfferents units,double gripStart,double[] instant){
             if(units==null||!units.AtAnchor(now)){Interrupt();return;}
             if(generation!=units.Generation){
-                startTick=0;pending=Latest=null;generation=units.Generation;relayIssued=false;history.Clear();
+                startTick=0;pending=Latest=null;generation=units.Generation;relayIssued=false;ClearHistory();
             }
             if(pending.HasValue){learned=next;relayLearned=relayNext;Latest=pending;pending=null;}
             var x=Input;
-            if(x.Tick==0||x.Delivered!=now)return;
+            if(x.Tick==0||x.Delivered!=now){
+                if(relayIssued&&x.StrainAt==now)revision.Observe(now,units,x.PreviousStrain,instant);
+                return;
+            }
             if(startTick!=0&&x.Tick==startTick+Period){
                 var score=new Trial{Tick=x.Tick,Issued=issued,Prior=learned.Examples,IssueDelay=issueDelay,OutcomeDelay=x.Delay};
                 var observation=new Fit();
@@ -140,9 +148,10 @@ namespace Tunek
                 if(relayIssued){
                     score.Relays=relays.Score(x,ref relayNext);
                     score.History=history.Score(x.Pressure);
+                    score.Revision=revision.Score(now,instant);
                 }
                 pending=score;next=learned;next.Learn(observation);
-            }else history.Clear();
+            }else ClearHistory();
             // Freeze the forecast at delivery. The subsequent input cannot
             // change its weight. An interruption discards it and any pending fit.
             startTick=x.Tick;issueDelay=x.Delay;
@@ -153,7 +162,8 @@ namespace Tunek
             if(relayIssued){
                 relays.Issue(x,issued,pending.HasValue?relayNext:relayLearned);
                 history.Issue(x.Pressure,relays.Estimate,x.Profile);
-            }else history.Clear();
+                revision.Begin(now-x.Delay+Period*PlantarAfferents.Step,history);
+            }else ClearHistory();
             for(int i=0;i<Pads;i++){
                 held[i]=x.Pressure[i];slow[i]=x.Slow[i]-held[i];fast[i]=x.Fast[i]-held[i];
             }

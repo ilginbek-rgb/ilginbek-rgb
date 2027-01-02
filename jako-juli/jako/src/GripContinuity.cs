@@ -133,7 +133,7 @@ namespace Tunek
             }
             // Only the preceding pattern was available over this interval.
             // Score the new one before letting it drive the next interval.
-            Forecast.Observe(now,units,start);
+            Forecast.Observe(now,units,start,instant);
             double gain=1-Math.Exp(-dt/Horizon);
             for(int i=0;i<Count;i++)profile[i]+=gain*(held[i]-profile[i]);
             if(now-start>=.05-SensoryTrace.TimeTolerance)Latest=Compare(dt);

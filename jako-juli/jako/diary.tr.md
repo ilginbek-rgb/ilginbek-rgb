@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Zamanında gelen ölçüm
+
+[Bir ölçüm daha](biology.tr.md#yük-kaymadan-önce-bir-ölçüm-daha) almak, dal teması başlamışsa 96 yapay yük tahmininin 92’sini iyileştirdi. Temas henüz başlamamışsa ortalama kazanç kayboldu. İki tahmini de karşılaştırabiliyoruz. Canlı oturuma ve hareket kararlarına dokunmadık.
+
 ## 2 Ocak 2027 · Aynı sayı, farklı ritim
 
 [Basınç atımlarının zamanlaması](biology.tr.md#bir-parmağın-altındaki-dört-atım) 45 yapay tutuşun 38’inde bir sonraki yük tahminini iyileştirdi. Dalın hareketi tahminden sonra değiştiğinde ise dört yolda da ilk ayağa düşen payı fazla tahmin etti. İki hata ölçüsünü de görünür tuttuk. Hareket kararlarına dokunmadık.

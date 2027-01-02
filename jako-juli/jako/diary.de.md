@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die rechtzeitige Messung
+
+[Eine weitere Messung](biology.de.md#eine-weitere-messung-vor-der-lastverlagerung) verbesserte 92 von 96 simulierten Lastschätzungen, wenn der Ast bereits Kontakt hatte. Vor dem Kontakt verschwand der mittlere Gewinn. Beide Vorhersagen bleiben vergleichbar. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.
+
 ## 2. Januar 2027 · Gleiche Zahl, anderer Rhythmus
 
 [Die Zeitpunkte der Druckimpulse](biology.de.md#vier-impulse-unter-einer-zehe) verbesserten die nächste Lastschätzung bei 38 von 45 simulierten Griffen. Als der Ast seine Bewegung nach der Vorhersage änderte, lag die Schätzung auf allen vier Bahnen zu hoch. Beide Fehler bleiben sichtbar. Die Bewegungsauswahl blieb unberührt.

@@ -52,6 +52,12 @@ namespace Tunek
                 "error {5:F9} input {6:F9} heat {7:F9} water {8:F9} travelling {9}",slow,reverse,copies,
                 h.FirstFoot,shift+.5,h.Error,input,.625*input,-.0625*input,
                 balance.Signals.Emissions-balance.Signals.Arrivals);
+            var q=score.Revision.Value;
+            if(!NearToe(q.Elapsed,.025)||!NearToe(q.OriginalError,h.Profile.Error)||
+                !NearToe(q.Error,Math.Abs(.5+shift-q.FirstFoot)))
+                throw new Exception("Different branch reference on second reading");
+            Console.WriteLine("    Revision branch slow {0} reversed {1} forecast {2:F9} error {3:F9} pressure {4:F9} contrast {5:F9}",
+                slow,reverse,q.FirstFoot,q.Error,q.PressureError,q.ContrastError);
             return new HistoryBranchResult{Trial=h,Input=input};
         }
 

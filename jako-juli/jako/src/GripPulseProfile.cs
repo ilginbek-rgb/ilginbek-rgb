@@ -95,7 +95,7 @@ namespace Tunek
                 if(i<Toes/2)issued.FirstFoot+=Estimate(i);
             }
         }
-        double Estimate(int i){
+        internal double Estimate(int i){
             return reference[i]+issued.Weight*(filtered[i]-reference[i]);
         }
 

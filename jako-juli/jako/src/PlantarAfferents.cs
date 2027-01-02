@@ -1071,7 +1071,7 @@ namespace Tunek
             return true;
         }
         internal void Observe(double now,double[] pressure,GripForecast.Sample grip=null){
-            if(grip!=null)grip.Tick=0;
+            if(grip!=null){grip.Tick=0;grip.StrainAt=double.NaN;}
             if(!SensoryTrace.Finite(now)||pressure==null||pressure.Length!=Pads){Clear();return;}
             for(int i=0;i<Pads;i++)
                 if(!(pressure[i]>=0&&pressure[i]<=1)){Clear();return;}
@@ -1112,6 +1112,13 @@ namespace Tunek
                     int index=(int)(ElapsedMs%WindowMs);
                     widths[index]=mean?binMs:(now-previous)/Step;
                     origins[index]=(byte)(mean?2:Math.Abs(at-(now-start))>SensoryTrace.TimeTolerance?1:0);
+                    // Only the last tissue step of an actual point
+                    // delivery is eligible for a new short forecast.
+                    if(grip!=null&&!mean&&ElapsedMs+1==end){
+                        grip.StrainAt=now;
+                        for(int i=0;i<GripRelay.Toes;i++)
+                            grip.PreviousStrain[i]=GripRelay.Share(strain,i);
+                    }
                     Advance(pressure,part,ElapsedMs+1==end,background,prior,laterMs);
                     ElapsedMs++;
                     if(grip!=null&&!mean&&ElapsedMs%WindowMs==0){

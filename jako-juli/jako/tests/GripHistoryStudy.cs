@@ -9,12 +9,18 @@ namespace Tunek
             double prior,reference;
             double filter,profile,profilePrior,weight,countOnly;
             int distinct,won,lost;
+            double late,heldLate,skin,contrast,previousLate,previousContrast;
+            int betterLate,worseLate;
             int samples,better,worse,beatsMean,beatsTrend,runs;
             double beforeMean,beforeTrend;
 
             internal void Note(GripForecast.Trial score){
                 var r=score.Relays.Value;var h=score.History.Value;
                 samples++;
+                var q=score.Revision.Value;
+                if(!NearToe(q.Elapsed,.05)||!NearToe(q.OriginalError,h.Profile.Error)||
+                    !(q.Error>=0&&q.Error<=1+1e-10))throw new Exception("Mismatched load or forecast horizon");
+                late+=q.Error;heldLate+=q.PressureError;skin+=q.StrainError;contrast+=q.ContrastError;
                 filter+=h.Profile.FilterError;profile+=h.Profile.Error;weight+=h.Profile.Weight;
                 if(h.Profile.Distinct)distinct++;
                 countOnly+=h.Profile.CountError;
@@ -26,6 +32,9 @@ namespace Tunek
                 if(!(h.Error>=0&&h.Error<=1+1e-10))throw new Exception("Invalid grip history estimate");
             }
             internal void End(){
+                if(late-previousLate<contrast-previousContrast-1e-10)betterLate++;
+                if(late-previousLate>contrast-previousContrast+1e-10)worseLate++;
+                previousLate=late;previousContrast=contrast;
                 double old=relay-reference,now=combined-prior;
                 if(profile-profilePrior<now-1e-10)won++;
                 if(profile-profilePrior>now+1e-10)lost++;
@@ -39,6 +48,8 @@ namespace Tunek
             }
             internal void Report(string label,int length){
                 double k=100.0/samples;
+                Console.WriteLine("    Revision {0} won {1} lost {2} original {3:F6} pressure {4:F6} strain {5:F6} contrast {6:F6} rate {7:F6}",
+                    label,betterLate,worseLate,k*profile,k*heldLate,k*skin,k*contrast,k*late);
                 Console.WriteLine("    Profile {0} active {1}/{2} won {3} lost {4} history {5:F6} count {6:F6} "+
                     "filter {7:F6} mixed {8:F6} weight {9:F5}",
                     label,distinct,samples,won,lost,k*combined,k*countOnly,k*filter,k*profile,weight/samples);
@@ -47,6 +58,8 @@ namespace Tunek
                     label,runs,samples,better,worse,beatsMean,beatsTrend,
                     k*relay,k*hold,k*mean,k*trend,k*combined);
                 if(samples!=length*runs)throw new Exception("Missing forecast in "+label);
+                if((label=="grid"||label=="wave")&&!(late<contrast&&late<heldLate&&betterLate>runs/2))
+                    throw new Exception("The last tissue change did not transfer to "+label);
                 if((label=="grid"||label=="switch")&&!(won>runs/2&&profile<countOnly&&profile<combined))
                     throw new Exception("No timing gain on "+label);
                 if(label=="grid"&&!(better>=35&&combined<.5*relay&&combined<.5*mean))

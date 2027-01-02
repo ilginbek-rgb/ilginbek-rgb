@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="358" viewBox="0 0 968 358" role="img" aria-labelledby="title desc">
+  <title id="title">Four estimates of the first foot's share</title>
+  <desc id="desc">The original prediction of 59.22 percent stays fixed. A later reading brings the estimate closer in three cases. On the fast positive path the first prediction was closer.</desc>
+  <defs>
+    <path id="first" d="M0 -8L8 0L0 8L-8 0Z" fill="#915001"/>
+    <circle id="later" r="7" stroke-width="4" stroke="#14638a" fill="#fff"/>
+    <circle id="end" r="7" fill="#152b38"/>
+  </defs>
+  <rect width="968" height="358" rx="14" fill="#f3f6f7"/>
+  <g font-family="system-ui,sans-serif" font-size="18" fill="#172f40">
+    <g transform="translate(0 33)">
+      <use href="#first" x="262"/><text x="281" y="6">−250 ms</text>
+      <use href="#later" x="461"/><text x="480" y="6">−25 ms</text>
+      <use href="#end" x="641"/><text x="660" y="6">0 ms</text>
+    </g>
+    <g transform="translate(136 0)">
+      <path d="M0 68V305" stroke="#cbd7dc"/>
+      <text y="336" text-anchor="middle">40%</text>
+    </g>
+    <g transform="translate(323.5 0)">
+      <path d="M0 68V305" stroke="#cbd7dc"/>
+      <text y="336" text-anchor="middle">45%</text>
+    </g>
+    <g transform="translate(511 0)">
+      <path d="M0 68V305" stroke="#8a9da6"/>
+      <text y="336" text-anchor="middle">50%</text>
+    </g>
+    <g transform="translate(698.5 0)">
+      <path d="M0 68V305" stroke="#cbd7dc"/>
+      <text y="336" text-anchor="middle">55%</text>
+    </g>
+    <g transform="translate(886 0)">
+      <path d="M0 68V305" stroke="#cbd7dc"/>
+      <text y="336" text-anchor="middle">60%</text>
+    </g>
+    <g transform="translate(0 94)">
+      <text x="30" y="6" font-weight="600">+1×</text>
+      <path d="M856.77 0H588.28" stroke="#ae9474" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M588.28 0H689.71" stroke="#14638a" stroke-width="3"/>
+      <use href="#first" x="856.77"/><use href="#later" x="588.28"/><use href="#end" x="689.71"/>
+    </g>
+    <g transform="translate(0 156)">
+      <text x="30" y="6" font-weight="600">+5×</text>
+      <path d="M856.77 0H749.57" stroke="#ae9474" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M749.57 0H808.36" stroke="#14638a" stroke-width="3"/>
+      <use href="#first" x="856.77"/><use href="#later" x="749.57"/><use href="#end" x="808.36"/>
+    </g>
+    <g transform="translate(0 218)">
+      <text x="30" y="6" font-weight="600">−1×</text>
+      <path d="M856.77 0H435.59" stroke="#ae9474" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M435.59 0H332.29" stroke="#14638a" stroke-width="3"/>
+      <use href="#first" x="856.77"/><use href="#later" x="435.59"/><use href="#end" x="332.29"/>
+    </g>
+    <g transform="translate(0 280)">
+      <text x="30" y="6" font-weight="600">−5×</text>
+      <path d="M856.77 0H274.30" stroke="#ae9474" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M274.30 0H213.64" stroke="#14638a" stroke-width="3"/>
+      <use href="#first" x="856.77"/><use href="#later" x="274.30"/><use href="#end" x="213.64"/>
+    </g>
+  </g>
+</svg>

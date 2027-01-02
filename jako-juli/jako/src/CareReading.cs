@@ -624,6 +624,13 @@ namespace Tunek
                         "\nSürekli basınç sinyali · {0} önceki örnek · atım sayısıyla hata %{1:0.0}, zamanlamayla %{2:0.0}",
                         p.Prior,100*p.CountError,100*p.Error);
                 }
+                if(trial.Revision.HasValue){
+                    var q=trial.Revision.Value;
+                    line+=string.Format(Tr,
+                        "\nHedef ölçümden {0:0.#} ms önce · ilk hata %{1:0.0} · yeni hata %{2:0.0} · basıncı koruyunca %{3:0.0}{4}",
+                        1000*q.Elapsed,100*q.OriginalError,100*q.Error,100*q.PressureError,
+                        q.Clipped?" · negatif pay sıfırlandı":"");
+                }
                 var pair=r.Opposition;
                 if(pair.Distinct){
                     line+=string.Format(Tr,"\nAynı parmakta yük artışı ve azalışı · {0} önceki örüntü",pair.Prior);

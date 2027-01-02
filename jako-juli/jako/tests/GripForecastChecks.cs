@@ -219,6 +219,8 @@ namespace Tunek
                 if(read(true)!=panel)throw new Exception("Repeated sample");
             }
             var h=score.History.Value;
+            Check(score.Revision.HasValue&&panel.Contains("Hedef ölçümden")&&!read(false).Contains("Hedef ölçümden"),
+                "İkinci tahmin ölçüm aralığıyla birlikte yalnızca güncel karşılaştırmada görünüyor");
             Check(panel.Contains("Sürekli basınç sinyali")==(h.Profile.Distinct&&h.Profile.Prior>0)&&
                 !read(false).Contains("Sürekli basınç sinyali"),
                 "Sürekli basınç atımlarının zamanına bağlı hata yalnızca güncel tahminde gösteriliyor");

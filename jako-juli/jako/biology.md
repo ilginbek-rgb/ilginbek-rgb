@@ -10,6 +10,31 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One more reading before the load shifts
+
+The [earlier estimate](#four-pulses-under-a-toe) put 59.22% of the load on the first foot in all four cases. Then the branch moved. With 25 ms left, tissue deformation already differed. A second estimate came closer in three cases. On the fast positive path, the first estimate was closer by 0.28 percentage points.
+
+![First foot share in four simulated contacts. Diamonds mark the first prediction, rings the later one and dark dots the measured result.](grip-revision.svg)
+
+[Four paths sampled every millisecond](tests/GripHistoryBranch.cs) · The sign gives the direction of load transfer. The faster branch entered contact at five times the speed. The diamond is fixed before the motion changes. The ring has 225 ms more evidence. Reading the signals left the inputs to the energy, heat and water accounts unchanged.
+
+**What did a single extra measurement contribute?** We replayed [128 branch paths](tests/GripRevisionStudy.cs) with readings every 25 ms, then omitted only the one at 3,225 ms. Both runs ended at 3,250 ms with the same measured load. Each row covers 32 pairs. Error is half the sum of absolute differences in the eight toe shares, in percentage points.
+
+| Contact begins before endpoint | Error with 50 ms left | Error with 25 ms left | Pairs improved |
+|---|---:|---:|---:|
+| 18 ms | 2.39 | 2.39 | 16 |
+| 34 ms | 4.78 | 3.10 | 32 |
+| 58 ms | 6.82 | 2.10 | 32 |
+| 77 ms | 4.73 | 1.35 | 28 |
+
+In the first row both estimates preceded contact. Each gain in one direction cost the same in the other. When contact preceded the extra reading at 3,225 ms, **92 of 96** estimates improved and four worsened.
+
+**What the [observer](src/GripRevision.cs) learns** · It fits the next load from the difference between fast and slow tissue responses and the last millisecond of change in the fast response. This step can come from interpolation between delivered samples. The second estimate requires a delivery 25–50 ms before the deadline. We score both estimates against the first actual load delivered at or beyond the deadline and learn once. A late packet cannot create an earlier forecast. A break in support clears the fit.
+
+[At equal lead time](tests/GripHistoryStudy.cs), adding the last change reduced mean error from 15.67 to 2.14 points across 45 simulated oscillating grips. With independent loads the error rose from 13.46 to 13.61. In an [extreme reversal](tests/GripRevisionChecks.cs), the estimate reached the physical limit and missed by 98 points. The panel flags clipping. These estimates have no control over either foot.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated changing one input at a time. [Parrotlet foot contact](https://elifesciences.org/articles/46415), [lovebirds landing on a swinging perch](https://pubmed.ncbi.nlm.nih.gov/40260591/) and [human skin strain sensitivity](https://pubmed.ncbi.nlm.nih.gov/15548636/) provide cross-species context. The timing and equations are simulation choices. All checks used isolated geometry.
+
 ## Four pulses under a toe
 
 Both toes sent four impulses. Their mean time, spread and counts in each half of a quarter second were identical. Could the timing still tell us which toe would carry more of the next load?

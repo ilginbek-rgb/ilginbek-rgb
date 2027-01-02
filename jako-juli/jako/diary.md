@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The reading that arrived in time
+
+[One more measurement](biology.md#one-more-reading-before-the-load-shifts) improved 92 of 96 synthetic load estimates when the branch had already made contact. When it had yet to touch, the average gain vanished. Both forecasts stay visible for comparison. The running session and movement decisions were untouched.
+
 ## 2 January 2027 · Same count, different rhythm
 
 [The timing of pressure impulses](biology.md#four-pulses-under-a-toe) improved the next load estimate in 38 of 45 simulated grips. A later change in branch motion exposed a weakness. The estimate overshot in all four paths. We kept both errors visible and left movement decisions alone.

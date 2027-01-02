@@ -10,6 +10,31 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yük kaymadan önce bir ölçüm daha
+
+[İlk tahminde](#bir-parmağın-altındaki-dört-atım) dört durumda da yükün %59,22’si ilk ayağa düşüyordu. Ardından dal hareket etti. Hedef ana 25 ms kala doku biçimindeki değişimler artık farklıydı. İkinci tahmin dört durumun üçünde sonuca daha yakındı. Artı yöndeki hızlı harekette ilk tahmin 0,28 yüzde puan daha isabetliydi.
+
+![Dört yapay temasta ilk ayağın yük payı. Baklava ilk tahmini, halka sonraki tahmini, koyu nokta ölçümü gösteriyor.](grip-revision.svg)
+
+[Her milisaniyede ölçülen dört yol](tests/GripHistoryBranch.cs) · İşaret yükün kaydığı yönü gösteriyor. Hızlı dalın temasa giriş hızı diğerinin beş katı. Baklava işaretindeki tahmin hareket değişmeden önce sabitlendi. Halkadaki tahmin 225 ms daha fazla gözlemden yararlandı. Sinyalleri okumak enerji, ısı ve su hesabına giren değerleri değiştirmedi.
+
+**Tek bir ek ölçüm ne kazandırdı?** [128 dal yolunu](tests/GripRevisionStudy.cs) önce 25 ms aralıkla ölçtük, sonra yalnızca 3.225’inci milisaniyedeki ölçümü çıkararak tekrarladık. Her iki durumda da 3.250’nci milisaniyede ölçülen son yük aynıydı. Her satır 32 çift içeriyor. Hata, sekiz parmağın yük paylarındaki mutlak farklar toplamının yarısı ve birimi yüzde puan.
+
+| Temasın bitiş ölçümünden ne kadar önce başladığı | 50 ms kala hata | 25 ms kala hata | İyileşen çift |
+|---|---:|---:|---:|
+| 18 ms | 2,39 | 2,39 | 16 |
+| 34 ms | 4,78 | 3,10 | 32 |
+| 58 ms | 6,82 | 2,10 | 32 |
+| 77 ms | 4,73 | 1,35 | 28 |
+
+İlk satırda her iki tahmin de temastan önce yapıldı. Bir yöndeki kazanç diğerindeki kayıpla dengelendi. Temas 3.225’inci milisaniyedeki ek ölçümden önce başladığında **96 tahminin 92’si iyileşti**, dördünde hata arttı.
+
+**[Duyu modeli](src/GripRevision.cs) ne öğreniyor?** Hızlı ve yavaş doku tepkileri arasındaki farkı ve hızlı tepkinin son milisaniyedeki değişimini bir sonraki yükle ilişkilendiriyor. Bu son adım, ulaşmış iki ölçüm arasından hesaplanabiliyor. İkinci tahmin için hedef ana 25–50 ms kala veri gelmesi gerekiyor. Hedef anda veya sonrasında gelen ilk gerçek ölçüm iki tahmini de değerlendiriyor ve tek öğrenme örneği sağlıyor. Geç gelen veriyle geçmişe dönük tahmin üretilmiyor. Temas kesilince bu tutuşta öğrenilen katsayılar siliniyor.
+
+[Hedefe aynı süre kala](tests/GripHistoryStudy.cs) son değişimi hesaba katmak, salınımlı 45 yapay tutuşta ortalama hatayı 15,67’den 2,14 puana düşürdü. Bağımsız yüklerde hata 13,46’dan 13,61’e çıktı. [Ani bir yön değişiminde](tests/GripRevisionChecks.cs) tahmin fiziksel sınıra ulaştı ve 98 puan yanıldı. Negatif paylar sıfırlandığında panel bunu belirtiyor. Tahminler ayakların hareketlerini yönetmiyor.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) tek seferde bir girdiyi değiştirme fikrine kaynak oldu. [Küçük papağanlarda ayak teması](https://elifesciences.org/articles/46415), [sallanan tüneğe inen sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) ve [insan derisinin gerilmeye duyarlılığı](https://pubmed.ncbi.nlm.nih.gov/15548636/) farklı türlerden karşılaştırmalar sağlıyor. Zaman aralıkları ve denklemler model varsayımları. Çalışma ayrı bir geometrik modelde yapıldı.
+
 ## Bir parmağın altındaki dört atım
 
 İki parmak da dört atım gönderdi. Atımların ortalama zamanı, zamana yayılışı ve çeyrek saniyenin her yarısına düşen sayısı aynıydı. Yine de atımların dizilişinden bir sonraki yükün hangi parmağa kayacağı anlaşılabilir mi?

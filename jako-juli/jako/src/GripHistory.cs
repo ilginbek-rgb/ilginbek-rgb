@@ -56,6 +56,8 @@ namespace Tunek
             profile.Issue(pulses,prediction);
         }
 
+        internal double Estimate(int toe){return profile.Estimate(toe);}
+
         internal Trial Score(double[] pads){
             var t=issued;
             t.Profile=profile.Score(pads);

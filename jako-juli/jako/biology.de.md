@@ -10,6 +10,31 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine weitere Messung vor der Lastverlagerung
+
+Die [erste Schätzung](#vier-impulse-unter-einer-zehe) legte in allen vier Fällen 59,22 % der Last auf den ersten Fuß. Dann bewegte sich der Ast. 25 ms vor dem Zielzeitpunkt unterschied sich die Gewebeverformung bereits. Die zweite Schätzung lag dreimal näher am Ergebnis. Bei der schnellen positiven Bewegung war die erste um 0,28 Prozentpunkte genauer.
+
+![Lastanteil des ersten Fußes bei vier simulierten Kontakten. Rauten zeigen die erste Schätzung, Ringe die spätere und dunkle Punkte die Messung.](grip-revision.svg)
+
+[Vier Bahnen mit Messungen im Millisekundentakt](tests/GripHistoryBranch.cs) · Das Vorzeichen zeigt die Richtung der Lastverlagerung. Der schnellere Ast erreichte den Kontakt mit fünffacher Geschwindigkeit. Die Raute steht vor der Bewegungsänderung fest. Der Ring nutzt 225 ms zusätzliche Beobachtung. Die Eingaben für Energie, Wärme und Wasser blieben beim Auslesen unverändert.
+
+**Was bringt eine einzige zusätzliche Messung?** Wir spielten [128 Astbahnen](tests/GripRevisionStudy.cs) mit Messungen alle 25 ms durch und ließen dann nur die Messung bei 3.225 ms aus. Die gemessene Endlast bei 3.250 ms blieb gleich. Jede Zeile enthält 32 Paare. Der Fehler entspricht der halben Summe der absoluten Abweichungen aller acht Lastanteile in Prozentpunkten.
+
+| Kontaktbeginn vor dem Endpunkt | Fehler bei 50 ms Vorlauf | Fehler bei 25 ms Vorlauf | Verbesserte Paare |
+|---|---:|---:|---:|
+| 18 ms | 2,39 | 2,39 | 16 |
+| 34 ms | 4,78 | 3,10 | 32 |
+| 58 ms | 6,82 | 2,10 | 32 |
+| 77 ms | 4,73 | 1,35 | 28 |
+
+In der ersten Zeile lagen beide Schätzungen vor dem Kontakt. Jeder Gewinn in einer Richtung ging in der anderen wieder verloren. Begann der Kontakt vor der zusätzlichen Messung bei 3.225 ms, verbesserten sich **92 von 96** Schätzungen und vier verschlechterten sich.
+
+**Was die [Auswertung](src/GripRevision.cs) lernt** · Sie nutzt die Differenz zwischen schneller und langsamer Gewebereaktion sowie die Änderung der schnellen Reaktion in der letzten Millisekunde. Dieser Schritt kann aus der Interpolation zwischen eingetroffenen Messwerten stammen. Die zweite Schätzung erfordert einen Messwert 25–50 ms vor dem Zielzeitpunkt. Der erste tatsächlich gelieferte Wert zum Zielzeitpunkt oder danach prüft beide Schätzungen und liefert ein Lernbeispiel. Verspätete Daten erzeugen keine rückwirkende Vorhersage. Eine Kontaktunterbrechung löscht die Anpassung.
+
+[Bei gleicher Vorlaufzeit](tests/GripHistoryStudy.cs) senkte die letzte Änderung den mittleren Fehler bei 45 simulierten Griffen mit Schwingungen von 15,67 auf 2,14 Punkte. Bei unabhängigen Lasten stieg er von 13,46 auf 13,61. Bei einer [extremen Umkehr](tests/GripRevisionChecks.cs) erreichte die Schätzung die physikalische Grenze und verfehlte den Wert um 98 Punkte. Die Anzeige kennzeichnet die Begrenzung. Keine der Schätzungen steuert die Füße.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß, jeweils nur eine Eingabe zu ändern. [Fußkontakt bei Sperlingspapageien](https://elifesciences.org/articles/46415), [Rosenköpfchen auf einer schwingenden Stange](https://pubmed.ncbi.nlm.nih.gov/40260591/) und [Dehnungsempfindlichkeit menschlicher Haut](https://pubmed.ncbi.nlm.nih.gov/15548636/) liefern Vergleichsdaten anderer Arten. Zeitfenster und Gleichungen sind Modellannahmen. Alle Prüfungen liefen mit getrennter Geometrie.
+
 ## Vier Impulse unter einer Zehe
 
 Beide Zehen meldeten vier Impulse. Der mittlere Zeitpunkt, die Streuung und die Anzahl in jeder Hälfte der Viertelsekunde waren gleich. Verrät der zeitliche Verlauf trotzdem, welche Zehe als Nächstes mehr Last trägt?

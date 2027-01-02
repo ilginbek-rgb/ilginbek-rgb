@@ -101,7 +101,12 @@ namespace Tunek
                 for(int ms=2300;ms<=3500;ms+=50){
                     g.Read(ms,.51+.11*Math.Cos(ms*Math.PI/500),3);
                     var score=g.Memory.Latest;
-                    if(score.HasValue&&score.Value.History.HasValue){first=score.Value.History;break;}
+                    if(score.HasValue&&score.Value.History.HasValue){
+                        var q=score.Value.Revision.Value;
+                        if(q.Prior!=0||q.FastGain!=0||q.RateGain!=0)
+                            throw new Exception("Carried a revision across a break "+mode);
+                        first=score.Value.History;break;
+                    }
                 }
                 if(!first.HasValue||first.Value.Prior!=0||first.Value.Weights.Hold!=1||
                     first.Value.Profile.Prior!=0||first.Value.Profile.Weight!=0||
@@ -111,7 +116,7 @@ namespace Tunek
         }
 
         static void GripHistoryChecks(){
-            ProfileChecks();
+            ProfileChecks();RevisionChecks();
             HistoryFitChecks();
             HistoryResetChecks();
             HistoryBranchChecks();
