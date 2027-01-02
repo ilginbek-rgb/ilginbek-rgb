@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir milisaniyenin içinde
+
+[Soğutma hangi anda hesaba giriyor?](biology.tr.md#buharlaşma-ne-zaman-başlıyor) Solunum girdisini her milisaniyeye eşit yaydığımızda 250 ms sonunda 768 karşılaştırmanın 4’ünde daha fazla su kalan taraf değişti. Depolar dolup buharlaşma bitince zamanlamanın etkisi kayboldu. Hesabı canlı Jako’dan ayrı yürüttük.
+
 ## 2 Ocak 2027 · İki kare arasında bir dönüş
 
 [Aynı 991 son karede](research.tr.md#aynı-şekil-döndüğünde) her karşılaştırmada 480 doğrudan eşleşme çıktı. Hız sabitken önceki görüntüler 329 ek olası dönüşe işaret etti. İlk adım ters yöndeyken bu sayı sıfıra indi. Ölçümler ayrı kopyada yapıldı. Canlı oturuma dokunmadık.

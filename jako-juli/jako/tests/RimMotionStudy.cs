@@ -72,6 +72,7 @@ namespace Tunek
             const int paths=96,clocks=8,count=paths*clocks;
             var result=new RimMasks[paths,3];
             var effects=new[]{new RimComparison(),new RimComparison(),new RimComparison()};
+            var breath=samples==256?new BreathInputStudy():null;
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
             int interaction=0,opposite=0,slipReversals=0;
             double cross=0;
@@ -99,6 +100,7 @@ namespace Tunek
                             if(cost.Signals.Emissions!=cost.Signals.Arrivals)
                                 throw new Exception("Incomplete spin history");
                             rows[k]=row;bills[k]=PhaseComparison.Cost(cost);
+                            if(breath!=null&&k<2)breath.Add(k,row,power,cost);
                             if(k==0)continue;
                             effects[k-1].Add(rows[0],row,bills[0],bills[k]);
                             result[path,k-1].Note(1<<h,rows[0].Sign,row.Sign);
@@ -133,6 +135,7 @@ namespace Tunek
             foreach(var e in effects)if(e.Arrival!=count||e.Flip<=0||e.Flip>e.Sign||
                 e.Uniform!=e.Preserved+e.Reversed||e.Uniform>e.Every||!(e.Energy>0&&e.Heat>0&&e.Water>0))
                 throw new Exception("Incomplete sensory comparison");
+            if(breath!=null)breath.Finish();
             if(previous!=null){
                 var patch=effects[0];var speed=effects[1];var both=effects[2];
                 Check(patch.Every==46&&patch.Preserved==11&&patch.Reversed==0&&
@@ -146,6 +149,7 @@ namespace Tunek
             return result;
         }
         static void RimMotionChecks(){
+            BreathInputChecks();
             RimGeometryChecks();
             RimStudy(256,RimStudy(64,null));
         }

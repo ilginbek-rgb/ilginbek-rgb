@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Buharlaşma ne zaman başlıyor
+
+Hangi temastan sonra modelde daha fazla su kalıyor? [341. çiftte](tests/BreathInputChecks.cs) 250 ms sonunda verilen yanıt, bir milisaniyenin küçük bir bölümüne bağlı. [İki temasta da](#dalın-dönüşü-durduğunda) parmak yüzeye değdiğinde dal dönmüyordu. B’de kabuk önceden 180 µm yol almıştı. Her temasın kendi sinir sinyallerini ve metabolik enerji girdisini tekrarlar boyunca sabit tuttuk.
+
+| Her milisaniyede solunum yanıtına gelen girdi | 250 ms sonunda su dengesi farkı, B eksi A |
+|---|---:|
+| Tamamı başta | −2,155 ng/kg |
+| Süreye eşit dağılmış | +1,152 ng/kg |
+| Tamamı sonda | +4,486 ng/kg |
+
+Depolar dolup ek buharlaşma tamamlandığında üç hesap da **−264,486 ng/kg** sonucunu verdi. Tablodaki değerler iki simülasyon arasındaki çok küçük farklar. Pozitif değer o anda B’de A’ya göre daha fazla su kaldığını gösteriyor.
+
+[Solunum hesabı](src/HeatWaterBalance.cs) daha önce yeni girdinin tamamını zaman adımının başına koyuyordu. Bu durumda her yeni girdi tam bir milisaniye boyunca etkili oluyordu. Yeni hesap, girdi eşit dağıldığında üstel yanıtı farklı etki süreleri üzerinden topluyor. Adım süresinin zaman sabitine oranı `x` ise bekleyen pay `(1 − exp(−x)) / x` oluyor. Önceki girdilerin etkisi adımın tamamı boyunca sürüyor. Isı ancak su buharlaştığında uzaklaşıyor.
+
+**Farkın işareti kaç kez değişti?** [96 yaklaşma yolunu sekizer farklı zaman kaymasıyla](tests/RimMotionStudy.cs) ve temas alanı başına 256 örnekle inceledik. Her iki temasta da baştaki tek atım yerine eşit dağılım kullandığımızda 768 karşılaştırmanın **4’ünde** daha fazla su kalan taraf değişti. İki atımı da baştan sona taşıdığımızda **7** karşılaştırmada bu oldu. İki durumda da ısı farkının işareti değişmedi. İki temasın zamanlaması birbirinden bağımsız değişebilirse **63 su** ve **20 ısı** karşılaştırmasında her iki işaret de mümkün. Bu son sayılar olasılık sınırlarını gösteriyor. Her yol toplamda sekiz kez yer alıyor.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) koşulları eşleştirme fikrine dayanak oldu. [Sinapslarda ATP deneyleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ile [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde çalışmalar. 40 ms zaman sabiti, 0,1875 mg/J ek kayıp ve 2 J/mg soğutma değerlerini varsaydık. Bu ayrı hesap duyusal sinyallerin maliyetiyle sınırlı. Afrika grisine ait sabitler vermiyor ve Jako’nun susuzluğunu ölçmüyor.
+
 ## Dalın dönüşü durduğunda
 
 Bir ayak parmağı 6 ms sonra yuvarlak bir dala değiyor. **A** örneğinde dal hiç dönmedi. **B** örneğinde kısa süre dönüp tam temas anında durdu. Temas zamanı, yüzeye dik hız ve ilk kayma hızı aynı. B’de parmağın altına kabuğun başka bir bölgesi geliyor.

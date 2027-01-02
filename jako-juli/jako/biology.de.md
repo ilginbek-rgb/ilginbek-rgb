@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann die Verdunstung beginnt
+
+Nach welchem Kontakt bleibt im Modell mehr Wasser übrig? Bei [Paar 341](tests/BreathInputChecks.cs) hängt die Antwort nach 250 ms von einem Bruchteil einer Millisekunde ab. Wir verglichen [zwei Kontakte](#wenn-der-ast-aufhört-sich-zu-drehen), bei denen sich der Ast beim Aufsetzen nicht mehr drehte. In B hatte die Rinde zuvor 180 µm zurückgelegt. Für jeden Kontakt blieben Nervenimpulse und Stoffwechselenergie bei allen Wiederholungen gleich.
+
+| Anregung der Atemreaktion pro Millisekunde | Wasserbilanz B minus A nach 250 ms |
+|---|---:|
+| Alles am Anfang | −2,155 ng/kg |
+| Gleichmäßig verteilt | +1,152 ng/kg |
+| Alles am Ende | +4,486 ng/kg |
+
+Nach Auffüllen der Speicher und vollständiger zusätzlicher Verdunstung ergaben alle drei Rechnungen **−264,486 ng/kg**. Die Tabelle zeigt sehr kleine Abweichungen zwischen zwei Simulationen. Ein positiver Wert bedeutet, dass in B zu diesem Zeitpunkt mehr Wasser verblieb als in A.
+
+Bisher setzte die [Berechnung der Atemreaktion](src/HeatWaterBalance.cs) die gesamte neue Anregung an den Anfang des Zeitschritts. Damit hatte sie eine volle Millisekunde Zeit zu wirken. Bei gleichmäßiger Zufuhr integriert das Modell nun die exponentielle Antwort über die verschiedenen Einwirkzeiten. Der noch ausstehende Anteil beträgt `(1 − exp(−x)) / x`. Dabei ist `x` die Schrittdauer geteilt durch die Zeitkonstante. Frühere Anregungen wirken über den ganzen Schritt weiter. Wärme geht erst verloren, wenn Wasser verdunstet.
+
+**Wie oft wechselte das Vorzeichen?** Wir verwendeten [96 Bahnen bei je acht zeitlichen Versätzen](tests/RimMotionStudy.cs) und 256 Abtastpunkten pro Kontaktfläche. Bei den 768 Messpaaren kehrte sich der Wasservergleich **4 Mal** um, wenn beide Kontakte von einem Impuls zu Beginn auf gleichmäßige Zufuhr wechselten. Beim Verschieben beider Impulse vom Anfang ans Ende waren es **7 Fälle**. Beim Wärmevergleich gab es in beiden Fällen keine Umkehr. Dürfen die Zeitpunkte unabhängig voneinander variieren, lassen die Grenzen bei **63 Wasservergleichen** und **20 Wärmevergleichen** beide Vorzeichen zu. Das sind mögliche Umkehrungen. Jede Bahn ist mehrfach vertreten.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die Paarbildung an. [Versuche zum ATP-Bedarf an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen unterschiedliche Größenordnungen. Die Zeitkonstante von 40 ms, der Zusatzverlust von 0,1875 mg/J und die Kühlung von 2 J/mg sind Annahmen. Die getrennte Rechnung zur Signalübertragung liefert weder Messwerte für Graupapageien noch eine Einschätzung von Jakos Durst.
+
 ## Wenn der Ast aufhört sich zu drehen
 
 Nach 6 ms berührt eine Zehe einen runden Ast. In **A** drehte er sich nie. In **B** drehte er sich kurz und kam beim Kontakt zum Stillstand. Zeitpunkt, Normalgeschwindigkeit und anfängliche Gleitgeschwindigkeit sind gleich. In B liegt ein anderes Stück Rinde unter der Zehe.

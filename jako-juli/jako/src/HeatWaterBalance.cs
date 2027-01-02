@@ -1294,12 +1294,35 @@ namespace Tunek
         // with energy input above baseline. No estimate for a living bird.
         // The carried amount is a future flux, never a current water loss.
         internal sealed class RespiratoryLag {
-            readonly double perJ,fraction;
-            internal RespiratoryLag(double mgPerJ,double tauMs){
+            // Only the time of input to the respiratory response varies.
+            // The metabolic bill and the timing of reserve use stay fixed.
+            internal enum InputTiming { Opening, Uniform, Closing }
+            readonly double perJ,fraction,survival,inputReleased,inputHeld;
+            readonly InputTiming timing;
+            internal RespiratoryLag(double mgPerJ,double tauMs):this(mgPerJ,tauMs,InputTiming.Opening){}
+            internal RespiratoryLag(double mgPerJ,double tauMs,InputTiming timing){
                 Validate(mgPerJ,"mgPerJ");Validate(tauMs,"tauMs");
-                perJ=mgPerJ;
+                if(timing!=InputTiming.Opening&&timing!=InputTiming.Uniform&&timing!=InputTiming.Closing)
+                    throw new ArgumentOutOfRangeException("timing");
+                perJ=mgPerJ;this.timing=timing;
                 double x=tauMs==0?double.PositiveInfinity:1/tauMs;
                 fraction=x<1e-5?x*(1-x*(.5-x/6)):1-Math.Exp(-x);
+                // Keep the historical opening-pulse calculation reproducible.
+                survival=timing==InputTiming.Opening?1-fraction:Math.Exp(-x);
+                if(tauMs==0||timing==InputTiming.Opening){
+                    inputReleased=fraction;inputHeld=survival;return;
+                }
+                if(timing==InputTiming.Closing){inputHeld=1;return;}
+                // Integrate exp(-age/tau) over new input spread evenly
+                // through a millisecond. The opening stock ages a full ms.
+                // Evaluate the small share directly at either extreme.
+                if(x<.02){
+                    inputReleased=x*(.5-x*(1.0/6-x*(1.0/24-x*(1.0/120-x*(1.0/720-x/5040)))));
+                    inputHeld=1-inputReleased;
+                }else{
+                    inputHeld=tauMs*fraction;
+                    inputReleased=1-inputHeld;
+                }
             }
             // Additional loss from an already pending respiratory amount
             // if there is no further metabolic input above baseline. The
@@ -1326,9 +1349,9 @@ namespace Tunek
                 if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
                 Validate(pending,"pending");Validate(lost,"lost");Validate(input,"input");
                 if(ticks==0)return;
-                double f=fraction,s=1-f;
+                double f=fraction,s=survival;
                 double amount=EventualExtraLoss(0,input);
-                double added=s*amount,released=f*amount;
+                double added=inputHeld*amount,released=inputReleased*amount;
                 while(true){
                     if((ticks&1)!=0){
                         lost=Finite(lost+(f*pending+released)).Value;
@@ -1349,9 +1372,11 @@ namespace Tunek
                     throw new ArgumentException("Separate respiratory and skin baselines required");
                 Validate(f.RespiratoryMgPerSec,"RespiratoryMgPerSec");
                 double available=EventualExtraLoss(pending,input);
-                double released=available*fraction;
+                double released=timing==InputTiming.Opening?available*fraction:
+                    pending*fraction+inputReleased*(perJ*input);
                 f.RespiratoryMgPerSec=Finite(f.RespiratoryMgPerSec+released/PlantarAfferents.Step);
-                pending=available-released;
+                pending=timing==InputTiming.Opening?available-released:
+                    Finite(survival*pending+inputHeld*(perJ*input)).Value;
                 return f;
             }
         }

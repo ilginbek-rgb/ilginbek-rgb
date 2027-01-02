@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When evaporation starts
+
+Which contact leaves more water in the model? In [pair 341](tests/BreathInputChecks.cs), the answer at 250 ms depends on a fraction of a millisecond. We compared the [same two contacts](#when-the-branch-stops-turning) with no rotation at touch. The bark had moved 180 µm in B. Each replay kept its own nerve impulses and metabolic input fixed.
+
+| Input to the respiratory response in each millisecond | Water balance B minus A at 250 ms |
+|---|---:|
+| All at the start | −2.155 ng/kg |
+| Steady throughout | +1.152 ng/kg |
+| All at the end | +4.486 ng/kg |
+
+Once the remaining reserve deficit was repaid and the extra water had evaporated, all three estimates agreed at **−264.486 ng/kg**. The table shows very small differences between two simulations. A positive entry means B retained more water than A at that instant.
+
+The [respiratory calculation](src/HeatWaterBalance.cs) previously assigned the entire new input to the start of the step. That gives it a full millisecond to act. For a steady input the new code integrates the exponential response over all possible ages inside the step. The share still pending is `(1 − exp(−x)) / x` where `x` is the step divided by the time constant. Earlier input continues to age for the full step. Only water that has actually evaporated removes heat.
+
+**How often did the sign change?** We reused [96 paths at eight clock offsets](tests/RimMotionStudy.cs) with 256 samples per contact patch. Across these 768 paired readings, switching both contacts from an opening pulse to steady input reversed the water comparison **4 times**. Moving both pulses to the end instead reversed it **7 times**. Neither common change reversed the heat comparison. If the two contacts can have independent timing, the bounds allow either sign in **63 water** and **20 heat** comparisons. These are possible reversals under uncertainty. The 768 readings include repeats of each path.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the matched conditions. [Synaptic ATP experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [evaporative cooling in galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different scales. The 40 ms response, 0.1875 mg/J extra loss and 2 J/mg of cooling are assumptions. This offline calculation covers sensory signalling and supplies no African grey constants or estimate of Jako’s thirst.
+
 ## When the branch stops turning
 
 A toe meets a round branch at 6 ms. In **A** the branch never turned. In **B** the branch turned briefly and stopped just as the toe arrived. Both give the same contact time, normal speed and initial sliding speed. In B a different patch of bark lies under the toe.

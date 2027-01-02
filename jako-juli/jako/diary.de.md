@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein Bruchteil einer Millisekunde
+
+[Wann setzt die Kühlung ein?](biology.de.md#wann-die-verdunstung-beginnt) Bei gleichmäßig verteilter Anregung der Atmung wechselte nach 250 ms in 4 von 768 Vergleichen die Seite mit mehr Restwasser. Nach dem Auffüllen der Speicher und der Verdunstung verschwand der Einfluss der Zeitverteilung. Die Rechnung lief getrennt von Jako.
+
 ## 2. Januar 2027 · Eine Drehung zwischen zwei Bildern
 
 [Dieselben 991 Schlussbilder](research.de.md#wenn-sich-dieselbe-form-dreht) ergaben in jedem Vergleich 480 direkte Treffer. Bei gleichmäßigem Tempo deuteten die vorherigen Bilder auf 329 weitere mögliche Drehungen hin. Nach einem ersten Schritt in Gegenrichtung blieb keine übrig. Wir prüften das Modell getrennt von der laufenden Sitzung.

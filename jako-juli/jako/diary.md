@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A fraction of a millisecond
+
+[When should cooling count?](biology.md#when-evaporation-starts) Spreading the respiratory input evenly through each millisecond changed which contact retained more water in 4 of 768 comparisons at 250 ms. Once replenishment and evaporation finished, the timing differences vanished. The calculation ran separately from Jako.
+
 ## 2 January 2027 · A turn between frames
 
 The [same 991 final images](research.md#when-the-same-shape-turns) produced 480 direct matches in every comparison. The earlier views suggested a further 329 possible turns at a steady speed. Reversing the first step left none. These are offline measurements. The live session stayed untouched.
