@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Einer Wiederholung weniger Gewicht geben
+
+Als eine Wiederholung keinen Stressanstieg mehr ankündigte, war der Fehler [der neuen Schätzung](research.de.md#wenn-die-reihenfolge-nicht-mehr-hilft) zunächst größer. Über die gesamte zweite Phase sank der Fehler in 52 von 64 künstlichen Läufen. Die Anzeige zeigt, wie stark frühere Fehler die Prognose prägen. Jakos Stress und Entscheidungen bleiben unberührt.
+
 ## 2. Januar 2027 · Gleicher Druck, andere Antwort
 
 Eine simulierte Zehe hielt dem Zug am Ast stand. Wie viel Energie brauchte sie zu Beginn? Bei 4 m/s² [kehrte sich die Richtung](biology.de.md#zwei-sinne-und-eine-gemeinsame-reserve) in 58 von 459 Paaren um, sobald auf beiden Seiten dieselben Drucksignale hinzukamen. Bei durchgehend maximaler Leistung zum Nachfüllen gab es zwei Umkehrungen. Das Ergebnis hängt davon ab, wie schnell das Modell Energie nachliefert.

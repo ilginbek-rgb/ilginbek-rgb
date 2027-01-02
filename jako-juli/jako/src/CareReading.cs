@@ -687,19 +687,26 @@ namespace Tunek
                         var sequence=detail.Order??detail.Borrowed;
                         if(sequence.HasValue&&sequence.Value.Comparable){
                             var order=sequence.Value;
+                            var recent=detail.Revision.GetValueOrDefault();
+                            var adjusted=detail.Calibrated;
+                            double estimate=adjusted.HasValue?adjusted.Value.Estimate:
+                                recent.Comparable?recent.Estimate:order.Combined;
                             last+=string.Format(Tr,"\nBaskın işitsel sinyal · {0} → {1} · {2:0} sn arayla"+
-                                "\n4→5 stres tahmini {3:+0.000000;-0.000000;0.000000} · aynı örneklerde geçmiş hata"+
-                                " (önceki sinyal hariç / dahil) {4:0.000000} / {5:0.000000}",
+                                "\n4→5 stres tahmini {3:+0.000000;-0.000000;0.000000}",
                                 detail.PreviousWord?"sözcük yeniliği":"ses örüntüsü",
-                                detail.CurrentWord?"sözcük yeniliği":"ses örüntüsü",detail.OrderGap,
-                                order.Combined,order.LevelError,order.CombinedError);
+                                detail.CurrentWord?"sözcük yeniliği":"ses örüntüsü",detail.OrderGap,estimate);
                             if(detail.Borrowed.HasValue)last+=" · benzer sürelerden tahmin";
-                            if(detail.Revision.HasValue&&detail.Revision.Value.Comparable){
-                                var recent=detail.Revision.Value;
-                                last+=string.Format(Tr,"\nYakın geçmişin payı %{0:0} · güncel 4→5 tahmini {1:+0.000000;-0.000000;0.000000}"+
-                                    " · ortak örneklerde geçmiş hata (aktarım / güncel) {2:0.000000} / {3:0.000000}",
-                                    100*recent.Share,recent.Estimate,recent.PriorError,recent.EstimateError);
-                            }
+                            if(recent.Comparable)last+=string.Format(Tr,"\nYakın geçmişin payı %{0:0}",100*recent.Share);
+                            if(adjusted.HasValue){
+                                var scale=adjusted.Value;
+                                last+=string.Format(Tr," · sıra etkisi ×{0:0.00}",scale.Multiplier);
+                                if(scale.Scored)last+=string.Format(Tr,"\nAynı örneklerde geçmiş hata (sıra hariç / ilk tahmin / düzeltilmiş) "+
+                                    "{0:0.000000} / {1:0.000000} / {2:0.000000}",scale.LevelError,scale.BeforeError,scale.AfterError);
+                            }else if(recent.Comparable){
+                                last+=string.Format(Tr," · ortak örneklerde geçmiş hata (aktarım / güncel) {0:0.000000} / {1:0.000000}",
+                                    recent.PriorError,recent.EstimateError);
+                            }else last+=string.Format(Tr," · aynı örneklerde geçmiş hata (önceki sinyal hariç / dahil) "+
+                                "{0:0.000000} / {1:0.000000}",order.LevelError,order.CombinedError);
                         }
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;

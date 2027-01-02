@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Reihenfolge nicht mehr hilft
+
+Angenommen, nach einer Wiederholung steigt oft der simulierte Stress. Dann verschwindet dieser Zusammenhang. Wie lange verlässt sich das Modell noch darauf? In den ersten 16 Begegnungen danach machte die neue Schätzung **größere Fehler** als die bisherige. Über die gesamte zweite Phase schnitt sie in **52 von 64** künstlichen Durchläufen besser ab. Im Mittel war es in diesem Fall am besten, die Reihenfolge ganz wegzulassen.
+
+Eine Wiederholung bedeutet, dass zweimal dasselbe innere Signal stärker war, entweder das Klangmuster oder die Neuheit eines Wortes. Die [bisherige Schätzung](src/StressTransferHistory.cs) nutzt ähnliche Zeitabstände, wenn für den genauen Abstand zu wenige Daten vorliegen. Jetzt messen wir, wie viel die Abweichung von der Schätzung ohne Reihenfolge gebracht hat. Der [Faktor](src/StressOrderScale.cs) liegt zwischen null und 1,25. Er kann die Korrektur nicht umkehren. Nach dem Verlust des Zusammenhangs lag er bei 6.356 von 11.463 geeigneten Vergleichen bei null. Das Modell hält innerhalb einer Sitzung Zusammenfassungen mit abnehmendem Gewicht vor. Ein Faktor von null löscht den früheren Zusammenhang nicht.
+
+**[Wie die Berechnung lernt](src/StressOrder.cs)**
+
+Für jeden Sinneskanal und Stärkebereich führen wir zwei getrennte Verläufe, je nachdem, welches Signal überwiegt. Für das aktuell stärkere Signal müssen sechs effektive Beispiele und eine messbare Korrektur vorliegen. Erst dann fließt die andere Seite mit einem Viertel des Gewichts in die Schätzung ein. Nach jedem bestätigten Paar bleiben 97 % des bisherigen Gewichts. Die Anpassung minimiert den quadratischen Fehler und bestraft das Quadrat des Faktors mit einem Viertel der bisherigen gewichteten Fehlerquadratsumme geteilt durch die effektive Stichprobengröße. Diese Wahl beruht auf Vorversuchen. Gleiche Gewichte hatten die Schätzung verschlechtert, wenn der Zusammenhang nur bei überwiegender Wortneuheit entfiel.
+
+Die [Anzeige](src/CareReading.cs) nennt eine Prognose für die Änderung von Messung vier zu fünf, die bereits bei Messung zwei feststeht. Die drei Fehlerwerte sind Wurzeln der mittleren quadratischen Fehler aus denselben früheren Fällen mit demselben stärkeren Signal. Das aktuelle Ergebnis zählt nicht mit. Die [unabhängige Nachrechnung](tests/StressOrderScaleChecks.cs) prüfte 686 Schätzungen und 657 Dreifachvergleiche mit Abweichungen unter 3 × 10⁻¹⁵. Die Prognose steuert weder Stress noch Handlungen.
+
+**[Neue künstliche Folgen](tests/StressOrderScaleStudy.cs)**
+
+Jeder Lauf umfasste 384 anfängliche und 192 spätere Begegnungen. Anfangs folgte auf eine Wiederholung meist ein Anstieg (Wahrscheinlichkeit 0,8), auf einen Wechsel seltener (0,2). Beim Wegfall des Zusammenhangs lagen beide Wahrscheinlichkeiten bei 0,5. Jede Zeile enthält alle 12.288 späteren Prognosen, auch wenn nur die bisherige Schätzung vorlag. Angegeben ist der mittlere quadratische Fehler in Einheiten von 10⁻⁸. Kleinere Werte sind besser.
+
+| Spätere Begegnungen | Ohne Reihenfolge | Bisher | Kalibriert | Verbessert von 64 Läufen |
+|---|---:|---:|---:|---:|
+| Zusammenhang stabil | 5,408 | 3,976 | 3,925 | 52 |
+| Zusammenhang umgekehrt | 5,418 | 4,785 | 4,721 | 59 |
+| Zusammenhang verschwunden | 5,425 | 5,554 | 5,509 | 52 |
+| Durchweg unabhängig | 5,421 | 5,453 | 5,436 | 44 |
+| Andere Richtung ab 20 s | 5,405 | 4,507 | 4,446 | 54 |
+| Verlust bei stärkerem Wortneuheitssignal | 5,415 | 4,754 | 4,744 | 37 |
+| Verlust bei stärkerem Klangmustersignal | 5,417 | 4,776 | 4,765 | 35 |
+| Gerade zu ungeraden Abständen | 5,408 | 3,749 | 3,751 | 28 |
+| Wechsel der Abstände und Umkehr | 5,418 | 4,820 | 4,745 | 61 |
+
+Bei stabilem Zusammenhang verschlechterte der Wechsel auf ungerade Zeitabstände das Gesamtergebnis leicht. Betrachtet man nur das erste Auftreten jedes neuen Abstands, sank der Fehler über 768 Prognosen von 3,880 auf 3,849. Wenn der Abstand oder die Stärke bei einem gegebenen Abstand die Reihenfolge festlegte, blieb der Faktor in beiden Kontrollen aus.
+
+[Alex’ Übertragung relativer Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die Prüfung neuer Zeitabstände an. [Zwei andere Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29656091/) lösten Umkehraufgaben. Die [Daten von Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) betreffen Hormonabbauprodukte. Die Zusammenhänge der Hörsignale und alle genannten Konstanten sind Modellannahmen.
+
 ## Ein Streifen in der Mitte
 
 Lies jede Spalte von oben nach unten. Die Hälfte jedes Quadrats ist goldgelb. Der Schwerpunkt dieser Farbe bleibt gleich, selbst wenn der Streifen in zwei Teile zerfällt. Bisher erschienen alle vertauschten Muster in A–C vertraut. Mit dem neuen Vergleich waren es noch **600 von 6.144**.

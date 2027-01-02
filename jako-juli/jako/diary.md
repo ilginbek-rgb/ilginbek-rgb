@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Learning to give a repeat less weight
+
+When a repeat stopped predicting a rise in simulated stress, [the new estimate](research.md#when-the-order-stops-helping) initially did worse. Over the full second phase it improved on the previous model in 52 of 64 runs. The panel now shows how strongly past errors shaped the prediction. The calculation cannot change Jako’s stress or decisions.
+
 ## 2 January 2027 · The same pressure, a different answer
 
 A simulated toe held on while the pull continued. We asked how much initial energy it needed. Adding the same pressure signals to both conditions [reversed the direction of the change](biology.md#two-senses-sharing-one-reserve) in 58 of 459 pairs at 4 m/s². We found two reversals with maximum replenishment power throughout. The result depends on how quickly the model restores energy.

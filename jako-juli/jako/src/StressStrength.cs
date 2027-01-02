@@ -26,6 +26,7 @@ namespace Tunek
             internal Forecast? Candidate,Correction,Blend;
             internal TrendForecast? Order,Borrowed;
             internal TransferForecast? Revision;
+            internal OrderEstimate? Calibrated;
             internal double OrderGap;
             internal bool PreviousWord,CurrentWord;
             internal StrengthSupport Nearest;

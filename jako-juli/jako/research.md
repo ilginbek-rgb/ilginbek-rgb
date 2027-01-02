@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the order stops helping
+
+Suppose a repeat often precedes a rise in simulated stress. Then the association disappears. How long does the model keep using it? In the first 16 encounters after the change the new estimate made **larger errors** than the previous one. Over the next phase as a whole, its error was lower in **52 of 64** synthetic runs. Leaving order out entirely still worked best on average in that condition.
+
+A repeat means that the same internal input led twice, either sound pattern or word novelty. The [earlier estimate](src/StressTransferHistory.cs) uses similar time intervals when evidence at the exact gap is insufficient. We now ask how much of that estimate’s departure from the forecast without order has been useful. The [scale](src/StressOrderScale.cs) can fall to zero or rise to 1.25. It cannot reverse the correction. In the disappearance condition it was zero in 6,356 of 11,463 eligible comparisons. The model keeps fading summaries within the current session. A zero multiplier leaves the earlier association intact.
+
+**[How the calculation learns](src/StressOrder.cs)**
+
+For each sensory channel and strength band we keep separate histories for the two leading inputs. Six effective examples and a measurable correction are required on the current side. The other side then contributes at quarter weight to the fit. Each confirmed pair retains 97% of earlier weight. The fit minimizes squared forecast error with a penalty on squared scale equal to one quarter of past weighted squared error divided by effective sample size. These choices came from preliminary comparisons. Pooling both sides equally had made estimates worse when only the word side lost its association.
+
+The [panel](src/CareReading.cs) gives one forecast, frozen at reading two for the change from reading four to five. All three past errors use the same earlier cases for the current leading input, with no contribution from the current outcome. They are root mean square errors. [Independent reconstruction](tests/StressOrderScaleChecks.cs) checked 686 estimates and 657 three-way comparisons within 3 × 10⁻¹⁵. This is a read-only estimate. It sets neither stress nor any action.
+
+**[Fresh synthetic sequences](tests/StressOrderScaleStudy.cs)**
+
+We used 384 initial and 192 later encounters per run. Initially a rise usually followed a repeat (probability 0.8) and less often a switch (0.2). When the link disappeared both probabilities became 0.5. Each row includes all 12,288 later forecasts, including fallbacks. Values are mean squared errors in units of 10⁻⁸. Lower is better.
+
+| Later encounters | Without order | Previous | Calibrated | Runs improved out of 64 |
+|---|---:|---:|---:|---:|
+| Stable relationship | 5.408 | 3.976 | 3.925 | 52 |
+| Relationship reversed | 5.418 | 4.785 | 4.721 | 59 |
+| Relationship disappeared | 5.425 | 5.554 | 5.509 | 52 |
+| Unrelated throughout | 5.421 | 5.453 | 5.436 | 44 |
+| Opposite signs below and above 20 s | 5.405 | 4.507 | 4.446 | 54 |
+| Lost when word novelty led | 5.415 | 4.754 | 4.744 | 37 |
+| Lost when sound pattern led | 5.417 | 4.776 | 4.765 | 35 |
+| Even to odd gaps | 5.408 | 3.749 | 3.751 | 28 |
+| Even to odd gaps with reversal | 5.418 | 4.820 | 4.745 | 61 |
+
+For stable associations, moving to odd gaps slightly worsened the overall error. The first sight of each odd gap alone went the other way, from 3.880 to 3.849 across 768 forecasts. When the gap or strength at a given gap determined order, neither control used the multiplier.
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated testing unfamiliar intervals. [Two other parrot species](https://pubmed.ncbi.nlm.nih.gov/29656091/) took part in reversal tasks. [African grey data](https://pubmed.ncbi.nlm.nih.gov/27672512/) concern hormone metabolites. The auditory relationships and the constants above are simulation assumptions.
+
 ## A stripe in the middle
 
 Follow each column down. Half of every square is gold. The centre of that colour stays put, even when the stripe splits in two. The previous visual memory matched every inverted pattern in A–C. In the new comparison **600 of 6,144** still looked familiar.

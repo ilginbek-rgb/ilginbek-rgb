@@ -144,13 +144,17 @@ namespace Tunek
             result.Order=fit.Predict(gap,priorAlert.Peak,signalPeak,same,start);
             if(!result.Order.HasValue)result.Borrowed=fit.Transfer(gap,priorAlert.Peak,signalPeak,same,start);
             result.Revision=fit.History.Predict(result.Borrowed);
+            result.Calibrated=scales[cue,index].Predict(start,result.Revision,scales[cue,index^1]);
         }
         void ConfirmOrder(DetailForecast frozen,double observed){
             if(!frozen.Blend.HasValue||!frozen.Blend.Value.Comparable)return;
             int index;double gap;bool same;
             if(!PairIndex(tick-3,out index,out gap,out same))return;
             if(orders[cue,index]==null)orders[cue,index]=new AlertOrder(detailKeep);
-            orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,weight*priorAlert.Weight,
+            double paired=weight*priorAlert.Weight;
+            scales[cue,index].Add(frozen.Blend.Value.Adaptive,frozen.Revision,frozen.Calibrated,observed,paired);
+            scales[cue,index^1].Age();
+            orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,paired,
                 observed-frozen.Blend.Value.Adaptive,frozen.Order,frozen.Borrowed,frozen.Revision,observed);
         }
     }

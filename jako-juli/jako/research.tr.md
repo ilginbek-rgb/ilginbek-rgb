@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sıra artık işe yaramadığında
+
+Diyelim ki bir tekrardan sonra simülasyondaki stres sık sık artıyor. Sonra bu ilişki kayboluyor. Model eski bağlantıya ne kadar güveniyor? Değişimden sonraki ilk 16 karşılaşmada yeni tahminin hatası **daha büyüktü**. İkinci dönemin tümüne bakınca 64 yapay dizinin **52’sinde** önceki yönteme göre hata azaldı. Bu koşulda en düşük ortalama hatayı hâlâ sırayı tamamen dışarıda bırakan hesap verdi.
+
+Tekrar, iki karşılaşmada da aynı iç sinyalin baskın gelmesi demek. Bu sinyal ses örüntüsü ya da sözcük yeniliği olabilir. [Önceki hesap](src/StressTransferHistory.cs), tam o zaman aralığında yeterli kanıt yoksa benzer sürelerden yararlanıyor. Şimdi bu tahminin sırayı dışarıda bırakan tahminden ne kadar ayrıldığını ve bu ayrımın geçmişte ne kadar işe yaradığını ölçüyoruz. [Çarpan](src/StressOrderScale.cs) sıfıra düşebiliyor, 1,25’e kadar çıkabiliyor. Düzeltmenin yönünü tersine çeviremiyor. İlişki kaybolduğunda yeterli kanıt bulunan 11.463 karşılaştırmanın 6.356’sında çarpan sıfırdı. Model, oturum boyunca ağırlığı giderek azalan özetler tutuyor. Çarpanın sıfıra düşmesi eski bağlantıyı silmiyor.
+
+**[Deneyimle ne değişiyor](src/StressOrder.cs)**
+
+Her duyu kanalı ve şiddet aralığı için hangi sinyalin baskın olduğuna göre iki ayrı geçmiş tutuluyor. Baskın sinyalin kendi geçmişinde en az altı etkin örnek ve ölçülebilir bir düzeltme gerekiyor. Ancak o zaman öteki sinyalin geçmişi de dörtte bir ağırlıkla hesaba katılıyor. Her doğrulanmış çiftte önceki ağırlığın %97’si korunuyor. Hesap, tahmin hatasının karesini küçültürken çarpanın büyümesini de sınırlıyor. Çarpanın karesine uygulanan ceza katsayısı, geçmişteki ağırlıklı hata kareleri toplamının etkin örnek sayısına bölümünün dörtte biri. Bu değerleri ön karşılaştırmalarla seçtik. İki geçmişi eşit ağırlıkla kullanmak, ilişki yalnızca sözcük yeniliği baskınken kaybolduğunda hatayı artırmıştı.
+
+[Panel](src/CareReading.cs), dördüncü ölçümden beşinciye kadar olan değişim için ikinci ölçümde sabitlenen tek bir tahmin gösteriyor. Üç hata değeri de aynı sinyalin baskın olduğu geçmiş örnekler üzerinden hesaplanan ortalama kare hatalarının karekökü. O anki sonuç bunlara katılmıyor. [Bağımsız hesap](tests/StressOrderScaleChecks.cs) 686 tahmini ve 657 üçlü karşılaştırmayı 3 × 10⁻¹⁵’ten küçük farkla doğruladı. Bu tahmin stresi veya davranışı yönetmiyor.
+
+**[Yeni yapay diziler](tests/StressOrderScaleStudy.cs)**
+
+Her dizide önce 384, ardından 192 karşılaşma vardı. Başlangıçta artış olasılığı tekrarda 0,8, baskın sinyal değişince 0,2 idi. İlişki kaybolunca ikisi de 0,5 oldu. Her satır, yeni hesabın kullanılamadığı durumlar dahil ikinci dönemdeki 12.288 tahminin tümünü içeriyor. Değerler 10⁻⁸ biriminde ortalama karesel hata. Küçük değer daha iyi.
+
+| Sonraki karşılaşmalar | Sıra hariç | Önceki | Düzeltilmiş | Hatası düşen dizi (64 üzerinden) |
+|---|---:|---:|---:|---:|
+| İlişki aynı kaldı | 5,408 | 3,976 | 3,925 | 52 |
+| İlişki tersine döndü | 5,418 | 4,785 | 4,721 | 59 |
+| İlişki kayboldu | 5,425 | 5,554 | 5,509 | 52 |
+| Baştan beri ilişkisiz | 5,421 | 5,453 | 5,436 | 44 |
+| 20 sn ve üstünde yön ters | 5,405 | 4,507 | 4,446 | 54 |
+| Sözcük yeniliği baskınken kayboldu | 5,415 | 4,754 | 4,744 | 37 |
+| Ses örüntüsü baskınken kayboldu | 5,417 | 4,776 | 4,765 | 35 |
+| Çift saniyelerden tek saniyelere geçiş | 5,408 | 3,749 | 3,751 | 28 |
+| Aynı geçiş ve tersine dönüş | 5,418 | 4,820 | 4,745 | 61 |
+
+İlişki sabitken çift saniyelerden tek saniyelere geçişte toplam hata biraz yükseldi. Yalnızca her yeni aralığın ilk karşılaşmasına bakınca 768 tahminde hata 3,880’den 3,849’a düştü. Sürenin veya o süredeki şiddetin sırayı tek başına belirlediği iki kontrolde de çarpan devreye girmedi.
+
+[Alex’in göreli büyüklüğü yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) daha önce karşılaşılmamış süreleri incelememize esin verdi. [Başka iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29656091/) tersine öğrenme incelendi. [Afrika grisi verileri](https://pubmed.ncbi.nlm.nih.gov/27672512/) hormon metabolitleriyle ilgili. Buradaki işitsel ilişkiler ve katsayılar simülasyon varsayımları.
+
 ## Ortadaki şerit
 
 Her sütuna yukarıdan aşağıya bak. Her karenin yarısı sarı. Şerit ikiye ayrılsa bile sarının ağırlık merkezi aynı yerde kalıyor. Önceki görsel bellek A–C sütunlarındaki renkleri yer değiştirmiş örneklerin hepsini tanıdık saydı. Yeni hesapta **6.144 örneğin 600’ü** hâlâ tanıdık geldi.

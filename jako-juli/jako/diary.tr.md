@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Tekrara daha az ağırlık vermeyi öğrenmek
+
+Bir tekrar simülasyondaki stres artışını artık haber vermediğinde [yeni tahminin](research.tr.md#sıra-artık-işe-yaramadığında) hatası önce arttı. İkinci dönemin tamamında ise 64 yapay dizinin 52’sinde hata önceki yöntemin altına indi. Panel, geçmiş hatalara göre sıranın tahminde ne kadar ağırlık kazandığını gösteriyor. Hesap Jako’nun stresini veya kararlarını değiştirmiyor.
+
 ## 2 Ocak 2027 · Aynı basınçla değişen sonuç
 
 Modelde parmak kaymayı bıraktıktan sonra da dalı çeken kuvvete karşı koydu. Yalnız gerinim sinyallerine bakınca bazı örneklerde daha az başlangıç enerjisi yeterli görünüyordu. İki koşula da aynı basınç sinyallerini ekleyince 4 m/s²’de 459 çiftin 58’inde [değişimin yönü tersine döndü](biology.tr.md#ortak-enerji-deposu). Enerji yenileme gücü sürekli en yüksek düzeyde tutulduğunda bu sayı ikiye indi. Sonuç, modelin enerjiyi ne kadar hızlı yerine koyduğuna bağlı.
