@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wo eine Gruppe endet
+
+Bei denselben 3.072 künstlichen Enden stieg der Vorhersagefehler [ohne Gruppengrenzen](research.de.md#zwei-rufe-vor-dem-nächsten) von 0,049 auf 0,549. Im durchgehenden Strom mit einer zusätzlichen Spektralspitze senkte der Kontext aus zwei Lauten den Fehler über alle Laute von 0,537 auf 0,520. Die laufende Sitzung blieb unverändert.
+
 ## 2. Januar 2027 · Die letzten beiden Änderungen
 
 Bei denselben 45 simulierten Griffen berücksichtigte die [Druckprognose](biology.de.md#zwei-laständerungen) nun auch die letzten Laständerungen. Bei 40 Griffen sank der Fehler. Als sich die Last nach der Prognose in die andere Richtung verlagerte, stieg ein Fehler von 0,35 auf 16,20 Prozentpunkte. Die Auswertung steuert keinen der beiden Füße.

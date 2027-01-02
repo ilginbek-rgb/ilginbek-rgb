@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Rufe vor dem nächsten
+
+Ein Laut verschiebt sich um ein Frequenzband nach oben. Hilft das bei der Vorhersage des nächsten Lauts? **Das Ergebnis hing stark davon ab, ob die Simulation die Grenzen zwischen den Gruppen vorgab.**
+
+In [64 Durchläufen je Bedingung](tests/CallShiftStudy.cs) bestand jeder künstliche Laut aus drei Abschnitten. In jedem Abschnitt wanderte das stärkste Band einen Schritt aufwärts oder abwärts und dann einen weiteren Schritt in dieselbe Richtung. Das Modell lernte an 64 Dreiergruppen in den Bändern 2–6. Für die folgenden 48 Gruppen wechselten wir in die Bänder 7–11. Das Lernen ging nach jeder gültigen Vorhersage weiter.
+
+![Ohne Gruppengrenzen stieg der Fehler an denselben Enden bei einer Spitze von 0,049 auf 0,549 und bei einer zusätzlichen Spitze von 0,387 auf 0,486.](call-shift.svg)
+
+Linien verbinden benachbarte Laute, die das Modell verknüpfen konnte. Volle Kreise markieren die gewerteten Laute. **A** setzt den unmittelbaren Kontext zwischen den Gruppen zurück. **B** behält den durchgehenden Strom und wertet dieselben 3.072 Enden aus. **C** wertet alle 9.216 Laute darin aus. In der zweiten Spalte kommt je Messfenster eine schwächere Spitze in einem zufälligen anderen Band hinzu. Der Fehler ist die über die drei Abschnitte gemittelte Totalvariationsdistanz zwischen 0 und 1.
+
+**Was trug der frühere Laut bei?** Mit zusätzlichen Spitzen und allen Lauten betrug der Fehler 0,537 mit dem [letzten Laut](src/CallTransition.cs), 0,533 mit zusammengefassten Verschiebungen und 0,520 mit beiden Lauten. Bei unabhängigen Bändern in getrennten Gruppen stieg er leicht von 0,817 auf 0,823.
+
+Das [neue Gedächtnis](src/CallShift.cs) lernt, welche Bandverschiebungen aufeinander folgen. Für jedes Drittel gewichtet es einen Pfad durch drei Bänder mit dem Produkt ihrer drei Energieanteile. Jede Gruppe liefert eine Einheit pro Drittel. Außerhalb des Messbereichs greift die allgemeinere Schätzung. Zwei aus früheren Fehlern gelernte Gewichte vergleichen zunächst bedingte mit zusammengefassten Verschiebungen und dann diese Mischung mit der bisherigen Prognose. Je gewerteter Dreiergruppe bleiben 95 % des vorherigen Gewichts erhalten. Für beide Übergänge muss die Vorhersage spätestens beim Einsatz des nächsten Lauts vorliegen.
+
+[Prüfungen](tests/CallShiftChecks.cs) rekonstruierten 39 Prognosen und prüften verspätete Daten an beiden Übergängen. Die [Anzeige](src/CareReading.cs) kann den letzten Fehler zeigen. Das Sitzungsgedächtnis speichert keine Aufnahmen und steuert keine Reaktion.
+
+[Alex’ Übertragung relativer Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) aus der Forschung zu *The Alex Studies* regte den Bereichswechsel an. [Giret und Kollegen](https://pubmed.ncbi.nlm.nih.gov/21361465/) untersuchten akustische Merkmale von Graupapageienrufen. Bei [Staren](https://pubmed.ncbi.nlm.nih.gov/21911217/) hing die Wiedererkennung nach einer Tonhöhenänderung von der Art des Lauts ab. Die Bandverschiebungen sind eine Modellannahme. Die künstlichen Spektren belegen weder Tonhöhenwahrnehmung noch Verständnis.
+
 ## Die Diagonale hinter dem Streifen
 
 Zwei blaue Stücke liegen in einer Linie, getrennt durch einen grauen Streifen. Sie haben weder eine Zeile noch eine Spalte gemeinsam. Könnten sie zu derselben Form gehören?

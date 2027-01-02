@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two calls before the next one
+
+Suppose a sound shifts up one frequency band. Does that help predict where the next sound will fall? **The answer depended strongly on whether the simulation marked the breaks between groups.**
+
+In [64 runs per condition](tests/CallShiftStudy.cs) each synthetic sound had three parts. In each part, the strongest band moved one step up or down and then another step in the same direction. The model learned on 64 groups of three sounds in bands 2–6. We moved to bands 7–11 for the next 48 groups. The observer continued learning after every eligible prediction.
+
+![When the group boundaries disappeared, error on the same endings rose from 0.049 to 0.549 with a single peak, and from 0.387 to 0.486 with an extra peak.](call-shift.svg)
+
+Lines show which neighbours the model could link. Filled circles mark the sounds included in the chart. **A** resets the immediate context between groups. **B** keeps the stream intact and scores the same 3,072 endings. **C** scores all 9,216 sounds in that stream. The second column adds a weaker peak in another random band to each frame. Error is total variation averaged across the three parts, from 0 to 1.
+
+**How much did the earlier sound contribute?** With the extra peaks and all sounds scored, error was 0.537 using the [last sound](src/CallTransition.cs), 0.533 using pooled shifts and 0.520 with both sounds available. For independent bands in separate groups, adding context made error slightly worse, from 0.817 to 0.823.
+
+The [new memory](src/CallShift.cs) learns which band shifts follow which others. For each third it counts a path through three bands by multiplying their three energy shares. Each group contributes one unit per third. A shift outside the measured range falls back to the less specific estimate. Two weights learned from earlier errors compare conditional shifts with pooled shifts, then that mixture with the original forecast. They retain 95% of prior evidence per scored triple. Both predictions between consecutive sounds must be ready by the next onset.
+
+[Checks](tests/CallShiftChecks.cs) reconstructed 39 forecasts from scratch and tested late delivery on both links. The [panel](src/CareReading.cs) can show the latest error. This session memory stores no recordings and has no path to a response decision.
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) in the work behind *The Alex Studies* motivated the change of range. [Giret et al.](https://pubmed.ncbi.nlm.nih.gov/21361465/) studied acoustic features of African grey calls. [Starlings](https://pubmed.ncbi.nlm.nih.gov/21911217/) differed in how well they recognized different kinds of sounds after pitch shifts. Our band offsets are a model assumption. These tests used synthetic spectra and do not establish pitch perception or understanding.
+
 ## The diagonal behind the strip
 
 Two blue fragments line up across a grey strip. They share no row or column. Could they belong to the same shape?

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ses grubu nerede bitiyor
+
+Aynı 3.072 yapay son seste [grup sınırlarını kaldırınca](research.tr.md#sonraki-sesten-önceki-iki-ses) tahmin hatası 0,049’dan 0,549’a çıktı. Ek bir frekans tepesi içeren kesintisiz akışta önceki iki sesin bilgisi, tüm seslerde hatayı 0,537’den 0,520’ye indirdi. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Son iki değişimi hatırlamak
 
 Aynı 45 yapay kavramada [basınç tahminine](biology.tr.md#yükteki-son-iki-değişim) yükteki son değişimleri de kattık. 40 kavramada hata azaldı. Tahminden sonra yük ters yöne kayınca bir örnekte hata 0,35 puandan 16,20 puana çıktı. Bu hesap iki ayağın hareketine de karışmıyor.

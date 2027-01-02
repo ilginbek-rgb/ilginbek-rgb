@@ -11,6 +11,7 @@ namespace Tunek
         internal struct Trial {
             internal long Prior;
             internal double At,OrderShare,MeanError,FlatError,OrderedError,Error;
+            internal CallShift.Trial? Shift;
         }
         // Every third has unit mass. A complete preceding call contributes
         // one row of evidence per third, regardless of its frame count.
@@ -21,15 +22,19 @@ namespace Tunek
         double weight,power,cross,share;
         double previousEnd,issued;
         bool pending,hardware;
+        CallShift shifts;
+        internal long Triples {get{return shifts==null?0:shifts.Triples;}}
         internal long Pairs {get;private set;}
         internal Trial? Latest {get;private set;}
 
         internal void Interrupt(){
             pending=false;Latest=null;
+            if(shifts!=null)shifts.Interrupt();
             Array.Clear(input,0,Size);Array.Clear(next,0,Size);
         }
         internal void Clear(){
             Interrupt();Pairs=0;weight=power=cross=share=0;
+            if(shifts!=null)shifts.Clear();
             Array.Clear(mass,0,Size);Array.Clear(total,0,Size);
             Array.Clear(joint,0,joint.Length);
             Array.Clear(flat,0,Size);Array.Clear(ordered,0,Size);
@@ -53,7 +58,7 @@ namespace Tunek
         // Compare order with the same model after replacing each input
         // third by the average of all three. Both predict the full output
         // and shrink each row toward one observation of its pooled mean.
-        void Predict(){
+        void Predict(double[] cue){
             share=Life.Unit(cross/(power+.0001));
             for(int j=0;j<Size;j++){
                 double mean=total[j]/weight,withOrder=0,without=0;
@@ -61,8 +66,8 @@ namespace Tunek
                     double exposure=0,observed=0,x=0;
                     for(int i=b;i<Size;i+=Bands){
                         double value=joint[i*Size+j];
-                        withOrder+=input[i]*(value+mean)/(mass[i]+1);
-                        x+=input[i];observed+=value;exposure+=mass[i];
+                        withOrder+=cue[i]*(value+mean)/(mass[i]+1);
+                        x+=cue[i];observed+=value;exposure+=mass[i];
                     }
                     without+=x*(observed+Parts*mean)/(exposure+Parts);
                 }
@@ -83,6 +88,7 @@ namespace Tunek
                 t.Error+=Math.Abs(y-share*d)/(2*Parts);
                 xx+=d*d;xy+=y*d;
             }
+            if(shifts!=null)t.Shift=shifts.Complete(input,next);
             Latest=t;
             power=Retain*power+xx;cross=Retain*cross+xy;
         }
@@ -114,14 +120,19 @@ namespace Tunek
             if(!(available>=0&&available<=1e12)||!VisualClock.By(end,available)||
                 !CameraTimeline.WithinGap(available,end,Span)||!Decode(shape)){Interrupt();return;}
             Latest=null;
-            if(pending&&hardware==device&&VisualClock.By(previousEnd,start)&&
+            bool connected=pending&&hardware==device&&VisualClock.By(previousEnd,start)&&
                 CameraTimeline.WithinGap(start,previousEnd,Span)&&
-                (device?clip.DeviceTime.Value.ByStart(issued):VisualClock.By(issued,start))){
+                (device?clip.DeviceTime.Value.ByStart(issued):VisualClock.By(issued,start));
+            if(connected){
                 if(Pairs>0)Score(now);
                 Learn();
+            }else if(shifts!=null)shifts.Interrupt();
+            if(Pairs>0)Predict(next);
+            if(connected){
+                if(shifts==null)shifts=new CallShift();
+                shifts.Issue(input,next,flat,ordered,share);
             }
             Array.Copy(next,input,Size);
-            if(Pairs>0)Predict();
             previousEnd=end;hardware=device;pending=true;
             issued=device?(clock==null?SpeakerBinding.Clock:clock()):now;
             if(!(issued>=available&&issued<=1e12))Interrupt();

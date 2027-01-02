@@ -374,6 +374,11 @@ namespace Tunek
                     var q=sequence.Value;
                     r.CallLearning=string.Format(Tr,"Önceki {0} ses çiftiyle son tahmin\nTayf hatası · sıra bilgisi olmadan %{1:0.0}, öğrenilen ağırlıkla %{2:0.0}",
                         q.Prior,100*q.FlatError,100*q.Error);
+                    if(q.Shift.HasValue){
+                        var shift=q.Shift.Value;
+                        r.CallLearning+=string.Format(Tr,"\nÖnceki {0} ses üçlüsü · bant kayması da hesaba katılınca hata %{1:0.0}",
+                            shift.Prior,100*shift.Error);
+                    }
                 }
             }
             r.Caption=fresh&&!asleep?signals.Last(t):"";

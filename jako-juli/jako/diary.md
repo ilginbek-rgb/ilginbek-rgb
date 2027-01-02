@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Where one group ends
+
+On the same 3,072 synthetic endings, [removing the breaks](research.md#two-calls-before-the-next-one) raised prediction error from 0.049 to 0.549. In a continuous stream with an extra spectral peak, using two preceding sounds reduced error across all sounds from 0.537 to 0.520. The running session was untouched.
+
 ## 2 January 2027 · Remembering the last two changes
 
 The same 45 simulated grips gave a different answer when the [pressure forecast](biology.md#two-changes-in-load) could use recent changes in load. Error fell in 40 grips. When the load shifted the other way after the prediction, one error jumped from 0.35 to 16.20 percentage points. The observer has no control over either foot.

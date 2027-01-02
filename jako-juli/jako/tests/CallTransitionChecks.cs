@@ -93,6 +93,7 @@ namespace Tunek
             SequenceReference();
             SequenceReading(up,low);
             CallTransitionStudy();
+            CallShiftChecks();
         }
 
         // Recompute each estimate from the entire synthetic history.
@@ -168,7 +169,8 @@ namespace Tunek
             var stamp=CameraEpoch;
             Func<bool,bool,bool,string> read=(listen,watch,covered)=>CareReading.Read(b,stamp,new CareSignals(),
                 true,listen,stamp,0,watch,covered,stamp,0).CallLearning;
-            Check(f.Sequence.Pairs==3&&read(true,true,false).Contains("Önceki 2 ses çifti")&&
+            Check(f.Sequence.Pairs==3&&f.Sequence.Triples==2&&read(true,true,false).Contains("Önceki 2 ses çifti")&&
+                read(true,true,false).Contains("Önceki 1 ses üçlüsü")&&
                 read(false,true,false)==""&&read(true,false,false)==""&&read(true,true,true)==""&&
                 seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Aynı örnekler ikinci kez öğrenilmiyor, salt okunur gösterge güncel izin ve görünüm gerektiriyor");
@@ -176,9 +178,10 @@ namespace Tunek
             At(b,104.2);f.Attend(b,empty);
             At(b,105);f.Attend(b,empty);
             f.Heard(b,f.Listening(b,new WordClock(105,0,0,.25)),after);
-            Check(f.Sequence.Pairs==3&&read(true,true,false)=="","Belirsiz görüntünün iki yanındaki sesler bağlanmıyor");
+            Check(f.Sequence.Pairs==3&&f.Sequence.Triples==2&&read(true,true,false)=="",
+                "Belirsiz görüntünün iki yanındaki sesler bağlanmıyor");
             f.Clear();
-            Check(f.Sequence.Pairs==0,"Algı temizlendiğinde geçiş belleği de temizleniyor");
+            Check(f.Sequence.Pairs==0&&f.Sequence.Triples==0,"Algı temizlendiğinde geçiş belleği de temizleniyor");
         }
     }
 }

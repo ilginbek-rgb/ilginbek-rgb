@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="336" viewBox="0 0 912 336" role="img" aria-labelledby="name detail">
+  <title id="name">Error · Fehler · Hata</title>
+  <desc id="detail">A, B and C show the same six calls. Lines connect eligible sounds and solid circles mark scored calls. Two sets of bars show error with one or two peaks per frame.</desc>
+  <rect x="1" y="1" width="910" height="334" rx="18" fill="#102c34"/>
+  <g font-family="system-ui, sans-serif" fill="#f3f6eb" font-size="16">
+    <text x="34" y="39" font-size="18" font-weight="600">Calls · Rufe · Sesler</text>
+    <text x="343" y="39" font-weight="600">1 peak · 1 Spitze · Tek tepe</text>
+    <text x="623" y="39" font-weight="600">2 peaks · 2 Spitzen · İki tepe</text>
+    <path d="M343 76v218" stroke="#38525b"/>
+    <text x="343" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">0</text>
+    <path d="M450 76v218" stroke="#38525b"/>
+    <text x="450" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">0.5</text>
+    <path d="M557 76v218" stroke="#38525b"/>
+    <text x="557" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">1</text>
+    <path d="M623 76v218" stroke="#38525b"/>
+    <text x="623" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">0</text>
+    <path d="M730 76v218" stroke="#38525b"/>
+    <text x="730" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">0.5</text>
+    <path d="M837 76v218" stroke="#38525b"/>
+    <text x="837" y="66" text-anchor="middle" fill="#b9c9cd" font-size="14">1</text>
+    <g transform="translate(0 110)">
+      <text x="34" y="7" font-size="20" font-weight="700">A</text>
+      <path d="M78 0h80M198 0h80" stroke="#8aa7b0" stroke-width="2"/>
+      <circle cx="78" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="118" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="158" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="198" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="238" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="278" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <rect x="343" y="-11" width="10.55" height="22" rx="3" fill="#67d6bd"/>
+      <text x="366" y="6" fill="#67d6bd" font-weight="600">0.049</text>
+      <rect x="623" y="-11" width="82.76" height="22" rx="3" fill="#ffc779"/>
+      <text x="718" y="6" fill="#ffc779" font-weight="600">0.387</text>
+    </g>
+    <g transform="translate(0 184)">
+      <text x="34" y="7" font-size="20" font-weight="700">B</text>
+      <path d="M78 0h200" stroke="#8aa7b0" stroke-width="2"/>
+      <circle cx="78" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="118" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="158" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="198" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="238" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#102c34"/>
+      <circle cx="278" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <rect x="343" y="-11" width="117.56" height="22" rx="3" fill="#67d6bd"/>
+      <text x="473" y="6" fill="#67d6bd" font-weight="600">0.549</text>
+      <rect x="623" y="-11" width="103.93" height="22" rx="3" fill="#ffc779"/>
+      <text x="739" y="6" fill="#ffc779" font-weight="600">0.486</text>
+    </g>
+    <g transform="translate(0 258)">
+      <text x="34" y="7" font-size="20" font-weight="700">C</text>
+      <path d="M78 0h200" stroke="#8aa7b0" stroke-width="2"/>
+      <circle cx="78" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="118" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="158" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="198" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="238" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <circle cx="278" cy="0" r="9" stroke="#f3f6eb" stroke-width="2" fill="#f3f6eb"/>
+      <rect x="343" y="-11" width="140.39" height="22" rx="3" fill="#67d6bd"/>
+      <text x="495" y="6" fill="#67d6bd" font-weight="600">0.656</text>
+      <rect x="623" y="-11" width="111.29" height="22" rx="3" fill="#ffc779"/>
+      <text x="746" y="6" fill="#ffc779" font-weight="600">0.520</text>
+    </g>
+    <text x="34" y="309" font-size="15" fill="#b9c9cd">●  Scored · Gewertet · Ölçüldü</text>
+    <text x="343" y="309" font-size="15" fill="#b9c9cd">Lower error is better · Kleiner ist besser · Düşük hata daha iyi</text>
+  </g>
+</svg>

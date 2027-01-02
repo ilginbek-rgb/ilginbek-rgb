@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sonraki sesten önceki iki ses
+
+Bir sesin en güçlü bileşeni bir frekans bandı yukarı kayıyor. Bu bilgi sonraki sesi tahmin etmeye yardımcı olur mu? **Sonuç, simülasyonun ses grupları arasındaki sınırları belirtip belirtmemesine çok bağlıydı.**
+
+[Her koşulda 64 dizi](tests/CallShiftStudy.cs) kullandık. Her yapay ses üç bölümden oluştu. Her bölümde en güçlü bant bir basamak yukarı veya aşağı kaydı, sonra aynı yönde bir basamak daha ilerledi. Model 2–6 arasındaki bantlarda 64 ses üçlüsüyle öğrendi. Sonraki 48 üçlüde 7–11 arasındaki bantlara geçtik. Her geçerli tahminden sonra öğrenme sürdü.
+
+![Grup sınırları kaldırılınca aynı son seslerde hata tek tepede 0,049’dan 0,549’a, ek tepeyle 0,387’den 0,486’ya çıktı.](call-shift.svg)
+
+Çizgiler modelin birbirine bağlayabildiği komşu sesleri gösteriyor. İçi dolu noktalar hesaba katılan sesler. **A** koşulunda her grup arasında anlık bağlamı sıfırladık. **B** koşulunda akışı kesmeden aynı 3.072 son sesi değerlendirdik. **C** koşulunda aynı akıştaki 9.216 sesin tamamını ölçtük. İkinci sütunda her ölçüm karesine rastgele seçilmiş başka bir bantta daha zayıf bir tepe ekledik. Hata, üç bölümdeki toplam değişim uzaklığının ortalaması. Değer 0 ile 1 arasında.
+
+**Önceki sesin katkısı neydi?** Ek tepelerle bütün sesleri değerlendirdiğimizde hata [son sesle](src/CallTransition.cs) 0,537, tüm kaymaları birlikte sayınca 0,533, iki sesin bilgisini kullanınca 0,520 oldu. Bantları birbirinden bağımsız seçtiğimiz ayrı gruplarda ek bağlam hatayı 0,817’den 0,823’e yükseltti.
+
+[Yeni bellek](src/CallShift.cs) hangi bant kaymasının ardından hangisinin geldiğini öğreniyor. Her bölümde üç banttan geçen bir yolun ağırlığı, üç enerji payının çarpımı. Her üçlü bölüm başına bir birim katkı sağlıyor. Kayma ölçüm sınırını aşarsa o pay daha genel tahmine dönüyor. Geçmiş hatalardan öğrenilen iki ağırlık önce koşullu kaymaları bütün kaymalarla, sonra bu karışımı önceki tahminle karşılaştırıyor. Her ölçülen üçlüde eski ağırlığın %95’i korunuyor. Her iki geçişte de tahmin en geç sonraki ses başladığında hazır olmalı.
+
+[Kontrollerde](tests/CallShiftChecks.cs) 39 tahmini baştan hesapladık ve iki geçişte de gecikmeyi sınadık. [Panel](src/CareReading.cs) güncel hatayı gösterebiliyor. Bu oturum belleği ses kaydı tutmuyor ve tepkileri yönlendirmiyor.
+
+*The Alex Studies* kapsamındaki [Alex’in göreli büyüklük çalışması](https://pubmed.ncbi.nlm.nih.gov/1935007/) aralığı değiştirme fikrini verdi. [Giret ve çalışma arkadaşları](https://pubmed.ncbi.nlm.nih.gov/21361465/) Afrika grilerinin ses özelliklerini inceledi. [Sığırcıklarda](https://pubmed.ncbi.nlm.nih.gov/21911217/) perde değişince tanıma başarısı sesin türüne göre farklılaştı. Bant kaymaları model varsayımı. Yapay tayflarla yapılan bu çalışma perde algısını veya anlama yetisini kanıtlamıyor.
+
 ## Şeridin arkasındaki çapraz çizgi
 
 Gri şeridin iki yanında aynı doğrultuda uzanan iki mavi parça var. Ortak bir satırları veya sütunları yok. Aynı şeklin parçaları olabilirler mi?
