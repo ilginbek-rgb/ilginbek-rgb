@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Kavrayışın ortasında bir milisaniye
+
+Dört sinir atımını bir milisaniye ileri kaydırdık. İçlerinden biri [önceki hesabın](src/GripRelay.cs) kullandığı 125 milisaniyelik iki yarının sınırını geçti. Bir parmak grubuna düşeceği tahmin edilen basınç payı **3,998 yüzde puan** değişti. Yeni zaman hesabında aynı kaymanın etkisi **0,091 yüzde puan** oldu. Bu fark tahmine ait.
+
+**[Devre nasıl öğreniyor?](src/GripForecast.cs)** İki hesap da sekiz parmağın ortak kullandığı ikişer katsayı öğreniyor. İlk girdi basınç artarken ve azalırken oluşan atım sayılarının farkı. İkinci girdi için eski hesap atımın zamanına göre −1 veya +1 ağırlık kullanıyor. Yeni hesapta 1 ile 250 arasındaki *t* milisaniyesinin ağırlığı (2 × *t* − 251) × √(3 / 62499). Her ana eşit olasılıkla düşen tek atım için iki ölçekte de ortalama sıfır, karelerin ortalaması bir. Her parmağın değerinden sekiz parmağın ortalamasını çıkarıyoruz. [Ayak tabanı devresinin](src/PlantarAfferents.cs) atım zamanları modelde hesaplanıyor. Kareler arasındaki basınçlar ara değer olabiliyor.
+
+İki hesap da 250 ms sonra basınç paylarının nasıl değişeceğini tahmin ediyor. Bilgi taşıyan her örnekte önceki ağırlığın %95’i korunuyor. Ridge katsayısı bir. Öğrenmek için sonucu daha sonraki bir ölçümün doğrulaması gerekiyor. [Panel](src/CareReading.cs) atımlar parmakları ayırt etmeye yetmediğinde bunu belirtiyor. Modelin parmak geometrisiyle yükü iki ayak arasında 500 ms dönemli bir sinüs eğrisine göre değiştirdik. Eşit dağılım çevresinde 0,22 genlikte zamanlama için örnek oluşmadı. 0,45 genlikte beş örnek oluştu. Son tahminde hata önceki dağılımı koruyunca 35,03, iki yarıyla 17,29 ve doğrusal zaman ağırlığıyla 17,42 yüzde puandı.
+
+**[Hareketli destek](tests/GripMomentChecks.cs).** İki ayak arasında yük aktarımı olan 32 yapay kavrayıştan sonra sinyali her ayağın iki parmağına taşıdık. Atım dizileri 35 veya 95 ms’de başladı. Dört atımın tamamı ilk yarıya düştü. 250 ms’deki tahminden sonra ayrı bir dal kesiti hareket etti ve 450 ms’de temas başladı. Basınç payındaki değişimi, ölçeklenmiş temas derinliğinin onda biri olarak aldık. Bir giriş hızı diğerinin beş katıydı. Hata, sekiz payın mutlak farkları toplamının yarısı. Tabloda 500 ms’deki iki zamanlamanın ortalama hatası yüzde puan olarak veriliyor.
+
+| Yeni tutuşta ilişki | Giriş | Son dağılım | İki yarı | Doğrusal ağırlık |
+|---|---|---:|---:|---:|
+| Korundu | Yavaş | 4,766 | 4,766 | 3,202 |
+| Korundu | Hızlı | 7,930 | 7,930 | 0,038 |
+| Tersine döndü | Yavaş | 4,766 | 4,766 | 12,733 |
+| Tersine döndü | Hızlı | 7,930 | 7,930 | 15,897 |
+
+**İlişki tersine dönünce hata büyüdü.** İlk paragraftaki ayrı karşılaştırmada öğrenme sırasında atımlar 35 ve 210 ms’de, ardından 125 ve 126 ms’de başladı. Orta sınırdaki değişimin yumuşaması her koşulda daha doğru tahmin sağlamıyor.
+
+**Enerji ve sınırlar.** Üç özgün kanalda [aynı sinyallerin maliyetini bir kez hesapladık](tests/PadConductionChecks.cs). Dört satırda da depoların yeniden dolması ortalama 6 J/kg gerektirdi. Dolum ve gecikmeli buharlaşma tamamlandığında temel düzeye göre depolanan ısıya katkı +3,75 J/kg, su dengesine katkı −0,375 mg/kg oldu. Tahmin hesaplarının kendisine metabolik maliyet atamadık.
+
+[Pasifik papağancıkları](https://pubmed.ncbi.nlm.nih.gov/31385573/) parmak ve tırnak hareketlerini yüzeye uyarlıyor. [Sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneklerde incelendi. [İnsan parmak ucunda yapılan ölçümler](https://pubmed.ncbi.nlm.nih.gov/14730306/) ilk atımların zamanının bilgi taşıyabildiğini gösteriyor. [Serinleme ölçümleri](https://pubmed.ncbi.nlm.nih.gov/29440360/) Avustralya’daki iki papağan türüne ait. [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aktarım sorusuna esin verdi. Zaman ağırlığı ve maliyetler Afrika grisinin ayağında doğrulanmamış sayısal varsayımlar. Gözlem devresi parmakları oynatmıyor, uçuşu değiştirmiyor.
+
 ## Boyun iki ölçüm arasında gevşerken
 
 Gaga bir kenara değdiğinde boyun esniyor. Kenar çekilince boyun dinlenme konumuna dönüyor. Daha o konuma ulaşmadan duyu sinyali yön değiştirebiliyor. Çünkü yer değiştirmeyi karşılaştırdığımız referans da hareket ediyor.

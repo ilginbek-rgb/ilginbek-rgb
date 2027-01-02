@@ -860,14 +860,18 @@ namespace Tunek
                 for(int digit=0;digit<Toes;digit++){
                     int toe=foot*Toes+digit,mask=1<<digit;
                     int total=digitTotals[rise*Toes+digit]-digitTotals[fall*Toes+digit];
-                    int early=0;
-                    for(int t=0;t<WindowMs/2;t++){
+                    int early=0,moment=0;
+                    for(int t=0;t<WindowMs;t++){
                         int slot=t*2*Channels;
-                        if((history[slot+rise]&mask)!=0)early++;
-                        if((history[slot+fall]&mask)!=0)early--;
+                        int pulse=((history[slot+rise]&mask)!=0?1:0)-((history[slot+fall]&mask)!=0?1:0);
+                        if(t<WindowMs/2)early+=pulse;
+                        // Twice the signed distance from the window centre.
+                        // Keep this exact even when the two counts cancel.
+                        moment+=pulse*(2*t+1-WindowMs);
                     }
                     sample.Balance[toe]=total;
                     sample.Phase[toe]=total-2*early;
+                    sample.Moment[toe]=moment;
                 }
             }
         }

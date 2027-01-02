@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dört atım bir milisaniye sonra
+
+Dört atımı 1 ms kaydırdığımızda biri 250 ms’lik aralığın orta noktasını geçti. Bir parmak grubunun tahmini basınç payı neredeyse dört yüzde puan değişti. [Yeni hesapta](biology.tr.md#kavrayışın-ortasında-bir-milisaniye) değişim 0,1 yüzde puanın altında kaldı. Öğrenilen ilişki tersine döndüğünde ise hata arttı. Panel artık atımların parmakları ayırt etmeye yetmediğini de gösterebiliyor. Kavramayı yöneten sisteme dokunmadık.
+
 ## 2 Ocak 2027 · Aynı sahnede iki ipucu
 
 Tanıdık sözcük değişse bile bir önceki görsel sonuç işe yarayabiliyor. Her iki ipucunun bilgi verdiği [32 yapay dizinin](research.tr.md#son-görüntü-bir-sonrakini-haber-verdiğinde) tamamında ikisini birlikte kullanmayı öğrenen devre, sözcük modelinden daha az hata yaptı. Algılanma sayılarını koruyup görsel sonuçları karıştırınca bu üstünlük yalnızca üç dizide kaldı. Önceden işe yarayan örüntü geçerliliğini yitirince de bir süre hataya yol açtı. Bu karşılaştırma yalnızca gözlem panelini besliyor.

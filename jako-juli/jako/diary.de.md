@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Vier Impulse eine Millisekunde später
+
+Wir verschoben vier Impulse um 1 ms. Einer überquerte die Mitte eines 250-ms-Fensters. Dadurch änderte sich der vorhergesagte Druckanteil einer Zehengruppe um fast vier Prozentpunkte. Bei der [neuen Schätzung](biology.de.md#eine-millisekunde-in-der-mitte-des-griffs) war es weniger als ein Zehntelpunkt. Kehrte sich eine gelernte Beziehung um, stieg der Fehler. Das Fenster zeigt jetzt an, wenn die Impulse keine Unterscheidung der Zehen erlauben. Die Bewegungssteuerung blieb unverändert.
+
 ## 2. Januar 2027 · Zwei Hinweise in derselben Szene
 
 Auch wenn das vertraute Wort wechselt, kann das letzte visuelle Ergebnis helfen. In [32 simulierten Folgen](research.de.md#was-die-letzte-sichtung-vorhersagt) mit zwei nützlichen Hinweisen war die gelernte Kombination jedes Mal besser als das Wortmodell. Nach dem Mischen der visuellen Ergebnisse bei gleichen Trefferzahlen blieb der Vorteil nur dreimal erhalten. Ein früher nützliches Muster verursachte auch Fehler, als es seine Gültigkeit verlor. Der Vergleich dient allein der Beobachtung.

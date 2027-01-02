@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Four pulses a millisecond later
+
+A single pulse crossing the middle of a 250 ms window changed a toe group's predicted load by nearly four percentage points when we shifted the entire train by 1 ms. The [new estimate](biology.md#a-millisecond-at-the-middle-of-a-grip) changed by less than a tenth of a point. It also made bigger errors when a previously learned association reversed. The panel now indicates when the pulses cannot distinguish the toes. The grip itself stays under the existing motor system.
+
 ## 2 January 2027 · Two clues in the same scene
 
 The last visual result can help even when the familiar word changes. In [32 simulated sequences](research.md#when-the-last-sighting-predicts-the-next) where both cues mattered, learning their combined contribution beat the word model every time. Shuffling visual results while preserving the detection counts left just three wins. A previously useful pattern also caused errors when it stopped holding. The comparison only feeds the observation panel.

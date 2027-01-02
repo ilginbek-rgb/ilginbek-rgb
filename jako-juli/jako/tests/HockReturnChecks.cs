@@ -161,6 +161,8 @@ namespace Tunek
                     }
                     var soles=b.Attention.Soles;double a=0,z=0;
                     if(!soles.Current(b.ObservationTime))throw new Exception("No sole observation");
+                    if(soles.Continuity.Forecast.MomentExamples!=0||soles.Continuity.Forecast.Latest.HasValue)
+                        throw new Exception("In-flight motion counted as a supported grip");
                     for(int pad=0;pad<3;pad++)for(int digit=0;digit<4;digit++){
                         a+=soles.Signal(0,digit,pad);z+=soles.Signal(1,digit,pad);
                     }

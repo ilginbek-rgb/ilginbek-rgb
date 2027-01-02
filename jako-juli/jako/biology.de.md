@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Millisekunde in der Mitte des Griffs
+
+Vier Impulse verschieben sich um eine Millisekunde. Einer überschreitet die Grenze zwischen den beiden 125-ms-Hälften des bisherigen [Beobachters](src/GripRelay.cs). In einer kontrollierten Rechnung änderte sich der vorhergesagte Druckanteil einer Zehengruppe um **3,998 Prozentpunkte**. Mit der neuen Zeitauswertung waren es **0,091 Punkte**. Das betrifft die Prognose.
+
+**[Wie das Modell lernt](src/GripForecast.cs).** Jede Schätzung lernt zwei Koeffizienten für alle acht Zehen. Der erste Eingang zählt Impulse bei zunehmendem Druck abzüglich der Impulse bei abnehmendem Druck. Der zweite gewichtet die Zeit bisher mit −1 oder +1. Die Alternative gewichtet die Millisekunde *t* von 1 bis 250 mit (2 × *t* − 251) × √(3 / 62499). Für einen gleichverteilten Einzelimpuls haben beide Skalen den Mittelwert null und das mittlere Quadrat eins. Wir ziehen den Mittelwert über die Zehen ab. Die [Fußsohlensensorik](src/PlantarAfferents.cs) liefert simulierte Impulszeiten, auch wenn Druckwerte zwischen Bildern interpoliert sind.
+
+Jede Rechnung schätzt die Änderung der Druckanteile nach 250 ms. Sie behält pro informativem Beispiel 95 % des vorherigen Gewichts und verwendet eine Ridge-Strafe von eins. Erst eine spätere Messung bestätigt das Ergebnis. Das [Fenster](src/CareReading.cs) meldet fehlende Unterschiede zwischen den Zehen. Bei der simulierten Zehengeometrie und einer sinusförmigen Lastverteilung mit 500 ms Periode ergab eine Amplitude von 0,22 um die Gleichverteilung keine Zeitbeispiele. Bei 0,45 waren es fünf. Für die letzte Prognose ergab die unveränderte Verteilung 35,03 Prozentpunkte Fehler, die beiden Hälften 17,29 und die lineare Gewichtung 17,42.
+
+**[Bewegte Unterlage](tests/GripMomentChecks.cs).** Nach 32 simulierten Griffen mit Lastwechsel zwischen den Füßen verlagerten wir das Signal auf zwei Zehen pro Fuß. Die möglichen Impulsfolgen begannen bei 35 oder 95 ms. Alle vier Impulse lagen in der ersten Hälfte. Nach der Prognose bei 250 ms bewegte sich ein separater Astquerschnitt und erreichte bei 450 ms den Kontaktpunkt. Ein Zehntel der normierten Eindringtiefe bestimmte die Änderung des Druckanteils. Die Eintrittsgeschwindigkeiten standen im Verhältnis 1 zu 5. Die Tabelle zeigt den mittleren Fehler beider Zeitlagen bei 500 ms als halbe Summe der absoluten Abweichungen aller acht Anteile in Prozentpunkten.
+
+| Zusammenhang beim neuen Griff | Eintritt | Letzter Wert | Zwei Hälften | Linear |
+|---|---|---:|---:|---:|
+| Erhalten | Langsam | 4,766 | 4,766 | 3,202 |
+| Erhalten | Schnell | 7,930 | 7,930 | 0,038 |
+| Umgekehrt | Langsam | 4,766 | 4,766 | 12,733 |
+| Umgekehrt | Schnell | 7,930 | 7,930 | 15,897 |
+
+**Bei umgekehrtem Zusammenhang stieg der Fehler.** Der Vergleich am Anfang nutzte ein eigenes Training mit Beginn bei 35 und 210 ms und prüfte anschließend 125 und 126 ms. Eine gleichmäßigere Reaktion an der Grenze garantiert keine bessere Prognose.
+
+**Energie und Grenzen.** Wir [berechneten die Kosten derselben Impulse einmal](tests/PadConductionChecks.cs) für die drei ursprünglichen Kanäle. In allen vier Zeilen kostete die Wiederauffüllung im Mittel 6 J/kg. Nach Auffüllung und verzögerter Verdunstung lagen die Modellbeiträge gegenüber dem Grundumsatz bei +3,75 J/kg gespeicherter Wärme und −0,375 mg/kg Wasser. Für die konkurrierenden Rechnungen selbst wurde kein Energieverbrauch angesetzt.
+
+[Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) passen Zehen und Krallen der Oberfläche an. [Unzertrennliche](https://pubmed.ncbi.nlm.nih.gov/40260591/) landeten auf schwingenden Stangen. [Messungen an menschlichen Fingerspitzen](https://pubmed.ncbi.nlm.nih.gov/14730306/) zeigen Information im Zeitpunkt der ersten Impulse. [Kühlungsmessungen](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen zwei australische Papageienarten. [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten die Übertragungsprüfung an. Zeitregel und Kosten sind Rechenannahmen ohne Kalibrierung für Graupapageienfüße. Der Beobachter bewegt keine Zehe und ändert keinen Flug.
+
 ## Wenn der Hals zwischen zwei Messungen nachgibt
 
 Der Schnabel berührt eine Kante, der Hals gibt nach. Entfernt sich die Kante, kehrt der Hals zur Ruhelage zurück. Noch bevor er die Neutralstellung erreicht, kann das sensorische Signal die Richtung wechseln. Auch die Referenz, mit der wir die Verschiebung vergleichen, bewegt sich.

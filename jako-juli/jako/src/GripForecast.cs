@@ -13,6 +13,7 @@ namespace Tunek
         {
             internal readonly double[] Pressure=new double[Pads],Fast=new double[Pads],Slow=new double[Pads];
             internal readonly int[] Balance=new int[GripRelay.Toes],Phase=new int[GripRelay.Toes];
+            internal readonly int[] Moment=new int[GripRelay.Toes];
             internal long Tick;
             internal double Delivered,Delay;
             internal void Capture(long tick,double now,double delay,double[] from,double[] to,double part,
@@ -86,6 +87,7 @@ namespace Tunek
         GripRelay.Fit relayLearned,relayNext;
         bool relayIssued;
         internal long RelayExamples {get{return relayLearned.Examples;}}
+        internal long MomentExamples {get{return relayLearned.MomentExamples;}}
         Trial? pending;
         internal Trial? Latest {get;private set;}
         internal long Examples {get{return learned.Examples;}}

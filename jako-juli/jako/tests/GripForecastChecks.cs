@@ -91,6 +91,7 @@ namespace Tunek
 
         static void GripForecastChecks(){
             RelayTransferChecks();
+            GripMomentChecks();
             int paths=0;
             for(int mode=0;mode<3;mode++){
                 var rows=GripCurve(mode,0,1);
@@ -99,6 +100,9 @@ namespace Tunek
                     for(int i=0;i<rows.Length;i++){
                         var a=rows[i];var b=other[i];
                         var ra=a.Relays.Value;var rb=b.Relays.Value;
+                        if(ra.MomentPrior!=rb.MomentPrior||!NearToe(ra.LevelGain,rb.LevelGain)||
+                            !NearToe(ra.MomentGain,rb.MomentGain)||!NearToe(ra.MomentError,rb.MomentError))
+                            throw new Exception("Within-window timing moved with delivery");
                         if(ra.Prior!=rb.Prior||!NearToe(ra.TimingGain,rb.TimingGain)||!NearToe(ra.JointGain,rb.JointGain)||
                             !NearToe(ra.CountGain,rb.CountGain)||!NearToe(ra.TimedError,rb.TimedError)||
                             !NearToe(ra.CountError,rb.CountError)||!NearToe(ra.TissueError,rb.TissueError))
@@ -122,7 +126,9 @@ namespace Tunek
             }
             Check(paths==6,"Üç ayrı yük eğrisinde 20 Hz, 100 Hz ve sekiz tekrarlı düzensiz ölçümlerde 96 tahminin her biri aynı");
             InterruptedForecasts();
-            ObservedGripForecast();
+            ObservedGripForecast(.22,10,false);
+            ObservedGripForecast(.45,10,true);
+            ObservedGripForecast(.32,8,true);
         }
 
         static void InterruptedForecasts(){
@@ -148,7 +154,8 @@ namespace Tunek
                     case 8:b.Paused=true;break;
                 }
                 g.Read(mode==9?630:550,.5);
-                if(g.Memory.Examples!=0||g.Memory.RelayExamples!=0||g.Memory.Latest.HasValue||!Near(g.Memory.Weights.Hold,1.0/3))
+                if(g.Memory.Examples!=0||g.Memory.RelayExamples!=0||g.Memory.MomentExamples!=0||
+                    g.Memory.Latest.HasValue||!Near(g.Memory.Weights.Hold,1.0/3))
                     throw new Exception("Learning across invalid contact "+mode);
                 blocked++;
             }
@@ -158,14 +165,14 @@ namespace Tunek
                 "Aynı andaki yük düzeltmesi, destek kaybı ve kesintiler bekleyen öğrenmeyi iptal ediyor, aynı tahminler kanıt eklemiyor");
         }
 
-        static void ObservedGripForecast(){
+        static void ObservedGripForecast(double amplitude,int period,bool signal){
             var b=Fresh();var m=new BirdMotion();var soles=b.Attention.Soles;var utc=CameraEpoch;
             b.Action=Act.Dinleniyor;b.Station=b.Target=Place.Tunek;
             var intention=b.Mind.Intention;var seed=b.Seed;
             var comparison=new PlantarAfferents();var pads=new double[24];
             foreach(var f in m.Feet){f.X=f.RightSide?.105:-.105;f.Grip=1;}
             for(int i=0;i<=31;i++){
-                double share=.5+.22*Math.Sin(2*Math.PI*i/10+.4);
+                double share=.5+amplitude*Math.Sin(2*Math.PI*i/period+.4);
                 At(b,100+i*.05);m.Feet[0].Load=share;m.Feet[1].Load=1-share;
                 for(int side=0;side<2;side++)PlantarSense.ReadPads(m.Feet[side],pads,side*12);
                 comparison.Observe(b.ObservationTime,pads);
@@ -173,6 +180,7 @@ namespace Tunek
             }
             var forecast=soles.Continuity.Forecast;
             long relayCount=forecast.RelayExamples;
+            long moments=forecast.MomentExamples;
             var score=forecast.Latest.Value;
             Func<bool,string> read=fresh=>CareReading.Read(b,utc,new CareSignals(),fresh,false,utc,0,false,false,utc,0).FootDetail;
             string panel=read(true);
@@ -186,7 +194,10 @@ namespace Tunek
             for(int side=0;side<2;side++)for(int channel=0;channel<PlantarAfferents.Channels;channel++)
                 same&=comparison.Pulses(side,channel)==soles.Afferents.Pulses(side,channel);
             Check(same&&forecast.Examples==5&&score.Prior==4&&score.Equals(forecast.Latest.Value)&&
-                score.Relays.HasValue&&forecast.RelayExamples==relayCount&&panel.Contains("8 parmağa")&&!read(false).Contains("8 parmağa")&&
+                score.Relays.HasValue&&forecast.RelayExamples==relayCount&&forecast.MomentExamples==moments&&(moments>0)==signal&&
+                panel.Contains("8 parmağa")&&!read(false).Contains("8 parmağa")&&
+                panel.Contains("Pencere içindeki atım")==signal&&!read(false).Contains("Pencere içindeki atım")&&
+                panel.Contains("parmakları ayırt etmiyor")!=signal&&
                 panel.Contains("250 ms aralıklı tutuş tahmini")&&!read(false).Contains("250 ms aralıklı tutuş tahmini")&&
                 b.Mind.Travel.Grips.All(g=>g.Transfers==0)&&b.Mind.Intention==intention&&b.Seed==seed&&
                 b.Action==Act.Dinleniyor&&b.Target==Place.Tunek,
@@ -195,7 +206,8 @@ namespace Tunek
             Check(forecast.Examples==5&&!forecast.Latest.HasValue&&!read(true).Contains("250 ms aralıklı tutuş tahmini"),
                 "Kaymada eski tahmin gizleniyor, doğrulanan örnekler korunuyor");
             soles.Clear();
-            Check(forecast.Examples==0&&forecast.RelayExamples==0&&!forecast.Latest.HasValue,"Duyu oturumu temizlenince geçici tutuş bağlantıları kaldırılıyor");
+            Check(forecast.Examples==0&&forecast.RelayExamples==0&&forecast.MomentExamples==0&&!forecast.Latest.HasValue,
+                "Duyu oturumu temizlenince geçici tutuş bağlantıları kaldırılıyor");
         }
     }
 }

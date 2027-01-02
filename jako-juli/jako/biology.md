@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A millisecond at the middle of a grip
+
+Four pulses move one millisecond later. One crosses the boundary between the two 125 ms halves used by the earlier [grip observer](src/GripRelay.cs). In a controlled replay the predicted share carried by one group of toes moved by **3.998 percentage points**. With the new timing estimate the same shift moved it by **0.091 points**. These changes concern the predicted distribution.
+
+**[How it learns](src/GripForecast.cs).** Each estimate learns two coefficients shared across eight toes. The first input counts rising pulses minus falling pulses. For the second input, the original fit gives a pulse a time weight of −1 or +1. The alternative weights tick *t* from 1 to 250 by (2 × *t* − 251) × √(3 / 62499). Both clocks have mean zero and mean square one for a single impulse uniformly distributed over the window. We subtract the average across toes. The [plantar circuit](src/PlantarAfferents.cs) supplies simulated impulse times, even when pressures are interpolated between frames.
+
+Each fit predicts the change in pressure share 250 ms ahead, keeps 95% of prior evidence per informative update and uses a ridge penalty of one. A later observation must confirm the outcome before learning. The [panel](src/CareReading.cs) flags a window with no contrast across toes. In a separate check using the model’s toe geometry and a sinusoidal load split with a 500 ms period, an amplitude of 0.22 around equal loading produced no timing examples. An amplitude of 0.45 produced five. On the last prediction, keeping the previous distribution gave 35.03 percentage points of error. The two halves gave 17.29 and the linear clock 17.42.
+
+**[Moving support](tests/GripMomentChecks.cs).** After 32 synthetic grips with pressure shifting between feet, we moved the signal to two toes on each foot. Two possible trains began at 35 or 95 ms. Each had four impulses entirely within the first half. After the forecast at 250 ms, a separate radial section moved into contact at 450 ms. We mapped one tenth of the normalized penetration to a change in share. The two entry speeds differed fivefold. The table gives mean error over the two timings at 500 ms, measured as half the sum of absolute differences in the eight shares, in percentage points.
+
+| Relation on the new grip | Entry | Keep last | Two halves | Linear clock |
+|---|---|---:|---:|---:|
+| Preserved | Slow | 4.766 | 4.766 | 3.202 |
+| Preserved | Fast | 7.930 | 7.930 | 0.038 |
+| Reversed | Slow | 4.766 | 4.766 | 12.733 |
+| Reversed | Fast | 7.930 | 7.930 | 15.897 |
+
+The improved timing **increased error when the association reversed**. The first comparison above used separate training with starts at 35 and 210 ms, then tested starts at 125 and 126 ms. Smoother sensitivity across the midpoint does not guarantee a better forecast.
+
+**Energy and limits.** We [charged the same sensory traffic once](tests/PadConductionChecks.cs) for the three original channels. All four table rows averaged 6 J/kg of replenishment input. After refill and delayed evaporation the modeled contributions above background were +3.75 J/kg of stored heat and −0.375 mg/kg of water. The competing calculations have no assigned metabolic cost.
+
+[Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) adjust toe and claw motion to the surface. [Lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) have landed on swinging supports. [Human fingertip recordings](https://pubmed.ncbi.nlm.nih.gov/14730306/) show information in first impulse timing. [Cooling measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern two Australian parrots. [Alex’s size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated testing transfer. The timing rule and costs are numerical assumptions without calibration for African grey feet. The observer never moves a toe or changes a flight.
+
 ## When the neck relaxes between readings
 
 The bill touches an edge and the neck yields. As the edge moves away, the neck returns toward rest. Its position can still be on one side of neutral while the sensory signal has already reversed. The reference against which the displacement is measured moves too.
