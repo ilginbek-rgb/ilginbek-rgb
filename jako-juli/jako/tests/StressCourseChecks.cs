@@ -113,11 +113,13 @@ namespace Tunek
                 Life.Advance(bird,.25);
                 if(bird!=plain)bird.Attention.Sequence.Relief.Open(SoundCue,0,bird.ObservationTime,start);
             }
-            double middle=0,first=0;
+            double middle=0,first=0,second=0,fourth=0;
             for(int i=1;i<=5;i++){
                 Life.Advance(one,1);
                 if(i==1)first=one.Stress;
                 else if(i!=5)middle+=one.Stress;
+                if(i==2)second=one.Stress;
+                if(i==4)fourth=one.Stress;
             }
             for(int i=0;i<20;i++)Life.Advance(many,.25);
             Life.Advance(batch,5);Life.Advance(plain,5);
@@ -127,14 +129,17 @@ namespace Tunek
                 var h=bird.Attention.Sequence.Relief;
                 h.Observe(bird.ObservationTime,change.Down-change.Up,1,change);
                 var r=h.Course.Latest.Value;
+                var trend=h.Course.Trend.Value;
                 if(r.At!=5||r.Deviation!=middle/3-.5*(first+one.Stress)||bird.Stress!=plain.Stress||
+                    trend.FirstChange!=second-first||trend.LastChange!=one.Stress-fourth||trend.Before.HasValue||
                     bird.Water!=plain.Water||bird.Energy!=plain.Energy||bird.Seed!=plain.Seed||
                     bird.Action!=plain.Action||bird.Mind.Intention!=plain.Mind.Intention)
                     throw new Exception("Stress sampling changed body or clock");
                 h.Open(FaceCue,5.1,5.5,end);
                 for(int t=6;t<=10;t++)h.Course.Sample(t,.45);
                 h.Observe(10,0,1,OpposedLoad.Measure(end,end));
-                if(h.Course.Latest.Value.At!=5)throw new Exception("Overlapping input was scored");
+                if(h.Course.Latest.Value.At!=5||!trend.Equals(h.Course.Trend.Value))
+                    throw new Exception("Overlapping input was scored");
             }
             Check(!plain.Attention.Sequence.Relief.Course.Latest.HasValue,
                 "Beş beden adımı tek seferde veya kesirli ilerleyince aynı ölçüm çıkıyor. Enerji, su ve stres değişmiyor");

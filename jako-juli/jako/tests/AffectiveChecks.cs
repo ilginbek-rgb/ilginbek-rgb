@@ -28,6 +28,7 @@ namespace Tunek
             OpposedLoadChecks();
             StressCourseChecks();
             EarlyCourseChecks();
+            StressTrendChecks();
             BodyOutcomeChecks(Path.Combine(dir,"beden-izleri"));
             StressWindowChecks(Path.Combine(dir,"stres-degisimi"));
             ConsistencyChecks();

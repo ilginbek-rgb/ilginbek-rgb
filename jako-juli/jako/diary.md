@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The last step changes direction
+
+Two stress traces can have identical early readings and score zero on both deviation measures, yet end in opposite directions. The [new forecast](research.md#the-same-rise-with-two-endings) learned different patterns for two sensory channels in synthetic data. When those patterns vanished, the simpler estimate made less than a quarter of the mean squared error. The observer changes no decision.
+
 ## 2 January 2027 · The foot never reversed
 
 A toe signal pointed the other way in [162 simulated contacts](biology.md#a-pulse-after-the-foot-leaves). All 162 pulses arrived at or after separation as the tissue relaxed. Following the force within each millisecond revealed more of these pulses. When a change in approach altered whether sliding stopped, the relays missed both cases. This separate calculation leaves Jako’s flight untouched.

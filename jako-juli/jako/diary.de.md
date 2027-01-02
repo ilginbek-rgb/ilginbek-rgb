@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der letzte Schritt wechselt die Richtung
+
+Zwei Stressverläufe mit gleichem Anfang und zwei Abweichungswerten von null können in entgegengesetzte Richtungen enden. Die [neue Prognose](research.de.md#der-gleiche-anstieg-mit-zwei-enden) lernte in künstlichen Daten für zwei Sinneskanäle verschiedene Muster. Als sie verschwanden, lag der mittlere quadratische Fehler beim einfacheren Modell unter einem Viertel des Werts der Mischung. Die Beobachtung ändert keine Entscheidung.
+
 ## 2. Januar 2027 · Der Fuß kehrte nie um
 
 In [162 simulierten Kontakten](biology.de.md#ein-impuls-nach-dem-abheben) meldete ein Zeh die Gegenrichtung. Alle 162 Impulse kamen frühestens beim Abheben, als sich das Gewebe entspannte. Der Kraftverlauf innerhalb einer Millisekunde machte mehr dieser Impulse sichtbar. Zweimal änderte der Anflug, ob der Fuß zu rutschen aufhörte. Die Relais zeigten beide Unterschiede nicht an. Diese Rechnung lässt Jakos Flug unverändert.

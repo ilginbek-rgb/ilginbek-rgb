@@ -641,6 +641,16 @@ namespace Tunek
             // curve. Show the two together only for one completed episode.
             if(!full.HasValue||!early.HasValue||full.Value.ConfirmedAt!=early.Value.ConfirmedAt)return first;
             string last=CourseLine(full,now);
+            if(last.Length>0&&course.Trend.HasValue){
+                var trend=course.Trend.Value;
+                last+=string.Format(Tr,"\nStres değişimi · 1→2 {0:+0.000000;-0.000000;0.000000} · 4→5 {1:+0.000000;-0.000000;0.000000}",
+                    trend.FirstChange,trend.LastChange);
+                if(trend.Before.HasValue&&trend.Before.Value.Comparable){
+                    var p=trend.Before.Value;
+                    last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000} · geçmiş hata (başlangıç / birleşik) {1:0.000000} / {2:0.000000}",
+                        p.Combined,p.LevelError,p.CombinedError);
+                }
+            }
             if(first.Length==0)return last;
             return last.Length==0?first:first+"\n"+last;
         }

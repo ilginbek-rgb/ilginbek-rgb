@@ -5,7 +5,7 @@ namespace Tunek
     // One observer per uninterrupted sensory stream. The first three and five
     // body ticks after selection have independent fits and evidence clocks.
     // The raw stress channel is distinct from stress plus feather sensation.
-    internal sealed class StressCourse
+    internal sealed partial class StressCourse
     {
         const double Keep=.97;
         internal struct Forecast {
@@ -103,10 +103,11 @@ namespace Tunek
         internal Reading? Early {get{return three.Latest;}}
         internal void Cancel(){
             cue=-1;count=0;initial=middle=tick=last=early=weight=0;
+            firstChange=fourth=0;PendingTrend=null;
             three.Cancel();five.Cancel();
         }
         internal void Clear(){
-            Cancel();three.Clear();five.Clear();
+            Cancel();three.Clear();five.Clear();ResetTrend();
         }
         // Freeze cue strength at selection. A delay between the end of
         // a measured window and validation must not reweight that window.
@@ -129,7 +130,9 @@ namespace Tunek
                 initial=stress;
                 three.Freeze(cue,initial);five.Freeze(cue,initial);
             }else if(count<5){
+                if(count==2){firstChange=stress-initial;PendingTrend=PredictTrend();}
                 if(count==3)early=middle-.5*(initial+stress);
+                if(count==4)fourth=stress;
                 middle+=stress;
             }
         }
@@ -139,7 +142,10 @@ namespace Tunek
         internal void Close(int index,double now){
             if(cue==index&&count>=3&&SensoryTrace.Finite(now)&&now>=tick&&(count==5||now<tick+1)){
                 three.Complete(cue,tick-(count-3),now,initial,early,weight);
-                if(count==5)five.Complete(cue,tick,now,initial,middle/3-.5*(initial+last),weight);
+                if(count==5){
+                    five.Complete(cue,tick,now,initial,middle/3-.5*(initial+last),weight);
+                    CompleteTrend();
+                }else Trend=null;
             }
             Cancel();
         }

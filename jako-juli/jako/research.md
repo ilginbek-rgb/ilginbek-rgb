@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The same rise with two endings
+
+Two simulated stress traces begin at 0.5000, 0.5001, 0.5002. One ends at 0.5003, 0.5004. The other ends at 0.5009, 0.5008. Both [earlier deviation scores](#what-short-encounters-can-teach) are zero in each trace. Yet one final step rises and the other falls. Can the sensory channel help predict which happens?
+
+**[A forecast at reading two](src/StressTrends.cs).** We use the change from reading 1 to 2 to predict the change from 4 to 5. No measurement occurs in both differences. On a flat trace, a disturbance confined to reading 2 would automatically give adjacent changes opposite signs. The two separate intervals avoid that artifact.
+
+The baseline fits the last change to the starting level within each channel. After removing the linear contribution of that level from both changes, we estimate a slope across channels and a slope for this channel alone. At least two channels need independent variation in their first changes, weight of at least one and effective sample size of six or more. The blend learns nonnegative weights summing to one from earlier errors for the current channel. A small penalty on the two slope weights is proportional to the squared differences from the baseline. Each confirmed five-reading encounter retains 97% of previous weight. [Independent checks](tests/StressTrendChecks.cs) solve all three regressions again and test the blend against every feasible direction of improvement.
+
+**[Synthetic comparison](tests/StressTrendStudy.cs).** All trajectories have zero deviation on both older scores. The first step is ±0.0001. The last includes a channel offset, a linear starting effect, noise and the relationship in the table. After 256 encounters, starting levels move from 0.42 and 0.58 to 0.32 and 0.68. Each row gives mean squared error in units of 10⁻⁸ over 32 × 128 new forecasts with learning continuing. The last column shuffles first changes within channel, starting level and phase, preserving late outcomes.
+
+| Relationship | Level | Shared slope | Channel slope | Blend | Shuffled blend |
+|---|---:|---:|---:|---:|---:|
+| Both slopes +1 | 1.09389 | 0.01457 | 0.01480 | 0.01503 | 1.11379 |
+| Slopes +1 and −1 | 1.09732 | 1.12797 | 0.01480 | 0.01516 | 1.11337 |
+| Opposite slopes switch signs | 1.09908 | 1.12555 | 0.65412 | 0.60967 | 1.11385 |
+| Opposite slopes vanish | 0.02688 | 0.02944 | 0.17471 | 0.11211 | 0.02930 |
+| Both slopes zero | 0.01434 | 0.01457 | 0.01480 | 0.01456 | 0.01456 |
+
+With opposite slopes the blend beat the shared slope in all 32 runs. A stable shared slope was better when both channels behaved alike. After reversal the blend initially increased error against the baseline. After the link disappeared, its mean error remained over four times the baseline across the new encounters. The [panel](src/CareReading.cs) shows both measured changes and, once supported, the earlier prediction and historical errors. Only complete, validated encounters train this session model. It has no output to mood, care or decisions.
+
+**Scope.** [Alex’s transfer of size relations](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the change of starting levels. [African grey research](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured corticosterone metabolites in droppings. [A study of European starlings](https://www.sciencedirect.com/science/article/abs/pii/S0031938416301500) found no correlation between the measured behavioral and heart rate responses to novelty. Our five simulation steps and sensory slopes are modeling choices. They cannot establish a hormone level or a felt emotion.
+
 ## A word or a pause
 
 Suppose X always follows a short pause and Y a long one. The visual detector tends to repeat its last result after X and switch after Y. Both words have followed both detections and misses. All four cells in the [earlier comparison](#when-a-familiar-word-predicts-a-change) are full. What happens when X follows a long pause for the first time?

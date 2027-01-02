@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Son adımda yön değişince
+
+İki stres dizisi aynı başlayıp iki sapma ölçüsünde de sıfır alırken son adımda zıt yönlere gidebiliyor. [Yeni tahmin modeli](research.tr.md#aynı-yükselişin-iki-farklı-sonu) yapay verilerde iki duyu kanalı için farklı ilişkiler öğrendi. İlişkiler kaybolduğunda daha basit tahminin ortalama kare hatası birleşimin dörtte birinden azdı. Gözlem Jako’nun kararlarını değiştirmiyor.
+
 ## 2 Ocak 2027 · Ayak hiç yön değiştirmedi
 
 [162 yapay temasta](biology.tr.md#ayak-daldan-ayrıldıktan-sonra-gelen-sinyal) ayak parmağından ters yönde sinyal geldi. Hepsi ayak daldan ayrılırken veya daha sonra, doku gevşerken ortaya çıktı. Milisaniyenin içindeki kuvvet değişimini izleyince bu sinyallerin daha fazlasını gördük. Yaklaşma değiştiğinde kaymanın durup durmadığının da değiştiği iki örneği aktarım hücreleri ayırt edemedi. Jako’nun uçuşuna müdahale etmedik.

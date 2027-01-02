@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Aynı yükselişin iki farklı sonu
+
+İki yapay stres dizisi 0,5000, 0,5001, 0,5002 ile başlıyor. Birinin son iki değeri 0,5003 ve 0,5004. Diğerininki 0,5009 ve 0,5008. [Önceki iki sapma ölçüsü](#kısa-karşılaşmalar-ne-öğretebilir) her iki dizide de sıfır. Oysa son adımda biri yükseliyor, diğeri düşüyor. Duyumun hangi kanaldan geldiği bu farkı öngörmeye yardımcı olabilir mi?
+
+**[İkinci ölçümde yapılan tahmin](src/StressTrends.cs).** 1. ölçümden 2. ölçüme değişimi kullanarak 4. ölçümden 5. ölçüme değişimi tahmin ediyoruz. İki farkta ortak ölçüm yok. Sabit bir dizide yalnızca 2. ölçüme gürültü eklendiğinde bitişik iki fark kendiliğinden ters işaretli çıkardı. Ayrı aralıklar bu yanılgıyı önlüyor.
+
+Temel model son değişimi her duyu kanalında başlangıç değerine göre tahmin ediyor. Başlangıç değerinin doğrusal katkısını iki değişimden de çıkarıyoruz. Ardından kanalların ortak eğimini ve yalnızca o kanala ait eğimi hesaplıyoruz. En az iki kanalda ilk değişimin başlangıçtan bağımsız çeşitlilik göstermesi, her birinin ağırlığının en az bir ve etkin örnek sayısının en az altı olması gerekiyor. Birleşim o kanaldaki geçmiş hatalardan toplamı bir olan üç ağırlık öğreniyor. Ağırlıklar sıfırın altına inemiyor. İki eğime verilen ağırlıklara temel tahminden farkların kareleriyle orantılı küçük bir ceza uygulanıyor. Doğrulanan her beş ölçümlük karşılaşmada önceki kanıtın ağırlığının %97’si korunuyor. [Bağımsız hesap](tests/StressTrendChecks.cs) üç regresyonu yeniden çözüyor ve ağırlıkların izin verilen sınırlar içinde daha iyi seçilip seçilemeyeceğini denetliyor.
+
+**[Yapay karşılaştırma](tests/StressTrendStudy.cs).** Bütün dizilerde önceki iki sapma ölçüsü de sıfır. İlk adım ±0,0001. Son adımda kanala özgü sabit bir fark, başlangıcın doğrusal etkisi, gürültü ve tabloda belirtilen ilişki var. İlk 256 karşılaşmadan sonra başlangıç düzeyleri 0,42 ve 0,58’den 0,32 ve 0,68’e geçiyor. Her satır, öğrenme sürerken yapılan 32 × 128 yeni tahminin ortalama kare hatasını 10⁻⁸ biriminde gösteriyor. Son sütunda aynı kanal, başlangıç düzeyi ve evredeki ilk değişimler karıştırılıyor. Son değişimler yerinde kalıyor.
+
+| İlişki | Başlangıç | Ortak eğim | Kanala özgü eğim | Birleşim | Karıştırılmış birleşim |
+|---|---:|---:|---:|---:|---:|
+| İki eğim de +1 | 1,09389 | 0,01457 | 0,01480 | 0,01503 | 1,11379 |
+| Eğimler +1 ve −1 | 1,09732 | 1,12797 | 0,01480 | 0,01516 | 1,11337 |
+| Ters yönlü eğimler işaret değiştiriyor | 1,09908 | 1,12555 | 0,65412 | 0,60967 | 1,11385 |
+| Ters yönlü ilişki kayboluyor | 0,02688 | 0,02944 | 0,17471 | 0,11211 | 0,02930 |
+| İki eğim de sıfır | 0,01434 | 0,01457 | 0,01480 | 0,01456 | 0,01456 |
+
+Eğimler ters yönlüyken birleşim 32 dizinin tamamında ortak eğimden daha az hata yaptı. İki kanalda da ilişki aynıysa ortak eğim daha iyiydi. İşaretler yer değiştirince birleşim ilk karşılaşmalarda temel modele göre hatayı artırdı. İlişki kaybolduğunda yeni karşılaşmaların tamamındaki ortalama hatası temel modelin dört katından fazlaydı. [Panel](src/CareReading.cs) ölçülen iki değişimi ve yeterli geçmiş varsa önceki tahminle hata değerlerini gösteriyor. Bu model yalnızca oturum içindeki tam ve doğrulanmış karşılaşmalardan öğreniyor. Ruh hâlini, bakımı veya kararları değiştirmiyor.
+
+**Kanıtın sınırı.** [Alex’in büyüklük ilişkilerini yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) başlangıç düzeylerini değiştirme fikrine esin verdi. [Afrika grilerinde](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki kortikosteron metabolitleri ölçüldü. [Sığırcıklarda yapılan bir çalışmada](https://www.sciencedirect.com/science/article/abs/pii/S0031938416301500) yeni nesneler karşısında ölçülen davranışlarla kalp hızı göstergeleri arasında korelasyon bulunmadı. Buradaki beş simülasyon adımı ve duyu kanallarına ait eğimler model varsayımları. Bunlardan hormon düzeyi veya hissedilen bir duygu çıkarılamaz.
+
 ## Sözcük mü yoksa aradaki süre mi
 
 Kısa bir aradan sonra hep X, uzun bir aradan sonra hep Y duyulduğunu düşünelim. Görsel algılayıcı X’ten sonra çoğunlukla önceki sonucu tekrarlıyor, Y’den sonra sonuç değişiyor. İki sözcük de hem olumlu hem olumsuz algı sonuçlarından sonra duyulmuş. [Önceki karşılaştırmanın](#tanıdık-bir-sözcük-değişimi-haber-verdiğinde) dört grubu da dolu. Peki ilk kez uzun bir aradan sonra X duyulursa ne olur?

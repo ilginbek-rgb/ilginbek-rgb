@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Der gleiche Anstieg mit zwei Enden
+
+Zwei simulierte Stressverläufe beginnen mit 0,5000, 0,5001, 0,5002. Der eine endet bei 0,5003, 0,5004. Der andere endet bei 0,5009, 0,5008. Beide [bisherigen Abweichungsmaße](#was-kurze-begegnungen-zeigen) ergeben in beiden Fällen null. Doch im letzten Schritt steigt ein Wert und der andere fällt. Hilft der Sinneskanal, die Richtung vorherzusagen?
+
+**[Eine Prognose beim zweiten Messwert](src/StressTrends.cs).** Die Änderung von Messwert 1 zu 2 dient zur Vorhersage der Änderung von 4 zu 5. Kein Messwert geht in beide Differenzen ein. Bei konstantem Verlauf würde eine Störung nur bei Messwert 2 bei benachbarten Differenzen automatisch entgegengesetzte Vorzeichen erzeugen. Die getrennten Intervalle vermeiden diesen Effekt.
+
+Das Grundmodell schätzt die letzte Änderung je Kanal aus dem Ausgangswert. Wir rechnen dessen linearen Beitrag aus beiden Änderungen heraus. Dann schätzen wir eine gemeinsame Steigung über die Kanäle und eine eigene für den aktuellen Kanal. Mindestens zwei Kanäle benötigen unabhängige Variation der ersten Änderung, mindestens eine Gewichtseinheit und einen effektiven Stichprobenumfang von mindestens sechs. Die Mischung lernt aus früheren Fehlern im jeweiligen Kanal drei nichtnegative Gewichte mit Summe eins. Ein kleiner Strafterm für die beiden Steigungsgewichte skaliert mit den quadratischen Abständen zum Grundmodell. Nach jeder bestätigten Folge von fünf Messungen bleiben 97 % des bisherigen Gewichts erhalten. [Unabhängige Rechnungen](tests/StressTrendChecks.cs) lösen alle drei Regressionen erneut und prüfen, ob eine zulässige Gewichtsänderung die Anpassung verbessern könnte.
+
+**[Künstliche Folgen](tests/StressTrendStudy.cs).** Beide früheren Abweichungsmaße ergeben immer null. Der erste Schritt beträgt ±0,0001. Der letzte enthält einen kanalabhängigen Versatz, einen linearen Anfangseffekt, Rauschen und den Zusammenhang aus der Tabelle. Nach 256 Begegnungen wechseln die Anfangswerte von 0,42 und 0,58 auf 0,32 und 0,68. Jede Zeile zeigt den mittleren quadratischen Fehler in Einheiten von 10⁻⁸ für 32 × 128 neue Prognosen bei fortlaufendem Lernen. Die letzte Spalte vertauscht die ersten Änderungen innerhalb von Kanal, Ausgangswert und Phase. Die letzten Änderungen bleiben gleich.
+
+| Zusammenhang | Ausgangswert | Gemeinsam | Je Kanal | Mischung | Mischung nach Vertauschen |
+|---|---:|---:|---:|---:|---:|
+| Beide Steigungen +1 | 1,09389 | 0,01457 | 0,01480 | 0,01503 | 1,11379 |
+| Steigungen +1 und −1 | 1,09732 | 1,12797 | 0,01480 | 0,01516 | 1,11337 |
+| Entgegengesetzte Steigungen wechseln das Vorzeichen | 1,09908 | 1,12555 | 0,65412 | 0,60967 | 1,11385 |
+| Entgegengesetzte Steigungen fallen weg | 0,02688 | 0,02944 | 0,17471 | 0,11211 | 0,02930 |
+| Beide Steigungen null | 0,01434 | 0,01457 | 0,01480 | 0,01456 | 0,01456 |
+
+Bei entgegengesetzten Steigungen schlug die Mischung in allen 32 Durchläufen die gemeinsame Steigung. Bei gleichem Zusammenhang in beiden Kanälen war die gemeinsame Steigung besser. Nach dem Vorzeichenwechsel erhöhte die Mischung zunächst den Fehler gegenüber dem Grundmodell. Fiel der Zusammenhang weg, blieb ihr mittlerer Fehler über alle neuen Begegnungen mehr als viermal so hoch wie beim Grundmodell. Die [Anzeige](src/CareReading.cs) zeigt beide Änderungen und bei ausreichender Datenlage die frühere Prognose mit den bisherigen Fehlern. Nur vollständige, bestätigte Begegnungen trainieren dieses Sitzungsmodell. Es beeinflusst weder Stimmung noch Pflege oder Entscheidungen.
+
+**Grenzen.** [Alex’ Übertragung von Größenverhältnissen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Wechsel der Ausgangswerte an. Bei [Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) wurden Corticosteronmetaboliten im Kot gemessen. In einer [Studie an Staren](https://www.sciencedirect.com/science/article/abs/pii/S0031938416301500) korrelierten Verhaltensmaße und Herzfrequenzmaße bei neuen Gegenständen nicht. Unsere fünf Simulationsschritte und die Steigungen sind Modellannahmen. Daraus lässt sich weder ein Hormonwert noch ein erlebtes Gefühl ableiten.
+
 ## Das Wort oder die Pause
 
 Auf eine kurze Pause folgt immer X, auf eine lange immer Y. Nach X meldet der Bilddetektor häufig dasselbe Ergebnis wie zuvor, nach Y wechselt es. Beide Wörter kamen schon nach Treffern und nach Fehlschlägen vor. Alle vier Gruppen im [bisherigen Vergleich](#wenn-ein-vertrautes-wort-einen-wechsel-ankündigt) sind besetzt. Was passiert, wenn X zum ersten Mal nach einer langen Pause kommt?
