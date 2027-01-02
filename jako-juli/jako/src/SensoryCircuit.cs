@@ -329,7 +329,8 @@ namespace Tunek
             beforeBody=BodyOutcomes.Read(bird);
             Relief.Open(eligible,usedAt,now,BodyOutcomes.Measured(beforeBody)?drives:null);
         }
-        internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,double? relief=null,Bird bird=null){
+        internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,
+            double? relief=null,Bird bird=null,OpposedLoad.Shift? shift=null){
             int prior=chosen;chosen=-1;
             var initial=beforeBody;beforeBody=null;
             if(prior<0)return;
@@ -358,7 +359,7 @@ namespace Tunek
                 circuit.Affect.Observe(eligible,relief.Value,now,credit,learningRate,eligibleForecast,
                     eligibleBody,initial,final);
                 if(circuit.Affect.Updated==now&&BodyOutcomes.Measured(final))
-                    Relief.Observe(now,relief.Value,Life.Unit(credit));
+                    Relief.Observe(now,relief.Value,Life.Unit(credit),shift);
                 else Relief.Interrupt();
                 if(circuit.Affect.Updated==now&&initial!=null&&final!=null){
                     if(bodyOrder==null)bodyOrder=new BodyOrder();

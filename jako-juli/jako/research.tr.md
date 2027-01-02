@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Rahatlama ve yük artışı birbirini dengelediğinde
+
+Yorgunluk 0,8’den 0,2’ye düşerken stres sinyali 0,2’den 0,8’e çıkıyor. İki değerin karesi de 0,6 değişiyor. Net rahatlama sıfır. İkisi de sabit kalsaydı yine sıfır çıkacaktı. [Yeni gözlem devresi](src/OpposedLoad.cs) birbirini dengeleyen kısmı ölçüyor. Bu örnekte sonuç 0,6. [Panel](src/CareReading.cs) gösterilen hassasiyette eşitlik yoksa en fazla artan ve azalan sinyalleri de isimleriyle gösteriyor.
+
+**Ne kadarı dengelenebilir?** Rahatlama hesabına giren aynı altı [gereksinim düzeyini](src/Brain.cs) kullanıyoruz. Stres sinyaline tüy duyusu da katılıyor. Düzeylerin karelerindeki azalışları ve artışları ayrı topluyoruz. İki toplamdan küçüğü dengelenen kısım. Üst sınırı bulmak için başlangıçtaki en büyük *k* kareyi azalan gruba ayırıyoruz. Böylece hem bu grubun azalabileceği hem de geri kalanların artabileceği miktar en yüksek oluyor. *k* için 1’den 5’e kadar tüm değerleri karşılaştırıp en yüksek sınırı alıyoruz. [729 başlangıç durumunun](tests/OpposedLoadChecks.cs) her birinde 64 olası yön dağılımını tek tek hesaplamak da aynı sonucu verdi.
+
+**Önceki hatalardan öğrenme.** [Duyu devresi](src/SensoryCircuit.cs) seçim anında iki tahmini sabitliyor. İlki geçmiş ortalamayı güncel üst sınırla kısıtlıyor. İkincisi üst sınırı, sıfırdan geçen bir doğruya en küçük kareler yöntemiyle uydurulan oranla çarpıyor. Geçmiş hatalar bu iki tahminin ağırlıklarını belirliyor. Aynı karışımı o duyuma özgü geçmişe de uyguluyoruz. İkinci bir katsayı, temel tahmini bu sonuca ne kadar yaklaştıracağımızı belirliyor. İki katsayı için de tahmin farkıyla önceki hatanın çarpımlarını ağırlıklı topluyoruz. Bu toplamı, farkların karelerinin ağırlıklı toplamına toplam ağırlığın 0,0001 katını ekleyerek elde ettiğimiz sayıya bölüyoruz. Katsayıları 0 ile 1 arasında tutuyoruz. Bilgi taşıyan her yeni sonuçta eski ağırlığın %97’si korunuyor. İstatistikler yalnızca o oturumda tutuluyor.
+
+**[Net yük sabitken](tests/OpposedLoadChecks.cs)** her satırda 256’şar karşılaşmadan oluşan 32 yapay dizi kullandık. Her karşılaşmanın başında ve sonunda kareler toplamı üç. 129. karşılaşmada azalan üç sinyal diğer üçüyle yer değiştiriyor. Öğrenme sürerken her dizinin 129–256. karşılaşmalarındaki ortalama karesel hatayı ölçtük. Satır başına 4.096 tahmin var. 0,0000005’ten küçük değerler sıfıra yuvarlandı.
+
+| Dengelenen kısmı ne belirliyor? | Ortalama | Duyuma göre ortalama | Oran tahmini | Öğrenilen temel | Duyum eklenince |
+|---|---:|---:|---:|---:|---:|
+| Her zaman üst sınırın %35’i | 0,035002 | 0,000972 | 0,000000 | 0,000000 | 0,000000 |
+| Aynı oran, sınırlar yer değiştiriyor | 0,035134 | 0,019065 | 0,000000 | 0,000000 | 0,000000 |
+| Her zaman 0,6 | 0,000000 | 0,000000 | 0,020775 | 0,000000 | 0,000000 |
+| Duyuma göre %15 veya %55 | 0,214847 | 0,025665 | 0,196964 | 0,198212 | 0,002127 |
+| Duyumla bağ tersine dönüyor | 0,217044 | 0,128704 | 0,197102 | 0,198920 | 0,101915 |
+| Bağımsız rastgele oran | 0,085544 | 0,086854 | 0,066897 | 0,067537 | 0,068248 |
+
+İlk satırda duyum, üst sınırın hangi aralıkta olduğunu haber veriyordu. Tek başına bu bile duyuma göre ortalamayı daha başarılı gösterdi. Ortak bir oran, aralıklar yer değiştirdiğinde de sonucu açıkladı. Oranlar bağımsızken duyumu eklemek ortalama hatayı artırdı. Duyumla bağ tersine döndüğünde temel tahmine göre hata farkı ilk sekiz yeni karşılaşmada ortalama +0,365306, son 64 karşılaşmada −0,191942 oldu.
+
+[Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi yeni örneklerde inceleme fikrine esin verdi. [Zebra ispinozu kayıtları](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) ötüş sırasında hata sinyalleri gösteriyor. Bu çalışmalar burada hesaplanan dengeyi ölçmüyor ve model katsayılarını vermiyor. İki uç ölçümden arada neler yaşandığı veya bir duygunun hissedildiği çıkarılamaz. 4 ve 40 Hz’de yinelenen bildirimlerle de kayıtlı duyu ve duygu belleği ile seçilen eylem aynı kaldı.
+
 ## Son görüntü bir sonrakini haber verdiğinde
 
 Görsel algılayıcı genellikle bir önceki sonucu veriyorsa doğru tahminde duyulan sözcüğün payı ne kadar? [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi yeni örneklerde inceleme fikrine esin verdi. Ayrı bir [güvercin deneyinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/) bir uyaran dizisinin son öğesi tek başına birçok kuşun seçimini açıklayabildi. Türler ve görevler farklı. Burada bir nesne sınıfının algılanıp algılanmayacağını tahmin ediyoruz.

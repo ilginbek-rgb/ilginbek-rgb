@@ -153,7 +153,8 @@ namespace Tunek
                 error+=Before[k]*residual;
                 Effects[j]=Math.Max(-.3,Math.Min(.4,Effects[j]+rate*residual));
             }
-            s.Attention.Sequence.Outcome(Senses,i,s.ObservationTime,error,s.Traits.LearningRate,relief,s);
+            s.Attention.Sequence.Outcome(Senses,i,s.ObservationTime,error,s.Traits.LearningRate,relief,s,
+                OpposedLoad.Measure(Before,after));
             for(int k=0;k<D;k++){
                 int j=i*D+k;
                 ContextWeights[j]=Math.Max(-.18,Math.Min(.18,ContextWeights[j]*.998+.012*error*Before[k]));

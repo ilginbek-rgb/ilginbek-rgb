@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Sıfırın iki anlamı
+
+Hiçbir şey değişmemiş olabilir. Ya da yorgunluk azalırken stres aynı ölçüde artmış olabilir. İkisinde de net sonuç sıfır çıkabilir. [Yeni devre](research.tr.md#rahatlama-ve-yük-artışı-birbirini-dengelediğinde) değişimleri ayrı ölçüyor ve bir sonraki karşılaşmada ne kadarının dengelenebileceğini öğreniyor. Yapay veride ilişki tersine döndüğünde duyuma güvenmek başta tahminleri kötüleştirdi. Panel farkı gösteriyor. Duygu durumuna ve eylem seçimine müdahale etmiyor.
+
 ## 2 Ocak 2027 · Dört atım bir milisaniye sonra
 
 Dört atımı 1 ms kaydırdığımızda biri 250 ms’lik aralığın orta noktasını geçti. Bir parmak grubunun tahmini basınç payı neredeyse dört yüzde puan değişti. [Yeni hesapta](biology.tr.md#kavrayışın-ortasında-bir-milisaniye) değişim 0,1 yüzde puanın altında kaldı. Öğrenilen ilişki tersine döndüğünde ise hata arttı. Panel artık atımların parmakları ayırt etmeye yetmediğini de gösterebiliyor. Kavramayı yöneten sisteme dokunmadık.

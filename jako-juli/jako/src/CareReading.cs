@@ -293,6 +293,8 @@ namespace Tunek
                 if(together.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+together;
                 string relief=ReliefLine(b.Attention.Sequence.Relief.Latest,t);
                 if(relief.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+relief;
+                string balance=OpposedLine(b.Attention.Sequence.Relief.Balance.Latest,t);
+                if(balance.Length>0)r.BodyForecast+=(r.BodyForecast.Length==0?"":"\n")+balance;
             }
             bool face=fresh&&!asleep&&Recent(utc,faceStamp,CameraTimeline.SightTimeout);
             bool view=fresh&&!asleep&&Recent(utc,b.Attention.Language.LastObjectFrame,3);
@@ -607,6 +609,21 @@ namespace Tunek
                 "Aynı duyumda önceki tipik hata · başlangıç yüküyle {3:0.000} · önceki sonuç da eklenince {4:0.000} · öğrenilen ağırlıkla {5:0.000}",
                 r.Before.Expected.Adaptive,r.Value,Math.Abs(r.Value-r.Before.Expected.Adaptive),
                 Math.Sqrt(past.Start),Math.Sqrt(past.Both),Math.Sqrt(past.Adaptive));
+        }
+        static string LeadingDrive(int? index){
+            if(!index.HasValue)return "";
+            return " (en çok "+(index.Value==5?"stres ve tüy duyusu":NeedNames[index.Value])+")";
+        }
+        internal static string OpposedLine(OpposedLoad.Reading? reading,double now){
+            if(!reading.HasValue)return "";
+            var r=reading.Value;
+            if(!(now>=r.At&&now-r.At<=SensoryTrace.Expiry))return "";
+            string line=string.Format(Tr,"Bedensel yük · azalış {0:0.000}{1} · artış {2:0.000}{3} · birbirini dengeleyen kısım {4:0.000}",
+                r.Change.Down,LeadingDrive(r.Change.Falling),r.Change.Up,LeadingDrive(r.Change.Rising),r.Change.Offset);
+            if(!r.Before.HasValue||!r.Before.Value.Comparable)return line;
+            var p=r.Before.Value;
+            return line+string.Format(Tr,"\nDengelenen kısım için önceki tahmin {0:0.000} · geçmişteki tipik hata yalnız bedenle {1:0.000}, duyum da eklenince {2:0.000}",
+                p.Adaptive,p.BodyError,p.AdaptiveError);
         }
         static string PadInterval(PadOnset.Onset part){
             if(part.LoadedAt==part.ObservedAt)return "aynı karede, arası bilinmiyor";

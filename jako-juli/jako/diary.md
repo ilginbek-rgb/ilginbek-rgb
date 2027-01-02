@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Two ways to get zero
+
+Nothing changed. Or fatigue fell just as much as stress rose. The same net score can describe either case. A [new observer](research.md#when-relief-and-strain-cancel) separates the changes and learns how much might cancel next time. In a synthetic reversal, using the cue initially made predictions worse. The observation panel reports the difference without altering mood or choosing an action.
+
 ## 2 January 2027 · Four pulses a millisecond later
 
 A single pulse crossing the middle of a 250 ms window changed a toe group's predicted load by nearly four percentage points when we shifted the entire train by 1 ms. The [new estimate](biology.md#a-millisecond-at-the-middle-of-a-grip) changed by less than a tenth of a point. It also made bigger errors when a previously learned association reversed. The panel now indicates when the pulses cannot distinguish the toes. The grip itself stays under the existing motor system.

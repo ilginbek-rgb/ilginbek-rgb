@@ -80,16 +80,19 @@ namespace Tunek
         }
 
         readonly Fit[] fits=new Fit[SensoryCircuit.Channels];
+        internal readonly OpposedLoad Balance=new OpposedLoad();
         int cue=-1;
         bool linked;
         double load,previous,at=double.NaN,opened;
         internal Prediction? Pending {get;private set;}
         internal Reading? Latest {get;private set;}
         internal void Interrupt(){
+            Balance.Interrupt();
             cue=-1;at=double.NaN;linked=false;previous=load=opened=0;Pending=null;Latest=null;
         }
         internal void Clear(){
             Interrupt();
+            Balance.Clear();
             Array.Clear(fits,0,fits.Length);
         }
         // The six drive values are the ones used for the subsequent
@@ -109,11 +112,16 @@ namespace Tunek
             linked=onset-at>SensoryTrace.TimeTolerance;
             cue=channel;opened=now;
             Pending=linked?fits[cue].Predict(load,previous):null;
+            // The balance forecast needs no previous outcome, but an
+            // overlapping episode would use evidence newer than the cue.
+            if(linked||double.IsNaN(at))Balance.Open(cue,drives);
+            else Balance.Interrupt();
         }
-        internal void Observe(double now,double relief,double credit){
+        internal void Observe(double now,double relief,double credit,OpposedLoad.Shift? shift=null){
             if(cue<0||!SensoryTrace.Finite(now)||now<=opened||!SensoryTrace.Finite(relief)||
                 !(credit>0&&credit<=1)){Interrupt();return;}
             double value=Math.Tanh(relief);
+            if(linked||double.IsNaN(at))Balance.Observe(cue,now,relief,credit,shift);
             Latest=null;
             if(linked){
                 if(Pending.HasValue)Latest=new Reading{Before=Pending.Value,Value=value,At=now};

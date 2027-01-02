@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When relief and strain cancel
+
+Fatigue falls from 0.8 to 0.2 while the stress channel rises from 0.2 to 0.8. Each squared reading changes by 0.6. Net relief is zero, just as if both had stayed still. The [new observer](src/OpposedLoad.cs) measures the part that cancels, 0.6 in this example. The [panel](src/CareReading.cs) also names the largest rise and fall when each has a unique leader at display precision.
+
+**What can cancel?** We use the six [drive levels](src/Brain.cs) that already enter the relief signal. The stress channel includes feather sensation. Add the decreases in squared levels and separately add the increases. The smaller total is the offset. To find its upper bound from the starting state, assign the largest *k* squared levels to the falling group. This maximizes both the room to fall and the remaining group’s room to rise. Take the best split over *k* from 1 to 5. Searching all 64 assignments gave the same maximum for each of [729 starting states](tests/OpposedLoadChecks.cs).
+
+**Learning from earlier errors.** At selection, the [sensory trace](src/SensoryCircuit.cs) freezes two forecasts. One uses the earlier mean offset capped at the current maximum. The other multiplies that maximum by a fraction fitted by least squares through the origin. Past errors determine the blend. The same blend is applied to the history of the current cue. A second learned weight controls how far the baseline moves toward that cue estimate. Both weights use the weighted sum of forecast differences times prior residuals divided by the weighted sum of squared differences plus 0.0001 times total weight, bounded to [0, 1]. Each informative outcome retains 97% of previous weight. Only session statistics survive an episode.
+
+**[Equal net load](tests/OpposedLoadChecks.cs).** In 32 synthetic sequences of 256 episodes per row, the squared levels sum to three at both endpoints. At episode 129 the three falling drives exchange roles with the other three. We report mean squared error over episodes 129–256 in each run, 4,096 predictions per row, while learning continues. Values below 0.0000005 round to zero.
+
+| What determines the offset? | Mean | Mean by cue | Fixed fraction fit | Learned baseline | With cue |
+|---|---:|---:|---:|---:|---:|
+| Always 35% of capacity | 0.035002 | 0.000972 | 0.000000 | 0.000000 | 0.000000 |
+| Same fraction, swapped capacities | 0.035134 | 0.019065 | 0.000000 | 0.000000 | 0.000000 |
+| Always 0.6 | 0.000000 | 0.000000 | 0.020775 | 0.000000 | 0.000000 |
+| 15% or 55% by cue | 0.214847 | 0.025665 | 0.196964 | 0.198212 | 0.002127 |
+| Cue relation reverses | 0.217044 | 0.128704 | 0.197102 | 0.198920 | 0.101915 |
+| Independent random fraction | 0.085544 | 0.086854 | 0.066897 | 0.067537 | 0.068248 |
+
+In the first row the cue identified the range of starting capacities. That alone helped a cue-specific mean. A single proportion explained the result even when the ranges switched. With independent fractions, adding the cue made the average error worse. When the cue relationship reversed, the added error averaged +0.365306 over the first eight new episodes and −0.191942 over the last 64.
+
+[Alex’s size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated testing a relation on new examples. [Zebra finch recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) show performance error signals during singing. Neither study measures this offset or supplies the parameters. The observer sees two endpoints. It cannot infer the path between them or establish a felt emotion. Replays at 4 and 40 Hz, including duplicate reports, left saved sensory and affective memory and the selected action unchanged.
+
 ## When the last sighting predicts the next
 
 If a detector usually repeats its last result, how much of a successful forecast belongs to the spoken word? [Alex’s comparisons of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing examples while keeping a relation intact. In a separate [pigeon experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/), the last stimulus alone often guided choices in a sequence task. These are different species and tasks. Here we predict one binary detector result.

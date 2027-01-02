@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich Entlastung und Belastung ausgleichen
+
+Die Ermüdung sinkt von 0,8 auf 0,2, während der Stresskanal von 0,2 auf 0,8 steigt. Beide quadrierten Werte ändern sich um 0,6. Die Nettoentlastung ist null, genau wie bei unveränderten Werten. Der [neue Beobachter](src/OpposedLoad.cs) misst den Anteil, der sich ausgleicht, hier 0,6. Das [Fenster](src/CareReading.cs) nennt auch die größte Zu- und Abnahme, sofern sie bei der angezeigten Genauigkeit eindeutig sind.
+
+**Wie viel Ausgleich ist möglich?** Wir verwenden dieselben sechs [Bedürfniswerte](src/Brain.cs) wie bei der Entlastungsrechnung. In den Stresskanal geht auch die Gefiederempfindung ein. Wir addieren die Abnahmen der quadrierten Werte und getrennt davon die Zunahmen. Die kleinere Summe ergibt den Ausgleich. Zur Berechnung der Obergrenze ordnen wir die *k* größten quadrierten Anfangswerte der fallenden Gruppe zu. Damit maximieren wir zugleich den möglichen Rückgang und den Spielraum für die Zunahme der übrigen Werte. Wir wählen die beste Aufteilung für *k* von 1 bis 5. Die Suche über alle 64 Zuordnungen ergab bei jedem der [729 Anfangszustände](tests/OpposedLoadChecks.cs) dieselbe Obergrenze.
+
+**Lernen aus früheren Fehlern.** Bei der Auswahl hält die [sensorische Spur](src/SensoryCircuit.cs) zwei Prognosen fest. Die erste begrenzt den bisherigen Mittelwert auf das aktuelle Maximum. Die zweite multipliziert das Maximum mit einem durch lineare Regression ohne Achsenabschnitt geschätzten Anteil. Frühere Fehler bestimmen die Mischung. Dieselbe Mischung gilt für die Vorgeschichte des aktuellen Reizes. Ein zweites gelerntes Gewicht bestimmt den Einfluss dieser reizspezifischen Schätzung. Für beide Gewichte teilen wir die gewichtete Summe der Produkte aus Prognosedifferenz und bisherigem Restfehler durch die gewichtete Summe der quadrierten Differenzen plus 0,0001 mal Gesamtgewicht. Die Gewichte liegen zwischen 0 und 1. Nach jedem informativen Ergebnis bleiben 97 % des vorherigen Gewichts erhalten. Die Statistik gilt nur für die Sitzung.
+
+**[Gleiche Nettobelastung](tests/OpposedLoadChecks.cs).** In 32 simulierten Folgen mit je 256 Episoden pro Zeile beträgt die Summe der Quadrate am Anfang und Ende jeweils drei. Ab Episode 129 tauschen die drei fallenden Werte ihre Rollen mit den übrigen drei. Die Tabelle zeigt den mittleren quadratischen Fehler der Episoden 129–256, insgesamt 4.096 Prognosen pro Zeile. Das Lernen läuft weiter. Werte unter 0,0000005 erscheinen gerundet als null.
+
+| Was bestimmt den Ausgleich? | Mittelwert | Mittel je Reiz | Anteil geschätzt | Gelernte Basis | Mit Reiz |
+|---|---:|---:|---:|---:|---:|
+| Stets 35 % der Obergrenze | 0,035002 | 0,000972 | 0,000000 | 0,000000 | 0,000000 |
+| Gleicher Anteil, Obergrenzen vertauscht | 0,035134 | 0,019065 | 0,000000 | 0,000000 | 0,000000 |
+| Stets 0,6 | 0,000000 | 0,000000 | 0,020775 | 0,000000 | 0,000000 |
+| Je nach Reiz 15 % oder 55 % | 0,214847 | 0,025665 | 0,196964 | 0,198212 | 0,002127 |
+| Reizbeziehung kehrt sich um | 0,217044 | 0,128704 | 0,197102 | 0,198920 | 0,101915 |
+| Unabhängiger Zufallsanteil | 0,085544 | 0,086854 | 0,066897 | 0,067537 | 0,068248 |
+
+In der ersten Zeile verriet der Reiz, in welchem Bereich die Obergrenze lag. Schon dadurch half der reizspezifische Mittelwert. Ein gemeinsamer Anteil erklärte das Ergebnis auch nach dem Tausch der Bereiche. Bei unabhängigen Anteilen erhöhte der Reiz den mittleren Fehler. Als sich die Reizbeziehung umkehrte, betrug die Fehlerdifferenz in den ersten acht neuen Episoden im Mittel +0,365306 und in den letzten 64 noch −0,191942.
+
+[Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten die Prüfung einer Beziehung an neuen Beispielen an. [Messungen an Zebrafinken](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363/) zeigen Fehlersignale beim Gesang. Keine dieser Arbeiten misst diesen Ausgleich oder liefert die Parameter. Aus den beiden Endpunkten lassen sich weder der Verlauf noch eine empfundene Emotion ableiten. Bei 4 und 40 Hz und wiederholten Meldungen blieben die gespeicherten Sinnes- und Affektdaten sowie die gewählte Handlung unverändert.
+
 ## Was die letzte Sichtung vorhersagt
 
 Wenn ein Detektor meist sein letztes Ergebnis wiederholt, wie viel trägt dann das gehörte Wort zur Prognose bei? [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, dieselbe Beziehung an neuen Beispielen zu prüfen. In einem [Versuch mit Tauben](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/) genügte vielen Tieren bei einer Abfolge von Reizen der letzte Reiz zur Entscheidung. Arten und Aufgaben unterscheiden sich. Hier geht es um ein einziges binäres Detektorergebnis.

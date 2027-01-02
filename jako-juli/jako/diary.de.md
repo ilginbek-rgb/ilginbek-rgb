@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwei Wege zur Null
+
+Alles blieb gleich. Oder die Ermüdung sank so stark, wie die Belastung stieg. Beide Fälle können denselben Nettowert ergeben. Ein [neuer Beobachter](research.de.md#wenn-sich-entlastung-und-belastung-ausgleichen) erfasst die Änderungen getrennt und lernt, wie viel sich beim nächsten Mal ausgleichen könnte. Bei einer simulierten Umkehr verschlechterte der Reiz zunächst die Prognose. Das Fenster zeigt die Unterschiede, ohne Stimmung oder Handlungen zu steuern.
+
 ## 2. Januar 2027 · Vier Impulse eine Millisekunde später
 
 Wir verschoben vier Impulse um 1 ms. Einer überquerte die Mitte eines 250-ms-Fensters. Dadurch änderte sich der vorhergesagte Druckanteil einer Zehengruppe um fast vier Prozentpunkte. Bei der [neuen Schätzung](biology.de.md#eine-millisekunde-in-der-mitte-des-griffs) war es weniger als ein Zehntelpunkt. Kehrte sich eine gelernte Beziehung um, stieg der Fehler. Das Fenster zeigt jetzt an, wenn die Impulse keine Unterscheidung der Zehen erlauben. Die Bewegungssteuerung blieb unverändert.
