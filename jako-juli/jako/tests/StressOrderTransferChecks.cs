@@ -8,7 +8,8 @@ namespace Tunek
         // Independent, individual-row calculation. Orthogonalize the
         // design columns within each gap using their original observations.
         // The last row is the unscored query. It has zero fitting weight.
-        static double? TransferOrderBatch(List<OrderRow> history,OrderRow query,double width){
+        static double? TransferOrderBatch(List<OrderRow> history,OrderRow query,double width,out double residual){
+            residual=0;
             var groups=new Dictionary<int,List<int>>();
             double a=0,b=0,c=0,d=0;
             double[] age=new double[history.Count];
@@ -67,7 +68,8 @@ namespace Tunek
                 }
             }
             if(a<1||c<1||a*a<6*b||c*c<6*d)return null;
-            return departure/power*cross/(1+power);
+            residual=departure/power;
+            return residual*cross/(1+power);
         }
 
         static void TransferOrderContinuity(){
@@ -112,6 +114,8 @@ namespace Tunek
             var m=new StressCourse();var rng=new Random(145692);
             var events=new[]{new List<OrderRow>(),new List<OrderRow>()};
             var scores=new[]{new List<TrendEvent>(),new List<TrendEvent>()};
+            var recent=new[]{new List<TransferRow>(),new List<TransferRow>()};
+            double revisionError=0;int revised=0,paired=0;
             int t=0,lastInput=0,found=0,compared=0,exact=0,absent=0,different=0;
             double prior=0,weight=0,worst=0;
             for(int i=0;i<960;i++){
@@ -128,13 +132,21 @@ namespace Tunek
                     var row=new OrderRow{Gap=gap,Same=same,Weight=w*weight,Peak=peak,OldPeak=prior,
                         Error=outcome.LastChange-start};
                     var history=events[input];var log=scores[input];
-                    var wide=TransferOrderBatch(history,row,1);
-                    var close=TransferOrderBatch(history,row,.5);
+                    double departure,ignored;
+                    var wide=TransferOrderBatch(history,row,1,out departure);
+                    var close=TransferOrderBatch(history,row,.5,out ignored);
+                    var observation=new TransferRow{Same=same,Weight=row.Weight,Observed=outcome.LastChange,
+                        Prior=f.Borrowed,Revision=f.Revision,Departure=departure};
+                    revisionError=Math.Max(revisionError,RevisionBatch(recent[input],observation));
+                    recent[input].Add(observation);
+                    if(f.Revision.HasValue)revised++;
+                    if(f.Revision.GetValueOrDefault().Comparable)paired++;
                     if(wide.HasValue!=f.Borrowed.HasValue||f.Order.HasValue&&wide.HasValue)
                         throw new Exception("Wrong transfer coverage at "+i+" / "+gap);
                     if(f.Order.HasValue)exact++;
                     if(wide.HasValue){
                         var p=f.Borrowed.Value;
+                        revisionError=Math.Max(revisionError,Math.Abs(p.OrderDeparture-departure));
                         if(p.Level!=start||f.OrderGap!=gap||f.PreviousWord!=(lastInput==1)||
                             f.CurrentWord!=(input==1))throw new Exception("Wrong borrowed reference");
                         worst=Math.Max(worst,Math.Abs(p.Common-start-wide.Value));
@@ -155,6 +167,9 @@ namespace Tunek
             }
             Console.WriteLine("    Across reference {0} scored {1} different {2} narrow missing {3} exact {4} max {5:E6}",
                 found,compared,different,absent,exact,worst);
+            Console.WriteLine("    Revision reference {0} paired {1} max {2:E6}",revised,paired,revisionError);
+            Check(revised>100&&paired>50&&revisionError<1e-9,
+                "Yakın geçmiş ve karışım katsayıları önceki gözlemlerden bağımsız olarak yeniden hesaplanabiliyor");
             Check(found>350&&compared>300&&different>200&&absent>0&&exact>60&&worst<1e-10,
                 "Farklı sürelerden gelen sıra tahminleri ayrı hesapla uyuşuyor. Aynı gözlem iki kez sayılmıyor");
         }

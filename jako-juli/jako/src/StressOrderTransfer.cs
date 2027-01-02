@@ -38,11 +38,14 @@ namespace Tunek
                     yes+=w*a;no+=w*b;yy+=w*w*aa;nn+=w*w*bb;
                     power+=w*p;cross+=w*c;input+=w*p*z;
                 }
+                // The departure survives even if opposite effects at
+                // neighbouring gaps cancel the pooled slope.
+                internal double Departure {get{return input/power;}}
                 // A slope shared across gaps times the mean departure
                 // of this query from their fitted repeat probabilities.
                 internal double? Value(){
                     if(!Ready(yes,yy)||!Ready(no,nn)||power<=0)return null;
-                    return (input/power)*(cross/(1+power));
+                    return Departure*(cross/(1+power));
                 }
             }
 
@@ -63,7 +66,7 @@ namespace Tunek
                 }
                 var wide=broad.Value();
                 if(!wide.HasValue)return null;
-                var result=new TrendForecast{Level=start,
+                var result=new TrendForecast{Level=start,OrderDeparture=broad.Departure,
                     Common=BoundChange(start+wide.Value),
                     Local=BoundChange(start+(narrow.Value()??wide.Value))};
                 transferScores.Apply(ref result);

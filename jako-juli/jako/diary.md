@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Learning after a reversal
+
+When a switch began to predict what a repeat once did, [recent experience](research.md#when-the-meaning-of-a-repeat-changes) reduced error in all 40 simulated runs. When the relationship simply disappeared, the older estimate did slightly better. Both forecasts remain separate from Jako’s decisions.
+
 ## 2 January 2027 · A second slip
 
 A toe can lose traction again as the load eases. At the lower acceleration, [459 late slips](biology.md#when-the-branch-keeps-accelerating) left the simulated impulse arrivals unchanged. Starting the comparison at first touch gave a different answer in 435 of 512 contacts. We can now separate those two moments without directing a landing.

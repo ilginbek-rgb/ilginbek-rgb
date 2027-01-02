@@ -75,6 +75,7 @@ namespace Tunek
             readonly double retention;
             long confirmed;
             TrendScores scores;
+            internal TransferHistory History;
             internal AlertOrder(double keep){retention=keep;}
             void Input(double x,double y,bool same,double error){
                 double origin=.65+PeakIndex(y)*.05;
@@ -100,7 +101,7 @@ namespace Tunek
             }
 
             internal void Add(double gap,double x,double y,bool same,double w,double error,
-                TrendForecast? before,TrendForecast? borrowed,double observed){
+                TrendForecast? before,TrendForecast? borrowed,TransferForecast? revision,double observed){
                 Interval t;
                 if(!times.TryGetValue(gap,out t))times[gap]=t=new Interval();
                 Input(x,y,same,error);
@@ -110,6 +111,7 @@ namespace Tunek
                 t.At=confirmed;
                 scores.Add(before,observed,w);
                 transferScores.Add(borrowed,observed,w);
+                History.Add(borrowed,revision,same,observed,w);
                 if(confirmed%256==0){
                     var stale=new List<double>();
                     foreach(var pair in times){
@@ -141,6 +143,7 @@ namespace Tunek
             if(fit==null)return;
             result.Order=fit.Predict(gap,priorAlert.Peak,signalPeak,same,start);
             if(!result.Order.HasValue)result.Borrowed=fit.Transfer(gap,priorAlert.Peak,signalPeak,same,start);
+            result.Revision=fit.History.Predict(result.Borrowed);
         }
         void ConfirmOrder(DetailForecast frozen,double observed){
             if(!frozen.Blend.HasValue||!frozen.Blend.Value.Comparable)return;
@@ -148,7 +151,7 @@ namespace Tunek
             if(!PairIndex(tick-3,out index,out gap,out same))return;
             if(orders[cue,index]==null)orders[cue,index]=new AlertOrder(detailKeep);
             orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,weight*priorAlert.Weight,
-                observed-frozen.Blend.Value.Adaptive,frozen.Order,frozen.Borrowed,observed);
+                observed-frozen.Blend.Value.Adaptive,frozen.Order,frozen.Borrowed,frozen.Revision,observed);
         }
     }
 }

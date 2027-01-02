@@ -694,6 +694,12 @@ namespace Tunek
                                 detail.CurrentWord?"sözcük yeniliği":"ses örüntüsü",detail.OrderGap,
                                 order.Combined,order.LevelError,order.CombinedError);
                             if(detail.Borrowed.HasValue)last+=" · benzer sürelerden tahmin";
+                            if(detail.Revision.HasValue&&detail.Revision.Value.Comparable){
+                                var recent=detail.Revision.Value;
+                                last+=string.Format(Tr,"\nYakın geçmişin payı %{0:0} · güncel 4→5 tahmini {1:+0.000000;-0.000000;0.000000}"+
+                                    " · ortak örneklerde geçmiş hata (aktarım / güncel) {2:0.000000} / {3:0.000000}",
+                                    100*recent.Share,recent.Estimate,recent.PriorError,recent.EstimateError);
+                            }
                         }
                     }else if(matched.Blend.HasValue&&matched.Blend.Value.Comparable){
                         var q=matched.Blend.Value;

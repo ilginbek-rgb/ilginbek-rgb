@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Eski ilişki tersine dönünce
+
+Önce aynı işitsel sinyalin baskın kalması, sonra diğerinin öne geçmesi stres artışını haber verdi. Bu değişimin ardından [yakın geçmişi hesaba katmak](research.tr.md#tekrarın-anlamı-değişince) 40 yapay denemenin tamamında hatayı düşürdü. İlişki ortadan kalktığında önceki hesap biraz daha başarılıydı. İki tahmin de Jako’nun kararlarından ayrı tutuluyor.
+
 ## 2 Ocak 2027 · Parmak yeniden kayınca
 
 Yük azalınca parmak yeniden kayabiliyor. Düşük ivmede [459 geç kaymanın](biology.tr.md#dal-hızlanmaya-devam-edince) hiçbirinde simülasyondaki sinir atımlarının gelişi değişmedi. Karşılaştırmayı ilk temastan başlatınca 512 temasın 435’inde fark gördük. Bu iki anı inişe müdahale etmeden ayrı inceleyebiliyoruz.

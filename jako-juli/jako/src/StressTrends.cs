@@ -10,6 +10,7 @@ namespace Tunek
             internal double Level,Common,Local,Combined,CommonWeight,LocalWeight;
             internal bool Comparable;
             internal double LevelError,CombinedError;
+            internal double OrderDeparture;
             internal RetentionForecast? Retention;
         }
         internal struct TrendReading {

@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the meaning of a repeat changes
+
+At first, a repeated auditory signal usually preceded a rise in simulated stress. Later, the other signal taking the lead predicted that rise. Across **40 new runs**, a short history of confirmed outcomes reduced the mean squared error in every run after this reversal. When the association simply vanished, the short history made the average error slightly worse.
+
+**[What changes with experience](src/StressTransferHistory.cs).** The two inputs are sound pattern and word novelty. A repeat means the same input was stronger twice. The [earlier interval comparison](src/StressOrderTransfer.cs) estimates how unexpected the repeat or switch is after allowing for the two peak strengths. We now keep this difference even when older outcomes cancel each other. We measure how it covaries with the error of the forecast that omitted the preceding input. Either sign can emerge. An exact interval estimate still takes precedence.
+
+The recent calculation retains 80% of its weight per eligible comparison. It needs both orders, variation and six effective examples. We add 0.25 to the sum of squared deviations to stabilize the slope. A second comparison retains 97% of its weight and learns how much to use the recent estimate from paired errors. Its penalty equals six times the previous mean squared error of the established forecast. These are engineering choices. The [panel](src/CareReading.cs) shows the recent weight and both past errors on the same examples. The forecast freezes at reading two, before the change from reading four to five. It never sets stress, attention or behaviour.
+
+**[Fresh synthetic sequences](tests/StressTransferHistoryStudy.cs).** We compared several ways to weight recent evidence before using new random streams for this table. Each condition had 40 runs of 384 initial and 192 subsequent encounters. The table covers all 7,680 later forecasts per row, retaining the previous estimate whenever the comparison lacked support. Errors are mean squares in units of 10⁻⁸. Gaps ranged from 8 to 32 seconds. In the first condition a rise followed a repeat with probability 0.8 and a switch with 0.2.
+
+| Later encounters | Earlier model | With recent evidence |
+|---|---:|---:|
+| Same relationship | 3.918 | 3.881 |
+| Relationship reversed | 5.467 | 4.727 |
+| Reversed and moved from even to odd gaps | 5.657 | 4.753 |
+| Relationship disappeared | 5.506 | 5.507 |
+| Opposite relationships below and above the 20 s boundary | 4.486 | 4.493 |
+| Unrelated outcomes throughout | 5.407 | 5.409 |
+
+On the first encounter with each odd gap alone, the reversed case still had high error, 7.451 versus 7.970 previously. With a stable relationship those 480 first encounters worsened from 3.782 to 3.801. [Independent reconstruction](tests/StressTransferHistoryChecks.cs) reproduced 442 recent estimates, including 428 paired comparisons, within 6 × 10⁻¹².
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the new examples. [Reversal learning in two other parrot species](https://pubmed.ncbi.nlm.nih.gov/29656091/) concerned colour choices. [African grey stress research](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured hormone metabolites. None of these studies establishes a link between repeated sounds and stress in a grey parrot.
+
 ## When the last stripe disappears
 
 In the [first comparison](#a-stripe-on-the-other-side), sliding four stripes by one pixel inside a fixed square cost 888 direct matches out of 4,096. Could the same colours still account for the difference? [FormOffsets](src/FormOffsets.cs) measures the contributions at the edges of the visible patch, including holes. It estimates the effect of shifting the colours up, down, left or right by at most one pixel. At a newly exposed edge the calculation keeps the visible edge colour. It never samples behind an occluder.

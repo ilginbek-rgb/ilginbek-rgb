@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn eine Wiederholung etwas anderes ankündigt
+
+Zunächst stieg der simulierte Stress meist nach einer Wiederholung. Später kündigte ein Wechsel des stärkeren Hörsignals den Anstieg an. In **allen 40 neuen Durchläufen** verringerte die kurze Erinnerung an bestätigte Ergebnisse den mittleren quadratischen Fehler nach dieser Umkehr. Verschwand der Zusammenhang einfach, stieg der Fehler im Mittel leicht.
+
+**[Was sich durch Erfahrung ändert](src/StressTransferHistory.cs).** Die beiden Eingänge stehen für Klangmuster und Wortneuheit. Bei einer Wiederholung war zweimal derselbe Eingang stärker. Der [bisherige Vergleich der Zeitabstände](src/StressOrderTransfer.cs) schätzt anhand beider Signalstärken, wie unerwartet die Wiederholung oder der Wechsel ist. Diese Abweichung bleibt jetzt auch erhalten, wenn sich ältere Ergebnisse gegenseitig aufheben. Wir messen, wie sie mit dem Fehler der Vorhersage ohne das vorangehende Signal zusammenhängt. Beide Vorzeichen sind möglich. Eine Schätzung für den genauen Zeitabstand behält Vorrang.
+
+Die kurze Erinnerung behält pro geeignetem Vergleich 80 % des Gewichts. Sie braucht beide Reihenfolgen, Streuung und sechs effektive Beispiele. Zur Stabilisierung der Steigung addieren wir 0,25 zur Summe der quadrierten Abweichungen. Ein zweiter Vergleich behält 97 % des Gewichts und lernt aus paarweisen Fehlern, wie stark die jüngste Schätzung zählen soll. Der Strafterm beträgt das Sechsfache des bisherigen mittleren quadratischen Fehlers der etablierten Vorhersage. Das sind technische Festlegungen. Die [Anzeige](src/CareReading.cs) zeigt das Gewicht und beide bisherigen Fehler an denselben Beispielen. Beim zweiten Messwert steht die Vorhersage für die Änderung vom vierten zum fünften Wert fest. Sie steuert weder Stress noch Aufmerksamkeit oder Verhalten.
+
+**[Neue synthetische Folgen](tests/StressTransferHistoryStudy.cs).** Nach dem Vergleich mehrerer Gewichtungen nutzten wir neue Zufallsfolgen für die Tabelle. Je Bedingung gab es 40 Durchläufe mit 384 anfänglichen und 192 weiteren Begegnungen. Jede Zeile umfasst alle 7.680 späteren Vorhersagen. Bei unzureichender Grundlage blieb die bisherige Schätzung bestehen. Angegeben ist der mittlere quadratische Fehler in Einheiten von 10⁻⁸. Die Abstände lagen zwischen 8 und 32 Sekunden. Im ersten Fall folgte ein Anstieg mit Wahrscheinlichkeit 0,8 auf eine Wiederholung und mit 0,2 auf einen Wechsel.
+
+| Spätere Begegnungen | Bisher | Mit jüngeren Erfahrungen |
+|---|---:|---:|
+| Gleicher Zusammenhang | 3,918 | 3,881 |
+| Zusammenhang umgekehrt | 5,467 | 4,727 |
+| Umkehr und Wechsel von geraden zu ungeraden Abständen | 5,657 | 4,753 |
+| Zusammenhang verschwunden | 5,506 | 5,507 |
+| Gegensätzliche Zusammenhänge unter und ab 20 s | 4,486 | 4,493 |
+| Durchgehend unabhängige Ergebnisse | 5,407 | 5,409 |
+
+Bei der jeweils ersten Begegnung mit einem ungeraden Abstand blieb der Fehler nach der Umkehr mit 7,451 gegenüber bisher 7,970 hoch. Bei stabilem Zusammenhang verschlechterten sich diese 480 ersten Begegnungen von 3,782 auf 3,801. Eine [unabhängige Nachrechnung](tests/StressTransferHistoryChecks.cs) reproduzierte 442 Schätzungen einschließlich 428 paarweiser Vergleiche mit Abweichungen unter 6 × 10⁻¹².
+
+[Alex’ Übertragung relativer Größe](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die neuen Beispiele an. [Umkehrlernen bei zwei anderen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29656091/) betraf die Farbwahl. [Stressforschung an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) erfasste Hormonabbauprodukte. Keine dieser Arbeiten belegt einen Zusammenhang zwischen wiederholten Lauten und Stress bei Graupapageien.
+
 ## Wenn der letzte Streifen verschwindet
 
 Im [ersten Vergleich](#ein-streifen-auf-der-anderen-seite) gingen 888 von 4.096 direkten Treffern verloren, als die Streifen innerhalb eines Quadrats um ein Pixel verrutschten. Könnten dieselben Farben den Unterschied erklären? [FormOffsets](src/FormOffsets.cs) erfasst die Beiträge an den Rändern der sichtbaren Fläche, auch an Lücken. Die Rechnung verschiebt die Farben gedanklich um höchstens ein Pixel nach oben, unten, links oder rechts. An einer neu freiliegenden Stelle bleibt die sichtbare Randfarbe erhalten. Verdeckte Farben gehen nicht ein.

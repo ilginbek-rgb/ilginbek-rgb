@@ -14,6 +14,33 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tekrarın anlamı değişince
+
+Önce aynı işitsel sinyalin yeniden baskın olması çoğunlukla simülasyondaki stresin artışından önce geliyordu. Sonra artışı diğer sinyalin öne geçmesi haber verdi. Bu değişimden sonra son doğrulanmış sonuçları da hesaba katmak **40 yeni denemenin tamamında** ortalama karesel hatayı düşürdü. İlişki tersine dönmeden ortadan kalktığında ise hata ortalaması biraz yükseldi.
+
+**[Deneyimle ne değişiyor](src/StressTransferHistory.cs)**
+
+İki girdi, ses örüntüsü ve sözcük yeniliği. Tekrar, aynı girdinin iki kez üst üste daha güçlü olması demek. [Önceki süre karşılaştırması](src/StressOrderTransfer.cs) iki sinyalin tepe değerlerini hesaba katarak tekrarın veya değişimin ne kadar beklenmedik olduğunu tahmin ediyor. Eski sonuçlar birbirini götürse bile bu farkı artık koruyoruz. Farkın, önceki sinyali dışarıda bırakan tahminin hatasıyla birlikte nasıl değiştiğini ölçüyoruz. İlişki iki yönde de gelişebiliyor. Tam olarak aynı süreye ait yeterli veri varsa öncelik yine onda.
+
+Yakın geçmiş hesabı her uygun karşılaştırmada eski ağırlığın %80’ini koruyor. Tekrarın ve değişimin görülmesi, ölçümlerin farklılık göstermesi ve en az altı etkin örnek gerekiyor. Eğimi kararlı tutmak için sapmaların kareleri toplamına 0,25 ekliyoruz. İkinci hesap ağırlığın %97’sini koruyor ve eşleşen tahminlerin hatalarından yakın geçmişe ne kadar pay vereceğini öğreniyor. Düzenleme terimi, önceki tahminin geçmiş ortalama karesel hatasının altı katı. Bunlar mühendislik tercihleri. [Panel](src/CareReading.cs) bu payı ve aynı örneklerdeki iki geçmiş hatayı gösteriyor. Dördüncü ölçümden beşinciye değişimin tahmini ikinci ölçümde sabitleniyor. Bu tahmin stresi, dikkati veya davranışı yönetmiyor.
+
+**[Yeni yapay diziler](tests/StressTransferHistoryStudy.cs)**
+
+Birkaç ağırlıklandırma yöntemini karşılaştırdıktan sonra tablo için yeni rastgele diziler kullandık. Her koşulda 40 deneme yaptık. Her denemede 384 ilk karşılaşmayı 192 yeni karşılaşma izledi. Tablonun her satırında sonraki 7.680 tahminin tamamı var. Kanıt yetersizse eski tahmin korundu. Ortalama karesel hatalar 10⁻⁸ biriminde. Aralıklar 8 ile 32 saniye arasındaydı. İlk koşulda artış olasılığı tekrardan sonra 0,8, baskın sinyal değişince 0,2 idi.
+
+| Sonraki karşılaşmalar | Önceki hesap | Yakın geçmişle |
+|---|---:|---:|
+| İlişki aynı kaldı | 3,918 | 3,881 |
+| İlişki tersine döndü | 5,467 | 4,727 |
+| Hem yön değişti hem çift saniyelerden tek saniyelere geçildi | 5,657 | 4,753 |
+| İlişki ortadan kalktı | 5,506 | 5,507 |
+| İlişkinin yönü 20 saniye ve üzerindeki aralıklarda farklı | 4,486 | 4,493 |
+| Sonuçlar baştan beri bağımsızdı | 5,407 | 5,409 |
+
+Yalnızca her tek sayılı aralıkla ilk karşılaşmaya bakınca yön değişiminde hata 7,970’ten 7,451’e indi ve yüksek kaldı. İlişki sabitken aynı 480 ilk karşılaşmada hata 3,782’den 3,801’e çıktı. [Bağımsız hesap](tests/StressTransferHistoryChecks.cs) 428’i karşılaştırılabilir olan 442 tahmini 6 × 10⁻¹²’den küçük farkla yeniden üretti.
+
+[Alex’in göreli büyüklüğü yeni örneklere aktarması](https://pubmed.ncbi.nlm.nih.gov/1935007/) denemelere esin verdi. [Başka iki papağan türünde tersine öğrenme](https://pubmed.ncbi.nlm.nih.gov/29656091/) renk seçimiyle incelendi. [Afrika grisindeki stres araştırması](https://pubmed.ncbi.nlm.nih.gov/27672512/) hormonların parçalanma ürünlerini ölçtü. Bu çalışmaların hiçbiri Afrika grisinde tekrarlanan seslerle stres arasında bir bağ kurmuyor.
+
 ## Son çizgi kaybolunca
 
 [Önceki karşılaştırmada](#bir-çizgi-öbür-tarafa-geçince) çizgiler sabit bir karenin içinde bir piksel kayınca 4.096 doğrudan eşleşmenin 888’i kayboldu. Farkı aynı renklerin yer değiştirmesi açıklayabilir mi? [FormOffsets](src/FormOffsets.cs), boşlukların çevresi dahil, görünen yüzeyin kenarlarındaki renklerin ölçüme katkısını hesaplıyor. Renklerin yukarı, aşağı, sağa veya sola en fazla bir piksel kaymasının etkisini tahmin ediyor. Yeni açılan yerde görünen kenar rengini koruyor. Örtünün arkasından renk almıyor.
