@@ -28,7 +28,7 @@ namespace Tunek
         internal PlantarAfferents(bool coupleReference){coupled=coupleReference;}
         internal const double MembraneSeconds=.010;
         static readonly double Leak=1-Math.Exp(-Step/MembraneSeconds);
-        static readonly double Retain=Math.Exp(-Step/.012);
+        internal static readonly double Retain=Math.Exp(-Step/.012);
 
         // Voltage in threshold units. The last three bits of each axon
         // carry pending pulses. Delay and reset are measured in ms.
@@ -71,6 +71,10 @@ namespace Tunek
                 double weight=Advance(pulse,fraction);
                 activity=activity*left+(weight>0?1:0);
                 return weight;
+            }
+            internal double AdvanceWithRecovery(bool pulse,double remaining){
+                if(!(remaining>=0&&remaining<=1))throw new ArgumentOutOfRangeException("remaining");
+                return Advance(pulse,remaining);
             }
             double Advance(bool pulse,double remaining){
                 pending=(pending<<1)|(pulse?1:0);

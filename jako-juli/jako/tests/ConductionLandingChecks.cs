@@ -7,6 +7,9 @@ namespace Tunek
         // Only synthetic landing midpoints enter this replay. Hold each
         // depth until the next sample. Never extend a zero-tick interval.
         sealed class ConductionLanding {
+            readonly SensitivitySummary sensitivity=new SensitivitySummary();
+            readonly SensitivitySummary hold=new SensitivitySummary();
+            readonly SensitivitySummary prior=new SensitivitySummary();
             readonly double[][] samples=new double[401][];
             int start,stride,count,feet,timeOnly,more,less,same,any,common,spread;
             internal void Observe(double now,double[] depth){
@@ -19,6 +22,19 @@ namespace Tunek
             }
             internal void Add(PadOnset.Pair reference){
                 Foot(0,reference.Left);Foot(12,reference.Right);
+                // The last measured pose arrives exactly at the boundary.
+                // Match two continuations of 50 ms, holding either that
+                // pose or the preceding one to control for time alone.
+                int end=(count-1)*stride;
+                if(end!=400)throw new Exception("Different landing window");
+                foreach(var run in new[]{sensitivity,prior,hold}){
+                    int held=run==sensitivity?0:50;
+                    int latest=run==prior?count-2:count-1;
+                    var trial=new SensitivityTrial(end+held);
+                    for(int pad=0;pad<24;pad++)
+                        trial.Pad(pad/12,samples[0][pad],t=>samples[Math.Min(t/stride,latest)][pad],0);
+                    run.Add(trial);
+                }
                 count=0;
             }
             void Foot(int first,PadOnset.Onset record){
@@ -68,6 +84,10 @@ namespace Tunek
                 if(pulses>0)any++;
             }
             internal void Report(int period){
+                sensitivity.Report("İniş "+period+" ms",20);
+                hold.Report("Son duruş "+period+" ms",20);
+                prior.Report("Önceki duruş "+period+" ms",20);
+                sensitivity.LandingReference(period,prior,hold);
                 Console.WriteLine("    Transit feet {0} ms · eligible {1} original pulses on {2} feet · common {3} spread {4} fewer {5} more {6} timing {7} same {8}",
                     period,feet,any,common,spread,less,more,timeOnly,same);
                 bool expected=period==1?feet==40&&common==184&&spread==184&&timeOnly==11:

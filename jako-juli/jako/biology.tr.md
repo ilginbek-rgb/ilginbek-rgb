@@ -10,6 +10,38 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Üçüncü sinyalin gösterdiği fark
+
+İkinci sinyale daha zayıf yanıt gelmesinin en az iki açıklaması var. Sinir ucu daha az iletici madde salmış olabilir. Alıcı hücrenin duyarlılığı da henüz toparlanmamış olabilir. [Ayrı ayak modelinde](src/PadSensitivity.cs) artık üç sinir ucunun her birinde bu iki süreci ayrı izliyoruz. İletici maddenin enerji hesabına salınan miktar giriyor. [Aktarma hücresine](src/PadConduction.cs) ise duyarlılığa göre zayıflayan sinyal ulaşıyor.
+
+**İlk iki yanıt aynı.** Başlangıçta stok ve duyarlılık birer birim. Sinyal geldiğinde mevcut *r* payı salınıyor. Duyarlılık *s* ise aktarma hücresine *r × s* ulaşıyor. Stok 0,25 × *r*, duyarlılık 0,25 × *r × s* kadar azalıyor. İki açık da üstel olarak kapanıyor. Stok için 80 ms, duyarlılık için 20 ms toparlanma süresi seçtik ve bu iki sürenin yerini değiştirdik. Milisaniye cinsinden herhangi bir *d* aralığında ikinci yanıt iki durumda da (1 − 0,25 exp(−*d*/80)) × (1 − 0,25 exp(−*d*/20)) oluyor. Salınan miktar ise şimdiden farklı.
+
+**[Üçüncü sinyal](tests/PadSensitivityChecks.cs)** incelenen aralıklarda iki modeli ayırt ediyor. Aralar önce 10 sonra 50 ms olduğunda stok yavaş yenilenirse yanıt 0,7574, hızlı yenilenirse 0,7697 oldu. Araları ters çevirince değerler 0,5933 ve 0,5829’a dönüştü. 5 ile 100 ms arasındaki tam sayılardan oluşturulan 9.216 aralık çiftinde yavaş yenilenen stok 4.445 kez daha büyük, 4.771 kez daha küçük üçüncü yanıt verdi. Kayıp oranlarının eşitliği önemli. Duyarlılık katsayısını 0,125 veya 0,375 seçtiğimizde incelenen her aralıkta ikinci yanıtlar da ayrıştı.
+
+**[Hareketli dal](tests/SkinBalanceChecks.cs).** 200 yaklaşma çiftinde temas anını ve son bası derinliğini sabit tuttuk. Birinde temas hızı diğerinin beş katıydı. Üç sinir ucunun iletim süresi de 3 ms idi. İlk 50 ms sonunda yeni sinyal üretimini kestik ve kalan etkinliği 100 ms’ye kadar izledik. İlk iki sonuç sütununda aktarma hücresinin toplam atım sayısı, son sütunda ise 400 yaklaşmadan kaçında zamanlamanın farklı olduğu yer alıyor.
+
+| Birim yanıt başına duyarlılık kaybı | Stok yavaş yenilenirse | Stok hızlı yenilenirse | Sayı aynı, zamanlama farklı |
+|---|---:|---:|---:|
+| 0,125 | 999 | 1117 | 202 |
+| 0,250 | 910 | 924 | 55 |
+| 0,375 | 805 | 723 | 218 |
+
+**Enerji, ısı ve su.** Orta satırda temas hızı, 200 çiftin 157’sinde iki modelin enerji farkını değiştirdi. 361 yaklaşmada atım sayıları aynı kaldı ama salım maliyetleri farklıydı. Salınan birim başına 0,001 J/kg ve %75 yenileme verimi varsayımıyla hızlı stok yenilenmesi ortalama 1,995 mJ/kg ek enerji gerektirdi. Her varışa salım miktarından bağımsız sabit maliyet verdiğimizde fark 0,023 mJ/kg’a indi. Alıcıların toparlanmasına ayrıca bir maliyet eklemedik.
+
+100 ms sonunda hızlı yenilenen stokla modelde ortalama 1,642 mJ/kg daha fazla ısı ve 72,9 ng/kg daha fazla su kaldı. Gecikmiş buharlaşma tamamlandığında farklar +1,247 mJ/kg ve **−124,7 ng/kg** oldu. 273 yaklaşmada su farkının yönü değişti. Hesapta solunum için 40 ms zaman sabiti kullandık. Bu küçük sayısal farklardan su içme ihtiyacı çıkarılamaz.
+
+**[Yirmi iniş yolu](tests/ConductionLandingChecks.cs).** İki ayağı 400 ms izledik. Son duruş tam bu sürenin sonunda ölçülüyor. Bir hesapta yeni sinyal üretimini o anda durdurduk. İki ayrı hesapta ise bir önceki veya son duruşu 50 ms sabit tuttuk. Üçünde de yoldaki sinyaller için ayrıca 50 ms tanıdık. Tabloda 0,25 kayıp katsayısıyla stok yavaş / hızlı yenilendiğinde çıkan atım toplamları var.
+
+| Duruş ölçüm aralığı | Uzatmasız | Önceki duruşla | Son duruşla |
+|---|---:|---:|---:|
+| 1 ms | 101 / 105 | 101 / 105 | 101 / 105 |
+| 25 ms | 97 / 100 | 100 / 103 | 100 / 107 |
+| 100 ms | 0 / 0 | 0 / 0 | 203 / 203 |
+
+İki uzatma da aynı süreyi kapsıyor. En seyrek ölçümde son duruşa ani geçiş peş peşe sinyaller oluşturdu. Bu durumda iki toparlanma modelinin atım toplamları eşitti ama 20 yolun 12’sinde zamanlama farklıydı. İki uzatma da ölçümler arasında ayağın nasıl hareket ettiğini gösteremez.
+
+**Kanıt ve sınırlar.** [Civcivlerin işitme sistemindeki kayıtlar](https://pmc.ncbi.nlm.nih.gov/articles/PMC6579098/) sinapsın alıcı tarafında duyarlılık kaybı gösteriyor. [Sinir ucundaki ATP ölçümleri](https://pubmed.ncbi.nlm.nih.gov/24529383/) enerji kullanımıyla kesecik döngüsünü ilişkilendiriyor. [Sevda papağanları sallanan tüneklerde](https://pubmed.ncbi.nlm.nih.gov/40260591/), [iki Avustralya papağan türü](https://pubmed.ncbi.nlm.nih.gov/29440360/) ise tüm bedende ısı kaybı açısından incelendi. [Alex’in yeni örneklere aktarımı](https://pubmed.ncbi.nlm.nih.gov/1935007/) farklı geometrilerde karşılaştırma fikrine dayanak oldu. Bu çalışmalar Afrika grisinin ayağında kullandığımız katsayıları ölçmüyor. Hesap hareket, karar veya bakımı etkilemiyor.
+
 ## Tek ayakta üç sinyal
 
 Ayak hareketli dala dokunduğunda hangi sinyallerin sinir hücresine birlikte ulaştığı önemli mi? İki simülasyon grubunda **her milisaniyede** hücreye varan toplam atım sayısını ve sinapslardan salınan toplam miktarı aynı tuttuk. Yalnızca atımların grup içinde nasıl dağıldığı değişti.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The last pose
+
+At one reading every 100 milliseconds the relay cells stayed silent across our simulated landings. We let both feet stay in the preceding pose for 50 milliseconds. Still silent. Giving the final pose those same 50 milliseconds produced [203 relay pulses across 20 paths](biology.md#what-the-third-pulse-reveals). With readings every millisecond, changing the last pose left the counts unchanged.
+
+We also separated how much transmitter each nerve ending releases from how much reaches the relay as a signal. In 361 of 400 simulated approaches, pulse counts agreed while the release costs differed. The calculation runs separately from flight and cannot diagnose a jump on the desktop.
+
 ## 2 January 2027 · Two perfect predictions
 
 A sound predicted every time simulated stress and fatigue would change together. The previous direction and the pause did just as well without the sound. The panel now [checks them together](research.md#a-pause-can-change-what-the-past-predicts) before crediting a sensory cue.

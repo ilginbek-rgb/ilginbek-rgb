@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Son duruş
+
+Her 100 milisaniyede bir ölçtüğümüzde örnek inişlerde aktarma hücreleri sessiz kaldı. İki ayağın bir önceki duruşunu 50 milisaniye daha koruduk. Yine sessizlik. Son duruşu aynı süre koruduğumuzda [20 inişte toplam 203 atım](biology.tr.md#üçüncü-sinyalin-gösterdiği-fark) çıktı. Her milisaniyede bir ölçtüğümüzde son duruşu değiştirmek toplamları etkilemedi.
+
+Artık sinir ucunun saldığı maddeyle alıcı hücrede oluşan etkiyi ayrı hesaplıyoruz. 400 yapay yaklaşmanın 361’inde atım sayıları aynı kaldığı hâlde salım maliyetleri farklıydı. Bu hesap uçuş motorundan ayrı çalışıyor. Ekrandaki sıçramanın nedenini tek başına gösteremez.
+
 ## 2 Ocak 2027 · İki kusursuz tahmin
 
 Yapay bir dizide ses, stres ve yorgunluğun ne zaman aynı yönde değişeceğini her defasında doğru öngördü. Önceki yön ve bekleme süresi de sesi bilmeden aynısını başardı. Panel artık duyuma özgü bir katkı bildirmeden önce [bu iki bilgiyi birlikte değerlendiriyor](research.tr.md#bekleme-süresi-geçmişin-verdiği-ipucunu-değiştirebilir).

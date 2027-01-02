@@ -4,13 +4,16 @@ namespace Tunek
 {
     internal sealed partial class HeatWaterBalance
     {
-        // Use the ordinary two-reserve accounting. Only one pad has input.
-        internal static FootBalance TransitBill(PlantarAfferents.ReleaseWindow[] series,BodyFlux flux){
+        // The default trial has a single pad on one foot. A two-foot
+        // replay can vary the release price at fixed full-release cost.
+        internal static FootBalance TransitBill(PlantarAfferents.ReleaseWindow[] series,BodyFlux flux,
+            PlantarAfferents.ReleaseWindow[] right=null,double capacity=2,double scaled=.001){
+            if(right!=null&&right.Length!=series.Length)throw new ArgumentException("Foot clocks differ");
             flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
-            return AdvanceFootEvents(0,series.Length,null,flux,.5,4,.5,.001,.001,.0005,
-                new SensoryReserve(2,2,.75),0,null,new RespiratoryLag(.1875,40),.001,
-                (tick,side)=>side==0?series[tick-1]:default(PlantarAfferents.ReleaseWindow));
+            return AdvanceFootEvents(0,series.Length,null,flux,.5,4,.5,.001,.002-scaled,.0005,
+                new SensoryReserve(capacity,2,.75),0,null,new RespiratoryLag(.1875,40),scaled,
+                (tick,side)=>side==0?series[tick-1]:right==null?default(PlantarAfferents.ReleaseWindow):right[tick-1]);
         }
     }
 

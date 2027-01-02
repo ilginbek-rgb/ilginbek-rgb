@@ -10,6 +10,38 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was der dritte Impuls verrät
+
+Eine schwächere Antwort auf den zweiten Impuls kann mindestens zwei Gründe haben. Das Nervenende setzt weniger Botenstoff frei oder die empfangende Zelle ist noch weniger empfindlich. Im [isolierten Fußmodell](src/PadSensitivity.cs) erfassen wir beides für jedes der drei Nervenenden getrennt. Für die Kosten des Botenstoffs zählt die Freisetzung. Die [Schaltzelle](src/PadConduction.cs) empfängt das abgeschwächte Signal.
+
+**Zwei gleiche Antworten.** Vorrat und Empfindlichkeit beginnen bei eins. Ein Impuls setzt den verfügbaren Anteil *r* frei. Bei einer Empfindlichkeit *s* erhält die Schaltzelle *r × s*. Der Vorrat sinkt um 0,25 × *r*, die Empfindlichkeit um 0,25 × *r × s*. Beide Defizite klingen exponentiell ab. Wir gaben dem Vorrat eine Zeitkonstante von 80 ms und der Empfindlichkeit 20 ms, dann vertauschten wir die Zeiten. Bei jedem Abstand *d* in Millisekunden beträgt die zweite Antwort in beiden Fällen (1 − 0,25 exp(−*d*/80)) × (1 − 0,25 exp(−*d*/20)). Die freigesetzte Menge unterscheidet sich bereits.
+
+**[Der dritte Impuls](tests/PadSensitivityChecks.cs)** trennt beide Modelle im untersuchten Bereich. Bei Abständen von 10 und dann 50 ms ergab langsames Auffüllen eine Antwort von 0,7574 gegenüber 0,7697. In umgekehrter Reihenfolge waren es 0,5933 gegenüber 0,5829. Unter allen 9.216 Paaren ganzzahliger Abstände von 5 bis 100 ms ergab langsames Auffüllen 4.445 Mal eine stärkere und 4.771 Mal eine schwächere dritte Antwort. Die gleichen Verlustanteile sind entscheidend. Mit 0,125 oder 0,375 für die Empfindlichkeit unterschied sich schon die zweite Antwort bei jedem geprüften Abstand.
+
+**[Bewegter Ast](tests/SkinBalanceChecks.cs).** In 200 Anflugpaaren variierten wir die Geschwindigkeit bei Kontakt um den Faktor fünf. Kontaktzeit und endgültige Eindrücktiefe blieben gleich. Alle drei Leitungswege dauerten 3 ms. Nach 50 ms endeten neue Aussendungen. Wir verfolgten die restliche Aktivität bis 100 ms. Die ersten beiden Ergebnisspalten zählen die Impulse der Schaltzelle. Die letzte zählt Anflüge unter den 400 Beispielen.
+
+| Empfindlichkeitsverlust pro Antworteinheit | Langsames Auffüllen | Schnelles Auffüllen | Gleiche Zahl, andere Zeitpunkte |
+|---|---:|---:|---:|
+| 0,125 | 999 | 1117 | 202 |
+| 0,250 | 910 | 924 | 55 |
+| 0,375 | 805 | 723 | 218 |
+
+**Energie, Wärme und Wasser.** In der mittleren Zeile änderte das Tempo den Energieunterschied in 157 von 200 Paaren. Bei 361 Anflügen stimmten die Impulszahlen überein, während die Kosten der Freisetzung verschieden waren. Bei 0,001 J/kg pro freigesetzter Einheit und 75 % Wirkungsgrad brauchte das schnelle Auffüllen im Mittel 1,995 mJ/kg mehr. Bei einem festen Preis pro Ankunft sank der Unterschied auf 0,023 mJ/kg. Die Erholung der Rezeptoren selbst erhielt keinen eigenen Energiepreis.
+
+Nach 100 ms blieben beim schnellen Auffüllen im Mittel 1,642 mJ/kg mehr Wärme und 72,9 ng/kg mehr Wasser im Modell. Nach vollständiger Verdunstung des noch ausstehenden Anteils waren es +1,247 mJ/kg und **−124,7 ng/kg**. In 273 Anflügen wechselte die Wasserdifferenz das Vorzeichen. Die Rechnung setzt für die Atmung 40 ms Verzögerung als Zeitkonstante an. Aus diesen winzigen simulierten Differenzen lässt sich kein Trinkbedarf ableiten.
+
+**[Zwanzig simulierte Landungen](tests/ConductionLandingChecks.cs).** Wir verfolgten beide Füße über 400 ms. Die letzte Haltung trifft genau am Ende ein. Dort stoppten wir die Aussendung oder hielten die vorletzte oder letzte Haltung weitere 50 ms fest. In allen drei Fällen ließen wir anschließend noch 50 ms für ausstehende Signale. Die Zellen geben die Summen bei langsamem / schnellem Auffüllen für den Verlustanteil 0,25 an.
+
+| Abtastabstand | Stopp am Ende | Vorletzte Haltung | Letzte Haltung |
+|---|---:|---:|---:|
+| 1 ms | 101 / 105 | 101 / 105 | 101 / 105 |
+| 25 ms | 97 / 100 | 100 / 103 | 100 / 107 |
+| 100 ms | 0 / 0 | 0 / 0 | 203 / 203 |
+
+Beide Fortsetzungen dauerten gleich lang. Bei der gröbsten Abtastung löste der Sprung zur letzten Haltung eine Impulsfolge aus. Die Summen beider Modelle stimmten dabei überein. Auf 12 der 20 Wege unterschieden sich die Zeitpunkte. Wie sich der Fuß zwischen den Messungen bewegte, bleibt offen.
+
+**Belege und Grenzen.** [Messungen im Hörsystem von Küken](https://pmc.ncbi.nlm.nih.gov/articles/PMC6579098/) zeigen eine postsynaptische Desensibilisierung. [Präsynaptische ATP-Messungen](https://pubmed.ncbi.nlm.nih.gov/24529383/) verbinden den Energiebedarf mit dem Vesikelkreislauf. [Rosenköpfchen landeten auf schwingenden Stangen](https://pubmed.ncbi.nlm.nih.gov/40260591/). Daten zur Kühlung des gesamten Körpers stammen von [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/). [Alex’ Übertragung auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Vergleich verschiedener Geometrien an. Keine dieser Studien misst die Parameter am Fuß eines Graupapageis. Die Berechnung hat keinen Einfluss auf Bewegung, Entscheidungen oder Versorgung.
+
 ## Drei Signale an einem Fuß
 
 Ein Fuß berührt einen bewegten Ast. Spielt es eine Rolle, welche Impulse gemeinsam eine Nervenzelle erreichen? Über zwei Gruppen von Simulationen hinweg hielten wir **in jeder Millisekunde** die Zahl der ankommenden Impulse und die Summe der synaptischen Freisetzung gleich. Nur die Verteilung innerhalb der Gruppen änderte sich.

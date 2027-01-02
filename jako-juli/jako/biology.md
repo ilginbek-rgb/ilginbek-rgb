@@ -10,6 +10,38 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What the third pulse reveals
+
+A smaller response to a second impulse has at least two possible explanations. The nerve ending may release less transmitter. The receiving cell may still be less sensitive. In the [isolated foot model](src/PadSensitivity.cs) we can now track both separately at each of three endings. Only release enters the transmitter budget. The [relay](src/PadConduction.cs) receives the attenuated signal.
+
+**Matching the first two responses.** Start with full supply and sensitivity. An arrival releases the available fraction *r* and contributes *r × s* to the relay, where *s* is the remaining sensitivity. Supply falls by 0.25 × *r*, sensitivity by 0.25 × *r × s*. Both deficits recover exponentially. We gave supply an 80 ms recovery time and sensitivity 20 ms, then swapped the times. For any gap *d* in milliseconds the second response in both cases equals (1 − 0.25 exp(−*d*/80)) × (1 − 0.25 exp(−*d*/20)). The amount released already differs.
+
+**[A third arrival](tests/PadSensitivityChecks.cs)** separates the models on our test grid. With gaps of 10 then 50 ms, the slower supply gave a response of 0.7574 against 0.7697. Reversing the gaps gave 0.5933 against 0.5829. Across all 9,216 pairs of integer gaps from 5 to 100 ms, slower supply gave the larger third response 4,445 times and the smaller one 4,771 times. Equal loss fractions matter. Using 0.125 or 0.375 for sensitivity distinguished the models at the second arrival in every tested gap.
+
+**[Moving branch](tests/SkinBalanceChecks.cs).** In 200 pairs of approaches we varied speed fivefold at contact, keeping contact time and final depth fixed. Each ending took 3 ms to reach the relay. We stopped new emissions at 50 ms and followed the remaining activity to 100 ms. The first two result columns count relay pulses. The last counts approaches out of 400.
+
+| Sensitivity loss per unit response | Slow supply | Fast supply | Same count with different timing |
+|---|---:|---:|---:|
+| 0.125 | 999 | 1117 | 202 |
+| 0.250 | 910 | 924 | 55 |
+| 0.375 | 805 | 723 | 218 |
+
+**Energy, heat and water.** In the middle row, speed changed the energy difference in 157 of 200 pairs. In 361 approaches the relay counts matched but release costs differed. At 0.001 J/kg per unit released and 75% refill efficiency, faster supply required an extra 1.995 mJ/kg on average. Charging the same price for every arrival regardless of release reduced the gap to 0.023 mJ/kg. We assigned no cost to receptor recovery itself.
+
+At 100 ms, faster supply left 1.642 mJ/kg more stored heat and 72.9 ng/kg more water on average. Once delayed evaporation ended, those differences were +1.247 mJ/kg and **−124.7 ng/kg**. The water difference reversed sign in 273 approaches. The calculation uses a 40 ms respiratory lag. These tiny simulated differences cannot establish a need to drink.
+
+**[Twenty landing paths](tests/ConductionLandingChecks.cs).** We followed both feet for 400 ms. The final pose arrives at the boundary. We either stopped new emissions there or added 50 ms with the preceding or final pose held fixed. All three versions allowed another 50 ms for pending activity. Cells give slow / fast supply totals at 0.25 loss.
+
+| Pose sampling | Stop at the boundary | Hold preceding pose | Hold final pose |
+|---|---:|---:|---:|
+| 1 ms | 101 / 105 | 101 / 105 | 101 / 105 |
+| 25 ms | 97 / 100 | 100 / 103 | 100 / 107 |
+| 100 ms | 0 / 0 | 0 / 0 | 203 / 203 |
+
+The two continuations lasted equally long. At the coarsest sampling, the sudden jump to the last pose produced a burst. The two recovery models agreed on totals there, yet the timing differed on 12 of 20 paths. Neither continuation tells us how the foot actually moved between observations.
+
+**Evidence and limits.** [Chick auditory recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6579098/) show postsynaptic desensitization. [Presynaptic ATP measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) link energy use to vesicle cycling. [Lovebirds landed on swinging perches](https://pubmed.ncbi.nlm.nih.gov/40260591/), and [two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body cooling data. [Alex’s transfer to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the comparison across geometries. None measures these parameters in an African grey foot. The observer has no output to movement, decisions or care.
+
 ## Three signals at one foot
 
 A foot touches a moving branch. Does it matter which impulses reach a relay together? We kept the number of arrivals and the amount released at the synapses identical **at each millisecond across two sets of replays**. Only the grouping within each set changed.

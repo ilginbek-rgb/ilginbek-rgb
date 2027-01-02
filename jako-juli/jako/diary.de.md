@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die letzte Haltung
+
+Bei einer Messung alle 100 Millisekunden blieben die Schaltzellen bei den simulierten Landungen stumm. Wir hielten die vorletzte Haltung beider Füße 50 Millisekunden lang fest. Weiterhin Stille. Mit der letzten Haltung über dieselben 50 Millisekunden zählten wir [203 Impulse auf 20 Anflugwegen](biology.de.md#was-der-dritte-impuls-verrät). Bei Messungen im Millisekundentakt blieben die Zahlen beim Wechsel der letzten Haltung gleich.
+
+Wir trennen nun auch die freigesetzte Botenstoffmenge von der Wirkung auf die Schaltzelle. Bei 361 von 400 simulierten Anflügen stimmten die Impulszahlen überein, obwohl sich die Kosten der Freisetzung unterschieden. Die Rechnung läuft getrennt vom Flug und kann die Ursache eines Sprungs auf dem Bildschirm nicht bestimmen.
+
 ## 2. Januar 2027 · Zwei perfekte Prognosen
 
 Ein Ton sagte jedes Mal voraus, wann sich Stress und Müdigkeit in der Simulation gleichsinnig ändern würden. Die vorherige Richtung und die Pause schafften das zusammen auch ohne Ton. Die Anzeige [berücksichtigt nun beides gemeinsam](research.de.md#was-die-pause-über-die-letzte-messung-verrät), bevor sie einem Reiz einen eigenen Beitrag zuschreibt.
