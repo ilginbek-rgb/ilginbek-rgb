@@ -6,24 +6,31 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        static void BandQuadrature(bool driven=false){
+        static void BandQuadrature(bool driven=false,bool rollingPad=false){
+            int turns=0;
             int cases=0,mixed=0;
             double error=0,skin=0;
-            const int count=16384;
-            const double dt=1.0/count;
+            int count=rollingPad?65536:16384;
+            double dt=1.0/count;
             double charge=1-Math.Exp(-.1);
             var rng=new Random(38194);
             for(int i=0;i<96;i++){
                 double e=new[]{0,.25,1.0}[i%3];
                 double tangent=(i%2==0?1:-1)*(.04+.25*rng.NextDouble());
                 double rim=.3*(rng.NextDouble()-.5);
-                var m=new Impact(.26,-.1,1,e,.01025,tangent,.15,.4,.25,2,2,rim);
+                if(rollingPad)tangent=rim+Math.Sign(tangent)*(.02+.3*Math.Abs(tangent));
+                double spin=rollingPad?(i%4==0?-.16:.18)*Math.Sign(tangent-rim):0;
+                var m=new Impact(.26,-.1,1,e,.01025,tangent,.15,.4,.25,2,2,rim,rollingPad?1:0,spin);
                 double pitch=.00017+.001*rng.NextDouble(),width=i%7==0?0:pitch*.45;
                 double phase=rng.NextDouble();
                 var path=driven?new Impact.DrivenSlip(m,(i%2==0?1:-1)*(3+i%17)):null;
                 var bands=new Shear.Bands(m,40,pitch,width,phase,.7,driven:path);
                 double start=new[]{0,m.Normal.Compression,m.Stop??.005,m.Normal.Duration}[i%4]-.001*rng.NextDouble();
                 if(driven&&i%3!=0)start=path.End(Math.Max(0,path.Count-2))-.00025;
+                if(rollingPad&&m.FootprintTurn().HasValue){
+                    turns++;
+                    if(i%2==1)start=m.FootprintTurn().Value-.0005;
+                }
                 double x=.2*(rng.NextDouble()-.5);
                 var a=new ShearState{Skin=x};var b=a;
                 // Direct spatial sampling. No boundary search, segments
@@ -31,7 +38,8 @@ namespace Tunek
                 for(int j=0;j<count;j++){
                     double t=start+(j+.5)*dt*.001,u=0;
                     if(t>0&&t<m.Normal.Duration){
-                        double pos=driven?path.SlipAt(t):m.At(t).SlipM;
+                        var motion=m.At(t);
+                        double pos=driven?path.SlipAt(t):motion.SlipM-motion.PadTravelM;
                         double force=m.Normal.At(t).ForcePerKg;
                         double left=0,right=0;
                         for(int k=0;k<8;k++){
@@ -55,7 +63,9 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Bands numeric {0} mixed {1} strain {2:E6} drive {3:E6}",cases,mixed,skin,error);
-            if(driven)Check(cases==192&&mixed>0&&skin<1e-6&&error<1e-5,
+            if(rollingPad)Check(cases==192&&turns>=48&&mixed>0&&skin<1e-6&&error<1e-5,
+                "Parmak dönerken basınç yönleri doğrudan uzamsal örneklemeyle uyuşuyor");
+            else if(driven)Check(cases==192&&mixed>0&&skin<1e-6&&error<1e-5,
                 "İvmelenen dalda basınç farkının iki yönü doğrudan uzamsal örneklemeyle uyuşuyor");
             else Check(cases==192&&mixed==24&&skin<1e-6&&error<1e-5,
                 "İki bölgenin toplam yükü korunuyor. Şerit geçişleri doğrudan uzamsal örneklemeyle uyuşuyor");

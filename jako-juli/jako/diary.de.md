@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Kontaktfläche wandert weiter
+
+[Zwei abrollende Flächen](biology.de.md#wenn-die-zehe-ohne-gleiten-abrollt) können trotz gleichem Gleitverlauf verschiedene Stellen der Rinde berühren. Bei 12 von 128 simulierten Anflügen kehrte sich das Vorzeichen des weitergeleiteten Signals durchgehend um, wenn auch die Zehe rotierte. Flugsteuerung und laufende Sitzung blieben unverändert.
+
 ## 2. Januar 2027 · Zum ersten Mal zwanzig Sekunden Abstand
 
 [Ein neuer Abstand](research.de.md#ein-neuer-abstand) half in 65 von 96 künstlichen Folgen, wenn der zeitliche Zusammenhang bestehen blieb. Bei einer Umkehr erhöhte dieselbe Erinnerung den mittleren Fehler. Die Änderung betrifft die Auswertung des simulierten Stresswerts. Die laufende Sitzung blieb unberührt.

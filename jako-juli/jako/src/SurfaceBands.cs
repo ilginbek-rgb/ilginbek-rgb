@@ -25,6 +25,8 @@ namespace Tunek
                     double phase,double contrast,int samples=DefaultSamples,ObliqueContact.DrivenSlip driven=null){
                     if(m==null)throw new ArgumentNullException("m");
                     if(driven!=null&&driven.Contact!=m)throw new ArgumentException("Different impact","driven");
+                    if(driven!=null&&m.RollingPad)
+                        throw new NotSupportedException("Driven rolling pad needs its own footprint trajectory");
                     if(samples<1||samples>512)throw new ArgumentOutOfRangeException("samples");
                     Validate(scale,"scale");Validate(period,"period");Validate(width,"width");
                     Validate(phase,"phase");Validate(contrast,"contrast");
@@ -36,15 +38,24 @@ namespace Tunek
                     rise=m.Normal.Compression;end=m.Normal.Duration;
                     if(contrast==0||m.Normal.Peak==0||width==period)return;
 
-                    double last=m.Stop??end,travel=m.SlipAt(last);
-                    double cycles=(driven==null?Math.Abs(travel):driven.Distance)/period;
+                    double last=m.RollingPad?end:m.Stop??end;
+                    double travel=m.FootprintAt(last);
+                    double? reversal=m.FootprintTurn();
+                    double peak=reversal.HasValue?m.FootprintAt(reversal.Value):0;
+                    double distance=Math.Abs(peak)+Math.Abs(travel-peak);
+                    double cycles=(driven==null?distance:driven.Distance)/period;
                     // Bound work for this explicit edge enumeration. Never
                     // silently undersample an unresolved spatial pattern.
                     if(cycles>4096||cycles*samples>4096*DefaultSamples)
                         throw new ArgumentOutOfRangeException("period");
                     double amplitude=(m.Normal.Peak/scale)*contrast/samples;
                     if(driven==null){
-                        Run(0,last,end,0,travel,m.SlipAt,phase,period,width,samples,amplitude);
+                        double startTime=reversal??0;
+                        if(reversal.HasValue){
+                            Run(0,startTime,startTime,0,peak,m.FootprintAt,phase,period,width,samples,amplitude);
+                            phase+=peak/period;phase-=Math.Floor(phase);
+                        }
+                        Run(startTime,last,end,peak,travel-peak,m.FootprintAt,phase,period,width,samples,amplitude);
                         return;
                     }
                     // A reversal can cross a band twice even at zero net
@@ -63,7 +74,7 @@ namespace Tunek
                     }
                 }
                 void Run(double from,double last,double through,double origin,double travel,
-                    Func<double,double> slip,double phase,double period,double width,int samples,double amplitude){
+                    Func<double,double> position,double phase,double period,double width,int samples,double amplitude){
                     int direction=travel<0?-1:1;
                     double distance=Math.Abs(travel);
                     var edges=new List<Edge>();
@@ -85,19 +96,19 @@ namespace Tunek
                     edges.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
                     double previous=from;
                     for(int i=0;i<edges.Count;){
-                        // Slip is monotone through the last sliding instant.
+                        // Each piece follows a monotone path over the bark.
                         double x=edges[i].Distance,lo=previous,hi=last;
                         for(int j=0;j<52;j++){
                             double mid=lo+(hi-lo)*.5;
                             if(mid==lo||mid==hi)break;
-                            if(Math.Abs(slip(mid)-origin)<x)lo=mid;else hi=mid;
+                            if(Math.Abs(position(mid)-origin)<x)lo=mid;else hi=mid;
                         }
                         double crossing=lo+(hi-lo)*.5;
                         Append(previous,crossing,level*amplitude);
                         do{level+=edges[i++].Change;}while(i<edges.Count&&edges[i].Distance==x);
                         previous=crossing;
                     }
-                    // When sliding stops the last contrast persists while
+                    // When the patch stops the last contrast persists while
                     // loaded. The material does not return to its first band.
                     Append(previous,through,level*amplitude);
                 }

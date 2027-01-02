@@ -10,6 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn die Zehe ohne Gleiten abrollt
+
+Zwei Zehenballen hören **7,553 ms** nach dem Aufsetzen gleichzeitig auf zu gleiten. Die Mitte der Kontaktfläche A bleibt auf derselben Stelle der Rinde. Bei B überquert sie nach **9,267 ms** eine Strukturgrenze. Der Ballen rollt noch ab. Beide Kontakte verlieren gleich viel Energie durch Reibung.
+
+![Weg über die Rinde. A bleibt bei 614 µm. B erreicht 929 µm. Die Schattierung beginnt am Ende des Gleitens.](pad-roll.svg)
+
+[Das Beispiel](tests/RollingPadChecks.cs) verwendet 10 ms Kompression, eine Stoßzahl von 0,5, einen Reibungskoeffizienten von 0,4 sowie 0,25 m/s Annäherungsgeschwindigkeit und 0,125 m/s Tangentialgeschwindigkeit. Beide Körper haben dieselbe Masse und drehen sich anfangs nicht. Der Drehfaktor jeder Achse ist Masse × Radius² / Trägheitsmoment. Bei A sind die Faktoren für Ast und Zehe 2 und 0, die Zehenachse ist gesperrt. Bei B sind beide 1. [Gleitgeschwindigkeit und Scherkraft](src/ObliqueContact.cs) stimmen während des gesamten Kontakts überein.
+
+Der [Weg über die Rinde](src/RollingPad.cs) ist der Gleitweg abzüglich des von der Ballenoberfläche zurückgelegten Bogens, jeweils mit Vorzeichen. Die Kontaktfläche kann umkehren, während das Gleiten in derselben Richtung weitergeht. Die [Druckberechnung](src/SurfaceBands.cs) erfasst die Grenzübertritte auf beiden Teilstrecken. Eine unabhängige Integration von 512 Stößen ergab 121 Umkehrungen. Der größte Ortsfehler an den Messzeitpunkten lag unter 1,4 × 10⁻¹¹ m.
+
+**[Folgen für die Signalübertragung](tests/PadTurnStudy.cs)**
+
+Wir untersuchten erneut [128 Anflüge auf einen bewegten Ast](tests/ToeApproachChecks.cs). Bei gleichem Gleitverlauf lagen die Kontaktflächen beim Ablösen im Mittel **339 µm** entlang der Rinde auseinander. In 118 Fällen bewegte sich B nach dem Ende des Gleitens weiter über die Rinde.
+
+| Vergleich | Anderes Ergebnis der Signalweiterleitung | Entgegengesetzte Vorzeichen | Energiezufuhr für Signale | Gespeicherte Wärme | Wasserbilanz |
+|---|---:|---:|---:|---:|---:|
+| A und B bei gleichem Gleitverlauf | 34 | 12 | 1,898 | 1,186 | 118,6 |
+| Zehe freigegeben, Drehfaktor des Astes weiter 2 | 26 | 12 | 1,361 | 0,850 | 85,0 |
+| Beide Achsen frei, konstante und veränderliche Zehengeschwindigkeit vor dem Aufsetzen | 14 | 3 | 0,808 | 0,505 | 50,5 |
+
+Die Anzahlen erfordern Übereinstimmung bei acht Zeitversätzen und bei 64 sowie 256 Abtastpunkten je Kontaktfläche. Bei entgegengesetzten Vorzeichen muss die Richtung der Umkehr gleich bleiben. Gleichstände zählen dafür nicht. Die letzten drei Spalten zeigen die mittleren absoluten Differenzen aus 1.024 Paaren mit 256 Abtastpunkten in mJ/kg, mJ/kg und ng/kg. Sie umfassen Nervensignale, Auffüllen der Reserven und Verdunstung. Der getrennt berechnete Reibungsverlust sank in Zeile zwei im Mittel um 0,559 mJ/kg.
+
+[Versuche mit Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) stützen ein Reibungsmodell für Zehenballen. [Anatomie der Fußsohle bei Vögeln](https://pubmed.ncbi.nlm.nih.gov/33098345/), [Energie an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Kontext auf verschiedenen Ebenen. Die Drehfaktoren und Kosten beruhen auf Modellannahmen. Messungen an Graupapageien liegen ihnen nicht zugrunde. Die Rechnung verwendet eine feste Tangentialebene und Druckzonen unter der Ballenmitte. Sie verfolgt keine einzelnen Hautrezeptoren und kombiniert die freie Drehung der Zehe nicht mit einem angetriebenen Ast. Das getrennte Modell beeinflusst weder Flug noch Verhalten.
+
 ## Welcher Teil der Zehe zuerst aufsetzt
 
 Eine Zehe beginnt **0,5 mm** vor einem Ast mit 14 mm Radius. Der dem Holz anfangs nächste Punkt verfehlt es um 33,4 µm. Eine andere Stelle eines runden Zehenballens mit 2,5 mm Radius berührt es nach **9,785 ms**. Beide bewegen sich mit 78 mm/s entlang der anfänglichen Normalen nach innen und mit 300 mm/s seitwärts.

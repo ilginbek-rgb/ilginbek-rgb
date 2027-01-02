@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="366" viewBox="0 0 920 366" role="img" aria-labelledby="title detail">
+  <title id="title">Footprint travel across the bark in two contacts with equal slip</title>
+  <desc id="detail">Both surfaces stop sliding at 7.553 milliseconds. The pad with a locked axis ends at 614 micrometres. With rotation shared, the patch reaches 929 micrometres, crossing the 750 micrometre edge after sliding stops.</desc>
+  <rect width="920" height="366" rx="14" fill="#faf8f1"/>
+  <rect x="442.54" y="52" width="357.46" height="254" fill="#e1eee9"/>
+  <g stroke="#cdd5d2" fill="none">
+    <path d="M80 52H800M80 179H800M80 242.5H800M80 306H800"/>
+    <path d="M80 52V306H800" stroke="#667479" stroke-width="1.5"/>
+    <path d="M80 115.5H800" stroke="#986034" stroke-width="2" stroke-dasharray="7 6"/>
+    <path d="M442.54 37V306" stroke="#607471" stroke-dasharray="4 4"/>
+    <path d="M524.83 115.5V306" stroke="#077366" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="#283f46" font-family="Segoe UI, sans-serif" font-size="17">
+    <text x="44" y="29" text-anchor="middle">µm</text>
+    <text x="845" y="336" text-anchor="middle">ms</text>
+    <g text-anchor="end">
+      <text x="67" y="312">0</text>
+      <text x="67" y="248.5">250</text>
+      <text x="67" y="185">500</text>
+      <text x="67" y="121.5">750</text>
+      <text x="67" y="58">1000</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="80" y="336">0</text>
+      <text x="224" y="336">3</text>
+      <text x="368" y="336">6</text>
+      <text x="512" y="336">9</text>
+      <text x="656" y="336">12</text>
+      <text x="800" y="336">15</text>
+      <text x="442.54" y="27">7.553 ms</text>
+      <text x="524.83" y="278" fill="#005e56" stroke="#e1eee9" stroke-width="7" paint-order="stroke">9.267 ms</text>
+    </g>
+    <g fill="none" stroke-width="4" stroke-linecap="round">
+      <path d="M80.00 306.00 L92.00 298.07 L104.00 290.15 L116.00 282.28 L128.00 274.46 L140.00 266.72 L152.00 259.08 L164.00 251.55 L176.00 244.16 L188.00 236.93 L200.00 229.86 L212.00 222.99 L224.00 216.33 L236.00 209.89 L248.00 203.70 L260.00 197.76 L272.00 192.11 L284.00 186.75 L296.00 181.69 L308.00 176.96 L320.00 172.57 L332.00 168.53 L344.00 164.86 L356.00 161.56 L368.00 158.66 L380.00 156.16 L392.00 154.08 L404.00 152.42 L416.00 151.20 L428.00 150.42 L440.00 150.09 L442.54 150.08 L800.00 150.08" stroke="#80442d"/>
+      <path d="M80.00 306.00 L92.00 298.06 L104.00 290.14 L116.00 282.25 L128.00 274.41 L140.00 266.62 L152.00 258.90 L164.00 251.27 L176.00 243.75 L188.00 236.34 L200.00 229.05 L212.00 221.92 L224.00 214.93 L236.00 208.12 L248.00 201.49 L260.00 195.06 L272.00 188.83 L284.00 182.82 L296.00 177.05 L308.00 171.52 L320.00 166.24 L332.00 161.23 L344.00 156.49 L356.00 152.03 L368.00 147.87 L380.00 144.01 L392.00 140.47 L404.00 137.24 L416.00 134.33 L428.00 131.77 L440.00 129.54 L442.54 129.11 L800.00 70.00" stroke="#006d65" stroke-dasharray="11 6"/>
+    </g>
+    <circle cx="524.83" cy="115.5" r="6.5" fill="#006d65" stroke="#faf8f1" stroke-width="2"/>
+    <circle cx="800" cy="70.00" r="5" fill="#006d65"/>
+    <circle cx="800" cy="150.08" r="5" fill="#80442d"/>
+    <text x="815" y="156.08" fill="#80442d" font-weight="bold">A · 614</text>
+    <text x="815" y="76.00" fill="#006d65" font-weight="bold">B · 929</text>
+  </g>
+</svg>

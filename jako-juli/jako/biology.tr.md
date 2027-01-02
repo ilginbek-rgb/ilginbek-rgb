@@ -10,6 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmak kaymadan yuvarlandığında
+
+İki parmak yastığı da temastan **7,553 ms** sonra kaymayı bırakıyor. A’da temas izinin merkezi kabuğun aynı noktasında kalıyor. B’de parmak hâlâ yuvarlanıyor ve iz **9,267 ms** sonra bir doku sınırını geçiyor. İki temasta sürtünmeyle kaybedilen enerji aynı.
+
+![Kabuk üzerinde alınan yol. A 614 µm’de duruyor. B 929 µm’ye ulaşıyor. Gölgeli bölüm kaymanın bittiği anda başlıyor.](pad-roll.svg)
+
+[Örnekte](tests/RollingPadChecks.cs) sıkışma süresi 10 ms, geri sekme katsayısı 0,5, sürtünme katsayısı 0,4, yaklaşma hızı 0,25 m/s ve teğetsel hız 0,125 m/s. İki cismin kütlesi eşit. Başlangıçta ikisi de dönmüyor. Her eksen için dönüş katsayısı kütle × yarıçap² / eylemsizlik momenti olarak hesaplanıyor. A’da dalın katsayısı 2, parmağın ekseni kilitli ve katsayısı 0. B’de iki katsayı da 1. Böylece temas boyunca [kayma hızı ve kesme kuvveti](src/ObliqueContact.cs) aynı kalıyor.
+
+[Kabuk üzerindeki konumu](src/RollingPad.cs) bulmak için kayma mesafesinden parmak yüzeyinin dönüşle aldığı yay uzunluğunu çıkarıyoruz. İkisinin de yönünü hesaba katıyoruz. Kayma tek yönde sürerken iz geri dönebiliyor. [Basınç hesabı](src/SurfaceBands.cs) yolun iki kısmında geçilen sınırları ayrı ayrı sayıyor. Bağımsız bir hesapta 512 temasın 121’inde iz yön değiştirdi. Örneklenen anlardaki en büyük konum farkı 1,4 × 10⁻¹¹ metrenin altında kaldı.
+
+**[Sinyal iletiminde ne değişti](tests/PadTurnStudy.cs)**
+
+[Hareketli dala 128 yaklaşmayı](tests/ToeApproachChecks.cs) yeniden inceledik. Kayma geçmişi aynı olmasına rağmen temas kesildiğinde izler arasında kabuk boyunca ortalama **339 µm** vardı. 118 yaklaşmada kayma bittikten sonra B’nin izi ilerlemeyi sürdürdü.
+
+| Karşılaştırma | İletim sonucu değişti | İşaretler zıt | Sinyaller için enerji girdisi | Depolanan ısı | Net su |
+|---|---:|---:|---:|---:|---:|
+| A ve B, aynı kayma geçmişi | 34 | 12 | 1,898 | 1,186 | 118,6 |
+| Dalın katsayısı 2 kalırken parmak serbest bırakıldı | 26 | 12 | 1,361 | 0,850 | 85,0 |
+| İki eksen de serbestken temas öncesi sabit ve değişken parmak hızı | 14 | 3 | 0,808 | 0,505 | 50,5 |
+
+İlk iki sayı için sonuç sekiz farklı zaman kaymasında ve temas alanı başına hem 64 hem 256 örnekte tutarlı olmalı. Zıt işaret sayısında eşitlikler hariç tutuldu ve tersine dönüşün yönü her ölçümde aynı kaldı. Son üç sütun 256 örnekle hesaplanan 1.024 çiftin ortalama mutlak farklarını sırasıyla mJ/kg, mJ/kg ve ng/kg cinsinden gösteriyor. Bunlar sinir iletimi, depoların yenilenmesi ve buharlaşmayı kapsıyor. Ayrı hesaplanan mekanik sürtünme kaybı ikinci satırda ortalama 0,559 mJ/kg azaldı.
+
+[Pasifik papağancıklarıyla yapılan deneyler](https://elifesciences.org/articles/46415) parmak yastıkları için bir sürtünme modelini destekliyor. [Kuşlarda ayak tabanı anatomisi](https://pubmed.ncbi.nlm.nih.gov/33098345/), [sinapslarda enerji kullanımı](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ve [iki Avustralya papağanı türünde soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde bilgi sağlıyor. Dönüş katsayıları ve maliyetler model varsayımı. Bunları belirlerken Afrika grilerinden alınmış ölçümler kullanmadık. Hesap sabit bir teğet düzlem ve yastık merkezi altındaki basınç bölgelerini kullanıyor. Tek tek deri reseptörlerini izlemiyor. Parmağın serbest dönüşü ile dala dışarıdan uygulanan ivme birlikte incelenmedi. Bu ayrı model uçuşa ve davranışlara müdahale etmiyor.
+
 ## Parmağın hangi kısmı önce değiyor
 
 Bir ayak parmağı, yarıçapı 14 mm olan daldan **0,5 mm** uzakta. Başlangıçta dala en yakın nokta, yüzeyi 33,4 µm farkla ıskalıyor. Yarıçapı 2,5 mm olan yuvarlak parmak yastığının başka bir noktası ise **9,785 ms** sonra dala değiyor. İkisi de başlangıçtaki yüzeye dik yönde dala doğru 78 mm/sn, yana doğru 300 mm/sn hızla ilerliyor.

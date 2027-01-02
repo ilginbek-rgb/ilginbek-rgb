@@ -10,6 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the toe rolls without sliding
+
+Two pads stop sliding at the same instant, **7.553 ms** after touch. The centre of footprint A stays on the same part of the bark. Footprint B crosses a texture boundary at **9.267 ms**. Its pad is still rolling. Both contacts lose the same energy to friction.
+
+![Distance over the bark. A levels off at 614 µm. B continues to 929 µm. The shaded interval starts when sliding ends.](pad-roll.svg)
+
+[Reproduce the example](tests/RollingPadChecks.cs) with a 10 ms compression, restitution 0.5, friction coefficient 0.4, closing speed 0.25 m/s and tangential speed 0.125 m/s. The bodies start with equal masses and no spin. For each axis the rotation factor is mass × radius² / moment of inertia. In A the factors for wood and toe are 2 and 0, with the toe locked. In B both are 1. This keeps the [sliding speed and shear force](src/ObliqueContact.cs) identical throughout contact.
+
+The [position on the bark](src/RollingPad.cs) equals signed sliding distance minus the signed arc swept by the toe surface. It can reverse while sliding continues in one direction. The [pressure calculation](src/SurfaceBands.cs) counts crossings on both parts of the path. An independent integration of 512 impacts found 121 reversals. The largest position discrepancy at sampled times was below 1.4 × 10⁻¹¹ m.
+
+**[What changes downstream](tests/PadTurnStudy.cs)**
+
+We reused [128 approaches to a moving branch](tests/ToeApproachChecks.cs). With the same sliding history, the two footprints were on average **339 µm apart** along the bark at release. In 118 approaches B continued over the bark after sliding stopped.
+
+| Comparison | Different relay outcome | Opposite signs | Signalling input | Stored heat | Net water |
+|---|---:|---:|---:|---:|---:|
+| A versus B, same sliding history | 34 | 12 | 1.898 | 1.186 | 118.6 |
+| Free the toe while keeping the wood factor at 2 | 26 | 12 | 1.361 | 0.850 | 85.0 |
+| Both axes free, steady versus changing toe velocity before touch | 14 | 3 | 0.808 | 0.505 | 50.5 |
+
+The counts require agreement at eight clock offsets and both 64 and 256 samples per patch. Opposite signs exclude ties and must keep the same direction of reversal. The last three columns give mean absolute differences over 1,024 pairs at 256 samples, in mJ/kg, mJ/kg and ng/kg. They cover nerve signalling, replenishment and evaporation. Frictional loss is separate. In row two it fell by 0.559 mJ/kg on average.
+
+[Pacific parrotlet experiments](https://elifesciences.org/articles/46415) support a friction model for toe pads. [Avian plantar anatomy](https://pubmed.ncbi.nlm.nih.gov/33098345/), [synaptic energy](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context at different scales. No African grey measurements set these rotation factors or costs. The calculation uses a fixed tangent plane and pressure zones under the centre. It does not follow individual skin receptors or combine free toe rotation with a driven axle. This offline model has no effect on flight or behaviour.
+
 ## Which part of the toe arrives first
 
 A toe starts **0.5 mm** from a branch of radius 14 mm. The point initially nearest the wood misses by 33.4 µm. A different part of a circular pad of radius 2.5 mm makes contact after **9.785 ms**. Both follow the same translation, 78 mm/s inward along the initial normal and 300 mm/s sideways.

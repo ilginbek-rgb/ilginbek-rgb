@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Kayma bitti, iz ilerledi
+
+[İki yüzeyin kayma geçmişi](biology.tr.md#parmak-kaymadan-yuvarlandığında) aynı kalsa da ayağın altına farklı bir kabuk dokusu gelebiliyor. Parmağın da dönebildiği karşılaştırmada 128 yapay yaklaşmanın 12’sinde iletilen sinyalin işareti bütün ölçümlerde tersine döndü. Uçuş denetimine ve canlı oturuma dokunulmadı.
+
 ## 2 Ocak 2027 · İlk kez yirmi saniye arayla
 
 [İki uyarı arasındaki yeni süre](research.tr.md#daha-önce-ölçülmeyen-bir-aralık), zaman ilişkisinin sürdüğü 96 yapay dizinin 65’inde tahmini iyileştirdi. İlişki tersine dönünce aynı bellek ortalama hatayı artırdı. Yalnızca simülasyondaki stresin nasıl yorumlandığı değişti. Canlı oturuma dokunulmadı.

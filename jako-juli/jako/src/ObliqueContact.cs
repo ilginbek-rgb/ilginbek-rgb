@@ -14,27 +14,35 @@ namespace Tunek
             // force pulse, or remains nonzero through separation.
             internal readonly double? Stop;
             readonly double sign,speed,along,rail,share,other,friction,limit,rebound;
-            readonly double heat,latent,rim,turn;
+            readonly double heat,latent,rim,turn,pad,padTurn;
+            internal readonly bool RollingPad;
             // Amplitude of the carrier. Friction can cut the wave off
             // before maximum compression, so this need not be attained.
             internal double ShearAmplitude {get{return sign*friction*Normal.Peak;}}
 
             // tangent is body speed relative to the centre. rimSpeed
             // is surface speed relative to that same centre (R*omega).
-            // spinFactor = M*R^2/I, zero locks rotation as before.
+            // spinFactor = M*R^2/I for the wood. For the pad use m*r^2/I
+            // and speed -r*omega at its facing edge. Zero locks each axis.
             internal ObliqueContact(double closing,double normalSupport,double ratio,double restitution,
                 double compression,double tangent,double tangentSupport,double coefficient,
-                double heatFraction,double latentJPerMg,double spinFactor=0,double rimSpeed=0){
+                double heatFraction,double latentJPerMg,double spinFactor=0,double rimSpeed=0,
+                double padFactor=0,double padSpeed=0){
                 Validate(tangent,"tangent",true);Validate(tangentSupport,"tangentSupport",true);
                 Validate(coefficient,"coefficient");
                 Validate(spinFactor,"spinFactor");Validate(rimSpeed,"rimSpeed",true);
                 if(spinFactor==0&&rimSpeed!=0)throw new ArgumentOutOfRangeException("rimSpeed");
+                Validate(padFactor,"padFactor");Validate(padSpeed,"padSpeed",true);
+                if(padFactor==0&&padSpeed!=0)throw new ArgumentOutOfRangeException("padSpeed");
+                RollingPad=padFactor!=0;pad=padSpeed;
                 Normal=new YieldingContact(closing,normalSupport,ratio,restitution,compression,heatFraction,latentJPerMg);
-                double slip=Finite(tangent-rimSpeed).Value;
+                double slip=Finite((tangent-rimSpeed)+padSpeed).Value;
                 speed=Math.Abs(slip);sign=Math.Sign(slip);along=tangent;rail=tangentSupport;rim=rimSpeed;
-                // Unit impulse reduces slip by 1 + (1+spinFactor)/ratio.
-                // Split each speed reduction between foot, axle and rim.
-                double k=spinFactor/(1+ratio),gain=1+k;
+                // The same impulse slows the rolling pad and accelerates
+                // the wood. Divide by the normal inverse mass first.
+                double k=spinFactor/(1+ratio),p=padFactor*(ratio/(1+ratio));
+                double gain=Finite(1+k+p).Value;
+                padTurn=p/gain;
                 share=(ratio/(1+ratio))/gain;other=(1/(1+ratio))/gain;turn=k/gain;
                 heat=heatFraction;latent=latentJPerMg;friction=coefficient;
                 limit=Finite(coefficient*closing*gain).Value;
@@ -98,6 +106,9 @@ namespace Tunek
                 // SupportMps and SupportJ describe centre translation.
                 internal double RimMps,SurfaceMps,RimTravelM;
                 internal double BodyJ,SupportJ,SpinJ;
+                // BodyMps is the pad centre. PadMps is the velocity
+                // contribution of rotation at the contacting surface.
+                internal double PadMps,PadTravelM,PadSpinJ;
                 internal ClosingWork Loss;
             }
             internal Sample At(double seconds){
@@ -116,12 +127,17 @@ namespace Tunek
                 double travel,slip=Travel(sliding,out travel);
                 double rolling=sign*turn*(travel+removed*(loaded-sliding));
                 double surface=Finite((rail+recoil)+(rim+spin)).Value;
-                double body=turn==0?rail+(relative+recoil):stopped?surface:rail+(along-impulse);
+                double body=RollingPad?rail+(along-impulse):
+                    turn==0?rail+(relative+recoil):stopped?surface:rail+(along-impulse);
+                double unwind=sign*padTurn*removed;
                 // Work in the ground frame may have either sign.
                 // Relative dissipation is frame independent.
                 return new Sample{
                     SlipM=slip,
                     RimTravelM=Finite(rim*loaded+rolling).Value,
+                    PadMps=Finite(pad-unwind).Value,
+                    PadTravelM=Finite(pad*loaded-sign*padTurn*(travel+removed*(loaded-sliding))).Value,
+                    PadSpinJ=Finite(-impulse*(pad-.5*unwind)).Value,
                     RelativeMps=relative,
                     BodyMps=Finite(body).Value,
                     SupportMps=Finite(rail+recoil).Value,

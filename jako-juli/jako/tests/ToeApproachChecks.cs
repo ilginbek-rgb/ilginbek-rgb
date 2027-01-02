@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using Round=Tunek.HeatWaterBalance.RoundEntry;
+using Impact=Tunek.HeatWaterBalance.ObliqueContact;
 using Shear=Tunek.HeatWaterBalance.ShearTrace;
 
 namespace Tunek
@@ -126,7 +127,7 @@ namespace Tunek
         // moving branch. No feedback into the flight or the learned gain.
         struct ToeClockComparison {
             internal int Changes,Positive,Negative;
-            internal RimMasks Shape,Speed,Aligned;
+            internal RimMasks Shape,Speed,Aligned,Split,Free,TurningSpeed;
         }
         static ToeClockComparison[] ToeApproachStudy(int samples,ToeClockComparison[] prior){
             const int clocks=8,all=(1<<clocks)-1;
@@ -134,6 +135,7 @@ namespace Tunek
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
             var pair=new PhaseComparison();
             var pads=new PadStudy();
+            var rolling=new PadTurnStudy();
             int every=0,some=0,agree=0,reverse=0;
             double timing=0,closing=0,tangent=0,material=0;
             int consistent=0,common=0,stable=0;
@@ -166,20 +168,31 @@ namespace Tunek
                     material+=Math.Abs(second.MaterialM-first.MaterialM);
                     if((first.Tangent-rim)*(second.Tangent-rim)<0)reverse++;
                     double bounce=.25+.75*rng.NextDouble(),mu=.2+.4*rng.NextDouble(),phase=rng.NextDouble();
+                    var plain=first.Impact(1,bounce,.01025,mu,.25,2,2);
+                    var varying=second.Impact(1,bounce,.01025,mu,.25,2,2);
+                    var steadyLocked=steady.Impact(1,bounce,.01025,mu,.25,2,2);
+                    var locked=revised.Impact(1,bounce,.01025,mu,.25,2,2);
+                    var matched=revised.Impact(1,bounce,.01025,mu,.25,2,1,1);
+                    var free=revised.Impact(1,bounce,.01025,mu,.25,2,2,1);
+                    var steadyFree=steady.Impact(1,bounce,.01025,mu,.25,2,2,1);
+                    rolling.Geometry(locked,matched,free);
                     for(int h=0;h<clocks;h++){
                         // Shift the observation clock equally on both
                         // paths. Material phase is fixed at the forecast.
-                        Func<Round,double,RecontactReading> read=(hit,bark)=>{
+                        Func<Round,double,Impact,RecontactReading> sample=(hit,bark,impact)=>{
                             double at=1000*hit.Time+(h+.5)/clocks-.5;
-                            var impact=hit.Impact(1,bounce,.01025,mu,.25,2,2);
                             var load=new RecontactLoad(impact,at,phase+bark/pitch,samples:samples);
                             return RecontactRecord(null,load,96,at,history.Value,true);
                         };
-                        var x=read(first,first.MaterialM);var y=read(second,second.MaterialM);
-                        var z=read(steady,steady.MaterialM);var w=read(revised,revised.MaterialM);
+                        var x=sample(first,first.MaterialM,plain);
+                        var y=sample(second,second.MaterialM,varying);
+                        var z=sample(steady,steady.MaterialM,steadyLocked);
+                        var w=sample(revised,revised.MaterialM,locked);
+                        rolling.Read(1<<h,ref orders[k],power,w,sample(revised,revised.MaterialM,matched),
+                            sample(revised,revised.MaterialM,free),sample(steady,steady.MaterialM,steadyFree));
                         // Change only the starting texture to restore the
                         // point's patch of bark at the pad's contact time.
-                        var samePatch=read(revised,second.MaterialM);
+                        var samePatch=sample(revised,second.MaterialM,locked);
                         pads.Read(1<<h,ref orders[k],power,x,y,z,w,samePatch,pair);
                         if(x.Sign!=y.Sign)orders[k].Changes|=1<<h;
                         if(x.Sign*y.Sign<0){
@@ -193,13 +206,14 @@ namespace Tunek
                     if(o.Positive==all||o.Negative==all)consistent++;
                     if(prior==null)continue;
                     var old=prior[k];
-                    pads.Compare(old,o);
+                    pads.Compare(old,o);rolling.Compare(old,o);
                     if(o.Changes==old.Changes)agree++;
                     if((o.Changes&old.Changes)==all)common++;
                     if((o.Positive&old.Positive)==all||(o.Negative&old.Negative)==all)stable++;
                 }
             }
             pads.Summary(orders.Length,samples,prior!=null);
+            rolling.Summary(orders.Length,samples,prior!=null);
             Console.WriteLine("    Toe {0} grid 128 pairs mean absolute us {1:F6} mm/s {2:F6}/{3:F6} um {4:F6} reversals {5}",
                 samples,1e6*timing/128,1000*closing/128,1000*tangent/128,1e6*material/128,reverse);
             Console.WriteLine("    Toe {0} arrival {1} order {2} flip {3} any {4} all {5} grid match {6} costs {7} mJ/kg {8:F8} heat {9:F8} water ng/kg {10:F8}",

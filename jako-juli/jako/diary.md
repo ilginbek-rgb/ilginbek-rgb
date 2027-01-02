@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The patch keeps moving
+
+[Two rolling surfaces](biology.md#when-the-toe-rolls-without-sliding) can produce exactly the same sliding history yet leave different bark under the foot. In 12 of 128 simulated approaches the relay signal consistently reversed sign when the toe shared the rotation. The flight controller and live session were unchanged.
+
 ## 2 January 2027 · The first twenty seconds between alerts
 
 [An unfamiliar interval](research.md#a-gap-the-model-has-never-seen) carried useful information in 65 of 96 synthetic sequences where the timing relationship held. When it reversed, the same memory increased average error. Only the readout of simulated stress changed. The live session was untouched.

@@ -32,11 +32,12 @@ namespace Tunek
 
             internal readonly double Time,Closing,Tangent,NormalSupport,TangentSupport,Rim,RimTravel;
             internal readonly Vector Outward;
-            readonly double radius,angle;
+            readonly double radius,angle,padRadius;
             // Shift of the initial nearest material point to the contact
             // coordinate, modulo the circumference, in the positive tangent.
             internal readonly double MaterialM;
-            RoundEntry(double time,double radius,Vector start,Vector at,Vector toe,Vector support,RimMotion motion){
+            RoundEntry(double time,double radius,Vector start,Vector at,Vector toe,Vector support,RimMotion motion,double padRadius){
+                this.padRadius=padRadius;
                 Time=time;
                 RimTravel=motion.Travel(time,out Rim);
                 Outward=at/at.Length;
@@ -66,9 +67,14 @@ namespace Tunek
             }
 
             internal ObliqueContact Impact(double ratio,double restitution,double compression,double friction,
-                double heatFraction,double latentJPerMg,double spinFactor){
+                double heatFraction,double latentJPerMg,double spinFactor,double padFactor=0,double padRate=0){
+                // Positive angular rates turn both circles the same way.
+                // The velocities at their facing points have opposite signs.
+                Validate(padRate,"padRate",true);
+                if(padRadius==0&&(padFactor!=0||padRate!=0))throw new ArgumentException("Point has no axis");
+                if(padFactor==0&&padRate!=0)throw new ArgumentOutOfRangeException("padRate");
                 return new ObliqueContact(Closing,NormalSupport,ratio,restitution,compression,Tangent,
-                    TangentSupport,friction,heatFraction,latentJPerMg,spinFactor,Rim);
+                    TangentSupport,friction,heatFraction,latentJPerMg,spinFactor,Rim,padFactor,-padRate*padRadius);
             }
 
             // Scale each piece to one unit of time and one unit of radius.
@@ -171,8 +177,8 @@ namespace Tunek
                 }
                 // The offset is measured between centres. Inflate the
                 // crossing radius only. Bark travel and texture pitch
-                // still belong to the wood. The pad translates without
-                // spinning, so its contact point has the centre velocity.
+                // still belong to the wood. Pad rotation affects the
+                // surface velocity at impact but not the crossing.
                 double reach=Finite(radius+padRadius).Value;
                 var start=offset/reach;
                 double clock=0;
@@ -193,7 +199,7 @@ namespace Tunek
                     if(f.HasValue){
                         double dt=span*f.Value;
                         return new RoundEntry(clock+dt,radius,start,part.Point(f.Value),
-                            toe+foot*dt,centre+a*dt,motion);
+                            toe+foot*dt,centre+a*dt,motion,padRadius);
                     }
                     offset+=span*((toe-centre)-.5*span*relative);
                     toe+=foot*span;centre+=a*span;clock=end;
