@@ -45,6 +45,9 @@ namespace Tunek
             var store=new Store(dir);store.Save(b);
             var copy=Store.Read(store.FileName);
             var doc=XDocument.Load(store.FileName);
+            if(doc.Descendants("BackgroundTrust").Any()||doc.Descendants("SightBackground").Any()||
+               copy.Mind.Language.ReceptivePool.Solo.ContextComparison.Windows!=0)
+                throw new Exception("Session confidence leaked into saved model");
             var patterns=history(copy).Patterns;
             if(patterns.Updates!=2||!patterns.Weights.SequenceEqual(h.Patterns.Weights)||
                 !CareReading.PairedSightLine(pool).Contains("Olası örüntüler"))
@@ -263,6 +266,7 @@ namespace Tunek
             SightRecurrenceChecks();
             PatternTransferChecks();
             PolarityTransferChecks();
+            SightBackgroundChecks();
         }
 
         static void TripleMomentChecks(){

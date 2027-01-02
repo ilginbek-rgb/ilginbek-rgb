@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was sich auf ein anderes Wort übertragen lässt
+
+Bei Wort X passt ein visueller Detektor plötzlich nicht mehr zum vertrauten Muster. Wird damit auch seine nächste Meldung bei Wort Y schwerer vorherzusagen? Der [frühere Vergleich](#wenn-ein-vertrauter-hinweis-nachlässt) betrachtete jedes Wort an jeder Position einzeln.
+
+Der [neue Beobachter](src/SightBackground.cs) vergleicht die bisherige Wortprognose mit sieben festen Häufigkeiten von 1/8 bis 7/8. Zur **gemeinsamen** Schätzung tragen alle geeigneten Wörter für denselben Detektor bei. Eine zweite Schätzung lernt **für jedes Wort und jede Position**, wie viel dieses gemeinsame Wissen hilft. Beide Prognosen stehen [vor dem visuellen Ergebnis fest](src/SoloVision.cs). Die [Anzeige](src/CareReading.cs) zeigt mittlere quadratische Fehler. Keine Prognose steuert Sprache oder Bewegung.
+
+**[Übertragungsversuch](tests/SightBackgroundChecks.cs).** In 48 künstlichen Reihen standen X und Y jeweils an beiden Positionen, stets neben einem neuen Begleitwort. Anfangs meldete der Detektor mit 5 % Ausnahmen das Gegenteil seines vorletzten Ergebnisses für dasselbe Wort an derselben Position. Bei den Begegnungen 161–224 kam nur X vor. Die Treffer waren unabhängig und hatten eine Wahrscheinlichkeit von 25 %. Dann kehrte Y allein zurück. Wir werteten alle 96 Rückkehrfälle pro Reihe aus. Kleinere Fehler sind besser.
+
+| Was geschah bei Y? | Bisher | Gleicher Filter getrennt | Gemeinsam | Je zur Hälfte | Erlerntes Gewicht |
+|---|---:|---:|---:|---:|---:|
+| 25 % wie X | 0,226888 | 0,225633 | 0,200702 | 0,209969 | 0,206943 |
+| Altes Muster | 0,058280 | 0,058818 | 0,061008 | 0,059260 | 0,059263 |
+| 75 % | 0,228434 | 0,226989 | 0,219733 | 0,222620 | 0,222496 |
+
+Bei der ersten Rückkehr von Y waren die Prognosen für alle drei möglichen Fortsetzungen in jeder Reihe identisch. Wechselte Y ebenfalls auf 25 %, sank der Fehler der ersten acht Rückkehrfälle durch die gemeinsame Schätzung von 0,327399 auf 0,229928. Behielt Y sein Muster, stieg er von 0,067818 auf 0,092475. Das für Wort und Position erlernte Gewicht senkte diesen Fehler auf 0,075808. **Ein Nachteil blieb.**
+
+In 48 weiteren Reihen wechselten die Ausgangsmuster, die Häufigkeit von 25 % oder 75 % und die Dauer der Abwesenheit von Y mit 24, 40 oder 80 Begegnungen. Bei gleicher neuer Häufigkeit war die gemeinsame Schätzung in allen 48 Reihen besser als die bisherige. Bei unverändertem Y war sie in 47 schlechter. Blieben beide Muster durchgehend stabil, stieg der Fehler im ersten Versuch in allen 48 Reihen.
+
+**Zeitvergleich.** Kamen beide Wörter durchgehend vor und wechselten bei Begegnung 161 auf 25 %, erreichte die gemeinsame Schätzung in den letzten 160 Fällen einen Fehler von 0,210192. Mit den nachträglich gemittelten Gewichten für dieselben Fälle waren es 0,196090. Dieser Vergleich nutzt zukünftige Informationen. Unter manchen Bedingungen hilft das Zusammenlegen. Ob der Zeitpunkt der Anpassung gut gewählt ist, bleibt offen.
+
+**Modellannahmen.** Nach jedem klaren Ergebnis erhalten die Kandidaten Gewicht entsprechend der Wahrscheinlichkeit, die sie dem Ergebnis gegeben hatten. Die gemeinsame Schätzung beginnt allein mit der Wortprognose. Nach jeder Aktualisierung geht 1/64 des Gewichts an eine Vorverteilung mit 7/8 für die Wortprognose, 1/16 für gleiche Chancen und je 1/96 für die übrigen Raten. Der lokale Vergleich beginnt gleichgewichtet und verwendet denselben Erneuerungsanteil. Die neuen Gewichte gelten für eine Kameraserie. Unklare Bilder zählen nicht. Verspätete Ergebnisse können die ursprüngliche Prognose bewerten, ohne jüngere Gewichte zu überschreiben.
+
+[Alex’ Übertragung auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/) und seine [Auswahl anhand kombinierter Merkmale](https://pubmed.ncbi.nlm.nih.gov/1395498/) gaben den Anstoß, den Kontext zu wechseln. Die Rechnung sagt ein simuliertes Detektorergebnis voraus. Sie belegt kein Wortverständnis.
+
 ## Was die Pause über die letzte Messung verrät
 
 In einer Simulation änderten sich Stress und Müdigkeit nach einem Ton in dieselbe Richtung, beim Anblick eines Gesichts in entgegengesetzte Richtungen. Der Sinnesreiz sagte jedes Ergebnis richtig voraus. Eine zweite Regel schaffte das ebenfalls. Nach einer kurzen Pause blieb das letzte Verhältnis erhalten, nach einer langen kehrte es sich um. Wer Pause und Vorgeschichte einzeln prüfte, übersah diesen Zusammenhang.

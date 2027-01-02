@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein Wort kehrt zurück
+
+Ein Wort blieb 64 Begegnungen lang aus. Inzwischen änderte sich das visuelle Muster bei einem zweiten Wort. Als das erste Wort zurückkehrte, nutzte der [neue Beobachter](research.de.md#was-sich-auf-ein-anderes-wort-übertragen-lässt) die Erfahrung mit dem anderen Wort, bevor das Ergebnis vorlag.
+
+Wechselten beide Wörter zur gleichen Häufigkeit, half die gemeinsame Schätzung in allen 48 Simulationen. Behielt das zurückkehrende Wort sein Muster, schadete sie in 47. Ein je Wort und Position erlerntes Gewicht verringerte diesen Nachteil. Die Anzeige vergleicht Fehler, ohne zu beeinflussen, was Jako sagt.
+
 ## 2. Januar 2027 · Die letzte Haltung
 
 Bei einer Messung alle 100 Millisekunden blieben die Schaltzellen bei den simulierten Landungen stumm. Wir hielten die vorletzte Haltung beider Füße 50 Millisekunden lang fest. Weiterhin Stille. Mit der letzten Haltung über dieselben 50 Millisekunden zählten wir [203 Impulse auf 20 Anflugwegen](biology.de.md#was-der-dritte-impuls-verrät). Bei Messungen im Millisekundentakt blieben die Zahlen beim Wechsel der letzten Haltung gleich.

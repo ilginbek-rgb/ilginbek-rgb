@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir sözcükten diğerine aktarım
+
+X sözcüğü duyulduğunda görüntüdeki tanıdık örüntü birden kaybolursa Y sözcüğünde ne görüleceğini kestirmek de zorlaşır mı? [Önceki karşılaştırma](#tanıdık-bir-ipucu-zayıfladığında) her sözcüğü ve sözcüğün ikili içindeki yerini ayrı ele alıyordu.
+
+[Yeni gözlemci](src/SightBackground.cs) önceki sözcük tahminini 1/8 ile 7/8 arasında yedi sabit görülme sıklığıyla karşılaştırıyor. Aynı görüntü sınıfı için uygun bütün sözcükler **ortak tahmine** katkıda bulunuyor. İkinci hesap, bu bilginin ne kadar işe yaradığını **her sözcük ve konum için** ayrıca öğreniyor. İki tahmin de [görüntü sonucu gelmeden kesinleşiyor](src/SoloVision.cs). [Panel](src/CareReading.cs) ortalama karesel hataları gösteriyor. İki tahmin de konuşma veya hareket seçmiyor.
+
+**[Aktarım sınaması](tests/SightBackgroundChecks.cs).** 48 yapay dizide X ve Y sözcükleri her iki konumda da yer aldı. Yanlarında her defasında yeni bir sözcük vardı. Başlangıçta görsel algılayıcı %5 istisnayla aynı sözcük ve konum için iki karşılaşma önceki sonucun tersini verdi. 161–224. karşılaşmalarda yalnız X duyuldu ve görüntü sınıfı her defasında bağımsız olarak %25 olasılıkla belirdi. Ardından yalnız Y geri geldi. Her dizide 96 dönüşün tamamını değerlendirdik. Küçük hata daha iyi.
+
+| Y geri gelince ne oldu? | Önceki | Aynı hesap ayrı ayrı | Ortak | Öncekiyle ortak yarı yarıya | Öğrenilen ağırlık |
+|---|---:|---:|---:|---:|---:|
+| X gibi %25 | 0,226888 | 0,225633 | 0,200702 | 0,209969 | 0,206943 |
+| Eski örüntü | 0,058280 | 0,058818 | 0,061008 | 0,059260 | 0,059263 |
+| %75 | 0,228434 | 0,226989 | 0,219733 | 0,222620 | 0,222496 |
+
+Y ilk kez geri geldiğinde her dizide üç olası gelecek için tahminler birebir aynıydı. Y de %25’e geçtiyse ortak hesap ilk sekiz dönüşte hatayı 0,327399’dan 0,229928’e indirdi. Y eski örüntüsünü koruduysa hata 0,067818’den 0,092475’e yükseldi. Sözcüğe ve konuma özgü ağırlığı öğrenmek bu hatayı 0,075808’e indirdi. **Aktarımın bedeli tamamen ortadan kalkmadı.**
+
+48 yeni dizide başlangıç örüntülerini, %25 veya %75 olan yeni görülme olasılığını ve Y’nin duyulmadığı süreyi değiştirdik. Y, 24, 40 veya 80 karşılaşma boyunca yoktu. İki sözcükte yeni sıklık aynı olduğunda ortak hesap 48 dizinin tamamında önceki tahminden daha iyi sonuç verdi. Y değişmediğinde 47 dizide daha kötüydü. İlk deneyde iki örüntü de baştan sona sabit kaldığında hata 48 dizinin tamamında arttı.
+
+**Zamanlama karşılaştırması.** İki sözcük de baştan sona duyulup 161. karşılaşmada %25’e geçtiğinde son 160 karşılaşmada ortak hesabın hatası 0,210192 oldu. Aynı karşılaşmalara sonradan ortalama ağırlıkları uyguladığımızda hata 0,196090’a indi. Bu ikinci hesap geleceğin bilgisini kullanıyor. Ortak öğrenmenin bazı koşullarda yararı var. Ağırlıkların doğru zamanda değiştiği henüz gösterilemedi.
+
+**Model varsayımları.** Her açık sonuçtan sonra adayların ağırlıkları o sonuca verdikleri olasılığa göre güncelleniyor. Ortak hesap yalnızca sözcük tahminiyle başlıyor. Her güncellemede ağırlığın 1/64’ü bir ön dağılıma dönüyor. Bu dağılımda sözcük tahmininin payı 7/8, eşit olasılığın payı 1/16, diğer sıklıkların her birinin payı 1/96. Sözcüğe özgü karşılaştırma eşit ağırlıklarla başlayıp aynı oranda yenileniyor. Yeni ağırlıklar tek bir kamera dizisi boyunca geçerli. Belirsiz görüntüler kanıt sayılmıyor. Geç gelen sonuç ilk tahmini puanlayabiliyor ve daha yeni ağırlıkları değiştiremiyor.
+
+[Alex’in yeni örneklere aktarımı](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [birleşik özelliklerle seçim yapması](https://pubmed.ncbi.nlm.nih.gov/1395498/) bağlam değişince hangi bilginin korunduğunu inceleme fikrini verdi. Bu hesap yapay bir görsel algılayıcının sonucunu öngörüyor. Jako’nun sözcüğü anladığını kanıtlamıyor.
+
 ## Bekleme süresi geçmişin verdiği ipucunu değiştirebilir
 
 Yapay bir örnekte sesin ardından stres ve yorgunluk aynı yönde, yüz görüntüsünün ardından ters yönlerde değişti. Duyum her sonucu doğru öngördü. Bir başka açıklama da bütün sonuçları doğru öngörüyordu. Kısa aradan sonra önceki ilişki korunuyor, uzun aradan sonra tersine dönüyordu. Süreyi ve geçmişi ayrı ayrı incelemek bu bağı gözden kaçırmıştı.

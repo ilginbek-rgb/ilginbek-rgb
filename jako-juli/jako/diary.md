@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A word returns
+
+One word disappeared for 64 encounters. During its absence the visual pattern around a second word changed. When the first word returned, the [new observer](research.md#what-carries-over-to-another-word) used evidence from the other word before it had seen the answer.
+
+Across 48 simulated runs, sharing helped every time both words changed to the same rate. When the returning word kept its pattern, sharing hurt in 47 runs. Learning how much to borrow for each word reduced that penalty. The panel compares errors without influencing what Jako says.
+
 ## 2 January 2027 · The last pose
 
 At one reading every 100 milliseconds the relay cells stayed silent across our simulated landings. We let both feet stay in the preceding pose for 50 milliseconds. Still silent. Giving the final pose those same 50 milliseconds produced [203 relay pulses across 20 paths](biology.md#what-the-third-pulse-reveals). With readings every millisecond, changing the last pose left the counts unchanged.

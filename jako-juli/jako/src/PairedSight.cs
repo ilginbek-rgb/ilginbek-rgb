@@ -24,9 +24,9 @@ namespace Tunek
         // the words, classes or order in the panel.
         internal struct Comparison {
             internal long Windows,Classes;
-            internal double Original,Adaptive,Mixed,Revised,Calibrated,Pattern,RateMix,Polarity,Damped;
+            internal double Original,Adaptive,Mixed,Revised,Calibrated,Pattern,RateMix,Polarity,Damped,Background,Scoped;
             internal void Add(int count,double original,double adaptive,double mixed=0,double revised=0,double calibrated=0,
-                double pattern=0,double rateMix=0,double polarity=0,double damped=0){
+                double pattern=0,double rateMix=0,double polarity=0,double damped=0,double background=0,double scoped=0){
                 if(count<=0)return;
                 Windows++;Classes+=count;
                 Original+=(original/count-Original)/Windows;
@@ -38,6 +38,8 @@ namespace Tunek
                 RateMix+=(rateMix/count-RateMix)/Windows;
                 Polarity+=(polarity/count-Polarity)/Windows;
                 Damped+=(damped/count-Damped)/Windows;
+                Background+=(background/count-Background)/Windows;
+                Scoped+=(scoped/count-Scoped)/Windows;
             }
         }
 

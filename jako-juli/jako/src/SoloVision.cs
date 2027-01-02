@@ -9,6 +9,7 @@ namespace Tunek
     // evidence. No phrase, partner ID or sensor data is saved.
     public sealed class SoloDirection
     {
+        internal SightBackground.Trust BackgroundTrust;
         [XmlAttribute] public long Count;
         public PairedSight Pairs;
         [XmlAttribute] public double Cross,Energy,PooledLoss,WordLoss,TransferLoss,CombinedLoss;
@@ -52,7 +53,7 @@ namespace Tunek
                 (a==null||a.Valid(First,hearings))&&(b==null||b.Valid(Second,hearings))&&
                 observed<=hits&&tested-observed<=available-hits;
         }
-        internal void Score(SoloVision.Trial trial,bool hit){
+        internal SoloDirection Score(SoloVision.Trial trial,bool hit){
             bool first=trial.First;
             var direction=first?First:Second;
             if(direction==null){
@@ -62,6 +63,7 @@ namespace Tunek
             direction.Score(trial.Pooled,trial.Word,trial.Transfer,trial.Combined,hit?1:0);
             if(direction.Pairs==null)direction.Pairs=new PairedSight();
             direction.Pairs.Score(trial.Pair,hit);
+            return direction;
         }
     }
 
@@ -78,6 +80,7 @@ namespace Tunek
         internal PairedSight.Comparison Comparison;
         internal PairedSight.Comparison SequenceComparison;
         internal PairedSight.Comparison ContextComparison;
+        SightBackground[] backgrounds;
         PairedDetection leading,trailing;
         [XmlElement("Object")] public List<SoloObject> Objects=new List<SoloObject>();
         // Never invent an isolated sighting to store a contrast. At the
@@ -172,14 +175,15 @@ namespace Tunek
             internal SoloVision Owner;
             internal int Cue;
             internal bool First;
-            internal double Pooled,Word,Transfer,Combined;
+            internal double Pooled,Word,Transfer,Combined,Background,Scoped;
             internal PairedSight.Trial Pair;
             internal PairedDetection Observation;
-            internal void Score(bool hit){
+            internal SoloDirection Score(bool hit){
                 // Two pending windows can both precede the very first
                 // score. Resolve the row once, without refitting either.
-                Owner.ForScore(Cue).Score(this,hit);
+                var direction=Owner.ForScore(Cue).Score(this,hit);
                 Observation.Complete(Cue,hit,Pair.Sequence);
+                return direction;
             }
         }
         // The hearing counts are available at decoding. Freeze both
@@ -223,11 +227,20 @@ namespace Tunek
                 var local=history==null?null:first?history.First:history.Second;
                 double combined=local==null?(pooled+word+transfer)/3:local.Combine(pooled,word,transfer);
                 if(w.SoloTrials==null)w.SoloTrials=new List<Trial>();
-                w.SoloTrials.Add(new Trial{Owner=single,Cue=total.Cue,First=first,Pooled=pooled,Word=word,
+                var trial=new Trial{Owner=single,Cue=total.Cue,First=first,Pooled=pooled,Word=word,
                     Transfer=transfer,Combined=combined,
                     Observation=current,Pair=PairedSight.Freeze(familiar.Receptive.Trials[0]+1,combined,local,
                         opposite,prior==null?null:prior.Result(total.Cue,w.Series),
-                        prior==null?null:prior.Result(total.Cue,w.Series,true))});
+                        prior==null?null:prior.Result(total.Cue,w.Series,true))};
+                var seq=trial.Pair.Sequence;
+                if(seq.HasValue&&seq.Value.Context.HasValue){
+                    double p=seq.Value.Context.Value.Polarity;
+                    var model=backgrounds==null?null:backgrounds[total.Cue-LanguageMemory.ObjectStart];
+                    trial.Background=model==null?p:model.Predict(p,w.Series,w.At);
+                    double share=local==null?.5:local.BackgroundTrust.Weight(w.Series,w.At);
+                    trial.Scoped=p+share*(trial.Background-p);
+                }
+                w.SoloTrials.Add(trial);
             }
         }
         internal static void Record(ReceptiveMemory pool,ReceptiveWindow w,double[] scene,HashSet<int> uncertain){
@@ -241,10 +254,11 @@ namespace Tunek
                 int count=0;double original=0,adaptive=0;
                 int comparable=0;double baseline=0,adjusted=0,mixed=0;
                 int triples=0;double previous=0,one=0,two=0,revised=0,calibrated=0,pattern=0,rateMix=0,polarity=0,damped=0;
+                double background=0,scoped=0;
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
                     if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
-                    t.Score(hit);
+                    var direction=t.Score(hit);
                     count++;
                     original+=PairedSight.Loss(t.Pair.Original,hit);
                     adaptive+=PairedSight.Loss(t.Pair.Adaptive,hit);
@@ -265,12 +279,16 @@ namespace Tunek
                             rateMix+=PairedSight.Loss(seq.Context.Value.RateMix,hit);
                             polarity+=PairedSight.Loss(seq.Context.Value.Polarity,hit);
                             damped+=PairedSight.Loss(seq.Context.Value.Damped,hit);
+                            background+=PairedSight.Loss(t.Background,hit);
+                            scoped+=PairedSight.Loss(t.Scoped,hit);
+                            direction.BackgroundTrust.Learn(seq.Context.Value.Polarity,t.Background,w.Series,w.At,hit);
+                            SightBackground.Record(ref pool.Solo.backgrounds,t.Cue,seq.Context.Value.Polarity,w.Series,w.At,hit);
                         }
                     }
                 }
                 pool.Solo.Comparison.Add(count,original,adaptive);
                 pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted,mixed);
-                pool.Solo.ContextComparison.Add(triples,previous,one,two,revised,calibrated,pattern,rateMix,polarity,damped);
+                pool.Solo.ContextComparison.Add(triples,previous,one,two,revised,calibrated,pattern,rateMix,polarity,damped,background,scoped);
                 w.SoloTrials=null;
             }
         }

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir sözcük geri dönüyor
+
+Bir sözcük 64 karşılaşma boyunca hiç duyulmadı. O sırada ikinci bir sözcükle birlikte görülen örüntü değişti. İlk sözcük geri geldiğinde [yeni gözlemci](research.tr.md#bir-sözcükten-diğerine-aktarım) sonucu görmeden önce diğer sözcükten edindiği bilgiyi kullandı.
+
+İki sözcükte de görülme sıklığı aynı değere geçtiğinde ortak tahmin 48 yapay dizinin hepsinde yarar sağladı. Geri gelen sözcük eski örüntüsünü koruduğunda 47 dizide hatayı artırdı. Her sözcük ve konum için bu bilgiye ne kadar ağırlık vereceğini öğrenmek hatayı azalttı. Panel, Jako’nun ne söyleyeceğine karışmadan tahminleri karşılaştırıyor.
+
 ## 2 Ocak 2027 · Son duruş
 
 Her 100 milisaniyede bir ölçtüğümüzde örnek inişlerde aktarma hücreleri sessiz kaldı. İki ayağın bir önceki duruşunu 50 milisaniye daha koruduk. Yine sessizlik. Son duruşu aynı süre koruduğumuzda [20 inişte toplam 203 atım](biology.tr.md#üçüncü-sinyalin-gösterdiği-fark) çıktı. Her milisaniyede bir ölçtüğümüzde son duruşu değiştirmek toplamları etkilemedi.

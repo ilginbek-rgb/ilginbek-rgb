@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What carries over to another word
+
+Suppose a visual detector stops following the familiar pattern for word X. Should its next result for word Y also be harder to predict? The [earlier comparison](#when-a-familiar-clue-fades) considered each word and position separately.
+
+The [new observer](src/SightBackground.cs) compares the original word forecast with seven fixed detection rates from 1/8 through 7/8. All eligible words for one detector contribute to the **shared** estimate. A second estimate learns how much to use that information **for each word and position**. Both predictions are [fixed before the visual outcome](src/SoloVision.cs). The [panel](src/CareReading.cs) reports mean squared errors. Neither estimate selects speech or movement.
+
+**[Transfer check](tests/SightBackgroundChecks.cs).** In 48 synthetic runs, X and Y each appeared in both positions, always beside a new companion. Initially, the detector usually gave the opposite of its result two encounters earlier for that word and position, with 5% exceptions. Only X appeared at encounters 161–224, with independent detections at 25%. Then only Y returned. We scored all 96 returns per run. Lower error is better.
+
+| What happened with Y? | Original | Same filter kept separate | Shared | Half original and half shared | Learned weight |
+|---|---:|---:|---:|---:|---:|
+| 25%, like X | 0.226888 | 0.225633 | 0.200702 | 0.209969 | 0.206943 |
+| Original pattern | 0.058280 | 0.058818 | 0.061008 | 0.059260 | 0.059263 |
+| 75% | 0.228434 | 0.226989 | 0.219733 | 0.222620 | 0.222496 |
+
+The forecasts for Y’s first return were identical across the three possible futures in every run. When Y also changed to 25%, sharing reduced error over the first eight returns from 0.327399 to 0.229928. When Y kept its original pattern, sharing raised error from 0.067818 to 0.092475. Learning a local weight reduced the latter error to 0.075808. **Transfer still had a cost.**
+
+In 48 further runs we varied the starting patterns, the new detection rate of 25% or 75% and the absence of Y over 24, 40 or 80 encounters. With a common new rate, sharing beat the original in all 48. When Y stayed unchanged, sharing did worse in 47. In the first experiment, when both patterns stayed stable throughout, sharing raised error in all 48 runs.
+
+**Timing control.** With both words present throughout and a change to 25% at encounter 161, the shared estimate scored 0.210192 over the final 160 encounters. Retrospectively applying its average weights across those same encounters scored 0.196090. That control uses future information. The results support pooling in some settings. They leave the timing of the adjustment open.
+
+**Model choices.** Each clear outcome weights candidates by the probability they gave it. The shared estimate starts with the word forecast alone. After each update 1/64 of the weight returns to a prior assigning 7/8 to the word forecast, 1/16 to equal odds and 1/96 to each other rate. The local comparison starts evenly and uses the same renewal fraction. These are engineering choices. The new weights stay in memory for one camera series. Uncertain detections contribute no evidence. Late results can score a frozen prediction without overwriting newer weights.
+
+[Alex’s transfer to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [selection by combined attributes](https://pubmed.ncbi.nlm.nih.gov/1395498/) motivated testing what information survives a change of context. This calculation predicts a simulated detector. It cannot establish that Jako understands a word.
+
 ## A pause can change what the past predicts
 
 In a synthetic example, stress and fatigue moved together after a sound and in opposite directions after a face appeared. The cue predicted every outcome. So did a second rule. After a short pause the previous relation held, after a long pause it flipped. Checking the pause and the previous relation separately missed this explanation.
