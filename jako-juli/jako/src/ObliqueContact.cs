@@ -80,6 +80,18 @@ namespace Tunek
                 return Finite(distance).Value;
             }
 
+            double Travel(double sliding,out double reduction){
+                reduction=RemovedTravel(sliding);
+                return Finite(sign*(speed*sliding-reduction)).Value;
+            }
+            // Locating a surface feature needs only relative displacement.
+            // Do not construct an energy or force sample at every trial time.
+            internal double SlipAt(double seconds){
+                Validate(seconds,"seconds");
+                double ignored;
+                return Normal.Peak==0?0:Travel(Math.Min(seconds,Stop??Normal.Duration),out ignored);
+            }
+
             internal struct Sample {
                 internal double SlipM,RelativeMps,BodyMps,SupportMps,ShearPerKg,ImpulsePerKg;
                 // RelativeMps and SlipM refer to the material surface.
@@ -101,14 +113,14 @@ namespace Tunek
                 // end at separation and neither includes free travel.
                 double loaded=Normal.Peak==0?0:Math.Min(seconds,Normal.Duration);
                 double sliding=Math.Min(loaded,end);
-                double travel=RemovedTravel(sliding);
+                double travel,slip=Travel(sliding,out travel);
                 double rolling=sign*turn*(travel+removed*(loaded-sliding));
                 double surface=Finite((rail+recoil)+(rim+spin)).Value;
                 double body=turn==0?rail+(relative+recoil):stopped?surface:rail+(along-impulse);
                 // Work in the ground frame may have either sign.
                 // Relative dissipation is frame independent.
                 return new Sample{
-                    SlipM=Finite(sign*(speed*sliding-travel)).Value,
+                    SlipM=slip,
                     RimTravelM=Finite(rim*loaded+rolling).Value,
                     RelativeMps=relative,
                     BodyMps=Finite(body).Value,

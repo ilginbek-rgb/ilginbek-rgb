@@ -3448,6 +3448,9 @@ namespace Tunek
             WaveRepeats();
             RollMechanics();
             RollStudy();
+            BandLimits();
+            BandQuadrature();
+            BandStudy();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

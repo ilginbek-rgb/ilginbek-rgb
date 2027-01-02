@@ -10,6 +10,20 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmağın altında ne değişiyor
+
+[Dönen tünek hesabında](#yüzey-döndüğünde) kayma mesafesi iki katına çıktığı hâlde 918 çiftin tamamında teğetsel kuvvet aynı kalmıştı. Parmağın iki bölgesindeki basınç farkı bu kez kaymayı ayırt etmeye yarayabilir mi?
+
+**[Yerel basınç sinyali](src/SurfaceBands.cs).** Yapay temasta iki bölge yüzeye dik yükü paylaşıyor. Birbirini izleyen şeritlerde toplam sabit kalırken yük dağılımı 80/20 ile 20/80 arasında değişiyor. Her milimetrede tekrarlanan desenin 0,25 mm uzunluğundaki bir bölümünde sekiz noktanın ortalamasını alıyoruz. Yüzey üzerindeki kayma mesafesinden her şerit geçişinin zamanını buluyoruz. Doku gerinimini ve zarın elektrik yükünü geçişten önce ve sonra ayrı hesaplıyoruz. Sinir modeli basınç farkını alıyor ve her milisaniyede eşikleri denetliyor. İki kanal gerinim farkının artış ve azalış hızlarına ayrı yanıt veriyor (kazanç 24, kuvvet ölçeği 40 N/kg). Kayma yönü aynı kalırken de sinyal işaret değiştirebiliyor.
+
+**[Zamanlamanın katkısı](tests/SurfaceBandStudy.cs).** Her çift için sekiz başlangıç konumu kullandık. Aynı konumdan başlayan 7.344 karşılaştırmanın 7.212’sinde iletilen sinyallerin dizisi değişti. Bunların **3.666’sında her iki kanaldaki darbe sayısı aynıydı**. İlk fark 1.346 karşılaştırmada kayma bitmeden, bunlar da dahil olmak üzere 3.906 karşılaştırmada temas kesilmeden ortaya çıktı. Bu sayılar tamamlanmış iki kaydın karşılaştırmasına dayanıyor. Tek bir inişte erken uyarı alındığını göstermiyor.
+
+Başlangıç konumlarını eşleştirince 918 çiftin 862’sinde denediğimiz her konumda farklı diziler çıktı. Konumları birbirinden bağımsız seçince 64 olası eşleşmenin hiçbirinde ortak dizi vermeyen **520 çift** kaldı. Ayrı bir kontrolde kayma mesafesiyle birlikte desen aralığını ve temas uzunluğunu da iki katına çıkardık. Çift başına bir konumda 918 sinir kaydı yeniden eşleşti. Devrede mutlak bir uzunluk ölçüsü yok.
+
+**Ek sinyalin maliyeti.** Kısa ve uzun kaymalarda [yenilenme modeline](#ayak-daldan-ayrıldıktan-sonra-gelen-sinyal) göre ortalama enerji girişi sırasıyla 5,426 ve 5,876 mJ/kg, depolanan ısı 3,391 ve 3,672 mJ/kg, su kaybı 339,1 ve 367,2 ng/kg oldu. Bu değerler yalnızca ek kanal çiftini kapsıyor. [192 sayısal kontrolde](tests/SurfaceBandChecks.cs) doğrudan uzamsal örnekleme ile hesaplanan ölçeklenmiş zar akımından en büyük mutlak sapma 0,00001’in altında kaldı.
+
+**Dayanak ve sınırlar.** [Pasifik papağancıklarının inişleri](https://pubmed.ncbi.nlm.nih.gov/31385573/) parmak yastığı ile tırnağı ayrı ele almamıza dayanak sağlıyor. [Rhesus maymunlarının parmak uçlarından alınan kayıtlar](https://pubmed.ncbi.nlm.nih.gov/24082087/) yüzey desenini ve tarama hızını sinyallerin zamanlamasıyla ilişkilendiriyor. Ölçeği değiştirme fikri [Alex’in büyüklük karşılaştırmasını yeni örneklere taşımasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. Desen, zaman sabitleri ve maliyetler model varsayımı. Afrika grisinin parmağından alınmış ölçülerle kalibrasyon yapılmadı. Hesap uçuş ve kararlardan bağımsız.
+
 ## Yüzey döndüğünde
 
 **Ayak ne kadar kaydı?** [918 yapay temas çiftinde](tests/RollingContactStudy.cs) kuvvet aynı kaldı. Ayağın ve eksenin son hızları iki koşulda da eşleşti. Yine de birinde ayak yüzey üzerinde **iki kat yol kaydı**. 250 milisaniye boyunca bütün duyu sinyalleri, sinapslardaki salımlar ve sonraki hücrelerin ilettiği darbeler aynıydı. Tek başına kuvveti daha hassas ölçmek bu çiftleri ayırt etmeye yetmezdi.

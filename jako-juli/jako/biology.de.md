@@ -10,6 +10,20 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was sich unter der Zehe ändert
+
+Beim [Vergleich mit drehbarer Stange](#wenn-sich-die-oberfläche-dreht) ergaben 918 Paare trotz doppeltem Gleitweg dieselbe Scherkraft. Verrät der Druck an zwei Stellen der Zehe mehr als die gesamte Kraft?
+
+**[Ein eigenes Drucksignal](src/SurfaceBands.cs).** In einem simulierten Kontakt teilen sich zwei Flächen die Normalkraft. Wechselnde Streifen verschieben den Anteil zwischen 80/20 und 20/80 bei gleicher Summe. Wir mitteln acht Punkte über 0,25 mm eines Musters, das sich jeden Millimeter wiederholt. Aus dem Gleitweg auf dem Material ergibt sich der Zeitpunkt jedes Übergangs. Wir integrieren Gewebedehnung und Membranladung auf beiden Seiten des Übergangs. Das Nervenmodell erhält die Druckdifferenz und prüft die Schwellen jede Millisekunde. Beide Kanäle reagieren auf entgegengesetzte Änderungen der Dehnungsdifferenz (Verstärkung 24, Kraftskala 40 N/kg). Ein Vorzeichenwechsel kann auch bei unveränderter Gleitrichtung auftreten.
+
+**[Was der Zeitpunkt verrät](tests/SurfaceBandStudy.cs).** Wir untersuchten acht Startpositionen pro Paar. Bei gleicher Startposition unterschieden sich die Impulsfolgen in 7.212 von 7.344 Vergleichen, darunter **3.666 mit gleicher Impulszahl in jedem Kanal**. Der erste Unterschied trat in 1.346 Vergleichen vor Ende des Gleitens auf und in 3.906 vor dem Ablösen, einschließlich dieser 1.346. Der Vergleich zweier vollständiger Aufzeichnungen belegt keine Vorwarnung bei einer einzelnen Landung.
+
+Bei gleicher Startposition unterschieden sich 862 von 918 Paaren an jeder untersuchten Stelle. Bei unabhängig gewählten Startpositionen blieben nur **520 Paare** ohne gemeinsame Impulsfolge über alle 64 Kombinationen. In einer Kontrolle verdoppelten wir mit dem Gleitweg den Streifenabstand und die Länge der Kontaktfläche. Bei einer Startposition pro Paar stimmten alle 918 neuronalen Aufzeichnungen wieder überein. Der Schaltung fehlt ein absoluter Längenmaßstab.
+
+**Kosten des zusätzlichen Signals.** Für den kürzeren und längeren Weg ergab das [Erholungsmodell](#ein-impuls-nach-dem-abheben) im Mittel 5,426 und 5,876 mJ/kg Energiezufuhr, 3,391 und 3,672 mJ/kg gespeicherte Wärme und 339,1 und 367,2 ng/kg Wasserverlust. Das gilt allein für dieses Kanalpaar. Bei [192 numerischen Prüfungen](tests/SurfaceBandChecks.cs) lag die größte absolute Abweichung vom direkten räumlichen Abtasten beim normierten Membranstrom unter 0,00001.
+
+**Befunde und Grenzen.** [Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) motivieren die Trennung von Ballen und Krallen. [Messungen an Fingerkuppen von Rhesusaffen](https://pubmed.ncbi.nlm.nih.gov/24082087/) verbinden Textur und Geschwindigkeit mit der zeitlichen Impulsfolge. [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die Kontrolle des Maßstabs an. Streifen, Zeitkonstanten und Kosten sind Modellannahmen. Eine Kalibrierung an Graupapageienzehen fehlt. Die Rechnung beeinflusst weder Flug noch Entscheidungen.
+
 ## Wenn sich die Oberfläche dreht
 
 **Wie weit rutschte der Fuß?** In [918 simulierten Kontaktpaaren](tests/RollingContactStudy.cs) passte zu denselben Kräften und Endgeschwindigkeiten von Fuß und Achse auch der **doppelte Rutschweg**. Über 250 ms stimmten alle sensorischen Impulse, synaptischen Freisetzungen und Impulse der nachgeschalteten Zellen überein. Auch ein empfindlicherer Kraftsensor allein könnte diese Paare nicht unterscheiden.

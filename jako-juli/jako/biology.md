@@ -10,6 +10,20 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What changes under the toe
+
+The [rolling perch comparison](#when-the-surface-turns) left 918 pairs with identical shear despite a twofold difference in sliding distance. Could pressure at different parts of a toe reveal what total force missed?
+
+**[A separate pressure signal](src/SurfaceBands.cs).** In a synthetic contact, two patches share the normal load. Alternating bands shift that split between 80/20 and 20/80 without changing the total. We average eight points over 0.25 mm of a pattern that repeats every millimetre. The model locates each crossing from the travel over the material and integrates tissue strain and membrane charge on both sides of the crossing. The nerve model receives the pressure difference. Its thresholds are checked every millisecond. The two channels respond to opposite rates of change of the modelled strain difference (gain 24, force scale 40 N/kg). A change of sign can occur without a change of sliding direction.
+
+**[What the timing adds](tests/SurfaceBandStudy.cs).** We tried eight starting positions per pair. Of 7,344 comparisons at matched positions, 7,212 had different relay sequences, including **3,666 with the same pulse counts in each channel**. The first difference came before sliding ended in 1,346 comparisons and before separation in 3,906 including those 1,346. These counts compare two completed records. They do not measure advance warning in a single landing.
+
+When both slides started at the same place in the pattern, 862 of 918 pairs differed at every tested position. Allowing different starting positions left just **520 pairs** with no shared sequence across all 64 combinations. In a separate control we doubled both band spacing and footprint length along with travel. At one offset per pair all 918 neural records matched again. The circuit has no absolute distance scale.
+
+**Cost of the extra signal.** For the shorter and longer slides respectively, the [recovery model](#a-pulse-after-the-foot-leaves) gave mean inputs of 5.426 and 5.876 mJ/kg, stored heat of 3.391 and 3.672 mJ/kg and water losses of 339.1 and 367.2 ng/kg. These cover this channel pair alone. Across [192 numerical checks](tests/SurfaceBandChecks.cs) the largest absolute difference from direct spatial sampling was below 0.00001 in normalized membrane drive.
+
+**Evidence and limits.** [Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/) motivate separating pad and claw contact. [Rhesus fingertip recordings](https://pubmed.ncbi.nlm.nih.gov/24082087/) link texture and scanning speed to spike timing. [Alex’s transfer of size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the scale control. The bands, timings and costs are model assumptions. We have no African grey toe calibration. The calculation runs separately from flight and actions.
+
 ## When the surface turns
 
 **How far did the foot slide?** In [918 pairs of simulated contacts](tests/RollingContactStudy.cs), the same force and the same final speeds of foot and axle were consistent with **twice the sliding distance**. Every simulated sensory spike, synaptic release and relay pulse matched over 250 ms. A more sensitive force sensor alone could not distinguish these pairs.

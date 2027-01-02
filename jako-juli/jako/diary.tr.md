@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Sayı aynı kaldı, zamanlama değişti
+
+[Parmağın altındaki iki bölge](biology.tr.md#parmağın-altında-ne-değişiyor) aynı yükü farklı oranlarda paylaştı. 3.666 yapay karşılaştırmada iki kanalda da darbe sayısı aynı kaldı ama zamanlama değişti. Kayma mesafesiyle birlikte desen aralığı ve temas uzunluğu da arttığında fark kayboldu. Bu sinyal Jako’nun davranışlarını etkilemiyor.
+
 ## 2 Ocak 2027 · İki kat mesafede aynı sinyal
 
 Yapay bir ayağın altındaki tüneğin dönmesine izin verdik. [918 karşılaştırmada](biology.tr.md#yüzey-döndüğünde) ayak ters yönde dönen yüzeyde iki kat uzağa kaydı. Duyu sinyallerinin sırası ve zamanlaması aynı kaldı. Teğetsel kuvveti kusursuz ölçsek bile kayma mesafesini tek başına bu bilgiden çıkaramıyoruz. Hesap Jako’nun uçuşundan bağımsız.

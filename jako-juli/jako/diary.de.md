@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Anzahl, andere Zeiten
+
+[Zwei Flächen unter der Zehe](biology.de.md#was-sich-unter-der-zehe-ändert) teilten dieselbe Last unterschiedlich auf. In 3.666 simulierten Vergleichen stimmte die Impulszahl in beiden Kanälen überein, doch die Zeitpunkte unterschieden sich. Als Muster und Kontaktfläche mit dem Gleitweg wuchsen, verschwand der Unterschied. Das zusätzliche Signal beeinflusst Jakos Verhalten nicht.
+
 ## 2. Januar 2027 · Dasselbe Signal auf doppeltem Weg
 
 Wir ließen eine Stange unter einem simulierten Fuß rotieren. In [918 Vergleichspaaren](biology.de.md#wenn-sich-die-oberfläche-dreht) glitt der Fuß auf der gegenläufigen Oberfläche doppelt so weit. Die gesamte sensorische Impulsfolge blieb gleich. Selbst eine perfekte Messung der Scherkraft allein ließe den Weg offen. Die Rechnung läuft getrennt von Jakos Flug.
