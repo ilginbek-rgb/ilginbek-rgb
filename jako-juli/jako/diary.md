@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The same signal over twice the distance
+
+We let a perch turn beneath a simulated foot. Across [918 matched pairs](biology.md#when-the-surface-turns) the foot slid twice as far on the counterrotating surface, yet the entire sensory pulse sequence stayed the same. Even perfect measurements of shear alone would leave the distance uncertain. The calculation runs separately from Jako’s flight.
+
 ## 2 January 2027 · Four surprises
 
 When a learned relationship reversed permanently, a [new comparison of recent and older experience](research.md#when-the-old-pattern-stops-working) roughly halved the error of the previous stress forecast. When it reversed for just four encounters, the new comparison helped in just 9 of 32 synthetic runs. The observer retains both histories and leaves Jako’s responses alone.

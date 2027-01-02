@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki kat mesafede aynı sinyal
+
+Yapay bir ayağın altındaki tüneğin dönmesine izin verdik. [918 karşılaştırmada](biology.tr.md#yüzey-döndüğünde) ayak ters yönde dönen yüzeyde iki kat uzağa kaydı. Duyu sinyallerinin sırası ve zamanlaması aynı kaldı. Teğetsel kuvveti kusursuz ölçsek bile kayma mesafesini tek başına bu bilgiden çıkaramıyoruz. Hesap Jako’nun uçuşundan bağımsız.
+
 ## 2 Ocak 2027 · Beklenmedik dört karşılaşma
 
 Öğrenilen bir ilişki kalıcı olarak tersine döndüğünde [yakın ve uzun geçmişi karşılaştırmak](research.tr.md#eski-örüntü-geçerliliğini-yitirince) önceki stres tahmininin hatasını yaklaşık yarıya indirdi. İlişki yalnızca dört karşılaşmada tersine döndüğünde ise yeni tahmin 32 yapay dizinin yalnızca 9’unda daha iyiydi. İki geçmiş de korunuyor. Jako’nun tepkilerine müdahale edilmiyor.

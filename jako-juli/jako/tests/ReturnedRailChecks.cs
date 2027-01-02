@@ -3446,6 +3446,8 @@ namespace Tunek
             WaveSpeed(true);
             WaveSpeed(false);
             WaveRepeats();
+            RollMechanics();
+            RollStudy();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

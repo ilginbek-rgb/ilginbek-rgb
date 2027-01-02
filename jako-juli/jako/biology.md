@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the surface turns
+
+**How far did the foot slide?** In [918 pairs of simulated contacts](tests/RollingContactStudy.cs), the same force and the same final speeds of foot and axle were consistent with **twice the sliding distance**. Every simulated sensory spike, synaptic release and relay pulse matched over 250 ms. A more sensitive force sensor alone could not distinguish these pairs.
+
+**[How the comparison works](src/ObliqueContact.cs).** In a fixed tangent plane the support can translate. Its surface can also turn about the axle. Sliding speed equals foot speed minus axle speed minus rim speed. In the first condition rotation was locked. In the second, a solid cylinder of equal mass to the body initially turned against the foot at 0.13 m/s. This doubled the initial sliding speed from 0.13 to 0.26 m/s and doubled the speed reduction per unit impulse. Shear ended at the same instant. Friction dissipated twice as much energy.
+
+**Starting without rotation.** We then let friction alone spin up the cylinder. Sliding reached zero by separation in 832 of 918 cases, up from 526 with rotation locked. Of 306 additional stops, two occurred exactly at separation. In 250 of the remaining 304, the force impulse changed but even the sensory endings emitted the same spikes. In 612 comparisons changing the approach after a shared forecast, nine relay sequences changed. Both changes in stop classification involved the separation boundary.
+
+| Mean per contact | Locked | Free from rest | Initially turning against foot |
+|---|---:|---:|---:|
+| Sliding distance (mm) | 1.098 | 0.747 | 2.196 |
+| Friction loss (mJ/kg) | 3.954 | 2.105 | 7.909 |
+| Neural energy input (mJ/kg) | 2.816 | 2.072 | 2.816 |
+| Heat retained from signalling (mJ/kg) | 1.760 | 1.295 | 1.760 |
+| Water lost from signalling (ng/kg) | 176.0 | 129.5 | 176.0 |
+
+The last three rows use the [previous recovery assumptions](#a-pulse-after-the-foot-leaves) after refill and delayed evaporation. Friction loss stays separate. [Independent integration](tests/RollingContactChecks.cs) checked 729 combinations of mass, inertia, friction, rebound and initial speeds. This calculation omits active grip and curvature and has no path to flight decisions.
+
+**Evidence.** [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the change of conditions. [Pacific parrotlet landings](https://pubmed.ncbi.nlm.nih.gov/31385573/) distinguish pad friction from claw action. [Human fingertips](https://pubmed.ncbi.nlm.nih.gov/33884951/) provide a comparison for local strain rates. Neither study measures this circuit in African greys. The rotating support and all costs are model assumptions.
+
 ## A pulse after the foot leaves
 
 In **162 of 918 synthetic contacts**, a relay fired in the direction opposite to the applied force. Every one of those pulses came at or after separation. The foot never reversed. The tissue relaxed as the tangential load fell. Reading the pulse as a command to correct a backward slide would misinterpret the signal.

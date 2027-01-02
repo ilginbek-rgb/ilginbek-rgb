@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn sich die Oberfläche dreht
+
+**Wie weit rutschte der Fuß?** In [918 simulierten Kontaktpaaren](tests/RollingContactStudy.cs) passte zu denselben Kräften und Endgeschwindigkeiten von Fuß und Achse auch der **doppelte Rutschweg**. Über 250 ms stimmten alle sensorischen Impulse, synaptischen Freisetzungen und Impulse der nachgeschalteten Zellen überein. Auch ein empfindlicherer Kraftsensor allein könnte diese Paare nicht unterscheiden.
+
+**[Versuchsaufbau](src/ObliqueContact.cs).** In einer festen Tangentialebene kann sich die Achse verschieben und die Oberfläche um sie drehen. Von der Fußgeschwindigkeit ziehen wir die Achsengeschwindigkeit und die Umfangsgeschwindigkeit ab. Zuerst war die Drehung gesperrt. Dann drehte sich ein Vollzylinder mit derselben Masse wie der Körper anfangs mit 0,13 m/s gegen den Fuß. Die anfängliche Gleitgeschwindigkeit stieg von 0,13 auf 0,26 m/s. Auch die Abnahme pro Kraftstoß verdoppelte sich. Die Scherkraft endete zum gleichen Zeitpunkt. Der Reibungsverlust verdoppelte sich.
+
+**Ohne anfängliche Drehung.** Wenn allein die Reibung den Zylinder in Drehung versetzte, endete das Gleiten spätestens beim Ablösen in 832 von 918 Fällen. Bei gesperrter Drehung waren es 526. Zwei der 306 zusätzlichen Stopps fielen genau auf die Ablösung. In 250 der übrigen 304 Fälle änderte sich der Kraftstoß, doch schon die Nervenendigungen sendeten identische Impulse. Bei 612 Änderungen des Anflugs nach gemeinsamer Vorhersage änderten sich neun Impulsfolgen der nachgeschalteten Zellen. Beide Wechsel der Stoppkategorie betrafen den Grenzfall beim Ablösen.
+
+| Mittelwert pro Kontakt | Drehung gesperrt | Frei aus der Ruhe | Anfangs gegenläufig |
+|---|---:|---:|---:|
+| Gleitweg (mm) | 1,098 | 0,747 | 2,196 |
+| Reibungsverlust (mJ/kg) | 3,954 | 2,105 | 7,909 |
+| Energiezufuhr für Signale (mJ/kg) | 2,816 | 2,072 | 2,816 |
+| Gespeicherte Wärme aus Signalen (mJ/kg) | 1,760 | 1,295 | 1,760 |
+| Wasserverlust durch Signale (ng/kg) | 176,0 | 129,5 | 176,0 |
+
+Die letzten drei Zeilen folgen den [bisherigen Annahmen](#ein-impuls-nach-dem-abheben) nach Auffüllen der Reserve und verzögerter Verdunstung. Reibungsverluste bleiben getrennt. Eine [unabhängige Integration](tests/RollingContactChecks.cs) prüfte 729 Kombinationen von Masse, Trägheit, Reibung, Rückprall und Anfangsgeschwindigkeiten. Aktives Greifen und Krümmung fehlen. Die Rechnung beeinflusst keine Flugentscheidung.
+
+**Befunde.** [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Wechsel der Bedingungen an. [Landungen von Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) zeigen unterschiedliche Beiträge von Zehenballen und Krallen. [Menschliche Fingerkuppen](https://pubmed.ncbi.nlm.nih.gov/33884951/) liefern Vergleichsdaten zu lokalen Dehnraten. Keine dieser Studien misst diese Schaltung bei Graupapageien. Die drehbare Unterlage und alle Kosten sind Modellannahmen.
+
 ## Ein Impuls nach dem Abheben
 
 Bei **162 von 918 simulierten Kontakten** feuerte eine Relaiszelle für die Gegenrichtung zur wirkenden Kraft. Jeder dieser Impulse kam frühestens beim Abheben. Der Fuß wechselte nie die Richtung. Das Gewebe entspannte sich mit nachlassender Scherkraft. Wer das Signal als Aufforderung versteht, ein Zurückrutschen zu korrigieren, würde es falsch deuten.

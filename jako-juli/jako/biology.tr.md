@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Yüzey döndüğünde
+
+**Ayak ne kadar kaydı?** [918 yapay temas çiftinde](tests/RollingContactStudy.cs) kuvvet aynı kaldı. Ayağın ve eksenin son hızları iki koşulda da eşleşti. Yine de birinde ayak yüzey üzerinde **iki kat yol kaydı**. 250 milisaniye boyunca bütün duyu sinyalleri, sinapslardaki salımlar ve sonraki hücrelerin ilettiği darbeler aynıydı. Tek başına kuvveti daha hassas ölçmek bu çiftleri ayırt etmeye yetmezdi.
+
+**[Hesap](src/ObliqueContact.cs).** Sabit bir teğet düzlemde dalın ekseni yer değiştirebilir, yüzeyi de eksenin çevresinde dönebilir. Kayma hızını bulmak için ayağın hızından eksenin hızını ve yüzeyin dönmeden gelen hızını çıkarıyoruz. İlk koşulda dönme kilitliydi. İkinci koşulda gövdeyle eşit kütleli dolu silindirin yüzeyi başlangıçta ayağa ters yönde 0,13 m/s hızla dönüyordu. İlk kayma hızı 0,13'ten 0,26 m/s'ye çıktı. Aynı itkinin hızda yarattığı azalma da iki katına çıktı. Teğetsel kuvvet aynı anda sona erdi. Sürtünmeyle kaybedilen enerji iki katına çıktı.
+
+**Başlangıçta dönme yokken** silindiri yalnız sürtünmenin döndürmesine izin verdik. En geç temasın kesildiği anda kayma 918 örneğin 832'sinde durmuştu. Dönme kilitliyken bu sayı 526'ydı. Ek 306 duruşun ikisi tam ayrılma anına denk geldi. Geri kalan 304 örneğin 250'sinde itki değiştiği hâlde duyu uçlarının ürettiği darbeler bile aynıydı. Ortak bir tahminden sonra yaklaşma hızının değiştiği 612 karşılaştırmada dokuz aktarım dizisi değişti. Kaymanın durup durmadığına ilişkin sonucun değiştiği iki örnek de tam ayrılma sınırındaydı.
+
+| Temas başına ortalama | Dönme kilitli | İlk dönüş hızı sıfır | Başlangıçta ters dönüş |
+|---|---:|---:|---:|
+| Kayma mesafesi (mm) | 1,098 | 0,747 | 2,196 |
+| Sürtünme kaybı (mJ/kg) | 3,954 | 2,105 | 7,909 |
+| Sinir iletimi için enerji girişi (mJ/kg) | 2,816 | 2,072 | 2,816 |
+| İletimden kalan ısı (mJ/kg) | 1,760 | 1,295 | 1,760 |
+| İletime bağlı su kaybı (ng/kg) | 176,0 | 129,5 | 176,0 |
+
+Son üç satırda [önceki varsayımlarla](#ayak-daldan-ayrıldıktan-sonra-gelen-sinyal) rezervin dolmasını ve gecikmeli buharlaşmayı hesaba kattık. Sürtünme kaybını ayrı tuttuk. Kütle, eylemsizlik, sürtünme, geri sekme ve ilk hızların 729 birleşimini [bağımsız bir hesapla](tests/RollingContactChecks.cs) denetledik. Bu hesap etkin kavramayı ve yüzey eğriliğini kapsamıyor. Uçuş kararlarını etkilemiyor.
+
+**Bilimsel dayanak.** Koşulları değiştirme fikri [Alex’in büyüklük karşılaştırmasını yeni örneklere taşımasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. [Pasifik papağancıklarının inişlerinde](https://pubmed.ncbi.nlm.nih.gov/31385573/) parmak yastığı ile tırnağın katkıları ayrılıyor. [İnsan parmak ucundaki ölçümler](https://pubmed.ncbi.nlm.nih.gov/33884951/) yerel gerinim hızları için karşılaştırma sağlıyor. Bu araştırmalar Afrika grisinde bu devreyi ölçmüyor. Dönen yüzey ve bütün maliyetler model varsayımı.
+
 ## Ayak daldan ayrıldıktan sonra gelen sinyal
 
 **918 yapay temasın 162’sinde** uygulanan kuvvetin ters yönüne duyarlı aktarım hücresi sinyal verdi. Bu atımların hepsi ayağın daldan ayrıldığı anda veya sonrasında geldi. Ayak hiç yön değiştirmedi. Teğetsel yük azalırken doku gevşedi. Bu sinyali geriye kaymayı düzeltme komutu olarak yorumlamak yanıltıcı olurdu.

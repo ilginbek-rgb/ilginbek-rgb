@@ -4,9 +4,9 @@ namespace Tunek
 {
     internal sealed partial class HeatWaterBalance
     {
-        // Offline oblique impact of two translating masses. Positive
-        // shear acts on the support. No rotation, active grip, anchored
-        // branch, rolling or external tangential impulse is assumed.
+        // Offline oblique impact in a fixed local tangent plane. The
+        // support centre translates freely. Optional rotation about the
+        // centre responds to shear only. No grip or external impulse.
         internal sealed class ObliqueContact
         {
             internal readonly YieldingContact Normal;
@@ -14,26 +14,34 @@ namespace Tunek
             // force pulse, or remains nonzero through separation.
             internal readonly double? Stop;
             readonly double sign,speed,along,rail,share,other,friction,limit,rebound;
-            readonly double heat,latent;
+            readonly double heat,latent,rim,turn;
             // Amplitude of the carrier. Friction can cut the wave off
             // before maximum compression, so this need not be attained.
             internal double ShearAmplitude {get{return sign*friction*Normal.Peak;}}
 
+            // tangent is body speed relative to the centre. rimSpeed
+            // is surface speed relative to that same centre (R*omega).
+            // spinFactor = M*R^2/I, zero locks rotation as before.
             internal ObliqueContact(double closing,double normalSupport,double ratio,double restitution,
                 double compression,double tangent,double tangentSupport,double coefficient,
-                double heatFraction,double latentJPerMg){
+                double heatFraction,double latentJPerMg,double spinFactor=0,double rimSpeed=0){
                 Validate(tangent,"tangent",true);Validate(tangentSupport,"tangentSupport",true);
                 Validate(coefficient,"coefficient");
+                Validate(spinFactor,"spinFactor");Validate(rimSpeed,"rimSpeed",true);
+                if(spinFactor==0&&rimSpeed!=0)throw new ArgumentOutOfRangeException("rimSpeed");
                 Normal=new YieldingContact(closing,normalSupport,ratio,restitution,compression,heatFraction,latentJPerMg);
-                speed=Math.Abs(tangent);sign=Math.Sign(tangent);along=tangent;rail=tangentSupport;
-                share=ratio/(1+ratio);other=1/(1+ratio);
+                double slip=Finite(tangent-rimSpeed).Value;
+                speed=Math.Abs(slip);sign=Math.Sign(slip);along=tangent;rail=tangentSupport;rim=rimSpeed;
+                // Unit impulse reduces slip by 1 + (1+spinFactor)/ratio.
+                // Split each speed reduction between foot, axle and rim.
+                double k=spinFactor/(1+ratio),gain=1+k;
+                share=(ratio/(1+ratio))/gain;other=(1/(1+ratio))/gain;turn=k/gain;
                 heat=heatFraction;latent=latentJPerMg;friction=coefficient;
-                limit=Finite(coefficient*closing).Value;
+                limit=Finite(coefficient*closing*gain).Value;
                 rebound=limit*restitution;
                 Finite(coefficient*Normal.Peak);
                 if(speed==0){Stop=0;return;}
-                // Integrating mu times the normal force gives the loss
-                // of relative speed, independent of the mass ratio.
+                // Cut shear off when foot and surface velocities match.
                 if(speed<=limit){
                     Stop=speed==limit?compression:compression*(4/Math.PI)*Math.Asin(Math.Sqrt(.5*(speed/limit)));
                 }else if(speed<=Finite(limit+rebound).Value&&rebound>0){
@@ -57,24 +65,27 @@ namespace Tunek
                 double u=x*x;
                 return u*(1.0/6-u*(1.0/120-u*(1.0/5040-u/362880)));
             }
-            // Integral of remaining tangential speed while loaded.
-            // Do not count subsequent free travel as sliding on wood.
-            double Distance(double t){
+            // Integral of Reduction up to the end of sliding. Integrate
+            // directly so a tiny first rim motion survives cancellation.
+            double RemovedTravel(double t){
                 double first=Math.Min(t,Normal.Compression);
                 double angle=(Math.PI/2)*(first/Normal.Compression);
-                double distance=first*(speed-limit*OneMinusSinc(angle));
+                double distance=first*(limit*OneMinusSinc(angle));
                 if(t>first){
                     double dt=t-first;
                     double phase=(Math.PI/2)*(dt/(Normal.Duration-first));
                     double s=Math.Sin(.5*phase);
-                    distance+=dt*((speed-limit)-rebound*(phase==0?0:2*s*s/phase));
+                    distance+=dt*(limit+rebound*(phase==0?0:2*s*s/phase));
                 }
-                return Finite(sign*distance).Value;
+                return Finite(distance).Value;
             }
 
             internal struct Sample {
                 internal double SlipM,RelativeMps,BodyMps,SupportMps,ShearPerKg,ImpulsePerKg;
-                internal double BodyJ,SupportJ;
+                // RelativeMps and SlipM refer to the material surface.
+                // SupportMps and SupportJ describe centre translation.
+                internal double RimMps,SurfaceMps,RimTravelM;
+                internal double BodyJ,SupportJ,SpinJ;
                 internal ClosingWork Loss;
             }
             internal Sample At(double seconds){
@@ -84,18 +95,31 @@ namespace Tunek
                 double removed=stopped?speed:Math.Min(speed,Reduction(end));
                 double impulse=sign*share*removed;
                 double recoil=sign*other*removed;
+                double spin=sign*turn*removed;
                 double relative=sign*(speed-removed);
+                // Rolling can continue after slip ceases. Both lengths
+                // end at separation and neither includes free travel.
+                double loaded=Normal.Peak==0?0:Math.Min(seconds,Normal.Duration);
+                double sliding=Math.Min(loaded,end);
+                double travel=RemovedTravel(sliding);
+                double rolling=sign*turn*(travel+removed*(loaded-sliding));
+                double surface=Finite((rail+recoil)+(rim+spin)).Value;
+                double body=turn==0?rail+(relative+recoil):stopped?surface:rail+(along-impulse);
                 // Work in the ground frame may have either sign.
                 // Relative dissipation is frame independent.
                 return new Sample{
-                    SlipM=Normal.Peak==0?0:Distance(end),
+                    SlipM=Finite(sign*(speed*sliding-travel)).Value,
+                    RimTravelM=Finite(rim*loaded+rolling).Value,
                     RelativeMps=relative,
-                    BodyMps=Finite(rail+(relative+recoil)).Value,
+                    BodyMps=Finite(body).Value,
                     SupportMps=Finite(rail+recoil).Value,
+                    RimMps=Finite(rim+spin).Value,
+                    SurfaceMps=surface,
                     ShearPerKg=stopped?0:sign*friction*Normal.At(end).ForcePerKg,
                     ImpulsePerKg=impulse,
                     BodyJ=Finite(-impulse*(rail+(along-.5*impulse))).Value,
                     SupportJ=Finite(impulse*(rail+.5*recoil)).Value,
+                    SpinJ=Finite(impulse*(rim+.5*spin)).Value,
                     Loss=ClosingWork.Partition(share*removed*(speed-.5*removed),heat,latent)
                 };
             }
