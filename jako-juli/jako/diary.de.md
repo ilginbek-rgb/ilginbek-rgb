@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Knapp am Ast vorbei
+
+[Der anfangs nächste Punkt](biology.de.md#welcher-teil-der-zehe-zuerst-aufsetzt) verfehlte den Ast um 33 µm. Ein anderer Teil des Ballens setzte auf. Bei 128 weiteren Anflügen sank die Zahl der beständigen Umkehrungen des sensorischen Signals von 15 auf eine, wenn das Rindenmuster beim Aufsetzen übereinstimmte. Die Rechnung blieb im getrennten Landemodell.
+
 ## 2. Januar 2027 · In beide Richtungen
 
 [Länger oder kürzer](research.de.md#länger-oder-kürzer) kann denselben Hinweis liefern. Bei acht künstlichen Tonfolgen senkte das Lernen aus dem Betrag der Änderung den Fehler für das nächste Spektrum von 0,667 auf 0,593. Ein getrennter Versuch mit umgekehrtem Zusammenhang zeigte, wie stark die alte Zuordnung die erste Vorhersage verfälschen konnte. Die laufende Sitzung blieb unberührt.

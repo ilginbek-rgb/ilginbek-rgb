@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The point that missed
+
+[The point nearest the branch](biology.md#which-part-of-the-toe-arrives-first) missed by 33 µm while another part of the pad made contact. In a separate set of 128 approaches, aligning the bark pattern at touch reduced consistent reversals of the sensory signal from 15 to one. The work stayed in the separate landing model.
+
 ## 2 January 2027 · In either direction
 
 [Longer or shorter](research.md#longer-or-shorter) can carry the same clue. In eight synthetic audio streams, learning from the size of the change reduced the next-spectrum error from 0.667 to 0.593. A separate reversal test showed how strongly an old association could mislead the first prediction. No live session was involved.

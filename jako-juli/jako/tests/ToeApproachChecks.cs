@@ -63,6 +63,7 @@ namespace Tunek
 
         static void ToeApproachGeometry(){
             ToeExcursion();
+            PadGeometryChecks();
             // Reconstruct free initial states from a given crossing.
             // Truncated powers independently integrate both schedules.
             // Over T the relative speed can change by at most 0.15 m/s,
@@ -90,6 +91,17 @@ namespace Tunek
                 var start=r*n-t*(toe-centre)+(.5*t*t-z*z)*a-(.5*t*t-p*p+q*q)*b;
                 var hit=Round.First(r,start,toe,centre,a,turn,T,rim,b,l,u);
                 if(hit==null||(hit.Outward-n).Length>1e-11)throw new Exception("Missed first touch");
+                // Translate the entire free path out along the prescribed
+                // final normal. Its projected clearance from the contact
+                // plane is unchanged. The starting polar angle can move.
+                double pad=.001+.0005*(i%6);
+                var from=start+pad*n;
+                var rounded=Round.First(r,from,toe,centre,a,turn,T,new Round.RimMotion(rim,0,0,0),b,l,u,pad);
+                if(rounded==null||(rounded.Outward-n).Length>1e-11||
+                    Math.Abs(rounded.Time-t)>1e-12||Math.Abs(rounded.Closing-speed)>1e-11||
+                    Math.Abs(rounded.Tangent-along)>1e-11||
+                    Math.Abs(rounded.MaterialM+r*Math.Asin(Vector.Multiply(from,j)/from.Length)+rim*t)>1e-12)
+                    throw new Exception("Inconsistent pad contact on accelerated path");
                 clock=Math.Max(clock,Math.Abs(hit.Time-t));
                 arc=Math.Max(arc,Math.Abs(hit.MaterialM+r*Math.Asin(Vector.Multiply(start,j)/start.Length)+rim*t));
                 foreach(double d in new[]{hit.Closing-speed,hit.Tangent-along,
@@ -114,12 +126,14 @@ namespace Tunek
         // moving branch. No feedback into the flight or the learned gain.
         struct ToeClockComparison {
             internal int Changes,Positive,Negative;
+            internal RimMasks Shape,Speed,Aligned;
         }
         static ToeClockComparison[] ToeApproachStudy(int samples,ToeClockComparison[] prior){
             const int clocks=8,all=(1<<clocks)-1;
             const double pitch=.00135,radius=64*pitch/(2*Math.PI),T=.010;
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
             var pair=new PhaseComparison();
+            var pads=new PadStudy();
             int every=0,some=0,agree=0,reverse=0;
             double timing=0,closing=0,tangent=0,material=0;
             int consistent=0,common=0,stable=0;
@@ -139,7 +153,13 @@ namespace Tunek
                     double rim=i%2==0?-.06:.06;
                     var first=Round.First(radius,start,toe,centre,a,.003,T,rim);
                     var second=Round.First(radius,start,toe,centre,a,.003,T,rim,b,T/4,3*T/4);
-                    if(first==null||second==null)throw new Exception("Unmatched path");
+                    const double pad=.0025;
+                    var mid=start+new Vector(pad,0);
+                    var drive=new Round.RimMotion(rim,0,0,0);
+                    var steady=Round.First(radius,mid,toe,centre,a,.003,T,drive,new Vector(),0,0,pad);
+                    var revised=Round.First(radius,mid,toe,centre,a,.003,T,drive,b,T/4,3*T/4,pad);
+                    if(first==null||second==null||steady==null||revised==null)throw new Exception("Unmatched path");
+                    pads.Geometry(second,revised);
                     timing+=Math.Abs(second.Time-first.Time);
                     closing+=Math.Abs(second.Closing-first.Closing);
                     tangent+=Math.Abs(second.Tangent-first.Tangent);
@@ -149,13 +169,18 @@ namespace Tunek
                     for(int h=0;h<clocks;h++){
                         // Shift the observation clock equally on both
                         // paths. Material phase is fixed at the forecast.
-                        Func<Round,RecontactReading> read=hit=>{
+                        Func<Round,double,RecontactReading> read=(hit,bark)=>{
                             double at=1000*hit.Time+(h+.5)/clocks-.5;
                             var impact=hit.Impact(1,bounce,.01025,mu,.25,2,2);
-                            var load=new RecontactLoad(impact,at,phase+hit.MaterialM/pitch,samples:samples);
+                            var load=new RecontactLoad(impact,at,phase+bark/pitch,samples:samples);
                             return RecontactRecord(null,load,96,at,history.Value,true);
                         };
-                        var x=read(first);var y=read(second);pair.Add(x,y,power);
+                        var x=read(first,first.MaterialM);var y=read(second,second.MaterialM);
+                        var z=read(steady,steady.MaterialM);var w=read(revised,revised.MaterialM);
+                        // Change only the starting texture to restore the
+                        // point's patch of bark at the pad's contact time.
+                        var samePatch=read(revised,second.MaterialM);
+                        pads.Read(1<<h,ref orders[k],power,x,y,z,w,samePatch,pair);
                         if(x.Sign!=y.Sign)orders[k].Changes|=1<<h;
                         if(x.Sign*y.Sign<0){
                             if(y.Sign>0)orders[k].Positive|=1<<h;
@@ -168,11 +193,13 @@ namespace Tunek
                     if(o.Positive==all||o.Negative==all)consistent++;
                     if(prior==null)continue;
                     var old=prior[k];
+                    pads.Compare(old,o);
                     if(o.Changes==old.Changes)agree++;
                     if((o.Changes&old.Changes)==all)common++;
                     if((o.Positive&old.Positive)==all||(o.Negative&old.Negative)==all)stable++;
                 }
             }
+            pads.Summary(orders.Length,samples,prior!=null);
             Console.WriteLine("    Toe {0} grid 128 pairs mean absolute us {1:F6} mm/s {2:F6}/{3:F6} um {4:F6} reversals {5}",
                 samples,1e6*timing/128,1000*closing/128,1000*tangent/128,1e6*material/128,reverse);
             Console.WriteLine("    Toe {0} arrival {1} order {2} flip {3} any {4} all {5} grid match {6} costs {7} mJ/kg {8:F8} heat {9:F8} water ng/kg {10:F8}",

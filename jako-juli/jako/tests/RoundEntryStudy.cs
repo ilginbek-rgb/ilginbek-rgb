@@ -19,7 +19,9 @@ namespace Tunek
             internal int Total,Arrivals,Orders,Flips,Stock,Input,Later;
             internal double Peak,Heat,Water,Paid;
             internal void Add(RecontactReading a,RecontactReading b,HeatWaterBalance.RefillPower law){
-                var x=PowerAccount(a.Low,a.High,law);var y=PowerAccount(b.Low,b.High,law);
+                Add(a,b,PowerAccount(a.Low,a.High,law),PowerAccount(b.Low,b.High,law));
+            }
+            internal double Add(RecontactReading a,RecontactReading b,Balance x,Balance y){
                 if(x.Signals.Emissions!=x.Signals.Arrivals||y.Signals.Emissions!=y.Signals.Arrivals)
                     throw new Exception("Unobserved arrival");
                 Total++;
@@ -38,6 +40,7 @@ namespace Tunek
                 if(!NearToe(stored,.625*extra)||!NearToe(change,-.0625*extra))
                     throw new Exception("Unbalanced cost of signalling");
                 Heat+=Math.Abs(stored);Water+=Math.Abs(change);Paid+=Math.Abs(extra);
+                return extra;
             }
             internal static double[] Cost(Balance x){
                 var due=HeatWaterBalance.OutstandingCost.From(x.LeftDebtJ,x.PendingBreathMg,

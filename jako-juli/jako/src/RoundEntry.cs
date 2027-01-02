@@ -6,7 +6,7 @@ namespace Tunek
 {
     internal sealed partial class HeatWaterBalance
     {
-        // Detached point toe and circular cross section, in metres and
+        // Detached point or circular pad and round branch, in metres and
         // seconds. Translation may accelerate until first contact. The
         // existing impact model takes over in the local tangent plane.
         internal sealed class RoundEntry {
@@ -160,7 +160,8 @@ namespace Tunek
             // velocity at that instant, even if a drive change lies ahead.
             internal static RoundEntry First(double radius,Vector offset,Vector toe,Vector centre,
                 Vector acceleration,double turn,double horizon,RimMotion motion,
-                Vector toeAcceleration,double toeFirst,double toeSecond){
+                Vector toeAcceleration,double toeFirst,double toeSecond,double padRadius=0){
+                Validate(padRadius,"padRadius");
                 Validate(radius,"radius");Validate(turn,"turn");Validate(horizon,"horizon");
                 Validate(toeFirst,"toeFirst");Validate(toeSecond,"toeSecond");
                 if(radius==0||horizon==0||turn>horizon||motion.SwitchAt>horizon||toeFirst>toeSecond||toeSecond>horizon)
@@ -168,7 +169,12 @@ namespace Tunek
                 foreach(var v in new[]{offset,toe,centre,acceleration,toeAcceleration}){
                     Validate(v.X,"x",true);Validate(v.Y,"y",true);
                 }
-                var start=offset/radius;
+                // The offset is measured between centres. Inflate the
+                // crossing radius only. Bark travel and texture pitch
+                // still belong to the wood. The pad translates without
+                // spinning, so its contact point has the centre velocity.
+                double reach=Finite(radius+padRadius).Value;
+                var start=offset/reach;
                 double clock=0;
                 bool pulse=toeFirst<toeSecond&&(toeAcceleration.X!=0||toeAcceleration.Y!=0);
                 while(clock<horizon){
@@ -180,8 +186,8 @@ namespace Tunek
                     var a=clock<turn?acceleration:-acceleration;
                     var foot=clock>=toeFirst&&clock<toeSecond?-toeAcceleration:toeAcceleration;
                     var relative=a-foot;
-                    var part=new Piece{P=offset/radius,U=(toe-centre)*span/radius,
-                        H=-.5*span*span*relative/radius};
+                    var part=new Piece{P=offset/reach,U=(toe-centre)*span/reach,
+                        H=-.5*span*span*relative/reach};
                     Finite(part.P.LengthSquared+part.U.LengthSquared+part.H.LengthSquared);
                     var f=part.First();
                     if(f.HasValue){

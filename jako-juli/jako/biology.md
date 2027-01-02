@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Which part of the toe arrives first
+
+A toe starts **0.5 mm** from a branch of radius 14 mm. The point initially nearest the wood misses by 33.4 µm. A different part of a circular pad of radius 2.5 mm makes contact after **9.785 ms**. Both follow the same translation, 78 mm/s inward along the initial normal and 300 mm/s sideways.
+
+![Clearance over 24 ms. The blue point stays clear. The brown pad hits zero at 9.785 ms. Its dashed continuation shows the free path if there were no collision.](pad-entry.svg)
+
+The [approach calculation](src/RoundEntry.cs) uses the **sum of the radii** to find first contact. The **wood radius alone** converts the contact angle to distance along the bark. The pad translates without rotating. After contact the existing model uses a fixed tangent plane. [Independent geometry checks](tests/PadEntryChecks.cs) covered 1,964 contacts and 84 misses on straight relative paths, plus [2,048 contacts reconstructed with changing velocities](tests/ToeApproachChecks.cs).
+
+**Does a small shift matter to the sensory model?** In 128 approaches to a moving branch we kept the initial clearance fixed. With toe speed varying during approach, the round pad touched on average **11.1 µs earlier** than the point. The mean absolute shift along the bark was **105.4 µm**. Initial slip direction never reversed.
+
+| Paired comparison | Different relay outcome | Strict reversal | Mean absolute difference in metabolic input |
+|---|---:|---:|---:|
+| Point and pad, same varying velocity | 52 | 15 | 2.610 mJ/kg |
+| Same comparison, texture aligned at touch | 7 | 1 | 0.474 mJ/kg |
+| Round pad, constant and varying velocity | 23 | 8 | 1.371 mJ/kg |
+
+The first two columns count approaches out of 128. A [relay outcome](src/RelayOrder.cs) is positive, negative or tied. A difference had to persist across eight sampling offsets at both 64 and 256 samples per patch. A strict reversal required the same opposite signs throughout. In the second row we shifted only the starting texture to restore the point’s patch at the pad’s contact time.
+
+The last column averages 1,024 paired readings at 256 samples. In the first row the corresponding mean absolute differences after reserve refill and evaporation were **1.631 mJ/kg of stored heat** and **163.1 ng/kg of net water**. These costs cover signalling. Changing the approach velocity had opposite effects on that energy input for the point and the pad in 272 readings, counting only differences of at least 0.1 mJ/kg on both sides.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the paired controls. [Pacific parrotlet landings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/), [synaptic energy use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [evaporative cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern different scales. The pad radius, motion and costs are model assumptions. This offline study measures no live landing and changes no flight decision.
+
 ## When evaporation starts
 
 Which contact leaves more water in the model? In [pair 341](tests/BreathInputChecks.cs), the answer at 250 ms depends on a fraction of a millisecond. We compared the [same two contacts](#when-the-branch-stops-turning) with no rotation at touch. The bark had moved 180 µm in B. Each replay kept its own nerve impulses and metabolic input fixed.

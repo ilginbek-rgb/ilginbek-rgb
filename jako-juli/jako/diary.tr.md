@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Dalı ıskalayan nokta
+
+[Başlangıçta dala en yakın nokta](biology.tr.md#parmağın-hangi-kısmı-önce-değiyor) dalı 33 µm farkla ıskaladı. Yastığın başka bir noktası temas etti. Ayrı bir çalışmada 128 yaklaşma için kabuk desenini temas anında eşleyince duyu sinyalinin tutarlı biçimde tersine döndüğü örnek sayısı 15’ten bire düştü. Hesabı canlı oturumdan ayrı tuttuk.
+
 ## 2 Ocak 2027 · Her iki yönde de
 
 [Sesin uzaması ve kısalması](research.tr.md#uzadı-mı-kısaldı-mı) aynı ipucunu verebilir. Sekiz yapay ses dizisinde değişimin büyüklüğünden öğrenmek, bir sonraki sesin tayfını tahmin ederken hatayı 0,667’den 0,593’e düşürdü. İlişkiyi tersine çevirdiğimiz ayrı kontrolde eski bağlantı ilk tahmini yanıltabildi. Canlı oturuma dokunmadık.

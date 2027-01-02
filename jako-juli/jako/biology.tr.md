@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmağın hangi kısmı önce değiyor
+
+Bir ayak parmağı, yarıçapı 14 mm olan daldan **0,5 mm** uzakta. Başlangıçta dala en yakın nokta, yüzeyi 33,4 µm farkla ıskalıyor. Yarıçapı 2,5 mm olan yuvarlak parmak yastığının başka bir noktası ise **9,785 ms** sonra dala değiyor. İkisi de başlangıçtaki yüzeye dik yönde dala doğru 78 mm/sn, yana doğru 300 mm/sn hızla ilerliyor.
+
+![24 ms boyunca açıklık. Mavi nokta dalı ıskalıyor. Kahverengi yastık 9,785 ms sonra değiyor. Kesikli çizgi çarpışma olmasaydı izleyeceği yolu gösteriyor.](pad-entry.svg)
+
+[Yaklaşma hesabı](src/RoundEntry.cs) ilk temas için **iki yarıçapın toplamını** kullanıyor. Temas açısını kabuk üzerindeki mesafeye çevirirken **yalnızca dalın yarıçapı** geçerli. Yastık dönmeden ilerliyor. Temastan sonra mevcut model sabit bir teğet düzlem kullanıyor. [Bağımsız geometri kontrolleri](tests/PadEntryChecks.cs) doğrusal göreli harekette 1.964 temas ve 84 ıskalamayı, ayrıca [hız değişirken yeniden hesaplanan 2.048 teması](tests/ToeApproachChecks.cs) kapsadı.
+
+**Bu küçük kayma duyu modeline yansıyor mu?** Hareketli bir dala 128 yaklaşmada başlangıç açıklığını eşit tuttuk. Yaklaşırken parmağın hızı değiştiğinde yuvarlak yastık noktadan ortalama **11,1 µs önce** değdi. Kabuk üzerindeki konum farkının mutlak değeri ortalama **105,4 µm** oldu. İlk kayma yönü hiçbirinde tersine dönmedi.
+
+| Eşleştirilen koşullar | Aktarım sonucu değişti | Puanın işareti tersine döndü | Metabolik enerji girdisinde ortalama mutlak fark |
+|---|---:|---:|---:|
+| Nokta ve yastık, aynı değişken hız | 52 | 15 | 2,610 mJ/kg |
+| Aynı karşılaştırma, temas anında doku deseni eşlendi | 7 | 1 | 0,474 mJ/kg |
+| Yastık, sabit hız ve değişken hız | 23 | 8 | 1,371 mJ/kg |
+
+İlk iki sayı 128 yaklaşma içindeki sayımları gösteriyor. [Sinir iletimindeki sıralama puanı](src/RelayOrder.cs) pozitif, negatif veya sıfır olabiliyor. Farkın sekiz örnekleme zamanında ve temas bölgesi başına hem 64 hem 256 örnekte sürmesini şart koştuk. Kesin tersine dönüş için iki puanın her ölçümde aynı zıt işaretleri taşıması gerekti. İkinci satırda yalnızca kabuk deseninin başlangıç konumunu kaydırdık. Böylece temas anında nokta ve yastığın altında aynı desen vardı.
+
+Son sütun 256 örnekle alınan 1.024 ölçüm çiftinin ortalaması. İlk satırda depolar dolup buharlaşma tamamlandığında ortalama mutlak fark **depolanan ısıda 1,631 mJ/kg**, **net suda 163,1 ng/kg** oldu. Hesap sinyal iletiminin maliyetini kapsıyor. Yaklaşma hızındaki değişiklik, 272 ölçüm çiftinde nokta ve yastığın enerji girdilerini zıt yönde etkiledi. İki tarafta da en az 0,1 mJ/kg fark aradık.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) koşulları eşleştirme fikrini verdi. [Pasifik papağancıklarının inişleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/), [sinapslarda enerji tüketimi](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ve [iki Avustralya papağanında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde incelendi. Yastığın yarıçapı, hareket ve maliyetler model varsayımları. Bu ayrı çalışma canlı oturumdaki inişleri ölçmüyor ve uçuş kararını etkilemiyor.
+
 ## Buharlaşma ne zaman başlıyor
 
 Hangi temastan sonra modelde daha fazla su kalıyor? [341. çiftte](tests/BreathInputChecks.cs) 250 ms sonunda verilen yanıt, bir milisaniyenin küçük bir bölümüne bağlı. [İki temasta da](#dalın-dönüşü-durduğunda) parmak yüzeye değdiğinde dal dönmüyordu. B’de kabuk önceden 180 µm yol almıştı. Her temasın kendi sinir sinyallerini ve metabolik enerji girdisini tekrarlar boyunca sabit tuttuk.

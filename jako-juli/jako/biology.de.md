@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Welcher Teil der Zehe zuerst aufsetzt
+
+Eine Zehe beginnt **0,5 mm** vor einem Ast mit 14 mm Radius. Der dem Holz anfangs nächste Punkt verfehlt es um 33,4 µm. Eine andere Stelle eines runden Zehenballens mit 2,5 mm Radius berührt es nach **9,785 ms**. Beide bewegen sich mit 78 mm/s entlang der anfänglichen Normalen nach innen und mit 300 mm/s seitwärts.
+
+![Abstand über 24 ms. Der blaue Punkt verfehlt den Ast. Der braune Ballen berührt ihn nach 9,785 ms. Die gestrichelte Linie zeigt die freie Bahn ohne Kollision.](pad-entry.svg)
+
+Die [Anflugrechnung](src/RoundEntry.cs) bestimmt den ersten Kontakt mit der **Summe der Radien**. Für den Weg auf der Rinde zählt **allein der Astradius**. Der Ballen dreht sich nicht. Ab dem Kontakt verwendet das bisherige Modell eine feste Tangentialebene. [Unabhängige Geometrieprüfungen](tests/PadEntryChecks.cs) umfassten 1.964 Treffer und 84 Fehlschläge bei gerader Relativbewegung sowie [2.048 rekonstruierte Kontakte bei wechselnder Geschwindigkeit](tests/ToeApproachChecks.cs).
+
+**Spürt das sensorische Modell diese kleine Verschiebung?** Bei 128 Anflügen auf einen bewegten Ast hielten wir den Anfangsabstand gleich. Bei wechselnder Zehengeschwindigkeit berührte der Ballen das Holz im Mittel **11,1 µs früher** als der Punkt. Der mittlere Betrag des Versatzes auf der Rinde war **105,4 µm**. Die anfängliche Gleitrichtung blieb stets gleich.
+
+| Paarvergleich | Unterschied am Relais | Strikte Umkehr | Mittlere absolute Differenz der Stoffwechselenergie |
+|---|---:|---:|---:|
+| Punkt und Ballen, gleicher Geschwindigkeitsverlauf | 52 | 15 | 2,610 mJ/kg |
+| Gleicher Vergleich, Oberflächenmuster beim Aufsetzen angeglichen | 7 | 1 | 0,474 mJ/kg |
+| Ballen, konstante und wechselnde Geschwindigkeit | 23 | 8 | 1,371 mJ/kg |
+
+Die ersten beiden Messspalten zählen Anflüge von 128. Das [Relais](src/RelayOrder.cs) liefert ein positives oder negatives Ergebnis oder einen Gleichstand. Der Unterschied musste bei acht Zeitversätzen und jeweils 64 und 256 Abtastpunkten pro Kontaktfläche bestehen. Eine strikte Umkehr verlangte durchgehend dieselben entgegengesetzten Vorzeichen. In der zweiten Zeile verschoben wir nur das anfängliche Muster, damit beim Kontakt unter dem Ballen dieselbe Struktur lag wie unter dem Punkt.
+
+Die letzte Spalte mittelt 1.024 Messpaare mit 256 Abtastpunkten. In der ersten Zeile betrugen die zugehörigen mittleren absoluten Differenzen nach Auffüllen der Speicher und Verdunstung **1,631 mJ/kg gespeicherte Wärme** und **163,1 ng/kg Wasserbilanz**. Die Kosten umfassen die Signalübertragung. Eine Änderung der Anfluggeschwindigkeit wirkte sich bei Punkt und Ballen in 272 Messpaaren entgegengesetzt auf die Energiezufuhr aus. Dabei mussten beide Änderungen mindestens 0,1 mJ/kg betragen.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die Paarbildung an. [Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/), [Energiebedarf an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Verdunstungskühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen verschiedene Größenordnungen. Radius, Bewegung und Kosten sind Modellannahmen. Die getrennte Rechnung erfasst keine Landung im laufenden Programm und beeinflusst keine Flugentscheidung.
+
 ## Wann die Verdunstung beginnt
 
 Nach welchem Kontakt bleibt im Modell mehr Wasser übrig? Bei [Paar 341](tests/BreathInputChecks.cs) hängt die Antwort nach 250 ms von einem Bruchteil einer Millisekunde ab. Wir verglichen [zwei Kontakte](#wenn-der-ast-aufhört-sich-zu-drehen), bei denen sich der Ast beim Aufsetzen nicht mehr drehte. In B hatte die Rinde zuvor 180 µm zurückgelegt. Für jeden Kontakt blieben Nervenimpulse und Stoffwechselenergie bei allen Wiederholungen gleich.
