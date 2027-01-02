@@ -110,7 +110,63 @@ namespace Tunek
             return v;
         }
 
+        // Up to two drafts exist at the start of an episode. Either
+        // can be wrong even after the fit has accumulated good evidence.
+        // On a shorter clock, learn their signed contributions to the
+        // remaining error. Never adjust the drafts that supply the inputs.
+        internal struct FeedbackForecast {
+            internal double Prior,Gain,Interaction,Estimate,PriorError,AdjustedError;
+            internal bool Comparable;
+        }
+        struct Feedback {
+            Weight mass,scores;
+            double aa,ab,bb,ay,by,yy,priorLoss,adjustedLoss;
+            internal FeedbackForecast? Freeze(Prediction p,double cap){
+                var order=p.Order.GetValueOrDefault();
+                if(!order.Comparable||mass.Sum<1||mass.Sum*mass.Sum<2*mass.Squares)return null;
+                var joint=p.Joint.GetValueOrDefault();
+                double prior=joint.Comparable?joint.Combined:order.Combined;
+                double u=order.Share,v=joint.Comparable?joint.Share:0;
+                // Ridge towards the two established gains. Two columns,
+                // divided by effective support. Scaling every error and
+                // draft by the same factor leaves the gains unchanged.
+                double ridge=2*(aa+bb+yy)*mass.Squares/(mass.Sum*mass.Sum);
+                if(ridge>0){
+                    double l=aa+ridge,x=ay+ridge*u;
+                    if(joint.Comparable)v=(by+ridge*v-(ab/l)*x)/(bb+ridge-(ab/l)*ab);
+                    u=(x-ab*v)/l;
+                }
+                double value=p.Revised+u*(order.Candidate-p.Revised)+v*(joint.Candidate-order.Combined);
+                return new FeedbackForecast{Prior=prior,Gain=u,Interaction=v,Comparable=scores.Ready,
+                    Estimate=Math.Max(0,Math.Min(cap,value)),
+                    PriorError=scores.Ready?Math.Sqrt(priorLoss/scores.Sum):0,
+                    AdjustedError=scores.Ready?Math.Sqrt(adjustedLoss/scores.Sum):0};
+            }
+            internal void Add(Prediction p,double actual,Step fast,Step slow){
+                var a=p.Order.GetValueOrDefault();var b=p.Joint.GetValueOrDefault();
+                if(!p.Order.HasValue)fast=fast.AgeOnly;
+                // An absent interaction contributes no second feature.
+                // When present, it builds on the issued linear forecast.
+                double d=a.Candidate-p.Revised,e=p.Joint.HasValue?b.Candidate-a.Combined:0,y=actual-p.Revised;
+                mass.Add(fast);
+                aa=fast.Retain*aa+fast.Added*d*d;
+                ab=fast.Retain*ab+fast.Added*d*e;
+                bb=fast.Retain*bb+fast.Added*e*e;
+                ay=fast.Retain*ay+fast.Added*d*y;
+                by=fast.Retain*by+fast.Added*e*y;
+                yy=fast.Retain*yy+fast.Added*y*y;
+                // The two errors on display cover exactly the same
+                // completed episodes, with the original history clock.
+                if(!p.Feedback.HasValue)slow=slow.AgeOnly;
+                var f=p.Feedback.GetValueOrDefault();
+                scores.Add(slow);
+                priorLoss=slow.Retain*priorLoss+slow.Added*(actual-f.Prior)*(actual-f.Prior);
+                adjustedLoss=slow.Retain*adjustedLoss+slow.Added*(actual-f.Estimate)*(actual-f.Estimate);
+            }
+        }
+
         sealed class OrderMemory {
+            internal Feedback Recent;
             internal readonly OrderFit Linear=new OrderFit(N),Joint=new OrderFit(Products);
         }
         readonly OrderMemory[] orders=new OrderMemory[SensoryCircuit.Channels];
@@ -127,14 +183,16 @@ namespace Tunek
             // An unsupported rank pattern cannot be rescued by products.
             // Opposite rankings would otherwise look identical.
             if(p.Order.HasValue)p.Joint=m.Joint.Forecast(openingProducts,limit,p.Order.Value.Combined);
+            p.Feedback=m.Recent.Freeze(p,limit);
             return p;
         }
 
-        void LearnOrder(int i,int cue,double amount,Prediction p,Step step){
+        void LearnOrder(int i,int cue,double amount,Prediction p,Step step,Step recent){
             var m=orders[i];
             if(m==null)return;
             bool update=i==cue&&openingOrder!=null;
             var evidence=update?step:step.AgeOnly;
+            m.Recent.Add(p,amount,update?recent:recent.AgeOnly,evidence);
             // Learn both on the same clock. Until the linear correction
             // is supported it contributes zero to the frozen baseline.
             double baseline=p.Order.HasValue?p.Order.Value.Combined:p.Revised;

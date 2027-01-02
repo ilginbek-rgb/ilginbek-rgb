@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="858" height="340" viewBox="0 0 858 340" role="img" aria-labelledby="title description">
+  <title id="title">Error after a reversal lasting 256 encounters</title>
+  <desc id="description">Mean squared error. A uses the established forecast. B recalibrates it from recent errors. The isolated first encounter shows a larger error for B. Over all eight groups of 32 forecasts the mean is lower for B. The first encounter is included in the first group.</desc>
+  <rect width="858" height="340" rx="16" fill="#f3f6f5"/>
+  <rect x="66" y="50" width="99" height="240" fill="#f4e8d8"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#1e3c4b" font-size="16">
+    <path d="M66 290H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="296">0.0</text>
+    <path d="M66 250H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="256">0.1</text>
+    <path d="M66 210H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="216">0.2</text>
+    <path d="M66 170H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="176">0.3</text>
+    <path d="M66 130H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="136">0.4</text>
+    <path d="M66 90H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="96">0.5</text>
+    <path d="M66 50H840" stroke="#c6d3d4"/><text x="54" text-anchor="end" y="56">0.6</text>
+    <path d="M177 46V322" stroke="#8a999d" stroke-dasharray="4 5"/>
+    <g font-size="19" font-weight="600">
+      <rect x="366" y="15" width="21" height="17" fill="#435e86"/><text x="395" y="31">A</text>
+      <rect x="449" y="15" width="21" height="17" rx="4" fill="#087164"/><text x="478" y="31">B</text>
+    </g>
+    <g transform="translate(115 0)">
+      <rect x="-24" y="130.823" width="21" height="159.177" fill="#435e86"/>
+      <rect x="3" y="70.149" width="21" height="219.851" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">1</text>
+    </g>
+    <g transform="translate(236 0)">
+      <rect x="-24" y="160.072" width="21" height="129.928" fill="#435e86"/>
+      <rect x="3" y="164.733" width="21" height="125.267" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">1–32</text>
+    </g>
+    <g transform="translate(316 0)">
+      <rect x="-24" y="184.850" width="21" height="105.150" fill="#435e86"/>
+      <rect x="3" y="188.945" width="21" height="101.055" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">33–64</text>
+    </g>
+    <g transform="translate(396 0)">
+      <rect x="-24" y="191.701" width="21" height="98.299" fill="#435e86"/>
+      <rect x="3" y="194.114" width="21" height="95.886" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">65–96</text>
+    </g>
+    <g transform="translate(476 0)">
+      <rect x="-24" y="197.058" width="21" height="92.942" fill="#435e86"/>
+      <rect x="3" y="213.418" width="21" height="76.582" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">97–128</text>
+    </g>
+    <g transform="translate(556 0)">
+      <rect x="-24" y="204.355" width="21" height="85.645" fill="#435e86"/>
+      <rect x="3" y="228.223" width="21" height="61.777" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">129–160</text>
+    </g>
+    <g transform="translate(636 0)">
+      <rect x="-24" y="212.852" width="21" height="77.148" fill="#435e86"/>
+      <rect x="3" y="237.760" width="21" height="52.240" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">161–192</text>
+    </g>
+    <g transform="translate(716 0)">
+      <rect x="-24" y="220.978" width="21" height="69.022" fill="#435e86"/>
+      <rect x="3" y="243.377" width="21" height="46.623" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">193–224</text>
+    </g>
+    <g transform="translate(796 0)">
+      <rect x="-24" y="224.733" width="21" height="65.267" fill="#435e86"/>
+      <rect x="3" y="244.919" width="21" height="45.081" rx="4" fill="#087164"/>
+      <text x="0" y="318" text-anchor="middle">225–256</text>
+    </g>
+  </g>
+</svg>

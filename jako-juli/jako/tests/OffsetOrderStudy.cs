@@ -8,7 +8,8 @@ namespace Tunek
         enum OrderTask { Same, Reversed, Independent, TwoPairs, Noisy, Tiny, PairsReversed }
         sealed class OrderScore {
             internal double Old,New,Share,Joint,Influence;
-            internal int Paired;
+            internal int Paired,Adjusted;
+            internal double Feedback;
             internal int Count,Compared;
             internal void Add(OpposedLoad.Prediction p,double amount){
                 var q=p.Order.GetValueOrDefault();
@@ -18,9 +19,16 @@ namespace Tunek
                 if(joint.Comparable)Paired++;
                 double z=joint.Comparable?joint.Combined-amount:y;
                 Joint+=z*z;Influence+=joint.Share;
+                var f=p.Feedback.GetValueOrDefault();
+                double adjusted=p.Feedback.HasValue?f.Estimate-amount:z;
+                if(p.Feedback.HasValue)Adjusted++;
+                Feedback+=adjusted*adjusted;
                 Old+=x*x;New+=y*y;Share+=q.Share;Count++;
             }
             internal void Show(string name){
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "    Feedback {0} n={1} adjusted={2} prior={3:F8} recent={4:F8}",
+                    name,Count,Adjusted,Joint/Count,Feedback/Count));
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
                     "    Drive order {0} n={1} compared={2} old={3:F8} new={4:F8} share={5:F6}",
                     name,Count,Compared,Old/Count,New/Count,Share/Count));
@@ -140,7 +148,11 @@ namespace Tunek
                 }else if(arm==OrderTask.TwoPairs)
                     ok&=all.Joint<.85*all.New&&immediate.Joint<immediate.New&&jointWins>runs/2;
                 else ok&=all.Joint<=1.02*all.New;
-                Check(all.Count==runs*test&&ok,arm+" · Aynı toplam ve aynı net değişimle yeni düzeylerde 13.824 tahmin");
+                if(arm==OrderTask.PairsReversed||arm==OrderTask.Reversed)
+                    ok&=all.Feedback<all.Joint&&blocks[5].Feedback<blocks[5].Joint;
+                else if(arm==OrderTask.Independent)ok&=all.Feedback<1.01*all.Joint;
+                else ok&=all.Feedback<all.Joint;
+                Check(all.Count==runs*test&&all.Adjusted>runs*test/2&&ok,arm+" · Aynı toplam ve aynı net değişimle yeni düzeylerde 13.824 tahmin");
             }
         }
     }

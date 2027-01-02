@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski beklenti yanılttığında
+
+Susuzluk stres sinyalinden, uyku ihtiyacı açlıktan daha güçlü olsun. Belirli bir duyumdan sonra bazı ihtiyaçlardaki büyük artışları diğerlerindeki büyük düşüşler dengeliyordu. Şimdi aynı koşullarda çok daha küçük değişimler oluyor. Eski beklenti ne kadar süreyle yanıltır?
+
+[Yapay örneklerde](tests/OffsetFeedbackChecks.cs) iki ipucunu sırayla verdik. Yalnızca ilk ipucunun sonuçla ilişkisi tersine dönebiliyordu. Altı ihtiyacın düzeylerini değiştirirken toplam yükü sabit tuttuk. Gözlemci hangi iki karşılaştırmayı seçtiğimizi ve ilişkinin ne zaman değişeceğini bilmiyordu. Geçmiş aynıyken dört koşulda da ilk tahmin aynı çıktı.
+
+![İlişki tersine döndükten sonraki ortalama karesel hata. Yeni tahmin ilk karşılaşmada daha kötü, 32 karşılaşmalık grupların her birinde ortalama olarak daha iyi.](order-feedback.svg)
+
+**A** önceki tahmin. **B** aynı ipucuyla ilgili son hataları da dikkate alıyor. İlişki 256 karşılaşmada bir değiştiğinde B ilk karşılaşmada ortalama olarak daha çok yanıldı. 48 değişimin ardından bu ilk tahminlerde hata B için **0,550**, A için **0,398** oldu. Grafikte solda ayrı gösterilen ilk karşılaşma sağdaki ilk gruba da dahil. 225–256. karşılaşmalarda hatalar sırasıyla **0,113** ve **0,163** oldu.
+
+| İlk ipucunun sonuçla ilişkisi | A ortalama karesel hata | B ortalama karesel hata | B’nin daha iyi olduğu dizi |
+|---|---:|---:|---:|
+| Sabit | 0,14263 | 0,10437 | 24/24 |
+| 8 karşılaşmada bir tersine dönüyor | 0,25811 | 0,25977 | 1/24 |
+| 64 karşılaşmada bir | 0,26023 | 0,25570 | 24/24 |
+| 256 karşılaşmada bir | 0,22606 | 0,18891 | 24/24 |
+
+Her dizinin başında iki ipucu için toplam 480 gözlem vardı. Her satır bundan sonraki 12.288 tahmini kapsıyor. Hızlı değişimlerde B ilk ipucunda geriledi. İkinci ipucunda ortalama hata yine azaldı. [Sonuçları rastgele seçtiğimiz ayrı karşılaştırmada](tests/OffsetOrderStudy.cs) hata 0,34115’ten 0,34187’ye çıktı.
+
+**Gözlemci nasıl öğreniyor?** [Oturum belleği](src/OffsetOrder.cs) ihtiyaçların göreli düzeylerine ve bunların etkileşimine verdiği ağırlıkları birlikte güncelliyor. Tekrarlanan hatalar iki ağırlığın da işaretini değiştirebiliyor. Kısa geçmişte her birim kanıttan sonra eski ağırlığın %85’i korunuyor. [Panel](src/CareReading.cs) ise aynı geçmiş tahminlerdeki ortalama karesel hataların kareköklerini karşılaştırıyor. Bu hesapta eski ağırlığın %97’si korunuyor. İki oran da model tercihi. Aynı bildirimi yinelemek ve örnekleme hızını 4 Hz’den 40 Hz’e çıkarmak kontrol edilen tahminleri, kayıtlı sinir devresini ve eylem durumunu değiştirmedi.
+
+[Alex’in yeni boyut karşılaştırmalarına öğrendiklerini aktarabilmesi](https://pubmed.ncbi.nlm.nih.gov/1935007/) ve [iki başka papağan türünde renklerle yapılan çalışmalar](https://pubmed.ncbi.nlm.nih.gov/29656091/) bu karşılaştırmalara esin verdi. Bu araştırmalar Afrika grisinde böyle bir mekanizmanın varlığını kanıtlamıyor. Hesap simülasyondaki ihtiyaçları izliyor ve hareket seçimine karışmıyor.
+
 ## Sesin ne kadar sürdüğü
 
 Üç ses eşit aralıklarla başlıyor. İkinci ses ilkinin üç katı sürüyor. Bu bilgi bir sonraki sesin frekans dağılımını tahmin etmeyi kolaylaştırır mı? [Sesi kesitlere ayıran yazılım](src/Hearing.cs) her tonun başında ve sonunda sessiz örnekler de bırakıyor. Gözlemci bu kesitlerin süresini ölçüyor.

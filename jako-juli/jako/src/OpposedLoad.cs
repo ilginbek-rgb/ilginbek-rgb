@@ -58,6 +58,7 @@ namespace Tunek
             internal double Mean,CueMean,Body,Cue,Scale,Baseline,Specific,Adaptive,Share,BodyError,AdaptiveError;
             internal double Recent,RecentWeight,Revised,RevisedError;
             internal OrderForecast? Order,Joint;
+            internal FeedbackForecast? Feedback;
             internal bool Comparable;
         }
         internal struct Reading {
@@ -198,7 +199,7 @@ namespace Tunek
                 pooled.Add(limit,s.Offset,step);
                 var fast=new Step(0.85,credit);
                 for(int i=0;i<fits.Length;i++){
-                    LearnOrder(i,cue,s.Offset,p,step);
+                    LearnOrder(i,cue,s.Offset,p,step,fast);
                     fits[i].Add(limit,s.Offset,i==cue?step:step.AgeOnly);
                     gains[i].Add(i==cue?Pending:null,limit,s.Offset,step,i==cue?fast:fast.AgeOnly);
                 }

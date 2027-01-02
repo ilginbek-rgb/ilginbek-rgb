@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the prediction stops fitting
+
+Suppose thirst exceeds the stress signal and sleep pressure exceeds hunger. After one cue, large rises in some needs used to balance large falls in others. Now the same pattern predicts much smaller changes. How long does the old association mislead the observer?
+
+In a [synthetic comparison](tests/OffsetFeedbackChecks.cs) we alternated two cues. Only the first could change its association. We varied six needs while keeping the total load fixed. The observer saw neither the pair of comparisons nor the switch times. Its first prediction was identical across all four schedules with the same history.
+
+![Mean squared error by encounter after a reversal. The adjusted prediction starts worse. Its average error is lower in each group of 32.](order-feedback.svg)
+
+**A** uses the established forecast. **B** adjusts it using recent errors for that cue. In the 256-encounter condition the first prediction after a switch was worse on average with B (**0.550** against **0.398**, 48 switches). The chart isolates this first encounter on the left and includes it in the first group on the right. By encounters 225–256 the errors were **0.113** and **0.163**.
+
+| First cue | Mean squared error A | Mean squared error B | Runs favouring B |
+|---|---:|---:|---:|
+| Stable | 0.14263 | 0.10437 | 24/24 |
+| Reversal every 8 encounters | 0.25811 | 0.25977 | 1/24 |
+| Every 64 | 0.26023 | 0.25570 | 24/24 |
+| Every 256 | 0.22606 | 0.18891 | 24/24 |
+
+Each row covers 12,288 predictions after 480 initial observations per run across the two cues. Rapid switches hurt B even though the second cue still benefited on average. In a separate [random outcome control](tests/OffsetOrderStudy.cs), error rose slightly from 0.34115 to 0.34187.
+
+**How the observer learns.** The [session memory](src/OffsetOrder.cs) reweights two contributions to the forecast, the relative levels of individual needs and their interactions. It fits both together. Repeated errors can change the sign of either weight. The short record retains 85% per unit of evidence. The [panel](src/CareReading.cs) compares the two root mean squared errors over the same earlier forecasts with 97% retention. These rates are design choices. Repeating events and increasing the sampling rate from 4 to 40 Hz left the tested estimates, saved circuit and action state unchanged.
+
+[Alex’s transfer to new size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) and [colour reversals in two other parrot species](https://pubmed.ncbi.nlm.nih.gov/29656091/) motivated the tests. These experiments do not establish this mechanism in an African grey. The calculation describes modelled needs and has no path to action selection.
+
 ## How long the sound lasted
 
 Three tones start at equal intervals. The second lasts three times as long as the first. Can that help predict the spectrum of the next sound? The [segmenter](src/Hearing.cs) keeps some quiet samples around each tone. The observer sees the length of the resulting clip.

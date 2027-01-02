@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die Vorhersage nicht mehr passt
+
+Der Durst ist stärker als das Stresssignal und der Schlafdruck größer als der Hunger. Nach einem bestimmten Reiz glichen starke Anstiege einiger Bedürfnisse früher starke Rückgänge anderer aus. Nun kündigt dieselbe Konstellation viel kleinere Änderungen an. Wie lange führt die alte Zuordnung in die Irre?
+
+Im [Modellversuch](tests/OffsetFeedbackChecks.cs) wechselten sich zwei Reize ab. Nur beim ersten konnte sich die Zuordnung umkehren. Die sechs Bedürfnisse variierten bei gleicher Gesamtbelastung. Der Beobachter kannte weder die beiden Vergleiche noch die Wechselzeitpunkte. Bei gleicher Vorgeschichte war seine erste Prognose in allen vier Varianten identisch.
+
+![Mittlerer quadratischer Fehler nach einer Umkehr. Die angepasste Prognose beginnt schlechter, schneidet aber in jeder Gruppe von 32 Beobachtungen im Mittel besser ab.](order-feedback.svg)
+
+**A** verwendet die bisherige Prognose. **B** berücksichtigt zusätzlich die jüngsten Fehler für diesen Reiz. Bei einer Umkehr alle 256 Begegnungen war B im ersten Versuch im Mittel schlechter (**0,550** gegenüber **0,398** bei 48 Wechseln). Links steht dieser erste Versuch für sich, rechts zählt er zur ersten Gruppe. Bei den Begegnungen 225–256 lagen die Fehler bei **0,113** und **0,163**.
+
+| Erster Reiz | Mittlerer quadratischer Fehler A | Fehler B | Durchläufe mit Vorteil für B |
+|---|---:|---:|---:|
+| Stabile Zuordnung | 0,14263 | 0,10437 | 24/24 |
+| Umkehr alle 8 Begegnungen | 0,25811 | 0,25977 | 1/24 |
+| Alle 64 | 0,26023 | 0,25570 | 24/24 |
+| Alle 256 | 0,22606 | 0,18891 | 24/24 |
+
+Jede Zeile umfasst 12.288 Prognosen nach je 480 anfänglichen Beobachtungen beider Reize pro Durchlauf. Schnelle Wechsel schadeten B beim ersten Reiz. Beim zweiten blieb im Mittel ein Vorteil. Bei [zufälligen Ergebnissen](tests/OffsetOrderStudy.cs) stieg der Fehler leicht von 0,34115 auf 0,34187.
+
+**Wie der Beobachter lernt.** Der [Sitzungsspeicher](src/OffsetOrder.cs) passt zwei Gewichte gemeinsam an. Eines erfasst die relative Stärke einzelner Bedürfnisse, das andere deren Zusammenspiel. Wiederholte Fehler können das Vorzeichen beider Gewichte ändern. Pro Einheit an Evidenz bleiben in der kurzen Historie 85 % des Gewichts erhalten. Die [Anzeige](src/CareReading.cs) vergleicht die Wurzeln der mittleren quadratischen Fehler für dieselben früheren Prognosen mit 97 % Gewichtserhalt. Beide Werte sind Modellannahmen. Wiederholte Meldungen und eine höhere Abtastrate von 40 statt 4 Hz ließen die geprüften Schätzwerte, die gespeicherte Schaltung und den Aktionszustand unverändert.
+
+[Alex’ Übertragung auf neue Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) und [Umkehrlernen mit Farben bei zwei anderen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29656091/) regten die Vergleiche an. Diese Studien belegen den hier verwendeten Mechanismus bei Graupapageien nicht. Die Rechnung beschreibt simulierte Bedürfnisse und greift nicht in die Handlungswahl ein.
+
 ## Wie lange der Ton dauert
 
 Drei Töne beginnen in gleichen Abständen. Der zweite dauert dreimal so lange wie der erste. Hilft das bei der Vorhersage des nächsten Spektrums? Die [Segmentierung](src/Hearing.cs) behält vor und nach jedem Ton auch leise Abschnitte. Der Beobachter kennt die Länge des so entstandenen Ausschnitts.

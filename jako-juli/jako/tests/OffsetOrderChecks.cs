@@ -89,7 +89,7 @@ namespace Tunek
         static void OrderHistory(){
             var history=new List<OrderExample>();var h=new ReliefHistory();
             var rng=new Random(928713);int cases=0,active=0,joints=0,used=0;double jointError=0;
-            double worst=0;
+            double worst=0;var feedback=new FeedbackReplay();
             for(int n=0;n<460;n++){
                 var a=new double[6];var b=new double[6];
                 for(int i=0;i<6;i++){a[i]=rng.NextDouble();b[i]=rng.NextDouble();}
@@ -99,6 +99,7 @@ namespace Tunek
                 var e=new OrderExample(a){Cue=rng.Next(3),Credit=n%23==0?1e-8:.1+.9*rng.NextDouble(),Observed=s.Offset};
                 h.Open(e.Cue,n*4,n*4+1,a);
                 e.Before=h.Balance.Pending;
+                feedback.CheckBefore(history,e);
                 if(e.Before.HasValue&&e.Before.Value.Order.HasValue){
                     var q=e.Before.Value.Order.Value;
                     cases++;if(q.Share>0)active++;
@@ -129,12 +130,13 @@ namespace Tunek
             Check(cases>280&&active>20&&worst<1e-11,"İhtiyaç sırası ve hata payları ayrı QR hesabıyla eşleşiyor");
             Console.WriteLine("    Joint QR n={0} used={1} max={2:E6}",joints,used,jointError);
             Check(joints>180&&used>20&&jointError<1e-11,"Birleşik tahmin ve ağırlıkları tam 36 sütunlu bağımsız QR hesabıyla eşleşiyor");
+            feedback.Report();
             h.Clear();
             var tied=new[]{.5,.5,.5,.5,.5,.5};
             for(int i=0;i<80;i++){
                 h.Open(i%3,4*i,4*i+1,tied);
                 var p=h.Balance.Pending.GetValueOrDefault();
-                if(p.Order.HasValue||p.Joint.HasValue||i<6&&p.Comparable)throw new Exception("Invented rank variation");
+                if(p.Order.HasValue||p.Joint.HasValue||p.Feedback.HasValue||i<6&&p.Comparable)throw new Exception("Invented rank variation");
                 h.Observe(4*i+2,0,1,OpposedLoad.Measure(tied,tied));
             }
             Check(h.Balance.Latest.Value.Before.Value.Comparable,"Oturum sıfırlanınca tüm ihtiyaçlar eşitse sıra etkisi çıkmıyor");
@@ -155,7 +157,7 @@ namespace Tunek
                 "Sadece ortadaki iki düzey yer değiştirdiyse uçları ters çevirmek sıra düzeltmesini devre dışı bırakıyor");
         }
 
-        static string OrderStream(int hz,int repeat,bool enabled,out double sum,bool pairs=false){
+        static string OrderStream(int hz,int repeat,bool enabled,out double sum,List<double> feedback,bool pairs=false){
             var b=Fresh();var c=new SensoryCircuit();var t=new SensoryTrace();
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             sum=0;
@@ -189,6 +191,10 @@ namespace Tunek
                 if(!p.Order.Value.Comparable||!line.Contains("Göreli düzeyler")||
                     CareReading.OpposedLine(reading,at+3)!=line||CareReading.OpposedLine(reading,at+9)!="")
                     throw new Exception("Missing or stale order comparison");
+                if(!p.Feedback.HasValue||!p.Feedback.Value.Comparable||
+                    !line.Contains("Son hatalara göre tahmin"))throw new Exception("Missing feedback");
+                var f=p.Feedback.Value;
+                feedback.AddRange(new[]{f.Gain,f.Interaction,f.Estimate,f.PriorError,f.AdjustedError});
                 var pair=p.Joint.GetValueOrDefault();
                 if(line.Contains("etkileşimin payı")!=pair.Comparable)throw new Exception("Stale interaction estimate");
                 if(pairs){
@@ -204,16 +210,22 @@ namespace Tunek
                 return output.ToString();
             }
         }
+        static bool MatchedOrderFeedback(List<double> a,List<double> b){
+            if(a.Count!=240||b.Count!=a.Count)return false;
+            for(int i=0;i<a.Count;i++)if(!NearToe(a[i],b[i]))return false;
+            return true;
+        }
         static void OffsetOrderChecks(){
-            OrderHistory();RankSymmetry();ExcludedRankings();AllRankings();OffsetOrderStudy();
-            double off,a,b;
-            var plain=OrderStream(4,1,false,out off);
-            var slow=OrderStream(4,1,true,out a);var fast=OrderStream(40,4,true,out b);
-            Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast,
+            OrderHistory();RankSymmetry();ExcludedRankings();AllRankings();OffsetOrderStudy();RecurringOffsets();
+            double off,a,b;var x=new List<double>();var y=new List<double>();
+            var plain=OrderStream(4,1,false,out off,null);
+            var slow=OrderStream(4,1,true,out a,x);var fast=OrderStream(40,4,true,out b,y);
+            Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast&&MatchedOrderFeedback(x,y),
                 "Sıra düzeltmesi 4 ve 40 Hz ile yinelenen sonuçlarda aynı. Kayıt ve kararlar değişmedi");
-            plain=OrderStream(4,1,false,out off,true);
-            slow=OrderStream(4,1,true,out a,true);fast=OrderStream(40,4,true,out b,true);
-            Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast,
+            x.Clear();y.Clear();
+            plain=OrderStream(4,1,false,out off,null,true);
+            slow=OrderStream(4,1,true,out a,x,true);fast=OrderStream(40,4,true,out b,y,true);
+            Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast&&MatchedOrderFeedback(x,y),
                 "İki çiftin etkileşimi tahmini değiştiriyor. Ek kareler, yinelenen sonuçlar ve panel okumaları sonucu değiştirmiyor");
         }
     }

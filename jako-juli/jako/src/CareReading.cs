@@ -716,6 +716,12 @@ namespace Tunek
                 "\nGöreli düzeyler birlikteyken tahmin {0:0.000} · etkileşimin payı %{1:0.0}"+
                 "\nAynı örneklerde geçmiş hata · ayrı ayrı {2:0.000} · birlikte {3:0.000}",
                 joint.Combined,100*joint.Share,joint.BaseError,joint.CombinedError);
+            if(p.Feedback.HasValue){
+                var f=p.Feedback.Value;
+                line+=string.Format(Tr,"\nSon hatalara göre tahmin {0:0.000}",f.Estimate);
+                if(f.Comparable)line+=string.Format(Tr,
+                    " · Aynı örneklerde geçmiş hata {0:0.000} → {1:0.000}",f.PriorError,f.AdjustedError);
+            }
             return line;
         }
         internal static string CourseReport(StressCourse course,double now){

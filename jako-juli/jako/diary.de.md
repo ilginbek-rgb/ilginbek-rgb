@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die erste Überraschung
+
+Als sich die Beziehung zwischen Reiz und Bedürfnissen umkehrte, half [die Auswertung jüngster Fehler](research.de.md#wenn-die-vorhersage-nicht-mehr-passt) über 256 Begegnungen. Die erste Prognose wurde jedoch schlechter. Bei einem Wechsel alle acht Begegnungen half die Anpassung in nur einem von 24 Durchläufen. Die Daten sind simuliert. Nur die Anzeige nutzt den neuen Schätzwert.
+
 ## 2. Januar 2027 · Was zwischen zwei Bildern passiert
 
 [Eine beschleunigte Zehe](biology.de.md#eine-berührung-zwischen-zwei-bildern) traf nach 6,46 ms auf einen festen Ast. Anfang und Ende der freien Bahn ließen den Aufprall nicht erkennen. Am bewegten Ast konnte das Vorzeichen des Messwerts für die Signalfolge wechseln, obwohl die Gleitrichtung gleich blieb. Die Rechnung lief getrennt von Jakos Flugsteuerung.
