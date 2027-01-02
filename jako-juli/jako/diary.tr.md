@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı basınçla değişen sonuç
+
+Modelde parmak kaymayı bıraktıktan sonra da dalı çeken kuvvete karşı koydu. Yalnız gerinim sinyallerine bakınca bazı örneklerde daha az başlangıç enerjisi yeterli görünüyordu. İki koşula da aynı basınç sinyallerini ekleyince 4 m/s²’de 459 çiftin 58’inde [değişimin yönü tersine döndü](biology.tr.md#ortak-enerji-deposu). Enerji yenileme gücü sürekli en yüksek düzeyde tutulduğunda bu sayı ikiye indi. Sonuç, modelin enerjiyi ne kadar hızlı yerine koyduğuna bağlı.
+
 ## 2 Ocak 2027 · Şerit nereye gitti?
 
 Bir şerit ikiye ayrılıp kenarlara taşındığında ağırlık merkezi aynı yerde kalabilir. Jako’nun görsel belleği önceki hesapta 6.144 yapay örnekteki değişimlerin tamamını kaçırmıştı. Yeni hesap 5.544’ünü ayırt etti. [Bu dört çiftten](research.tr.md#ortadaki-şerit) hangisi hâlâ modeli yanıltıyor?

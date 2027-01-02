@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The same pressure, a different answer
+
+A simulated toe held on while the pull continued. We asked how much initial energy it needed. Adding the same pressure signals to both conditions [reversed the direction of the change](biology.md#two-senses-sharing-one-reserve) in 58 of 459 pairs at 4 m/s². We found two reversals with maximum replenishment power throughout. The result depends on how quickly the model restores energy.
+
 ## 2 January 2027 · Where did the stripe go?
 
 A stripe can split and move to both edges without moving its centre. Jako’s visual memory previously missed every swap across 6,144 synthetic comparisons. Now it caught 5,544. [Try the four pairs](research.md#a-stripe-in-the-middle) and see which one still fools the model.

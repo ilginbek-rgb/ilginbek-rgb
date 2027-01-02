@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleicher Druck, andere Antwort
+
+Eine simulierte Zehe hielt dem Zug am Ast stand. Wie viel Energie brauchte sie zu Beginn? Bei 4 m/s² [kehrte sich die Richtung](biology.de.md#zwei-sinne-und-eine-gemeinsame-reserve) in 58 von 459 Paaren um, sobald auf beiden Seiten dieselben Drucksignale hinzukamen. Bei durchgehend maximaler Leistung zum Nachfüllen gab es zwei Umkehrungen. Das Ergebnis hängt davon ab, wie schnell das Modell Energie nachliefert.
+
 ## 2. Januar 2027 · Wohin ist der Streifen verschwunden?
 
 Ein Streifen kann sich auf beide Ränder verteilen und dabei seinen Schwerpunkt behalten. Jakos visuellem Gedächtnis entgingen bisher alle 6.144 Farbvertauschungen in den künstlichen Mustern. Jetzt fielen 5.544 auf. [Welches der vier Paare](research.de.md#ein-streifen-in-der-mitte) täuscht das Modell noch immer?

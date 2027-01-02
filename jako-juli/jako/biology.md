@@ -10,6 +10,33 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two senses sharing one reserve
+
+When a toe holds still, keeping the pull on the branch can either raise or lower the initial energy reserve the model needs. In **58 of 459 holds**, adding the same pressure signals to both sides of the comparison reversed the direction of that change. 44 reversals remained when we required **both** changes to reach 0.01 mJ/kg. That threshold is a check on scale.
+
+![Traction alone predicts a decrease. Counting pressure as well predicts an increase.](contact-reserve.svg)
+
+In pair 384 at 4 m/s², the traction pathways alone (T) gave a drop from 2.617 to 2.403 mJ/kg. Including pressure (P + T) gave a rise from 8.683 to 9.192 mJ/kg. For illustration we ranked the reversals by the smaller of the two absolute changes and show the highest-ranked pair.
+
+**[What the model adds](src/ContactTrace.cs)**
+
+Two sites respond to changes in pressure contrast. Two other pathways respond to tangential strain and its rate of change. Their 24 simulated nerve endings keep separate membranes, conduction delays and release histories. Every millisecond, the account adds the costs of emissions, arrivals, transmitter release and relay pulses before testing the available stock. Earlier activity can raise the power available for replenishment. The current tick can only repay earlier debt. The calculation runs outside Jako’s flight and grip control.
+
+**[Two comparisons](tests/ContactSupplyStudy.cs)**
+
+The first comparison updates only the normal and tangential components of the toe’s velocity relative to a moving branch at first touch. Contact time, patch of wood and subsequent free motion law stay fixed. We compare pressure alone with all four pathways. The second keeps the pressure history and sliding distance identical. The pull stops at the beginning or end of the hold. Here we compare traction alone with all four pathways. Each row counts opposite signs for the change in minimum starting reserve.
+
+| Comparison | Approach acceleration | Opposite signs at 256 points per site | Same reversal at 64 and 256 | Both changes ≥ 0.01 mJ/kg at 256 |
+|---|---:|---:|---:|---:|
+| Entry speed | 4 m/s² | 21 / 512 | 19 | 13 |
+| Hold | 4 m/s² | 58 / 459 | 58 | 44 |
+| Entry speed | 16 m/s² | 31 / 512 | 29 | 25 |
+| Hold | 16 m/s² | 26 / 393 | 26 | 21 |
+
+**Timing matters.** With full replenishment power throughout, we found 2 reversals in the 459 holds at 4 m/s² and 16 in the 393 holds at 16 m/s². At 64 points per site, one of the two and all 16 recurred. The activity-dependent version starts at 25% of maximum and responds over 32 ms. In the 4 m/s² series at 250 ms, the traction-only and combined estimates of the effect of the pull differed on average by 0.0914 mJ/kg of input, 0.0208 mJ/kg of stored heat and 10.41 ng/kg of water in absolute terms. After full replenishment and evaporation, both methods gave the same **difference** between holds. The four pathways still cost more whenever the pressure sites fired.
+
+[Independent sums](tests/ContactSupplyChecks.cs) checked 16,000 milliseconds, including 65 with costs from both groups and 16 runs with impulses still in transit at the cutoff. [Pacific parrotlet landings](https://elifesciences.org/articles/46415) informed the contact geometry. [Mouse nerve terminals](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) showed activity-related changes in ATP. [African grey measurements](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) describe daily drinking and [two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body cooling data. The common reserve, gains, costs and timescales are model assumptions.
+
 ## Traction without sliding
 
 The toe stopped on the same patch of wood in two simulations. The signal from pressure across the surface was identical. Yet the endings sensitive to tissue strain sent **three additional impulses** in one case. The last arrived 8 ms after separation.

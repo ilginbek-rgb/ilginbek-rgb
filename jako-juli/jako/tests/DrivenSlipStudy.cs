@@ -17,7 +17,7 @@ namespace Tunek
         // All three replays use the same first touch and normal force.
         // Compare a freely translating axle, continued tangential
         // acceleration and the same drive ending at a sustained hold.
-        static int[] DrivenStudy(double acceleration,int samples,int[] coarse){
+        static int[] DrivenStudy(double acceleration,int samples,int[] coarse,ContactSupplyStudy shared=null){
             const double pitch=.00135,radius=64*pitch/(2*Math.PI);
             var results=new int[512];
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
@@ -41,6 +41,11 @@ namespace Tunek
                     if(hit==null||hit.Time<=.003)throw new Exception("Unmatched entry");
                     double bounce=.25+.75*rng.NextDouble(),mu=.2+.4*rng.NextDouble(),phase=rng.NextDouble();
                     var m=hit.Impact(1,bounce,.01025,mu,.25,2,2);
+                    if(shared!=null){
+                        var forecast=Round.First(radius,offset,toe,centre,new Vector(),.003,.010,rim);
+                        shared.Entry(64*run+i,forecast.Impact(1,bounce,.01025,mu,.25,2,2),m,
+                            1000*forecast.Time,phase+forecast.MaterialM/pitch,samples,history.Value);
+                    }
                     // The support has already switched from +a to -a.
                     // Keep only the component along the entry tangent.
                     double drive=-Vector.CrossProduct(hit.Outward,a);
@@ -63,8 +68,9 @@ namespace Tunek
                             NearToe(path.Distance-cut.Distance,extra)))
                             throw new Exception("Different movement before hold");
                         var pinned=read(cut);
+                        var release=new Motion(m,drive,Motion.DriveLimit.HoldEnd);
+                        if(shared!=null)shared.Hold(64*run+i,cut,release,at,start,samples,history.Value);
                         if(traction!=null){
-                            var release=new Motion(m,drive,Motion.DriveLimit.HoldEnd);
                             if(RoundDifference(pinned,read(release)))
                                 throw new Exception("Stationary surface changed pressure events");
                             traction.Add(cut,release,path,at);
@@ -98,8 +104,11 @@ namespace Tunek
         }
         static void DrivenComparisons(){
             foreach(double acceleration in new[]{4.0,16.0}){
-                var coarse=DrivenStudy(acceleration,64,null);
-                DrivenStudy(acceleration,256,coarse);
+                var a=new ContactSupplyStudy();var b=new ContactSupplyStudy();
+                var coarse=DrivenStudy(acceleration,64,null,a);
+                a.Report(64,null);
+                DrivenStudy(acceleration,256,coarse,b);
+                b.Report(256,a);
             }
         }
     }

@@ -10,6 +10,33 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Sinne und eine gemeinsame Reserve
+
+Wenn die Zehe ruht und der Zug am Ast anhält, kann die benötigte Anfangsreserve im Modell steigen oder fallen. Bei **58 von 459 Haltephasen** kehrte sich die Richtung der Änderung um, sobald in beiden Varianten dieselben Drucksignale hinzukamen. Bei 44 dieser Umkehrungen betrugen **beide** Änderungen mindestens 0,01 mJ/kg. Diese Schwelle dient der Einordnung der Größenordnung.
+
+![Die Scherbahnen allein ergeben eine Abnahme, mit den Druckbahnen ergibt sich eine Zunahme.](contact-reserve.svg)
+
+Bei Paar 384 und 4 m/s² sank der Bedarf für die Scherbahnen allein (T) von 2,617 auf 2,403 mJ/kg. Mit den Druckbahnen (P + T) stieg er von 8,683 auf 9,192 mJ/kg. Zur Veranschaulichung wählten wir die Umkehr, bei der die kleinere der beiden Änderungen am größten war.
+
+**[Was das Modell zusammenführt](src/ContactTrace.cs)**
+
+Zwei Stellen reagieren auf Änderungen des Druckkontrasts. Zwei weitere Bahnen reagieren auf die tangentiale Dehnung und deren Änderungsrate. Die 24 simulierten Nervenendigungen behalten jeweils einen eigenen Membranzustand, eine Leitungsverzögerung und einen Freisetzungsverlauf. Jede Millisekunde summiert das Modell die Kosten für ausgesandte und eintreffende Impulse, Transmitterfreisetzung und Relaisimpulse. Dann prüft es den Vorrat. Frühere Aktivität kann die Leistung zum Nachfüllen erhöhen. Im laufenden Schritt lässt sich nur ein früheres Defizit ausgleichen. Jakos Flug und Griff bleiben davon unabhängig.
+
+**[Zwei Vergleiche](tests/ContactSupplyStudy.cs)**
+
+Im ersten ändern sich nur die normale und tangentiale Auftreffgeschwindigkeit am bewegten Ast. Kontaktzeit, Holzstelle und das Gesetz der anschließenden freien Bewegung bleiben gleich. Wir vergleichen die Druckbahnen allein mit allen vier Bahnen. Im zweiten bleiben Druckverlauf und Gleitstrecke identisch. Der Zug endet zu Beginn oder am Ende der Haltephase. Hier vergleichen wir die beiden Scherbahnen allein mit allen vier Bahnen. Gezählt werden entgegengesetzte Vorzeichen der Änderung des benötigten Anfangsvorrats.
+
+| Vergleich | Beschleunigung im Anflug | Gegenläufig bei 256 Punkten je Stelle | Gleiche Umkehr bei 64 und 256 | Beide Änderungen ≥ 0,01 mJ/kg bei 256 |
+|---|---:|---:|---:|---:|
+| Auftreffgeschwindigkeit | 4 m/s² | 21 / 512 | 19 | 13 |
+| Halten | 4 m/s² | 58 / 459 | 58 | 44 |
+| Auftreffgeschwindigkeit | 16 m/s² | 31 / 512 | 29 | 25 |
+| Halten | 16 m/s² | 26 / 393 | 26 | 21 |
+
+**Der Zeitpunkt zählt.** Bei durchgehend voller Leistung zum Nachfüllen gab es 2 Umkehrungen in 459 Haltephasen bei 4 m/s² und 16 in 393 bei 16 m/s². Bei 64 Punkten je Stelle traten eine der beiden und alle 16 erneut auf. Das aktivitätsabhängige Modell startet mit 25 % der maximalen Leistung und einer Zeitkonstante von 32 ms. Bei 4 m/s² unterschieden sich nach 250 ms die beiden Schätzungen für die Wirkung des Zugs im Mittel um 0,0914 mJ/kg Energiezufuhr, 0,0208 mJ/kg gespeicherte Wärme und 10,41 ng/kg Wasser, jeweils als Betrag. Nach vollständigem Auffüllen und Verdunsten ergaben beide Verfahren dieselbe **Differenz** zwischen den Haltephasen. Wenn die Druckbahnen feuerten, war der Gesamtaufwand für alle vier Bahnen dennoch höher.
+
+[Unabhängige Summen](tests/ContactSupplyChecks.cs) prüften 16.000 Millisekunden. In 65 fielen Kosten in beiden Gruppen an. In 16 Durchläufen waren am Ende noch Impulse unterwegs. [Landungen von Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) lieferten Anhaltspunkte für die Kontaktgeometrie. [An Nervenendigungen von Mäusen](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) änderte sich der ATP-Gehalt mit der Aktivität. [Messwerte von Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Trinkmenge, [Daten zweier australischer Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) die Kühlung des ganzen Körpers. Die gemeinsame Reserve, Verstärkung, Kosten und Zeitskalen sind Modellannahmen.
+
 ## Haftkraft ohne Gleiten
 
 Die Zehe kam in zwei Simulationen auf derselben Stelle des Asts zum Halt. Die Druckverteilung lieferte dasselbe Signal. Die auf Gewebedehnung empfindlichen Nervenendigungen sendeten in einem Fall dennoch **drei zusätzliche Impulse**. Der letzte traf 8 ms nach dem Kontaktende ein.

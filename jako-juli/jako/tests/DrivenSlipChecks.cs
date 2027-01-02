@@ -113,6 +113,8 @@ namespace Tunek
             HoldWaveLimits();
             HoldWaveReference();
             HoldWaveExample();
+            ContactLimits();
+            ContactReference();
             BandQuadrature(true);
             DrivenComparisons();
         }

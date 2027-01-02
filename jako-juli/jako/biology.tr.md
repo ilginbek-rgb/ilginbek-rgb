@@ -10,6 +10,33 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ortak enerji deposu
+
+Parmak kaymayı bıraktıktan sonra dalı çekmeye devam etmek, modelin başta ihtiyaç duyduğu enerjiyi artırabiliyor ya da azaltabiliyor. **459 tutunmanın 58’inde** iki koşula da aynı basınç sinyallerini ekleyince değişimin yönü tersine döndü. Bu örneklerin 44’ünde **iki** değişimin de büyüklüğü en az 0,01 mJ/kg oldu. Bu eşiği küçük farkları ayırmak için kullandık.
+
+![Yalnız gerinim yollarında gereken enerji azalıyor, basınç da hesaba katıldığında artıyor.](contact-reserve.svg)
+
+4 m/s²’de 384 numaralı çiftte yalnız gerinim yollarını (T) hesaba katınca gereken enerji 2,617 mJ/kg düzeyinden 2,403 mJ/kg düzeyine düştü. Basıncı da ekleyince (P + T) 8,683 mJ/kg düzeyinden 9,192 mJ/kg düzeyine çıktı. İki yön de açıkça görülsün diye her çiftte küçük olan değişimi aldık ve bu değerlerin en yüksek olduğu örneği seçtik.
+
+**[Hangi sinyaller birleşiyor](src/ContactTrace.cs)**
+
+İki bölge basınç farkının değişimine duyarlı. Diğer iki yol, dokunun teğet yöndeki gerinimine ve gerinimin değişim hızına yanıt veriyor. Modeldeki 24 sinir ucunun zar durumu, iletim gecikmesi ve salım geçmişi ayrı tutuluyor. Her milisaniyede yola çıkan ve ulaşan atımların, sinir iletici madde salımının ve aktarma hücrelerinin ürettiği atımların maliyeti toplanıyor. Sonra eldeki enerji kontrol ediliyor. Önceki etkinlik yenileme gücünü artırabiliyor. O adımda yalnızca önceki açık kapanabiliyor. Bu hesap Jako’nun uçuş ve kavrama kontrolünden bağımsız çalışıyor.
+
+**[İki karşılaştırma](tests/ContactSupplyStudy.cs)**
+
+İlkinde hareketli dala temas anındaki hızın yalnızca dik ve teğet bileşenlerini güncelledik. Temas zamanı, dalın temas edilen bölgesi ve sonraki serbest hareketin denklemleri aynı kaldı. Yalnız basınç yollarından gelen sonucu dört yolun toplamıyla karşılaştırdık. İkincisinde basınç geçmişi ve kayma mesafesi aynıydı. Çekme kuvveti tutunma başında ya da sonunda kesildi. Burada yalnız gerinim yollarını dört yolun toplamıyla karşılaştırdık. Tablo, gereken en düşük başlangıç enerjisindeki değişimin ters yönlü çıktığı çiftleri sayıyor.
+
+| Karşılaştırma | Yaklaşma ivmesi | Bölge başına 256 noktada ters yön | 64 ve 256 noktada aynı ters yön | 256 noktada iki fark da ≥ 0,01 mJ/kg |
+|---|---:|---:|---:|---:|
+| Temas hızı | 4 m/s² | 21 / 512 | 19 | 13 |
+| Tutunma | 4 m/s² | 58 / 459 | 58 | 44 |
+| Temas hızı | 16 m/s² | 31 / 512 | 29 | 25 |
+| Tutunma | 16 m/s² | 26 / 393 | 26 | 21 |
+
+**Zamanlama etkisi.** Enerji yenileme gücünü sürekli en yüksek düzeyde tutunca 4 m/s²’de 459 tutunmanın 2’sinde, 16 m/s²’de 393 tutunmanın 16’sında yön tersine döndü. Bölge başına 64 noktada ilk gruptaki ikisinden biri, ikinci gruptaki 16 örneğin tamamı tekrarlandı. Etkinliğe bağlı model en yüksek gücün %25’iyle başlıyor ve 32 ms zaman sabitiyle yanıt veriyor. 4 m/s²’de 250 ms sonunda çekmenin etkisini iki yöntemle hesapladığımızda ortalama mutlak fark enerji girişinde 0,0914 mJ/kg, depolanan ısıda 0,0208 mJ/kg ve suda 10,41 ng/kg oldu. Eksik enerji tamamlanıp buharlaşma sona erdiğinde iki hesap da tutunmalar arasındaki **farkı** aynı buldu. Basınç yolları atım ürettiğinde dört yolun toplam maliyeti yine daha yüksekti.
+
+[Bağımsız toplama hesabıyla](tests/ContactSupplyChecks.cs) 16.000 milisaniyeyi kontrol ettik. Bunların 65’inde iki grupta da maliyet oluştu. 16 denemede pencere kapandığında hâlâ yolda olan atımlar vardı. Temas geometrisinde [Pasifik papağancıklarının inişlerinden](https://elifesciences.org/articles/46415) yararlandık. [Farelerin sinir uçlarında](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) etkinlikle birlikte ATP miktarı değişti. [Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su tüketimine, [iki Avustralya papağanı türünden gelen veriler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin soğumasına ait. Ortak enerji deposu, sinyal kazancı, maliyetler ve süreler model varsayımları.
+
 ## Kayma durunca kuvvet sürerse
 
 İki simülasyonda parmak dalın aynı noktasında durdu. Yüzeydeki basınç dağılımından gelen sinyal aynıydı. Buna rağmen doku gerinimine duyarlı sinir uçları bir durumda **üç ek atım** gönderdi. Sonuncusu temas bittikten 8 ms sonra ulaştı.
