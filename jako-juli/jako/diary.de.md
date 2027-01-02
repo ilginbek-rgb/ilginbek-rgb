@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Aus einer falschen Prognose lernen
+
+Ein Wort wechselte vom Anfang eines Paares ans Ende. Dann kehrten wir seine Beziehung zum visuellen Ergebnis nur nach längeren Pausen um. Aus früheren Fehlern bei ähnlichen Pausen zu lernen senkte den Fehler in [allen 32 simulierten Durchläufen](research.de.md#wenn-der-alte-hinweis-in-die-falsche-richtung-weist). Bei unveränderter Beziehung half die gesamte Vorgeschichte mehr. Keine Prognose gibt Jako eine Reaktion vor.
+
 ## 2. Januar 2027 · Die zweite Berührung
 
 Können dieselben Impulse am Zeh ankommen und dennoch ein anderes Signal auslösen? In [222 von 508 vergleichbaren Simulationen](biology.de.md#was-von-der-ersten-berührung-bleibt) geschah genau das. Die Freisetzungsmengen aus dem zweiten Zeitfenster reichten aus, um alle 222 Änderungen zu reproduzieren. Die gelernte Verstärkung blieb konstant. Jakos Bewegungen blieben unangetastet.

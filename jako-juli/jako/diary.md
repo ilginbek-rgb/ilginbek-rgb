@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Learning from a wrong prediction
+
+A word at the start of a pair moved to the end. Then we made its association with a visual result reverse only after longer pauses. The observer made smaller errors in [all 32 simulated runs](research.md#when-the-old-cue-points-the-wrong-way) when it could learn from previous mistakes at similar pauses. When the relationship stayed the same, pooling the full history worked better. No forecast tells Jako how to react.
+
 ## 2 January 2027 · The second touch
 
 Could the same impulses reach a toe and still produce a different signal? In [222 of 508 matched simulations](biology.md#what-the-first-touch-leaves-behind) they did. Replaying only the amounts released in the second interval reproduced all 222 changes. We kept the earlier learning fixed and left Jako’s movements untouched.

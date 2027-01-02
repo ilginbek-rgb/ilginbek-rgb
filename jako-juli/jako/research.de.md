@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn der alte Hinweis in die falsche Richtung weist
+
+Ein bekanntes Wort kündigte bisher eine Wiederholung des letzten visuellen Ergebnisses an. Nach einer längeren Pause folgt stattdessen eher ein Wechsel. In [48 simulierten Durchläufen](tests/SightTransferStudy.cs) lernte der Beobachter aus seinen Fehlern, ohne den Zeitpunkt des Wechsels zu erfahren. Bei 96 Sekunden sank der mittlere quadratische Fehler der ersten 16 Paare von **0,2933 auf 0,2755**. Ohne Übertragung lag er bei 0,2851. Blieb die Beziehung bestehen, kostete die Korrektur anfangs etwas Genauigkeit (0,1996 auf 0,2004).
+
+**[Was sich durch Erfahrung ändert](src/SightResidual.cs).** Vor dem Ergebnis hält der Beobachter fest, ob Hinweise aus anderen Pausen eher für oder gegen eine Erkennung sprechen. Er vergleicht frühere Prognosefehler beider Richtungen bei ähnlichen Pausen. Nach Treffern und Fehltreffern rechnet er den Trend mit der logarithmierten Pause getrennt heraus. Dann schätzt er eine gemeinsame Steigung. Stärkere Kontraste zählen mehr. Das Gewicht halbiert sich nach 32 bestätigten Übergängen. Die Korrektur bleibt auf die Stärke des aktuellen Kontrasts begrenzt. Reicht die Dauer von 96 oder 100 Sekunden aus, um die Richtung zu erkennen, bleiben [alle 160 Prognosen](tests/SightResidualChecks.cs) unverändert.
+
+**[Zwei neue Pausenbereiche](tests/SightResidualStudy.cs).** In 160 anfänglichen Paaren kündigte X mit 80 % und Y mit 20 % Wahrscheinlichkeit eine Wiederholung an, außer in der Zufallskontrolle. Das bekannte Wort wechselte die Position und bekam jedes Mal einen neuen Begleiter. Pausen von 88–104 und 176–208 Sekunden wechselten in zufälliger Reihenfolge. Jede Zeile umfasst alle 5.120 späteren Prognosen aus 32 Durchläufen. Eine Kontrolle nutzt alle früheren Fehler ohne Gewichtung nach Ähnlichkeit der Pausen, eine andere schätzt getrennte Steigungen nach Treffern und Fehltreffern. Kleinere Werte sind besser.
+
+| Spätere Beziehung | Bisher | Bereiche zusammen | Getrennte Steigungen | Lokale Korrektur |
+|---|---:|---:|---:|---:|
+| Unverändert | 0,1795 | 0,1720 | 0,1778 | 0,1765 |
+| Umgekehrt | 0,2118 | 0,2094 | 0,2100 | 0,2094 |
+| Umkehr nur nach längeren Pausen | 0,2144 | 0,2037 | 0,2058 | 0,2016 |
+| Umkehr nur nach Treffern | 0,1766 | 0,1785 | 0,1763 | 0,1770 |
+| Verschwindet | 0,2572 | 0,2593 | 0,2580 | 0,2578 |
+| Durchgehend zufällig | 0,2552 | 0,2555 | 0,2553 | 0,2553 |
+| Nur der Pausenbereich zählt | 0,1963 | 0,1980 | 0,1968 | 0,1969 |
+
+Bei unveränderter Beziehung schnitt die gemeinsame Schätzung über alle Pausen am besten ab. Bei einer Umkehr nur nach längeren Pausen verbesserte die lokale Korrektur die bisherige Prognose in allen 32 Durchläufen. Verschwand die Beziehung, stieg der Fehler. Die [Anzeige](src/CareReading.cs) vergleicht nur passende Klassen und gewichtet jedes Sprachfenster gleich. Die Sitzungsdaten dienen allein der Beobachtung.
+
+[Alex’ Übertragung auf unbekannte Objektmerkmale](https://pubmed.ncbi.nlm.nih.gov/16812572/) und [Umkehrversuche mit veränderten Zeitabständen bei Tauben](https://pubmed.ncbi.nlm.nih.gov/23066981/) regten unterschiedliche Kontrollen an. Die synthetischen Prognosen betreffen die nächste Erkennung. Wortverständnis lässt sich daraus nicht ableiten.
+
 ## Wenn die Stärke die Quelle verrät
 
 Bei vier aufeinanderfolgenden Signalstärken von **0,821 bis 0,824** war abwechselnd das Klangmuster oder die Neuheit eines Wortes stärker. Die [vorige Schätzung](#wenn-zwei-signale-fast-gleich-stark-sind) ließ alle 3.840 Vergleiche zu, obwohl die Stärke allein die Quelle verriet. Die [neue Schätzung](src/StressStrength.cs) ließ keinen davon zu. Variierte die Quelle unabhängig und sagte die spätere Stressänderung voraus, blieben alle 3.840 Vergleiche erhalten. Wir verwendeten [simulierte Folgen](tests/StressStrengthStudy.cs).

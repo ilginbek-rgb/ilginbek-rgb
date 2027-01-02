@@ -17,7 +17,7 @@ namespace Tunek
             internal SightContinuity.Trial First;
         }
         static IntervalScores IntervalSequence(bool[] labels,bool[] shortWait,bool[] hit,int[] pauses=null,
-            Action<int,SightContinuity.Trial> control=null){
+            Action<int,SightContinuity.Trial> control=null,Action<int,SightContinuity.Trial> earlier=null){
             var b=IsolatedWords();var language=b.Mind.Language;var pool=language.ReceptivePool.Solo;
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             var companions=new HashSet<int>();var s=new IntervalScores();
@@ -25,6 +25,7 @@ namespace Tunek
             double at=800,all=0,time=0,combined=0;
             int matches=0;double localTime=0,local=0,adaptive=0;
             int transfers=0,open=0;double transfer=0,revised=0;
+            int eligible=0;double before=0,calibrated=0;
             for(int i=0;i<labels.Length;i++){
                 double gap=pauses==null?(shortWait[i]?12:48):pauses[i];at+=gap;
                 string word=labels[i]?"x":"y",other=((char)(0x400+i)).ToString();
@@ -54,6 +55,12 @@ namespace Tunek
                     if(trial.NearWord.HasValue&&trial.Revised!=trial.Blend)
                         throw new Exception("Transfer displaced a local comparison");
                     transfer+=distant;revised+=both;
+                    if(trial.LocalError.HasValue){
+                        eligible++;before+=both;
+                        calibrated+=PairedSight.Loss(trial.Calibrated,hit[i]);
+                    }
+                    else if(trial.Calibrated!=trial.Revised)throw new Exception("Calibration without evidence");
+                    if(i<half&&earlier!=null)earlier(i,trial);
                     if(i>=half){
                         if(control!=null)control(i,trial);
                         if(i==half)s.First=trial;
@@ -80,6 +87,9 @@ namespace Tunek
                 !NearToe(panel.Near,local/panel.Windows)||!NearToe(panel.Blend,adaptive/panel.Windows)||
                 panel.DistantMatches!=transfers||panel.TransferWindows!=open||!NearToe(panel.Transfer,transfer/panel.Windows)||
                 !NearToe(panel.Revised,revised/panel.Windows)||
+                panel.ErrorMatches!=eligible||!NearToe(panel.AfterCorrection,calibrated/Math.Max(1,eligible))||
+                !NearToe(panel.BeforeCorrection,before/Math.Max(1,eligible))||
+                CareReading.PairedSightLine(pool).Contains("Benzer sürelerdeki hatalardan")!=(eligible>0)||
                 CareReading.PairedSightLine(pool).Contains("Başka sürelerden")!=(transfers>0)||
                 !CareReading.PairedSightLine(pool).Contains("Benzer sürelerde")||
                 !NearToe(panel.Timed,time/panel.Windows)||!NearToe(panel.Separated,all/panel.Windows)||

@@ -55,7 +55,7 @@ namespace Tunek
             var random=new Random(412749);
             SightContinuity[] streams=null;
             var links=new[]{new SoloContrast(),new SoloContrast(),new SoloContrast()};
-            int compared=0,open=0,skips=0;
+            int compared=0,open=0,skips=0,adjusted=0;
             double error=0;
             for(int camera=1;camera<=3;camera++){
                 var past=new List<IntervalLog>();double at=300;
@@ -90,6 +90,11 @@ namespace Tunek
                         }
                         error=Math.Max(error,Math.Abs(d.GetValueOrDefault()-t.DistantWord.GetValueOrDefault()));
                         error=Math.Max(error,Math.Max(Math.Abs(predicted-t.Transfer),Math.Abs(revised-t.Revised)));
+                        double? shift=BatchResidual(past,t,gap,true,true);
+                        if(shift.HasValue!=t.LocalError.HasValue)throw new Exception("Different evidence for correction");
+                        if(shift.HasValue)adjusted++;
+                        error=Math.Max(error,Math.Abs(shift.GetValueOrDefault()-t.LocalError.GetValueOrDefault()));
+                        error=Math.Max(error,Math.Abs(Life.Unit(revised+shift.GetValueOrDefault())-t.Calibrated));
                     }
                     if(k%17==0){previous=null;skips++;continue;}
                     bool hit=random.NextDouble()<(previous==(id==0) ? .8 : .2);
@@ -100,7 +105,8 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Transfer batch {0} open {1} skipped {2} error {3:E7}",compared,open,skips,error);
-            Check(compared>520&&open>30&&skips==42&&error<1e-9,
+            Console.WriteLine("    Calibrated batch {0} adjustments",adjusted);
+            Check(compared>520&&open>30&&adjusted>400&&skips==42&&error<1e-9,
                 "Üç kamera dizisinde süreler arası aktarım, eski gözlemlerden tek tek hesaplanan artıklar ve tahmin hatalarıyla uyuşuyor");
             DisjointTransferChecks();
         }

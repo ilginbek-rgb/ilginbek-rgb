@@ -109,7 +109,8 @@ namespace Tunek
                         !NearToe(f.NearTime,r.NearTime)||!NearToe(f.Near,r.Near)||!NearToe(f.Blend,r.Blend)||
                         f.DistantWord.HasValue!=r.DistantWord.HasValue||
                         !NearToe(f.DistantWord.GetValueOrDefault(),r.DistantWord.GetValueOrDefault())||
-                        !NearToe(f.Transfer,r.Transfer)||!NearToe(f.Revised,r.Revised))
+                        !NearToe(f.Transfer,r.Transfer)||!NearToe(f.Revised,r.Revised)||
+                        f.LocalError.HasValue!=r.LocalError.HasValue||!NearToe(f.Calibrated,r.Calibrated))
                         throw new Exception("Forecast depends on choice of time unit or origin");
                     if(pass==0&&(f.Difference.HasValue!=f.SeparateWord.HasValue||
                        !NearToe(f.Difference.GetValueOrDefault(),f.SeparateWord.GetValueOrDefault())||
@@ -153,6 +154,7 @@ namespace Tunek
             IntervalPartialOverlap();
             NearbyBoundaryChecks();NearbyMatrixChecks();NearbyStudy();
             SightTransferChecks();SightTransferStudy();
+            SightResidualChecks();SightResidualStudy();
             foreach(GapPattern p in Enum.GetValues(typeof(GapPattern)))IntervalReplay(p,32,160,640973);
         }
     }

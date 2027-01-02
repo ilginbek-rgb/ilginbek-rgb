@@ -48,9 +48,9 @@ namespace Tunek
                 if(weight==0||cells==null||!cells.TryGetValue(index,out cell))return default(Row);
                 return (split?cell.Split:cell.Data).Scale(weight*PairedSight.ScoreWeight(step-cell.At));
             }
-            void Insert(int index,long step,double weight,double gap,bool hit){
+            void Insert(int index,long step,double weight,double gap,double value){
                 if(weight==0)return;
-                var point=new Row{Mass=weight,Hits=hit?weight:0,Time=new Intervals{Mean=gap}};
+                var point=new Row{Mass=weight,Hits=value*weight,Time=new Intervals{Mean=gap}};
                 var row=Merge(Read(index,step,1),point);
                 // Distant comparisons sum across bands without a query
                 // kernel. Squared weights split one observation across them.
@@ -58,10 +58,13 @@ namespace Tunek
                 cells[index]=new Cell{At=step,Data=row,Split=split};
             }
             internal void Add(Location at,long step,bool previous,bool hit,double gap){
+                AddValue(at,step,previous,hit?1:0,gap,1);
+            }
+            internal void AddValue(Location at,long step,bool previous,double value,double gap,double weight){
                 if(cells==null)cells=new Dictionary<int,Cell>();
                 int key=2*at.Index+(previous?1:0);
-                Insert(key,step,at.Left,gap,hit);
-                Insert(key+2,step,at.Right,gap,hit);
+                Insert(key,step,at.Left*weight,gap,value);
+                Insert(key+2,step,at.Right*weight,gap,value);
             }
             internal Row At(Location at,long step,bool previous){
                 int key=2*at.Index+(previous?1:0);
@@ -89,6 +92,7 @@ namespace Tunek
             t.Near=nearbyWord.Apply(t.NearTime,t.NearWord.GetValueOrDefault());
             t.Blend=t.Combined+(t.Near-t.Combined)/(1+Math.Exp(-nearbyOdds));
             PredictTransfer(own,at,ref t);
+            PredictResidual(at,ref t);
         }
         // Only confirmed, nonduplicate outcomes reach this method.
         void LearnNearby(Trial t,bool hit,Binding word){
@@ -100,6 +104,7 @@ namespace Tunek
             nearbyWord.Add(t.NearWord.GetValueOrDefault(),t.NearTime,hit);
             nearbyOdds=Keep*nearbyOdds+2*(PairedSight.Loss(t.Combined,hit)-PairedSight.Loss(t.Near,hit));
             LearnTransfer(at,t,hit);
+            LearnResidual(at,t,hit);
         }
     }
 }

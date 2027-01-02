@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski ipucu tersini söylediğinde
+
+Tanıdık bir sözcük önceden son görsel algı sonucunun tekrarlanacağını haber veriyordu. Uzun bir aradan sonra aynı sözcük bu kez değişime işaret etti. [48 yapay dizide](tests/SightTransferStudy.cs) gözlemciye ilişkinin ne zaman değiştiğini söylemedik. Kendi hatalarından öğrenince 96 saniyelik aralarda ilk 16 çiftin ortalama karesel hatası **0,2933’ten 0,2755’e** indi. Aktarımı kaldırınca hata 0,2851’di. Eski ilişki sürdüğünde ise yeni tahmin başlangıçta biraz daha fazla yanıldı (0,1996’dan 0,2004’e).
+
+**[Deneyim neyi değiştiriyor?](src/SightResidual.cs)** Gözlemci sonuç gelmeden önce başka sürelerden gelen ipucunun görsel algılamayı mı yoksa algılanmamayı mı desteklediğini kaydediyor. Benzer sürelerde iki yöndeki eski tahminlerin hatalarını karşılaştırıyor. Bir önceki ölçümde görüntünün bulunduğu ve bulunmadığı durumlarda sürenin logaritmasıyla ilişkili eğilimi ayrı ayrı çıkarıyor. Ardından iki durum için ortak bir katsayı öğreniyor. Güçlü ipuçları daha çok ağırlık taşıyor. Geçmişin ağırlığı 32 doğrulanmış geçişte yarıya iniyor. Düzeltme o anki ipucunun gücünü aşamıyor. Yönü tek başına 96 veya 100 saniyelik ara belirlediğinde [160 tahminin tamamı](tests/SightResidualChecks.cs) aynı kaldı.
+
+**[İki yeni süre aralığı](tests/SightResidualStudy.cs).** Rastgele kontrol dışında ilk 160 çiftte X tekrar olasılığının %80, Y ise %20 olacağını haber veriyordu. Tanıdık sözcüğün yerini değiştirdik ve her defasında başka bir sözcükle eşleştirdik. 88–104 ve 176–208 saniyelik araları rastgele sırayla kullandık. Her satır 32 tekrardaki 5.120 yeni tahminin tamamını içeriyor. Bir kontrol önceki tüm hataları süre benzerliğine göre ağırlıklandırmadan kullanıyor. Diğeri önceki algı sonucuna göre ayrı katsayılar öğreniyor. Düşük değer daha iyi.
+
+| Sonraki ilişki | Önceki hesap | Süreler birlikte | Ayrı katsayılar | Benzer sürelerde düzeltme |
+|---|---:|---:|---:|---:|
+| Aynı | 0,1795 | 0,1720 | 0,1778 | 0,1765 |
+| Ters | 0,2118 | 0,2094 | 0,2100 | 0,2094 |
+| Yalnız uzun aralarda ters | 0,2144 | 0,2037 | 0,2058 | 0,2016 |
+| Yalnız önceki algılama başarılıysa ters | 0,1766 | 0,1785 | 0,1763 | 0,1770 |
+| Bağ kayboldu | 0,2572 | 0,2593 | 0,2580 | 0,2578 |
+| Baştan sona rastgele | 0,2552 | 0,2555 | 0,2553 | 0,2553 |
+| Yalnız süre aralığı bilgi taşıyor | 0,1963 | 0,1980 | 0,1968 | 0,1969 |
+
+İlişki aynı kaldığında tüm süreleri birleştiren hesap en düşük hatayı verdi. Yalnız uzun aralarda ilişki tersine döndüğünde benzer sürelerdeki hatalardan öğrenmek 32 tekrarın hepsinde önceki tahmini iyileştirdi. Bağ kaybolduğunda hata arttı. [Panel](src/CareReading.cs) yalnız karşılaştırılabilen sınıfları içeriyor ve her konuşma aralığına aynı ağırlığı veriyor. Oturum verileri yalnız gözlem için kullanılıyor.
+
+[Alex’in yeni nesne özelliklerine aktarımı](https://pubmed.ncbi.nlm.nih.gov/16812572/) ve [güvercinlerde aralıkların değiştirildiği tersine öğrenme çalışması](https://pubmed.ncbi.nlm.nih.gov/23066981/) farklı kontroller için fikir verdi. Bu yapay dizilerde ölçtüğümüz başarı görsel algılayıcının sonucunu öngörmekle sınırlı. Buradan sözcük anlama sonucu çıkaramayız.
+
 ## Sinyalin gücü kaynağı ele verdiğinde
 
 **0,821 ile 0,824** arasındaki dört ardışık düzeyde bir ses örüntüsü, bir sözcük yeniliği daha baskındı. Sinyalin gücü tek başına kaynağı ele verdiği hâlde [önceki hesap](#yakın-güçte-iki-sinyal) 3.840 karşılaştırmanın tümüne izin verdi. [Yeni hesap](src/StressStrength.cs) bu koşulda hiçbirine izin vermedi. Kaynak sinyal gücünden bağımsız değişip sonraki stresi öngördüğünde 3.840 karşılaştırmanın tamamı korundu. [Yapay sinyaller](tests/StressStrengthStudy.cs) kullandık.

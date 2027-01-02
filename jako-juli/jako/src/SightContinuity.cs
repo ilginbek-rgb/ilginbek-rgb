@@ -84,6 +84,8 @@ namespace Tunek
             internal double? NearWord;
             internal double? DistantWord;
             internal double Transfer,Revised;
+            internal double? LocalError;
+            internal double Calibrated;
         }
         internal static Trial? Freeze(ref SightContinuity[] models,int cue,int camera,double at,double context,
                                       Binding word=null){
@@ -160,6 +162,8 @@ namespace Tunek
             internal double NearTime,Near,Blend;
             internal long DistantMatches,TransferWindows;
             internal double Transfer,Revised;
+            internal long ErrorClasses,ErrorMatches;
+            internal double BeforeCorrection,AfterCorrection;
             internal void Include(Trial t,bool hit){
                 if(!t.Previous.HasValue)return;
                 Classes++;
@@ -179,6 +183,11 @@ namespace Tunek
                 if(t.NearWord.HasValue)LocalMatches=1;
                 Transfer+=PairedSight.Loss(t.Transfer,hit);
                 Revised+=PairedSight.Loss(t.Revised,hit);
+                if(t.LocalError.HasValue){
+                    ErrorClasses++;
+                    BeforeCorrection+=PairedSight.Loss(t.Revised,hit);
+                    AfterCorrection+=PairedSight.Loss(t.Calibrated,hit);
+                }
                 if(t.DistantWord.HasValue)DistantMatches=1;
                 if(t.DistantWord.HasValue&&!t.NearWord.HasValue)TransferWindows=1;
             }
@@ -201,6 +210,13 @@ namespace Tunek
                 LocalMatches+=window.LocalMatches;
                 Transfer+=(window.Transfer/window.Classes-Transfer)/Windows;
                 Revised+=(window.Revised/window.Classes-Revised)/Windows;
+                // Compare exactly the same classes within each supported
+                // window. A busy scene still has the weight of one window.
+                if(window.ErrorClasses>0){
+                    ErrorMatches++;
+                    BeforeCorrection+=(window.BeforeCorrection/window.ErrorClasses-BeforeCorrection)/ErrorMatches;
+                    AfterCorrection+=(window.AfterCorrection/window.ErrorClasses-AfterCorrection)/ErrorMatches;
+                }
                 DistantMatches+=window.DistantMatches;
                 TransferWindows+=window.TransferWindows;
             }

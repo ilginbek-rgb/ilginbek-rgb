@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the old cue points the wrong way
+
+A familiar word used to predict a repeat of the last visual detection. After a longer pause it predicts a change instead. In [48 simulated runs](tests/SightTransferStudy.cs) the observer learned from its own errors without receiving the switch time. At 96 seconds the mean squared error over the first 16 pairs fell from **0.2933 to 0.2755**. Omitting transfer scored 0.2851. When the old association held, the new estimate initially cost a little accuracy (0.1996 to 0.2004).
+
+**[What changes with experience](src/SightResidual.cs).** Before the outcome arrives, the observer records whether evidence from other pauses points toward a detection or a miss. It compares earlier prediction errors for those two directions at similar pauses. It removes the trend with log pause separately after hits and misses, then shares a slope across the two states. Stronger contrasts receive more weight. Evidence halves over 32 confirmed transitions. The correction cannot exceed the current contrast. When timing alone distinguishes the directions at 96 and 100 seconds, [all 160 forecasts](tests/SightResidualChecks.cs) stay unchanged.
+
+**[Two new pause ranges](tests/SightResidualStudy.cs).** In 160 initial pairs, X predicted an 80% chance of repetition and Y predicted 20%, except in the random control. We moved the familiar word to the other position, used a new companion every time and interleaved pauses of 88–104 and 176–208 seconds. Each row covers all 5,120 later forecasts across 32 runs. The pooled control uses the full earlier history without weighting by pause similarity. The separate control fits different slopes after a hit and a miss. Lower is better.
+
+| Later association | Earlier estimate | Pooled ranges | Separate slopes | Local correction |
+|---|---:|---:|---:|---:|
+| Unchanged | 0.1795 | 0.1720 | 0.1778 | 0.1765 |
+| Reversed | 0.2118 | 0.2094 | 0.2100 | 0.2094 |
+| Reversed only after longer pauses | 0.2144 | 0.2037 | 0.2058 | 0.2016 |
+| Reversed only after detections | 0.1766 | 0.1785 | 0.1763 | 0.1770 |
+| Disappears | 0.2572 | 0.2593 | 0.2580 | 0.2578 |
+| Random throughout | 0.2552 | 0.2555 | 0.2553 | 0.2553 |
+| Only pause range predicts repetition | 0.1963 | 0.1980 | 0.1968 | 0.1969 |
+
+When the relationship stayed stable, pooling all pauses worked best. Local correction beat the earlier estimate in all 32 runs with a reversal confined to longer pauses, but lost accuracy when the association disappeared. The [panel](src/CareReading.cs) compares only eligible classes with equal weight per speech window. Session totals inform observation only.
+
+[Alex’s transfer to unfamiliar object features](https://pubmed.ncbi.nlm.nih.gov/16812572/) and [pigeon reversal experiments with altered intervals](https://pubmed.ncbi.nlm.nih.gov/23066981/) motivate distinct controls. These synthetic forecasts measure detector prediction. They cannot establish word comprehension.
+
 ## When strength gives away the source
 
 At four successive alert levels, **0.821 to 0.824**, the stronger input alternated between a sound pattern and word novelty. The [previous estimate](#when-two-alerts-almost-coincide) allowed all 3,840 comparisons even though strength alone identified the input. The [new estimate](src/StressStrength.cs) held back all 3,840. When source varied independently and predicted later stress, it retained all 3,840 comparisons. These were [synthetic sequences](tests/StressStrengthStudy.cs).
