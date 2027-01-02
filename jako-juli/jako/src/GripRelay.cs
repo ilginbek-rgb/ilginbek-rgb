@@ -24,6 +24,7 @@ namespace Tunek
             internal bool HasQuadratic;
             internal double MatchedLevel,MatchedTime,FullLevel,FullTime,QuadraticGain;
             internal double MatchedError,QuadraticError;
+            internal GripOpposition.Trial Opposition;
         }
         struct Regression {
             internal const double Ridge=1,Retain=.95;
@@ -78,6 +79,7 @@ namespace Tunek
         internal struct Fit {
             Regression halves,linear;
             QuadraticFit extended;
+            internal GripOpposition.Fit Opposition;
             internal long Examples {get{return halves.Examples;}}
             internal long MomentExamples {get{return linear.Examples;}}
             internal long QuadraticExamples {get{return extended.Examples;}}
@@ -101,6 +103,7 @@ namespace Tunek
         readonly double[] byCount=new double[Toes],byTime=new double[Toes];
         readonly double[] moment=new double[Toes],byMoment=new double[Toes];
         readonly double[] quadratic=new double[Toes],byPair=new double[Toes],byThree=new double[Toes];
+        readonly GripOpposition opposition=new GripOpposition();
         Trial issued;
         static double Share(double[] pads,int toe){
             int i=3*toe;
@@ -137,6 +140,7 @@ namespace Tunek
             for(int i=0;i<Toes;i++){
                 byCount[i]/=a;byTime[i]/=b;byMoment[i]/=c;byPair[i]/=d;byThree[i]/=e;
             }
+            opposition.Issue(x.Opposed,byThree,fit.Opposition);
         }
         internal Trial Score(GripForecast.Sample later,ref Fit next){
             var t=issued;var observation=new Fit();
@@ -151,6 +155,7 @@ namespace Tunek
                 t.QuadraticError+=.5*Math.Abs(y-byThree[i]);
                 observation.Add(count[i],timing[i],moment[i],y-held[i],quadratic[i]);
             }
+            t.Opposition=opposition.Score(later.Pressure,byThree,t.QuadraticError,ref next.Opposition);
             next.Learn(observation);
             return t;
         }

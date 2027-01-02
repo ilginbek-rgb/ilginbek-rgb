@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · When the toe seemed quiet
+
+Two rises and two falls cancelled out. Tracking both directions helped predict pressure on [a different group of toes](biology.md#two-signals-under-one-toe). When the link reversed, the first prediction got worse. With the faster moving branch the combined estimate recovered its advantage after three confirmed grips in the simulation.
+
 ## 2 January 2027 · A signal still on the way
 
 At the end of contact and receptor firing, 341 impulses were still travelling across [256 synthetic contacts](biology.md#after-the-last-impulse-leaves-the-toe). Following them and the subsequent recovery raised the minimum starting reserve in 111 cases. Which approach needed more reserve sometimes depended on the sampling clock.

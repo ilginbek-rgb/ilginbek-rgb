@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Signale unter einer Zehe
+
+Der Druck verlagert sich zwischen zwei Ballen derselben Zehe. Beim [simulierten Griff](tests/GripOppositionStudy.cs) feuerten die Kanäle für Be- und Entlastung je zweimal. Selbst die Zeitpunkte stimmten überein. Nach der Subtraktion sah die Zehe genauso aus wie eine Zehe ohne Impulse.
+
+Der [Drucksensor](src/PlantarAfferents.cs) behält jetzt auch die kleinere der beiden Impulszahlen über 250 ms. So lässt sich Aktivität in beiden Richtungen erfassen, auch wenn die Impulse zeitlich versetzt sind. Der [Beobachter](src/GripOpposition.cs) vergleicht jede Zehe mit dem Mittelwert aller acht Zehen und lernt, ob die Abweichung Fehler der [bisherigen Prognose](src/GripRelay.cs) erklärt. Gleiche Werte an allen Zehen liefern keine zusätzliche Information.
+
+**Übertragung und Umkehr.** Bei 32 simulierten Griffen verlagerte sich die Last zwischen den Füßen. Dann wechselte das Muster auf zwei Zehen jedes Fußes. Ein gesonderter Astabschnitt berührte den Fuß bei 450 ms, nach der Prognose bei 250 ms. Bei beiden Geschwindigkeiten verschob die erste Prognose 7,87 Prozentpunkte der Last zu den aktiveren Zehen. Als sich der Zusammenhang umkehrte, vergrößerte das den ersten Fehler.
+
+![Nach der Umkehr unterschreitet die Mischung bei beiden Geschwindigkeiten den Fehler der Differenzprognose früher als die lange Vorgeschichte allein.](grip-opposition.svg)
+
+Der Fehler bei 500 ms ist die halbe Summe der absoluten Abweichungen aller Lastanteile in Prozentpunkten. **n** zählt die bestätigten Griffe seit der Umkehr. **S** nutzt die vorzeichenbehafteten Signale, **L** zusätzlich die längere Vorgeschichte der Aktivität in beiden Richtungen. **M** lernt eine Mischung aus S, L und einer kürzeren Vorgeschichte.
+
+| Geschwindigkeit | S | Erstes M nach Umkehr | M unter S nach | L unter S nach |
+|---|---:|---:|---:|---:|
+| 1× | 4,77 | 12,63 | 4 Griffen | 17 Griffen |
+| 5× | 7,93 | 15,79 | 3 Griffen | 12 Griffen |
+
+**Ein irreführendes Signal.** Bei [48 neuen Folgen](tests/GripOppositionChecks.cs) mit unabhängigen Druckänderungen schnitt M nur sechsmal besser ab als S. Der mittlere Fehler stieg von 2,485 auf 2,505 Punkte. Bei stabilem Zusammenhang sank er von 6,171 auf 2,546. Auf 48 erste Beobachtungen folgten jeweils 96 bewertete Prognosen.
+
+Bei jeder informativen Beobachtung bleiben 95 % oder 75 % des bisherigen Gewichts erhalten. Die Ridge-Strafe beträgt 1. Wir begrenzen die Anteile auf positive Werte oder null und normieren sie. Die Mischung lernt aus früheren Prognosen mit 95 % Erhaltung und einer Strafe von 0,0001 für die beiden Korrekturen. Erst eine spätere gültige Beobachtung bestätigt das Ergebnis. Die [Anzeige](src/CareReading.cs) vergleicht die Fehler beim aktuellen Griff. Die Schätzungen gelten nur für die Sitzung und steuern keine Bewegung.
+
+[Alex’ Vergleiche](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) aus der Forschung zu *The Alex Studies* regten den Test mit neuer Anordnung an. [Sperlingspapageien](https://elifesciences.org/articles/46415) passten beim Landen ihre Fußbewegung der Oberfläche an. Impulszahlen, Zeiten und Lernraten sind Simulationsergebnisse oder Annahmen. Wir haben keine Landung in der laufenden Sitzung beobachtet.
+
 ## Nach dem letzten Impuls aus der Zehe
 
 Der letzte Rezeptor feuert. Wie viel Arbeit bleibt übrig? Bei 233 von 256 simulierten Kontakten waren noch Impulse zu den Nervenendigungen unterwegs. Bei **111 Kontakten** erhöhte die weitere Rechnung die erforderliche Anfangsreserve an Energie. In 167 Fällen feuerte noch eine nachgeschaltete Zelle.

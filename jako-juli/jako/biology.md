@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two signals under one toe
+
+Pressure moves from one pad to another on the same toe. In the [synthetic grip](tests/GripOppositionStudy.cs) the rising channel fired twice and the falling channel twice. Even their timing matched. Subtracting them erased the entire signal. A quiet toe gave the same reading.
+
+The [pressure circuit](src/PlantarAfferents.cs) now also keeps the smaller of the two pulse counts over 250 ms. This measures activity in both directions. It does not require simultaneous firing. The [observer](src/GripOpposition.cs) compares each toe with the average over eight toes and learns whether the difference explains errors in its [signed forecast](src/GripRelay.cs). A common change supplies no extra evidence.
+
+**Transfer and reversal.** After 32 synthetic grips in which load shifted between feet, we moved the pattern to two toes on each foot. A separate branch section entered contact at 450 ms, after the forecast at 250 ms. At both entry speeds the initial forecast shifted 7.87 percentage points of load toward the more active toes. When the association reversed, this made the first error worse.
+
+![After a reversal, at both entry speeds the model using two histories begins above the signed error and drops below it sooner than the long history alone.](grip-opposition.svg)
+
+The chart shows error at 500 ms in percentage points, half the sum of absolute differences across toe shares. **n** counts earlier confirmed grips since reversal. **S** uses the signed signals, **L** adds the longer history of activity in both directions and **M** learns a mixture of S, L and a shorter history.
+
+| Entry speed | S | First M after reversal | M below S after | L below S after |
+|---|---:|---:|---:|---:|
+| 1× | 4.77 | 12.63 | 4 updates | 17 updates |
+| 5× | 7.93 | 15.79 | 3 updates | 12 updates |
+
+**The cost of a false clue.** In [48 new sequences](tests/GripOppositionChecks.cs) with unrelated pressure changes, M beat S in only 6. Mean error rose from 2.485 to 2.505 points. With a stable link it fell from 6.171 to 2.546. Each sequence used 48 initial observations and 96 scored forecasts.
+
+The fits retain 95% or 75% per informative update, with ridge penalty 1. Negative estimates are clipped and shares normalized before the mixture learns from previously issued forecasts (95% retention, penalty 0.0001 on the two corrections). Only a later valid reading confirms an update. The [panel](src/CareReading.cs) compares the errors for the current grip. These session estimates cannot direct movement.
+
+[Alex’s comparisons](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/) from the work behind *The Alex Studies* motivated testing a familiar relationship in a new arrangement. [Pacific parrotlets](https://elifesciences.org/articles/46415) adjusted foot motion to the surface at touchdown. The signal counts, times and learning rates here are simulation results or assumptions. We did not observe a live landing.
+
 ## After the last impulse leaves the toe
 
 How much work remains once the toe stops sending new impulses? In 233 of 256 synthetic contacts, impulses were still travelling to the terminals. In **111 contacts**, finishing the calculation raised the minimum energy reserve needed at the start. In 167, a relay cell fired after the cut.

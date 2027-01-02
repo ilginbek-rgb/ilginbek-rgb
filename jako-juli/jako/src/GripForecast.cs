@@ -14,6 +14,7 @@ namespace Tunek
             internal readonly double[] Pressure=new double[Pads],Fast=new double[Pads],Slow=new double[Pads];
             internal readonly int[] Balance=new int[GripRelay.Toes],Phase=new int[GripRelay.Toes];
             internal readonly int[] Moment=new int[GripRelay.Toes],Quadratic=new int[GripRelay.Toes];
+            internal readonly int[] Opposed=new int[GripRelay.Toes];
             internal long Tick;
             internal double Delivered,Delay;
             internal void Capture(long tick,double now,double delay,double[] from,double[] to,double part,
@@ -46,7 +47,7 @@ namespace Tunek
             internal double Hold {get{return 1-(Fast+Slow);}}
             internal Mixture(double fast,double slow){Fast=fast;Slow=slow;}
         }
-        struct Fit
+        internal struct Fit
         {
             // Fit a convex combination of the last pressure, tissue and
             // reference. Equal regularisation on all three coefficients
@@ -63,8 +64,11 @@ namespace Tunek
                 fy=Retain*fy+observation.fy;sy=Retain*sy+observation.sy;
                 if(Examples<long.MaxValue)Examples++;
             }
-            internal Mixture Solve(){
-                double a=ff+2*Ridge,b=ss+2*Ridge,c=fs+Ridge,u=fy+Ridge,v=sy+Ridge;
+            // The original tissue fit starts with equal weights. For
+            // optional corrections, shrink toward the baseline instead.
+            internal Mixture Solve(bool preferBaseline=false){
+                double prior=preferBaseline?0:Ridge;
+                double a=ff+(Ridge+prior),b=ss+(Ridge+prior),c=fs+prior,u=fy+prior,v=sy+prior;
                 double det=a*b-c*c,f=(b*u-c*v)/det,s=(a*v-c*u)/det;
                 if(f>=0&&s>=0&&f+s<=1)return new Mixture(f,s);
                 // A minimum outside the triangle puts the constrained
@@ -89,6 +93,7 @@ namespace Tunek
         internal long RelayExamples {get{return relayLearned.Examples;}}
         internal long MomentExamples {get{return relayLearned.MomentExamples;}}
         internal long QuadraticExamples {get{return relayLearned.QuadraticExamples;}}
+        internal long OpposedExamples {get{return relayLearned.Opposition.Examples;}}
         Trial? pending;
         internal Trial? Latest {get;private set;}
         internal long Examples {get{return learned.Examples;}}

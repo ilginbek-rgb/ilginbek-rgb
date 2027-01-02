@@ -897,7 +897,7 @@ namespace Tunek
                 int rise=foot*Channels+1,fall=rise+1;
                 for(int digit=0;digit<Toes;digit++){
                     int toe=foot*Toes+digit,mask=1<<digit;
-                    int total=digitTotals[rise*Toes+digit]-digitTotals[fall*Toes+digit];
+                    int up=digitTotals[rise*Toes+digit],down=digitTotals[fall*Toes+digit];
                     int early=0,moment=0,quadratic=0;
                     for(int t=0;t<WindowMs;t++){
                         int slot=t*2*Channels;
@@ -911,8 +911,9 @@ namespace Tunek
                         // Subtract the uniform mean before aggregating.
                         quadratic+=pulse*(3*k*k-(WindowMs*WindowMs-1));
                     }
-                    sample.Balance[toe]=total;
-                    sample.Phase[toe]=total-2*early;
+                    sample.Balance[toe]=up-down;
+                    sample.Opposed[toe]=Math.Min(up,down);
+                    sample.Phase[toe]=up-down-2*early;
                     sample.Moment[toe]=moment;
                     sample.Quadratic[toe]=quadratic;
                 }

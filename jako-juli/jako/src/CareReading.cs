@@ -596,7 +596,13 @@ namespace Tunek
                 var r=trial.Relays.Value;
                 line+=string.Format(Tr,"\n8 parmağa düşen payın tahmin hatası · Son dağılım %{0:0.0} · doku karışımı %{1:0.0}",
                     100*r.HoldError,100*r.TissueError);
-                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment&&!r.HasQuadratic)
+                var pair=r.Opposition;
+                if(pair.Distinct){
+                    line+=string.Format(Tr,"\nAynı parmakta yük artışı ve azalışı · {0} önceki örüntü",pair.Prior);
+                    if(pair.Prior>0)line+=string.Format(Tr," · iki yönü de sayınca hata %{0:0.0}, farkla %{1:0.0}",
+                        100*pair.Error,100*r.QuadraticError);
+                }
+                if(!r.HasCount&&!r.HasPhase&&!r.HasMoment&&!r.HasQuadratic&&!pair.Distinct)
                     return line+"\nBu aralıkta atım sayısı ve zamanlaması parmakları ayırt etmiyor.";
                 if(r.HasCount||r.HasPhase){
                     line+=string.Format(Tr,"\nİki yarıya göre · {0} önceki örüntü",r.Prior);

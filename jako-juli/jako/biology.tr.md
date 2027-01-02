@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tek parmağın altındaki iki sinyal
+
+Aynı parmağın altındaki iki temas noktası arasında yük kaydırdık. [Yapay kavramada](tests/GripOppositionStudy.cs) basınç artışı ve azalışına duyarlı kanallar ikişer atım üretti. Atımların zamanları da aynıydı. İki sinyali birbirinden çıkarınca geriye hiçbir şey kalmadı. Hiç atım üretmeyen parmak da aynı sonucu veriyordu.
+
+[Basınç devresi](src/PlantarAfferents.cs) artık 250 ms boyunca iki kanalın ürettiği atım sayılarından küçük olanı da saklıyor. Böylece atımlar farklı anlarda gelse bile iki yöndeki etkinliği izleyebiliyoruz. [Gözlemci](src/GripOpposition.cs) her parmağı sekiz parmağın ortalamasıyla karşılaştırıyor. Aradaki farkın [önceki tahminin](src/GripRelay.cs) hatasını açıklayıp açıklamadığını öğreniyor. Bütün parmaklarda aynı değer çıkarsa ek kanıt oluşmuyor.
+
+**Öğrenilen bağ başka parmaklara taşınıyor mu?** İlk 32 yapay kavramada yük iki ayak arasında değişti. Sonra örüntüyü her ayağın iki parmağına taşıdık. Tahmin 250. milisaniyede yapıldı. Ayrı bir dal kesiti 450. milisaniyede ayağa değdi. İki giriş hızında da ilk tahmin daha etkin parmakların yük payını 7,87 yüzde puanı artırdı. İlişki tersine dönünce bu beklenti ilk hatayı büyüttü.
+
+![Bağlantı tersine döndüğünde iki geçmişi birleştiren tahmin, her iki giriş hızında da yalnız uzun geçmişi kullanandan daha erken toparlanıyor.](grip-opposition.svg)
+
+Grafikte 500. milisaniyedeki hata yüzde puanıyla gösteriliyor. Sekiz parmağın yük paylarındaki mutlak hataları toplayıp ikiye bölüyoruz. **n** tersine dönüşten sonra doğrulanmış kavrama sayısı. **S** iki kanalın farkını ve zamanlamasını kullanıyor. **L** iki yönlü etkinliğin uzun geçmişini de ekliyor. **M** ise S, L ve daha kısa bir geçmişin tahmine ne ölçüde katılacağını öğreniyor.
+
+| Giriş hızı | S | Tersine dönüşte ilk M | M ne zaman S’nin altına indi? | L ne zaman S’nin altına indi? |
+|---|---:|---:|---:|---:|
+| 1× | 4,77 | 12,63 | 4 kavrama sonra | 17 kavrama sonra |
+| 5× | 7,93 | 15,79 | 3 kavrama sonra | 12 kavrama sonra |
+
+**Yanıltıcı ipucunun bedeli.** Basınç değişimiyle bağlantı yokken M, [48 yeni dizinin](tests/GripOppositionChecks.cs) yalnızca 6’sında S’yi geçti. Ortalama hata 2,485 puandan 2,505’e çıktı. Bağlantı sabitken 6,171’den 2,546’ya indi. Her dizide 48 başlangıç gözleminin ardından 96 tahmin puanlandı.
+
+Bilgi taşıyan her gözlemde geçmişin %95’i veya %75’i korunuyor. Düzenlileştirme katsayısı 1. Negatif payları sıfırlayıp toplamı bire getiriyoruz. Karışımın ağırlıkları daha önce yapılmış tahminlerden öğreniliyor. Burada geçmişin %95’i korunuyor ve iki düzeltmenin katsayısına 0,0001 ağırlıkla ceza uygulanıyor. Yalnızca sonraki geçerli ölçüm öğrenmeyi kesinleştiriyor. [Panel](src/CareReading.cs) son kavramanın hatalarını karşılaştırıyor. Bu tahminler oturumla sınırlı ve hareketleri yönetmiyor.
+
+*The Alex Studies* kapsamındaki [Alex’in karşılaştırmaları](https://pmc.ncbi.nlm.nih.gov/articles/PMC1338917/), öğrenilen ilişkiyi yeni bir düzende sınama fikrine kaynak oldu. [Pasifik papağancıkları](https://elifesciences.org/articles/46415) inişte ayak hareketlerini yüzeye göre ayarlıyordu. Buradaki atım sayıları, süreler ve öğrenme hızları simülasyon sonuçları ya da model varsayımları. Canlı oturumda bir iniş gözlemlemedik.
+
 ## Parmaktan çıkan son sinyalden sonra
 
 Son duyu hücresi sinyalini gönderdi. Geriye ne kadar iş kaldı? Simülasyondaki 256 temasın 233’ünde sinir uçlarına doğru hâlâ sinyaller ilerliyordu. Hesabı sürdürünce **111 temasta** başlangıç için hesaplanan en düşük enerji rezervi yükseldi. 167 temasta iletim zincirindeki bir sonraki hücre bu andan sonra sinyal üretti.

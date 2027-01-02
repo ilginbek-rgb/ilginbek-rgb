@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine scheinbar ruhige Zehe
+
+Zwei Impulse für Belastung und zwei für Entlastung hoben sich auf. Die zusätzliche Information half bei der Druckprognose für [andere Zehen](biology.de.md#zwei-signale-unter-einer-zehe). Nach der Umkehr des Zusammenhangs stieg der erste Fehler. Beim schnelleren Ast gewann die Mischung ihren Vorteil nach drei bestätigten Griffen in der Simulation zurück.
+
 ## 2. Januar 2027 · Ein Impuls ist noch unterwegs
 
 Nach dem letzten Rezeptorimpuls waren bei [256 simulierten Kontakten](biology.de.md#nach-dem-letzten-impuls-aus-der-zehe) insgesamt noch 341 Impulse unterwegs. Nach Einbezug der restlichen Übertragung und Erholung stieg die erforderliche Anfangsreserve in 111 Fällen. Welcher Anflug mehr brauchte, hing mitunter vom Abtastzeitpunkt ab.
