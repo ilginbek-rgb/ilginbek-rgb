@@ -10,6 +10,33 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Temas anında iki hız
+
+İki hız değişiminin etkilerini ayrı hesaplayıp topladığımızda 250. milisaniyede **791 µJ/kg daha fazla** ısı depolanacağını öngördük. İki hızı birlikte güncellediğimizde ise **838 µJ/kg daha az** ısı depolandı. İki değişimin mutlak değerlerinden küçük olanı esas aldığımızda bu, 4 m/s² serisindeki en büyük yön değişimiydi. Temas zamanını dört farklı noktaya kaydırdığımızda da sürdü.
+
+![313 numaralı örnek. Etkiler ayrı ayrı −59,14 ve +850,20 µJ/kg. Birlikte hesaplandığında değişim −837,91.](entry-heat.svg)
+
+**[Aynı yaklaşmanın dört hali](tests/DrivenSlipStudy.cs)**
+
+Önce sabit hızla hareket eden yuvarlak bir dala teması hesapladık. Ardından dala ivme verdik ve 3 milisaniye sonra ivmenin yönünü ters çevirdik. Yeni temas hesabından yüzeye dik bağıl hızı (N), yüzey boyunca bağıl hızı (T) veya ikisini birden (N, T) aldık. Her değişimi ilk tahmine göre ölçtük. N + T, iki ayrı değişimin toplamı. Temas zamanı, dalın dokunulan kısmı ve duyu devresinin önceki kazancı aynı kaldı. Dal temastan sonra serbestçe hareket etti.
+
+**[Fark nereden geldi](tests/ImpactHeatStudy.cs)**
+
+313 numaralı örnekte rezervler yenilenip gecikmeli buharlaşma tamamlandığında bile ayrı hesapların toplamı +686 µJ/kg, ortak hesap −738 µJ/kg verdi. Basıncı ileten sinir yolları, ayrı hesapların öngördüğünden 2,279 mJ/kg daha az metabolik enerji harcadı. Modeldeki maliyetlerle bu fark hem depolanan ısıdaki sapmayı hem de net su dengesinin 142,4 ng/kg daha yüksek çıkmasını açıklıyor. Bu örnekte çekme sinyalleri ve kayma sapmaya katkı yapmadı. Dik darbenin ısısı yalnızca N’ye bağlı olduğundan iki hesabın farkını etkilemiyor.
+
+| İvme | 250 ms sonunda ters işaret | İki çözünürlükte de aynı terslik | Dört zamanlamada da aynı terslik | Yenilenme ve buharlaşma sonrası ters işaret |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 25 / 512 | 21 | 3 | 21 / 512 |
+| 16 m/s² | 43 / 512 | 39 | 16 | 41 / 512 |
+
+Ana hesapta basınç bölgesi başına 256 örnek kullandık. Karşılaştırma için 64 örnekle tekrarladık. Ayrıca 256 örnekle dört durumu birlikte 0, 0,25, 0,5 ve 0,75 ms kaydırdık. Tersliklerin çoğu zamanlamaya bağlıydı. Son sütunda 512 örneğin tümünü bağımsız olarak yeniden saydık.
+
+**[Ayaktaki enerji](src/ContactTrace.cs)**
+
+İsteğe bağlı ısı hesabı, sıkışma sırasında o milisaniyeye kadar geri kazanılamayan işi izliyor. Geri esnemede elastik enerji geri dönüyor. Darbe ve kayma kayıplarının ayrı ayrı dörtte birini ayağa aktardık. Yalnızca sinyaller ve kayma hesaba katıldığında elde edilen sonuca darbe ısısını da ekleyince ortak değişimin işareti sırasıyla 85 ve 50 örnekte tersine döndü. Bu ısı ek sinir atımı veya buharlaşma üretmedi. Bağıl hareket enerjisinden yapılan [bağımsız hesap](tests/ImpactHeatChecks.cs) 32.000 zaman noktasında 3 × 10⁻¹⁷ J/kg’dan az fark verdi. Bunların arasında sıkışma bitmeden gözlemi kesilen 43 temas da vardı.
+
+[Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su alımını ölçüyor. [Pasifik papağancıklarının inişleri](https://elifesciences.org/articles/46415) sürtünme için, [iki Avustralya papağanı türü](https://pubmed.ncbi.nlm.nih.gov/29440360/) buharlaşma için karşılaştırma sağlıyor. Isı payları ve sinyal maliyetleri model varsayımları. Bu ayrı hesaplar canlı oturumdaki bir iniş sorununun nedenini gösteremez. Uçuş ve kavrama kararları değişmedi.
+
 ## Parmak kayarken oluşan ısı
 
 İki inişte ayak modeli her milisaniyede aynı sayıda sinir atımı üretse bile vücudun depoladığı ısı farklı olabilir. 4 m/s² serisindeki **512 çiftin 181’inde** her adımda çıkan, ulaşan ve aktarılan atımların sayıları ile toplam salım ağırlığı aynıydı. Kaymada kaybolan enerjinin dörtte birinin ayağa geçtiğini varsaydığımızda bu çiftlerde ısı farkı oluştu.

@@ -80,7 +80,9 @@ namespace Tunek
             readonly ContactComparison fixedHold=new ContactComparison();
             readonly ContactComparison entry=new ContactComparison(),hold=new ContactComparison();
             readonly SlidingHeatStudy sliding=new SlidingHeatStudy();
-            internal void Entry(int k,Impact planned,Impact observed,Impact tangent,double time,double phase,int samples,double gain){
+            readonly ImpactHeatStudy impact=new ImpactHeatStudy();
+            internal void Entry(int k,Impact planned,Impact observed,Impact tangent,Impact normal,
+                double time,double phase,int samples,double gain){
                 // Substitute entry velocities only. The original acquisition
                 // time and patch are fixed. No drive after first touch.
                 var x=ContactSample(new Motion(planned,0),128+time,phase,samples,gain);
@@ -88,7 +90,10 @@ namespace Tunek
                 var original=ContactBill(x,Source.Combined,law);
                 entry.Note(k,ContactBill(x,Source.Pressure,law),ContactBill(y,Source.Pressure,law),
                     original,ContactBill(y,Source.Combined,law),false);
-                sliding.Note(k,x,ContactSample(new Motion(tangent,0),128+time,phase,samples,gain),law,original);
+                var along=ContactSample(new Motion(tangent,0),128+time,phase,samples,gain);
+                sliding.Note(k,x,along,law,original);
+                impact.Note(k,x,ContactSample(new Motion(normal,0),128+time,phase,samples,gain),along,y,law);
+                impact.Shift(k,planned,normal,tangent,observed,128+time,phase,samples,gain,law);
             }
             internal void Hold(int k,Motion first,Motion last,double time,double phase,int samples,double gain){
                 var x=ContactSample(first,128+time,phase,samples,gain);
@@ -106,6 +111,7 @@ namespace Tunek
             internal void Report(int samples,ContactSupplyStudy coarse){
                 entry.Report("speed",samples,coarse==null?null:coarse.entry);
                 sliding.Report(samples,coarse==null?null:coarse.sliding);
+                impact.Report(samples,coarse==null?null:coarse.impact);
                 hold.Report("hold",samples,coarse==null?null:coarse.hold);
                 fixedHold.Report("full",samples,coarse==null?null:coarse.fixedHold);
                 if(coarse!=null){

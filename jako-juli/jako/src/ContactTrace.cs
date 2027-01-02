@@ -61,23 +61,37 @@ namespace Tunek
                     return through<=onset?0:slip.LossAt((through-onset)*Dt);
                 }
 
+                // The normal model partitions irreversible loading work
+                // at construction. Do not count recoverable strain energy,
+                // heat it again on rebound, or spend a cooling equivalent.
+                internal double ImpactHeat(int through){
+                    if(through<0||through>Window)throw new ArgumentOutOfRangeException("through");
+                    if(through<=onset)return 0;
+                    var normal=slip.Contact.Normal;
+                    double age=(through-onset)*Dt;
+                    return age>=normal.Compression?normal.Impact.Dissipation.HeatJ:
+                        normal.EnergyAt(age).Loss.HeatJ;
+                }
+
                 // One opening reserve and one power response, even when
                 // pressure and traction arrive on the same millisecond.
                 internal FootBalance Balance(Source source,int foot,BodyFlux other,double baseline,
                     double energy,double water,double emit,double arrival,double relay,double releaseJ,
-                    SensoryReserve total,RespiratoryLag respiratory,RefillPower power,double heatShare=0){
+                    SensoryReserve total,RespiratoryLag respiratory,RefillPower power,double heatShare=0,
+                    bool includeImpactHeat=false){
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                     if(!(heatShare>=0&&heatShare<=1))throw new ArgumentOutOfRangeException("heatShare");
-                    // The environment supplied by the caller excludes
-                    // sliding heat. Only the chosen fraction enters the
-                    // foot as inward dry heat, never as metabolic work
-                    // or obligatory evaporation. An unknown net dry rate
-                    // stays unknown. Normal impact dissipation is separate.
+                    // The caller excludes the selected inputs from the
+                    // background dry flow. Sliding has its own fraction.
+                    // Neither source is fuel or obligatory evaporation.
+                    // An unknown net dry rate stays unknown.
                     Func<long,BodyFlux> environment=null;
-                    if(heatShare>0)environment=tick=>{
+                    if(heatShare>0||includeImpactHeat)environment=tick=>{
                         int t=(int)tick;
                         var flux=other;
-                        flux.DryOutW-=heatShare*(SlidingLoss(t)-SlidingLoss(t-1))/Dt;
+                        double heat=heatShare>0?heatShare*(SlidingLoss(t)-SlidingLoss(t-1)):0;
+                        if(includeImpactHeat)heat+=ImpactHeat(t)-ImpactHeat(t-1);
+                        flux.DryOutW-=heat/Dt;
                         return flux;
                     };
                     return AdvanceFootEvents(0,Window,null,other,baseline,energy,water,emit,arrival,relay,

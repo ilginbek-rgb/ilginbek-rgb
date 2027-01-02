@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="340" viewBox="0 0 880 340" role="img" aria-labelledby="title description">
+  <title id="title">Entry 313. Changes in stored heat at 250 ms, in microjoules per kilogram</title>
+  <desc id="description">Updating the normal speed alone gives minus 59.14 and the tangential speed alone gives plus 850.20. Their sum is plus 791.06. Updating both speeds together gives minus 837.91.</desc>
+  <rect width="880" height="340" rx="14" fill="#f3f6f4"/>
+  <g font-family="sans-serif" font-size="17" fill="#254047">
+    <text x="30" y="34" font-weight="bold">ΔQ (µJ/kg)</text>
+    <text x="846" y="34" text-anchor="end">#313  ·  4 m/s²  ·  250 ms</text>
+    <path d="M25 153H855" stroke="#c3d1d2" stroke-dasharray="4 4"/>
+    <path d="M235 54V291" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="235" y="316" text-anchor="middle">−800</text>
+    <path d="M355 54V291" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="355" y="316" text-anchor="middle">−400</text>
+    <path d="M475 54V291" stroke="#486066" stroke-width="1.75"/>
+    <text x="475" y="316" text-anchor="middle">0</text>
+    <path d="M595 54V291" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="595" y="316" text-anchor="middle">400</text>
+    <path d="M715 54V291" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="715" y="316" text-anchor="middle">800</text>
+    <text x="30" y="83" font-weight="normal">N</text>
+    <rect x="457.26" y="64" width="17.74" height="26" fill="#677d84"/>
+    <text x="445.26" y="83" text-anchor="end" font-weight="normal">−59.14</text>
+    <text x="30" y="130" font-weight="normal">T</text>
+    <rect x="475.00" y="111" width="255.06" height="26" fill="#677d84"/>
+    <text x="742.06" y="130" text-anchor="start" font-weight="normal">+850.20</text>
+    <text x="30" y="198" font-weight="bold">N + T</text>
+    <rect x="475.00" y="179" width="237.32" height="26" fill="#aa5024"/>
+    <text x="724.32" y="198" text-anchor="start" font-weight="bold">+791.06</text>
+    <text x="30" y="265" font-weight="bold">(N, T)</text>
+    <rect x="223.63" y="246" width="251.37" height="26" fill="#087467"/>
+    <text x="211.63" y="265" text-anchor="end" font-weight="bold">−837.91</text>
+  </g>
+</svg>

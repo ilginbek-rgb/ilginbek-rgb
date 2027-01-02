@@ -117,6 +117,7 @@ namespace Tunek
             ContactLimits();
             ContactReference();
             SlidingHeatChecks();
+            ImpactHeatChecks();
             BandQuadrature(true);
             DrivenComparisons();
         }

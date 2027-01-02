@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Richtung einer Änderung
+
+Eine Landung, zwei Geschwindigkeitsänderungen. Die Summe der Einzeleffekte sagte mehr gespeicherte Wärme voraus. Die gemeinsame Rechnung ergab weniger. In [Beispiel 313](biology.de.md#zwei-geschwindigkeiten-beim-ersten-kontakt) entstand der Unterschied nach der Erholung durch die Drucksignale. Nur 3 von 25 solchen Umkehrungen bei 4 m/s² blieben bei allen vier zeitlichen Verschiebungen erhalten. Die Rechnungen liefen separat.
+
 ## 2. Januar 2027 · Wenn eine Erfahrung an Wert verliert
 
 Als die Verteilung der Bedürfnisse keine Entlastung mehr vorhersagte, war die neue Prognose in [41 von 64 künstlichen Durchläufen](research.de.md#wenn-ein-vertrautes-muster-an-aussagekraft-verliert) besser als die bisherige. Die Verteilung ganz wegzulassen blieb im Mittel günstiger. Bei Rückkehr des Zusammenhangs schnitt die neue Prognose 49 Mal besser ab als die bisherige. Nur die Beobachtungsanzeige nutzt diese Schätzung.

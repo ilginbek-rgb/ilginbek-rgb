@@ -17,11 +17,11 @@ namespace Tunek
                 new Shear.FibreDelays(2,3,4),gain);
         }
         static Balance ContactBill(ContactTrace trace,Source source,Power law,int side=0,Supply supply=null,
-            double heatShare=0){
+            double heatShare=0,bool includeImpactHeat=false){
             var flux=SensoryFlux();flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
             return trace.Balance(source,side,flux,.5,4,.5,ReserveUnit,ReserveUnit,.5*ReserveUnit,
-                ReserveUnit,supply??shearSupply,shearLag,law,heatShare);
+                ReserveUnit,supply??shearSupply,shearLag,law,heatShare,includeImpactHeat);
         }
         static bool SameContactTick(Traffic a,Traffic b){
             return a.Emitted==b.Emitted&&a.Arrivals==b.Arrivals&&a.RelayPulses==b.RelayPulses&&NearToe(a.Sum,b.Sum);

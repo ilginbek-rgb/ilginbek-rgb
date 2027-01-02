@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki hız birlikte değişince
+
+Aynı inişte iki hızın etkilerini ayrı hesaplayıp topladığımızda depolanan ısı arttı. İki hızı birlikte güncellediğimizde azaldı. [313 numaralı örnekte](biology.tr.md#temas-anında-iki-hız) toparlanma sonundaki fark basınç sinyallerinden geldi. 4 m/s² serisindeki 25 terslikten yalnızca 3’ü dört zamanlamada da sürdü. Hesaplar canlı oturumdan ayrı yapıldı.
+
 ## 2 Ocak 2027 · Eski deneyimin ağırlığı
 
 İhtiyaçların dağılımı rahatlamayı haber vermeyi bıraktığında yeni tahmin [64 yapay dizinin 41’inde](research.tr.md#öğrenilmiş-bir-bağ-zayıfladığında) öncekinden daha isabetliydi. Dağılımı hiç hesaba katmamak ortalamada hâlâ daha iyi sonuç verdi. Bağ geri geldiğinde yeni tahmin 49 dizide öncekini geçti. Bu hesabı yalnızca gözlem paneli kullanıyor.

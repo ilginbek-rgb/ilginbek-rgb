@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The direction of a change
+
+One landing, two speed changes. Adding their separate effects predicted more stored heat. Updating the two together gave less. In [example 313](biology.md#two-speeds-at-first-touch), the difference after recovery came from the pressure signals. Only 3 of 25 such reversals at 4 m/s² survived all four shifts of the clock. These were isolated calculations.
+
 ## 2 January 2027 · A lesson can lose its value
 
 When the distribution of needs stopped predicting relief, the new forecast improved on its predecessor in [41 of 64 synthetic runs](research.md#when-a-familiar-pattern-stops-helping). Ignoring the distribution altogether still did better on average. When the link returned, the update improved on the previous model in 49 runs. Only the observer uses this estimate.

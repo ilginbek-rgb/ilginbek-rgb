@@ -10,6 +10,33 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Zwei Geschwindigkeiten beim ersten Kontakt
+
+Nach 250 ms ergab die Summe zweier einzeln berechneter Geschwindigkeitsänderungen **791 µJ/kg mehr** gespeicherte Wärme. Bei gemeinsamer Aktualisierung waren es **838 µJ/kg weniger**. Das war bei 4 m/s² die stärkste Umkehr, gemessen am kleineren Betrag der beiden Änderungen. Sie blieb bei allen vier zeitlichen Verschiebungen erhalten.
+
+![Beispiel 313. Die einzelnen Änderungen betragen −59,14 und +850,20 µJ/kg. Zusammen ergeben sie −837,91.](entry-heat.svg)
+
+**[Vier Varianten desselben Anflugs](tests/DrivenSlipStudy.cs)**
+
+Zunächst berechneten wir den Kontakt mit einem runden Ast bei konstanter Geschwindigkeit. Dann beschleunigten wir den Ast und kehrten die Beschleunigung nach 3 ms um. Aus der neuen Berechnung übernahmen wir die Relativgeschwindigkeit senkrecht zur Oberfläche (N), entlang der Oberfläche (T) oder beide zusammen (N, T). Bezugspunkt war jedes Mal die ursprüngliche Prognose. N + T addiert die beiden einzeln ermittelten Änderungen. Kontaktzeit, Holzstelle und bisherige sensorische Verstärkung bleiben gleich. Nach dem Kontakt bewegt sich der Ast frei.
+
+**[Woher der Unterschied kommt](tests/ImpactHeatStudy.cs)**
+
+In Beispiel 313 ergab die Summe selbst nach dem Auffüllen der Reserven und der verzögerten Verdunstung +686 µJ/kg, die gemeinsame Rechnung −738 µJ/kg. Die Druckbahnen verbrauchten 2,279 mJ/kg weniger Stoffwechselenergie als aus den Einzeländerungen berechnet. Das erklärt bei den angenommenen Kosten die Abweichung der gespeicherten Wärme und das Plus von 142,4 ng/kg in der Wasserbilanz. Zugbahnen und Gleiten trugen hier nichts zur Abweichung bei. Die Wärme aus dem senkrechten Aufprall hängt nur von N ab und fällt beim Vergleich heraus.
+
+| Beschleunigung | Gegenläufige Vorzeichen nach 250 ms | Gleiche Umkehr bei beiden Auflösungen | Gleiche Umkehr bei allen vier Zeitlagen | Gegenläufig nach Auffüllen und Verdunstung |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 25 / 512 | 21 | 3 | 21 / 512 |
+| 16 m/s² | 43 / 512 | 39 | 16 | 41 / 512 |
+
+Die Hauptrechnung verwendet 256 Abtastpunkte je Druckstelle. Ein Vergleich nutzte 64 Punkte. In einem weiteren verschoben wir bei 256 Punkten alle vier Varianten gemeinsam um 0, 0,25, 0,5 und 0,75 ms. Die meisten Umkehrungen hingen vom Zeitpunkt ab. Die letzte Spalte zählt unabhängig davon alle 512 Fälle neu aus.
+
+**[Energie am Fuß](src/ContactTrace.cs)**
+
+Der optionale Wärmeeintrag erfasst die irreversible Verformungsarbeit bis zur aktuellen Millisekunde. Beim Rückfedern wird elastische Energie frei. Dem Fuß ordneten wir jeweils ein Viertel der Verluste durch Aufprall und Gleiten zu. Gegenüber der Rechnung mit Signalen und Gleiten allein änderte die Aufprallwärme das Vorzeichen der gemeinsamen Änderung in 85 bzw. 50 Fällen. Sie löste weder weitere Impulse noch zusätzliche Verdunstung aus. Eine [Gegenrechnung](tests/ImpactHeatChecks.cs) aus der relativen Bewegungsenergie wich an 32.000 Zeitgrenzen um weniger als 3 × 10⁻¹⁷ J/kg ab. Darunter waren 43 während der Kompression abgeschnittene Kontakte.
+
+[Messungen an Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Wasseraufnahme. [Landungen von Sperlingspapageien](https://elifesciences.org/articles/46415) liefern Hinweise zur Reibung. [Zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) bieten Vergleichsdaten zur Verdunstung. Wärmeanteile und Signalkosten sind Modellannahmen. Die isolierten Rechnungen können keine Störung der laufenden Landung erklären. Flug- und Greifentscheidungen blieben unverändert.
+
 ## Wärme beim Gleiten einer Zehe
 
 Bei zwei Landungen kann das Fußmodell in jeder Millisekunde gleich viele Nervenimpulse zählen und die Wärmebilanz des ganzen Körpers kann dennoch unterschiedlich ausfallen. In **181 von 512 Paaren** bei 4 m/s² stimmten die Summen der ausgesandten und angekommenen Impulse, der Relaisimpulse und der Freisetzungsgewichte in jedem Schritt überein. Die Wärmebilanz unterschied sich, wenn ein Viertel der Gleitverluste in den Fuß gelangte.

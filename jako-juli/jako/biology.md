@@ -10,6 +10,33 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Two speeds at first touch
+
+At 250 ms, adding the effects of two speed changes predicted **791 µJ/kg more** stored heat. Updating the two speeds together gave **838 µJ/kg less**. This was the largest reversal at 4 m/s² when ranked by the smaller absolute change on either side. It survived all four shifts of the contact clock.
+
+![Example 313. The separate changes are −59.14 and +850.20 µJ/kg. Together the change is −837.91.](entry-heat.svg)
+
+**[Four versions of the same approach](tests/DrivenSlipStudy.cs)**
+
+We first predicted contact with a round branch moving at constant speed. We then let the branch accelerate, reversing its acceleration after 3 ms. From the new entry we took the relative speed into the surface (N), along it (T), or both (N, T). Each change is measured against the original forecast. N + T adds the two separate changes. Contact time, wood patch and prior sensory gain stay fixed. The branch moves freely after contact.
+
+**[Where the difference came from](tests/ImpactHeatStudy.cs)**
+
+In example 313, even after replenishment and delayed evaporation, the separate changes summed to +686 µJ/kg and the joint update gave −738 µJ/kg. The pressure pathways used 2.279 mJ/kg less metabolic energy than the sum predicted. That accounts for the discrepancy in stored heat and the additional 142.4 ng/kg in net water balance under the assumed costs. The traction pathways and sliding contributed no discrepancy here. Normal impact heat cancels in this comparison because it depends on N alone.
+
+| Acceleration | Opposite signs at 250 ms | Same reversal at both resolutions | Same reversal at all four times | Opposite signs after replenishment and evaporation |
+|---|---:|---:|---:|---:|
+| 4 m/s² | 25 / 512 | 21 | 3 | 21 / 512 |
+| 16 m/s² | 43 / 512 | 39 | 16 | 41 / 512 |
+
+The main comparison uses 256 samples per pressure site. We also used 64 samples, and separately shifted the four versions together by 0, 0.25, 0.5 and 0.75 ms at 256 samples. Most reversals depended on timing. The last column counts all 512 cases independently.
+
+**[Energy at the foot](src/ContactTrace.cs)**
+
+The optional heat input tracks irreversible compression work up to the current millisecond. Recoil returns elastic energy. We assigned a quarter of normal loss and a quarter of sliding loss to the foot. Including normal heat changed the sign of the joint update relative to accounting for signals and sliding alone in 85 and 50 cases respectively. It caused no extra firing or evaporation. A [separate calculation](tests/ImpactHeatChecks.cs) from relative kinetic energy agreed within 3 × 10⁻¹⁷ J/kg at 32,000 boundaries, including 43 contacts cut short during compression.
+
+[African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) describe daily water intake. [Pacific parrotlet landings](https://elifesciences.org/articles/46415) inform the friction question. [Two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide a comparison for evaporation. The heat fractions and neural costs are model assumptions. These isolated calculations cannot diagnose a live landing. No flight or grip decisions changed.
+
 ## Heat from a sliding toe
 
 Two landings can produce the same counts of nerve impulses every millisecond and give different changes in stored heat for the whole body. In **181 of 512 pairs** at 4 m/s², the summed emissions, arrivals, relay pulses and release weights agreed at every step. The predicted heat still differed when we assigned a quarter of sliding loss to the foot.
