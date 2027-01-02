@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the pause changes
+
+If two sound alerts arrive ten seconds apart, what can nine and eleven seconds tell us? In the [earlier comparison](#which-signal-came-before), gaps varied from 8 to 32 seconds and **none of 5,120 forecasts** had enough evidence at the exact interval. The [new observer](src/StressOrderTransfer.cs) could compare 4,779 of those forecasts using other intervals. A repeat here means that the same pathway led twice, either sound pattern or word novelty. It says nothing about whether two words were identical.
+
+The observer compares repeats with switches **inside each earlier interval**. It first removes the effects of both signal strengths and their squares and product. One strength could otherwise indicate a repeat at ten seconds and a switch at eleven. In all three controls where timing, strength or their combination determined the order, it withheld every estimate. An exact estimate takes priority. A well sampled interval with only one order also blocks transfer.
+
+For a sparse interval we exclude its own observations. The two estimates give progressively less weight to gaps as their ratio to the query approaches a factor of √2 or 2 in either direction. A comparison loses weight as the strengths explain more of the order. Each side needs six effective examples and a total weight of one. Earlier errors set the weights of the two estimates and the original forecast. At reading two we freeze a forecast of the stress change from reading four to five. Only confirmed outcomes update the observer. [The panel](src/CareReading.cs) marks transferred estimates. They never enter stress or action selection.
+
+**[Synthetic study](tests/StressOrderTransferStudy.cs).** In 32 runs we used 320 initial episodes and kept learning over 160 more per run. A repeat predicted a rise with probability 0.8 and a switch with 0.2 unless specified. The table gives mean squared error in units of 10⁻⁸, including cases where the original forecast stood.
+
+| Later episodes | Count | Original | With transfer |
+|---|---:|---:|---:|
+| Variable gaps, 8 to 32 seconds | 5,120 | 5.368 | 3.945 |
+| Association changes direction at 20 seconds | 5,120 | 5.393 | 4.525 |
+| Association disappears | 5,120 | 5.370 | 5.477 |
+| First encounter with each odd gap after even gaps | 384 | 5.314 | 3.694 |
+| Same first encounters with the association reversed | 384 | 5.381 | 7.332 |
+
+Transfer had support on 380 of the 384 first encounters. With just two initial gaps of 8 and 32 seconds, there was no record of transfer errors and the first forecasts at 9 and 33 seconds stayed unchanged. [Rebuilding 483 estimates from individual observations](tests/StressOrderTransferChecks.cs) reproduced both corrections within 9 × 10⁻¹⁶.
+
+[Alex’s work on relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the test on new examples. [Zebra finches in a rhythm study](https://pubmed.ncbi.nlm.nih.gov/25725348/) did not generalize across changes of tempo. [African grey researchers](https://pubmed.ncbi.nlm.nih.gov/27672512/) measured corticosterone metabolites in droppings. The intervals, weights and stress scale here are model assumptions. The errors show how easily a familiar relationship can mislead the observer.
+
 ## Which signal came before
 
 At the second body reading the stronger auditory signal comes from a sound pattern or from word novelty. Does it help to know which one was stronger last time? After a simulated reversal, using that history reduced error in **28 of 32 runs** over 160 forecasts. Mean squared error increased by 3.458 × 10⁻⁸ over the first 16 forecasts and fell by 1.270 × 10⁻⁸ over the last 16, relative to the earlier forecast. When the association disappeared completely, keeping that history cost accuracy in all 32 runs.

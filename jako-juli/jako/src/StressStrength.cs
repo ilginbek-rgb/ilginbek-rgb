@@ -24,7 +24,7 @@ namespace Tunek
         internal struct DetailForecast {
             internal double Body;
             internal Forecast? Candidate,Correction,Blend;
-            internal TrendForecast? Order;
+            internal TrendForecast? Order,Borrowed;
             internal double OrderGap;
             internal bool PreviousWord,CurrentWord;
             internal StrengthSupport Nearest;
@@ -96,8 +96,8 @@ namespace Tunek
             if(broad.Blend.HasValue&&broad.Blend.Value.Comparable)
                 result.Blend=MixPeaks(detailScores[cue],broad.Blend.Value.Adaptive,result.Local);
             if(result.Blend.HasValue&&result.Blend.Value.Comparable)
-                result.Order=PredictOrder(result.Blend.Value.Adaptive);
-            if(result.Order.HasValue){
+                PredictOrder(result.Blend.Value.Adaptive,ref result);
+            if(result.Order.HasValue||result.Borrowed.HasValue){
                 result.OrderGap=tick-priorAlert.At;
                 result.PreviousWord=priorAlert.Word;
                 result.CurrentWord=signedRise<0;

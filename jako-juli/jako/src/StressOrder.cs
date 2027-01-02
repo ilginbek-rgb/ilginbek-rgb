@@ -17,12 +17,12 @@ namespace Tunek
         // Separate histories for the current channel, stronger input
         // and peak band. Both peaks must fall in the same band. Compare
         // a repeat with a switch only within the SAME elapsed interval.
-        sealed class AlertOrder {
+        sealed partial class AlertOrder {
             // Weighted centred products of the previous and current
             // strengths, repeat indicator and earlier forecast error.
             // These are updated only after the fifth reading is confirmed.
             const int Repeat=5,Error=6,N=7;
-            sealed class Fit {
+            sealed partial class Fit {
                 double yes,no,yy,nn;
                 readonly double[] mean=new double[N];
                 readonly double[,] sums=new double[N,N];
@@ -41,14 +41,13 @@ namespace Tunek
                 // Remove both strengths, their squares and interaction
                 // from order and forecast error. Do not extrapolate in
                 // directions that the recorded strengths do not span.
-                internal double? Correction(double[] row,double age,double[] delta,double[,] work){
-                    if(!Ready(yes*age,yy*age*age)||!Ready(no*age,nn*age*age))return null;
+                bool Project(double[] row,double[] delta,double[,] work){
                     Array.Copy(sums,work,sums.Length);
                     for(int i=0;i<N;i++)delta[i]=row[i]-mean[i];
                     for(int i=0;i<Repeat;i++){
                         double floor=1e-18*Mass+1e-10*sums[i,i];
                         if(work[i,i]<=floor){
-                            if(delta[i]*delta[i]*Mass>64*floor)return null;
+                            if(delta[i]*delta[i]*Mass>64*floor)return false;
                             continue;
                         }
                         for(int j=i+1;j<N;j++){
@@ -57,9 +56,12 @@ namespace Tunek
                             for(int k=j;k<N;k++)work[j,k]-=slope*work[i,k];
                         }
                     }
-                    double z=delta[Repeat],p=work[Repeat,Repeat];
-                    if(p<=1e-10*Mass||Math.Abs(z)>1+1e-10)return null;
-                    return z*age*work[Repeat,Error]/(1+age*p);
+                    return work[Repeat,Repeat]>1e-10*Mass&&Math.Abs(delta[Repeat])<=1+1e-10;
+                }
+                internal double? Correction(double[] row,double age,double[] delta,double[,] work){
+                    if(!Ready(yes*age,yy*age*age)||!Ready(no*age,nn*age*age))return null;
+                    if(!Project(row,delta,work))return null;
+                    return delta[Repeat]*age*work[Repeat,Error]/(1+age*work[Repeat,Repeat]);
                 }
             }
 
@@ -98,7 +100,7 @@ namespace Tunek
             }
 
             internal void Add(double gap,double x,double y,bool same,double w,double error,
-                TrendForecast? before,double observed){
+                TrendForecast? before,TrendForecast? borrowed,double observed){
                 Interval t;
                 if(!times.TryGetValue(gap,out t))times[gap]=t=new Interval();
                 Input(x,y,same,error);
@@ -107,6 +109,7 @@ namespace Tunek
                 t.Short.Add(row,same,w,Math.Pow(Keep,elapsed));
                 t.At=confirmed;
                 scores.Add(before,observed,w);
+                transferScores.Add(borrowed,observed,w);
                 if(confirmed%256==0){
                     var stale=new List<double>();
                     foreach(var pair in times){
@@ -131,11 +134,13 @@ namespace Tunek
             return priorAlert.Valid&&priorAlert.Cue==cue&&priorAlert.Band==band&&
                 gap>0&&SensoryTrace.Finite(gap);
         }
-        TrendForecast? PredictOrder(double start){
+        void PredictOrder(double start,ref DetailForecast result){
             int index;double gap;bool same;
-            if(!PairIndex(tick,out index,out gap,out same))return null;
+            if(!PairIndex(tick,out index,out gap,out same))return;
             var fit=orders[cue,index];
-            return fit==null?null:fit.Predict(gap,priorAlert.Peak,signalPeak,same,start);
+            if(fit==null)return;
+            result.Order=fit.Predict(gap,priorAlert.Peak,signalPeak,same,start);
+            if(!result.Order.HasValue)result.Borrowed=fit.Transfer(gap,priorAlert.Peak,signalPeak,same,start);
         }
         void ConfirmOrder(DetailForecast frozen,double observed){
             if(!frozen.Blend.HasValue||!frozen.Blend.Value.Comparable)return;
@@ -143,7 +148,7 @@ namespace Tunek
             if(!PairIndex(tick-3,out index,out gap,out same))return;
             if(orders[cue,index]==null)orders[cue,index]=new AlertOrder(detailKeep);
             orders[cue,index].Add(gap,priorAlert.Peak,signalPeak,same,weight*priorAlert.Weight,
-                observed-frozen.Blend.Value.Adaptive,frozen.Order,observed);
+                observed-frozen.Blend.Value.Adaptive,frozen.Order,frozen.Borrowed,observed);
         }
     }
 }

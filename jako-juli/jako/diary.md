@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Nine seconds for the first time
+
+A familiar sequence came back after a slightly different pause. In [384 first encounters in simulation](research.md#when-the-pause-changes), learning from nearby intervals reduced mean squared error from 5.314 to 3.694 × 10⁻⁸. When the old relationship reversed, the same memory made the forecast worse. The panel marks where an estimate came from. Jako’s responses stay his own.
+
 ## 2 January 2027 · The wood under the toe
 
 A moving branch brought a slightly different patch of wood under the same toe. In [43 of 512 simulated contacts](biology.md#which-patch-of-the-branch-meets-the-toe) the order signal reversed even though the foot slid the same way. We can now track the point of first contact between frames. Jako’s flight choices stay untouched.

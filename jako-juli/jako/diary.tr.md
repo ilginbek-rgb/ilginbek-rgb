@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İlk kez dokuz saniye
+
+Tanıdık bir ses sırası bu kez biraz farklı bir arayla geldi. [Simülasyondaki 384 ilk karşılaşmada](research.tr.md#sesler-arasındaki-süre-değişince) yakın sürelerden öğrenmek ortalama karesel hatayı 5,314’ten 3,694’e indirdi (10⁻⁸ biriminde). Eski ilişki tersine dönünce aynı bellek tahmini kötüleştirdi. Panel tahminin kaynağını gösteriyor. Nasıl tepki vereceği Jako’ya kalıyor.
+
 ## 2 Ocak 2027 · Parmağın altındaki ahşap
 
 Dal hareket edince parmağın altına ahşabın biraz farklı bir bölgesi geldi. Ayak aynı şekilde kaydığı hâlde [512 yapay temasın 43’ünde](biology.tr.md#parmağın-dala-ilk-değdiği-yer) sinyallerin sırasını gösteren işaret tersine döndü. Artık iki kare arasında ilk temasın nerede olduğunu hesaplayabiliyoruz. Jako’nun uçuş kararlarına dokunmadık.

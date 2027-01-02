@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sesler arasındaki süre değişince
+
+İki ses uyarısı arasında on saniye var. Daha önce dokuz ya da on bir saniye arayla gelen uyarılar ne anlatabilir? Aralıklar 8 ile 32 saniye arasında değiştiğinde [önceki karşılaştırmada](#önce-hangi-sinyal-baskındı) aynı süre için **5.120 tahminin hiçbirinde** yeterli örnek yoktu. [Yeni gözlemci](src/StressOrderTransfer.cs) bunların 4.779’unda başka sürelerdeki karşılaştırmalardan yararlanabildi. Burada tekrar, iki seferde de aynı sinyalin baskın olması demek. Ses örüntüsü ya da sözcük yeniliği öne çıkabiliyor. İki farklı sözcük de tekrar sayılabilir.
+
+Gözlemci tekrar ve değişimleri **her süre için ayrı ayrı** karşılaştırıyor. Önce iki sinyal gücünün, karelerinin ve çarpımlarının etkisini ayırıyor. Aynı güç on saniyede tekrara, on bir saniyede değişime işaret edebilir. Sırayı tek başına sürenin, gücün veya ikisinin birlikte belirlediği üç kontrolde de aktarım yapılmadı. Aynı süreye ait tahmin varsa öncelik onda. O sürede çok sayıda örneğin hepsi tek yönlüyse aktarım yine yapılmıyor.
+
+Seyrek karşılaşılan bir süre için aktarım hesabı o sürenin kendi örneklerini dışarıda bırakıyor. İki ayrı tahminde komşu sürelerin ağırlığı, uzun sürenin kısaya oranı sırasıyla √2 ve 2’ye yaklaştıkça sıfıra düşüyor. Güçler sırayı ne kadar iyi açıklıyorsa karşılaştırma o kadar az ağırlık alıyor. İki tarafta da en az altı etkin örnek ve bir birim ağırlık gerekiyor. Önceki hatalar, iki tahminin ve ilk hesabın ağırlıklarını belirliyor. Dördüncü ölçümden beşinciye stres değişimi tahmini ikinci ölçümde sabitleniyor. Öğrenme ancak sonuç doğrulanınca gerçekleşiyor. [Panel](src/CareReading.cs) aktarım kullanılan tahminleri işaretliyor. Bunlar stresi ve davranış seçimini etkilemiyor.
+
+**[Yapay diziler](tests/StressOrderTransferStudy.cs).** 32 koşunun her birinde 320 başlangıç örneğinin ardından 160 örnek boyunca öğrenme sürdü. Aksi belirtilmedikçe artış olasılığı tekrarda 0,8 ve değişimde 0,2 idi. Tabloda ilk tahminin korunduğu durumlar da dahil olmak üzere 10⁻⁸ biriminde ortalama karesel hata var.
+
+| Sonraki örnekler | Sayı | Önceki | Aktarımla |
+|---|---:|---:|---:|
+| 8 ile 32 saniye arasında değişen süreler | 5.120 | 5,368 | 3,945 |
+| İlişki 20 saniyeden itibaren tersine dönüyor | 5.120 | 5,393 | 4,525 |
+| İlişki ortadan kalkıyor | 5.120 | 5,370 | 5,477 |
+| Çift saniyelerden sonra her tek süreyle ilk karşılaşma | 384 | 5,314 | 3,694 |
+| Aynı ilk karşılaşmalarda ilişki tersine dönüyor | 384 | 5,381 | 7,332 |
+
+384 ilk karşılaşmanın 380’inde aktarım için yeterli veri vardı. Başlangıçta yalnız 8 ve 32 saniye kullanıldığında ise önceki aktarım hataları henüz birikmemişti. 9 ve 33 saniye için ilk tahminler değişmedi. [483 tahmini tek tek gözlemlerden yeniden hesapladığımızda](tests/StressOrderTransferChecks.cs) her iki düzeltmede de fark 9 × 10⁻¹⁶’nın altında kaldı.
+
+Yeni örneklere geçme fikri [Alex’in göreli büyüklük çalışmasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. [Bir ritim çalışmasında zebra ispinozları](https://pubmed.ncbi.nlm.nih.gov/25725348/) tempo değişince öğrendiklerini genelleyemedi. [Afrika grilerinde](https://pubmed.ncbi.nlm.nih.gov/27672512/) dışkıdaki kortikosteron metabolitleri ölçüldü. Buradaki süreler, ağırlıklar ve stres ölçeği model varsayımları. Hatalar, tanıdık bir ilişkinin gözlemciyi nasıl yanıltabildiğini gösteriyor.
+
 ## Önce hangi sinyal baskındı
 
 İkinci beden ölçümünde ses örüntüsü ya da sözcük yeniliği daha güçlü bir sinyal veriyor. Bir önceki ölçüm dizisinde hangisinin baskın olduğunu bilmek işe yarıyor mu? Yapay örneklerde ilişki tersine döndüğünde önceki yönteme göre ortalama kare hata ilk 16 tahminde 3,458 × 10⁻⁸ arttı, son 16 tahminde 1,270 × 10⁻⁸ azaldı. 160 tahminin ortalamasına bakınca **32 denemenin 28’inde** hata azaldı. İlişki tamamen kaybolduğunda geçmişi hesaba katmak 32 denemenin tamamında hatayı artırdı.

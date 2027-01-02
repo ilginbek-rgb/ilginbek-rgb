@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zum ersten Mal neun Sekunden
+
+Eine vertraute Folge kam nach einer etwas anderen Pause wieder. Bei [384 Erstbegegnungen in der Simulation](research.de.md#wenn-sich-die-pause-ändert) sank der mittlere quadratische Fehler durch die Erfahrung mit ähnlichen Abständen von 5,314 auf 3,694 × 10⁻⁸. Kehrte sich der alte Zusammenhang um, verschlechterte dieselbe Erinnerung die Prognose. Die Anzeige nennt die Herkunft der Schätzung. Wie Jako reagiert, bleibt ihm überlassen.
+
 ## 2. Januar 2027 · Das Holz unter der Zehe
 
 Der bewegte Ast brachte eine etwas andere Stelle des Holzes unter dieselbe Zehe. Bei [43 von 512 simulierten Kontakten](biology.de.md#wo-die-zehe-den-ast-berührt) kehrte sich das Signal für die Reihenfolge um, obwohl der Fuß unverändert glitt. Wir können jetzt den ersten Kontakt zwischen zwei Bildern bestimmen. Jakos Flugentscheidungen bleiben unberührt.

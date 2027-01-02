@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich die Pause ändert
+
+Zwei Hörsignale liegen zehn Sekunden auseinander. Was verraten uns frühere Pausen von neun und elf Sekunden? Bei Pausen von 8 bis 32 Sekunden reichte die Datenlage im [bisherigen Vergleich](#welches-signal-vorher-stärker-war) bei **keiner von 5.120 Prognosen** für genau diesen Zeitabstand. Der [neue Beobachter](src/StressOrderTransfer.cs) konnte bei 4.779 davon andere Abstände einbeziehen. Wiederholung bedeutet, dass zweimal derselbe Signalweg überwog, entweder ein Klangmuster oder die Neuheit eines Wortes. Dabei können zwei verschiedene Wörter vorkommen.
+
+Der Beobachter vergleicht Wiederholungen und Wechsel **für jeden früheren Zeitabstand getrennt**. Er rechnet zuerst beide Signalstärken, ihre Quadrate und ihr Produkt heraus. Dieselbe Stärke könnte bei zehn Sekunden eine Wiederholung und bei elf Sekunden einen Wechsel anzeigen. In allen drei Kontrollen, in denen Zeit, Stärke oder beides zusammen die Reihenfolge festlegten, unterblieb jede Übertragung. Die Schätzung für den genauen Abstand hat Vorrang. Auch ein gut belegter Abstand mit nur einer Reihenfolge sperrt die Übertragung.
+
+Bei wenigen Daten bleiben die Beobachtungen zum gesuchten Abstand selbst außen vor. Die zwei Schätzungen gewichten benachbarte Abstände zunehmend schwächer, bis das Verhältnis in einer der beiden Richtungen den Faktor √2 oder 2 erreicht. Je mehr die Stärken von der Reihenfolge erklären, desto weniger zählt der Vergleich. Jede Seite braucht sechs effektive Beispiele und ein Gesamtgewicht von eins. Frühere Fehler bestimmen das Gewicht beider Schätzungen und der ursprünglichen Prognose. Beim zweiten Messwert steht die Prognose für die Stressänderung vom vierten zum fünften Wert fest. Der Beobachter lernt erst nach Bestätigung. Die [Anzeige](src/CareReading.cs) kennzeichnet Übertragungen. Sie beeinflussen weder Stress noch Handlungswahl.
+
+**[Simulation](tests/StressOrderTransferStudy.cs).** In 32 Durchläufen folgten jeweils 160 weitere Lerngelegenheiten auf 320 anfängliche Episoden. Wenn nicht anders angegeben, lag die Wahrscheinlichkeit für einen Anstieg bei einer Wiederholung bei 0,8 und bei einem Wechsel bei 0,2. Der mittlere quadratische Fehler in Einheiten von 10⁻⁸ schließt unveränderte Prognosen ein.
+
+| Spätere Episoden | Anzahl | Bisher | Mit Übertragung |
+|---|---:|---:|---:|
+| Wechselnde Abstände von 8 bis 32 Sekunden | 5.120 | 5,368 | 3,945 |
+| Zusammenhang kehrt sich ab 20 Sekunden um | 5.120 | 5,393 | 4,525 |
+| Zusammenhang verschwindet | 5.120 | 5,370 | 5,477 |
+| Erster Fall je ungerader Sekundenzahl nach geraden Abständen | 384 | 5,314 | 3,694 |
+| Gleiche Erstbegegnungen bei umgekehrtem Zusammenhang | 384 | 5,381 | 7,332 |
+
+Bei 380 der 384 Erstbegegnungen gab es genug Anhaltspunkte für eine Übertragung. Kamen anfangs nur 8 und 32 Sekunden vor, fehlten frühere Übertragungsfehler. Die ersten Prognosen für 9 und 33 Sekunden blieben unverändert. Die [Nachrechnung von 483 Schätzungen aus Einzelbeobachtungen](tests/StressOrderTransferChecks.cs) ergab bei beiden Korrekturen Abweichungen unter 9 × 10⁻¹⁶.
+
+[Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten den Versuch mit neuen Beispielen an. [Zebrafinken in einer Rhythmusstudie](https://pubmed.ncbi.nlm.nih.gov/25725348/) übertrugen das Gelernte bei Tempowechseln nicht. [Bei Graupapageien](https://pubmed.ncbi.nlm.nih.gov/27672512/) wurden Corticosteronmetaboliten im Kot gemessen. Die Abstände, Gewichte und Stressskala hier sind Modellannahmen. Die Fehler zeigen, wie leicht ein vertrauter Zusammenhang den Beobachter in die Irre führen kann.
+
 ## Welches Signal vorher stärker war
 
 Beim zweiten Körpermesswert überwiegt entweder ein Klangmuster oder die Neuheit eines Wortes. Hilft es, das vorherige stärkere Signal zu kennen? Nachdem sich der simulierte Zusammenhang umgekehrt hatte, sank der Fehler über 160 Prognosen in **28 von 32 Durchläufen**. Gegenüber der bisherigen Prognose stieg der mittlere quadratische Fehler bei den ersten 16 Prognosen um 3,458 × 10⁻⁸ und sank bei den letzten 16 um 1,270 × 10⁻⁸. Verschwand der Zusammenhang ganz, schadete die Erinnerung in allen 32 Durchläufen.
