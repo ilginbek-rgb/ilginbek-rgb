@@ -127,7 +127,7 @@ namespace Tunek
         // moving branch. No feedback into the flight or the learned gain.
         struct ToeClockComparison {
             internal int Changes,Positive,Negative;
-            internal RimMasks Shape,Speed,Aligned,Split,Free,TurningSpeed;
+            internal RimMasks Shape,Speed,Aligned,Split,Free,TurningSpeed,CutSteady,CutChanging;
         }
         static ToeClockComparison[] ToeApproachStudy(int samples,ToeClockComparison[] prior){
             const int clocks=8,all=(1<<clocks)-1;
@@ -136,6 +136,7 @@ namespace Tunek
             var pair=new PhaseComparison();
             var pads=new PadStudy();
             var rolling=new PadTurnStudy();
+            var cuts=new DrivenPadStudy();
             int every=0,some=0,agree=0,reverse=0;
             double timing=0,closing=0,tangent=0,material=0;
             int consistent=0,common=0,stable=0;
@@ -176,6 +177,10 @@ namespace Tunek
                     var free=revised.Impact(1,bounce,.01025,mu,.25,2,2,1);
                     var steadyFree=steady.Impact(1,bounce,.01025,mu,.25,2,2,1);
                     rolling.Geometry(locked,matched,free);
+                    // Project the late branch acceleration once. Apply
+                    // the same scalar drive to both local tangent planes.
+                    cuts.Read(steady,steadyFree,revised,free,-Vector.CrossProduct(revised.Outward,a),
+                        phase,samples,history.Value,power,ref orders[k]);
                     for(int h=0;h<clocks;h++){
                         // Shift the observation clock equally on both
                         // paths. Material phase is fixed at the forecast.
@@ -206,7 +211,7 @@ namespace Tunek
                     if(o.Positive==all||o.Negative==all)consistent++;
                     if(prior==null)continue;
                     var old=prior[k];
-                    pads.Compare(old,o);rolling.Compare(old,o);
+                    pads.Compare(old,o);rolling.Compare(old,o);cuts.Compare(old,o);
                     if(o.Changes==old.Changes)agree++;
                     if((o.Changes&old.Changes)==all)common++;
                     if((o.Positive&old.Positive)==all||(o.Negative&old.Negative)==all)stable++;
@@ -214,6 +219,7 @@ namespace Tunek
             }
             pads.Summary(orders.Length,samples,prior!=null);
             rolling.Summary(orders.Length,samples,prior!=null);
+            cuts.Report(samples);
             Console.WriteLine("    Toe {0} grid 128 pairs mean absolute us {1:F6} mm/s {2:F6}/{3:F6} um {4:F6} reversals {5}",
                 samples,1e6*timing/128,1000*closing/128,1000*tangent/128,1e6*material/128,reverse);
             Console.WriteLine("    Toe {0} arrival {1} order {2} flip {3} any {4} all {5} grid match {6} costs {7} mJ/kg {8:F8} heat {9:F8} water ng/kg {10:F8}",

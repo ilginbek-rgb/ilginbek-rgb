@@ -23,8 +23,6 @@ namespace Tunek
             try{pad.Impact(1,.5,.01,.4,.25,2,2,1,double.NaN);}catch(ArgumentOutOfRangeException){invalid++;}
             var rolling=new Impact(.25,0,1,.5,.01,.125,0,.4,.25,2,0,0,1,-.125);
             var fixedPatch=new Impact(.25,0,1,.5,.01,0,0,.4,.25,2);
-            try{new Bands(rolling,40,.002,0,.25,.6,driven:new Impact.DrivenSlip(rolling,2));}
-            catch(NotSupportedException){invalid++;}
             var a=new Bands(rolling,40,.002,0,.25,.6);
             var b=new Bands(fixedPatch,40,.002,0,.25,.6);
             double p,n,end=a.Drive(0,.006,true,out p,out n);
@@ -32,7 +30,7 @@ namespace Tunek
             var last=rolling.At(1);
             // After four milliseconds the rolling footprint has crossed
             // the first band edge with no sliding or frictional work.
-            Check(invalid==5&&rolling.Stop==0&&last.SlipM==0&&last.Loss.EnergyJ==0&&
+            Check(invalid==4&&rolling.Stop==0&&last.SlipM==0&&last.Loss.EnergyJ==0&&
                 last.ImpulsePerKg==0&&NearToe(rolling.FootprintAt(1),.001875)&&
                 end<0&&NearToe(end,-still),"Kayma ve sürtünme kaybı sıfırken dönen parmak yeni kabuk dokusuna ulaşabiliyor");
 

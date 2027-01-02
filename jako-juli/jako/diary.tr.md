@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı kayma, iki geçiş
+
+[Dalın daha uzun süre çekilmesi](biology.tr.md#tutunma-sırasında-ikinci-geçiş) dönen parmağın ek kayma kaybı olmadan aynı doku sınırını yeniden geçmesine yol açtı. Parmak hızının değiştiği 128 yapay yaklaşmanın yalnızca beşinde tüm zaman kaymalarında ve iki çözünürlükte de iletim sonucu farklıydı. Canlı oturuma dokunulmadı.
+
 ## 2 Ocak 2027 · Aynı son görüntü
 
 [Şeklin merkezi nereye gitti?](research.tr.md#farklı-yollarda-aynı-dönüş) Yatay örneklerden sonra dikey hareket devam ettiğinde konum 329 olası dönüşün 325’ini destekledi. Geri dönüşte 329’unun tamamıyla çelişti. Doğrudan tanıma aynı kaldı. Görüntüler yapaydı ve canlı oturuma dokunulmadı.

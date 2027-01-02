@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleicher Gleitweg, zwei Übergänge
+
+[Der längere Zug am Ast](biology.de.md#ein-zweiter-übergang-beim-haften) brachte den abrollenden Ballen ohne zusätzlichen Gleitverlust über eine Strukturgrenze zurück. Von 128 simulierten Anflügen mit veränderlicher Zehengeschwindigkeit ergaben nur fünf bei allen Zeitversätzen und beiden Auflösungen einen Unterschied im weitergeleiteten Signal. Die laufende Sitzung blieb unverändert.
+
 ## 2. Januar 2027 · Dasselbe Schlussbild
 
 [Wohin wanderte die Mitte?](research.de.md#gleiche-drehung-auf-verschiedenen-bahnen) Nach horizontalen Beispielen stützte die Position bei fortgesetzter vertikaler Bewegung 325 von 329 möglichen Drehungen. Bei der Rückkehr widersprach sie allen 329. Die direkte Erkennung blieb gleich. Die Bilder waren künstlich, die laufende Sitzung blieb unberührt.

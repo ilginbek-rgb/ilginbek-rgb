@@ -10,6 +10,29 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A second crossing during a hold
+
+An external force pulls the branch sideways. In **A** the pull stops as soon as the toe stops slipping. In **B** it lasts until the end of static traction. Both toes slide **74.6 µm** in total. Yet in B the contact patch reverses at 10 ms and crosses the same texture boundary a second time.
+
+![A and B trace the position over the bark. The dashed horizontal line marks a boundary at 90 µm. S is the shared slip. The two pulls differ only during the shaded interval.](driven-pad.svg)
+
+[In this example](tests/DrivenPadChecks.cs) both surfaces can rotate. The 4 m/s² drive continues for 16.32 ms longer in B. During that interval the footprint accelerates by −0.8 m/s² relative to A, then carries the speed difference to release. The paths end **115 µm apart**. The [calculation](src/DrivenFootprint.cs) finds reversals of the footprint independently of reversals in sliding. The [pressure model](src/SurfaceBands.cs) follows every crossing.
+
+**[How much of this reaches the sensory relay?](tests/DrivenPadStudy.cs)**
+
+We used [128 pairs of approaches](tests/ToeApproachChecks.cs) with steady or changing toe velocity before contact. Both received the same tangential drive after contact. Within each approach we varied only when the pull ended. The normal force, sliding history and frictional loss stayed matched. In each series 123 approaches had a static interval. We kept the five unchanged cases in the averages.
+
+| Toe before touch | Mean absolute shift | Different arrivals | Different relay outcome | Signalling input | Stored heat | Net water |
+|---|---:|---:|---:|---:|---:|---:|
+| Steady | 24.68 µm | 472 | 65 | 0.2084 | 0.1302 | 13.02 |
+| Changing | 24.64 µm | 477 | 77 | 0.1971 | 0.1232 | 12.32 |
+
+Each row covers 1,024 comparisons at 256 samples per patch, eight clock offsets per approach. The final three columns are mean absolute differences in mJ/kg, mJ/kg and ng/kg after replenishment and evaporation. Only **three** steady and **five** changing approaches gave different relay outcomes across all offsets at both 64 and 256 samples. None gave consistently opposite signs. Changing the approach reversed the effect on signalling input in 11 of the 1,024 comparisons. We required both differences to reach 0.1 mJ/kg in magnitude.
+
+In 512 independent numerical checks, 207 footprints reversed and three reversed more than once. The largest discrepancy in total path length was below 7 × 10⁻¹² m. External work balanced the two translations, both rotations and sliding loss to within 4 × 10⁻¹⁶ J/kg. That mechanical balance is separate from the cost of signalling.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the matched conditions. [Pacific parrotlet landings](https://elifesciences.org/articles/46415), [ATP use at synapses](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context. The drive, inertia and feedback costs are assumptions of a separate tangent-plane model. These are synthetic inputs without measurements of a live landing or changes to behaviour.
+
 ## When the toe rolls without sliding
 
 Two pads stop sliding at the same instant, **7.553 ms** after touch. The centre of footprint A stays on the same part of the bark. Footprint B crosses a texture boundary at **9.267 ms**. Its pad is still rolling. Both contacts lose the same energy to friction.
@@ -32,7 +55,7 @@ We reused [128 approaches to a moving branch](tests/ToeApproachChecks.cs). With 
 
 The counts require agreement at eight clock offsets and both 64 and 256 samples per patch. Opposite signs exclude ties and must keep the same direction of reversal. The last three columns give mean absolute differences over 1,024 pairs at 256 samples, in mJ/kg, mJ/kg and ng/kg. They cover nerve signalling, replenishment and evaporation. Frictional loss is separate. In row two it fell by 0.559 mJ/kg on average.
 
-[Pacific parrotlet experiments](https://elifesciences.org/articles/46415) support a friction model for toe pads. [Avian plantar anatomy](https://pubmed.ncbi.nlm.nih.gov/33098345/), [synaptic energy](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context at different scales. No African grey measurements set these rotation factors or costs. The calculation uses a fixed tangent plane and pressure zones under the centre. It does not follow individual skin receptors or combine free toe rotation with a driven axle. This offline model has no effect on flight or behaviour.
+[Pacific parrotlet experiments](https://elifesciences.org/articles/46415) support a friction model for toe pads. [Avian plantar anatomy](https://pubmed.ncbi.nlm.nih.gov/33098345/), [synaptic energy](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide context at different scales. No African grey measurements set these rotation factors or costs. The calculation uses a fixed tangent plane and pressure zones under the centre. This initial comparison followed no individual skin receptors and used a freely moving axle after contact. This offline model has no effect on flight or behaviour.
 
 ## Which part of the toe arrives first
 

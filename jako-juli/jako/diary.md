@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same slip, two crossings
+
+[Keeping the pull on the branch](biology.md#a-second-crossing-during-a-hold) brought the rolling toe back across a texture boundary with no extra sliding loss. In 128 simulated approaches with changing toe speed, only five gave a different relay outcome at every sampling offset and both resolutions. The live session was unchanged.
+
 ## 2 January 2027 · Same final image
 
 [Which way did the centre move?](research.md#same-turn-and-a-different-path) After horizontal practice, position supported 325 of 329 possible turns on a continuing vertical path. It contradicted all 329 on the return path. Direct recognition was unchanged. These were synthetic views outside the live session.

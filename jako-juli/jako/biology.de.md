@@ -10,6 +10,29 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Ein zweiter Übergang beim Haften
+
+Eine äußere Kraft zieht den Ast seitwärts. Bei **A** endet der Zug, sobald die Zehe aufhört zu gleiten. Bei **B** dauert er bis zum Ende der Haftphase. Beide Zehen gleiten insgesamt **74,6 µm**. Bei B kehrt die Kontaktfläche nach 10 ms um und überquert dieselbe Strukturgrenze ein zweites Mal.
+
+![A und B zeigen die Position auf der Rinde. Die gestrichelte Horizontale markiert die Grenze bei 90 µm. S ist der gemeinsame Gleitweg. Der Zug unterscheidet sich nur im schattierten Zeitabschnitt.](driven-pad.svg)
+
+[In diesem Beispiel](tests/DrivenPadChecks.cs) sind beide Oberflächen drehbar. Die Beschleunigung von 4 m/s² wirkt bei B 16,32 ms länger. In dieser Zeit beschleunigt die Kontaktfläche relativ zu A mit −0,8 m/s². Danach bleibt der Geschwindigkeitsunterschied bis zum Ablösen erhalten. Am Ende liegen die Kontaktstellen **115 µm auseinander**. Die [Berechnung](src/DrivenFootprint.cs) findet Umkehrpunkte der Kontaktfläche unabhängig von der Gleitrichtung. Das [Druckmodell](src/SurfaceBands.cs) erfasst jeden Übergang.
+
+**[Was kommt bei der Signalweiterleitung an?](tests/DrivenPadStudy.cs)**
+
+Wir verglichen [128 Anflugpaare](tests/ToeApproachChecks.cs) mit konstanter oder veränderlicher Zehengeschwindigkeit vor dem Aufsetzen. Danach wirkte derselbe tangentiale Antrieb. Innerhalb jedes Anflugs änderten wir nur den Zeitpunkt, zu dem der Zug endete. Normalkraft, Gleitverlauf und Reibungsverlust blieben gleich. In jeder Reihe gab es 123 Anflüge mit Haftphase. Die fünf unveränderten Fälle gingen in die Mittelwerte ein.
+
+| Zehengeschwindigkeit | Mittlerer absoluter Versatz | Andere Signaleingänge | Anderes Ergebnis | Energiezufuhr für Signale | Gespeicherte Wärme | Wasserbilanz |
+|---|---:|---:|---:|---:|---:|---:|
+| Konstant | 24,68 µm | 472 | 65 | 0,2084 | 0,1302 | 13,02 |
+| Veränderlich | 24,64 µm | 477 | 77 | 0,1971 | 0,1232 | 12,32 |
+
+Jede Zeile umfasst 1.024 Vergleiche bei 256 Abtastpunkten je Kontaktfläche und acht Zeitversätzen je Anflug. Die letzten drei Spalten zeigen die mittleren absoluten Differenzen nach Auffüllen der Reserven und Verdunstung in mJ/kg, mJ/kg und ng/kg. Bei allen Zeitversätzen und bei 64 sowie 256 Abtastpunkten unterschieden sich die Ergebnisse nur bei **drei** konstanten und **fünf** veränderlichen Anflügen. In keinem Fall waren die Vorzeichen durchgehend entgegengesetzt. Bei 11 von 1.024 Vergleichen kehrte die veränderte Annäherung den Effekt auf den Energiebedarf der Signale um. Dabei musste der Betrag beider Differenzen mindestens 0,1 mJ/kg erreichen.
+
+In 512 unabhängigen numerischen Prüfungen kehrten 207 Kontaktflächen um, drei davon mehrmals. Die größte Abweichung der gesamten Weglänge lag unter 7 × 10⁻¹² m. Die Bilanz aus äußerer Arbeit, beiden Translationen, beiden Rotationen und Gleitverlust schloss bis auf 4 × 10⁻¹⁶ J/kg. Die Energie der Signalübertragung wird getrennt berechnet.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten die paarweisen Kontrollen an. [Landungen von Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415), [ATP an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Kontext. Antrieb, Trägheit und Signalaufwand sind Annahmen eines getrennten Modells in der Tangentialebene. Wir verwendeten künstliche Eingaben, beobachteten keine reale Landung und änderten kein Verhalten.
+
 ## Wenn die Zehe ohne Gleiten abrollt
 
 Zwei Zehenballen hören **7,553 ms** nach dem Aufsetzen gleichzeitig auf zu gleiten. Die Mitte der Kontaktfläche A bleibt auf derselben Stelle der Rinde. Bei B überquert sie nach **9,267 ms** eine Strukturgrenze. Der Ballen rollt noch ab. Beide Kontakte verlieren gleich viel Energie durch Reibung.
@@ -32,7 +55,7 @@ Wir untersuchten erneut [128 Anflüge auf einen bewegten Ast](tests/ToeApproachC
 
 Die Anzahlen erfordern Übereinstimmung bei acht Zeitversätzen und bei 64 sowie 256 Abtastpunkten je Kontaktfläche. Bei entgegengesetzten Vorzeichen muss die Richtung der Umkehr gleich bleiben. Gleichstände zählen dafür nicht. Die letzten drei Spalten zeigen die mittleren absoluten Differenzen aus 1.024 Paaren mit 256 Abtastpunkten in mJ/kg, mJ/kg und ng/kg. Sie umfassen Nervensignale, Auffüllen der Reserven und Verdunstung. Der getrennt berechnete Reibungsverlust sank in Zeile zwei im Mittel um 0,559 mJ/kg.
 
-[Versuche mit Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) stützen ein Reibungsmodell für Zehenballen. [Anatomie der Fußsohle bei Vögeln](https://pubmed.ncbi.nlm.nih.gov/33098345/), [Energie an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Kontext auf verschiedenen Ebenen. Die Drehfaktoren und Kosten beruhen auf Modellannahmen. Messungen an Graupapageien liegen ihnen nicht zugrunde. Die Rechnung verwendet eine feste Tangentialebene und Druckzonen unter der Ballenmitte. Sie verfolgt keine einzelnen Hautrezeptoren und kombiniert die freie Drehung der Zehe nicht mit einem angetriebenen Ast. Das getrennte Modell beeinflusst weder Flug noch Verhalten.
+[Versuche mit Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) stützen ein Reibungsmodell für Zehenballen. [Anatomie der Fußsohle bei Vögeln](https://pubmed.ncbi.nlm.nih.gov/33098345/), [Energie an Synapsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) und [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern Kontext auf verschiedenen Ebenen. Die Drehfaktoren und Kosten beruhen auf Modellannahmen. Messungen an Graupapageien liegen ihnen nicht zugrunde. Die Rechnung verwendet eine feste Tangentialebene und Druckzonen unter der Ballenmitte. Der erste Vergleich verfolgte keine einzelnen Hautrezeptoren. Die Astachse bewegte sich nach dem Aufsetzen frei. Das getrennte Modell beeinflusst weder Flug noch Verhalten.
 
 ## Welcher Teil der Zehe zuerst aufsetzt
 

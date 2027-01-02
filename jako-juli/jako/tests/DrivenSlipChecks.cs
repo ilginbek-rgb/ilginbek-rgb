@@ -111,6 +111,9 @@ namespace Tunek
         static void DrivenSlipChecks(){
             DrivenLimits();
             DrivenReference();
+            DrivenPadLimits();
+            DrivenPadReference();
+            BandQuadrature(true,true);
             HoldWaveLimits();
             HoldWaveReference();
             HoldWaveExample();

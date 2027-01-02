@@ -25,8 +25,6 @@ namespace Tunek
                     double phase,double contrast,int samples=DefaultSamples,ObliqueContact.DrivenSlip driven=null){
                     if(m==null)throw new ArgumentNullException("m");
                     if(driven!=null&&driven.Contact!=m)throw new ArgumentException("Different impact","driven");
-                    if(driven!=null&&m.RollingPad)
-                        throw new NotSupportedException("Driven rolling pad needs its own footprint trajectory");
                     if(samples<1||samples>512)throw new ArgumentOutOfRangeException("samples");
                     Validate(scale,"scale");Validate(period,"period");Validate(width,"width");
                     Validate(phase,"phase");Validate(contrast,"contrast");
@@ -38,18 +36,13 @@ namespace Tunek
                     rise=m.Normal.Compression;end=m.Normal.Duration;
                     if(contrast==0||m.Normal.Peak==0||width==period)return;
 
-                    double last=m.RollingPad?end:m.Stop??end;
-                    double travel=m.FootprintAt(last);
-                    double? reversal=m.FootprintTurn();
-                    double peak=reversal.HasValue?m.FootprintAt(reversal.Value):0;
-                    double distance=Math.Abs(peak)+Math.Abs(travel-peak);
-                    double cycles=(driven==null?distance:driven.Distance)/period;
-                    // Bound work for this explicit edge enumeration. Never
-                    // silently undersample an unresolved spatial pattern.
-                    if(cycles>4096||cycles*samples>4096*DefaultSamples)
-                        throw new ArgumentOutOfRangeException("period");
                     double amplitude=(m.Normal.Peak/scale)*contrast/samples;
                     if(driven==null){
+                        double last=m.RollingPad?end:m.Stop??end;
+                        double travel=m.FootprintAt(last);
+                        double? reversal=m.FootprintTurn();
+                        double peak=reversal.HasValue?m.FootprintAt(reversal.Value):0;
+                        CheckTravel(Math.Abs(peak)+Math.Abs(travel-peak),period,samples);
                         double startTime=reversal??0;
                         if(reversal.HasValue){
                             Run(0,startTime,startTime,0,peak,m.FootprintAt,phase,period,width,samples,amplitude);
@@ -60,18 +53,30 @@ namespace Tunek
                     }
                     // A reversal can cross a band twice even at zero net
                     // travel. Keep every monotone interval and its phase.
+                    var rolling=m.RollingPad?new ObliqueContact.DrivenSlip.FootprintPath(driven):null;
+                    CheckTravel(rolling!=null?rolling.Distance:driven.Distance,period,samples);
                     double from=0,x=0;
-                    for(int i=0;i<driven.Count;i++){
-                        double to=driven.End(i),next=driven.SlipAt(to);
+                    int count=rolling!=null?rolling.Count:driven.Count;
+                    Func<double,double> position=driven.SlipAt;
+                    if(rolling!=null)position=rolling.At;
+                    for(int i=0;i<count;i++){
+                        double to=rolling!=null?rolling.End(i):driven.End(i),next=position(to);
                         double start=phase+x/period;
                         // Keep the approached side of an exact edge during
                         // a hold, just as in the unforced impact.
                         double through=to;
-                        while(i+1<driven.Count&&driven.Direction(i+1)==0)through=driven.End(++i);
-                        Run(from,to,through,x,next-x,driven.SlipAt,start-Math.Floor(start),
+                        while(rolling==null&&i+1<count&&driven.Direction(i+1)==0)through=driven.End(++i);
+                        Run(from,to,through,x,next-x,position,start-Math.Floor(start),
                             period,width,samples,amplitude);
                         from=through;x=next;
                     }
+                }
+                static void CheckTravel(double distance,double period,int samples){
+                    // Bound explicit edge enumeration using total travel.
+                    // Net displacement may miss a complete excursion.
+                    double cycles=distance/period;
+                    if(cycles>4096||cycles*samples>4096*DefaultSamples)
+                        throw new ArgumentOutOfRangeException("period");
                 }
                 void Run(double from,double last,double through,double origin,double travel,
                     Func<double,double> position,double phase,double period,double width,int samples,double amplitude){

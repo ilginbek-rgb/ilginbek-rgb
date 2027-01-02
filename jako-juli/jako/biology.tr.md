@@ -10,6 +10,29 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Tutunma sırasında ikinci geçiş
+
+Bir kuvvet dalı yana çekiyor. **A** koşulunda parmak kaymayı bırakır bırakmaz çekiş bitiyor. **B** koşulunda ise çekiş kaymadan tutunmanın sonuna kadar sürüyor. İki durumda da parmak toplam **74,6 µm** kayıyor. B’de temas izi 10. milisaniyede geri dönüyor ve kabuktaki aynı doku sınırını ikinci kez geçiyor.
+
+![A ve B kabuk üzerindeki konumu gösteriyor. Yatay kesikli çizgi 90 µm’deki sınırı, S iki koşuldaki ortak kaymayı gösteriyor. Çekiş yalnızca gölgeli sürede farklı.](driven-pad.svg)
+
+[Bu örnekte](tests/DrivenPadChecks.cs) iki yüzey de dönebiliyor. B’de 4 m/s²’lik dış ivme 16,32 ms daha uzun sürüyor. Bu sürede temas izinin A’ya göre ivmesi −0,8 m/s². Ardından hız farkı temas kesilene kadar korunuyor. İzler arasında **115 µm** fark oluşuyor. [Hesap](src/DrivenFootprint.cs) temas izinin yön değiştirdiği anları kayma yönünden bağımsız buluyor. [Basınç modeli](src/SurfaceBands.cs) her geçişi izliyor.
+
+**[Bu farkın ne kadarı sinir iletimine ulaşıyor?](tests/DrivenPadStudy.cs)**
+
+[128 yaklaşma çiftinde](tests/ToeApproachChecks.cs) parmak hızı temastan önce sabit kaldı veya değişti. Temastan sonra her ikisinde de aynı teğetsel ivmeyi uyguladık. Her yaklaşmada yalnızca çekişin ne zaman bittiğini değiştirdik. Yüzeye dik kuvvet, kayma geçmişi ve sürtünme kaybı aynı kaldı. İki dizinin her birinde 123 yaklaşmada kaymadan tutunma gerçekleşti. Fark oluşmayan beş durumu da ortalamalara kattık.
+
+| Temas öncesi parmak hızı | Ortalama mutlak konum farkı | Gelen sinyaller farklı | İletim sonucu farklı | Sinyaller için enerji girdisi | Depolanan ısı | Net su |
+|---|---:|---:|---:|---:|---:|---:|
+| Sabit | 24,68 µm | 472 | 65 | 0,2084 | 0,1302 | 13,02 |
+| Değişken | 24,64 µm | 477 | 77 | 0,1971 | 0,1232 | 12,32 |
+
+Her satırda temas alanı başına 256 örnek ve yaklaşma başına sekiz zaman kaymasıyla 1.024 karşılaştırma var. Son üç sütun, depoların yenilenmesi ve buharlaşma sonrasında ortalama mutlak farkları sırasıyla mJ/kg, mJ/kg ve ng/kg cinsinden gösteriyor. Hem 64 hem 256 örnekle tüm zaman kaymalarında iletim sonucu farklı çıkan yaklaşma sayısı sabit hızda **üç**, değişken hızda **beş** oldu. Hiçbirinde işaretler her ölçümde zıt kalmadı. 1.024 karşılaştırmanın 11’inde yaklaşma hızındaki değişiklik, çekişin sinyal enerjisine etkisini tersine çevirdi. Sayım için iki farkın da mutlak değeri en az 0,1 mJ/kg olmalıydı.
+
+512 bağımsız sayısal kontrolde 207 temas izi yön değiştirdi. Bunların üçü birden fazla kez döndü. Toplam yol hesabında en büyük fark 7 × 10⁻¹² metrenin altında kaldı. Dış kuvvetin yaptığı iş ile iki cismin öteleme ve dönme enerjilerindeki değişim ve kayma kaybı arasındaki fark 4 × 10⁻¹⁶ J/kg’dan küçüktü. Bu mekanik denge ile sinir iletiminin enerji maliyeti ayrı hesaplandı.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) eşleştirilmiş kontrollere esin verdi. [Pasifik papağancıklarının inişleri](https://elifesciences.org/articles/46415), [sinapslarda ATP kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [Avustralya papağanlarında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde bilgi sağlıyor. Dış ivme, eylemsizlik ve sinyal maliyetleri teğet düzlemdeki ayrı modelin varsayımları. Yapay veriler kullandık. Canlı iniş gözlemi yapmadık ve davranışlara müdahale etmedik.
+
 ## Parmak kaymadan yuvarlandığında
 
 İki parmak yastığı da temastan **7,553 ms** sonra kaymayı bırakıyor. A’da temas izinin merkezi kabuğun aynı noktasında kalıyor. B’de parmak hâlâ yuvarlanıyor ve iz **9,267 ms** sonra bir doku sınırını geçiyor. İki temasta sürtünmeyle kaybedilen enerji aynı.
@@ -32,7 +55,7 @@ Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası siny
 
 İlk iki sayı için sonuç sekiz farklı zaman kaymasında ve temas alanı başına hem 64 hem 256 örnekte tutarlı olmalı. Zıt işaret sayısında eşitlikler hariç tutuldu ve tersine dönüşün yönü her ölçümde aynı kaldı. Son üç sütun 256 örnekle hesaplanan 1.024 çiftin ortalama mutlak farklarını sırasıyla mJ/kg, mJ/kg ve ng/kg cinsinden gösteriyor. Bunlar sinir iletimi, depoların yenilenmesi ve buharlaşmayı kapsıyor. Ayrı hesaplanan mekanik sürtünme kaybı ikinci satırda ortalama 0,559 mJ/kg azaldı.
 
-[Pasifik papağancıklarıyla yapılan deneyler](https://elifesciences.org/articles/46415) parmak yastıkları için bir sürtünme modelini destekliyor. [Kuşlarda ayak tabanı anatomisi](https://pubmed.ncbi.nlm.nih.gov/33098345/), [sinapslarda enerji kullanımı](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ve [iki Avustralya papağanı türünde soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde bilgi sağlıyor. Dönüş katsayıları ve maliyetler model varsayımı. Bunları belirlerken Afrika grilerinden alınmış ölçümler kullanmadık. Hesap sabit bir teğet düzlem ve yastık merkezi altındaki basınç bölgelerini kullanıyor. Tek tek deri reseptörlerini izlemiyor. Parmağın serbest dönüşü ile dala dışarıdan uygulanan ivme birlikte incelenmedi. Bu ayrı model uçuşa ve davranışlara müdahale etmiyor.
+[Pasifik papağancıklarıyla yapılan deneyler](https://elifesciences.org/articles/46415) parmak yastıkları için bir sürtünme modelini destekliyor. [Kuşlarda ayak tabanı anatomisi](https://pubmed.ncbi.nlm.nih.gov/33098345/), [sinapslarda enerji kullanımı](https://pmc.ncbi.nlm.nih.gov/articles/PMC3955179/) ve [iki Avustralya papağanı türünde soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde bilgi sağlıyor. Dönüş katsayıları ve maliyetler model varsayımı. Bunları belirlerken Afrika grilerinden alınmış ölçümler kullanmadık. Hesap sabit bir teğet düzlem ve yastık merkezi altındaki basınç bölgelerini kullanıyor. Tek tek deri reseptörlerini izlemiyor. Bu ilk karşılaştırmada dal temas sonrasında dışarıdan ivme almadan hareket etti. Bu ayrı model uçuşa ve davranışlara müdahale etmiyor.
 
 ## Parmağın hangi kısmı önce değiyor
 

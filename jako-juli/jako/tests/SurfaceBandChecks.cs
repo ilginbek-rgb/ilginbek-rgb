@@ -23,13 +23,22 @@ namespace Tunek
                 var m=new Impact(.26,-.1,1,e,.01025,tangent,.15,.4,.25,2,2,rim,rollingPad?1:0,spin);
                 double pitch=.00017+.001*rng.NextDouble(),width=i%7==0?0:pitch*.45;
                 double phase=rng.NextDouble();
-                var path=driven?new Impact.DrivenSlip(m,(i%2==0?1:-1)*(3+i%17)):null;
+                double drive=(i%2==0?1:-1)*(3+i%17);
+                var path=driven?new Impact.DrivenSlip(m,drive,rollingPad?
+                    (Impact.DrivenSlip.DriveLimit)(i%3):Impact.DrivenSlip.DriveLimit.Separation):null;
                 var bands=new Shear.Bands(m,40,pitch,width,phase,.7,driven:path);
                 double start=new[]{0,m.Normal.Compression,m.Stop??.005,m.Normal.Duration}[i%4]-.001*rng.NextDouble();
                 if(driven&&i%3!=0)start=path.End(Math.Max(0,path.Count-2))-.00025;
-                if(rollingPad&&m.FootprintTurn().HasValue){
-                    turns++;
-                    if(i%2==1)start=m.FootprintTurn().Value-.0005;
+                if(rollingPad){
+                    double? turn=m.FootprintTurn();
+                    if(driven){
+                        var track=new Impact.DrivenSlip.FootprintPath(path);
+                        turn=track.Count>1?(double?)track.End(0):null;
+                    }
+                    if(turn.HasValue){
+                        turns++;
+                        if(i%2==1)start=turn.Value-.0005;
+                    }
                 }
                 double x=.2*(rng.NextDouble()-.5);
                 var a=new ShearState{Skin=x};var b=a;
@@ -40,6 +49,14 @@ namespace Tunek
                     if(t>0&&t<m.Normal.Duration){
                         var motion=m.At(t);
                         double pos=driven?path.SlipAt(t):motion.SlipM-motion.PadTravelM;
+                        if(driven&&rollingPad){
+                            // Equal masses, wood factor 2, pad factor 1.
+                            // The pad accounts for one fifth of the slip
+                            // speed removed by friction.
+                            double active=Math.Min(path.DriveSeconds,t);
+                            double removed=(tangent-rim+spin)*t-drive*active*(t-.5*active)-pos;
+                            pos-=spin*t-removed/5;
+                        }
                         double force=m.Normal.At(t).ForcePerKg;
                         double left=0,right=0;
                         for(int k=0;k<8;k++){
@@ -63,7 +80,9 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Bands numeric {0} mixed {1} strain {2:E6} drive {3:E6}",cases,mixed,skin,error);
-            if(rollingPad)Check(cases==192&&turns>=48&&mixed>0&&skin<1e-6&&error<1e-5,
+            if(driven&&rollingPad)Check(cases==192&&turns>0&&mixed>0&&skin<1e-6&&error<1e-5,
+                "İvmelenen dal ve dönen parmakta her iki basınç yönü doğrudan uzamsal örneklemeyle uyuşuyor");
+            else if(rollingPad)Check(cases==192&&turns>=48&&mixed>0&&skin<1e-6&&error<1e-5,
                 "Parmak dönerken basınç yönleri doğrudan uzamsal örneklemeyle uyuşuyor");
             else if(driven)Check(cases==192&&mixed>0&&skin<1e-6&&error<1e-5,
                 "İvmelenen dalda basınç farkının iki yönü doğrudan uzamsal örneklemeyle uyuşuyor");

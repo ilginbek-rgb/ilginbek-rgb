@@ -10,7 +10,7 @@ namespace Tunek
             // Detached extension in the tangent plane at first touch.
             // A constant external force keeps accelerating the axle during
             // loading. The normal pulse, recoil and free spin are unchanged.
-            internal sealed class DrivenSlip
+            internal sealed partial class DrivenSlip
             {
                 internal enum DriveLimit { Separation, HoldStart, HoldEnd }
                 readonly ObliqueContact hit;
@@ -60,9 +60,9 @@ namespace Tunek
                         double enter=rise*f,leave=end-(end-rise)*f;
                         Resolve(0,enter,false);
                         Resolve(enter,leave,true);
-                        // Matched controls. The two cuts leave exactly the
-                        // same material under the toe. Only the later cut
-                        // needs traction to keep relative speed at zero.
+                        // The cuts have identical slip and sliding loss.
+                        // Only the later cut requires sustained traction.
+                        // A freely rolling toe can reach different bark.
                         if(until!=DriveLimit.HoldStart&&Stuck>0)HoldShear=-drive*hit.share;
                         if(until!=DriveLimit.Separation&&Stuck>0){
                             DriveSeconds=until==DriveLimit.HoldStart?leave-Stuck:leave;
