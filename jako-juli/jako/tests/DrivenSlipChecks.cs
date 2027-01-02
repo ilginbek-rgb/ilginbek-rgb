@@ -96,6 +96,7 @@ namespace Tunek
                     if((j+1)%(count/16)==0){
                         errorX=Math.Max(errorX,Math.Abs(path.SlipAt((j+1)*dt)-x));
                         errorV=Math.Max(errorV,Math.Abs(path.SpeedAt((j+1)*dt)-v));
+                        errorJ=Math.Max(errorJ,Math.Abs(path.LossAt((j+1)*dt)-work));
                     }
                 }
                 errorJ=Math.Max(errorJ,Math.Abs(path.LossJ-work));
@@ -115,6 +116,7 @@ namespace Tunek
             HoldWaveExample();
             ContactLimits();
             ContactReference();
+            SlidingHeatChecks();
             BandQuadrature(true);
             DrivenComparisons();
         }

@@ -13,6 +13,8 @@ namespace Tunek
             internal sealed class ContactTrace {
                 internal enum Source { Pressure, Traction, Combined }
                 readonly ShearTrace low,high,strain,rate;
+                readonly ObliqueContact.DrivenSlip slip;
+                readonly double onset;
                 internal ContactTrace(ObliqueContact.DrivenSlip motion,double onsetMs,
                     double scale,double pitch,double width,double phase,double contrast,int samples,
                     double sensitivity,double spread,FibreDelays delays,double pressureGain){
@@ -21,6 +23,7 @@ namespace Tunek
                     if(onsetMs>=Window)throw new ArgumentOutOfRangeException("onsetMs");
                     if(!(pitch>0&&pitch<=double.MaxValue))throw new ArgumentOutOfRangeException("pitch");
                     if(!(width>0&&width<=pitch))throw new ArgumentOutOfRangeException("width");
+                    slip=motion;onset=onsetMs;
                     // The two adjacent sites straddle the centre of contact.
                     phase-=Math.Floor(phase);
                     double a=phase-.5*(width/pitch),b=phase+.5*(width/pitch);
@@ -50,14 +53,35 @@ namespace Tunek
                     signals.Include(strain.SitesAt(tick-1,rate));
                     return signals;
                 }
+                // Cumulative mechanical loss through a clock boundary.
+                // Keep sub-tick contact onset and truncate at the end of
+                // the observed prefix, even if contact is still in progress.
+                internal double SlidingLoss(int through){
+                    if(through<0||through>Window)throw new ArgumentOutOfRangeException("through");
+                    return through<=onset?0:slip.LossAt((through-onset)*Dt);
+                }
+
                 // One opening reserve and one power response, even when
                 // pressure and traction arrive on the same millisecond.
                 internal FootBalance Balance(Source source,int foot,BodyFlux other,double baseline,
                     double energy,double water,double emit,double arrival,double relay,double releaseJ,
-                    SensoryReserve total,RespiratoryLag respiratory,RefillPower power){
+                    SensoryReserve total,RespiratoryLag respiratory,RefillPower power,double heatShare=0){
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
+                    if(!(heatShare>=0&&heatShare<=1))throw new ArgumentOutOfRangeException("heatShare");
+                    // The environment supplied by the caller excludes
+                    // sliding heat. Only the chosen fraction enters the
+                    // foot as inward dry heat, never as metabolic work
+                    // or obligatory evaporation. An unknown net dry rate
+                    // stays unknown. Normal impact dissipation is separate.
+                    Func<long,BodyFlux> environment=null;
+                    if(heatShare>0)environment=tick=>{
+                        int t=(int)tick;
+                        var flux=other;
+                        flux.DryOutW-=heatShare*(SlidingLoss(t)-SlidingLoss(t-1))/Dt;
+                        return flux;
+                    };
                     return AdvanceFootEvents(0,Window,null,other,baseline,energy,water,emit,arrival,relay,
-                        total,.5,null,respiratory,releaseJ,(tick,side)=>
+                        total,.5,environment,respiratory,releaseJ,(tick,side)=>
                             side==foot?Read((int)tick,source):new Traffic(),
                         availablePower:new RefillPower.Replay(power,foot));
                 }

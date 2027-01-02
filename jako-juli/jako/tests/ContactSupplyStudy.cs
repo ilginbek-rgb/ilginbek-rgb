@@ -79,13 +79,16 @@ namespace Tunek
             readonly Power fixedPower=new Power(1,0,FootTickJ);
             readonly ContactComparison fixedHold=new ContactComparison();
             readonly ContactComparison entry=new ContactComparison(),hold=new ContactComparison();
-            internal void Entry(int k,Impact planned,Impact observed,double time,double phase,int samples,double gain){
+            readonly SlidingHeatStudy sliding=new SlidingHeatStudy();
+            internal void Entry(int k,Impact planned,Impact observed,Impact tangent,double time,double phase,int samples,double gain){
                 // Substitute entry velocities only. The original acquisition
                 // time and patch are fixed. No drive after first touch.
                 var x=ContactSample(new Motion(planned,0),128+time,phase,samples,gain);
                 var y=ContactSample(new Motion(observed,0),128+time,phase,samples,gain);
+                var original=ContactBill(x,Source.Combined,law);
                 entry.Note(k,ContactBill(x,Source.Pressure,law),ContactBill(y,Source.Pressure,law),
-                    ContactBill(x,Source.Combined,law),ContactBill(y,Source.Combined,law),false);
+                    original,ContactBill(y,Source.Combined,law),false);
+                sliding.Note(k,x,ContactSample(new Motion(tangent,0),128+time,phase,samples,gain),law,original);
             }
             internal void Hold(int k,Motion first,Motion last,double time,double phase,int samples,double gain){
                 var x=ContactSample(first,128+time,phase,samples,gain);
@@ -102,6 +105,7 @@ namespace Tunek
             }
             internal void Report(int samples,ContactSupplyStudy coarse){
                 entry.Report("speed",samples,coarse==null?null:coarse.entry);
+                sliding.Report(samples,coarse==null?null:coarse.sliding);
                 hold.Report("hold",samples,coarse==null?null:coarse.hold);
                 fixedHold.Report("full",samples,coarse==null?null:coarse.fixedHold);
                 if(coarse!=null){

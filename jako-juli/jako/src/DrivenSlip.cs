@@ -16,7 +16,7 @@ namespace Tunek
                 readonly ObliqueContact hit;
                 readonly double drive;
                 struct Part {
-                    internal double Start,End,X,V,Reduced,Travel;
+                    internal double Start,End,X,V,Reduced,Travel,BeforeJ,AfterJ;
                     internal int Sign;
                 }
                 readonly List<Part> parts=new List<Part>();
@@ -69,12 +69,8 @@ namespace Tunek
                             Add(leave,end,0,false);
                         }else Resolve(leave,end,false);
                     }
-                    // Relative kinetic energy changes by frictional loss
-                    // plus the work of the imposed relative acceleration.
                     double removed=hit.sign*hit.speed-speed;
                     Impulse=hit.limit==0?0:Finite(hit.share*(removed-drive*DriveSeconds)).Value;
-                    double lost=Finite(hit.share*(.5*removed*(hit.sign*hit.speed+speed)-drive*position)).Value;
-                    LossJ=hit.limit==0?0:Math.Max(0,lost);
                 }
 
                 Part Begin(double a,double b,int sign){
@@ -90,9 +86,30 @@ namespace Tunek
                     return p.X+dt*(p.V-.5*drive*dt)-
                         p.Sign*(hit.RemovedTravel(t)-p.Travel-dt*p.Reduced);
                 }
+                // Integrate friction times slip speed over one direction
+                // of travel. For removed speed r since the start of this
+                // part, v = V - drive*dt - sign*r. Integration by parts
+                // gives integral(dt dr) = dt*r - integral(r dt).
+                // No subtraction of two large ground-frame energies and
+                // no sliding loss from static traction during a hold.
+                double Dissipated(Part p,double t){
+                    if(p.Sign==0||hit.limit==0||t==p.Start)return 0;
+                    double dt=t-p.Start,r=hit.Reduction(t)-p.Reduced;
+                    double area=hit.RemovedTravel(t)-p.Travel-dt*p.Reduced;
+                    double work=r*(p.Sign*p.V-.5*r)-p.Sign*drive*(dt*r-area);
+                    return Math.Max(0,Finite(hit.share*work).Value);
+                }
+                internal double LossAt(double seconds){
+                    Validate(seconds,"seconds");
+                    foreach(var p in parts)if(seconds<p.End)
+                        return Math.Min(p.AfterJ,p.BeforeJ+Dissipated(p,seconds));
+                    return LossJ;
+                }
                 void Add(double a,double b,int sign,bool stop){
                     if(b<=a)return;
                     var p=Begin(a,b,sign);
+                    p.BeforeJ=LossJ;
+                    p.AfterJ=LossJ=Finite(LossJ+Dissipated(p,b)).Value;
                     parts.Add(p);
                     double next=Finite(Along(p,b)).Value;
                     Distance=Finite(Distance+Math.Abs(next-position)).Value;

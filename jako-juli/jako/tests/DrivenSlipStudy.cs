@@ -43,7 +43,9 @@ namespace Tunek
                     var m=hit.Impact(1,bounce,.01025,mu,.25,2,2);
                     if(shared!=null){
                         var forecast=Round.First(radius,offset,toe,centre,new Vector(),.003,.010,rim);
-                        shared.Entry(64*run+i,forecast.Impact(1,bounce,.01025,mu,.25,2,2),m,
+                        var tangent=new HeatWaterBalance.ObliqueContact(forecast.Closing,forecast.NormalSupport,
+                            1,bounce,.01025,hit.Tangent,forecast.TangentSupport,mu,.25,2,2,rim);
+                        shared.Entry(64*run+i,forecast.Impact(1,bounce,.01025,mu,.25,2,2),m,tangent,
                             1000*forecast.Time,phase+forecast.MaterialM/pitch,samples,history.Value);
                     }
                     // The support has already switched from +a to -a.

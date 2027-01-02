@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="334" viewBox="0 0 880 334" role="img" aria-labelledby="title description">
+  <title id="title">Pair 14 at 250 ms. Change in stored heat versus the share of sliding loss entering the foot.</title>
+  <desc id="description">At zero share, the updated entry stores 28.95 microjoules per kilogram less than the forecast. At a share of 13.30 percent the difference vanishes. At 25 percent it stores 25.49 more.</desc>
+  <rect width="880" height="334" rx="14" fill="#f3f6f4"/>
+  <g font-family="sans-serif" font-size="17" fill="#254047">
+    <text x="30" y="33" font-weight="bold">ΔQ (µJ/kg)</text>
+    <text x="788" y="33" text-anchor="end">#14  ·  4 m/s²  ·  250 ms</text>
+    <path d="M140 292.4H788" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="115" y="298.4" text-anchor="end">−40</text>
+    <path d="M140 218H788" stroke="#486066" stroke-width="1.75"/>
+    <text x="115" y="224" text-anchor="end">0</text>
+    <path d="M140 143.6H788" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="115" y="149.6" text-anchor="end">40</text>
+    <path d="M140 69.2H788" stroke="#c3d1d2" stroke-width="1"/>
+    <text x="115" y="75.2" text-anchor="end">80</text>
+    <path d="M140.00 292.4V271.85" stroke="#859a9a" stroke-dasharray="4 4"/>
+    <text x="140.00" y="319" text-anchor="middle">0%</text>
+    <path d="M312.31 292.4V218.00" stroke="#859a9a" stroke-dasharray="4 4"/>
+    <text x="312.31" y="319" text-anchor="middle" font-weight="bold">13.30%</text>
+    <path d="M464.00 292.4V170.60" stroke="#859a9a" stroke-dasharray="4 4"/>
+    <text x="464.00" y="319" text-anchor="middle">25%</text>
+    <path d="M626.00 292.4V119.97" stroke="#859a9a" stroke-dasharray="4 4"/>
+    <text x="626.00" y="319" text-anchor="middle">37.5%</text>
+    <path d="M788.00 292.4V69.34" stroke="#859a9a" stroke-dasharray="4 4"/>
+    <text x="788.00" y="319" text-anchor="middle">50%</text>
+    <path d="M140 271.85L312.31 218" stroke="#aa5024" stroke-width="4"/>
+    <path d="M312.31 218L788 69.34" stroke="#087467" stroke-width="4"/>
+    <circle cx="140" cy="271.85" r="6" fill="#aa5024"/>
+    <circle cx="312.31" cy="218" r="6" fill="#254047"/>
+    <circle cx="464.00" cy="170.60" r="6" fill="#087467"/>
+    <circle cx="788" cy="69.34" r="6" fill="#087467"/>
+    <text x="140" y="248" fill="#933e16" font-weight="bold">−28.95</text>
+    <text x="482" y="186" fill="#00685d" font-weight="bold">+25.49</text>
+  </g>
+</svg>

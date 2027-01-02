@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same impulses, different heat
+
+In [181 of 512 simulated landing pairs](biology.md#heat-from-a-sliding-toe), changing only the speed along the surface changed the heat estimate even though the same totals reached the sensory energy account each millisecond. We assumed a quarter of sliding loss entered the foot. The amount is unknown. We left the live session and flight controls untouched.
+
 ## 2 January 2027 · The corners gave it away
 
 Swap the red and blue parts of [pattern D](colour-centres.svg). All the old measurements agree. The new memory can keep both versions apart by comparing colour differences inside each quarter. Across [7,263 pairs that previously looked alike](research.md#when-the-corners-change-colour) it separated 4,987. The rest still matched. Shifting the originals by one pixel left the direct match count unchanged.

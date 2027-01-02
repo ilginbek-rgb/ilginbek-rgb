@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Impulse und unterschiedliche Wärme
+
+In [181 von 512 simulierten Landungspaaren](biology.de.md#wärme-beim-gleiten-einer-zehe) änderte allein die Geschwindigkeit entlang der Oberfläche die Wärmebilanz, obwohl in jeder Millisekunde dieselben Signalsummen eingingen. Wir nahmen an, dass ein Viertel der Gleitverluste in den Fuß gelangt. Der tatsächliche Anteil ist unbekannt. Laufende Sitzung und Flugsteuerung blieben unverändert.
+
 ## 2. Januar 2027 · Die Ecken verraten den Unterschied
 
 Bei [Muster D](colour-centres.svg) ändern sich die bisherigen Messwerte nicht, wenn Rot und Blau die Plätze tauschen. Das neue Gedächtnis kann beide Varianten anhand der Farbunterschiede innerhalb jedes Viertels auseinanderhalten. Von [7.263 bisher verwechselten Paaren](research.de.md#wenn-die-ecken-die-farbe-wechseln) trennte es 4.987. Der Rest blieb verwechselbar. Bei Verschiebung der Originale um einen Pixel blieb die Zahl direkter Treffer gleich.

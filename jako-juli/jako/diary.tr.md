@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı atımlar ve farklı ısı
+
+[512 yapay iniş çiftinin 181’inde](biology.tr.md#parmak-kayarken-oluşan-ısı) yalnızca yüzey boyunca hız değiştiğinde her milisaniyedeki toplam sinyal yükü aynı kaldığı hâlde ısı hesabı değişti. Kaymada kaybolan enerjinin dörtte birinin ayağa geçtiğini varsaydık. Gerçek pay bilinmiyor. Canlı oturuma ve uçuş kararlarına dokunmadık.
+
 ## 2 Ocak 2027 · Farkı köşeler ele verdi
 
 [D deseninde](colour-centres.svg) kırmızıyla mavi yer değiştirdiğinde önceki ölçümler aynı kalıyor. Yeni görsel bellek, her çeyreğin içindeki renk farklarını karşılaştırarak iki görünümü ayırabiliyor. [Daha önce karıştırdığı 7.263 yapay desen çiftinin](research.tr.md#köşeler-renk-değiştirince) 4.987’sini ayırdı. Kalanlar hâlâ eşleşti. Özgün desenler bir piksel kaydırıldığında doğrudan eşleşme sayısı değişmedi.

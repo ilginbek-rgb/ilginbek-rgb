@@ -10,6 +10,31 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wärme beim Gleiten einer Zehe
+
+Bei zwei Landungen kann das Fußmodell in jeder Millisekunde gleich viele Nervenimpulse zählen und die Wärmebilanz des ganzen Körpers kann dennoch unterschiedlich ausfallen. In **181 von 512 Paaren** bei 4 m/s² stimmten die Summen der ausgesandten und angekommenen Impulse, der Relaisimpulse und der Freisetzungsgewichte in jedem Schritt überein. Die Wärmebilanz unterschied sich, wenn ein Viertel der Gleitverluste in den Fuß gelangte.
+
+![Paar 14. Waagerecht steht der Anteil der Gleitverluste, der in den Fuß gelangt. Senkrecht steht die Änderung der gespeicherten Wärme. Der Nulldurchgang liegt bei rund 13,30 %.](sliding-heat.svg)
+
+**Paar 14.** Nach 250 ms ergab die aktualisierte Annäherung allein durch die Signalverarbeitung 28,95 µJ/kg weniger gespeicherte Wärme. Die Wasserbilanz war um 14,48 ng/kg niedriger. Die insgesamt zugeführte Stoffwechselenergie war gleich. Ein Viertel des zusätzlichen Reibungsverlusts brachte 54,44 µJ/kg hinzu. Die Differenz stieg damit auf **+25,49 µJ/kg**. Die Wasserdifferenz blieb gleich. Für die Abbildung wählten wir die Umkehrung, bei der der kleinere der beiden Beträge am größten war. Der Nulldurchgang gilt für dieses Paar.
+
+**[Was beim Kontakt geschieht](src/DrivenSlip.cs)**
+
+Für jede Gleitrichtung integrieren wir Reibungskraft mal relative Gleitgeschwindigkeit. Haftreibung kann die Nervenendigungen reizen, ohne Gleitwärme zu erzeugen. [Die Kontaktrechnung](src/ContactTrace.cs) zieht die einströmende Wärme im Millisekundentakt der sensorischen Reserve vom trockenen Wärmeverlust ab. Nur die bereits verstrichene Kontaktzeit zählt. Die Wärmezufuhr allein verändert weder Sauerstoffbedarf noch Wasserverlust oder Impulsfolge. Verluste beim senkrechten Aufprall bleiben separat.
+
+**[Eine Änderung der Eintrittsgeschwindigkeit](tests/SlidingHeatStudy.cs)**
+
+Wir ersetzten nur die vorhergesagte tangentiale Geschwindigkeit durch den Wert für einen [beschleunigten runden Ast](tests/DrivenSlipStudy.cs). Bewegung senkrecht zur Oberfläche, Kontaktzeit, Holzstelle und zuvor gelernte Verstärkung blieben gleich. Nach dem Aufsetzen bewegte sich der Ast frei. Die Tabelle zählt Vorzeichenwechsel der Wärmedifferenz nach 250 ms gegenüber der Rechnung ohne Wärmeübertragung. Wir nutzten 256 Punkte pro Druckmessstelle. Die letzte Spalte verlangt dieselbe Umkehrung auch bei 64 Punkten.
+
+| Beschleunigung beim Anflug | 10 % Übertragung | 25 % | 50 % | 100 % | 25 % bei beiden Auflösungen |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 12 / 512 | 20 | 29 | 37 | 18 |
+| 16 m/s² | 20 / 512 | 25 | 31 | 42 | 25 |
+
+Der Anteil ist unbekannt. Für 25 % berechneten wir beide Bilanzen erneut. Die übrigen Anteile folgen aus dem linearen Beitrag der Gleitwärme. Bei 4 m/s² erreichten nur 7 der 20 Umkehrungen auf beiden Seiten mindestens 10 µJ/kg. Nur 4 behielten dieselben entgegengesetzten Vorzeichen nach Einrechnung der ausstehenden Auffüllung und Verdunstung. [Mechanische Arbeit und Wärmeverlauf](tests/SlidingHeatChecks.cs) stimmten in 24.000 Zeitschritten mit unabhängigen Summen überein, darunter 30 nur teilweise erfasste Gleitvorgänge.
+
+[Landungen von Blaugenick-Sperlingspapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) gaben den Anstoß zur Reibungsfrage. [Daten von Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Wasseraufnahme. Bei [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurde die Verdunstungskühlung bei Hitze untersucht. Keine dieser Arbeiten liefert den Wärmeanteil im Fuß oder die Signalkosten für Jako. Der getrennte Vergleich schätzt Energie pro Körpermasse. Er liefert weder eine Temperatur noch einen Flugbefehl.
+
 ## Zwei Sinne und eine gemeinsame Reserve
 
 Wenn die Zehe ruht und der Zug am Ast anhält, kann die benötigte Anfangsreserve im Modell steigen oder fallen. Bei **58 von 459 Haltephasen** kehrte sich die Richtung der Änderung um, sobald in beiden Varianten dieselben Drucksignale hinzukamen. Bei 44 dieser Umkehrungen betrugen **beide** Änderungen mindestens 0,01 mJ/kg. Diese Schwelle dient der Einordnung der Größenordnung.

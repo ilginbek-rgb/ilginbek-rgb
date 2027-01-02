@@ -10,6 +10,31 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## Heat from a sliding toe
+
+Two landings can produce the same counts of nerve impulses every millisecond and give different changes in stored heat for the whole body. In **181 of 512 pairs** at 4 m/s², the summed emissions, arrivals, relay pulses and release weights agreed at every step. The predicted heat still differed when we assigned a quarter of sliding loss to the foot.
+
+![Pair 14. The horizontal axis gives the fraction of sliding energy entering the foot. The vertical axis gives the change in stored heat. It crosses zero near 13.30%.](sliding-heat.svg)
+
+**Pair 14.** At 250 ms the updated approach stored 28.95 µJ/kg less heat in the calculation with signalling alone. Its net water balance was 14.48 ng/kg lower. Total metabolic input was equal. A quarter of the extra frictional loss added 54.44 µJ/kg, bringing the difference to **+25.49 µJ/kg**. The water difference stayed the same. We ranked the reversals by the smaller of the two absolute differences. Pair 14 ranked first in this series. The crossover belongs to this pair.
+
+**[What changes at contact](src/DrivenSlip.cs)**
+
+We integrate friction times relative sliding speed separately over each direction of travel. Static traction can stimulate the endings while adding zero sliding heat. [The contact calculation](src/ContactTrace.cs) subtracts the chosen inward heat from outward dry exchange on the same millisecond clock as the sensory reserve. It counts only the elapsed part of a contact. No extra oxygen, water loss or change in firing follows from this heat input. Normal impact loss is held separate.
+
+**[A change in entry speed](tests/SlidingHeatStudy.cs)**
+
+We replaced only the predicted tangential speed with the value from an [accelerating round branch](tests/DrivenSlipStudy.cs). Normal motion, contact time, wood patch and prior sensory gain stayed fixed. The branch moved freely after touch. Each row gives the number of times the change in stored heat at 250 ms switched sign relative to the calculation with zero transfer. We used 256 samples per pressure site. The last column requires the same reversal at 64 samples.
+
+| Approach acceleration | 10% transfer | 25% | 50% | 100% | 25% at both resolutions |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 12 / 512 | 20 | 29 | 37 | 18 |
+| 16 m/s² | 20 / 512 | 25 | 31 | 42 | 25 |
+
+The transfer fraction is unknown. The 25% comparison replays both budgets. The other shares use the linear contribution of sliding heat. At 4 m/s², just 7 of the 20 reversals had changes of at least 10 µJ/kg on both sides. Only 4 retained the same opposing signs after the remaining reserve and respiratory costs were included. [Mechanical work and accumulated heat](tests/SlidingHeatChecks.cs) agreed with independent sums across 24,000 time steps, including 30 incomplete slides.
+
+[Pacific parrotlet landings](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) inform the friction question. [African grey measurements](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) describe daily water intake. [Two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) were studied for evaporative cooling in heat. None gives a toe heat fraction or sensory cost for Jako. This isolated comparison estimates energy per body mass. It supplies no temperature or flight command.
+
 ## Two senses sharing one reserve
 
 When a toe holds still, keeping the pull on the branch can either raise or lower the initial energy reserve the model needs. In **58 of 459 holds**, adding the same pressure signals to both sides of the comparison reversed the direction of that change. 44 reversals remained when we required **both** changes to reach 0.01 mJ/kg. That threshold is a check on scale.

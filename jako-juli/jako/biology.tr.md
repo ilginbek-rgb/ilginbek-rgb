@@ -10,6 +10,31 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmak kayarken oluşan ısı
+
+İki inişte ayak modeli her milisaniyede aynı sayıda sinir atımı üretse bile vücudun depoladığı ısı farklı olabilir. 4 m/s² serisindeki **512 çiftin 181’inde** her adımda çıkan, ulaşan ve aktarılan atımların sayıları ile toplam salım ağırlığı aynıydı. Kaymada kaybolan enerjinin dörtte birinin ayağa geçtiğini varsaydığımızda bu çiftlerde ısı farkı oluştu.
+
+![14. çiftte yatay eksen kayma kaybının ayağa geçen payını, düşey eksen depolanan ısı farkını gösteriyor. Fark yaklaşık %13,30’da sıfırlanıyor.](sliding-heat.svg)
+
+**14. çift.** Yalnız sinyal maliyetini hesaba kattığımızda güncel yaklaşımda 250 ms sonunda 28,95 µJ/kg daha az ısı depolandı. Net su dengesi 14,48 ng/kg daha düşüktü. Toplam metabolik enerji girişi aynıydı. Ek sürtünme kaybının dörtte biri 54,44 µJ/kg ekleyince fark **+25,49 µJ/kg** oldu. Su farkı aynı kaldı. İşaret değiştiren çiftleri iki farkın mutlak değerlerinden küçük olanına göre sıraladık. Bu seride 14. çift ilk sıradaydı. Sıfır geçişi bu çifte özgü.
+
+**[Temasta ne değişiyor](src/DrivenSlip.cs)**
+
+Sürtünme kuvvetiyle bağıl kayma hızının çarpımını her kayma yönü için ayrı ayrı zamana göre topluyoruz. Parmak kaymadan dala tutunurken gerilme sinir uçlarını uyarabiliyor. Bu sırada kayma ısısı oluşmuyor. [Temas hesabı](src/ContactTrace.cs) ayağa giren ısıyı her milisaniyede, sinyallerin enerji hesabıyla aynı anda, dışarı giden kuru ısıdan düşüyor. Yalnızca geçen temas süresi hesaba giriyor. Bu ısı girişi tek başına oksijen tüketimini, su kaybını veya atımları değiştirmiyor. Yüzeye dik çarpışmanın kaybını ayrı tutuyoruz.
+
+**[Giriş hızı değişince](tests/SlidingHeatStudy.cs)**
+
+Yalnızca tahmin edilen teğetsel hızın yerine [ivmelenen yuvarlak dal](tests/DrivenSlipStudy.cs) için hesaplanan değeri koyduk. Yüzeye dik hareket, temas zamanı, daldaki temas noktası ve daha önce öğrenilen sinyal kazancı sabit kaldı. Dal temastan sonra serbestçe hareket etti. Tablo, ayağa hiç ısı geçmeyen hesaba göre 250 ms sonunda depolanan ısı farkının kaç kez yön değiştirdiğini gösteriyor. Her basınç bölgesinde 256 nokta kullandık. Son sütunda aynı yön değişiminin 64 noktada da görülmesini şart koştuk.
+
+| Yaklaşma ivmesi | %10 aktarım | %25 | %50 | %100 | İki çözünürlükte de %25 |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 12 / 512 | 20 | 29 | 37 | 18 |
+| 16 m/s² | 20 / 512 | 25 | 31 | 42 | 25 |
+
+Gerçek aktarım payını bilmiyoruz. %25 için iki hesabı yeniden çalıştırdık. Diğer payları kayma ısısının doğrusal katkısından hesapladık. 4 m/s² serisinde yön değiştiren 20 çiftin yalnız 7’sinde her iki fark da mutlak değerce en az 10 µJ/kg oldu. Kalan enerji açığının kapatılması ve gecikmeli buharlaşma eklenince yalnız 4 çiftte aynı zıt işaretler korundu. [Mekanik iş ve ısı birikimi](tests/SlidingHeatChecks.cs) hesabı 24.000 zaman adımında bağımsız toplamlarla uyuştu. Bunların içinde kayma bitmeden ölçümün kesildiği 30 örnek de vardı.
+
+[Pasifik papağancıklarının inişleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) sürtünme sorusuna dayanak sağlıyor. [Afrika grisi ölçümleri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su alımını, [iki Avustralya papağanı türündeki çalışma](https://pubmed.ncbi.nlm.nih.gov/29440360/) sıcakta buharlaşmayla soğumayı ele alıyor. Bu çalışmalar Jako için ayağa geçen ısı payını veya sinyal maliyetini vermiyor. Ayrı yürütülen hesap, vücut kütlesi başına enerjiyi tahmin ediyor. Sıcaklık veya uçuş komutu üretmiyor.
+
 ## Ortak enerji deposu
 
 Parmak kaymayı bıraktıktan sonra dalı çekmeye devam etmek, modelin başta ihtiyaç duyduğu enerjiyi artırabiliyor ya da azaltabiliyor. **459 tutunmanın 58’inde** iki koşula da aynı basınç sinyallerini ekleyince değişimin yönü tersine döndü. Bu örneklerin 44’ünde **iki** değişimin de büyüklüğü en az 0,01 mJ/kg oldu. Bu eşiği küçük farkları ayırmak için kullandık.
