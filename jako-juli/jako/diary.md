@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The first long silence
+
+After 96 seconds the same word returned in a new position. In [48 simulated reversals](research.md#after-a-longer-pause) the observer made fewer early errors when it allowed for a broken association. The strongest clue came from the control. Removing the transferred prediction helped after a reversal but cost accuracy when the association lasted. No response was requested from Jako.
+
 ## 2 January 2027 · More signals and more mistakes
 
 We let a small group of simulated toe neurons adjust their sensitivity using only past nerve activity. On a new surface they signalled a direction more often. In [1,024 sliding contacts](biology.md#when-a-quieter-relay-hides-an-error) that meant 18 more correct readings and 197 more wrong ones. The comparison stays outside the flight controls.

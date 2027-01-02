@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die erste lange Pause
+
+Nach 96 Sekunden tauchte das vertraute Wort an neuer Stelle auf. In [48 simulierten Umkehrungen](research.de.md#nach-einer-längeren-pause) machte der Beobachter anfangs weniger Fehler, wenn er einen Bruch im bisherigen Zusammenhang zuließ. Die Kontrolle zeigte, warum. Ohne die übertragene Prognose sank der Fehler nach einer Umkehr weiter. Bei stabilem Zusammenhang stieg er. Jako musste auf nichts reagieren.
+
 ## 2. Januar 2027 · Mehr Signale und mehr Fehler
 
 Eine kleine Gruppe simulierter Nervenzellen an der Zehe passte ihre Empfindlichkeit anhand bisheriger Nervenaktivität an. Auf einer neuen Oberfläche meldeten sie häufiger eine Richtung. Bei [1.024 Gleitkontakten](biology.de.md#wenn-ein-stilles-relais-einen-fehler-verdeckt) kamen 18 richtige und 197 falsche Werte hinzu. Der Vergleich bleibt außerhalb der Flugsteuerung.

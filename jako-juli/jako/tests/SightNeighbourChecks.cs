@@ -96,14 +96,14 @@ namespace Tunek
                 SightContinuity.Complete(streams,TrendCue,0,at,t,i%4<2,link);
             }
             var far=SightContinuity.Freeze(ref streams,TrendCue,0,at+60,.5,links[0].Binding).Value;
-            if(far.NearWord.HasValue||far.NearShift!=0||far.Near!=far.Adjusted)
+            if(far.NearWord.HasValue||far.DistantWord.HasValue||far.NearShift!=0||far.Near!=far.Adjusted)
                 throw new Exception("Extrapolated a local word contribution");
             var fresh=SightContinuity.Freeze(ref streams,TrendCue,1,100,.3,links[0].Binding).Value;
             SightContinuity.Complete(streams,TrendCue,0,at+60,far,true,links[0]);
             SightContinuity.Complete(streams,TrendCue,1,100,fresh,false,links[0]);
             var again=SightContinuity.Freeze(ref streams,TrendCue,1,120,.5,links[0].Binding).Value;
             Check(!fresh.Previous.HasValue&&again.Previous==false&&!again.NearWord.HasValue&&
-                again.Near==.5&&again.Blend==.5,
+                !again.DistantWord.HasValue&&again.Near==.5&&again.Blend==.5&&again.Revised==.5,
                 "Uzak süre, gecikmiş yanıt ve eski kamera dizisi yeni yerel karşılaştırmaya kanıt eklemiyor");
         }
     }

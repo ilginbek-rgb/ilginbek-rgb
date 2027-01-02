@@ -12,14 +12,19 @@ namespace Tunek
             internal int Full,Old;
             internal double NearTime,Near,Adaptive;
             internal int Matches;
+            internal int Transfers,Open;
+            internal double EarlyTime,EarlyBlend,EarlyTransfer,EarlyRevised,Revised;
+            internal SightContinuity.Trial First;
         }
-        static IntervalScores IntervalSequence(bool[] labels,bool[] shortWait,bool[] hit,int[] pauses=null){
+        static IntervalScores IntervalSequence(bool[] labels,bool[] shortWait,bool[] hit,int[] pauses=null,
+            Action<int,SightContinuity.Trial> control=null){
             var b=IsolatedWords();var language=b.Mind.Language;var pool=language.ReceptivePool.Solo;
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             var companions=new HashSet<int>();var s=new IntervalScores();
             int half=labels.Length/2,distinct=0;
             double at=800,all=0,time=0,combined=0;
             int matches=0;double localTime=0,local=0,adaptive=0;
+            int transfers=0,open=0;double transfer=0,revised=0;
             for(int i=0;i<labels.Length;i++){
                 double gap=pauses==null?(shortWait[i]?12:48):pauses[i];at+=gap;
                 string word=labels[i]?"x":"y",other=((char)(0x400+i)).ToString();
@@ -41,7 +46,23 @@ namespace Tunek
                     if(trial.NearWord.HasValue)matches++;
                     else if(trial.NearTime!=trial.Near)throw new Exception("No nearby word comparison");
                     localTime+=nt;local+=nw;adaptive+=mixture;
+                    double distant=PairedSight.Loss(trial.Transfer,hit[i]),both=PairedSight.Loss(trial.Revised,hit[i]);
+                    if(trial.DistantWord.HasValue)transfers++;
+                    else if(trial.Revised!=trial.Blend||trial.Transfer!=trial.NearTime)
+                        throw new Exception("Transfer without an independent comparison");
+                    if(trial.DistantWord.HasValue&&!trial.NearWord.HasValue)open++;
+                    if(trial.NearWord.HasValue&&trial.Revised!=trial.Blend)
+                        throw new Exception("Transfer displaced a local comparison");
+                    transfer+=distant;revised+=both;
                     if(i>=half){
+                        if(control!=null)control(i,trial);
+                        if(i==half)s.First=trial;
+                        if(i<half+16){
+                            s.EarlyTime+=nt;s.EarlyBlend+=mixture;s.EarlyTransfer+=distant;s.EarlyRevised+=both;
+                        }
+                        if(trial.DistantWord.HasValue)s.Transfers++;
+                        if(trial.DistantWord.HasValue&&!trial.NearWord.HasValue)s.Open++;
+                        s.Revised+=both;
                         s.NearTime+=nt;s.Near+=nw;s.Adaptive+=mixture;
                         if(trial.NearWord.HasValue)s.Matches++;
                         s.Baseline+=a;s.Related+=old;s.Timed+=dt;s.Separated+=now;s.Blend+=blend;
@@ -57,6 +78,9 @@ namespace Tunek
             if(panel.Windows!=labels.Length-1||panel.Distinct!=distinct||
                 panel.LocalMatches!=matches||!NearToe(panel.NearTime,localTime/panel.Windows)||
                 !NearToe(panel.Near,local/panel.Windows)||!NearToe(panel.Blend,adaptive/panel.Windows)||
+                panel.DistantMatches!=transfers||panel.TransferWindows!=open||!NearToe(panel.Transfer,transfer/panel.Windows)||
+                !NearToe(panel.Revised,revised/panel.Windows)||
+                CareReading.PairedSightLine(pool).Contains("Başka sürelerden")!=(transfers>0)||
                 !CareReading.PairedSightLine(pool).Contains("Benzer sürelerde")||
                 !NearToe(panel.Timed,time/panel.Windows)||!NearToe(panel.Separated,all/panel.Windows)||
                 !NearToe(panel.Combined,combined/panel.Windows)||

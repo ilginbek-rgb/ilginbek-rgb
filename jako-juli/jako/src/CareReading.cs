@@ -490,6 +490,9 @@ namespace Tunek
             if(stream.Matched>0)line+=string.Format(Tr,
                 "\nBenzer sürelerde karşılaştırılabilen çift sayısı {0} · tüm çiftlerde hata, süreyle {1:0.000} · sözcük farkıyla {2:0.000} · önceki tahminle birlikte {3:0.000}.",
                 stream.LocalMatches,stream.NearTime,stream.Near,stream.Blend);
+            if(stream.DistantMatches>0)line+=string.Format(Tr,
+                "\nBaşka sürelerden karşılaştırma yapılabilen çift sayısı {0} · bunların {1} tanesinde en az bir görüntü türü için yakın sürelerde karşılaştırma yok. Tüm çiftlerde hata, aktarım tahminiyle {2:0.000} · birleşik tahminle {3:0.000}.",
+                stream.DistantMatches,stream.TransferWindows,stream.Transfer,stream.Revised);
             return line;
         }
         internal static string FlightBendLine(FlightBend.Report report,bool flying){

@@ -105,11 +105,14 @@ namespace Tunek
                     var f=SightContinuity.Freeze(ref first,TrendCue,0,at,context,a[id].Binding).Value;
                     var r=SightContinuity.Freeze(ref second,TrendCue,0,later,context,b[id].Binding).Value;
                     if(!NearToe(f.Timed,r.Timed)||!NearToe(f.Separated,r.Separated)||!NearToe(f.Combined,r.Combined)||
-                        !NearToe(f.NearTime,r.NearTime)||!NearToe(f.Near,r.Near)||!NearToe(f.Blend,r.Blend))
+                        !NearToe(f.NearTime,r.NearTime)||!NearToe(f.Near,r.Near)||!NearToe(f.Blend,r.Blend)||
+                        f.DistantWord.HasValue!=r.DistantWord.HasValue||
+                        !NearToe(f.DistantWord.GetValueOrDefault(),r.DistantWord.GetValueOrDefault())||
+                        !NearToe(f.Transfer,r.Transfer)||!NearToe(f.Revised,r.Revised))
                         throw new Exception("Forecast depends on choice of time unit or origin");
                     if(pass==0&&(f.Difference.HasValue!=f.SeparateWord.HasValue||
                        !NearToe(f.Difference.GetValueOrDefault(),f.SeparateWord.GetValueOrDefault())||
-                       !NearToe(f.Adjusted,f.Timed)||!NearToe(f.Related,f.Separated)))
+                       !NearToe(f.Adjusted,f.Timed)||!NearToe(f.Related,f.Separated)||f.DistantWord.HasValue))
                         throw new Exception("Unexpected effect of constant interval");
                     if(f.SeparateWord.HasValue)used++;
                     bool hit=rng.Next(2)==0;
@@ -135,7 +138,7 @@ namespace Tunek
                 // After a miss both words occur at both gaps.
                 at+=(previous?id==0:i%8<4)?12:48;
                 var f=SightContinuity.Freeze(ref streams,TrendCue,0,at,.5,link.Binding).Value;
-                if(f.SeparateWord.HasValue||f.NearWord.HasValue)
+                if(f.SeparateWord.HasValue||f.NearWord.HasValue||f.DistantWord.HasValue)
                     throw new Exception("Only one group supplied independent evidence");
                 if(f.Difference.HasValue)count++;
                 bool hit=i%4<2;
@@ -148,6 +151,7 @@ namespace Tunek
             IntervalMatrixChecks();SightIntervalClockChecks();
             IntervalPartialOverlap();
             NearbyBoundaryChecks();NearbyMatrixChecks();NearbyStudy();
+            SightTransferChecks();SightTransferStudy();
             foreach(GapPattern p in Enum.GetValues(typeof(GapPattern)))IntervalReplay(p,32,160,640973);
         }
     }

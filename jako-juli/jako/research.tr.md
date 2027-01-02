@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Daha uzun bir aradan sonra
+
+Tanıdık sözcük yeni bir çiftin sonuna geçti. İlk kez 96 saniye ara verildi. Görüntü algılayıcısı son sonucunu yineleyecek mi? Bağın tersine döndüğü 48 yapay dizinin hepsinde yeni birleşim ilk 16 çiftte önceki tahminden daha az yanıldı. **Aktarım seçeneğini çıkarınca ortalama hata daha da düştü.** Bağ korunduğunda en iyi sonucu önceki tahmin verdi.
+
+**Kanıt nereden geliyor?** Uzak her [süre aralığında](src/SightNeighbours.cs) tanıdık sözcüğü diğerleriyle karşılaştırıyoruz. Bunu önceki görüntüde ilgili özellik algılandığında ve algılanmadığında ayrı ayrı yapıyoruz. Sürenin logaritmasıyla açıklanan kısım çıkarılınca aynı aralıkta iki karşılaştırma da mümkün olmalı. Bir gözlemin ağırlığı komşu aralıklara bölünüyor. Güncel sürenin iki adım çevresini dışarıda tutunca yerel gözlemler uzak karşılaştırmaya katılmıyor. [Gözlemci](src/SightTransfer.cs) yalnızca iki sözcük etkisinin farkını aralıklar arasında birleştiriyor. Bu farkı hesaplarken birim ceza kullanıyor. Düzeltmenin ne kadarına güveneceğini geçmiş hatalardan öğreniyor.
+
+**[Süre değişimi](tests/SightTransferStudy.cs).** Eşlik eden sözcük her seferinde yeniydi. İlk 160 çiftte önceki sonucun tekrarlanma olasılığı X ile %80, Y ile %20 idi. Sözcüğün yeri değişince bu ilişkiyi koruduk, tersine çevirdik veya kaldırdık. Süre kontrollerinde orta uzunluktaki aralar (22–26 sn) X’in, iki uçtaki aralar (11–13 ve 44–52 sn) Y’nin rolünü üstlendi. Sözcük ile süre rastlantı sonucu, %90 olasılıkla ya da her seferinde örtüştü. Bu kontrollerde 96 saniyeye geçince tekrar olasılığı %50 oldu. Rastgele dizide baştan sona %50 kaldı.
+
+| Örüntü | Önceki | Aktarım | Aktarımsız | Yeni birleşim | Uygun / 7.680 |
+|---|---:|---:|---:|---:|---:|
+| Sabit | 0,1915 | 0,1919 | 0,2039 | 0,1996 | 406 |
+| Tersine döndü | 0,3142 | 0,3440 | 0,2851 | 0,2933 | 418 |
+| Kayboldu | 0,2808 | 0,2848 | 0,2718 | 0,2740 | 394 |
+| Süre | 0,2867 | 0,2873 | 0,2868 | 0,2869 | 395 |
+| Süre, %90 örtüşme | 0,2745 | 0,2754 | 0,2745 | 0,2746 | 429 |
+| Süre, tam örtüşme | 0,2751 | 0,2813 | 0,2751 | 0,2751 | 0 |
+| Rastgele | 0,2638 | 0,2642 | 0,2639 | 0,2639 | 406 |
+
+Ortalama karesel hatalar her dizinin ilk 16 yeni çiftini, son sütun **160 yeni çiftin tamamını** kapsıyor. Yalnızca uzak karşılaştırma mümkünken yakın karşılaştırma eksikse model önceki tahmini, yerel süre tahminini ve bunun aktarımla düzeltilen hâlini birleştiriyor. Ağırlıkları benzer sürelerdeki geçmiş hatalar belirliyor. Aktarımsız kontrolde üçüncü seçenek yok. Uzak kanıt yoksa aktarım sütununda süre tahmini kalıyor. Birleşim uygun koşulların dışında önceki tahmini koruyor. [Bağımsız hesap](tests/SightTransferChecks.cs) üç kamera dizisindeki 599 uzak karşılaştırmayı doğruladı. İstatistikler oturum içinde kalıyor ve yalnızca [izleme paneline](src/CareReading.cs) gidiyor.
+
+[Alex yabancı özellikler taşıyan nesneleri karşılaştırdı](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Güvercin deneylerinde](https://pubmed.ncbi.nlm.nih.gov/7175446/) denemeler arası süre ve deneme içindeki gecikme ayrı ayrı değiştirildi. Buradaki süreler ve tahminler simülasyon tercihleri. Görüntüdeki bir özelliği öngörmek sözcüğün anlaşıldığını kanıtlamıyor.
+
 ## Orta güçteki sinyal hep sözcükten gelirse
 
 Orta güçteki her sinyali sözcük yeniliğinin, düşük ve yüksek sinyalleri ses örüntüsünün oluşturduğunu düşünelim. [Önceki hesap](#aynı-yükselişin-iki-kaynağı) 3.840 örneğin tamamında kaynakları karşılaştırabildi. [Yeni hesap](src/StressSignal.cs) benzer güçte iki kaynağı ayırmaya yetecek **tek bir örnek bile bulamadı**. Buna rağmen modeldeki stresin sonraki değişimini tahmin edebildi.

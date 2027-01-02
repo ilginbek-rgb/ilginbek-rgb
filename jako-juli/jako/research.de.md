@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Nach einer längeren Pause
+
+Ein vertrautes Wort steht in einem neuen Paar plötzlich am Ende. Zum ersten Mal dauert die Pause 96 Sekunden. Wiederholt der Bilddetektor sein letztes Ergebnis? Als sich der Zusammenhang umkehrte, lag der Fehler der neuen Mischung bei den ersten 16 Paaren in allen 48 Simulationen unter dem bisherigen Wert. **Ohne die übertragene Prognose war der mittlere Fehler noch kleiner.** Blieb der Zusammenhang bestehen, schnitt die bisherige Schätzung am besten ab.
+
+**Woher die Daten stammen.** In jedem entfernten [Zeitbereich](src/SightNeighbours.cs) vergleichen wir das Wort mit anderen Wörtern, getrennt nach vorheriger Erkennung und Nichterkennung. Beide Vergleiche müssen im selben Bereich auch nach Korrektur für die logarithmierte Pausenlänge möglich sein. Jede Beobachtung teilt ihr Gewicht auf benachbarte Bereiche auf. Bis zu zwei Rasterschritte um die aktuelle Pause bleiben ausgeschlossen. So fließt keine lokale Beobachtung in den entfernten Vergleich ein. Der [Beobachter](src/SightTransfer.cs) bündelt nur die Differenz der beiden Worteffekte mit einem Strafgewicht von eins. Frühere Fehler bestimmen die Stärke der Korrektur.
+
+**[Wechsel der Pause](tests/SightTransferStudy.cs).** Jedes Begleitwort war neu. In den ersten 160 Paaren wiederholte sich das Ergebnis bei X mit 80 % und bei Y mit 20 % Wahrscheinlichkeit. Beim Positionswechsel blieb die Beziehung bestehen, kehrte sich um oder entfiel. In den Zeitkontrollen übernahm die mittlere Pause (22–26 s) die Rolle von X und beide Extreme (11–13 und 44–52 s) die Rolle von Y. Wort und Pause stimmten zufällig, mit 90 % Wahrscheinlichkeit oder immer überein. Bei 96 s lag die Wiederholungswahrscheinlichkeit in diesen Kontrollen bei 50 %, im Zufallsfall durchgehend bei 50 %.
+
+| Muster | Bisher | Übertragung | Ohne Übertragung | Neue Mischung | Geeignet / 7.680 |
+|---|---:|---:|---:|---:|---:|
+| Stabil | 0,1915 | 0,1919 | 0,2039 | 0,1996 | 406 |
+| Umgekehrt | 0,3142 | 0,3440 | 0,2851 | 0,2933 | 418 |
+| Entfällt | 0,2808 | 0,2848 | 0,2718 | 0,2740 | 394 |
+| Nur Pause | 0,2867 | 0,2873 | 0,2868 | 0,2869 | 395 |
+| Pause, 90 % gekoppelt | 0,2745 | 0,2754 | 0,2745 | 0,2746 | 429 |
+| Pause, vollständig gekoppelt | 0,2751 | 0,2813 | 0,2751 | 0,2751 | 0 |
+| Zufall | 0,2638 | 0,2642 | 0,2639 | 0,2639 | 406 |
+
+Die mittleren quadratischen Fehler betreffen die ersten 16 neuen Paare pro Durchlauf. Die letzte Spalte zählt geeignete Fälle unter **allen 160** pro Durchlauf. Nur wenn ein entfernter Vergleich möglich ist und ein lokaler fehlt, mischt das Modell die bisherige Prognose, eine lokale Zeitschätzung und deren korrigierte Fassung. Frühere Fehler bei ähnlichen Pausen bestimmen die Gewichte. Die Kontrolle lässt die dritte Option weg. Ohne entfernte Vergleichsdaten entspricht die Spalte Übertragung der Zeitschätzung. Außerhalb geeigneter Fälle bleibt die bisherige Prognose erhalten. [Unabhängige Rechnungen](tests/SightTransferChecks.cs) bestätigten 599 Vergleiche in drei Kameraserien. Die Werte bleiben in der Sitzung und dienen nur der [Anzeige](src/CareReading.cs).
+
+[Alex verglich Objekte mit ungewohnten Merkmalen](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Taubenversuche](https://pubmed.ncbi.nlm.nih.gov/7175446/) variierten den Abstand zwischen Durchgängen und die Verzögerung innerhalb eines Durchgangs getrennt. Pausen und Prognosen sind Modellannahmen. Eine Detektorprognose belegt kein Wortverständnis.
+
 ## Wenn das mittlere Signal immer von einem Wort stammt
 
 Die Neuheit eines Wortes liefert jede mittlere Aktivierung, das Klangmuster jede niedrige und hohe. Die [gemeinsame Schätzung](#zwei-gründe-für-denselben-anstieg) erlaubte in allen 3.840 Testfolgen einen Quellenvergleich. Der [neue Vergleich](src/StressSignal.cs) fand bei ähnlicher Stärke **keine einzige** Folge mit genügend Belegen für eine Trennung. Die spätere Änderung des simulierten Stresses ließ sich dennoch schätzen.

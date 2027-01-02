@@ -12,9 +12,10 @@ namespace Tunek
         struct Location {
             static readonly double Step=Math.Log(1.25);
             internal readonly int Index;
+            internal readonly double Position;
             internal readonly double Left,Right;
             internal Location(double gap,double origin){
-                double x=(gap-origin)/Step;
+                double x=Position=(gap-origin)/Step;
                 Index=(int)Math.Floor(x);
                 double v=x-Index,u=1-v;
                 double length=Math.Sqrt(u*u+v*v);
@@ -25,10 +26,10 @@ namespace Tunek
         // Two linear basis functions per observation and per query.
         // The effective weight of an observation is their dot product,
         // exactly one at equal pauses and zero two grid steps away.
-        struct Neighbours {
+        partial struct Neighbours {
             struct Cell {
                 internal long At;
-                internal Row Data;
+                internal Row Data,Split;
             }
             Dictionary<int,Cell> cells;
 
@@ -42,16 +43,19 @@ namespace Tunek
                 a.Mass=total;a.Hits+=b.Hits;
                 return a;
             }
-            Row Read(int index,long step,double weight){
+            Row Read(int index,long step,double weight,bool split=false){
                 Cell cell;
                 if(weight==0||cells==null||!cells.TryGetValue(index,out cell))return default(Row);
-                return cell.Data.Scale(weight*PairedSight.ScoreWeight(step-cell.At));
+                return (split?cell.Split:cell.Data).Scale(weight*PairedSight.ScoreWeight(step-cell.At));
             }
             void Insert(int index,long step,double weight,double gap,bool hit){
                 if(weight==0)return;
                 var point=new Row{Mass=weight,Hits=hit?weight:0,Time=new Intervals{Mean=gap}};
                 var row=Merge(Read(index,step,1),point);
-                cells[index]=new Cell{At=step,Data=row};
+                // Distant comparisons sum across bands without a query
+                // kernel. Squared weights split one observation across them.
+                var split=Merge(Read(index,step,1,true),point.Scale(weight));
+                cells[index]=new Cell{At=step,Data=row,Split=split};
             }
             internal void Add(Location at,long step,bool previous,bool hit,double gap){
                 if(cells==null)cells=new Dictionary<int,Cell>();
@@ -84,6 +88,7 @@ namespace Tunek
             t.NearTime=nearbyTime.Apply(t.Adjusted,t.NearShift);
             t.Near=nearbyWord.Apply(t.NearTime,t.NearWord.GetValueOrDefault());
             t.Blend=t.Combined+(t.Near-t.Combined)/(1+Math.Exp(-nearbyOdds));
+            PredictTransfer(own,at,ref t);
         }
         // Only confirmed, nonduplicate outcomes reach this method.
         void LearnNearby(Trial t,bool hit,Binding word){
@@ -94,6 +99,7 @@ namespace Tunek
             nearbyTime.Add(t.NearShift,t.Adjusted,hit);
             nearbyWord.Add(t.NearWord.GetValueOrDefault(),t.NearTime,hit);
             nearbyOdds=Keep*nearbyOdds+2*(PairedSight.Loss(t.Combined,hit)-PairedSight.Loss(t.Near,hit));
+            LearnTransfer(at,t,hit);
         }
     }
 }

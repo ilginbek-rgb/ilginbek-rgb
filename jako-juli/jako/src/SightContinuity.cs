@@ -82,6 +82,8 @@ namespace Tunek
             internal double? SeparateWord;
             internal double NearShift,NearTime,Near,Blend;
             internal double? NearWord;
+            internal double? DistantWord;
+            internal double Transfer,Revised;
         }
         internal static Trial? Freeze(ref SightContinuity[] models,int cue,int camera,double at,double context,
                                       Binding word=null){
@@ -156,6 +158,8 @@ namespace Tunek
             internal double Timed,Separated,Combined;
             internal long LocalMatches;
             internal double NearTime,Near,Blend;
+            internal long DistantMatches,TransferWindows;
+            internal double Transfer,Revised;
             internal void Include(Trial t,bool hit){
                 if(!t.Previous.HasValue)return;
                 Classes++;
@@ -173,6 +177,10 @@ namespace Tunek
                 Near+=PairedSight.Loss(t.Near,hit);
                 Blend+=PairedSight.Loss(t.Blend,hit);
                 if(t.NearWord.HasValue)LocalMatches=1;
+                Transfer+=PairedSight.Loss(t.Transfer,hit);
+                Revised+=PairedSight.Loss(t.Revised,hit);
+                if(t.DistantWord.HasValue)DistantMatches=1;
+                if(t.DistantWord.HasValue&&!t.NearWord.HasValue)TransferWindows=1;
             }
             internal void AddWindow(Summary window){
                 if(window.Classes==0)return;
@@ -191,6 +199,10 @@ namespace Tunek
                 Near+=(window.Near/window.Classes-Near)/Windows;
                 Blend+=(window.Blend/window.Classes-Blend)/Windows;
                 LocalMatches+=window.LocalMatches;
+                Transfer+=(window.Transfer/window.Classes-Transfer)/Windows;
+                Revised+=(window.Revised/window.Classes-Revised)/Windows;
+                DistantMatches+=window.DistantMatches;
+                TransferWindows+=window.TransferWindows;
             }
         }
     }

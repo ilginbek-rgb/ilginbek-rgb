@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## After a longer pause
+
+A familiar word moves to the end of a new pair. The pause stretches to 96 seconds for the first time. Should the observer still expect the visual detector to repeat its last result? Across 48 simulated reversals the new blend made smaller errors than the earlier estimate in all 48 runs over the first 16 pairs. **Omitting the transferred prediction did even better on average.** When the association held, the earlier estimate remained best.
+
+**Where the evidence comes from.** In each distant [pause band](src/SightNeighbours.cs), compare this word to others after a detection and separately after a miss. Both comparisons must survive adjustment for log pause length in the same band. A shared observation splits its weight between bands. Excluding bands within two grid steps keeps the local observations out of the distant contrast. The [observer](src/SightTransfer.cs) pools only the difference between the two word effects, with a unit penalty. It learns the size of the correction from earlier errors.
+
+**[Changing the pause](tests/SightTransferStudy.cs).** Every companion word was new. In the first 160 pairs, X predicted an 80% chance of repetition and Y predicted 20%. At the position change we kept, reversed or removed that relationship. In the timing controls, the middle pause (22–26 s) took the role of X and both extremes (11–13 and 44–52 s) took the role of Y. Word and timing agreed by chance, with 90% probability or always. These controls switched to 50% repetition at 96 s. The random case used 50% throughout.
+
+| Pattern | Earlier | Transfer | Without transfer | New blend | Eligible / 7,680 |
+|---|---:|---:|---:|---:|---:|
+| Stable | 0.1915 | 0.1919 | 0.2039 | 0.1996 | 406 |
+| Reversed | 0.3142 | 0.3440 | 0.2851 | 0.2933 | 418 |
+| Disappears | 0.2808 | 0.2848 | 0.2718 | 0.2740 | 394 |
+| Timing | 0.2867 | 0.2873 | 0.2868 | 0.2869 | 395 |
+| Timing, 90% linked | 0.2745 | 0.2754 | 0.2745 | 0.2746 | 429 |
+| Timing, fully linked | 0.2751 | 0.2813 | 0.2751 | 0.2751 | 0 |
+| Random | 0.2638 | 0.2642 | 0.2639 | 0.2639 | 406 |
+
+Errors are mean squared errors over the first 16 new pairs per run. Counts cover **all 160** per run. The new blend uses the earlier prediction, a local timing baseline and its transfer correction only while a distant comparison exists and a local one is missing. Previous errors at similar pauses determine the weights. The control removes the third option. Without distant evidence the transfer column equals the timing baseline. The blend keeps the earlier estimate outside eligible cases. [Independent calculations](tests/SightTransferChecks.cs) reproduced 599 distant contrasts across three camera sequences. Statistics stay in the session and feed the [readout](src/CareReading.cs) only.
+
+[Alex compared objects with unfamiliar features](https://pubmed.ncbi.nlm.nih.gov/16812572/). [Pigeon matching experiments](https://pubmed.ncbi.nlm.nih.gov/7175446/) varied time between trials and delay within trials separately. The pauses and forecasts here are simulation choices. Predicting a detector reading cannot establish word comprehension.
+
 ## When the middle signal always comes from a word
 
 Suppose word novelty supplies every medium alert and sound patterns supply every low and high alert. The [pooled forecast](#two-reasons-for-the-same-rise) could compare sources in all 3,840 test episodes. The [new comparison](src/StressSignal.cs) found **zero** examples with enough evidence to separate them at similar strengths. It could still forecast the later change in simulated stress.

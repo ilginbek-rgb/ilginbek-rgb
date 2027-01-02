@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İlk uzun sessizlik
+
+96 saniye sonra aynı sözcük bu kez ikinci sırada duyuldu. [Bağın tersine döndüğü 48 yapay dizide](research.tr.md#daha-uzun-bir-aradan-sonra) gözlemci eski ilişkinin değişmiş olabileceğini hesaba katınca başlangıçta daha az yanıldı. Aktarım seçeneğini kaldırınca hata biraz daha düştü. Bağ korunduğunda ise bu seçeneği kaldırmak hatayı artırdı. Canlı Jako’ya uyaran vermedik.
+
 ## 2 Ocak 2027 · Daha çok sinyal ve daha çok hata
 
 Parmağın küçük bir sinir hücresi grubunda duyarlılığın yalnızca önceki sinyallerle değişmesini modelledik. Yeni yüzeyde daha sık yön sinyali çıktı. [1.024 kayma temasında](biology.tr.md#sessizlik-hatayı-örttüğünde) doğru yön sayısı 18, yanlış yön sayısı 197 arttı. Bu hesabı uçuşa bağlamadık.
