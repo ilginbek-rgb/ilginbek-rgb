@@ -7,7 +7,7 @@ namespace Tunek
         // Detached comparison of input power available to restore a
         // sensory reserve. It does not change firing or assign a cost
         // to an unused offer. One millisecond per step, in J/kg.
-        internal sealed class RefillPower {
+        internal sealed partial class RefillPower {
             readonly double standby,increment,unit,rate;
             internal double StandbyShare {get{return standby;}}
             internal RefillPower(double standbyShare,double tauMs,double fullDrawJ){
@@ -32,7 +32,7 @@ namespace Tunek
 
             // One local activation history per loaded foot. A single-foot
             // replay still rejects a charge from the unloaded side.
-            internal sealed class Replay {
+            internal sealed partial class Replay {
                 readonly RefillPower law;
                 internal readonly int Side;
                 internal readonly bool Both;
@@ -96,6 +96,12 @@ namespace Tunek
                 // Every later tick has the full donor share. All amounts
                 // inside this calculation are in full-rate ticks per foot.
                 internal int? QuietBoth(double left,double right,double unitJ,double share){
+                    bool leftFirst;int? first;
+                    return QuietBoth(left,right,unitJ,share,out leftFirst,out first);
+                }
+                int? QuietBoth(double left,double right,double unitJ,double share,out bool leftFirst,out int? first){
+                    leftFirst=left<=right;
+                    first=left==0||right==0?(int?)0:null;
                     if(!Both)throw new InvalidOperationException("Expected both feet");
                     Validate(left,"left");Validate(right,"right");Validate(unitJ,"unitJ");
                     if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
@@ -104,13 +110,14 @@ namespace Tunek
                     double a=left==0?0:Math.Max(double.Epsilon,left/unitJ);
                     double b=right==0?0:Math.Max(double.Epsilon,right/unitJ);
                     var l=First(a,active);var r=First(b,second);
+                    leftFirst=!r.HasValue||l.HasValue&&l.Value<=r.Value;
+                    first=leftFirst?l:r;
                     if(l==r)return l;
                     if(share==0){
                         if(!l.HasValue||!r.HasValue)return null;
                         return Math.Max(l.Value,r.Value);
                     }
-                    bool leftFirst=!r.HasValue||l.HasValue&&l.Value<r.Value;
-                    int n=(leftFirst?l:r).Value;
+                    int n=first.Value;
                     double donor=leftFirst?active:second,receiver=leftFirst?second:active;
                     double remaining=(leftFirst?b:a)-TicksAtFullPower(n,receiver);
                     if(n>0){

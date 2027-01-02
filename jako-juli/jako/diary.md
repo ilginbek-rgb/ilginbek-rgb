@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The order can reverse during recovery
+
+[Which contact left more water?](biology.md#when-both-feet-are-full) With the second foot delayed by 17 ms, the answer changed in 36 of 256 simulated pairs between 250 ms and full energy replenishment. The same 36 reversed at both spatial resolutions. No changes were made to the running session.
+
 ## 2 January 2027 · When a long clip becomes short
 
 [The same 500 ms](research.md#half-a-second-at-two-tempos) preceded a step up at one tempo and a step down at another. On the second group after slowing down, 31 synthetic sequences contained this exact duration twice. Using the fraction of the interval reduced their mean spectral error from 0.642 to 0.393. We left the live session untouched.

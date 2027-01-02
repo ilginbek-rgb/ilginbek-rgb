@@ -238,6 +238,7 @@ namespace Tunek
                 readonly double? latent;
                 readonly RespiratoryLag lag;
                 internal Replenishment(SkinSeries series,FootBalance start){
+                    if(start.HasPowerResponse)throw new ArgumentException("Use the activity-dependent continuation");
                     if(start.Share!=0||start.HasRespiratoryResponse!=(series.respiratory!=null))
                         throw new ArgumentException("Expected independent stores and the same respiratory model.");
                     leftJ=start.LeftDebtJ;rightJ=start.RightDebtJ;openingMg=start.PendingBreathMg;

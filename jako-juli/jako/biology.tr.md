@@ -10,6 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Her iki ayak da enerji açığını kapattığında
+
+202 numaralı yapay karşılaştırmada ikinci ayağın 17 ms geç temas ettiği modelde 250. milisaniyede **42,85 ng/kg daha fazla su** kalmıştı. Aynı modelde 340. milisaniyede **32,22 ng/kg daha az su** vardı. Fark ilk kez 307. milisaniyede eksiye düştü. O sırada iki denemede de enerji açığı sürüyordu.
+
+![Su dengesi farkı 307. milisaniyede eksiye düşüyor. 340. milisaniyede bekleyen buharlaşma farkıyla birleşiyor.](quiet-exchange.svg)
+
+**ΔW**, ikinci ayağın geç temas ettiği durumdaki su dengesinden eşzamanlı temastaki su dengesini çıkarınca kalan fark. **ΔP** aynı karşılaştırmayı henüz buharlaşmamış su için gösteriyor. İki eğri de [duyu sinyallerinin yeniden hesaplanmasına](tests/TwoFootSupplyStudy.cs) dayanıyor. İkinci ayağın sinyallerini zaman içinde kaydırdık. Sayıları ve şiddetleri aynı kaldı. 250. milisaniyeden sonra yeni enerji talebi gelmediğini varsaydık.
+
+[Yeni hesap](src/QuietExchange.cs) iki ayağın kalan enerji açığını ve gecikmeli su kaybını birlikte izliyor. Sinir etkinliği azaldıkça kullanılabilir güç bir alt sınıra doğru düşüyor. Enerji açığını önce kapatan ayak, son adımın kullanılmayan kısmında bile boşta kalan kapasitesinin yarısını diğerine aktarabiliyor. 202. çiftte iki ayak da gecikmeli temasta 337. milisaniyede, eşzamanlı temasta ise 340. milisaniyede açığını kapattı. Bu ortak karşılaştırma anında harcanan toplam enerji eşitti. Aradaki su farkını yalnızca bekleyen buharlaşma açıklıyordu. 40 ms sonra fark **−11,85 ng/kg** oldu.
+
+**Sıralama kaç kez değişti?** Her satırda aynı 256 çift kullanıldı. Tüm gecikmelerde 250. milisaniyedeki fark her çift için artıydı. Son sütunda, enerji açığı kapandığında artık görünmeyen geçici yön değişimleri de var.
+
+| İkinci ayağın gecikmesi | 250 ms’de ortalama ΔW, ng/kg | Tüm açıklar kapanınca ortalama ΔW, ng/kg | Sonunda işareti tersine dönen çift | Birden fazla işaret değişimi görülen çift |
+|---|---:|---:|---:|---:|
+| 1 ms | 4,78 | 7,41 | 0 | 0 |
+| 3 ms | 12,17 | 17,42 | 0 | 3 |
+| 6 ms | 21,98 | 29,44 | 4 | 7 |
+| 17 ms | 54,33 | 62,03 | 36 | 19 |
+| 41 ms | 130,30 | 140,89 | 27 | 9 |
+
+17 ms gecikmede temas alanı başına örnek sayısı 64’ten 256’ya çıktığında sonuç **aynı 36 çiftte** tersine döndü. Birden fazla işaret değişimi görülen çift sayısı 19’dan 17’ye indi. [Bağımsız hesap](tests/QuietExchangeStudy.cs), 17 ms karşılaştırmasındaki 512 kaydın tamamında ilk çözünürlükte her geçmiş milisaniyenin katkısını ayrı ayrı topladı. [32.203 ek ölçüm](tests/QuietExchangeChecks.cs) solunum girdisinin bir milisaniye içine üç farklı dağılımını kapsadı.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) eşli incelemeye esin verdi. [Pasifik papağancıklarının](https://elifesciences.org/articles/46415) iki ayağı birkaç milisaniye arayla temas etti. [Sinapslarda yerel ATP üretimi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) farklı ölçeklerde incelendi. Gecikmeler, güç paylaşımı ve güç için 32 ms, solunum için 40 ms zaman sabitleri model varsayımları. Bu katsayılarla J/kg cinsinden ısı farkı, mg/kg cinsinden ΔW’nin iki katı. İki farkın işareti bu nedenle matematiksel olarak birbirine bağlı. Bu ayrı hesap bir Afrika grisinin susuzluğunu ölçmüyor ve Jako’nun dalı kavrayışını değiştirmiyor.
+
 ## Tutunma sırasında ikinci geçiş
 
 Bir kuvvet dalı yana çekiyor. **A** koşulunda parmak kaymayı bırakır bırakmaz çekiş bitiyor. **B** koşulunda ise çekiş kaymadan tutunmanın sonuna kadar sürüyor. İki durumda da parmak toplam **74,6 µm** kayıyor. B’de temas izi 10. milisaniyede geri dönüyor ve kabuktaki aynı doku sınırını ikinci kez geçiyor.

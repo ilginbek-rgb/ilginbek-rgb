@@ -117,6 +117,10 @@ namespace Tunek
                     tails++;
                     double pending=0;
                     for(int j=0;j<=i;j++)pending+=.1875*inputs[j]*Math.Exp((j-i-1)/40.0);
+                    var end=bill.AfterDraws.At(extra);
+                    if(end.LeftDebtJ!=0||end.RightDebtJ!=0||!NearToe(.75*end.InputJ,bill.Body.UnreplenishedJ)||
+                        !NearToe(end.PendingMg+end.EvaporatedMg,pending+.1875*end.InputJ))
+                        throw new Exception("Single foot did not settle");
                     double lost=.1875*paid-pending;
                     double heat=paid+debt-2*lost,water=paid/8-lost;
                     foreach(double error in new[]{

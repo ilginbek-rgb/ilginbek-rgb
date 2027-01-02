@@ -1346,21 +1346,34 @@ namespace Tunek
             // part of its own inputs that has not yet evaporated. Doubling
             // the block lets a late query avoid stepping through every ms.
             internal void Repeat(int ticks,double input,ref double pending,ref double lost){
+                RepeatFading(ticks,input,0,ref pending,ref lost);
+            }
+            // A recruited input can fade by exp(-rate) each tick.
+            // Combine two adjacent blocks by scaling only the second
+            // block's new inputs. The first block ages normally. No
+            // division by a difference of two similar decay rates.
+            internal void RepeatFading(int ticks,double input,double rate,ref double pending,ref double lost){
+                if(!(rate>=0))throw new ArgumentOutOfRangeException("rate");
                 if(ticks<0)throw new ArgumentOutOfRangeException("ticks");
                 Validate(pending,"pending");Validate(lost,"lost");Validate(input,"input");
                 if(ticks==0)return;
                 double f=fraction,s=survival;
                 double amount=EventualExtraLoss(0,input);
                 double added=inputHeld*amount,released=inputReleased*amount;
+                int offset=0,block=1;
                 while(true){
                     if((ticks&1)!=0){
-                        lost=Finite(lost+(f*pending+released)).Value;
-                        pending=Finite(s*pending+added).Value;
+                        double scale=offset==0||rate==0?1:Math.Exp(-offset*rate);
+                        lost=Finite(lost+(f*pending+scale*released)).Value;
+                        pending=Finite(s*pending+scale*added).Value;
+                        offset+=block;
                     }
                     ticks>>=1;
                     if(ticks==0)return;
-                    released=2*released+f*added;
-                    added+=s*added;
+                    double scaleNext=rate==0?1:Math.Exp(-block*rate);
+                    released=(1+scaleNext)*released+f*added;
+                    added=scaleNext*added+s*added;
+                    block*=2;
                     // Track the smaller fraction directly. Subtraction
                     // would erase slow loss or the last residual amount.
                     if(f<.5){f*=2-f;s=1-f;}
@@ -1408,6 +1421,7 @@ namespace Tunek
             internal readonly bool HasRespiratoryResponse;
             internal readonly bool HasPowerResponse;
             internal readonly int? QuietRefillMs;
+            internal readonly RefillPower.Replay.QuietExchange AfterDraws;
             internal readonly double LeftMinimumJ,RightMinimumJ,LeftDebtJ,RightDebtJ;
             internal readonly double Share;
             // Milliseconds on the current uninterrupted sensory timeline.
@@ -1419,8 +1433,9 @@ namespace Tunek
             internal FootBalance(HeatWaterBalance body,double[] minimum,double[] debt,double share,
                 long? lastDraw=null,long? fullAgain=null,double leftArea=0,double rightArea=0,
                 SignalTotals signals=default(SignalTotals),double pendingBreath=0,bool response=false,
-                bool powerResponse=false,int? quietRefillMs=null){
-                HasPowerResponse=powerResponse;QuietRefillMs=quietRefillMs;
+                bool powerResponse=false,RefillPower.Replay.QuietExchange afterDraws=null){
+                AfterDraws=afterDraws;
+                HasPowerResponse=powerResponse;QuietRefillMs=afterDraws==null?null:afterDraws.FullMs;
                 PendingBreathMg=pendingBreath;HasRespiratoryResponse=response;
                 Signals=signals;
                 LeftDebtAreaJs=leftArea;RightDebtAreaJs=rightArea;
@@ -1771,12 +1786,13 @@ namespace Tunek
             }
             // A release charge following terminal recovery can draw power
             // after the last signal. The quiet formula assumes no new draw.
-            int? refill=availablePower==null||(releaseWork!=null&&signals.ReleaseWeight>0)?null:paired?
-                availablePower.QuietBoth(debt[0],debt[1],each.RechargeW*dt*each.Efficiency,share):
-                availablePower.QuietTicks(debt[availablePower.Side],
-                    (each.RechargeW*dt+each.Spare(dt,0,share))*each.Efficiency);
+            // Mechanical heat in the measured interval is not a new
+            // input. Use the specified background latent heat thereafter.
+            var tail=availablePower==null||(releaseWork!=null&&signals.ReleaseWeight>0)?null:
+                new RefillPower.Replay.QuietExchange(availablePower,debt[0],debt[1],share,total,
+                    respiratory,pendingBreath,oxygenEnergy,oxygenWater,other.LatentJPerMg);
             return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals,
-                pendingBreath,respiratory!=null,availablePower!=null,refill);
+                pendingBreath,respiratory!=null,availablePower!=null,tail);
         }
         // Optional isolated comparison. Start full, spend only the opening
         // inventory and restore only an earlier deficit. The power limit is

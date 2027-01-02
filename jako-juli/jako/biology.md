@@ -10,6 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When both feet are full
+
+In simulated pair 202, delaying one foot by 17 ms left the model with **42.85 ng/kg more water** at 250 ms. By 340 ms the same model had **32.22 ng/kg less**. The first negative reading came at 307 ms, well before either replay had finished refilling.
+
+![Water balance difference crosses zero at 307 ms and meets the pending evaporation difference at 340 ms.](quiet-exchange.svg)
+
+**ΔW** is the water balance with a later second contact minus the balance with simultaneous contact. **ΔP** is the same comparison for water that will evaporate later. Both curves come from a [sensory replay](tests/TwoFootSupplyStudy.cs). The impulses on the second side moved in time, retaining their number and strength. After 250 ms we assumed no new demand.
+
+The [recovery calculation](src/QuietExchange.cs) now follows the remaining energy debt on each side and the delayed loss of water together. As activity subsides, available power falls toward a minimum. The first foot to refill can share half its unused capacity even within the last partial step. In pair 202 both stores were full at 337 ms in the delayed replay and 340 ms in the simultaneous one. At the common endpoint both had paid the same energy cost. Only pending evaporation separated them, leaving **−11.85 ng/kg** 40 ms later.
+
+**How often did the order change?** Each row reuses the same 256 pairs. At 250 ms every nonzero delay gave a positive difference. The last column also counts temporary changes that disappeared by the time both replays had refilled.
+
+| Delay of second contact | Mean ΔW at 250 ms, ng/kg | Mean ΔW when all stores were full, ng/kg | Opposite sign at refill | More than one sign change |
+|---|---:|---:|---:|---:|
+| 1 ms | 4.78 | 7.41 | 0 | 0 |
+| 3 ms | 12.17 | 17.42 | 0 | 3 |
+| 6 ms | 21.98 | 29.44 | 4 | 7 |
+| 17 ms | 54.33 | 62.03 | 36 | 19 |
+| 41 ms | 130.30 | 140.89 | 27 | 9 |
+
+At 17 ms, changing from 64 to 256 samples per patch preserved the **same 36 reversals**. The count with multiple changes fell from 19 to 17. [An independent calculation](tests/QuietExchangeStudy.cs) summed the contributions from each earlier tick for all 512 records in the 17 ms comparison at the first resolution. [A further 32,203 readings](tests/QuietExchangeChecks.cs) covered three ways of placing the respiratory input within each millisecond.
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) inspired the paired design. [Pacific parrotlets](https://elifesciences.org/articles/46415) typically made contact with both feet within a few milliseconds. [Local ATP production at synapses](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in galahs and mulga parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) were studied at different scales. We chose the delays, power sharing, 32 ms power response and 40 ms respiratory response. With these coefficients the heat difference in J/kg equals twice ΔW in mg/kg, so the two signs are linked by construction. This offline calculation cannot measure an African grey’s thirst or change Jako’s grip.
+
 ## A second crossing during a hold
 
 An external force pulls the branch sideways. In **A** the pull stops as soon as the toe stops slipping. In **B** it lasts until the end of static traction. Both toes slide **74.6 µm** in total. Yet in B the contact patch reverses at 10 ms and crosses the same texture boundary a second time.

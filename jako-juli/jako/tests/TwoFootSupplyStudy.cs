@@ -50,6 +50,7 @@ namespace Tunek
         sealed class FootSpacing {
             internal int Total,Less,More,Left,Right,Short,HeatUp,WaterUp,BothUp;
             internal double Peak,Input,Heat,Water,Extra;
+            internal readonly QuietDifference Recovery=new QuietDifference();
             internal void Note(Balance before,Balance after){
                 SameRefillTraffic(before,after);
                 Total++;
@@ -74,12 +75,14 @@ namespace Tunek
                 if(!NearToe(difference,a.InputJ-b.InputJ)||!NearToe(heat,a.HeatJ-b.HeatJ)||
                     !NearToe(water,a.WaterMg-b.WaterMg))
                     throw new Exception("Same traffic changed final costs");
+                Recovery.Note(before,after,difference,heat,water);
             }
             static HeatWaterBalance.OutstandingCost Finish(Balance p){
                 return HeatWaterBalance.OutstandingCost.From(p.Body.UnreplenishedJ,p.PendingBreathMg,
                     shearSupply,shearLag,4,.5,2).Value;
             }
             internal void Report(int ms){
+                Recovery.Report(ms);
                 Console.WriteLine("    Foot spacing {0} n {1} less/same/more {2}/{3}/{4} left/right {5}/{6} delta mJ/kg {7:F6} short {8} quiet {9:F5}",
                     ms,Total,Less,Total-Less-More,More,Left,Right,1000*Peak/Total,Short,Extra/Total);
                 Console.WriteLine("    Foot flux {0} delta input and heat mJ/kg {1:F6} {2:F6} water ng/kg {3:F6} higher {4}/{5}/{6}",
@@ -109,7 +112,7 @@ namespace Tunek
             double[] cost=new double[8],peak=new double[8];
             int saves=0,isolated=0;double help=0;
             int agreement=0,matches=0;
-            var fine=new FootSpacing();
+            var fine=new FootSpacing();var lateFine=new FootSpacing();int sameReversal=0;
             var power=new Power(.25,32,FootTickJ);
             for(int run=0;run<8;run++){
                 var history=new Shear.RelayGain();GainHistory(8264+run,history,true);
@@ -136,6 +139,18 @@ namespace Tunek
                             b.LeftMinimumJ>alone.LeftMinimumJ+1e-10||b.RightMinimumJ>alone.RightMinimumJ+1e-10)
                             throw new Exception("Inconsistent independent stores");
                         summary[j].Note(original,b);
+                        if(ms==17){
+                            int stop=Math.Max(original.QuietRefillMs.Value,b.QuietRefillMs.Value);
+                            QuietDifference.Verify(original,first,initial,stop);
+                            QuietDifference.Verify(b,first,second,stop);
+                            var hi=leading.Sample(0,gain,0,256);
+                            var earlyHigh=other.Sample(0,gain,0,256);
+                            var lateHigh=other.Sample(ms,gain,0,256);
+                            ShiftedSite(lateHigh.Low,earlyHigh.Low,ms);
+                            ShiftedSite(lateHigh.High,earlyHigh.High,ms);
+                            lateFine.Note(BothRecords(hi,earlyHigh,power,.5),BothRecords(hi,lateHigh,power,.5));
+                            if(lateFine.Recovery.LastReversed&&summary[j].Recovery.LastReversed)sameReversal++;
+                        }
                         if(ms!=3)continue;
                         var more=leading.Sample(0,gain,0,256);
                         var start=BothRecords(more,other.Sample(0,gain,0,256),power,.5);
@@ -173,7 +188,15 @@ namespace Tunek
             }
             for(int j=0;j<summary.Length;j++)summary[j].Report(delays[j]);
             Console.WriteLine("    Foot resolution 256 points spacing sign {0} updated sign {1}",agreement,matches);
-            fine.Report(3);
+            fine.Report(3);lateFine.Report(17);
+            Console.WriteLine("    Quiet common reversals at 17 ms {0}",sameReversal);
+            var end=summary[4].Recovery;
+            Check(end.Count==256&&end.InitiallyUp==256&&end.FinallyUp==220&&end.Reversed==36&&
+                lateFine.Recovery.Reversed==36&&sameReversal==36&&end.Multiple==19&&lateFine.Recovery.Multiple==17,
+                "17 ms gecikmede aynı 36 çiftte iki çözünürlükte de su ve ısı farkının yönü doluma kadar değişiyor");
+            Check(summary[0].Recovery.AtFull==0&&summary[2].Recovery.Reversed==0&&
+                summary[2].Recovery.Multiple==3&&fine.Recovery.Multiple==2,
+                "Uç noktalar aynı yönde kalsa da ara adımlarda fark kısa süreliğine tersine dönebiliyor");
             Console.WriteLine("    Foot savings at 3 ms {0} mean mJ/kg {1:F6} independent {2}",saves,1000*help/256,isolated);
             foreach(int k in new[]{1,2,4,7})
                 Console.WriteLine("    Foot update {0} changed stock left {1} right {2} left area {3} mean absolute mJ/kg left {4:F6} input {5:F6}",
@@ -186,6 +209,7 @@ namespace Tunek
                 "İkinci ayağın hızı ve konumu değişince ilk ayağın rezerv ihtiyacı yalnız ortak kaynak üzerinden değişebiliyor");
         }
         static void TwoFootSupplyChecks(){
+            QuietExchangeChecks();
             TwoFootLimits();
             TwoFootReference();
             TwoFootStudy();

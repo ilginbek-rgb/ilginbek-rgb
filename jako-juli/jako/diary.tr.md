@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Toparlanırken sıralama değişebiliyor
+
+[Hangi temasta daha fazla su kaldı?](biology.tr.md#her-iki-ayak-da-enerji-açığını-kapattığında) İkinci ayak 17 ms geç temas ettiğinde 256 yapay çiftin 36’sında 250. milisaniyedeki yanıtla enerji açığı kapandığındaki yanıt farklıydı. İki çözünürlükte de aynı 36 çiftte sıralama tersine döndü. Açık oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Uzun kesit ne zaman kısa sayılır?
 
 [Aynı 500 milisaniyelik kesit](research.tr.md#farklı-tempolarda-yarım-saniye) bir tempoda üst banda, diğerinde alt banda geçişten önce geldi. Tempo yavaşladıktan sonraki ikinci grupta 31 yapay dizide bu süre art arda iki kez görüldü. Aralıktaki payı hesaba katınca bu dizilerde ortalama tayf hatası 0,642’den 0,393’e düştü. Açık oturuma dokunmadık.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Reihenfolge kann sich während der Erholung umkehren
+
+[Bei welchem Kontakt blieb mehr Wasser?](biology.de.md#wenn-beide-reserven-wieder-voll-sind) Bei 17 ms Verzögerung des zweiten Fußes änderte sich die Antwort zwischen 250 ms und vollständiger Energieversorgung in 36 von 256 simulierten Paaren. Es waren bei beiden räumlichen Auflösungen dieselben 36. Die laufende Sitzung blieb unverändert.
+
 ## 2. Januar 2027 · Wenn ein langer Ton kurz wird
 
 [Auf dieselben 500 ms](research.de.md#eine-halbe-sekunde-bei-zwei-tempi) folgte bei einem Tempo ein Schritt nach oben, beim anderen einer nach unten. In der zweiten Gruppe nach der Verlangsamung enthielten 31 künstliche Folgen diese Dauer zweimal. Mit dem Anteil am Einsatzabstand sank ihr mittlerer Spektralfehler von 0,642 auf 0,393. Die laufende Sitzung blieb unverändert.

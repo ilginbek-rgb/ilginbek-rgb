@@ -68,6 +68,7 @@ namespace Tunek
                     !NearToe(x.DryOutJ.Value-y.DryOutJ.Value,previous)||x.MetabolicJ!=y.MetabolicJ||
                     x.WorkOutJ!=y.WorkOutJ||x.WaterChangeMg!=y.WaterChangeMg||x.EvaporatedMg!=y.EvaporatedMg||
                     a.PendingBreathMg!=b.PendingBreathMg||a.QuietRefillMs!=b.QuietRefillMs||
+                    !a.AfterDraws.At(40).HeatJ.HasValue||!a.AfterDraws.At(40).Equals(b.AfterDraws.At(40))||
                     a.LeftMinimumJ!=b.LeftMinimumJ||a.RightMinimumJ!=b.RightMinimumJ)
                     throw new Exception("Impact energy charged twice or confused with fuel");
             }

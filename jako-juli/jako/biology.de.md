@@ -10,6 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn beide Reserven wieder voll sind
+
+Im simulierten Paar 202 blieben bei 17 ms späterem Kontakt des zweiten Fußes nach 250 ms **42,85 ng/kg mehr Wasser** im Modell. Nach 340 ms waren es **32,22 ng/kg weniger**. Der erste negative Wert erschien bei 307 ms. Zu diesem Zeitpunkt war in beiden Verläufen noch Energie nachzuliefern.
+
+![Die Differenz der Wasserbilanzen wechselt bei 307 ms das Vorzeichen und trifft bei 340 ms auf die Differenz der ausstehenden Verdunstung.](quiet-exchange.svg)
+
+**ΔW** bezeichnet die Wasserbilanz bei späterem zweitem Kontakt abzüglich der Bilanz bei gleichzeitigem Kontakt. **ΔP** vergleicht die noch ausstehende Verdunstung auf dieselbe Weise. Beide Kurven stammen aus einer [Wiederholung der Sinnesimpulse](tests/TwoFootSupplyStudy.cs). Die Impulse des zweiten Fußes verschoben sich zeitlich. Zahl und Stärke blieben gleich. Ab 250 ms nahmen wir keinen neuen Energiebedarf an.
+
+Die [Berechnung der Erholung](src/QuietExchange.cs) verfolgt gleichzeitig das Energiedefizit beider Seiten und den verzögerten Wasserverlust. Bei nachlassender Aktivität sinkt die verfügbare Leistung auf einen Grundwert. Der zuerst versorgte Fuß kann schon im letzten Teilschritt die Hälfte seiner ungenutzten Kapazität abgeben. Bei Paar 202 waren beide Speicher mit Verzögerung bei 337 ms voll, bei gleichzeitigem Kontakt erst bei 340 ms. Zum gemeinsamen Vergleichszeitpunkt war der Energieaufwand gleich. Nur die ausstehende Verdunstung unterschied sich noch. 40 ms später blieben **−11,85 ng/kg**.
+
+**Wie oft änderte sich die Reihenfolge?** Jede Zeile verwendet dieselben 256 Paare. Bei 250 ms war die Differenz für jede Verzögerung positiv. Die letzte Spalte erfasst auch vorübergehende Wechsel, die am Ende nicht mehr zu sehen waren.
+
+| Verzögerung | Mittleres ΔW bei 250 ms in ng/kg | Mittleres ΔW bei vollen Speichern in ng/kg | Umgekehrtes Vorzeichen am Ende | Mehr als ein Wechsel |
+|---|---:|---:|---:|---:|
+| 1 ms | 4,78 | 7,41 | 0 | 0 |
+| 3 ms | 12,17 | 17,42 | 0 | 3 |
+| 6 ms | 21,98 | 29,44 | 4 | 7 |
+| 17 ms | 54,33 | 62,03 | 36 | 19 |
+| 41 ms | 130,30 | 140,89 | 27 | 9 |
+
+Bei 17 ms ergab die Erhöhung von 64 auf 256 Abtastpunkte je Kontaktfläche **dieselben 36 Umkehrungen**. Die Zahl der Fälle mit mehreren Wechseln fiel von 19 auf 17. [Eine unabhängige Rechnung](tests/QuietExchangeStudy.cs) summierte die Beiträge jeder vorangegangenen Millisekunde für alle 512 Verläufe bei 17 ms in der ersten Auflösung. [Weitere 32.203 Messpunkte](tests/QuietExchangeChecks.cs) deckten drei zeitliche Verteilungen der zusätzlichen Atemlast innerhalb einer Millisekunde ab.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß zum Paarvergleich. [Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) setzten beide Füße innerhalb weniger Millisekunden auf. [Lokale ATP-Bildung an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei Rosakakadus und Vielfarbensittichen](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurden auf verschiedenen Ebenen untersucht. Verzögerungen, Leistungsteilung und Zeitkonstanten von 32 ms für die Leistung und 40 ms für die Atmung sind Modellannahmen. Mit diesen Werten beträgt die Wärmedifferenz in J/kg das Doppelte von ΔW in mg/kg. Beide Vorzeichen hängen damit rechnerisch zusammen. Die getrennte Rechnung misst keinen Durst eines Graupapageis und verändert Jakos Griff nicht.
+
 ## Ein zweiter Übergang beim Haften
 
 Eine äußere Kraft zieht den Ast seitwärts. Bei **A** endet der Zug, sobald die Zehe aufhört zu gleiten. Bei **B** dauert er bis zum Ende der Haftphase. Beide Zehen gleiten insgesamt **74,6 µm**. Bei B kehrt die Kontaktfläche nach 10 ms um und überquert dieselbe Strukturgrenze ein zweites Mal.

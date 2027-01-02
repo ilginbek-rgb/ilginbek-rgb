@@ -67,6 +67,7 @@ namespace Tunek
             Check(bad==7&&r.Missing(0,Source.Combined)==0&&pressure.PendingJ>0&&traction.PendingJ>0&&
                 NearToe(together.PendingJ,pressure.PendingJ+traction.PendingJ)&&NearToe(2*split.PendingJ,together.PendingJ)&&
                 together.Balance.QuietRefillMs==null&&direct.QuietRefillMs.HasValue&&free.PendingJ==0&&
+                together.Balance.AfterDraws==null&&direct.AfterDraws!=null&&
                 RecoveryBill(r,law,1,supply:small)==null,
                 "Sinyal, henüz harcanmamış sinaps işi ve enerji açığı ayrı. Toparlanma sürerken sessiz dolum süresi verilmiyor");
 
