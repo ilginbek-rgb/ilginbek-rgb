@@ -448,14 +448,18 @@ namespace Tunek
             if(Abroad&&remote==null||!Abroad&&(rail==null||rail.Length<2))return null;
             return Abroad?new[]{remote.Left,remote.Right}:rail;
         }
-        internal bool StationaryGrip(Point feet,out Vector shift){
-            shift=new Vector();
+        bool GripProjection(Point feet,out Vector hold,out Vector shift){
+            hold=shift=new Vector();
             var line=SupportLine();
-            if(line==null||line[line.Length-1].X<=line[0].X)return false;
+            if(line==null||!(line[line.Length-1].X>line[0].X))return false;
             double x=feet.X+restOffset.X;
-            var hold=restOffset+GripOffset(line,x,shiftedInTransit?0:1);
+            hold=restOffset+GripOffset(line,x,shiftedInTransit?0:1);
             shift=new Vector(Math.Round(hold.X),Math.Round(hold.Y));
             return true;
+        }
+        internal bool StationaryGrip(Point feet,out Vector shift){
+            Vector hold;
+            return GripProjection(feet,out hold,out shift);
         }
         // A newly reported wing box can span both already loaded feet in one
         // packet. Its depth and pressure are unknown. Only keep an existing
@@ -3396,6 +3400,43 @@ namespace Tunek
                 rounding=new Vector(Math.Round(translation.X)-translation.X,Math.Round(translation.Y)-translation.Y);
             }
             return feet;
+        }
+        // The same attached shafts can yield while the toes are loaded.
+        // This only fits the mesh. Position still tests the resulting pose
+        // against the current scene and resolves any pressure left over.
+        internal Func<Rect[],int,bool> PlantedTail(Bird b,Point localFeet,Point localGrip,double reference){
+            if(b.Moving||b.Paused||!b.Vitals.Alive||Travelling||Peer==null||!Peer.Measured||
+                !(branchScale>=1&&reference>=1&&SensoryTrace.Finite(branchScale+reference))||
+                previousParts==null||previousParts.Length!=BodyProjection.PartCount||
+                previousParts[BodyProjection.Tail].IsEmpty||previousParts[BodyProjection.Feet].IsEmpty||
+                !(b.ObservationTime>=lastPartsAt&&b.ObservationTime-lastPartsAt<=PoseContinuity))return null;
+            double scale=branchScale/reference;
+            var home=HomeAnchor(Place.Tunek)+(localFeet-localGrip)*scale;
+            Vector shift,pixel;
+            if(!GripProjection(home,out shift,out pixel))return null;
+            var start=previousParts[BodyProjection.Tail];
+            var skin=Abroad?Peer.OccupiedBody:Peer.RailBody;
+            Rect[] barriers=null;
+            return (bands,index)=>{
+                var band=bands[index];
+                if(band.IsEmpty)return false;
+                var end=MapPanel(band,localFeet,home+shift,scale);
+                var drawn=MapPanel(band,localFeet,home+pixel,scale);
+                if(barriers==null){
+                    // Only an actual overlap with a measured body can load
+                    // the relaxed projection. A wing envelope is uncertain.
+                    bool loaded=false;
+                    foreach(var part in skin){
+                        if((NeighbourHabitat.Penetrates(end,part)||NeighbourHabitat.Penetrates(drawn,part))&&
+                           !Peer.WingEnvelope(part)&&NotFixture(part)){loaded=true;break;}
+                    }
+                    if(!loaded)return true;
+                    barriers=(Abroad?Solids():PressureSurfaces()).ToArray();
+                }
+                foreach(var solid in barriers)
+                    if(WingBlocked(start,end,drawn,solid,previousRounding))return false;
+                return true;
+            };
         }
         readonly FlightNeck flightNeck=new FlightNeck();
         internal double HeadCompression(Bird bird,Rect head,Point localFeet,Point localGrip,double reference){

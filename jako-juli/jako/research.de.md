@@ -14,6 +14,21 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Warum die Füße nach der Landung verrutschten
+
+Im Sinkflug streifte eine Feder den Kopf des Nachbarn. Der spätere Versatz hatte eine andere Ursache. Beim Vorbeugen zum Wasser erreichte der Schwanz den rechten Rand des inzwischen ruhenden Rumpfs. Ohne Biegung nach der Landung betrug die erste Überlappung in sechs Durchläufen nur 0,16–0,68 px. In der [vorigen Version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) konnten die Schäfte im Flug nachgeben. Sobald die Zehen Halt hatten, konnten sie sich nur noch entspannen. Beim nächsten Kontakt verschob sich der ganze Vogel.
+
+Bei einem kürzlich erfassten Griff und vermessenen Körperteilen des Nachbarn prüft die [Platzierung](src/RoomTravel.cs) jetzt, ob die [Schwanzfedern](src/TailFeathers.cs) weit genug nachgeben können. Sie prüft den Weg vor und nach dem Runden auf Bildschirmpixel. Ein grober Flügelumriss allein löst keine Biegung aus. Reicht der Platz weiterhin nicht aus, kann sich der Griff verschieben.
+
+| Nachbar im Sinkflug des Modells | Früherer Fußversatz nach 471 ms bei 24 / 30 / 60 Hz | Jetzt bis 941 ms |
+|---|---:|---:|
+| 1 px nach links | 1 / 1 / 1 px | 0 / 0 / 0 px |
+| 3 px nach links | 3 / 4 / 3 px | 0 / 0 / 0 px |
+
+[Sechs simulierte Landungen](tests/FlightRecoveryChecks.cs) auf einem festen Ast. Null bedeutet, dass der Bezugspunkt der Füße bei jeder Messung höchstens 0,000001 px vom Landepunkt abwich. Beim erneuten Zeichnen unter Last blieben die Federflächen gleich. Wir messen nur die Position. Die laufende Sitzung und die Entscheidungen blieben unverändert.
+
+[Dickinson und Kollegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10170200/) verglichen Schwanzfederschäfte verschiedener Vogelarten im Dreipunktbiegeversuch. Das hilft, die Verformung der Federn von der Bewegung des Körpers zu unterscheiden. Der gemeinsame Spielraum von 12°, die Grenze von 180°/s und die Relaxationszeit von 70 ms sind Modellannahmen. Für diesen Kontakt fehlt uns eine Kalibrierung am Graupapagei.
+
 ## Wenn der Nachbar im Sinkflug die Position wechselt
 
 Die [sechs Rechtecke des anderen Vogels](tests/FlightRecoveryChecks.cs) rückten im Sinkflug um einen Pixel nach links. Bei 30 Hz drehte sich eine Feder zur Kopfkante hin, während sich der Rumpf schon entfernte. Die bisherige Kollisionsberechnung hob den ganzen Vogel an. Bei drei Pixeln Versatz nach links trat bei 24 Hz ein stärkerer Rücksprung auf.
@@ -34,7 +49,7 @@ In den vier übrigen Läufen gab es bei beiden Verfahren keinen vertikalen Rück
 | 1 px nach links | 1 / 1 / 1 px |
 | 3 px nach links | 3 / 4 / 3 px |
 
-Der Unterschied von einem Pixel bei 30 Hz bleibt offen. Wir prüfen die gemeldeten Positionen. Der Weg des anderen Körpers dazwischen bleibt unbekannt. [Versuche mit *Forpus coelestis*](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) erfassten Kräfte an Messstangen. Aus den simulierten Koordinaten lassen sich weder Zehenkräfte noch die Qualität des Griffs eines Graupapageis ableiten. Die laufende Sitzung und die Entscheidungen blieben unverändert.
+Bei 30 Hz betrug der Versatz einen Pixel mehr. Die [längere Beobachtung](research.de.md#warum-die-füße-nach-der-landung-verrutschten) verfolgt den Schwanz beim Vorbeugen. Wir prüfen die gemeldeten Positionen. Der Weg des anderen Körpers dazwischen bleibt unbekannt. [Versuche mit *Forpus coelestis*](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) erfassten Kräfte an Messstangen. Aus den simulierten Koordinaten lassen sich weder Zehenkräfte noch die Qualität des Griffs eines Graupapageis ableiten. Die laufende Sitzung und die Entscheidungen blieben unverändert.
 
 ## Was die Reihenfolge verrät
 

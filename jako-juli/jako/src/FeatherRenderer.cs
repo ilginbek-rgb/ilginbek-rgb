@@ -89,8 +89,23 @@ namespace Tunek
                     withdrawn==null?null:withdrawn.Parts);
             }
             bird.FitLegs(s,motion,camera,fit);
-            bird.Pose(s,motion,eye);parts=null;
+            Func<Rect[],int,bool> supported=null;
+            if(camera==null&&!s.Moving&&s.Room.Peer!=null&&ActualWidth>0){
+                var grip=Support(Place.Tunek);
+                supported=s.Room.PlantedTail(s,GroundBelowFeet(),grip,(grip-Support(Place.Suluk)).Length);
+            }
+            bird.Pose(s,motion,eye,supported!=null);parts=null;
             opening=s.DrinkingAway&&s.Action==Act.Iciyor?s.Room.BowlOpening(motion):null;
+            if(supported!=null){
+                // Reuse the normal contact projection for a clear, unloaded
+                // tail. Only a loaded fan needs the more costly angle search.
+                bool clear=!bird.TailFlexed&&supported(ContactParts(),BodyProjection.Tail);
+                if(clear)bird.FitTail(t,null,null);
+                else{
+                    bird.FitTail(t,((ModelVisual3D)Children[0]).TransformToAncestor(this),supported);
+                    parts=null;
+                }
+            }
             if(camera!=null){
                 if(motion.Crossing)bird.FitTail(t,camera,fit);
                 // Do not learn free reach from a constrained silhouette.

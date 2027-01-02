@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir kuyruk teleği ayağı nasıl kaydırdı
+
+Kuş suya eğilirken ayakları kaydı. O sırada diğer kuş bir saniyeden uzun süredir hareketsizdi. Kaymanın izini sürünce [kuyruktaki teması](research.tr.md#konduktan-sonra-ayaklar-neden-kaydı) bulduk. Telekler konduktan sonra da esneyebilince simülasyondaki altı inişin hepsinde ayaklar gözlem boyunca yerinde kaldı. Her tutuşu bir saniyeye yakın izledik.
+
 ## 2 Ocak 2027 · Gövde uzaklaşırken bir telek geri dönüyor
 
 Gövde diğer kuşun başından uzaklaşırken bir kuyruk teleği başa doğru döndü. Simülasyonda [3,80 ve 10,21 piksellik iki yukarı sıçramayı](research.tr.md#diğer-kuş-iniş-sırasında-yer-değiştirince) yeniden ürettik. Her ikisi de kenardan daha kısa bir yolla geçince kayboldu. İnişten sonra her koşuyu eşit süre izleyince ilk sekiz karede görünmeyen 1–4 piksellik bir kayma daha bulduk.

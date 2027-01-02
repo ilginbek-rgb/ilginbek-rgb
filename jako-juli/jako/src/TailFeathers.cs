@@ -44,10 +44,10 @@ namespace Tunek
             }
             mesh.TextureCoordinates.Freeze();mesh.TriangleIndices.Freeze();
         }
-        public void Pose(BirdMotion motion,Matrix3D rotation){
+        public void Pose(BirdMotion motion,Matrix3D rotation,bool supported=false){
             Projected=false;
             lift.Matrix=rotation;double fan=motion.Spread*(.21+.79*motion.Brake);
-            if(!motion.Crossing&&!Flexed)lastAt=double.NegativeInfinity;
+            if(!supported&&!motion.Crossing&&!Flexed)lastAt=double.NegativeInfinity;
             if(Math.Abs(previous-fan)<.00015){
                 if(mesh.Positions!=rest)mesh.Positions=rest;
                 return;

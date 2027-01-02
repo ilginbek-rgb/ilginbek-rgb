@@ -595,29 +595,56 @@ namespace Tunek
                     at=>views[(int)Math.Round(6*Life.Unit((at-1.90)/.24))]);
             }
         }
-        static void LaterSupportChecks(Bird b,Func<Point> frame,Point landed,int hz){
-            // Eight poses cover different amounts of time. Extend the
-            // same landing through the duration of eight frames at 17 Hz.
-            const double horizon=8.0/17;
-            double first=double.NaN;
-            var delta=new Vector();
+        static void LaterSupportChecks(Bird b,Func<Point> frame,Point landed,int hz,
+                                       AviaryScene scene,Func<Rect,Rect> box,Rect[] dishes){
+            // Retain the old 8/17 s checkpoint and follow the same grip
+            // through a second window of equal duration.
+            const double span=8.0/17;
             var room=b.Room;
-            for(int i=9;i<=Math.Ceiling(hz*horizon);i++){
-                b.Fraction=Math.Min(i/(double)hz,horizon);
-                var previous=delta;
-                delta=frame()-landed;
-                if(room.Travelling||room.Blocked||Math.Abs(delta.X)>4.000001||Math.Abs(delta.Y)>.01)
-                    throw new Exception("Lost support after initial hold");
-                if((delta-previous).Length<=1e-6)continue;
-                var shift=room.RecentRailShift(b.ObservationTime);
-                if(!shift.HasValue||!NearToe(shift.Value.At,b.ObservationTime)||
-                    shift.Value.Surfaces!=RoomTravel.RailSurfaceKind.PeerShape||
-                    (shift.Value.Offset-(delta-previous)).Length>1e-6)
-                    throw new Exception("Unaccounted motion after touchdown");
-                if(double.IsNaN(first))first=b.Fraction;
+            var solids=room.Peer.OccupiedBody.Concat(dishes).ToArray();
+            var action=b.Action;var seed=b.Seed;var target=b.Target;var intent=b.Mind.Intention;
+            bool loaded=false;
+            int i=9;
+            for(int window=1;window<=2;window++){
+                double until=window*span;
+                while(b.Fraction<until){
+                    b.Fraction=Math.Min(i/(double)hz,until);
+                    if(i/(double)hz<=until)i++;
+                    var foot=frame();
+                    if((foot-landed).Length>1e-6||room.Travelling||room.Blocked||
+                       room.RecentRailShift(b.ObservationTime).HasValue)
+                        throw new Exception("Lost support after initial hold");
+                    var tail=box(scene.ContactParts()[BodyProjection.Tail]);
+                    var localFeet=box(new Rect(scene.GroundBelowFeet(),new Size(0,0))).TopLeft;
+                    var shift=foot-localFeet;
+                    var drawn=tail;
+                    tail.Offset(shift);drawn.Offset(Math.Round(shift.X),Math.Round(shift.Y));
+                    if(tail.IsEmpty||solids.Any(h=>NeighbourHabitat.Penetrates(tail,h)||
+                                                  NeighbourHabitat.Penetrates(drawn,h)))
+                        throw new Exception("A planted tail entered a solid");
+                    if(scene.TailPanels==null||loaded)continue;
+                    var panels=scene.TailPanels.ToArray();
+                    if((frame()-landed).Length>1e-6||scene.TailPanels==null||
+                       !panels.SequenceEqual(scene.TailPanels))
+                        throw new Exception("A repeated frame changed a loaded tail");
+                    loaded=true;
+                }
             }
-            Console.WriteLine("    Support {0} Hz · first shift {1:F6} s · at {2:F6} s ({3:F4}, {4:F4}) px",
-                hz,first,horizon,delta.X,delta.Y);
+            Check(loaded&&b.Action==action&&b.Seed==seed&&b.Target==target&&b.Mind.Intention==intent,
+                "İnişten sonra telekler yük alırken ayaklar 16/17 saniye aynı yerde · "+hz+" Hz");
+            var grip=scene.Support(Place.Tunek);
+            double reference=(grip-scene.Support(Place.Suluk)).Length;
+            var feet=scene.GroundBelowFeet();
+            var test=room.PlantedTail(b,feet,grip,reference);
+            if(test==null||test(new[]{new Rect(-500,-500,1500,1500)},0))
+                throw new Exception("A tail spanning the entire peer was accepted");
+            var peer=room.Peer;
+            room.Peer=null;
+            if(room.PlantedTail(b,feet,grip,reference)!=null)throw new Exception("Missing peer loaded tail");
+            room.Peer=peer;
+            b.Time++;
+            if(room.PlantedTail(b,feet,grip,reference)!=null)throw new Exception("Stale tail contact");
+            b.Time--;
         }
         enum LandingEdge { None, Tail, Wrist }
         static void ResidentOverflightChecks(NeighbourHabitat measured=null,LandingEdge edge=LandingEdge.None,
@@ -772,7 +799,7 @@ namespace Tunek
                         if((frame()-foot).Length>1e-6||room.Blocked)
                             throw new Exception("İlk destekli duruşta boş köşe yeniden engel oldu");
                     }
-                    if(visitor!=null)LaterSupportChecks(b,frame,foot,hz);
+                    if(visitor!=null)LaterSupportChecks(b,frame,foot,hz,scene,box,dishes);
                     if(room.ProjectedBend.Triples!=end.Triples||room.ProjectedBend.Largest.Screen!=end.Largest.Screen)
                         throw new Exception("Resting poses changed a completed projection");
                     room.Reset();

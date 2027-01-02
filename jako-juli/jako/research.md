@@ -14,6 +14,21 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the feet slipped after landing
+
+During descent a feather grazed the other head. The later shift had a different source. As the model leaned towards the water, its tail reached the right edge of the stationary torso. With bending after landing disabled, the first overlap measured just 0.16–0.68 px across six runs. The [previous version](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) let the shafts flex in flight. Once the toes held the branch, the tail could only relax. The next contact displaced the whole bird.
+
+With a recent grip and a measured neighbour, the [placement calculation](src/RoomTravel.cs) now checks whether the [tail feathers](src/TailFeathers.cs) can bend enough to clear that edge. It tests the path at full precision and again at screen pixels. A coarse wing envelope alone cannot start the bend. The body still has to clear the scene, and the feet remain free to move if the tail cannot make room.
+
+| Other body during descent | Foot drift at 471 ms before, 24 / 30 / 60 Hz | Now, through 941 ms |
+|---|---:|---:|
+| 1 px left | 1 / 1 / 1 px | 0 / 0 / 0 px |
+| 3 px left | 3 / 4 / 3 px | 0 / 0 / 0 px |
+
+[Six simulated landings](tests/FlightRecoveryChecks.cs) on a fixed branch. Zero means the foot reference stayed within 0.000001 px of touchdown at each sample. Repeating a loaded frame left the feather panels unchanged. This measures position only. The live session and action choices were untouched.
+
+[Dickinson and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC10170200/) compared tail shafts across species by bending them between supports. That work informs the distinction between feather deformation and body motion. The shared 12° range, 180°/s rate limit and 70 ms relaxation time are model assumptions. We have no African grey calibration for this contact.
+
 ## When the other bird shifts during descent
 
 The [six rectangles representing the other bird](tests/FlightRecoveryChecks.cs) moved one pixel left during descent. At 30 Hz a feather rotated towards the corner of the head while the trunk was already moving away. The previous solver stopped the descent by lifting the entire bird. Moving the same silhouette three pixels left produced a larger reversal at 24 Hz.
@@ -34,7 +49,7 @@ The other four runs showed zero vertical reversal with either solver. A strip mu
 | 1 px left | 1 / 1 / 1 px |
 | 3 px left | 3 / 4 / 3 px |
 
-The difference of one pixel at 30 Hz remains open. The contact calculation checks each received pose. It cannot reconstruct the other body’s path between reports. [Pacific parrotlet experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured foot forces on instrumented perches. These simulated coordinates cannot establish toe force or grip quality in an African grey. We left the live session and decisions untouched.
+The 30 Hz run moved one pixel farther than the others. The [longer follow-up](research.md#when-the-feet-slipped-after-landing) tracks the tail as the bird leans forward. The contact calculation checks each received pose. It cannot reconstruct the other body’s path between reports. [Pacific parrotlet experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) measured foot forces on instrumented perches. These simulated coordinates cannot establish toe force or grip quality in an African grey. We left the live session and decisions untouched.
 
 ## How much does order tell us
 

@@ -14,6 +14,21 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Konduktan sonra ayaklar neden kaydı
+
+İniş sırasında bir telek diğer kuşun başına sürtündü. Sonraki kaymanın kaynağı farklıydı. Model suya eğilirken kuyruğu, artık hareketsiz duran diğer gövdenin sağ kenarına ulaştı. İniş sonrası esnemeyi devre dışı bıraktığımız altı denemede ilk örtüşme yalnızca 0,16–0,68 pikseldi. [Önceki sürümde](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/835d1d6a33923c556a8885a91ffcfe7b0fe4a67a) telekler uçuşta esneyebiliyordu. Parmaklar dalı kavrayınca telekler yalnızca eski şekillerine dönebiliyordu. Sonraki temas bütün gövdeyi yana kaydırıyordu.
+
+Artık yakın zamana ait bir tutuş ölçümü ve diğer kuşun ölçülmüş gövde parçaları varsa [yerleşim hesabı](src/RoomTravel.cs), [kuyruk teleklerinin](src/TailFeathers.cs) bu kenardan sıyrılacak kadar esneyip esneyemeyeceğini denetliyor. Hareket yolunu piksele yuvarlamadan önce ve sonra kontrol ediyor. Tek başına kaba bir kanat sınırı esnemeyi başlatamıyor. Yer hâlâ yetersizse tutuş noktası kayabiliyor.
+
+| İniş sırasında diğer gövdenin hareketi | Önceki sürümde 471 ms sonunda ayak kayması, 24 / 30 / 60 Hz | Şimdi 941 ms boyunca |
+|---|---:|---:|
+| 1 piksel sola | 1 / 1 / 1 piksel | 0 / 0 / 0 piksel |
+| 3 piksel sola | 3 / 4 / 3 piksel | 0 / 0 / 0 piksel |
+
+[Sabit bir dala inişi altı kez simüle ettik.](tests/FlightRecoveryChecks.cs) Tablodaki sıfır, ayak referans noktasının her ölçümde iniş noktasına en fazla 0,000001 piksel uzakta kaldığını gösteriyor. Yük altındaki kareyi yeniden çizince telek yüzeyleri değişmedi. Burada yalnızca konumu ölçtük. Açık oturuma ve kararlara dokunmadık.
+
+[Dickinson ve çalışma arkadaşları](https://pmc.ncbi.nlm.nih.gov/articles/PMC10170200/) farklı türlerin kuyruk teleklerini iki destek arasında bükerek karşılaştırdı. Bu çalışma, teleğin esnemesiyle gövdenin hareketini ayrı ele almamıza yardımcı oluyor. Toplam 12° esneme payı, 180°/s hız sınırı ve 70 ms gevşeme süresi model varsayımları. Bu temas için Afrika grisine özgü ölçümümüz yok.
+
 ## Diğer kuş iniş sırasında yer değiştirince
 
 [Diğer kuşu temsil eden altı dikdörtgeni](tests/FlightRecoveryChecks.cs) iniş sırasında bir piksel sola kaydırdık. 30 Hz’de gövde başın kenarından uzaklaşırken bir kuyruk teleği o kenara doğru döndü. Eski temas hesabı inişi durdurmak için kuşun tamamını yukarı kaldırdı. Aynı silueti üç piksel sola kaydırınca 24 Hz’de daha büyük bir geri sıçrama ortaya çıktı.
@@ -34,7 +49,7 @@ Diğer dört koşuda iki hesapta da dikey geri sıçrama görülmedi. Teleğin a
 | 1 piksel sola | 1 / 1 / 1 piksel |
 | 3 piksel sola | 3 / 4 / 3 piksel |
 
-30 Hz’deki bir piksellik farkın nedenini henüz belirleyemedik. Temas hesabı her bildirilen konumu denetliyor. İki bildirim arasında diğer gövdenin izlediği yolu bilmiyoruz. [*Forpus coelestis* türüyle yapılan araştırmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) tünek üzerindeki kuvvetler ölçüldü. Buradaki yapay koordinatlardan bir Afrika grisinin parmak kuvveti veya kavrama kalitesi çıkarılamaz. Canlı oturuma ve kararlara dokunmadık.
+30 Hz’de kayma diğerlerinden bir piksel fazlaydı. [Daha uzun gözlemde](research.tr.md#konduktan-sonra-ayaklar-neden-kaydı) kuş öne eğilirken kuyruğun izini sürdük. Temas hesabı her bildirilen konumu denetliyor. İki bildirim arasında diğer gövdenin izlediği yolu bilmiyoruz. [*Forpus coelestis* türüyle yapılan araştırmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684272/) tünek üzerindeki kuvvetler ölçüldü. Buradaki yapay koordinatlardan bir Afrika grisinin parmak kuvveti veya kavrama kalitesi çıkarılamaz. Canlı oturuma ve kararlara dokunmadık.
 
 ## Görülme sıklığı ve sıra
 

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A tail feather and a slipping foot
+
+The feet moved just as the bird leaned down to drink. By then the neighbour had been still for over a second. We traced the shift to [contact at the tail](research.md#when-the-feet-slipped-after-landing). With room for the shafts to bend after touchdown, the feet held their place in all six simulated landings. We followed each grip for almost a second.
+
 ## 2 January 2027 · A feather turns back
 
 The trunk was clearing the other head while a tail feather turned towards it. We [reproduced two upward jumps](research.md#when-the-other-bird-shifts-during-descent) of 3.80 and 10.21 pixels in a simulation. Both disappeared with a shorter slide around the edge. Watching for the same length of time after landing exposed a later shift of 1–4 pixels that eight frames had missed.

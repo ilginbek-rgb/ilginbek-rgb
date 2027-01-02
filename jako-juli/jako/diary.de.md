@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine Schwanzfeder und ein rutschender Fuß
+
+Die Füße rutschten, als sich der Vogel zum Wasser beugte. Der Nachbar stand da schon über eine Sekunde still. Die Spur führte zum [Kontakt am Schwanz](research.de.md#warum-die-füße-nach-der-landung-verrutschten). Seit die Schäfte auch nach der Landung nachgeben können, blieb der Griff bei allen sechs simulierten Landungen fast eine Sekunde lang am selben Ort.
+
 ## 2. Januar 2027 · Eine Feder dreht sich zurück
 
 Der Rumpf entfernte sich schon vom anderen Kopf, als sich eine Schwanzfeder zu ihm drehte. In der Simulation konnten wir [zwei Rücksprünge nach oben](research.de.md#wenn-der-nachbar-im-sinkflug-die-position-wechselt) von 3,80 und 10,21 Pixeln nachstellen. Beide verschwanden mit einem kürzeren Weg um die Kante. Erst bei gleicher Beobachtungsdauer nach der Landung zeigte sich eine spätere Verschiebung um 1–4 Pixel, die in acht Bildern unbemerkt blieb.

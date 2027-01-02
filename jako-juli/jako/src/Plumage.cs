@@ -354,7 +354,7 @@ namespace Tunek
                 if(available<1)FreeWings&=~(1<<i);
             }
         }
-        public void Pose(Bird s,BirdMotion m,Vector3D eyeDirection){
+        public void Pose(Bird s,BirdMotion m,Vector3D eyeDirection,bool supportedTail=false){
             FreeWings=3;
             if(s.Action!=Act.Ucuyor){extension[0]=extension[1]=1;lastFlightFrame=double.NegativeInfinity;}
             var tilt=FeedingPose.HeadTransform(m);
@@ -362,9 +362,10 @@ namespace Tunek
             foreach(var eye in eyes)eye.Pose(m.EyeX,m.EyeY,m.Blink,m.Pupil);
             var tailRotation=Matrix3D.Identity;tailRotation.RotateAt(new Quaternion(V(1,0,0),m.Tail),P(0,.15,-.38));
             tailPose=tailRotation;
-            rectrices.Pose(m,tailRotation);
-            // Residual shaft curvature can briefly outlast the crossing.
-            if(!m.Crossing&&rectrices.Flexed)rectrices.Fit(s.ObservationTime,null,tailRotation,null);
+            rectrices.Pose(m,tailRotation,supportedTail);
+            // A supported tail uses this same time step for contact and
+            // relaxation together, once the new torso pose is available.
+            if(!supportedTail&&!m.Crossing&&rectrices.Flexed)rectrices.Fit(s.ObservationTime,null,tailRotation,null);
             neckBend.Load(m.FeatherLift,s.ObservationTime);
             neckBend.Update(tilt);skin.Pose(neckBend,tailRotation,m.Spread,neckBend.Mantle);
             nape.Pose(m.HeadTurn);
